@@ -14,7 +14,7 @@
 | 3 | `docs/ROADMAP.md` | Mettre à jour header (date + résumé courant) + ajouter phase livrée, déplacer items ✅ |
 | 4 | `docs/plan.md` | Header (date + phase globale) + ligne(s) dans table Correspondance Linear↔Phases↔Modules |
 | 5 | `src/app/data/landingContent.ts` | `TRUST_BADGES` (compteur tests si évolué), `ROADMAP_AVAILABLE` / `ROADMAP_PLANNED` si phase bouge |
-| 6 | `CLAUDE.md` (projet) | Section "Phases" — ajouter la phase ou mettre à jour son statut ✅/🔄 |
+| 6 | `CLAUDE.md` (projet) | Section "Phases" — seulement le chantier en cours ; ne pas y ajouter l'historique (il vit dans `docs/plan.md` et `docs/ROADMAP.md`) |
 
 > Pour une PR qui ajoute une commande, une leçon ou un module, voir aussi [`curriculum-delivery-checklist.md`](curriculum-delivery-checklist.md). Les compteurs publics vivent aussi dans `index.html` (métadonnées + FAQ JSON-LD), `public/llms.txt` et `public/llms-full.txt` (ajout du 1er octobre 2026).
 
