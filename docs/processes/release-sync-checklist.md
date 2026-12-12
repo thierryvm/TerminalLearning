@@ -27,7 +27,7 @@ Avant de clôturer la session de release :
 - [ ] `docs/ROADMAP.md` — date header mise à jour + phase déplacée en ✅
 - [ ] `docs/plan.md` — date header + table Correspondance à jour
 - [ ] `src/app/data/landingContent.ts` — trust badges + roadmap public cohérents
-- [ ] `CLAUDE.md` (projet) — section Phases à jour
+- [ ] `CLAUDE.md` (projet) — section Phases : seulement le chantier en cours (l'état complet vit dans `docs/plan.md`)
 - [ ] Vérifier cohérence entre les 6 fichiers (dates, numéros de phase, compteurs)
 - [ ] Commit unique `docs(release): sync [version] — [résumé court]`
 - [ ] PR dédiée (pas de mélange avec feature code)

@@ -10,7 +10,7 @@ App pédagogique pour apprendre le terminal. Bénévole, open source, 100% gratu
 - **Repo** : https://github.com/thierryvm/TerminalLearning
 - **Vercel** : https://vercel.com/thierry-vanmeeterens-projects/terminal-learning
 
-## Règles Git — NON NÉGOCIABLES
+## Règles Git
 
 - **Jamais de commit direct sur `main`** — toujours `feature/xxx` ou `fix/xxx`
 - **Toujours créer une PR** avant de merger dans `main`
@@ -18,7 +18,7 @@ App pédagogique pour apprendre le terminal. Bénévole, open source, 100% gratu
 - Format commit : `feat|fix|refactor|test|docs|chore|security(scope): description`
 - **JAMAIS hardcoder de passwords, API keys, tokens en clair** — même dans les migrations SQL, même "temporairement", même en commentaires. Utiliser toujours `${{ secrets.VAR }}` ou variables d'environnement gitignorées. Les git histories publiques ne permettent pas la revocation de credentials exposés — ils demeurent exploitables à jamais.
 
-## Intégrité — RÈGLE ABSOLUE (anti-hallucination, anti-triche)
+## Intégrité (anti-hallucination, anti-triche)
 
 - **JAMAIS d'hallucination, JAMAIS de triche pour atteindre le résultat.** Aucune exception (quota, fatigue, pression de clôture).
 - **Ne rien inventer** : fichier, chemin, API, fonction, n° de PR/issue, métrique, résultat de test, statut CI. Si non vérifié → le dire explicitement (« je SUPPOSE » vs « j'AI VÉRIFIÉ ») ou aller chercher la preuve (Read/Grep/Bash/curl/MCP, Context7 pour les libs).
@@ -57,7 +57,7 @@ App pédagogique pour apprendre le terminal. Bénévole, open source, 100% gratu
 - HSTS activé : `max-age=63072000; includeSubDomains; preload`
 - Avatars OAuth (GitHub/Google) : couverts par `img-src 'self' data: https:`
 
-### Protection des credentials — RÈGLE ABSOLUE
+### Protection des credentials
 
 - **JAMAIS** de password/API key/token en clair dans code/migrations/scripts/commentaires
 - Utiliser `.env.local` (gitignorée) ou `${{ secrets.XXX }}` pour test credentials
@@ -69,30 +69,10 @@ App pédagogique pour apprendre le terminal. Bénévole, open source, 100% gratu
 
 ## Phases
 
-- Phase 0 ✅ Vercel live
-- Phase 1 ✅ Landing + routing + RGPD + SEO + CI
-- Phase 2 ✅ Analytics (Vercel Analytics + Sentry)
-- Phase 3 ✅ Supabase Auth + DB — live (projet: `jdnukbpkjyyyjpuwgxhv`, eu-west-1)
-- Phase 3.5 ✅ Landing upgrade + OAuth GitHub/Google + security hardening + sidebar auth (3 avril 2026)
-- Phase 4 ✅ Curriculum v2 + multi-environment (Linux/macOS/Windows) + terminal profiles (9 avril 2026)
-- Phase 5 🔄 Curriculum expansion — 11 modules, 66 leçons, 900 tests unitaires + 176 E2E Playwright (en cours)
+État courant et historique : bannière (lignes 1-5) de `docs/plan.md` et `docs/ROADMAP.md` ; détail des livraisons dans `CHANGELOG.md`. Les compteurs publics vivent dans `src/app/data/landingContent.ts` (gardés par `publicCounters.test.ts`).
+
+- Supabase : projet `jdnukbpkjyyyjpuwgxhv`, eu-west-1
 - Phase 5d 🔜 Des bases au niveau intermédiaire — plan validé par @thierry le 1er octobre 2026 (`docs/strategy/2026-10-01-bases-vers-intermediaire.md`) : lots 0 à 9, une PR à la fois. Les outils de métier ne sont pas simulés : orientation vers des labos externes.
-- Phase 5.5 ✅ Terminal Sentinel — agents sécurité + contenus automatisés (PR #90, 12 avril 2026)
-- Phase 7 ✅ RBAC complet — student/teacher/institution_admin/super_admin + RLS + audit log (PR #92, 12 avril 2026)
-- THI-29 ✅ Module 11 — L'IA comme outil dev (12 leçons, `ai-help` + 11 sous-commandes, PR #103, 13 avril 2026)
-- THI-84 ✅ Changelog public — CHANGELOG.md + STORY.md + routes /changelog /story + SEO (PRs #100–102, 13 avril 2026)
-- THI-87 ✅ Bundle optimization — motion/react retiré, 22 deps inutilisées supprimées, 8 composants shadcn dormants supprimés (PR #108, 13 avril 2026)
-- Phase 4c ✅ Bundle Optimization complète — Landing chunk ~65kB→~25kB gzip
-- THI-90 ✅ INP fix — `setEnvironment` wrappé dans `startTransition`, lab CPU 4× : 515ms → 26ms (−95%) sur env switcher (PR #114, 14 avril 2026)
-- THI-85 ✅ shadcn migration — NotFound.tsx (PR #116, 14 avril 2026)
-- THI-91 ✅ shadcn migration umbrella — Dashboard, LessonPage, Landing A/B/C, ChangelogPage, StoryPage, CommandReference migrés (PRs #131/134/135/137/139/140/142, 15-17 avril 2026)
-- THI-105 ✅ button.tsx consolidation — Sidebar wrappers + `icon-lg` neutre (PR #147, 18 avril 2026)
-- THI-107 ✅ A11y focus-visible + 11 native `<button>` migrés (PRs #140/142, 17 avril 2026)
-- THI-96 🔄 Web 2026 compliance — 6/8 sub-issues shipped (THI-97 à 102), reste desktop a11y + CSS moderne 2026
-- THI-115 ✅ Doc alignment ADR-002 + ADR-005 (AI Tutor V1) — plan.md Phase 7b réécrit, 4 décisions figées (PR #151, 18 avril 2026)
-- THI-109 ✅ Agent `prompt-guardrail-auditor` — gate zéro ADR-005, OWASP LLM Top 10, créé AVANT implémentation (PR #153, 18 avril 2026)
-- THI-110 ✅ Key manager V1 — `src/lib/ai/keyManager.ts` + 32 tests, localStorage plain + IndexedDB AES-GCM + PBKDF2 210k iter, premier audit `prompt-guardrail-auditor` PASS (PR #155, 18 avril 2026)
-- **Phase 7b 🔄 AI Tutor V1 (chaîne ADR-005)** — ✅ THI-109 · ✅ THI-110 · 🔜 THI-120 (scrubber Sentry, gate avant THI-111) → THI-111 (AiTutorPanel + providers + sanitizer) → THI-112 (onboarding AiKeySetup/AiConsentModal) → THI-113 (audit final) · THI-114 (Web Worker isolation V1.5 post-ship)
 
 ## Contenus narratifs — règle d'enrichissement
 
@@ -110,9 +90,9 @@ App pédagogique pour apprendre le terminal. Bénévole, open source, 100% gratu
 
 - `src/lib/supabase.ts` importe depuis `src/app/types/` — dépendance inversée
   → à terme : déplacer vers `src/types/database.ts`
-- **shadcn/ui non utilisé** — 39 composants Radix UI installés, mais l'UI est 100% custom Tailwind. THI-85 planifié pour migrer page par page. Ne jamais installer de nouveau composant shadcn sans l'utiliser immédiatement.
+- shadcn/ui : migration close (THI-85, THI-91) ; les composants vivent dans `src/app/components/ui/`. N'installer un nouveau composant shadcn que pour l'utiliser immédiatement.
 
-## Protocole de session — OBLIGATOIRE
+## Protocole de session
 
 ### Agents disponibles (`.claude/agents/`)
 
@@ -160,7 +140,7 @@ App pédagogique pour apprendre le terminal. Bénévole, open source, 100% gratu
 2. ✅ `gh pr list --state open` → **lister TOUTES les PRs ouvertes**, pas seulement celles de la session
 3. Pour chaque PR ouverte > 7 jours : la mentionner explicitement avec date + statut CI/Sourcery/Vercel + action attendue (validation utilisateur, merge, etc.)
 4. Distinguer dans le récap : "PRs livrées cette session" / "PRs externes en attente" / "Branches orphelines"
-5. **Mot interdit** : "rien d'orphelin" sans `gh pr list` au préalable. Le scope d'un récap shutdown est le **projet entier**, pas la session courante. (Incident 2 mai 2026 — #149/#150 oubliées 14 jours, leçon documentée dans `memory/feedback_pr_inventory_blind_spot.md`.)
+5. Ne pas écrire « rien d'orphelin » sans `gh pr list` au préalable : le récap couvre le projet entier, pas la session (des PRs anciennes s'oublient sinon).
 
 ### Avant toute modification de `curriculum.ts`
 
@@ -171,8 +151,8 @@ App pédagogique pour apprendre le terminal. Bénévole, open source, 100% gratu
 - Suivre la liste de contrôle `docs/processes/curriculum-delivery-checklist.md`. Elle couvre les captures dans un vrai shell, les trois environnements, la page Référence, les compteurs publics (`landingContent.ts`, `index.html`, `llms*.txt`), CHANGELOG/STORY, les bandeaux, la preview et la prod.
 
 - Invoquer l'agent **`test-runner`** → si VERDICT = ❌ Fix required, corriger avant de proposer un commit
-- Si une sortie de terminal (moteur ou exemple de leçon) change : invoquer **`terminal-fidelity-auditor`** sur les commandes touchées. Un attendu de test vient du vrai shell, jamais de la sortie du moteur. Idem quand un exercice en étapes (`steps`, `warn`, `restart`, `successMessage`) fait taper une commande ou décrit un comportement du shell (depuis #403).
-- Exercice en étapes : aucune impasse. Une étape d'observation passe dès que l'élève observe, une étape d'action passe aussi quand son effet est déjà là, et toute impasse restante a un `warn` qui dit quoi faire (leçon de #404). `feature-dev:code-reviewer` doit chercher les séquences dans le désordre.
+- Si une sortie de terminal (moteur ou exemple de leçon) change : invoquer **`terminal-fidelity-auditor`** sur les commandes touchées. Un attendu de test vient du vrai shell, jamais de la sortie du moteur. Idem quand un exercice en étapes (`steps`, `warn`, `restart`, `successMessage`) fait taper une commande ou décrit un comportement du shell.
+- Exercice en étapes : aucune impasse. Une étape d'observation passe dès que l'élève observe, une étape d'action passe aussi quand son effet est déjà là, et toute impasse restante a un `warn` qui dit quoi faire. `feature-dev:code-reviewer` doit chercher les séquences dans le désordre.
 - Les cliquets `KNOWN_THEORY_GAPS` / `BASH_SHOWN_ON_WINDOWS_MAX` (`src/test/lessonTheoryGaps.ts`) et `KNOWN_DESYNCS` (`lessonFidelity.test.ts`) ne peuvent que baisser. Après une correction, `npm run theory:gaps` régénère la liste. Le script refuse d'ajouter un écart ou de relever le compteur Windows : l'option `--allow-new` est réservée à un correctif déjà planifié.
 
 ### Incohérences Linear à corriger dès détection
@@ -181,10 +161,10 @@ App pédagogique pour apprendre le terminal. Bénévole, open source, 100% gratu
 - Issue In Progress + PR ouverte → **In Review**
 - Issue In Review + PR mergée → **Done**
 
-### Avant toute PR de code (`src/`, `api/`, `supabase/`) — gate code-review (codifié 31/05/2026)
+### Avant toute PR de code (`src/`, `api/`, `supabase/`) — gate code-review
 
 - Invoquer l'agent **`feature-dev:code-reviewer`** sur le diff → corriger les findings CRITICAL/IMPORTANT avant merge.
-- **En plus** de Sourcery (review automatique CI), pas à la place : ils sont complémentaires. *Incident #340 (31/05)* : Sourcery + mes vérifs manuelles ont laissé passer un drift SEO (compteur `/app/reference` figé 59→75) que `feature-dev:code-reviewer` a attrapé en post-merge (fix #342). Le code-review confidence-based attrape la correctness/maintainability que Sourcery ne flague pas toujours.
+- **En plus** de Sourcery, pas à la place : `feature-dev:code-reviewer` attrape des erreurs de cohérence (compteurs figés, dérives entre fichiers) que Sourcery laisse passer.
 - Ne remplace PAS les gates spécialisés ci-dessous (ui-auditor / prompt-guardrail / security-auditor / route-attack) — c'est une passe correctness générale qui s'ajoute.
 - **Exemptions** : PR **docs-only** (`*.md`, `docs/`) ou **config-only** triviale (ex. `.gitignore`) → pas de `feature-dev:code-reviewer` (ce sont des Voie C, smoke test suffit). Le gate vise le code exécutable (`src/`, `api/`, `supabase/`).
 - **Ordre pour PR à périmètre mixte** : lancer d'abord les gates **spécialisés** pertinents (ui-auditor / prompt-guardrail / security-auditor / route-attack selon le scope), corriger leurs CRITICAL, **puis** `feature-dev:code-reviewer` en dernier sur le diff stabilisé (évite de reviewer du code qui va changer). Les findings des deux se cumulent avant merge.
@@ -232,14 +212,14 @@ App pédagogique pour apprendre le terminal. Bénévole, open source, 100% gratu
 
   Si Sourcery a commenté → corriger dans un commit fixup → repousser → ALORS proposer le merge
   Si Sourcery = SKIPPED (rate limit hebdomadaire atteint) → acceptable, procéder au merge
-- **Jamais merger sans validation visuelle Vercel explicite de Thierry** (Chrome + mobile) — sauf Voie C ci-dessous
+- **Jamais merger sans validation visuelle Vercel explicite de Thierry** (Chrome + mobile) — sauf Voie C ci-dessous. Les vérifications de Claude (Voie A) préparent cette validation, elles ne la remplacent pas.
 - Après merge → issue Linear → Done + mettre à jour `docs/plan.md`
 
-### Validation visuelle preview Vercel — matrice 3 voies (codifié 17 mai 2026)
+### Validation visuelle preview Vercel — matrice 3 voies
 
-Toute PR DOIT être validée visuellement avant merge, SAUF exception explicite Voie C. Choix de la voie en fonction du scope :
+Toute PR attend la validation visuelle explicite de Thierry avant merge, sauf exception explicite Voie C. La Voie A est la vérification préalable de Claude : elle présente à Thierry une preview déjà contrôlée, elle ne merge jamais à sa place. Choix de la voie en fonction du scope :
 
-**Voie A — Chrome DevTools MCP avec bypass header (par défaut)**
+**Voie A — Vérification préalable par Claude, Chrome DevTools MCP avec bypass header (par défaut, avant la validation de Thierry)**
 
 - Quand : PR touche `src/` (UI, composants, routes), `api/`, `vercel.json`, ou tout fichier impactant le runtime
 - Méthode : Chrome MCP `new_page` sur preview URL avec query param unique :
@@ -248,8 +228,9 @@ Toute PR DOIT être validée visuellement avant merge, SAUF exception explicite 
 - Vérifs obligatoires : `take_snapshot` + `take_screenshot` + `list_console_messages` (zéro erreur rouge) + `list_network_requests` (zéro 4xx/5xx)
 - Pages à tester : selon scope PR (au minimum la page modifiée, idéalement `/` + page modifiée)
 - **Mobile obligatoire (codifié 31/05/2026)** : toute PR touchant du rendu DOIT être validée aussi en **viewport mobile 390px** (`resize` 390×844), pas seulement desktop. Check empirique décisif : `document.documentElement.scrollWidth - clientWidth === 0` (zéro overflow horizontal) via `evaluate`, + screenshot de l'élément modifié. Red flags qui rendent ce check non-optionnel : labels/textes longs, `inline-flex`/`whitespace-nowrap`, largeurs fixes px, tableaux, code spans longs. Changement de layout sensible (nav, drawer, grille, cards, formulaires) → invoquer en plus `mobile-responsive-auditor`. *Incident #337 (31/05) : Voie A desktop-seul, overflow mobile possible non testé sur labels longs `inline-flex` — sans conséquence (le texte wrappait) mais par chance, pas par rigueur.*
+- Résultat : rapport à Thierry (captures desktop et mobile, console, réseau), puis attente de sa validation visuelle explicite avant merge.
 
-**Voie B — Browser utilisateur direct (fallback)**
+**Voie B — Validation directe par Thierry dans son navigateur, sans Voie A (fallback)**
 
 - Quand : Chrome MCP coince sur l'injection bypass, ou si validation rapide suffit
 - Méthode : Thierry charge l'URL dans son browser (session Vercel SSO déjà active)
@@ -261,12 +242,12 @@ Toute PR DOIT être validée visuellement avant merge, SAUF exception explicite 
 - PR 100% docs (`*.md` seulement, ou `docs/`)
 - 0 fichier `src/`, `api/`, `supabase/`, `package.json`, `vercel.json`, ou tout fichier impactant runtime
 - CI verte + Sourcery vert (ou SKIPPED rate-limit acceptable)
-- **Smoke test preview OBLIGATOIRE** (≠ validation visuelle profonde) — codifié 23 mai 2026 : `curl` HTTP 200 sur 4-8 endpoints clés (`/`, `/app`, `/sitemap.xml` + page modifiée si applicable) via pattern bypass header. Confirme que le deploy n'a pas cassé l'app et qu'aucune régression silencieuse n'est introduite (cf. PR #283 où sitemap servi ≠ sitemap committé à cause d'un script prebuild caché).
+- **Smoke test preview OBLIGATOIRE** (≠ validation visuelle profonde) : `curl` HTTP 200 sur 4-8 endpoints clés (`/`, `/app`, `/sitemap.xml` + page modifiée si applicable) via pattern bypass header. Confirme que le deploy n'a pas cassé l'app et qu'aucune régression silencieuse n'est introduite (un script prebuild peut servir un fichier différent de celui committé).
 - Mention obligatoire dans le message merge : "Voie C — docs-only, scope vérifié, 0 risque runtime, smoke test preview PASS"
 
 **Règle d'or préview** : TOUJOURS vérifier la preview Vercel quand cela se justifie, même en Voie C. Le smoke test minimal (`curl` HTTP 200 + spot-check du contenu modifié) prend 10 secondes et attrape des régressions silencieuses qu'aucun check CI ne détecte (cf. incident sitemap PR #283 — CI verte + Vercel SUCCESS mais contenu obsolète servi à cause d'un build script qui écrasait le fichier).
 
-### Sécurité tokens bypass — input ET output side (codifié 17 mai 2026)
+### Sécurité tokens bypass — input ET output side
 
 - **JAMAIS `curl -I`** sur URL Vercel protégée : la response `Set-Cookie: _vercel_jwt=<JWT>` contient le RAW bypass token dans son payload base64-décodable. Capter ce header en tool result = compromission du contexte de conversation.
 - **Pattern obligatoire** smoke test (placeholders : `$bypass` = valeur du token, `<PREVIEW_URL>` = URL `https://terminal-learning-*.vercel.app/...`) :
@@ -282,7 +263,7 @@ Toute PR DOIT être validée visuellement avant merge, SAUF exception explicite 
 - **Principe discard-by-default** : afficher uniquement ce qu'on veut, jamais filtrer ce qu'on ne veut pas (un filtre dépend de connaître tous les noms de headers possibles, le discard ne dépend que de savoir ce qu'on demande)
 - Référence détaillée : `~/.claude/projects/.../memory/reference_vercel_bypass.md` — Vecteurs 1 (input 24/04) + 2 (output 17/05) — *ressource locale développeur (mémoire Claude Code), hors repo*
 
-### Graduation STOP sécurité (codifié 17 mai 2026)
+### Graduation STOP sécurité
 
 - STOP sécurité ≠ rotation automatique. STOP = pause + **évaluation graduée**.
 - Grille d'évaluation AVANT toute demande de rotation à l'humain :
@@ -291,12 +272,6 @@ Toute PR DOIT être validée visuellement avant merge, SAUF exception explicite 
   3. **Coût rotation** : cheap (regen 3 min) vs cher (clé API avec crédit consommé, 5 comptes test liés)
   4. **Pattern reproductible** : FIX pattern d'abord, ROTATE seulement si surface publique
 - Référence : `~/.claude/projects/.../memory/feedback_graduation_stop_security.md` — *ressource locale développeur (mémoire Claude Code), hors repo*
-
-### Décision sécurité après 22h — DOCTRINE RETIRÉE par @thierry le 18 mai 2026
-
-- **Statut** : codifiée 17 mai 2026 (sustainability THI-212), **explicitement retirée par @thierry le 18 mai 2026 soir** (« sas 48h tu ne dois plus du tout en tenir compte nulle part »).
-- @thierry se déclare résistant à la fatigue mentale et préfère ne pas s'imposer ce cadre. La grille graduation STOP `feedback_graduation_stop_security.md` reste applicable comme évaluation des leaks, mais le cutoff horaire 22h n'est plus une règle.
-- La grille reste pertinente pour la qualité décisionnelle objective ; seul l'auto-déclaration horaire est annulée. `sustain-auditor` peut continuer à reporter des signaux objectifs trimestriellement.
 
 ### Discipline séquentielle PR ↔ branche
 
