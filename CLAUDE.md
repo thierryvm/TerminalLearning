@@ -65,7 +65,7 @@ App pédagogique pour apprendre le terminal. Bénévole, open source, 100% gratu
 - **Avant tout merge** : `git diff main HEAD` scan pour `password`, `secret`, `token`, `key`, `sk-` → zéro hits requis
 - **Si exposure post-merge** : Revert immédiat + rota ALL clés exposées + document dans SECURITY.md + envisager `git filter-repo`
 
-**Incident 006 (21 avril 2026)**: `TerminalLearning2026!` exposé puis retiré. Historique contaminé. 5 test users rotés via Supabase Admin API. Risque résiduel accepté mais documenté.
+**Incident 006 (21 avril 2026)**: `[mot de passe de test révoqué]` exposé puis retiré. Historique contaminé. 5 test users rotés via Supabase Admin API. Risque résiduel accepté mais documenté.
 
 ## Phases
 

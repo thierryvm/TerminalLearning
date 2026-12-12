@@ -65,7 +65,7 @@ thierry_validation_date: 2026-05-30
 
 **Scope** :
 
-1. **super_admin (`thierryvm@hotmail.com` réel + `test.superadmin@`)** :
+1. **super_admin (compte réel + `test.superadmin@`)** :
    - Création track platform "Découverte Terminal" (existing baseline)
    - Audit cascade ALL GREEN : security 9.4+/10 + RBAC + UX
 2. **institution_admin (`test.institutionadmin@` + `test.institutionadmin.b@`)** :

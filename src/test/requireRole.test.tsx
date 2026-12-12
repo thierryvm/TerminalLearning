@@ -134,10 +134,10 @@ describe('RequireRole — unauthenticated fallback', () => {
 
   it('"Se connecter" preserves location.search for invitation URLs (THI-235 étape 3)', async () => {
     authState.user = null;
-    renderGuardedAtRoute(['student'], <p>Join page</p>, '/app/join?code=a4368184d202');
+    renderGuardedAtRoute(['student'], <p>Join page</p>, '/app/join?code=0a1b2c3d4e5f');
     const loginBtn = screen.getByRole('button', { name: /se connecter/i });
     loginBtn.click();
-    expect(window.sessionStorage.getItem('auth_return_to')).toBe('/app/join?code=a4368184d202');
+    expect(window.sessionStorage.getItem('auth_return_to')).toBe('/app/join?code=0a1b2c3d4e5f');
   });
 
   it('uses custom unauthenticated fallback when provided (no "Se connecter" button)', () => {

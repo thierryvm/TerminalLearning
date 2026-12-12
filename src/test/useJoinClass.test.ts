@@ -52,7 +52,7 @@ describe('useJoinClass — happy path', () => {
 
     const { result } = renderHook(() => useJoinClass());
     await act(async () => {
-      await result.current.joinClass('a4368184d202');
+      await result.current.joinClass('0a1b2c3d4e5f');
     });
 
     expect(result.current.result).toEqual({
@@ -64,7 +64,7 @@ describe('useJoinClass — happy path', () => {
     });
     expect(result.current.error).toBeNull();
     expect(result.current.loading).toBe(false);
-    expect(rpcMock).toHaveBeenCalledWith('join_class_by_code', { code: 'a4368184d202' });
+    expect(rpcMock).toHaveBeenCalledWith('join_class_by_code', { code: '0a1b2c3d4e5f' });
   });
 
   it('preserves already_enrolled flag (idempotent retry)', async () => {
@@ -83,7 +83,7 @@ describe('useJoinClass — happy path', () => {
 
     const { result } = renderHook(() => useJoinClass());
     await act(async () => {
-      await result.current.joinClass('a4368184d202');
+      await result.current.joinClass('0a1b2c3d4e5f');
     });
 
     expect(result.current.result?.already_enrolled).toBe(true);
@@ -105,10 +105,10 @@ describe('useJoinClass — happy path', () => {
 
     const { result } = renderHook(() => useJoinClass());
     await act(async () => {
-      await result.current.joinClass('  a4368184d202  ');
+      await result.current.joinClass('  0a1b2c3d4e5f  ');
     });
 
-    expect(rpcMock).toHaveBeenCalledWith('join_class_by_code', { code: 'a4368184d202' });
+    expect(rpcMock).toHaveBeenCalledWith('join_class_by_code', { code: '0a1b2c3d4e5f' });
     expect(result.current.error).toBeNull();
   });
 });
@@ -145,7 +145,7 @@ describe('useJoinClass — RPC error mapping', () => {
 
     const { result } = renderHook(() => useJoinClass());
     await act(async () => {
-      await result.current.joinClass('a4368184d202');
+      await result.current.joinClass('0a1b2c3d4e5f');
     });
 
     expect(result.current.error).toBe('Connectez-vous pour rejoindre une classe.');
@@ -188,7 +188,7 @@ describe('useJoinClass — RPC error mapping', () => {
 
     const { result } = renderHook(() => useJoinClass());
     await act(async () => {
-      await result.current.joinClass('a4368184d202');
+      await result.current.joinClass('0a1b2c3d4e5f');
     });
 
     expect(result.current.error).toContain('Impossible de rejoindre');
@@ -202,7 +202,7 @@ describe('useJoinClass — RPC error mapping', () => {
 
     const { result } = renderHook(() => useJoinClass());
     await act(async () => {
-      await result.current.joinClass('a4368184d202');
+      await result.current.joinClass('0a1b2c3d4e5f');
     });
 
     expect(result.current.error).toBe('Connectez-vous pour rejoindre une classe.');
@@ -216,7 +216,7 @@ describe('useJoinClass — RPC error mapping', () => {
 
     const { result } = renderHook(() => useJoinClass());
     await act(async () => {
-      await result.current.joinClass('a4368184d202');
+      await result.current.joinClass('0a1b2c3d4e5f');
     });
 
     expect(result.current.error).toContain('Ce code est invalide ou expiré');
@@ -229,7 +229,7 @@ describe('useJoinClass — defensive states', () => {
 
     const { result } = renderHook(() => useJoinClass());
     await act(async () => {
-      await result.current.joinClass('a4368184d202');
+      await result.current.joinClass('0a1b2c3d4e5f');
     });
 
     expect(result.current.error).toContain('Impossible de rejoindre');
@@ -241,7 +241,7 @@ describe('useJoinClass — defensive states', () => {
 
     const { result } = renderHook(() => useJoinClass());
     await act(async () => {
-      await result.current.joinClass('a4368184d202');
+      await result.current.joinClass('0a1b2c3d4e5f');
     });
 
     expect(result.current.error).toContain('Impossible de rejoindre');
@@ -265,7 +265,7 @@ describe('useJoinClass — reset()', () => {
 
     const { result } = renderHook(() => useJoinClass());
     await act(async () => {
-      await result.current.joinClass('a4368184d202');
+      await result.current.joinClass('0a1b2c3d4e5f');
     });
     expect(result.current.result).not.toBeNull();
 

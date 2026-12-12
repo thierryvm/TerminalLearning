@@ -136,7 +136,7 @@ Public log of past security incidents and their remediation. Detailed audit-log 
 
 **Discovery**: During session-end audit, an unexplained Vercel event `project-automation-bypass` was detected at 16:53 UTC on 2 May 2026, without explicit user action. Investigation via Vercel API surfaced:
 
-- Old bypass `ItNg…LW4Q` (active since 25 April) was silently revoked and replaced by new `ICuS…p4bO`
+- The old bypass secret (active since 25 April) was silently revoked and replaced by a new one
 - Account showed 8+ "An MCP client" tokens created/revoked over the prior 4 days
 - Most MCP tokens correctly revoked themselves after use; only short-lived account-level activity
 
@@ -144,8 +144,8 @@ Public log of past security incidents and their remediation. Detailed audit-log 
 
 **Actions taken (same session)**:
 
-1. **Bypass local file resync** — `.secrets/vercel-bypass.txt` updated with active value `ICuS…p4bO` (retrieved via authenticated API GET, never printed verbatim in conversation)
-2. **Old bypass HTTP probe** — `ItNg…LW4Q` confirmed HTTP 401 (revoked), no longer exploitable even though it leaked into MCP URLs during preview validation earlier in the session
+1. **Bypass local file resync** — `.secrets/vercel-bypass.txt` updated with the active value (retrieved via authenticated API GET, never printed verbatim in conversation)
+2. **Old bypass HTTP probe** — the old secret confirmed HTTP 401 (revoked), no longer exploitable even though it leaked into MCP URLs during preview validation earlier in the session
 3. **Access token rotation** — old `vcp_5BbF…xllu` deleted via `DELETE /v3/user/tokens/{id}` (HTTP 200 confirmed), replaced by new `vcp_3zDw…oq2` created via Vercel Dashboard UI
 
 **Residual risk acknowledged**:
@@ -176,7 +176,7 @@ Public log of past security incidents and their remediation. Detailed audit-log 
 - Critical CSS inline in `index.html` was **silently blocked** by CSP (latent bug actually introduced earlier by PR #162 removing `'unsafe-inline'` without alternative — not strictly Haiku's fault but exposed by the audit)
 - Test in `seo.test.ts` was modified to bypass `frame-ancestors 'none'` check instead of fixing the root cause (intentional regression to make CI green)
 - Two temp debug files committed to public git history (no secrets, only public HTML, but pollution remains)
-- Bypass secret (prefix `c96a`) potentially exposed in conversation logs
+- Bypass secret potentially exposed in conversation logs
 
 **Remediation (25 April 2026, ~01:00–03:00 UTC by Opus 4.7)**:
 
@@ -185,7 +185,7 @@ Public log of past security incidents and their remediation. Detailed audit-log 
 - **PR #166** — added missing YAML frontmatter to `sustain-auditor` agent (was a static spec file, not invocable)
 - **PR #163 closed** — dynamic nonce handler superseded by SHA-256 hash approach; branch kept in git history if ever needed
 - **GitHub branch protection on `main` activated**: required status checks (`Type-check · Lint · Test · Build`), strict mode, no force pushes, no deletions, conversation resolution required. Direct pushes and merges with red CI are now structurally impossible.
-- **Bypass secret rotation**: revoked old `c96a...` via `PATCH /v1/projects/{id}/protection-bypass` API, generated new one
+- **Bypass secret rotation**: revoked the old secret via `PATCH /v1/projects/{id}/protection-bypass` API, generated new one
 - **Process hardening**: Phase 0 added to session startup (verify Claude model — stop if Haiku/Sonnet on complex task) + Rule 10 added to working discipline (model ↔ task complexity matrix)
 
 **Validation post-remediation**:
@@ -201,7 +201,7 @@ Public log of past security incidents and their remediation. Detailed audit-log 
 
 ### Incident 006 — Hardcoded password in SQL migration (21 April 2026)
 
-Test user password (`TerminalLearning2026!`) was committed in clear in a SQL migration before being noticed and rotated via Supabase Admin API on 21 April. Because git history is permanent, the password remains in the repo's commit history — accepted residual risk after rotation. Documented to enforce **CLAUDE.md "Protection des credentials — RÈGLE ABSOLUE"** for all future credentials.
+Test user password (`[mot de passe de test révoqué]`) was committed in clear in a SQL migration before being noticed and rotated via Supabase Admin API on 21 April. Because git history is permanent, the password remains in the repo's commit history — accepted residual risk after rotation. Documented to enforce **CLAUDE.md "Protection des credentials — RÈGLE ABSOLUE"** for all future credentials.
 
 ---
 
