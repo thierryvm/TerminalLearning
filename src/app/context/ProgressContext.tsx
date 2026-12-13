@@ -7,6 +7,7 @@ import { mergeProgress, getDelta } from '../lib/progressSync';
 const supabaseLoader = import('../../lib/supabase');
 import type { ModuleUnlockStatus } from '../lib/unlocking';
 import { isStaleChunkError, reloadOnceForStaleChunk } from '../lib/lazyWithRetry';
+import { useFreeAccess } from '../lib/freeAccess';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -522,16 +523,23 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     return { completedModuleIds: completed, startedModuleIds: started };
   }, [progress, currBundle]);
 
+  // Free access (opt-in, lib/freeAccess.ts) opens every module; progress is
+  // recorded as usual. The guided path stays the default.
+  const freeAccess = useFreeAccess();
+
   const isModUnlocked = useCallback(
     (moduleId: string) =>
-      currBundle?.isModuleUnlocked(moduleId, completedModuleIds, startedModuleIds) ?? true,
-    [completedModuleIds, startedModuleIds, currBundle],
+      freeAccess ||
+      (currBundle?.isModuleUnlocked(moduleId, completedModuleIds, startedModuleIds) ?? true),
+    [completedModuleIds, startedModuleIds, currBundle, freeAccess],
   );
 
-  const unlockTree = useMemo(
-    () => currBundle?.getModuleUnlockTree(completedModuleIds, startedModuleIds) ?? [],
-    [completedModuleIds, startedModuleIds, currBundle],
-  );
+  const unlockTree = useMemo(() => {
+    const tree = currBundle?.getModuleUnlockTree(completedModuleIds, startedModuleIds) ?? [];
+    return freeAccess
+      ? tree.map((u) => ({ ...u, unlocked: true, missingPrerequisites: [], missingPrerequisiteLabels: [] }))
+      : tree;
+  }, [completedModuleIds, startedModuleIds, currBundle, freeAccess]);
 
   return (
     <ProgressContext.Provider

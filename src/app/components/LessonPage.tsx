@@ -5,13 +5,14 @@ import {
   Lightbulb, AlertTriangle, Info, Code2, RotateCcw, BookOpen, Lock,
 } from 'lucide-react';
 import {
-  getModuleById, getLessonById, getNextLesson, getPrevLesson, ContentBlock,
+  curriculum, getModuleById, getLessonById, getNextLesson, getPrevLesson, ContentBlock,
   Module, Lesson, EnvId,
 } from '../data/curriculum';
 import { useProgress } from '../context/ProgressContext';
 import { useAuth } from '../context/AuthContext';
 import { useEnvironment } from '../context/EnvironmentContext';
 import { useLessonSEO } from '../hooks/useLessonSEO';
+import { setFreeAccess } from '../lib/freeAccess';
 import { toUnixUsername } from '../../lib/username';
 import { renderInlineMarkdown, stripInlineMarkdown } from '../../lib/renderInlineMarkdown';
 import { TerminalState, OutputLine, createInitialState } from '../data/terminalEngine';
@@ -477,6 +478,86 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
   );
 }
 
+// A lesson whose module is still locked opens as a read-only preview: the
+// theory is readable (a visitor from a search engine or a shared link gets the
+// answer), and the terminal waits for the guided path or for free access.
+function LockedLessonPreview({ mod, lesson, moduleId, lessonId }: {
+  mod: Module;
+  lesson: Lesson;
+  moduleId: string;
+  lessonId: string;
+}) {
+  useLessonSEO(mod, lesson, moduleId, lessonId);
+  const navigate = useNavigate();
+  const { selectedEnv } = useEnvironment();
+  const { unlockTree, isModuleUnlocked, isLessonCompleted } = useProgress();
+  const missing = unlockTree.find((u) => u.moduleId === moduleId)?.missingPrerequisiteLabels ?? [];
+
+  // Where the guided path resumes: the first lesson not done in an open module.
+  const resume = curriculum
+    .filter((m) => isModuleUnlocked(m.id))
+    .flatMap((m) => m.lessons.map((l) => ({ moduleId: m.id, lessonId: l.id })))
+    .find((t) => !isLessonCompleted(t.moduleId, t.lessonId));
+
+  return (
+    <div className="min-h-full bg-[var(--github-bg)] overflow-y-auto">
+      <div className="max-w-3xl mx-auto p-5 lg:p-8">
+        <div className="mb-6">
+          <div className="flex items-center gap-2 mb-1">
+            <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: mod.color }} />
+            <span className="text-xs text-[var(--github-text-secondary)]">{mod.title}</span>
+          </div>
+          <h1 className="text-[var(--github-text-primary)] mb-2">{lesson.title}</h1>
+          <p className="text-[var(--github-text-secondary)] text-sm leading-relaxed">{lesson.description}</p>
+        </div>
+
+        <section
+          aria-label="Aperçu de la leçon"
+          className="mb-8 rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4"
+        >
+          <div className="flex gap-3">
+            <Lock size={16} className="text-emerald-400 shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="space-y-1">
+              <p className="text-sm text-[var(--github-text-primary)]">Tu lis cette leçon en aperçu.</p>
+              <p className="text-sm text-[var(--github-text-secondary)] leading-relaxed">
+                {missing.length > 0
+                  ? `Le terminal de pratique s'ouvre quand tu as terminé ${missing.join(' et ')}.`
+                  : 'Le terminal de pratique s\'ouvre en suivant le parcours guidé.'}
+                {' '}Tu connais déjà les bases ? Tu peux tout débloquer, ta progression reste enregistrée.
+              </p>
+            </div>
+          </div>
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              variant="emerald-soft"
+              size="tl-nav-cta"
+              onClick={() => navigate(resume ? `/app/learn/${resume.moduleId}/${resume.lessonId}` : '/app')}
+            >
+              Reprendre le parcours guidé
+            </Button>
+            <Button
+              type="button"
+              variant="nav-link"
+              size="tl-nav-inline"
+              onClick={() => setFreeAccess(true)}
+              className="px-3 text-emerald-400 hover:text-emerald-300"
+            >
+              Je connais déjà les bases : tout débloquer
+            </Button>
+          </div>
+        </section>
+
+        <div className="space-y-4">
+          {lesson.blocks.map((block, i) => (
+            <BlockRenderer key={i} block={block} env={selectedEnv} />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // Thin wrapper: resolves params, handles not-found and locked modules,
 // then mounts LessonContent with a key so all child state resets naturally.
 export function LessonPage() {
@@ -511,24 +592,7 @@ export function LessonPage() {
   }
 
   if (!isModuleUnlocked(moduleId)) {
-    return (
-      <div className="min-h-full bg-[var(--github-bg)] flex items-center justify-center text-[var(--github-text-secondary)]">
-        <div className="text-center">
-          <Lock size={48} className="mx-auto mb-4 opacity-30" />
-          <p>Ce module est verrouillé</p>
-          <p className="text-xs mt-2">Complétez les prérequis pour y accéder.</p>
-          <Button
-            type="button"
-            variant="nav-link"
-            size="tl-nav-inline"
-            onClick={() => navigate('/app')}
-            className="mt-4 px-4 text-emerald-400 hover:text-emerald-300"
-          >
-            Retour au tableau de bord
-          </Button>
-        </div>
-      </div>
-    );
+    return <LockedLessonPreview mod={mod} lesson={lesson} moduleId={moduleId} lessonId={lessonId} />;
   }
 
   return (
