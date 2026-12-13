@@ -221,5 +221,5 @@
     linear-gradient(to right, color-mix(in srgb, var(--github-border-primary) 45%, transparent) 1px, transparent 1px),
     linear-gradient(to bottom, color-mix(in srgb, var(--github-border-primary) 45%, transparent) 1px, transparent 1px);
   background-size: 28px 28px;
-  mask-image: radial-gradient(ellipse at center, #000 25%, transparent 75%);
+  mask-image: radial-gradient(ellipse at center, black 25%, transparent 75%);
 }

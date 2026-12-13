@@ -87,18 +87,25 @@ describe('Showreel — autoplay', () => {
     expect(panel()).toHaveAttribute('data-paused', 'false');
     fireEvent.click(pause);
     expect(panel()).toHaveAttribute('data-paused', 'true');
-    expect(screen.queryByTestId('showreel-timeline')).not.toBeInTheDocument();
+    // The timeline stays where it was, so resuming does not give the scene extra time.
+    expect(screen.getByTestId('showreel-timeline').style.animationPlayState).toBe('paused');
     fireEvent.click(screen.getByRole('button', { name: 'Relancer la présentation animée' }));
     expect(panel()).toHaveAttribute('data-paused', 'false');
-    expect(screen.getByTestId('showreel-timeline')).toBeInTheDocument();
+    expect(screen.getByTestId('showreel-timeline').style.animationPlayState).toBe('running');
+  });
+
+  it('is not held by a tap on a touch screen', () => {
+    render(<Showreel />);
+    fireEvent.pointerEnter(panel(), { pointerType: 'touch' });
+    expect(screen.getByTestId('showreel-timeline').style.animationPlayState).toBe('running');
   });
 
   it('holds the tour, without freezing the scene, while the stage is hovered', () => {
     render(<Showreel />);
-    fireEvent.mouseEnter(panel());
+    fireEvent.pointerEnter(panel(), { pointerType: 'mouse' });
     expect(screen.getByTestId('showreel-timeline').style.animationPlayState).toBe('paused');
     expect(panel()).toHaveAttribute('data-paused', 'false');
-    fireEvent.mouseLeave(panel());
+    fireEvent.pointerLeave(panel());
     expect(screen.getByTestId('showreel-timeline').style.animationPlayState).toBe('running');
   });
 

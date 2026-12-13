@@ -137,6 +137,9 @@ const EXERCISE = [
   { command: 'touch README.md', at: 2350, dir: '~/projet', step: 'Crée un fichier README.md' },
 ] as const;
 const EXERCISE_DONE = typedEnd(EXERCISE[2].command, EXERCISE[2].at) + 250;
+// The module these commands are taught in, and one more lesson done after the exercise.
+const FILES_MODULE = MODULE_PREVIEWS.find((m) => m.id === 'fichiers') ?? MODULE_PREVIEWS[0];
+const FILES_DONE = 2;
 
 function ExerciseScene() {
   return (
@@ -179,11 +182,11 @@ function ExerciseScene() {
         </div>
         <div className="mt-3">
           <div className="flex justify-between text-[10px] sm:text-[11px] font-mono text-[var(--github-text-secondary)] mb-1">
-            <span>Fichiers &amp; Dossiers</span>
-            <span className="sr-in" style={v({ d: EXERCISE_DONE + 400 })}>2 / 5</span>
+            <span>{FILES_MODULE.title}</span>
+            <span className="sr-in" style={v({ d: EXERCISE_DONE + 400 })}>{FILES_DONE} / {FILES_MODULE.lessonCount}</span>
           </div>
           <div className="h-1.5 rounded-full bg-[var(--github-bg)] overflow-hidden">
-            <div className="sr-grow-x h-full w-2/5 rounded-full bg-gradient-to-r from-emerald-500 to-teal-400" style={{ ...v({ d: EXERCISE_DONE + 400 }), '--from': '0.5' } as CSSProperties} />
+            <div className="sr-grow-x h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400" style={{ ...v({ d: EXERCISE_DONE + 400 }), width: `${(FILES_DONE / FILES_MODULE.lessonCount) * 100}%`, '--from': String((FILES_DONE - 1) / FILES_DONE) } as CSSProperties} />
           </div>
         </div>
       </div>
@@ -372,7 +375,7 @@ export const SCENES = [
   {
     id: 'exercices', ms: SCENE_MS, short: 'Exercices', icon: ListChecks, Scene: ExerciseScene,
     title: 'Tu pratiques, l\'app vérifie',
-    caption: 'Tu tapes de vraies commandes dans un terminal simulé ; chaque étape est validée sur ce que tu as réellement fait.',
+    caption: 'Tu tapes de vraies commandes dans un terminal simulé, et l\'exercice vérifie ce que tu as réellement fait.',
   },
   {
     id: 'progression', ms: SCENE_MS, short: 'Progression', icon: Route, Scene: PathScene,
@@ -393,6 +396,15 @@ export const SCENES = [
 
 // ── Component ───────────────────────────────────────────────────────────────
 
+/** :focus-visible throws on browsers that predate it (Safari < 15.4): treat those as a mouse. */
+function isKeyboardFocus(el: Element): boolean {
+  try {
+    return el.matches(':focus-visible');
+  } catch {
+    return false;
+  }
+}
+
 export function Showreel() {
   const reduced = useReducedMotion();
   const [stageRef, inView] = useInView<HTMLDivElement>({ once: false, threshold: 0.35 });
@@ -409,7 +421,6 @@ export function Showreel() {
   // hovering the stage or moving through the tabs with the keyboard just holds the tour on this scene.
   const frozen = !reduced && (userPaused || !inView);
   const playing = !frozen && !reduced && !hovered && !tabFocused;
-  const autoplay = !reduced && !userPaused;
 
   const select = useCallback((i: number, focus = false) => {
     const next = (i + SCENES.length) % SCENES.length;
@@ -437,10 +448,9 @@ export function Showreel() {
       <div
         role="tablist"
         aria-label="Fonctionnalités de Terminal Learning"
-        aria-orientation="vertical"
         className="order-2 lg:order-1 grid grid-cols-5 lg:grid-cols-1 gap-1.5 lg:gap-2 lg:content-center"
         // Keyboard focus only (a mouse click also focuses the tab, and must not stop the tour).
-        onFocus={(e) => { if (e.target.matches(':focus-visible')) setTabFocused(true); }}
+        onFocus={(e) => { if (isKeyboardFocus(e.target)) setTabFocused(true); }}
         onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setTabFocused(false); }}
       >
         {SCENES.map((s, i) => {
@@ -466,11 +476,11 @@ export function Showreel() {
             >
               <Icon size={16} className={`shrink-0 lg:mt-0.5 ${selected ? 'text-emerald-400' : 'text-[var(--github-text-secondary)] group-hover:text-[var(--github-text-primary)]'}`} aria-hidden="true" />
               <span className="min-w-0">
-                <span className={`block text-[10px] sm:text-[11px] lg:hidden text-center leading-tight ${selected ? 'text-emerald-300' : 'text-[var(--github-text-secondary)]'}`}>{s.short}</span>
+                <span className={`block text-[11px] lg:hidden text-center leading-tight ${selected ? 'text-emerald-300' : 'text-[var(--github-text-secondary)]'}`}>{s.short}</span>
                 <span className={`hidden lg:block text-sm font-medium ${selected ? 'text-[var(--github-text-primary)]' : 'text-[var(--github-text-secondary)]'}`}>{s.title}</span>
                 {selected && <span className="hidden lg:block mt-1 text-xs leading-relaxed text-[var(--github-text-secondary)]">{s.caption}</span>}
               </span>
-              {selected && autoplay && (
+              {selected && !reduced && (
                 <span className="absolute inset-x-0 bottom-0 h-0.5 bg-emerald-500/15" aria-hidden="true">
                   <span
                     key={`${index}-${seen}`}
@@ -494,8 +504,9 @@ export function Showreel() {
           aria-labelledby={`showreel-tab-${active.id}`}
           ref={stageRef}
           data-paused={frozen ? 'true' : 'false'}
-          onMouseEnter={() => setHovered(true)}
-          onMouseLeave={() => setHovered(false)}
+          // A real mouse only: on a touch screen a tap would "enter" and never leave.
+          onPointerEnter={(e) => { if (e.pointerType === 'mouse') setHovered(true); }}
+          onPointerLeave={() => setHovered(false)}
           className="sr-stage relative h-[26rem] sm:h-[24rem] lg:h-[26rem] rounded-2xl border border-[var(--github-border-primary)] bg-[var(--github-border-secondary)]/60 overflow-hidden"
         >
           {/* Ambient light and a faint grid behind the scenes. */}
