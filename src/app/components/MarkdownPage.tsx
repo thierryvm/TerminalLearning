@@ -1,4 +1,5 @@
-import { isValidElement, useEffect, useState, type ReactNode } from 'react';
+import { isValidElement, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import { useNavigate, Link } from 'react-router';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -144,11 +145,56 @@ interface MarkdownPageProps {
   title: string;
   subtitle?: string;
   seo: PageSeo;
+  /**
+   * Level-2 sections shown as they are; the older ones go into a closed
+   * "Archives" block rendered only when opened (lighter page, faster first
+   * paint). Leave it out to show everything.
+   */
+  recentSections?: number;
 }
 
-export function MarkdownPage({ content, title, subtitle, seo }: MarkdownPageProps) {
+const WORDS_PER_MINUTE = 230;
+
+/**
+ * Splits a markdown document for the page: the leading `# title` is dropped
+ * (the page shows its own h1), then the body is cut before the
+ * `recentSections + 1`-th level-2 heading. Exported for tests.
+ */
+export function splitMarkdown(content: string, recentSections?: number): { recent: string; archive: string; archiveCount: number } {
+  const body = content.replace(/^# [^\n]*\n+/, '');
+  if (!recentSections) return { recent: body, archive: '', archiveCount: 0 };
+  const starts = [...body.matchAll(/^## /gm)].map((m) => m.index ?? 0);
+  if (starts.length <= recentSections) return { recent: body, archive: '', archiveCount: 0 };
+  const cut = starts[recentSections];
+  return { recent: body.slice(0, cut), archive: body.slice(cut), archiveCount: starts.length - recentSections };
+}
+
+/** The section named by the address (#…), decoded; '' when none or malformed. */
+function hashId(): string {
+  if (typeof window === 'undefined') return '';
+  try {
+    return decodeURIComponent(window.location.hash.slice(1));
+  } catch {
+    return '';
+  }
+}
+
+/** "≈ 12 min de lecture" for the whole document. */
+export function readingTime(content: string): string {
+  const words = content.split(/\s+/).filter(Boolean).length;
+  return `≈ ${Math.max(1, Math.round(words / WORDS_PER_MINUTE))} min de lecture`;
+}
+
+export function MarkdownPage({ content, title, subtitle, seo, recentSections }: MarkdownPageProps) {
   const navigate = useNavigate();
   const [showScrollTop, setShowScrollTop] = useState(false);
+  const { recent, archive, archiveCount } = useMemo(() => splitMarkdown(content, recentSections), [content, recentSections]);
+  // Ids of the archived sections, to open the archives when an address names one.
+  const archiveIds = useMemo(
+    () => new Set([...archive.matchAll(/^## (.*)$/gm)].map((m) => headingId(m[1].replace(/`/g, '')))),
+    [archive],
+  );
+  const [archiveOpen, setArchiveOpen] = useState(() => archiveIds.has(hashId()));
 
   useEffect(() => {
     // A link to a section (/story#partie-viii-…) lands on it; any other visit starts at the top.
@@ -163,6 +209,20 @@ export function MarkdownPage({ content, title, subtitle, seo }: MarkdownPageProp
     if (target) target.scrollIntoView();
     else window.scrollTo(0, 0);
   }, []);
+
+  // A link to an archived section, followed from the page itself: open the
+  // archives first so the heading exists, then land on it.
+  useEffect(() => {
+    if (!archiveIds.size) return;
+    const onHash = () => {
+      const id = hashId();
+      if (!archiveIds.has(id)) return;
+      flushSync(() => setArchiveOpen(true));
+      document.getElementById(id)?.scrollIntoView();
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, [archiveIds]);
 
   useEffect(() => {
     const onScroll = () => setShowScrollTop(window.scrollY > 400);
@@ -198,13 +258,33 @@ export function MarkdownPage({ content, title, subtitle, seo }: MarkdownPageProp
         <div className="mb-10">
           <h1 className="text-3xl font-bold text-[var(--github-text-primary)] mb-2">{title}</h1>
           {subtitle && <p className="text-[var(--github-text-secondary)] text-sm">{subtitle}</p>}
+          <p className="text-[var(--github-text-secondary)] text-xs mt-2">{readingTime(content)}</p>
         </div>
 
         {/* Markdown content */}
         <article>
           <ReactMarkdown remarkPlugins={[remarkGfm]} components={mdComponents}>
-            {content}
+            {recent}
           </ReactMarkdown>
+          {archive && (
+            <details
+              open={archiveOpen}
+              onToggle={(e) => setArchiveOpen(e.currentTarget.open)}
+              className="mt-10 rounded-xl border border-[var(--github-border-primary)] bg-[var(--github-border-secondary)]"
+            >
+              <summary className="cursor-pointer select-none min-h-11 flex items-center px-4 text-sm text-[var(--github-text-primary)] rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60">
+                Archives : {archiveCount} {archiveCount > 1 ? 'entrées plus anciennes' : 'entrée plus ancienne'}
+              </summary>
+              {/* Rendered only once opened: thousands of nodes the first paint does not need. */}
+              {archiveOpen && (
+                <div className="px-4 pb-4">
+                  <ReactMarkdown remarkPlugins={[remarkGfm]} components={mdComponents}>
+                    {archive}
+                  </ReactMarkdown>
+                </div>
+              )}
+            </details>
+          )}
         </article>
       </main>
 

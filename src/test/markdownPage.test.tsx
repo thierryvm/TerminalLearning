@@ -8,7 +8,7 @@ import { MemoryRouter } from 'react-router';
 import { HelmetProvider } from 'react-helmet-async';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { MarkdownPage } from '../app/components/MarkdownPage';
+import { MarkdownPage, splitMarkdown, readingTime } from '../app/components/MarkdownPage';
 
 const SEO = { title: 't', description: 'd', path: '/story' };
 const CONTENT = "## Sommaire\n\n- [Partie II](#partie-ii--lexpansion)\n\n## Partie II — L'expansion\n\nTexte.\n\n## \n";
@@ -57,5 +57,50 @@ describe('MarkdownPage headings and section links', () => {
     expect(() => renderAt('#%E0%A4%A')).not.toThrow();
     expect(scrollIntoView).not.toHaveBeenCalled();
     expect(scrollTo).toHaveBeenCalledWith(0, 0);
+  });
+});
+
+describe('MarkdownPage archives and reading time', () => {
+  const DOC = '# Titre du fichier\n\n## Récent\n\nA.\n\n## Moyen\n\nB.\n\n## Ancien `code`\n\nC.\n';
+
+  afterEach(() => window.history.replaceState(null, '', '/'));
+
+  it('drops the leading title and cuts after the recent sections', () => {
+    const { recent, archive, archiveCount } = splitMarkdown(DOC, 2);
+    expect(recent).not.toContain('Titre du fichier');
+    expect(recent).toContain('## Moyen');
+    expect(archive.startsWith('## Ancien')).toBe(true);
+    expect(archiveCount).toBe(1);
+    expect(splitMarkdown(DOC).archive).toBe('');
+  });
+
+  it('counts the reading time', () => {
+    expect(readingTime('mot '.repeat(460))).toBe('≈ 2 min de lecture');
+    expect(readingTime('un')).toBe('≈ 1 min de lecture');
+  });
+
+  function renderDoc(hash: string) {
+    window.history.replaceState(null, '', `/changelog${hash}`);
+    Element.prototype.scrollIntoView = vi.fn();
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    return render(
+      <MemoryRouter>
+        <MarkdownPage content={DOC} title="Changelog" seo={SEO} recentSections={2} />
+      </MemoryRouter>,
+    );
+  }
+
+  it('keeps the archives closed and unrendered by default', () => {
+    const { container } = renderDoc('');
+    expect(container.querySelector('details')?.open).toBe(false);
+    expect(container.textContent).toContain('Archives : 1 entrée plus ancienne');
+    expect(container.querySelector('#ancien-code')).toBeNull();
+    expect(container.querySelectorAll('h1')).toHaveLength(1);
+  });
+
+  it('opens the archives when the address names an archived section', () => {
+    const { container } = renderDoc('#ancien-code');
+    expect(container.querySelector('details')?.open).toBe(true);
+    expect(container.querySelector('#ancien-code')).not.toBeNull();
   });
 });
