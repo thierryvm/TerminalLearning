@@ -247,7 +247,7 @@ Toute PR attend la validation visuelle explicite de Thierry avant merge, sauf ex
 
 **Règle d'or préview** : TOUJOURS vérifier la preview Vercel quand cela se justifie, même en Voie C. Le smoke test minimal (`curl` HTTP 200 + spot-check du contenu modifié) prend 10 secondes et attrape des régressions silencieuses qu'aucun check CI ne détecte (cf. incident sitemap PR #283 — CI verte + Vercel SUCCESS mais contenu obsolète servi à cause d'un build script qui écrasait le fichier).
 
-### Sécurité tokens bypass — input ET output side
+### Sécurité des jetons de contournement Vercel — entrée ET sortie
 
 - **JAMAIS `curl -I`** sur URL Vercel protégée : la response `Set-Cookie: _vercel_jwt=<JWT>` contient le RAW bypass token dans son payload base64-décodable. Capter ce header en tool result = compromission du contexte de conversation.
 - **Pattern obligatoire** smoke test (placeholders : `$bypass` = valeur du token, `<PREVIEW_URL>` = URL `https://terminal-learning-*.vercel.app/...`) :
