@@ -41,6 +41,9 @@ const InstitutionAdminPanel = lazyWithRetry(() =>
 const TeacherDashboard = lazyWithRetry(() =>
   import('./components/TeacherDashboard').then(({ TeacherDashboard }) => ({ default: TeacherDashboard }))
 );
+const TeacherClassPage = lazyWithRetry(() =>
+  import('./components/teacher/TeacherClassPage').then(({ TeacherClassPage }) => ({ default: TeacherClassPage }))
+);
 const JoinClass = lazyWithRetry(() =>
   import('./components/JoinClass').then(({ JoinClass }) => ({ default: JoinClass }))
 );
@@ -90,6 +93,7 @@ export const router = createBrowserRouter([
       { path: 'admin', Component: AdminPanel },
       { path: 'institution', Component: InstitutionAdminPanel },
       { path: 'teacher', Component: TeacherDashboard },
+      { path: 'teacher/classes/:classId', Component: TeacherClassPage },
       { path: 'join', Component: JoinClass },
       { path: 'support', Component: MySupportTickets },
     ],

@@ -1,0 +1,229 @@
+/**
+ * Class progress — pure helpers for the teacher class page (Espace enseignement,
+ * phase 1). Turns the rows of the `get_class_progress` RPC (migration 036)
+ * into one summary per student, and into a CSV export.
+ *
+ * Pure on purpose: no Supabase, no React, no clock (the caller passes `now`),
+ * so every rule here is covered by `src/test/classProgress.test.ts`.
+ *
+ * Lesson ids in `progress.lesson_id` are `<moduleId>/<lessonId>` (see
+ * ProgressContext.completeLesson). Ids that no longer exist in the curriculum
+ * (a renamed lesson) are ignored rather than counted.
+ */
+
+export interface ClassProgressRow {
+  student_id: string;
+  display_name: string;
+  enrolled_at: string;
+  lesson_id: string | null;
+  completed_at: string | null;
+}
+
+/** The slice of the curriculum this module needs (keeps tests independent of curriculum.ts). */
+export interface CurriculumModuleShape {
+  id: string;
+  title: string;
+  lessons: ReadonlyArray<{ id: string; title: string }>;
+}
+
+export interface NextLesson {
+  moduleId: string;
+  moduleTitle: string;
+  lessonId: string;
+  lessonTitle: string;
+}
+
+export interface StudentProgress {
+  studentId: string;
+  displayName: string;
+  enrolledAt: string;
+  completedLessons: number;
+  totalLessons: number;
+  completedModules: number;
+  /** moduleId → number of completed lessons in that module. */
+  perModule: Record<string, number>;
+  /** ISO date of the most recent completion, or null if none. */
+  lastActivity: string | null;
+  /** Whole days since `lastActivity` (null when nothing completed yet). */
+  daysSinceActivity: number | null;
+  /** First uncompleted lesson in curriculum order, null when everything is done. */
+  nextLesson: NextLesson | null;
+}
+
+export interface ModuleClassSummary {
+  moduleId: string;
+  moduleTitle: string;
+  lessonCount: number;
+  /** Students who completed every lesson of the module. */
+  studentsCompleted: number;
+  /** Students with at least one lesson completed in the module, but not all. */
+  studentsInProgress: number;
+}
+
+export interface ClassProgressSummary {
+  students: StudentProgress[];
+  modules: ModuleClassSummary[];
+  totalLessons: number;
+}
+
+/** A student is flagged inactive after this many days without a completed lesson. */
+export const INACTIVITY_DAYS = 7;
+
+const DAY_MS = 86_400_000;
+
+export function summarizeClassProgress(
+  rows: ReadonlyArray<ClassProgressRow>,
+  modules: ReadonlyArray<CurriculumModuleShape>,
+  now: Date,
+): ClassProgressSummary {
+  const known = new Set<string>();
+  for (const mod of modules) {
+    for (const lesson of mod.lessons) known.add(`${mod.id}/${lesson.id}`);
+  }
+  const totalLessons = known.size;
+
+  interface Acc {
+    displayName: string;
+    enrolledAt: string;
+    done: Set<string>;
+    last: number | null;
+  }
+  const byStudent = new Map<string, Acc>();
+
+  for (const row of rows) {
+    let acc = byStudent.get(row.student_id);
+    if (!acc) {
+      acc = { displayName: row.display_name, enrolledAt: row.enrolled_at, done: new Set(), last: null };
+      byStudent.set(row.student_id, acc);
+    }
+    if (row.lesson_id && known.has(row.lesson_id)) {
+      acc.done.add(row.lesson_id);
+      const t = row.completed_at ? Date.parse(row.completed_at) : NaN;
+      if (!Number.isNaN(t) && (acc.last === null || t > acc.last)) acc.last = t;
+    }
+  }
+
+  const students: StudentProgress[] = [];
+  for (const [studentId, acc] of byStudent) {
+    const perModule: Record<string, number> = {};
+    let completedModules = 0;
+    let nextLesson: NextLesson | null = null;
+    for (const mod of modules) {
+      let count = 0;
+      for (const lesson of mod.lessons) {
+        if (acc.done.has(`${mod.id}/${lesson.id}`)) {
+          count += 1;
+        } else if (!nextLesson) {
+          nextLesson = { moduleId: mod.id, moduleTitle: mod.title, lessonId: lesson.id, lessonTitle: lesson.title };
+        }
+      }
+      perModule[mod.id] = count;
+      if (mod.lessons.length > 0 && count === mod.lessons.length) completedModules += 1;
+    }
+    const lastActivity = acc.last === null ? null : new Date(acc.last).toISOString();
+    const daysSinceActivity =
+      acc.last === null ? null : Math.max(0, Math.floor((now.getTime() - acc.last) / DAY_MS));
+    students.push({
+      studentId,
+      displayName: acc.displayName,
+      enrolledAt: acc.enrolledAt,
+      completedLessons: acc.done.size,
+      totalLessons,
+      completedModules,
+      perModule,
+      lastActivity,
+      daysSinceActivity,
+      nextLesson,
+    });
+  }
+
+  students.sort(
+    (a, b) => a.displayName.localeCompare(b.displayName, 'fr', { sensitivity: 'base' }) || a.studentId.localeCompare(b.studentId),
+  );
+
+  const moduleSummaries: ModuleClassSummary[] = modules.map((mod) => {
+    let studentsCompleted = 0;
+    let studentsInProgress = 0;
+    for (const s of students) {
+      const n = s.perModule[mod.id] ?? 0;
+      if (mod.lessons.length > 0 && n === mod.lessons.length) studentsCompleted += 1;
+      else if (n > 0) studentsInProgress += 1;
+    }
+    return { moduleId: mod.id, moduleTitle: mod.title, lessonCount: mod.lessons.length, studentsCompleted, studentsInProgress };
+  });
+
+  return { students, modules: moduleSummaries, totalLessons };
+}
+
+/** True when the student has completed nothing yet, or nothing for INACTIVITY_DAYS days. */
+export function isInactive(student: StudentProgress): boolean {
+  return student.daysSinceActivity === null || student.daysSinceActivity >= INACTIVITY_DAYS;
+}
+
+// ─── CSV export ──────────────────────────────────────────────────────────────
+
+/**
+ * One CSV cell. Every cell is quoted. A cell starting with a character a
+ * spreadsheet would read as a formula (= + - @, tab, carriage return) is
+ * prefixed with an apostrophe (OWASP "CSV injection"): display names come
+ * from OAuth providers and are not trusted. Full-width look-alikes (＝ ＋ －
+ * ＠) count too, and line breaks are flattened to a space so one student
+ * stays on one line.
+ */
+export function csvCell(value: string | number): string {
+  let text = String(value).replace(/[\r\n]+/g, ' ');
+  if (/^[=+\-@\t\uFF1D\uFF0B\uFF0D\uFF20]/.test(text)) text = `'${text}`;
+  return `"${text.replace(/"/g, '""')}"`;
+}
+
+/** Date part (YYYY-MM-DD) of an ISO string, empty when null. */
+function isoDay(iso: string | null): string {
+  return iso ? iso.slice(0, 10) : '';
+}
+
+/**
+ * CSV for spreadsheets set to French (Belgium, France): `;` separator, CRLF
+ * line ends, UTF-8 with BOM so Excel opens the accents correctly.
+ */
+export function classProgressToCsv(summary: ClassProgressSummary): string {
+  const header = [
+    'Élève',
+    'Inscrit le',
+    'Leçons réussies',
+    'Leçons au total',
+    'Modules terminés',
+    'Dernière activité',
+    'Prochaine leçon',
+    ...summary.modules.map((m) => `${m.moduleTitle} (/${m.lessonCount})`),
+  ];
+  const lines = [header.map(csvCell).join(';')];
+  for (const s of summary.students) {
+    lines.push(
+      [
+        s.displayName,
+        isoDay(s.enrolledAt),
+        s.completedLessons,
+        s.totalLessons,
+        s.completedModules,
+        isoDay(s.lastActivity),
+        s.nextLesson ? `${s.nextLesson.moduleTitle} : ${s.nextLesson.lessonTitle}` : 'Tout est terminé',
+        ...summary.modules.map((m) => s.perModule[m.moduleId] ?? 0),
+      ]
+        .map(csvCell)
+        .join(';'),
+    );
+  }
+  return `﻿${lines.join('\r\n')}\r\n`;
+}
+
+/** File name safe on every OS: letters, digits and dashes only. */
+export function csvFileName(className: string, now: Date): string {
+  const slug = className
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 40);
+  return `progression-${slug || 'classe'}-${now.toISOString().slice(0, 10)}.csv`;
+}

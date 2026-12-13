@@ -48,7 +48,7 @@ export function PrivacyPolicy() {
           </div>
           <div>
             <h1 className="text-2xl font-bold text-[var(--github-text-primary)]">Politique de confidentialité</h1>
-            <p className="text-[var(--github-text-secondary)] text-sm">Dernière mise à jour : 19 août 2026</p>
+            <p className="text-[var(--github-text-secondary)] text-sm">Dernière mise à jour : 14 décembre 2026</p>
           </div>
         </div>
 
@@ -85,6 +85,12 @@ export function PrivacyPolicy() {
               <li>Ta <strong className="text-[var(--github-text-primary)]">progression synchronisée</strong> (leçons complétées, scores), stockée sur les serveurs Supabase.</li>
               <li>La <strong className="text-[var(--github-text-primary)]">date de validation de l'écran d'âge</strong> — un simple horodatage, jamais ta date de naissance (voir « Mineurs » ci-dessous).</li>
             </ul>
+            <div className="mt-4 p-4 rounded-lg border border-[var(--github-border-primary)] bg-[var(--github-border-secondary)]">
+              <h3 className="text-[var(--github-text-primary)] font-medium mb-2">Classes</h3>
+              <p className="text-sm">
+                Si tu rejoins la classe d'un enseignant avec son code d'invitation (c'est la seule façon d'entrer dans une classe), cet enseignant voit ton <strong className="text-[var(--github-text-primary)]">nom d'affichage</strong> (celui transmis par GitHub ou Google en cas de connexion OAuth), la date à laquelle tu as rejoint la classe, et la liste des <strong className="text-[var(--github-text-primary)]">leçons que tu as réussies avec leurs dates</strong>. Si la classe dépend d'un établissement, son responsable a le même accès. Personne ne voit ton adresse e-mail. L'enseignant peut exporter ce suivi dans un fichier pour son usage pédagogique. Lorsque l'établissement utilise Terminal Learning pour ses cours, c'est lui qui décide de cet usage ; nous ne traitons ces données que pour afficher ce suivi.
+              </p>
+            </div>
             <div className="mt-4 p-4 rounded-lg border border-[var(--github-border-primary)] bg-[var(--github-border-secondary)]">
               <h3 className="text-[var(--github-text-primary)] font-medium mb-2">Mineurs</h3>
               <p className="text-sm">
