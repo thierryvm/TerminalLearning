@@ -733,6 +733,14 @@ Les quarante captures faites sur le vrai bash ont fixé le reste : l'ordre des r
 
 L'auditeur de fidélité a ensuite rejoué 573 commandes contre le vrai bash. Le cœur des jokers tenait bon, mais l'étoile a révélé une famille entière de défauts cachés : `chmod`, `rm`, `mkdir`, `head` et `tail` ne traitaient que leur premier fichier. Personne ne l'avait vu, parce qu'avant les jokers, presque personne ne leur en donnait plusieurs. Une seule nouveauté a suffi à rendre visibles des écarts anciens : c'est pour cela que chaque PR repasse devant un vrai shell.
 
+### Un parcours, pas une copie (13 décembre 2026)
+
+Thierry voulait que le site serve plusieurs métiers. La tentation évidente : un module « cybersécurité » avec un faux `nmap`, un module « DevOps » avec un faux Docker. Le plan du 1er octobre l'avait déjà refusé, pour une bonne raison : une sortie inventée apprend quelque chose de faux.
+
+La réponse a été de séparer deux choses. La théorie reste dans les modules communs, une seule fois. Un parcours n'est qu'un chemin à travers eux : l'ordre utile pour un métier, les leçons qui comptent, et les plateformes gratuites pour la suite. Si une leçon change, le parcours la suit ; si elle disparaît, un test le signale avant la mise en ligne.
+
+Thierry a poussé plus loin : depuis un parcours d'admin, on doit pouvoir retomber sur la leçon de réseau, et la théorie doit coller à la pratique. Ces pages en sont la première pierre ; les liens dans l'autre sens, de la leçon vers les parcours, et un Tuteur IA qui connaît le parcours de l'élève viendront chacun dans leur PR.
+
 ---
 
 ## Épilogue ouvert

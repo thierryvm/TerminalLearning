@@ -6,6 +6,7 @@
     { "source": "/changelog", "destination": "/changelog/index.html" },
     { "source": "/privacy", "destination": "/privacy/index.html" },
     { "source": "/app/reference", "destination": "/app/reference/index.html" },
+    { "source": "/parcours", "destination": "/parcours/index.html" },
     { "source": "/((?!api|assets|manifest|favicon).*)", "destination": "/index.html" }
   ],
   "headers": [

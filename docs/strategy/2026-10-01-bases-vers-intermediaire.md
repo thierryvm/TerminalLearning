@@ -69,3 +69,22 @@ Le cœur (lots 1 à 6 et 8) représente environ **15 à 20 PR**, les lots 7 et 9
 - **Les badges et certificats** (Phase 11b) restent en attente : ils supposent la mission finale (lot 8).
 - **Les parcours métiers internes** (Phase 11b, « Career Branches ») sont remplacés par la page d'orientation du lot 9. On en reparlera si un partenaire (école, plateforme de labos) propose un vrai environnement.
 - **Le mode histoire** (Phase 12) reste après le parcours principal.
+
+## Avenant du 13 décembre 2026 : les parcours par métier
+
+Décision de @thierry, 13 décembre 2026 : le site garde son tronc commun (les modules, la théorie) et ajoute une couche **parcours par métier** par-dessus. La règle du 1er octobre tient : aucun outil de métier n'est simulé.
+
+- **Un parcours ne copie rien.** Il range des modules existants dans un ordre utile pour un métier et pointe vers leurs leçons clés (`src/app/data/careerPaths.ts`). Un test (`careerPaths.test.tsx`) casse si un module ou une leçon cité disparaît.
+- **La page d'orientation du lot 9 est avancée** sous la forme des pages `/parcours` et `/parcours/<métier>` (7 parcours : développeur, admin système et DevOps, data, cybersécurité défensive, support informatique, créatifs et bureautique, enseignants et étudiants). Le module « Personnaliser son terminal » reste au lot 9.
+- **Quatre modules métiers simulables entrent au plan**, après les lots dont ils dépendent :
+
+| Lot | Contenu | Dépend de |
+| --- | --- | --- |
+| **10a** | Données en CSV au terminal (`head`, `cut -d,`, `sort -t,`, `uniq -c`, `awk`, `Import-Csv`) | 1, 3 |
+| **10b** | Automatiser ses fichiers (renommer et ranger en masse : boucles, `mv`, `Rename-Item`) | 6 |
+| **10c** | Hygiène et sécurité du poste (`sha256sum`, `Get-FileHash`, droits trop larges, clés SSH à sortie figée, `auth.log` fictif) | 1, 4 |
+| **10d** | Diagnostiquer un poste, Windows d'abord (sorties capturées sous PowerShell 7 en en-US) | 2 |
+
+- **Chaque parcours annonce une mission** sur des données fictives. Elles s'écrivent avec les lots 4 et 8, jamais avant que les commandes qu'elles demandent soient simulées.
+- **Suite prévue, une PR à la fois :** liens retour depuis les modules et les leçons vers les parcours qui les citent ; alignement de la leçon « L'IA par parcours métier » et de `ai-help careers` sur les mêmes parcours ; contexte du parcours transmis au Tuteur IA (avec `prompt-guardrail-auditor`).
+

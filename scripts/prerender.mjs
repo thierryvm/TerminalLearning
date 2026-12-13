@@ -48,8 +48,8 @@ async function main() {
       if (sitemap) extraSitemap.push(seo.path);
       else console.log(`prerender: ${seo.path} (${Math.round(html.length / 1024)} kB)`);
     }
-    console.log(`prerender: ${extraSitemap.length} command pages`);
-    // Command pages come from the catalogue: add them to the built sitemap.
+    console.log(`prerender: ${extraSitemap.length} generated pages (commands and career paths)`);
+    // Command and career path pages come from data files: add them to the built sitemap.
     const sitemapPath = resolve(dist, 'sitemap.xml');
     writeFileSync(sitemapPath, withSitemapUrls(readFileSync(sitemapPath, 'utf-8'), extraSitemap));
   } finally {
