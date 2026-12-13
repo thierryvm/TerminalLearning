@@ -4,11 +4,13 @@
  */
 import { renderToString } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
-import type { ComponentType } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 import { Story } from '../src/app/components/Story';
 import { Changelog } from '../src/app/components/Changelog';
 import { PrivacyPolicy } from '../src/app/components/PrivacyPolicy';
-import { PAGE_SEO, type PageSeo } from '../src/app/data/pageSeo';
+import { PAGE_SEO, commandPageSeo, type PageSeo } from '../src/app/data/pageSeo';
+import { allCommands } from '../src/app/components/reference/CommandDetails';
+import { CommandIndexContent, CommandPageContent } from '../src/app/components/reference/CommandPage';
 
 const PAGES: Record<string, { seo: PageSeo; Component: ComponentType }> = {
   story: { seo: PAGE_SEO.story, Component: Story },
@@ -16,13 +18,20 @@ const PAGES: Record<string, { seo: PageSeo; Component: ComponentType }> = {
   privacy: { seo: PAGE_SEO.privacy, Component: PrivacyPolicy },
 };
 
-export function renderPages(): Array<{ seo: PageSeo; body: string }> {
-  return Object.values(PAGES).map(({ seo, Component }) => ({
+function render(path: string, node: ReactNode): string {
+  return renderToString(<MemoryRouter initialEntries={[path]}>{node}</MemoryRouter>);
+}
+
+export function renderPages(): Array<{ seo: PageSeo; body: string; sitemap?: boolean }> {
+  const pages = Object.values(PAGES).map(({ seo, Component }) => ({
     seo,
-    body: renderToString(
-      <MemoryRouter initialEntries={[seo.path]}>
-        <Component />
-      </MemoryRouter>,
-    ),
+    body: render(seo.path, <Component />),
   }));
+  pages.push({ seo: PAGE_SEO.reference, body: render(PAGE_SEO.reference.path, <CommandIndexContent />) });
+  // One page per command, shown for Linux (the default environment).
+  const commands = allCommands.map((cmd) => {
+    const seo = commandPageSeo(cmd);
+    return { seo, body: render(seo.path, <CommandPageContent cmd={cmd} selectedEnv="linux" />), sitemap: true };
+  });
+  return [...pages, ...commands];
 }

@@ -23,8 +23,14 @@ const componentSource = readFileSync(
 );
 
 describe('CommandReference — single source of truth (catalogue)', () => {
-  it('imports the canonical commandCatalogue', () => {
-    expect(componentSource).toMatch(/import\s*\{\s*commandCatalogue\s*\}\s*from\s*['"]\.\.\/data\/commandCatalogue['"]/);
+  it('imports the canonical commandCatalogue (through reference/CommandDetails)', () => {
+    const detailsSource = readFileSync(
+      resolve(process.cwd(), 'src/app/components/reference/CommandDetails.tsx'),
+      'utf-8',
+    );
+    expect(detailsSource).toMatch(/import\s*\{\s*commandCatalogue\s*\}\s*from\s*['"]\.\.\/\.\.\/data\/commandCatalogue['"]/);
+    expect(componentSource).toMatch(/from\s*['"]\.\/reference\/CommandDetails['"]/);
+    expect(detailsSource).not.toMatch(/const\s+commands\s*:/);
   });
 
   it('does NOT redeclare a local command array (the old divergent source)', () => {

@@ -47,6 +47,9 @@ const JoinClass = lazyWithRetry(() =>
 const MySupportTickets = lazyWithRetry(() =>
   import('./components/support/MySupportTickets').then(({ MySupportTickets }) => ({ default: MySupportTickets }))
 );
+const CommandPage = lazyWithRetry(() =>
+  import('./components/reference/CommandPage').then(({ CommandPage }) => ({ default: CommandPage }))
+);
 const Changelog = lazyWithRetry(() =>
   import('./components/Changelog').then(({ Changelog }) => ({ default: Changelog }))
 );
@@ -73,6 +76,7 @@ export const router = createBrowserRouter([
       { index: true, Component: Dashboard },
       { path: 'learn/:moduleId/:lessonId', Component: LessonPage },
       { path: 'reference', Component: CommandReference },
+      { path: 'reference/:commandSlug', Component: CommandPage },
       { path: 'settings', Component: AiSettings },
       { path: 'profile', Component: ProfilePage },
       { path: 'admin', Component: AdminPanel },

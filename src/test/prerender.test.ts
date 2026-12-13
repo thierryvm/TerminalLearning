@@ -7,8 +7,9 @@ import { readFileSync, readdirSync, statSync } from 'fs';
 import { join, resolve } from 'path';
 import { describe, it, expect } from 'vitest';
 // @ts-expect-error — plain ESM build script, no type declarations
-import { withHead, withBody } from '../../scripts/prerender-html.mjs';
-import { PAGE_SEO } from '../app/data/pageSeo';
+import { withHead, withBody, withSitemapUrls } from '../../scripts/prerender-html.mjs';
+import { PAGE_SEO, commandPageSeo } from '../app/data/pageSeo';
+import { allCommands, commandSlug, findCommandBySlug } from '../app/components/reference/CommandDetails';
 
 const ROOT = resolve(__dirname, '../../');
 const shell = readFileSync(join(ROOT, 'index.html'), 'utf-8');
@@ -66,5 +67,32 @@ describe('the head has a single source', () => {
       /<link\s+rel="canonical"/.test(readFileSync(f, 'utf-8')),
     );
     expect(offenders).toEqual([]);
+  });
+});
+
+describe('command pages', () => {
+  it('each command has a unique page path matching its slug', () => {
+    const paths = allCommands.map((c) => commandPageSeo(c).path);
+    expect(new Set(paths).size).toBe(allCommands.length);
+    for (const c of allCommands) {
+      expect(commandPageSeo(c).path).toBe(`/app/reference/${commandSlug(c)}`);
+      expect(commandSlug(c)).toMatch(/^[a-z0-9-]+$/);
+      expect(findCommandBySlug(commandSlug(c))?.id).toBe(c.id);
+    }
+  });
+
+  it('the reference list is routed to its prerendered file', () => {
+    const catchAll = vercel.rewrites.findIndex((r) => r.destination === '/index.html');
+    const i = vercel.rewrites.findIndex((r) => r.source === '/app/reference' && r.destination === '/app/reference/index.html');
+    expect(i).toBeGreaterThanOrEqual(0);
+    expect(i).toBeLessThan(catchAll);
+  });
+
+  it('adds command URLs to the sitemap with its date', () => {
+    const xml = '<urlset>\n  <url>\n    <loc>x</loc>\n    <lastmod>2026-12-13</lastmod>\n  </url>\n</urlset>';
+    const out = withSitemapUrls(xml, ['/app/reference/ls']) as string;
+    expect(out).toContain('<loc>https://terminallearning.dev/app/reference/ls</loc>');
+    expect(out.match(/<lastmod>2026-12-13<\/lastmod>/g)).toHaveLength(2);
+    expect(out.trim().endsWith('</urlset>')).toBe(true);
   });
 });

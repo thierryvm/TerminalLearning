@@ -38,3 +38,12 @@ export const PAGE_SEO = {
     path: '/app/reference',
   },
 } satisfies Record<string, PageSeo>;
+
+/** Title, description and path of the page of one command (/app/reference/:slug). */
+export function commandPageSeo(cmd: { id: string; name: string; summary: string; syntax: string }): PageSeo {
+  return {
+    title: `${cmd.name} : ${cmd.summary} — Terminal Learning`,
+    description: `${cmd.summary}. Syntaxe : ${cmd.syntax}. Exemples expliqués, erreurs courantes et variantes Linux, macOS et Windows, à essayer dans un terminal en ligne gratuit.`,
+    path: `/app/reference/${cmd.id.replace(/_/g, '-')}`,
+  };
+}
