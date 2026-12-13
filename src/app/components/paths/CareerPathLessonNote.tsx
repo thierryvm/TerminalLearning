@@ -1,0 +1,54 @@
+import { Link } from 'react-router';
+import { ArrowRight, Compass } from 'lucide-react';
+import { curriculum } from '../../data/curriculum';
+import { useProgress } from '../../context/ProgressContext';
+import { nextKeyLesson, useCareerPath } from '../../lib/careerPathChoice';
+
+const linkClass =
+  'inline-flex items-center gap-1 min-h-11 text-emerald-400 hover:text-emerald-300 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60';
+
+/**
+ * A discreet reminder, in a lesson, of the path the learner follows: why this
+ * module matters for the job, and the next key lesson of the path. Shown only
+ * when the followed path includes this lesson's module; otherwise nothing.
+ */
+export function CareerPathLessonNote({ moduleId, lessonId }: { moduleId: string; lessonId: string }) {
+  const path = useCareerPath();
+  const { isLessonCompleted, isModuleUnlocked } = useProgress();
+  if (!path) return null;
+  const stepIndex = path.steps.findIndex((s) => s.moduleId === moduleId);
+  if (stepIndex === -1) return null;
+
+  const step = path.steps[stepIndex];
+  const isKey = step.lessons.includes(lessonId);
+  const next = nextKeyLesson(path, isLessonCompleted, { moduleId, lessonId });
+  const nextMod = next && curriculum.find((m) => m.id === next.moduleId);
+  const nextLesson = nextMod?.lessons.find((l) => l.id === next?.lessonId);
+
+  return (
+    <aside
+      aria-label={`Ton parcours : ${path.title}`}
+      className="mb-6 rounded-lg border border-[var(--github-border-primary)] bg-[var(--github-border-secondary)] px-3 py-2 text-sm"
+    >
+      <p className="flex items-start gap-2 text-[var(--github-text-secondary)] leading-relaxed">
+        <Compass size={14} className="text-emerald-400 shrink-0 mt-1" aria-hidden="true" />
+        <span>
+          <Link to={`/parcours/${path.slug}`} className="text-[var(--github-text-primary)] hover:underline underline-offset-2 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60">
+            Parcours {path.title}
+          </Link>
+          {' · '}étape {stepIndex + 1}/{path.steps.length}
+          {isKey ? ', leçon clé' : ''}. {step.why}
+        </span>
+      </p>
+      {nextMod && nextLesson && (
+        <Link to={`/app/learn/${nextMod.id}/${nextLesson.id}`} className={`${linkClass} ml-6`}>
+          <span>
+            Prochaine leçon clé : {nextLesson.title}
+            {!isModuleUnlocked(nextMod.id) && ' (en aperçu, module pas encore débloqué)'}
+          </span>
+          <ArrowRight size={12} className="shrink-0" aria-hidden="true" />
+        </Link>
+      )}
+    </aside>
+  );
+}
