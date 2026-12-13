@@ -2,6 +2,7 @@ import { render, screen, fireEvent, within } from '@testing-library/react';
 import { afterEach, describe, it, expect, vi } from 'vitest';
 import { Showreel, SCENES } from '../app/components/landing/Showreel';
 import { MODULE_PREVIEWS } from '../app/data/landingContent';
+import { CAREER_PATHS } from '../app/data/careerPaths';
 
 const originalMatchMedia = window.matchMedia;
 
@@ -30,6 +31,7 @@ function endTimeline() {
   if (el.isConnected) fireEvent(el, new Event('webkitAnimationEnd', { bubbles: true }));
 }
 
+const tabOf = (id: string) => screen.getAllByRole('tab')[SCENES.findIndex((sc) => sc.id === id)];
 const panel = () => screen.getByRole('tabpanel');
 const selectedTab = () => screen.getAllByRole('tab').find((t) => t.getAttribute('aria-selected') === 'true');
 
@@ -52,8 +54,8 @@ describe('Showreel — tabs', () => {
 
   it('selects a scene on click', () => {
     render(<Showreel />);
-    fireEvent.click(screen.getAllByRole('tab')[3]);
-    expect(selectedTab()?.id).toBe(`showreel-tab-${SCENES[3].id}`);
+    fireEvent.click(tabOf('tuteur'));
+    expect(selectedTab()?.id).toBe('showreel-tab-tuteur');
     expect(within(panel()).getByText(/Permission denied/)).toBeInTheDocument();
   });
 
@@ -116,8 +118,8 @@ describe('Showreel — autoplay', () => {
     expect(screen.queryByRole('button', { name: /présentation animée/ })).not.toBeInTheDocument();
     expect(panel()).toHaveAttribute('data-paused', 'false');
     // Tabs still work.
-    fireEvent.click(screen.getAllByRole('tab')[4]);
-    expect(selectedTab()?.id).toBe(`showreel-tab-${SCENES[4].id}`);
+    fireEvent.click(tabOf('classe'));
+    expect(selectedTab()?.id).toBe('showreel-tab-classe');
   });
 });
 
@@ -134,14 +136,29 @@ describe('Showreel — content stays true', () => {
 
   it('counts modules from the landing data, not a hard-coded number', () => {
     render(<Showreel />);
-    fireEvent.click(screen.getAllByRole('tab')[2]);
+    fireEvent.click(tabOf('progression'));
     expect(within(panel()).getByText(new RegExp(`/ ${MODULE_PREVIEWS.length} modules`))).toBeInTheDocument();
     for (const mod of MODULE_PREVIEWS) expect(within(panel()).getByText(mod.title)).toBeInTheDocument();
   });
 
   it('shows an invitation code in the format the database generates (6 bytes, hex)', () => {
     render(<Showreel />);
-    fireEvent.click(screen.getAllByRole('tab')[4]);
+    fireEvent.click(tabOf('classe'));
     expect(within(panel()).getByText(/^[0-9a-f]{12}$/)).toBeInTheDocument();
+  });
+
+  it('shows a real career path, its modules in order, and announces the mission as upcoming', () => {
+    render(<Showreel />);
+    fireEvent.click(tabOf('parcours'));
+    const path = CAREER_PATHS.find((p) => p.slug === 'cybersecurite')!;
+    const scene = panel();
+    for (const p of CAREER_PATHS) expect(within(scene).getAllByText(new RegExp(p.title.replace(/[()]/g, '\\$&'))).length).toBeGreaterThan(0);
+    const steps = [...scene.querySelectorAll('ol li')].map((li) => li.textContent ?? '');
+    expect(steps).toHaveLength(path.steps.length);
+    path.steps.forEach((step, i) => {
+      const title = MODULE_PREVIEWS.find((m) => m.id === step.moduleId)!.title;
+      expect(steps[i]).toContain(title);
+    });
+    expect(within(scene).getByText('en préparation')).toBeInTheDocument();
   });
 });

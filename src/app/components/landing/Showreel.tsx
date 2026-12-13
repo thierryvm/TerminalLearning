@@ -1,11 +1,12 @@
 import { useCallback, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import {
   Monitor, ListChecks, Route, Bot, Users, Pause, Play, Check, CheckCircle2,
-  Copy, ShieldCheck, KeyRound, BookOpen, Sparkles,
+  Copy, ShieldCheck, KeyRound, BookOpen, Sparkles, Briefcase, Flag,
 } from 'lucide-react';
 import { useInView } from '../../hooks/useInView';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { MODULE_PREVIEWS, MODULE_ICONS, LEVEL_BADGE } from '../../data/landingContent';
+import { CAREER_PATHS } from '../../data/careerPaths';
 import './showreel.css';
 
 /**
@@ -253,7 +254,66 @@ function PathScene() {
   );
 }
 
-// ── Scene 4 — an AI tutor that puts you on the track ────────────────────────
+// ── Scene 4 — a path for your job ───────────────────────────────────────────
+
+// The demo picks one path; it comes first so a narrow screen still shows it.
+const DEMO_PATH = CAREER_PATHS.find((p) => p.slug === 'cybersecurite') ?? CAREER_PATHS[0];
+const PATH_CHIPS = [DEMO_PATH, ...CAREER_PATHS.filter((p) => p !== DEMO_PATH)];
+
+function CareerScene() {
+  const pickAt = 250 + PATH_CHIPS.length * 110 + 250;
+  const stepsAt = pickAt + 500;
+  const missionAt = stepsAt + DEMO_PATH.steps.length * 220 + 200;
+  return (
+    <div className="h-full flex flex-col justify-center gap-3 px-4 md:px-10 text-left">
+      {/* One line that fades out on a phone, wrapped on larger screens. */}
+      <div className="flex flex-nowrap sm:flex-wrap gap-1.5 overflow-hidden [mask-image:linear-gradient(to_right,black_80%,transparent)] sm:[mask-image:none]">
+        {PATH_CHIPS.map((p, i) => (
+          <span
+            key={p.slug}
+            className={`sr-in shrink-0 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] sm:text-[11px] ${
+              p === DEMO_PATH
+                ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
+                : 'border-[var(--github-border-primary)] bg-[var(--github-border-secondary)] text-[var(--github-text-secondary)]'
+            }`}
+            style={v({ d: 250 + i * 110 })}
+          >
+            {p === DEMO_PATH && <span className="sr-pop" style={v({ d: pickAt })}><Check size={10} strokeWidth={3} aria-hidden="true" /></span>}
+            {p.title}
+          </span>
+        ))}
+      </div>
+
+      <div className="sr-in rounded-xl border border-[var(--github-border-primary)] bg-[var(--github-bg)]/90 p-3 sm:p-4 shadow-2xl shadow-black/40" style={v({ d: pickAt + 150 })}>
+        <div className="flex items-center gap-2 text-xs font-semibold text-[var(--github-text-primary)] mb-2.5">
+          <Briefcase size={14} className="text-emerald-400" aria-hidden="true" />
+          Parcours · {DEMO_PATH.title}
+        </div>
+        <ol className="space-y-1.5">
+          {DEMO_PATH.steps.map((step, i) => {
+            const mod = MODULE_PREVIEWS.find((m) => m.id === step.moduleId);
+            const Icon = (mod && MODULE_ICONS[mod.iconName]) ?? BookOpen;
+            return (
+              <li key={step.moduleId} className="sr-slide flex items-center gap-2 min-w-0 text-[11px] sm:text-xs" style={v({ d: stepsAt + i * 220 })}>
+                <span className="w-4 shrink-0 text-right font-mono text-[10px] text-[var(--github-text-secondary)]">{i + 1}</span>
+                <Icon size={12} className="shrink-0" style={{ color: mod?.color }} aria-hidden="true" />
+                <span className="shrink-0 text-[var(--github-text-primary)]">{mod?.title ?? step.moduleId}</span>
+                <span className="hidden sm:inline truncate text-[var(--github-text-secondary)]">· {step.why}</span>
+              </li>
+            );
+          })}
+        </ol>
+        <div className="sr-in mt-3 flex items-center gap-2 rounded-lg border border-amber-500/25 bg-amber-500/5 px-2.5 py-1.5 text-[10px] sm:text-[11px]" style={v({ d: missionAt })}>
+          <Flag size={12} className="text-amber-400 shrink-0" aria-hidden="true" />
+          <span className="truncate text-[var(--github-text-primary)]">Mission : {DEMO_PATH.mission.title}</span>
+          <span className="ml-auto shrink-0 text-amber-300/90">en préparation</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Scene 5 — an AI tutor that puts you on the track ────────────────────────
 
 function TutorScene() {
   const cmd = 'cat secret.txt';
@@ -302,7 +362,7 @@ function TutorScene() {
   );
 }
 
-// ── Scene 5 — a class in two minutes ────────────────────────────────────────
+// ── Scene 6 — a class in two minutes ────────────────────────────────────────
 
 const STUDENTS = ['LM', 'AK', 'SB', 'NR', 'YT', 'EC', 'IV', 'OD'] as const;
 const STUDENT_COLORS = [
@@ -383,6 +443,11 @@ export const SCENES = [
     caption: 'De la navigation à Git et à l\'IA, à ton rythme. Ta progression est sauvegardée, même sans compte.',
   },
   {
+    id: 'parcours', ms: SCENE_MS, short: 'Parcours', icon: Briefcase, Scene: CareerScene,
+    title: 'Un parcours pour ton métier',
+    caption: `${CAREER_PATHS.length} parcours, du développement au support informatique : chacun te dit quels modules suivre, dans quel ordre, et pourquoi.`,
+  },
+  {
     id: 'tuteur', ms: SCENE_MS, short: 'Tuteur IA', icon: Bot, Scene: TutorScene,
     title: 'Un tuteur qui te met sur la piste',
     caption: 'Bloqué ? Le tuteur IA, optionnel et branché sur ta propre clé, t\'aide à comprendre plutôt qu\'à recopier.',
@@ -448,7 +513,7 @@ export function Showreel() {
       <div
         role="tablist"
         aria-label="Fonctionnalités de Terminal Learning"
-        className="order-2 lg:order-1 grid grid-cols-5 lg:grid-cols-1 gap-1.5 lg:gap-2 lg:content-center"
+        className="order-2 lg:order-1 grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-1 gap-1.5 lg:gap-2 lg:content-center"
         // Keyboard focus only (a mouse click also focuses the tab, and must not stop the tour).
         onFocus={(e) => { if (isKeyboardFocus(e.target)) setTabFocused(true); }}
         onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setTabFocused(false); }}
