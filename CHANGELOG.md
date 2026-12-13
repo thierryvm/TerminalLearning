@@ -5,6 +5,18 @@
 
 ---
 
+## 🔓 13 décembre 2026 — Une leçon partagée se lit, même hors parcours
+
+*Parcours guidé · aperçu des leçons · accès libre*
+
+**Le défi :** un lien direct vers une leçon avancée (depuis Google, un forum ou un ami) affichait « Ce module est verrouillé » et rien d'autre. Le visiteur repartait sans réponse, et les moteurs de recherche ne lisaient que ce cadenas.
+
+**La décision :** le parcours guidé reste la règle par défaut, parce qu'il aide vraiment les débutants. Mais une leçon verrouillée s'ouvre désormais en aperçu : la théorie et les exemples se lisent, seul le terminal de pratique attend. Deux boutons : reprendre le parcours là où tu en es, ou « Je connais déjà les bases : tout débloquer ». Le même choix existe sur le tableau de bord, et se désactive d'un clic.
+
+**L'impact :** plus de mur pour les visiteurs pressés, les faux débutants et les enseignants qui veulent tout parcourir. La progression reste enregistrée comme d'habitude, et le choix est gardé sur l'appareil uniquement.
+
+---
+
 ## 🔎 13 décembre 2026 — Google peut enfin lire « Notre histoire » et le changelog
 
 *SEO · pages publiques servies en HTML*
