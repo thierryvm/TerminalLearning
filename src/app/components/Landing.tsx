@@ -408,7 +408,7 @@ export function Landing() {
           </p>
         </FadeIn>
         {/* Same height as the stage, so nothing below moves when it loads. */}
-        <Suspense fallback={<div className="h-[36rem] sm:h-[33rem] lg:h-[26rem]" aria-hidden="true" />}>
+        <Suspense fallback={<div className="h-[36.5rem] sm:h-[33rem] lg:h-[26rem]" aria-hidden="true" />}>
           <Showreel />
         </Suspense>
       </section>

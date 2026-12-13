@@ -378,7 +378,7 @@ export const SCENES = [
     caption: 'Tu tapes de vraies commandes dans un terminal simulé, et l\'exercice vérifie ce que tu as réellement fait.',
   },
   {
-    id: 'progression', ms: SCENE_MS, short: 'Progression', icon: Route, Scene: PathScene,
+    id: 'progression', ms: SCENE_MS, short: 'Niveaux', icon: Route, Scene: PathScene,
     title: `${MODULE_PREVIEWS.length} modules, cinq niveaux`,
     caption: 'De la navigation à Git et à l\'IA, à ton rythme. Ta progression est sauvegardée, même sans compte.',
   },
@@ -388,7 +388,7 @@ export const SCENES = [
     caption: 'Bloqué ? Le tuteur IA, optionnel et branché sur ta propre clé, t\'aide à comprendre plutôt qu\'à recopier.',
   },
   {
-    id: 'classe', ms: SCENE_MS, short: 'En classe', icon: Users, Scene: ClassScene,
+    id: 'classe', ms: SCENE_MS, short: 'Classe', icon: Users, Scene: ClassScene,
     title: 'Une classe en deux minutes',
     caption: 'L\'enseignant crée une classe et partage son code d\'invitation ; les élèves la rejoignent avec leur compte.',
   },
