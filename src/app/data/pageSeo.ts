@@ -37,7 +37,22 @@ export const PAGE_SEO = {
     description: `Référence complète de ${TOTAL_COMMANDS} commandes terminal : compatibilité et variantes par OS (Linux / macOS / Windows PowerShell), syntaxe, exemples, erreurs courantes et sources officielles. Navigation, fichiers, permissions, réseau, Git/GitHub.`,
     path: '/app/reference',
   },
+  paths: {
+    title: 'Parcours par métier — Terminal Learning | Apprendre le terminal pour ton métier',
+    description:
+      "Développeur, admin système, data, cybersécurité, support informatique, créatifs, enseignants : le chemin à suivre dans les modules du terminal pour ton métier, avec des liens directs vers les leçons. Gratuit, Linux, macOS et Windows.",
+    path: '/parcours',
+  },
 } satisfies Record<string, PageSeo>;
+
+/** Title, description and path of the page of one career path (/parcours/:slug). */
+export function careerPathPageSeo(path: { slug: string; title: string; audience: string }): PageSeo {
+  return {
+    title: `Parcours ${path.title} — apprendre le terminal | Terminal Learning`,
+    description: `${path.audience} Les modules du terminal à suivre dans l'ordre, les leçons clés en lien direct et des ressources gratuites pour la suite. Gratuit, sans compte, Linux, macOS et Windows.`,
+    path: `/parcours/${path.slug}`,
+  };
+}
 
 /** Title, description and path of the page of one command (/app/reference/:slug). */
 export function commandPageSeo(cmd: { id: string; name: string; summary: string; syntax: string }): PageSeo {

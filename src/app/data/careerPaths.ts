@@ -1,0 +1,241 @@
+/**
+ * Parcours par métier (décision @thierry, 13 décembre 2026).
+ *
+ * Un parcours ne crée aucune leçon : c'est un chemin recommandé dans les
+ * modules communs du curriculum, plus ce qui viendra ensuite (modules du plan
+ * Phase 5d, missions) et des ressources externes gratuites pour les outils
+ * que le simulateur ne reproduit pas (décision du 1er octobre 2026).
+ *
+ * Gardé par src/test/careerPaths.test.tsx : chaque module et chaque leçon cités
+ * existent dans le curriculum, les slugs sont uniques, les liens externes sont en https.
+ */
+
+export interface CareerPathStep {
+  /** Id d'un module existant de curriculum.ts. */
+  moduleId: string;
+  /** Leçons clés de ce module pour ce métier : liens directs vers la théorie. */
+  lessons: string[];
+  /** Pourquoi ce module compte pour ce métier, en une phrase. */
+  why: string;
+}
+
+export interface ExternalResource {
+  label: string;
+  url: string;
+  note: string;
+}
+
+export interface CareerPath {
+  slug: string;
+  title: string;
+  /** Pour qui, en une ligne. */
+  audience: string;
+  intro: string;
+  steps: CareerPathStep[];
+  /** Modules en préparation (plan Phase 5d et suite), sans date promise. */
+  upcoming: string[];
+  /** La mission métier prévue, sur des données fictives. */
+  mission: { title: string; pitch: string };
+  next: ExternalResource[];
+}
+
+const BANDIT: ExternalResource = {
+  label: 'OverTheWire : Bandit',
+  url: 'https://overthewire.org/wargames/bandit/',
+  note: 'Un jeu en niveaux pour débutants, sur un vrai serveur en SSH.',
+};
+
+const UPSKILL: ExternalResource = {
+  label: 'Linux Upskill Challenge',
+  url: 'https://linuxupskillchallenge.org/',
+  note: 'Un mois pour administrer un vrai serveur Linux, gratuit et open source.',
+};
+
+const POWERSHELL_101: ExternalResource = {
+  label: 'Microsoft Learn : PowerShell',
+  url: 'https://learn.microsoft.com/training/modules/introduction-to-powershell',
+  note: 'La documentation officielle pour aller plus loin sous Windows.',
+};
+
+export const CAREER_PATHS: readonly CareerPath[] = [
+  {
+    slug: 'developpeur',
+    title: 'Développeur·se web et applications',
+    audience: 'Tu codes ou tu veux coder, et le terminal te freine encore.',
+    intro:
+      'Un développeur passe ses journées entre son éditeur et le terminal : lancer un projet, chercher dans le code, versionner avec Git, collaborer sur GitHub. Ce parcours va droit à ces gestes.',
+    steps: [
+      { moduleId: 'navigation', lessons: ['pwd', 'ls', 'cd'], why: 'Se repérer dans un projet sans souris.' },
+      { moduleId: 'fichiers', lessons: ['mkdir', 'cp', 'mv'], why: 'Créer, déplacer et ranger les fichiers d’un projet.' },
+      { moduleId: 'redirection', lessons: ['pipes', 'redirection-sortie'], why: 'Enchaîner les commandes et filtrer une sortie trop longue.' },
+      { moduleId: 'variables', lessons: ['env-vars', 'dotenv'], why: 'Comprendre les variables d’environnement et les fichiers de configuration.' },
+      { moduleId: 'git', lessons: ['git-add-commit', 'git-status-log', 'git-branch', 'git-merge'], why: 'Versionner son travail, l’outil que tout recruteur attend.' },
+      { moduleId: 'github-collaboration', lessons: ['git-remote', 'git-push-pull', 'pull-requests', 'conflicts'], why: 'Pull Requests et travail en équipe, comme en entreprise.' },
+      { moduleId: 'ia-dev', lessons: ['ia-dev-valider', 'ia-dev-securite', 'ia-dev-claude-cli'], why: 'Utiliser l’IA comme un outil, sans lui confier les yeux fermés.' },
+    ],
+    upcoming: ['Éditeurs : nano et la survie dans vim', 'Scripts bash'],
+    mission: {
+      title: 'Le build casse',
+      pitch: 'Lire un journal d’erreurs fictif et retrouver le commit qui a tout cassé.',
+    },
+    next: [
+      {
+        label: 'The Odin Project',
+        url: 'https://www.theodinproject.com/about',
+        note: 'Un cursus complet et gratuit de développement web.',
+      },
+      {
+        label: 'freeCodeCamp',
+        url: 'https://www.freecodecamp.org/learn/responsive-web-design-v9/',
+        note: 'Des certifications gratuites, en commençant par le web.',
+      },
+    ],
+  },
+  {
+    slug: 'admin-systeme-devops',
+    title: 'Administration système et DevOps',
+    audience: 'Tu vises les serveurs, l’infrastructure ou l’automatisation.',
+    intro:
+      'Un administrateur système vit dans le terminal, souvent à distance, sans interface graphique. Droits, processus, réseau, SSH : ce parcours pose les réflexes du métier.',
+    steps: [
+      { moduleId: 'navigation', lessons: ['ls-la', 'cd'], why: 'Se repérer sur un serveur qu’on ne voit pas.' },
+      { moduleId: 'fichiers', lessons: ['cp', 'rm'], why: 'Manipuler fichiers et dossiers sans filet.' },
+      { moduleId: 'lecture', lessons: ['head-tail', 'grep'], why: 'Lire des fichiers de configuration et des journaux.' },
+      { moduleId: 'permissions', lessons: ['comprendre-permissions', 'chmod', 'sudo'], why: 'Qui a le droit de faire quoi : la base de la sécurité d’un serveur.' },
+      { moduleId: 'processus', lessons: ['ps', 'kill', 'top'], why: 'Surveiller ce qui tourne et arrêter ce qui déraille.' },
+      { moduleId: 'redirection', lessons: ['pipes', 'stderr', 'tee'], why: 'Filtrer une sortie et garder une trace dans un fichier.' },
+      { moduleId: 'variables', lessons: ['path-variable', 'scripts', 'cron'], why: 'Configurer l’environnement et automatiser les premières tâches.' },
+      { moduleId: 'reseau', lessons: ['ping', 'dns', 'ssh', 'scp'], why: 'Tester une connexion et travailler à distance en SSH.' },
+    ],
+    upcoming: ['Archives et disque', 'Enquêter dans les journaux', 'Scripts bash', 'Système Linux : apt, systemctl, journalctl'],
+    mission: {
+      title: 'Le serveur sature',
+      pitch: 'Trouver ce qui remplit le disque et quel service s’est arrêté cette nuit.',
+    },
+    next: [UPSKILL, BANDIT],
+  },
+  {
+    slug: 'data',
+    title: 'Data et sciences',
+    audience: 'Tu analyses des données, en entreprise ou en recherche.',
+    intro:
+      'Avant Python ou un tableur, le terminal permet d’ouvrir un fichier de plusieurs millions de lignes, de le filtrer et de le résumer en une commande. Ce parcours prépare ce terrain.',
+    steps: [
+      { moduleId: 'navigation', lessons: ['ls', 'cd'], why: 'Retrouver ses jeux de données.' },
+      { moduleId: 'fichiers', lessons: ['mkdir', 'cp'], why: 'Organiser données brutes et résultats.' },
+      { moduleId: 'lecture', lessons: ['head-tail', 'grep', 'wc'], why: 'Jeter un œil à un fichier énorme sans l’ouvrir en entier.' },
+      { moduleId: 'redirection', lessons: ['redirection-sortie', 'pipes'], why: 'Enchaîner filtre, tri et comptage avec des pipes.' },
+      { moduleId: 'variables', lessons: ['scripts'], why: 'Préparer les premiers scripts qui rejouent une analyse.' },
+    ],
+    upcoming: ['Chercher et trier du texte : sort, uniq, cut, sed, awk', 'Données en CSV au terminal', 'Scripts bash'],
+    mission: {
+      title: 'Le rapport du lundi',
+      pitch: 'Résumer un fichier CSV de ventes fictives en quelques commandes.',
+    },
+    next: [
+      {
+        label: 'Data Science at the Command Line',
+        url: 'https://datascienceatthecommandline.com/',
+        note: 'Le livre de référence, lisible gratuitement en ligne (en anglais).',
+      },
+    ],
+  },
+  {
+    slug: 'cybersecurite',
+    title: 'Cybersécurité (défensive)',
+    audience: 'Tu veux protéger des systèmes et comprendre ce qui s’y passe.',
+    intro:
+      'La sécurité commence par savoir lire un système : qui a accès à quoi, ce qui tourne, qui s’est connecté. Ce parcours pose ces bases. Les outils d’attaque ne sont pas simulés ici : on te renvoie vers des plateformes faites pour ça.',
+    steps: [
+      { moduleId: 'navigation', lessons: ['ls-la', 'cd'], why: 'Se déplacer vite dans un système inconnu.' },
+      { moduleId: 'lecture', lessons: ['grep', 'head-tail'], why: 'Lire et fouiller des fichiers de journaux.' },
+      { moduleId: 'permissions', lessons: ['comprendre-permissions', 'chmod', 'security-permissions'], why: 'Repérer un fichier trop ouvert, première faille classique.' },
+      { moduleId: 'processus', lessons: ['ps', 'kill'], why: 'Identifier un processus qui n’a rien à faire là.' },
+      { moduleId: 'redirection', lessons: ['pipes', 'stderr'], why: 'Isoler les lignes suspectes d’un long journal.' },
+      { moduleId: 'reseau', lessons: ['ssh', 'dns'], why: 'Comprendre les connexions et les clés SSH.' },
+    ],
+    upcoming: ['Enquêter dans les journaux', 'Hygiène et sécurité du poste', 'Scripts bash'],
+    mission: {
+      title: 'Qui s’est connecté cette nuit ?',
+      pitch: 'Repérer des tentatives de connexion suspectes dans un journal fictif.',
+    },
+    next: [
+      BANDIT,
+      {
+        label: 'picoCTF',
+        url: 'https://picoctf.org/resources.html',
+        note: 'Des défis de l’université Carnegie Mellon, pensés pour les élèves.',
+      },
+    ],
+  },
+  {
+    slug: 'support-informatique',
+    title: 'Support informatique',
+    audience: 'Tu dépannes des postes et tu aides les utilisateurs au quotidien.',
+    intro:
+      'Au support, le terminal va plus vite que dix fenêtres de paramètres : retrouver un fichier, voir ce qui ralentit un poste, tester la connexion. Ce parcours fonctionne aussi bien sous Windows (PowerShell) que sous Linux et macOS.',
+    steps: [
+      { moduleId: 'navigation', lessons: ['pwd', 'ls', 'cd'], why: 'Retrouver un fichier égaré par un utilisateur.' },
+      { moduleId: 'fichiers', lessons: ['cp', 'mv'], why: 'Copier, restaurer et ranger sans casser.' },
+      { moduleId: 'lecture', lessons: ['cat', 'grep'], why: 'Lire un fichier de configuration ou un journal.' },
+      { moduleId: 'processus', lessons: ['ps', 'top', 'kill'], why: 'Trouver le programme qui fait ramer le poste.' },
+      { moduleId: 'reseau', lessons: ['ping', 'dns'], why: 'Tester la connexion avant d’accuser la box.' },
+    ],
+    upcoming: ['Archives et disque', 'Diagnostiquer un poste'],
+    mission: {
+      title: 'Le PC de la compta rame',
+      pitch: 'Diagnostiquer un poste fictif : disque, processus, réseau.',
+    },
+    next: [POWERSHELL_101],
+  },
+  {
+    slug: 'creatifs-bureautique',
+    title: 'Créatifs et bureautique',
+    audience: 'Photographe, vidéaste, assistant·e : tu manipules beaucoup de fichiers.',
+    intro:
+      'Renommer des centaines de photos, trier des dossiers, ranger par type de fichier : à terme, le terminal fait en une commande ce qui prend une heure à la souris. On commence par les gestes de base, l’automatisation arrive avec un module dédié. Pas besoin d’être développeur.',
+    steps: [
+      { moduleId: 'navigation', lessons: ['ls', 'cd'], why: 'Se déplacer dans ses dossiers sans l’explorateur.' },
+      { moduleId: 'fichiers', lessons: ['mkdir', 'cp', 'mv'], why: 'Copier, renommer et ranger ses fichiers proprement.' },
+      { moduleId: 'lecture', lessons: ['cat', 'wc'], why: 'Vérifier le contenu d’un fichier texte ou d’une liste.' },
+      { moduleId: 'redirection', lessons: ['redirection-sortie'], why: 'Créer une liste de fichiers et la garder.' },
+    ],
+    upcoming: ['Automatiser ses fichiers', 'Scripts bash'],
+    mission: {
+      title: '200 photos à renommer avant midi',
+      pitch: 'Renommer et ranger un dossier de photos fictives en quelques commandes.',
+    },
+    next: [
+      {
+        label: 'Documentation de FFmpeg',
+        url: 'https://ffmpeg.org/ffmpeg.html',
+        note: 'L’outil de référence pour convertir audio et vidéo en ligne de commande.',
+      },
+    ],
+  },
+  {
+    slug: 'enseignants-etudiants',
+    title: 'Enseignants et étudiants',
+    audience: 'Tu enseignes l’informatique, ou tu commences des études qui l’utilisent.',
+    intro:
+      'Le parcours de découverte couvre ce qu’un premier cours de terminal demande, dans les trois environnements. Un enseignant peut créer une classe et suivre la progression de ses élèves, gratuitement.',
+    steps: [
+      { moduleId: 'navigation', lessons: ['orientation', 'command-anatomy'], why: 'Le premier contact, sans peur de casser quelque chose.' },
+      { moduleId: 'fichiers', lessons: ['mkdir', 'touch'], why: 'Les gestes de base, répétés jusqu’à devenir des réflexes.' },
+      { moduleId: 'lecture', lessons: ['cat', 'grep'], why: 'Lire et chercher dans un fichier.' },
+      { moduleId: 'permissions', lessons: ['comprendre-permissions'], why: 'Comprendre les droits, notion qui revient dans tous les cours.' },
+      { moduleId: 'processus', lessons: ['ps'], why: 'Voir ce que fait vraiment un ordinateur.' },
+      { moduleId: 'redirection', lessons: ['pipes'], why: 'L’idée des pipes, au cœur de la philosophie Unix.' },
+    ],
+    upcoming: ['Mission finale, qui ouvre la suite', 'Défi de la semaine pour les classes'],
+    mission: {
+      title: 'Une mission par semaine',
+      pitch: 'Un défi court, le même pour toute la classe, sans indice.',
+    },
+    next: [BANDIT],
+  },
+];
+
+export function findCareerPath(slug: string): CareerPath | undefined {
+  return CAREER_PATHS.find((p) => p.slug === slug);
+}
