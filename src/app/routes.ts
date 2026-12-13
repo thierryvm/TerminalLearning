@@ -50,6 +50,12 @@ const MySupportTickets = lazyWithRetry(() =>
 const CommandPage = lazyWithRetry(() =>
   import('./components/reference/CommandPage').then(({ CommandPage }) => ({ default: CommandPage }))
 );
+const CareerPathIndex = lazyWithRetry(() =>
+  import('./components/paths/CareerPathPage').then(({ CareerPathIndex }) => ({ default: CareerPathIndex }))
+);
+const CareerPathPage = lazyWithRetry(() =>
+  import('./components/paths/CareerPathPage').then(({ CareerPathPage }) => ({ default: CareerPathPage }))
+);
 const Changelog = lazyWithRetry(() =>
   import('./components/Changelog').then(({ Changelog }) => ({ default: Changelog }))
 );
@@ -66,6 +72,8 @@ export const router = createBrowserRouter([
   { path: '/privacy', Component: PrivacyPolicy },
   { path: '/changelog', Component: Changelog },
   { path: '/story', Component: Story },
+  { path: '/parcours', Component: CareerPathIndex },
+  { path: '/parcours/:pathSlug', Component: CareerPathPage },
   { path: '/auth/callback', Component: AuthCallback },
 
   // App — all learning routes under /app

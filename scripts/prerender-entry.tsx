@@ -8,7 +8,9 @@ import type { ComponentType, ReactNode } from 'react';
 import { Story } from '../src/app/components/Story';
 import { Changelog } from '../src/app/components/Changelog';
 import { PrivacyPolicy } from '../src/app/components/PrivacyPolicy';
-import { PAGE_SEO, commandPageSeo, type PageSeo } from '../src/app/data/pageSeo';
+import { PAGE_SEO, careerPathPageSeo, commandPageSeo, type PageSeo } from '../src/app/data/pageSeo';
+import { CAREER_PATHS } from '../src/app/data/careerPaths';
+import { CareerPathContent, CareerPathIndexContent } from '../src/app/components/paths/CareerPathPage';
 import { allCommands } from '../src/app/components/reference/CommandDetails';
 import { CommandIndexContent, CommandPageContent } from '../src/app/components/reference/CommandPage';
 
@@ -33,5 +35,11 @@ export function renderPages(): Array<{ seo: PageSeo; body: string; sitemap?: boo
     const seo = commandPageSeo(cmd);
     return { seo, body: render(seo.path, <CommandPageContent cmd={cmd} selectedEnv="linux" />), sitemap: true };
   });
-  return [...pages, ...commands];
+  pages.push({ seo: PAGE_SEO.paths, body: render(PAGE_SEO.paths.path, <CareerPathIndexContent />) });
+  // One page per career path.
+  const paths = CAREER_PATHS.map((path) => {
+    const seo = careerPathPageSeo(path);
+    return { seo, body: render(seo.path, <CareerPathContent path={path} />), sitemap: true };
+  });
+  return [...pages, ...commands, ...paths];
 }

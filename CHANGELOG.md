@@ -5,6 +5,18 @@
 
 ---
 
+## 🧭 13 décembre 2026 — Un parcours pour chaque métier
+
+*Parcours · liens directs vers les leçons · ressources externes*
+
+**Le défi :** un développeur, une analyste de données et un technicien de support n'ont pas besoin du terminal de la même façon. Jusqu'ici, tout le monde voyait les 11 modules dans le même ordre, sans savoir par où commencer pour son métier.
+
+**La décision :** 7 parcours (développeur, admin système et DevOps, data et sciences, cybersécurité défensive, support informatique, créatifs et bureautique, enseignants et étudiants), chacun sur sa page `/parcours/<métier>`. Un parcours ne copie aucune leçon : il range les modules existants dans l'ordre utile et mène droit aux leçons clés. Les outils propres à chaque métier ne sont pas simulés ; chaque parcours oriente vers des ressources gratuites reconnues (OverTheWire, Linux Upskill Challenge, picoCTF, The Odin Project…). Les modules et missions à venir sont annoncés comme « en préparation », sans date promise.
+
+**L'impact :** 8 nouvelles pages pré-rendues et ajoutées au plan du site, un lien depuis l'accueil, et un test qui casse si une leçon citée change de nom ou disparaît.
+
+---
+
 ## 📚 13 décembre 2026 — Le changelog et le récit se lisent plus vite
 
 *Lecture longue · archives repliées · temps de lecture*
