@@ -38,7 +38,7 @@
 - [ ] `src/app/data/landingContent.ts` : compteurs, liste des commandes, feuille de route publique.
 - [ ] `index.html` : métadonnées (description, Open Graph, Twitter) et FAQ en JSON-LD.
 - [ ] `public/llms.txt` et `public/llms-full.txt`.
-- [ ] `README.md`, `CLAUDE.md` (section Phases), `docs/ARCHITECTURE.md`, `docs/exports/README.md`.
+- [ ] `README.md`, `CLAUDE.md` (section Phases : le chantier en cours, avec ses compteurs), `docs/ARCHITECTURE.md`, `docs/exports/README.md`.
 - [ ] Les tests `docLessonCount`, `landingTotals`, `publicCounters` (`llms*.txt` et métadonnées d'`index.html`, depuis le 2 octobre 2026) et `seo` doivent passer. Un échec signale un compteur à corriger partout, pas un test à ajuster.
 
 ## 3. Avant la PR
