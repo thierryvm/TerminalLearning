@@ -5,6 +5,18 @@
 
 ---
 
+## 📚 13 décembre 2026 — Le changelog et le récit se lisent plus vite
+
+*Lecture longue · archives repliées · temps de lecture*
+
+**Le défi :** ce changelog dépasse 45 000 mots. La page entière se construisait d'un coup, sur téléphone comme sur ordinateur, alors qu'on vient surtout lire les nouveautés.
+
+**La décision :** les 20 entrées les plus récentes s'affichent comme avant ; les plus anciennes sont regroupées dans un bloc « Archives » fermé, construit seulement quand on l'ouvre. Un lien vers une entrée archivée ouvre le bloc tout seul. « Notre histoire » et le changelog indiquent leur temps de lecture, et le titre en double en haut des deux pages a disparu.
+
+**L'impact :** une page beaucoup plus légère au premier affichage, sans rien retirer du journal.
+
+---
+
 ## 📇 13 décembre 2026 — Chaque commande a sa propre page
 
 *Référence · une adresse par commande*
