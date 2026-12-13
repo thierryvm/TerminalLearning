@@ -1,11 +1,12 @@
 import { isValidElement, useEffect, useState, type ReactNode } from 'react';
 import { useNavigate, Link } from 'react-router';
-import { Helmet } from 'react-helmet-async';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Terminal, ArrowLeft, ArrowUp } from 'lucide-react';
 import type { Components } from 'react-markdown';
 import { Button } from './ui/button';
+import { usePageSEO } from '../hooks/useLessonSEO';
+import type { PageSeo } from '../data/pageSeo';
 
 // Maps repo-root markdown filenames to their SPA route.
 // Narrative docs at the repo root (CHANGELOG.md, STORY.md) are rendered at
@@ -142,13 +143,7 @@ interface MarkdownPageProps {
   content: string;
   title: string;
   subtitle?: string;
-  seo: {
-    title: string;
-    description: string;
-    canonicalUrl: string;
-    ogImage?: string;
-    keywords: string;
-  };
+  seo: PageSeo;
 }
 
 export function MarkdownPage({ content, title, subtitle, seo }: MarkdownPageProps) {
@@ -175,30 +170,13 @@ export function MarkdownPage({ content, title, subtitle, seo }: MarkdownPageProp
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const ogImage = seo.ogImage ?? 'https://terminallearning.dev/og-image.png';
+  // The head tags already exist in index.html: update them in place. A second
+  // canonical (as Helmet added) left Google with two candidates, the home page
+  // first, and /story and /changelog were treated as copies of the home page.
+  usePageSEO(seo);
 
   return (
     <div className="min-h-dvh bg-[var(--github-bg)] text-[var(--github-text-primary)]" style={{ fontFamily: 'Inter, sans-serif' }}>
-      <Helmet>
-        <title>{seo.title}</title>
-        <meta name="description" content={seo.description} />
-        <meta name="keywords" content={seo.keywords} />
-        <link rel="canonical" href={seo.canonicalUrl} />
-        {/* Open Graph */}
-        <meta property="og:type" content="article" />
-        <meta property="og:url" content={seo.canonicalUrl} />
-        <meta property="og:title" content={seo.title} />
-        <meta property="og:description" content={seo.description} />
-        <meta property="og:image" content={ogImage} />
-        <meta property="og:site_name" content="Terminal Learning" />
-        <meta property="og:locale" content="fr_BE" />
-        {/* Twitter */}
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content={seo.title} />
-        <meta name="twitter:description" content={seo.description} />
-        <meta name="twitter:image" content={ogImage} />
-        <meta name="twitter:creator" content="@thierryvm" />
-      </Helmet>
       {/* Nav */}
       <nav className="border-b border-[var(--github-border-primary)]/50 px-6 pb-4 pt-[max(1rem,var(--inset-top))] flex items-center justify-between max-w-4xl mx-auto">
         <div className="flex items-center gap-2.5">
