@@ -1,0 +1,225 @@
+/*
+ * Showreel — the landing page's motion-design tour (Showreel.tsx).
+ *
+ * Every element is styled in its FINAL state; the keyframes only describe
+ * where it comes from. So when motion is off (prefers-reduced-motion, whose
+ * global rule in theme.css shortens every animation to 0.01ms) the visitor
+ * sees each scene complete and still, never a half-drawn frame.
+ *
+ * Choreography: an element sets --d (delay) and, for typed text, --n (its
+ * length in characters). A scene re-mounts on each change (React key), which
+ * restarts its animations from zero. Pausing freezes them all at once.
+ */
+
+.sr-stage[data-paused='true'] *,
+.sr-stage[data-paused='true'] *::before,
+.sr-stage[data-paused='true'] *::after {
+  animation-play-state: paused !important;
+}
+
+/* ── Entrances ───────────────────────────────────────────────────────────── */
+
+@keyframes sr-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes sr-pop {
+  0%   { opacity: 0; transform: scale(0.6); }
+  70%  { opacity: 1; transform: scale(1.08); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes sr-slide {
+  from { opacity: 0; transform: translateX(-10px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes sr-scene {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); filter: blur(4px); }
+  to   { opacity: 1; transform: none; filter: none; }
+}
+
+.sr-scene { animation: sr-scene 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.sr-in    { animation: sr-in 0.35s ease-out both;    animation-delay: var(--d, 0ms); }
+.sr-pop   { animation: sr-pop 0.45s ease-out both;   animation-delay: var(--d, 0ms); }
+.sr-slide { animation: sr-slide 0.4s ease-out both;  animation-delay: var(--d, 0ms); }
+
+/* ── Typing: a monospace text revealed one character at a time ──────────── */
+
+@keyframes sr-type {
+  from { width: 0; }
+}
+.sr-type {
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  vertical-align: bottom;
+  width: calc(var(--n) * 1ch);
+  animation: sr-type calc(var(--n) * 55ms) steps(var(--n), end) both;
+  animation-delay: var(--d, 0ms);
+}
+
+/* ── Cursor ──────────────────────────────────────────────────────────────── */
+
+@keyframes sr-blink {
+  0%, 49%   { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+.sr-cursor {
+  display: inline-block;
+  width: 0.55em;
+  height: 1em;
+  margin-left: 1px;
+  vertical-align: -0.15em;
+  background: var(--github-text-primary);
+  animation: sr-blink 1.06s step-end infinite;
+}
+
+/* ── Fills: progress bars and the level rail ─────────────────────────────── */
+
+@keyframes sr-grow-x {
+  from { transform: scaleX(var(--from, 0)); }
+}
+.sr-grow-x {
+  transform-origin: left center;
+  animation: sr-grow-x 0.9s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes sr-grow-y {
+  from { transform: scaleY(0); }
+}
+.sr-grow-y {
+  transform-origin: center top;
+  animation: sr-grow-y 2.6s cubic-bezier(0.4, 0.2, 0.2, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+
+/* Timeline of the active scene, under its tab: its end advances the tour. */
+@keyframes sr-timeline {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+.sr-timeline {
+  transform-origin: left center;
+  animation: sr-timeline var(--scene-ms, 7000ms) linear both;
+}
+
+/* ── Glow that sweeps once across a success card ─────────────────────────── */
+
+@keyframes sr-sheen {
+  from { transform: translateX(-120%) skewX(-20deg); }
+  to   { transform: translateX(320%) skewX(-20deg); }
+}
+.sr-sheen {
+  animation: sr-sheen 1.1s ease-in-out both;
+  animation-delay: var(--d, 0ms);
+}
+
+/* ── Typing dots of the tutor, shown only while it "thinks" ──────────────── */
+
+@keyframes sr-dots {
+  0%, 100% { opacity: 0.25; transform: none; }
+  50%      { opacity: 1;    transform: translateY(-2px); }
+}
+@keyframes sr-dots-window {
+  0%   { opacity: 0; max-height: 0; }
+  10%  { opacity: 1; max-height: 2.5rem; }
+  90%  { opacity: 1; max-height: 2.5rem; }
+  100% { opacity: 0; max-height: 0; }
+}
+.sr-dots-window {
+  overflow: hidden;
+  opacity: 0;
+  max-height: 0;
+  animation: sr-dots-window 1.2s linear both;
+  animation-delay: var(--d, 0ms);
+}
+.sr-dot { animation: sr-dots 0.9s ease-in-out infinite; }
+.sr-dot:nth-child(2) { animation-delay: 0.15s; }
+.sr-dot:nth-child(3) { animation-delay: 0.3s; }
+
+/* ── A counter that counts up (Chrome, Edge, Safari 16.4+, Firefox 128+) ─── */
+/* Elsewhere the number simply shows its final value.                        */
+
+@property --sr-count {
+  syntax: '<integer>';
+  inherits: false;
+  initial-value: 0;
+}
+@keyframes sr-count {
+  from { --sr-count: 0; }
+}
+.sr-counter {
+  --sr-count: var(--to);
+  counter-reset: sr var(--sr-count);
+  animation: sr-count 2.2s cubic-bezier(0.2, 0.6, 0.2, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+.sr-counter::after { content: counter(sr); }
+
+/* ── Ambient light behind the stage ──────────────────────────────────────── */
+
+@keyframes sr-drift {
+  0%, 100% { transform: translate(-8%, -4%) scale(1); }
+  50%      { transform: translate(8%, 4%) scale(1.12); }
+}
+.sr-aurora { animation: sr-drift 14s ease-in-out infinite; }
+
+/* ── Motion off: loops stop (the global rule in theme.css would otherwise ── */
+/* run them at 0.01ms per cycle, a flicker) and transient states disappear.  */
+
+@media (prefers-reduced-motion: reduce) {
+  .sr-cursor,
+  .sr-dot,
+  .sr-aurora { animation: none !important; }
+  .sr-dots-window { display: none; }
+  /* theme.css shortens durations, not delays: without this, a scene would
+     wait out its choreography before showing its final frame. */
+  .sr-stage *,
+  .sr-stage *::before,
+  .sr-stage *::after { animation-delay: 0s !important; }
+}
+
+/* ── Scene 1: each system's terminal shows for one slot, the last one stays ─ */
+
+@keyframes sr-flash {
+  0%   { opacity: 0; transform: translateY(8px); }
+  8%   { opacity: 1; transform: none; }
+  88%  { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-8px); }
+}
+.sr-flash {
+  animation: sr-flash var(--slot) ease-in-out both;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes sr-pill {
+  0%, 30%   { transform: translateX(0); }
+  34%, 63%  { transform: translateX(100%); }
+  67%, 100% { transform: translateX(200%); }
+}
+.sr-pill {
+  transform: translateX(200%);
+  animation: sr-pill calc(var(--slot, 2200ms) * 3) cubic-bezier(0.6, 0, 0.2, 1) both;
+}
+
+/* ── "Copié" toast: appears, then leaves ─────────────────────────────────── */
+
+@keyframes sr-toast {
+  0%   { opacity: 0; transform: translateY(4px) scale(0.85); }
+  15%  { opacity: 1; transform: none; }
+  80%  { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-4px); }
+}
+.sr-toast {
+  opacity: 0;
+  animation: sr-toast 1.5s ease-out both;
+  animation-delay: var(--d, 0ms);
+}
+
+/* ── Faint grid behind the stage, fading towards the edges ──────────────── */
+
+.sr-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--github-border-primary) 45%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--github-border-primary) 45%, transparent) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(ellipse at center, #000 25%, transparent 75%);
+}

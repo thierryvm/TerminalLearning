@@ -23,6 +23,8 @@ import { Badge } from './ui/badge';
 const UserMenu = lazyWithRetry(() => import('./auth/UserMenu').then((m) => ({ default: m.UserMenu })));
 const LoginModal = lazyWithRetry(() => import('./auth/LoginModal').then((m) => ({ default: m.LoginModal })));
 const PWAInstallModal = lazyWithRetry(() => import('./PWAInstallModal').then((m) => ({ default: m.PWAInstallModal })));
+// The motion tour sits below the fold: its code and CSS load after the hero.
+const Showreel = lazyWithRetry(() => import('./landing/Showreel').then((m) => ({ default: m.Showreel })));
 import { useEnvironment, ENV_META, type SelectedEnvironment } from '../context/EnvironmentContext';
 import {
   TOTAL_LESSONS, TOTAL_COMMANDS,
@@ -388,6 +390,27 @@ export function Landing() {
             );
           })}
         </FadeIn>
+      </section>
+
+      {/* ── SHOWREEL ────────────────────────────────────────────── */}
+      <section
+        id="apercu"
+        aria-labelledby="apercu-title"
+        className="max-w-6xl mx-auto px-6 py-16 border-t border-[var(--github-border-primary)]/50"
+      >
+        <FadeIn direction="none">
+          <p className="text-center text-xs font-mono uppercase tracking-widest text-emerald-400 mb-2">En action</p>
+          <h2 id="apercu-title" className="text-2xl md:text-3xl font-bold text-center text-[var(--github-text-primary)] mb-2">
+            Tout ce que Terminal Learning sait faire
+          </h2>
+          <p className="text-[var(--github-text-secondary)] text-center mb-10 max-w-2xl mx-auto">
+            Un terminal qui parle ton système, des exercices vérifiés, une progression claire, un tuteur IA et un espace pour les classes.
+          </p>
+        </FadeIn>
+        {/* Same height as the stage, so nothing below moves when it loads. */}
+        <Suspense fallback={<div className="h-[36rem] sm:h-[33rem] lg:h-[26rem]" aria-hidden="true" />}>
+          <Showreel />
+        </Suspense>
       </section>
 
       {/* ── MODULE PREVIEW ──────────────────────────────────────── */}
