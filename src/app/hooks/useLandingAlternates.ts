@@ -9,6 +9,9 @@ const ALTERNATES = [
 /** hreflang links between the French and English landing pages, while one of them is shown. */
 export function useLandingAlternates(): void {
   useEffect(() => {
+    // The prerendered /en page already carries these links: drop them so
+    // they are neither doubled nor left behind after leaving the page.
+    document.head.querySelectorAll('link[rel="alternate"][hreflang]').forEach((l) => l.remove());
     const links = ALTERNATES.map(({ hreflang, href }) => {
       const link = document.createElement('link');
       link.rel = 'alternate';

@@ -6,7 +6,9 @@
 import { readFileSync } from 'fs';
 import { join, resolve } from 'path';
 import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, cleanup } from '@testing-library/react';
+import { renderHook } from '@testing-library/react';
+import { useLandingAlternates } from '../app/hooks/useLandingAlternates';
 import { MemoryRouter } from 'react-router';
 // @ts-expect-error — plain ESM build script, no type declarations
 import { withHead, withAlternates } from '../../scripts/prerender-html.mjs';
@@ -54,6 +56,18 @@ describe('English landing page', () => {
     const en = rewrites.findIndex((r) => r.source === '/en' && r.destination === '/en/index.html');
     expect(en).toBeGreaterThanOrEqual(0);
     expect(en).toBeLessThan(rewrites.findIndex((r) => r.destination === '/index.html'));
+  });
+
+  it('keeps a single set of hreflang links and removes them on leaving', () => {
+    const stale = document.createElement('link');
+    stale.rel = 'alternate';
+    stale.hreflang = 'en';
+    document.head.appendChild(stale);
+    const { unmount } = renderHook(() => useLandingAlternates());
+    expect(document.head.querySelectorAll('link[hreflang]').length).toBe(3);
+    unmount();
+    expect(document.head.querySelectorAll('link[hreflang]').length).toBe(0);
+    cleanup();
   });
 
   it('is in the sitemap', () => {

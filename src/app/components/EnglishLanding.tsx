@@ -161,10 +161,10 @@ export function EnglishLanding() {
   usePageSEO(PAGE_SEO.en);
   useLandingAlternates();
   useEffect(() => {
-    const previous = document.documentElement.lang;
+    // The rest of the site is French; the prerendered /en page starts with lang="en".
     document.documentElement.lang = 'en';
     return () => {
-      document.documentElement.lang = previous;
+      document.documentElement.lang = 'fr';
     };
   }, []);
   return <EnglishLandingContent />;
