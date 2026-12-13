@@ -5,6 +5,18 @@
 
 ---
 
+## 📇 13 décembre 2026 — Chaque commande a sa propre page
+
+*Référence · une adresse par commande*
+
+**Le défi :** la Référence explique 81 commandes, mais toutes vivaient sur une seule page. Impossible de partager « la fiche de `grep` », et un moteur de recherche ne voyait qu'une liste.
+
+**La décision :** chaque commande a maintenant son adresse, par exemple `/app/reference/git-commit`, avec sa syntaxe, ses exemples, ses erreurs courantes et ses variantes Linux, macOS et Windows. Les fiches sont générées au build à partir du catalogue, la même source que la Référence, et ajoutées au plan du site. Dans la Référence, chaque carte ouverte propose sa « Fiche complète ».
+
+**L'impact :** 81 pages qu'on peut partager et que Google peut lire, sans une ligne de contenu en double à maintenir. La Référence tutoie aussi, comme le reste du site.
+
+---
+
 ## 🪧 13 décembre 2026 — Une page d'accueil qui parle à tout le monde
 
 *Accueil · enseignants · cohérence des chiffres*

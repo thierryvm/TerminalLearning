@@ -17,7 +17,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'fs';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { createServer } from 'vite';
-import { withHead, withBody } from './prerender-html.mjs';
+import { withHead, withBody, withSitemapUrls } from './prerender-html.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = resolve(root, 'dist');
@@ -38,13 +38,19 @@ async function main() {
   };
   try {
     const { renderPages } = await vite.ssrLoadModule('/scripts/prerender-entry.tsx');
-    for (const { seo, body } of renderPages()) {
+    const extraSitemap = [];
+    for (const { seo, body, sitemap } of renderPages()) {
       const html = withBody(withHead(shell, seo), body);
       const out = resolve(dist, `.${seo.path}`, 'index.html');
       mkdirSync(dirname(out), { recursive: true });
       writeFileSync(out, html);
-      console.log(`prerender: ${seo.path} (${Math.round(html.length / 1024)} kB)`);
+      if (sitemap) extraSitemap.push(seo.path);
+      else console.log(`prerender: ${seo.path} (${Math.round(html.length / 1024)} kB)`);
     }
+    console.log(`prerender: ${extraSitemap.length} command pages`);
+    // Command pages come from the catalogue: add them to the built sitemap.
+    const sitemapPath = resolve(dist, 'sitemap.xml');
+    writeFileSync(sitemapPath, withSitemapUrls(readFileSync(sitemapPath, 'utf-8'), extraSitemap));
   } finally {
     console.error = consoleError;
     await vite.close();

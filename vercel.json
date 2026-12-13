@@ -4,6 +4,7 @@
     { "source": "/story", "destination": "/story/index.html" },
     { "source": "/changelog", "destination": "/changelog/index.html" },
     { "source": "/privacy", "destination": "/privacy/index.html" },
+    { "source": "/app/reference", "destination": "/app/reference/index.html" },
     { "source": "/((?!api|assets|manifest|favicon).*)", "destination": "/index.html" }
   ],
   "headers": [

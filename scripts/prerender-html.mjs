@@ -38,3 +38,16 @@ export function withBody(html, body) {
   const clean = body.replace(/ style="[^"]*"/g, '');
   return html.replace(shell, `<div id="root">${clean}</div>`);
 }
+
+/** Add one <url> per path before </urlset>, dated like the rest of the sitemap. */
+export function withSitemapUrls(xml, paths) {
+  if (!xml.includes('</urlset>')) throw new Error('prerender: </urlset> not found in sitemap.xml');
+  const lastmod = xml.match(/<lastmod>([^<]+)<\/lastmod>/)?.[1];
+  const entries = paths
+    .map(
+      (p) =>
+        `  <url>\n    <loc>${BASE}${p}</loc>\n${lastmod ? `    <lastmod>${lastmod}</lastmod>\n` : ''}    <changefreq>monthly</changefreq>\n    <priority>0.6</priority>\n  </url>\n`,
+    )
+    .join('');
+  return xml.replace('</urlset>', `${entries}</urlset>`);
+}
