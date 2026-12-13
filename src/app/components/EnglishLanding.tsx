@@ -123,8 +123,8 @@ export function EnglishLandingContent() {
             </div>
             <h2 id="en-teachers" className="text-2xl font-bold mb-2">The terminal in class, with nothing to install</h2>
             <p className="text-[var(--github-text-secondary)]">
-              Teachers create classes and share an invitation code; a school can approve its own teachers. Detailed
-              per-student progress and LMS integration (Moodle, Canvas) are planned.
+              Today, students can practise right away: no account, no install, every lesson open. Teacher and school
+              spaces (classes with an invitation code, school-approved teachers) are being prepared.
             </p>
           </div>
         </section>

@@ -85,13 +85,6 @@ export const ROADMAP_AVAILABLE: readonly RoadmapGroup[] = [
     ],
   },
   {
-    group: 'Enseigner',
-    items: [
-      'Des classes avec code d\'invitation pour tes élèves',
-      'Un espace établissement pour valider ses enseignants',
-    ],
-  },
-  {
     group: 'En confiance',
     items: [
       'Gratuit, sans publicité, sans compte obligatoire',
@@ -103,6 +96,13 @@ export const ROADMAP_AVAILABLE: readonly RoadmapGroup[] = [
 ];
 
 export const ROADMAP_IN_PROGRESS: readonly RoadmapGroup[] = [
+  {
+    group: 'Espaces enseignants et écoles',
+    items: [
+      'Des classes avec code d\'invitation pour tes élèves',
+      'Un espace établissement pour valider ses enseignants',
+    ],
+  },
   {
     group: 'Des bases au niveau intermédiaire',
     items: [
@@ -149,16 +149,16 @@ export const ROADMAP_PLANNED: readonly RoadmapGroup[] = [
 /** What the platform already offers a class. Planned items (per-student progress, LMS) stay in ROADMAP_PLANNED. */
 export const FOR_TEACHERS = [
   {
-    title: 'Une classe en deux minutes',
-    description: "Une fois ton espace enseignant ouvert, tu crées une classe et partages son code d'invitation ; tes élèves la rejoignent avec leur compte.",
+    title: 'Dès aujourd\'hui, sans rien demander',
+    description: "Tes élèves ouvrent le site et pratiquent tout de suite : aucun compte, aucune installation, toutes les leçons accessibles.",
   },
   {
-    title: 'Tes classes au même endroit',
-    description: "Chaque classe, son code et le nombre d'élèves inscrits, depuis ton tableau de bord. Le suivi détaillé de la progression arrive.",
+    title: 'Bientôt : un espace enseignant',
+    description: "Créer une classe, partager un code d'invitation et voir qui l'a rejointe. Le suivi de la progression de chaque élève suivra.",
   },
   {
-    title: 'Un espace pour l\'établissement',
-    description: "Un responsable valide les enseignants de son école ; chaque établissement ne voit que ses propres classes.",
+    title: 'Bientôt : un espace établissement',
+    description: "Une école, une université ou un centre de formation validera ses propres enseignants et ne verra que ses classes.",
   },
 ] as const;
 

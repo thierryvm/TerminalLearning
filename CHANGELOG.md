@@ -5,6 +5,18 @@
 
 ---
 
+## 🎓 13 décembre 2026 — Le bloc enseignants ne promet que ce qui est prêt
+
+*Accueil · honnêteté*
+
+**Le défi :** le bloc « Enseignants et écoles » invitait à demander un espace enseignant par une issue GitHub, alors que les espaces écoles et universités ne sont pas encore ouverts au public. Un enseignant non technique se serait retrouvé sur GitHub sans suite claire.
+
+**La décision :** le bloc dit ce qui marche dès aujourd'hui (les élèves pratiquent sans compte ni installation) et annonce les espaces enseignants et établissements comme en préparation. Le bouton mène à l'application ; aucune demande n'est collectée. La roadmap et la FAQ disent la même chose.
+
+**L'impact :** pas de promesse en avance, pas de donnée collectée sans raison.
+
+---
+
 ## 🌍 13 décembre 2026 — Une porte d'entrée en anglais
 
 *International · /en · hreflang*
