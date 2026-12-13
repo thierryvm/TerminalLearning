@@ -5,6 +5,18 @@
 
 ---
 
+## 🪧 13 décembre 2026 — Une page d'accueil qui parle à tout le monde
+
+*Accueil · enseignants · cohérence des chiffres*
+
+**Le défi :** la roadmap de l'accueil parlait de « CSP SHA-256 », d'« endpoints gated » ou d'« isolation cross-institution ». Parfait pour un auditeur, intimidant pour un débutant. Les enseignants, eux, devaient deviner que des classes existaient. Et quelques chiffres ne s'accordaient plus entre le site et le README.
+
+**La décision :** la roadmap dit maintenant ce que chacun y gagne (apprendre, enseigner, en confiance) et renvoie vers ce changelog pour le détail technique. Un bloc « Enseignants et écoles » présente ce qui existe vraiment : les classes avec code d'invitation et l'espace établissement. Le suivi détaillé de chaque élève et l'intégration Moodle/Canvas restent annoncés comme prévus, pas comme faits. Le site tutoie partout, et le cœur du pied de page est lu par les lecteurs d'écran.
+
+**L'impact :** une vitrine plus claire pour un débutant comme pour une école, des chiffres alignés (plus de 3 000 tests, partout), et trois corrections dans ce journal : la date du pied de page, une ligne en double du 4 mai et l'entrée « Agents sécurité » remise à sa place.
+
+---
+
 ## 🔓 13 décembre 2026 — Une leçon partagée se lit, même hors parcours
 
 *Parcours guidé · aperçu des leçons · accès libre*
@@ -2989,8 +3001,6 @@ Détails complets dans `STORY.md`. Préservation intégrale des sections existan
 
 **Livré ce 4 mai (3 PRs + 1 mini-fix dans #188)** :
 
-**Livré ce 4 mai (3 PRs + 1 mini-fix dans #188)** :
-
 - **PR #188** — Tuteur IA V1 BYOK : sanitizer + 4 providers (OpenRouter / Anthropic / OpenAI / Gemini) + panel + 287 tests AI. Audits release-ready (guardrail 9.4/10, security 8.8/10, ui A11y exemplary). Validation live 3/4 providers (OpenAI bloqué CORS officiel — disclaimer ajouté redirige vers OpenRouter).
 - **Mini-fix UX dans #188** (commit `88dfa0e`) — RateLimitBadge clarifié `30/30` → `30/30 restantes` (dispel ambiguïté) + badge cliquable pour reset compteur (safety net).
 - **PR #189** — `THI-147` fix safe-area iPhone PWA standalone : `bottom-4` passait sous le home indicator iPhone X+ (~34 px). Pattern Apple HIG. Fix `bottom-[max(1rem,env(safe-area-inset-bottom))]` sur trigger AI tutor + scroll-to-top landing (bonus cohérence avec `MarkdownPage` et `PrivacyPolicy` qui avaient déjà le pattern).
@@ -3278,6 +3288,39 @@ Tests UI passés via Chrome DevTools MCP :
 
 ---
 
+## Agents sécurité — orchestration multi-layer Phase 7b
+
+*21 avril 2026 · ADR-005 gate 0*
+
+**Le défi :** Phase 7b apporte 5 nouvelles couches de risque : OWASP LLM Top 10 (prompt injection, jailbreak, prompt leak), gestion de secrets côté client (keyManager.ts + API keys storage), sanitization HTML (AiTutorPanel markdown rendering), Sentry scrubbing (breadcrumbs + extra), et CSP pour les nouveaux providers. Aucun agent existant ne couvrait tout ça. Il fallait une orchestration explicite : quels agents invoquer, à quel moment, sur quelles règles.
+
+**La méthode :** Consolidation des agents sécurité en protocole de session oblig obligatoire dans CLAUDE.md :
+
+- `security-auditor` — invoqué AVANT toute PR touchant auth/RBAC/RLS/API/crypto (mandatory gate)
+- `prompt-guardrail-auditor` — invoqué AVANT toute PR touchant `src/lib/ai/*` ou `src/app/components/ai/*` (mandatory gate)
+- `ui-auditor` — invoqué AVANT toute PR touchant des composants UI (mandatory gate)
+- Nouvelles règles de session (non-négociables) : pas de hardcoding credentials, CSP validation per provider, Sentry pattern audit
+
+**Ce qui a été livré :**
+
+- **CLAUDE.md — Protocole de session renforcé** : Section "Avant toute PR touchant auth/RBAC/RLS/API/crypto" — `security-auditor` obligatoire, rapports archivés dans PR comments, CRITICAL/HIGH bloquent merge. Agents existants (ui-auditor, prompt-guardrail-auditor) intégrés. Nouvelles règles (no hardcoding, CSP validation, Sentry audit).
+- **Agents instructions améliorées** (si applicables) :
+  - `security-auditor` : ajouter patterns Sentry scrubbing + code templates pour remediations courantes
+  - `prompt-guardrail-auditor` : ajouter validations client-side sanitization (DOMPurify patterns)
+  - `ui-auditor` : confirmer scope inclut CSP header validation (non applicable ici, mais scope clarified)
+
+**Validation :**
+
+- Tous les agents sont des fichiers `.claude/agents/*.md` versionnés en git
+- Protocole CLAUDE.md aligné avec memory `security_new_session_rules.md`
+- Linear issues THI-121 → THI-126 créées (tracking obligatoire pour Phase 7b)
+
+**Pourquoi c'est important :** Les agents deviennent des contrôles techniques obligatoires, pas optionnels. Phase 7b n'aurait jamais dû commencer sans que `prompt-guardrail-auditor` soit disponible — c'est exactement ce qu'ADR-005 décision D1 spécifie. La consolidation du protocole empêche le dérive où "j'ai oublié d'invoquer l'agent" devient excuse.
+
+**Leçon :** Quand un projet touche plusieurs domaines de risque (LLM + crypto + data + UI), les agents doivent être orchestrés comme des gates de pipeline. Chaque gate = une PR category (ai features, security, ui changes). Le protocole de session énumère explicitement qui invoquer quand.
+
+---
+
 ## Phase 7b Security Hardening — Credential Protection + Sentry Scrubber (THI-120)
 
 *21 avril 2026 · Phase 7b · OWASP LLM Top 10 mitigations*
@@ -3406,39 +3449,6 @@ Tests UI passés via Chrome DevTools MCP :
 **Pourquoi c'est important :** L'accessibilité n'est pas un bonus — c'est la condition pour que l'app soit utilisable par les publics qu'elle cible réellement. Une plateforme pédagogique qui n'accueille pas correctement les utilisateurs d'iPhone d'entrée de gamme, les personnes clavier-first, ou les utilisateurs photosensibles, exclut silencieusement une partie de son audience. Dans un contexte scolaire belge où les établissements ont des parcs hétérogènes (Chromebooks 2018, iPads prêtés, PC fixes 4:3), chaque détail compte.
 
 **Leçon :** Les standards web 2026 ne sont pas une checklist à cocher en fin de projet — ils sont un ensemble de règles qui, appliquées tôt, rendent le code plus simple, pas plus complexe. `dvh` est plus court que `height: 100vh; @supports (dvh)`. `env(safe-area-inset-bottom)` est plus court qu'un hack JS de détection du notch. `focus-visible` est un pseudo-classe natif. L'accessibilité bien faite coûte zéro ligne de plus que l'accessibilité bâclée.
-
----
-
-## Agents sécurité — orchestration multi-layer Phase 7b
-
-*21 avril 2026 · ADR-005 gate 0*
-
-**Le défi :** Phase 7b apporte 5 nouvelles couches de risque : OWASP LLM Top 10 (prompt injection, jailbreak, prompt leak), gestion de secrets côté client (keyManager.ts + API keys storage), sanitization HTML (AiTutorPanel markdown rendering), Sentry scrubbing (breadcrumbs + extra), et CSP pour les nouveaux providers. Aucun agent existant ne couvrait tout ça. Il fallait une orchestration explicite : quels agents invoquer, à quel moment, sur quelles règles.
-
-**La méthode :** Consolidation des agents sécurité en protocole de session oblig obligatoire dans CLAUDE.md :
-
-- `security-auditor` — invoqué AVANT toute PR touchant auth/RBAC/RLS/API/crypto (mandatory gate)
-- `prompt-guardrail-auditor` — invoqué AVANT toute PR touchant `src/lib/ai/*` ou `src/app/components/ai/*` (mandatory gate)
-- `ui-auditor` — invoqué AVANT toute PR touchant des composants UI (mandatory gate)
-- Nouvelles règles de session (non-négociables) : pas de hardcoding credentials, CSP validation per provider, Sentry pattern audit
-
-**Ce qui a été livré :**
-
-- **CLAUDE.md — Protocole de session renforcé** : Section "Avant toute PR touchant auth/RBAC/RLS/API/crypto" — `security-auditor` obligatoire, rapports archivés dans PR comments, CRITICAL/HIGH bloquent merge. Agents existants (ui-auditor, prompt-guardrail-auditor) intégrés. Nouvelles règles (no hardcoding, CSP validation, Sentry audit).
-- **Agents instructions améliorées** (si applicables) :
-  - `security-auditor` : ajouter patterns Sentry scrubbing + code templates pour remediations courantes
-  - `prompt-guardrail-auditor` : ajouter validations client-side sanitization (DOMPurify patterns)
-  - `ui-auditor` : confirmer scope inclut CSP header validation (non applicable ici, mais scope clarified)
-
-**Validation :**
-
-- Tous les agents sont des fichiers `.claude/agents/*.md` versionnés en git
-- Protocole CLAUDE.md aligné avec memory `security_new_session_rules.md`
-- Linear issues THI-121 → THI-126 créées (tracking obligatoire pour Phase 7b)
-
-**Pourquoi c'est important :** Les agents deviennent des contrôles techniques obligatoires, pas optionnels. Phase 7b n'aurait jamais dû commencer sans que `prompt-guardrail-auditor` soit disponible — c'est exactement ce qu'ADR-005 décision D1 spécifie. La consolidation du protocole empêche le dérive où "j'ai oublié d'invoquer l'agent" devient excuse.
-
-**Leçon :** Quand un projet touche plusieurs domaines de risque (LLM + crypto + data + UI), les agents doivent être orchestrés comme des gates de pipeline. Chaque gate = une PR category (ai features, security, ui changes). Le protocole de session énumère explicitement qui invoquer quand.
 
 ---
 
@@ -3767,4 +3777,4 @@ Pour les lecteurs qui découvrent ces termes :
 ---
 
 *Ce changelog est mis à jour à chaque release majeure.*
-*Dernière mise à jour : 13 avril 2026*
+*Dernière mise à jour : 13 décembre 2026*

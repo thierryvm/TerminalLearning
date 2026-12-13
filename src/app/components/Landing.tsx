@@ -5,7 +5,7 @@ import { FadeIn } from './landing/FadeIn';
 import {
   Terminal, ChevronRight, Github, BookOpen,
   CheckCircle2, Zap, Clock, Star, Heart,
-  Compass, Monitor, LogIn, Share2, Check, Download, ArrowUp,
+  Compass, Monitor, LogIn, Share2, Check, Download, ArrowUp, GraduationCap,
 } from 'lucide-react';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import { TerminalPreview } from './landing/TerminalPreview';
@@ -28,7 +28,7 @@ import {
   TOTAL_LESSONS, TOTAL_COMMANDS,
   FEATURES, ROADMAP_AVAILABLE, ROADMAP_IN_PROGRESS, ROADMAP_PLANNED,
   SUPPORTERS, TRUST_BADGES, MODULE_ICONS, LEVEL_BADGE, STATS, ENV_LEVELS,
-  MODULE_PREVIEWS,
+  MODULE_PREVIEWS, FOR_TEACHERS,
 } from '../data/landingContent';
 
 // ── Environment icon helper ──────────────────────────────────────────────────
@@ -200,7 +200,7 @@ export function Landing() {
           {/* ── Environment selector ─────────────────────────────── */}
           <div className="mb-8">
             <p className="text-[var(--github-text-secondary)] text-xs font-mono mb-3 uppercase tracking-widest">
-              Choisissez votre environnement
+              Choisis ton environnement
             </p>
             <div className="flex justify-center">
             <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 p-1 rounded-xl bg-[var(--github-border-secondary)] border border-[var(--github-border-primary)]">
@@ -473,11 +473,57 @@ export function Landing() {
         </FadeIn>
       </section>
 
+      {/* ── TEACHERS ────────────────────────────────────────────── */}
+      <section
+        id="enseignants"
+        aria-labelledby="enseignants-title"
+        className="max-w-6xl mx-auto px-6 py-16 border-t border-[var(--github-border-primary)]/50"
+      >
+        <FadeIn direction="none">
+          <div className="p-6 md:p-8 rounded-xl border border-blue-500/20 bg-blue-500/5">
+            <div className="flex items-center gap-2 mb-3 text-blue-400 text-sm font-semibold">
+              <GraduationCap size={16} aria-hidden="true" />
+              Enseignants et écoles
+            </div>
+            <h2 id="enseignants-title" className="text-2xl font-bold text-[var(--github-text-primary)] mb-2">
+              Le terminal en classe, sans installation
+            </h2>
+            <p className="text-[var(--github-text-secondary)] mb-6 max-w-2xl">
+              Tes élèves pratiquent dans le navigateur, sur n'importe quel ordinateur de l'école, sans compte obligatoire pour s'entraîner.
+            </p>
+            <ul className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+              {FOR_TEACHERS.map((item) => (
+                <li key={item.title} className="flex gap-3">
+                  <CheckCircle2 size={16} className="text-blue-400 mt-0.5 shrink-0" aria-hidden="true" />
+                  <div>
+                    <h3 className="text-[var(--github-text-primary)] font-medium text-sm mb-1">{item.title}</h3>
+                    <p className="text-[var(--github-text-secondary)] text-sm leading-relaxed">{item.description}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <a
+              href="https://github.com/thierryvm/TerminalLearning/issues/new?title=Demande%20d%27espace%20enseignant"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 min-h-11 text-sm text-blue-400 hover:text-blue-300 underline underline-offset-2 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+            >
+              Demander un espace enseignant
+              <span className="sr-only"> (sur GitHub, nouvel onglet)</span>
+              <ChevronRight size={14} aria-hidden="true" />
+            </a>
+          </div>
+        </FadeIn>
+      </section>
+
       {/* ── ROADMAP ─────────────────────────────────────────────── */}
       <section id="roadmap" className="max-w-6xl mx-auto px-6 py-16 border-t border-[var(--github-border-primary)]/50">
         <FadeIn direction="none">
           <h2 className="text-2xl font-bold text-center text-[var(--github-text-primary)] mb-2">Roadmap publique</h2>
-          <p className="text-[var(--github-text-secondary)] text-center mb-10">Ce qui est disponible, ce qu'on construit, et ce qui vient ensuite.</p>
+          <p className="text-[var(--github-text-secondary)] text-center mb-10">
+            Ce qui est disponible, ce qu'on construit, et ce qui vient ensuite. Le détail de chaque version est dans le{' '}
+            <Link to="/changelog" className="text-emerald-400 hover:text-emerald-300 underline underline-offset-2 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--github-bg)]">changelog</Link>.
+          </p>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {/* Available */}
@@ -654,7 +700,7 @@ export function Landing() {
             <Button variant="nav-link" size="footer-link" onClick={() => navigate('/privacy')}>Confidentialité</Button>
           </nav>
           <p className="text-[var(--github-text-secondary)] text-xs flex items-center gap-1">
-            Fait avec <Heart size={10} className="text-pink-400" aria-hidden="true" /> en Belgique
+            Fait avec <Heart size={10} className="text-pink-400" aria-hidden="true" /><span className="sr-only">amour</span> en Belgique
           </p>
         </div>
       </footer>
