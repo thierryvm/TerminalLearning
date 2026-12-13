@@ -9,7 +9,7 @@ P="psql -h ${PGHOST:-localhost} -p ${PGPORT:-5432} -U postgres -q -X"
 DB=tl_test
 $P -c "drop database if exists $DB" -c "create database $DB" >/dev/null
 $P -c "alter database $DB set search_path = public, extensions" >/dev/null
-$P -d $DB -f "$here/stub.sql" >/dev/null 2>&1
+$P -d $DB -v ON_ERROR_STOP=1 -f "$here/stub.sql" >/dev/null || { echo "stub.sql failed"; exit 1; }
 for f in "$here"/../migrations/*.sql; do
   case "$(basename "$f")" in
     # Test-user seeds (need Supabase's full auth.users) and two migrations
@@ -18,9 +18,10 @@ for f in "$here"/../migrations/*.sql; do
   esac
   $P -d $DB -v ON_ERROR_STOP=1 -f "$f" >/dev/null 2>/tmp/migration.err || { echo "migration failed: $(basename "$f")"; cat /tmp/migration.err; exit 1; }
 done
-# Supabase grants EXECUTE on new public functions to anon/authenticated by
-# default privileges; mirror it for the one function a teacher needs to create a class.
-$P -d $DB -c "grant execute on function public.generate_invitation_code() to authenticated; grant all on all tables in schema public to anon, authenticated" >/dev/null
+# Supabase grants table and function privileges to anon/authenticated by
+# default; RLS does the filtering. Mirror only what these tests exercise, so
+# an explicit REVOKE in a migration (e.g. support_tickets from anon) stays visible.
+$P -d $DB -c "grant execute on function public.generate_invitation_code() to authenticated; grant select, insert, update, delete on public.institutions, public.profiles, public.classes, public.class_enrollments, public.progress to authenticated" >/dev/null
 status=0
 tests=("$@"); [ ${#tests[@]} -eq 0 ] && tests=("$here"/*.test.sql)
 for t in "${tests[@]}"; do

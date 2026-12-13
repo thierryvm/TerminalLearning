@@ -46,6 +46,8 @@ export interface StudentProgress {
   lastActivity: string | null;
   /** Whole days since `lastActivity` (null when nothing completed yet). */
   daysSinceActivity: number | null;
+  /** Whole days since the last completion, or since enrolment when nothing is completed yet. */
+  daysIdle: number;
   /** First uncompleted lesson in curriculum order, null when everything is done. */
   nextLesson: NextLesson | null;
 }
@@ -123,6 +125,9 @@ export function summarizeClassProgress(
     const lastActivity = acc.last === null ? null : new Date(acc.last).toISOString();
     const daysSinceActivity =
       acc.last === null ? null : Math.max(0, Math.floor((now.getTime() - acc.last) / DAY_MS));
+    const enrolled = Date.parse(acc.enrolledAt);
+    const idleSince = acc.last ?? (Number.isNaN(enrolled) ? now.getTime() : enrolled);
+    const daysIdle = Math.max(0, Math.floor((now.getTime() - idleSince) / DAY_MS));
     students.push({
       studentId,
       displayName: acc.displayName,
@@ -133,6 +138,7 @@ export function summarizeClassProgress(
       perModule,
       lastActivity,
       daysSinceActivity,
+      daysIdle,
       nextLesson,
     });
   }
@@ -155,9 +161,13 @@ export function summarizeClassProgress(
   return { students, modules: moduleSummaries, totalLessons };
 }
 
-/** True when the student has completed nothing yet, or nothing for INACTIVITY_DAYS days. */
+/**
+ * True after INACTIVITY_DAYS days without a completed lesson, counted from the
+ * last completion or, for a student who has done nothing yet, from enrolment
+ * (a student who joined five minutes ago is not "to follow up").
+ */
 export function isInactive(student: StudentProgress): boolean {
-  return student.daysSinceActivity === null || student.daysSinceActivity >= INACTIVITY_DAYS;
+  return student.daysIdle >= INACTIVITY_DAYS;
 }
 
 // ─── CSV export ──────────────────────────────────────────────────────────────
@@ -176,9 +186,13 @@ export function csvCell(value: string | number): string {
   return `"${text.replace(/"/g, '""')}"`;
 }
 
-/** Date part (YYYY-MM-DD) of an ISO string, empty when null. */
+/** YYYY-MM-DD in the teacher's own time zone (a 00:30 completion in Brussels stays on its day), empty when null. */
 function isoDay(iso: string | null): string {
-  return iso ? iso.slice(0, 10) : '';
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
 /**
@@ -213,7 +227,7 @@ export function classProgressToCsv(summary: ClassProgressSummary): string {
         .join(';'),
     );
   }
-  return `﻿${lines.join('\r\n')}\r\n`;
+  return `\uFEFF${lines.join('\r\n')}\r\n`;
 }
 
 /** File name safe on every OS: letters, digits and dashes only. */

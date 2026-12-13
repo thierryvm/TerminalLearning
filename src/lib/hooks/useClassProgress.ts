@@ -3,15 +3,15 @@
  * (Espace enseignement, phase 1).
  *
  * Two reads:
- *   1. the class itself (`classes`, RLS: its teacher, its institution_admin,
- *      super_admin) for the name and invitation code;
+ *   1. the class itself (`classes` RLS: its teacher, its institution_admin,
+ *      super_admin, its enrolled students) for the name and invitation code;
  *   2. the `get_class_progress` RPC (migration 036), which re-checks the same
  *      authorisation server-side and returns names + completed lessons only.
  *
  * Both failures collapse into one neutral "not found or not yours" state, so
  * the page never tells a visitor whether a class id exists.
  */
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/app/context/AuthContext';
 import { supabase } from '@/lib/supabase';
 import type { ClassProgressRow } from '@/lib/teacher/classProgress';
@@ -39,12 +39,19 @@ const UUID_RX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 export function useClassProgress(classId: string | undefined): UseClassProgressResult {
   const { user, initialized } = useAuth();
+  // The user object changes identity on every token refresh; the id does not.
+  const userId = user?.id ?? null;
+  // Only the latest request may write state (double click on « Actualiser »,
+  // class id changing while a request is in flight).
+  const requestSeq = useRef(0);
   const [status, setStatus] = useState<ClassProgressStatus>('loading');
   const [classInfo, setClassInfo] = useState<ClassInfo | null>(null);
   const [rows, setRows] = useState<ClassProgressRow[]>([]);
 
   const refresh = useCallback(async () => {
-    if (!user || !supabase || !classId || !UUID_RX.test(classId)) {
+    const seq = ++requestSeq.current;
+    const stale = () => seq !== requestSeq.current;
+    if (!userId || !supabase || !classId || !UUID_RX.test(classId)) {
       setStatus('not-found');
       setClassInfo(null);
       setRows([]);
@@ -60,6 +67,7 @@ export function useClassProgress(classId: string | undefined): UseClassProgressR
           .maybeSingle(),
         supabase.rpc('get_class_progress', { p_class_id: classId }),
       ]);
+      if (stale()) return;
 
       if (progressRes.error?.code === PG_INSUFFICIENT_PRIVILEGE || (!classRes.error && !classRes.data)) {
         setStatus('not-found');
@@ -77,11 +85,12 @@ export function useClassProgress(classId: string | undefined): UseClassProgressR
       setRows(progressRes.data ?? []);
       setStatus('ready');
     } catch {
+      if (stale()) return;
       setStatus('error');
       setClassInfo(null);
       setRows([]);
     }
-  }, [user, classId]);
+  }, [userId, classId]);
 
   useEffect(() => {
     if (!initialized) return;

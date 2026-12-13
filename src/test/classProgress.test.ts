@@ -95,13 +95,19 @@ describe('summarizeClassProgress', () => {
 });
 
 describe('isInactive', () => {
-  it('flags students with nothing done or idle for 7 days', () => {
-    const base = summarizeClassProgress(
-      [row('s1', 'A', 'nav/pwd', '2026-12-07T12:00:00Z'), row('s2', 'B', 'nav/pwd', '2026-12-08T12:00:01Z'), row('s3', 'C', null, null)],
+  it('counts idle days from the last completion, or from enrolment when nothing is done', () => {
+    const students = summarizeClassProgress(
+      [
+        row('s1', 'A', 'nav/pwd', '2026-12-07T12:00:00Z'),
+        row('s2', 'B', 'nav/pwd', '2026-12-08T12:00:01Z'),
+        row('s3', 'C', null, null),
+        { student_id: 's4', display_name: 'D', enrolled_at: '2026-12-14T11:55:00Z', lesson_id: null, completed_at: null },
+      ],
       MODULES,
       NOW,
     ).students;
-    expect(base.map(isInactive)).toEqual([true, false, true]);
+    // s3 enrolled 2026-12-01 (13 days, nothing done); s4 enrolled 5 minutes ago.
+    expect(students.map(isInactive)).toEqual([true, false, true, false]);
   });
 });
 

@@ -48,7 +48,7 @@ export function PrivacyPolicy() {
           </div>
           <div>
             <h1 className="text-2xl font-bold text-[var(--github-text-primary)]">Politique de confidentialité</h1>
-            <p className="text-[var(--github-text-secondary)] text-sm">Dernière mise à jour : 14 décembre 2026</p>
+            <p className="text-[var(--github-text-secondary)] text-sm">Dernière mise à jour : 13 décembre 2026</p>
           </div>
         </div>
 

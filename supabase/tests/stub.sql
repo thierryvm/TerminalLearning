@@ -1,7 +1,11 @@
 -- Minimal stand-in for the Supabase-managed schemas (auth, storage, roles),
 -- enough to replay supabase/migrations/*.sql on a plain local Postgres 16.
 -- Not a faithful copy of Supabase: test only the logic of our own SQL here.
-create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
+do $$ begin
+  if not exists (select 1 from pg_roles where rolname = 'anon') then create role anon nologin; end if;
+  if not exists (select 1 from pg_roles where rolname = 'authenticated') then create role authenticated nologin; end if;
+  if not exists (select 1 from pg_roles where rolname = 'service_role') then create role service_role nologin bypassrls; end if;
+end $$;
 create schema auth; create schema extensions; create schema storage;
 create extension pgcrypto schema extensions;
 create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb default '{}'::jsonb, raw_app_meta_data jsonb default '{}'::jsonb, created_at timestamptz default now(), last_sign_in_at timestamptz, email_confirmed_at timestamptz, confirmation_token text, recovery_token text, email_change_token_new text, email_change text, phone_change text, phone_change_token text, email_change_token_current text, reauthentication_token text, encrypted_password text, aud text, role text, instance_id uuid, is_sso_user boolean default false, deleted_at timestamptz, banned_until timestamptz, phone text, updated_at timestamptz);

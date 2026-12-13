@@ -5,7 +5,7 @@
 
 ---
 
-## 👩‍🏫 14 décembre 2026 — Un enseignant voit enfin le travail de sa classe
+## 👩‍🏫 13 décembre 2026 — Un enseignant voit enfin le travail de sa classe
 
 *Espace enseignement · suivi de classe · export CSV · sécurité des données*
 
@@ -13,7 +13,7 @@
 
 **La décision :** une page par classe, `/app/teacher/classes/<id>` : chaque élève avec ses leçons réussies, ses modules terminés, sa dernière activité, sa prochaine leçon, un repère « À relancer » après 7 jours sans activité, un résumé par module et un export CSV pour Excel. Les données passent par une seule fonction serveur qui vérifie à chaque appel que la classe est bien la tienne, et ne renvoie ni adresse e-mail ni rôle. Les trois règles fragiles sont fermées dans la même migration : on n'entre dans une classe qu'avec son code, une classe reste dans son école, et la date d'une réussite vient de l'horloge du serveur. L'élève est prévenu au moment de rejoindre la classe, et la politique de confidentialité le dit.
 
-**L'impact :** 20 vérifications SQL rejouées à chaque PR sur un vrai Postgres (nouveau job de CI), 14 nouveaux tests d’interface et de calcul. Le suivi reste formatif : la vérification des exercices côté serveur viendra avec le mode évaluation.
+**L'impact :** 18 vérifications SQL rejouées à chaque PR sur un vrai Postgres (nouveau job de CI), 14 nouveaux tests d’interface et de calcul. Le suivi reste formatif : la vérification des exercices côté serveur viendra avec le mode évaluation.
 
 ---
 

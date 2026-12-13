@@ -39,9 +39,12 @@
 --       i.e. the student's own action.
 --   M1  A teacher could move their class to another institution
 --       (`classes: teacher update own` has no WITH CHECK), handing the
---       progress to that institution's admin. teacher_id / institution_id are
---       now pinned: set from the caller's profile on INSERT, frozen on UPDATE
---       (super_admin excepted).
+--       progress to that institution's admin. institution_id is now set from
+--       the caller's profile on INSERT (teacher_id = auth.uid() was already
+--       imposed by the INSERT policy), and both are frozen on UPDATE
+--       (super_admin excepted). Consequence, accepted: a teacher who changes
+--       school leaves their classes with the former one; only super_admin can
+--       move a class.
 --   M2  `progress.completed_at` was whatever the browser sent (a date in 2099
 --       makes a student look active forever). Now set by the server clock,
 --       and never moved once a lesson is completed.
