@@ -96,3 +96,12 @@ describe('command pages', () => {
     expect(out.trim().endsWith('</urlset>')).toBe(true);
   });
 });
+
+describe('career path pages', () => {
+  it('the path index is routed to its prerendered file, before the SPA catch-all', () => {
+    const catchAll = vercel.rewrites.findIndex((r) => r.destination === '/index.html');
+    const i = vercel.rewrites.findIndex((r) => r.source === PAGE_SEO.paths.path && r.destination === `${PAGE_SEO.paths.path}/index.html`);
+    expect(i).toBeGreaterThanOrEqual(0);
+    expect(i).toBeLessThan(catchAll);
+  });
+});

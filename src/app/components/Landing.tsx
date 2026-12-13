@@ -439,6 +439,14 @@ export function Landing() {
           <p className="mt-8 text-center text-[var(--github-text-secondary)] text-sm">
             {MODULE_PREVIEWS.length} modules inclus — aucun compte requis.
           </p>
+          <p className="mt-2 text-center text-sm">
+            <Link
+              to="/parcours"
+              className="inline-flex items-center min-h-11 text-emerald-400 hover:text-emerald-300 underline underline-offset-2 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--github-bg)]"
+            >
+              Tu as un métier en tête ? Choisis ton parcours
+            </Link>
+          </p>
         </FadeIn>
       </section>
 
@@ -687,6 +695,7 @@ export function Landing() {
             className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-[var(--github-text-secondary)]"
           >
             <Button variant="nav-link" size="footer-link" onClick={() => navigate('/app')}>Application</Button>
+            <Button asChild variant="nav-link" size="footer-link"><Link to="/parcours">Parcours</Link></Button>
             <a
               href="https://github.com/thierryvm/TerminalLearning"
               target="_blank"
