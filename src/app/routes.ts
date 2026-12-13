@@ -11,6 +11,9 @@ const Layout = lazyWithRetry(() =>
 const Landing = lazyWithRetry(() =>
   import('./components/Landing').then(({ Landing }) => ({ default: Landing }))
 );
+const EnglishLanding = lazyWithRetry(() =>
+  import('./components/EnglishLanding').then(({ EnglishLanding }) => ({ default: EnglishLanding }))
+);
 const PrivacyPolicy = lazyWithRetry(() =>
   import('./components/PrivacyPolicy').then(({ PrivacyPolicy }) => ({ default: PrivacyPolicy }))
 );
@@ -63,6 +66,7 @@ const NotFound = lazyWithRetry(() =>
 export const router = createBrowserRouter([
   // Public pages
   { path: '/', Component: Landing },
+  { path: '/en', Component: EnglishLanding },
   { path: '/privacy', Component: PrivacyPolicy },
   { path: '/changelog', Component: Changelog },
   { path: '/story', Component: Story },

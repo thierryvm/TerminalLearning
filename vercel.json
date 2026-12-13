@@ -1,6 +1,7 @@
 {
   "buildCommand": "npm install --legacy-peer-deps && npm run build",
   "rewrites": [
+    { "source": "/en", "destination": "/en/index.html" },
     { "source": "/story", "destination": "/story/index.html" },
     { "source": "/changelog", "destination": "/changelog/index.html" },
     { "source": "/privacy", "destination": "/privacy/index.html" },

@@ -26,6 +26,7 @@ const BASE = 'https://terminallearning.dev';
 const SITEMAP_URLS = [
   // Static pages
   { path: '/',              changefreq: 'weekly',  priority: '1.0', isLanding: true },
+  { path: '/en',            changefreq: 'monthly', priority: '0.8' },
   { path: '/app',           changefreq: 'weekly',  priority: '0.9' },
   { path: '/app/reference', changefreq: 'monthly', priority: '0.7' },
   { path: '/changelog',     changefreq: 'weekly',  priority: '0.6' },

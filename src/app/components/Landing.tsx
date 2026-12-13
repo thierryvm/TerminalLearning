@@ -8,6 +8,7 @@ import {
   Compass, Monitor, LogIn, Share2, Check, Download, ArrowUp, GraduationCap,
 } from 'lucide-react';
 import { usePWAInstall } from '../hooks/usePWAInstall';
+import { useLandingAlternates } from '../hooks/useLandingAlternates';
 import { TerminalPreview } from './landing/TerminalPreview';
 import { useAuth } from '../context/AuthContext';
 import { useProgress } from '../context/ProgressContext';
@@ -53,6 +54,8 @@ export function Landing() {
   const [showPWAModal, setShowPWAModal] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
+
+  useLandingAlternates();
 
   useEffect(() => {
     const onScroll = () => setShowScrollTop(window.scrollY > 600);
@@ -144,6 +147,11 @@ export function Landing() {
             >
               <Github size={18} aria-hidden="true" />
             </a>
+          </Button>
+          <Button asChild variant="nav-link" size="link-inline" className="text-sm font-mono min-h-11 min-w-11 justify-center sm:min-h-0 sm:min-w-0 sm:h-auto">
+            <Link to="/en" hrefLang="en" lang="en" aria-label="English version">
+              EN
+            </Link>
           </Button>
           {user ? (
             <Suspense fallback={null}>
@@ -698,6 +706,9 @@ export function Landing() {
             <Button variant="nav-link" size="footer-link" onClick={() => navigate('/changelog')}>Changelog</Button>
             <Button variant="nav-link" size="footer-link" onClick={() => navigate('/story')}>Notre histoire</Button>
             <Button variant="nav-link" size="footer-link" onClick={() => navigate('/privacy')}>Confidentialité</Button>
+            <Button asChild variant="nav-link" size="footer-link">
+              <Link to="/en" hrefLang="en" lang="en">English</Link>
+            </Button>
           </nav>
           <p className="text-[var(--github-text-secondary)] text-xs flex items-center gap-1">
             Fait avec <Heart size={10} className="text-pink-400" aria-hidden="true" /><span className="sr-only">amour</span> en Belgique

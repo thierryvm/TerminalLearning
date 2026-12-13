@@ -5,6 +5,18 @@
 
 ---
 
+## 🌍 13 décembre 2026 — Une porte d'entrée en anglais
+
+*International · /en · hreflang*
+
+**Le défi :** un recruteur, un enseignant ou un curieux qui ne lit pas le français tombait sur une page qu'il ne pouvait pas évaluer.
+
+**La décision :** une page d'accueil en anglais, `/en`, qui présente le projet honnêtement : ce qu'on y apprend, pour qui, et le fait que les leçons sont en français pour l'instant. Un lien « EN » dans l'en-tête et « English » en bas de page y mènent ; elle est servie en HTML complet et reliée à l'accueil français par des balises `hreflang`, pour que les moteurs de recherche montrent la bonne langue à chacun.
+
+**L'impact :** le projet devient lisible au-delà de la francophonie, sans promettre une traduction qui n'existe pas encore.
+
+---
+
 ## 📚 13 décembre 2026 — Le changelog et le récit se lisent plus vite
 
 *Lecture longue · archives repliées · temps de lecture*
