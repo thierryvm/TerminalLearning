@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Terminal, ArrowLeft, Shield, ArrowUp } from 'lucide-react';
 import { Button } from './ui/button';
+import { usePageSEO } from '../hooks/useLessonSEO';
+import { PAGE_SEO } from '../data/pageSeo';
 
 /**
  * @component PrivacyPolicy
@@ -12,6 +14,7 @@ import { Button } from './ui/button';
 export function PrivacyPolicy() {
   const navigate = useNavigate();
   const [showScrollTop, setShowScrollTop] = useState(false);
+  usePageSEO(PAGE_SEO.privacy);
 
   useEffect(() => {
     const onScroll = () => setShowScrollTop(window.scrollY > 600);

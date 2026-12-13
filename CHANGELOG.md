@@ -5,6 +5,18 @@
 
 ---
 
+## 🔎 13 décembre 2026 — Google peut enfin lire « Notre histoire » et le changelog
+
+*SEO · pages publiques servies en HTML*
+
+**Le défi :** `/story` et `/changelog` n'apparaissaient pas dans Google. En cause : chaque page annonçait deux adresses officielles (« canonical »), la sienne et celle de l'accueil, et le HTML envoyé avant JavaScript était celui de l'accueil, avec son titre et sa description. Pour un moteur de recherche, c'étaient des copies de la page d'accueil.
+
+**La décision :** une seule balise canonical par page, mise à jour en place au lieu d'être dupliquée. Au moment du build, `/story`, `/changelog` et `/privacy` sont rendues avec les composants de l'app et écrites en HTML, avec leur propre titre, leur description et leur canonical. Le contenu servi aux robots est exactement celui que voit un visiteur. On reste sur Vite et React Router, sans changer de framework.
+
+**L'impact :** un robot qui n'exécute pas JavaScript lit désormais le vrai texte de ces pages. Un test vérifie qu'aucun composant ne rajoute de seconde canonical et que chaque page pré-rendue est bien servie avant le routage de l'application.
+
+---
+
 ## ✳️ 2 octobre 2026 — Les jokers `*`, `?` et `[...]` fonctionnent
 
 *Terminal Linux et macOS · comportement vérifié sur bash 5.2 (Ubuntu 24.04)*

@@ -10,7 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { MarkdownPage } from '../app/components/MarkdownPage';
 
-const SEO = { title: 't', description: 'd', canonicalUrl: 'https://terminallearning.dev/story', keywords: 'k' };
+const SEO = { title: 't', description: 'd', path: '/story' };
 const CONTENT = "## Sommaire\n\n- [Partie II](#partie-ii--lexpansion)\n\n## Partie II — L'expansion\n\nTexte.\n\n## \n";
 
 function renderAt(hash: string) {

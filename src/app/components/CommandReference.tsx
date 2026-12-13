@@ -2,9 +2,9 @@ import { useMemo, useState } from 'react';
 import { Search, Terminal, ChevronDown, ChevronRight, ExternalLink, BookOpen, Info } from 'lucide-react';
 import { useEnvironment } from '../context/EnvironmentContext';
 import { commandCatalogue } from '../data/commandCatalogue';
-import { TOTAL_COMMANDS } from '../data/landingContent';
 import type { CommandExample, EnrichedCommand, EnvironmentId } from '../types/curriculum';
 import { usePageSEO } from '../hooks/useLessonSEO';
+import { PAGE_SEO } from '../data/pageSeo';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { AiTutorPanel } from './ai/AiTutorPanel';
@@ -81,12 +81,7 @@ export function CommandReference() {
   const [activeCategory, setActiveCategory] = useState('Tous');
   const [expanded, setExpanded] = useState<string | null>(null);
 
-  usePageSEO({
-    title: 'Référence des commandes — Terminal Learning',
-    description:
-      `Référence complète de ${TOTAL_COMMANDS} commandes terminal : compatibilité et variantes par OS (Linux / macOS / Windows PowerShell), syntaxe, exemples, erreurs courantes et sources officielles. Navigation, fichiers, permissions, réseau, Git/GitHub.`,
-    path: '/app/reference',
-  });
+  usePageSEO(PAGE_SEO.reference);
 
   const filtered = useMemo(() => {
     const q = search.toLowerCase();
