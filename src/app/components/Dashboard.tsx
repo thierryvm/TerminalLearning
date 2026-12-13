@@ -55,7 +55,7 @@ export function Dashboard() {
   const freeAccess = useFreeAccess();
   usePageSEO({
     title: 'Tableau de bord — Terminal Learning',
-    description: 'Suivez votre progression dans l\'apprentissage du terminal. 11 modules progressifs, exercices interactifs, Linux / macOS / Windows.',
+    description: 'Suis ta progression dans l\'apprentissage du terminal. 11 modules progressifs, exercices interactifs, Linux / macOS / Windows.',
     path: '/app',
   });
 
@@ -245,7 +245,7 @@ export function Dashboard() {
 
                 {locked ? (
                   <p className="text-[var(--github-text-secondary)] text-xs mb-3 leading-relaxed">
-                    Complétez {unlockStatus?.missingPrerequisiteLabels.join(' & ')} pour débloquer
+                    Termine {unlockStatus?.missingPrerequisiteLabels.join(' & ')} pour débloquer
                   </p>
                 ) : (
                   <p className="text-[var(--github-text-secondary)] text-xs mb-3 leading-relaxed">{mod.description}</p>

@@ -76,77 +76,47 @@ export interface RoadmapGroup {
 
 export const ROADMAP_AVAILABLE: readonly RoadmapGroup[] = [
   {
-    group: 'Curriculum',
+    group: 'Apprendre',
     items: [
-      '11 modules progressifs (navigation → IA pour dev)',
-      'Terminal interactif : pipes, redirections, scripts',
-      `Référence enrichie (${TOTAL_COMMANDS}+ commandes), exemples expliqués à essayer dans le terminal`,
-      'Parcours guidé par niveaux + Dashboard de progression',
+      '11 modules progressifs, de la navigation à l\'IA pour développer',
+      'Un terminal où pratiquer : pipes, redirections, scripts, Git',
+      `Une référence de ${TOTAL_COMMANDS}+ commandes, chaque exemple essayable`,
+      'Linux, macOS et Windows : chaque leçon s\'adapte à ton système',
     ],
   },
   {
-    group: 'Multi-OS',
+    group: 'Enseigner',
     items: [
-      'Linux / macOS / Windows — sélection + adaptation par OS',
-      'Chemins Windows natifs dans PowerShell (\\, C:\\Users)',
-      'Partage natif (Web Share API)',
-      'Guide d\'installation de l\'app (iOS / Android / ordinateur)',
+      'Des classes avec code d\'invitation pour tes élèves',
+      'Un espace établissement pour valider ses enseignants',
     ],
   },
   {
-    group: 'Tuteur IA',
+    group: 'En confiance',
     items: [
-      'Multi-rôles cloisonnés (élève / enseignant / institution / super-admin)',
-      'Ta propre clé (BYOK) : OpenRouter, Anthropic, Gemini',
-      'Onboarding clé chiffrée (AES-GCM opt-in) + consent RGPD',
-      'Audit IA security 9.2/10 (24 mai 2026)',
-    ],
-  },
-  {
-    group: 'Plateforme B2B',
-    items: [
-      'Espace enseignant — classes, code invitation, dashboard élèves',
-      'Espace institution_admin — approbation enseignants + isolation cross-institution',
-      'Panel super-admin — santé de la base, activité, signalements',
-      'Signalement de bug intégré (capture d\'écran incluse)',
-    ],
-  },
-  {
-    group: 'Qualité',
-    items: [
-      'Accessibilité WCAG 2.2 (cibles tactiles 44 px, focus visible, safe-area iOS)',
-      'Sécurité durcie (CSP SHA-256, rate limiting, endpoints gated)',
-      'Âge minimum vérifié à l\'inscription (RGPD mineurs)',
-      'Git réaliste : vraies branches, fusions et conflits',
-      'Chaque changement vérifié : 2 900+ tests + 21 agents d\'audit',
+      'Gratuit, sans publicité, sans compte obligatoire',
+      'Un tuteur IA optionnel avec ta propre clé',
+      'Accessible au clavier et sur mobile, données protégées (RGPD)',
+      'Chaque changement vérifié par plus de 3 000 tests',
     ],
   },
 ];
 
 export const ROADMAP_IN_PROGRESS: readonly RoadmapGroup[] = [
   {
-    group: 'Grand check-up qualité',
-    items: [
-      'Terminal fidèle à un vrai shell (bash et PowerShell)',
-      'Chaque exemple de leçon identique à ce que le terminal affiche',
-      'Messages d\'erreur PowerShell réalistes',
-      'Chaque commande des leçons exécutable dans le terminal (find, sort, diff, tar…)',
-    ],
-  },
-  {
-    group: 'Curriculum',
-    items: [
-      'Exercices en plusieurs étapes, vérifiés sur l\'état du terminal (déjà : les gestes de base de Git et la résolution d\'un conflit)',
-      'Une variante PowerShell pour chaque leçon',
-    ],
-  },
-  {
     group: 'Des bases au niveau intermédiaire',
     items: [
-      'Chercher, trier, compter et découper : sort, uniq, cut, find, xargs et les jokers (*, ?, [...]) sont là ; diff arrive',
-      'Archives et disque, sed et awk, les éditeurs nano et vim',
+      'Chercher, trier et découper du texte (find, sort, cut… déjà là ; diff arrive)',
+      'Archives, disque, sed, awk, et les éditeurs nano et vim',
       'Enquêter dans des journaux, écrire ses premiers scripts',
-      'Une mission finale sans indice, puis une page « Et après ? » vers des labos gratuits pour chaque métier',
+      'Une mission finale sans indice, puis des pistes pour la suite',
+    ],
+  },
+  {
+    group: 'Un terminal toujours plus fidèle',
+    items: [
+      'Des réponses identiques à un vrai bash ou PowerShell',
+      'Des exercices en plusieurs étapes, vérifiés sur ce que tu as fait',
     ],
   },
 ];
@@ -155,40 +125,42 @@ export const ROADMAP_PLANNED: readonly RoadmapGroup[] = [
   {
     group: 'Personnaliser son terminal',
     items: [
-      'Profil, alias et fonctions ($PROFILE, .bashrc, .zshrc)',
-      'Une invite qui montre le dossier, la branche Git, la version de Node',
-      'Couleurs, Starship et Oh My Posh, et ta config à emporter',
+      'Alias, invite de commande et couleurs à ton goût',
     ],
   },
   {
-    group: 'Internationalisation',
+    group: 'En plusieurs langues',
     items: [
-      'FR / NL / EN / DE — Belgique tri-lingue',
-      'Traductions tuteur IA staff + curriculum',
+      'Anglais, néerlandais et allemand',
     ],
   },
   {
-    group: 'Gamification & UX',
+    group: 'Pour les écoles',
     items: [
-      'Badges & Open Badges 3.0 (CEFR + EQF)',
-      'Révisions intelligentes',
-    ],
-  },
-  {
-    group: 'Écoles & tuteur IA',
-    items: [
-      'Intégration LMS (LTI 1.3 : Moodle, Canvas…)',
-      'Tuteur IA V1.5 — modèles filtrés par rôle, isolation Web Worker',
-    ],
-  },
-  {
-    group: 'Après le parcours principal',
-    items: [
-      'Mode histoire : suivre un personnage, chaque leçon devient une scène',
-      'Un premier module en pilote, avant d\'illustrer tout le parcours',
+      'Le suivi détaillé de la progression de chaque élève',
+      'Intégration aux plateformes de cours (Moodle, Canvas…)',
+      'Badges de compétences reconnus',
     ],
   },
 ];
+
+// ── For teachers ─────────────────────────────────────────────────────────────
+
+/** What the platform already offers a class. Planned items (per-student progress, LMS) stay in ROADMAP_PLANNED. */
+export const FOR_TEACHERS = [
+  {
+    title: 'Une classe en deux minutes',
+    description: "Une fois ton espace enseignant ouvert, tu crées une classe et partages son code d'invitation ; tes élèves la rejoignent avec leur compte.",
+  },
+  {
+    title: 'Tes classes au même endroit',
+    description: "Chaque classe, son code et le nombre d'élèves inscrits, depuis ton tableau de bord. Le suivi détaillé de la progression arrive.",
+  },
+  {
+    title: 'Un espace pour l\'établissement',
+    description: "Un responsable valide les enseignants de son école ; chaque établissement ne voit que ses propres classes.",
+  },
+] as const;
 
 // ── Supporters (Hall of Fame) ─────────────────────────────────────────────────
 
@@ -206,7 +178,7 @@ export const TRUST_BADGES = [
   { icon: Github, label: '100% Open Source', href: 'https://github.com/thierryvm/TerminalLearning' },
   { icon: Infinity, label: 'Free Forever', href: undefined },
   { icon: Lock, label: 'GDPR Compliant', href: undefined },
-  { icon: CheckCircle2, label: '2 900+ tests · CI verte', href: 'https://github.com/thierryvm/TerminalLearning/actions' },
+  { icon: CheckCircle2, label: '3 000+ tests · CI verte', href: 'https://github.com/thierryvm/TerminalLearning/actions' },
 ] as const;
 
 // ── Module icons map ──────────────────────────────────────────────────────────
