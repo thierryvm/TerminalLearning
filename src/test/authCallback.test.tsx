@@ -69,11 +69,11 @@ beforeEach(() => {
 describe('AuthCallback — age confirmation stamp (THI-340)', () => {
   it('stamps the profile when a return path is stored (invite-link path)', async () => {
     markAgeVerified();
-    setReturnTo('/app/join?code=a4368184d202');
+    setReturnTo('/app/join?code=0a1b2c3d4e5f');
 
     const landed = renderCallback();
 
-    await waitFor(() => expect(last(landed)).toBe('/app/join?code=a4368184d202'));
+    await waitFor(() => expect(last(landed)).toBe('/app/join?code=0a1b2c3d4e5f'));
     expect(mockFrom).toHaveBeenCalledWith('profiles');
     expect(mockEq).toHaveBeenCalledWith('id', 'user-1');
     expect(mockIs).toHaveBeenCalledWith('age_confirmed_at', null);
@@ -81,7 +81,7 @@ describe('AuthCallback — age confirmation stamp (THI-340)', () => {
 
   it('stamps before navigating to the return path, not after', async () => {
     markAgeVerified();
-    setReturnTo('/app/join?code=a4368184d202');
+    setReturnTo('/app/join?code=0a1b2c3d4e5f');
     let stampResolved = false;
     mockIs.mockImplementation(
       () => new Promise((resolve) => setTimeout(() => { stampResolved = true; resolve({ error: null }); }, 20)),
@@ -89,7 +89,7 @@ describe('AuthCallback — age confirmation stamp (THI-340)', () => {
 
     const landed = renderCallback();
 
-    await waitFor(() => expect(last(landed)).toBe('/app/join?code=a4368184d202'));
+    await waitFor(() => expect(last(landed)).toBe('/app/join?code=0a1b2c3d4e5f'));
     expect(stampResolved).toBe(true);
   });
 
@@ -103,22 +103,22 @@ describe('AuthCallback — age confirmation stamp (THI-340)', () => {
   });
 
   it('does not stamp when the age screen was not passed in this tab', async () => {
-    setReturnTo('/app/join?code=a4368184d202');
+    setReturnTo('/app/join?code=0a1b2c3d4e5f');
 
     const landed = renderCallback();
 
-    await waitFor(() => expect(last(landed)).toBe('/app/join?code=a4368184d202'));
+    await waitFor(() => expect(last(landed)).toBe('/app/join?code=0a1b2c3d4e5f'));
     expect(mockFrom).not.toHaveBeenCalled();
   });
 
   it('keeps the return path even when the stamp fails', async () => {
     markAgeVerified();
-    setReturnTo('/app/join?code=a4368184d202');
+    setReturnTo('/app/join?code=0a1b2c3d4e5f');
     mockIs.mockResolvedValue({ error: { code: '42501', message: 'denied' } });
 
     const landed = renderCallback();
 
-    await waitFor(() => expect(last(landed)).toBe('/app/join?code=a4368184d202'));
+    await waitFor(() => expect(last(landed)).toBe('/app/join?code=0a1b2c3d4e5f'));
   });
 
   it('sends a visitor with no session back to the landing page without stamping', async () => {

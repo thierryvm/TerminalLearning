@@ -146,7 +146,7 @@ Le pattern Supabase CLI `set_config('role', 'authenticated', true)` documenté d
 
 ### F-D — INFO : Classe `Bash 101` manuelle de @thierry
 
-Une classe `Bash 101` existe avec `teacher_id = a0c4a8cd-fb77-403a-bbaa-b2fc7094e84b` (super_admin sans display_name), `institution_id = NULL`. Pas une fixture migration, créée manuellement.
+Une classe `Bash 101` existe avec `teacher_id = <user_id>` (super_admin sans display_name), `institution_id = NULL`. Pas une fixture migration, créée manuellement.
 
 **Impact** : aucun. Institution_admins ne la voient pas (no matching institution_id). Students seulement si enrolled. Super_admin voit correctement.
 

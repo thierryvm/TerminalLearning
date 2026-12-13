@@ -776,7 +776,7 @@ Table `public.support_tickets` (bug/suggestion/question, super_admin triage). Mi
 
 ### Infra session
 
-- **MCP Supabase réparé** : connexion authentifiée sur le mauvais compte (gmail/Ankora) → reconnectée au compte Terminal Learning. Near-miss SQL appliqué sur Ankora par erreur (rollback automatique, 0 dégât) → mémoire `reference_supabase_two_free_accounts.md`.
+- **MCP Supabase réparé** : connexion authentifiée sur le mauvais compte (celui d'Ankora) → reconnectée au compte Terminal Learning. Near-miss SQL appliqué sur Ankora par erreur (rollback automatique, 0 dégât) → mémoire `reference_supabase_two_free_accounts.md`.
 - **Registry migrations 028/029 aligné** dans `schema_migrations` (appliquées via Studio, enregistrées post-fact).
 
 ---
@@ -840,7 +840,7 @@ Après merge, @thierry connecté en super_admin réel sur `/app/institution` :
 3. Click "Approuver" sur pending_teacher_b → success status vert "✅ Test Pending Teacher Ecole B approuvé · scope global" apparaît au-dessus de la liste ✅
 4. Auto-disparition après 8s confirmée ✅
 5. Row optimistic UI disparue + pending_teacher_a (École A) reste visible (autre target) ✅
-6. Forensic trace en DB : `admin_audit_log` row avec `metadata.scope = 'global'` + `caller_role = 'super_admin'` + `actor_id = a0c4a8cd-fb77-403a-bbaa-b2fc7094e84b` (compte Thierry réel) ✅
+6. Forensic trace en DB : `admin_audit_log` row avec `metadata.scope = 'global'` + `caller_role = 'super_admin'` + `actor_id = <user_id>` (compte super_admin réel) ✅
 
 ### Investigation logs console — finding side
 
@@ -1001,7 +1001,7 @@ Le trigger fire AFTER UPDATE sur `profiles WHEN (old.role IS DISTINCT FROM new.r
 2. Login institutionadmin_b via `localStorage.setItem('sb-...-auth-token', JWT)` + reload → sidebar entry visible (active), panel header "Mon institution", section "Enseignants en attente (1)", card "Test Pending Teacher Ecole B" avec date FR ✅
 3. **Cross-institution isolation empirique** : pending_teacher A (École A) **PAS visible** — seul pending_teacher B (École B) listé ✅
 4. Click "Approuver Test Pending Teacher Ecole B" → RPC success + optimistic UI (row disparu) + count "(1)" → "(0)" + empty state "Aucune demande en attente." ✅
-5. DB-side : profile role=teacher + 1 nouvelle row `admin_audit_log action='approve_teacher'` metadata `{previous_role: 'pending_teacher', new_role: 'teacher', caller_institution_id: '82adcd5a-...'}` + **PAS de row `approve_teacher_direct_patch`** (le flag transactionnel fonctionne en runtime réel) ✅
+5. DB-side : profile role=teacher + 1 nouvelle row `admin_audit_log action='approve_teacher'` metadata `{previous_role: 'pending_teacher', new_role: 'teacher', caller_institution_id: '<institution_id>'}` + **PAS de row `approve_teacher_direct_patch`** (le flag transactionnel fonctionne en runtime réel) ✅
 6. 0 console errors throughout ✅
 
 ### Rotation Sentry secrets (side effect)
@@ -1132,7 +1132,7 @@ Edge case préservé : si user stocke explicitement `/app`, on retourne `/app` (
 - `npm run type-check + lint + build` ✅ clean
 - `security-auditor` ✅ **9.4/10 SHIP** (0 CRITICAL/HIGH, 1 MEDIUM cosmétique L1 AbortController fixé en commit fixup, 4 LOW infos)
 - `rbac-flow-tester` ✅ **11/11 PASS** (5 personas login + workflow Sprint 2.A complet + RLS isolation + cleanup) sur prod Supabase
-- Test empirique RPC `join_class_by_code('a4368184d202')` impersonate student 105 → success sans bug 42702 (confirme migration 019 fix solide)
+- Test empirique RPC `join_class_by_code('0a1b2c3d4e5f')` impersonate student 105 → success sans bug 42702 (confirme migration 019 fix solide)
 - Voie A Chrome MCP anonymous `/app/admin` → fallback "Se connecter" + "Retour à l'accueil" rendu, 0 console error
 - Sourcery PASS
 
@@ -1172,7 +1172,7 @@ Fix en commit fixup (avant push PR) :
 - Tests `validateReturnTo.test.ts` +5 rejected (uppercase hex, wrong length, non-hex chars, multiple params) + 2 accepted (`?code=` valide).
 - Test `requireRole.test.tsx` +1 preserve search.
 
-Voie A Chrome MCP empirique post-fix : clic « Se connecter » depuis `/app/join?code=a4368184d202` → `sessionStorage.getItem('auth_return_to')` retourne `/app/join?code=a4368184d202` ✅.
+Voie A Chrome MCP empirique post-fix : clic « Se connecter » depuis `/app/join?code=0a1b2c3d4e5f` → `sessionStorage.getItem('auth_return_to')` retourne `/app/join?code=0a1b2c3d4e5f` ✅.
 
 ### Tests Vitest +36
 
@@ -1541,7 +1541,7 @@ export async function clearAiSessionData(opts?: { includeEncrypted?: boolean }):
 
 ### Validation post-merge — Voie B PROD par backup décisionnaire
 
-Le soir du 17/05, post-deploy `28c50ee` sur prod, validation empirique automatisée via Chrome DevTools MCP avec compte test (`test.student@terminallearning.dev`) :
+Le soir du 17/05, post-deploy `28c50ee` sur prod, validation empirique automatisée via Chrome DevTools MCP avec un compte de test élève :
 
 1. Login direct, setup state pre-signout (5 items AI injectés via `evaluate_script` simulant le scénario "User A authentifié + AI configuré")
 2. Click "Se déconnecter" via sidebar `/app/settings`
@@ -1613,13 +1613,13 @@ Deux facettes du bug : (a) `localStorage['terminal-master-progress']` persistait
 
 ```sql
 SELECT user_id, COUNT(*) FROM progress WHERE completed=true AND user_id IN (
-  '6832c7a5-...',  -- thierryvm@gmail.com (Google)
-  'a0c4a8cd-...'   -- thierryvm@hotmail.com (email)
+  '<user_id_B>',  -- [compte B] (Google)
+  '<user_id_A>'   -- [compte A] (email)
 ) GROUP BY user_id;
--- Result: 24 + 24, shared=24, only_google=0, only_hotmail=0
+-- Result: 24 + 24, shared=24, only_B=0, only_A=0
 ```
 
-**24 lessons IDENTIQUES** sur les deux comptes — preuve formelle mathématique de la contamination. Timestamps montrent que Google a "complété" 7 lessons en **1 seconde** (3 avril 10:18:49), exactly à la création du compte Google → mass upsert signature du bug.
+**24 lessons IDENTIQUES** sur les deux comptes — preuve formelle mathématique de la contamination. Timestamps montrent que le compte B a "complété" 7 lessons en **1 seconde** (3 avril 10:18:49), exactly à la création du compte B → mass upsert signature du bug.
 
 ### Fix livré en 2 rounds + cleanup
 
@@ -1655,7 +1655,7 @@ Le fix round 1 ne se déclenche qu'aux transitions et seulement quand le nouveau
 
 ### Cleanup data prod Supabase
 
-Décision @thierry post-analyse timestamps : `thierryvm@hotmail.com` = compte principal organique (timestamps étalés du 3 avril au 4 mai), `thierryvm@gmail.com` = secondaire contaminé (7 lessons mass-upsert à 10:18:49 au signup). Backup CSV défensif local puis `DELETE FROM progress WHERE user_id = '6832c7a5-...'` → Google **24 → 0 lessons**, Hotmail **24 préservées**.
+Décision @thierry post-analyse timestamps : [compte A] = compte principal organique (timestamps étalés du 3 avril au 4 mai), [compte B] = secondaire contaminé (7 lessons mass-upsert à 10:18:49 au signup). Backup CSV défensif local puis `DELETE FROM progress WHERE user_id = '<user_id_B>'` → compte B **24 → 0 lessons**, compte A **24 préservées**.
 
 ### Pourquoi pas attrapé avant
 
@@ -1859,7 +1859,7 @@ Fix bundled dans la même PR (~30 lignes) + 4 tests invariants pinned :
 ### H2 + H3 différés
 
 - **H2** `undici` ≤ 6.23.0 CVEs HIGH dans `@vercel/node` transitive deps → Linear issue séparée à créer (breaking change `npm audit fix --force` à valider sur Edge Functions LTI)
-- **H3** Git history credential `TerminalLearning2026!` → risque résiduel accepté (5 comptes test rotés via Admin API, CLAUDE.md incident 006)
+- **H3** Git history credential `[mot de passe de test révoqué]` → risque résiduel accepté (5 comptes test rotés via Admin API, CLAUDE.md incident 006)
 
 ### 🏁 Sprint 1 Phase 7b lockdown — récap final 4/4
 
@@ -2102,7 +2102,7 @@ Métrique de succès du process : **@thierry n'a JAMAIS à demander manuellement
 
 ### Pattern `pattern_sourcery_thread_resolution.md` cross-projet
 
-Réutilisé **4 fois** cette session (PR #214, #215 ×2, #217). Investissement memo cross-projet (`F:\PROJECTS\claude-config\memory\`) **remboursé en moins de 24h**.
+Réutilisé **4 fois** cette session (PR #214, #215 ×2, #217). Investissement memo cross-projet (mémoire locale partagée entre projets) **remboursé en moins de 24h**.
 
 ### Bilan session ultra-dense — 9 → 10 mai 2026
 
@@ -2912,7 +2912,7 @@ Détails complets dans `STORY.md`. Préservation intégrale des sections existan
 
 **Livré** : `.claude/agents/mobile-responsive-auditor.md` — 12ᵉ agent du projet, première gate dédiée **WebKit iOS** (vs `ui-auditor` Chromium-only). 11 sections / ≥48 checkpoints, modèle Sonnet (judgment call sur regression desktop + sévérité WebKit-spécifique).
 
-**Pattern source cross-projet** : `F:/PROJECTS/Apps/ankora/.claude/agents/mobile-ios-auditor.md` (40 checkpoints). Adapté Vite/React/Tailwind v4/Vitest/Playwright (drop Next.js : Server Components, `next/font`, `next/image`, `app/[locale]/...`). Adaptations TL : env switcher pill (Linux/macOS/Windows/WSL), Terminal emulator interactif, AiTutorPanel drawer (Phase 7b).
+**Pattern source cross-projet** : l'agent `mobile-ios-auditor` du projet Ankora (40 checkpoints). Adapté Vite/React/Tailwind v4/Vitest/Playwright (drop Next.js : Server Components, `next/font`, `next/image`, `app/[locale]/...`). Adaptations TL : env switcher pill (Linux/macOS/Windows/WSL), Terminal emulator interactif, AiTutorPanel drawer (Phase 7b).
 
 **Bonus Section 11 — Desktop Preservation** (TL-critical, mandate @cowork) : 5 checkpoints qui garantissent qu'aucun fix mobile ne casse le desktop (LessonPage split 44%/42%, Sidebar `lg:translate-x-0`, container queries fallback, snapshot diff before/after).
 
@@ -3184,7 +3184,7 @@ Tests UI passés via Chrome DevTools MCP :
 
 **Le défi :** Une semaine après la stabilisation post-Haiku (PR #167), un audit `security-auditor` frais a remonté un score 8.1/10 mais surtout un finding **HIGH critique** : l'endpoint `POST /api/lti/launch` était déployé en production avec un `verifyJwt()` utilisant la clé placeholder `TODO_PHASE7C_PUBLIC_KEY` et `ignoreExpiration: true`. N'importe qui pouvait envoyer un JWT forgé avec rôles `Instructor`/`Administrator` provenant d'un issuer de l'allowlist (Canvas, Moodle, Smartschool) et polluer Sentry avec des claims arbitraires. En Phase 7c (avec persistence DB), l'impact serait passé de pollution à usurpation d'identité institution_admin. Deux résidus de la catastrophe Haiku traînaient également dans `vercel.json` : une réécriture morte `/ → /api/csp-nonce` (le fichier était dans le mauvais dossier — la prod tenait par chance grâce au cache CDN) et un endpoint Sentry placeholder `o1234.ingest.sentry.io` qui n'avait jamais été un vrai endpoint.
 
-**La méthode :** Le 1er mai, après lecture du rapport `security-auditor` complet (3 HIGH, 6 MEDIUM, 7 LOW), Claude a séquencé les actions par sévérité avec discipline : (1) PR #168 cleanup propre des résidus Haiku — rewrite morte supprimée, fichier orphelin `src/api/csp-nonce.ts` retiré, vrai endpoint `o4511149685080064.ingest.de.sentry.io` rétabli en CSP `connect-src` (defense-in-depth pour le tunnel Sentry) ; (2) Issue Linear THI-133 créée en Urgent avec acceptance criteria explicites avant de coder ; (3) PR #169 livrant le feature flag `LTI_ENABLED=true` avec early-return 503 et 5 tests unitaires couvrant unset/`"false"`/`"TRUE"`/`"true"`/CORS headers ; (4) `docs/SECURITY.md` enrichi d'une section dédiée "Environment Variables / Feature Flags" pour standardiser le pattern de gating sensible. La validation a été 100% autonome : Brave MCP avec extension Claude Code authentifiée Vercel pour preview reviews, Lighthouse 100/100/100 desktop + mobile sur la prod après merge, vérification Sourcery commentaires, merge admin après green CI. Pendant la validation Brave, découverte d'un bug pré-existant : `POST /api/lti/launch` retournait `500 FUNCTION_INVOCATION_FAILED` (cold-start crash, indépendant du flag) — issue THI-134 créée en High pour suivi. Le 500 actuel sert involontairement de défense couche 1 (le module ne charge pas, donc aucun JWT n'est traité), avec le flag THI-133 comme couche 2 documentée et testée.
+**La méthode :** Le 1er mai, après lecture du rapport `security-auditor` complet (3 HIGH, 6 MEDIUM, 7 LOW), Claude a séquencé les actions par sévérité avec discipline : (1) PR #168 cleanup propre des résidus Haiku — rewrite morte supprimée, fichier orphelin `src/api/csp-nonce.ts` retiré, vrai endpoint Sentry (région UE) rétabli en CSP `connect-src` (defense-in-depth pour le tunnel Sentry) ; (2) Issue Linear THI-133 créée en Urgent avec acceptance criteria explicites avant de coder ; (3) PR #169 livrant le feature flag `LTI_ENABLED=true` avec early-return 503 et 5 tests unitaires couvrant unset/`"false"`/`"TRUE"`/`"true"`/CORS headers ; (4) `docs/SECURITY.md` enrichi d'une section dédiée "Environment Variables / Feature Flags" pour standardiser le pattern de gating sensible. La validation a été 100% autonome : Brave MCP avec extension Claude Code authentifiée Vercel pour preview reviews, Lighthouse 100/100/100 desktop + mobile sur la prod après merge, vérification Sourcery commentaires, merge admin après green CI. Pendant la validation Brave, découverte d'un bug pré-existant : `POST /api/lti/launch` retournait `500 FUNCTION_INVOCATION_FAILED` (cold-start crash, indépendant du flag) — issue THI-134 créée en High pour suivi. Le 500 actuel sert involontairement de défense couche 1 (le module ne charge pas, donc aucun JWT n'est traité), avec le flag THI-133 comme couche 2 documentée et testée.
 
 **Ce qui a été livré :**
 
@@ -3236,7 +3236,7 @@ Tests UI passés via Chrome DevTools MCP :
 - **Branch protection `main` activée sur GitHub** (faille d'origine — auparavant aucune protection) : `required_status_checks: ["Type-check · Lint · Test · Build"]` + `strict: true` + `allow_force_pushes: false` + `allow_deletions: false` + `required_conversation_resolution: true`. Tout commit direct ou merge avec CI rouge est désormais rejeté côté GitHub.
 - **Phase 0 ajoutée à `session_startup_process.md`** : vérification du modèle Claude au démarrage et après chaque /compact. Si tâche complexe (sécurité, CSP, auth, RLS, infra, multi-fichiers) ET modèle ≠ Opus 4.7 → stopper et alerter.
 - **Règle 10 ajoutée à `working_discipline_rules.md`** : matrice modèle ↔ complexité de tâche (Opus obligatoire pour `vercel.json`, `supabase/`, `.github/workflows/`, `src/lib/ai/`).
-- **Bypass Vercel Deployment Protection révoqué + régénéré** suite à exposition accidentelle dans un tool call `mcp__plugin_chrome-devtools-mcp__new_page`. Ancien préfixe `c96a` → nouveau préfixe `ItNg`. Stocké hors repo dans le user config dir Claude.
+- **Bypass Vercel Deployment Protection révoqué + régénéré** suite à exposition accidentelle dans un tool call `mcp__plugin_chrome-devtools-mcp__new_page`. Ancien secret révoqué, nouveau secret généré. Stocké hors repo dans le user config dir Claude.
 
 **Validation :**
 
@@ -3268,7 +3268,7 @@ Tests UI passés via Chrome DevTools MCP :
 
 **Ce qui a été livré :**
 
-- **C1 — Protection des credentials (CLAUDE.md)** : Nouvelle section "Protection des credentials — RÈGLE ABSOLUE" avec interdiction explicite de hardcoder passwords/keys/tokens même temporairement, même en commentaires, même en SQL. Documentation incident 006 (mot de passe 'TerminalLearning2026!' en clair avant rotation 21 avril via Supabase Admin API). Vérification pré-merge obligatoire : `git diff main HEAD | grep -E 'sk-|password|secret|api.?key'`. **AMÉLIORÉ** : Pre-commit hook bash (`.husky/pre-commit` + `.git/hooks/pre-commit`) avec scanner patterns API keys + passwords sur fichiers staged — plus robuste que vérif manuelle pré-merge.
+- **C1 — Protection des credentials (CLAUDE.md)** : Nouvelle section "Protection des credentials — RÈGLE ABSOLUE" avec interdiction explicite de hardcoder passwords/keys/tokens même temporairement, même en commentaires, même en SQL. Documentation incident 006 (mot de passe de test en clair avant rotation 21 avril via Supabase Admin API). Vérification pré-merge obligatoire : `git diff main HEAD | grep -E 'sk-|password|secret|api.?key'`. **AMÉLIORÉ** : Pre-commit hook bash (`.husky/pre-commit` + `.git/hooks/pre-commit`) avec scanner patterns API keys + passwords sur fichiers staged — plus robuste que vérif manuelle pré-merge.
 - **C2 — CSP Extension (vercel.json)** : `connect-src` étendu vers `https://openrouter.ai https://api.anthropic.com https://api.openai.com https://generativelanguage.googleapis.com` — nécessaire pour THI-111 (fetch BYOK vers providers). **VALIDATION** : Endpoint Gemini `https://generativelanguage.googleapis.com/v1beta/` non bloqué par CSP (CSP ne filtre que par host, pas par path).
 - **C3 — Sentry Scrubber (THI-120)** : 
   - Server-side (`api/sentry-tunnel.ts`) : Scrubber complet avant relais vers Sentry — patterns OpenRouter/Anthropic/OpenAI/Gemini + JWT + email + **pattern générique futurs providers** `/sk-[a-zA-Z0-9_\-]{20,}/gi` (Mistral, Groq, DeepSeek, etc.). Scrub récursif sur `exception.values[].value` + `breadcrumbs[].data` + `extra` + `user.email/username` + `request.data` + **`contexts` + `tags`** (Sentry 10+ custom fields, risque indirect de fuite via metadata dev). Fallback sécurisé : si scrubbing fail, envoyer envelope unmodifié plutôt que perdre l'erreur. Console.log structuré pour Vercel logs.
@@ -3450,8 +3450,8 @@ Tests UI passés via Chrome DevTools MCP :
 
 **Ce qu'on a fait :** Configuration directe via l'API REST Vercel (`PATCH /v1/security/firewall/config`), aucun changement de code, aucune PR. Deux custom rules créées :
 
-- **Rule 1 — Block Common Attack Paths** (`rule_block_common_attack_paths_vdZOUZ`) : regex sur `/wp-admin`, `/xmlrpc.php`, `/.env`, `/.git`, `/phpmyadmin`, `/administrator`, `/wordpress`, `/adminer`, `/cgi-bin`. Ces chemins n'existent pas sur un Vite SPA — aucun user légitime ne les visite.
-- **Rule 2 — Block Scanner User Agents** (`rule_block_scanner_user_agents_JRvc3A`) : substring match sur `sqlmap`, `nikto`, `nuclei`, `masscan`, `gobuster`, `dirbuster`, `feroxbuster`, `wpscan`, `acunetix`, `nessus`, `openvas`, `zgrab`, `CensysInspect`. `curl`, `wget`, `python-requests` et navigateurs restent autorisés.
+- **Rule 1 — Block Common Attack Paths** : regex sur `/wp-admin`, `/xmlrpc.php`, `/.env`, `/.git`, `/phpmyadmin`, `/administrator`, `/wordpress`, `/adminer`, `/cgi-bin`. Ces chemins n'existent pas sur un Vite SPA — aucun user légitime ne les visite.
+- **Rule 2 — Block Scanner User Agents** : substring match sur `sqlmap`, `nikto`, `nuclei`, `masscan`, `gobuster`, `dirbuster`, `feroxbuster`, `wpscan`, `acunetix`, `nessus`, `openvas`, `zgrab`, `CensysInspect`. `curl`, `wget`, `python-requests` et navigateurs restent autorisés.
 
 **Validation :** Tests HTTP live — `/wp-admin` → 403 `x-vercel-mitigated: deny`, `/xmlrpc.php` → 403, UA sqlmap → 403, UA browser normal → 200, homepage → 200. Zéro impact sur les users légitimes. Projet visant une audience internationale → pas de geo-blocking.
 

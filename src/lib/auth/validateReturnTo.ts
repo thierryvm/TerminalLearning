@@ -39,7 +39,7 @@ const MAX_LENGTH = 200;
  *   /app/admin
  *   /app/learn/navigation/orientation
  *   /app/teacher/
- *   /app/join?code=a4368184d202   (THI-235 Sprint 2.A étape 3)
+ *   /app/join?code=0a1b2c3d4e5f   (THI-235 Sprint 2.A étape 3)
  *
  * The regex is intentionally strict — no fragments. Query params are
  * whitelisted per use case : only `?code=<12-hex>` is allowed (the

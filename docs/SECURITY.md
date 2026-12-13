@@ -18,7 +18,7 @@
 
 1. **[C1] Git History Credential Exposure**
    - **Commits:** 051b25a (feat: RBAC test kit), 5ff9377 (fix: migration 006)
-   - **Exposed:** Test user password `TerminalLearning2026!`
+   - **Exposed:** Test user password `[mot de passe de test révoqué]`
    - **Status:** ✅ Credentials rotated via Supabase Admin API (5 test users)
    - **Residual Risk:** Git history is permanent; attacker with repo access can retrieve exposed credentials from old commits. Mitigation: repository is public but GitHub Secrets validation prevents credential use. Consider `git filter-repo` if additional exposure occurs.
    - **Action:** Monitor for unauthorized login attempts on rotated test accounts. Document in INCIDENT-006.md.
@@ -29,7 +29,7 @@
 
 1. **[H1] LTI launch endpoint accepts forged JWTs in prod** — ✅ Mitigated 2026-05-01 via `LTI_ENABLED` feature flag (THI-133, PR #169). Phase 7c will add the actual RS256 JWK validation and lift the gate.
 2. **[H2] LTI launch endpoint has no rate limiting** — 🔄 Backlog (extract sliding window from `api/sentry-tunnel.ts` to shared `api/_lib/rateLimit.ts`, apply to both endpoints).
-3. **[H3] Git history credential exposure** (`TerminalLearning2026!`) — 🔄 Accepted residual risk; `git filter-repo` requires force-push validation. Test users rotated via Supabase Admin API. See Incident-006 in [`/SECURITY.md`](../SECURITY.md).
+3. **[H3] Git history credential exposure** (`[mot de passe de test révoqué]`) — 🔄 Accepted residual risk; `git filter-repo` requires force-push validation. Test users rotated via Supabase Admin API. See Incident-006 in [`/SECURITY.md`](../SECURITY.md).
 
 ### High Issues — Resolved
 

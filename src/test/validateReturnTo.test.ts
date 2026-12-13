@@ -31,7 +31,7 @@ describe('validateReturnTo - accepted paths', () => {
     ['/app/teacher/classes'],
     ['/app/some-module/lesson_id'],
     // THI-235 Sprint 2.A étape 3 — invitation_code query param allowlist
-    ['/app/join?code=a4368184d202'],
+    ['/app/join?code=0a1b2c3d4e5f'],
     ['/app/join/?code=abcdef012345'],
   ])('accepts safe path %s', (input) => {
     expect(validateReturnTo(input)).toBe(input);
@@ -63,9 +63,9 @@ describe('validateReturnTo - rejected inputs (returns safe fallback)', () => {
     ['unknown query param', '/app/teacher?foo=bar'],
     ['code query with uppercase hex (regex strict lowercase)', '/app/join?code=A4368184D202'],
     ['code query 11 chars (too short)', '/app/join?code=a436818d20'],
-    ['code query 13 chars (too long)', '/app/join?code=a4368184d2020'],
+    ['code query 13 chars (too long)', '/app/join?code=0a1b2c3d4e5f0'],
     ['code query non-hex chars', '/app/join?code=ghijklmnopqr'],
-    ['multiple query params', '/app/join?code=a4368184d202&evil=1'],
+    ['multiple query params', '/app/join?code=0a1b2c3d4e5f&evil=1'],
     ['fragment not allowed', '/app/teacher#section'],
     ['double slash inside', '/app//teacher'],
     ['empty string', ''],
