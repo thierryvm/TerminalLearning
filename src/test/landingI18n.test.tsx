@@ -60,12 +60,24 @@ function shape(value: unknown): unknown {
 
 describe('Home page in two languages', () => {
   it('has the same structure in French and in English', async () => {
+    // Reduced motion freezes the typing demo of the hero. Without it, the
+    // number of lines already typed depends on how long the lazy showreel took
+    // to load, so a slow machine compared two different moments of the animation.
+    const realMatchMedia = window.matchMedia;
+    window.matchMedia = ((query: string) => ({
+      ...realMatchMedia(query),
+      matches: query.includes('prefers-reduced-motion'),
+    })) as typeof window.matchMedia;
     const pages = [];
-    for (const locale of LOCALES) {
-      const { container } = renderLanding(locale);
-      await screen.findByRole('tablist'); // the lazy showreel has loaded
-      pages.push(skeleton(container));
-      cleanup();
+    try {
+      for (const locale of LOCALES) {
+        const { container } = renderLanding(locale);
+        await screen.findByRole('tablist'); // the lazy showreel has loaded
+        pages.push(skeleton(container));
+        cleanup();
+      }
+    } finally {
+      window.matchMedia = realMatchMedia;
     }
     expect(pages[0].length).toBeGreaterThan(5000); // the whole page, showreel included
     expect(pages[1]).toBe(pages[0]);

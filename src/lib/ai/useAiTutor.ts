@@ -80,6 +80,32 @@ export interface ConsentRecord {
   expiresAt: number;
 }
 
+/**
+ * Sliding window: how many past messages travel with each request. Every
+ * request resends the history, so without a cap the cost of a long
+ * conversation grows with the square of its length, on the learner's own key.
+ * In practice the current question plus the 5 exchanges before it (the window
+ * must open on a learner message, so 11 of the 12 slots are used), plenty for
+ * a tutoring thread. The full conversation stays on screen; only what is sent
+ * to the provider is trimmed.
+ */
+export const HISTORY_WINDOW_MESSAGES = 12;
+
+/**
+ * Keeps the newest messages, at most `max` of them, and makes sure the window
+ * opens on a learner message (the Anthropic and Gemini APIs reject a
+ * conversation that starts with an assistant turn).
+ */
+export function windowMessages(
+  all: readonly ChatMessage[],
+  max: number = HISTORY_WINDOW_MESSAGES,
+): ChatMessage[] {
+  if (max <= 0 || all.length <= max) return [...all];
+  const tail = all.slice(-max);
+  const firstUser = tail.findIndex((m) => m.role === 'user');
+  return firstUser <= 0 ? tail : tail.slice(firstUser);
+}
+
 const FRUSTRATION_PEEK_CHARS = 200;
 const FRUSTRATION_QUESTION_THRESHOLD = 2;
 
@@ -148,6 +174,11 @@ export interface UseAiTutorState {
   revokeConsent: () => void;
   setMode: (mode: TutorMode) => void;
   dismissDirectModeOffer: () => void;
+  /**
+   * Accepts the direct-mode offer for ONE answer: the next successful answer
+   * is direct, then the tutor returns to the socratic mode by itself.
+   */
+  acceptDirectModeOnce: () => void;
   /** Manual safety net: clears the soft client rate counter back to a fresh window. */
   resetRateCounter: () => void;
 }
@@ -364,7 +395,7 @@ function safeMessageFor(code: UseAiTutorErrorCode): string {
       // top-up to unlock the `:free` model tiers (anti-abuse). Surface that
       // explicitly so the learner knows what to do, instead of dead-ending
       // on a generic "quota exhausted".
-      return 'Quota épuisé sur cette clé. Pour OpenRouter `:free`, vérifie qu\'au moins 1 $ de crédit est ajouté sur openrouter.ai/credits (politique anti-abus). Sinon, essaie Anthropic ou Gemini.';
+      return 'Crédit ou quota épuisé sur cette clé. Recharge ton compte chez le fournisseur (pour OpenRouter : openrouter.ai/credits), ou essaie un autre fournisseur.';
     case 'model_unavailable':
       return 'The selected model is unavailable.';
     case 'network':
@@ -420,7 +451,11 @@ export function useAiTutor(opts: UseAiTutorOpts): UseAiTutorState {
     setConsentGiven(false);
   }, []);
 
+  // Armed by "Oui, juste cette fois". Any explicit mode choice disarms it.
+  const directOnceRef = useRef(false);
+
   const setMode = useCallback((next: TutorMode) => {
+    directOnceRef.current = false;
     try {
       sessionStorage.setItem(MODE_KEY, next);
     } catch {
@@ -431,6 +466,17 @@ export function useAiTutor(opts: UseAiTutorOpts): UseAiTutorState {
   }, []);
 
   const dismissDirectModeOffer = useCallback(() => {
+    setShouldOfferDirectMode(false);
+  }, []);
+
+  // "Oui, juste cette fois" must mean what it says: the button used to switch
+  // the whole session to direct mode, with no way back in the panel. The
+  // one-shot is deliberately NOT written to sessionStorage: a reload or a page
+  // change before the answer arrives lands back on the stored (socratic) mode
+  // instead of a direct mode that would stick for the whole session.
+  const acceptDirectModeOnce = useCallback(() => {
+    directOnceRef.current = true;
+    setModeState('direct');
     setShouldOfferDirectMode(false);
   }, []);
 
@@ -525,7 +571,7 @@ export function useAiTutor(opts: UseAiTutorOpts): UseAiTutorState {
           apiKey,
           model,
           systemPrompt: getSystemPrompt({ lang, mode, role: roleForPrompt(opts.role) }),
-          messages: conversationBeforeAssistant,
+          messages: windowMessages(conversationBeforeAssistant),
           signal: ac.signal,
         });
 
@@ -550,6 +596,14 @@ export function useAiTutor(opts: UseAiTutorOpts): UseAiTutorState {
             { role: 'assistant', content: scrubbed },
           ]);
           setLeakWarning(true);
+        }
+
+        // One-shot direct answer delivered: back to the socratic mode. An
+        // aborted stream throws nothing, so only a complete answer counts.
+        // `mode` is the mode THIS request was sent with: a socratic answer that
+        // was already streaming when the learner accepted must not spend it.
+        if (mode === 'direct' && directOnceRef.current && !ac.signal.aborted) {
+          setMode('socratic');
         }
 
         // Frustration heuristic: look at the last two assistant answers.
@@ -598,6 +652,7 @@ export function useAiTutor(opts: UseAiTutorOpts): UseAiTutorState {
       platformContext,
       passphrase,
       opts.role,
+      setMode,
     ],
   );
 
@@ -620,6 +675,7 @@ export function useAiTutor(opts: UseAiTutorOpts): UseAiTutorState {
     revokeConsent,
     setMode,
     dismissDirectModeOffer,
+    acceptDirectModeOnce,
     resetRateCounter,
   };
 }
