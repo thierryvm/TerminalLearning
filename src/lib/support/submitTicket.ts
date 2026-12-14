@@ -124,6 +124,10 @@ export async function submitTicket(params: SubmitTicketParams): Promise<SubmitTi
     if (insertError.code === '42501' || insertError.code === 'PGRST301') {
       return { error: 'Connectez-vous pour envoyer un signalement.' };
     }
+    // Per-user hourly quota raised by the BEFORE INSERT trigger (migration 037).
+    if (insertError.message?.includes('support_ticket_quota_exceeded')) {
+      return { error: 'Vous avez envoyé beaucoup de signalements en peu de temps. Réessayez dans une heure.' };
+    }
     return { error: 'Impossible d’envoyer le signalement pour le moment. Réessayez dans un instant.' };
   }
 
