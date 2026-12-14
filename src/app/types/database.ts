@@ -353,6 +353,23 @@ export interface Database {
        * 22023 (empty code), 02000 (invalid code). Returns class info + already_enrolled
        * flag for idempotent UX. Consumed by `/app/join?code=XXX` page (étape 3).
        */
+      /**
+       * Espace enseignement phase 1 (migration 036) — completed lessons of every
+       * student of a class. Caller: the class teacher, the institution_admin of
+       * the class institution, or super_admin; otherwise 42501. One row per
+       * (student, completed lesson); a student with nothing completed appears
+       * once with `lesson_id` null. No email, no role.
+       */
+      get_class_progress: {
+        Args: { p_class_id: string };
+        Returns: {
+          student_id: string;
+          display_name: string;
+          enrolled_at: string;
+          lesson_id: string | null;
+          completed_at: string | null;
+        }[];
+      };
       join_class_by_code: {
         Args: { code: string };
         Returns: {

@@ -38,7 +38,11 @@ interface ProgressContextValue {
 
 // ─── Storage helpers ──────────────────────────────────────────────────────────
 
+/** Shape of a lesson key accepted by `progress.lesson_id` (migration 036). */
+const LESSON_KEY_RX = /^[a-z0-9-]{1,64}\/[a-z0-9-]{1,64}$/;
+
 // localStorage stores only lesson IDs (strings) and completion flags (0/1).
+
 // No credentials, scores, or PII — intentionally unencrypted for simplicity
 // and offline performance. See /privacy for user-facing disclosure.
 const STORAGE_KEY = 'terminal-master-progress';
@@ -296,7 +300,9 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
           const merged = mergeProgress(local.completedLessons, remote ?? []);
           const mergedState: ProgressState = { completedLessons: merged };
 
-          const delta = getDelta(local.completedLessons, remote ?? []);
+          // Server constraint (migration 036): `<module-id>/<lesson-id>`. One
+          // malformed local key would reject the whole batch, so it is skipped.
+          const delta = getDelta(local.completedLessons, remote ?? []).filter((id) => LESSON_KEY_RX.test(id));
           if (delta.length > 0) {
             const upserts = delta.map((lesson_id) => ({
               user_id: userId,
@@ -304,7 +310,10 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
               completed: true as const,
               completed_at: new Date().toISOString(),
             }));
-            await client.from('progress').upsert(upserts, { onConflict: 'user_id,lesson_id' });
+            const { error: upsertError } = await client
+              .from('progress')
+              .upsert(upserts, { onConflict: 'user_id,lesson_id' });
+            if (upsertError) throw upsertError;
           }
 
           if (superseded()) return;
