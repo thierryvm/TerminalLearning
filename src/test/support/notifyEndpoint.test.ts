@@ -29,14 +29,19 @@ interface FetchPlan {
   lookupStatus?: number;
   /** Status returned by the Resend send. */
   resendStatus?: number;
+  /** Result of the claim RPC (default true: notification claimed). */
+  claimResult?: unknown;
+  claimStatus?: number;
 }
 
 let resendCalls: Array<{ url: string; init: RequestInit }>;
 let lookupCalls: Array<{ url: string; init: RequestInit }>;
+let claimCalls: Array<{ url: string; init: RequestInit }>;
 
 function mockFetch(plan: FetchPlan) {
   resendCalls = [];
   lookupCalls = [];
+  claimCalls = [];
   vi.stubGlobal(
     'fetch',
     vi.fn((input: string | URL | Request, init?: RequestInit) => {
@@ -45,6 +50,11 @@ function mockFetch(plan: FetchPlan) {
         resendCalls.push({ url, init: init ?? {} });
         const status = plan.resendStatus ?? 200;
         return Promise.resolve(new Response(JSON.stringify({ id: 'email_1' }), { status }));
+      }
+      if (url.includes('/rest/v1/rpc/claim_support_ticket_notification')) {
+        claimCalls.push({ url, init: init ?? {} });
+        const status = plan.claimStatus ?? 200;
+        return Promise.resolve(new Response(JSON.stringify(plan.claimResult ?? true), { status }));
       }
       if (url.includes('/rest/v1/support_tickets')) {
         lookupCalls.push({ url, init: init ?? {} });
@@ -140,6 +150,71 @@ describe('api/support/notify', () => {
     const res = await handler(post({ ticketId: VALID_UUID }));
     expect(res.status).toBe(200);
     expect(await res.json()).toMatchObject({ skipped: 'stale' });
+    expect(resendCalls).toHaveLength(0);
+  });
+
+  it('skips (200) a ticket dated in the future (forged created_at cannot stay fresh forever)', async () => {
+    const future = freshTicket({ created_at: '2099-01-01T00:00:00.000Z' });
+    mockFetch({ lookupRows: [future] });
+    const res = await handler(post({ ticketId: VALID_UUID }));
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ skipped: 'stale' });
+    expect(claimCalls).toHaveLength(0);
+    expect(resendCalls).toHaveLength(0);
+  });
+
+  it('claims the notification with the caller token before sending', async () => {
+    mockFetch({ lookupRows: [freshTicket()] });
+    await handler(post({ ticketId: VALID_UUID }));
+    expect(claimCalls).toHaveLength(1);
+    const headers = claimCalls[0].init.headers as Record<string, string>;
+    expect(headers.Authorization).toBe('Bearer usertoken');
+    expect(JSON.parse(claimCalls[0].init.body as string)).toEqual({ p_ticket_id: VALID_UUID });
+    expect(resendCalls).toHaveLength(1);
+  });
+
+  it('does not email when the notification was already claimed (replay)', async () => {
+    mockFetch({ lookupRows: [freshTicket()], claimResult: false });
+    const res = await handler(post({ ticketId: VALID_UUID }));
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ skipped: 'not_sent' });
+    expect(resendCalls).toHaveLength(0);
+  });
+
+  it('fails closed (no email) when the claim RPC errors or returns a non-boolean', async () => {
+    mockFetch({ lookupRows: [freshTicket()], claimStatus: 404 });
+    const missing = await handler(post({ ticketId: VALID_UUID }));
+    expect(await missing.json()).toMatchObject({ skipped: 'not_sent' });
+    expect(resendCalls).toHaveLength(0);
+
+    mockFetch({ lookupRows: [freshTicket()], claimResult: 'true' });
+    const odd = await handler(post({ ticketId: VALID_UUID }));
+    expect(await odd.json()).toMatchObject({ skipped: 'not_sent' });
+    expect(resendCalls).toHaveLength(0);
+  });
+
+  it('does not consume the claim when email is not configured', async () => {
+    vi.stubEnv('SUPPORT_TO_EMAIL', '');
+    mockFetch({ lookupRows: [freshTicket()] });
+    await handler(post({ ticketId: VALID_UUID }));
+    expect(claimCalls).toHaveLength(0);
+  });
+
+  it('fails closed when the claim RPC returns a non-JSON body', async () => {
+    mockFetch({ lookupRows: [freshTicket()] });
+    const base = globalThis.fetch;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: string | URL | Request, init?: RequestInit) => {
+        const url = typeof input === 'string' ? input : input.toString();
+        if (url.includes('/rpc/claim_support_ticket_notification')) {
+          return Promise.resolve(new Response('<html>gateway</html>', { status: 200 }));
+        }
+        return base(input, init);
+      }),
+    );
+    const res = await handler(post({ ticketId: VALID_UUID }));
+    expect(await res.json()).toMatchObject({ skipped: 'not_sent' });
     expect(resendCalls).toHaveLength(0);
   });
 
