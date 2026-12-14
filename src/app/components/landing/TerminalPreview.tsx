@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useEnvironment, ENV_META } from '../../context/EnvironmentContext';
 import type { SelectedEnvironment } from '../../context/EnvironmentContext';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
 
 interface TerminalLine {
   type: 'prompt' | 'output';
@@ -55,23 +56,6 @@ const TITLE_LABELS: Record<SelectedEnvironment, string> = {
 const TYPING_SPEED = 55; // ms per character
 const PAUSE_AFTER_OUTPUT = 700; // ms
 const PAUSE_BEFORE_RESTART = 2000; // ms
-
-function useReducedMotion(): boolean {
-  const [reduced, setReduced] = useState(() =>
-    typeof window !== 'undefined'
-      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      : false,
-  );
-
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const handler = () => setReduced(mq.matches);
-    mq.addEventListener('change', handler);
-    return () => mq.removeEventListener('change', handler);
-  }, []);
-
-  return reduced;
-}
 
 /** The folder each step is typed in: home, then wherever the last `cd` went. */
 function stepDirs(env: SelectedEnvironment): string[] {
