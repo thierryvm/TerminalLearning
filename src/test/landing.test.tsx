@@ -118,3 +118,22 @@ describe('Landing — footer', () => {
     expect(githubLink).toHaveAttribute('href', 'https://github.com/thierryvm/TerminalLearning');
   });
 });
+
+// ── Followed career path ─────────────────────────────────────────────────────
+
+describe('Landing — career path link', () => {
+  it('invites to choose a path, or shows the followed one with a way to see the others', async () => {
+    const { setCareerPath } = await import('../app/lib/careerPathChoice');
+    const { act } = await import('@testing-library/react');
+    act(() => setCareerPath(null));
+    const { unmount } = renderLanding();
+    expect(screen.getByRole('link', { name: /Choisis ton parcours/ }).getAttribute('href')).toBe('/parcours');
+    unmount();
+    act(() => setCareerPath('developpeur'));
+    renderLanding();
+    expect(screen.queryByRole('link', { name: /Choisis ton parcours/ })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Développeur·se web et applications' }).getAttribute('href')).toBe('/parcours/developpeur');
+    expect(screen.getByRole('link', { name: 'voir les autres parcours' }).getAttribute('href')).toBe('/parcours');
+    act(() => setCareerPath(null));
+  });
+});
