@@ -3945,6 +3945,8 @@ Tests UI passés via Chrome DevTools MCP :
 
 ---
 
+---
+
 ## Glossaire
 
 Pour les lecteurs qui découvrent ces termes :
