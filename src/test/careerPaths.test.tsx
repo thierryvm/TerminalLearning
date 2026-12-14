@@ -119,3 +119,13 @@ describe('career path pages', () => {
     expect(screen.getByText('introuvable')).toBeInTheDocument();
   });
 });
+
+describe('ai-help careers stays in step with the paths', () => {
+  it('lists one section per career path', async () => {
+    const { processCommand, createInitialState } = await import('../app/data/terminalEngine');
+    const lines = processCommand(createInitialState(), 'ai-help careers').lines.map((l) => l.text);
+    // Section headers are the upper-case lines ending with " :" (║  HEADER :   ║).
+    const headers = lines.filter((t) => /║ {2}[A-ZÀ-Ý][^a-z→]* :\s*║$/.test(t));
+    expect(headers).toHaveLength(CAREER_PATHS.length);
+  });
+});
