@@ -33,6 +33,7 @@ const SITEMAP_URLS = [
   { path: '/en/parcours',   changefreq: 'monthly', priority: '0.7' },
   { path: '/changelog',     changefreq: 'weekly',  priority: '0.6' },
   { path: '/story',         changefreq: 'weekly',  priority: '0.6' },
+  { path: '/en/story',      changefreq: 'weekly',  priority: '0.6' },
   { path: '/privacy',       changefreq: 'yearly',  priority: '0.3' },
   { path: '/en/privacy',    changefreq: 'yearly',  priority: '0.3' },
 

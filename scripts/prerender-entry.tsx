@@ -12,6 +12,7 @@ import { PAGE_SEO, commandPageSeo, type PageSeo } from '../src/app/data/pageSeo'
 import { LocaleProvider, type Locale } from '../src/app/i18n/locale';
 import { careerPathSeo, pathsIndexSeo } from '../src/app/i18n/careerPaths';
 import { PRIVACY_COPY } from '../src/app/i18n/privacy';
+import { STORY_COPY } from '../src/app/i18n/story';
 import { hasEnglish } from '../src/app/i18n/paths';
 import { CAREER_PATHS } from '../src/app/data/careerPaths';
 import { CareerPathContent, CareerPathIndexContent } from '../src/app/components/paths/CareerPathPage';
@@ -41,6 +42,12 @@ export function renderPages(): Array<{ seo: PageSeo; body: string; sitemap?: boo
     seo: { ...PRIVACY_COPY.en.seo, path: '/en/privacy', lang: 'en' },
     body: render('/en/privacy', <LocaleProvider locale="en"><PrivacyPolicy /></LocaleProvider>),
     alternates: '/privacy',
+  });
+  // The story in English: STORY.en.md through the same component.
+  pages.push({
+    seo: STORY_COPY.en.seo,
+    body: render('/en/story', <LocaleProvider locale="en"><Story /></LocaleProvider>),
+    alternates: '/story',
   });
   // /en is the home page itself in English (Landing.tsx, locale "en"): like "/",
   // it reads the browser (window, storage) as it renders, so only its head is

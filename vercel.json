@@ -3,6 +3,7 @@
   "rewrites": [
     { "source": "/en", "destination": "/en/index.html" },
     { "source": "/story", "destination": "/story/index.html" },
+    { "source": "/en/story", "destination": "/en/story/index.html" },
     { "source": "/changelog", "destination": "/changelog/index.html" },
     { "source": "/privacy", "destination": "/privacy/index.html" },
     { "source": "/en/privacy", "destination": "/en/privacy/index.html" },

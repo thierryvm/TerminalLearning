@@ -1,14 +1,15 @@
-import storyContent from '~/STORY.md?raw';
+import storyFr from '~/STORY.md?raw';
+import storyEn from '~/STORY.en.md?raw';
 import { MarkdownPage } from './MarkdownPage';
-import { PAGE_SEO } from '../data/pageSeo';
+import { useLocale } from '../i18n/locale';
+import { STORY_COPY } from '../i18n/story';
+import { useAlternates } from '../i18n/useAlternates';
+
+const CONTENT = { fr: storyFr, en: storyEn } as const;
 
 export function Story() {
-  return (
-    <MarkdownPage
-      content={storyContent}
-      title="Notre histoire"
-      subtitle="Journal ouvert de la collaboration — choix techniques, débats, idées validées et écartées."
-      seo={PAGE_SEO.story}
-    />
-  );
+  const locale = useLocale();
+  const t = STORY_COPY[locale];
+  useAlternates('/story');
+  return <MarkdownPage content={CONTENT[locale]} title={t.title} subtitle={t.subtitle} seo={t.seo} />;
 }

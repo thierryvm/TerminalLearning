@@ -96,6 +96,7 @@ export const router = createBrowserRouter([
           { path: 'parcours', Component: CareerPathIndex },
           { path: 'parcours/:pathSlug', Component: CareerPathPage },
           { path: 'privacy', Component: PrivacyPolicy },
+          { path: 'story', Component: Story },
           { path: '*', Component: NotFound },
         ],
       },
