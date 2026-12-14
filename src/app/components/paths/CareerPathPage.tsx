@@ -1,11 +1,13 @@
 import { Link, useParams } from 'react-router';
-import { ArrowLeft, ArrowRight, BookOpen, Compass, ExternalLink, Hourglass, Terminal, Target } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, Check, Compass, ExternalLink, Hourglass, Terminal, Target } from 'lucide-react';
 import { curriculum } from '../../data/curriculum';
 import { CAREER_PATHS, findCareerPath, type CareerPath } from '../../data/careerPaths';
 import { MODULE_ICONS } from '../../data/landingContent';
 import { PAGE_SEO, careerPathPageSeo } from '../../data/pageSeo';
 import { usePageSEO } from '../../hooks/useLessonSEO';
+import { setCareerPath, useCareerPath } from '../../lib/careerPathChoice';
 import { Badge } from '../ui/badge';
+import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 import { NotFound } from '../NotFound';
 
@@ -80,14 +82,48 @@ export function CareerPathIndexContent() {
   );
 }
 
-/** One path, without hooks: also rendered at build time (scripts/prerender-entry.tsx). */
+/**
+ * Follow or stop following this path. Before JavaScript runs (prerendered
+ * HTML) it shows the "follow" state, the server snapshot of the store.
+ */
+function FollowPathButton({ path }: { path: CareerPath }) {
+  const followed = useCareerPath();
+  const isFollowed = followed?.slug === path.slug;
+  if (isFollowed) {
+    return (
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-10">
+        <span role="status" className="inline-flex items-center gap-1.5 text-sm text-emerald-400">
+          <Check size={14} aria-hidden="true" />
+          Tu suis ce parcours : tes leçons te le rappellent.
+        </span>
+        <Button type="button" variant="nav-link" size="tl-nav-inline" onClick={() => setCareerPath(null)}>
+          Ne plus suivre
+        </Button>
+      </div>
+    );
+  }
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-10">
+      <Button type="button" variant="emerald-soft" size="tl-nav-cta" onClick={() => setCareerPath(path.slug)}>
+        <Compass size={14} aria-hidden="true" />
+        Suivre ce parcours
+      </Button>
+      <span className="text-xs text-[var(--github-text-secondary)]">
+        {followed ? `Remplace le parcours ${followed.title}.` : 'Enregistré sur cet appareil, sans compte.'}
+      </span>
+    </div>
+  );
+}
+
+/** One path, without page hooks: also rendered at build time (scripts/prerender-entry.tsx). */
 export function CareerPathContent({ path }: { path: CareerPath }) {
   return (
     <PathsShell back="/parcours" backLabel="Tous les parcours">
       <p className="text-emerald-400 text-sm font-mono mb-2">Parcours</p>
       <h1 className="text-2xl font-bold text-[var(--github-text-primary)] mb-2">{path.title}</h1>
       <p className="text-[var(--github-text-secondary)] mb-4">{path.audience}</p>
-      <p className="text-[var(--github-text-primary)] leading-relaxed mb-10 max-w-2xl">{path.intro}</p>
+      <p className="text-[var(--github-text-primary)] leading-relaxed mb-6 max-w-2xl">{path.intro}</p>
+      <FollowPathButton path={path} />
 
       <section aria-labelledby="etapes-title" className="mb-12">
         <h2 id="etapes-title" className="text-xl font-bold text-[var(--github-text-primary)] mb-1">

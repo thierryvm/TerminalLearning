@@ -17,6 +17,18 @@
 
 ---
 
+## 📍 13 décembre 2026 — Le parcours te suit dans les leçons
+
+*Parcours · rappel dans la leçon · tableau de bord*
+
+**Le défi :** un parcours par métier n'aide que si on le retrouve en route. Une fois dans une leçon, rien ne rappelait pourquoi elle comptait pour ton métier, ni quelle leçon venait ensuite.
+
+**La décision :** sur la page d'un parcours, « Suivre ce parcours » l'enregistre sur ton appareil, sans compte. Dans chaque leçon d'un module du parcours, un rappel discret dit l'étape, pourquoi ce module compte et la prochaine leçon clé, en signalant si elle s'ouvrira en aperçu. Le tableau de bord montre les leçons clés faites et la suivante. Suivre un parcours ne débloque rien : le parcours guidé et l'accès libre restent les seules clés.
+
+**L'impact :** la théorie et le métier se répondent dans les deux sens, de la page du parcours vers la leçon et de la leçon vers le parcours. La politique de confidentialité mentionne ce nouveau réglage local.
+
+---
+
 ## 🎓 13 décembre 2026 — Le bloc enseignants ne promet que ce qui est prêt
 
 *Accueil · honnêteté*
