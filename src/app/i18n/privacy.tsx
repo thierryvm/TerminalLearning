@@ -45,7 +45,7 @@ const LINKS = {
 const fr = {
   back: 'Retour',
   title: 'Politique de confidentialité',
-  updated: 'Dernière mise à jour : 13 décembre 2026',
+  updated: 'Dernière mise à jour : 14 décembre 2026',
   s1: {
     title: '1. Responsable du traitement',
     body: (
@@ -88,7 +88,12 @@ const fr = {
     classesTitle: 'Classes',
     classes: (
       <>
-        Si tu rejoins la classe d'un enseignant avec son code d'invitation (c'est la seule façon d'entrer dans une classe), cet enseignant voit ton <B>nom d'affichage</B> (celui transmis par GitHub ou Google en cas de connexion OAuth), la date à laquelle tu as rejoint la classe, et la liste des <B>leçons que tu as réussies avec leurs dates</B>. Si la classe dépend d'un établissement, son responsable a le même accès. Personne ne voit ton adresse e-mail. L'enseignant peut exporter ce suivi dans un fichier pour son usage pédagogique. Lorsque l'établissement utilise Terminal Learning pour ses cours, c'est lui qui décide de cet usage ; nous ne traitons ces données que pour afficher ce suivi.
+        Si tu rejoins la classe d'un enseignant avec son code d'invitation (c'est la seule façon d'entrer dans une classe), cet enseignant voit ton <B>nom d'affichage</B> (celui transmis par GitHub ou Google en cas de connexion OAuth), la date à laquelle tu as rejoint la classe, et la liste des <B>leçons que tu as réussies avec leurs dates</B>. Si la classe dépend d'un établissement, son responsable a le même accès. Personne ne voit ton adresse e-mail. L'enseignant peut exporter ce suivi dans un fichier pour son usage pédagogique. Lorsque l'établissement utilise Terminal Learning pour ses cours, c'est lui qui décide de cet usage ; nous ne traitons ces données que pour afficher ce suivi. Tu peux quitter une classe à tout moment depuis ta page Profil : ton nom disparaît alors de son suivi, et ta progression à toi reste intacte. L'enseignant peut aussi te retirer de sa classe.
+      </>
+    ) as ReactNode,
+    teacherRequest: (
+      <>
+        Si tu demandes l'accès enseignant, la <B>note que tu écris</B> (où et quoi tu enseignes, 300 caractères au plus) et ton nom d'affichage sont lus par la personne qui valide les demandes : l'équipe Terminal Learning, ou le responsable de ton établissement. La note est effacée dès que la demande est traitée (acceptée ou refusée) ou que tu la retires.
       </>
     ) as ReactNode,
     minorsTitle: 'Mineurs',
@@ -309,7 +314,7 @@ const en: PrivacyCopy = {
   back: 'Back',
   title: 'Privacy policy',
   // The French page is the reference text: say so where a reader looks for the date.
-  updated: 'Last updated: 13 December 2026. Translated from the French version, which prevails.',
+  updated: 'Last updated: 14 December 2026. Translated from the French version, which prevails.',
   s1: {
     title: '1. Data controller',
     body: (
@@ -352,7 +357,12 @@ const en: PrivacyCopy = {
     classesTitle: 'Classes',
     classes: (
       <>
-        If you join a teacher's class with their invitation code (the only way to enter a class), that teacher sees your <B>display name</B> (the one passed on by GitHub or Google when you sign in with OAuth), the date you joined the class, and the list of the <B>lessons you have passed, with their dates</B>. If the class belongs to an institution, the person in charge of it has the same access. Nobody sees your email address. The teacher can export this record to a file for teaching purposes. When the institution uses Terminal Learning for its courses, it is the institution that decides on that use; we only process this data to display this record.
+        If you join a teacher's class with their invitation code (the only way to enter a class), that teacher sees your <B>display name</B> (the one passed on by GitHub or Google when you sign in with OAuth), the date you joined the class, and the list of the <B>lessons you have passed, with their dates</B>. If the class belongs to an institution, the person in charge of it has the same access. Nobody sees your email address. The teacher can export this record to a file for teaching purposes. When the institution uses Terminal Learning for its courses, it is the institution that decides on that use; we only process this data to display this record. You can leave a class at any time from your Profile page: your name then disappears from its record, and your own progress stays intact. The teacher can also remove you from their class.
+      </>
+    ),
+    teacherRequest: (
+      <>
+        If you ask for teacher access, the <B>note you write</B> (where and what you teach, 300 characters at most) and your display name are read by whoever reviews requests: the Terminal Learning team, or the person in charge of your institution. The note is erased as soon as the request is handled (accepted or declined) or you withdraw it.
       </>
     ),
     minorsTitle: 'Minors',

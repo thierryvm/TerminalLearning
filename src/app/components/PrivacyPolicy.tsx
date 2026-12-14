@@ -85,6 +85,7 @@ export function PrivacyPolicy() {
             <div className="mt-4 p-4 rounded-lg border border-[var(--github-border-primary)] bg-[var(--github-border-secondary)]">
               <h3 className="text-[var(--github-text-primary)] font-medium mb-2">{t.s2.classesTitle}</h3>
               <p className="text-sm">{t.s2.classes}</p>
+              <p className="text-sm mt-2">{t.s2.teacherRequest}</p>
             </div>
             <div className="mt-4 p-4 rounded-lg border border-[var(--github-border-primary)] bg-[var(--github-border-secondary)]">
               <h3 className="text-[var(--github-text-primary)] font-medium mb-2">{t.s2.minorsTitle}</h3>

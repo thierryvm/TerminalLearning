@@ -5,6 +5,20 @@
 
 ---
 
+## 🗂️ 14 décembre 2026 — Une classe se gère toute l'année, et on peut devenir enseignant depuis l'app
+
+*Espace enseignement · gestion de classe · demande d'accès enseignant · sécurité*
+
+**Le défi :** l'enseignant voyait sa classe mais ne pouvait ni la renommer, ni la fermer en fin d'année, ni retirer un élève inscrit par erreur, ni changer un code qui avait circulé. Et personne ne pouvait devenir enseignant sans qu'on modifie la base à la main.
+
+**La décision :** sur la page de la classe, renommer, fermer ou rouvrir, générer un nouveau code, retirer un élève (avec une confirmation à chaque fois). Une classe fermée garde ses données, mais son code ne fait plus entrer personne. Sur la page Profil, l'élève voit ses classes et peut en quitter une ; il peut aussi cliquer « Je suis enseignant » avec une courte note, retirer sa demande, et la personne qui valide peut maintenant refuser (le refus est journalisé comme l'approbation). Côté serveur : un code ne change plus que par une fonction dédiée (avant, un enseignant pouvait choisir `000000000000`), un enseignant rétrogradé ne peut plus modifier son ancienne classe, et les mêmes règles valent quand on passe à côté de l'interface : une note ou une date de demande ne se réécrit pas, un refus est journalisé par n'importe quel chemin, et la note est effacée dès que la demande est traitée.
+
+**L'impact :** 42 vérifications SQL de plus rejouées à chaque PR (chaque fichier de test repart d'une base neuve), 10 nouveaux tests d'interface. Un élève inscrit ne lit plus le code d'invitation de sa classe : un nouveau code reste vraiment entre les mains de l'enseignant. La politique de confidentialité dit qui lit la note d'une demande et quand elle est effacée.
+
+---
+
+---
+
 ## 🎯 14 décembre 2026 — Des exercices qui portent vraiment sur leur leçon
 
 *Curriculum · audit de décembre, lot 4 (première partie)*

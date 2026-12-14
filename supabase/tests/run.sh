@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # Replays every migration on a throwaway local Postgres, then runs the SQL
-# test files given as arguments (default: every *.test.sql here).
+# test files given as arguments (default: every *.test.sql here), each one
+# on its own copy of the migrated database.
 # Needs a running Postgres reachable with: psql -h "$PGHOST" -p "$PGPORT" -U postgres
 #   PGHOST=/tmp/pgt PGPORT=5544 supabase/tests/run.sh
 set -u
 here="$(cd "$(dirname "$0")" && pwd)"
 P="psql -h ${PGHOST:-localhost} -p ${PGPORT:-5432} -U postgres -q -X"
-DB=tl_test
+DB=tl_tpl
 $P -c "drop database if exists $DB" -c "create database $DB" >/dev/null
 $P -c "alter database $DB set search_path = public, extensions" >/dev/null
 $P -d $DB -v ON_ERROR_STOP=1 -f "$here/stub.sql" >/dev/null || { echo "stub.sql failed"; exit 1; }
@@ -25,6 +26,8 @@ $P -d $DB -c "grant execute on function public.generate_invitation_code() to aut
 status=0
 tests=("$@"); [ ${#tests[@]} -eq 0 ] && tests=("$here"/*.test.sql)
 for t in "${tests[@]}"; do
-  if $P -d $DB -v ON_ERROR_STOP=1 -f "$t" >/dev/null; then echo "PASS $(basename "$t")"; else echo "FAIL $(basename "$t")"; status=1; fi
+  # Each test file starts from a fresh copy of the migrated database.
+  $P -c "drop database if exists tl_test" -c "create database tl_test template $DB" >/dev/null
+  if $P -d tl_test -v ON_ERROR_STOP=1 -f "$t" >/dev/null; then echo "PASS $(basename "$t")"; else echo "FAIL $(basename "$t")"; status=1; fi
 done
 exit $status

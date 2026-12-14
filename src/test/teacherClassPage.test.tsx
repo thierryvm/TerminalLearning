@@ -3,7 +3,7 @@
  * The data hook and the role gate are mocked: the RPC authorisation itself is
  * tested against Postgres (migration 036), this file checks what the teacher sees.
  */
-import { render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { HelmetProvider } from 'react-helmet-async';
 import { MemoryRouter, Route, Routes } from 'react-router';
@@ -18,6 +18,19 @@ const hookState: { value: UseClassProgressResult } = {
 
 vi.mock('@/lib/hooks/useClassProgress', () => ({
   useClassProgress: () => hookState.value,
+}));
+const manage = {
+  busy: null,
+  error: null,
+  clearError: vi.fn(),
+  rename: vi.fn(async () => true),
+  setArchived: vi.fn(async () => true),
+  regenerateCode: vi.fn(async () => true),
+  removeStudent: vi.fn(async () => true),
+};
+vi.mock('@/lib/hooks/useClassManagement', () => ({
+  CLASS_NAME_MAX: 80,
+  useClassManagement: () => manage,
 }));
 vi.mock('../app/components/auth/RequireRole', () => ({
   RequireRole: ({ children }: { children: ReactNode }) => <>{children}</>,
@@ -40,7 +53,7 @@ function renderPage() {
   );
 }
 
-const classInfo = { id: CLASS_ID, name: 'Rhéto B', invitation_code: 'abc123def456', created_at: '2026-12-01T08:00:00Z' };
+const classInfo = { id: CLASS_ID, name: 'Rhéto B', invitation_code: 'abc123def456', created_at: '2026-12-01T08:00:00Z', archived_at: null };
 
 describe('TeacherClassPage', () => {
   it('shows one row per student with progress, activity and the next lesson', () => {
@@ -81,5 +94,46 @@ describe('TeacherClassPage', () => {
     hookState.value = { status: 'not-found', classInfo: null, rows: [], refresh: async () => {} };
     renderPage();
     expect(screen.getByRole('heading', { name: 'Classe introuvable' })).toBeTruthy();
+  });
+
+  it('removes a student only after a second, explicit click', async () => {
+    const refresh = vi.fn(async () => {});
+    hookState.value = {
+      status: 'ready',
+      classInfo,
+      refresh,
+      rows: [{ student_id: 's2', display_name: 'Bob', enrolled_at: '2026-12-01T08:00:00Z', lesson_id: null, completed_at: null }],
+    };
+    renderPage();
+    fireEvent.click(screen.getByRole('button', { name: 'Retirer Bob de la classe' }));
+    expect(manage.removeStudent).not.toHaveBeenCalled();
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Confirmer le retrait de Bob' }));
+    });
+    expect(manage.removeStudent).toHaveBeenCalledWith('s2');
+    expect(refresh).toHaveBeenCalled();
+  });
+
+  it('asks for confirmation before replacing the invitation code', async () => {
+    hookState.value = { status: 'ready', classInfo, rows: [], refresh: async () => {} };
+    renderPage();
+    expect(screen.getByText('abc123def456')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Nouveau code' }));
+    expect(manage.regenerateCode).not.toHaveBeenCalled();
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /Confirmer : l.ancien code ne marchera plus/ }));
+    });
+    expect(manage.regenerateCode).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows a closed class without its code, with a way to reopen it', async () => {
+    hookState.value = { status: 'ready', classInfo: { ...classInfo, archived_at: '2026-12-14T10:00:00Z' }, rows: [], refresh: async () => {} };
+    renderPage();
+    expect(screen.getByText('Classe fermée')).toBeTruthy();
+    expect(screen.queryByText('abc123def456')).toBeNull();
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Rouvrir la classe' }));
+    });
+    expect(manage.setArchived).toHaveBeenCalledWith(false);
   });
 });

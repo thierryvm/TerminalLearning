@@ -27,6 +27,7 @@ import { ArrowLeft, Check, Github, KeyRound, Mail, Monitor, Pencil, Sliders, X }
 import { useAuth } from '../context/AuthContext';
 import { useEnvironment, ENV_META } from '../context/EnvironmentContext';
 import { RequireAuth } from './auth/RequireAuth';
+import { TeachingSection } from './profile/TeachingSection';
 import { UserAvatar } from './auth/UserAvatar';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
@@ -281,6 +282,8 @@ function ProfilePageContent() {
           </div>
         </div>
       </section>
+
+      <TeachingSection />
 
       {/* ── Paramètres ────────────────────────────────────────────────── */}
       <section aria-labelledby="profile-settings-heading">
