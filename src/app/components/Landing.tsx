@@ -6,7 +6,7 @@ import {
   Terminal, ChevronRight, Github, BookOpen,
   CheckCircle2, Zap, Clock, Star, Heart,
   Compass, Monitor, LogIn, Share2, Check, Download, ArrowUp, GraduationCap,
-  Apple, Grid2x2, ArrowRight,
+  ArrowRight,
 } from 'lucide-react';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import { useLandingAlternates } from '../hooks/useLandingAlternates';
@@ -28,21 +28,13 @@ const PWAInstallModal = lazyWithRetry(() => import('./PWAInstallModal').then((m)
 // The motion tour sits below the fold: its code and CSS load after the hero.
 const Showreel = lazyWithRetry(() => import('./landing/Showreel').then((m) => ({ default: m.Showreel })));
 import { useEnvironment, ENV_META, type SelectedEnvironment } from '../context/EnvironmentContext';
+import { EnvIcon } from './EnvIcon';
 import { TOTAL_LESSONS, TOTAL_COMMANDS, SUPPORTERS, MODULE_ICONS } from '../data/landingContent';
 import { LocaleProvider, type Locale } from '../i18n/locale';
 import { localizePath } from '../i18n/paths';
 import { LANDING_COPY, getLandingContent, getCareerPaths } from '../i18n/landing';
 import { usePageSEO } from '../hooks/useLessonSEO';
 import { PAGE_SEO } from '../data/pageSeo';
-
-// ── Environment icon helper ──────────────────────────────────────────────────
-
-function EnvIcon({ envId, size = 14 }: { envId: SelectedEnvironment; size?: number }) {
-  // Drawn icons, not font glyphs: the Apple logo character only exists in Apple's fonts.
-  if (envId === 'linux') return <Terminal size={size} aria-hidden="true" />;
-  if (envId === 'macos') return <Apple size={size} aria-hidden="true" />;
-  return <Grid2x2 size={size} aria-hidden="true" />;
-}
 
 const ENVIRONMENTS: SelectedEnvironment[] = ['linux', 'macos', 'windows'];
 
