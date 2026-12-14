@@ -14,6 +14,8 @@ import { safeCancel, streamSseEvents } from './_sse';
 
 export const OPENAI_URL = 'https://api.openai.com/v1/chat/completions';
 export const OPENAI_DEFAULT_MODEL = 'gpt-4o-mini';
+/** Output cap, same value as the other providers (the learner pays per token). */
+export const OPENAI_MAX_TOKENS = 1024;
 
 interface DeltaFrame {
   choices?: Array<{ delta?: { content?: string } }>;
@@ -54,6 +56,7 @@ export async function chat(params: ChatParams): Promise<ChatStream> {
   const body = JSON.stringify({
     model: params.model,
     stream: true,
+    max_completion_tokens: OPENAI_MAX_TOKENS,
     messages: [
       { role: 'system', content: params.systemPrompt },
       ...params.messages,

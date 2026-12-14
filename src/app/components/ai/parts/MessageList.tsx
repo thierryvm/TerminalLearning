@@ -26,6 +26,10 @@ const mdComponents: Components = {
   // sanitizeModelChunk already removes [text](url) from model output, so any
   // <a> we render here came from the user's own typed message.
   a: ({ children }) => <span className="underline">{children}</span>,
+  // No image is ever rendered: an `![](https://…)` typed or pasted in a
+  // message would make the browser call a third-party server (tracking pixel,
+  // data exfiltration through the URL).
+  img: () => null,
   pre: ({ children }) => (
     <pre className="overflow-x-auto rounded bg-[var(--github-bg-tertiary)] p-2 text-xs">
       {children}
