@@ -215,6 +215,10 @@ begin
      and created_at <= now()
   returning id into claimed_id;
 
+  -- Referme l'autorisation tout de suite : aucun autre UPDATE de la même
+  -- transaction ne doit pouvoir toucher notified_at.
+  perform set_config('app.support_ticket_claim', '', true);
+
   if claimed_id is null then
     return false;
   end if;
@@ -228,4 +232,4 @@ revoke execute on function public.claim_support_ticket_notification(uuid) from p
 grant execute on function public.claim_support_ticket_notification(uuid) to authenticated;
 
 comment on function public.claim_support_ticket_notification(uuid) is
-  'Migration 037. Réserve de façon atomique la notification e-mail d''un ticket : true une seule fois par ticket, pour son propriétaire, dans les 2 minutes après la création, sous le quota de 5 notifications par heure. Appelée par /api/support/notify avec le jeton de l''utilisateur. SECURITY DEFINER : l''utilisateur n''a aucun droit UPDATE sur support_tickets.';
+  'Migration 037. Réserve de façon atomique la notification e-mail d''un ticket : true une seule fois par ticket, pour son propriétaire, dans les 2 minutes après la création, sous le quota de 5 notifications par heure et par compte et le plafond global de 50 par heure. Appelée par /api/support/notify avec le jeton de l''utilisateur. SECURITY DEFINER : l''utilisateur n''a aucun droit UPDATE sur support_tickets.';
