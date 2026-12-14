@@ -5,6 +5,54 @@
 
 ---
 
+## 🔍 14 décembre 2026 — Comparer deux fichiers : diff, Compare-Object et Where-Object
+
+*Terminal d'entraînement · Phase 5d, lot 1*
+
+**Le défi :** comparer deux versions d'un fichier, ou garder seulement les lignes utiles d'un fichier, sont des gestes de tous les jours en data, en support ou en administration. Le terminal ne savait faire ni l'un ni l'autre.
+
+**La décision :** `diff` reprend l'algorithme de GNU diffutils 3.10 et donne le même résultat que le vrai sur 4 500 comparaisons tirées au hasard (format normal, `-q`, `-s`, `-i`, `-b`, `-w`, codes de sortie 0/1/2). Sous Windows, `Compare-Object` (et ses alias `compare` et `diff`) reprend la logique de PowerShell 7.7, vérifiée sur 400 cas, et `Where-Object` filtre les lignes (`-match`, `-like`, `-eq`, `-gt`, `$_.Length`…). Ce qui n'est pas simulé (`diff -u`, les objets de `Get-ChildItem`, les conditions `-and`/`-or`) le dit clairement au lieu d'inventer un résultat.
+
+**L'impact :** la Référence passe de 81 à 82 commandes, et la future leçon « Trier, compter, découper » a ses outils.
+
+---
+
+## 🧭 14 décembre 2026 — Le tuteur IA connaît les parcours métier
+
+*Tuteur IA · parcours par métier*
+
+**Le défi :** demander au tuteur « par quoi commencer pour la data ? » donnait une réponse générale, sans rapport avec les pages Parcours du site.
+
+**La décision :** le contexte public que reçoit le tuteur liste maintenant les 7 parcours et l'ordre de leurs modules, le même que sur `/parcours`. Le parcours que tu suis reste sur ton appareil : il n'est pas envoyé au fournisseur d'IA, et rien ne change côté consentement.
+
+**L'impact :** environ 150 tokens de plus par question, sur ta propre clé. Audit de sécurité IA : aucun point bloquant.
+
+---
+
+## 🔄 14 décembre 2026 — Plus d'écran d'erreur anglais après une mise à jour du site
+
+*Fiabilité · déploiement*
+
+**Le défi :** après un déploiement, un onglet resté ouvert sur l'accueil affichait parfois « Unexpected Application Error! Cannot read properties of undefined (reading 'UserMenu') ». Plus il y avait de mises à jour dans la journée, plus c'était fréquent. Le garde-fou de rechargement bloquait l'erreur au mauvais endroit : Vite rendait alors un module vide au lieu d'une erreur, et le rechargement automatique ne servait qu'une fois par session.
+
+**La décision :** la vraie erreur remonte maintenant jusqu'au code qui recharge la page, et ce rechargement peut se refaire une fois par minute au lieu d'une fois par session. Toutes les pages partagent un écran d'erreur en français, avec un bouton « Recharger la page » et un lien vers l'accueil. Les erreurs réelles partent vers le suivi des erreurs.
+
+**L'impact :** un fichier périmé recharge la page tout seul, et l'écran brut pour développeurs ne s'affiche plus.
+
+---
+
+## 🎬 14 décembre 2026 — L'accueil montre l'application en action
+
+*Accueil · motion design · accessibilité*
+
+**Le défi :** l'accueil décrivait l'application, sans la montrer. Un visiteur devait commencer une leçon pour voir le terminal à l'œuvre, et il ignorait tout des parcours, du tuteur et de l'espace classe.
+
+**La décision :** une bande-démo animée, « En action », sous les chiffres de l'accueil. Six scènes : la même leçon sous Linux, macOS et Windows ; un exercice validé ; les 11 modules sur cinq niveaux ; un parcours métier ; le tuteur IA ; une classe qui se remplit grâce à son code d'invitation. Tout est animé en CSS, sans vidéo ni bibliothèque, et chargé après le haut de la page. Le visiteur peut mettre en pause et naviguer au clavier. Avec le mouvement réduit, chaque scène reste fixe sur son image finale. Les sorties du terminal sont celles d'un vrai shell, et les scènes ne montrent que ce qui existe déjà. Au passage, un défaut d'accessibilité a été corrigé : avec le mouvement réduit, les animations en boucle clignotaient au lieu de s'arrêter. Elles s'arrêtent maintenant.
+
+**L'impact :** environ 7 Ko chargés à la demande. Le score Lighthouse ne change pas et la mise en page ne bouge pas (CLS 0). 13 nouveaux tests.
+
+---
+
 ## 🛡️ 14 décembre 2026 — Le formulaire de support ne peut plus servir à inonder une boîte mail
 
 *Sécurité · support · audit*

@@ -186,12 +186,8 @@ export function Landing() {
       {/* ── HERO ────────────────────────────────────────────────── */}
       <section className="relative max-w-6xl mx-auto px-6 pt-20 pb-16 text-center">
         {/* Glow background */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
-          <div className="hero-grid absolute inset-0" />
-          <div className="absolute inset-0 flex items-center justify-center">
-            <div className="hero-aurora w-[300px] h-[300px] sm:w-[500px] sm:h-[400px] md:w-[700px] md:h-[500px] bg-emerald-500/8 rounded-full blur-3xl" />
-          </div>
-          <div className="hero-aurora absolute top-[10%] right-[5%] w-[220px] h-[220px] md:w-[380px] md:h-[320px] bg-violet-500/6 rounded-full blur-3xl [animation-delay:-9s]" />
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none" aria-hidden="true">
+          <div className="w-[300px] h-[300px] sm:w-[500px] sm:h-[400px] md:w-[700px] md:h-[500px] bg-emerald-500/8 rounded-full blur-3xl" />
         </div>
 
         {/* Hero content — no JS animation so the h1 (LCP element) is visible on first paint */}
