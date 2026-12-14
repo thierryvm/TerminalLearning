@@ -754,7 +754,7 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
             </a>
             <Button variant="nav-link" size="footer-link" onClick={() => navigate('/changelog')}>Changelog</Button>
             <Button variant="nav-link" size="footer-link" onClick={() => navigate('/story')}>{t.footer.story}</Button>
-            <Button variant="nav-link" size="footer-link" onClick={() => navigate('/privacy')}>{t.footer.privacy}</Button>
+            <Button variant="nav-link" size="footer-link" onClick={() => navigate(localizePath('/privacy', locale))}>{t.footer.privacy}</Button>
             <Button asChild variant="nav-link" size="footer-link">
               <Link to={t.footer.switchTo.to} hrefLang={t.footer.switchTo.lang} lang={t.footer.switchTo.lang}>{t.footer.switchTo.label}</Link>
             </Button>

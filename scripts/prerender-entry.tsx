@@ -11,6 +11,8 @@ import { PrivacyPolicy } from '../src/app/components/PrivacyPolicy';
 import { PAGE_SEO, commandPageSeo, type PageSeo } from '../src/app/data/pageSeo';
 import { LocaleProvider, type Locale } from '../src/app/i18n/locale';
 import { careerPathSeo, pathsIndexSeo } from '../src/app/i18n/careerPaths';
+import { PRIVACY_COPY } from '../src/app/i18n/privacy';
+import { hasEnglish } from '../src/app/i18n/paths';
 import { CAREER_PATHS } from '../src/app/data/careerPaths';
 import { CareerPathContent, CareerPathIndexContent } from '../src/app/components/paths/CareerPathPage';
 import { allCommands } from '../src/app/components/reference/CommandDetails';
@@ -28,10 +30,18 @@ function render(path: string, node: ReactNode): string {
 
 /** `alternates`: true for the home page, or the French path of a page that also exists under /en. */
 export function renderPages(): Array<{ seo: PageSeo; body: string; sitemap?: boolean; alternates?: boolean | string }> {
-  const pages = Object.values(PAGES).map(({ seo, Component }) => ({
+  const pages: ReturnType<typeof renderPages> = Object.values(PAGES).map(({ seo, Component }) => ({
     seo,
     body: render(seo.path, <Component />),
+    // A page that also exists in English links to its twin.
+    ...(hasEnglish(seo.path) ? { alternates: seo.path } : {}),
   }));
+  // The privacy policy in English: the same component, in an English LocaleProvider.
+  pages.push({
+    seo: { ...PRIVACY_COPY.en.seo, path: '/en/privacy', lang: 'en' },
+    body: render('/en/privacy', <LocaleProvider locale="en"><PrivacyPolicy /></LocaleProvider>),
+    alternates: '/privacy',
+  });
   // /en is the home page itself in English (Landing.tsx, locale "en"): like "/",
   // it reads the browser (window, storage) as it renders, so only its head is
   // prerendered and React fills the page.

@@ -171,5 +171,6 @@ export function wordsOf(el: Element): string {
     else node.childNodes.forEach(walk);
   };
   walk(el);
-  return [...texts, ...attrs].join(' ');
+  // A zero-width separator: "<strong>Tip</strong>: …" must not read as "Tip : …" (French spacing).
+  return [...texts, ...attrs].join('\u200b');
 }

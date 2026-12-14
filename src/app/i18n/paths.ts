@@ -12,6 +12,7 @@ const ENGLISH_READY: readonly RegExp[] = [
   /^\/$/,
   /^\/parcours$/,
   /^\/parcours\/[a-z0-9-]+$/,
+  /^\/privacy$/,
 ];
 
 const EN_PREFIX = '/en';

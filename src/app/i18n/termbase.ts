@@ -46,7 +46,7 @@ export const TERMBASE: readonly Term[] = [
   { fr: 'journal|journaux', en: 'logs?' },
   // Network
   { fr: 'réseaux?', en: 'networks?' },
-  { fr: 'serveurs?', en: 'servers?' },
+  { fr: 'serveurs?', en: 'servers?|serverless' },
   { fr: 'à distance|distante?s?', en: 'remote(?:ly)?' },
   { fr: 'clés? SSH', en: 'SSH keys?' },
   // Git
