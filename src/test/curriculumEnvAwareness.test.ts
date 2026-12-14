@@ -720,6 +720,28 @@ describe('curriculum — spot-checks per lesson × env', () => {
       // Changing only the group leaves root as the owner.
       expect(play(e, 'linux', ['ls -l documents', 'sudo chown :user documents/rapport.txt'])).toBe(1);
     });
+    it('the file really is closed to the learner until it is taken back', () => {
+      const run = (commands: string[]) => {
+        let state = e.setup!.apply(createInitialState(), 'linux');
+        let lines: OutputLine[] = [];
+        for (const command of commands) ({ newState: state, lines } = processCommand(state, command, 'linux'));
+        return lines.map((l) => l.text).join('\n');
+      };
+      expect(run(['echo test >> documents/rapport.txt'])).toBe('bash: documents/rapport.txt: Permission denied');
+      expect(run(['chmod 666 documents/rapport.txt'])).toBe("chmod: changing permissions of 'documents/rapport.txt': Operation not permitted");
+      expect(run(['cp documents/notes.txt documents/rapport.txt'])).toBe("cp: cannot create regular file 'documents/rapport.txt': Permission denied");
+      expect(run(['sudo chown user documents/rapport.txt', 'echo test >> documents/rapport.txt', 'cat documents/rapport.txt'])).toMatch(/test$/);
+    });
+    it('no shortcut: deleting the report and recreating an empty one is not taking it back', () => {
+      expect(play(e, 'linux', ['rm documents/rapport.txt', 'touch documents/rapport.txt'])).toBe(0);
+      expect(last('linux', ['ls -l documents', 'rm documents/rapport.txt', 'touch documents/rapport.txt']).text).toMatch(/nouveau fichier vide/);
+      expect(play(e, 'linux', ['cp documents/notes.txt documents/rapport.txt'])).toBe(0);
+    });
+    it('no dead end before the first step either: a missing report is said', () => {
+      expect(last('linux', ['rm documents/rapport.txt', 'ls -l documents']).text).toMatch(/Réinitialiser/);
+      // Moved away: its listing still shows the owner, and the next step says where the file is expected.
+      expect(last('linux', ['mv documents/rapport.txt .', 'ls -la', 'sudo chown user rapport.txt']).text).toMatch(/Réinitialiser/);
+    });
     it('windows: Get-ChildItem then Get-Acl', () => {
       expect(play(e, 'windows', ['Get-ChildItem documents'])).toBe(1);
       expect(play(e, 'windows', ['Get-ChildItem documents', 'Get-Acl documents/notes.txt'])).toBe(2);

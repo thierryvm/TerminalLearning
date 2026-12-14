@@ -18,11 +18,17 @@ import {
 } from './lessonSetup';
 import type { OutputLine, TerminalState } from './commands/types';
 import {
-  branchContains, hasConflictMarkers, homeDirExists, homeFileMode, homeFileOwner, inHomeDir, onServer, printed, printedError, pushed, repoFile, repoInHomeDir, stepAccepts,
+  branchContains, hasConflictMarkers, homeDirExists, homeFileContent, homeFileMode, homeFileOwner, inHomeDir, onServer, printed, printedError, pushed, repoFile, repoInHomeDir, stepAccepts,
 } from './exerciseSteps';
 import { processRunning } from './commands/processes';
 /** chown: who owns ~/documents/rapport.txt (undefined once the file is gone). */
 const reportOwner = (state: TerminalState): string | undefined => homeFileOwner(state, 'documents', 'rapport.txt');
+
+/** chown: the report belongs to the learner again, and it is still a report (not an empty file recreated with touch). */
+const reportTakenBack = (state: TerminalState): boolean =>
+  reportOwner(state) === state.user && Boolean(homeFileContent(state, 'documents', 'rapport.txt'));
+
+const REPORT_GONE = 'Le fichier `documents/rapport.txt` n\'existe plus à cet endroit. Cliquez sur « Réinitialiser » pour retrouver le dossier de départ.';
 
 /** security-permissions: the private key keeps rights for its owner only (600 or 400). */
 const sshKeyClosed = (state: TerminalState): boolean => /^-r[w-]-------$/.test(homeFileMode(state, '.ssh', 'id_ed25519') ?? '');
@@ -1091,7 +1097,7 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Le fichier `documents/rapport.txt` a été créé avec `sudo` : il appartient à root et vous ne pouvez plus le modifier. Repérez son propriétaire avec `ls -l documents`, puis reprenez-le avec `sudo chown`.',
+          instruction: 'Le fichier `documents/rapport.txt` a été créé avec `sudo` : il appartient à root et vous ne pouvez plus le modifier (essayez : `echo test >> documents/rapport.txt`). Repérez son propriétaire avec `ls -l documents`, puis reprenez-le avec `sudo chown`.',
           instructionByEnv: {
             windows: 'Listez le dossier avec `Get-ChildItem documents`, puis affichez le propriétaire d\'un fichier avec `Get-Acl documents/notes.txt`.',
           },
@@ -1113,19 +1119,22 @@ export const curriculum: Module[] = [
                 if (ctx.env === 'windows') {
                   return (/^(get-childitem|gci|dir|ls)\b/i.test(ctx.command.trim()) && /\bnotes\.txt\b/.test(shown)) || stepAccepts(validateChown, ctx);
                 }
-                return /^-[rwx-]{9}\s+\d+\s+\S+\s+\S+\s.*\brapport\.txt$/m.test(shown) || reportOwner(ctx.state) === ctx.state.user;
+                return /^-[rwx-]{9}\s+\d+\s+\S+\s+\S+\s.*\brapport\.txt$/m.test(shown) || reportTakenBack(ctx.state);
               },
+              warn: ({ env, state }) => (env !== 'windows' && reportOwner(state) === undefined ? REPORT_GONE : undefined),
             },
             {
               instruction: '`rapport.txt` appartient à `root`. Rendez-le à votre compte avec `sudo chown user documents/rapport.txt`.',
               instructionByEnv: { windows: 'Affichez le propriétaire d\'un fichier avec `Get-Acl documents/notes.txt`.' },
               hint: 'Tapez : sudo chown user documents/rapport.txt',
               hintByEnv: { windows: 'Tapez : Get-Acl documents/notes.txt' },
-              check: (ctx) => (ctx.env === 'windows' ? stepAccepts(validateChown, ctx) : reportOwner(ctx.state) === ctx.state.user),
+              check: (ctx) => (ctx.env === 'windows' ? stepAccepts(validateChown, ctx) : reportTakenBack(ctx.state)),
               warn: ({ command, env, state, lines }) => {
                 if (env === 'windows') return undefined;
                 const owner = reportOwner(state);
-                if (owner === undefined) return 'Le fichier `documents/rapport.txt` n\'existe plus à cet endroit. Cliquez sur « Réinitialiser » pour retrouver le dossier de départ.';
+                if (owner === undefined) return REPORT_GONE;
+                // Deleted then recreated: the learner owns an empty file, the report is lost.
+                if (owner === state.user) return 'Ce `rapport.txt` est un nouveau fichier vide : le rapport d\'origine a été supprimé. Cliquez sur « Réinitialiser », puis reprenez le fichier avec `sudo chown`.';
                 if (!/\b(chown|chgrp)\b/.test(command)) return undefined;
                 if (/Operation not permitted/.test(printed(lines))) return 'Refusé : seul root peut changer le propriétaire d\'un fichier. Relancez la commande avec `sudo` devant.';
                 if (printedError(lines)) return 'La commande a échoué : vérifiez le nom du compte (`user`) et le chemin `documents/rapport.txt`.';
@@ -1355,7 +1364,7 @@ export const curriculum: Module[] = [
               '`kill` envoie un signal à un processus. Par défaut, il envoie SIGTERM (signal 15) pour demander l\'arrêt propre du processus.',
             contentByEnv: {
               windows:
-                '`Stop-Process` (alias `spps`, `taskkill`) arrête un processus par PID ou par nom. PowerShell offre plus d\'options que l\'ancien `taskkill` de CMD.',
+                '`Stop-Process` (alias `spps` et `kill`) arrête un processus par son numéro (Id) ou par son nom. `taskkill` est l\'ancienne commande de CMD, un programme à part qui fonctionne aussi dans PowerShell.',
             },
           },
           {
@@ -1386,7 +1395,7 @@ export const curriculum: Module[] = [
               '`kill -9` (SIGKILL) force l\'arrêt immédiat sans laisser le processus nettoyer. À utiliser seulement si le processus ne répond plus à SIGTERM.',
             contentByEnv: {
               windows:
-                '`-Force` dans PowerShell est l\'équivalent de `kill -9` — arrêt immédiat sans nettoyage. Un processus arrêté brutalement peut laisser des fichiers temporaires ou des connexions ouvertes.',
+                '`Stop-Process` arrête le processus tout de suite, sans lui laisser le temps de sauvegarder : c\'est déjà l\'équivalent de `kill -9`. `-Force` sert seulement à ne pas demander de confirmation pour un processus qui n\'est pas le vôtre. Un processus arrêté brutalement peut laisser des fichiers temporaires ou des connexions ouvertes.',
             },
           },
           {
@@ -1523,7 +1532,7 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '# Exemple pratique : serveur dev en arrière-plan\n$ npm run dev &\n[1] 5678\n$ # Vous pouvez continuer à travailler ici\n$ echo "Serveur lancé !"\nServeur lancé !\n$ jobs\n[1]+  Running    npm run dev &\n$ kill %1  # ou kill $(lsof -t -i:3000)',
+            content: '# Exemple pratique : serveur dev en arrière-plan\n$ npm run dev &\n[1] 5678\n$ # Vous pouvez continuer à travailler ici\n$ echo "Serveur lancé !"\nServeur lancé !\n$ jobs\n[1]+  Running    npm run dev &\n# Pour l\'arrêter : kill %1   (ou kill $(lsof -t -i:3000))',
             label: 'Serveur de développement en arrière-plan',
             contentByEnv: {
               windows: 'PS> $devServer = Start-Job -ScriptBlock { npm run dev }\nPS> # Continuez à travailler dans ce terminal\nPS> Get-Job\nPS> Stop-Job $devServer\n\n# Alternative : ouvrir un deuxième terminal PowerShell\n# (Windows Terminal avec onglets est idéal pour ça)',

@@ -532,11 +532,32 @@ describe('PowerShell aliases — processes & search', () => {
       expect(after, command).not.toMatch(/node/);
       expect(after, command).toMatch(/WindowsTerminal/);
     }
-    for (const command of ['taskkill /PID 2048 /F', 'taskkill /F /IM node.exe']) {
+    for (const [command, sentence] of [
+      ['taskkill /PID 2048 /F', 'SUCCESS: The process with PID 2048 has been terminated.'],
+      ['taskkill /F /IM node.exe', 'SUCCESS: The process "node.exe" with PID 2048 has been terminated.'],
+    ] as const) {
       const stopped = processCommand(createInitialState(), command, 'windows');
-      expect(stopped.lines[0].text).toBe('SUCCESS: The process with PID 2048 has been terminated.');
+      expect(stopped.lines[0].text).toBe(sentence);
       expect(processCommand(stopped.newState, 'tasklist', 'windows').lines.map((l) => l.text).join('\n')).not.toMatch(/node\.exe/);
     }
+  });
+
+  it('Get-Process and Stop-Process read -Id, -Name, lists and wildcards; kill is an alias, piped too', () => {
+    const text = (command: string) => processCommand(createInitialState(), command, 'windows').lines.map((l) => l.text).join('\n');
+    expect(text('Get-Process -Id 2048')).toMatch(/2048 node/);
+    expect(text('Get-Process -Name node')).toMatch(/2048 node/);
+    expect(text('Get-Process n*')).toMatch(/2048 node/);
+    expect(text('Get-Process node,pwsh')).toMatch(/2048 node[\s\S]*5678 pwsh/);
+    expect(text('Get-Process -Id 9999')).toBe('Get-Process: Cannot find a process with the process identifier 9999.');
+    for (const command of ['Get-Process node | kill', 'gps node | spps', 'Stop-Process -Id 2048,9998', 'Stop-Process -Name n*']) {
+      const after = processCommand(processCommand(createInitialState(), command, 'windows').newState, 'Get-Process', 'windows');
+      expect(after.lines.map((l) => l.text).join('\n'), command).not.toMatch(/node/);
+    }
+    // Not a Get-Process table: nothing to stop (tasklist rows used to give the PID « 8 » of « 8 K »).
+    expect(text('tasklist | Stop-Process')).toBe('');
+    // Without a parameter name Stop-Process expects an Id, and taskkill nothing at all.
+    expect(processCommand(createInitialState(), 'Stop-Process node', 'windows').lines[0].type).toBe('error');
+    expect(processCommand(createInitialState(), 'taskkill 2048', 'windows').lines[0].text).toBe('ERROR: Invalid syntax. Neither /FI nor /PID nor /IM were specified.');
   });
 
   it('Stop-Process on a missing process is an error, and a switch is never the target', () => {
@@ -1107,9 +1128,33 @@ describe('chown / chgrp — change file ownership', () => {
     expect(run(['chown root nope.txt']).text).toBe("chown: cannot access 'nope.txt': No such file or directory");
     expect(run(['chown bobxyz documents/notes.txt']).text).toBe("chown: invalid user: 'bobxyz'");
     expect(run(['chgrp zzgrp documents/notes.txt']).text).toBe("chgrp: invalid group: 'zzgrp'");
-    expect(run(['chown']).text).toBe('chown: missing operand');
-    expect(run(['chown root']).text).toBe("chown: missing operand after 'root'");
-    expect(run(['chgrp root']).text).toBe("chgrp: missing operand after 'root'");
+    const help = (tool: string) => `\nTry '${tool} --help' for more information.`;
+    expect(run(['chown']).text).toBe(`chown: missing operand${help('chown')}`);
+    expect(run(['chown root']).text).toBe(`chown: missing operand after 'root'${help('chown')}`);
+    expect(run(['chgrp root']).text).toBe(`chgrp: missing operand after 'root'${help('chgrp')}`);
+    expect(run(['chown -Z user documents/notes.txt']).text).toBe(`chown: invalid option -- 'Z'${help('chown')}`);
+    expect(run(['chown ghost:user documents/notes.txt']).text).toBe("chown: invalid user: 'ghost:user'");
+    expect(run(['chown user:ghost documents/notes.txt']).text).toBe("chown: invalid group: 'user:ghost'");
+    expect(run(['chown :devs documents/notes.txt']).text).toBe("chown: changing group of 'documents/notes.txt': Operation not permitted");
+  });
+
+  it('-R without sudo names every entry it could not change, content first', () => {
+    const r = run(['mkdir -p d/sub', 'touch d/sub/g.txt', 'chown -R alice d']);
+    expect(errorsOnly(r.lines)).toEqual([
+      "chown: changing ownership of 'd/sub/g.txt': Operation not permitted",
+      "chown: changing ownership of 'd/sub': Operation not permitted",
+      "chown: changing ownership of 'd': Operation not permitted",
+    ]);
+  });
+
+  it('what sudo creates belongs to root, a copy belongs to whoever copies', () => {
+    expect(run(['sudo touch documents/admin.txt', 'ls -l documents/admin.txt']).text).toMatch(/ root root /);
+    expect(run(['sudo mkdir secret', 'ls -ld secret']).text).toMatch(/ root root /);
+    expect(run(['sudo chown root documents/notes.txt', 'cp documents/notes.txt copie.txt', 'ls -l copie.txt']).text).toMatch(/ user user /);
+    // The redirection is opened by the learner's shell, not by root: the classic `sudo echo >` trap.
+    expect(run(['sudo chown root documents/notes.txt', 'sudo echo x > documents/notes.txt']).text).toBe('bash: documents/notes.txt: Permission denied');
+    expect(run(['sudo chown root documents/notes.txt', 'chmod 600 documents/notes.txt']).text).toBe("chmod: changing permissions of 'documents/notes.txt': Operation not permitted");
+    expect(run(['sudo chown root documents/notes.txt', 'sudo chmod 600 documents/notes.txt']).lines.filter((l) => l.type === 'error')).toEqual([]);
   });
 
   it('macOS words its refusals the BSD way', () => {
@@ -2184,6 +2229,15 @@ describe('chmod', () => {
     expect(processCommand(result.newState, 'ls -l test.txt').lines[0].text).toMatch(/^-rwxr-xr-x /);
   });
 
+  it('chmod -R reaches the content, and a four-digit mode is a mode', () => {
+    const dir = processCommand(createInitialState(), 'chmod -R 700 documents', 'linux');
+    expect(dir.lines).toEqual([]);
+    expect(processCommand(dir.newState, 'ls -l documents/notes.txt', 'linux').lines[0].text).toMatch(/^-rwx------ /);
+    const four = processCommand(createInitialState(), 'chmod 0600 documents/notes.txt', 'linux');
+    expect(four.lines).toEqual([]);
+    expect(processCommand(four.newState, 'ls -l documents/notes.txt', 'linux').lines[0].text).toMatch(/^-rw------- /);
+  });
+
   it('returns error when fewer than 2 operands', () => {
     const result = processCommand(makeState(), 'chmod 755');
     expect(result.lines[0].type).toBe('error');
@@ -2242,11 +2296,39 @@ describe('kill / killall — the process really stops', () => {
   });
 
   it('a signal that does not end the process leaves it running', () => {
-    for (const command of ['kill -0 2048', 'kill -STOP 2048', 'kill -HUP 2048']) {
+    for (const command of ['kill -0 2048', 'kill -STOP 2048', 'kill -CONT 2048', 'kill -s STOP 2048']) {
       const result = processCommand(makeState(), command);
       expect(result.lines, command).toEqual([]);
       expect(ps(result.newState), command).toMatch(/node/);
     }
+  });
+
+  it('every signal that ends a process by default ends it', () => {
+    for (const command of ['kill -1 2048', 'kill -HUP 2048', 'kill -USR1 2048', 'kill -6 2048', 'kill -ABRT 2048', 'kill -n 9 2048', 'kill -- 2048', 'kill -9 -- 2048']) {
+      const result = processCommand(makeState(), command);
+      expect(result.lines, command).toEqual([]);
+      expect(ps(result.newState), command).not.toMatch(/node/);
+    }
+  });
+
+  it('keeps the signal as typed in its refusals, and answers kill -l like bash', () => {
+    expect(processCommand(makeState(), 'kill -FOO 2048').lines[0].text).toBe('bash: kill: FOO: invalid signal specification');
+    expect(processCommand(makeState(), 'kill -s').lines[0].text).toBe('bash: kill: -s: option requires an argument');
+    expect(processCommand(makeState(), 'kill -s 2048').lines[0].text).toBe('bash: kill: 2048: invalid signal specification');
+    expect(processCommand(makeState(), 'killall -FOO node').lines[0].text).toBe('FOO: unknown signal; killall -l lists signals.');
+    expect(processCommand(makeState(), 'kill -l 9').lines[0].text).toBe('KILL');
+    expect(processCommand(makeState(), 'kill -l TERM').lines[0].text).toBe('15');
+    expect(processCommand(makeState(), 'kill -l 99').lines[0].text).toBe('bash: kill: 99: invalid signal specification');
+  });
+
+  it('a kill inside a pipeline is kept, whatever its place', () => {
+    expect(ps(processCommand(makeState(), 'kill 2048 | cat').newState)).not.toMatch(/node/);
+    const win = processCommand(createInitialState(), 'Stop-Process -Id 2048 | Out-Null', 'windows').newState;
+    expect(processCommand(win, 'Get-Process', 'windows').lines.map((l) => l.text).join('\n')).not.toMatch(/node/);
+  });
+
+  it('killall on a process of root: the refusal, then nothing found', () => {
+    expect(processCommand(makeState(), 'killall init').lines.map((l) => l.text)).toEqual(['init(1): Operation not permitted', 'init: no process found']);
   });
 
   it('reports a missing process, a process of root, a word and a missing operand', () => {

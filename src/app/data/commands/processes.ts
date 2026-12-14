@@ -41,41 +41,83 @@ export const processRunning = (state: TerminalState, name: string): boolean =>
 const without = (state: TerminalState, pids: number[]): TerminalState =>
   pids.length ? { ...state, processes: processesOf(state).filter((p) => !pids.includes(p.pid)) } : state;
 
-/** Signals that end a process. The others (`-0`, `-STOP`, `-CONT`, `-HUP`…) leave it in the table. */
-const ENDING_SIGNALS = new Set(['', '15', 'term', 'sigterm', '9', 'kill', 'sigkill', '2', 'int', 'sigint', '3', 'quit', 'sigquit']);
-const KNOWN_SIGNALS = new Set([...ENDING_SIGNALS, '0', '1', 'hup', 'sighup', '18', 'cont', 'sigcont', '19', 'stop', 'sigstop', '20', 'tstp', 'sigtstp', '10', 'usr1', 'sigusr1', '12', 'usr2', 'sigusr2']);
+/**
+ * Signal names bash knows, by number. A signal ends the process unless it only
+ * tests (0), suspends (STOP, TSTP, TTIN, TTOU), resumes (CONT) or is ignored by
+ * default (CHLD, URG, WINCH).
+ */
+const SIGNAL_NUMBERS: Record<string, number> = {
+  hup: 1, int: 2, quit: 3, ill: 4, trap: 5, abrt: 6, bus: 7, fpe: 8, kill: 9, usr1: 10, segv: 11, usr2: 12,
+  pipe: 13, alrm: 14, term: 15, chld: 17, cont: 18, stop: 19, tstp: 20, ttin: 21, ttou: 22, urg: 23, winch: 28,
+};
+const HARMLESS = new Set([0, 17, 18, 19, 20, 21, 22, 23, 28]);
+
+/** The number of a signal as typed (`9`, `KILL`, `SIGKILL`, `sigkill`), or undefined. */
+function signalNumber(typed: string): number | undefined {
+  if (/^\d+$/.test(typed)) return Number(typed) <= 64 ? Number(typed) : undefined;
+  return SIGNAL_NUMBERS[typed.toLowerCase().replace(/^sig/, '')];
+}
 
 interface Signalled {
   lines: OutputLine[];
   newState: TerminalState;
 }
 
-/** Splits `kill` arguments into the signal (lower case, without dash) and the targets. */
-function parseSignal(args: string[]): { signal: string; targets: string[]; invalid?: string } {
-  let signal = '';
-  const targets: string[] = [];
-  for (let i = 0; i < args.length; i++) {
-    const a = args[i];
-    if ((a === '-s' || a === '-n') && i + 1 < args.length) signal = args[++i].toLowerCase();
-    else if (/^-[A-Za-z0-9]+$/.test(a) && !targets.length) signal = a.slice(1).toLowerCase();
-    else if (a !== '--') targets.push(a);
+interface ParsedSignal {
+  /** 15 (SIGTERM) when none is typed. */
+  signal: number;
+  targets: string[];
+  /** The signal as typed, when it is not one. */
+  invalid?: string;
+  /** `-s` or `-n` without its value. */
+  missingValue?: string;
+}
+
+/** Splits `kill` / `killall` arguments into the signal and the targets. Only the first word may be a signal. */
+function parseSignal(args: string[]): ParsedSignal {
+  let signal = 15;
+  let rest = args;
+  const first = args[0] ?? '';
+  if (first === '-s' || first === '-n' || first === '--signal') {
+    if (args.length < 2) return { signal, targets: [], missingValue: first };
+    const n = signalNumber(args[1]);
+    if (n === undefined) return { signal, targets: [], invalid: args[1] };
+    signal = n;
+    rest = args.slice(2);
+  } else if (first !== '--' && /^-[A-Za-z0-9]+$/.test(first)) {
+    const n = signalNumber(first.slice(1));
+    if (n === undefined) return { signal, targets: [], invalid: first.slice(1) };
+    signal = n;
+    rest = args.slice(1);
   }
-  return KNOWN_SIGNALS.has(signal) ? { signal, targets } : { signal, targets, invalid: signal };
+  if (rest[0] === '--') rest = rest.slice(1);
+  return { signal, targets: rest };
 }
 
 /** `kill [-signal] pid…` */
 export function cmdKill(args: string[], state: TerminalState, asRoot: boolean): Signalled {
+  const same = (text: string, type: OutputLine['type'] = 'error'): Signalled => ({ lines: [{ text, type }], newState: state });
   if (args[0] === '-l' || args[0] === '-L') {
+    // `kill -l 9` → KILL, `kill -l TERM` → 15, as bash answers.
+    const asked = args[1];
+    if (asked !== undefined) {
+      const n = signalNumber(asked);
+      if (n === undefined || n === 0) return same(`bash: kill: ${asked}: invalid signal specification`);
+      const name = Object.entries(SIGNAL_NUMBERS).find(([, value]) => value === n)?.[0].toUpperCase();
+      return same(/^\d+$/.test(asked) ? name ?? String(n) : String(n), 'output');
+    }
     return {
-      lines: [{ text: ' 1) SIGHUP\t 2) SIGINT\t 3) SIGQUIT\t 9) SIGKILL\t15) SIGTERM\t18) SIGCONT\t19) SIGSTOP', type: 'output' }],
+      lines: [
+        { text: ' 1) SIGHUP\t 2) SIGINT\t 3) SIGQUIT\t 9) SIGKILL\t15) SIGTERM\t18) SIGCONT\t19) SIGSTOP', type: 'output' },
+        { text: '(simulation : les signaux les plus courants ; un vrai système en liste 64)', type: 'info' },
+      ],
       newState: state,
     };
   }
-  const { signal, targets, invalid } = parseSignal(args);
-  if (invalid !== undefined) return { lines: [{ text: `bash: kill: ${invalid}: invalid signal specification`, type: 'error' }], newState: state };
-  if (!targets.length) {
-    return { lines: [{ text: 'kill: usage: kill [-s sigspec | -n signum | -sigspec] pid | jobspec ... or kill -l [sigspec]', type: 'error' }], newState: state };
-  }
+  const { signal, targets, invalid, missingValue } = parseSignal(args);
+  if (missingValue !== undefined) return same(`bash: kill: ${missingValue}: option requires an argument`);
+  if (invalid !== undefined) return same(`bash: kill: ${invalid}: invalid signal specification`);
+  if (!targets.length) return same('kill: usage: kill [-s sigspec | -n signum | -sigspec] pid | jobspec ... or kill -l [sigspec]');
   const lines: OutputLine[] = [];
   const gone: number[] = [];
   for (const target of targets) {
@@ -93,15 +135,13 @@ export function cmdKill(args: string[], state: TerminalState, asRoot: boolean): 
       lines.push({ text: `bash: kill: (${target}) - No such process`, type: 'error' });
     } else if (proc.owner === 'root' && !asRoot) {
       lines.push({ text: `bash: kill: (${target}) - Operation not permitted`, type: 'error' });
-    } else if (!ENDING_SIGNALS.has(signal)) {
+    } else if (HARMLESS.has(signal)) {
       // Signal delivered, the process lives on: nothing to print, nothing to remove.
     } else if (proc.pid === 1) {
       lines.push({ text: '(simulation : init, le premier processus du système, ignore ce signal)', type: 'info' });
     } else if (proc.shell) {
-      // An interactive bash ignores SIGTERM; SIGKILL would close the terminal the learner is typing in.
-      if (signal === '9' || signal === 'kill' || signal === 'sigkill') {
-        lines.push({ text: '(simulation : ce signal fermerait le terminal dans lequel vous tapez, il est ignoré ici)', type: 'info' });
-      }
+      // An interactive bash ignores SIGTERM; other signals would close the terminal the learner is typing in.
+      if (signal !== 15) lines.push({ text: '(simulation : ce signal fermerait le terminal dans lequel vous tapez, il est ignoré ici)', type: 'info' });
     } else {
       gone.push(proc.pid);
     }
@@ -111,21 +151,31 @@ export function cmdKill(args: string[], state: TerminalState, asRoot: boolean): 
 
 /** `killall [-signal] name…` */
 export function cmdKillall(args: string[], state: TerminalState, asRoot: boolean): Signalled {
-  const { signal, targets, invalid } = parseSignal(args);
-  if (invalid !== undefined) return { lines: [{ text: `${invalid}: unknown signal; killall -l lists signals.`, type: 'error' }], newState: state };
-  if (!targets.length) return { lines: [{ text: 'Usage: killall [OPTION]... [--] NAME...', type: 'error' }], newState: state };
+  const same = (text: string, type: OutputLine['type'] = 'error'): Signalled => ({ lines: [{ text, type }], newState: state });
+  // Options of killall that are not signals (`-u user`, `-v`, `-i`…) are not simulated: say so instead of guessing.
+  if (/^-[uveqiwIgro]$/.test(args[0] ?? '') || /^--(?!signal)/.test(args[0] ?? '')) {
+    return same(`(simulation : l'option ${args[0]} de killall n'est pas simulée. Formes reconnues : killall nom, killall -9 nom, killall -s TERM nom)`, 'info');
+  }
+  const { signal, targets, invalid, missingValue } = parseSignal(args);
+  if (invalid !== undefined) return same(`${invalid}: unknown signal; killall -l lists signals.`);
+  if (missingValue !== undefined || !targets.length) return same('Usage: killall [OPTION]... [--] NAME...');
   const lines: OutputLine[] = [];
   const gone: number[] = [];
   for (const name of targets) {
     const matches = processesOf(state).filter((p) => p.name === name);
-    if (!matches.length) {
-      lines.push({ text: `${name}: no process found`, type: 'error' });
-      continue;
-    }
+    let reached = false;
     for (const proc of matches) {
-      if (proc.owner === 'root' && !asRoot) lines.push({ text: `${name}(${proc.pid}): Operation not permitted`, type: 'error' });
-      else if (ENDING_SIGNALS.has(signal) && !proc.shell && proc.pid !== 1) gone.push(proc.pid);
+      if (proc.owner === 'root' && !asRoot) {
+        lines.push({ text: `${name}(${proc.pid}): Operation not permitted`, type: 'error' });
+        continue;
+      }
+      reached = true;
+      if (HARMLESS.has(signal)) continue;
+      if (proc.shell || proc.pid === 1) lines.push({ text: '(simulation : ce signal fermerait le terminal dans lequel vous tapez, il est ignoré ici)', type: 'info' });
+      else gone.push(proc.pid);
     }
+    // As psmisc does: a name it could signal nothing under is "not found", after the refusals.
+    if (!reached) lines.push({ text: `${name}: no process found`, type: 'error' });
   }
   return { lines, newState: without(state, gone) };
 }
@@ -168,16 +218,55 @@ function windowsProcesses(state: TerminalState): WinProcess[] {
   ];
 }
 
-const sameName = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase().replace(/\.exe$/, '');
+/** `node`, `node.exe`, `n*`: PowerShell names accept wildcards. */
+const nameMatches = (name: string, pattern: string): boolean =>
+  new RegExp(`^${pattern.replace(/\.exe$/i, '').replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}$`, 'i').test(name);
 
-/** The processes of `Get-Process`, optionally one name (`Get-Process node`, `-Name node`). */
-export function getProcessRows(state: TerminalState, name?: string): OutputLine[] {
-  const procs = windowsProcesses(state).filter((p) => !name || sameName(p.name, name));
-  if (name && !procs.length) {
-    return [{ text: `Get-Process: Cannot find a process with the name "${name}". Verify the process name and call the cmdlet again.`, type: 'error' }];
+/** What a process cmdlet targets: `-Id 2048,1234`, `-Name node,pwsh`, or names given without parameter. */
+export interface ProcessSelector { ids: string[]; names: string[] }
+
+/** Reads `-Id` / `-Name` (or `/PID`, `/IM` for taskkill) and their comma lists; other switches are skipped. */
+export function processSelector(args: string[], bareIs: 'name' | 'id' | 'ignored' = 'name'): ProcessSelector {
+  const selector: ProcessSelector = { ids: [], names: [] };
+  let into: 'ids' | 'names' | undefined;
+  for (const arg of args) {
+    const key = arg.toLowerCase();
+    if (key === '-id' || key === '/pid') into = 'ids';
+    else if (key === '-name' || key === '-processname' || key === '/im') into = 'names';
+    else if (/^[-/]/.test(arg)) into = undefined;
+    else {
+      const values = arg.split(',').map((v) => v.trim()).filter(Boolean);
+      const list = into ?? (bareIs === 'id' ? 'ids' : bareIs === 'name' ? 'names' : undefined);
+      if (list) selector[list].push(...values);
+      into = undefined;
+    }
   }
+  return selector;
+}
+
+/** The processes of `Get-Process`: all of them, or those of the selector. */
+export function getProcessRows(state: TerminalState, selector: ProcessSelector = { ids: [], names: [] }): OutputLine[] {
+  const all = windowsProcesses(state);
+  const errors: OutputLine[] = [];
+  let procs = all;
+  if (selector.ids.length || selector.names.length) {
+    procs = [];
+    for (const id of selector.ids) {
+      const found = all.filter((p) => String(p.pid) === id);
+      if (!found.length) errors.push({ text: `Get-Process: Cannot find a process with the process identifier ${id}.`, type: 'error' });
+      procs.push(...found);
+    }
+    for (const name of selector.names) {
+      const found = all.filter((p) => nameMatches(p.name, name));
+      // A wildcard that matches nothing is not an error in PowerShell.
+      if (!found.length && !name.includes('*')) errors.push({ text: `Get-Process: Cannot find a process with the name "${name}". Verify the process name and call the cmdlet again.`, type: 'error' });
+      procs.push(...found);
+    }
+  }
+  if (!procs.length) return errors;
   const figures = (p: WinProcess) => (p.name === 'WindowsTerminal' ? '    256      14   4560   8192   120    0.047' : p.name === 'pwsh' ? '     32       4   1024   2048    40    0.003' : '     64       8   2048   4096    80    0.016');
   return [
+    ...errors,
     { text: 'Handles  NPM(K)  PM(K)  WS(K) VM(M)   CPU(s)   Id ProcessName', type: 'output' },
     { text: '-------  ------  -----  ----- -----   ------   -- -----------', type: 'output' },
     ...procs.map((p) => ({ text: `${figures(p)} ${String(p.pid).padStart(4)} ${p.name}`, type: 'output' as const })),
@@ -185,19 +274,31 @@ export function getProcessRows(state: TerminalState, name?: string): OutputLine[
 }
 
 /**
- * `Stop-Process -Id 2048`, `Stop-Process -Name node`, `taskkill /PID 2048`,
- * `taskkill /IM node.exe`. Stop-Process prints nothing on success; taskkill
- * prints its usual sentence.
+ * Stops the processes of a selector. Stop-Process prints nothing on success;
+ * taskkill prints its usual sentence.
  */
+export function stopProcesses(selector: ProcessSelector, state: TerminalState, tool: 'stop-process' | 'taskkill'): Signalled {
+  let next = state;
+  const lines: OutputLine[] = [];
+  for (const target of [...selector.ids, ...selector.names.map((n) => `name:${n}`)]) {
+    const result = stopProcess(target, next, tool);
+    next = result.newState;
+    lines.push(...result.lines);
+  }
+  return { lines, newState: next };
+}
+
+/** One target: a PID, or `name:<name>`. */
 export function stopProcess(target: string, state: TerminalState, tool: 'stop-process' | 'taskkill'): Signalled {
-  const byPid = /^\d+$/.test(target);
-  const matches = windowsProcesses(state).filter((p) => (byPid ? p.pid === Number(target) : sameName(p.name, target)));
+  const byPid = !target.startsWith('name:');
+  const shown = byPid ? target : target.slice(5);
+  const matches = windowsProcesses(state).filter((p) => (byPid ? String(p.pid) === shown : nameMatches(p.name, shown)));
   if (!matches.length) {
     const text = tool === 'taskkill'
-      ? `ERROR: The process "${target}" not found.`
+      ? `ERROR: The process "${shown}" not found.`
       : byPid
-        ? `Stop-Process: Cannot find a process with the process identifier ${target}.`
-        : `Stop-Process: Cannot find a process with the name "${target}". Verify the process name and call the cmdlet again.`;
+        ? `Stop-Process: Cannot find a process with the process identifier ${shown}.`
+        : `Stop-Process: Cannot find a process with the name "${shown}". Verify the process name and call the cmdlet again.`;
     return { lines: [{ text, type: 'error' }], newState: state };
   }
   const lines: OutputLine[] = [];
@@ -207,7 +308,7 @@ export function stopProcess(target: string, state: TerminalState, tool: 'stop-pr
       lines.push({ text: '(simulation : arrêter ce processus fermerait le terminal dans lequel vous tapez, il est conservé ici)', type: 'info' });
     } else {
       gone.push(proc.pid);
-      if (tool === 'taskkill') lines.push({ text: `SUCCESS: The process with PID ${proc.pid} has been terminated.`, type: 'success' });
+      if (tool === 'taskkill') lines.push({ text: `SUCCESS: The process${byPid ? '' : ` "${proc.name}.exe"`} with PID ${proc.pid} has been terminated.`, type: 'success' });
     }
   }
   return { lines, newState: without(state, gone) };

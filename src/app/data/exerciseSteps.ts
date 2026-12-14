@@ -38,6 +38,12 @@ export const homeFileMode = (state: TerminalState, ...segments: string[]): strin
   return node?.type === 'file' ? node.permissions : undefined;
 };
 
+/** The text of the file `~/<segments>`, or undefined without such a file. */
+export const homeFileContent = (state: TerminalState, ...segments: string[]): string | undefined => {
+  const node = nodeAt(state.root, ['home', 'user', ...segments]);
+  return node?.type === 'file' ? node.content : undefined;
+};
+
 /** The owner of `~/<segments>` (file or directory), or undefined when nothing is there. */
 export const homeFileOwner = (state: TerminalState, ...segments: string[]): string | undefined =>
   nodeAt(state.root, ['home', 'user', ...segments])?.owner;

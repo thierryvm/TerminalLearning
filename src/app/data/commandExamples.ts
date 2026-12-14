@@ -261,10 +261,10 @@ export const COMMAND_EXAMPLES: Record<string, CommandExample[]> = {
     { command: 'tasklist', explanation: 'La commande Windows classique, qui fonctionne aussi dans PowerShell.', environments: WIN },
   ],
   kill: [
-    { command: 'kill 1234', explanation: 'Demande au processus n° 1234 de s\'arrêter proprement (signal TERM). Son numéro se trouve avec ps.', environments: UNIX },
-    { command: 'kill -9 1234', explanation: 'Force l\'arrêt immédiat (signal KILL), sans laisser le programme sauvegarder. En dernier recours.', environments: UNIX },
-    { command: 'Stop-Process -Id 1234', explanation: 'Arrête le processus n° 1234. Son numéro se trouve avec Get-Process.', environments: WIN },
-    { command: 'Stop-Process -Name node', explanation: 'Arrête un programme par son nom plutôt que par son numéro.', environments: WIN },
+    { command: 'kill 2048', explanation: 'Demande au processus n° 2048 de s\'arrêter proprement (signal TERM). Son numéro se trouve avec ps. Rien ne s\'affiche quand le signal est parti.', environments: UNIX },
+    { command: 'kill -l', explanation: 'Liste les signaux. Le 9 (KILL) force l\'arrêt immédiat, sans laisser le programme sauvegarder : kill -9 suivi du PID, en dernier recours.', environments: UNIX },
+    { command: 'Get-Process node', explanation: 'Retrouve un programme par son nom, avec son numéro (Id).', environments: WIN },
+    { command: 'Stop-Process -Id 2048', explanation: 'Arrête le processus n° 2048. Par son nom : Stop-Process -Name node.', environments: WIN },
   ],
   top_htop: [
     { command: 'top', explanation: 'Tableau de bord en direct des processus, triés par usage du processeur. q pour quitter.', environments: UNIX },

@@ -21,7 +21,7 @@ import { parseCommandLine, isPlainCommand, isNullDevice } from './commands/shell
 import type { Stage, Fd } from './commands/shellSyntax';
 import { UNIX_DEFAULT_PATH, varsForEnv } from './commands/shellVars';
 import { strftime } from './commands/dateFormat';
-import { cmdKill, cmdKillall, psRows, stopProcess } from './commands/processes';
+import { cmdKill, cmdKillall, processRunning, psRows, stopProcess } from './commands/processes';
 import type { WindowsCmdDeps } from './commands/windows';
 
 // ─── Initial Filesystem ───────────────────────────────────────────────────────
@@ -958,6 +958,10 @@ function transfer(cmd: 'cp' | 'mv', state: TerminalState, args: string[]): Trans
         }
         continue;
       }
+      if (cmd === 'cp' && existing.type === 'file' && writeRefused(state, existing, 'linux')) {
+        lines.push(err(`cannot create regular file '${shown}': Permission denied`));
+        continue;
+      }
       if (existing.type === 'directory' && srcNode.type === 'file') { lines.push(err(`cannot overwrite directory '${shown}' with non-directory`)); continue; }
       if (existing.type === 'file' && srcNode.type === 'directory') { lines.push(err(`cannot overwrite non-directory '${shown}' with directory '${src}'`)); continue; }
       if (existing.type === 'directory' && srcNode.type === 'directory') {
@@ -985,7 +989,8 @@ function transfer(cmd: 'cp' | 'mv', state: TerminalState, args: string[]): Trans
       }
       if (flags.has('v')) lines.push({ text: `renamed '${src}' -> '${shown}'`, type: 'output' });
     } else {
-      parent.children[targetName] = cloneFSNode(srcNode, { n: 0 });
+      // A copy belongs to whoever made it.
+      parent.children[targetName] = giveTo(cloneFSNode(srcNode, { n: 0 }), runningAsRoot ? 'root' : state.user);
       if (flags.has('v')) lines.push({ text: `'${src}' -> '${shown}'`, type: 'output' });
     }
     changed = true;
@@ -1165,21 +1170,37 @@ function cmdWc(state: TerminalState, args: string[]): OutputLine[] {
   return lines;
 }
 
-function cmdChmod(state: TerminalState, args: string[]): { lines: OutputLine[]; newRoot?: DirectoryNode } {
-  if (args.length < 2) return { lines: [{ text: 'chmod: missing operand', type: 'error' }] };
+function cmdChmod(state: TerminalState, rawArgs: string[], env: TerminalEnv): { lines: OutputLine[]; newRoot?: DirectoryNode } {
+  // `-R` (and `-v`, `-c`, `-f`, accepted without their messages) come before the mode; `-x`, `-w`… are modes.
+  const recursive = rawArgs.some((a) => /^-[vcf]*R[vcf]*$/.test(a) || a === '--recursive');
+  const args = rawArgs.filter((a) => !/^-[Rvcf]+$/.test(a) && a !== '--recursive');
+  const usage = (text: string): OutputLine[] => [{ text, type: 'error' }, ...(env === 'macos' ? [] : [{ text: "Try 'chmod --help' for more information.", type: 'error' as const }])];
+  if (args.length === 0) return { lines: usage('chmod: missing operand') };
   const [mode, ...files] = args;
-  if (!applyChmodMode('-rw-r--r--', mode)) return { lines: [{ text: `chmod: invalid mode: '${mode}'`, type: 'error' }] };
+  if (!applyChmodMode('-rw-r--r--', mode)) return { lines: usage(`chmod: invalid mode: '${mode}'`) };
+  if (files.length === 0) return { lines: usage(`chmod: missing operand after '${mode}'`) };
   const newRoot = deepCloneRoot(state.root);
   // Every file gets the mode (`chmod +x documents/*`); a missing one is reported and skipped.
   // A real chmod prints nothing when it succeeds.
   const lines: OutputLine[] = [];
+  const apply = (node: FSNode, shown: string) => {
+    if (recursive && node.type === 'directory') {
+      for (const [name, child] of Object.entries(node.children)) apply(child, `${shown.replace(/\/$/, '')}/${name}`);
+    }
+    // Only the owner (or root) changes the mode of a file.
+    if (ownedByOther(state, node, env)) {
+      lines.push({ text: env === 'macos' ? `chmod: ${shown}: Operation not permitted` : `chmod: changing permissions of '${shown}': Operation not permitted`, type: 'error' });
+      return;
+    }
+    node.permissions = applyChmodMode(node.permissions, mode) ?? node.permissions;
+  };
   for (const filePath of files) {
     const node = getNode(newRoot, resolvePath(state, filePath));
     if (!node) {
-      lines.push({ text: `chmod: cannot access '${filePath}': No such file or directory`, type: 'error' });
+      lines.push({ text: env === 'macos' ? `chmod: ${filePath}: No such file or directory` : `chmod: cannot access '${filePath}': No such file or directory`, type: 'error' });
       continue;
     }
-    node.permissions = applyChmodMode(node.permissions, mode) ?? node.permissions;
+    apply(node, filePath);
   }
   return { lines, newRoot };
 }
@@ -1193,8 +1214,8 @@ function cmdChmod(state: TerminalState, args: string[]): { lines: OutputLine[]; 
  */
 function applyChmodMode(current: string, mode: string): string | null {
   const type = current[0];
-  if (/^[0-7]{3}$/.test(mode)) {
-    const bits = mode.split('').map((d) => {
+  if (/^0?[0-7]{3}$/.test(mode)) {
+    const bits = mode.slice(-3).split('').map((d) => {
       const n = Number(d);
       return (n & 4 ? 'r' : '-') + (n & 2 ? 'w' : '-') + (n & 1 ? 'x' : '-');
     });
@@ -1235,15 +1256,23 @@ const KNOWN_GROUPS = new Set(['root', 'devs', 'www-data', 'staff', 'sudo', 'nogr
  * coreutils 9 (captured on 14 December 2026); macOS uses the BSD wording.
  */
 function cmdChown(tool: 'chown' | 'chgrp', rawArgs: string[], state: TerminalState, env: TerminalEnv): { lines: OutputLine[]; newRoot?: DirectoryNode } {
-  const recursive = rawArgs.some((a) => /^-[a-zA-Z]*R/.test(a) || a === '--recursive');
-  const args = rawArgs.filter((a) => !a.startsWith('-'));
   const bsd = env === 'macos';
   const fail = (text: string): OutputLine => ({ text, type: 'error' });
-  if (!args.length) return { lines: [fail(bsd ? `usage: ${tool} [-R] ${tool === 'chown' ? 'owner[:group]' : 'group'} file ...` : `${tool}: missing operand`)] };
+  const bsdUsage = `usage: ${tool} [-R] ${tool === 'chown' ? 'owner[:group]' : 'group'} file ...`;
+  const usage = (text: string): OutputLine[] => (bsd ? [fail(bsdUsage)] : [fail(text), fail(`Try '${tool} --help' for more information.`)]);
+  const options = rawArgs.filter((a) => /^-[A-Za-z]/.test(a) || a.startsWith('--'));
+  for (const option of options) {
+    if (option === '--recursive') continue;
+    const unknown = option.startsWith('--') ? option : [...option.slice(1)].find((f) => !'Rvcfh'.includes(f));
+    if (unknown) return { lines: usage(option.startsWith('--') ? `${tool}: unrecognized option '${option}'` : `${tool}: invalid option -- '${unknown}'`) };
+  }
+  const recursive = options.some((a) => a === '--recursive' || a.includes('R'));
+  const args = rawArgs.filter((a) => !options.includes(a));
+  if (!args.length) return { lines: usage(`${tool}: missing operand`) };
   const [spec, ...files] = args;
-  if (!files.length) return { lines: [fail(bsd ? `usage: ${tool} [-R] ${tool === 'chown' ? 'owner[:group]' : 'group'} file ...` : `${tool}: missing operand after '${spec}'`)] };
+  if (!files.length) return { lines: usage(`${tool}: missing operand after '${spec}'`) };
 
-  const sep = spec.search(/[:.]/);
+  const sep = spec.indexOf(':');
   const user = tool === 'chgrp' ? '' : sep === -1 ? spec : spec.slice(0, sep);
   const group = tool === 'chgrp' ? spec : sep === -1 ? '' : spec.slice(sep + 1);
   if (user && user !== state.user && !KNOWN_USERS.has(user)) {
@@ -1255,27 +1284,28 @@ function cmdChown(tool: 'chown' | 'chgrp', rawArgs: string[], state: TerminalSta
 
   const newRoot = deepCloneRoot(state.root);
   const lines: OutputLine[] = [];
-  const apply = (node: FSNode): boolean => {
+  // GNU says "ownership" as soon as an owner is named, "group" for `:group` and chgrp.
+  const what = user ? 'ownership' : 'group';
+  const apply = (node: FSNode, shown: string) => {
+    // Like GNU chown -R: what a directory contains first, then the directory, one message per refusal.
+    if (recursive && node.type === 'directory') {
+      for (const [name, child] of Object.entries(node.children)) apply(child, `${shown.replace(/\/$/, '')}/${name}`);
+    }
     const ownerChanges = Boolean(user) && node.owner !== user;
     const groupChanges = Boolean(group) && node.group !== group;
     // Without root: no gift of a file to someone else, and only the owner sets one of their own groups.
     const allowed = runningAsRoot || (!ownerChanges && (!groupChanges || (node.owner === state.user && group === state.user)));
-    if (!allowed) return false;
+    if (!allowed) {
+      lines.push(fail(bsd ? `${tool}: ${shown}: Operation not permitted` : `${tool}: changing ${what} of '${shown}': Operation not permitted`));
+      return;
+    }
     if (user) node.owner = user;
     if (group) node.group = group;
-    if (recursive && node.type === 'directory') {
-      for (const child of Object.values(node.children)) if (!apply(child)) return false;
-    }
-    return true;
   };
   for (const filePath of files) {
     const node = getNode(newRoot, resolvePath(state, filePath));
-    if (!node) {
-      lines.push(fail(bsd ? `${tool}: ${filePath}: No such file or directory` : `${tool}: cannot access '${filePath}': No such file or directory`));
-    } else if (!apply(node)) {
-      const what = tool === 'chown' ? 'ownership' : 'group';
-      lines.push(fail(bsd ? `${tool}: ${filePath}: Operation not permitted` : `${tool}: changing ${what} of '${filePath}': Operation not permitted`));
-    }
+    if (!node) lines.push(fail(bsd ? `${tool}: ${filePath}: No such file or directory` : `${tool}: cannot access '${filePath}': No such file or directory`));
+    else apply(node, filePath);
   }
   return { lines, newRoot };
 }
@@ -1313,7 +1343,8 @@ function cmdSudoRun(args: string[], state: TerminalState, env: TerminalEnv): Com
   const wasRoot = runningAsRoot;
   runningAsRoot = true;
   try {
-    return runLine(state, args.join(' '), env);
+    const result = runLine(state, args.join(' '), env);
+    return result.newState.root === state.root ? result : { ...result, newState: { ...result.newState, root: rootOwnsNew(state.root, result.newState.root) } };
   } finally {
     runningAsRoot = wasRoot;
   }
@@ -1376,7 +1407,7 @@ function cmdTop(state: TerminalState): OutputLine[] {
     { text: 'MiB Mem :   7900.0 total,   4200.0 free,   2400.0 used,   1300.0 buff/cache', type: 'output' },
     { text: '', type: 'output' },
     { text: '  PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND', type: 'output' },
-    { text: ` 1234 ${state.user}      20   0  450000  25000  10000 S   2.3   0.3   0:05.23 node`, type: 'output' },
+    ...(processRunning(state, 'node') ? [{ text: ` 2048 ${state.user}      20   0  450000  25000  10000 S   2.3   0.3   0:05.23 node`, type: 'output' as const }] : []),
     { text: '    1 root      20   0   22000   1500   1000 S   0.0   0.0   0:01.00 systemd', type: 'output' },
     { text: '  100 root      20   0   15000   1000    800 S   0.0   0.0   0:00.50 sshd', type: 'output' },
     { text: '', type: 'info' },
@@ -1550,6 +1581,38 @@ function redirectTarget(state: TerminalState, raw: string, unquoted: string, env
   return { target: words[0] };
 }
 
+/**
+ * The learner may not change the content or the mode of this file: it belongs
+ * to someone else and "others" have no write bit. Root always may. (Simplified
+ * on purpose: the learner's own files stay writable whatever their mode, and
+ * PowerShell, where ownership is an ACL matter, is left alone.)
+ */
+function ownedByOther(state: TerminalState, node: FSNode | null | undefined, env: TerminalEnv): boolean {
+  return Boolean(node) && env !== 'windows' && !runningAsRoot && node!.owner !== state.user;
+}
+const writeRefused = (state: TerminalState, node: FSNode | null | undefined, env: TerminalEnv): boolean =>
+  ownedByOther(state, node, env) && node!.permissions[8] !== 'w';
+
+/** Gives a node (and what it contains) to `owner`: what a copy made by that account looks like. */
+function giveTo(node: FSNode, owner: string): FSNode {
+  node.owner = owner;
+  node.group = owner;
+  if (node.type === 'directory') for (const child of Object.values(node.children)) giveTo(child, owner);
+  return node;
+}
+
+/** What `sudo` created belongs to root: every path of `after` that `before` did not have. */
+function rootOwnsNew(before: DirectoryNode, after: DirectoryNode): DirectoryNode {
+  const mark = (old: FSNode | undefined, node: FSNode): FSNode => {
+    if (!old) return giveTo(node, 'root');
+    if (node.type === 'directory' && old.type === 'directory') {
+      for (const [name, child] of Object.entries(node.children)) node.children[name] = mark(old.children[name], child);
+    }
+    return node;
+  };
+  return mark(before, deepCloneRoot(after)) as DirectoryNode;
+}
+
 /** Checks a redirection target the way the shell opens it: before the command runs. */
 function checkWritable(state: TerminalState, typed: string, env: TerminalEnv, cmdlet?: string): { path: string[] } | { error: OutputLine } {
   const path = resolvePath(state, typed);
@@ -1559,7 +1622,10 @@ function checkWritable(state: TerminalState, typed: string, env: TerminalEnv, cm
   if (!parent || parent.type !== 'directory' || path.length === 0) {
     return { error: openFailure(shown, 'No such file or directory', env, cmdlet) };
   }
-  if (getNode(state.root, path)?.type === 'directory') return { error: openFailure(shown, 'Is a directory', env, cmdlet) };
+  const existing = getNode(state.root, path);
+  if (existing?.type === 'directory') return { error: openFailure(shown, 'Is a directory', env, cmdlet) };
+  // `sudo echo x > f` fails too on a real system: the redirection is opened by the learner's shell, not by root.
+  if (writeRefused(state, existing, env)) return { error: openFailure(shown, 'Permission denied', env, cmdlet) };
   return { path };
 }
 
@@ -2083,22 +2149,24 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
     case 'out-null':
       return same([]);
 
+    case 'kill':
     case 'stop-process':
-    case 'spps':
-      // The processes arrive through the pipe (`Get-Process node | Stop-Process`):
-      // each row of the table ends with the Id and the name. Nothing is printed on success.
-      {
-        let next = state;
-        const lines: OutputLine[] = [];
-        for (const row of input) {
-          const id = row.match(/\s(\d+)\s+\S+$/)?.[1];
-          if (!id) continue;
-          const result = stopProcess(id, next, 'stop-process');
-          next = result.newState;
-          lines.push(...result.lines);
-        }
-        return same(lines, next);
+    case 'spps': {
+      // On Windows `kill` is an alias of Stop-Process; bash's kill does not read its input.
+      if (cmd === 'kill' && env !== 'windows') return runSimple(state, text, env);
+      // The processes arrive through the pipe (`Get-Process node | Stop-Process`). Nothing is printed on success.
+      let next = state;
+      const lines: OutputLine[] = [];
+      for (const row of input) {
+        // A row of Get-Process (six figures, then Id and name) or a bare Id (`| Select-Object -ExpandProperty Id`).
+        const id = row.match(/^\s*(?:\d+\s+){5}[\d.]+\s+(\d+)\s+\S+\s*$/)?.[1] ?? row.match(/^\s*(\d+)\s*$/)?.[1];
+        if (!id) continue;
+        const result = stopProcess(id, next, 'stop-process');
+        next = result.newState;
+        lines.push(...result.lines);
       }
+      return same(lines, next);
+    }
 
     case 'cat':
     case 'get-content':
@@ -2170,7 +2238,7 @@ function runPipeline(state: TerminalState, stages: Stage[], env: TerminalEnv): P
     const isLast = i === stages.length - 1;
     // Every command of a pipeline starts in the caller's directory and variables;
     // only the files written by earlier commands are shared.
-    const base: TerminalState = i === 0 ? state : { ...state, root: s.root, git: s.git };
+    const base: TerminalState = i === 0 ? state : { ...state, root: s.root, git: s.git, ...(s.processes ? { processes: s.processes } : {}) };
     const fds: Record<Fd, Sink> = { 1: isLast ? { kind: 'screen' } : { kind: 'pipe' }, 2: { kind: 'screen' } };
     const files = new Map<string, OpenFile>();
     let openError: OutputLine | undefined;
@@ -2459,9 +2527,9 @@ const CMD_HELP: Record<string, CmdHelp> = {
     synopsis: 'kill PID',
     description: 'Envoie un signal à un processus (par défaut SIGTERM).',
     examples: {
-      linux: ['kill 1234', 'kill -9 1234  (SIGKILL)'],
-      macos: ['kill 1234', 'kill -9 1234'],
-      windows: ['Stop-Process -Id 1234', 'Stop-Process -Name node'],
+      linux: ['kill 2048', 'kill -9 2048  (SIGKILL)'],
+      macos: ['kill 2048', 'kill -9 2048'],
+      windows: ['Stop-Process -Id 2048', 'Stop-Process -Name node'],
     },
   },
   history: {
@@ -2516,8 +2584,8 @@ const CMD_HELP: Record<string, CmdHelp> = {
     synopsis: 'chown [user][:group] fichier...',
     description: 'Change le propriétaire et/ou le groupe d\'un fichier (requiert sudo).',
     examples: {
-      linux: ['sudo chown alice notes.txt', 'sudo chown alice:devs notes.txt', 'sudo chown -R user:user projets/'],
-      macos: ['sudo chown alice notes.txt', 'sudo chown -R user:staff projets/'],
+      linux: ['sudo chown alice documents/notes.txt', 'sudo chown alice:devs documents/notes.txt', 'sudo chown -R user:user projets/'],
+      macos: ['sudo chown alice documents/notes.txt', 'sudo chown -R user:staff projets/'],
     },
   },
   sudo: {
@@ -3094,7 +3162,7 @@ function runSimple(state: TerminalState, trimmed: string, env: TerminalEnv): Com
       return { lines: cmdWc(newState, args), newState };
 
     case 'chmod': {
-      const { lines, newRoot } = cmdChmod(newState, args);
+      const { lines, newRoot } = cmdChmod(newState, args, env);
       if (newRoot) newState = { ...newState, root: newRoot };
       return { lines, newState };
     }
@@ -3151,9 +3219,7 @@ function runSimple(state: TerminalState, trimmed: string, env: TerminalEnv): Com
     case 'kill': {
       // PowerShell's `kill` is an alias of Stop-Process.
       if (env === 'windows') {
-        const target = args.find((a) => !/^[-/]/.test(a));
-        if (!target) return { lines: [{ text: 'Stop-Process: -Id ou -Name requis', type: 'error' }], newState };
-        return stopProcess(target, newState, 'stop-process');
+        return handleWindows('stop-process', args, newState, env, winDeps) ?? { lines: [], newState };
       }
       return cmdKill(args, newState, runningAsRoot);
     }
