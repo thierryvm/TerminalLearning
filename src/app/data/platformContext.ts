@@ -27,6 +27,7 @@
  */
 import { escapeDelimiters } from '@/lib/ai/sanitizer';
 
+import { CAREER_PATHS } from './careerPaths';
 import { curriculum, getTotalLessons } from './curriculum';
 
 const SUPPORTED_ENVS = ['linux', 'macos', 'windows'] as const;
@@ -48,6 +49,18 @@ export function buildPlatformContext(): string {
     })
     .join('\n');
 
+  // Career paths (13-14 Dec 2026): public, static data from careerPaths.ts.
+  // Lets the tutor answer "which modules first for data / support / …?" with
+  // the same order as the /parcours pages. Module numbers refer to the list
+  // above, so each path costs one short line. Which path a learner follows
+  // stays on their device and is NOT sent (no consent change).
+  const pathLines = CAREER_PATHS.map((p) => {
+    const numbers = p.steps
+      .map((step) => curriculum.findIndex((m) => m.id === step.moduleId) + 1)
+      .filter((n) => n > 0);
+    return `  - ${escapeDelimiters(p.title)}: modules ${numbers.join(', ')}`;
+  }).join('\n');
+
   return [
     'Terminal Learning — overview',
     `Total modules: ${curriculum.length}`,
@@ -55,5 +68,7 @@ export function buildPlatformContext(): string {
     `Available environments: ${SUPPORTED_ENVS.join(', ')}`,
     'Modules:',
     moduleLines,
+    'Career paths (page /parcours, same modules in a useful order for each job):',
+    pathLines,
   ].join('\n');
 }

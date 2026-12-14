@@ -22,6 +22,18 @@ import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
 export const STALE_CHUNK_RELOAD_KEY = 'chunk-reload';
 
 /**
+ * Minimum delay between two automatic reloads. The guard used to be strictly
+ * once per session: after a second deploy in the same session (several prod
+ * deploys in one morning), the stale chunk was no longer recovered and React
+ * Router's raw error screen showed. A time window keeps the anti-loop property
+ * (a real CDN outage reloads at most once a minute) without that blind spot.
+ */
+export const STALE_CHUNK_RELOAD_COOLDOWN_MS = 60_000;
+
+/** Set once a reload has been triggered, so later failures wait for it. */
+let reloadPending = false;
+
+/**
  * True when an error looks like a stale-chunk / failed dynamic import.
  * 'text/html' covers the Vercel SPA-rewrite case (index.html served for a
  * missing chunk). Broad on purpose — a false positive only costs one reload.
@@ -30,6 +42,7 @@ export function isStaleChunkError(err: unknown): boolean {
   const msg = String(err instanceof Error ? err.message : err ?? '');
   return (
     msg.includes('Failed to fetch dynamically imported module') ||
+    msg.includes('error loading dynamically imported module') ||
     msg.includes('Importing a module script failed') ||
     msg.includes('is not a valid JavaScript MIME type') ||
     msg.includes('text/html')
@@ -37,21 +50,33 @@ export function isStaleChunkError(err: unknown): boolean {
 }
 
 /**
- * Force a single hard reload to fetch the new build, guarded once per session.
- * Returns true if a reload was triggered (caller should stop / stay pending).
+ * Force a hard reload to fetch the new build, at most once per
+ * STALE_CHUNK_RELOAD_COOLDOWN_MS (stored in sessionStorage). Returns true if a
+ * reload is under way (triggered now or earlier in this page's life), so the
+ * caller should stay pending instead of surfacing an error.
  */
 export function reloadOnceForStaleChunk(): boolean {
-  if (sessionStorage.getItem(STALE_CHUNK_RELOAD_KEY)) return false;
-  sessionStorage.setItem(STALE_CHUNK_RELOAD_KEY, '1');
+  if (reloadPending) return true;
+  const last = Number(sessionStorage.getItem(STALE_CHUNK_RELOAD_KEY));
+  if (Number.isFinite(last) && last > 0 && Date.now() - last < STALE_CHUNK_RELOAD_COOLDOWN_MS) {
+    return false;
+  }
+  sessionStorage.setItem(STALE_CHUNK_RELOAD_KEY, String(Date.now()));
+  reloadPending = true;
   window.location.reload();
   return true;
 }
 
+/** Test-only: forget a pending reload between test cases. */
+export function resetStaleChunkReloadForTests(): void {
+  reloadPending = false;
+}
+
 /**
  * `React.lazy` wrapper that auto-recovers from a stale-chunk failure. On a
- * stale-chunk error it reloads once and returns a never-resolving promise so
+ * stale-chunk error it reloads and returns a never-resolving promise so
  * React stays in its Suspense fallback while the page reloads, instead of
- * throwing to the nearest (React Router default) error boundary.
+ * throwing to the nearest error boundary.
  *
  * The `ComponentType<any>` bound mirrors React's own `lazy` signature — it is
  * required to preserve the wrapped component's prop types through inference
@@ -66,7 +91,9 @@ export function lazyWithRetry<T extends ComponentType<any>>(
     try {
       return await factory();
     } catch (err) {
-      if (isStaleChunkError(err) && reloadOnceForStaleChunk()) {
+      // `reloadPending` also covers an unrelated error thrown while the page
+      // is already reloading: no point showing an error screen for 100 ms.
+      if ((isStaleChunkError(err) || reloadPending) && reloadOnceForStaleChunk()) {
         return new Promise<{ default: T }>(() => {});
       }
       throw err;
