@@ -8,7 +8,6 @@ import type { ComponentType, ReactNode } from 'react';
 import { Story } from '../src/app/components/Story';
 import { Changelog } from '../src/app/components/Changelog';
 import { PrivacyPolicy } from '../src/app/components/PrivacyPolicy';
-import { EnglishLandingContent } from '../src/app/components/EnglishLanding';
 import { PAGE_SEO, careerPathPageSeo, commandPageSeo, type PageSeo } from '../src/app/data/pageSeo';
 import { CAREER_PATHS } from '../src/app/data/careerPaths';
 import { CareerPathContent, CareerPathIndexContent } from '../src/app/components/paths/CareerPathPage';
@@ -30,7 +29,10 @@ export function renderPages(): Array<{ seo: PageSeo; body: string; sitemap?: boo
     seo,
     body: render(seo.path, <Component />),
   }));
-  pages.push({ seo: PAGE_SEO.en, body: render('/en', <EnglishLandingContent />), alternates: true });
+  // /en is the home page itself in English (Landing.tsx, locale "en"): like "/",
+  // it reads the browser (window, storage) as it renders, so only its head is
+  // prerendered and React fills the page.
+  pages.push({ seo: PAGE_SEO.en, body: '', alternates: true });
   pages.push({ seo: PAGE_SEO.reference, body: render(PAGE_SEO.reference.path, <CommandIndexContent />) });
   // One page per command, shown for Linux (the default environment).
   const commands = allCommands.map((cmd) => {

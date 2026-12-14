@@ -5,6 +5,18 @@
 
 ---
 
+## 🌍 14 décembre 2026 — La page anglaise est maintenant le vrai accueil, traduit
+
+*Vitrine · traduction*
+
+**Le défi :** la première version de /en était une page refaite à part, plus pauvre que l'accueil français. Thierry l'a refusée : une autre langue doit traduire la page, pas en changer l'interface.
+
+**La décision :** /en affiche le même composant que l'accueil, avec la même mise en page, la bande-démo et le terminal d'aperçu. Seuls les textes changent, rangés dans un dictionnaire français/anglais. Des tests comparent la structure des deux pages, élément par élément, et échouent si une langue gagne ou perd un bloc.
+
+**L'impact :** un visiteur anglophone voit exactement la vitrine française, en anglais, et le bouton FR/EN ne fait que traduire.
+
+---
+
 ## 🔍 14 décembre 2026 — Comparer deux fichiers : diff, Compare-Object et Where-Object
 
 *Terminal d'entraînement · Phase 5d, lot 1*
