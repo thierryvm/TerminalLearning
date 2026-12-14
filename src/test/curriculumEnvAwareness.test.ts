@@ -688,15 +688,65 @@ describe('curriculum — spot-checks per lesson × env', () => {
     });
   });
 
-  describe('permissions/chown', () => {
-    it('linux: ls -la passes', () => {
-      expect(ex('permissions', 'chown').validate('ls -la', 'linux')).toBe(true);
-      expect(ex('permissions', 'chown').validate('ls -al', 'linux')).toBe(true);
+  describe('permissions/chown (two steps: read the owner, take the file back)', () => {
+    const e = exercise('permissions', 'chown');
+    const last = (env: EnvId, commands: string[]) => trace(e, env, commands).slice(-1)[0];
+    it('linux + macos: ls -l documents then sudo chown', () => {
+      for (const env of ['linux', 'macos'] as const) {
+        expect(play(e, env, ['ls -l documents'])).toBe(1);
+        expect(play(e, env, ['ls -la documents', 'sudo chown user documents/rapport.txt'])).toBe(2);
+        expect(play(e, env, ['cd documents', 'ls -l', 'sudo chown user:user rapport.txt'])).toBe(2);
+        expect(play(e, env, ['ls -l documents/rapport.txt', 'sudo chown -R user documents'])).toBe(2);
+      }
     });
-    it('windows: Get-Acl passes', () => {
-      expect(
-        ex('permissions', 'chown').validate('Get-Acl documents/notes.txt', 'windows')
-      ).toBe(true);
+    it('no dead end: taking the file back first completes both steps', () => {
+      expect(play(e, 'linux', ['sudo chown user documents/rapport.txt'])).toBe(2);
+    });
+    it('a listing without owners, or of another folder, is not an observation', () => {
+      expect(play(e, 'linux', ['ls documents'])).toBe(0);
+      expect(play(e, 'linux', ['ls -l projets'])).toBe(0);
+      expect(play(e, 'linux', ['ls -l nope'])).toBe(0);
+    });
+    it('without sudo the command is refused, and the advice says why', () => {
+      expect(play(e, 'linux', ['ls -l documents', 'chown user documents/rapport.txt'])).toBe(1);
+      expect(last('linux', ['ls -l documents', 'chown user documents/rapport.txt']).text).toMatch(/sudo/);
+      expect(last('macos', ['ls -l documents', 'chown user documents/rapport.txt']).text).toMatch(/sudo/);
+    });
+    it('the other dead ends have their own advice', () => {
+      expect(last('linux', ['ls -l documents', 'sudo chown alice documents/rapport.txt']).text).toMatch(/alice/);
+      expect(last('linux', ['ls -l documents', 'sudo chown bob documents/rapport.txt']).text).toMatch(/échoué/);
+      expect(last('linux', ['ls -l documents', 'sudo chown user documents/notes.txt']).text).toMatch(/toujours `root`/);
+      expect(last('linux', ['ls -l documents', 'rm documents/rapport.txt']).text).toMatch(/Réinitialiser/);
+      // Changing only the group leaves root as the owner.
+      expect(play(e, 'linux', ['ls -l documents', 'sudo chown :user documents/rapport.txt'])).toBe(1);
+    });
+    it('the file really is closed to the learner until it is taken back', () => {
+      const run = (commands: string[]) => {
+        let state = e.setup!.apply(createInitialState(), 'linux');
+        let lines: OutputLine[] = [];
+        for (const command of commands) ({ newState: state, lines } = processCommand(state, command, 'linux'));
+        return lines.map((l) => l.text).join('\n');
+      };
+      expect(run(['echo test >> documents/rapport.txt'])).toBe('bash: documents/rapport.txt: Permission denied');
+      expect(run(['chmod 666 documents/rapport.txt'])).toBe("chmod: changing permissions of 'documents/rapport.txt': Operation not permitted");
+      expect(run(['cp documents/notes.txt documents/rapport.txt'])).toBe("cp: cannot create regular file 'documents/rapport.txt': Permission denied");
+      expect(run(['sudo chown user documents/rapport.txt', 'echo test >> documents/rapport.txt', 'cat documents/rapport.txt'])).toMatch(/test$/);
+    });
+    it('no shortcut: deleting the report and recreating an empty one is not taking it back', () => {
+      expect(play(e, 'linux', ['rm documents/rapport.txt', 'touch documents/rapport.txt'])).toBe(0);
+      expect(last('linux', ['ls -l documents', 'rm documents/rapport.txt', 'touch documents/rapport.txt']).text).toMatch(/nouveau fichier vide/);
+      expect(play(e, 'linux', ['cp documents/notes.txt documents/rapport.txt'])).toBe(0);
+    });
+    it('no dead end before the first step either: a missing report is said', () => {
+      expect(last('linux', ['rm documents/rapport.txt', 'ls -l documents']).text).toMatch(/Réinitialiser/);
+      // Moved away: its listing still shows the owner, and the next step says where the file is expected.
+      expect(last('linux', ['mv documents/rapport.txt .', 'ls -la', 'sudo chown user rapport.txt']).text).toMatch(/Réinitialiser/);
+    });
+    it('windows: Get-ChildItem then Get-Acl', () => {
+      expect(play(e, 'windows', ['Get-ChildItem documents'])).toBe(1);
+      expect(play(e, 'windows', ['Get-ChildItem documents', 'Get-Acl documents/notes.txt'])).toBe(2);
+      expect(play(e, 'windows', ['Get-Acl documents/notes.txt'])).toBe(2);
+      expect(play(e, 'windows', ['Get-ChildItem documents', 'whoami'])).toBe(1);
     });
   });
 
@@ -807,7 +857,7 @@ describe('curriculum — spot-checks per lesson × env', () => {
     });
     it('a signal that stops nothing does not pass, and the advice names the real problem', () => {
       const last = (env: EnvId, commands: string[]) => trace(e, env, commands).slice(-1)[0];
-      for (const cmd of ['kill -0 2048', 'kill -l 2048', 'kill -STOP 2048', 'kill -9 2048 1234']) {
+      for (const cmd of ['kill -0 2048', 'kill -l 2048', 'kill -STOP 2048']) {
         expect(play(e, 'linux', ['ps', cmd])).toBe(1);
         expect(last('linux', ['ps', cmd]).text).toMatch(/Vous visez bien/);
       }

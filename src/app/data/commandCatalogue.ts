@@ -788,8 +788,8 @@ const baseCatalogue: BaseCategory[] = [
         variants: [
           { environment: 'linux', command: 'kill PID' },
           { environment: 'macos', command: 'kill PID' },
-          { environment: 'windows', command: 'taskkill /PID 1234', shell: 'CMD' },
-          { environment: 'windows', command: 'Stop-Process -Id 1234', shell: 'PowerShell' },
+          { environment: 'windows', command: 'taskkill /PID 2048', shell: 'CMD' },
+          { environment: 'windows', command: 'Stop-Process -Id 2048', shell: 'PowerShell' },
         ],
         compatibility: ['linux', 'macos', 'windows'],
         syntax: 'kill [signal] PID',
