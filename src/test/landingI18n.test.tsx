@@ -26,12 +26,6 @@ vi.mock('../app/context/AuthContext', () => ({
   useAuth: () => ({ user: null, session: null, loading: false, initialized: true, signOut: vi.fn() }),
 }));
 
-// The hero terminal types its demo on timers: two renders taken at different
-// moments of that animation differ in structure. The structure test asks for
-// reduced motion, which shows the finished, static demo in both languages.
-const motion = vi.hoisted(() => ({ reduced: false }));
-vi.mock('../app/hooks/useReducedMotion', () => ({ useReducedMotion: () => motion.reduced }));
-
 const ROOT = resolve(__dirname, '../../');
 const shell = readFileSync(join(ROOT, 'index.html'), 'utf-8');
 const LOCALES: Locale[] = ['fr', 'en'];
@@ -66,7 +60,6 @@ function shape(value: unknown): unknown {
 
 describe('Home page in two languages', () => {
   it('has the same structure in French and in English', async () => {
-    motion.reduced = true;
     const pages = [];
     for (const locale of LOCALES) {
       const { container } = renderLanding(locale);
@@ -75,7 +68,6 @@ describe('Home page in two languages', () => {
       cleanup();
     }
     expect(pages[0].length).toBeGreaterThan(5000); // the whole page, showreel included
-    motion.reduced = false;
     expect(pages[1]).toBe(pages[0]);
   });
 
