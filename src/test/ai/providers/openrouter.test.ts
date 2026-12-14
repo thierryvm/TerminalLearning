@@ -117,10 +117,13 @@ describe('chat — request shape', () => {
     const body = JSON.parse(init.body as string) as {
       model: string;
       stream: boolean;
+      max_tokens: number;
       messages: Array<{ role: string; content: string }>;
     };
     expect(body.model).toBe('m');
     expect(body.stream).toBe(true);
+    // Cost cap: the learner pays for every output token with their own key.
+    expect(body.max_tokens).toBe(1024);
     expect(body.messages).toEqual([
       { role: 'system', content: 'SYS' },
       { role: 'user', content: 'q1' },

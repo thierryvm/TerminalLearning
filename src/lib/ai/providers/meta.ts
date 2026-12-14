@@ -36,11 +36,11 @@ export const PROVIDER_PREFIX_HINT: Readonly<Record<Provider, string>> = {
 
 export const PROVIDER_QUICK_HELP: Readonly<Record<Provider, string>> = {
   openrouter:
-    '🔄 Hub multi-providers — modèles `:free` gratuits (Llama 3.3 70B par défaut, GPT-OSS 20B…). Recommandé pour débuter.',
+    '🔄 Une seule clé pour de nombreux modèles. Attention au coût : selon le modèle utilisé (son nom est affiché en haut du panneau), chaque échange peut être débité de ton crédit OpenRouter.',
   anthropic:
-    '🧠 Claude (Anthropic) — raisonnement haute qualité, excellent en code. Crédit Anthropic requis.',
+    '🧠 Claude (Anthropic) — raisonnement de haute qualité, excellent en code. Payant : crédit Anthropic requis.',
   openai:
     '⚠️ OpenAI direct refuse les requêtes navigateur (CORS). Préfère OpenRouter pour accéder à GPT-4o-mini & co.',
   gemini:
-    '✨ Gemini (Google) — quota gratuit généreux (Gemini 2.0 Flash). Crédit Google AI Studio requis.',
+    '✨ Gemini (Google) — une clé Google AI Studio suffit. Google propose un quota gratuit limité ; au-delà, l\'usage est payant.',
 };

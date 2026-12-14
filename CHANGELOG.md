@@ -17,6 +17,18 @@
 
 ---
 
+## 💶 14 décembre 2026 — Le tuteur IA ne coûte plus plus cher que prévu
+
+*Tuteur IA · audit de décembre, lot 3*
+
+**Le défi :** le tuteur fonctionne avec la clé de l'élève, donc chaque mot lui est facturé. L'audit a trouvé un texte qui annonçait un modèle gratuit alors que le modèle par défaut est payant, des réponses sans plafond de longueur, et tout l'historique renvoyé à chaque question. Le bouton « Oui, juste cette fois » passait en réalité toute la session en mode direct.
+
+**La décision :** les réponses sont plafonnées chez tous les fournisseurs, seuls les derniers échanges accompagnent une question, et « juste cette fois » donne une seule réponse directe avant de revenir aux questions guidées. Les textes d'aide disent la vérité sur le coût. OpenAI quitte le sélecteur, car ses serveurs refusent les appels faits depuis un navigateur. Les images ne sont jamais affichées dans les messages.
+
+**L'impact :** une longue conversation ne fait plus grimper la facture à chaque question, et l'élève sait à quoi s'attendre avant de coller sa clé.
+
+---
+
 ## 🌍 14 décembre 2026 — La page anglaise est maintenant le vrai accueil, traduit
 
 *Vitrine · traduction*
