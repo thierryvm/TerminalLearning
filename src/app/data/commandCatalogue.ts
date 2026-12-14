@@ -355,6 +355,24 @@ const baseCatalogue: BaseCategory[] = [
         ],
       },
       {
+        id: 'diff',
+        name: 'diff',
+        category: 'search',
+        level: 2,
+        recommendedFor: ['linux', 'macos'],
+        variants: [
+          { environment: 'windows', command: 'Compare-Object (Get-Content a.txt) (Get-Content b.txt)', shell: 'PowerShell' },
+        ],
+        compatibility: ['linux', 'macos', 'windows'],
+        syntax: 'diff [options] fichier1 fichier2',
+        summary: 'Comparer deux fichiers ligne par ligne',
+        commonErrors: [
+          "Lire 2d1 comme une erreur : c'est une consigne. 2d1 veut dire « supprimer la ligne 2 du premier fichier pour obtenir le second » ; < montre une ligne du premier fichier, > une ligne du second.",
+          "Croire que diff a échoué parce que le code de sortie vaut 1 : 0 = identiques, 1 = différents, 2 = vrai problème (fichier introuvable, option inconnue).",
+          "Écrire Compare-Object a.txt b.txt dans PowerShell : il compare alors les deux noms, pas le contenu. Écrire Compare-Object (Get-Content a.txt) (Get-Content b.txt).",
+        ],
+      },
+      {
         id: 'wc',
         name: 'wc',
         category: 'search',
@@ -1441,6 +1459,11 @@ const OFFICIAL_DOCS: Record<string, OfficialDoc[]> = {
   rmdir: [
     { label: 'man7.org (Linux)', url: `${M1}rmdir.1.html` },
     { label: 'Microsoft Learn — Remove-Item (Windows)', url: `${PS}microsoft.powershell.management/remove-item` },
+  ],
+  diff: [
+    { label: 'man7.org (Linux)', url: `${M1}diff.1.html` },
+    { label: 'Microsoft Learn — Compare-Object (Windows)', url: `${PS}microsoft.powershell.utility/compare-object` },
+    { label: 'Microsoft Learn — Where-Object (Windows)', url: `${PS}microsoft.powershell.core/where-object` },
   ],
   wc: [{ label: 'man7.org (Linux)', url: `${M1}wc.1.html` }],
   sort: [

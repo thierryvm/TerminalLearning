@@ -5,6 +5,18 @@
 
 ---
 
+## 🔍 14 décembre 2026 — Comparer deux fichiers : diff, Compare-Object et Where-Object
+
+*Terminal d'entraînement · Phase 5d, lot 1*
+
+**Le défi :** comparer deux versions d'un fichier, ou garder seulement les lignes utiles d'un fichier, sont des gestes de tous les jours en data, en support ou en administration. Le terminal ne savait faire ni l'un ni l'autre.
+
+**La décision :** `diff` reprend l'algorithme de GNU diffutils 3.10 et donne le même résultat que le vrai sur 4 500 comparaisons tirées au hasard (format normal, `-q`, `-s`, `-i`, `-b`, `-w`, codes de sortie 0/1/2). Sous Windows, `Compare-Object` (et ses alias `compare` et `diff`) reprend la logique de PowerShell 7.7, vérifiée sur 400 cas, et `Where-Object` filtre les lignes (`-match`, `-like`, `-eq`, `-gt`, `$_.Length`…). Ce qui n'est pas simulé (`diff -u`, les objets de `Get-ChildItem`, les conditions `-and`/`-or`) le dit clairement au lieu d'inventer un résultat.
+
+**L'impact :** la Référence passe de 81 à 82 commandes, et la future leçon « Trier, compter, découper » a ses outils.
+
+---
+
 ## 🧭 14 décembre 2026 — Le tuteur IA connaît les parcours métier
 
 *Tuteur IA · parcours par métier*

@@ -125,6 +125,12 @@ export const COMMAND_EXAMPLES: Record<string, CommandExample[]> = {
     { command: 'echo "a b c" | xargs -n 1 echo', explanation: '-n 1 lance la commande une fois par argument : trois echo, trois lignes.', environments: UNIX },
     { command: 'Get-ChildItem -Recurse -Filter *.md | ForEach-Object { Get-Content $_ }', explanation: 'PowerShell n\'a pas besoin de xargs : le pipe transmet des objets, et ForEach-Object lance une commande pour chacun ($_).', environments: WIN },
   ],
+  diff: [
+    { command: 'cp documents/notes.txt copie.txt; echo "4. Relire" >> copie.txt; diff documents/notes.txt copie.txt', explanation: 'On copie le fichier, on ajoute une ligne à la copie, puis on compare. 6a7 se lit « après la ligne 6 du premier, ajouter la ligne 7 du second » ; > montre la ligne en plus.', environments: UNIX },
+    { command: 'diff -q .bashrc .zshrc', explanation: '-q dit seulement si les fichiers diffèrent, sans détailler. Pratique dans un script, avec le code de sortie : 0 identiques, 1 différents.', environments: UNIX },
+    { command: 'Copy-Item documents\\notes.txt copie.txt; Add-Content copie.txt "4. Relire"; Compare-Object (Get-Content documents\\notes.txt) (Get-Content copie.txt)', explanation: 'PowerShell compare deux listes de lignes : => marque une ligne présente seulement dans la seconde (DifferenceObject), <= une ligne seulement dans la première. Sans Get-Content, Compare-Object comparerait les noms des fichiers.', environments: WIN },
+    { command: "Get-Content documents\\notes.txt | Where-Object { $_ -match 'commandes' }", explanation: 'Where-Object garde les lignes qui remplissent la condition : $_ est la ligne en cours, -match teste une expression régulière (comme grep).', environments: WIN },
+  ],
   wc: [
     { command: 'wc documents/notes.txt', explanation: 'Compte les lignes, les mots et les octets du fichier, dans cet ordre.', environments: UNIX },
     { command: 'wc -l documents/notes.txt', explanation: '-l ne compte que les lignes.', environments: UNIX },
