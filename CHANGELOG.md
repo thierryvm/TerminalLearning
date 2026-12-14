@@ -5,6 +5,18 @@
 
 ---
 
+## 🧭 14 décembre 2026 — Le tuteur IA connaît les parcours métier
+
+*Tuteur IA · parcours par métier*
+
+**Le défi :** demander au tuteur « par quoi commencer pour la data ? » donnait une réponse générale, sans rapport avec les pages Parcours du site.
+
+**La décision :** le contexte public que reçoit le tuteur liste maintenant les 7 parcours et l'ordre de leurs modules, le même que sur `/parcours`. Le parcours que tu suis reste sur ton appareil : il n'est pas envoyé au fournisseur d'IA, et rien ne change côté consentement.
+
+**L'impact :** environ 150 tokens de plus par question, sur ta propre clé. Audit de sécurité IA : aucun point bloquant.
+
+---
+
 ## 🤖 14 décembre 2026 — `ai-help careers` parle les sept métiers
 
 *Module IA · parcours par métier*

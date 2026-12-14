@@ -13,6 +13,7 @@ import { describe, expect, it } from 'vitest';
 
 import { buildPlatformContext } from '@/app/data/platformContext';
 import { curriculum, getTotalLessons } from '@/app/data/curriculum';
+import { CAREER_PATHS } from '@/app/data/careerPaths';
 
 describe('buildPlatformContext — shape', () => {
   it('starts with the deterministic header', () => {
@@ -110,5 +111,19 @@ describe('buildPlatformContext — delimiter-injection defense (THI-148 C1)', ()
     const out = buildPlatformContext();
     expect(out).not.toMatch(/<\/?user_question>/i);
     expect(out).not.toMatch(/<\/?lesson_context>/i);
+  });
+});
+
+describe('buildPlatformContext — career paths', () => {
+  it('lists every career path with its modules in path order', () => {
+    const out = buildPlatformContext();
+    const pathLines = out.split('\n').filter((l) => l.startsWith('  - '));
+    expect(pathLines).toHaveLength(CAREER_PATHS.length);
+    CAREER_PATHS.forEach((path, i) => {
+      const numbers = path.steps.map((s) => curriculum.findIndex((m) => m.id === s.moduleId) + 1);
+      expect(numbers.every((n) => n > 0)).toBe(true);
+      expect(pathLines[i]).toBe(`  - ${path.title}: modules ${numbers.join(', ')}`);
+    });
+    expect(out).toContain('page /parcours');
   });
 });
