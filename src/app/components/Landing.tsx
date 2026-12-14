@@ -8,6 +8,7 @@ import {
   Compass, Monitor, LogIn, Share2, Check, Download, ArrowUp, GraduationCap,
 } from 'lucide-react';
 import { usePWAInstall } from '../hooks/usePWAInstall';
+import { useLandingAlternates } from '../hooks/useLandingAlternates';
 import { TerminalPreview } from './landing/TerminalPreview';
 import { useAuth } from '../context/AuthContext';
 import { useProgress } from '../context/ProgressContext';
@@ -53,6 +54,8 @@ export function Landing() {
   const [showPWAModal, setShowPWAModal] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
+
+  useLandingAlternates();
 
   useEffect(() => {
     const onScroll = () => setShowScrollTop(window.scrollY > 600);
@@ -144,6 +147,11 @@ export function Landing() {
             >
               <Github size={18} aria-hidden="true" />
             </a>
+          </Button>
+          <Button asChild variant="nav-link" size="link-inline" className="text-sm font-mono min-h-11 min-w-11 justify-center sm:min-h-0 sm:min-w-0 sm:h-auto">
+            <Link to="/en" hrefLang="en" lang="en" aria-label="English version">
+              EN
+            </Link>
           </Button>
           {user ? (
             <Suspense fallback={null}>
@@ -510,16 +518,14 @@ export function Landing() {
                 </li>
               ))}
             </ul>
-            <a
-              href="https://github.com/thierryvm/TerminalLearning/issues/new?title=Demande%20d%27espace%20enseignant"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 min-h-11 text-sm text-blue-400 hover:text-blue-300 underline underline-offset-2 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
-            >
-              Demander un espace enseignant
-              <span className="sr-only"> (sur GitHub, nouvel onglet)</span>
-              <ChevronRight size={14} aria-hidden="true" />
-            </a>
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+              <Button variant="emerald-nav" size="nav-pill" onClick={() => navigate('/app')} className="gap-1.5 self-start">
+                Essayer avec ta classe <ChevronRight size={14} aria-hidden="true" />
+              </Button>
+              <p className="text-[var(--github-text-secondary)] text-sm">
+                Les espaces enseignants et établissements sont en préparation : ils seront annoncés ici et dans le changelog.
+              </p>
+            </div>
           </div>
         </FadeIn>
       </section>
@@ -707,6 +713,9 @@ export function Landing() {
             <Button variant="nav-link" size="footer-link" onClick={() => navigate('/changelog')}>Changelog</Button>
             <Button variant="nav-link" size="footer-link" onClick={() => navigate('/story')}>Notre histoire</Button>
             <Button variant="nav-link" size="footer-link" onClick={() => navigate('/privacy')}>Confidentialité</Button>
+            <Button asChild variant="nav-link" size="footer-link">
+              <Link to="/en" hrefLang="en" lang="en">English</Link>
+            </Button>
           </nav>
           <p className="text-[var(--github-text-secondary)] text-xs flex items-center gap-1">
             Fait avec <Heart size={10} className="text-pink-400" aria-hidden="true" /><span className="sr-only">amour</span> en Belgique

@@ -17,7 +17,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'fs';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { createServer } from 'vite';
-import { withHead, withBody, withSitemapUrls } from './prerender-html.mjs';
+import { withHead, withBody, withSitemapUrls, withAlternates } from './prerender-html.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = resolve(root, 'dist');
@@ -39,8 +39,9 @@ async function main() {
   try {
     const { renderPages } = await vite.ssrLoadModule('/scripts/prerender-entry.tsx');
     const extraSitemap = [];
-    for (const { seo, body, sitemap } of renderPages()) {
-      const html = withBody(withHead(shell, seo), body);
+    for (const { seo, body, sitemap, alternates } of renderPages()) {
+      const head = withHead(shell, seo);
+      const html = withBody(alternates ? withAlternates(head) : head, body);
       const out = resolve(dist, `.${seo.path}`, 'index.html');
       mkdirSync(dirname(out), { recursive: true });
       writeFileSync(out, html);
