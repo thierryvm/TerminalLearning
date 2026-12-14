@@ -5,6 +5,30 @@
 
 ---
 
+## 🧭 14 décembre 2026 — Le tuteur IA connaît les parcours métier
+
+*Tuteur IA · parcours par métier*
+
+**Le défi :** demander au tuteur « par quoi commencer pour la data ? » donnait une réponse générale, sans rapport avec les pages Parcours du site.
+
+**La décision :** le contexte public que reçoit le tuteur liste maintenant les 7 parcours et l'ordre de leurs modules, le même que sur `/parcours`. Le parcours que tu suis reste sur ton appareil : il n'est pas envoyé au fournisseur d'IA, et rien ne change côté consentement.
+
+**L'impact :** environ 150 tokens de plus par question, sur ta propre clé. Audit de sécurité IA : aucun point bloquant.
+
+---
+
+## 🔄 14 décembre 2026 — Plus d'écran d'erreur anglais après une mise à jour du site
+
+*Fiabilité · déploiement*
+
+**Le défi :** après un déploiement, un onglet resté ouvert sur l'accueil affichait parfois « Unexpected Application Error! Cannot read properties of undefined (reading 'UserMenu') ». Plus il y avait de mises à jour dans la journée, plus c'était fréquent. Le garde-fou de rechargement bloquait l'erreur au mauvais endroit : Vite rendait alors un module vide au lieu d'une erreur, et le rechargement automatique ne servait qu'une fois par session.
+
+**La décision :** la vraie erreur remonte maintenant jusqu'au code qui recharge la page, et ce rechargement peut se refaire une fois par minute au lieu d'une fois par session. Toutes les pages partagent un écran d'erreur en français, avec un bouton « Recharger la page » et un lien vers l'accueil. Les erreurs réelles partent vers le suivi des erreurs.
+
+**L'impact :** un fichier périmé recharge la page tout seul, et l'écran brut pour développeurs ne s'affiche plus.
+
+---
+
 ## 🎬 14 décembre 2026 — L'accueil montre l'application en action
 
 *Accueil · motion design · accessibilité*
