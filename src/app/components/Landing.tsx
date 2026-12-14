@@ -30,6 +30,11 @@ import { useEnvironment, ENV_META, type SelectedEnvironment } from '../context/E
 import { TOTAL_LESSONS, TOTAL_COMMANDS, SUPPORTERS, MODULE_ICONS } from '../data/landingContent';
 import { LocaleProvider, type Locale } from '../i18n/locale';
 import { localizePath } from '../i18n/paths';
+import { localizeCareerPath } from '../i18n/careerPaths';
+import { useCareerPath } from '../lib/careerPathChoice';
+
+const careerLinkClass =
+  'inline-flex items-center min-h-11 text-emerald-400 hover:text-emerald-300 underline underline-offset-2 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--github-bg)]';
 import { LANDING_COPY, getLandingContent } from '../i18n/landing';
 import { usePageSEO } from '../hooks/useLessonSEO';
 import { PAGE_SEO } from '../data/pageSeo';
@@ -59,6 +64,7 @@ export function EnglishLanding() {
 /** Landing page — public entry point at "/" ("/en" in English) */
 export function Landing({ locale = 'fr' }: { locale?: Locale }) {
   const t = LANDING_COPY[locale];
+  const followedPath = useCareerPath();
   const {
     FEATURES, ROADMAP_AVAILABLE, ROADMAP_IN_PROGRESS, ROADMAP_PLANNED,
     TRUST_BADGES, LEVEL_BADGE, STATS, ENV_LEVELS, MODULE_PREVIEWS, FOR_TEACHERS,
@@ -488,14 +494,24 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
           <p className="mt-8 text-center text-[var(--github-text-secondary)] text-sm">
             {t.modules.included(MODULE_PREVIEWS.length)}
           </p>
-          <p className="mt-2 text-center text-sm">
-            <Link
-              to={localizePath('/parcours', locale)}
-              className="inline-flex items-center min-h-11 text-emerald-400 hover:text-emerald-300 underline underline-offset-2 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--github-bg)]"
-            >
-              {t.modules.careerLink}
-            </Link>
-          </p>
+          {followedPath ? (
+            <p className="mt-2 text-center text-sm text-[var(--github-text-secondary)]">
+              {t.modules.careerFollowing}{' '}
+              <Link to={localizePath(`/parcours/${followedPath.slug}`, locale)} className={careerLinkClass}>
+                {localizeCareerPath(followedPath, locale).title}
+              </Link>
+              {' · '}
+              <Link to={localizePath('/parcours', locale)} className={careerLinkClass}>
+                {t.modules.careerOthers}
+              </Link>
+            </p>
+          ) : (
+            <p className="mt-2 text-center text-sm">
+              <Link to={localizePath('/parcours', locale)} className={careerLinkClass}>
+                {t.modules.careerLink}
+              </Link>
+            </p>
+          )}
         </FadeIn>
       </section>
 
