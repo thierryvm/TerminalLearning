@@ -36,12 +36,15 @@ export function withHead(html, { title, description, path, lang }) {
   return out;
 }
 
-/** hreflang links between the French home page and the English one. */
-export function withAlternates(html) {
+/**
+ * hreflang links between a French page and its English twin under /en
+ * (the home page by default). Both pages carry the same three links.
+ */
+export function withAlternates(html, frPath = '/') {
   const links = [
-    ['fr', '/'],
-    ['en', '/en'],
-    ['x-default', '/'],
+    ['fr', frPath],
+    ['en', frPath === '/' ? '/en' : `/en${frPath}`],
+    ['x-default', frPath],
   ]
     .map(([lang, p]) => `<link rel="alternate" hreflang="${lang}" href="${BASE}${p}" />`)
     .join('\n    ');

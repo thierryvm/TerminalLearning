@@ -4,10 +4,13 @@
   "rewrites": [
     { "source": "/en", "destination": "/en/index.html" },
     { "source": "/story", "destination": "/story/index.html" },
+    { "source": "/en/story", "destination": "/en/story/index.html" },
     { "source": "/changelog", "destination": "/changelog/index.html" },
     { "source": "/privacy", "destination": "/privacy/index.html" },
+    { "source": "/en/privacy", "destination": "/en/privacy/index.html" },
     { "source": "/app/reference", "destination": "/app/reference/index.html" },
     { "source": "/parcours", "destination": "/parcours/index.html" },
+    { "source": "/en/parcours", "destination": "/en/parcours/index.html" },
     { "source": "/((?!api|assets|manifest|favicon).*)", "destination": "/index.html" }
   ],
   "headers": [

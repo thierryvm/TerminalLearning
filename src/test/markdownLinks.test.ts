@@ -66,6 +66,7 @@ describe('Narrative markdown internal links', () => {
   const NARRATIVE_FILES = [
     resolve(ROOT, 'CHANGELOG.md'),
     resolve(ROOT, 'STORY.md'),
+    resolve(ROOT, 'STORY.en.md'),
   ];
 
   for (const file of NARRATIVE_FILES) {

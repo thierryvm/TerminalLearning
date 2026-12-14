@@ -29,6 +29,7 @@ const Showreel = lazyWithRetry(() => import('./landing/Showreel').then((m) => ({
 import { useEnvironment, ENV_META, type SelectedEnvironment } from '../context/EnvironmentContext';
 import { TOTAL_LESSONS, TOTAL_COMMANDS, SUPPORTERS, MODULE_ICONS } from '../data/landingContent';
 import { LocaleProvider, type Locale } from '../i18n/locale';
+import { localizePath } from '../i18n/paths';
 import { LANDING_COPY, getLandingContent } from '../i18n/landing';
 import { usePageSEO } from '../hooks/useLessonSEO';
 import { PAGE_SEO } from '../data/pageSeo';
@@ -45,11 +46,8 @@ function EnvIcon({ envId, size = 14 }: { envId: SelectedEnvironment; size?: numb
 
 /** Head tags of the English home page (the French ones are in index.html). */
 function EnglishHead() {
+  // The language of the document belongs to EnglishRoutes, the parent of every /en page.
   usePageSEO(PAGE_SEO.en);
-  useEffect(() => {
-    document.documentElement.lang = 'en';
-    return () => { document.documentElement.lang = 'fr'; };
-  }, []);
   return null;
 }
 
@@ -492,7 +490,7 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
           </p>
           <p className="mt-2 text-center text-sm">
             <Link
-              to="/parcours"
+              to={localizePath('/parcours', locale)}
               className="inline-flex items-center min-h-11 text-emerald-400 hover:text-emerald-300 underline underline-offset-2 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--github-bg)]"
             >
               {t.modules.careerLink}
@@ -742,7 +740,7 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
             className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-[var(--github-text-secondary)]"
           >
             <Button variant="nav-link" size="footer-link" onClick={() => navigate('/app')}>{t.footer.app}</Button>
-            <Button asChild variant="nav-link" size="footer-link"><Link to="/parcours">{t.footer.paths}</Link></Button>
+            <Button asChild variant="nav-link" size="footer-link"><Link to={localizePath('/parcours', locale)}>{t.footer.paths}</Link></Button>
             <a
               href="https://github.com/thierryvm/TerminalLearning"
               target="_blank"
@@ -752,8 +750,8 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
               GitHub
             </a>
             <Button variant="nav-link" size="footer-link" onClick={() => navigate('/changelog')}>Changelog</Button>
-            <Button variant="nav-link" size="footer-link" onClick={() => navigate('/story')}>{t.footer.story}</Button>
-            <Button variant="nav-link" size="footer-link" onClick={() => navigate('/privacy')}>{t.footer.privacy}</Button>
+            <Button variant="nav-link" size="footer-link" onClick={() => navigate(localizePath('/story', locale))}>{t.footer.story}</Button>
+            <Button variant="nav-link" size="footer-link" onClick={() => navigate(localizePath('/privacy', locale))}>{t.footer.privacy}</Button>
             <Button asChild variant="nav-link" size="footer-link">
               <Link to={t.footer.switchTo.to} hrefLang={t.footer.switchTo.lang} lang={t.footer.switchTo.lang}>{t.footer.switchTo.label}</Link>
             </Button>
