@@ -90,7 +90,6 @@ export function NotFound() {
     <div
       lang={locale}
       className="min-h-dvh bg-[var(--github-bg)] text-[var(--github-text-primary)] flex flex-col items-center justify-center p-6 relative overflow-hidden"
-      style={{ fontFamily: 'Inter, sans-serif' }}
     >
       {/* Background glow — top center */}
       <div className="absolute inset-0 flex items-start justify-center pointer-events-none" aria-hidden="true">
