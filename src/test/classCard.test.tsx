@@ -13,7 +13,16 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { MemoryRouter } from 'react-router';
 import { ClassCard, type ClassCardData } from '../app/components/teacher/ClassCard';
+
+function renderCard(data: ClassCardData) {
+  return render(
+    <MemoryRouter>
+      <ClassCard data={data} />
+    </MemoryRouter>,
+  );
+}
 
 const baseClass: ClassCardData = {
   id: 'class-1',
@@ -40,33 +49,33 @@ afterEach(() => {
 
 describe('ClassCard — display', () => {
   it('renders class name', () => {
-    render(<ClassCard data={baseClass} />);
+    renderCard(baseClass);
     expect(screen.getByText('Bash 101 — Promotion 2026')).toBeInTheDocument();
   });
 
   it('renders invitation code', () => {
-    render(<ClassCard data={baseClass} />);
+    renderCard(baseClass);
     expect(screen.getByText('a1b2c3d4e5f6')).toBeInTheDocument();
   });
 
   it('renders enrollment count with plural label', () => {
-    render(<ClassCard data={baseClass} />);
+    renderCard(baseClass);
     // baseClass has 5 enrollments → plural
     expect(screen.getByLabelText(/5 élèves inscrits/i)).toBeInTheDocument();
   });
 
   it('renders enrollment count with singular label', () => {
-    render(<ClassCard data={{ ...baseClass, enrollment_count: 1 }} />);
+    renderCard({ ...baseClass, enrollment_count: 1 });
     expect(screen.getByLabelText('1 élève inscrit')).toBeInTheDocument();
   });
 
   it('renders enrollment count of 0 with singular label', () => {
-    render(<ClassCard data={{ ...baseClass, enrollment_count: 0 }} />);
+    renderCard({ ...baseClass, enrollment_count: 0 });
     expect(screen.getByLabelText('0 élève inscrit')).toBeInTheDocument();
   });
 
   it('renders creation date formatted FR', () => {
-    render(<ClassCard data={baseClass} />);
+    renderCard(baseClass);
     // toLocaleDateString('fr-FR') format varies by environment, but the
     // "Créée le" prefix is stable and disambiguates from any "2026" in
     // the class name itself.
@@ -76,7 +85,7 @@ describe('ClassCard — display', () => {
 
 describe('ClassCard — copy URL', () => {
   it('calls clipboard.writeText with full invitation URL on copy click', async () => {
-    render(<ClassCard data={baseClass} />);
+    renderCard(baseClass);
     const writeText = vi.mocked(navigator.clipboard.writeText);
     const button = screen.getByRole('button', { name: /copier l/i });
     await act(async () => {
@@ -88,7 +97,7 @@ describe('ClassCard — copy URL', () => {
   });
 
   it('shows "Copié" feedback after successful copy', async () => {
-    render(<ClassCard data={baseClass} />);
+    renderCard(baseClass);
     const button = screen.getByRole('button', { name: /copier l/i });
     await act(async () => {
       fireEvent.click(button);
@@ -97,7 +106,7 @@ describe('ClassCard — copy URL', () => {
   });
 
   it('reverts to default label after 2s', async () => {
-    render(<ClassCard data={baseClass} />);
+    renderCard(baseClass);
     const button = screen.getByRole('button', { name: /copier l/i });
     await act(async () => {
       fireEvent.click(button);
@@ -117,7 +126,7 @@ describe('ClassCard — copy URL', () => {
       configurable: true,
       writable: true,
     });
-    render(<ClassCard data={baseClass} />);
+    renderCard(baseClass);
     const button = screen.getByRole('button', { name: /copier l/i });
     await act(async () => {
       fireEvent.click(button);
@@ -131,11 +140,27 @@ describe('ClassCard — copy URL', () => {
       configurable: true,
       writable: true,
     });
-    render(<ClassCard data={baseClass} />);
+    renderCard(baseClass);
     const button = screen.getByRole('button', { name: /copier l/i });
     await act(async () => {
       fireEvent.click(button);
     });
     expect(screen.getByRole('button', { name: /copie impossible/i })).toBeInTheDocument();
+  });
+});
+
+describe('ClassCard progress link', () => {
+  it('links to the class progress page', () => {
+    renderCard(baseClass);
+    const link = screen.getByRole('link', { name: /voir et gérer la classe/i });
+    expect(link.getAttribute('href')).toBe(`/app/teacher/classes/${baseClass.id}`);
+  });
+
+  it('hides the code and the copy button of an archived class', () => {
+    renderCard({ ...baseClass, archived_at: '2026-12-14T10:00:00Z' });
+    expect(screen.getByText('Archivée')).toBeInTheDocument();
+    expect(screen.queryByText(baseClass.invitation_code)).toBeNull();
+    expect(screen.queryByRole('button', { name: /copier l/i })).toBeNull();
+    expect(screen.getByRole('link', { name: /voir et gérer la classe/i })).toBeInTheDocument();
   });
 });

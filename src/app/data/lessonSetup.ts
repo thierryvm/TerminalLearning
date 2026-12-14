@@ -306,3 +306,38 @@ export const sshDirectory: LessonSetup = {
   }),
   note: 'Un dossier ~/.ssh (simulé) contient une paire de clés.',
 };
+
+/**
+ * The same `~/.ssh`, with the classic mistake: the private key is readable by
+ * everyone (`-rw-r--r--`). A real `ssh` refuses such a key ("UNPROTECTED
+ * PRIVATE KEY FILE"); the exercise is to spot it and close it.
+ */
+export const sshDirectoryOpenKey: LessonSetup = {
+  apply: (s) => {
+    const base = sshDirectory.apply(s);
+    return {
+      ...base,
+      root: withNode(base.root, ['home', 'user', '.ssh', 'id_ed25519'],
+        file('(clé privée simulée — une vraie clé ne se partage et ne s\'affiche jamais)', '-rw-r--r--')),
+    };
+  },
+  note: 'Un dossier ~/.ssh (simulé) contient une paire de clés. La clé privée y est lisible par tout le monde.',
+};
+
+/**
+ * `~/documents/rapport.txt` was created with sudo: it belongs to root, the
+ * learner can read it but no longer owns it. The chown exercise is to see it
+ * and take it back.
+ */
+export const rootOwnedReport: LessonSetup = {
+  apply: (s) => ({
+    ...s,
+    root: withNode(s.root, ['home', 'user', 'documents', 'rapport.txt'], {
+      ...file('Rapport du mois : à compléter', '-rw-r--r--'),
+      owner: 'root',
+      group: 'root',
+    }),
+  }),
+  note: 'Le fichier documents/rapport.txt appartient à root.',
+  noteByEnv: { windows: '' },
+};

@@ -21,7 +21,6 @@ import {
   validateSudo,
   validateSecurityPermissions,
   validatePs,
-  validateKill,
   validateTop,
   validateBackground,
   validateRedirectionSortie,
@@ -219,20 +218,34 @@ describe('validateChown', () => {
 });
 
 describe('validateSudo', () => {
-  it('accepts "whoami"', () => expect(validateSudo('whoami')).toBe(true));
-  it('accepts "sudo whoami"', () => expect(validateSudo('sudo whoami')).toBe(true));
+  it('rejects plain "whoami" on linux (no elevation)', () => expect(validateSudo('whoami', linux)).toBe(false));
+  it('accepts "whoami" on windows (no sudo there)', () => expect(validateSudo('whoami', win)).toBe(true));
+  it('accepts "sudo whoami"', () => expect(validateSudo('sudo whoami', linux)).toBe(true));
   it('rejects "sudo ls"', () => expect(validateSudo('sudo ls')).toBe(false));
 });
 
 describe('validateSecurityPermissions', () => {
-  it('accepts "ls"', () => expect(validateSecurityPermissions('ls', linux)).toBe(true));
-  it('accepts "ls -la"', () => expect(validateSecurityPermissions('ls -la', linux)).toBe(true));
-  it('accepts "Get-Acl path" on windows', () => expect(validateSecurityPermissions('Get-Acl /etc', win)).toBe(true));
-  it('accepts "icacls path" on windows', () => expect(validateSecurityPermissions('icacls /etc', win)).toBe(true));
-  it('rejects "cat file"', () => expect(validateSecurityPermissions('cat file', linux)).toBe(false));
+  // Linux/macOS: any long listing; the exercise itself checks that the key is shown.
+  it('accepts long listings', () => {
+    expect(validateSecurityPermissions('ls -la ~/.ssh', linux)).toBe(true);
+    expect(validateSecurityPermissions('ls -l', macos)).toBe(true);
+    expect(validateSecurityPermissions('ls -a -l .ssh', linux)).toBe(true);
+  });
+  it('rejects a short listing and other commands', () => {
+    expect(validateSecurityPermissions('ls', linux)).toBe(false);
+    expect(validateSecurityPermissions('ls -a ~/.ssh', linux)).toBe(false);
+    expect(validateSecurityPermissions('lsblk -l', linux)).toBe(false);
+    expect(validateSecurityPermissions('cat file', linux)).toBe(false);
+  });
+  it('windows: the ACL of the private key only', () => {
+    expect(validateSecurityPermissions('Get-Acl $HOME/.ssh/id_ed25519', win)).toBe(true);
+    expect(validateSecurityPermissions('icacls id_ed25519', win)).toBe(true);
+    expect(validateSecurityPermissions('Get-Acl $HOME/.ssh/id_ed25519 | Format-List', win)).toBe(true);
+    expect(validateSecurityPermissions('Get-Acl /etc', win)).toBe(false);
+    expect(validateSecurityPermissions('Get-Acl $HOME/.ssh/nope_id_ed25519', win)).toBe(false);
+  });
 });
 
-// ── Processus ─────────────────────────────────────────────────────────────────
 describe('validateTop', () => {
   it('accepts "ps aux"', () => expect(validateTop('ps aux', linux)).toBe(true));
   it('accepts "top"', () => expect(validateTop('top', linux)).toBe(true));
@@ -257,14 +270,6 @@ describe('validatePs', () => {
   it('rejects "ls"', () => expect(validatePs('ls', linux)).toBe(false));
 });
 
-describe('validateKill', () => {
-  it('accepts "ps" on linux (show to kill)', () => expect(validateKill('ps', linux)).toBe(true));
-  it('accepts "ps aux" on linux', () => expect(validateKill('ps aux', linux)).toBe(true));
-  it('accepts "Stop-Process -Id 1234" on windows', () => expect(validateKill('Stop-Process -Id 1234', win)).toBe(true));
-  it('rejects "ls"', () => expect(validateKill('ls', linux)).toBe(false));
-});
-
-// ── Redirection ───────────────────────────────────────────────────────────────
 describe('validateRedirectionSortie', () => {
   it('accepts basic echo redirect', () => expect(validateRedirectionSortie('echo "Bonjour le monde!" > bonjour.txt', linux)).toBe(true));
   it('accepts without quotes', () => expect(validateRedirectionSortie("echo Bonjour le monde! > bonjour.txt", linux)).toBe(true));
@@ -279,15 +284,22 @@ describe('validatePipes', () => {
 });
 
 describe('validateStderr', () => {
-  it('accepts "ls 2> erreurs"', () => expect(validateStderr('ls 2> erreurs', linux)).toBe(true));
-  it('accepts "ls 2>/dev/null"', () => expect(validateStderr('ls 2>/dev/null', linux)).toBe(true));
-  it('accepts "ls 2>$null" on windows', () => expect(validateStderr('ls 2>$null', win)).toBe(true));
+  it('accepts "ls nope 2> erreurs.txt"', () => expect(validateStderr('ls nope 2> erreurs.txt', linux)).toBe(true));
+  it('accepts "ls nope 2> ./erreurs.txt"', () => expect(validateStderr('ls nope 2> ./erreurs.txt', linux)).toBe(true));
+  it('rejects "ls 2>/dev/null" (nothing captured)', () => expect(validateStderr('ls 2>/dev/null', linux)).toBe(false));
+  it('rejects "ls 2>$null" on windows', () => expect(validateStderr('ls 2>$null', win)).toBe(false));
+  it('rejects another file name', () => expect(validateStderr('ls nope 2> autre.txt', linux)).toBe(false));
   it('rejects "ls"', () => expect(validateStderr('ls', linux)).toBe(false));
 });
 
 describe('validateTee', () => {
-  it('accepts "ls | tee output.txt"', () => expect(validateTee('ls | tee output.txt', linux)).toBe(true));
-  it('accepts "ls | tee-object output.txt" on windows', () => expect(validateTee('ls | Tee-Object output.txt', win)).toBe(true));
+  it('accepts "ls | tee ma-liste.txt"', () => expect(validateTee('ls | tee ma-liste.txt', linux)).toBe(true));
+  it('accepts "ls -la | tee -a ma-liste.txt"', () => expect(validateTee('ls -la | tee -a ma-liste.txt', linux)).toBe(true));
+  it('accepts Tee-Object -FilePath on windows', () => expect(validateTee('Get-ChildItem | Tee-Object -FilePath ma-liste.txt', win)).toBe(true));
+  it('rejects "ls | tee" without a file', () => expect(validateTee('ls | tee', linux)).toBe(false));
+  it('rejects "| tee" with nothing piped', () => expect(validateTee('| tee ma-liste.txt', linux)).toBe(false));
+  it('rejects another file name', () => expect(validateTee('ls | tee output.txt', linux)).toBe(false));
+  it('rejects "||" (not a pipe)', () => expect(validateTee('ls || tee ma-liste.txt', linux)).toBe(false));
   it('rejects "ls > file.txt"', () => expect(validateTee('ls > file.txt', linux)).toBe(false));
   it('rejects bare "ls"', () => expect(validateTee('ls', linux)).toBe(false));
 });
@@ -485,5 +497,58 @@ describe('security — injection attempts on validators', () => {
     expect(validatePwd('', linux)).toBe(false);
     expect(validateGitStatusLog('')).toBe(false);
     expect(validatePing('')).toBe(false);
+  });
+});
+
+// ── Audit du 14 décembre 2026, lot 4 : chemins équivalents et validateurs stricts ──
+describe('path validators accept ./ and ~/ from the home directory', () => {
+  it('cat', () => {
+    expect(validateCat('cat ./documents/notes.txt', linux)).toBe(true);
+    expect(validateCat('cat ~/documents/notes.txt', linux)).toBe(true);
+    expect(validateCat('Get-Content ./documents/notes.txt', win)).toBe(true);
+  });
+  it('cp, mv, rm', () => {
+    expect(validateCp('cp ./documents/notes.txt ./documents/notes-copy.txt', linux)).toBe(true);
+    expect(validateMv('mv ~/documents/rapport.md ~/documents/rapport-final.md', macos)).toBe(true);
+    expect(validateRm('rm ./documents/notes.txt', linux)).toBe(true);
+  });
+  it('cd and mkdir', () => {
+    expect(validateCd('cd ./documents', linux)).toBe(true);
+    expect(validateCd('cd ~/documents/', linux)).toBe(true);
+    expect(validateMkdir('mkdir ./test', linux)).toBe(true);
+    expect(validateMkdir('mkdir test/', linux)).toBe(true);
+  });
+  it('grep: the prefix is accepted on the file, never on the pattern', () => {
+    expect(validateGrep('grep important ./documents/notes.txt', linux)).toBe(true);
+    expect(validateGrep('grep ~/important documents/notes.txt', linux)).toBe(false);
+    expect(validateGrep('grep ./important documents/notes.txt', linux)).toBe(false);
+  });
+  it('still rejects another file', () => {
+    expect(validateCat('cat ./documents/rapport.md', linux)).toBe(false);
+    expect(validateCat('cat ../documents/notes.txt', linux)).toBe(false);
+  });
+});
+
+describe('validateMkdir on windows is anchored', () => {
+  it('accepts mkdir test and New-Item, parameters in any order', () => {
+    expect(validateMkdir('mkdir test', win)).toBe(true);
+    expect(validateMkdir('New-Item -ItemType Directory -Name test', win)).toBe(true);
+    expect(validateMkdir('New-Item -Name test -ItemType Directory', win)).toBe(true);
+    expect(validateMkdir('New-Item test -ItemType Directory', win)).toBe(true);
+  });
+  it('rejects a name that only contains "test", and a file', () => {
+    expect(validateMkdir('mkdir contest', win)).toBe(false);
+    expect(validateMkdir('mkdir test2', win)).toBe(false);
+    expect(validateMkdir('New-Item -ItemType Directory -Name latest', win)).toBe(false);
+    expect(validateMkdir('New-Item -ItemType File -Name test', win)).toBe(false);
+  });
+});
+
+describe('validateChmod on windows teaches RemoteSigned only', () => {
+  it('accepts RemoteSigned', () => expect(validateChmod('Set-ExecutionPolicy RemoteSigned', win)).toBe(true));
+  it('accepts -Scope before the policy', () => expect(validateChmod('Set-ExecutionPolicy -Scope CurrentUser RemoteSigned', win)).toBe(true));
+  it('rejects Unrestricted and Bypass', () => {
+    expect(validateChmod('Set-ExecutionPolicy Unrestricted', win)).toBe(false);
+    expect(validateChmod('Set-ExecutionPolicy Bypass', win)).toBe(false);
   });
 });

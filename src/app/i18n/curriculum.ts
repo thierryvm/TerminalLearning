@@ -1,0 +1,147 @@
+/**
+ * English text of the curriculum, laid over data/curriculum.ts by module and
+ * lesson id. curriculum.ts keeps the French text and everything that is not
+ * text (validators, steps, setups), so an exercise is checked by the same
+ * code in every language.
+ *
+ * This file holds the titles; the lesson bodies join it module by module.
+ */
+import type { Lesson, Module } from '../data/curriculum';
+import type { Locale } from './locale';
+
+export interface ModuleText {
+  title: string;
+  lessons: Record<string, { title: string }>;
+}
+
+export const CURRICULUM_EN: Record<string, ModuleText> = {
+  navigation: {
+    title: 'Navigation',
+    lessons: {
+      orientation: { title: 'How to ask for help' },
+      pwd: { title: 'pwd — Where am I?' },
+      ls: { title: 'ls — List files' },
+      'ls-la': { title: 'ls -la — Details and hidden files' },
+      'command-anatomy': { title: 'Anatomy of a command' },
+      cd: { title: 'cd — Move around' },
+    },
+  },
+  fichiers: {
+    title: 'Files & Folders',
+    lessons: {
+      mkdir: { title: 'mkdir — Create directories' },
+      touch: { title: 'touch — Create files' },
+      cp: { title: 'cp — Copy' },
+      mv: { title: 'mv — Move & Rename' },
+      rm: { title: 'rm — Delete' },
+    },
+  },
+  lecture: {
+    title: 'Reading files',
+    lessons: {
+      cat: { title: 'cat — Display contents' },
+      'head-tail': { title: 'head & tail — Start and end' },
+      grep: { title: 'grep — Search inside files' },
+      wc: { title: 'wc — Count contents' },
+    },
+  },
+  permissions: {
+    title: 'Permissions',
+    lessons: {
+      'comprendre-permissions': { title: 'Understanding permissions' },
+      chmod: { title: 'chmod — Change permissions' },
+      chown: { title: 'chown — File ownership' },
+      sudo: { title: 'sudo — Elevated privileges' },
+      'security-permissions': { title: 'Security — Best practices' },
+    },
+  },
+  processus: {
+    title: 'Processes',
+    lessons: {
+      ps: { title: 'ps — List processes' },
+      kill: { title: 'kill — Stop a process' },
+      top: { title: 'top — Real-time monitoring' },
+      background: { title: 'Background processes' },
+    },
+  },
+  redirection: {
+    title: 'Redirection & Pipes',
+    lessons: {
+      'redirection-sortie': { title: '> and >> — Output redirection' },
+      pipes: { title: '| — Pipes' },
+      stderr: { title: 'Error redirection' },
+      tee: { title: 'tee — Display AND save' },
+    },
+  },
+  variables: {
+    title: 'Variables & Scripts',
+    lessons: {
+      'env-vars': { title: 'Environment variables' },
+      'path-variable': { title: '$PATH — Where commands are found' },
+      'shell-config': { title: 'Shell configuration files' },
+      dotenv: { title: '.env files — Secrets and configuration' },
+      scripts: { title: 'Bash scripts — Automate your tasks' },
+      cron: { title: 'cron — Schedule tasks' },
+    },
+  },
+  reseau: {
+    title: 'Network & SSH',
+    lessons: {
+      ping: { title: 'ping — Test connectivity' },
+      curl: { title: 'curl — HTTP requests' },
+      wget: { title: 'wget — Download files' },
+      dns: { title: 'DNS — Resolve domain names' },
+      ssh: { title: 'SSH — Secure remote connection' },
+      scp: { title: 'scp — Copy files over SSH' },
+    },
+  },
+  git: {
+    title: 'Git Fundamentals',
+    lessons: {
+      'git-init': { title: 'git init — Initialise a repository' },
+      'git-config': { title: 'git config — Set up your identity' },
+      'git-add-commit': { title: 'git add & commit — Record your changes' },
+      'git-status-log': { title: 'git status & log — Keep an eye on your repository' },
+      'git-diff-gitignore': { title: 'git diff & .gitignore — Compare and filter' },
+      'git-branch': { title: 'git branch — Work with branches' },
+      'git-merge': { title: 'git merge — Merge branches' },
+    },
+  },
+  'github-collaboration': {
+    title: 'GitHub & Collaboration',
+    lessons: {
+      'git-remote': { title: 'git remote — Connect to the remote repository' },
+      'git-push-pull': { title: 'git push & pull — Sync with GitHub' },
+      'git-fetch-clone': { title: 'git fetch & clone — Fetch and clone' },
+      'pull-requests': { title: 'Pull Requests — Code Review & Collaboration' },
+      'merge-strategies': { title: 'Merge strategies — Merge commit, Squash, Rebase' },
+      conflicts: { title: 'Merge conflicts — Resolve them like a pro' },
+      'github-actions': { title: 'GitHub Actions — Automated CI/CD' },
+    },
+  },
+  'ia-dev': {
+    title: 'AI as a dev tool',
+    lessons: {
+      'ia-dev-intro': { title: 'AI in 2026: a tool, not an oracle' },
+      'ia-dev-capacites': { title: 'What AI can really do' },
+      'ia-dev-limites': { title: 'What AI cannot do' },
+      'ia-dev-prompts-basics': { title: 'Writing a good prompt — the basics' },
+      'ia-dev-prompts-avances': { title: 'Advanced prompts — giving technical context' },
+      'ia-dev-valider': { title: 'Validating the output — never copy and paste blindly' },
+      'ia-dev-debug': { title: 'Debugging with AI — a practical workflow' },
+      'ia-dev-securite': { title: 'Security & AI — what you must never share' },
+      'ia-dev-claude-cli': { title: 'Claude Code CLI — AI in the terminal' },
+      'ia-dev-metiers': { title: 'AI by career path' },
+      'ia-dev-posture': { title: 'Senior mindset: AI as an amplifier' },
+      'ia-dev-workflow': { title: 'Full workflow — from brief to deployment with AI' },
+    },
+  },
+};
+
+export function moduleTitle(mod: Pick<Module, 'id' | 'title'>, locale: Locale): string {
+  return (locale === 'en' && CURRICULUM_EN[mod.id]?.title) || mod.title;
+}
+
+export function lessonTitle(moduleId: string, lesson: Pick<Lesson, 'id' | 'title'>, locale: Locale): string {
+  return (locale === 'en' && CURRICULUM_EN[moduleId]?.lessons[lesson.id]?.title) || lesson.title;
+}

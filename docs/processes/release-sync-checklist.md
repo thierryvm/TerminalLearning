@@ -14,7 +14,7 @@
 | 3 | `docs/ROADMAP.md` | Mettre à jour header (date + résumé courant) + ajouter phase livrée, déplacer items ✅ |
 | 4 | `docs/plan.md` | Header (date + phase globale) + ligne(s) dans table Correspondance Linear↔Phases↔Modules |
 | 5 | `src/app/data/landingContent.ts` | `TRUST_BADGES` (compteur tests si évolué), `ROADMAP_AVAILABLE` / `ROADMAP_PLANNED` si phase bouge |
-| 6 | `CLAUDE.md` (projet) | Section "Phases" — ajouter la phase ou mettre à jour son statut ✅/🔄 |
+| 6 | `CLAUDE.md` (projet) | Section "Phases" — seulement le chantier en cours ; ne pas y ajouter l'historique (il vit dans `docs/plan.md` et `docs/ROADMAP.md`) |
 
 > Pour une PR qui ajoute une commande, une leçon ou un module, voir aussi [`curriculum-delivery-checklist.md`](curriculum-delivery-checklist.md). Les compteurs publics vivent aussi dans `index.html` (métadonnées + FAQ JSON-LD), `public/llms.txt` et `public/llms-full.txt` (ajout du 1er octobre 2026).
 
@@ -27,7 +27,7 @@ Avant de clôturer la session de release :
 - [ ] `docs/ROADMAP.md` — date header mise à jour + phase déplacée en ✅
 - [ ] `docs/plan.md` — date header + table Correspondance à jour
 - [ ] `src/app/data/landingContent.ts` — trust badges + roadmap public cohérents
-- [ ] `CLAUDE.md` (projet) — section Phases à jour
+- [ ] `CLAUDE.md` (projet) — section Phases : le chantier en cours, à mettre à jour dès qu'un compteur ou la liste des commandes change (l'état complet vit dans `docs/plan.md`)
 - [ ] Vérifier cohérence entre les 6 fichiers (dates, numéros de phase, compteurs)
 - [ ] Commit unique `docs(release): sync [version] — [résumé court]`
 - [ ] PR dédiée (pas de mélange avec feature code)

@@ -76,7 +76,10 @@ export function isAiTutorEnabled(): boolean {
 function readStoredProvider(): Provider {
   try {
     const v = localStorage.getItem(PROVIDER_KEY);
-    if (v === 'openrouter' || v === 'anthropic' || v === 'openai' || v === 'gemini') return v;
+    // 'openai' is no longer offered: OpenAI refuses browser calls (CORS), so
+    // a learner who picked it earlier lands on the default instead of a
+    // provider that can only fail.
+    if (v === 'openrouter' || v === 'anthropic' || v === 'gemini') return v;
   } catch {
     /* ignore */
   }
@@ -361,17 +364,29 @@ export function AiTutorPanel({ lang = 'fr', lessonContext, role, liftAboveMobile
               <>
                 {tutor.error && <ErrorBanner code={tutor.error.code} message={tutor.error.safeMessage} />}
                 {tutor.leakWarning && <LeakWarningBanner />}
-                {tutor.shouldOfferDirectMode && (
+                {tutor.shouldOfferDirectMode && !tutor.isStreaming && (
                   <DirectModeOffer
-                    onAccept={() => tutor.setMode('direct')}
+                    onAccept={tutor.acceptDirectModeOnce}
                     onDismiss={tutor.dismissDirectModeOffer}
                   />
                 )}
                 <MessageList messages={tutor.messages} isStreaming={tutor.isStreaming} />
                 <MessageInput onSend={tutor.send} disabled={tutor.isStreaming} />
                 <footer className="flex items-center justify-between border-t border-[var(--github-border-primary)] px-3 py-2 text-xs text-[var(--github-text-secondary)]">
-                  <span>
+                  <span aria-live="polite">
                     Mode : {tutor.mode === 'socratic' ? 'socratique' : 'direct'}
+                    {tutor.mode === 'direct' && (
+                      <>
+                        {' · '}
+                        <button
+                          type="button"
+                          onClick={() => tutor.setMode('socratic')}
+                          className="underline hover:text-[var(--github-text-primary)]"
+                        >
+                          revenir au socratique
+                        </button>
+                      </>
+                    )}
                   </span>
                   <button
                     type="button"
@@ -403,12 +418,15 @@ interface PickerProps {
 }
 
 function ProviderPicker({ value, onChange }: PickerProps) {
-  const providers: Provider[] = ['openrouter', 'anthropic', 'openai', 'gemini'];
+  // OpenAI is left out on purpose: its API refuses calls made from a browser
+  // (CORS), so the pill led to a dead end. GPT models stay reachable through
+  // OpenRouter. A key saved earlier can still be deleted from the settings page.
+  const providers: Provider[] = ['openrouter', 'anthropic', 'gemini'];
   return (
     <div
       role="radiogroup"
       aria-label="Provider IA"
-      // Horizontal scroll on tight viewports (≤320px) so the four pills never wrap
+      // Horizontal scroll on tight viewports (≤320px) so the pills never wrap
       // or clip; the inner row keeps a consistent flex layout.
       className="flex gap-1 overflow-x-auto whitespace-nowrap border-b border-[var(--github-border-primary)] px-3 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
     >

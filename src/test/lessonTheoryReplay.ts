@@ -13,7 +13,7 @@ export const ENVS: EnvId[] = ['linux', 'macos', 'windows'];
 /** `user@host:~$ cmd`, `$ cmd`, `% cmd`, `PS> cmd`, `PS C:\…> cmd`. */
 export const PROMPT = /^(?:[\w.-]+@[\w.-]+:[^$]*\$|\$|%|PS(?:\s[^>]*)?>)\s+(.+)$/;
 /** The lesson shows an error on purpose (and so should the terminal). */
-const SHOWS_ERROR = /error|erreur|introuvable|not found|No such|cannot|denied|refus|fatal|are ignored by/i;
+const SHOWS_ERROR = /error|erreur|introuvable|not found|No such|cannot|denied|not permitted|refus|fatal|are ignored by/i;
 const norm = (s: string) => s.replace(/\s+/g, ' ').trim();
 
 export interface TheoryRow {

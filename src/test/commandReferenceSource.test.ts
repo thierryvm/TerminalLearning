@@ -23,8 +23,14 @@ const componentSource = readFileSync(
 );
 
 describe('CommandReference — single source of truth (catalogue)', () => {
-  it('imports the canonical commandCatalogue', () => {
-    expect(componentSource).toMatch(/import\s*\{\s*commandCatalogue\s*\}\s*from\s*['"]\.\.\/data\/commandCatalogue['"]/);
+  it('imports the canonical commandCatalogue (through reference/CommandDetails)', () => {
+    const detailsSource = readFileSync(
+      resolve(process.cwd(), 'src/app/components/reference/CommandDetails.tsx'),
+      'utf-8',
+    );
+    expect(detailsSource).toMatch(/import\s*\{\s*commandCatalogue\s*\}\s*from\s*['"]\.\.\/\.\.\/data\/commandCatalogue['"]/);
+    expect(componentSource).toMatch(/from\s*['"]\.\/reference\/CommandDetails['"]/);
+    expect(detailsSource).not.toMatch(/const\s+commands\s*:/);
   });
 
   it('does NOT redeclare a local command array (the old divergent source)', () => {
@@ -35,7 +41,13 @@ describe('CommandReference — single source of truth (catalogue)', () => {
   it('SEO meta description uses TOTAL_COMMANDS, not a hardcoded count (no drift)', () => {
     // PR #340 bumped 59→75 but the SEO description string lagged at "59 commandes"
     // (caught by code-review). The description must be templated from the constant.
-    expect(componentSource).toMatch(/\$\{TOTAL_COMMANDS\}\s*commandes/);
+    // The description now lives in data/pageSeo.ts (shared with the prerender).
+    const seoSource = readFileSync(resolve(process.cwd(), 'src/app/data/pageSeo.ts'), 'utf-8');
+    expect(componentSource).toMatch(/usePageSEO\(PAGE_SEO\.reference\)/);
+    expect(seoSource).toMatch(/\$\{TOTAL_COMMANDS\}\s*commandes/);
+    expect(seoSource, 'SEO description must not hardcode a command count').not.toMatch(
+      /\b\d+\s+commandes\b/,
+    );
     expect(componentSource, 'SEO description must not hardcode a command count').not.toMatch(
       /\b\d+\s+commandes\b/,
     );

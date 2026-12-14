@@ -11,6 +11,15 @@ export function exerciseAccepts(validate: ValidateFn, command: string, env: EnvI
   return validate(env === 'windows' ? command.replace(/\\/g, '/') : command, env);
 }
 
+/**
+ * `./documents/notes.txt` and `~/documents/notes.txt` name the same file as
+ * `documents/notes.txt` from the home directory, where every exercise starts.
+ * A learner who types the longer form is right, so the path validators read
+ * the command without that prefix. (The exercise still fails if the command
+ * prints an error, e.g. a relative path typed from another directory.)
+ */
+const plainPaths = (c: string): string => c.replace(/(\s)(?:\.\/|~\/)(?=[\w.])/g, '$1');
+
 export const validateOrientation: ValidateFn = (cmd) => {
   const c = cmd.trim().toLowerCase();
   // The lesson teaches "how to find help", not one exact command. Accept the
@@ -59,61 +68,68 @@ export const validateCommandAnatomy: ValidateFn = (cmd, env) => {
 export const validateCd: ValidateFn = (cmd, env) => {
     // Tolerate a trailing slash — the terminal's Tab-completion appends `/` to a
     // directory, so a learner who tab-completes types `cd documents/` (3 OS).
-    const c = cmd.trim().toLowerCase().replace(/\/+$/, '');
+    const c = plainPaths(cmd.trim().toLowerCase()).replace(/\/+$/, '');
     if (env === 'windows') return ['cd documents', 'set-location documents', 'sl documents'].includes(c);
     return c === 'cd documents';
   };
 
 export const validateMkdir: ValidateFn = (cmd, env) => {
-    const c = cmd.trim().toLowerCase();
-    if (env === 'windows') return /^(mkdir|md|new-item|ni)\s+.*test/.test(c);
+    const c = plainPaths(cmd.trim().toLowerCase()).replace(/\/+$/, '');
+    if (env === 'windows') {
+      // `mkdir test`, or New-Item with the directory type and the name `test`
+      // (parameters in any order). The former `.*test` accepted `mkdir contest`.
+      return /^(mkdir|md)\s+test$/.test(c) ||
+        (/^(new-item|ni)\s/.test(c) && /\s-itemtype\s+directory(\s|$)/.test(c) && /\s(-name\s+|-path\s+)?["']?test["']?(\s|$)/.test(c));
+    }
     return /^mkdir\s+(-p\s+)?test$/.test(c);
   };
 
 export const validateTouch: ValidateFn = (cmd, env) => {
-    const c = cmd.trim().toLowerCase();
+    const c = plainPaths(cmd.trim().toLowerCase());
     if (env === 'windows') return /^(new-item|ni)\s+.*memo\.txt/.test(c) || c === 'touch memo.txt';
     return c === 'touch memo.txt';
   };
 
 export const validateCp: ValidateFn = (cmd, env) => {
-    const c = cmd.trim().toLowerCase();
+    const c = plainPaths(cmd.trim().toLowerCase());
     if (env === 'windows') return /^(copy-item|cpi|copy|cp)\s+documents\/notes\.txt\s+documents\/notes-copy\.txt/.test(c);
     return c === 'cp documents/notes.txt documents/notes-copy.txt';
   };
 
 export const validateMv: ValidateFn = (cmd, env) => {
-    const c = cmd.trim().toLowerCase();
+    const c = plainPaths(cmd.trim().toLowerCase());
     if (env === 'windows') return /^(move-item|mi|move|mv)\s+documents\/rapport\.md\s+documents\/rapport-final\.md/.test(c);
     return c === 'mv documents/rapport.md documents/rapport-final.md';
   };
 
 export const validateRm: ValidateFn = (cmd, env) => {
-    const c = cmd.trim().toLowerCase();
+    const c = plainPaths(cmd.trim().toLowerCase());
     if (env === 'windows') return /^(remove-item|ri|del|erase|rm)\s+documents\/notes\.txt/.test(c);
     return c === 'rm documents/notes.txt';
   };
 
 export const validateCat: ValidateFn = (cmd, env) => {
-    const c = cmd.trim().toLowerCase();
+    const c = plainPaths(cmd.trim().toLowerCase());
     if (env === 'windows') return /^(get-content|gc|cat|type)\s+documents\/notes\.txt/.test(c);
     return c === 'cat documents/notes.txt';
   };
 
 export const validateHeadTail: ValidateFn = (cmd, env) => {
-    const c = cmd.trim().toLowerCase();
+    const c = plainPaths(cmd.trim().toLowerCase());
     if (env === 'windows') return /get-content.+rapport\.md.*select-object.*-first\s+3/.test(c) || c === 'head -n 3 documents/rapport.md';
     return c === 'head -n 3 documents/rapport.md';
   };
 
 export const validateGrep: ValidateFn = (cmd, env) => {
+    // No `plainPaths` here: it would also rewrite the searched pattern
+    // (`grep ./important …`). The optional prefix is on the file only.
     const c = cmd.trim().toLowerCase();
-    if (env === 'windows') return /^(select-string|sls)\s+["']?important["']?\s+documents\/notes\.txt/.test(c) || /^grep\s+["']?important["']?\s+documents\/notes\.txt/.test(c);
-    return /^grep\s+(-\w+\s+)*["']?important["']?\s+documents\/notes\.txt$/.test(c);
+    if (env === 'windows') return /^(select-string|sls)\s+["']?important["']?\s+(\.\/|~\/)?documents\/notes\.txt/.test(c) || /^grep\s+["']?important["']?\s+(\.\/|~\/)?documents\/notes\.txt/.test(c);
+    return /^grep\s+(-\w+\s+)*["']?important["']?\s+(\.\/|~\/)?documents\/notes\.txt$/.test(c);
   };
 
 export const validateWc: ValidateFn = (cmd, env) => {
-    const c = cmd.trim().toLowerCase();
+    const c = plainPaths(cmd.trim().toLowerCase());
     if (env === 'windows') return /\(get-content.+rapport\.md\)\.count/.test(c) || c === 'wc -l documents/rapport.md';
     return c === 'wc -l documents/rapport.md';
   };
@@ -125,8 +141,10 @@ export const validateComprendrePermissions: ValidateFn = (cmd, env) => {
   };
 
 export const validateChmod: ValidateFn = (cmd, env) => {
-    const c = cmd.trim().toLowerCase();
-    if (env === 'windows') return /^set-executionpolicy\s+(remotesigned|unrestricted|bypass)/.test(c) || /^chmod\s+(\+x|755)\s+projets\/script\.sh/.test(c);
+    const c = plainPaths(cmd.trim().toLowerCase());
+    // Windows: only RemoteSigned, the policy the lesson teaches. `Unrestricted`
+    // and `Bypass` switch the protection off and must not earn a "bravo".
+    if (env === 'windows') return /^set-executionpolicy(\s+-scope\s+\w+)?\s+(-executionpolicy\s+)?remotesigned(\s+-scope\s+\w+)?(\s+-force)?$/.test(c) || /^chmod\s+(\+x|755|u\+x)\s+projets\/script\.sh$/.test(c);
     return /^chmod\s+(\+x|755|u\+x)\s+projets\/script\.sh$/.test(c);
   };
 
@@ -136,26 +154,27 @@ export const validateChown: ValidateFn = (cmd, env) => {
     return /^ls\s+(-la|-al)$/.test(c) || /^ls\s+-l/.test(c);
   };
 
-export const validateSudo: ValidateFn = (cmd) => {
-    const c = cmd.trim().toLowerCase();
-    return c === 'whoami' || c === 'sudo whoami';
+export const validateSudo: ValidateFn = (cmd, env) => {
+    const c = cmd.trim().toLowerCase().replace(/\s+/g, ' ');
+    // The lesson is about elevation: on Linux and macOS only the elevated
+    // command counts (plain `whoami` used to pass without any sudo). PowerShell
+    // has no sudo, the Windows exercise stays on `whoami`.
+    if (env === 'windows') return c === 'whoami';
+    return c === 'sudo whoami';
   };
 
 export const validateSecurityPermissions: ValidateFn = (cmd, env) => {
     const c = cmd.trim().toLowerCase();
-    if (env === 'windows') return /^(get-acl|icacls)\s+/.test(c) || c === 'ls -la';
-    return /^ls(\s+(-la|-al|-l|-a))?/.test(c);
+    // Reading the access rights of the private key. Windows: its ACL. Linux and
+    // macOS: any long listing (`ls -l…`); the exercise then checks that the
+    // listing really shows the key (see curriculum.ts).
+    if (env === 'windows') return /^(get-acl|icacls)\s+(\S*\/)?id_ed25519(\s*\|.*)?$/.test(c);
+    return /^ls\s+(-\w+\s+)*-\w*l\w*(\s|$)/.test(c);
   };
 
 export const validatePs: ValidateFn = (cmd, env) => {
     const c = cmd.trim().toLowerCase();
     if (env === 'windows') return /^(get-process|gps|tasklist|ps)(\s.*)?$/.test(c);
-    return /^ps(\s+.*)?$/.test(c);
-  };
-
-export const validateKill: ValidateFn = (cmd, env) => {
-    const c = cmd.trim().toLowerCase();
-    if (env === 'windows') return /^(stop-process|spps|taskkill|get-process|gps|ps)(\s.*)?$/.test(c);
     return /^ps(\s+.*)?$/.test(c);
   };
 
@@ -184,16 +203,19 @@ export const validatePipes: ValidateFn = (cmd, env) => {
     return c === 'ls | wc -l';
   };
 
-export const validateStderr: ValidateFn = (cmd, env) => {
+export const validateStderr: ValidateFn = (cmd) => {
     const c = cmd.trim().toLowerCase();
-    if (env === 'windows') return /2>\s*(erreurs|errors|err)/.test(c) || /2>\$null/.test(c);
-    return /2>/.test(c);
+    // A command whose error stream goes to the file the exercise names. The
+    // former `/2>/` accepted `2>/dev/null`, `2>&1` or a bare `2>`. The exercise
+    // also checks that the file really received an error (see curriculum.ts).
+    return /^\S+(\s+\S+)*\s+2>>?\s*(\.\/)?["']?erreurs\.txt["']?$/.test(c);
   };
 
 export const validateTee: ValidateFn = (cmd, env) => {
     const c = cmd.trim().toLowerCase();
-    if (env === 'windows') return /tee-object/.test(c) || /\|\s*tee/.test(c);
-    return /\|\s*tee/.test(c);
+    // Something piped into tee, which writes the file the exercise names.
+    if (env === 'windows') return /^\S.*[^|]\|\s*(tee-object|tee)\s+(-filepath\s+|-a\s+)?(\.\/)?["']?ma-liste\.txt["']?(\s+-append)?$/.test(c);
+    return /^\S.*[^|]\|\s*tee\s+(-a\s+)?(\.\/)?["']?ma-liste\.txt["']?$/.test(c);
   };
 
 export const validateEnvVars: ValidateFn = (cmd, env) => {

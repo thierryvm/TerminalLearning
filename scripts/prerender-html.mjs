@@ -1,0 +1,75 @@
+/**
+ * Pure string helpers for scripts/prerender.mjs (no Vite import, so the
+ * tests can load them).
+ */
+
+const BASE = 'https://terminallearning.dev';
+
+const escapeAttr = (s) =>
+  s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const escapeText = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+/** Swap the home page's head values for the page's own. Throws if a tag is missing. */
+export function withHead(html, { title, description, path, lang }) {
+  const url = `${BASE}${path}`;
+  const swaps = [
+    [/<title>[^<]*<\/title>/, `<title>${escapeText(title)}</title>`],
+    [/(<meta name="description" content=")[^"]*(")/, `$1${escapeAttr(description)}$2`],
+    [/(<link rel="canonical" href=")[^"]*(")/, `$1${url}$2`],
+    [/(<meta property="og:url" content=")[^"]*(")/, `$1${url}$2`],
+    [/(<meta property="og:title" content=")[^"]*(")/, `$1${escapeAttr(title)}$2`],
+    [/(<meta property="og:description" content=")[^"]*(")/, `$1${escapeAttr(description)}$2`],
+    [/(<meta name="twitter:title" content=")[^"]*(")/, `$1${escapeAttr(title)}$2`],
+    [/(<meta name="twitter:description" content=")[^"]*(")/, `$1${escapeAttr(description)}$2`],
+  ];
+  if (lang === 'en') {
+    swaps.push(
+      [/<html lang="fr">/, '<html lang="en">'],
+      [/(<meta property="og:locale" content=")[^"]*(")/, '$1en_US$2'],
+    );
+  }
+  let out = html;
+  for (const [re, rep] of swaps) {
+    if (!re.test(out)) throw new Error(`prerender: ${re} not found in index.html`);
+    out = out.replace(re, rep);
+  }
+  return out;
+}
+
+/**
+ * hreflang links between a French page and its English twin under /en
+ * (the home page by default). Both pages carry the same three links.
+ */
+export function withAlternates(html, frPath = '/') {
+  const links = [
+    ['fr', frPath],
+    ['en', frPath === '/' ? '/en' : `/en${frPath}`],
+    ['x-default', frPath],
+  ]
+    .map(([lang, p]) => `<link rel="alternate" hreflang="${lang}" href="${BASE}${p}" />`)
+    .join('\n    ');
+  if (!html.includes('</head>')) throw new Error('prerender: </head> not found in index.html');
+  return html.replace('</head>', `    ${links}\n  </head>`);
+}
+
+export function withBody(html, body) {
+  const shell = '<div id="root"></div>';
+  if (!html.includes(shell)) throw new Error('prerender: empty #root not found in index.html');
+  // Inline style attributes are blocked by the CSP (style-src has no
+  // 'unsafe-inline'); React sets them through the DOM once it renders.
+  const clean = body.replace(/ style="[^"]*"/g, '');
+  return html.replace(shell, `<div id="root">${clean}</div>`);
+}
+
+/** Add one <url> per path before </urlset>, dated like the rest of the sitemap. */
+export function withSitemapUrls(xml, paths) {
+  if (!xml.includes('</urlset>')) throw new Error('prerender: </urlset> not found in sitemap.xml');
+  const lastmod = xml.match(/<lastmod>([^<]+)<\/lastmod>/)?.[1];
+  const entries = paths
+    .map(
+      (p) =>
+        `  <url>\n    <loc>${BASE}${p}</loc>\n${lastmod ? `    <lastmod>${lastmod}</lastmod>\n` : ''}    <changefreq>monthly</changefreq>\n    <priority>0.6</priority>\n  </url>\n`,
+    )
+    .join('');
+  return xml.replace('</urlset>', `${entries}</urlset>`);
+}

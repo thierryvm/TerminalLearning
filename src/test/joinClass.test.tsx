@@ -93,9 +93,9 @@ describe('JoinClass — RequireAuth guard', () => {
 
 describe('JoinClass — query param pre-fill', () => {
   it('pre-fills the input from `?code=` in the URL', () => {
-    renderJoinClass(['/app/join?code=a4368184d202']);
+    renderJoinClass(['/app/join?code=0a1b2c3d4e5f']);
     const input = screen.getByLabelText(/code d.invitation/i) as HTMLInputElement;
-    expect(input.value).toBe('a4368184d202');
+    expect(input.value).toBe('0a1b2c3d4e5f');
   });
 
   it('leaves the input empty when no query param is present', () => {
@@ -105,7 +105,7 @@ describe('JoinClass — query param pre-fill', () => {
   });
 
   it('hints to submit when the code is pre-filled', () => {
-    renderJoinClass(['/app/join?code=a4368184d202']);
+    renderJoinClass(['/app/join?code=0a1b2c3d4e5f']);
     expect(screen.getByText(/Cliquez sur « Rejoindre »/i)).toBeInTheDocument();
   });
 });
@@ -117,11 +117,11 @@ describe('JoinClass — submit flow', () => {
     // HTML5 pattern="[0-9a-f]{12}" rejects whitespace at submit time, so we
     // pass a valid hex string here; trim() is tested at the hook level
     // (src/test/useJoinClass.test.ts — "trims the input code before calling the RPC").
-    fireEvent.change(input, { target: { value: 'a4368184d202' } });
+    fireEvent.change(input, { target: { value: '0a1b2c3d4e5f' } });
     const submitBtn = screen.getByRole('button', { name: /rejoindre la classe/i });
     fireEvent.click(submitBtn);
     await waitFor(() => {
-      expect(joinClassMock).toHaveBeenCalledWith('a4368184d202');
+      expect(joinClassMock).toHaveBeenCalledWith('0a1b2c3d4e5f');
     });
   });
 
@@ -133,7 +133,7 @@ describe('JoinClass — submit flow', () => {
 
   it('disables submit while loading', () => {
     hookState.loading = true;
-    renderJoinClass(['/app/join?code=a4368184d202']);
+    renderJoinClass(['/app/join?code=0a1b2c3d4e5f']);
     const submitBtn = screen.getByRole('button', { name: /rejoindre…/i });
     expect(submitBtn).toBeDisabled();
   });

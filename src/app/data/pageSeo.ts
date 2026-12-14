@@ -1,0 +1,72 @@
+/**
+ * Title and description of each public page, in one place.
+ *
+ * Read by the pages themselves (usePageSEO) and by scripts/prerender.mjs,
+ * which writes them into the HTML served before any JavaScript runs, so a
+ * crawler sees the same head as a visitor.
+ */
+import { TOTAL_COMMANDS } from './landingContent';
+
+export interface PageSeo {
+  title: string;
+  description: string;
+  path: string;
+  /** Language of the page when it is not French (sets html lang and og:locale). */
+  lang?: 'en';
+}
+
+export const PAGE_SEO = {
+  story: {
+    title: 'Notre histoire — Terminal Learning | Collaboration humain et IA',
+    description:
+      "L'histoire vraie de Terminal Learning : un autodidacte passionné, une IA (Claude Sonnet/Opus), et la preuve qu'on peut construire une plateforme sérieuse avec les bons outils. Choix techniques, débats, idées validées et écartées.",
+    path: '/story',
+  },
+  changelog: {
+    title: 'Changelog — Terminal Learning | Projet open source éducatif',
+    description:
+      "Suivez l'évolution de Terminal Learning : décisions d'architecture, métriques de performance (INP −98%, bundle −88%), sécurité OWASP et RBAC. Transparence totale sur une plateforme d'apprentissage du terminal gratuite et open source.",
+    path: '/changelog',
+  },
+  privacy: {
+    title: 'Politique de confidentialité — Terminal Learning',
+    description:
+      "Ce que Terminal Learning collecte et ne collecte pas : usage anonyme sans compte, données d'un compte optionnel, durée de conservation, tes droits RGPD et comment les exercer.",
+    path: '/privacy',
+  },
+  reference: {
+    title: 'Référence des commandes — Terminal Learning',
+    description: `Référence complète de ${TOTAL_COMMANDS} commandes terminal : compatibilité et variantes par OS (Linux / macOS / Windows PowerShell), syntaxe, exemples, erreurs courantes et sources officielles. Navigation, fichiers, permissions, réseau, Git/GitHub.`,
+    path: '/app/reference',
+  },
+  en: {
+    title: 'Terminal Learning — Learn the terminal, step by step',
+    description: `Free, open-source interactive course to learn the command line: lessons, ${TOTAL_COMMANDS}+ documented commands and a practice terminal in your browser, for Linux, macOS and Windows. Lessons in French for now.`,
+    path: '/en',
+    lang: 'en',
+  },
+  paths: {
+    title: 'Parcours par métier — Terminal Learning | Apprendre le terminal pour ton métier',
+    description:
+      "Développeur, admin système, data, cybersécurité, support informatique, créatifs, enseignants : le chemin à suivre dans les modules du terminal pour ton métier, avec des liens directs vers les leçons. Gratuit, Linux, macOS et Windows.",
+    path: '/parcours',
+  },
+} satisfies Record<string, PageSeo>;
+
+/** Title, description and path of the page of one career path (/parcours/:slug). */
+export function careerPathPageSeo(path: { slug: string; title: string; audience: string }): PageSeo {
+  return {
+    title: `Parcours ${path.title} — apprendre le terminal | Terminal Learning`,
+    description: `${path.audience} Les modules du terminal à suivre dans l'ordre, les leçons clés en lien direct et des ressources gratuites pour la suite. Gratuit, sans compte, Linux, macOS et Windows.`,
+    path: `/parcours/${path.slug}`,
+  };
+}
+
+/** Title, description and path of the page of one command (/app/reference/:slug). */
+export function commandPageSeo(cmd: { id: string; name: string; summary: string; syntax: string }): PageSeo {
+  return {
+    title: `${cmd.name} : ${cmd.summary} — Terminal Learning`,
+    description: `${cmd.summary}. Syntaxe : ${cmd.syntax}. Exemples expliqués, erreurs courantes et variantes Linux, macOS et Windows, à essayer dans un terminal en ligne gratuit.`,
+    path: `/app/reference/${cmd.id.replace(/_/g, '-')}`,
+  };
+}

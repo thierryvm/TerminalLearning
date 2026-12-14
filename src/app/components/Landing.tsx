@@ -5,9 +5,10 @@ import { FadeIn } from './landing/FadeIn';
 import {
   Terminal, ChevronRight, Github, BookOpen,
   CheckCircle2, Zap, Clock, Star, Heart,
-  Compass, Monitor, LogIn, Share2, Check, Download, ArrowUp,
+  Compass, Monitor, LogIn, Share2, Check, Download, ArrowUp, GraduationCap,
 } from 'lucide-react';
 import { usePWAInstall } from '../hooks/usePWAInstall';
+import { useLandingAlternates } from '../hooks/useLandingAlternates';
 import { TerminalPreview } from './landing/TerminalPreview';
 import { useAuth } from '../context/AuthContext';
 import { useProgress } from '../context/ProgressContext';
@@ -23,13 +24,15 @@ import { Badge } from './ui/badge';
 const UserMenu = lazyWithRetry(() => import('./auth/UserMenu').then((m) => ({ default: m.UserMenu })));
 const LoginModal = lazyWithRetry(() => import('./auth/LoginModal').then((m) => ({ default: m.LoginModal })));
 const PWAInstallModal = lazyWithRetry(() => import('./PWAInstallModal').then((m) => ({ default: m.PWAInstallModal })));
+// The motion tour sits below the fold: its code and CSS load after the hero.
+const Showreel = lazyWithRetry(() => import('./landing/Showreel').then((m) => ({ default: m.Showreel })));
 import { useEnvironment, ENV_META, type SelectedEnvironment } from '../context/EnvironmentContext';
-import {
-  TOTAL_LESSONS, TOTAL_COMMANDS,
-  FEATURES, ROADMAP_AVAILABLE, ROADMAP_IN_PROGRESS, ROADMAP_PLANNED,
-  SUPPORTERS, TRUST_BADGES, MODULE_ICONS, LEVEL_BADGE, STATS, ENV_LEVELS,
-  MODULE_PREVIEWS,
-} from '../data/landingContent';
+import { TOTAL_LESSONS, TOTAL_COMMANDS, SUPPORTERS, MODULE_ICONS } from '../data/landingContent';
+import { LocaleProvider, type Locale } from '../i18n/locale';
+import { localizePath } from '../i18n/paths';
+import { LANDING_COPY, getLandingContent } from '../i18n/landing';
+import { usePageSEO } from '../hooks/useLessonSEO';
+import { PAGE_SEO } from '../data/pageSeo';
 
 // ── Environment icon helper ──────────────────────────────────────────────────
 
@@ -41,8 +44,25 @@ function EnvIcon({ envId, size = 14 }: { envId: SelectedEnvironment; size?: numb
 
 // ── Component ────────────────────────────────────────────────────────────────
 
-/** Landing page — public entry point at "/" */
-export function Landing() {
+/** Head tags of the English home page (the French ones are in index.html). */
+function EnglishHead() {
+  // The language of the document belongs to EnglishRoutes, the parent of every /en page.
+  usePageSEO(PAGE_SEO.en);
+  return null;
+}
+
+/** The English home page at "/en": the same page, in English. */
+export function EnglishLanding() {
+  return <Landing locale="en" />;
+}
+
+/** Landing page — public entry point at "/" ("/en" in English) */
+export function Landing({ locale = 'fr' }: { locale?: Locale }) {
+  const t = LANDING_COPY[locale];
+  const {
+    FEATURES, ROADMAP_AVAILABLE, ROADMAP_IN_PROGRESS, ROADMAP_PLANNED,
+    TRUST_BADGES, LEVEL_BADGE, STATS, ENV_LEVELS, MODULE_PREVIEWS, FOR_TEACHERS,
+  } = getLandingContent(locale);
   const navigate = useNavigate();
   const { user } = useAuth();
   const { syncStatus } = useProgress();
@@ -53,6 +73,8 @@ export function Landing() {
   const [showPWAModal, setShowPWAModal] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
+
+  useLandingAlternates();
 
   useEffect(() => {
     const onScroll = () => setShowScrollTop(window.scrollY > 600);
@@ -85,8 +107,8 @@ export function Landing() {
   }, [searchParams, setSearchParams, user]);
 
   const handleShare = async () => {
-    const url = 'https://terminallearning.dev';
-    const text = `Apprends le terminal gratuitement — ${MODULE_PREVIEWS.length} modules interactifs, Linux / macOS / Windows.`;
+    const url = t.share.url;
+    const text = t.share.text(MODULE_PREVIEWS.length);
     if (navigator.share) {
       try {
         await navigator.share({ title: 'Terminal Learning', text, url });
@@ -101,7 +123,9 @@ export function Landing() {
   };
 
   return (
-    <div className="min-h-dvh bg-[var(--github-bg)] text-[var(--github-text-primary)]" style={{ fontFamily: 'Inter, sans-serif' }}>
+    <LocaleProvider locale={locale}>
+    {locale === 'en' && <EnglishHead />}
+    <div lang={locale} className="min-h-dvh bg-[var(--github-bg)] text-[var(--github-text-primary)]" style={{ fontFamily: 'Inter, sans-serif' }}>
       {/* Mount LoginModal only after the user opens it — keeps the lazy
           chunk out of the landing critical path (THI-118). */}
       {loginOpen && (
@@ -140,10 +164,15 @@ export function Landing() {
               href="https://github.com/thierryvm/TerminalLearning"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Voir le projet sur GitHub"
+              aria-label={t.nav.githubAria}
             >
               <Github size={18} aria-hidden="true" />
             </a>
+          </Button>
+          <Button asChild variant="nav-link" size="link-inline" className="text-sm font-mono min-h-11 min-w-11 justify-center sm:min-h-0 sm:min-w-0 sm:h-auto">
+            <Link to={t.nav.switchTo.to} hrefLang={t.nav.switchTo.lang} lang={t.nav.switchTo.lang} aria-label={t.nav.switchTo.aria}>
+              {t.nav.switchTo.label}
+            </Link>
           </Button>
           {user ? (
             <Suspense fallback={null}>
@@ -154,11 +183,11 @@ export function Landing() {
               variant="nav-link"
               size="link-inline"
               onClick={() => setLoginOpen(true)}
-              aria-label="Se connecter"
+              aria-label={t.nav.login}
               className="gap-1.5 text-sm font-mono min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 sm:h-auto"
             >
               <LogIn size={18} className="sm:hidden" aria-hidden="true" />
-              <span className="hidden sm:inline">Se connecter</span>
+              <span className="hidden sm:inline">{t.nav.login}</span>
             </Button>
           )}
           <Button
@@ -167,7 +196,7 @@ export function Landing() {
             onClick={() => navigate('/app')}
             className="gap-1 sm:gap-1.5 shrink-0"
           >
-            Commencer <ChevronRight size={14} aria-hidden="true" />
+            {t.nav.start} <ChevronRight size={14} aria-hidden="true" />
           </Button>
         </div>
       </nav>
@@ -184,23 +213,22 @@ export function Landing() {
         <div>
           <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 text-xs font-mono mb-6">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true" />
-            Gratuit · Open Source · Pour débutants
+            {t.hero.badge}
           </span>
 
           <h1 className="text-4xl md:text-6xl font-bold text-[var(--github-text-primary)] leading-tight mb-4">
-            Maîtrise le terminal{' '}
-            <span className="text-emerald-400">pas à pas</span>
+            {t.hero.titleStart}{' '}
+            <span className="text-emerald-400">{t.hero.titleAccent}</span>
           </h1>
 
           <p className="text-[var(--github-text-secondary)] text-lg md:text-xl max-w-2xl mx-auto mb-6 leading-relaxed">
-            {TOTAL_LESSONS} leçons interactives, {TOTAL_COMMANDS}+ commandes documentées.
-            Pratique réelle dans un terminal simulé — progression sauvegardée, aucune inscription requise.
+            {t.hero.lead(TOTAL_LESSONS, TOTAL_COMMANDS)}
           </p>
 
           {/* ── Environment selector ─────────────────────────────── */}
           <div className="mb-8">
             <p className="text-[var(--github-text-secondary)] text-xs font-mono mb-3 uppercase tracking-widest">
-              Choisissez votre environnement
+              {t.hero.envTitle}
             </p>
             <div className="flex justify-center">
             <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 p-1 rounded-xl bg-[var(--github-border-secondary)] border border-[var(--github-border-primary)]">
@@ -227,12 +255,12 @@ export function Landing() {
               {/* WSL — future only — min-h-11 pour alignement visuel avec les 3 buttons interactifs (THI-211) */}
               <span
                 className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 min-h-11 rounded-lg text-xs sm:text-sm text-[#484f58] cursor-not-allowed border border-transparent"
-                title="WSL — bientôt disponible"
+                title={t.hero.wslTitle}
                 aria-disabled="true"
               >
                 <Monitor size={14} aria-hidden="true" />
                 WSL
-                <span className="text-xs font-mono bg-[#21262d] px-1.5 py-0.5 rounded text-[var(--github-text-secondary)] hidden sm:inline">bientôt</span>
+                <span className="text-xs font-mono bg-[#21262d] px-1.5 py-0.5 rounded text-[var(--github-text-secondary)] hidden sm:inline">{t.hero.soon}</span>
               </span>
             </div>
             </div>
@@ -249,7 +277,7 @@ export function Landing() {
                 >
                   <div className="flex items-center gap-2 mb-2">
                     <span className={`text-xs font-mono px-2 py-0.5 rounded-full border ${lvl.border} ${lvl.color} bg-black/20`}>
-                      Niveau {lvl.level}
+                      {t.hero.level(lvl.level)}
                     </span>
                   </div>
                   <div className={`text-sm font-semibold ${lvl.color} mb-1`}>{lvl.label}</div>
@@ -281,11 +309,11 @@ export function Landing() {
               variant="emerald"
               size="cta-hero"
               onClick={() => navigate('/app')}
-              aria-label="Commencer l'apprentissage gratuitement"
+              aria-label={t.hero.ctaAria}
               className="shadow-lg shadow-emerald-500/20 sm:self-center"
             >
               <Terminal size={18} aria-hidden="true" />
-              Commencer l'apprentissage
+              {t.hero.cta}
               <ChevronRight size={16} aria-hidden="true" />
             </Button>
 
@@ -297,24 +325,24 @@ export function Landing() {
               onClick={() => document.getElementById('roadmap')?.scrollIntoView({ behavior: 'smooth' })}
             >
               <Compass size={15} aria-hidden="true" />
-              Voir la roadmap
+              {t.hero.roadmap}
             </Button>
 
             <Button
               variant="ghost-gh-neutral"
               size="cta-pill"
               onClick={handleShare}
-              aria-label="Partager Terminal Learning"
+              aria-label={t.hero.shareAria}
             >
               {shared ? (
                 <>
                   <Check size={15} className="text-emerald-400" aria-hidden="true" />
-                  <span className="text-emerald-400">Lien copié !</span>
+                  <span className="text-emerald-400">{t.hero.copied}</span>
                 </>
               ) : (
                 <>
                   <Share2 size={15} aria-hidden="true" />
-                  Partager
+                  {t.hero.share}
                 </>
               )}
             </Button>
@@ -324,10 +352,10 @@ export function Landing() {
                 variant="ghost-gh"
                 size="cta-pill"
                 onClick={() => setShowPWAModal(true)}
-                aria-label="Installer l'application"
+                aria-label={t.hero.installAria}
               >
                 <Download size={15} aria-hidden="true" />
-                Installer l'app
+                {t.hero.install}
               </Button>
             )}
             </div>
@@ -390,14 +418,35 @@ export function Landing() {
         </FadeIn>
       </section>
 
+      {/* ── SHOWREEL ────────────────────────────────────────────── */}
+      <section
+        id="apercu"
+        aria-labelledby="apercu-title"
+        className="max-w-6xl mx-auto px-6 py-16 border-t border-[var(--github-border-primary)]/50"
+      >
+        <FadeIn direction="none">
+          <p className="text-center text-xs font-mono uppercase tracking-widest text-emerald-400 mb-2">{t.showreel.eyebrow}</p>
+          <h2 id="apercu-title" className="text-2xl md:text-3xl font-bold text-center text-[var(--github-text-primary)] mb-2">
+            {t.showreel.title}
+          </h2>
+          <p className="text-[var(--github-text-secondary)] text-center mb-10 max-w-2xl mx-auto">
+            {t.showreel.lead}
+          </p>
+        </FadeIn>
+        {/* Same height as the stage, so nothing below moves when it loads. */}
+        <Suspense fallback={<div className="h-[40rem] sm:h-[33rem] lg:h-[26.25rem]" aria-hidden="true" />}>
+          <Showreel />
+        </Suspense>
+      </section>
+
       {/* ── MODULE PREVIEW ──────────────────────────────────────── */}
       <section className="max-w-6xl mx-auto px-6 py-16 border-t border-[var(--github-border-primary)]/50">
         <FadeIn direction="none">
           <h2 className="text-2xl font-bold text-center text-[var(--github-text-primary)] mb-2">
-            {MODULE_PREVIEWS.length} modules progressifs
+            {t.modules.title(MODULE_PREVIEWS.length)}
           </h2>
           <p className="text-[var(--github-text-secondary)] text-center mb-10">
-            Du système de fichiers à Git et à l'IA — cinq niveaux, sans prérequis pour commencer.
+            {t.modules.lead}
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -408,7 +457,7 @@ export function Landing() {
                 <FadeIn key={mod.id} delay={i * 60}>
                   <Link
                     to={`/app/learn/${mod.id}/${mod.firstLessonId}`}
-                    aria-label={`Accéder au module ${mod.title} : ${mod.description}`}
+                    aria-label={t.modules.cardAria(mod.title, mod.description)}
                     className="block h-full p-5 rounded-xl border border-[var(--github-border-primary)] bg-[var(--github-border-secondary)] backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(0,0,0,0.4)] focus:outline-none focus:border-emerald-500/40 focus-visible:ring-2 focus-visible:ring-emerald-500/60"
                   >
                     <div className="flex items-center justify-between mb-3">
@@ -416,7 +465,7 @@ export function Landing() {
                         <div className="p-2 rounded-lg bg-[var(--github-bg)]/80 border border-[var(--github-border-primary)]">
                           <Icon size={16} style={{ color: mod.color }} aria-hidden="true" />
                         </div>
-                        <span className="text-[var(--github-text-secondary)] text-xs font-mono">Module {i + 1}</span>
+                        <span className="text-[var(--github-text-secondary)] text-xs font-mono">{t.modules.number(i + 1)}</span>
                       </div>
                       <span
                         className={`text-xs px-2 py-0.5 rounded-full border font-mono ${levelBadge.text} ${levelBadge.border} ${levelBadge.bg}`}
@@ -428,7 +477,7 @@ export function Landing() {
                     <p className="text-[var(--github-text-secondary)] text-xs leading-relaxed">{mod.description}</p>
                     <div className="mt-3 flex items-center gap-1.5">
                       <CheckCircle2 size={11} className="text-emerald-400" aria-hidden="true" />
-                      <span className="text-emerald-400 text-xs">{mod.lessonCount} leçons disponibles</span>
+                      <span className="text-emerald-400 text-xs">{t.modules.lessons(mod.lessonCount)}</span>
                     </div>
                   </Link>
                 </FadeIn>
@@ -437,7 +486,15 @@ export function Landing() {
           </div>
 
           <p className="mt-8 text-center text-[var(--github-text-secondary)] text-sm">
-            {MODULE_PREVIEWS.length} modules inclus — aucun compte requis.
+            {t.modules.included(MODULE_PREVIEWS.length)}
+          </p>
+          <p className="mt-2 text-center text-sm">
+            <Link
+              to={localizePath('/parcours', locale)}
+              className="inline-flex items-center min-h-11 text-emerald-400 hover:text-emerald-300 underline underline-offset-2 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--github-bg)]"
+            >
+              {t.modules.careerLink}
+            </Link>
           </p>
         </FadeIn>
       </section>
@@ -445,8 +502,8 @@ export function Landing() {
       {/* ── FEATURES ────────────────────────────────────────────── */}
       <section className="max-w-6xl mx-auto px-6 py-16 border-t border-[var(--github-border-primary)]/50">
         <FadeIn direction="none">
-          <h2 className="text-2xl font-bold text-center text-[var(--github-text-primary)] mb-2">Pourquoi Terminal Learning ?</h2>
-          <p className="text-[var(--github-text-secondary)] text-center mb-10">Conçu pour les débutants qui veulent apprendre en faisant.</p>
+          <h2 className="text-2xl font-bold text-center text-[var(--github-text-primary)] mb-2">{t.features.title}</h2>
+          <p className="text-[var(--github-text-secondary)] text-center mb-10">{t.features.lead}</p>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {FEATURES.map((f, i) => {
@@ -473,18 +530,62 @@ export function Landing() {
         </FadeIn>
       </section>
 
+      {/* ── TEACHERS ────────────────────────────────────────────── */}
+      <section
+        id="enseignants"
+        aria-labelledby="enseignants-title"
+        className="max-w-6xl mx-auto px-6 py-16 border-t border-[var(--github-border-primary)]/50"
+      >
+        <FadeIn direction="none">
+          <div className="p-6 md:p-8 rounded-xl border border-blue-500/20 bg-blue-500/5">
+            <div className="flex items-center gap-2 mb-3 text-blue-400 text-sm font-semibold">
+              <GraduationCap size={16} aria-hidden="true" />
+              {t.teachers.eyebrow}
+            </div>
+            <h2 id="enseignants-title" className="text-2xl font-bold text-[var(--github-text-primary)] mb-2">
+              {t.teachers.title}
+            </h2>
+            <p className="text-[var(--github-text-secondary)] mb-6 max-w-2xl">
+              {t.teachers.lead}
+            </p>
+            <ul className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+              {FOR_TEACHERS.map((item) => (
+                <li key={item.title} className="flex gap-3">
+                  <CheckCircle2 size={16} className="text-blue-400 mt-0.5 shrink-0" aria-hidden="true" />
+                  <div>
+                    <h3 className="text-[var(--github-text-primary)] font-medium text-sm mb-1">{item.title}</h3>
+                    <p className="text-[var(--github-text-secondary)] text-sm leading-relaxed">{item.description}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+              <Button variant="emerald-nav" size="nav-pill" onClick={() => navigate('/app')} className="gap-1.5 self-start">
+                {t.teachers.cta} <ChevronRight size={14} aria-hidden="true" />
+              </Button>
+              <p className="text-[var(--github-text-secondary)] text-sm">
+                {t.teachers.note}
+              </p>
+            </div>
+          </div>
+        </FadeIn>
+      </section>
+
       {/* ── ROADMAP ─────────────────────────────────────────────── */}
       <section id="roadmap" className="max-w-6xl mx-auto px-6 py-16 border-t border-[var(--github-border-primary)]/50">
         <FadeIn direction="none">
-          <h2 className="text-2xl font-bold text-center text-[var(--github-text-primary)] mb-2">Roadmap publique</h2>
-          <p className="text-[var(--github-text-secondary)] text-center mb-10">Ce qui est disponible, ce qu'on construit, et ce qui vient ensuite.</p>
+          <h2 className="text-2xl font-bold text-center text-[var(--github-text-primary)] mb-2">{t.roadmap.title}</h2>
+          <p className="text-[var(--github-text-secondary)] text-center mb-10">
+            {t.roadmap.leadStart}{' '}
+            <Link to="/changelog" className="text-emerald-400 hover:text-emerald-300 underline underline-offset-2 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--github-bg)]">{t.roadmap.changelog}</Link>.
+          </p>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {/* Available */}
             <div className="p-5 rounded-xl border border-emerald-500/20 bg-emerald-500/5">
               <div className="flex items-center gap-2 mb-5">
                 <CheckCircle2 size={16} className="text-emerald-400" aria-hidden="true" />
-                <span className="text-emerald-400 text-sm font-semibold">Disponible</span>
+                <span className="text-emerald-400 text-sm font-semibold">{t.roadmap.available}</span>
                 <span className="ml-auto text-xs px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-mono">live</span>
               </div>
               <div className="space-y-4">
@@ -512,7 +613,7 @@ export function Landing() {
                 <span className="w-4 h-4 flex items-center justify-center shrink-0" aria-hidden="true">
                   <span className="w-3 h-3 rounded-full bg-blue-400 animate-pulse" />
                 </span>
-                <span className="text-blue-400 text-sm font-semibold">En cours</span>
+                <span className="text-blue-400 text-sm font-semibold">{t.roadmap.inProgress}</span>
                 <span className="ml-auto text-xs px-2 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 font-mono">beta</span>
               </div>
               <div className="space-y-4">
@@ -538,7 +639,7 @@ export function Landing() {
             <div className="p-5 rounded-xl border border-[var(--github-border-primary)] bg-[var(--github-border-secondary)]">
               <div className="flex items-center gap-2 mb-5">
                 <Clock size={16} className="text-amber-400" aria-hidden="true" />
-                <span className="text-[var(--github-text-secondary)] text-sm font-semibold">Plus tard</span>
+                <span className="text-[var(--github-text-secondary)] text-sm font-semibold">{t.roadmap.later}</span>
               </div>
               <div className="space-y-4">
                 {ROADMAP_PLANNED.map((group) => (
@@ -567,24 +668,22 @@ export function Landing() {
         <FadeIn direction="none">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[var(--github-border-primary)] text-[var(--github-text-secondary)] text-xs font-mono mb-6">
             <Star size={12} className="text-amber-400" aria-hidden="true" />
-            Projet bénévole · Belgique
+            {t.about.badge}
           </div>
-          <h2 className="text-2xl font-bold text-[var(--github-text-primary)] mb-4">À propos du projet</h2>
+          <h2 className="text-2xl font-bold text-[var(--github-text-primary)] mb-4">{t.about.title}</h2>
           <p className="text-[var(--github-text-secondary)] leading-relaxed mb-4">
-            Terminal Learning est un projet open source créé avec passion pour rendre
-            l'apprentissage du terminal accessible à tous. L'application restera
-            <strong className="text-[var(--github-text-primary)]"> toujours gratuite</strong> — sans publicité,
-            sans données vendues, sans friction.
+            {t.about.p1Start}
+            <strong className="text-[var(--github-text-primary)]">{t.about.p1Strong}</strong>{t.about.p1End}
           </p>
           <p className="text-[var(--github-text-secondary)] leading-relaxed">
-            Si l'application t'a été utile, tu peux contribuer autrement :{' '}
+            {t.about.p2Start}{' '}
             <a
               href="https://github.com/thierryvm/TerminalLearning"
               target="_blank"
               rel="noopener noreferrer"
               className="text-emerald-400 hover:text-emerald-300 underline underline-offset-2 decoration-emerald-400/40 hover:decoration-emerald-300 transition-colors rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--github-bg)]"
             >
-              ajouter une étoile sur GitHub
+              {t.about.star}
             </a>
             ,{' '}
             <a
@@ -593,9 +692,9 @@ export function Landing() {
               rel="noopener noreferrer"
               className="text-emerald-400 hover:text-emerald-300 underline underline-offset-2 decoration-emerald-400/40 hover:decoration-emerald-300 transition-colors rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--github-bg)]"
             >
-              signaler un bug
+              {t.about.bug}
             </a>
-            {' '}ou contribuer au code, au curriculum, aux traductions.
+            {' '}{t.about.p2End}
           </p>
         </FadeIn>
       </section>
@@ -622,7 +721,7 @@ export function Landing() {
           variant="floating"
           size="icon-round"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          aria-label="Retour en haut"
+          aria-label={t.scrollTop}
           className="fixed bottom-[max(1.5rem,env(safe-area-inset-bottom))] right-6 z-50"
         >
           <ArrowUp size={18} />
@@ -637,10 +736,11 @@ export function Landing() {
             Terminal Learning · MIT License
           </div>
           <nav
-            aria-label="Pied de page"
+            aria-label={t.footer.aria}
             className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-[var(--github-text-secondary)]"
           >
-            <Button variant="nav-link" size="footer-link" onClick={() => navigate('/app')}>Application</Button>
+            <Button variant="nav-link" size="footer-link" onClick={() => navigate('/app')}>{t.footer.app}</Button>
+            <Button asChild variant="nav-link" size="footer-link"><Link to={localizePath('/parcours', locale)}>{t.footer.paths}</Link></Button>
             <a
               href="https://github.com/thierryvm/TerminalLearning"
               target="_blank"
@@ -650,14 +750,18 @@ export function Landing() {
               GitHub
             </a>
             <Button variant="nav-link" size="footer-link" onClick={() => navigate('/changelog')}>Changelog</Button>
-            <Button variant="nav-link" size="footer-link" onClick={() => navigate('/story')}>Notre histoire</Button>
-            <Button variant="nav-link" size="footer-link" onClick={() => navigate('/privacy')}>Confidentialité</Button>
+            <Button variant="nav-link" size="footer-link" onClick={() => navigate(localizePath('/story', locale))}>{t.footer.story}</Button>
+            <Button variant="nav-link" size="footer-link" onClick={() => navigate(localizePath('/privacy', locale))}>{t.footer.privacy}</Button>
+            <Button asChild variant="nav-link" size="footer-link">
+              <Link to={t.footer.switchTo.to} hrefLang={t.footer.switchTo.lang} lang={t.footer.switchTo.lang}>{t.footer.switchTo.label}</Link>
+            </Button>
           </nav>
           <p className="text-[var(--github-text-secondary)] text-xs flex items-center gap-1">
-            Fait avec <Heart size={10} className="text-pink-400" aria-hidden="true" /> en Belgique
+            {t.footer.madeWith} <Heart size={10} className="text-pink-400" aria-hidden="true" /><span className="sr-only">{t.footer.love}</span> {t.footer.inBelgium}
           </p>
         </div>
       </footer>
     </div>
+    </LocaleProvider>
   );
 }

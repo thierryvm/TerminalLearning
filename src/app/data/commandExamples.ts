@@ -125,6 +125,12 @@ export const COMMAND_EXAMPLES: Record<string, CommandExample[]> = {
     { command: 'echo "a b c" | xargs -n 1 echo', explanation: '-n 1 lance la commande une fois par argument : trois echo, trois lignes.', environments: UNIX },
     { command: 'Get-ChildItem -Recurse -Filter *.md | ForEach-Object { Get-Content $_ }', explanation: 'PowerShell n\'a pas besoin de xargs : le pipe transmet des objets, et ForEach-Object lance une commande pour chacun ($_).', environments: WIN },
   ],
+  diff: [
+    { command: 'cp documents/notes.txt copie.txt; echo "4. Relire" >> copie.txt; diff documents/notes.txt copie.txt', explanation: 'On copie le fichier, on ajoute une ligne à la copie, puis on compare. 6a7 se lit « après la ligne 6 du premier, ajouter la ligne 7 du second » ; > montre la ligne en plus.', environments: UNIX },
+    { command: 'diff -q .bashrc .zshrc', explanation: '-q dit seulement si les fichiers diffèrent, sans détailler. Pratique dans un script, avec le code de sortie : 0 identiques, 1 différents.', environments: UNIX },
+    { command: 'Copy-Item documents\\notes.txt copie.txt; Add-Content copie.txt "4. Relire"; Compare-Object (Get-Content documents\\notes.txt) (Get-Content copie.txt)', explanation: 'PowerShell compare deux listes de lignes : => marque une ligne présente seulement dans la seconde (DifferenceObject), <= une ligne seulement dans la première. Sans Get-Content, Compare-Object comparerait les noms des fichiers.', environments: WIN },
+    { command: "Get-Content documents\\notes.txt | Where-Object { $_ -match 'commandes' }", explanation: 'Where-Object garde les lignes qui remplissent la condition : $_ est la ligne en cours, -match teste une expression régulière (comme grep).', environments: WIN },
+  ],
   wc: [
     { command: 'wc documents/notes.txt', explanation: 'Compte les lignes, les mots et les octets du fichier, dans cet ordre.', environments: UNIX },
     { command: 'wc -l documents/notes.txt', explanation: '-l ne compte que les lignes.', environments: UNIX },
@@ -255,10 +261,10 @@ export const COMMAND_EXAMPLES: Record<string, CommandExample[]> = {
     { command: 'tasklist', explanation: 'La commande Windows classique, qui fonctionne aussi dans PowerShell.', environments: WIN },
   ],
   kill: [
-    { command: 'kill 1234', explanation: 'Demande au processus n° 1234 de s\'arrêter proprement (signal TERM). Son numéro se trouve avec ps.', environments: UNIX },
-    { command: 'kill -9 1234', explanation: 'Force l\'arrêt immédiat (signal KILL), sans laisser le programme sauvegarder. En dernier recours.', environments: UNIX },
-    { command: 'Stop-Process -Id 1234', explanation: 'Arrête le processus n° 1234. Son numéro se trouve avec Get-Process.', environments: WIN },
-    { command: 'Stop-Process -Name notepad', explanation: 'Arrête un programme par son nom plutôt que par son numéro.', environments: WIN },
+    { command: 'kill 2048', explanation: 'Demande au processus n° 2048 de s\'arrêter proprement (signal TERM). Son numéro se trouve avec ps. Rien ne s\'affiche quand le signal est parti.', environments: UNIX },
+    { command: 'kill -l', explanation: 'Liste les signaux. Le 9 (KILL) force l\'arrêt immédiat, sans laisser le programme sauvegarder : kill -9 suivi du PID, en dernier recours.', environments: UNIX },
+    { command: 'Get-Process node', explanation: 'Retrouve un programme par son nom, avec son numéro (Id).', environments: WIN },
+    { command: 'Stop-Process -Id 2048', explanation: 'Arrête le processus n° 2048. Par son nom : Stop-Process -Name node.', environments: WIN },
   ],
   top_htop: [
     { command: 'top', explanation: 'Tableau de bord en direct des processus, triés par usage du processeur. q pour quitter.', environments: UNIX },

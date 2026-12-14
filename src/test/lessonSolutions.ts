@@ -47,15 +47,15 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
   // ── permissions ──
   'permissions/comprendre-permissions': { all: ['ls -l'], windows: ['Get-Acl documents/notes.txt'] },
   'permissions/chmod': { all: ['chmod +x projets/script.sh'], windows: ['Set-ExecutionPolicy RemoteSigned'] },
-  'permissions/chown': { all: ['ls -la'], windows: ['Get-Acl documents/notes.txt | Select-Object Owner'] },
-  'permissions/sudo': { all: ['whoami'] },
-  'permissions/security-permissions': { all: ['ls -la ~/.ssh'], windows: ['Get-Acl $HOME | Format-List'] },
+  'permissions/chown': { all: ['ls -l documents', 'sudo chown user documents/rapport.txt'], windows: ['Get-ChildItem documents', 'Get-Acl documents/notes.txt'] },
+  'permissions/sudo': { all: ['sudo whoami'], windows: ['whoami'] },
+  'permissions/security-permissions': {
+    all: ['ls -la ~/.ssh', 'chmod 600 ~/.ssh/id_ed25519'],
+    windows: ['Get-ChildItem $HOME/.ssh', 'Get-Acl $HOME/.ssh/id_ed25519'],
+  },
   // ── processus ──
   'processus/ps': { all: ['ps'], windows: ['Get-Process'] },
-  'processus/kill': {
-    all: ['ps aux'],
-    windows: ['Get-Process | Sort-Object CPU -Descending | Select-Object -First 5'],
-  },
+  'processus/kill': { all: ['ps', 'kill 2048'], windows: ['Get-Process', 'Stop-Process -Id 2048'] },
   'processus/top': {
     linux: ['ps aux --sort=-%mem | head -5'],
     macos: ['ps aux | sort -k3rn | head -5'],
@@ -69,8 +69,8 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
   },
   'redirection/pipes': { all: ['ls | wc -l'], windows: ['Get-ChildItem | Measure-Object'] },
   'redirection/stderr': {
-    all: ['ls fichier-inexistant 2> erreurs.txt'],
-    windows: ['Get-Item fichier-inexistant 2> erreurs.txt'],
+    all: ['ls fichier-inexistant 2> erreurs.txt', 'cat erreurs.txt'],
+    windows: ['Get-Item fichier-inexistant 2> erreurs.txt', 'Get-Content erreurs.txt'],
   },
   'redirection/tee': {
     all: ['ls | tee ma-liste.txt'],

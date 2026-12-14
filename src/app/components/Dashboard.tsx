@@ -6,11 +6,13 @@ import { curriculum } from '../data/curriculum';
 import { useProgress } from '../context/ProgressContext';
 import { iconMap } from '../data/moduleIcons';
 import { usePageSEO } from '../hooks/useLessonSEO';
+import { setFreeAccess, useFreeAccess } from '../lib/freeAccess';
 import { Button } from './ui/button';
 import { Card, CardContent, CardHeader } from './ui/card';
 import { Progress } from './ui/progress';
 import { AiTutorPanel } from './ai/AiTutorPanel';
 import { StaffQuickActions } from './dashboard/StaffQuickActions';
+import { CareerPathDashboardCard } from './paths/CareerPathDashboardCard';
 import { useUserRole } from '@/lib/hooks/useUserRole';
 
 const MODULE_GRADIENTS: Record<string, string> = {
@@ -51,9 +53,10 @@ export function Dashboard() {
   // (the dispatcher falls back to the student prompt).
   const { role } = useUserRole();
 
+  const freeAccess = useFreeAccess();
   usePageSEO({
     title: 'Tableau de bord — Terminal Learning',
-    description: 'Suivez votre progression dans l\'apprentissage du terminal. 11 modules progressifs, exercices interactifs, Linux / macOS / Windows.',
+    description: 'Suis ta progression dans l\'apprentissage du terminal. 11 modules progressifs, exercices interactifs, Linux / macOS / Windows.',
     path: '/app',
   });
 
@@ -165,9 +168,22 @@ export function Dashboard() {
         <ChevronRight size={16} aria-hidden="true" />
       </Button>
 
+      <CareerPathDashboardCard />
+
       {/* Modules */}
       <div>
-        <h2 className="text-[var(--github-text-primary)] mb-4">Modules</h2>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 mb-4">
+          <h2 className="text-[var(--github-text-primary)]">Modules</h2>
+          {/* Guided path by default; free access is the opt-in for those who know the basics. */}
+          <Button
+            type="button"
+            variant="nav-link"
+            size="tl-nav-inline-xs"
+            onClick={() => setFreeAccess(!freeAccess)}
+          >
+            {freeAccess ? 'Accès libre activé · revenir au parcours guidé' : 'Je connais déjà les bases : tout débloquer'}
+          </Button>
+        </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {curriculum.map((mod) => {
             const Icon = iconMap[mod.iconName] ?? BookOpen;
@@ -232,7 +248,7 @@ export function Dashboard() {
 
                 {locked ? (
                   <p className="text-[var(--github-text-secondary)] text-xs mb-3 leading-relaxed">
-                    Complétez {unlockStatus?.missingPrerequisiteLabels.join(' & ')} pour débloquer
+                    Termine {unlockStatus?.missingPrerequisiteLabels.join(' & ')} pour débloquer
                   </p>
                 ) : (
                   <p className="text-[var(--github-text-secondary)] text-xs mb-3 leading-relaxed">{mod.description}</p>

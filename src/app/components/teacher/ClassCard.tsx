@@ -17,8 +17,10 @@
  * surfaces a discreet "Copie impossible" without throwing.
  */
 import { useEffect, useState } from 'react';
-import { Check, Copy, Users } from 'lucide-react';
+import { BarChart3, Check, Copy, Users } from 'lucide-react';
+import { Link } from 'react-router';
 
+import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 
@@ -28,6 +30,8 @@ export interface ClassCardData {
   invitation_code: string;
   enrollment_count: number;
   created_at: string;
+  /** Closed class (migration 038): its code no longer lets anyone join. */
+  archived_at?: string | null;
 }
 
 interface ClassCardProps {
@@ -59,6 +63,7 @@ function formatCreationDate(iso: string): string {
 export function ClassCard({ data }: ClassCardProps) {
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'error'>('idle');
   const invitationUrl = buildInvitationUrl(data.invitation_code);
+  const archived = Boolean(data.archived_at);
 
   // Auto-revert the feedback label after 2s. Cleanup avoids leaking the
   // timer if the component unmounts mid-feedback.
@@ -109,6 +114,11 @@ export function ClassCard({ data }: ClassCardProps) {
           <p className="mt-1 text-xs text-[var(--github-text-secondary)]/70 font-mono">
             Créée le {formatCreationDate(data.created_at)}
           </p>
+          {archived && (
+            <Badge variant="pill-amber" className="mt-2 px-2 py-0.5">
+              Archivée
+            </Badge>
+          )}
         </div>
         <span
           className="inline-flex items-center gap-1.5 text-xs text-[var(--github-text-secondary)] font-mono shrink-0"
@@ -119,6 +129,11 @@ export function ClassCard({ data }: ClassCardProps) {
         </span>
       </header>
 
+      {archived ? (
+        <p className="text-xs text-[var(--github-text-secondary)]">
+          Classe fermée : son code ne permet plus de la rejoindre. Les données restent consultables.
+        </p>
+      ) : (
       <div className="px-3 py-2 rounded-md bg-[var(--github-bg)]/40 border border-dashed border-[var(--github-border-primary)]">
         <p className="text-xs text-[var(--github-text-secondary)]/70 font-mono mb-1">
           Code d&apos;invitation
@@ -130,21 +145,32 @@ export function ClassCard({ data }: ClassCardProps) {
           {data.invitation_code}
         </p>
       </div>
+      )}
 
-      <Button
-        type="button"
-        variant={copyState === 'copied' ? 'emerald-soft' : 'ghost-gh'}
-        className="min-h-11 gap-2 self-start"
-        onClick={handleCopy}
-        aria-live="polite"
-      >
-        {copyState === 'copied' ? (
-          <Check size={14} aria-hidden="true" />
-        ) : (
-          <Copy size={14} aria-hidden="true" />
+      <div className="flex flex-wrap gap-2">
+        <Button asChild variant="emerald-soft" className="min-h-11 gap-2">
+          <Link to={`/app/teacher/classes/${data.id}`} aria-label={`Voir et gérer la classe ${data.name}`}>
+            <BarChart3 size={14} aria-hidden="true" />
+            Voir et gérer la classe
+          </Link>
+        </Button>
+        {!archived && (
+        <Button
+          type="button"
+          variant={copyState === 'copied' ? 'emerald-soft' : 'ghost-gh'}
+          className="min-h-11 gap-2"
+          onClick={handleCopy}
+          aria-live="polite"
+        >
+          {copyState === 'copied' ? (
+            <Check size={14} aria-hidden="true" />
+          ) : (
+            <Copy size={14} aria-hidden="true" />
+          )}
+          {buttonLabel}
+        </Button>
         )}
-        {buttonLabel}
-      </Button>
+      </div>
     </Card>
   );
 }

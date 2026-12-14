@@ -1,5 +1,7 @@
 import { createBrowserRouter, redirect } from 'react-router';
 import { lazyWithRetry } from './lib/lazyWithRetry';
+import { RouteError } from './components/RouteError';
+import { EnglishRoutes } from './i18n/EnglishRoutes';
 
 // Route-level code splitting — each route loads its own JS chunk on demand.
 // Layout is lazy so that Sidebar → curriculum.ts is excluded from the main bundle,
@@ -10,6 +12,9 @@ const Layout = lazyWithRetry(() =>
 
 const Landing = lazyWithRetry(() =>
   import('./components/Landing').then(({ Landing }) => ({ default: Landing }))
+);
+const EnglishLanding = lazyWithRetry(() =>
+  import('./components/Landing').then(({ EnglishLanding }) => ({ default: EnglishLanding }))
 );
 const PrivacyPolicy = lazyWithRetry(() =>
   import('./components/PrivacyPolicy').then(({ PrivacyPolicy }) => ({ default: PrivacyPolicy }))
@@ -41,11 +46,23 @@ const InstitutionAdminPanel = lazyWithRetry(() =>
 const TeacherDashboard = lazyWithRetry(() =>
   import('./components/TeacherDashboard').then(({ TeacherDashboard }) => ({ default: TeacherDashboard }))
 );
+const TeacherClassPage = lazyWithRetry(() =>
+  import('./components/teacher/TeacherClassPage').then(({ TeacherClassPage }) => ({ default: TeacherClassPage }))
+);
 const JoinClass = lazyWithRetry(() =>
   import('./components/JoinClass').then(({ JoinClass }) => ({ default: JoinClass }))
 );
 const MySupportTickets = lazyWithRetry(() =>
   import('./components/support/MySupportTickets').then(({ MySupportTickets }) => ({ default: MySupportTickets }))
+);
+const CommandPage = lazyWithRetry(() =>
+  import('./components/reference/CommandPage').then(({ CommandPage }) => ({ default: CommandPage }))
+);
+const CareerPathIndex = lazyWithRetry(() =>
+  import('./components/paths/CareerPathPage').then(({ CareerPathIndex }) => ({ default: CareerPathIndex }))
+);
+const CareerPathPage = lazyWithRetry(() =>
+  import('./components/paths/CareerPathPage').then(({ CareerPathPage }) => ({ default: CareerPathPage }))
 );
 const Changelog = lazyWithRetry(() =>
   import('./components/Changelog').then(({ Changelog }) => ({ default: Changelog }))
@@ -58,41 +75,65 @@ const NotFound = lazyWithRetry(() =>
 );
 
 export const router = createBrowserRouter([
-  // Public pages
-  { path: '/', Component: Landing },
-  { path: '/privacy', Component: PrivacyPolicy },
-  { path: '/changelog', Component: Changelog },
-  { path: '/story', Component: Story },
-  { path: '/auth/callback', Component: AuthCallback },
-
-  // App — all learning routes under /app
+  // Pathless root: one French error screen (and stale-chunk auto-reload) for
+  // every route, instead of React Router's raw "Unexpected Application Error!".
   {
-    path: '/app',
-    Component: Layout,
+    ErrorBoundary: RouteError,
     children: [
-      { index: true, Component: Dashboard },
-      { path: 'learn/:moduleId/:lessonId', Component: LessonPage },
-      { path: 'reference', Component: CommandReference },
-      { path: 'settings', Component: AiSettings },
-      { path: 'profile', Component: ProfilePage },
-      { path: 'admin', Component: AdminPanel },
-      { path: 'institution', Component: InstitutionAdminPanel },
-      { path: 'teacher', Component: TeacherDashboard },
-      { path: 'join', Component: JoinClass },
-      { path: 'support', Component: MySupportTickets },
+      // Public pages
+      { path: '/', Component: Landing },
+      { path: '/privacy', Component: PrivacyPolicy },
+      { path: '/changelog', Component: Changelog },
+      { path: '/story', Component: Story },
+      { path: '/parcours', Component: CareerPathIndex },
+      { path: '/parcours/:pathSlug', Component: CareerPathPage },
+      // The same pages in English: one entry here and one in i18n/paths.ts per translated page.
+      {
+        path: '/en',
+        Component: EnglishRoutes,
+        children: [
+          { index: true, Component: EnglishLanding },
+          { path: 'parcours', Component: CareerPathIndex },
+          { path: 'parcours/:pathSlug', Component: CareerPathPage },
+          { path: 'privacy', Component: PrivacyPolicy },
+          { path: 'story', Component: Story },
+          { path: '*', Component: NotFound },
+        ],
+      },
+      { path: '/auth/callback', Component: AuthCallback },
+
+      // App — all learning routes under /app
+      {
+        path: '/app',
+        Component: Layout,
+        children: [
+          { index: true, Component: Dashboard },
+          { path: 'learn/:moduleId/:lessonId', Component: LessonPage },
+          { path: 'reference', Component: CommandReference },
+          { path: 'reference/:commandSlug', Component: CommandPage },
+          { path: 'settings', Component: AiSettings },
+          { path: 'profile', Component: ProfilePage },
+          { path: 'admin', Component: AdminPanel },
+          { path: 'institution', Component: InstitutionAdminPanel },
+          { path: 'teacher', Component: TeacherDashboard },
+          { path: 'teacher/classes/:classId', Component: TeacherClassPage },
+          { path: 'join', Component: JoinClass },
+          { path: 'support', Component: MySupportTickets },
+        ],
+      },
+
+      // Backward-compatibility redirects (old routes without /app prefix)
+      {
+        path: '/learn/:moduleId/:lessonId',
+        loader: ({ params }) => redirect(`/app/learn/${params.moduleId}/${params.lessonId}`),
+      },
+      {
+        path: '/reference',
+        loader: () => redirect('/app/reference'),
+      },
+
+      // Catch-all 404
+      { path: '*', Component: NotFound },
     ],
   },
-
-  // Backward-compatibility redirects (old routes without /app prefix)
-  {
-    path: '/learn/:moduleId/:lessonId',
-    loader: ({ params }) => redirect(`/app/learn/${params.moduleId}/${params.lessonId}`),
-  },
-  {
-    path: '/reference',
-    loader: () => redirect('/app/reference'),
-  },
-
-  // Catch-all 404
-  { path: '*', Component: NotFound },
 ]);

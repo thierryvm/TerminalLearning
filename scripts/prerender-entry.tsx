@@ -1,0 +1,81 @@
+/**
+ * Loaded by scripts/prerender.mjs through Vite's SSR loader, so React,
+ * react-router and the pages resolve to the same copies as in the app.
+ */
+import { renderToString } from 'react-dom/server';
+import { MemoryRouter } from 'react-router';
+import type { ComponentType, ReactNode } from 'react';
+import { Story } from '../src/app/components/Story';
+import { Changelog } from '../src/app/components/Changelog';
+import { PrivacyPolicy } from '../src/app/components/PrivacyPolicy';
+import { PAGE_SEO, commandPageSeo, type PageSeo } from '../src/app/data/pageSeo';
+import { LocaleProvider, type Locale } from '../src/app/i18n/locale';
+import { careerPathSeo, pathsIndexSeo } from '../src/app/i18n/careerPaths';
+import { PRIVACY_COPY } from '../src/app/i18n/privacy';
+import { STORY_COPY } from '../src/app/i18n/story';
+import { hasEnglish } from '../src/app/i18n/paths';
+import { CAREER_PATHS } from '../src/app/data/careerPaths';
+import { CareerPathContent, CareerPathIndexContent } from '../src/app/components/paths/CareerPathPage';
+import { allCommands } from '../src/app/components/reference/CommandDetails';
+import { CommandIndexContent, CommandPageContent } from '../src/app/components/reference/CommandPage';
+
+const PAGES: Record<string, { seo: PageSeo; Component: ComponentType }> = {
+  story: { seo: PAGE_SEO.story, Component: Story },
+  changelog: { seo: PAGE_SEO.changelog, Component: Changelog },
+  privacy: { seo: PAGE_SEO.privacy, Component: PrivacyPolicy },
+};
+
+function render(path: string, node: ReactNode): string {
+  return renderToString(<MemoryRouter initialEntries={[path]}>{node}</MemoryRouter>);
+}
+
+/** `alternates`: true for the home page, or the French path of a page that also exists under /en. */
+export function renderPages(): Array<{ seo: PageSeo; body: string; sitemap?: boolean; alternates?: boolean | string }> {
+  const pages: ReturnType<typeof renderPages> = Object.values(PAGES).map(({ seo, Component }) => ({
+    seo,
+    body: render(seo.path, <Component />),
+    // A page that also exists in English links to its twin.
+    ...(hasEnglish(seo.path) ? { alternates: seo.path } : {}),
+  }));
+  // The privacy policy in English: the same component, in an English LocaleProvider.
+  pages.push({
+    seo: { ...PRIVACY_COPY.en.seo, path: '/en/privacy', lang: 'en' },
+    body: render('/en/privacy', <LocaleProvider locale="en"><PrivacyPolicy /></LocaleProvider>),
+    alternates: '/privacy',
+  });
+  // The story in English: STORY.en.md through the same component.
+  pages.push({
+    seo: STORY_COPY.en.seo,
+    body: render('/en/story', <LocaleProvider locale="en"><Story /></LocaleProvider>),
+    alternates: '/story',
+  });
+  // /en is the home page itself in English (Landing.tsx, locale "en"): like "/",
+  // it reads the browser (window, storage) as it renders, so only its head is
+  // prerendered and React fills the page.
+  pages.push({ seo: PAGE_SEO.en, body: '', alternates: true });
+  pages.push({ seo: PAGE_SEO.reference, body: render(PAGE_SEO.reference.path, <CommandIndexContent />) });
+  // One page per command, shown for Linux (the default environment).
+  const commands = allCommands.map((cmd) => {
+    const seo = commandPageSeo(cmd);
+    return { seo, body: render(seo.path, <CommandPageContent cmd={cmd} selectedEnv="linux" />), sitemap: true };
+  });
+  // Career paths, in French and in English: the same components, one LocaleProvider apart.
+  const paths = (['fr', 'en'] as Locale[]).flatMap((locale) => {
+    const inLocale = (node: ReactNode) => <LocaleProvider locale={locale}>{node}</LocaleProvider>;
+    const index = pathsIndexSeo(locale);
+    return [
+      { seo: index, body: render(index.path, inLocale(<CareerPathIndexContent />)), alternates: '/parcours' },
+      // One page per career path.
+      ...CAREER_PATHS.map((path) => {
+        const seo = careerPathSeo(path, locale);
+        return {
+          seo,
+          body: render(seo.path, inLocale(<CareerPathContent path={path} />)),
+          sitemap: true,
+          alternates: `/parcours/${path.slug}`,
+        };
+      }),
+    ];
+  });
+  return [...pages, ...commands, ...paths];
+}

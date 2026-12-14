@@ -43,6 +43,8 @@ export interface PendingTeacher {
   sector: string | null;
   institution_id: string | null;
   role_requested_at: string | null;
+  /** Note left by the applicant (migration 038), ≤ 300 chars. */
+  teacher_request_note: string | null;
   created_at: string;
 }
 
@@ -63,9 +65,15 @@ export interface UsePendingTeachersResult {
   pendingTeachers: PendingTeacher[];
   loading: boolean;
   approving: string | null;
+  /** id currently being declined (migration 038). */
+  declining: string | null;
+  /** Display name of the last declined request, for a status message. */
+  lastDeclined: string | null;
   error: Error | null;
   lastSuccess: ApprovalSuccess | null;
   approve: (targetId: string) => Promise<boolean>;
+  /** Migration 038 — decline_teacher_request RPC (same scope rules, audited). */
+  decline: (targetId: string) => Promise<boolean>;
   refresh: () => Promise<void>;
   clearLastSuccess: () => void;
 }
@@ -75,7 +83,7 @@ async function fetchPendingTeachers(): Promise<PendingTeacher[]> {
 
   const { data, error } = await supabase
     .from('profiles')
-    .select('id, display_name, username, sector, institution_id, role_requested_at, created_at')
+    .select('id, display_name, username, sector, institution_id, role_requested_at, teacher_request_note, created_at')
     .eq('role', 'pending_teacher')
     .order('role_requested_at', { ascending: true, nullsFirst: false });
 
@@ -88,6 +96,8 @@ export function usePendingTeachers(): UsePendingTeachersResult {
   const [pendingTeachers, setPendingTeachers] = useState<PendingTeacher[]>([]);
   const [loading, setLoading] = useState(true);
   const [approving, setApproving] = useState<string | null>(null);
+  const [declining, setDeclining] = useState<string | null>(null);
+  const [lastDeclined, setLastDeclined] = useState<string | null>(null);
   const [error, setError] = useState<Error | null>(null);
   const [lastSuccess, setLastSuccess] = useState<ApprovalSuccess | null>(null);
   const successTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -208,13 +218,51 @@ export function usePendingTeachers(): UsePendingTeachersResult {
     [user, approving, pendingTeachers],
   );
 
+  const decline = useCallback(
+    async (targetId: string): Promise<boolean> => {
+      if (!user || !supabase) {
+        setError(new Error('Authentification requise'));
+        return false;
+      }
+      if (approving || declining) return false;
+      const targetRow = pendingTeachers.find((row) => row.id === targetId);
+      const displayName = targetRow?.display_name ?? targetRow?.username ?? 'Profil sans nom';
+      setDeclining(targetId);
+      setError(null);
+      setLastSuccess(null);
+      setLastDeclined(null);
+      try {
+        const { error: rpcError } = await supabase.rpc('decline_teacher_request', { target_user_id: targetId });
+        if (rpcError) {
+          const message = rpcError.message ?? '';
+          if (message.includes('PERMISSION_DENIED')) throw new Error("Vous n'avez pas la permission de refuser cette demande.");
+          if (message.includes('INVALID_STATE')) throw new Error("Ce profil n'est plus en attente d'approbation.");
+          if (message.includes('NOT_FOUND')) throw new Error('Profil introuvable.');
+          throw new Error('Refus impossible. Réessaye dans un instant.');
+        }
+        setPendingTeachers((prev) => prev.filter((row) => row.id !== targetId));
+        setLastDeclined(displayName);
+        return true;
+      } catch (err) {
+        setError(err instanceof Error ? err : new Error('Refus impossible'));
+        return false;
+      } finally {
+        setDeclining(null);
+      }
+    },
+    [user, approving, declining, pendingTeachers],
+  );
+
   return {
     pendingTeachers,
     loading,
     approving,
+    declining,
+    lastDeclined,
     error,
     lastSuccess,
     approve,
+    decline,
     refresh,
     clearLastSuccess,
   };

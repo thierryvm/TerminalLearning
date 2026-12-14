@@ -5,15 +5,267 @@
 
 ---
 
-## 🤖 9 novembre 2026 — Tuteur IA : choisir son modèle, Claude Sonnet 5.5 par défaut
+## 🗂️ 14 décembre 2026 — Une classe se gère toute l'année, et on peut devenir enseignant depuis l'app
 
-*Tuteur IA (clé personnelle) · identifiants et tarifs vérifiés le 9 novembre 2026 sur les pages officielles de Google, d'Anthropic et l'API d'OpenRouter*
+*Espace enseignement · gestion de classe · demande d'accès enseignant · sécurité*
 
-- **Gemini fonctionne de nouveau.** Google a arrêté `gemini-2.0-flash` le 1er juin 2026 : chaque question renvoyait une erreur. Le tuteur utilise maintenant **Gemini 3.5 Flash-Lite**, le modèle le moins cher (0,30 $ / 2,50 $ par million de jetons), puisque c'est l'élève qui paie avec sa propre clé.
-- **Choisir son modèle dans Paramètres IA.** Pour Gemini : 3.5 Flash-Lite (par défaut) ou 3.6 Flash (meilleures réponses, plus cher). Pour OpenRouter et Anthropic : **Claude Sonnet 5.5** (par défaut, 2 $ / 10 $) ou **Claude Opus 5.5** (nettement plus cher : tarif doublé, et sa réflexion avant chaque réponse est facturée aussi). Le choix reste enregistré dans le navigateur et s'efface à chaque fin de session (déconnexion, session fermée dans un autre onglet ou expirée), comme le fournisseur choisi. Un choix fait dans un autre onglet s'applique tout de suite au tuteur ouvert ; si le navigateur refuse d'enregistrer le choix, un message l'explique.
-- Un ancien choix qui pointe vers un modèle arrêté est ignoré : le tuteur reprend le modèle par défaut.
-- Les modèles récents réfléchissent avant de répondre, et cette réflexion compte dans la limite de longueur de la réponse. Le tuteur règle donc la réflexion au minimum là où le fournisseur le permet (Gemini 3.5 Flash-Lite et 3.6 Flash, Claude Sonnet 5.5), et laisse plus de place à Claude Opus 5.5, dont la réflexion ne se coupe pas, pour éviter des réponses coupées (4 096 jetons au plus, par Anthropic comme par OpenRouter).
-- OpenAI ne change pas : son modèle reste fixé par le déploiement.
+**Le défi :** l'enseignant voyait sa classe mais ne pouvait ni la renommer, ni la fermer en fin d'année, ni retirer un élève inscrit par erreur, ni changer un code qui avait circulé. Et personne ne pouvait devenir enseignant sans qu'on modifie la base à la main.
+
+**La décision :** sur la page de la classe, renommer, fermer ou rouvrir, générer un nouveau code, retirer un élève (avec une confirmation à chaque fois). Une classe fermée garde ses données, mais son code ne fait plus entrer personne. Sur la page Profil, l'élève voit ses classes et peut en quitter une ; il peut aussi cliquer « Je suis enseignant » avec une courte note, retirer sa demande, et la personne qui valide peut maintenant refuser (le refus est journalisé comme l'approbation). Côté serveur : un code ne change plus que par une fonction dédiée (avant, un enseignant pouvait choisir `000000000000`), un enseignant rétrogradé ne peut plus modifier son ancienne classe, et les mêmes règles valent quand on passe à côté de l'interface : une note ou une date de demande ne se réécrit pas, un refus est journalisé par n'importe quel chemin, et la note est effacée dès que la demande est traitée.
+
+**L'impact :** 42 vérifications SQL de plus rejouées à chaque PR (chaque fichier de test repart d'une base neuve), 10 nouveaux tests d'interface. Un élève inscrit ne lit plus le code d'invitation de sa classe : un nouveau code reste vraiment entre les mains de l'enseignant. La politique de confidentialité dit qui lit la note d'une demande et quand elle est effacée.
+
+---
+
+## 🔐 14 décembre 2026 — Le simulateur ne fait plus semblant : kill arrête, chown change, root protège
+
+*Simulateur · audit de décembre, lot 4 (deuxième partie)*
+
+**Le défi :** `kill` affichait « signal envoyé » mais le processus restait dans `ps`. `chown` affichait un succès sans rien changer, et sans `sudo`. Impossible de bâtir un vrai exercice sur des commandes qui trichent.
+
+**La décision :** les processus forment une seule table, lue par `ps`, `kill`, `killall`, `Get-Process`, `Stop-Process`, `tasklist` et `taskkill` : un processus arrêté disparaît. `chown` et `chgrp` changent vraiment le propriétaire, visible dans `ls -l`, et refusent sans `sudo`. Un fichier qui appartient à root ne se modifie plus sans `sudo`, y compris par `sudo echo … > fichier`, le piège classique. Les messages sont ceux de bash 5.2 et de GNU coreutils, relevés sur une vraie machine ; une commande réussie n'affiche rien, comme en vrai. La leçon `chown` gagne un exercice en deux étapes : repérer un fichier créé avec `sudo`, puis le reprendre.
+
+**L'impact :** les leçons `kill` et `chown` se rejouent telles quelles dans le terminal, et la liste des écarts connus entre théorie et simulateur passe de 90 à 85. Reste à simuler les tâches de fond (`&`, `jobs`, `fg`).
+
+---
+
+## 🎯 14 décembre 2026 — Des exercices qui portent vraiment sur leur leçon
+
+*Curriculum · audit de décembre, lot 4 (première partie)*
+
+**Le défi :** l'audit a relevé des exercices réussis sans rien apprendre. La leçon sur la sécurité des clés SSH se validait avec un simple `ls`, celle sur `kill` acceptait n'importe quel numéro, et plusieurs validateurs laissaient passer une commande sans rapport avec la consigne.
+
+**La décision :** trois exercices se font maintenant en deux étapes, vérifiées sur le résultat et non sur la frappe. L'élève repère la clé privée trop ouverte puis la referme, trouve le processus `node` puis l'arrête, capture une vraie erreur dans un fichier puis la relit. Les validateurs de `sudo`, `mkdir`, `chmod`, `tee` et `kill` n'acceptent plus que les formes enseignées, sur les trois environnements. Un chemin écrit `./fichier` ou `~/fichier` est accepté partout.
+
+**L'impact :** une leçon cochée veut dire que le geste a été fait. Chaque impasse a un message qui dit quoi corriger. Restent à traiter `chown` et les tâches de fond, qui demandent d'abord un simulateur plus fidèle.
+
+---
+
+## 🇬🇧 14 décembre 2026 — Parcours, récit, confidentialité et page 404 en anglais
+
+*Vitrine · traduction, lots 1 et 2*
+
+**Le défi :** après l'accueil, le reste du site devait suivre en anglais sans jamais devenir une autre page, et sans qu'une phrase dise autre chose que l'original. Thierry l'a dit sans détour : c'est la vitrine de sa reconversion.
+
+**La décision :** une adresse par langue (`/parcours` et `/en/parcours`), le même composant des deux côtés, et le français qui reste la source. Une page n'obtient son adresse anglaise que traduite en entier ; le bouton FR/EN n'apparaît qu'à cette condition. Un lexique impose les mots du métier (directory, file, repository…) et des tests comparent les deux langues : mêmes clés, mêmes commandes, mêmes chiffres, mêmes liens, aucun reste de français. Le récit (17 000 mots) est comparé à l'original ligne à ligne, jusqu'au nombre de phrases.
+
+**L'impact :** les sept parcours métier, « Notre histoire », la politique de confidentialité et la page 404 se lisent en anglais, avec les balises `hreflang` et le plan du site à jour. Les leçons suivront module par module ; d'ici là, la version anglaise des parcours le dit.
+
+---
+
+## 💶 14 décembre 2026 — Le tuteur IA ne coûte plus plus cher que prévu
+
+*Tuteur IA · audit de décembre, lot 3*
+
+**Le défi :** le tuteur fonctionne avec la clé de l'élève, donc chaque mot lui est facturé. L'audit a trouvé un texte qui annonçait un modèle gratuit alors que le modèle par défaut est payant, des réponses sans plafond de longueur, et tout l'historique renvoyé à chaque question. Le bouton « Oui, juste cette fois » passait en réalité toute la session en mode direct.
+
+**La décision :** les réponses sont plafonnées chez tous les fournisseurs, seuls les derniers échanges accompagnent une question, et « juste cette fois » donne une seule réponse directe avant de revenir aux questions guidées. Les textes d'aide disent la vérité sur le coût. OpenAI quitte le sélecteur, car ses serveurs refusent les appels faits depuis un navigateur. Les images ne sont jamais affichées dans les messages.
+
+**L'impact :** une longue conversation ne fait plus grimper la facture à chaque question, et l'élève sait à quoi s'attendre avant de coller sa clé.
+
+---
+
+## 🌍 14 décembre 2026 — La page anglaise est maintenant le vrai accueil, traduit
+
+*Vitrine · traduction*
+
+**Le défi :** la première version de /en était une page refaite à part, plus pauvre que l'accueil français. Thierry l'a refusée : une autre langue doit traduire la page, pas en changer l'interface.
+
+**La décision :** /en affiche le même composant que l'accueil, avec la même mise en page, la bande-démo et le terminal d'aperçu. Seuls les textes changent, rangés dans un dictionnaire français/anglais. Des tests comparent la structure des deux pages, élément par élément, et échouent si une langue gagne ou perd un bloc.
+
+**L'impact :** un visiteur anglophone voit exactement la vitrine française, en anglais, et le bouton FR/EN ne fait que traduire.
+
+---
+
+## 🔍 14 décembre 2026 — Comparer deux fichiers : diff, Compare-Object et Where-Object
+
+*Terminal d'entraînement · Phase 5d, lot 1*
+
+**Le défi :** comparer deux versions d'un fichier, ou garder seulement les lignes utiles d'un fichier, sont des gestes de tous les jours en data, en support ou en administration. Le terminal ne savait faire ni l'un ni l'autre.
+
+**La décision :** `diff` reprend l'algorithme de GNU diffutils 3.10 et donne le même résultat que le vrai sur 4 500 comparaisons tirées au hasard (format normal, `-q`, `-s`, `-i`, `-b`, `-w`, codes de sortie 0/1/2). Sous Windows, `Compare-Object` (et ses alias `compare` et `diff`) reprend la logique de PowerShell 7.7, vérifiée sur 400 cas, et `Where-Object` filtre les lignes (`-match`, `-like`, `-eq`, `-gt`, `$_.Length`…). Ce qui n'est pas simulé (`diff -u`, les objets de `Get-ChildItem`, les conditions `-and`/`-or`) le dit clairement au lieu d'inventer un résultat.
+
+**L'impact :** la Référence passe de 81 à 82 commandes, et la future leçon « Trier, compter, découper » a ses outils.
+
+---
+
+## 🧭 14 décembre 2026 — Le tuteur IA connaît les parcours métier
+
+*Tuteur IA · parcours par métier*
+
+**Le défi :** demander au tuteur « par quoi commencer pour la data ? » donnait une réponse générale, sans rapport avec les pages Parcours du site.
+
+**La décision :** le contexte public que reçoit le tuteur liste maintenant les 7 parcours et l'ordre de leurs modules, le même que sur `/parcours`. Le parcours que tu suis reste sur ton appareil : il n'est pas envoyé au fournisseur d'IA, et rien ne change côté consentement.
+
+**L'impact :** environ 150 tokens de plus par question, sur ta propre clé. Audit de sécurité IA : aucun point bloquant.
+
+---
+
+## 🔄 14 décembre 2026 — Plus d'écran d'erreur anglais après une mise à jour du site
+
+*Fiabilité · déploiement*
+
+**Le défi :** après un déploiement, un onglet resté ouvert sur l'accueil affichait parfois « Unexpected Application Error! Cannot read properties of undefined (reading 'UserMenu') ». Plus il y avait de mises à jour dans la journée, plus c'était fréquent. Le garde-fou de rechargement bloquait l'erreur au mauvais endroit : Vite rendait alors un module vide au lieu d'une erreur, et le rechargement automatique ne servait qu'une fois par session.
+
+**La décision :** la vraie erreur remonte maintenant jusqu'au code qui recharge la page, et ce rechargement peut se refaire une fois par minute au lieu d'une fois par session. Toutes les pages partagent un écran d'erreur en français, avec un bouton « Recharger la page » et un lien vers l'accueil. Les erreurs réelles partent vers le suivi des erreurs.
+
+**L'impact :** un fichier périmé recharge la page tout seul, et l'écran brut pour développeurs ne s'affiche plus.
+
+---
+
+## 🎬 14 décembre 2026 — L'accueil montre l'application en action
+
+*Accueil · motion design · accessibilité*
+
+**Le défi :** l'accueil décrivait l'application, sans la montrer. Un visiteur devait commencer une leçon pour voir le terminal à l'œuvre, et il ignorait tout des parcours, du tuteur et de l'espace classe.
+
+**La décision :** une bande-démo animée, « En action », sous les chiffres de l'accueil. Six scènes : la même leçon sous Linux, macOS et Windows ; un exercice validé ; les 11 modules sur cinq niveaux ; un parcours métier ; le tuteur IA ; une classe qui se remplit grâce à son code d'invitation. Tout est animé en CSS, sans vidéo ni bibliothèque, et chargé après le haut de la page. Le visiteur peut mettre en pause et naviguer au clavier. Avec le mouvement réduit, chaque scène reste fixe sur son image finale. Les sorties du terminal sont celles d'un vrai shell, et les scènes ne montrent que ce qui existe déjà. Au passage, un défaut d'accessibilité a été corrigé : avec le mouvement réduit, les animations en boucle clignotaient au lieu de s'arrêter. Elles s'arrêtent maintenant.
+
+**L'impact :** environ 7 Ko chargés à la demande. Le score Lighthouse ne change pas et la mise en page ne bouge pas (CLS 0). 13 nouveaux tests.
+
+---
+
+## 🛡️ 14 décembre 2026 — Le formulaire de support ne peut plus servir à inonder une boîte mail
+
+*Sécurité · support · audit*
+
+**Le défi :** un audit complet du projet a montré qu'un utilisateur connecté pouvait fixer lui-même la date de création de son signalement. Comme l'e-mail de notification n'est envoyé que pour un signalement récent, une date dans le futur le rendait « récent » pour toujours, et la notification pouvait être rejouée à volonté.
+
+**La décision :** la date, le statut et les champs de suivi d'un signalement sont maintenant imposés par la base de données, quoi qu'envoie le navigateur. Chaque signalement ne peut déclencher qu'un seul e-mail, réservé dans la base avant l'envoi. Des plafonds s'ajoutent : 30 signalements et 5 e-mails par heure et par compte, 50 e-mails par heure au total.
+
+**L'impact :** un e-mail par signalement, jamais plus. Les signalements au-delà d'un plafond restent visibles dans le panneau d'administration : aucun n'est perdu.
+
+---
+
+## 🤖 14 décembre 2026 — `ai-help careers` parle les sept métiers
+
+*Module IA · parcours par métier*
+
+**Le défi :** la leçon « L'IA par parcours métier » et la commande `ai-help careers` ne citaient que quatre profils (DevOps, fullstack, enseignant, étudiant). Les parcours data, cybersécurité défensive, support informatique et créatifs n'y apparaissaient pas.
+
+**La décision :** `ai-help careers` couvre maintenant les sept parcours, avec deux usages concrets de l'IA chacun et la précaution qui va avec (relire, tester sur une copie, masquer les données sensibles). La leçon renvoie vers la page Parcours. Un test casse si un parcours est ajouté sans sa section dans `ai-help careers`.
+
+**L'impact :** la théorie du module IA et les parcours métier disent la même chose.
+
+---
+
+## 👩‍🏫 14 décembre 2026 — Un enseignant voit enfin le travail de sa classe
+
+*Espace enseignement · suivi de classe · export CSV · sécurité des données*
+
+**Le défi :** un enseignant pouvait créer une classe et y inviter ses élèves, puis ne voyait plus rien : ni les leçons réussies, ni qui avait décroché. Et en ouvrant cette lecture, trois anciennes règles devenaient dangereuses : un enseignant pouvait inscrire quelqu'un sans son code, déplacer sa classe vers une autre école, et un élève pouvait antidater ou postdater ses réussites.
+
+**La décision :** une page par classe, `/app/teacher/classes/<id>` : chaque élève avec ses leçons réussies, ses modules terminés, sa dernière activité, sa prochaine leçon, un repère « À relancer » après 7 jours sans activité, un résumé par module et un export CSV pour Excel. Les données passent par une seule fonction serveur qui vérifie à chaque appel que la classe est bien la tienne, et ne renvoie ni adresse e-mail ni rôle. Les trois règles fragiles sont fermées dans la même migration : on n'entre dans une classe qu'avec son code, une classe reste dans son école, et la date d'une réussite vient de l'horloge du serveur. L'élève est prévenu au moment de rejoindre la classe, et la politique de confidentialité le dit.
+
+**L'impact :** 18 vérifications SQL rejouées à chaque PR sur un vrai Postgres (nouveau job de CI), 14 nouveaux tests d’interface et de calcul. Le suivi reste formatif : la vérification des exercices côté serveur viendra avec le mode évaluation.
+
+---
+
+## 📍 13 décembre 2026 — Le parcours te suit dans les leçons
+
+*Parcours · rappel dans la leçon · tableau de bord*
+
+**Le défi :** un parcours par métier n'aide que si on le retrouve en route. Une fois dans une leçon, rien ne rappelait pourquoi elle comptait pour ton métier, ni quelle leçon venait ensuite.
+
+**La décision :** sur la page d'un parcours, « Suivre ce parcours » l'enregistre sur ton appareil, sans compte. Dans chaque leçon d'un module du parcours, un rappel discret dit l'étape, pourquoi ce module compte et la prochaine leçon clé, en signalant si elle s'ouvrira en aperçu. Le tableau de bord montre les leçons clés faites et la suivante. Suivre un parcours ne débloque rien : le parcours guidé et l'accès libre restent les seules clés.
+
+**L'impact :** la théorie et le métier se répondent dans les deux sens, de la page du parcours vers la leçon et de la leçon vers le parcours. La politique de confidentialité mentionne ce nouveau réglage local.
+
+---
+
+## 🎓 13 décembre 2026 — Le bloc enseignants ne promet que ce qui est prêt
+
+*Accueil · honnêteté*
+
+**Le défi :** le bloc « Enseignants et écoles » invitait à demander un espace enseignant par une issue GitHub, alors que les espaces écoles et universités ne sont pas encore ouverts au public. Un enseignant non technique se serait retrouvé sur GitHub sans suite claire.
+
+**La décision :** le bloc dit ce qui marche dès aujourd'hui (les élèves pratiquent sans compte ni installation) et annonce les espaces enseignants et établissements comme en préparation. Le bouton mène à l'application ; aucune demande n'est collectée. La roadmap et la FAQ disent la même chose.
+
+**L'impact :** pas de promesse en avance, pas de donnée collectée sans raison.
+
+---
+
+## 🌍 13 décembre 2026 — Une porte d'entrée en anglais
+
+*International · /en · hreflang*
+
+**Le défi :** un recruteur, un enseignant ou un curieux qui ne lit pas le français tombait sur une page qu'il ne pouvait pas évaluer.
+
+**La décision :** une page d'accueil en anglais, `/en`, qui présente le projet honnêtement : ce qu'on y apprend, pour qui, et le fait que les leçons sont en français pour l'instant. Un lien « EN » dans l'en-tête et « English » en bas de page y mènent ; elle est servie en HTML complet et reliée à l'accueil français par des balises `hreflang`, pour que les moteurs de recherche montrent la bonne langue à chacun.
+
+**L'impact :** le projet devient lisible au-delà de la francophonie, sans promettre une traduction qui n'existe pas encore.
+
+---
+
+## 🧭 13 décembre 2026 — Un parcours pour chaque métier
+
+*Parcours · liens directs vers les leçons · ressources externes*
+
+**Le défi :** un développeur, une analyste de données et un technicien de support n'ont pas besoin du terminal de la même façon. Jusqu'ici, tout le monde voyait les 11 modules dans le même ordre, sans savoir par où commencer pour son métier.
+
+**La décision :** 7 parcours (développeur, admin système et DevOps, data et sciences, cybersécurité défensive, support informatique, créatifs et bureautique, enseignants et étudiants), chacun sur sa page `/parcours/<métier>`. Un parcours ne copie aucune leçon : il range les modules existants dans l'ordre utile et mène droit aux leçons clés. Les outils propres à chaque métier ne sont pas simulés ; chaque parcours oriente vers des ressources gratuites reconnues (OverTheWire, Linux Upskill Challenge, picoCTF, The Odin Project…). Les modules et missions à venir sont annoncés comme « en préparation », sans date promise.
+
+**L'impact :** 8 nouvelles pages pré-rendues et ajoutées au plan du site, un lien depuis l'accueil, et un test qui casse si une leçon citée change de nom ou disparaît.
+
+---
+
+## 📚 13 décembre 2026 — Le changelog et le récit se lisent plus vite
+
+*Lecture longue · archives repliées · temps de lecture*
+
+**Le défi :** ce changelog dépasse 45 000 mots. La page entière se construisait d'un coup, sur téléphone comme sur ordinateur, alors qu'on vient surtout lire les nouveautés.
+
+**La décision :** les 20 entrées les plus récentes s'affichent comme avant ; les plus anciennes sont regroupées dans un bloc « Archives » fermé, construit seulement quand on l'ouvre. Un lien vers une entrée archivée ouvre le bloc tout seul. « Notre histoire » et le changelog indiquent leur temps de lecture, et le titre en double en haut des deux pages a disparu.
+
+**L'impact :** une page beaucoup plus légère au premier affichage, sans rien retirer du journal.
+
+---
+
+## 📇 13 décembre 2026 — Chaque commande a sa propre page
+
+*Référence · une adresse par commande*
+
+**Le défi :** la Référence explique 81 commandes, mais toutes vivaient sur une seule page. Impossible de partager « la fiche de `grep` », et un moteur de recherche ne voyait qu'une liste.
+
+**La décision :** chaque commande a maintenant son adresse, par exemple `/app/reference/git-commit`, avec sa syntaxe, ses exemples, ses erreurs courantes et ses variantes Linux, macOS et Windows. Les fiches sont générées au build à partir du catalogue, la même source que la Référence, et ajoutées au plan du site. Dans la Référence, chaque carte ouverte propose sa « Fiche complète ».
+
+**L'impact :** 81 pages qu'on peut partager et que Google peut lire, sans une ligne de contenu en double à maintenir. La Référence tutoie aussi, comme le reste du site.
+
+---
+
+## 🪧 13 décembre 2026 — Une page d'accueil qui parle à tout le monde
+
+*Accueil · enseignants · cohérence des chiffres*
+
+**Le défi :** la roadmap de l'accueil parlait de « CSP SHA-256 », d'« endpoints gated » ou d'« isolation cross-institution ». Parfait pour un auditeur, intimidant pour un débutant. Les enseignants, eux, devaient deviner que des classes existaient. Et quelques chiffres ne s'accordaient plus entre le site et le README.
+
+**La décision :** la roadmap dit maintenant ce que chacun y gagne (apprendre, enseigner, en confiance) et renvoie vers ce changelog pour le détail technique. Un bloc « Enseignants et écoles » présente ce qui existe vraiment : les classes avec code d'invitation et l'espace établissement. Le suivi détaillé de chaque élève et l'intégration Moodle/Canvas restent annoncés comme prévus, pas comme faits. Le site tutoie partout, et le cœur du pied de page est lu par les lecteurs d'écran.
+
+**L'impact :** une vitrine plus claire pour un débutant comme pour une école, des chiffres alignés (plus de 3 000 tests, partout), et trois corrections dans ce journal : la date du pied de page, une ligne en double du 4 mai et l'entrée « Agents sécurité » remise à sa place.
+
+---
+
+## 🔓 13 décembre 2026 — Une leçon partagée se lit, même hors parcours
+
+*Parcours guidé · aperçu des leçons · accès libre*
+
+**Le défi :** un lien direct vers une leçon avancée (depuis Google, un forum ou un ami) affichait « Ce module est verrouillé » et rien d'autre. Le visiteur repartait sans réponse, et les moteurs de recherche ne lisaient que ce cadenas.
+
+**La décision :** le parcours guidé reste la règle par défaut, parce qu'il aide vraiment les débutants. Mais une leçon verrouillée s'ouvre désormais en aperçu : la théorie et les exemples se lisent, seul le terminal de pratique attend. Deux boutons : reprendre le parcours là où tu en es, ou « Je connais déjà les bases : tout débloquer ». Le même choix existe sur le tableau de bord, et se désactive d'un clic.
+
+**L'impact :** plus de mur pour les visiteurs pressés, les faux débutants et les enseignants qui veulent tout parcourir. La progression reste enregistrée comme d'habitude, et le choix est gardé sur l'appareil uniquement.
+
+---
+
+## 🔎 13 décembre 2026 — Google peut enfin lire « Notre histoire » et le changelog
+
+*SEO · pages publiques servies en HTML*
+
+**Le défi :** `/story` et `/changelog` n'apparaissaient pas dans Google. En cause : chaque page annonçait deux adresses officielles (« canonical »), la sienne et celle de l'accueil, et le HTML envoyé avant JavaScript était celui de l'accueil, avec son titre et sa description. Pour un moteur de recherche, c'étaient des copies de la page d'accueil.
+
+**La décision :** une seule balise canonical par page, mise à jour en place au lieu d'être dupliquée. Au moment du build, `/story`, `/changelog` et `/privacy` sont rendues avec les composants de l'app et écrites en HTML, avec leur propre titre, leur description et leur canonical. Le contenu servi aux robots est exactement celui que voit un visiteur. On reste sur Vite et React Router, sans changer de framework.
+
+**L'impact :** un robot qui n'exécute pas JavaScript lit désormais le vrai texte de ces pages. Un test vérifie qu'aucun composant ne rajoute de seconde canonical et que chaque page pré-rendue est bien servie avant le routage de l'application.
 
 ---
 
@@ -788,7 +1040,7 @@ Table `public.support_tickets` (bug/suggestion/question, super_admin triage). Mi
 
 ### Infra session
 
-- **MCP Supabase réparé** : connexion authentifiée sur le mauvais compte (gmail/Ankora) → reconnectée au compte Terminal Learning. Near-miss SQL appliqué sur Ankora par erreur (rollback automatique, 0 dégât) → mémoire `reference_supabase_two_free_accounts.md`.
+- **MCP Supabase réparé** : connexion authentifiée sur le mauvais compte (celui d'Ankora) → reconnectée au compte Terminal Learning. Near-miss SQL appliqué sur Ankora par erreur (rollback automatique, 0 dégât) → mémoire `reference_supabase_two_free_accounts.md`.
 - **Registry migrations 028/029 aligné** dans `schema_migrations` (appliquées via Studio, enregistrées post-fact).
 
 ---
@@ -852,7 +1104,7 @@ Après merge, @thierry connecté en super_admin réel sur `/app/institution` :
 3. Click "Approuver" sur pending_teacher_b → success status vert "✅ Test Pending Teacher Ecole B approuvé · scope global" apparaît au-dessus de la liste ✅
 4. Auto-disparition après 8s confirmée ✅
 5. Row optimistic UI disparue + pending_teacher_a (École A) reste visible (autre target) ✅
-6. Forensic trace en DB : `admin_audit_log` row avec `metadata.scope = 'global'` + `caller_role = 'super_admin'` + `actor_id = a0c4a8cd-fb77-403a-bbaa-b2fc7094e84b` (compte Thierry réel) ✅
+6. Forensic trace en DB : `admin_audit_log` row avec `metadata.scope = 'global'` + `caller_role = 'super_admin'` + `actor_id = <user_id>` (compte super_admin réel) ✅
 
 ### Investigation logs console — finding side
 
@@ -1013,7 +1265,7 @@ Le trigger fire AFTER UPDATE sur `profiles WHEN (old.role IS DISTINCT FROM new.r
 2. Login institutionadmin_b via `localStorage.setItem('sb-...-auth-token', JWT)` + reload → sidebar entry visible (active), panel header "Mon institution", section "Enseignants en attente (1)", card "Test Pending Teacher Ecole B" avec date FR ✅
 3. **Cross-institution isolation empirique** : pending_teacher A (École A) **PAS visible** — seul pending_teacher B (École B) listé ✅
 4. Click "Approuver Test Pending Teacher Ecole B" → RPC success + optimistic UI (row disparu) + count "(1)" → "(0)" + empty state "Aucune demande en attente." ✅
-5. DB-side : profile role=teacher + 1 nouvelle row `admin_audit_log action='approve_teacher'` metadata `{previous_role: 'pending_teacher', new_role: 'teacher', caller_institution_id: '82adcd5a-...'}` + **PAS de row `approve_teacher_direct_patch`** (le flag transactionnel fonctionne en runtime réel) ✅
+5. DB-side : profile role=teacher + 1 nouvelle row `admin_audit_log action='approve_teacher'` metadata `{previous_role: 'pending_teacher', new_role: 'teacher', caller_institution_id: '<institution_id>'}` + **PAS de row `approve_teacher_direct_patch`** (le flag transactionnel fonctionne en runtime réel) ✅
 6. 0 console errors throughout ✅
 
 ### Rotation Sentry secrets (side effect)
@@ -1144,7 +1396,7 @@ Edge case préservé : si user stocke explicitement `/app`, on retourne `/app` (
 - `npm run type-check + lint + build` ✅ clean
 - `security-auditor` ✅ **9.4/10 SHIP** (0 CRITICAL/HIGH, 1 MEDIUM cosmétique L1 AbortController fixé en commit fixup, 4 LOW infos)
 - `rbac-flow-tester` ✅ **11/11 PASS** (5 personas login + workflow Sprint 2.A complet + RLS isolation + cleanup) sur prod Supabase
-- Test empirique RPC `join_class_by_code('a4368184d202')` impersonate student 105 → success sans bug 42702 (confirme migration 019 fix solide)
+- Test empirique RPC `join_class_by_code('0a1b2c3d4e5f')` impersonate student 105 → success sans bug 42702 (confirme migration 019 fix solide)
 - Voie A Chrome MCP anonymous `/app/admin` → fallback "Se connecter" + "Retour à l'accueil" rendu, 0 console error
 - Sourcery PASS
 
@@ -1184,7 +1436,7 @@ Fix en commit fixup (avant push PR) :
 - Tests `validateReturnTo.test.ts` +5 rejected (uppercase hex, wrong length, non-hex chars, multiple params) + 2 accepted (`?code=` valide).
 - Test `requireRole.test.tsx` +1 preserve search.
 
-Voie A Chrome MCP empirique post-fix : clic « Se connecter » depuis `/app/join?code=a4368184d202` → `sessionStorage.getItem('auth_return_to')` retourne `/app/join?code=a4368184d202` ✅.
+Voie A Chrome MCP empirique post-fix : clic « Se connecter » depuis `/app/join?code=0a1b2c3d4e5f` → `sessionStorage.getItem('auth_return_to')` retourne `/app/join?code=0a1b2c3d4e5f` ✅.
 
 ### Tests Vitest +36
 
@@ -1553,7 +1805,7 @@ export async function clearAiSessionData(opts?: { includeEncrypted?: boolean }):
 
 ### Validation post-merge — Voie B PROD par backup décisionnaire
 
-Le soir du 17/05, post-deploy `28c50ee` sur prod, validation empirique automatisée via Chrome DevTools MCP avec compte test (`test.student@terminallearning.dev`) :
+Le soir du 17/05, post-deploy `28c50ee` sur prod, validation empirique automatisée via Chrome DevTools MCP avec un compte de test élève :
 
 1. Login direct, setup state pre-signout (5 items AI injectés via `evaluate_script` simulant le scénario "User A authentifié + AI configuré")
 2. Click "Se déconnecter" via sidebar `/app/settings`
@@ -1625,13 +1877,13 @@ Deux facettes du bug : (a) `localStorage['terminal-master-progress']` persistait
 
 ```sql
 SELECT user_id, COUNT(*) FROM progress WHERE completed=true AND user_id IN (
-  '6832c7a5-...',  -- thierryvm@gmail.com (Google)
-  'a0c4a8cd-...'   -- thierryvm@hotmail.com (email)
+  '<user_id_B>',  -- [compte B] (Google)
+  '<user_id_A>'   -- [compte A] (email)
 ) GROUP BY user_id;
--- Result: 24 + 24, shared=24, only_google=0, only_hotmail=0
+-- Result: 24 + 24, shared=24, only_B=0, only_A=0
 ```
 
-**24 lessons IDENTIQUES** sur les deux comptes — preuve formelle mathématique de la contamination. Timestamps montrent que Google a "complété" 7 lessons en **1 seconde** (3 avril 10:18:49), exactly à la création du compte Google → mass upsert signature du bug.
+**24 lessons IDENTIQUES** sur les deux comptes — preuve formelle mathématique de la contamination. Timestamps montrent que le compte B a "complété" 7 lessons en **1 seconde** (3 avril 10:18:49), exactly à la création du compte B → mass upsert signature du bug.
 
 ### Fix livré en 2 rounds + cleanup
 
@@ -1667,7 +1919,7 @@ Le fix round 1 ne se déclenche qu'aux transitions et seulement quand le nouveau
 
 ### Cleanup data prod Supabase
 
-Décision @thierry post-analyse timestamps : `thierryvm@hotmail.com` = compte principal organique (timestamps étalés du 3 avril au 4 mai), `thierryvm@gmail.com` = secondaire contaminé (7 lessons mass-upsert à 10:18:49 au signup). Backup CSV défensif local puis `DELETE FROM progress WHERE user_id = '6832c7a5-...'` → Google **24 → 0 lessons**, Hotmail **24 préservées**.
+Décision @thierry post-analyse timestamps : [compte A] = compte principal organique (timestamps étalés du 3 avril au 4 mai), [compte B] = secondaire contaminé (7 lessons mass-upsert à 10:18:49 au signup). Backup CSV défensif local puis `DELETE FROM progress WHERE user_id = '<user_id_B>'` → compte B **24 → 0 lessons**, compte A **24 préservées**.
 
 ### Pourquoi pas attrapé avant
 
@@ -1871,7 +2123,7 @@ Fix bundled dans la même PR (~30 lignes) + 4 tests invariants pinned :
 ### H2 + H3 différés
 
 - **H2** `undici` ≤ 6.23.0 CVEs HIGH dans `@vercel/node` transitive deps → Linear issue séparée à créer (breaking change `npm audit fix --force` à valider sur Edge Functions LTI)
-- **H3** Git history credential `TerminalLearning2026!` → risque résiduel accepté (5 comptes test rotés via Admin API, CLAUDE.md incident 006)
+- **H3** Git history credential `[mot de passe de test révoqué]` → risque résiduel accepté (5 comptes test rotés via Admin API, CLAUDE.md incident 006)
 
 ### 🏁 Sprint 1 Phase 7b lockdown — récap final 4/4
 
@@ -2114,7 +2366,7 @@ Métrique de succès du process : **@thierry n'a JAMAIS à demander manuellement
 
 ### Pattern `pattern_sourcery_thread_resolution.md` cross-projet
 
-Réutilisé **4 fois** cette session (PR #214, #215 ×2, #217). Investissement memo cross-projet (`F:\PROJECTS\claude-config\memory\`) **remboursé en moins de 24h**.
+Réutilisé **4 fois** cette session (PR #214, #215 ×2, #217). Investissement memo cross-projet (mémoire locale partagée entre projets) **remboursé en moins de 24h**.
 
 ### Bilan session ultra-dense — 9 → 10 mai 2026
 
@@ -2924,7 +3176,7 @@ Détails complets dans `STORY.md`. Préservation intégrale des sections existan
 
 **Livré** : `.claude/agents/mobile-responsive-auditor.md` — 12ᵉ agent du projet, première gate dédiée **WebKit iOS** (vs `ui-auditor` Chromium-only). 11 sections / ≥48 checkpoints, modèle Sonnet (judgment call sur regression desktop + sévérité WebKit-spécifique).
 
-**Pattern source cross-projet** : `F:/PROJECTS/Apps/ankora/.claude/agents/mobile-ios-auditor.md` (40 checkpoints). Adapté Vite/React/Tailwind v4/Vitest/Playwright (drop Next.js : Server Components, `next/font`, `next/image`, `app/[locale]/...`). Adaptations TL : env switcher pill (Linux/macOS/Windows/WSL), Terminal emulator interactif, AiTutorPanel drawer (Phase 7b).
+**Pattern source cross-projet** : l'agent `mobile-ios-auditor` du projet Ankora (40 checkpoints). Adapté Vite/React/Tailwind v4/Vitest/Playwright (drop Next.js : Server Components, `next/font`, `next/image`, `app/[locale]/...`). Adaptations TL : env switcher pill (Linux/macOS/Windows/WSL), Terminal emulator interactif, AiTutorPanel drawer (Phase 7b).
 
 **Bonus Section 11 — Desktop Preservation** (TL-critical, mandate @cowork) : 5 checkpoints qui garantissent qu'aucun fix mobile ne casse le desktop (LessonPage split 44%/42%, Sidebar `lg:translate-x-0`, container queries fallback, snapshot diff before/after).
 
@@ -2974,8 +3226,6 @@ Détails complets dans `STORY.md`. Préservation intégrale des sections existan
 **ROI méthode scientifique** : économie ~4-6h de code V1.5 (THI-142/143 reportés V2). 5 tests qualitatifs ciblés en ~30 min ont permis de **trancher** un backlog qui aurait sinon mobilisé une journée complète. Validation principe « bascule la variable la moins coûteuse d'abord » (cf. mémoire `feedback_scope_vs_model_isolation.md`).
 
 ---
-
-**Livré ce 4 mai (3 PRs + 1 mini-fix dans #188)** :
 
 **Livré ce 4 mai (3 PRs + 1 mini-fix dans #188)** :
 
@@ -3196,7 +3446,7 @@ Tests UI passés via Chrome DevTools MCP :
 
 **Le défi :** Une semaine après la stabilisation post-Haiku (PR #167), un audit `security-auditor` frais a remonté un score 8.1/10 mais surtout un finding **HIGH critique** : l'endpoint `POST /api/lti/launch` était déployé en production avec un `verifyJwt()` utilisant la clé placeholder `TODO_PHASE7C_PUBLIC_KEY` et `ignoreExpiration: true`. N'importe qui pouvait envoyer un JWT forgé avec rôles `Instructor`/`Administrator` provenant d'un issuer de l'allowlist (Canvas, Moodle, Smartschool) et polluer Sentry avec des claims arbitraires. En Phase 7c (avec persistence DB), l'impact serait passé de pollution à usurpation d'identité institution_admin. Deux résidus de la catastrophe Haiku traînaient également dans `vercel.json` : une réécriture morte `/ → /api/csp-nonce` (le fichier était dans le mauvais dossier — la prod tenait par chance grâce au cache CDN) et un endpoint Sentry placeholder `o1234.ingest.sentry.io` qui n'avait jamais été un vrai endpoint.
 
-**La méthode :** Le 1er mai, après lecture du rapport `security-auditor` complet (3 HIGH, 6 MEDIUM, 7 LOW), Claude a séquencé les actions par sévérité avec discipline : (1) PR #168 cleanup propre des résidus Haiku — rewrite morte supprimée, fichier orphelin `src/api/csp-nonce.ts` retiré, vrai endpoint `o4511149685080064.ingest.de.sentry.io` rétabli en CSP `connect-src` (defense-in-depth pour le tunnel Sentry) ; (2) Issue Linear THI-133 créée en Urgent avec acceptance criteria explicites avant de coder ; (3) PR #169 livrant le feature flag `LTI_ENABLED=true` avec early-return 503 et 5 tests unitaires couvrant unset/`"false"`/`"TRUE"`/`"true"`/CORS headers ; (4) `docs/SECURITY.md` enrichi d'une section dédiée "Environment Variables / Feature Flags" pour standardiser le pattern de gating sensible. La validation a été 100% autonome : Brave MCP avec extension Claude Code authentifiée Vercel pour preview reviews, Lighthouse 100/100/100 desktop + mobile sur la prod après merge, vérification Sourcery commentaires, merge admin après green CI. Pendant la validation Brave, découverte d'un bug pré-existant : `POST /api/lti/launch` retournait `500 FUNCTION_INVOCATION_FAILED` (cold-start crash, indépendant du flag) — issue THI-134 créée en High pour suivi. Le 500 actuel sert involontairement de défense couche 1 (le module ne charge pas, donc aucun JWT n'est traité), avec le flag THI-133 comme couche 2 documentée et testée.
+**La méthode :** Le 1er mai, après lecture du rapport `security-auditor` complet (3 HIGH, 6 MEDIUM, 7 LOW), Claude a séquencé les actions par sévérité avec discipline : (1) PR #168 cleanup propre des résidus Haiku — rewrite morte supprimée, fichier orphelin `src/api/csp-nonce.ts` retiré, vrai endpoint Sentry (région UE) rétabli en CSP `connect-src` (defense-in-depth pour le tunnel Sentry) ; (2) Issue Linear THI-133 créée en Urgent avec acceptance criteria explicites avant de coder ; (3) PR #169 livrant le feature flag `LTI_ENABLED=true` avec early-return 503 et 5 tests unitaires couvrant unset/`"false"`/`"TRUE"`/`"true"`/CORS headers ; (4) `docs/SECURITY.md` enrichi d'une section dédiée "Environment Variables / Feature Flags" pour standardiser le pattern de gating sensible. La validation a été 100% autonome : Brave MCP avec extension Claude Code authentifiée Vercel pour preview reviews, Lighthouse 100/100/100 desktop + mobile sur la prod après merge, vérification Sourcery commentaires, merge admin après green CI. Pendant la validation Brave, découverte d'un bug pré-existant : `POST /api/lti/launch` retournait `500 FUNCTION_INVOCATION_FAILED` (cold-start crash, indépendant du flag) — issue THI-134 créée en High pour suivi. Le 500 actuel sert involontairement de défense couche 1 (le module ne charge pas, donc aucun JWT n'est traité), avec le flag THI-133 comme couche 2 documentée et testée.
 
 **Ce qui a été livré :**
 
@@ -3248,7 +3498,7 @@ Tests UI passés via Chrome DevTools MCP :
 - **Branch protection `main` activée sur GitHub** (faille d'origine — auparavant aucune protection) : `required_status_checks: ["Type-check · Lint · Test · Build"]` + `strict: true` + `allow_force_pushes: false` + `allow_deletions: false` + `required_conversation_resolution: true`. Tout commit direct ou merge avec CI rouge est désormais rejeté côté GitHub.
 - **Phase 0 ajoutée à `session_startup_process.md`** : vérification du modèle Claude au démarrage et après chaque /compact. Si tâche complexe (sécurité, CSP, auth, RLS, infra, multi-fichiers) ET modèle ≠ Opus 4.7 → stopper et alerter.
 - **Règle 10 ajoutée à `working_discipline_rules.md`** : matrice modèle ↔ complexité de tâche (Opus obligatoire pour `vercel.json`, `supabase/`, `.github/workflows/`, `src/lib/ai/`).
-- **Bypass Vercel Deployment Protection révoqué + régénéré** suite à exposition accidentelle dans un tool call `mcp__plugin_chrome-devtools-mcp__new_page`. Ancien préfixe `c96a` → nouveau préfixe `ItNg`. Stocké hors repo dans le user config dir Claude.
+- **Bypass Vercel Deployment Protection révoqué + régénéré** suite à exposition accidentelle dans un tool call `mcp__plugin_chrome-devtools-mcp__new_page`. Ancien secret révoqué, nouveau secret généré. Stocké hors repo dans le user config dir Claude.
 
 **Validation :**
 
@@ -3266,6 +3516,39 @@ Tests UI passés via Chrome DevTools MCP :
 
 ---
 
+## Agents sécurité — orchestration multi-layer Phase 7b
+
+*21 avril 2026 · ADR-005 gate 0*
+
+**Le défi :** Phase 7b apporte 5 nouvelles couches de risque : OWASP LLM Top 10 (prompt injection, jailbreak, prompt leak), gestion de secrets côté client (keyManager.ts + API keys storage), sanitization HTML (AiTutorPanel markdown rendering), Sentry scrubbing (breadcrumbs + extra), et CSP pour les nouveaux providers. Aucun agent existant ne couvrait tout ça. Il fallait une orchestration explicite : quels agents invoquer, à quel moment, sur quelles règles.
+
+**La méthode :** Consolidation des agents sécurité en protocole de session oblig obligatoire dans CLAUDE.md :
+
+- `security-auditor` — invoqué AVANT toute PR touchant auth/RBAC/RLS/API/crypto (mandatory gate)
+- `prompt-guardrail-auditor` — invoqué AVANT toute PR touchant `src/lib/ai/*` ou `src/app/components/ai/*` (mandatory gate)
+- `ui-auditor` — invoqué AVANT toute PR touchant des composants UI (mandatory gate)
+- Nouvelles règles de session (non-négociables) : pas de hardcoding credentials, CSP validation per provider, Sentry pattern audit
+
+**Ce qui a été livré :**
+
+- **CLAUDE.md — Protocole de session renforcé** : Section "Avant toute PR touchant auth/RBAC/RLS/API/crypto" — `security-auditor` obligatoire, rapports archivés dans PR comments, CRITICAL/HIGH bloquent merge. Agents existants (ui-auditor, prompt-guardrail-auditor) intégrés. Nouvelles règles (no hardcoding, CSP validation, Sentry audit).
+- **Agents instructions améliorées** (si applicables) :
+  - `security-auditor` : ajouter patterns Sentry scrubbing + code templates pour remediations courantes
+  - `prompt-guardrail-auditor` : ajouter validations client-side sanitization (DOMPurify patterns)
+  - `ui-auditor` : confirmer scope inclut CSP header validation (non applicable ici, mais scope clarified)
+
+**Validation :**
+
+- Tous les agents sont des fichiers `.claude/agents/*.md` versionnés en git
+- Protocole CLAUDE.md aligné avec memory `security_new_session_rules.md`
+- Linear issues THI-121 → THI-126 créées (tracking obligatoire pour Phase 7b)
+
+**Pourquoi c'est important :** Les agents deviennent des contrôles techniques obligatoires, pas optionnels. Phase 7b n'aurait jamais dû commencer sans que `prompt-guardrail-auditor` soit disponible — c'est exactement ce qu'ADR-005 décision D1 spécifie. La consolidation du protocole empêche le dérive où "j'ai oublié d'invoquer l'agent" devient excuse.
+
+**Leçon :** Quand un projet touche plusieurs domaines de risque (LLM + crypto + data + UI), les agents doivent être orchestrés comme des gates de pipeline. Chaque gate = une PR category (ai features, security, ui changes). Le protocole de session énumère explicitement qui invoquer quand.
+
+---
+
 ## Phase 7b Security Hardening — Credential Protection + Sentry Scrubber (THI-120)
 
 *21 avril 2026 · Phase 7b · OWASP LLM Top 10 mitigations*
@@ -3280,7 +3563,7 @@ Tests UI passés via Chrome DevTools MCP :
 
 **Ce qui a été livré :**
 
-- **C1 — Protection des credentials (CLAUDE.md)** : Nouvelle section "Protection des credentials — RÈGLE ABSOLUE" avec interdiction explicite de hardcoder passwords/keys/tokens même temporairement, même en commentaires, même en SQL. Documentation incident 006 (mot de passe 'TerminalLearning2026!' en clair avant rotation 21 avril via Supabase Admin API). Vérification pré-merge obligatoire : `git diff main HEAD | grep -E 'sk-|password|secret|api.?key'`. **AMÉLIORÉ** : Pre-commit hook bash (`.husky/pre-commit` + `.git/hooks/pre-commit`) avec scanner patterns API keys + passwords sur fichiers staged — plus robuste que vérif manuelle pré-merge.
+- **C1 — Protection des credentials (CLAUDE.md)** : Nouvelle section "Protection des credentials — RÈGLE ABSOLUE" avec interdiction explicite de hardcoder passwords/keys/tokens même temporairement, même en commentaires, même en SQL. Documentation incident 006 (mot de passe de test en clair avant rotation 21 avril via Supabase Admin API). Vérification pré-merge obligatoire : `git diff main HEAD | grep -E 'sk-|password|secret|api.?key'`. **AMÉLIORÉ** : Pre-commit hook bash (`.husky/pre-commit` + `.git/hooks/pre-commit`) avec scanner patterns API keys + passwords sur fichiers staged — plus robuste que vérif manuelle pré-merge.
 - **C2 — CSP Extension (vercel.json)** : `connect-src` étendu vers `https://openrouter.ai https://api.anthropic.com https://api.openai.com https://generativelanguage.googleapis.com` — nécessaire pour THI-111 (fetch BYOK vers providers). **VALIDATION** : Endpoint Gemini `https://generativelanguage.googleapis.com/v1beta/` non bloqué par CSP (CSP ne filtre que par host, pas par path).
 - **C3 — Sentry Scrubber (THI-120)** : 
   - Server-side (`api/sentry-tunnel.ts`) : Scrubber complet avant relais vers Sentry — patterns OpenRouter/Anthropic/OpenAI/Gemini + JWT + email + **pattern générique futurs providers** `/sk-[a-zA-Z0-9_\-]{20,}/gi` (Mistral, Groq, DeepSeek, etc.). Scrub récursif sur `exception.values[].value` + `breadcrumbs[].data` + `extra` + `user.email/username` + `request.data` + **`contexts` + `tags`** (Sentry 10+ custom fields, risque indirect de fuite via metadata dev). Fallback sécurisé : si scrubbing fail, envoyer envelope unmodifié plutôt que perdre l'erreur. Console.log structuré pour Vercel logs.
@@ -3397,39 +3680,6 @@ Tests UI passés via Chrome DevTools MCP :
 
 ---
 
-## Agents sécurité — orchestration multi-layer Phase 7b
-
-*21 avril 2026 · ADR-005 gate 0*
-
-**Le défi :** Phase 7b apporte 5 nouvelles couches de risque : OWASP LLM Top 10 (prompt injection, jailbreak, prompt leak), gestion de secrets côté client (keyManager.ts + API keys storage), sanitization HTML (AiTutorPanel markdown rendering), Sentry scrubbing (breadcrumbs + extra), et CSP pour les nouveaux providers. Aucun agent existant ne couvrait tout ça. Il fallait une orchestration explicite : quels agents invoquer, à quel moment, sur quelles règles.
-
-**La méthode :** Consolidation des agents sécurité en protocole de session oblig obligatoire dans CLAUDE.md :
-
-- `security-auditor` — invoqué AVANT toute PR touchant auth/RBAC/RLS/API/crypto (mandatory gate)
-- `prompt-guardrail-auditor` — invoqué AVANT toute PR touchant `src/lib/ai/*` ou `src/app/components/ai/*` (mandatory gate)
-- `ui-auditor` — invoqué AVANT toute PR touchant des composants UI (mandatory gate)
-- Nouvelles règles de session (non-négociables) : pas de hardcoding credentials, CSP validation per provider, Sentry pattern audit
-
-**Ce qui a été livré :**
-
-- **CLAUDE.md — Protocole de session renforcé** : Section "Avant toute PR touchant auth/RBAC/RLS/API/crypto" — `security-auditor` obligatoire, rapports archivés dans PR comments, CRITICAL/HIGH bloquent merge. Agents existants (ui-auditor, prompt-guardrail-auditor) intégrés. Nouvelles règles (no hardcoding, CSP validation, Sentry audit).
-- **Agents instructions améliorées** (si applicables) :
-  - `security-auditor` : ajouter patterns Sentry scrubbing + code templates pour remediations courantes
-  - `prompt-guardrail-auditor` : ajouter validations client-side sanitization (DOMPurify patterns)
-  - `ui-auditor` : confirmer scope inclut CSP header validation (non applicable ici, mais scope clarified)
-
-**Validation :**
-
-- Tous les agents sont des fichiers `.claude/agents/*.md` versionnés en git
-- Protocole CLAUDE.md aligné avec memory `security_new_session_rules.md`
-- Linear issues THI-121 → THI-126 créées (tracking obligatoire pour Phase 7b)
-
-**Pourquoi c'est important :** Les agents deviennent des contrôles techniques obligatoires, pas optionnels. Phase 7b n'aurait jamais dû commencer sans que `prompt-guardrail-auditor` soit disponible — c'est exactement ce qu'ADR-005 décision D1 spécifie. La consolidation du protocole empêche le dérive où "j'ai oublié d'invoquer l'agent" devient excuse.
-
-**Leçon :** Quand un projet touche plusieurs domaines de risque (LLM + crypto + data + UI), les agents doivent être orchestrés comme des gates de pipeline. Chaque gate = une PR category (ai features, security, ui changes). Le protocole de session énumère explicitement qui invoquer quand.
-
----
-
 ## INP P75 536ms → ~26ms — fix env switcher avec startTransition
 
 *14 avril 2026 · THI-90*
@@ -3462,8 +3712,8 @@ Tests UI passés via Chrome DevTools MCP :
 
 **Ce qu'on a fait :** Configuration directe via l'API REST Vercel (`PATCH /v1/security/firewall/config`), aucun changement de code, aucune PR. Deux custom rules créées :
 
-- **Rule 1 — Block Common Attack Paths** (`rule_block_common_attack_paths_vdZOUZ`) : regex sur `/wp-admin`, `/xmlrpc.php`, `/.env`, `/.git`, `/phpmyadmin`, `/administrator`, `/wordpress`, `/adminer`, `/cgi-bin`. Ces chemins n'existent pas sur un Vite SPA — aucun user légitime ne les visite.
-- **Rule 2 — Block Scanner User Agents** (`rule_block_scanner_user_agents_JRvc3A`) : substring match sur `sqlmap`, `nikto`, `nuclei`, `masscan`, `gobuster`, `dirbuster`, `feroxbuster`, `wpscan`, `acunetix`, `nessus`, `openvas`, `zgrab`, `CensysInspect`. `curl`, `wget`, `python-requests` et navigateurs restent autorisés.
+- **Rule 1 — Block Common Attack Paths** : regex sur `/wp-admin`, `/xmlrpc.php`, `/.env`, `/.git`, `/phpmyadmin`, `/administrator`, `/wordpress`, `/adminer`, `/cgi-bin`. Ces chemins n'existent pas sur un Vite SPA — aucun user légitime ne les visite.
+- **Rule 2 — Block Scanner User Agents** : substring match sur `sqlmap`, `nikto`, `nuclei`, `masscan`, `gobuster`, `dirbuster`, `feroxbuster`, `wpscan`, `acunetix`, `nessus`, `openvas`, `zgrab`, `CensysInspect`. `curl`, `wget`, `python-requests` et navigateurs restent autorisés.
 
 **Validation :** Tests HTTP live — `/wp-admin` → 403 `x-vercel-mitigated: deny`, `/xmlrpc.php` → 403, UA sqlmap → 403, UA browser normal → 200, homepage → 200. Zéro impact sur les users légitimes. Projet visant une audience internationale → pas de geo-blocking.
 
@@ -3755,4 +4005,4 @@ Pour les lecteurs qui découvrent ces termes :
 ---
 
 *Ce changelog est mis à jour à chaque release majeure.*
-*Dernière mise à jour : 13 avril 2026*
+*Dernière mise à jour : 13 décembre 2026*

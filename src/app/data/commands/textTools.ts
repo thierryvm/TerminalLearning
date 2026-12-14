@@ -23,7 +23,8 @@ export interface TextToolResult {
 
 const out = (texts: string[]): OutputLine[] => texts.map((text) => ({ text, type: 'output' }));
 const err = (...texts: string[]): OutputLine[] => texts.map((text) => ({ text, type: 'error' }));
-const tryHelp = (cmd: string) => `Try '${cmd} --help' for more information.`;
+// GNU diff prefixes this hint with its name; coreutils tools do not.
+const tryHelp = (cmd: string) => `${cmd === 'diff' ? 'diff: ' : ''}Try '${cmd} --help' for more information.`;
 const notSimulated = (cmd: string, option: string): TextToolResult => ({
   lines: [{ text: `L'option ${option} de ${cmd} n'est pas simulée dans ce terminal d'entraînement.`, type: 'info' }],
   status: 0,
@@ -33,7 +34,7 @@ const notSimulated = (cmd: string, option: string): TextToolResult => ({
 export function helpNote(cmd: string, option: 'help' | 'version'): TextToolResult {
   const text = option === 'help'
     ? `Sur un vrai système, ${cmd} --help affiche le mode d'emploi complet de ${cmd}. Ici, la page Référence en donne l'essentiel, avec des exemples à essayer.`
-    : `Sur un vrai système, ${cmd} --version affiche sa version et sa licence. Ce terminal d'entraînement imite GNU ${cmd === 'find' || cmd === 'xargs' ? 'findutils 4.9' : 'coreutils 9.4'}.`;
+    : `Sur un vrai système, ${cmd} --version affiche sa version et sa licence. Ce terminal d'entraînement imite GNU ${cmd === 'find' || cmd === 'xargs' ? 'findutils 4.9' : cmd === 'diff' ? 'diffutils 3.10' : 'coreutils 9.4'}.`;
   return { lines: [{ text, type: 'info' }], status: 0 };
 }
 
@@ -100,7 +101,7 @@ type Parsed = { options: Array<{ key: string; value?: string }>; operands: strin
 
 /** getopt_long as GNU tools use it: grouped flags (`-rn`), values attached or not, options after operands, `--`. */
 function getopt(cmd: string, args: string[], spec: OptionSpec): Parsed | TextToolResult {
-  const status = cmd === 'sort' ? 2 : 1;
+  const status = cmd === 'sort' || cmd === 'diff' ? 2 : 1;
   const fail = (...texts: string[]): TextToolResult => ({ lines: err(...texts), status });
   const options: Parsed['options'] = [];
   const operands: string[] = [];
@@ -705,4 +706,276 @@ export function psGroupLines(args: string[], lines: string[]): TextToolResult {
     : ['Count Name                      Group', '----- ----                      -----',
       ...groups.map((g) => `${String(g.length).padStart(5)} ${name(g[0]).padEnd(25)} {${g.join(', ')}}`)];
   return { lines: out(['', ...rows, '']), status: 0 };
+}
+
+// ─── diff ──────────────────────────────────────────────────────────────────
+
+/**
+ * `diff a b` as GNU diffutils 3.10 prints it (normal format), captured on
+ * Ubuntu 24.04 on 14 December 2026. Status 0 when the files match, 1 when they
+ * differ, 2 on trouble. `-u` and `-c` print modification times, which this
+ * terminal cannot show faithfully: they get a note instead of a fake header.
+ */
+const DIFF_SPEC: OptionSpec = {
+  flags: 'qsibw',
+  valued: '',
+  unsupported: 'ucCUyrNeBatnpd',
+  long: {
+    brief: { key: 'q', valued: false }, 'report-identical-files': { key: 's', valued: false },
+    'ignore-case': { key: 'i', valued: false }, 'ignore-space-change': { key: 'b', valued: false },
+    'ignore-all-space': { key: 'w', valued: false },
+  },
+  unsupportedLong: ['unified', 'context', 'side-by-side', 'recursive', 'new-file', 'color', 'ignore-blank-lines', 'text', 'normal'],
+};
+
+/**
+ * Which lines of a and b changed, the way GNU diffutils 3.10 decides it, so
+ * that the hunks match the real tool line for line: strip the identical
+ * prefix and suffix, discard lines that cannot match (analyze.c discard_confusing_lines),
+ * split by middle snakes (gnulib diffseq.h compareseq / diag), then slide each
+ * run of changes as GNU does (shift_boundaries). The speed heuristics GNU only
+ * uses past thousands of lines are left out.
+ */
+function changedLines(aText: string[], bText: string[]): [boolean[], boolean[]] {
+  const classes = new Map<string, number>();
+  const classOf = (t: string) => {
+    let c = classes.get(t);
+    if (c === undefined) { c = classes.size + 1; classes.set(t, c); }
+    return c;
+  };
+  let prefix = 0;
+  while (prefix < aText.length && prefix < bText.length && aText[prefix] === bText[prefix]) prefix++;
+  let suffix = 0;
+  while (suffix < aText.length - prefix && suffix < bText.length - prefix
+    && aText[aText.length - 1 - suffix] === bText[bText.length - 1 - suffix]) suffix++;
+  const equivs = [aText.slice(prefix, aText.length - suffix).map(classOf), bText.slice(prefix, bText.length - suffix).map(classOf)];
+  const lengths = [equivs[0].length, equivs[1].length];
+  // changed[f][i + 1] is line i of the middle part; index 0 and the last one are sentinels.
+  const changed = [new Array<boolean>(lengths[0] + 2).fill(false), new Array<boolean>(lengths[1] + 2).fill(false)];
+
+  // discard_confusing_lines
+  const counts = [new Map<number, number>(), new Map<number, number>()];
+  for (let f = 0; f < 2; f++) for (const e of equivs[f]) counts[f].set(e, (counts[f].get(e) ?? 0) + 1);
+  const discards = [new Array<number>(lengths[0]).fill(0), new Array<number>(lengths[1]).fill(0)];
+  for (let f = 0; f < 2; f++) {
+    let many = 5;
+    let tem = Math.floor(lengths[f] / 64);
+    while ((tem >>= 2) > 0) many *= 2;
+    for (let i = 0; i < lengths[f]; i++) {
+      const nmatch = counts[1 - f].get(equivs[f][i]) ?? 0;
+      if (nmatch === 0) discards[f][i] = 1;
+      else if (nmatch > many) discards[f][i] = 2;
+    }
+  }
+  for (let f = 0; f < 2; f++) {
+    const d = discards[f];
+    const end = lengths[f];
+    for (let i = 0; i < end; i++) {
+      if (d[i] === 2) { d[i] = 0; continue; }
+      if (d[i] === 0) continue;
+      let j = i;
+      let provisional = 0;
+      for (; j < end; j++) { if (d[j] === 0) break; if (d[j] === 2) provisional++; }
+      while (j > i && d[j - 1] === 2) { d[--j] = 0; provisional--; }
+      const length = j - i;
+      if (provisional * 4 > length) {
+        while (j > i) if (d[--j] === 2) d[j] = 0;
+      } else {
+        let minimum = 1;
+        let t = length >> 2;
+        while (0 < (t >>= 2)) minimum <<= 1;
+        minimum++;
+        let consec = 0;
+        for (j = 0; j < length; j++) {
+          if (d[i + j] !== 2) consec = 0;
+          else if (minimum === ++consec) j -= consec;
+          else if (minimum < consec) d[i + j] = 0;
+        }
+        consec = 0;
+        for (j = 0; j < length; j++) {
+          if (j >= 8 && d[i + j] === 1) break;
+          if (d[i + j] === 2) { consec = 0; d[i + j] = 0; } else if (d[i + j] === 0) consec = 0; else consec++;
+          if (consec === 3) break;
+        }
+        i += length - 1;
+        consec = 0;
+        for (j = 0; j < length; j++) {
+          if (j >= 8 && d[i - j] === 1) break;
+          if (d[i - j] === 2) { consec = 0; d[i - j] = 0; } else if (d[i - j] === 0) consec = 0; else consec++;
+          if (consec === 3) break;
+        }
+      }
+    }
+  }
+  const kept: number[][] = [[], []];
+  const realIndex: number[][] = [[], []];
+  for (let f = 0; f < 2; f++) {
+    for (let i = 0; i < lengths[f]; i++) {
+      if (discards[f][i] === 0) { kept[f].push(equivs[f][i]); realIndex[f].push(i); } else changed[f][i + 1] = true;
+    }
+  }
+
+  // compareseq + diag (gnulib diffseq.h), on the kept lines.
+  const xv = kept[0];
+  const yv = kept[1];
+  const fd = new Map<number, number>();
+  const bd = new Map<number, number>();
+  const diag = (xoff: number, xlim: number, yoff: number, ylim: number): [number, number] => {
+    const dmin = xoff - ylim;
+    const dmax = xlim - yoff;
+    const fmid = xoff - yoff;
+    const bmid = xlim - ylim;
+    let fmin = fmid, fmax = fmid, bmin = bmid, bmax = bmid;
+    const odd = ((fmid - bmid) & 1) !== 0;
+    fd.clear(); bd.clear();
+    fd.set(fmid, xoff);
+    bd.set(bmid, xlim);
+    for (;;) {
+      if (fmin > dmin) fd.set(--fmin - 1, -1); else ++fmin;
+      if (fmax < dmax) fd.set(++fmax + 1, -1); else --fmax;
+      for (let d = fmax; d >= fmin; d -= 2) {
+        const tlo = fd.get(d - 1) ?? -1;
+        const thi = fd.get(d + 1) ?? -1;
+        let x = tlo < thi ? thi : tlo + 1;
+        let y = x - d;
+        while (x < xlim && y < ylim && xv[x] === yv[y]) { x++; y++; }
+        fd.set(d, x);
+        if (odd && bmin <= d && d <= bmax && (bd.get(d) ?? Infinity) <= x) return [x, y];
+      }
+      if (bmin > dmin) bd.set(--bmin - 1, Infinity); else ++bmin;
+      if (bmax < dmax) bd.set(++bmax + 1, Infinity); else --bmax;
+      for (let d = bmax; d >= bmin; d -= 2) {
+        const tlo = bd.get(d - 1) ?? Infinity;
+        const thi = bd.get(d + 1) ?? Infinity;
+        let x = tlo < thi ? tlo : thi - 1;
+        let y = x - d;
+        while (xoff < x && yoff < y && xv[x - 1] === yv[y - 1]) { x--; y--; }
+        bd.set(d, x);
+        if (!odd && fmin <= d && d <= fmax && x <= (fd.get(d) ?? -1)) return [x, y];
+      }
+    }
+  };
+  const compareseq = (xoff: number, xlim: number, yoff: number, ylim: number): void => {
+    while (xoff < xlim && yoff < ylim && xv[xoff] === yv[yoff]) { xoff++; yoff++; }
+    while (xoff < xlim && yoff < ylim && xv[xlim - 1] === yv[ylim - 1]) { xlim--; ylim--; }
+    if (xoff === xlim) { while (yoff < ylim) changed[1][realIndex[1][yoff++] + 1] = true; return; }
+    if (yoff === ylim) { while (xoff < xlim) changed[0][realIndex[0][xoff++] + 1] = true; return; }
+    const [xmid, ymid] = diag(xoff, xlim, yoff, ylim);
+    compareseq(xoff, xmid, yoff, ymid);
+    compareseq(xmid, xlim, ymid, ylim);
+  };
+  compareseq(0, xv.length, 0, yv.length);
+
+  // shift_boundaries (analyze.c); +1 on every index for the sentinel at 0.
+  for (let f = 0; f < 2; f++) {
+    const ch = changed[f];
+    const other = changed[1 - f];
+    const eq = (k: number) => equivs[f][k];
+    const iEnd = lengths[f];
+    let i = 0;
+    let j = 0;
+    for (;;) {
+      while (i < iEnd && !ch[i + 1]) { while (other[1 + j++]); i++; }
+      if (i === iEnd) break;
+      let start = i;
+      while (ch[1 + ++i]);
+      while (other[1 + j]) j++;
+      let runlength: number;
+      let corresponding: number;
+      do {
+        runlength = i - start;
+        while (start && eq(start - 1) === eq(i - 1)) {
+          ch[1 + --start] = true;
+          ch[1 + --i] = false;
+          while (ch[1 + start - 1]) start--;
+          while (other[1 + --j]);
+        }
+        corresponding = other[1 + j - 1] ? i : iEnd;
+        while (i !== iEnd && eq(start) === eq(i)) {
+          ch[1 + start++] = false;
+          ch[1 + i++] = true;
+          while (ch[1 + i]) i++;
+          while (other[1 + ++j]) corresponding = i;
+        }
+      } while (runlength !== i - start);
+      while (corresponding < i) {
+        ch[1 + --start] = true;
+        ch[1 + --i] = false;
+        while (other[1 + --j]);
+      }
+    }
+  }
+  const full = (f: number, total: number) => {
+    const res = new Array<boolean>(total).fill(false);
+    for (let i = 0; i < lengths[f]; i++) res[prefix + i] = changed[f][i + 1];
+    return res;
+  };
+  return [full(0, aText.length), full(1, bText.length)];
+}
+
+/** `3`, or `3,5` for several lines. */
+function lineRange(from: number, to: number): string {
+  return to > from ? `${from},${to}` : String(from);
+}
+
+/** The normal-format hunks for two lists of lines, compared through `key`. */
+function normalHunks(a: string[], b: string[], key: (line: string) => string): string[] {
+  const [ca, cb] = changedLines(a.map(key), b.map(key));
+  const result: string[] = [];
+  let i = 0;
+  let j = 0;
+  while (i < a.length || j < b.length) {
+    if (i < a.length && j < b.length && !ca[i] && !cb[j]) { i++; j++; continue; }
+    const i0 = i;
+    const j0 = j;
+    while (i < a.length && ca[i]) i++;
+    while (j < b.length && cb[j]) j++;
+    const removed = a.slice(i0, i);
+    const added = b.slice(j0, j);
+    if (removed.length && added.length) {
+      result.push(`${lineRange(i0 + 1, i)}c${lineRange(j0 + 1, j)}`, ...removed.map((l) => `< ${l}`), '---', ...added.map((l) => `> ${l}`));
+    } else if (removed.length) {
+      result.push(`${lineRange(i0 + 1, i)}d${j0}`, ...removed.map((l) => `< ${l}`));
+    } else if (added.length) {
+      result.push(`${i0}a${lineRange(j0 + 1, j)}`, ...added.map((l) => `> ${l}`));
+    } else break;
+  }
+  return result;
+}
+
+export function runDiff(args: string[], stdin: string | undefined, read: ReadText, isDirectory: (path: string) => boolean): TextToolResult {
+  const parsed = getopt('diff', args, DIFF_SPEC);
+  if ('status' in parsed) return parsed;
+  const has = (k: string) => parsed.options.some((o) => o.key === k);
+  const [first, second, extra] = parsed.operands;
+  if (extra !== undefined) return { lines: err(`diff: extra operand '${extra}'`, tryHelp('diff')), status: 2 };
+  if (second === undefined) return { lines: err(`diff: missing operand after '${first ?? 'diff'}'`, tryHelp('diff')), status: 2 };
+  if (first !== '-' && second !== '-' && isDirectory(first) && isDirectory(second)) {
+    return { lines: [{ text: "Comparer deux dossiers avec diff n'est pas simulé dans ce terminal d'entraînement : comparez les fichiers un par un.", type: 'info' }], status: 0 };
+  }
+  // `diff file dir` compares file with dir/file (and the other way round).
+  const base = (p: string) => p.replace(/\/+$/, '').split('/').pop() ?? p;
+  const names = [
+    first !== '-' && second !== '-' && isDirectory(first) ? `${first.replace(/\/+$/, '')}/${base(second)}` : first,
+    first !== '-' && second !== '-' && isDirectory(second) ? `${second.replace(/\/+$/, '')}/${base(first)}` : second,
+  ];
+  const contents: string[][] = [];
+  for (const name of names) {
+    if (name === '-') { contents.push(textLines(stdin ?? '')); continue; }
+    const file = read(name);
+    if ('error' in file) return { lines: err(`diff: ${name}: ${file.error === 'missing' ? 'No such file or directory' : 'Is a directory'}`), status: 2 };
+    contents.push(textLines(file.content));
+  }
+  const key = (line: string) => {
+    let k = line;
+    if (has('w')) k = k.replace(/\s+/g, '');
+    else if (has('b')) k = k.replace(/\s+/g, ' ').replace(/ $/, '');
+    return has('i') ? k.toLowerCase() : k;
+  };
+  const hunks = normalHunks(contents[0], contents[1], key);
+  if (!hunks.length) {
+    return { lines: has('s') ? out([`Files ${names[0]} and ${names[1]} are identical`]) : [], status: 0 };
+  }
+  if (has('q')) return { lines: out([`Files ${names[0]} and ${names[1]} differ`]), status: 1 };
+  return { lines: out(hunks), status: 1 };
 }

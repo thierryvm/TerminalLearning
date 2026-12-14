@@ -33,12 +33,6 @@ export const KNOWN_THEORY_GAPS = new Set<string>([
   "permissions/chown b1 [windows] Get-Acl documents\\notes.txt | Select-Object Owner",
   // permissions/sudo
   "permissions/sudo b1 [macos] sudo dscacheutil -flushcache",
-  // processus/kill
-  "processus/kill b1 [linux] ps",
-  "processus/kill b1 [linux] kill 9999",
-  "processus/kill b1 [macos] ps",
-  "processus/kill b1 [macos] kill 9999",
-  "processus/kill b1 [windows] Get-Process",
   // processus/top
   "processus/top b1 [linux] top",
   "processus/top b1 [macos] top",

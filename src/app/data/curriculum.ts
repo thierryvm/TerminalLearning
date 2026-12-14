@@ -3,7 +3,7 @@ import {
   validateMkdir, validateTouch, validateCp, validateMv, validateRm,
   validateCat, validateHeadTail, validateGrep, validateWc,
   validateComprendrePermissions, validateChmod, validateChown, validateSudo, validateSecurityPermissions,
-  validatePs, validateKill, validateTop, validateBackground,
+  validatePs, validateTop, validateBackground,
   validateRedirectionSortie, validatePipes, validateStderr, validateTee,
   validateEnvVars, validatePathVariable, validateShellConfig, validateDotenv, validateScripts, validateCron,
   validatePing, validateCurl, validateWget, validateDns, validateSsh, validateScp,
@@ -13,13 +13,30 @@ import {
   validateAiHelpClaudeCli, validateAiHelpCareers, validateAiHelpSenior, validateAiHelpWorkflow,
 } from './validators';
 import {
-  gitRepoEmpty, gitRepoWithChange, gitRepoWithCommit, gitRepoWithBranch, gitRepoWithConflict, gitRepoBehindRemote, gitRepoPushed, gitRepoWithWorkflow, powershellProfile, sshDirectory,
+  gitRepoEmpty, gitRepoWithChange, gitRepoWithCommit, gitRepoWithBranch, gitRepoWithConflict, gitRepoBehindRemote, gitRepoPushed, gitRepoWithWorkflow, powershellProfile, sshDirectoryOpenKey, rootOwnedReport,
   type LessonSetup,
 } from './lessonSetup';
 import type { OutputLine, TerminalState } from './commands/types';
 import {
-  branchContains, hasConflictMarkers, homeDirExists, inHomeDir, onServer, printed, printedError, pushed, repoFile, repoInHomeDir, stepAccepts,
+  branchContains, hasConflictMarkers, homeDirExists, homeFileContent, homeFileMode, homeFileOwner, inHomeDir, onServer, printed, printedError, pushed, repoFile, repoInHomeDir, stepAccepts,
 } from './exerciseSteps';
+import { processRunning } from './commands/processes';
+/** chown: who owns ~/documents/rapport.txt (undefined once the file is gone). */
+const reportOwner = (state: TerminalState): string | undefined => homeFileOwner(state, 'documents', 'rapport.txt');
+
+/** chown: the report belongs to the learner again, and it is still a report (not an empty file recreated with touch). */
+const reportTakenBack = (state: TerminalState): boolean =>
+  reportOwner(state) === state.user && Boolean(homeFileContent(state, 'documents', 'rapport.txt'));
+
+const REPORT_GONE = 'Le fichier `documents/rapport.txt` n\'existe plus à cet endroit. Cliquez sur « Réinitialiser » pour retrouver le dossier de départ.';
+
+/** security-permissions: the private key keeps rights for its owner only (600 or 400). */
+const sshKeyClosed = (state: TerminalState): boolean => /^-r[w-]-------$/.test(homeFileMode(state, '.ssh', 'id_ed25519') ?? '');
+
+/** security-permissions on Windows: the ACL of the private key was read (and the key is still there). */
+const sshKeyAclRead = (ctx: ExerciseCheckContext): boolean =>
+  stepAccepts(validateSecurityPermissions, ctx) && homeFileMode(ctx.state, '.ssh', 'id_ed25519') !== undefined;
+
 export type BlockType = 'text' | 'code' | 'tip' | 'warning' | 'info';
 
 export interface ContentBlock {
@@ -1043,9 +1060,10 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '$ ls -l documents/notes.txt\n-rw-r--r-- 1 user user    143 Mar 30 10:00 documents/notes.txt\n#             ↑    ↑\n#          proprio  groupe\n\n$ sudo chown alice notes.txt\n$ sudo chown alice:devs notes.txt\n$ sudo chown :devs notes.txt   # changer seulement le groupe',
+            content: '$ ls -l documents/notes.txt\n-rw-r--r-- 1 user user    143 Mar 30 10:00 documents/notes.txt\n#             ↑    ↑\n#          proprio  groupe\n\n$ chown alice documents/notes.txt\nchown: changing ownership of \'documents/notes.txt\': Operation not permitted\n# Sans sudo, impossible de donner un fichier à quelqu\'un d\'autre\n\n$ sudo chown alice documents/notes.txt\n$ sudo chown alice:devs documents/notes.txt\n$ sudo chown :devs documents/notes.txt   # changer seulement le groupe\n\n$ ls -l documents/notes.txt\n-rw-r--r-- 1 alice devs    143 Mar 30 10:00 documents/notes.txt',
             label: 'chown — changer propriétaire (Linux/macOS)',
             contentByEnv: {
+              macos: '$ ls -l documents/notes.txt\n-rw-r--r-- 1 user user    143 Mar 30 10:00 documents/notes.txt\n#             ↑    ↑\n#          proprio  groupe\n\n$ chown alice documents/notes.txt\nchown: documents/notes.txt: Operation not permitted\n# Sans sudo, impossible de donner un fichier à quelqu\'un d\'autre\n\n$ sudo chown alice documents/notes.txt\n$ sudo chown alice:devs documents/notes.txt\n$ sudo chown :devs documents/notes.txt   # changer seulement le groupe\n\n$ ls -l documents/notes.txt\n-rw-r--r-- 1 alice devs    143 Mar 30 10:00 documents/notes.txt',
               windows: 'PS> Get-Acl documents\\notes.txt | Select-Object Owner\nOwner\n-----\nDESKTOP-ABC\\user\n\nPS> takeown /f documents\\notes.txt\n# Prendre possession du fichier\n\nPS> icacls documents\\notes.txt /setowner "BUILTIN\\Administrators"',
             },
             labelByEnv: {
@@ -1079,16 +1097,54 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Affichez le propriétaire de vos fichiers avec `ls -la` dans votre répertoire home.',
+          instruction: 'Le fichier `documents/rapport.txt` a été créé avec `sudo` : il appartient à root et vous ne pouvez plus le modifier (essayez : `echo test >> documents/rapport.txt`). Repérez son propriétaire avec `ls -l documents`, puis reprenez-le avec `sudo chown`.',
           instructionByEnv: {
-            windows: 'Affichez le propriétaire d\'un fichier avec `Get-Acl documents/notes.txt | Select-Object Owner`.',
+            windows: 'Listez le dossier avec `Get-ChildItem documents`, puis affichez le propriétaire d\'un fichier avec `Get-Acl documents/notes.txt`.',
           },
-          hint: 'Tapez "ls -la" pour voir propriétaire et groupe de chaque fichier',
+          hint: 'Tapez "ls -l documents", puis "sudo chown user documents/rapport.txt"',
           hintByEnv: {
-            windows: 'Tapez: Get-Acl documents/notes.txt',
+            windows: 'Tapez "Get-ChildItem documents", puis "Get-Acl documents/notes.txt"',
           },
-          validate: validateChown,
-          successMessage: 'Parfait ! Vous identifiez maintenant les propriétaires de fichiers.',
+          steps: [
+            {
+              instruction: 'Affichez le propriétaire de chaque fichier avec `ls -l documents`.',
+              instructionByEnv: { windows: 'Listez le dossier avec `Get-ChildItem documents`.' },
+              hint: 'Tapez : ls -l documents',
+              hintByEnv: { windows: 'Tapez : Get-ChildItem documents' },
+              // Observation step, checked on what the terminal shows: any long listing
+              // that displays the owner of rapport.txt. Also done once the file is back.
+              check: (ctx) => {
+                if (printedError(ctx.lines)) return false;
+                const shown = printed(ctx.lines);
+                if (ctx.env === 'windows') {
+                  return (/^(get-childitem|gci|dir|ls)\b/i.test(ctx.command.trim()) && /\bnotes\.txt\b/.test(shown)) || stepAccepts(validateChown, ctx);
+                }
+                return /^-[rwx-]{9}\s+\d+\s+\S+\s+\S+\s.*\brapport\.txt$/m.test(shown) || reportTakenBack(ctx.state);
+              },
+              warn: ({ env, state }) => (env !== 'windows' && reportOwner(state) === undefined ? REPORT_GONE : undefined),
+            },
+            {
+              instruction: '`rapport.txt` appartient à `root`. Rendez-le à votre compte avec `sudo chown user documents/rapport.txt`.',
+              instructionByEnv: { windows: 'Affichez le propriétaire d\'un fichier avec `Get-Acl documents/notes.txt`.' },
+              hint: 'Tapez : sudo chown user documents/rapport.txt',
+              hintByEnv: { windows: 'Tapez : Get-Acl documents/notes.txt' },
+              check: (ctx) => (ctx.env === 'windows' ? stepAccepts(validateChown, ctx) : reportTakenBack(ctx.state)),
+              warn: ({ command, env, state, lines }) => {
+                if (env === 'windows') return undefined;
+                const owner = reportOwner(state);
+                if (owner === undefined) return REPORT_GONE;
+                // Deleted then recreated: the learner owns an empty file, the report is lost.
+                if (owner === state.user) return 'Ce `rapport.txt` est un nouveau fichier vide : le rapport d\'origine a été supprimé. Cliquez sur « Réinitialiser », puis reprenez le fichier avec `sudo chown`.';
+                if (!/\b(chown|chgrp)\b/.test(command)) return undefined;
+                if (/Operation not permitted/.test(printed(lines))) return 'Refusé : seul root peut changer le propriétaire d\'un fichier. Relancez la commande avec `sudo` devant.';
+                if (printedError(lines)) return 'La commande a échoué : vérifiez le nom du compte (`user`) et le chemin `documents/rapport.txt`.';
+                if (owner !== 'root') return `Le fichier appartient maintenant à \`${owner}\`, pas à vous. Reprenez-le avec \`sudo chown user documents/rapport.txt\`.`;
+                return 'Le propriétaire de `documents/rapport.txt` est toujours `root` : la cible est ce fichier, et le nouveau propriétaire `user`.';
+              },
+            },
+          ],
+          setup: rootOwnedReport,
+          successMessage: 'Parfait ! Vous savez maintenant lire le propriétaire d\'un fichier, et vous savez que le changer est réservé à l\'administrateur.',
         },
       },
       {
@@ -1135,15 +1191,13 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Utilisez `whoami` pour afficher votre utilisateur courant, puis `sudo whoami` pour voir que sudo vous donne les droits root.',
+          instruction: 'Affichez votre utilisateur courant avec `whoami`, puis relancez la même commande avec `sudo` devant : `sudo whoami`. La réponse change : c\'est la commande avec `sudo` qui valide l\'exercice.',
           instructionByEnv: {
             windows: 'Affichez votre identité avec `whoami` en PowerShell normal.',
-            macos: 'Utilisez `whoami` pour afficher votre utilisateur courant, puis `sudo whoami` pour vérifier l\'élévation.',
           },
-          hint: 'Tapez d\'abord "whoami", puis "sudo whoami"',
+          hint: 'Tapez d\'abord "whoami", puis "sudo whoami" et comparez les deux réponses',
           hintByEnv: {
             windows: 'Tapez simplement "whoami"',
-            macos: 'Tapez "whoami" puis "sudo whoami"',
           },
           validate: validateSudo,
           successMessage: 'Bien ! Vous comprenez maintenant le principe d\'élévation de privilèges.',
@@ -1199,17 +1253,53 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Vérifiez les permissions de votre répertoire `.ssh` (simulé) avec `ls -la ~/.ssh` — ou s\'il n\'existe pas, vérifiez `ls -la` sur votre home.',
+          instruction: 'Votre dossier `~/.ssh` (simulé) contient une clé privée mal protégée. Inspectez-le avec `ls -la ~/.ssh`, trouvez le fichier trop ouvert, puis réservez-le à vous seul avec `chmod 600`.',
           instructionByEnv: {
-            windows: 'Vérifiez les permissions de votre profil avec `Get-Acl $HOME | Format-List`.',
+            windows: 'Votre dossier `.ssh` (simulé) contient une clé privée. Listez-le avec `Get-ChildItem $HOME/.ssh`, puis lisez qui peut accéder à la clé avec `Get-Acl $HOME/.ssh/id_ed25519`.',
           },
-          hint: 'Tapez "ls -la" pour voir les permissions de tous les fichiers',
+          hint: 'Tapez "ls -la ~/.ssh", puis "chmod 600 ~/.ssh/id_ed25519"',
           hintByEnv: {
-            windows: 'Tapez: Get-Acl $HOME | Format-List',
+            windows: 'Tapez "Get-ChildItem $HOME/.ssh", puis "Get-Acl $HOME/.ssh/id_ed25519"',
           },
-          validate: validateSecurityPermissions,
-          setup: sshDirectory,
-          successMessage: 'Excellent ! Vous intégrez maintenant la sécurité dans votre gestion de fichiers.',
+          steps: [
+            {
+              instruction: 'Affichez le contenu détaillé du dossier avec `ls -la ~/.ssh`.',
+              instructionByEnv: { windows: 'Listez le dossier avec `Get-ChildItem $HOME/.ssh`.' },
+              hint: 'Tapez : ls -la ~/.ssh',
+              hintByEnv: { windows: 'Tapez : Get-ChildItem $HOME/.ssh' },
+              // Observation step, checked on what the terminal shows: any listing
+              // that displays the key counts (`cd ~/.ssh` then `ls -l`, `ls -lah`…).
+              // Also done when the learner goes straight to the second step.
+              check: (ctx) => {
+                if (printedError(ctx.lines)) return false;
+                const shown = printed(ctx.lines);
+                if (ctx.env === 'windows') {
+                  return (/^(get-childitem|gci|dir|ls)\b/i.test(ctx.command.trim()) && /\bid_ed25519\b/.test(shown)) || sshKeyAclRead(ctx);
+                }
+                return (stepAccepts(validateSecurityPermissions, ctx) && /^-[rwx-]{9}\s.*\bid_ed25519$/m.test(shown)) || sshKeyClosed(ctx.state);
+              },
+            },
+            {
+              instruction: 'La clé privée `id_ed25519` est lisible par tout le monde (`-rw-r--r--`). Fermez-la avec `chmod 600 ~/.ssh/id_ed25519`.',
+              instructionByEnv: {
+                windows: 'Lisez qui peut accéder à la clé privée avec `Get-Acl $HOME/.ssh/id_ed25519`.',
+              },
+              hint: 'Tapez : chmod 600 ~/.ssh/id_ed25519',
+              hintByEnv: { windows: 'Tapez : Get-Acl $HOME/.ssh/id_ed25519' },
+              check: (ctx) => (ctx.env === 'windows' ? sshKeyAclRead(ctx) : sshKeyClosed(ctx.state)),
+              warn: ({ command, env, state, lines }) => {
+                const mode = homeFileMode(state, '.ssh', 'id_ed25519');
+                if (mode === undefined) return 'La clé `~/.ssh/id_ed25519` n\'existe plus à cet endroit. Cliquez sur « Réinitialiser » pour retrouver le dossier de départ.';
+                if (env === 'windows' || !/\bchmod\b/.test(command)) return undefined;
+                if (printedError(lines)) return 'La commande a échoué : vérifiez le chemin de la clé, `~/.ssh/id_ed25519`.';
+                if (mode[1] !== 'r') return 'Vous ne pouvez plus lire votre propre clé. Rendez-vous la lecture et l\'écriture avec `chmod 600 ~/.ssh/id_ed25519`.';
+                if (mode[3] === 'x' && mode.slice(4) === '------') return 'Une clé n\'est pas un programme : retirez le droit d\'exécution avec `chmod 600 ~/.ssh/id_ed25519`.';
+                return 'La clé privée reste accessible à d\'autres que vous : seul le propriétaire doit garder des droits (`chmod 600 ~/.ssh/id_ed25519`).';
+              },
+            },
+          ],
+          setup: sshDirectoryOpenKey,
+          successMessage: 'Excellent ! Une clé privée ne doit être accessible qu\'à vous : vous savez maintenant le vérifier.',
         },
       },
     ],
@@ -1274,15 +1364,15 @@ export const curriculum: Module[] = [
               '`kill` envoie un signal à un processus. Par défaut, il envoie SIGTERM (signal 15) pour demander l\'arrêt propre du processus.',
             contentByEnv: {
               windows:
-                '`Stop-Process` (alias `spps`, `taskkill`) arrête un processus par PID ou par nom. PowerShell offre plus d\'options que l\'ancien `taskkill` de CMD.',
+                '`Stop-Process` (alias `spps` et `kill`) arrête un processus par son numéro (Id) ou par son nom. `taskkill` est l\'ancienne commande de CMD, un programme à part qui fonctionne aussi dans PowerShell.',
             },
           },
           {
             type: 'code',
-            content: '$ ps\n  PID TTY      TIME CMD\n 1234 pts/0    00:00 bash\n 9999 pts/0    00:00 mon-programme\n\n$ kill 9999\n[1]  Terminated  mon-programme',
+            content: '$ ps\n  PID TTY          TIME CMD\n    1 ?        00:00:01 init\n 1234 pts/0    00:00:00 bash\n 2048 pts/0    00:00:02 node\n 5678 pts/0    00:00:00 ps\n\n$ kill 2048\n# Aucun message : le signal est parti\n\n$ ps\n  PID TTY          TIME CMD\n    1 ?        00:00:01 init\n 1234 pts/0    00:00:00 bash\n 5678 pts/0    00:00:00 ps',
             label: 'Arrêter un processus (Linux/macOS)',
             contentByEnv: {
-              windows: 'PS> Get-Process\nHandles  NPM(K)    PM(K)    WS(K)   CPU(s)     Id ProcessName\n-------  ------    -----    -----   ------     -- -----------\n    500      30    10000    15000     0.50   9999 node\n\nPS> Stop-Process -Id 9999\nPS> Stop-Process -Name node       # par nom\nPS> Stop-Process -Name node -Force # arrêt forcé',
+              windows: 'PS> Get-Process node\nHandles  NPM(K)  PM(K)  WS(K) VM(M)   CPU(s)   Id ProcessName\n-------  ------  -----  ----- -----   ------   -- -----------\n     64       8   2048   4096    80    0.016 2048 node\n\nPS> Stop-Process -Id 2048\n# Aucun message : le processus est arrêté\n\n# Par nom :        Stop-Process -Name node\n# Arrêt forcé :    Stop-Process -Name node -Force',
             },
             labelByEnv: {
               windows: 'Stop-Process — arrêter un processus (PowerShell)',
@@ -1290,10 +1380,10 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '$ kill -9 9999   # SIGKILL : arrêt forcé immédiat\n$ kill -15 9999  # SIGTERM : arrêt propre (défaut)\n$ kill -l        # lister tous les signaux\n$ killall node   # arrêter tous les processus "node"',
+            content: '$ kill -l          # lister les signaux\n$ kill -15 2048    # SIGTERM : arrêt propre (c\'est le défaut)\n\n# Si le processus ne répond pas :\n#   kill -9 2048   SIGKILL, arrêt forcé immédiat\n# Par nom plutôt que par PID :\n#   killall node   tous les processus "node"\n\n$ kill 2048\nbash: kill: (2048) - No such process\n# Le processus est déjà arrêté : son PID n\'existe plus',
             label: 'Signaux disponibles (Linux/macOS)',
             contentByEnv: {
-              windows: 'PS> taskkill /PID 9999           # CMD classique\nPS> taskkill /IM node.exe /F    # par nom, forcé\nPS> Get-Process node | Stop-Process  # pipeline PowerShell',
+              windows: 'PS> Get-Process node | Stop-Process  # pipeline PowerShell\n\n# Avec l\'ancienne commande de CMD :\n#   taskkill /PID 2048 /F       par numéro, forcé\n#   taskkill /IM node.exe /F    par nom, forcé\n\nPS> Stop-Process -Id 2048\nStop-Process: Cannot find a process with the process identifier 2048.\n# Le processus est déjà arrêté : son numéro n\'existe plus',
             },
             labelByEnv: {
               windows: 'taskkill et pipeline PowerShell',
@@ -1305,7 +1395,7 @@ export const curriculum: Module[] = [
               '`kill -9` (SIGKILL) force l\'arrêt immédiat sans laisser le processus nettoyer. À utiliser seulement si le processus ne répond plus à SIGTERM.',
             contentByEnv: {
               windows:
-                '`-Force` dans PowerShell est l\'équivalent de `kill -9` — arrêt immédiat sans nettoyage. Un processus arrêté brutalement peut laisser des fichiers temporaires ou des connexions ouvertes.',
+                '`Stop-Process` arrête le processus tout de suite, sans lui laisser le temps de sauvegarder : c\'est déjà l\'équivalent de `kill -9`. `-Force` sert seulement à ne pas demander de confirmation pour un processus qui n\'est pas le vôtre. Un processus arrêté brutalement peut laisser des fichiers temporaires ou des connexions ouvertes.',
             },
           },
           {
@@ -1319,16 +1409,44 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Affichez la liste complète des processus avec `ps aux` et identifiez le processus bash.',
+          instruction: 'Un processus `node` est resté ouvert et bloque votre port. Repérez son PID avec `ps`, puis arrêtez-le avec `kill`.',
           instructionByEnv: {
-            windows: 'Listez les processus triés par CPU avec `Get-Process | Sort-Object CPU -Descending | Select-Object -First 5`.',
+            windows: 'Un processus `node` est resté ouvert et bloque votre port. Repérez son Id avec `Get-Process`, puis arrêtez-le avec `Stop-Process`.',
           },
-          hint: 'Tapez "ps aux" pour la liste complète avec tous les utilisateurs',
+          hint: 'Tapez "ps", lisez le PID sur la ligne node, puis "kill 2048"',
           hintByEnv: {
-            windows: 'Tapez "Get-Process | Sort-Object CPU -Descending"',
+            windows: 'Tapez "Get-Process", lisez la colonne Id sur la ligne node, puis "Stop-Process -Id 2048"',
           },
-          validate: validateKill,
-          successMessage: 'Bien ! Vous savez maintenant surveiller et contrôler les processus.',
+          steps: [
+            {
+              instruction: 'Listez les processus avec `ps` et repérez la ligne `node`.',
+              instructionByEnv: {
+                windows: 'Listez les processus avec `Get-Process` et repérez la ligne `node`.',
+              },
+              hint: 'Tapez : ps',
+              hintByEnv: { windows: 'Tapez : Get-Process' },
+              // Observation step: also done when the learner already knows the PID and stops the process.
+              check: (ctx) => stepAccepts(validatePs, ctx) || !processRunning(ctx.state, 'node'),
+            },
+            {
+              instruction: 'Arrêtez le processus `node` avec `kill` suivi de son PID (première colonne).',
+              instructionByEnv: {
+                windows: 'Arrêtez le processus `node` avec `Stop-Process -Id` suivi de son Id.',
+              },
+              hint: 'Le PID de node est 2048. Tapez : kill 2048',
+              hintByEnv: { windows: 'L\'Id de node est 2048. Tapez : Stop-Process -Id 2048' },
+              // Checked on the machine, not on the typing: the step is done once `node` no longer runs,
+              // whatever stopped it (kill, killall, a pipeline into Stop-Process, taskkill…).
+              check: (ctx) => !processRunning(ctx.state, 'node'),
+              warn: ({ command, env }) => {
+                if (!/\b(kill|killall|pkill|stop-process|spps|taskkill)\b/i.test(command)) return undefined;
+                const simple = env === 'windows' ? '`Stop-Process -Id 2048`' : '`kill 2048`';
+                if (/\b2048\b|\bnode\b/i.test(command)) return `Vous visez bien \`node\`, mais il tourne toujours : cette forme ne l'arrête pas. Tapez simplement ${simple}.`;
+                return 'Ce n\'est pas le processus `node`. Relisez la liste : arrêter le mauvais processus peut fermer votre terminal.';
+              },
+            },
+          ],
+          successMessage: 'Bien ! Vous savez trouver un processus et l\'arrêter, sans toucher aux autres.',
         },
       },
       {
@@ -1414,7 +1532,7 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '# Exemple pratique : serveur dev en arrière-plan\n$ npm run dev &\n[1] 5678\n$ # Vous pouvez continuer à travailler ici\n$ echo "Serveur lancé !"\nServeur lancé !\n$ jobs\n[1]+  Running    npm run dev &\n$ kill %1  # ou kill $(lsof -t -i:3000)',
+            content: '# Exemple pratique : serveur dev en arrière-plan\n$ npm run dev &\n[1] 5678\n$ # Vous pouvez continuer à travailler ici\n$ echo "Serveur lancé !"\nServeur lancé !\n$ jobs\n[1]+  Running    npm run dev &\n# Pour l\'arrêter : kill %1   (ou kill $(lsof -t -i:3000))',
             label: 'Serveur de développement en arrière-plan',
             contentByEnv: {
               windows: 'PS> $devServer = Start-Job -ScriptBlock { npm run dev }\nPS> # Continuez à travailler dans ce terminal\nPS> Get-Job\nPS> Stop-Job $devServer\n\n# Alternative : ouvrir un deuxième terminal PowerShell\n# (Windows Terminal avec onglets est idéal pour ça)',
@@ -1599,15 +1717,36 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Essayez de lister un fichier qui n\'existe pas et redirigez l\'erreur vers un fichier : `ls fichier-inexistant 2> erreurs.txt`.',
+          instruction: 'Listez un fichier qui n\'existe pas en envoyant le message d\'erreur dans un fichier : `ls fichier-inexistant 2> erreurs.txt`. Puis relisez ce que le fichier a capturé avec `cat erreurs.txt`.',
           instructionByEnv: {
-            windows: 'Essayez : `Get-Item fichier-inexistant 2> erreurs.txt` pour capturer l\'erreur dans un fichier.',
+            windows: 'Demandez un fichier qui n\'existe pas en envoyant l\'erreur dans un fichier : `Get-Item fichier-inexistant 2> erreurs.txt`. Puis relisez-la avec `Get-Content erreurs.txt`.',
           },
-          hint: 'Tapez: ls fichier-inexistant 2> erreurs.txt',
+          hint: 'Tapez "ls fichier-inexistant 2> erreurs.txt", puis "cat erreurs.txt"',
           hintByEnv: {
-            windows: 'Tapez: Get-Item fichier-inexistant 2> erreurs.txt',
+            windows: 'Tapez "Get-Item fichier-inexistant 2> erreurs.txt", puis "Get-Content erreurs.txt"',
           },
-          validate: validateStderr,
+          steps: [
+            {
+              instruction: 'Provoquez une erreur et capturez-la : `ls fichier-inexistant 2> erreurs.txt`.',
+              instructionByEnv: { windows: 'Provoquez une erreur et capturez-la : `Get-Item fichier-inexistant 2> erreurs.txt`.' },
+              hint: 'Tapez : ls fichier-inexistant 2> erreurs.txt',
+              hintByEnv: { windows: 'Tapez : Get-Item fichier-inexistant 2> erreurs.txt' },
+              // Done when the file really holds an error message, not when the command merely contains `2>`.
+              check: (ctx) => stepAccepts(validateStderr, ctx) && Boolean(repoFile(ctx.state, 'erreurs.txt')),
+              warn: (ctx) =>
+                stepAccepts(validateStderr, ctx)
+                  ? 'Cette commande n\'a produit aucune erreur : `erreurs.txt` est vide. Demandez un fichier qui n\'existe pas.'
+                  : undefined,
+            },
+            {
+              instruction: 'Rien ne s\'est affiché : l\'erreur est dans le fichier. Lisez-la avec `cat erreurs.txt`.',
+              instructionByEnv: { windows: 'Rien ne s\'est affiché : l\'erreur est dans le fichier. Lisez-la avec `Get-Content erreurs.txt`.' },
+              hint: 'Tapez : cat erreurs.txt',
+              hintByEnv: { windows: 'Tapez : Get-Content erreurs.txt' },
+              check: ({ command, lines }) =>
+                /^(cat|less|more|head|tail|get-content|gc|type)\s+(\.[\\/])?erreurs\.txt$/i.test(command.trim()) && !printedError(lines) && printed(lines).trim() !== '',
+            },
+          ],
           successMessage: 'Parfait ! Vous gérez maintenant stdout et stderr séparément.',
         },
       },
@@ -3461,12 +3600,13 @@ export const curriculum: Module[] = [
       {
         id: 'ia-dev-metiers',
         title: "L'IA par parcours métier",
-        description: "Applications concrètes selon votre rôle : DevOps, fullstack, sysadmin, enseignant, étudiant",
+        description: "Applications concrètes selon votre métier : développeur, DevOps, data, cybersécurité, support, créatifs, enseignants",
         blocks: [
           { type: 'text', content: "L'IA n'est pas utilisée de la même façon selon le métier. Un DevOps l'utilise pour de l'infrastructure as code. Un enseignant pour générer des exercices. Un développeur fullstack pour accélérer les PR. Voici les cas d'usage concrets par rôle." },
           { type: 'code', content: '# DevOps / SRE\nclaude "Génère un Dockerfile optimisé pour Node.js 20 + non-root user"\ncat alert.log | claude "Identifie la cause racine et propose un runbook"\nclaude "Écris un script bash pour nettoyer les images Docker orphelines"\nclaude "Identifie les vulnérabilités dans ce workflow GitHub Actions"', label: "DevOps — cas d'usage", contentByEnv: { windows: '# DevOps / SRE — PowerShell\nclaude "Génère un Dockerfile optimisé pour Node.js 20"\nGet-Content alert.log | claude "Identifie la cause racine"\nclaude "Écris un script PowerShell pour nettoyer les images Docker"' } },
           { type: 'code', content: '# Développeur Fullstack\nclaude "Génère l\'endpoint REST POST /users avec validation Zod,\ngestion d\'erreur et tests Vitest"\ngit diff main...feature/auth | claude "Revue de code + sécurité"\n\n# Enseignant / Formateur\nclaude "Crée 5 exercices progressifs sur grep pour débutants Linux,\navec corrigés et erreurs fréquentes"\n\n# Étudiant en reconversion\n# Demandez l\'explication du POURQUOI, pas juste la solution', label: 'Fullstack + Enseignant + Étudiant' },
           { type: 'info', content: "Pour les étudiants en reconversion : demandez à l'IA d'expliquer pourquoi une solution est préférable à une autre. C'est la différence entre apprendre et copier." },
+          { type: 'tip', content: "Data, cybersécurité défensive, support informatique, créatifs : `ai-help careers` couvre aussi ces métiers. Et chaque métier a son parcours dans Terminal Learning, sur la page Parcours (lien en bas de l'accueil) : l'ordre des modules qui comptent pour lui, avec un lien direct vers chaque leçon clé." },
         ],
         exercise: {
           instruction: "Explorez les parcours métier avec `ai-help careers`",

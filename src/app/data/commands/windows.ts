@@ -2,6 +2,7 @@ import type { TerminalState, TerminalEnv, CommandOutput, OutputLine, DirectoryNo
 import { dotnetDateFormat, psDefaultDate, strftime } from './dateFormat';
 import { COPY_ITEM, MOVE_ITEM, REMOVE_ITEM, parsePsArgs, psList, psNotSimulated } from './psParams';
 import type { PsArgs } from './psParams';
+import { getProcessRows, processSelector, stopProcesses, tasklistRows } from './processes';
 
 export interface WindowsCmdDeps {
   cmdPwd: (state: TerminalState, env: TerminalEnv) => OutputLine[];
@@ -272,9 +273,7 @@ export function handleWindows(
           row('='.repeat(25), '='.repeat(8), '='.repeat(16), '='.repeat(11), '='.repeat(12)),
           row('System Idle Process', '0', 'Services', '0', '8 K'),
           row('System', '4', 'Services', '0', '7,484 K'),
-          row('WindowsTerminal.exe', '1234', 'Console', '1', '8,192 K'),
-          row('node.exe', '2048', 'Console', '1', '4,096 K'),
-          row('pwsh.exe', '5678', 'Console', '1', '2,048 K'),
+          ...tasklistRows(newState).map((p) => row(p.image, p.pid, 'Console', '1', p.image === 'node.exe' ? '4,096 K' : p.image === 'pwsh.exe' ? '2,048 K' : '8,192 K')),
         ].map((text) => ({ text, type: 'output' as const })),
         newState,
       };
@@ -399,24 +398,24 @@ export function handleWindows(
     // ── ps equivalents ────────────────────────────────────────────────────────
     case 'get-process':
     case 'gps':
-      return {
-        lines: [
-          { text: 'Handles  NPM(K)  PM(K)  WS(K) VM(M)   CPU(s)   Id ProcessName', type: 'output' },
-          { text: '-------  ------  -----  ----- -----   ------   -- -----------', type: 'output' },
-          { text: '    256      14   4560   8192   120    0.047 1234 WindowsTerminal', type: 'output' },
-          { text: '     64       8   2048   4096    80    0.016 2048 node', type: 'output' },
-          { text: '     32       4   1024   2048    40    0.003 5678 pwsh', type: 'output' },
-        ],
-        newState,
-      };
+      // `Get-Process node`, `Get-Process -Name node,pwsh`, `Get-Process -Id 2048`.
+      return { lines: getProcessRows(newState, processSelector(args)), newState };
 
     // ── kill equivalents ──────────────────────────────────────────────────────
     case 'stop-process':
     case 'spps':
     case 'taskkill': {
-      if (!args.length) return { lines: [{ text: 'Stop-Process: -Id ou -Name requis', type: 'error' }], newState };
-      const target = args[args.length - 1];
-      return { lines: [{ text: `Processus '${target}' arrêté.`, type: 'success' }], newState };
+      // `Stop-Process -Id 2048 -Force`, `Stop-Process -Name node`, `taskkill /PID 2048 /F`,
+      // `taskkill /IM node.exe`. Without parameter name, Stop-Process reads an Id and taskkill nothing.
+      const selector = processSelector(args, cmd === 'taskkill' ? 'ignored' : 'id');
+      if (!selector.ids.length && !selector.names.length) {
+        return { lines: [{ text: cmd === 'taskkill' ? 'ERROR: Invalid syntax. Neither /FI nor /PID nor /IM were specified.' : 'Stop-Process: -Id ou -Name requis', type: 'error' }], newState };
+      }
+      const notNumber = selector.ids.find((id) => !/^\d+$/.test(id));
+      if (notNumber !== undefined) {
+        return { lines: [{ text: `Stop-Process: Cannot bind parameter 'Id'. Cannot convert value "${notNumber}" to type "System.Int32". Pour un nom : Stop-Process -Name ${notNumber}`, type: 'error' }], newState };
+      }
+      return stopProcesses(selector, newState, cmd === 'taskkill' ? 'taskkill' : 'stop-process');
     }
 
     // ── grep equivalents ──────────────────────────────────────────────────────

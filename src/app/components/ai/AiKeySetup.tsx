@@ -171,7 +171,7 @@ export function AiKeySetup({ provider, onSaved, className }: AiKeySetupProps) {
           enregistrée mais l'envoi échouera avec une erreur réseau.{' '}
           <strong>Solution V1</strong> : utilise <strong>OpenRouter</strong> à
           la place — il propose les mêmes modèles GPT (
-          <code>openai/gpt-4o-mini</code>, <code>openai/gpt-oss-20b:free</code>
+          <code>openai/gpt-4o-mini</code>
           …) sans cette limitation. Le proxy OpenAI direct arrivera en V2.
         </div>
       )}

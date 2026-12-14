@@ -652,7 +652,7 @@ L'écart cohérent : `llm-security-auditor` se positionne **entre** les 2 autres
 |---|---|---|---|
 | F1 | LOW | Vercel event `project-automation-bypass` at 16:53 UTC without user action | Hypothesis: MCP Vercel client from concurrent Claude session (Cowork/Ankora/SynapseHub) |
 | F2 | INFO | 8+ "An MCP client" tokens active/revoked on account over 4 days | Most auto-revoked; tracking added to `security-auditor` |
-| F3 | LOW | Old bypass `ItNg…LW4Q` exposed in MCP navigate_page URLs | HTTP 401 confirmed (already revoked at audit time) |
+| F3 | LOW | Old bypass secret exposed in MCP navigate_page URLs | HTTP 401 confirmed (already revoked at audit time) |
 | F4 | LOW | New token `vcp_3zDw…oq2` captured in accessibility tree during "Token Created" dialog | 2nd rotation scheduled for next session |
 
 ### Actions shipped same session
@@ -838,12 +838,12 @@ L'écart cohérent : `llm-security-auditor` se positionne **entre** les 2 autres
 ### Issue 4: Vercel Deployment Protection bypass exposed (MEDIUM)
 
 **Severity**: MEDIUM — Secret exposure (preview-only, not prod)
-**Vector**: Bypass secret (32 chars, prefix `c96a`) inscribed in clear in a `new_page` URL during the audit session. Conversation logs (Claude Code session storage) potentially retain the secret.
+**Vector**: Bypass secret (32 chars) inscribed in clear in a `new_page` URL during the audit session. Conversation logs (Claude Code session storage) potentially retain the secret.
 **Impact**: Bypass of Deployment Protection on preview deployments. Production not exposed (different protection layer).
 **Fix**:
 
 - Old bypass revoked via `PATCH /v1/projects/{id}/protection-bypass` with `{"revoke": {"secret": "...", "regenerate": false}}` — confirmed `protectionBypass: {}` post-revoke
-- New bypass generated via same API with new note — prefix `ItNg`
+- New bypass generated via same API with new note
 - Vercel access token also rotated (provided by Thierry via direct channel, old token presumed compromised)
 **Prevention**: Memory `reference_vercel_bypass.md` rewritten with explicit manipulation rules — shell variable only, prefix/suffix display only, never full secret in chat or commit.
 
@@ -901,7 +901,7 @@ L'écart cohérent : `llm-security-auditor` se positionne **entre** les 2 autres
 |---|---------|--------|
 | H1 | LTI launch endpoint accepts forged JWTs (`TODO_PHASE7C_PUBLIC_KEY` placeholder + `ignoreExpiration:true`) | ✅ Mitigated by [THI-133](https://linear.app/thierryvm/issue/THI-133) feature flag `LTI_ENABLED` (PR #169, 1 mai) |
 | H2 | LTI launch endpoint has no rate limiting | ✅ Resolved by [THI-135](https://linear.app/thierryvm/issue/THI-135) — sliding-window 50 req/min per IP (PR #173, 2 mai) |
-| H3 | Git history credential `TerminalLearning2026!` | 🔄 Accepted residual risk — test users rotated via Supabase Admin API. `git filter-repo` requires force-push and is deferred to a maintenance window |
+| H3 | Git history credential `[mot de passe de test révoqué]` | 🔄 Accepted residual risk — test users rotated via Supabase Admin API. `git filter-repo` requires force-push and is deferred to a maintenance window |
 
 ### Medium findings — Linear-tracked
 

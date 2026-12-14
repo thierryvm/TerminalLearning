@@ -1,0 +1,85 @@
+/**
+ * A lesson whose module is locked opens as a read-only preview (13 December
+ * 2026): a visitor arriving from a search engine reads the theory instead of a
+ * wall, and can resume the guided path or unlock everything.
+ */
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen, fireEvent, act, renderHook } from '@testing-library/react';
+import { MemoryRouter, Routes, Route, useLocation } from 'react-router';
+import { LessonPage } from '../app/components/LessonPage';
+import { FREE_ACCESS_KEY, setFreeAccess, useFreeAccess } from '../app/lib/freeAccess';
+import { getLessonById } from '../app/data/curriculum';
+
+let unlocked = (id: string) => id === 'navigation';
+
+vi.mock('../app/context/ProgressContext', () => ({
+  useProgress: () => ({
+    completeLesson: vi.fn(),
+    isLessonCompleted: () => false,
+    isModuleUnlocked: (id: string) => unlocked(id),
+    unlockTree: [
+      { moduleId: 'lecture', unlocked: false, missingPrerequisites: ['fichiers'], missingPrerequisiteLabels: ['Fichiers & Dossiers'] },
+    ],
+  }),
+}));
+vi.mock('../app/context/AuthContext', () => ({ useAuth: () => ({ user: null }) }));
+vi.mock('../app/context/EnvironmentContext', () => ({ useEnvironment: () => ({ selectedEnv: 'linux' }) }));
+vi.mock('../app/hooks/useLessonSEO', () => ({ useLessonSEO: () => undefined }));
+vi.mock('@/lib/hooks/useUserRole', () => ({ useUserRole: () => ({ role: 'student' }) }));
+vi.mock('../app/components/ai/AiTutorPanel', () => ({ AiTutorPanel: () => null, isAiTutorEnabled: () => false }));
+
+function Where() {
+  return <div data-testid="where">{useLocation().pathname}</div>;
+}
+
+function open(path: string) {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <Routes>
+        <Route path="/app/learn/:moduleId/:lessonId" element={<><LessonPage /><Where /></>} />
+        <Route path="*" element={<Where />} />
+      </Routes>
+    </MemoryRouter>,
+  );
+}
+
+beforeEach(() => {
+  localStorage.removeItem(FREE_ACCESS_KEY);
+  unlocked = (id: string) => id === 'navigation';
+});
+
+describe('locked lesson preview', () => {
+  it('shows the theory instead of a wall, without a terminal', () => {
+    open('/app/learn/lecture/cat');
+    const lesson = getLessonById('lecture', 'cat')!;
+    expect(screen.getByRole('heading', { level: 1, name: lesson.title })).toBeInTheDocument();
+    expect(screen.getByText('Tu lis cette leçon en aperçu.')).toBeInTheDocument();
+    expect(screen.getByText(/quand tu as terminé Fichiers & Dossiers/)).toBeInTheDocument();
+    expect(screen.queryByText('Ce module est verrouillé')).toBeNull();
+    expect(screen.queryByLabelText('Commande terminal')).toBeNull();
+  });
+
+  it('resumes the guided path at the first lesson not done in an open module', () => {
+    open('/app/learn/lecture/cat');
+    fireEvent.click(screen.getByRole('button', { name: 'Reprendre le parcours guidé' }));
+    expect(screen.getByTestId('where').textContent).toBe('/app/learn/navigation/orientation');
+  });
+
+  it('turns free access on', () => {
+    open('/app/learn/lecture/cat');
+    fireEvent.click(screen.getByRole('button', { name: /Je connais déjà les bases/ }));
+    expect(localStorage.getItem(FREE_ACCESS_KEY)).toBe('1');
+  });
+});
+
+describe('free access store', () => {
+  it('is off by default and notifies subscribers', () => {
+    const { result } = renderHook(() => useFreeAccess());
+    expect(result.current).toBe(false);
+    act(() => setFreeAccess(true));
+    expect(result.current).toBe(true);
+    act(() => setFreeAccess(false));
+    expect(result.current).toBe(false);
+    expect(localStorage.getItem(FREE_ACCESS_KEY)).toBeNull();
+  });
+});

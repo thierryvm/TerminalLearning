@@ -288,7 +288,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                 {/* Locked hint */}
                 {locked && (
                   <div className="ml-8 px-2 py-1 text-xs text-[var(--github-text-secondary)] leading-tight">
-                    Complétez {unlockStatus?.missingPrerequisiteLabels.join(' & ')} pour débloquer
+                    Termine {unlockStatus?.missingPrerequisiteLabels.join(' & ')} pour débloquer
                   </div>
                 )}
 

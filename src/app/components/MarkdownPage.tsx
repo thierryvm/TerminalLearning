@@ -1,11 +1,17 @@
-import { isValidElement, useEffect, useState, type ReactNode } from 'react';
+import { isValidElement, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import { useNavigate, Link } from 'react-router';
-import { Helmet } from 'react-helmet-async';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Terminal, ArrowLeft, ArrowUp } from 'lucide-react';
 import type { Components } from 'react-markdown';
 import { Button } from './ui/button';
+import { usePageSEO } from '../hooks/useLessonSEO';
+import type { PageSeo } from '../data/pageSeo';
+import { useLocale, type Locale } from '../i18n/locale';
+import { localizePath } from '../i18n/paths';
+import { MARKDOWN_PAGE_COPY } from '../i18n/story';
+import { LanguageSwitch } from '../i18n/LanguageSwitch';
 
 // Maps repo-root markdown filenames to their SPA route.
 // Narrative docs at the repo root (CHANGELOG.md, STORY.md) are rendered at
@@ -142,18 +148,60 @@ interface MarkdownPageProps {
   content: string;
   title: string;
   subtitle?: string;
-  seo: {
-    title: string;
-    description: string;
-    canonicalUrl: string;
-    ogImage?: string;
-    keywords: string;
-  };
+  seo: PageSeo;
+  /**
+   * Level-2 sections shown as they are; the older ones go into a closed
+   * "Archives" block rendered only when opened (lighter page, faster first
+   * paint). Leave it out to show everything.
+   */
+  recentSections?: number;
 }
 
-export function MarkdownPage({ content, title, subtitle, seo }: MarkdownPageProps) {
+const WORDS_PER_MINUTE = 230;
+
+/**
+ * Splits a markdown document for the page: the leading `# title` is dropped
+ * (the page shows its own h1), then the body is cut before the
+ * `recentSections + 1`-th level-2 heading. Exported for tests.
+ */
+export function splitMarkdown(content: string, recentSections?: number): { recent: string; archive: string; archiveCount: number } {
+  const body = content.replace(/^# [^\n]*\n+/, '');
+  if (!recentSections) return { recent: body, archive: '', archiveCount: 0 };
+  const starts = [...body.matchAll(/^## /gm)].map((m) => m.index ?? 0);
+  if (starts.length <= recentSections) return { recent: body, archive: '', archiveCount: 0 };
+  const cut = starts[recentSections];
+  return { recent: body.slice(0, cut), archive: body.slice(cut), archiveCount: starts.length - recentSections };
+}
+
+/** The section named by the address (#…), decoded; '' when none or malformed. */
+function hashId(): string {
+  if (typeof window === 'undefined') return '';
+  try {
+    return decodeURIComponent(window.location.hash.slice(1));
+  } catch {
+    return '';
+  }
+}
+
+/** "≈ 12 min de lecture" ("≈ 12 min read") for the whole document. */
+export function readingTime(content: string, locale: Locale = 'fr'): string {
+  const words = content.split(/\s+/).filter(Boolean).length;
+  return MARKDOWN_PAGE_COPY[locale].readingTime(Math.max(1, Math.round(words / WORDS_PER_MINUTE)));
+}
+
+export function MarkdownPage({ content, title, subtitle, seo, recentSections }: MarkdownPageProps) {
   const navigate = useNavigate();
+  const locale = useLocale();
+  const t = MARKDOWN_PAGE_COPY[locale];
+  const home = localizePath('/', locale);
   const [showScrollTop, setShowScrollTop] = useState(false);
+  const { recent, archive, archiveCount } = useMemo(() => splitMarkdown(content, recentSections), [content, recentSections]);
+  // Ids of the archived sections, to open the archives when an address names one.
+  const archiveIds = useMemo(
+    () => new Set([...archive.matchAll(/^## (.*)$/gm)].map((m) => headingId(m[1].replace(/`/g, '')))),
+    [archive],
+  );
+  const [archiveOpen, setArchiveOpen] = useState(() => archiveIds.has(hashId()));
 
   useEffect(() => {
     // A link to a section (/story#partie-viii-…) lands on it; any other visit starts at the top.
@@ -169,50 +217,50 @@ export function MarkdownPage({ content, title, subtitle, seo }: MarkdownPageProp
     else window.scrollTo(0, 0);
   }, []);
 
+  // A link to an archived section, followed from the page itself: open the
+  // archives first so the heading exists, then land on it.
+  useEffect(() => {
+    if (!archiveIds.size) return;
+    const onHash = () => {
+      const id = hashId();
+      if (!archiveIds.has(id)) return;
+      flushSync(() => setArchiveOpen(true));
+      document.getElementById(id)?.scrollIntoView();
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, [archiveIds]);
+
   useEffect(() => {
     const onScroll = () => setShowScrollTop(window.scrollY > 400);
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const ogImage = seo.ogImage ?? 'https://terminallearning.dev/og-image.png';
+  // The head tags already exist in index.html: update them in place. A second
+  // canonical (as Helmet added) left Google with two candidates, the home page
+  // first, and /story and /changelog were treated as copies of the home page.
+  usePageSEO(seo);
 
   return (
-    <div className="min-h-dvh bg-[var(--github-bg)] text-[var(--github-text-primary)]" style={{ fontFamily: 'Inter, sans-serif' }}>
-      <Helmet>
-        <title>{seo.title}</title>
-        <meta name="description" content={seo.description} />
-        <meta name="keywords" content={seo.keywords} />
-        <link rel="canonical" href={seo.canonicalUrl} />
-        {/* Open Graph */}
-        <meta property="og:type" content="article" />
-        <meta property="og:url" content={seo.canonicalUrl} />
-        <meta property="og:title" content={seo.title} />
-        <meta property="og:description" content={seo.description} />
-        <meta property="og:image" content={ogImage} />
-        <meta property="og:site_name" content="Terminal Learning" />
-        <meta property="og:locale" content="fr_BE" />
-        {/* Twitter */}
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content={seo.title} />
-        <meta name="twitter:description" content={seo.description} />
-        <meta name="twitter:image" content={ogImage} />
-        <meta name="twitter:creator" content="@thierryvm" />
-      </Helmet>
+    <div lang={locale} className="min-h-dvh bg-[var(--github-bg)] text-[var(--github-text-primary)]" style={{ fontFamily: 'Inter, sans-serif' }}>
       {/* Nav */}
       <nav className="border-b border-[var(--github-border-primary)]/50 px-6 pb-4 pt-[max(1rem,var(--inset-top))] flex items-center justify-between max-w-4xl mx-auto">
         <div className="flex items-center gap-2.5">
           <Terminal size={18} className="text-emerald-400" />
           <span className="font-mono text-sm text-[var(--github-text-primary)]">Terminal Learning</span>
         </div>
-        <Button
-          variant="nav-link"
-          size="link-inline"
-          onClick={() => navigate('/')}
-        >
-          <ArrowLeft size={14} className="size-[14px]" aria-hidden="true" />
-          Retour
-        </Button>
+        <div className="flex items-center gap-3">
+          <Button
+            variant="nav-link"
+            size="link-inline"
+            onClick={() => navigate(home)}
+          >
+            <ArrowLeft size={14} className="size-[14px]" aria-hidden="true" />
+            {t.back}
+          </Button>
+          <LanguageSwitch />
+        </div>
       </nav>
 
       <main className="max-w-4xl mx-auto px-6 py-12">
@@ -220,13 +268,33 @@ export function MarkdownPage({ content, title, subtitle, seo }: MarkdownPageProp
         <div className="mb-10">
           <h1 className="text-3xl font-bold text-[var(--github-text-primary)] mb-2">{title}</h1>
           {subtitle && <p className="text-[var(--github-text-secondary)] text-sm">{subtitle}</p>}
+          <p className="text-[var(--github-text-secondary)] text-xs mt-2">{readingTime(content, locale)}</p>
         </div>
 
         {/* Markdown content */}
         <article>
           <ReactMarkdown remarkPlugins={[remarkGfm]} components={mdComponents}>
-            {content}
+            {recent}
           </ReactMarkdown>
+          {archive && (
+            <details
+              open={archiveOpen}
+              onToggle={(e) => setArchiveOpen(e.currentTarget.open)}
+              className="mt-10 rounded-xl border border-[var(--github-border-primary)] bg-[var(--github-border-secondary)]"
+            >
+              <summary className="cursor-pointer select-none min-h-11 flex items-center px-4 text-sm text-[var(--github-text-primary)] rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60">
+                {t.archives(archiveCount)}
+              </summary>
+              {/* Rendered only once opened: thousands of nodes the first paint does not need. */}
+              {archiveOpen && (
+                <div className="px-4 pb-4">
+                  <ReactMarkdown remarkPlugins={[remarkGfm]} components={mdComponents}>
+                    {archive}
+                  </ReactMarkdown>
+                </div>
+              )}
+            </details>
+          )}
         </article>
       </main>
 
@@ -240,7 +308,7 @@ export function MarkdownPage({ content, title, subtitle, seo }: MarkdownPageProp
             const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
           }}
-          aria-label="Retour en haut"
+          aria-label={t.scrollTop}
           className="fixed right-6 bottom-[max(1.5rem,env(safe-area-inset-bottom))] w-11 h-11 focus-visible:ring-emerald-500/60"
         >
           <ArrowUp size={18} aria-hidden="true" />
@@ -257,10 +325,10 @@ export function MarkdownPage({ content, title, subtitle, seo }: MarkdownPageProp
           <Button
             variant="nav-link"
             size="link-inline"
-            onClick={() => navigate('/')}
+            onClick={() => navigate(home)}
             className="text-xs"
           >
-            ← Accueil
+            {t.home}
           </Button>
         </div>
       </footer>

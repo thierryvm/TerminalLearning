@@ -7,6 +7,7 @@ import { mergeProgress, getDelta } from '../lib/progressSync';
 const supabaseLoader = import('../../lib/supabase');
 import type { ModuleUnlockStatus } from '../lib/unlocking';
 import { isStaleChunkError, reloadOnceForStaleChunk } from '../lib/lazyWithRetry';
+import { useFreeAccess } from '../lib/freeAccess';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -37,7 +38,11 @@ interface ProgressContextValue {
 
 // ─── Storage helpers ──────────────────────────────────────────────────────────
 
+/** Shape of a lesson key accepted by `progress.lesson_id` (migration 036). */
+const LESSON_KEY_RX = /^[a-z0-9-]{1,64}\/[a-z0-9-]{1,64}$/;
+
 // localStorage stores only lesson IDs (strings) and completion flags (0/1).
+
 // No credentials, scores, or PII — intentionally unencrypted for simplicity
 // and offline performance. See /privacy for user-facing disclosure.
 const STORAGE_KEY = 'terminal-master-progress';
@@ -295,7 +300,9 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
           const merged = mergeProgress(local.completedLessons, remote ?? []);
           const mergedState: ProgressState = { completedLessons: merged };
 
-          const delta = getDelta(local.completedLessons, remote ?? []);
+          // Server constraint (migration 036): `<module-id>/<lesson-id>`. One
+          // malformed local key would reject the whole batch, so it is skipped.
+          const delta = getDelta(local.completedLessons, remote ?? []).filter((id) => LESSON_KEY_RX.test(id));
           if (delta.length > 0) {
             const upserts = delta.map((lesson_id) => ({
               user_id: userId,
@@ -303,7 +310,10 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
               completed: true as const,
               completed_at: new Date().toISOString(),
             }));
-            await client.from('progress').upsert(upserts, { onConflict: 'user_id,lesson_id' });
+            const { error: upsertError } = await client
+              .from('progress')
+              .upsert(upserts, { onConflict: 'user_id,lesson_id' });
+            if (upsertError) throw upsertError;
           }
 
           if (superseded()) return;
@@ -522,16 +532,23 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     return { completedModuleIds: completed, startedModuleIds: started };
   }, [progress, currBundle]);
 
+  // Free access (opt-in, lib/freeAccess.ts) opens every module; progress is
+  // recorded as usual. The guided path stays the default.
+  const freeAccess = useFreeAccess();
+
   const isModUnlocked = useCallback(
     (moduleId: string) =>
-      currBundle?.isModuleUnlocked(moduleId, completedModuleIds, startedModuleIds) ?? true,
-    [completedModuleIds, startedModuleIds, currBundle],
+      freeAccess ||
+      (currBundle?.isModuleUnlocked(moduleId, completedModuleIds, startedModuleIds) ?? true),
+    [completedModuleIds, startedModuleIds, currBundle, freeAccess],
   );
 
-  const unlockTree = useMemo(
-    () => currBundle?.getModuleUnlockTree(completedModuleIds, startedModuleIds) ?? [],
-    [completedModuleIds, startedModuleIds, currBundle],
-  );
+  const unlockTree = useMemo(() => {
+    const tree = currBundle?.getModuleUnlockTree(completedModuleIds, startedModuleIds) ?? [];
+    return freeAccess
+      ? tree.map((u) => ({ ...u, unlocked: true, missingPrerequisites: [], missingPrerequisiteLabels: [] }))
+      : tree;
+  }, [completedModuleIds, startedModuleIds, currBundle, freeAccess]);
 
   return (
     <ProgressContext.Provider

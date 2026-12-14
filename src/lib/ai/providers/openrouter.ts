@@ -38,18 +38,27 @@ export const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
 export const OPENROUTER_DEFAULT_MODEL = 'anthropic/claude-sonnet-5.5';
 
 /**
- * Output ceiling for Claude models whose thinking cannot be turned off.
- * Without `max_tokens` OpenRouter leaves the limit to the model (no 1024 cap
- * here), so the risk is not a cut answer but an unbounded one on the
- * learner's key. Same ceiling as the direct Anthropic route
- * (`ANTHROPIC_THINKING_MAX_TOKENS`): thinking counts toward `max_tokens`
- * (https://openrouter.ai/docs/guides/best-practices/reasoning-tokens), so
- * 4096 leaves room for the answer. A ceiling, not a spend.
+ * Output cap, same value as the Anthropic and Gemini providers. Without it a
+ * paid model may answer up to its own maximum (several thousand tokens), and
+ * the learner pays for it with their own key.
+ */
+export const OPENROUTER_MAX_TOKENS = 1024;
+
+/**
+ * Claude models whose thinking cannot be turned off. Thinking counts toward
+ * `max_tokens` (https://openrouter.ai/docs/guides/best-practices/reasoning-tokens),
+ * so 1024 could be spent before the answer starts: they get the same ceiling
+ * as the direct Anthropic route (`ANTHROPIC_THINKING_MAX_TOKENS`). A ceiling,
+ * not a spend.
  */
 const ALWAYS_THINKING_MODELS: ReadonlySet<string> = new Set(['anthropic/claude-opus-5.5']);
 
-export function openRouterOutputOptions(model: string): { max_tokens?: number } {
-  return ALWAYS_THINKING_MODELS.has(model) ? { max_tokens: ANTHROPIC_THINKING_MAX_TOKENS } : {};
+export function openRouterOutputOptions(model: string): { max_tokens: number } {
+  return {
+    max_tokens: ALWAYS_THINKING_MODELS.has(model)
+      ? ANTHROPIC_THINKING_MAX_TOKENS
+      : OPENROUTER_MAX_TOKENS,
+  };
 }
 
 const APP_TITLE = 'Terminal Learning Tutor';
