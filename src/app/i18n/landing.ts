@@ -459,7 +459,7 @@ export const LANDING_CONTENT_EN = {
       mission: 'Who logged in last night?',
     },
     'support-informatique': { title: 'IT support', audience: 'You fix workstations and help users day to day.' },
-    'creatifs-bureautique': { title: 'Creatives and office work', audience: 'Photographer, video maker, assistant: you handle a lot of files.' },
+    'creatifs-bureautique': { title: 'Creatives and office work', audience: 'Photographer, videographer, assistant: you handle a lot of files.' },
     'enseignants-etudiants': { title: 'Teachers and students', audience: 'You teach computing, or you are starting studies that use it.' },
   } as Record<string, { title: string; audience: string; why?: string[]; mission?: string }>,
 };

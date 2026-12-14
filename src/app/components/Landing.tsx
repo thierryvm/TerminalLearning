@@ -255,7 +255,7 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
             {t.hero.badge}
           </span>
 
-          <h1 className="tl-display text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-[-0.035em] leading-[1.08] mb-5">
+          <h1 className="tl-display text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold leading-[1.08] mb-5">
             {t.hero.titleStart}{' '}
             <span className="text-emerald-400 whitespace-nowrap">
               {t.hero.titleAccent}
