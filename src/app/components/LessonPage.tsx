@@ -21,6 +21,7 @@ import { TerminalEmulator, type CommandDetail } from './TerminalEmulator';
 import { Button } from './ui/button';
 import { AiTutorPanel, isAiTutorEnabled } from './ai/AiTutorPanel';
 import { useUserRole } from '@/lib/hooks/useUserRole';
+import { CareerPathLessonNote } from './paths/CareerPathLessonNote';
 
 function BlockRenderer({ block, env = 'linux' }: { block: ContentBlock; env?: EnvId }) {
   // Resolve env-specific content/label, falling back to defaults
@@ -310,6 +311,7 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
               <h1 className="text-[var(--github-text-primary)] mb-2">{lesson.title}</h1>
               <p className="text-[var(--github-text-secondary)] text-sm leading-relaxed">{lesson.description}</p>
             </div>
+            <CareerPathLessonNote moduleId={moduleId} lessonId={lessonId} />
 
             {/* Content blocks */}
             <div className="space-y-4">
@@ -510,6 +512,7 @@ function LockedLessonPreview({ mod, lesson, moduleId, lessonId }: {
           <h1 className="text-[var(--github-text-primary)] mb-2">{lesson.title}</h1>
           <p className="text-[var(--github-text-secondary)] text-sm leading-relaxed">{lesson.description}</p>
         </div>
+        <CareerPathLessonNote moduleId={moduleId} lessonId={lessonId} />
 
         <section
           aria-label="Aperçu de la leçon"

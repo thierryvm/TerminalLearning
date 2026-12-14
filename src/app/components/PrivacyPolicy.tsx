@@ -74,6 +74,9 @@ export function PrivacyPolicy() {
               <li>Aucune donnée personnelle n'est collectée par Terminal Learning.</li>
               <li>Ta progression est stockée <strong className="text-[var(--github-text-primary)]">localement</strong> dans ton navigateur
                   (<code className="text-emerald-400 text-sm">localStorage</code>) — elle ne quitte pas ton appareil.</li>
+              <li>Tes réglages restent eux aussi sur cet appareil, sans être envoyés : l'environnement choisi, l'accès libre
+                  et le parcours par métier que tu suis. Ils ne sont pas effacés à la déconnexion ; « Ne plus suivre » sur la
+                  page du parcours retire ce dernier.</li>
               <li>Aucun cookie de tracking ou publicitaire n'est utilisé.</li>
             </ul>
             <h3 className="text-[var(--github-text-primary)] font-medium mb-2">Avec un compte optionnel (email ou OAuth GitHub / Google)</h3>
