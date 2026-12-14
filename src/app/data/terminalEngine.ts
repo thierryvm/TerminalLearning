@@ -5,6 +5,7 @@ export type { TerminalEnv, FileNode, DirectoryNode, FSNode, GitCommit, GitState,
 // ─── Command module handlers ──────────────────────────────────────────────────
 import { handleGit } from './commands/git';
 import { handleNetwork } from './commands/network';
+import type { NetworkIO, SaveDownload } from './commands/network';
 import { fingerprintLine, keygenOptions, keygenType, sshKeygen } from './commands/sshKeygen';
 import { handleAiHelp } from './commands/ai';
 import { cmdEnv, handleEnv } from './commands/env';
@@ -17,7 +18,7 @@ import type { ReadText } from './commands/textTools';
 import { runFind, runXargs } from './commands/find';
 import { expandGlob } from './commands/glob';
 import type { FindDeps } from './commands/find';
-import { parseCommandLine, isPlainCommand, isNullDevice } from './commands/shellSyntax';
+import { parseCommandLine, isPlainCommand, isNullDevice, stripComment } from './commands/shellSyntax';
 import type { Stage, Fd } from './commands/shellSyntax';
 import { UNIX_DEFAULT_PATH, varsForEnv } from './commands/shellVars';
 import { strftime } from './commands/dateFormat';
@@ -1701,6 +1702,21 @@ function cmdSshKeygen(state: TerminalState, args: string[], env: TerminalEnv): C
   return { lines: result.lines, newState: { ...state, root } };
 }
 
+/** `wget`, `curl -o`, `Invoke-WebRequest -OutFile` write the downloaded file where the learner is; `wget -i` reads its list. */
+function networkIO(env: TerminalEnv): NetworkIO {
+  const save: SaveDownload = (state, file, content) => {
+    const target = checkWritable(state, file, env);
+    // Only the reason (« Permission denied »): each command words the failure its own way.
+    if ('error' in target) return { error: target.error.text.split(': ').pop() ?? target.error.text };
+    return { state: { ...state, root: writeFileAt(state.root, target.path, content, false) } };
+  };
+  const read = (state: TerminalState, file: string): string | null => {
+    const node = getNode(state.root, resolvePath(state, file));
+    return node?.type === 'file' ? node.content : null;
+  };
+  return { save, read };
+}
+
 /** `tee`, `Tee-Object`, `Out-File`… : write the piped text to each file. */
 function writeFromPipe(state: TerminalState, files: string[], text: string, append: boolean, env: TerminalEnv, cmdlet?: string): { root: DirectoryNode; errors: OutputLine[] } {
   let root = state.root;
@@ -2842,12 +2858,14 @@ export function processCommand(state: TerminalState, input: string, env: Termina
   const newHistory = trimmed ? [...state.commandHistory, trimmed] : state.commandHistory;
   const newState: TerminalState = { ...state, commandHistory: newHistory };
 
-  if (!trimmed) return { lines: [], newState };
+  // History keeps the line as typed, comment included; only the code before `#` runs.
+  const code = stripComment(trimmed, env);
+  if (!code) return { lines: expandedFrom ? [expandedFrom] : [], newState };
   const wasWindows = windowsPaths;
   windowsPaths = env === 'windows';
   let result: CommandOutput;
   try {
-    result = runLine(newState, trimmed, env);
+    result = runLine(newState, code, env);
   } finally {
     windowsPaths = wasWindows;
   }
@@ -3329,7 +3347,7 @@ function runSimple(state: TerminalState, trimmed: string, env: TerminalEnv): Com
     case 'ssh':
     case 'ssh-copy-id':
     case 'scp':
-      return handleNetwork(cmd, args, newState, env);
+      return handleNetwork(cmd, args, newState, env, networkIO(env));
 
     // ── Git (Modules 9 & 10) → commands/git.ts ───────────────────────────────
     case 'git': {

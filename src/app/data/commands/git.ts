@@ -471,6 +471,13 @@ function statBlock(from: Tree, to: Tree, modes: Record<string, string>, withMode
 }
 
 /** A new commit on top of `parents`, with an id computed as git computes it. */
+/** Who commits: the identity set with `git config user.name / user.email`, else the session user. */
+function committer(state: TerminalState): string {
+  const c = state.gitConfig ?? {};
+  if (c['user.name'] === undefined && c['user.email'] === undefined) return state.user;
+  return `${c['user.name'] ?? state.user} <${c['user.email'] ?? `${state.user}@terminal-lab.local`}>`;
+}
+
 function makeCommit(g: GitState, user: string, tree: Tree, parents: string[], message: string, author?: GitCommit): GitCommit {
   const now = commitTime(g.objects ?? {});
   const time = author?.time ?? now.time;
@@ -1554,7 +1561,7 @@ export function handleGit(
       const g = repo.g;
       const tip = g.refs?.[g.branch];
       const tree = { ...repo.index };
-      const commit = makeCommit(g, newState.user, tree, [...(tip ? [tip] : []), ...(merging ? [merging.head] : [])], message);
+      const commit = makeCommit(g, committer(newState), tree, [...(tip ? [tip] : []), ...(merging ? [merging.head] : [])], message);
       if (merging) {
         // Concluding a merge: git prints the new commit and nothing else.
         setGit({ ...advance(g, commit), merge: undefined });
@@ -2213,7 +2220,7 @@ export function handleGit(
           newState,
         };
       }
-      const commit = makeCommit(g, newState.user, index, [ours, theirs], message);
+      const commit = makeCommit(g, committer(newState), index, [ours, theirs], message);
       setGit({ ...advance(g, commit), index }, root);
       if (quiet) return { lines: [], newState };
       return {
@@ -2516,7 +2523,7 @@ export function handleGit(
         objects: {},
         refs: {},
       };
-      const first = makeCommit(cloned, newState.user, tree, [], 'Initial commit');
+      const first = makeCommit(cloned, committer(newState), tree, [], 'Initial commit');
       // The cloned branch tracks its remote one, and origin/HEAD names the remote's default branch.
       setGit({
         ...advance(cloned, first),
@@ -2932,25 +2939,35 @@ export function handleGit(
 
     // ── git config ────────────────────────────────────────────────────────────
     case 'config': {
-      const globalFlag = args.includes('--global');
-      const key = args.find((a) => !a.startsWith('-') && a !== sub) ?? '';
-      const value = args[args.indexOf(key) + 1] ?? '';
-      if (key === 'user.name' || key === 'user.email') {
-        return { lines: [{ text: `${key} = ${value || newState.user} (configuré)`, type: 'success' }], newState };
+      // Real git: setting prints nothing, reading prints the value (exit 1 when unset).
+      const set = newState.gitConfig ?? {};
+      const defaults: Record<string, string> = {
+        'user.name': newState.user,
+        'user.email': `${newState.user}@terminal-lab.local`,
+        'core.editor': 'nano',
+        'init.defaultBranch': 'main',
+      };
+      const words = args.slice(1).filter((a) => !['--global', '--local', '--system'].includes(a));
+      if (words.includes('--list') || words.includes('-l')) {
+        const all = { ...defaults, ...set };
+        return { lines: Object.entries(all).map(([k, v]) => ({ text: `${k}=${v}`, type: 'output' as const })), newState };
       }
-      if (key === '--list' || args.includes('--list')) {
-        return {
-          lines: [
-            { text: `user.name=${newState.user}`, type: 'output' },
-            { text: `user.email=${newState.user}@terminal-lab.local`, type: 'output' },
-            { text: 'core.editor=nano', type: 'output' },
-            { text: 'init.defaultBranch=main', type: 'output' },
-            ...(globalFlag ? [{ text: 'credential.helper=store', type: 'output' as const }] : []),
-          ],
-          newState,
-        };
+      if (words[0] === '--unset') {
+        const key = words[1];
+        if (key && !/^[A-Za-z][\w-]*\.[\w.-]+$/.test(key)) return fail(2, `error: key does not contain a section: ${key}`);
+        if (!key || !(key in set)) return { lines: [], newState, status: 5 };
+        const rest = { ...set };
+        delete rest[key];
+        return { lines: [], newState: { ...newState, gitConfig: rest } };
       }
-      return { lines: [{ text: `git config ${key || '--list'}`, type: 'info' }], newState };
+      const [key, ...valueWords] = words;
+      if (!key || key.startsWith('-')) return notSimulated(`git config ${args.slice(1).join(' ')}`.trim(), newState);
+      if (!/^[A-Za-z][\w-]*\.[\w.-]+$/.test(key)) return fail(1, `error: key does not contain a section: ${key}`);
+      if (!valueWords.length) {
+        const value = set[key] ?? defaults[key];
+        return value === undefined ? { lines: [], newState, status: 1 } : { lines: [{ text: value, type: 'output' }], newState };
+      }
+      return { lines: [], newState: { ...newState, gitConfig: { ...set, [key]: valueWords.join(' ') } } };
     }
 
     // ── git cherry-pick ─────────────────────────────────────────────────────────
@@ -3005,7 +3022,7 @@ export function handleGit(
           .filter((p) => !(p in repo.index) && p in repo.work && repo.work[p] !== result.tree[p] && !ignoredBy(repo.rules, p, false));
         const blocked = blockedBy({ local: localHit, inTheWay }, 'merge');
         if (blocked.length) return { lines: [...blocked, err('fatal: cherry-pick failed')], newState, status: 128 };
-        const commit = makeCommit(state, newState.user, result.tree, [state.refs![state.branch]], c.message, c);
+        const commit = makeCommit(state, committer(newState), result.tree, [state.refs![state.branch]], c.message, c);
         lines.push(
           ...result.lines,
           { text: `[${g.branch} ${short(commit.hash)}] ${subject(commit)}`, type: 'success' },
@@ -3069,7 +3086,7 @@ export function handleGit(
           if (Object.keys(result.conflicts).length) return notSimulated('Un conflit pendant git rebase', newState);
           // A change the upstream already has is dropped.
           if (!changes(current, result.tree).length) continue;
-          const commit = makeCommit(state, newState.user, result.tree, [state.refs![branch]], c.message, c);
+          const commit = makeCommit(state, committer(newState), result.tree, [state.refs![branch]], c.message, c);
           state = advance(state, commit);
           current = result.tree;
         }

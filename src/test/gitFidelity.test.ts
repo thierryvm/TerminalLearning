@@ -494,3 +494,31 @@ describe('gitTree', () => {
     expect(ignoredBy(rules, 'README.md', false)).toBeNull();
   });
 });
+
+// Git 2.43 (Ubuntu), 14/12/2026: `git config` sets silently and remembers.
+describe('git config remembers what the learner sets', () => {
+  it('setting prints nothing, reading prints the value, --list shows it', () => {
+    const set = run(createInitialState(), ['git config --global user.name "Votre Nom"']);
+    expect(texts(set)).toEqual([]);
+    expect(texts(run(set.newState, ['git config user.name']))).toEqual(['Votre Nom']);
+    const list = run(set.newState, ['git config --global user.email "vous@example.com"', 'git config --global core.editor "code --wait"', 'git config --list']);
+    expect(texts(list)).toEqual([
+      'user.name=Votre Nom', 'user.email=vous@example.com', 'core.editor=code --wait', 'init.defaultBranch=main',
+    ]);
+  });
+
+  it('an unset key prints nothing and exits 1; a key without section is an error', () => {
+    const unset = run(createInitialState(), ['git config core.pager']);
+    expect(texts(unset)).toEqual([]);
+    expect(unset.status).toBe(1);
+    expect(texts(run(createInitialState(), ['git config --global --unset nope']))).toEqual(['error: key does not contain a section: nope']);
+  });
+
+  it('the next commit is signed with the configured identity', () => {
+    const r = run(gitRepoEmpty.apply(createInitialState()), [
+      'git config --global user.name "Ada Lovelace"', 'git config --global user.email "ada@example.com"',
+      'git add .', 'git commit -m "feat: premier commit"', 'git log',
+    ]);
+    expect(texts(r)[1]).toBe('Author: Ada Lovelace <ada@example.com>');
+  });
+});
