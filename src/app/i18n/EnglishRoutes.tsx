@@ -8,9 +8,12 @@ import { LocaleProvider } from './locale';
  */
 export function EnglishRoutes() {
   useEffect(() => {
+    const ogLocale = document.querySelector('meta[property="og:locale"]');
     document.documentElement.lang = 'en';
+    ogLocale?.setAttribute('content', 'en_US');
     return () => {
       document.documentElement.lang = 'fr';
+      ogLocale?.setAttribute('content', 'fr_BE');
     };
   }, []);
   return (

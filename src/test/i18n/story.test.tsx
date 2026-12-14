@@ -82,7 +82,7 @@ const OTHER_SENSES: Record<string, RegExp> = {
   // « ce journal » is this journal, « journal des modifications » the changelog.
   'journal|journaux': /\b(?:journal|changelog)\b/i,
   // « le parcours » is also the course as a whole, or the route an attacker or a student takes.
-  parcours: /\b(?:course|routes?)\b/i,
+  parcours: /\b(?:the|main) course\b|\b(?:a|every) route\b/i,
   // « la sortie » of a version is its release, « l'audit de sortie » the exit audit.
   sortie: /\b(?:release|exit)\b/i,
   // « avec des droits d'administrateur »: rights.
@@ -246,7 +246,25 @@ describe('story: /story and /en/story are the same page', () => {
     const { container } = renderAt('/en/story');
     expect(container.querySelector('h1')?.textContent).toBe('Our story');
     expect(container.querySelector('[lang]')?.getAttribute('lang')).toBe('en');
-    expect(frenchLeftovers(wordsOf(container), [...KEPT_FRENCH, 'française', 'fichier', 'dossier'])).toEqual([]);
+    // File names typed in commands (`cp -r dossier backup/`) are not prose.
+    container.querySelectorAll('code').forEach((code) => code.remove());
+    expect(frenchLeftovers(wordsOf(container), [...KEPT_FRENCH, 'française'])).toEqual([]);
+  });
+
+  it('counts one archive entry in the singular in both languages', () => {
+    expect(MARKDOWN_PAGE_COPY.fr.archives(1)).toBe('Archives : 1 entrée plus ancienne');
+    expect(MARKDOWN_PAGE_COPY.en.archives(1)).toBe('Archives: 1 older entry');
+    expect(MARKDOWN_PAGE_COPY.en.archives(3)).toBe('Archives: 3 older entries');
+  });
+
+  it('is served, prerendered and listed in the sitemap', () => {
+    const { rewrites } = JSON.parse(readFileSync(resolve(ROOT, 'vercel.json'), 'utf-8')) as { rewrites: Array<{ source: string; destination: string }> };
+    const i = rewrites.findIndex((r) => r.source === '/en/story' && r.destination === '/en/story/index.html');
+    expect(i).toBeGreaterThanOrEqual(0);
+    // Before the catch-all, which would serve the home page instead.
+    expect(i).toBeLessThan(rewrites.findIndex((r) => r.destination === '/index.html'));
+    expect(readFileSync(resolve(ROOT, 'scripts/generate-sitemap.mjs'), 'utf-8')).toContain("path: '/en/story'");
+    expect(readFileSync(resolve(ROOT, 'scripts/prerender-entry.tsx'), 'utf-8')).toContain("render('/en/story'");
   });
 
   it('links each language to the other', () => {

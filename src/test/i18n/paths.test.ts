@@ -43,3 +43,26 @@ describe('links between languages', () => {
     expect(otherLanguage('/en')).toEqual({ locale: 'fr', to: '/' });
   });
 });
+
+describe('EnglishRoutes: the language of the document', () => {
+  it('stays English when the visitor goes from one English page to another', async () => {
+    const { render, cleanup, screen, fireEvent } = await import('@testing-library/react');
+    const { MemoryRouter, Routes, Route, Link } = await import('react-router');
+    const { createElement: h } = await import('react');
+    const { EnglishRoutes } = await import('../../app/i18n/EnglishRoutes');
+    render(
+      h(MemoryRouter, { initialEntries: ['/en'] },
+        h(Routes, null,
+          h(Route, { path: '/', element: h('p', null, 'accueil') }),
+          h(Route, { path: '/en', element: h(EnglishRoutes) },
+            h(Route, { index: true, element: h(Link, { to: '/en/story' }, 'story') }),
+            h(Route, { path: 'story', element: h(Link, { to: '/' }, 'french') })))),
+    );
+    expect(document.documentElement.lang).toBe('en');
+    fireEvent.click(screen.getByText('story'));
+    expect(document.documentElement.lang).toBe('en');
+    fireEvent.click(screen.getByText('french'));
+    expect(document.documentElement.lang).toBe('fr');
+    cleanup();
+  });
+});

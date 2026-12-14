@@ -46,11 +46,8 @@ function EnvIcon({ envId, size = 14 }: { envId: SelectedEnvironment; size?: numb
 
 /** Head tags of the English home page (the French ones are in index.html). */
 function EnglishHead() {
+  // The language of the document belongs to EnglishRoutes, the parent of every /en page.
   usePageSEO(PAGE_SEO.en);
-  useEffect(() => {
-    document.documentElement.lang = 'en';
-    return () => { document.documentElement.lang = 'fr'; };
-  }, []);
   return null;
 }
 
@@ -753,7 +750,7 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
               GitHub
             </a>
             <Button variant="nav-link" size="footer-link" onClick={() => navigate('/changelog')}>Changelog</Button>
-            <Button variant="nav-link" size="footer-link" onClick={() => navigate('/story')}>{t.footer.story}</Button>
+            <Button variant="nav-link" size="footer-link" onClick={() => navigate(localizePath('/story', locale))}>{t.footer.story}</Button>
             <Button variant="nav-link" size="footer-link" onClick={() => navigate(localizePath('/privacy', locale))}>{t.footer.privacy}</Button>
             <Button asChild variant="nav-link" size="footer-link">
               <Link to={t.footer.switchTo.to} hrefLang={t.footer.switchTo.lang} lang={t.footer.switchTo.lang}>{t.footer.switchTo.label}</Link>
