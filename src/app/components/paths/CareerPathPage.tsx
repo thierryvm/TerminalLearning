@@ -54,6 +54,8 @@ function PathsShell({ back, backLabel, children }: { back: string; backLabel: st
 export function CareerPathIndexContent() {
   const locale = useLocale();
   const t = PATHS_COPY[locale];
+  // Prerendered HTML has no followed path (server snapshot); the badge appears after hydration.
+  const followed = useCareerPath();
   return (
     <PathsShell back="/" backLabel={t.home}>
       <div className="flex items-center gap-3 mb-3">
@@ -73,7 +75,16 @@ export function CareerPathIndexContent() {
               to={localizePath(`/parcours/${path.slug}`, locale)}
               className="group block h-full rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--github-bg)]"
             >
-              <Card variant="tl-surface" className="h-full p-5 transition-colors group-hover:border-emerald-500/40">
+              <Card
+                variant="tl-surface"
+                className={`h-full p-5 transition-colors group-hover:border-emerald-500/40 ${followed?.slug === path.slug ? 'border-emerald-500/50' : ''}`}
+              >
+                {followed?.slug === path.slug && (
+                  <Badge variant="pill-emerald" className="mb-2">
+                    <Check size={12} aria-hidden="true" />
+                    {t.yourPath}
+                  </Badge>
+                )}
                 <h2 className="text-[var(--github-text-primary)] font-semibold mb-1">{path.title}</h2>
                 <p className="text-[var(--github-text-secondary)] text-sm leading-relaxed mb-3">{path.audience}</p>
                 <span className="inline-flex items-center gap-1.5 text-emerald-400 text-sm">
