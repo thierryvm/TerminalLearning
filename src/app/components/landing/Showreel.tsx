@@ -5,8 +5,9 @@ import {
 } from 'lucide-react';
 import { useInView } from '../../hooks/useInView';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
-import { MODULE_PREVIEWS, MODULE_ICONS, LEVEL_BADGE } from '../../data/landingContent';
-import { CAREER_PATHS } from '../../data/careerPaths';
+import { MODULE_ICONS } from '../../data/landingContent';
+import { useLocale, type Locale } from '../../i18n/locale';
+import { LANDING_COPY, getCareerPaths, getLandingContent } from '../../i18n/landing';
 import './showreel.css';
 
 /**
@@ -132,17 +133,21 @@ function SystemsScene() {
 
 // ── Scene 2 — you practise, the app checks ──────────────────────────────────
 
+// Each step's label is LANDING_COPY[locale].reel.exercise.steps[i].
 const EXERCISE = [
-  { command: 'mkdir projet', at: 300, dir: '~', step: 'Crée un dossier projet' },
-  { command: 'cd projet', at: 1350, dir: '~', step: 'Entre dans ce dossier' },
-  { command: 'touch README.md', at: 2350, dir: '~/projet', step: 'Crée un fichier README.md' },
+  { command: 'mkdir projet', at: 300, dir: '~' },
+  { command: 'cd projet', at: 1350, dir: '~' },
+  { command: 'touch README.md', at: 2350, dir: '~/projet' },
 ] as const;
 const EXERCISE_DONE = typedEnd(EXERCISE[2].command, EXERCISE[2].at) + 250;
-// The module these commands are taught in, and one more lesson done after the exercise.
-const FILES_MODULE = MODULE_PREVIEWS.find((m) => m.id === 'fichiers') ?? MODULE_PREVIEWS[0];
+// One more lesson of the module these commands are taught in is done after the exercise.
 const FILES_DONE = 2;
 
 function ExerciseScene() {
+  const locale = useLocale();
+  const t = LANDING_COPY[locale].reel;
+  const { MODULE_PREVIEWS } = getLandingContent(locale);
+  const FILES_MODULE = MODULE_PREVIEWS.find((m) => m.id === 'fichiers') ?? MODULE_PREVIEWS[0];
   return (
     <div className="h-full grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-5 content-center px-4 md:px-8">
       <Window title="terminal — bash" className="sr-in">
@@ -162,24 +167,24 @@ function ExerciseScene() {
       <div className="sr-in rounded-xl border border-[var(--github-border-primary)] bg-[var(--github-border-secondary)]/90 p-3 sm:p-4 text-left" style={v({ d: 150 })}>
         <div className="flex items-center gap-2 text-xs font-semibold text-[var(--github-text-primary)] mb-2.5">
           <ListChecks size={14} className="text-emerald-400" aria-hidden="true" />
-          Exercice : prépare ton projet
+          {t.exercise.title}
         </div>
         <ul className="space-y-1.5 mb-3">
           {EXERCISE.map((e, i) => (
-            <li key={e.step} className="flex items-center gap-2 text-[11px] sm:text-xs text-[var(--github-text-secondary)]">
+            <li key={e.command} className="flex items-center gap-2 text-[11px] sm:text-xs text-[var(--github-text-secondary)]">
               <span className="relative w-4 h-4 shrink-0 rounded-full border border-[var(--github-border-primary)]">
                 <span className="sr-pop absolute inset-0 grid place-items-center rounded-full bg-emerald-500 text-[var(--github-bg)]" style={v({ d: typedEnd(e.command, e.at) + 120 })}>
                   <Check size={10} strokeWidth={3} aria-hidden="true" />
                 </span>
               </span>
-              <span>{i + 1}. {e.step}</span>
+              <span>{i + 1}. {t.exercise.steps[i]}</span>
             </li>
           ))}
         </ul>
         <div className="sr-pop relative overflow-hidden rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 flex items-center gap-2" style={v({ d: EXERCISE_DONE + 100 })}>
           <span className="sr-sheen pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-emerald-300/25 to-transparent" style={v({ d: EXERCISE_DONE + 300 })} />
           <CheckCircle2 size={15} className="text-emerald-400 shrink-0" aria-hidden="true" />
-          <span className="text-xs font-semibold text-emerald-300">Exercice réussi</span>
+          <span className="text-xs font-semibold text-emerald-300">{t.exercise.done}</span>
         </div>
         <div className="mt-3">
           <div className="flex justify-between text-[10px] sm:text-[11px] font-mono text-[var(--github-text-secondary)] mb-1">
@@ -200,6 +205,9 @@ function ExerciseScene() {
 const LEVELS = [1, 2, 3, 4, 5] as const;
 
 function PathScene() {
+  const locale = useLocale();
+  const t = LANDING_COPY[locale].reel;
+  const { MODULE_PREVIEWS, LEVEL_BADGE } = getLandingContent(locale);
   let order = 0;
   const DONE = 3; // modules shown as finished in the demo
   const doneAt = 220 + MODULE_PREVIEWS.length * 140 + 200;
@@ -247,7 +255,7 @@ function PathScene() {
           <div className="sr-grow-x h-full rounded-full bg-gradient-to-r from-emerald-500 to-blue-400" style={{ ...v({ d: doneAt + 400 }), width: `${Math.round((DONE / MODULE_PREVIEWS.length) * 100)}%` }} />
         </div>
         <span className="text-[10px] sm:text-[11px] font-mono text-[var(--github-text-secondary)] whitespace-nowrap">
-          {DONE} / {MODULE_PREVIEWS.length} modules · sauvegardé
+          {t.saved(DONE, MODULE_PREVIEWS.length)}
         </span>
       </div>
     </div>
@@ -256,11 +264,14 @@ function PathScene() {
 
 // ── Scene 4 — a path for your job ───────────────────────────────────────────
 
-// The demo picks one path; it comes first so a narrow screen still shows it.
-const DEMO_PATH = CAREER_PATHS.find((p) => p.slug === 'cybersecurite') ?? CAREER_PATHS[0];
-const PATH_CHIPS = [DEMO_PATH, ...CAREER_PATHS.filter((p) => p !== DEMO_PATH)];
-
 function CareerScene() {
+  const locale = useLocale();
+  const t = LANDING_COPY[locale].reel;
+  const { MODULE_PREVIEWS } = getLandingContent(locale);
+  const CAREER_PATHS = getCareerPaths(locale);
+  // The demo picks one path; it comes first so a narrow screen still shows it.
+  const DEMO_PATH = CAREER_PATHS.find((p) => p.slug === 'cybersecurite') ?? CAREER_PATHS[0];
+  const PATH_CHIPS = [DEMO_PATH, ...CAREER_PATHS.filter((p) => p !== DEMO_PATH)];
   const pickAt = 250 + PATH_CHIPS.length * 110 + 250;
   const stepsAt = pickAt + 500;
   const missionAt = stepsAt + DEMO_PATH.steps.length * 220 + 200;
@@ -287,7 +298,7 @@ function CareerScene() {
       <div className="sr-in rounded-xl border border-[var(--github-border-primary)] bg-[var(--github-bg)]/90 p-3 sm:p-4 shadow-2xl shadow-black/40" style={v({ d: pickAt + 150 })}>
         <div className="flex items-center gap-2 text-xs font-semibold text-[var(--github-text-primary)] mb-2.5">
           <Briefcase size={14} className="text-emerald-400" aria-hidden="true" />
-          Parcours · {DEMO_PATH.title}
+          {t.career.path} · {DEMO_PATH.title}
         </div>
         <ol className="space-y-1.5">
           {DEMO_PATH.steps.map((step, i) => {
@@ -305,8 +316,8 @@ function CareerScene() {
         </ol>
         <div className="sr-in mt-3 flex items-center gap-2 rounded-lg border border-amber-500/25 bg-amber-500/5 px-2.5 py-1.5 text-[10px] sm:text-[11px]" style={v({ d: missionAt })}>
           <Flag size={12} className="text-amber-400 shrink-0" aria-hidden="true" />
-          <span className="truncate text-[var(--github-text-primary)]">Mission : {DEMO_PATH.mission.title}</span>
-          <span className="ml-auto shrink-0 text-amber-300/90">en préparation</span>
+          <span className="truncate text-[var(--github-text-primary)]">{t.career.mission}{locale === 'fr' ? ' : ' : ': '}{DEMO_PATH.mission.title}</span>
+          <span className="ml-auto shrink-0 text-amber-300/90">{t.career.soon}</span>
         </div>
       </div>
     </div>
@@ -316,6 +327,7 @@ function CareerScene() {
 // ── Scene 5 — an AI tutor that puts you on the track ────────────────────────
 
 function TutorScene() {
+  const t = LANDING_COPY[useLocale()].reel.tutor;
   const cmd = 'cat secret.txt';
   const errAt = typedEnd(cmd, 300) + 150;
   const askAt = errAt + 500;
@@ -333,14 +345,14 @@ function TutorScene() {
 
       <div className="sr-in rounded-xl border border-violet-500/30 bg-violet-500/5 p-3" style={v({ d: askAt - 150 })}>
         <div className="flex items-center gap-2 text-[11px] font-semibold text-violet-300 mb-2">
-          <Bot size={14} aria-hidden="true" /> Tuteur IA
+          <Bot size={14} aria-hidden="true" /> {t.name}
           <span className="ml-auto inline-flex items-center gap-1 font-normal text-[10px] text-[var(--github-text-secondary)]">
-            <KeyRound size={11} aria-hidden="true" /> optionnel · ta propre clé
+            <KeyRound size={11} aria-hidden="true" /> {t.key}
           </span>
         </div>
         <div className="space-y-2">
           <div className="sr-in ml-auto w-fit max-w-[85%] rounded-lg rounded-br-sm bg-[var(--github-border-secondary)] border border-[var(--github-border-primary)] px-2.5 py-1.5 text-[11px] sm:text-xs text-[var(--github-text-primary)]" style={v({ d: askAt })}>
-            Pourquoi ça me refuse l'accès ?
+            {t.question}
           </div>
           {/* The dots sit where the answer will appear, so nothing shifts when it does. */}
           <div className="relative">
@@ -352,8 +364,8 @@ function TutorScene() {
             </span>
           </div>
           <div className="sr-in w-fit max-w-[92%] rounded-lg rounded-bl-sm bg-violet-500/10 border border-violet-500/25 px-2.5 py-1.5 text-[11px] sm:text-xs leading-relaxed text-[var(--github-text-primary)]" style={v({ d: answerAt })}>
-            Le système t'interdit de lire ce fichier. Regarde ses droits avec{' '}
-            <code className="font-mono text-violet-300">ls -l secret.txt</code> : que vois-tu au début de la ligne ?
+            {t.answerStart}{' '}
+            <code className="font-mono text-violet-300">ls -l secret.txt</code>{t.answerEnd}
           </div>
           </div>
         </div>
@@ -375,6 +387,7 @@ const CLASS_SIZE = 24;
 const DEMO_CODE = '3f9a1c07be42';
 
 function ClassScene() {
+  const t = LANDING_COPY[useLocale()].reel.classroom;
   const codeAt = 700;
   const copiedAt = typedEnd(DEMO_CODE, codeAt) + 250;
   const joinAt = copiedAt + 400;
@@ -382,17 +395,17 @@ function ClassScene() {
     <div className="h-full flex items-center justify-center px-4 md:px-10">
       <div className="sr-in w-full max-w-lg rounded-xl border border-blue-500/25 bg-[var(--github-bg)]/90 p-4 text-left shadow-2xl shadow-black/40">
         <div className="flex items-center gap-2 text-[11px] text-blue-300 font-semibold mb-3">
-          <Users size={14} aria-hidden="true" /> Espace enseignant
+          <Users size={14} aria-hidden="true" /> {t.space}
         </div>
-        <div className="sr-in text-sm font-semibold text-[var(--github-text-primary)]" style={v({ d: 250 })}>Initiation au terminal · 5e B</div>
+        <div className="sr-in text-sm font-semibold text-[var(--github-text-primary)]" style={v({ d: 250 })}>{t.name}</div>
         <div className="sr-in mt-3 flex items-center gap-2" style={v({ d: 450 })}>
-          <span className="text-[11px] text-[var(--github-text-secondary)] shrink-0">Code d'invitation</span>
+          <span className="text-[11px] text-[var(--github-text-secondary)] shrink-0">{t.code}</span>
           <span className="relative flex-1 min-w-0 rounded-md border border-[var(--github-border-primary)] bg-[var(--github-border-secondary)] px-2 py-1 font-mono text-xs text-blue-300 tracking-wider">
             <Typed text={DEMO_CODE} at={codeAt} />
           </span>
           <span className="relative shrink-0 grid place-items-center w-7 h-7 rounded-md border border-[var(--github-border-primary)] text-[var(--github-text-secondary)]">
             <Copy size={12} aria-hidden="true" />
-            <span className="sr-toast absolute right-full mr-1.5 top-1 rounded bg-emerald-500 px-1.5 py-0.5 text-[10px] font-semibold text-[var(--github-bg)]" style={v({ d: copiedAt })}>Copié</span>
+            <span className="sr-toast absolute right-full mr-1.5 top-1 rounded bg-emerald-500 px-1.5 py-0.5 text-[10px] font-semibold text-[var(--github-bg)]" style={v({ d: copiedAt })}>{t.copied}</span>
           </span>
         </div>
 
@@ -411,13 +424,13 @@ function ClassScene() {
             <div className="text-xl sm:text-2xl font-bold font-mono text-[var(--github-text-primary)]">
               <span className="sr-counter" style={v({ to: CLASS_SIZE, d: joinAt })} />
             </div>
-            <div className="text-[10px] text-[var(--github-text-secondary)]">élèves inscrits</div>
+            <div className="text-[10px] text-[var(--github-text-secondary)]">{t.enrolled}</div>
           </div>
         </div>
 
         <div className="sr-in mt-4 flex items-center gap-2 text-[10px] sm:text-[11px] text-[var(--github-text-secondary)]" style={v({ d: joinAt + 1900 })}>
           <ShieldCheck size={13} className="text-emerald-400 shrink-0" aria-hidden="true" />
-          Chaque établissement ne voit que ses propres classes.
+          {t.isolation}
         </div>
       </div>
     </div>
@@ -426,38 +439,30 @@ function ClassScene() {
 
 // ── Scenes ──────────────────────────────────────────────────────────────────
 
-export const SCENES = [
-  {
-    id: 'systemes', short: 'Systèmes', icon: Monitor, Scene: SystemsScene, ms: 3 * SLOT_MS + 1800,
-    title: 'Une leçon, trois systèmes',
-    caption: 'Linux, macOS ou Windows : chaque leçon te montre les commandes et les réponses de ton propre système.',
-  },
-  {
-    id: 'exercices', ms: SCENE_MS, short: 'Exercices', icon: ListChecks, Scene: ExerciseScene,
-    title: 'Tu pratiques, l\'app vérifie',
-    caption: 'Tu tapes de vraies commandes dans un terminal simulé, et l\'exercice vérifie ce que tu as réellement fait.',
-  },
-  {
-    id: 'progression', ms: SCENE_MS, short: 'Niveaux', icon: Route, Scene: PathScene,
-    title: `${MODULE_PREVIEWS.length} modules, cinq niveaux`,
-    caption: 'De la navigation à Git et à l\'IA, à ton rythme. Ta progression est sauvegardée, même sans compte.',
-  },
-  {
-    id: 'parcours', ms: SCENE_MS, short: 'Parcours', icon: Briefcase, Scene: CareerScene,
-    title: 'Un parcours pour ton métier',
-    caption: `${CAREER_PATHS.length} parcours, du développement au support informatique : chacun te dit quels modules suivre, dans quel ordre, et pourquoi.`,
-  },
-  {
-    id: 'tuteur', ms: SCENE_MS, short: 'Tuteur IA', icon: Bot, Scene: TutorScene,
-    title: 'Un tuteur qui te met sur la piste',
-    caption: 'Bloqué ? Le tuteur IA, optionnel et branché sur ta propre clé, t\'aide à comprendre plutôt qu\'à recopier.',
-  },
-  {
-    id: 'classe', ms: SCENE_MS, short: 'Classe', icon: Users, Scene: ClassScene,
-    title: 'Une classe en deux minutes',
-    caption: 'L\'enseignant crée une classe et partage son code d\'invitation ; les élèves la rejoignent avec leur compte.',
-  },
-] as const;
+type SceneId = keyof typeof LANDING_COPY.fr.reel.scenes;
+
+/** A scene's tab label, title and caption in the given language. */
+function sceneText(locale: Locale, id: SceneId): { short: string; title: string; caption: string } {
+  const { short, title, caption } = LANDING_COPY[locale].reel.scenes[id];
+  const { MODULE_PREVIEWS } = getLandingContent(locale);
+  return {
+    short,
+    title: typeof title === 'function' ? title(MODULE_PREVIEWS.length) : title,
+    caption: typeof caption === 'function' ? caption(getCareerPaths(locale).length) : caption,
+  };
+}
+
+const SCENE_LIST = [
+  { id: 'systemes', icon: Monitor, Scene: SystemsScene, ms: 3 * SLOT_MS + 1800 },
+  { id: 'exercices', ms: SCENE_MS, icon: ListChecks, Scene: ExerciseScene },
+  { id: 'progression', ms: SCENE_MS, icon: Route, Scene: PathScene },
+  { id: 'parcours', ms: SCENE_MS, icon: Briefcase, Scene: CareerScene },
+  { id: 'tuteur', ms: SCENE_MS, icon: Bot, Scene: TutorScene },
+  { id: 'classe', ms: SCENE_MS, icon: Users, Scene: ClassScene },
+] as const satisfies readonly { id: SceneId; ms: number; icon: unknown; Scene: unknown }[];
+
+/** The scenes, with their French text (the component reads the text of the page's language). */
+export const SCENES = SCENE_LIST.map((scene) => ({ ...scene, ...sceneText('fr', scene.id) }));
 
 // ── Component ───────────────────────────────────────────────────────────────
 
@@ -471,6 +476,8 @@ function isKeyboardFocus(el: Element): boolean {
 }
 
 export function Showreel() {
+  const locale = useLocale();
+  const t = LANDING_COPY[locale].reel;
   const reduced = useReducedMotion();
   const [stageRef, inView] = useInView<HTMLDivElement>({ once: false, threshold: 0.35 });
   const [index, setIndex] = useState(0);
@@ -504,7 +511,7 @@ export function Showreel() {
     }
   };
 
-  const active = SCENES[index];
+  const active = { ...SCENES[index], ...sceneText(locale, SCENES[index].id) };
   const ActiveScene = active.Scene;
 
   return (
@@ -512,7 +519,7 @@ export function Showreel() {
       {/* ── Tabs ─────────────────────────────────────────────────────── */}
       <div
         role="tablist"
-        aria-label="Fonctionnalités de Terminal Learning"
+        aria-label={t.tabsAria}
         className="order-2 lg:order-1 grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-1 gap-1.5 lg:gap-2 lg:content-center"
         // Keyboard focus only (a mouse click also focuses the tab, and must not stop the tour).
         onFocus={(e) => { if (isKeyboardFocus(e.target)) setTabFocused(true); }}
@@ -521,6 +528,7 @@ export function Showreel() {
         {SCENES.map((s, i) => {
           const Icon = s.icon;
           const selected = i === index;
+          const text = sceneText(locale, s.id);
           return (
             <button
               key={s.id}
@@ -541,9 +549,9 @@ export function Showreel() {
             >
               <Icon size={16} className={`shrink-0 lg:mt-0.5 ${selected ? 'text-emerald-400' : 'text-[var(--github-text-secondary)] group-hover:text-[var(--github-text-primary)]'}`} aria-hidden="true" />
               <span className="min-w-0">
-                <span className={`block text-[11px] lg:hidden text-center leading-tight ${selected ? 'text-emerald-300' : 'text-[var(--github-text-secondary)]'}`}>{s.short}</span>
-                <span className={`hidden lg:block text-sm font-medium ${selected ? 'text-[var(--github-text-primary)]' : 'text-[var(--github-text-secondary)]'}`}>{s.title}</span>
-                {selected && <span className="hidden lg:block mt-1 text-xs leading-relaxed text-[var(--github-text-secondary)]">{s.caption}</span>}
+                <span className={`block text-[11px] lg:hidden text-center leading-tight ${selected ? 'text-emerald-300' : 'text-[var(--github-text-secondary)]'}`}>{text.short}</span>
+                <span className={`hidden lg:block text-sm font-medium ${selected ? 'text-[var(--github-text-primary)]' : 'text-[var(--github-text-secondary)]'}`}>{text.title}</span>
+                {selected && <span className="hidden lg:block mt-1 text-xs leading-relaxed text-[var(--github-text-secondary)]">{text.caption}</span>}
               </span>
               {selected && !reduced && (
                 <span className="absolute inset-x-0 bottom-0 h-0.5 bg-emerald-500/15" aria-hidden="true">
@@ -592,7 +600,7 @@ export function Showreel() {
             <button
               type="button"
               onClick={() => setUserPaused((p) => !p)}
-              aria-label={userPaused ? 'Relancer la présentation animée' : 'Mettre en pause la présentation animée'}
+              aria-label={userPaused ? t.play : t.pause}
               className="absolute top-2 right-2 z-10 grid place-items-center w-11 h-11 rounded-full border border-[var(--github-border-primary)] bg-[var(--github-bg)]/80 text-[var(--github-text-secondary)] hover:text-[var(--github-text-primary)] backdrop-blur focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
             >
               {userPaused ? <Play size={15} aria-hidden="true" /> : <Pause size={15} aria-hidden="true" />}

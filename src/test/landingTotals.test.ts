@@ -1,3 +1,4 @@
+import { LANDING_COPY } from '../app/i18n/landing';
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -116,11 +117,13 @@ describe('landingContent — the commands the hero promises exist', () => {
   }
 
   it('the module section names as many levels as the modules use', () => {
-    const landing = readFileSync(resolve(process.cwd(), 'src/app/components/Landing.tsx'), 'utf-8');
-    const words = ['zéro', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept'];
-    const said = landing.match(/— (\p{L}+) niveaux/u);
-    expect(said, 'the "N niveaux" subtitle was not found in Landing.tsx').not.toBeNull();
-    expect(words.indexOf(said![1])).toBe(Math.max(...MODULE_PREVIEWS.map((m) => m.level ?? 1)));
+    const levels = Math.max(...MODULE_PREVIEWS.map((m) => m.level ?? 1));
+    const fr = LANDING_COPY.fr.modules.lead.match(/— (\p{L}+) niveaux/u);
+    expect(fr, 'the "N niveaux" subtitle was not found in the French copy').not.toBeNull();
+    expect(['zéro', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept'].indexOf(fr![1])).toBe(levels);
+    const en = LANDING_COPY.en.modules.lead.match(/— (\p{L}+) levels/u);
+    expect(en, 'the "N levels" subtitle was not found in the English copy').not.toBeNull();
+    expect(['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven'].indexOf(en![1])).toBe(levels);
   });
 
   it('the roadmap counts the modules there are', () => {
