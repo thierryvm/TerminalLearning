@@ -5,6 +5,18 @@
 
 ---
 
+## 🛡️ 14 décembre 2026 — Le formulaire de support ne peut plus servir à inonder une boîte mail
+
+*Sécurité · support · audit*
+
+**Le défi :** un audit complet du projet a montré qu'un utilisateur connecté pouvait fixer lui-même la date de création de son signalement. Comme l'e-mail de notification n'est envoyé que pour un signalement récent, une date dans le futur le rendait « récent » pour toujours, et la notification pouvait être rejouée à volonté.
+
+**La décision :** la date, le statut et les champs de suivi d'un signalement sont maintenant imposés par la base de données, quoi qu'envoie le navigateur. Chaque signalement ne peut déclencher qu'un seul e-mail, réservé dans la base avant l'envoi. Des plafonds s'ajoutent : 30 signalements et 5 e-mails par heure et par compte, 50 e-mails par heure au total.
+
+**L'impact :** un e-mail par signalement, jamais plus. Les signalements au-delà d'un plafond restent visibles dans le panneau d'administration : aucun n'est perdu.
+
+---
+
 ## 🤖 14 décembre 2026 — `ai-help careers` parle les sept métiers
 
 *Module IA · parcours par métier*

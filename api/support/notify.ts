@@ -19,8 +19,12 @@
  *   access token is forwarded to PostgREST; the row comes back only if the
  *   caller owns it (policy "user select own") or is super_admin. No service-role
  *   key, no client-supplied ticket content trusted for the email body.
- * - Freshness guard: only tickets created in the last 2 minutes notify, so an
- *   owner cannot replay the endpoint to spam emails for old tickets.
+ * - One email per ticket: the notification is claimed atomically in the DB
+ *   (RPC `claim_support_ticket_notification`, migration 037) before any email
+ *   is sent. A replay, an old ticket, or a user over the hourly quota gets no
+ *   email. `created_at` is server-set by a trigger, so it cannot be forged.
+ * - Freshness guard (defense in depth): tickets older than the window, or
+ *   dated in the future, never notify.
  * - Per-IP sliding-window rate limit (shared module), tighter than the default.
  * - The description is HTML-escaped before going into the email body (the
  *   recipient is the admin, but defense-in-depth against HTML/markup injection).
@@ -48,6 +52,14 @@ const MAX_BODY_BYTES = 1024;
 // so the email-amplification window (re-notifying the same fresh ticket) stays
 // small; the client fires this immediately after the INSERT (security M2).
 const FRESHNESS_WINDOW_MS = 60_000;
+
+// Tolerated clock skew between this Edge function and the database. A ticket
+// dated further in the future than this is forged or corrupt: never notify.
+const FUTURE_SKEW_MS = 5_000;
+
+// Upper bound for each outbound call (Supabase lookup, claim RPC, Resend). A
+// slow upstream must not keep the Edge function hanging (route-attack M1).
+const UPSTREAM_TIMEOUT_MS = 5_000;
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -183,6 +195,7 @@ export default async function handler(req: Request): Promise<Response> {
       `?id=eq.${encodeURIComponent(ticketId)}` +
       `&select=id,type,description,screenshot_url,created_at`;
     const lookup = await fetch(restUrl, {
+      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
       headers: {
         apikey: anonKey,
         Authorization: `Bearer ${token}`,
@@ -211,7 +224,8 @@ export default async function handler(req: Request): Promise<Response> {
   // Anti-replay: only fresh tickets notify. Silently accept stale calls so an
   // owner cannot probe timing, and never email for an old ticket.
   const createdMs = Date.parse(row.created_at);
-  if (!Number.isFinite(createdMs) || now - createdMs > FRESHNESS_WINDOW_MS) {
+  const ageMs = now - createdMs;
+  if (!Number.isFinite(createdMs) || ageMs > FRESHNESS_WINDOW_MS || ageMs < -FUTURE_SKEW_MS) {
     return json(200, { ok: true, skipped: 'stale' });
   }
 
@@ -222,10 +236,42 @@ export default async function handler(req: Request): Promise<Response> {
     return json(200, { ok: true, skipped: 'email_not_configured' });
   }
 
+  // Claim the notification atomically (migration 037): the RPC returns true at
+  // most once per ticket, only for its owner, and only under the per-user
+  // hourly quota. Fail closed: no successful claim, no email. Claiming before
+  // sending means a Resend failure loses that email, which is acceptable: the
+  // admin dashboard is the source of truth, the email is a nudge.
+  // One generic `not_sent` for every refusal: the reason (replay, quota, RPC
+  // down) stays in the server log, the client learns nothing about it.
+  try {
+    const claim = await fetch(`${supabaseUrl}/rest/v1/rpc/claim_support_ticket_notification`, {
+      method: 'POST',
+      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+      headers: {
+        apikey: anonKey,
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({ p_ticket_id: row.id }),
+    });
+    if (!claim.ok) {
+      console.error(`[support-notify] claim failed: ${claim.status}`);
+      return json(200, { ok: true, skipped: 'not_sent' });
+    }
+    if ((await claim.json()) !== true) {
+      return json(200, { ok: true, skipped: 'not_sent' });
+    }
+  } catch (err) {
+    console.error(`[support-notify] claim error: ${err instanceof Error ? err.message : 'unknown'}`);
+    return json(200, { ok: true, skipped: 'not_sent' });
+  }
+
   const { subject, html } = buildEmail(row);
   try {
     const sent = await fetch('https://api.resend.com/emails', {
       method: 'POST',
+      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${resendKey}`,
