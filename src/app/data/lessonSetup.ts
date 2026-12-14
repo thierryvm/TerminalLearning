@@ -306,3 +306,20 @@ export const sshDirectory: LessonSetup = {
   }),
   note: 'Un dossier ~/.ssh (simulé) contient une paire de clés.',
 };
+
+/**
+ * The same `~/.ssh`, with the classic mistake: the private key is readable by
+ * everyone (`-rw-r--r--`). A real `ssh` refuses such a key ("UNPROTECTED
+ * PRIVATE KEY FILE"); the exercise is to spot it and close it.
+ */
+export const sshDirectoryOpenKey: LessonSetup = {
+  apply: (s) => {
+    const base = sshDirectory.apply(s);
+    return {
+      ...base,
+      root: withNode(base.root, ['home', 'user', '.ssh', 'id_ed25519'],
+        file('(clé privée simulée — une vraie clé ne se partage et ne s\'affiche jamais)', '-rw-r--r--')),
+    };
+  },
+  note: 'Un dossier ~/.ssh (simulé) contient une paire de clés. La clé privée y est lisible par tout le monde.',
+};
