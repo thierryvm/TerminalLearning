@@ -305,6 +305,7 @@ export interface Database {
           created_at: string;
           resolved_at: string | null;
           resolved_by: string | null;
+          notified_at: string | null;
         };
         Insert: {
           id?: string;
@@ -350,6 +351,10 @@ export interface Database {
       get_my_institution_id: {
         Args: Record<PropertyKey, never>;
         Returns: string;
+      };
+      claim_support_ticket_notification: {
+        Args: { p_ticket_id: string };
+        Returns: boolean;
       };
       is_teacher_of_class: {
         Args: { p_class_id: string };

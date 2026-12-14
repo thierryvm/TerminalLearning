@@ -3461,12 +3461,13 @@ export const curriculum: Module[] = [
       {
         id: 'ia-dev-metiers',
         title: "L'IA par parcours métier",
-        description: "Applications concrètes selon votre rôle : DevOps, fullstack, sysadmin, enseignant, étudiant",
+        description: "Applications concrètes selon votre métier : développeur, DevOps, data, cybersécurité, support, créatifs, enseignants",
         blocks: [
           { type: 'text', content: "L'IA n'est pas utilisée de la même façon selon le métier. Un DevOps l'utilise pour de l'infrastructure as code. Un enseignant pour générer des exercices. Un développeur fullstack pour accélérer les PR. Voici les cas d'usage concrets par rôle." },
           { type: 'code', content: '# DevOps / SRE\nclaude "Génère un Dockerfile optimisé pour Node.js 20 + non-root user"\ncat alert.log | claude "Identifie la cause racine et propose un runbook"\nclaude "Écris un script bash pour nettoyer les images Docker orphelines"\nclaude "Identifie les vulnérabilités dans ce workflow GitHub Actions"', label: "DevOps — cas d'usage", contentByEnv: { windows: '# DevOps / SRE — PowerShell\nclaude "Génère un Dockerfile optimisé pour Node.js 20"\nGet-Content alert.log | claude "Identifie la cause racine"\nclaude "Écris un script PowerShell pour nettoyer les images Docker"' } },
           { type: 'code', content: '# Développeur Fullstack\nclaude "Génère l\'endpoint REST POST /users avec validation Zod,\ngestion d\'erreur et tests Vitest"\ngit diff main...feature/auth | claude "Revue de code + sécurité"\n\n# Enseignant / Formateur\nclaude "Crée 5 exercices progressifs sur grep pour débutants Linux,\navec corrigés et erreurs fréquentes"\n\n# Étudiant en reconversion\n# Demandez l\'explication du POURQUOI, pas juste la solution', label: 'Fullstack + Enseignant + Étudiant' },
           { type: 'info', content: "Pour les étudiants en reconversion : demandez à l'IA d'expliquer pourquoi une solution est préférable à une autre. C'est la différence entre apprendre et copier." },
+          { type: 'tip', content: "Data, cybersécurité défensive, support informatique, créatifs : `ai-help careers` couvre aussi ces métiers. Et chaque métier a son parcours dans Terminal Learning, sur la page Parcours (lien en bas de l'accueil) : l'ordre des modules qui comptent pour lui, avec un lien direct vers chaque leçon clé." },
         ],
         exercise: {
           instruction: "Explorez les parcours métier avec `ai-help careers`",

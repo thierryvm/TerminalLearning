@@ -17,6 +17,30 @@
 
 ---
 
+## 🛡️ 14 décembre 2026 — Le formulaire de support ne peut plus servir à inonder une boîte mail
+
+*Sécurité · support · audit*
+
+**Le défi :** un audit complet du projet a montré qu'un utilisateur connecté pouvait fixer lui-même la date de création de son signalement. Comme l'e-mail de notification n'est envoyé que pour un signalement récent, une date dans le futur le rendait « récent » pour toujours, et la notification pouvait être rejouée à volonté.
+
+**La décision :** la date, le statut et les champs de suivi d'un signalement sont maintenant imposés par la base de données, quoi qu'envoie le navigateur. Chaque signalement ne peut déclencher qu'un seul e-mail, réservé dans la base avant l'envoi. Des plafonds s'ajoutent : 30 signalements et 5 e-mails par heure et par compte, 50 e-mails par heure au total.
+
+**L'impact :** un e-mail par signalement, jamais plus. Les signalements au-delà d'un plafond restent visibles dans le panneau d'administration : aucun n'est perdu.
+
+---
+
+## 🤖 14 décembre 2026 — `ai-help careers` parle les sept métiers
+
+*Module IA · parcours par métier*
+
+**Le défi :** la leçon « L'IA par parcours métier » et la commande `ai-help careers` ne citaient que quatre profils (DevOps, fullstack, enseignant, étudiant). Les parcours data, cybersécurité défensive, support informatique et créatifs n'y apparaissaient pas.
+
+**La décision :** `ai-help careers` couvre maintenant les sept parcours, avec deux usages concrets de l'IA chacun et la précaution qui va avec (relire, tester sur une copie, masquer les données sensibles). La leçon renvoie vers la page Parcours. Un test casse si un parcours est ajouté sans sa section dans `ai-help careers`.
+
+**L'impact :** la théorie du module IA et les parcours métier disent la même chose.
+
+---
+
 ## 👩‍🏫 14 décembre 2026 — Un enseignant voit enfin le travail de sa classe
 
 *Espace enseignement · suivi de classe · export CSV · sécurité des données*

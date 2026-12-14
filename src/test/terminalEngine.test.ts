@@ -2795,6 +2795,23 @@ describe('ai-help', () => {
     expect(r.lines.some((l) => l.text.includes('DEVOPS') || l.text.includes('DevOps'))).toBe(true);
   });
 
+  it('ai-help careers covers the seven career paths and points to /parcours', () => {
+    const text = processCommand(makeState(), 'ai-help careers').lines.map((l) => l.text).join('\n');
+    for (const header of [
+      'DÉVELOPPEUR·SE', 'ADMIN SYSTÈME ET DEVOPS', 'DATA ET SCIENCES', 'CYBERSÉCURITÉ (DÉFENSIVE)',
+      'SUPPORT INFORMATIQUE', 'CRÉATIFS ET BUREAUTIQUE', 'ENSEIGNANTS ET ÉTUDIANTS',
+    ]) {
+      expect(text).toContain(header);
+    }
+    expect(text).toContain('/parcours');
+  });
+
+  it('ai-help careers keeps every line inside the box', () => {
+    const lines = processCommand(makeState(), 'ai-help careers').lines;
+    const width = lines[0].text.length;
+    for (const l of lines) expect(l.text.length).toBe(width);
+  });
+
   it('ai-help senior shows senior mindset', () => {
     const r = processCommand(makeState(), 'ai-help senior');
     expect(r.lines.some((l) => l.text.includes('amplifie') || l.text.includes('JUNIOR'))).toBe(true);
