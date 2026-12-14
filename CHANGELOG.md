@@ -29,6 +29,18 @@
 
 ---
 
+## 🎬 14 décembre 2026 — L'accueil montre l'application en action
+
+*Accueil · motion design · accessibilité*
+
+**Le défi :** l'accueil décrivait l'application, sans la montrer. Un visiteur devait commencer une leçon pour voir le terminal à l'œuvre, et il ignorait tout des parcours, du tuteur et de l'espace classe.
+
+**La décision :** une bande-démo animée, « En action », sous les chiffres de l'accueil. Six scènes : la même leçon sous Linux, macOS et Windows ; un exercice validé ; les 11 modules sur cinq niveaux ; un parcours métier ; le tuteur IA ; une classe qui se remplit grâce à son code d'invitation. Tout est animé en CSS, sans vidéo ni bibliothèque, et chargé après le haut de la page. Le visiteur peut mettre en pause et naviguer au clavier. Avec le mouvement réduit, chaque scène reste fixe sur son image finale. Les sorties du terminal sont celles d'un vrai shell, et les scènes ne montrent que ce qui existe déjà. Au passage, un défaut d'accessibilité a été corrigé : avec le mouvement réduit, les animations en boucle clignotaient au lieu de s'arrêter. Elles s'arrêtent maintenant.
+
+**L'impact :** environ 7 Ko chargés à la demande. Le score Lighthouse ne change pas et la mise en page ne bouge pas (CLS 0). 13 nouveaux tests.
+
+---
+
 ## 🛡️ 14 décembre 2026 — Le formulaire de support ne peut plus servir à inonder une boîte mail
 
 *Sécurité · support · audit*

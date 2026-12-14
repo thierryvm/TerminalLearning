@@ -213,13 +213,3 @@
   animation: sr-toast 1.5s ease-out both;
   animation-delay: var(--d, 0ms);
 }
-
-/* ── Faint grid behind the stage, fading towards the edges ──────────────── */
-
-.sr-grid {
-  background-image:
-    linear-gradient(to right, color-mix(in srgb, var(--github-border-primary) 45%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in srgb, var(--github-border-primary) 45%, transparent) 1px, transparent 1px);
-  background-size: 28px 28px;
-  mask-image: radial-gradient(ellipse at center, black 25%, transparent 75%);
-}

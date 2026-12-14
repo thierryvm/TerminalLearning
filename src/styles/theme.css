@@ -195,20 +195,6 @@
   animation: fade-in 0.4s ease-out both;
 }
 
-/* ── Hero backdrop: a faint grid and two slow lights (CSS only, behind the LCP text) ── */
-@keyframes hero-drift {
-  0%, 100% { transform: translate(-6%, -3%) scale(1); }
-  50%      { transform: translate(6%, 3%) scale(1.1); }
-}
-.hero-aurora { animation: hero-drift 18s ease-in-out infinite; will-change: transform; }
-.hero-grid {
-  background-image:
-    linear-gradient(to right, color-mix(in srgb, var(--github-border-primary) 40%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in srgb, var(--github-border-primary) 40%, transparent) 1px, transparent 1px);
-  background-size: 40px 40px;
-  mask-image: radial-gradient(ellipse 60% 50% at 50% 35%, black 20%, transparent 80%);
-}
-
 /* ── 2026 a11y — respect prefers-reduced-motion (WCAG 2.2 AA) ──────────── */
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-in,
