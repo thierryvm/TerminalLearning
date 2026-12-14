@@ -17,7 +17,8 @@
  * surfaces a discreet "Copie impossible" without throwing.
  */
 import { useEffect, useState } from 'react';
-import { Check, Copy, Users } from 'lucide-react';
+import { BarChart3, Check, Copy, Users } from 'lucide-react';
+import { Link } from 'react-router';
 
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
@@ -131,20 +132,28 @@ export function ClassCard({ data }: ClassCardProps) {
         </p>
       </div>
 
-      <Button
-        type="button"
-        variant={copyState === 'copied' ? 'emerald-soft' : 'ghost-gh'}
-        className="min-h-11 gap-2 self-start"
-        onClick={handleCopy}
-        aria-live="polite"
-      >
-        {copyState === 'copied' ? (
-          <Check size={14} aria-hidden="true" />
-        ) : (
-          <Copy size={14} aria-hidden="true" />
-        )}
-        {buttonLabel}
-      </Button>
+      <div className="flex flex-wrap gap-2">
+        <Button asChild variant="emerald-soft" className="min-h-11 gap-2">
+          <Link to={`/app/teacher/classes/${data.id}`} aria-label={`Voir la progression de la classe ${data.name}`}>
+            <BarChart3 size={14} aria-hidden="true" />
+            Voir la progression
+          </Link>
+        </Button>
+        <Button
+          type="button"
+          variant={copyState === 'copied' ? 'emerald-soft' : 'ghost-gh'}
+          className="min-h-11 gap-2"
+          onClick={handleCopy}
+          aria-live="polite"
+        >
+          {copyState === 'copied' ? (
+            <Check size={14} aria-hidden="true" />
+          ) : (
+            <Copy size={14} aria-hidden="true" />
+          )}
+          {buttonLabel}
+        </Button>
+      </div>
     </Card>
   );
 }

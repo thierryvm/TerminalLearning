@@ -129,7 +129,7 @@ function JoinClassContent() {
               required
               disabled={loading}
               autoFocus={queryCode.length === 0}
-              aria-describedby={error ? 'join-error' : 'join-helper'}
+              aria-describedby={error ? 'join-error join-privacy' : 'join-helper join-privacy'}
               className="font-mono"
             />
             <p
@@ -138,6 +138,15 @@ function JoinClassContent() {
             >
               Le code fait 12 caractères (lettres et chiffres).
               {queryCode.length > 0 && ' Cliquez sur « Rejoindre » pour confirmer.'}
+            </p>
+
+            <p
+              id="join-privacy"
+              className="text-xs text-[var(--github-text-secondary)] leading-relaxed rounded-md border border-[var(--github-border-primary)] px-3 py-2"
+            >
+              En rejoignant la classe, ton enseignant verra ton nom d&apos;affichage (celui de ton compte GitHub ou Google si
+              tu t&apos;es connecté ainsi), les leçons que tu as réussies et leurs dates. Si la classe dépend d&apos;un
+              établissement, son responsable peut le voir aussi. Personne ne voit ton adresse e-mail.
             </p>
 
             {error && (

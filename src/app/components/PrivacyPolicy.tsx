@@ -89,6 +89,12 @@ export function PrivacyPolicy() {
               <li>La <strong className="text-[var(--github-text-primary)]">date de validation de l'écran d'âge</strong> — un simple horodatage, jamais ta date de naissance (voir « Mineurs » ci-dessous).</li>
             </ul>
             <div className="mt-4 p-4 rounded-lg border border-[var(--github-border-primary)] bg-[var(--github-border-secondary)]">
+              <h3 className="text-[var(--github-text-primary)] font-medium mb-2">Classes</h3>
+              <p className="text-sm">
+                Si tu rejoins la classe d'un enseignant avec son code d'invitation (c'est la seule façon d'entrer dans une classe), cet enseignant voit ton <strong className="text-[var(--github-text-primary)]">nom d'affichage</strong> (celui transmis par GitHub ou Google en cas de connexion OAuth), la date à laquelle tu as rejoint la classe, et la liste des <strong className="text-[var(--github-text-primary)]">leçons que tu as réussies avec leurs dates</strong>. Si la classe dépend d'un établissement, son responsable a le même accès. Personne ne voit ton adresse e-mail. L'enseignant peut exporter ce suivi dans un fichier pour son usage pédagogique. Lorsque l'établissement utilise Terminal Learning pour ses cours, c'est lui qui décide de cet usage ; nous ne traitons ces données que pour afficher ce suivi.
+              </p>
+            </div>
+            <div className="mt-4 p-4 rounded-lg border border-[var(--github-border-primary)] bg-[var(--github-border-secondary)]">
               <h3 className="text-[var(--github-text-primary)] font-medium mb-2">Mineurs</h3>
               <p className="text-sm">
                 En Belgique, l'âge du consentement numérique est fixé à <strong className="text-[var(--github-text-primary)]">13 ans</strong>. En dessous de cet âge, <strong className="text-[var(--github-text-primary)]">nous ne créons pas de compte</strong> : un écran demande ta date de naissance avant toute inscription, et l'inscription est refusée sous 13 ans. Cette date est vérifiée dans ton navigateur et n'est jamais transmise à nos serveurs. Si l'inscription est acceptée, seule la date à laquelle cet écran a été validé est enregistrée avec ton compte. Si elle est refusée, ton navigateur garde uniquement, sur ton appareil, la date à partir de laquelle elle redeviendra possible, et l'efface dès ta première visite à partir de ce jour-là. L'usage anonyme reste accessible sans condition d'âge et donne accès à la totalité des leçons.
