@@ -53,9 +53,9 @@ const word = (source: string, flags = 'iu') => new RegExp(`(?<![\\p{L}\\p{N}_-])
 /** Inline code, addresses and file paths: never prose, so never checked as prose. */
 function prose(text: string): string {
   return text
-    .replace(/`[^`]*`/g, ' ')
-    .replace(/https?:\/\/\S+/g, ' ')
-    .replace(/(?<![\p{L}])[~.]?\/[\w./-]+/gu, ' ');
+    .replace(/`[^`]*`/g, '§')
+    .replace(/https?:\/\/\S+/g, '§')
+    .replace(/(?<![\p{L}])[~.]?\/[\w./-]+/gu, '§');
 }
 
 const FRENCH_WORDS = [
