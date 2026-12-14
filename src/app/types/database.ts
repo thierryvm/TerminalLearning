@@ -22,6 +22,8 @@ export interface Database {
           sector: string | null;
           institution_id: string | null;
           role_requested_at: string | null;
+          /** Note left with a teacher request (≤ 300 chars, migration 037). */
+          teacher_request_note: string | null;
           age_confirmed_at: string | null;
         };
         Insert: {
@@ -35,6 +37,7 @@ export interface Database {
           sector?: string | null;
           institution_id?: string | null;
           role_requested_at?: string | null;
+          teacher_request_note?: string | null;
           age_confirmed_at?: string | null;
         };
         Update: {
@@ -48,6 +51,7 @@ export interface Database {
           sector?: string | null;
           institution_id?: string | null;
           role_requested_at?: string | null;
+          teacher_request_note?: string | null;
           age_confirmed_at?: string | null;
         };
         Relationships: [
@@ -138,6 +142,8 @@ export interface Database {
            * THI-235 Sprint 2.A étape 1 (migrations 016/017/018/019).
            */
           invitation_code: string;
+          /** Set when the teacher closes the class: its code no longer joins (migration 037). */
+          archived_at: string | null;
         };
         Insert: {
           id?: string;
@@ -156,7 +162,9 @@ export interface Database {
           teacher_id?: string;
           institution_id?: string | null;
           created_at?: string;
-          invitation_code?: string;
+          // invitation_code: only through regenerate_invitation_code() (migration 037
+          // trigger refuses a direct UPDATE).
+          archived_at?: string | null;
         };
         Relationships: [
           {
@@ -392,6 +400,26 @@ export interface Database {
       approve_teacher: {
         Args: { target_user_id: string };
         Returns: void;
+      };
+      /** Migration 037 — same scope rules as approve_teacher; pending_teacher → student, audited. */
+      decline_teacher_request: {
+        Args: { target_user_id: string };
+        Returns: void;
+      };
+      /** Migration 037 — student → pending_teacher with a 10–300 char note. */
+      request_teacher_role: {
+        Args: { p_note: string };
+        Returns: void;
+      };
+      /** Migration 037 — pending_teacher → student, by the person themself. */
+      cancel_teacher_request: {
+        Args: Record<PropertyKey, never>;
+        Returns: void;
+      };
+      /** Migration 037 — new invitation code for a class (its teacher or super_admin). */
+      regenerate_invitation_code: {
+        Args: { p_class_id: string };
+        Returns: string;
       };
       /**
        * THI-234 Phase 9 — cross-user platform aggregates for the Admin Panel

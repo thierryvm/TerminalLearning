@@ -152,7 +152,15 @@ describe('ClassCard — copy URL', () => {
 describe('ClassCard progress link', () => {
   it('links to the class progress page', () => {
     renderCard(baseClass);
-    const link = screen.getByRole('link', { name: /voir la progression/i });
+    const link = screen.getByRole('link', { name: /voir et gérer la classe/i });
     expect(link.getAttribute('href')).toBe(`/app/teacher/classes/${baseClass.id}`);
+  });
+
+  it('hides the code and the copy button of an archived class', () => {
+    renderCard({ ...baseClass, archived_at: '2026-12-14T10:00:00Z' });
+    expect(screen.getByText('Archivée')).toBeInTheDocument();
+    expect(screen.queryByText(baseClass.invitation_code)).toBeNull();
+    expect(screen.queryByRole('button', { name: /copier l/i })).toBeNull();
+    expect(screen.getByRole('link', { name: /voir et gérer la classe/i })).toBeInTheDocument();
   });
 });

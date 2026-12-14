@@ -43,6 +43,8 @@ export interface PendingTeacher {
   sector: string | null;
   institution_id: string | null;
   role_requested_at: string | null;
+  /** Note left by the applicant (migration 037), ≤ 300 chars. */
+  teacher_request_note: string | null;
   created_at: string;
 }
 
@@ -66,6 +68,8 @@ export interface UsePendingTeachersResult {
   error: Error | null;
   lastSuccess: ApprovalSuccess | null;
   approve: (targetId: string) => Promise<boolean>;
+  /** Migration 037 — decline_teacher_request RPC (same scope rules, audited). */
+  decline: (targetId: string) => Promise<boolean>;
   refresh: () => Promise<void>;
   clearLastSuccess: () => void;
 }
@@ -75,7 +79,7 @@ async function fetchPendingTeachers(): Promise<PendingTeacher[]> {
 
   const { data, error } = await supabase
     .from('profiles')
-    .select('id, display_name, username, sector, institution_id, role_requested_at, created_at')
+    .select('id, display_name, username, sector, institution_id, role_requested_at, teacher_request_note, created_at')
     .eq('role', 'pending_teacher')
     .order('role_requested_at', { ascending: true, nullsFirst: false });
 
@@ -208,6 +212,37 @@ export function usePendingTeachers(): UsePendingTeachersResult {
     [user, approving, pendingTeachers],
   );
 
+  const decline = useCallback(
+    async (targetId: string): Promise<boolean> => {
+      if (!user || !supabase) {
+        setError(new Error('Authentification requise'));
+        return false;
+      }
+      if (approving) return false;
+      setApproving(targetId);
+      setError(null);
+      setLastSuccess(null);
+      try {
+        const { error: rpcError } = await supabase.rpc('decline_teacher_request', { target_user_id: targetId });
+        if (rpcError) {
+          const message = rpcError.message ?? '';
+          if (message.includes('PERMISSION_DENIED')) throw new Error("Vous n'avez pas la permission de refuser cette demande.");
+          if (message.includes('INVALID_STATE')) throw new Error("Ce profil n'est plus en attente d'approbation.");
+          if (message.includes('NOT_FOUND')) throw new Error('Profil introuvable.');
+          throw new Error('Refus impossible. Réessaye dans un instant.');
+        }
+        setPendingTeachers((prev) => prev.filter((row) => row.id !== targetId));
+        return true;
+      } catch (err) {
+        setError(err instanceof Error ? err : new Error('Refus impossible'));
+        return false;
+      } finally {
+        setApproving(null);
+      }
+    },
+    [user, approving],
+  );
+
   return {
     pendingTeachers,
     loading,
@@ -215,6 +250,7 @@ export function usePendingTeachers(): UsePendingTeachersResult {
     error,
     lastSuccess,
     approve,
+    decline,
     refresh,
     clearLastSuccess,
   };

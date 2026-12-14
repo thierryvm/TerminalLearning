@@ -47,6 +47,7 @@ type MockPending = {
     sector: string | null;
     institution_id: string | null;
     role_requested_at: string | null;
+    teacher_request_note?: string | null;
     created_at: string;
   }>;
   loading: boolean;
@@ -62,6 +63,7 @@ const pendingState: MockPending = {
   lastSuccess: null,
 };
 const approveMock = vi.fn().mockResolvedValue(true);
+const declineMock = vi.fn().mockResolvedValue(true);
 const clearLastSuccessMock = vi.fn();
 
 vi.mock('@/lib/hooks/usePendingTeachers', () => ({
@@ -72,6 +74,7 @@ vi.mock('@/lib/hooks/usePendingTeachers', () => ({
     error: pendingState.error,
     lastSuccess: pendingState.lastSuccess,
     approve: approveMock,
+    decline: declineMock,
     refresh: vi.fn().mockResolvedValue(undefined),
     clearLastSuccess: clearLastSuccessMock,
   }),
@@ -101,6 +104,7 @@ beforeEach(() => {
   pendingState.lastSuccess = null;
   approveMock.mockClear();
   approveMock.mockResolvedValue(true);
+  declineMock.mockClear();
   clearLastSuccessMock.mockClear();
 });
 
@@ -203,6 +207,28 @@ describe('InstitutionAdminPanel — institution_admin view', () => {
     await waitFor(() => {
       expect(approveMock).toHaveBeenCalledWith('pending-1');
     });
+  });
+
+  it('shows the applicant note and declines only after confirmation', async () => {
+    pendingState.pendingTeachers = [
+      {
+        id: 'pending-2',
+        display_name: 'Bob Pending',
+        username: null,
+        sector: null,
+        institution_id: 'inst-1',
+        role_requested_at: '2026-12-14T10:00:00Z',
+        teacher_request_note: 'Prof de réseaux, Haute École X',
+        created_at: '2026-12-01T10:00:00Z',
+      },
+    ];
+    renderPanel();
+    expect(screen.getByText(/Prof de réseaux, Haute École X/)).toBeInTheDocument();
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: /refuser la demande de bob pending/i }));
+    expect(declineMock).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: /confirmer le refus/i }));
+    expect(declineMock).toHaveBeenCalledWith('pending-2');
   });
 
   it('surfaces error message in role=alert region when error is set', () => {

@@ -23,6 +23,7 @@
  *   5. Audit : admin_audit_log trigger captures all pending→teacher promotions
  *             regardless of path (migration 026)
  */
+import { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { CheckCircle2, Globe, ShieldUser, UserCheck, X } from 'lucide-react';
 
@@ -48,6 +49,7 @@ function InstitutionAdminPanelContent() {
     error,
     lastSuccess,
     approve,
+    decline,
     clearLastSuccess,
   } = usePendingTeachers();
   const { role } = useUserRole();
@@ -188,6 +190,7 @@ function InstitutionAdminPanelContent() {
                     profile={profile}
                     approving={approving === profile.id}
                     onApprove={() => approve(profile.id)}
+                    onDecline={() => decline(profile.id)}
                   />
                 </li>
               ))}
@@ -206,13 +209,16 @@ interface PendingTeacherCardProps {
     username: string | null;
     sector: string | null;
     role_requested_at: string | null;
+    teacher_request_note: string | null;
     created_at: string;
   };
   approving: boolean;
   onApprove: () => void;
+  onDecline: () => void;
 }
 
-function PendingTeacherCard({ profile, approving, onApprove }: PendingTeacherCardProps) {
+function PendingTeacherCard({ profile, approving, onApprove, onDecline }: PendingTeacherCardProps) {
+  const [confirmDecline, setConfirmDecline] = useState(false);
   const displayName = profile.display_name ?? profile.username ?? 'Profil sans nom';
   const requestedAt = profile.role_requested_at ?? profile.created_at;
   const requestedDate = new Date(requestedAt).toLocaleDateString('fr-FR', {
@@ -232,7 +238,40 @@ function PendingTeacherCard({ profile, approving, onApprove }: PendingTeacherCar
             Demande déposée le {requestedDate}
             {profile.sector ? ` — secteur ${profile.sector}` : ''}
           </p>
+          {profile.teacher_request_note && (
+            <p className="mt-2 text-sm text-[var(--github-text-secondary)] break-words">
+              « {profile.teacher_request_note} »
+            </p>
+          )}
         </div>
+        <div className="flex flex-wrap gap-2">
+        {confirmDecline ? (
+          <>
+            <Button
+              type="button"
+              variant="destructive"
+              className="min-h-11"
+              onClick={onDecline}
+              disabled={approving}
+            >
+              Confirmer le refus
+            </Button>
+            <Button type="button" variant="ghost-gh" className="min-h-11" onClick={() => setConfirmDecline(false)}>
+              Annuler
+            </Button>
+          </>
+        ) : (
+          <Button
+            type="button"
+            variant="ghost-gh"
+            className="min-h-11"
+            onClick={() => setConfirmDecline(true)}
+            disabled={approving}
+            aria-label={`Refuser la demande de ${displayName}`}
+          >
+            Refuser
+          </Button>
+        )}
         <Button
           type="button"
           variant="emerald-soft"
@@ -244,6 +283,7 @@ function PendingTeacherCard({ profile, approving, onApprove }: PendingTeacherCar
           <UserCheck size={16} aria-hidden="true" />
           {approving ? 'Approbation…' : 'Approuver'}
         </Button>
+        </div>
       </div>
     </Card>
   );

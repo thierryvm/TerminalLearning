@@ -48,7 +48,7 @@ export function PrivacyPolicy() {
           </div>
           <div>
             <h1 className="text-2xl font-bold text-[var(--github-text-primary)]">Politique de confidentialité</h1>
-            <p className="text-[var(--github-text-secondary)] text-sm">Dernière mise à jour : 13 décembre 2026</p>
+            <p className="text-[var(--github-text-secondary)] text-sm">Dernière mise à jour : 14 décembre 2026</p>
           </div>
         </div>
 
@@ -91,7 +91,10 @@ export function PrivacyPolicy() {
             <div className="mt-4 p-4 rounded-lg border border-[var(--github-border-primary)] bg-[var(--github-border-secondary)]">
               <h3 className="text-[var(--github-text-primary)] font-medium mb-2">Classes</h3>
               <p className="text-sm">
-                Si tu rejoins la classe d'un enseignant avec son code d'invitation (c'est la seule façon d'entrer dans une classe), cet enseignant voit ton <strong className="text-[var(--github-text-primary)]">nom d'affichage</strong> (celui transmis par GitHub ou Google en cas de connexion OAuth), la date à laquelle tu as rejoint la classe, et la liste des <strong className="text-[var(--github-text-primary)]">leçons que tu as réussies avec leurs dates</strong>. Si la classe dépend d'un établissement, son responsable a le même accès. Personne ne voit ton adresse e-mail. L'enseignant peut exporter ce suivi dans un fichier pour son usage pédagogique. Lorsque l'établissement utilise Terminal Learning pour ses cours, c'est lui qui décide de cet usage ; nous ne traitons ces données que pour afficher ce suivi.
+                Si tu rejoins la classe d'un enseignant avec son code d'invitation (c'est la seule façon d'entrer dans une classe), cet enseignant voit ton <strong className="text-[var(--github-text-primary)]">nom d'affichage</strong> (celui transmis par GitHub ou Google en cas de connexion OAuth), la date à laquelle tu as rejoint la classe, et la liste des <strong className="text-[var(--github-text-primary)]">leçons que tu as réussies avec leurs dates</strong>. Si la classe dépend d'un établissement, son responsable a le même accès. Personne ne voit ton adresse e-mail. L'enseignant peut exporter ce suivi dans un fichier pour son usage pédagogique. Lorsque l'établissement utilise Terminal Learning pour ses cours, c'est lui qui décide de cet usage ; nous ne traitons ces données que pour afficher ce suivi. Tu peux quitter une classe à tout moment depuis ta page Profil : ton nom disparaît alors de son suivi, et ta progression à toi reste intacte. L'enseignant peut aussi te retirer de sa classe.
+              </p>
+              <p className="text-sm mt-2">
+                Si tu demandes l'accès enseignant, la <strong className="text-[var(--github-text-primary)]">note que tu écris</strong> (où et quoi tu enseignes, 300 caractères au plus) et ton nom d'affichage sont lus par la personne qui valide les demandes : l'équipe Terminal Learning, ou le responsable de ton établissement. La note est effacée dès que tu retires ta demande ou qu'elle est refusée ; si elle est acceptée, elle reste attachée à ton compte comme trace de la validation.
               </p>
             </div>
             <div className="mt-4 p-4 rounded-lg border border-[var(--github-border-primary)] bg-[var(--github-border-secondary)]">

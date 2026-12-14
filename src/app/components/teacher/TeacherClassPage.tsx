@@ -13,18 +13,20 @@
  * the lesson's exercise in the simulated terminal. It is formative tracking,
  * declared by the student's browser — not yet a proof for a grade (phase 3).
  */
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link, useParams } from 'react-router';
-import { ArrowLeft, Download, Info, RefreshCw, Users } from 'lucide-react';
+import { ArrowLeft, Download, Info, RefreshCw, UserMinus, Users } from 'lucide-react';
 
 import { RequireRole } from '../auth/RequireRole';
+import { ClassManagementPanel } from './ClassManagementPanel';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 import { Progress } from '../ui/progress';
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '../ui/table';
 import { curriculum } from '@/app/data/curriculum';
+import { useClassManagement } from '@/lib/hooks/useClassManagement';
 import { useClassProgress } from '@/lib/hooks/useClassProgress';
 import {
   INACTIVITY_DAYS,
@@ -73,6 +75,8 @@ function downloadCsv(content: string, fileName: string) {
 function TeacherClassContent() {
   const { classId } = useParams();
   const { status, classInfo, rows, refresh } = useClassProgress(classId);
+  const manage = useClassManagement(classId);
+  const [confirmRemove, setConfirmRemove] = useState<string | null>(null);
 
   // `now` is captured with the data: the "days since" column must not drift
   // between renders of the same fetch.
@@ -124,6 +128,11 @@ function TeacherClassContent() {
           <header className="mb-6 flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
               <h1 className="text-2xl font-semibold text-[var(--github-text-primary)] break-words">{classInfo.name}</h1>
+              {classInfo.archived_at && (
+                <Badge variant="pill-amber" className="mt-2 px-2 py-0.5">
+                  Classe fermée
+                </Badge>
+              )}
               <p className="mt-1 text-sm text-[var(--github-text-secondary)] inline-flex items-center gap-1.5">
                 <Users size={14} aria-hidden="true" />
                 {summary.students.length} élève{summary.students.length > 1 ? 's' : ''}
@@ -152,6 +161,15 @@ function TeacherClassContent() {
             </div>
           </header>
 
+          <ClassManagementPanel
+            key={`${classInfo.name}|${classInfo.invitation_code}|${classInfo.archived_at ?? ''}`}
+            name={classInfo.name}
+            invitationCode={classInfo.invitation_code}
+            archived={Boolean(classInfo.archived_at)}
+            manage={manage}
+            onChanged={() => void refresh()}
+          />
+
           <Card variant="tl-surface" className="px-4 py-3 gap-1 mb-6 flex-row items-start">
             <Info size={16} className="text-blue-400 shrink-0 mt-0.5" aria-hidden="true" />
             <p className="text-xs text-[var(--github-text-secondary)] leading-relaxed">
@@ -166,8 +184,9 @@ function TeacherClassContent() {
             <Card variant="tl-surface" className="px-6 py-8 gap-2 text-center items-center">
               <h2 className="text-base font-medium text-[var(--github-text-primary)]">Personne n&apos;a encore rejoint cette classe</h2>
               <p className="text-sm text-[var(--github-text-secondary)] max-w-md">
-                Partage le code <span className="font-mono text-[var(--github-text-primary)]">{classInfo.invitation_code}</span>{' '}
-                depuis la page Mes classes : les élèves apparaîtront ici dès qu&apos;ils l&apos;auront utilisé.
+                {classInfo.archived_at
+                  ? 'Rouvre la classe pour que des élèves puissent la rejoindre.'
+                  : 'Partage le lien d’invitation ci-dessus : les élèves apparaîtront ici dès qu’ils l’auront utilisé.'}
               </p>
             </Card>
           ) : (
@@ -188,6 +207,9 @@ function TeacherClassContent() {
                         <TableHead scope="col">Modules terminés</TableHead>
                         <TableHead scope="col">Dernière activité</TableHead>
                         <TableHead scope="col">Prochaine leçon</TableHead>
+                        <TableHead scope="col">
+                          <span className="sr-only">Actions</span>
+                        </TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -234,6 +256,39 @@ function TeacherClassContent() {
                                 </Link>
                               ) : (
                                 <span className="text-emerald-400">Tout est terminé</span>
+                              )}
+                            </TableCell>
+                            <TableCell className="text-xs whitespace-nowrap">
+                              {confirmRemove === s.studentId ? (
+                                <span className="inline-flex gap-2">
+                                  <Button
+                                    type="button"
+                                    variant="destructive"
+                                    className="min-h-11"
+                                    disabled={manage.busy === `remove:${s.studentId}`}
+                                    onClick={async () => {
+                                      const ok = await manage.removeStudent(s.studentId);
+                                      setConfirmRemove(null);
+                                      if (ok) void refresh();
+                                    }}
+                                  >
+                                    Confirmer le retrait
+                                  </Button>
+                                  <Button type="button" variant="ghost-gh" className="min-h-11" onClick={() => setConfirmRemove(null)}>
+                                    Annuler
+                                  </Button>
+                                </span>
+                              ) : (
+                                <Button
+                                  type="button"
+                                  variant="ghost-gh"
+                                  className="min-h-11 gap-2"
+                                  aria-label={`Retirer ${s.displayName} de la classe`}
+                                  onClick={() => setConfirmRemove(s.studentId)}
+                                >
+                                  <UserMinus size={14} aria-hidden="true" />
+                                  Retirer
+                                </Button>
                               )}
                             </TableCell>
                           </TableRow>

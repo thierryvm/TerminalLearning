@@ -21,6 +21,7 @@ export interface ClassInfo {
   name: string;
   invitation_code: string;
   created_at: string;
+  archived_at: string | null;
 }
 
 export type ClassProgressStatus = 'loading' | 'ready' | 'not-found' | 'error';
@@ -62,7 +63,7 @@ export function useClassProgress(classId: string | undefined): UseClassProgressR
       const [classRes, progressRes] = await Promise.all([
         supabase
           .from('classes')
-          .select('id, name, invitation_code, created_at')
+          .select('id, name, invitation_code, created_at, archived_at')
           .eq('id', classId)
           .maybeSingle(),
         supabase.rpc('get_class_progress', { p_class_id: classId }),
