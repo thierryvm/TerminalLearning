@@ -26,6 +26,7 @@ import { curriculum } from '../app/data/curriculum';
 import type { EnvId, Exercise } from '../app/data/curriculum';
 import { createInitialState, processCommand, type TerminalState } from '../app/data/terminalEngine';
 import { exerciseSteps, progressExercise } from '../app/data/exerciseSteps';
+import type { OutputLine } from '../app/data/commands/types';
 
 // ─── Shared fixtures ─────────────────────────────────────────────────────────
 
@@ -69,6 +70,22 @@ function play(e: Exercise, env: EnvId, commands: string[]): number {
     state = out.newState;
   }
   return step;
+}
+
+/** Same replay as play(): every message the exercise printed (step results, warnings). */
+function trace(e: Exercise, env: EnvId, commands: string[]): OutputLine[] {
+  let state: TerminalState = createInitialState();
+  if (e.setup) state = e.setup.apply(state, env);
+  let step = 0;
+  const messages: OutputLine[] = [{ type: 'info', text: '' }];
+  for (const command of commands) {
+    const out = processCommand(state, command, env);
+    const progress = progressExercise(e, step, { command, env, state: out.newState, prevState: state, lines: out.lines });
+    step = progress.index;
+    messages.push(...progress.messages);
+    state = out.newState;
+  }
+  return messages;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -657,13 +674,12 @@ describe('curriculum — spot-checks per lesson × env', () => {
         ex('permissions', 'chmod').validate('chmod u+x projets/script.sh', 'linux')
       ).toBe(true);
     });
-    it('windows: Set-ExecutionPolicy RemoteSigned and Unrestricted pass', () => {
-      expect(
-        ex('permissions', 'chmod').validate('Set-ExecutionPolicy RemoteSigned', 'windows')
-      ).toBe(true);
-      expect(
-        ex('permissions', 'chmod').validate('Set-ExecutionPolicy Unrestricted', 'windows')
-      ).toBe(true);
+    it('windows: only RemoteSigned passes — Unrestricted and Bypass switch the protection off', () => {
+      const v = ex('permissions', 'chmod').validate;
+      expect(v('Set-ExecutionPolicy RemoteSigned', 'windows')).toBe(true);
+      expect(v('Set-ExecutionPolicy RemoteSigned -Scope CurrentUser', 'windows')).toBe(true);
+      expect(v('Set-ExecutionPolicy Unrestricted', 'windows')).toBe(false);
+      expect(v('Set-ExecutionPolicy Bypass', 'windows')).toBe(false);
     });
     it('linux: Set-ExecutionPolicy does not pass', () => {
       expect(
@@ -685,26 +701,69 @@ describe('curriculum — spot-checks per lesson × env', () => {
   });
 
   describe('permissions/sudo', () => {
-    it('all 3 envs: whoami and sudo whoami pass (env-agnostic by design)', () => {
-      expect(ex('permissions', 'sudo').validate('whoami', 'linux')).toBe(true);
-      expect(ex('permissions', 'sudo').validate('whoami', 'macos')).toBe(true);
+    it('linux + macos: only the elevated command passes', () => {
+      const v = ex('permissions', 'sudo').validate;
+      expect(v('sudo whoami', 'linux')).toBe(true);
+      expect(v('sudo whoami', 'macos')).toBe(true);
+      expect(v('whoami', 'linux')).toBe(false);
+      expect(v('whoami', 'macos')).toBe(false);
+      expect(v('sudo ls', 'linux')).toBe(false);
+    });
+    it('windows: whoami passes (PowerShell has no sudo)', () => {
       expect(ex('permissions', 'sudo').validate('whoami', 'windows')).toBe(true);
-      expect(ex('permissions', 'sudo').validate('sudo whoami', 'linux')).toBe(true);
     });
   });
 
-  describe('permissions/security-permissions', () => {
-    it('linux: ls variants pass', () => {
-      expect(ex('permissions', 'security-permissions').validate('ls -la', 'linux')).toBe(true);
-      expect(ex('permissions', 'security-permissions').validate('ls -l', 'linux')).toBe(true);
+  describe('permissions/security-permissions (two steps, checked on the key itself)', () => {
+    const e = exercise('permissions', 'security-permissions');
+    it('linux + macos: look, then close the key', () => {
+      for (const env of ['linux', 'macos'] as const) {
+        expect(play(e, env, ['ls -la ~/.ssh'])).toBe(1);
+        expect(play(e, env, ['ls -la ~/.ssh', 'chmod 600 ~/.ssh/id_ed25519'])).toBe(2);
+        expect(play(e, env, ['ls -la ~/.ssh', 'chmod go-rwx .ssh/id_ed25519'])).toBe(2);
+        expect(play(e, env, ['ls -la ~/.ssh', 'chmod 400 ~/.ssh/id_ed25519'])).toBe(2);
+      }
     });
-    it('windows: Get-Acl and icacls pass', () => {
-      expect(
-        ex('permissions', 'security-permissions').validate('Get-Acl $HOME', 'windows')
-      ).toBe(true);
-      expect(
-        ex('permissions', 'security-permissions').validate('icacls C:\\Users\\user', 'windows')
-      ).toBe(true);
+    it('no dead end: closing the key first completes both steps', () => {
+      expect(play(e, 'linux', ['chmod 600 ~/.ssh/id_ed25519'])).toBe(2);
+      expect(play(e, 'linux', ['cd .ssh', 'chmod 600 id_ed25519'])).toBe(2);
+    });
+    it('any listing that really shows the key counts as looking', () => {
+      expect(play(e, 'linux', ['cd ~/.ssh', 'ls -la'])).toBe(1);
+      expect(play(e, 'linux', ['ls -lah ~/.ssh'])).toBe(1);
+      expect(play(e, 'linux', ['ls -l -a ~/.ssh'])).toBe(1);
+      expect(play(e, 'macos', ['ls -la ~/.ssh/id_ed25519'])).toBe(1);
+      expect(play(e, 'linux', ['ls -la /home/user/.ssh', 'chmod 600 /home/user/.ssh/id_ed25519'])).toBe(2);
+    });
+    it('warns with the right reason, and says so when the key is gone', () => {
+      const last = (commands: string[]) => trace(e, 'linux', commands).slice(-1)[0];
+      expect(last(['ls -la ~/.ssh', 'chmod 644 ~/.ssh/id_ed25519']).text).toMatch(/reste accessible/);
+      expect(last(['ls -la ~/.ssh', 'chmod 000 ~/.ssh/id_ed25519']).text).toMatch(/plus lire votre propre clé/);
+      expect(last(['ls -la ~/.ssh', 'chmod 700 ~/.ssh/id_ed25519']).text).toMatch(/pas un programme/);
+      expect(last(['ls -la ~/.ssh', 'chmod 600 id_ed25519']).text).toMatch(/a échoué/);
+      expect(last(['ls -la ~/.ssh', 'rm ~/.ssh/id_ed25519']).text).toMatch(/n'existe plus/);
+      expect(last(['ls -la ~/.ssh', 'rm ~/.ssh/id_ed25519', 'chmod 600 ~/.ssh/id_ed25519']).text).toMatch(/n'existe plus/);
+    });
+    it('a plain listing, or a mode that leaves the key open, does not pass', () => {
+      expect(play(e, 'linux', ['ls -la'])).toBe(0);
+      expect(play(e, 'linux', ['ls'])).toBe(0);
+      expect(play(e, 'linux', ['ls -la ~/.ssh', 'chmod 644 ~/.ssh/id_ed25519'])).toBe(1);
+      expect(play(e, 'linux', ['ls -la ~/.ssh', 'chmod 640 ~/.ssh/id_ed25519'])).toBe(1);
+      expect(play(e, 'linux', ['ls -la ~/.ssh', 'chmod 000 ~/.ssh/id_ed25519'])).toBe(1);
+      expect(play(e, 'linux', ['ls -la ~/.ssh', 'chmod 600 ~/.ssh/id_ed25519.pub'])).toBe(1);
+    });
+    it('windows: list the folder, then read the ACL of the key', () => {
+      expect(play(e, 'windows', ['Get-ChildItem $HOME/.ssh'])).toBe(1);
+      expect(play(e, 'windows', ['Get-ChildItem $HOME/.ssh', 'Get-Acl $HOME/.ssh/id_ed25519'])).toBe(2);
+      expect(play(e, 'windows', ['Get-ChildItem $HOME\\.ssh', 'icacls $HOME\\.ssh\\id_ed25519'])).toBe(2);
+      expect(play(e, 'windows', ['Get-ChildItem $HOME/.ssh', 'Get-Acl $HOME'])).toBe(1);
+    });
+    it('windows: no dead end, no false positive', () => {
+      expect(play(e, 'windows', ['Get-Acl $HOME/.ssh/id_ed25519'])).toBe(2);
+      expect(play(e, 'windows', ['cd .ssh', 'Get-ChildItem', 'Get-Acl id_ed25519'])).toBe(2);
+      expect(play(e, 'windows', ['Get-ChildItem -Force $HOME/.ssh'])).toBe(1);
+      expect(play(e, 'windows', ['Get-ChildItem $HOME/.ssh', 'Get-Acl $HOME/.ssh/nope_id_ed25519'])).toBe(1);
+      expect(play(e, 'windows', ['Get-ChildItem $HOME/.ssh', 'Remove-Item $HOME/.ssh/id_ed25519', 'Get-Acl $HOME/.ssh/id_ed25519'])).toBe(1);
     });
   });
 
@@ -722,13 +781,51 @@ describe('curriculum — spot-checks per lesson × env', () => {
     });
   });
 
-  describe('processus/kill', () => {
-    it('linux: ps aux passes (exercise asks to list to identify)', () => {
-      expect(ex('processus', 'kill').validate('ps aux', 'linux')).toBe(true);
+  describe('processus/kill (two steps: find the process, stop it)', () => {
+    const e = exercise('processus', 'kill');
+    it('linux + macos: ps then kill 2048', () => {
+      for (const env of ['linux', 'macos'] as const) {
+        expect(play(e, env, ['ps'])).toBe(1);
+        expect(play(e, env, ['ps', 'kill 2048'])).toBe(2);
+        expect(play(e, env, ['ps aux', 'kill -9 2048'])).toBe(2);
+        expect(play(e, env, ['ps', 'kill -TERM 2048'])).toBe(2);
+      }
     });
-    it('windows: Stop-Process, Get-Process variants pass', () => {
-      expect(ex('processus', 'kill').validate('Stop-Process -Id 1234', 'windows')).toBe(true);
-      expect(ex('processus', 'kill').validate('Get-Process', 'windows')).toBe(true);
+    it('no dead end: stopping the process first completes both steps', () => {
+      expect(play(e, 'linux', ['kill 2048'])).toBe(2);
+      expect(play(e, 'windows', ['Stop-Process -Id 2048'])).toBe(2);
+    });
+    it('accepts the other forms the lesson teaches', () => {
+      expect(play(e, 'linux', ['ps', 'killall node'])).toBe(2);
+      expect(play(e, 'linux', ['ps', 'sudo kill 2048'])).toBe(2);
+      expect(play(e, 'linux', ['ps', 'kill -s 15 2048'])).toBe(2);
+      expect(play(e, 'linux', ['ps', 'kill -SIGTERM 2048'])).toBe(2);
+      expect(play(e, 'windows', ['Get-Process', 'Get-Process node | Stop-Process'])).toBe(2);
+      expect(play(e, 'windows', ['Get-Process', 'Stop-Process -Force -Name node'])).toBe(2);
+      expect(play(e, 'windows', ['Get-Process', 'Stop-Process -Id 2048 -Confirm:$false'])).toBe(2);
+      expect(play(e, 'windows', ['Get-Process', 'taskkill /IM node.exe /F /T'])).toBe(2);
+    });
+    it('a signal that stops nothing does not pass, and the advice names the real problem', () => {
+      const last = (env: EnvId, commands: string[]) => trace(e, env, commands).slice(-1)[0];
+      for (const cmd of ['kill -0 2048', 'kill -l 2048', 'kill -STOP 2048', 'kill -9 2048 1234']) {
+        expect(play(e, 'linux', ['ps', cmd])).toBe(1);
+        expect(last('linux', ['ps', cmd]).text).toMatch(/Vous visez bien/);
+      }
+      expect(last('linux', ['ps', 'kill 1234']).text).toMatch(/Ce n'est pas le processus/);
+      expect(last('windows', ['Get-Process', 'Stop-Process -Id 1234']).text).toMatch(/Ce n'est pas le processus/);
+    });
+    it('listing alone, or stopping another process, does not finish the exercise', () => {
+      expect(play(e, 'linux', ['ps aux'])).toBe(1);
+      expect(play(e, 'linux', ['ps', 'kill 1234'])).toBe(1);
+      expect(play(e, 'linux', ['ps', 'kill'])).toBe(1);
+      expect(play(e, 'windows', ['Get-Process', 'Stop-Process -Id 1234'])).toBe(1);
+    });
+    it('windows: Get-Process then Stop-Process or taskkill on node', () => {
+      expect(play(e, 'windows', ['Get-Process', 'Stop-Process -Id 2048'])).toBe(2);
+      expect(play(e, 'windows', ['Get-Process', 'Stop-Process -Id 2048 -Force'])).toBe(2);
+      expect(play(e, 'windows', ['Get-Process', 'Stop-Process -Name node'])).toBe(2);
+      expect(play(e, 'windows', ['Get-Process', 'taskkill /PID 2048 /F'])).toBe(2);
+      expect(play(e, 'windows', ['Get-Process', 'taskkill /IM node.exe /F'])).toBe(2);
     });
   });
 
@@ -790,24 +887,24 @@ describe('curriculum — spot-checks per lesson × env', () => {
   });
 
   describe('redirection/stderr', () => {
-    it('linux: any 2> redirect passes', () => {
-      expect(
-        ex('redirection', 'stderr').validate('ls fichier-inexistant 2> erreurs.txt', 'linux')
-      ).toBe(true);
-      expect(
-        ex('redirection', 'stderr').validate('command 2>/dev/null', 'linux')
-      ).toBe(true);
+    const e = exercise('redirection', 'stderr');
+    it('all envs: capture a real error, then read it', () => {
+      expect(play(e, 'linux', ['ls fichier-inexistant 2> erreurs.txt'])).toBe(1);
+      expect(play(e, 'linux', ['ls fichier-inexistant 2> erreurs.txt', 'cat erreurs.txt'])).toBe(2);
+      expect(play(e, 'macos', ['ls nope 2>erreurs.txt', 'cat ./erreurs.txt'])).toBe(2);
+      expect(play(e, 'windows', ['Get-Item fichier-inexistant 2> erreurs.txt', 'Get-Content erreurs.txt'])).toBe(2);
     });
-    it('windows: 2> and 2>$null pass', () => {
-      expect(
-        ex('redirection', 'stderr').validate(
-          'Get-Item fichier-inexistant 2> erreurs.txt',
-          'windows'
-        )
-      ).toBe(true);
-      expect(
-        ex('redirection', 'stderr').validate('command 2>$null', 'windows')
-      ).toBe(true);
+    it('a redirect that captures nothing does not pass, and the terminal says why', () => {
+      expect(play(e, 'linux', ['ls 2> erreurs.txt'])).toBe(0);
+      expect(play(e, 'linux', ['echo bonjour 2> erreurs.txt'])).toBe(0);
+      expect(trace(e, 'linux', ['ls 2> erreurs.txt']).slice(-1)[0].text).toMatch(/aucune erreur/);
+      expect(play(e, 'linux', ['ls fichier-inexistant 2>/dev/null'])).toBe(0);
+      expect(play(e, 'linux', ['ls fichier-inexistant 2>&1'])).toBe(0);
+      expect(play(e, 'windows', ['Get-Item fichier-inexistant 2>$null'])).toBe(0);
+    });
+    it('reading the file before it exists does not skip a step', () => {
+      expect(play(e, 'linux', ['cat erreurs.txt'])).toBe(0);
+      expect(play(e, 'linux', ['ls fichier-inexistant 2> erreurs.txt', 'ls'])).toBe(1);
     });
   });
 

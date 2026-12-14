@@ -528,6 +528,21 @@ describe('PowerShell aliases — processes & search', () => {
     expect(result.lines[0].type).toBe('success');
   });
 
+  // The message used to name the last argument: « Processus '-Force' arrêté ».
+  it('Stop-Process and taskkill name the process, not a switch', () => {
+    const state = createInitialState();
+    for (const [command, target] of [
+      ['Stop-Process -Id 2048 -Force', '2048'],
+      ['Stop-Process -Force -Name node', 'node'],
+      ['taskkill /PID 2048 /F', '2048'],
+      ['taskkill /F /IM node.exe', 'node.exe'],
+    ] as const) {
+      const result = processCommand(state, command, 'windows');
+      expect(result.lines[0].text).toContain(`'${target}'`);
+    }
+    expect(processCommand(state, 'Stop-Process -Force', 'windows').lines[0].type).toBe('error');
+  });
+
   it('Select-String searches in files', () => {
     const state = createInitialState();
     const result = processCommand(state, 'Select-String "notes" documents/notes.txt');
