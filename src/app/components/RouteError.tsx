@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, isRouteErrorResponse, useRouteError } from 'react-router';
 import { RefreshCw, Home } from 'lucide-react';
-import { Sentry } from '../../lib/sentry';
-import { isStaleChunkError, reloadOnceForStaleChunk } from '../lib/lazyWithRetry';
+import { Sentry } from '@/lib/sentry';
+import { isStaleChunkError, reloadOnceForStaleChunk } from '@/app/lib/lazyWithRetry';
 import { Button } from './ui/button';
 
 /**
@@ -17,6 +17,9 @@ import { Button } from './ui/button';
 export function RouteError() {
   const error = useRouteError();
   const stale = isStaleChunkError(error);
+  // Decided once, at first render: the screen must say « rechargement » from
+  // the start. A double call (StrictMode) is harmless: reloadOnceForStaleChunk
+  // keeps a module-level pending flag and never reloads twice.
   const [reloading] = useState(() => stale && reloadOnceForStaleChunk());
 
   useEffect(() => {
@@ -27,32 +30,31 @@ export function RouteError() {
 
   return (
     <main
-      role="alert"
       className="min-h-dvh bg-[var(--github-bg)] flex items-center justify-center px-6 text-[var(--github-text-primary)] font-mono"
     >
       <div className="max-w-md text-center space-y-4">
         {reloading ? (
           <>
-            <p className="text-lg text-emerald-400">Une nouvelle version est disponible.</p>
+            <p role="status" className="text-lg text-emerald-400">Une nouvelle version est disponible.</p>
             <p className="text-sm text-[var(--github-text-secondary)]">Rechargement en cours…</p>
           </>
         ) : (
           <>
-            <p className="text-lg text-[var(--github-red)]">Oups, la page n'a pas pu s'afficher.</p>
+            <p role="alert" className="text-lg text-[var(--github-red)]">Oups, la page n’a pas pu s’afficher.</p>
             <p className="text-sm text-[var(--github-text-secondary)]">
               {stale
                 ? 'Le site vient d’être mis à jour. Recharge la page pour obtenir la dernière version.'
                 : 'Une erreur inattendue s’est produite. Recharger la page suffit en général.'}
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-              <Button onClick={() => window.location.reload()} className="gap-2">
-                <RefreshCw size={16} aria-hidden="true" />
+              <Button variant="emerald" size="cta-pill" onClick={() => window.location.reload()}>
+                <RefreshCw size={15} aria-hidden="true" className="size-[15px]" />
                 Recharger la page
               </Button>
-              <Button variant="outline" asChild className="gap-2">
+              <Button variant="ghost-gh" size="cta-pill" asChild>
                 <Link to="/" reloadDocument>
-                  <Home size={16} aria-hidden="true" />
-                  Retour à l'accueil
+                  <Home size={15} aria-hidden="true" className="size-[15px]" />
+                  Retour à l’accueil
                 </Link>
               </Button>
             </div>

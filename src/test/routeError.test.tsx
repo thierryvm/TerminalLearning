@@ -42,9 +42,9 @@ describe('RouteError — écran d’erreur des routes', () => {
 
   it('montre un message en français avec un bouton pour recharger, et prévient Sentry', async () => {
     renderThrowing(new TypeError("Cannot read properties of undefined (reading 'UserMenu')"));
-    expect(await screen.findByText("Oups, la page n'a pas pu s'afficher.")).toBeTruthy();
+    expect(await screen.findByText('Oups, la page n’a pas pu s’afficher.')).toBeTruthy();
     expect(screen.getByRole('button', { name: /Recharger la page/ })).toBeTruthy();
-    expect(screen.getByRole('link', { name: /Retour à l'accueil/ })).toBeTruthy();
+    expect(screen.getByRole('link', { name: /Retour à l’accueil/ })).toBeTruthy();
     expect(screen.queryByText(/Unexpected Application Error/)).toBeNull();
     expect(reloadSpy).not.toHaveBeenCalled();
     expect(captureException).toHaveBeenCalledTimes(1);
