@@ -90,6 +90,7 @@ export function TeachingSection() {
                         variant="destructive"
                         className="min-h-11"
                         disabled={busy}
+                        aria-label={`Confirmer : quitter la classe ${c.name}`}
                         onClick={async () => {
                           await leaveClass(c.classId);
                           setConfirmLeave(null);
@@ -97,7 +98,14 @@ export function TeachingSection() {
                       >
                         Confirmer : quitter
                       </Button>
-                      <Button type="button" variant="ghost-gh" className="min-h-11" onClick={() => setConfirmLeave(null)}>
+                      <Button
+                        type="button"
+                        variant="ghost-gh"
+                        className="min-h-11"
+                        autoFocus
+                        aria-label={`Rester dans la classe ${c.name}`}
+                        onClick={() => setConfirmLeave(null)}
+                      >
                         Annuler
                       </Button>
                     </span>
@@ -178,7 +186,7 @@ export function TeachingSection() {
                     >
                       Confirmer le retrait de la demande
                     </Button>
-                    <Button type="button" variant="ghost-gh" className="min-h-11" onClick={() => setConfirmCancel(false)}>
+                    <Button type="button" variant="ghost-gh" className="min-h-11" autoFocus onClick={() => setConfirmCancel(false)}>
                       Annuler
                     </Button>
                   </>

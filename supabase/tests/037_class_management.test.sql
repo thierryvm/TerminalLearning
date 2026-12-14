@@ -40,8 +40,9 @@ end $$;
 create function pg_temp.code_of(c text) returns text language sql security definer as $$ select invitation_code from public.classes where id = c::uuid $$;
 create function pg_temp.role_of(u text) returns text language sql security definer as $$ select role from public.profiles where id = u::uuid $$;
 create function pg_temp.note_of(u text) returns text language sql security definer as $$ select teacher_request_note from public.profiles where id = u::uuid $$;
+create function pg_temp.requested_of(u text) returns timestamptz language sql security definer as $$ select role_requested_at from public.profiles where id = u::uuid $$;
 create function pg_temp.audit_count(a text) returns int language sql security definer as $$ select count(*)::int from public.admin_audit_log where action = a $$;
-grant execute on function pg_temp.as_user(text), pg_temp.check(boolean,text), pg_temp.fails(text,text,text), pg_temp.code_of(text), pg_temp.role_of(text), pg_temp.note_of(text), pg_temp.audit_count(text) to authenticated;
+grant execute on function pg_temp.as_user(text), pg_temp.check(boolean,text), pg_temp.fails(text,text,text), pg_temp.code_of(text), pg_temp.role_of(text), pg_temp.note_of(text), pg_temp.requested_of(text), pg_temp.audit_count(text) to authenticated;
 
 set role authenticated;
 
@@ -126,6 +127,26 @@ select public.decline_teacher_request('00000000-0000-0000-0000-0000000000c3');
 select pg_temp.check(pg_temp.role_of('00000000-0000-0000-0000-0000000000c3') = 'student' and pg_temp.note_of('00000000-0000-0000-0000-0000000000c3') is null, 'super_admin declined Eve');
 select pg_temp.check(pg_temp.audit_count('decline_teacher') = 2, 'both declines audited');
 select pg_temp.fails('00000000-0000-0000-0000-0000000000d1', $$select public.decline_teacher_request('00000000-0000-0000-0000-0000000000c3')$$, 'declining a request that no longer exists');
+
+-- Direct REST path: same rules as the RPCs (security-auditor M1/L1/L3)
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000c3');
+update profiles set teacher_request_note = 'note posée sans demande' where id = '00000000-0000-0000-0000-0000000000c3';
+select pg_temp.check(pg_temp.note_of('00000000-0000-0000-0000-0000000000c3') is null, 'a note cannot be written outside request_teacher_role');
+select public.request_teacher_role(E'Prof\u202E de réseaux\u200B, Haute École');
+select pg_temp.check(pg_temp.note_of('00000000-0000-0000-0000-0000000000c3') = 'Prof de réseaux, Haute École', 'bidi and zero-width characters removed');
+update profiles set teacher_request_note = 'autre note', role_requested_at = '2000-01-01' where id = '00000000-0000-0000-0000-0000000000c3';
+select pg_temp.check(pg_temp.note_of('00000000-0000-0000-0000-0000000000c3') = 'Prof de réseaux, Haute École', 'a pending request note cannot be rewritten by PATCH');
+select pg_temp.check(pg_temp.requested_of('00000000-0000-0000-0000-0000000000c3') > now() - interval '1 hour', 'a request cannot be back-dated to jump the queue');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000c2');
+select public.request_teacher_role('Enseignant de l''établissement A, encore');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a3');
+update profiles set role = 'student' where id = '00000000-0000-0000-0000-0000000000c2';
+select pg_temp.check(pg_temp.role_of('00000000-0000-0000-0000-0000000000c2') = 'student' and pg_temp.note_of('00000000-0000-0000-0000-0000000000c2') is null, 'a decline by PATCH also erases the note');
+select pg_temp.check(pg_temp.audit_count('decline_teacher_direct_patch') = 1, 'a decline by PATCH is audited');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000d1');
+select public.approve_teacher('00000000-0000-0000-0000-0000000000c3');
+select pg_temp.check(pg_temp.role_of('00000000-0000-0000-0000-0000000000c3') = 'teacher' and pg_temp.note_of('00000000-0000-0000-0000-0000000000c3') is null, 'approval erases the note (minimisation)');
+select pg_temp.check(pg_temp.audit_count('decline_teacher_direct_patch') = 1 and pg_temp.audit_count('decline_teacher') = 2, 'RPC paths are not double-audited');
 
 -- ── Demoted teacher ──────────────────────────────────────────────────────────
 reset role;

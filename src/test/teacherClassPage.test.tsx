@@ -108,7 +108,7 @@ describe('TeacherClassPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Retirer Bob de la classe' }));
     expect(manage.removeStudent).not.toHaveBeenCalled();
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Confirmer le retrait' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Confirmer le retrait de Bob' }));
     });
     expect(manage.removeStudent).toHaveBeenCalledWith('s2');
     expect(refresh).toHaveBeenCalled();

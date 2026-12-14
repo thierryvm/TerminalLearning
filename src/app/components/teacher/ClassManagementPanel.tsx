@@ -65,6 +65,7 @@ export function ClassManagementPanel({ name, invitationCode, archived, manage, o
               id={nameId}
               value={draft}
               maxLength={CLASS_NAME_MAX}
+              className="min-h-11"
               onChange={(e) => setDraft(e.target.value)}
               autoFocus
             />
@@ -107,10 +108,13 @@ export function ClassManagementPanel({ name, invitationCode, archived, manage, o
           <p className="text-xs text-[var(--github-text-secondary)] mb-1">Code d&apos;invitation</p>
           <p className="font-mono text-sm text-[var(--github-text-primary)] break-all select-all mb-3">{invitationCode}</p>
           <div className="flex flex-wrap gap-2">
-            <Button type="button" variant="ghost-gh" className="min-h-11 gap-2" onClick={() => void copyLink()} aria-live="polite">
+            <Button type="button" variant="ghost-gh" className="min-h-11 gap-2" onClick={() => void copyLink()}>
               {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
               {copied ? 'Lien copié' : 'Copier le lien d’invitation'}
             </Button>
+            <span role="status" className="sr-only">
+              {copied ? 'Lien d’invitation copié' : ''}
+            </span>
             {confirm === 'code' ? (
               <>
                 <Button
@@ -122,7 +126,7 @@ export function ClassManagementPanel({ name, invitationCode, archived, manage, o
                 >
                   Confirmer : l&apos;ancien code ne marchera plus
                 </Button>
-                <Button type="button" variant="ghost-gh" className="min-h-11" onClick={() => setConfirm(null)}>
+                <Button type="button" variant="ghost-gh" className="min-h-11" autoFocus onClick={() => setConfirm(null)}>
                   Annuler
                 </Button>
               </>
@@ -134,7 +138,7 @@ export function ClassManagementPanel({ name, invitationCode, archived, manage, o
             )}
           </div>
           <p className="mt-2 text-xs text-[var(--github-text-secondary)]">
-            Un nouveau code est utile si l&apos;ancien a circulé hors de la classe. Les élèves déjà inscrits restent.
+            Un nouveau code est utile si l&apos;ancien a circulé hors de la classe, ou après avoir retiré un élève qui le connaît. Les élèves déjà inscrits restent.
           </p>
         </div>
       )}
@@ -151,7 +155,7 @@ export function ClassManagementPanel({ name, invitationCode, archived, manage, o
             >
               Confirmer la fermeture
             </Button>
-            <Button type="button" variant="ghost-gh" className="min-h-11" onClick={() => setConfirm(null)}>
+            <Button type="button" variant="ghost-gh" className="min-h-11" autoFocus onClick={() => setConfirm(null)}>
               Annuler
             </Button>
           </>
@@ -180,7 +184,7 @@ export function ClassManagementPanel({ name, invitationCode, archived, manage, o
       </div>
 
       {manage.error && (
-        <p role="alert" className="text-sm text-red-400">
+        <p role="alert" className="text-sm text-[var(--github-red)]">
           {manage.error}
         </p>
       )}

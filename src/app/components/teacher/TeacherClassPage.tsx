@@ -266,6 +266,7 @@ function TeacherClassContent() {
                                     variant="destructive"
                                     className="min-h-11"
                                     disabled={manage.busy === `remove:${s.studentId}`}
+                                    aria-label={`Confirmer le retrait de ${s.displayName}`}
                                     onClick={async () => {
                                       const ok = await manage.removeStudent(s.studentId);
                                       setConfirmRemove(null);
@@ -274,7 +275,14 @@ function TeacherClassContent() {
                                   >
                                     Confirmer le retrait
                                   </Button>
-                                  <Button type="button" variant="ghost-gh" className="min-h-11" onClick={() => setConfirmRemove(null)}>
+                                  <Button
+                                    type="button"
+                                    variant="ghost-gh"
+                                    className="min-h-11"
+                                    autoFocus
+                                    aria-label={`Annuler le retrait de ${s.displayName}`}
+                                    onClick={() => setConfirmRemove(null)}
+                                  >
                                     Annuler
                                   </Button>
                                 </span>

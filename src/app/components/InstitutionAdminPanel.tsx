@@ -245,44 +245,52 @@ function PendingTeacherCard({ profile, approving, onApprove, onDecline }: Pendin
           )}
         </div>
         <div className="flex flex-wrap gap-2">
-        {confirmDecline ? (
-          <>
+          {confirmDecline ? (
+            <>
+              <Button
+                type="button"
+                variant="destructive"
+                className="min-h-11"
+                onClick={onDecline}
+                disabled={approving}
+                aria-label={`Confirmer le refus de la demande de ${displayName}`}
+              >
+                Confirmer le refus
+              </Button>
+              <Button
+                type="button"
+                variant="ghost-gh"
+                className="min-h-11"
+                autoFocus
+                onClick={() => setConfirmDecline(false)}
+                aria-label={`Annuler le refus de la demande de ${displayName}`}
+              >
+                Annuler
+              </Button>
+            </>
+          ) : (
             <Button
               type="button"
-              variant="destructive"
+              variant="ghost-gh"
               className="min-h-11"
-              onClick={onDecline}
+              onClick={() => setConfirmDecline(true)}
               disabled={approving}
+              aria-label={`Refuser la demande de ${displayName}`}
             >
-              Confirmer le refus
+              Refuser
             </Button>
-            <Button type="button" variant="ghost-gh" className="min-h-11" onClick={() => setConfirmDecline(false)}>
-              Annuler
-            </Button>
-          </>
-        ) : (
+          )}
           <Button
             type="button"
-            variant="ghost-gh"
-            className="min-h-11"
-            onClick={() => setConfirmDecline(true)}
+            variant="emerald-soft"
+            className="min-h-11 gap-2"
+            onClick={onApprove}
             disabled={approving}
-            aria-label={`Refuser la demande de ${displayName}`}
+            aria-label={`Approuver ${displayName}`}
           >
-            Refuser
+            <UserCheck size={16} aria-hidden="true" />
+            {approving ? 'Approbation…' : 'Approuver'}
           </Button>
-        )}
-        <Button
-          type="button"
-          variant="emerald-soft"
-          className="min-h-11 gap-2"
-          onClick={onApprove}
-          disabled={approving}
-          aria-label={`Approuver ${displayName}`}
-        >
-          <UserCheck size={16} aria-hidden="true" />
-          {approving ? 'Approbation…' : 'Approuver'}
-        </Button>
         </div>
       </div>
     </Card>

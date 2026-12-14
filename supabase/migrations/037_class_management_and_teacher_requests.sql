@@ -44,6 +44,8 @@
 --   drop function if exists public.request_teacher_role(text);
 --   drop function if exists public.cancel_teacher_request();
 --   drop function if exists public.decline_teacher_request(uuid);
+--   drop trigger if exists teacher_request_fields_guard on public.profiles;
+--   drop function if exists public.guard_teacher_request_fields();
 --   alter table public.profiles drop constraint if exists profiles_teacher_request_note_check;
 --   alter table public.profiles drop column if exists teacher_request_note;
 --   alter table public.classes drop column if exists archived_at;
@@ -265,7 +267,12 @@ security invoker
 set search_path = public
 as $$
 declare
-  clean_note text := btrim(regexp_replace(coalesce(p_note, ''), '[[:cntrl:][:space:]]+', ' ', 'g'));
+  -- Invisible and bidi formatting characters (U+200B–U+200F, U+202A–U+202E,
+  -- U+2060–U+2069, U+FEFF) could make a note display misleadingly to the
+  -- reviewer: removed. Control characters and runs of spaces become one space.
+  clean_note text := btrim(regexp_replace(
+    regexp_replace(coalesce(p_note, ''), '[\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]', '', 'g'),
+    '[[:cntrl:][:space:]]+', ' ', 'g'));
 begin
   if auth.uid() is null then
     raise exception 'must be authenticated' using errcode = '42501';
@@ -278,11 +285,13 @@ begin
       using errcode = '22023';
   end if;
 
+  perform set_config('app.in_teacher_request_rpc', 'true', true);
   update public.profiles
      set role = 'pending_teacher',
          teacher_request_note = clean_note
    where id = auth.uid()
      and role = 'student';
+  perform set_config('app.in_teacher_request_rpc', 'false', true);
 end;
 $$;
 
@@ -356,12 +365,14 @@ begin
     raise exception 'INVALID_STATE: target not in pending_teacher state';
   end if;
 
+  perform set_config('app.in_decline_teacher_rpc', 'true', true);
   update public.profiles
      set role = 'student',
          role_requested_at = null,
          teacher_request_note = null
    where id = target_user_id
      and role = 'pending_teacher';
+  perform set_config('app.in_decline_teacher_rpc', 'false', true);
 
   if not found then
     raise exception 'INVALID_STATE: target not in pending_teacher state';
@@ -387,3 +398,68 @@ $$;
 
 revoke execute on function public.decline_teacher_request(uuid) from public, anon;
 grant execute on function public.decline_teacher_request(uuid) to authenticated;
+
+-- ─── 8. Teacher requests: the same rules on the direct REST path ──────────
+-- (security-auditor 14/12/2026, M1 + L1 + L3.) `profiles: update own` (023)
+-- and the institution_admin policy (009) let the same changes through a plain
+-- PATCH, around the RPCs above. This trigger runs after prevent_role_escalation
+-- (triggers fire in name order) and:
+--   • leaving pending_teacher, by any path: the note is erased (also on
+--     approval: minimisation); back to student, role_requested_at too;
+--   • a decline done by PATCH (pending_teacher → student by someone else) is
+--     audited like one done through decline_teacher_request (mirror of 026);
+--   • otherwise the note and role_requested_at only change through
+--     request_teacher_role(): a direct PATCH keeps the old values (no note of
+--     any shape, no jumping the review queue with a back-dated request).
+create or replace function public.guard_teacher_request_fields()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if old.role = 'pending_teacher' and new.role is distinct from 'pending_teacher' then
+    new.teacher_request_note := null;
+    if new.role = 'student' then
+      new.role_requested_at := null;
+      if (select auth.uid()) is distinct from new.id
+         and coalesce(current_setting('app.in_decline_teacher_rpc', true), '') <> 'true' then
+        insert into public.admin_audit_log (actor_id, action, target_type, target_id, metadata)
+        values (
+          (select auth.uid()),
+          'decline_teacher_direct_patch',
+          'user',
+          new.id,
+          jsonb_build_object(
+            'caller_institution_id', public.get_my_institution_id(),
+            'previous_role', old.role,
+            'new_role', new.role,
+            'path', 'direct_patch'
+          )
+        );
+      end if;
+    end if;
+    return new;
+  end if;
+
+  if (select auth.uid()) is null
+     or public.get_my_role() = 'super_admin'
+     or coalesce(current_setting('app.in_teacher_request_rpc', true), '') = 'true' then
+    return new;
+  end if;
+
+  new.teacher_request_note := old.teacher_request_note;
+  -- prevent_role_escalation stamps now() on student → pending_teacher: keep it.
+  if not (old.role = 'student' and new.role = 'pending_teacher') then
+    new.role_requested_at := old.role_requested_at;
+  end if;
+  return new;
+end;
+$$;
+
+revoke execute on function public.guard_teacher_request_fields() from public, anon, authenticated;
+
+drop trigger if exists teacher_request_fields_guard on public.profiles;
+create trigger teacher_request_fields_guard
+  before update on public.profiles
+  for each row execute function public.guard_teacher_request_fields();

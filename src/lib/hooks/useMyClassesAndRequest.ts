@@ -128,7 +128,12 @@ export function useMyClassesAndRequest(): UseMyClassesAndRequestResult {
 
   const requestTeacher = useCallback(
     async (note: string) => {
-      const clean = note.replace(/\s+/g, ' ').trim();
+      // Same cleaning as the server (migration 037): invisible/bidi characters
+      // removed, whitespace runs collapsed.
+      const clean = note
+        .replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
       if (clean.length < TEACHER_NOTE_MIN || clean.length > TEACHER_NOTE_MAX) {
         setError(`Ta note doit faire entre ${TEACHER_NOTE_MIN} et ${TEACHER_NOTE_MAX} caractères.`);
         return false;
