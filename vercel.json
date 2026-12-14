@@ -1,6 +1,11 @@
 {
   "installCommand": "npm ci --legacy-peer-deps",
   "buildCommand": "npm run build",
+  "git": {
+    "deploymentEnabled": {
+      "claude/*": false
+    }
+  },
   "rewrites": [
     { "source": "/en", "destination": "/en/index.html" },
     { "source": "/story", "destination": "/story/index.html" },
