@@ -5,6 +5,18 @@
 
 ---
 
+## 🤖 14 décembre 2026 — `ai-help careers` parle les sept métiers
+
+*Module IA · parcours par métier*
+
+**Le défi :** la leçon « L'IA par parcours métier » et la commande `ai-help careers` ne citaient que quatre profils (DevOps, fullstack, enseignant, étudiant). Les parcours data, cybersécurité défensive, support informatique et créatifs n'y apparaissaient pas.
+
+**La décision :** `ai-help careers` couvre maintenant les sept parcours, avec deux usages concrets de l'IA chacun et la précaution qui va avec (relire, tester sur une copie, masquer les données sensibles). La leçon renvoie vers la page Parcours. Un test casse si un parcours est ajouté sans sa section dans `ai-help careers`.
+
+**L'impact :** la théorie du module IA et les parcours métier disent la même chose.
+
+---
+
 ## 📍 13 décembre 2026 — Le parcours te suit dans les leçons
 
 *Parcours · rappel dans la leçon · tableau de bord*
