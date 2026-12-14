@@ -11,7 +11,8 @@ import { cmdEnv, handleEnv } from './commands/env';
 import { handleWindows } from './commands/windows';
 import { GET_CHILD_ITEM, parsePsArgs, psNotSimulated } from './commands/psParams';
 import type { PsCmdlet } from './commands/psParams';
-import { GET_UNIQUE, GROUP_OBJECT, SORT_OBJECT, helpNote, psGetUnique, psGroupLines, psSortLines, runCut, runSort, runUniq, runWc } from './commands/textTools';
+import { GET_UNIQUE, GROUP_OBJECT, SORT_OBJECT, helpNote, psGetUnique, psGroupLines, psSortLines, runCut, runDiff, runSort, runUniq, runWc } from './commands/textTools';
+import { compareLines, compareTable, psWhereObject } from './commands/psFilters';
 import type { ReadText } from './commands/textTools';
 import { runFind, runXargs } from './commands/find';
 import { expandGlob } from './commands/glob';
@@ -1460,6 +1461,12 @@ let stdoutIsTerminal = true;
  */
 let stdoutIsFormatted = true;
 
+/** Cmdlets whose output objects (files, processes) the simulator prints as text: filtering them by property is not simulated. */
+const OBJECT_CMDLETS = new Set(['get-childitem', 'gci', 'dir', 'ls', 'get-item', 'gi', 'get-process', 'gps', 'ps', 'get-service', 'gsv']);
+/** Cmdlets that pass the objects they receive along unchanged in kind. */
+const OBJECT_PASSING_CMDLETS = new Set(['sort-object', 'sort', 'select-object', 'select', 'where-object', 'where', '?', 'tee-object', 'tee']);
+/** True while the stage being run reads the output of one of OBJECT_CMDLETS. */
+let stdinIsObjects = false;
 /** Cmdlets that receive objects and write them as PowerShell shows them. */
 const FORMATTING_CMDLETS = new Set(['tee-object', 'tee', 'out-file', 'out-string', 'out-host', 'oh', 'format-table', 'ft']);
 
@@ -1758,6 +1765,89 @@ function tableCell(row: string, columns: string[], column: number): string {
   return row.trim().split(/\s+/)[column] ?? '';
 }
 
+/** `diff a b` (GNU diffutils): from two files, or a file and standard input (`-`). */
+function runDiffTool(state: TerminalState, args: string[], stdin: string | undefined): CommandOutput {
+  const read: ReadText = (p) => {
+    const node = getNode(state.root, resolvePath(state, p));
+    if (!node) return { error: 'missing' };
+    return node.type === 'directory' ? { error: 'directory' } : { content: node.content };
+  };
+  const isDirectory = (p: string) => getNode(state.root, resolvePath(state, p))?.type === 'directory';
+  const result = runDiff(args, stdin, read, isDirectory);
+  return { lines: result.lines, newState: state, status: result.status };
+}
+
+/**
+ * `Compare-Object (Get-Content a.txt) (Get-Content b.txt)` and its Windows
+ * aliases `compare` and `diff`. A bare word is a string, not a file: `diff
+ * a.txt b.txt` compares the two names, as the real PowerShell does.
+ */
+/** Compare-Object's own parameters, in the order PowerShell 7.7 lists them. */
+const COMPARE_PARAMS = ['ReferenceObject', 'DifferenceObject', 'SyncWindow', 'Property', 'ExcludeDifferent', 'IncludeEqual', 'PassThru', 'Culture', 'CaseSensitive'];
+const COMMON_PARAMS = ['Verbose', 'Debug', 'ErrorAction', 'WarningAction', 'InformationAction', 'ProgressAction', 'ErrorVariable', 'WarningVariable', 'InformationVariable', 'OutVariable', 'OutBuffer', 'PipelineVariable'];
+
+function runCompareObject(state: TerminalState, rest: string): CommandOutput {
+  const same = (lines: OutputLine[], status = 0): CommandOutput => ({ lines, newState: state, status });
+  const token = /\s*(?:\(\s*(?:get-content|gc|cat|type)\s+(?:-path\s+)?('[^']*'|"[^"]*"|[^\s)]+)\s*\)|('[^']*'|"[^"]*"|[^\s]+))/iy;
+  const lists: { reference?: string[]; difference?: string[] } = {};
+  const switches = new Set<string>();
+  const positional: string[][] = [];
+  let pending: 'reference' | 'difference' | undefined;
+  let m: RegExpExecArray | null;
+  token.lastIndex = 0;
+  const trimmedRest = rest.trim();
+  while (token.lastIndex < trimmedRest.length && (m = token.exec(trimmedRest))) {
+    const unquote = (t: string) => t.replace(/^(['"])(.*)\1$/, '$2');
+    if (m[1] !== undefined) {
+      const path = unquote(m[1]);
+      const node = getNode(state.root, resolvePath(state, path));
+      if (!node || node.type === 'directory') {
+        return same([{ text: `Get-Content: Cannot find path '${displayPathForEnv(resolvePath(state, path), 'windows')}' because it does not exist.`, type: 'error' }], 1);
+      }
+      const lines = node.content === '' ? [] : node.content.split('\n');
+      if (pending) { lists[pending] = lines; pending = undefined; } else positional.push(lines);
+      continue;
+    }
+    const word = m[2];
+    const param = /^-(\w+)$/.exec(word)?.[1].toLowerCase();
+    if (param) {
+      // PowerShell resolves a prefix among the cmdlet's own parameters first,
+      // then the common ones (-ErrorAction…); several own matches are ambiguous.
+      const own = COMPARE_PARAMS.filter((n) => n.toLowerCase().startsWith(param));
+      const exact = own.find((n) => n.toLowerCase() === param);
+      if (own.length > 1 && !exact) {
+        const all = [...own, ...COMMON_PARAMS.filter((n) => n.toLowerCase().startsWith(param))];
+        return same([{ text: `Compare-Object: Parameter cannot be processed because the parameter name '${word.slice(1)}' is ambiguous. Possible matches include: ${all.map((n) => `-${n}`).join(' ')}.`, type: 'error' }], 1);
+      }
+      const name = exact ?? own[0];
+      if (name === 'ReferenceObject') { pending = 'reference'; continue; }
+      if (name === 'DifferenceObject') { pending = 'difference'; continue; }
+      if (name === 'IncludeEqual' || name === 'ExcludeDifferent' || name === 'CaseSensitive') { switches.add(name.toLowerCase()); continue; }
+      if (name || COMMON_PARAMS.some((n) => n.toLowerCase().startsWith(param))) {
+        return same([{ text: `Le paramètre -${name ?? word.slice(1)} de Compare-Object n'est pas simulé dans ce terminal d'entraînement.`, type: 'info' }]);
+      }
+      return same([{ text: `Compare-Object: A parameter cannot be found that matches parameter name '${word.slice(1)}'.`, type: 'error' }], 1);
+    }
+    if (/^[$(@]/.test(word)) {
+      return same([{ text: "Ce terminal d'entraînement simule Compare-Object sur des fichiers lus par Get-Content, (Get-Content a.txt), ou sur des mots. Les variables et les sous-expressions ne sont pas simulées.", type: 'info' }]);
+    }
+    const value = [unquote(word)];
+    if (pending) { lists[pending] = value; pending = undefined; } else positional.push(value);
+  }
+  for (const list of positional) {
+    if (!lists.reference) lists.reference = list;
+    else if (!lists.difference) lists.difference = list;
+  }
+  if (!lists.reference || !lists.difference) {
+    const missing = !lists.reference ? 'ReferenceObject' : 'DifferenceObject';
+    return same([{ text: `Compare-Object: Cannot process command because of one or more missing mandatory parameters: ${missing}.`, type: 'error' }], 1);
+  }
+  const rows = compareLines(lists.reference, lists.difference, switches.has('casesensitive'))
+    // -ExcludeDifferent alone still lists the equal lines (real pwsh 7.7).
+    .filter((r) => (r.side === '==' ? switches.has('includeequal') || switches.has('excludedifferent') : !switches.has('excludedifferent')));
+  return same(outLines(compareTable(rows)));
+}
+
 /** Script blocks (`Sort-Object { [int]$_ }`) are not simulated: say so rather than print a false error. */
 function scriptBlockNote(cmdlet: string, args: string[]): OutputLine[] | null {
   return args.some((a) => a.startsWith('{'))
@@ -1953,10 +2043,21 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
       // With a file argument they read the file and ignore standard input.
       return operands.length ? runSimple(state, text, env) : same(outLines(input));
 
+    case 'where-object':
+    case 'where':
+    case '?': {
+      if (env !== 'windows' && cmd !== 'where-object') return runSimple(state, text, env);
+      const rest = text.trim().replace(/^\S+/, '');
+      const result = psWhereObject(rest, input, stdinIsObjects || framedTable(input).header.length > 0);
+      return { lines: result.lines, newState: state, status: result.status };
+    }
+
+    case 'diff':
+      if (env === 'windows') return runSimple(state, text, env);
+      return runDiffTool(state, args, stdin);
+
     case 'less':
     case 'more':
-    case 'where-object':
-    case '?':
     case 'format-list':
     case 'fl':
     case 'format-table':
@@ -1998,6 +2099,9 @@ function runPipeline(state: TerminalState, stages: Stage[], env: TerminalEnv): P
   let ok = true;
   let clear = false;
 
+  // Objects from Get-ChildItem & co. stay objects through Sort-Object or
+  // Select-Object, until a cmdlet turns them into text.
+  let upstreamObjects = false;
   for (let i = 0; i < stages.length; i++) {
     const stage = stages[i];
     const isLast = i === stages.length - 1;
@@ -2052,12 +2156,17 @@ function runPipeline(state: TerminalState, stages: Stage[], env: TerminalEnv): P
     const nextCmd = isLast ? '' : (stages[i + 1].text.trim().split(/\s+/)[0] ?? '').toLowerCase();
     stdoutIsTerminal = outerTerminal && fds[1].kind === 'screen';
     stdoutIsFormatted = outerFormatted && (fds[1].kind !== 'pipe' || FORMATTING_CMDLETS.has(nextCmd));
+    const stageCmd = (stage.text.trim().split(/\s+/)[0] ?? '').toLowerCase();
+    stdinIsObjects = env === 'windows' && i > 0 && upstreamObjects;
+    if (OBJECT_CMDLETS.has(stageCmd)) upstreamObjects = true;
+    else if (!OBJECT_PASSING_CMDLETS.has(stageCmd)) upstreamObjects = false;
     let result: CommandOutput;
     try {
       result = stdin !== undefined ? runFilter(base, stage.text, stdin, env) : runSimple(base, stage.text, env);
     } finally {
       stdoutIsTerminal = outerTerminal;
       stdoutIsFormatted = outerFormatted;
+      stdinIsObjects = false;
     }
     if (result.clear) { screen = []; clear = true; }
     ok = result.status !== undefined ? result.status === 0 : !result.lines.some((l) => l.type === 'error');
@@ -2710,6 +2819,11 @@ function runSimple(state: TerminalState, trimmed: string, env: TerminalEnv): Com
     }
   }
 
+  if (env === 'windows') {
+    const compare = trimmed.match(/^(?:compare-object|compare|diff)(?=\s|$)(.*)$/is);
+    if (compare) return runCompareObject(newState, compare[1]);
+  }
+
   // Parse command; variables expand here, once, for every command (`cd $HOME`).
   let parts = parseArgs(trimmed, expansionVars(newState, env));
   const cmd = parts[0]?.toLowerCase();
@@ -2755,6 +2869,7 @@ function runSimple(state: TerminalState, trimmed: string, env: TerminalEnv): Com
   }
 
   if ((cmd === 'sort' || cmd === 'uniq' || cmd === 'cut') && env !== 'windows') return runTextTool(newState, cmd, args, undefined);
+  if (cmd === 'diff' && env !== 'windows') return runDiffTool(newState, args, undefined);
   if ((cmd === 'find' || cmd === 'xargs') && env !== 'windows') {
     const runner = commandRunner(newState, env);
     const result = cmd === 'find' ? runFind(args, runner.deps) : runXargs(args, undefined, runner.deps);
