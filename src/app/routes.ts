@@ -13,7 +13,7 @@ const Landing = lazyWithRetry(() =>
   import('./components/Landing').then(({ Landing }) => ({ default: Landing }))
 );
 const EnglishLanding = lazyWithRetry(() =>
-  import('./components/EnglishLanding').then(({ EnglishLanding }) => ({ default: EnglishLanding }))
+  import('./components/Landing').then(({ EnglishLanding }) => ({ default: EnglishLanding }))
 );
 const PrivacyPolicy = lazyWithRetry(() =>
   import('./components/PrivacyPolicy').then(({ PrivacyPolicy }) => ({ default: PrivacyPolicy }))
