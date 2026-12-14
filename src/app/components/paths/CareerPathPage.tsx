@@ -15,6 +15,7 @@ import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 import { NotFound } from '../NotFound';
+import { CompetencyFramework } from './CompetencyFramework';
 
 const linkFocus =
   'rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--github-bg)]';
@@ -190,6 +191,8 @@ export function CareerPathContent({ path: source }: { path: CareerPath }) {
           })}
         </ol>
       </section>
+
+      <CompetencyFramework pathSlug={path.slug} locale={locale} />
 
       <section aria-labelledby="bientot-title" className="mb-12">
         <h2 id="bientot-title" className="text-xl font-bold text-[var(--github-text-primary)] mb-4">
