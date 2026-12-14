@@ -212,17 +212,26 @@ export function isNullDevice(target: string, env: TerminalEnv): boolean {
 export function stripComment(line: string, env: TerminalEnv): string {
   if (env === 'macos') return line;
   const escape = env === 'windows' ? '`' : '\\';
+  // A word starts after unescaped whitespace or an operator (`echo c;#d` runs `echo c`).
+  const wordBreak = env === 'windows' ? ' \t;|&(){}' : ' \t;|&()<>';
   let quote = '';
+  let escaped = false;
   for (let i = 0; i < line.length; i++) {
     const ch = line[i];
+    const prevEscaped = escaped;
+    escaped = false;
     if (quote) {
       if (quote === '"' && ch === escape) { i++; continue; }
       if (ch === quote) quote = '';
       continue;
     }
-    if (ch === escape) { i++; continue; }
+    if (ch === escape) { i++; escaped = true; continue; }
     if (ch === '"' || ch === "'") { quote = ch; continue; }
-    if (ch === '#' && (i === 0 || line[i - 1] === ' ' || line[i - 1] === '\t')) return line.slice(0, i).trimEnd();
+    if (ch === '#' && (i === 0 || (!prevEscaped && wordBreak.includes(line[i - 1])))) {
+      // PowerShell `<# … #>` is a block comment, not a line comment.
+      if (env === 'windows' && line[i - 1] === '<') continue;
+      return line.slice(0, i).trimEnd();
+    }
   }
   return line;
 }

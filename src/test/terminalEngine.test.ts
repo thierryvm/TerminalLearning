@@ -4314,6 +4314,16 @@ describe('downloads land in the folder', () => {
     expect(run('linux', 'curl -X POST https://api.example.com/data -d x=1').text).toContain('"url":"https://api.example.com/data"');
   });
 
+  it('curl -o /dev/null throws the body away, -w prints the status (curl 8)', () => {
+    expect(run('linux', 'curl -s -o /dev/null -w "%{http_code}" https://example.com').text).toBe('200');
+  });
+
+  it('wget -qO- prints the page instead of saving a file; -P picks the folder', () => {
+    const shown = run('linux', 'wget -qO- https://example.com/install.sh', 'ls');
+    expect(shown.text.split(/\s+/)).not.toContain('install.sh');
+    expect(run('linux', 'mkdir dl', 'wget -P dl https://example.com/a.zip', 'ls dl').text.split(/\s+/)).toContain('a.zip');
+  });
+
   it('Invoke-WebRequest -OutFile creates the file', () => {
     const { text } = run('windows', 'Invoke-WebRequest -Uri https://example.com/fichier.zip -OutFile fichier.zip', 'Get-ChildItem -Name');
     expect(text.split('\n')).toContain('fichier.zip');

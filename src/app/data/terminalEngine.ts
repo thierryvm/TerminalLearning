@@ -2859,7 +2859,8 @@ export function processCommand(state: TerminalState, input: string, env: Termina
   const newState: TerminalState = { ...state, commandHistory: newHistory };
 
   // History keeps the line as typed, comment included; only the code before `#` runs.
-  const code = stripComment(trimmed, env);
+  // A trailing `;` ends the list with nothing after it (`echo c;`, `echo c;# note`); `\;` stays (find -exec).
+  const code = stripComment(trimmed, env).replace(env === 'windows' ? /(?<!`);\s*$/ : /(?<!\\);\s*$/, '').trimEnd();
   if (!code) return { lines: expandedFrom ? [expandedFrom] : [], newState };
   const wasWindows = windowsPaths;
   windowsPaths = env === 'windows';

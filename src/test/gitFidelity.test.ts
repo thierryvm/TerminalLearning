@@ -514,6 +514,12 @@ describe('git config remembers what the learner sets', () => {
     expect(texts(run(createInitialState(), ['git config --global --unset nope']))).toEqual(['error: key does not contain a section: nope']);
   });
 
+  it('a value with spaces needs quotes: the learner is told, nothing is stored', () => {
+    const r = run(createInitialState(), ['git config user.name Ada Lovelace']);
+    expect(r.status).toBe(1);
+    expect(texts(run(r.newState, ['git config user.name']))).toEqual(['user']);
+  });
+
   it('the next commit is signed with the configured identity', () => {
     const r = run(gitRepoEmpty.apply(createInitialState()), [
       'git config --global user.name "Ada Lovelace"', 'git config --global user.email "ada@example.com"',

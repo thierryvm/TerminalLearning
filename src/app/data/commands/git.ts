@@ -2752,7 +2752,7 @@ export function handleGit(
       if (annotated && message !== undefined) {
         const time = Math.floor(Date.now() / 1000);
         const tz = -new Date().getTimezoneOffset();
-        notes[name] = { message, time, tz, id: tagId({ object: at, name, author: newState.user, time, tz, message }) };
+        notes[name] = { message, time, tz, id: tagId({ object: at, name, author: committer(newState), time, tz, message }) };
       }
       setGit({ ...g, tags: { ...tags, [name]: at }, tagNotes: notes });
       const after = notes[name]?.id ?? at;
@@ -2817,7 +2817,7 @@ export function handleGit(
       if (note) {
         lines.push(
           { text: `tag ${spec}`, type: 'success' },
-          { text: `Tagger: ${ident(newState.user)}`, type: 'output' },
+          { text: `Tagger: ${ident(committer(newState))}`, type: 'output' },
           { text: `Date:   ${formatGitDate(note.time, note.tz)}`, type: 'output' },
           blank,
           ...note.message.split('\n').map((l) => ({ text: l, type: 'output' as const })),
@@ -2962,12 +2962,16 @@ export function handleGit(
       }
       const [key, ...valueWords] = words;
       if (!key || key.startsWith('-')) return notSimulated(`git config ${args.slice(1).join(' ')}`.trim(), newState);
-      if (!/^[A-Za-z][\w-]*\.[\w.-]+$/.test(key)) return fail(1, `error: key does not contain a section: ${key}`);
+      if (!/^[A-Za-z][\w-]*\.[\w.-]+$/.test(key)) return fail(valueWords.length ? 2 : 1, `error: key does not contain a section: ${key}`);
+      // `git config user.name Ada Lovelace` without quotes: the second word is a value pattern, not part of the name.
+      if (valueWords.length > 1) {
+        return { lines: [{ text: `Une valeur avec des espaces se met entre guillemets : git config ${args.slice(1, args.indexOf(key) + 1).join(' ')} "${valueWords.join(' ')}"`, type: 'info' }], newState, status: 1 };
+      }
       if (!valueWords.length) {
         const value = set[key] ?? defaults[key];
         return value === undefined ? { lines: [], newState, status: 1 } : { lines: [{ text: value, type: 'output' }], newState };
       }
-      return { lines: [], newState: { ...newState, gitConfig: { ...set, [key]: valueWords.join(' ') } } };
+      return { lines: [], newState: { ...newState, gitConfig: { ...set, [key]: valueWords[0] } } };
     }
 
     // ── git cherry-pick ─────────────────────────────────────────────────────────

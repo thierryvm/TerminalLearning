@@ -15,7 +15,7 @@ function fakeIp(host: string): string {
 const VALUE_OPTIONS: Record<string, Set<string>> = {
   ssh: new Set(['-p', '-i', '-l', '-o', '-F', '-J', '-L', '-R', '-D', '-b', '-c', '-E', '-e', '-m', '-O', '-Q', '-S', '-W', '-w']),
   scp: new Set(['-P', '-i', '-o', '-F', '-l', '-c', '-J', '-S']),
-  curl: new Set(['-o', '--output', '-u', '--user', '-X', '--request', '-H', '--header', '-d', '--data', '--data-raw', '-F', '--form', '-A', '--user-agent', '-e', '--referer', '-b', '--cookie', '-c', '--cookie-jar', '-m', '--max-time', '-x', '--proxy']),
+  curl: new Set(['-w', '--write-out', '-o', '--output', '-u', '--user', '-X', '--request', '-H', '--header', '-d', '--data', '--data-raw', '-F', '--form', '-A', '--user-agent', '-e', '--referer', '-b', '--cookie', '-c', '--cookie-jar', '-m', '--max-time', '-x', '--proxy']),
   wget: new Set(['-O', '--output-document', '-o', '--output-file', '-i', '--input-file', '-P', '--directory-prefix', '-t', '--tries', '-T', '--timeout', '--limit-rate', '-U', '--user-agent']),
 };
 
@@ -111,6 +111,11 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
       // -o file / -O (the name at the end of the URL): the body goes to a file, curl shows its progress meter.
       const outFile = optionValue(args, '-o', '--output')
         ?? (args.includes('-O') || args.includes('--remote-name') ? url.split('?')[0].split('/').pop() || '' : undefined);
+      if (outFile !== undefined && (outFile === '/dev/null' || /^(\$null|nul)$/i.test(outFile))) {
+        // Thrown away: only what -w asks for is printed (`-w "%{http_code}"`).
+        const format = optionValue(args, '-w', '--write-out');
+        return { lines: format ? [{ text: format.replace(/%\{http_code\}/g, '200').replace(/\\n/g, ''), type: 'output' }] : [], newState };
+      }
       if (outFile !== undefined && save) {
         if (!outFile) return { lines: [{ text: 'curl: (23) Remote file name has no length', type: 'error' }], newState, status: 23 };
         const saved = save(newState, outFile, body);
@@ -129,6 +134,12 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
     }
 
     case 'wget': {
+      // `-qO-` is `-q -O -`: split clustered short options, the value of -O may be glued on.
+      args = args.flatMap((a) => {
+        const m = /^-([a-zA-Z]*)O(.*)$/.exec(a);
+        if (!m || a.startsWith('--')) return [a];
+        return [...m[1].split('').map((f) => `-${f}`), '-O', ...(m[2] ? [m[2]] : [])];
+      });
       const inputFile = optionValue(args, '-i', '--input-file');
       if (inputFile !== undefined) {
         // One URL per line; each one is downloaded like `wget <url>`.
@@ -156,7 +167,14 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
       }
       const url = operands('wget', args)[0] ?? '';
       if (!url) return { lines: [{ text: 'Usage: wget <url>', type: 'error' }], newState };
-      const filename = optionValue(args, '-O', '--output-document') ?? (url.split('?')[0].split('/').pop() || 'index.html');
+      const named = optionValue(args, '-O', '--output-document');
+      if (named === '-') {
+        // `wget -qO- url`: the page goes to the screen (or the pipe), no file.
+        return { lines: [{ text: downloadedContent(url), type: 'output' }], newState };
+      }
+      const folder = optionValue(args, '-P', '--directory-prefix');
+      const base = named ?? (url.split('?')[0].split('/').pop() || 'index.html');
+      const filename = folder && !named ? `${folder.replace(/\/+$/, '')}/${base}` : base;
       let state = newState;
       if (save) {
         const saved = save(newState, filename, downloadedContent(url));

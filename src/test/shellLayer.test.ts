@@ -378,6 +378,12 @@ describe('comments after a command (lessons show `cmd   # explication`)', () => 
     expect(errors(kill.last)).toEqual([]);
   });
 
+  it('bash: a word starts after an operator, not after an escaped space', () => {
+    expect(text(run('linux', 'echo c;#d').last)).toBe('c');
+    expect(text(run('linux', 'echo a\\ #b').last)).toBe('a #b');
+    expect(text(run('linux', 'echo c;').last)).toBe('c');
+  });
+
   it('history keeps the line as typed', () => {
     const { state } = run('linux', 'echo a # b');
     expect(state.commandHistory[state.commandHistory.length - 1]).toBe('echo a # b');
