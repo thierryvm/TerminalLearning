@@ -11,8 +11,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, renderHook, waitFor } from '@testing-library/react';
 
 import {
+  HISTORY_WINDOW_MESSAGES,
   RATE_LIMIT_MAX,
   useAiTutor,
+  windowMessages,
   type UseAiTutorOpts,
 } from '@/lib/ai/useAiTutor';
 import { OPENROUTER_DEFAULT_MODEL } from '@/lib/ai/providers';
@@ -366,6 +368,181 @@ describe('useAiTutor — frustration heuristic (plan §10.4)', () => {
     act(() => result.current.setMode('direct'));
     expect(result.current.shouldOfferDirectMode).toBe(false);
     expect(result.current.mode).toBe('direct');
+  });
+});
+
+describe('useAiTutor — direct answer "juste cette fois"', () => {
+  function sentSystemPrompt(call: number): string {
+    const init = fetchSpy.mock.calls[call]![1] as RequestInit;
+    const body = JSON.parse(init.body as string) as {
+      messages: Array<{ role: string; content: string }>;
+    };
+    return body.messages[0]!.content;
+  }
+
+  it('gives ONE direct answer, then returns to the socratic mode', async () => {
+    localStorage.setItem('ai_key_openrouter', FAKE_KEY);
+    fetchSpy.mockImplementation(() =>
+      Promise.resolve(streamResponse([ssePayload('réponse'), 'data: [DONE]\n\n'])),
+    );
+
+    const { result } = renderHook(() => useAiTutor(baseOpts));
+    act(() => result.current.giveConsent());
+    await act(async () => {
+      await result.current.send('q1');
+    });
+    const socraticPrompt = sentSystemPrompt(0);
+
+    act(() => result.current.acceptDirectModeOnce());
+    expect(result.current.mode).toBe('direct');
+
+    await act(async () => {
+      await result.current.send('q2');
+    });
+    expect(sentSystemPrompt(1)).not.toBe(socraticPrompt);
+    expect(result.current.mode).toBe('socratic');
+    expect(sessionStorage.getItem('ai_tutor_mode')).not.toBe('direct');
+
+    await act(async () => {
+      await result.current.send('q3');
+    });
+    expect(sentSystemPrompt(2)).toBe(socraticPrompt);
+  });
+
+  it('keeps the direct answer owed when the request fails', async () => {
+    localStorage.setItem('ai_key_openrouter', FAKE_KEY);
+    fetchSpy.mockResolvedValueOnce(new Response('nope', { status: 500 }));
+
+    const { result } = renderHook(() => useAiTutor(baseOpts));
+    act(() => result.current.giveConsent());
+    act(() => result.current.acceptDirectModeOnce());
+    await act(async () => {
+      await result.current.send('q1');
+    });
+    expect(result.current.error?.code).toBe('server_error');
+    expect(result.current.mode).toBe('direct');
+  });
+
+  it('does not stick after a reload: the one-shot is never persisted', () => {
+    const first = renderHook(() => useAiTutor(baseOpts));
+    act(() => first.result.current.acceptDirectModeOnce());
+    expect(first.result.current.mode).toBe('direct');
+    first.unmount();
+    const second = renderHook(() => useAiTutor(baseOpts));
+    expect(second.result.current.mode).toBe('socratic');
+  });
+
+  it('is not spent by a socratic answer that was already streaming', async () => {
+    localStorage.setItem('ai_key_openrouter', FAKE_KEY);
+    let release: () => void = () => {};
+    const gate = new Promise<void>((r) => {
+      release = r;
+    });
+    fetchSpy
+      .mockImplementationOnce(async () => {
+        await gate;
+        return streamResponse([ssePayload('socratique'), 'data: [DONE]\n\n']);
+      })
+      .mockImplementation(() =>
+        Promise.resolve(streamResponse([ssePayload('directe'), 'data: [DONE]\n\n'])),
+      );
+    const { result } = renderHook(() => useAiTutor(baseOpts));
+    act(() => result.current.giveConsent());
+    let pending: Promise<void> = Promise.resolve();
+    act(() => {
+      pending = result.current.send('q1');
+    });
+    await waitFor(() => expect(result.current.isStreaming).toBe(true));
+    act(() => result.current.acceptDirectModeOnce());
+    await act(async () => {
+      release();
+      await pending;
+    });
+    // The direct answer is still owed…
+    expect(result.current.mode).toBe('direct');
+    await act(async () => {
+      await result.current.send('q2');
+    });
+    // …and spent by the next, direct, one.
+    expect(result.current.mode).toBe('socratic');
+  });
+
+  it('"revenir au socratique" then a manual direct mode is not reverted', async () => {
+    localStorage.setItem('ai_key_openrouter', FAKE_KEY);
+    fetchSpy.mockImplementation(() =>
+      Promise.resolve(streamResponse([ssePayload('réponse'), 'data: [DONE]\n\n'])),
+    );
+    const { result } = renderHook(() => useAiTutor(baseOpts));
+    act(() => result.current.giveConsent());
+    act(() => result.current.acceptDirectModeOnce());
+    act(() => result.current.setMode('socratic'));
+    act(() => result.current.setMode('direct'));
+    await act(async () => {
+      await result.current.send('q1');
+    });
+    expect(result.current.mode).toBe('direct');
+  });
+
+  it('a manual setMode("direct") stays direct (no silent revert)', async () => {
+    localStorage.setItem('ai_key_openrouter', FAKE_KEY);
+    fetchSpy.mockImplementation(() =>
+      Promise.resolve(streamResponse([ssePayload('réponse'), 'data: [DONE]\n\n'])),
+    );
+    const { result } = renderHook(() => useAiTutor(baseOpts));
+    act(() => result.current.giveConsent());
+    act(() => result.current.setMode('direct'));
+    await act(async () => {
+      await result.current.send('q1');
+    });
+    expect(result.current.mode).toBe('direct');
+  });
+});
+
+describe('useAiTutor — sliding history window (cost control)', () => {
+  const msg = (role: 'user' | 'assistant', i: number) => ({ role, content: `${role}-${i}` });
+
+  it('returns a copy of a short conversation untouched', () => {
+    const all = [msg('user', 1), msg('assistant', 1), msg('user', 2)];
+    expect(windowMessages(all)).toEqual(all);
+    expect(windowMessages(all)).not.toBe(all);
+  });
+
+  it('keeps the newest messages and always opens on a learner message', () => {
+    const all = Array.from({ length: 21 }, (_, i) =>
+      msg(i % 2 === 0 ? 'user' : 'assistant', i),
+    );
+    const win = windowMessages(all);
+    expect(win.length).toBeLessThanOrEqual(HISTORY_WINDOW_MESSAGES);
+    expect(win[0]!.role).toBe('user');
+    expect(win[win.length - 1]).toEqual(all[all.length - 1]);
+
+    // Even-sized tail that would open on an assistant turn: one is dropped.
+    const win4 = windowMessages(all, 4);
+    expect(win4.map((m) => m.role)).toEqual(['user', 'assistant', 'user']);
+  });
+
+  it('never sends more than the window to the provider on a long conversation', async () => {
+    localStorage.setItem('ai_key_openrouter', FAKE_KEY);
+    fetchSpy.mockImplementation(() =>
+      Promise.resolve(streamResponse([ssePayload('ok'), 'data: [DONE]\n\n'])),
+    );
+    const { result } = renderHook(() => useAiTutor({ ...baseOpts, initialMode: 'direct' }));
+    act(() => result.current.giveConsent());
+    for (let i = 0; i < 9; i++) {
+      await act(async () => {
+        await result.current.send(`question ${i}`);
+      });
+    }
+    // The screen keeps everything…
+    expect(result.current.messages).toHaveLength(18);
+    // …the last request carries the system prompt + at most the window.
+    const init = fetchSpy.mock.calls[8]![1] as RequestInit;
+    const body = JSON.parse(init.body as string) as {
+      messages: Array<{ role: string; content: string }>;
+    };
+    expect(body.messages.length).toBeLessThanOrEqual(1 + HISTORY_WINDOW_MESSAGES);
+    expect(body.messages[1]!.role).toBe('user');
+    expect(body.messages[body.messages.length - 1]!.content).toContain('question 8');
   });
 });
 

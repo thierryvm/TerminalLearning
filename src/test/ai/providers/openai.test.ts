@@ -57,6 +57,8 @@ describe('OpenAI chat — request shape', () => {
     const [url, init] = fetchSpy.mock.calls[0] as [string, RequestInit];
     expect(url).toBe(OPENAI_URL);
     expect(init.credentials).toBe('omit');
+    // Cost cap: the learner pays for every output token with their own key.
+    expect((JSON.parse(init.body as string) as { max_completion_tokens: number }).max_completion_tokens).toBe(1024);
   });
 
   it('does NOT send HTTP-Referer or X-Title headers (those are OpenRouter-specific)', async () => {

@@ -34,6 +34,13 @@ export const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
  */
 export const OPENROUTER_DEFAULT_MODEL = 'anthropic/claude-sonnet-4.6';
 
+/**
+ * Output cap, same value as the Anthropic and Gemini providers. Without it a
+ * paid model may answer up to its own maximum (several thousand tokens), and
+ * the learner pays for it with their own key.
+ */
+export const OPENROUTER_MAX_TOKENS = 1024;
+
 const APP_TITLE = 'Terminal Learning Tutor';
 const APP_REFERER = 'https://terminallearning.dev';
 
@@ -81,6 +88,7 @@ export async function chat(params: ChatParams): Promise<ChatStream> {
   const body = JSON.stringify({
     model: params.model,
     stream: true,
+    max_tokens: OPENROUTER_MAX_TOKENS,
     messages: [
       { role: 'system', content: params.systemPrompt },
       ...params.messages,

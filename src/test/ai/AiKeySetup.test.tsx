@@ -52,7 +52,7 @@ describe('AiKeySetup — provider hints and prefix expectations', () => {
   it('shows the OpenRouter prefix expectation and quick help', () => {
     renderSetup('openrouter');
     expect(screen.getByText(/sk-or-v1-…/)).toBeInTheDocument();
-    expect(screen.getByText(/Hub multi-providers/)).toBeInTheDocument();
+    expect(screen.getByText(/Attention au coût/)).toBeInTheDocument();
   });
 
   it('shows the OpenAI CORS warning only for openai', () => {
