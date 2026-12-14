@@ -45,17 +45,23 @@ export const OPENROUTER_DEFAULT_MODEL = 'anthropic/claude-sonnet-5.5';
 export const OPENROUTER_MAX_TOKENS = 1024;
 
 /**
- * Claude models whose thinking cannot be turned off. Thinking counts toward
- * `max_tokens` (https://openrouter.ai/docs/guides/best-practices/reasoning-tokens),
- * so 1024 could be spent before the answer starts: they get the same ceiling
- * as the direct Anthropic route (`ANTHROPIC_THINKING_MAX_TOKENS`). A ceiling,
- * not a spend.
+ * Claude models that may think before answering: Opus 5.5 always thinks, and
+ * Sonnet 5.5 thinks by default on the direct route (see `anthropic.ts`).
+ * OpenRouter does not document a reliable way to switch it off for Claude, and
+ * thinking counts toward `max_tokens`
+ * (https://openrouter.ai/docs/guides/best-practices/reasoning-tokens), so 1024
+ * could be spent before the answer starts. They get the same ceiling as the
+ * direct Anthropic route (`ANTHROPIC_THINKING_MAX_TOKENS`). A ceiling, not a
+ * spend.
  */
-const ALWAYS_THINKING_MODELS: ReadonlySet<string> = new Set(['anthropic/claude-opus-5.5']);
+const THINKING_MODELS: ReadonlySet<string> = new Set([
+  'anthropic/claude-sonnet-5.5',
+  'anthropic/claude-opus-5.5',
+]);
 
 export function openRouterOutputOptions(model: string): { max_tokens: number } {
   return {
-    max_tokens: ALWAYS_THINKING_MODELS.has(model)
+    max_tokens: THINKING_MODELS.has(model)
       ? ANTHROPIC_THINKING_MAX_TOKENS
       : OPENROUTER_MAX_TOKENS,
   };

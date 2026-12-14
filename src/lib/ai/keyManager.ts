@@ -281,6 +281,15 @@ export async function forgetKey(provider: Provider): Promise<void> {
 }
 
 /**
+ * Window event fired at the end of `clearAiSessionData`. Clearing storage does
+ * not reach the state a mounted tutor already holds in memory (consent,
+ * conversation, unlocked passphrase), and a `storage` event never fires in the
+ * tab that made the change: the tutor listens to this event instead, so a
+ * sign-out from another tab also wipes the panel left open in this one.
+ */
+export const AI_SESSION_CLEARED_EVENT = 'tl:ai-session-cleared';
+
+/**
  * Clears all AI session data at signout (THI-207, defense-in-depth + RGPD).
  *
  * RGPD critical: `ai_consent_v1` survives signout in localStorage by default
@@ -316,6 +325,10 @@ export async function clearAiSessionData(opts?: { includeEncrypted?: boolean }):
 
   if (opts?.includeEncrypted) {
     for (const p of PROVIDERS) await forgetKey(p);
+  }
+
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event(AI_SESSION_CLEARED_EVENT));
   }
 }
 

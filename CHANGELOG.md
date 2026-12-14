@@ -5,6 +5,18 @@
 
 ---
 
+## 🤖 14 décembre 2026 — Le tuteur IA retrouve Gemini, et l'élève choisit son modèle
+
+*Tuteur IA · modèles à jour · choix du modèle · déconnexion sur ordinateur partagé*
+
+**Le défi :** Google a éteint `gemini-2.0-flash` le 1er juin 2026. C'était encore le modèle par défaut du tuteur pour Gemini : quiconque venait avec sa propre clé Google recevait une erreur. Les modèles Claude par défaut dataient aussi de la génération précédente.
+
+**La décision :** chaque fournisseur passe à un modèle actuel, et l'élève choisit dans Paramètres IA : Claude Sonnet 5.5 (par défaut) ou Opus 5.5, Gemini 3.5 Flash-Lite (le moins cher, par défaut) ou 3.6 Flash. Le choix est vérifié contre une liste fermée ; une ancienne valeur éteinte est ignorée et effacée. Les réponses restent plafonnées (1 024 jetons), sauf pour les modèles Claude qui réfléchissent avant de répondre : 4 096, car la réflexion compte dans le plafond. À la déconnexion, y compris depuis un autre onglet, le choix du modèle est effacé et le tuteur ouvert oublie la conversation, le consentement et la phrase secrète déverrouillée : l'élève suivant sur un ordinateur d'école repart de zéro.
+
+**L'impact :** le tuteur fonctionne de nouveau avec une clé Gemini. L'ancienne PR #420, ouverte depuis le 9 novembre, est reprise et remise à jour sur main.
+
+---
+
 ## 🗂️ 14 décembre 2026 — Une classe se gère toute l'année, et on peut devenir enseignant depuis l'app
 
 *Espace enseignement · gestion de classe · demande d'accès enseignant · sécurité*

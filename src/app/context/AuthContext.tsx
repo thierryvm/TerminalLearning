@@ -18,7 +18,12 @@ const supabaseLoader = import('../../lib/supabase');
  * additions).
  *
  *  - clearAiSessionData : THI-207 — purge plain LS keys + provider pref +
- *    consent + rate counter + tutor mode (encrypted IndexedDB preserved).
+ *    model choices + consent + rate counter + tutor mode (encrypted IndexedDB
+ *    preserved), then fire AI_SESSION_CLEARED_EVENT so a mounted tutor drops
+ *    its in-memory conversation, consent and passphrase.
+ *
+ * Runs on `signOut` and on every SIGNED_OUT event (sign-out from another tab,
+ * revoked or expired session).
  *  - clearUserRoleCache : F-1 rbac-flow-tester 27/05 — clear in-memory role
  *    cache to prevent cross-account leak via stale promise (THI-186 class).
  */

@@ -162,3 +162,19 @@ describe('THI-207 clearAiSessionData — idempotence and edges', () => {
     expect(localStorage.getItem(CONSENT_KEY)).toBeNull();
   });
 });
+
+describe('clearAiSessionData — tells mounted tutors to drop their in-memory state', () => {
+  it('dispatches AI_SESSION_CLEARED_EVENT once the storage is cleared', async () => {
+    const { AI_SESSION_CLEARED_EVENT } = await import('@/lib/ai/keyManager');
+    localStorage.setItem('ai_consent_v1', 'true');
+    let consentAtEvent: string | null = 'not-called';
+    const onCleared = () => { consentAtEvent = localStorage.getItem('ai_consent_v1'); };
+    window.addEventListener(AI_SESSION_CLEARED_EVENT, onCleared);
+    try {
+      await clearAiSessionData();
+    } finally {
+      window.removeEventListener(AI_SESSION_CLEARED_EVENT, onCleared);
+    }
+    expect(consentAtEvent).toBeNull();
+  });
+});

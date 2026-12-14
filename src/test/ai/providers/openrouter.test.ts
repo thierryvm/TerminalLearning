@@ -132,7 +132,7 @@ describe('chat — request shape', () => {
     ]);
   });
 
-  it('gives Opus 5.5 (thinking always on) a 4096 ceiling and caps every other model at 1024', async () => {
+  it('gives the Claude 5.5 models (they may think first) a 4096 ceiling and caps every other model at 1024', async () => {
     const send = async (model: string) => {
       fetchSpy.mockResolvedValue(makeStreamResponse(['data: [DONE]\n\n']));
       await collect(await chat({ apiKey: FAKE_KEY, model, systemPrompt: 'S', messages: [] }));
@@ -141,7 +141,7 @@ describe('chat — request shape', () => {
     };
 
     expect((await send('anthropic/claude-opus-5.5')).max_tokens).toBe(4096);
-    expect((await send(OPENROUTER_DEFAULT_MODEL)).max_tokens).toBe(1024);
+    expect((await send(OPENROUTER_DEFAULT_MODEL)).max_tokens).toBe(4096);
     expect((await send('some/other-model')).max_tokens).toBe(1024);
   });
 

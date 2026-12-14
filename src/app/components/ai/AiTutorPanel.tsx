@@ -21,6 +21,7 @@ import { Sparkles } from 'lucide-react';
 
 import { buildPlatformContext } from '@/app/data/platformContext';
 import {
+  AI_SESSION_CLEARED_EVENT,
   forgetKey as kmForgetKey,
   hasKey as kmHasKey,
   isEncrypted as kmIsEncrypted,
@@ -178,6 +179,14 @@ export function AiTutorPanel({ lang = 'fr', lessonContext, role, liftAboveMobile
     setOpen(false);
     setPassphrase('');
   }, []);
+
+  // Sign-out (here or in another tab) wipes the stored AI data: close the
+  // panel and drop the unlocked passphrase so the next learner cannot use the
+  // previous one's encrypted key.
+  useEffect(() => {
+    window.addEventListener(AI_SESSION_CLEARED_EVENT, closePanel);
+    return () => window.removeEventListener(AI_SESSION_CLEARED_EVENT, closePanel);
+  }, [closePanel]);
 
   // Ctrl+I / Cmd+I global shortcut. Skip when the focus is on a form field
   // outside the panel itself, so typing 'i' in another input is unaffected.
