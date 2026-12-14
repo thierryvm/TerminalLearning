@@ -1,7 +1,7 @@
 /**
  * TeachingSection (profile page) — Espace enseignement phase 1b.
  * The data hook is mocked: server rules are tested against Postgres
- * (supabase/tests/037_class_management.test.sql).
+ * (supabase/tests/038_class_management.test.sql).
  */
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';

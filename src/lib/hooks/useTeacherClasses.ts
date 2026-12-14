@@ -37,7 +37,7 @@ export interface TeacherClass {
   institution_id: string | null;
   invitation_code: string;
   created_at: string;
-  /** Set when the class is closed (migration 037): its code no longer joins. */
+  /** Set when the class is closed (migration 038): its code no longer joins. */
   archived_at: string | null;
   /** Number of students currently enrolled (computed via aggregate). 0 if none. */
   enrollment_count: number;

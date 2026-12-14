@@ -1,6 +1,6 @@
 /**
  * ClassManagementPanel — rename, close/reopen and new invitation code for one
- * class (Espace enseignement, phase 1b, migration 037).
+ * class (Espace enseignement, phase 1b, migration 038).
  *
  * Actions that cannot be undone silently ask for a second click on the same
  * spot ("Confirmer …" / "Annuler"), without a modal: keyboard and screen

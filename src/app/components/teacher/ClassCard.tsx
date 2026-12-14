@@ -30,7 +30,7 @@ export interface ClassCardData {
   invitation_code: string;
   enrollment_count: number;
   created_at: string;
-  /** Closed class (migration 037): its code no longer lets anyone join. */
+  /** Closed class (migration 038): its code no longer lets anyone join. */
   archived_at?: string | null;
 }
 

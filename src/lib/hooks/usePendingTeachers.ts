@@ -43,7 +43,7 @@ export interface PendingTeacher {
   sector: string | null;
   institution_id: string | null;
   role_requested_at: string | null;
-  /** Note left by the applicant (migration 037), ≤ 300 chars. */
+  /** Note left by the applicant (migration 038), ≤ 300 chars. */
   teacher_request_note: string | null;
   created_at: string;
 }
@@ -68,7 +68,7 @@ export interface UsePendingTeachersResult {
   error: Error | null;
   lastSuccess: ApprovalSuccess | null;
   approve: (targetId: string) => Promise<boolean>;
-  /** Migration 037 — decline_teacher_request RPC (same scope rules, audited). */
+  /** Migration 038 — decline_teacher_request RPC (same scope rules, audited). */
   decline: (targetId: string) => Promise<boolean>;
   refresh: () => Promise<void>;
   clearLastSuccess: () => void;

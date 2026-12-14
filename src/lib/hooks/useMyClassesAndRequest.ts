@@ -1,6 +1,6 @@
 /**
  * useMyClassesAndRequest — the signed-in person's side of the teaching space
- * (profile page, Espace enseignement phase 1b, migration 037):
+ * (profile page, Espace enseignement phase 1b, migration 038):
  *
  *   • the classes they joined, with a way to leave one
  *     (DELETE own class_enrollments row, allowed since 008);
@@ -128,7 +128,7 @@ export function useMyClassesAndRequest(): UseMyClassesAndRequestResult {
 
   const requestTeacher = useCallback(
     async (note: string) => {
-      // Same cleaning as the server (migration 037): invisible/bidi characters
+      // Same cleaning as the server (migration 038): invisible/bidi characters
       // removed, whitespace runs collapsed.
       const clean = note
         .replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g, '')

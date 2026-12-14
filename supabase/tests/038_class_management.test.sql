@@ -1,4 +1,4 @@
--- Migration 037: class management (archive, code, demoted teacher) and
+-- Migration 038: class management (archive, code, demoted teacher) and
 -- teacher requests. Every check raises on failure (ON_ERROR_STOP).
 \set QUIET on
 alter table profiles disable trigger prevent_role_escalation_trigger;

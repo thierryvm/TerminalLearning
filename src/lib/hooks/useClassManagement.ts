@@ -1,6 +1,6 @@
 /**
  * useClassManagement — the teacher's actions on one class (Espace enseignement,
- * phase 1b, migration 037).
+ * phase 1b, migration 038).
  *
  *   rename(name)        UPDATE classes.name (1–80 chars, CHECK of migration 020)
  *   setArchived(bool)   UPDATE classes.archived_at: an archived class can no

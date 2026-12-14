@@ -1,7 +1,7 @@
 /**
  * TeachingSection — on the profile page: the classes a person joined (with a
  * way to leave one) and the "Je suis enseignant" request (Espace
- * enseignement, phase 1b, migration 037).
+ * enseignement, phase 1b, migration 038).
  */
 import { useId, useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
