@@ -41,7 +41,7 @@ async function main() {
     const extraSitemap = [];
     for (const { seo, body, sitemap, alternates } of renderPages()) {
       const head = withHead(shell, seo);
-      const html = withBody(alternates ? withAlternates(head) : head, body);
+      const html = withBody(alternates ? withAlternates(head, alternates === true ? '/' : alternates) : head, body);
       const out = resolve(dist, `.${seo.path}`, 'index.html');
       mkdirSync(dirname(out), { recursive: true });
       writeFileSync(out, html);

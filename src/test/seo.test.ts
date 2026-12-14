@@ -170,9 +170,10 @@ describe('SEO -- JSON-LD structured data (Schema.org)', () => {
   // The FAQ once placed the database in "EU-west-1 (Frankfurt)"; eu-west-1 is Ireland.
   // The privacy policy is the reviewed source, so the FAQ must name the same region and country.
   it('FAQPage RGPD answer names the same database region as the privacy policy', () => {
-    const policy = readFileSync(join(SRC_DIR, 'app', 'components', 'PrivacyPolicy.tsx'), 'utf-8');
-    const m = policy.match(/région <code[^>]*>(eu-[a-z]+-\d)<\/code>, ([A-ZÀ-Ý][a-zà-ÿ]+)\)/);
-    expect(m, 'region sentence not found in PrivacyPolicy.tsx').not.toBeNull();
+    // The words of the policy live in i18n/privacy.tsx (the page layout stays in PrivacyPolicy.tsx).
+    const policy = readFileSync(join(SRC_DIR, 'app', 'i18n', 'privacy.tsx'), 'utf-8');
+    const m = policy.match(/région <C>(eu-[a-z]+-\d)<\/C>, ([A-ZÀ-Ý][a-zà-ÿ]+)\)/);
+    expect(m, 'region sentence not found in i18n/privacy.tsx').not.toBeNull();
     const [, region, country] = m!;
     const g = extractJsonLd()['@graph'] as Array<Record<string, unknown>>;
     const faq = g.find((n) => n['@type'] === 'FAQPage');

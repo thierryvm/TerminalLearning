@@ -4,28 +4,32 @@ import { Terminal, Home, Github, BookOpen, Zap, Shield, Heart, Clock, type Lucid
 import { TOTAL_LESSONS, TOTAL_COMMANDS, ACTIVE_ENVIRONMENTS_COUNT } from '../data/landingContent';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
+import { useLocale } from '../i18n/locale';
+import { localizePath } from '../i18n/paths';
+import { NOT_FOUND_COPY, type NotFoundCopy } from '../i18n/notFound';
 
-const TERMINAL_LINES = [
-  { prompt: '$', command: ' cd /page-introuvable', delay: 0 },
-  { prompt: null, command: 'bash: /page-introuvable: No such file or directory', delay: 600, error: true },
-  { prompt: '$', command: ' ls ~/', delay: 1200 },
-  { prompt: null, command: 'terminal-learning/  commandes/  leçons/', delay: 1800, highlight: true },
+const terminalLines = (t: NotFoundCopy['terminal']) => [
+  { prompt: '$', command: t.cd, delay: 0 },
+  { prompt: null, command: t.error, delay: 600, error: true },
+  { prompt: '$', command: t.ls, delay: 1200 },
+  { prompt: null, command: t.listing, delay: 1800, highlight: true },
 ];
+const LINE_DELAYS = [0, 600, 1200, 1800];
 
 type PillVariant = 'pill-emerald' | 'pill-blue' | 'pill-amber' | 'pill-purple';
 
-const PILLS: Array<{ icon: LucideIcon; label: string; variant: PillVariant }> = [
-  { icon: BookOpen, label: `${TOTAL_LESSONS} leçons`, variant: 'pill-emerald' },
-  { icon: Terminal, label: `${TOTAL_COMMANDS}+ commandes`, variant: 'pill-blue' },
-  { icon: Zap, label: `${ACTIVE_ENVIRONMENTS_COUNT} environnements`, variant: 'pill-amber' },
-  { icon: Shield, label: '100% gratuit', variant: 'pill-purple' },
+const pills = (t: NotFoundCopy['pills']): Array<{ icon: LucideIcon; label: string; variant: PillVariant }> => [
+  { icon: BookOpen, label: t.lessons(TOTAL_LESSONS), variant: 'pill-emerald' },
+  { icon: Terminal, label: t.commands(TOTAL_COMMANDS), variant: 'pill-blue' },
+  { icon: Zap, label: t.environments(ACTIVE_ENVIRONMENTS_COUNT), variant: 'pill-amber' },
+  { icon: Shield, label: t.free, variant: 'pill-purple' },
 ];
 
-const USEFUL_LINKS: Array<{ icon: LucideIcon; to: string; label: string; desc: string }> = [
-  { icon: BookOpen, to: '/reference', label: 'Référence', desc: 'Toutes les commandes expliquées' },
-  { icon: Heart, to: '/story', label: 'L\u2019histoire', desc: 'Pourquoi cette app existe' },
-  { icon: Clock, to: '/changelog', label: 'Changelog', desc: 'Nouveautés et mises à jour' },
-  { icon: Shield, to: '/privacy', label: 'Confidentialité', desc: 'Tes données, ta vie privée' },
+const usefulLinks = (t: NotFoundCopy['links']): Array<{ icon: LucideIcon; to: string; label: string; desc: string }> => [
+  { icon: BookOpen, to: '/reference', ...t.reference },
+  { icon: Heart, to: '/story', ...t.story },
+  { icon: Clock, to: '/changelog', ...t.changelog },
+  { icon: Shield, to: '/privacy', ...t.privacy },
 ];
 
 /** Animated terminal line — types character by character */
@@ -71,17 +75,20 @@ function TerminalLine({ prompt, command, error, highlight, startTyping }: {
 /** 404 page — with animated terminal and app showcase */
 export function NotFound() {
   const navigate = useNavigate();
+  const locale = useLocale();
+  const t = NOT_FOUND_COPY[locale];
   const [activeLine, setActiveLine] = useState(0);
 
   useEffect(() => {
-    const timers = TERMINAL_LINES.map((line, i) =>
-      setTimeout(() => setActiveLine(i + 1), line.delay)
+    const timers = LINE_DELAYS.map((delay, i) =>
+      setTimeout(() => setActiveLine(i + 1), delay)
     );
     return () => timers.forEach(clearTimeout);
   }, []);
 
   return (
     <div
+      lang={locale}
       className="min-h-dvh bg-[var(--github-bg)] text-[var(--github-text-primary)] flex flex-col items-center justify-center p-6 relative overflow-hidden"
       style={{ fontFamily: 'Inter, sans-serif' }}
     >
@@ -110,7 +117,7 @@ export function NotFound() {
 
           {/* Terminal content */}
           <div className="p-4 space-y-1.5 min-h-[110px]">
-            {TERMINAL_LINES.map((line, i) => (
+            {terminalLines(t.terminal).map((line, i) => (
               <TerminalLine
                 key={i}
                 prompt={line.prompt}
@@ -132,7 +139,7 @@ export function NotFound() {
             4<span className="text-emerald-400">0</span>4
           </div>
           <p className="text-[var(--github-text-secondary)] text-base">
-            Cette page n'existe pas — mais le terminal, lui, t'attend.
+            {t.message}
           </p>
         </div>
 
@@ -141,7 +148,7 @@ export function NotFound() {
           className="animate-fade-in-up flex flex-wrap gap-2 justify-center mb-8"
           style={{ animationDelay: '350ms' }}
         >
-          {PILLS.map(({ icon: Icon, label, variant }) => (
+          {pills(t.pills).map(({ icon: Icon, label, variant }) => (
             <Badge key={label} variant={variant}>
               <Icon size={12} aria-hidden="true" className="size-[12px]" />
               {label}
@@ -154,30 +161,30 @@ export function NotFound() {
           className="animate-fade-in-up flex flex-col sm:flex-row gap-3 justify-center"
           style={{ animationDelay: '500ms' }}
         >
-          <Button variant="emerald" size="cta-pill" onClick={() => navigate('/')}>
+          <Button variant="emerald" size="cta-pill" onClick={() => navigate(localizePath('/', locale))}>
             <Home size={15} aria-hidden="true" className="size-[15px]" />
-            Accueil
+            {t.home}
           </Button>
-          <Button variant="ghost-gh" size="cta-pill" onClick={() => navigate('/app')}>
+          <Button variant="ghost-gh" size="cta-pill" onClick={() => navigate(localizePath('/app', locale))}>
             <Terminal size={15} aria-hidden="true" className="size-[15px]" />
-            Commencer l'apprentissage
+            {t.start}
           </Button>
         </div>
 
         {/* Useful links — nav de secours (SEO crawlable + UX) */}
         <nav
-          aria-label="Navigation de secours"
+          aria-label={t.navAria}
           className="animate-fade-in-up mt-8"
           style={{ animationDelay: '650ms' }}
         >
           <h2 className="text-center text-[var(--github-text-secondary)] text-xs font-mono mb-4 uppercase tracking-wider">
-            Pages utiles
+            {t.usefulPages}
           </h2>
           <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 list-none p-0 m-0">
-            {USEFUL_LINKS.map(({ icon: Icon, to, label, desc }) => (
+            {usefulLinks(t.links).map(({ icon: Icon, to, label, desc }) => (
               <li key={to}>
                 <Link
-                  to={to}
+                  to={localizePath(to, locale)}
                   className="flex items-start gap-3 p-3 rounded-lg border border-[var(--github-border-primary)] bg-[var(--github-border-secondary)]/50 hover:border-emerald-500/40 hover:bg-[var(--github-border-secondary)] transition-all"
                 >
                   <Icon size={16} aria-hidden="true" className="size-[16px] text-emerald-400 shrink-0 mt-0.5" />
@@ -203,7 +210,7 @@ export function NotFound() {
             className="inline-flex items-center gap-1.5 text-[var(--github-text-secondary)] hover:text-[var(--github-text-primary)] text-xs font-mono transition-colors"
           >
             <Github size={12} aria-hidden="true" />
-            open source · 100% gratuit · pour débutants
+            {t.openSource}
           </a>
         </div>
 

@@ -1,0 +1,292 @@
+/**
+ * Career path pages (/parcours and /en/parcours) in each language.
+ *
+ * The French text of the paths themselves stays in data/careerPaths.ts; the
+ * English text below is laid over it by slug, so steps, lessons and links
+ * are the same objects in both languages. Guarded by src/test/i18n/.
+ */
+import { CAREER_PATHS, type CareerPath } from '../data/careerPaths';
+import type { PageSeo } from '../data/pageSeo';
+import type { Locale } from './locale';
+import { localizePath } from './paths';
+
+const fr = {
+  navAria: 'Navigation des parcours',
+  home: 'Accueil',
+  allPaths: 'Tous les parcours',
+  indexTitle: 'Parcours par métier',
+  indexIntro:
+    'Les modules sont les mêmes pour tout le monde. Un parcours te dit lesquels suivre en premier pour ton métier, et mène droit aux leçons qui comptent. Gratuit, sans compte, sur Linux, macOS et Windows.',
+  seePath: (modules: number) => `${modules} modules · voir le parcours`,
+  indexOutro:
+    'Terminal Learning simule fidèlement le terminal, pas les outils propres à chaque métier. Pour ceux-là, chaque parcours t’oriente vers des ressources gratuites reconnues.',
+  following: 'Tu suis ce parcours : tes leçons te le rappellent.',
+  unfollow: 'Ne plus suivre',
+  follow: 'Suivre ce parcours',
+  replaces: (title: string) => `Remplace le parcours ${title}.`,
+  savedLocally: 'Enregistré sur cet appareil, sans compte.',
+  eyebrow: 'Parcours',
+  stepsTitle: 'Les modules, dans l’ordre',
+  stepsIntro: 'Chaque lien ouvre la leçon dans le simulateur. Les autres leçons du module restent à ta disposition.',
+  soonTitle: 'Bientôt dans ce parcours',
+  mission: (title: string) => `Mission : ${title}`,
+  missionNote: 'En préparation, sur des données fictives.',
+  nextTitle: 'Et ensuite',
+  nextIntro: 'Des ressources gratuites et externes, pour les outils que ce simulateur ne reproduit pas.',
+  newTab: '(nouvel onglet)',
+  seo: {
+    indexTitle: 'Parcours par métier — Terminal Learning | Apprendre le terminal pour ton métier',
+    indexDescription:
+      'Développeur, admin système, data, cybersécurité, support informatique, créatifs, enseignants : le chemin à suivre dans les modules du terminal pour ton métier, avec des liens directs vers les leçons. Gratuit, Linux, macOS et Windows.',
+    pathTitle: (title: string) => `Parcours ${title} — apprendre le terminal | Terminal Learning`,
+    pathDescription: (audience: string) =>
+      `${audience} Les modules du terminal à suivre dans l'ordre, les leçons clés en lien direct et des ressources gratuites pour la suite. Gratuit, sans compte, Linux, macOS et Windows.`,
+    notFoundTitle: 'Parcours introuvable — Terminal Learning',
+  },
+};
+
+export type PathsCopy = typeof fr;
+
+const en: PathsCopy = {
+  navAria: 'Career paths navigation',
+  home: 'Home',
+  allPaths: 'All paths',
+  indexTitle: 'Career paths',
+  indexIntro:
+    'The modules are the same for everyone. A path tells you which ones to take first for your job, and leads straight to the lessons that matter. Free, no account needed, on Linux, macOS and Windows.',
+  seePath: (modules: number) => `${modules} modules · view the path`,
+  indexOutro:
+    'Terminal Learning faithfully simulates the terminal, not the tools specific to each job. For those, each path points you to well-regarded free resources.',
+  following: 'You are following this path: your lessons will remind you.',
+  unfollow: 'Stop following',
+  follow: 'Follow this path',
+  replaces: (title: string) => `Replaces the ${title} path.`,
+  savedLocally: 'Saved on this device, no account needed.',
+  eyebrow: 'Career path',
+  stepsTitle: 'The modules, in order',
+  // The lessons themselves are not translated yet: say so until /en/app opens (see paths.ts).
+  stepsIntro:
+    'Each link opens the lesson in the simulator. The lessons are in French for now; their English version is on its way. The other lessons of the module remain available to you.',
+  soonTitle: 'Coming soon to this path',
+  mission: (title: string) => `Mission: ${title}`,
+  missionNote: 'In preparation, on fictional data.',
+  nextTitle: 'What next',
+  nextIntro: 'Free external resources, for the tools this simulator does not reproduce.',
+  newTab: '(new tab)',
+  seo: {
+    indexTitle: 'Career paths — Terminal Learning | Learn the terminal for your job',
+    indexDescription:
+      'Developer, sysadmin, data, cybersecurity, IT support, creatives, teachers: the route to follow through the terminal modules for your job, with direct links to the lessons. Free, Linux, macOS and Windows.',
+    pathTitle: (title: string) => `${title} path — learn the terminal | Terminal Learning`,
+    pathDescription: (audience: string) =>
+      `${audience} The terminal modules to take in order, the key lessons one click away and free resources for what comes next. Free, no account needed, Linux, macOS and Windows.`,
+    notFoundTitle: 'Path not found — Terminal Learning',
+  },
+};
+
+export const PATHS_COPY: Record<Locale, PathsCopy> = { fr, en };
+
+/** The visible text of one career path. `why` and `upcoming` follow the order of the French data. */
+export interface CareerPathText {
+  title: string;
+  audience: string;
+  intro: string;
+  why: string[];
+  upcoming: string[];
+  mission: { title: string; pitch: string };
+}
+
+export const CAREER_PATHS_EN: Record<string, CareerPathText> = {
+  developpeur: {
+    title: 'Web and app developer',
+    audience: 'You code or want to code, and the terminal still slows you down.',
+    intro:
+      'A developer spends the day between the editor and the terminal: starting a project, searching through the code, versioning with Git, collaborating on GitHub. This path goes straight to those everyday moves.',
+    why: [
+      'Find your way around a project without a mouse.',
+      "Create, move and tidy up a project's files.",
+      'Chain commands and filter output that is too long.',
+      'Understand environment variables and configuration files.',
+      'Version your work, the tool every recruiter expects.',
+      'Pull Requests and teamwork, as in a company.',
+      'Use AI as a tool, without trusting it blindly.',
+    ],
+    upcoming: ['Editors: nano and surviving vim', 'Bash scripts'],
+    mission: {
+      title: 'The build is broken',
+      pitch: 'Read a fictional error log and track down the commit that broke everything.',
+    },
+  },
+  'admin-systeme-devops': {
+    title: 'System administration and DevOps',
+    audience: 'You are aiming for servers, infrastructure or automation.',
+    intro:
+      'A system administrator lives in the terminal, often remotely, with no graphical interface. Permissions, processes, network, SSH: this path builds the reflexes of the job.',
+    why: [
+      'Find your way around a server you cannot see.',
+      'Handle files and folders with no safety net.',
+      'Read configuration files and logs.',
+      'Who is allowed to do what: the foundation of server security.',
+      'Monitor what is running and stop what goes off the rails.',
+      'Filter output and keep a record in a file.',
+      'Configure the environment and automate your first tasks.',
+      'Test a connection and work remotely over SSH.',
+    ],
+    upcoming: ['Archives and disk', 'Investigating logs', 'Bash scripts', 'Linux system: apt, systemctl, journalctl'],
+    mission: {
+      title: 'The server is overloaded',
+      pitch: 'Find out what is filling the disk and which service stopped last night.',
+    },
+  },
+  data: {
+    title: 'Data and science',
+    audience: 'You analyse data, in a company or in research.',
+    intro:
+      'Before Python or a spreadsheet, the terminal can open a file of several million lines, filter it and summarise it in a single command. This path lays that groundwork.',
+    why: [
+      'Find your datasets.',
+      'Organise raw data and results.',
+      'Take a look at a huge file without opening it in full.',
+      'Chain filtering, sorting and counting with pipes.',
+      'Prepare your first scripts that replay an analysis.',
+    ],
+    upcoming: ['Searching and sorting text: sort, uniq, cut, sed, awk', 'CSV data in the terminal', 'Bash scripts'],
+    mission: {
+      title: 'The Monday report',
+      pitch: 'Summarise a CSV file of fictional sales in a few commands.',
+    },
+  },
+  cybersecurite: {
+    title: 'Cybersecurity (defensive)',
+    audience: 'You want to protect systems and understand what is happening on them.',
+    intro:
+      'Security starts with knowing how to read a system: who has access to what, what is running, who logged in. This path lays those foundations. Attack tools are not simulated here: we point you to platforms built for that.',
+    why: [
+      'Move fast around an unfamiliar system.',
+      'Read and search log files.',
+      'Spot a file that is too open, the first classic flaw.',
+      "Identify a process that shouldn't be there.",
+      'Isolate the suspicious lines of a long log.',
+      'Understand connections and SSH keys.',
+    ],
+    upcoming: ['Investigating logs', 'Workstation hygiene and security', 'Bash scripts'],
+    mission: {
+      title: 'Who logged in last night?',
+      pitch: 'Spot suspicious login attempts in a fictional log.',
+    },
+  },
+  'support-informatique': {
+    title: 'IT support',
+    audience: 'You troubleshoot computers and help users day to day.',
+    intro:
+      'In support, the terminal is faster than ten settings windows: finding a file, seeing what is slowing a computer down, testing the connection. This path works just as well on Windows (PowerShell) as on Linux and macOS.',
+    why: [
+      'Find a file a user has misplaced.',
+      'Copy, restore and tidy up without breaking anything.',
+      'Read a configuration file or a log.',
+      'Find the program that is slowing the computer to a crawl.',
+      'Test the connection before blaming the router.',
+    ],
+    upcoming: ['Archives and disk', 'Diagnosing a workstation'],
+    mission: {
+      title: 'The accounting PC is crawling',
+      pitch: 'Diagnose a fictional computer: disk, processes, network.',
+    },
+  },
+  'creatifs-bureautique': {
+    title: 'Creatives and office work',
+    audience: 'Photographer, videographer, assistant: you handle a lot of files.',
+    intro:
+      'Renaming hundreds of photos, sorting folders, tidying by file type: in time, the terminal does in one command what takes an hour with the mouse. We start with the basic moves; automation comes with a dedicated module. No need to be a developer.',
+    why: [
+      'Move around your folders without the file explorer.',
+      'Copy, rename and tidy your files properly.',
+      'Check the contents of a text file or a list.',
+      'Create a list of files and keep it.',
+    ],
+    upcoming: ['Automating your files', 'Bash scripts'],
+    mission: {
+      title: '200 photos to rename before noon',
+      pitch: 'Rename and tidy a folder of fictional photos in a few commands.',
+    },
+  },
+  'enseignants-etudiants': {
+    title: 'Teachers and students',
+    audience: 'You teach computing, or you are starting studies that use it.',
+    intro:
+      'The discovery path covers what a first terminal course requires, in all three environments. Your students can practise today without an account; teacher spaces (classes with an invitation code) are in preparation.',
+    why: [
+      'First contact, with no fear of breaking something.',
+      'The basic moves, repeated until they become reflexes.',
+      'Read and search inside a file.',
+      'Understand permissions, a notion that comes back in every course.',
+      'See what a computer is really doing.',
+      'The idea of pipes, at the heart of the Unix philosophy.',
+    ],
+    upcoming: ['Final mission, which opens the next stage', 'Challenge of the week for classes'],
+    mission: {
+      title: 'One mission a week',
+      pitch: 'A short challenge, the same for the whole class, with no hints.',
+    },
+  },
+};
+
+/** External resources, by URL: their note in English, and their label when it is a French phrase. */
+export const RESOURCES_EN: Record<string, { label?: string; note: string }> = {
+  'https://overthewire.org/wargames/bandit/': { label: 'OverTheWire: Bandit', note: 'A level-based game for beginners, on a real server over SSH.' },
+  'https://linuxupskillchallenge.org/': { note: 'One month to administer a real Linux server, free and open source.' },
+  'https://learn.microsoft.com/training/modules/introduction-to-powershell': {
+    label: 'Microsoft Learn: PowerShell',
+    note: 'The official documentation to go further on Windows.',
+  },
+  'https://www.theodinproject.com/about': { note: 'A complete, free web development curriculum.' },
+  'https://www.freecodecamp.org/learn/responsive-web-design-v9/': { note: 'Free certifications, starting with the web.' },
+  'https://datascienceatthecommandline.com/': { note: 'The reference book, free to read online.' },
+  'https://picoctf.org/resources.html': { note: 'Challenges from Carnegie Mellon University, designed for students.' },
+  'https://ffmpeg.org/ffmpeg.html': {
+    label: 'FFmpeg documentation',
+    note: 'The reference tool for converting audio and video from the command line.',
+  },
+};
+
+/** One career path with its visible text in the given language (slug, steps, lessons and links unchanged). */
+export function localizeCareerPath(path: CareerPath, locale: Locale): CareerPath {
+  const t = locale === 'en' ? CAREER_PATHS_EN[path.slug] : undefined;
+  if (!t) return path;
+  return {
+    ...path,
+    title: t.title,
+    audience: t.audience,
+    intro: t.intro,
+    steps: path.steps.map((step, i) => ({ ...step, why: t.why[i] ?? step.why })),
+    upcoming: path.upcoming.map((title, i) => t.upcoming[i] ?? title),
+    mission: t.mission,
+    next: path.next.map((res) => ({ ...res, ...RESOURCES_EN[res.url] })),
+  };
+}
+
+export function careerPathsIn(locale: Locale): readonly CareerPath[] {
+  return locale === 'fr' ? CAREER_PATHS : CAREER_PATHS.map((path) => localizeCareerPath(path, locale));
+}
+
+export function pathsIndexSeo(locale: Locale): PageSeo {
+  const { seo } = PATHS_COPY[locale];
+  return {
+    title: seo.indexTitle,
+    description: seo.indexDescription,
+    path: localizePath('/parcours', locale),
+    ...(locale === 'en' ? { lang: 'en' as const } : {}),
+  };
+}
+
+/** Title, description and address of the page of one career path, in the given language. */
+export function careerPathSeo(path: CareerPath, locale: Locale): PageSeo {
+  const { seo } = PATHS_COPY[locale];
+  const t = localizeCareerPath(path, locale);
+  return {
+    title: seo.pathTitle(t.title),
+    description: seo.pathDescription(t.audience),
+    path: localizePath(`/parcours/${path.slug}`, locale),
+    ...(locale === 'en' ? { lang: 'en' as const } : {}),
+  };
+}

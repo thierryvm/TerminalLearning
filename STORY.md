@@ -747,6 +747,14 @@ Relier les leçons aux parcours, c'était risquer le bruit : une leçon de rése
 
 La revue a trouvé deux pièges. La « prochaine leçon clé » pouvait se trouver dans un module encore verrouillé : le lien le dit maintenant, au lieu de laisser l'élève tomber sur une page d'aperçu sans comprendre. Et depuis une leçon qui n'est pas une leçon clé, le lien repartait parfois en arrière. Il part désormais du module où l'élève se trouve.
 
+### Traduire sans trahir (14 décembre 2026)
+
+Thierry a demandé l'anglais avec une seule peur, dite telle quelle : qu'un mot ne veuille pas dire ce qu'il avait voulu dire, et qu'il passe pour un idiot. Une traduction se relit mal : l'œil glisse sur une phrase fluide, même quand il lui manque un chiffre.
+
+La réponse a été de traiter la traduction comme du code. Chaque page a une seule mise en page et deux textes, et un test refuse qu'une langue gagne ou perde un bloc. Un lexique impose les mots du métier. Ce journal lui-même est comparé à sa version anglaise ligne à ligne : mêmes commandes, mêmes chiffres, mêmes liens, même nombre de phrases.
+
+Le test a d'abord protesté contre des traductions justes : « journal » voulait dire ce journal, pas un journal système, et « on branche le reste » ne parlait pas de Git. Il a fallu lui apprendre qu'un mot peut avoir deux sens. Puis on a glissé quatre fautes exprès dans le texte anglais, et il les a toutes trouvées.
+
 ---
 
 ## Épilogue ouvert
@@ -762,4 +770,4 @@ Ce journal continuera d'être écrit tant que le projet continue d'être constru
 ---
 
 *Terminal Learning est un projet open source, construit bénévolement en Belgique.*
-*Dernière mise à jour : 2 octobre 2026.*
+*Dernière mise à jour : 14 décembre 2026.*
