@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import {
   Monitor, ListChecks, Route, Bot, Users, Pause, Play, Check, CheckCircle2,
-  Copy, ShieldCheck, KeyRound, BookOpen, Sparkles, Briefcase, Flag,
+  Copy, ShieldCheck, KeyRound, BookOpen, Briefcase, Flag,
 } from 'lucide-react';
 import { useInView } from '../../hooks/useInView';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
@@ -574,11 +574,10 @@ export function Showreel() {
           onPointerLeave={() => setHovered(false)}
           className="sr-stage relative h-[26rem] sm:h-[24rem] lg:h-[26rem] rounded-2xl border border-[var(--github-border-primary)] bg-[var(--github-border-secondary)]/60 overflow-hidden"
         >
-          {/* Ambient light and a faint grid behind the scenes. */}
+          {/* Ambient light behind the scenes. */}
           <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
             <div className="sr-aurora absolute -top-1/3 -left-1/4 w-3/4 h-3/4 rounded-full bg-emerald-500/10 blur-3xl" />
             <div className="sr-aurora absolute -bottom-1/3 -right-1/4 w-3/4 h-3/4 rounded-full bg-violet-500/10 blur-3xl [animation-delay:-7s]" />
-            <div className="sr-grid absolute inset-0" />
             <div className="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/50 to-transparent" />
           </div>
 
@@ -601,7 +600,7 @@ export function Showreel() {
           )}
 
           <span className="absolute bottom-3 left-4 hidden sm:inline-flex items-center gap-1.5 text-[10px] font-mono text-[var(--github-text-secondary)]/80 pointer-events-none" aria-hidden="true">
-            <Sparkles size={11} className="text-emerald-400/80" /> {index + 1} / {SCENES.length}
+            {index + 1} / {SCENES.length}
           </span>
         </div>
 
