@@ -14,17 +14,21 @@ purgeExpiredAgeBlock();
 // Stale chunk guards — after a new deployment, old chunk hashes no longer exist.
 // Vercel's SPA rewrite returns index.html (text/html) instead of the JS chunk,
 // which strict browsers reject as an invalid MIME type. Three complementary
-// layers, all sharing the same once-per-session sessionStorage flag (so at most
-// one reload happens regardless of which layer fires first):
+// layers, all sharing the same sessionStorage timestamp (so at most
+// one reload per minute happens, whichever layer fires first):
 //   1. lazyWithRetry()      — per-component, keeps Suspense fallback (routes + Landing sub-components)
 //   2. vite:preloadError     — Vite's official hook for failed dynamic imports (catch-all, even unwrapped lazies)
 //   3. unhandledrejection    — last-resort net for rejections that escape the above
 
 // (2) Vite fires this when it fails to load a dynamic import (official API).
-// preventDefault() suppresses the throw so React Router never shows its default
-// error screen; we reload to fetch the fresh build.
-window.addEventListener('vite:preloadError', (event) => {
-  event.preventDefault();
+// We reload to fetch the fresh build but do NOT call preventDefault(): Vite's
+// preload helper then resolves the import to `undefined` instead of throwing,
+// so `import('./auth/UserMenu').then((m) => m.UserMenu)` crashed with
+// "Cannot read properties of undefined (reading 'UserMenu')" — a TypeError
+// that no stale-chunk guard recognised, shown as React Router's raw error page
+// (prod, 14/12/2026). Letting the real error through lets lazyWithRetry keep
+// the Suspense fallback while the reload happens.
+window.addEventListener('vite:preloadError', () => {
   reloadOnceForStaleChunk();
 });
 
