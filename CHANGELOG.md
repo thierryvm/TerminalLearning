@@ -5,6 +5,18 @@
 
 ---
 
+## 🎨 14 décembre 2026 — L'accueil affiné : une seule couleur, la vraie police, les parcours métier
+
+*Vitrine · passe design*
+
+**Le défi :** l'accueil disait tout, mais d'une voix inégale : quatre couleurs de cartes, des titres de section tous différents, le bouton principal sous le pli sur téléphone. En cherchant pourquoi les captures de Thierry ne ressemblaient pas aux nôtres, on a trouvé mieux : six pages réclamaient la police « Inter », alors que celle que le site embarque s'appelle « Inter Variable ». Sur une machine sans Inter installée, tout s'affichait en Arial.
+
+**La décision :** la même page, affinée, pas une nouvelle. Un seul accent, le vert, plus la couleur du système choisi (ambre pour Linux, violet pour macOS, bleu pour Windows) qui éclaire le terminal d'aperçu. Des cartes sobres, un même en-tête pour chaque section, le bouton « Commencer » juste sous la promesse, un sélecteur de système dont la pastille glisse, et une nouvelle section qui présente les sept parcours par métier. Pas de motif en fond. Les animations s'effacent quand le visiteur a demandé moins de mouvement. La police est corrigée sur tout le site, application comprise.
+
+**L'impact :** la vitrine a enfin la typographie prévue, en français comme en anglais. Accessibilité : zéro défaut détecté sur les deux langues, au bureau comme à 390 px. Le score de performance mobile mesuré en local reste au même niveau (75 contre 76 avant), parce que l'accueil ne charge plus qu'une graisse de la police du terminal au lieu de trois.
+
+---
+
 ## 🗂️ 14 décembre 2026 — Une classe se gère toute l'année, et on peut devenir enseignant depuis l'app
 
 *Espace enseignement · gestion de classe · demande d'accès enseignant · sécurité*
