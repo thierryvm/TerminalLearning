@@ -2,6 +2,8 @@ import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
 import {
   isStaleChunkError,
   reloadOnceForStaleChunk,
+  resetStaleChunkReloadForTests,
+  STALE_CHUNK_RELOAD_COOLDOWN_MS,
   STALE_CHUNK_RELOAD_KEY,
 } from '../app/lib/lazyWithRetry';
 
@@ -9,6 +11,7 @@ describe('isStaleChunkError', () => {
   it.each([
     'Failed to fetch dynamically imported module: https://x/assets/UserMenu-D4jfd8IN.js',
     'Importing a module script failed.',
+    'error loading dynamically imported module: https://x/assets/Landing-D1Z0-N8U.js',
     'Expected a JavaScript module script but the server responded with a MIME type of "text/html". ... is not a valid JavaScript MIME type',
     'text/html',
   ])('detects stale-chunk message: %s', (msg) => {
@@ -30,11 +33,12 @@ describe('isStaleChunkError', () => {
   });
 });
 
-describe('reloadOnceForStaleChunk — once-per-session guard', () => {
+describe('reloadOnceForStaleChunk — cooldown guard', () => {
   let reloadSpy: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
     sessionStorage.clear();
+    resetStaleChunkReloadForTests();
     reloadSpy = vi.fn();
     // jsdom location.reload is non-configurable on some versions — redefine.
     Object.defineProperty(window, 'location', {
@@ -45,18 +49,46 @@ describe('reloadOnceForStaleChunk — once-per-session guard', () => {
 
   afterEach(() => {
     sessionStorage.clear();
+    resetStaleChunkReloadForTests();
+    vi.useRealTimers();
   });
 
-  it('reloads once and sets the flag', () => {
+  it('reloads and stores the time of the reload', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(1_000_000);
     expect(reloadOnceForStaleChunk()).toBe(true);
     expect(reloadSpy).toHaveBeenCalledTimes(1);
-    expect(sessionStorage.getItem(STALE_CHUNK_RELOAD_KEY)).toBe('1');
+    expect(sessionStorage.getItem(STALE_CHUNK_RELOAD_KEY)).toBe('1000000');
   });
 
-  it('does NOT reload a second time in the same session (anti-loop)', () => {
+  it('stays pending without reloading twice while a reload is under way', () => {
     reloadOnceForStaleChunk();
     reloadSpy.mockClear();
+    expect(reloadOnceForStaleChunk()).toBe(true);
+    expect(reloadSpy).not.toHaveBeenCalled();
+  });
+
+  it('does NOT reload again within the cooldown after a page load (anti-loop)', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(1_000_000);
+    sessionStorage.setItem(STALE_CHUNK_RELOAD_KEY, String(1_000_000 - 5_000));
     expect(reloadOnceForStaleChunk()).toBe(false);
     expect(reloadSpy).not.toHaveBeenCalled();
+  });
+
+  it('reloads again once the cooldown has passed (second deploy in the same session)', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(10_000_000);
+    sessionStorage.setItem(
+      STALE_CHUNK_RELOAD_KEY,
+      String(10_000_000 - STALE_CHUNK_RELOAD_COOLDOWN_MS - 1),
+    );
+    expect(reloadOnceForStaleChunk()).toBe(true);
+    expect(reloadSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('treats the legacy "1" flag of older builds as an old reload', () => {
+    sessionStorage.setItem(STALE_CHUNK_RELOAD_KEY, '1');
+    expect(reloadOnceForStaleChunk()).toBe(true);
   });
 });

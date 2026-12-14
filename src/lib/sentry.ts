@@ -96,6 +96,7 @@ export function initSentry() {
         event.exception?.values?.some(
           (e) =>
             e.value?.includes('Failed to fetch dynamically imported module') ||
+            e.value?.includes('error loading dynamically imported module') ||
             e.value?.includes('Importing a module script failed') ||
             e.value?.includes('is not a valid JavaScript MIME type')
         )
