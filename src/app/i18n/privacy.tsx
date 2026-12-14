@@ -1,0 +1,580 @@
+/**
+ * The privacy policy (/privacy and /en/privacy) in each language.
+ *
+ * The page layout lives in components/PrivacyPolicy.tsx, once. This file holds
+ * the words; a text with emphasis, code or links is written with the helpers
+ * below, so both languages produce the same elements with the same classes.
+ * The French text is the reference; the English one is its translation.
+ * Guarded by src/test/i18n/privacy.test.tsx.
+ */
+import type { ReactNode } from 'react';
+import type { Locale } from './locale';
+
+/** Emphasis in the page's primary colour. */
+const B = ({ children }: { children: ReactNode }) => <strong className="text-[var(--github-text-primary)]">{children}</strong>;
+/** Inline code. */
+const C = ({ children }: { children: ReactNode }) => <code className="text-emerald-400 text-sm">{children}</code>;
+/** External link, opened in a new tab. */
+const A = ({ href, spaced, children }: { href: string; spaced?: boolean; children: ReactNode }) => (
+  <a
+    href={href}
+    target="_blank"
+    rel="noopener noreferrer"
+    className={spaced ? 'text-emerald-400 hover:text-emerald-300 ml-1 underline' : 'text-emerald-400 hover:text-emerald-300 underline'}
+  >
+    {children}
+  </a>
+);
+const Covered = ({ children }: { children: ReactNode }) => <strong className="text-emerald-400">{children}</strong>;
+const NotCovered = ({ children }: { children: ReactNode }) => <strong className="text-[var(--github-red)]">{children}</strong>;
+
+const LINKS = {
+  vercel: 'https://vercel.com/legal/privacy-notice',
+  supabase: 'https://supabase.com/privacy',
+  supabaseDpa: 'https://supabase.com/legal/customer-resources/data-processing-addendum',
+  adr002: 'https://github.com/thierryvm/TerminalLearning/blob/main/docs/adr/ADR-002-openrouter-byok-tiers.md',
+  thi114: 'https://linear.app/thierryvm/issue/THI-114',
+  openrouter: 'https://openrouter.ai/privacy',
+  anthropic: 'https://www.anthropic.com/legal/privacy',
+  openai: 'https://openai.com/policies/privacy-policy/',
+  google: 'https://policies.google.com/privacy',
+  issues: 'https://github.com/thierryvm/TerminalLearning/issues',
+  apd: 'https://www.autoriteprotectiondonnees.be',
+};
+
+const fr = {
+  back: 'Retour',
+  title: 'Politique de confidentialité',
+  updated: 'Dernière mise à jour : 14 décembre 2026',
+  s1: {
+    title: '1. Responsable du traitement',
+    body: (
+      <>
+        Terminal Learning est un projet open source personnel hébergé sur GitHub
+        (<C>github.com/thierryvm/TerminalLearning</C>)
+        et déployé via Vercel. Il n'est pas géré par une entité commerciale.
+      </>
+    ) as ReactNode,
+  },
+  s2: {
+    title: '2. Données collectées',
+    lead: (
+      <>
+        <B>Aucun compte n'est requis pour utiliser Terminal Learning.</B>{' '}
+        Ce que nous traitons dépend du fait que tu crées, ou non, un compte optionnel.
+      </>
+    ) as ReactNode,
+    anonTitle: 'Sans compte (par défaut)',
+    anon: [
+      <>Aucune donnée personnelle n'est collectée par Terminal Learning.</>,
+      <>Ta progression est stockée <B>localement</B> dans ton navigateur
+        (<C>localStorage</C>) — elle ne quitte pas ton appareil.</>,
+      <>Tes réglages restent eux aussi sur cet appareil, sans être envoyés : l'environnement choisi, l'accès libre
+        et le parcours par métier que tu suis. Ils ne sont pas effacés à la déconnexion ; « Ne plus suivre » sur la
+        page du parcours retire ce dernier.</>,
+      <>Aucun cookie de tracking ou publicitaire n'est utilisé.</>,
+    ] as ReactNode[],
+    accountTitle: 'Avec un compte optionnel (email ou OAuth GitHub / Google)',
+    accountLead: (
+      <>
+        Si tu choisis de créer un compte pour synchroniser ta progression entre appareils, nous traitons alors des données personnelles via <B>Supabase</B> (voir §3) :
+      </>
+    ) as ReactNode,
+    account: [
+      <>Ton <B>adresse email</B> et, en cas de connexion OAuth, les informations de profil transmises par GitHub ou Google (identifiant, nom d'affichage, avatar).</>,
+      <>Ta <B>progression synchronisée</B> (leçons complétées, scores), stockée sur les serveurs Supabase.</>,
+      <>La <B>date de validation de l'écran d'âge</B> — un simple horodatage, jamais ta date de naissance (voir « Mineurs » ci-dessous).</>,
+    ] as ReactNode[],
+    classesTitle: 'Classes',
+    classes: (
+      <>
+        Si tu rejoins la classe d'un enseignant avec son code d'invitation (c'est la seule façon d'entrer dans une classe), cet enseignant voit ton <B>nom d'affichage</B> (celui transmis par GitHub ou Google en cas de connexion OAuth), la date à laquelle tu as rejoint la classe, et la liste des <B>leçons que tu as réussies avec leurs dates</B>. Si la classe dépend d'un établissement, son responsable a le même accès. Personne ne voit ton adresse e-mail. L'enseignant peut exporter ce suivi dans un fichier pour son usage pédagogique. Lorsque l'établissement utilise Terminal Learning pour ses cours, c'est lui qui décide de cet usage ; nous ne traitons ces données que pour afficher ce suivi. Tu peux quitter une classe à tout moment depuis ta page Profil : ton nom disparaît alors de son suivi, et ta progression à toi reste intacte. L'enseignant peut aussi te retirer de sa classe.
+      </>
+    ) as ReactNode,
+    teacherRequest: (
+      <>
+        Si tu demandes l'accès enseignant, la <B>note que tu écris</B> (où et quoi tu enseignes, 300 caractères au plus) et ton nom d'affichage sont lus par la personne qui valide les demandes : l'équipe Terminal Learning, ou le responsable de ton établissement. La note est effacée dès que la demande est traitée (acceptée ou refusée) ou que tu la retires.
+      </>
+    ) as ReactNode,
+    minorsTitle: 'Mineurs',
+    minors: (
+      <>
+        En Belgique, l'âge du consentement numérique est fixé à <B>13 ans</B>. En dessous de cet âge, <B>nous ne créons pas de compte</B> : un écran demande ta date de naissance avant toute inscription, et l'inscription est refusée sous 13 ans. Cette date est vérifiée dans ton navigateur et n'est jamais transmise à nos serveurs. Si l'inscription est acceptée, seule la date à laquelle cet écran a été validé est enregistrée avec ton compte. Si elle est refusée, ton navigateur garde uniquement, sur ton appareil, la date à partir de laquelle elle redeviendra possible, et l'efface dès ta première visite à partir de ce jour-là. L'usage anonyme reste accessible sans condition d'âge et donne accès à la totalité des leçons.
+      </>
+    ) as ReactNode,
+  },
+  s3: {
+    title: '3. Services tiers',
+    vercelTitle: 'Vercel (hébergement)',
+    vercel: (
+      <>
+        L'application est hébergée sur Vercel (Vercel Inc., États-Unis). Vercel
+        peut collecter des données de connexion (adresse IP, configuration du
+        navigateur) à des fins de sécurité et de performance, conformément à sa{' '}
+        <A href={LINKS.vercel}>politique de confidentialité</A>.
+        Vercel adhère au cadre de protection des données UE–États-Unis (EU–U.S.
+        Data Privacy Framework) pour l'encadrement des transferts hors UE.
+      </>
+    ) as ReactNode,
+    supabaseTitle: 'Supabase (comptes & synchronisation) — uniquement si tu crées un compte',
+    supabase: (
+      <>
+        Si tu crées un compte, l'authentification (email / OAuth GitHub / Google)
+        et la synchronisation de ta progression reposent sur{' '}
+        <A href={LINKS.supabase}>Supabase</A>{' '}
+        (Supabase Pte. Ltd, Singapour), agissant comme sous-traitant. La base de
+        données est hébergée dans l'Union européenne (région <C>eu-west-1</C>, Irlande).
+        Supabase recourt à des sous-traitants d'infrastructure (Amazon Web Services,
+        Google, Cloudflare, Fly.io, Upstash) ; les transferts de données hors UE
+        sont encadrés par les clauses contractuelles types de l'UE (2021/914),
+        conformément à son{' '}
+        <A href={LINKS.supabaseDpa}>accord de traitement des données</A>.
+        Aucune donnée n'est transmise à Supabase tant que tu n'as pas créé de compte.
+      </>
+    ) as ReactNode,
+    analyticsTitle: "Mesure d'audience & suivi d'erreurs",
+    analytics: (
+      <>
+        Terminal Learning utilise Vercel Analytics (mesure d'audience{' '}
+        <B>sans cookie</B> ni identifiant publicitaire)
+        et Sentry (suivi des erreurs techniques, point d'ingestion dans l'UE, données purgées des informations personnelles).
+      </>
+    ) as ReactNode,
+  },
+  s4: {
+    title: '4. Tuteur IA — traitement des données (BYOK)',
+    intro: (
+      <>
+        Le tuteur IA est <B>optionnel</B>{' '}
+        et désactivé par défaut. Il fonctionne en mode <strong>BYOK</strong>{' '}
+        (Bring Your Own Key) — tu apportes ta propre clé API du provider de
+        ton choix. Cette section décrit précisément quelles données circulent,
+        qui les voit, et combien de temps elles sont conservées.
+      </>
+    ) as ReactNode,
+    aiAct: (
+      <>
+        Au sens du Règlement européen sur l'intelligence artificielle (AI Act —
+        Règlement UE 2024/1689), le tuteur IA est un{' '}
+        <B>système d'IA à risque limité</B> :
+        tu es informé que tu interagis avec une IA, et son rôle se limite à t'aider
+        à apprendre — il n'évalue pas, ne note pas et ne conditionne aucun accès.
+      </>
+    ) as ReactNode,
+    archTitle: 'Architecture sans serveur',
+    arch: (
+      <>
+        <B>Aucun serveur Terminal Learning ne voit ta clé ni tes questions.</B>{' '}
+        Quand tu poses une question au tuteur, ton navigateur appelle
+        directement l'API du provider que tu as choisi (OpenRouter,
+        Anthropic, OpenAI ou Gemini). Terminal Learning n'a pas
+        d'intermédiaire dans la chaîne — ce choix est figé dans
+        l'architecture (cf.{' '}
+        <A href={LINKS.adr002}>ADR-002</A>
+        ).
+      </>
+    ) as ReactNode,
+    sentTitle: 'Données envoyées au provider à chaque question',
+    sent: [
+      <>Une consigne système expliquant que l'IA est ton tuteur shell (frozen, identique à chaque appel).</>,
+      <>Un contexte statique de la plateforme (nombre de modules, environnements supportés — pas de progression personnelle).</>,
+      <>Le contexte de la leçon en cours si tu poses la question depuis une leçon (slug + objectif pédagogique public).</>,
+      <>La question que tu tapes.</>,
+    ] as ReactNode[],
+    notSentTitle: (<>Données <em>non</em> envoyées</>) as ReactNode,
+    notSent: [
+      <>Ton historique de saisie dans le terminal d'entraînement.</>,
+      <>Tes données de progression (leçons réussies, scores).</>,
+      <>Ton email, ton identifiant Supabase, ton profil OAuth.</>,
+      <>Les questions précédentes hors fenêtre courte de conversation (transcript in-memory uniquement, jamais persistant).</>,
+    ] as ReactNode[],
+    keyTitle: 'Conservation locale de ta clé',
+    keyLead: (<>Ta clé API est stockée <B>uniquement sur ce navigateur</B> :</>) as ReactNode,
+    key: [
+      <><B>Mode par défaut</B> : localStorage en clair (suffisant pour les clés `:free` sans risque financier).</>,
+      <><B>Mode chiffré opt-in</B> : IndexedDB + AES-GCM 256 bits + PBKDF2 ≥ 210 000 itérations dérivées d'une passphrase que tu choisis. Recommandé pour les clés payantes. La passphrase est demandée à chaque <em>réouverture</em> du tuteur (jamais persistée — uniquement en mémoire React tant que le panel reste ouvert ; effacée à la fermeture).</>,
+      <>Tu peux supprimer ta clé à tout moment via le bouton « Oublier ma clé » dans le panel ou la page <C>/app/settings</C>.</>,
+    ] as ReactNode[],
+    threatTitle: 'Modèle de menace du mode chiffré (transparence)',
+    threatLead: "Le mode chiffré protège contre certains scénarios, pas tous. Voici précisément ce qu'il couvre :",
+    threats: [
+      <><Covered>Couvert</Covered> — <strong>XSS</strong> : un script malveillant injecté via une vulnérabilité ne lit qu'un IndexedDB chiffré, inutilisable sans ta passphrase.</>,
+      <><Covered>Couvert</Covered> — <strong>Inspection DevTools</strong> : un curieux qui ouvre l'onglet Application → IndexedDB ne voit que des bytes chiffrés ; la passphrase n'est jamais persistée et disparaît à la fermeture du panel.</>,
+      <><NotCovered>Non couvert</NotCovered> — <strong>Extension navigateur avec permission <code className="text-[var(--github-red)]">{'<all_urls>'}</code></strong> : ce type d'extension peut lire l'IndexedDB déchiffré au moment où tu utilises le tuteur (clé en mémoire active). La vraie défense pour ce scénario est l'isolation par <strong>Web Worker</strong>, planifiée pour la V1.5 du tuteur (ticket <A href={LINKS.thi114}>THI-114</A>). En attendant, si ta clé a une valeur monétaire élevée, utilise un profil navigateur dédié sans extension tierce pour utiliser le tuteur.</>,
+    ] as ReactNode[],
+    consentTitle: 'Consentement et durée',
+    consent: (
+      <>
+        Avant la première utilisation du tuteur, un encart de consentement
+        liste les trois points ci-dessus. Ton consentement est tracé
+        localement (date d'acceptation + version + date d'expiration) et{' '}
+        <B>valable 12 mois</B>.
+        Au-delà, le tuteur te re-demandera ton consentement. Tu peux le
+        révoquer à tout moment depuis la page paramètres.
+      </>
+    ) as ReactNode,
+    providersTitle: 'Politiques des providers tiers',
+    providersLead: (
+      <>
+        Une fois la requête envoyée, les données sont traitées par le
+        provider que tu as choisi selon <em>sa</em> politique de
+        confidentialité :
+      </>
+    ) as ReactNode,
+    providers: [
+      <><A href={LINKS.openrouter}>OpenRouter</A> (recommandé pour débuter — modèles `:free` gratuits)</>,
+      <><A href={LINKS.anthropic}>Anthropic (Claude)</A></>,
+      <><A href={LINKS.openai}>OpenAI</A></>,
+      <><A href={LINKS.google}>Google (Gemini)</A></>,
+    ] as ReactNode[],
+    tip: (
+      <>
+        <B>Conseil</B> : si tu utilises une clé partagée (compte d'école, organisation), vérifie aussi la politique du provider sur la conservation des prompts pour usage entraînement modèle. La plupart proposent un opt-out, OpenRouter le fait par défaut sur les modèles non-`:free`.
+      </>
+    ) as ReactNode,
+  },
+  s5: {
+    title: '5. Cookies',
+    body: (
+      <>
+        Terminal Learning n'utilise pas de cookies de tracking ou publicitaires.
+        Ta progression est sauvegardée dans le <C>localStorage</C> du navigateur ;
+        elle ne quitte ton appareil que si tu crées un compte optionnel pour la synchroniser (voir §2 et §3).
+      </>
+    ) as ReactNode,
+  },
+  s6: {
+    title: '6. Tes droits (RGPD)',
+    lead: (
+      <>
+        Conformément au Règlement Général sur la Protection des Données (RGPD —
+        Règlement UE 2016/679) et à la loi belge du 30 juillet 2018 relative à la
+        protection des personnes physiques à l'égard des traitements de données à
+        caractère personnel, tu disposes des droits suivants :
+      </>
+    ) as ReactNode,
+    rights: [
+      <><B>Droit d'accès</B> : consulter les données te concernant.</>,
+      <><B>Droit de rectification</B> : corriger des données inexactes.</>,
+      <><B>Droit à l'effacement</B> : supprimer tes données locales via les paramètres de ton navigateur.</>,
+      <><B>Droit à la portabilité</B> : exporter tes données de progression depuis ton navigateur.</>,
+    ] as ReactNode[],
+    account: (
+      <>
+        Si tu as créé un compte, ces droits s'appliquent aussi aux données associées
+        (email, profil, progression synchronisée) : contacte-nous pour l'accès, la
+        rectification, l'effacement ou la portabilité de ces données.
+      </>
+    ) as ReactNode,
+    contact: (
+      <>
+        Pour toute question relative à la vie privée, contacte-nous via GitHub :
+        <A href={LINKS.issues} spaced>
+          github.com/thierryvm/TerminalLearning/issues
+        </A>
+      </>
+    ) as ReactNode,
+  },
+  s7: {
+    title: '7. Autorité de contrôle',
+    body: (
+      <>
+        En Belgique, l'autorité de protection des données est l'
+        <B>Autorité de Protection des Données (APD)</B> —
+        <A href={LINKS.apd} spaced>
+          autoriteprotectiondonnees.be
+        </A>.
+        Tu peux introduire une plainte auprès de cette autorité si tu estimes que
+        tes droits ne sont pas respectés.
+      </>
+    ) as ReactNode,
+  },
+  s8: {
+    title: '8. Modifications',
+    body: (
+      <>
+        Cette politique peut être mise à jour. La date de dernière modification est
+        indiquée en haut de cette page. Les modifications importantes seront annoncées
+        sur le dépôt GitHub.
+      </>
+    ) as ReactNode,
+  },
+  footer: ' · Projet open source · MIT License',
+  scrollTop: 'Retour en haut',
+  seo: {
+    title: 'Politique de confidentialité — Terminal Learning',
+    description:
+      "Ce que Terminal Learning collecte et ne collecte pas : usage anonyme sans compte, données d'un compte optionnel, durée de conservation, tes droits RGPD et comment les exercer.",
+  },
+};
+
+export type PrivacyCopy = typeof fr;
+
+const en: PrivacyCopy = {
+  back: 'Back',
+  title: 'Privacy policy',
+  // The French page is the reference text: say so where a reader looks for the date.
+  updated: 'Last updated: 14 December 2026. Translated from the French version, which prevails.',
+  s1: {
+    title: '1. Data controller',
+    body: (
+      <>
+        Terminal Learning is a personal open source project hosted on GitHub
+        (<C>github.com/thierryvm/TerminalLearning</C>)
+        and deployed through Vercel. It is not run by a commercial entity.
+      </>
+    ),
+  },
+  s2: {
+    title: '2. Data collected',
+    lead: (
+      <>
+        <B>No account is required to use Terminal Learning.</B>{' '}
+        What we process depends on whether or not you create an optional account.
+      </>
+    ),
+    anonTitle: 'Without an account (the default)',
+    anon: [
+      <>No personal data is collected by Terminal Learning.</>,
+      <>Your progress is stored <B>locally</B> in your browser
+        (<C>localStorage</C>) — it does not leave your device.</>,
+      <>Your settings also stay on this device and are not sent anywhere: the environment you chose, open access
+        and the career path you follow. They are not erased when you sign out; “Stop following” on the
+        path's page removes the latter.</>,
+      <>No tracking or advertising cookie is used.</>,
+    ],
+    accountTitle: 'With an optional account (email or GitHub / Google OAuth)',
+    accountLead: (
+      <>
+        If you choose to create an account to sync your progress across devices, we then process personal data through <B>Supabase</B> (see §3):
+      </>
+    ),
+    account: [
+      <>Your <B>email address</B> and, when you sign in with OAuth, the profile information passed on by GitHub or Google (identifier, display name, avatar).</>,
+      <>Your <B>synced progress</B> (completed lessons, scores), stored on Supabase servers.</>,
+      <>The <B>date the age screen was validated</B> — a simple timestamp, never your date of birth (see “Minors” below).</>,
+    ],
+    classesTitle: 'Classes',
+    classes: (
+      <>
+        If you join a teacher's class with their invitation code (the only way to enter a class), that teacher sees your <B>display name</B> (the one passed on by GitHub or Google when you sign in with OAuth), the date you joined the class, and the list of the <B>lessons you have passed, with their dates</B>. If the class belongs to an institution, the person in charge of it has the same access. Nobody sees your email address. The teacher can export this record to a file for teaching purposes. When the institution uses Terminal Learning for its courses, it is the institution that decides on that use; we only process this data to display this record. You can leave a class at any time from your Profile page: your name then disappears from its record, and your own progress stays intact. The teacher can also remove you from their class.
+      </>
+    ),
+    teacherRequest: (
+      <>
+        If you ask for teacher access, the <B>note you write</B> (where and what you teach, 300 characters at most) and your display name are read by whoever reviews requests: the Terminal Learning team, or the person in charge of your institution. The note is erased as soon as the request is handled (accepted or declined) or you withdraw it.
+      </>
+    ),
+    minorsTitle: 'Minors',
+    minors: (
+      <>
+        In Belgium, the age of digital consent is set at <B>13 years</B>. Below that age, <B>we do not create an account</B>: a screen asks for your date of birth before any sign-up, and sign-up is refused under 13. That date is checked in your browser and is never sent to our servers. If the sign-up is accepted, only the date on which that screen was validated is recorded with your account. If it is refused, your browser keeps only, on your device, the date from which it will become possible again, and erases it on your first visit from that day on. Anonymous use remains available with no age condition and gives access to all the lessons.
+      </>
+    ),
+  },
+  s3: {
+    title: '3. Third-party services',
+    vercelTitle: 'Vercel (hosting)',
+    vercel: (
+      <>
+        The application is hosted on Vercel (Vercel Inc., United States). Vercel
+        may collect connection data (IP address, browser
+        configuration) for security and performance purposes, in accordance with its{' '}
+        <A href={LINKS.vercel}>privacy policy</A>.
+        Vercel adheres to the EU–U.S.
+        Data Privacy Framework, which governs transfers outside the EU.
+      </>
+    ),
+    supabaseTitle: 'Supabase (accounts & sync) — only if you create an account',
+    supabase: (
+      <>
+        If you create an account, authentication (email / GitHub / Google OAuth)
+        and the syncing of your progress rely on{' '}
+        <A href={LINKS.supabase}>Supabase</A>{' '}
+        (Supabase Pte. Ltd, Singapore), acting as a processor. The
+        database is hosted in the European Union (region <C>eu-west-1</C>, Ireland).
+        Supabase uses infrastructure sub-processors (Amazon Web Services,
+        Google, Cloudflare, Fly.io, Upstash); data transfers outside the EU
+        are governed by the EU standard contractual clauses (2021/914),
+        in accordance with its{' '}
+        <A href={LINKS.supabaseDpa}>data processing addendum</A>.
+        No data is sent to Supabase until you have created an account.
+      </>
+    ),
+    analyticsTitle: 'Audience measurement & error tracking',
+    analytics: (
+      <>
+        Terminal Learning uses Vercel Analytics (audience measurement{' '}
+        <B>with no cookie</B> and no advertising identifier)
+        and Sentry (tracking of technical errors, ingestion endpoint in the EU, data stripped of personal information).
+      </>
+    ),
+  },
+  s4: {
+    title: '4. AI tutor — data processing (BYOK)',
+    intro: (
+      <>
+        The AI tutor is <B>optional</B>{' '}
+        and switched off by default. It works in <strong>BYOK</strong>{' '}
+        mode (Bring Your Own Key) — you bring your own API key from the provider of
+        your choice. This section describes precisely which data flows,
+        who sees it, and how long it is kept.
+      </>
+    ),
+    aiAct: (
+      <>
+        Within the meaning of the European regulation on artificial intelligence (AI Act —
+        Regulation (EU) 2024/1689), the AI tutor is a{' '}
+        <B>limited-risk AI system</B>:
+        you are informed that you are interacting with an AI, and its role is limited to helping you
+        learn — it does not assess, does not grade and does not make any access conditional.
+      </>
+    ),
+    archTitle: 'Serverless architecture',
+    arch: (
+      <>
+        <B>No Terminal Learning server sees your key or your questions.</B>{' '}
+        When you ask the tutor a question, your browser calls
+        the API of the provider you chose directly (OpenRouter,
+        Anthropic, OpenAI or Gemini). Terminal Learning has no
+        intermediary in the chain — this choice is built into
+        the architecture (see{' '}
+        <A href={LINKS.adr002}>ADR-002</A>
+        ).
+      </>
+    ),
+    sentTitle: 'Data sent to the provider with each question',
+    sent: [
+      <>A system instruction explaining that the AI is your shell tutor (frozen, identical on every call).</>,
+      <>Static context about the platform (number of modules, supported environments — no personal progress).</>,
+      <>The context of the current lesson if you ask the question from a lesson (slug + public learning objective).</>,
+      <>The question you type.</>,
+    ],
+    notSentTitle: <>Data <em>not</em> sent</>,
+    notSent: [
+      <>Your input history in the practice terminal.</>,
+      <>Your progress data (lessons passed, scores).</>,
+      <>Your email, your Supabase identifier, your OAuth profile.</>,
+      <>Earlier questions outside the short conversation window (in-memory transcript only, never persisted).</>,
+    ],
+    keyTitle: 'Local storage of your key',
+    keyLead: <>Your API key is stored <B>only in this browser</B>:</>,
+    key: [
+      <><B>Default mode</B>: localStorage in plain text (sufficient for `:free` keys, which carry no financial risk).</>,
+      <><B>Opt-in encrypted mode</B>: IndexedDB + AES-GCM 256 bits + PBKDF2 ≥ 210,000 iterations derived from a passphrase you choose. Recommended for paid keys. The passphrase is requested each time the tutor is <em>reopened</em> (never persisted — only in React memory while the panel stays open; erased on closing).</>,
+      <>You can delete your key at any time with the “Forget my key” button in the panel or on the <C>/app/settings</C> page.</>,
+    ],
+    threatTitle: 'Threat model of the encrypted mode (transparency)',
+    threatLead: 'The encrypted mode protects against some scenarios, not all. Here is precisely what it covers:',
+    threats: [
+      <><Covered>Covered</Covered> — <strong>XSS</strong>: a malicious script injected through a vulnerability only reads an encrypted IndexedDB, unusable without your passphrase.</>,
+      <><Covered>Covered</Covered> — <strong>DevTools inspection</strong>: someone curious who opens the Application → IndexedDB tab only sees encrypted bytes; the passphrase is never persisted and disappears when the panel is closed.</>,
+      <><NotCovered>Not covered</NotCovered> — <strong>Browser extension with the <code className="text-[var(--github-red)]">{'<all_urls>'}</code> permission</strong>: this kind of extension can read the decrypted IndexedDB at the moment you use the tutor (key active in memory). The real defence for this scenario is isolation in a <strong>Web Worker</strong>, planned for V1.5 of the tutor (ticket <A href={LINKS.thi114}>THI-114</A>). In the meantime, if your key has a high monetary value, use a dedicated browser profile with no third-party extension to use the tutor.</>,
+    ],
+    consentTitle: 'Consent and duration',
+    consent: (
+      <>
+        Before the tutor is used for the first time, a consent notice
+        lists the three points above. Your consent is recorded
+        locally (acceptance date + version + expiry date) and is{' '}
+        <B>valid for 12 months</B>.
+        After that, the tutor will ask for your consent again. You can
+        withdraw it at any time from the settings page.
+      </>
+    ),
+    providersTitle: 'Policies of third-party providers',
+    providersLead: (
+      <>
+        Once the request is sent, the data is processed by the
+        provider you chose under <em>its own</em> privacy
+        policy:
+      </>
+    ),
+    providers: [
+      <><A href={LINKS.openrouter}>OpenRouter</A> (recommended to get started — free `:free` models)</>,
+      <><A href={LINKS.anthropic}>Anthropic (Claude)</A></>,
+      <><A href={LINKS.openai}>OpenAI</A></>,
+      <><A href={LINKS.google}>Google (Gemini)</A></>,
+    ],
+    tip: (
+      <>
+        <B>Tip</B>: if you use a shared key (school account, organisation), also check the provider's policy on keeping prompts for model training. Most offer an opt-out; OpenRouter applies it by default on non-`:free` models.
+      </>
+    ),
+  },
+  s5: {
+    title: '5. Cookies',
+    body: (
+      <>
+        Terminal Learning does not use tracking or advertising cookies.
+        Your progress is saved in the browser's <C>localStorage</C>;
+        it only leaves your device if you create an optional account to sync it (see §2 and §3).
+      </>
+    ),
+  },
+  s6: {
+    title: '6. Your rights (GDPR)',
+    lead: (
+      <>
+        In accordance with the General Data Protection Regulation (GDPR —
+        Regulation (EU) 2016/679) and the Belgian Act of 30 July 2018 on the
+        protection of natural persons with regard to the processing of personal
+        data, you have the following rights:
+      </>
+    ),
+    rights: [
+      <><B>Right of access</B>: consult the data concerning you.</>,
+      <><B>Right to rectification</B>: correct inaccurate data.</>,
+      <><B>Right to erasure</B>: delete your local data through your browser settings.</>,
+      <><B>Right to data portability</B>: export your progress data from your browser.</>,
+    ],
+    account: (
+      <>
+        If you have created an account, these rights also apply to the associated data
+        (email, profile, synced progress): contact us for access to, rectification,
+        erasure or portability of that data.
+      </>
+    ),
+    contact: (
+      <>
+        For any question about privacy, contact us through GitHub:
+        <A href={LINKS.issues} spaced>
+          github.com/thierryvm/TerminalLearning/issues
+        </A>
+      </>
+    ),
+  },
+  s7: {
+    title: '7. Supervisory authority',
+    body: (
+      <>
+        In Belgium, the data protection authority is the{' '}
+        <B>Data Protection Authority (APD)</B> —
+        <A href={LINKS.apd} spaced>
+          autoriteprotectiondonnees.be
+        </A>.
+        You can lodge a complaint with this authority if you believe that
+        your rights are not being respected.
+      </>
+    ),
+  },
+  s8: {
+    title: '8. Changes',
+    body: (
+      <>
+        This policy may be updated. The date of the last change is
+        shown at the top of this page. Significant changes will be announced
+        on the GitHub repository.
+      </>
+    ),
+  },
+  footer: ' · Open source project · MIT License',
+  scrollTop: 'Back to top',
+  seo: {
+    title: 'Privacy policy — Terminal Learning',
+    description:
+      'What Terminal Learning collects and does not collect: anonymous use without an account, the data of an optional account, how long it is kept, your GDPR rights and how to exercise them.',
+  },
+};
+
+export const PRIVACY_COPY: Record<Locale, PrivacyCopy> = { fr, en };

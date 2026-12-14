@@ -8,6 +8,10 @@ import type { Components } from 'react-markdown';
 import { Button } from './ui/button';
 import { usePageSEO } from '../hooks/useLessonSEO';
 import type { PageSeo } from '../data/pageSeo';
+import { useLocale, type Locale } from '../i18n/locale';
+import { localizePath } from '../i18n/paths';
+import { MARKDOWN_PAGE_COPY } from '../i18n/story';
+import { LanguageSwitch } from '../i18n/LanguageSwitch';
 
 // Maps repo-root markdown filenames to their SPA route.
 // Narrative docs at the repo root (CHANGELOG.md, STORY.md) are rendered at
@@ -179,14 +183,17 @@ function hashId(): string {
   }
 }
 
-/** "≈ 12 min de lecture" for the whole document. */
-export function readingTime(content: string): string {
+/** "≈ 12 min de lecture" ("≈ 12 min read") for the whole document. */
+export function readingTime(content: string, locale: Locale = 'fr'): string {
   const words = content.split(/\s+/).filter(Boolean).length;
-  return `≈ ${Math.max(1, Math.round(words / WORDS_PER_MINUTE))} min de lecture`;
+  return MARKDOWN_PAGE_COPY[locale].readingTime(Math.max(1, Math.round(words / WORDS_PER_MINUTE)));
 }
 
 export function MarkdownPage({ content, title, subtitle, seo, recentSections }: MarkdownPageProps) {
   const navigate = useNavigate();
+  const locale = useLocale();
+  const t = MARKDOWN_PAGE_COPY[locale];
+  const home = localizePath('/', locale);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const { recent, archive, archiveCount } = useMemo(() => splitMarkdown(content, recentSections), [content, recentSections]);
   // Ids of the archived sections, to open the archives when an address names one.
@@ -236,21 +243,24 @@ export function MarkdownPage({ content, title, subtitle, seo, recentSections }: 
   usePageSEO(seo);
 
   return (
-    <div className="min-h-dvh bg-[var(--github-bg)] text-[var(--github-text-primary)]" style={{ fontFamily: 'Inter, sans-serif' }}>
+    <div lang={locale} className="min-h-dvh bg-[var(--github-bg)] text-[var(--github-text-primary)]" style={{ fontFamily: 'Inter, sans-serif' }}>
       {/* Nav */}
       <nav className="border-b border-[var(--github-border-primary)]/50 px-6 pb-4 pt-[max(1rem,var(--inset-top))] flex items-center justify-between max-w-4xl mx-auto">
         <div className="flex items-center gap-2.5">
           <Terminal size={18} className="text-emerald-400" />
           <span className="font-mono text-sm text-[var(--github-text-primary)]">Terminal Learning</span>
         </div>
-        <Button
-          variant="nav-link"
-          size="link-inline"
-          onClick={() => navigate('/')}
-        >
-          <ArrowLeft size={14} className="size-[14px]" aria-hidden="true" />
-          Retour
-        </Button>
+        <div className="flex items-center gap-3">
+          <Button
+            variant="nav-link"
+            size="link-inline"
+            onClick={() => navigate(home)}
+          >
+            <ArrowLeft size={14} className="size-[14px]" aria-hidden="true" />
+            {t.back}
+          </Button>
+          <LanguageSwitch />
+        </div>
       </nav>
 
       <main className="max-w-4xl mx-auto px-6 py-12">
@@ -258,7 +268,7 @@ export function MarkdownPage({ content, title, subtitle, seo, recentSections }: 
         <div className="mb-10">
           <h1 className="text-3xl font-bold text-[var(--github-text-primary)] mb-2">{title}</h1>
           {subtitle && <p className="text-[var(--github-text-secondary)] text-sm">{subtitle}</p>}
-          <p className="text-[var(--github-text-secondary)] text-xs mt-2">{readingTime(content)}</p>
+          <p className="text-[var(--github-text-secondary)] text-xs mt-2">{readingTime(content, locale)}</p>
         </div>
 
         {/* Markdown content */}
@@ -273,7 +283,7 @@ export function MarkdownPage({ content, title, subtitle, seo, recentSections }: 
               className="mt-10 rounded-xl border border-[var(--github-border-primary)] bg-[var(--github-border-secondary)]"
             >
               <summary className="cursor-pointer select-none min-h-11 flex items-center px-4 text-sm text-[var(--github-text-primary)] rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60">
-                Archives : {archiveCount} {archiveCount > 1 ? 'entrées plus anciennes' : 'entrée plus ancienne'}
+                {t.archives(archiveCount)}
               </summary>
               {/* Rendered only once opened: thousands of nodes the first paint does not need. */}
               {archiveOpen && (
@@ -298,7 +308,7 @@ export function MarkdownPage({ content, title, subtitle, seo, recentSections }: 
             const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
           }}
-          aria-label="Retour en haut"
+          aria-label={t.scrollTop}
           className="fixed right-6 bottom-[max(1.5rem,env(safe-area-inset-bottom))] w-11 h-11 focus-visible:ring-emerald-500/60"
         >
           <ArrowUp size={18} aria-hidden="true" />
@@ -315,10 +325,10 @@ export function MarkdownPage({ content, title, subtitle, seo, recentSections }: 
           <Button
             variant="nav-link"
             size="link-inline"
-            onClick={() => navigate('/')}
+            onClick={() => navigate(home)}
             className="text-xs"
           >
-            ← Accueil
+            {t.home}
           </Button>
         </div>
       </footer>

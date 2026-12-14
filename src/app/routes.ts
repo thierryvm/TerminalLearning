@@ -1,6 +1,7 @@
 import { createBrowserRouter, redirect } from 'react-router';
 import { lazyWithRetry } from './lib/lazyWithRetry';
 import { RouteError } from './components/RouteError';
+import { EnglishRoutes } from './i18n/EnglishRoutes';
 
 // Route-level code splitting — each route loads its own JS chunk on demand.
 // Layout is lazy so that Sidebar → curriculum.ts is excluded from the main bundle,
@@ -81,12 +82,24 @@ export const router = createBrowserRouter([
     children: [
       // Public pages
       { path: '/', Component: Landing },
-      { path: '/en', Component: EnglishLanding },
       { path: '/privacy', Component: PrivacyPolicy },
       { path: '/changelog', Component: Changelog },
       { path: '/story', Component: Story },
       { path: '/parcours', Component: CareerPathIndex },
       { path: '/parcours/:pathSlug', Component: CareerPathPage },
+      // The same pages in English: one entry here and one in i18n/paths.ts per translated page.
+      {
+        path: '/en',
+        Component: EnglishRoutes,
+        children: [
+          { index: true, Component: EnglishLanding },
+          { path: 'parcours', Component: CareerPathIndex },
+          { path: 'parcours/:pathSlug', Component: CareerPathPage },
+          { path: 'privacy', Component: PrivacyPolicy },
+          { path: 'story', Component: Story },
+          { path: '*', Component: NotFound },
+        ],
+      },
       { path: '/auth/callback', Component: AuthCallback },
 
       // App — all learning routes under /app
