@@ -32,6 +32,12 @@ export const inHomeDir = (state: TerminalState, ...segments: string[]): boolean 
 export const homeDirExists = (state: TerminalState, ...segments: string[]): boolean =>
   nodeAt(state.root, ['home', 'user', ...segments])?.type === 'directory';
 
+/** The mode string (`-rw-------`) of the file `~/<segments>`, or undefined without such a file. */
+export const homeFileMode = (state: TerminalState, ...segments: string[]): string | undefined => {
+  const node = nodeAt(state.root, ['home', 'user', ...segments]);
+  return node?.type === 'file' ? node.permissions : undefined;
+};
+
 /** A Git repository was initialised in `~/<segments>` (no segment: in `~` itself). */
 export const repoInHomeDir = (state: TerminalState, ...segments: string[]): boolean =>
   Boolean(state.git?.initialized) && isHomePath(state, state.git?.repoPath, segments);

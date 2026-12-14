@@ -13,13 +13,20 @@ import {
   validateAiHelpClaudeCli, validateAiHelpCareers, validateAiHelpSenior, validateAiHelpWorkflow,
 } from './validators';
 import {
-  gitRepoEmpty, gitRepoWithChange, gitRepoWithCommit, gitRepoWithBranch, gitRepoWithConflict, gitRepoBehindRemote, gitRepoPushed, gitRepoWithWorkflow, powershellProfile, sshDirectory,
+  gitRepoEmpty, gitRepoWithChange, gitRepoWithCommit, gitRepoWithBranch, gitRepoWithConflict, gitRepoBehindRemote, gitRepoPushed, gitRepoWithWorkflow, powershellProfile, sshDirectoryOpenKey,
   type LessonSetup,
 } from './lessonSetup';
 import type { OutputLine, TerminalState } from './commands/types';
 import {
-  branchContains, hasConflictMarkers, homeDirExists, inHomeDir, onServer, printed, printedError, pushed, repoFile, repoInHomeDir, stepAccepts,
+  branchContains, hasConflictMarkers, homeDirExists, homeFileMode, inHomeDir, onServer, printed, printedError, pushed, repoFile, repoInHomeDir, stepAccepts,
 } from './exerciseSteps';
+/** security-permissions: the private key keeps rights for its owner only (600 or 400). */
+const sshKeyClosed = (state: TerminalState): boolean => /^-r[w-]-------$/.test(homeFileMode(state, '.ssh', 'id_ed25519') ?? '');
+
+/** security-permissions on Windows: the ACL of the private key was read (and the key is still there). */
+const sshKeyAclRead = (ctx: ExerciseCheckContext): boolean =>
+  stepAccepts(validateSecurityPermissions, ctx) && homeFileMode(ctx.state, '.ssh', 'id_ed25519') !== undefined;
+
 export type BlockType = 'text' | 'code' | 'tip' | 'warning' | 'info';
 
 export interface ContentBlock {
@@ -1135,15 +1142,13 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Utilisez `whoami` pour afficher votre utilisateur courant, puis `sudo whoami` pour voir que sudo vous donne les droits root.',
+          instruction: 'Affichez votre utilisateur courant avec `whoami`, puis relancez la même commande avec `sudo` devant : `sudo whoami`. La réponse change : c\'est la commande avec `sudo` qui valide l\'exercice.',
           instructionByEnv: {
             windows: 'Affichez votre identité avec `whoami` en PowerShell normal.',
-            macos: 'Utilisez `whoami` pour afficher votre utilisateur courant, puis `sudo whoami` pour vérifier l\'élévation.',
           },
-          hint: 'Tapez d\'abord "whoami", puis "sudo whoami"',
+          hint: 'Tapez d\'abord "whoami", puis "sudo whoami" et comparez les deux réponses',
           hintByEnv: {
             windows: 'Tapez simplement "whoami"',
-            macos: 'Tapez "whoami" puis "sudo whoami"',
           },
           validate: validateSudo,
           successMessage: 'Bien ! Vous comprenez maintenant le principe d\'élévation de privilèges.',
@@ -1199,17 +1204,53 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Vérifiez les permissions de votre répertoire `.ssh` (simulé) avec `ls -la ~/.ssh` — ou s\'il n\'existe pas, vérifiez `ls -la` sur votre home.',
+          instruction: 'Votre dossier `~/.ssh` (simulé) contient une clé privée mal protégée. Inspectez-le avec `ls -la ~/.ssh`, trouvez le fichier trop ouvert, puis réservez-le à vous seul avec `chmod 600`.',
           instructionByEnv: {
-            windows: 'Vérifiez les permissions de votre profil avec `Get-Acl $HOME | Format-List`.',
+            windows: 'Votre dossier `.ssh` (simulé) contient une clé privée. Listez-le avec `Get-ChildItem $HOME/.ssh`, puis lisez qui peut accéder à la clé avec `Get-Acl $HOME/.ssh/id_ed25519`.',
           },
-          hint: 'Tapez "ls -la" pour voir les permissions de tous les fichiers',
+          hint: 'Tapez "ls -la ~/.ssh", puis "chmod 600 ~/.ssh/id_ed25519"',
           hintByEnv: {
-            windows: 'Tapez: Get-Acl $HOME | Format-List',
+            windows: 'Tapez "Get-ChildItem $HOME/.ssh", puis "Get-Acl $HOME/.ssh/id_ed25519"',
           },
-          validate: validateSecurityPermissions,
-          setup: sshDirectory,
-          successMessage: 'Excellent ! Vous intégrez maintenant la sécurité dans votre gestion de fichiers.',
+          steps: [
+            {
+              instruction: 'Affichez le contenu détaillé du dossier avec `ls -la ~/.ssh`.',
+              instructionByEnv: { windows: 'Listez le dossier avec `Get-ChildItem $HOME/.ssh`.' },
+              hint: 'Tapez : ls -la ~/.ssh',
+              hintByEnv: { windows: 'Tapez : Get-ChildItem $HOME/.ssh' },
+              // Observation step, checked on what the terminal shows: any listing
+              // that displays the key counts (`cd ~/.ssh` then `ls -l`, `ls -lah`…).
+              // Also done when the learner goes straight to the second step.
+              check: (ctx) => {
+                if (printedError(ctx.lines)) return false;
+                const shown = printed(ctx.lines);
+                if (ctx.env === 'windows') {
+                  return (/^(get-childitem|gci|dir|ls)\b/i.test(ctx.command.trim()) && /\bid_ed25519\b/.test(shown)) || sshKeyAclRead(ctx);
+                }
+                return (stepAccepts(validateSecurityPermissions, ctx) && /^-[rwx-]{9}\s.*\bid_ed25519$/m.test(shown)) || sshKeyClosed(ctx.state);
+              },
+            },
+            {
+              instruction: 'La clé privée `id_ed25519` est lisible par tout le monde (`-rw-r--r--`). Fermez-la avec `chmod 600 ~/.ssh/id_ed25519`.',
+              instructionByEnv: {
+                windows: 'Lisez qui peut accéder à la clé privée avec `Get-Acl $HOME/.ssh/id_ed25519`.',
+              },
+              hint: 'Tapez : chmod 600 ~/.ssh/id_ed25519',
+              hintByEnv: { windows: 'Tapez : Get-Acl $HOME/.ssh/id_ed25519' },
+              check: (ctx) => (ctx.env === 'windows' ? sshKeyAclRead(ctx) : sshKeyClosed(ctx.state)),
+              warn: ({ command, env, state, lines }) => {
+                const mode = homeFileMode(state, '.ssh', 'id_ed25519');
+                if (mode === undefined) return 'La clé `~/.ssh/id_ed25519` n\'existe plus à cet endroit. Cliquez sur « Réinitialiser » pour retrouver le dossier de départ.';
+                if (env === 'windows' || !/\bchmod\b/.test(command)) return undefined;
+                if (printedError(lines)) return 'La commande a échoué : vérifiez le chemin de la clé, `~/.ssh/id_ed25519`.';
+                if (mode[1] !== 'r') return 'Vous ne pouvez plus lire votre propre clé. Rendez-vous la lecture et l\'écriture avec `chmod 600 ~/.ssh/id_ed25519`.';
+                if (mode[3] === 'x' && mode.slice(4) === '------') return 'Une clé n\'est pas un programme : retirez le droit d\'exécution avec `chmod 600 ~/.ssh/id_ed25519`.';
+                return 'La clé privée reste accessible à d\'autres que vous : seul le propriétaire doit garder des droits (`chmod 600 ~/.ssh/id_ed25519`).';
+              },
+            },
+          ],
+          setup: sshDirectoryOpenKey,
+          successMessage: 'Excellent ! Une clé privée ne doit être accessible qu\'à vous : vous savez maintenant le vérifier.',
         },
       },
     ],
@@ -1319,16 +1360,42 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Affichez la liste complète des processus avec `ps aux` et identifiez le processus bash.',
+          instruction: 'Un processus `node` est resté ouvert et bloque votre port. Repérez son PID avec `ps`, puis arrêtez-le avec `kill`.',
           instructionByEnv: {
-            windows: 'Listez les processus triés par CPU avec `Get-Process | Sort-Object CPU -Descending | Select-Object -First 5`.',
+            windows: 'Un processus `node` est resté ouvert et bloque votre port. Repérez son Id avec `Get-Process`, puis arrêtez-le avec `Stop-Process`.',
           },
-          hint: 'Tapez "ps aux" pour la liste complète avec tous les utilisateurs',
+          hint: 'Tapez "ps", lisez le PID sur la ligne node, puis "kill 2048"',
           hintByEnv: {
-            windows: 'Tapez "Get-Process | Sort-Object CPU -Descending"',
+            windows: 'Tapez "Get-Process", lisez la colonne Id sur la ligne node, puis "Stop-Process -Id 2048"',
           },
-          validate: validateKill,
-          successMessage: 'Bien ! Vous savez maintenant surveiller et contrôler les processus.',
+          steps: [
+            {
+              instruction: 'Listez les processus avec `ps` et repérez la ligne `node`.',
+              instructionByEnv: {
+                windows: 'Listez les processus avec `Get-Process` et repérez la ligne `node`.',
+              },
+              hint: 'Tapez : ps',
+              hintByEnv: { windows: 'Tapez : Get-Process' },
+              // Observation step: also done when the learner already knows the PID and stops the process.
+              check: (ctx) => stepAccepts(validatePs, ctx) || stepAccepts(validateKill, ctx),
+            },
+            {
+              instruction: 'Arrêtez le processus `node` avec `kill` suivi de son PID (première colonne).',
+              instructionByEnv: {
+                windows: 'Arrêtez le processus `node` avec `Stop-Process -Id` suivi de son Id.',
+              },
+              hint: 'Le PID de node est 2048. Tapez : kill 2048',
+              hintByEnv: { windows: 'L\'Id de node est 2048. Tapez : Stop-Process -Id 2048' },
+              check: (ctx) => stepAccepts(validateKill, ctx),
+              warn: ({ command, env }) => {
+                if (!/\b(kill|killall|pkill|stop-process|spps|taskkill)\b/i.test(command)) return undefined;
+                const simple = env === 'windows' ? '`Stop-Process -Id 2048`' : '`kill 2048`';
+                if (/\b2048\b|\bnode\b/i.test(command)) return `Vous visez bien \`node\`, mais cette forme n'est pas reconnue ici (ou n'arrête pas le processus). Tapez simplement ${simple}.`;
+                return 'Ce n\'est pas le processus `node`. Relisez la liste : arrêter le mauvais processus peut fermer votre terminal.';
+              },
+            },
+          ],
+          successMessage: 'Bien ! Vous savez trouver un processus et l\'arrêter, sans toucher aux autres.',
         },
       },
       {
@@ -1599,15 +1666,36 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Essayez de lister un fichier qui n\'existe pas et redirigez l\'erreur vers un fichier : `ls fichier-inexistant 2> erreurs.txt`.',
+          instruction: 'Listez un fichier qui n\'existe pas en envoyant le message d\'erreur dans un fichier : `ls fichier-inexistant 2> erreurs.txt`. Puis relisez ce que le fichier a capturé avec `cat erreurs.txt`.',
           instructionByEnv: {
-            windows: 'Essayez : `Get-Item fichier-inexistant 2> erreurs.txt` pour capturer l\'erreur dans un fichier.',
+            windows: 'Demandez un fichier qui n\'existe pas en envoyant l\'erreur dans un fichier : `Get-Item fichier-inexistant 2> erreurs.txt`. Puis relisez-la avec `Get-Content erreurs.txt`.',
           },
-          hint: 'Tapez: ls fichier-inexistant 2> erreurs.txt',
+          hint: 'Tapez "ls fichier-inexistant 2> erreurs.txt", puis "cat erreurs.txt"',
           hintByEnv: {
-            windows: 'Tapez: Get-Item fichier-inexistant 2> erreurs.txt',
+            windows: 'Tapez "Get-Item fichier-inexistant 2> erreurs.txt", puis "Get-Content erreurs.txt"',
           },
-          validate: validateStderr,
+          steps: [
+            {
+              instruction: 'Provoquez une erreur et capturez-la : `ls fichier-inexistant 2> erreurs.txt`.',
+              instructionByEnv: { windows: 'Provoquez une erreur et capturez-la : `Get-Item fichier-inexistant 2> erreurs.txt`.' },
+              hint: 'Tapez : ls fichier-inexistant 2> erreurs.txt',
+              hintByEnv: { windows: 'Tapez : Get-Item fichier-inexistant 2> erreurs.txt' },
+              // Done when the file really holds an error message, not when the command merely contains `2>`.
+              check: (ctx) => stepAccepts(validateStderr, ctx) && Boolean(repoFile(ctx.state, 'erreurs.txt')),
+              warn: (ctx) =>
+                stepAccepts(validateStderr, ctx)
+                  ? 'Cette commande n\'a produit aucune erreur : `erreurs.txt` est vide. Demandez un fichier qui n\'existe pas.'
+                  : undefined,
+            },
+            {
+              instruction: 'Rien ne s\'est affiché : l\'erreur est dans le fichier. Lisez-la avec `cat erreurs.txt`.',
+              instructionByEnv: { windows: 'Rien ne s\'est affiché : l\'erreur est dans le fichier. Lisez-la avec `Get-Content erreurs.txt`.' },
+              hint: 'Tapez : cat erreurs.txt',
+              hintByEnv: { windows: 'Tapez : Get-Content erreurs.txt' },
+              check: ({ command, lines }) =>
+                /^(cat|less|more|head|tail|get-content|gc|type)\s+(\.[\\/])?erreurs\.txt$/i.test(command.trim()) && !printedError(lines) && printed(lines).trim() !== '',
+            },
+          ],
           successMessage: 'Parfait ! Vous gérez maintenant stdout et stderr séparément.',
         },
       },

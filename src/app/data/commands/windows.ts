@@ -415,7 +415,10 @@ export function handleWindows(
     case 'spps':
     case 'taskkill': {
       if (!args.length) return { lines: [{ text: 'Stop-Process: -Id ou -Name requis', type: 'error' }], newState };
-      const target = args[args.length - 1];
+      // The process is the first value that is not a switch: `Stop-Process -Id 2048 -Force`
+      // and `taskkill /PID 2048 /F` used to answer « Processus '-Force' arrêté ».
+      const target = args.find((a) => !/^[-/]/.test(a));
+      if (!target) return { lines: [{ text: 'Stop-Process: -Id ou -Name requis', type: 'error' }], newState };
       return { lines: [{ text: `Processus '${target}' arrêté.`, type: 'success' }], newState };
     }
 
