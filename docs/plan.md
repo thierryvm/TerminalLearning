@@ -269,6 +269,7 @@ Détail, périmètre et justification : [`docs/strategy/2026-10-01-bases-vers-in
 - [ ] **Lot 9** — ponts : module « Personnaliser son terminal » et page « Et après ? » (métiers → labos externes)
   - [x] Avancé le 13 décembre 2026 (avenant du plan) : pages `/parcours` et `/parcours/<métier>`, 7 parcours qui pointent vers les leçons existantes et des ressources externes gratuites. Reste au lot 9 : le module « Personnaliser son terminal »
   - [x] 13 décembre 2026 : « Suivre ce parcours » (réglage local), rappel du parcours dans ses leçons avec la prochaine leçon clé, carte « Ton parcours » au tableau de bord
+  - [ ] Validation par niveau (décision @thierry du 14 décembre 2026 : promesse « maîtrise du terminal pour le métier », pas une garantie d'emploi) : 1. référentiel de compétences (socle Fondations + Data et sciences, objectifs LPI cités, FR + EN) ✅ ; 2. moteur d'épreuves sans indice sur données aléatoires, notées sur le résultat ; 3. Data et sciences de bout en bout ; 4. progression par compétences ; 5. attestation recalculée et signée côté serveur ; 6. espace enseignant
 - [ ] **Lots 10a à 10d** (avenant du 13 décembre 2026) — modules métiers simulables : données CSV, automatiser ses fichiers, hygiène et sécurité du poste, diagnostiquer un poste
 
 #### 🔮 Couches additionnelles (backlog)

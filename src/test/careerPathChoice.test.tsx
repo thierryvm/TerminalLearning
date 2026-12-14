@@ -10,7 +10,7 @@ import { findCareerPath } from '../app/data/careerPaths';
 import { getLessonById } from '../app/data/curriculum';
 import { CareerPathLessonNote } from '../app/components/paths/CareerPathLessonNote';
 import { CareerPathDashboardCard } from '../app/components/paths/CareerPathDashboardCard';
-import { CareerPathContent, CareerPathPage } from '../app/components/paths/CareerPathPage';
+import { CareerPathContent, CareerPathIndexContent, CareerPathPage } from '../app/components/paths/CareerPathPage';
 import { renderToString } from 'react-dom/server';
 
 let done = new Set<string>();
@@ -130,7 +130,8 @@ describe('on the dashboard and the path page', () => {
     act(() => setCareerPath('data'));
     const data = findCareerPath('data')!;
     const total = keyLessons(data).length;
-    expect(screen.getByText(`0/${total} leçons clés terminées`)).toBeInTheDocument();
+    expect(screen.getByText(`Tronc commun : 0/${total} leçons clés terminées`)).toBeInTheDocument();
+    expect(screen.getByText(/Niveaux métier validés : 0\/3/)).toBeInTheDocument();
     const first = keyLessons(data)[0];
     const link = screen.getByRole('link', { name: /Prochaine leçon clé/ });
     expect(link.getAttribute('href')).toBe(`/app/learn/${first.moduleId}/${first.lessonId}`);
@@ -141,7 +142,26 @@ describe('on the dashboard and the path page', () => {
     done = new Set(keyLessons(findCareerPath('data')!).map((k) => `${k.moduleId}/${k.lessonId}`));
     act(() => setCareerPath('data'));
     renderAt('/', <CareerPathDashboardCard />);
-    expect(screen.getByText(/Toutes les leçons clés sont faites/)).toBeInTheDocument();
+    expect(screen.getByText(/Tronc commun terminé pour ce parcours/)).toBeInTheDocument();
+    // The job levels start blank: finishing lessons validates no level.
+    expect(screen.getByText(/Niveaux métier validés : 0\/3/)).toBeInTheDocument();
+  });
+
+  it('fills the progress bar with a visible colour (bug of 14 December: a dark bar at 21/21)', () => {
+    done = new Set(keyLessons(findCareerPath('data')!).map((k) => `${k.moduleId}/${k.lessonId}`));
+    act(() => setCareerPath('data'));
+    const { container } = renderAt('/', <CareerPathDashboardCard />);
+    const bar = container.querySelector('[data-slot="progress-indicator"]') as HTMLElement;
+    expect(bar.className).toContain('emerald');
+    expect(bar.style.transform).toBe('translateX(-0%)');
+  });
+
+  it('marks the followed path in the list of paths', () => {
+    renderAt('/parcours', <CareerPathIndexContent />);
+    expect(screen.queryByText('Ton parcours')).toBeNull();
+    act(() => setCareerPath('data'));
+    const badge = screen.getByText('Ton parcours');
+    expect(badge.closest('a')?.getAttribute('href')).toBe('/parcours/data');
   });
 
   it('prerenders the path page in the "follow" state, without storage', () => {

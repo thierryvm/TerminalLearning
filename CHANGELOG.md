@@ -17,6 +17,18 @@
 
 ---
 
+## 🎯 14 décembre 2026 — Ce que chaque parcours métier valide
+
+*Parcours par métier · FR et EN*
+
+**Le défi :** suivre un parcours ne validait rien. On terminait des leçons, puis on passait à autre chose, sans savoir ce qu'on maîtrisait vraiment pour le métier visé.
+
+**La décision :** chaque parcours devient un référentiel de compétences en trois niveaux (Fondations, Opérationnel, Autonome). Chaque compétence est un geste concret du métier, relié à ses leçons, à ses fiches de la Référence et à l'objectif public qui le reconnaît (LPI Linux Essentials 010-200, LPIC-1). La promesse est volontairement bornée : la maîtrise du terminal pour ce métier, vérifiée sans aide, pas un diplôme ni une garantie d'emploi. Chaque parcours dit aussi ce qu'il faut apprendre ailleurs.
+
+**L'impact :** un socle de 6 compétences commun à tous les parcours, et 10 compétences pour Data et sciences, en français et en anglais. Prochaine étape : les épreuves sans indice qui valideront chaque niveau.
+
+---
+
 ## 🗂️ 14 décembre 2026 — Une classe se gère toute l'année, et on peut devenir enseignant depuis l'app
 
 *Espace enseignement · gestion de classe · demande d'accès enseignant · sécurité*

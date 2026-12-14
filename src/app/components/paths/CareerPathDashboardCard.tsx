@@ -51,10 +51,14 @@ export function CareerPathDashboardCard() {
       <Progress
         value={all.length > 0 ? Math.round((done / all.length) * 100) : 0}
         aria-label={`Leçons clés terminées : ${done} sur ${all.length}`}
+        variant="tl"
         className="h-1.5 mb-1"
       />
       <p className="text-xs text-[var(--github-text-secondary)] mb-1">
-        {done}/{all.length} leçons clés terminées
+        Tronc commun : {done}/{all.length} leçons clés terminées
+      </p>
+      <p className="text-xs text-[var(--github-text-secondary)] mb-1">
+        Niveaux métier validés : 0/3. Ils se valideront par des épreuves sans indice, en préparation.
       </p>
       {nextMod && nextLesson ? (
         <Link to={`/app/learn/${nextMod.id}/${nextLesson.id}`} className={linkClass}>
@@ -65,7 +69,7 @@ export function CareerPathDashboardCard() {
           <ArrowRight size={12} className="shrink-0" aria-hidden="true" />
         </Link>
       ) : (
-        <p className="text-sm text-emerald-400">Toutes les leçons clés sont faites. La mission du parcours arrive bientôt.</p>
+        <p className="text-sm text-emerald-400">Tronc commun terminé pour ce parcours. Les épreuves métier arrivent bientôt.</p>
       )}
     </Card>
   );
