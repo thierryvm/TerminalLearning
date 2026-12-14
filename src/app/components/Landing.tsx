@@ -178,9 +178,10 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
           Layout.tsx already handles its own mobile top bar via the flex-1
           wrapper safe-area paddings (mini-PR 7/9), but Landing does NOT
           use Layout — it has its own nav, hence this dedicated fix.
-          The bar stays on screen from md up only: on a phone it scrolls away
-          with the page, so the installed iOS app keeps its top clearance simple. */}
-      <header className="md:sticky md:top-0 z-40 border-b border-[var(--github-border-secondary)] bg-[var(--github-bg)]/85 md:backdrop-blur-md">
+          The bar scrolls away with the page: `overflow-x: hidden` on both html and
+          body (theme.css, THI-149 guard) makes body the scroll container of any
+          `position: sticky`, so a sticky bar would never stick here. */}
+      <header className="border-b border-[var(--github-border-secondary)]">
       <nav className="px-4 sm:px-6 pb-4 md:pb-3 pt-[max(1rem,var(--inset-top))] md:pt-[max(0.75rem,var(--inset-top))] flex items-center justify-between max-w-6xl mx-auto">
         <div className="flex items-center gap-2 shrink-0">
           <div className="p-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
@@ -273,13 +274,14 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
               size="cta-hero"
               onClick={() => navigate('/app')}
               aria-label={t.hero.ctaAria}
-              className="group shadow-lg shadow-emerald-500/20"
+              className="group px-5 sm:px-8 shadow-lg shadow-emerald-500/20"
             >
-              <Terminal size={18} aria-hidden="true" />
+              {/* Under 360 px the label alone fills the button: the two icons would be pushed against its edges. */}
+              <Terminal size={18} className="max-[359px]:hidden" aria-hidden="true" />
               {t.hero.cta}
-              <ChevronRight size={16} className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              <ChevronRight size={16} className="max-[359px]:hidden transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
             </Button>
-            <Button asChild variant="ghost-gh" size="cta-hero" className="font-medium">
+            <Button asChild variant="ghost-gh" size="cta-hero" className="px-5 sm:px-8 font-medium">
               <Link to={localizePath('/parcours', locale)}>
                 <Compass size={17} aria-hidden="true" />
                 {t.hero.careerCta}
@@ -433,13 +435,16 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
         {/* One band, four figures: the hairlines are the gaps of the grid. The figures are set in
             Inter, and the two mono links of the nav in the regular weight, so the page asks for
             one weight of the mono font instead of three. */}
-        <FadeIn className="grid grid-cols-2 md:grid-cols-4 gap-px rounded-2xl overflow-hidden border border-[var(--github-border-secondary)] bg-[var(--github-border-secondary)]">
-          {STATS.map((stat) => (
-            <div key={stat.label} className="flex flex-col items-center gap-1 px-4 py-6 md:py-7 bg-[var(--github-bg-tertiary)]">
-              <span className="text-3xl md:text-4xl font-semibold tracking-tight tabular-nums text-[var(--github-text-heading)]">{stat.value}</span>
-              <span className="text-[var(--github-text-secondary)] text-sm">{stat.label}</span>
-            </div>
-          ))}
+        <FadeIn>
+          {/* The rounded clip sits on a child: WebKit can mis-clip the corners of an element it is animating. */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-px rounded-2xl overflow-hidden border border-[var(--github-border-secondary)] bg-[var(--github-border-secondary)]">
+            {STATS.map((stat) => (
+              <div key={stat.label} className="flex flex-col items-center gap-1 px-4 py-6 md:py-7 bg-[var(--github-bg-tertiary)]">
+                <span className="text-3xl md:text-4xl font-semibold tracking-tight tabular-nums text-[var(--github-text-heading)]">{stat.value}</span>
+                <span className="text-[var(--github-text-secondary)] text-sm">{stat.label}</span>
+              </div>
+            ))}
+          </div>
         </FadeIn>
 
         <div className="mt-6 flex flex-wrap gap-2.5 justify-center">
@@ -533,7 +538,7 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
                     </div>
                     {/* On a phone the description stays in the link's name only: eleven full cards made the page endless. */}
                     <p className="hidden sm:block mt-3 text-[var(--github-text-secondary)] text-sm leading-relaxed">{mod.description}</p>
-                    <p className="mt-1.5 sm:mt-3 pl-[3.25rem] sm:pl-0 flex items-center gap-1.5 text-emerald-400 text-xs">
+                    <p className="mt-1.5 sm:mt-3 pl-[2.875rem] sm:pl-0 flex items-center gap-1.5 text-emerald-400 text-xs">
                       <CheckCircle2 size={11} className="hidden sm:block" aria-hidden="true" />
                       {t.modules.lessons(mod.lessonCount)}
                     </p>
@@ -556,7 +561,7 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
         className="border-y border-[var(--github-border-secondary)] bg-[var(--github-bg-secondary)]"
       >
         <div className="max-w-6xl mx-auto px-6 py-16 md:py-20 grid grid-cols-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-8 lg:gap-16 items-start">
-          <FadeIn direction="none" className="lg:sticky lg:top-28">
+          <FadeIn direction="none">
             <SectionHeading eyebrow={t.careers.eyebrow} title={t.careers.title} id="parcours-title" align="left">
               {t.careers.lead}
             </SectionHeading>
@@ -654,7 +659,7 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
               ))}
             </ul>
             <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
-              <Button variant="emerald-nav" size="nav-pill" onClick={() => navigate('/app')} className="group gap-1.5 self-start min-h-11 px-4 text-sm">
+              <Button variant="emerald-nav" size="cta-pill-sm" onClick={() => navigate('/app')} className="group gap-1.5 self-start min-h-11">
                 {t.teachers.cta} <ChevronRight size={14} className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
               </Button>
               <p className="text-[var(--github-text-secondary)] text-sm">

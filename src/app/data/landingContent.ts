@@ -3,7 +3,7 @@ import {
   Terminal, BookOpen, Zap, Shield,
   ShieldCheck, Github, Infinity, Lock, CheckCircle2,
   Compass, FolderOpen, FileText, Cpu, GitMerge, GitBranch, GitFork, Globe,
-  Monitor, Code2, Bot,
+  Code2, Bot,
 } from 'lucide-react';
 import type { SelectedEnvironment } from '../context/EnvironmentContext';
 
@@ -26,33 +26,21 @@ export const FEATURES = [
     icon: Terminal,
     title: 'Émulateur terminal réel',
     description: 'Pratique les commandes dans un vrai terminal interactif — pas de la théorie, de la pratique.',
-    color: 'text-emerald-400',
-    border: 'border-emerald-500/20',
-    bg: 'bg-emerald-500/5',
   },
   {
     icon: BookOpen,
     title: `${TOTAL_COMMANDS}+ commandes documentées`,
     description: 'Chaque commande avec syntaxe, exemples, erreurs courantes et variantes par environnement.',
-    color: 'text-blue-400',
-    border: 'border-blue-500/20',
-    bg: 'bg-blue-500/5',
   },
   {
     icon: Zap,
     title: 'Progression sauvegardée',
     description: "Reprends exactement où tu t'es arrêté. Connexion optionnelle pour synchroniser entre appareils.",
-    color: 'text-amber-400',
-    border: 'border-amber-500/20',
-    bg: 'bg-amber-500/5',
   },
   {
     icon: Shield,
     title: '100% gratuit & open source',
     description: "Pas d'inscription obligatoire, pas de paywall, pas de tracking agressif. Juste apprendre.",
-    color: 'text-purple-400',
-    border: 'border-purple-500/20',
-    bg: 'bg-purple-500/5',
   },
 ];
 
@@ -242,10 +230,10 @@ export const MODULE_PREVIEWS: ModulePreview[] = [
 // ── Stats bar ─────────────────────────────────────────────────────────────────
 
 export const STATS = [
-  { value: String(MODULE_PREVIEWS.length), label: 'Modules', icon: BookOpen },
-  { value: String(TOTAL_LESSONS), label: 'Leçons', icon: FileText },
-  { value: `${TOTAL_COMMANDS}+`, label: 'Commandes', icon: Terminal },
-  { value: String(ACTIVE_ENVIRONMENTS_COUNT), label: 'Environnements', icon: Monitor },
+  { value: String(MODULE_PREVIEWS.length), label: 'Modules' },
+  { value: String(TOTAL_LESSONS), label: 'Leçons' },
+  { value: `${TOTAL_COMMANDS}+`, label: 'Commandes' },
+  { value: String(ACTIVE_ENVIRONMENTS_COUNT), label: 'Environnements' },
 ];
 
 // ── Competency levels per environment (hero section) ─────────────────────────
@@ -255,9 +243,6 @@ export const ENV_LEVELS: Record<SelectedEnvironment, {
   label: string;
   description: string;
   commands: string[];
-  color: string;
-  bg: string;
-  border: string;
 }[]> = {
   linux: [
     {
@@ -265,21 +250,18 @@ export const ENV_LEVELS: Record<SelectedEnvironment, {
       label: 'Navigation & fichiers',
       description: "Tu te déplaces, crées, copies et lis des fichiers — tu n'es plus perdu dans un terminal.",
       commands: ['pwd', 'ls', 'ls -la', 'cd', 'mkdir', 'touch', 'cp', 'mv', 'rm', 'cat', 'head', 'echo'],
-      color: 'text-emerald-400', bg: 'bg-emerald-500/5', border: 'border-emerald-500/20',
     },
     {
       level: 2,
       label: 'Système & recherche',
       description: 'Tu surveilles les processus, filtres les contenus et chaînes les commandes — usage développeur quotidien.',
       commands: ['chmod', 'chown', 'ps aux', 'grep', 'grep -r', 'top', 'kill', 'killall', '|', '>', '>>', 'wc -l'],
-      color: 'text-blue-400', bg: 'bg-blue-500/5', border: 'border-blue-500/20',
     },
     {
       level: 3,
       label: 'Automatisation & réseau',
       description: 'Tu écris des scripts, te connectes à distance et versionnes ton code avec Git.',
       commands: ['ssh', 'scp', 'curl', 'wget', 'ping', 'git', 'sudo', 'export', 'env', 'source', 'crontab -l', 'tee'],
-      color: 'text-purple-400', bg: 'bg-purple-500/5', border: 'border-purple-500/20',
     },
   ],
   macos: [
@@ -288,21 +270,18 @@ export const ENV_LEVELS: Record<SelectedEnvironment, {
       label: 'Navigation & fichiers',
       description: 'Tu te déplaces dans le système de fichiers macOS et ouvres des apps depuis le terminal.',
       commands: ['pwd', 'ls', 'ls -la', 'cd', 'mkdir', 'touch', 'cp', 'mv', 'rm', 'cat', 'open', 'echo'],
-      color: 'text-emerald-400', bg: 'bg-emerald-500/5', border: 'border-emerald-500/20',
     },
     {
       level: 2,
       label: 'Système & recherche',
       description: 'Tu contrôles les processus, cherches dans les fichiers et chaînes les commandes.',
       commands: ['chmod', 'chown', 'ps aux', 'top', 'kill', 'grep', 'grep -r', 'head', 'tail', 'wc -l', '|', '>'],
-      color: 'text-violet-400', bg: 'bg-violet-500/5', border: 'border-violet-500/20',
     },
     {
       level: 3,
       label: 'Réseau & automatisation',
       description: 'Tu te connectes à distance, télécharges des fichiers et versionnes ton code avec Git.',
       commands: ['ssh', 'scp', 'curl', 'wget', 'ping', 'git', 'export', 'env', 'source', 'tee'],
-      color: 'text-purple-400', bg: 'bg-purple-500/5', border: 'border-purple-500/20',
     },
   ],
   windows: [
@@ -311,21 +290,18 @@ export const ENV_LEVELS: Record<SelectedEnvironment, {
       label: 'Navigation & fichiers',
       description: 'Tu navigues dans PowerShell, crées et lis des fichiers — les bases solides de Windows.',
       commands: ['Get-Location', 'Set-Location', 'Get-ChildItem', 'dir', 'mkdir', 'New-Item', 'Get-Content', 'Copy-Item', 'Move-Item', 'Remove-Item', 'Write-Output', 'type'],
-      color: 'text-emerald-400', bg: 'bg-emerald-500/5', border: 'border-emerald-500/20',
     },
     {
       level: 2,
       label: 'Système & recherche',
       description: "Tu gères les processus, cherches dans les fichiers et contrôles les droits d'accès.",
       commands: ['Get-Process', 'Stop-Process', 'tasklist', 'Select-String', '|', 'Get-Item', 'Get-Acl', 'icacls', 'Set-ExecutionPolicy', 'whoami', 'ping'],
-      color: 'text-sky-400', bg: 'bg-sky-500/5', border: 'border-sky-500/20',
     },
     {
       level: 3,
       label: 'Développeur & automatisation',
       description: 'Tu télécharges des fichiers, lances des tâches en arrière-plan et versionnes ton code avec Git.',
       commands: ['Invoke-WebRequest', 'curl', 'ssh', 'git', '$env:PATH', 'Start-Job', 'Get-Help'],
-      color: 'text-purple-400', bg: 'bg-purple-500/5', border: 'border-purple-500/20',
     },
   ],
 };
