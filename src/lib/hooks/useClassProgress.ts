@@ -45,6 +45,10 @@ export function useClassProgress(classId: string | undefined): UseClassProgressR
   // Only the latest request may write state (double click on « Actualiser »,
   // class id changing while a request is in flight).
   const requestSeq = useRef(0);
+  // Class id whose data is on screen. A refresh of that same class keeps the
+  // page mounted (no "loading" state), so keyboard focus is not lost after an
+  // action such as renaming the class or removing a student.
+  const shownClassId = useRef<string | null>(null);
   const [status, setStatus] = useState<ClassProgressStatus>('loading');
   const [classInfo, setClassInfo] = useState<ClassInfo | null>(null);
   const [rows, setRows] = useState<ClassProgressRow[]>([]);
@@ -53,12 +57,13 @@ export function useClassProgress(classId: string | undefined): UseClassProgressR
     const seq = ++requestSeq.current;
     const stale = () => seq !== requestSeq.current;
     if (!userId || !supabase || !classId || !UUID_RX.test(classId)) {
+      shownClassId.current = null;
       setStatus('not-found');
       setClassInfo(null);
       setRows([]);
       return;
     }
-    setStatus('loading');
+    if (shownClassId.current !== classId) setStatus('loading');
     try {
       const [classRes, progressRes] = await Promise.all([
         supabase
@@ -71,12 +76,14 @@ export function useClassProgress(classId: string | undefined): UseClassProgressR
       if (stale()) return;
 
       if (progressRes.error?.code === PG_INSUFFICIENT_PRIVILEGE || (!classRes.error && !classRes.data)) {
+        shownClassId.current = null;
         setStatus('not-found');
         setClassInfo(null);
         setRows([]);
         return;
       }
       if (classRes.error || progressRes.error || !classRes.data) {
+        shownClassId.current = null;
         setStatus('error');
         setClassInfo(null);
         setRows([]);
@@ -85,8 +92,10 @@ export function useClassProgress(classId: string | undefined): UseClassProgressR
       setClassInfo(classRes.data);
       setRows(progressRes.data ?? []);
       setStatus('ready');
+      shownClassId.current = classId;
     } catch {
       if (stale()) return;
+      shownClassId.current = null;
       setStatus('error');
       setClassInfo(null);
       setRows([]);

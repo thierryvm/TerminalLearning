@@ -421,6 +421,11 @@ export interface Database {
         Args: Record<PropertyKey, never>;
         Returns: void;
       };
+      /** Migration 038 — the caller's classes, without the invitation code. */
+      get_my_classes: {
+        Args: Record<PropertyKey, never>;
+        Returns: { class_id: string; class_name: string; archived_at: string | null; enrolled_at: string }[];
+      };
       /** Migration 038 — new invitation code for a class (its teacher or super_admin). */
       regenerate_invitation_code: {
         Args: { p_class_id: string };

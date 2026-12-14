@@ -162,7 +162,6 @@ function TeacherClassContent() {
           </header>
 
           <ClassManagementPanel
-            key={`${classInfo.name}|${classInfo.invitation_code}|${classInfo.archived_at ?? ''}`}
             name={classInfo.name}
             invitationCode={classInfo.invitation_code}
             archived={Boolean(classInfo.archived_at)}

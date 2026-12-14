@@ -3,10 +3,11 @@
  * class (Espace enseignement, phase 1b, migration 038).
  *
  * Actions that cannot be undone silently ask for a second click on the same
- * spot ("Confirmer …" / "Annuler"), without a modal: keyboard and screen
- * reader users stay where they were.
+ * spot ("Confirmer …" / "Annuler"), without a modal; focus moves to
+ * "Annuler". The page refreshes without unmounting (useClassProgress), so
+ * focus stays in the panel after an action.
  */
-import { useId, useState, type FormEvent } from 'react';
+import { useEffect, useId, useState, type FormEvent } from 'react';
 import { Archive, ArchiveRestore, Check, Copy, KeyRound, Pencil } from 'lucide-react';
 
 import { Button } from '../ui/button';
@@ -30,6 +31,12 @@ export function ClassManagementPanel({ name, invitationCode, archived, manage, o
   const [confirm, setConfirm] = useState<'code' | 'archive' | null>(null);
   const [copied, setCopied] = useState(false);
 
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), 2000);
+    return () => clearTimeout(timer);
+  }, [copied]);
+
   const after = (ok: boolean) => {
     setConfirm(null);
     if (ok) onChanged();
@@ -45,7 +52,6 @@ export function ClassManagementPanel({ name, invitationCode, archived, manage, o
     try {
       await navigator.clipboard.writeText(`${window.location.origin}/app/join?code=${invitationCode}`);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
     } catch {
       setCopied(false);
     }
@@ -138,7 +144,7 @@ export function ClassManagementPanel({ name, invitationCode, archived, manage, o
             )}
           </div>
           <p className="mt-2 text-xs text-[var(--github-text-secondary)]">
-            Un nouveau code est utile si l&apos;ancien a circulé hors de la classe, ou après avoir retiré un élève qui le connaît. Les élèves déjà inscrits restent.
+            Un nouveau code est utile si l&apos;ancien a circulé hors de la classe, ou après avoir retiré un élève qui le connaît. Les élèves déjà inscrits restent, et ne voient pas le nouveau code.
           </p>
         </div>
       )}

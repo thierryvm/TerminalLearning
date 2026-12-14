@@ -22,6 +22,7 @@ const { TeachingSection } = await import('../app/components/profile/TeachingSect
 function base(overrides: Partial<UseMyClassesAndRequestResult> = {}): UseMyClassesAndRequestResult {
   return {
     loading: false,
+    loadFailed: false,
     classes: [],
     request: { role: 'student', note: null, requestedAt: null },
     busy: false,
@@ -93,5 +94,12 @@ describe('TeachingSection', () => {
     state.value = base({ request: { role: 'institution_admin', note: null, requestedAt: null } });
     renderSection();
     expect(screen.getByRole('link', { name: /espace établissement/i }).getAttribute('href')).toBe('/app/institution');
+  });
+
+  it('says so when the data could not be loaded, instead of an empty list', () => {
+    state.value = base({ loadFailed: true, error: 'Impossible de charger tes classes et ta demande.', request: { role: null, note: null, requestedAt: null } });
+    renderSection();
+    expect(screen.getByRole('alert').textContent).toMatch(/Impossible de charger/);
+    expect(screen.queryByText(/aucune classe/)).toBeNull();
   });
 });

@@ -13,7 +13,7 @@
 
 **La décision :** sur la page de la classe, renommer, fermer ou rouvrir, générer un nouveau code, retirer un élève (avec une confirmation à chaque fois). Une classe fermée garde ses données, mais son code ne fait plus entrer personne. Sur la page Profil, l'élève voit ses classes et peut en quitter une ; il peut aussi cliquer « Je suis enseignant » avec une courte note, retirer sa demande, et la personne qui valide peut maintenant refuser (le refus est journalisé comme l'approbation). Côté serveur : un code ne change plus que par une fonction dédiée (avant, un enseignant pouvait choisir `000000000000`), un enseignant rétrogradé ne peut plus modifier son ancienne classe, et les mêmes règles valent quand on passe à côté de l'interface : une note ou une date de demande ne se réécrit pas, un refus est journalisé par n'importe quel chemin, et la note est effacée dès que la demande est traitée.
 
-**L'impact :** 31 vérifications SQL de plus rejouées à chaque PR (chaque fichier de test repart d'une base neuve), 9 nouveaux tests d'interface. La politique de confidentialité dit qui lit la note d'une demande et quand elle est effacée.
+**L'impact :** 42 vérifications SQL de plus rejouées à chaque PR (chaque fichier de test repart d'une base neuve), 10 nouveaux tests d'interface. Un élève inscrit ne lit plus le code d'invitation de sa classe : un nouveau code reste vraiment entre les mains de l'enseignant. La politique de confidentialité dit qui lit la note d'une demande et quand elle est effacée.
 
 ---
 

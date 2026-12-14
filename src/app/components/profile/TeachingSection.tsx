@@ -29,7 +29,7 @@ function formatDay(iso: string): string {
 }
 
 export function TeachingSection() {
-  const { loading, classes, request, busy, error, requestTeacher, cancelRequest, leaveClass } =
+  const { loading, loadFailed, classes, request, busy, error, requestTeacher, cancelRequest, leaveClass } =
     useMyClassesAndRequest();
   const noteId = useId();
   const noteHelpId = useId();
@@ -39,6 +39,13 @@ export function TeachingSection() {
   const [confirmCancel, setConfirmCancel] = useState(false);
 
   if (loading) return null;
+  if (loadFailed) {
+    return (
+      <p role="alert" className="mb-8 text-sm text-[var(--github-red)]">
+        {error}
+      </p>
+    );
+  }
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -220,14 +227,13 @@ export function TeachingSection() {
                 <Textarea
                   id={noteId}
                   value={note}
-                  maxLength={TEACHER_NOTE_MAX}
                   aria-describedby={noteHelpId}
                   placeholder="Ex. : professeure d’informatique, Athénée de Liège, 5e et 6e secondaire"
                   onChange={(e) => setNote(e.target.value)}
                   autoFocus
                 />
                 <p id={noteHelpId} className="mt-1 text-xs text-[var(--github-text-secondary)]">
-                  {TEACHER_NOTE_MIN} à {TEACHER_NOTE_MAX} caractères ({note.trim().length}). Cette note et ton nom sont lus
+                  {TEACHER_NOTE_MIN} à {TEACHER_NOTE_MAX} caractères ({Array.from(note.trim()).length}). Cette note et ton nom sont lus
                   par la personne qui valide les demandes (l&apos;équipe Terminal Learning, ou l&apos;administrateur de ton
                   établissement s&apos;il est inscrit). N&apos;y mets ni adresse ni numéro de téléphone.
                 </p>

@@ -21,6 +21,11 @@
 --   • A demoted teacher (role no longer teacher / institution_admin) can no
 --     longer UPDATE their former class (rename, archive). Delete stays as in
 --     005 (backlog L6, documented).
+--   • An enrolled student no longer reads the `classes` row (policy
+--     "classes: enrolled student select" of 005 dropped): it exposed the
+--     invitation code, so "new code" could not keep a code from circulating
+--     through a student still enrolled. Students list their classes through
+--     get_my_classes(), which returns name / archived / enrolment date only.
 --   • Removing a student = DELETE on class_enrollments, already allowed to the
 --     class teacher and to the student themself (008). Nothing to add.
 --
@@ -45,6 +50,8 @@
 --   drop function if exists public.cancel_teacher_request();
 --   drop function if exists public.decline_teacher_request(uuid);
 --   drop trigger if exists teacher_request_fields_guard on public.profiles;
+--   drop function if exists public.get_my_classes();
+--   and re-create "classes: enrolled student select" (005, section 11)
 --   drop function if exists public.guard_teacher_request_fields();
 --   alter table public.profiles drop constraint if exists profiles_teacher_request_note_check;
 --   alter table public.profiles drop column if exists teacher_request_note;
@@ -291,6 +298,10 @@ begin
          teacher_request_note = clean_note
    where id = auth.uid()
      and role = 'student';
+  if not found then
+    raise exception 'INVALID_STATE: only a student can request the teacher role'
+      using errcode = '22023';
+  end if;
   perform set_config('app.in_teacher_request_rpc', 'false', true);
 end;
 $$;
@@ -422,7 +433,8 @@ begin
     new.teacher_request_note := null;
     if new.role = 'student' then
       new.role_requested_at := null;
-      if (select auth.uid()) is distinct from new.id
+      if (select auth.uid()) is not null
+         and (select auth.uid()) is distinct from new.id
          and coalesce(current_setting('app.in_decline_teacher_rpc', true), '') <> 'true' then
         insert into public.admin_audit_log (actor_id, action, target_type, target_id, metadata)
         values (
@@ -463,3 +475,26 @@ drop trigger if exists teacher_request_fields_guard on public.profiles;
 create trigger teacher_request_fields_guard
   before update on public.profiles
   for each row execute function public.guard_teacher_request_fields();
+
+-- ─── 9. Students read their classes without the invitation code ──────────
+-- (code review 14/12/2026.) A student enrolled in a class could SELECT its
+-- whole row, invitation_code included, through 005's policy: a freshly
+-- regenerated code was readable by any enrolled student right away.
+drop policy if exists "classes: enrolled student select" on public.classes;
+
+create or replace function public.get_my_classes()
+returns table (class_id uuid, class_name text, archived_at timestamptz, enrolled_at timestamptz)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select c.id, c.name, c.archived_at, e.enrolled_at
+    from public.class_enrollments e
+    join public.classes c on c.id = e.class_id
+   where e.student_id = (select auth.uid())
+   order by e.enrolled_at desc;
+$$;
+
+revoke execute on function public.get_my_classes() from public, anon;
+grant execute on function public.get_my_classes() to authenticated;

@@ -33,6 +33,8 @@ export interface TeacherRequestState {
 
 export interface UseMyClassesAndRequestResult {
   loading: boolean;
+  /** The first read failed: nothing reliable to show. */
+  loadFailed: boolean;
   classes: MyClass[];
   request: TeacherRequestState;
   busy: boolean;
@@ -43,6 +45,7 @@ export interface UseMyClassesAndRequestResult {
 }
 
 const GENERIC_ERROR = 'L’action n’a pas abouti. Vérifie ta connexion, puis réessaie.';
+const LOAD_ERROR = 'Impossible de charger tes classes et ta demande. Recharge la page pour réessayer.';
 
 export function useMyClassesAndRequest(): UseMyClassesAndRequestResult {
   const { user, initialized } = useAuth();
@@ -53,23 +56,32 @@ export function useMyClassesAndRequest(): UseMyClassesAndRequestResult {
   const [request, setRequest] = useState<TeacherRequestState>({ role: null, note: null, requestedAt: null });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   const load = useCallback(async () => {
     const mine = ++seq.current;
     if (!userId || !supabase) {
+      setClasses([]);
+      setRequest({ role: null, note: null, requestedAt: null });
       setLoading(false);
       return;
     }
+    setError(null);
+    setLoadFailed(false);
     try {
-      const [profileRes, enrollRes] = await Promise.all([
+      const [profileRes, classesRes] = await Promise.all([
         supabase.from('profiles').select('role, teacher_request_note, role_requested_at').eq('id', userId).maybeSingle(),
-        supabase
-          .from('class_enrollments')
-          .select('class_id, enrolled_at, classes(name, archived_at)')
-          .eq('student_id', userId)
-          .order('enrolled_at', { ascending: false }),
+        // RPC, not a SELECT on classes: an enrolled student must not read the
+        // invitation code (migration 038).
+        supabase.rpc('get_my_classes'),
       ]);
       if (mine !== seq.current) return;
+      // supabase-js reports errors in the result, it does not throw.
+      if (profileRes.error || classesRes.error) {
+        setError(LOAD_ERROR);
+        setLoadFailed(true);
+        return;
+      }
       if (profileRes.data) {
         setRequest({
           role: profileRes.data.role,
@@ -78,18 +90,18 @@ export function useMyClassesAndRequest(): UseMyClassesAndRequestResult {
         });
       }
       setClasses(
-        (enrollRes.data ?? []).map((row) => {
-          const cls = row.classes as { name: string; archived_at: string | null } | null;
-          return {
-            classId: row.class_id,
-            name: cls?.name ?? 'Classe',
-            archived: Boolean(cls?.archived_at),
-            enrolledAt: row.enrolled_at,
-          };
-        }),
+        (classesRes.data ?? []).map((row) => ({
+          classId: row.class_id,
+          name: row.class_name,
+          archived: Boolean(row.archived_at),
+          enrolledAt: row.enrolled_at,
+        })),
       );
     } catch {
-      if (mine === seq.current) setError(GENERIC_ERROR);
+      if (mine === seq.current) {
+        setError(LOAD_ERROR);
+        setLoadFailed(true);
+      }
     } finally {
       if (mine === seq.current) setLoading(false);
     }
@@ -134,7 +146,9 @@ export function useMyClassesAndRequest(): UseMyClassesAndRequestResult {
         .replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g, '')
         .replace(/\s+/g, ' ')
         .trim();
-      if (clean.length < TEACHER_NOTE_MIN || clean.length > TEACHER_NOTE_MAX) {
+      // Count characters like Postgres length(): code points, not UTF-16 units.
+      const size = Array.from(clean).length;
+      if (size < TEACHER_NOTE_MIN || size > TEACHER_NOTE_MAX) {
         setError(`Ta note doit faire entre ${TEACHER_NOTE_MIN} et ${TEACHER_NOTE_MAX} caractères.`);
         return false;
       }
@@ -155,5 +169,5 @@ export function useMyClassesAndRequest(): UseMyClassesAndRequestResult {
     [act, userId],
   );
 
-  return { loading, classes, request, busy, error, requestTeacher, cancelRequest, leaveClass };
+  return { loading, loadFailed, classes, request, busy, error, requestTeacher, cancelRequest, leaveClass };
 }

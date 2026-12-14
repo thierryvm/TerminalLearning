@@ -84,6 +84,12 @@ update classes set archived_at = null where id = 'cccccccc-0000-0000-0000-000000
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000c3');
 select pg_temp.check((select class_id from public.join_class_by_code(pg_temp.code_of('cccccccc-0000-0000-0000-000000000001'))) = 'cccccccc-0000-0000-0000-000000000001', 'joining again once reopened');
 
+-- An enrolled student never reads the invitation code (code review 14/12)
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000c1');
+select pg_temp.check((select count(*) from classes where id = 'cccccccc-0000-0000-0000-000000000001') = 0, 'an enrolled student cannot read the class row (and its code)');
+select pg_temp.check((select class_name from public.get_my_classes() where class_id = 'cccccccc-0000-0000-0000-000000000001') = 'Classe T1 bis', 'get_my_classes lists the class name');
+select pg_temp.check((select count(*) from public.get_my_classes()) = 1, 'get_my_classes lists only my classes');
+
 -- ── Leave / remove ───────────────────────────────────────────────────────────
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000c3');
 delete from class_enrollments where class_id = 'cccccccc-0000-0000-0000-000000000001' and student_id = '00000000-0000-0000-0000-0000000000c3';
@@ -162,4 +168,4 @@ select pg_temp.fails('00000000-0000-0000-0000-0000000000a2',
   'a demoted teacher regenerating a code');
 
 reset role;
-\echo 037 OK
+\echo 038 OK

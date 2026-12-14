@@ -65,6 +65,10 @@ export interface UsePendingTeachersResult {
   pendingTeachers: PendingTeacher[];
   loading: boolean;
   approving: string | null;
+  /** id currently being declined (migration 038). */
+  declining: string | null;
+  /** Display name of the last declined request, for a status message. */
+  lastDeclined: string | null;
   error: Error | null;
   lastSuccess: ApprovalSuccess | null;
   approve: (targetId: string) => Promise<boolean>;
@@ -92,6 +96,8 @@ export function usePendingTeachers(): UsePendingTeachersResult {
   const [pendingTeachers, setPendingTeachers] = useState<PendingTeacher[]>([]);
   const [loading, setLoading] = useState(true);
   const [approving, setApproving] = useState<string | null>(null);
+  const [declining, setDeclining] = useState<string | null>(null);
+  const [lastDeclined, setLastDeclined] = useState<string | null>(null);
   const [error, setError] = useState<Error | null>(null);
   const [lastSuccess, setLastSuccess] = useState<ApprovalSuccess | null>(null);
   const successTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -218,10 +224,13 @@ export function usePendingTeachers(): UsePendingTeachersResult {
         setError(new Error('Authentification requise'));
         return false;
       }
-      if (approving) return false;
-      setApproving(targetId);
+      if (approving || declining) return false;
+      const targetRow = pendingTeachers.find((row) => row.id === targetId);
+      const displayName = targetRow?.display_name ?? targetRow?.username ?? 'Profil sans nom';
+      setDeclining(targetId);
       setError(null);
       setLastSuccess(null);
+      setLastDeclined(null);
       try {
         const { error: rpcError } = await supabase.rpc('decline_teacher_request', { target_user_id: targetId });
         if (rpcError) {
@@ -232,21 +241,24 @@ export function usePendingTeachers(): UsePendingTeachersResult {
           throw new Error('Refus impossible. Réessaye dans un instant.');
         }
         setPendingTeachers((prev) => prev.filter((row) => row.id !== targetId));
+        setLastDeclined(displayName);
         return true;
       } catch (err) {
         setError(err instanceof Error ? err : new Error('Refus impossible'));
         return false;
       } finally {
-        setApproving(null);
+        setDeclining(null);
       }
     },
-    [user, approving],
+    [user, approving, declining, pendingTeachers],
   );
 
   return {
     pendingTeachers,
     loading,
     approving,
+    declining,
+    lastDeclined,
     error,
     lastSuccess,
     approve,

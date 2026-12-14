@@ -46,6 +46,8 @@ function InstitutionAdminPanelContent() {
     pendingTeachers,
     loading,
     approving,
+    declining,
+    lastDeclined,
     error,
     lastSuccess,
     approve,
@@ -125,6 +127,12 @@ function InstitutionAdminPanelContent() {
               Affiche le displayName promu + scope utilisé (path forensique).
               Auto-clear après 8s (timer dans le hook). Bouton X pour dismiss
               manuel — cohérent avec le pattern toast inline non-bloquant. */}
+          {lastDeclined && !error && (
+            <p role="status" className="mb-4 text-sm text-[var(--github-text-secondary)] font-mono">
+              Demande de {lastDeclined} refusée.
+            </p>
+          )}
+
           {lastSuccess && !error && (
             <Card
               variant="tl-surface"
@@ -189,6 +197,7 @@ function InstitutionAdminPanelContent() {
                   <PendingTeacherCard
                     profile={profile}
                     approving={approving === profile.id}
+                    declining={declining === profile.id}
                     onApprove={() => approve(profile.id)}
                     onDecline={() => decline(profile.id)}
                   />
@@ -213,11 +222,12 @@ interface PendingTeacherCardProps {
     created_at: string;
   };
   approving: boolean;
+  declining: boolean;
   onApprove: () => void;
-  onDecline: () => void;
+  onDecline: () => Promise<boolean>;
 }
 
-function PendingTeacherCard({ profile, approving, onApprove, onDecline }: PendingTeacherCardProps) {
+function PendingTeacherCard({ profile, approving, declining, onApprove, onDecline }: PendingTeacherCardProps) {
   const [confirmDecline, setConfirmDecline] = useState(false);
   const displayName = profile.display_name ?? profile.username ?? 'Profil sans nom';
   const requestedAt = profile.role_requested_at ?? profile.created_at;
@@ -251,8 +261,11 @@ function PendingTeacherCard({ profile, approving, onApprove, onDecline }: Pendin
                 type="button"
                 variant="destructive"
                 className="min-h-11"
-                onClick={onDecline}
-                disabled={approving}
+                onClick={async () => {
+                  // On success the card leaves the list; on failure, back to the plain buttons.
+                  if (!(await onDecline())) setConfirmDecline(false);
+                }}
+                disabled={approving || declining}
                 aria-label={`Confirmer le refus de la demande de ${displayName}`}
               >
                 Confirmer le refus
@@ -274,7 +287,7 @@ function PendingTeacherCard({ profile, approving, onApprove, onDecline }: Pendin
               variant="ghost-gh"
               className="min-h-11"
               onClick={() => setConfirmDecline(true)}
-              disabled={approving}
+              disabled={approving || declining}
               aria-label={`Refuser la demande de ${displayName}`}
             >
               Refuser
@@ -285,7 +298,7 @@ function PendingTeacherCard({ profile, approving, onApprove, onDecline }: Pendin
             variant="emerald-soft"
             className="min-h-11 gap-2"
             onClick={onApprove}
-            disabled={approving}
+            disabled={approving || declining}
             aria-label={`Approuver ${displayName}`}
           >
             <UserCheck size={16} aria-hidden="true" />

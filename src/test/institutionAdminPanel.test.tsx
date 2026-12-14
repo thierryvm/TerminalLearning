@@ -71,6 +71,8 @@ vi.mock('@/lib/hooks/usePendingTeachers', () => ({
     pendingTeachers: pendingState.pendingTeachers,
     loading: pendingState.loading,
     approving: pendingState.approving,
+    declining: null,
+    lastDeclined: null,
     error: pendingState.error,
     lastSuccess: pendingState.lastSuccess,
     approve: approveMock,
