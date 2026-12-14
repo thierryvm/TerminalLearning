@@ -64,6 +64,8 @@ const fr = {
     lessons: (n: number) => `${n} leçons disponibles`,
     included: (n: number) => `${n} modules inclus — aucun compte requis.`,
     careerLink: 'Tu as un métier en tête ? Choisis ton parcours',
+    careerFollowing: 'Ton parcours :',
+    careerOthers: 'voir les autres parcours',
   },
   careers: {
     eyebrow: 'Parcours par métier',
@@ -223,6 +225,8 @@ const en: LandingCopy = {
     lessons: (n: number) => `${n} lessons available`,
     included: (n: number) => `${n} modules included — no account required.`,
     careerLink: 'Have a job in mind? Pick your path',
+    careerFollowing: 'Your path:',
+    careerOthers: 'see the other paths',
   },
   careers: {
     eyebrow: 'Career paths',

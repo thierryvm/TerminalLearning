@@ -32,6 +32,8 @@ import { EnvIcon } from './EnvIcon';
 import { TOTAL_LESSONS, TOTAL_COMMANDS, SUPPORTERS, MODULE_ICONS } from '../data/landingContent';
 import { LocaleProvider, type Locale } from '../i18n/locale';
 import { localizePath } from '../i18n/paths';
+import { localizeCareerPath } from '../i18n/careerPaths';
+import { useCareerPath } from '../lib/careerPathChoice';
 import { LANDING_COPY, getLandingContent, getCareerPaths } from '../i18n/landing';
 import { usePageSEO } from '../hooks/useLessonSEO';
 import { PAGE_SEO } from '../data/pageSeo';
@@ -80,6 +82,7 @@ export function EnglishLanding() {
 /** Landing page — public entry point at "/" ("/en" in English) */
 export function Landing({ locale = 'fr' }: { locale?: Locale }) {
   const t = LANDING_COPY[locale];
+  const followedPath = useCareerPath();
   const {
     FEATURES, ROADMAP_AVAILABLE, ROADMAP_IN_PROGRESS, ROADMAP_PLANNED,
     TRUST_BADGES, LEVEL_BADGE, STATS, ENV_LEVELS, MODULE_PREVIEWS, FOR_TEACHERS,
@@ -557,10 +560,23 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
             <SectionHeading eyebrow={t.careers.eyebrow} title={t.careers.title} id="parcours-title" align="left">
               {t.careers.lead}
             </SectionHeading>
-            <Link to={localizePath('/parcours', locale)} className={`inline-flex items-center gap-1.5 min-h-11 text-sm font-medium ${TEXT_LINK}`}>
-              {t.modules.careerLink}
-              <ArrowRight size={14} aria-hidden="true" />
-            </Link>
+            {followedPath ? (
+              <p className="text-sm text-[var(--github-text-secondary)]">
+                {t.modules.careerFollowing}{' '}
+                <Link to={localizePath(`/parcours/${followedPath.slug}`, locale)} className={`inline-flex items-center min-h-11 font-medium ${TEXT_LINK}`}>
+                  {localizeCareerPath(followedPath, locale).title}
+                </Link>
+                {' · '}
+                <Link to={localizePath('/parcours', locale)} className={`inline-flex items-center min-h-11 ${TEXT_LINK}`}>
+                  {t.modules.careerOthers}
+                </Link>
+              </p>
+            ) : (
+              <Link to={localizePath('/parcours', locale)} className={`inline-flex items-center gap-1.5 min-h-11 text-sm font-medium ${TEXT_LINK}`}>
+                {t.modules.careerLink}
+                <ArrowRight size={14} aria-hidden="true" />
+              </Link>
+            )}
           </FadeIn>
 
           <FadeIn>
