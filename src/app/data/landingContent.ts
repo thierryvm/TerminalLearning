@@ -90,7 +90,7 @@ export const ROADMAP_AVAILABLE: readonly RoadmapGroup[] = [
       'Gratuit, sans publicité, sans compte obligatoire',
       'Un tuteur IA optionnel avec ta propre clé',
       'Accessible au clavier et sur mobile, données protégées (RGPD)',
-      'Chaque changement vérifié par plus de 3 000 tests',
+      'Chaque changement vérifié par plus de 3\u00a0000 tests',
     ],
   },
 ];
@@ -146,18 +146,22 @@ export const ROADMAP_PLANNED: readonly RoadmapGroup[] = [
 
 // ── For teachers ─────────────────────────────────────────────────────────────
 
-/** What the platform already offers a class. Planned items (per-student progress, LMS) stay in ROADMAP_PLANNED. */
+/** What the platform already offers a class. Planned items (per-student progress, LMS) stay in ROADMAP_PLANNED.
+ * `soon` marks what is not open yet: the landing shows a clock there, never a tick. */
 export const FOR_TEACHERS = [
   {
     title: 'Dès aujourd\'hui, sans rien demander',
+    soon: false,
     description: "Tes élèves ouvrent le site et pratiquent tout de suite : aucun compte, aucune installation, toutes les leçons accessibles.",
   },
   {
     title: 'Bientôt : un espace enseignant',
+    soon: true,
     description: "Créer une classe, partager un code d'invitation et voir qui l'a rejointe. Le suivi de la progression de chaque élève suivra.",
   },
   {
     title: 'Bientôt : un espace établissement',
+    soon: true,
     description: "Une école, une université ou un centre de formation validera ses propres enseignants et ne verra que ses classes.",
   },
 ] as const;
@@ -174,10 +178,10 @@ export const SUPPORTERS: string[] = [
 const SECURITY_HEADERS_PROOF_URL = 'https://securityheaders.com/?q=https%3A%2F%2Fterminallearning.dev%2Fapp&followRedirects=on';
 
 export const TRUST_BADGES = [
-  { icon: ShieldCheck, label: 'A+ Security Rating', href: SECURITY_HEADERS_PROOF_URL },
-  { icon: Github, label: '100% Open Source', href: 'https://github.com/thierryvm/TerminalLearning' },
-  { icon: Infinity, label: 'Free Forever', href: undefined },
-  { icon: Lock, label: 'GDPR Compliant', href: undefined },
+  { icon: ShieldCheck, label: 'Sécurité notée A+', href: SECURITY_HEADERS_PROOF_URL },
+  { icon: Github, label: '100 % open source', href: 'https://github.com/thierryvm/TerminalLearning' },
+  { icon: Infinity, label: 'Gratuit pour toujours', href: undefined },
+  { icon: Lock, label: 'Conforme RGPD', href: undefined },
   { icon: CheckCircle2, label: '3 000+ tests · CI verte', href: 'https://github.com/thierryvm/TerminalLearning/actions' },
 ] as const;
 
