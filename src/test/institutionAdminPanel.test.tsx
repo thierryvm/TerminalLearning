@@ -190,6 +190,35 @@ describe('InstitutionAdminPanel — institution_admin view', () => {
     expect(approveButtons.length).toBe(2);
   });
 
+  it('marks a seeded test account and blocks approve and decline on it', () => {
+    pendingState.pendingTeachers = [
+      {
+        id: '22222222-2222-2222-2222-222222222204',
+        display_name: 'Test Pending Teacher École B',
+        username: null,
+        sector: null,
+        institution_id: 'inst-b',
+        role_requested_at: '2026-05-26T10:00:00Z',
+        created_at: '2026-05-26T10:00:00Z',
+      },
+      {
+        id: 'pending-real',
+        display_name: 'Vraie Personne',
+        username: null,
+        sector: null,
+        institution_id: 'inst-b',
+        role_requested_at: '2026-12-14T10:00:00Z',
+        created_at: '2026-12-14T10:00:00Z',
+      },
+    ];
+    renderPanel();
+    expect(screen.getAllByText('Compte de test')).toHaveLength(1);
+    expect(screen.getByRole('button', { name: /approuver test pending/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /refuser la demande de test pending/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /approuver vraie personne/i })).toBeEnabled();
+    expect(screen.getByRole('button', { name: /refuser la demande de vraie personne/i })).toBeEnabled();
+  });
+
   it('clicking "Approuver" calls approve(id) with the right target', async () => {
     pendingState.pendingTeachers = [
       {
@@ -274,16 +303,16 @@ describe('InstitutionAdminPanel — Sprint 2.B.2 UX feedback', () => {
     authState.user = { id: 'instadmin-123' };
     roleState.role = 'institution_admin';
     renderPanel();
-    const badge = screen.getByLabelText(/périmètre d'action institution/i);
-    expect(badge).toHaveTextContent(/scope\s*:\s*institution/i);
+    const badge = screen.getByLabelText(/périmètre : ton établissement/i);
+    expect(badge).toHaveTextContent(/ton établissement/i);
   });
 
   it('renders scope badge "global" for super_admin', () => {
     authState.user = { id: 'super-123' };
     roleState.role = 'super_admin';
     renderPanel();
-    const badge = screen.getByLabelText(/périmètre d'action global/i);
-    expect(badge).toHaveTextContent(/scope\s*:\s*global/i);
+    const badge = screen.getByLabelText(/périmètre : toutes les écoles/i);
+    expect(badge).toHaveTextContent(/toutes les écoles/i);
   });
 
   it('describes super_admin scope in header subtitle (cross-institution explicit)', () => {
@@ -291,7 +320,7 @@ describe('InstitutionAdminPanel — Sprint 2.B.2 UX feedback', () => {
     roleState.role = 'super_admin';
     renderPanel();
     expect(
-      screen.getByText(/super_admin.*cross-institution/i),
+      screen.getByText(/tu administres la plateforme.*toutes les écoles/i),
     ).toBeInTheDocument();
   });
 
@@ -302,7 +331,7 @@ describe('InstitutionAdminPanel — Sprint 2.B.2 UX feedback', () => {
     renderPanel();
     const status = screen.getByRole('status');
     expect(status).toHaveTextContent(/Alice Pending/);
-    expect(status).toHaveTextContent(/approuvé.*scope institution/i);
+    expect(status).toHaveTextContent(/approuvé comme enseignant/i);
   });
 
   it('clicking dismiss X on success card calls clearLastSuccess', async () => {
