@@ -5,6 +5,18 @@
 
 ---
 
+## 🎯 14 décembre 2026 — Des exercices qui portent vraiment sur leur leçon
+
+*Curriculum · audit de décembre, lot 4 (première partie)*
+
+**Le défi :** l'audit a relevé des exercices réussis sans rien apprendre. La leçon sur la sécurité des clés SSH se validait avec un simple `ls`, celle sur `kill` acceptait n'importe quel numéro, et plusieurs validateurs laissaient passer une commande sans rapport avec la consigne.
+
+**La décision :** trois exercices se font maintenant en deux étapes, vérifiées sur le résultat et non sur la frappe. L'élève repère la clé privée trop ouverte puis la referme, trouve le processus `node` puis l'arrête, capture une vraie erreur dans un fichier puis la relit. Les validateurs de `sudo`, `mkdir`, `chmod`, `tee` et `kill` n'acceptent plus que les formes enseignées, sur les trois environnements. Un chemin écrit `./fichier` ou `~/fichier` est accepté partout.
+
+**L'impact :** une leçon cochée veut dire que le geste a été fait. Chaque impasse a un message qui dit quoi corriger. Restent à traiter `chown` et les tâches de fond, qui demandent d'abord un simulateur plus fidèle.
+
+---
+
 ## 💶 14 décembre 2026 — Le tuteur IA ne coûte plus plus cher que prévu
 
 *Tuteur IA · audit de décembre, lot 3*
