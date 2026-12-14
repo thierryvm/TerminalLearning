@@ -11,6 +11,8 @@ export interface PageSeo {
   title: string;
   description: string;
   path: string;
+  /** Language of the page when it is not French (sets html lang and og:locale). */
+  lang?: 'en';
 }
 
 export const PAGE_SEO = {
@@ -36,6 +38,12 @@ export const PAGE_SEO = {
     title: 'Référence des commandes — Terminal Learning',
     description: `Référence complète de ${TOTAL_COMMANDS} commandes terminal : compatibilité et variantes par OS (Linux / macOS / Windows PowerShell), syntaxe, exemples, erreurs courantes et sources officielles. Navigation, fichiers, permissions, réseau, Git/GitHub.`,
     path: '/app/reference',
+  },
+  en: {
+    title: 'Terminal Learning — Learn the terminal, step by step',
+    description: `Free, open-source interactive course to learn the command line: lessons, ${TOTAL_COMMANDS}+ documented commands and a practice terminal in your browser, for Linux, macOS and Windows. Lessons in French for now.`,
+    path: '/en',
+    lang: 'en',
   },
   paths: {
     title: 'Parcours par métier — Terminal Learning | Apprendre le terminal pour ton métier',

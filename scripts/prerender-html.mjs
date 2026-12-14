@@ -10,7 +10,7 @@ const escapeAttr = (s) =>
 const escapeText = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 /** Swap the home page's head values for the page's own. Throws if a tag is missing. */
-export function withHead(html, { title, description, path }) {
+export function withHead(html, { title, description, path, lang }) {
   const url = `${BASE}${path}`;
   const swaps = [
     [/<title>[^<]*<\/title>/, `<title>${escapeText(title)}</title>`],
@@ -22,12 +22,31 @@ export function withHead(html, { title, description, path }) {
     [/(<meta name="twitter:title" content=")[^"]*(")/, `$1${escapeAttr(title)}$2`],
     [/(<meta name="twitter:description" content=")[^"]*(")/, `$1${escapeAttr(description)}$2`],
   ];
+  if (lang === 'en') {
+    swaps.push(
+      [/<html lang="fr">/, '<html lang="en">'],
+      [/(<meta property="og:locale" content=")[^"]*(")/, '$1en_US$2'],
+    );
+  }
   let out = html;
   for (const [re, rep] of swaps) {
     if (!re.test(out)) throw new Error(`prerender: ${re} not found in index.html`);
     out = out.replace(re, rep);
   }
   return out;
+}
+
+/** hreflang links between the French home page and the English one. */
+export function withAlternates(html) {
+  const links = [
+    ['fr', '/'],
+    ['en', '/en'],
+    ['x-default', '/'],
+  ]
+    .map(([lang, p]) => `<link rel="alternate" hreflang="${lang}" href="${BASE}${p}" />`)
+    .join('\n    ');
+  if (!html.includes('</head>')) throw new Error('prerender: </head> not found in index.html');
+  return html.replace('</head>', `    ${links}\n  </head>`);
 }
 
 export function withBody(html, body) {
