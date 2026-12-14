@@ -10,11 +10,12 @@ import {
   powershellProfile,
   sshDirectory,
   sshDirectoryOpenKey,
+  rootOwnedReport,
 } from '../app/data/lessonSetup';
 
 describe('lesson setups', () => {
   it('never mutate the state they receive', () => {
-    for (const setup of [gitRepoEmpty, gitRepoWithCommit, gitRepoWithBranch('feature/x'), gitRepoPushed, gitRepoBehindRemote, gitRepoWithWorkflow, sshDirectory, sshDirectoryOpenKey, powershellProfile]) {
+    for (const setup of [gitRepoEmpty, gitRepoWithCommit, gitRepoWithBranch('feature/x'), gitRepoPushed, gitRepoBehindRemote, gitRepoWithWorkflow, sshDirectory, sshDirectoryOpenKey, rootOwnedReport, powershellProfile]) {
       const base = createInitialState();
       const snapshot = JSON.stringify(base);
       setup.apply(base);

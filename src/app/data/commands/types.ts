@@ -121,6 +121,8 @@ export interface TerminalState {
   hostname: string;
   envVars: Record<string, string>;
   git?: GitState;
+  /** Running processes, once one was stopped (absent = the default table of `commands/processes.ts`). */
+  processes?: import('./processes').SimProcess[];
   /** PowerShell execution policy set by Set-ExecutionPolicy (absent = Windows default, Restricted). */
   executionPolicy?: string;
 }

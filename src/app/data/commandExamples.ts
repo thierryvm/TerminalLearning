@@ -264,7 +264,7 @@ export const COMMAND_EXAMPLES: Record<string, CommandExample[]> = {
     { command: 'kill 1234', explanation: 'Demande au processus n° 1234 de s\'arrêter proprement (signal TERM). Son numéro se trouve avec ps.', environments: UNIX },
     { command: 'kill -9 1234', explanation: 'Force l\'arrêt immédiat (signal KILL), sans laisser le programme sauvegarder. En dernier recours.', environments: UNIX },
     { command: 'Stop-Process -Id 1234', explanation: 'Arrête le processus n° 1234. Son numéro se trouve avec Get-Process.', environments: WIN },
-    { command: 'Stop-Process -Name notepad', explanation: 'Arrête un programme par son nom plutôt que par son numéro.', environments: WIN },
+    { command: 'Stop-Process -Name node', explanation: 'Arrête un programme par son nom plutôt que par son numéro.', environments: WIN },
   ],
   top_htop: [
     { command: 'top', explanation: 'Tableau de bord en direct des processus, triés par usage du processeur. q pour quitter.', environments: UNIX },

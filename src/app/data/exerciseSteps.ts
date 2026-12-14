@@ -38,6 +38,10 @@ export const homeFileMode = (state: TerminalState, ...segments: string[]): strin
   return node?.type === 'file' ? node.permissions : undefined;
 };
 
+/** The owner of `~/<segments>` (file or directory), or undefined when nothing is there. */
+export const homeFileOwner = (state: TerminalState, ...segments: string[]): string | undefined =>
+  nodeAt(state.root, ['home', 'user', ...segments])?.owner;
+
 /** A Git repository was initialised in `~/<segments>` (no segment: in `~` itself). */
 export const repoInHomeDir = (state: TerminalState, ...segments: string[]): boolean =>
   Boolean(state.git?.initialized) && isHomePath(state, state.git?.repoPath, segments);

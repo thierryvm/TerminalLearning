@@ -3,7 +3,7 @@ import {
   validateMkdir, validateTouch, validateCp, validateMv, validateRm,
   validateCat, validateHeadTail, validateGrep, validateWc,
   validateComprendrePermissions, validateChmod, validateChown, validateSudo, validateSecurityPermissions,
-  validatePs, validateKill, validateTop, validateBackground,
+  validatePs, validateTop, validateBackground,
   validateRedirectionSortie, validatePipes, validateStderr, validateTee,
   validateEnvVars, validatePathVariable, validateShellConfig, validateDotenv, validateScripts, validateCron,
   validatePing, validateCurl, validateWget, validateDns, validateSsh, validateScp,
@@ -13,13 +13,17 @@ import {
   validateAiHelpClaudeCli, validateAiHelpCareers, validateAiHelpSenior, validateAiHelpWorkflow,
 } from './validators';
 import {
-  gitRepoEmpty, gitRepoWithChange, gitRepoWithCommit, gitRepoWithBranch, gitRepoWithConflict, gitRepoBehindRemote, gitRepoPushed, gitRepoWithWorkflow, powershellProfile, sshDirectoryOpenKey,
+  gitRepoEmpty, gitRepoWithChange, gitRepoWithCommit, gitRepoWithBranch, gitRepoWithConflict, gitRepoBehindRemote, gitRepoPushed, gitRepoWithWorkflow, powershellProfile, sshDirectoryOpenKey, rootOwnedReport,
   type LessonSetup,
 } from './lessonSetup';
 import type { OutputLine, TerminalState } from './commands/types';
 import {
-  branchContains, hasConflictMarkers, homeDirExists, homeFileMode, inHomeDir, onServer, printed, printedError, pushed, repoFile, repoInHomeDir, stepAccepts,
+  branchContains, hasConflictMarkers, homeDirExists, homeFileMode, homeFileOwner, inHomeDir, onServer, printed, printedError, pushed, repoFile, repoInHomeDir, stepAccepts,
 } from './exerciseSteps';
+import { processRunning } from './commands/processes';
+/** chown: who owns ~/documents/rapport.txt (undefined once the file is gone). */
+const reportOwner = (state: TerminalState): string | undefined => homeFileOwner(state, 'documents', 'rapport.txt');
+
 /** security-permissions: the private key keeps rights for its owner only (600 or 400). */
 const sshKeyClosed = (state: TerminalState): boolean => /^-r[w-]-------$/.test(homeFileMode(state, '.ssh', 'id_ed25519') ?? '');
 
@@ -1050,9 +1054,10 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '$ ls -l documents/notes.txt\n-rw-r--r-- 1 user user    143 Mar 30 10:00 documents/notes.txt\n#             ↑    ↑\n#          proprio  groupe\n\n$ sudo chown alice notes.txt\n$ sudo chown alice:devs notes.txt\n$ sudo chown :devs notes.txt   # changer seulement le groupe',
+            content: '$ ls -l documents/notes.txt\n-rw-r--r-- 1 user user    143 Mar 30 10:00 documents/notes.txt\n#             ↑    ↑\n#          proprio  groupe\n\n$ chown alice documents/notes.txt\nchown: changing ownership of \'documents/notes.txt\': Operation not permitted\n# Sans sudo, impossible de donner un fichier à quelqu\'un d\'autre\n\n$ sudo chown alice documents/notes.txt\n$ sudo chown alice:devs documents/notes.txt\n$ sudo chown :devs documents/notes.txt   # changer seulement le groupe\n\n$ ls -l documents/notes.txt\n-rw-r--r-- 1 alice devs    143 Mar 30 10:00 documents/notes.txt',
             label: 'chown — changer propriétaire (Linux/macOS)',
             contentByEnv: {
+              macos: '$ ls -l documents/notes.txt\n-rw-r--r-- 1 user user    143 Mar 30 10:00 documents/notes.txt\n#             ↑    ↑\n#          proprio  groupe\n\n$ chown alice documents/notes.txt\nchown: documents/notes.txt: Operation not permitted\n# Sans sudo, impossible de donner un fichier à quelqu\'un d\'autre\n\n$ sudo chown alice documents/notes.txt\n$ sudo chown alice:devs documents/notes.txt\n$ sudo chown :devs documents/notes.txt   # changer seulement le groupe\n\n$ ls -l documents/notes.txt\n-rw-r--r-- 1 alice devs    143 Mar 30 10:00 documents/notes.txt',
               windows: 'PS> Get-Acl documents\\notes.txt | Select-Object Owner\nOwner\n-----\nDESKTOP-ABC\\user\n\nPS> takeown /f documents\\notes.txt\n# Prendre possession du fichier\n\nPS> icacls documents\\notes.txt /setowner "BUILTIN\\Administrators"',
             },
             labelByEnv: {
@@ -1086,16 +1091,51 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Affichez le propriétaire de vos fichiers avec `ls -la` dans votre répertoire home.',
+          instruction: 'Le fichier `documents/rapport.txt` a été créé avec `sudo` : il appartient à root et vous ne pouvez plus le modifier. Repérez son propriétaire avec `ls -l documents`, puis reprenez-le avec `sudo chown`.',
           instructionByEnv: {
-            windows: 'Affichez le propriétaire d\'un fichier avec `Get-Acl documents/notes.txt | Select-Object Owner`.',
+            windows: 'Listez le dossier avec `Get-ChildItem documents`, puis affichez le propriétaire d\'un fichier avec `Get-Acl documents/notes.txt`.',
           },
-          hint: 'Tapez "ls -la" pour voir propriétaire et groupe de chaque fichier',
+          hint: 'Tapez "ls -l documents", puis "sudo chown user documents/rapport.txt"',
           hintByEnv: {
-            windows: 'Tapez: Get-Acl documents/notes.txt',
+            windows: 'Tapez "Get-ChildItem documents", puis "Get-Acl documents/notes.txt"',
           },
-          validate: validateChown,
-          successMessage: 'Parfait ! Vous identifiez maintenant les propriétaires de fichiers.',
+          steps: [
+            {
+              instruction: 'Affichez le propriétaire de chaque fichier avec `ls -l documents`.',
+              instructionByEnv: { windows: 'Listez le dossier avec `Get-ChildItem documents`.' },
+              hint: 'Tapez : ls -l documents',
+              hintByEnv: { windows: 'Tapez : Get-ChildItem documents' },
+              // Observation step, checked on what the terminal shows: any long listing
+              // that displays the owner of rapport.txt. Also done once the file is back.
+              check: (ctx) => {
+                if (printedError(ctx.lines)) return false;
+                const shown = printed(ctx.lines);
+                if (ctx.env === 'windows') {
+                  return (/^(get-childitem|gci|dir|ls)\b/i.test(ctx.command.trim()) && /\bnotes\.txt\b/.test(shown)) || stepAccepts(validateChown, ctx);
+                }
+                return /^-[rwx-]{9}\s+\d+\s+\S+\s+\S+\s.*\brapport\.txt$/m.test(shown) || reportOwner(ctx.state) === ctx.state.user;
+              },
+            },
+            {
+              instruction: '`rapport.txt` appartient à `root`. Rendez-le à votre compte avec `sudo chown user documents/rapport.txt`.',
+              instructionByEnv: { windows: 'Affichez le propriétaire d\'un fichier avec `Get-Acl documents/notes.txt`.' },
+              hint: 'Tapez : sudo chown user documents/rapport.txt',
+              hintByEnv: { windows: 'Tapez : Get-Acl documents/notes.txt' },
+              check: (ctx) => (ctx.env === 'windows' ? stepAccepts(validateChown, ctx) : reportOwner(ctx.state) === ctx.state.user),
+              warn: ({ command, env, state, lines }) => {
+                if (env === 'windows') return undefined;
+                const owner = reportOwner(state);
+                if (owner === undefined) return 'Le fichier `documents/rapport.txt` n\'existe plus à cet endroit. Cliquez sur « Réinitialiser » pour retrouver le dossier de départ.';
+                if (!/\b(chown|chgrp)\b/.test(command)) return undefined;
+                if (/Operation not permitted/.test(printed(lines))) return 'Refusé : seul root peut changer le propriétaire d\'un fichier. Relancez la commande avec `sudo` devant.';
+                if (printedError(lines)) return 'La commande a échoué : vérifiez le nom du compte (`user`) et le chemin `documents/rapport.txt`.';
+                if (owner !== 'root') return `Le fichier appartient maintenant à \`${owner}\`, pas à vous. Reprenez-le avec \`sudo chown user documents/rapport.txt\`.`;
+                return 'Le propriétaire de `documents/rapport.txt` est toujours `root` : la cible est ce fichier, et le nouveau propriétaire `user`.';
+              },
+            },
+          ],
+          setup: rootOwnedReport,
+          successMessage: 'Parfait ! Vous savez maintenant lire le propriétaire d\'un fichier, et vous savez que le changer est réservé à l\'administrateur.',
         },
       },
       {
@@ -1320,10 +1360,10 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '$ ps\n  PID TTY      TIME CMD\n 1234 pts/0    00:00 bash\n 9999 pts/0    00:00 mon-programme\n\n$ kill 9999\n[1]  Terminated  mon-programme',
+            content: '$ ps\n  PID TTY          TIME CMD\n    1 ?        00:00:01 init\n 1234 pts/0    00:00:00 bash\n 2048 pts/0    00:00:02 node\n 5678 pts/0    00:00:00 ps\n\n$ kill 2048\n# Aucun message : le signal est parti\n\n$ ps\n  PID TTY          TIME CMD\n    1 ?        00:00:01 init\n 1234 pts/0    00:00:00 bash\n 5678 pts/0    00:00:00 ps',
             label: 'Arrêter un processus (Linux/macOS)',
             contentByEnv: {
-              windows: 'PS> Get-Process\nHandles  NPM(K)    PM(K)    WS(K)   CPU(s)     Id ProcessName\n-------  ------    -----    -----   ------     -- -----------\n    500      30    10000    15000     0.50   9999 node\n\nPS> Stop-Process -Id 9999\nPS> Stop-Process -Name node       # par nom\nPS> Stop-Process -Name node -Force # arrêt forcé',
+              windows: 'PS> Get-Process node\nHandles  NPM(K)  PM(K)  WS(K) VM(M)   CPU(s)   Id ProcessName\n-------  ------  -----  ----- -----   ------   -- -----------\n     64       8   2048   4096    80    0.016 2048 node\n\nPS> Stop-Process -Id 2048\n# Aucun message : le processus est arrêté\n\n# Par nom :        Stop-Process -Name node\n# Arrêt forcé :    Stop-Process -Name node -Force',
             },
             labelByEnv: {
               windows: 'Stop-Process — arrêter un processus (PowerShell)',
@@ -1331,10 +1371,10 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '$ kill -9 9999   # SIGKILL : arrêt forcé immédiat\n$ kill -15 9999  # SIGTERM : arrêt propre (défaut)\n$ kill -l        # lister tous les signaux\n$ killall node   # arrêter tous les processus "node"',
+            content: '$ kill -l          # lister les signaux\n$ kill -15 2048    # SIGTERM : arrêt propre (c\'est le défaut)\n\n# Si le processus ne répond pas :\n#   kill -9 2048   SIGKILL, arrêt forcé immédiat\n# Par nom plutôt que par PID :\n#   killall node   tous les processus "node"\n\n$ kill 2048\nbash: kill: (2048) - No such process\n# Le processus est déjà arrêté : son PID n\'existe plus',
             label: 'Signaux disponibles (Linux/macOS)',
             contentByEnv: {
-              windows: 'PS> taskkill /PID 9999           # CMD classique\nPS> taskkill /IM node.exe /F    # par nom, forcé\nPS> Get-Process node | Stop-Process  # pipeline PowerShell',
+              windows: 'PS> Get-Process node | Stop-Process  # pipeline PowerShell\n\n# Avec l\'ancienne commande de CMD :\n#   taskkill /PID 2048 /F       par numéro, forcé\n#   taskkill /IM node.exe /F    par nom, forcé\n\nPS> Stop-Process -Id 2048\nStop-Process: Cannot find a process with the process identifier 2048.\n# Le processus est déjà arrêté : son numéro n\'existe plus',
             },
             labelByEnv: {
               windows: 'taskkill et pipeline PowerShell',
@@ -1377,7 +1417,7 @@ export const curriculum: Module[] = [
               hint: 'Tapez : ps',
               hintByEnv: { windows: 'Tapez : Get-Process' },
               // Observation step: also done when the learner already knows the PID and stops the process.
-              check: (ctx) => stepAccepts(validatePs, ctx) || stepAccepts(validateKill, ctx),
+              check: (ctx) => stepAccepts(validatePs, ctx) || !processRunning(ctx.state, 'node'),
             },
             {
               instruction: 'Arrêtez le processus `node` avec `kill` suivi de son PID (première colonne).',
@@ -1386,11 +1426,13 @@ export const curriculum: Module[] = [
               },
               hint: 'Le PID de node est 2048. Tapez : kill 2048',
               hintByEnv: { windows: 'L\'Id de node est 2048. Tapez : Stop-Process -Id 2048' },
-              check: (ctx) => stepAccepts(validateKill, ctx),
+              // Checked on the machine, not on the typing: the step is done once `node` no longer runs,
+              // whatever stopped it (kill, killall, a pipeline into Stop-Process, taskkill…).
+              check: (ctx) => !processRunning(ctx.state, 'node'),
               warn: ({ command, env }) => {
                 if (!/\b(kill|killall|pkill|stop-process|spps|taskkill)\b/i.test(command)) return undefined;
                 const simple = env === 'windows' ? '`Stop-Process -Id 2048`' : '`kill 2048`';
-                if (/\b2048\b|\bnode\b/i.test(command)) return `Vous visez bien \`node\`, mais cette forme n'est pas reconnue ici (ou n'arrête pas le processus). Tapez simplement ${simple}.`;
+                if (/\b2048\b|\bnode\b/i.test(command)) return `Vous visez bien \`node\`, mais il tourne toujours : cette forme ne l'arrête pas. Tapez simplement ${simple}.`;
                 return 'Ce n\'est pas le processus `node`. Relisez la liste : arrêter le mauvais processus peut fermer votre terminal.';
               },
             },

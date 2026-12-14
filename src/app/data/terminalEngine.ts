@@ -21,6 +21,7 @@ import { parseCommandLine, isPlainCommand, isNullDevice } from './commands/shell
 import type { Stage, Fd } from './commands/shellSyntax';
 import { UNIX_DEFAULT_PATH, varsForEnv } from './commands/shellVars';
 import { strftime } from './commands/dateFormat';
+import { cmdKill, cmdKillall, psRows, stopProcess } from './commands/processes';
 import type { WindowsCmdDeps } from './commands/windows';
 
 // ─── Initial Filesystem ───────────────────────────────────────────────────────
@@ -1170,6 +1171,7 @@ function cmdChmod(state: TerminalState, args: string[]): { lines: OutputLine[]; 
   if (!applyChmodMode('-rw-r--r--', mode)) return { lines: [{ text: `chmod: invalid mode: '${mode}'`, type: 'error' }] };
   const newRoot = deepCloneRoot(state.root);
   // Every file gets the mode (`chmod +x documents/*`); a missing one is reported and skipped.
+  // A real chmod prints nothing when it succeeds.
   const lines: OutputLine[] = [];
   for (const filePath of files) {
     const node = getNode(newRoot, resolvePath(state, filePath));
@@ -1178,7 +1180,6 @@ function cmdChmod(state: TerminalState, args: string[]): { lines: OutputLine[]; 
       continue;
     }
     node.permissions = applyChmodMode(node.permissions, mode) ?? node.permissions;
-    lines.push({ text: `Mode de '${filePath}' changé`, type: 'success' });
   }
   return { lines, newRoot };
 }
@@ -1221,12 +1222,62 @@ function applyChmodMode(current: string, mode: string): string | null {
 
 // ─── Module 5/6 Commands ─────────────────────────────────────────────────────
 
-function cmdChown(args: string[]): OutputLine[] {
-  if (args.length < 2) {
-    return [{ text: 'chown: missing operand\nUsage: chown [user][:group] file...', type: 'error' }];
+/** Accounts and groups of the simulated machine (the lessons use alice and devs). */
+const KNOWN_USERS = new Set(['root', 'alice', 'www-data', 'nobody']);
+const KNOWN_GROUPS = new Set(['root', 'devs', 'www-data', 'staff', 'sudo', 'nogroup']);
+
+/**
+ * `chown [-R] [user][:group] file…` and `chgrp [-R] group file…`.
+ *
+ * The owner and the group really change (`ls -l` shows them). As on a real
+ * system, only root gives a file to another user, and a user only sets a group
+ * of their own on a file they own. Success prints nothing. Messages of GNU
+ * coreutils 9 (captured on 14 December 2026); macOS uses the BSD wording.
+ */
+function cmdChown(tool: 'chown' | 'chgrp', rawArgs: string[], state: TerminalState, env: TerminalEnv): { lines: OutputLine[]; newRoot?: DirectoryNode } {
+  const recursive = rawArgs.some((a) => /^-[a-zA-Z]*R/.test(a) || a === '--recursive');
+  const args = rawArgs.filter((a) => !a.startsWith('-'));
+  const bsd = env === 'macos';
+  const fail = (text: string): OutputLine => ({ text, type: 'error' });
+  if (!args.length) return { lines: [fail(bsd ? `usage: ${tool} [-R] ${tool === 'chown' ? 'owner[:group]' : 'group'} file ...` : `${tool}: missing operand`)] };
+  const [spec, ...files] = args;
+  if (!files.length) return { lines: [fail(bsd ? `usage: ${tool} [-R] ${tool === 'chown' ? 'owner[:group]' : 'group'} file ...` : `${tool}: missing operand after '${spec}'`)] };
+
+  const sep = spec.search(/[:.]/);
+  const user = tool === 'chgrp' ? '' : sep === -1 ? spec : spec.slice(0, sep);
+  const group = tool === 'chgrp' ? spec : sep === -1 ? '' : spec.slice(sep + 1);
+  if (user && user !== state.user && !KNOWN_USERS.has(user)) {
+    return { lines: [fail(bsd ? `chown: ${user}: illegal user name` : `chown: invalid user: '${spec}'`)] };
   }
-  const [ownership, ...files] = args;
-  return files.map((f) => ({ text: `${f}: propriétaire changé en '${ownership}'`, type: 'success' as const }));
+  if (group && group !== state.user && !KNOWN_GROUPS.has(group)) {
+    return { lines: [fail(bsd ? `${tool}: ${group}: illegal group name` : `${tool}: invalid group: '${spec}'`)] };
+  }
+
+  const newRoot = deepCloneRoot(state.root);
+  const lines: OutputLine[] = [];
+  const apply = (node: FSNode): boolean => {
+    const ownerChanges = Boolean(user) && node.owner !== user;
+    const groupChanges = Boolean(group) && node.group !== group;
+    // Without root: no gift of a file to someone else, and only the owner sets one of their own groups.
+    const allowed = runningAsRoot || (!ownerChanges && (!groupChanges || (node.owner === state.user && group === state.user)));
+    if (!allowed) return false;
+    if (user) node.owner = user;
+    if (group) node.group = group;
+    if (recursive && node.type === 'directory') {
+      for (const child of Object.values(node.children)) if (!apply(child)) return false;
+    }
+    return true;
+  };
+  for (const filePath of files) {
+    const node = getNode(newRoot, resolvePath(state, filePath));
+    if (!node) {
+      lines.push(fail(bsd ? `${tool}: ${filePath}: No such file or directory` : `${tool}: cannot access '${filePath}': No such file or directory`));
+    } else if (!apply(node)) {
+      const what = tool === 'chown' ? 'ownership' : 'group';
+      lines.push(fail(bsd ? `${tool}: ${filePath}: Operation not permitted` : `${tool}: changing ${what} of '${filePath}': Operation not permitted`));
+    }
+  }
+  return { lines, newRoot };
 }
 
 function cmdSudo(args: string[], state: TerminalState, env: TerminalEnv): CommandOutput {
@@ -2034,8 +2085,20 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
 
     case 'stop-process':
     case 'spps':
-      // The processes arrive through the pipe (`Get-Process node | Stop-Process`).
-      return same([{ text: 'Processus arrêté.', type: 'success' }]);
+      // The processes arrive through the pipe (`Get-Process node | Stop-Process`):
+      // each row of the table ends with the Id and the name. Nothing is printed on success.
+      {
+        let next = state;
+        const lines: OutputLine[] = [];
+        for (const row of input) {
+          const id = row.match(/\s(\d+)\s+\S+$/)?.[1];
+          if (!id) continue;
+          const result = stopProcess(id, next, 'stop-process');
+          next = result.newState;
+          lines.push(...result.lines);
+        }
+        return same(lines, next);
+      }
 
     case 'cat':
     case 'get-content':
@@ -2185,8 +2248,9 @@ function runPipeline(state: TerminalState, stages: Stage[], env: TerminalEnv): P
     for (const f of files.values()) s = { ...s, root: writeFileAt(s.root, f.path, f.chunks.join('\n'), f.append) };
   }
 
-  // Each command of a real pipeline runs in a subshell: only what it writes to disk stays.
-  const newState = stages.length > 1 ? { ...state, root: s.root, git: s.git } : s;
+  // Each command of a real pipeline runs in a subshell: only what it changes outside
+  // the shell stays, files on disk and processes of the machine (`… | Stop-Process`).
+  const newState = stages.length > 1 ? { ...state, root: s.root, git: s.git, ...(s.processes ? { processes: s.processes } : {}) } : s;
   return { lines: screen, newState, ok, clear };
 }
 
@@ -2944,16 +3008,12 @@ function runSimple(state: TerminalState, trimmed: string, env: TerminalEnv): Com
     case 'crontab':
       return handleEnv(cmd, args, newState, env);
 
-    case 'chown': {
-      if (env === 'windows') return { lines: [{ text: 'chown n\'est pas disponible sur Windows. Utilisez icacls ou takeown.', type: 'info' }], newState };
-      return { lines: cmdChown(args), newState };
-    }
-
+    case 'chown':
     case 'chgrp': {
-      if (env === 'windows') return { lines: [{ text: 'chgrp n\'est pas disponible sur Windows. Utilisez icacls.', type: 'info' }], newState };
-      const [group, ...files] = args;
-      if (!group || !files.length) return { lines: [{ text: 'chgrp: missing operand', type: 'error' }], newState };
-      return { lines: files.map((f) => ({ text: `${f}: groupe changé en '${group}'`, type: 'success' as const })), newState };
+      if (env === 'windows') return { lines: [{ text: `${cmd} n'est pas disponible sur Windows. Utilisez icacls ou takeown.`, type: 'info' }], newState };
+      const { lines, newRoot } = cmdChown(cmd, args, newState, env);
+      if (newRoot) newState = { ...newState, root: newRoot };
+      return { lines, newState };
     }
 
     case 'sudo': {
@@ -3074,29 +3134,8 @@ function runSimple(state: TerminalState, trimmed: string, env: TerminalEnv): Com
       };
 
     case 'ps': {
-      const header = '  PID TTY          TIME CMD';
-      const rows = [
-        '    1 ?        00:00:01 init',
-        ' 1234 pts/0    00:00:00 bash',
-        ' 2048 pts/0    00:00:02 node',
-        ' 5678 pts/0    00:00:00 ps',
-      ];
-      if (args.includes('aux')) {
-        return {
-          lines: [
-            { text: 'USER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND', type: 'output' },
-            { text: 'root         1  0.0  0.1  22544  1024 ?        Ss   10:00   0:01 /sbin/init', type: 'output' },
-            { text: `${newState.user}      1234  0.0  0.2  15000  2048 pts/0    Ss   10:01   0:00 bash`, type: 'output' },
-            { text: `${newState.user}      2048  0.1  1.2 450000 12288 pts/0    Sl   10:02   0:02 node`, type: 'output' },
-            { text: `${newState.user}      5678  0.0  0.1   8000  1024 pts/0    R+   10:05   0:00 ps aux`, type: 'output' },
-          ],
-          newState,
-        };
-      }
-      return {
-        lines: [header, ...rows].map((t) => ({ text: t, type: 'output' as const })),
-        newState,
-      };
+      const long = args.includes('aux');
+      return { lines: psRows(newState, long, ['ps', ...args].join(' ')).map((t) => ({ text: t, type: 'output' as const })), newState };
     }
 
     case 'apt':
@@ -3107,13 +3146,17 @@ function runSimple(state: TerminalState, trimmed: string, env: TerminalEnv): Com
 
     case 'killall':
       if (env === 'windows') return commandNotFound(parts[0], newState);
-      // Real killall prints nothing on success.
-      if (!args.filter((a) => !a.startsWith('-')).length) return { lines: [{ text: 'killall: usage: killall [-s signal] nom', type: 'error' }], newState };
-      return { lines: [], newState };
+      return cmdKillall(args, newState, runningAsRoot);
 
-    case 'kill':
-      if (!args.length) return { lines: [{ text: 'kill: usage: kill PID', type: 'error' }], newState };
-      return { lines: [{ text: `Signal envoyé au processus ${args[args.length - 1]}`, type: 'success' }], newState };
+    case 'kill': {
+      // PowerShell's `kill` is an alias of Stop-Process.
+      if (env === 'windows') {
+        const target = args.find((a) => !/^[-/]/.test(a));
+        if (!target) return { lines: [{ text: 'Stop-Process: -Id ou -Name requis', type: 'error' }], newState };
+        return stopProcess(target, newState, 'stop-process');
+      }
+      return cmdKill(args, newState, runningAsRoot);
+    }
 
     case 'clear':
       return { lines: [], clear: true, newState };

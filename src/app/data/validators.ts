@@ -178,30 +178,6 @@ export const validatePs: ValidateFn = (cmd, env) => {
     return /^ps(\s+.*)?$/.test(c);
   };
 
-/** Signals that really stop a process (`-0` only tests it, `-STOP` suspends it, `-l` lists the signals). */
-const STOP_SIGNAL = '(?:sig)?(?:term|kill|int|hup|quit)|15|9|2|1|3';
-
-export const validateKill: ValidateFn = (cmd, env) => {
-    const c = cmd.trim().toLowerCase().replace(/\s+/g, ' ');
-    // Stopping the `node` process, PID 2048 in the simulator's process list.
-    const unixKill = new RegExp(`^(sudo )?kill( -(${STOP_SIGNAL})| -s (${STOP_SIGNAL})| -n (15|9|2|1|3))? 2048$`);
-    const unixKillall = new RegExp(`^(sudo )?killall( -(${STOP_SIGNAL}))? node$`);
-    if (env !== 'windows') return unixKill.test(c) || unixKillall.test(c);
-
-    // PowerShell: the pipeline taught in the lesson…
-    if (/^(get-process|gps|ps) (-name )?["']?node["']? ?\| ?(stop-process|spps|kill)( -force)?$/.test(c)) return true;
-    // …or Stop-Process / taskkill, switches in any order.
-    if (/^(stop-process|spps|kill) /.test(c)) {
-      const rest = c.replace(/^\S+ /, '').replace(/(^| )(-force|-confirm:\$false|-passthru)(?= |$)/g, '').trim();
-      return /^(-id )?2048$/.test(rest) || /^-(name|processname) ["']?node["']?$/.test(rest) || unixKill.test(c);
-    }
-    if (/^taskkill /.test(c)) {
-      const rest = c.replace(/^taskkill /, '').replace(/(^| )\/[ft](?= |$)/g, '').trim();
-      return /^\/pid 2048$/.test(rest) || /^\/im node\.exe$/.test(rest);
-    }
-    return false;
-  };
-
 export const validateTop: ValidateFn = (cmd, env) => {
     const c = cmd.trim().toLowerCase();
     if (env === 'windows') return /^get-process\s*\|/.test(c) || /^(get-process|gps|ps)\s/.test(c);

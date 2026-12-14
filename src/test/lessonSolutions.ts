@@ -47,7 +47,7 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
   // ── permissions ──
   'permissions/comprendre-permissions': { all: ['ls -l'], windows: ['Get-Acl documents/notes.txt'] },
   'permissions/chmod': { all: ['chmod +x projets/script.sh'], windows: ['Set-ExecutionPolicy RemoteSigned'] },
-  'permissions/chown': { all: ['ls -la'], windows: ['Get-Acl documents/notes.txt | Select-Object Owner'] },
+  'permissions/chown': { all: ['ls -l documents', 'sudo chown user documents/rapport.txt'], windows: ['Get-ChildItem documents', 'Get-Acl documents/notes.txt'] },
   'permissions/sudo': { all: ['sudo whoami'], windows: ['whoami'] },
   'permissions/security-permissions': {
     all: ['ls -la ~/.ssh', 'chmod 600 ~/.ssh/id_ed25519'],

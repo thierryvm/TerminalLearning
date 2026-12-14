@@ -21,7 +21,6 @@ import {
   validateSudo,
   validateSecurityPermissions,
   validatePs,
-  validateKill,
   validateTop,
   validateBackground,
   validateRedirectionSortie,
@@ -271,36 +270,6 @@ describe('validatePs', () => {
   it('rejects "ls"', () => expect(validatePs('ls', linux)).toBe(false));
 });
 
-describe('validateKill', () => {
-  it('rejects "ps" (listing is not stopping)', () => expect(validateKill('ps', linux)).toBe(false));
-  it('accepts "kill 2048" (the node process)', () => expect(validateKill('kill 2048', linux)).toBe(true));
-  it('accepts "kill -9 2048" and "kill -s TERM 2048"', () => {
-    expect(validateKill('kill -9 2048', linux)).toBe(true);
-    expect(validateKill('kill -s TERM 2048', macos)).toBe(true);
-  });
-  it('rejects another PID', () => expect(validateKill('kill 1234', linux)).toBe(false));
-  it('rejects "kill 20480" (prefix match)', () => expect(validateKill('kill 20480', linux)).toBe(false));
-  it('accepts "Stop-Process -Id 2048" on windows', () => expect(validateKill('Stop-Process -Id 2048', win)).toBe(true));
-  it('accepts "taskkill /F /PID 2048" on windows', () => expect(validateKill('taskkill /F /PID 2048', win)).toBe(true));
-  it('rejects "Stop-Process -Id 1234" on windows', () => expect(validateKill('Stop-Process -Id 1234', win)).toBe(false));
-  it('rejects "Get-Process" on windows', () => expect(validateKill('Get-Process', win)).toBe(false));
-  // Real bash: `kill -0` only tests the process, `-l` lists signals, `-STOP` suspends (fidelity audit, 14 Dec 2026).
-  it('rejects signals that stop nothing', () => {
-    expect(validateKill('kill -0 2048', linux)).toBe(false);
-    expect(validateKill('kill -l 2048', linux)).toBe(false);
-    expect(validateKill('kill -STOP 2048', linux)).toBe(false);
-  });
-  it('accepts -s 15, -n 9, -SIGTERM, sudo and killall node (all valid in real bash)', () => {
-    expect(validateKill('kill -s 15 2048', linux)).toBe(true);
-    expect(validateKill('kill -n 9 2048', linux)).toBe(true);
-    expect(validateKill('kill -SIGTERM 2048', linux)).toBe(true);
-    expect(validateKill('sudo kill 2048', linux)).toBe(true);
-    expect(validateKill('killall node', macos)).toBe(true);
-  });
-  it('rejects "ls"', () => expect(validateKill('ls', linux)).toBe(false));
-});
-
-// ── Redirection ───────────────────────────────────────────────────────────────
 describe('validateRedirectionSortie', () => {
   it('accepts basic echo redirect', () => expect(validateRedirectionSortie('echo "Bonjour le monde!" > bonjour.txt', linux)).toBe(true));
   it('accepts without quotes', () => expect(validateRedirectionSortie("echo Bonjour le monde! > bonjour.txt", linux)).toBe(true));
