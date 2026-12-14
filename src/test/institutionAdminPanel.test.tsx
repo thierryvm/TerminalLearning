@@ -214,6 +214,7 @@ describe('InstitutionAdminPanel — institution_admin view', () => {
     renderPanel();
     expect(screen.getAllByText('Compte de test')).toHaveLength(1);
     expect(screen.getByRole('button', { name: /approuver test pending/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /approuver test pending/i })).toHaveAccessibleDescription(/vérifications automatiques/i);
     expect(screen.getByRole('button', { name: /refuser la demande de test pending/i })).toBeDisabled();
     expect(screen.getByRole('button', { name: /approuver vraie personne/i })).toBeEnabled();
     expect(screen.getByRole('button', { name: /refuser la demande de vraie personne/i })).toBeEnabled();

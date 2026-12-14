@@ -23,7 +23,7 @@
  *   5. Audit : admin_audit_log trigger captures all pending→teacher promotions
  *             regardless of path (migration 026)
  */
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { CheckCircle2, Globe, ShieldUser, UserCheck, X } from 'lucide-react';
 
@@ -232,6 +232,7 @@ function PendingTeacherCard({ profile, approving, declining, onApprove, onDeclin
   const [confirmDecline, setConfirmDecline] = useState(false);
   const displayName = profile.display_name ?? profile.username ?? 'Profil sans nom';
   const testAccount = isTestAccount(profile.id);
+  const testHelpId = useId();
   const requestedAt = profile.role_requested_at ?? profile.created_at;
   const requestedDate = new Date(requestedAt).toLocaleDateString('fr-FR', {
     day: 'numeric',
@@ -251,7 +252,7 @@ function PendingTeacherCard({ profile, approving, declining, onApprove, onDeclin
               <Badge variant="pill-amber" className="mt-1 px-2 py-0.5">
                 Compte de test
               </Badge>
-              <p className="mt-1 text-xs text-[var(--github-text-secondary)]">
+              <p id={testHelpId} className="mt-1 text-xs text-[var(--github-text-secondary)]">
                 Utilisé par nos vérifications automatiques : il reste en attente, ne l&apos;approuve pas et ne le refuse pas.
               </p>
             </>
@@ -300,6 +301,7 @@ function PendingTeacherCard({ profile, approving, declining, onApprove, onDeclin
               className="min-h-11"
               onClick={() => setConfirmDecline(true)}
               disabled={testAccount || approving || declining}
+              aria-describedby={testAccount ? testHelpId : undefined}
               aria-label={`Refuser la demande de ${displayName}`}
             >
               Refuser
@@ -311,6 +313,7 @@ function PendingTeacherCard({ profile, approving, declining, onApprove, onDeclin
             className="min-h-11 gap-2"
             onClick={onApprove}
             disabled={testAccount || approving || declining}
+            aria-describedby={testAccount ? testHelpId : undefined}
             aria-label={`Approuver ${displayName}`}
           >
             <UserCheck size={16} aria-hidden="true" />
