@@ -5,6 +5,18 @@
 
 ---
 
+## 🇬🇧 14 décembre 2026 — Parcours, récit, confidentialité et page 404 en anglais
+
+*Vitrine · traduction, lots 1 et 2*
+
+**Le défi :** après l'accueil, le reste du site devait suivre en anglais sans jamais devenir une autre page, et sans qu'une phrase dise autre chose que l'original. Thierry l'a dit sans détour : c'est la vitrine de sa reconversion.
+
+**La décision :** une adresse par langue (`/parcours` et `/en/parcours`), le même composant des deux côtés, et le français qui reste la source. Une page n'obtient son adresse anglaise que traduite en entier ; le bouton FR/EN n'apparaît qu'à cette condition. Un lexique impose les mots du métier (directory, file, repository…) et des tests comparent les deux langues : mêmes clés, mêmes commandes, mêmes chiffres, mêmes liens, aucun reste de français. Le récit (17 000 mots) est comparé à l'original ligne à ligne, jusqu'au nombre de phrases.
+
+**L'impact :** les sept parcours métier, « Notre histoire », la politique de confidentialité et la page 404 se lisent en anglais, avec les balises `hreflang` et le plan du site à jour. Les leçons suivront module par module ; d'ici là, la version anglaise des parcours le dit.
+
+---
+
 ## 🌍 14 décembre 2026 — La page anglaise est maintenant le vrai accueil, traduit
 
 *Vitrine · traduction*

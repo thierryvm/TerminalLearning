@@ -747,6 +747,14 @@ Linking the lessons to the paths meant risking noise: a networking lesson serves
 
 The review found two traps. The "next key lesson" could be in a module that is still locked: the link now says so, instead of letting the student land on a preview page without understanding why. And from a lesson that is not a key lesson, the link sometimes went backwards. It now starts from the module where the student is.
 
+### Translating without betraying (14 December 2026)
+
+Thierry asked for English with a single fear, said just like that: that a word would not mean what he had meant, and that he would look like an idiot. A translation is hard to proofread: the eye slides over a fluent sentence, even when a figure is missing from it.
+
+The answer was to treat translation like code. Each page has a single layout and two texts, and a test refuses to let one language gain or lose a block. A lexicon imposes the words of the trade. This journal itself is compared with its English version line for line: same commands, same figures, same links, same number of sentences.
+
+The test first protested against correct translations: "journal" meant this journal, not a system log, and "plugging in the rest" was not about Git. We had to teach it that a word can have two senses. Then we slipped four mistakes into the English text on purpose, and it found them all.
+
 ---
 
 ## Open epilogue
@@ -762,4 +770,4 @@ This journal will keep being written as long as the project keeps being built. T
 ---
 
 *Terminal Learning is an open source project, built by volunteers in Belgium.*
-*Last updated: 2 October 2026.*
+*Last updated: 14 December 2026.*

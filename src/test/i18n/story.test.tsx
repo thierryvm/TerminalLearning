@@ -88,7 +88,7 @@ const OTHER_SENSES: Record<string, RegExp> = {
   // « avec des droits d'administrateur »: rights.
   'les droits': /\brights\b/i,
   // « on branche le reste »: the verb, to plug in.
-  'branches?': /\bplug in\b/i,
+  'branches?': /\bplug(?:ging)? in\b/i,
 };
 
 /**
