@@ -17,6 +17,16 @@
 
 ---
 
+## 🔐 14 décembre 2026 — Le simulateur ne fait plus semblant : kill arrête, chown change, root protège
+
+*Simulateur · audit de décembre, lot 4 (deuxième partie)*
+
+**Le défi :** `kill` affichait « signal envoyé » mais le processus restait dans `ps`. `chown` affichait un succès sans rien changer, et sans `sudo`. Impossible de bâtir un vrai exercice sur des commandes qui trichent.
+
+**La décision :** les processus forment une seule table, lue par `ps`, `kill`, `killall`, `Get-Process`, `Stop-Process`, `tasklist` et `taskkill` : un processus arrêté disparaît. `chown` et `chgrp` changent vraiment le propriétaire, visible dans `ls -l`, et refusent sans `sudo`. Un fichier qui appartient à root ne se modifie plus sans `sudo`, y compris par `sudo echo … > fichier`, le piège classique. Les messages sont ceux de bash 5.2 et de GNU coreutils, relevés sur une vraie machine ; une commande réussie n'affiche rien, comme en vrai. La leçon `chown` gagne un exercice en deux étapes : repérer un fichier créé avec `sudo`, puis le reprendre.
+
+**L'impact :** les leçons `kill` et `chown` se rejouent telles quelles dans le terminal, et la liste des écarts connus entre théorie et simulateur passe de 90 à 85. Reste à simuler les tâches de fond (`&`, `jobs`, `fg`).
+
 ---
 
 ## 🎯 14 décembre 2026 — Des exercices qui portent vraiment sur leur leçon
@@ -28,6 +38,9 @@
 **La décision :** trois exercices se font maintenant en deux étapes, vérifiées sur le résultat et non sur la frappe. L'élève repère la clé privée trop ouverte puis la referme, trouve le processus `node` puis l'arrête, capture une vraie erreur dans un fichier puis la relit. Les validateurs de `sudo`, `mkdir`, `chmod`, `tee` et `kill` n'acceptent plus que les formes enseignées, sur les trois environnements. Un chemin écrit `./fichier` ou `~/fichier` est accepté partout.
 
 **L'impact :** une leçon cochée veut dire que le geste a été fait. Chaque impasse a un message qui dit quoi corriger. Restent à traiter `chown` et les tâches de fond, qui demandent d'abord un simulateur plus fidèle.
+
+---
+
 ## 🇬🇧 14 décembre 2026 — Parcours, récit, confidentialité et page 404 en anglais
 
 *Vitrine · traduction, lots 1 et 2*
