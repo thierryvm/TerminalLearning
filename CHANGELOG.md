@@ -5,6 +5,18 @@
 
 ---
 
+## 🔄 14 décembre 2026 — Plus d'écran d'erreur anglais après une mise à jour du site
+
+*Fiabilité · déploiement*
+
+**Le défi :** après un déploiement, un onglet resté ouvert sur l'accueil affichait parfois « Unexpected Application Error! Cannot read properties of undefined (reading 'UserMenu') ». Plus il y avait de mises à jour dans la journée, plus c'était fréquent. Le garde-fou de rechargement bloquait l'erreur au mauvais endroit : Vite rendait alors un module vide au lieu d'une erreur, et le rechargement automatique ne servait qu'une fois par session.
+
+**La décision :** la vraie erreur remonte maintenant jusqu'au code qui recharge la page, et ce rechargement peut se refaire une fois par minute au lieu d'une fois par session. Toutes les pages partagent un écran d'erreur en français, avec un bouton « Recharger la page » et un lien vers l'accueil. Les erreurs réelles partent vers le suivi des erreurs.
+
+**L'impact :** un fichier périmé recharge la page tout seul, et l'écran brut pour développeurs ne s'affiche plus.
+
+---
+
 ## 🛡️ 14 décembre 2026 — Le formulaire de support ne peut plus servir à inonder une boîte mail
 
 *Sécurité · support · audit*
