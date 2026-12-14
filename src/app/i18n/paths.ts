@@ -1,0 +1,50 @@
+import type { Locale } from './locale';
+
+/**
+ * One address per language for every page: the French page lives at its
+ * path (/parcours) and its English twin under /en (/en/parcours). Both render
+ * the same component, so switching language can only change the words.
+ *
+ * A page gets an English address only once all its text is translated:
+ * add its French path here, in the same PR as its translation.
+ */
+const ENGLISH_READY: readonly RegExp[] = [
+  /^\/$/,
+  /^\/parcours$/,
+  /^\/parcours\/[a-z0-9-]+$/,
+];
+
+const EN_PREFIX = '/en';
+
+/** Language of an address: '/en' and '/en/…' are English, the rest is French. */
+export function localeOfPath(pathname: string): Locale {
+  return pathname === EN_PREFIX || pathname.startsWith(`${EN_PREFIX}/`) ? 'en' : 'fr';
+}
+
+/** The French path of an address in any language ('/en/parcours' → '/parcours'). */
+export function frenchPath(pathname: string): string {
+  if (localeOfPath(pathname) === 'fr') return pathname;
+  return pathname.slice(EN_PREFIX.length) || '/';
+}
+
+/** True when the page at this French path is fully translated. */
+export function hasEnglish(frPath: string): boolean {
+  const clean = frPath.length > 1 ? frPath.replace(/\/+$/, '') : frPath;
+  return ENGLISH_READY.some((re) => re.test(clean));
+}
+
+/**
+ * Where a link to a French path must point for a reader of `locale`: the
+ * English twin when it exists, the French page otherwise (never a dead link).
+ */
+export function localizePath(frPath: string, locale: Locale): string {
+  if (locale === 'fr' || !hasEnglish(frPath)) return frPath;
+  return frPath === '/' ? EN_PREFIX : `${EN_PREFIX}${frPath}`;
+}
+
+/** The same page in the other language, or null when it is not translated yet. */
+export function otherLanguage(pathname: string): { locale: Locale; to: string } | null {
+  const fr = frenchPath(pathname);
+  if (localeOfPath(pathname) === 'en') return { locale: 'fr', to: fr };
+  return hasEnglish(fr) ? { locale: 'en', to: localizePath(fr, 'en') } : null;
+}
