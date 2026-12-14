@@ -12,6 +12,7 @@ import { Card, CardContent, CardHeader } from './ui/card';
 import { Progress } from './ui/progress';
 import { AiTutorPanel } from './ai/AiTutorPanel';
 import { StaffQuickActions } from './dashboard/StaffQuickActions';
+import { CareerPathDashboardCard } from './paths/CareerPathDashboardCard';
 import { useUserRole } from '@/lib/hooks/useUserRole';
 
 const MODULE_GRADIENTS: Record<string, string> = {
@@ -166,6 +167,8 @@ export function Dashboard() {
         <span>{totalCompleted === 0 ? 'Commencer l\'apprentissage' : totalCompleted === totalLessons ? 'Revoir depuis le début' : 'Continuer'}</span>
         <ChevronRight size={16} aria-hidden="true" />
       </Button>
+
+      <CareerPathDashboardCard />
 
       {/* Modules */}
       <div>

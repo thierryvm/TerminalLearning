@@ -741,6 +741,12 @@ La réponse a été de séparer deux choses. La théorie reste dans les modules 
 
 Thierry a poussé plus loin : depuis un parcours d'admin, on doit pouvoir retomber sur la leçon de réseau, et la théorie doit coller à la pratique. Ces pages en sont la première pierre ; les liens dans l'autre sens, de la leçon vers les parcours, et un Tuteur IA qui connaît le parcours de l'élève viendront chacun dans leur PR.
 
+### Un rappel, pas une bannière (13 décembre 2026)
+
+Relier les leçons aux parcours, c'était risquer le bruit : une leçon de réseau sert cinq parcours sur sept, et cinq bandeaux en tête de leçon n'aident personne. Le choix a été d'afficher un seul rappel, celui du parcours que l'élève a décidé de suivre, et rien du tout s'il n'en suit aucun.
+
+La revue a trouvé deux pièges. La « prochaine leçon clé » pouvait se trouver dans un module encore verrouillé : le lien le dit maintenant, au lieu de laisser l'élève tomber sur une page d'aperçu sans comprendre. Et depuis une leçon qui n'est pas une leçon clé, le lien repartait parfois en arrière. Il part désormais du module où l'élève se trouve.
+
 ---
 
 ## Épilogue ouvert
