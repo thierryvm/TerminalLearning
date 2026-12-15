@@ -145,7 +145,7 @@ export const curriculum: Module[] = [
   {
     id: 'navigation',
     title: 'Navigation',
-    description: 'Maîtrisez vos déplacements dans le système de fichiers',
+    description: 'Maîtrise tes déplacements dans le système de fichiers',
     iconName: 'Compass',
     color: '#22c55e',
     level: 1,
@@ -497,7 +497,7 @@ export const curriculum: Module[] = [
   {
     id: 'fichiers',
     title: 'Fichiers & Dossiers',
-    description: 'Créez, copiez, déplacez et supprimez fichiers et répertoires',
+    description: 'Crée, copie, déplace et supprime fichiers et répertoires',
     iconName: 'FolderOpen',
     color: '#3b82f6',
     level: 1,
@@ -747,7 +747,7 @@ export const curriculum: Module[] = [
   {
     id: 'lecture',
     title: 'Lecture de fichiers',
-    description: 'Affichez, recherchez et analysez le contenu des fichiers',
+    description: 'Affiche, recherche et analyse le contenu des fichiers',
     iconName: 'FileText',
     color: '#a855f7',
     level: 1,
@@ -925,7 +925,7 @@ export const curriculum: Module[] = [
   {
     id: 'permissions',
     title: 'Permissions',
-    description: 'Contrôlez l\'accès aux fichiers et répertoires',
+    description: 'Contrôle l\'accès aux fichiers et répertoires',
     iconName: 'Shield',
     color: '#f59e0b',
     level: 2,
@@ -1307,7 +1307,7 @@ export const curriculum: Module[] = [
   {
     id: 'processus',
     title: 'Processus',
-    description: 'Gérez les programmes en cours d\'exécution',
+    description: 'Gère les programmes en cours d\'exécution',
     iconName: 'Cpu',
     color: '#ef4444',
     level: 2,
@@ -1565,7 +1565,7 @@ export const curriculum: Module[] = [
   {
     id: 'redirection',
     title: 'Redirection & Pipes',
-    description: 'Chaînez les commandes et redirigez les flux de données',
+    description: 'Chaîne les commandes et redirige les flux de données',
     iconName: 'GitMerge',
     color: '#06b6d4',
     level: 2,
@@ -1808,7 +1808,7 @@ export const curriculum: Module[] = [
   {
     id: 'variables',
     title: 'Variables & Scripts',
-    description: 'Maîtrisez les variables d\'environnement, les fichiers de config et l\'automatisation',
+    description: 'Maîtrise les variables d\'environnement, les fichiers de config et l\'automatisation',
     iconName: 'Code2',
     color: '#f59e0b',
     level: 3,
@@ -2123,7 +2123,7 @@ export const curriculum: Module[] = [
   {
     id: 'reseau',
     title: 'Réseau & SSH',
-    description: 'Testez la connectivité, effectuez des requêtes HTTP et connectez-vous à des serveurs distants',
+    description: 'Teste la connectivité, effectue des requêtes HTTP et connecte-toi à des serveurs distants',
     iconName: 'Globe',
     color: '#06b6d4',
     level: 3,
@@ -2449,7 +2449,7 @@ export const curriculum: Module[] = [
   {
     id: 'git',
     title: 'Git Fondamentaux',
-    description: 'Maîtrisez le contrôle de version avec Git — l\'outil indispensable de tout développeur professionnel',
+    description: 'Maîtrise le contrôle de version avec Git — l\'outil indispensable de tout développeur professionnel',
     iconName: 'GitBranch',
     color: '#f97316',
     level: 4,
@@ -2864,7 +2864,7 @@ export const curriculum: Module[] = [
   {
     id: 'github-collaboration',
     title: 'GitHub & Collaboration',
-    description: 'Synchronisez avec des dépôts distants, ouvrez des Pull Requests et collaborez comme en entreprise',
+    description: 'Synchronise ton travail avec des dépôts distants, ouvre des Pull Requests et collabore comme en entreprise',
     iconName: 'GitFork',
     color: '#8b5cf6',
     level: 4,
@@ -3437,7 +3437,7 @@ export const curriculum: Module[] = [
   {
     id: 'ia-dev',
     title: "L'IA comme outil dev",
-    description: "Maîtrisez l'IA comme amplificateur de vos compétences — pas comme béquille",
+    description: "Maîtrise l'IA comme amplificateur de tes compétences — pas comme béquille",
     iconName: 'Bot',
     color: '#a78bfa',
     level: 5,

@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import { ArrowRight, BookOpen, ExternalLink, Hourglass, ShieldCheck } from 'lucide-react';
 import { curriculum } from '../../data/curriculum';
 import { getCommandById } from '../../data/commandCatalogue';
+import { commandSlug } from '../reference/CommandDetails';
 import { COMPETENCY_LEVELS, FRAMEWORKS, type Competency } from '../../data/competencies';
 import { COMPETENCIES_COPY, foundationsIn, referentialIn } from '../../i18n/competencies';
 import { lessonTitle } from '../../i18n/curriculum';
@@ -24,7 +25,7 @@ function CompetencyCard({ competency, locale }: { competency: Competency; locale
   const commands = competency.commands.flatMap((id) => {
     const cmd = getCommandById(id);
     // Command names are code, except the French « et » of names like « > et >> ».
-    return cmd ? [{ to: `/app/reference/${id}`, label: locale === 'en' ? cmd.name.replace(' et ', ' and ') : cmd.name }] : [];
+    return cmd ? [{ to: `/app/reference/${commandSlug(cmd)}`, label: locale === 'en' ? cmd.name.replace(' et ', ' and ') : cmd.name }] : [];
   });
   return (
     <Card variant="tl-surface" className="p-4">

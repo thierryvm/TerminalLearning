@@ -1,9 +1,9 @@
-import { Link, useParams } from 'react-router';
+import { Link, Navigate, useParams } from 'react-router';
 import { ChevronLeft, Terminal } from 'lucide-react';
 import { useEnvironment } from '../../context/EnvironmentContext';
 import { usePageSEO } from '../../hooks/useLessonSEO';
 import { commandPageSeo } from '../../data/pageSeo';
-import { allCommands, commandSlug, CommandDetails, findCommandBySlug, OS_META, type FlatCommand, type SelectedEnv } from './CommandDetails';
+import { allCommands, commandSlug, commandSlug as toSlug, CommandDetails, findCommandBySlug, OS_META, type FlatCommand, type SelectedEnv } from './CommandDetails';
 import { NotFound } from '../NotFound';
 
 /** The page of one command, without hooks: also rendered at build time (scripts/prerender-entry.tsx). */
@@ -52,7 +52,12 @@ export function CommandPage() {
   // Hooks run unconditionally; an unknown command keeps the reference's tags.
   usePageSEO(cmd ? commandPageSeo(cmd) : { title: 'Commande introuvable — Terminal Learning', description: '', path: `/app/reference/${commandSlug}` });
 
-  if (!cmd) return <NotFound />;
+  if (!cmd) {
+    // Old links used the catalogue id (zip_unzip) instead of the slug (zip-unzip).
+    const legacy = findCommandBySlug(commandSlug.replace(/_/g, '-'));
+    if (legacy) return <Navigate to={`/app/reference/${toSlug(legacy)}`} replace />;
+    return <NotFound />;
+  }
   return <CommandPageContent cmd={cmd} selectedEnv={selectedEnv} />;
 }
 

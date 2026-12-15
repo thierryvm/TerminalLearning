@@ -15,6 +15,7 @@ function open(path: string) {
     <MemoryRouter initialEntries={[path]}>
       <Routes>
         <Route path="/app/reference/:commandSlug" element={<CommandPage />} />
+        <Route path="/app/reference" element={<p>index</p>} />
       </Routes>
     </MemoryRouter>,
   );
@@ -29,8 +30,27 @@ describe('command page', () => {
     expect(document.title).toContain('git commit');
   });
 
+  it('sends an old link built on the catalogue id (zip_unzip) to the real page', () => {
+    open('/app/reference/zip_unzip');
+    expect(screen.getByRole('heading', { level: 1, name: 'zip / unzip' })).toBeInTheDocument();
+    expect(screen.queryByText('introuvable')).toBeNull();
+  });
+
   it('answers an unknown command with the not-found page', () => {
     open('/app/reference/nope');
     expect(screen.getByText('introuvable')).toBeInTheDocument();
+  });
+});
+
+describe('command page links', () => {
+  it('every server redirect of vercel.json leads to an existing command page', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { findCommandBySlug } = await import('../app/components/reference/CommandDetails');
+    const vercel = JSON.parse(readFileSync('vercel.json', 'utf-8')) as { redirects?: { source: string; destination: string }[] };
+    const toReference = (vercel.redirects ?? []).filter((r) => r.source.startsWith('/app/reference/'));
+    expect(toReference.length).toBeGreaterThan(0);
+    for (const r of toReference) {
+      expect(findCommandBySlug(r.destination.replace('/app/reference/', '')), r.destination).toBeDefined();
+    }
   });
 });
