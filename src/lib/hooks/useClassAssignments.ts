@@ -12,7 +12,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/app/context/AuthContext';
 import { supabase } from '@/lib/supabase';
-import { ASSIGNMENT_NOTE_MAX, MAX_OPEN_ASSIGNMENTS } from '@/lib/teacher/assignments';
+import { ASSIGNMENT_NOTE_MAX, MAX_OPEN_ASSIGNMENTS, MAX_TOTAL_ASSIGNMENTS } from '@/lib/teacher/assignments';
 
 export interface ClassAssignment {
   id: string;
@@ -24,6 +24,8 @@ export interface ClassAssignment {
 
 export interface UseClassAssignmentsResult {
   loading: boolean;
+  /** The list could not be read: show the error, not an empty list. */
+  loadFailed: boolean;
   /** Open assignments, oldest first. */
   assignments: ClassAssignment[];
   busy: string | null;
@@ -38,6 +40,9 @@ const LOAD_ERROR = 'Impossible de charger les devoirs de la classe.';
 const PG_UNIQUE = '23505';
 /** Postgres check_violation: too many open, or a due date in the past. */
 const PG_CHECK = '23514';
+/** Postgres insufficient_privilege: not the teacher of this open class. */
+const PG_DENIED = '42501';
+const DENIED = 'Seul l’enseignant de cette classe, ouverte, peut donner ou clore un devoir.';
 
 function errorCode(e: unknown): string | undefined {
   return typeof e === 'object' && e !== null && 'code' in e ? String((e as { code: unknown }).code) : undefined;
@@ -51,9 +56,18 @@ export function useClassAssignments(classId: string | undefined): UseClassAssign
   const [assignments, setAssignments] = useState<ClassAssignment[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
+  // Class whose list is on screen: another class starts from an empty list.
+  const shownFor = useRef<string | undefined>(undefined);
 
   const load = useCallback(async () => {
     const mine = ++seq.current;
+    if (shownFor.current !== classId) {
+      shownFor.current = classId;
+      setAssignments([]);
+      setLoading(true);
+    }
+    setLoadFailed(false);
     if (!supabase || !classId || !userId) {
       setAssignments([]);
       setLoading(false);
@@ -69,13 +83,18 @@ export function useClassAssignments(classId: string | undefined): UseClassAssign
       if (mine !== seq.current) return;
       if (readError) {
         setError(LOAD_ERROR);
+        setLoadFailed(true);
         return;
       }
+      setError((e) => (e === LOAD_ERROR ? null : e));
       setAssignments(
         (data ?? []).map((r) => ({ id: r.id, pathSlug: r.path_slug, dueOn: r.due_on, note: r.note, createdAt: r.created_at })),
       );
     } catch {
-      if (mine === seq.current) setError(LOAD_ERROR);
+      if (mine === seq.current) {
+        setError(LOAD_ERROR);
+        setLoadFailed(true);
+      }
     } finally {
       if (mine === seq.current) setLoading(false);
     }
@@ -109,8 +128,10 @@ export function useClassAssignments(classId: string | undefined): UseClassAssign
             code === PG_UNIQUE
               ? 'Ce parcours est déjà donné à cette classe.'
               : code === PG_CHECK
-                ? `Vérifie l’échéance (d’aujourd’hui à un an), et qu’il reste de la place : ${MAX_OPEN_ASSIGNMENTS} devoirs ouverts au plus par classe.`
-                : GENERIC_ERROR,
+                ? `Vérifie l’échéance (d’aujourd’hui à un an). Une classe a au plus ${MAX_OPEN_ASSIGNMENTS} devoirs ouverts, et ${MAX_TOTAL_ASSIGNMENTS} en tout.`
+                : code === PG_DENIED
+                  ? DENIED
+                  : GENERIC_ERROR,
           );
           return false;
         }
@@ -139,7 +160,7 @@ export function useClassAssignments(classId: string | undefined): UseClassAssign
           .select('id');
         // An UPDATE that RLS filters out touches 0 rows without an error.
         if (updateError || !data || data.length === 0) {
-          setError(GENERIC_ERROR);
+          setError(updateError && errorCode(updateError) !== PG_DENIED ? GENERIC_ERROR : DENIED);
           return false;
         }
         await load();
@@ -154,5 +175,5 @@ export function useClassAssignments(classId: string | undefined): UseClassAssign
     [load],
   );
 
-  return { loading, assignments, busy, error, give, close };
+  return { loading, loadFailed, assignments, busy, error, give, close };
 }

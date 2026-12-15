@@ -28,6 +28,8 @@ const student: { value: { loading: boolean; failed: boolean; assignments: MyAssi
 const done = new Set<string>();
 
 vi.mock('@/lib/hooks/useClassAssignments', () => ({ useClassAssignments: () => teacher.value }));
+const role: { value: string } = { value: 'teacher' };
+vi.mock('@/lib/hooks/useUserRole', () => ({ useUserRole: () => ({ role: role.value, loading: false }) }));
 vi.mock('@/lib/hooks/useMyAssignments', () => ({ useMyAssignments: () => student.value }));
 vi.mock('@/app/context/ProgressContext', () => ({
   useProgress: () => ({ isLessonCompleted: (m: string, l: string) => done.has(`${m}/${l}`) }),
@@ -44,7 +46,7 @@ function row(student_id: string, display_name: string, lesson_id: string | null)
 }
 
 function teacherState(overrides: Partial<UseClassAssignmentsResult> = {}): UseClassAssignmentsResult {
-  return { loading: false, assignments: [], busy: null, error: null, give: vi.fn(async () => true), close: vi.fn(async () => true), ...overrides };
+  return { loading: false, loadFailed: false, assignments: [], busy: null, error: null, give: vi.fn(async () => true), close: vi.fn(async () => true), ...overrides };
 }
 
 describe('assignment helpers', () => {
@@ -99,6 +101,7 @@ describe('assignment helpers', () => {
 describe('ClassAssignmentsSection (teacher)', () => {
   beforeEach(() => {
     teacher.value = teacherState();
+    role.value = 'teacher';
   });
 
   function renderTeacher(archived = false, rows: ClassProgressRow[] = []) {
@@ -153,6 +156,24 @@ describe('ClassAssignmentsSection (teacher)', () => {
     renderTeacher(true);
     expect(screen.queryByRole('button', { name: 'Donner un parcours' })).not.toBeInTheDocument();
     expect(screen.getByText(/Rouvre la classe/)).toBeInTheDocument();
+  });
+
+  it('lets a super_admin read but not give or close', () => {
+    role.value = 'super_admin';
+    teacher.value = teacherState({
+      assignments: [{ id: 'a1', pathSlug: 'data', dueOn: null, note: null, createdAt: '2026-12-15T00:00:00Z' }],
+    });
+    renderTeacher();
+    expect(screen.queryByRole('button', { name: 'Donner un parcours' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Clore le devoir/ })).not.toBeInTheDocument();
+  });
+
+  it('shows a load failure, not an empty list', () => {
+    teacher.value = teacherState({ loadFailed: true, error: 'Impossible de charger les devoirs de la classe.' });
+    renderTeacher();
+    expect(screen.getByRole('alert')).toHaveTextContent('Impossible de charger');
+    expect(screen.queryByText(/Aucun devoir/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Donner un parcours' })).not.toBeInTheDocument();
   });
 
   it('ignores an assignment whose path no longer exists', () => {

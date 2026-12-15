@@ -18,7 +18,7 @@
 --   • at most one open assignment per path and class, 10 open and 200 in all
 --     per class, inserts serialised per class;
 --   • nothing is given or edited in a closed class;
---   • a due date lies between yesterday and 400 days ahead; the note has no
+--   • a due date lies between yesterday and a year ahead (one day of slack); the note has no
 --     control or text-direction characters.
 --
 -- The path slug is checked for its shape only: the list of paths lives in the
@@ -168,7 +168,7 @@ begin
   -- zones); an unchanged date on an old assignment is fine.
   if new.due_on is not null
      and (tg_op = 'INSERT' or new.due_on is distinct from old.due_on)
-     and (new.due_on < current_date - 1 or new.due_on > current_date + 400) then
+     and (new.due_on < current_date - 1 or new.due_on > current_date + 366) then
     raise exception 'due date out of range' using errcode = '23514';
   end if;
   return new;

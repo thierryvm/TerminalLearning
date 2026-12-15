@@ -456,7 +456,6 @@ export interface Database {
         Args: Record<PropertyKey, never>;
         Returns: void;
       };
-      /** Migration 038 — the caller's classes, without the invitation code. */
       /** Migration 040 — open assignments of the open classes the caller is enrolled in. */
       get_my_assignments: {
         Args: Record<PropertyKey, never>;
@@ -470,6 +469,7 @@ export interface Database {
           created_at: string;
         }[];
       };
+      /** Migration 038 — the caller's classes, without the invitation code. */
       get_my_classes: {
         Args: Record<PropertyKey, never>;
         Returns: { class_id: string; class_name: string; archived_at: string | null; enrolled_at: string }[];

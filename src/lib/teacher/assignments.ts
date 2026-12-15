@@ -13,6 +13,9 @@ import type { ClassProgressRow } from './classProgress';
 
 export const ASSIGNMENT_NOTE_MAX = 280;
 export const MAX_OPEN_ASSIGNMENTS = 10;
+export const MAX_TOTAL_ASSIGNMENTS = 200;
+/** Latest due date, in days from today (same bound as migration 040). */
+export const MAX_DUE_DAYS = 365;
 
 export interface AssignmentLesson {
   moduleId: string;

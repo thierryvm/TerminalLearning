@@ -21,8 +21,10 @@ import { Textarea } from '../ui/textarea';
 import { CAREER_PATHS, findCareerPath } from '@/app/data/careerPaths';
 import { curriculum } from '@/app/data/curriculum';
 import { useClassAssignments } from '@/lib/hooks/useClassAssignments';
+import { useUserRole } from '@/lib/hooks/useUserRole';
 import {
   ASSIGNMENT_NOTE_MAX,
+  MAX_DUE_DAYS,
   MAX_OPEN_ASSIGNMENTS,
   classAssignmentProgress,
   dueLabel,
@@ -47,7 +49,10 @@ function lessonTitle(moduleId: string, lessonId: string): string {
 }
 
 export function ClassAssignmentsSection({ classId, archived, rows }: Props) {
-  const { loading, assignments, busy, error, give, close } = useClassAssignments(classId);
+  const { loading, loadFailed, assignments, busy, error, give, close } = useClassAssignments(classId);
+  // Only the class's teacher writes (migration 040): super_admin reads only.
+  const { role } = useUserRole();
+  const canEdit = role === 'teacher' && !archived;
   const pathId = useId();
   const dueId = useId();
   const noteId = useId();
@@ -62,7 +67,13 @@ export function ClassAssignmentsSection({ classId, archived, rows }: Props) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const focusHeading = () => requestAnimationFrame(() => headingRef.current?.focus());
   // Captured once per render pass of this section: labels must not drift mid-render.
-  const today = useMemo(() => new Date(), []);
+  // Recomputed with each list read, so a page left open past midnight catches up.
+  const today = useMemo(() => new Date(), [assignments]); // eslint-disable-line react-hooks/exhaustive-deps
+  const maxDue = useMemo(() => {
+    const d = new Date(today);
+    d.setDate(d.getDate() + MAX_DUE_DAYS);
+    return isoDay(d);
+  }, [today]);
 
   const given = new Set(assignments.map((a) => a.pathSlug));
   const available = CAREER_PATHS.filter((p) => !given.has(p.slug));
@@ -93,7 +104,7 @@ export function ClassAssignmentsSection({ classId, archived, rows }: Props) {
         >
           Devoirs
         </h2>
-        {!formOpen && !archived && !full && available.length > 0 && (
+        {!formOpen && canEdit && !loadFailed && !full && available.length > 0 && (
           <Button type="button" variant="emerald-soft" className="min-h-11 gap-2" onClick={() => setFormOpen(true)}>
             <BookCheck size={14} aria-hidden="true" />
             Donner un parcours
@@ -158,6 +169,7 @@ export function ClassAssignmentsSection({ classId, archived, rows }: Props) {
                   id={dueId}
                   type="date"
                   min={isoDay(today)}
+                  max={maxDue}
                   value={dueOn}
                   onChange={(e) => setDueOn(e.target.value)}
                   className={fieldClass}
@@ -189,7 +201,7 @@ export function ClassAssignmentsSection({ classId, archived, rows }: Props) {
         </Card>
       )}
 
-      {assignments.length === 0 ? (
+      {loadFailed ? null : assignments.length === 0 ? (
         !formOpen && (
           <Card variant="tl-surface" className="px-5 py-4 gap-1">
             <p className="text-sm text-[var(--github-text-secondary)]">
@@ -240,7 +252,7 @@ export function ClassAssignmentsSection({ classId, archived, rows }: Props) {
                         </p>
                       )}
                     </div>
-                    {confirmClose === a.id ? (
+                    {!canEdit ? null : confirmClose === a.id ? (
                       <span className="inline-flex flex-wrap gap-2">
                         <Button
                           type="button"
@@ -249,9 +261,9 @@ export function ClassAssignmentsSection({ classId, archived, rows }: Props) {
                           disabled={busy === `close:${a.id}`}
                           aria-label={`Confirmer : clore le devoir ${path.title}`}
                           onClick={async () => {
-                            const ok = await close(a.id);
+                            await close(a.id);
                             setConfirmClose(null);
-                            if (ok) focusHeading();
+                            focusHeading();
                           }}
                         >
                           Confirmer : clore
