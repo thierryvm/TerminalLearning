@@ -13,6 +13,8 @@ import { Archive, ArchiveRestore, Check, Copy, KeyRound, Pencil } from 'lucide-r
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 import { Input } from '../ui/input';
+import { useLocale } from '@/app/i18n/locale';
+import { TEACHER_GUIDE_COPY } from '@/app/i18n/teacherGuide';
 import { CLASS_NAME_MAX, type UseClassManagementResult } from '@/lib/hooks/useClassManagement';
 
 interface ClassManagementPanelProps {
@@ -26,6 +28,7 @@ interface ClassManagementPanelProps {
 
 export function ClassManagementPanel({ name, invitationCode, archived, manage, onChanged }: ClassManagementPanelProps) {
   const nameId = useId();
+  const guide = TEACHER_GUIDE_COPY[useLocale()];
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(name);
   const [confirm, setConfirm] = useState<'code' | 'archive' | null>(null);
@@ -59,7 +62,10 @@ export function ClassManagementPanel({ name, invitationCode, archived, manage, o
 
   return (
     <Card variant="tl-surface" className="px-4 py-4 gap-4 mb-6">
-      <h2 className="text-base font-semibold text-[var(--github-text-primary)]">Gérer la classe</h2>
+      <div>
+        <h2 className="text-base font-semibold text-[var(--github-text-primary)]">Gérer la classe</h2>
+        <p className="mt-1 text-xs text-[var(--github-text-secondary)]">{guide.manageIntro}</p>
+      </div>
 
       {editing ? (
         <form onSubmit={submitRename} className="flex flex-wrap items-end gap-2">

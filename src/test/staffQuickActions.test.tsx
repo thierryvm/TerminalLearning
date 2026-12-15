@@ -26,6 +26,13 @@ vi.mock('@/lib/hooks/useUserRole', () => ({
   useUserRole: () => ({ role: roleState.role, loading: roleState.loading }),
 }));
 
+type ClassStub = { archived_at: string | null; enrollment_count: number };
+const classesState: { classes: ClassStub[]; loading: boolean } = { classes: [], loading: false };
+
+vi.mock('@/lib/hooks/useTeacherClasses', () => ({
+  useTeacherClasses: () => ({ classes: classesState.classes, loading: classesState.loading }),
+}));
+
 import { StaffQuickActions } from '../app/components/dashboard/StaffQuickActions';
 
 function renderQuickActions() {
@@ -39,6 +46,8 @@ function renderQuickActions() {
 beforeEach(() => {
   roleState.role = null;
   roleState.loading = false;
+  classesState.classes = [];
+  classesState.loading = false;
 });
 
 describe('StaffQuickActions — hidden for non-staff roles', () => {
@@ -100,5 +109,31 @@ describe('StaffQuickActions — accessibility', () => {
     expect(section).toHaveAttribute('aria-labelledby', 'staff-quick-actions-heading');
     const heading = container.querySelector('#staff-quick-actions-heading');
     expect(heading).toHaveTextContent(/mes outils/i);
+  });
+});
+
+describe('StaffQuickActions — live numbers on « Mes classes »', () => {
+  it('invites a teacher without a class to create one', () => {
+    roleState.role = 'teacher';
+    renderQuickActions();
+    expect(screen.getByText(/Crée ta première classe/)).toBeInTheDocument();
+  });
+
+  it('counts open classes and their students, never closed ones', () => {
+    roleState.role = 'teacher';
+    classesState.classes = [
+      { archived_at: null, enrollment_count: 12 },
+      { archived_at: null, enrollment_count: 1 },
+      { archived_at: '2026-06-30T00:00:00Z', enrollment_count: 25 },
+    ];
+    renderQuickActions();
+    expect(screen.getByText('2 classes ouvertes · 13 élèves inscrits')).toBeInTheDocument();
+  });
+
+  it('uses the singular for one class and one student', () => {
+    roleState.role = 'teacher';
+    classesState.classes = [{ archived_at: null, enrollment_count: 1 }];
+    renderQuickActions();
+    expect(screen.getByText('1 classe ouverte · 1 élève inscrit')).toBeInTheDocument();
   });
 });

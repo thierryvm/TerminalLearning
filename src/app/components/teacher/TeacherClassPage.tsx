@@ -21,6 +21,7 @@ import { ArrowLeft, Download, Info, RefreshCw, UserMinus, Users } from 'lucide-r
 import { RequireRole } from '../auth/RequireRole';
 import { ClassAssignmentsSection } from './ClassAssignmentsSection';
 import { ClassManagementPanel } from './ClassManagementPanel';
+import { ClassStartGuide } from './ClassStartGuide';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
@@ -161,6 +162,8 @@ function TeacherClassContent() {
               </Button>
             </div>
           </header>
+
+          {summary.students.length === 0 && <ClassStartGuide archived={Boolean(classInfo.archived_at)} />}
 
           <ClassManagementPanel
             name={classInfo.name}
