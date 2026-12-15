@@ -1,7 +1,7 @@
 # ADR-010 — Réussite vérifiée : le serveur rejoue l'exercice
 
 **Date** : 15 décembre 2026
-**Statut** : Accepté. Brique 1, le rejeu, est livrée par la PR de ce document. Les briques 2 à 4 restent à faire.
+**Statut** : Accepté. Brique 1 (le rejeu) livrée ; brique 2 côté serveur (point d'entrée + migration 041) livrée ; envoi par le client (2b) et briques 3 à 4 à faire.
 **Décideurs** : Thierry, qui a délégué la feuille de route de l'espace enseignement le 13/12 et donné carte blanche le 14/12, et Claude.
 
 ## Contexte
@@ -24,11 +24,13 @@ Le serveur rejoue l'exercice à partir des commandes que l'élève a tapées. Il
      - `replayLesson({ lessonKey, env, commands })` pour une leçon du curriculum, avec une clé au format de `progress.lesson_id` ;
      - `replayExercise(exercise, env, commands)` pour n'importe quel exercice, une épreuve par exemple.
    - Résultat : `{ ok: true, completedAt, commandsRun }` ou `{ ok: false, reason, commandsRun }`.
-2. **Point d'entrée (brique 2)** : `api/verify-lesson`.
-   - Il vérifie le JWT Supabase de l'élève, limite le débit, borne la taille du corps, puis appelle `replayLesson` dans un worker tué à échéance, avec le nom d'utilisateur tiré du compte (`toUnixUsername`).
-   - Si l'exercice est réussi, il écrit `verified_at` sur la ligne `progress` avec la clé service.
-   - Une migration ajoute `progress.verified_at`. Une garde empêche le client de l'écrire : seul le serveur le pose.
-   - Le client envoie la transcription quand l'exercice est réussi, en plus de l'upsert actuel.
+2. **Point d'entrée (brique 2, livrée côté serveur)** : `api/verify-lesson.ts` (runtime Node).
+   - Il limite le débit (20/min/IP), borne le corps (128 Kio), vérifie la forme de la transcription, puis demande à Supabase Auth qui est l'appelant (`/auth/v1/user` avec son jeton). Jamais un identifiant envoyé par le client.
+   - Le rejeu tourne dans un `worker_threads` (fichier `api/_verify/replay-worker.mjs`, généré par `scripts/build-verify-worker.mjs` pendant `npm run build`, embarqué par `includeFiles`), avec un tas limité à 96 Mo, tué à 3 s, deux au plus en même temps par instance. Dépassement, plantage ou échec donnent la même réponse : `{ verified: false }`.
+   - Le shell tourne sous le compte de leçon `user`, comme sur la page (correctif du 15/12), donc plus de nom d'utilisateur à transmettre.
+   - **Moindre privilège (décision du 15/12/2026)** : pas de clé `service_role` dans Vercel. Si le rejeu réussit, le point d'entrée signe `uid|leçon|env|instant` en HMAC-SHA256 avec `VERIFY_LESSON_SECRET`, puis appelle la RPC `record_verified_pass` **avec le jeton de l'élève**. La migration 041 recalcule la signature avec le même secret, lu dans Supabase Vault (`verify_lesson_hmac`), vérifie que l'appelant est bien l'élève signé et que la signature a moins de 60 s. Elle est la seule à pouvoir poser `progress.verified_at` et `verified_env` : un déclencheur rétablit ces colonnes pour toute autre écriture. Sans secret, tout est refusé.
+   - Mise en service, hors git : générer un secret aléatoire d'au moins 32 caractères, le créer dans Vault (`select vault.create_secret('<valeur>', 'verify_lesson_hmac')`) et le même dans Vercel (`VERIFY_LESSON_SECRET`, Production et Preview).
+   - Reste à faire (brique 2b) : le client envoie la transcription quand l'exercice est réussi, en plus de l'upsert actuel, et affiche « vérifiée ».
 3. **Vue enseignant (brique 3)** : la page de classe distingue « réussie » de « réussie et vérifiée ». Le mode évaluation ne compte que les réussites vérifiées et en tire une note par parcours ou par module.
 4. **Attestation (brique 4)** : un PDF signé côté serveur, vérifiable par un lien, à partir des réussites vérifiées.
 

@@ -10,7 +10,7 @@
   },
   "scripts": {
     "prebuild": "node scripts/generate-sitemap.mjs",
-    "build": "vite build && node scripts/prerender.mjs",
+    "build": "vite build && node scripts/prerender.mjs && node scripts/build-verify-worker.mjs",
     "generate-demo": "node scripts/generate-demo-gif.cjs",
     "generate-demo:terminal": "node scripts/generate-demo-terminal-gif.cjs",
     "generate-demo:all": "node scripts/generate-demo-gif.cjs && node scripts/generate-demo-terminal-gif.cjs",
@@ -76,6 +76,7 @@
     "@typescript-eslint/parser": "^8.58.0",
     "@vercel/node": "^5.8.2",
     "@vitejs/plugin-react": "^4.7.0",
+    "esbuild": "^0.25.12",
     "eslint": "^9.39.4",
     "eslint-plugin-react-hooks": "^7.0.1",
     "fake-indexeddb": "^6.2.5",

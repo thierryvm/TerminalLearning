@@ -17,3 +17,7 @@ create table storage.objects (id uuid default gen_random_uuid() primary key, buc
 alter table storage.objects enable row level security;
 create function storage.foldername(name text) returns text[] language sql as $$ select string_to_array(name,'/') $$;
 grant usage on schema public, auth, extensions, storage to anon, authenticated, service_role;
+-- Supabase Vault (migration 041): the secret lives in vault.decrypted_secrets.
+create schema vault;
+create table vault.secrets (name text primary key, secret text not null);
+create view vault.decrypted_secrets as select name, secret as decrypted_secret from vault.secrets;
