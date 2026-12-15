@@ -197,6 +197,15 @@
   animation: fade-in 0.4s ease-out both;
 }
 
+/* The colour of the chosen system, registered as a colour so that it can fade from one
+   system to the next: every light of the landing follows it (hero terminal, section
+   lights, career route). */
+@property --env-glow {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #10b981;
+}
+
 /* Landing classes live in the components layer so that Tailwind utilities on the same
    element (focus rings, tracking, backgrounds) still win over them. */
 @layer components {
@@ -254,6 +263,221 @@
       0 32px 64px -24px rgb(0 0 0 / 0.8),
       0 48px 110px -48px color-mix(in srgb, var(--env-glow, #10b981) 70%, transparent);
     transition: box-shadow 0.6s ease;
+  }
+
+  /* ── Landing: the sections that matter get their own light ────────────── */
+  /* The page carries the colour of the chosen system and lets it melt into the next one. */
+  .tl-page {
+    transition: --env-glow 0.6s ease;
+  }
+
+  /* A lit section: a hairline at its top edge, a soft light falling from it, and a
+     short beam that travels along the hairline. No pattern, no grid. */
+  .tl-lit {
+    position: relative;
+    isolation: isolate;
+  }
+  .tl-lit-glow {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 44% 340px at 50% 0, color-mix(in srgb, var(--env-glow) 14%, transparent), transparent 72%);
+  }
+  .tl-lit-glow::before,
+  .tl-lit-glow::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 1px;
+  }
+  .tl-lit-glow::before {
+    background: linear-gradient(90deg, transparent 8%, color-mix(in srgb, var(--env-glow) 55%, transparent) 50%, transparent 92%);
+  }
+  @keyframes tl-beam {
+    0%   { transform: translateX(-45%); opacity: 0; }
+    12%  { opacity: 1; }
+    48%  { opacity: 1; }
+    60%, 100% { transform: translateX(45%); opacity: 0; }
+  }
+  /* Hidden unless it moves: under reduced motion the hairline stays, the beam never shows. */
+  .tl-lit-glow::after {
+    opacity: 0;
+    background: linear-gradient(90deg, transparent 44%, color-mix(in srgb, var(--env-glow) 70%, white) 50%, transparent 56%);
+    animation: tl-beam 8s ease-in-out infinite;
+  }
+
+  /* The title of a lit section picks up the light on its lower half. */
+  .tl-display-lit {
+    background: linear-gradient(180deg, var(--github-text-heading) 38%, color-mix(in srgb, var(--env-glow) 52%, var(--github-text-heading)));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  @media (forced-colors: active) {
+    .tl-display-lit {
+      background: none;
+      color: CanvasText;
+    }
+  }
+
+  /* Module cards: each one glows in its own colour (--accent). At rest, a wash of that
+     colour falls from the top edge; under a mouse, a spotlight follows the pointer
+     (--mx / --my, set by usePointerSpotlight) and lights the border of the neighbours too. */
+  .tl-module {
+    --accent: #10b981;
+    position: relative;
+    isolation: isolate;
+    background-image:
+      radial-gradient(ellipse 75% 88px at 50% 0, color-mix(in srgb, var(--accent) 10%, transparent), transparent);
+    border-top-color: color-mix(in srgb, var(--accent) 32%, var(--github-border-secondary));
+  }
+  .tl-module::before,
+  .tl-module::after {
+    content: '';
+    position: absolute;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+  }
+  .tl-module::before {
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(280px circle at var(--mx, 50%) var(--my, 0px), color-mix(in srgb, var(--accent) 13%, transparent), transparent 70%);
+  }
+  .tl-module::after {
+    inset: -1px;
+    padding: 1px;
+    background:
+      radial-gradient(240px circle at var(--mx, 50%) var(--my, 0px), color-mix(in srgb, var(--accent) 90%, transparent), transparent 70%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
+  .tl-module:focus-visible::before,
+  .tl-module:focus-visible::after {
+    opacity: 1;
+  }
+  .tl-module-icon {
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 12%, var(--github-bg));
+    border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--github-border-secondary));
+    transition: box-shadow 0.3s ease, background-color 0.3s ease;
+  }
+  .tl-module-arrow {
+    color: var(--github-text-tertiary);
+    transition: color 0.2s ease, transform 0.2s ease;
+  }
+  @media (hover: hover) {
+    .tl-modules:hover .tl-module::before,
+    .tl-modules:hover .tl-module::after {
+      opacity: 1;
+    }
+    .tl-module:hover {
+      border-color: color-mix(in srgb, var(--accent) 38%, var(--github-border-secondary));
+    }
+    .tl-module:hover .tl-module-icon {
+      background: color-mix(in srgb, var(--accent) 20%, var(--github-bg));
+      box-shadow: 0 0 22px -4px color-mix(in srgb, var(--accent) 70%, transparent);
+    }
+    .tl-module:hover .tl-module-arrow {
+      color: var(--accent);
+      transform: translateX(3px);
+    }
+  }
+
+  /* Career paths: a route with numbered stops, in a card lit from below like the hero terminal. */
+  .tl-halo {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.03),
+      0 32px 64px -32px rgb(0 0 0 / 0.8),
+      0 48px 110px -52px color-mix(in srgb, var(--env-glow) 62%, transparent);
+  }
+  @keyframes tl-rail-draw {
+    from { transform: scaleY(0); }
+    to   { transform: scaleY(1); }
+  }
+  /* The rail that links the stops, one segment per row: it starts at the first stop,
+     ends at the last one, and is drawn stop after stop when the list appears. */
+  .tl-stop {
+    position: relative;
+    transition: background-color 0.2s ease;
+  }
+  .tl-stop::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    bottom: 0;
+    left: calc(1.25rem + 0.875rem - 0.5px);
+    width: 1px;
+    transform-origin: top;
+    background: color-mix(in srgb, var(--env-glow) 45%, var(--github-border-primary));
+  }
+  li:first-child > .tl-stop::before {
+    top: 50%;
+  }
+  li:last-child > .tl-stop::before {
+    bottom: 50%;
+  }
+  .animate-fade-in-up .tl-stop::before {
+    animation: tl-rail-draw 0.3s linear calc(var(--i, 0) * 110ms + 0.3s) both;
+  }
+  @keyframes tl-stop-pop {
+    from { transform: scale(0.4); opacity: 0; }
+    to   { transform: scale(1); opacity: 1; }
+  }
+  .tl-stop-node {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 9999px;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.6875rem;
+    line-height: 1;
+    color: var(--github-text-secondary);
+    background: var(--github-bg-tertiary);
+    border: 1px solid color-mix(in srgb, var(--env-glow) 40%, var(--github-border-primary));
+    transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .animate-fade-in-up .tl-stop-node {
+    animation: tl-stop-pop 0.4s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i, 0) * 110ms + 0.2s) both;
+  }
+  /* The path the visitor follows is the stop that stays lit. */
+  .tl-stop[data-followed='true'] .tl-stop-node,
+  .tl-stop:focus-visible .tl-stop-node {
+    color: var(--github-text-heading);
+    background: color-mix(in srgb, var(--env-glow) 24%, var(--github-bg-tertiary));
+    border-color: color-mix(in srgb, var(--env-glow) 85%, transparent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--env-glow) 14%, transparent);
+  }
+  .tl-stop-arrow {
+    color: var(--github-text-tertiary);
+    transition: color 0.2s ease, transform 0.2s ease;
+  }
+  @media (hover: hover) {
+    .tl-stop:hover {
+      background-image: linear-gradient(90deg, color-mix(in srgb, var(--env-glow) 10%, transparent), transparent 75%);
+    }
+    .tl-stop:hover .tl-stop-node {
+      color: var(--github-text-heading);
+      background: color-mix(in srgb, var(--env-glow) 24%, var(--github-bg-tertiary));
+      border-color: color-mix(in srgb, var(--env-glow) 85%, transparent);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--env-glow) 14%, transparent);
+    }
+    .tl-stop:hover .tl-stop-arrow {
+      color: var(--env-glow);
+      transform: translateX(3px);
+    }
   }
 }
 

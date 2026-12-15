@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useEnvironment, ENV_META } from '../../context/EnvironmentContext';
 import type { SelectedEnvironment } from '../../context/EnvironmentContext';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { ENV_GLOW } from './envGlow';
 
 interface TerminalLine {
   type: 'prompt' | 'output';
@@ -51,13 +52,6 @@ const TITLE_LABELS: Record<SelectedEnvironment, string> = {
   linux: 'terminal — bash',
   macos: 'terminal — zsh',
   windows: 'Windows PowerShell',
-};
-
-// The light under the window takes the colour of the chosen system (the 500 shade of ENV_META's colour).
-const ENV_GLOW: Record<SelectedEnvironment, string> = {
-  linux: '#f59e0b',
-  macos: '#8b5cf6',
-  windows: '#0ea5e9',
 };
 
 const TYPING_SPEED = 55; // ms per character

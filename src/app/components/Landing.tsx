@@ -1,4 +1,4 @@
-import { useState, useEffect, Suspense, type ReactNode } from 'react';
+import { useState, useEffect, Suspense, type CSSProperties, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { lazyWithRetry } from '../lib/lazyWithRetry';
 import { FadeIn } from './landing/FadeIn';
@@ -11,6 +11,8 @@ import {
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import { useLandingAlternates } from '../hooks/useLandingAlternates';
 import { TerminalPreview } from './landing/TerminalPreview';
+import { ENV_GLOW } from './landing/envGlow';
+import { usePointerSpotlight } from './landing/usePointerSpotlight';
 import { useAuth } from '../context/AuthContext';
 import { useProgress } from '../context/ProgressContext';
 import { Button } from './ui/button';
@@ -43,19 +45,23 @@ const ENVIRONMENTS: SelectedEnvironment[] = ['linux', 'macos', 'windows'];
 /** Shared look of the links inside running text. */
 const TEXT_LINK = 'text-emerald-400 hover:text-emerald-300 underline underline-offset-2 decoration-emerald-400/40 hover:decoration-emerald-300 transition-colors rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--github-bg)]';
 
-/** Every section opens the same way: a small label, the title, one sentence. */
-function SectionHeading({ eyebrow, title, id, align = 'center', children }: {
+/**
+ * Every section opens the same way: a small label, the title, one sentence.
+ * `lit` is for the sections the page wants noticed: the title picks up the colour of the chosen system.
+ */
+function SectionHeading({ eyebrow, title, id, align = 'center', lit = false, children }: {
   eyebrow: string;
   title: ReactNode;
   id?: string;
   align?: 'center' | 'left';
+  lit?: boolean;
   children?: ReactNode;
 }) {
   const centered = align === 'center';
   return (
     <div className={centered ? 'text-center mb-10 md:mb-12' : 'mb-8'}>
       <p className="text-xs font-mono uppercase tracking-widest text-emerald-400 mb-3">{eyebrow}</p>
-      <h2 id={id} className="tl-display text-3xl md:text-4xl font-bold leading-tight mb-3">{title}</h2>
+      <h2 id={id} className={`tl-display ${lit ? 'tl-display-lit ' : ''}text-3xl md:text-4xl font-bold leading-tight mb-3`}>{title}</h2>
       {children && (
         <p className={`text-[var(--github-text-secondary)] text-base md:text-lg leading-relaxed text-pretty ${centered ? 'max-w-2xl mx-auto' : 'max-w-xl'}`}>
           {children}
@@ -150,11 +156,16 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
   const envIndex = ENVIRONMENTS.indexOf(selectedEnv);
   const moduleCount = MODULE_PREVIEWS.length;
   const careerPaths = getCareerPaths(locale);
+  const onModulesPointerMove = usePointerSpotlight<HTMLDivElement>('.tl-module');
 
   return (
     <LocaleProvider locale={locale}>
     {locale === 'en' && <EnglishHead />}
-    <div lang={locale} className="min-h-dvh bg-[var(--github-bg)] text-[var(--github-text-primary)]">
+    <div
+      lang={locale}
+      className="tl-page min-h-dvh bg-[var(--github-bg)] text-[var(--github-text-primary)]"
+      style={{ '--env-glow': ENV_GLOW[selectedEnv] } as CSSProperties}
+    >
       {/* Mount LoginModal only after the user opens it — keeps the lazy
           chunk out of the landing critical path (THI-118). */}
       {loginOpen && (
@@ -491,13 +502,17 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
       </section>
 
       {/* ── MODULE PREVIEW ──────────────────────────────────────── */}
-      <section className="max-w-6xl mx-auto px-6 py-16 md:py-20">
+      <section className="tl-lit max-w-6xl mx-auto px-6 py-16 md:py-20">
+        <div className="tl-lit-glow" aria-hidden="true" />
         <FadeIn direction="none">
-          <SectionHeading eyebrow={t.modules.eyebrow} title={t.modules.title(moduleCount)}>
+          <SectionHeading eyebrow={t.modules.eyebrow} title={t.modules.title(moduleCount)} lit>
             {t.modules.lead}
           </SectionHeading>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+          <div
+            onPointerMove={onModulesPointerMove}
+            className="tl-modules grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4"
+          >
             {MODULE_PREVIEWS.map((mod, i) => {
               const Icon = MODULE_ICONS[mod.iconName] ?? BookOpen;
               const levelBadge = LEVEL_BADGE[mod.level ?? 1] ?? LEVEL_BADGE[1];
@@ -513,11 +528,12 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
                   <Link
                     to={`/app/learn/${mod.id}/${mod.firstLessonId}`}
                     aria-label={t.modules.cardAria(mod.title, mod.description)}
-                    className="tl-card tl-card-link group block h-full rounded-xl p-4 sm:p-5 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+                    className="tl-card tl-card-link tl-module block h-full rounded-xl p-4 sm:p-5 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+                    style={{ '--accent': mod.color } as CSSProperties}
                   >
                     <div className="flex items-center gap-3">
-                      <div className="p-2 rounded-lg bg-[var(--github-bg)] border border-[var(--github-border-secondary)] shrink-0">
-                        <Icon size={16} style={{ color: mod.color }} aria-hidden="true" />
+                      <div className="tl-module-icon p-2 rounded-lg shrink-0">
+                        <Icon size={16} aria-hidden="true" />
                       </div>
                       <div className="min-w-0 flex-1">
                         <p className="text-[var(--github-text-secondary)] text-xs font-mono mb-0.5">
@@ -525,11 +541,7 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
                         </p>
                         <h3 className="text-[var(--github-text-heading)] font-semibold text-base leading-snug">{mod.title}</h3>
                       </div>
-                      <ArrowRight
-                        size={16}
-                        className="shrink-0 text-[var(--github-text-tertiary)] transition-all duration-200 group-hover:text-emerald-400 group-hover:translate-x-0.5"
-                        aria-hidden="true"
-                      />
+                      <ArrowRight size={16} className="tl-module-arrow shrink-0" aria-hidden="true" />
                     </div>
                     {/* On a phone the description stays in the link's name only: eleven full cards made the page endless. */}
                     <p className="hidden sm:block mt-3 text-[var(--github-text-secondary)] text-sm leading-relaxed">{mod.description}</p>
@@ -553,11 +565,12 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
       <section
         id="parcours"
         aria-labelledby="parcours-title"
-        className="border-y border-[var(--github-border-secondary)] bg-[var(--github-bg-secondary)]"
+        className="tl-lit border-y border-[var(--github-border-secondary)] bg-[var(--github-bg-secondary)]"
       >
+        <div className="tl-lit-glow" aria-hidden="true" />
         <div className="max-w-6xl mx-auto px-6 py-16 md:py-20 grid grid-cols-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-8 lg:gap-16 items-start">
           <FadeIn direction="none">
-            <SectionHeading eyebrow={t.careers.eyebrow} title={t.careers.title} id="parcours-title" align="left">
+            <SectionHeading eyebrow={t.careers.eyebrow} title={t.careers.title} id="parcours-title" align="left" lit>
               {t.careers.lead}
             </SectionHeading>
             {followedPath ? (
@@ -580,22 +593,24 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
           </FadeIn>
 
           <FadeIn>
-            <ul className="tl-card rounded-2xl divide-y divide-[var(--github-border-secondary)] overflow-hidden">
-              {careerPaths.map((path) => (
+            {/* A route with numbered stops: the rail and the stops are decoration, the links are the list. */}
+            <ul className="tl-card tl-halo rounded-2xl divide-y divide-[var(--github-border-secondary)] overflow-hidden">
+              {careerPaths.map((path, i) => (
                 <li key={path.slug}>
                   <Link
                     to={localizePath(`/parcours/${path.slug}`, locale)}
-                    className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-[var(--github-bg-tertiary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-500/60"
+                    data-followed={followedPath?.slug === path.slug ? 'true' : undefined}
+                    className="tl-stop flex items-center gap-4 px-5 py-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-500/60"
+                    style={{ '--i': i } as CSSProperties}
                   >
+                    <span className="tl-stop-node" aria-hidden="true">
+                      {String(i + 1).padStart(2, '0')}
+                    </span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-[var(--github-text-heading)] font-medium">{path.title}</span>
                       <span className="block text-[var(--github-text-secondary)] text-sm leading-relaxed">{path.audience}</span>
                     </span>
-                    <ArrowRight
-                      size={16}
-                      className="shrink-0 text-[var(--github-text-tertiary)] transition-all duration-200 group-hover:text-emerald-400 group-hover:translate-x-0.5"
-                      aria-hidden="true"
-                    />
+                    <ArrowRight size={16} className="tl-stop-arrow shrink-0" aria-hidden="true" />
                   </Link>
                 </li>
               ))}

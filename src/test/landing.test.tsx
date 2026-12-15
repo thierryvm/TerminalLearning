@@ -177,3 +177,58 @@ describe('Landing — career path link', () => {
     act(() => setCareerPath(null));
   });
 });
+
+// ── Lights of the key sections ───────────────────────────────────────────────
+
+describe('Landing — lights of the Modules and Career paths sections', () => {
+  it('carries the colour of the chosen system on the whole page, and follows the selector', async () => {
+    const { fireEvent } = await import('@testing-library/react');
+    const { ENV_GLOW } = await import('../app/components/landing/envGlow');
+    const { container } = renderLanding();
+    const page = container.querySelector<HTMLElement>('.tl-page')!;
+    for (const [label, env] of [['macOS', 'macos'], ['Windows', 'windows'], ['Linux', 'linux']] as const) {
+      fireEvent.click(screen.getByRole('button', { name: label }));
+      expect(page.style.getPropertyValue('--env-glow')).toBe(ENV_GLOW[env]);
+    }
+  });
+
+  it('lights the two sections and their titles, and no other', () => {
+    const { container } = renderLanding();
+    const lit = Array.from(container.querySelectorAll('section.tl-lit'));
+    expect(lit).toHaveLength(2);
+    expect(lit[0].querySelector('.tl-modules')).not.toBeNull();
+    expect(lit[1].id).toBe('parcours');
+    for (const section of lit) {
+      // The light is decoration: hidden from assistive tech, and it never catches a click.
+      expect(section.querySelector('.tl-lit-glow')?.getAttribute('aria-hidden')).toBe('true');
+      expect(section.querySelector('h2')?.className).toContain('tl-display-lit');
+    }
+    expect(container.querySelectorAll('h2.tl-display-lit')).toHaveLength(2);
+  });
+
+  it('gives every module card its own colour', async () => {
+    const { getLandingContent: content } = await import('../app/i18n/landing');
+    const { container } = renderLanding();
+    const cards = Array.from(container.querySelectorAll<HTMLElement>('.tl-module'));
+    const modules = content('fr').MODULE_PREVIEWS;
+    expect(cards).toHaveLength(modules.length);
+    cards.forEach((card, i) => expect(card.style.getPropertyValue('--accent')).toBe(modules[i].color));
+  });
+
+  it('numbers the stops of the career route without adding them to the link names', async () => {
+    const { setCareerPath } = await import('../app/lib/careerPathChoice');
+    const { act } = await import('@testing-library/react');
+    act(() => setCareerPath('data'));
+    const { container } = renderLanding();
+    const stops = Array.from(container.querySelectorAll<HTMLElement>('#parcours .tl-stop'));
+    expect(stops).toHaveLength(CAREER_PATHS.length);
+    stops.forEach((stop, i) => {
+      const node = stop.querySelector('.tl-stop-node')!;
+      expect(node.textContent).toBe(String(i + 1).padStart(2, '0'));
+      expect(node.getAttribute('aria-hidden')).toBe('true');
+      // Only the path the visitor follows stays lit.
+      expect(stop.dataset.followed).toBe(CAREER_PATHS[i].slug === 'data' ? 'true' : undefined);
+    });
+    act(() => setCareerPath(null));
+  });
+});
