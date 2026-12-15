@@ -14,6 +14,8 @@ import { AiTutorPanel } from './ai/AiTutorPanel';
 import { StaffQuickActions } from './dashboard/StaffQuickActions';
 import { CareerPathDashboardCard } from './paths/CareerPathDashboardCard';
 import { useUserRole } from '@/lib/hooks/useUserRole';
+import { useLocale } from '../i18n/locale';
+import { LOCKED_MODULE_COPY } from '../i18n/lockedModules';
 
 const MODULE_GRADIENTS: Record<string, string> = {
   navigation: 'from-emerald-500/20 to-emerald-500/5',
@@ -47,6 +49,7 @@ type ModuleProgressStyle = React.CSSProperties & {
 
 export function Dashboard() {
   const navigate = useNavigate();
+  const lockedCopy = LOCKED_MODULE_COPY[useLocale()];
   const { overallProgress, totalCompleted, totalLessons, getModuleProgress, isLessonCompleted, isModuleUnlocked, unlockTree } = useProgress();
   // THI-275 Stage B2 — forward the authenticated user's RBAC role so the
   // AI tutor picks the right per-role system prompt. `null` for anonymous
@@ -198,26 +201,30 @@ export function Dashboard() {
               ? 'border-[var(--github-border-primary)]'
               : (MODULE_BORDER[mod.id] ?? 'border-gray-500/30 hover:border-gray-500/60');
 
+            const missing = unlockStatus?.missingPrerequisiteLabels ?? [];
             const ariaLabel = locked
-              ? `${mod.title} — verrouillé, Niv. ${unlockStatus?.level}`
+              ? lockedCopy.aria(mod.title, missing.length)
               : `${mod.title} — ${completed}/${total} leçons`;
+            // A locked card opens the preview of its first lesson, which lists
+            // what to finish first and offers to unlock everything.
+            const target = `/app/learn/${mod.id}/${mod.lessons[0].id}`;
 
             return (
               <Card
                 key={mod.id}
                 variant="tl-module"
-                role={locked ? undefined : 'button'}
-                tabIndex={locked ? undefined : 0}
+                role="button"
+                tabIndex={0}
                 aria-label={ariaLabel}
-                aria-disabled={locked ? true : undefined}
-                className={`relative min-h-11 border group ${gradient} ${border} ${
-                  locked ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'
+                title={locked ? lockedCopy.tooltip(missing) : undefined}
+                className={`relative min-h-11 border group cursor-pointer ${gradient} ${border} ${
+                  locked ? 'opacity-70 hover:opacity-90 transition-opacity' : ''
                 }`}
-                onClick={() => !locked && navigate(`/app/learn/${mod.id}/${mod.lessons[0].id}`)}
-                onKeyDown={locked ? undefined : (e) => {
+                onClick={() => navigate(target)}
+                onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
-                    navigate(`/app/learn/${mod.id}/${mod.lessons[0].id}`);
+                    navigate(target);
                   }
                 }}
               >
@@ -233,7 +240,7 @@ export function Dashboard() {
                     <div>
                       <div className={`text-sm ${locked ? 'text-[var(--github-text-secondary)]' : 'text-[var(--github-text-primary)]'}`}>{mod.title}</div>
                       <div className="text-[var(--github-text-secondary)] text-xs">
-                        {locked ? `Niveau ${unlockStatus?.level}` : `${total} leçons`}
+                        {locked ? lockedCopy.level(unlockStatus?.level ?? 1) : `${total} leçons`}
                       </div>
                     </div>
                   </div>
@@ -246,12 +253,11 @@ export function Dashboard() {
                   )}
                 </div>
 
-                {locked ? (
-                  <p className="text-[var(--github-text-secondary)] text-xs mb-3 leading-relaxed">
-                    Termine {unlockStatus?.missingPrerequisiteLabels.join(' & ')} pour débloquer
+                <p className="text-[var(--github-text-secondary)] text-xs mb-3 leading-relaxed">{mod.description}</p>
+                {locked && (
+                  <p aria-hidden="true" className="text-[var(--github-text-secondary)] text-xs font-mono">
+                    {lockedCopy.hint(missing.length)}
                   </p>
-                ) : (
-                  <p className="text-[var(--github-text-secondary)] text-xs mb-3 leading-relaxed">{mod.description}</p>
                 )}
 
                 {/* Progress — only for unlocked modules */}
