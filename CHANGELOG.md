@@ -5,6 +5,23 @@
 
 ---
 
+## ✨ 15 décembre 2026 — Les modules et les parcours métier prennent la lumière
+
+*Vitrine · design · mouvement mesuré*
+
+**Le défi :** sur l'accueil, le terminal du haut de page avait son halo, qui change de couleur avec le système choisi. Le reste de la page restait neutre. Retour de @thierry : les deux choses importantes, les modules et les parcours par métier, « ne ressortent pas de la même façon ».
+
+**La décision :** une seule idée, étendue à toute la page plutôt qu'un effet de plus. La couleur du système choisi (ambre pour Linux, violet pour macOS, bleu pour Windows) est maintenant portée par la page entière, et elle fond d'une couleur à l'autre quand on change de système. Les deux sections en héritent :
+
+- **Modules** : un filet lumineux en haut de section avec un reflet qui le parcourt, un titre qui prend la teinte, et chaque carte éclairée dans la couleur de son module. À la souris, un projecteur suit le pointeur et allume aussi le bord des cartes voisines.
+- **Parcours par métier** : la liste devient une ligne à sept arrêts numérotés, tracée arrêt après arrêt à l'apparition, dans une carte éclairée par dessous comme le terminal. Le parcours que tu suis reste allumé.
+
+Aucun motif en fond, aucune bibliothèque d'animation ajoutée : tout est en CSS, plus un seul écouteur de souris. Avec « réduire les animations », les lumières restent et plus rien ne bouge. Sans prise en charge du navigateur, les titres gardent leur couleur normale.
+
+**L'impact :** même structure en français et en anglais, aucun débordement à 1440, 390 et 320 px, score de performance Lighthouse mobile inchangé en local (98 à 99, décalage de mise en page 0,002). 9 tests de plus, dont un qui garantit que ces animations n'existent pas pour qui a demandé à ne pas en voir.
+
+---
+
 ## 🧭 15 décembre 2026 — L'espace enseignant guide au lieu de laisser une page vide
 
 *Espace enseignement · ergonomie · retour de Thierry*
