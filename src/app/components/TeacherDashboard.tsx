@@ -27,14 +27,19 @@
  */
 import { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { Plus, School } from 'lucide-react';
+import { Archive, BookCheck, LineChart, Plus, School, Send, Users } from 'lucide-react';
 
 import { RequireRole } from './auth/RequireRole';
 import { ClassCard } from './teacher/ClassCard';
 import { CreateClassForm } from './teacher/CreateClassForm';
 import { Button } from './ui/button';
 import { Card } from './ui/card';
+import { useLocale } from '@/app/i18n/locale';
+import { TEACHER_GUIDE_COPY } from '@/app/i18n/teacherGuide';
 import { useTeacherClasses } from '@/lib/hooks/useTeacherClasses';
+
+/** One icon per item of TEACHER_GUIDE_COPY[locale].how, in the same order. */
+const HOW_ICONS = [Send, BookCheck, LineChart] as const;
 
 export function TeacherDashboard() {
   return (
@@ -47,6 +52,10 @@ export function TeacherDashboard() {
 function TeacherDashboardContent() {
   const { classes, loading, creating, error, createClass } = useTeacherClasses();
   const [isCreating, setIsCreating] = useState(false);
+  const t = TEACHER_GUIDE_COPY[useLocale()];
+  const openClasses = classes.filter((c) => !c.archived_at);
+  const closedClasses = classes.filter((c) => c.archived_at);
+  const students = openClasses.reduce((n, c) => n + c.enrollment_count, 0);
 
   const handleSubmit = async (name: string) => {
     const created = await createClass(name);
@@ -106,11 +115,74 @@ function TeacherDashboardContent() {
       ) : classes.length === 0 ? (
         <EmptyState onCreate={() => setIsCreating(true)} disabled={isCreating} />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {classes.map((cls) => (
-            <ClassCard key={cls.id} data={cls} />
-          ))}
-        </div>
+        <>
+          <div className="grid grid-cols-3 gap-3 sm:gap-4 mb-8">
+            <Card variant="tl-stat">
+              <School size={20} className="text-emerald-400 mb-2" aria-hidden="true" />
+              <div className="text-xl text-[var(--github-text-primary)] font-mono">{openClasses.length}</div>
+              <div className="text-xs text-[var(--github-text-secondary)] text-center break-words">{t.statOpen}</div>
+            </Card>
+            <Card variant="tl-stat">
+              <Users size={20} className="text-blue-400 mb-2" aria-hidden="true" />
+              <div className="text-xl text-[var(--github-text-primary)] font-mono">{students}</div>
+              <div className="text-xs text-[var(--github-text-secondary)] text-center break-words">{t.statStudents}</div>
+            </Card>
+            <Card variant="tl-stat">
+              <Archive size={20} className="text-amber-400 mb-2" aria-hidden="true" />
+              <div className="text-xl text-[var(--github-text-primary)] font-mono">{closedClasses.length}</div>
+              <div className="text-xs text-[var(--github-text-secondary)] text-center break-words">{t.statClosed}</div>
+            </Card>
+          </div>
+
+          {openClasses.length > 0 && (
+            <section aria-labelledby="open-classes-heading" className="mb-8">
+              <h2 id="open-classes-heading" className="text-lg font-semibold text-[var(--github-text-primary)] mb-3">
+                {t.openSection}
+              </h2>
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                {openClasses.map((cls) => (
+                  <ClassCard key={cls.id} data={cls} />
+                ))}
+              </div>
+            </section>
+          )}
+
+          <section aria-labelledby="how-heading" className="mb-8">
+            <h2 id="how-heading" className="text-xs text-[var(--github-text-secondary)] uppercase tracking-widest font-mono mb-3 px-1">
+              {t.howHeading}
+            </h2>
+            <ul className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {t.how.map((item, i) => {
+                const Icon = HOW_ICONS[i % HOW_ICONS.length];
+                return (
+                  <li key={item.title}>
+                    <Card variant="tl-surface" className="h-full px-4 py-4 gap-1">
+                      <span className="flex items-center gap-2 text-sm font-medium text-[var(--github-text-primary)]">
+                        <Icon size={16} className="text-emerald-400" aria-hidden="true" />
+                        {item.title}
+                      </span>
+                      <span className="text-xs text-[var(--github-text-secondary)]">{item.text}</span>
+                    </Card>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+
+          {closedClasses.length > 0 && (
+            <section aria-labelledby="closed-classes-heading">
+              <h2 id="closed-classes-heading" className="text-lg font-semibold text-[var(--github-text-primary)]">
+                {t.closedSection}
+              </h2>
+              <p className="mt-1 mb-3 text-sm text-[var(--github-text-secondary)]">{t.closedIntro}</p>
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                {closedClasses.map((cls) => (
+                  <ClassCard key={cls.id} data={cls} />
+                ))}
+              </div>
+            </section>
+          )}
+        </>
       )}
     </main>
   );

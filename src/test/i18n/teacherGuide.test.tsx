@@ -2,9 +2,9 @@
  * Teacher guidance (dashboard shortcut, start-up guide, example table) in
  * French and in English: same components, other words.
  */
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ClassStartGuide } from '@/app/components/teacher/ClassStartGuide';
 import { curriculum } from '@/app/data/curriculum';
@@ -19,7 +19,9 @@ function renderIn(locale: Locale, archived = false) {
   return render(
     <MemoryRouter>
       <LocaleProvider locale={locale}>
-        <ClassStartGuide archived={archived} />
+        <ClassStartGuide archived={archived} invitationCode="abc123def456" />
+        <h2 id="assignments-heading" tabIndex={-1}>1</h2>
+        <h2 id="students-heading" tabIndex={-1}>2</h2>
       </LocaleProvider>
     </MemoryRouter>,
   );
@@ -60,5 +62,35 @@ describe('teacher guidance in two languages', () => {
         expect(titles).toContain(mod);
       }
     }
+  });
+
+  it('copies the invitation link from step 1', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.assign(navigator, { clipboard: { writeText } });
+    renderIn('fr');
+    fireEvent.click(screen.getByRole('button', { name: 'Copier le lien d’invitation' }));
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/app/join?code=abc123def456`));
+    expect(await screen.findByRole('button', { name: 'Lien copié' })).toBeInTheDocument();
+  });
+
+  it('says where the code is when copying fails', async () => {
+    Object.assign(navigator, { clipboard: { writeText: vi.fn().mockRejectedValue(new Error('denied')) } });
+    renderIn('fr');
+    fireEvent.click(screen.getByRole('button', { name: 'Copier le lien d’invitation' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Gérer la classe');
+  });
+
+  it('takes the teacher to the assignments and to the tracking', () => {
+    renderIn('fr');
+    fireEvent.click(screen.getByRole('button', { name: 'Aller aux devoirs' }));
+    expect(document.activeElement?.id).toBe('assignments-heading');
+    fireEvent.click(screen.getByRole('button', { name: 'Voir le suivi des élèves' }));
+    expect(document.activeElement?.id).toBe('students-heading');
+  });
+
+  it('offers no invitation on a closed class', () => {
+    renderIn('fr', true);
+    expect(screen.queryByRole('button', { name: 'Copier le lien d’invitation' })).toBeNull();
+    expect(screen.getByText(/Cette classe est fermée/)).toBeInTheDocument();
   });
 });

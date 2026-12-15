@@ -28,10 +28,14 @@ const fr = {
   guideIntro: 'Quatre étapes, de l’invitation à l’évaluation. Cette page se remplit au fur et à mesure.',
   guideIntroArchived: 'Cette classe est fermée : rouvre-la pour inviter des élèves et suivre ces quatre étapes.',
   soon: 'Bientôt',
+  stepActions: ['Copier le lien d’invitation', 'Aller aux devoirs', 'Voir le suivi des élèves'],
+  linkCopied: 'Lien copié',
+  linkCopiedStatus: 'Lien d’invitation copié, prêt à partager',
+  copyFailed: 'Copie impossible : le code d’invitation est affiché dans « Gérer la classe ».',
   steps: [
     {
       title: 'Invite tes élèves',
-      text: 'Copie le lien d’invitation dans « Gérer la classe » et partage-le. Chaque élève crée un compte gratuit, puis rejoint la classe en un clic.',
+      text: 'Copie le lien d’invitation et partage-le. Chaque élève crée un compte gratuit, puis rejoint la classe en un clic.',
     },
     {
       title: 'Donne un parcours en devoir',
@@ -63,6 +67,33 @@ const fr = {
     { name: 'Noa', done: 2, activity: 'Il y a 16 jours', next: 'Fichiers & Dossiers : cp', stalled: true },
   ],
   stalled: 'À relancer',
+  // « Mes classes » page and its class cards
+  statOpen: 'Classes ouvertes',
+  statStudents: 'Élèves inscrits',
+  statClosed: 'Classes fermées',
+  openSection: 'Classes ouvertes',
+  closedSection: 'Classes fermées',
+  closedIntro: 'Plus personne ne peut les rejoindre. Leur suivi et leur export restent disponibles.',
+  howHeading: 'Dans chaque classe',
+  how: [
+    { title: 'Inviter', text: 'Un lien à partager, les élèves rejoignent en un clic.' },
+    { title: 'Donner un devoir', text: 'Un parcours métier, avec une échéance.' },
+    { title: 'Suivre', text: 'Leçons réussies, élèves à relancer, export CSV.' },
+  ],
+  cardStatusOpen: 'Ouverte',
+  cardStatusClosed: 'Fermée',
+  cardCreated: (day: string) => `Créée le ${day}`,
+  cardStudents: (n: number) => `${n} élève${n > 1 ? 's' : ''} inscrit${n > 1 ? 's' : ''}`,
+  cardNobody: 'Personne pour l’instant : copie le lien d’invitation et partage-le.',
+  cardClosedNote: 'Classe fermée : son code ne permet plus de la rejoindre. Le suivi reste consultable.',
+  cardCode: 'Code d’invitation',
+  cardOpen: 'Ouvrir la classe',
+  cardOpenAria: (name: string) => `Ouvrir la classe ${name} : suivi, devoirs et gestion`,
+  cardOpenHint: 'Suivi des élèves, devoirs, gestion',
+  cardCopy: 'Copier le lien d’invitation',
+  cardCopied: 'Copié',
+  cardCopyFailed: 'Copie impossible',
+  dateLocale: 'fr-FR',
 };
 
 export type TeacherGuideCopy = typeof fr;
@@ -85,10 +116,14 @@ const en: TeacherGuideCopy = {
   guideIntro: 'Four steps, from invitation to assessment. This page fills up as you go.',
   guideIntroArchived: 'This class is closed: reopen it to invite students and follow these four steps.',
   soon: 'Coming soon',
+  stepActions: ['Copy the invitation link', 'Go to assignments', 'See student tracking'],
+  linkCopied: 'Link copied',
+  linkCopiedStatus: 'Invitation link copied, ready to share',
+  copyFailed: 'Copy failed: the invitation code is shown in “Manage the class”.',
   steps: [
     {
       title: 'Invite your students',
-      text: 'Copy the invitation link in “Manage the class” and share it. Each student creates a free account, then joins the class in one click.',
+      text: 'Copy the invitation link and share it. Each student creates a free account, then joins the class in one click.',
     },
     {
       title: 'Set a path as an assignment',
@@ -119,6 +154,32 @@ const en: TeacherGuideCopy = {
     { name: 'Noa', done: 2, activity: '16 days ago', next: 'Files & Folders: cp', stalled: true },
   ],
   stalled: 'Needs a nudge',
+  statOpen: 'Open classes',
+  statStudents: 'Enrolled students',
+  statClosed: 'Closed classes',
+  openSection: 'Open classes',
+  closedSection: 'Closed classes',
+  closedIntro: 'Nobody can join them any more. Their tracking and export remain available.',
+  howHeading: 'In each class',
+  how: [
+    { title: 'Invite', text: 'A link to share, students join in one click.' },
+    { title: 'Set an assignment', text: 'A career path, with a due date.' },
+    { title: 'Follow', text: 'Passed lessons, students who need a nudge, CSV export.' },
+  ],
+  cardStatusOpen: 'Open',
+  cardStatusClosed: 'Closed',
+  cardCreated: (day: string) => `Created on ${day}`,
+  cardStudents: (n: number) => `${n} enrolled student${n > 1 ? 's' : ''}`,
+  cardNobody: 'Nobody yet: copy the invitation link and share it.',
+  cardClosedNote: 'Closed class: its code no longer lets anyone join. Tracking remains available.',
+  cardCode: 'Invitation code',
+  cardOpen: 'Open the class',
+  cardOpenAria: (name: string) => `Open the class ${name}: tracking, assignments and management`,
+  cardOpenHint: 'Student tracking, assignments, management',
+  cardCopy: 'Copy the invitation link',
+  cardCopied: 'Copied',
+  cardCopyFailed: 'Copy failed',
+  dateLocale: 'en-GB',
 };
 
 export const TEACHER_GUIDE_COPY: Record<Locale, TeacherGuideCopy> = { fr, en };
