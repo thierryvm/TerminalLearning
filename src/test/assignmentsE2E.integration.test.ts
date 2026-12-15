@@ -35,24 +35,34 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL ?? '';
 const SUPABASE_ANON_KEY = process.env.VITE_SUPABASE_ANON_KEY ?? '';
 
+// Two naming conventions coexist in the repo's .env.test (rbac vs approveTeacher tests):
+// the per-role one (TEST_TEACHER_EMAIL / TEST_TEACHER_PASSWORD) is read first.
+const env = (...names: string[]) => names.map((n) => process.env[n]).find(Boolean) ?? '';
 const ACCOUNTS = {
-  teacherA: { email: process.env.TEST_EMAIL_TEACHER ?? '', password: process.env.TEST_USER_PASSWORD ?? '' },
-  studentA: { email: process.env.TEST_EMAIL_STUDENT ?? '', password: process.env.TEST_USER_PASSWORD ?? '' },
-  teacherB: { email: process.env.TEST_TEACHER_B_EMAIL ?? '', password: process.env.TEST_TEACHER_B_PASSWORD ?? '' },
+  teacherA: {
+    email: env('TEST_TEACHER_EMAIL', 'TEST_EMAIL_TEACHER'),
+    password: env('TEST_TEACHER_PASSWORD', 'TEST_USER_PASSWORD'),
+  },
+  studentA: {
+    email: env('TEST_STUDENT_EMAIL', 'TEST_EMAIL_STUDENT'),
+    password: env('TEST_STUDENT_PASSWORD', 'TEST_USER_PASSWORD'),
+  },
+  teacherB: { email: env('TEST_TEACHER_B_EMAIL'), password: env('TEST_TEACHER_B_PASSWORD') },
 } as const;
 type Who = keyof typeof ACCOUNTS;
 
-// Names only, never values.
+// Names only, never values. Each entry lists the accepted names, any one is enough.
 const REQUIRED = [
-  'VITE_SUPABASE_URL',
-  'VITE_SUPABASE_ANON_KEY',
-  'TEST_EMAIL_TEACHER',
-  'TEST_EMAIL_STUDENT',
-  'TEST_USER_PASSWORD',
-  'TEST_TEACHER_B_EMAIL',
-  'TEST_TEACHER_B_PASSWORD',
-] as const;
-const MISSING = REQUIRED.filter((name) => !process.env[name]);
+  ['VITE_SUPABASE_URL'],
+  ['VITE_SUPABASE_ANON_KEY'],
+  ['TEST_TEACHER_EMAIL', 'TEST_EMAIL_TEACHER'],
+  ['TEST_TEACHER_PASSWORD', 'TEST_USER_PASSWORD'],
+  ['TEST_STUDENT_EMAIL', 'TEST_EMAIL_STUDENT'],
+  ['TEST_STUDENT_PASSWORD', 'TEST_USER_PASSWORD'],
+  ['TEST_TEACHER_B_EMAIL'],
+  ['TEST_TEACHER_B_PASSWORD'],
+];
+const MISSING = REQUIRED.filter((names) => !env(...names)).map((names) => names.join(' ou '));
 const SKIP = MISSING.length > 0;
 
 // On a machine that has .env.test (Thierry's PC), a missing variable is an error that names it,
