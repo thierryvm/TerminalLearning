@@ -1,6 +1,6 @@
 import { Lightbulb, AlertTriangle, Info, Code2 } from 'lucide-react';
-import type { ContentBlock, EnvId } from '../../data/curriculum';
-import { renderInlineMarkdown } from '../../../lib/renderInlineMarkdown';
+import type { ContentBlock, EnvId } from '@/app/data/curriculum';
+import { renderInlineMarkdown } from '@/lib/renderInlineMarkdown';
 
 /** One block of a lesson's theory. Shared by the lesson page and its prerendered reading view. */
 export function BlockRenderer({ block, env = 'linux' }: { block: ContentBlock; env?: EnvId }) {

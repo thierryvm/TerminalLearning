@@ -5,6 +5,18 @@
 
 ---
 
+## 🔎 15 décembre 2026 — Chaque leçon se lit sans JavaScript, avec son propre titre
+
+*SEO · pré-rendu · audit de décembre, lot 5*
+
+**Le défi :** le sitemap annonçait 66 leçons, mais chacune de ces adresses renvoyait d'abord la coquille de l'accueil : même titre, même description, même adresse canonique que « / ». Tant que JavaScript n'avait pas tourné, un moteur de recherche ou un assistant IA n'y lisait aucune leçon.
+
+**La décision :** à la construction du site, chaque leçon est écrite en vrai HTML : son titre, sa description, son adresse canonique, sa théorie (variante Linux), le but de son exercice et des liens vers les leçons voisines. Dans le navigateur, la page de leçon habituelle, avec son terminal, prend le relais. Le titre et la description viennent d'une seule source, partagée entre le pré-rendu et l'application.
+
+**L'impact :** 66 pages de leçon lisibles sans JavaScript, vérifiées une par une par les tests (69 de plus). Aucun changement pour l'élève : même page, même terminal, même progression.
+
+---
+
 ## 📚 15 décembre 2026 — L'enseignant donne un parcours métier en devoir
 
 *Espace enseignement · devoirs · parcours métier*

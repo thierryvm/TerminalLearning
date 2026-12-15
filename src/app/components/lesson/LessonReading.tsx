@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
-import { getNextLesson, getPrevLesson, getLessonById, type Lesson, type Module } from '../../data/curriculum';
-import { stripInlineMarkdown } from '../../../lib/renderInlineMarkdown';
+import { getNextLesson, getPrevLesson, getLessonById, type Lesson, type Module } from '@/app/data/curriculum';
+import { stripInlineMarkdown } from '@/lib/renderInlineMarkdown';
 import { BlockRenderer } from './LessonBlocks';
 
 /**
