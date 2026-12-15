@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Module, Lesson } from '../data/curriculum';
+import { lessonPageSeo } from '../data/pageSeo';
 
 const DEFAULT_TITLE = 'Terminal Learning — Apprends le terminal pas à pas';
 const DEFAULT_DESCRIPTION = 'Apprends les commandes du terminal gratuitement. 11 modules progressifs (Linux, macOS, Windows), émulateur interactif, progression sauvegardée. Pour débutants, open source.';
@@ -45,10 +46,9 @@ export function usePageSEO({ title, description, path }: PageSEO) {
 
 export function useLessonSEO(mod: Module, lesson: Lesson, moduleId: string, lessonId: string) {
   useEffect(() => {
-    const title = `${lesson.title} — ${mod.title} | Terminal Learning`;
-    const description = lesson.description
-      || `Apprends ${lesson.title} dans le module ${mod.title}. Exercice interactif avec émulateur terminal. Gratuit, open source.`;
-    const url = `https://terminallearning.dev/app/learn/${moduleId}/${lessonId}`;
+    // Same values as the prerendered HTML (scripts/prerender-entry.tsx).
+    const { title, description, path } = lessonPageSeo({ id: moduleId, title: mod.title }, { ...lesson, id: lessonId });
+    const url = `${BASE_URL}${path}`;
 
     document.title = title;
     setMeta('meta[name="description"]', 'content', description);

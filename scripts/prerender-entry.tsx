@@ -8,7 +8,9 @@ import type { ComponentType, ReactNode } from 'react';
 import { Story } from '../src/app/components/Story';
 import { Changelog } from '../src/app/components/Changelog';
 import { PrivacyPolicy } from '../src/app/components/PrivacyPolicy';
-import { PAGE_SEO, commandPageSeo, type PageSeo } from '../src/app/data/pageSeo';
+import { PAGE_SEO, commandPageSeo, lessonPageSeo, type PageSeo } from '../src/app/data/pageSeo';
+import { curriculum } from '../src/app/data/curriculum';
+import { LessonReading } from '../src/app/components/lesson/LessonReading';
 import { LocaleProvider, type Locale } from '../src/app/i18n/locale';
 import { careerPathSeo, pathsIndexSeo } from '../src/app/i18n/careerPaths';
 import { PRIVACY_COPY } from '../src/app/i18n/privacy';
@@ -29,8 +31,11 @@ function render(path: string, node: ReactNode): string {
   return renderToString(<MemoryRouter initialEntries={[path]}>{node}</MemoryRouter>);
 }
 
-/** `alternates`: true for the home page, or the French path of a page that also exists under /en. */
-export function renderPages(): Array<{ seo: PageSeo; body: string; sitemap?: boolean; alternates?: boolean | string }> {
+/**
+ * `alternates`: true for the home page, or the French path of a page that also exists under /en.
+ * `sitemap`: the page is added to the built sitemap. `listed`: scripts/generate-sitemap.mjs already lists it.
+ */
+export function renderPages(): Array<{ seo: PageSeo; body: string; sitemap?: boolean; listed?: boolean; alternates?: boolean | string }> {
   const pages: ReturnType<typeof renderPages> = Object.values(PAGES).map(({ seo, Component }) => ({
     seo,
     body: render(seo.path, <Component />),
@@ -77,5 +82,12 @@ export function renderPages(): Array<{ seo: PageSeo; body: string; sitemap?: boo
       }),
     ];
   });
-  return [...pages, ...commands, ...paths];
+  // One page per lesson, as plain reading for Linux: the theory and the exercise's goal.
+  const lessons = curriculum.flatMap((mod) =>
+    mod.lessons.map((lesson) => {
+      const seo = lessonPageSeo(mod, lesson);
+      return { seo, body: render(seo.path, <LessonReading mod={mod} lesson={lesson} />), listed: true };
+    }),
+  );
+  return [...pages, ...commands, ...paths, ...lessons];
 }
