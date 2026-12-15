@@ -110,7 +110,10 @@ export function ClassStartGuide({ archived, invitationCode }: ClassStartGuidePro
                   )}
                   {(i === 1 || i === 2) && (
                     <div className="mt-auto pt-1">
-                      <Button type="button" variant="ghost-gh" className="min-h-11 gap-2" onClick={() => goTo(STEP_TARGETS[i]!)}>
+                      <Button type="button" variant="ghost-gh" className="min-h-11 gap-2" onClick={() => {
+                          const target = STEP_TARGETS[i];
+                          if (target) goTo(target);
+                        }}>
                         <ArrowDown size={14} aria-hidden="true" />
                         {t.stepActions[i]}
                       </Button>

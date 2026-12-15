@@ -14,7 +14,7 @@
  *  - Auto-focus input à l'ouverture du form (via autoFocus)
  *  - Helmet noindex,nofollow (RBAC route private)
  */
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { HelmetProvider } from 'react-helmet-async';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -35,6 +35,7 @@ type ClassRow = {
   invitation_code: string;
   created_at: string;
   enrollment_count: number;
+  archived_at?: string | null;
 };
 type HookState = {
   classes: ClassRow[];
@@ -185,7 +186,28 @@ describe('TeacherDashboard — listing states', () => {
       },
     ];
     renderDashboard();
-    expect(screen.getByLabelText(/42 élèves inscrits/i)).toBeInTheDocument();
+    expect(screen.getByText(/42 élèves inscrits/i)).toBeInTheDocument();
+  });
+});
+
+describe('TeacherDashboard — open and closed classes', () => {
+  it('sums open classes and their students, and lists closed classes apart', () => {
+    authState.user = { id: 'user-teacher-1' };
+    roleState.role = 'teacher';
+    const base = { teacher_id: 'user-teacher-1', institution_id: null, created_at: '2026-05-19T10:00:00Z' };
+    hookState.classes = [
+      { ...base, id: 'c1', name: 'Bash 101', invitation_code: 'aaaaaaaaaaaa', enrollment_count: 12 },
+      { ...base, id: 'c2', name: 'Linux avancé', invitation_code: 'bbbbbbbbbbbb', enrollment_count: 3 },
+      { ...base, id: 'c3', name: 'Promo 2025', invitation_code: 'cccccccccccc', enrollment_count: 20, archived_at: '2026-06-30T00:00:00Z' },
+    ];
+    renderDashboard();
+    const open = screen.getByRole('region', { name: 'Classes ouvertes' });
+    const closed = screen.getByRole('region', { name: 'Classes fermées' });
+    expect(within(open).getByText('Bash 101')).toBeInTheDocument();
+    expect(within(open).queryByText('Promo 2025')).toBeNull();
+    expect(within(closed).getByText('Promo 2025')).toBeInTheDocument();
+    // 12 + 3 students in open classes; the closed class does not count.
+    expect(screen.getByText('15')).toBeInTheDocument();
   });
 });
 

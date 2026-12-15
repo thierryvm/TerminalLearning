@@ -61,17 +61,17 @@ describe('ClassCard — display', () => {
   it('renders enrollment count with plural label', () => {
     renderCard(baseClass);
     // baseClass has 5 enrollments → plural
-    expect(screen.getByLabelText(/5 élèves inscrits/i)).toBeInTheDocument();
+    expect(screen.getByText(/5 élèves inscrits/i)).toBeInTheDocument();
   });
 
   it('renders enrollment count with singular label', () => {
     renderCard({ ...baseClass, enrollment_count: 1 });
-    expect(screen.getByLabelText('1 élève inscrit')).toBeInTheDocument();
+    expect(screen.getByText('1 élève inscrit')).toBeInTheDocument();
   });
 
   it('renders enrollment count of 0 with singular label', () => {
     renderCard({ ...baseClass, enrollment_count: 0 });
-    expect(screen.getByLabelText('0 élève inscrit')).toBeInTheDocument();
+    expect(screen.getByText('0 élève inscrit')).toBeInTheDocument();
   });
 
   it('renders creation date formatted FR', () => {
@@ -152,15 +152,15 @@ describe('ClassCard — copy URL', () => {
 describe('ClassCard progress link', () => {
   it('links to the class progress page', () => {
     renderCard(baseClass);
-    const link = screen.getByRole('link', { name: /voir et gérer la classe/i });
+    const link = screen.getByRole('link', { name: /ouvrir la classe/i });
     expect(link.getAttribute('href')).toBe(`/app/teacher/classes/${baseClass.id}`);
   });
 
   it('hides the code and the copy button of an archived class', () => {
     renderCard({ ...baseClass, archived_at: '2026-12-14T10:00:00Z' });
-    expect(screen.getByText('Archivée')).toBeInTheDocument();
+    expect(screen.getByText('Fermée')).toBeInTheDocument();
     expect(screen.queryByText(baseClass.invitation_code)).toBeNull();
     expect(screen.queryByRole('button', { name: /copier l/i })).toBeNull();
-    expect(screen.getByRole('link', { name: /voir et gérer la classe/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /ouvrir la classe/i })).toBeInTheDocument();
   });
 });
