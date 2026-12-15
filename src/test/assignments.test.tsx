@@ -169,7 +169,7 @@ describe('ClassAssignmentsSection (teacher)', () => {
   });
 
   it('shows a load failure, not an empty list', () => {
-    teacher.value = teacherState({ loadFailed: true, error: 'Impossible de charger les devoirs de la classe.' });
+    teacher.value = teacherState({ loadFailed: true, error: 'load' });
     renderTeacher();
     expect(screen.getByRole('alert')).toHaveTextContent('Impossible de charger');
     expect(screen.queryByText(/Aucun devoir/)).not.toBeInTheDocument();

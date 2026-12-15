@@ -13,7 +13,7 @@
 
 **La décision :** sur la page d'une classe, l'enseignant donne un parcours en devoir, avec une échéance et une consigne s'il le veut. Il voit pour chaque élève combien de leçons clés du parcours sont réussies, et la suivante à faire. L'élève retrouve ses devoirs sur son profil, avec son avancement et un lien direct vers sa prochaine leçon. Une migration (040) pose les règles côté serveur : seul l'enseignant de la classe donne ou clôt un devoir, un élève ne lit que les devoirs de ses classes ouvertes, un devoir se clôt mais ne s'efface pas.
 
-**L'impact :** les parcours métier deviennent un outil de classe. La réussite reste déclarée par le navigateur de l'élève : la vérification côté serveur arrive avec le mode évaluation.
+**L'impact :** les parcours métier deviennent un outil de classe. Les devoirs sont écrits en français et en anglais dès le départ, prêts pour l'ouverture de l'application en anglais. La réussite reste déclarée par le navigateur de l'élève : la vérification côté serveur arrive avec le mode évaluation.
 
 ---
 

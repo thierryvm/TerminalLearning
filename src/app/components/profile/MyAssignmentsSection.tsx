@@ -13,6 +13,11 @@ import { Badge } from '../ui/badge';
 import { Card } from '../ui/card';
 import { Progress } from '../ui/progress';
 import { findCareerPath } from '@/app/data/careerPaths';
+import { ASSIGNMENTS_COPY } from '@/app/i18n/assignments';
+import { localizeCareerPath } from '@/app/i18n/careerPaths';
+import { lessonTitle, moduleTitle } from '@/app/i18n/curriculum';
+import { useLocale } from '@/app/i18n/locale';
+import { localizePath } from '@/app/i18n/paths';
 import { curriculum } from '@/app/data/curriculum';
 import { useProgress } from '@/app/context/ProgressContext';
 import { useMyAssignments, type MyAssignment } from '@/lib/hooks/useMyAssignments';
@@ -31,21 +36,25 @@ export function MyAssignmentsSection() {
 
 function AssignmentList({ failed, assignments }: { failed: boolean; assignments: MyAssignment[] }) {
   const { isLessonCompleted } = useProgress();
+  const locale = useLocale();
+  const t = ASSIGNMENTS_COPY[locale];
   const today = useMemo(() => new Date(), []);
 
   const items = assignments.flatMap((a) => {
     const path = findCareerPath(a.pathSlug);
-    return path ? [{ a, path, progress: myAssignmentProgress(path, isLessonCompleted) }] : [];
+    return path
+      ? [{ a, path: localizeCareerPath(path, locale), progress: myAssignmentProgress(path, isLessonCompleted) }]
+      : [];
   });
 
   return (
     <section className="mb-8" aria-labelledby="profile-assignments-heading">
       <h2 id="profile-assignments-heading" className={headingClass}>
-        Mes devoirs
+        {t.myHeading}
       </h2>
       {failed ? (
         <p role="alert" className="text-sm text-[var(--github-red)]">
-          Impossible de charger tes devoirs. Recharge la page pour réessayer.
+          {t.myLoadError}
         </p>
       ) : (
         <ul className="flex flex-col gap-3">
@@ -61,15 +70,19 @@ function AssignmentList({ failed, assignments }: { failed: boolean; assignments:
                   <div className="min-w-0">
                     <p className="text-xs text-[var(--github-text-secondary)]">{a.className}</p>
                     <h3 className="text-base font-medium text-[var(--github-text-primary)] break-words">
-                      <Link to={`/parcours/${path.slug}`} className="hover:text-emerald-400 underline underline-offset-2">
+                      <Link to={localizePath(`/parcours/${path.slug}`, locale)} className="hover:text-emerald-400 underline underline-offset-2">
                         {path.title}
                       </Link>
                     </h3>
                     <p className="mt-1 text-xs text-[var(--github-text-secondary)]">
-                      {a.dueOn ? <span title={formatDueDay(a.dueOn)}>{dueLabel(a.dueOn, today)}</span> : 'Sans échéance'}
+                      {a.dueOn ? (
+                        <span title={formatDueDay(a.dueOn, t.dateLocale)}>{dueLabel(a.dueOn, today, t)}</span>
+                      ) : (
+                        t.noDue
+                      )}
                       {overdue && progress.next && (
                         <Badge variant="pill-amber" className="ml-2 px-2 py-0.5">
-                          En retard
+                          {t.late}
                         </Badge>
                       )}
                     </p>
@@ -84,10 +97,10 @@ function AssignmentList({ failed, assignments }: { failed: boolean; assignments:
                       variant="tl"
                       value={pct}
                       className="w-32"
-                      aria-label={`${progress.done} leçons clés réussies sur ${progress.total}`}
+                      aria-label={t.myProgressAria(progress.done, progress.total)}
                     />
                     <span className="font-mono text-xs whitespace-nowrap">
-                      {progress.done}/{progress.total} leçons clés
+                      {t.keyLessons(progress.done, progress.total)}
                     </span>
                   </div>
                   {next && mod && lesson ? (
@@ -95,11 +108,11 @@ function AssignmentList({ failed, assignments }: { failed: boolean; assignments:
                       to={`/app/learn/${next.moduleId}/${next.lessonId}`}
                       className="inline-flex items-center gap-1.5 min-h-11 text-sm text-emerald-400 hover:underline underline-offset-2"
                     >
-                      Prochaine leçon : {mod.title}, {lesson.title}
+                      {t.nextLesson(moduleTitle(mod, locale), lessonTitle(mod.id, lesson, locale))}
                       <ArrowRight size={14} aria-hidden="true" />
                     </Link>
                   ) : (
-                    <p className="text-sm text-emerald-400">Tu as réussi toutes les leçons clés de ce parcours.</p>
+                    <p className="text-sm text-emerald-400">{t.myAllDone}</p>
                   )}
                 </Card>
               </li>

@@ -7,12 +7,12 @@
  *   close(id)                UPDATE archived_at (the trigger stamps the time)
  *
  * The server is the gate for every rule; this hook reads, reports success or a
- * French message, and refreshes its list after each action.
+ * error key, and refreshes its list after each action.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/app/context/AuthContext';
 import { supabase } from '@/lib/supabase';
-import { ASSIGNMENT_NOTE_MAX, MAX_OPEN_ASSIGNMENTS, MAX_TOTAL_ASSIGNMENTS } from '@/lib/teacher/assignments';
+import { ASSIGNMENT_NOTE_MAX } from '@/lib/teacher/assignments';
 
 export interface ClassAssignment {
   id: string;
@@ -22,6 +22,8 @@ export interface ClassAssignment {
   createdAt: string;
 }
 
+export type AssignmentError = 'generic' | 'load' | 'duplicate' | 'limits' | 'denied' | 'noteTooLong';
+
 export interface UseClassAssignmentsResult {
   loading: boolean;
   /** The list could not be read: show the error, not an empty list. */
@@ -29,20 +31,18 @@ export interface UseClassAssignmentsResult {
   /** Open assignments, oldest first. */
   assignments: ClassAssignment[];
   busy: string | null;
-  error: string | null;
+  /** What went wrong, as a key the page words in its language. */
+  error: AssignmentError | null;
   give: (pathSlug: string, dueOn: string | null, note: string) => Promise<boolean>;
   close: (id: string) => Promise<boolean>;
 }
 
-const GENERIC_ERROR = 'L’action n’a pas abouti. Vérifie ta connexion, puis réessaie.';
-const LOAD_ERROR = 'Impossible de charger les devoirs de la classe.';
 /** Postgres unique_violation: this path is already given and open. */
 const PG_UNIQUE = '23505';
 /** Postgres check_violation: too many open, or a due date in the past. */
 const PG_CHECK = '23514';
 /** Postgres insufficient_privilege: not the teacher of this open class. */
 const PG_DENIED = '42501';
-const DENIED = 'Seul l’enseignant de cette classe, ouverte, peut donner ou clore un devoir.';
 
 function errorCode(e: unknown): string | undefined {
   return typeof e === 'object' && e !== null && 'code' in e ? String((e as { code: unknown }).code) : undefined;
@@ -55,7 +55,7 @@ export function useClassAssignments(classId: string | undefined): UseClassAssign
   const [loading, setLoading] = useState(true);
   const [assignments, setAssignments] = useState<ClassAssignment[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<AssignmentError | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   // Class whose list is on screen: another class starts from an empty list.
   const shownFor = useRef<string | undefined>(undefined);
@@ -82,17 +82,17 @@ export function useClassAssignments(classId: string | undefined): UseClassAssign
         .order('created_at', { ascending: true });
       if (mine !== seq.current) return;
       if (readError) {
-        setError(LOAD_ERROR);
+        setError('load');
         setLoadFailed(true);
         return;
       }
-      setError((e) => (e === LOAD_ERROR ? null : e));
+      setError((e) => (e === 'load' ? null : e));
       setAssignments(
         (data ?? []).map((r) => ({ id: r.id, pathSlug: r.path_slug, dueOn: r.due_on, note: r.note, createdAt: r.created_at })),
       );
     } catch {
       if (mine === seq.current) {
-        setError(LOAD_ERROR);
+        setError('load');
         setLoadFailed(true);
       }
     } finally {
@@ -112,7 +112,7 @@ export function useClassAssignments(classId: string | undefined): UseClassAssign
       // Same rule as the server (migration 040): no control or text-direction characters.
       const clean = note.replace(/[\x01-\x09\x0B-\x1F\x7F\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, '').trim();
       if (clean.length > ASSIGNMENT_NOTE_MAX) {
-        setError(`La consigne fait au plus ${ASSIGNMENT_NOTE_MAX} caractères.`);
+        setError('noteTooLong');
         return false;
       }
       setBusy('give');
@@ -126,19 +126,19 @@ export function useClassAssignments(classId: string | undefined): UseClassAssign
           const code = errorCode(insertError);
           setError(
             code === PG_UNIQUE
-              ? 'Ce parcours est déjà donné à cette classe.'
+              ? 'duplicate'
               : code === PG_CHECK
-                ? `Vérifie l’échéance (d’aujourd’hui à un an). Une classe a au plus ${MAX_OPEN_ASSIGNMENTS} devoirs ouverts, et ${MAX_TOTAL_ASSIGNMENTS} en tout.`
+                ? 'limits'
                 : code === PG_DENIED
-                  ? DENIED
-                  : GENERIC_ERROR,
+                  ? 'denied'
+                  : 'generic',
           );
           return false;
         }
         await load();
         return true;
       } catch {
-        setError(GENERIC_ERROR);
+        setError('generic');
         return false;
       } finally {
         setBusy(null);
@@ -160,13 +160,13 @@ export function useClassAssignments(classId: string | undefined): UseClassAssign
           .select('id');
         // An UPDATE that RLS filters out touches 0 rows without an error.
         if (updateError || !data || data.length === 0) {
-          setError(updateError && errorCode(updateError) !== PG_DENIED ? GENERIC_ERROR : DENIED);
+          setError(updateError && errorCode(updateError) !== PG_DENIED ? 'generic' : 'denied');
           return false;
         }
         await load();
         return true;
       } catch {
-        setError(GENERIC_ERROR);
+        setError('generic');
         return false;
       } finally {
         setBusy(null);
