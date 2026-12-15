@@ -8,7 +8,11 @@
  * showing what the tracking looks like. Nothing here reads data: it is copy
  * only, so it never leaks another class's students.
  */
+import { useEffect, useState } from 'react';
+import { ArrowDown, Check, Copy } from 'lucide-react';
+
 import { Badge } from '../ui/badge';
+import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 import { Progress } from '../ui/progress';
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '../ui/table';
@@ -18,9 +22,42 @@ import { TEACHER_GUIDE_COPY } from '@/app/i18n/teacherGuide';
 
 const TOTAL_LESSONS = curriculum.reduce((n, m) => n + m.lessons.length, 0);
 
-export function ClassStartGuide({ archived }: { archived: boolean }) {
+/** Sections of the class page each step leads to (ids set on their <h2>). */
+const STEP_TARGETS = [null, 'assignments-heading', 'students-heading'] as const;
+
+/** Scroll to a section heading and move focus there (headings carry tabIndex -1). */
+function goTo(id: string) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  el.scrollIntoView?.({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  el.focus({ preventScroll: true });
+}
+
+interface ClassStartGuideProps {
+  archived: boolean;
+  invitationCode: string;
+}
+
+export function ClassStartGuide({ archived, invitationCode }: ClassStartGuideProps) {
   const t = TEACHER_GUIDE_COPY[useLocale()];
   const lastStep = t.steps.length - 1;
+  const [copy, setCopy] = useState<'idle' | 'done' | 'failed'>('idle');
+
+  useEffect(() => {
+    if (copy !== 'done') return;
+    const timer = setTimeout(() => setCopy('idle'), 2000);
+    return () => clearTimeout(timer);
+  }, [copy]);
+
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(`${window.location.origin}/app/join?code=${invitationCode}`);
+      setCopy('done');
+    } catch {
+      setCopy('failed');
+    }
+  };
 
   return (
     <>
@@ -55,6 +92,33 @@ export function ClassStartGuide({ archived }: { archived: boolean }) {
                     )}
                   </div>
                   <p className="text-xs leading-relaxed text-[var(--github-text-secondary)]">{step.text}</p>
+                  {i === 0 && !archived && (
+                    <div className="mt-auto pt-1">
+                      <Button type="button" variant="emerald-soft" className="min-h-11 gap-2" onClick={() => void copyLink()}>
+                        {copy === 'done' ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+                        {copy === 'done' ? t.linkCopied : t.stepActions[0]}
+                      </Button>
+                      <span role="status" className="sr-only">
+                        {copy === 'done' ? t.linkCopiedStatus : ''}
+                      </span>
+                      {copy === 'failed' && (
+                        <p role="alert" className="mt-2 text-xs text-[var(--github-red)]">
+                          {t.copyFailed}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                  {(i === 1 || i === 2) && (
+                    <div className="mt-auto pt-1">
+                      <Button type="button" variant="ghost-gh" className="min-h-11 gap-2" onClick={() => {
+                          const target = STEP_TARGETS[i];
+                          if (target) goTo(target);
+                        }}>
+                        <ArrowDown size={14} aria-hidden="true" />
+                        {t.stepActions[i]}
+                      </Button>
+                    </div>
+                  )}
                 </Card>
               </li>
             );

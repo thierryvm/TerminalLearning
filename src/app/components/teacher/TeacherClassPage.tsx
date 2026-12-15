@@ -166,7 +166,7 @@ function TeacherClassContent() {
             </div>
           </header>
 
-          {summary.students.length === 0 && <ClassStartGuide archived={Boolean(classInfo.archived_at)} />}
+          {summary.students.length === 0 && <ClassStartGuide archived={Boolean(classInfo.archived_at)} invitationCode={classInfo.invitation_code} />}
 
           <ClassManagementPanel
             name={classInfo.name}
@@ -190,7 +190,7 @@ function TeacherClassContent() {
 
           {summary.students.length === 0 ? (
             <section aria-labelledby="students-heading" className="mb-8">
-              <h2 id="students-heading" className="text-lg font-semibold text-[var(--github-text-primary)] mb-3">
+              <h2 id="students-heading" tabIndex={-1} className="text-lg font-semibold text-[var(--github-text-primary)] mb-3 outline-none scroll-mt-4">
                 {guide.studentsHeading}
               </h2>
               <Card variant="tl-surface" className="px-6 py-6 gap-2 text-center items-center">
@@ -204,7 +204,7 @@ function TeacherClassContent() {
           ) : (
             <>
               <section aria-labelledby="students-heading" className="mb-8">
-                <h2 id="students-heading" className="text-lg font-semibold text-[var(--github-text-primary)] mb-3">
+                <h2 id="students-heading" tabIndex={-1} className="text-lg font-semibold text-[var(--github-text-primary)] mb-3 outline-none scroll-mt-4">
                   {guide.studentsHeading}
                 </h2>
                 <Card variant="tl-surface" className="p-0 gap-0 overflow-hidden">

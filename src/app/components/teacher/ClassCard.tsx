@@ -11,18 +11,25 @@
  * the same input the student types/pastes on `/app/join` (Sprint 2.A
  * étape 3, consumes `join_class_by_code` RPC).
  *
+ * Redesign 15/12 (Thierry's feedback): the whole name links to the class,
+ * the student count is written out, an empty class says what to do next,
+ * and the main button reads « Ouvrir la classe » with what lies behind it.
+ * Texts in French and English (TEACHER_GUIDE_COPY).
+ *
  * Copy feedback : inline "✓ Copié" replaces the button label for 2s,
  * then reverts. No toast/sonner dep (THI-153 removed sonner). Clipboard
  * API failure (rare — iOS Safari requires user gesture which we have)
  * surfaces a discreet "Copie impossible" without throwing.
  */
 import { useEffect, useState } from 'react';
-import { BarChart3, Check, Copy, Users } from 'lucide-react';
+import { ArrowRight, Check, Copy, Users } from 'lucide-react';
 import { Link } from 'react-router';
 
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
+import { useLocale } from '@/app/i18n/locale';
+import { TEACHER_GUIDE_COPY } from '@/app/i18n/teacherGuide';
 
 export interface ClassCardData {
   id: string;
@@ -48,22 +55,20 @@ function buildInvitationUrl(invitationCode: string): string {
   return `${window.location.origin}/app/join?code=${invitationCode}`;
 }
 
-function formatCreationDate(iso: string): string {
+function formatCreationDate(iso: string, locale: string): string {
   try {
-    return new Date(iso).toLocaleDateString('fr-FR', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-    });
+    return new Date(iso).toLocaleDateString(locale, { year: 'numeric', month: 'short', day: 'numeric' });
   } catch {
     return iso;
   }
 }
 
 export function ClassCard({ data }: ClassCardProps) {
+  const t = TEACHER_GUIDE_COPY[useLocale()];
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'error'>('idle');
   const invitationUrl = buildInvitationUrl(data.invitation_code);
   const archived = Boolean(data.archived_at);
+  const classPath = `/app/teacher/classes/${data.id}`;
 
   // Auto-revert the feedback label after 2s. Cleanup avoids leaking the
   // timer if the component unmounts mid-feedback.
@@ -88,88 +93,82 @@ export function ClassCard({ data }: ClassCardProps) {
     }
   };
 
-  const buttonLabel =
-    copyState === 'copied'
-      ? 'Copié'
-      : copyState === 'error'
-        ? 'Copie impossible'
-        : 'Copier l’URL d’invitation';
+  const buttonLabel = copyState === 'copied' ? t.cardCopied : copyState === 'error' ? t.cardCopyFailed : t.cardCopy;
 
   return (
     <Card
       variant="tl-surface"
-      className="px-5 py-5 gap-3"
+      className={`px-5 py-5 gap-4 h-full transition-colors ${archived ? 'opacity-80' : 'hover:border-emerald-500/40'}`}
       role="region"
       aria-labelledby={`class-${data.id}-name`}
     >
       <header className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3
-            id={`class-${data.id}-name`}
-            className="text-base font-medium text-[var(--github-text-primary)] truncate"
-            title={data.name}
-          >
-            {data.name}
+          <h3 id={`class-${data.id}-name`} className="text-lg font-semibold text-[var(--github-text-primary)] truncate" title={data.name}>
+            {/* Mouse shortcut; keyboard users reach the same page through « Ouvrir la classe ». */}
+            <Link
+              to={classPath}
+              tabIndex={-1}
+              className="rounded-sm hover:text-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+            >
+              {data.name}
+            </Link>
           </h3>
-          <p className="mt-1 text-xs text-[var(--github-text-secondary)]/70 font-mono">
-            Créée le {formatCreationDate(data.created_at)}
+          <p className="mt-0.5 text-xs text-[var(--github-text-secondary)] font-mono">
+            {t.cardCreated(formatCreationDate(data.created_at, t.dateLocale))}
           </p>
-          {archived && (
-            <Badge variant="pill-amber" className="mt-2 px-2 py-0.5">
-              Archivée
-            </Badge>
-          )}
         </div>
-        <span
-          className="inline-flex items-center gap-1.5 text-xs text-[var(--github-text-secondary)] font-mono shrink-0"
-          aria-label={`${data.enrollment_count} élève${data.enrollment_count > 1 ? 's' : ''} inscrit${data.enrollment_count > 1 ? 's' : ''}`}
-        >
-          <Users size={12} aria-hidden="true" />
-          {data.enrollment_count}
-        </span>
+        <Badge variant={archived ? 'pill-amber' : 'pill-emerald'} className="shrink-0 px-2 py-0.5">
+          {archived ? t.cardStatusClosed : t.cardStatusOpen}
+        </Badge>
       </header>
 
+      <p className="inline-flex items-center gap-2 text-sm text-[var(--github-text-primary)]">
+        <Users size={16} className="text-emerald-400" aria-hidden="true" />
+        {t.cardStudents(data.enrollment_count)}
+      </p>
+
       {archived ? (
-        <p className="text-xs text-[var(--github-text-secondary)]">
-          Classe fermée : son code ne permet plus de la rejoindre. Les données restent consultables.
-        </p>
+        <p className="text-xs text-[var(--github-text-secondary)]">{t.cardClosedNote}</p>
       ) : (
-      <div className="px-3 py-2 rounded-md bg-[var(--github-bg)]/40 border border-dashed border-[var(--github-border-primary)]">
-        <p className="text-xs text-[var(--github-text-secondary)]/70 font-mono mb-1">
-          Code d&apos;invitation
-        </p>
-        <p
-          className="text-sm font-mono text-[var(--github-text-primary)] select-all break-all"
-          aria-label={`Code d'invitation : ${data.invitation_code}`}
-        >
-          {data.invitation_code}
-        </p>
-      </div>
+        <div className="px-3 py-3 rounded-md bg-[var(--github-bg)]/40 border border-dashed border-[var(--github-border-primary)]">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="min-w-0">
+              <p className="text-xs text-[var(--github-text-secondary)] font-mono mb-0.5">{t.cardCode}</p>
+              <p className="text-sm font-mono text-[var(--github-text-primary)] select-all break-all">
+                {data.invitation_code}
+              </p>
+            </div>
+            <Button
+              type="button"
+              variant={copyState === 'copied' ? 'emerald-soft' : 'ghost-gh'}
+              className="min-h-11 gap-2"
+              onClick={handleCopy}
+              aria-describedby={`class-${data.id}-name`}
+            >
+              {copyState === 'copied' ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+              {buttonLabel}
+            </Button>
+            <span role="status" className="sr-only">
+              {copyState === 'copied' ? t.cardCopied : copyState === 'error' ? t.cardCopyFailed : ''}
+            </span>
+          </div>
+          {data.enrollment_count === 0 && (
+            <p className="mt-2 text-xs text-[var(--github-text-secondary)]">{t.cardNobody}</p>
+          )}
+        </div>
       )}
 
-      <div className="flex flex-wrap gap-2">
+      <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1">
         <Button asChild variant="emerald-soft" className="min-h-11 gap-2">
-          <Link to={`/app/teacher/classes/${data.id}`} aria-label={`Voir et gérer la classe ${data.name}`}>
-            <BarChart3 size={14} aria-hidden="true" />
-            Voir et gérer la classe
+          <Link to={classPath} aria-label={t.cardOpenAria(data.name)} aria-describedby={`class-${data.id}-hint`}>
+            {t.cardOpen}
+            <ArrowRight size={14} aria-hidden="true" />
           </Link>
         </Button>
-        {!archived && (
-        <Button
-          type="button"
-          variant={copyState === 'copied' ? 'emerald-soft' : 'ghost-gh'}
-          className="min-h-11 gap-2"
-          onClick={handleCopy}
-          aria-live="polite"
-        >
-          {copyState === 'copied' ? (
-            <Check size={14} aria-hidden="true" />
-          ) : (
-            <Copy size={14} aria-hidden="true" />
-          )}
-          {buttonLabel}
-        </Button>
-        )}
+        <span id={`class-${data.id}-hint`} className="text-xs text-[var(--github-text-secondary)]">
+          {t.cardOpenHint}
+        </span>
       </div>
     </Card>
   );
