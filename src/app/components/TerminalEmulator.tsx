@@ -108,6 +108,8 @@ export interface CommandDetail {
 interface TerminalEmulatorProps {
   /** Called after each command. The lines it returns (exercise feedback) print after the command's output. */
   onCommand?: (command: string, state: TerminalState, detail: CommandDetail) => OutputLine[] | void;
+  /** Called with every non-empty command before it runs, `clear` included (onCommand skips those). */
+  onTyped?: (command: string) => void;
   welcomeMessage?: string[];
   className?: string;
   /** Learner's name, shown in the title bar only: the shell itself always runs as `user`. */
@@ -167,7 +169,7 @@ function useCoarsePointer(): boolean {
   return coarse;
 }
 
-export function TerminalEmulator({ onCommand, welcomeMessage, className = '', username, environment = 'linux', initialState, reserveKeyBarEnd = false }: TerminalEmulatorProps) {
+export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className = '', username, environment = 'linux', initialState, reserveKeyBarEnd = false }: TerminalEmulatorProps) {
   const [termState, setTermState] = useState<TerminalState>(initialState ?? createInitialState);
   const [lines, setLines] = useState<TerminalLine[]>(() => {
     const welcome = welcomeMessage ?? ENV_MOTD[environment];
@@ -229,6 +231,7 @@ export function TerminalEmulator({ onCommand, welcomeMessage, className = '', us
         return;
       }
 
+      onTyped?.(trimmed);
       const result = processCommand(activeState, trimmed, environment);
 
       if (result.clear) {
@@ -263,7 +266,7 @@ export function TerminalEmulator({ onCommand, welcomeMessage, className = '', us
       setInput('');
       setHistoryIndex(-1);
     },
-    [input, activeState, onCommand, environment]
+    [input, activeState, onCommand, onTyped, environment]
   );
 
   // Recall the previous command (history ↑). Shared by the keyboard handler
