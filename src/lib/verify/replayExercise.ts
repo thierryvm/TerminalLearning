@@ -6,7 +6,8 @@
  * signed-in user can write `progress` rows through the API. This module is the
  * building block that lets the server check instead. It mirrors one lesson
  * terminal session of LessonPage + TerminalEmulator: createInitialState, then
- * the exercise's `setup`, the learner's username on the state; each command
+ * the exercise's `setup` (the shell runs as the lesson account `user`, as on
+ * the page since the learner's name moved to the title bar); each command
  * sanitised and trimmed like the terminal input, empty lines skipped, run by
  * the real engine (processCommand); a command that clears the screen is not
  * judged; the others are judged without their comment (stripComment), by
@@ -95,16 +96,12 @@ export function replayExercise(
   exercise: Exercise,
   env: EnvId,
   commands: readonly string[],
-  options: { username?: string } = {},
 ): ReplayResult {
   const invalid = checkInput(env, commands);
   if (invalid) return invalid;
 
   let state: TerminalState = createInitialState();
   if (exercise.setup) state = exercise.setup.apply(state, env);
-  // TerminalEmulator puts the signed-in learner's name on the state (toUnixUsername):
-  // `whoami`, `chown me:me` and the owner of copied files depend on it.
-  if (options.username) state = { ...state, user: options.username };
   let step = 0;
   let completedAt = -1;
 
@@ -150,11 +147,9 @@ export function replayLesson(input: {
   lessonKey: string;
   env: EnvId;
   commands: readonly string[];
-  /** The learner's terminal username (toUnixUsername of the signed-in user). */
-  username?: string;
 }): ReplayResult {
   if (typeof input.lessonKey !== 'string') return fail('unknown-lesson');
   const exercise = findExercise(input.lessonKey);
   if (typeof exercise === 'string') return fail(exercise);
-  return replayExercise(exercise, input.env, input.commands, { username: input.username });
+  return replayExercise(exercise, input.env, input.commands);
 }

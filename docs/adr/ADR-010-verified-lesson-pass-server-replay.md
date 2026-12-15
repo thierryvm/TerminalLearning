@@ -41,7 +41,7 @@ Le serveur rejoue l'exercice à partir des commandes que l'élève a tapées. Il
 
 ## Limites connues
 
-- **Bogue trouvé par le rejeu** : pour un élève connecté, le terminal porte son nom (`alice`), mais les fichiers des leçons appartiennent toujours à `user`. Sur Linux et macOS, `chmod +x projets/script.sh` est alors refusé (« Operation not permitted »), et `sudo chown user …` échoue (« invalid user »). Les leçons chmod, chown et security-permissions sont touchées. Ce bogue de la page est corrigé à part. Le test du rejeu le fige, et basculera avec le correctif.
+- **Bogue trouvé par le rejeu** : pour un élève connecté, le terminal porte son nom (`alice`), mais les fichiers des leçons appartiennent toujours à `user`. Sur Linux et macOS, `chmod +x projets/script.sh` est alors refusé (« Operation not permitted »), et `sudo chown user …` échoue (« invalid user »). Les leçons chmod, chown et security-permissions sont touchées. Corrigé le 15/12/2026 : le shell tourne toujours sous le compte de leçon `user`, le nom de l'élève ne s'affiche plus que dans la barre de titre du terminal. Le rejeu n'a donc plus d'option de nom d'utilisateur.
 
 - **Hashs Git** : ils dépendent de l'horloge et du hasard. Une commande qui tape un hash vu à l'écran (`git checkout 3f2a1b9`) désigne un autre commit au rejeu. Aucune leçon n'en a besoin (`HEAD~1` et les noms de branche suffisent). Une telle réussite reste « déclarée », jamais « vérifiée ».
 - **Ce que le rejeu prouve** : quelqu'un a tapé, depuis ce compte, une suite de commandes qui réussit l'exercice. Il ne prouve pas que c'est l'élève qui a réfléchi. Une solution recopiée passe. Pour l'évaluation, l'épreuve sans indice sur des données aléatoires (fil des parcours métier) complétera ce rejeu.
