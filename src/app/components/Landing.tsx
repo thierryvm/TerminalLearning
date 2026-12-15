@@ -1,4 +1,4 @@
-import { useState, useEffect, Suspense } from 'react';
+import { useState, useEffect, Suspense, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { lazyWithRetry } from '../lib/lazyWithRetry';
 import { FadeIn } from './landing/FadeIn';
@@ -6,6 +6,7 @@ import {
   Terminal, ChevronRight, Github, BookOpen,
   CheckCircle2, Zap, Clock, Star, Heart,
   Compass, Monitor, LogIn, Share2, Check, Download, ArrowUp, GraduationCap,
+  ArrowRight,
 } from 'lucide-react';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import { useLandingAlternates } from '../hooks/useLandingAlternates';
@@ -27,24 +28,41 @@ const PWAInstallModal = lazyWithRetry(() => import('./PWAInstallModal').then((m)
 // The motion tour sits below the fold: its code and CSS load after the hero.
 const Showreel = lazyWithRetry(() => import('./landing/Showreel').then((m) => ({ default: m.Showreel })));
 import { useEnvironment, ENV_META, type SelectedEnvironment } from '../context/EnvironmentContext';
+import { EnvIcon } from './EnvIcon';
 import { TOTAL_LESSONS, TOTAL_COMMANDS, SUPPORTERS, MODULE_ICONS } from '../data/landingContent';
 import { LocaleProvider, type Locale } from '../i18n/locale';
 import { localizePath } from '../i18n/paths';
 import { localizeCareerPath } from '../i18n/careerPaths';
 import { useCareerPath } from '../lib/careerPathChoice';
-
-const careerLinkClass =
-  'inline-flex items-center min-h-11 text-emerald-400 hover:text-emerald-300 underline underline-offset-2 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--github-bg)]';
-import { LANDING_COPY, getLandingContent } from '../i18n/landing';
+import { LANDING_COPY, getLandingContent, getCareerPaths } from '../i18n/landing';
 import { usePageSEO } from '../hooks/useLessonSEO';
 import { PAGE_SEO } from '../data/pageSeo';
 
-// ── Environment icon helper ──────────────────────────────────────────────────
+const ENVIRONMENTS: SelectedEnvironment[] = ['linux', 'macos', 'windows'];
 
-function EnvIcon({ envId, size = 14 }: { envId: SelectedEnvironment; size?: number }) {
-  if (envId === 'linux') return <Terminal size={size} aria-hidden="true" />;
-  if (envId === 'macos') return <span className="text-sm leading-none select-none" aria-hidden="true"></span>;
-  return <span className="text-xs leading-none select-none" aria-hidden="true">⊞</span>;
+/** Shared look of the links inside running text. */
+const TEXT_LINK = 'text-emerald-400 hover:text-emerald-300 underline underline-offset-2 decoration-emerald-400/40 hover:decoration-emerald-300 transition-colors rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--github-bg)]';
+
+/** Every section opens the same way: a small label, the title, one sentence. */
+function SectionHeading({ eyebrow, title, id, align = 'center', children }: {
+  eyebrow: string;
+  title: ReactNode;
+  id?: string;
+  align?: 'center' | 'left';
+  children?: ReactNode;
+}) {
+  const centered = align === 'center';
+  return (
+    <div className={centered ? 'text-center mb-10 md:mb-12' : 'mb-8'}>
+      <p className="text-xs font-mono uppercase tracking-widest text-emerald-400 mb-3">{eyebrow}</p>
+      <h2 id={id} className="tl-display text-3xl md:text-4xl font-bold leading-tight mb-3">{title}</h2>
+      {children && (
+        <p className={`text-[var(--github-text-secondary)] text-base md:text-lg leading-relaxed text-pretty ${centered ? 'max-w-2xl mx-auto' : 'max-w-xl'}`}>
+          {children}
+        </p>
+      )}
+    </div>
+  );
 }
 
 // ── Component ────────────────────────────────────────────────────────────────
@@ -128,10 +146,15 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
     }
   };
 
+  const envMeta = ENV_META[selectedEnv];
+  const envIndex = ENVIRONMENTS.indexOf(selectedEnv);
+  const moduleCount = MODULE_PREVIEWS.length;
+  const careerPaths = getCareerPaths(locale);
+
   return (
     <LocaleProvider locale={locale}>
     {locale === 'en' && <EnglishHead />}
-    <div lang={locale} className="min-h-dvh bg-[var(--github-bg)] text-[var(--github-text-primary)]" style={{ fontFamily: 'Inter, sans-serif' }}>
+    <div lang={locale} className="min-h-dvh bg-[var(--github-bg)] text-[var(--github-text-primary)]">
       {/* Mount LoginModal only after the user opens it — keeps the lazy
           chunk out of the landing critical path (THI-118). */}
       {loginOpen && (
@@ -147,18 +170,24 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
           (Add to Home Screen; --inset-top in theme.css). On Safari classic
           mobile and on desktop, it resolves to 0 → max(1rem, 0) = 1rem
           (= py-4 baseline, no regression).
-          Pattern matches the footer (line 593) `pb-[max(2rem,env(...))]`.
           Layout.tsx already handles its own mobile top bar via the flex-1
           wrapper safe-area paddings (mini-PR 7/9), but Landing does NOT
-          use Layout — it has its own nav, hence this dedicated fix. */}
-      <nav className="border-b border-[var(--github-border-primary)]/50 px-4 sm:px-6 pb-4 pt-[max(1rem,var(--inset-top))] flex items-center justify-between max-w-6xl mx-auto">
+          use Layout — it has its own nav, hence this dedicated fix.
+          The bar scrolls away with the page: `overflow-x: hidden` on both html and
+          body (theme.css, THI-149 guard) makes body the scroll container of any
+          `position: sticky`, so a sticky bar would never stick here. */}
+      <header className="border-b border-[var(--github-border-secondary)]">
+      <nav className="px-4 sm:px-6 pb-4 md:pb-3 pt-[max(1rem,var(--inset-top))] md:pt-[max(0.75rem,var(--inset-top))] flex items-center justify-between max-w-6xl mx-auto">
         <div className="flex items-center gap-2 shrink-0">
           <div className="p-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
             <Terminal size={18} className="text-emerald-400" aria-hidden="true" />
           </div>
-          <span className="font-mono text-[var(--github-text-primary)] text-sm hidden sm:block whitespace-nowrap">Terminal Learning</span>
+          <span className="font-mono text-[var(--github-text-heading)] text-sm hidden sm:block whitespace-nowrap">Terminal Learning</span>
         </div>
         <div className="flex items-center gap-2 sm:gap-3">
+          <Button asChild variant="nav-link" size="link-inline" className="hidden md:inline-flex text-sm mr-2">
+            <Link to={localizePath('/parcours', locale)}>{t.nav.paths}</Link>
+          </Button>
           {/* Sourcery #248 fixup: use TL design system variant (tl-icon-ghost + icon-lg = 44×44 built-in) via asChild, NOT shadcn ghost+icon which uses default ring-ring/50 tokens incompatible with TL emerald focus rings. Negative margin preserves visual spacing unchanged. */}
           <Button
             asChild
@@ -175,7 +204,7 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
               <Github size={18} aria-hidden="true" />
             </a>
           </Button>
-          <Button asChild variant="nav-link" size="link-inline" className="text-sm font-mono min-h-11 min-w-11 justify-center sm:min-h-0 sm:min-w-0 sm:h-auto">
+          <Button asChild variant="nav-link" size="link-inline" className="text-sm font-mono font-normal min-h-11 min-w-11 justify-center sm:min-h-8 sm:min-w-8 sm:h-auto">
             <Link to={t.nav.switchTo.to} hrefLang={t.nav.switchTo.lang} lang={t.nav.switchTo.lang} aria-label={t.nav.switchTo.aria}>
               {t.nav.switchTo.label}
             </Link>
@@ -190,7 +219,7 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
               size="link-inline"
               onClick={() => setLoginOpen(true)}
               aria-label={t.nav.login}
-              className="gap-1.5 text-sm font-mono min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 sm:h-auto"
+              className="gap-1.5 text-sm font-mono font-normal min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 sm:h-auto"
             >
               <LogIn size={18} className="sm:hidden" aria-hidden="true" />
               <span className="hidden sm:inline">{t.nav.login}</span>
@@ -200,99 +229,141 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
             variant="emerald-nav"
             size="nav-pill"
             onClick={() => navigate('/app')}
-            className="gap-1 sm:gap-1.5 shrink-0"
+            className="group gap-1 sm:gap-1.5 shrink-0"
           >
-            {t.nav.start} <ChevronRight size={14} aria-hidden="true" />
+            {t.nav.start} <ChevronRight size={14} className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
           </Button>
         </div>
       </nav>
+      </header>
 
       <main>
       {/* ── HERO ────────────────────────────────────────────────── */}
-      <section className="relative max-w-6xl mx-auto px-6 pt-20 pb-16 text-center">
-        {/* Glow background */}
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-none" aria-hidden="true">
-          <div className="w-[300px] h-[300px] sm:w-[500px] sm:h-[400px] md:w-[700px] md:h-[500px] bg-emerald-500/8 rounded-full blur-3xl" />
-        </div>
+      <section className="relative max-w-6xl mx-auto px-6 pt-14 md:pt-20 pb-16 text-center">
+        {/* One soft light behind the title. No pattern, nothing that moves. */}
+        <div className="hero-glow absolute inset-0 pointer-events-none" aria-hidden="true" />
 
         {/* Hero content — no JS animation so the h1 (LCP element) is visible on first paint */}
-        <div>
+        <div className="relative">
           <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 text-xs font-mono mb-6">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true" />
             {t.hero.badge}
           </span>
 
-          <h1 className="text-4xl md:text-6xl font-bold text-[var(--github-text-primary)] leading-tight mb-4">
+          <h1 className="tl-display text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold leading-[1.08] mb-5">
             {t.hero.titleStart}{' '}
-            <span className="text-emerald-400">{t.hero.titleAccent}</span>
+            <span className="text-emerald-400 whitespace-nowrap">
+              {t.hero.titleAccent}
+              <span className="tl-caret" aria-hidden="true" />
+            </span>
           </h1>
 
-          <p className="text-[var(--github-text-secondary)] text-lg md:text-xl max-w-2xl mx-auto mb-6 leading-relaxed">
+          <p className="text-[var(--github-text-secondary)] text-lg md:text-xl max-w-2xl mx-auto mb-8 leading-relaxed text-balance">
             {t.hero.lead(TOTAL_LESSONS, TOTAL_COMMANDS)}
           </p>
 
+          {/* CTAs — right under the promise, so the way in is on the first screen, phone included */}
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 mb-12 md:mb-14">
+            <Button
+              variant="emerald"
+              size="cta-hero"
+              onClick={() => navigate('/app')}
+              aria-label={t.hero.ctaAria}
+              className="group px-5 sm:px-8 shadow-lg shadow-emerald-500/20"
+            >
+              {/* Under 360 px the label alone fills the button: the two icons would be pushed against its edges. */}
+              <Terminal size={18} className="max-[359px]:hidden" aria-hidden="true" />
+              {t.hero.cta}
+              <ChevronRight size={16} className="max-[359px]:hidden transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+            </Button>
+            <Button asChild variant="ghost-gh" size="cta-hero" className="px-5 sm:px-8 font-medium">
+              <Link to={localizePath('/parcours', locale)}>
+                <Compass size={17} aria-hidden="true" />
+                {t.hero.careerCta}
+              </Link>
+            </Button>
+          </div>
+
           {/* ── Environment selector ─────────────────────────────── */}
-          <div className="mb-8">
+          <div className="mb-10">
             <p className="text-[var(--github-text-secondary)] text-xs font-mono mb-3 uppercase tracking-widest">
               {t.hero.envTitle}
             </p>
-            <div className="flex justify-center">
-            <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 p-1 rounded-xl bg-[var(--github-border-secondary)] border border-[var(--github-border-primary)]">
-              {(['linux', 'macos', 'windows'] as SelectedEnvironment[]).map((envId) => {
-                const meta = ENV_META[envId];
-                const active = selectedEnv === envId;
-                return (
-                  <button
-                    key={envId}
-                    type="button"
-                    onClick={() => setEnvironment(envId)}
-                    className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 min-h-11 rounded-lg text-xs sm:text-sm font-medium transition-all duration-200 min-w-[75px] sm:min-w-[100px] justify-center focus:outline-none focus:border-emerald-500/40 focus-visible:ring-2 focus-visible:ring-emerald-500/60 ${
-                      active
-                        ? `${meta.bgColor} ${meta.color} ${meta.borderColor} border`
-                        : 'text-[var(--github-text-secondary)] hover:text-[var(--github-text-primary)] hover:bg-[#21262d] border border-transparent'
-                    }`}
-                    aria-pressed={active}
-                  >
-                    <EnvIcon envId={envId} size={14} />
-                    {meta.label}
-                  </button>
-                );
-              })}
-              {/* WSL — future only — min-h-11 pour alignement visuel avec les 3 buttons interactifs (THI-211) */}
+            <div className="flex justify-center mb-6">
+            <div className="tl-card inline-flex items-center gap-1 p-1 rounded-xl">
+              <div className="relative grid grid-cols-3">
+                {/* The highlight slides from one system to the next and takes its colour. */}
+                <span
+                  aria-hidden="true"
+                  className={`absolute inset-y-0 left-0 w-1/3 rounded-lg border transition-[transform,background-color,border-color] duration-300 ease-out ${envMeta.bgColor} ${envMeta.borderColor}`}
+                  style={{ transform: `translateX(${envIndex * 100}%)` }}
+                />
+                {ENVIRONMENTS.map((envId) => {
+                  const meta = ENV_META[envId];
+                  const active = selectedEnv === envId;
+                  return (
+                    <button
+                      key={envId}
+                      type="button"
+                      onClick={() => setEnvironment(envId)}
+                      className={`relative flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 min-h-11 min-w-[92px] sm:min-w-[116px] rounded-lg text-xs sm:text-sm font-medium transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 ${
+                        active
+                          ? meta.color
+                          : 'text-[var(--github-text-secondary)] hover:text-[var(--github-text-primary)]'
+                      }`}
+                      aria-pressed={active}
+                    >
+                      <EnvIcon envId={envId} size={14} />
+                      {meta.label}
+                    </button>
+                  );
+                })}
+              </div>
+              {/* WSL — future only. Hidden on phones, where the three live systems take the full row. */}
               <span
-                className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 min-h-11 rounded-lg text-xs sm:text-sm text-[#484f58] cursor-not-allowed border border-transparent"
+                className="hidden sm:flex items-center gap-2 px-4 py-2 min-h-11 rounded-lg text-sm text-[var(--github-subtle)] cursor-not-allowed"
                 title={t.hero.wslTitle}
                 aria-disabled="true"
               >
                 <Monitor size={14} aria-hidden="true" />
                 WSL
-                <span className="text-xs font-mono bg-[#21262d] px-1.5 py-0.5 rounded text-[var(--github-text-secondary)] hidden sm:inline">{t.hero.soon}</span>
+                <span className="text-xs font-mono bg-[var(--github-border-secondary)] px-1.5 py-0.5 rounded text-[var(--github-text-secondary)]">{t.hero.soon}</span>
               </span>
             </div>
             </div>
 
+            {/* Terminal preview — the product itself, in the chosen system */}
+            <TerminalPreview />
+
             {/* ── 3 levels per environment ──────────────────────── */}
             <div
               key={selectedEnv}
-              className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3 text-left max-w-3xl mx-auto animate-fade-in-up"
+              className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-4 text-left max-w-5xl mx-auto animate-fade-in-up"
             >
               {ENV_LEVELS[selectedEnv].map((lvl) => (
-                <div
-                  key={lvl.level}
-                  className={`${lvl.bg} border ${lvl.border} rounded-xl p-4`}
-                >
-                  <div className="flex items-center gap-2 mb-2">
-                    <span className={`text-xs font-mono px-2 py-0.5 rounded-full border ${lvl.border} ${lvl.color} bg-black/20`}>
+                <div key={lvl.level} className="tl-card rounded-xl p-5">
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-xs font-mono text-[var(--github-text-secondary)]">
                       {t.hero.level(lvl.level)}
                     </span>
+                    {/* Three bars, as many lit as the level: one colour says "further", not "something else". */}
+                    <span className="flex items-end gap-[3px]" aria-hidden="true">
+                      {[1, 2, 3].map((bar) => (
+                        <span
+                          key={bar}
+                          className={`w-1 rounded-[1px] ${bar <= lvl.level ? 'bg-emerald-400' : 'bg-[var(--github-border-primary)]'}`}
+                          style={{ height: 3 + bar * 3 }}
+                        />
+                      ))}
+                    </span>
                   </div>
-                  <div className={`text-sm font-semibold ${lvl.color} mb-1`}>{lvl.label}</div>
-                  <div className="text-[var(--github-text-secondary)] text-xs mb-3 leading-relaxed">{lvl.description}</div>
-                  <div className="flex flex-wrap gap-1">
+                  <div className="text-base font-semibold text-[var(--github-text-heading)] mb-1.5">{lvl.label}</div>
+                  <div className="text-[var(--github-text-secondary)] text-sm mb-4 leading-relaxed">{lvl.description}</div>
+                  <div className="flex flex-wrap gap-1.5">
                     {lvl.commands.map((cmd) => (
                       <code
                         key={cmd}
-                        className="text-xs font-mono px-1.5 py-0.5 rounded bg-black/30 text-[var(--github-text-primary)] border border-[var(--github-border-primary)]"
+                        className="text-xs font-mono px-1.5 py-0.5 rounded bg-[var(--github-bg)] text-[var(--github-text-primary)] border border-[var(--github-border-secondary)]"
                       >
                         {cmd}
                       </code>
@@ -303,28 +374,8 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
             </div>
           </div>
 
-          {/* Terminal preview — proof before CTA */}
-          <div className="mb-10">
-            <TerminalPreview />
-          </div>
-
-          {/* CTAs */}
-          <div className="flex flex-col items-stretch sm:items-center gap-3 sm:gap-4">
-            {/* Primary CTA */}
-            <Button
-              variant="emerald"
-              size="cta-hero"
-              onClick={() => navigate('/app')}
-              aria-label={t.hero.ctaAria}
-              className="shadow-lg shadow-emerald-500/20 sm:self-center"
-            >
-              <Terminal size={18} aria-hidden="true" />
-              {t.hero.cta}
-              <ChevronRight size={16} aria-hidden="true" />
-            </Button>
-
-            {/* Secondary CTAs */}
-            <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 items-stretch sm:items-center sm:justify-center">
+          {/* Secondary actions */}
+          <div className="flex flex-wrap gap-2 sm:gap-3 items-center justify-center [&>button]:min-h-11 [&>button]:px-4 sm:[&>button]:px-6">
             <Button
               variant="ghost-gh"
               size="cta-pill"
@@ -364,7 +415,6 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
                 {t.hero.install}
               </Button>
             )}
-            </div>
           </div>
         </div>
       </section>
@@ -375,9 +425,24 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
         </Suspense>
       )}
 
-      {/* ── TRUST BADGES ────────────────────────────────────────── */}
-      <section className="max-w-6xl mx-auto px-6 py-8">
-        <div className="flex flex-wrap gap-3 justify-center">
+      {/* ── STATS + TRUST ───────────────────────────────────────── */}
+      <section className="max-w-6xl mx-auto px-6 py-10">
+        {/* One band, four figures: the hairlines are the gaps of the grid. The figures are set in
+            Inter, and the two mono links of the nav in the regular weight, so the page asks for
+            one weight of the mono font instead of three. */}
+        <FadeIn>
+          {/* The rounded clip sits on a child: WebKit can mis-clip the corners of an element it is animating. */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-px rounded-2xl overflow-hidden border border-[var(--github-border-secondary)] bg-[var(--github-border-secondary)]">
+            {STATS.map((stat) => (
+              <div key={stat.label} className="flex flex-col items-center gap-1 px-4 py-6 md:py-7 bg-[var(--github-bg-tertiary)]">
+                <span className="text-3xl md:text-4xl font-semibold tracking-tight tabular-nums text-[var(--github-text-heading)]">{stat.value}</span>
+                <span className="text-[var(--github-text-secondary)] text-sm">{stat.label}</span>
+              </div>
+            ))}
+          </div>
+        </FadeIn>
+
+        <div className="mt-6 flex flex-wrap gap-2.5 justify-center">
           {TRUST_BADGES.map((badge, i) => {
             const Icon = badge.icon;
             const pill = (
@@ -408,36 +473,16 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
         </div>
       </section>
 
-      {/* ── STATS BAR ───────────────────────────────────────────── */}
-      <section className="max-w-6xl mx-auto px-6 py-6 border-t border-[var(--github-border-primary)]/50">
-        <FadeIn className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {STATS.map((stat) => {
-            const Icon = stat.icon;
-            return (
-              <div key={stat.label} className="flex flex-col items-center gap-1 p-4 rounded-xl border border-[var(--github-border-primary)] bg-[var(--github-border-secondary)]">
-                <Icon size={16} className="text-emerald-400 mb-1" aria-hidden="true" />
-                <span className="text-2xl font-bold text-[var(--github-text-primary)] font-mono">{stat.value}</span>
-                <span className="text-[var(--github-text-secondary)] text-xs">{stat.label}</span>
-              </div>
-            );
-          })}
-        </FadeIn>
-      </section>
-
       {/* ── SHOWREEL ────────────────────────────────────────────── */}
       <section
         id="apercu"
         aria-labelledby="apercu-title"
-        className="max-w-6xl mx-auto px-6 py-16 border-t border-[var(--github-border-primary)]/50"
+        className="max-w-6xl mx-auto px-6 py-16 md:py-20"
       >
         <FadeIn direction="none">
-          <p className="text-center text-xs font-mono uppercase tracking-widest text-emerald-400 mb-2">{t.showreel.eyebrow}</p>
-          <h2 id="apercu-title" className="text-2xl md:text-3xl font-bold text-center text-[var(--github-text-primary)] mb-2">
-            {t.showreel.title}
-          </h2>
-          <p className="text-[var(--github-text-secondary)] text-center mb-10 max-w-2xl mx-auto">
+          <SectionHeading eyebrow={t.showreel.eyebrow} title={t.showreel.title} id="apercu-title">
             {t.showreel.lead}
-          </p>
+          </SectionHeading>
         </FadeIn>
         {/* Same height as the stage, so nothing below moves when it loads. */}
         <Suspense fallback={<div className="h-[40rem] sm:h-[33rem] lg:h-[26.25rem]" aria-hidden="true" />}>
@@ -446,45 +491,52 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
       </section>
 
       {/* ── MODULE PREVIEW ──────────────────────────────────────── */}
-      <section className="max-w-6xl mx-auto px-6 py-16 border-t border-[var(--github-border-primary)]/50">
+      <section className="max-w-6xl mx-auto px-6 py-16 md:py-20">
         <FadeIn direction="none">
-          <h2 className="text-2xl font-bold text-center text-[var(--github-text-primary)] mb-2">
-            {t.modules.title(MODULE_PREVIEWS.length)}
-          </h2>
-          <p className="text-[var(--github-text-secondary)] text-center mb-10">
+          <SectionHeading eyebrow={t.modules.eyebrow} title={t.modules.title(moduleCount)}>
             {t.modules.lead}
-          </p>
+          </SectionHeading>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
             {MODULE_PREVIEWS.map((mod, i) => {
               const Icon = MODULE_ICONS[mod.iconName] ?? BookOpen;
               const levelBadge = LEVEL_BADGE[mod.level ?? 1] ?? LEVEL_BADGE[1];
+              // The last card widens to close the row, whatever the number of modules.
+              const isLast = i === moduleCount - 1;
+              const closeRow = isLast
+                ? `${moduleCount % 2 === 1 ? 'sm:col-span-2' : ''} ${
+                    moduleCount % 3 === 2 ? 'lg:col-span-2' : moduleCount % 3 === 1 ? 'lg:col-span-3' : 'lg:col-span-1'
+                  }`
+                : '';
               return (
-                <FadeIn key={mod.id} delay={i * 60}>
+                <FadeIn key={mod.id} delay={i * 50} className={closeRow}>
                   <Link
                     to={`/app/learn/${mod.id}/${mod.firstLessonId}`}
                     aria-label={t.modules.cardAria(mod.title, mod.description)}
-                    className="block h-full p-5 rounded-xl border border-[var(--github-border-primary)] bg-[var(--github-border-secondary)] backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(0,0,0,0.4)] focus:outline-none focus:border-emerald-500/40 focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+                    className="tl-card tl-card-link group block h-full rounded-xl p-4 sm:p-5 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
                   >
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="flex items-center gap-3">
-                        <div className="p-2 rounded-lg bg-[var(--github-bg)]/80 border border-[var(--github-border-primary)]">
-                          <Icon size={16} style={{ color: mod.color }} aria-hidden="true" />
-                        </div>
-                        <span className="text-[var(--github-text-secondary)] text-xs font-mono">{t.modules.number(i + 1)}</span>
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 rounded-lg bg-[var(--github-bg)] border border-[var(--github-border-secondary)] shrink-0">
+                        <Icon size={16} style={{ color: mod.color }} aria-hidden="true" />
                       </div>
-                      <span
-                        className={`text-xs px-2 py-0.5 rounded-full border font-mono ${levelBadge.text} ${levelBadge.border} ${levelBadge.bg}`}
-                      >
-                        {levelBadge.label}
-                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[var(--github-text-secondary)] text-xs font-mono mb-0.5">
+                          {t.modules.number(i + 1)} · {levelBadge.label}
+                        </p>
+                        <h3 className="text-[var(--github-text-heading)] font-semibold text-base leading-snug">{mod.title}</h3>
+                      </div>
+                      <ArrowRight
+                        size={16}
+                        className="shrink-0 text-[var(--github-text-tertiary)] transition-all duration-200 group-hover:text-emerald-400 group-hover:translate-x-0.5"
+                        aria-hidden="true"
+                      />
                     </div>
-                    <h3 className="text-[var(--github-text-primary)] font-semibold text-sm mb-1">{mod.title}</h3>
-                    <p className="text-[var(--github-text-secondary)] text-xs leading-relaxed">{mod.description}</p>
-                    <div className="mt-3 flex items-center gap-1.5">
-                      <CheckCircle2 size={11} className="text-emerald-400" aria-hidden="true" />
-                      <span className="text-emerald-400 text-xs">{t.modules.lessons(mod.lessonCount)}</span>
-                    </div>
+                    {/* On a phone the description stays in the link's name only: eleven full cards made the page endless. */}
+                    <p className="hidden sm:block mt-3 text-[var(--github-text-secondary)] text-sm leading-relaxed">{mod.description}</p>
+                    <p className="mt-1.5 sm:mt-3 pl-[2.875rem] sm:pl-0 flex items-center gap-1.5 text-emerald-400 text-xs">
+                      <CheckCircle2 size={11} className="hidden sm:block" aria-hidden="true" />
+                      {t.modules.lessons(mod.lessonCount)}
+                    </p>
                   </Link>
                 </FadeIn>
               );
@@ -492,50 +544,84 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
           </div>
 
           <p className="mt-8 text-center text-[var(--github-text-secondary)] text-sm">
-            {t.modules.included(MODULE_PREVIEWS.length)}
+            {t.modules.included(moduleCount)}
           </p>
-          {followedPath ? (
-            <p className="mt-2 text-center text-sm text-[var(--github-text-secondary)]">
-              {t.modules.careerFollowing}{' '}
-              <Link to={localizePath(`/parcours/${followedPath.slug}`, locale)} className={careerLinkClass}>
-                {localizeCareerPath(followedPath, locale).title}
-              </Link>
-              {' · '}
-              <Link to={localizePath('/parcours', locale)} className={careerLinkClass}>
-                {t.modules.careerOthers}
-              </Link>
-            </p>
-          ) : (
-            <p className="mt-2 text-center text-sm">
-              <Link to={localizePath('/parcours', locale)} className={careerLinkClass}>
-                {t.modules.careerLink}
-              </Link>
-            </p>
-          )}
         </FadeIn>
       </section>
 
+      {/* ── CAREER PATHS ────────────────────────────────────────── */}
+      <section
+        id="parcours"
+        aria-labelledby="parcours-title"
+        className="border-y border-[var(--github-border-secondary)] bg-[var(--github-bg-secondary)]"
+      >
+        <div className="max-w-6xl mx-auto px-6 py-16 md:py-20 grid grid-cols-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-8 lg:gap-16 items-start">
+          <FadeIn direction="none">
+            <SectionHeading eyebrow={t.careers.eyebrow} title={t.careers.title} id="parcours-title" align="left">
+              {t.careers.lead}
+            </SectionHeading>
+            {followedPath ? (
+              <p className="text-sm text-[var(--github-text-secondary)]">
+                {t.modules.careerFollowing}{' '}
+                <Link to={localizePath(`/parcours/${followedPath.slug}`, locale)} className={`inline-flex items-center min-h-11 font-medium ${TEXT_LINK}`}>
+                  {localizeCareerPath(followedPath, locale).title}
+                </Link>
+                {' · '}
+                <Link to={localizePath('/parcours', locale)} className={`inline-flex items-center min-h-11 ${TEXT_LINK}`}>
+                  {t.modules.careerOthers}
+                </Link>
+              </p>
+            ) : (
+              <Link to={localizePath('/parcours', locale)} className={`inline-flex items-center gap-1.5 min-h-11 text-sm font-medium ${TEXT_LINK}`}>
+                {t.modules.careerLink}
+                <ArrowRight size={14} aria-hidden="true" />
+              </Link>
+            )}
+          </FadeIn>
+
+          <FadeIn>
+            <ul className="tl-card rounded-2xl divide-y divide-[var(--github-border-secondary)] overflow-hidden">
+              {careerPaths.map((path) => (
+                <li key={path.slug}>
+                  <Link
+                    to={localizePath(`/parcours/${path.slug}`, locale)}
+                    className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-[var(--github-bg-tertiary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-500/60"
+                  >
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[var(--github-text-heading)] font-medium">{path.title}</span>
+                      <span className="block text-[var(--github-text-secondary)] text-sm leading-relaxed">{path.audience}</span>
+                    </span>
+                    <ArrowRight
+                      size={16}
+                      className="shrink-0 text-[var(--github-text-tertiary)] transition-all duration-200 group-hover:text-emerald-400 group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </FadeIn>
+        </div>
+      </section>
+
       {/* ── FEATURES ────────────────────────────────────────────── */}
-      <section className="max-w-6xl mx-auto px-6 py-16 border-t border-[var(--github-border-primary)]/50">
+      <section className="max-w-6xl mx-auto px-6 py-16 md:py-20">
         <FadeIn direction="none">
-          <h2 className="text-2xl font-bold text-center text-[var(--github-text-primary)] mb-2">{t.features.title}</h2>
-          <p className="text-[var(--github-text-secondary)] text-center mb-10">{t.features.lead}</p>
+          <SectionHeading eyebrow={t.features.eyebrow} title={t.features.title}>
+            {t.features.lead}
+          </SectionHeading>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {FEATURES.map((f, i) => {
               const Icon = f.icon;
               return (
-                <FadeIn
-                  key={f.title}
-                  delay={i * 80}
-                  className={`p-5 rounded-xl border ${f.border} ${f.bg} backdrop-blur-sm`}
-                >
+                <FadeIn key={f.title} delay={i * 80} className="tl-card rounded-xl p-5 sm:p-6">
                   <div className="flex items-start gap-4">
-                    <div className={`p-2 rounded-lg bg-[var(--github-bg)]/60 border ${f.border}`}>
-                      <Icon size={18} className={f.color} aria-hidden="true" />
+                    <div className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20 shrink-0">
+                      <Icon size={18} className="text-emerald-400" aria-hidden="true" />
                     </div>
                     <div>
-                      <h3 className="text-[var(--github-text-primary)] font-medium mb-1">{f.title}</h3>
+                      <h3 className="text-[var(--github-text-heading)] font-semibold text-base mb-1">{f.title}</h3>
                       <p className="text-[var(--github-text-secondary)] text-sm leading-relaxed">{f.description}</p>
                     </div>
                   </div>
@@ -550,34 +636,39 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
       <section
         id="enseignants"
         aria-labelledby="enseignants-title"
-        className="max-w-6xl mx-auto px-6 py-16 border-t border-[var(--github-border-primary)]/50"
+        className="max-w-6xl mx-auto px-6 pb-16 md:pb-20"
       >
         <FadeIn direction="none">
-          <div className="p-6 md:p-8 rounded-xl border border-blue-500/20 bg-blue-500/5">
-            <div className="flex items-center gap-2 mb-3 text-blue-400 text-sm font-semibold">
-              <GraduationCap size={16} aria-hidden="true" />
+          <div className="tl-card rounded-2xl p-6 md:p-10">
+            <div className="flex items-center gap-2 mb-3 text-emerald-400 text-xs font-mono uppercase tracking-widest">
+              <GraduationCap size={15} aria-hidden="true" />
               {t.teachers.eyebrow}
             </div>
-            <h2 id="enseignants-title" className="text-2xl font-bold text-[var(--github-text-primary)] mb-2">
+            <h2 id="enseignants-title" className="tl-display text-2xl md:text-3xl font-bold leading-tight mb-3">
               {t.teachers.title}
             </h2>
-            <p className="text-[var(--github-text-secondary)] mb-6 max-w-2xl">
+            <p className="text-[var(--github-text-secondary)] mb-8 max-w-2xl text-base md:text-lg leading-relaxed">
               {t.teachers.lead}
             </p>
-            <ul className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+            <ul className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
               {FOR_TEACHERS.map((item) => (
                 <li key={item.title} className="flex gap-3">
-                  <CheckCircle2 size={16} className="text-blue-400 mt-0.5 shrink-0" aria-hidden="true" />
+                  {/* A tick only for what a class can use today; what is coming gets a clock. */}
+                  {item.soon ? (
+                    <Clock size={16} className="text-[var(--github-text-secondary)] mt-0.5 shrink-0" aria-hidden="true" />
+                  ) : (
+                    <CheckCircle2 size={16} className="text-emerald-400 mt-0.5 shrink-0" aria-hidden="true" />
+                  )}
                   <div>
-                    <h3 className="text-[var(--github-text-primary)] font-medium text-sm mb-1">{item.title}</h3>
+                    <h3 className="text-[var(--github-text-heading)] font-medium text-sm mb-1">{item.title}</h3>
                     <p className="text-[var(--github-text-secondary)] text-sm leading-relaxed">{item.description}</p>
                   </div>
                 </li>
               ))}
             </ul>
-            <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-              <Button variant="emerald-nav" size="nav-pill" onClick={() => navigate('/app')} className="gap-1.5 self-start">
-                {t.teachers.cta} <ChevronRight size={14} aria-hidden="true" />
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
+              <Button variant="emerald-nav" size="cta-pill-sm" onClick={() => navigate('/app')} className="group gap-1.5 self-start min-h-11">
+                {t.teachers.cta} <ChevronRight size={14} className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
               </Button>
               <p className="text-[var(--github-text-secondary)] text-sm">
                 {t.teachers.note}
@@ -588,32 +679,31 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
       </section>
 
       {/* ── ROADMAP ─────────────────────────────────────────────── */}
-      <section id="roadmap" className="max-w-6xl mx-auto px-6 py-16 border-t border-[var(--github-border-primary)]/50">
+      <section id="roadmap" className="max-w-6xl mx-auto px-6 py-16 md:py-20 scroll-mt-20 border-t border-[var(--github-border-secondary)]">
         <FadeIn direction="none">
-          <h2 className="text-2xl font-bold text-center text-[var(--github-text-primary)] mb-2">{t.roadmap.title}</h2>
-          <p className="text-[var(--github-text-secondary)] text-center mb-10">
+          <SectionHeading eyebrow={t.roadmap.eyebrow} title={t.roadmap.title}>
             {t.roadmap.leadStart}{' '}
-            <Link to="/changelog" className="text-emerald-400 hover:text-emerald-300 underline underline-offset-2 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--github-bg)]">{t.roadmap.changelog}</Link>.
-          </p>
+            <Link to="/changelog" className={TEXT_LINK}>{t.roadmap.changelog}</Link>.
+          </SectionHeading>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {/* Available */}
-            <div className="p-5 rounded-xl border border-emerald-500/20 bg-emerald-500/5">
-              <div className="flex items-center gap-2 mb-5">
+            <div className="tl-card rounded-xl p-5 sm:p-6">
+              <div className="flex items-center gap-2 mb-5 pb-4 border-b border-[var(--github-border-secondary)]">
                 <CheckCircle2 size={16} className="text-emerald-400" aria-hidden="true" />
-                <span className="text-emerald-400 text-sm font-semibold">{t.roadmap.available}</span>
+                <span className="text-[var(--github-text-heading)] text-sm font-semibold">{t.roadmap.available}</span>
                 <span className="ml-auto text-xs px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-mono">live</span>
               </div>
-              <div className="space-y-4">
+              <div className="space-y-5">
                 {ROADMAP_AVAILABLE.map((group) => (
                   <div key={group.group}>
-                    <h3 className="text-xs font-semibold uppercase tracking-wider text-emerald-400/80 mb-1.5">
+                    <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--github-text-primary)] mb-2">
                       {group.group}
                     </h3>
-                    <ul className="space-y-1.5">
+                    <ul className="space-y-2">
                       {group.items.map((item) => (
-                        <li key={item} className="flex items-start gap-2 text-xs text-[var(--github-text-secondary)] leading-snug">
-                          <span className="text-emerald-400 mt-0.5 shrink-0">✓</span>
+                        <li key={item} className="flex items-start gap-2 text-sm text-[var(--github-text-secondary)] leading-snug">
+                          <Check size={13} className="text-emerald-400 mt-0.5 shrink-0" aria-hidden="true" />
                           {item}
                         </li>
                       ))}
@@ -624,24 +714,24 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
             </div>
 
             {/* In progress */}
-            <div className="p-5 rounded-xl border border-blue-500/20 bg-blue-500/5">
-              <div className="flex items-center gap-2 mb-5">
+            <div className="tl-card rounded-xl p-5 sm:p-6">
+              <div className="flex items-center gap-2 mb-5 pb-4 border-b border-[var(--github-border-secondary)]">
                 <span className="w-4 h-4 flex items-center justify-center shrink-0" aria-hidden="true">
-                  <span className="w-3 h-3 rounded-full bg-blue-400 animate-pulse" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-blue-400 animate-pulse" />
                 </span>
-                <span className="text-blue-400 text-sm font-semibold">{t.roadmap.inProgress}</span>
+                <span className="text-[var(--github-text-heading)] text-sm font-semibold">{t.roadmap.inProgress}</span>
                 <span className="ml-auto text-xs px-2 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 font-mono">beta</span>
               </div>
-              <div className="space-y-4">
+              <div className="space-y-5">
                 {ROADMAP_IN_PROGRESS.map((group) => (
                   <div key={group.group}>
-                    <h3 className="text-xs font-semibold uppercase tracking-wider text-blue-400/80 mb-1.5">
+                    <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--github-text-primary)] mb-2">
                       {group.group}
                     </h3>
-                    <ul className="space-y-1.5">
+                    <ul className="space-y-2">
                       {group.items.map((item) => (
-                        <li key={item} className="flex items-start gap-2 text-xs text-[var(--github-text-secondary)] leading-snug">
-                          <Zap size={12} className="text-blue-400 mt-0.5 shrink-0" aria-hidden="true" />
+                        <li key={item} className="flex items-start gap-2 text-sm text-[var(--github-text-secondary)] leading-snug">
+                          <Zap size={13} className="text-blue-400 mt-0.5 shrink-0" aria-hidden="true" />
                           {item}
                         </li>
                       ))}
@@ -652,21 +742,21 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
             </div>
 
             {/* Planned */}
-            <div className="p-5 rounded-xl border border-[var(--github-border-primary)] bg-[var(--github-border-secondary)]">
-              <div className="flex items-center gap-2 mb-5">
-                <Clock size={16} className="text-amber-400" aria-hidden="true" />
-                <span className="text-[var(--github-text-secondary)] text-sm font-semibold">{t.roadmap.later}</span>
+            <div className="tl-card rounded-xl p-5 sm:p-6">
+              <div className="flex items-center gap-2 mb-5 pb-4 border-b border-[var(--github-border-secondary)]">
+                <Clock size={16} className="text-[var(--github-text-secondary)]" aria-hidden="true" />
+                <span className="text-[var(--github-text-heading)] text-sm font-semibold">{t.roadmap.later}</span>
               </div>
-              <div className="space-y-4">
+              <div className="space-y-5">
                 {ROADMAP_PLANNED.map((group) => (
                   <div key={group.group}>
-                    <h3 className="text-xs font-semibold uppercase tracking-wider text-amber-400/80 mb-1.5">
+                    <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--github-text-primary)] mb-2">
                       {group.group}
                     </h3>
-                    <ul className="space-y-1.5">
+                    <ul className="space-y-2">
                       {group.items.map((item) => (
-                        <li key={item} className="flex items-start gap-2 text-xs text-[var(--github-text-secondary)] leading-snug">
-                          <span className="w-3 h-3 rounded-full border border-[var(--github-border-primary)] mt-0.5 shrink-0" aria-hidden="true" />
+                        <li key={item} className="flex items-start gap-2 text-sm text-[var(--github-text-secondary)] leading-snug">
+                          <span className="w-2.5 h-2.5 rounded-full border border-[var(--github-text-tertiary)] mt-1 shrink-0" aria-hidden="true" />
                           {item}
                         </li>
                       ))}
@@ -680,24 +770,24 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
       </section>
 
       {/* ── ABOUT ───────────────────────────────────────────────── */}
-      <section className="max-w-3xl mx-auto px-6 py-16 border-t border-[var(--github-border-primary)]/50">
+      <section className="max-w-3xl mx-auto px-6 py-16 md:py-20 border-t border-[var(--github-border-secondary)]">
         <FadeIn direction="none">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[var(--github-border-primary)] text-[var(--github-text-secondary)] text-xs font-mono mb-6">
             <Star size={12} className="text-amber-400" aria-hidden="true" />
             {t.about.badge}
           </div>
-          <h2 className="text-2xl font-bold text-[var(--github-text-primary)] mb-4">{t.about.title}</h2>
-          <p className="text-[var(--github-text-secondary)] leading-relaxed mb-4">
+          <h2 className="tl-display text-3xl md:text-4xl font-bold leading-tight mb-5">{t.about.title}</h2>
+          <p className="text-[var(--github-text-secondary)] text-base md:text-lg leading-relaxed mb-4">
             {t.about.p1Start}
-            <strong className="text-[var(--github-text-primary)]">{t.about.p1Strong}</strong>{t.about.p1End}
+            <strong className="text-[var(--github-text-heading)]">{t.about.p1Strong}</strong>{t.about.p1End}
           </p>
-          <p className="text-[var(--github-text-secondary)] leading-relaxed">
+          <p className="text-[var(--github-text-secondary)] text-base md:text-lg leading-relaxed">
             {t.about.p2Start}{' '}
             <a
               href="https://github.com/thierryvm/TerminalLearning"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-emerald-400 hover:text-emerald-300 underline underline-offset-2 decoration-emerald-400/40 hover:decoration-emerald-300 transition-colors rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--github-bg)]"
+              className={TEXT_LINK}
             >
               {t.about.star}
             </a>
@@ -706,7 +796,7 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
               href="https://github.com/thierryvm/TerminalLearning/issues"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-emerald-400 hover:text-emerald-300 underline underline-offset-2 decoration-emerald-400/40 hover:decoration-emerald-300 transition-colors rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--github-bg)]"
+              className={TEXT_LINK}
             >
               {t.about.bug}
             </a>
@@ -717,8 +807,8 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
 
       {/* ── HALL OF FAME ────────────────────────────────────────── */}
       {SUPPORTERS.length > 0 && (
-        <section className="max-w-6xl mx-auto px-6 py-16 border-t border-[var(--github-border-primary)]/50">
-          <h2 className="text-2xl font-bold text-[var(--github-text-primary)] mb-8">Hall of Fame</h2>
+        <section className="max-w-6xl mx-auto px-6 py-16 border-t border-[var(--github-border-secondary)]">
+          <h2 className="tl-display text-2xl font-bold mb-8">Hall of Fame</h2>
           <div className="flex flex-wrap gap-2">
             {SUPPORTERS.map((name) => (
               <span key={name} className="px-3 py-1.5 rounded-full border border-amber-500/20 bg-amber-500/5 text-amber-400 text-sm font-mono">
@@ -745,7 +835,7 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
       )}
 
       {/* ── FOOTER ──────────────────────────────────────────────── */}
-      <footer className="border-t border-[var(--github-border-primary)]/50 px-6 py-8 pb-[max(2rem,env(safe-area-inset-bottom))]">
+      <footer className="border-t border-[var(--github-border-secondary)] px-6 py-8 pb-[max(2rem,env(safe-area-inset-bottom))]">
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2 text-[var(--github-text-secondary)] text-sm font-mono">
             <Terminal size={14} className="text-emerald-400" aria-hidden="true" />

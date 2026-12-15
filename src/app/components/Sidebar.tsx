@@ -17,6 +17,7 @@ import { Button } from './ui/button';
 import { SidebarRowButton } from './ui/sidebar-row-button';
 import { SidebarLessonButton } from './ui/sidebar-lesson-button';
 import { EnvPill } from './ui/env-pill';
+import { EnvIcon } from './EnvIcon';
 
 interface SidebarProps {
   isOpen: boolean;
@@ -339,21 +340,12 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                     onClick={() => setEnvironment(envId)}
                     title={`${meta.label} — ${meta.shell}`}
                   >
-                    {envId === 'linux' ? (
-                      <Terminal size={10} className="size-[10px]" aria-hidden="true" />
-                    ) : envId === 'macos' ? (
-                      <span className="text-xs leading-none select-none" aria-hidden="true"></span>
-                    ) : (
-                      <span className="text-xs leading-none select-none" aria-hidden="true">⊞</span>
-                    )}
+                    <EnvIcon envId={envId} size={11} className="size-[11px]" />
                     {meta.label}
                   </EnvPill>
                 );
               })}
             </div>
-            <p className="text-xs text-[var(--github-text-secondary)] font-mono mt-1.5 px-1 truncate">
-              {ENV_META[selectedEnv].promptPreview}
-            </p>
           </div>
 
           {/* Profile card avec actions intégrées */}
