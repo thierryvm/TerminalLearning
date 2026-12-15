@@ -67,7 +67,7 @@ export function ClassStartGuide({ archived }: { archived: boolean }) {
           <h2 id="class-example-heading" className="text-lg font-semibold text-[var(--github-text-primary)]">
             {t.exampleHeading}
           </h2>
-          <Badge variant="pill-amber" className="px-2 py-0.5">
+          <Badge variant="pill-muted" className="px-2 py-0.5">
             {t.exampleBadge}
           </Badge>
         </div>
@@ -95,7 +95,7 @@ export function ClassStartGuide({ archived }: { archived: boolean }) {
                         variant="tl"
                         value={Math.round((row.done / TOTAL_LESSONS) * 100)}
                         className="w-24"
-                        aria-label={`${row.done}/${TOTAL_LESSONS}`}
+                        aria-hidden="true"
                       />
                       <span className="font-mono text-xs whitespace-nowrap">
                         {row.done}/{TOTAL_LESSONS}

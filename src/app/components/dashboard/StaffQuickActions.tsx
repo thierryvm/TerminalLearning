@@ -51,7 +51,9 @@ function QuickActionCard({ icon, label, description, href }: QuickActionCardProp
         </span>
         <div className="flex-1 min-w-0">
           <div className="text-sm font-medium text-[var(--github-text-primary)]">{label}</div>
-          <div className="text-xs text-[var(--github-text-secondary)] truncate">{description}</div>
+          <div className="text-xs text-[var(--github-text-secondary)] truncate" aria-live="polite">
+            {description}
+          </div>
         </div>
         <ChevronRight
           size={16}

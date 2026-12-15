@@ -186,14 +186,18 @@ function TeacherClassContent() {
           <ClassAssignmentsSection classId={classInfo.id} archived={Boolean(classInfo.archived_at)} rows={rows} />
 
           {summary.students.length === 0 ? (
-            <Card variant="tl-surface" className="px-6 py-8 gap-2 text-center items-center">
-              <h2 className="text-base font-medium text-[var(--github-text-primary)]">Personne n&apos;a encore rejoint cette classe</h2>
-              <p className="text-sm text-[var(--github-text-secondary)] max-w-md">
-                {classInfo.archived_at
-                  ? 'Rouvre la classe pour que des élèves puissent la rejoindre.'
-                  : 'Partage le lien d’invitation ci-dessus : les élèves apparaîtront ici dès qu’ils l’auront utilisé.'}
-              </p>
-            </Card>
+            <section aria-labelledby="students-heading" className="mb-8">
+              <h2 id="students-heading" className="text-lg font-semibold text-[var(--github-text-primary)] mb-3">
+                Élèves
+              </h2>
+              <Card variant="tl-surface" className="px-6 py-6 gap-2 text-center items-center">
+                <p className="text-sm text-[var(--github-text-secondary)] max-w-md">
+                  {classInfo.archived_at
+                    ? 'Personne n’a encore rejoint cette classe. Rouvre la classe pour que des élèves puissent la rejoindre.'
+                    : 'Personne n’a encore rejoint cette classe. Les élèves apparaîtront ici dès qu’ils auront utilisé le lien d’invitation.'}
+                </p>
+              </Card>
+            </section>
           ) : (
             <>
               <section aria-labelledby="students-heading" className="mb-8">
