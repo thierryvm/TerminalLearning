@@ -126,8 +126,8 @@ const en: AssignmentsCopy = {
     duplicate: 'This path is already assigned to this class.',
     limits: (open, total) =>
       `Check the due date (from today to one year ahead). A class has at most ${open} open assignments, and ${total} in all.`,
-    denied: 'Only the teacher of this class, while it is open, can assign or close an assignment.',
-    noteTooLong: (max) => `Instructions are at most ${max} characters.`,
+    denied: "Only this class's teacher can assign or close an assignment, and only while the class is open.",
+    noteTooLong: (max) => `Instructions can be at most ${max} characters long.`,
   },
 };
 
