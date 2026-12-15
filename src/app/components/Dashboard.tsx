@@ -102,6 +102,11 @@ export function Dashboard() {
           </div>
         </div>
 
+        {/* Staff shortcuts first (feedback 15/12): a teacher looks for their
+            classes before their own progress. Renders nothing for students
+            and guests. */}
+        <StaffQuickActions />
+
         {/* Overall progress */}
         <Card variant="tl-surface" className="p-5">
           <CardHeader className="p-0 mb-3">
@@ -127,11 +132,6 @@ export function Dashboard() {
         </Card>
       </div>
 
-      {/* Sprint 2.A étape 2.bis — Role-gated quick actions for staff users.
-          Renders nothing for anonymous + student (anonymous-friendly UX).
-          Discoverability fix : @thierry himself did not notice the Sidebar
-          "Mes classes" entry, confirming the empirical need (cf. THI-243). */}
-      <StaffQuickActions />
 
       {/* Stats row */}
       <div className="grid grid-cols-3 gap-4 mb-8">

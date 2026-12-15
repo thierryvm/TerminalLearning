@@ -81,7 +81,6 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
   // que rendre la liste fournie. « Aide & feedback » ouvre le modal support (onClick,
   // pas une route). Désencombre la nav → les modules/leçons gagnent l'espace.
   const secondaryItems: UserMenuSecondaryItem[] = [
-    ...(canSeeTeacherEntry ? [{ label: 'Mes classes', to: '/app/teacher', icon: <School size={14} /> }] : []),
     ...(canSeeInstitutionEntry ? [{ label: 'Mon institution', to: '/app/institution', icon: <ShieldUser size={14} /> }] : []),
     ...(canSeeAdminEntry ? [{ label: 'Administration', to: '/app/admin', icon: <ShieldCheck size={14} /> }] : []),
     { label: 'Paramètres IA', to: '/app/settings', icon: <Settings size={14} /> },
@@ -235,6 +234,24 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
             <BookOpen size={16} />
             Référence
           </NavLink>
+          {/* Feedback 15/12 : « Mes classes » caché dans le menu avatar passait
+              inaperçu. Pour un enseignant, c'est une destination principale. */}
+          {canSeeTeacherEntry && (
+            <NavLink
+              to="/app/teacher"
+              onClick={onClose}
+              className={({ isActive }) =>
+                `flex items-center gap-2.5 min-h-11 px-3 py-2 rounded-lg text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 ${
+                  isActive
+                    ? 'bg-[#21262d] text-[var(--github-text-primary)]'
+                    : 'text-[var(--github-text-secondary)] hover:bg-[var(--github-border-secondary)] hover:text-[var(--github-text-primary)]'
+                }`
+              }
+            >
+              <School size={16} />
+              Mes classes
+            </NavLink>
+          )}
           {/* THI-341 — TOUT le secondaire (Mes outils role-gated + Paramètres IA +
               Aide & feedback + Mes signalements) part dans le menu avatar (UserMenu,
               bas). Sidebar épurée centrée sur les modules/leçons (lisibilité apprenants).

@@ -21,12 +21,15 @@ import { ArrowLeft, Download, Info, RefreshCw, UserMinus, Users } from 'lucide-r
 import { RequireRole } from '../auth/RequireRole';
 import { ClassAssignmentsSection } from './ClassAssignmentsSection';
 import { ClassManagementPanel } from './ClassManagementPanel';
+import { ClassStartGuide } from './ClassStartGuide';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 import { Progress } from '../ui/progress';
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '../ui/table';
 import { curriculum } from '@/app/data/curriculum';
+import { useLocale } from '@/app/i18n/locale';
+import { TEACHER_GUIDE_COPY } from '@/app/i18n/teacherGuide';
 import { useClassManagement } from '@/lib/hooks/useClassManagement';
 import { useClassProgress } from '@/lib/hooks/useClassProgress';
 import {
@@ -78,6 +81,7 @@ function TeacherClassContent() {
   const { status, classInfo, rows, refresh } = useClassProgress(classId);
   const manage = useClassManagement(classId);
   const [confirmRemove, setConfirmRemove] = useState<string | null>(null);
+  const guide = TEACHER_GUIDE_COPY[useLocale()];
 
   // `now` is captured with the data: the "days since" column must not drift
   // between renders of the same fetch.
@@ -162,6 +166,8 @@ function TeacherClassContent() {
             </div>
           </header>
 
+          {summary.students.length === 0 && <ClassStartGuide archived={Boolean(classInfo.archived_at)} />}
+
           <ClassManagementPanel
             name={classInfo.name}
             invitationCode={classInfo.invitation_code}
@@ -183,19 +189,23 @@ function TeacherClassContent() {
           <ClassAssignmentsSection classId={classInfo.id} archived={Boolean(classInfo.archived_at)} rows={rows} />
 
           {summary.students.length === 0 ? (
-            <Card variant="tl-surface" className="px-6 py-8 gap-2 text-center items-center">
-              <h2 className="text-base font-medium text-[var(--github-text-primary)]">Personne n&apos;a encore rejoint cette classe</h2>
-              <p className="text-sm text-[var(--github-text-secondary)] max-w-md">
-                {classInfo.archived_at
-                  ? 'Rouvre la classe pour que des élèves puissent la rejoindre.'
-                  : 'Partage le lien d’invitation ci-dessus : les élèves apparaîtront ici dès qu’ils l’auront utilisé.'}
-              </p>
-            </Card>
+            <section aria-labelledby="students-heading" className="mb-8">
+              <h2 id="students-heading" className="text-lg font-semibold text-[var(--github-text-primary)] mb-3">
+                {guide.studentsHeading}
+              </h2>
+              <Card variant="tl-surface" className="px-6 py-6 gap-2 text-center items-center">
+                <p className="text-sm text-[var(--github-text-secondary)] max-w-md">
+                  {classInfo.archived_at
+                    ? 'Personne n’a encore rejoint cette classe. Rouvre la classe pour que des élèves puissent la rejoindre.'
+                    : 'Personne n’a encore rejoint cette classe. Les élèves apparaîtront ici dès qu’ils auront utilisé le lien d’invitation.'}
+                </p>
+              </Card>
+            </section>
           ) : (
             <>
               <section aria-labelledby="students-heading" className="mb-8">
                 <h2 id="students-heading" className="text-lg font-semibold text-[var(--github-text-primary)] mb-3">
-                  Élèves
+                  {guide.studentsHeading}
                 </h2>
                 <Card variant="tl-surface" className="p-0 gap-0 overflow-hidden">
                   <Table scrollLabel="Tableau des élèves, défilable horizontalement">

@@ -23,6 +23,9 @@
 import { ChevronRight, School, ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router';
 
+import { useLocale } from '@/app/i18n/locale';
+import { TEACHER_GUIDE_COPY } from '@/app/i18n/teacherGuide';
+import { useTeacherClasses } from '@/lib/hooks/useTeacherClasses';
 import { useUserRole } from '@/lib/hooks/useUserRole';
 import { Card } from '../ui/card';
 
@@ -31,9 +34,11 @@ interface QuickActionCardProps {
   label: string;
   description: string;
   href: string;
+  /** Announce description changes (numbers that arrive after loading). */
+  live?: boolean;
 }
 
-function QuickActionCard({ icon, label, description, href }: QuickActionCardProps) {
+function QuickActionCard({ icon, label, description, href, live = false }: QuickActionCardProps) {
   return (
     <Card
       variant="tl-surface"
@@ -48,7 +53,9 @@ function QuickActionCard({ icon, label, description, href }: QuickActionCardProp
         </span>
         <div className="flex-1 min-w-0">
           <div className="text-sm font-medium text-[var(--github-text-primary)]">{label}</div>
-          <div className="text-xs text-[var(--github-text-secondary)] truncate">{description}</div>
+          <div className="text-xs text-[var(--github-text-secondary)] truncate" aria-live={live ? 'polite' : undefined}>
+            {description}
+          </div>
         </div>
         <ChevronRight
           size={16}
@@ -60,6 +67,29 @@ function QuickActionCard({ icon, label, description, href }: QuickActionCardProp
   );
 }
 
+/**
+ * « Mes classes » with live numbers (open classes, enrolled students), so a
+ * teacher sees at a glance where their classes stand (feedback 15/12: the
+ * static card went unnoticed). Mounted only for teachers, so the classes
+ * query never runs for students or guests.
+ */
+function TeacherClassesCard() {
+  const t = TEACHER_GUIDE_COPY[useLocale()];
+  const { classes, loading, error } = useTeacherClasses();
+  const open = classes.filter((c) => !c.archived_at);
+  const students = open.reduce((n, c) => n + c.enrollment_count, 0);
+  const description = loading
+    ? t.shortcutLoading
+    : error
+      ? t.shortcutError
+      : open.length > 0
+        ? t.shortcutSummary(open.length, students)
+        : classes.length > 0
+          ? t.shortcutAllClosed
+          : t.shortcutNone;
+  return <QuickActionCard icon={<School size={20} />} label={t.shortcutLabel} description={description} href="/app/teacher" live />;
+}
+
 export function StaffQuickActions() {
   const { role } = useUserRole();
   const isTeacher = role === 'teacher' || role === 'super_admin';
@@ -69,7 +99,7 @@ export function StaffQuickActions() {
   if (!isTeacher && !isSuperAdmin) return null;
 
   return (
-    <section className="mb-8" aria-labelledby="staff-quick-actions-heading">
+    <section className="mb-6" aria-labelledby="staff-quick-actions-heading">
       <h2
         id="staff-quick-actions-heading"
         className="text-xs text-[var(--github-text-secondary)] uppercase tracking-widest font-mono mb-3 px-1"
@@ -77,14 +107,7 @@ export function StaffQuickActions() {
         Mes outils
       </h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        {isTeacher && (
-          <QuickActionCard
-            icon={<School size={20} />}
-            label="Mes classes"
-            description="Créer, partager les codes d'invitation, suivre les élèves"
-            href="/app/teacher"
-          />
-        )}
+        {isTeacher && <TeacherClassesCard />}
         {isSuperAdmin && (
           <QuickActionCard
             icon={<ShieldCheck size={20} />}
