@@ -6,7 +6,7 @@ export function Layout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
-    <div className="h-dvh flex overflow-hidden bg-[var(--github-bg)]" style={{ fontFamily: 'Inter, sans-serif' }}>
+    <div className="h-dvh flex overflow-hidden bg-[var(--github-bg)]">
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
       {/* THI-152 brick 7/9: the top padding (--inset-top, theme.css: the
