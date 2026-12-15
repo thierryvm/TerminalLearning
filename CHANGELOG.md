@@ -17,6 +17,42 @@
 
 ---
 
+## 🤖 14 décembre 2026 — Le tuteur IA retrouve Gemini, et l'élève choisit son modèle
+
+*Tuteur IA · modèles à jour · choix du modèle · déconnexion sur ordinateur partagé*
+
+**Le défi :** Google a éteint `gemini-2.0-flash` le 1er juin 2026. C'était encore le modèle par défaut du tuteur pour Gemini : quiconque venait avec sa propre clé Google recevait une erreur. Les modèles Claude par défaut dataient aussi de la génération précédente.
+
+**La décision :** chaque fournisseur passe à un modèle actuel, et l'élève choisit dans Paramètres IA : Claude Sonnet 5.5 (par défaut) ou Opus 5.5, Gemini 3.5 Flash-Lite (le moins cher, par défaut) ou 3.6 Flash. Le choix est vérifié contre une liste fermée ; une ancienne valeur éteinte est ignorée et effacée. Les réponses restent plafonnées (1 024 jetons), sauf pour les modèles Claude qui réfléchissent avant de répondre : 4 096, car la réflexion compte dans le plafond. À la déconnexion, y compris depuis un autre onglet, le choix du modèle est effacé et le tuteur ouvert oublie la conversation, le consentement et la phrase secrète déverrouillée : l'élève suivant sur un ordinateur d'école repart de zéro.
+
+**L'impact :** le tuteur fonctionne de nouveau avec une clé Gemini. L'ancienne PR #420, ouverte depuis le 9 novembre, est reprise et remise à jour sur main.
+
+---
+
+## 🧪 14 décembre 2026 — Les lignes copiées des leçons marchent comme dans un vrai terminal
+
+*Simulateur · test de bout en bout comme un apprenant*
+
+**Le défi :** un robot navigateur a suivi les 66 leçons comme un apprenant, sous Linux, macOS et Windows, en tapant chaque exercice et chaque exemple de théorie. Les 198 exercices passaient, mais plusieurs exemples copiés depuis la théorie échouaient. `chmod +x script.sh   # explication` passait le `#` et les mots suivants en arguments, et l'apostrophe d'un commentaire provoquait même une erreur de guillemets. `wget` annonçait un fichier qui n'existait pas, `ssh -p 2222 user@hôte` se connectait à « 2222 », et `git config` oubliait ce qu'on venait de régler.
+
+**La décision :** bash et PowerShell ignorent maintenant un commentaire, comme en vrai. macOS garde le comportement réel de zsh, qui ne traite pas `#` comme un commentaire en mode interactif. L'exercice juge la commande qui a vraiment tourné. `wget`, `curl -o` et `Invoke-WebRequest -OutFile` créent le fichier. Les options à valeur de `ssh`, `scp`, `curl` et `wget` sont lues comme telles. `git config` retient les valeurs, se tait quand il les écrit, et signe les commits suivants avec l'identité choisie. Les valeurs attendues des tests viennent de GNU bash 5, zsh 5, GNU Wget 1.21 et Git 2.43.
+
+**L'impact :** un débutant qui part de la première leçon arrive à 100 % sans impasse, sous Linux comme sous Windows. La liste des écarts connus entre théorie et simulateur passe de 85 à 81. Les écarts restants (commentaires montrés aux élèves macOS, exemples bash montrés aux élèves Windows, tâches de fond) sont planifiés.
+
+---
+
+## 🎨 14 décembre 2026 — L'accueil affiné : une seule couleur, la vraie police, les parcours métier
+
+*Vitrine · passe design*
+
+**Le défi :** l'accueil disait tout, mais d'une voix inégale : quatre couleurs de cartes, des titres de section tous différents, le bouton principal sous le pli sur téléphone. En cherchant pourquoi les captures de Thierry ne ressemblaient pas aux nôtres, on a trouvé mieux : six pages réclamaient la police « Inter », alors que celle que le site embarque s'appelle « Inter Variable ». Sur une machine sans Inter installée, tout s'affichait en Arial.
+
+**La décision :** la même page, affinée, pas une nouvelle. Un seul accent, le vert, plus la couleur du système choisi (ambre pour Linux, violet pour macOS, bleu pour Windows) qui éclaire le terminal d'aperçu. Des cartes sobres, un même en-tête pour chaque section, le bouton « Commencer » juste sous la promesse, un sélecteur de système dont la pastille glisse, et une nouvelle section qui présente les sept parcours par métier. Pas de motif en fond. Les animations s'effacent quand le visiteur a demandé moins de mouvement. La police est corrigée sur tout le site, application comprise. Dans l'application, le bas de la barre latérale va à l'essentiel : le choix du système, le compte et le retour à l'accueil. La ligne d'invite qui s'affichait dessous (« machine ~ % ») disparaît, et le bouton macOS a enfin son icône ailleurs que sur un Mac.
+
+**L'impact :** la vitrine a enfin la typographie prévue, en français comme en anglais. Accessibilité : zéro défaut détecté sur les deux langues, au bureau comme à 390 px. Le score de performance mobile mesuré en local reste au même niveau (75 contre 76 avant), parce que l'accueil ne charge plus qu'une graisse de la police du terminal au lieu de trois.
+
+---
+
 ## 🎯 14 décembre 2026 — Ce que chaque parcours métier valide
 
 *Parcours par métier · FR et EN*

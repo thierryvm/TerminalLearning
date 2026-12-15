@@ -354,3 +354,47 @@ describe('PowerShell — redirections and pipeline cmdlets', () => {
     expect(errors(run('windows', 'Get-Process node | Stop-Process').last)).toEqual([]);
   });
 });
+
+// Expected values from GNU bash 5 (interactive and script) and zsh 5 (interactive), 14/12/2026.
+describe('comments after a command (lessons show `cmd   # explication`)', () => {
+  it('bash: a # that starts a word ends the command', () => {
+    expect(text(run('linux', 'echo a # b').last)).toBe('a');
+    expect(text(run('linux', 'echo "a # b"').last)).toBe('a # b');
+    expect(text(run('linux', 'echo a#b').last)).toBe('a#b');
+    expect(text(run('linux', 'echo \\# x').last)).toBe('# x');
+    expect(text(run('linux', "echo '# q' r # s").last)).toBe('# q r');
+  });
+
+  it('bash: a line that is only a comment does nothing', () => {
+    const { last } = run('linux', '# Vous pouvez continuer à travailler ici');
+    expect(last).toEqual([]);
+  });
+
+  it('bash: the copied lesson line runs (no `#: No such file`, no quote error from the comment)', () => {
+    const chmod = run('linux', 'touch script.sh', 'chmod u+x script.sh  # ajouter exécution au propriétaire');
+    expect(errors(chmod.last)).toEqual([]);
+    expect(text(processCommand(chmod.state, 'ls -l script.sh', 'linux').lines)).toMatch(/^-rwxr--r--/);
+    const kill = run('linux', "kill -15 2048    # SIGTERM : arrêt propre (c'est le défaut)");
+    expect(errors(kill.last)).toEqual([]);
+  });
+
+  it('bash: a word starts after an operator, not after an escaped space', () => {
+    expect(text(run('linux', 'echo c;#d').last)).toBe('c');
+    expect(text(run('linux', 'echo a\\ #b').last)).toBe('a #b');
+    expect(text(run('linux', 'echo c;').last)).toBe('c');
+  });
+
+  it('history keeps the line as typed', () => {
+    const { state } = run('linux', 'echo a # b');
+    expect(state.commandHistory[state.commandHistory.length - 1]).toBe('echo a # b');
+  });
+
+  it('PowerShell: # also starts a comment', () => {
+    expect(text(run('windows', 'Write-Output a # b').last)).toBe('a');
+    expect(text(run('windows', 'Write-Output "a # b"').last)).toBe('a # b');
+  });
+
+  it('macOS (interactive zsh): # is not a comment by default', () => {
+    expect(text(run('macos', 'echo a # b').last)).toBe('a # b');
+  });
+});

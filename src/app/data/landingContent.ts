@@ -3,7 +3,7 @@ import {
   Terminal, BookOpen, Zap, Shield,
   ShieldCheck, Github, Infinity, Lock, CheckCircle2,
   Compass, FolderOpen, FileText, Cpu, GitMerge, GitBranch, GitFork, Globe,
-  Monitor, Code2, Bot,
+  Code2, Bot,
 } from 'lucide-react';
 import type { SelectedEnvironment } from '../context/EnvironmentContext';
 
@@ -26,33 +26,21 @@ export const FEATURES = [
     icon: Terminal,
     title: 'Émulateur terminal réel',
     description: 'Pratique les commandes dans un vrai terminal interactif — pas de la théorie, de la pratique.',
-    color: 'text-emerald-400',
-    border: 'border-emerald-500/20',
-    bg: 'bg-emerald-500/5',
   },
   {
     icon: BookOpen,
     title: `${TOTAL_COMMANDS}+ commandes documentées`,
     description: 'Chaque commande avec syntaxe, exemples, erreurs courantes et variantes par environnement.',
-    color: 'text-blue-400',
-    border: 'border-blue-500/20',
-    bg: 'bg-blue-500/5',
   },
   {
     icon: Zap,
     title: 'Progression sauvegardée',
     description: "Reprends exactement où tu t'es arrêté. Connexion optionnelle pour synchroniser entre appareils.",
-    color: 'text-amber-400',
-    border: 'border-amber-500/20',
-    bg: 'bg-amber-500/5',
   },
   {
     icon: Shield,
     title: '100% gratuit & open source',
     description: "Pas d'inscription obligatoire, pas de paywall, pas de tracking agressif. Juste apprendre.",
-    color: 'text-purple-400',
-    border: 'border-purple-500/20',
-    bg: 'bg-purple-500/5',
   },
 ];
 
@@ -90,7 +78,7 @@ export const ROADMAP_AVAILABLE: readonly RoadmapGroup[] = [
       'Gratuit, sans publicité, sans compte obligatoire',
       'Un tuteur IA optionnel avec ta propre clé',
       'Accessible au clavier et sur mobile, données protégées (RGPD)',
-      'Chaque changement vérifié par plus de 3 000 tests',
+      'Chaque changement vérifié par plus de 3\u00a0000 tests',
     ],
   },
 ];
@@ -146,18 +134,22 @@ export const ROADMAP_PLANNED: readonly RoadmapGroup[] = [
 
 // ── For teachers ─────────────────────────────────────────────────────────────
 
-/** What the platform already offers a class. Planned items (per-student progress, LMS) stay in ROADMAP_PLANNED. */
+/** What the platform already offers a class. Planned items (per-student progress, LMS) stay in ROADMAP_PLANNED.
+ * `soon` marks what is not open yet: the landing shows a clock there, never a tick. */
 export const FOR_TEACHERS = [
   {
     title: 'Dès aujourd\'hui, sans rien demander',
+    soon: false,
     description: "Tes élèves ouvrent le site et pratiquent tout de suite : aucun compte, aucune installation, toutes les leçons accessibles.",
   },
   {
     title: 'Bientôt : un espace enseignant',
+    soon: true,
     description: "Créer une classe, partager un code d'invitation et voir qui l'a rejointe. Le suivi de la progression de chaque élève suivra.",
   },
   {
     title: 'Bientôt : un espace établissement',
+    soon: true,
     description: "Une école, une université ou un centre de formation validera ses propres enseignants et ne verra que ses classes.",
   },
 ] as const;
@@ -174,11 +166,11 @@ export const SUPPORTERS: string[] = [
 const SECURITY_HEADERS_PROOF_URL = 'https://securityheaders.com/?q=https%3A%2F%2Fterminallearning.dev%2Fapp&followRedirects=on';
 
 export const TRUST_BADGES = [
-  { icon: ShieldCheck, label: 'A+ Security Rating', href: SECURITY_HEADERS_PROOF_URL },
-  { icon: Github, label: '100% Open Source', href: 'https://github.com/thierryvm/TerminalLearning' },
-  { icon: Infinity, label: 'Free Forever', href: undefined },
-  { icon: Lock, label: 'GDPR Compliant', href: undefined },
-  { icon: CheckCircle2, label: '3 000+ tests · CI verte', href: 'https://github.com/thierryvm/TerminalLearning/actions' },
+  { icon: ShieldCheck, label: 'Sécurité notée A+', href: SECURITY_HEADERS_PROOF_URL },
+  { icon: Github, label: '100 % open source', href: 'https://github.com/thierryvm/TerminalLearning' },
+  { icon: Infinity, label: 'Gratuit pour toujours', href: undefined },
+  { icon: Lock, label: 'Conforme RGPD', href: undefined },
+  { icon: CheckCircle2, label: '3\u00a0000+ tests · CI verte', href: 'https://github.com/thierryvm/TerminalLearning/actions' },
 ] as const;
 
 // ── Module icons map ──────────────────────────────────────────────────────────
@@ -238,10 +230,10 @@ export const MODULE_PREVIEWS: ModulePreview[] = [
 // ── Stats bar ─────────────────────────────────────────────────────────────────
 
 export const STATS = [
-  { value: String(MODULE_PREVIEWS.length), label: 'Modules', icon: BookOpen },
-  { value: String(TOTAL_LESSONS), label: 'Leçons', icon: FileText },
-  { value: `${TOTAL_COMMANDS}+`, label: 'Commandes', icon: Terminal },
-  { value: String(ACTIVE_ENVIRONMENTS_COUNT), label: 'Environnements', icon: Monitor },
+  { value: String(MODULE_PREVIEWS.length), label: 'Modules' },
+  { value: String(TOTAL_LESSONS), label: 'Leçons' },
+  { value: `${TOTAL_COMMANDS}+`, label: 'Commandes' },
+  { value: String(ACTIVE_ENVIRONMENTS_COUNT), label: 'Environnements' },
 ];
 
 // ── Competency levels per environment (hero section) ─────────────────────────
@@ -251,9 +243,6 @@ export const ENV_LEVELS: Record<SelectedEnvironment, {
   label: string;
   description: string;
   commands: string[];
-  color: string;
-  bg: string;
-  border: string;
 }[]> = {
   linux: [
     {
@@ -261,21 +250,18 @@ export const ENV_LEVELS: Record<SelectedEnvironment, {
       label: 'Navigation & fichiers',
       description: "Tu te déplaces, crées, copies et lis des fichiers — tu n'es plus perdu dans un terminal.",
       commands: ['pwd', 'ls', 'ls -la', 'cd', 'mkdir', 'touch', 'cp', 'mv', 'rm', 'cat', 'head', 'echo'],
-      color: 'text-emerald-400', bg: 'bg-emerald-500/5', border: 'border-emerald-500/20',
     },
     {
       level: 2,
       label: 'Système & recherche',
       description: 'Tu surveilles les processus, filtres les contenus et chaînes les commandes — usage développeur quotidien.',
       commands: ['chmod', 'chown', 'ps aux', 'grep', 'grep -r', 'top', 'kill', 'killall', '|', '>', '>>', 'wc -l'],
-      color: 'text-blue-400', bg: 'bg-blue-500/5', border: 'border-blue-500/20',
     },
     {
       level: 3,
       label: 'Automatisation & réseau',
       description: 'Tu écris des scripts, te connectes à distance et versionnes ton code avec Git.',
       commands: ['ssh', 'scp', 'curl', 'wget', 'ping', 'git', 'sudo', 'export', 'env', 'source', 'crontab -l', 'tee'],
-      color: 'text-purple-400', bg: 'bg-purple-500/5', border: 'border-purple-500/20',
     },
   ],
   macos: [
@@ -284,21 +270,18 @@ export const ENV_LEVELS: Record<SelectedEnvironment, {
       label: 'Navigation & fichiers',
       description: 'Tu te déplaces dans le système de fichiers macOS et ouvres des apps depuis le terminal.',
       commands: ['pwd', 'ls', 'ls -la', 'cd', 'mkdir', 'touch', 'cp', 'mv', 'rm', 'cat', 'open', 'echo'],
-      color: 'text-emerald-400', bg: 'bg-emerald-500/5', border: 'border-emerald-500/20',
     },
     {
       level: 2,
       label: 'Système & recherche',
       description: 'Tu contrôles les processus, cherches dans les fichiers et chaînes les commandes.',
       commands: ['chmod', 'chown', 'ps aux', 'top', 'kill', 'grep', 'grep -r', 'head', 'tail', 'wc -l', '|', '>'],
-      color: 'text-violet-400', bg: 'bg-violet-500/5', border: 'border-violet-500/20',
     },
     {
       level: 3,
       label: 'Réseau & automatisation',
       description: 'Tu te connectes à distance, télécharges des fichiers et versionnes ton code avec Git.',
       commands: ['ssh', 'scp', 'curl', 'wget', 'ping', 'git', 'export', 'env', 'source', 'tee'],
-      color: 'text-purple-400', bg: 'bg-purple-500/5', border: 'border-purple-500/20',
     },
   ],
   windows: [
@@ -307,21 +290,18 @@ export const ENV_LEVELS: Record<SelectedEnvironment, {
       label: 'Navigation & fichiers',
       description: 'Tu navigues dans PowerShell, crées et lis des fichiers — les bases solides de Windows.',
       commands: ['Get-Location', 'Set-Location', 'Get-ChildItem', 'dir', 'mkdir', 'New-Item', 'Get-Content', 'Copy-Item', 'Move-Item', 'Remove-Item', 'Write-Output', 'type'],
-      color: 'text-emerald-400', bg: 'bg-emerald-500/5', border: 'border-emerald-500/20',
     },
     {
       level: 2,
       label: 'Système & recherche',
       description: "Tu gères les processus, cherches dans les fichiers et contrôles les droits d'accès.",
       commands: ['Get-Process', 'Stop-Process', 'tasklist', 'Select-String', '|', 'Get-Item', 'Get-Acl', 'icacls', 'Set-ExecutionPolicy', 'whoami', 'ping'],
-      color: 'text-sky-400', bg: 'bg-sky-500/5', border: 'border-sky-500/20',
     },
     {
       level: 3,
       label: 'Développeur & automatisation',
       description: 'Tu télécharges des fichiers, lances des tâches en arrière-plan et versionnes ton code avec Git.',
       commands: ['Invoke-WebRequest', 'curl', 'ssh', 'git', '$env:PATH', 'Start-Job', 'Get-Help'],
-      color: 'text-purple-400', bg: 'bg-purple-500/5', border: 'border-purple-500/20',
     },
   ],
 };

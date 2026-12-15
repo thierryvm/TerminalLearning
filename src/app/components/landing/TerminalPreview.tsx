@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useEnvironment, ENV_META } from '../../context/EnvironmentContext';
 import type { SelectedEnvironment } from '../../context/EnvironmentContext';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
@@ -51,6 +51,13 @@ const TITLE_LABELS: Record<SelectedEnvironment, string> = {
   linux: 'terminal — bash',
   macos: 'terminal — zsh',
   windows: 'Windows PowerShell',
+};
+
+// The light under the window takes the colour of the chosen system (the 500 shade of ENV_META's colour).
+const ENV_GLOW: Record<SelectedEnvironment, string> = {
+  linux: '#f59e0b',
+  macos: '#8b5cf6',
+  windows: '#0ea5e9',
 };
 
 const TYPING_SPEED = 55; // ms per character
@@ -208,24 +215,26 @@ export function TerminalPreview() {
 
   return (
     <div
-      className="animate-fade-in-up w-full max-w-2xl mx-auto rounded-xl border border-[var(--github-border-primary)] bg-[var(--github-border-secondary)] overflow-hidden shadow-2xl shadow-emerald-500/10"
-      style={{ animationDelay: '350ms' }}
+      className="tl-terminal animate-fade-in-up w-full max-w-3xl mx-auto rounded-xl border border-[var(--github-border-primary)] bg-[var(--github-bg-secondary)] overflow-hidden"
+      style={{ animationDelay: '150ms', '--env-glow': ENV_GLOW[selectedEnv] } as CSSProperties}
       data-testid="terminal-preview"
     >
       {/* Title bar */}
-      <div className="flex items-center gap-1.5 px-4 py-3 border-b border-[var(--github-border-primary)] bg-[var(--github-bg)]">
+      <div className="flex items-center gap-1.5 px-4 py-3 border-b border-[var(--github-border-secondary)] bg-[var(--github-bg-tertiary)]">
         <div className="w-3 h-3 rounded-full bg-[#ff5f57]" aria-hidden="true" />
         <div className="w-3 h-3 rounded-full bg-[#febc2e]" aria-hidden="true" />
         <div className="w-3 h-3 rounded-full bg-[#28c840]" aria-hidden="true" />
-        <span className={`ml-3 text-xs font-mono ${meta.color}`}>
+        <span className={`ml-3 text-xs font-mono transition-colors duration-300 ${meta.color}`}>
           {TITLE_LABELS[selectedEnv]}
         </span>
       </div>
 
-      {/* Content — left-aligned, scrolls internally, never scrolls the page */}
+      {/* Content — left-aligned. While it types, the window keeps its height and follows the last
+          line by script (no scrollbar: a scrolling box nobody can reach by keyboard is a trap).
+          With reduced motion the whole session is shown, so the window grows to fit it. */}
       <div
         ref={containerRef}
-        className="p-5 font-mono text-sm text-left h-[260px] overflow-y-auto overflow-x-hidden space-y-1"
+        className={`p-5 sm:p-6 font-mono text-sm text-left overflow-hidden space-y-1 ${reducedMotion ? 'min-h-[260px]' : 'h-[260px]'}`}
       >
         {lines.map((line, i) => (
           <div key={i} className="leading-relaxed">

@@ -1,0 +1,277 @@
+/**
+ * The lessons in English (src/app/i18n/lessons/) against the French lessons
+ * (data/curriculum.ts). A translated module must carry every lesson, every
+ * block and every per-environment variant of the original, say the same thing
+ * (same commands, same figures, same emphasis, the imposed vocabulary), and
+ * leave every command line of an example untouched. The exercise itself is
+ * the French one: same validator, same steps, whatever the language.
+ */
+import { describe, it, expect } from 'vitest';
+import { curriculum, type ContentBlock, type Exercise, type Lesson, type Module } from '../../app/data/curriculum';
+import { CURRICULUM_EN } from '../../app/i18n/curriculum';
+import { LESSONS_EN, localizeLesson, moduleDescription } from '../../app/i18n/lessons';
+import type { BlockText, ExerciseText } from '../../app/i18n/lessons/types';
+import { auditPairs, frenchLeftovers, type Pair } from './toolkit';
+
+/**
+ * The order in which the modules are translated, one a day. A module joins
+ * LESSONS_EN only when it is complete: the tests below refuse a partial one.
+ */
+const TRANSLATED = Object.keys(LESSONS_EN);
+const modules = curriculum.filter((m) => TRANSLATED.includes(m.id));
+
+/** Placeholders of a syntax (`man <commande>`) are words, translated like the rest. */
+const PLACEHOLDERS: Record<string, string> = {
+  '<commande>': '<command>',
+  '<mot-clé>': '<keyword>',
+  '<fichier>': '<file>',
+  '<dossier>': '<folder>',
+  '<répertoire>': '<directory>',
+  '<chemin>': '<path>',
+  '<nom>': '<name>',
+};
+const withEnglishPlaceholders = (text: string) =>
+  Object.entries(PLACEHOLDERS).reduce((t, [fr, en]) => t.split(fr).join(en), text);
+
+/** Names of the practice file system: they are what the learner types, in every language. */
+const FILE_NAMES = ['projets', 'rapport', 'documents'];
+
+const ENVS = ['linux', 'macos', 'windows'] as const;
+const byEnvKeys = (map?: Partial<Record<string, string>>) => Object.keys(map ?? {}).sort();
+
+/** Every French text of a block or an exercise next to its English one, by key. */
+function variants(
+  key: string,
+  fr: { [k: string]: unknown },
+  en: { [k: string]: unknown },
+  field: string,
+): Pair[] {
+  const out: Pair[] = [];
+  if (typeof fr[field] === 'string') out.push({ key: `${key}.${field}`, fr: fr[field] as string, en: (en[field] ?? '') as string });
+  const frBy = (fr[`${field}ByEnv`] ?? {}) as Record<string, string>;
+  const enBy = (en[`${field}ByEnv`] ?? {}) as Record<string, string>;
+  for (const env of ENVS) {
+    if (frBy[env] !== undefined) out.push({ key: `${key}.${field}ByEnv.${env}`, fr: frBy[env], en: enBy[env] ?? '' });
+  }
+  return out;
+}
+
+interface LessonPairs { prose: Pair[]; code: Pair[] }
+
+function pairsOfLesson(mod: Module, lesson: Lesson): LessonPairs {
+  const body = LESSONS_EN[mod.id].lessons[lesson.id];
+  const key = `${mod.id}/${lesson.id}`;
+  const prose: Pair[] = [
+    { key: `${key}.title`, fr: lesson.title, en: CURRICULUM_EN[mod.id].lessons[lesson.id].title },
+    { key: `${key}.description`, fr: lesson.description, en: body.description },
+  ];
+  const code: Pair[] = [];
+  lesson.blocks.forEach((block, i) => {
+    const en = (body.blocks[i] ?? {}) as BlockText;
+    const at = `${key}.blocks[${i}]`;
+    (block.type === 'code' ? code : prose).push(...variants(at, { ...block }, { ...en }, 'content'));
+    prose.push(...variants(at, { ...block }, { ...en }, 'label'));
+  });
+  if (lesson.exercise) {
+    const en = (body.exercise ?? {}) as ExerciseText;
+    const at = `${key}.exercise`;
+    for (const field of ['instruction', 'hint', 'successMessage']) prose.push(...variants(at, { ...lesson.exercise }, { ...en }, field));
+    lesson.exercise.steps?.forEach((step, i) => {
+      for (const field of ['instruction', 'hint']) prose.push(...variants(`${at}.steps[${i}]`, { ...step }, { ...(en.steps?.[i] ?? {}) }, field));
+    });
+  }
+  return { prose, code };
+}
+
+const all = modules.flatMap((mod) => mod.lessons.map((lesson) => ({ mod, lesson, ...pairsOfLesson(mod, lesson) })));
+const prose = all.flatMap((l) => l.prose);
+const code = all.flatMap((l) => l.code);
+
+/** A line the learner types: it starts with the prompt of a shell. */
+const isCommandLine = (line: string) => /^(?:\$|PS>|%|>|#\s*\$) /.test(line) || /^PS [A-Z]:\\[^>]*> /.test(line);
+
+describe('lessons in English: nothing missing', () => {
+  it('translates at least the first module', () => {
+    expect(TRANSLATED.length).toBeGreaterThan(0);
+    // A mistyped module id in LESSONS_EN would otherwise be skipped in silence.
+    expect(modules.length).toBe(TRANSLATED.length);
+    expect(modules.map((m) => m.id)).toEqual(curriculum.map((m) => m.id).filter((id) => TRANSLATED.includes(id)));
+  });
+
+  it('describes every translated module', () => {
+    for (const mod of modules) {
+      expect(moduleDescription(mod, 'en'), mod.id).not.toBe(mod.description);
+      expect(moduleDescription(mod, 'fr'), mod.id).toBe(mod.description);
+    }
+  });
+
+  it('has every lesson of a translated module, and no other', () => {
+    for (const mod of modules) {
+      expect(Object.keys(LESSONS_EN[mod.id].lessons).sort(), mod.id).toEqual(mod.lessons.map((l) => l.id).sort());
+    }
+  });
+
+  it('has every block of every lesson, with the same variants per environment', () => {
+    const drift: string[] = [];
+    for (const { mod, lesson } of all) {
+      const body = LESSONS_EN[mod.id].lessons[lesson.id];
+      const key = `${mod.id}/${lesson.id}`;
+      if (body.blocks.length !== lesson.blocks.length) drift.push(`${key}: ${lesson.blocks.length} French blocks, ${body.blocks.length} English blocks`);
+      lesson.blocks.forEach((block: ContentBlock, i) => {
+        const en = body.blocks[i];
+        if (!en) return;
+        const same = (what: string, a: unknown, b: unknown) => {
+          if (JSON.stringify(a) !== JSON.stringify(b)) drift.push(`${key}.blocks[${i}] ${what}: fr ${JSON.stringify(a)} / en ${JSON.stringify(b)}`);
+        };
+        same('contentByEnv', byEnvKeys(block.contentByEnv), byEnvKeys(en.contentByEnv));
+        same('label', block.label !== undefined, en.label !== undefined);
+        same('labelByEnv', byEnvKeys(block.labelByEnv), byEnvKeys(en.labelByEnv));
+      });
+    }
+    expect(drift).toEqual([]);
+  });
+
+  it('has the text of every exercise and of every step, with the same variants', () => {
+    const drift: string[] = [];
+    for (const { mod, lesson } of all) {
+      const fr = lesson.exercise;
+      const en = LESSONS_EN[mod.id].lessons[lesson.id].exercise;
+      const key = `${mod.id}/${lesson.id}`;
+      if (!fr !== !en) drift.push(`${key}: exercise ${fr ? 'missing in English' : 'only in English'}`);
+      if (!fr || !en) continue;
+      if (JSON.stringify(byEnvKeys(fr.instructionByEnv)) !== JSON.stringify(byEnvKeys(en.instructionByEnv))) drift.push(`${key}: instructionByEnv`);
+      if (JSON.stringify(byEnvKeys(fr.hintByEnv)) !== JSON.stringify(byEnvKeys(en.hintByEnv))) drift.push(`${key}: hintByEnv`);
+      if ((fr.steps?.length ?? 0) !== (en.steps?.length ?? 0)) drift.push(`${key}: ${fr.steps?.length ?? 0} French steps, ${en.steps?.length ?? 0} English steps`);
+      fr.steps?.forEach((step, i) => {
+        const text = en.steps?.[i];
+        if (!text) return;
+        if (JSON.stringify(byEnvKeys(step.instructionByEnv)) !== JSON.stringify(byEnvKeys(text.instructionByEnv))) drift.push(`${key}.steps[${i}]: instructionByEnv`);
+        if (JSON.stringify(byEnvKeys(step.hintByEnv)) !== JSON.stringify(byEnvKeys(text.hintByEnv))) drift.push(`${key}.steps[${i}]: hintByEnv`);
+      });
+    }
+    expect(drift).toEqual([]);
+  });
+
+  it('leaves no text empty', () => {
+    expect([...prose, ...code].filter((p) => !p.en.trim()).map((p) => p.key)).toEqual([]);
+    expect(prose.length + code.length).toBeGreaterThan(100);
+  });
+});
+
+describe('lessons in English: the same lesson', () => {
+  it('prose: no French left, commands, figures and emphasis kept, imposed vocabulary', () => {
+    const pairs = prose.map((p) => ({ ...p, fr: withEnglishPlaceholders(p.fr) }));
+    expect(auditPairs(pairs, { allow: FILE_NAMES, sameInBoth: SAME_IN_BOTH })).toEqual([]);
+  });
+
+  it('examples: the same number of lines, and every command line untouched', () => {
+    const drift: string[] = [];
+    for (const { key, fr, en } of code) {
+      const a = fr.split('\n');
+      const b = en.split('\n');
+      if (a.length !== b.length) {
+        drift.push(`${key}: ${a.length} French lines, ${b.length} English lines`);
+        continue;
+      }
+      a.forEach((line, i) => {
+        if (isCommandLine(line) && line !== b[i]) drift.push(`${key} line ${i + 1}: "${line}" became "${b[i]}"`);
+        if (isCommandLine(b[i]) !== isCommandLine(line)) drift.push(`${key} line ${i + 1}: a command line on one side only`);
+      });
+    }
+    expect(drift).toEqual([]);
+  });
+
+  it('examples: a line changes only where the French one holds French', () => {
+    // An output of a real tool (ls, git, PowerShell) is English already and must not move.
+    const drift: string[] = [];
+    for (const { key, fr, en } of code) {
+      const b = en.split('\n');
+      fr.split('\n').forEach((line, i) => {
+        if (line === b[i] || b[i] === undefined) return;
+        if (frenchLeftovers(line, FILE_NAMES).length === 0 && !FRENCH_WITHOUT_ACCENT.test(line)) {
+          drift.push(`${key} line ${i + 1}: "${line}" became "${b[i]}" although it holds no French`);
+        }
+      });
+    }
+    expect(drift).toEqual([]);
+  });
+
+  it('examples: no French left in the comments and outputs', () => {
+    const left = code.flatMap(({ key, en }) =>
+      en.split('\n').flatMap((line, i) => [
+        ...frenchLeftovers(line, FILE_NAMES).map((hit) => `${key} line ${i + 1}: ${hit}`),
+        ...(FRENCH_WITHOUT_ACCENT.test(line) ? [`${key} line ${i + 1}: ${line}`] : []),
+      ]),
+    );
+    expect(left).toEqual([]);
+  });
+
+  it('keeps the lines of an example the same width where a diagram lines them up', () => {
+    // "commande   options   argument" under "ls -la Documents": the columns must still point at their word.
+    for (const { key, fr, en } of code) {
+      if (!fr.includes('│')) continue;
+      const bars = (text: string) => text.split('\n').filter((l) => l.includes('│')).map((l) => [...l].flatMap((c, i) => (c === '│' ? [i] : [])));
+      expect(bars(en), key).toEqual(bars(fr));
+      const starts = (text: string) => {
+        const lines = text.split('\n');
+        const last = lines[lines.length - 1];
+        return [...last.matchAll(/\S+(?: \S+)*/g)].map((m) => m.index);
+      };
+      expect(starts(en), `${key}: the labels start under the same columns`).toEqual(starts(fr));
+    }
+  });
+});
+
+/** Texts that are rightly the same in both languages: a syntax, a name. */
+const SAME_IN_BOTH: readonly string[] = [];
+
+/** French words without an accent that the accent-based detector cannot see in an example. */
+const FRENCH_WITHOUT_ACCENT = /\b(?:commandes?|disponibles|chemin|liste le contenu|sans|avec|il|sur quoi|agir|apparaît|param[eè]tre)\b/i;
+
+describe('lessons in English: the same exercise', () => {
+  it('keeps the validator, the steps and the setup of the French lesson', () => {
+    for (const { mod, lesson } of all) {
+      const en = localizeLesson(mod.id, lesson, 'en');
+      const key = `${mod.id}/${lesson.id}`;
+      expect(en.id, key).toBe(lesson.id);
+      expect(en.blocks.map((b) => b.type), key).toEqual(lesson.blocks.map((b) => b.type));
+      const a = lesson.exercise as Exercise | undefined;
+      const b = en.exercise as Exercise | undefined;
+      expect(b?.validate, key).toBe(a?.validate);
+      expect(b?.setup, key).toBe(a?.setup);
+      expect(b?.restart, key).toBe(a?.restart);
+      expect(b?.steps?.map((s) => s.check), key).toEqual(a?.steps?.map((s) => s.check));
+      expect(b?.steps?.map((s) => s.warn), key).toEqual(a?.steps?.map((s) => s.warn));
+    }
+  });
+
+  it('shows the English text of every block and of the exercise', () => {
+    for (const { mod, lesson } of all) {
+      const en = localizeLesson(mod.id, lesson, 'en');
+      const body = LESSONS_EN[mod.id].lessons[lesson.id];
+      expect(en.description).toBe(body.description);
+      en.blocks.forEach((block, i) => {
+        expect(block.content).toBe(body.blocks[i].content);
+        expect(block.contentByEnv).toEqual(body.blocks[i].contentByEnv);
+        expect(block.label).toBe(body.blocks[i].label);
+        expect(block.labelByEnv).toEqual(body.blocks[i].labelByEnv);
+      });
+      expect(en.exercise?.instruction).toBe(body.exercise?.instruction);
+      expect(en.exercise?.successMessage).toBe(body.exercise?.successMessage);
+    }
+  });
+
+  it('returns the French lesson itself in French', () => {
+    for (const { mod, lesson } of all) expect(localizeLesson(mod.id, lesson, 'fr')).toBe(lesson);
+  });
+
+  it('keeps the French body, under its English title, for a module not translated yet', () => {
+    const pending = curriculum.find((m) => !TRANSLATED.includes(m.id));
+    if (!pending) return;
+    const lesson = pending.lessons[0];
+    const en = localizeLesson(pending.id, lesson, 'en');
+    expect(en.title).toBe(CURRICULUM_EN[pending.id].lessons[lesson.id].title);
+    expect(en.blocks).toBe(lesson.blocks);
+    expect(en.exercise).toBe(lesson.exercise);
+  });
+});

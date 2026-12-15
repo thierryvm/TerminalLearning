@@ -30,6 +30,8 @@ export const PROVIDER_KEY = 'ai_tutor_provider';
 export const CONSENT_KEY = 'ai_consent_v1';
 export const RATE_KEY = 'ai_rate_v1';
 export const MODE_KEY = 'ai_tutor_mode';
+/** Prefix for the learner's model choice per provider (`providers/modelChoices.ts`). Not a secret. */
+export const MODEL_KEY_PREFIX = 'ai_tutor_model_';
 const DB_NAME = 'ai_keys_encrypted';
 const DB_VERSION = 1;
 const STORE_NAME = 'keys';
@@ -279,11 +281,21 @@ export async function forgetKey(provider: Provider): Promise<void> {
 }
 
 /**
+ * Window event fired at the end of `clearAiSessionData`. Clearing storage does
+ * not reach the state a mounted tutor already holds in memory (consent,
+ * conversation, unlocked passphrase), and a `storage` event never fires in the
+ * tab that made the change: the tutor listens to this event instead, so a
+ * sign-out from another tab also wipes the panel left open in this one.
+ */
+export const AI_SESSION_CLEARED_EVENT = 'tl:ai-session-cleared';
+
+/**
  * Clears all AI session data at signout (THI-207, defense-in-depth + RGPD).
  *
  * RGPD critical: `ai_consent_v1` survives signout in localStorage by default
  * — next user on the same device inherits consent without seeing the modal.
- * Plain API keys, the last selected provider, the rate counter and the tutor
+ * Plain API keys, the last selected provider, the model choices, the rate
+ * counter and the tutor
  * mode are also flushed so a sequential user does not inherit a previous
  * user's state.
  *
@@ -297,7 +309,10 @@ export async function clearAiSessionData(opts?: { includeEncrypted?: boolean }):
   const ls = getLocalStorage();
   const ss = (globalThis as { sessionStorage?: Storage }).sessionStorage;
 
-  for (const p of PROVIDERS) ls.removeItem(LS_PREFIX + p);
+  for (const p of PROVIDERS) {
+    ls.removeItem(LS_PREFIX + p);
+    ls.removeItem(MODEL_KEY_PREFIX + p);
+  }
   ls.removeItem(PROVIDER_KEY);
   ls.removeItem(CONSENT_KEY);
 
@@ -310,6 +325,10 @@ export async function clearAiSessionData(opts?: { includeEncrypted?: boolean }):
 
   if (opts?.includeEncrypted) {
     for (const p of PROVIDERS) await forgetKey(p);
+  }
+
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event(AI_SESSION_CLEARED_EVENT));
   }
 }
 
