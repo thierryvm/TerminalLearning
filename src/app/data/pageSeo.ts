@@ -70,3 +70,17 @@ export function commandPageSeo(cmd: { id: string; name: string; summary: string;
     path: `/app/reference/${cmd.id.replace(/_/g, '-')}`,
   };
 }
+
+/** Title, description and path of the page of one lesson (/app/learn/:module/:lesson). */
+export function lessonPageSeo(
+  mod: { id: string; title: string },
+  lesson: { id: string; title: string; description: string },
+): PageSeo {
+  return {
+    title: `${lesson.title} — ${mod.title} | Terminal Learning`,
+    description:
+      lesson.description ||
+      `Apprends ${lesson.title} dans le module ${mod.title}. Exercice interactif avec émulateur terminal. Gratuit, open source.`,
+    path: `/app/learn/${mod.id}/${lesson.id}`,
+  };
+}

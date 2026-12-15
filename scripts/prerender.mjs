@@ -39,16 +39,19 @@ async function main() {
   try {
     const { renderPages } = await vite.ssrLoadModule('/scripts/prerender-entry.tsx');
     const extraSitemap = [];
-    for (const { seo, body, sitemap, alternates } of renderPages()) {
+    let lessons = 0;
+    for (const { seo, body, sitemap, listed, alternates } of renderPages()) {
       const head = withHead(shell, seo);
       const html = withBody(alternates ? withAlternates(head, alternates === true ? '/' : alternates) : head, body);
       const out = resolve(dist, `.${seo.path}`, 'index.html');
       mkdirSync(dirname(out), { recursive: true });
       writeFileSync(out, html);
       if (sitemap) extraSitemap.push(seo.path);
+      else if (listed) lessons += 1;
       else console.log(`prerender: ${seo.path} (${Math.round(html.length / 1024)} kB)`);
     }
     console.log(`prerender: ${extraSitemap.length} generated pages (commands and career paths)`);
+    console.log(`prerender: ${lessons} lesson pages`);
     // Command and career path pages come from data files: add them to the built sitemap.
     const sitemapPath = resolve(dist, 'sitemap.xml');
     writeFileSync(sitemapPath, withSitemapUrls(readFileSync(sitemapPath, 'utf-8'), extraSitemap));
