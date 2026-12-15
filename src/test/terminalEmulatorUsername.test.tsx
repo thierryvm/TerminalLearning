@@ -29,11 +29,14 @@ describe('TerminalEmulator with a signed-in learner', () => {
     expect(screen.queryByText(/Operation not permitted/)).toBeNull();
   });
 
-  it('runs as the lesson account and shows the learner only in the title bar', () => {
+  it('runs as the lesson account and names the learner alone in the title bar', () => {
     render(<TerminalEmulator username="alice" />);
     type('whoami');
-    expect(screen.getByText('user', { selector: 'div,span,pre' })).toBeInTheDocument();
+    // The whole output line is `user`, never the learner's name.
+    expect(screen.getAllByText('user').length).toBeGreaterThan(0);
+    expect(screen.queryByText('alice')).toBeNull();
     expect(screen.getAllByText(/^user@terminal-lab:~\$$/).length).toBeGreaterThan(0);
-    expect(screen.getByText(/— alice@terminal-lab/)).toBeInTheDocument();
+    // The title bar names the learner alone: `alice@host` would read as the shell account.
+    expect(screen.getByText('— alice')).toBeInTheDocument();
   });
 });

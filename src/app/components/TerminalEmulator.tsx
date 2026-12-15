@@ -216,7 +216,6 @@ export function TerminalEmulator({ onCommand, welcomeMessage, className = '', us
   // putting it on the state made chmod/chown lessons fail for signed-in learners
   // (files owned by `user`, not by them). Found by the server replay (ADR-010).
   const activeState = termState;
-  const shownUser = username || termState.user;
 
   const handleSubmit = useCallback(
     (e: React.FormEvent) => {
@@ -370,7 +369,7 @@ export function TerminalEmulator({ onCommand, welcomeMessage, className = '', us
           {ENV_TITLE_LABEL[environment]}
         </span>
         <span className="text-[var(--github-text-secondary)] text-xs font-mono">
-          — {shownUser}@{activeState.hostname}
+          — {username ?? `${activeState.user}@${activeState.hostname}`}
         </span>
       </div>
 
