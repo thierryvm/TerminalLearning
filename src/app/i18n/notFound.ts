@@ -4,7 +4,7 @@ import type { Locale } from './locale';
 const fr = {
   terminal: {
     cd: ' cd /page-introuvable',
-    error: 'bash: /page-introuvable: No such file or directory',
+    error: 'bash: cd: /page-introuvable: No such file or directory',
     ls: ' ls ~/',
     listing: 'terminal-learning/  commandes/  leçons/',
   },
@@ -33,7 +33,7 @@ export type NotFoundCopy = typeof fr;
 const en: NotFoundCopy = {
   terminal: {
     cd: ' cd /page-not-found',
-    error: 'bash: /page-not-found: No such file or directory',
+    error: 'bash: cd: /page-not-found: No such file or directory',
     ls: ' ls ~/',
     listing: 'terminal-learning/  commands/  lessons/',
   },

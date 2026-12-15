@@ -9,6 +9,7 @@ import { FOUNDATIONS, REFERENTIALS } from '../../app/data/competencies';
 import { CAREER_PATHS } from '../../app/data/careerPaths';
 import { BEYOND_EN, COMPETENCIES_COPY, COMPETENCIES_EN, foundationsIn, referentialIn } from '../../app/i18n/competencies';
 import { CompetencyFramework } from '../../app/components/paths/CompetencyFramework';
+import { findCommandBySlug } from '../../app/components/reference/CommandDetails';
 import { LocaleProvider } from '../../app/i18n/locale';
 import { auditPairs, pairsOf, skeleton, type Pair } from './toolkit';
 
@@ -64,5 +65,23 @@ describe('competencies: one component, two languages', () => {
       return out;
     };
     expect(draw('en')).toBe(draw('fr'));
+  });
+});
+
+describe('competencies: links to the Reference', () => {
+  it.each(CAREER_PATHS.map((p) => p.slug))('point to a command page that exists, never to a catalogue id (%s)', (slug) => {
+    const { container } = render(
+      <MemoryRouter>
+        <LocaleProvider locale="fr">
+          <CompetencyFramework pathSlug={slug} locale="fr" />
+        </LocaleProvider>
+      </MemoryRouter>,
+    );
+    const hrefs = [...container.querySelectorAll('a[href^="/app/reference/"]')].map((a) => a.getAttribute('href') ?? '');
+    for (const href of hrefs) {
+      // zip_unzip once led crawlers to a "command not found" page (soft 404).
+      expect(href, href).not.toContain('_');
+      expect(findCommandBySlug(href.replace('/app/reference/', '')), href).toBeDefined();
+    }
   });
 });

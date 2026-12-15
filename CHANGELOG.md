@@ -5,6 +5,18 @@
 
 ---
 
+## 🧹 15 décembre 2026 — Plus de page d'erreur indexée par Google
+
+*SEO · finitions de la vitrine*
+
+**Le défi :** Google avait indexé `/app/reference/zip_unzip` avec le titre « Commande introuvable ». La cause : les liens « Ce que ce parcours valide » pointaient vers l'identifiant interne d'une commande (`zip_unzip`) au lieu de l'adresse de sa page (`zip-unzip`). Comme le site répond 200 à toute adresse, la page d'erreur passait pour une vraie page.
+
+**La décision :** les liens passent par la même fonction que la Référence ; les cinq anciennes adresses redirigent (301) vers la bonne page, et l'application rattrape toute adresse de ce genre. La page 404 demande aux moteurs de ne pas l'indexer (`noindex`) et rend la consigne d'origine en sortant. Au passage : les 11 descriptions de modules tutoient comme le reste de l'accueil, et le faux terminal de la 404 affiche la vraie erreur de bash (`bash: cd: …`) sous un titre `bash`.
+
+**L'impact :** un test rend les 7 parcours et refuse tout lien de la Référence qui ne mène pas à une commande existante (il échouait sur 5 parcours avant le correctif) ; un autre vérifie le `noindex` et sa remise en place.
+
+---
+
 ## 🔏 15 décembre 2026 — Le serveur peut certifier une leçon réussie
 
 *Espace enseignement · phase 3 · anti-triche · moindre privilège*

@@ -22,12 +22,30 @@ function renderAt(url: string) {
   );
 }
 
+describe('404 page and search engines', () => {
+  it('asks crawlers not to index it, then gives the previous directive back', () => {
+    const tag = document.createElement('meta');
+    tag.setAttribute('name', 'robots');
+    tag.setAttribute('content', 'index, follow');
+    document.head.appendChild(tag);
+    const { unmount, getByText } = renderAt('/nulle-part');
+    expect(document.head.querySelectorAll('meta[name="robots"]')).toHaveLength(1);
+    expect(tag.getAttribute('content')).toBe('noindex, nofollow');
+    expect(getByText('terminal — bash')).toBeInTheDocument();
+    unmount();
+    expect(tag.getAttribute('content')).toBe('index, follow');
+    tag.remove();
+  });
+});
+
 describe('404 page in two languages', () => {
   it('translates every text faithfully', () => {
     const pairs = pairsOf(NOT_FOUND_COPY.fr, NOT_FOUND_COPY.en, 'NOT_FOUND_COPY');
     // The shell's own error message and the command typed are the same in every language.
     expect(auditPairs(pairs, { sameInBoth: [NOT_FOUND_COPY.en.terminal.ls] })).toEqual([]);
-    expect(NOT_FOUND_COPY.en.terminal.error).toMatch(/^bash: \/page-not-found: No such file or directory$/);
+    expect(NOT_FOUND_COPY.en.terminal.error).toMatch(/^bash: cd: \/page-not-found: No such file or directory$/);
+    // Same shell in the title bar and in the error line (real bash 5 output of `cd`).
+    expect(NOT_FOUND_COPY.fr.terminal.error).toBe('bash: cd: /page-introuvable: No such file or directory');
   });
 
   it('has the same structure in French and in English', () => {

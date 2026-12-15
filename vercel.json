@@ -12,6 +12,13 @@
       "claude/*": false
     }
   },
+  "redirects": [
+    { "source": "/app/reference/head_tail", "destination": "/app/reference/head-tail", "permanent": true },
+    { "source": "/app/reference/redirect_output", "destination": "/app/reference/redirect-output", "permanent": true },
+    { "source": "/app/reference/redirect_stderr", "destination": "/app/reference/redirect-stderr", "permanent": true },
+    { "source": "/app/reference/run_script", "destination": "/app/reference/run-script", "permanent": true },
+    { "source": "/app/reference/zip_unzip", "destination": "/app/reference/zip-unzip", "permanent": true }
+  ],
   "rewrites": [
     { "source": "/en", "destination": "/en/index.html" },
     { "source": "/story", "destination": "/story/index.html" },

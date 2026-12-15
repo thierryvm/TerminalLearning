@@ -7,6 +7,7 @@ import { Button } from './ui/button';
 import { useLocale } from '../i18n/locale';
 import { localizePath } from '../i18n/paths';
 import { NOT_FOUND_COPY, type NotFoundCopy } from '../i18n/notFound';
+import { useNoIndex } from '../hooks/useNoIndex';
 
 const terminalLines = (t: NotFoundCopy['terminal']) => [
   { prompt: '$', command: t.cd, delay: 0 },
@@ -78,6 +79,7 @@ export function NotFound() {
   const locale = useLocale();
   const t = NOT_FOUND_COPY[locale];
   const [activeLine, setActiveLine] = useState(0);
+  useNoIndex();
 
   useEffect(() => {
     const timers = LINE_DELAYS.map((delay, i) =>
@@ -111,7 +113,7 @@ export function NotFound() {
             <span className="w-3 h-3 rounded-full bg-[#ff5f57]" aria-hidden="true" />
             <span className="w-3 h-3 rounded-full bg-[#febc2e]" aria-hidden="true" />
             <span className="w-3 h-3 rounded-full bg-[#28c840]" aria-hidden="true" />
-            <span className="flex-1 text-center text-xs text-[#484f58] font-mono">terminal — zsh</span>
+            <span className="flex-1 text-center text-xs text-[#484f58] font-mono">terminal — bash</span>
           </div>
 
           {/* Terminal content */}
