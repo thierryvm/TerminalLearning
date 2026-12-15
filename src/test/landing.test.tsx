@@ -177,3 +177,83 @@ describe('Landing — career path link', () => {
     act(() => setCareerPath(null));
   });
 });
+
+// ── Lights of the key sections ───────────────────────────────────────────────
+
+describe('Landing — lights of the Modules and Career paths sections', () => {
+  it('carries the colour of the chosen system on the whole page, and follows the selector', async () => {
+    const { fireEvent } = await import('@testing-library/react');
+    const { ENV_GLOW } = await import('../app/components/landing/envGlow');
+    const { container } = renderLanding();
+    const page = container.querySelector<HTMLElement>('.tl-page')!;
+    for (const [label, env] of [['macOS', 'macos'], ['Windows', 'windows'], ['Linux', 'linux']] as const) {
+      fireEvent.click(screen.getByRole('button', { name: label }));
+      expect(page.style.getPropertyValue('--env-glow')).toBe(ENV_GLOW[env]);
+    }
+  });
+
+  it('lights the two sections and their titles, and no other', () => {
+    const { container } = renderLanding();
+    const lit = Array.from(container.querySelectorAll('section.tl-lit'));
+    expect(lit).toHaveLength(2);
+    expect(lit[0].querySelector('.tl-modules')).not.toBeNull();
+    expect(lit[1].id).toBe('parcours');
+    for (const section of lit) {
+      // The light is decoration, hidden from assistive tech.
+      expect(section.querySelector('.tl-lit-glow')?.getAttribute('aria-hidden')).toBe('true');
+      expect(section.querySelector('h2')?.className).toContain('tl-display-lit');
+    }
+    expect(container.querySelectorAll('h2.tl-display-lit')).toHaveLength(2);
+  });
+
+  it('gives every module card its own colour', async () => {
+    const { getLandingContent: content } = await import('../app/i18n/landing');
+    const { container } = renderLanding();
+    const cards = Array.from(container.querySelectorAll<HTMLElement>('.tl-module'));
+    const modules = content('fr').MODULE_PREVIEWS;
+    expect(cards).toHaveLength(modules.length);
+    cards.forEach((card, i) => expect(card.style.getPropertyValue('--tl-accent')).toBe(modules[i].color));
+  });
+
+  it('numbers the stops of the career route without adding them to the link names', async () => {
+    const { setCareerPath } = await import('../app/lib/careerPathChoice');
+    const { act } = await import('@testing-library/react');
+    act(() => setCareerPath('data'));
+    const { container } = renderLanding();
+    const stops = Array.from(container.querySelectorAll<HTMLElement>('#parcours .tl-stop'));
+    expect(stops).toHaveLength(CAREER_PATHS.length);
+    const paths = getCareerPaths('fr');
+    stops.forEach((stop, i) => {
+      // The number is decoration: the link is still named by its title and its audience alone.
+      expect(screen.getByRole('link', { name: new RegExp(`^${escapeRegExp(paths[i].title)}\\s*${escapeRegExp(paths[i].audience)}$`) })).toBe(stop);
+      const node = stop.querySelector('.tl-stop-node')!;
+      expect(node.textContent).toBe(String(i + 1).padStart(2, '0'));
+      expect(node.getAttribute('aria-hidden')).toBe('true');
+      // Only the path the visitor follows stays lit.
+      expect(stop.dataset.followed).toBe(CAREER_PATHS[i].slug === 'data' ? 'true' : undefined);
+    });
+    act(() => setCareerPath(null));
+  });
+});
+
+// ── Reduced motion: the lights stay, nothing moves ───────────────────────────
+
+describe('Landing — lights under reduced motion', () => {
+  it('declares every animation of the lit sections inside a no-preference block', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { resolve } = await import('node:path');
+    const css = readFileSync(resolve(__dirname, '../styles/theme.css'), 'utf-8');
+    // The global reduced-motion rule shortens durations but keeps delays: a delayed entrance
+    // with fill "both" would leave the stops hidden, then pop them in. So these animations
+    // must not exist at all for a visitor who asked for no motion.
+    const guarded = Array.from(css.matchAll(/@media \(prefers-reduced-motion: no-preference\) \{([\s\S]*?)\n  \}\n/g))
+      .map((m) => m[1])
+      .join('\n');
+    for (const name of ['tl-beam', 'tl-rail-draw', 'tl-stop-pop']) {
+      const uses = Array.from(css.matchAll(new RegExp(`animation:[^;]*\\b${name}\\b`, 'g')));
+      const guardedUses = Array.from(guarded.matchAll(new RegExp(`animation:[^;]*\\b${name}\\b`, 'g')));
+      expect(uses.length, name).toBeGreaterThan(0);
+      expect(guardedUses.length, name).toBe(uses.length);
+    }
+  });
+});
