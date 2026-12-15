@@ -8,7 +8,7 @@
   Ici le secret va de Vault à Vercel en mémoire, par l'entrée standard : jamais affiché,
   jamais dans la ligne de commande, jamais dans le presse-papiers.
 
-  Lancement, dans le dossier du dépôt (lié à Vercel), après `work perso -NoCd` :
+  Lancement, dans n'importe quel dossier, après `work perso -NoCd` :
     git fetch origin claude/project-thread-cca19a
     git show origin/claude/project-thread-cca19a:scripts/ops/sync-verify-secret.ps1 | Set-Content -Encoding utf8 $env:TEMP\tl-sync.ps1
     pwsh -ExecutionPolicy Bypass -File $env:TEMP\tl-sync.ps1
@@ -23,7 +23,9 @@ if (-not $env:SUPABASE_ACCESS_TOKEN) {
   throw "SUPABASE_ACCESS_TOKEN absent : lance d'abord « work perso -NoCd » dans cette fenêtre."
 }
 if (-not (Get-Command vercel -ErrorAction SilentlyContinue)) { throw 'La commande vercel est introuvable.' }
-if (-not (Test-Path .vercel/project.json)) { throw "Ce dossier n'est pas lié à Vercel (.vercel/project.json absent) : lance le script depuis le dossier du dépôt." }
+# Projet Vercel visé explicitement (identifiants publics, pas des secrets) : pas besoin de `vercel link`.
+$env:VERCEL_ORG_ID = 'team_1OqGNo4IePhrMgU0nfCnuqyK'
+$env:VERCEL_PROJECT_ID = 'prj_mfBbwmor5DhN57SEasB1RtYAFE5m'
 
 # ── 1. Lire le secret dans Vault (non affiché) ───────────────────────────────
 $uri = "https://api.supabase.com/v1/projects/$project/database/query"
