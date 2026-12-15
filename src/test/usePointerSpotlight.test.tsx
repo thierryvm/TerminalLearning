@@ -46,11 +46,14 @@ describe('usePointerSpotlight', () => {
   it('keeps one update per frame: the last move wins', () => {
     render(<Grid />);
     const [a] = screen.getAllByRole('link');
-    a.getBoundingClientRect = () => rect(0, 0);
+    const measure = vi.fn(() => rect(0, 0));
+    a.getBoundingClientRect = measure;
     const grid = screen.getByTestId('grid');
     fireEvent.pointerMove(grid, { pointerType: 'mouse', clientX: 10, clientY: 10 });
     fireEvent.pointerMove(grid, { pointerType: 'mouse', clientX: 80, clientY: 30 });
     flush();
+    // The first frame was cancelled: the card is measured once, for the last position.
+    expect(measure).toHaveBeenCalledTimes(1);
     expect(a.style.getPropertyValue('--mx')).toBe('80px');
     expect(a.style.getPropertyValue('--my')).toBe('30px');
   });
@@ -61,8 +64,19 @@ describe('usePointerSpotlight', () => {
     const grid = screen.getByTestId('grid');
     fireEvent.pointerMove(grid, { pointerType: 'touch', clientX: 60, clientY: 45 });
     fireEvent.pointerMove(grid, { pointerType: 'pen', clientX: 60, clientY: 45 });
-    flush();
     expect(frames).toHaveLength(0);
+    flush();
     expect(a.style.getPropertyValue('--mx')).toBe('');
+  });
+
+  it('cancels the pending frame when the group goes away', () => {
+    const { unmount } = render(<Grid />);
+    const [a] = screen.getAllByRole('link');
+    const measure = vi.fn(() => rect(0, 0));
+    a.getBoundingClientRect = measure;
+    fireEvent.pointerMove(screen.getByTestId('grid'), { pointerType: 'mouse', clientX: 10, clientY: 10 });
+    unmount();
+    flush();
+    expect(measure).not.toHaveBeenCalled();
   });
 });

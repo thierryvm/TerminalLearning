@@ -529,7 +529,7 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
                     to={`/app/learn/${mod.id}/${mod.firstLessonId}`}
                     aria-label={t.modules.cardAria(mod.title, mod.description)}
                     className="tl-card tl-card-link tl-module block h-full rounded-xl p-4 sm:p-5 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
-                    style={{ '--accent': mod.color } as CSSProperties}
+                    style={{ '--tl-accent': mod.color } as CSSProperties}
                   >
                     <div className="flex items-center gap-3">
                       <div className="tl-module-icon p-2 rounded-lg shrink-0">
@@ -600,7 +600,7 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
                   <Link
                     to={localizePath(`/parcours/${path.slug}`, locale)}
                     data-followed={followedPath?.slug === path.slug ? 'true' : undefined}
-                    className="tl-stop flex items-center gap-4 px-5 py-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-500/60"
+                    className="tl-stop flex items-center gap-3 sm:gap-4 px-4 sm:px-5 py-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-500/60"
                     style={{ '--i': i } as CSSProperties}
                   >
                     <span className="tl-stop-node" aria-hidden="true">

@@ -19,10 +19,12 @@ export function usePointerSpotlight<T extends HTMLElement>(selector: string) {
       const { clientX, clientY, currentTarget: container } = event;
       cancelAnimationFrame(frame.current);
       frame.current = requestAnimationFrame(() => {
-        container.querySelectorAll<HTMLElement>(selector).forEach((el) => {
-          const rect = el.getBoundingClientRect();
-          el.style.setProperty('--mx', `${Math.round(clientX - rect.left)}px`);
-          el.style.setProperty('--my', `${Math.round(clientY - rect.top)}px`);
+        // Read every box first, write afterwards: one layout pass per frame, not one per card.
+        const targets = Array.from(container.querySelectorAll<HTMLElement>(selector));
+        const rects = targets.map((el) => el.getBoundingClientRect());
+        targets.forEach((el, i) => {
+          el.style.setProperty('--mx', `${Math.round(clientX - rects[i].left)}px`);
+          el.style.setProperty('--my', `${Math.round(clientY - rects[i].top)}px`);
         });
       });
     },
