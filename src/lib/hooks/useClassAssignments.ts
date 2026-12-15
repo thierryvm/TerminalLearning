@@ -90,7 +90,8 @@ export function useClassAssignments(classId: string | undefined): UseClassAssign
   const give = useCallback(
     async (pathSlug: string, dueOn: string | null, note: string) => {
       if (!supabase || !classId) return false;
-      const clean = note.trim();
+      // Same rule as the server (migration 040): no control or text-direction characters.
+      const clean = note.replace(/[\x01-\x09\x0B-\x1F\x7F\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, '').trim();
       if (clean.length > ASSIGNMENT_NOTE_MAX) {
         setError(`La consigne fait au plus ${ASSIGNMENT_NOTE_MAX} caractères.`);
         return false;
@@ -108,7 +109,7 @@ export function useClassAssignments(classId: string | undefined): UseClassAssign
             code === PG_UNIQUE
               ? 'Ce parcours est déjà donné à cette classe.'
               : code === PG_CHECK
-                ? `Vérifie l’échéance (pas dans le passé) : une classe a au plus ${MAX_OPEN_ASSIGNMENTS} devoirs ouverts.`
+                ? `Vérifie l’échéance (d’aujourd’hui à un an), et qu’il reste de la place : ${MAX_OPEN_ASSIGNMENTS} devoirs ouverts au plus par classe.`
                 : GENERIC_ERROR,
           );
           return false;

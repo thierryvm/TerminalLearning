@@ -27,7 +27,9 @@ insert into class_enrollments(class_id, student_id) values
  ('cccccccc-0000-0000-0000-000000000003','00000000-0000-0000-0000-0000000000c1'),
  ('cccccccc-0000-0000-0000-000000000002','00000000-0000-0000-0000-0000000000c2');
 -- An assignment already present in the closed class (given before closing).
+alter table class_assignments disable trigger class_assignments_guard;
 insert into class_assignments(class_id, path_slug) values ('cccccccc-0000-0000-0000-000000000003','data');
+alter table class_assignments enable trigger class_assignments_guard;
 
 create function pg_temp.as_user(u text) returns void language sql as $$ select set_config('request.jwt.claim.sub', u, false) $$;
 create function pg_temp.check(ok boolean, label text) returns void language plpgsql as $$
@@ -42,10 +44,19 @@ begin
 exception when others then
   if sqlerrm like 'FAIL:%' then raise; end if;
 end $$;
+-- Runs `stmt` as user `u` and returns the SQLSTATE it fails with ('' if it succeeds).
+create function pg_temp.state_of(u text, stmt text) returns text language plpgsql as $$
+begin
+  perform pg_temp.as_user(u);
+  execute stmt;
+  return '';
+exception when others then
+  return sqlstate;
+end $$;
 create function pg_temp.total() returns int language sql security definer as $$ select count(*)::int from public.class_assignments $$;
 create function pg_temp.archived_of(s text) returns timestamptz language sql security definer as $$
   select archived_at from public.class_assignments where class_id = 'cccccccc-0000-0000-0000-000000000001' and path_slug = s order by created_at desc limit 1 $$;
-grant execute on function pg_temp.as_user(text), pg_temp.check(boolean,text), pg_temp.fails(text,text,text), pg_temp.total(), pg_temp.archived_of(text) to authenticated;
+grant execute on function pg_temp.as_user(text), pg_temp.check(boolean,text), pg_temp.fails(text,text,text), pg_temp.state_of(text,text), pg_temp.total(), pg_temp.archived_of(text) to authenticated;
 
 set role authenticated;
 
@@ -69,6 +80,12 @@ select pg_temp.fails('00000000-0000-0000-0000-0000000000a1',
 select pg_temp.fails('00000000-0000-0000-0000-0000000000a1',
   $$insert into class_assignments(class_id, path_slug, note) values ('cccccccc-0000-0000-0000-000000000001','data', repeat('x', 281))$$,
   'a note over 280 characters');
+select pg_temp.fails('00000000-0000-0000-0000-0000000000a1',
+  $$insert into class_assignments(class_id, path_slug, note) values ('cccccccc-0000-0000-0000-000000000001','data', 'abc' || chr(8238) || 'def')$$,
+  'a note with a text-direction character');
+select pg_temp.fails('00000000-0000-0000-0000-0000000000a1',
+  $$insert into class_assignments(class_id, path_slug, due_on) values ('cccccccc-0000-0000-0000-000000000001','data', '9999-12-31')$$,
+  'a due date years ahead');
 select pg_temp.fails('00000000-0000-0000-0000-0000000000a1',
   $$insert into class_assignments(class_id, path_slug, archived_at, created_at) values ('cccccccc-0000-0000-0000-000000000001','data', now(), now())$$,
   'an assignment created already closed');
@@ -130,6 +147,17 @@ select pg_temp.check(pg_temp.archived_of('developpeur') > now() - interval '1 mi
 select pg_temp.fails('00000000-0000-0000-0000-0000000000a1',
   $$update class_assignments set archived_at = null where class_id = 'cccccccc-0000-0000-0000-000000000001'$$,
   'reopening a closed assignment');
+select pg_temp.fails('00000000-0000-0000-0000-0000000000a1',
+  $$update class_assignments set note = 'réécrit' where class_id = 'cccccccc-0000-0000-0000-000000000001'$$,
+  'editing a closed assignment');
+select pg_temp.fails('00000000-0000-0000-0000-0000000000a1',
+  $$update class_assignments set archived_at = '2001-01-01' where class_id = 'cccccccc-0000-0000-0000-000000000001'$$,
+  'rewriting the closing date');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
+update class_assignments set note = 'classe fermée' where class_id = 'cccccccc-0000-0000-0000-000000000003';
+reset role;
+select pg_temp.check((select count(*) from class_assignments where note = 'classe fermée') = 0, 'nothing is edited in a closed class');
+set role authenticated;
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000c1');
 select pg_temp.check((select count(*) from public.get_my_assignments()) = 0, 'a closed assignment leaves the student view');
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
@@ -142,6 +170,27 @@ insert into class_assignments(class_id, path_slug)
 select pg_temp.fails('00000000-0000-0000-0000-0000000000a1',
   $$insert into class_assignments(class_id, path_slug) values ('cccccccc-0000-0000-0000-000000000001','p10')$$,
   'an eleventh open assignment');
+select pg_temp.check(pg_temp.state_of('00000000-0000-0000-0000-0000000000a1',
+  $$insert into class_assignments(class_id, path_slug) values ('cccccccc-0000-0000-0000-000000000001','p10')$$) = '23514',
+  'the teacher learns the class is full');
+select pg_temp.check(pg_temp.state_of('00000000-0000-0000-0000-0000000000c2',
+  $$insert into class_assignments(class_id, path_slug) values ('cccccccc-0000-0000-0000-000000000001','p10')$$) = '42501',
+  'a stranger learns nothing about a full class');
+select pg_temp.check(pg_temp.state_of('00000000-0000-0000-0000-0000000000a2',
+  $$insert into class_assignments(class_id, path_slug, due_on) values ('cccccccc-0000-0000-0000-000000000001','p10', '2000-01-01')$$) = '42501',
+  'another teacher learns nothing from a bad due date');
+
+-- ── 200 in all at most ──────────────────────────────────────────────────────
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a2');
+do $$ begin
+  for i in 1..200 loop
+    insert into class_assignments(class_id, path_slug) values ('cccccccc-0000-0000-0000-000000000002', 'q' || i);
+    update class_assignments set archived_at = now() where class_id = 'cccccccc-0000-0000-0000-000000000002' and archived_at is null;
+  end loop;
+end $$;
+select pg_temp.fails('00000000-0000-0000-0000-0000000000a2',
+  $$insert into class_assignments(class_id, path_slug) values ('cccccccc-0000-0000-0000-000000000002','q201')$$,
+  'a two hundred and first assignment in a class');
 
 -- ── A demoted teacher ───────────────────────────────────────────────────────
 reset role;

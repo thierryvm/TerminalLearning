@@ -13,9 +13,13 @@
 --   • a student never reads the table: get_my_assignments() returns the
 --     assignments of the open classes they are enrolled in, and nothing else;
 --   • an assignment is closed (archived_at), never deleted: the history stays;
---   • class_id, path_slug and created_at cannot change after creation;
---   • at most one open assignment per path and class, at most 10 open per class;
---   • no new assignment in a closed class.
+--   • id, class_id, path_slug and created_at never change; a closed
+--     assignment does not change at all;
+--   • at most one open assignment per path and class, 10 open and 200 in all
+--     per class, inserts serialised per class;
+--   • nothing is given or edited in a closed class;
+--   • a due date lies between yesterday and 400 days ahead; the note has no
+--     control or text-direction characters.
 --
 -- The path slug is checked for its shape only: the list of paths lives in the
 -- front end (src/app/data/careerPaths.ts), which ignores unknown slugs.
@@ -25,7 +29,13 @@ create table if not exists public.class_assignments (
   class_id    uuid not null references public.classes(id) on delete cascade,
   path_slug   text not null check (path_slug ~ '^[a-z0-9-]{1,40}$'),
   due_on      date,
-  note        text check (note is null or (char_length(note) between 1 and 280 and note = btrim(note))),
+  note        text check (
+                note is null
+                or (char_length(note) between 1 and 280
+                    and note = btrim(note)
+                    -- no control or text-direction characters (visual spoofing)
+                    and note !~ '[\x01-\x09\x0B-\x1F\x7F\u200E\u200F\u202A-\u202E\u2066-\u2069]')
+              ),
   created_at  timestamptz not null default now(),
   archived_at timestamptz
 );
@@ -82,7 +92,7 @@ create policy "class_assignments: teacher update"
     public.get_my_role() = 'teacher'
     and exists (
       select 1 from public.classes c
-       where c.id = class_id and c.teacher_id = (select auth.uid())
+       where c.id = class_id and c.teacher_id = (select auth.uid()) and c.archived_at is null
     )
   )
   with check (
@@ -108,37 +118,58 @@ security definer
 set search_path = public
 as $$
 declare
-  open_count int;
+  open_count  int;
+  total_count int;
 begin
   if tg_op = 'INSERT' then
-    new.created_at := now();
-    -- archived_at must be null on insert: the insert policy rejects the rest.
-    select count(*) into open_count
+    -- This trigger runs before the insert policy and reads past RLS: check
+    -- the caller first, so a business error (class full, bad date) never
+    -- tells a stranger anything about a class (security audit 15/12/2026).
+    if public.get_my_role() is distinct from 'teacher'
+       or not exists (
+         select 1 from public.classes c
+          where c.id = new.class_id
+            and c.teacher_id = (select auth.uid())
+            and c.archived_at is null
+       ) then
+      raise exception 'not the teacher of this open class' using errcode = '42501';
+    end if;
+    -- One insert at a time per class, so two parallel inserts cannot both
+    -- pass the limits below.
+    perform 1 from public.classes where id = new.class_id for update;
+    select count(*) filter (where archived_at is null), count(*)
+      into open_count, total_count
       from public.class_assignments
-     where class_id = new.class_id and archived_at is null;
+     where class_id = new.class_id;
     if open_count >= 10 then
       raise exception 'too many open assignments in this class' using errcode = '23514';
     end if;
+    if total_count >= 200 then
+      raise exception 'too many assignments in this class' using errcode = '23514';
+    end if;
+    new.created_at := now();
+    -- archived_at must be null on insert: the insert policy rejects the rest.
   else
-    if new.class_id is distinct from old.class_id
+    -- A closed assignment is history: nothing in it changes any more.
+    if old.archived_at is not null then
+      raise exception 'a closed assignment cannot change' using errcode = '42501';
+    end if;
+    if new.id is distinct from old.id
+       or new.class_id is distinct from old.class_id
        or new.path_slug is distinct from old.path_slug
        or new.created_at is distinct from old.created_at then
-      raise exception 'class, path and creation date of an assignment cannot change' using errcode = '42501';
+      raise exception 'id, class, path and creation date of an assignment cannot change' using errcode = '42501';
     end if;
-    -- A closed assignment stays closed: give the path again instead.
-    if old.archived_at is not null and new.archived_at is null then
-      raise exception 'a closed assignment cannot be reopened' using errcode = '42501';
-    end if;
-    if old.archived_at is null and new.archived_at is not null then
+    if new.archived_at is not null then
       new.archived_at := now();
     end if;
   end if;
-  -- A due date in the past makes no sense when it is set (one day of slack
-  -- for time zones); an unchanged date on an old assignment is fine.
+  -- A due date is set within a sensible window (one day of slack for time
+  -- zones); an unchanged date on an old assignment is fine.
   if new.due_on is not null
      and (tg_op = 'INSERT' or new.due_on is distinct from old.due_on)
-     and new.due_on < current_date - 1 then
-    raise exception 'due date in the past' using errcode = '23514';
+     and (new.due_on < current_date - 1 or new.due_on > current_date + 400) then
+    raise exception 'due date out of range' using errcode = '23514';
   end if;
   return new;
 end;

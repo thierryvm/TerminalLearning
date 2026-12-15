@@ -8,7 +8,7 @@
  * Same honesty note as the page: a lesson counts when the student passed its
  * exercise; the server check comes with the evaluation mode (phase 3).
  */
-import { useId, useMemo, useState, type FormEvent } from 'react';
+import { useId, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
 import { BookCheck, X } from 'lucide-react';
 
@@ -38,7 +38,7 @@ interface Props {
 }
 
 const fieldClass =
-  'min-h-11 w-full rounded-md border border-[var(--github-border-primary)] bg-[var(--github-bg)] px-3 py-1 text-base text-[var(--github-text-primary)] [color-scheme:dark] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 disabled:opacity-50 md:text-sm';
+  'min-h-11 w-full rounded-md border border-[var(--github-border-primary)] bg-[var(--github-bg)] px-3 py-1 text-base text-[var(--github-text-primary)] [color-scheme:dark] outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] disabled:opacity-50 md:text-sm';
 
 function lessonTitle(moduleId: string, lessonId: string): string {
   const mod = curriculum.find((m) => m.id === moduleId);
@@ -57,6 +57,10 @@ export function ClassAssignmentsSection({ classId, archived, rows }: Props) {
   const [dueOn, setDueOn] = useState('');
   const [note, setNote] = useState('');
   const [confirmClose, setConfirmClose] = useState<string | null>(null);
+  // Where keyboard focus goes when the button that had it disappears
+  // (form closed, assignment closed).
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const focusHeading = () => requestAnimationFrame(() => headingRef.current?.focus());
   // Captured once per render pass of this section: labels must not drift mid-render.
   const today = useMemo(() => new Date(), []);
 
@@ -69,6 +73,7 @@ export function ClassAssignmentsSection({ classId, archived, rows }: Props) {
     if (!slug) return;
     if (await give(slug, dueOn || null, note)) {
       setFormOpen(false);
+      focusHeading();
       setSlug('');
       setDueOn('');
       setNote('');
@@ -80,7 +85,12 @@ export function ClassAssignmentsSection({ classId, archived, rows }: Props) {
   return (
     <section aria-labelledby="assignments-heading" className="mb-8">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-        <h2 id="assignments-heading" className="text-lg font-semibold text-[var(--github-text-primary)]">
+        <h2
+          id="assignments-heading"
+          ref={headingRef}
+          tabIndex={-1}
+          className="text-lg font-semibold text-[var(--github-text-primary)] outline-none"
+        >
           Devoirs
         </h2>
         {!formOpen && !archived && !full && available.length > 0 && (
@@ -110,7 +120,10 @@ export function ClassAssignmentsSection({ classId, archived, rows }: Props) {
                 variant="ghost-gh"
                 className="min-h-11 shrink-0"
                 aria-label="Fermer le formulaire"
-                onClick={() => setFormOpen(false)}
+                onClick={() => {
+                  setFormOpen(false);
+                  focusHeading();
+                }}
               >
                 <X size={16} aria-hidden="true" />
               </Button>
@@ -236,8 +249,9 @@ export function ClassAssignmentsSection({ classId, archived, rows }: Props) {
                           disabled={busy === `close:${a.id}`}
                           aria-label={`Confirmer : clore le devoir ${path.title}`}
                           onClick={async () => {
-                            await close(a.id);
+                            const ok = await close(a.id);
                             setConfirmClose(null);
+                            if (ok) focusHeading();
                           }}
                         >
                           Confirmer : clore
