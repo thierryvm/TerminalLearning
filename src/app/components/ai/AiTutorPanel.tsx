@@ -353,7 +353,7 @@ export function AiTutorPanel({ lang = 'fr', lessonContext, role, liftAboveMobile
             <ProviderPicker value={provider} onChange={setProvider} />
 
             {!tutor.consentGiven ? (
-              <AiConsentModal onAccept={tutor.giveConsent} />
+              <AiConsentModal onAccept={tutor.giveConsent} onDismiss={closePanel} />
             ) : !hasStoredKey ? (
               <AiKeySetup
                 provider={provider}

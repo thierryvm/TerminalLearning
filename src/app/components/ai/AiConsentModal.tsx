@@ -28,15 +28,18 @@ import {
   type ChangeEvent,
 } from 'react';
 import { Link } from 'react-router';
+import { AiKeySteps, AiTutorOptionalNote } from './AiTutorIntro';
 
 export interface AiConsentModalProps {
   /** Called when the learner ticks the checkbox and confirms. */
   onAccept: () => void;
   /** Optional: CSS class overrides for embedding contexts. */
   className?: string;
+  /** Optional: closes the tutor for a learner who does not want it now. */
+  onDismiss?: () => void;
 }
 
-export function AiConsentModal({ onAccept, className }: AiConsentModalProps) {
+export function AiConsentModal({ onAccept, className, onDismiss }: AiConsentModalProps) {
   const [checked, setChecked] = useState(false);
   const checkboxId = useId();
 
@@ -65,6 +68,8 @@ export function AiConsentModal({ onAccept, className }: AiConsentModalProps) {
       <h3 id="ai-consent-title" className="sr-only">
         Consentement Tuteur IA
       </h3>
+      <AiTutorOptionalNote onDismiss={onDismiss} />
+      <AiKeySteps />
       <p>
         Avant d'utiliser le tuteur IA, j'ai besoin que tu confirmes trois
         points importants :
