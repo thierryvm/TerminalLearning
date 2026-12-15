@@ -5,6 +5,18 @@
 
 ---
 
+## 🔁 15 décembre 2026 — Le serveur sait rejouer un exercice
+
+*Espace enseignement · phase 3 · anti-triche*
+
+**Le défi :** une leçon est cochée parce que le navigateur de l'élève l'affirme. Un élève malin peut tout cocher avec un appel à l'API, sans taper une commande. Pour noter, ou délivrer une attestation, ça ne suffit pas.
+
+**La décision :** première brique de la phase 3 (ADR-010). Une fonction rejoue les commandes tapées par l'élève dans le vrai moteur du terminal, depuis l'état de départ de la leçon, et dit si l'exercice est vraiment réussi. Les entrées sont bornées, le travail aussi : une transcription qui fait gonfler les fichiers est arrêtée net.
+
+**L'impact :** les 198 solutions (66 leçons × 3 environnements) passent le rejeu, et rien de moins qu'un exercice terminé ne passe. Prochaines briques : l'enregistrement « vérifié » côté serveur, la note dans la vue enseignant, puis l'attestation. Les épreuves des parcours métier s'appuieront sur la même fonction.
+
+---
+
 ## 🧭 15 décembre 2026 — L'espace enseignant guide au lieu de laisser une page vide
 
 *Espace enseignement · ergonomie · retour de Thierry*
