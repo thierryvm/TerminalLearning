@@ -82,7 +82,8 @@ returns timestamptz
 language plpgsql
 volatile
 security definer
-set search_path = public
+-- Empty search_path: every name below is schema-qualified (pg_catalog is implicit).
+set search_path = ''
 as $$
 declare
   caller   uuid := auth.uid();

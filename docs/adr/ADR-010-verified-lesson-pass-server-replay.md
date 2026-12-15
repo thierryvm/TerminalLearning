@@ -43,6 +43,8 @@ Le serveur rejoue l'exercice à partir des commandes que l'élève a tapées. Il
 
 ## Limites connues
 
+- **Ce que « vérifiée » prouve** : qu'une transcription envoyée depuis ce compte réussit l'exercice dans le vrai moteur. Pas que l'élève l'a tapée seul : les solutions sont publiques dans le dépôt, un script peut les soumettre. La vérification arrête une case « réussie » cochée à la main par l'API, pas une réponse copiée. La vue enseignant (brique 3) devra le dire avec ces mots, et une évaluation sérieuse passe par les épreuves sans indice sur données aléatoires (parcours métier). Limites de débit : 20 requêtes/min par IP, 60 rejeux/heure par élève.
+
 - **Bogue trouvé par le rejeu** : pour un élève connecté, le terminal porte son nom (`alice`), mais les fichiers des leçons appartiennent toujours à `user`. Sur Linux et macOS, `chmod +x projets/script.sh` est alors refusé (« Operation not permitted »), et `sudo chown user …` échoue (« invalid user »). Les leçons chmod, chown et security-permissions sont touchées. Corrigé le 15/12/2026 : le shell tourne toujours sous le compte de leçon `user`, le nom de l'élève ne s'affiche plus que dans la barre de titre du terminal. Le rejeu n'a donc plus d'option de nom d'utilisateur.
 
 - **Hashs Git** : ils dépendent de l'horloge et du hasard. Une commande qui tape un hash vu à l'écran (`git checkout 3f2a1b9`) désigne un autre commit au rejeu. Aucune leçon n'en a besoin (`HEAD~1` et les noms de branche suffisent). Une telle réussite reste « déclarée », jamais « vérifiée ».
