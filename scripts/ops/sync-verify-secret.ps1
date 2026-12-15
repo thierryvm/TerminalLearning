@@ -5,8 +5,7 @@
 
   Pourquoi : la 1re mise en service passait par le presse-papiers ; copier la commande
   Vercel l'a écrasé, et Vercel a reçu autre chose que le secret (le serveur répondait 403).
-  Ici le secret va de Vault à Vercel en mémoire, par l'entrée standard : jamais affiché,
-  jamais dans la ligne de commande, jamais dans le presse-papiers.
+  Ici le secret va de Vault à Vercel en mémoire : jamais affiché, jamais dans le presse-papiers.
 
   Lancement, dans n'importe quel dossier, après `work perso -NoCd` :
     git fetch origin claude/project-thread-cca19a
@@ -38,7 +37,9 @@ Write-Host '1/2 Secret lu dans Supabase Vault (non affiché).' -ForegroundColor 
 
 # ── 2. Remplacer la variable Vercel (Production) ─────────────────────────────
 vercel env rm VERIFY_LESSON_SECRET production --yes 2>&1 | Out-Null   # absente : pas grave
-$secret | vercel env add VERIFY_LESSON_SECRET production --sensitive --yes 2>&1 | Out-Null
+# --value et non l'entrée standard : par un tuyau PowerShell, Vercel a reçu une valeur vide
+# (l'API répondait 503). La valeur n'apparaît que dans la ligne de commande locale, le temps de l'appel.
+vercel env add VERIFY_LESSON_SECRET production --value $secret --sensitive --yes 2>&1 | Out-Null
 $ok = $LASTEXITCODE -eq 0
 $secret = $null
 if (-not $ok) { throw "vercel env add a échoué (code $LASTEXITCODE). Rien n'a été affiché ; relance ou préviens Claude." }
