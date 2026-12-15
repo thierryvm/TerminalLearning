@@ -32,7 +32,8 @@ describe('--inset-top: content kept below the iOS edge blur', () => {
     expect(bare).toEqual([]);
     const users = Object.entries(components).filter(([, src]) => src.includes('var(--inset-top)')).map(([path]) => path.split('/').pop());
     expect(users.sort()).toEqual([
-      'AiTutorPanel.tsx', 'CareerPathPage.tsx', 'Landing.tsx', 'Layout.tsx', 'LoginModal.tsx', 'MarkdownPage.tsx', 'PWAInstallModal.tsx',
+      'AiTutorPanel.tsx', 'CareerPathPage.tsx', 'Landing.tsx', 'Layout.tsx', 'LoginModal.tsx', 'MarkdownPage.tsx',
+      'NextSteps.tsx', 'PWAInstallModal.tsx',
       'PrivacyPolicy.tsx', 'Sidebar.tsx', 'StatusBarBackdrop.tsx', 'SupportTicketModal.tsx',
     ]);
   });

@@ -1,6 +1,6 @@
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import {
-  CheckCircle2, ChevronRight, Terminal, Award, BookOpen, Zap, Lock,
+  CheckCircle2, ChevronRight, Terminal, Award, BookOpen, Zap, Lock, Footprints,
 } from 'lucide-react';
 import { curriculum } from '../data/curriculum';
 import { useProgress } from '../context/ProgressContext';
@@ -16,6 +16,8 @@ import { CareerPathDashboardCard } from './paths/CareerPathDashboardCard';
 import { useUserRole } from '@/lib/hooks/useUserRole';
 import { useLocale } from '../i18n/locale';
 import { LOCKED_MODULE_COPY } from '../i18n/lockedModules';
+import { NEXT_STEPS_COPY } from '../i18n/nextSteps';
+import { localizePath } from '../i18n/paths';
 
 const MODULE_GRADIENTS: Record<string, string> = {
   navigation: 'from-emerald-500/20 to-emerald-500/5',
@@ -49,7 +51,9 @@ type ModuleProgressStyle = React.CSSProperties & {
 
 export function Dashboard() {
   const navigate = useNavigate();
-  const lockedCopy = LOCKED_MODULE_COPY[useLocale()];
+  const locale = useLocale();
+  const lockedCopy = LOCKED_MODULE_COPY[locale];
+  const nextSteps = NEXT_STEPS_COPY[locale].dashboardLink;
   const { overallProgress, totalCompleted, totalLessons, getModuleProgress, isLessonCompleted, isModuleUnlocked, unlockTree } = useProgress();
   // THI-275 Stage B2 — forward the authenticated user's RBAC role so the
   // AI tutor picks the right per-role system prompt. `null` for anonymous
@@ -294,6 +298,19 @@ export function Dashboard() {
           })}
         </div>
       </div>
+
+      {/* What next: the bridge to the real terminal (/et-apres). */}
+      <Link
+        to={localizePath('/et-apres', locale)}
+        className="group mt-8 flex items-center gap-3 rounded-xl border border-[var(--github-border-primary)] bg-[var(--github-bg-secondary)] p-4 transition-colors hover:border-emerald-500/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+      >
+        <Footprints size={18} className="text-emerald-400 shrink-0" aria-hidden="true" />
+        <span className="flex-1 min-w-0">
+          <span className="block text-sm font-medium text-[var(--github-text-primary)]">{nextSteps.title}</span>
+          <span className="block text-xs text-[var(--github-text-secondary)]">{nextSteps.body}</span>
+        </span>
+        <ChevronRight size={16} className="text-[var(--github-text-secondary)] shrink-0 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
+      </Link>
 
       {/* Recent lessons */}
       {totalCompleted > 0 && (
