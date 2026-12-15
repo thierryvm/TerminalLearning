@@ -154,7 +154,6 @@ export function AiSettings() {
   return (
     <div
       className="min-h-dvh bg-[var(--github-bg)] text-[var(--github-text-primary)]"
-      style={{ fontFamily: 'Inter, sans-serif' }}
     >
       <main className="mx-auto max-w-4xl px-6 py-8">
         <div className="mb-6 flex items-center gap-3">
