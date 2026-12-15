@@ -5,6 +5,7 @@
  */
 import { useLocale } from '../../i18n/locale';
 import { AI_TUTOR_GUIDE_URL, AI_TUTOR_INTRO_COPY } from '../../i18n/aiTutorIntro';
+import { Button } from '../ui/button';
 
 const LINK = 'text-[var(--github-accent)] underline hover:text-[var(--github-accent-hover)]';
 
@@ -20,13 +21,9 @@ export function AiTutorOptionalNote({ onDismiss }: { onDismiss?: () => void }) {
         {copy.optionalBody}
       </p>
       {onDismiss && (
-        <button
-          type="button"
-          onClick={onDismiss}
-          className="mt-2 min-h-9 rounded-md border border-[var(--github-border-primary)] px-3 text-xs text-[var(--github-text-primary)] outline-none hover:bg-[var(--github-bg-secondary)] focus-visible:ring-2 focus-visible:ring-emerald-500/60"
-        >
+        <Button type="button" variant="outline" size="sm" onClick={onDismiss} className="mt-2 min-h-9 text-xs">
           {copy.notNow}
-        </button>
+        </Button>
       )}
     </div>
   );

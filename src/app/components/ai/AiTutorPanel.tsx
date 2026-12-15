@@ -353,7 +353,15 @@ export function AiTutorPanel({ lang = 'fr', lessonContext, role, liftAboveMobile
             <ProviderPicker value={provider} onChange={setProvider} />
 
             {!tutor.consentGiven ? (
-              <AiConsentModal onAccept={tutor.giveConsent} onDismiss={closePanel} />
+              <AiConsentModal
+                onAccept={tutor.giveConsent}
+                showKeySteps={provider === 'openrouter'}
+                onDismiss={() => {
+                  closePanel();
+                  // Same as Escape: focus goes back to the button that opened the tutor.
+                  triggerRef.current?.focus();
+                }}
+              />
             ) : !hasStoredKey ? (
               <AiKeySetup
                 provider={provider}

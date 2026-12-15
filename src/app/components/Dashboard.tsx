@@ -15,7 +15,7 @@ import { StaffQuickActions } from './dashboard/StaffQuickActions';
 import { CareerPathDashboardCard } from './paths/CareerPathDashboardCard';
 import { useUserRole } from '@/lib/hooks/useUserRole';
 import { useLocale } from '../i18n/locale';
-import { LOCKED_MODULE_COPY } from '../i18n/lockedModules';
+import { LOCKED_MODULE_COPY, modulesBefore } from '../i18n/lockedModules';
 import { NEXT_STEPS_COPY } from '../i18n/nextSteps';
 import { localizePath } from '../i18n/paths';
 
@@ -55,6 +55,7 @@ export function Dashboard() {
   const lockedCopy = LOCKED_MODULE_COPY[locale];
   const nextSteps = NEXT_STEPS_COPY[locale].dashboardLink;
   const { overallProgress, totalCompleted, totalLessons, getModuleProgress, isLessonCompleted, isModuleUnlocked, unlockTree } = useProgress();
+  const isModuleDone = (id: string) => unlockTree.find((u) => u.moduleId === id)?.completed ?? false;
   // THI-275 Stage B2 — forward the authenticated user's RBAC role so the
   // AI tutor picks the right per-role system prompt. `null` for anonymous
   // (the dispatcher falls back to the student prompt).
@@ -205,7 +206,7 @@ export function Dashboard() {
               ? 'border-[var(--github-border-primary)]'
               : (MODULE_BORDER[mod.id] ?? 'border-gray-500/30 hover:border-gray-500/60');
 
-            const missing = unlockStatus?.missingPrerequisiteLabels ?? [];
+            const missing = locked ? modulesBefore(mod.id, curriculum, isModuleDone) : [];
             const ariaLabel = locked
               ? lockedCopy.aria(mod.title, missing.length)
               : `${mod.title} — ${completed}/${total} leçons`;
@@ -220,7 +221,7 @@ export function Dashboard() {
                 role="button"
                 tabIndex={0}
                 aria-label={ariaLabel}
-                title={locked ? lockedCopy.tooltip(missing) : undefined}
+                title={locked && missing.length > 0 ? lockedCopy.tooltip(missing) : undefined}
                 className={`relative min-h-11 border group cursor-pointer ${gradient} ${border} ${
                   locked ? 'opacity-70 hover:opacity-90 transition-opacity' : ''
                 }`}
@@ -258,7 +259,7 @@ export function Dashboard() {
                 </div>
 
                 <p className="text-[var(--github-text-secondary)] text-xs mb-3 leading-relaxed">{mod.description}</p>
-                {locked && (
+                {locked && missing.length > 0 && (
                   <p aria-hidden="true" className="text-[var(--github-text-secondary)] text-xs font-mono">
                     {lockedCopy.hint(missing.length)}
                   </p>

@@ -255,7 +255,7 @@ const en: NextStepsCopy = {
       },
       {
         title: 'Do not paste what you do not understand',
-        body: 'A command found on the Internet can do anything. Read it first, piece by piece, as in the “Anatomy of a command” lesson.',
+        body: 'A command found on the Internet can do anything. Read it first, piece by piece, as in the “Anatomy of a command” lesson (“Anatomie d’une commande”).',
       },
       {
         title: 'An error breaks nothing',
@@ -274,7 +274,7 @@ const en: NextStepsCopy = {
       {
         href: 'https://overthewire.org/wargames/bandit/',
         label: 'OverTheWire: Bandit',
-        body: 'A game of levels on a real remote Linux. Ideal after the Network & SSH module.',
+        body: 'A game of levels on a real remote Linux. Ideal after the Network & SSH module (“Réseau & SSH”).',
       },
       {
         href: 'https://missing.csail.mit.edu/',

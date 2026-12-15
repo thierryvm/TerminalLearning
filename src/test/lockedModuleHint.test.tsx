@@ -11,7 +11,7 @@ import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { Sidebar } from '../app/components/Sidebar';
 import { EnvironmentProvider } from '../app/context/EnvironmentContext';
 import { ProgressProvider } from '../app/context/ProgressContext';
-import { LOCKED_MODULE_COPY } from '../app/i18n/lockedModules';
+import { LOCKED_MODULE_COPY, modulesBefore } from '../app/i18n/lockedModules';
 import { curriculum } from '../app/data/curriculum';
 
 vi.mock('../app/context/AuthContext', () => ({
@@ -58,6 +58,27 @@ describe('locked modules in the sidebar', () => {
     expect(row.getAttribute('title')).toMatch(/^À terminer avant : /);
     await userEvent.click(row);
     expect(screen.getByTestId('where').textContent).toBe(`/app/learn/${locked!.id}/${locked!.lessons[0].id}`);
+  });
+});
+
+describe('modules before a locked module', () => {
+  it('counts the whole chain, not only the direct prerequisites', () => {
+    const last = curriculum[curriculum.length - 1];
+    expect(last.prerequisites?.length).toBe(1);
+    // At 0 %, its single direct prerequisite hides a long chain back to the first module.
+    const before = modulesBefore(last.id, curriculum, () => false);
+    expect(before.length).toBeGreaterThan(5);
+    expect(before[0]).toBe(curriculum[0].title);
+  });
+
+  it('leaves out what is already done, in course order', () => {
+    const mods = [
+      { id: 'a', title: 'A', prerequisites: [] },
+      { id: 'b', title: 'B', prerequisites: ['a'] },
+      { id: 'c', title: 'C', prerequisites: ['b', 'a'] },
+    ];
+    expect(modulesBefore('c', mods, () => false)).toEqual(['A', 'B']);
+    expect(modulesBefore('c', mods, (id) => id === 'a')).toEqual(['B']);
   });
 });
 

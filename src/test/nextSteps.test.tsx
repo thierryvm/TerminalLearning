@@ -5,6 +5,7 @@
  */
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
+import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import { NextStepsContent } from '../app/components/NextSteps';
 import { LocaleProvider, type Locale } from '../app/i18n/locale';
@@ -54,5 +55,17 @@ describe('What next page', () => {
     expect(hasEnglish('/et-apres')).toBe(true);
     expect(nextStepsSeo('fr').path).toBe('/et-apres');
     expect(nextStepsSeo('en')).toMatchObject({ path: '/en/et-apres', lang: 'en' });
+  });
+
+  it('is served prerendered and listed in the sitemap, in both languages', () => {
+    const vercel = JSON.parse(readFileSync('vercel.json', 'utf-8')) as { rewrites: { source: string; destination: string }[] };
+    const catchAll = vercel.rewrites.findIndex((r) => r.destination === '/index.html');
+    const sitemap = readFileSync('scripts/generate-sitemap.mjs', 'utf-8');
+    for (const path of ['/et-apres', '/en/et-apres']) {
+      const i = vercel.rewrites.findIndex((r) => r.source === path && r.destination === `${path}/index.html`);
+      expect(i).toBeGreaterThanOrEqual(0);
+      expect(i).toBeLessThan(catchAll);
+      expect(sitemap).toContain(`path: '${path}',`);
+    }
   });
 });

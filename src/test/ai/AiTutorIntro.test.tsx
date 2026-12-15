@@ -16,10 +16,11 @@ describe('AI tutor first screen', () => {
     const onDismiss = vi.fn();
     render(
       <MemoryRouter>
-        <AiConsentModal onAccept={vi.fn()} onDismiss={onDismiss} />
+        <AiConsentModal onAccept={vi.fn()} onDismiss={onDismiss} showKeySteps />
       </MemoryRouter>,
     );
     expect(screen.getByText('Le tuteur IA est un bonus facultatif.')).toBeTruthy();
+    expect(screen.getByText(/Comment ça marche, en 3 étapes/)).toBeTruthy();
     await userEvent.click(screen.getByRole('button', { name: 'Pas maintenant' }));
     expect(onDismiss).toHaveBeenCalledOnce();
   });
@@ -31,6 +32,8 @@ describe('AI tutor first screen', () => {
       </MemoryRouter>,
     );
     expect(screen.queryByRole('button', { name: 'Pas maintenant' })).toBeNull();
+    // The steps describe OpenRouter: hidden when another provider is picked.
+    expect(screen.queryByText(/Comment ça marche, en 3 étapes/)).toBeNull();
   });
 
   it('lists the three steps with a link to create a key, in English too', () => {

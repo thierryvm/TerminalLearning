@@ -19,7 +19,7 @@ import { SidebarLessonButton } from './ui/sidebar-lesson-button';
 import { EnvPill } from './ui/env-pill';
 import { EnvIcon } from './EnvIcon';
 import { useLocale } from '../i18n/locale';
-import { LOCKED_MODULE_COPY } from '../i18n/lockedModules';
+import { LOCKED_MODULE_COPY, modulesBefore } from '../i18n/lockedModules';
 
 interface SidebarProps {
   isOpen: boolean;
@@ -69,6 +69,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
   const navigate = useNavigate();
   const lockedCopy = LOCKED_MODULE_COPY[useLocale()];
   const { isLessonCompleted, getModuleProgress, overallProgress, syncStatus, unlockTree } = useProgress();
+  const isModuleDone = (id: string) => unlockTree.find((u) => u.moduleId === id)?.completed ?? false;
   const { selectedEnv, setEnvironment } = useEnvironment();
   const { role } = useUserRole();
   const { user } = useAuth();
@@ -271,7 +272,8 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
             const isExpanded = isModuleExpanded(expandedModules, mod.id, activeModuleId);
             const unlockStatus = unlockTree.find((u) => u.moduleId === mod.id);
             const locked = unlockStatus ? !unlockStatus.unlocked : false;
-            const missingCount = unlockStatus?.missingPrerequisiteLabels.length ?? 0;
+            const before = locked ? modulesBefore(mod.id, curriculum, isModuleDone) : [];
+            const missingCount = before.length;
 
             return (
               <div key={mod.id}>
@@ -288,7 +290,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                     ? lockedCopy.aria(mod.title, missingCount)
                     : `${mod.title} — ${completed}/${total} leçons`}
                   className="group"
-                  title={locked ? lockedCopy.tooltip(unlockStatus?.missingPrerequisiteLabels ?? []) : undefined}
+                  title={locked && missingCount > 0 ? lockedCopy.tooltip(before) : undefined}
                 >
                   {locked ? (
                     <Lock size={15} className="size-[15px] text-[var(--github-text-secondary)] shrink-0" />
@@ -311,7 +313,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                 </SidebarRowButton>
 
                 {/* Locked hint */}
-                {locked && (
+                {locked && missingCount > 0 && (
                   <div aria-hidden="true" className="ml-8 px-2 pb-1 text-xs text-[var(--github-text-secondary)] leading-tight">
                     {lockedCopy.hint(missingCount)}
                   </div>

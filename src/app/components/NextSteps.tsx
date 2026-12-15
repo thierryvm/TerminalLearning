@@ -25,7 +25,7 @@ function CommandList({ label, prompt, items }: { label: string; prompt: string; 
       <ol className="space-y-2.5">
         {items.map(({ cmd, why }) => (
           <li key={cmd} className="min-w-0">
-            <pre className="overflow-x-auto rounded-md bg-[var(--github-bg)] border border-[var(--github-border-primary)] px-3 py-2 font-mono text-[13px] text-emerald-300">
+            <pre className="overflow-x-auto rounded-md bg-[var(--github-bg)] border border-[var(--github-border-primary)] px-3 py-2 font-mono text-sm text-emerald-300">
               <span aria-hidden="true" className="text-[var(--github-text-secondary)] select-none">{prompt} </span>
               <code>{cmd}</code>
             </pre>
