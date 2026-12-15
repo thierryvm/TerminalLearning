@@ -24,6 +24,28 @@ describe('replayLesson — every lesson solution is verified', () => {
     expect(result).toEqual({ ok: true, completedAt: commands.length - 1, commandsRun: commands.length });
   });
 
+  // zsh (macOS) does not treat `#` as a comment at an interactive prompt: neither does the page.
+  it.each(cases.filter((c) => c.env !== 'macos'))('$key [$env] — with a comment after the last command', ({ key, env }) => {
+    const commands = solutionOf(key, env);
+    const withNote = [...commands.slice(0, -1), `${commands[commands.length - 1]} # fini`];
+    expect(replayLesson({ lessonKey: key, env, commands: withNote }).ok).toBe(true);
+  });
+
+  it('runs as the learner: their username is on the terminal state', () => {
+    // Without a username the default account `user` owns the lesson files and chmod works;
+    // as `alice` the same command is refused, exactly as on the page for a signed-in learner.
+    // That refusal is a known product bug (lesson files stay owned by `user`), fixed separately:
+    // when it is, the second expectation flips to true.
+    const chmod = ['chmod +x projets/script.sh'];
+    expect(replayLesson({ lessonKey: 'permissions/chmod', env: 'linux', commands: chmod }).ok).toBe(true);
+    expect(replayLesson({ lessonKey: 'permissions/chmod', env: 'linux', commands: chmod, username: 'alice' }).ok).toBe(false);
+  });
+
+  it('ignores blank lines and control characters, as the terminal input does', () => {
+    const commands = ['', '   ', ...solutionOf('fichiers/mkdir', 'linux').map((c) => `\u0007${c}`)];
+    expect(replayLesson({ lessonKey: 'fichiers/mkdir', env: 'linux', commands }).ok).toBe(true);
+  });
+
   it('still verifies when the learner explores before and after', () => {
     const commands = ['ls', 'help', ...solutionOf('fichiers/mkdir', 'linux'), 'pwd'];
     expect(replayLesson({ lessonKey: 'fichiers/mkdir', env: 'linux', commands }).ok).toBe(true);
@@ -33,6 +55,12 @@ describe('replayLesson — every lesson solution is verified', () => {
 describe('replayLesson — nothing short of the exercise passes', () => {
   it('rejects an empty transcript', () => {
     expect(replayLesson({ lessonKey: 'navigation/pwd', env: 'linux', commands: [] })).toMatchObject({ ok: false, reason: 'not-completed' });
+  });
+
+  it.each(['linux', 'windows'] as const)('rejects a solution hidden behind a comment [%s]', (env) => {
+    // `echo # ls | tee ma-liste.txt` runs `echo` only in bash and PowerShell: the page refuses
+    // it, so must the replay. (In zsh the `#` is a plain word and the pipe really runs.)
+    expect(replayLesson({ lessonKey: 'redirection/tee', env, commands: ['echo # ls | tee ma-liste.txt'] }).ok).toBe(false);
   });
 
   it('rejects commands that do not solve the exercise', () => {

@@ -4,11 +4,18 @@
  *
  * Today a lesson counts as passed because the learner's browser says so: any
  * signed-in user can write `progress` rows through the API. This module is the
- * building block that lets the server check instead. It starts the lesson
- * terminal exactly as LessonPage does (createInitialState, then the exercise's
- * `setup`), types every command through the real engine (processCommand), and
- * advances the exercise with progressExercise, the same function LessonPage
- * calls. The exercise is passed only if that replay completes it.
+ * building block that lets the server check instead. It mirrors one lesson
+ * terminal session of LessonPage + TerminalEmulator: createInitialState, then
+ * the exercise's `setup`, the learner's username on the state; each command
+ * sanitised and trimmed like the terminal input, empty lines skipped, run by
+ * the real engine (processCommand); a command that clears the screen is not
+ * judged; the others are judged without their comment (stripComment), by
+ * progressExercise, the function LessonPage calls. The exercise is passed only
+ * if that replay completes it.
+ *
+ * A transcript is ONE terminal session: the commands typed since the lesson
+ * terminal last started (page load, « Réinitialiser », environment change),
+ * exactly as LessonPage resets its progress.
  *
  * It is pure and synchronous: no network, no database, no clock in the result.
  * The API endpoint that records a verified pass, and the « épreuves » of the
@@ -19,11 +26,15 @@
  *     → { ok: false, reason: 'not-completed', commandsRun: 1 }
  *   replayExercise(exercise, env, commands)   // any Exercise, e.g. an épreuve
  *
- * Guards: the input is bounded (REPLAY_LIMITS) and so is the work, because
- * commands can grow files (`cat a a a > b`): the replay stops as soon as the
- * terminal state exceeds a size budget. A rejected replay never says why the
- * exercise failed, only that it did: it must not become an oracle that grades
- * guesses for free.
+ * Guards: the input is bounded (REPLAY_LIMITS), and the replay stops as soon
+ * as the terminal state exceeds a size budget, because commands can grow
+ * files (`cat a a a > b`). That does NOT bound CPU time: one command can run
+ * a learner-supplied regex or glob (`grep -E '^(a+)+$'`, `ls a*a*a*…b`) that
+ * backtracks for minutes, and a synchronous regex cannot be interrupted from
+ * inside. A caller that runs untrusted transcripts MUST run this in a worker
+ * it can kill on a wall-clock deadline (brique 2 does). A rejected replay
+ * never says why the exercise failed, only that it did: it must not become an
+ * oracle that grades guesses for free.
  *
  * Known limit: git commit hashes depend on the clock and on Math.random, so a
  * command that types a hash the learner saw on screen (`git checkout 3f2a1b9`)
@@ -32,6 +43,7 @@
  */
 import { curriculum, type EnvId, type Exercise } from '@/app/data/curriculum';
 import { progressExercise } from '@/app/data/exerciseSteps';
+import { stripComment } from '@/app/data/commands/shellSyntax';
 import { createInitialState, processCommand, type TerminalState } from '@/app/data/terminalEngine';
 
 export const REPLAY_LIMITS = {
@@ -58,6 +70,9 @@ export type ReplayResult =
   | { ok: true; completedAt: number; commandsRun: number }
   | { ok: false; reason: ReplayFailure; commandsRun: number };
 
+/** The terminal input sanitiser (TerminalEmulator): no control characters but tab. */
+const sanitise = (raw: string) => raw.replace(/[\x00-\x08\x0A-\x1F\x7F]/g, '');
+
 const fail = (reason: ReplayFailure, commandsRun = 0): ReplayResult => ({ ok: false, reason, commandsRun });
 
 /** Checks the shape of a transcript before any command runs. */
@@ -76,24 +91,35 @@ function checkInput(env: unknown, commands: unknown): ReplayResult | null {
  * exercise was completed. Commands after the completing one still run (the
  * learner may keep typing), but they cannot undo the pass, as on the page.
  */
-export function replayExercise(exercise: Exercise, env: EnvId, commands: readonly string[]): ReplayResult {
+export function replayExercise(
+  exercise: Exercise,
+  env: EnvId,
+  commands: readonly string[],
+  options: { username?: string } = {},
+): ReplayResult {
   const invalid = checkInput(env, commands);
   if (invalid) return invalid;
 
   let state: TerminalState = createInitialState();
   if (exercise.setup) state = exercise.setup.apply(state, env);
+  // TerminalEmulator puts the signed-in learner's name on the state (toUnixUsername):
+  // `whoami`, `chown me:me` and the owner of copied files depend on it.
+  if (options.username) state = { ...state, user: options.username };
   let step = 0;
   let completedAt = -1;
 
   for (let i = 0; i < commands.length; i++) {
-    const command = commands[i];
-    const out = processCommand(state, command, env);
+    const typed = sanitise(commands[i].trim());
+    if (!typed) continue;
+    const out = processCommand(state, typed, env);
     if (JSON.stringify(out.newState).length > REPLAY_LIMITS.maxStateChars) {
       return fail('too-large', i + 1);
     }
-    if (completedAt < 0) {
+    // The page does not judge a command that clears the screen.
+    if (completedAt < 0 && !out.clear) {
       const progress = progressExercise(exercise, step, {
-        command,
+        // The exercise judges what ran: a comment is not part of the command.
+        command: stripComment(typed.trim(), env),
         env,
         state: out.newState,
         prevState: state,
@@ -120,9 +146,15 @@ export function findExercise(lessonKey: string): Exercise | 'unknown-lesson' | '
 }
 
 /** Replays a curriculum lesson by its `module/lesson` key (the `progress.lesson_id` format). */
-export function replayLesson(input: { lessonKey: string; env: EnvId; commands: readonly string[] }): ReplayResult {
+export function replayLesson(input: {
+  lessonKey: string;
+  env: EnvId;
+  commands: readonly string[];
+  /** The learner's terminal username (toUnixUsername of the signed-in user). */
+  username?: string;
+}): ReplayResult {
   if (typeof input.lessonKey !== 'string') return fail('unknown-lesson');
   const exercise = findExercise(input.lessonKey);
   if (typeof exercise === 'string') return fail(exercise);
-  return replayExercise(exercise, input.env, input.commands);
+  return replayExercise(exercise, input.env, input.commands, { username: input.username });
 }
