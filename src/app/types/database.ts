@@ -183,6 +183,41 @@ export interface Database {
           }
         ];
       };
+      /** Migration 040 — a career path given as homework to a class. Closed, never deleted. */
+      class_assignments: {
+        Row: {
+          id: string;
+          class_id: string;
+          path_slug: string;
+          due_on: string | null;
+          note: string | null;
+          created_at: string;
+          archived_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          class_id: string;
+          path_slug: string;
+          due_on?: string | null;
+          note?: string | null;
+          created_at?: string;
+          archived_at?: string | null;
+        };
+        Update: {
+          due_on?: string | null;
+          note?: string | null;
+          archived_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'class_assignments_class_id_fkey';
+            columns: ['class_id'];
+            isOneToOne: false;
+            referencedRelation: 'classes';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       class_enrollments: {
         Row: {
           class_id: string;
@@ -420,6 +455,19 @@ export interface Database {
       cancel_teacher_request: {
         Args: Record<PropertyKey, never>;
         Returns: void;
+      };
+      /** Migration 040 — open assignments of the open classes the caller is enrolled in. */
+      get_my_assignments: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          assignment_id: string;
+          class_id: string;
+          class_name: string;
+          path_slug: string;
+          due_on: string | null;
+          note: string | null;
+          created_at: string;
+        }[];
       };
       /** Migration 038 — the caller's classes, without the invitation code. */
       get_my_classes: {

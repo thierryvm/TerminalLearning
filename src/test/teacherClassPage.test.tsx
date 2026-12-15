@@ -32,6 +32,11 @@ vi.mock('@/lib/hooks/useClassManagement', () => ({
   CLASS_NAME_MAX: 80,
   useClassManagement: () => manage,
 }));
+// Assignments (phase 2) have their own tests in assignments.test.tsx.
+vi.mock('@/lib/hooks/useClassAssignments', () => ({
+  useClassAssignments: () => ({ loading: false, loadFailed: false, assignments: [], busy: null, error: null, give: vi.fn(), close: vi.fn() }),
+}));
+vi.mock('@/lib/hooks/useUserRole', () => ({ useUserRole: () => ({ role: 'teacher', loading: false }) }));
 vi.mock('../app/components/auth/RequireRole', () => ({
   RequireRole: ({ children }: { children: ReactNode }) => <>{children}</>,
 }));

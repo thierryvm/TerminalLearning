@@ -28,6 +28,7 @@ import { useAuth } from '../context/AuthContext';
 import { useEnvironment, ENV_META } from '../context/EnvironmentContext';
 import { RequireAuth } from './auth/RequireAuth';
 import { TeachingSection } from './profile/TeachingSection';
+import { MyAssignmentsSection } from './profile/MyAssignmentsSection';
 import { UserAvatar } from './auth/UserAvatar';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
@@ -283,6 +284,7 @@ function ProfilePageContent() {
         </div>
       </section>
 
+      <MyAssignmentsSection />
       <TeachingSection />
 
       {/* ── Paramètres ────────────────────────────────────────────────── */}

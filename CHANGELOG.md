@@ -5,6 +5,18 @@
 
 ---
 
+## 📚 15 décembre 2026 — L'enseignant donne un parcours métier en devoir
+
+*Espace enseignement · devoirs · parcours métier*
+
+**Le défi :** un enseignant voyait la progression de sa classe, mais ne pouvait rien lui demander. Les parcours métier existaient, sans lien avec la classe.
+
+**La décision :** sur la page d'une classe, l'enseignant donne un parcours en devoir, avec une échéance et une consigne s'il le veut. Il voit pour chaque élève combien de leçons clés du parcours sont réussies, et la suivante à faire. L'élève retrouve ses devoirs sur son profil, avec son avancement et un lien direct vers sa prochaine leçon. Une migration (040) pose les règles côté serveur : seul l'enseignant de la classe donne ou clôt un devoir, un élève ne lit que les devoirs de ses classes ouvertes, un devoir se clôt mais ne s'efface pas.
+
+**L'impact :** les parcours métier deviennent un outil de classe. La réussite reste déclarée par le navigateur de l'élève : la vérification côté serveur arrive avec le mode évaluation.
+
+---
+
 ## 🧪 14 décembre 2026 — Les comptes de test ne se laissent plus approuver par mégarde
 
 *Espace enseignement · comptes de test · clarté*
