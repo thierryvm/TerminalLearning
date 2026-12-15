@@ -9,6 +9,7 @@
  * the caller passes `today`, so every rule is covered by assignments.test.ts.
  */
 import type { CareerPath } from '@/app/data/careerPaths';
+import { ASSIGNMENTS_COPY, type AssignmentsCopy } from '@/app/i18n/assignments';
 import type { ClassProgressRow } from './classProgress';
 
 export const ASSIGNMENT_NOTE_MAX = 280;
@@ -90,13 +91,18 @@ export function daysUntil(dueOn: string, today: Date): number {
   return Math.round((due - now) / 86_400_000);
 }
 
-export function dueLabel(dueOn: string | null, today: Date): string {
-  if (!dueOn) return 'Sans échéance';
+/** Wording of a due date relative to `today`, in the copy's language. */
+export function dueLabel(
+  dueOn: string | null,
+  today: Date,
+  copy: Pick<AssignmentsCopy, 'noDue' | 'overdue' | 'dueToday' | 'dueTomorrow' | 'dueIn'> = ASSIGNMENTS_COPY.fr,
+): string {
+  if (!dueOn) return copy.noDue;
   const days = daysUntil(dueOn, today);
-  if (days < 0) return `Échéance dépassée de ${-days} jour${days < -1 ? 's' : ''}`;
-  if (days === 0) return "À rendre aujourd'hui";
-  if (days === 1) return 'À rendre demain';
-  return `À rendre dans ${days} jours`;
+  if (days < 0) return copy.overdue(-days);
+  if (days === 0) return copy.dueToday;
+  if (days === 1) return copy.dueTomorrow;
+  return copy.dueIn(days);
 }
 
 /** `YYYY-MM-DD` of a local date, the value of an `<input type="date">`. */
@@ -105,8 +111,8 @@ export function isoDay(date: Date): string {
   return `${date.getFullYear()}-${p(date.getMonth() + 1)}-${p(date.getDate())}`;
 }
 
-/** Long French date of a `YYYY-MM-DD` value, without time-zone drift. */
-export function formatDueDay(dueOn: string): string {
+/** Long date of a `YYYY-MM-DD` value in a given locale, without time-zone drift. */
+export function formatDueDay(dueOn: string, dateLocale = 'fr-FR'): string {
   const [y, m, d] = dueOn.split('-').map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+  return new Date(y, m - 1, d).toLocaleDateString(dateLocale, { day: 'numeric', month: 'long', year: 'numeric' });
 }
