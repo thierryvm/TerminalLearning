@@ -63,7 +63,7 @@ export function ClassManagementPanel({ name, invitationCode, archived, manage, o
   return (
     <Card variant="tl-surface" className="px-4 py-4 gap-4 mb-6">
       <div>
-        <h2 className="text-base font-semibold text-[var(--github-text-primary)]">Gérer la classe</h2>
+        <h2 className="text-base font-semibold text-[var(--github-text-primary)]">{guide.manageHeading}</h2>
         <p className="mt-1 text-xs text-[var(--github-text-secondary)]">{guide.manageIntro}</p>
       </div>
 

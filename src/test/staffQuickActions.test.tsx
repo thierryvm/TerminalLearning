@@ -27,10 +27,14 @@ vi.mock('@/lib/hooks/useUserRole', () => ({
 }));
 
 type ClassStub = { archived_at: string | null; enrollment_count: number };
-const classesState: { classes: ClassStub[]; loading: boolean } = { classes: [], loading: false };
+const classesState: { classes: ClassStub[]; loading: boolean; error: Error | null } = {
+  classes: [],
+  loading: false,
+  error: null,
+};
 
 vi.mock('@/lib/hooks/useTeacherClasses', () => ({
-  useTeacherClasses: () => ({ classes: classesState.classes, loading: classesState.loading }),
+  useTeacherClasses: () => ({ classes: classesState.classes, loading: classesState.loading, error: classesState.error }),
 }));
 
 import { StaffQuickActions } from '../app/components/dashboard/StaffQuickActions';
@@ -48,6 +52,7 @@ beforeEach(() => {
   roleState.loading = false;
   classesState.classes = [];
   classesState.loading = false;
+  classesState.error = null;
 });
 
 describe('StaffQuickActions — hidden for non-staff roles', () => {
@@ -135,5 +140,20 @@ describe('StaffQuickActions — live numbers on « Mes classes »', () => {
     classesState.classes = [{ archived_at: null, enrollment_count: 1 }];
     renderQuickActions();
     expect(screen.getByText('1 classe ouverte · 1 élève inscrit')).toBeInTheDocument();
+  });
+
+  it('says so when every class is closed', () => {
+    roleState.role = 'teacher';
+    classesState.classes = [{ archived_at: '2026-06-30T00:00:00Z', enrollment_count: 20 }];
+    renderQuickActions();
+    expect(screen.getByText(/Toutes tes classes sont fermées/)).toBeInTheDocument();
+  });
+
+  it('never tells a teacher to create a first class when loading failed', () => {
+    roleState.role = 'teacher';
+    classesState.error = new Error('network');
+    renderQuickActions();
+    expect(screen.getByText(/Impossible de charger tes classes/)).toBeInTheDocument();
+    expect(screen.queryByText(/Crée ta première classe/)).toBeNull();
   });
 });

@@ -34,9 +34,11 @@ interface QuickActionCardProps {
   label: string;
   description: string;
   href: string;
+  /** Announce description changes (numbers that arrive after loading). */
+  live?: boolean;
 }
 
-function QuickActionCard({ icon, label, description, href }: QuickActionCardProps) {
+function QuickActionCard({ icon, label, description, href, live = false }: QuickActionCardProps) {
   return (
     <Card
       variant="tl-surface"
@@ -51,7 +53,7 @@ function QuickActionCard({ icon, label, description, href }: QuickActionCardProp
         </span>
         <div className="flex-1 min-w-0">
           <div className="text-sm font-medium text-[var(--github-text-primary)]">{label}</div>
-          <div className="text-xs text-[var(--github-text-secondary)] truncate" aria-live="polite">
+          <div className="text-xs text-[var(--github-text-secondary)] truncate" aria-live={live ? 'polite' : undefined}>
             {description}
           </div>
         </div>
@@ -73,15 +75,19 @@ function QuickActionCard({ icon, label, description, href }: QuickActionCardProp
  */
 function TeacherClassesCard() {
   const t = TEACHER_GUIDE_COPY[useLocale()];
-  const { classes, loading } = useTeacherClasses();
+  const { classes, loading, error } = useTeacherClasses();
   const open = classes.filter((c) => !c.archived_at);
   const students = open.reduce((n, c) => n + c.enrollment_count, 0);
   const description = loading
     ? t.shortcutLoading
-    : open.length === 0
-      ? t.shortcutNone
-      : t.shortcutSummary(open.length, students);
-  return <QuickActionCard icon={<School size={20} />} label={t.shortcutLabel} description={description} href="/app/teacher" />;
+    : error
+      ? t.shortcutError
+      : open.length > 0
+        ? t.shortcutSummary(open.length, students)
+        : classes.length > 0
+          ? t.shortcutAllClosed
+          : t.shortcutNone;
+  return <QuickActionCard icon={<School size={20} />} label={t.shortcutLabel} description={description} href="/app/teacher" live />;
 }
 
 export function StaffQuickActions() {

@@ -12,16 +12,21 @@ const fr = {
   shortcutLabel: 'Mes classes',
   shortcutLoading: 'Chargement de tes classes…',
   shortcutNone: 'Crée ta première classe : deux minutes, un code à partager.',
+  shortcutAllClosed: 'Toutes tes classes sont fermées. Rouvre-en une ou crée la suivante.',
+  shortcutError: 'Impossible de charger tes classes pour l’instant. Ouvre la page pour réessayer.',
   shortcutSummary: (classes: number, students: number) =>
     `${classes} classe${classes > 1 ? 's' : ''} ouverte${classes > 1 ? 's' : ''} · ${students} élève${students > 1 ? 's' : ''} inscrit${students > 1 ? 's' : ''}`,
 
   // « Gérer la classe »
+  manageHeading: 'Gérer la classe',
+  studentsHeading: 'Élèves',
   manageIntro:
     'Renommer la classe, partager ou changer son code d’invitation, la fermer en fin d’année. Le suivi des élèves se trouve plus bas.',
 
   // Start-up guide (class with no student)
   guideHeading: 'Démarrer avec ta classe',
   guideIntro: 'Quatre étapes, de l’invitation à l’évaluation. Cette page se remplit au fur et à mesure.',
+  guideIntroArchived: 'Cette classe est fermée : rouvre-la pour inviter des élèves et suivre ces quatre étapes.',
   soon: 'Bientôt',
   steps: [
     {
@@ -66,14 +71,19 @@ const en: TeacherGuideCopy = {
   shortcutLabel: 'My classes',
   shortcutLoading: 'Loading your classes…',
   shortcutNone: 'Create your first class: two minutes and a code to share.',
+  shortcutAllClosed: 'All your classes are closed. Reopen one or create the next.',
+  shortcutError: 'Your classes cannot be loaded right now. Open the page to try again.',
   shortcutSummary: (classes: number, students: number) =>
     `${classes} open class${classes > 1 ? 'es' : ''} · ${students} enrolled student${students > 1 ? 's' : ''}`,
 
+  manageHeading: 'Manage the class',
+  studentsHeading: 'Students',
   manageIntro:
     'Rename the class, share or change its invitation code, close it at the end of the year. Student tracking is further down.',
 
   guideHeading: 'Getting started with your class',
   guideIntro: 'Four steps, from invitation to assessment. This page fills up as you go.',
+  guideIntroArchived: 'This class is closed: reopen it to invite students and follow these four steps.',
   soon: 'Coming soon',
   steps: [
     {

@@ -28,7 +28,7 @@ export function ClassStartGuide({ archived }: { archived: boolean }) {
         <h2 id="class-guide-heading" className="text-lg font-semibold text-[var(--github-text-primary)]">
           {t.guideHeading}
         </h2>
-        <p className="mt-1 mb-3 text-sm text-[var(--github-text-secondary)]">{t.guideIntro}</p>
+        <p className="mt-1 mb-3 text-sm text-[var(--github-text-secondary)]">{archived ? t.guideIntroArchived : t.guideIntro}</p>
         <ol className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {t.steps.map((step, i) => {
             const soon = i === lastStep;

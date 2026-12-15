@@ -28,6 +28,8 @@ import { Card } from '../ui/card';
 import { Progress } from '../ui/progress';
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '../ui/table';
 import { curriculum } from '@/app/data/curriculum';
+import { useLocale } from '@/app/i18n/locale';
+import { TEACHER_GUIDE_COPY } from '@/app/i18n/teacherGuide';
 import { useClassManagement } from '@/lib/hooks/useClassManagement';
 import { useClassProgress } from '@/lib/hooks/useClassProgress';
 import {
@@ -79,6 +81,7 @@ function TeacherClassContent() {
   const { status, classInfo, rows, refresh } = useClassProgress(classId);
   const manage = useClassManagement(classId);
   const [confirmRemove, setConfirmRemove] = useState<string | null>(null);
+  const guide = TEACHER_GUIDE_COPY[useLocale()];
 
   // `now` is captured with the data: the "days since" column must not drift
   // between renders of the same fetch.
@@ -188,7 +191,7 @@ function TeacherClassContent() {
           {summary.students.length === 0 ? (
             <section aria-labelledby="students-heading" className="mb-8">
               <h2 id="students-heading" className="text-lg font-semibold text-[var(--github-text-primary)] mb-3">
-                Élèves
+                {guide.studentsHeading}
               </h2>
               <Card variant="tl-surface" className="px-6 py-6 gap-2 text-center items-center">
                 <p className="text-sm text-[var(--github-text-secondary)] max-w-md">
@@ -202,7 +205,7 @@ function TeacherClassContent() {
             <>
               <section aria-labelledby="students-heading" className="mb-8">
                 <h2 id="students-heading" className="text-lg font-semibold text-[var(--github-text-primary)] mb-3">
-                  Élèves
+                  {guide.studentsHeading}
                 </h2>
                 <Card variant="tl-surface" className="p-0 gap-0 overflow-hidden">
                   <Table scrollLabel="Tableau des élèves, défilable horizontalement">
