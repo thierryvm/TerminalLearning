@@ -4,6 +4,11 @@ import { describe, it, expect, vi } from 'vitest';
 import { Landing } from '../app/components/Landing';
 import { EnvironmentProvider } from '../app/context/EnvironmentContext';
 import { ProgressProvider } from '../app/context/ProgressContext';
+import { CAREER_PATHS } from '../app/data/careerPaths';
+import { FOR_TEACHERS } from '../app/data/landingContent';
+import { getCareerPaths, getLandingContent } from '../app/i18n/landing';
+
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // ── Mocks ────────────────────────────────────────────────────────────────────
 
@@ -66,12 +71,47 @@ describe('Landing — hero section', () => {
 // ── Trust badges ─────────────────────────────────────────────────────────────
 
 describe('Landing — trust badges', () => {
-  it('renders all 4 trust badges', () => {
+  it('renders the trust badges in French on the French page', () => {
     renderLanding();
-    expect(screen.getByText('A+ Security Rating')).toBeInTheDocument();
-    expect(screen.getByText('100% Open Source')).toBeInTheDocument();
-    expect(screen.getByText('Free Forever')).toBeInTheDocument();
-    expect(screen.getByText('GDPR Compliant')).toBeInTheDocument();
+    expect(screen.getByText('Sécurité notée A+')).toBeInTheDocument();
+    expect(screen.getByText('100 % open source')).toBeInTheDocument();
+    expect(screen.getByText('Gratuit pour toujours')).toBeInTheDocument();
+    expect(screen.getByText('Conforme RGPD')).toBeInTheDocument();
+  });
+});
+
+// ── Career paths ─────────────────────────────────────────────────────────────
+
+describe('Landing — career paths', () => {
+  it('offers the career paths right under the promise, next to the primary CTA', () => {
+    renderLanding();
+    expect(screen.getByRole('link', { name: 'Choisir un parcours métier' })).toHaveAttribute('href', '/parcours');
+  });
+
+  it('lists every career path with a link to its page', () => {
+    renderLanding();
+    for (const path of CAREER_PATHS) {
+      const link = screen.getByRole('link', { name: new RegExp(`^${escapeRegExp(path.title)}`) });
+      expect(link).toHaveAttribute('href', `/parcours/${path.slug}`);
+      expect(link).toHaveTextContent(path.audience);
+    }
+  });
+
+  it('says who each path is for in English on the English page', () => {
+    for (const path of getCareerPaths('en')) {
+      const french = CAREER_PATHS.find((p) => p.slug === path.slug);
+      expect(path.audience, path.slug).not.toBe(french?.audience);
+    }
+  });
+});
+
+// ── Teachers block ───────────────────────────────────────────────────────────
+
+describe('Landing — teachers block', () => {
+  it('ticks only what a class can use today', () => {
+    expect(FOR_TEACHERS.filter((item) => !item.soon).map((item) => item.title)).toEqual(["Dès aujourd'hui, sans rien demander"]);
+    // The English list keeps the flag: a "coming soon" item must not get a tick there either.
+    expect(getLandingContent('en').FOR_TEACHERS.map((item) => item.soon)).toEqual(FOR_TEACHERS.map((item) => item.soon));
   });
 });
 

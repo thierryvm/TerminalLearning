@@ -17,7 +17,7 @@
  * Sentry mock in every test.
  */
 
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import {
   detectKeyLeak,
@@ -26,6 +26,7 @@ import {
   sanitizeUserInput,
 } from './sanitizer';
 import {
+  AI_SESSION_CLEARED_EVENT,
   CONSENT_KEY,
   forgetKey as kmForgetKey,
   getKey as kmGetKey,
@@ -418,6 +419,25 @@ export function useAiTutor(opts: UseAiTutorOpts): UseAiTutorState {
   const [shouldOfferDirectMode, setShouldOfferDirectMode] = useState(false);
 
   const abortRef = useRef<AbortController | null>(null);
+
+  // Sign-out (in this tab or another one) clears the stored AI data; drop the
+  // in-memory copy too, so the next learner on a shared computer neither sees
+  // the previous conversation nor skips the consent step.
+  useEffect(() => {
+    const onCleared = () => {
+      abortRef.current?.abort();
+      setMessages([]);
+      setIsStreaming(false);
+      setError(null);
+      setConsentGiven(false);
+      setRate(readRate());
+      setModeState(readMode(opts.initialMode ?? 'socratic'));
+      setLeakWarning(false);
+      setShouldOfferDirectMode(false);
+    };
+    window.addEventListener(AI_SESSION_CLEARED_EVENT, onCleared);
+    return () => window.removeEventListener(AI_SESSION_CLEARED_EVENT, onCleared);
+  }, [opts.initialMode]);
 
   // Destructure once per render so each callback only depends on the
   // primitives it actually reads, not the whole opts object identity.

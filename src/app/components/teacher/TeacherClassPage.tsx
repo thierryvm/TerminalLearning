@@ -19,6 +19,7 @@ import { Link, useParams } from 'react-router';
 import { ArrowLeft, Download, Info, RefreshCw, UserMinus, Users } from 'lucide-react';
 
 import { RequireRole } from '../auth/RequireRole';
+import { ClassAssignmentsSection } from './ClassAssignmentsSection';
 import { ClassManagementPanel } from './ClassManagementPanel';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
@@ -178,6 +179,8 @@ function TeacherClassContent() {
               jamais les adresses e-mail.
             </p>
           </Card>
+
+          <ClassAssignmentsSection classId={classInfo.id} archived={Boolean(classInfo.archived_at)} rows={rows} />
 
           {summary.students.length === 0 ? (
             <Card variant="tl-surface" className="px-6 py-8 gap-2 text-center items-center">

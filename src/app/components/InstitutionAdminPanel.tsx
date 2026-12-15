@@ -23,13 +23,15 @@
  *   5. Audit : admin_audit_log trigger captures all pending→teacher promotions
  *             regardless of path (migration 026)
  */
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { CheckCircle2, Globe, ShieldUser, UserCheck, X } from 'lucide-react';
 
 import { RequireRole } from './auth/RequireRole';
 import { Button } from './ui/button';
+import { Badge } from './ui/badge';
 import { Card } from './ui/card';
+import { isTestAccount } from '@/lib/testAccounts';
 import { usePendingTeachers } from '@/lib/hooks/usePendingTeachers';
 import { useUserRole } from '@/lib/hooks/useUserRole';
 
@@ -61,10 +63,10 @@ function InstitutionAdminPanelContent() {
   //   - institution_admin → 'institution' (same-institution only)
   // Cohérent avec metadata.scope inséré par la RPC dans admin_audit_log.
   const isSuperAdmin = role === 'super_admin';
-  const scopeLabel = isSuperAdmin ? 'global' : 'institution';
+  const scopeLabel = isSuperAdmin ? 'Toutes les écoles' : 'Ton établissement';
   const scopeDescription = isSuperAdmin
-    ? "Tu agis en super_admin — visibilité et approbations cross-institution."
-    : "Les profils visibles ici appartiennent uniquement à votre institution.";
+    ? 'Tu administres la plateforme : tu vois et traites les demandes de toutes les écoles.'
+    : 'Tu vois et traites les demandes des enseignants de ton établissement, et seulement celles-là.';
 
   return (
     <main className="flex-1 px-6 py-8 max-w-4xl mx-auto w-full">
@@ -72,7 +74,7 @@ function InstitutionAdminPanelContent() {
         <title>Mon institution — Terminal Learning</title>
         <meta
           name="description"
-          content="Gérez les approbations enseignants de votre institution Terminal Learning : approuvez les demandes pending_teacher, supervisez votre établissement."
+          content="Traite les demandes d'accès enseignant de ton établissement sur Terminal Learning."
         />
         <meta name="robots" content="noindex,nofollow" />
       </Helmet>
@@ -92,14 +94,13 @@ function InstitutionAdminPanelContent() {
                 ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300'
                 : 'bg-[var(--github-bg)]/60 border-[var(--github-border-primary)] text-[var(--github-text-secondary)]'
             }`}
-            aria-label={`Périmètre d'action ${scopeLabel}`}
+            aria-label={`Périmètre : ${scopeLabel}`}
           >
             {isSuperAdmin && <Globe size={11} aria-hidden="true" />}
-            scope : {scopeLabel}
+            {scopeLabel}
           </span>
         </div>
         <p className="text-sm text-[var(--github-text-secondary)]">
-          Approuvez les demandes d&apos;enseignants pour votre établissement.{' '}
           {scopeDescription}
         </p>
       </header>
@@ -146,7 +147,7 @@ function InstitutionAdminPanelContent() {
                   </span>
                   <p className="text-sm text-emerald-300 font-mono truncate">
                     <span className="font-semibold">{lastSuccess.displayName}</span>{' '}
-                    approuvé · scope {scopeLabel}
+                    approuvé comme enseignant
                   </p>
                 </div>
                 <Button
@@ -230,6 +231,8 @@ interface PendingTeacherCardProps {
 function PendingTeacherCard({ profile, approving, declining, onApprove, onDecline }: PendingTeacherCardProps) {
   const [confirmDecline, setConfirmDecline] = useState(false);
   const displayName = profile.display_name ?? profile.username ?? 'Profil sans nom';
+  const testAccount = isTestAccount(profile.id);
+  const testHelpId = useId();
   const requestedAt = profile.role_requested_at ?? profile.created_at;
   const requestedDate = new Date(requestedAt).toLocaleDateString('fr-FR', {
     day: 'numeric',
@@ -244,6 +247,16 @@ function PendingTeacherCard({ profile, approving, declining, onApprove, onDeclin
           <p className="text-sm font-medium text-[var(--github-text-primary)] truncate">
             {displayName}
           </p>
+          {testAccount && (
+            <>
+              <Badge variant="pill-amber" className="mt-1 px-2 py-0.5">
+                Compte de test
+              </Badge>
+              <p id={testHelpId} className="mt-1 text-xs text-[var(--github-text-secondary)]">
+                Utilisé par nos vérifications automatiques : il reste en attente, ne l&apos;approuve pas et ne le refuse pas.
+              </p>
+            </>
+          )}
           <p className="text-xs text-[var(--github-text-secondary)] font-mono">
             Demande déposée le {requestedDate}
             {profile.sector ? ` — secteur ${profile.sector}` : ''}
@@ -287,7 +300,8 @@ function PendingTeacherCard({ profile, approving, declining, onApprove, onDeclin
               variant="ghost-gh"
               className="min-h-11"
               onClick={() => setConfirmDecline(true)}
-              disabled={approving || declining}
+              disabled={testAccount || approving || declining}
+              aria-describedby={testAccount ? testHelpId : undefined}
               aria-label={`Refuser la demande de ${displayName}`}
             >
               Refuser
@@ -298,7 +312,8 @@ function PendingTeacherCard({ profile, approving, declining, onApprove, onDeclin
             variant="emerald-soft"
             className="min-h-11 gap-2"
             onClick={onApprove}
-            disabled={approving || declining}
+            disabled={testAccount || approving || declining}
+            aria-describedby={testAccount ? testHelpId : undefined}
             aria-label={`Approuver ${displayName}`}
           >
             <UserCheck size={16} aria-hidden="true" />

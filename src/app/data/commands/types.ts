@@ -125,6 +125,8 @@ export interface TerminalState {
   processes?: import('./processes').SimProcess[];
   /** PowerShell execution policy set by Set-ExecutionPolicy (absent = Windows default, Restricted). */
   executionPolicy?: string;
+  /** `git config` values the learner set (`user.name`, `core.editor`…), on top of the simulator's defaults. */
+  gitConfig?: Record<string, string>;
 }
 
 export interface CommandOutput {

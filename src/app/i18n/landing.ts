@@ -24,6 +24,7 @@ const fr = {
     switchTo: { to: '/en', lang: 'en', label: 'EN', aria: 'English version' },
     login: 'Se connecter',
     start: 'Commencer',
+    paths: 'Parcours',
   },
   hero: {
     badge: 'Gratuit · Open Source · Pour débutants',
@@ -37,6 +38,7 @@ const fr = {
     level: (n: number) => `Niveau ${n}`,
     ctaAria: "Commencer l'apprentissage gratuitement",
     cta: "Commencer l'apprentissage",
+    careerCta: 'Choisir un parcours métier',
     roadmap: 'Voir la roadmap',
     shareAria: 'Partager Terminal Learning',
     copied: 'Lien copié !',
@@ -54,6 +56,7 @@ const fr = {
     lead: 'Un terminal qui parle ton système, des exercices vérifiés, une progression claire, un parcours pour ton métier, un tuteur IA et un espace pour les classes.',
   },
   modules: {
+    eyebrow: 'Le programme',
     title: (n: number) => `${n} modules progressifs`,
     lead: "Du système de fichiers à Git et à l'IA — cinq niveaux, sans prérequis pour commencer.",
     cardAria: (title: string, description: string) => `Accéder au module ${title} : ${description}`,
@@ -64,7 +67,13 @@ const fr = {
     careerFollowing: 'Ton parcours :',
     careerOthers: 'voir les autres parcours',
   },
+  careers: {
+    eyebrow: 'Parcours par métier',
+    title: 'Un chemin tracé pour ton métier',
+    lead: 'Les modules sont les mêmes pour tout le monde. Un parcours te dit lesquels suivre en premier pour ton métier, et te mène droit aux leçons qui comptent.',
+  },
   features: {
+    eyebrow: "L'approche",
     title: 'Pourquoi Terminal Learning ?',
     lead: 'Conçu pour les débutants qui veulent apprendre en faisant.',
   },
@@ -76,6 +85,7 @@ const fr = {
     note: 'Les espaces enseignants et établissements sont en préparation : ils seront annoncés ici et dans le changelog.',
   },
   roadmap: {
+    eyebrow: 'En toute transparence',
     title: 'Roadmap publique',
     leadStart: "Ce qui est disponible, ce qu'on construit, et ce qui vient ensuite. Le détail de chaque version est dans le",
     changelog: 'changelog',
@@ -175,6 +185,7 @@ const en: LandingCopy = {
     switchTo: { to: '/', lang: 'fr', label: 'FR', aria: 'Version française' },
     login: 'Sign in',
     start: 'Start',
+    paths: 'Career paths',
   },
   hero: {
     badge: 'Free · Open source · For beginners',
@@ -188,6 +199,7 @@ const en: LandingCopy = {
     level: (n: number) => `Level ${n}`,
     ctaAria: 'Start learning for free',
     cta: 'Start learning',
+    careerCta: 'Pick a career path',
     roadmap: 'See the roadmap',
     shareAria: 'Share Terminal Learning',
     copied: 'Link copied!',
@@ -205,6 +217,7 @@ const en: LandingCopy = {
     lead: 'A terminal that speaks your system, checked exercises, clear progress, a path for your job, an AI tutor and a space for classes.',
   },
   modules: {
+    eyebrow: 'The curriculum',
     title: (n: number) => `${n} progressive modules`,
     lead: 'From the file system to Git and AI — five levels, no prerequisites to start.',
     cardAria: (title: string, description: string) => `Open the ${title} module: ${description}`,
@@ -215,7 +228,13 @@ const en: LandingCopy = {
     careerFollowing: 'Your path:',
     careerOthers: 'see the other paths',
   },
+  careers: {
+    eyebrow: 'Career paths',
+    title: 'A path mapped out for your job',
+    lead: 'The modules are the same for everyone. A path tells you which ones to take first for your job, and leads you straight to the lessons that matter.',
+  },
   features: {
+    eyebrow: 'The approach',
     title: 'Why Terminal Learning?',
     lead: 'Built for beginners who want to learn by doing.',
   },
@@ -227,6 +246,7 @@ const en: LandingCopy = {
     note: 'Teacher and school spaces are being prepared: they will be announced here and in the changelog.',
   },
   roadmap: {
+    eyebrow: 'In the open',
     title: 'Public roadmap',
     leadStart: "What's available, what we're building, and what comes next. Every release is detailed in the",
     changelog: 'changelog',
@@ -426,11 +446,12 @@ export const LANDING_CONTENT_EN = {
     ],
   } as Record<SelectedEnvironment, { label: string; description: string }[]>,
   careers: {
-    developpeur: { title: 'Web and app developer' },
-    'admin-systeme-devops': { title: 'System administration and DevOps' },
-    data: { title: 'Data and science' },
+    developpeur: { title: 'Web and app developer', audience: 'You code or want to code, and the terminal still slows you down.' },
+    'admin-systeme-devops': { title: 'System administration and DevOps', audience: 'You are aiming for servers, infrastructure or automation.' },
+    data: { title: 'Data and science', audience: 'You analyse data, in a company or in research.' },
     cybersecurite: {
       title: 'Cybersecurity (defensive)',
+      audience: 'You want to protect systems and understand what happens on them.',
       why: [
         'Move fast around an unfamiliar system.',
         'Read and search log files.',
@@ -441,10 +462,10 @@ export const LANDING_CONTENT_EN = {
       ],
       mission: 'Who logged in last night?',
     },
-    'support-informatique': { title: 'IT support' },
-    'creatifs-bureautique': { title: 'Creatives and office work' },
-    'enseignants-etudiants': { title: 'Teachers and students' },
-  } as Record<string, { title: string; why?: string[]; mission?: string }>,
+    'support-informatique': { title: 'IT support', audience: 'You fix workstations and help users day to day.' },
+    'creatifs-bureautique': { title: 'Creatives and office work', audience: 'Photographer, videographer, assistant: you handle a lot of files.' },
+    'enseignants-etudiants': { title: 'Teachers and students', audience: 'You teach computing, or you are starting studies that use it.' },
+  } as Record<string, { title: string; audience: string; why?: string[]; mission?: string }>,
 };
 
 // ── Localised content ─────────────────────────────────────────────────────────
@@ -478,7 +499,7 @@ function buildEnglish() {
     ROADMAP_AVAILABLE: roadmapEn(ROADMAP_AVAILABLE, EN.roadmapAvailable, commands),
     ROADMAP_IN_PROGRESS: roadmapEn(ROADMAP_IN_PROGRESS, EN.roadmapInProgress, commands),
     ROADMAP_PLANNED: roadmapEn(ROADMAP_PLANNED, EN.roadmapPlanned, commands),
-    FOR_TEACHERS: FOR_TEACHERS.map((_, i) => pick(EN.forTeachers, i, 'teachers item')),
+    FOR_TEACHERS: FOR_TEACHERS.map((item, i) => ({ ...item, ...pick(EN.forTeachers, i, 'teachers item') })),
     TRUST_BADGES: TRUST_BADGES.map((b, i) => ({ ...b, label: pick(EN.trustBadges, i, 'trust badge') })),
     LEVEL_BADGE: Object.fromEntries(
       Object.entries(LEVEL_BADGE).map(([k, b]) => [k, { ...b, label: LANDING_COPY.en.hero.level(Number(k)) }]),
@@ -520,6 +541,7 @@ export function getCareerPaths(locale: Locale): readonly CareerPath[] {
     return {
       ...path,
       title: t.title,
+      audience: t.audience,
       steps: path.steps.map((step, i) => ({ ...step, why: t.why?.[i] ?? step.why })),
       mission: t.mission ? { ...path.mission, title: t.mission } : path.mission,
     };

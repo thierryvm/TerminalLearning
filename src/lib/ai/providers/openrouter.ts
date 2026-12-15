@@ -18,13 +18,16 @@
 
 import { ChatError, type ChatErrorCode, type ChatParams, type ChatStream } from './types';
 import { safeCancel, streamSseEvents } from './_sse';
+import { ANTHROPIC_THINKING_MAX_TOKENS } from './anthropic';
 
 export const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
 /**
- * Default OpenRouter model when `VITE_AI_TUTOR_OPENROUTER_MODEL` env override
- * is unset (local dev, CI, preview without env). Bumped 2026-05-24 to align
- * with prod Vercel env (Sonnet 4.6, sync via API REST PR #279) and the Stage
- * B1 eval matrix verdict (THI-260 — `docs/audits/eval-tutor-matrix-2026-05-24.md`).
+ * Default OpenRouter model when no learner choice is stored and the
+ * `VITE_AI_TUTOR_OPENROUTER_MODEL` env override is unset or not one of the
+ * offered models (`modelChoices.ts`). Moved to Claude Sonnet 5.5 on
+ * 9 November 2026 (decision @thierry); id checked on
+ * GET https://openrouter.ai/api/v1/models the same day ($2 / $10 per million
+ * tokens). Previously Sonnet 4.6 (THI-260, 2026-05-24).
  *
  * Previous default `meta-llama/llama-3.3-70b-instruct:free` is legacy 2024,
  * hallucinatoire FR (cf. `feedback_llm_hallucinations_inter_phrase.md`), rate-
@@ -32,7 +35,7 @@ export const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
  * Sonnet 4.6 (default prod, 7/8 PASS, $0.054/run, stable) as VERIFIED finding
  * H2-AI of `llm-security-auditor` 2026-05-24 audit.
  */
-export const OPENROUTER_DEFAULT_MODEL = 'anthropic/claude-sonnet-4.6';
+export const OPENROUTER_DEFAULT_MODEL = 'anthropic/claude-sonnet-5.5';
 
 /**
  * Output cap, same value as the Anthropic and Gemini providers. Without it a
@@ -40,6 +43,29 @@ export const OPENROUTER_DEFAULT_MODEL = 'anthropic/claude-sonnet-4.6';
  * the learner pays for it with their own key.
  */
 export const OPENROUTER_MAX_TOKENS = 1024;
+
+/**
+ * Claude models that may think before answering: Opus 5.5 always thinks, and
+ * Sonnet 5.5 thinks by default on the direct route (see `anthropic.ts`).
+ * OpenRouter does not document a reliable way to switch it off for Claude, and
+ * thinking counts toward `max_tokens`
+ * (https://openrouter.ai/docs/guides/best-practices/reasoning-tokens), so 1024
+ * could be spent before the answer starts. They get the same ceiling as the
+ * direct Anthropic route (`ANTHROPIC_THINKING_MAX_TOKENS`). A ceiling, not a
+ * spend.
+ */
+const THINKING_MODELS: ReadonlySet<string> = new Set([
+  'anthropic/claude-sonnet-5.5',
+  'anthropic/claude-opus-5.5',
+]);
+
+export function openRouterOutputOptions(model: string): { max_tokens: number } {
+  return {
+    max_tokens: THINKING_MODELS.has(model)
+      ? ANTHROPIC_THINKING_MAX_TOKENS
+      : OPENROUTER_MAX_TOKENS,
+  };
+}
 
 const APP_TITLE = 'Terminal Learning Tutor';
 const APP_REFERER = 'https://terminallearning.dev';
@@ -88,7 +114,7 @@ export async function chat(params: ChatParams): Promise<ChatStream> {
   const body = JSON.stringify({
     model: params.model,
     stream: true,
-    max_tokens: OPENROUTER_MAX_TOKENS,
+    ...openRouterOutputOptions(params.model),
     messages: [
       { role: 'system', content: params.systemPrompt },
       ...params.messages,

@@ -1,3 +1,4 @@
+import { stripComment } from '@/app/data/commands/shellSyntax';
 import { useState, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router';
 import {
@@ -133,7 +134,9 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
   const handleCommand = useCallback(
     (command: string, state: TerminalState, { lines, prevState }: CommandDetail): OutputLine[] => {
       if (!exercise) return [];
-      const result = progressExercise(exercise, step, { command, env: selectedEnv, state, prevState, lines });
+      // The exercise judges what ran: a comment (`ls # | tee f`) is not part of the command.
+      const ran = stripComment(command.trim(), selectedEnv);
+      const result = progressExercise(exercise, step, { command: ran, env: selectedEnv, state, prevState, lines });
       if (result.index !== step) setProgress({ session, step: result.index });
       if (!result.completed) return result.messages.map((l) => ({ ...l, text: stripInlineMarkdown(l.text) }));
       if (!exerciseCompleted) completeLesson(moduleId, lessonId);

@@ -201,3 +201,37 @@ export function isNullDevice(target: string, env: TerminalEnv): boolean {
   if (env === 'windows') return /^(\$null|nul)$/i.test(target);
   return target === '/dev/null';
 }
+
+/**
+ * The line without its comment. In bash and PowerShell a `#` that starts a word,
+ * outside quotes, begins a comment that runs to the end of the line
+ * (`chmod +x script.sh   # rendre exécutable`); `a#b`, `"#1"` and `$#` stay text.
+ * Interactive zsh does not do this (`interactivecomments` is off by default:
+ * `echo a # b` prints `a # b`), so the macOS line is returned unchanged.
+ */
+export function stripComment(line: string, env: TerminalEnv): string {
+  if (env === 'macos') return line;
+  const escape = env === 'windows' ? '`' : '\\';
+  // A word starts after unescaped whitespace or an operator (`echo c;#d` runs `echo c`).
+  const wordBreak = env === 'windows' ? ' \t;|&(){}' : ' \t;|&()<>';
+  let quote = '';
+  let escaped = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    const prevEscaped = escaped;
+    escaped = false;
+    if (quote) {
+      if (quote === '"' && ch === escape) { i++; continue; }
+      if (ch === quote) quote = '';
+      continue;
+    }
+    if (ch === escape) { i++; escaped = true; continue; }
+    if (ch === '"' || ch === "'") { quote = ch; continue; }
+    if (ch === '#' && (i === 0 || (!prevEscaped && wordBreak.includes(line[i - 1])))) {
+      // PowerShell `<# … #>` is a block comment, not a line comment.
+      if (env === 'windows' && line[i - 1] === '<') continue;
+      return line.slice(0, i).trimEnd();
+    }
+  }
+  return line;
+}

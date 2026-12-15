@@ -91,8 +91,11 @@ export function treeId(tree: Tree, modes: Record<string, string> = {}): string {
   return write('');
 }
 
-/** `user <user@terminal-lab.local>`: who the simulated git says wrote a commit. */
-export const ident = (user: string) => `${user} <${user}@terminal-lab.local>`;
+/**
+ * `user <user@terminal-lab.local>`: who the simulated git says wrote a commit.
+ * An author already written `Name <email>` (set with `git config user.name`) is kept.
+ */
+export const ident = (user: string) => (/<[^>]*>$/.test(user) ? user : `${user} <${user}@terminal-lab.local>`);
 
 /**
  * The id of a commit object, computed as git computes it: the same files,
