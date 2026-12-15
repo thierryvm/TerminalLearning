@@ -21,9 +21,13 @@
  * Restes attendus en base : une classe archivée et un devoir clos (jamais supprimés, par conception).
  */
 import { config as loadEnv } from 'dotenv';
+import { existsSync } from 'fs';
 import path from 'path';
 
-loadEnv({ path: path.resolve(process.cwd(), '.env.test') });
+// .env.test first; .env.local fills what it lacks (VITE_SUPABASE_* often live there). No override.
+const ENV_TEST = path.resolve(process.cwd(), '.env.test');
+loadEnv({ path: ENV_TEST, quiet: true });
+loadEnv({ path: path.resolve(process.cwd(), '.env.local'), quiet: true });
 
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
@@ -38,8 +42,26 @@ const ACCOUNTS = {
 } as const;
 type Who = keyof typeof ACCOUNTS;
 
-const SKIP =
-  !SUPABASE_URL || !SUPABASE_ANON_KEY || Object.values(ACCOUNTS).some((a) => !a.email || !a.password);
+// Names only, never values.
+const REQUIRED = [
+  'VITE_SUPABASE_URL',
+  'VITE_SUPABASE_ANON_KEY',
+  'TEST_EMAIL_TEACHER',
+  'TEST_EMAIL_STUDENT',
+  'TEST_USER_PASSWORD',
+  'TEST_TEACHER_B_EMAIL',
+  'TEST_TEACHER_B_PASSWORD',
+] as const;
+const MISSING = REQUIRED.filter((name) => !process.env[name]);
+const SKIP = MISSING.length > 0;
+
+// On a machine that has .env.test (Thierry's PC), a missing variable is an error that names it,
+// instead of a silent skip. Without .env.test (CI, cloud), everything is skipped as before.
+describe.runIf(SKIP && existsSync(ENV_TEST))('Devoirs — configuration', () => {
+  it('trouve toutes les variables nécessaires dans .env.test ou .env.local', () => {
+    expect(MISSING, `Variables manquantes : ${MISSING.join(', ')}`).toEqual([]);
+  });
+});
 
 const PATH_SLUG = 'developpeur';
 const CLASS_NAME = `E2E devoirs ${new Date().toISOString().slice(0, 10)}`;
