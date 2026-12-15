@@ -132,6 +132,19 @@ describe('chat — request shape', () => {
     ]);
   });
 
+  it('gives the Claude 5.5 models (they may think first) a 4096 ceiling and caps every other model at 1024', async () => {
+    const send = async (model: string) => {
+      fetchSpy.mockResolvedValue(makeStreamResponse(['data: [DONE]\n\n']));
+      await collect(await chat({ apiKey: FAKE_KEY, model, systemPrompt: 'S', messages: [] }));
+      const init = fetchSpy.mock.calls.at(-1)![1] as RequestInit;
+      return JSON.parse(init.body as string) as { max_tokens?: number };
+    };
+
+    expect((await send('anthropic/claude-opus-5.5')).max_tokens).toBe(4096);
+    expect((await send(OPENROUTER_DEFAULT_MODEL)).max_tokens).toBe(4096);
+    expect((await send('some/other-model')).max_tokens).toBe(1024);
+  });
+
   it('never leaks the API key into the request URL or body', async () => {
     fetchSpy.mockResolvedValue(makeStreamResponse(['data: [DONE]\n\n']));
 

@@ -637,3 +637,27 @@ describe('useAiTutor — abort + forgetKey', () => {
     expect(stored.count).toBe(0);
   });
 });
+
+describe('useAiTutor — sign-out wipes the in-memory session', () => {
+  it('drops the conversation and the consent when the AI session is cleared (sign-out in any tab)', async () => {
+    const { clearAiSessionData } = await import('@/lib/ai/keyManager');
+    localStorage.setItem('ai_key_openrouter', FAKE_KEY);
+    fetchSpy.mockResolvedValue(streamResponse([ssePayload('Bonjour'), 'data: [DONE]\n\n']));
+
+    const { result } = renderHook(() => useAiTutor(baseOpts));
+    act(() => result.current.giveConsent());
+    await act(async () => {
+      await result.current.send('Comment lister les fichiers ?');
+    });
+    expect(result.current.messages).toHaveLength(2);
+    expect(result.current.consentGiven).toBe(true);
+
+    await act(async () => {
+      await clearAiSessionData();
+    });
+
+    expect(result.current.messages).toEqual([]);
+    expect(result.current.consentGiven).toBe(false);
+    expect(result.current.error).toBeNull();
+  });
+});
