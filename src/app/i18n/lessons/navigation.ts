@@ -285,7 +285,7 @@ export const NAVIGATION_EN: ModuleBody = {
             'Relative path: relative to your current position. Absolute path: starts with `/`, from the root of the system.',
         },
         {
-          content: '$ cd ..\n$ pwd\n/home\n\n$ cd ~\n$ pwd\n/home/user\n\n$ cd -\n$ pwd\n/home',
+          content: '$ cd ..\n$ pwd\n/home\n\n$ cd ~\n$ pwd\n/home/user\n\n# cd - prints the folder it takes you back to\n$ cd -\n/home\n$ pwd\n/home',
           label: 'Useful shortcuts',
         },
         {
