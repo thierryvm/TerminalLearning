@@ -4271,3 +4271,81 @@ describe('find, xargs, rmdir (Phase 5d, lot 1)', () => {
     expect(listed.status).toBe(1);
   });
 });
+
+// ─── Réseau : options à valeur et fichiers téléchargés (test apprenant, 14/12/2026) ──
+// A lesson tells the learner the file is downloaded: `ls` must then show it.
+describe('downloads land in the folder', () => {
+  const run = (env: 'linux' | 'macos' | 'windows', ...cmds: string[]) => {
+    let state = makeState();
+    let lines: OutputLine[] = [];
+    for (const c of cmds) ({ newState: state, lines } = processCommand(state, c, env));
+    return { state, text: lines.map((l) => l.text).join('\n') };
+  };
+
+  it('wget saves the file named by the URL', () => {
+    const { text } = run('linux', 'wget https://example.com/fichier.zip', 'ls');
+    expect(text.split(/\s+/)).toContain('fichier.zip');
+  });
+
+  it('wget -O names the file', () => {
+    const { text } = run('linux', 'wget -O mon-fichier.zip https://example.com/fichier.zip', 'ls');
+    expect(text.split(/\s+/)).toContain('mon-fichier.zip');
+    expect(text.split(/\s+/)).not.toContain('fichier.zip');
+  });
+
+  it('wget -i reads the URLs from a file (GNU Wget 1.21 message when it is missing)', () => {
+    const { text } = run('linux', 'wget -i liste-urls.txt');
+    expect(text).toBe('liste-urls.txt: No such file or directory\nNo URLs found in liste-urls.txt.');
+  });
+
+  it('wget -i downloads each URL of the list', () => {
+    const { text } = run('linux', 'echo "https://example.com/a.zip" > liste-urls.txt', 'wget -i liste-urls.txt', 'ls');
+    expect(text.split(/\s+/)).toContain('a.zip');
+  });
+
+  it('curl -o writes the body to the file, not to the screen', () => {
+    const { state, text } = run('linux', 'curl -o fichier.json https://api.example.com');
+    expect(text).not.toContain('"status":"ok"');
+    expect(processCommand(state, 'cat fichier.json', 'linux').lines[0].text).toBe('{"url":"https://api.example.com","status":"ok"}');
+  });
+
+  it('curl options with a value do not become the URL', () => {
+    expect(run('linux', 'curl -u user:password https://api.example.com').text).toContain('"url":"https://api.example.com"');
+    expect(run('linux', 'curl -X POST https://api.example.com/data -d x=1').text).toContain('"url":"https://api.example.com/data"');
+  });
+
+  it('curl -o /dev/null throws the body away, -w prints the status (curl 8)', () => {
+    expect(run('linux', 'curl -s -o /dev/null -w "%{http_code}" https://example.com').text).toBe('200');
+  });
+
+  it('wget -qO- prints the page instead of saving a file; -P picks the folder', () => {
+    const shown = run('linux', 'wget -qO- https://example.com/install.sh', 'ls');
+    expect(shown.text.split(/\s+/)).not.toContain('install.sh');
+    expect(run('linux', 'mkdir dl', 'wget -P dl https://example.com/a.zip', 'ls dl').text.split(/\s+/)).toContain('a.zip');
+  });
+
+  it('Invoke-WebRequest -OutFile creates the file', () => {
+    const { text } = run('windows', 'Invoke-WebRequest -Uri https://example.com/fichier.zip -OutFile fichier.zip', 'Get-ChildItem -Name');
+    expect(text.split('\n')).toContain('fichier.zip');
+  });
+
+  it('ssh -p / -i: the target is user@host, not the option value', () => {
+    expect(run('linux', 'ssh -p 2222 user@serveur.example.com').text).toContain('vers user@serveur.example.com');
+    expect(run('linux', 'ssh -i ~/.ssh/ma-cle user@serveur.example.com').text).toContain('vers user@serveur.example.com');
+  });
+
+  it('scp -P: the progress line names the file', () => {
+    expect(run('linux', 'scp -P 2222 fichier.txt user@serveur:/home/user/').text).toMatch(/^fichier\.txt\s+100%/);
+    expect(run('linux', 'scp user@serveur:/home/user/fichier.txt ./').text).toMatch(/^fichier\.txt\s+100%/);
+  });
+
+  it('dig +short prints only the address', () => {
+    expect(run('linux', 'dig +short google.com').text).toBe('142.250.74.46');
+  });
+
+  it('Windows ping of an address does not invent another address', () => {
+    const { text } = run('windows', 'ping 8.8.8.8');
+    expect(text.split('\n')[0]).toBe('Pinging 8.8.8.8 with 32 bytes of data:');
+    expect(text).toContain('Reply from 8.8.8.8:');
+  });
+});

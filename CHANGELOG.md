@@ -17,6 +17,18 @@
 
 ---
 
+## 🧪 14 décembre 2026 — Les lignes copiées des leçons marchent comme dans un vrai terminal
+
+*Simulateur · test de bout en bout comme un apprenant*
+
+**Le défi :** un robot navigateur a suivi les 66 leçons comme un apprenant, sous Linux, macOS et Windows, en tapant chaque exercice et chaque exemple de théorie. Les 198 exercices passaient, mais plusieurs exemples copiés depuis la théorie échouaient. `chmod +x script.sh   # explication` passait le `#` et les mots suivants en arguments, et l'apostrophe d'un commentaire provoquait même une erreur de guillemets. `wget` annonçait un fichier qui n'existait pas, `ssh -p 2222 user@hôte` se connectait à « 2222 », et `git config` oubliait ce qu'on venait de régler.
+
+**La décision :** bash et PowerShell ignorent maintenant un commentaire, comme en vrai. macOS garde le comportement réel de zsh, qui ne traite pas `#` comme un commentaire en mode interactif. L'exercice juge la commande qui a vraiment tourné. `wget`, `curl -o` et `Invoke-WebRequest -OutFile` créent le fichier. Les options à valeur de `ssh`, `scp`, `curl` et `wget` sont lues comme telles. `git config` retient les valeurs, se tait quand il les écrit, et signe les commits suivants avec l'identité choisie. Les valeurs attendues des tests viennent de GNU bash 5, zsh 5, GNU Wget 1.21 et Git 2.43.
+
+**L'impact :** un débutant qui part de la première leçon arrive à 100 % sans impasse, sous Linux comme sous Windows. La liste des écarts connus entre théorie et simulateur passe de 85 à 81. Les écarts restants (commentaires montrés aux élèves macOS, exemples bash montrés aux élèves Windows, tâches de fond) sont planifiés.
+
+---
+
 ## 🎨 14 décembre 2026 — L'accueil affiné : une seule couleur, la vraie police, les parcours métier
 
 *Vitrine · passe design*
