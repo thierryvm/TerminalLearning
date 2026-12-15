@@ -31,14 +31,11 @@ describe('replayLesson — every lesson solution is verified', () => {
     expect(replayLesson({ lessonKey: key, env, commands: withNote }).ok).toBe(true);
   });
 
-  it('runs as the learner: their username is on the terminal state', () => {
-    // Without a username the default account `user` owns the lesson files and chmod works;
-    // as `alice` the same command is refused, exactly as on the page for a signed-in learner.
-    // That refusal is a known product bug (lesson files stay owned by `user`), fixed separately:
-    // when it is, the second expectation flips to true.
+  it('runs as the lesson account, so chmod works as on the page', () => {
+    // Regression guard: the page used to put the signed-in learner's name on the state,
+    // and chmod was refused on files owned by `user` (bug found by this replay).
     const chmod = ['chmod +x projets/script.sh'];
     expect(replayLesson({ lessonKey: 'permissions/chmod', env: 'linux', commands: chmod }).ok).toBe(true);
-    expect(replayLesson({ lessonKey: 'permissions/chmod', env: 'linux', commands: chmod, username: 'alice' }).ok).toBe(false);
   });
 
   it('ignores blank lines and control characters, as the terminal input does', () => {

@@ -110,7 +110,7 @@ interface TerminalEmulatorProps {
   onCommand?: (command: string, state: TerminalState, detail: CommandDetail) => OutputLine[] | void;
   welcomeMessage?: string[];
   className?: string;
-  /** Unix username to show in prompt. Defaults to 'user' when not authenticated. */
+  /** Learner's name, shown in the title bar only: the shell itself always runs as `user`. */
   username?: string;
   /** Active environment — controls prompt style and display. Defaults to 'linux'. */
   environment?: SelectedEnvironment;
@@ -211,12 +211,11 @@ export function TerminalEmulator({ onCommand, welcomeMessage, className = '', us
     inputRef.current?.focus();
   }, []);
 
-  // Derive active state from the username prop so auth changes (login/logout)
-  // are reflected immediately without a setState round-trip.
-  const activeState = useMemo<TerminalState>(
-    () => (username ? { ...termState, user: username } : termState),
-    [termState, username]
-  );
+  // The shell always runs as the lesson account (`user`, owner of /home/user and
+  // of every lesson file). The learner's own name is only shown in the title bar:
+  // putting it on the state made chmod/chown lessons fail for signed-in learners
+  // (files owned by `user`, not by them). Found by the server replay (ADR-010).
+  const activeState = termState;
 
   const handleSubmit = useCallback(
     (e: React.FormEvent) => {
@@ -370,7 +369,7 @@ export function TerminalEmulator({ onCommand, welcomeMessage, className = '', us
           {ENV_TITLE_LABEL[environment]}
         </span>
         <span className="text-[var(--github-text-secondary)] text-xs font-mono">
-          — {activeState.user}@{activeState.hostname}
+          — {username ?? `${activeState.user}@${activeState.hostname}`}
         </span>
       </div>
 

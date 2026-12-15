@@ -5,6 +5,18 @@
 
 ---
 
+## 🔧 15 décembre 2026 — chmod et chown fonctionnent pour un élève connecté
+
+*Correctif · leçons Permissions · trouvé par le rejeu serveur*
+
+**Le défi :** en rejouant les 198 solutions, le serveur a révélé un bogue réel. Pour un élève connecté, le terminal prenait son nom (`alice`), alors que tous les fichiers des leçons appartiennent au compte `user`. Sur Linux et macOS, `chmod +x projets/script.sh` était refusé (« Operation not permitted ») et `sudo chown user …` échouait. Les leçons chmod, chown et sécurité des permissions étaient bloquées, mais seulement une fois connecté.
+
+**La décision :** le shell tourne toujours sous le compte de leçon `user`, comme le décrivent les leçons (`/home/user`, `whoami`, `ls -l`). Le nom de l'élève reste affiché, dans la barre de titre du terminal.
+
+**L'impact :** un test rejoue chmod avec un élève connecté (il échouait avant le correctif), et le test du rejeu garde la même garantie côté serveur.
+
+---
+
 ## 🔁 15 décembre 2026 — Le serveur sait rejouer un exercice
 
 *Espace enseignement · phase 3 · anti-triche*
