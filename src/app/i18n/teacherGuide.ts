@@ -28,10 +28,14 @@ const fr = {
   guideIntro: 'Quatre étapes, de l’invitation à l’évaluation. Cette page se remplit au fur et à mesure.',
   guideIntroArchived: 'Cette classe est fermée : rouvre-la pour inviter des élèves et suivre ces quatre étapes.',
   soon: 'Bientôt',
+  stepActions: ['Copier le lien d’invitation', 'Aller aux devoirs', 'Voir le suivi des élèves'],
+  linkCopied: 'Lien copié',
+  linkCopiedStatus: 'Lien d’invitation copié, prêt à partager',
+  copyFailed: 'Copie impossible : le code d’invitation est affiché dans « Gérer la classe ».',
   steps: [
     {
       title: 'Invite tes élèves',
-      text: 'Copie le lien d’invitation dans « Gérer la classe » et partage-le. Chaque élève crée un compte gratuit, puis rejoint la classe en un clic.',
+      text: 'Copie le lien d’invitation et partage-le. Chaque élève crée un compte gratuit, puis rejoint la classe en un clic.',
     },
     {
       title: 'Donne un parcours en devoir',
@@ -85,10 +89,14 @@ const en: TeacherGuideCopy = {
   guideIntro: 'Four steps, from invitation to assessment. This page fills up as you go.',
   guideIntroArchived: 'This class is closed: reopen it to invite students and follow these four steps.',
   soon: 'Coming soon',
+  stepActions: ['Copy the invitation link', 'Go to assignments', 'See student tracking'],
+  linkCopied: 'Link copied',
+  linkCopiedStatus: 'Invitation link copied, ready to share',
+  copyFailed: 'Copy failed: the invitation code is shown in “Manage the class”.',
   steps: [
     {
       title: 'Invite your students',
-      text: 'Copy the invitation link in “Manage the class” and share it. Each student creates a free account, then joins the class in one click.',
+      text: 'Copy the invitation link and share it. Each student creates a free account, then joins the class in one click.',
     },
     {
       title: 'Set a path as an assignment',

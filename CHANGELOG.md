@@ -11,7 +11,7 @@
 
 **Le défi :** en essayant l'espace enseignant, Thierry est tombé sur son tableau de bord d'élève, a cherché ses classes, puis a ouvert une classe sans élève : une page presque vide, sans dire ce qu'on pourrait y voir, ni comment évaluer. « Mes classes » était caché dans le menu du profil.
 
-**La décision :** « Mes classes » passe dans le menu principal, et la carte du tableau de bord monte en tête avec les vrais chiffres (classes ouvertes, élèves inscrits). Une classe sans élève montre quatre étapes (inviter, donner un parcours, suivre, évaluer, cette dernière annoncée « Bientôt ») et un exemple de suivi avec trois élèves fictifs, marqué comme tel. « Gérer la classe » dit en une phrase ce qu'on y fait.
+**La décision :** « Mes classes » passe dans le menu principal, et la carte du tableau de bord monte en tête avec les vrais chiffres (classes ouvertes, élèves inscrits). Une classe sans élève montre quatre étapes (inviter, donner un parcours, suivre, évaluer, cette dernière annoncée « Bientôt ») et un exemple de suivi avec trois élèves fictifs, marqué comme tel. « Gérer la classe » dit en une phrase ce qu'on y fait. Chaque étape a son bouton : copier le lien d'invitation, aller aux devoirs, aller au suivi des élèves.
 
 **L'impact :** un enseignant voit tout de suite où il en est et ce que la page deviendra. Les nouveaux textes existent en français et en anglais. L'évaluation notée reste à venir (phase 3, réussite vérifiée par le serveur) : la page le dit plutôt que de le cacher.
 
