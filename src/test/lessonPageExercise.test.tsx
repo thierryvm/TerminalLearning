@@ -76,6 +76,18 @@ describe('LessonPage — a one-command exercise', () => {
     expect(screen.getByTestId('where').textContent).toBe('/app/learn/navigation/ls');
   });
 
+  it('judges what ran: a commented-out command does not pass', () => {
+    open('/app/learn/redirection/tee');
+    type('ls # | tee ma-liste.txt');
+    expect(completeLesson).not.toHaveBeenCalled();
+  });
+
+  it('a lesson line copied with its comment still passes', () => {
+    open('/app/learn/navigation/pwd');
+    type('pwd   # où suis-je');
+    expect(completeLesson).toHaveBeenCalledWith('navigation', 'pwd');
+  });
+
   it('does not count a command that failed', () => {
     open('/app/learn/variables/dotenv');
     type('cat .env');

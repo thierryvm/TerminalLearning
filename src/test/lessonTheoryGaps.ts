@@ -50,13 +50,11 @@ export const KNOWN_THEORY_GAPS = new Set<string>([
   "processus/background b1 [windows] Get-Job",
   "processus/background b1 [windows] Remove-Job -Id 1",
   "processus/background b2 [linux] npm run dev &",
-  "processus/background b2 [linux] # Vous pouvez continuer à travailler ici",
   "processus/background b2 [linux] jobs",
   "processus/background b2 [macos] npm run dev &",
   "processus/background b2 [macos] # Vous pouvez continuer à travailler ici",
   "processus/background b2 [macos] jobs",
   "processus/background b2 [windows] $devServer = Start-Job -ScriptBlock { npm run dev }",
-  "processus/background b2 [windows] # Continuez à travailler dans ce terminal",
   // redirection/redirection-sortie
   "redirection/redirection-sortie b4 [linux] cat liste-fichiers.txt",
   "redirection/redirection-sortie b4 [macos] cat liste-fichiers.txt",
@@ -75,9 +73,6 @@ export const KNOWN_THEORY_GAPS = new Set<string>([
   // reseau/curl
   "reseau/curl b1 [linux] curl -X POST https://api.example.com/data \\",
   "reseau/curl b1 [macos] curl -X POST https://api.example.com/data \\",
-  // git/git-config
-  "git/git-config b1 [linux] git config --list",
-  "git/git-config b1 [macos] git config --list",
   // git/git-add-commit
   "git/git-add-commit b2 [linux] git commit -m \"feat: ajouter la page d'accueil\"",
   "git/git-add-commit b2 [macos] git commit -m \"feat: ajouter la page d'accueil\"",
