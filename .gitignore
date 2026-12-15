@@ -57,3 +57,6 @@ docs/sessions/
 .tmp/
 .vercel
 .env*.local
+
+# Replay worker bundle for api/verify-lesson (scripts/build-verify-worker.mjs)
+api/_verify/

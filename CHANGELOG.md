@@ -5,6 +5,18 @@
 
 ---
 
+## 🔏 15 décembre 2026 — Le serveur peut certifier une leçon réussie
+
+*Espace enseignement · phase 3 · anti-triche · moindre privilège*
+
+**Le défi :** une fois le rejeu prêt, il fallait un endroit où le serveur puisse dire « j'ai vérifié » et l'écrire en base, sans confier à Vercel une clé capable de tout faire sur la base des élèves.
+
+**La décision :** un point d'entrée `api/verify-lesson` rejoue les commandes de l'élève dans un worker tué au bout de 3 secondes (une expression régulière piégée ne bloque donc rien). Si l'exercice est réussi, il signe « cet élève, cette leçon, cet environnement, maintenant ». La base vérifie la signature avec un secret rangé dans son coffre (Vault), puis pose seule la marque `verified_at`. Ce secret ne sait faire qu'une chose : cocher « vérifiée » pour l'élève qui appelle, dans la minute. Aucune clé `service_role` dans Vercel.
+
+**L'impact :** 21 tests sur le point d'entrée (dont une regex catastrophique tuée à l'échéance) et des tests SQL sur la migration 041 : le navigateur ne peut ni poser ni effacer la marque, et une signature volée, périmée, faite pour un autre élève ou une autre leçon est refusée. Mise en service quand le secret sera posé ; l'envoi depuis la page de leçon suit.
+
+---
+
 ## 🔧 15 décembre 2026 — chmod et chown fonctionnent pour un élève connecté
 
 *Correctif · leçons Permissions · trouvé par le rejeu serveur*

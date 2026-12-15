@@ -1,6 +1,12 @@
 {
   "installCommand": "npm ci --legacy-peer-deps",
   "buildCommand": "npm run build",
+  "functions": {
+    "api/verify-lesson.ts": {
+      "includeFiles": "api/_verify/replay-worker.mjs",
+      "maxDuration": 15
+    }
+  },
   "git": {
     "deploymentEnabled": {
       "claude/*": false
