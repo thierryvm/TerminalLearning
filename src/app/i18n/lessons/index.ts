@@ -1,0 +1,92 @@
+/**
+ * The lessons in English, module by module. Kept apart from ../curriculum.ts
+ * (titles) so that only the lesson page loads the bodies.
+ * Guarded by src/test/i18n/lessons.test.ts.
+ */
+import type { ContentBlock, Exercise, ExerciseStep, Lesson, Module } from '../../data/curriculum';
+import type { Locale } from '../locale';
+import { lessonTitle } from '../curriculum';
+import type { BlockText, ExerciseText, ModuleBody, StepText } from './types';
+import { NAVIGATION_EN } from './navigation';
+
+/** The modules whose lessons are translated in full, by module id. */
+export const LESSONS_EN: Record<string, ModuleBody> = {
+  navigation: NAVIGATION_EN,
+};
+
+export function moduleDescription(mod: Pick<Module, 'id' | 'description'>, locale: Locale): string {
+  return (locale === 'en' && LESSONS_EN[mod.id]?.description) || mod.description;
+}
+
+/** English for the variants the French has, and for those only. */
+function variantsOf<T extends string>(
+  french: Partial<Record<T, string>> | undefined,
+  english: Partial<Record<T, string>> | undefined,
+): Partial<Record<T, string>> | undefined {
+  if (!french) return undefined;
+  const merged = { ...french };
+  for (const env of Object.keys(french) as T[]) {
+    const text = english?.[env];
+    if (text) merged[env] = text;
+  }
+  return merged;
+}
+
+function localizeBlock(block: ContentBlock, text: BlockText | undefined): ContentBlock {
+  if (!text) return block;
+  // The French keys decide what exists: English never adds a variant of its own.
+  return {
+    ...block,
+    content: text.content,
+    ...(block.label !== undefined && text.label ? { label: text.label } : {}),
+    ...(block.contentByEnv ? { contentByEnv: variantsOf(block.contentByEnv, text.contentByEnv) } : {}),
+    ...(block.labelByEnv ? { labelByEnv: variantsOf(block.labelByEnv, text.labelByEnv) } : {}),
+  };
+}
+
+function localizeStep(step: ExerciseStep, text: StepText | undefined): ExerciseStep {
+  if (!text) return step;
+  return {
+    ...step,
+    instruction: text.instruction,
+    hint: text.hint,
+    ...(step.instructionByEnv ? { instructionByEnv: variantsOf(step.instructionByEnv, text.instructionByEnv) } : {}),
+    ...(step.hintByEnv ? { hintByEnv: variantsOf(step.hintByEnv, text.hintByEnv) } : {}),
+  };
+}
+
+function localizeExercise(exercise: Exercise, text: ExerciseText | undefined): Exercise {
+  if (!text) return exercise;
+  const own = {
+    instruction: text.instruction,
+    hint: text.hint,
+    successMessage: text.successMessage,
+    ...(exercise.instructionByEnv
+      ? { instructionByEnv: variantsOf(exercise.instructionByEnv, text.instructionByEnv) }
+      : {}),
+    ...(exercise.hintByEnv ? { hintByEnv: variantsOf(exercise.hintByEnv, text.hintByEnv) } : {}),
+  };
+  if (exercise.steps) {
+    return { ...exercise, ...own, steps: exercise.steps.map((step, i) => localizeStep(step, text.steps?.[i])) };
+  }
+  return { ...exercise, ...own };
+}
+
+/**
+ * The lesson in the given language. In English, a lesson whose module is not
+ * translated yet keeps its French body under its English title. Validators,
+ * step checks and setups are the French lesson's own, untouched.
+ */
+export function localizeLesson(moduleId: string, lesson: Lesson, locale: Locale): Lesson {
+  if (locale !== 'en') return lesson;
+  const title = lessonTitle(moduleId, lesson, locale);
+  const body = LESSONS_EN[moduleId]?.lessons[lesson.id];
+  if (!body) return { ...lesson, title };
+  return {
+    ...lesson,
+    title,
+    description: body.description,
+    blocks: lesson.blocks.map((block, i) => localizeBlock(block, body.blocks[i])),
+    ...(lesson.exercise ? { exercise: localizeExercise(lesson.exercise, body.exercise) } : {}),
+  };
+}

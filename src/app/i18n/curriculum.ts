@@ -4,7 +4,9 @@
  * text (validators, steps, setups), so an exercise is checked by the same
  * code in every language.
  *
- * This file holds the titles; the lesson bodies join it module by module.
+ * This file holds the titles only, so the pages that just name a lesson (career
+ * paths, home page) stay light. The lesson bodies live in ./lessons/, one file
+ * per module, behind ./lessons/index.ts.
  */
 import type { Lesson, Module } from '../data/curriculum';
 import type { Locale } from './locale';
