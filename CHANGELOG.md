@@ -5,6 +5,18 @@
 
 ---
 
+## 🧪 14 décembre 2026 — Les comptes de test ne se laissent plus approuver par mégarde
+
+*Espace enseignement · comptes de test · clarté*
+
+**Le défi :** deux comptes de test, qui doivent rester « en attente » pour que nos vérifications de sécurité puissent tester l'approbation entre écoles, ressemblaient à de vraies demandes sur /app/institution. Ils ont été approuvés en un clic.
+
+**La décision :** une migration (039) les remet en attente, et seulement eux, avec des contrôles avant et après. Sur la page, ces comptes portent désormais l'étiquette « Compte de test » et leurs boutons Approuver et Refuser sont bloqués. Le sous-titre passe au tutoiement et dit « Toutes les écoles » ou « Ton établissement » au lieu de « super_admin ».
+
+**L'impact :** les vérifications de sécurité retrouvent leurs comptes, et l'erreur ne peut plus se reproduire depuis l'interface.
+
+---
+
 ## 🤖 14 décembre 2026 — Le tuteur IA retrouve Gemini, et l'élève choisit son modèle
 
 *Tuteur IA · modèles à jour · choix du modèle · déconnexion sur ordinateur partagé*
