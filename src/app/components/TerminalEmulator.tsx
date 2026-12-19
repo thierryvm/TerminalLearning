@@ -193,13 +193,16 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
   // An empty line, or Escape first, lets the next Tab leave the terminal.
   const tabReleasedRef = useRef(false);
   const hintId = useId();
+  // The hint appears once the learner uses the keyboard on the terminal (Tab or
+  // Escape): always on, it took a line from the output for mouse users too.
+  const [keyboardHint, setKeyboardHint] = useState(false);
 
   // Instant scroll — smooth triggers a separate animation that delays the next
   // paint and inflates INP on mid-range mobile devices (measured: +200–400 ms).
   useEffect(() => {
     const el = outputRef.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [lines]);
+  }, [lines, keyboardHint]);
 
   const focusInput = () => inputRef.current?.focus();
 
@@ -342,7 +345,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
   }, [input]);
 
   const handleKeyDown = useCallback((e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key !== 'Escape' && e.key !== 'Tab' && e.key !== 'Shift') tabReleasedRef.current = false;
+    if (!['Escape', 'Tab', 'Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) tabReleasedRef.current = false;
     if (e.key === 'ArrowUp') {
       e.preventDefault();
       historyPrev();
@@ -351,8 +354,10 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
       historyNext();
     } else if (e.key === 'Escape') {
       tabReleasedRef.current = true;
+      setKeyboardHint(true);
       return;
     } else if (e.key === 'Tab') {
+      setKeyboardHint(true);
       const leave = tabReleasedRef.current || e.shiftKey || input.trim() === '';
       tabReleasedRef.current = false;
       if (leave) return; // the browser moves the focus on
@@ -422,7 +427,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
         )}
 
         {/* Input line */}
-        <form onSubmit={handleSubmit} className="group/term flex flex-wrap items-center gap-1 mt-1">
+        <form onSubmit={handleSubmit} className="flex flex-wrap items-center gap-1 mt-1">
           <span className={`${promptColor} shrink-0 font-mono text-base md:pointer-fine:text-sm`}>{prompt}</span>
           <input
             ref={inputRef}
@@ -438,10 +443,10 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
             autoCapitalize="off"
             spellCheck={false}
           />
-          {/* Shown to keyboard users only, while the terminal has the focus. */}
+          {/* Read by screen readers from the start; shown once the keyboard is used. */}
           <span
             id={`${hintId}-leave`}
-            className="sr-only md:pointer-fine:group-has-[input:focus-visible]/term:not-sr-only md:pointer-fine:group-has-[input:focus-visible]/term:basis-full md:pointer-fine:group-has-[input:focus-visible]/term:text-[11px] md:pointer-fine:group-has-[input:focus-visible]/term:text-[var(--github-text-secondary)] md:pointer-fine:group-has-[input:focus-visible]/term:mt-2 font-sans"
+            className={keyboardHint ? 'basis-full mt-2 text-xs font-sans text-[var(--github-text-secondary)]' : 'sr-only'}
           >
             {termCopy.leaveHint}
           </span>
