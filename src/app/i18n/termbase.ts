@@ -39,7 +39,8 @@ export const TERMBASE: readonly Term[] = [
   // System
   { fr: 'processus', en: 'process(?:es)?' },
   { fr: 'permissions?', en: 'permissions?' },
-  { fr: 'les droits', en: 'permissions?|access rights' },
+  // « les droits root », « les droits administrateur »: English says rights there too.
+  { fr: 'les droits', en: 'permissions?|rights' },
   { fr: 'propriétaires?', en: 'owners?|ownership' },
   { fr: 'privilèges?', en: 'privileges?' },
   { fr: 'mots? de passe', en: 'passwords?' },
