@@ -8,6 +8,8 @@ import type { Locale } from '../locale';
 import { lessonTitle } from '../curriculum';
 import type { BlockText, ExerciseText, ModuleBody, StepText } from './types';
 import { FICHIERS_EN } from './fichiers';
+import { GIT_EN } from './git';
+import { GITHUB_COLLABORATION_EN } from './github-collaboration';
 import { LECTURE_EN } from './lecture';
 import { NAVIGATION_EN } from './navigation';
 import { PERMISSIONS_EN } from './permissions';
@@ -26,6 +28,8 @@ export const LESSONS_EN: Record<string, ModuleBody> = {
   redirection: REDIRECTION_EN,
   variables: VARIABLES_EN,
   reseau: RESEAU_EN,
+  git: GIT_EN,
+  'github-collaboration': GITHUB_COLLABORATION_EN,
 };
 
 export function moduleDescription(mod: Pick<Module, 'id' | 'description'>, locale: Locale): string {

@@ -44,6 +44,24 @@ const withoutCode = (text: string) => text.replace(/`[^`]*`/g, '').replace(/"[^"
  * What the practice files hold (notes.txt, rapport.md…). They are French in
  * every language, so the lines `cat`, `head` or `grep` print from them stay as they are.
  */
+/**
+ * What the example project of the Git lessons holds, in every language: the
+ * identity given to `git config`, the messages of commits typed in French, the
+ * lines of its files. Git prints them back as they were typed. Reviewed list.
+ */
+const PROJECT_LINES = [
+  'user.name=Votre Nom',
+  'user.email=vous@example.com',
+  'Author: Vous <vous@example.com>',
+  "[main (root-commit) a3f8c12] feat: ajouter la page d'accueil",
+  "    feat: ajouter la page d'accueil",
+  "a3f8c12 feat: ajouter la page d'accueil",
+  'b2e9d01 chore: initialisation du projet',
+  'Bienvenue dans mon répertoire de projets Git.',
+  '<title>Mon App</title>',
+  '<title>Login — Mon App</title>',
+];
+
 const PRACTICE_FILE_LINES = (() => {
   const lines = new Set<string>();
   const walk = (node: unknown): void => {
@@ -54,10 +72,11 @@ const PRACTICE_FILE_LINES = (() => {
     }
   };
   walk(createInitialState());
+  PROJECT_LINES.forEach((l) => lines.add(l));
   return lines;
 })();
 /** A line of a practice file, as it is or behind the line number of `grep -n`. */
-const isPracticeFileLine = (line: string) => PRACTICE_FILE_LINES.has(line) || PRACTICE_FILE_LINES.has(line.replace(/^\d+:/, ''));
+const isPracticeFileLine = (line: string) => PRACTICE_FILE_LINES.has(line) || PRACTICE_FILE_LINES.has(line.replace(/^\d+:/, '')) || PRACTICE_FILE_LINES.has(line.replace(/^[ +-]/, '')); // or in a diff
 
 /** Names of the practice file system: they are what the learner types, in every language. */
 const FILE_NAMES = ['projets', 'rapport', 'documents'];
@@ -117,7 +136,7 @@ const code = all.flatMap((l) => l.code);
 const isCommandLine = (line: string) => /^(?:\$|PS>|%|>|#\s*\$) /.test(line) || /^PS [A-Z]:\\[^>]*> /.test(line);
 
 /** Words a comment may hold unchanged: names of tools and of things typed. */
-const SAME_COMMENT_WORDS = new Set<string>([]);
+const SAME_COMMENT_WORDS = new Set<string>(['Code', 'Nano', 'Logs']);
 
 /** A figure as French says it, and as English does: the number itself must not move. */
 const SPOKEN_FIGURES: Record<string, string> = { '9h': '9am', '1er': '1st' };
@@ -390,10 +409,17 @@ describe('lessons in English: the same lesson', () => {
 });
 
 /** Texts that are rightly the same in both languages: a syntax, a name. */
-const SAME_IN_BOTH: readonly string[] = [];
+const SAME_IN_BOTH: readonly string[] = [
+  // Titles the French lesson already writes in English.
+  'Pull Requests — Code Review & Collaboration',
+  'GitHub CLI — PR management',
+  '1️⃣ Merge commit (--no-ff)',
+  '2️⃣ Squash merge (--squash)',
+  '3️⃣ Rebase merge (--rebase)',
+];
 
 /** French words without an accent that the accent-based detector cannot see in an example. */
-const FRENCH_WITHOUT_ACCENT = /\b(?:commandes?|disponibles|chemin|liste le contenu|sans|avec|il|sur quoi|agir|apparaît|param[eè]tre|proprio|groupe|ouvrir|lister|relancer|vider|changer|retirer|ajouter|poubelle|affiche|sauvegarde|ne pas|mon|bonjour)\b/i;
+const FRENCH_WITHOUT_ACCENT = /\b(?:commandes?|disponibles|chemin|liste le contenu|sans|avec|il|sur quoi|agir|apparaît|param[eè]tre|proprio|groupe|ouvrir|lister|relancer|vider|changer|retirer|ajouter|poubelle|affiche|sauvegarde|ne pas|mon premier|bonjour|entrante|votre)\b/i;
 
 describe('lessons in English: the same exercise', () => {
   it('keeps the validator, the steps and the setup of the French lesson', () => {
