@@ -5,6 +5,18 @@
 
 ---
 
+## ✅ 15 décembre 2026 — « Réussite vérifiée par le serveur » sous chaque exercice
+
+*Espace enseignement · phase 3 · réussite vérifiée en service*
+
+**Le défi :** le serveur savait certifier une leçon, mais personne ne le lui demandait, et sa mise en service restait à prouver en conditions réelles.
+
+**La décision :** quand un élève connecté réussit un exercice, la page de leçon envoie les commandes tapées dans cette session de terminal à `api/verify-lesson`, puis affiche la réponse sous le message de réussite (en français et en anglais). Si le serveur ne peut pas vérifier, la leçon reste validée : la vérification ajoute une preuve, elle ne retire jamais rien. Un élève non connecté n'envoie rien.
+
+**L'impact :** en production, un test réel avec l'élève de test passe 4 sur 4. Le serveur refuse une mauvaise transcription et certifie la bonne. La marque arrive dans la progression, et l'élève ne peut pas l'effacer. Trois tests couvrent la page : la transcription complète, l'échec silencieux et l'élève anonyme.
+
+---
+
 ## 🌱 15 décembre 2026 — Des premières minutes plus douces pour le débutant
 
 *UX · retour d'un testeur · FR + EN*
@@ -37,7 +49,7 @@
 
 **La décision :** un point d'entrée `api/verify-lesson` rejoue les commandes de l'élève dans un worker tué au bout de 3 secondes (une expression régulière piégée ne bloque donc rien). Si l'exercice est réussi, il signe « cet élève, cette leçon, cet environnement, maintenant ». La base vérifie la signature avec un secret rangé dans son coffre (Vault), puis pose seule la marque `verified_at`. Ce secret ne sait faire qu'une chose : cocher « vérifiée » pour l'élève qui appelle, dans la minute. Aucune clé `service_role` dans Vercel.
 
-**L'impact :** 21 tests sur le point d'entrée (dont une regex catastrophique tuée à l'échéance) et des tests SQL sur la migration 041 : le navigateur ne peut ni poser ni effacer la marque, et une signature volée, périmée, faite pour un autre élève ou une autre leçon est refusée. Mise en service quand le secret sera posé ; l'envoi depuis la page de leçon suit.
+**L'impact :** 21 tests sur le point d'entrée (dont une regex catastrophique tuée à l'échéance) et des tests SQL sur la migration 041 : le navigateur ne peut ni poser ni effacer la marque, et une signature volée, périmée, faite pour un autre élève ou une autre leçon est refusée. Mise en service le jour même (entrée « Réussite vérifiée par le serveur »).
 
 ---
 

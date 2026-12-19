@@ -1,5 +1,5 @@
 import { stripComment } from '@/app/data/commands/shellSyntax';
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router';
 import {
   ChevronLeft, ChevronRight, CheckCircle2, Terminal,
@@ -24,6 +24,9 @@ import { AiTutorPanel, isAiTutorEnabled } from './ai/AiTutorPanel';
 import { useUserRole } from '@/lib/hooks/useUserRole';
 import { CareerPathLessonNote } from './paths/CareerPathLessonNote';
 import { BlockRenderer } from './lesson/LessonBlocks';
+import { requestVerifiedPass } from '@/lib/verify/requestVerifiedPass';
+import { VERIFIED_PASS_COPY, type VerifiedPassStatus } from '@/app/i18n/verifiedPass';
+import { useLocale } from '@/app/i18n/locale';
 
 // Shared Précédent / Suivant (or Dashboard) navigation. Rendered in two places
 // (THI-313): the desktop in-content footer AND a mobile-only persistent footer,
@@ -103,8 +106,9 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
 }) {
   const navigate = useNavigate();
   const { completeLesson, isLessonCompleted } = useProgress();
-  const { user } = useAuth();
+  const { user, session: authSession } = useAuth();
   const { selectedEnv } = useEnvironment();
+  const locale = useLocale();
 
   useLessonSEO(mod, lesson, moduleId, lessonId);
   const terminalUsername = toUnixUsername(user);
@@ -121,6 +125,12 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
   // The exercise starts over with each session: progress belongs to the one it was made in.
   const [progress, setProgress] = useState({ session, step: 0 });
   const step = progress.session === session ? progress.step : 0;
+  // Commands typed in this terminal session, as typed: the server replays them
+  // to certify the pass (ADR-010). A new session starts a new transcript.
+  const transcript = useRef<{ session: number; commands: string[] }>({ session, commands: [] });
+  // The server's answer for this session's pass (signed-in learners only).
+  const [verification, setVerification] = useState<{ session: number; status: VerifiedPassStatus } | null>(null);
+  const verificationStatus = verification?.session === session ? verification.status : null;
 
   const nextLesson = getNextLesson(moduleId, lessonId);
   const prevLesson = getPrevLesson(moduleId, lessonId);
@@ -131,6 +141,15 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
   // result, then moves on with « Suivant » when ready.
   const finished = steps.length > 0 && step >= steps.length;
 
+  // Every command the terminal ran, `clear` included: the replay needs them all.
+  const handleTyped = useCallback(
+    (command: string) => {
+      if (transcript.current.session !== session) transcript.current = { session, commands: [] };
+      transcript.current.commands.push(command);
+    },
+    [session]
+  );
+
   const handleCommand = useCallback(
     (command: string, state: TerminalState, { lines, prevState }: CommandDetail): OutputLine[] => {
       if (!exercise) return [];
@@ -140,6 +159,14 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
       if (result.index !== step) setProgress({ session, step: result.index });
       if (!result.completed) return result.messages.map((l) => ({ ...l, text: stripInlineMarkdown(l.text) }));
       if (!exerciseCompleted) completeLesson(moduleId, lessonId);
+      const token = authSession?.access_token;
+      if (token) {
+        const commands = [...transcript.current.commands];
+        setVerification({ session, status: 'pending' });
+        void requestVerifiedPass(token, { lessonKey: `${moduleId}/${lessonId}`, env: selectedEnv, commands }).then(
+          (status) => setVerification((v) => (v?.session === session ? { session, status } : v)),
+        );
+      }
       return [
         ...result.messages.map((l) => ({ ...l, text: stripInlineMarkdown(l.text) })),
         {
@@ -148,7 +175,7 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
         },
       ];
     },
-    [exercise, step, session, selectedEnv, exerciseCompleted, completeLesson, moduleId, lessonId, nextLesson]
+    [exercise, step, session, selectedEnv, exerciseCompleted, completeLesson, moduleId, lessonId, nextLesson, authSession]
   );
 
   const lessonIndex = mod.lessons.findIndex((l) => l.id === lessonId);
@@ -303,6 +330,15 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
                   {finished && exercise && (
                     <div className="mt-3 space-y-3">
                       <p className="text-emerald-400 text-sm">{renderInlineMarkdown(exercise.successMessage)}</p>
+                      {verificationStatus && (
+                        <p
+                          data-testid="verified-pass"
+                          data-status={verificationStatus}
+                          className={`text-xs ${verificationStatus === 'verified' ? 'text-emerald-400' : 'text-[var(--github-text-secondary)]'}`}
+                        >
+                          {VERIFIED_PASS_COPY[locale][verificationStatus]}
+                        </p>
+                      )}
                       <Button
                         type="button"
                         variant="emerald-soft"
@@ -385,6 +421,7 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
             // with Linux or Windows file modes) is only read when the terminal mounts.
             key={`${session}-${selectedEnv}`}
             onCommand={handleCommand}
+            onTyped={handleTyped}
             welcomeMessage={welcomeMessage}
             className="flex-1 min-h-0"
             username={terminalUsername}
