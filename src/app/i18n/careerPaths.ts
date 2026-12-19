@@ -17,7 +17,11 @@ const fr = {
   indexTitle: 'Parcours par métier',
   indexIntro:
     'Les modules sont les mêmes pour tout le monde. Un parcours te dit lesquels suivre en premier pour ton métier, et mène droit aux leçons qui comptent. Gratuit, sans compte, sur Linux, macOS et Windows.',
-  seePath: (modules: number) => `${modules} modules · voir le parcours`,
+  jobsCount: (n: number) => `${n} métiers`,
+  modulesCount: (n: number) => `${n} modules`,
+  keyLessons: (n: number) => `${n} leçons clés`,
+  open: 'Voir le parcours',
+  stepLessons: 'Leçons clés',
   indexOutro:
     'Terminal Learning simule fidèlement le terminal, pas les outils propres à chaque métier. Pour ceux-là, chaque parcours t’oriente vers des ressources gratuites reconnues.',
   following: 'Tu suis ce parcours : tes leçons te le rappellent.',
@@ -55,7 +59,11 @@ const en: PathsCopy = {
   indexTitle: 'Career paths',
   indexIntro:
     'The modules are the same for everyone. A path tells you which ones to take first for your job, and leads straight to the lessons that matter. Free, no account needed, on Linux, macOS and Windows.',
-  seePath: (modules: number) => `${modules} modules · view the path`,
+  jobsCount: (n: number) => `${n} jobs`,
+  modulesCount: (n: number) => `${n} modules`,
+  keyLessons: (n: number) => `${n} key lessons`,
+  open: 'View the path',
+  stepLessons: 'Key lessons',
   indexOutro:
     'Terminal Learning faithfully simulates the terminal, not the tools specific to each job. For those, each path points you to well-regarded free resources.',
   following: 'You are following this path: your lessons will remind you.',
