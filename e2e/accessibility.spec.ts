@@ -37,6 +37,9 @@ for (const { name, path } of PUBLIC_PAGES) {
 test.describe('Accessibility — landing page interactive elements', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
+    // The landing is client-rendered: count() does not wait, so wait for the
+    // hero heading before counting headings or buttons.
+    await expect(page.locator('h1')).toBeVisible();
   });
 
   test('all buttons have accessible labels', async ({ page }) => {

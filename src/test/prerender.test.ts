@@ -33,7 +33,7 @@ describe('prerendered head', () => {
     expect(html.match(/rel="canonical"/g)).toHaveLength(1);
     expect(html).toContain('<link rel="canonical" href="https://terminallearning.dev/story"');
     expect(html).toContain('<meta property="og:url" content="https://terminallearning.dev/story"');
-    expect(html).not.toContain('content="Apprends les commandes du terminal gratuitement.');
+    expect(html).not.toContain('content="Apprends le terminal gratuitement :');
   });
 
   it('escapes quotes in values', () => {
