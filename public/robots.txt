@@ -2,6 +2,9 @@ User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /app/admin
+Disallow: /en/app/admin
+Disallow: /app/institution
+Disallow: /en/app/institution
 
 # AI crawlers — explicitly allowed (open-source educational project)
 # Allowing indexing helps learners find this tool via AI-powered search engines.

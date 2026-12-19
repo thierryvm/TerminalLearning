@@ -372,7 +372,7 @@ describe('the English account pages are guarded like the French ones', () => {
       expect(english, line).toContain(line);
       expect(french, line).toContain(line);
     }
-    for (const closed of ['AdminPanel', 'InstitutionAdminPanel', 'TeacherDashboard']) {
+    for (const closed of ['TeacherDashboard', 'TeacherClassPage']) {
       expect(english, closed).not.toContain(closed);
     }
   });
