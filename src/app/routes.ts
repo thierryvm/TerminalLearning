@@ -1,6 +1,7 @@
 import { createBrowserRouter, redirect } from 'react-router';
 import { lazyWithRetry } from './lib/lazyWithRetry';
 import { RouteError } from './components/RouteError';
+import { RootLayout } from './components/RootLayout';
 import { EnglishRoutes } from './i18n/EnglishRoutes';
 
 // Route-level code splitting — each route loads its own JS chunk on demand.
@@ -81,6 +82,7 @@ export const router = createBrowserRouter([
   // Pathless root: one French error screen (and stale-chunk auto-reload) for
   // every route, instead of React Router's raw "Unexpected Application Error!".
   {
+    Component: RootLayout,
     ErrorBoundary: RouteError,
     children: [
       // Public pages
