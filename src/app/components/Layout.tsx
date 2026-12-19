@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Outlet } from 'react-router';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Outlet, useLocation, useNavigationType } from 'react-router';
 import { Sidebar, MenuButton } from './Sidebar';
 import { useLocale } from '../i18n/locale';
 import { APP_COPY } from '../i18n/app';
@@ -7,6 +7,7 @@ import { APP_COPY } from '../i18n/app';
 export function Layout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const t = APP_COPY[useLocale()].sidebar;
+  const main = useMainScrollRestoration();
 
   return (
     <div className="h-dvh flex overflow-hidden bg-[var(--github-bg)]">
@@ -36,10 +37,55 @@ export function Layout() {
           <span className="text-sm text-[var(--github-text-primary)] font-mono">Terminal Learning</span>
         </div>
 
-        <main id="contenu" tabIndex={-1} className="flex-1 overflow-y-auto min-h-0 focus:outline-none">
+        <main ref={main} id="contenu" tabIndex={-1} className="flex-1 overflow-y-auto min-h-0 focus:outline-none">
           <Outlet />
         </main>
       </div>
     </div>
   );
+}
+
+/**
+ * The app scrolls inside <main>, not the window, so the root ScrollRestoration
+ * does not see it. Same rule here: a new page opens at the top, Back/Forward
+ * gives the old position back. Positions are kept per history entry.
+ */
+function useMainScrollRestoration() {
+  const main = useRef<HTMLElement>(null);
+  const location = useLocation();
+  const navigationType = useNavigationType();
+  const positions = useRef(new Map<string, number>());
+
+  // Remember where the reader is, while they scroll. The key switches in the
+  // layout effect below, before the browser clamps the old page's position
+  // to the new page's height (that clamp fires a scroll event too).
+  const currentKey = useRef(location.key);
+  useEffect(() => {
+    const el = main.current;
+    if (!el) return;
+    const onScroll = () => positions.current.set(currentKey.current, el.scrollTop);
+    el.addEventListener('scroll', onScroll, { passive: true });
+    return () => el.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useLayoutEffect(() => {
+    currentKey.current = location.key;
+    const el = main.current;
+    if (!el || location.hash) return; // a page with an #anchor scrolls to it itself
+    const target = navigationType === 'POP' ? (positions.current.get(location.key) ?? 0) : 0;
+    el.scrollTop = target;
+    if (target === 0) return;
+    // Lazy pages arrive a moment later: retry until the page is tall enough (1 s at most).
+    let frames = 0;
+    let id = 0;
+    const retry = () => {
+      el.scrollTop = target;
+      if (el.scrollTop < target - 1 && frames++ < 60) id = requestAnimationFrame(retry);
+    };
+    id = requestAnimationFrame(retry);
+    return () => cancelAnimationFrame(id);
+    // Only on a change of page: not on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.key]);
+  return main;
 }
