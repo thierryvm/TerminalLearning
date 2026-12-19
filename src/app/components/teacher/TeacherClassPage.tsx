@@ -16,7 +16,7 @@
 import { useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link, useParams } from 'react-router';
-import { ArrowLeft, Download, Info, RefreshCw, UserMinus, Users } from 'lucide-react';
+import { ArrowLeft, Download, Info, RefreshCw, ShieldCheck, UserMinus, Users } from 'lucide-react';
 
 import { RequireRole } from '../auth/RequireRole';
 import { ClassAssignmentsSection } from './ClassAssignmentsSection';
@@ -179,10 +179,10 @@ function TeacherClassContent() {
           <Card variant="tl-surface" className="px-4 py-3 gap-1 mb-6 flex-row items-start">
             <Info size={16} className="text-blue-400 shrink-0 mt-0.5" aria-hidden="true" />
             <p className="text-xs text-[var(--github-text-secondary)] leading-relaxed">
-              Une leçon est comptée quand l&apos;élève a réussi son exercice dans le terminal, connecté à son compte. La
-              réussite est annoncée par son navigateur : ce suivi sert à accompagner la classe, pas encore à noter (la
-              vérification côté serveur arrive avec le mode évaluation). Tu ne vois que les noms et les leçons réussies,
-              jamais les adresses e-mail.
+              Une leçon est comptée quand l&apos;élève a réussi son exercice dans le terminal, connecté à son compte.
+              « Vérifiée » veut dire que le serveur a rejoué ses commandes et obtenu la même réussite : la réponse n&apos;a
+              pas été inventée par le navigateur. Ce n&apos;est pas la preuve qu&apos;il l&apos;a trouvée seul, car les
+              solutions sont publiques. Tu ne vois que les noms et les leçons réussies, jamais les adresses e-mail.
             </p>
           </Card>
 
@@ -210,7 +210,7 @@ function TeacherClassContent() {
                 <Card variant="tl-surface" className="p-0 gap-0 overflow-hidden">
                   <Table scrollLabel="Tableau des élèves, défilable horizontalement">
                     <TableCaption className="sr-only">
-                      Progression de chaque élève : leçons réussies, modules terminés, dernière activité et prochaine leçon.
+                      Progression de chaque élève : leçons réussies (dont vérifiées par le serveur), modules terminés, dernière activité et prochaine leçon.
                     </TableCaption>
                     <TableHeader>
                       <TableRow className="hover:bg-transparent">
@@ -246,6 +246,14 @@ function TeacherClassContent() {
                                   {s.completedLessons}/{s.totalLessons}
                                 </span>
                               </div>
+                              {s.completedLessons > 0 && (
+                                <span
+                                  className={`mt-1 inline-flex items-center gap-1 text-xs ${s.verifiedLessons > 0 ? 'text-emerald-400' : 'text-[var(--github-text-secondary)]'}`}
+                                >
+                                  {s.verifiedLessons > 0 && <ShieldCheck size={12} aria-hidden="true" />}
+                                  dont {s.verifiedLessons} vérifiée{s.verifiedLessons > 1 ? 's' : ''} par le serveur
+                                </span>
+                              )}
                             </TableCell>
                             <TableCell className="font-mono text-xs">
                               {s.completedModules}/{summary.modules.length}

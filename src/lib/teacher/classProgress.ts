@@ -17,6 +17,9 @@ export interface ClassProgressRow {
   enrolled_at: string;
   lesson_id: string | null;
   completed_at: string | null;
+  /** Set when the server replayed the learner's commands and certified the pass (migration 041/042). */
+  verified_at?: string | null;
+  verified_env?: string | null;
 }
 
 /** The slice of the curriculum this module needs (keeps tests independent of curriculum.ts). */
@@ -38,6 +41,8 @@ export interface StudentProgress {
   displayName: string;
   enrolledAt: string;
   completedLessons: number;
+  /** Completed lessons the server also certified (replayed transcript). Always ≤ completedLessons. */
+  verifiedLessons: number;
   totalLessons: number;
   completedModules: number;
   /** moduleId → number of completed lessons in that module. */
@@ -88,6 +93,7 @@ export function summarizeClassProgress(
     displayName: string;
     enrolledAt: string;
     done: Set<string>;
+    verified: Set<string>;
     last: number | null;
   }
   const byStudent = new Map<string, Acc>();
@@ -95,11 +101,12 @@ export function summarizeClassProgress(
   for (const row of rows) {
     let acc = byStudent.get(row.student_id);
     if (!acc) {
-      acc = { displayName: row.display_name, enrolledAt: row.enrolled_at, done: new Set(), last: null };
+      acc = { displayName: row.display_name, enrolledAt: row.enrolled_at, done: new Set(), verified: new Set(), last: null };
       byStudent.set(row.student_id, acc);
     }
     if (row.lesson_id && known.has(row.lesson_id)) {
       acc.done.add(row.lesson_id);
+      if (row.verified_at) acc.verified.add(row.lesson_id);
       const t = row.completed_at ? Date.parse(row.completed_at) : NaN;
       if (!Number.isNaN(t) && (acc.last === null || t > acc.last)) acc.last = t;
     }
@@ -133,6 +140,7 @@ export function summarizeClassProgress(
       displayName: acc.displayName,
       enrolledAt: acc.enrolledAt,
       completedLessons: acc.done.size,
+      verifiedLessons: acc.verified.size,
       totalLessons,
       completedModules,
       perModule,
@@ -204,6 +212,7 @@ export function classProgressToCsv(summary: ClassProgressSummary): string {
     'Élève',
     'Inscrit le',
     'Leçons réussies',
+    'Dont vérifiées par le serveur',
     'Leçons au total',
     'Modules terminés',
     'Dernière activité',
@@ -217,6 +226,7 @@ export function classProgressToCsv(summary: ClassProgressSummary): string {
         s.displayName,
         isoDay(s.enrolledAt),
         s.completedLessons,
+        s.verifiedLessons,
         s.totalLessons,
         s.completedModules,
         isoDay(s.lastActivity),

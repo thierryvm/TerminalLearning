@@ -5,6 +5,18 @@
 
 ---
 
+## 🛡️ 19 décembre 2026 — L'enseignant voit les leçons vérifiées par le serveur
+
+*Espace enseignement · phase 3 · brique 3*
+
+**Le défi :** depuis le 15 décembre, le serveur certifie une leçon réussie en rejouant les commandes de l'élève. L'enseignant, lui, ne voyait encore que la réussite annoncée par le navigateur.
+
+**La décision :** la page d'une classe affiche, sous « Leçons réussies », combien le serveur en a vérifié (« dont 3 vérifiées par le serveur »), et l'export CSV gagne la même colonne. Le texte d'aide dit honnêtement ce que « vérifiée » veut dire : le serveur a rejoué les commandes et obtenu la même réussite, ce n'est pas la preuve que l'élève l'a trouvée seul. La lecture passe toujours par `get_class_progress`, qui garde les mêmes droits (migration 042).
+
+**L'impact :** un test SQL vérifie la marque, sa date et son environnement, et le refus pour un autre enseignant ou un élève. Un test vérifie le décompte et la colonne CSV : une leçon disparue du programme n'est jamais comptée comme vérifiée.
+
+---
+
 ## 🧭 19 décembre 2026 — Le parcours choisi suit le compte, l'accès libre se voit
 
 *Retour de Thierry · tableau de bord*
