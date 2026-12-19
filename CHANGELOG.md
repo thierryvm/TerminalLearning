@@ -5,6 +5,18 @@
 
 ---
 
+## 🏫 19 décembre 2026 — Rejoindre une classe en anglais
+
+*Traduction · lot 6, cinquième tranche · /en/app/join*
+
+**Le défi :** un élève qui lit le site en anglais et reçoit le lien d'invitation de son enseignant arrivait sur une page française, et revenait en français après s'être connecté. Changer de langue sur cette page faisait perdre le code du lien.
+
+**La décision :** la même page s'ouvre à l'adresse `/en/app/join`. Le lien partagé par l'enseignant ne change pas ; le code qu'il porte suit maintenant le lecteur quand il change de langue et quand il revient de la connexion. La phrase qui dit ce que l'enseignant verra (nom d'affichage, leçons réussies et dates, jamais l'adresse e-mail) promet la même chose dans les deux langues. La garde « connecte-toi d'abord » est la même sur les deux adresses.
+
+**L'impact :** 18 tests gardent la page dans chaque état (formulaire vide, code prérempli, envoi, erreur, classe rejointe, élève déjà inscrit, visiteur non connecté) : même structure, aucun mot français côté anglais, une phrase anglaise pour chaque message d'erreur, et le code jamais perdu. Dix-neuf fautes plantées exprès sur vingt ont été attrapées d'emblée ; un test a été ajouté pour la vingtième. L'audit de sécurité ne relève rien de bloquant sur le retour de connexion. Restent en français : les espaces enseignant, établissement et administration.
+
+---
+
 ## ⚙️ 19 décembre 2026 — La page « Paramètres IA » en anglais
 
 *Traduction · lot 6, quatrième tranche · /en/app/settings*

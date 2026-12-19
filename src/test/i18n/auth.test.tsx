@@ -254,11 +254,22 @@ describe('return from GitHub or Google', () => {
     callback();
     expect(await landed()).toBe('/en/app/learn/navigation/pwd');
     cleanup();
-    // A page that is not translated keeps its only address, query included.
+    // An invitation link keeps its code on the way to the English page.
     rememberReturnLanguage('en');
     setReturnTo('/app/join?code=0a1b2c3d4e5f');
     callback();
+    expect(await landed()).toBe('/en/app/join?code=0a1b2c3d4e5f');
+    cleanup();
+    // A French reader comes back to the link as it was shared.
+    setReturnTo('/app/join?code=0a1b2c3d4e5f');
+    callback();
     expect(await landed()).toBe('/app/join?code=0a1b2c3d4e5f');
+    cleanup();
+    // A page that is not translated keeps its only address.
+    rememberReturnLanguage('en');
+    setReturnTo('/app/teacher');
+    callback();
+    expect(await landed()).toBe('/app/teacher');
   });
 
   it('sends a teacher to the teacher space, which has one address, whatever the language', async () => {

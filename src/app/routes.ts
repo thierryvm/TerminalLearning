@@ -103,7 +103,7 @@ export const router = createBrowserRouter([
           { path: 'privacy', Component: PrivacyPolicy },
           { path: 'story', Component: Story },
           // The application in English: the pages listed in i18n/paths.ts. The
-          // others (classes, teacher spaces) are still French only, and
+          // others (teacher, institution and admin spaces) are still French only, and
           // every link to them goes to the French page.
           {
             path: 'app',
@@ -115,6 +115,7 @@ export const router = createBrowserRouter([
               { path: 'reference/:commandSlug', Component: CommandPage },
               { path: 'settings', Component: AiSettings },
               { path: 'profile', Component: ProfilePage },
+              { path: 'join', Component: JoinClass },
               { path: 'support', Component: MySupportTickets },
             ],
           },
