@@ -60,11 +60,31 @@ describe('syncing the followed path with the account', () => {
 
   it('saves a later change, including stop following', async () => {
     user = { id: 'u1', user_metadata: { career_path: 'data' } };
-    mount();
+    const view = mount();
+    // What Supabase does after updateUser: USER_UPDATED brings the new metadata.
+    const accountNowHolds = (slug: string | null) => {
+      user = { id: 'u1', user_metadata: { career_path: slug } };
+      view.rerender(<CareerPathAccountSync />);
+    };
     act(() => setCareerPath('admin-systeme-devops'));
     await vi.waitFor(() => expect(updateUser).toHaveBeenLastCalledWith({ data: { career_path: 'admin-systeme-devops' } }));
+    accountNowHolds('admin-systeme-devops');
     act(() => setCareerPath(null));
     await vi.waitFor(() => expect(updateUser).toHaveBeenLastCalledWith({ data: { career_path: null } }));
+    accountNowHolds(null);
+    expect(localStorage.getItem(CAREER_PATH_KEY)).toBeNull();
+    expect(updateUser).toHaveBeenCalledTimes(2);
+  });
+
+  it('adopts a change made on another device instead of writing the old one back', () => {
+    user = { id: 'u1', user_metadata: { career_path: 'data' } };
+    const view = mount();
+    expect(localStorage.getItem(CAREER_PATH_KEY)).toBe('data');
+    // Token refresh: the account now holds the path chosen elsewhere.
+    user = { id: 'u1', user_metadata: { career_path: 'admin-systeme-devops' } };
+    view.rerender(<CareerPathAccountSync />);
+    expect(localStorage.getItem(CAREER_PATH_KEY)).toBe('admin-systeme-devops');
+    expect(updateUser).not.toHaveBeenCalled();
   });
 
   it('ignores a tampered account value and does nothing when signed out', () => {

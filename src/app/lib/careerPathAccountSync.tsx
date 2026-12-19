@@ -40,15 +40,20 @@ async function saveToAccount(slug: string | null): Promise<void> {
  * - First time a signed-in user is seen on this device: the account's path
  *   wins when it has one (it is the latest choice made while signed in);
  *   otherwise the device's path is copied to the account.
- * - Afterwards, every change on the device (follow, stop following) is saved
- *   to the account.
+ * - Afterwards, a change on the device (follow, stop following) is saved to
+ *   the account, and a change of the account made on another device (seen at
+ *   the next token refresh) is adopted here, never written back over.
  *
- * Signing out leaves the device choice in place, like the chosen environment.
+ * Signing out clears the device choice (teardownClientState): the next learner
+ * on a shared computer must not inherit it, nor copy it into their account.
+ * The account keeps it and brings it back at the next sign-in.
  */
 export function useCareerPathAccountSync(): void {
   const { user } = useAuth();
   const local = useCareerPath()?.slug ?? null;
   const seenUser = useRef<string | null>(null);
+  /** The value the account is known to hold (read from it, or last written). */
+  const synced = useRef<string | null>(null);
   const userId = user?.id ?? null;
   const remote = user ? accountCareerPath(user.user_metadata) : null;
 
@@ -59,12 +64,25 @@ export function useCareerPathAccountSync(): void {
     }
     if (seenUser.current !== userId) {
       seenUser.current = userId;
-      if (remote && remote !== local) {
-        setCareerPath(remote);
-        return;
+      synced.current = remote;
+      if (remote) {
+        if (remote !== local) setCareerPath(remote);
+      } else if (local) {
+        synced.current = local;
+        void saveToAccount(local);
       }
+      return;
     }
-    if (local !== remote) void saveToAccount(local);
+    if (remote !== synced.current) {
+      // Changed on another device: adopt it.
+      synced.current = remote;
+      if (remote !== local) setCareerPath(remote);
+      return;
+    }
+    if (local !== synced.current) {
+      synced.current = local;
+      void saveToAccount(local);
+    }
   }, [userId, local, remote]);
 }
 

@@ -28,6 +28,7 @@ vi.mock('../lib/supabase', () => ({
 }));
 
 import { AuthProvider } from '../app/context/AuthContext';
+import { CAREER_PATH_KEY } from '../app/lib/careerPathChoice';
 
 beforeEach(() => {
   clearAi.mockClear();
@@ -51,6 +52,13 @@ describe('AuthContext — SIGNED_OUT from the auth listener', () => {
     listener('SIGNED_OUT', null);
     await waitFor(() => expect(clearAi).toHaveBeenCalledOnce());
     expect(clearRole).toHaveBeenCalledOnce();
+  });
+
+  it('clears the followed career path from the device (the account keeps it)', async () => {
+    localStorage.setItem(CAREER_PATH_KEY, 'data');
+    const listener = await mountAndGetListener();
+    listener('SIGNED_OUT', null);
+    await waitFor(() => expect(localStorage.getItem(CAREER_PATH_KEY)).toBeNull());
   });
 
   it('leaves the AI data alone on other events', async () => {
