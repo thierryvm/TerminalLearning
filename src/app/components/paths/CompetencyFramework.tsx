@@ -25,7 +25,7 @@ function CompetencyCard({ competency, locale }: { competency: Competency; locale
   const commands = competency.commands.flatMap((id) => {
     const cmd = getCommandById(id);
     // Command names are code, except the French « et » of names like « > et >> ».
-    return cmd ? [{ to: `/app/reference/${commandSlug(cmd)}`, label: locale === 'en' ? cmd.name.replace(' et ', ' and ') : cmd.name }] : [];
+    return cmd ? [{ to: localizePath(`/app/reference/${commandSlug(cmd)}`, locale), label: locale === 'en' ? cmd.name.replace(' et ', ' and ') : cmd.name }] : [];
   });
   return (
     <Card variant="tl-surface" className="p-4">

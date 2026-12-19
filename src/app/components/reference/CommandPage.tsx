@@ -3,21 +3,33 @@ import { ChevronLeft, Terminal } from 'lucide-react';
 import { useEnvironment } from '../../context/EnvironmentContext';
 import { usePageSEO } from '../../hooks/useLessonSEO';
 import { commandPageSeo } from '../../data/pageSeo';
+import { useLocale } from '../../i18n/locale';
+import { localizePath } from '../../i18n/paths';
+import { useAlternates } from '../../i18n/useAlternates';
+import { localizeFlatCommand } from '../../i18n/reference';
+import { REFERENCE_COPY } from '../../i18n/reference/copy';
 import { allCommands, commandSlug, commandSlug as toSlug, CommandDetails, findCommandBySlug, OS_META, type FlatCommand, type SelectedEnv } from './CommandDetails';
 import { NotFound } from '../NotFound';
 
-/** The page of one command, without hooks: also rendered at build time (scripts/prerender-entry.tsx). */
-export function CommandPageContent({ cmd, selectedEnv }: { cmd: FlatCommand; selectedEnv: SelectedEnv }) {
+/**
+ * The page of one command, without browser hooks: also rendered at build time
+ * (scripts/prerender-entry.tsx). Takes the command as the catalogue holds it
+ * (French) and shows it in the language of the page.
+ */
+export function CommandPageContent({ cmd: source, selectedEnv }: { cmd: FlatCommand; selectedEnv: SelectedEnv }) {
+  const locale = useLocale();
+  const t = REFERENCE_COPY[locale];
+  const cmd = localizeFlatCommand(source, locale);
   const envMeta = OS_META[selectedEnv] ?? OS_META.linux;
   return (
     <div className="min-h-full bg-[var(--github-bg)] text-[var(--github-text-primary)] p-6 lg:p-8 md:pr-32">
       <div className="max-w-3xl">
         <Link
-          to="/app/reference"
+          to={localizePath('/app/reference', locale)}
           className="inline-flex items-center gap-1 min-h-11 text-sm text-[var(--github-text-secondary)] hover:text-[var(--github-text-primary)] rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50"
         >
           <ChevronLeft size={14} aria-hidden="true" />
-          Toutes les commandes
+          {t.allCommands}
         </Link>
 
         <div className="flex items-center gap-3 mt-2 mb-6">
@@ -37,7 +49,7 @@ export function CommandPageContent({ cmd, selectedEnv }: { cmd: FlatCommand; sel
         </div>
 
         <p className="text-xs text-[var(--github-text-secondary)] mt-4">
-          Affiché pour {envMeta.label}. Change d&apos;environnement dans le menu pour voir les autres variantes.
+          {t.shownFor(envMeta.label)}
         </p>
       </div>
     </div>
@@ -47,15 +59,21 @@ export function CommandPageContent({ cmd, selectedEnv }: { cmd: FlatCommand; sel
 export function CommandPage() {
   const { commandSlug = '' } = useParams();
   const { selectedEnv } = useEnvironment();
+  const locale = useLocale();
   const cmd = findCommandBySlug(commandSlug);
 
   // Hooks run unconditionally; an unknown command keeps the reference's tags.
-  usePageSEO(cmd ? commandPageSeo(cmd) : { title: 'Commande introuvable — Terminal Learning', description: '', path: `/app/reference/${commandSlug}` });
+  usePageSEO(
+    cmd
+      ? commandPageSeo(localizeFlatCommand(cmd, locale), locale)
+      : { title: REFERENCE_COPY[locale].notFoundTitle, description: '', path: localizePath(`/app/reference/${commandSlug}`, locale) },
+  );
+  useAlternates(cmd ? `/app/reference/${toSlug(cmd)}` : '/app/reference');
 
   if (!cmd) {
     // Old links used the catalogue id (zip_unzip) instead of the slug (zip-unzip).
     const legacy = findCommandBySlug(commandSlug.replace(/_/g, '-'));
-    if (legacy) return <Navigate to={`/app/reference/${toSlug(legacy)}`} replace />;
+    if (legacy) return <Navigate to={localizePath(`/app/reference/${toSlug(legacy)}`, locale)} replace />;
     return <NotFound />;
   }
   return <CommandPageContent cmd={cmd} selectedEnv={selectedEnv} />;
@@ -67,13 +85,14 @@ export function CommandPage() {
  * crawler finds each command page; the interactive reference replaces it.
  */
 export function CommandIndexContent() {
+  const locale = useLocale();
   return (
     <div className="min-h-full bg-[var(--github-bg)] text-[var(--github-text-primary)] p-6 lg:p-8">
-      <h1 className="text-[var(--github-text-primary)] mb-4">Référence des commandes</h1>
+      <h1 className="text-[var(--github-text-primary)] mb-4">{REFERENCE_COPY[locale].title}</h1>
       <ul className="space-y-1">
-        {allCommands.map((cmd) => (
+        {allCommands.map((source) => localizeFlatCommand(source, locale)).map((cmd) => (
           <li key={cmd.id}>
-            <Link to={`/app/reference/${commandSlug(cmd)}`} className="text-emerald-400 font-mono">{cmd.name}</Link>
+            <Link to={localizePath(`/app/reference/${commandSlug(cmd)}`, locale)} className="text-emerald-400 font-mono">{cmd.name}</Link>
             <span className="text-[var(--github-text-secondary)] text-sm"> — {cmd.summary}</span>
           </li>
         ))}

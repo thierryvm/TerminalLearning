@@ -43,13 +43,16 @@ describe('CommandReference — single source of truth (catalogue)', () => {
     // (caught by code-review). The description must be templated from the constant.
     // The description now lives in data/pageSeo.ts (shared with the prerender).
     const seoSource = readFileSync(resolve(process.cwd(), 'src/app/data/pageSeo.ts'), 'utf-8');
-    expect(componentSource).toMatch(/usePageSEO\(PAGE_SEO\.reference\)/);
+    // Since the English reference (19 December 2026) the page asks for the head of its language.
+    expect(componentSource).toMatch(/usePageSEO\(referenceSeo\(locale\)\)/);
+    expect(seoSource).toMatch(/if \(locale !== 'en'\) return PAGE_SEO\.reference;/);
     expect(seoSource).toMatch(/\$\{TOTAL_COMMANDS\}\s*commandes/);
+    expect(seoSource).toMatch(/\$\{TOTAL_COMMANDS\}\s*terminal commands/);
     expect(seoSource, 'SEO description must not hardcode a command count').not.toMatch(
-      /\b\d+\s+commandes\b/,
+      /\b\d+\s+(?:commandes|(?:terminal )?commands)\b/,
     );
     expect(componentSource, 'SEO description must not hardcode a command count').not.toMatch(
-      /\b\d+\s+commandes\b/,
+      /\b\d+\s+(?:commandes|commands)\b/,
     );
   });
 });

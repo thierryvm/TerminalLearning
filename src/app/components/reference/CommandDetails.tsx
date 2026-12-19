@@ -1,6 +1,8 @@
 import { ExternalLink, BookOpen, Info } from 'lucide-react';
 import { commandCatalogue } from '../../data/commandCatalogue';
 import type { CommandExample, EnrichedCommand, EnvironmentId } from '../../types/curriculum';
+import { useLocale } from '../../i18n/locale';
+import { REFERENCE_COPY } from '../../i18n/reference/copy';
 
 /**
  * What a command card shows once opened, shared by the reference list
@@ -10,31 +12,34 @@ import type { CommandExample, EnrichedCommand, EnvironmentId } from '../../types
 export type SelectedEnv = Exclude<EnvironmentId, 'wsl'>;
 
 export interface FlatCommand extends EnrichedCommand {
+  /** Id of the category in the catalogue: the same in every language. */
+  categoryId: string;
   categoryLabel: string;
 }
 
-// Flatten the catalogue → one list with the parent category label attached.
+// Flatten the catalogue → one list with the parent category attached.
 export const allCommands: FlatCommand[] = commandCatalogue.flatMap((cat) =>
-  cat.commands.map((cmd) => ({ ...cmd, categoryLabel: cat.label })),
+  cat.commands.map((cmd) => ({ ...cmd, categoryId: cat.id, categoryLabel: cat.label })),
 );
 
 // Filter pills follow the catalogue order so new categories appear automatically.
-export const categories = ['Tous', ...commandCatalogue.map((c) => c.label)];
+export const categories: { id: string; label: string }[] = commandCatalogue.map(({ id, label }) => ({ id, label }));
 
+// Keyed by the id of the category, never by its label: the label is translated.
 export const categoryColors: Record<string, string> = {
-  Navigation: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20',
-  'Fichiers & Dossiers': 'text-blue-400 bg-blue-500/10 border-blue-500/20',
-  'Lecture de fichiers': 'text-purple-400 bg-purple-500/10 border-purple-500/20',
-  'Recherche & Inspection': 'text-indigo-400 bg-indigo-500/10 border-indigo-500/20',
-  Système: 'text-gray-400 bg-gray-500/10 border-gray-500/20',
-  'Permissions & Utilisateurs': 'text-amber-400 bg-amber-500/10 border-amber-500/20',
-  'Processus & Tâches': 'text-red-400 bg-red-500/10 border-red-500/20',
-  'Pipes & Redirections': 'text-cyan-400 bg-cyan-500/10 border-cyan-500/20',
-  'Archives & Compression': 'text-orange-400 bg-orange-500/10 border-orange-500/20',
-  'Variables & Scripts': 'text-yellow-400 bg-yellow-500/10 border-yellow-500/20',
-  'Réseau & SSH': 'text-sky-400 bg-sky-500/10 border-sky-500/20',
-  'Git Fondamentaux': 'text-rose-400 bg-rose-500/10 border-rose-500/20',
-  'GitHub & Collaboration': 'text-violet-400 bg-violet-500/10 border-violet-500/20',
+  navigation: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20',
+  fichiers: 'text-blue-400 bg-blue-500/10 border-blue-500/20',
+  lecture: 'text-purple-400 bg-purple-500/10 border-purple-500/20',
+  search: 'text-indigo-400 bg-indigo-500/10 border-indigo-500/20',
+  systeme: 'text-gray-400 bg-gray-500/10 border-gray-500/20',
+  permissions: 'text-amber-400 bg-amber-500/10 border-amber-500/20',
+  processus: 'text-red-400 bg-red-500/10 border-red-500/20',
+  redirection: 'text-cyan-400 bg-cyan-500/10 border-cyan-500/20',
+  archives: 'text-orange-400 bg-orange-500/10 border-orange-500/20',
+  variables: 'text-yellow-400 bg-yellow-500/10 border-yellow-500/20',
+  reseau: 'text-sky-400 bg-sky-500/10 border-sky-500/20',
+  git: 'text-rose-400 bg-rose-500/10 border-rose-500/20',
+  'github-collaboration': 'text-violet-400 bg-violet-500/10 border-violet-500/20',
 };
 
 // Per-OS metadata. `lit` is used when the command supports the OS, `dim` when not.
@@ -80,6 +85,7 @@ export function CommandDetails({
   id?: string;
   className?: string;
 }) {
+  const t = REFERENCE_COPY[useLocale()];
   const envMeta = OS_META[selectedEnv] ?? OS_META.linux;
   const envCmd = commandForEnv(cmd, selectedEnv);
   const examples = examplesForEnv(cmd, selectedEnv);
@@ -91,7 +97,7 @@ export function CommandDetails({
       {/* The command as it's written on the user's current OS */}
       <div>
         <p className="text-xs text-[var(--github-text-secondary)] mb-1">
-          Sur ton environnement ({envMeta.label})
+          {t.onYourEnvironment(envMeta.label)}
         </p>
         <div className="flex items-center gap-2 flex-wrap">
           <code className="text-emerald-300 font-mono text-sm bg-[var(--github-bg)] rounded px-2 py-1">
@@ -108,7 +114,7 @@ export function CommandDetails({
       {/* Compatibility + recommended OS badges */}
       <div className="flex flex-wrap gap-4">
         <div>
-          <p className="text-xs text-[var(--github-text-secondary)] mb-1">Compatibilité</p>
+          <p className="text-xs text-[var(--github-text-secondary)] mb-1">{t.compatibility}</p>
           <div className="flex items-center gap-1.5">
             {OS_ORDER.map((os) => {
               const supported = cmd.compatibility.includes(os);
@@ -125,7 +131,7 @@ export function CommandDetails({
         </div>
         {cmd.recommendedFor.length > 0 && (
           <div>
-            <p className="text-xs text-[var(--github-text-secondary)] mb-1">Recommandé pour</p>
+            <p className="text-xs text-[var(--github-text-secondary)] mb-1">{t.recommendedFor}</p>
             <div className="flex items-center gap-1.5">
               {cmd.recommendedFor
                 .filter((os): os is SelectedEnv => os !== 'wsl')
@@ -140,23 +146,20 @@ export function CommandDetails({
       </div>
 
       <div>
-        <p className="text-xs text-[var(--github-text-secondary)] mb-1">Syntaxe</p>
+        <p className="text-xs text-[var(--github-text-secondary)] mb-1">{t.syntax}</p>
         <code className="text-blue-300 font-mono text-sm">{cmd.syntax}</code>
       </div>
 
       {notSimulated && (
         <p className="flex items-start gap-2 text-sm text-amber-300 bg-amber-500/10 border border-amber-500/20 rounded-lg px-3 py-2">
           <Info size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
-          <span>
-            Cette commande n&apos;est pas encore simulée dans le terminal des leçons : essaie-la dans le
-            terminal de ton ordinateur.
-          </span>
+          <span>{t.notSimulated}</span>
         </p>
       )}
 
       {examples.length > 0 && (
         <div>
-          <p className="text-xs text-[var(--github-text-secondary)] mb-1">Exemples</p>
+          <p className="text-xs text-[var(--github-text-secondary)] mb-1">{t.examples}</p>
           <ul className="space-y-2">
             {examples.map((ex, i) => (
               <li key={`${i}-${ex.command}`}className="bg-[var(--github-bg)] rounded-lg px-3 py-2">
@@ -178,7 +181,7 @@ export function CommandDetails({
       {/* Full per-OS variants — the multi-OS picture in one place */}
       {cmd.variants.length > 0 && (
         <div>
-          <p className="text-xs text-[var(--github-text-secondary)] mb-1">Variantes par système</p>
+          <p className="text-xs text-[var(--github-text-secondary)] mb-1">{t.variants}</p>
           <div className="space-y-1">
             {cmd.variants.map((v, i) => (
               <div key={`${v.environment}-${i}`} className="flex items-center gap-2 flex-wrap text-sm">
@@ -199,7 +202,7 @@ export function CommandDetails({
 
       {cmd.commonErrors.length > 0 && (
         <div>
-          <p className="text-xs text-[var(--github-text-secondary)] mb-1">Erreurs courantes</p>
+          <p className="text-xs text-[var(--github-text-secondary)] mb-1">{t.commonErrors}</p>
           <ul className="list-disc list-inside space-y-0.5">
             {cmd.commonErrors.map((err, i) => (
               <li key={i} className="text-[var(--github-text-secondary)] text-sm">
@@ -214,7 +217,7 @@ export function CommandDetails({
         <div>
           <p className="text-xs text-[var(--github-text-secondary)] mb-1 flex items-center gap-1">
             <BookOpen size={12} aria-hidden="true" />
-            Sources officielles
+            {t.officialSources}
           </p>
           <ul className="space-y-0.5">
             {cmd.officialDocs.map((doc, i) => (
@@ -223,7 +226,7 @@ export function CommandDetails({
                   href={doc.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={`${doc.label} (ouvre dans un nouvel onglet)`}
+                  aria-label={t.opensInNewTab(doc.label)}
                   className="inline-flex items-center gap-1 text-sm text-emerald-400 hover:text-emerald-300 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--github-bg)] focus-visible:ring-emerald-500/50 rounded"
                 >
                   {doc.label}
