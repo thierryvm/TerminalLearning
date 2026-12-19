@@ -3,11 +3,12 @@ import { Link, useNavigate, useSearchParams } from 'react-router';
 import { lazyWithRetry } from '../lib/lazyWithRetry';
 import { FadeIn } from './landing/FadeIn';
 import {
-  Terminal, ChevronRight, Github, BookOpen,
+  Terminal, ChevronRight, BookOpen,
   CheckCircle2, Zap, Clock, Star, Heart,
   Compass, Monitor, LogIn, Share2, Check, Download, ArrowUp, GraduationCap,
   ArrowRight,
 } from 'lucide-react';
+import { Github } from '@/app/components/icons/GithubIcon';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import { useLandingAlternates } from '../hooks/useLandingAlternates';
 import { TerminalPreview } from './landing/TerminalPreview';
