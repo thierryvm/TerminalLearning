@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback, useMemo, startTransition } from 'react';
+import { useState, useRef, useEffect, useCallback, useMemo, useId, startTransition } from 'react';
 import { TerminalState, OutputLine, processCommand, displayPathForEnv, getTabCompletions, createInitialState } from '../data/terminalEngine';
 import type { SelectedEnvironment } from '../context/EnvironmentContext';
 import { spliceAtSelection } from './terminalKeyInsert';
@@ -187,14 +187,22 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
   const inputRef = useRef<HTMLInputElement>(null);
   const outputRef = useRef<HTMLDivElement>(null);
   const isCoarse = useCoarsePointer();
-  const inputLabel = APP_COPY[useLocale()].terminal.input;
+  const termCopy = APP_COPY[useLocale()].terminal;
+  const inputLabel = termCopy.input;
+  // WCAG 2.1.2: Tab completes commands, so it must not lock a keyboard user in.
+  // An empty line, or Escape first, lets the next Tab leave the terminal.
+  const tabReleasedRef = useRef(false);
+  const hintId = useId();
+  // The hint appears once the learner uses the keyboard on the terminal (Tab or
+  // Escape): always on, it took a line from the output for mouse users too.
+  const [keyboardHint, setKeyboardHint] = useState(false);
 
   // Instant scroll — smooth triggers a separate animation that delays the next
   // paint and inflates INP on mid-range mobile devices (measured: +200–400 ms).
   useEffect(() => {
     const el = outputRef.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [lines]);
+  }, [lines, keyboardHint]);
 
   const focusInput = () => inputRef.current?.focus();
 
@@ -337,15 +345,25 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
   }, [input]);
 
   const handleKeyDown = useCallback((e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (!['Escape', 'Tab', 'Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) tabReleasedRef.current = false;
     if (e.key === 'ArrowUp') {
       e.preventDefault();
       historyPrev();
     } else if (e.key === 'ArrowDown') {
       e.preventDefault();
       historyNext();
+    } else if (e.key === 'Escape') {
+      tabReleasedRef.current = true;
+      setKeyboardHint(true);
+      return;
     } else if (e.key === 'Tab') {
+      setKeyboardHint(true);
+      const leave = tabReleasedRef.current || e.shiftKey || input.trim() === '';
+      tabReleasedRef.current = false;
+      if (leave) return; // the browser moves the focus on
       e.preventDefault();
       triggerTabCompletion();
+      return;
     } else if (e.key === 'c' && e.ctrlKey) {
       e.preventDefault();
       setLines((prev) => appendLines(
@@ -409,7 +427,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
         )}
 
         {/* Input line */}
-        <form onSubmit={handleSubmit} className="flex items-center gap-1 mt-1">
+        <form onSubmit={handleSubmit} className="flex flex-wrap items-center gap-1 mt-1">
           <span className={`${promptColor} shrink-0 font-mono text-base md:pointer-fine:text-sm`}>{prompt}</span>
           <input
             ref={inputRef}
@@ -419,11 +437,19 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
             onKeyDown={handleKeyDown}
             className={`flex-1 bg-transparent text-[var(--github-text-primary)] font-mono text-base md:pointer-fine:text-sm outline-none min-w-0 ${environment === 'windows' ? 'caret-[#56b6c2]' : environment === 'macos' ? 'caret-[#58a6ff]' : 'caret-[#3fb950]'}`}
             aria-label={inputLabel}
+            aria-describedby={`${hintId}-leave`}
             autoComplete="off"
             autoCorrect="off"
             autoCapitalize="off"
             spellCheck={false}
           />
+          {/* Read by screen readers from the start; shown once the keyboard is used. */}
+          <span
+            id={`${hintId}-leave`}
+            className={keyboardHint ? 'basis-full mt-2 text-xs font-sans text-[var(--github-text-secondary)]' : 'sr-only'}
+          >
+            {termCopy.leaveHint}
+          </span>
         </form>
       </div>
 

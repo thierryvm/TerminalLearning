@@ -11,6 +11,7 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { HelmetProvider } from 'react-helmet-async';
 import { Dashboard } from '../../app/components/Dashboard';
 import { LessonPage } from '../../app/components/LessonPage';
+import { Layout } from '../../app/components/Layout';
 import { Sidebar } from '../../app/components/Sidebar';
 import { INSERT_KEYS, TerminalKeyBar } from '../../app/components/TerminalKeyBar';
 import { TerminalEmulator, type CommandDetail } from '../../app/components/TerminalEmulator';
@@ -168,10 +169,52 @@ describe('dashboard and menu', () => {
     const first = curriculum[0];
     const menu = screen.getByRole('dialog', { name: APP_COPY.en.sidebar.navLabel });
     fireEvent.click(within(menu).getByRole('button', { name: new RegExp(moduleTitle(first, 'en')) }));
-    fireEvent.click(within(menu).getByRole('button', { name: lessonTitle(first.id, first.lessons[0], 'en') }));
+    // Lessons are real links (open in a new tab, address on hover).
+    const lessonLink = within(menu).getByRole('link', { name: lessonTitle(first.id, first.lessons[0], 'en') });
+    expect(lessonLink.getAttribute('href')).toBe(`/en/app/learn/${first.id}/${first.lessons[0].id}`);
+    fireEvent.click(lessonLink);
     await waitFor(() =>
       expect(screen.getByTestId('where').textContent).toBe(`/en/app/learn/${first.id}/${first.lessons[0].id}`),
     );
+  });
+
+  it('mark the open lesson in the menu (highlighted, aria-current)', async () => {
+    const first = curriculum[0];
+    const lesson = first.lessons[1];
+    await drawn('fr', `/app/learn/${first.id}/${lesson.id}`, true);
+    const current = screen
+      .getAllByRole('link', { name: lessonTitle(first.id, lesson, 'fr') })
+      .find((a) => a.closest('aside'));
+    expect(current?.getAttribute('aria-current')).toBe('page');
+    const other = screen.getAllByRole('link', { name: lessonTitle(first.id, first.lessons[0], 'fr') })[0];
+    expect(other.getAttribute('aria-current')).toBeNull();
+  });
+
+  it('offer a skip link to the page, in both languages', async () => {
+    for (const locale of ['fr', 'en'] as const) {
+      const prefix = locale === 'en' ? '/en' : '';
+      const { container } = render(
+        <HelmetProvider>
+          <MemoryRouter initialEntries={[`${prefix}/app`]}>
+            <LocaleProvider locale={locale}>
+              <EnvironmentProvider>
+                <ProgressProvider>
+                  <Routes>
+                    <Route path={`${prefix}/app`} element={<Layout />}>
+                      <Route index element={<h1>page</h1>} />
+                    </Route>
+                  </Routes>
+                </ProgressProvider>
+              </EnvironmentProvider>
+            </LocaleProvider>
+          </MemoryRouter>
+        </HelmetProvider>,
+      );
+      const skip = screen.getByRole('link', { name: APP_COPY[locale].sidebar.skipToContent });
+      expect(skip.getAttribute('href')).toBe('#contenu');
+      expect(container.querySelector('main#contenu')).not.toBeNull();
+      cleanup();
+    }
   });
 
   it.each<[Role]>([['teacher'], ['super_admin']])('are translated for a signed-in %s too', async (role) => {

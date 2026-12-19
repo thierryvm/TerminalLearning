@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
+import { setReturnTo } from '@/lib/auth/returnToStorage';
+import { frenchPath } from '../../i18n/paths';
+import { rememberReturnLanguage } from '../../i18n/returnLanguage';
 import { LogOut, LogIn, User, CircleUser, ChevronUp, Settings } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useFocusTrap } from '../../../lib/hooks/useFocusTrap';
@@ -50,8 +53,18 @@ const SYNC_CONFIG: Record<UserMenuProps['syncStatus'], { label: 'local' | 'synci
 export function UserMenu({ syncStatus, variant = 'card', extraActions, secondaryItems = [] }: UserMenuProps) {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
-  const t = APP_COPY[useLocale()].userMenu;
+  const locale = useLocale();
+  const t = APP_COPY[locale].userMenu;
   const to = useLocalizePath();
+  const location = useLocation();
+  // Same round trip as RequireAuth: the sign-in window opens on the home page,
+  // then AuthCallback brings the learner back to the page they were on
+  // (it used to drop them on the home page, out of the app, with no window open).
+  const signIn = () => {
+    setReturnTo(frenchPath(location.pathname) + location.search);
+    rememberReturnLanguage(locale);
+    navigate(`${to('/')}?login=open`);
+  };
   const [open, setOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -89,7 +102,7 @@ export function UserMenu({ syncStatus, variant = 'card', extraActions, secondary
   if (!user) {
     return (
       <div className="px-3 py-2.5 rounded-lg bg-[var(--github-border-secondary)] border border-[var(--github-border-primary)]">
-        <div className="flex items-center gap-2.5 mb-2.5">
+        <div className="flex items-center gap-2.5 mb-2">
           <span className="w-8 h-8 rounded-full bg-[var(--github-border-secondary)] border border-[var(--github-border-primary)] flex items-center justify-center shrink-0">
             <User size={14} className="text-[var(--github-text-secondary)]" aria-hidden="true" />
           </span>
@@ -102,22 +115,28 @@ export function UserMenu({ syncStatus, variant = 'card', extraActions, secondary
         {/* THI-341 — accès invité à Paramètres IA (config clé IA BYOK,
             anonymous-friendly) : le menu avatar n'existe pas pour un invité, donc
             on expose le lien ici pour ne pas perdre l'accès en épurant la sidebar. */}
-        <Link
-          to={to('/app/settings')}
-          className="flex items-center justify-center w-full gap-2 min-h-11 py-1.5 mb-1.5 rounded-md text-xs font-mono bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 hover:text-emerald-300 border border-emerald-500/20 hover:border-emerald-500/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
-        >
-          <Settings size={12} aria-hidden="true" />
-          {t.aiSettings}
-        </Link>
-        <Button
-          variant="emerald-soft"
-          size="link-inline"
-          onClick={() => navigate(to('/'))}
-          className="w-full gap-2 min-h-11 py-1.5 rounded-md text-xs font-mono hover:border-emerald-500/40"
-        >
-          <LogIn size={12} aria-hidden="true" />
-          {t.signIn}
-        </Button>
+        {/* One row: the sign-in takes the width, AI settings shrinks to its icon.
+            A stacked pair of full buttons ate the room of the module list in the
+            mobile drawer (audit 19/12/2026). */}
+        <div className="flex gap-1.5">
+          <Button
+            variant="emerald-soft"
+            size="link-inline"
+            onClick={signIn}
+            className="flex-1 gap-2 min-h-11 px-2 py-1.5 rounded-md text-xs font-mono hover:border-emerald-500/40"
+          >
+            <LogIn size={12} aria-hidden="true" />
+            {t.signIn}
+          </Button>
+          <Link
+            to={to('/app/settings')}
+            aria-label={t.aiSettings}
+            title={t.aiSettings}
+            className="flex items-center justify-center shrink-0 size-11 rounded-md bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 hover:text-emerald-300 border border-emerald-500/20 hover:border-emerald-500/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+          >
+            <Settings size={14} aria-hidden="true" />
+          </Link>
+        </div>
       </div>
     );
   }

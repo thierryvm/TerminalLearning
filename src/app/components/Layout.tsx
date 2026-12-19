@@ -1,12 +1,22 @@
 import { useState } from 'react';
 import { Outlet } from 'react-router';
 import { Sidebar, MenuButton } from './Sidebar';
+import { useLocale } from '../i18n/locale';
+import { APP_COPY } from '../i18n/app';
 
 export function Layout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const t = APP_COPY[useLocale()].sidebar;
 
   return (
     <div className="h-dvh flex overflow-hidden bg-[var(--github-bg)]">
+      {/* Keyboard users jump past the menu and its 11 modules straight to the page. */}
+      <a
+        href="#contenu"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-emerald-500 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-[var(--github-bg)] focus:outline-none focus:ring-2 focus:ring-emerald-300"
+      >
+        {t.skipToContent}
+      </a>
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
       {/* THI-152 brick 7/9: the top padding (--inset-top, theme.css: the
@@ -26,7 +36,7 @@ export function Layout() {
           <span className="text-sm text-[var(--github-text-primary)] font-mono">Terminal Learning</span>
         </div>
 
-        <main className="flex-1 overflow-y-auto min-h-0">
+        <main id="contenu" tabIndex={-1} className="flex-1 overflow-y-auto min-h-0 focus:outline-none">
           <Outlet />
         </main>
       </div>

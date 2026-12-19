@@ -1,5 +1,5 @@
 import { stripComment } from '@/app/data/commands/shellSyntax';
-import { useState, useCallback, useMemo, useRef } from 'react';
+import { useState, useCallback, useMemo, useRef, type ReactNode } from 'react';
 import { useParams, useNavigate } from 'react-router';
 import {
   ChevronLeft, ChevronRight, CheckCircle2, Terminal,
@@ -98,6 +98,46 @@ function LessonNav({
         </Button>
       )}
     </>
+  );
+}
+
+// The bar above every lesson, open or in preview: the way back to the dashboard,
+// where the lesson sits, and its rank in the module. `children` holds the extras
+// (done mark, mobile Contenu/Terminal toggle).
+function LessonTopBar({ mod, lesson, lessonIndex, children }: {
+  mod: Module;
+  lesson: Lesson;
+  lessonIndex: number;
+  children?: ReactNode;
+}) {
+  const navigate = useNavigate();
+  const t = APP_COPY[useLocale()].lesson;
+  const to = useLocalizePath();
+  return (
+    <div className="shrink-0 border-b border-[var(--github-border-primary)] bg-[var(--github-border-secondary)] px-4 py-3 flex items-center gap-3">
+      <Button
+        type="button"
+        variant="nav-link"
+        size="tl-nav-inline"
+        onClick={() => navigate(to('/app'))}
+        aria-label={t.dashboardAria}
+        className="-ml-2"
+      >
+        <ChevronLeft className="size-4" aria-hidden="true" />
+        <span className="hidden sm:inline">{t.dashboard}</span>
+      </Button>
+
+      {/* Hidden on a phone, where the back arrow stands alone. */}
+      <div className="text-[var(--github-border-primary)] hidden sm:block">/</div>
+      <span className="text-[var(--github-text-secondary)] text-sm hidden sm:inline">{mod.title}</span>
+      <div className="text-[var(--github-border-primary)] hidden sm:block">/</div>
+      <span className="text-[var(--github-text-primary)] text-sm truncate flex-1">{lesson.title}</span>
+
+      <span className="text-[var(--github-text-secondary)] text-xs font-mono shrink-0">
+        {lessonIndex + 1}/{mod.lessons.length}
+      </span>
+      {children}
+    </div>
   );
 }
 
@@ -221,29 +261,7 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
 
   return (
     <div className="h-full flex flex-col bg-[var(--github-bg)] text-[var(--github-text-primary)] overflow-hidden">
-      {/* Top bar */}
-      <div className="shrink-0 border-b border-[var(--github-border-primary)] bg-[var(--github-border-secondary)] px-4 py-3 flex items-center gap-3">
-        <Button
-          type="button"
-          variant="nav-link"
-          size="tl-nav-inline"
-          onClick={() => navigate(to('/app'))}
-          aria-label={t.dashboardAria}
-          className="-ml-2"
-        >
-          <ChevronLeft className="size-4" aria-hidden="true" />
-          <span className="hidden sm:inline">{t.dashboard}</span>
-        </Button>
-
-        <div className="text-[var(--github-border-primary)]">/</div>
-        <span className="text-[var(--github-text-secondary)] text-sm hidden sm:inline">{mod.title}</span>
-        <div className="text-[var(--github-border-primary)] hidden sm:block">/</div>
-        <span className="text-[var(--github-text-primary)] text-sm truncate flex-1">{lesson.title}</span>
-
-        <span className="text-[var(--github-text-secondary)] text-xs font-mono shrink-0">
-          {lessonIndex + 1}/{mod.lessons.length}
-        </span>
-
+      <LessonTopBar mod={mod} lesson={lesson} lessonIndex={lessonIndex}>
         {exerciseCompleted && <CheckCircle2 size={16} className="text-emerald-400 shrink-0" />}
 
         {/* Mobile toggle */}
@@ -259,7 +277,7 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
           <Terminal className="size-3.5" aria-hidden="true" />
           <span className="text-xs">{showTerminal ? t.content : t.terminal}</span>
         </Button>
-      </div>
+      </LessonTopBar>
 
       {/* Main split */}
       <div className="flex-1 flex overflow-hidden min-h-0">
@@ -483,8 +501,17 @@ function LockedLessonPreview({ mod, lesson, moduleId, lessonId }: {
     .flatMap((m) => m.lessons.map((l) => ({ moduleId: m.id, lessonId: l.id })))
     .find((t) => !isLessonCompleted(t.moduleId, t.lessonId));
 
+  const lessonIndex = mod.lessons.findIndex((l) => l.id === lessonId);
+  const prevLesson = getPrevLesson(moduleId, lessonId);
+  const nextLesson = getNextLesson(moduleId, lessonId);
+  const goTo = (target: LessonTarget) => {
+    if (target) navigate(to(`/app/learn/${target.moduleId}/${target.lessonId}`));
+  };
+
   return (
-    <div className="min-h-full bg-[var(--github-bg)] overflow-y-auto">
+    <div className="h-full flex flex-col bg-[var(--github-bg)] overflow-hidden">
+      <LessonTopBar mod={mod} lesson={lesson} lessonIndex={lessonIndex} />
+      <div className="flex-1 min-h-0 overflow-y-auto">
       <div className="max-w-3xl mx-auto p-5 lg:p-8">
         <div className="mb-6">
           <div className="flex items-center gap-2 mb-1">
@@ -536,6 +563,16 @@ function LockedLessonPreview({ mod, lesson, moduleId, lessonId }: {
             <BlockRenderer key={i} block={block} env={selectedEnv} />
           ))}
         </div>
+      </div>
+      </div>
+      {/* The same Précédent / Suivant as an open lesson: a preview is never a dead end. */}
+      <div className="shrink-0 border-t border-[var(--github-border-primary)] px-4 lg:px-8 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex items-center justify-between bg-[var(--github-bg)]">
+        <LessonNav
+          prevLesson={prevLesson}
+          nextLesson={nextLesson}
+          onNavigate={goTo}
+          onDashboard={() => navigate(to('/app'))}
+        />
       </div>
     </div>
   );

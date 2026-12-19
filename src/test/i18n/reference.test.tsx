@@ -355,6 +355,10 @@ function openEach(container: HTMLElement, read: (el: HTMLElement) => string): st
 }
 
 describe('command reference: the list is the same page in both languages', () => {
+  // Each of these draws the whole list and opens every card (~80 commands) in
+  // both languages: 5 to 7 s on the CI runner, over Vitest's 5 s default.
+  const HEAVY_RENDER_TIMEOUT = 20_000;
+
   it.each(OS_ORDER)('draws the same structure, colours included (%s)', (os) => {
     env.selected = os;
     const fr = drawReference('fr');
@@ -367,7 +371,7 @@ describe('command reference: the list is the same page in both languages', () =>
     expect(enOpen.length).toBe(frOpen.length);
     expect(enOpen.length).toBeGreaterThan(40);
     enOpen.forEach((page, i) => expect(page === frOpen[i], `card ${i} differs between French and English`).toBe(true));
-  });
+  }, HEAVY_RENDER_TIMEOUT);
 
   it.each(OS_ORDER)('shows no French word on the English page, cards open (%s)', (os) => {
     env.selected = os;
@@ -376,7 +380,7 @@ describe('command reference: the list is the same page in both languages', () =>
     expect(frenchLeftovers(englishWords(container))).toEqual([]);
     const leftovers = new Set(openEach(container, (el) => frenchLeftovers(englishWords(el)).join(' | ')));
     expect([...leftovers]).toEqual(['']);
-  });
+  }, HEAVY_RENDER_TIMEOUT);
 
   it('colours each category by its id, never by a label that changes with the language', () => {
     expect(Object.keys(categoryColors).sort()).toEqual(commandCatalogue.map((c) => c.id).sort());
