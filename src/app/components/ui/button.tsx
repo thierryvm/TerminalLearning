@@ -68,10 +68,10 @@ const buttonVariants = cva(
         // Terminal Learning — Sidebar module row (w-full, left-align)
         "tl-sidebar-row":
           "w-full justify-start text-left gap-2.5 transition-colors focus-visible:ring-emerald-500/60 focus-visible:ring-2 focus-visible:ring-offset-0 text-[var(--github-text-primary)] hover:bg-[var(--github-border-secondary)]",
-        // Terminal Learning — Locked sidebar row (no hover bg, greyed)
-        // disabled:opacity-100 overrides the base disabled:opacity-50 — the grey color + lock icon already signal the disabled state, and halving opacity would drop contrast below WCAG AA on #0d1117.
+        // Terminal Learning — Locked sidebar row (greyed). Clickable: it opens the
+        // module preview, so it keeps a pointer and a soft hover.
         "tl-sidebar-row-locked":
-          "w-full justify-start text-left gap-2.5 transition-colors focus-visible:ring-emerald-500/60 focus-visible:ring-2 focus-visible:ring-offset-0 text-[var(--github-text-secondary)] cursor-not-allowed disabled:opacity-100",
+          "w-full justify-start text-left gap-2.5 transition-colors focus-visible:ring-emerald-500/60 focus-visible:ring-2 focus-visible:ring-offset-0 text-[var(--github-text-secondary)] hover:text-[var(--github-text-primary)] hover:bg-[var(--github-border-secondary)]/60",
         // Terminal Learning — Sidebar lesson subitem
         "tl-sidebar-lesson":
           "w-full justify-start text-left gap-2 transition-colors focus-visible:ring-emerald-500/60 focus-visible:ring-2 focus-visible:ring-offset-0 text-[var(--github-text-secondary)] hover:text-[var(--github-text-primary)] hover:bg-[var(--github-border-secondary)] group",
