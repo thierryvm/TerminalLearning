@@ -32,7 +32,9 @@ describe('links between languages', () => {
     expect(localizePath('/app/settings', 'en')).toBe('/en/app/settings');
     expect(otherLanguage('/app/settings')).toEqual({ locale: 'en', to: '/en/app/settings' });
     expect(otherLanguage('/en/app/settings')).toEqual({ locale: 'fr', to: '/app/settings' });
-    expect(otherLanguage('/app/join')).toBeNull();
+    expect(otherLanguage('/app/join')).toEqual({ locale: 'en', to: '/en/app/join' });
+    expect(otherLanguage('/app/teacher')).toBeNull();
+    expect(otherLanguage('/app/admin')).toBeNull();
   });
 
   it('opens the command reference in English, one address per command', () => {
