@@ -87,6 +87,20 @@ describe('syncing the followed path with the account', () => {
     expect(updateUser).not.toHaveBeenCalled();
   });
 
+  it('keeps a new choice after a failed save, and saves it again at the next change', async () => {
+    user = { id: 'u1', user_metadata: { career_path: 'data' } };
+    const view = mount();
+    updateUser.mockResolvedValueOnce({ error: { message: 'offline' } } as never);
+    act(() => setCareerPath('admin-systeme-devops'));
+    await vi.waitFor(() => expect(updateUser).toHaveBeenCalledTimes(1));
+    await act(async () => { await Promise.resolve(); });
+    // The account still holds the old path: the next choice is not mistaken for news from another device.
+    act(() => setCareerPath('cybersecurite'));
+    view.rerender(<CareerPathAccountSync />);
+    expect(localStorage.getItem(CAREER_PATH_KEY)).toBe('cybersecurite');
+    await vi.waitFor(() => expect(updateUser).toHaveBeenLastCalledWith({ data: { career_path: 'cybersecurite' } }));
+  });
+
   it('ignores a tampered account value and does nothing when signed out', () => {
     user = { id: 'u1', user_metadata: { career_path: '"><script>' } };
     mount();

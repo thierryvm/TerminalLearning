@@ -23,14 +23,16 @@ export function accountCareerPath(metadata: Record<string, unknown> | undefined)
   return typeof value === 'string' && findCareerPath(value) ? value : null;
 }
 
-async function saveToAccount(slug: string | null): Promise<void> {
+/** True when the account now holds `slug`. */
+async function saveToAccount(slug: string | null): Promise<boolean> {
   try {
     const { supabase } = await import('../../lib/supabase');
-    if (!supabase) return;
+    if (!supabase) return false;
     const { error } = await supabase.auth.updateUser({ data: { [CAREER_PATH_METADATA_KEY]: slug } });
     if (error) console.warn('[career-path] account sync failed:', error.message);
+    return !error;
   } catch {
-    // Offline or SDK not loaded: the device keeps the choice, next change retries.
+    return false; // offline or SDK not loaded: the device keeps the choice
   }
 }
 
@@ -58,6 +60,20 @@ export function useCareerPathAccountSync(): void {
   const remote = user ? accountCareerPath(user.user_metadata) : null;
 
   useEffect(() => {
+    /**
+     * Save `local`, counting it as synced only while the write is pending or
+     * once it succeeded. A failed write gives back the previous value, so the
+     * account's unchanged value is not mistaken later for a change made on
+     * another device (which would wipe the new choice), and the next change
+     * retries.
+     */
+    const save = () => {
+      const before = synced.current;
+      synced.current = local;
+      void saveToAccount(local).then((ok) => {
+        if (!ok && synced.current === local) synced.current = before;
+      });
+    };
     if (!userId) {
       seenUser.current = null;
       return;
@@ -68,8 +84,7 @@ export function useCareerPathAccountSync(): void {
       if (remote) {
         if (remote !== local) setCareerPath(remote);
       } else if (local) {
-        synced.current = local;
-        void saveToAccount(local);
+        save();
       }
       return;
     }
@@ -79,10 +94,7 @@ export function useCareerPathAccountSync(): void {
       if (remote !== local) setCareerPath(remote);
       return;
     }
-    if (local !== synced.current) {
-      synced.current = local;
-      void saveToAccount(local);
-    }
+    if (local !== synced.current) save();
   }, [userId, local, remote]);
 }
 

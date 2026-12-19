@@ -70,8 +70,9 @@ const fr = {
       <>Ta progression est stockée <B>localement</B> dans ton navigateur
         (<C>localStorage</C>) — elle ne quitte pas ton appareil.</>,
       <>Tes réglages restent eux aussi sur cet appareil, sans être envoyés : l'environnement choisi, l'accès libre
-        et le parcours par métier que tu suis. Ils ne sont pas effacés à la déconnexion ; « Ne plus suivre » sur la
-        page du parcours retire ce dernier.</>,
+        et le parcours par métier que tu suis. L'environnement et l'accès libre ne sont pas effacés à la déconnexion.
+        Le parcours, lui, est enregistré dans ton compte si tu es connecté (voir ci-dessous) et retiré de l'appareil
+        quand tu te déconnectes ; « Ne plus suivre » sur la page du parcours le retire aussi.</>,
       <>Aucun cookie de tracking ou publicitaire n'est utilisé.</>,
     ] as ReactNode[],
     accountTitle: 'Avec un compte optionnel (email ou OAuth GitHub / Google)',
@@ -340,8 +341,9 @@ const en: PrivacyCopy = {
       <>Your progress is stored <B>locally</B> in your browser
         (<C>localStorage</C>) — it does not leave your device.</>,
       <>Your settings also stay on this device and are not sent anywhere: the environment you chose, open access
-        and the career path you follow. They are not erased when you sign out; “Stop following” on the
-        path's page removes the latter.</>,
+        and the career path you follow. The environment and open access are not erased when you sign out.
+        The career path is saved in your account if you are signed in (see below) and removed from the device
+        when you sign out; “Stop following” on the path's page removes it too.</>,
       <>No tracking or advertising cookie is used.</>,
     ],
     accountTitle: 'With an optional account (email or GitHub / Google OAuth)',
