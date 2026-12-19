@@ -113,7 +113,7 @@ describe('Home page in two languages', () => {
       expect(container.textContent).not.toContain(french);
     }
     const nav = container.querySelector('nav')!;
-    expect(within(nav as HTMLElement).getByRole('link', { name: 'Version française' }).getAttribute('href')).toBe('/');
+    expect(within(nav as HTMLElement).getByRole('link', { name: 'FR — version française' }).getAttribute('href')).toBe('/');
     cleanup();
   });
 
@@ -121,7 +121,7 @@ describe('Home page in two languages', () => {
     const { container } = renderLanding('fr');
     expect(container.firstElementChild?.getAttribute('lang')).toBe('fr');
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Maîtrise le terminal pas à pas');
-    expect(screen.getByRole('link', { name: 'English version' }).getAttribute('href')).toBe('/en');
+    expect(screen.getByRole('link', { name: 'EN — English version' }).getAttribute('href')).toBe('/en');
     cleanup();
   });
 

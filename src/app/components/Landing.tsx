@@ -421,7 +421,6 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
                 variant="ghost-gh"
                 size="cta-pill"
                 onClick={() => setShowPWAModal(true)}
-                aria-label={t.hero.installAria}
               >
                 <Download size={15} aria-hidden="true" />
                 {t.hero.install}

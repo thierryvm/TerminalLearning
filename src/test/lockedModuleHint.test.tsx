@@ -54,7 +54,7 @@ describe('locked modules in the sidebar', () => {
     renderSidebar();
     const locked = curriculum.find((m) => (m.prerequisites?.length ?? 0) > 0);
     expect(locked).toBeDefined();
-    const row = await screen.findByRole('button', { name: new RegExp(`^${locked!.title} — verrouillé`) });
+    const row = await screen.findByRole('button', { name: new RegExp(`^${locked!.title}\\s*Niv\\. \\d+\\s*— verrouillé`) });
     expect(row.getAttribute('title')).toMatch(/^À terminer avant : /);
     await userEvent.click(row);
     expect(screen.getByTestId('where').textContent).toBe(`/app/learn/${locked!.id}/${locked!.lessons[0].id}`);
@@ -88,7 +88,7 @@ describe('locked module copy', () => {
       expect(copy.hint(1)).toMatch(/^1 module /);
       expect(copy.hint(5)).toMatch(/^5 modules /);
       expect(copy.tooltip(['A', 'B'])).toContain('A, B');
-      expect(copy.aria('Git', 2)).toContain('Git');
+      expect(copy.detail(2)).toMatch(/^— .*2 modules/);
     }
     expect(LOCKED_MODULE_COPY.en.hint(5)).toBe('5 modules first');
   });

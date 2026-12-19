@@ -607,7 +607,7 @@ export function Showreel() {
             </button>
           )}
 
-          <span className="absolute bottom-3 left-4 hidden sm:inline-flex items-center gap-1.5 text-[10px] font-mono text-[var(--github-text-secondary)]/80 pointer-events-none" aria-hidden="true">
+          <span className="absolute bottom-3 left-4 hidden sm:inline-flex items-center gap-1.5 text-[10px] font-mono text-[var(--github-text-secondary)] pointer-events-none" aria-hidden="true">
             {index + 1} / {SCENES.length}
           </span>
         </div>

@@ -175,12 +175,12 @@ describe('career path pages: same page, other words', () => {
 
   it('switches language on the same page, both ways', () => {
     renderAt('/parcours/data');
-    const toEnglish = screen.getByRole('link', { name: 'English version' });
+    const toEnglish = screen.getByRole('link', { name: 'EN — English version' });
     expect(toEnglish.getAttribute('href')).toBe('/en/parcours/data');
     expect(toEnglish.getAttribute('hreflang')).toBe('en');
     fireEvent.click(toEnglish);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Data and science');
-    const toFrench = screen.getByRole('link', { name: 'Version française' });
+    const toFrench = screen.getByRole('link', { name: 'FR — version française' });
     expect(toFrench.getAttribute('href')).toBe('/parcours/data');
     fireEvent.click(toFrench);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Data et sciences');
