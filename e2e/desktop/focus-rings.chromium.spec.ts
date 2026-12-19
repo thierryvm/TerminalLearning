@@ -115,7 +115,8 @@ test.describe('Focus rings emerald — desktop harmonization (THI-152 brick 8/9)
 
   test('Mouse click does NOT trigger the focus-visible ring (focus only)', async ({ page }) => {
     await page.goto('/app');
-    const fab = page.getByRole('button', { name: /tuteur IA/i });
+    // Exact name: once open, the drawer adds "Fermer le tuteur IA" and more.
+    const fab = page.getByRole('button', { name: 'Ouvrir le tuteur IA (Ctrl+I)' });
     await expect(fab).toBeVisible();
 
     // Mouse click should match :focus but NOT :focus-visible (per the

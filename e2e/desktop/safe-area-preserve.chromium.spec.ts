@@ -16,6 +16,8 @@ import { test, expect } from '@playwright/test';
 test.describe('Desktop preserve — THI-152 brick 7/9 safe-area + autoFocus', () => {
   test('Layout wrapper safe-area paddings collapse to 0 on desktop', async ({ page }) => {
     await page.goto('/app');
+    // Client-rendered: wait for the dashboard before reading the layout.
+    await page.getByRole('heading', { level: 1 }).first().waitFor();
     const padding = await page.evaluate(() => {
       const root = document.querySelector('.h-dvh.flex');
       const wrapper = root?.querySelector('.flex-1.flex.flex-col');
@@ -36,6 +38,7 @@ test.describe('Desktop preserve — THI-152 brick 7/9 safe-area + autoFocus', ()
 
   test('mobile top bar stays hidden on desktop (lg:hidden)', async ({ page }) => {
     await page.goto('/app');
+    await page.getByRole('heading', { level: 1 }).first().waitFor();
     // The mobile top bar is the `lg:hidden h-14 ...` div. On desktop
     // (lg+ = 1024+) it must compute to display:none. The viewport here
     // is 1280 wide so lg breakpoint applies.

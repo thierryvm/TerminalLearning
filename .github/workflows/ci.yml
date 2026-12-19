@@ -38,6 +38,32 @@ jobs:
       - name: Build
         run: npm run build
 
+  e2e:
+    name: E2E · Chromium (bureau, mobile, tablette)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps
+
+      # Real-Safari specs (*.webkit.spec.ts) are not run here yet: Chromium
+      # projects only, which cover accessibility, SEO, mobile emulation and
+      # desktop preservation.
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: E2E tests (Chromium projects)
+        run: npm run test:e2e:chromium -- --trace off
+
   sql:
     name: SQL migrations · RLS tests
     runs-on: ubuntu-latest
