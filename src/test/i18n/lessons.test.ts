@@ -33,6 +33,9 @@ const PLACEHOLDERS: Record<string, string> = {
 const withEnglishPlaceholders = (text: string) =>
   Object.entries(PLACEHOLDERS).reduce((t, [fr, en]) => t.split(fr).join(en), text);
 
+/** A text without its inline code: `cp fichier.txt dossier/` is typed, not said. */
+const withoutCode = (text: string) => text.replace(/`[^`]*`/g, '').replace(/"[^"]*"/g, '');
+
 /** Names of the practice file system: they are what the learner types, in every language. */
 const FILE_NAMES = ['projets', 'rapport', 'documents'];
 
@@ -164,6 +167,18 @@ describe('lessons in English: the same lesson', () => {
     expect(auditPairs(pairs, { allow: FILE_NAMES, sameInBoth: SAME_IN_BOTH })).toEqual([]);
   });
 
+  it('says folder exactly as often as the French says dossier', () => {
+    // The glossary check only asks for a term once: a "répertoire" turned into
+    // "folder", or a second "dossier" into "directory", would slip through.
+    // These two words are taught as distinct, so the count of one of them is held.
+    const count = (text: string, re: RegExp) => (text.match(re) ?? []).length;
+    const drift = prose.flatMap(({ key, fr, en }) => {
+      const [a, b] = [count(withoutCode(fr), /\bdossiers?\b/gi), count(withoutCode(en), /\bfolders?\b/gi)];
+      return a === b ? [] : [`${key}: dossier ${a} times in French, folder ${b} times in English`];
+    });
+    expect(drift).toEqual([]);
+  });
+
   it('examples: the same number of lines, and every command line untouched', () => {
     const drift: string[] = [];
     for (const { key, fr, en } of code) {
@@ -197,12 +212,20 @@ describe('lessons in English: the same lesson', () => {
   });
 
   it('examples: no French left in the comments and outputs', () => {
-    const left = code.flatMap(({ key, en }) =>
-      en.split('\n').flatMap((line, i) => [
-        ...frenchLeftovers(line, FILE_NAMES).map((hit) => `${key} line ${i + 1}: ${hit}`),
-        ...(FRENCH_WITHOUT_ACCENT.test(line) ? [`${key} line ${i + 1}: ${line}`] : []),
-      ]),
-    );
+    // A command line is what the learner types: the test above keeps it identical
+    // to the French one. A name it handles (fichier.txt) may come back in the output.
+    const left = code.flatMap(({ key, en }) => {
+      const lines = en.split('\n');
+      const typed = new Set(lines.filter(isCommandLine).flatMap((line) => line.split(/[\s/\\]+/)));
+      return lines.flatMap((line, i) => {
+        if (isCommandLine(line)) return [];
+        const rest = line.split(/(\s+)/).filter((word) => !typed.has(word)).join('');
+        return [
+          ...frenchLeftovers(rest, FILE_NAMES).map((hit) => `${key} line ${i + 1}: ${hit}`),
+          ...(FRENCH_WITHOUT_ACCENT.test(rest) ? [`${key} line ${i + 1}: ${line}`] : []),
+        ];
+      });
+    });
     expect(left).toEqual([]);
   });
 
