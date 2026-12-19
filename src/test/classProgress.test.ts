@@ -22,6 +22,26 @@ function row(student: string, name: string, lesson: string | null, at: string | 
 }
 
 describe('summarizeClassProgress', () => {
+  it('counts the lessons the server verified, never more than the completed ones (brique 3)', () => {
+    const summary = summarizeClassProgress(
+      [
+        { ...row('s1', 'Alice', 'nav/pwd', '2026-12-10T10:00:00Z'), verified_at: '2026-12-10T10:00:01Z', verified_env: 'linux' },
+        { ...row('s1', 'Alice', 'nav/ls', '2026-12-12T10:00:00Z'), verified_at: null },
+        { ...row('s1', 'Alice', 'old/gone', '2026-12-12T10:00:00Z'), verified_at: '2026-12-12T10:00:01Z' },
+        row('s2', 'Bob', 'nav/pwd', '2026-12-11T10:00:00Z'),
+      ],
+      MODULES,
+      NOW,
+    );
+    const [alice, bob] = summary.students;
+    expect(alice.completedLessons).toBe(2);
+    expect(alice.verifiedLessons).toBe(1);
+    expect(bob.verifiedLessons).toBe(0);
+    const csv = classProgressToCsv(summary).split('\r\n');
+    expect(csv[0]).toContain('"Dont vérifiées par le serveur"');
+    expect(csv[1]).toMatch(/^"Alice";"[^"]*";"2";"1";"3";/);
+  });
+
   it('counts lessons and modules per student and finds the next lesson', () => {
     const summary = summarizeClassProgress(
       [
@@ -130,7 +150,7 @@ describe('CSV export', () => {
     const lines = csv.slice(1).trimEnd().split('\r\n');
     expect(lines).toHaveLength(2);
     expect(lines[0]).toContain('"Navigation (/2)"');
-    expect(lines[1]).toBe('"Alice";"2026-12-01";"1";"3";"0";"2026-12-13";"Navigation : ls";"1";"0"');
+    expect(lines[1]).toBe('"Alice";"2026-12-01";"1";"0";"3";"0";"2026-12-13";"Navigation : ls";"1";"0"');
   });
 
   it('builds a safe file name', () => {
