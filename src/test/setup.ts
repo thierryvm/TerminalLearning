@@ -1,4 +1,4 @@
-import '@testing-library/jest-dom';
+import '@testing-library/jest-dom/vitest';
 
 // localStorage polyfill for jsdom environments where it is not fully available
 const makeLocalStorage = () => {
