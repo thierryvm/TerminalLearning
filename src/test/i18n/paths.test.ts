@@ -30,7 +30,8 @@ describe('links between languages', () => {
     expect(hasEnglish('/app/teacher')).toBe(false);
     expect(localizePath('/app/teacher/classes/abc', 'en')).toBe('/app/teacher/classes/abc');
     expect(localizePath('/app/settings', 'en')).toBe('/app/settings');
-    expect(otherLanguage('/app/profile')).toBeNull();
+    expect(otherLanguage('/app/settings')).toBeNull();
+    expect(otherLanguage('/app/join')).toBeNull();
   });
 
   it('opens the command reference in English, one address per command', () => {

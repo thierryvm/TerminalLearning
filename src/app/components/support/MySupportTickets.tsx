@@ -20,22 +20,22 @@ import { Badge } from '../ui/badge';
 import { Card } from '../ui/card';
 import { useMySupportTickets } from '@/lib/hooks/useMySupportTickets';
 import type { SupportTicket } from '@/lib/hooks/useSupportTickets';
-import {
-  TICKET_STATUS_BADGE,
-  TICKET_STATUS_LABELS,
-  TICKET_TYPE_LABELS,
-  formatTicketDate,
-} from '@/lib/support/ticketDisplay';
+import { TICKET_STATUS_BADGE } from '@/lib/support/ticketDisplay';
+import { ACCOUNT_COPY, formatTicketDate, localizeAccountError } from '@/app/i18n/account';
+import { useLocale } from '@/app/i18n/locale';
+import { localizePath } from '@/app/i18n/paths';
 
 export function MySupportTickets() {
+  const locale = useLocale();
+  const t = ACCOUNT_COPY[locale].tickets;
   return (
     <RequireAuth
       fallback={
         <main className="flex-1 px-6 py-12 max-w-3xl mx-auto">
           <p className="text-[var(--github-text-secondary)] text-sm font-mono">
-            Vous devez être connecté pour voir vos signalements.{' '}
-            <Link to="/" className="text-emerald-400 hover:text-emerald-300 underline">
-              Retour à l&apos;accueil
+            {t.mustSignIn}{' '}
+            <Link to={localizePath('/', locale)} className="text-emerald-400 hover:text-emerald-300 underline">
+              {t.backHome}
             </Link>
           </p>
         </main>
@@ -48,19 +48,21 @@ export function MySupportTickets() {
 
 function MySupportTicketsContent() {
   const { tickets, loading, error } = useMySupportTickets();
+  const locale = useLocale();
+  const t = ACCOUNT_COPY[locale].tickets;
 
   return (
     <main className="flex-1 w-full px-6 py-10 max-w-3xl mx-auto">
       <Helmet>
-        <title>Mes signalements — Terminal Learning</title>
+        <title>{t.pageTitle}</title>
         {/* Private user page — never index. */}
         <meta name="robots" content="noindex" />
       </Helmet>
 
       <header className="mb-6">
-        <h1 className="text-xl font-semibold text-[var(--github-text-primary)]">Mes signalements</h1>
+        <h1 className="text-xl font-semibold text-[var(--github-text-primary)]">{t.heading}</h1>
         <p className="mt-1 text-sm text-[var(--github-text-secondary)]">
-          Les bugs, suggestions et questions que tu nous as envoyés, et leur statut.
+          {t.intro}
         </p>
       </header>
 
@@ -71,22 +73,22 @@ function MySupportTicketsContent() {
             className="mb-4 px-4 py-3 border-[var(--github-red)]/40 bg-[var(--github-red)]/5"
             role="alert"
           >
-            <p className="text-sm text-[var(--github-red)] font-mono">{error.message}</p>
+            <p className="text-sm text-[var(--github-red)] font-mono">{localizeAccountError(error.message, locale)}</p>
           </Card>
         )}
 
         {loading ? (
-          <p className="text-sm text-[var(--github-text-secondary)] font-mono">Chargement…</p>
+          <p className="text-sm text-[var(--github-text-secondary)] font-mono">{t.loading}</p>
         ) : tickets.length === 0 ? (
           <Card variant="tl-surface" className="px-5 py-10 text-center gap-3">
             <span className="text-emerald-400 mx-auto" aria-hidden="true">
               <Inbox size={28} />
             </span>
             <p className="text-sm text-[var(--github-text-primary)]">
-              Aucun signalement pour l&apos;instant.
+              {t.empty}
             </p>
             <p className="text-xs text-[var(--github-text-secondary)]">
-              Utilise « Aide &amp; feedback » dans le menu pour nous signaler un bug ou une idée.
+              {t.emptyHint}
             </p>
           </Card>
         ) : (
@@ -104,17 +106,19 @@ function MySupportTicketsContent() {
 }
 
 function MyTicketCard({ ticket }: { ticket: SupportTicket }) {
+  const locale = useLocale();
+  const t = ACCOUNT_COPY[locale].tickets;
   return (
     <Card variant="tl-surface" className="px-5 py-4 gap-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2 min-w-0">
-          <Badge variant="pill-muted">{TICKET_TYPE_LABELS[ticket.type]}</Badge>
+          <Badge variant="pill-muted">{t.types[ticket.type]}</Badge>
           <Badge variant={TICKET_STATUS_BADGE[ticket.status]}>
-            {TICKET_STATUS_LABELS[ticket.status]}
+            {t.statuses[ticket.status]}
           </Badge>
         </div>
         <p className="text-xs text-[var(--github-text-secondary)] font-mono shrink-0">
-          {formatTicketDate(ticket.created_at)}
+          {formatTicketDate(ticket.created_at, locale)}
         </p>
       </div>
 
@@ -128,14 +132,14 @@ function MyTicketCard({ ticket }: { ticket: SupportTicket }) {
       {ticket.screenshot_url && (
         <p className="inline-flex items-center gap-1.5 text-xs text-[var(--github-text-secondary)] font-mono">
           <ImageIcon size={13} aria-hidden="true" />
-          Capture jointe
+          {t.attached}
         </p>
       )}
 
       {ticket.status === 'resolved' && ticket.resolved_at && (
         <p className="inline-flex items-center gap-1 text-xs text-emerald-400 font-mono">
           <CheckCircle2 size={12} aria-hidden="true" />
-          {`Résolu le ${formatTicketDate(ticket.resolved_at)}`}
+          {t.resolvedOn(formatTicketDate(ticket.resolved_at, locale))}
         </p>
       )}
     </Card>

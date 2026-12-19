@@ -21,6 +21,9 @@ const ENGLISH_READY: readonly RegExp[] = [
   /^\/app\/learn\/[a-z0-9-]+\/[a-z0-9-]+$/,
   /^\/app\/reference$/,
   /^\/app\/reference\/[a-z0-9-]+$/,
+  // The account pages: the profile and the reports sent to the help form.
+  /^\/app\/profile$/,
+  /^\/app\/support$/,
 ];
 
 const EN_PREFIX = '/en';
