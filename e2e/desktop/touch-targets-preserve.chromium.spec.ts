@@ -71,9 +71,9 @@ test.describe('Touch targets desktop preserve — THI-152 brick 5/9', () => {
     expect(box).not.toBeNull();
     expect(box!.width, 'FAB desktop width — primary action exemption').toBeLessThanOrEqual(60);
     expect(box!.height, 'FAB desktop height — primary action exemption').toBeLessThanOrEqual(60);
-    // Lower bound preserved: the FAB must remain ≥ 56 px (md:h-14)
-    // so a regression that downsizes it back to 48 px is caught.
-    expect(box!.width, 'FAB desktop width must remain ≥ 56 px (md:h-14)').toBeGreaterThanOrEqual(56);
-    expect(box!.height, 'FAB desktop height must remain ≥ 56 px (md:h-14)').toBeGreaterThanOrEqual(56);
+    // Lower bound: the FAB must remain ≥ 48 px (md:h-12, size since 2026-05-31)
+    // so an accidental downsize below the desktop size is caught.
+    expect(box!.width, 'FAB desktop width must remain ≥ 48 px (md:h-12)').toBeGreaterThanOrEqual(48);
+    expect(box!.height, 'FAB desktop height must remain ≥ 48 px (md:h-12)').toBeGreaterThanOrEqual(48);
   });
 });

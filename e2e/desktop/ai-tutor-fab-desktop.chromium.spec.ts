@@ -4,9 +4,10 @@ import { test, expect } from '@playwright/test';
  * THI-152 brick 3/9 — AI tutor FAB desktop sizing regression specs.
  *
  * Desktop counterpart to e2e/mobile/ai-tutor-fab.webkit.spec.ts. The
- * Tailwind class pattern `h-12 w-12 md:h-14 md:w-14` gives:
+ * Tailwind class pattern `h-11 w-11 md:h-12 md:w-12` gives (size reduced
+ * on 2026-05-31 after @thierry's feedback, see AiTutorPanel.tsx):
  *  - mobile (<768px) → 48 px (Material/Apple FAB comfort floor)
- *  - desktop (≥768px) → 56 px (Material/Apple FAB primary standard)
+ *  - desktop (≥768px) → 48 px (Material 3 "default" FAB)
  *
  * These specs run on the two desktop preservation viewports
  * (1280×800, 1920×1080) and assert the upsizing did not break:
@@ -18,7 +19,7 @@ import { test, expect } from '@playwright/test';
  */
 
 test.describe('AI tutor FAB desktop — Chromium preserve (THI-152 brick 3/9)', () => {
-  test('FAB is 56×56 px on desktop (md:h-14)', async ({ page }) => {
+  test('FAB is 48×48 px on desktop (md:h-12)', async ({ page }) => {
     await page.goto('/app');
 
     const fab = page.getByRole('button', { name: /tuteur IA/i });
@@ -26,8 +27,8 @@ test.describe('AI tutor FAB desktop — Chromium preserve (THI-152 brick 3/9)', 
 
     const box = await fab.boundingBox();
     expect(box).not.toBeNull();
-    expect(box!.width, 'FAB desktop width must be 56 px (md:h-14)').toBe(56);
-    expect(box!.height, 'FAB desktop height must be 56 px (md:h-14)').toBe(56);
+    expect(box!.width, 'FAB desktop width must be 48 px (md:h-12)').toBe(48);
+    expect(box!.height, 'FAB desktop height must be 48 px (md:h-12)').toBe(48);
   });
 
   test('FAB still renders emerald background on desktop (PR #194 guard)', async ({ page }) => {
