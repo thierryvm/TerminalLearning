@@ -49,8 +49,8 @@ export function CareerPathDashboardCard() {
 
   return (
     <Card variant="tl-surface" className="mb-8 p-4">
-      <div className="flex items-center gap-2 mb-2">
-        <Compass size={16} className="text-emerald-400" aria-hidden="true" />
+      <div className="flex items-start gap-2 mb-2">
+        <Compass size={16} className="text-emerald-400 shrink-0 mt-1.5" aria-hidden="true" />
         <h2 className="text-[var(--github-text-primary)]">
           {t.yourPath}{' '}
           <Link to={to(`/parcours/${path.slug}`)} className="hover:underline underline-offset-2 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60">
