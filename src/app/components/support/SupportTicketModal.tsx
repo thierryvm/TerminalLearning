@@ -23,17 +23,15 @@ import {
   DESCRIPTION_MAX,
 } from '@/lib/support/submitTicket';
 import type { SupportTicketType } from '@/app/types/database';
+import { useLocale } from '@/app/i18n/locale';
+import { localizeSupportError, SUPPORT_COPY } from '@/app/i18n/support';
 
 interface SupportTicketModalProps {
   userId: string;
   onClose: () => void;
 }
 
-const TYPE_OPTIONS: { value: SupportTicketType; label: string }[] = [
-  { value: 'bug', label: 'Bug' },
-  { value: 'suggestion', label: 'Suggestion' },
-  { value: 'question', label: 'Question' },
-];
+const TYPE_OPTIONS: SupportTicketType[] = ['bug', 'suggestion', 'question'];
 
 // Broad picker on purpose : on iOS/Android `accept="image/*"` opens the full
 // photo library + camera in one tap (a screenshot is a PNG, instantly pickable;
@@ -41,10 +39,11 @@ const TYPE_OPTIONS: { value: SupportTicketType; label: string }[] = [
 // enforced by `handleFileChange` (client) + the bucket `allowed_mime_types`
 // (server) — so a non png/jpg/webp pick is rejected with a clear message.
 const ACCEPT_ATTR = 'image/*';
-const SCREENSHOT_LABEL = 'Capture d’écran (optionnel)';
 
 export function SupportTicketModal({ userId, onClose }: SupportTicketModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
+  const locale = useLocale();
+  const t = SUPPORT_COPY[locale];
   const titleId = useId();
   const descId = useId();
   const descHintId = useId();
@@ -89,13 +88,13 @@ export function SupportTicketModal({ userId, onClose }: SupportTicketModalProps)
       return;
     }
     if (!isAllowedMime(file.type)) {
-      setFileError('Format non supporté. Utilisez PNG, JPG ou WebP.');
+      setFileError(t.badFormat);
       setScreenshot(null);
       e.target.value = '';
       return;
     }
     if (file.size > MAX_SCREENSHOT_BYTES) {
-      setFileError('Image trop lourde (max 5 Mo).');
+      setFileError(t.tooHeavy);
       setScreenshot(null);
       e.target.value = '';
       return;
@@ -111,7 +110,7 @@ export function SupportTicketModal({ userId, onClose }: SupportTicketModalProps)
     const { error: submitError } = await submitTicket({ userId, type, description, screenshot });
     setSubmitting(false);
     if (submitError) {
-      setError(submitError);
+      setError(localizeSupportError(submitError, locale));
       return;
     }
     setDone(true);
@@ -144,7 +143,7 @@ export function SupportTicketModal({ userId, onClose }: SupportTicketModalProps)
               <LifeBuoy size={16} className="text-emerald-400" aria-hidden="true" />
             </div>
             <h2 id={titleId} className="text-sm font-semibold text-[var(--github-text-primary)]">
-              Signaler un problème
+              {t.title}
             </h2>
           </div>
           <Button
@@ -152,7 +151,7 @@ export function SupportTicketModal({ userId, onClose }: SupportTicketModalProps)
             size="tl-icon-sm"
             onClick={onClose}
             disabled={submitting}
-            aria-label="Fermer"
+            aria-label={t.close}
           >
             <X size={16} aria-hidden="true" />
           </Button>
@@ -162,10 +161,10 @@ export function SupportTicketModal({ userId, onClose }: SupportTicketModalProps)
           <div className="px-5 py-8 text-center space-y-3">
             <CheckCircle2 size={44} className="text-emerald-400 mx-auto" aria-hidden="true" />
             <p className="text-sm text-[var(--github-text-primary)]" role="status">
-              Merci ! Ton signalement a bien été envoyé.
+              {t.thanks}
             </p>
             <p className="text-xs text-[var(--github-text-secondary)]">
-              On y jette un œil dès que possible.
+              {t.soon}
             </p>
           </div>
         ) : (
@@ -173,14 +172,14 @@ export function SupportTicketModal({ userId, onClose }: SupportTicketModalProps)
             {/* Type selector */}
             <fieldset>
               <legend className="text-xs font-medium text-[var(--github-text-secondary)] mb-1.5">
-                Type
+                {t.type}
               </legend>
               <div className="flex gap-2">
-                {TYPE_OPTIONS.map((opt) => {
-                  const active = type === opt.value;
+                {TYPE_OPTIONS.map((value) => {
+                  const active = type === value;
                   return (
                     <label
-                      key={opt.value}
+                      key={value}
                       className={`flex-1 cursor-pointer rounded-lg border px-3 py-2 text-center text-sm transition-colors ${
                         active
                           ? 'border-emerald-500/40 bg-emerald-500/10 text-[var(--github-text-primary)]'
@@ -190,12 +189,12 @@ export function SupportTicketModal({ userId, onClose }: SupportTicketModalProps)
                       <input
                         type="radio"
                         name="ticket-type"
-                        value={opt.value}
+                        value={value}
                         checked={active}
-                        onChange={() => setType(opt.value)}
+                        onChange={() => setType(value)}
                         className="sr-only"
                       />
-                      {opt.label}
+                      {t.types[value]}
                     </label>
                   );
                 })}
@@ -208,7 +207,7 @@ export function SupportTicketModal({ userId, onClose }: SupportTicketModalProps)
                 htmlFor={descId}
                 className="block text-xs font-medium text-[var(--github-text-secondary)] mb-1.5"
               >
-                Description
+                {t.description}
               </label>
               {/* text-base (16px) on mobile prevents iOS Safari focus auto-zoom (any
                   input < 16px triggers it), the cause of the THI-342 viewport overflow
@@ -221,12 +220,12 @@ export function SupportTicketModal({ userId, onClose }: SupportTicketModalProps)
                 maxLength={DESCRIPTION_MAX}
                 required
                 aria-describedby={descHintId}
-                placeholder="Que s'est-il passé ? Ce que tu faisais, ce qui n'a pas marché, et ce que tu attendais. Plus c'est précis, plus on peut aider vite."
+                placeholder={t.placeholder}
                 className="w-full rounded-lg border border-[var(--github-border-primary)] bg-[var(--github-bg-secondary)] px-3 py-2 text-base md:text-sm text-[var(--github-text-primary)] placeholder:text-[var(--github-text-secondary)] outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
               />
               <p id={descHintId} className="mt-1 text-xs text-[var(--github-text-secondary)]">
                 {trimmedLength < DESCRIPTION_MIN
-                  ? `Encore ${DESCRIPTION_MIN - trimmedLength} caractère(s) minimum.`
+                  ? t.remaining(DESCRIPTION_MIN - trimmedLength)
                   : `${trimmedLength} / ${DESCRIPTION_MAX}`}
               </p>
             </div>
@@ -237,16 +236,16 @@ export function SupportTicketModal({ userId, onClose }: SupportTicketModalProps)
                   meaningful field name and wins over the wrapper's text content, so
                   there is exactly one label element — no double-activation. */}
               <span className="block text-xs font-medium text-[var(--github-text-secondary)] mb-1.5">
-                {SCREENSHOT_LABEL}
+                {t.screenshot}
               </span>
               <label className="flex items-center gap-2 cursor-pointer rounded-lg border border-dashed border-[var(--github-border-primary)] bg-[var(--github-bg-secondary)] px-3 py-2 text-sm text-[var(--github-text-secondary)] hover:text-[var(--github-text-primary)]">
                 <ImageUp size={16} aria-hidden="true" />
-                <span className="truncate">{screenshot ? screenshot.name : 'Ajouter une image (PNG, JPG, WebP — 5 Mo max)'}</span>
+                <span className="truncate">{screenshot ? screenshot.name : t.addImage}</span>
                 <input
                   id={fileId}
                   type="file"
                   accept={ACCEPT_ATTR}
-                  aria-label={SCREENSHOT_LABEL}
+                  aria-label={t.screenshot}
                   onChange={handleFileChange}
                   className="sr-only"
                 />
@@ -265,8 +264,7 @@ export function SupportTicketModal({ userId, onClose }: SupportTicketModalProps)
             >
               <AlertTriangle size={15} className="mt-px shrink-0 text-amber-400" aria-hidden="true" />
               <span>
-                Ne partage pas d’email perso, mot de passe ou <strong>donnée sensible</strong> dans
-                ce formulaire.
+                {t.privacyBefore}<strong>{t.privacyStrong}</strong>{t.privacyAfter}
               </span>
             </p>
 
@@ -282,7 +280,7 @@ export function SupportTicketModal({ userId, onClose }: SupportTicketModalProps)
 
             <div className="flex justify-end gap-2 pt-1">
               <Button type="button" variant="tl-tab" size="cta-pill-sm" onClick={onClose} disabled={submitting}>
-                Annuler
+                {t.cancel}
               </Button>
               <Button
                 type="submit"
@@ -290,7 +288,7 @@ export function SupportTicketModal({ userId, onClose }: SupportTicketModalProps)
                 size="cta-pill-sm"
                 disabled={!descriptionValid || submitting}
               >
-                {submitting ? 'Envoi…' : 'Envoyer'}
+                {submitting ? t.sending : t.send}
               </Button>
             </div>
           </form>
