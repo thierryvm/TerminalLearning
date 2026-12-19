@@ -266,6 +266,53 @@
     transition: box-shadow 0.6s ease;
   }
 
+  /* ── App: the same light as the landing, quieter (audit UX 19/12/2026) ─── */
+  /* The resume card of the dashboard: a soft light of the chosen system from its
+     top corner and a hairline on its top edge. No pattern. */
+  .tl-resume {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    transition: --env-glow 0.6s ease;
+    background-image:
+      radial-gradient(ellipse 60% 120% at 0% 0%, color-mix(in srgb, var(--env-glow) 12%, transparent), transparent 70%);
+  }
+  .tl-resume::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 1px;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--env-glow) 60%, transparent), transparent 70%);
+    z-index: -1;
+  }
+  .tl-resume-ring {
+    transition: stroke-dashoffset 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* The practice terminal of a lesson: an edge lit by the chosen system, so the
+     colour picked on the landing follows the learner into the app. */
+  .tl-app-terminal {
+    border-color: color-mix(in srgb, var(--env-glow) 28%, var(--github-border-primary));
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.02),
+      0 18px 48px -28px color-mix(in srgb, var(--env-glow) 55%, transparent);
+    transition: --env-glow 0.6s ease, border-color 0.6s ease, box-shadow 0.6s ease;
+  }
+  /* Exercise passed: the edge turns emerald for a moment. */
+  /* !important: the system colour is set inline on the terminal. */
+  .tl-app-terminal-done {
+    --env-glow: #10b981 !important;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .tl-app-terminal-done {
+      animation: tl-terminal-done 1.2s ease-out 1;
+    }
+  }
+  @keyframes tl-terminal-done {
+    0% { box-shadow: 0 0 0 1px rgb(16 185 129 / 0.6), 0 0 0 0 rgb(16 185 129 / 0.35), 0 18px 48px -28px rgb(16 185 129 / 0.55); }
+    100% { box-shadow: 0 0 0 1px rgb(255 255 255 / 0.02), 0 0 0 14px rgb(16 185 129 / 0), 0 18px 48px -28px rgb(16 185 129 / 0.55); }
+  }
+
   /* ── Landing: the sections that matter get their own light ────────────── */
   /* The page carries the colour of the chosen system and lets it melt into the next one. */
   .tl-page {
