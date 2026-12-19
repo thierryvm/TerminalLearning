@@ -24,6 +24,8 @@ const ENGLISH_READY: readonly RegExp[] = [
   // The account pages: the profile and the reports sent to the help form.
   /^\/app\/profile$/,
   /^\/app\/settings$/,
+  // Joining a class: the invitation link keeps its `?code=…` (see localizePath).
+  /^\/app\/join$/,
   /^\/app\/support$/,
 ];
 
@@ -51,8 +53,13 @@ export function hasEnglish(frPath: string): boolean {
  * English twin when it exists, the French page otherwise (never a dead link).
  */
 export function localizePath(frPath: string, locale: Locale): string {
-  if (locale === 'fr' || !hasEnglish(frPath)) return frPath;
-  return frPath === '/' ? EN_PREFIX : `${EN_PREFIX}${frPath}`;
+  if (locale === 'fr') return frPath;
+  // What follows the path (`?code=…`, `#section`) travels with it unchanged.
+  const cut = frPath.search(/[?#]/);
+  const path = cut === -1 ? frPath : frPath.slice(0, cut);
+  const rest = cut === -1 ? '' : frPath.slice(cut);
+  if (!hasEnglish(path)) return frPath;
+  return `${path === '/' ? EN_PREFIX : `${EN_PREFIX}${path}`}${rest}`;
 }
 
 /** The same page in the other language, or null when it is not translated yet. */

@@ -308,7 +308,7 @@ describe('profile page: the same in both languages', () => {
   it('links to the English pages that exist, and to the French ones otherwise', () => {
     classes.state = classesState({ request: { role: 'teacher', note: null, requestedAt: null } });
     const hrefs = (container: HTMLElement) => Array.from(container.querySelectorAll('a')).map((a) => a.getAttribute('href'));
-    expect(hrefs(profile('en').container)).toEqual(['/en/app', '/app/join', '/app/teacher', '/en/app/settings']);
+    expect(hrefs(profile('en').container)).toEqual(['/en/app', '/en/app/join', '/app/teacher', '/en/app/settings']);
     cleanup();
     expect(hrefs(profile('fr').container)).toEqual(['/app', '/app/join', '/app/teacher', '/app/settings']);
   });
@@ -356,11 +356,12 @@ describe('my reports: the same in both languages', () => {
 });
 
 describe('the English account pages are guarded like the French ones', () => {
-  it('have an English address, and the class page does not yet', () => {
+  it('have an English address, and the teacher space does not yet', () => {
     expect(localizePath('/app/profile', 'en')).toBe('/en/app/profile');
     expect(localizePath('/app/support', 'en')).toBe('/en/app/support');
     expect(localizePath('/app/settings', 'en')).toBe('/en/app/settings');
-    expect(localizePath('/app/join', 'en')).toBe('/app/join');
+    expect(localizePath('/app/join', 'en')).toBe('/en/app/join');
+    expect(localizePath('/app/teacher', 'en')).toBe('/app/teacher');
   });
 
   it('are declared under /en/app with the same components as under /app', () => {
@@ -371,7 +372,7 @@ describe('the English account pages are guarded like the French ones', () => {
       expect(english, line).toContain(line);
       expect(french, line).toContain(line);
     }
-    for (const closed of ['AdminPanel', 'InstitutionAdminPanel', 'TeacherDashboard', 'JoinClass']) {
+    for (const closed of ['AdminPanel', 'InstitutionAdminPanel', 'TeacherDashboard']) {
       expect(english, closed).not.toContain(closed);
     }
   });
