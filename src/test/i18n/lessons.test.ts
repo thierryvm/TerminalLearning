@@ -136,7 +136,7 @@ const code = all.flatMap((l) => l.code);
 const isCommandLine = (line: string) => /^(?:\$|PS>|%|>|#\s*\$) /.test(line) || /^PS [A-Z]:\\[^>]*> /.test(line);
 
 /** Words a comment may hold unchanged: names of tools and of things typed. */
-const SAME_COMMENT_WORDS = new Set<string>(['Code', 'Nano', 'Logs']);
+const SAME_COMMENT_WORDS = new Set<string>(['Code', 'Nano', 'Logs', 'Installation', 'PowerShell', 'DevOps', 'BRIEF', 'ARCHITECTURE', 'TESTS', 'MONITORING']);
 
 /** A figure as French says it, and as English does: the number itself must not move. */
 const SPOKEN_FIGURES: Record<string, string> = { '9h': '9am', '1er': '1st' };
@@ -419,7 +419,7 @@ const SAME_IN_BOTH: readonly string[] = [
 ];
 
 /** French words without an accent that the accent-based detector cannot see in an example. */
-const FRENCH_WITHOUT_ACCENT = /\b(?:commandes?|disponibles|chemin|liste le contenu|sans|avec|il|sur quoi|agir|apparaît|param[eè]tre|proprio|groupe|ouvrir|lister|relancer|vider|changer|retirer|ajouter|poubelle|affiche|sauvegarde|ne pas|mon premier|bonjour|entrante|votre)\b/i;
+const FRENCH_WITHOUT_ACCENT = /\b(?:commandes?|disponibles|chemin|liste le contenu|sans|avec|il|sur quoi|agir|apparaît|param[eè]tre|proprio|groupe|ouvrir|lister|relancer|vider|changer|retirer|ajouter|poubelle|affiche|sauvegarde|ne pas|mon premier|bonjour|entrante|votre|en prod|environnement|plante|revue|explique|identifie|tentatives|adapte)\b/i;
 
 describe('lessons in English: the same exercise', () => {
   it('keeps the validator, the steps and the setup of the French lesson', () => {

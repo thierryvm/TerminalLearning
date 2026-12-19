@@ -41,7 +41,8 @@ export const TERMBASE: readonly Term[] = [
   { fr: 'permissions?', en: 'permissions?' },
   // « les droits root », « les droits administrateur »: English says rights there too.
   { fr: 'les droits', en: 'permissions?|rights' },
-  { fr: 'propriétaires?', en: 'owners?|ownership' },
+  // « code source propriétaire » (adjective) is proprietary code, not an owner.
+  { fr: 'propriétaires?', en: 'owners?|ownership|proprietary' },
   { fr: 'privilèges?', en: 'privileges?' },
   { fr: 'mots? de passe', en: 'passwords?' },
   { fr: 'journal|journaux', en: 'logs?' },
