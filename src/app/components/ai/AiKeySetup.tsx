@@ -46,6 +46,7 @@ import {
   PROVIDER_PREFIX_HINT,
   PROVIDER_QUICK_HELP,
 } from '@/lib/ai/providers/meta';
+import { AiKeySteps } from './AiTutorIntro';
 
 export interface AiKeySetupProps {
   provider: Provider;
@@ -152,6 +153,8 @@ export function AiKeySetup({ provider, onSaved, className }: AiKeySetupProps) {
       <p className="rounded-md bg-[var(--github-bg-secondary)] p-2 text-xs text-[var(--github-text-secondary)]">
         {providerHint}
       </p>
+
+      {provider === 'openrouter' && <AiKeySteps open />}
 
       <p>
         Colle ta clé <strong>{PROVIDER_LABELS[provider]}</strong> ci-dessous.

@@ -64,6 +64,9 @@ const CareerPathIndex = lazyWithRetry(() =>
 const CareerPathPage = lazyWithRetry(() =>
   import('./components/paths/CareerPathPage').then(({ CareerPathPage }) => ({ default: CareerPathPage }))
 );
+const NextSteps = lazyWithRetry(() =>
+  import('./components/NextSteps').then(({ NextSteps }) => ({ default: NextSteps }))
+);
 const Changelog = lazyWithRetry(() =>
   import('./components/Changelog').then(({ Changelog }) => ({ default: Changelog }))
 );
@@ -87,6 +90,7 @@ export const router = createBrowserRouter([
       { path: '/story', Component: Story },
       { path: '/parcours', Component: CareerPathIndex },
       { path: '/parcours/:pathSlug', Component: CareerPathPage },
+      { path: '/et-apres', Component: NextSteps },
       // The same pages in English: one entry here and one in i18n/paths.ts per translated page.
       {
         path: '/en',
@@ -95,6 +99,7 @@ export const router = createBrowserRouter([
           { index: true, Component: EnglishLanding },
           { path: 'parcours', Component: CareerPathIndex },
           { path: 'parcours/:pathSlug', Component: CareerPathPage },
+          { path: 'et-apres', Component: NextSteps },
           { path: 'privacy', Component: PrivacyPolicy },
           { path: 'story', Component: Story },
           { path: '*', Component: NotFound },

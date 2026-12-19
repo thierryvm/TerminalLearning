@@ -12,6 +12,7 @@ const ENGLISH_READY: readonly RegExp[] = [
   /^\/$/,
   /^\/parcours$/,
   /^\/parcours\/[a-z0-9-]+$/,
+  /^\/et-apres$/,
   /^\/privacy$/,
   /^\/story$/,
 ];

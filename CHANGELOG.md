@@ -17,6 +17,18 @@
 
 ---
 
+## 🌱 15 décembre 2026 — Des premières minutes plus douces pour le débutant
+
+*UX · retour d'un testeur · FR + EN*
+
+**Le défi :** un testeur s'est mis dans la peau d'un débutant absolu. Trois frictions : à 0 %, la barre latérale affichait sous chaque module verrouillé une longue phrase (« Termine Navigation & Fichiers & Dossiers & … pour débloquer ») ; le Tuteur IA demandait d'emblée une clé API, ce qui ressemble à une épreuve technique pour qui découvre le terminal ; et rien n'accompagnait le passage du simulateur au vrai terminal de son ordinateur.
+
+**La décision :** un module verrouillé dit seulement « 2 modules avant » ; la liste complète est au survol, et un clic ouvre l'aperçu du module, qui explique quoi terminer et propose de tout débloquer. Le Tuteur IA s'ouvre sur « bonus facultatif » avec un bouton « Pas maintenant », et la clé est expliquée en trois étapes (avec un lien direct pour la créer et le coût dit franchement). Nouvelle page [« Et après ? »](https://terminallearning.dev/et-apres) : ouvrir son terminal sous Windows, macOS ou Linux, cinq premières minutes dans un dossier d'essai, ce qui change pour de vrai (pas de corbeille, droits d'administrateur, ne pas coller ce qu'on ne comprend pas) et quatre ressources gratuites pour continuer. Elle est liée depuis le tableau de bord et existe aussi en anglais (`/en/et-apres`).
+
+**L'impact :** trois tests nouveaux (barre latérale, premier écran du tuteur, page « Et après ? » au même squelette en français et en anglais). Le module « Personnaliser son terminal » reste à faire au lot 9.
+
+---
+
 ## 🧹 15 décembre 2026 — Plus de page d'erreur indexée par Google
 
 *SEO · finitions de la vitrine*
