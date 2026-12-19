@@ -74,6 +74,14 @@ export function EnvironmentProvider({ children }: { children: ReactNode }) {
 }
 
 /**
+ * The chosen environment where a provider exists, otherwise null: for pages
+ * that are also rendered at build time without one (career paths).
+ */
+export function useOptionalEnvironment(): SelectedEnvironment | null {
+  return useContext(EnvironmentContext)?.selectedEnv ?? null;
+}
+
+/**
  * @hook useEnvironment
  * @description Returns the active environment and a setter.
  * Must be used inside <EnvironmentProvider>.
