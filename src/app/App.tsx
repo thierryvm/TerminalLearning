@@ -8,6 +8,7 @@ import { useCspNonce } from '../lib/hooks/useCspNonce';
 import { router } from './routes';
 import { AuthProvider } from './context/AuthContext';
 import { ProgressProvider } from './context/ProgressContext';
+import { CareerPathAccountSync } from './lib/careerPathAccountSync';
 import { EnvironmentProvider } from './context/EnvironmentContext';
 import { PageLoader } from './components/PageLoader';
 import { Button } from './components/ui/button';
@@ -37,6 +38,7 @@ export default function App() {
     <HelmetProvider>
     <Sentry.ErrorBoundary fallback={<FallbackUI />}>
       <AuthProvider>
+        <CareerPathAccountSync />
         <EnvironmentProvider>
           <ProgressProvider>
             <StatusBarBackdrop />

@@ -149,6 +149,20 @@ describe('dashboard and menu', () => {
     expect(firstDifference(frenchShape, skeleton(en.container))).toBeNull();
   });
 
+  it('show free access as a visible status with a clear button, in both languages', async () => {
+    for (const locale of ['fr', 'en'] as const) {
+      const t = APP_COPY[locale].dashboard.freeAccess;
+      await drawn(locale, '/app');
+      expect(screen.getByText(t.onTitle)).toBeTruthy();
+      fireEvent.click(screen.getByRole('button', { name: t.onAction }));
+      expect(localStorage.getItem(FREE_ACCESS_KEY)).toBeNull();
+      expect(screen.getByText(t.offTitle)).toBeTruthy();
+      fireEvent.click(screen.getByRole('button', { name: t.offAction }));
+      expect(localStorage.getItem(FREE_ACCESS_KEY)).toBe('1');
+      cleanup();
+    }
+  });
+
   it('show English words only on the English page', async () => {
     const { container } = await drawn('en', '/app', true);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(APP_COPY.en.dashboard.title);

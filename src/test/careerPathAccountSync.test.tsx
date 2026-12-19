@@ -1,0 +1,78 @@
+/**
+ * The followed career path follows the account across devices (report from
+ * Thierry, 19 December 2026: path chosen on one browser, "Choose a path" on
+ * another one while signed in).
+ */
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { act, render } from '@testing-library/react';
+import { CAREER_PATH_KEY, setCareerPath } from '../app/lib/careerPathChoice';
+import { CareerPathAccountSync, accountCareerPath } from '../app/lib/careerPathAccountSync';
+
+type FakeUser = { id: string; user_metadata: Record<string, unknown> };
+let user: FakeUser | null = null;
+const updateUser = vi.hoisted(() => vi.fn(async (_req: { data: Record<string, unknown> }) => ({ error: null })));
+
+vi.mock('../app/context/AuthContext', () => ({ useAuth: () => ({ user }) }));
+vi.mock('../lib/supabase', () => ({ supabase: { auth: { updateUser } } }));
+
+function mount() {
+  return render(<CareerPathAccountSync />);
+}
+
+beforeEach(() => {
+  localStorage.removeItem(CAREER_PATH_KEY);
+  act(() => setCareerPath(null));
+  user = null;
+  updateUser.mockClear();
+});
+
+describe('accountCareerPath', () => {
+  it('reads only a known slug', () => {
+    expect(accountCareerPath({ career_path: 'data' })).toBe('data');
+    expect(accountCareerPath({ career_path: 'astronaute' })).toBeNull();
+    expect(accountCareerPath({ career_path: 42 })).toBeNull();
+    expect(accountCareerPath(undefined)).toBeNull();
+  });
+});
+
+describe('syncing the followed path with the account', () => {
+  it('shows the account path on a device that has none', () => {
+    user = { id: 'u1', user_metadata: { career_path: 'data' } };
+    mount();
+    expect(localStorage.getItem(CAREER_PATH_KEY)).toBe('data');
+    expect(updateUser).not.toHaveBeenCalled();
+  });
+
+  it('copies the device path to an account that has none', async () => {
+    act(() => setCareerPath('data'));
+    user = { id: 'u1', user_metadata: {} };
+    mount();
+    await vi.waitFor(() => expect(updateUser).toHaveBeenCalledWith({ data: { career_path: 'data' } }));
+  });
+
+  it('lets the account win when both differ at sign-in', () => {
+    act(() => setCareerPath('data'));
+    user = { id: 'u1', user_metadata: { career_path: 'admin-systeme-devops' } };
+    mount();
+    expect(localStorage.getItem(CAREER_PATH_KEY)).toBe('admin-systeme-devops');
+    expect(updateUser).not.toHaveBeenCalled();
+  });
+
+  it('saves a later change, including stop following', async () => {
+    user = { id: 'u1', user_metadata: { career_path: 'data' } };
+    mount();
+    act(() => setCareerPath('admin-systeme-devops'));
+    await vi.waitFor(() => expect(updateUser).toHaveBeenLastCalledWith({ data: { career_path: 'admin-systeme-devops' } }));
+    act(() => setCareerPath(null));
+    await vi.waitFor(() => expect(updateUser).toHaveBeenLastCalledWith({ data: { career_path: null } }));
+  });
+
+  it('ignores a tampered account value and does nothing when signed out', () => {
+    user = { id: 'u1', user_metadata: { career_path: '"><script>' } };
+    mount();
+    expect(localStorage.getItem(CAREER_PATH_KEY)).toBeNull();
+    user = null;
+    mount();
+    expect(updateUser).not.toHaveBeenCalled();
+  });
+});
