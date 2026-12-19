@@ -54,7 +54,7 @@ export function NextStepsContent() {
         </Link>
         <div className="flex items-center gap-3">
           <Link
-            to="/app"
+            to={localizePath('/app', locale)}
             className={`inline-flex items-center gap-2 min-h-11 text-sm text-[var(--github-text-secondary)] hover:text-[var(--github-text-primary)] ${linkFocus}`}
           >
             <ArrowLeft size={14} aria-hidden="true" />
@@ -139,7 +139,7 @@ export function NextStepsContent() {
           </ul>
           <div className="mt-8 flex flex-wrap gap-3">
             <Button asChild variant="emerald-soft" size="tl-nav-cta">
-              <Link to="/app">{t.backToApp}</Link>
+              <Link to={localizePath('/app', locale)}>{t.backToApp}</Link>
             </Button>
             <Button asChild variant="nav-link" size="tl-nav-inline" className="px-3 text-emerald-400 hover:text-emerald-300">
               <Link to={localizePath('/parcours', locale)}>

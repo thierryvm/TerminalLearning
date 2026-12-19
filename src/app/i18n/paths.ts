@@ -15,6 +15,9 @@ const ENGLISH_READY: readonly RegExp[] = [
   /^\/et-apres$/,
   /^\/privacy$/,
   /^\/story$/,
+  // The application: the dashboard and the lessons. Its other pages follow.
+  /^\/app$/,
+  /^\/app\/learn\/[a-z0-9-]+\/[a-z0-9-]+$/,
 ];
 
 const EN_PREFIX = '/en';

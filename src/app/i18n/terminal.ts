@@ -1,0 +1,956 @@
+/**
+ * English for what the practice terminal prints in French: the simulator's own
+ * messages (help, man, ai-help, "not simulated here"), the feedback of an
+ * exercise in steps, and the notes of a prepared exercise.
+ *
+ * The engine (data/terminalEngine.ts, data/commands/*.ts) and the exercises
+ * (data/curriculum.ts) keep their French text and are not touched: the
+ * translation is laid over a line when it is displayed, so an exercise is
+ * checked on the same output in every language. What a real tool prints
+ * (git, ls, PowerShell errors) is already English and passes through as is,
+ * and so do the learner's files.
+ *
+ * Each entry is [French, English]. `{0}`, `{1}`… stand for the values the
+ * engine puts in the message, in the order of the French text.
+ * Guarded by src/test/i18n/terminal.test.ts, which reads the engine's source:
+ * a French message added there without an entry here fails the build.
+ */
+
+type Entry = readonly [fr: string, en: string];
+
+const NOT_SIMULATED = 'is not simulated in this practice terminal.';
+
+/** Messages of the shell itself and of the commands it simulates. */
+const ENGINE: Entry[] = [
+  ['(simulateur : la réponse est « n », rien n\'est écrasé)', '(simulator: the answer is "n", nothing is overwritten)'],
+  ['root@{0}:~# (session root simulée — tapez "exit" pour revenir)', 'root@{0}:~# (simulated root session — type "exit" to come back)'],
+  ['E: Aucun paquet indiqué — par exemple : sudo apt install tree', 'E: No package given — for example: sudo apt install tree'],
+  ['(recherche simulée : {0} — sur une vraie machine, apt interroge les dépôts Ubuntu)', '(simulated search: {0} — on a real machine, apt queries the Ubuntu repositories)'],
+  ['tous les paquets', 'all packages'],
+  [
+    'Usage: {0} update | upgrade | install <paquet> | remove <paquet> | search <mot>',
+    'Usage: {0} update | upgrade | install <package> | remove <package> | search <word>',
+  ],
+  ['[Simulation] top interactif non disponible — utilisez q pour quitter en vrai.', '[Simulation] interactive top is not available — on a real system, press q to quit.'],
+  ['(aucun job en arrière-plan dans ce terminal simulé)', '(no background job in this simulated terminal)'],
+  ['{0}: aucun job correspondant (terminal simulé)', '{0}: no such job (simulated terminal)'],
+  ['(tee: la sortie serait copiée vers {0} — simulation sans stdin)', '(tee: the output would be copied to {0} — simulation without stdin)'],
+  ['(aucun job actif dans ce terminal simulé)', '(no active job in this simulated terminal)'],
+  ['trop de scripts imbriqués (limite du simulateur)', 'too many nested scripts (simulator limit)'],
+  ['{0}{1}: script interrompu après {2} lignes exécutées (limite du simulateur)', '{0}{1}: script stopped after {2} lines run (simulator limit)'],
+  ['ssh-keygen -{0} n\'est pas simulé dans ce terminal : essayez-le dans le terminal de votre ordinateur.', 'ssh-keygen -{0} is not simulated in this terminal: try it in the terminal of your computer.'],
+  ['{0}: commande introuvable.', '{0}: command not found.'],
+  ['{0}: commande introuvable. Tapez \'help\' pour la liste des commandes.', '{0}: command not found. Type \'help\' for the list of commands.'],
+  ['Le paramètre -{0} de Compare-Object n\'est pas simulé dans ce terminal d\'entraînement.', `The -{0} parameter of Compare-Object ${NOT_SIMULATED}`],
+  [
+    'Ce terminal d\'entraînement simule Compare-Object sur des fichiers lus par Get-Content, (Get-Content a.txt), ou sur des mots. Les variables et les sous-expressions ne sont pas simulées.',
+    'This practice terminal simulates Compare-Object on files read by Get-Content, (Get-Content a.txt), or on words. Variables and subexpressions are not simulated.',
+  ],
+  ['Les blocs de script { … } de {0} ne sont pas simulés dans ce terminal d\'entraînement.', 'The script blocks { … } of {0} are not simulated in this practice terminal.'],
+  ['{0}: indiquez un fichier, par exemple {1} sortie.txt', '{0}: give a file, for example {1} output.txt'],
+  [
+    '(claude reçoit {0} ligne(s) par le pipe — Claude Code n\'est pas simulé dans ce terminal, essayez-le sur votre machine.)',
+    '(claude receives {0} line(s) through the pipe — Claude Code is not simulated in this terminal, try it on your machine.)',
+  ],
+  ['({0} n\'est pas encore simulé : le texte passe tel quel.)', '({0} is not simulated yet: the text passes through unchanged.)'],
+  ['La variable $env:{0} n\'est pas définie.', 'The variable $env:{0} is not set.'],
+  [
+    'Dans PowerShell, find est find.exe, l\'outil de recherche de texte de Windows. Pour chercher des fichiers : Get-ChildItem -Recurse -Filter *.txt',
+    'In PowerShell, find is find.exe, the Windows text search tool. To look for files: Get-ChildItem -Recurse -Filter *.txt',
+  ],
+  ['{0} n\'est pas disponible sur Windows. Utilisez icacls ou takeown.', '{0} is not available on Windows. Use icacls or takeown.'],
+  [
+    'sudo n\'est pas disponible sur Windows. Utilisez "Exécuter en tant qu\'administrateur" ou Start-Process -Verb RunAs.',
+    'sudo is not available on Windows. Use "Run as administrator" or Start-Process -Verb RunAs.',
+  ],
+  ['Usage: {0} fichier', 'Usage: {0} file'],
+  ['uname: commande non disponible. Utilisez \'Get-ComputerInfo\' sous PowerShell.', 'uname: command not available. Use \'Get-ComputerInfo\' in PowerShell.'],
+  ['help: pas d\'aide disponible pour \'{0}\'', 'help: no help available for \'{0}\''],
+  ['man: quelle commande voulez-vous ?', 'man: which command do you want?'],
+  ['man: pas de page de manuel pour \'{0}\'', 'man: no manual entry for \'{0}\''],
+  ['Aide abrégée du simulateur. Pour des exemples, tapez « Get-Help {0} -Examples ».', 'Short help from the simulator. For examples, type "Get-Help {0} -Examples".'],
+  [
+    'gh (GitHub CLI) n\'est pas simulé dans ce terminal : il agit sur votre compte GitHub. Installez-le sur votre ordinateur (https://cli.github.com), puis connectez-vous avec gh auth login.',
+    'gh (GitHub CLI) is not simulated in this terminal: it acts on your GitHub account. Install it on your computer (https://cli.github.com), then sign in with gh auth login.',
+  ],
+
+  // about, hall-of-fame
+  ['Application interactive d\'apprentissage', 'An interactive app for learning'],
+  ['du terminal pour débutants.', 'the terminal, for beginners.'],
+  ['Licence   : MIT', 'Licence:    MIT'],
+  ['Auteur    : Thierry Vanmeeteren', 'Author:     Thierry Vanmeeteren'],
+  ['GitHub    : github.com/thierryvm/TerminalLearning', 'GitHub:     github.com/thierryvm/TerminalLearning'],
+  ['Live      : terminallearning.dev', 'Live:       terminallearning.dev'],
+  ['Stack     : React 18 · Vite 6 · Tailwind 4', 'Stack:      React 18 · Vite 6 · Tailwind 4'],
+  ['Hall of Fame — Contributeurs', 'Hall of Fame — Contributors'],
+  ['Aucun contributeur pour le moment.', 'No contributors yet.'],
+  ['Star le repo GitHub pour soutenir le projet.', 'Star the GitHub repo to support the project.'],
+
+  // crontab, environment
+  ['# Crontab — tâches planifiées', '# Crontab — scheduled jobs'],
+  ['# Format: minute heure jour mois jour_semaine commande', '# Format: minute hour day month day_of_week command'],
+  ['# Tous les jours de semaine à 9h', '# Every weekday at 9am'],
+  ['# Toutes les 30 minutes', '# Every 30 minutes'],
+  [
+    'crontab: ouverture de l\'éditeur (nano). En mode simulé, utilisez "crontab -l" pour voir les entrées.',
+    'crontab: opening the editor (nano). In simulated mode, use "crontab -l" to see the entries.',
+  ],
+  ['crontab supprimé.', 'crontab removed.'],
+  ['Utilisez $env:VAR = "value" en PowerShell pour définir une variable.', 'Use $env:VAR = "value" in PowerShell to set a variable.'],
+
+  // find, xargs, text tools
+  ['Cette expression de {0} n\'est pas simulée dans ce terminal d\'entraînement.', `This {0} expression ${NOT_SIMULATED}`],
+  [
+    'Le test -newer de find n\'est pas simulé dans ce terminal d\'entraînement : les fichiers n\'y ont pas de date de modification.',
+    'The -newer test of find is not simulated in this practice terminal: files have no modification date here.',
+  ],
+  ['Le test {0} de find n\'est pas simulé dans ce terminal d\'entraînement.', `The {0} test of find ${NOT_SIMULATED}`],
+  ['L\'option -{0} de xargs n\'est pas simulée dans ce terminal d\'entraînement.', `The -{0} option of xargs ${NOT_SIMULATED}`],
+  [
+    'xargs attend du texte tapé au clavier quand il n\'a pas de pipe. Donnez-lui la sortie d\'une autre commande, par exemple find . -name "*.txt" | xargs {0}.',
+    'xargs waits for text typed on the keyboard when it has no pipe. Give it the output of another command, for example find . -name "*.txt" | xargs {0}.',
+  ],
+  ['L\'option {0} de {1} n\'est pas simulée dans ce terminal d\'entraînement.', `The {0} option of {1} ${NOT_SIMULATED}`],
+  [
+    'Sur un vrai système, {0} --help affiche le mode d\'emploi complet de {1}. Ici, la page Référence en donne l\'essentiel, avec des exemples à essayer.',
+    'On a real system, {0} --help prints the full usage of {1}. Here, the Reference page gives the essentials, with examples to try.',
+  ],
+  [
+    'Sur un vrai système, {0} --version affiche sa version et sa licence. Ce terminal d\'entraînement imite GNU {1}.',
+    'On a real system, {0} --version prints its version and licence. This practice terminal imitates GNU {1}.',
+  ],
+  [
+    '{0} attend du texte tapé au clavier quand il n\'a ni fichier ni pipe. Donnez-lui un fichier ({1} fichier.txt) ou la sortie d\'une autre commande (cat fichier.txt | {2}).',
+    '{0} waits for text typed on the keyboard when it has neither a file nor a pipe. Give it a file ({1} file.txt) or the output of another command (cat file.txt | {2}).',
+  ],
+  [
+    'Comparer deux dossiers avec diff n\'est pas simulé dans ce terminal d\'entraînement : comparez les fichiers un par un.',
+    'Comparing two folders with diff is not simulated in this practice terminal: compare the files one by one.',
+  ],
+
+  // network
+  ['ssh: connexion simulée vers {0}', 'ssh: simulated connection to {0}'],
+  ['(Dans un vrai terminal, vous seriez connecté à l\'hôte distant)', '(In a real terminal, you would be connected to the remote host)'],
+  ['{0}\'s password: (simulé)', '{0}\'s password: (simulated)'],
+
+  // processes
+  ['(simulation : les signaux les plus courants ; un vrai système en liste 64)', '(simulation: the most common signals; a real system lists 64)'],
+  ['(simulation : init, le premier processus du système, ignore ce signal)', '(simulation: init, the first process of the system, ignores this signal)'],
+  [
+    '(simulation : ce signal fermerait le terminal dans lequel vous tapez, il est ignoré ici)',
+    '(simulation: this signal would close the terminal you are typing in, it is ignored here)',
+  ],
+  [
+    '(simulation : l\'option {0} de killall n\'est pas simulée. Formes reconnues : killall nom, killall -9 nom, killall -s TERM nom)',
+    '(simulation: the {0} option of killall is not simulated. Recognised forms: killall name, killall -9 name, killall -s TERM name)',
+  ],
+  [
+    '(simulation : arrêter ce processus fermerait le terminal dans lequel vous tapez, il est conservé ici)',
+    '(simulation: stopping this process would close the terminal you are typing in, it is kept here)',
+  ],
+
+  // PowerShell
+  [
+    'Filtrer des objets par leurs propriétés (Name, Length…) avec Where-Object n\'est pas simulé dans ce terminal d\'entraînement. Ici, Where-Object filtre les lignes de texte : Get-Content fichier.txt | Where-Object { $_ -match \'mot\' }.',
+    'Filtering objects by their properties (Name, Length…) with Where-Object is not simulated in this practice terminal. Here, Where-Object filters lines of text: Get-Content file.txt | Where-Object { $_ -match \'word\' }.',
+  ],
+  [
+    'Ce terminal d\'entraînement simule Where-Object sur une seule comparaison : { $_ -match \'motif\' }, -like, -eq, -ne, -gt, -lt, ou { $_.Length -gt 10 }. Les conditions combinées (-and, -or) ne sont pas simulées.',
+    'This practice terminal simulates Where-Object on a single comparison: { $_ -match \'pattern\' }, -like, -eq, -ne, -gt, -lt, or { $_.Length -gt 10 }. Combined conditions (-and, -or) are not simulated.',
+  ],
+  ['Le paramètre -{0} de {1} n\'est pas simulé dans ce terminal d\'entraînement.', `The -{0} parameter of {1} ${NOT_SIMULATED}`],
+  ['Get-Item: indiquez un chemin, par exemple Get-Item documents', 'Get-Item: give a path, for example Get-Item documents'],
+  ['Start-Process: indiquez un programme, par exemple Start-Process notepad', 'Start-Process: give a program, for example Start-Process notepad'],
+  [
+    '(Windows demanderait une confirmation (UAC), puis ouvrirait « {0} » en administrateur dans une nouvelle fenêtre.)',
+    '(Windows would ask for confirmation (UAC), then open "{0}" as administrator in a new window.)',
+  ],
+  ['(« {0} » s\'ouvrirait dans une nouvelle fenêtre.)', '("{0}" would open in a new window.)'],
+  ['Sauvegarde du soir', 'Evening backup'],
+  ['New-Item: -Name ou chemin requis', 'New-Item: -Name or a path is required'],
+  [
+    'PowerShell demande une confirmation avant de supprimer un dossier qui n\'est pas vide. Ce terminal d\'entraînement ne pose pas la question : ajoute -Recurse pour supprimer le dossier et tout son contenu.',
+    'PowerShell asks for confirmation before deleting a folder that is not empty. This practice terminal does not ask the question: add -Recurse to delete the folder and everything in it.',
+  ],
+  ['Stop-Process: -Id ou -Name requis', 'Stop-Process: -Id or -Name is required'],
+  [
+    'Stop-Process: Cannot bind parameter \'Id\'. Cannot convert value "{0}" to type "System.Int32". Pour un nom : Stop-Process -Name {1}',
+    'Stop-Process: Cannot bind parameter \'Id\'. Cannot convert value "{0}" to type "System.Int32". For a name: Stop-Process -Name {1}',
+  ],
+  [
+    'Set-ExecutionPolicy: indiquez une politique, par exemple Set-ExecutionPolicy RemoteSigned',
+    'Set-ExecutionPolicy: give a policy, for example Set-ExecutionPolicy RemoteSigned',
+  ],
+  ['Politique d\'exécution définie sur {0} (portée {1}). Vérifiez avec Get-ExecutionPolicy.', 'Execution policy set to {0} (scope {1}). Check with Get-ExecutionPolicy.'],
+  ['[contenu copié dans le presse-papiers]', '[content copied to the clipboard]'],
+  ['[contenu du presse-papiers]', '[clipboard content]'],
+  ['Ouverture de \'{0}\'…', 'Opening \'{0}\'…'],
+];
+
+/** What `help`, `man` and `Get-Help` print: the simulator's short manual. */
+const HELP: Entry[] = [
+  ['Commandes disponibles — Linux / bash:', 'Available commands — Linux / bash:'],
+  ['Commandes disponibles — macOS / zsh:', 'Available commands — macOS / zsh:'],
+  ['Commandes disponibles — PowerShell / Windows:', 'Available commands — PowerShell / Windows:'],
+  ['Options :', 'Options:'],
+  ['Exemples :', 'Examples:'],
+  ['man [commande]', 'man [command]'],
+  ['help [commande]', 'help [command]'],
+  ['Manuel d\'une commande', 'The manual of a command'],
+  ['Aide sur une commande', 'Help on a command'],
+  ['Informations sur le projet', 'About the project'],
+  ['Liste des contributeurs', 'List of contributors'],
+  ['Définir une variable d\'environnement', 'Set an environment variable'],
+  ['Lister toutes les variables d\'env', 'List all environment variables'],
+  ['Lancer un job en arrière-plan', 'Start a background job'],
+  ['Gérer les jobs PowerShell', 'Manage PowerShell jobs'],
+  ['💡 Dans un vrai terminal Linux, cherche de l\'aide avec :', '💡 In a real Linux terminal, look for help with:'],
+  ['💡 Dans un vrai terminal macOS, cherche de l\'aide avec :', '💡 In a real macOS terminal, look for help with:'],
+  ['💡 Dans un vrai PowerShell, cherche de l\'aide avec :', '💡 In a real PowerShell, look for help with:'],
+  ['man <commande>', 'man <command>'],
+  ['<commande> --help', '<command> --help'],
+  ['whatis <commande>', 'whatis <command>'],
+  ['apropos <mot-clé>', 'apropos <keyword>'],
+  ['Get-Help <commande>', 'Get-Help <command>'],
+  ['<commande> -?', '<command> -?'],
+  ['# manuel complet (q pour quitter)', '# full manual (q to quit)'],
+  ['# aide rapide', '# quick help'],
+  ['# description en une ligne', '# one-line description'],
+  ['# trouver une commande par description', '# find a command by its description'],
+  ['# aide complète (ex: Get-Help Get-ChildItem)', '# full help (e.g. Get-Help Get-ChildItem)'],
+  ['# lister toutes les commandes disponibles', '# list all the available commands'],
+  ['# explorer les propriétés et méthodes d\'un objet', '# explore the properties and methods of an object'],
+
+  // Syntax lines: the words that stand for what the learner types.
+  ['ls [-la] [chemin]', 'ls [-la] [path]'],
+  ['cd [répertoire]', 'cd [directory]'],
+  ['mkdir [-p] nom', 'mkdir [-p] name'],
+  ['touch fichier', 'touch file'],
+  ['cat fichier [fichier2...]', 'cat file [file2...]'],
+  ['echo texte', 'echo text'],
+  ['rm [-r] fichier', 'rm [-r] file'],
+  ['grep [-ni] motif fichier', 'grep [-ni] pattern file'],
+  ['head [-n N] fichier', 'head [-n N] file'],
+  ['tail [-n N] fichier', 'tail [-n N] file'],
+  ['wc [-lwc] fichier', 'wc [-lwc] file'],
+  ['chmod mode fichier', 'chmod mode file'],
+  ['man commande', 'man command'],
+  ['brew install|update|list [paquet]', 'brew install|update|list [package]'],
+  ['winget install|list [paquet]', 'winget install|list [package]'],
+  ['open fichier|dossier|URL', 'open file|folder|URL'],
+  ['chown [user][:group] fichier...', 'chown [user][:group] file...'],
+  ['sudo commande [args...]', 'sudo command [args...]'],
+  ['tee [-a] fichier...', 'tee [-a] file...'],
+  ['export [NOM[=VALEUR]]', 'export [NAME[=VALUE]]'],
+  ['printenv [NOM...]', 'printenv [NAME...]'],
+  ['source fichier  ou  . fichier', 'source file  or  . file'],
+  // This syntax line is longer than its column: `help` prints the description right against it.
+  [
+    'source fichier  ou  . fichierExécute un fichier de configuration dans le shell courant (recharge .bashrc, .zshrc, etc.).',
+    'source file  or  . fileRuns a configuration file in the current shell (reloads .bashrc, .zshrc, etc.).',
+  ],
+  ['SOURCE — source fichier  ou  . fichier', 'SOURCE — source file  or  . file'],
+
+  // Descriptions
+  ['Affiche le chemin absolu du répertoire courant.', 'Prints the absolute path of the current directory.'],
+  ['Liste le contenu d\'un répertoire.', 'Lists the contents of a directory.'],
+  ['Change le répertoire courant. Sans argument, retourne dans ~.', 'Changes the current directory. With no argument, goes back to ~.'],
+  ['Crée un ou plusieurs répertoires.', 'Creates one or more directories.'],
+  ['Crée un fichier vide ou met à jour sa date.', 'Creates an empty file or updates its date.'],
+  ['Affiche le contenu d\'un ou plusieurs fichiers.', 'Prints the contents of one or more files.'],
+  ['Affiche du texte dans le terminal. Supporte la redirection.', 'Prints text in the terminal. Supports redirection.'],
+  ['Supprime un fichier ou un répertoire.', 'Deletes a file or a directory.'],
+  ['Copie un fichier ou répertoire.', 'Copies a file or a directory.'],
+  ['Déplace ou renomme un fichier.', 'Moves or renames a file.'],
+  ['Recherche les lignes correspondant à un motif dans un fichier.', 'Searches a file for the lines that match a pattern.'],
+  ['Affiche les premières lignes d\'un fichier (10 par défaut).', 'Prints the first lines of a file (10 by default).'],
+  ['Affiche les dernières lignes d\'un fichier (10 par défaut).', 'Prints the last lines of a file (10 by default).'],
+  ['Compte les lignes, mots et octets d\'un fichier.', 'Counts the lines, words and bytes of a file.'],
+  ['Change les permissions d\'un fichier ou répertoire.', 'Changes the permissions of a file or a directory.'],
+  ['Affiche le nom de l\'utilisateur courant.', 'Prints the name of the current user.'],
+  ['Liste les processus en cours d\'exécution.', 'Lists the running processes.'],
+  ['Envoie un signal à un processus (par défaut SIGTERM).', 'Sends a signal to a process (SIGTERM by default).'],
+  ['Affiche l\'historique des commandes de la session.', 'Prints the command history of the session.'],
+  ['Efface l\'écran du terminal.', 'Clears the terminal screen.'],
+  ['Affiche l\'aide d\'une commande. Équivalent de "help <commande>".', 'Prints the help of a command. Same as "help <command>".'],
+  ['Gestionnaire de paquets Homebrew (macOS).', 'Homebrew package manager (macOS).'],
+  ['Gestionnaire de paquets Windows (winget).', 'Windows package manager (winget).'],
+  ['Ouvre un fichier, dossier ou URL avec l\'application par défaut (macOS).', 'Opens a file, folder or URL with the default application (macOS).'],
+  ['Change le propriétaire et/ou le groupe d\'un fichier (requiert sudo).', 'Changes the owner and/or the group of a file (requires sudo).'],
+  [
+    'Exécute une commande avec les droits superutilisateur (root). Principe du moindre privilège.',
+    'Runs a command with superuser (root) permissions. Principle of least privilege.',
+  ],
+  [
+    'Affiche les processus en temps réel avec leur consommation CPU/mémoire. q=quitter, k=kill, M=tri mémoire.',
+    'Shows the processes in real time with their CPU/memory usage. q=quit, k=kill, M=sort by memory.',
+  ],
+  [
+    'Lit stdin et écrit simultanément vers stdout et vers un fichier. -a pour ajouter.',
+    'Reads stdin and writes to stdout and to a file at the same time. -a to append.',
+  ],
+  ['Liste les processus lancés en arrière-plan dans le shell courant.', 'Lists the processes started in the background in the current shell.'],
+  ['Définit ou affiche les variables d\'environnement exportées.', 'Sets or prints the exported environment variables.'],
+  ['Affiche toutes les variables d\'environnement.', 'Prints all the environment variables.'],
+  ['Affiche la valeur d\'une ou plusieurs variables d\'environnement.', 'Prints the value of one or more environment variables.'],
+  [
+    'Exécute un fichier de configuration dans le shell courant (recharge .bashrc, .zshrc, etc.).',
+    'Runs a configuration file in the current shell (reloads .bashrc, .zshrc, etc.).',
+  ],
+  ['Gère les tâches planifiées (cron jobs). -l liste, -e édite, -r supprime.', 'Manages scheduled jobs (cron jobs). -l lists, -e edits, -r removes.'],
+  ['Affiche les informations du système (nom, version, architecture).', 'Prints information about the system (name, version, architecture).'],
+  ['Affiche la date et l\'heure courante.', 'Prints the current date and time.'],
+  ['Copie stdin vers / colle depuis le presse-papiers (macOS).', 'Copies stdin to / pastes from the clipboard (macOS).'],
+
+  // Options
+  ['format long (permissions, taille, date)', 'long format (permissions, size, date)'],
+  ['inclure les fichiers cachés', 'include hidden files'],
+  ['répertoire parent', 'parent directory'],
+  ['répertoire home', 'home directory'],
+  ['racine', 'root'],
+  ['crée les répertoires parents si nécessaire', 'creates the parent directories if needed'],
+  ['suppression récursive d\'un répertoire', 'deletes a directory recursively'],
+  ['copie récursive d\'un répertoire', 'copies a directory recursively'],
+  ['afficher les numéros de lignes', 'show line numbers'],
+  ['ignorer la casse', 'ignore case'],
+  ['afficher les N premières lignes', 'show the first N lines'],
+  ['afficher les N dernières lignes', 'show the last N lines'],
+  ['lignes seulement', 'lines only'],
+  ['mots seulement', 'words only'],
+  ['octets seulement', 'bytes only'],
+  ['rwxr-xr-x (exécutable)', 'rwxr-xr-x (executable)'],
+  ['rw-r--r-- (lecture)', 'rw-r--r-- (read)'],
+  ['ajouter l\'exécution', 'add execute'],
+  ['afficher tous les processus avec détails', 'show all processes with details'],
+  ['-i  : ouvrir un shell root interactif', '-i:  open an interactive root shell'],
+  ['-l  : lister les commandes autorisées', '-l:  list the allowed commands'],
+  ['-s  : shell root sans changer de répertoire', '-s:  root shell without changing directory'],
+
+  // Examples: only the notes and the stand-in names change, never the command.
+  ['(alias court)', '(short alias)'],
+  ['ls -G  (couleurs)', 'ls -G  (colours)'],
+  ['gci -Hidden  (fichiers cachés)', 'gci -Hidden  (hidden files)'],
+  ['echo "Bonjour"', 'echo "Hello"'],
+  ['echo "texte" > fichier.txt', 'echo "text" > file.txt'],
+  ['Write-Host "Bonjour"', 'Write-Host "Hello"'],
+  ['Write-Output "texte"', 'Write-Output "text"'],
+  ['rm -r dossier/', 'rm -r folder/'],
+  ['Remove-Item -Recurse dossier', 'Remove-Item -Recurse folder'],
+  ['mv a.txt dossier/', 'mv a.txt folder/'],
+  ['grep "erreur" log.txt', 'grep "error" log.txt'],
+  ['Select-String "erreur" log.txt', 'Select-String "error" log.txt'],
+  ['(Get-Content notes.txt).Count  # lignes', '(Get-Content notes.txt).Count  # lines'],
+  ['# Permissions gérées via ACL sous Windows', '# Permissions are handled by ACLs on Windows'],
+  ['icacls fichier.txt /grant User:F', 'icacls file.txt /grant User:F'],
+  ['cat fichier | tee -a log.txt', 'cat file | tee -a log.txt'],
+  ['npm run dev &  # puis jobs pour voir', 'npm run dev &  # then jobs to see it'],
+  ['echo "texte" | pbcopy', 'echo "text" | pbcopy'],
+
+  // git help
+  ['Commandes essentielles :', 'Essential commands:'],
+  ['Initialiser un nouveau dépôt', 'Initialise a new repository'],
+  ['Cloner un dépôt distant', 'Clone a remote repository'],
+  ['Ajouter des fichiers à l\'index (staging)', 'Add files to the index (staging)'],
+  ['Retirer des fichiers du suivi (et du disque)', 'Remove files from tracking (and from the disk)'],
+  ['Annuler une modification ou un git add', 'Undo a change or a git add'],
+  ['Enregistrer les modifications indexées', 'Record the staged changes'],
+  ['Afficher l\'état du répertoire de travail', 'Show the state of the working directory'],
+  ['Afficher l\'historique des commits', 'Show the commit history'],
+  ['Comparer les modifications', 'Compare changes'],
+  ['Dire quelle règle du .gitignore ignore un fichier', 'Tell which .gitignore rule ignores a file'],
+  ['Lister, créer ou supprimer des branches', 'List, create or delete branches'],
+  ['Changer de branche ou restaurer des fichiers', 'Switch branches or restore files'],
+  ['Changer de branche (commande moderne)', 'Switch branches (modern command)'],
+  ['Fusionner une branche dans la branche active', 'Merge a branch into the current branch'],
+  ['Rejouer des commits sur une autre base (historique linéaire)', 'Replay commits on another base (linear history)'],
+  ['Ré-appliquer un commit précis sur la branche courante', 'Re-apply one specific commit on the current branch'],
+  ['Gérer les dépôts distants', 'Manage remote repositories'],
+  ['Envoyer les commits vers le dépôt distant', 'Send the commits to the remote repository'],
+  ['Récupérer et intégrer les commits distants', 'Fetch and integrate the remote commits'],
+  ['Récupérer sans intégrer (pull sans merge)', 'Fetch without integrating (pull without merge)'],
+  ['Mettre de côté des modifications temporairement', 'Set changes aside temporarily'],
+  ['Créer un tag sur un commit', 'Create a tag on a commit'],
+  ['Afficher un commit en détail', 'Show a commit in detail'],
+  ['Annuler des modifications', 'Undo changes'],
+  ['Configurer git (user.name, user.email…)', 'Configure git (user.name, user.email…)'],
+];
+
+/** What git leaves out, and how the simulator says so. */
+const GIT: Entry[] = [
+  ['{0} n\'est pas simulé dans ce terminal d\'entraînement.', `{0} ${NOT_SIMULATED}`],
+  ['L\'option {0} de git {1} n\'est pas simulée dans ce terminal d\'entraînement.', `The {0} option of git {1} ${NOT_SIMULATED}`],
+  ['Le mode interactif de git add (-p)', 'The interactive mode of git add (-p)'],
+  ['git restore --source sur un fichier en conflit', 'git restore --source on a file in conflict'],
+  ['git log --graph avec --grep ou --author', 'git log --graph with --grep or --author'],
+  ['Le dessin de git log --graph pour un historique qui se sépare en branches', 'The drawing of git log --graph for a history that splits into branches'],
+  ['git diff sur un fichier en conflit (diff combiné)', 'git diff on a file in conflict (combined diff)'],
+  ['La tête détachée (git switch --detach)', 'Detached HEAD (git switch --detach)'],
+  ['git switch - sans branche précédente', 'git switch - with no previous branch'],
+  ['La tête détachée (git checkout sur un commit)', 'Detached HEAD (git checkout on a commit)'],
+  ['La fusion de plusieurs branches à la fois', 'Merging several branches at once'],
+  ['git merge sur une branche sans commit', 'git merge on a branch with no commit'],
+  ['Un conflit pendant git merge --squash', 'A conflict during git merge --squash'],
+  ['git pull --rebase sur des branches divergentes', 'git pull --rebase on diverging branches'],
+  ['git show sur un dossier', 'git show on a folder'],
+  ['git show avec plusieurs commits', 'git show with several commits'],
+  ['git show sur un tag annoté avec des chemins', 'git show on an annotated tag with paths'],
+  ['git show sur une fusion corrigée à la main (diff combiné)', 'git show on a merge fixed by hand (combined diff)'],
+  ['Les options de git cherry-pick', 'Passing options to git cherry-pick'],
+  ['git cherry-pick sur une branche sans commit', 'git cherry-pick on a branch with no commit'],
+  ['Un conflit pendant git cherry-pick', 'A conflict during git cherry-pick'],
+  ['Un cherry-pick qui ne change rien (commit déjà présent)', 'A cherry-pick that changes nothing (commit already there)'],
+  ['Le rebase interactif (git rebase -i, qui ouvre un éditeur)', 'Interactive rebase (git rebase -i, which opens an editor)'],
+  ['git rebase d\'un commit sans branche (HEAD détachée)', 'git rebase of a commit with no branch (detached HEAD)'],
+  ['git rebase sur une branche sans commit', 'git rebase on a branch with no commit'],
+  ['Un conflit pendant git rebase', 'A conflict during git rebase'],
+  ['L\'option {0}{1} de git restore', 'The {0}{1} option of git restore'],
+  ['L\'option {0}{1} de git log', 'The {0}{1} option of git log'],
+  ['L\'option {0}{1} de git push', 'The {0}{1} option of git push'],
+  ['L\'option {0}{1} de git show', 'The {0}{1} option of git show'],
+  ['L\'option {0} de git remote set-url', 'The {0} option of git remote set-url'],
+  ['L\'option {0} de git pull', 'The {0} option of git pull'],
+  ['git remote get-url sans nom', 'git remote get-url with no name'],
+  ['git remote set-url sans nom ni adresse', 'git remote set-url with no name or address'],
+  [
+    'Sans -m, git ouvre un éditeur sur le message proposé (non simulé ici) : ce terminal le garde tel quel, « {0} ».',
+    'Without -m, git opens an editor on the proposed message (not simulated here): this terminal keeps it as it is, "{0}".',
+  ],
+  [
+    'Sans -m, git commit ouvre un éditeur pour écrire le message : il n\'est pas simulé ici. Écrivez git commit -m "votre message".',
+    'Without -m, git commit opens an editor to write the message: it is not simulated here. Write git commit -m "your message".',
+  ],
+  [
+    'Sans -m, git tag -a ouvre un éditeur pour écrire le message : il n\'est pas simulé ici. Écrivez git tag -a v1.0 -m "votre message".',
+    'Without -m, git tag -a opens an editor to write the message: it is not simulated here. Write git tag -a v1.0 -m "your message".',
+  ],
+  ['Une valeur avec des espaces se met entre guillemets : git config {0} "{1}"', 'A value with spaces goes between quotes: git config {0} "{1}"'],
+];
+
+/** `ai-help`: one entry per line of its boxes, which are 48 characters wide. */
+const AI_HELP: Entry[] = [
+  ['ai-help — Guide IA pour développeurs', 'ai-help — AI guide for developers'],
+  ['Commandes disponibles :', 'Available commands:'],
+  ['ai-help capabilities  → Ce que l\'IA sait faire', 'ai-help capabilities  → What AI can do'],
+  ['ai-help limits        → Ce qu\'elle ne sait pas faire', 'ai-help limits        → What it cannot do'],
+  ['ai-help prompts       → Écrire un bon prompt', 'ai-help prompts       → Writing a good prompt'],
+  ['ai-help context       → Prompts avancés avec contexte', 'ai-help context       → Advanced prompts with context'],
+  ['ai-help validate      → Valider la sortie d\'une IA', 'ai-help validate      → Validating AI output'],
+  ['ai-help debug         → Déboguer avec l\'IA', 'ai-help debug         → Debugging with AI'],
+  ['ai-help security      → Ce qu\'il ne faut jamais partager', 'ai-help security      → What you must never share'],
+  ['ai-help careers       → L\'IA par parcours métier', 'ai-help careers       → AI by career path'],
+  ['ai-help senior        → Posture senior avec l\'IA', 'ai-help senior        → The senior stance with AI'],
+  ['ai-help workflow      → Du brief au déploiement', 'ai-help workflow      → From brief to deployment'],
+  ['L\'IA est un outil. Vous êtes le développeur.', 'AI is a tool. You are the developer.'],
+
+  ['Capacités réelles de l\'IA (2026)', 'What AI can really do (2026)'],
+  ['CE QUE L\'IA FAIT BIEN :', 'WHAT AI DOES WELL:'],
+  ['✓ Générer du code à partir d\'une description', '✓ Generate code from a description'],
+  ['✓ Expliquer du code existant ligne par ligne', '✓ Explain existing code line by line'],
+  ['✓ Déboguer une erreur avec contexte fourni', '✓ Debug an error when given context'],
+  ['✓ Écrire des tests unitaires', '✓ Write unit tests'],
+  ['✓ Rédiger de la documentation', '✓ Write documentation'],
+  ['✓ Refactorer du code selon un pattern donné', '✓ Refactor code to a given pattern'],
+  ['✓ Traduire entre langages (Python → TypeScript)', '✓ Translate between languages (Python → TypeScript)'],
+  ['✓ Suggérer des alternatives architecturales', '✓ Suggest architectural alternatives'],
+  ['✓ Expliquer un concept technique en langage simple', '✓ Explain a technical concept in plain words'],
+  ['→ Prochain : ai-help limits', '→ Next: ai-help limits'],
+  ['→ Prochain : ai-help prompts', '→ Next: ai-help prompts'],
+  ['→ Prochain : ai-help context', '→ Next: ai-help context'],
+  ['→ Prochain : ai-help validate', '→ Next: ai-help validate'],
+  ['→ Prochain : ai-help debug', '→ Next: ai-help debug'],
+  ['→ Prochain : ai-help security', '→ Next: ai-help security'],
+  ['→ Prochain : ai-help claude-cli', '→ Next: ai-help claude-cli'],
+  ['→ Prochain : ai-help careers', '→ Next: ai-help careers'],
+  ['→ Prochain : ai-help senior', '→ Next: ai-help senior'],
+  ['→ Prochain : ai-help workflow', '→ Next: ai-help workflow'],
+
+  ['Limites connues — ne pas ignorer', 'Known limits — do not ignore them'],
+  ['CE QUE L\'IA NE SAIT PAS FAIRE :', 'WHAT AI CANNOT DO:'],
+  ['✗ Connaître votre codebase sans le lire', '✗ Know your codebase without reading it'],
+  ['✗ Garantir que le code généré fonctionne', '✗ Guarantee that the generated code works'],
+  ['✗ Rester à jour sur les dernières versions', '✗ Stay up to date with the latest versions'],
+  ['✗ Comprendre le contexte métier implicite', '✗ Understand the implicit business context'],
+  ['✗ Détecter les bugs de concurrence complexes', '✗ Detect complex concurrency bugs'],
+  ['✗ Remplacer une revue de code humaine experte', '✗ Replace an expert human code review'],
+  ['RISQUES COURANTS :', 'COMMON RISKS:'],
+  ['⚠ Hallucinations : API inexistantes, args inventés', '⚠ Hallucinations: APIs that do not exist, made-up args'],
+  ['⚠ Dette technique : code qui fonctionne mais fragile', '⚠ Technical debt: code that works but is fragile'],
+  ['⚠ Dépendances : versions obsolètes ou vulnérables', '⚠ Dependencies: outdated or vulnerable versions'],
+
+  ['Écrire un bon prompt — les bases', 'Writing a good prompt — the basics'],
+  ['RÈGLE N°1 : Soyez spécifique', 'RULE No. 1: Be specific'],
+  ['✗ Mauvais : "Fix my code"', '✗ Bad:  "Fix my code"'],
+  ['✓ Bon    : "TypeError: Cannot read properties of', '✓ Good: "TypeError: Cannot read properties of'],
+  ['undefined (reading \'id\') — ligne 42 de', 'undefined (reading \'id\') — line 42 of'],
+  ['fetchUser(). L\'user peut être null si', 'fetchUser(). The user can be null when'],
+  ['déconnecté. Corrige avec un guard."', 'signed out. Fix it with a guard."'],
+  ['STRUCTURE EFFICACE :', 'A STRUCTURE THAT WORKS:'],
+  ['1. Contexte  : langage, framework, version', '1. Context:    language, framework, version'],
+  ['2. Problème  : erreur exacte ou comportement attendu', '2. Problem:    exact error or expected behaviour'],
+  ['3. Contrainte: ce que vous ne voulez pas changer', '3. Constraint: what you do not want to change'],
+  ['4. Format    : type de réponse souhaité', '4. Format:     the kind of answer you want'],
+
+  ['Prompts avancés — donner du contexte', 'Advanced prompts — giving context'],
+  ['CONTEXTE TECHNIQUE COMPLET :', 'FULL TECHNICAL CONTEXT:'],
+  ['Stack    : "React 18, TypeScript strict, Supabase"', 'Stack:     "React 18, TypeScript strict, Supabase"'],
+  ['Fichier  : "Voici mon composant AuthContext.tsx :"', 'File:      "Here is my AuthContext.tsx component:"'],
+  ['Erreur   : coller le message exact avec stack trace', 'Error:     paste the exact message with stack trace'],
+  ['Objectif : "Je veux que l\'user reste connecté 30j"', 'Goal:      "I want the user to stay signed in 30d"'],
+  ['Interdit : "Ne change pas la signature de useAuth"', 'Off limits: "Do not change the signature of useAuth"'],
+  ['PATTERNS POUR ENSEIGNANTS :', 'PATTERNS FOR TEACHERS:'],
+  ['"Génère 5 exercices progressifs sur la commande ls', '"Generate 5 graded exercises on the ls command'],
+  ['pour des débutants, avec corrigés et erreurs types"', 'for beginners, with answers and typical mistakes"'],
+  ['"Adapte ce cours terminal pour Windows PowerShell"', '"Adapt this terminal course to Windows PowerShell"'],
+
+  ['Valider la sortie — checklist critique', 'Validating the output — critical checklist'],
+  ['AVANT D\'UTILISER DU CODE GÉNÉRÉ PAR L\'IA :', 'BEFORE USING AI-GENERATED CODE:'],
+  ['□ Lisez-le entièrement — jamais de copier-coller aveugle', '□ Read all of it — never copy and paste blindly'],
+  ['□ Comprenez chaque ligne : si non, demandez l\'explication', '□ Understand every line: if not, ask for an explanation'],
+  ['□ Testez dans un environnement isolé d\'abord', '□ Test in an isolated environment first'],
+  ['□ Vérifiez les dépendances : version, licence, sécurité', '□ Check the dependencies: version, licence, security'],
+  ['□ Cherchez les hallucinations : fonctions qui n\'existent pas', '□ Look for hallucinations: functions that do not exist'],
+  ['□ Lancez vos tests unitaires — l\'IA peut casser l\'existant', '□ Run your unit tests — AI can break what exists'],
+  ['□ Vérifiez les edge cases que l\'IA a peut-être ignorés', '□ Check the edge cases AI may have ignored'],
+  ['RÈGLE D\'OR :', 'GOLDEN RULE:'],
+  ['Vous êtes responsable du code que vous signez,', 'You are responsible for the code you sign,'],
+  ['que l\'IA l\'ait écrit ou non.', 'whether AI wrote it or not.'],
+
+  ['Déboguer avec l\'IA — workflow pratique', 'Debugging with AI — a practical workflow'],
+  ['WORKFLOW DE DEBUG ASSISTÉ :', 'ASSISTED DEBUGGING WORKFLOW:'],
+  ['1. Isolez : reproduisez le bug dans le plus petit', '1. Isolate: reproduce the bug in the smallest'],
+  ['contexte possible (minimal reproducible example)', 'possible context (minimal reproducible example)'],
+  ['2. Collez : message d\'erreur + stack trace complète', '2. Paste: error message + full stack trace'],
+  ['+ le code concerné (pas tout le projet)', '+ the code involved (not the whole project)'],
+  ['3. Décrivez : comportement attendu vs observé', '3. Describe: expected vs observed behaviour'],
+  ['+ ce que vous avez déjà essayé', '+ what you have already tried'],
+  ['4. Itérez : si la 1ère réponse ne résout pas,', '4. Iterate: if the 1st answer does not solve it,'],
+  ['précisez — ne recommencez pas de zéro', 'be more specific — do not start from scratch'],
+  ['5. Comprenez : demandez "pourquoi ce bug existe"', '5. Understand: ask "why does this bug exist"'],
+  ['pas juste le correctif', 'not just for the fix'],
+
+  ['Sécurité & IA — règles absolues', 'Security & AI — absolute rules'],
+  ['NE JAMAIS ENVOYER À UNE IA :', 'NEVER SEND TO AN AI:'],
+  ['✗ Clés API, tokens, mots de passe', '✗ API keys, tokens, passwords'],
+  ['✗ Variables d\'environnement (.env)', '✗ Environment variables (.env)'],
+  ['✗ Données personnelles de clients (RGPD)', '✗ Personal data of customers (GDPR)'],
+  ['✗ Code source propriétaire confidentiel', '✗ Confidential proprietary source code'],
+  ['✗ Données de production (logs, DB exports)', '✗ Production data (logs, DB exports)'],
+  ['✗ Contrats, informations légales internes', '✗ Contracts, internal legal information'],
+  ['BONNE PRATIQUE : anonymisez avant de coller', 'GOOD PRACTICE: anonymise before pasting'],
+  ['Les IA cloud peuvent logger vos échanges.', 'Cloud AIs may log your conversations.'],
+  ['En cas de doute → IA locale (Ollama, LM Studio)', 'When in doubt → local AI (Ollama, LM Studio)'],
+
+  ['Claude Code CLI — l\'IA dans le terminal', 'Claude Code CLI — AI in the terminal'],
+  ['CLAUDE CODE = IA agentique dans votre terminal', 'CLAUDE CODE = agentic AI in your terminal'],
+  ['# Démarrer une session interactive', '# Start an interactive session'],
+  ['# Poser une question directe', '# Ask a direct question'],
+  ['claude "Explique ce que fait ce fichier"', 'claude "Explain what this file does"'],
+  ['# Mode non-interactif (scripts, CI)', '# Non-interactive mode (scripts, CI)'],
+  ['claude --print "Génère un README pour ce projet"', 'claude --print "Generate a README for this project"'],
+  ['# Lire un fichier et l\'analyser', '# Read a file and analyse it'],
+  ['claude "Trouve les bugs dans src/auth.ts"', 'claude "Find the bugs in src/auth.ts"'],
+  ['WORKFLOW TERMINAL-FIRST :', 'TERMINAL-FIRST WORKFLOW:'],
+  ['grep + claude = debug ultra-rapide', 'grep + claude = very fast debugging'],
+  ['git diff | claude = revue de code automatique', 'git diff | claude = automatic code review'],
+  ['cat error.log | claude = analyse d\'erreur', 'cat error.log | claude = error analysis'],
+
+  ['L\'IA par parcours métier', 'AI by career path'],
+  ['DÉVELOPPEUR·SE :', 'DEVELOPER:'],
+  ['→ Revue de diff, tests générés puis relus', '→ Diff review, tests generated then reviewed'],
+  ['→ Expliquer une erreur avant de la corriger', '→ Explain an error before fixing it'],
+  ['ADMIN SYSTÈME ET DEVOPS :', 'SYSADMIN AND DEVOPS:'],
+  ['→ Lire des logs, rédiger un runbook', '→ Read logs, write a runbook'],
+  ['→ Scripts de maintenance relus ligne à ligne', '→ Maintenance scripts reviewed line by line'],
+  ['DATA ET SCIENCES :', 'DATA AND SCIENCE:'],
+  ['→ Nettoyer un CSV, écrire une requête', '→ Clean a CSV, write a query'],
+  ['→ Vérifier les chiffres sur un échantillon', '→ Check the figures on a sample'],
+  ['CYBERSÉCURITÉ (DÉFENSIVE) :', 'CYBERSECURITY (DEFENSIVE):'],
+  ['→ Expliquer une alerte, durcir une config', '→ Explain an alert, harden a config'],
+  ['→ Masquer les données sensibles des logs', '→ Mask sensitive data in logs'],
+  ['SUPPORT INFORMATIQUE :', 'IT SUPPORT:'],
+  ['→ Diagnostic guidé, procédure pour l\'usager', '→ Guided diagnosis, procedure for the user'],
+  ['→ Tester la commande avant de la transmettre', '→ Test the command before passing it on'],
+  ['CRÉATIFS ET BUREAUTIQUE :', 'CREATIVES AND OFFICE WORK:'],
+  ['→ Renommer ou convertir des fichiers en lot', '→ Rename or convert files in bulk'],
+  ['→ Essayer sur une copie, jamais l\'original', '→ Try on a copy, never the original'],
+  ['ENSEIGNANTS ET ÉTUDIANTS :', 'TEACHERS AND STUDENTS:'],
+  ['→ Exercices progressifs avec corrigés', '→ Graded exercises with answers'],
+  ['→ Demander le pourquoi, pas la solution', '→ Ask for the why, not the solution'],
+  ['Ton parcours complet : page /parcours', 'Your full path: the /en/parcours page'],
+
+  ['Posture senior — l\'IA comme amplificateur', 'The senior stance — AI as an amplifier'],
+  ['JUNIOR AVEC IA ≠ SENIOR :', 'JUNIOR WITH AI ≠ SENIOR:'],
+  ['Un junior avec IA produit plus vite du code qu\'il', 'A junior with AI produces code faster than they'],
+  ['ne comprend pas. La dette technique s\'accumule.', 'understand it. Technical debt piles up.'],
+  ['Un senior avec IA produit 5–10× plus, en gardant', 'A senior with AI produces 5–10× more, and keeps'],
+  ['la maîtrise architecturale et la qualité.', 'control of the architecture and the quality.'],
+  ['CE QUE L\'IA N\'APPREND PAS À VOTRE PLACE :', 'WHAT AI DOES NOT LEARN FOR YOU:'],
+  ['✗ Comprendre les trade-offs d\'architecture', '✗ Understanding architecture trade-offs'],
+  ['✗ Lire et déboguer un codebase inconnu', '✗ Reading and debugging an unknown codebase'],
+  ['✗ Anticiper les problèmes de scalabilité', '✗ Anticipating scalability problems'],
+  ['✗ Communiquer et documenter pour une équipe', '✗ Communicating and documenting for a team'],
+  ['✗ Prendre des décisions sous contrainte', '✗ Making decisions under constraints'],
+  ['L\'IA amplifie ce que vous savez déjà.', 'AI amplifies what you already know.'],
+  ['Apprenez les bases — l\'IA fera le reste.', 'Learn the basics — AI will do the rest.'],
+
+  ['Workflow complet — du brief au déploiement', 'Full workflow — from brief to deployment'],
+  ['CYCLE COMPLET AVEC IA :', 'FULL CYCLE WITH AI:'],
+  ['1. BRIEF     → IA aide à clarifier les specs', '1. BRIEF     → AI helps clarify the specs'],
+  ['"Quelles questions poser au client ?"', '"Which questions to ask the client?"'],
+  ['2. ARCHI     → IA propose des structures', '2. ARCHI     → AI proposes structures'],
+  ['vous validez et adaptez', 'you validate and adapt'],
+  ['3. CODE      → IA génère, vous relisez et testez', '3. CODE      → AI generates, you review and test'],
+  ['jamais de copier-coller aveugle', 'never copy and paste blindly'],
+  ['revue automatique avant PR', 'automatic review before the PR'],
+  ['5. TESTS     → IA génère les cas de test', '5. TESTS     → AI generates the test cases'],
+  ['vous ajoutez les edge cases', 'you add the edge cases'],
+  ['6. DEPLOY    → IA explique les erreurs CI/CD', '6. DEPLOY    → AI explains the CI/CD errors'],
+  ['vous corrigez et comprenez', 'you fix and understand'],
+  ['Félicitations — Module 11 terminé. 🎓', 'Congratulations — Module 11 complete. 🎓'],
+  ['Vous êtes un développeur augmenté.', 'You are an augmented developer.'],
+];
+
+/** What the terminal says while an exercise in steps goes on, and the notes of a prepared exercise. */
+const EXERCISE: Entry[] = [
+  ['Étape {0}/{1} : {2}', 'Step {0}/{1}: {2}'],
+  ['✓ Exercice réussi ! {0}', '✓ Exercise passed! {0}'],
+  ['✓ Étape {0}/{1} réussie.', '✓ Step {0}/{1} passed.'],
+  ['✓ Étapes {0} à {1} sur {2} réussies.', '✓ Steps {0} to {1} of {2} passed.'],
+
+  ['Dépôt Git prêt dans ~/projets (initialisé, aucun commit ; un .gitignore protège déjà .env).', 'Git repository ready in ~/projets (initialised, no commit; a .gitignore already protects .env).'],
+  ['Dépôt Git prêt dans ~/projets (branche main, 1 commit).', 'Git repository ready in ~/projets (main branch, 1 commit).'],
+  ['Dépôt Git prêt dans ~/projets (1 commit, puis une ligne de README.md modifiée).', 'Git repository ready in ~/projets (1 commit, then one line of README.md changed).'],
+  ['Dépôt Git prêt dans ~/projets (vous êtes sur main ; la branche {0} a un commit d\'avance).', 'Git repository ready in ~/projets (you are on main; the {0} branch is one commit ahead).'],
+  [
+    'Dépôt Git prêt dans ~/projets (vous êtes sur main ; main et {0} ont chacune changé le titre de index.html).',
+    'Git repository ready in ~/projets (you are on main; main and {0} have each changed the title of index.html).',
+  ],
+  ['Dépôt Git prêt dans ~/projets (main envoyée sur GitHub et suivie).', 'Git repository ready in ~/projets (main pushed to GitHub and tracked).'],
+  [
+    'Dépôt Git prêt dans ~/projets (main envoyée sur GitHub et suivie ; depuis, une collègue a poussé un commit).',
+    'Git repository ready in ~/projets (main pushed to GitHub and tracked; since then, a colleague has pushed a commit).',
+  ],
+  [
+    'Dépôt Git prêt dans ~/projets (main envoyée sur GitHub et suivie ; un workflow ci.yml attend à la racine, pas encore suivi).',
+    'Git repository ready in ~/projets (main pushed to GitHub and tracked; a ci.yml workflow waits at the root, not tracked yet).',
+  ],
+  ['Votre profil PowerShell ($PROFILE) existe déjà.', 'Your PowerShell profile ($PROFILE) already exists.'],
+  ['Un dossier ~/.ssh (simulé) contient une paire de clés.', 'A ~/.ssh folder (simulated) contains a key pair.'],
+  [
+    'Un dossier ~/.ssh (simulé) contient une paire de clés. La clé privée y est lisible par tout le monde.',
+    'A ~/.ssh folder (simulated) contains a key pair. Its private key can be read by everyone.',
+  ],
+  ['Le fichier documents/rapport.txt appartient à root.', 'The file documents/rapport.txt belongs to root.'],
+];
+
+/**
+ * Warnings and restarts of the exercises in steps (`warn` and `restart` in
+ * data/curriculum.ts). « Réinitialiser » is the button above the terminal:
+ * its English name comes from APP_COPY.en.lesson.reset ("Reset").
+ */
+const STEP_FEEDBACK: Entry[] = [
+  [
+    'Le fichier `documents/rapport.txt` n\'existe plus à cet endroit. Cliquez sur « Réinitialiser » pour retrouver le dossier de départ.',
+    'The file `documents/rapport.txt` is no longer there. Click "Reset" to get the starting folder back.',
+  ],
+  [
+    'ci.yml n\'est plus à la racine ni dans .github/workflows/ (renommé ou supprimé). Cliquez sur « Réinitialiser » pour recommencer.',
+    'ci.yml is no longer at the root or in .github/workflows/ (renamed or deleted). Click "Reset" to start again.',
+  ],
+  [
+    'Ce `rapport.txt` est un nouveau fichier vide : le rapport d\'origine a été supprimé. Cliquez sur « Réinitialiser », puis reprenez le fichier avec `sudo chown`.',
+    'This `rapport.txt` is a new, empty file: the original report was deleted. Click "Reset", then take the file back with `sudo chown`.',
+  ],
+  [
+    'Refusé : seul root peut changer le propriétaire d\'un fichier. Relancez la commande avec `sudo` devant.',
+    'Refused: only root can change the owner of a file. Run the command again with `sudo` in front.',
+  ],
+  [
+    'La commande a échoué : vérifiez le nom du compte (`user`) et le chemin `documents/rapport.txt`.',
+    'The command failed: check the account name (`user`) and the path `documents/rapport.txt`.',
+  ],
+  [
+    'Le fichier appartient maintenant à `{0}`, pas à vous. Reprenez-le avec `sudo chown user documents/rapport.txt`.',
+    'The file now belongs to `{0}`, not to you. Take it back with `sudo chown user documents/rapport.txt`.',
+  ],
+  [
+    'Le propriétaire de `documents/rapport.txt` est toujours `root` : la cible est ce fichier, et le nouveau propriétaire `user`.',
+    'The owner of `documents/rapport.txt` is still `root`: the target is this file, and the new owner is `user`.',
+  ],
+  [
+    'La clé `~/.ssh/id_ed25519` n\'existe plus à cet endroit. Cliquez sur « Réinitialiser » pour retrouver le dossier de départ.',
+    'The key `~/.ssh/id_ed25519` is no longer there. Click "Reset" to get the starting folder back.',
+  ],
+  ['La commande a échoué : vérifiez le chemin de la clé, `~/.ssh/id_ed25519`.', 'The command failed: check the path of the key, `~/.ssh/id_ed25519`.'],
+  [
+    'Vous ne pouvez plus lire votre propre clé. Rendez-vous la lecture et l\'écriture avec `chmod 600 ~/.ssh/id_ed25519`.',
+    'You can no longer read your own key. Give yourself read and write back with `chmod 600 ~/.ssh/id_ed25519`.',
+  ],
+  [
+    'Une clé n\'est pas un programme : retirez le droit d\'exécution avec `chmod 600 ~/.ssh/id_ed25519`.',
+    'A key is not a program: remove the execute permission with `chmod 600 ~/.ssh/id_ed25519`.',
+  ],
+  [
+    'La clé privée reste accessible à d\'autres que vous : seul le propriétaire doit garder des droits (`chmod 600 ~/.ssh/id_ed25519`).',
+    'The private key can still be accessed by people other than you: only the owner should keep any permissions (`chmod 600 ~/.ssh/id_ed25519`).',
+  ],
+  [
+    'Vous visez bien `node`, mais il tourne toujours : cette forme ne l\'arrête pas. Tapez simplement {0}.',
+    'You are targeting `node` all right, but it is still running: this form does not stop it. Simply type {0}.',
+  ],
+  [
+    'Ce n\'est pas le processus `node`. Relisez la liste : arrêter le mauvais processus peut fermer votre terminal.',
+    'This is not the `node` process. Read the list again: stopping the wrong process can close your terminal.',
+  ],
+  [
+    'Cette commande n\'a produit aucune erreur : `erreurs.txt` est vide. Demandez un fichier qui n\'existe pas.',
+    'This command produced no error: `erreurs.txt` is empty. Ask for a file that does not exist.',
+  ],
+  [
+    'git init vient de créer un dépôt dans votre dossier personnel lui-même : Git suivrait tout ce qu\'il contient. Cliquez sur « Réinitialiser », puis créez d\'abord le dossier du projet.',
+    'git init has just created a repository in your home folder itself: Git would track everything in it. Click "Reset", then create the project folder first.',
+  ],
+  [
+    'git init vient de créer un dépôt dans votre dossier personnel lui-même : Git suivrait tout ce qu\'il contient. Cliquez sur « Réinitialiser » et entrez d\'abord dans mon-projet.',
+    'git init has just created a repository in your home folder itself: Git would track everything in it. Click "Reset" and go into mon-projet first.',
+  ],
+  [
+    'La modification est déjà commitée : git diff n\'a plus rien à montrer. git show affiche le diff du dernier commit.',
+    'The change is already committed: git diff has nothing left to show. git show prints the diff of the last commit.',
+  ],
+  [
+    'README.md est déjà préparé : git diff n\'affiche plus rien. git diff --staged montre le changement.',
+    'README.md is already staged: git diff no longer prints anything. git diff --staged shows the change.',
+  ],
+  [
+    'La modification de README.md a été annulée : il n\'y a plus rien à comparer. Cliquez sur « Réinitialiser » pour la retrouver.',
+    'The change to README.md was undone: there is nothing left to compare. Click "Reset" to get it back.',
+  ],
+  [
+    'feature.txt vient d\'être commité sur main, avant la création de la branche. Cliquez sur « Réinitialiser » pour recommencer.',
+    'feature.txt has just been committed on main, before the branch was created. Click "Reset" to start again.',
+  ],
+  [
+    'Ce commit est parti sur main, pas sur la branche : main contient maintenant feature.txt. Cliquez sur « Réinitialiser » pour recommencer.',
+    'This commit went onto main, not onto the branch: main now contains feature.txt. Click "Reset" to start again.',
+  ],
+  [
+    'feature.txt est préparé mais pas encore commité, et vous êtes sur main. Revenez avec git switch feature/ma-feature (Git emporte le fichier préparé avec vous), puis commitez-le.',
+    'feature.txt is staged but not committed yet, and you are on main. Go back with git switch feature/ma-feature (Git takes the staged file along with you), then commit it.',
+  ],
+  [
+    'La branche feature/ma-feature n\'existe plus (supprimée avec -D, ou renommée) et son travail n\'a pas été fusionné. C\'est pour éviter cela que git branch -d refuse. Cliquez sur « Réinitialiser » pour recommencer.',
+    'The branch feature/ma-feature no longer exists (deleted with -D, or renamed) and its work was not merged. This is what git branch -d refuses in order to prevent. Click "Reset" to start again.',
+  ],
+  [
+    'Ce remote s\'appelle {0}, pas origin. Renommez-le avec git remote rename {1} origin',
+    'This remote is called {0}, not origin. Rename it with git remote rename {1} origin',
+  ],
+  [
+    'Le remote origin n\'existe plus (supprimé ou renommé). On reprend à l\'étape 1.',
+    'The remote origin no longer exists (deleted or renamed). Back to step 1.',
+  ],
+  [
+    'Vous avez committé avant de récupérer le commit de la collègue : les deux historiques ont divergé. Fusionnez-les avec git pull --no-rebase --no-edit (un commit de fusion).',
+    'You committed before getting your colleague\'s commit: the two histories have diverged. Merge them with git pull --no-rebase --no-edit (a merge commit).',
+  ],
+  [
+    'GitHub refuse votre push : il contient le commit de la collègue, que vous n\'avez pas encore. Récupérez-le d\'abord avec git pull.',
+    'GitHub rejects your push: it holds your colleague\'s commit, which you do not have yet. Get it first with git pull.',
+  ],
+  [
+    'contact.html vient d\'être commité sur main, avant la création de la branche. Cliquez sur « Réinitialiser » pour recommencer.',
+    'contact.html has just been committed on main, before the branch was created. Click "Reset" to start again.',
+  ],
+  [
+    'Ce commit est parti sur main, pas sur la branche. Cliquez sur « Réinitialiser » pour recommencer.',
+    'This commit went onto main, not onto the branch. Click "Reset" to start again.',
+  ],
+  [
+    'contact.html est préparé, mais vous êtes revenu sur main. Revenez avec git switch {0} (Git emporte le fichier préparé avec vous), puis commitez.',
+    'contact.html is staged, but you went back to main. Go back with git switch {0} (Git takes the staged file along with you), then commit.',
+  ],
+  [
+    'La branche est sur GitHub, mais votre copie ne la suit pas : sans -u, git push et git pull ne savent pas où aller. Tapez git push -u origin {0}',
+    'The branch is on GitHub, but your copy does not track it: without -u, git push and git pull do not know where to go. Type git push -u origin {0}',
+  ],
+  [
+    'Git a avancé main sans commit de fusion (« Fast-forward ») : il n\'y a plus rien à fusionner. Cliquez sur « Réinitialiser » pour recommencer avec --no-ff.',
+    'Git moved main forward without a merge commit ("Fast-forward"): there is nothing left to merge. Click "Reset" to start again with --no-ff.',
+  ],
+  [
+    'La branche feature/ma-feature n\'existe plus (supprimée avec -D, ou renommée) et son travail n\'a pas été fusionné. Cliquez sur « Réinitialiser » pour recommencer.',
+    'The branch feature/ma-feature no longer exists (deleted with -D, or renamed) and its work was not merged. Click "Reset" to start again.',
+  ],
+  [
+    'Ce commit vient de --squash : main a le travail de la branche, mais pas de commit de fusion. git merge --no-ff --no-edit feature/ma-feature en crée un quand même, ou cliquez sur « Réinitialiser » pour repartir proprement.',
+    'This commit comes from --squash: main has the work of the branch, but no merge commit. git merge --no-ff --no-edit feature/ma-feature creates one all the same, or click "Reset" for a clean start.',
+  ],
+  [
+    '--squash a préparé le travail de la branche sans fusionner, et Git refuse maintenant de fusionner par-dessus. Cliquez sur « Réinitialiser » pour recommencer avec --no-ff.',
+    '--squash staged the work of the branch without merging, and Git now refuses to merge on top of it. Click "Reset" to start again with --no-ff.',
+  ],
+  [
+    'La fusion a été annulée : main n\'a plus le travail de la branche. On reprend à l\'étape 1.',
+    'The merge was undone: main no longer has the work of the branch. Back to step 1.',
+  ],
+  [
+    'index.html contient encore les marqueurs <<<<<<< : Git a accepté le git add sans rien dire, et le prochain commit enregistrerait le conflit tel quel. Reprenez la version de la branche avec git checkout feature/nouvelle-feature -- index.html',
+    'index.html still contains the <<<<<<< markers: Git accepted the git add without a word, and the next commit would record the conflict as it is. Take the version of the branch with git checkout feature/nouvelle-feature -- index.html',
+  ],
+  [
+    'La fusion a été annulée (git merge --abort) : tout est revenu comme avant. On reprend à l\'étape 1.',
+    'The merge was aborted (git merge --abort): everything is back as it was. Back to step 1.',
+  ],
+  [
+    'Ce commit de fusion a enregistré index.html avec ses marqueurs de conflit. En vrai, on corrigerait le fichier dans un nouveau commit ; ici, cliquez sur « Réinitialiser » pour recommencer proprement.',
+    'This merge commit recorded index.html with its conflict markers. In real life, you would fix the file in a new commit; here, click "Reset" for a clean start.',
+  ],
+];
+
+export const TERMINAL_EN: readonly Entry[] = [...ENGINE, ...HELP, ...GIT, ...AI_HELP, ...EXERCISE, ...STEP_FEEDBACK];
+
+const PLACEHOLDER = /\{(\d+)\}/g;
+const HAS_PLACEHOLDER = /\{\d+\}/;
+const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+interface Template {
+  pattern: RegExp;
+  en: string;
+  /** Length of the fixed French text: the most specific template is tried first. */
+  weight: number;
+}
+
+const STATIC = new Map<string, string>();
+const TEMPLATES: Template[] = [];
+for (const [fr, en] of TERMINAL_EN) {
+  if (!HAS_PLACEHOLDER.test(fr)) {
+    STATIC.set(fr, en);
+    continue;
+  }
+  const parts = fr.split(PLACEHOLDER);
+  // split() with a capturing group: fixed text at even indexes, placeholder numbers at odd ones.
+  const source = parts.map((part, i) => (i % 2 === 0 ? escapeRegExp(part) : '(.*?)')).join('');
+  const weight = parts.reduce((n, part, i) => (i % 2 === 0 ? n + part.length : n), 0);
+  TEMPLATES.push({ pattern: new RegExp(`^${source}$`, 'u'), en, weight });
+}
+TEMPLATES.sort((a, b) => b.weight - a.weight);
+/** Fixed messages that can open a cell with another message glued behind (a long syntax line in `help`). */
+const OPENERS = [...STATIC.keys()].filter((fr) => fr.length >= 8).sort((a, b) => b.length - a.length);
+
+/** Marks the terminal puts in front of a message: the message itself is what gets translated. */
+const MARK = /^([⚠↺✓✗→□💡]\s+)(.+)$/u;
+
+/** A whole message: a fixed one, or one with values in it. Undefined when it is not ours. */
+function known(text: string, depth = 0): string | undefined {
+  const fixed = STATIC.get(text);
+  if (fixed !== undefined) return fixed;
+  for (const { pattern, en } of TEMPLATES) {
+    const match = pattern.exec(text);
+    if (!match) continue;
+    // A value can itself be a message: « {what} n'est pas simulé » names what in French.
+    return en.replace(PLACEHOLDER, (_, n: string) => {
+      const value = match[Number(n) + 1] ?? '';
+      // One word is a name (often what the learner typed), never a message: « racine » stays « racine ».
+      return depth < 2 && /\s/.test(value) ? known(value, depth + 1) ?? value : value;
+    });
+  }
+  const marked = MARK.exec(text);
+  if (marked) {
+    const rest = known(marked[2], depth + 1);
+    if (rest !== undefined) return marked[1] + rest;
+  }
+  return undefined;
+}
+
+/**
+ * One cell of a line. Besides a whole message, two shapes are recognised:
+ * a message behind the name of who speaks ("bash: ./a.sh: trop de scripts…"),
+ * and two messages glued together (`help` prints a long syntax line right
+ * against its description). Anything else is left as it is.
+ */
+function cell(text: string): string {
+  const whole = known(text);
+  if (whole !== undefined) return whole;
+  // "bash: ./a.sh: message": the speaker is named in the first colons, never further.
+  for (let at = text.indexOf(': '), tries = 0; at !== -1 && tries < 3; at = text.indexOf(': ', at + 2), tries++) {
+    const said = known(text.slice(at + 2));
+    if (said !== undefined) return text.slice(0, at + 2) + said;
+  }
+  for (const fr of OPENERS) {
+    if (!text.startsWith(fr)) continue;
+    const rest = known(text.slice(fr.length));
+    if (rest !== undefined) return (STATIC.get(fr) as string) + rest;
+  }
+  return text;
+}
+
+/** Columns (two spaces or more) and the arrows of the help pages separate the cells of a line. */
+const SEPARATOR = /( {2,}| [—→] )/u;
+
+function columns(text: string): string {
+  const whole = known(text);
+  if (whole !== undefined) return whole;
+  const parts = text.split(SEPARATOR);
+  if (parts.length === 1) return cell(text);
+  let out = '';
+  let column = 0;
+  let changed = false;
+  parts.forEach((part, i) => {
+    column += part.length;
+    if (i % 2 === 0) {
+      const said = cell(part);
+      changed ||= said !== part;
+      out += said;
+      return;
+    }
+    // What follows starts in the same column as in French, or two spaces further when the English is longer.
+    out += part.trim() ? part : ' '.repeat(Math.max(2, column - out.length));
+  });
+  return changed ? out : text;
+}
+
+/** Longer than any message of the table with its values: such a line is never ours. */
+const MAX_LINE = 600;
+
+const BOX = /^(║)(\s*)(.*?)(\s*)(║)$/u;
+
+/** Titles the engine centres in their box. */
+const CENTRED = new Set(['Hall of Fame — Contributeurs']);
+
+/** A line of a box keeps its width; a centred title stays centred. */
+function boxed(match: RegExpExecArray): string {
+  const [, left, lead, inner, trail, right] = match;
+  if (!inner) return match[0];
+  const text = columns(inner);
+  if (text === inner) return match[0];
+  const free = Math.max(0, lead.length + inner.length + trail.length - text.length);
+  const before = CENTRED.has(inner) ? Math.floor(free / 2) : Math.min(lead.length, free);
+  return left + ' '.repeat(before) + text + ' '.repeat(free - before) + right;
+}
+
+/**
+ * A line of the terminal in English. Anything that is not one of the
+ * simulator's own French messages comes back unchanged.
+ */
+export function localizeTerminalLine(line: string): string {
+  // No message of the simulator is that long: a file's content, printed as it is.
+  if (line.length > MAX_LINE) return line;
+  const box = BOX.exec(line);
+  if (box) return boxed(box);
+  const [, indent, body, trail] = /^(\s*)(.*?)(\s*)$/su.exec(line) as RegExpExecArray;
+  if (!body) return line;
+  const said = columns(body);
+  return said === body ? line : indent + said + trail;
+}
+
+/**
+ * A line printed in answer to a command. What the learner typed is theirs:
+ * `echo Options :` prints « Options : » in every language, even though the
+ * simulator has a message spelt the same.
+ */
+export function localizeTerminalOutput(line: string, typed: string): string {
+  const body = line.trim();
+  if (body && typed.includes(body)) return line;
+  return localizeTerminalLine(line);
+}

@@ -20,7 +20,7 @@ function CompetencyCard({ competency, locale }: { competency: Competency; locale
     const [moduleId, lessonId] = ref.split('/');
     const mod = curriculum.find((m) => m.id === moduleId);
     const lesson = mod?.lessons.find((l) => l.id === lessonId);
-    return mod && lesson ? [{ to: `/app/learn/${mod.id}/${lesson.id}`, label: lessonTitle(mod.id, lesson, locale) }] : [];
+    return mod && lesson ? [{ to: localizePath(`/app/learn/${mod.id}/${lesson.id}`, locale), label: lessonTitle(mod.id, lesson, locale) }] : [];
   });
   const commands = competency.commands.flatMap((id) => {
     const cmd = getCommandById(id);

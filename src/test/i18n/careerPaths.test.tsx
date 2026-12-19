@@ -202,13 +202,12 @@ describe('career path pages: same page, other words', () => {
     expect(screen.getByRole('button', { name: 'Follow this path' })).toBeTruthy();
   });
 
-  it('lists the lessons under their English titles and says they are still in French', () => {
+  it('lists the lessons under their English titles and opens them in English', () => {
     renderAt('/en/parcours/developpeur');
     const steps = screen.getByRole('heading', { name: 'The modules, in order' }).closest('section') as HTMLElement;
-    expect(within(steps).getByRole('link', { name: 'pwd — Where am I?' }).getAttribute('href')).toBe('/app/learn/navigation/pwd');
-    // The day the lessons open in English, this sentence must go (and the link becomes /en/app/…).
-    expect(hasEnglish('/app/learn/navigation/pwd')).toBe(false);
-    expect(within(steps).getByText(/lessons are in French for now/)).toBeTruthy();
+    expect(within(steps).getByRole('link', { name: 'pwd — Where am I?' }).getAttribute('href')).toBe('/en/app/learn/navigation/pwd');
+    expect(hasEnglish('/app/learn/navigation/pwd')).toBe(true);
+    expect(within(steps).queryByText(/in French for now/)).toBeNull();
   });
 });
 

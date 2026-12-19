@@ -5,6 +5,18 @@
 
 ---
 
+## 🌍 19 décembre 2026 — L'application s'ouvre en anglais : tableau de bord, leçons et terminal
+
+*Traduction · lots 3 et 5 · /en/app*
+
+**Le défi :** l'accueil, les parcours et le récit existaient en anglais, mais dès qu'un visiteur anglophone cliquait sur « Start », il retombait sur des leçons en français. Et le simulateur, lui, répondait en français quoi qu'il arrive.
+
+**La décision :** `/en/app` et `/en/app/learn/…` affichent les mêmes composants que la version française, avec d'autres mots : le sélecteur de langue ne fait que traduire. Les 66 leçons des 11 modules ont leur texte anglais, chargé seulement pour qui lit en anglais. Le moteur du terminal et `curriculum.ts` ne sont pas modifiés : chaque ligne que le simulateur écrit est traduite au moment de l'affichage, par une table relue, et les exercices restent vérifiés sur ce que le simulateur a réellement produit. Ce que l'élève tape lui appartient et n'est jamais traduit, tout comme les messages des vrais outils (`No such file or directory`), les fichiers d'entraînement et le projet Git d'exemple, qui restent tels quels dans toutes les langues.
+
+**L'impact :** 52 tests gardent cette ouverture. Ils lisent le code du moteur pour refuser tout message français sans traduction, rejouent la solution de chaque exercice dans les trois environnements, comparent la structure des pages dans les deux langues et vérifient qu'aucun mot français ne reste côté anglais. Six fautes plantées exprès ont toutes été attrapées. Restent en français pour l'instant, et annoncés comme tels : la référence des commandes, les réglages, le profil, le Tuteur IA et le formulaire d'aide.
+
+---
+
 ## ✅ 15 décembre 2026 — « Réussite vérifiée par le serveur » sous chaque exercice
 
 *Espace enseignement · phase 3 · réussite vérifiée en service*

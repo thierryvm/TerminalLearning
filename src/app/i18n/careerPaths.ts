@@ -66,9 +66,8 @@ const en: PathsCopy = {
   savedLocally: 'Saved on this device, no account needed.',
   eyebrow: 'Career path',
   stepsTitle: 'The modules, in order',
-  // The lessons themselves are not translated yet: say so until /en/app opens (see paths.ts).
   stepsIntro:
-    'Each link opens the lesson in the simulator. The lessons are in French for now; their English version is on its way. The other lessons of the module remain available to you.',
+    'Each link opens the lesson in the simulator. The other lessons of the module remain available to you.',
   soonTitle: 'Coming soon to this path',
   mission: (title: string) => `Mission: ${title}`,
   missionNote: 'In preparation, on fictional data.',

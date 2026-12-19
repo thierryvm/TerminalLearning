@@ -240,7 +240,7 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
           <Button
             variant="emerald-nav"
             size="nav-pill"
-            onClick={() => navigate('/app')}
+            onClick={() => navigate(localizePath('/app', locale))}
             className="group gap-1 sm:gap-1.5 shrink-0"
           >
             {t.nav.start} <ChevronRight size={14} className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
@@ -279,7 +279,7 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
             <Button
               variant="emerald"
               size="cta-hero"
-              onClick={() => navigate('/app')}
+              onClick={() => navigate(localizePath('/app', locale))}
               aria-label={t.hero.ctaAria}
               className="group px-5 sm:px-8 shadow-lg shadow-emerald-500/20"
             >
@@ -526,7 +526,7 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
               return (
                 <FadeIn key={mod.id} delay={i * 50} className={closeRow}>
                   <Link
-                    to={`/app/learn/${mod.id}/${mod.firstLessonId}`}
+                    to={localizePath(`/app/learn/${mod.id}/${mod.firstLessonId}`, locale)}
                     aria-label={t.modules.cardAria(mod.title, mod.description)}
                     className="tl-card tl-card-link tl-module block h-full rounded-xl p-4 sm:p-5 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
                     style={{ '--tl-accent': mod.color } as CSSProperties}
@@ -682,7 +682,7 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
               ))}
             </ul>
             <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
-              <Button variant="emerald-nav" size="cta-pill-sm" onClick={() => navigate('/app')} className="group gap-1.5 self-start min-h-11">
+              <Button variant="emerald-nav" size="cta-pill-sm" onClick={() => navigate(localizePath('/app', locale))} className="group gap-1.5 self-start min-h-11">
                 {t.teachers.cta} <ChevronRight size={14} className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
               </Button>
               <p className="text-[var(--github-text-secondary)] text-sm">
@@ -860,7 +860,7 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
             aria-label={t.footer.aria}
             className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-[var(--github-text-secondary)]"
           >
-            <Button variant="nav-link" size="footer-link" onClick={() => navigate('/app')}>{t.footer.app}</Button>
+            <Button variant="nav-link" size="footer-link" onClick={() => navigate(localizePath('/app', locale))}>{t.footer.app}</Button>
             <Button asChild variant="nav-link" size="footer-link"><Link to={localizePath('/parcours', locale)}>{t.footer.paths}</Link></Button>
             <a
               href="https://github.com/thierryvm/TerminalLearning"

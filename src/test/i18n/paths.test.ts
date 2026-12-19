@@ -27,9 +27,19 @@ describe('links between languages', () => {
   });
 
   it('never invents an English page that is not translated yet', () => {
-    expect(hasEnglish('/app/learn/navigation/pwd')).toBe(false);
-    expect(localizePath('/app/learn/navigation/pwd', 'en')).toBe('/app/learn/navigation/pwd');
-    expect(otherLanguage('/app')).toBeNull();
+    expect(hasEnglish('/app/reference')).toBe(false);
+    expect(localizePath('/app/reference/ls', 'en')).toBe('/app/reference/ls');
+    expect(localizePath('/app/settings', 'en')).toBe('/app/settings');
+    expect(otherLanguage('/app/profile')).toBeNull();
+  });
+
+  it('opens the dashboard and the lessons in English, and nothing else of the app yet', () => {
+    expect(localizePath('/app', 'en')).toBe('/en/app');
+    expect(localizePath('/app/learn/navigation/pwd', 'en')).toBe('/en/app/learn/navigation/pwd');
+    expect(otherLanguage('/en/app/learn/git/git-init')).toEqual({ locale: 'fr', to: '/app/learn/git/git-init' });
+    // A deeper or malformed lesson address has no twin.
+    expect(hasEnglish('/app/learn/navigation')).toBe(false);
+    expect(hasEnglish('/app/learn/navigation/pwd/extra')).toBe(false);
   });
 
   it('leaves French links alone', () => {

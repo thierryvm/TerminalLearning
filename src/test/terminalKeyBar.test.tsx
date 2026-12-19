@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { TerminalKeyBar, INSERT_KEYS } from '../app/components/TerminalKeyBar';
+import { APP_COPY } from '../app/i18n/app';
 
 function setup() {
   const onInsert = vi.fn();
@@ -31,7 +32,8 @@ describe('TerminalKeyBar (THI-307)', () => {
     for (const key of INSERT_KEYS) {
       expect(key.value.length).toBeGreaterThan(0);
       expect(key.display.length).toBeGreaterThan(0);
-      expect(key.label.trim().length).toBeGreaterThan(0);
+      expect(APP_COPY.fr.terminal.key[key.value]?.trim().length).toBeGreaterThan(0);
+      expect(APP_COPY.en.terminal.key[key.value]?.trim().length).toBeGreaterThan(0);
     }
     // The pipe is the headline key — it must be present and first.
     expect(INSERT_KEYS[0].value).toBe('|');

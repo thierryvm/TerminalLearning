@@ -6,6 +6,9 @@
  * crawler sees the same head as a visitor.
  */
 import { TOTAL_COMMANDS } from './landingContent';
+import { APP_COPY } from '../i18n/app';
+import type { Locale } from '../i18n/locale';
+import { localizePath } from '../i18n/paths';
 
 export interface PageSeo {
   title: string;
@@ -41,7 +44,7 @@ export const PAGE_SEO = {
   },
   en: {
     title: 'Terminal Learning — Learn the terminal, step by step',
-    description: `Free, open-source interactive course to learn the command line: lessons, ${TOTAL_COMMANDS}+ documented commands and a practice terminal in your browser, for Linux, macOS and Windows. Lessons in French for now.`,
+    description: `Free, open-source interactive course to learn the command line: lessons, ${TOTAL_COMMANDS}+ documented commands and a practice terminal in your browser, for Linux, macOS and Windows.`,
     path: '/en',
     lang: 'en',
   },
@@ -75,12 +78,12 @@ export function commandPageSeo(cmd: { id: string; name: string; summary: string;
 export function lessonPageSeo(
   mod: { id: string; title: string },
   lesson: { id: string; title: string; description: string },
+  locale: Locale = 'fr',
 ): PageSeo {
   return {
     title: `${lesson.title} — ${mod.title} | Terminal Learning`,
-    description:
-      lesson.description ||
-      `Apprends ${lesson.title} dans le module ${mod.title}. Exercice interactif avec émulateur terminal. Gratuit, open source.`,
-    path: `/app/learn/${mod.id}/${lesson.id}`,
+    description: lesson.description || APP_COPY[locale].lesson.seoFallback(lesson.title, mod.title),
+    path: localizePath(`/app/learn/${mod.id}/${lesson.id}`, locale),
+    ...(locale === 'en' ? { lang: 'en' as const } : {}),
   };
 }

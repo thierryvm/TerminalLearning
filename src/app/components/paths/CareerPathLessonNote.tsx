@@ -3,6 +3,11 @@ import { ArrowRight, Compass } from 'lucide-react';
 import { curriculum } from '../../data/curriculum';
 import { useProgress } from '../../context/ProgressContext';
 import { nextKeyLesson, useCareerPath } from '../../lib/careerPathChoice';
+import { APP_COPY } from '@/app/i18n/app';
+import { localizeCareerPath } from '@/app/i18n/careerPaths';
+import { lessonTitle } from '@/app/i18n/curriculum';
+import { useLocale } from '@/app/i18n/locale';
+import { useLocalizePath } from '@/app/i18n/useAppLanguage';
 
 const linkClass =
   'inline-flex items-center gap-1 min-h-11 text-emerald-400 hover:text-emerald-300 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60';
@@ -13,7 +18,11 @@ const linkClass =
  * when the followed path includes this lesson's module; otherwise nothing.
  */
 export function CareerPathLessonNote({ moduleId, lessonId }: { moduleId: string; lessonId: string }) {
-  const path = useCareerPath();
+  const followed = useCareerPath();
+  const locale = useLocale();
+  const t = APP_COPY[locale].lesson;
+  const to = useLocalizePath();
+  const path = followed && localizeCareerPath(followed, locale);
   const { isLessonCompleted, isModuleUnlocked } = useProgress();
   if (!path) return null;
   const stepIndex = path.steps.findIndex((s) => s.moduleId === moduleId);
@@ -27,24 +36,24 @@ export function CareerPathLessonNote({ moduleId, lessonId }: { moduleId: string;
 
   return (
     <aside
-      aria-label={`Ton parcours : ${path.title}`}
+      aria-label={t.pathAria(path.title)}
       className="mb-6 rounded-lg border border-[var(--github-border-primary)] bg-[var(--github-border-secondary)] px-3 py-2 text-sm"
     >
       <p className="flex items-start gap-2 text-[var(--github-text-secondary)] leading-relaxed">
         <Compass size={14} className="text-emerald-400 shrink-0 mt-1" aria-hidden="true" />
         <span>
-          <Link to={`/parcours/${path.slug}`} className="text-[var(--github-text-primary)] hover:underline underline-offset-2 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60">
-            Parcours {path.title}
+          <Link to={to(`/parcours/${path.slug}`)} className="text-[var(--github-text-primary)] hover:underline underline-offset-2 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60">
+            {t.pathLink(path.title)}
           </Link>
-          {' · '}étape {stepIndex + 1}/{path.steps.length}
-          {isKey ? ', leçon clé' : ''}. {step.why}
+          {' · '}{t.pathStep(stepIndex + 1, path.steps.length)}
+          {isKey ? t.keyLesson : ''}. {step.why}
         </span>
       </p>
       {nextMod && nextLesson && (
-        <Link to={`/app/learn/${nextMod.id}/${nextLesson.id}`} className={`${linkClass} ml-6`}>
+        <Link to={to(`/app/learn/${nextMod.id}/${nextLesson.id}`)} className={`${linkClass} ml-6`}>
           <span>
-            Prochaine leçon clé : {nextLesson.title}
-            {!isModuleUnlocked(nextMod.id) && ' (en aperçu, module pas encore débloqué)'}
+            {t.nextKeyLesson} {lessonTitle(nextMod.id, nextLesson, locale)}
+            {!isModuleUnlocked(nextMod.id) && t.previewOnly}
           </span>
           <ArrowRight size={12} className="shrink-0" aria-hidden="true" />
         </Link>

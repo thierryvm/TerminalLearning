@@ -1,5 +1,5 @@
 import { stripComment } from '@/app/data/commands/shellSyntax';
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback, useMemo, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router';
 import {
   ChevronLeft, ChevronRight, CheckCircle2, Terminal,
@@ -27,6 +27,10 @@ import { BlockRenderer } from './lesson/LessonBlocks';
 import { requestVerifiedPass } from '@/lib/verify/requestVerifiedPass';
 import { VERIFIED_PASS_COPY, type VerifiedPassStatus } from '@/app/i18n/verifiedPass';
 import { useLocale } from '@/app/i18n/locale';
+import { APP_COPY } from '@/app/i18n/app';
+import { moduleTitle } from '@/app/i18n/curriculum';
+import { useAppLanguage, useLocalizePath } from '@/app/i18n/useAppLanguage';
+import { PageLoader } from './PageLoader';
 
 // Shared Précédent / Suivant (or Dashboard) navigation. Rendered in two places
 // (THI-313): the desktop in-content footer AND a mobile-only persistent footer,
@@ -53,6 +57,7 @@ function LessonNav({
   emphasizeNext?: boolean;
 }) {
   const nextEmphasis = emphasizeNext ? NEXT_EMPHASIS : undefined;
+  const t = APP_COPY[useLocale()].lesson;
   return (
     <>
       <Button
@@ -64,7 +69,7 @@ function LessonNav({
         className="gap-2 -ml-2 disabled:opacity-30"
       >
         <ChevronLeft className="size-4" aria-hidden="true" />
-        <span>Précédent</span>
+        <span>{t.previous}</span>
       </Button>
 
       {nextLesson ? (
@@ -74,9 +79,9 @@ function LessonNav({
           size="tl-nav-cta"
           className={nextEmphasis}
           onClick={() => onNavigate(nextLesson)}
-          aria-label="Passer à la leçon suivante"
+          aria-label={t.nextAria}
         >
-          <span>Suivant</span>
+          <span>{t.next}</span>
           <ChevronRight className="size-4" aria-hidden="true" />
         </Button>
       ) : (
@@ -86,9 +91,9 @@ function LessonNav({
           size="tl-nav-cta"
           className={nextEmphasis}
           onClick={onDashboard}
-          aria-label="Retour au tableau de bord"
+          aria-label={t.dashboardAria}
         >
-          <span>Tableau de bord</span>
+          <span>{t.dashboard}</span>
           <ChevronRight className="size-4" aria-hidden="true" />
         </Button>
       )}
@@ -109,6 +114,10 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
   const { user, session: authSession } = useAuth();
   const { selectedEnv } = useEnvironment();
   const locale = useLocale();
+  const t = APP_COPY[locale].lesson;
+  const to = useLocalizePath();
+  // What the terminal prints, in the reader's language (the exercise is checked on the French output).
+  const { line: say, output } = useAppLanguage();
 
   useLessonSEO(mod, lesson, moduleId, lessonId);
   const terminalUsername = toUnixUsername(user);
@@ -157,7 +166,9 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
       const ran = stripComment(command.trim(), selectedEnv);
       const result = progressExercise(exercise, step, { command: ran, env: selectedEnv, state, prevState, lines });
       if (result.index !== step) setProgress({ session, step: result.index });
-      if (!result.completed) return result.messages.map((l) => ({ ...l, text: stripInlineMarkdown(l.text) }));
+      // Translated before the inline markdown goes: a warning is recognised with its `code` marks.
+      const messages = result.messages.map((l) => ({ ...l, text: stripInlineMarkdown(say(l.text)) }));
+      if (!result.completed) return messages;
       if (!exerciseCompleted) completeLesson(moduleId, lessonId);
       const token = authSession?.access_token;
       if (token) {
@@ -167,22 +178,16 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
           (status) => setVerification((v) => (v?.session === session ? { session, status } : v)),
         );
       }
-      return [
-        ...result.messages.map((l) => ({ ...l, text: stripInlineMarkdown(l.text) })),
-        {
-          type: 'info',
-          text: nextLesson ? '→ « Suivant » pour passer à la leçon suivante.' : '→ Module terminé : « Tableau de bord » pour choisir la suite.',
-        },
-      ];
+      return [...messages, { type: 'info', text: nextLesson ? t.thenNext : t.thenDashboard }];
     },
-    [exercise, step, session, selectedEnv, exerciseCompleted, completeLesson, moduleId, lessonId, nextLesson, authSession]
+    [exercise, step, session, selectedEnv, exerciseCompleted, completeLesson, moduleId, lessonId, nextLesson, authSession, say, t]
   );
 
   const lessonIndex = mod.lessons.findIndex((l) => l.id === lessonId);
 
   const handleNavigate = (target: { moduleId: string; lessonId: string } | null) => {
     if (!target) return;
-    navigate(`/app/learn/${target.moduleId}/${target.lessonId}`);
+    navigate(to(`/app/learn/${target.moduleId}/${target.lessonId}`));
   };
 
   const effectiveInstruction = exercise?.instructionByEnv?.[selectedEnv] ?? exercise?.instruction ?? '';
@@ -190,24 +195,24 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
   const currentStep = finished ? undefined : steps[step];
   const setup = exercise?.setup;
   const setupNoteText = setup?.noteByEnv?.[selectedEnv] ?? setup?.note;
-  const setupNote = setupNoteText ? [stripInlineMarkdown(setupNoteText)] : [];
+  const setupNote = setupNoteText ? [stripInlineMarkdown(say(setupNoteText))] : [];
   // Read when the terminal mounts, so it always starts at step 1.
   const exerciseIntro = multiStep
     ? [
-        `Exercice en ${steps.length} étapes : ${stripInlineMarkdown(effectiveInstruction)}`,
-        `Étape 1/${steps.length} : ${stripInlineMarkdown(stepInstruction(steps[0], selectedEnv))}`,
+        t.introSteps(steps.length, stripInlineMarkdown(effectiveInstruction)),
+        t.introFirstStep(steps.length, stripInlineMarkdown(stepInstruction(steps[0], selectedEnv))),
       ]
-    : [`Exercice : ${stripInlineMarkdown(effectiveInstruction)}`];
+    : [t.intro(stripInlineMarkdown(effectiveInstruction))];
   const welcomeMessage = exercise
     ? [
         `📚 ${lesson.title}`,
         ``,
         ...setupNote,
-        ...(exerciseCompleted ? [`✓ Exercice déjà réussi : « Suivant » pour continuer, ou refaites-le.`] : []),
+        ...(exerciseCompleted ? [t.alreadyDone] : []),
         ...exerciseIntro,
         ``,
       ]
-    : [`📚 ${lesson.title}`, ``, `Terminal libre — pratiquez les commandes ci-dessous.`, ``];
+    : [`📚 ${lesson.title}`, ``, t.freeTerminal, ``];
   // Read once per terminal mount (lesson or environment change, « Réinitialiser »).
   const buildInitialState = useCallback(
     () => (setup ? setup.apply(createInitialState(), selectedEnv) : createInitialState()),
@@ -222,12 +227,12 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
           type="button"
           variant="nav-link"
           size="tl-nav-inline"
-          onClick={() => navigate('/app')}
-          aria-label="Retour au tableau de bord"
+          onClick={() => navigate(to('/app'))}
+          aria-label={t.dashboardAria}
           className="-ml-2"
         >
           <ChevronLeft className="size-4" aria-hidden="true" />
-          <span className="hidden sm:inline">Tableau de bord</span>
+          <span className="hidden sm:inline">{t.dashboard}</span>
         </Button>
 
         <div className="text-[var(--github-border-primary)]">/</div>
@@ -248,11 +253,11 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
           size="tl-nav-inline"
           onClick={() => setShowTerminal((v) => !v)}
           aria-pressed={showTerminal}
-          aria-label={showTerminal ? 'Afficher le contenu de la leçon' : 'Afficher le terminal interactif'}
+          aria-label={showTerminal ? t.showContent : t.showTerminal}
           className="lg:hidden px-3"
         >
           <Terminal className="size-3.5" aria-hidden="true" />
-          <span className="text-xs">{showTerminal ? 'Contenu' : 'Terminal'}</span>
+          <span className="text-xs">{showTerminal ? t.content : t.terminal}</span>
         </Button>
       </div>
 
@@ -289,7 +294,7 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
                     <Terminal size={16} className="text-[var(--github-text-secondary)]" />
                   )}
                   <span className="text-sm text-[var(--github-text-primary)]">
-                    {exerciseCompleted ? 'Exercice complété !' : 'Exercice pratique'}
+                    {exerciseCompleted ? t.exerciseDone : t.exercise}
                   </span>
                 </div>
 
@@ -298,7 +303,7 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
                 </p>
 
                 {multiStep && (
-                  <ol className="mt-3 space-y-2" role="list" aria-label="Étapes de l'exercice">
+                  <ol className="mt-3 space-y-2" role="list" aria-label={t.stepsAria}>
                     {steps.map((s, i) => {
                       const done = i < step;
                       const current = i === step;
@@ -316,7 +321,7 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
                           )}
                           <span className={current ? 'text-[var(--github-text-primary)]' : 'text-[var(--github-text-secondary)]'}>
                             <span className="sr-only">
-                              {done ? `Étape ${i + 1}, réussie : ` : current ? `Étape ${i + 1}, en cours : ` : `Étape ${i + 1} : `}
+                              {done ? t.stepDone(i + 1) : current ? t.stepCurrent(i + 1) : t.stepTodo(i + 1)}
                             </span>
                             {renderInlineMarkdown(stepInstruction(s, selectedEnv))}
                           </span>
@@ -344,9 +349,9 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
                         variant="emerald-soft"
                         size="tl-nav-cta"
                         className={NEXT_EMPHASIS}
-                        onClick={() => (nextLesson ? handleNavigate(nextLesson) : navigate('/app'))}
+                        onClick={() => (nextLesson ? handleNavigate(nextLesson) : navigate(to('/app')))}
                       >
-                        <span>{nextLesson ? 'Suivant' : 'Tableau de bord'}</span>
+                        <span>{nextLesson ? t.next : t.dashboard}</span>
                         <ChevronRight className="size-4" aria-hidden="true" />
                       </Button>
                     </div>
@@ -365,13 +370,13 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
                       className="-ml-2"
                     >
                       <Lightbulb className="size-3" aria-hidden="true" />
-                      {showHint ? "Masquer l'indice" : "Afficher un indice"}
+                      {showHint ? t.hideHint : t.showHint}
                     </Button>
                     {showHint && (
                       <p
                         id={`lesson-hint-panel-${moduleId}-${lessonId}`}
                         role="region"
-                        aria-label="Indice"
+                        aria-label={t.hint}
                         className="mt-2 text-amber-400 text-xs font-mono bg-amber-500/5 border border-amber-500/20 rounded px-3 py-2"
                       >
                         💡 {renderInlineMarkdown(stepHint(currentStep, selectedEnv))}
@@ -391,7 +396,7 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
               prevLesson={prevLesson}
               nextLesson={nextLesson}
               onNavigate={handleNavigate}
-              onDashboard={() => navigate('/app')}
+              onDashboard={() => navigate(to('/app'))}
               emphasizeNext={finished}
             />
           </div>
@@ -402,18 +407,18 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
           <div className="flex items-center justify-between mb-3 shrink-0">
             <div className="flex items-center gap-2">
               <Terminal size={14} className="text-emerald-400" />
-              <span className="text-sm text-[var(--github-text-secondary)]">Terminal interactif</span>
+              <span className="text-sm text-[var(--github-text-secondary)]">{t.interactiveTerminal}</span>
             </div>
             <Button
               type="button"
               variant="nav-link"
               size="tl-nav-inline-xs"
               onClick={() => setTerminal((t) => ({ ...t, session: t.session + 1 }))}
-              aria-label="Réinitialiser le terminal"
+              aria-label={t.resetAria}
               className="gap-1.5 -mr-2"
             >
               <RotateCcw className="size-3" aria-hidden="true" />
-              <span>Réinitialiser</span>
+              <span>{t.reset}</span>
             </Button>
           </div>
           <TerminalEmulator
@@ -427,6 +432,7 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
             username={terminalUsername}
             environment={selectedEnv}
             initialState={buildInitialState}
+            localize={output}
             reserveKeyBarEnd={isAiTutorEnabled()}
           />
         </div>
@@ -441,7 +447,7 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
           prevLesson={prevLesson}
           nextLesson={nextLesson}
           onNavigate={handleNavigate}
-          onDashboard={() => navigate('/app')}
+          onDashboard={() => navigate(to('/app'))}
           emphasizeNext={finished}
         />
       </div>
@@ -462,7 +468,14 @@ function LockedLessonPreview({ mod, lesson, moduleId, lessonId }: {
   const navigate = useNavigate();
   const { selectedEnv } = useEnvironment();
   const { unlockTree, isModuleUnlocked, isLessonCompleted } = useProgress();
-  const missing = unlockTree.find((u) => u.moduleId === moduleId)?.missingPrerequisiteLabels ?? [];
+  const locale = useLocale();
+  const t = APP_COPY[locale].lesson;
+  const to = useLocalizePath();
+  // The modules still to finish, under the name the reader sees.
+  const missing = (unlockTree.find((u) => u.moduleId === moduleId)?.missingPrerequisites ?? []).map((id) => {
+    const required = getModuleById(id);
+    return required ? moduleTitle(required, locale) : id;
+  });
 
   // Where the guided path resumes: the first lesson not done in an open module.
   const resume = curriculum
@@ -484,18 +497,16 @@ function LockedLessonPreview({ mod, lesson, moduleId, lessonId }: {
         <CareerPathLessonNote moduleId={moduleId} lessonId={lessonId} />
 
         <section
-          aria-label="Aperçu de la leçon"
+          aria-label={t.previewAria}
           className="mb-8 rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4"
         >
           <div className="flex gap-3">
             <Lock size={16} className="text-emerald-400 shrink-0 mt-0.5" aria-hidden="true" />
             <div className="space-y-1">
-              <p className="text-sm text-[var(--github-text-primary)]">Tu lis cette leçon en aperçu.</p>
+              <p className="text-sm text-[var(--github-text-primary)]">{t.previewTitle}</p>
               <p className="text-sm text-[var(--github-text-secondary)] leading-relaxed">
-                {missing.length > 0
-                  ? `Le terminal de pratique s'ouvre quand tu as terminé ${missing.join(' et ')}.`
-                  : 'Le terminal de pratique s\'ouvre en suivant le parcours guidé.'}
-                {' '}Tu connais déjà les bases ? Tu peux tout débloquer, ta progression reste enregistrée.
+                {missing.length > 0 ? t.previewAfter(missing.join(t.and)) : t.previewGuided}
+                {' '}{t.previewKnown}
               </p>
             </div>
           </div>
@@ -504,9 +515,9 @@ function LockedLessonPreview({ mod, lesson, moduleId, lessonId }: {
               type="button"
               variant="emerald-soft"
               size="tl-nav-cta"
-              onClick={() => navigate(resume ? `/app/learn/${resume.moduleId}/${resume.lessonId}` : '/app')}
+              onClick={() => navigate(to(resume ? `/app/learn/${resume.moduleId}/${resume.lessonId}` : '/app'))}
             >
-              Reprendre le parcours guidé
+              {t.resumeGuided}
             </Button>
             <Button
               type="button"
@@ -515,7 +526,7 @@ function LockedLessonPreview({ mod, lesson, moduleId, lessonId }: {
               onClick={() => setFreeAccess(true)}
               className="px-3 text-emerald-400 hover:text-emerald-300"
             >
-              Je connais déjà les bases : tout débloquer
+              {t.unlockAll}
             </Button>
           </div>
         </section>
@@ -540,28 +551,45 @@ export function LessonPage() {
   // THI-275 Stage B2 — RBAC role forwarded to AiTutorPanel for per-role prompt
   const { role } = useUserRole();
 
-  const mod = getModuleById(moduleId);
-  const lesson = getLessonById(moduleId, lessonId);
+  const locale = useLocale();
+  const t = APP_COPY[locale].lesson;
+  const to = useLocalizePath();
+  const language = useAppLanguage();
 
-  if (!mod || !lesson) {
+  const frenchModule = getModuleById(moduleId);
+  const frenchLesson = getLessonById(moduleId, lessonId);
+  // Same module and lesson, in the reader's language: validators, steps and setup are untouched.
+  const mod = useMemo(
+    () => frenchModule && { ...frenchModule, title: moduleTitle(frenchModule, locale) },
+    [frenchModule, locale],
+  );
+  const lesson = useMemo(
+    () => (frenchLesson && language.ready ? language.lesson(moduleId, frenchLesson) : undefined),
+    [frenchLesson, language, moduleId],
+  );
+
+  if (!frenchModule || !frenchLesson) {
     return (
       <div className="min-h-full bg-[var(--github-bg)] flex items-center justify-center text-[var(--github-text-secondary)]">
         <div className="text-center">
           <BookOpen size={48} className="mx-auto mb-4 opacity-30" />
-          <p>Leçon introuvable</p>
+          <p>{t.notFound}</p>
           <Button
             type="button"
             variant="nav-link"
             size="tl-nav-inline"
-            onClick={() => navigate('/app')}
+            onClick={() => navigate(to('/app'))}
             className="mt-4 px-4 text-emerald-400 hover:text-emerald-300"
           >
-            Retour au tableau de bord
+            {t.back}
           </Button>
         </div>
       </div>
     );
   }
+
+  // The English lesson is loaded on demand: wait for it rather than flash the French one.
+  if (!mod || !lesson) return <PageLoader />;
 
   if (!isModuleUnlocked(moduleId)) {
     return <LockedLessonPreview mod={mod} lesson={lesson} moduleId={moduleId} lessonId={lessonId} />;
@@ -577,7 +605,7 @@ export function LessonPage() {
         lessonId={lessonId}
       />
       <AiTutorPanel
-        lang="fr"
+        lang={locale}
         role={role}
         // Raise the FAB above the lesson nav footer; on touch it then sits at the
         // end of the terminal key bar, which keeps that end free (reserveKeyBarEnd).

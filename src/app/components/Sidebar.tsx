@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { NavLink, useNavigate, useMatch } from 'react-router';
 import { useFocusTrap } from '../../lib/hooks/useFocusTrap';
 import { useUserRole } from '../../lib/hooks/useUserRole';
@@ -20,6 +20,10 @@ import { EnvPill } from './ui/env-pill';
 import { EnvIcon } from './EnvIcon';
 import { useLocale } from '../i18n/locale';
 import { LOCKED_MODULE_COPY, modulesBefore } from '../i18n/lockedModules';
+import { APP_COPY } from '../i18n/app';
+import { lessonTitle, moduleTitle } from '../i18n/curriculum';
+import { useLocalizePath } from '../i18n/useAppLanguage';
+import { LanguageSwitch } from '../i18n/LanguageSwitch';
 
 interface SidebarProps {
   isOpen: boolean;
@@ -67,7 +71,12 @@ function SidebarSectionLabel({ children, className = '' }: { children: ReactNode
 
 export function Sidebar({ isOpen, onClose }: SidebarProps) {
   const navigate = useNavigate();
-  const lockedCopy = LOCKED_MODULE_COPY[useLocale()];
+  const locale = useLocale();
+  const t = APP_COPY[locale].sidebar;
+  const to = useLocalizePath();
+  const lockedCopy = LOCKED_MODULE_COPY[locale];
+  // The modules under the name the reader sees: a locked module lists them.
+  const named = useMemo(() => curriculum.map((m) => ({ id: m.id, prerequisites: m.prerequisites, title: moduleTitle(m, locale) })), [locale]);
   const { isLessonCompleted, getModuleProgress, overallProgress, syncStatus, unlockTree } = useProgress();
   const isModuleDone = (id: string) => unlockTree.find((u) => u.moduleId === id)?.completed ?? false;
   const { selectedEnv, setEnvironment } = useEnvironment();
@@ -85,17 +94,17 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
   // que rendre la liste fournie. « Aide & feedback » ouvre le modal support (onClick,
   // pas une route). Désencombre la nav → les modules/leçons gagnent l'espace.
   const secondaryItems: UserMenuSecondaryItem[] = [
-    ...(canSeeInstitutionEntry ? [{ label: 'Mon institution', to: '/app/institution', icon: <ShieldUser size={14} /> }] : []),
-    ...(canSeeAdminEntry ? [{ label: 'Administration', to: '/app/admin', icon: <ShieldCheck size={14} /> }] : []),
-    { label: 'Paramètres IA', to: '/app/settings', icon: <Settings size={14} /> },
-    ...(user ? [{ label: 'Aide & feedback', onClick: () => setSupportOpen(true), icon: <LifeBuoy size={14} /> }] : []),
-    ...(user ? [{ label: 'Mes signalements', to: '/app/support', icon: <Inbox size={14} /> }] : []),
+    ...(canSeeInstitutionEntry ? [{ label: t.institution, to: to('/app/institution'), icon: <ShieldUser size={14} /> }] : []),
+    ...(canSeeAdminEntry ? [{ label: t.admin, to: to('/app/admin'), icon: <ShieldCheck size={14} /> }] : []),
+    { label: t.aiSettings, to: to('/app/settings'), icon: <Settings size={14} /> },
+    ...(user ? [{ label: t.help, onClick: () => setSupportOpen(true), icon: <LifeBuoy size={14} /> }] : []),
+    ...(user ? [{ label: t.tickets, to: to('/app/support'), icon: <Inbox size={14} /> }] : []),
   ];
   // Module actif déduit de la route leçon (/app/learn/:moduleId/:lessonId) via le
   // matching natif du routeur (useMatch) plutôt qu'une regex sur pathname : reste
   // aligné sur la définition de route et ne casse pas silencieusement si la route
   // évolue (base path, emboîtement). null sur le dashboard ou toute page hors leçon.
-  const learnMatch = useMatch('/app/learn/:moduleId/*');
+  const learnMatch = useMatch(`${to('/app')}/learn/:moduleId/*`);
   const activeModuleId = learnMatch?.params.moduleId ?? null;
 
   // `expandedModules` ne stocke QUE les overrides explicites de l'utilisateur.
@@ -111,7 +120,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
   };
 
   const handleLessonClick = (moduleId: string, lessonId: string) => {
-    navigate(`/app/learn/${moduleId}/${lessonId}`);
+    navigate(to(`/app/learn/${moduleId}/${lessonId}`));
     onClose();
   };
 
@@ -152,7 +161,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
         tabIndex={-1}
         role={isOpen ? 'dialog' : undefined}
         aria-modal={isOpen ? 'true' : undefined}
-        aria-label="Navigation des modules"
+        aria-label={t.navLabel}
         // THI-152 brick 9/9: pl-[max(0px,env(safe-area-inset-left))]
         // closes the landscape iPhone gap. In portrait or on desktop,
         // env() resolves to 0 → max(0, 0) = 0, no shift. In landscape
@@ -167,7 +176,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
       >
         {/* Logo */}
         <div className="shrink-0 flex items-center justify-between px-4 py-4 border-b border-[var(--github-border-primary)]">
-          <NavLink to="/app" className="flex items-center gap-2.5" onClick={onClose}>
+          <NavLink to={to('/app')} className="flex items-center gap-2.5" onClick={onClose}>
             <div className="p-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
               <Terminal size={18} className="text-emerald-400" />
             </div>
@@ -176,22 +185,26 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
               <div className="text-xs text-emerald-400 font-mono">Learning</div>
             </div>
           </NavLink>
-          <Button
-            type="button"
-            variant="tl-sidebar-icon"
-            size="icon-lg"
-            onClick={onClose}
-            className="lg:hidden -mr-2 rounded-lg"
-            aria-label="Fermer le menu"
-          >
-            <X size={18} aria-hidden="true" />
-          </Button>
+          <div className="flex items-center gap-1">
+            {/* The same page in the other language (nothing where there is none yet). */}
+            <LanguageSwitch />
+            <Button
+              type="button"
+              variant="tl-sidebar-icon"
+              size="icon-lg"
+              onClick={onClose}
+              className="lg:hidden -mr-2 rounded-lg"
+              aria-label={t.closeMenu}
+            >
+              <X size={18} aria-hidden="true" />
+            </Button>
+          </div>
         </div>
 
         {/* Progress bar */}
         <div className="shrink-0 px-4 py-3 border-b border-[var(--github-border-primary)]">
           <div className="flex items-center justify-between mb-1.5">
-            <span className="text-xs text-[var(--github-text-secondary)]">Progression</span>
+            <span className="text-xs text-[var(--github-text-secondary)]">{t.progress}</span>
             <span className="text-xs text-emerald-400 font-mono">{overallProgress}%</span>
           </div>
           <div className="h-1.5 bg-[#21262d] rounded-full overflow-hidden">
@@ -208,9 +221,9 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
               rhythm (NN/g grouped-sections) without the navigation cost of a
               second menu. Matches the existing "Modules"/"Environnement"
               uppercase micro-label idiom. Non-destructive: no route changes. */}
-          <SidebarSectionLabel className="pt-1 pb-0.5">Navigation</SidebarSectionLabel>
+          <SidebarSectionLabel className="pt-1 pb-0.5">{t.navigation}</SidebarSectionLabel>
           <NavLink
-            to="/app"
+            to={to('/app')}
             end
             onClick={onClose}
             className={({ isActive }) =>
@@ -222,10 +235,10 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
             }
           >
             <LayoutDashboard size={16} />
-            Tableau de bord
+            {t.dashboard}
           </NavLink>
           <NavLink
-            to="/app/reference"
+            to={to('/app/reference')}
             onClick={onClose}
             className={({ isActive }) =>
               `flex items-center gap-2.5 min-h-11 px-3 py-2 rounded-lg text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 ${
@@ -236,13 +249,13 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
             }
           >
             <BookOpen size={16} />
-            Référence
+            {t.reference}
           </NavLink>
           {/* Feedback 15/12 : « Mes classes » caché dans le menu avatar passait
               inaperçu. Pour un enseignant, c'est une destination principale. */}
           {canSeeTeacherEntry && (
             <NavLink
-              to="/app/teacher"
+              to={to('/app/teacher')}
               onClick={onClose}
               className={({ isActive }) =>
                 `flex items-center gap-2.5 min-h-11 px-3 py-2 rounded-lg text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 ${
@@ -253,7 +266,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
               }
             >
               <School size={16} />
-              Mes classes
+              {t.classes}
             </NavLink>
           )}
           {/* THI-341 — TOUT le secondaire (Mes outils role-gated + Paramètres IA +
@@ -265,14 +278,14 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
 
         {/* Modules */}
         <div className="flex-1 overflow-y-auto p-2 space-y-1">
-          <SidebarSectionLabel className="py-2">Modules</SidebarSectionLabel>
+          <SidebarSectionLabel className="py-2">{t.modules}</SidebarSectionLabel>
           {curriculum.map((mod) => {
             const Icon = iconMap[mod.iconName] ?? BookOpen;
             const { completed, total } = getModuleProgress(mod.id);
             const isExpanded = isModuleExpanded(expandedModules, mod.id, activeModuleId);
             const unlockStatus = unlockTree.find((u) => u.moduleId === mod.id);
             const locked = unlockStatus ? !unlockStatus.unlocked : false;
-            const before = locked ? modulesBefore(mod.id, curriculum, isModuleDone) : [];
+            const before = locked ? modulesBefore(mod.id, named, isModuleDone) : [];
             const missingCount = before.length;
 
             return (
@@ -294,7 +307,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                   ) : (
                     <span style={{ color: mod.color }}><Icon size={15} className="size-[15px]" /></span>
                   )}
-                  <span className="flex-1 text-left truncate">{mod.title}</span>
+                  <span className="flex-1 text-left truncate">{moduleTitle(mod, locale)}</span>
                   {locked ? (
                     <>
                       <span className="text-xs text-[var(--github-text-secondary)] font-mono shrink-0">{lockedCopy.level(unlockStatus?.level ?? 1)}</span>
@@ -304,7 +317,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                   ) : (
                     <>
                       <span className="text-xs text-[var(--github-text-secondary)] font-mono shrink-0">{completed}/{total}</span>
-                      <span className="sr-only"> leçons</span>
+                      <span className="sr-only"> {t.lessons}</span>
                       {isExpanded ? (
                         <ChevronDown size={14} className="size-[14px] text-[var(--github-text-secondary)] shrink-0" />
                       ) : (
@@ -337,7 +350,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                           ) : (
                             <Circle size={12} className="size-[12px] text-[#30363d] shrink-0 group-hover:text-[var(--github-text-secondary)]" />
                           )}
-                          <span className="truncate">{lesson.title}</span>
+                          <span className="truncate">{lessonTitle(mod.id, lesson, locale)}</span>
                         </SidebarLessonButton>
                       );
                     })}
@@ -353,7 +366,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
           {/* Environment switcher */}
           <div className="px-1">
             <p className="text-xs text-[var(--github-text-secondary)] uppercase tracking-widest font-mono mb-1.5 px-1">
-              Environnement
+              {t.environment}
             </p>
             <div className="flex gap-1">
               {(['linux', 'macos', 'windows'] as SelectedEnvironment[]).map((envId) => {
@@ -388,10 +401,11 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                 className="hover:bg-[#21262d] rounded-md"
               >
                 <NavLink
-                  to="/"
+                  to={to('/')}
+                  end
                   onClick={onClose}
-                  aria-label="Retour à l'accueil"
-                  title="Retour à l'accueil"
+                  aria-label={t.home}
+                  title={t.home}
                 >
                   <Home size={13} className="size-[13px]" aria-hidden="true" />
                 </NavLink>
@@ -409,6 +423,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
 }
 
 export function MenuButton({ onClick }: { onClick: () => void }) {
+  const t = APP_COPY[useLocale()].sidebar;
   return (
     <Button
       type="button"
@@ -416,7 +431,7 @@ export function MenuButton({ onClick }: { onClick: () => void }) {
       size="icon-lg"
       onClick={onClick}
       className="lg:hidden shrink-0 rounded-lg"
-      aria-label="Ouvrir le menu de navigation"
+      aria-label={t.openMenu}
     >
       <Menu size={18} className="size-[18px]" aria-hidden="true" />
     </Button>
