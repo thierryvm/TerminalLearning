@@ -7,7 +7,12 @@ import {
   OS_DIM, OS_META, OS_ORDER, type FlatCommand,
 } from './reference/CommandDetails';
 import { usePageSEO } from '../hooks/useLessonSEO';
-import { PAGE_SEO } from '../data/pageSeo';
+import { referenceSeo } from '../data/pageSeo';
+import { useLocale } from '../i18n/locale';
+import { localizePath } from '../i18n/paths';
+import { useAlternates } from '../i18n/useAlternates';
+import { localizeCategoryLabel, localizeFlatCommand } from '../i18n/reference';
+import { REFERENCE_COPY } from '../i18n/reference/copy';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { AiTutorPanel } from './ai/AiTutorPanel';
@@ -24,21 +29,31 @@ import { useUserRole } from '@/lib/hooks/useUserRole';
  * the catalogue — it flows through here automatically.
  */
 
+/** Filter "every category": not the id of any category. */
+const ALL = '*';
+
 export function CommandReference() {
   const { selectedEnv } = useEnvironment();
   const { role } = useUserRole();
   const [search, setSearch] = useState('');
-  const [activeCategory, setActiveCategory] = useState('Tous');
+  // The id of a category, or ALL: never a label, which changes with the language.
+  const [activeCategory, setActiveCategory] = useState(ALL);
   const [expanded, setExpanded] = useState<string | null>(null);
+  const locale = useLocale();
+  const t = REFERENCE_COPY[locale];
 
-  usePageSEO(PAGE_SEO.reference);
+  usePageSEO(referenceSeo(locale));
+  useAlternates('/app/reference');
+
+  // The catalogue in the language of the page: the search reads what is shown.
+  const commands = useMemo(() => allCommands.map((cmd) => localizeFlatCommand(cmd, locale)), [locale]);
 
   const filtered = useMemo(() => {
     const q = search.toLowerCase();
-    return allCommands.filter((cmd) => {
+    return commands.filter((cmd) => {
       // Only show commands available on the selected OS (replaces hideOn/showOnly).
       if (!cmd.compatibility.includes(selectedEnv)) return false;
-      const matchesCategory = activeCategory === 'Tous' || cmd.categoryLabel === activeCategory;
+      const matchesCategory = activeCategory === ALL || cmd.categoryId === activeCategory;
       if (!matchesCategory) return false;
       if (!q) return true;
       const envCmd = commandForEnv(cmd, selectedEnv).command.toLowerCase();
@@ -49,12 +64,13 @@ export function CommandReference() {
         envCmd.includes(q)
       );
     });
-  }, [search, activeCategory, selectedEnv]);
+  }, [commands, search, activeCategory, selectedEnv]);
 
+  // Grouped by category id, in the order of the catalogue.
   const grouped = useMemo(
     () =>
       filtered.reduce<Record<string, FlatCommand[]>>((acc, cmd) => {
-        (acc[cmd.categoryLabel] ??= []).push(cmd);
+        (acc[cmd.categoryId] ??= []).push(cmd);
         return acc;
       }, {}),
     [filtered],
@@ -75,11 +91,11 @@ export function CommandReference() {
             <Terminal size={22} className="text-blue-400" />
           </div>
           <div>
-            <h1 className="text-[var(--github-text-primary)]">Référence des commandes</h1>
+            <h1 className="text-[var(--github-text-primary)]">{t.title}</h1>
             <div className="flex items-center gap-2 mt-0.5">
               <span className={`text-xs px-2 py-0.5 rounded-full border ${envMeta.lit}`}>{envMeta.label}</span>
               <p className="text-[var(--github-text-secondary)] text-sm">
-                {filtered.length} commande{filtered.length > 1 ? 's' : ''} sur ton environnement
+                {t.count(filtered.length)}
               </p>
             </div>
           </div>
@@ -90,7 +106,7 @@ export function CommandReference() {
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--github-text-secondary)]" />
           <Input
             type="text"
-            placeholder="Rechercher une commande..."
+            placeholder={t.searchPlaceholder}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full bg-[var(--github-border-secondary)] border border-[var(--github-border-primary)] rounded-xl pl-9 pr-4 py-2.5 text-base md:text-sm text-[var(--github-text-primary)] placeholder-[#8b949e] outline-none focus:border-[#58a6ff] transition-colors font-mono"
@@ -104,17 +120,17 @@ export function CommandReference() {
           container query, not a viewport breakpoint: the sidebar eats the width.
           The thin scrollbar tells mouse users the row scrolls. */}
       <div className="flex gap-2 mb-6 pb-1 overflow-x-auto snap-x scroll-px-6 [scrollbar-width:thin] -mx-6 px-6 @3xl:flex-wrap @3xl:overflow-visible @3xl:mx-0 @3xl:px-0 @3xl:pb-0">
-        {categories.map((cat) => (
+        {[{ id: ALL, label: t.all }, ...categories.map((cat) => ({ id: cat.id, label: localizeCategoryLabel(cat, locale) }))].map((cat) => (
           <Button
-            key={cat}
+            key={cat.id}
             type="button"
-            variant={activeCategory === cat ? 'tl-filter-pill-active' : 'tl-filter-pill'}
+            variant={activeCategory === cat.id ? 'tl-filter-pill-active' : 'tl-filter-pill'}
             size="tl-filter-pill-size"
             className="shrink-0 snap-start whitespace-nowrap"
-            onClick={() => setActiveCategory(cat)}
-            aria-pressed={activeCategory === cat}
+            onClick={() => setActiveCategory(cat.id)}
+            aria-pressed={activeCategory === cat.id}
           >
-            {cat}
+            {cat.label}
           </Button>
         ))}
       </div>
@@ -126,7 +142,7 @@ export function CommandReference() {
             <span
               className={`text-xs px-2.5 py-1 rounded-full border ${categoryColors[category] ?? 'text-gray-400 bg-gray-500/10 border-gray-500/20'}`}
             >
-              {category}
+              {cmds[0].categoryLabel}
             </span>
             <span className="text-xs text-[var(--github-text-secondary)]">{cmds.length}</span>
           </div>
@@ -172,7 +188,7 @@ export function CommandReference() {
                           <span
                             key={os}
                             className={`text-[10px] px-1.5 py-0.5 rounded border font-medium ${supported ? OS_META[os].lit : OS_DIM}`}
-                            title={supported ? `Disponible sur ${OS_META[os].label}` : `Indisponible sur ${OS_META[os].short}`}
+                            title={supported ? t.available(OS_META[os].label) : t.unavailable(OS_META[os].short)}
                           >
                             {OS_META[os].short}
                           </span>
@@ -190,10 +206,10 @@ export function CommandReference() {
                     <div className="border-t border-[var(--github-border-primary)] px-4 py-3 space-y-3">
                       <CommandDetails id={`${panelId}-details`} cmd={cmd} selectedEnv={selectedEnv} />
                       <Link
-                        to={`/app/reference/${commandSlug(cmd)}`}
+                        to={localizePath(`/app/reference/${commandSlug(cmd)}`, locale)}
                         className="inline-flex items-center gap-1 min-h-11 text-sm text-emerald-400 hover:text-emerald-300 hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50"
                       >
-                        Fiche complète de {cmd.name}
+                        {t.fullPage(cmd.name)}
                         <ChevronRight size={14} aria-hidden="true" />
                       </Link>
                     </div>
@@ -208,7 +224,7 @@ export function CommandReference() {
       {filtered.length === 0 && (
         <div className="text-center py-16 text-[var(--github-text-secondary)]">
           <Search size={32} className="mx-auto mb-3 opacity-30" />
-          <p>Aucune commande trouvée pour &ldquo;{search}&rdquo;</p>
+          <p>{t.noResult(search)}</p>
         </div>
       )}
     </div>

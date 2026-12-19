@@ -5,6 +5,18 @@
 
 ---
 
+## 📖 19 décembre 2026 — La référence des commandes existe en anglais
+
+*Traduction · lot 4 · /en/app/reference*
+
+**Le défi :** un lecteur anglophone pouvait suivre les leçons en anglais, mais le lien « Reference » du menu le renvoyait vers les fiches françaises.
+
+**La décision :** `/en/app/reference` et la page de chaque commande sont les mêmes composants que la version française, avec d'autres mots. Les 82 commandes ont leur résumé, leur syntaxe, leurs erreurs courantes et l'explication de chacun de leurs exemples en anglais. Ce qui se tape ne change pas : les lignes d'exemple restent celles que le simulateur exécute sur ses fichiers d'entraînement. Seuls les mots de remplissage des formes génériques (`rm fichier.txt` devient `rm file.txt`) sont traduits, toujours par le même mot anglais. Le catalogue français n'est pas modifié.
+
+**L'impact :** 38 tests gardent ces pages. Ils refusent une commande, un exemple ou une erreur sans anglais, comparent les options citées dans les deux langues, vérifient le lexique imposé et dessinent chaque fiche en français et en anglais pour exiger la même structure. Douze fautes plantées exprès ont toutes été attrapées. Les pages anglaises ne sont pas encore pré-rendues ni inscrites au sitemap : ce sera fait avec les leçons anglaises.
+
+---
+
 ## 🌍 19 décembre 2026 — L'application s'ouvre en anglais : tableau de bord, leçons et terminal
 
 *Traduction · lots 3 et 5 · /en/app*
@@ -13,7 +25,7 @@
 
 **La décision :** `/en/app` et `/en/app/learn/…` affichent les mêmes composants que la version française, avec d'autres mots : le sélecteur de langue ne fait que traduire. Les 66 leçons des 11 modules ont leur texte anglais, chargé seulement pour qui lit en anglais. Le moteur du terminal et `curriculum.ts` ne sont pas modifiés : chaque ligne que le simulateur écrit est traduite au moment de l'affichage, par une table relue, et les exercices restent vérifiés sur ce que le simulateur a réellement produit. Ce que l'élève tape lui appartient et n'est jamais traduit, tout comme les messages des vrais outils (`No such file or directory`), les fichiers d'entraînement et le projet Git d'exemple, qui restent tels quels dans toutes les langues.
 
-**L'impact :** 52 tests gardent cette ouverture. Ils lisent le code du moteur pour refuser tout message français sans traduction, rejouent la solution de chaque exercice dans les trois environnements, comparent la structure des pages dans les deux langues et vérifient qu'aucun mot français ne reste côté anglais. Six fautes plantées exprès ont toutes été attrapées. Restent en français pour l'instant, et annoncés comme tels : la référence des commandes, les réglages, le profil, le Tuteur IA et le formulaire d'aide.
+**L'impact :** 52 tests gardent cette ouverture. Ils lisent le code du moteur pour refuser tout message français sans traduction, rejouent la solution de chaque exercice dans les trois environnements, comparent la structure des pages dans les deux langues et vérifient qu'aucun mot français ne reste côté anglais. Six fautes plantées exprès ont toutes été attrapées. Restent en français pour l'instant, et annoncés comme tels : les réglages, le profil, le Tuteur IA et le formulaire d'aide.
 
 ---
 

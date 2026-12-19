@@ -66,11 +66,35 @@ export function careerPathPageSeo(path: { slug: string; title: string; audience:
 }
 
 /** Title, description and path of the page of one command (/app/reference/:slug). */
-export function commandPageSeo(cmd: { id: string; name: string; summary: string; syntax: string }): PageSeo {
+export function commandPageSeo(
+  cmd: { id: string; name: string; summary: string; syntax: string },
+  locale: Locale = 'fr',
+): PageSeo {
+  const path = localizePath(`/app/reference/${cmd.id.replace(/_/g, '-')}`, locale);
+  // `cmd` is given in the language of the page (i18n/reference: localizeCommand).
+  if (locale === 'en') {
+    return {
+      title: `${cmd.name}: ${cmd.summary} — Terminal Learning`,
+      description: `${cmd.summary}. Syntax: ${cmd.syntax}. Explained examples, common mistakes and the Linux, macOS and Windows variants, to try in a free online terminal.`,
+      path,
+      lang: 'en',
+    };
+  }
   return {
     title: `${cmd.name} : ${cmd.summary} — Terminal Learning`,
     description: `${cmd.summary}. Syntaxe : ${cmd.syntax}. Exemples expliqués, erreurs courantes et variantes Linux, macOS et Windows, à essayer dans un terminal en ligne gratuit.`,
-    path: `/app/reference/${cmd.id.replace(/_/g, '-')}`,
+    path,
+  };
+}
+
+/** Title, description and path of the command reference (/app/reference). */
+export function referenceSeo(locale: Locale = 'fr'): PageSeo {
+  if (locale !== 'en') return PAGE_SEO.reference;
+  return {
+    title: 'Command reference — Terminal Learning',
+    description: `Complete reference of ${TOTAL_COMMANDS} terminal commands: compatibility and variants by OS (Linux / macOS / Windows PowerShell), syntax, examples, common mistakes and official sources. Navigation, files, permissions, network, Git/GitHub.`,
+    path: localizePath('/app/reference', 'en'),
+    lang: 'en',
   };
 }
 

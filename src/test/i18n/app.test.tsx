@@ -159,10 +159,11 @@ describe('dashboard and menu', () => {
 
   it('keep the reader in English: lessons open under /en/app', async () => {
     const { container } = await drawn('en', '/app', true);
-    // Pages of the app that are not translated yet keep their French address: never a dead link.
     const links = Array.from(container.querySelectorAll('a')).map((a) => a.getAttribute('href') ?? '');
     expect(links).toContain('/en/app');
-    expect(links).toContain('/app/reference');
+    expect(links).toContain('/en/app/reference');
+    // The French twin is never linked from the English menu.
+    expect(links).not.toContain('/app/reference');
     // The first module of the menu, then its first lesson.
     const first = curriculum[0];
     const menu = screen.getByRole('dialog', { name: APP_COPY.en.sidebar.navLabel });

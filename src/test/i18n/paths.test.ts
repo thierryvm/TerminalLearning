@@ -27,13 +27,23 @@ describe('links between languages', () => {
   });
 
   it('never invents an English page that is not translated yet', () => {
-    expect(hasEnglish('/app/reference')).toBe(false);
-    expect(localizePath('/app/reference/ls', 'en')).toBe('/app/reference/ls');
+    expect(hasEnglish('/app/teacher')).toBe(false);
+    expect(localizePath('/app/teacher/classes/abc', 'en')).toBe('/app/teacher/classes/abc');
     expect(localizePath('/app/settings', 'en')).toBe('/app/settings');
     expect(otherLanguage('/app/profile')).toBeNull();
   });
 
-  it('opens the dashboard and the lessons in English, and nothing else of the app yet', () => {
+  it('opens the command reference in English, one address per command', () => {
+    expect(localizePath('/app/reference', 'en')).toBe('/en/app/reference');
+    expect(localizePath('/app/reference/git-commit', 'en')).toBe('/en/app/reference/git-commit');
+    expect(otherLanguage('/en/app/reference/ls')).toEqual({ locale: 'fr', to: '/app/reference/ls' });
+    expect(otherLanguage('/app/reference')).toEqual({ locale: 'en', to: '/en/app/reference' });
+    // The slug of a command page has hyphens only: a catalogue id (zip_unzip) has no twin.
+    expect(hasEnglish('/app/reference/zip_unzip')).toBe(false);
+    expect(hasEnglish('/app/reference/ls/extra')).toBe(false);
+  });
+
+  it('opens the dashboard, the lessons and the reference in English, and nothing else of the app yet', () => {
     expect(localizePath('/app', 'en')).toBe('/en/app');
     expect(localizePath('/app/learn/navigation/pwd', 'en')).toBe('/en/app/learn/navigation/pwd');
     expect(otherLanguage('/en/app/learn/git/git-init')).toEqual({ locale: 'fr', to: '/app/learn/git/git-init' });
