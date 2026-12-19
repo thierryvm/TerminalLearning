@@ -36,7 +36,7 @@ const buttonVariants = cva(
           "border border-[var(--github-border-primary)] hover:border-emerald-500/40 text-[var(--github-text-secondary)] hover:text-emerald-400 font-medium focus-visible:border-[var(--github-border-primary)] focus-visible:ring-emerald-500/60 focus-visible:ring-2 focus-visible:ring-offset-0",
         // Terminal Learning — Landing nav + footer variants (THI-92)
         "emerald-nav":
-          "bg-emerald-500 hover:bg-emerald-400 text-[#0d1117] font-medium transition-colors",
+          "bg-emerald-500 hover:bg-emerald-400 text-[#0d1117] font-medium transition-colors focus-visible:ring-emerald-500/60 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--github-bg)]",
         "ghost-gh-neutral":
           "border border-[var(--github-border-primary)] hover:border-[#8b949e]/40 text-[var(--github-text-secondary)] hover:text-[var(--github-text-primary)] font-medium",
         "nav-link":
