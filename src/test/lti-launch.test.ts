@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import type { VercelRequest, VercelResponse } from '@vercel/node';
+import type { VercelRequest, VercelResponse } from '../../api/_vercel-types';
 
 vi.mock('@sentry/node', () => ({
   captureMessage: vi.fn(),

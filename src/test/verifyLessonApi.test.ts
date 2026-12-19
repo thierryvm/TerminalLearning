@@ -7,7 +7,7 @@
 import { execFileSync } from 'node:child_process';
 import { createHmac } from 'node:crypto';
 import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest';
-import type { VercelRequest, VercelResponse } from '@vercel/node';
+import type { VercelRequest, VercelResponse } from '../../api/_vercel-types';
 import handler, { parseInput, runReplay, signPass } from '~/api/verify-lesson';
 
 beforeAll(() => {

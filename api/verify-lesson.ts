@@ -33,7 +33,7 @@
  * scripts/build-verify-worker.mjs during `npm run build` and shipped through
  * vercel.json `includeFiles`.
  */
-import type { VercelRequest, VercelResponse } from '@vercel/node';
+import type { VercelRequest, VercelResponse } from './_vercel-types';
 import { createHmac } from 'node:crypto';
 import path from 'node:path';
 import { Worker } from 'node:worker_threads';
