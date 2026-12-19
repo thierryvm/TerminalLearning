@@ -20,6 +20,8 @@ import { CAREER_PATHS } from '../src/app/data/careerPaths';
 import { CareerPathContent, CareerPathIndexContent } from '../src/app/components/paths/CareerPathPage';
 import { allCommands } from '../src/app/components/reference/CommandDetails';
 import { CommandIndexContent, CommandPageContent } from '../src/app/components/reference/CommandPage';
+import { NextStepsContent } from '../src/app/components/NextSteps';
+import { nextStepsSeo } from '../src/app/i18n/nextSteps';
 
 const PAGES: Record<string, { seo: PageSeo; Component: ComponentType }> = {
   story: { seo: PAGE_SEO.story, Component: Story },
@@ -82,6 +84,15 @@ export function renderPages(): Array<{ seo: PageSeo; body: string; sitemap?: boo
       }),
     ];
   });
+  // "What next?" (from the simulator to the real terminal), in French and in English.
+  for (const locale of ['fr', 'en'] as Locale[]) {
+    const seo = nextStepsSeo(locale);
+    paths.push({
+      seo,
+      body: render(seo.path, <LocaleProvider locale={locale}><NextStepsContent /></LocaleProvider>),
+      alternates: '/et-apres',
+    });
+  }
   // One page per lesson, as plain reading for Linux: the theory and the exercise's goal.
   const lessons = curriculum.flatMap((mod) =>
     mod.lessons.map((lesson) => {

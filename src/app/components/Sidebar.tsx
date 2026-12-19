@@ -18,6 +18,8 @@ import { SidebarRowButton } from './ui/sidebar-row-button';
 import { SidebarLessonButton } from './ui/sidebar-lesson-button';
 import { EnvPill } from './ui/env-pill';
 import { EnvIcon } from './EnvIcon';
+import { useLocale } from '../i18n/locale';
+import { LOCKED_MODULE_COPY, modulesBefore } from '../i18n/lockedModules';
 
 interface SidebarProps {
   isOpen: boolean;
@@ -65,7 +67,9 @@ function SidebarSectionLabel({ children, className = '' }: { children: ReactNode
 
 export function Sidebar({ isOpen, onClose }: SidebarProps) {
   const navigate = useNavigate();
+  const lockedCopy = LOCKED_MODULE_COPY[useLocale()];
   const { isLessonCompleted, getModuleProgress, overallProgress, syncStatus, unlockTree } = useProgress();
+  const isModuleDone = (id: string) => unlockTree.find((u) => u.moduleId === id)?.completed ?? false;
   const { selectedEnv, setEnvironment } = useEnvironment();
   const { role } = useUserRole();
   const { user } = useAuth();
@@ -268,6 +272,8 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
             const isExpanded = isModuleExpanded(expandedModules, mod.id, activeModuleId);
             const unlockStatus = unlockTree.find((u) => u.moduleId === mod.id);
             const locked = unlockStatus ? !unlockStatus.unlocked : false;
+            const before = locked ? modulesBefore(mod.id, curriculum, isModuleDone) : [];
+            const missingCount = before.length;
 
             return (
               <div key={mod.id}>
@@ -275,13 +281,16 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                 <SidebarRowButton
                   type="button"
                   locked={locked}
-                  onClick={locked ? undefined : () => toggleModule(mod.id)}
-                  disabled={locked}
+                  // A locked module opens the preview of its first lesson, which
+                  // spells out what to finish first (and offers to unlock all).
+                  onClick={locked
+                    ? () => handleLessonClick(mod.id, mod.lessons[0].id)
+                    : () => toggleModule(mod.id)}
                   aria-label={locked
-                    ? `${mod.title} — verrouillé, Niv. ${unlockStatus?.level}`
+                    ? lockedCopy.aria(mod.title, missingCount)
                     : `${mod.title} — ${completed}/${total} leçons`}
                   className="group"
-                  title={locked ? `Prérequis : ${unlockStatus?.missingPrerequisiteLabels.join(', ')}` : undefined}
+                  title={locked && missingCount > 0 ? lockedCopy.tooltip(before) : undefined}
                 >
                   {locked ? (
                     <Lock size={15} className="size-[15px] text-[var(--github-text-secondary)] shrink-0" />
@@ -290,7 +299,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                   )}
                   <span className="flex-1 text-left truncate">{mod.title}</span>
                   {locked ? (
-                    <span className="text-xs text-[var(--github-text-secondary)] font-mono shrink-0">Niv. {unlockStatus?.level}</span>
+                    <span className="text-xs text-[var(--github-text-secondary)] font-mono shrink-0">{lockedCopy.level(unlockStatus?.level ?? 1)}</span>
                   ) : (
                     <>
                       <span className="text-xs text-[var(--github-text-secondary)] font-mono shrink-0">{completed}/{total}</span>
@@ -304,9 +313,9 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                 </SidebarRowButton>
 
                 {/* Locked hint */}
-                {locked && (
-                  <div className="ml-8 px-2 py-1 text-xs text-[var(--github-text-secondary)] leading-tight">
-                    Termine {unlockStatus?.missingPrerequisiteLabels.join(' & ')} pour débloquer
+                {locked && missingCount > 0 && (
+                  <div aria-hidden="true" className="ml-8 px-2 pb-1 text-xs text-[var(--github-text-secondary)] leading-tight">
+                    {lockedCopy.hint(missingCount)}
                   </div>
                 )}
 

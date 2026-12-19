@@ -1,6 +1,6 @@
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import {
-  CheckCircle2, ChevronRight, Terminal, Award, BookOpen, Zap, Lock,
+  CheckCircle2, ChevronRight, Terminal, Award, BookOpen, Zap, Lock, Footprints,
 } from 'lucide-react';
 import { curriculum } from '../data/curriculum';
 import { useProgress } from '../context/ProgressContext';
@@ -14,6 +14,10 @@ import { AiTutorPanel } from './ai/AiTutorPanel';
 import { StaffQuickActions } from './dashboard/StaffQuickActions';
 import { CareerPathDashboardCard } from './paths/CareerPathDashboardCard';
 import { useUserRole } from '@/lib/hooks/useUserRole';
+import { useLocale } from '../i18n/locale';
+import { LOCKED_MODULE_COPY, modulesBefore } from '../i18n/lockedModules';
+import { NEXT_STEPS_COPY } from '../i18n/nextSteps';
+import { localizePath } from '../i18n/paths';
 
 const MODULE_GRADIENTS: Record<string, string> = {
   navigation: 'from-emerald-500/20 to-emerald-500/5',
@@ -47,7 +51,11 @@ type ModuleProgressStyle = React.CSSProperties & {
 
 export function Dashboard() {
   const navigate = useNavigate();
+  const locale = useLocale();
+  const lockedCopy = LOCKED_MODULE_COPY[locale];
+  const nextSteps = NEXT_STEPS_COPY[locale].dashboardLink;
   const { overallProgress, totalCompleted, totalLessons, getModuleProgress, isLessonCompleted, isModuleUnlocked, unlockTree } = useProgress();
+  const isModuleDone = (id: string) => unlockTree.find((u) => u.moduleId === id)?.completed ?? false;
   // THI-275 Stage B2 — forward the authenticated user's RBAC role so the
   // AI tutor picks the right per-role system prompt. `null` for anonymous
   // (the dispatcher falls back to the student prompt).
@@ -198,26 +206,30 @@ export function Dashboard() {
               ? 'border-[var(--github-border-primary)]'
               : (MODULE_BORDER[mod.id] ?? 'border-gray-500/30 hover:border-gray-500/60');
 
+            const missing = locked ? modulesBefore(mod.id, curriculum, isModuleDone) : [];
             const ariaLabel = locked
-              ? `${mod.title} — verrouillé, Niv. ${unlockStatus?.level}`
+              ? lockedCopy.aria(mod.title, missing.length)
               : `${mod.title} — ${completed}/${total} leçons`;
+            // A locked card opens the preview of its first lesson, which lists
+            // what to finish first and offers to unlock everything.
+            const target = `/app/learn/${mod.id}/${mod.lessons[0].id}`;
 
             return (
               <Card
                 key={mod.id}
                 variant="tl-module"
-                role={locked ? undefined : 'button'}
-                tabIndex={locked ? undefined : 0}
+                role="button"
+                tabIndex={0}
                 aria-label={ariaLabel}
-                aria-disabled={locked ? true : undefined}
-                className={`relative min-h-11 border group ${gradient} ${border} ${
-                  locked ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'
+                title={locked && missing.length > 0 ? lockedCopy.tooltip(missing) : undefined}
+                className={`relative min-h-11 border group cursor-pointer ${gradient} ${border} ${
+                  locked ? 'opacity-70 hover:opacity-90 transition-opacity' : ''
                 }`}
-                onClick={() => !locked && navigate(`/app/learn/${mod.id}/${mod.lessons[0].id}`)}
-                onKeyDown={locked ? undefined : (e) => {
+                onClick={() => navigate(target)}
+                onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
-                    navigate(`/app/learn/${mod.id}/${mod.lessons[0].id}`);
+                    navigate(target);
                   }
                 }}
               >
@@ -233,7 +245,7 @@ export function Dashboard() {
                     <div>
                       <div className={`text-sm ${locked ? 'text-[var(--github-text-secondary)]' : 'text-[var(--github-text-primary)]'}`}>{mod.title}</div>
                       <div className="text-[var(--github-text-secondary)] text-xs">
-                        {locked ? `Niveau ${unlockStatus?.level}` : `${total} leçons`}
+                        {locked ? lockedCopy.level(unlockStatus?.level ?? 1) : `${total} leçons`}
                       </div>
                     </div>
                   </div>
@@ -246,12 +258,11 @@ export function Dashboard() {
                   )}
                 </div>
 
-                {locked ? (
-                  <p className="text-[var(--github-text-secondary)] text-xs mb-3 leading-relaxed">
-                    Termine {unlockStatus?.missingPrerequisiteLabels.join(' & ')} pour débloquer
+                <p className="text-[var(--github-text-secondary)] text-xs mb-3 leading-relaxed">{mod.description}</p>
+                {locked && missing.length > 0 && (
+                  <p aria-hidden="true" className="text-[var(--github-text-secondary)] text-xs font-mono">
+                    {lockedCopy.hint(missing.length)}
                   </p>
-                ) : (
-                  <p className="text-[var(--github-text-secondary)] text-xs mb-3 leading-relaxed">{mod.description}</p>
                 )}
 
                 {/* Progress — only for unlocked modules */}
@@ -288,6 +299,19 @@ export function Dashboard() {
           })}
         </div>
       </div>
+
+      {/* What next: the bridge to the real terminal (/et-apres). */}
+      <Link
+        to={localizePath('/et-apres', locale)}
+        className="group mt-8 flex items-center gap-3 rounded-xl border border-[var(--github-border-primary)] bg-[var(--github-bg-secondary)] p-4 transition-colors hover:border-emerald-500/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+      >
+        <Footprints size={18} className="text-emerald-400 shrink-0" aria-hidden="true" />
+        <span className="flex-1 min-w-0">
+          <span className="block text-sm font-medium text-[var(--github-text-primary)]">{nextSteps.title}</span>
+          <span className="block text-xs text-[var(--github-text-secondary)]">{nextSteps.body}</span>
+        </span>
+        <ChevronRight size={16} className="text-[var(--github-text-secondary)] shrink-0 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
+      </Link>
 
       {/* Recent lessons */}
       {totalCompleted > 0 && (

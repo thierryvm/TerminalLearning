@@ -5,6 +5,30 @@
 
 ---
 
+## ✅ 15 décembre 2026 — « Réussite vérifiée par le serveur » sous chaque exercice
+
+*Espace enseignement · phase 3 · réussite vérifiée en service*
+
+**Le défi :** le serveur savait certifier une leçon, mais personne ne le lui demandait, et sa mise en service restait à prouver en conditions réelles.
+
+**La décision :** quand un élève connecté réussit un exercice, la page de leçon envoie les commandes tapées dans cette session de terminal à `api/verify-lesson`, puis affiche la réponse sous le message de réussite (en français et en anglais). Si le serveur ne peut pas vérifier, la leçon reste validée : la vérification ajoute une preuve, elle ne retire jamais rien. Un élève non connecté n'envoie rien.
+
+**L'impact :** en production, un test réel avec l'élève de test passe 4 sur 4. Le serveur refuse une mauvaise transcription et certifie la bonne. La marque arrive dans la progression, et l'élève ne peut pas l'effacer. Trois tests couvrent la page : la transcription complète, l'échec silencieux et l'élève anonyme.
+
+---
+
+## 🌱 15 décembre 2026 — Des premières minutes plus douces pour le débutant
+
+*UX · retour d'un testeur · FR + EN*
+
+**Le défi :** un testeur s'est mis dans la peau d'un débutant absolu. Trois frictions : à 0 %, la barre latérale affichait sous chaque module verrouillé une longue phrase (« Termine Navigation & Fichiers & Dossiers & … pour débloquer ») ; le Tuteur IA demandait d'emblée une clé API, ce qui ressemble à une épreuve technique pour qui découvre le terminal ; et rien n'accompagnait le passage du simulateur au vrai terminal de son ordinateur.
+
+**La décision :** un module verrouillé dit seulement « 2 modules avant » ; la liste complète est au survol, et un clic ouvre l'aperçu du module, qui explique quoi terminer et propose de tout débloquer. Le Tuteur IA s'ouvre sur « bonus facultatif » avec un bouton « Pas maintenant », et la clé est expliquée en trois étapes (avec un lien direct pour la créer et le coût dit franchement). Nouvelle page [« Et après ? »](https://terminallearning.dev/et-apres) : ouvrir son terminal sous Windows, macOS ou Linux, cinq premières minutes dans un dossier d'essai, ce qui change pour de vrai (pas de corbeille, droits d'administrateur, ne pas coller ce qu'on ne comprend pas) et quatre ressources gratuites pour continuer. Elle est liée depuis le tableau de bord et existe aussi en anglais (`/en/et-apres`).
+
+**L'impact :** trois tests nouveaux (barre latérale, premier écran du tuteur, page « Et après ? » au même squelette en français et en anglais). Le module « Personnaliser son terminal » reste à faire au lot 9.
+
+---
+
 ## 🧹 15 décembre 2026 — Plus de page d'erreur indexée par Google
 
 *SEO · finitions de la vitrine*
@@ -25,7 +49,7 @@
 
 **La décision :** un point d'entrée `api/verify-lesson` rejoue les commandes de l'élève dans un worker tué au bout de 3 secondes (une expression régulière piégée ne bloque donc rien). Si l'exercice est réussi, il signe « cet élève, cette leçon, cet environnement, maintenant ». La base vérifie la signature avec un secret rangé dans son coffre (Vault), puis pose seule la marque `verified_at`. Ce secret ne sait faire qu'une chose : cocher « vérifiée » pour l'élève qui appelle, dans la minute. Aucune clé `service_role` dans Vercel.
 
-**L'impact :** 21 tests sur le point d'entrée (dont une regex catastrophique tuée à l'échéance) et des tests SQL sur la migration 041 : le navigateur ne peut ni poser ni effacer la marque, et une signature volée, périmée, faite pour un autre élève ou une autre leçon est refusée. Mise en service quand le secret sera posé ; l'envoi depuis la page de leçon suit.
+**L'impact :** 21 tests sur le point d'entrée (dont une regex catastrophique tuée à l'échéance) et des tests SQL sur la migration 041 : le navigateur ne peut ni poser ni effacer la marque, et une signature volée, périmée, faite pour un autre élève ou une autre leçon est refusée. Mise en service le jour même (entrée « Réussite vérifiée par le serveur »).
 
 ---
 

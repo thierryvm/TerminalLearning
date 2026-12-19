@@ -28,15 +28,21 @@ import {
   type ChangeEvent,
 } from 'react';
 import { Link } from 'react-router';
+import { AiKeySteps, AiTutorOptionalNote } from './AiTutorIntro';
+import { AI_TUTOR_GUIDE_URL } from '../../i18n/aiTutorIntro';
 
 export interface AiConsentModalProps {
   /** Called when the learner ticks the checkbox and confirms. */
   onAccept: () => void;
   /** Optional: CSS class overrides for embedding contexts. */
   className?: string;
+  /** Optional: closes the tutor for a learner who does not want it now. */
+  onDismiss?: () => void;
+  /** Show how to get a key in three steps (the steps describe OpenRouter). */
+  showKeySteps?: boolean;
 }
 
-export function AiConsentModal({ onAccept, className }: AiConsentModalProps) {
+export function AiConsentModal({ onAccept, className, onDismiss, showKeySteps = false }: AiConsentModalProps) {
   const [checked, setChecked] = useState(false);
   const checkboxId = useId();
 
@@ -65,6 +71,8 @@ export function AiConsentModal({ onAccept, className }: AiConsentModalProps) {
       <h3 id="ai-consent-title" className="sr-only">
         Consentement Tuteur IA
       </h3>
+      <AiTutorOptionalNote onDismiss={onDismiss} />
+      {showKeySteps && <AiKeySteps />}
       <p>
         Avant d'utiliser le tuteur IA, j'ai besoin que tu confirmes trois
         points importants :
@@ -93,7 +101,7 @@ export function AiConsentModal({ onAccept, className }: AiConsentModalProps) {
         </Link>
         . Pas sûr·e du provider à choisir ?{' '}
         <a
-          href="https://github.com/thierryvm/TerminalLearning/blob/main/docs/guides/ai-tutor-quickstart.md"
+          href={AI_TUTOR_GUIDE_URL}
           target="_blank"
           rel="noopener noreferrer"
           className="text-[var(--github-accent)] underline hover:text-[var(--github-accent-hover)]"
