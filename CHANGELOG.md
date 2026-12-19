@@ -14,6 +14,15 @@
 **La décision :** la même page s'ouvre à l'adresse `/en/app/join`. Le lien partagé par l'enseignant ne change pas ; le code qu'il porte suit maintenant le lecteur quand il change de langue et quand il revient de la connexion. La phrase qui dit ce que l'enseignant verra (nom d'affichage, leçons réussies et dates, jamais l'adresse e-mail) promet la même chose dans les deux langues. La garde « connecte-toi d'abord » est la même sur les deux adresses.
 
 **L'impact :** 18 tests gardent la page dans chaque état (formulaire vide, code prérempli, envoi, erreur, classe rejointe, élève déjà inscrit, visiteur non connecté) : même structure, aucun mot français côté anglais, une phrase anglaise pour chaque message d'erreur, et le code jamais perdu. Dix-neuf fautes plantées exprès sur vingt ont été attrapées d'emblée ; un test a été ajouté pour la vingtième. L'audit de sécurité ne relève rien de bloquant sur le retour de connexion. Restent en français : les espaces enseignant, établissement et administration.
+## 🎯 19 décembre 2026 — Le tableau de bord dit où reprendre
+
+*Audit de l'expérience · lot C, design de l'application*
+
+**Le défi :** le haut du tableau de bord empilait une barre de progression, trois compteurs et un bouton « Continuer » qui ne disait pas vers quoi. Le terminal des leçons, lui, restait gris alors que la vitrine s'éclaire de la couleur du système choisi.
+
+**La décision :** une seule carte « Ta prochaine leçon » nomme le module et la leçon, avec un bouton et un anneau de progression. Le terminal de leçon prend la couleur du système (ambre Linux, violet macOS, bleu Windows) et passe au vert un instant quand l'exercice est réussi (sans animation si l'appareil demande moins de mouvement). La Référence reprend ces mêmes couleurs : Linux n'y est plus vert.
+
+**L'impact :** un clic suffit pour reprendre, on sait vers quelle leçon. Vérifié à 1440 et 390 px, sans débordement horizontal ; 4 101 tests verts.
 
 ---
 

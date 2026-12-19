@@ -43,10 +43,11 @@ export const categoryColors: Record<string, string> = {
 };
 
 // Per-OS metadata. `lit` is used when the command supports the OS, `dim` when not.
+// Same hues as the system picker and the landing (ENV_META): amber Linux, violet macOS, sky Windows.
 export const OS_META: Record<SelectedEnv, { short: string; label: string; lit: string }> = {
-  linux: { short: 'Linux', label: 'Linux / bash', lit: 'text-emerald-300 bg-emerald-500/15 border-emerald-500/30' },
+  linux: { short: 'Linux', label: 'Linux / bash', lit: 'text-amber-300 bg-amber-500/15 border-amber-500/30' },
   macos: { short: 'macOS', label: 'macOS / zsh', lit: 'text-violet-300 bg-violet-500/15 border-violet-500/30' },
-  windows: { short: 'Win', label: 'Windows / PowerShell', lit: 'text-cyan-300 bg-cyan-500/15 border-cyan-500/30' },
+  windows: { short: 'Win', label: 'Windows / PowerShell', lit: 'text-sky-300 bg-sky-500/15 border-sky-500/30' },
 };
 export const OS_DIM = 'text-[var(--github-text-secondary)]/40 bg-transparent border-[var(--github-border-primary)]';
 export const OS_ORDER: SelectedEnv[] = ['linux', 'macos', 'windows'];

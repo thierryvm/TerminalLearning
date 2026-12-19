@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router';
 import {
-  CheckCircle2, ChevronRight, Terminal, Award, BookOpen, Zap, Lock, Footprints,
+  CheckCircle2, ChevronRight, Terminal, BookOpen, Lock, Footprints,
 } from 'lucide-react';
 import { curriculum } from '../data/curriculum';
 import { useProgress } from '../context/ProgressContext';
@@ -8,10 +8,11 @@ import { iconMap } from '../data/moduleIcons';
 import { usePageSEO } from '../hooks/useLessonSEO';
 import { setFreeAccess, useFreeAccess } from '../lib/freeAccess';
 import { Button } from './ui/button';
-import { Card, CardContent, CardHeader } from './ui/card';
+import { Card } from './ui/card';
 import { Progress } from './ui/progress';
 import { AiTutorPanel } from './ai/AiTutorPanel';
 import { StaffQuickActions } from './dashboard/StaffQuickActions';
+import { ResumeCard } from './dashboard/ResumeCard';
 import { CareerPathDashboardCard } from './paths/CareerPathDashboardCard';
 import { useUserRole } from '@/lib/hooks/useUserRole';
 import { useLocale } from '../i18n/locale';
@@ -64,7 +65,7 @@ export function Dashboard() {
   // The modules under the name the reader sees: a locked module lists them.
   const named = curriculum.map((m) => ({ id: m.id, prerequisites: m.prerequisites, title: moduleTitle(m, locale) }));
   const nextSteps = NEXT_STEPS_COPY[locale].dashboardLink;
-  const { overallProgress, totalCompleted, totalLessons, getModuleProgress, isLessonCompleted, isModuleUnlocked, unlockTree } = useProgress();
+  const { totalCompleted, getModuleProgress, isLessonCompleted, isModuleUnlocked, unlockTree } = useProgress();
   const isModuleDone = (id: string) => unlockTree.find((u) => u.moduleId === id)?.completed ?? false;
   // THI-275 Stage B2 — forward the authenticated user's RBAC role so the
   // AI tutor picks the right per-role system prompt. `null` for anonymous
@@ -113,7 +114,7 @@ export function Dashboard() {
           ask "what should I learn next?" style questions. */}
       <AiTutorPanel lang={locale} role={role} />
       {/* Header */}
-      <div className="mb-8">
+      <div className="mb-6">
         <div className="flex items-center gap-3 mb-4">
           <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
             <Terminal size={24} className="text-emerald-400" />
@@ -128,67 +129,13 @@ export function Dashboard() {
             classes before their own progress. Renders nothing for students
             and guests. */}
         <StaffQuickActions />
-
-        {/* Overall progress */}
-        <Card variant="tl-surface" className="p-5">
-          <CardHeader className="p-0 mb-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Award size={18} className="text-amber-400" />
-                <span className="text-sm text-[var(--github-text-secondary)]">{t.overall}</span>
-              </div>
-              <span className="text-emerald-400 font-mono text-sm">{overallProgress}%</span>
-            </div>
-          </CardHeader>
-          <CardContent className="p-0">
-            <Progress
-              variant="tl"
-              value={overallProgress}
-              aria-label={t.overallAria(overallProgress)}
-            />
-            <div className="mt-3 flex items-center justify-between text-xs text-[var(--github-text-secondary)]">
-              <span>{t.completed(totalCompleted)}</span>
-              <span>{t.remaining(totalLessons - totalCompleted)}</span>
-            </div>
-          </CardContent>
-        </Card>
       </div>
 
-
-      {/* Stats row */}
-      <div className="grid grid-cols-3 gap-4 mb-8">
-        <Card variant="tl-stat">
-          <BookOpen size={20} className="text-blue-400 mb-2" />
-          <div className="text-xl text-[var(--github-text-primary)] font-mono">{totalLessons}</div>
-          <div className="text-xs text-[var(--github-text-secondary)] text-center">{t.totalLessons}</div>
-        </Card>
-        <Card variant="tl-stat">
-          <CheckCircle2 size={20} className="text-emerald-400 mb-2" />
-          <div className="text-xl text-[var(--github-text-primary)] font-mono">{totalCompleted}</div>
-          <div className="text-xs text-[var(--github-text-secondary)] text-center">{t.done}</div>
-        </Card>
-        <Card variant="tl-stat">
-          <Zap size={20} className="text-amber-400 mb-2" />
-          <div className="text-xl text-[var(--github-text-primary)] font-mono">{curriculum.length}</div>
-          <div className="text-xs text-[var(--github-text-secondary)] text-center">{t.modules}</div>
-        </Card>
-      </div>
-
-      {/* CTA */}
-      {/* THI-308 UX 2026 — full-width is a mobile pattern; on desktop a primary
-          pill should hug its content (sm:w-auto) so it reads as a deliberate
-          CTA rather than a stretched bar. Stays full-width at the thumb on
-          mobile. */}
-      <Button
-        variant="emerald"
-        size="cta-pill"
-        onClick={handleContinue}
-        className="w-full sm:w-auto mb-8 min-h-11"
-      >
-        <Terminal size={18} aria-hidden="true" />
-        <span>{totalCompleted === 0 ? t.start : totalCompleted === totalLessons ? t.review : t.resume}</span>
-        <ChevronRight size={16} aria-hidden="true" />
-      </Button>
+      <ResumeCard
+        next={firstIncompleteLesson()}
+        totalCompleted={totalCompleted}
+        onContinue={handleContinue}
+      />
 
       <CareerPathDashboardCard />
 
