@@ -10,6 +10,9 @@
  * window — a manual safety net if the user hits an edge case the refund
  * logic misses, without having to clear localStorage by hand.
  */
+import { AI_TUTOR_COPY } from '@/app/i18n/aiTutor';
+import { useLocale } from '@/app/i18n/locale';
+
 interface Props {
   remaining: number;
   total?: number;
@@ -17,6 +20,7 @@ interface Props {
 }
 
 export function RateLimitBadge({ remaining, total = 30, onReset }: Props) {
+  const t = AI_TUTOR_COPY[useLocale()].badge;
   const low = remaining <= 5;
   const empty = remaining === 0;
   const colour = empty
@@ -29,10 +33,10 @@ export function RateLimitBadge({ remaining, total = 30, onReset }: Props) {
     return (
       <span
         className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${colour}`}
-        title={`${remaining} questions restantes pour cette session (compteur côté navigateur uniquement)`}
-        aria-label={`Requêtes restantes : ${remaining} sur ${total}`}
+        title={t.title(remaining)}
+        aria-label={t.aria(remaining, total)}
       >
-        {remaining}/{total} restantes
+        {t.label(remaining, total)}
       </span>
     );
   }
@@ -42,11 +46,11 @@ export function RateLimitBadge({ remaining, total = 30, onReset }: Props) {
       type="button"
       onClick={onReset}
       className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium transition outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 focus-visible:ring-offset-0 ${colour}`}
-      title="Cliquer pour réinitialiser le compteur local (filet de sécurité — utile si tu as enchaîné des tests qui échouent)"
-      aria-label={`Requêtes restantes : ${remaining} sur ${total}. Cliquer pour réinitialiser.`}
+      title={t.resetTitle}
+      aria-label={t.ariaReset(remaining, total)}
     >
       <span>
-        {remaining}/{total} restantes
+        {t.label(remaining, total)}
       </span>
       <span aria-hidden="true">↻</span>
     </button>

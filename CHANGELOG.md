@@ -14,6 +14,17 @@
 **La décision :** Tab complète toujours une commande en cours, mais une ligne vide, Maj+Tab ou Échap puis Tab rendent la main au navigateur, et une phrase le dit dès qu'on utilise le clavier. Seul écart avec bash : Tab sur une ligne vide ne liste plus toutes les commandes (la touche ⇥ de la barre mobile le fait toujours). Un lien « Aller au contenu » saute le menu. Les leçons du menu deviennent de vrais liens, la leçon ouverte est surlignée et annoncée. Les leçons en aperçu reçoivent la même barre et la même navigation que les autres. « Se connecter » ouvre la fenêtre et ramène ensuite à la page en cours, par le même chemin que les pages réservées. Sur mobile, le bas du menu est plus compact pour laisser voir plus de modules.
 
 **L'impact :** 8 tests gardent ces comportements (sortie du terminal, leçon active, lien d'évitement en français et en anglais, aperçu sans impasse). Vérifié dans un navigateur à 1440 et 390 px.
+---
+
+## ✨ 19 décembre 2026 — Le Tuteur IA parle anglais sur les pages anglaises
+
+*Traduction · lot 6, troisième tranche · panneau du Tuteur IA*
+
+**Le défi :** sur une page anglaise, le tuteur répondait déjà en anglais, mais tout son panneau restait en français : le consentement, le formulaire de clé, la passphrase, les boutons. Et depuis la référence des commandes anglaise, il répondait en français.
+
+**La décision :** le même panneau prend ses mots dans la langue de la page. Le texte du consentement garde ses trois engagements, mot pour mot : la clé reste dans le navigateur, les questions partent directement chez le fournisseur, la clé se supprime à tout moment. Ce qui est dit au modèle n'est pas modifié ; la page Référence lui transmet maintenant la langue, comme le tableau de bord et les leçons. Une petite faute du français est corrigée au passage : il manquait une espace dans « peut être révoqué à tout moment ».
+
+**L'impact :** 16 tests gardent le panneau à chaque étape (consentement, clé refusée, chiffrement, passphrase, conversation, erreur de quota) : même structure dans les deux langues, aucun mot français côté anglais, mêmes mots en gras, et une requête identique au fournisseur à la langue près. Quinze fautes plantées exprès ont toutes été attrapées. Les audits garde-fous IA et sécurité ne relèvent rien de bloquant. Restent en français : la page des réglages IA et les consignes du tuteur pour les enseignants et administrateurs.
 
 ---
 

@@ -30,6 +30,10 @@ import {
 import { Link } from 'react-router';
 import { AiKeySteps, AiTutorOptionalNote } from './AiTutorIntro';
 import { AI_TUTOR_GUIDE_URL } from '../../i18n/aiTutorIntro';
+import { AI_TUTOR_COPY } from '../../i18n/aiTutor';
+import { useLocale } from '../../i18n/locale';
+import { localizePath } from '../../i18n/paths';
+import { Rich } from '../../i18n/Rich';
 
 export interface AiConsentModalProps {
   /** Called when the learner ticks the checkbox and confirms. */
@@ -45,6 +49,8 @@ export interface AiConsentModalProps {
 export function AiConsentModal({ onAccept, className, onDismiss, showKeySteps = false }: AiConsentModalProps) {
   const [checked, setChecked] = useState(false);
   const checkboxId = useId();
+  const locale = useLocale();
+  const t = AI_TUTOR_COPY[locale].consent;
 
   const handleCheckboxChange = (e: ChangeEvent<HTMLInputElement>) => {
     setChecked(e.target.checked);
@@ -69,44 +75,34 @@ export function AiConsentModal({ onAccept, className, onDismiss, showKeySteps = 
       }
     >
       <h3 id="ai-consent-title" className="sr-only">
-        Consentement Tuteur IA
+        {t.title}
       </h3>
       <AiTutorOptionalNote onDismiss={onDismiss} />
       {showKeySteps && <AiKeySteps />}
-      <p>
-        Avant d'utiliser le tuteur IA, j'ai besoin que tu confirmes trois
-        points importants :
-      </p>
+      <p>{t.intro}</p>
       <ul className="list-disc space-y-1 pl-5 text-[var(--github-text-secondary)]">
-        <li>
-          Ta clé API reste stockée sur <strong>ce navigateur uniquement</strong>.
-          Aucun serveur Terminal Learning ne la voit.
-        </li>
-        <li>
-          Tes questions sont envoyées <strong>directement au provider choisi</strong>{' '}
-          (OpenRouter, Anthropic, OpenAI ou Gemini). Ton historique terminal,
-          ton profil et tes données de leçon ne sont pas partagés.
-        </li>
-        <li>
-          Tu peux supprimer ta clé à tout moment via le bouton « Oublier ma clé ».
-        </li>
+        {t.points.map((point) => (
+          <li key={point}>
+            <Rich text={point} />
+          </li>
+        ))}
       </ul>
       <p className="text-xs text-[var(--github-text-secondary)]">
-        Détails complets dans la{' '}
+        {t.detailsBefore}
         <Link
-          to="/privacy#ai-processing"
+          to={`${localizePath('/privacy', locale)}#ai-processing`}
           className="text-[var(--github-accent)] underline hover:text-[var(--github-accent-hover)]"
         >
-          section IA de la politique de confidentialité
+          {t.privacyLink}
         </Link>
-        . Pas sûr·e du provider à choisir ?{' '}
+        {t.detailsAfter}
         <a
           href={AI_TUTOR_GUIDE_URL}
           target="_blank"
           rel="noopener noreferrer"
           className="text-[var(--github-accent)] underline hover:text-[var(--github-accent-hover)]"
         >
-          Lire le guide démarrage (5 min) →
+          {t.guideLink}
         </a>
       </p>
       <label
@@ -122,7 +118,7 @@ export function AiConsentModal({ onAccept, className, onDismiss, showKeySteps = 
           aria-describedby="ai-consent-summary"
         />
         <span id="ai-consent-summary" className="text-[var(--github-text-primary)]">
-          <strong>J'ai lu et compris</strong> les trois points ci-dessus.
+          <Rich text={t.read} />
         </span>
       </label>
       <button
@@ -131,18 +127,14 @@ export function AiConsentModal({ onAccept, className, onDismiss, showKeySteps = 
         disabled={!checked}
         className="mt-2 self-start rounded-md bg-[var(--github-accent)] px-4 py-2 text-sm font-medium text-white outline-none transition hover:bg-[var(--github-accent-hover)] focus-visible:ring-2 focus-visible:ring-emerald-500/60 focus-visible:ring-offset-0 disabled:cursor-not-allowed disabled:opacity-50"
       >
-        Accepter et utiliser le tuteur IA
+        {t.accept}
       </button>
       <p className="text-xs text-[var(--github-text-secondary)]">
-        Ton consentement est valable <strong>12 mois</strong> et peut être
-        <strong>révoqué à tout moment</strong> depuis la page{' '}
+        <Rich text={t.validityBefore} />
         <code className="rounded bg-[var(--github-bg-tertiary)] px-1 py-0.5">
           /app/settings
         </code>
-        . Le bouton « Oublier ma clé » ci-dessous ne fait que{' '}
-        <strong>supprimer la clé API</strong> ; il ne révoque pas
-        l'enregistrement du consentement (utilise la page paramètres pour
-        ça).
+        <Rich text={t.validityAfter} />
       </p>
     </div>
   );
