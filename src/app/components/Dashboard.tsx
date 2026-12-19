@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router';
 import {
-  CheckCircle2, ChevronRight, Terminal, BookOpen, Lock, Footprints,
+  CheckCircle2, ChevronRight, Terminal, BookOpen, Lock, Footprints, LockOpen, Route,
 } from 'lucide-react';
 import { curriculum } from '../data/curriculum';
 import { useProgress } from '../context/ProgressContext';
@@ -141,18 +141,39 @@ export function Dashboard() {
 
       {/* Modules */}
       <div>
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 mb-4">
-          <h2 className="text-[var(--github-text-primary)]">{t.modules}</h2>
-          {/* Guided path by default; free access is the opt-in for those who know the basics. */}
+        <h2 className="text-[var(--github-text-primary)] mb-3">{t.modules}</h2>
+        {/* Guided path by default; free access is the opt-in for those who
+            know the basics. A visible status card, not a small text link:
+            Thierry missed the old link (19/12/2026). */}
+        <Card
+          variant="tl-surface"
+          className={`mb-4 p-4 flex flex-col sm:flex-row sm:items-center gap-3 ${freeAccess ? 'border-amber-500/40' : ''}`}
+        >
+          <div className="flex items-start gap-3 flex-1 min-w-0">
+            {freeAccess ? (
+              <LockOpen size={18} className="text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
+            ) : (
+              <Route size={18} className="text-emerald-400 shrink-0 mt-0.5" aria-hidden="true" />
+            )}
+            <div className="min-w-0">
+              <p className="text-sm text-[var(--github-text-primary)]">
+                {freeAccess ? t.freeAccess.onTitle : t.freeAccess.offTitle}
+              </p>
+              <p className="text-xs text-[var(--github-text-secondary)] mt-0.5">
+                {freeAccess ? t.freeAccess.onDetail : t.freeAccess.offDetail}
+              </p>
+            </div>
+          </div>
           <Button
             type="button"
-            variant="nav-link"
-            size="tl-nav-inline-xs"
+            variant={freeAccess ? 'ghost-gh-neutral' : 'emerald-soft'}
+            size="tl-nav-cta"
+            className="shrink-0 self-start sm:self-auto"
             onClick={() => setFreeAccess(!freeAccess)}
           >
-            {freeAccess ? t.freeAccessOn : t.freeAccessOff}
+            {freeAccess ? t.freeAccess.onAction : t.freeAccess.offAction}
           </Button>
-        </div>
+        </Card>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {curriculum.map((mod) => {
             const Icon = iconMap[mod.iconName] ?? BookOpen;

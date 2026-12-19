@@ -4,9 +4,11 @@ import { findCareerPath, type CareerPath } from '../data/careerPaths';
 /**
  * The career path a learner chose to follow ("Suivre ce parcours").
  *
- * Stored on this device only (no account data), like the chosen environment
- * and free access. It never unlocks a module: it only adds a discreet reminder
- * in the lessons of that path and a "next key lesson" link.
+ * Stored on this device; when signed in, also copied to the account
+ * (user_metadata.career_path, see careerPathAccountSync.tsx) so every device
+ * shows it, and cleared from the device at sign-out. It never unlocks a
+ * module: it only adds a discreet reminder in the lessons of that path and a
+ * "next key lesson" link.
  */
 export const CAREER_PATH_KEY = 'tl-career-path';
 

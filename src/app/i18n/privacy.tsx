@@ -83,6 +83,7 @@ const fr = {
     account: [
       <>Ton <B>adresse email</B> et, en cas de connexion OAuth, les informations de profil transmises par GitHub ou Google (identifiant, nom d'affichage, avatar).</>,
       <>Ta <B>progression synchronisée</B> (leçons complétées, scores), stockée sur les serveurs Supabase.</>,
+      <>Le <B>parcours métier que tu suis</B>, si tu en choisis un, pour l'afficher sur tous tes appareils. Il est retiré de l'appareil quand tu te déconnectes.</>,
       <>La <B>date de validation de l'écran d'âge</B> — un simple horodatage, jamais ta date de naissance (voir « Mineurs » ci-dessous).</>,
     ] as ReactNode[],
     classesTitle: 'Classes',
@@ -352,6 +353,7 @@ const en: PrivacyCopy = {
     account: [
       <>Your <B>email address</B> and, when you sign in with OAuth, the profile information passed on by GitHub or Google (identifier, display name, avatar).</>,
       <>Your <B>synced progress</B> (completed lessons, scores), stored on Supabase servers.</>,
+      <>The <B>career path you follow</B>, if you choose one, so that every device shows it. It is removed from the device when you sign out.</>,
       <>The <B>date the age screen was validated</B> — a simple timestamp, never your date of birth (see “Minors” below).</>,
     ],
     classesTitle: 'Classes',
