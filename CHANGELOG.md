@@ -5,6 +5,18 @@
 
 ---
 
+## 🧭 20 décembre 2026 — Les parcours métier prennent des couleurs
+
+*Audit de l'expérience · design des pages /parcours*
+
+**Le défi :** les pages « Parcours par métier » étaient des listes grises de texte et de liens, plus fades que l'accueil qui y mène. Thierry : « c'est fade ».
+
+**La décision :** la même lumière que l'accueil, tirée de la couleur du système choisi. Sur la liste, chaque métier a son icône, et le trajet de ses modules apparaît en pastilles de couleur avec le nombre de leçons clés. Sur la page d'un métier, l'en-tête est éclairé, les modules sont reliés par un rail numéroté, chacun dans sa couleur, et les leçons deviennent des pastilles cliquables. Rien ne change dans les données ni dans les liens, en français comme en anglais.
+
+**L'impact :** on voit d'un coup d'œil la route de chaque métier. Vérifié à 1440 et 390 px, sans débordement ; 4 145 tests verts.
+
+---
+
 ## 🛡️ 19 décembre 2026 — L'enseignant voit les leçons vérifiées par le serveur
 
 *Espace enseignement · phase 3 · brique 3*
