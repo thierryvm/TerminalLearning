@@ -46,6 +46,10 @@ const buttonVariants = cva(
         // Terminal Learning — translucent emerald CTA (LessonPage nav, THI-99)
         "emerald-soft":
           "bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/20 transition-colors focus-visible:border-emerald-500/20 focus-visible:ring-emerald-500/60 focus-visible:ring-2 focus-visible:ring-offset-0",
+        // Terminal Learning — title of a clickable card (Dashboard modules).
+        // No own ring: the parent card shows it via has-[button:focus-visible].
+        "tl-card-title":
+          "justify-start text-left whitespace-normal font-normal rounded-sm focus-visible:ring-0",
         // Terminal Learning — list row (Dashboard recent lessons, THI-95)
         "tl-ghost":
           "w-full justify-start text-left whitespace-normal text-[var(--github-text-primary)] hover:bg-[#21262d] transition-colors focus-visible:ring-inset",
@@ -94,6 +98,7 @@ const buttonVariants = cva(
         "cta-hero": "h-auto rounded-xl px-8 py-3.5 text-base",
         "icon-round": "size-auto rounded-full p-3",
         "link-inline": "h-auto p-0",
+        "card-title": "h-auto p-0",
         "footer-link": "h-auto min-h-11 px-2",
         // Terminal Learning — Dashboard list row (THI-95)
         "tl-list-row": "h-auto min-h-11 px-4 py-3 rounded-none",

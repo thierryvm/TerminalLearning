@@ -223,7 +223,7 @@ export function Dashboard() {
                 title={locked && missing.length > 0 ? lockedCopy.tooltip(missing) : undefined}
                 className={`relative min-h-11 border group cursor-pointer ${gradient} ${border} ${
                   locked ? 'opacity-70 hover:opacity-90 transition-opacity' : ''
-                } has-[button:focus-visible]:ring-2 has-[button:focus-visible]:ring-emerald-500/60`}
+                }`}
                 // Mouse convenience: the whole card is clickable. Keyboard and
                 // screen readers use the real button on the title below.
                 onClick={() => navigate(target)}
@@ -238,17 +238,19 @@ export function Dashboard() {
                       )}
                     </div>
                     <div>
-                      <button
+                      <Button
                         type="button"
+                        variant="tl-card-title"
+                        size="card-title"
                         onClick={(e) => {
                           e.stopPropagation();
                           navigate(target);
                         }}
-                        className={`block text-left text-sm rounded-sm focus-visible:outline-none ${locked ? 'text-[var(--github-text-secondary)]' : 'text-[var(--github-text-primary)]'}`}
+                        className={locked ? 'text-[var(--github-text-secondary)]' : 'text-[var(--github-text-primary)]'}
                       >
                         {mod.title}
                         <span className="sr-only"> {srDetail}</span>
-                      </button>
+                      </Button>
                       <div className="text-[var(--github-text-secondary)] text-xs">
                         {locked ? lockedCopy.level(unlockStatus?.level ?? 1) : `${total} leçons`}
                       </div>
