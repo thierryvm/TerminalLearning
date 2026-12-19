@@ -29,6 +29,8 @@ const PLACEHOLDERS: Record<string, string> = {
   '<dossier>': '<folder>',
   '<répertoire>': '<directory>',
   '<chemin>': '<path>',
+  ':groupe`': ':group`',
+  'nom-processus': 'process-name',
   '<nom>': '<name>',
 };
 const withEnglishPlaceholders = (text: string) =>
@@ -112,6 +114,27 @@ const code = all.flatMap((l) => l.code);
 
 /** A line the learner types: it starts with the prompt of a shell. */
 const isCommandLine = (line: string) => /^(?:\$|PS>|%|>|#\s*\$) /.test(line) || /^PS [A-Z]:\\[^>]*> /.test(line);
+
+/** Words a comment may hold unchanged: names of tools and of things typed. */
+const SAME_COMMENT_WORDS = new Set<string>([]);
+
+/**
+ * Text a command says aloud, not a command: `echo "Serveur lancé !"` is the one
+ * case where a command line is translated. Each entry is listed and reviewed.
+ */
+const SAID_ALOUD: Record<string, string> = {
+  '$ echo "Serveur lancé !"': '$ echo "Server started!"',
+  'PS> $job = Start-Job -ScriptBlock { Start-Sleep 30; "Terminé!" }': 'PS> $job = Start-Job -ScriptBlock { Start-Sleep 30; "Done!" }',
+};
+
+/**
+ * What is typed on a command line, without the remark that follows it:
+ * `$ sudo -i          # ouvrir un shell root` types `$ sudo -i`. The remark is
+ * text like any other comment: translated, and it starts in the same column.
+ */
+const REMARK = /\s+# .*$/;
+const typedPart = (line: string) => line.replace(REMARK, '');
+const remarkOf = (line: string) => (isCommandLine(line) ? (line.match(REMARK)?.[0] ?? '') : line);
 
 describe('lessons in English: nothing missing', () => {
   it('translates at least the first module', () => {
@@ -209,7 +232,8 @@ describe('lessons in English: the same lesson', () => {
         continue;
       }
       a.forEach((line, i) => {
-        if (isCommandLine(line) && line !== b[i]) drift.push(`${key} line ${i + 1}: "${line}" became "${b[i]}"`);
+        if (isCommandLine(line) && typedPart(SAID_ALOUD[line] ?? line) !== typedPart(b[i])) drift.push(`${key} line ${i + 1}: "${line}" became "${b[i]}"`);
+        if (isCommandLine(line) && line.search(REMARK) + (line.match(REMARK)?.[0].indexOf('#') ?? 0) !== b[i].search(REMARK) + (b[i].match(REMARK)?.[0].indexOf('#') ?? 0)) drift.push(`${key} line ${i + 1}: the remark after the command moved or vanished`);
         if (isCommandLine(b[i]) !== isCommandLine(line)) drift.push(`${key} line ${i + 1}: a command line on one side only`);
       });
     }
@@ -223,6 +247,8 @@ describe('lessons in English: the same lesson', () => {
       const b = en.split('\n');
       fr.split('\n').forEach((line, i) => {
         if (line === b[i] || b[i] === undefined) return;
+        // The remark after a command is free text: only what is typed is held (test above).
+        if (isCommandLine(line) && typedPart(SAID_ALOUD[line] ?? line) === typedPart(b[i])) return;
         if (isPracticeFileLine(line)) {
           drift.push(`${key} line ${i + 1}: "${line}" is what a practice file holds, it must stay as it is`);
           return;
@@ -238,14 +264,18 @@ describe('lessons in English: the same lesson', () => {
   it('examples: no French left in the comments and outputs', () => {
     // A command line is what the learner types: the test above keeps it identical
     // to the French one. A name it handles (fichier.txt) may come back in the output.
-    const left = code.flatMap(({ key, en }) => {
+    const left = code.flatMap(({ key, fr, en }) => {
       const lines = en.split('\n');
-      const typed = new Set(lines.filter(isCommandLine).flatMap((line) => line.split(/[\s/\\]+/)));
+      const french = fr.split('\n');
+      const typed = new Set(lines.filter(isCommandLine).flatMap((line) => typedPart(line).split(/[\s/\\]+/)));
       return lines.flatMap((line, i) => {
-        if (isCommandLine(line) || isPracticeFileLine(line)) return [];
-        const rest = line.split(/(\s+)/).filter((word) => !typed.has(word)).join('');
+        if (isPracticeFileLine(line)) return [];
+        const rest = remarkOf(line).split(/(\s+)/).filter((word) => !typed.has(word)).join('');
         return [
-          ...frenchLeftovers(rest, FILE_NAMES).map((hit) => `${key} line ${i + 1}: ${hit}`),
+          ...frenchLeftovers(rest, FILE_NAMES)
+            // `1 ?  00:00:01 init`, `MiB Mem :`: the spacing of a real tool, left as the French shows it.
+            .filter((hit) => !(line === french[i] && !line.startsWith('#') && hit.startsWith('French punctuation')))
+            .map((hit) => `${key} line ${i + 1}: ${hit}`),
           ...(FRENCH_WITHOUT_ACCENT.test(rest) ? [`${key} line ${i + 1}: ${line}`] : []),
         ];
       });
@@ -253,11 +283,46 @@ describe('lessons in English: the same lesson', () => {
     expect(left).toEqual([]);
   });
 
+  it('examples: a command quoted inside a comment or an output is not touched', () => {
+    // `#   taskkill /PID 2048 /F   par numéro` or `[1] 1234   # [numéro] PID`:
+    // the words are translated, what looks like something typed stays, in its column.
+    const technical = (line: string) =>
+      [...line.matchAll(/\S+/g)]
+        .map((m) => m[0].replace(/^[([]+/, '').replace(/[:,.;)\]]+$/, ''))
+        .filter((word) => word.length > 1 && /[\d\\%$|&=+_~*]|^[-/]|[A-Z].*-[A-Z]/.test(word) && !/[\u00C0-\u017F]/.test(word));
+    const drift = code.flatMap(({ key, fr, en }) => {
+      const b = en.split('\n');
+      return fr.split('\n').flatMap((line, i) => {
+        if (line === b[i] || b[i] === undefined || isCommandLine(line)) return [];
+        const [x, y] = [technical(line), technical(b[i])];
+        return x.join(' ') === y.join(' ') ? [] : [`${key} line ${i + 1}: [${x.join(' ')}] became [${y.join(' ')}]`];
+      });
+    });
+    expect(drift).toEqual([]);
+  });
+
+  it('examples: a comment is never the same in both languages', () => {
+    // French without accents ("# nettoyer") looks like nothing to a word list:
+    // a comment or a remark left as the French wrote it is caught here instead.
+    const same = code.flatMap(({ key, fr, en }) => {
+      const b = en.split('\n');
+      const typed = new Set(b.filter(isCommandLine).flatMap((line) => typedPart(line).split(/[\s/\\]+/)));
+      return fr.split('\n').flatMap((line, i) => {
+        const remark = isCommandLine(line) ? remarkOf(line) : line.startsWith('#') ? line : '';
+        const said = isCommandLine(b[i] ?? '') ? remarkOf(b[i]) : (b[i] ?? '');
+        if (remark === '' || remark !== said || isPracticeFileLine(line)) return [];
+        const words = remark.split(/[^\p{L}]+/u).filter((w) => w.length >= 4 && !typed.has(w) && !SAME_COMMENT_WORDS.has(w));
+        return words.length > 0 ? [`${key} line ${i + 1}: "${remark.trim()}" is the same in French and in English`] : [];
+      });
+    });
+    expect(same).toEqual([]);
+  });
+
   it('keeps the lines of an example the same width where a diagram lines them up', () => {
     // "commande   options   argument" under "ls -la Documents": the columns must still point at their word.
     for (const { key, fr, en } of code) {
       if (!fr.includes('│')) continue;
-      const bars = (text: string) => text.split('\n').filter((l) => l.includes('│')).map((l) => [...l].flatMap((c, i) => (c === '│' ? [i] : [])));
+      const bars = (text: string) => text.split('\n').filter((l) => /[│└├]/.test(l)).map((l) => [...l].flatMap((c, i) => (/[│└├┌┐┘─↑↓]/.test(c) ? [`${c}${i}`] : [])));
       expect(bars(en), key).toEqual(bars(fr));
       const starts = (text: string) => {
         const lines = text.split('\n');
@@ -273,7 +338,7 @@ describe('lessons in English: the same lesson', () => {
 const SAME_IN_BOTH: readonly string[] = [];
 
 /** French words without an accent that the accent-based detector cannot see in an example. */
-const FRENCH_WITHOUT_ACCENT = /\b(?:commandes?|disponibles|chemin|liste le contenu|sans|avec|il|sur quoi|agir|apparaît|param[eè]tre)\b/i;
+const FRENCH_WITHOUT_ACCENT = /\b(?:commandes?|disponibles|chemin|liste le contenu|sans|avec|il|sur quoi|agir|apparaît|param[eè]tre|proprio|groupe|ouvrir|lister|relancer|vider|changer|retirer|ajouter)\b/i;
 
 describe('lessons in English: the same exercise', () => {
   it('keeps the validator, the steps and the setup of the French lesson', () => {

@@ -10,12 +10,16 @@ import type { BlockText, ExerciseText, ModuleBody, StepText } from './types';
 import { FICHIERS_EN } from './fichiers';
 import { LECTURE_EN } from './lecture';
 import { NAVIGATION_EN } from './navigation';
+import { PERMISSIONS_EN } from './permissions';
+import { PROCESSUS_EN } from './processus';
 
 /** The modules whose lessons are translated in full, by module id. */
 export const LESSONS_EN: Record<string, ModuleBody> = {
   navigation: NAVIGATION_EN,
   fichiers: FICHIERS_EN,
   lecture: LECTURE_EN,
+  permissions: PERMISSIONS_EN,
+  processus: PROCESSUS_EN,
 };
 
 export function moduleDescription(mod: Pick<Module, 'id' | 'description'>, locale: Locale): string {
