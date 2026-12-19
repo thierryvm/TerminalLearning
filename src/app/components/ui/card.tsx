@@ -18,7 +18,7 @@ const cardVariants = cva(
         // Terminal Learning — module card with dynamic gradient (THI-95)
         // The gradient + border colour are injected via className at usage site.
         "tl-module":
-          "bg-gradient-to-br text-[var(--github-text-primary)] transition-all duration-200 p-4 gap-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60",
+          "bg-gradient-to-br text-[var(--github-text-primary)] transition-all duration-200 p-4 gap-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 has-[button:focus-visible]:ring-2 has-[button:focus-visible]:ring-emerald-500/60",
       },
     },
     defaultVariants: {

@@ -1,10 +1,11 @@
 import type { ComponentType } from 'react';
 import {
   Terminal, BookOpen, Zap, Shield,
-  ShieldCheck, Github, Infinity, Lock, CheckCircle2,
+  ShieldCheck, Infinity, Lock, CheckCircle2,
   Compass, FolderOpen, FileText, Cpu, GitMerge, GitBranch, GitFork, Globe,
   Code2, Bot,
 } from 'lucide-react';
+import { Github } from '@/app/components/icons/GithubIcon';
 import type { SelectedEnvironment } from '../context/EnvironmentContext';
 
 // ── Computed totals ───────────────────────────────────────────────────────────

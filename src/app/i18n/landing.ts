@@ -21,7 +21,7 @@ import type { SelectedEnvironment } from '../context/EnvironmentContext';
 const fr = {
   nav: {
     githubAria: 'Voir le projet sur GitHub',
-    switchTo: { to: '/en', lang: 'en', label: 'EN', aria: 'English version' },
+    switchTo: { to: '/en', lang: 'en', label: 'EN', aria: 'EN — English version' },
     login: 'Se connecter',
     start: 'Commencer',
     paths: 'Parcours',
@@ -43,7 +43,6 @@ const fr = {
     shareAria: 'Partager Terminal Learning',
     copied: 'Lien copié !',
     share: 'Partager',
-    installAria: "Installer l'application",
     install: "Installer l'app",
   },
   share: {
@@ -182,7 +181,7 @@ export type LandingCopy = typeof fr;
 const en: LandingCopy = {
   nav: {
     githubAria: 'View the project on GitHub',
-    switchTo: { to: '/', lang: 'fr', label: 'FR', aria: 'Version française' },
+    switchTo: { to: '/', lang: 'fr', label: 'FR', aria: 'FR — version française' },
     login: 'Sign in',
     start: 'Start',
     paths: 'Career paths',
@@ -204,7 +203,6 @@ const en: LandingCopy = {
     shareAria: 'Share Terminal Learning',
     copied: 'Link copied!',
     share: 'Share',
-    installAria: 'Install the app',
     install: 'Install the app',
   },
   share: {

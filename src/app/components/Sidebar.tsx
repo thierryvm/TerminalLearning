@@ -286,9 +286,6 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                   onClick={locked
                     ? () => handleLessonClick(mod.id, mod.lessons[0].id)
                     : () => toggleModule(mod.id)}
-                  aria-label={locked
-                    ? lockedCopy.aria(mod.title, missingCount)
-                    : `${mod.title} — ${completed}/${total} leçons`}
                   className="group"
                   title={locked && missingCount > 0 ? lockedCopy.tooltip(before) : undefined}
                 >
@@ -299,10 +296,15 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                   )}
                   <span className="flex-1 text-left truncate">{mod.title}</span>
                   {locked ? (
-                    <span className="text-xs text-[var(--github-text-secondary)] font-mono shrink-0">{lockedCopy.level(unlockStatus?.level ?? 1)}</span>
+                    <>
+                      <span className="text-xs text-[var(--github-text-secondary)] font-mono shrink-0">{lockedCopy.level(unlockStatus?.level ?? 1)}</span>
+                      {/* Read after the visible text, never instead of it (WCAG 2.5.3). */}
+                      <span className="sr-only"> {lockedCopy.detail(missingCount)}</span>
+                    </>
                   ) : (
                     <>
                       <span className="text-xs text-[var(--github-text-secondary)] font-mono shrink-0">{completed}/{total}</span>
+                      <span className="sr-only"> leçons</span>
                       {isExpanded ? (
                         <ChevronDown size={14} className="size-[14px] text-[var(--github-text-secondary)] shrink-0" />
                       ) : (

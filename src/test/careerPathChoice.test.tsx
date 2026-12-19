@@ -153,7 +153,8 @@ describe('on the dashboard and the path page', () => {
     const { container } = renderAt('/', <CareerPathDashboardCard />);
     const bar = container.querySelector('[data-slot="progress-indicator"]') as HTMLElement;
     expect(bar.className).toContain('emerald');
-    expect(bar.style.transform).toBe('translateX(-0%)');
+    // -0% and 0% are the same offset; jsdom 31 serialises it as 0%.
+    expect(bar.style.transform).toMatch(/^translateX\(-?0%\)$/);
   });
 
   it('marks the followed path in the list of paths', () => {

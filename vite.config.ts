@@ -17,9 +17,9 @@ export default defineConfig({
   resolve: {
     alias: {
       // Alias @ to the src directory
-      '@': path.resolve(__dirname, './src'),
+      '@': path.resolve(import.meta.dirname, './src'),
       // Alias ~ to the project root (for markdown imports)
-      '~': path.resolve(__dirname, '.'),
+      '~': path.resolve(import.meta.dirname, '.'),
     },
   },
 
@@ -27,19 +27,19 @@ export default defineConfig({
   assetsInclude: ['**/*.svg', '**/*.csv'],
 
   build: {
-    rollupOptions: {
+    rolldownOptions: {
       output: {
-        // Function form automatically captures sub-modules and stays in sync
-        // as imports evolve, unlike a static object which can silently drift.
-        manualChunks(id) {
-          if (id.includes('node_modules/react') || id.includes('node_modules/react-dom') || id.includes('node_modules/react-router')) {
-            return 'react-vendor';
-          }
-          if (id.includes('node_modules/motion')) return 'motion';
-          if (id.includes('node_modules/@sentry')) return 'sentry';
-          if (id.includes('node_modules/@supabase')) return 'supabase';
-          if (id.includes('node_modules/recharts')) return 'charts';
-          if (id.includes('node_modules/lucide-react')) return 'icons';
+        // Vite 8 (Rolldown): codeSplitting groups replace the deprecated
+        // manualChunks function. Same buckets as before.
+        codeSplitting: {
+          groups: [
+            { name: 'react-vendor', test: /node_modules[\\/]react/ },
+            { name: 'motion', test: /node_modules[\\/]motion/ },
+            { name: 'sentry', test: /node_modules[\\/]@sentry/ },
+            { name: 'supabase', test: /node_modules[\\/]@supabase/ },
+            { name: 'charts', test: /node_modules[\\/]recharts/ },
+            { name: 'icons', test: /node_modules[\\/]lucide-react/ },
+          ],
         },
       },
     },

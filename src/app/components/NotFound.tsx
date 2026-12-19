@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router';
-import { Terminal, Home, Github, BookOpen, Zap, Shield, Heart, Clock, type LucideIcon } from 'lucide-react';
+import { Terminal, Home, BookOpen, Zap, Shield, Heart, Clock, type LucideIcon } from 'lucide-react';
+import { Github } from '@/app/components/icons/GithubIcon';
 import { TOTAL_LESSONS, TOTAL_COMMANDS, ACTIVE_ENVIRONMENTS_COUNT } from '../data/landingContent';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';

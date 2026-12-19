@@ -3,8 +3,8 @@ import { Button } from '../components/ui/button';
 import { otherLanguage } from './paths';
 
 const LABEL = {
-  fr: { label: 'FR', aria: 'Version française' },
-  en: { label: 'EN', aria: 'English version' },
+  fr: { label: 'FR', aria: 'FR — version française' },
+  en: { label: 'EN', aria: 'EN — English version' },
 } as const;
 
 /**

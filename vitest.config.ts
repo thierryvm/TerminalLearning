@@ -16,9 +16,9 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      '@': path.resolve(__dirname, './src'),
+      '@': path.resolve(import.meta.dirname, './src'),
       // Project root, as in vite.config.ts (STORY.md?raw, CHANGELOG.md?raw)
-      '~': path.resolve(__dirname, '.'),
+      '~': path.resolve(import.meta.dirname, '.'),
     },
   },
 });

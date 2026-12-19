@@ -19,7 +19,7 @@
  * lightweight and the heavy deps are only loaded when LTI_ENABLED=true (Phase 7c).
  */
 
-import type { VercelRequest, VercelResponse } from '@vercel/node';
+import type { VercelRequest, VercelResponse } from '../_vercel-types';
 
 // ─── Rate limiting (sliding window per IP) ────────────────────────────────────
 // IMPORTANT: this logic is duplicated from api/_rate-limit.ts (which serves

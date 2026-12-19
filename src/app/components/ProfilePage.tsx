@@ -22,7 +22,8 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { Helmet } from 'react-helmet-async';
 import { z } from 'zod';
-import { ArrowLeft, Check, Github, KeyRound, Mail, Monitor, Pencil, Sliders, X } from 'lucide-react';
+import { ArrowLeft, Check, KeyRound, Mail, Monitor, Pencil, Sliders, X } from 'lucide-react';
+import { Github } from '@/app/components/icons/GithubIcon';
 
 import { useAuth } from '../context/AuthContext';
 import { useEnvironment, ENV_META } from '../context/EnvironmentContext';

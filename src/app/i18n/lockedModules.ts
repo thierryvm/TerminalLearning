@@ -37,8 +37,13 @@ export interface LockedModuleCopy {
   hint: (count: number) => string;
   /** Tooltip with the full list of what is still missing. */
   tooltip: (labels: string[]) => string;
-  /** Screen-reader label of a locked module row or card. */
-  aria: (title: string, count: number) => string;
+  /**
+   * Screen-reader-only words read after the visible title and level of a
+   * locked module. They are appended to the visible text instead of replacing
+   * it with an aria-label, so the accessible name always contains what is
+   * shown (WCAG 2.5.3 Label in Name).
+   */
+  detail: (count: number) => string;
   /** Short level badge. */
   level: (level: number) => string;
 }
@@ -46,16 +51,16 @@ export interface LockedModuleCopy {
 const fr: LockedModuleCopy = {
   hint: (count) => (count === 1 ? '1 module avant' : `${count} modules avant`),
   tooltip: (labels) => `À terminer avant : ${labels.join(', ')}. Clique pour un aperçu.`,
-  aria: (title, count) =>
-    `${title} — verrouillé, ${count === 1 ? '1 module' : `${count} modules`} avant. Ouvrir l'aperçu`,
+  detail: (count) =>
+    `— verrouillé, ${count === 1 ? '1 module' : `${count} modules`} avant. Ouvrir l'aperçu`,
   level: (level) => `Niv. ${level}`,
 };
 
 const en: LockedModuleCopy = {
   hint: (count) => (count === 1 ? '1 module first' : `${count} modules first`),
   tooltip: (labels) => `Finish first: ${labels.join(', ')}. Click for a preview.`,
-  aria: (title, count) =>
-    `${title} — locked, ${count === 1 ? '1 module' : `${count} modules`} first. Open the preview`,
+  detail: (count) =>
+    `— locked, ${count === 1 ? '1 module' : `${count} modules`} first. Open the preview`,
   level: (level) => `Lvl ${level}`,
 };
 

@@ -207,9 +207,11 @@ export function Dashboard() {
               : (MODULE_BORDER[mod.id] ?? 'border-gray-500/30 hover:border-gray-500/60');
 
             const missing = locked ? modulesBefore(mod.id, curriculum, isModuleDone) : [];
-            const ariaLabel = locked
-              ? lockedCopy.aria(mod.title, missing.length)
-              : `${mod.title} — ${completed}/${total} leçons`;
+            // Extra words for screen readers, read right after the visible
+            // title so the button's name contains what is shown (WCAG 2.5.3).
+            const srDetail = locked
+              ? `${lockedCopy.level(unlockStatus?.level ?? 1)} ${lockedCopy.detail(missing.length)}`
+              : `— ${completed}/${total} leçons`;
             // A locked card opens the preview of its first lesson, which lists
             // what to finish first and offers to unlock everything.
             const target = `/app/learn/${mod.id}/${mod.lessons[0].id}`;
@@ -218,20 +220,13 @@ export function Dashboard() {
               <Card
                 key={mod.id}
                 variant="tl-module"
-                role="button"
-                tabIndex={0}
-                aria-label={ariaLabel}
                 title={locked && missing.length > 0 ? lockedCopy.tooltip(missing) : undefined}
                 className={`relative min-h-11 border group cursor-pointer ${gradient} ${border} ${
                   locked ? 'opacity-70 hover:opacity-90 transition-opacity' : ''
                 }`}
+                // Mouse convenience: the whole card is clickable. Keyboard and
+                // screen readers use the real button on the title below.
                 onClick={() => navigate(target)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    navigate(target);
-                  }
-                }}
               >
                 <div className="flex items-start justify-between mb-3">
                   <div className="flex items-center gap-3">
@@ -243,7 +238,19 @@ export function Dashboard() {
                       )}
                     </div>
                     <div>
-                      <div className={`text-sm ${locked ? 'text-[var(--github-text-secondary)]' : 'text-[var(--github-text-primary)]'}`}>{mod.title}</div>
+                      <Button
+                        type="button"
+                        variant="tl-card-title"
+                        size="card-title"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          navigate(target);
+                        }}
+                        className={locked ? 'text-[var(--github-text-secondary)]' : 'text-[var(--github-text-primary)]'}
+                      >
+                        {mod.title}
+                        <span className="sr-only"> {srDetail}</span>
+                      </Button>
                       <div className="text-[var(--github-text-secondary)] text-xs">
                         {locked ? lockedCopy.level(unlockStatus?.level ?? 1) : `${total} leçons`}
                       </div>
