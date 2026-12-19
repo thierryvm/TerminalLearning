@@ -13,9 +13,9 @@ import { curriculum } from '../data/curriculum';
 import { useProgress } from '../context/ProgressContext';
 import { useEnvironment, ENV_META, type SelectedEnvironment } from '../context/EnvironmentContext';
 import { iconMap } from '../data/moduleIcons';
-import { Button } from './ui/button';
+import { Button, buttonVariants } from './ui/button';
+import { cn } from './ui/utils';
 import { SidebarRowButton } from './ui/sidebar-row-button';
-import { SidebarLessonButton } from './ui/sidebar-lesson-button';
 import { EnvPill } from './ui/env-pill';
 import { EnvIcon } from './EnvIcon';
 import { useLocale } from '../i18n/locale';
@@ -340,18 +340,26 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                     {mod.lessons.map((lesson) => {
                       const done = isLessonCompleted(mod.id, lesson.id);
                       return (
-                        <SidebarLessonButton
-                          key={lesson.id}
-                          type="button"
-                          onClick={() => handleLessonClick(mod.id, lesson.id)}
-                        >
-                          {done ? (
-                            <CheckCircle2 size={12} className="size-[12px] text-emerald-400 shrink-0" />
-                          ) : (
-                            <Circle size={12} className="size-[12px] text-[#30363d] shrink-0 group-hover:text-[var(--github-text-secondary)]" />
-                          )}
-                          <span className="truncate">{lessonTitle(mod.id, lesson, locale)}</span>
-                        </SidebarLessonButton>
+                        // A real link (open in a new tab, address on hover) that says
+                        // which lesson is open: highlighted and aria-current="page".
+                        <NavLink
+                            key={lesson.id}
+                            to={to(`/app/learn/${mod.id}/${lesson.id}`)}
+                            onClick={onClose}
+                            className={({ isActive }) =>
+                              cn(
+                                buttonVariants({ variant: 'tl-sidebar-lesson', size: 'tl-sidebar-lesson' }),
+                                isActive && 'bg-[#21262d] text-[var(--github-text-primary)] shadow-[inset_2px_0_0_var(--color-emerald-400)]',
+                              )
+                            }
+                          >
+                            {done ? (
+                              <CheckCircle2 size={12} className="size-[12px] text-emerald-400 shrink-0" />
+                            ) : (
+                              <Circle size={12} className="size-[12px] text-[#30363d] shrink-0 group-hover:text-[var(--github-text-secondary)]" />
+                            )}
+                            <span className="truncate">{lessonTitle(mod.id, lesson, locale)}</span>
+                          </NavLink>
                       );
                     })}
                   </div>
@@ -362,7 +370,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
         </div>
 
         {/* Footer */}
-        <div className="shrink-0 border-t border-[var(--github-border-primary)] px-3 py-4 space-y-3">
+        <div className="shrink-0 border-t border-[var(--github-border-primary)] px-3 py-3 space-y-2.5">
           {/* Environment switcher */}
           <div className="px-1">
             <p className="text-xs text-[var(--github-text-secondary)] uppercase tracking-widest font-mono mb-1.5 px-1">

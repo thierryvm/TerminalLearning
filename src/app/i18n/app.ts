@@ -29,6 +29,7 @@ const fr = {
     aiSettings: 'Paramètres IA',
     help: 'Aide & feedback',
     tickets: 'Mes signalements',
+    skipToContent: 'Aller au contenu',
   },
   userMenu: {
     local: 'Local',
@@ -133,6 +134,7 @@ const fr = {
   },
   terminal: {
     input: 'Commande terminal',
+    leaveHint: 'Tab complète la commande. Pour quitter le terminal au clavier : Échap puis Tab.',
     keys: 'Touches spéciales du terminal',
     previousCommand: 'commande précédente',
     nextCommand: 'commande suivante',
@@ -181,6 +183,7 @@ const en: AppCopy = {
     aiSettings: 'AI settings',
     help: 'Help & feedback',
     tickets: 'My reports',
+    skipToContent: 'Skip to content',
   },
   userMenu: {
     local: 'Local',
@@ -285,6 +288,7 @@ const en: AppCopy = {
   },
   terminal: {
     input: 'Terminal command',
+    leaveHint: 'Tab completes the command. To leave the terminal with the keyboard: Escape, then Tab.',
     keys: 'Special terminal keys',
     previousCommand: 'previous command',
     nextCommand: 'next command',
