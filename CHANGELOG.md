@@ -5,6 +5,18 @@
 
 ---
 
+## 🔑 19 décembre 2026 — Se connecter et demander de l'aide en anglais
+
+*Traduction · lot 6, première tranche · connexion et formulaire d'aide*
+
+**Le défi :** depuis une page anglaise, la fenêtre de connexion, la question sur la date de naissance et le formulaire d'aide s'affichaient en français. Pire, après un passage par GitHub ou Google, le visiteur revenait sur l'application française.
+
+**La décision :** les mêmes composants reçoivent leurs mots selon la langue de la page. Avant de partir chez GitHub ou Google, le site retient une seule chose : « anglais » ou rien. Au retour, la destination est choisie exactement comme avant, par la même liste d'adresses autorisées, puis elle prend sa jumelle anglaise si elle existe. La langue ne peut donc jamais désigner une adresse. Les réponses du service d'aide (quota atteint, image refusée, service indisponible) sont traduites une à une.
+
+**L'impact :** 25 tests gardent cette tranche : même structure dans les deux langues, aucun mot français côté anglais, retour dans la bonne langue, destinations piégées refusées, et un relevé qui fige le français d'origine. Dix fautes plantées exprès ont toutes été attrapées. L'audit de sécurité ne relève aucun point bloquant. Restent en français pour l'instant : les messages d'erreur que renvoie le fournisseur de connexion, les réglages, le profil, le Tuteur IA et les espaces enseignant et administrateur.
+
+---
+
 ## 📖 19 décembre 2026 — La référence des commandes existe en anglais
 
 *Traduction · lot 4 · /en/app/reference*

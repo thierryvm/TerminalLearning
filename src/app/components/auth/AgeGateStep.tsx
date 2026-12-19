@@ -17,6 +17,9 @@ import { useNavigate } from 'react-router';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { evaluateBirthDate, markAgeBlocked, markAgeVerified } from '@/lib/auth/ageGate';
+import { AUTH_COPY } from '../../i18n/auth';
+import { useLocale } from '../../i18n/locale';
+import { localizePath } from '../../i18n/paths';
 
 interface AgeGateStepProps {
   /** Called once the visitor is cleared to create an account. */
@@ -40,6 +43,8 @@ function todayIso(): string {
 
 export function AgeGateStep({ onVerified, onDismiss, blockedUntil = null }: AgeGateStepProps) {
   const navigate = useNavigate();
+  const locale = useLocale();
+  const t = AUTH_COPY[locale].ageGate;
   const [birthDate, setBirthDate] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [blocked, setBlocked] = useState<boolean>(blockedUntil !== null);
@@ -73,7 +78,7 @@ export function AgeGateStep({ onVerified, onDismiss, blockedUntil = null }: AgeG
     // impossible day, or in the future) — ask again rather than refuse, and
     // persist nothing.
     if (!verdict.eligibleAt) {
-      setError('Cette date ne semble pas valide. Vérifie-la et réessaie.');
+      setError(t.invalidDate);
       return;
     }
 
@@ -84,7 +89,7 @@ export function AgeGateStep({ onVerified, onDismiss, blockedUntil = null }: AgeG
 
   const keepLearning = () => {
     onDismiss();
-    navigate('/app');
+    navigate(localizePath('/app', locale));
   };
 
   if (blocked) {
@@ -95,16 +100,13 @@ export function AgeGateStep({ onVerified, onDismiss, blockedUntil = null }: AgeG
           tabIndex={-1}
           className="text-sm text-[var(--github-text-primary)] focus:outline-none"
         >
-          Tu peux apprendre sans compte.
+          {t.canLearn}
         </p>
         <p className="text-sm text-[var(--github-text-secondary)]">
-          La création d'un compte n'est pas possible avant 13 ans — c'est l'âge du
-          consentement numérique en Belgique.
+          {t.whyNot}
         </p>
         <p className="text-sm text-[var(--github-text-secondary)]">
-          Rien n'est perdu : <strong className="text-[var(--github-text-primary)]">tout Terminal
-          Learning fonctionne sans compte</strong> — les leçons, le terminal, les exercices. Le
-          compte ne sert qu'à retrouver ta progression sur un autre appareil.
+          {t.nothingLostBefore}<strong className="text-[var(--github-text-primary)]">{t.nothingLostStrong}</strong>{t.nothingLostAfter}
         </p>
         <Button
           type="button"
@@ -113,14 +115,14 @@ export function AgeGateStep({ onVerified, onDismiss, blockedUntil = null }: AgeG
           onClick={keepLearning}
           className="font-mono focus-visible:ring-emerald-500/60 focus-visible:ring-2 focus-visible:ring-offset-0"
         >
-          Continuer sans compte
+          {t.continueWithout}
         </Button>
         <p className="text-center text-xs text-[var(--github-text-secondary)] font-mono">
           <a
-            href="/privacy"
+            href={localizePath('/privacy', locale)}
             className="text-emerald-400 hover:text-emerald-300 focus-visible:underline transition-colors"
           >
-            Pourquoi cette limite ?
+            {t.whyLimit}
           </a>
         </p>
       </div>
@@ -134,7 +136,7 @@ export function AgeGateStep({ onVerified, onDismiss, blockedUntil = null }: AgeG
           htmlFor="age-gate-birthdate"
           className="block text-sm text-[var(--github-text-primary)]"
         >
-          Ta date de naissance
+          {t.birthDate}
         </label>
         <Input
           id="age-gate-birthdate"
@@ -155,8 +157,7 @@ export function AgeGateStep({ onVerified, onDismiss, blockedUntil = null }: AgeG
           required
         />
         <p id="age-gate-help" className="text-xs text-[var(--github-text-secondary)]">
-          Demandée une seule fois, pour savoir si un compte peut être créé.
-          Elle n'est jamais envoyée à nos serveurs.
+          {t.help}
         </p>
       </div>
 
@@ -172,7 +173,7 @@ export function AgeGateStep({ onVerified, onDismiss, blockedUntil = null }: AgeG
         size="tl-install-cta"
         className="font-mono focus-visible:ring-emerald-500/60 focus-visible:ring-2 focus-visible:ring-offset-0"
       >
-        Continuer
+        {t.next}
       </Button>
     </form>
   );

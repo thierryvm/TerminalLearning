@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useAuth } from '../../context/AuthContext';
 import { consumeReturnTo } from '@/lib/auth/returnToStorage';
@@ -6,6 +6,9 @@ import { defaultRouteForRole } from '@/lib/auth/defaultRouteForRole';
 import { isAgeVerified } from '@/lib/auth/ageGate';
 import { stampAgeConfirmation } from '@/lib/auth/stampAgeConfirmation';
 import type { UserRole } from '../../types/database';
+import { AUTH_COPY } from '../../i18n/auth';
+import { localizePath } from '../../i18n/paths';
+import { consumeReturnLanguage, peekReturnLanguage } from '../../i18n/returnLanguage';
 
 /**
  * Handles OAuth PKCE callback — waits for AuthContext to resolve the session
@@ -27,6 +30,11 @@ import type { UserRole } from '../../types/database';
  *   3. RPC failure or no session → safe fallback `/app` (student-style).
  *   4. On failed login (no session at all), send back to landing.
  *
+ * Language: /auth/callback has no language of its own. The visitor comes back
+ * in the language of the page they signed in from (i18n/returnLanguage.ts);
+ * every destination above is first chosen and validated in French, then
+ * `localizePath` gives its English twin when one exists, the same page otherwise.
+ *
  * Also stamps the age confirmation for the OAuth path (THI-340) — see the
  * inline note below for why email signup does not go through here.
  */
@@ -34,6 +42,9 @@ export function AuthCallback() {
   const navigate = useNavigate();
   const { session, initialized } = useAuth();
   const redirected = useRef(false);
+  // The page itself has no language: its one line of text follows the one being returned to.
+  const [waitingLocale] = useState(peekReturnLanguage);
+  const signingIn = AUTH_COPY[waitingLocale].callback.signingIn;
   // Track unmount to avoid `navigate()` calls after the component is gone
   // (security-auditor L1 cleanup — async RPC may resolve after a fast
   // user navigation; React 18 tolerates but emits a dev warning).
@@ -49,9 +60,12 @@ export function AuthCallback() {
     if (!initialized || redirected.current) return;
     redirected.current = true;
 
+    // Read once, like the returnTo below, whatever the outcome.
+    const language = consumeReturnLanguage();
+
     if (!session) {
       // Exchange failed (expired code, wrong redirect URL, etc.) — back to landing
-      navigate('/', { replace: true });
+      navigate(localizePath('/', language), { replace: true });
       return;
     }
 
@@ -65,7 +79,7 @@ export function AuthCallback() {
     void (async () => {
       const safeNavigate = (target: string) => {
         if (!isMounted.current) return;
-        navigate(target, { replace: true });
+        navigate(localizePath(target, language), { replace: true });
       };
       try {
         const { supabase } = await import('@/lib/supabase');
@@ -116,7 +130,7 @@ export function AuthCallback() {
 
   return (
     <div className="min-h-dvh bg-[var(--github-bg)] flex items-center justify-center">
-      <span className="text-emerald-400 font-mono text-sm animate-pulse">Connexion en cours…</span>
+      <span className="text-emerald-400 font-mono text-sm animate-pulse">{signingIn}</span>
     </div>
   );
 }
