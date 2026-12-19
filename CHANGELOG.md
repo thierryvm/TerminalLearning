@@ -5,6 +5,18 @@
 
 ---
 
+## 🎯 19 décembre 2026 — Le tableau de bord dit où reprendre
+
+*Audit de l'expérience · lot C, design de l'application*
+
+**Le défi :** le haut du tableau de bord empilait une barre de progression, trois compteurs et un bouton « Continuer » qui ne disait pas vers quoi. Le terminal des leçons, lui, restait gris alors que la vitrine s'éclaire de la couleur du système choisi.
+
+**La décision :** une seule carte « Ta prochaine leçon » nomme le module et la leçon, avec un bouton et un anneau de progression. Le terminal de leçon prend la couleur du système (ambre Linux, violet macOS, bleu Windows) et passe au vert un instant quand l'exercice est réussi (sans animation si l'appareil demande moins de mouvement). La Référence reprend ces mêmes couleurs : Linux n'y est plus vert.
+
+**L'impact :** un clic suffit pour reprendre, on sait vers quelle leçon. Vérifié à 1440 et 390 px, sans débordement horizontal ; 4 101 tests verts.
+
+---
+
 ## ⚙️ 19 décembre 2026 — La page « Paramètres IA » en anglais
 
 *Traduction · lot 6, quatrième tranche · /en/app/settings*

@@ -1,4 +1,5 @@
-import { useState, useRef, useEffect, useCallback, useMemo, useId, startTransition } from 'react';
+import { useState, useRef, useEffect, useCallback, useMemo, useId, startTransition, type CSSProperties } from 'react';
+import { ENV_GLOW } from './landing/envGlow';
 import { TerminalState, OutputLine, processCommand, displayPathForEnv, getTabCompletions, createInitialState } from '../data/terminalEngine';
 import type { SelectedEnvironment } from '../context/EnvironmentContext';
 import { spliceAtSelection } from './terminalKeyInsert';
@@ -385,7 +386,9 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
 
   return (
     <div
-      className={`flex flex-col bg-[var(--github-bg)] rounded-xl overflow-hidden border border-[var(--github-border-primary)] ${className}`}
+      // tl-app-terminal: the edge takes the colour of the chosen system (theme.css).
+      className={`tl-app-terminal flex flex-col bg-[var(--github-bg)] rounded-xl overflow-hidden border ${className}`}
+      style={{ '--env-glow': ENV_GLOW[environment] } as CSSProperties}
       onClick={focusInput}
     >
       {/* Title bar */}
