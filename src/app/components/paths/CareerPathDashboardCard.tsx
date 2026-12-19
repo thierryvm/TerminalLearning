@@ -5,6 +5,11 @@ import { useProgress } from '../../context/ProgressContext';
 import { keyLessons, nextKeyLesson, useCareerPath } from '../../lib/careerPathChoice';
 import { Card } from '../ui/card';
 import { Progress } from '../ui/progress';
+import { APP_COPY } from '@/app/i18n/app';
+import { localizeCareerPath } from '@/app/i18n/careerPaths';
+import { lessonTitle } from '@/app/i18n/curriculum';
+import { useLocale } from '@/app/i18n/locale';
+import { useLocalizePath } from '@/app/i18n/useAppLanguage';
 
 const linkClass =
   'inline-flex items-center gap-1 min-h-11 text-sm text-emerald-400 hover:text-emerald-300 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60';
@@ -15,18 +20,23 @@ const linkClass =
  * read only.
  */
 export function CareerPathDashboardCard() {
-  const path = useCareerPath();
+  const followed = useCareerPath();
+  const locale = useLocale();
+  const copy = APP_COPY[locale];
+  const t = copy.pathCard;
+  const to = useLocalizePath();
+  const path = followed && localizeCareerPath(followed, locale);
   const { isLessonCompleted, isModuleUnlocked } = useProgress();
 
   if (!path) {
     return (
       <p className="mb-8 text-sm text-[var(--github-text-secondary)]">
         <Compass size={14} className="inline text-emerald-400 mr-1.5 -mt-0.5" aria-hidden="true" />
-        Tu vises un métier ?{' '}
-        <Link to="/parcours" className="text-emerald-400 hover:text-emerald-300 underline underline-offset-2 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60">
-          Choisis un parcours
-        </Link>{' '}
-        : il te dit quelles leçons faire en premier.
+        {t.aiming}{' '}
+        <Link to={to('/parcours')} className="text-emerald-400 hover:text-emerald-300 underline underline-offset-2 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60">
+          {t.choose}
+        </Link>
+        {t.chooseWhy}
       </p>
     );
   }
@@ -42,34 +52,34 @@ export function CareerPathDashboardCard() {
       <div className="flex items-center gap-2 mb-2">
         <Compass size={16} className="text-emerald-400" aria-hidden="true" />
         <h2 className="text-[var(--github-text-primary)]">
-          Ton parcours :{' '}
-          <Link to={`/parcours/${path.slug}`} className="hover:underline underline-offset-2 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60">
+          {t.yourPath}{' '}
+          <Link to={to(`/parcours/${path.slug}`)} className="hover:underline underline-offset-2 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60">
             {path.title}
           </Link>
         </h2>
       </div>
       <Progress
         value={all.length > 0 ? Math.round((done / all.length) * 100) : 0}
-        aria-label={`Leçons clés terminées : ${done} sur ${all.length}`}
+        aria-label={t.progressAria(done, all.length)}
         variant="tl"
         className="h-1.5 mb-1"
       />
       <p className="text-xs text-[var(--github-text-secondary)] mb-1">
-        Tronc commun : {done}/{all.length} leçons clés terminées
+        {t.core(done, all.length)}
       </p>
       <p className="text-xs text-[var(--github-text-secondary)] mb-1">
-        Niveaux métier validés : 0/3. Ils se valideront par des épreuves sans indice, en préparation.
+        {t.levels}
       </p>
       {nextMod && nextLesson ? (
-        <Link to={`/app/learn/${nextMod.id}/${nextLesson.id}`} className={linkClass}>
+        <Link to={to(`/app/learn/${nextMod.id}/${nextLesson.id}`)} className={linkClass}>
           <span>
-            Prochaine leçon clé : {nextLesson.title}
-            {!isModuleUnlocked(nextMod.id) && ' (en aperçu, module pas encore débloqué)'}
+            {copy.lesson.nextKeyLesson} {lessonTitle(nextMod.id, nextLesson, locale)}
+            {!isModuleUnlocked(nextMod.id) && copy.lesson.previewOnly}
           </span>
           <ArrowRight size={12} className="shrink-0" aria-hidden="true" />
         </Link>
       ) : (
-        <p className="text-sm text-emerald-400">Tronc commun terminé pour ce parcours. Les épreuves métier arrivent bientôt.</p>
+        <p className="text-sm text-emerald-400">{t.coreDone}</p>
       )}
     </Card>
   );

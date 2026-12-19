@@ -5,6 +5,8 @@ import { spliceAtSelection } from './terminalKeyInsert';
 import { TerminalKeyBar } from './TerminalKeyBar';
 import { segmentOutput, tableLabel } from './terminalLayout';
 import { TerminalColumns } from './TerminalColumns';
+import { APP_COPY } from '@/app/i18n/app';
+import { useLocale } from '@/app/i18n/locale';
 
 // ─── Security helpers ─────────────────────────────────────────────────────────
 
@@ -118,6 +120,11 @@ interface TerminalEmulatorProps {
   environment?: SelectedEnvironment;
   /** Builds the state the terminal starts from (lesson setup). Read once, on mount. */
   initialState?: () => TerminalState;
+  /**
+   * Puts a line printed by the simulator in the reader's language. Display only:
+   * `onCommand` still receives what the engine printed, which is what exercises check.
+   */
+  localize?: (text: string, typed: string) => string;
   /** Leave room at the end of the mobile key bar for the AI tutor button. */
   reserveKeyBarEnd?: boolean;
 }
@@ -169,7 +176,7 @@ function useCoarsePointer(): boolean {
   return coarse;
 }
 
-export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className = '', username, environment = 'linux', initialState, reserveKeyBarEnd = false }: TerminalEmulatorProps) {
+export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className = '', username, environment = 'linux', initialState, localize, reserveKeyBarEnd = false }: TerminalEmulatorProps) {
   const [termState, setTermState] = useState<TerminalState>(initialState ?? createInitialState);
   const [lines, setLines] = useState<TerminalLine[]>(() => {
     const welcome = welcomeMessage ?? ENV_MOTD[environment];
@@ -180,6 +187,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
   const inputRef = useRef<HTMLInputElement>(null);
   const outputRef = useRef<HTMLDivElement>(null);
   const isCoarse = useCoarsePointer();
+  const inputLabel = APP_COPY[useLocale()].terminal.input;
 
   // Instant scroll — smooth triggers a separate animation that delays the next
   // paint and inflates INP on mid-range mobile devices (measured: +200–400 ms).
@@ -233,13 +241,14 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
 
       onTyped?.(trimmed);
       const result = processCommand(activeState, trimmed, environment);
+      const shown = (text: string) => (localize ? localize(text, trimmed) : text);
 
       if (result.clear) {
         // A script can clear the screen and then print: keep what came after.
         setLines(result.lines.map((l: OutputLine) => ({
           id: nextId(),
           type: l.type === 'error' || l.type === 'success' || l.type === 'removed' ? l.type : 'output' as const,
-          text: l.text,
+          text: shown(l.text),
         })));
         setTermState(result.newState);
         setInput('');
@@ -254,7 +263,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
         ...result.lines.map((l: OutputLine) => ({
           id: nextId(),
           type: l.type === 'error' || l.type === 'success' || l.type === 'removed' ? l.type : 'output' as const,
-          text: l.text,
+          text: shown(l.text),
         })),
         ...feedback.map((l: OutputLine) => ({ id: nextId(), type: l.type, text: l.text })),
       ];
@@ -266,7 +275,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
       setInput('');
       setHistoryIndex(-1);
     },
-    [input, activeState, onCommand, onTyped, environment]
+    [input, activeState, onCommand, onTyped, environment, localize]
   );
 
   // Recall the previous command (history ↑). Shared by the keyboard handler
@@ -409,7 +418,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
             maxLength={MAX_INPUT_LENGTH}
             onKeyDown={handleKeyDown}
             className={`flex-1 bg-transparent text-[var(--github-text-primary)] font-mono text-base md:pointer-fine:text-sm outline-none min-w-0 ${environment === 'windows' ? 'caret-[#56b6c2]' : environment === 'macos' ? 'caret-[#58a6ff]' : 'caret-[#3fb950]'}`}
-            aria-label="Commande terminal"
+            aria-label={inputLabel}
             autoComplete="off"
             autoCorrect="off"
             autoCapitalize="off"

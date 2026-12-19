@@ -108,7 +108,7 @@ describe('Home page in two languages', () => {
     expect(container.firstElementChild?.getAttribute('lang')).toBe('en');
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Master the terminal step by step');
     expect(container.textContent).toContain(`${TOTAL_LESSONS} interactive lessons`);
-    expect(container.textContent).toContain('Lessons are in French for now.');
+    expect(container.textContent).not.toContain('in French for now');
     for (const french of ['Commencer', 'Choisis ton environnement', 'Roadmap publique', 'Pourquoi Terminal Learning', 'Niveau 1', 'leçons disponibles']) {
       expect(container.textContent).not.toContain(french);
     }

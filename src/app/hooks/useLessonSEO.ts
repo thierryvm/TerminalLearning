@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
 import { Module, Lesson } from '../data/curriculum';
 import { lessonPageSeo } from '../data/pageSeo';
+import { useLocale } from '../i18n/locale';
+import { useAlternates } from '../i18n/useAlternates';
 
 const DEFAULT_TITLE = 'Terminal Learning — Apprends le terminal pas à pas';
 const DEFAULT_DESCRIPTION = 'Apprends le terminal gratuitement : 11 modules progressifs (Linux, macOS, Windows), émulateur interactif, progression sauvegardée. Débutants, open source.';
@@ -45,9 +47,11 @@ export function usePageSEO({ title, description, path }: PageSEO) {
 }
 
 export function useLessonSEO(mod: Module, lesson: Lesson, moduleId: string, lessonId: string) {
+  const locale = useLocale();
+  useAlternates(`/app/learn/${moduleId}/${lessonId}`);
   useEffect(() => {
     // Same values as the prerendered HTML (scripts/prerender-entry.tsx).
-    const { title, description, path } = lessonPageSeo({ id: moduleId, title: mod.title }, { ...lesson, id: lessonId });
+    const { title, description, path } = lessonPageSeo({ id: moduleId, title: mod.title }, { ...lesson, id: lessonId }, locale);
     const url = `${BASE_URL}${path}`;
 
     document.title = title;
@@ -69,5 +73,5 @@ export function useLessonSEO(mod: Module, lesson: Lesson, moduleId: string, less
       setMeta('meta[name="twitter:title"]', 'content', DEFAULT_TITLE);
       setMeta('meta[name="twitter:description"]', 'content', DEFAULT_DESCRIPTION);
     };
-  }, [mod, lesson, moduleId, lessonId]);
+  }, [mod, lesson, moduleId, lessonId, locale]);
 }

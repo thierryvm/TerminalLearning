@@ -18,6 +18,11 @@ import { useLocale } from '../i18n/locale';
 import { LOCKED_MODULE_COPY, modulesBefore } from '../i18n/lockedModules';
 import { NEXT_STEPS_COPY } from '../i18n/nextSteps';
 import { localizePath } from '../i18n/paths';
+import { APP_COPY } from '../i18n/app';
+import { lessonTitle, moduleTitle } from '../i18n/curriculum';
+import { useAppLanguage, useLocalizePath } from '../i18n/useAppLanguage';
+import { useAlternates } from '../i18n/useAlternates';
+import { PageLoader } from './PageLoader';
 
 const MODULE_GRADIENTS: Record<string, string> = {
   navigation: 'from-emerald-500/20 to-emerald-500/5',
@@ -52,7 +57,12 @@ type ModuleProgressStyle = React.CSSProperties & {
 export function Dashboard() {
   const navigate = useNavigate();
   const locale = useLocale();
+  const t = APP_COPY[locale].dashboard;
+  const to = useLocalizePath();
+  const language = useAppLanguage();
   const lockedCopy = LOCKED_MODULE_COPY[locale];
+  // The modules under the name the reader sees: a locked module lists them.
+  const named = curriculum.map((m) => ({ id: m.id, prerequisites: m.prerequisites, title: moduleTitle(m, locale) }));
   const nextSteps = NEXT_STEPS_COPY[locale].dashboardLink;
   const { overallProgress, totalCompleted, totalLessons, getModuleProgress, isLessonCompleted, isModuleUnlocked, unlockTree } = useProgress();
   const isModuleDone = (id: string) => unlockTree.find((u) => u.moduleId === id)?.completed ?? false;
@@ -63,10 +73,11 @@ export function Dashboard() {
 
   const freeAccess = useFreeAccess();
   usePageSEO({
-    title: 'Tableau de bord — Terminal Learning',
-    description: 'Suis ta progression dans l\'apprentissage du terminal. 11 modules progressifs, exercices interactifs, Linux / macOS / Windows.',
-    path: '/app',
+    title: t.seoTitle,
+    description: t.seoDescription,
+    path: to('/app'),
   });
+  useAlternates('/app');
 
   const firstIncompleteLesson = () => {
     for (const mod of curriculum) {
@@ -83,11 +94,14 @@ export function Dashboard() {
   const handleContinue = () => {
     const next = firstIncompleteLesson();
     if (next) {
-      navigate(`/app/learn/${next.moduleId}/${next.lessonId}`);
+      navigate(to(`/app/learn/${next.moduleId}/${next.lessonId}`));
     } else {
-      navigate(`/app/learn/${curriculum[0].id}/${curriculum[0].lessons[0].id}`);
+      navigate(to(`/app/learn/${curriculum[0].id}/${curriculum[0].lessons[0].id}`));
     }
   };
+
+  // The descriptions of the modules come with the English texts: wait for them rather than flash French.
+  if (!language.ready) return <PageLoader />;
 
   return (
     // md:pr-32 reserves 128px on the right edge so the AI tutor FAB
@@ -97,7 +111,7 @@ export function Dashboard() {
     <div className="min-h-full bg-[var(--github-bg)] text-[var(--github-text-primary)] p-6 lg:p-8 md:pr-32">
       {/* AI tutor panel — no lessonContext on the dashboard, the user can still
           ask "what should I learn next?" style questions. */}
-      <AiTutorPanel lang="fr" role={role} />
+      <AiTutorPanel lang={locale} role={role} />
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-4">
@@ -105,8 +119,8 @@ export function Dashboard() {
             <Terminal size={24} className="text-emerald-400" />
           </div>
           <div>
-            <h1 className="text-[var(--github-text-primary)]">Tableau de bord</h1>
-            <p className="text-[var(--github-text-secondary)] text-sm">Votre parcours d'apprentissage du terminal</p>
+            <h1 className="text-[var(--github-text-primary)]">{t.title}</h1>
+            <p className="text-[var(--github-text-secondary)] text-sm">{t.subtitle}</p>
           </div>
         </div>
 
@@ -121,7 +135,7 @@ export function Dashboard() {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Award size={18} className="text-amber-400" />
-                <span className="text-sm text-[var(--github-text-secondary)]">Progression globale</span>
+                <span className="text-sm text-[var(--github-text-secondary)]">{t.overall}</span>
               </div>
               <span className="text-emerald-400 font-mono text-sm">{overallProgress}%</span>
             </div>
@@ -130,11 +144,11 @@ export function Dashboard() {
             <Progress
               variant="tl"
               value={overallProgress}
-              aria-label={`Progression globale : ${overallProgress}%`}
+              aria-label={t.overallAria(overallProgress)}
             />
             <div className="mt-3 flex items-center justify-between text-xs text-[var(--github-text-secondary)]">
-              <span>{totalCompleted} leçons complétées</span>
-              <span>{totalLessons - totalCompleted} restantes</span>
+              <span>{t.completed(totalCompleted)}</span>
+              <span>{t.remaining(totalLessons - totalCompleted)}</span>
             </div>
           </CardContent>
         </Card>
@@ -146,17 +160,17 @@ export function Dashboard() {
         <Card variant="tl-stat">
           <BookOpen size={20} className="text-blue-400 mb-2" />
           <div className="text-xl text-[var(--github-text-primary)] font-mono">{totalLessons}</div>
-          <div className="text-xs text-[var(--github-text-secondary)] text-center">Leçons au total</div>
+          <div className="text-xs text-[var(--github-text-secondary)] text-center">{t.totalLessons}</div>
         </Card>
         <Card variant="tl-stat">
           <CheckCircle2 size={20} className="text-emerald-400 mb-2" />
           <div className="text-xl text-[var(--github-text-primary)] font-mono">{totalCompleted}</div>
-          <div className="text-xs text-[var(--github-text-secondary)] text-center">Complétées</div>
+          <div className="text-xs text-[var(--github-text-secondary)] text-center">{t.done}</div>
         </Card>
         <Card variant="tl-stat">
           <Zap size={20} className="text-amber-400 mb-2" />
           <div className="text-xl text-[var(--github-text-primary)] font-mono">{curriculum.length}</div>
-          <div className="text-xs text-[var(--github-text-secondary)] text-center">Modules</div>
+          <div className="text-xs text-[var(--github-text-secondary)] text-center">{t.modules}</div>
         </Card>
       </div>
 
@@ -172,7 +186,7 @@ export function Dashboard() {
         className="w-full sm:w-auto mb-8 min-h-11"
       >
         <Terminal size={18} aria-hidden="true" />
-        <span>{totalCompleted === 0 ? 'Commencer l\'apprentissage' : totalCompleted === totalLessons ? 'Revoir depuis le début' : 'Continuer'}</span>
+        <span>{totalCompleted === 0 ? t.start : totalCompleted === totalLessons ? t.review : t.resume}</span>
         <ChevronRight size={16} aria-hidden="true" />
       </Button>
 
@@ -181,7 +195,7 @@ export function Dashboard() {
       {/* Modules */}
       <div>
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 mb-4">
-          <h2 className="text-[var(--github-text-primary)]">Modules</h2>
+          <h2 className="text-[var(--github-text-primary)]">{t.modules}</h2>
           {/* Guided path by default; free access is the opt-in for those who know the basics. */}
           <Button
             type="button"
@@ -189,7 +203,7 @@ export function Dashboard() {
             size="tl-nav-inline-xs"
             onClick={() => setFreeAccess(!freeAccess)}
           >
-            {freeAccess ? 'Accès libre activé · revenir au parcours guidé' : 'Je connais déjà les bases : tout débloquer'}
+            {freeAccess ? t.freeAccessOn : t.freeAccessOff}
           </Button>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -206,15 +220,16 @@ export function Dashboard() {
               ? 'border-[var(--github-border-primary)]'
               : (MODULE_BORDER[mod.id] ?? 'border-gray-500/30 hover:border-gray-500/60');
 
-            const missing = locked ? modulesBefore(mod.id, curriculum, isModuleDone) : [];
+            const missing = locked ? modulesBefore(mod.id, named, isModuleDone) : [];
+            const title = moduleTitle(mod, locale);
             // Extra words for screen readers, read right after the visible
             // title so the button's name contains what is shown (WCAG 2.5.3).
             const srDetail = locked
               ? `${lockedCopy.level(unlockStatus?.level ?? 1)} ${lockedCopy.detail(missing.length)}`
-              : `— ${completed}/${total} leçons`;
+              : t.progressDetail(completed, total);
             // A locked card opens the preview of its first lesson, which lists
             // what to finish first and offers to unlock everything.
-            const target = `/app/learn/${mod.id}/${mod.lessons[0].id}`;
+            const target = to(`/app/learn/${mod.id}/${mod.lessons[0].id}`);
 
             return (
               <Card
@@ -248,11 +263,11 @@ export function Dashboard() {
                         }}
                         className={locked ? 'text-[var(--github-text-secondary)]' : 'text-[var(--github-text-primary)]'}
                       >
-                        {mod.title}
+                        {title}
                         <span className="sr-only"> {srDetail}</span>
                       </Button>
                       <div className="text-[var(--github-text-secondary)] text-xs">
-                        {locked ? lockedCopy.level(unlockStatus?.level ?? 1) : `${total} leçons`}
+                        {locked ? lockedCopy.level(unlockStatus?.level ?? 1) : t.lessonCount(total)}
                       </div>
                     </div>
                   </div>
@@ -265,7 +280,7 @@ export function Dashboard() {
                   )}
                 </div>
 
-                <p className="text-[var(--github-text-secondary)] text-xs mb-3 leading-relaxed">{mod.description}</p>
+                <p className="text-[var(--github-text-secondary)] text-xs mb-3 leading-relaxed">{language.describe(mod)}</p>
                 {locked && missing.length > 0 && (
                   <p aria-hidden="true" className="text-[var(--github-text-secondary)] text-xs font-mono">
                     {lockedCopy.hint(missing.length)}
@@ -281,7 +296,7 @@ export function Dashboard() {
                         value={pct}
                         className="flex-1"
                         style={{ '--tl-progress-color': mod.color } as ModuleProgressStyle}
-                        aria-label={`${mod.title} : ${completed} sur ${total} leçons`}
+                        aria-label={t.progressAria(title, completed, total)}
                       />
                       <span className="text-xs text-[var(--github-text-secondary)] font-mono shrink-0">{completed}/{total}</span>
                     </div>
@@ -295,7 +310,7 @@ export function Dashboard() {
                           style={{
                             backgroundColor: isLessonCompleted(mod.id, lesson.id) ? mod.color : 'rgba(255,255,255,0.1)',
                           }}
-                          title={lesson.title}
+                          title={lessonTitle(mod.id, lesson, locale)}
                         />
                       ))}
                     </div>
@@ -323,7 +338,7 @@ export function Dashboard() {
       {/* Recent lessons */}
       {totalCompleted > 0 && (
         <div className="mt-8">
-          <h2 className="text-[var(--github-text-primary)] mb-4">Leçons récentes</h2>
+          <h2 className="text-[var(--github-text-primary)] mb-4">{t.recent}</h2>
           <Card variant="tl-surface" className="divide-y divide-[#21262d] overflow-hidden">
             {curriculum
               .flatMap((mod) =>
@@ -341,14 +356,14 @@ export function Dashboard() {
                     type="button"
                     variant="tl-ghost"
                     size="tl-list-row"
-                    onClick={() => navigate(`/app/learn/${mod.id}/${lesson.id}`)}
+                    onClick={() => navigate(to(`/app/learn/${mod.id}/${lesson.id}`))}
                   >
                     <CheckCircle2 size={14} className="text-emerald-400 shrink-0" />
                     <div className="flex-1 min-w-0">
-                      <div className="text-sm text-[var(--github-text-primary)] truncate">{lesson.title}</div>
+                      <div className="text-sm text-[var(--github-text-primary)] truncate">{lessonTitle(mod.id, lesson, locale)}</div>
                       <div className="text-xs text-[var(--github-text-secondary)] flex items-center gap-1">
                         <span style={{ color: mod.color }}><Icon size={10} /></span>
-                        {mod.title}
+                        {moduleTitle(mod, locale)}
                       </div>
                     </div>
                     <ChevronRight size={14} className="text-[var(--github-text-secondary)] shrink-0" />

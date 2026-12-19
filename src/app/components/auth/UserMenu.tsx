@@ -5,6 +5,9 @@ import { useAuth } from '../../context/AuthContext';
 import { useFocusTrap } from '../../../lib/hooks/useFocusTrap';
 import { Button } from '../ui/button';
 import { UserAvatar } from './UserAvatar';
+import { useLocale } from '../../i18n/locale';
+import { APP_COPY } from '../../i18n/app';
+import { useLocalizePath } from '../../i18n/useAppLanguage';
 
 /**
  * Secondary nav item shown inside the avatar dropdown (THI-341).
@@ -34,11 +37,11 @@ interface UserMenuProps {
   secondaryItems?: UserMenuSecondaryItem[];
 }
 
-const SYNC_CONFIG: Record<UserMenuProps['syncStatus'], { label: string; dot: string; text: string }> = {
-  local:   { label: 'Local',          dot: 'bg-[var(--github-text-secondary)]', text: 'text-[var(--github-text-secondary)]' },
-  syncing: { label: 'Sync…',          dot: 'bg-yellow-400 animate-pulse',       text: 'text-yellow-400' },
-  synced:  { label: 'Synchronisé',    dot: 'bg-emerald-400',                    text: 'text-emerald-400' },
-  error:   { label: 'Erreur de sync', dot: 'bg-[var(--github-red)]',            text: 'text-[var(--github-red)]' },
+const SYNC_CONFIG: Record<UserMenuProps['syncStatus'], { label: 'local' | 'syncing' | 'synced' | 'syncError'; dot: string; text: string }> = {
+  local:   { label: 'local',          dot: 'bg-[var(--github-text-secondary)]', text: 'text-[var(--github-text-secondary)]' },
+  syncing: { label: 'syncing',        dot: 'bg-yellow-400 animate-pulse',       text: 'text-yellow-400' },
+  synced:  { label: 'synced',         dot: 'bg-emerald-400',                    text: 'text-emerald-400' },
+  error:   { label: 'syncError',      dot: 'bg-[var(--github-red)]',            text: 'text-[var(--github-red)]' },
 };
 
 // UserAvatar extracted to ./UserAvatar.tsx (THI-42 PR #1) so ProfilePage can
@@ -47,6 +50,8 @@ const SYNC_CONFIG: Record<UserMenuProps['syncStatus'], { label: string; dot: str
 export function UserMenu({ syncStatus, variant = 'card', extraActions, secondaryItems = [] }: UserMenuProps) {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
+  const t = APP_COPY[useLocale()].userMenu;
+  const to = useLocalizePath();
   const [open, setOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -74,7 +79,7 @@ export function UserMenu({ syncStatus, variant = 'card', extraActions, secondary
     setSigningOut(true);
     try {
       await signOut();
-      navigate('/', { replace: true });
+      navigate(to('/'), { replace: true });
     } finally {
       setSigningOut(false);
     }
@@ -89,8 +94,8 @@ export function UserMenu({ syncStatus, variant = 'card', extraActions, secondary
             <User size={14} className="text-[var(--github-text-secondary)]" aria-hidden="true" />
           </span>
           <div className="flex-1 min-w-0">
-            <p className="text-xs text-[var(--github-text-primary)] font-medium">Mode invité</p>
-            <p className="text-xs text-[var(--github-text-secondary)] font-mono">Progression locale uniquement</p>
+            <p className="text-xs text-[var(--github-text-primary)] font-medium">{t.guest}</p>
+            <p className="text-xs text-[var(--github-text-secondary)] font-mono">{t.guestDetail}</p>
           </div>
           {extraActions && <div className="flex items-center gap-1 shrink-0">{extraActions}</div>}
         </div>
@@ -98,20 +103,20 @@ export function UserMenu({ syncStatus, variant = 'card', extraActions, secondary
             anonymous-friendly) : le menu avatar n'existe pas pour un invité, donc
             on expose le lien ici pour ne pas perdre l'accès en épurant la sidebar. */}
         <Link
-          to="/app/settings"
+          to={to('/app/settings')}
           className="flex items-center justify-center w-full gap-2 min-h-11 py-1.5 mb-1.5 rounded-md text-xs font-mono bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 hover:text-emerald-300 border border-emerald-500/20 hover:border-emerald-500/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
         >
           <Settings size={12} aria-hidden="true" />
-          Paramètres IA
+          {t.aiSettings}
         </Link>
         <Button
           variant="emerald-soft"
           size="link-inline"
-          onClick={() => navigate('/')}
+          onClick={() => navigate(to('/'))}
           className="w-full gap-2 min-h-11 py-1.5 rounded-md text-xs font-mono hover:border-emerald-500/40"
         >
           <LogIn size={12} aria-hidden="true" />
-          Se connecter
+          {t.signIn}
         </Button>
       </div>
     );
@@ -126,9 +131,10 @@ export function UserMenu({ syncStatus, variant = 'card', extraActions, secondary
     (user.user_metadata?.full_name as string | undefined)?.trim() ||
     (user.user_metadata?.user_name as string | undefined)?.trim() ||
     user.email?.split('@')[0]?.trim() ||
-    'Utilisateur';
+    t.fallbackName;
 
-  const sync = SYNC_CONFIG[syncStatus];
+  const syncStyle = SYNC_CONFIG[syncStatus];
+  const sync = { ...syncStyle, label: t[syncStyle.label] };
   const initials = (displayName[0] ?? 'U').toUpperCase();
 
   // ── Items du dropdown (partagés card + compact) ───────────────────────────────
@@ -163,13 +169,13 @@ export function UserMenu({ syncStatus, variant = 'card', extraActions, secondary
         <div className="my-1 border-t border-[var(--github-border-primary)]" role="separator" />
       )}
       <Link
-        to="/app/profile"
+        to={to('/app/profile')}
         role="menuitem"
         onClick={() => setOpen(false)}
         className={itemClass}
       >
         <CircleUser size={14} aria-hidden="true" className="shrink-0" />
-        Mon profil
+        {t.profile}
       </Link>
       <Button
         variant="ghost"
@@ -180,7 +186,7 @@ export function UserMenu({ syncStatus, variant = 'card', extraActions, secondary
         className="w-full justify-start gap-2.5 px-4 py-3 text-sm text-[var(--github-red)] font-mono hover:bg-[var(--github-red)]/10 hover:text-[var(--github-red)] rounded-none transition-colors focus-visible:ring-emerald-500/60 focus-visible:ring-2 focus-visible:ring-inset"
       >
         <LogOut size={14} aria-hidden="true" className="shrink-0" />
-        {signingOut ? 'Déconnexion…' : 'Se déconnecter'}
+        {signingOut ? t.signingOut : t.signOut}
       </Button>
     </div>
   );
@@ -208,7 +214,7 @@ export function UserMenu({ syncStatus, variant = 'card', extraActions, secondary
           variant="ghost"
           size="link-inline"
           onClick={() => setOpen((o) => !o)}
-          aria-label={`Compte de ${displayName} — ${sync.label}`}
+          aria-label={t.account(displayName, sync.label)}
           aria-expanded={open}
           aria-haspopup="menu"
           className="relative rounded-full ring-2 ring-transparent hover:ring-emerald-500/50 hover:bg-transparent focus-visible:ring-emerald-500 focus-visible:ring-2 focus-visible:ring-offset-0 transition-all"
@@ -226,7 +232,7 @@ export function UserMenu({ syncStatus, variant = 'card', extraActions, secondary
           tabIndex={-1}
             role="menu"
             aria-orientation="vertical"
-            aria-label={`Menu utilisateur ${displayName}`}
+            aria-label={t.menu(displayName)}
             className="absolute right-0 top-full mt-2 z-50 w-60 bg-[var(--github-border-secondary)] border border-[var(--github-border-primary)] rounded-xl shadow-2xl overflow-y-auto max-h-[calc(100dvh-200px)]"
           >
             {dropdownHeader}
@@ -246,7 +252,7 @@ export function UserMenu({ syncStatus, variant = 'card', extraActions, secondary
           variant="ghost"
           size="link-inline"
           onClick={() => setOpen((o) => !o)}
-          aria-label={`Compte de ${displayName} — ${sync.label}. Menu`}
+          aria-label={t.accountMenu(displayName, sync.label)}
           aria-expanded={open}
           aria-haspopup="menu"
           className="flex-1 flex items-center justify-start gap-2.5 px-3 py-2.5 min-h-11 rounded-lg bg-[var(--github-border-secondary)] border border-[var(--github-border-primary)] hover:border-emerald-500/40 hover:bg-[var(--github-border-secondary)] transition-colors focus-visible:ring-emerald-500/60 focus-visible:ring-2 focus-visible:ring-offset-0"
@@ -277,7 +283,7 @@ export function UserMenu({ syncStatus, variant = 'card', extraActions, secondary
           tabIndex={-1}
           role="menu"
           aria-orientation="vertical"
-          aria-label={`Menu utilisateur ${displayName}`}
+          aria-label={t.menu(displayName)}
           className="absolute bottom-full left-0 right-0 mb-2 z-50 bg-[var(--github-border-secondary)] border border-[var(--github-border-primary)] rounded-xl shadow-2xl overflow-y-auto max-h-[calc(100dvh-200px)]"
         >
           {dropdownHeader}

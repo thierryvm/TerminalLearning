@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { APP_COPY } from '@/app/i18n/app';
+import { useLocale } from '@/app/i18n/locale';
 
 /**
  * Mobile special-character toolbar for the terminal sandbox (THI-307).
@@ -40,29 +42,28 @@ interface InsertKey {
   value: string;
   /** Visible glyph on the key. */
   display: string;
-  /** Accessible name (announced by screen readers). */
-  label: string;
 }
 
+// The accessible name of each key is in `APP_COPY.*.terminal.key`, by value.
 // Shell characters buried deep on (or absent from) mobile soft keyboards,
 // ordered by beginner frequency — the pipe and redirections lead because they
 // unlock the redirection/pipes lessons that are otherwise untypable on a phone.
 const INSERT_KEYS: InsertKey[] = [
-  { value: '|', display: '|', label: 'pipe (barre verticale)' },
-  { value: '>', display: '>', label: 'redirection sortie' },
-  { value: '>>', display: '>>', label: 'redirection en ajout' },
-  { value: '<', display: '<', label: 'redirection entrée' },
-  { value: '~', display: '~', label: 'tilde (dossier personnel)' },
-  { value: '/', display: '/', label: 'slash' },
-  { value: '-', display: '-', label: 'tiret (options)' },
-  { value: '*', display: '*', label: 'astérisque (joker)' },
-  { value: '&', display: '&', label: 'esperluette (arrière-plan)' },
-  { value: '&&', display: '&&', label: 'et logique' },
-  { value: '$', display: '$', label: 'dollar (variable)' },
-  { value: ';', display: ';', label: 'point-virgule' },
-  { value: '"', display: '"', label: 'guillemet double' },
-  { value: "'", display: "'", label: 'apostrophe' },
-  { value: '`', display: '`', label: 'accent grave (backtick)' },
+  { value: '|', display: '|' },
+  { value: '>', display: '>' },
+  { value: '>>', display: '>>' },
+  { value: '<', display: '<' },
+  { value: '~', display: '~' },
+  { value: '/', display: '/' },
+  { value: '-', display: '-' },
+  { value: '*', display: '*' },
+  { value: '&', display: '&' },
+  { value: '&&', display: '&&' },
+  { value: '$', display: '$' },
+  { value: ';', display: ';' },
+  { value: '"', display: '"' },
+  { value: "'", display: "'" },
+  { value: '`', display: '`' },
 ];
 
 function KeyButton({
@@ -95,6 +96,7 @@ function KeyButton({
 }
 
 export function TerminalKeyBar({ onInsert, onTab, onHistoryPrev, onHistoryNext, reserveEnd = false }: TerminalKeyBarProps) {
+  const t = APP_COPY[useLocale()].terminal;
   const scrollRef = useRef<HTMLDivElement>(null);
   const [atStart, setAtStart] = useState(true);
   // Starts false: on a phone the key set always overflows, so the right fade
@@ -127,19 +129,19 @@ export function TerminalKeyBar({ onInsert, onTab, onHistoryPrev, onHistoryNext, 
       <div
         ref={scrollRef}
         role="toolbar"
-        aria-label="Touches spéciales du terminal"
+        aria-label={t.keys}
         aria-orientation="horizontal"
         className="flex items-stretch gap-1 overflow-x-auto px-2 py-1.5 [scrollbar-width:none]"
       >
-        <KeyButton onPress={onHistoryPrev} label="commande précédente">↑</KeyButton>
-        <KeyButton onPress={onHistoryNext} label="commande suivante">↓</KeyButton>
-        <KeyButton onPress={onTab} label="autocomplétion (Tab)">⇥</KeyButton>
+        <KeyButton onPress={onHistoryPrev} label={t.previousCommand}>↑</KeyButton>
+        <KeyButton onPress={onHistoryNext} label={t.nextCommand}>↓</KeyButton>
+        <KeyButton onPress={onTab} label={t.completion}>⇥</KeyButton>
         <span
           className="w-px self-center h-6 mx-0.5 shrink-0 bg-[var(--github-border-primary)]"
           aria-hidden="true"
         />
         {INSERT_KEYS.map((k) => (
-          <KeyButton key={k.value} onPress={() => onInsert(k.value)} label={`insérer ${k.label}`}>
+          <KeyButton key={k.value} onPress={() => onInsert(k.value)} label={t.insert(t.key[k.value] ?? k.value)}>
             {k.display}
           </KeyButton>
         ))}

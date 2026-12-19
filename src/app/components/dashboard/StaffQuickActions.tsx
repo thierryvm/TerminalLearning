@@ -25,6 +25,7 @@ import { Link } from 'react-router';
 
 import { useLocale } from '@/app/i18n/locale';
 import { TEACHER_GUIDE_COPY } from '@/app/i18n/teacherGuide';
+import { APP_COPY } from '@/app/i18n/app';
 import { useTeacherClasses } from '@/lib/hooks/useTeacherClasses';
 import { useUserRole } from '@/lib/hooks/useUserRole';
 import { Card } from '../ui/card';
@@ -92,6 +93,7 @@ function TeacherClassesCard() {
 
 export function StaffQuickActions() {
   const { role } = useUserRole();
+  const t = APP_COPY[useLocale()].dashboard;
   const isTeacher = role === 'teacher' || role === 'super_admin';
   const isSuperAdmin = role === 'super_admin';
 
@@ -104,15 +106,15 @@ export function StaffQuickActions() {
         id="staff-quick-actions-heading"
         className="text-xs text-[var(--github-text-secondary)] uppercase tracking-widest font-mono mb-3 px-1"
       >
-        Mes outils
+        {t.tools}
       </h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {isTeacher && <TeacherClassesCard />}
         {isSuperAdmin && (
           <QuickActionCard
             icon={<ShieldCheck size={20} />}
-            label="Administration"
-            description="Supervision plateforme, monitoring, santé Supabase"
+            label={t.admin}
+            description={t.adminDetail}
             href="/app/admin"
           />
         )}

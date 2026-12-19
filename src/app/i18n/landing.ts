@@ -191,7 +191,7 @@ const en: LandingCopy = {
     titleStart: 'Master the terminal',
     titleAccent: 'step by step',
     lead: (lessons: number, commands: number) =>
-      `${lessons} interactive lessons, ${commands}+ documented commands. Real practice in a simulated terminal — progress saved, no sign-up required. Lessons are in French for now.`,
+      `${lessons} interactive lessons, ${commands}+ documented commands. Real practice in a simulated terminal — progress saved, no sign-up required.`,
     envTitle: 'Choose your environment',
     wslTitle: 'WSL — coming soon',
     soon: 'soon',
