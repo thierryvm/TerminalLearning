@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import type { Session, User } from '@supabase/supabase-js';
 import { clearAiSessionData } from '@/lib/ai/keyManager';
 import { clearUserRoleCache } from '@/lib/hooks/useUserRole';
+import { setCareerPath } from '../lib/careerPathChoice';
 
 // Dynamic import — defers the 194 kB Supabase SDK chunk from the FCP critical
 // path. The module starts loading immediately in parallel with initial render,
@@ -26,11 +27,16 @@ const supabaseLoader = import('../../lib/supabase');
  * revoked or expired session).
  *  - clearUserRoleCache : F-1 rbac-flow-tester 27/05 — clear in-memory role
  *    cache to prevent cross-account leak via stale promise (THI-186 class).
+ *  - clearCareerPath : 19/12/2026 — the followed career path (synced to the
+ *    account's user_metadata) is removed from the device.
  */
 async function teardownClientState(): Promise<void> {
   const steps: Array<readonly [string, () => void | Promise<void>]> = [
     ['clearAiSessionData', clearAiSessionData],
     ['clearUserRoleCache', clearUserRoleCache],
+    // The followed career path is copied to the account while signed in:
+    // clear the device copy so the next learner neither sees nor inherits it.
+    ['clearCareerPath', () => setCareerPath(null)],
   ];
   for (const [name, fn] of steps) {
     try {
