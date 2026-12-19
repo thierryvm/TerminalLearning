@@ -39,6 +39,9 @@ import { Button } from './ui/button';
 import { Card } from './ui/card';
 import { Input } from './ui/input';
 import { useJoinClass } from '@/lib/hooks/useJoinClass';
+import { JOIN_COPY, localizeJoinError } from '../i18n/joinClass';
+import { useLocale } from '../i18n/locale';
+import { localizePath } from '../i18n/paths';
 
 export function JoinClass() {
   return (
@@ -53,6 +56,8 @@ function JoinClassContent() {
   const queryCode = searchParams.get('code') ?? '';
   const [code, setCode] = useState(queryCode);
   const { result, loading, error, joinClass, reset } = useJoinClass();
+  const locale = useLocale();
+  const t = JOIN_COPY[locale];
 
   // When the URL query param changes (teacher shares a new link, user
   // navigates back/forward), reset the form to match. This is intentional
@@ -80,10 +85,10 @@ function JoinClassContent() {
   return (
     <main className="flex-1 px-6 py-8 max-w-3xl mx-auto w-full">
       <Helmet>
-        <title>Rejoindre une classe — Terminal Learning</title>
+        <title>{t.metaTitle}</title>
         <meta
           name="description"
-          content="Rejoignez la classe de votre enseignant en entrant le code d’invitation qu’il vous a partagé."
+          content={t.metaDescription}
         />
         <meta name="robots" content="noindex,nofollow" />
       </Helmet>
@@ -94,11 +99,11 @@ function JoinClassContent() {
             <School size={28} />
           </span>
           <h1 className="text-2xl font-semibold text-[var(--github-text-primary)]">
-            Rejoindre une classe
+            {t.title}
           </h1>
         </div>
         <p className="text-sm text-[var(--github-text-secondary)]">
-          Entrez le code d&apos;invitation que votre enseignant vous a partagé.
+          {t.intro}
         </p>
       </header>
 
@@ -111,7 +116,7 @@ function JoinClassContent() {
               htmlFor="join-code"
               className="text-sm text-[var(--github-text-secondary)]"
             >
-              Code d&apos;invitation
+              {t.codeLabel}
             </label>
             <Input
               key={`join-code-${queryCode}`}
@@ -136,17 +141,15 @@ function JoinClassContent() {
               id="join-helper"
               className="text-xs text-[var(--github-text-secondary)]/70 font-mono"
             >
-              Le code fait 12 caractères (lettres et chiffres).
-              {queryCode.length > 0 && ' Cliquez sur « Rejoindre » pour confirmer.'}
+              {t.codeHelp}
+              {queryCode.length > 0 && t.codeHelpConfirm}
             </p>
 
             <p
               id="join-privacy"
               className="text-xs text-[var(--github-text-secondary)] leading-relaxed rounded-md border border-[var(--github-border-primary)] px-3 py-2"
             >
-              En rejoignant la classe, ton enseignant verra ton nom d&apos;affichage (celui de ton compte GitHub ou Google si
-              tu t&apos;es connecté ainsi), les leçons que tu as réussies et leurs dates. Si la classe dépend d&apos;un
-              établissement, son responsable peut le voir aussi. Personne ne voit ton adresse e-mail.
+              {t.privacy}
             </p>
 
             {error && (
@@ -155,7 +158,7 @@ function JoinClassContent() {
                 className="text-sm text-red-400 font-mono"
                 role="alert"
               >
-                {error}
+                {localizeJoinError(error, locale)}
               </p>
             )}
 
@@ -167,11 +170,11 @@ function JoinClassContent() {
                 disabled={loading || code.trim().length === 0}
                 autoFocus={queryCode.length > 0}
               >
-                {loading ? 'Rejoindre…' : 'Rejoindre la classe'}
+                {loading ? t.joining : t.join}
                 {!loading && <ChevronRight size={16} aria-hidden="true" />}
               </Button>
               <Button asChild variant="ghost-gh" className="min-h-11">
-                <Link to="/app">Annuler</Link>
+                <Link to={localizePath('/app', locale)}>{t.cancel}</Link>
               </Button>
             </div>
           </form>
@@ -193,12 +196,10 @@ interface SuccessCardProps {
 }
 
 function SuccessCard({ result, onReset }: SuccessCardProps) {
-  const title = result.already_enrolled
-    ? 'Tu fais déjà partie de cette classe'
-    : 'Bienvenue dans la classe !';
-  const subtitle = result.already_enrolled
-    ? 'Pas de problème — tu peux continuer ton apprentissage là où tu t’étais arrêté.'
-    : 'Tu peux maintenant accéder aux leçons partagées avec tes camarades.';
+  const locale = useLocale();
+  const t = JOIN_COPY[locale];
+  const title = result.already_enrolled ? t.alreadyTitle : t.welcomeTitle;
+  const subtitle = result.already_enrolled ? t.alreadyText : t.welcomeText;
 
   return (
     <Card
@@ -227,7 +228,7 @@ function SuccessCard({ result, onReset }: SuccessCardProps) {
 
       <div className="px-4 py-3 rounded-md bg-[var(--github-bg)]/40 border border-dashed border-[var(--github-border-primary)]">
         <p className="text-xs text-[var(--github-text-secondary)]/70 font-mono mb-1">
-          Classe rejointe
+          {t.joinedClass}
         </p>
         <p className="text-base font-medium text-[var(--github-text-primary)]">
           {result.class_name}
@@ -236,8 +237,8 @@ function SuccessCard({ result, onReset }: SuccessCardProps) {
 
       <div className="flex flex-wrap gap-2 pt-1">
         <Button asChild variant="emerald-soft" className="min-h-11 gap-2">
-          <Link to="/app">
-            Voir le tableau de bord
+          <Link to={localizePath('/app', locale)}>
+            {t.toDashboard}
             <ChevronRight size={16} aria-hidden="true" />
           </Link>
         </Button>
@@ -247,7 +248,7 @@ function SuccessCard({ result, onReset }: SuccessCardProps) {
           className="min-h-11"
           onClick={onReset}
         >
-          Rejoindre une autre classe
+          {t.joinAnother}
         </Button>
       </div>
     </Card>
