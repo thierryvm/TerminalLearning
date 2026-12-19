@@ -31,6 +31,7 @@ const PLACEHOLDERS: Record<string, string> = {
   '<chemin>': '<path>',
   ':groupe`': ':group`',
   'nom-processus': 'process-name',
+  jour_semaine: 'day_of_week',
   '<nom>': '<name>',
 };
 const withEnglishPlaceholders = (text: string) =>
@@ -117,6 +118,15 @@ const isCommandLine = (line: string) => /^(?:\$|PS>|%|>|#\s*\$) /.test(line) || 
 
 /** Words a comment may hold unchanged: names of tools and of things typed. */
 const SAME_COMMENT_WORDS = new Set<string>([]);
+
+/** A figure as French says it, and as English does: the number itself must not move. */
+const SPOKEN_FIGURES: Record<string, string> = { '9h': '9am', '1er': '1st' };
+
+/**
+ * Text the learner must type word for word because the validator of the exercise
+ * (curriculum.ts, shared by every language) accepts nothing else. Reviewed list.
+ */
+const VALIDATOR_TEXT = ['"Bonjour le monde!"'];
 
 /**
  * Text a command says aloud, not a command: `echo "Serveur lancé !"` is the one
@@ -206,7 +216,13 @@ describe('lessons in English: nothing missing', () => {
 
 describe('lessons in English: the same lesson', () => {
   it('prose: no French left, commands, figures and emphasis kept, imposed vocabulary', () => {
-    const pairs = prose.map((p) => ({ ...p, fr: withEnglishPlaceholders(p.fr) }));
+    // The French text a validator demands must stay, as often as the French quotes it.
+    const missing = prose.flatMap((p) => VALIDATOR_TEXT.filter((t) => p.fr.split(t).length !== p.en.split(t).length).map((t) => `${p.key}: ${t} is not quoted as often as in French`));
+    expect(missing).toEqual([]);
+    const withoutTyped = (text: string) => VALIDATOR_TEXT.reduce((out, t) => out.split(t).join('""'), text);
+    // What a hint tells to type is held word for word by its own test, below.
+    const untyped = (key: string, text: string) => (/\.hint(ByEnv\.\w+)?$/.test(key) ? text.replace(/^((?:Tapez|Type)\s?:)\s*.*?(\s+\(.*)?$/, '$1$2') : text);
+    const pairs = prose.map((p) => ({ ...p, fr: untyped(p.key, withoutTyped(withEnglishPlaceholders(p.fr))), en: untyped(p.key, withoutTyped(p.en)) }));
     expect(auditPairs(pairs, { allow: FILE_NAMES, sameInBoth: SAME_IN_BOTH })).toEqual([]);
   });
 
@@ -253,6 +269,9 @@ describe('lessons in English: the same lesson', () => {
           drift.push(`${key} line ${i + 1}: "${line}" is what a practice file holds, it must stay as it is`);
           return;
         }
+        // A comment is a sentence: it is translated, and the tests below hold what it quotes,
+        // its columns, and that it did change. Only what a tool prints must prove it held French.
+        if (line.startsWith('# ')) return;
         if (frenchLeftovers(line, FILE_NAMES).length === 0 && !FRENCH_WITHOUT_ACCENT.test(line)) {
           drift.push(`${key} line ${i + 1}: "${line}" became "${b[i]}" although it holds no French`);
         }
@@ -267,7 +286,7 @@ describe('lessons in English: the same lesson', () => {
     const left = code.flatMap(({ key, fr, en }) => {
       const lines = en.split('\n');
       const french = fr.split('\n');
-      const typed = new Set(lines.filter(isCommandLine).flatMap((line) => typedPart(line).split(/[\s/\\]+/)));
+      const typed = new Set(lines.filter(isCommandLine).flatMap((line) => typedPart(line).split(/[\s/\\"']+/)));
       return lines.flatMap((line, i) => {
         if (isPracticeFileLine(line)) return [];
         const rest = remarkOf(line).split(/(\s+)/).filter((word) => !typed.has(word)).join('');
@@ -288,14 +307,29 @@ describe('lessons in English: the same lesson', () => {
     // the words are translated, what looks like something typed stays, in its column.
     const technical = (line: string) =>
       [...line.matchAll(/\S+/g)]
-        .map((m) => m[0].replace(/^[([]+/, '').replace(/[:,.;)\]]+$/, ''))
+        .map((m) => m[0].replace(/^[(["']+/, '').replace(/[:,.;!"')\]]+$/, ''))
+        .map((word) => SPOKEN_FIGURES[word] ?? word)
         .filter((word) => word.length > 1 && /[\d\\%$|&=+_~*]|^[-/]|[A-Z].*-[A-Z]/.test(word) && !/[\u00C0-\u017F]/.test(word));
     const drift = code.flatMap(({ key, fr, en }) => {
       const b = en.split('\n');
       return fr.split('\n').flatMap((line, i) => {
         if (line === b[i] || b[i] === undefined || isCommandLine(line)) return [];
-        const [x, y] = [technical(line), technical(b[i])];
+        const [x, y] = [technical(withEnglishPlaceholders(line)), technical(b[i])];
         return x.join(' ') === y.join(' ') ? [] : [`${key} line ${i + 1}: [${x.join(' ')}] became [${y.join(' ')}]`];
+      });
+    });
+    expect(drift).toEqual([]);
+  });
+
+  it('examples: what is laid out in columns stays in its columns', () => {
+    // `0 9 * * 1-5   /home/user/backup.sh      # Lundi-vendredi` or a table drawn
+    // in comments: a cell starts where the French one starts, whatever its words.
+    const cells = (line: string) => [...line.matchAll(/(?<=\s{2,})[^\s(]/g)].map((m) => m.index); // an aside in brackets is not a column
+    const drift = code.flatMap(({ key, fr, en }) => {
+      const b = en.split('\n');
+      return fr.split('\n').flatMap((line, i) => {
+        if (b[i] === undefined || line === b[i] || !/\S\s{2,}\S/.test(line.trim())) return [];
+        return cells(line).join(',') === cells(b[i]).join(',') ? [] : [`${key} line ${i + 1}:\n    fr: ${line}\n    en: ${b[i]}`];
       });
     });
     expect(drift).toEqual([]);
@@ -318,6 +352,27 @@ describe('lessons in English: the same lesson', () => {
     expect(same).toEqual([]);
   });
 
+  it('a hint tells the learner to type the same thing', () => {
+    // What follows « Tapez : » and what stands between double quotes is typed as is.
+    const typed = (text: string) => [
+      ...(text.match(/"[^"]*"/g) ?? []),
+      ...(/^(?:Tapez|Type)\s?:\s*(.*?)(?:\s+\(.*)?$/.exec(text)?.slice(1) ?? []),
+    ];
+    const drift = prose
+      .filter((p) => /\.hint(ByEnv\.\w+)?$/.test(p.key))
+      .filter((p) => typed(withEnglishPlaceholders(p.fr)).join(' ¦ ') !== typed(p.en).join(' ¦ '))
+      .map((p) => `${p.key}\n    fr: ${p.fr}\n    en: ${p.en}`);
+    expect(drift).toEqual([]);
+  });
+
+  it('prose: the commands quoted in a sentence come in the same order', () => {
+    const spans = (text: string) => (text.match(/`[^`]+`/g) ?? []).join(' ');
+    const drift = prose
+      .filter((p) => spans(withEnglishPlaceholders(p.fr)) !== spans(p.en))
+      .map((p) => `${p.key}\n    fr: ${spans(p.fr)}\n    en: ${spans(p.en)}`);
+    expect(drift).toEqual([]);
+  });
+
   it('keeps the lines of an example the same width where a diagram lines them up', () => {
     // "commande   options   argument" under "ls -la Documents": the columns must still point at their word.
     for (const { key, fr, en } of code) {
@@ -338,7 +393,7 @@ describe('lessons in English: the same lesson', () => {
 const SAME_IN_BOTH: readonly string[] = [];
 
 /** French words without an accent that the accent-based detector cannot see in an example. */
-const FRENCH_WITHOUT_ACCENT = /\b(?:commandes?|disponibles|chemin|liste le contenu|sans|avec|il|sur quoi|agir|apparaît|param[eè]tre|proprio|groupe|ouvrir|lister|relancer|vider|changer|retirer|ajouter)\b/i;
+const FRENCH_WITHOUT_ACCENT = /\b(?:commandes?|disponibles|chemin|liste le contenu|sans|avec|il|sur quoi|agir|apparaît|param[eè]tre|proprio|groupe|ouvrir|lister|relancer|vider|changer|retirer|ajouter|poubelle|affiche|sauvegarde|ne pas|mon|bonjour)\b/i;
 
 describe('lessons in English: the same exercise', () => {
   it('keeps the validator, the steps and the setup of the French lesson', () => {
