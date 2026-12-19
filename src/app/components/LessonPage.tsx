@@ -446,7 +446,7 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
             onCommand={handleCommand}
             onTyped={handleTyped}
             welcomeMessage={welcomeMessage}
-            className="flex-1 min-h-0"
+            className={`flex-1 min-h-0${finished ? ' tl-app-terminal-done' : ''}`}
             username={terminalUsername}
             environment={selectedEnv}
             initialState={buildInitialState}

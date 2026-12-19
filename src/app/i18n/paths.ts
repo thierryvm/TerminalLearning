@@ -23,6 +23,7 @@ const ENGLISH_READY: readonly RegExp[] = [
   /^\/app\/reference\/[a-z0-9-]+$/,
   // The account pages: the profile and the reports sent to the help form.
   /^\/app\/profile$/,
+  /^\/app\/settings$/,
   /^\/app\/support$/,
 ];
 

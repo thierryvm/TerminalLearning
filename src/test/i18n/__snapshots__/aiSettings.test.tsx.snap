@@ -1,0 +1,38 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`AI settings: every text has its English > leaves every French word as it was before the translation 1`] = `
+{
+  "acceptedOn": "Accepté le",
+  "backAria": "Retour au tableau de bord",
+  "configure": "Configurer",
+  "configured": "Configurée",
+  "consentActive": "Consentement actif",
+  "consentTitle": "Consentement",
+  "consentVersion": "(version 1)",
+  "dateLocale": "fr-FR",
+  "daysLeft": [
+    "(0 jours restants).",
+    "(1 jours restants).",
+    "(364 jours restants).",
+  ],
+  "edit": "Modifier",
+  "encrypted": "chiffrée (AES-GCM)",
+  "expiresOn": "expire le",
+  "forget": "Oublier",
+  "introAfter": ".",
+  "introBefore": "Gestion locale de tes clés API et de ton consentement pour le tuteur IA. Aucune donnée ne quitte ce navigateur depuis cette page. Détails complets dans la ",
+  "keysTitle": "Clés API par provider",
+  "modelNotSaved": "Ton choix n’a pas pu être enregistré : ce navigateur bloque le stockage local. Le modèle coché reste celui qui est utilisé.",
+  "modelUsed": "Modèle utilisé",
+  "modelUsedLabel": "Modèle utilisé :",
+  "modelUsedWith": "avec Gemini",
+  "noConsent": "Aucun consentement actif. Le tuteur IA te le redemandera à la prochaine ouverture du panel.",
+  "notConfigured": "Non configurée",
+  "payNote": "Tu paies les questions avec ta propre clé, au tarif du fournisseur.",
+  "plain": "en clair",
+  "privacyLink": "section IA de la politique de confidentialité",
+  "revoke": "Révoquer le consentement",
+  "status": "Statut :",
+  "title": "Paramètres IA",
+}
+`;

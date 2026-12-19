@@ -45,6 +45,13 @@ import {
   type ConsentRecord,
 } from '@/lib/ai/useAiTutor';
 
+import {
+  AI_SETTINGS_COPY,
+  formatSettingsDate,
+  localizeModelHint,
+} from '../i18n/aiSettings';
+import { useLocale } from '../i18n/locale';
+import { localizePath } from '../i18n/paths';
 import { AiKeySetup } from './ai/AiKeySetup';
 
 const PROVIDERS: readonly Provider[] = ['openrouter', 'anthropic', 'openai', 'gemini'];
@@ -89,19 +96,13 @@ function DestructiveActionButton({
   );
 }
 
-function formatDateFr(ts: number): string {
-  return new Date(ts).toLocaleDateString('fr-FR', {
-    day: '2-digit',
-    month: 'long',
-    year: 'numeric',
-  });
-}
-
 function daysRemaining(expiresAt: number): number {
   return Math.max(0, Math.ceil((expiresAt - Date.now()) / ONE_DAY_MS));
 }
 
 export function AiSettings() {
+  const locale = useLocale();
+  const t = AI_SETTINGS_COPY[locale];
   const [statuses, setStatuses] = useState<readonly ProviderStatus[]>([]);
   const [consent, setConsent] = useState<ConsentRecord | null>(null);
   const [editingProvider, setEditingProvider] = useState<Provider | null>(null);
@@ -187,26 +188,24 @@ export function AiSettings() {
       <main className="mx-auto max-w-4xl px-6 py-8">
         <div className="mb-6 flex items-center gap-3">
           <Link
-            to="/app"
+            to={localizePath('/app', locale)}
             className="text-[var(--github-text-secondary)] hover:text-[var(--github-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 rounded p-1"
-            aria-label="Retour au tableau de bord"
+            aria-label={t.backAria}
           >
             <ArrowLeft size={18} aria-hidden="true" />
           </Link>
-          <h1 className="text-2xl font-bold">Paramètres IA</h1>
+          <h1 className="text-2xl font-bold">{t.title}</h1>
         </div>
 
         <p className="mb-8 text-sm text-[var(--github-text-secondary)]">
-          Gestion locale de tes clés API et de ton consentement pour le tuteur
-          IA. Aucune donnée ne quitte ce navigateur depuis cette page. Détails
-          complets dans la{' '}
+          {t.introBefore}
           <Link
-            to="/privacy#ai-processing"
+            to={`${localizePath('/privacy', locale)}#ai-processing`}
             className="text-emerald-400 underline hover:text-emerald-300"
           >
-            section IA de la politique de confidentialité
+            {t.privacyLink}
           </Link>
-          .
+          {t.introAfter}
         </p>
 
         <section aria-labelledby="ai-settings-keys" className="mb-10">
@@ -215,7 +214,7 @@ export function AiSettings() {
             className="mb-4 flex items-center gap-2 text-lg font-semibold"
           >
             <KeyRound size={18} className="text-emerald-400" aria-hidden="true" />
-            Clés API par provider
+            {t.keysTitle}
           </h2>
           <ul className="space-y-3">
             {statuses.map((s) => (
@@ -228,25 +227,25 @@ export function AiSettings() {
                     <p className="font-medium">{PROVIDER_LABELS[s.provider]}</p>
                     {getModelChoices(s.provider).length === 0 && (
                       <p className="mt-1 text-xs text-[var(--github-text-secondary)]">
-                        Modèle utilisé :{' '}
+                        {t.modelUsedLabel}{' '}
                         <code className="rounded bg-[var(--github-bg-tertiary)] px-1 py-0.5">
                           {s.model}
                         </code>
                       </p>
                     )}
                     <p className="mt-2 text-sm">
-                      Statut :{' '}
+                      {t.status}{' '}
                       {s.configured ? (
                         <>
-                          <span className="text-emerald-400">Configurée</span>
+                          <span className="text-emerald-400">{t.configured}</span>
                           {' · '}
                           <span className="text-[var(--github-text-secondary)]">
-                            {s.encrypted ? 'chiffrée (AES-GCM)' : 'en clair'}
+                            {s.encrypted ? t.encrypted : t.plain}
                           </span>
                         </>
                       ) : (
                         <span className="text-[var(--github-text-secondary)]">
-                          Non configurée
+                          {t.notConfigured}
                         </span>
                       )}
                     </p>
@@ -261,14 +260,14 @@ export function AiSettings() {
                       aria-controls={`ai-settings-editor-${s.provider}`}
                       className="rounded-md bg-[var(--github-accent)] px-3 py-1.5 text-xs font-medium text-white outline-none hover:bg-[var(--github-accent-hover)] focus-visible:ring-2 focus-visible:ring-emerald-500/60"
                     >
-                      {s.configured ? 'Modifier' : 'Configurer'}
+                      {s.configured ? t.edit : t.configure}
                     </button>
                     {s.configured && (
                       <DestructiveActionButton
                         onClick={() => void onForget(s.provider)}
                         icon={<Trash2 size={12} aria-hidden="true" />}
                       >
-                        Oublier
+                        {t.forget}
                       </DestructiveActionButton>
                     )}
                   </div>
@@ -276,8 +275,8 @@ export function AiSettings() {
                 {getModelChoices(s.provider).length > 0 && (
                   <fieldset className="mt-3 min-w-0">
                     <legend className="text-xs text-[var(--github-text-secondary)]">
-                      Modèle utilisé{' '}
-                      <span className="sr-only">avec {PROVIDER_LABELS[s.provider]}</span>
+                      {t.modelUsed}{' '}
+                      <span className="sr-only">{t.modelUsedWith(PROVIDER_LABELS[s.provider])}</span>
                     </legend>
                     <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
                       {getModelChoices(s.provider).map((c) => {
@@ -314,7 +313,7 @@ export function AiSettings() {
                                 id={`${inputId}-hint`}
                                 className="block text-xs text-[var(--github-text-secondary)]"
                               >
-                                {c.hint}
+                                {localizeModelHint(c.hint, locale)}
                               </span>
                             </span>
                           </label>
@@ -323,14 +322,11 @@ export function AiSettings() {
                     </div>
                     {modelSaveError === s.provider && (
                       <p role="alert" className="mt-2 text-xs text-[var(--github-red)]">
-                        Ton choix n’a pas pu être enregistré : ce navigateur
-                        bloque le stockage local. Le modèle coché reste celui
-                        qui est utilisé.
+                        {t.modelNotSaved}
                       </p>
                     )}
                     <p className="mt-2 text-xs text-[var(--github-text-secondary)]">
-                      Tu paies les questions avec ta propre clé, au tarif du
-                      fournisseur.
+                      {t.payNote}
                     </p>
                   </fieldset>
                 )}
@@ -357,39 +353,38 @@ export function AiSettings() {
             className="mb-4 flex items-center gap-2 text-lg font-semibold"
           >
             <ShieldCheck size={18} className="text-emerald-400" aria-hidden="true" />
-            Consentement
+            {t.consentTitle}
           </h2>
           {consent ? (
             <div className="rounded-lg border border-[var(--github-border-primary)] bg-[var(--github-border-secondary)] p-4">
               <p className="text-sm">
-                <span className="text-emerald-400">Consentement actif</span>{' '}
+                <span className="text-emerald-400">{t.consentActive}</span>{' '}
                 <span className="text-[var(--github-text-secondary)]">
-                  (version {consent.version})
+                  {t.consentVersion(consent.version)}
                 </span>
               </p>
               <p className="mt-2 text-sm text-[var(--github-text-secondary)]">
-                Accepté le{' '}
+                {t.acceptedOn}{' '}
                 <strong className="text-[var(--github-text-primary)]">
-                  {formatDateFr(consent.acceptedAt)}
+                  {formatSettingsDate(consent.acceptedAt, locale)}
                 </strong>
-                {' · '}expire le{' '}
+                {' · '}{t.expiresOn}{' '}
                 <strong className="text-[var(--github-text-primary)]">
-                  {formatDateFr(consent.expiresAt)}
+                  {formatSettingsDate(consent.expiresAt, locale)}
                 </strong>{' '}
-                ({daysRemaining(consent.expiresAt)} jours restants).
+                {t.daysLeft(daysRemaining(consent.expiresAt))}
               </p>
               <DestructiveActionButton
                 onClick={() => void onRevokeConsent()}
                 className="mt-3"
                 icon={<Trash2 size={12} aria-hidden="true" />}
               >
-                Révoquer le consentement
+                {t.revoke}
               </DestructiveActionButton>
             </div>
           ) : (
             <div className="rounded-lg border border-[var(--github-border-primary)] bg-[var(--github-border-secondary)] p-4 text-sm text-[var(--github-text-secondary)]">
-              Aucun consentement actif. Le tuteur IA te le redemandera à la
-              prochaine ouverture du panel.
+              {t.noConsent}
             </div>
           )}
         </section>

@@ -29,8 +29,9 @@ describe('links between languages', () => {
   it('never invents an English page that is not translated yet', () => {
     expect(hasEnglish('/app/teacher')).toBe(false);
     expect(localizePath('/app/teacher/classes/abc', 'en')).toBe('/app/teacher/classes/abc');
-    expect(localizePath('/app/settings', 'en')).toBe('/app/settings');
-    expect(otherLanguage('/app/settings')).toBeNull();
+    expect(localizePath('/app/settings', 'en')).toBe('/en/app/settings');
+    expect(otherLanguage('/app/settings')).toEqual({ locale: 'en', to: '/en/app/settings' });
+    expect(otherLanguage('/en/app/settings')).toEqual({ locale: 'fr', to: '/app/settings' });
     expect(otherLanguage('/app/join')).toBeNull();
   });
 

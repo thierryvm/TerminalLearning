@@ -5,6 +5,27 @@
 
 ---
 
+## 🎯 19 décembre 2026 — Le tableau de bord dit où reprendre
+
+*Audit de l'expérience · lot C, design de l'application*
+
+**Le défi :** le haut du tableau de bord empilait une barre de progression, trois compteurs et un bouton « Continuer » qui ne disait pas vers quoi. Le terminal des leçons, lui, restait gris alors que la vitrine s'éclaire de la couleur du système choisi.
+
+**La décision :** une seule carte « Ta prochaine leçon » nomme le module et la leçon, avec un bouton et un anneau de progression. Le terminal de leçon prend la couleur du système (ambre Linux, violet macOS, bleu Windows) et passe au vert un instant quand l'exercice est réussi (sans animation si l'appareil demande moins de mouvement). La Référence reprend ces mêmes couleurs : Linux n'y est plus vert.
+
+**L'impact :** un clic suffit pour reprendre, on sait vers quelle leçon. Vérifié à 1440 et 390 px, sans débordement horizontal ; 4 101 tests verts.
+
+---
+
+## ⚙️ 19 décembre 2026 — La page « Paramètres IA » en anglais
+
+*Traduction · lot 6, quatrième tranche · /en/app/settings*
+
+**Le défi :** le panneau du tuteur parlait anglais, mais la page où l'on gère ses clés et son consentement restait en français, et les liens des pages anglaises y renvoyaient.
+
+**La décision :** la même page s'ouvre à l'adresse `/en/app/settings` et prend ses mots dans la langue de la page : état des clés, choix du modèle et ses indications de prix, consentement, dates. Le français n'a pas changé d'une lettre, et rien de ce qui touche aux clés n'est modifié : la page ne fait toujours que lire et écrire dans le navigateur. L'étape de consentement du tuteur cite maintenant l'adresse anglaise.
+
+**L'impact :** 16 tests gardent la page dans chaque état (sans clé, clé enregistrée, formulaire ouvert, choix de modèle refusé par le navigateur, consentement actif ou retiré) : même structure dans les deux langues, aucun mot français côté anglais, une indication anglaise pour chaque modèle proposé, et la clé jamais affichée. Dix-huit fautes plantées exprès sur dix-neuf ont été attrapées ; la dernière était une espace sans effet à l'écran. Restent en français : rejoindre une classe et les espaces enseignant, établissement et administration.
 ## 🧭 19 décembre 2026 — Plus d'impasse dans l'application
 
 *Audit de l'expérience · lot A · clavier, menu, leçons en aperçu*

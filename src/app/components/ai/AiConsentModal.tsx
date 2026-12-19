@@ -132,7 +132,7 @@ export function AiConsentModal({ onAccept, className, onDismiss, showKeySteps = 
       <p className="text-xs text-[var(--github-text-secondary)]">
         <Rich text={t.validityBefore} />
         <code className="rounded bg-[var(--github-bg-tertiary)] px-1 py-0.5">
-          /app/settings
+          {localizePath('/app/settings', locale)}
         </code>
         <Rich text={t.validityAfter} />
       </p>
