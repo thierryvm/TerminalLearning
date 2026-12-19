@@ -5,6 +5,18 @@
 
 ---
 
+## 🧭 19 décembre 2026 — Le parcours choisi suit le compte, l'accès libre se voit
+
+*Retour de Thierry · tableau de bord*
+
+**Le défi :** un apprenant connecté qui avait choisi un parcours métier ne le retrouvait pas sur un autre navigateur ou appareil : le tableau de bord lui proposait encore « Choisis un parcours ». Le choix n'était gardé que dans le navigateur où il avait été fait. Juste en dessous, l'accès libre (« Je connais déjà les bases ») n'était qu'une petite ligne grise que l'on ne remarquait pas.
+
+**La décision :** une fois connecté, le parcours suivi est enregistré dans le compte et s'affiche sur tous les appareils. Un changement fait ailleurs est repris, jamais écrasé. À la déconnexion, il est retiré de l'appareil (ordinateur partagé à l'école), et le compte le rend à la connexion suivante. L'accès libre devient un encart au-dessus des modules qui dit l'état (« Parcours guidé » ou « Accès libre activé ») avec un vrai bouton. La page de confidentialité mentionne cette nouvelle donnée du compte.
+
+**L'impact :** 9 nouveaux tests (synchronisation, autre appareil, valeur trafiquée, déconnexion, encart dans les deux langues). Vérifié à 1280 et 390 px sans débordement horizontal, et dans le navigateur sur la preview. L'audit de sécurité ne relève rien de bloquant ; ses deux remarques moyennes sont corrigées.
+
+---
+
 ## 🏫 19 décembre 2026 — Rejoindre une classe en anglais
 
 *Traduction · lot 6, cinquième tranche · /en/app/join*
