@@ -5,6 +5,15 @@
 
 ---
 
+## ⚙️ 19 décembre 2026 — La page « Paramètres IA » en anglais
+
+*Traduction · lot 6, quatrième tranche · /en/app/settings*
+
+**Le défi :** le panneau du tuteur parlait anglais, mais la page où l'on gère ses clés et son consentement restait en français, et les liens des pages anglaises y renvoyaient.
+
+**La décision :** la même page s'ouvre à l'adresse `/en/app/settings` et prend ses mots dans la langue de la page : état des clés, choix du modèle et ses indications de prix, consentement, dates. Le français n'a pas changé d'une lettre, et rien de ce qui touche aux clés n'est modifié : la page ne fait toujours que lire et écrire dans le navigateur. L'étape de consentement du tuteur cite maintenant l'adresse anglaise.
+
+**L'impact :** 16 tests gardent la page dans chaque état (sans clé, clé enregistrée, formulaire ouvert, choix de modèle refusé par le navigateur, consentement actif ou retiré) : même structure dans les deux langues, aucun mot français côté anglais, une indication anglaise pour chaque modèle proposé, et la clé jamais affichée. Dix-huit fautes plantées exprès sur dix-neuf ont été attrapées ; la dernière était une espace sans effet à l'écran. Restent en français : rejoindre une classe et les espaces enseignant, établissement et administration.
 ## 🧭 19 décembre 2026 — Plus d'impasse dans l'application
 
 *Audit de l'expérience · lot A · clavier, menu, leçons en aperçu*
