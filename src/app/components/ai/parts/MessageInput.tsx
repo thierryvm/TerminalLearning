@@ -8,6 +8,9 @@
  */
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 
+import { AI_TUTOR_COPY } from '@/app/i18n/aiTutor';
+import { useLocale } from '@/app/i18n/locale';
+
 const MAX_CHARS = 2000;
 
 interface Props {
@@ -18,6 +21,7 @@ interface Props {
 export function MessageInput({ onSend, disabled }: Props) {
   const [text, setText] = useState('');
   const ref = useRef<HTMLTextAreaElement>(null);
+  const t = AI_TUTOR_COPY[useLocale()].input;
 
   useEffect(() => {
     // Skip auto-focus on touch devices: focusing a textarea pops the on-screen
@@ -59,8 +63,8 @@ export function MessageInput({ onSend, disabled }: Props) {
         rows={3}
         maxLength={MAX_CHARS}
         disabled={disabled}
-        placeholder="Pose ta question sur la commande…"
-        aria-label="Question pour le tuteur IA"
+        placeholder={t.placeholder}
+        aria-label={t.aria}
         className="w-full resize-none rounded-md border border-[var(--github-border-primary)] bg-[var(--github-bg-secondary)] p-2 text-base md:text-sm text-[var(--github-text-primary)] outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 focus-visible:ring-offset-0 disabled:opacity-60"
       />
       <div className="flex items-center justify-between">
@@ -80,7 +84,7 @@ export function MessageInput({ onSend, disabled }: Props) {
           // matching the surrounding character-count meta line.
           className="rounded-md bg-[var(--github-accent)] px-3 py-1.5 text-sm font-medium text-white transition min-h-11 disabled:cursor-not-allowed disabled:opacity-50 hover:bg-[var(--github-accent-hover)] outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 focus-visible:ring-offset-0 md:min-h-9"
         >
-          Envoyer
+          {t.send}
         </button>
       </div>
     </div>

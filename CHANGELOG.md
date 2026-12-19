@@ -5,6 +5,18 @@
 
 ---
 
+## ✨ 19 décembre 2026 — Le Tuteur IA parle anglais sur les pages anglaises
+
+*Traduction · lot 6, troisième tranche · panneau du Tuteur IA*
+
+**Le défi :** sur une page anglaise, le tuteur répondait déjà en anglais, mais tout son panneau restait en français : le consentement, le formulaire de clé, la passphrase, les boutons. Et depuis la référence des commandes anglaise, il répondait en français.
+
+**La décision :** le même panneau prend ses mots dans la langue de la page. Le texte du consentement garde ses trois engagements, mot pour mot : la clé reste dans le navigateur, les questions partent directement chez le fournisseur, la clé se supprime à tout moment. Ce qui est dit au modèle n'est pas modifié ; la page Référence lui transmet maintenant la langue, comme le tableau de bord et les leçons. Une petite faute du français est corrigée au passage : il manquait une espace dans « peut être révoqué à tout moment ».
+
+**L'impact :** 16 tests gardent le panneau à chaque étape (consentement, clé refusée, chiffrement, passphrase, conversation, erreur de quota) : même structure dans les deux langues, aucun mot français côté anglais, mêmes mots en gras, et une requête identique au fournisseur à la langue près. Quinze fautes plantées exprès ont toutes été attrapées. Les audits garde-fous IA et sécurité ne relèvent rien de bloquant. Restent en français : la page des réglages IA et les consignes du tuteur pour les enseignants et administrateurs.
+
+---
+
 ## 👤 19 décembre 2026 — Le profil et « Mes signalements » en anglais
 
 *Traduction · lot 6, deuxième tranche · /en/app/profile et /en/app/support*

@@ -44,9 +44,12 @@ import {
 import {
   PROVIDER_LABELS,
   PROVIDER_PREFIX_HINT,
-  PROVIDER_QUICK_HELP,
 } from '@/lib/ai/providers/meta';
 import { AiKeySteps } from './AiTutorIntro';
+import { AI_TUTOR_COPY, localizePassphraseError } from '../../i18n/aiTutor';
+import { useLocale } from '../../i18n/locale';
+import { localizePath } from '../../i18n/paths';
+import { Rich } from '../../i18n/Rich';
 
 export interface AiKeySetupProps {
   provider: Provider;
@@ -64,12 +67,14 @@ export function AiKeySetup({ provider, onSaved, className }: AiKeySetupProps) {
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
+  const locale = useLocale();
+  const t = AI_TUTOR_COPY[locale].keySetup;
   const keyInputId = useId();
   const passphraseId = useId();
   const passphraseConfirmId = useId();
 
   const expectedPrefix = PROVIDER_PREFIX_HINT[provider];
-  const providerHint = PROVIDER_QUICK_HELP[provider];
+  const providerHint = t.providerHelp[provider];
   const openaiNeedsProxy = provider === 'openai';
 
   // Reset transient encrypt-mode state when the user switches off the toggle so
@@ -89,11 +94,11 @@ export function AiKeySetup({ provider, onSaved, className }: AiKeySetupProps) {
     if (passphrase.length === 0) return null; // not yet typed → no error
     // THI-271 — délégation à `lib/ai/passphrase` pour cohérence save/unlock
     const main = validatePassphrase(passphrase, 'save');
-    if (!main.ok) return main.error;
+    if (!main.ok) return main.error && localizePassphraseError(main.error, locale);
     const confirm = validatePassphraseConfirm(passphrase, passphraseConfirm);
-    if (!confirm.ok) return confirm.error;
+    if (!confirm.ok) return confirm.error && localizePassphraseError(confirm.error, locale);
     return null;
-  }, [encryptOpt, passphrase, passphraseConfirm]);
+  }, [encryptOpt, passphrase, passphraseConfirm, locale]);
 
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -101,26 +106,24 @@ export function AiKeySetup({ provider, onSaved, className }: AiKeySetupProps) {
 
     const trimmed = value.trim();
     if (trimmed.length === 0) {
-      setError('La clé est vide.');
+      setError(t.empty);
       return;
     }
     const detected = detectProvider(trimmed);
     if (detected !== provider) {
-      setError(
-        `Cette clé ne correspond pas au provider ${PROVIDER_LABELS[provider]} (préfixe attendu : ${expectedPrefix}).`,
-      );
+      setError(t.mismatch(PROVIDER_LABELS[provider], expectedPrefix));
       return;
     }
     if (encryptOpt) {
       // THI-271 — validation centralisée dans `lib/ai/passphrase`
       const main = validatePassphrase(passphrase, 'save');
       if (!main.ok) {
-        setError(main.error);
+        setError(main.error && localizePassphraseError(main.error, locale));
         return;
       }
       const confirm = validatePassphraseConfirm(passphrase, passphraseConfirm);
       if (!confirm.ok) {
-        setError(confirm.error);
+        setError(confirm.error && localizePassphraseError(confirm.error, locale));
         return;
       }
     }
@@ -135,7 +138,7 @@ export function AiKeySetup({ provider, onSaved, className }: AiKeySetupProps) {
       setPassphraseConfirm('');
       onSaved();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Erreur lors de la sauvegarde.');
+      setError(err instanceof Error ? err.message : t.saveFailed);
     } finally {
       setSaving(false);
     }
@@ -148,7 +151,7 @@ export function AiKeySetup({ provider, onSaved, className }: AiKeySetupProps) {
         className ??
         'flex flex-1 flex-col gap-3 overflow-y-auto p-4 text-sm text-[var(--github-text-primary)]'
       }
-      aria-label={`Configuration de la clé ${PROVIDER_LABELS[provider]}`}
+      aria-label={t.formAria(PROVIDER_LABELS[provider])}
     >
       <p className="rounded-md bg-[var(--github-bg-secondary)] p-2 text-xs text-[var(--github-text-secondary)]">
         {providerHint}
@@ -157,8 +160,7 @@ export function AiKeySetup({ provider, onSaved, className }: AiKeySetupProps) {
       {provider === 'openrouter' && <AiKeySteps open />}
 
       <p>
-        Colle ta clé <strong>{PROVIDER_LABELS[provider]}</strong> ci-dessous.
-        Préfixe attendu :{' '}
+        <Rich text={t.paste(PROVIDER_LABELS[provider])} />
         <code className="rounded bg-[var(--github-bg-tertiary)] px-1 py-0.5 text-xs">
           {expectedPrefix}
         </code>
@@ -169,18 +171,14 @@ export function AiKeySetup({ provider, onSaved, className }: AiKeySetupProps) {
           role="alert"
           className="rounded border border-yellow-500/30 bg-yellow-500/10 p-2 text-xs text-yellow-300"
         >
-          ⚠️ <strong>OpenAI</strong> bloque les appels directs depuis le
-          navigateur (politique CORS officielle d'OpenAI). Ta clé sera
-          enregistrée mais l'envoi échouera avec une erreur réseau.{' '}
-          <strong>Solution V1</strong> : utilise <strong>OpenRouter</strong> à
-          la place — il propose les mêmes modèles GPT (
+          <Rich text={t.openaiBefore} />
           <code>openai/gpt-4o-mini</code>
-          …) sans cette limitation. Le proxy OpenAI direct arrivera en V2.
+          {t.openaiAfter}
         </div>
       )}
 
       <label htmlFor={keyInputId} className="sr-only">
-        Clé API {PROVIDER_LABELS[provider]}
+        {t.keyLabel(PROVIDER_LABELS[provider])}
       </label>
       <input
         id={keyInputId}
@@ -203,16 +201,16 @@ export function AiKeySetup({ provider, onSaved, className }: AiKeySetupProps) {
             className="mt-0.5 h-4 w-4 cursor-pointer accent-[var(--github-accent)]"
           />
           <span>
-            <strong>Chiffrer cette clé avec une passphrase</strong>{' '}
+            <strong>{t.encrypt}</strong>{' '}
             <span className="text-[var(--github-text-secondary)]">
-              (recommandé pour les clés payantes — Anthropic / OpenAI / Gemini)
+              {t.encryptHint}
             </span>
           </span>
         </label>
         {encryptOpt && (
           <div className="flex flex-col gap-2 pl-6">
             <label htmlFor={passphraseId} className="text-xs text-[var(--github-text-secondary)]">
-              Passphrase (≥ {MIN_PASSPHRASE} caractères)
+              {t.passphraseLabel(MIN_PASSPHRASE)}
             </label>
             <input
               id={passphraseId}
@@ -227,7 +225,7 @@ export function AiKeySetup({ provider, onSaved, className }: AiKeySetupProps) {
               htmlFor={passphraseConfirmId}
               className="text-xs text-[var(--github-text-secondary)]"
             >
-              Confirme la passphrase
+              {t.confirmLabel}
             </label>
             <input
               id={passphraseConfirmId}
@@ -239,9 +237,7 @@ export function AiKeySetup({ provider, onSaved, className }: AiKeySetupProps) {
               className="w-full rounded-md border border-[var(--github-border-primary)] bg-[var(--github-bg-tertiary)] p-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
             />
             <p className="text-xs text-[var(--github-text-secondary)]">
-              ⚠️ La passphrase ne peut <strong>pas</strong> être récupérée. Si tu
-              la perds, tu devras supprimer la clé chiffrée et en saisir une
-              nouvelle.
+              <Rich text={t.lostWarning} />
             </p>
             {passphraseProblem && (
               <p className="text-xs text-yellow-300" role="status">
@@ -263,18 +259,16 @@ export function AiKeySetup({ provider, onSaved, className }: AiKeySetupProps) {
         disabled={saving}
         className="self-start rounded-md bg-[var(--github-accent)] px-4 py-2 text-sm font-medium text-white outline-none hover:bg-[var(--github-accent-hover)] focus-visible:ring-2 focus-visible:ring-emerald-500/60 focus-visible:ring-offset-0 disabled:opacity-50"
       >
-        {saving ? 'Sauvegarde…' : 'Enregistrer'}
+        {saving ? t.saving : t.save}
       </button>
 
       <p className="text-xs text-[var(--github-text-secondary)]">
-        Ta clé reste sur ce navigateur uniquement. Aucun serveur Terminal
-        Learning ne la voit. Les questions sont envoyées <strong>directement</strong>
-        {' '}au provider choisi. Plus de détails dans la{' '}
+        <Rich text={t.footBefore} />
         <Link
-          to="/privacy#ai-processing"
+          to={`${localizePath('/privacy', locale)}#ai-processing`}
           className="text-[var(--github-accent)] underline hover:text-[var(--github-accent-hover)]"
         >
-          section IA de la politique de confidentialité
+          {t.privacyLink}
         </Link>
         .
       </p>
