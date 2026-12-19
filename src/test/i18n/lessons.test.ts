@@ -7,6 +7,7 @@
  * the French one: same validator, same steps, whatever the language.
  */
 import { describe, it, expect } from 'vitest';
+import { createInitialState } from '../../app/data/terminalEngine';
 import { curriculum, type ContentBlock, type Exercise, type Lesson, type Module } from '../../app/data/curriculum';
 import { CURRICULUM_EN } from '../../app/i18n/curriculum';
 import { LESSONS_EN, localizeLesson, moduleDescription } from '../../app/i18n/lessons';
@@ -35,6 +36,25 @@ const withEnglishPlaceholders = (text: string) =>
 
 /** A text without its inline code: `cp fichier.txt dossier/` is typed, not said. */
 const withoutCode = (text: string) => text.replace(/`[^`]*`/g, '').replace(/"[^"]*"/g, '');
+
+/**
+ * What the practice files hold (notes.txt, rapport.md…). They are French in
+ * every language, so the lines `cat`, `head` or `grep` print from them stay as they are.
+ */
+const PRACTICE_FILE_LINES = (() => {
+  const lines = new Set<string>();
+  const walk = (node: unknown): void => {
+    if (!node || typeof node !== 'object') return;
+    for (const [key, value] of Object.entries(node)) {
+      if (key === 'content' && typeof value === 'string') value.split('\n').forEach((l) => lines.add(l));
+      else walk(value);
+    }
+  };
+  walk(createInitialState());
+  return lines;
+})();
+/** A line of a practice file, as it is or behind the line number of `grep -n`. */
+const isPracticeFileLine = (line: string) => PRACTICE_FILE_LINES.has(line) || PRACTICE_FILE_LINES.has(line.replace(/^\d+:/, ''));
 
 /** Names of the practice file system: they are what the learner types, in every language. */
 const FILE_NAMES = ['projets', 'rapport', 'documents'];
@@ -203,6 +223,10 @@ describe('lessons in English: the same lesson', () => {
       const b = en.split('\n');
       fr.split('\n').forEach((line, i) => {
         if (line === b[i] || b[i] === undefined) return;
+        if (isPracticeFileLine(line)) {
+          drift.push(`${key} line ${i + 1}: "${line}" is what a practice file holds, it must stay as it is`);
+          return;
+        }
         if (frenchLeftovers(line, FILE_NAMES).length === 0 && !FRENCH_WITHOUT_ACCENT.test(line)) {
           drift.push(`${key} line ${i + 1}: "${line}" became "${b[i]}" although it holds no French`);
         }
@@ -218,7 +242,7 @@ describe('lessons in English: the same lesson', () => {
       const lines = en.split('\n');
       const typed = new Set(lines.filter(isCommandLine).flatMap((line) => line.split(/[\s/\\]+/)));
       return lines.flatMap((line, i) => {
-        if (isCommandLine(line)) return [];
+        if (isCommandLine(line) || isPracticeFileLine(line)) return [];
         const rest = line.split(/(\s+)/).filter((word) => !typed.has(word)).join('');
         return [
           ...frenchLeftovers(rest, FILE_NAMES).map((hit) => `${key} line ${i + 1}: ${hit}`),
