@@ -21,6 +21,8 @@
 import { useId, useState, type FormEvent } from 'react';
 
 import { validatePassphrase } from '@/lib/ai/passphrase';
+import { AI_TUTOR_COPY, localizePassphraseError } from '@/app/i18n/aiTutor';
+import { useLocale } from '@/app/i18n/locale';
 
 interface Props {
   /** Called when the user submits a non-empty passphrase. */
@@ -31,6 +33,8 @@ export function AiPassphrasePrompt({ onSubmit }: Props) {
   const [passphrase, setPassphrase] = useState('');
   const [error, setError] = useState<string | null>(null);
   const inputId = useId();
+  const locale = useLocale();
+  const t = AI_TUTOR_COPY[locale].passphrase;
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -39,7 +43,7 @@ export function AiPassphrasePrompt({ onSubmit }: Props) {
     // (leading/trailing whitespace est un caractère valide d'un secret).
     const result = validatePassphrase(passphrase, 'unlock');
     if (!result.ok) {
-      setError(result.error);
+      setError(result.error ? localizePassphraseError(result.error, locale) : result.error);
       return;
     }
     setError(null);
@@ -50,19 +54,16 @@ export function AiPassphrasePrompt({ onSubmit }: Props) {
     <div className="flex flex-1 flex-col gap-3 overflow-y-auto px-3 py-4 text-sm text-[var(--github-text-primary)]">
       <div className="rounded border border-[var(--github-border-primary)] bg-[var(--github-bg-secondary)] p-3">
         <h3 className="text-sm font-semibold text-[var(--github-text-primary)]">
-          🔒 Clé chiffrée — passphrase requise
+          {t.heading}
         </h3>
         <p className="mt-2 text-xs text-[var(--github-text-secondary)]">
-          Tu as configuré ta clé API en mode chiffré (AES-GCM + PBKDF2). Tape
-          ta passphrase pour la déverrouiller pour cette session. Elle n'est
-          jamais stockée — uniquement gardée en mémoire tant que le tuteur
-          reste ouvert.
+          {t.body}
         </p>
       </div>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-2">
         <label htmlFor={inputId} className="text-xs font-medium text-[var(--github-text-primary)]">
-          Passphrase
+          {t.label}
         </label>
         <input
           id={inputId}
@@ -103,13 +104,12 @@ export function AiPassphrasePrompt({ onSubmit }: Props) {
           disabled={passphrase.length === 0}
           className="mt-1 rounded bg-[var(--github-accent)] px-3 py-2 text-sm font-medium text-white transition hover:bg-[var(--github-accent-hover)] disabled:cursor-not-allowed disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
         >
-          Déverrouiller
+          {t.unlock}
         </button>
       </form>
 
       <p className="text-xs text-[var(--github-text-tertiary)]">
-        Si la passphrase est incorrecte, le tuteur ne pourra pas répondre.
-        Clique alors sur « Oublier ma clé » pour en reconfigurer une nouvelle.
+        {t.wrong}
       </p>
     </div>
   );

@@ -1,0 +1,88 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`AI tutor: every text has its English > leaves every French word as it was before the translation 1`] = `
+{
+  "badge": {
+    "aria": "Requêtes restantes : 3 sur 30",
+    "ariaReset": "Requêtes restantes : 3 sur 30. Cliquer pour réinitialiser.",
+    "label": "3/30 restantes",
+    "resetTitle": "Cliquer pour réinitialiser le compteur local (filet de sécurité — utile si tu as enchaîné des tests qui échouent)",
+    "title": "3 questions restantes pour cette session (compteur côté navigateur uniquement)",
+  },
+  "consent": {
+    "accept": "Accepter et utiliser le tuteur IA",
+    "detailsAfter": ". Pas sûr·e du provider à choisir ? ",
+    "detailsBefore": "Détails complets dans la ",
+    "guideLink": "Lire le guide démarrage (5 min) →",
+    "intro": "Avant d'utiliser le tuteur IA, j'ai besoin que tu confirmes trois points importants :",
+    "points": [
+      "Ta clé API reste stockée sur **ce navigateur uniquement**. Aucun serveur Terminal Learning ne la voit.",
+      "Tes questions sont envoyées **directement au provider choisi** (OpenRouter, Anthropic, OpenAI ou Gemini). Ton historique terminal, ton profil et tes données de leçon ne sont pas partagés.",
+      "Tu peux supprimer ta clé à tout moment via le bouton « Oublier ma clé ».",
+    ],
+    "privacyLink": "section IA de la politique de confidentialité",
+    "read": "**J'ai lu et compris** les trois points ci-dessus.",
+    "title": "Consentement Tuteur IA",
+    "validityAfter": ". Le bouton « Oublier ma clé » ci-dessous ne fait que **supprimer la clé API** ; il ne révoque pas l'enregistrement du consentement (utilise la page paramètres pour ça).",
+    "validityBefore": "Ton consentement est valable **12 mois** et peut être **révoqué à tout moment** depuis la page ",
+  },
+  "input": {
+    "aria": "Question pour le tuteur IA",
+    "placeholder": "Pose ta question sur la commande…",
+    "send": "Envoyer",
+  },
+  "keySetup": {
+    "confirmLabel": "Confirme la passphrase",
+    "empty": "La clé est vide.",
+    "encrypt": "Chiffrer cette clé avec une passphrase",
+    "encryptHint": "(recommandé pour les clés payantes — Anthropic / OpenAI / Gemini)",
+    "footBefore": "Ta clé reste sur ce navigateur uniquement. Aucun serveur Terminal Learning ne la voit. Les questions sont envoyées **directement** au provider choisi. Plus de détails dans la ",
+    "formAria": "Configuration de la clé OpenRouter",
+    "keyLabel": "Clé API OpenRouter",
+    "lostWarning": "⚠️ La passphrase ne peut **pas** être récupérée. Si tu la perds, tu devras supprimer la clé chiffrée et en saisir une nouvelle.",
+    "mismatch": "Cette clé ne correspond pas au provider OpenRouter (préfixe attendu : sk-or-).",
+    "openaiAfter": "…) sans cette limitation. Le proxy OpenAI direct arrivera en V2.",
+    "openaiBefore": "⚠️ **OpenAI** bloque les appels directs depuis le navigateur (politique CORS officielle d'OpenAI). Ta clé sera enregistrée mais l'envoi échouera avec une erreur réseau. **Solution V1** : utilise **OpenRouter** à la place — il propose les mêmes modèles GPT (",
+    "passphraseLabel": "Passphrase (≥ 8 caractères)",
+    "paste": "Colle ta clé **OpenRouter** ci-dessous. Préfixe attendu : ",
+    "privacyLink": "section IA de la politique de confidentialité",
+    "providerHelp": {
+      "anthropic": "🧠 Claude (Anthropic) — raisonnement de haute qualité, excellent en code. Payant : crédit Anthropic requis.",
+      "gemini": "✨ Gemini (Google) — une clé Google AI Studio suffit. Google propose un quota gratuit limité ; au-delà, l'usage est payant.",
+      "openai": "⚠️ OpenAI direct refuse les requêtes navigateur (CORS). Préfère OpenRouter pour accéder à GPT-4o-mini & co.",
+      "openrouter": "🔄 Une seule clé pour de nombreux modèles. Attention au coût : selon le modèle utilisé (son nom est affiché en haut du panneau), chaque échange peut être débité de ton crédit OpenRouter.",
+    },
+    "save": "Enregistrer",
+    "saveFailed": "Erreur lors de la sauvegarde.",
+    "saving": "Sauvegarde…",
+  },
+  "list": {
+    "empty": "Pose ta première question sur la commande de la leçon.",
+    "logAria": "Conversation avec le tuteur IA",
+  },
+  "panel": {
+    "backToSocratic": "revenir au socratique",
+    "closeAria": "Fermer le tuteur IA",
+    "directNo": "Continuer en socratique",
+    "directOffer": "Tu préfères que je te donne directement la réponse ?",
+    "directYes": "Oui, juste cette fois",
+    "fabTitle": "Tuteur IA — Ctrl+I",
+    "forgetKey": "Oublier ma clé",
+    "leak": "⚠️ Le modèle a tenté d'inclure une clé API dans sa réponse. Elle a été retirée. Pense à révoquer toute clé que tu lui aurais montrée.",
+    "mode": [
+      "Mode : socratique",
+      "Mode : direct",
+    ],
+    "openAria": "Ouvrir le tuteur IA (Ctrl+I)",
+    "providerAria": "Provider IA",
+    "title": "Tuteur IA — OpenRouter • Modèle",
+  },
+  "passphrase": {
+    "body": "Tu as configuré ta clé API en mode chiffré (AES-GCM + PBKDF2). Tape ta passphrase pour la déverrouiller pour cette session. Elle n'est jamais stockée — uniquement gardée en mémoire tant que le tuteur reste ouvert.",
+    "heading": "🔒 Clé chiffrée — passphrase requise",
+    "label": "Passphrase",
+    "unlock": "Déverrouiller",
+    "wrong": "Si la passphrase est incorrecte, le tuteur ne pourra pas répondre. Clique alors sur « Oublier ma clé » pour en reconfigurer une nouvelle.",
+  },
+}
+`;

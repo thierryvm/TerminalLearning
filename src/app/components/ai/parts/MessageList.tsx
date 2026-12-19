@@ -15,6 +15,8 @@ import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 
 import type { ChatMessage } from '@/lib/ai/providers/types';
+import { AI_TUTOR_COPY } from '@/app/i18n/aiTutor';
+import { useLocale } from '@/app/i18n/locale';
 
 interface Props {
   messages: readonly ChatMessage[];
@@ -59,6 +61,7 @@ function userBubbleText(content: string): string {
 
 export function MessageList({ messages, isStreaming }: Props) {
   const ref = useRef<HTMLDivElement>(null);
+  const t = AI_TUTOR_COPY[useLocale()].list;
 
   useEffect(() => {
     const el = ref.current;
@@ -80,7 +83,7 @@ export function MessageList({ messages, isStreaming }: Props) {
   if (messages.length === 0) {
     return (
       <div className="flex flex-1 items-center justify-center p-6 text-center text-sm text-[var(--github-text-secondary)]">
-        Pose ta première question sur la commande de la leçon.
+        {t.empty}
       </div>
     );
   }
@@ -90,7 +93,7 @@ export function MessageList({ messages, isStreaming }: Props) {
       ref={ref}
       className="flex-1 overflow-y-auto p-3"
       role="log"
-      aria-label="Conversation avec le tuteur IA"
+      aria-label={t.logAria}
       aria-live="polite"
     >
       {messages.map((m, i) => {

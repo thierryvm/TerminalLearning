@@ -34,6 +34,8 @@ import type { TutorLang } from '@/lib/ai/systemPrompt';
 import { useAiTutor } from '@/lib/ai/useAiTutor';
 import { useResolvedModel } from '@/lib/hooks/useResolvedModel';
 import type { UserRole } from '@/app/types/database';
+import { AI_TUTOR_COPY, localizeTutorError } from '@/app/i18n/aiTutor';
+import { useLocale } from '@/app/i18n/locale';
 
 import { AiConsentModal } from './AiConsentModal';
 import { AiKeySetup } from './AiKeySetup';
@@ -104,6 +106,7 @@ export function AiTutorPanel({ lang = 'fr', lessonContext, role, liftAboveMobile
   const [isEncryptedMode, setIsEncryptedMode] = useState(false);
   const [passphrase, setPassphrase] = useState('');
 
+  const t = AI_TUTOR_COPY[useLocale()].panel;
   const dialogRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
@@ -247,11 +250,11 @@ export function AiTutorPanel({ lang = 'fr', lessonContext, role, liftAboveMobile
         ref={triggerRef}
         type="button"
         onClick={() => setOpen((o) => !o)}
-        aria-label="Ouvrir le tuteur IA (Ctrl+I)"
+        aria-label={t.openAria}
         // Hover tooltip (desktop) / long-press (touch) — keeps the icon-only FAB
         // discoverable without adding a text pill that would defeat the size
         // reduction. The aria-label remains the screen-reader source of truth.
-        title="Tuteur IA — Ctrl+I"
+        title={t.fabTitle}
         aria-expanded={open}
         aria-controls="ai-tutor-panel"
         // bottom uses max(1rem, env(safe-area-inset-bottom)) so the FAB sits
@@ -327,9 +330,9 @@ export function AiTutorPanel({ lang = 'fr', lessonContext, role, liftAboveMobile
                 // the full string on hover (desktop) / long-press (mobile)
                 // so the model name stays discoverable when truncated.
                 className="min-w-0 truncate text-sm font-semibold text-[var(--github-text-primary)]"
-                title={`Tuteur IA — ${PROVIDER_LABELS[provider]} • ${getModelLabel(model)}`}
+                title={t.title(PROVIDER_LABELS[provider], getModelLabel(model))}
               >
-                Tuteur IA — {PROVIDER_LABELS[provider]} • {getModelLabel(model)}
+                {t.title(PROVIDER_LABELS[provider], getModelLabel(model))}
               </h2>
               <div className="flex shrink-0 items-center gap-2">
                 <RateLimitBadge
@@ -339,7 +342,7 @@ export function AiTutorPanel({ lang = 'fr', lessonContext, role, liftAboveMobile
                 <button
                   type="button"
                   onClick={closePanel}
-                  aria-label="Fermer le tuteur IA"
+                  aria-label={t.closeAria}
                   // THI-152 brick 5/9: 44×44 mobile (Apple HIG floor) / 36
                   // desktop (compact density preserved). The previous
                   // `p-1` collapsed the hit area to ~22 px, sub-floor.
@@ -391,7 +394,7 @@ export function AiTutorPanel({ lang = 'fr', lessonContext, role, liftAboveMobile
                 <MessageInput onSend={tutor.send} disabled={tutor.isStreaming} />
                 <footer className="flex items-center justify-between border-t border-[var(--github-border-primary)] px-3 py-2 text-xs text-[var(--github-text-secondary)]">
                   <span aria-live="polite">
-                    Mode : {tutor.mode === 'socratic' ? 'socratique' : 'direct'}
+                    {t.mode(tutor.mode)}
                     {tutor.mode === 'direct' && (
                       <>
                         {' · '}
@@ -400,7 +403,7 @@ export function AiTutorPanel({ lang = 'fr', lessonContext, role, liftAboveMobile
                           onClick={() => tutor.setMode('socratic')}
                           className="underline hover:text-[var(--github-text-primary)]"
                         >
-                          revenir au socratique
+                          {t.backToSocratic}
                         </button>
                       </>
                     )}
@@ -417,7 +420,7 @@ export function AiTutorPanel({ lang = 'fr', lessonContext, role, liftAboveMobile
                     }}
                     className="underline hover:text-[var(--github-text-primary)]"
                   >
-                    Oublier ma clé
+                    {t.forgetKey}
                   </button>
                 </footer>
               </>
@@ -439,10 +442,11 @@ function ProviderPicker({ value, onChange }: PickerProps) {
   // (CORS), so the pill led to a dead end. GPT models stay reachable through
   // OpenRouter. A key saved earlier can still be deleted from the settings page.
   const providers: Provider[] = ['openrouter', 'anthropic', 'gemini'];
+  const t = AI_TUTOR_COPY[useLocale()].panel;
   return (
     <div
       role="radiogroup"
-      aria-label="Provider IA"
+      aria-label={t.providerAria}
       // Horizontal scroll on tight viewports (≤320px) so the pills never wrap
       // or clip; the inner row keeps a consistent flex layout.
       className="flex gap-1 overflow-x-auto whitespace-nowrap border-b border-[var(--github-border-primary)] px-3 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
@@ -471,24 +475,25 @@ function ProviderPicker({ value, onChange }: PickerProps) {
 }
 
 function ErrorBanner({ code, message }: { code: string; message: string }) {
+  const locale = useLocale();
   return (
     <div
       role="alert"
       className="border-b border-[var(--github-red)]/30 bg-[var(--github-red)]/10 px-3 py-2 text-xs text-[var(--github-red)]"
     >
-      <strong className="font-semibold">{code}</strong> — {message}
+      <strong className="font-semibold">{code}</strong> — {localizeTutorError(code, message, locale)}
     </div>
   );
 }
 
 function LeakWarningBanner() {
+  const t = AI_TUTOR_COPY[useLocale()].panel;
   return (
     <div
       role="alert"
       className="border-b border-yellow-500/30 bg-yellow-500/10 px-3 py-2 text-xs text-yellow-300"
     >
-      ⚠️ Le modèle a tenté d'inclure une clé API dans sa réponse. Elle a été
-      retirée. Pense à révoquer toute clé que tu lui aurais montrée.
+      {t.leak}
     </div>
   );
 }
@@ -500,26 +505,27 @@ function DirectModeOffer({
   onAccept: () => void;
   onDismiss: () => void;
 }) {
+  const t = AI_TUTOR_COPY[useLocale()].panel;
   return (
     <div
       role="status"
       className="flex items-center justify-between border-b border-[var(--github-border-primary)] bg-[var(--github-bg-secondary)] px-3 py-2 text-xs text-[var(--github-text-primary)]"
     >
-      <span>Tu préfères que je te donne directement la réponse ?</span>
+      <span>{t.directOffer}</span>
       <div className="flex gap-1">
         <button
           type="button"
           onClick={onAccept}
           className="rounded bg-[var(--github-accent)] px-2 py-0.5 text-white"
         >
-          Oui, juste cette fois
+          {t.directYes}
         </button>
         <button
           type="button"
           onClick={onDismiss}
           className="rounded px-2 py-0.5 text-[var(--github-text-secondary)] underline"
         >
-          Continuer en socratique
+          {t.directNo}
         </button>
       </div>
     </div>
