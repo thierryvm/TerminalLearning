@@ -5,7 +5,7 @@ const CHOWN_AFTER_SUDO =
   "# Without sudo, you cannot give a file to someone else\n\n$ sudo chown alice documents/notes.txt\n$ sudo chown alice:devs documents/notes.txt\n$ sudo chown :devs documents/notes.txt   # change the group only\n\n$ ls -l documents/notes.txt\n-rw-r--r-- 1 alice devs    143 Mar 30 10:00 documents/notes.txt";
 
 const CHOWN_BEFORE =
-  '$ ls -l documents/notes.txt\n-rw-r--r-- 1 user user    143 Mar 30 10:00 documents/notes.txt\n#             ↑    ↑\n#           owner   group\n\n$ chown alice documents/notes.txt\n';
+  '$ ls -l documents/notes.txt\n-rw-r--r-- 1 user user    143 Mar 30 10:00 documents/notes.txt\n#             ↑    ↑\n#          owner    group\n\n$ chown alice documents/notes.txt\n';
 
 export const PERMISSIONS_EN: ModuleBody = {
   description: 'Control access to files and directories',

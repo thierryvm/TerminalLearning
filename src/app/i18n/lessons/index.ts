@@ -12,6 +12,9 @@ import { LECTURE_EN } from './lecture';
 import { NAVIGATION_EN } from './navigation';
 import { PERMISSIONS_EN } from './permissions';
 import { PROCESSUS_EN } from './processus';
+import { REDIRECTION_EN } from './redirection';
+import { RESEAU_EN } from './reseau';
+import { VARIABLES_EN } from './variables';
 
 /** The modules whose lessons are translated in full, by module id. */
 export const LESSONS_EN: Record<string, ModuleBody> = {
@@ -20,6 +23,9 @@ export const LESSONS_EN: Record<string, ModuleBody> = {
   lecture: LECTURE_EN,
   permissions: PERMISSIONS_EN,
   processus: PROCESSUS_EN,
+  redirection: REDIRECTION_EN,
+  variables: VARIABLES_EN,
+  reseau: RESEAU_EN,
 };
 
 export function moduleDescription(mod: Pick<Module, 'id' | 'description'>, locale: Locale): string {
