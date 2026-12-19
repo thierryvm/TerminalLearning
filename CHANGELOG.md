@@ -14,6 +14,7 @@
 **La décision :** Tab complète toujours une commande en cours, mais une ligne vide, Maj+Tab ou Échap puis Tab rendent la main au navigateur, et une phrase le dit dès qu'on utilise le clavier. Seul écart avec bash : Tab sur une ligne vide ne liste plus toutes les commandes (la touche ⇥ de la barre mobile le fait toujours). Un lien « Aller au contenu » saute le menu. Les leçons du menu deviennent de vrais liens, la leçon ouverte est surlignée et annoncée. Les leçons en aperçu reçoivent la même barre et la même navigation que les autres. « Se connecter » ouvre la fenêtre et ramène ensuite à la page en cours, par le même chemin que les pages réservées. Sur mobile, le bas du menu est plus compact pour laisser voir plus de modules.
 
 **L'impact :** 8 tests gardent ces comportements (sortie du terminal, leçon active, lien d'évitement en français et en anglais, aperçu sans impasse). Vérifié dans un navigateur à 1440 et 390 px.
+
 ---
 
 ## ✨ 19 décembre 2026 — Le Tuteur IA parle anglais sur les pages anglaises
