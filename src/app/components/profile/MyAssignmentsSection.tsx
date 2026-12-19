@@ -105,7 +105,7 @@ function AssignmentList({ failed, assignments }: { failed: boolean; assignments:
                   </div>
                   {next && mod && lesson ? (
                     <Link
-                      to={`/app/learn/${next.moduleId}/${next.lessonId}`}
+                      to={localizePath(`/app/learn/${next.moduleId}/${next.lessonId}`, locale)}
                       className="inline-flex items-center gap-1.5 min-h-11 text-sm text-emerald-400 hover:underline underline-offset-2"
                     >
                       {t.nextLesson(moduleTitle(mod, locale), lessonTitle(mod.id, lesson, locale))}

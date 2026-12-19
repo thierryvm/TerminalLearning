@@ -5,6 +5,18 @@
 
 ---
 
+## 👤 19 décembre 2026 — Le profil et « Mes signalements » en anglais
+
+*Traduction · lot 6, deuxième tranche · /en/app/profile et /en/app/support*
+
+**Le défi :** une fois connecté depuis une page anglaise, le lien « My profile » du menu ramenait à une page française, tout comme « My reports ».
+
+**La décision :** les deux pages ont leur adresse anglaise, rendue par les mêmes composants : identité, environnement actif, mes classes, demande d'accès enseignant, et la liste des signalements avec leur statut. Les dates s'écrivent dans la langue de la page. Les messages des services (classes, signalements) sont traduits un à un. La garde « connecte-toi d'abord » est la même sur les deux adresses. Au passage, le lien « prochaine leçon » d'un devoir mène désormais à la leçon anglaise depuis le profil anglais.
+
+**L'impact :** 19 tests gardent cette tranche : même structure dans les deux langues pour chaque type de compte (élève, demande en attente, enseignant, responsable d'établissement), aucun mot français côté anglais, mêmes refus d'un nom vide ou trop long, et un relevé qui fige le français d'origine. L'audit de sécurité ne relève rien de bloquant. Restent en français : les réglages et le Tuteur IA, la page pour rejoindre une classe, les espaces enseignant et administrateur.
+
+---
+
 ## 🔑 19 décembre 2026 — Se connecter et demander de l'aide en anglais
 
 *Traduction · lot 6, première tranche · connexion et formulaire d'aide*

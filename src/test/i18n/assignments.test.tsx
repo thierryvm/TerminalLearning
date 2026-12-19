@@ -83,7 +83,7 @@ describe('assignments in two languages', () => {
     expect(screen.getByRole('alert')).toHaveTextContent(ASSIGNMENTS_COPY.en.errors.duplicate);
     expect(screen.getAllByText(/^Overdue by \d+ days$/).length).toBe(2);
     expect(screen.getByText('Late')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /^Next lesson: Navigation/ })).toHaveAttribute('href', '/app/learn/navigation/ls');
+    expect(screen.getByRole('link', { name: /^Next lesson: Navigation/ })).toHaveAttribute('href', '/en/app/learn/navigation/ls');
   });
 
   it('stays in French by default', () => {

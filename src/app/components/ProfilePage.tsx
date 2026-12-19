@@ -33,25 +33,25 @@ import { MyAssignmentsSection } from './profile/MyAssignmentsSection';
 import { UserAvatar } from './auth/UserAvatar';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
+import { ACCOUNT_COPY } from '../i18n/account';
+import { useLocale } from '../i18n/locale';
+import { localizePath } from '../i18n/paths';
 
 // THI-344 — display_name edit. user_metadata is free-form JSON (Supabase does
 // not validate it), so we constrain it client-side. Rendering is React-escaped
 // (no XSS), but we still trim + cap length to keep the UI sane.
-const NAME_SCHEMA = z
-  .string()
-  .trim()
-  .min(1, 'Le nom ne peut pas être vide')
-  .max(50, 'Maximum 50 caractères');
+const NAME_SCHEMA = z.string().trim().min(1).max(50);
 
 // OAuth provider label + icon — mirrors the subset of providers we currently
 // support in LoginModal (GitHub + Google email/password). Anything else
 // falls back to the generic "Email" label.
 function ProviderBadge({ provider }: { provider: string | undefined }) {
+  const t = ACCOUNT_COPY[useLocale()].profile;
   if (provider === 'github') {
     return (
       <span className="inline-flex items-center gap-1.5 text-xs font-mono text-[var(--github-text-secondary)]">
         <Github size={12} aria-hidden="true" />
-        Connecté via GitHub
+        {t.viaGithub}
       </span>
     );
   }
@@ -60,27 +60,29 @@ function ProviderBadge({ provider }: { provider: string | undefined }) {
       <span className="inline-flex items-center gap-1.5 text-xs font-mono text-[var(--github-text-secondary)]">
         {/* lucide-react has no Google icon — we use a colored G letter */}
         <span aria-hidden="true" className="w-3 h-3 rounded-full bg-gradient-to-br from-blue-500 via-red-500 to-yellow-500" />
-        Connecté via Google
+        {t.viaGoogle}
       </span>
     );
   }
   return (
     <span className="inline-flex items-center gap-1.5 text-xs font-mono text-[var(--github-text-secondary)]">
       <Mail size={12} aria-hidden="true" />
-      Connecté par email
+      {t.viaEmail}
     </span>
   );
 }
 
 export function ProfilePage() {
+  const locale = useLocale();
+  const t = ACCOUNT_COPY[locale].profile;
   return (
     <RequireAuth
       fallback={
         <main className="flex-1 px-6 py-12 max-w-4xl mx-auto">
           <p className="text-[var(--github-text-secondary)] text-sm font-mono">
-            Vous devez être connecté pour accéder à votre profil.{' '}
-            <Link to="/" className="text-emerald-400 hover:text-emerald-300 underline">
-              Retour à l&apos;accueil
+            {t.mustSignIn}{' '}
+            <Link to={localizePath('/', locale)} className="text-emerald-400 hover:text-emerald-300 underline">
+              {t.backHome}
             </Link>
           </p>
         </main>
@@ -95,6 +97,8 @@ function ProfilePageContent() {
   // RequireAuth above guarantees user is non-null and session is initialized.
   const { user } = useAuth();
   const { selectedEnv } = useEnvironment();
+  const locale = useLocale();
+  const t = ACCOUNT_COPY[locale].profile;
   // Hooks must run before any early return (rules-of-hooks). nameValue is seeded
   // from displayName in startEdit() (displayName is derived after the guard).
   const [isEditing, setIsEditing] = useState(false);
@@ -111,7 +115,7 @@ function ProfilePageContent() {
     (user.user_metadata?.full_name as string | undefined) ??
     (user.user_metadata?.user_name as string | undefined) ??
     user.email?.split('@')[0] ??
-    'Utilisateur';
+    t.user;
   const initials = displayName[0].toUpperCase();
   const provider = user.app_metadata?.provider;
 
@@ -126,7 +130,8 @@ function ProfilePageContent() {
   const handleSave = async () => {
     const parsed = NAME_SCHEMA.safeParse(nameValue);
     if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? 'Nom invalide');
+      const code = parsed.error.issues[0]?.code;
+      setError(code === 'too_small' ? t.nameEmpty : code === 'too_big' ? t.nameTooLong : t.nameInvalid);
       return;
     }
     // Resolve the client + guard BEFORE setSaving(true) so the spinner only
@@ -134,7 +139,7 @@ function ProfilePageContent() {
     // inside the try after setSaving is correct today but fragile to refactor).
     const { supabase } = await import('../../lib/supabase');
     if (!supabase) {
-      setError('Service indisponible.');
+      setError(t.unavailable);
       return;
     }
     setSaving(true);
@@ -152,7 +157,7 @@ function ProfilePageContent() {
       }
       setIsEditing(false);
     } catch {
-      setError('Erreur réseau, réessayez.');
+      setError(t.network);
     } finally {
       setSaving(false);
     }
@@ -161,27 +166,27 @@ function ProfilePageContent() {
   return (
     <main className="flex-1 px-6 py-8 max-w-4xl mx-auto w-full">
       <Helmet>
-        <title>Mon profil — Terminal Learning</title>
-        <meta name="description" content="Profil utilisateur Terminal Learning — identité, environnement, paramètres IA." />
+        <title>{t.pageTitle}</title>
+        <meta name="description" content={t.pageDescription} />
       </Helmet>
 
       <Link
-        to="/app"
+        to={localizePath('/app', locale)}
         className="inline-flex items-center gap-1.5 text-xs font-mono text-[var(--github-text-secondary)] hover:text-[var(--github-text-primary)] transition-colors mb-4 -mx-2 px-2 py-3 min-h-11 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
       >
         <ArrowLeft size={12} aria-hidden="true" />
-        Retour au tableau de bord
+        {t.backDashboard}
       </Link>
 
-      <h1 className="text-2xl font-semibold text-[var(--github-text-primary)] mb-2">Mon profil</h1>
+      <h1 className="text-2xl font-semibold text-[var(--github-text-primary)] mb-2">{t.heading}</h1>
       <p className="text-sm text-[var(--github-text-secondary)] mb-8">
-        Informations de compte, environnement actif et paramètres. <span className="text-[var(--github-text-secondary)]/70">Export de données et suppression de compte bientôt disponibles.</span>
+        {t.intro} <span className="text-[var(--github-text-secondary)]/70">{t.introSoon}</span>
       </p>
 
       {/* ── Identité ──────────────────────────────────────────────────── */}
       <section className="mb-8" aria-labelledby="profile-identity-heading">
         <h2 id="profile-identity-heading" className="text-sm font-medium text-[var(--github-text-secondary)] font-mono uppercase tracking-wider mb-3">
-          Identité
+          {t.identity}
         </h2>
         <div className="px-5 py-5 rounded-lg bg-[var(--github-border-secondary)] border border-[var(--github-border-primary)] flex items-center gap-5">
           <UserAvatar avatarUrl={avatarUrl} initials={initials} size="lg" />
@@ -193,7 +198,7 @@ function ProfilePageContent() {
                     override the colors to match the other fields (cf. SupportTicketModal).
                     twMerge keeps these over the defaults. Contrast fix — @thierry review. */}
                 <label htmlFor="profile-display-name" className="sr-only">
-                  Nom affiché
+                  {t.displayName}
                 </label>
                 <Input
                   id="profile-display-name"
@@ -226,7 +231,7 @@ function ProfilePageContent() {
                     className="gap-1.5 px-3 min-h-11 rounded-md text-xs"
                   >
                     <Check size={13} aria-hidden="true" />
-                    {saving ? 'Enregistrement…' : 'Enregistrer'}
+                    {saving ? t.saving : t.save}
                   </Button>
                   <Button
                     variant="ghost"
@@ -236,7 +241,7 @@ function ProfilePageContent() {
                     className="gap-1.5 px-3 min-h-11 rounded-md text-xs"
                   >
                     <X size={13} aria-hidden="true" />
-                    Annuler
+                    {t.cancel}
                   </Button>
                 </div>
               </div>
@@ -247,11 +252,11 @@ function ProfilePageContent() {
                   variant="ghost"
                   size="link-inline"
                   onClick={startEdit}
-                  aria-label="Modifier le nom affiché"
+                  aria-label={t.editAria}
                   className="shrink-0 gap-1 px-2 min-h-11 rounded-md text-xs text-[var(--github-text-secondary)] hover:text-emerald-300"
                 >
                   <Pencil size={12} aria-hidden="true" />
-                  Modifier
+                  {t.edit}
                 </Button>
               </div>
             )}
@@ -266,7 +271,7 @@ function ProfilePageContent() {
       {/* ── Environnement actif ──────────────────────────────────────────── */}
       <section className="mb-8" aria-labelledby="profile-env-heading">
         <h2 id="profile-env-heading" className="text-sm font-medium text-[var(--github-text-secondary)] font-mono uppercase tracking-wider mb-3">
-          Environnement actif
+          {t.envHeading}
         </h2>
         <div className="px-5 py-4 rounded-lg bg-[var(--github-border-secondary)] border border-[var(--github-border-primary)] flex items-start gap-4">
           <Monitor size={20} className={`${envMeta.color} shrink-0 mt-0.5`} aria-hidden="true" />
@@ -279,7 +284,7 @@ function ProfilePageContent() {
               {envMeta.shell} · {envMeta.promptPreview}
             </p>
             <p className="text-xs text-[var(--github-text-secondary)]/70 font-mono mt-1">
-              Modifier dans la barre latérale
+              {t.envHint}
             </p>
           </div>
         </div>
@@ -291,27 +296,27 @@ function ProfilePageContent() {
       {/* ── Paramètres ────────────────────────────────────────────────── */}
       <section aria-labelledby="profile-settings-heading">
         <h2 id="profile-settings-heading" className="text-sm font-medium text-[var(--github-text-secondary)] font-mono uppercase tracking-wider mb-3">
-          Paramètres
+          {t.settings}
         </h2>
         <div className="space-y-2">
           <Link
-            to="/app/settings"
+            to={localizePath('/app/settings', locale)}
             className="flex items-center gap-3 px-5 py-4 rounded-lg bg-[var(--github-border-secondary)] border border-[var(--github-border-primary)] hover:border-emerald-500/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
           >
             <KeyRound size={20} className="text-[var(--github-text-secondary)]" aria-hidden="true" />
             <div className="flex-1 min-w-0">
-              <p className="text-sm text-[var(--github-text-primary)] font-medium">Paramètres IA</p>
+              <p className="text-sm text-[var(--github-text-primary)] font-medium">{t.aiSettings}</p>
               <p className="text-xs text-[var(--github-text-secondary)] font-mono">
-                Gérer les clés API par provider et le consentement RGPD
+                {t.aiSettingsText}
               </p>
             </div>
           </Link>
           <div className="flex items-center gap-3 px-5 py-4 rounded-lg bg-[var(--github-border-secondary)] border border-[var(--github-border-primary)] opacity-60">
             <Sliders size={20} className="text-[var(--github-text-secondary)]" aria-hidden="true" />
             <div className="flex-1 min-w-0">
-              <p className="text-sm text-[var(--github-text-primary)] font-medium">Préférences avancées</p>
+              <p className="text-sm text-[var(--github-text-primary)] font-medium">{t.advanced}</p>
               <p className="text-xs text-[var(--github-text-secondary)] font-mono">
-                Notifications, langue, danger zone — bientôt disponible
+                {t.advancedText}
               </p>
             </div>
           </div>

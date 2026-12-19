@@ -11,6 +11,9 @@ import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 import { Textarea } from '../ui/textarea';
+import { ACCOUNT_COPY, localizeAccountError } from '@/app/i18n/account';
+import { useLocale } from '@/app/i18n/locale';
+import { localizePath } from '@/app/i18n/paths';
 import {
   TEACHER_NOTE_MAX,
   TEACHER_NOTE_MIN,
@@ -20,17 +23,20 @@ import {
 const headingClass =
   'text-sm font-medium text-[var(--github-text-secondary)] font-mono uppercase tracking-wider mb-3';
 
-function formatDay(iso: string): string {
+function formatDay(iso: string, dateLocale: string): string {
   try {
-    return new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+    return new Date(iso).toLocaleDateString(dateLocale, { day: 'numeric', month: 'long', year: 'numeric' });
   } catch {
     return iso.slice(0, 10);
   }
 }
 
 export function TeachingSection() {
-  const { loading, loadFailed, classes, request, busy, error, requestTeacher, cancelRequest, leaveClass } =
+  const { loading, loadFailed, classes, request, busy, error: rawError, requestTeacher, cancelRequest, leaveClass } =
     useMyClassesAndRequest();
+  const locale = useLocale();
+  const { dateLocale, teaching: t } = ACCOUNT_COPY[locale];
+  const error = rawError ? localizeAccountError(rawError, locale) : rawError;
   const noteId = useId();
   const noteHelpId = useId();
   const [formOpen, setFormOpen] = useState(false);
@@ -64,14 +70,14 @@ export function TeachingSection() {
       )}
       <section className="mb-8" aria-labelledby="profile-classes-heading">
         <h2 id="profile-classes-heading" className={headingClass}>
-          Mes classes
+          {t.myClasses}
         </h2>
         <Card variant="tl-surface" className="px-5 py-4 gap-3">
           {classes.length === 0 ? (
             <p className="text-sm text-[var(--github-text-secondary)]">
-              Tu n&apos;as rejoint aucune classe. Ton enseignant te donne un code ou un lien :{' '}
-              <Link to="/app/join" className="text-emerald-400 underline underline-offset-2">
-                rejoindre une classe
+              {t.noClassBefore}
+              <Link to={localizePath('/app/join', locale)} className="text-emerald-400 underline underline-offset-2">
+                {t.joinLink}
               </Link>
               .
             </p>
@@ -82,10 +88,10 @@ export function TeachingSection() {
                   <div className="min-w-0">
                     <p className="text-sm text-[var(--github-text-primary)] font-medium break-words">{c.name}</p>
                     <p className="text-xs text-[var(--github-text-secondary)]">
-                      Rejointe le {formatDay(c.enrolledAt)}
+                      {t.joinedOn(formatDay(c.enrolledAt, dateLocale))}
                       {c.archived && (
                         <Badge variant="pill-muted" className="ml-2 px-2 py-0.5">
-                          Fermée
+                          {t.closed}
                         </Badge>
                       )}
                     </p>
@@ -97,23 +103,23 @@ export function TeachingSection() {
                         variant="destructive"
                         className="min-h-11"
                         disabled={busy}
-                        aria-label={`Confirmer : quitter la classe ${c.name}`}
+                        aria-label={t.confirmLeaveAria(c.name)}
                         onClick={async () => {
                           await leaveClass(c.classId);
                           setConfirmLeave(null);
                         }}
                       >
-                        Confirmer : quitter
+                        {t.confirmLeave}
                       </Button>
                       <Button
                         type="button"
                         variant="ghost-gh"
                         className="min-h-11"
                         autoFocus
-                        aria-label={`Rester dans la classe ${c.name}`}
+                        aria-label={t.stayAria(c.name)}
                         onClick={() => setConfirmLeave(null)}
                       >
-                        Annuler
+                        {t.cancel}
                       </Button>
                     </span>
                   ) : (
@@ -121,11 +127,11 @@ export function TeachingSection() {
                       type="button"
                       variant="ghost-gh"
                       className="min-h-11 gap-2"
-                      aria-label={`Quitter la classe ${c.name}`}
+                      aria-label={t.leaveAria(c.name)}
                       onClick={() => setConfirmLeave(c.classId)}
                     >
                       <LogOut size={14} aria-hidden="true" />
-                      Quitter
+                      {t.leave}
                     </Button>
                   )}
                 </li>
@@ -134,7 +140,7 @@ export function TeachingSection() {
           )}
           {classes.length > 0 && (
             <p className="text-xs text-[var(--github-text-secondary)]">
-              Quitter une classe retire ton nom de son suivi. Ta progression à toi ne bouge pas.
+              {t.leaveNote}
             </p>
           )}
         </Card>
@@ -142,16 +148,16 @@ export function TeachingSection() {
 
       <section className="mb-8" aria-labelledby="profile-teacher-heading">
         <h2 id="profile-teacher-heading" className={headingClass}>
-          Espace enseignant
+          {t.teacherSpace}
         </h2>
         <Card variant="tl-surface" className="px-5 py-4 gap-3">
           {(request.role === 'teacher' || request.role === 'super_admin') && (
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-sm text-[var(--github-text-secondary)]">Tu as accès à l&apos;espace enseignant.</p>
+              <p className="text-sm text-[var(--github-text-secondary)]">{t.hasAccess}</p>
               <Button asChild variant="emerald-soft" className="min-h-11 gap-2">
-                <Link to="/app/teacher">
+                <Link to={localizePath('/app/teacher', locale)}>
                   <School size={14} aria-hidden="true" />
-                  Mes classes enseignant
+                  {t.myTeacherClasses}
                 </Link>
               </Button>
             </div>
@@ -159,11 +165,11 @@ export function TeachingSection() {
 
           {request.role === 'institution_admin' && (
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-sm text-[var(--github-text-secondary)]">Tu administres un établissement.</p>
+              <p className="text-sm text-[var(--github-text-secondary)]">{t.runsInstitution}</p>
               <Button asChild variant="emerald-soft" className="min-h-11 gap-2">
-                <Link to="/app/institution">
+                <Link to={localizePath('/app/institution', locale)}>
                   <School size={14} aria-hidden="true" />
-                  Espace établissement
+                  {t.institutionSpace}
                 </Link>
               </Button>
             </div>
@@ -172,11 +178,10 @@ export function TeachingSection() {
           {request.role === 'pending_teacher' && (
             <>
               <p className="text-sm text-[var(--github-text-primary)]">
-                Ta demande est en cours d&apos;examen
-                {request.requestedAt ? ` depuis le ${formatDay(request.requestedAt)}` : ''}.
+                {t.pending(request.requestedAt ? formatDay(request.requestedAt, dateLocale) : null)}
               </p>
               {request.note && (
-                <p className="text-xs text-[var(--github-text-secondary)] break-words">Ta note : « {request.note} »</p>
+                <p className="text-xs text-[var(--github-text-secondary)] break-words">{t.yourNote(request.note)}</p>
               )}
               <div className="flex flex-wrap gap-2">
                 {confirmCancel ? (
@@ -191,15 +196,15 @@ export function TeachingSection() {
                         setConfirmCancel(false);
                       }}
                     >
-                      Confirmer le retrait de la demande
+                      {t.confirmWithdraw}
                     </Button>
                     <Button type="button" variant="ghost-gh" className="min-h-11" autoFocus onClick={() => setConfirmCancel(false)}>
-                      Annuler
+                      {t.cancel}
                     </Button>
                   </>
                 ) : (
                   <Button type="button" variant="ghost-gh" className="min-h-11" onClick={() => setConfirmCancel(true)}>
-                    Retirer ma demande
+                    {t.withdraw}
                   </Button>
                 )}
               </div>
@@ -209,11 +214,11 @@ export function TeachingSection() {
           {request.role === 'student' && !formOpen && (
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="text-sm text-[var(--github-text-secondary)] max-w-md">
-                Tu enseignes ou tu formes ? Demande l&apos;accès enseignant pour créer des classes et suivre tes élèves.
+                {t.pitch}
               </p>
               <Button type="button" variant="emerald-soft" className="min-h-11 gap-2" onClick={() => setFormOpen(true)}>
                 <GraduationCap size={14} aria-hidden="true" />
-                Je suis enseignant
+                {t.iAmTeacher}
               </Button>
             </div>
           )}
@@ -222,28 +227,26 @@ export function TeachingSection() {
             <form onSubmit={submit} className="flex flex-col gap-3">
               <div>
                 <label htmlFor={noteId} className="block text-sm text-[var(--github-text-primary)] mb-1">
-                  Où et quoi enseignes-tu ?
+                  {t.noteLabel}
                 </label>
                 <Textarea
                   id={noteId}
                   value={note}
                   aria-describedby={noteHelpId}
-                  placeholder="Ex. : professeure d’informatique, Athénée de Liège, 5e et 6e secondaire"
+                  placeholder={t.notePlaceholder}
                   onChange={(e) => setNote(e.target.value)}
                   autoFocus
                 />
                 <p id={noteHelpId} className="mt-1 text-xs text-[var(--github-text-secondary)]">
-                  {TEACHER_NOTE_MIN} à {TEACHER_NOTE_MAX} caractères ({Array.from(note.trim()).length}). Cette note et ton nom sont lus
-                  par la personne qui valide les demandes (l&apos;équipe Terminal Learning, ou l&apos;administrateur de ton
-                  établissement s&apos;il est inscrit). N&apos;y mets ni adresse ni numéro de téléphone.
+                  {t.noteHelp(TEACHER_NOTE_MIN, TEACHER_NOTE_MAX, Array.from(note.trim()).length)}
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
                 <Button type="submit" variant="emerald-soft" className="min-h-11" disabled={busy}>
-                  Envoyer ma demande
+                  {t.send}
                 </Button>
                 <Button type="button" variant="ghost-gh" className="min-h-11" onClick={() => setFormOpen(false)}>
-                  Annuler
+                  {t.cancel}
                 </Button>
               </div>
             </form>
