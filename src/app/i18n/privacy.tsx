@@ -25,6 +25,12 @@ const A = ({ href, spaced, children }: { href: string; spaced?: boolean; childre
     {children}
   </a>
 );
+/** The privacy contact address, as a mail link (same element in both languages). */
+const Mail = () => (
+  <a href="mailto:thierryvm@hotmail.com" className="text-emerald-400 hover:text-emerald-300 underline">
+    thierryvm@hotmail.com
+  </a>
+);
 const Covered = ({ children }: { children: ReactNode }) => <strong className="text-emerald-400">{children}</strong>;
 const NotCovered = ({ children }: { children: ReactNode }) => <strong className="text-[var(--github-red)]">{children}</strong>;
 
@@ -287,12 +293,13 @@ const fr = {
     ) as ReactNode,
     contact: (
       <>
-        Pour une question générale sur la vie privée, tu peux ouvrir une issue sur GitHub :
+        Pour toute demande qui touche à tes données personnelles (accès, rectification,
+        effacement, suppression de compte…), écris à <Mail />. Si tu as un compte, tu peux aussi
+        passer par « Aide & feedback » dans l'application, que seul l'administrateur lit. Pour une
+        question générale, tu peux ouvrir une issue sur GitHub :
         <A href={LINKS.issues} spaced>
           github.com/thierryvm/TerminalLearning/issues
-        </A>. Les issues sont publiques : pour une demande qui touche à tes données personnelles,
-        si tu as un compte, passe plutôt par « Aide & feedback » dans l'application, que seul
-        l'administrateur lit.
+        </A>. Les issues sont publiques : n'y mets jamais de données personnelles.
       </>
     ) as ReactNode,
   },
@@ -576,12 +583,13 @@ const en: PrivacyCopy = {
     ),
     contact: (
       <>
-        For a general question about privacy, you can open an issue on GitHub:
+        For any request that concerns your personal data (access, rectification,
+        erasure, account deletion…), write to <Mail />. If you have an account, you can also
+        use “Help & feedback” in the application, which only the administrator reads. For a
+        general question, you can open an issue on GitHub:
         <A href={LINKS.issues} spaced>
           github.com/thierryvm/TerminalLearning/issues
-        </A>. Issues are public: for a request that concerns your personal data,
-        if you have an account, use “Help & feedback” in the application instead, which only
-        the administrator reads.
+        </A>. Issues are public: never put personal data in them.
       </>
     ),
   },

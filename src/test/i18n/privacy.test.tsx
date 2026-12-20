@@ -96,6 +96,13 @@ describe('privacy policy in two languages', () => {
     expect(PRIVACY_COPY.fr.seo).toEqual({ title: PAGE_SEO.privacy.title, description: PAGE_SEO.privacy.description });
   });
 
+  it('gives the same private contact address in both languages', () => {
+    const { fr, en } = bothPages();
+    const mails = (root: Element) => Array.from(root.querySelectorAll('a[href^="mailto:"]')).map((a) => a.getAttribute('href'));
+    expect(mails(fr)).toEqual(['mailto:thierryvm@hotmail.com']);
+    expect(mails(en)).toEqual(mails(fr));
+  });
+
   it('carries the same update date in both languages', () => {
     expect(PRIVACY_COPY.fr.updated).toContain('20 décembre 2026');
     expect(PRIVACY_COPY.en.updated).toContain('20 December 2026');
