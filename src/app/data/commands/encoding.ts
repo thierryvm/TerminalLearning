@@ -11,6 +11,8 @@ import { getopt, waitsForKeyboard, type OptionSpec, type ReadText, type TextTool
  * A file in the simulator holds its lines without the final newline, so the
  * bytes on a real disk are the content plus "\n" (the convention `wc -c`
  * follows). Standard input from a pipe follows the same rule (`echo hello`).
+ * Known limit: decoded text without a final newline gains one when piped or
+ * redirected (`echo aGk= | base64 -d | sha256sum`), because pipes carry lines.
  */
 
 const utf8 = new TextEncoder();
@@ -62,9 +64,8 @@ export function decodeBase64(text: string): { bytes: Uint8Array; valid: boolean 
       vals.push(v);
     }
     push(vals);
-    const padded = group.length === 4 && vals.length >= 2;
-    const last = i + 4 >= chars.length;
-    if (!padded || (vals.length < 4 && !last)) return { bytes: Uint8Array.from(bytes), valid: false };
+    // A group padded with '=' may be followed by another one (`QQ==QQ==` decodes as GNU does).
+    if (group.length < 4 || vals.length < 2) return { bytes: Uint8Array.from(bytes), valid: false };
   }
   return { bytes: Uint8Array.from(bytes), valid: true };
 }

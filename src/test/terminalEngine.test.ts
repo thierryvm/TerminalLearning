@@ -4389,6 +4389,7 @@ describe('base64 and sha256sum (GNU coreutils 9.4)', () => {
     expect(run(['echo aGVsbG8 | base64 -d']).texts).toEqual(['hello', 'base64: invalid input']);
     expect(run(['echo aGVsbG8 > bad.txt', 'base64 -d bad.txt']).status).toBe(1);
     expect(run(["echo '???' | base64 -d"]).texts).toEqual(['base64: invalid input']);
+    expect(run(["echo 'QQ==QQ==' > c.txt", 'base64 -d c.txt'])).toMatchObject({ texts: ['AA'], status: 0 });
   });
 
   it('wraps at 76 columns, or as -w says', () => {
