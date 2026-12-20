@@ -24,6 +24,7 @@ import { ChevronRight, School, ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router';
 
 import { useLocale } from '@/app/i18n/locale';
+import { localizePath } from '@/app/i18n/paths';
 import { TEACHER_GUIDE_COPY } from '@/app/i18n/teacherGuide';
 import { APP_COPY } from '@/app/i18n/app';
 import { useTeacherClasses } from '@/lib/hooks/useTeacherClasses';
@@ -40,13 +41,15 @@ interface QuickActionCardProps {
 }
 
 function QuickActionCard({ icon, label, description, href, live = false }: QuickActionCardProps) {
+  // A French path: the card opens the English twin of the page when there is one.
+  const locale = useLocale();
   return (
     <Card
       variant="tl-surface"
       className="px-5 py-4 transition-colors hover:border-emerald-500/40 hover:bg-[var(--github-border-secondary)]/30 focus-within:border-emerald-500/40"
     >
       <Link
-        to={href}
+        to={localizePath(href, locale)}
         className="flex items-center gap-3 -mx-5 -my-4 px-5 py-4 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
       >
         <span className="text-emerald-400 shrink-0" aria-hidden="true">

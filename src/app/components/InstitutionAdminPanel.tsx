@@ -34,6 +34,8 @@ import { Card } from './ui/card';
 import { isTestAccount } from '@/lib/testAccounts';
 import { usePendingTeachers } from '@/lib/hooks/usePendingTeachers';
 import { useUserRole } from '@/lib/hooks/useUserRole';
+import { ADMIN_COPY, localizeAdminError, localizeProfileName } from '../i18n/admin';
+import { useLocale } from '../i18n/locale';
 
 export function InstitutionAdminPanel() {
   return (
@@ -57,24 +59,24 @@ function InstitutionAdminPanelContent() {
     clearLastSuccess,
   } = usePendingTeachers();
   const { role } = useUserRole();
+  const locale = useLocale();
+  const t = ADMIN_COPY[locale].institution;
 
   // Sprint 2.B.2 — scope visible distingue le path forensique :
   //   - super_admin  → 'global'      (cross-institution allowed via migration 027)
   //   - institution_admin → 'institution' (same-institution only)
   // Cohérent avec metadata.scope inséré par la RPC dans admin_audit_log.
   const isSuperAdmin = role === 'super_admin';
-  const scopeLabel = isSuperAdmin ? 'Toutes les écoles' : 'Ton établissement';
-  const scopeDescription = isSuperAdmin
-    ? 'Tu administres la plateforme : tu vois et traites les demandes de toutes les écoles.'
-    : 'Tu vois et traites les demandes des enseignants de ton établissement, et seulement celles-là.';
+  const scopeLabel = isSuperAdmin ? t.scopeAll : t.scopeOwn;
+  const scopeDescription = isSuperAdmin ? t.scopeAllText : t.scopeOwnText;
 
   return (
     <main className="flex-1 px-6 py-8 max-w-4xl mx-auto w-full">
       <Helmet>
-        <title>Mon institution — Terminal Learning</title>
+        <title>{t.metaTitle}</title>
         <meta
           name="description"
-          content="Traite les demandes d'accès enseignant de ton établissement sur Terminal Learning."
+          content={t.metaDescription}
         />
         <meta name="robots" content="noindex,nofollow" />
       </Helmet>
@@ -85,7 +87,7 @@ function InstitutionAdminPanelContent() {
             <ShieldUser size={24} />
           </span>
           <h1 className="text-2xl font-semibold text-[var(--github-text-primary)]">
-            Mon institution
+            {t.heading}
           </h1>
           {/* Sprint 2.B.2 — badge scope visible (forensic clarity). */}
           <span
@@ -94,7 +96,7 @@ function InstitutionAdminPanelContent() {
                 ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300'
                 : 'bg-[var(--github-bg)]/60 border-[var(--github-border-primary)] text-[var(--github-text-secondary)]'
             }`}
-            aria-label={`Périmètre : ${scopeLabel}`}
+            aria-label={t.scopeAria(scopeLabel)}
           >
             {isSuperAdmin && <Globe size={11} aria-hidden="true" />}
             {scopeLabel}
@@ -111,7 +113,7 @@ function InstitutionAdminPanelContent() {
             id="pending-teachers-heading"
             className="text-lg font-medium text-[var(--github-text-primary)]"
           >
-            Enseignants en attente
+            {t.pendingHeading}
             {!loading && (
               <span className="ml-2 text-sm text-[var(--github-text-secondary)] font-mono">
                 ({pendingTeachers.length})
@@ -130,7 +132,7 @@ function InstitutionAdminPanelContent() {
               manuel — cohérent avec le pattern toast inline non-bloquant. */}
           {lastDeclined && !error && (
             <p role="status" className="mb-4 text-sm text-[var(--github-text-secondary)] font-mono">
-              Demande de {lastDeclined} refusée.
+              {t.declined(localizeProfileName(lastDeclined, locale))}
             </p>
           )}
 
@@ -146,8 +148,8 @@ function InstitutionAdminPanelContent() {
                     <CheckCircle2 size={16} />
                   </span>
                   <p className="text-sm text-emerald-300 font-mono truncate">
-                    <span className="font-semibold">{lastSuccess.displayName}</span>{' '}
-                    approuvé comme enseignant
+                    <span className="font-semibold">{localizeProfileName(lastSuccess.displayName, locale)}</span>{' '}
+                    {t.approvedAs}
                   </p>
                 </div>
                 <Button
@@ -156,7 +158,7 @@ function InstitutionAdminPanelContent() {
                   size="icon-lg"
                   className="shrink-0 text-emerald-300/70 hover:text-emerald-300"
                   onClick={clearLastSuccess}
-                  aria-label="Fermer le message de confirmation"
+                  aria-label={t.closeConfirmationAria}
                 >
                   <X size={14} aria-hidden="true" />
                 </Button>
@@ -170,13 +172,13 @@ function InstitutionAdminPanelContent() {
               className="mb-4 px-4 py-3 border-[var(--github-red)]/40 bg-[var(--github-red)]/5"
               role="alert"
             >
-              <p className="text-sm text-[var(--github-red)] font-mono">{error.message}</p>
+              <p className="text-sm text-[var(--github-red)] font-mono">{localizeAdminError(error.message, locale)}</p>
             </Card>
           )}
 
           {loading ? (
             <p className="text-sm text-[var(--github-text-secondary)] font-mono">
-              Chargement…
+              {t.loading}
             </p>
           ) : pendingTeachers.length === 0 ? (
             <Card variant="tl-surface" className="px-5 py-6 text-center gap-2">
@@ -184,11 +186,10 @@ function InstitutionAdminPanelContent() {
                 <CheckCircle2 size={24} />
               </span>
               <p className="text-sm text-[var(--github-text-primary)]">
-                Aucune demande en attente.
+                {t.empty}
               </p>
               <p className="text-xs text-[var(--github-text-secondary)] font-mono">
-                Les nouvelles demandes apparaîtront ici dès qu&apos;un enseignant
-                en fera la demande.
+                {t.emptyHint}
               </p>
             </Card>
           ) : (
@@ -230,11 +231,13 @@ interface PendingTeacherCardProps {
 
 function PendingTeacherCard({ profile, approving, declining, onApprove, onDecline }: PendingTeacherCardProps) {
   const [confirmDecline, setConfirmDecline] = useState(false);
-  const displayName = profile.display_name ?? profile.username ?? 'Profil sans nom';
+  const locale = useLocale();
+  const t = ADMIN_COPY[locale].institution;
+  const displayName = profile.display_name ?? profile.username ?? t.unnamed;
   const testAccount = isTestAccount(profile.id);
   const testHelpId = useId();
   const requestedAt = profile.role_requested_at ?? profile.created_at;
-  const requestedDate = new Date(requestedAt).toLocaleDateString('fr-FR', {
+  const requestedDate = new Date(requestedAt).toLocaleDateString(ADMIN_COPY[locale].dateLocale, {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
@@ -250,20 +253,19 @@ function PendingTeacherCard({ profile, approving, declining, onApprove, onDeclin
           {testAccount && (
             <>
               <Badge variant="pill-amber" className="mt-1 px-2 py-0.5">
-                Compte de test
+                {t.testAccount}
               </Badge>
               <p id={testHelpId} className="mt-1 text-xs text-[var(--github-text-secondary)]">
-                Utilisé par nos vérifications automatiques : il reste en attente, ne l&apos;approuve pas et ne le refuse pas.
+                {t.testAccountHelp}
               </p>
             </>
           )}
           <p className="text-xs text-[var(--github-text-secondary)] font-mono">
-            Demande déposée le {requestedDate}
-            {profile.sector ? ` — secteur ${profile.sector}` : ''}
+            {t.requestedOn(requestedDate, profile.sector)}
           </p>
           {profile.teacher_request_note && (
             <p className="mt-2 text-sm text-[var(--github-text-secondary)] break-words">
-              « {profile.teacher_request_note} »
+              {t.quoted(profile.teacher_request_note)}
             </p>
           )}
         </div>
@@ -279,9 +281,9 @@ function PendingTeacherCard({ profile, approving, declining, onApprove, onDeclin
                   if (!(await onDecline())) setConfirmDecline(false);
                 }}
                 disabled={approving || declining}
-                aria-label={`Confirmer le refus de la demande de ${displayName}`}
+                aria-label={t.confirmDeclineAria(displayName)}
               >
-                Confirmer le refus
+                {t.confirmDecline}
               </Button>
               <Button
                 type="button"
@@ -289,9 +291,9 @@ function PendingTeacherCard({ profile, approving, declining, onApprove, onDeclin
                 className="min-h-11"
                 autoFocus
                 onClick={() => setConfirmDecline(false)}
-                aria-label={`Annuler le refus de la demande de ${displayName}`}
+                aria-label={t.cancelDeclineAria(displayName)}
               >
-                Annuler
+                {t.cancel}
               </Button>
             </>
           ) : (
@@ -302,9 +304,9 @@ function PendingTeacherCard({ profile, approving, declining, onApprove, onDeclin
               onClick={() => setConfirmDecline(true)}
               disabled={testAccount || approving || declining}
               aria-describedby={testAccount ? testHelpId : undefined}
-              aria-label={`Refuser la demande de ${displayName}`}
+              aria-label={t.declineAria(displayName)}
             >
-              Refuser
+              {t.decline}
             </Button>
           )}
           <Button
@@ -314,10 +316,10 @@ function PendingTeacherCard({ profile, approving, declining, onApprove, onDeclin
             onClick={onApprove}
             disabled={testAccount || approving || declining}
             aria-describedby={testAccount ? testHelpId : undefined}
-            aria-label={`Approuver ${displayName}`}
+            aria-label={t.approveAria(displayName)}
           >
             <UserCheck size={16} aria-hidden="true" />
-            {approving ? 'Approbation…' : 'Approuver'}
+            {approving ? t.approving : t.approve}
           </Button>
         </div>
       </div>

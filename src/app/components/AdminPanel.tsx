@@ -24,6 +24,8 @@ import { Button } from './ui/button';
 import { Card } from './ui/card';
 import { useAdminAnalytics, type PlatformStats, type HeatmapDay } from '@/lib/hooks/useAdminAnalytics';
 import { buildHeatmapGrid, heatmapLevel, heatmapMax, HEATMAP_WEEKS } from '@/lib/admin/heatmap';
+import { ADMIN_COPY } from '../i18n/admin';
+import { useLocale } from '../i18n/locale';
 
 export function AdminPanel() {
   return (
@@ -35,24 +37,25 @@ export function AdminPanel() {
 
 function AdminPanelContent() {
   const { stats, heatmap, loading, error } = useAdminAnalytics();
+  const t = ADMIN_COPY[useLocale()].panel;
 
   return (
     <main className="flex-1 px-6 py-8 max-w-6xl mx-auto w-full">
       <Helmet>
-        <title>Panneau administrateur — Terminal Learning</title>
+        <title>{t.metaTitle}</title>
         <meta
           name="description"
-          content="Tableau de bord supervision Terminal Learning — santé application, événements Sentry, activité utilisateurs, heatmap. Accès réservé super_admin."
+          content={t.metaDescription}
         />
         <meta name="robots" content="noindex,nofollow" />
       </Helmet>
 
       <header className="mb-8">
         <h1 className="text-2xl font-semibold text-[var(--github-text-primary)] mb-2">
-          Panneau administrateur
+          {t.heading}
         </h1>
         <p className="text-sm text-[var(--github-text-secondary)]">
-          Supervision et monitoring de la plateforme.
+          {t.intro}
         </p>
       </header>
 
@@ -72,12 +75,12 @@ function AdminPanelContent() {
             target="_blank"
             rel="noopener noreferrer"
           >
-            Voir analytics détaillées sur Vercel
+            {t.vercelLink}
             <ExternalLink size={12} aria-hidden="true" />
           </a>
         </Button>
         <p className="text-xs text-[var(--github-text-secondary)]/70 font-mono mt-2">
-          Drains custom analytics widget : Phase 9 v2 (post-deadline 10 juin).
+          {t.footnote}
         </p>
       </footer>
     </main>
@@ -86,14 +89,17 @@ function AdminPanelContent() {
 
 interface WidgetCardProps {
   icon: React.ReactNode;
+  /** The French title: the id of the heading comes from it, in every language. */
+  idFrom: string;
   title: string;
   description: string;
   comingIn?: string;
   children?: React.ReactNode;
 }
 
-function WidgetCard({ icon, title, description, comingIn, children }: WidgetCardProps) {
-  const headingId = `widget-${title.toLowerCase().replace(/\s+/g, '-')}`;
+function WidgetCard({ icon, idFrom, title, description, comingIn, children }: WidgetCardProps) {
+  const t = ADMIN_COPY[useLocale()].panel;
+  const headingId = `widget-${idFrom.toLowerCase().replace(/\s+/g, '-')}`;
   return (
     <Card
       variant="tl-surface"
@@ -113,7 +119,7 @@ function WidgetCard({ icon, title, description, comingIn, children }: WidgetCard
       {children ?? (
         <div className="px-4 py-3 rounded-md bg-[var(--github-bg)]/40 border border-dashed border-[var(--github-border-primary)]">
           <p className="text-xs text-[var(--github-text-secondary)]/70 font-mono">
-            Données live : <span className="text-emerald-400">{comingIn}</span>
+            {t.liveData} <span className="text-emerald-400">{comingIn}</span>
           </p>
         </div>
       )}
@@ -129,7 +135,7 @@ function WidgetBody({
   loading,
   error,
   empty,
-  emptyLabel = 'Aucune donnée pour le moment.',
+  emptyLabel,
   children,
 }: {
   loading: boolean;
@@ -138,27 +144,29 @@ function WidgetBody({
   emptyLabel?: string;
   children: React.ReactNode;
 }) {
+  const t = ADMIN_COPY[useLocale()].panel;
   if (loading) {
-    return <p className="text-sm text-[var(--github-text-secondary)] font-mono">Chargement…</p>;
+    return <p className="text-sm text-[var(--github-text-secondary)] font-mono">{t.loading}</p>;
   }
   if (error) {
     return (
       <p className="text-sm text-red-400" role="alert">
-        Chargement impossible. Réessaie dans un instant.
+        {t.loadFailed}
       </p>
     );
   }
   if (empty) {
-    return <p className="text-sm text-[var(--github-text-secondary)]">{emptyLabel}</p>;
+    return <p className="text-sm text-[var(--github-text-secondary)]">{emptyLabel ?? t.noData}</p>;
   }
   return <>{children}</>;
 }
 
 function Stat({ label, value }: { label: string; value: number }) {
+  const numberLocale = ADMIN_COPY[useLocale()].dateLocale;
   return (
     <div className="px-3 py-2 rounded-md bg-[var(--github-bg)]/40 border border-[var(--github-border-primary)]">
       <div className="text-xl font-semibold text-[var(--github-text-primary)] font-mono">
-        {value.toLocaleString('fr-FR')}
+        {value.toLocaleString(numberLocale)}
       </div>
       <div className="text-xs text-[var(--github-text-secondary)] leading-tight">{label}</div>
     </div>
@@ -174,25 +182,27 @@ function WidgetSupabaseHealth({
   loading: boolean;
   error: Error | null;
 }) {
+  const t = ADMIN_COPY[useLocale()].panel.supabase;
   return (
     <WidgetCard
       icon={<Users size={20} />}
-      title="Santé Supabase"
-      description="Utilisateurs, activité récente et leçons complétées."
+      idFrom={ADMIN_COPY.fr.panel.supabase.title}
+      title={t.title}
+      description={t.description}
     >
       <WidgetBody loading={loading} error={error} empty={!stats}>
         {stats && (
           <div className="space-y-3">
             <div className="grid grid-cols-2 gap-2">
-              <Stat label="Utilisateurs" value={stats.total_users} />
-              <Stat label="Actifs (7 j)" value={stats.active_users_7d} />
-              <Stat label="Leçons complétées (30 j)" value={stats.lessons_completed_30d} />
-              <Stat label="Total complétées" value={stats.lessons_completed_total} />
+              <Stat label={t.users} value={stats.total_users} />
+              <Stat label={t.active} value={stats.active_users_7d} />
+              <Stat label={t.completed30} value={stats.lessons_completed_30d} />
+              <Stat label={t.completedTotal} value={stats.lessons_completed_total} />
             </div>
             {stats.top_lessons.length > 0 && (
               <div>
                 <p className="text-xs text-[var(--github-text-secondary)] uppercase tracking-wide font-mono mb-1.5">
-                  Top leçons
+                  {t.topLessons}
                 </p>
                 <ul className="space-y-1">
                   {stats.top_lessons.map((l) => (
@@ -215,23 +225,27 @@ function WidgetSupabaseHealth({
 }
 
 function WidgetSentryEvents() {
+  const t = ADMIN_COPY[useLocale()].panel.sentry;
   return (
     <WidgetCard
       icon={<AlertCircle size={20} />}
-      title="Événements Sentry"
-      description="Erreurs et warnings des 24 dernières heures (free tier 5K events/mois)."
-      comingIn="Phase 9 v2 — Sentry REST API (route serveur + secret)"
+      idFrom={ADMIN_COPY.fr.panel.sentry.title}
+      title={t.title}
+      description={t.description}
+      comingIn={t.comingIn}
     />
   );
 }
 
 function WidgetApplicationHealth() {
+  const t = ADMIN_COPY[useLocale()].panel.health;
   return (
     <WidgetCard
       icon={<ShieldCheck size={20} />}
-      title="Santé application"
-      description="Status RLS policies, RPC calls réussis vs erreur, événements auth Supabase."
-      comingIn="Phase 9 v2 — Supabase Admin queries"
+      idFrom={ADMIN_COPY.fr.panel.health.title}
+      title={t.title}
+      description={t.description}
+      comingIn={t.comingIn}
     />
   );
 }
@@ -258,12 +272,14 @@ function WidgetStudentHeatmap({
   const cells = buildHeatmapGrid(heatmap);
   const max = heatmapMax(cells);
   const totalCompletions = cells.reduce((sum, c) => sum + c.completions, 0);
+  const t = ADMIN_COPY[useLocale()].panel.heatmap;
 
   return (
     <WidgetCard
       icon={<BarChart3 size={20} />}
-      title="Activité élèves"
-      description={`Leçons complétées par jour sur ${HEATMAP_WEEKS} semaines (THI-77).`}
+      idFrom={ADMIN_COPY.fr.panel.heatmap.title}
+      title={t.title}
+      description={t.description(HEATMAP_WEEKS)}
     >
       <WidgetBody loading={loading} error={error} empty={false}>
         <div className="overflow-x-auto">
@@ -272,15 +288,15 @@ function WidgetStudentHeatmap({
             role="img"
             aria-label={
               totalCompletions === 0
-                ? `Aucune activité sur les ${HEATMAP_WEEKS} dernières semaines.`
-                : `Heatmap d'activité : ${totalCompletions} leçons complétées sur les ${HEATMAP_WEEKS} dernières semaines, jour le plus actif ${max}.`
+                ? t.ariaEmpty(HEATMAP_WEEKS)
+                : t.aria(totalCompletions, HEATMAP_WEEKS, max)
             }
           >
             {cells.map((c) => (
               <span
                 key={c.date}
                 className={`size-2.5 rounded-[2px] ${HEATMAP_LEVEL_CLASS[heatmapLevel(c.completions, max)]}`}
-                title={`${c.date} : ${c.completions} leçon(s)`}
+                title={t.cellTitle(c.date, c.completions)}
                 aria-hidden="true"
               />
             ))}
@@ -288,7 +304,7 @@ function WidgetStudentHeatmap({
         </div>
         <p className="mt-2 text-xs text-[var(--github-text-secondary)]/70 font-mono inline-flex items-center gap-2">
           <Activity size={12} aria-hidden="true" />
-          {totalCompletions} complétions · pic {max}/jour
+          {t.summary(totalCompletions, max)}
         </p>
       </WidgetBody>
     </WidgetCard>

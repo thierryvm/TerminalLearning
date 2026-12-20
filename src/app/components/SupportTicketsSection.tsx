@@ -28,11 +28,11 @@ import {
 import type { SupportTicketStatus } from '@/app/types/database';
 import {
   TICKET_STATUS_ORDER as STATUS_ORDER,
-  TICKET_STATUS_LABELS as STATUS_LABELS,
   TICKET_STATUS_BADGE as STATUS_BADGE,
-  TICKET_TYPE_LABELS as TYPE_LABELS,
-  formatTicketDate as formatDate,
 } from '@/lib/support/ticketDisplay';
+import { ACCOUNT_COPY, formatTicketDate } from '../i18n/account';
+import { ADMIN_COPY, localizeAdminError } from '../i18n/admin';
+import { useLocale } from '../i18n/locale';
 
 type StatusFilter = 'all' | SupportTicketStatus;
 
@@ -40,6 +40,9 @@ export function SupportTicketsSection() {
   const { tickets, loading, error, updatingId, deletingId, updateStatus, deleteTicket } =
     useSupportTickets();
   const [filter, setFilter] = useState<StatusFilter>('all');
+  const locale = useLocale();
+  const t = ADMIN_COPY[locale].tickets;
+  const STATUS_LABELS = ACCOUNT_COPY[locale].tickets.statuses;
 
   const counts = useMemo(() => {
     const acc: Record<StatusFilter, number> = {
@@ -65,7 +68,7 @@ export function SupportTicketsSection() {
           id="support-tickets-heading"
           className="text-lg font-medium text-[var(--github-text-primary)]"
         >
-          Signalements
+          {t.heading}
           {!loading && (
             <span className="ml-2 text-sm text-[var(--github-text-secondary)] font-mono">
               ({tickets.length})
@@ -73,15 +76,14 @@ export function SupportTicketsSection() {
           )}
         </h2>
         <p className="text-sm text-[var(--github-text-secondary)]">
-          Bugs, suggestions et questions envoyés par les utilisateurs. Changez le statut
-          pour suivre le traitement (chaque transition est journalisée).
+          {t.intro}
         </p>
       </header>
 
       {/* Status filter */}
-      <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Filtrer par statut">
+      <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label={t.filterAria}>
         <FilterChip active={filter === 'all'} onClick={() => setFilter('all')}>
-          Tous ({counts.all})
+          {t.all(counts.all)}
         </FilterChip>
         {STATUS_ORDER.map((s) => (
           <FilterChip key={s} active={filter === s} onClick={() => setFilter(s)}>
@@ -97,12 +99,12 @@ export function SupportTicketsSection() {
             className="mb-4 px-4 py-3 border-[var(--github-red)]/40 bg-[var(--github-red)]/5"
             role="alert"
           >
-            <p className="text-sm text-[var(--github-red)] font-mono">{error.message}</p>
+            <p className="text-sm text-[var(--github-red)] font-mono">{localizeAdminError(error.message, locale)}</p>
           </Card>
         )}
 
         {loading ? (
-          <p className="text-sm text-[var(--github-text-secondary)] font-mono">Chargement…</p>
+          <p className="text-sm text-[var(--github-text-secondary)] font-mono">{t.loading}</p>
         ) : visible.length === 0 ? (
           <Card variant="tl-surface" className="px-5 py-6 text-center gap-2">
             <span className="text-emerald-400 mx-auto" aria-hidden="true">
@@ -110,8 +112,8 @@ export function SupportTicketsSection() {
             </span>
             <p className="text-sm text-[var(--github-text-primary)]">
               {filter === 'all'
-                ? 'Aucun signalement pour le moment.'
-                : `Aucun signalement « ${STATUS_LABELS[filter as SupportTicketStatus]} ».`}
+                ? t.emptyAll
+                : t.emptyFiltered(STATUS_LABELS[filter as SupportTicketStatus])}
             </p>
           </Card>
         ) : (
@@ -166,6 +168,12 @@ interface TicketCardProps {
 function TicketCard({ ticket, updating, deleting, onStatusChange, onDelete }: TicketCardProps) {
   const selectId = `ticket-status-${ticket.id}`;
   const [confirming, setConfirming] = useState(false);
+  const locale = useLocale();
+  const t = ADMIN_COPY[locale].tickets;
+  const STATUS_LABELS = ACCOUNT_COPY[locale].tickets.statuses;
+  const TYPE_LABELS = ACCOUNT_COPY[locale].tickets.types;
+  const formatDate = (iso: string) => formatTicketDate(iso, locale);
+  const shortId = ticket.id.slice(0, 8);
   return (
     <Card variant="tl-surface" className="px-5 py-4 gap-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -194,7 +202,7 @@ function TicketCard({ ticket, updating, deleting, onStatusChange, onDelete }: Ti
           htmlFor={selectId}
           className="text-xs text-[var(--github-text-secondary)] font-mono"
         >
-          Statut
+          {t.status}
         </label>
         {/* Native <select>: keeps style-src CSP strict (Radix popovers inject
             inline styles, blocked by our CSP). [color-scheme:dark] themes the
@@ -223,7 +231,7 @@ function TicketCard({ ticket, updating, deleting, onStatusChange, onDelete }: Ti
         {ticket.status === 'resolved' && !updating && ticket.resolved_at && (
           <span className="inline-flex items-center gap-1 text-xs text-emerald-400 font-mono">
             <CheckCircle2 size={12} aria-hidden="true" />
-            {`Résolu le ${formatDate(ticket.resolved_at)}`}
+            {t.resolvedOn(formatDate(ticket.resolved_at))}
           </span>
         )}
 
@@ -232,7 +240,7 @@ function TicketCard({ ticket, updating, deleting, onStatusChange, onDelete }: Ti
         <div className="ml-auto flex items-center gap-2">
           {confirming ? (
             <>
-              <span className="text-xs text-[var(--github-text-secondary)] font-mono">Supprimer ?</span>
+              <span className="text-xs text-[var(--github-text-secondary)] font-mono">{t.deleteAsk}</span>
               <Button
                 type="button"
                 variant="ghost-gh"
@@ -240,9 +248,9 @@ function TicketCard({ ticket, updating, deleting, onStatusChange, onDelete }: Ti
                 className="min-h-11 font-mono text-xs text-[var(--github-red)] hover:text-[var(--github-red)] hover:bg-[var(--github-red)]/10"
                 onClick={onDelete}
                 disabled={deleting}
-                aria-label={`Confirmer la suppression du signalement #${ticket.id.slice(0, 8)}`}
+                aria-label={t.confirmDeleteAria(shortId)}
               >
-                {deleting ? 'Suppression…' : 'Confirmer'}
+                {deleting ? t.deleting : t.confirm}
               </Button>
               <Button
                 type="button"
@@ -251,9 +259,9 @@ function TicketCard({ ticket, updating, deleting, onStatusChange, onDelete }: Ti
                 className="min-h-11 font-mono text-xs"
                 onClick={() => setConfirming(false)}
                 disabled={deleting}
-                aria-label={`Annuler la suppression du signalement #${ticket.id.slice(0, 8)}`}
+                aria-label={t.cancelDeleteAria(shortId)}
               >
-                Annuler
+                {t.cancel}
               </Button>
             </>
           ) : (
@@ -263,10 +271,10 @@ function TicketCard({ ticket, updating, deleting, onStatusChange, onDelete }: Ti
               size="sm"
               className="min-h-11 gap-1.5 font-mono text-xs text-[var(--github-text-secondary)] hover:text-[var(--github-red)]"
               onClick={() => setConfirming(true)}
-              aria-label={`Supprimer le signalement #${ticket.id.slice(0, 8)}`}
+              aria-label={t.deleteAria(shortId)}
             >
               <Trash2 size={14} aria-hidden="true" />
-              Supprimer
+              {t.delete}
             </Button>
           )}
         </div>
@@ -286,6 +294,7 @@ function ScreenshotViewer({ storedUrl }: ScreenshotViewerProps) {
   // Guard against setState after unmount (e.g. the filter changes and unmounts
   // this card) while the re-mint request is still in flight.
   const mountedRef = useRef(true);
+  const t = ADMIN_COPY[useLocale()].tickets;
   useEffect(() => () => { mountedRef.current = false; }, []);
 
   async function reveal() {
@@ -307,7 +316,7 @@ function ScreenshotViewer({ storedUrl }: ScreenshotViewerProps) {
       <div className="w-full overflow-hidden rounded-md border border-[var(--github-border-primary)]">
         <img
           src={freshUrl}
-          alt="Capture d'écran jointe au signalement"
+          alt={t.screenshotAlt}
           loading="lazy"
           referrerPolicy="no-referrer"
           className="max-h-80 w-full object-contain"
@@ -327,11 +336,11 @@ function ScreenshotViewer({ storedUrl }: ScreenshotViewerProps) {
         disabled={state === 'loading'}
       >
         <ImageIcon size={14} aria-hidden="true" />
-        {state === 'loading' ? 'Chargement…' : 'Voir la capture'}
+        {state === 'loading' ? t.screenshotLoading : t.showScreenshot}
       </Button>
       {state === 'error' && (
         <p className="mt-1 text-xs text-[var(--github-text-secondary)] font-mono">
-          Capture indisponible (lien expiré ou supprimé).
+          {t.screenshotUnavailable}
         </p>
       )}
     </div>

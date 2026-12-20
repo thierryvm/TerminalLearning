@@ -5,6 +5,18 @@
 
 ---
 
+## 🏛️ 20 décembre 2026 — Les espaces établissement et administration en anglais
+
+*Traduction · lot 6, sixième tranche · /en/app/institution et /en/app/admin*
+
+**Le défi :** un responsable d'établissement ou un administrateur qui lit le site en anglais retombait sur des pages françaises dès qu'il ouvrait « Mon institution » ou le panneau administrateur, signalements compris.
+
+**La décision :** les deux pages s'ouvrent aux adresses `/en/app/institution` et `/en/app/admin`, avec les mêmes composants et la même garde de rôle que les pages françaises : un visiteur, un élève ou un enseignant n'en voit rien, dans aucune langue. Demandes d'enseignants, confirmations de refus, chiffres de la plateforme, carte d'activité et signalements disent la même chose dans les deux langues. Les noms, notes et descriptions tapés par les personnes restent tels qu'ils ont été écrits. Le raccourci du tableau de bord mène à la page de la langue lue, et les deux adresses anglaises sont fermées aux moteurs de recherche comme les françaises.
+
+**L'impact :** 22 tests gardent les deux pages dans chaque état (liste vide, demande avec note, refus à confirmer, erreur, chiffres, signalements filtrés, capture jointe) : même structure, aucun mot français côté anglais, une phrase anglaise pour chacun des 15 messages d'erreur, garde vérifiée pour chaque rôle. Vingt et une fautes plantées exprès : dix-huit attrapées d'emblée, les tests ont été durcis pour les trois autres. L'audit de sécurité ne relève rien de bloquant. Reste en français : l'espace enseignant, puis le changelog.
+
+---
+
 ## 🧭 20 décembre 2026 — Les parcours métier prennent des couleurs
 
 *Audit de l'expérience · design des pages /parcours*

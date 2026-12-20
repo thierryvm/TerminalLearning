@@ -265,7 +265,7 @@ describe('join a class: guarded on both addresses, the code never lost', () => {
     expect(localizePath('/app/learn/navigation/pwd?x=1#top', 'en')).toBe('/en/app/learn/navigation/pwd?x=1#top');
     // A page with no English keeps its only address, whatever follows it.
     expect(localizePath('/app/teacher?tab=classes', 'en')).toBe('/app/teacher?tab=classes');
-    expect(localizePath('/app/admin#x', 'en')).toBe('/app/admin#x');
+    expect(localizePath('/app/teacher/classes/abc#x', 'en')).toBe('/app/teacher/classes/abc#x');
     // What follows the path cannot make an untranslated page look translated.
     expect(localizePath('/app/teacher?next=/app/join', 'en')).toBe('/app/teacher?next=/app/join');
     expect(localizePath('/app/teacher#/app/join', 'en')).toBe('/app/teacher#/app/join');

@@ -34,7 +34,7 @@ describe('links between languages', () => {
     expect(otherLanguage('/en/app/settings')).toEqual({ locale: 'fr', to: '/app/settings' });
     expect(otherLanguage('/app/join')).toEqual({ locale: 'en', to: '/en/app/join' });
     expect(otherLanguage('/app/teacher')).toBeNull();
-    expect(otherLanguage('/app/admin')).toBeNull();
+    expect(otherLanguage('/app/teacher/classes/abc')).toBeNull();
   });
 
   it('opens the command reference in English, one address per command', () => {
