@@ -204,7 +204,7 @@ function FoundationsExam() {
           </Card>
         )}
 
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
           <section aria-labelledby="exam-tasks">
             <Card variant="tl-surface" className="p-4">
               <h2 id="exam-tasks" className="flex items-center gap-2 font-medium mb-1">
