@@ -17,6 +17,18 @@
 
 ---
 
+## 📝 20 décembre 2026 — L'enseignant évalue ses élèves
+
+*Espace enseignement · phase 3 · migration 043*
+
+**Le défi :** Thierry l'avait demandé dès la première visite de l'espace enseignant : voir la progression ne suffit pas, un enseignant veut aussi dire à chaque élève où il en est. Rien ne le permettait, et une note posée côté navigateur aurait pu être écrite par n'importe qui.
+
+**La décision :** sur la page d'une classe, une colonne « Évaluation » donne à chaque élève un niveau sur une échelle de compétences (acquis, en cours, non acquis) et un commentaire facultatif de 500 caractères au plus. L'élève retrouve ces évaluations sur son profil, sous « Mes évaluations ». Toutes les règles vivent dans la base : seul l'enseignant de la classe ouverte écrit, seulement pour un élève inscrit ; l'auteur et la date sont posés par le serveur ; une classe fermée fige ses évaluations ; quitter la classe ou supprimer son compte les efface ; l'élève ne lit que les siennes, par une fonction dédiée.
+
+**L'impact :** 32 contrôles exécutés sur une vraie base PostgreSQL vérifient chaque refus (autre enseignant, élève non inscrit, élève qui tente de s'auto-évaluer, autre établissement, classe fermée, caractères de contrôle). Les deux écrans existent en français et en anglais dès le premier jour, et des tests refusent un texte laissé dans une seule langue.
+
+---
+
 ## 🌍 20 décembre 2026 — Le changelog en anglais
 
 *Traduction · lot 7 · /en/changelog*

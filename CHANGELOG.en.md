@@ -17,6 +17,18 @@
 
 ---
 
+## 📝 20 December 2026 — Teachers assess their students
+
+*Teaching space · phase 3 · migration 043*
+
+**The challenge:** Thierry asked for it on his first visit to the teacher space: seeing progress is not enough, a teacher also wants to tell each student where they stand. Nothing allowed it, and a mark set in the browser could have been written by anyone.
+
+**The decision:** on a class page, an "Assessment" column gives each student a level on a competency scale (achieved, in progress, not achieved) and an optional comment of at most 500 characters. Students find these assessments on their profile, under "My assessments". All the rules live in the database: only the teacher of the open class writes, only for an enrolled student; the server sets the author and the date; a closed class freezes its assessments; leaving the class or deleting one's account erases them; students read only their own, through a dedicated function.
+
+**The impact:** 32 checks run on a real PostgreSQL database confirm every refusal (another teacher, a student not enrolled, a student trying to assess themselves, another school, a closed class, control characters). Both screens exist in French and in English from day one, and tests reject any text left in a single language.
+
+---
+
 ## 🌍 20 December 2026 — The changelog in English
 
 *Translation · batch 7 · /en/changelog*
