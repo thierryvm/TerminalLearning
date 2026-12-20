@@ -16,6 +16,7 @@
  *  - the key input uses `type="password"` + `autocomplete="off"` so browser
  *    form-fillers / extensions don't see it
  */
+import { useFocusTrap } from '@/lib/hooks/useFocusTrap';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Sparkles } from 'lucide-react';
 
@@ -108,6 +109,9 @@ export function AiTutorPanel({ lang = 'fr', lessonContext, role, liftAboveMobile
 
   const t = AI_TUTOR_COPY[useLocale()].panel;
   const dialogRef = useRef<HTMLDivElement>(null);
+  // aria-modal promises that the rest of the page is out of reach: keep Tab
+  // inside the panel while it is open, and give the focus back on close.
+  useFocusTrap(open, dialogRef);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
   // Single source of truth for "which model is actually used" — `resolveModel`
@@ -309,6 +313,7 @@ export function AiTutorPanel({ lang = 'fr', lessonContext, role, liftAboveMobile
           />
           <div
             ref={dialogRef}
+            tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-labelledby="ai-tutor-title"
