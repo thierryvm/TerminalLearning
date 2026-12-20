@@ -360,7 +360,7 @@ export const PERMISSIONS_EN: ModuleBody = {
           },
           {
             instruction:
-              '`passwd`, `su`, `sudo`, `mount` and `umount` are system programs. `/usr/local/bin/sauvegarde`, a home-made backup tool, has no reason to run as root: remove its SUID bit with `sudo chmod u-s /usr/local/bin/sauvegarde`.',
+              '`passwd`, `su`, `sudo`, `mount` and `umount` are system programs. `/usr/local/bin/sauvegarde`, a home-made tool, has no reason to run as root: remove its SUID bit with `sudo chmod u-s /usr/local/bin/sauvegarde`.',
             instructionByEnv: { windows: 'Read the same rights as PowerShell sees them with `Get-Acl documents/notes.txt`.' },
             hint: 'Type: sudo chmod u-s /usr/local/bin/sauvegarde',
             hintByEnv: { windows: 'Type: Get-Acl documents/notes.txt' },

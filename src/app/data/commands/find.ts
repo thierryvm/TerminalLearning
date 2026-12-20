@@ -224,6 +224,9 @@ function parseExpression(tokens: string[], deps: FindDeps): Parsed | FindResult 
       case '-group': {
         const name = needs(t);
         const kind = t === '-user' ? 'user' : 'group';
+        if (name === '' && tokens[i - 1] === '') {
+          return fail(kind === 'user' ? 'find: The argument to -user should not be empty' : 'find: argument to -group is empty, but should be a group name');
+        }
         const account = deps.account(kind, name);
         if (account === undefined) {
           return fail(kind === 'user' ? `find: '${name}' is not the name of a known user` : `find: '${name}' is not the name of an existing group`);

@@ -44,6 +44,16 @@ const BACKUP_TOOL_GONE = '`/usr/local/bin/sauvegarde` n\'existe plus : supprimer
 /** The setuid programs the system needs: removing their bit breaks them. */
 const SYSTEM_SUID = ['passwd', 'su', 'sudo', 'mount', 'umount'];
 const hasSuid = (node: { permissions: string } | undefined): boolean => node !== undefined && /^...[sS]/.test(node.permissions);
+const AUDIT_WHERE = 'Pour cet audit, lancez la recherche sur tout `/usr` : `find /usr -perm -4000`.';
+/** What stops the audit whatever the learner types next: the tool is gone, no longer root's, or a system program lost its bit. */
+function auditBroken(state: TerminalState): string | undefined {
+  const tool = systemFile(state, ...BACKUP_TOOL);
+  if (!tool) return BACKUP_TOOL_GONE;
+  if (tool.owner !== 'root') return `\`/usr/local/bin/sauvegarde\` appartient maintenant à \`${tool.owner}\` : rendez-le à root avec \`sudo chown root /usr/local/bin/sauvegarde\`. La correction attendue ne touche que son bit SUID.`;
+  const lost = SYSTEM_SUID.find((name) => !hasSuid(systemFile(state, 'usr', 'bin', name)));
+  if (lost) return `\`/usr/bin/${lost}\` a besoin de son bit SUID pour fonctionner : rendez-le-lui avec \`sudo chmod u+s /usr/bin/${lost}\`.`;
+  return undefined;
+}
 /** The tool is still there, still root's, and no longer setuid. */
 const backupToolFixed = (state: TerminalState): boolean => {
   const tool = systemFile(state, ...BACKUP_TOOL);
@@ -1676,7 +1686,12 @@ export const curriculum: Module[] = [
                 if (printedError(ctx.lines)) return false;
                 return (stepAccepts(validateSuidAudit, ctx) && /^\/usr\/local\/bin\/sauvegarde$/m.test(printed(ctx.lines))) || backupToolFixed(ctx.state);
               },
-              warn: ({ env, state }) => (env !== 'windows' && !systemFile(state, ...BACKUP_TOOL) ? BACKUP_TOOL_GONE : undefined),
+              warn: ({ command, env, state, lines }) => {
+                if (env === 'windows') return undefined;
+                if (!systemFile(state, ...BACKUP_TOOL)) return BACKUP_TOOL_GONE;
+                if (/^find\b.*-perm\b/.test(command.trim()) && !printedError(lines)) return AUDIT_WHERE;
+                return undefined;
+              },
             },
             {
               instruction: '`passwd`, `su`, `sudo`, `mount` et `umount` sont des programmes du système. `/usr/local/bin/sauvegarde`, un outil maison, n\'a aucune raison de tourner en root : retirez son bit SUID avec `sudo chmod u-s /usr/local/bin/sauvegarde`.',
@@ -1686,10 +1701,8 @@ export const curriculum: Module[] = [
               check: (ctx) => (ctx.env === 'windows' ? !printedError(ctx.lines) && /^get-acl\s+documents[\\/]notes\.txt$/i.test(ctx.command.trim()) : backupToolFixed(ctx.state)),
               warn: ({ command, env, state, lines }) => {
                 if (env === 'windows') return undefined;
-                const tool = systemFile(state, ...BACKUP_TOOL);
-                if (!tool) return BACKUP_TOOL_GONE;
-                const lost = SYSTEM_SUID.find((name) => !hasSuid(systemFile(state, 'usr', 'bin', name)));
-                if (lost) return `\`/usr/bin/${lost}\` a besoin de son bit SUID pour fonctionner : rendez-le-lui avec \`sudo chmod u+s /usr/bin/${lost}\`.`;
+                const broken = auditBroken(state);
+                if (broken) return broken;
                 if (!/\bchmod\b/.test(command)) return undefined;
                 if (/Operation not permitted/.test(printed(lines))) return 'Refusé : le programme appartient à root. Relancez la commande avec `sudo` devant.';
                 if (printedError(lines)) return 'La commande a échoué : vérifiez le mode (`u-s`) et le chemin `/usr/local/bin/sauvegarde`.';
@@ -1707,6 +1720,14 @@ export const curriculum: Module[] = [
                 if (printedError(ctx.lines) || !backupToolFixed(ctx.state)) return false;
                 const shown = printed(ctx.lines);
                 return stepAccepts(validateSuidAudit, ctx) && /^\/usr\/bin\/passwd$/m.test(shown) && !/sauvegarde/.test(shown);
+              },
+              warn: ({ command, env, state, lines }) => {
+                if (env === 'windows') return undefined;
+                const broken = auditBroken(state);
+                if (broken) return broken;
+                if (hasSuid(systemFile(state, ...BACKUP_TOOL))) return 'Le bit SUID est revenu sur `/usr/local/bin/sauvegarde` : retirez-le à nouveau avec `sudo chmod u-s /usr/local/bin/sauvegarde`.';
+                if (/^find\b.*-perm\b/.test(command.trim()) && !printedError(lines)) return AUDIT_WHERE;
+                return undefined;
               },
             },
           ],

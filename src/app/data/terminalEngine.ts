@@ -1250,7 +1250,10 @@ function cmdChmod(state: TerminalState, rawArgs: string[], env: TerminalEnv): { 
 
 /** Accounts and groups of the simulated machine (the lessons use alice and devs). */
 const KNOWN_USERS = new Set(['root', 'alice', 'www-data', 'nobody']);
-const KNOWN_GROUPS = new Set(['root', 'devs', 'www-data', 'staff', 'sudo', 'nogroup', 'shadow', 'wheel']);
+const KNOWN_GROUPS = new Set(['root', 'devs', 'www-data', 'staff', 'sudo', 'nogroup']);
+/** Groups only one system has: root's group is `wheel` on macOS, `shadow` guards the password file on Linux. */
+const systemGroups = (env: TerminalEnv) => (env === 'macos' ? ['wheel'] : ['shadow']);
+const knownGroup = (name: string, env: TerminalEnv) => KNOWN_GROUPS.has(name) || systemGroups(env).includes(name);
 
 /**
  * `chown [-R] [user][:group] file…` and `chgrp [-R] group file…`.
@@ -1283,7 +1286,7 @@ function cmdChown(tool: 'chown' | 'chgrp', rawArgs: string[], state: TerminalSta
   if (user && user !== state.user && !KNOWN_USERS.has(user)) {
     return { lines: [fail(bsd ? `chown: ${user}: illegal user name` : `chown: invalid user: '${spec}'`)] };
   }
-  if (group && group !== state.user && !KNOWN_GROUPS.has(group)) {
+  if (group && group !== state.user && !knownGroup(group, bsd ? 'macos' : 'linux')) {
     return { lines: [fail(bsd ? `${tool}: ${group}: illegal group name` : `${tool}: invalid group: '${spec}'`)] };
   }
 
@@ -1802,7 +1805,7 @@ function commandRunner(start: TerminalState, env: TerminalEnv): { deps: FindDeps
       account: (kind, name) => {
         // A number is a uid or gid: GNU find accepts any, 0 is root and 1000 the learner.
         if (/^\d+$/.test(name)) return name === '0' ? 'root' : name === '1000' ? s.user : name;
-        return name === s.user || (kind === 'user' ? KNOWN_USERS : KNOWN_GROUPS).has(name) ? name : undefined;
+        return name === s.user || (kind === 'user' ? KNOWN_USERS.has(name) : knownGroup(name, env)) ? name : undefined;
       },
       run: (line) => {
         const name = parseArgs(line, expansionVars(s, env))[0] ?? '';

@@ -48,8 +48,8 @@ export function ownerCanExecute(perm: string): boolean {
   return (modeOf(perm) & 0o100) !== 0;
 }
 
-/** Bits a class letter selects in a symbolic mode. `u+t` sets the sticky bit, `g+t` does not (GNU). */
-const VALUE_MASK: Record<string, number> = { u: 0o5700, g: 0o2070, o: 0o1007 };
+/** Bits a class letter selects in a symbolic mode: `t` counts for `o` only (`u+t` and `g+t` do nothing). */
+const VALUE_MASK: Record<string, number> = { u: 0o4700, g: 0o2070, o: 0o1007 };
 /** Bits `=` clears for a class: the class's rwx and its special bit. */
 const CLEAR_MASK: Record<string, number> = { u: 0o4700, g: 0o2070, o: 0o1007 };
 
@@ -125,7 +125,9 @@ export function applyChmod(current: string, spec: string, umask = DEFAULT_UMASK)
   if (!change) return null;
   const perm = permString(type, change.mode);
   if (!change.umaskHit) return { perm };
-  // `chmod +w` that the umask trims is silent; `chmod -w` that leaves a bit on warns.
+  // GNU warns only when the mode starts with `-` (`chmod -w`, `chmod -w,a+r`), and only for a bit
+  // the umask kept on: `chmod +w` and `chmod a+r,-w` stay silent.
+  if (!spec.startsWith('-')) return { perm };
   const asked = applySymbolic(mode, spec, isDir, 0)!;
   if ((change.mode & ~asked.mode) === 0) return { perm };
   return { perm, umaskWarning: `new permissions are ${perm.slice(1)}, not ${permString(type, asked.mode).slice(1)}` };

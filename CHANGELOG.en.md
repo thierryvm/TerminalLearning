@@ -13,7 +13,7 @@
 
 **The decision:** the engine learns `s`, `S`, `t` and `T` in `ls -l`, the `4755`, `u+s`, `+t` modes of `chmod` with the umask and GNU's warning, and `find -perm`, `-user`, `-group`, matched against GNU coreutils 9.4 and findutils 4.9.0 in a real shell. A new lesson has the learner audit a server: find the home-made tool made SUID root by mistake, remove that bit, check. The sudo lesson explains `sudo -l` and the `NOPASSWD` hole. Under Windows, the same idea is read in the `icacls` rights.
 
-**The impact:** the Permissions module grows to 6 lessons, the curriculum to 73, in French and English. 10 new tests whose expected values come from the real shell; 4,495 tests green.
+**The impact:** the Permissions module grows to 6 lessons, the curriculum to 73, in French and English. 11 new tests whose expected values come from the real shell; 4,496 tests green.
 
 ---
 

@@ -60,6 +60,13 @@ describe('special mode bits (GNU coreutils 9.4, findutils 4.9.0)', () => {
     expect(run(['touch e', 'chmod 444 e', 'chmod +w e']).texts).toEqual([]);
   });
 
+  it('sets the sticky bit for o and all only, and warns only for a mode that starts with -', () => {
+    expect(modesAfter(['touch a'], 'a', ['755', 'u+t', 'g+t', 'o+t'])).toEqual(['-rwxr-xr-x', '-rwxr-xr-x', '-rwxr-xr-x', '-rwxr-xr-t']);
+    expect(run(['touch f', 'chmod 666 f', 'chmod a+r,-w f'])).toMatchObject({ texts: [], status: 0 });
+    expect(run(['touch f', 'chmod 666 f', 'chmod -w,a+r f']).texts).toEqual(['chmod: f: new permissions are r--rw-rw-, not r--r--r--']);
+    expect(modesAfter(['touch f'], 'f', ['666', 'a+r,-w', '666', 'g-w,-w'])).toEqual(['-rw-rw-rw-', '-r--rw-rw-', '-rw-rw-rw-', '-r--r--rw-']);
+  });
+
   it('rejects modes GNU chmod rejects', () => {
     for (const mode of ['9755', 'u+z', '47555']) {
       expect(run(['touch a', `chmod ${mode} a`]).texts).toEqual([
@@ -103,6 +110,8 @@ describe('special mode bits (GNU coreutils 9.4, findutils 4.9.0)', () => {
       expect(run([...lab, 'find . -user user -type d']).texts).toEqual(['.', './dd']);
       expect(run([...lab, 'find . -user zorg'])).toMatchObject({ texts: ["find: 'zorg' is not the name of a known user"], status: 1 });
       expect(run([...lab, 'find . -group nogrp'])).toMatchObject({ texts: ["find: 'nogrp' is not the name of an existing group"], status: 1 });
+      expect(run([...lab, "find . -user ''"]).texts).toEqual(['find: The argument to -user should not be empty']);
+      expect(run([...lab, "find . -group ''"]).texts).toEqual(['find: argument to -group is empty, but should be a group name']);
     });
   });
 });
