@@ -139,7 +139,7 @@ function TeacherClassContent() {
         <>
           <header className="mb-6 flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
-              <h1 className="text-2xl font-semibold text-[var(--github-text-primary)] break-words">{classInfo.name}</h1>
+              <h1 className="tl-display tl-display-lit text-2xl sm:text-3xl font-semibold break-words">{classInfo.name}</h1>
               {classInfo.archived_at && (
                 <Badge variant="pill-amber" className="mt-2 px-2 py-0.5">
                   {t.closedBadge}

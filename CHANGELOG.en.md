@@ -5,6 +5,18 @@
 
 ---
 
+## 🗂️ 20 December 2026 — The whole app under the same light
+
+*Visual redesign of the app · My classes, dashboard and settings pages*
+
+**The challenge:** the home page, the career paths, the sidebar and the lessons had their new light, but My classes, the class page, the dashboard, the Reference, the profile, the AI settings, Join a class, What next, and the institution and admin spaces kept titles and cards in the old style.
+
+**The decision:** one shared base rather than a page-by-page touch-up. The app frame carries the colour of the chosen system, every page title becomes a lit title, and the shared cards take the same surface as the home page ones (slightly translucent background, subtle border, highlight on top). On My classes, the figures sit on coloured tiles and each class has a glowing hairline: green when active, amber when archived.
+
+**The impact:** 11 pages harmonised in one pass, 15 files. 4,225 tests green, no overflow at 390 px, before/after screenshots on desktop.
+
+---
+
 ## 🔎 20 December 2026 — The English lessons and command pages readable by Google
 
 *Translation · batch 7, end · prerendering and sitemap of the English pages*

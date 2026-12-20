@@ -62,7 +62,7 @@ export function PrivacyPolicy() {
             <Shield size={20} className="text-emerald-400" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-[var(--github-text-primary)]">{t.title}</h1>
+            <h1 className="tl-display tl-display-lit text-2xl sm:text-3xl font-semibold">{t.title}</h1>
             <p className="text-[var(--github-text-secondary)] text-sm">{t.updated}</p>
           </div>
         </div>

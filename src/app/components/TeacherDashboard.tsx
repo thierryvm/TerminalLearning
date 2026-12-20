@@ -25,7 +25,7 @@
  * 2+ more role-gated entries (Mon institution / Statut demande), refactor
  * to a collapsible "Mes outils" section per THI-240.
  */
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Archive, BookCheck, LineChart, Plus, School, Send, Users } from 'lucide-react';
 
@@ -80,7 +80,7 @@ function TeacherDashboardContent() {
 
       <header className="mb-6 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold text-[var(--github-text-primary)] mb-2">
+          <h1 className="tl-display tl-display-lit text-2xl sm:text-3xl font-semibold mb-2">
             {page.heading}
           </h1>
           <p className="text-sm text-[var(--github-text-secondary)]">
@@ -121,18 +121,18 @@ function TeacherDashboardContent() {
         <>
           <div className="grid grid-cols-3 gap-3 sm:gap-4 mb-8">
             <Card variant="tl-stat">
-              <School size={20} className="text-emerald-400 mb-2" aria-hidden="true" />
-              <div className="text-xl text-[var(--github-text-primary)] font-mono">{openClasses.length}</div>
+              <span className="tl-icon-tile mb-2" style={{ '--tl-accent': '#10b981' } as CSSProperties} aria-hidden="true"><School size={18} /></span>
+              <div className="text-2xl text-[var(--github-text-heading)] font-mono">{openClasses.length}</div>
               <div className="text-xs text-[var(--github-text-secondary)] text-center break-words">{t.statOpen}</div>
             </Card>
             <Card variant="tl-stat">
-              <Users size={20} className="text-blue-400 mb-2" aria-hidden="true" />
-              <div className="text-xl text-[var(--github-text-primary)] font-mono">{students}</div>
+              <span className="tl-icon-tile mb-2" style={{ '--tl-accent': '#38bdf8' } as CSSProperties} aria-hidden="true"><Users size={18} /></span>
+              <div className="text-2xl text-[var(--github-text-heading)] font-mono">{students}</div>
               <div className="text-xs text-[var(--github-text-secondary)] text-center break-words">{t.statStudents}</div>
             </Card>
             <Card variant="tl-stat">
-              <Archive size={20} className="text-amber-400 mb-2" aria-hidden="true" />
-              <div className="text-xl text-[var(--github-text-primary)] font-mono">{closedClasses.length}</div>
+              <span className="tl-icon-tile mb-2" style={{ '--tl-accent': '#f59e0b' } as CSSProperties} aria-hidden="true"><Archive size={18} /></span>
+              <div className="text-2xl text-[var(--github-text-heading)] font-mono">{closedClasses.length}</div>
               <div className="text-xs text-[var(--github-text-secondary)] text-center break-words">{t.statClosed}</div>
             </Card>
           </div>
@@ -160,8 +160,8 @@ function TeacherDashboardContent() {
                 return (
                   <li key={item.title}>
                     <Card variant="tl-surface" className="h-full px-4 py-4 gap-1">
-                      <span className="flex items-center gap-2 text-sm font-medium text-[var(--github-text-primary)]">
-                        <Icon size={16} className="text-emerald-400" aria-hidden="true" />
+                      <span className="flex items-center gap-2.5 text-sm font-medium text-[var(--github-text-primary)]">
+                        <span className="tl-icon-tile size-8" aria-hidden="true"><Icon size={15} /></span>
                         {item.title}
                       </span>
                       <span className="text-xs text-[var(--github-text-secondary)]">{item.text}</span>

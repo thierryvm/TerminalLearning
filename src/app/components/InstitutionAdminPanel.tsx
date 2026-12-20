@@ -86,7 +86,7 @@ function InstitutionAdminPanelContent() {
           <span className="text-emerald-400" aria-hidden="true">
             <ShieldUser size={24} />
           </span>
-          <h1 className="text-2xl font-semibold text-[var(--github-text-primary)]">
+          <h1 className="tl-display tl-display-lit text-2xl sm:text-3xl font-semibold">
             {t.heading}
           </h1>
           {/* Sprint 2.B.2 — badge scope visible (forensic clarity). */}

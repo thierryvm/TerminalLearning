@@ -51,7 +51,7 @@ function AdminPanelContent() {
       </Helmet>
 
       <header className="mb-8">
-        <h1 className="text-2xl font-semibold text-[var(--github-text-primary)] mb-2">
+        <h1 className="tl-display tl-display-lit text-2xl sm:text-3xl font-semibold mb-2">
           {t.heading}
         </h1>
         <p className="text-sm text-[var(--github-text-secondary)]">

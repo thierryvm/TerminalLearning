@@ -194,7 +194,7 @@ export function AiSettings() {
           >
             <ArrowLeft size={18} aria-hidden="true" />
           </Link>
-          <h1 className="text-2xl font-bold">{t.title}</h1>
+          <h1 className="tl-display tl-display-lit text-2xl sm:text-3xl font-semibold">{t.title}</h1>
         </div>
 
         <p className="mb-8 text-sm text-[var(--github-text-secondary)]">

@@ -5,6 +5,18 @@
 
 ---
 
+## 🗂️ 20 décembre 2026 — Toute l'app au même éclairage
+
+*Refonte visuelle de l'app · Mes classes, tableau de bord et pages de réglage*
+
+**Le défi :** l'accueil, les parcours, la barre latérale et les leçons avaient leur nouvelle lumière, mais Mes classes, la page d'une classe, le tableau de bord, la Référence, le profil, les Paramètres IA, Rejoindre une classe, Et après, ainsi que les espaces établissement et admin gardaient des titres et des cartes de l'ancien style.
+
+**La décision :** une base commune plutôt qu'une retouche page par page. Le cadre de l'app porte la couleur du système choisi, chaque titre de page passe en titre éclairé, et les cartes partagées prennent la même surface que celles de l'accueil (fond légèrement translucide, bord discret, reflet en haut). Sur Mes classes, les chiffres sont posés sur des tuiles colorées et chaque classe a un filet lumineux : vert si elle est active, ambre si elle est archivée.
+
+**L'impact :** 11 pages harmonisées en une passe, 15 fichiers. 4 225 tests verts, aucun débordement à 390 px, captures avant/après au bureau.
+
+---
+
 ## 🔎 20 décembre 2026 — Les leçons et les fiches anglaises lisibles par Google
 
 *Traduction · lot 7, fin · pré-rendu et sitemap des pages anglaises*

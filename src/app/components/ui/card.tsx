@@ -10,11 +10,12 @@ const cardVariants = cva(
       variant: {
         default: "bg-card text-card-foreground gap-6",
         // Terminal Learning — GitHub-dark surface (THI-95)
+        // 20/12/2026: the same quiet surface as the landing's cards (.tl-card).
         "tl-surface":
-          "bg-[var(--github-border-secondary)] border-[var(--github-border-primary)] text-[var(--github-text-primary)] gap-0",
+          "bg-[color-mix(in_srgb,var(--github-bg-tertiary)_70%,transparent)] border-[var(--github-border-secondary)] shadow-[inset_0_1px_0_rgb(255_255_255/0.03)] text-[var(--github-text-primary)] gap-0",
         // Terminal Learning — compact stat tile (THI-95)
         "tl-stat":
-          "bg-[var(--github-border-secondary)] border-[var(--github-border-primary)] text-[var(--github-text-primary)] items-center justify-center p-4 gap-0",
+          "bg-[color-mix(in_srgb,var(--github-bg-tertiary)_70%,transparent)] border-[var(--github-border-secondary)] shadow-[inset_0_1px_0_rgb(255_255_255/0.03)] text-[var(--github-text-primary)] items-center justify-center p-4 gap-0",
         // Terminal Learning — module card with dynamic gradient (THI-95)
         // The gradient + border colour are injected via className at usage site.
         "tl-module":

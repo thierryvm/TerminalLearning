@@ -740,6 +740,34 @@
     box-shadow: 0 0 16px -6px color-mix(in srgb, var(--env-glow) 80%, transparent);
   }
 
+  /* ── App pages: icon tiles and lit card edges (20/12/2026) ───────────── */
+  /* An icon on a small tile of its colour (--tl-accent), the system's by default. */
+  .tl-icon-tile {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.625rem;
+    color: var(--tl-accent, var(--env-glow));
+    background: color-mix(in srgb, var(--tl-accent, var(--env-glow)) 13%, transparent);
+    border: 1px solid color-mix(in srgb, var(--tl-accent, var(--env-glow)) 28%, transparent);
+  }
+  /* A card whose top edge carries a hairline of its colour. */
+  .tl-accent-top {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+  .tl-accent-top::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 1px;
+    z-index: -1;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--tl-accent, var(--env-glow)) 75%, transparent), transparent 80%);
+  }
+
   /* ── Lesson theory: the same surfaces as the landing ─────────────────── */
   /* A callout: tinted surface and a coloured bar on its left. The colour comes
      from a class, not an inline style: the prerender drops style attributes. */

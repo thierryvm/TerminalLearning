@@ -91,7 +91,7 @@ export function CommandReference() {
             <Terminal size={22} className="text-blue-400" />
           </div>
           <div>
-            <h1 className="text-[var(--github-text-primary)]">{t.title}</h1>
+            <h1 className="tl-display tl-display-lit text-2xl sm:text-3xl font-semibold">{t.title}</h1>
             <div className="flex items-center gap-2 mt-0.5">
               <span className={`text-xs px-2 py-0.5 rounded-full border ${envMeta.lit}`}>{envMeta.label}</span>
               <p className="text-[var(--github-text-secondary)] text-sm">
