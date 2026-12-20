@@ -114,7 +114,7 @@ export function CareerPathIndexContent() {
             <li key={path.slug}>
               <Link
                 to={localizePath(`/parcours/${path.slug}`, locale)}
-                className={`tl-card tl-card-link group flex h-full flex-col rounded-2xl p-5 ${isFollowed ? 'tl-halo' : ''} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--github-bg)]`}
+                className={`tl-card tl-card-link group flex h-full flex-col rounded-2xl p-5 ${isFollowed ? 'tl-path-followed' : ''} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--github-bg)]`}
               >
                 <div className="flex items-start justify-between gap-3 mb-4">
                   <span className="tl-path-icon" aria-hidden="true">
