@@ -139,6 +139,12 @@ export interface CommandOutput {
    * printed an error line.
    */
   status?: number;
+  /**
+   * PowerShell `Write-Host` writes to the host (information stream), never to
+   * the success stream: `>` and `|` do not capture it, it always reaches the
+   * screen (PowerShell 7: the file is created empty, the text is shown).
+   */
+  toHost?: boolean;
 }
 
 /**

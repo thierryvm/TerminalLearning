@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { processCommand, createInitialState } from '../app/data/terminalEngine';
+import { validateRedirectionSortie } from '../app/data/validators';
 import type { TerminalState } from '../app/data/terminalEngine';
 import type { TerminalEnv } from '../app/data/commands/types';
 
@@ -71,5 +72,37 @@ describe('ps under PowerShell 7', () => {
   });
   it('stays the Unix ps under Linux', () => {
     expect(run(['ps']).lines[0]).toMatch(/PID TTY/);
+  });
+});
+
+// Captured in PowerShell 7 and Windows PowerShell 5.1 (20/12/2026): Write-Host
+// writes to the host, so `>` creates an empty file and `|` receives nothing.
+describe('Write-Host writes to the host, not the success stream', () => {
+  it('> shows the text and leaves the file empty', () => {
+    const { state, lines } = run(['Write-Host "Bonjour le monde!" > bonjour.txt'], 'windows');
+    expect(lines).toEqual(['Bonjour le monde!']);
+    const after = processCommand(state, 'Get-Content bonjour.txt', 'windows');
+    expect(after.lines.map((l) => l.text).filter(Boolean)).toEqual([]);
+  });
+
+  it('the redirection exercise no longer accepts Write-Host', () => {
+    expect(validateRedirectionSortie('Write-Host "Bonjour le monde!" > bonjour.txt', 'windows')).toBe(false);
+    expect(validateRedirectionSortie('Write-Output "Bonjour le monde!" > bonjour.txt', 'windows')).toBe(true);
+  });
+
+  it('Write-Output > still writes into the file', () => {
+    const { state, lines } = run(['Write-Output "Bonjour" > bonjour.txt'], 'windows');
+    expect(lines).toEqual([]);
+    expect(processCommand(state, 'Get-Content bonjour.txt', 'windows').lines.map((l) => l.text)).toEqual(['Bonjour']);
+  });
+});
+
+describe('curl.exe under PowerShell', () => {
+  // Windows PowerShell 5.1: `curl` = Invoke-WebRequest alias, `curl -I` fails;
+  // `curl.exe` is the real curl (checked on Windows 11, 20/12/2026).
+  it('curl.exe -I answers like curl -I', () => {
+    const exe = run(['curl.exe -I https://example.com'], 'windows').lines;
+    expect(exe[0]).toMatch(/^HTTP\//);
+    expect(exe).toEqual(run(['curl -I https://example.com'], 'windows').lines);
   });
 });

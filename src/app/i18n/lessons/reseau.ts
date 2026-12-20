@@ -78,15 +78,15 @@ export const RESEAU_EN: ModuleBody = {
           },
           contentByEnv: {
             windows:
-              '# curl is available natively on Windows 10+\nPS> curl https://api.github.com\n\n# Display the HTTP headers\nPS> curl -I https://example.com\n\n# Native PowerShell alternative\nPS> Invoke-WebRequest -Uri https://api.github.com',
+              '# curl.exe ships with Windows 10+ (curl.exe works in both PowerShells)\nPS> curl.exe https://api.github.com\n\n# Display the HTTP headers\nPS> curl.exe -I https://example.com\n\n# Native PowerShell alternative\nPS> Invoke-WebRequest -Uri https://api.github.com',
           },
         },
         {
           content:
-            '`curl` is available natively on Linux, macOS and Windows 10+. On Windows, `curl` is an alias for `Invoke-WebRequest` in PowerShell — use `curl.exe` to force the real curl.',
+            '`curl` is available natively on Linux, macOS and Windows 10+. In Windows PowerShell 5.1, `curl` is an alias for `Invoke-WebRequest` — use `curl.exe` to force the real curl.',
           contentByEnv: {
             windows:
-              'In PowerShell, `curl` is an alias for `Invoke-WebRequest`. To use the real curl, type `curl.exe`. Both work for simple requests.',
+              'In Windows PowerShell 5.1 (the one shipped with Windows), `curl` is an alias for `Invoke-WebRequest`, which does not know curl’s options: `curl -I` fails there. PowerShell 7 removed that alias. Type `curl.exe`: it is the real curl in both.',
           },
         },
         {

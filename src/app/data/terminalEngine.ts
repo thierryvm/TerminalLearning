@@ -2386,7 +2386,8 @@ function runPipeline(state: TerminalState, stages: Stage[], env: TerminalEnv): P
     const toPipe: string[] = [];
     for (const line of result.lines) {
       // Simulator notes are for the learner, never part of a stream.
-      const sink = line.type === 'info' ? { kind: 'screen' as const } : fds[line.type === 'error' ? 2 : 1];
+      // Write-Host output goes to the host, past any `>` or `|`.
+      const sink = line.type === 'info' || (result.toHost && line.type !== 'error') ? { kind: 'screen' as const } : fds[line.type === 'error' ? 2 : 1];
       if (sink.kind === 'screen') screen.push(line);
       else if (sink.kind === 'pipe') toPipe.push(line.text);
       else if (sink.kind === 'file') files.get(sink.key)!.chunks.push(line.text);
@@ -3055,7 +3056,10 @@ function runSimple(state: TerminalState, trimmed: string, env: TerminalEnv): Com
 
   // Parse command; variables expand here, once, for every command (`cd $HOME`).
   let parts = parseArgs(trimmed, expansionVars(newState, env));
-  const cmd = parts[0]?.toLowerCase();
+  // `curl.exe` is how Windows PowerShell 5.1 reaches the real curl (`curl` is an
+  // alias of Invoke-WebRequest there); PowerShell 7 resolves both to curl.exe.
+  const typed = parts[0]?.toLowerCase();
+  const cmd = env === 'windows' && typed === 'curl.exe' ? 'curl' : typed;
   if (env === 'windows') {
     // `$PROFILE` as an argument: a readable path for echo, the file itself otherwise.
     const shown = ['echo', 'write-output', 'write-host'].includes(cmd ?? '');

@@ -427,6 +427,7 @@ export function handleWindows(
 
     // ── echo equivalents ──────────────────────────────────────────────────────
     case 'write-host':
+      return { lines: deps.cmdEcho(args.filter((a) => !a.startsWith('-'))), newState, toHost: true };
     case 'write-output':
       return { lines: deps.cmdEcho(args.filter((a) => !a.startsWith('-'))), newState };
 

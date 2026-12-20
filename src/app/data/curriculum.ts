@@ -2541,15 +2541,15 @@ export const curriculum: Module[] = [
               windows: 'Usages courants (Windows)',
             },
             contentByEnv: {
-              windows: '# curl est disponible nativement sur Windows 10+\nPS> curl https://api.github.com\n\n# Afficher les headers HTTP\nPS> curl -I https://example.com\n\n# Alternative PowerShell native\nPS> Invoke-WebRequest -Uri https://api.github.com',
+              windows: '# curl.exe est livré avec Windows 10+ (curl.exe marche dans les deux PowerShell)\nPS> curl.exe https://api.github.com\n\n# Afficher les headers HTTP\nPS> curl.exe -I https://example.com\n\n# Alternative PowerShell native\nPS> Invoke-WebRequest -Uri https://api.github.com',
             },
           },
           {
             type: 'info',
             content:
-              '`curl` est disponible nativement sur Linux, macOS et Windows 10+. Sur Windows, `curl` est un alias de `Invoke-WebRequest` en PowerShell — utilisez `curl.exe` pour forcer le vrai curl.',
+              '`curl` est disponible nativement sur Linux, macOS et Windows 10+. Sur Windows PowerShell 5.1, `curl` est un alias de `Invoke-WebRequest` — utilisez `curl.exe` pour forcer le vrai curl.',
             contentByEnv: {
-              windows: 'En PowerShell, `curl` est un alias de `Invoke-WebRequest`. Pour utiliser le vrai curl, tapez `curl.exe`. Les deux fonctionnent pour des requêtes simples.',
+              windows: 'Dans Windows PowerShell 5.1 (celui livré avec Windows), `curl` est un alias de `Invoke-WebRequest`, qui ne connaît pas les options de curl : `curl -I` y échoue. PowerShell 7 a retiré cet alias. Tapez `curl.exe` : c’est le vrai curl dans les deux.',
             },
           },
           {
@@ -3839,7 +3839,7 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '# Outils graphiques pour les conflits\n\n# VS Code intégré (recommandé débutants)\n$ git mergetool\n\n# Voir les 3 versions (base, local, remote)\n$ git diff --conflict=diff3\n\n# Abandonner le merge\n$ git merge --abort\n\n# Prévenir les conflits : merge fréquemment\n$ git pull --rebase origin main  # au lieu de merge\n\n# Stratégie rebase pour historique linéaire\n$ git rebase main',
+            content: '# Outils graphiques pour les conflits\n\n# VS Code intégré (recommandé débutants)\n$ git mergetool\n\n# Réécrire le fichier en conflit avec les 3 versions (base, local, remote)\n$ git checkout --conflict=diff3 index.html\n\n# Abandonner le merge\n$ git merge --abort\n\n# Prévenir les conflits : merge fréquemment\n$ git pull --rebase origin main  # au lieu de merge\n\n# Stratégie rebase pour historique linéaire\n$ git rebase main',
             label: 'Outils et stratégies avancées',
           },
           {
