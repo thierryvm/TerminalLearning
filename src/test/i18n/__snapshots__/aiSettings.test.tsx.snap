@@ -21,7 +21,7 @@ exports[`AI settings: every text has its English > leaves every French word as i
   "forget": "Oublier",
   "introAfter": ".",
   "introBefore": "Gestion locale de tes clés API et de ton consentement pour le tuteur IA. Aucune donnée ne quitte ce navigateur depuis cette page. Détails complets dans la ",
-  "keysTitle": "Clés API par provider",
+  "keysTitle": "Clés API par fournisseur",
   "modelNotSaved": "Ton choix n’a pas pu être enregistré : ce navigateur bloque le stockage local. Le modèle coché reste celui qui est utilisé.",
   "modelUsed": "Modèle utilisé",
   "modelUsedLabel": "Modèle utilisé :",

@@ -80,7 +80,7 @@ describe('JoinClass — RequireAuth guard', () => {
   it('renders the auth fallback for anonymous users', () => {
     authState.user = null;
     renderJoinClass();
-    expect(screen.getByText(/vous devez être connecté/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /connecte-toi pour continuer/i })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: /rejoindre une classe/i })).not.toBeInTheDocument();
   });
 

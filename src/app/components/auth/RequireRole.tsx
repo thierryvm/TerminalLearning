@@ -28,6 +28,7 @@ import { useLocale } from '../../i18n/locale';
 import { frenchPath, localizePath } from '../../i18n/paths';
 import { rememberReturnLanguage } from '../../i18n/returnLanguage';
 import { Button } from '../ui/button';
+import { SignedOutState } from './SignedOutState';
 
 interface RequireRoleProps {
   /** The component(s) to render when the user is authenticated AND has an allowed role. */
@@ -90,24 +91,7 @@ export function RequireRole({
     return (
       <>
         {unauthenticatedFallback ?? (
-          <main className="flex-1 px-6 py-12 max-w-4xl mx-auto">
-            <p className="text-[var(--github-text-secondary)] text-sm font-mono mb-4">
-              {t.mustSignIn}
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <Button
-                type="button"
-                variant="emerald-soft"
-                className="min-h-11"
-                onClick={handleLogin}
-              >
-                {t.signIn}
-              </Button>
-              <Button asChild variant="ghost-gh" className="min-h-11">
-                <Link to={localizePath('/', locale)}>{t.backHome}</Link>
-              </Button>
-            </div>
-          </main>
+          <SignedOutState onSignIn={handleLogin} />
         )}
       </>
     );

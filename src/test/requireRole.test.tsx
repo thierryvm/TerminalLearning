@@ -109,19 +109,19 @@ describe('RequireRole — unauthenticated fallback', () => {
     window.sessionStorage.clear();
   });
 
-  it('renders default "Vous devez être connecté" when no user', () => {
+  it('renders the default signed-out state when no user', () => {
     authState.user = null;
     authState.initialized = true;
     renderGuarded(['super_admin'], <p>Admin content</p>);
-    expect(screen.getByText(/vous devez être connecté/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /connecte-toi pour continuer/i })).toBeInTheDocument();
     expect(screen.queryByText('Admin content')).not.toBeInTheDocument();
   });
 
-  it('default fallback shows BOTH "Se connecter" and "Retour à l\'accueil" buttons', () => {
+  it('default fallback shows BOTH "Se connecter" and "Tableau de bord"', () => {
     authState.user = null;
     renderGuarded(['super_admin'], <p>Admin content</p>);
     expect(screen.getByRole('button', { name: /se connecter/i })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /retour à l'accueil/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /tableau de bord/i })).toHaveAttribute('href', '/app');
   });
 
   it('clicking "Se connecter" stores the current pathname in sessionStorage', async () => {

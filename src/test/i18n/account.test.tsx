@@ -396,14 +396,15 @@ describe('the English account pages are guarded like the French ones', () => {
       const fr = draw('fr');
       const frSkeleton = skeleton(fr.container);
       expect(fr.container.textContent).toContain(refusal('fr'));
-      expect(fr.container.querySelector('a')?.getAttribute('href')).toBe('/');
+      expect(fr.container.querySelector('a')?.getAttribute('href')).toBe('/app');
       cleanup();
       const { container } = draw('en');
       expect(skeleton(container)).toBe(frSkeleton);
       expect(container.textContent).toContain(refusal('en'));
       expect(container.textContent).not.toContain('sam@example.com');
-      expect(container.querySelector('h1')).toBeNull();
-      expect(container.querySelector('a')?.getAttribute('href')).toBe('/en');
+      // The only heading is the sign-in invitation, never an account title.
+      expect(container.querySelector('h1')?.textContent).toBe('Sign in to continue');
+      expect(container.querySelector('a')?.getAttribute('href')).toBe('/en/app');
       expect(frenchLeftovers(wordsOf(container))).toEqual([]);
       cleanup();
     }

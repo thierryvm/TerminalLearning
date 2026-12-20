@@ -20,11 +20,11 @@
  * (e.g. <RequireAuth fallback={<TeacherUpgradeCTA />}> in Phase 9).
  */
 import type { ReactNode } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 
 import { useAuth } from '../../context/AuthContext';
 import { setReturnTo } from '@/lib/auth/returnToStorage';
-import { Button } from '../ui/button';
+import { SignedOutState } from './SignedOutState';
 import { AUTH_COPY } from '../../i18n/auth';
 import { useLocale } from '../../i18n/locale';
 import { frenchPath, localizePath } from '../../i18n/paths';
@@ -40,9 +40,11 @@ interface RequireAuthProps {
    * role-mismatch fallbacks in Phase 9 — sanitise upstream before passing).
    */
   fallback?: ReactNode;
+  /** Why the page needs an account, shown in the default signed-out state. */
+  reason?: string;
 }
 
-export function RequireAuth({ children, fallback }: RequireAuthProps) {
+export function RequireAuth({ children, fallback, reason }: RequireAuthProps) {
   const { user, initialized } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
@@ -76,24 +78,7 @@ export function RequireAuth({ children, fallback }: RequireAuthProps) {
     return (
       <>
         {fallback ?? (
-          <main className="flex-1 px-6 py-12 max-w-4xl mx-auto">
-            <p className="text-[var(--github-text-secondary)] text-sm font-mono mb-4">
-              {t.mustSignIn}
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <Button
-                type="button"
-                variant="emerald-soft"
-                className="min-h-11"
-                onClick={handleLogin}
-              >
-                {t.signIn}
-              </Button>
-              <Button asChild variant="ghost-gh" className="min-h-11">
-                <Link to={localizePath('/', locale)}>{t.backHome}</Link>
-              </Button>
-            </div>
-          </main>
+          <SignedOutState onSignIn={handleLogin} reason={reason} />
         )}
       </>
     );

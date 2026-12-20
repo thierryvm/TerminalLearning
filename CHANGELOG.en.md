@@ -5,6 +5,18 @@
 
 ---
 
+## 🚪 20 December 2026 — No more dead ends without an account
+
+*UX audit of the app · last items*
+
+**The challenge:** the 19 December audit found three navigation dead ends. The terminal keyboard trap and the preview lesson without Next were fixed; the third remained: without an account, the profile, the classes, the reports, the teacher space, the admin and the institution showed a single line in a mono font with a "Back to the home page" link that left the app. On mobile, the small coloured dots of the path cards did not say what they stood for.
+
+**The decision:** one real shared page for these cases: a lit title "Sign in to continue", the reason, a reminder that the lessons stay open without an account, a "Sign in" button that brings you back to the same place, and a link to the dashboard to stay in the app. The path dots are numbered in the order to follow, with the caption "7 modules in order, from Navigation to …". The AI settings lose their inverted hierarchy (lighter unselected options, equal widths, emerald button, "fournisseur" instead of "provider" in French), and the 404 page gets a tab title and a level-1 heading.
+
+**The impact:** 4,296 tests green, no overflow at 390 px on the pages touched, before/after screenshots on mobile and desktop.
+
+---
+
 ## 🗂️ 20 December 2026 — The whole app under the same light
 
 *Visual redesign of the app · My classes, dashboard and settings pages*

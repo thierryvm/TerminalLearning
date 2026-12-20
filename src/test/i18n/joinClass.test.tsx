@@ -76,7 +76,8 @@ function join(locale: Locale, query = '') {
 function sameInBoth(query = '') {
   const fr = join('fr', query);
   // The address differs by design (`/en` prefix): compare the page, not the probe.
-  const page = (c: HTMLElement) => c.querySelector('main') as HTMLElement;
+  // The signed-out state is a <section> (Layout already holds the page's <main>).
+  const page = (c: HTMLElement) => (c.querySelector('main') ?? c.querySelector('section')) as HTMLElement;
   const frSkeleton = skeleton(page(fr.container));
   const frWords = wordsOf(page(fr.container));
   cleanup();
@@ -240,8 +241,10 @@ describe('join a class: guarded on both addresses, the code never lost', () => {
   it('asks a visitor to sign in, in the language of the page', () => {
     auth.user = null;
     const { text } = sameInBoth(`?code=${CODE}`);
-    expect(text).toBe('You must be signed in to access this page.Sign inBack to the home page');
-    expect(screen.getByText('You must be signed in to access this page.')).toBeTruthy();
+    expect(text).toBe(
+      'Sign in to continueThis page needs an account, which is free.The lessons, the Reference and your local progress stay open without an account.Sign inDashboard',
+    );
+    expect(screen.getByRole('heading', { name: 'Sign in to continue' })).toBeTruthy();
     expect(screen.queryByLabelText('Invitation code')).toBeNull();
     expect(screen.queryByRole('heading', { name: 'Join a class' })).toBeNull();
   });

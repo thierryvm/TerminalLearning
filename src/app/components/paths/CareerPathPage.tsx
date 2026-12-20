@@ -131,13 +131,24 @@ export function CareerPathIndexContent() {
                 <p className="text-[var(--github-text-secondary)] text-sm leading-relaxed mb-5">{path.audience}</p>
                 <div className="mt-auto space-y-3">
                   <div className="tl-route-mini" aria-hidden="true">
-                    {mods.map(({ mod }) => (
-                      <span key={mod.id} style={{ '--tl-accent': mod.color } as Lit} />
+                    {mods.map(({ mod }, i) => (
+                      <span key={mod.id} style={{ '--tl-accent': mod.color } as Lit}>
+                        {i + 1}
+                      </span>
                     ))}
                   </div>
+                  <p className="text-xs leading-relaxed text-[var(--github-text-secondary)]">
+                    {mods.length > 0
+                      ? t.modulesInOrder(
+                          mods.length,
+                          moduleTitle(mods[0].mod, locale),
+                          moduleTitle(mods[mods.length - 1].mod, locale),
+                        )
+                      : t.modulesCount(0)}
+                  </p>
                   <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm">
                     <span className="font-mono text-xs text-[var(--github-text-secondary)]">
-                      {t.modulesCount(mods.length)} · {t.keyLessons(lessons)}
+                      {t.keyLessons(lessons)}
                     </span>
                     <span className="tl-path-open inline-flex items-center gap-1.5 font-medium">
                       {t.open}

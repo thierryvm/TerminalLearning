@@ -5,6 +5,18 @@
 
 ---
 
+## 🚪 20 décembre 2026 — Plus d'impasse sans compte
+
+*Audit de l'expérience de l'application · derniers points*
+
+**Le défi :** l'audit du 19 décembre relevait trois impasses de navigation. Le piège clavier du terminal et la leçon en aperçu sans Suivant étaient réglés ; restait la troisième : sans compte, le profil, les classes, les signalements, l'espace enseignant, l'admin et l'établissement n'affichaient qu'une ligne en police mono avec un lien « Retour à l'accueil » qui faisait sortir de l'app. Sur mobile, les petits points de couleur des cartes de parcours ne disaient pas ce qu'ils représentaient.
+
+**La décision :** une vraie page commune pour ces cas : un titre éclairé « Connecte-toi pour continuer », la raison, le rappel que les leçons restent ouvertes sans compte, un bouton « Se connecter » qui ramène au même endroit, et un lien vers le tableau de bord pour rester dans l'app. Les points des parcours sont numérotés dans l'ordre à suivre, avec la légende « 7 modules dans l'ordre, de Navigation à … ». Les Paramètres IA perdent leur hiérarchie inversée (options non choisies allégées, largeurs égales, bouton émeraude, « fournisseur » au lieu de « provider »), et la page 404 reçoit un titre d'onglet et un titre de niveau 1.
+
+**L'impact :** 4 296 tests verts, aucun débordement à 390 px sur les pages touchées, captures avant/après sur mobile et au bureau.
+
+---
+
 ## 🗂️ 20 décembre 2026 — Toute l'app au même éclairage
 
 *Refonte visuelle de l'app · Mes classes, tableau de bord et pages de réglage*

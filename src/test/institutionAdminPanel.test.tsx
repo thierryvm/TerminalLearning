@@ -111,10 +111,10 @@ beforeEach(() => {
 });
 
 describe('InstitutionAdminPanel — auth & role guard', () => {
-  it('renders "Vous devez être connecté" fallback when anonymous', () => {
+  it('renders the shared signed-out state when anonymous', () => {
     authState.user = null;
     renderPanel();
-    expect(screen.getByText(/vous devez être connecté/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /connecte-toi pour continuer/i })).toBeInTheDocument();
     expect(screen.queryByText('Mon institution')).not.toBeInTheDocument();
   });
 

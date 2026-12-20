@@ -45,6 +45,9 @@ export interface AuthCopy {
     mustSignIn: string;
     signIn: string;
     backHome: string;
+    signedOutTitle: string;
+    lessonsStayOpen: string;
+    toDashboard: string;
     restricted: string;
     adminsOnly: string;
     backToDashboard: string;
@@ -90,9 +93,12 @@ export const AUTH_COPY: Record<Locale, AuthCopy> = {
     callback: { signingIn: 'Connexion en cours…' },
     guard: {
       loading: 'Chargement…',
-      mustSignIn: 'Vous devez être connecté pour accéder à cette page.',
+      mustSignIn: 'Cette page a besoin d’un compte, gratuit.',
       signIn: 'Se connecter',
       backHome: "Retour à l'accueil",
+      signedOutTitle: 'Connecte-toi pour continuer',
+      lessonsStayOpen: 'Les leçons, la Référence et ta progression locale restent ouvertes sans compte.',
+      toDashboard: 'Tableau de bord',
       restricted: 'Accès réservé',
       adminsOnly: 'Cette page est accessible aux administrateurs uniquement.',
       backToDashboard: 'Retour au tableau de bord',
@@ -136,9 +142,12 @@ export const AUTH_COPY: Record<Locale, AuthCopy> = {
     callback: { signingIn: 'Signing in…' },
     guard: {
       loading: 'Loading…',
-      mustSignIn: 'You must be signed in to access this page.',
+      mustSignIn: 'This page needs an account, which is free.',
       signIn: 'Sign in',
       backHome: 'Back to the home page',
+      signedOutTitle: 'Sign in to continue',
+      lessonsStayOpen: 'The lessons, the Reference and your local progress stay open without an account.',
+      toDashboard: 'Dashboard',
       restricted: 'Restricted access',
       adminsOnly: 'This page is open to administrators only.',
       backToDashboard: 'Back to the dashboard',

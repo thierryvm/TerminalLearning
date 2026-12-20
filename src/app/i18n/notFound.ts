@@ -8,6 +8,8 @@ const fr = {
     ls: ' ls ~/',
     listing: 'terminal-learning/  commandes/  leçons/',
   },
+  pageTitle: 'Page introuvable — Terminal Learning',
+  heading: 'Page introuvable',
   message: "Cette page n'existe pas — mais le terminal, lui, t'attend.",
   pills: {
     lessons: (n: number) => `${n} leçons`,
@@ -37,6 +39,8 @@ const en: NotFoundCopy = {
     ls: ' ls ~/',
     listing: 'terminal-learning/  commands/  lessons/',
   },
+  pageTitle: 'Page not found — Terminal Learning',
+  heading: 'Page not found',
   message: 'This page does not exist — but the terminal is waiting for you.',
   pills: {
     lessons: (n: number) => `${n} lessons`,

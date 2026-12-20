@@ -191,12 +191,12 @@ describe('AiSettings — back link', () => {
 
 // Smoke: focus that the within() helper can reach the keys section by its label.
 describe('AiSettings — accessibility landmarks', () => {
-  it('exposes a keys section labelled "Clés API par provider"', async () => {
+  it('exposes a keys section labelled "Clés API par fournisseur"', async () => {
     renderSettings();
     // Wait for the async refresh to populate the rows so the region has
     // its content before we query inside it.
     await screen.findByText('OpenRouter');
-    const region = screen.getByRole('region', { name: /Clés API par provider/i });
+    const region = screen.getByRole('region', { name: /Clés API par fournisseur/i });
     expect(within(region).getByText('OpenRouter')).toBeInTheDocument();
   });
 });
