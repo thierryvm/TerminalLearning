@@ -52,7 +52,8 @@ export default function App() {
               absent on the landing, /changelog, /story and /admin
               because there is no learning context to ground it.
             */}
-            <Analytics />
+            {/* A certificate id is a bearer link (migration 044): never sent to analytics. */}
+            <Analytics beforeSend={(event) => ({ ...event, url: event.url.replace(/\/attestation\/[^/?#]+/, '/attestation/[id]') })} />
             <SpeedInsights />
           </ProgressProvider>
         </EnvironmentProvider>

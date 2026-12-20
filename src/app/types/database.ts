@@ -252,6 +252,20 @@ export interface Database {
           },
         ];
       };
+      /** Migration 044 — a frozen copy of the lessons the server verified for a learner. */
+      certificates: {
+        Row: {
+          id: string;
+          user_id: string;
+          holder_name: string;
+          lessons: unknown;
+          lesson_count: number;
+          issued_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       class_enrollments: {
         Row: {
           class_id: string;
@@ -513,6 +527,16 @@ export interface Database {
           comment: string | null;
           updated_at: string;
         }[];
+      };
+      /** Migration 044 — freezes the caller's server-verified lessons; returns the certificate id. */
+      issue_certificate: {
+        Args: { p_name: string };
+        Returns: string;
+      };
+      /** Migration 044 — one certificate by its id, for anyone with the link. */
+      verify_certificate: {
+        Args: { p_id: string };
+        Returns: { holder_name: string; issued_at: string; lesson_count: number; lessons: unknown }[];
       };
       /** Migration 038 — the caller's classes, without the invitation code. */
       get_my_classes: {

@@ -34,6 +34,8 @@ const ENGLISH_READY: readonly RegExp[] = [
   // The teacher space: the list of classes and the page of one class.
   /^\/app\/teacher$/,
   /^\/app\/teacher\/classes\/[A-Za-z0-9-]+$/,
+  // The public check of a certificate.
+  /^\/attestation\/[0-9a-f-]+$/,
 ];
 
 const EN_PREFIX = '/en';

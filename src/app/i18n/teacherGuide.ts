@@ -47,7 +47,7 @@ const fr = {
     },
     {
       title: 'Évalue',
-      text: 'Le mode évaluation arrive : le serveur rejouera chaque exercice pour que la réussite compte comme une preuve, avec une note et une attestation.',
+      text: 'Le serveur rejoue les exercices réussis : tu vois combien de leçons il a vérifiées. Donne à chaque élève un niveau et un commentaire dans la colonne « Évaluation » ; l’élève peut aussi créer une attestation de ses leçons vérifiées depuis son profil.',
     },
   ],
 
@@ -135,7 +135,7 @@ const en: TeacherGuideCopy = {
     },
     {
       title: 'Assess',
-      text: 'Assessment mode is on its way: the server will replay every exercise so that a pass counts as proof, with a mark and a certificate.',
+      text: 'The server replays the exercises that were passed: you see how many lessons it verified. Give each student a level and a comment in the “Assessment” column; students can also create a certificate of their verified lessons from their profile.',
     },
   ],
 

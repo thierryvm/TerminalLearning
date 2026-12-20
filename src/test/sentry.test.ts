@@ -352,3 +352,12 @@ describe('Sentry beforeSend scrubber (THI-120)', () => {
     });
   });
 });
+
+describe('certificate links (migration 044)', () => {
+  it('never sends a certificate id to Sentry', () => {
+    const scrub = createScrubString(SCRUB_PATTERNS);
+    const out = scrub('https://terminallearning.dev/en/attestation/0f8fad5b-d9cb-469f-a165-70867728950e') ?? '';
+    expect(out).not.toContain('0f8fad5b');
+    expect(out.startsWith('https://terminallearning.dev/en/attestation/')).toBe(true);
+  });
+});

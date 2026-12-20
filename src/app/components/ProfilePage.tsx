@@ -31,6 +31,7 @@ import { RequireAuth } from './auth/RequireAuth';
 import { TeachingSection } from './profile/TeachingSection';
 import { MyAssignmentsSection } from './profile/MyAssignmentsSection';
 import { MyEvaluationsSection } from './profile/MyEvaluationsSection';
+import { MyCertificatesSection } from './profile/MyCertificatesSection';
 import { UserAvatar } from './auth/UserAvatar';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
@@ -282,6 +283,7 @@ function ProfilePageContent() {
 
       <MyAssignmentsSection />
       <MyEvaluationsSection />
+      <MyCertificatesSection />
       <TeachingSection />
 
       {/* ── Paramètres ────────────────────────────────────────────────── */}

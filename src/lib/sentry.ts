@@ -22,6 +22,8 @@ export const SCRUB_PATTERNS = [
   { pattern: /AIza[A-Za-z0-9_-]{20,}/gi, label: 'gemini' },
   { pattern: /[a-zA-Z0-9._%+\-]+@(?!localhost|terminallearning\.dev)[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}/gi, label: 'email' },
   { pattern: /eyJ[A-Za-z0-9_\-]{50,}/gi, label: 'jwt' },
+  // A certificate id is a bearer link (migration 044): it never leaves for a third party.
+  { pattern: /(?<=\/attestation\/)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, label: 'certificate_id' },
   { pattern: /sk-[a-zA-Z0-9_\-]{20,}/gi, label: 'generic_api_key' },
 ];
 
@@ -119,20 +121,20 @@ export function initSentry() {
       )
         return null;
 
-      // Strip any potential PII from request URLs
-      if (event.request?.url) {
-        try {
-          const url = new URL(event.request.url);
-          event.request.url = `${url.origin}${url.pathname}`;
-        } catch {
-          // ignore invalid URLs
-        }
-      }
-
       // ─── THI-120: Defense-in-depth API key scrubbing (beforeSend client-side) ───
       // Scrub API keys, tokens, PII from all event fields (breadcrumbs, extra, contexts, exception, headers, message)
       // Order: most specific patterns first to avoid generic patterns masking specific ones
       const scrubString = createScrubString(SCRUB_PATTERNS);
+
+      // Strip any potential PII from request URLs (query, hash, then bearer ids in the path)
+      if (event.request?.url) {
+        try {
+          const url = new URL(event.request.url);
+          event.request.url = scrubString(`${url.origin}${url.pathname}`);
+        } catch {
+          // ignore invalid URLs
+        }
+      }
 
       // Scrub breadcrumbs
       if (event.breadcrumbs) {

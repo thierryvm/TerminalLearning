@@ -54,6 +54,11 @@ vi.mock('../lib/supabase', () => ({
   supabase: { auth: { updateUser: mockUpdateUser } },
 }));
 
+// Certificates have their own tests (i18n/certificates.test.tsx).
+vi.mock('../lib/hooks/useMyCertificates', () => ({
+  useMyCertificates: () => ({ loading: true, failed: false, certificates: [], busy: false, issue: vi.fn(), remove: vi.fn() }),
+}));
+
 import { ProfilePage } from '../app/components/ProfilePage';
 
 function renderProfile() {

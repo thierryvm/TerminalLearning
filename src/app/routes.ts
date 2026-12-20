@@ -68,6 +68,10 @@ const CareerPathPage = lazyWithRetry(() =>
 const NextSteps = lazyWithRetry(() =>
   import('./components/NextSteps').then(({ NextSteps }) => ({ default: NextSteps }))
 );
+// The public check of a certificate (phase 3, brique 4): the link is the proof.
+const CertificatePage = lazyWithRetry(() =>
+  import('./components/certificates/CertificatePage').then(({ CertificatePage }) => ({ default: CertificatePage }))
+);
 const Changelog = lazyWithRetry(() =>
   import('./components/Changelog').then(({ Changelog }) => ({ default: Changelog }))
 );
@@ -97,6 +101,7 @@ export const router = createBrowserRouter([
       { path: '/parcours', Component: CareerPathIndex },
       { path: '/parcours/:pathSlug', Component: CareerPathPage },
       { path: '/et-apres', Component: NextSteps },
+      { path: '/attestation/:certificateId', Component: CertificatePage },
       // The same pages in English: one entry here and one in i18n/paths.ts per translated page.
       {
         path: '/en',
@@ -109,6 +114,7 @@ export const router = createBrowserRouter([
           { path: 'privacy', Component: PrivacyPolicy },
           { path: 'story', Component: Story },
           { path: 'changelog', Component: ChangelogEn },
+          { path: 'attestation/:certificateId', Component: CertificatePage },
           // The application in English: the pages listed in i18n/paths.ts. A
           // page missing here stays French only, and every link to it goes to
           // the French page.
