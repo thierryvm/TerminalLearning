@@ -1,12 +1,13 @@
 import { Link } from 'react-router';
-import { ArrowRight, Compass } from 'lucide-react';
+import { ArrowRight, Compass, Lock } from 'lucide-react';
 import { curriculum } from '../../data/curriculum';
 import { useProgress } from '../../context/ProgressContext';
 import { keyLessons, nextKeyLesson, useCareerPath } from '../../lib/careerPathChoice';
 import { Card } from '../ui/card';
-import { Progress } from '../ui/progress';
+import { COMPETENCY_LEVELS } from '../../data/competencies';
 import { APP_COPY } from '@/app/i18n/app';
 import { localizeCareerPath } from '@/app/i18n/careerPaths';
+import { COMPETENCIES_COPY } from '@/app/i18n/competencies';
 import { lessonTitle } from '@/app/i18n/curriculum';
 import { useLocale } from '@/app/i18n/locale';
 import { useLocalizePath } from '@/app/i18n/useAppLanguage';
@@ -24,6 +25,7 @@ export function CareerPathDashboardCard() {
   const locale = useLocale();
   const copy = APP_COPY[locale];
   const t = copy.pathCard;
+  const levelNames = COMPETENCIES_COPY[locale];
   const to = useLocalizePath();
   const path = followed && localizeCareerPath(followed, locale);
   const { isLessonCompleted, isModuleUnlocked } = useProgress();
@@ -58,17 +60,27 @@ export function CareerPathDashboardCard() {
           </Link>
         </h2>
       </div>
-      <Progress
-        value={all.length > 0 ? Math.round((done / all.length) * 100) : 0}
-        aria-label={t.progressAria(done, all.length)}
-        variant="tl"
-        className="h-1.5 mb-1"
-      />
+      {/* The path's own progress: its levels, validated by exams only. The
+          module lessons are shown apart, as what to know (Thierry, 19/12/2026:
+          lessons done in the modules must not validate the path). */}
+      <p className="text-sm text-[var(--github-text-primary)] mb-2">{t.levelsTitle(0, COMPETENCY_LEVELS.length)}</p>
+      <ol className="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-2" aria-label={t.levelsAria(0, COMPETENCY_LEVELS.length)}>
+        {COMPETENCY_LEVELS.map((level, i) => (
+          <li
+            key={level}
+            className="min-w-0 rounded-md border border-dashed border-[var(--github-border-primary)] px-2 py-1.5 text-xs text-[var(--github-text-secondary)]"
+          >
+            <span className="flex items-start gap-1 text-[var(--github-text-primary)]">
+              <Lock size={11} className="shrink-0 mt-0.5" aria-hidden="true" />
+              <span className="min-w-0">{i + 1}. {levelNames.levels[level]}</span>
+            </span>
+            <span className="block mt-0.5">{t.levelSoon}</span>
+          </li>
+        ))}
+      </ol>
+      <p className="text-xs text-[var(--github-text-secondary)] mb-3">{t.levelsHow}</p>
       <p className="text-xs text-[var(--github-text-secondary)] mb-1">
-        {t.core(done, all.length)}
-      </p>
-      <p className="text-xs text-[var(--github-text-secondary)] mb-1">
-        {t.levels}
+        {t.known(done, all.length)}
       </p>
       {nextMod && nextLesson ? (
         <Link to={to(`/app/learn/${nextMod.id}/${nextLesson.id}`)} className={linkClass}>
@@ -79,7 +91,7 @@ export function CareerPathDashboardCard() {
           <ArrowRight size={12} className="shrink-0" aria-hidden="true" />
         </Link>
       ) : (
-        <p className="text-sm text-emerald-400">{t.coreDone}</p>
+        <p className="text-sm text-[var(--github-text-secondary)]">{t.knownDone}</p>
       )}
     </Card>
   );
