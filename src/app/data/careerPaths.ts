@@ -71,7 +71,7 @@ export const CAREER_PATHS: readonly CareerPath[] = [
       { moduleId: 'fichiers', lessons: ['mkdir', 'cp', 'mv'], why: 'Créer, déplacer et ranger les fichiers d’un projet.' },
       { moduleId: 'redirection', lessons: ['pipes', 'redirection-sortie'], why: 'Enchaîner les commandes et filtrer une sortie trop longue.' },
       { moduleId: 'variables', lessons: ['env-vars', 'dotenv'], why: 'Comprendre les variables d’environnement et les fichiers de configuration.' },
-      { moduleId: 'git', lessons: ['git-add-commit', 'git-status-log', 'git-branch', 'git-merge'], why: 'Versionner son travail, l’outil que tout recruteur attend.' },
+      { moduleId: 'git', lessons: ['git-add-commit', 'git-status-log', 'git-undo', 'git-branch', 'git-merge', 'git-stash'], why: 'Versionner son travail, l’outil que tout recruteur attend.' },
       { moduleId: 'github-collaboration', lessons: ['git-remote', 'git-push-pull', 'pull-requests', 'conflicts'], why: 'Pull Requests et travail en équipe, comme en entreprise.' },
       { moduleId: 'ia-dev', lessons: ['ia-dev-valider', 'ia-dev-securite', 'ia-dev-claude-cli'], why: 'Utiliser l’IA comme un outil, sans lui confier les yeux fermés.' },
     ],
@@ -184,7 +184,7 @@ export const CAREER_PATHS: readonly CareerPath[] = [
       { moduleId: 'redirection', lessons: ['pipes', 'redirection-sortie'], why: 'Trier un gros volume de données et garder ton butin dans un fichier.' },
       { moduleId: 'variables', lessons: ['dotenv', 'cron'], why: 'Les secrets laissés dans un fichier .env et les tâches planifiées mal protégées.' },
       { moduleId: 'reseau', lessons: ['ssh', 'curl'], why: 'Comprendre les clés SSH et interroger un serveur web.' },
-      { moduleId: 'git', lessons: ['git-status-log', 'git-diff-gitignore'], why: 'Retrouver un mot de passe oublié dans l’historique d’un dépôt.' },
+      { moduleId: 'git', lessons: ['git-status-log', 'git-diff-gitignore', 'git-history'], why: 'Retrouver un mot de passe oublié dans l’historique d’un dépôt.' },
     ],
     upcoming: [
       'Module Sécurité offensive : 8 leçons, de la charte au rapport',

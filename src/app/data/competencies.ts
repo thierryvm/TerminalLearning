@@ -379,7 +379,7 @@ export const REFERENTIALS: readonly CareerReferential[] = [
         id: 'traquer-les-secrets',
         level: 'operationnel',
         statement: 'Retrouver un secret qui fuit (fichier .env, historique du shell, historique Git), puis le retirer.',
-        lessons: ['variables/dotenv', 'git/git-status-log', 'git/git-diff-gitignore'],
+        lessons: ['variables/dotenv', 'git/git-status-log', 'git/git-diff-gitignore', 'git/git-history'],
         commands: ['grep', 'history', 'git_log', 'gitignore'],
         objectives: [],
         practice: 'Un mot de passe oublié en clair suffit souvent à un attaquant : il faut savoir le trouver avant lui.',

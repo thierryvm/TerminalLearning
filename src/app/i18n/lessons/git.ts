@@ -3,6 +3,30 @@ import type { ModuleBody } from './types';
 
 const FOLLOW_THE_STEPS = 'Follow the steps one by one: each gives its command.';
 
+/** PowerShell variant of a Git session: same commands and output, PS> prompt. */
+const ps = (session: string): string => session.replace(/^\$ /gm, 'PS> ');
+
+const UNDO_RESTORE =
+  '# README.md is changed, and you staged it by mistake\n$ git add README.md\n$ git status -s\nM  README.md\n\n# Take it out of the staging area: the file keeps its change\n$ git restore --staged README.md\n$ git status -s\n M README.md\n\n# Throw the change away: the file goes back to the last commit\n$ git restore README.md\n$ git status\nOn branch main\nnothing to commit, working tree clean';
+
+const UNDO_RESET =
+  '# A commit made too fast (-q: without the summary)\n$ git commit -q -am "docs: précise le README"\n\n# --soft: undoes the commit, the change stays staged\n$ git reset --soft HEAD~1\n$ git status -s\nM  README.md\n\n# --mixed (the default): unstages it too\n$ git reset\nUnstaged changes after reset:\nM\tREADME.md\n\n# --hard: puts everything back as in the last commit, changes included\n$ git reset --hard\nHEAD is now at a3f8c12 feat: premier commit du projet';
+
+const STASH_BASICS =
+  '# Work in progress on README.md: put it aside\n$ git stash\nSaved working directory and index state WIP on main: a3f8c12 feat: premier commit du projet\n$ git status\nOn branch main\nnothing to commit, working tree clean\n\n# The stash (the most recent entry is stash@{0})\n$ git stash list\nstash@{0}: WIP on main: a3f8c12 feat: premier commit du projet\n\n# Take the work back and empty the stash\n$ git stash pop\nOn branch main\nChanges not staged for commit:\n\tmodified:   README.md\n# (then "Dropped refs/stash@{0}" and the id of the entry)';
+
+const STASH_MORE =
+  '# Name the entry: useful when the stash holds several\n$ git stash -m "wip: section contact"\nSaved working directory and index state On main: wip: section contact\n$ git stash list\nstash@{0}: On main: wip: section contact\n\n# apply: reapply and KEEP the entry\n$ git stash apply\nOn branch main\n\tmodified:   README.md\n\n# drop: delete the entry you no longer need\n$ git stash drop\nDropped refs/stash@{0}';
+
+const HISTORY_GRAPH =
+  '# Every branch, one line per commit, with the branches drawn\n$ git log --oneline --graph --all\n* b7e2d45 (feature/contact) feat(contact): ajoute la page contact.html\n* a3f8c12 (HEAD -> main) feat: premier commit du projet\n\n# Open a commit: its author, date, message and diff\n$ git show b7e2d45\ncommit b7e2d451c8f3a90e6d2b47c5f18a3e9d0b6c742e (feature/contact)\nAuthor: user <user@terminal-lab.local>\nDate:   Fri Jan 16 14:30:00 2026 +0100\n\n    feat(contact): ajoute la page contact.html\n\ndiff --git a/contact.html b/contact.html\nnew file mode 100644\nindex 0000000..713ac35\n--- /dev/null\n+++ b/contact.html\n@@ -0,0 +1 @@\n+<h2>contact</h2>';
+
+const HISTORY_SEARCH =
+  '# Find a commit by a word of its message, on every branch\n$ git log --oneline --all --grep contact\nb7e2d45 (feature/contact) feat(contact): ajoute la page contact.html\n\n# The files touched and the number of lines, without the full diff\n$ git log --stat -1 feature/contact\ncommit b7e2d451c8f3a90e6d2b47c5f18a3e9d0b6c742e (feature/contact)\n contact.html | 1 +\n 1 file changed, 1 insertion(+)\n\n# -p: each commit with its diff (here, the last one of feature/contact)\n$ git log -p -1 feature/contact\ncommit b7e2d451c8f3a90e6d2b47c5f18a3e9d0b6c742e (feature/contact)\n+<h2>contact</h2>';
+
+const HISTORY_TAG =
+  '# Mark the current commit as version 1.0\n$ git tag v1.0\n$ git tag\nv1.0\n$ git log --oneline -1\na3f8c12 (HEAD -> main, tag: v1.0) feat: premier commit du projet\n\n# An annotated tag keeps a message, an author and a date\n$ git tag -a v1.1 -m "Version 1.1"';
+
 export const GIT_EN: ModuleBody = {
   description: 'Master version control with Git — the essential tool of every professional developer',
   lessons: {
@@ -237,6 +261,59 @@ export const GIT_EN: ModuleBody = {
         ],
       },
     },
+    'git-undo': {
+      description: 'Unstage a file, throw away a change or undo a local commit',
+      blocks: [
+        {
+          content:
+            'Everyone makes mistakes: a file staged by accident, a botched change, a commit made too fast. Git can undo almost anything, as long as you pick the right tool. `git restore` works on **files**, `git reset` moves the **branch** back to an earlier commit.',
+        },
+        {
+          content: UNDO_RESTORE,
+          label: 'git restore — undo on files',
+          contentByEnv: { windows: ps(UNDO_RESTORE) },
+        },
+        {
+          content: UNDO_RESET,
+          label: 'git reset — go back',
+          contentByEnv: { windows: ps(UNDO_RESET) },
+        },
+        {
+          content:
+            '`HEAD~1` means "the commit just before HEAD". The three modes of `git reset` all move the branch; they differ in what they do with your changes: `--soft` keeps them staged, `--mixed` keeps them in the files, `--hard` erases them.',
+        },
+        {
+          content:
+            '`git restore README.md` and `git reset --hard` erase changes Git never recorded: no command brings them back. And do not rewrite a commit already pushed to GitHub: your colleagues may have fetched it. To undo a shared commit, you create an opposite commit with `git revert`.',
+        },
+        {
+          content:
+            'Not sure? Read `git status`: it writes the undo command next to each file itself (`use "git restore --staged <file>..." to unstage`). In an old tutorial you will come across `git checkout -- README.md`: it is the old form of `git restore`, from before Git 2.23.',
+        },
+      ],
+      exercise: {
+        instruction:
+          'README.md was changed by mistake. Stage it, then undo everything, step by step, until the repository is clean again.',
+        hint: FOLLOW_THE_STEPS,
+        successMessage:
+          'Clean repository! `git restore --staged` undoes a `git add`, `git restore` undoes a change, and `git reset` undoes commits. Before erasing anything, always ask yourself: is this work saved somewhere?',
+        steps: [
+          {
+            instruction: 'Stage the change with `git add README.md` (this is the mistake you are about to fix).',
+            hint: 'Type: git add README.md',
+          },
+          {
+            instruction:
+              'Take README.md out of the staging area with `git restore --staged README.md`. The file keeps its change: `git status -s` shows ` M`.',
+            hint: 'Type: git restore --staged README.md',
+          },
+          {
+            instruction: 'Throw the change away with `git restore README.md`. The file goes back to how it was in the last commit.',
+            hint: 'Type: git restore README.md',
+          },
+        ],
+      },
+    },
     'git-branch': {
       description: 'Create, list and manage branches to isolate your work',
       blocks: [
@@ -344,6 +421,120 @@ export const GIT_EN: ModuleBody = {
             instruction:
               'Delete the merged branch with `git branch -d feature/ma-feature`. Its work is already in `main`, nothing is lost.',
             hint: 'Type: git branch -d feature/ma-feature',
+          },
+        ],
+      },
+    },
+    'git-stash': {
+      description: 'Put a change in progress aside to deal with an emergency, then pick it up where you left it',
+      blocks: [
+        {
+          content:
+            'You are in the middle of a change, and someone asks you to fix an urgent bug on another branch. Commit half-finished work? No. `git stash` puts your changes aside in a stash and gives you a clean repository. Once the emergency is dealt with, you take them back.',
+        },
+        {
+          content: STASH_BASICS,
+          label: 'Put aside, then take back',
+          contentByEnv: { windows: ps(STASH_BASICS) },
+        },
+        {
+          content: STASH_MORE,
+          label: 'Name, apply, drop',
+          contentByEnv: { windows: ps(STASH_MORE) },
+        },
+        {
+          content:
+            'By default, `git stash` only puts aside the files Git already tracks. A brand-new file, never added, stays where it is. On your computer, `git stash -u` puts it aside too (this practice terminal does not simulate that option).',
+        },
+        {
+          content:
+            'The stash is not a place to leave work for weeks: it is local (never sent to GitHub) and you quickly forget what is in it. For work that lasts, create a branch and commit instead.',
+        },
+        {
+          content:
+            'Classic scenario: `git stash`, then `git switch -c fix/urgent`, the fix, the commit, `git switch` back to your branch, and finally `git stash pop`. Your work comes back exactly where it was.',
+        },
+      ],
+      exercise: {
+        instruction:
+          'An emergency comes up while you are changing README.md. Put your work aside, check it is safely stored, then take it back.',
+        hint: FOLLOW_THE_STEPS,
+        successMessage:
+          'Work put aside, then taken back! `git stash` lets you switch topics without committing a draft. Remember the difference: `pop` reapplies and deletes the entry, `apply` keeps it.',
+        steps: [
+          {
+            instruction: 'Put the change aside with `git stash`. The repository is clean again.',
+            hint: 'Type: git stash',
+          },
+          {
+            instruction: 'Check that your work is in the stash with `git stash list`.',
+            hint: 'Type: git stash list',
+          },
+          {
+            instruction: 'Take your work back with `git stash pop`: the change comes back and the entry is deleted.',
+            hint: 'Type: git stash pop',
+          },
+        ],
+      },
+    },
+    'git-history': {
+      description: 'Draw the branches, open a commit to see what it changed, and mark a version with a tag',
+      blocks: [
+        {
+          content:
+            'Git\'s history answers three questions: what changed, when, and why. `git log` lists the commits, `git show` opens one, and `git tag` puts a lasting label on a version (`v1.0`). Knowing how to read the history also means knowing how to find what you thought was lost.',
+        },
+        {
+          content: HISTORY_GRAPH,
+          label: 'git log --graph and git show',
+          contentByEnv: { windows: ps(HISTORY_GRAPH) },
+        },
+        {
+          content: HISTORY_SEARCH,
+          label: 'Dig through the history',
+          contentByEnv: { windows: ps(HISTORY_SEARCH) },
+        },
+        {
+          content: HISTORY_TAG,
+          label: 'git tag — mark a version',
+          contentByEnv: { windows: ps(HISTORY_TAG) },
+        },
+        {
+          content:
+            'A branch moves forward with every commit; a tag never moves. That is why published versions (`v2.3.0`) are tags. `git push` does not send tags: on a real repository, you push them with `git push origin v1.0`.',
+        },
+        {
+          content:
+            'The history keeps EVERYTHING, including a password committed then erased in the next commit: `git log -p` still shows it. It is the first thing an attacker looks at in a public repository. A committed secret is a secret to change.',
+        },
+        {
+          content:
+            'A long `log` locks you in a pager? On your computer, press `q` to get out. Remember `git log --oneline --graph --all`: it is the map of the repository, to look at whenever you are lost.',
+        },
+      ],
+      exercise: {
+        instruction:
+          'Explore the repository\'s history: draw the branches, open the commit of the contact page, then mark the current version of `main`.',
+        hint: FOLLOW_THE_STEPS,
+        successMessage:
+          'You can read a repository: the map (`git log --oneline --graph --all`), the detail of a commit (`git show`) and the versions (`git tag`). It is also how you find a secret forgotten in the history, before someone else does.',
+        steps: [
+          {
+            instruction: 'Show every branch with `git log --oneline --graph --all`.',
+            hint: 'Type: git log --oneline --graph --all',
+          },
+          {
+            instruction:
+              'Open the commit of the contact page with `git show b7e2d45`: you see who made it, when, and the line added.',
+            hint: 'Type: git show b7e2d45',
+          },
+          {
+            instruction: 'Mark the current commit of `main` as version 1.0 with `git tag v1.0`.',
+            hint: 'Type: git tag v1.0',
+          },
+          {
+            instruction: 'Check the tag with `git log --oneline -1`: it appears next to the commit.',
+            hint: 'Type: git log --oneline -1',
           },
         ],
       },
