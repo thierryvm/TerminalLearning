@@ -1843,7 +1843,7 @@ const runHelpNote = (cmd: string, option: string) => {
 };
 
 /** `rmdir`: removes empty folders only (GNU coreutils 9.4's messages, captured 2 October 2026). */
-function cmdRmdir(state: TerminalState, args: string[]): CommandOutput {
+function cmdRmdir(state: TerminalState, args: string[], env: TerminalEnv = 'linux'): CommandOutput {
   const fail = (...texts: string[]): CommandOutput => ({ lines: texts.map((text) => ({ text, type: 'error' as const })), newState: state, status: 1 });
   const help = "Try 'rmdir --help' for more information.";
   let parents = false;
@@ -1885,7 +1885,9 @@ function cmdRmdir(state: TerminalState, args: string[]): CommandOutput {
       : Object.keys(node.children).length ? 'Directory not empty' : undefined;
     if (why) {
       if (!(why === 'Directory not empty' && ignoreNonEmpty)) {
-        lines.push({ text: `rmdir: failed to remove ${parent ? 'directory ' : ''}'${dir}': ${why}`, type: 'error' });
+        // BSD rmdir (macOS) names the folder without quotes: `rmdir: documents: Directory not empty`.
+        const text = env === 'macos' ? `rmdir: ${dir}: ${why}` : `rmdir: failed to remove ${parent ? 'directory ' : ''}'${dir}': ${why}`;
+        lines.push({ text, type: 'error' });
         status = 1;
       }
       return false;
@@ -3057,6 +3059,18 @@ function runSimple(state: TerminalState, trimmed: string, env: TerminalEnv): Com
       return node.type === 'directory' ? { error: 'directory' } : { content: node.content };
     },
     writeFile: (s, p, content, append, cmdlet) => writeFromPipe(s, [p], content, append, env, cmdlet),
+    expandPath: (s, p) => {
+      if (!/[*?[]/.test(p)) return [p];
+      // `C:\Users\user\downloads\*.pdf` = /home/user/downloads/*.pdf, like resolvePath.
+      const word = fromWindowsPath(p).replace(/^\/users(?=\/|$)/i, '/home');
+      const meta = word.split('').map((c) => c === '*' || c === '?' || c === '[');
+      return expandGlob(word, meta, s.cwd, (parts) => {
+        const node = getNode(s.root, parts);
+        return node?.type === 'directory'
+          ? Object.entries(node.children).map(([name, child]) => ({ name, isDir: child.type === 'directory' }))
+          : null;
+      }, { powershell: true });
+    },
     winPath: (s, p) => displayPathForEnv(resolvePath(s, p), 'windows'),
   };
 
@@ -3078,7 +3092,7 @@ function runSimple(state: TerminalState, trimmed: string, env: TerminalEnv): Com
     // The commands they start are other processes: only the files they change come back.
     return { lines: result.lines, newState: { ...newState, root: runner.state().root, git: runner.state().git }, status: result.status };
   }
-  if (cmd === 'rmdir' && env !== 'windows') return cmdRmdir(newState, args);
+  if (cmd === 'rmdir' && env !== 'windows') return cmdRmdir(newState, args, env);
   if (cmd === 'find' && env === 'windows') {
     // In PowerShell, find is Windows' find.exe, a text search: a Linux-style call fails, exit 2.
     // Captured on a French Windows: `find . -name "*.md"` takes *.md for a file to search

@@ -194,6 +194,7 @@ export const CAREER_PATHS_EN: Record<string, CareerPathText> = {
       'A penetration tester gets into a system with the written consent of its owner, finds the flaws before the criminals do, then explains how to close them. It all happens in the terminal: searching, finding what is hidden, spotting a permission that is too wide or a forgotten secret. Here, everything takes place on fictional servers, and every flaw you find must also be fixed.',
     why: [
       'See hidden files, the first reflex of any reconnaissance.',
+      'Find in one command what is lying around: a .env, a key, a backup.',
       'Search files and logs for a clue.',
       'A permission that is too wide is the classic way in, and sudo is the key to the safe.',
       'See what is running, and under which account.',

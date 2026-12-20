@@ -25,6 +25,12 @@ export interface WindowsCmdDeps {
   readFile: (state: TerminalState, path: string) => { content: string } | { error: 'missing' | 'directory' };
   /** Writes (or appends to) a file; `errors` explains a refusal. */
   writeFile: (state: TerminalState, path: string, content: string, append: boolean, cmdlet?: string) => { root: DirectoryNode; errors: OutputLine[] };
+  /**
+   * A -Path with PowerShell wildcards (`*.pdf`, `photo-?.jpg`), expanded
+   * against the files: the matches, none when nothing matches. A path without
+   * wildcard comes back as it is.
+   */
+  expandPath: (state: TerminalState, path: string) => string[];
   /** Absolute Windows form of a path, as PowerShell messages show it (`C:\Users\user\documents\x.txt`). */
   winPath: (state: TerminalState, path: string) => string;
 }
@@ -123,8 +129,20 @@ function psPath(args: string[]): string | undefined {
 }
 
 /** `Copy-Item a b`, `-Path a -Destination b` in any order, or `a.txt, b.txt docs` → the sources, then the destination. */
-function psSourceAndDestination({ values }: PsArgs): string[] {
-  return [...psList(values.Path ?? values.LiteralPath), ...(values.Destination !== undefined ? [values.Destination] : [])];
+function psSourceAndDestination(sources: string[], { values }: PsArgs): string[] {
+  return [...sources, ...(values.Destination !== undefined ? [values.Destination] : [])];
+}
+
+/**
+ * The -Path items with their wildcards expanded (-LiteralPath keeps them as
+ * typed). `Move-Item *.pdf factures` moves every PDF; a wildcard that matches
+ * nothing ('none') moves nothing, without a message, like PowerShell 7.
+ */
+function psPaths({ values }: PsArgs, state: TerminalState, deps: WindowsCmdDeps): string[] | 'none' {
+  if (values.Path === undefined) return psList(values.LiteralPath);
+  const typed = psList(values.Path);
+  const found = typed.flatMap((p) => deps.expandPath(state, p));
+  return typed.length > 0 && found.length === 0 ? 'none' : found;
 }
 
 /**
@@ -290,29 +308,41 @@ export function handleWindows(
         return i >= 0 ? args[i + 1] : undefined;
       };
       const isDir = valueOf(['-itemtype', '-type'])?.toLowerCase() === 'directory';
-      const positional = args.find((a, i) => !a.startsWith('-') && !(i > 0 && NAMED.includes(args[i - 1].toLowerCase())));
-      const path = valueOf(['-path']) ?? positional;
+      const named = args.findIndex((a) => a.toLowerCase() === '-path');
+      const at = named >= 0 ? named + 1 : args.findIndex((a, i) => !a.startsWith('-') && !(i > 0 && NAMED.includes(args[i - 1].toLowerCase())));
+      // `New-Item a, b` (or `a,b`) is a list of paths: one item each, like PowerShell 7.
+      const words = at >= 0 && at < args.length ? [args[at]] : [];
+      for (let j = at + 1; words.length && j < args.length && (words[words.length - 1].endsWith(',') || args[j].startsWith(',')); j++) words.push(args[j]);
+      const paths = words.join(' ').split(',').map((w) => w.trim()).filter(Boolean);
       const leaf = valueOf(['-name']);
-      const name = path && leaf ? `${path}/${leaf}` : leaf ?? path;
-      if (!name) return { lines: [{ text: 'New-Item: -Name ou chemin requis', type: 'error' }], newState };
+      const names = paths.length ? paths.map((p) => (leaf ? `${p}/${leaf}` : p)) : leaf ? [leaf] : [];
+      if (!names.length) return { lines: [{ text: 'New-Item: -Name ou chemin requis', type: 'error' }], newState };
       // -Force accepts a folder that is already there and replaces a file with an empty one.
       const force = args.some((a) => FORCE_PARAM.test(a));
-      if (isDir) {
-        const { lines, newRoot } = deps.cmdMkdir(newState, force ? ['-p', name] : [name]);
-        if (newRoot) newState = { ...newState, root: newRoot };
-        return { lines: psErrors('New-Item', lines, newState, env, deps), newState };
+      const lines: OutputLine[] = [];
+      for (const name of names) {
+        if (isDir) {
+          const made = deps.cmdMkdir(newState, force ? ['-p', name] : [name]);
+          if (made.newRoot) newState = { ...newState, root: made.newRoot };
+          lines.push(...psErrors('New-Item', made.lines, newState, env, deps));
+          continue;
+        }
+        if (env === 'windows' && force && 'content' in deps.readFile(newState, name)) {
+          const { root: newRoot, errors } = deps.writeFile(newState, name, '', false, 'New-Item');
+          newState = { ...newState, root: newRoot };
+          lines.push(...errors);
+          continue;
+        }
+        // Unlike touch, New-Item refuses a file that is already there.
+        if (env === 'windows' && 'content' in deps.readFile(newState, name)) {
+          lines.push({ text: `New-Item: The file '${deps.winPath(newState, name)}' already exists.`, type: 'error' });
+          continue;
+        }
+        const touched = deps.cmdTouch(newState, [name]);
+        if (touched.newRoot) newState = { ...newState, root: touched.newRoot };
+        lines.push(...psErrors('New-Item', touched.lines, newState, env, deps));
       }
-      if (env === 'windows' && force && 'content' in deps.readFile(newState, name)) {
-        const { root: newRoot, errors } = deps.writeFile(newState, name, '', false, 'New-Item');
-        return { lines: errors, newState: { ...newState, root: newRoot } };
-      }
-      // Unlike touch, New-Item refuses a file that is already there.
-      if (env === 'windows' && 'content' in deps.readFile(newState, name)) {
-        return { lines: [{ text: `New-Item: The file '${deps.winPath(newState, name)}' already exists.`, type: 'error' }], newState };
-      }
-      const { lines, newRoot } = deps.cmdTouch(newState, [name]);
-      if (newRoot) newState = { ...newState, root: newRoot };
-      return { lines: psErrors('New-Item', lines, newState, env, deps), newState };
+      return { lines, newState };
     }
 
     // ── cp equivalents ────────────────────────────────────────────────────────
@@ -323,7 +353,9 @@ export function handleWindows(
       if (!('switches' in parsed)) return { lines: [parsed], newState };
       const skipped = psNotSimulated(COPY_ITEM, parsed, ['Container', 'Filter', 'Include', 'Exclude', 'PassThru', 'Credential', 'WhatIf', 'Confirm', 'FromSession', 'ToSession']);
       if (skipped) return { lines: skipped, newState };
-      const cpArgs = psSourceAndDestination(parsed);
+      const cpSources = psPaths(parsed, newState, deps);
+      if (cpSources === 'none') return { lines: [], newState };
+      const cpArgs = psSourceAndDestination(cpSources, parsed);
       // -Recurse copies a folder with its content, like `cp -r`. Without it,
       // Copy-Item still copies the folder, empty.
       const [source, destination] = cpArgs;
@@ -347,7 +379,9 @@ export function handleWindows(
       if (!('switches' in parsed)) return { lines: [parsed], newState };
       const skipped = psNotSimulated(MOVE_ITEM, parsed, ['Filter', 'Include', 'Exclude', 'PassThru', 'Credential', 'WhatIf', 'Confirm']);
       if (skipped) return { lines: skipped, newState };
-      const mvArgs = psSourceAndDestination(parsed);
+      const mvSources = psPaths(parsed, newState, deps);
+      if (mvSources === 'none') return { lines: [], newState };
+      const mvArgs = psSourceAndDestination(mvSources, parsed);
       const [source, destination] = mvArgs;
       if (env === 'windows' && mvArgs.length === 2 && source !== undefined && destination !== undefined) {
         const read = (p: string) => deps.readFile(newState, p);
@@ -377,7 +411,8 @@ export function handleWindows(
       if (!('switches' in parsed)) return { lines: [parsed], newState };
       const skipped = psNotSimulated(REMOVE_ITEM, parsed, ['Filter', 'Include', 'Exclude', 'Credential', 'WhatIf', 'Confirm', 'Stream']);
       if (skipped) return { lines: skipped, newState };
-      const rmArgs = psList(parsed.values.Path ?? parsed.values.LiteralPath);
+      const rmArgs = psPaths(parsed, newState, deps);
+      if (rmArgs === 'none') return { lines: [], newState };
       // -Recurse removes a folder with its content, like `rm -r`. An empty
       // folder goes without it; for one with content, PowerShell asks first.
       const recurse = parsed.switches.has('Recurse');
@@ -459,8 +494,10 @@ export function handleWindows(
 
     // ── mkdir alias ───────────────────────────────────────────────────────────
     case 'md': {
-      // mkdir is New-Item in a function: -Force accepts a folder that is already there.
-      const { lines, newRoot } = deps.cmdMkdir(newState, args.map((a) => (FORCE_PARAM.test(a) ? '-p' : a)));
+      // mkdir is New-Item in a function: -Force accepts a folder that is already there,
+      // and `mkdir a, b` makes both folders.
+      const dirs = args.flatMap((a) => (FORCE_PARAM.test(a) ? ['-p'] : a.split(',').map((w) => w.trim()).filter(Boolean)));
+      const { lines, newRoot } = deps.cmdMkdir(newState, dirs);
       if (newRoot) newState = { ...newState, root: newRoot };
       return { lines: psErrors('New-Item', lines, newState, env, deps), newState };
     }

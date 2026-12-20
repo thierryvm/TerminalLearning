@@ -761,6 +761,12 @@ Thierry opened the Git module and found it thin. Rightly so, but not for the exp
 
 So the work was writing more than coding. Three lessons, each replayed in the terminal and compared with a real Git. The exercises expect wrong turns: a learner who commits instead of undoing learns `git reset --soft HEAD~1` instead of being stuck.
 
+### The mission with no manual (20 December 2026)
+
+Until now, every exercise gave its command. Handy for learning, misleading for progress: you copy, you do not search. The Files module now ends with a mission, a messy folder to tidy up, with a goal and a lead at each step, never the command.
+
+A test had to change its mind. It required every command of the solution to be written in the exercise. For a mission, it checks the opposite: the command is not there, and each program it uses was shown in an earlier lesson.
+
 ---
 
 ## Open epilogue

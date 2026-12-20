@@ -2,8 +2,8 @@
 /**
  * Guard: anti-drift du compteur de leçons dans la doc markdown d'ÉTAT PRÉSENT.
  *
- * Contexte : le curriculum est passé à 69 leçons (trois leçons Git ajoutées
- * le 20 décembre 2026 : annuler, mettre de côté, lire l'historique), mais un compteur obsolète peut persister
+ * Contexte : le curriculum est passé à 72 leçons (trois leçons Fichiers ajoutées
+ * le 20 décembre 2026 : organiser ses dossiers, find, mission de rangement), mais un compteur obsolète peut persister
  * dans plusieurs docs. Le garde-fou `seo.test.ts` ne couvre que le HTML/SEO
  * public (numberOfLessons dérivé), pas la doc markdown.
  * Ce test étend la couverture aux fichiers de doc qui affirment un état présent.
@@ -32,17 +32,17 @@ const PRESENT_STATE_DOCS = [
 ];
 
 // Détecte un compteur de leçons obsolète "65 lessons" / "65 leçon(s)".
-const STALE_LESSON_COUNT = /66[\s-]*(le[çc]on|lesson)/i;
+const STALE_LESSON_COUNT = /69[\s-]*(le[çc]on|lesson)/i;
 
 describe('doc lesson count — anti-drift guard', () => {
-  it('le curriculum compte bien 69 leçons (ancrage source de vérité)', () => {
+  it('le curriculum compte bien 72 leçons (ancrage source de vérité)', () => {
     // Si cette assertion casse, le curriculum a changé de taille : mettre à
     // jour la doc d'état présent ET le pattern de ce test ensemble.
-    expect(getTotalLessons()).toBe(69);
+    expect(getTotalLessons()).toBe(72);
   });
 
   it.each(PRESENT_STATE_DOCS)(
-    '%s ne contient aucun compteur "66 leçons/lessons" obsolète',
+    '%s ne contient aucun compteur "69 leçons/lessons" obsolète',
     (relPath) => {
       const content = readFileSync(resolve(ROOT, relPath), 'utf-8');
       const match = content.match(STALE_LESSON_COUNT);

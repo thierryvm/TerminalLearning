@@ -54,6 +54,9 @@ const SITEMAP_URLS = [
   { path: '/app/learn/fichiers/cp',    changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/fichiers/mv',    changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/fichiers/rm',    changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/fichiers/arborescence', changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/fichiers/find', changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/fichiers/mission-fichiers', changefreq: 'monthly', priority: '0.8' },
 
   // Module: Lecture de fichiers
   { path: '/app/learn/lecture/cat',      changefreq: 'monthly', priority: '0.8' },
