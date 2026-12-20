@@ -5,6 +5,18 @@
 
 ---
 
+## 🏴 20 December 2026 — An Ethical hacking path
+
+*Career paths · 8th path · no migration*
+
+**The challenge:** learners wanted to learn security by attacking, as on challenge platforms (CTF). The Cybersecurity path stayed defensive, and the rule of 1 October forbids simulating attack tools.
+
+**The decision:** an 8th path, "Ethical hacking (penetration testing)", in the spirit of "attack to defend better". The charter comes before the first command: written authorisation, scope, and the Belgian framework in force since 15 February 2023. It builds on 8 existing modules (16 lessons to know) and a framework of 9 competencies, including those waiting for the future Offensive security module. Attack tools stay on legal labs (Root-Me, TryHackMe, PortSwigger). The exams will follow, with a principle we have seen nowhere else: a flag only counts if the flaw is fixed too.
+
+**The impact:** 8 path pages instead of 7, in French and English, prerendered. 4,335 tests green.
+
+---
+
 ## 🧭 20 December 2026 — The level 1 exam of the paths
 
 *Career paths · level 1 Foundations · migration 045*

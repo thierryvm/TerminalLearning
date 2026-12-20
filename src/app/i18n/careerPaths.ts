@@ -43,7 +43,7 @@ const fr = {
   seo: {
     indexTitle: 'Parcours par métier — Terminal Learning | Apprendre le terminal pour ton métier',
     indexDescription:
-      'Développeur, admin système, data, cybersécurité, support informatique, créatifs, enseignants : le chemin à suivre dans les modules du terminal pour ton métier, avec des liens directs vers les leçons. Gratuit, Linux, macOS et Windows.',
+      'Développeur, admin système, data, cybersécurité, hacking éthique, support informatique, créatifs, enseignants : le chemin à suivre dans les modules du terminal pour ton métier, avec des liens directs vers les leçons. Gratuit, Linux, macOS et Windows.',
     pathTitle: (title: string) => `Parcours ${title} — apprendre le terminal | Terminal Learning`,
     pathDescription: (audience: string) =>
       `${audience} Les modules du terminal à suivre dans l'ordre, les leçons clés en lien direct et des ressources gratuites pour la suite. Gratuit, sans compte, Linux, macOS et Windows.`,
@@ -87,7 +87,7 @@ const en: PathsCopy = {
   seo: {
     indexTitle: 'Career paths — Terminal Learning | Learn the terminal for your job',
     indexDescription:
-      'Developer, sysadmin, data, cybersecurity, IT support, creatives, teachers: the route to follow through the terminal modules for your job, with direct links to the lessons. Free, Linux, macOS and Windows.',
+      'Developer, sysadmin, data, cybersecurity, ethical hacking, IT support, creatives, teachers: the route to follow through the terminal modules for your job, with direct links to the lessons. Free, Linux, macOS and Windows.',
     pathTitle: (title: string) => `${title} path — learn the terminal | Terminal Learning`,
     pathDescription: (audience: string) =>
       `${audience} The terminal modules to take in order, the key lessons one click away and free resources for what comes next. Free, no account needed, Linux, macOS and Windows.`,
@@ -105,6 +105,7 @@ export interface CareerPathText {
   why: string[];
   upcoming: string[];
   mission: { title: string; pitch: string };
+  charter?: { title: string; points: string[] };
 }
 
 export const CAREER_PATHS_EN: Record<string, CareerPathText> = {
@@ -186,6 +187,40 @@ export const CAREER_PATHS_EN: Record<string, CareerPathText> = {
       pitch: 'Spot suspicious login attempts in a fictional log.',
     },
   },
+  'hacking-ethique': {
+    title: 'Ethical hacking (penetration testing)',
+    audience: 'You want to learn how to attack a system so you can defend it better.',
+    intro:
+      'A penetration tester gets into a system with the written consent of its owner, finds the flaws before the criminals do, then explains how to close them. It all happens in the terminal: searching, finding what is hidden, spotting a permission that is too wide or a forgotten secret. Here, everything takes place on fictional servers, and every flaw you find must also be fixed.',
+    why: [
+      'See hidden files, the first reflex of any reconnaissance.',
+      'Search files and logs for a clue.',
+      'A permission that is too wide is the classic way in, and sudo is the key to the safe.',
+      'See what is running, and under which account.',
+      'Sort a large amount of data and keep your loot in a file.',
+      'Secrets left in a .env file and scheduled tasks that are poorly protected.',
+      'Understand SSH keys and query a web server.',
+      'Find a password forgotten in the history of a repository.',
+    ],
+    upcoming: [
+      'Offensive security module: 8 lessons, from the charter to the report',
+      'Reconnaissance exam: 8 flags to capture, then 3 flaws to fix',
+      'Privilege escalation and report exam, then the certificate',
+    ],
+    mission: {
+      title: 'The small business server',
+      pitch: "With the client's written authorisation, capture the flags on their server, fix every flaw, then write the report.",
+    },
+    charter: {
+      title: 'The charter, before the first command',
+      points: [
+        'Getting into a system without its owner’s permission is a criminal offence, in Belgium as in France, even "just to look".',
+        'A test is always done with written authorisation and within the agreed scope, no more, no less.',
+        'In Belgium, since 15 February 2023, someone who finds a flaw in good faith is protected if they stay proportionate, report it in writing as soon as possible to the Centre for Cybersecurity Belgium and to the organisation, and do not publish it without their agreement.',
+        'Here, everything takes place on fictional servers, in the simulator. To practise on real machines, use the platforms built for that (see "What next").',
+      ],
+    },
+  },
   'support-informatique': {
     title: 'IT support',
     audience: 'You troubleshoot computers and help users day to day.',
@@ -254,6 +289,9 @@ export const RESOURCES_EN: Record<string, { label?: string; note: string }> = {
   'https://www.freecodecamp.org/learn/responsive-web-design-v9/': { note: 'Free certifications, starting with the web.' },
   'https://datascienceatthecommandline.com/': { note: 'The reference book, free to read online.' },
   'https://picoctf.org/resources.html': { note: 'Challenges from Carnegie Mellon University, designed for students.' },
+  'https://www.root-me.org/': { note: 'Hundreds of challenges sorted by topic, free, in French and English.' },
+  'https://tryhackme.com/': { note: 'Guided rooms and career paths, with real machines to attack.' },
+  'https://portswigger.net/web-security': { note: 'The free reference for website vulnerabilities, with labs.' },
   'https://ffmpeg.org/ffmpeg.html': {
     label: 'FFmpeg documentation',
     note: 'The reference tool for converting audio and video from the command line.',
@@ -272,6 +310,7 @@ export function localizeCareerPath(path: CareerPath, locale: Locale): CareerPath
     steps: path.steps.map((step, i) => ({ ...step, why: t.why[i] ?? step.why })),
     upcoming: path.upcoming.map((title, i) => t.upcoming[i] ?? title),
     mission: t.mission,
+    ...(path.charter ? { charter: t.charter ?? path.charter } : {}),
     next: path.next.map((res) => ({ ...res, ...RESOURCES_EN[res.url] })),
   };
 }

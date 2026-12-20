@@ -114,7 +114,7 @@ describe('career paths: the translation is faithful', () => {
   });
 
   it('paths: no French left, names and numbers kept, imposed terms used', () => {
-    expect(auditPairs(careerPairs(), { sameInBoth: ['Data Science at the Command Line'] })).toEqual([]);
+    expect(auditPairs(careerPairs(), { sameInBoth: ['Data Science at the Command Line', 'PortSwigger Web Security Academy'] })).toEqual([]);
   });
 
   it('module and lesson titles: commands untouched, imposed terms used', () => {
