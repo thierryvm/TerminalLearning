@@ -49,8 +49,8 @@ export const FOUNDATIONS_HELP: Record<string, TaskHelp> = {
   erreurs: {
     review: ['lecture/grep', 'lecture/wc', 'redirection/pipes', 'redirection/redirection-sortie'],
     hint: {
-      fr: 'Deux étapes enchaînées : garder seulement les lignes qui contiennent ERREUR, puis compter ces lignes. Envoie ensuite ce nombre dans le fichier au lieu de l’afficher à l’écran.',
-      en: 'Two chained steps: keep only the lines that contain ERREUR, then count those lines. Then send that number into the file instead of showing it on screen.',
+      fr: 'Deux idées : ne garder que les lignes qui contiennent ERREUR, puis savoir combien il y en a. Le fichier ne doit contenir que ce nombre, pas un tableau de résumé : vérifie à l’écran ce que tu obtiens avant de l’envoyer dans le fichier.',
+      en: 'Two ideas: keep only the lines that contain ERREUR, then find out how many there are. The file must hold only that number, not a summary table: check on screen what you get before sending it into the file.',
     },
   },
   debut: {

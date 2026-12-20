@@ -47,7 +47,7 @@ export function ExamTaskHelp({ taskId, level, locale }: Props) {
               href={l.to}
               target="_blank"
               rel="noopener"
-              className="text-emerald-400 underline underline-offset-2 hover:text-emerald-300 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+              className="inline-block py-1 text-emerald-400 underline underline-offset-2 hover:text-emerald-300 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
             >
               {l.label}
               <span className="sr-only">{` (${t.help.newTab})`}</span>

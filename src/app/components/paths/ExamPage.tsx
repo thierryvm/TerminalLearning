@@ -113,6 +113,9 @@ function FoundationsExam() {
     return () => timers.forEach((id) => window.clearTimeout(id));
   }, []);
   const help = helpLevel(failures, minutes);
+  // Tasks met at the last hand-in keep their help hidden while the learner types on.
+  const [lastMet, setLastMet] = useState<{ key: string; met: string[] }>({ key: terminalKey, met: [] });
+  const metBefore = lastMet.key === terminalKey ? lastMet.met : [];
 
   const grade = result?.key === terminalKey ? result.grade : null;
   const status = verification.key === terminalKey ? verification.status : 'idle';
@@ -140,6 +143,7 @@ function FoundationsExam() {
     }
     const g = gradeFoundations(state, scenario);
     setResult({ key: terminalKey, grade: g });
+    setLastMet({ key: terminalKey, met: g.met });
     if (!g.passed) setFailures((n) => n + 1);
     if (!g.passed || !authSession?.access_token || !user) return;
     const key = terminalKey;
@@ -208,7 +212,9 @@ function FoundationsExam() {
                 {t.tasksTitle}
               </h2>
               <p className="text-xs text-[var(--github-text-secondary)] mb-3 break-words">{t.siteIs(scenario.site)}</p>
-              <p role="status" className="text-xs text-amber-300 empty:hidden mb-3">{help > 0 ? t.help.unlocked : ''}</p>
+              <p role="status" className={`text-xs text-amber-300 ${help > 0 ? 'mb-3' : ''}`}>
+                {help > 0 ? t.help.unlocked : ''}
+              </p>
               <ol className="space-y-2.5">
                 {FOUNDATIONS_TASKS.map((task, i) => {
                   const met = grade?.met.includes(task.id);
@@ -226,7 +232,7 @@ function FoundationsExam() {
                       <div className="min-w-0 break-words">
                         {task.text[locale](scenario)}
                         {grade && <span className="sr-only">{` (${met ? t.taskMet : t.taskMissed})`}</span>}
-                        {!met && <ExamTaskHelp taskId={task.id} level={help} locale={locale} />}
+                        {!met && !metBefore.includes(task.id) && <ExamTaskHelp taskId={task.id} level={help} locale={locale} />}
                       </div>
                     </li>
                   );
