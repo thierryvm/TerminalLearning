@@ -65,6 +65,7 @@ function isAcceptable(href: string): boolean {
 describe('Narrative markdown internal links', () => {
   const NARRATIVE_FILES = [
     resolve(ROOT, 'CHANGELOG.md'),
+    resolve(ROOT, 'CHANGELOG.en.md'),
     resolve(ROOT, 'STORY.md'),
     resolve(ROOT, 'STORY.en.md'),
   ];
