@@ -1,5 +1,6 @@
 import { curriculum, type Module } from '../data/curriculum';
 import type { CsvLabels } from '@/lib/teacher/classProgress';
+import type { EvaluationLevel } from '@/lib/teacher/evaluations';
 import { lessonTitle, moduleTitle } from './curriculum';
 import type { Locale } from './locale';
 
@@ -103,6 +104,24 @@ export interface TeacherCopy {
     closedNote: string;
     closeNote: string;
   };
+  evaluation: {
+    column: string;
+    none: string;
+    levels: Record<EvaluationLevel, string>;
+    legend: (name: string) => string;
+    commentLabel: string;
+    commentHint: (max: number) => string;
+    evaluate: string;
+    edit: string;
+    editAria: (name: string) => string;
+    save: string;
+    clear: string;
+    cancel: string;
+    updated: (date: string) => string;
+    failed: string;
+    loadFailed: string;
+    closedNote: string;
+  };
   csv: CsvLabels;
 }
 
@@ -204,6 +223,24 @@ export const TEACHER_COPY: Record<Locale, TeacherCopy> = {
       closedNote: 'Classe fermée : personne ne peut plus la rejoindre. Tu gardes l’accès au suivi et à l’export.',
       closeNote:
         'Fermer la classe en fin d’année : plus personne ne peut la rejoindre, le suivi reste consultable.',
+    },
+    evaluation: {
+      column: 'Évaluation',
+      none: 'Pas encore évalué',
+      levels: { acquired: 'Acquis', in_progress: 'En cours', not_acquired: 'Non acquis' },
+      legend: (name) => `Niveau de ${name}`,
+      commentLabel: 'Commentaire (facultatif, visible par l’élève)',
+      commentHint: (max) => `${max} caractères au plus.`,
+      evaluate: 'Évaluer',
+      edit: 'Modifier',
+      editAria: (name) => `Évaluer ${name}`,
+      save: 'Enregistrer',
+      clear: 'Effacer',
+      cancel: 'Annuler',
+      updated: (date) => `le ${date}`,
+      failed: 'L’évaluation n’a pas pu être enregistrée. Réessaie.',
+      loadFailed: 'Les évaluations n’ont pas pu être chargées : recharge la page avant d’en modifier une.',
+      closedNote: 'Classe fermée : évaluation figée.',
     },
     csv: {
       student: 'Élève',
@@ -316,6 +353,24 @@ export const TEACHER_COPY: Record<Locale, TeacherCopy> = {
       closedNote: 'Closed class: nobody can join it any more. You keep access to tracking and the export.',
       closeNote:
         'Close the class at the end of the year: nobody can join it any more, tracking remains available.',
+    },
+    evaluation: {
+      column: 'Assessment',
+      none: 'Not assessed yet',
+      levels: { acquired: 'Achieved', in_progress: 'In progress', not_acquired: 'Not achieved' },
+      legend: (name) => `Level of ${name}`,
+      commentLabel: 'Comment (optional, visible to the student)',
+      commentHint: (max) => `${max} characters at most.`,
+      evaluate: 'Assess',
+      edit: 'Edit',
+      editAria: (name) => `Assess ${name}`,
+      save: 'Save',
+      clear: 'Clear',
+      cancel: 'Cancel',
+      updated: (date) => `on ${date}`,
+      failed: 'The assessment could not be saved. Please try again.',
+      loadFailed: 'The assessments could not be loaded: reload the page before changing one.',
+      closedNote: 'Closed class: assessment is frozen.',
     },
     csv: {
       student: 'Student',
