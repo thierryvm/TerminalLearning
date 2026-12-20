@@ -2,7 +2,7 @@ import {
   validateOrientation, validatePwd, validateLs, validateLsLa, validateCommandAnatomy, validateCd,
   validateMkdir, validateTouch, validateCp, validateMv, validateRm,
   validateCat, validateHeadTail, validateGrep, validateWc,
-  validateComprendrePermissions, validateChmod, validateChown, validateSudo, validateSecurityPermissions,
+  validateComprendrePermissions, validateChmod, validateChown, validateSudo, validateSuidAudit, validateSecurityPermissions,
   validatePs, validateTop, validateBackground,
   validateRedirectionSortie, validatePipes, validateStderr, validateTee,
   validateEnvVars, validatePathVariable, validateShellConfig, validateDotenv, validateScripts, validateCron,
@@ -13,13 +13,13 @@ import {
   validateAiHelpClaudeCli, validateAiHelpCareers, validateAiHelpSenior, validateAiHelpWorkflow,
 } from './validators';
 import {
-  gitRepoEmpty, gitRepoWithChange, gitRepoWithCommit, gitRepoWithBranch, gitRepoWithConflict, gitRepoBehindRemote, gitRepoPushed, gitRepoWithWorkflow, powershellProfile, sshDirectoryOpenKey, rootOwnedReport, messyDownloads,
+  gitRepoEmpty, gitRepoWithChange, gitRepoWithCommit, gitRepoWithBranch, gitRepoWithConflict, gitRepoBehindRemote, gitRepoPushed, gitRepoWithWorkflow, powershellProfile, sshDirectoryOpenKey, rootOwnedReport, messyDownloads, suidAudit,
   type LessonSetup,
 } from './lessonSetup';
 import type { FSNode, OutputLine, TerminalState } from './commands/types';
 import { nodeAt } from './commands/gitTree';
 import {
-  branchContains, hasConflictMarkers, homeDirExists, homeFileContent, homeFileMode, homeFileOwner, inHomeDir, onServer, printed, printedError, pushed, repoFile, repoInHomeDir, stepAccepts,
+  branchContains, hasConflictMarkers, homeDirExists, homeFileContent, homeFileMode, homeFileOwner, inHomeDir, onServer, printed, printedError, pushed, repoFile, repoInHomeDir, stepAccepts, systemFile,
 } from './exerciseSteps';
 import { processRunning } from './commands/processes';
 /** chown: who owns ~/documents/rapport.txt (undefined once the file is gone). */
@@ -37,6 +37,28 @@ const sshKeyClosed = (state: TerminalState): boolean => /^-r[w-]-------$/.test(h
 /** security-permissions on Windows: the ACL of the private key was read (and the key is still there). */
 const sshKeyAclRead = (ctx: ExerciseCheckContext): boolean =>
   stepAccepts(validateSecurityPermissions, ctx) && homeFileMode(ctx.state, '.ssh', 'id_ed25519') !== undefined;
+
+/** suid-sgid-sticky: the home-made tool an administrator made setuid root by mistake. */
+const BACKUP_TOOL = ['usr', 'local', 'bin', 'sauvegarde'];
+const BACKUP_TOOL_GONE = '`/usr/local/bin/sauvegarde` n\'existe plus : supprimer l\'outil n\'est pas la correction demandée. Cliquez sur « Réinitialiser » pour retrouver le système de départ.';
+/** The setuid programs the system needs: removing their bit breaks them. */
+const SYSTEM_SUID = ['passwd', 'su', 'sudo', 'mount', 'umount'];
+const hasSuid = (node: { permissions: string } | undefined): boolean => node !== undefined && /^...[sS]/.test(node.permissions);
+const AUDIT_WHERE = 'Pour cet audit, lancez la recherche sur tout `/usr` : `find /usr -perm -4000`.';
+/** What stops the audit whatever the learner types next: the tool is gone, no longer root's, or a system program lost its bit. */
+function auditBroken(state: TerminalState): string | undefined {
+  const tool = systemFile(state, ...BACKUP_TOOL);
+  if (!tool) return BACKUP_TOOL_GONE;
+  if (tool.owner !== 'root') return `\`/usr/local/bin/sauvegarde\` appartient maintenant à \`${tool.owner}\` : rendez-le à root avec \`sudo chown root /usr/local/bin/sauvegarde\`. La correction attendue ne touche que son bit SUID.`;
+  const lost = SYSTEM_SUID.find((name) => !hasSuid(systemFile(state, 'usr', 'bin', name)));
+  if (lost) return `\`/usr/bin/${lost}\` a besoin de son bit SUID pour fonctionner : rendez-le-lui avec \`sudo chmod u+s /usr/bin/${lost}\`.`;
+  return undefined;
+}
+/** The tool is still there, still root's, and no longer setuid. */
+const backupToolFixed = (state: TerminalState): boolean => {
+  const tool = systemFile(state, ...BACKUP_TOOL);
+  return tool !== undefined && tool.owner === 'root' && !hasSuid(tool);
+};
 
 /** arborescence: the learner's ~/documents is gone (moved or deleted), so the copy cannot be checked. */
 const DOCUMENTS_GONE = 'Le dossier `documents` n\'est plus à sa place (déplacé ou supprimé). Cliquez sur « Réinitialiser » pour retrouver le dossier de départ.';
@@ -1520,6 +1542,36 @@ export const curriculum: Module[] = [
               'La configuration de sudo se trouve dans `/etc/sudoers` (éditable avec `visudo`). Elle définit qui peut exécuter quoi avec sudo. Sur Ubuntu, les membres du groupe `sudo` ont accès complet.',
           },
           {
+            type: 'code',
+            content: '$ sudo -l\n[sudo] password for user: ****\nMatching Defaults entries for user on terminal-lab:\n    env_reset, mail_badpass,\n    secure_path=/usr/local/sbin\\:/usr/local/bin\\:/usr/sbin\\:/usr/bin\\:/sbin\\:/bin\\:/snap/bin,\n    use_pty\n\nUser user may run the following commands on terminal-lab:\n    (ALL : ALL) ALL',
+            label: 'sudo -l — ce que votre compte a le droit de faire',
+            contentByEnv: {
+              macos: '$ sudo -l\n[sudo] password for user: ****\n# Les « Defaults » affichés diffèrent sur un Mac ; la fin se lit pareil :\nUser user may run the following commands on terminal-lab:\n    (ALL : ALL) ALL',
+              windows: '# Windows n\'a pas de sudo -l. Pour voir ce que votre compte peut faire :\n#   whoami /groups   montre si vous êtes membre de Administrators\n#   whoami /priv     liste les privilèges de votre session',
+            },
+            labelByEnv: {
+              windows: 'Les droits de votre compte (Windows)',
+            },
+          },
+          {
+            type: 'text',
+            content:
+              'Lisez la dernière ligne de `sudo -l` de gauche à droite : `(ALL : ALL)` signifie « en tant que n\'importe quel utilisateur et n\'importe quel groupe », et le dernier `ALL` « n\'importe quelle commande ». Votre compte est donc administrateur complet. Sur un serveur bien réglé, un compte de service n\'a qu\'une ou deux commandes précises, par exemple `(root) /usr/bin/systemctl restart nginx`.',
+            contentByEnv: {
+              windows:
+                'Sous Windows, un compte membre du groupe `Administrators` peut tout faire après la confirmation de l\'UAC. Un compte de service bien réglé n\'a que les privilèges dont il a besoin.',
+            },
+          },
+          {
+            type: 'warning',
+            content:
+              '**Le regard de l\'attaquant.** `sudo -l` est l\'une des premières commandes d\'un testeur d\'intrusion qui vient d\'obtenir un compte. Une ligne comme `(root) NOPASSWD: /usr/bin/find` est une faille : `find` sait lancer d\'autres commandes, donc ce compte peut lancer n\'importe quoi en root, sans mot de passe. Côté défense, on n\'autorise en `sudo` que des commandes qui ne savent ni ouvrir un shell, ni lancer un autre programme, ni écrire un fichier choisi par l\'utilisateur.',
+            contentByEnv: {
+              windows:
+                '**Le regard de l\'attaquant.** Sur un compte qu\'il vient d\'obtenir, un testeur d\'intrusion regarde d\'abord `whoami /priv` : certains privilèges, comme `SeImpersonatePrivilege`, suffisent souvent à devenir `SYSTEM`. Côté défense, on ne donne à un compte de service que les privilèges dont il a besoin.',
+            },
+          },
+          {
             type: 'tip',
             content:
               'Principe de sécurité fondamental : **Moindre privilège**. N\'accordez que les droits strictement nécessaires. Un processus compromis avec les droits root peut tout détruire, un processus utilisateur est limité à vos fichiers.',
@@ -1536,6 +1588,151 @@ export const curriculum: Module[] = [
           },
           validate: validateSudo,
           successMessage: 'Bien ! Vous comprenez maintenant le principe d\'élévation de privilèges.',
+        },
+      },
+      {
+        id: 'suid-sgid-sticky',
+        title: 'SUID, SGID et sticky bit — Les droits spéciaux',
+        description: 'Repérez les programmes qui tournent avec les droits de root',
+        blocks: [
+          {
+            type: 'text',
+            content:
+              'En plus de `rwx`, Unix connaît trois **bits spéciaux**. Le plus important pour la sécurité est le **SUID** (set user ID) : un programme SUID s\'exécute avec les droits de son **propriétaire**, et non avec ceux de la personne qui le lance. C\'est ce qui permet à `passwd`, qui appartient à root, de modifier le fichier des mots de passe quand vous changez le vôtre.',
+            contentByEnv: {
+              windows:
+                'Windows n\'a pas de bits spéciaux : un programme tourne toujours avec le compte qui le lance, ou avec celui d\'un service. Le risque équivalent existe pourtant : un **service** lancé par `SYSTEM` dont le fichier `.exe` est modifiable par les utilisateurs. Celui qui remplace ce fichier fait exécuter son propre programme par `SYSTEM`. On le repère en lisant les droits du fichier avec `icacls`.',
+            },
+          },
+          {
+            type: 'code',
+            content: '$ ls -l /usr/bin/passwd\n-rwsr-xr-x 1 root root     11 Mar 30 10:00 /usr/bin/passwd\n#  ↑ s à la place du x : passwd tourne avec les droits de root',
+            label: 'Un programme SUID : un s à la place du x',
+            contentByEnv: {
+              macos: '$ ls -l /usr/bin/passwd\n-rwsr-xr-x 1 root wheel     11 Mar 30 10:00 /usr/bin/passwd\n#  ↑ s à la place du x : passwd tourne avec les droits de root',
+              windows: 'PS> icacls documents/notes.txt\ndocuments/notes.txt  NT AUTHORITY\\SYSTEM:(I)(F)\n      BUILTIN\\Administrators:(I)(F)\n      user:(I)(M)\n      BUILTIN\\Users:(I)(RX)\n# (F) contrôle total · (M) modification · (RX) lecture et exécution · (I) hérité',
+            },
+            labelByEnv: {
+              windows: 'Lire les droits d\'un fichier avec icacls',
+            },
+          },
+          {
+            type: 'info',
+            content:
+              'Les trois bits spéciaux :\n• **SUID** (`4000`, `u+s`) : un `s` à la place du `x` du propriétaire. Le programme tourne avec les droits du propriétaire.\n• **SGID** (`2000`, `g+s`) : un `s` à la place du `x` du groupe. Un programme tourne avec les droits du groupe (`chage`, groupe `shadow`) ; dans un dossier, les nouveaux fichiers prennent le groupe du dossier.\n• **Sticky bit** (`1000`, `+t`) : un `t` à la place du dernier `x`. Dans un dossier partagé comme `/tmp`, chacun ne peut supprimer que ses propres fichiers.\nUne majuscule (`S`, `T`) signale le bit spécial sans le droit d\'exécution : c\'est presque toujours une erreur.',
+            contentByEnv: {
+              windows:
+                'Lire une liste `icacls` :\n• `(F)` contrôle total, `(M)` modification, `(RX)` lecture et exécution, `(R)` lecture seule.\n• `(I)` : droit hérité du dossier parent.\n• Un programme exécuté par `SYSTEM` ne doit donner que `(RX)` à `BUILTIN\\Users`. Un `(F)` ou un `(M)` pour `Users` ou `Everyone` permet de le remplacer.',
+            },
+          },
+          {
+            type: 'code',
+            content: '$ ls -ld /tmp\ndrwxrwxrwt 2 root root   4096 Mar 30 10:00 /tmp\n$ touch outil\n$ chmod 4755 outil\n$ ls -l outil\n-rwsr-xr-x 1 user user      0 Mar 30 10:00 outil\n$ chmod u-s outil\n$ ls -l outil\n-rwxr-xr-x 1 user user      0 Mar 30 10:00 outil',
+            label: 'Poser et retirer un bit spécial',
+            contentByEnv: {
+              windows: '# Windows n\'a pas de bits spéciaux : rien à poser ni à retirer.\n# Pour corriger un service vulnérable, un administrateur retire le droit accordé\n# en trop, puis rend aux utilisateurs la lecture et l\'exécution seulement :\n#   icacls outil.exe /remove:g Users     (retire le droit accordé)\n#   icacls outil.exe /grant Users:(RX)   (lecture et exécution)',
+            },
+            labelByEnv: {
+              windows: 'Corriger les droits d\'un programme (Windows)',
+            },
+          },
+          {
+            type: 'text',
+            content:
+              '`find` cherche par droits avec `-perm` : `-perm -4000` garde les fichiers qui ont **tous** les bits demandés (ici le SUID), `-perm /6000` ceux qui en ont **au moins un** (SUID ou SGID), et `-perm 4755` ceux qui ont **exactement** ce mode. `-user root` ne garde que les fichiers de root.',
+            contentByEnv: {
+              windows:
+                'PowerShell lit les mêmes droits avec `Get-Acl documents/notes.txt`. Un audit Windows passe en revue les services (`Get-Service`) et les droits de leurs fichiers ; cette partie n\'est pas simulée dans ce terminal d\'entraînement.',
+            },
+          },
+          {
+            type: 'warning',
+            content:
+              '**Le regard de l\'attaquant.** Sur un serveur, un programme SUID root inhabituel est une porte d\'entrée classique : si ce programme sait lancer une commande, lire ou écrire un fichier, il le fait avec les droits de root. Le site GTFOBins recense les programmes détournables de cette façon. C\'est pourquoi un audit commence par `find / -perm -4000 2>/dev/null` : la liste ne doit contenir que les programmes du système (`passwd`, `su`, `sudo`, `mount`…).',
+            contentByEnv: {
+              windows:
+                '**Le regard de l\'attaquant.** Sous Windows, on cherche les services dont le fichier est modifiable par un compte ordinaire. Remplacer ce fichier, c\'est faire exécuter son code par `SYSTEM` au prochain démarrage du service.',
+            },
+          },
+          {
+            type: 'tip',
+            content:
+              '**Réparer.** Retirer le bit (`sudo chmod u-s /usr/local/bin/sauvegarde`) suffit quand le programme n\'en a pas besoin. Ne touchez pas à celui de `passwd` ni de `sudo` : sans lui, plus personne ne pourrait changer son mot de passe ni élever ses droits. Et n\'ajoutez jamais `+s` à un script : Linux ignore le SUID des scripts.',
+            contentByEnv: {
+              windows:
+                '**Réparer.** Seul un compte administrateur modifie les droits d\'un fichier système. La règle : les comptes ordinaires lisent et exécutent `(RX)`, jamais plus.',
+            },
+          },
+        ],
+        exercise: {
+          instruction: 'Auditez ce serveur comme un testeur d\'intrusion : listez les programmes SUID avec `find /usr -perm -4000`, repérez celui qui n\'a rien à faire là, retirez-lui son bit SUID avec `sudo chmod u-s`, puis vérifiez.',
+          instructionByEnv: {
+            windows: 'Lisez les droits d\'un fichier avec `icacls documents/notes.txt`, puis avec `Get-Acl documents/notes.txt`, et repérez ce que le groupe `BUILTIN\\Users` a le droit de faire. Terminez par `whoami`.',
+          },
+          hint: 'Tapez "find /usr -perm -4000", puis "sudo chmod u-s /usr/local/bin/sauvegarde", puis relancez "find /usr -perm -4000"',
+          hintByEnv: {
+            windows: 'Tapez "icacls documents/notes.txt", puis "Get-Acl documents/notes.txt", puis "whoami"',
+          },
+          steps: [
+            {
+              instruction: 'Listez les programmes SUID du système avec `find /usr -perm -4000`.',
+              instructionByEnv: { windows: 'Lisez les droits du fichier avec `icacls documents/notes.txt`.' },
+              hint: 'Tapez : find /usr -perm -4000',
+              hintByEnv: { windows: 'Tapez : icacls documents/notes.txt' },
+              // Observation step: any find that shows the intruder (`find / -perm -4000 2>/dev/null`,
+              // `-perm /4000`, `-perm -u=s`…). Also done once the intruder is fixed.
+              check: (ctx) => {
+                if (ctx.env === 'windows') return stepAccepts(validateSuidAudit, ctx);
+                if (printedError(ctx.lines)) return false;
+                return (stepAccepts(validateSuidAudit, ctx) && /^\/usr\/local\/bin\/sauvegarde$/m.test(printed(ctx.lines))) || backupToolFixed(ctx.state);
+              },
+              warn: ({ command, env, state, lines }) => {
+                if (env === 'windows') return undefined;
+                if (!systemFile(state, ...BACKUP_TOOL)) return BACKUP_TOOL_GONE;
+                if (/^find\b.*-perm\b/.test(command.trim()) && !printedError(lines)) return AUDIT_WHERE;
+                return undefined;
+              },
+            },
+            {
+              instruction: '`passwd`, `su`, `sudo`, `mount` et `umount` sont des programmes du système. `/usr/local/bin/sauvegarde`, un outil maison, n\'a aucune raison de tourner en root : retirez son bit SUID avec `sudo chmod u-s /usr/local/bin/sauvegarde`.',
+              instructionByEnv: { windows: 'Relisez les mêmes droits vus par PowerShell avec `Get-Acl documents/notes.txt`.' },
+              hint: 'Tapez : sudo chmod u-s /usr/local/bin/sauvegarde',
+              hintByEnv: { windows: 'Tapez : Get-Acl documents/notes.txt' },
+              check: (ctx) => (ctx.env === 'windows' ? !printedError(ctx.lines) && /^get-acl\s+documents[\\/]notes\.txt$/i.test(ctx.command.trim()) : backupToolFixed(ctx.state)),
+              warn: ({ command, env, state, lines }) => {
+                if (env === 'windows') return undefined;
+                const broken = auditBroken(state);
+                if (broken) return broken;
+                if (!/\bchmod\b/.test(command)) return undefined;
+                if (/Operation not permitted/.test(printed(lines))) return 'Refusé : le programme appartient à root. Relancez la commande avec `sudo` devant.';
+                if (printedError(lines)) return 'La commande a échoué : vérifiez le mode (`u-s`) et le chemin `/usr/local/bin/sauvegarde`.';
+                return 'Le bit SUID de `/usr/local/bin/sauvegarde` est toujours là : la cible est ce fichier, et le mode `u-s`.';
+              },
+            },
+            {
+              instruction: 'Vérifiez votre correction : relancez `find /usr -perm -4000`. `sauvegarde` ne doit plus apparaître.',
+              instructionByEnv: { windows: 'Les droits de `BUILTIN\\Users` s\'appliquent à votre compte : affichez-le avec `whoami`.' },
+              hint: 'Tapez : find /usr -perm -4000',
+              hintByEnv: { windows: 'Tapez : whoami' },
+              // Observation step: the audit now lists the system programs only.
+              check: (ctx) => {
+                if (ctx.env === 'windows') return /^whoami$/i.test(ctx.command.trim());
+                if (printedError(ctx.lines) || !backupToolFixed(ctx.state)) return false;
+                const shown = printed(ctx.lines);
+                return stepAccepts(validateSuidAudit, ctx) && /^\/usr\/bin\/passwd$/m.test(shown) && !/sauvegarde/.test(shown);
+              },
+              warn: ({ command, env, state, lines }) => {
+                if (env === 'windows') return undefined;
+                const broken = auditBroken(state);
+                if (broken) return broken;
+                if (hasSuid(systemFile(state, ...BACKUP_TOOL))) return 'Le bit SUID est revenu sur `/usr/local/bin/sauvegarde` : retirez-le à nouveau avec `sudo chmod u-s /usr/local/bin/sauvegarde`.';
+                if (/^find\b.*-perm\b/.test(command.trim()) && !printedError(lines)) return AUDIT_WHERE;
+                return undefined;
+              },
+            },
+          ],
+          setup: suidAudit,
+          successMessage: 'Bravo ! Vous avez trouvé la faille comme un attaquant, puis vous l\'avez refermée comme un administrateur.',
         },
       },
       {
@@ -2541,15 +2738,15 @@ export const curriculum: Module[] = [
               windows: 'Usages courants (Windows)',
             },
             contentByEnv: {
-              windows: '# curl est disponible nativement sur Windows 10+\nPS> curl https://api.github.com\n\n# Afficher les headers HTTP\nPS> curl -I https://example.com\n\n# Alternative PowerShell native\nPS> Invoke-WebRequest -Uri https://api.github.com',
+              windows: '# curl.exe est livré avec Windows 10+ (curl.exe marche dans les deux PowerShell)\nPS> curl.exe https://api.github.com\n\n# Afficher les headers HTTP\nPS> curl.exe -I https://example.com\n\n# Alternative PowerShell native\nPS> Invoke-WebRequest -Uri https://api.github.com',
             },
           },
           {
             type: 'info',
             content:
-              '`curl` est disponible nativement sur Linux, macOS et Windows 10+. Sur Windows, `curl` est un alias de `Invoke-WebRequest` en PowerShell — utilisez `curl.exe` pour forcer le vrai curl.',
+              '`curl` est disponible nativement sur Linux, macOS et Windows 10+. Sur Windows PowerShell 5.1, `curl` est un alias de `Invoke-WebRequest` — utilisez `curl.exe` pour forcer le vrai curl.',
             contentByEnv: {
-              windows: 'En PowerShell, `curl` est un alias de `Invoke-WebRequest`. Pour utiliser le vrai curl, tapez `curl.exe`. Les deux fonctionnent pour des requêtes simples.',
+              windows: 'Dans Windows PowerShell 5.1 (celui livré avec Windows), `curl` est un alias de `Invoke-WebRequest`, qui ne connaît pas les options de curl : `curl -I` y échoue. PowerShell 7 a retiré cet alias. Tapez `curl.exe` : c’est le vrai curl dans les deux.',
             },
           },
           {
@@ -3839,7 +4036,7 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '# Outils graphiques pour les conflits\n\n# VS Code intégré (recommandé débutants)\n$ git mergetool\n\n# Voir les 3 versions (base, local, remote)\n$ git diff --conflict=diff3\n\n# Abandonner le merge\n$ git merge --abort\n\n# Prévenir les conflits : merge fréquemment\n$ git pull --rebase origin main  # au lieu de merge\n\n# Stratégie rebase pour historique linéaire\n$ git rebase main',
+            content: '# Outils graphiques pour les conflits\n\n# VS Code intégré (recommandé débutants)\n$ git mergetool\n\n# Réécrire le fichier en conflit avec les 3 versions (base, local, remote)\n$ git checkout --conflict=diff3 index.html\n\n# Abandonner le merge\n$ git merge --abort\n\n# Prévenir les conflits : merge fréquemment\n$ git pull --rebase origin main  # au lieu de merge\n\n# Stratégie rebase pour historique linéaire\n$ git rebase main',
             label: 'Outils et stratégies avancées',
           },
           {

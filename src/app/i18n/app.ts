@@ -152,6 +152,7 @@ const fr = {
   },
   terminal: {
     input: 'Commande terminal',
+    output: 'Sortie du terminal',
     leaveHint: 'Tab complète la commande. Pour quitter le terminal au clavier : Échap puis Tab.',
     keys: 'Touches spéciales du terminal',
     previousCommand: 'commande précédente',
@@ -324,6 +325,7 @@ const en: AppCopy = {
   },
   terminal: {
     input: 'Terminal command',
+    output: 'Terminal output',
     leaveHint: 'Tab completes the command. To leave the terminal with the keyboard: Escape, then Tab.',
     keys: 'Special terminal keys',
     previousCommand: 'previous command',

@@ -8,7 +8,7 @@
  * command that failed never does.
  */
 import type { EnvId, Exercise, ExerciseCheckContext, ExerciseStep } from './curriculum';
-import type { OutputLine, TerminalState } from './commands/types';
+import type { FSNode, OutputLine, TerminalState } from './commands/types';
 import { nodeAt } from './commands/gitTree';
 import { isAncestor } from './commands/gitHistory';
 import { exerciseAccepts, type ValidateFn } from './validators';
@@ -36,6 +36,12 @@ export const homeDirExists = (state: TerminalState, ...segments: string[]): bool
 export const homeFileMode = (state: TerminalState, ...segments: string[]): string | undefined => {
   const node = nodeAt(state.root, ['home', 'user', ...segments]);
   return node?.type === 'file' ? node.permissions : undefined;
+};
+
+/** The file at the absolute path `/<segments>` (a system file, outside the home). */
+export const systemFile = (state: TerminalState, ...segments: string[]): FSNode | undefined => {
+  const node = nodeAt(state.root, segments);
+  return node?.type === 'file' ? node : undefined;
 };
 
 /** The text of the file `~/<segments>`, or undefined without such a file. */

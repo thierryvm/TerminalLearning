@@ -155,7 +155,7 @@ function ProfilePageContent() {
   };
 
   return (
-    <main className="flex-1 px-6 py-8 max-w-4xl mx-auto w-full">
+    <div className="flex-1 px-6 py-8 max-w-4xl mx-auto w-full">
       <Helmet>
         <title>{t.pageTitle}</title>
         <meta name="description" content={t.pageDescription} />
@@ -315,6 +315,6 @@ function ProfilePageContent() {
           </div>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

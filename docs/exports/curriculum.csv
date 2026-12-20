@@ -21,6 +21,7 @@ permissions,Permissions,comprendre-permissions,Comprendre les permissions,Décry
 permissions,Permissions,chmod,chmod — Modifier les permissions,Changez les droits d'accès sur vos fichiers,yes,custom
 permissions,Permissions,chown,chown — Propriété des fichiers,Modifiez le propriétaire et le groupe d'un fichier,yes,steps
 permissions,Permissions,sudo,sudo — Élévation de privilèges,Exécutez des commandes avec les droits administrateur,yes,custom
+permissions,Permissions,suid-sgid-sticky,"SUID, SGID et sticky bit — Les droits spéciaux",Repérez les programmes qui tournent avec les droits de root,yes,custom
 permissions,Permissions,security-permissions,Sécurité — Bonnes pratiques,Appliquez le principe du moindre privilège à vos fichiers,yes,steps
 processus,Processus,ps,ps — Lister les processus,Affichez les processus en cours d'exécution,yes,custom
 processus,Processus,kill,kill — Arrêter un processus,Terminez des processus par leur identifiant,yes,steps

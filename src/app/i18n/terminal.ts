@@ -645,6 +645,7 @@ const EXERCISE: Entry[] = [
     'A ~/.ssh folder (simulated) contains a key pair. Its private key can be read by everyone.',
   ],
   ['Le fichier documents/rapport.txt appartient à root.', 'The file documents/rapport.txt belongs to root.'],
+  ['Le dossier /usr contient les programmes du système : à auditer.', 'The /usr folder holds the system programs: audit them.'],
 ];
 
 /**
@@ -653,6 +654,35 @@ const EXERCISE: Entry[] = [
  * its English name comes from APP_COPY.en.lesson.reset ("Reset").
  */
 const STEP_FEEDBACK: Entry[] = [
+  ['Pour cet audit, lancez la recherche sur tout `/usr` : `find /usr -perm -4000`.', 'For this audit, run the search on the whole of `/usr`: `find /usr -perm -4000`.'],
+  [
+    '`/usr/local/bin/sauvegarde` appartient maintenant à `{0}` : rendez-le à root avec `sudo chown root /usr/local/bin/sauvegarde`. La correction attendue ne touche que son bit SUID.',
+    '`/usr/local/bin/sauvegarde` now belongs to `{0}`: give it back to root with `sudo chown root /usr/local/bin/sauvegarde`. The fix asked for only touches its SUID bit.',
+  ],
+  [
+    'Le bit SUID est revenu sur `/usr/local/bin/sauvegarde` : retirez-le à nouveau avec `sudo chmod u-s /usr/local/bin/sauvegarde`.',
+    'The SUID bit is back on `/usr/local/bin/sauvegarde`: remove it again with `sudo chmod u-s /usr/local/bin/sauvegarde`.',
+  ],
+  [
+    '`/usr/local/bin/sauvegarde` n\'existe plus : supprimer l\'outil n\'est pas la correction demandée. Cliquez sur « Réinitialiser » pour retrouver le système de départ.',
+    '`/usr/local/bin/sauvegarde` no longer exists: deleting the tool is not the fix asked for. Click "Reset" to get the starting system back.',
+  ],
+  [
+    '`/usr/bin/{0}` a besoin de son bit SUID pour fonctionner : rendez-le-lui avec `sudo chmod u+s /usr/bin/{1}`.',
+    '`/usr/bin/{0}` needs its SUID bit to work: give it back with `sudo chmod u+s /usr/bin/{1}`.',
+  ],
+  [
+    'Refusé : le programme appartient à root. Relancez la commande avec `sudo` devant.',
+    'Refused: the program belongs to root. Run the command again with `sudo` in front.',
+  ],
+  [
+    'La commande a échoué : vérifiez le mode (`u-s`) et le chemin `/usr/local/bin/sauvegarde`.',
+    'The command failed: check the mode (`u-s`) and the path `/usr/local/bin/sauvegarde`.',
+  ],
+  [
+    'Le bit SUID de `/usr/local/bin/sauvegarde` est toujours là : la cible est ce fichier, et le mode `u-s`.',
+    'The SUID bit of `/usr/local/bin/sauvegarde` is still there: the target is this file, and the mode is `u-s`.',
+  ],
   [
     'Le fichier `documents/rapport.txt` n\'existe plus à cet endroit. Cliquez sur « Réinitialiser » pour retrouver le dossier de départ.',
     'The file `documents/rapport.txt` is no longer there. Click "Reset" to get the starting folder back.',

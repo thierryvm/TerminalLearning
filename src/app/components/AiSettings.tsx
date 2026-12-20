@@ -190,7 +190,7 @@ export function AiSettings() {
       <Helmet>
         <title>{`${t.title} — Terminal Learning`}</title>
       </Helmet>
-      <main className="mx-auto max-w-4xl px-6 py-8">
+      <div className="mx-auto max-w-4xl px-6 py-8">
         <div className="mb-6 flex items-center gap-3">
           <Link
             to={localizePath('/app', locale)}
@@ -395,7 +395,7 @@ export function AiSettings() {
             </div>
           )}
         </section>
-      </main>
+      </div>
     </div>
   );
 }

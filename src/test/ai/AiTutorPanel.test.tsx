@@ -95,6 +95,18 @@ describe('AiTutorPanel — onboarding flow', () => {
     await user.click(screen.getByRole('button', { name: /Accepter et utiliser/i }));
   }
 
+  it('moves the focus into the dialog and keeps Tab inside it (aria-modal)', async () => {
+    const user = userEvent.setup();
+    render(<AiTutorPanel />);
+    await user.click(screen.getByLabelText(/Ouvrir le tuteur IA/));
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog.contains(document.activeElement)).toBe(true);
+    for (let i = 0; i < 12; i += 1) {
+      await user.tab();
+      expect(dialog.contains(document.activeElement)).toBe(true);
+    }
+  });
+
   it('opens the dialog when the trigger is clicked and shows the consent block first', async () => {
     const user = userEvent.setup();
     render(<AiTutorPanel />);
@@ -400,6 +412,18 @@ describe('AiTutorPanel — encrypted mode passphrase prompt (THI-263)', () => {
     expect(
       screen.queryByLabelText(/Question pour le tuteur IA/i),
     ).toBeNull();
+  });
+
+  it('keeps the autofocus on the passphrase field when the panel opens (focus trap)', async () => {
+    await kmSaveKey('openrouter', FAKE_OPENROUTER, {
+      encrypt: true,
+      passphrase: 'correct horse battery staple',
+    });
+    const user = userEvent.setup();
+    render(<AiTutorPanel />);
+    await user.click(screen.getByLabelText(/Ouvrir le tuteur IA/));
+    const passphraseInput = await screen.findByLabelText(/^Passphrase$/i);
+    expect(document.activeElement).toBe(passphraseInput);
   });
 
   // Audit 20/12/2026 (QR-05): Ctrl+I toggled the panel shut without going

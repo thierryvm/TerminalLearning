@@ -5,6 +5,18 @@
 
 ---
 
+## 🔓 20 December 2026 — Special permissions: SUID, SGID and sticky bit
+
+*Permissions · 73 lessons · Ethical hacking path*
+
+**The challenge:** a penetration tester starts by looking for the programs that run with root rights (`find / -perm -4000`) and by reading `sudo -l`. The simulator knew neither the special bits nor `find -perm`, and its `sudo -l` did not look like Ubuntu's.
+
+**The decision:** the engine learns `s`, `S`, `t` and `T` in `ls -l`, the `4755`, `u+s`, `+t` modes of `chmod` with the umask and GNU's warning, and `find -perm`, `-user`, `-group`, matched against GNU coreutils 9.4 and findutils 4.9.0 in a real shell. A new lesson has the learner audit a server: find the home-made tool made SUID root by mistake, remove that bit, check. The sudo lesson explains `sudo -l` and the `NOPASSWD` hole. Under Windows, the same idea is read in the `icacls` rights.
+
+**The impact:** the Permissions module grows to 6 lessons, the curriculum to 73, in French and English. 11 new tests whose expected values come from the real shell; 4,496 tests green.
+
+---
+
 ## 🗂️ 20 December 2026 — Files: organise, find, and a first mission
 
 *Files & Folders module · 3 lessons · 72 lessons in total*

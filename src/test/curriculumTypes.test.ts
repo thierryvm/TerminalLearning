@@ -96,10 +96,10 @@ describe('curriculum types', () => {
       }
     });
 
-    it('total lessons should be 72', () => {
+    it('total lessons should be 73', () => {
       // 40 (Modules 1–8, +command-anatomy in Navigation) + 10 (Module 9 Git, +undo/stash/history) + 7 (Module 10 GitHub, +merge-strategies) + 12 (Module 11 IA) = 69
       const total = curriculum.reduce((acc, mod) => acc + mod.lessons.length, 0);
-      expect(total).toBe(72);
+      expect(total).toBe(73);
     });
 
     it('module ids are unique (no duplicate modules)', () => {

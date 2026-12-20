@@ -163,6 +163,16 @@ export const validateSudo: ValidateFn = (cmd, env) => {
     return c === 'sudo whoami';
   };
 
+/**
+ * suid-sgid-sticky: the setuid audit, `find <dir> -perm -4000` and its
+ * equivalents (`/4000`, `-u=s`, `/u=s`), on / or /usr. Windows reads an ACL.
+ */
+export const validateSuidAudit: ValidateFn = (cmd, env) => {
+    const c = cmd.trim().replace(/\s+/g, ' ');
+    if (env === 'windows') return /^(icacls|get-acl) documents[\\/]notes\.txt$/i.test(c);
+    return /^(sudo )?find (\/|\/usr\/?)( .*)? -perm (-4000|\/4000|-u=s|\/u=s|-u\+s|\/u\+s)( .*)?$/.test(c);
+  };
+
 export const validateSecurityPermissions: ValidateFn = (cmd, env) => {
     const c = cmd.trim().toLowerCase();
     // Reading the access rights of the private key. Windows: its ACL. Linux and
@@ -193,7 +203,8 @@ export const validateBackground: ValidateFn = (cmd, env) => {
 
 export const validateRedirectionSortie: ValidateFn = (cmd, env) => {
     const c = cmd.trim();
-    if (env === 'windows') return /^(write-output|write-host|echo)\s+["']?Bonjour le monde!?["']?\s*>\s*bonjour\.txt$/i.test(c);
+    // Not Write-Host: it writes to the host, so `>` leaves bonjour.txt empty.
+    if (env === 'windows') return /^(write-output|echo)\s+["']?Bonjour le monde!?["']?\s*>\s*bonjour\.txt$/i.test(c);
     return /^echo\s+["']?Bonjour le monde!?["']?\s+>\s+bonjour\.txt$/.test(c);
   };
 

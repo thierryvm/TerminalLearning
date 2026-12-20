@@ -5,6 +5,18 @@
 
 ---
 
+## 🔓 20 décembre 2026 — Les droits spéciaux : SUID, SGID et sticky bit
+
+*Permissions · 73 leçons · parcours Hacking éthique*
+
+**Le défi :** un testeur d'intrusion commence par chercher les programmes qui tournent avec les droits de root (`find / -perm -4000`) et par lire `sudo -l`. Le simulateur ne connaissait ni les bits spéciaux, ni `find -perm`, et `sudo -l` ne ressemblait pas à celui d'Ubuntu.
+
+**La décision :** le moteur apprend `s`, `S`, `t` et `T` dans `ls -l`, les modes `4755`, `u+s`, `+t` de `chmod` avec le umask et l'avertissement de GNU, et `find -perm`, `-user`, `-group`, calés sur GNU coreutils 9.4 et findutils 4.9.0 dans un vrai shell. Une nouvelle leçon fait auditer un serveur : trouver l'outil maison passé en SUID root par erreur, lui retirer ce bit, vérifier. La leçon sudo explique `sudo -l` et la faille `NOPASSWD`. Sous Windows, la même idée se lit dans les droits `icacls`.
+
+**L'impact :** le module Permissions passe à 6 leçons, le curriculum à 73, en français et en anglais. 11 nouveaux tests dont les attendus viennent du vrai shell ; 4 496 tests verts.
+
+---
+
 ## 🗂️ 20 décembre 2026 — Fichiers : organiser, retrouver, et une première mission
 
 *Module Fichiers & Dossiers · 3 leçons · 72 leçons au total*
