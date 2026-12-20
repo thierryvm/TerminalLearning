@@ -33,6 +33,18 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
     windows: ['Move-Item documents/rapport.md documents/rapport-final.md'],
   },
   'fichiers/rm': { all: ['rm documents/notes.txt'], windows: ['Remove-Item documents/notes.txt'] },
+  'fichiers/arborescence': {
+    all: ['mkdir -p archives/2026', 'cp -r documents archives/2026', 'rmdir downloads'],
+    windows: ['mkdir archives\\2026', 'Copy-Item -Recurse documents archives\\2026', 'Remove-Item downloads'],
+  },
+  'fichiers/find': {
+    all: ["find . -name '*.md'", 'find . -type d', "find . -name '.env'"],
+    windows: ['Get-ChildItem -Recurse -Filter *.md -Name', 'Get-ChildItem -Recurse -Directory -Name', 'Get-ChildItem -Recurse -Filter .env -Name'],
+  },
+  'fichiers/mission-fichiers': {
+    all: ['mkdir downloads/factures downloads/photos', 'mv downloads/*.pdf downloads/factures', 'mv downloads/*.jpg downloads/photos', 'mv downloads/notes-reunion.txt documents', 'rmdir downloads/ancien', 'find downloads -type f'],
+    windows: ['mkdir downloads\\factures, downloads\\photos', 'Move-Item downloads\\*.pdf downloads\\factures', 'Move-Item downloads\\*.jpg downloads\\photos', 'Move-Item downloads\\notes-reunion.txt documents', 'Remove-Item downloads\\ancien', 'Get-ChildItem downloads -Recurse -File -Name'],
+  },
   // ── lecture ──
   'lecture/cat': { all: ['cat documents/notes.txt'], windows: ['Get-Content documents/notes.txt'] },
   'lecture/head-tail': {

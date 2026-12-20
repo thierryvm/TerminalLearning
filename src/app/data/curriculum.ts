@@ -13,10 +13,11 @@ import {
   validateAiHelpClaudeCli, validateAiHelpCareers, validateAiHelpSenior, validateAiHelpWorkflow,
 } from './validators';
 import {
-  gitRepoEmpty, gitRepoWithChange, gitRepoWithCommit, gitRepoWithBranch, gitRepoWithConflict, gitRepoBehindRemote, gitRepoPushed, gitRepoWithWorkflow, powershellProfile, sshDirectoryOpenKey, rootOwnedReport, suidAudit,
+  gitRepoEmpty, gitRepoWithChange, gitRepoWithCommit, gitRepoWithBranch, gitRepoWithConflict, gitRepoBehindRemote, gitRepoPushed, gitRepoWithWorkflow, powershellProfile, sshDirectoryOpenKey, rootOwnedReport, messyDownloads, suidAudit,
   type LessonSetup,
 } from './lessonSetup';
-import type { OutputLine, TerminalState } from './commands/types';
+import type { FSNode, OutputLine, TerminalState } from './commands/types';
+import { nodeAt } from './commands/gitTree';
 import {
   branchContains, hasConflictMarkers, homeDirExists, homeFileContent, homeFileMode, homeFileOwner, inHomeDir, onServer, printed, printedError, pushed, repoFile, repoInHomeDir, stepAccepts, systemFile,
 } from './exerciseSteps';
@@ -48,6 +49,52 @@ const backupToolFixed = (state: TerminalState): boolean => {
   const tool = systemFile(state, ...BACKUP_TOOL);
   return tool !== undefined && tool.owner === 'root' && !hasSuid(tool);
 };
+
+/** arborescence: the learner's ~/documents is gone (moved or deleted), so the copy cannot be checked. */
+const DOCUMENTS_GONE = 'Le dossier `documents` n\'est plus à sa place (déplacé ou supprimé). Cliquez sur « Réinitialiser » pour retrouver le dossier de départ.';
+
+/** The command printed the path `a/b` (bash) or `a\b` (PowerShell). */
+const foundPath = (lines: OutputLine[], ...segments: string[]): boolean => {
+  const text = printed(lines);
+  return text.includes(segments.join('/')) || text.includes(segments.join('\\'));
+};
+
+/** mission-fichiers: where each file of the messy ~/downloads belongs. */
+const MISSION_SORT: Record<string, string> = {
+  'facture-janvier.pdf': 'factures', 'facture-fevrier.pdf': 'factures', 'photo-plage.jpg': 'photos', 'photo-chat.jpg': 'photos',
+};
+
+/** A file called `name` somewhere under ~ (a file renamed by mistake is no longer there). */
+function homeHolds(state: TerminalState, name: string): boolean {
+  const walk = (node: FSNode | null | undefined): boolean =>
+    node?.type === 'directory' && Object.entries(node.children).some(([n, child]) => (child.type === 'file' ? n === name : walk(child)));
+  return walk(nodeAt(state.root, ['home', 'user']));
+}
+
+/** Every file that belongs in `dir` (factures or photos) is there, and no longer on the heap. */
+const sortedInto = (state: TerminalState, dir: string): boolean =>
+  Object.entries(MISSION_SORT).filter(([, d]) => d === dir)
+    .every(([name]) => homeFileContent(state, 'downloads', dir, name) !== undefined && homeFileContent(state, 'downloads', name) === undefined);
+
+/** Copied instead of moved: the files are in `dir`, and still on the heap. */
+const copiedInto = (state: TerminalState, dir: string): boolean => {
+  const names = Object.entries(MISSION_SORT).filter(([, d]) => d === dir).map(([name]) => name);
+  return names.every((name) => homeFileContent(state, 'downloads', dir, name) !== undefined) &&
+    names.some((name) => homeFileContent(state, 'downloads', name) !== undefined);
+};
+
+const MISSION_COPIED = 'Les originaux sont encore à la racine de `downloads` : vous avez copié au lieu de déplacer. Supprimez les originaux, ou déplacez-les la prochaine fois.';
+
+/**
+ * A file of the mission is gone: deleted, or renamed by `mv x.pdf factures`
+ * before the folder existed. No command brings it back.
+ */
+function missionLost(state: TerminalState): string | undefined {
+  const gone = [...Object.keys(MISSION_SORT), 'notes-reunion.txt'].find((name) => !homeHolds(state, name));
+  return gone
+    ? `\`${gone}\` a disparu (supprimé, ou renommé en déplaçant vers un dossier qui n'existait pas encore). Cliquez sur « Réinitialiser » pour retrouver le dossier de départ.`
+    : undefined;
+}
 
 export type BlockType = 'text' | 'code' | 'tip' | 'warning' | 'info';
 
@@ -97,6 +144,12 @@ interface ExerciseBase {
    * Absent = the default filesystem. See lessonSetup.ts.
    */
   setup?: LessonSetup;
+  /**
+   * A mission: each step states a goal and a lead, never the command. Every
+   * command of the solution was taught in an earlier lesson (lessonFidelity
+   * checks it). The last lesson of a module.
+   */
+  mission?: boolean;
 }
 
 /**
@@ -752,6 +805,288 @@ export const curriculum: Module[] = [
           },
           validate: validateRm,
           successMessage: 'Parfait ! Vous savez supprimer des fichiers. Utilisez cette commande avec précaution !',
+        },
+      },
+      {
+        id: 'arborescence',
+        title: 'mkdir -p, cp -r, rmdir — Organiser ses dossiers',
+        description: 'Créez une arborescence d\'un coup, copiez un dossier entier et supprimez sans risque les dossiers vides',
+        blocks: [
+          {
+            type: 'text',
+            content:
+              'Ranger son ordinateur, c\'est surtout manipuler des dossiers entiers : créer `archives/2026` d\'un seul coup, copier tout un dossier pour le sauvegarder, puis supprimer les dossiers devenus vides. Trois commandes suffisent : `mkdir -p`, `cp -r` et `rmdir`.',
+            contentByEnv: {
+              windows:
+                'Ranger son ordinateur, c\'est surtout manipuler des dossiers entiers : créer `archives\\2026` d\'un seul coup, copier tout un dossier pour le sauvegarder, puis supprimer les dossiers devenus vides. Sous PowerShell : `mkdir`, `Copy-Item -Recurse` et `Remove-Item`.',
+            },
+          },
+          {
+            type: 'code',
+            content: '$ mkdir -p archives/2025 archives/2026\n$ ls archives\n2025  2026',
+            label: 'Créer plusieurs dossiers imbriqués (-p)',
+            contentByEnv: {
+              windows: '# mkdir crée aussi les dossiers parents qui manquent ; la virgule sépare plusieurs chemins\nPS> mkdir archives\\2025, archives\\2026\n# PowerShell affiche les détails des dossiers créés\nPS> Get-ChildItem archives -Name\n2025\n2026',
+            },
+          },
+          {
+            type: 'code',
+            content: '$ mkdir -p archives/2026\n$ cp -r documents archives/2026\n$ ls archives/2026/documents\nnotes.txt  rapport.md',
+            label: 'Copier un dossier avec tout son contenu (-r)',
+            labelByEnv: { windows: 'Copier un dossier avec tout son contenu (-Recurse)' },
+            contentByEnv: {
+              windows: 'PS> mkdir archives\\2026\n# PowerShell affiche les détails du dossier créé\nPS> Copy-Item -Recurse documents archives\\2026\nPS> Get-ChildItem archives\\2026\\documents -Name\nnotes.txt\nrapport.md',
+            },
+          },
+          {
+            type: 'code',
+            content: '$ rmdir downloads\n$ rmdir documents\nrmdir: failed to remove \'documents\': Directory not empty',
+            label: 'rmdir — supprimer un dossier vide, et seulement vide',
+            labelByEnv: { windows: 'Remove-Item — un dossier vide part sans question' },
+            contentByEnv: {
+              macos: '$ rmdir downloads\n$ rmdir documents\nrmdir: documents: Directory not empty',
+              windows: 'PS> Remove-Item downloads\n# downloads était vide : supprimé sans question\nPS> Remove-Item documents\n# documents contient des fichiers : PowerShell demande d\'abord une confirmation',
+            },
+          },
+          {
+            type: 'info',
+            content:
+              '`rmdir` refuse de supprimer un dossier qui contient encore quelque chose. C\'est voulu : c\'est le filet de sécurité de la commande. Pour un dossier plein, il faut `rm -r`, qui supprime tout, sans corbeille.',
+            contentByEnv: {
+              windows:
+                'Un dossier vide part sans question. Pour un dossier plein, PowerShell demande une confirmation, sauf avec `-Recurse`, qui supprime tout, sans corbeille. Prenez l\'habitude de regarder le contenu avec `Get-ChildItem` avant.',
+            },
+          },
+          {
+            type: 'warning',
+            content:
+              'Sans `-r`, `cp` refuse de copier un dossier : il affiche une erreur et ne copie rien. Avec `-r`, il copie le dossier ET tout ce qu\'il contient, sous-dossiers compris.',
+            contentByEnv: {
+              windows:
+                'Sans `-Recurse`, `Copy-Item` copie le dossier… vide, sans rien dire. Vérifiez toujours le résultat avec `Get-ChildItem`.',
+            },
+          },
+          {
+            type: 'tip',
+            content:
+              'Avant de supprimer un dossier, listez-le : `ls dossier`. Si vous comptiez le trouver vide, `rmdir` vous protège ; si vous savez qu\'il est plein, relisez deux fois votre `rm -r`.',
+            contentByEnv: {
+              windows:
+                'Avant de supprimer un dossier, listez-le : `Get-ChildItem dossier`. Ajoutez `-WhatIf` à `Remove-Item` pour voir ce qui serait supprimé, sans rien supprimer.',
+            },
+          },
+        ],
+        exercise: {
+          instruction: 'Préparez une sauvegarde : créez `archives/2026`, copiez-y tout le dossier `documents`, puis supprimez le dossier vide `downloads`.',
+          instructionByEnv: {
+            windows: 'Préparez une sauvegarde : créez `archives\\2026`, copiez-y tout le dossier `documents`, puis supprimez le dossier vide `downloads`.',
+          },
+          hint: 'Suivez les étapes une par une : chacune donne sa commande.',
+          hintByEnv: { windows: 'Suivez les étapes une par une : chacune donne sa commande PowerShell.' },
+          steps: [
+            {
+              instruction: 'Créez `archives/2026` en une seule commande avec `mkdir -p archives/2026`.',
+              instructionByEnv: { windows: 'Créez `archives\\2026` en une seule commande avec `mkdir archives\\2026`.' },
+              hint: 'Tapez : mkdir -p archives/2026',
+              hintByEnv: { windows: 'Tapez : mkdir archives\\2026' },
+              check: ({ state }) => homeDirExists(state, 'archives', '2026'),
+            },
+            {
+              instruction: 'Copiez tout le dossier `documents` dans `archives/2026` avec `cp -r documents archives/2026`.',
+              instructionByEnv: { windows: 'Copiez tout le dossier `documents` dans `archives\\2026` avec `Copy-Item -Recurse documents archives\\2026`.' },
+              hint: 'Tapez : cp -r documents archives/2026',
+              hintByEnv: { windows: 'Tapez : Copy-Item -Recurse documents archives\\2026' },
+              check: ({ state }) => homeFileContent(state, 'archives', '2026', 'documents', 'notes.txt') !== undefined && homeFileContent(state, 'documents', 'notes.txt') !== undefined,
+              warn: ({ state }) => {
+                if (!homeDirExists(state, 'documents')) return DOCUMENTS_GONE;
+                if (homeDirExists(state, 'archives', '2026', 'documents') && homeFileContent(state, 'archives', '2026', 'documents', 'notes.txt') === undefined) {
+                  return 'Le dossier copié est vide : il manque l\'option de copie récursive (`-r`, ou `-Recurse` sous PowerShell). Relancez la copie avec elle.';
+                }
+                return undefined;
+              },
+            },
+            {
+              instruction: 'Le dossier `downloads` est vide : supprimez-le avec `rmdir downloads`.',
+              instructionByEnv: { windows: 'Le dossier `downloads` est vide : supprimez-le avec `Remove-Item downloads`.' },
+              hint: 'Tapez : rmdir downloads',
+              hintByEnv: { windows: 'Tapez : Remove-Item downloads' },
+              check: ({ state }) => !homeDirExists(state, 'downloads') && homeFileContent(state, 'documents', 'notes.txt') !== undefined,
+              warn: ({ state }) => (homeFileContent(state, 'documents', 'notes.txt') === undefined ? DOCUMENTS_GONE : undefined),
+            },
+          ],
+          successMessage: 'Vous savez organiser une arborescence : créer d\'un coup, copier un dossier entier et supprimer prudemment les dossiers vides.',
+        },
+      },
+      {
+        id: 'find',
+        title: 'find — Retrouver un fichier',
+        description: 'Fouillez un dossier et tous ses sous-dossiers par nom, par type ou par taille',
+        blocks: [
+          {
+            type: 'text',
+            content:
+              '`ls` montre un seul dossier. `find` descend dans tous les sous-dossiers et affiche chaque chemin qui correspond à vos critères. La forme est toujours la même : d\'abord l\'endroit où chercher, puis les critères. Le point `.` veut dire « ici, et tout ce qu\'il y a dessous ».',
+            contentByEnv: {
+              windows:
+                '`Get-ChildItem` seul montre un seul dossier. Avec `-Recurse`, il descend dans tous les sous-dossiers ; `-Filter` garde les noms qui correspondent, et `-Name` affiche les chemins seuls, sans le tableau. Sur Linux et macOS, la même recherche s\'écrit `find`.',
+            },
+          },
+          {
+            type: 'code',
+            content: '$ find . -name \'*.md\' | sort\n./documents/rapport.md\n./projets/README.md\n$ find . -iname \'readme*\'\n./projets/README.md',
+            label: 'Chercher par nom (-name, -iname)',
+            labelByEnv: { windows: 'Chercher par nom (-Filter)' },
+            contentByEnv: {
+              windows: 'PS> Get-ChildItem -Recurse -Filter *.md -Name\ndocuments\\rapport.md\nprojets\\README.md\n# Sous Windows, les majuscules ne comptent pas\nPS> Get-ChildItem -Recurse -Filter readme* -Name\nprojets\\README.md',
+            },
+          },
+          {
+            type: 'code',
+            content: '$ find . -type d | sort\n.\n./documents\n./downloads\n./projets\n$ find projets -type f | sort\nprojets/.env\nprojets/README.md\nprojets/script.sh',
+            label: 'Chercher par type : d = dossier, f = fichier',
+            labelByEnv: { windows: 'Seulement les dossiers (-Directory) ou les fichiers (-File)' },
+            contentByEnv: {
+              windows: 'PS> Get-ChildItem -Recurse -Directory -Name\ndocuments\ndownloads\nprojets\nPS> Get-ChildItem projets -Recurse -File -Name\n.env\nREADME.md\nscript.sh',
+            },
+          },
+          {
+            type: 'info',
+            content:
+              'Les critères se combinent : `find . -type f -name \'*.txt\'` ne garde que les fichiers texte. Autres critères utiles : `-size +1M` (plus d\'un mégaoctet), `-maxdepth 1` (ne pas descendre), `-empty` (vide). `find` affiche les chemins dans l\'ordre du disque : ajoutez `| sort` pour une liste triée.',
+            contentByEnv: {
+              windows:
+                'Les paramètres se combinent : `Get-ChildItem -Recurse -File -Filter *.txt` ne garde que les fichiers texte. `-Depth 1` limite la descente. Sans `-Name`, vous obtenez le tableau complet, avec la taille (`Length`) et la date de chaque fichier.',
+            },
+          },
+          {
+            type: 'warning',
+            content:
+              'Mettez le motif entre apostrophes : `find . -name \'*.md\'`. Sans elles, le shell remplace `*.md` par les fichiers `.md` du dossier courant AVANT de lancer `find`, et la recherche ne porte plus sur le bon motif.',
+            contentByEnv: {
+              windows:
+                'PowerShell ne remplace pas `*.md` avant de lancer la commande : c\'est `-Filter` qui l\'interprète. Les apostrophes restent utiles dès qu\'un nom contient une espace : `-Filter \'mes notes*\'`.',
+            },
+          },
+          {
+            type: 'tip',
+            content:
+              'Pour chercher dans tout le système, partez de `/` et cachez les erreurs des dossiers interdits : `find / -name \'sshd_config\' 2>/dev/null`. C\'est aussi le premier réflexe d\'un audit de sécurité : retrouver les fichiers `.env` ou les clés oubliés.',
+            contentByEnv: {
+              windows:
+                'Pour fouiller un disque entier sans être noyé sous les erreurs d\'accès : `Get-ChildItem C:\\ -Recurse -Filter hosts -ErrorAction SilentlyContinue`. C\'est aussi le premier réflexe d\'un audit de sécurité : retrouver les fichiers `.env` ou les clés oubliés.',
+            },
+          },
+        ],
+        exercise: {
+          instruction: 'Fouillez votre dossier personnel : retrouvez les fichiers Markdown, listez les dossiers, puis débusquez un fichier `.env` oublié.',
+          hint: 'Suivez les étapes une par une : chacune donne sa commande.',
+          steps: [
+            {
+              instruction: 'Retrouvez tous les fichiers `.md` avec `find . -name \'*.md\'`.',
+              instructionByEnv: { windows: 'Retrouvez tous les fichiers `.md` avec `Get-ChildItem -Recurse -Filter *.md -Name`.' },
+              hint: 'Tapez : find . -name \'*.md\'',
+              hintByEnv: { windows: 'Tapez : Get-ChildItem -Recurse -Filter *.md -Name' },
+              check: ({ lines }) => foundPath(lines, 'documents', 'rapport.md') && foundPath(lines, 'projets', 'README.md') && !printed(lines).includes('notes.txt'),
+            },
+            {
+              instruction: 'Listez seulement les dossiers avec `find . -type d`.',
+              instructionByEnv: { windows: 'Listez seulement les dossiers avec `Get-ChildItem -Recurse -Directory -Name`.' },
+              hint: 'Tapez : find . -type d',
+              hintByEnv: { windows: 'Tapez : Get-ChildItem -Recurse -Directory -Name' },
+              check: ({ command, lines }) => /-type\s+d\b|-directory\b/i.test(command) && !printedError(lines) && printed(lines).includes('downloads'),
+            },
+            {
+              instruction: 'Un fichier `.env` (des mots de passe, en vrai) traîne quelque part : retrouvez-le avec `find . -name \'.env\'`.',
+              instructionByEnv: { windows: 'Un fichier `.env` (des mots de passe, en vrai) traîne quelque part : retrouvez-le avec `Get-ChildItem -Recurse -Filter .env -Name`.' },
+              hint: 'Tapez : find . -name \'.env\'',
+              hintByEnv: { windows: 'Tapez : Get-ChildItem -Recurse -Filter .env -Name' },
+              check: ({ lines }) => foundPath(lines, 'projets', '.env') && !printed(lines).includes('README.md'),
+            },
+          ],
+          successMessage: 'Vous savez retrouver n\'importe quel fichier, même enfoui trois dossiers plus bas. Gardez le réflexe : un `.env` qui traîne, c\'est la première chose qu\'un attaquant cherche.',
+        },
+      },
+      {
+        id: 'mission-fichiers',
+        title: 'Mission — Ranger le dossier Téléchargements',
+        description: 'Sans commande donnée : triez factures, photos et notes, puis faites le ménage',
+        blocks: [
+          {
+            type: 'text',
+            content:
+              'Dernière leçon du module, et cette fois personne ne vous donne la commande. Le dossier `downloads` est en vrac : deux factures, deux photos, des notes de réunion et un vieux dossier vide. Vous avez tout vu dans ce module : à vous de jouer.',
+          },
+          {
+            type: 'code',
+            content: '$ ls downloads\nancien  facture-fevrier.pdf  facture-janvier.pdf  notes-reunion.txt  photo-chat.jpg  photo-plage.jpg',
+            label: 'Le point de départ',
+            contentByEnv: {
+              windows: 'PS> Get-ChildItem downloads -Name\nancien\nfacture-fevrier.pdf\nfacture-janvier.pdf\nnotes-reunion.txt\nphoto-chat.jpg\nphoto-plage.jpg',
+            },
+          },
+          {
+            type: 'info',
+            content:
+              'Le joker `*` remplace n\'importe quelle suite de caractères : `*.pdf` désigne tous les fichiers qui finissent par `.pdf`. Une seule commande peut donc déplacer plusieurs fichiers d\'un coup, à condition que la destination soit un dossier.',
+          },
+          {
+            type: 'tip',
+            content:
+              'Avancez par petites vérifications : après chaque commande, un `ls` montre où vous en êtes. Les erreurs ne cassent rien : si un fichier disparaît pour de bon, « Réinitialiser » remet le dossier de départ.',
+            contentByEnv: {
+              windows:
+                'Avancez par petites vérifications : après chaque commande, un `Get-ChildItem` montre où vous en êtes. Les erreurs ne cassent rien : si un fichier disparaît pour de bon, « Réinitialiser » remet le dossier de départ.',
+            },
+          },
+        ],
+        exercise: {
+          instruction: 'Rangez `downloads` : un dossier `factures` pour les PDF, un dossier `photos` pour les JPG, les notes dans `documents`, et plus de dossier vide. Aucune commande n\'est donnée.',
+          hint: 'Chaque étape donne une piste, pas la commande.',
+          mission: true,
+          setup: messyDownloads,
+          steps: [
+            {
+              instruction: 'Dans `downloads`, créez deux dossiers : `factures` et `photos`.',
+              hint: 'Une seule commande de création de dossier accepte plusieurs noms à la suite.',
+              hintByEnv: { windows: 'mkdir accepte plusieurs chemins séparés par une virgule.' },
+              check: ({ state }) => homeDirExists(state, 'downloads', 'factures') && homeDirExists(state, 'downloads', 'photos'),
+              warn: ({ state }) => missionLost(state),
+            },
+            {
+              instruction: 'Déplacez les deux factures (`.pdf`) dans `factures`, en une seule commande.',
+              hint: 'Le joker `*.pdf` désigne tous les PDF du dossier, et la commande qui déplace sert aussi à renommer.',
+              hintByEnv: { windows: 'Le joker `*.pdf` désigne tous les PDF du dossier ; l\'équivalent de mv s\'appelle Move-Item.' },
+              check: ({ state }) => sortedInto(state, 'factures'),
+              warn: ({ state }) => missionLost(state) ?? (copiedInto(state, 'factures') ? MISSION_COPIED : undefined),
+            },
+            {
+              instruction: 'Au tour des photos : les deux `.jpg` vont dans `photos`.',
+              hint: 'Même commande, autre joker.',
+              check: ({ state }) => sortedInto(state, 'photos'),
+              warn: ({ state }) => missionLost(state) ?? (copiedInto(state, 'photos') ? MISSION_COPIED : undefined),
+            },
+            {
+              instruction: 'Rangez `notes-reunion.txt` dans le dossier `documents`.',
+              hint: 'Même verbe que pour les factures, vers un autre dossier. Depuis `downloads`, `..` remonte d\'un niveau.',
+              check: ({ state }) => homeFileContent(state, 'documents', 'notes-reunion.txt') !== undefined && homeFileContent(state, 'downloads', 'notes-reunion.txt') === undefined,
+              warn: ({ state }) => missionLost(state),
+            },
+            {
+              instruction: 'Supprimez le dossier vide `ancien`, sans toucher au reste.',
+              hint: 'Une commande ne supprime QUE les dossiers vides : c\'est la plus sûre ici.',
+              hintByEnv: { windows: 'Un dossier vide part sans question avec la commande qui supprime.' },
+              check: ({ state }) => !homeDirExists(state, 'downloads', 'ancien') && sortedInto(state, 'factures') && sortedInto(state, 'photos'),
+              warn: ({ state }) => missionLost(state),
+            },
+            {
+              instruction: 'Vérifiez le résultat : affichez en une commande tous les fichiers de `downloads`, sous-dossiers compris.',
+              hint: 'La commande de la leçon précédente fouille un dossier et tout ce qu\'il y a dessous.',
+              hintByEnv: { windows: 'Get-ChildItem sait descendre dans les sous-dossiers, et -Name garde les chemins seuls.' },
+              check: ({ lines }) => foundPath(lines, 'factures', 'facture-janvier.pdf') && foundPath(lines, 'photos', 'photo-chat.jpg'),
+              warn: ({ state }) => missionLost(state),
+            },
+          ],
+          successMessage: 'Mission accomplie : un dossier rangé, rien de perdu, et tout vérifié. C\'est exactement ce qu\'on fait au travail avec un serveur en désordre.',
         },
       },
     ],

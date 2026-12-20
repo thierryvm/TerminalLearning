@@ -377,3 +377,27 @@ export const suidAudit: LessonSetup = {
   note: 'Le dossier /usr contient les programmes du système : à auditer.',
   noteByEnv: { windows: '' },
 };
+
+/**
+ * The tidy-up mission of the Files module: ~/downloads as it often looks.
+ * Two invoices, two photos and meeting notes in a heap, plus an empty folder
+ * `ancien` left behind. Fake files: a short line of text each.
+ */
+export const messyDownloads: LessonSetup = {
+  apply: (s) => {
+    let root = s.root;
+    const put = (name: string, content: string) => {
+      root = withNode(root, ['home', 'user', 'downloads', name], file(content, '-rw-r--r--'));
+    };
+    put('facture-janvier.pdf', 'Facture de janvier (simulée)');
+    put('facture-fevrier.pdf', 'Facture de février (simulée)');
+    put('photo-plage.jpg', 'Photo de plage (simulée)');
+    put('photo-chat.jpg', 'Photo du chat (simulée)');
+    put('notes-reunion.txt', 'Réunion du lundi : préparer le planning');
+    root = withNode(root, ['home', 'user', 'downloads', 'ancien'], {
+      type: 'directory', permissions: 'drwxr-xr-x', owner: 'user', group: 'user', children: {},
+    });
+    return { ...s, root };
+  },
+  note: 'Le dossier downloads est en désordre : factures, photos et notes mélangées.',
+};

@@ -68,7 +68,7 @@ export const CAREER_PATHS: readonly CareerPath[] = [
       'Un développeur passe ses journées entre son éditeur et le terminal : lancer un projet, chercher dans le code, versionner avec Git, collaborer sur GitHub. Ce parcours va droit à ces gestes.',
     steps: [
       { moduleId: 'navigation', lessons: ['pwd', 'ls', 'cd'], why: 'Se repérer dans un projet sans souris.' },
-      { moduleId: 'fichiers', lessons: ['mkdir', 'cp', 'mv'], why: 'Créer, déplacer et ranger les fichiers d’un projet.' },
+      { moduleId: 'fichiers', lessons: ['mkdir', 'cp', 'mv', 'find'], why: 'Créer, déplacer et ranger les fichiers d’un projet.' },
       { moduleId: 'redirection', lessons: ['pipes', 'redirection-sortie'], why: 'Enchaîner les commandes et filtrer une sortie trop longue.' },
       { moduleId: 'variables', lessons: ['env-vars', 'dotenv'], why: 'Comprendre les variables d’environnement et les fichiers de configuration.' },
       { moduleId: 'git', lessons: ['git-add-commit', 'git-status-log', 'git-undo', 'git-branch', 'git-merge', 'git-stash'], why: 'Versionner son travail, l’outil que tout recruteur attend.' },
@@ -101,7 +101,7 @@ export const CAREER_PATHS: readonly CareerPath[] = [
       'Un administrateur système vit dans le terminal, souvent à distance, sans interface graphique. Droits, processus, réseau, SSH : ce parcours pose les réflexes du métier.',
     steps: [
       { moduleId: 'navigation', lessons: ['ls-la', 'cd'], why: 'Se repérer sur un serveur qu’on ne voit pas.' },
-      { moduleId: 'fichiers', lessons: ['cp', 'rm'], why: 'Manipuler fichiers et dossiers sans filet.' },
+      { moduleId: 'fichiers', lessons: ['cp', 'rm', 'arborescence', 'find'], why: 'Manipuler fichiers et dossiers sans filet.' },
       { moduleId: 'lecture', lessons: ['head-tail', 'grep'], why: 'Lire des fichiers de configuration et des journaux.' },
       { moduleId: 'permissions', lessons: ['comprendre-permissions', 'chmod', 'sudo'], why: 'Qui a le droit de faire quoi : la base de la sécurité d’un serveur.' },
       { moduleId: 'processus', lessons: ['ps', 'kill', 'top'], why: 'Surveiller ce qui tourne et arrêter ce qui déraille.' },
@@ -124,7 +124,7 @@ export const CAREER_PATHS: readonly CareerPath[] = [
       'Avant Python ou un tableur, le terminal permet d’ouvrir un fichier de plusieurs millions de lignes, de le filtrer et de le résumer en une commande. Ce parcours prépare ce terrain.',
     steps: [
       { moduleId: 'navigation', lessons: ['ls', 'cd'], why: 'Retrouver ses jeux de données.' },
-      { moduleId: 'fichiers', lessons: ['mkdir', 'cp'], why: 'Organiser données brutes et résultats.' },
+      { moduleId: 'fichiers', lessons: ['mkdir', 'cp', 'arborescence', 'find'], why: 'Organiser données brutes et résultats.' },
       { moduleId: 'lecture', lessons: ['head-tail', 'grep', 'wc'], why: 'Jeter un œil à un fichier énorme sans l’ouvrir en entier.' },
       { moduleId: 'redirection', lessons: ['redirection-sortie', 'pipes'], why: 'Enchaîner filtre, tri et comptage avec des pipes.' },
       { moduleId: 'variables', lessons: ['scripts'], why: 'Préparer les premiers scripts qui rejouent une analyse.' },
@@ -178,6 +178,7 @@ export const CAREER_PATHS: readonly CareerPath[] = [
       'Un testeur d’intrusion entre dans un système avec l’accord écrit de son propriétaire, trouve les failles avant les pirates, puis explique comment les fermer. Tout se joue dans le terminal : fouiller, trouver ce qui est caché, repérer un droit trop large ou un secret oublié. Ici, tout se passe sur des serveurs fictifs, et chaque faille trouvée doit aussi être réparée.',
     steps: [
       { moduleId: 'navigation', lessons: ['ls-la', 'cd'], why: 'Voir les fichiers cachés, premier réflexe de toute reconnaissance.' },
+      { moduleId: 'fichiers', lessons: ['find'], why: 'Retrouver en une commande ce qui traîne : un .env, une clé, une sauvegarde.' },
       { moduleId: 'lecture', lessons: ['cat', 'grep'], why: 'Fouiller fichiers et journaux à la recherche d’un indice.' },
       { moduleId: 'permissions', lessons: ['comprendre-permissions', 'security-permissions', 'sudo'], why: 'Un droit trop large est la porte d’entrée classique, et sudo la clé du coffre.' },
       { moduleId: 'processus', lessons: ['ps'], why: 'Voir ce qui tourne, et sous quel compte.' },
@@ -231,7 +232,7 @@ export const CAREER_PATHS: readonly CareerPath[] = [
       'Au support, le terminal va plus vite que dix fenêtres de paramètres : retrouver un fichier, voir ce qui ralentit un poste, tester la connexion. Ce parcours fonctionne aussi bien sous Windows (PowerShell) que sous Linux et macOS.',
     steps: [
       { moduleId: 'navigation', lessons: ['pwd', 'ls', 'cd'], why: 'Retrouver un fichier égaré par un utilisateur.' },
-      { moduleId: 'fichiers', lessons: ['cp', 'mv'], why: 'Copier, restaurer et ranger sans casser.' },
+      { moduleId: 'fichiers', lessons: ['cp', 'mv', 'arborescence', 'find'], why: 'Copier, restaurer et ranger sans casser.' },
       { moduleId: 'lecture', lessons: ['cat', 'grep'], why: 'Lire un fichier de configuration ou un journal.' },
       { moduleId: 'processus', lessons: ['ps', 'top', 'kill'], why: 'Trouver le programme qui fait ramer le poste.' },
       { moduleId: 'reseau', lessons: ['ping', 'dns'], why: 'Tester la connexion avant d’accuser la box.' },
@@ -251,7 +252,7 @@ export const CAREER_PATHS: readonly CareerPath[] = [
       'Renommer des centaines de photos, trier des dossiers, ranger par type de fichier : à terme, le terminal fait en une commande ce qui prend une heure à la souris. On commence par les gestes de base, l’automatisation arrive avec un module dédié. Pas besoin d’être développeur.',
     steps: [
       { moduleId: 'navigation', lessons: ['ls', 'cd'], why: 'Se déplacer dans ses dossiers sans l’explorateur.' },
-      { moduleId: 'fichiers', lessons: ['mkdir', 'cp', 'mv'], why: 'Copier, renommer et ranger ses fichiers proprement.' },
+      { moduleId: 'fichiers', lessons: ['mkdir', 'cp', 'mv', 'arborescence', 'mission-fichiers'], why: 'Copier, renommer et ranger ses fichiers proprement.' },
       { moduleId: 'lecture', lessons: ['cat', 'wc'], why: 'Vérifier le contenu d’un fichier texte ou d’une liste.' },
       { moduleId: 'redirection', lessons: ['redirection-sortie'], why: 'Créer une liste de fichiers et la garder.' },
     ],

@@ -639,6 +639,7 @@ const EXERCISE: Entry[] = [
   ],
   ['Votre profil PowerShell ($PROFILE) existe déjà.', 'Your PowerShell profile ($PROFILE) already exists.'],
   ['Un dossier ~/.ssh (simulé) contient une paire de clés.', 'A ~/.ssh folder (simulated) contains a key pair.'],
+  ['Le dossier downloads est en désordre : factures, photos et notes mélangées.', 'The downloads folder is a mess: invoices, photos and notes all mixed up.'],
   [
     'Un dossier ~/.ssh (simulé) contient une paire de clés. La clé privée y est lisible par tout le monde.',
     'A ~/.ssh folder (simulated) contains a key pair. Its private key can be read by everyone.',
@@ -861,6 +862,22 @@ const STEP_FEEDBACK: Entry[] = [
   [
     'Ce commit de fusion a enregistré index.html avec ses marqueurs de conflit. En vrai, on corrigerait le fichier dans un nouveau commit ; ici, cliquez sur « Réinitialiser » pour recommencer proprement.',
     'This merge commit recorded index.html with its conflict markers. In real life, you would fix the file in a new commit; here, click "Reset" for a clean start.',
+  ],
+  [
+    'Le dossier `documents` n\'est plus à sa place (déplacé ou supprimé). Cliquez sur « Réinitialiser » pour retrouver le dossier de départ.',
+    'The `documents` folder is no longer in its place (moved or deleted). Click "Reset" to get the starting folder back.',
+  ],
+  [
+    'Le dossier copié est vide : il manque l\'option de copie récursive (`-r`, ou `-Recurse` sous PowerShell). Relancez la copie avec elle.',
+    'The copied folder is empty: the recursive copy option is missing (`-r`, or `-Recurse` in PowerShell). Run the copy again with it.',
+  ],
+  [
+    'Les originaux sont encore à la racine de `downloads` : vous avez copié au lieu de déplacer. Supprimez les originaux, ou déplacez-les la prochaine fois.',
+    'The originals are still at the top of `downloads`: you copied instead of moving. Delete the originals, or move them next time.',
+  ],
+  [
+    '`{0}` a disparu (supprimé, ou renommé en déplaçant vers un dossier qui n\'existait pas encore). Cliquez sur « Réinitialiser » pour retrouver le dossier de départ.',
+    '`{0}` is gone (deleted, or renamed by a move towards a folder that did not exist yet). Click "Reset" to get the starting folder back.',
   ],
 ];
 

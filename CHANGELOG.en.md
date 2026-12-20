@@ -7,13 +7,25 @@
 
 ## 🔓 20 December 2026 — Special permissions: SUID, SGID and sticky bit
 
-*Permissions · 70 lessons · Ethical hacking path*
+*Permissions · 73 lessons · Ethical hacking path*
 
 **The challenge:** a penetration tester starts by looking for the programs that run with root rights (`find / -perm -4000`) and by reading `sudo -l`. The simulator knew neither the special bits nor `find -perm`, and its `sudo -l` did not look like Ubuntu's.
 
 **The decision:** the engine learns `s`, `S`, `t` and `T` in `ls -l`, the `4755`, `u+s`, `+t` modes of `chmod` with the umask and GNU's warning, and `find -perm`, `-user`, `-group`, matched against GNU coreutils 9.4 and findutils 4.9.0 in a real shell. A new lesson has the learner audit a server: find the home-made tool made SUID root by mistake, remove that bit, check. The sudo lesson explains `sudo -l` and the `NOPASSWD` hole. Under Windows, the same idea is read in the `icacls` rights.
 
-**The impact:** the Permissions module grows to 6 lessons, the curriculum to 70, in French and English. 10 new tests whose expected values come from the real shell; 4,446 tests green.
+**The impact:** the Permissions module grows to 6 lessons, the curriculum to 73, in French and English. 10 new tests whose expected values come from the real shell; 4,495 tests green.
+
+---
+
+## 🗂️ 20 December 2026 — Files: organise, find, and a first mission
+
+*Files & Folders module · 3 lessons · 72 lessons in total*
+
+**The challenge:** the module stopped at `rm`. The simulator knew `find`, `cp -r` and `rmdir`, but no lesson taught them, and no exercise let the learner look for the command alone. In PowerShell, `Move-Item *.pdf factures` failed, while a real PowerShell 7 moves every PDF.
+
+**The decision:** "Organise your folders" (`mkdir -p`, `cp -r`, `rmdir`), "Find a file" (`find -name`, `-iname`, `-type`, `Get-ChildItem -Recurse -Filter`) and a first mission with no command given: tidying up a messy `downloads` folder. The engine now accepts the wildcards of `Move-Item`, `Copy-Item` and `Remove-Item` and the `mkdir a, b` lists, like a real `pwsh` 7, and `rmdir` speaks like macOS on macOS.
+
+**The impact:** 72 lessons instead of 69, 8 in the Files module instead of 5. Five career paths cite the new lessons. 4,465 tests green.
 
 ---
 

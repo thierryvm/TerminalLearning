@@ -94,9 +94,9 @@ export const FOUNDATIONS: readonly Competency[] = [
   {
     id: 'gerer-ses-fichiers',
     level: 'fondations',
-    statement: 'Créer, copier, déplacer, renommer et supprimer des fichiers et des dossiers sans rien perdre.',
-    lessons: ['fichiers/mkdir', 'fichiers/touch', 'fichiers/cp', 'fichiers/mv', 'fichiers/rm'],
-    commands: ['mkdir', 'touch', 'cp', 'mv', 'rm'],
+    statement: 'Créer, copier, déplacer, renommer, retrouver et supprimer des fichiers et des dossiers sans rien perdre.',
+    lessons: ['fichiers/mkdir', 'fichiers/touch', 'fichiers/cp', 'fichiers/mv', 'fichiers/rm', 'fichiers/arborescence', 'fichiers/find', 'fichiers/mission-fichiers'],
+    commands: ['mkdir', 'touch', 'cp', 'mv', 'rm', 'rmdir', 'find'],
     objectives: [{ framework: 'lpi-010', id: '012.4' }],
   },
   {

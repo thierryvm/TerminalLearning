@@ -7,13 +7,25 @@
 
 ## 🔓 20 décembre 2026 — Les droits spéciaux : SUID, SGID et sticky bit
 
-*Permissions · 70 leçons · parcours Hacking éthique*
+*Permissions · 73 leçons · parcours Hacking éthique*
 
 **Le défi :** un testeur d'intrusion commence par chercher les programmes qui tournent avec les droits de root (`find / -perm -4000`) et par lire `sudo -l`. Le simulateur ne connaissait ni les bits spéciaux, ni `find -perm`, et `sudo -l` ne ressemblait pas à celui d'Ubuntu.
 
 **La décision :** le moteur apprend `s`, `S`, `t` et `T` dans `ls -l`, les modes `4755`, `u+s`, `+t` de `chmod` avec le umask et l'avertissement de GNU, et `find -perm`, `-user`, `-group`, calés sur GNU coreutils 9.4 et findutils 4.9.0 dans un vrai shell. Une nouvelle leçon fait auditer un serveur : trouver l'outil maison passé en SUID root par erreur, lui retirer ce bit, vérifier. La leçon sudo explique `sudo -l` et la faille `NOPASSWD`. Sous Windows, la même idée se lit dans les droits `icacls`.
 
-**L'impact :** le module Permissions passe à 6 leçons, le curriculum à 70, en français et en anglais. 10 nouveaux tests dont les attendus viennent du vrai shell ; 4 446 tests verts.
+**L'impact :** le module Permissions passe à 6 leçons, le curriculum à 73, en français et en anglais. 10 nouveaux tests dont les attendus viennent du vrai shell ; 4 495 tests verts.
+
+---
+
+## 🗂️ 20 décembre 2026 — Fichiers : organiser, retrouver, et une première mission
+
+*Module Fichiers & Dossiers · 3 leçons · 72 leçons au total*
+
+**Le défi :** le module s'arrêtait à `rm`. Le simulateur savait `find`, `cp -r` et `rmdir`, mais aucune leçon ne les enseignait, et aucun exercice ne laissait l'apprenant chercher seul la commande. Sous PowerShell, `Move-Item *.pdf factures` échouait alors qu'un vrai PowerShell 7 déplace tous les PDF.
+
+**La décision :** « Organiser ses dossiers » (`mkdir -p`, `cp -r`, `rmdir`), « Retrouver un fichier » (`find -name`, `-iname`, `-type`, `Get-ChildItem -Recurse -Filter`) et une première mission sans commande donnée : ranger un dossier `downloads` en désordre. Le moteur accepte désormais les jokers de `Move-Item`, `Copy-Item` et `Remove-Item` et les listes `mkdir a, b`, comme un vrai `pwsh` 7, et `rmdir` parle comme macOS sur macOS.
+
+**L'impact :** 72 leçons au lieu de 69, 8 dans le module Fichiers au lieu de 5. Cinq parcours métier citent les nouvelles leçons. 4 465 tests verts.
 
 ---
 
