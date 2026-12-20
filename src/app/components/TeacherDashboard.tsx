@@ -25,6 +25,7 @@
  * 2+ more role-gated entries (Mon institution / Statut demande), refactor
  * to a collapsible "Mes outils" section per THI-240.
  */
+import { useNoIndex } from '@/app/hooks/useNoIndex';
 import { useState, type CSSProperties } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Archive, BookCheck, LineChart, Plus, School, Send, Users } from 'lucide-react';
@@ -51,6 +52,7 @@ export function TeacherDashboard() {
 }
 
 function TeacherDashboardContent() {
+  useNoIndex();
   const { classes, loading, creating, error, createClass } = useTeacherClasses();
   const [isCreating, setIsCreating] = useState(false);
   const locale = useLocale();
@@ -75,7 +77,6 @@ function TeacherDashboardContent() {
           name="description"
           content={page.metaDescription}
         />
-        <meta name="robots" content="noindex,nofollow" />
       </Helmet>
 
       <header className="mb-6 flex flex-wrap items-start justify-between gap-3">

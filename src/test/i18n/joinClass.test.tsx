@@ -164,7 +164,7 @@ describe('join a class: the same page in both languages', () => {
     expect(document.querySelector('meta[name="description"]')?.getAttribute('content')).toBe(
       'Join your teacher’s class by entering the invitation code they shared with you.',
     );
-    expect(document.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('noindex,nofollow');
+    expect(document.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('noindex, nofollow');
   });
 
   it('with the code of the link already filled in', () => {

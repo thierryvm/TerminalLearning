@@ -1,3 +1,4 @@
+import { useNoIndex } from '@/app/hooks/useNoIndex';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useAuth } from '../../context/AuthContext';
@@ -39,6 +40,7 @@ import { consumeReturnLanguage, peekReturnLanguage } from '../../i18n/returnLang
  * inline note below for why email signup does not go through here.
  */
 export function AuthCallback() {
+  useNoIndex();
   const navigate = useNavigate();
   const { session, initialized } = useAuth();
   const redirected = useRef(false);

@@ -557,7 +557,7 @@ describe('supervision pages: guarded on both addresses', () => {
       expect(hasEnglish(`${page}/x`)).toBe(false);
     }
     for (const file of ['AdminPanel', 'InstitutionAdminPanel']) {
-      expect(readFileSync(`src/app/components/${file}.tsx`, 'utf8')).toContain('content="noindex,nofollow"');
+      expect(readFileSync(`src/app/components/${file}.tsx`, 'utf8')).toContain('useNoIndex()');
     }
     const robots = readFileSync('public/robots.txt', 'utf8');
     expect(robots).toContain('Disallow: /app/admin');
