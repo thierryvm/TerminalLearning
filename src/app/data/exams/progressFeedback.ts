@@ -23,8 +23,7 @@ export function progressFeedback(
   gained.forEach((id, i) => {
     const doneSoFar = before.length + i + 1;
     const cheer = copy.cheers[(doneSoFar - 1) % copy.cheers.length];
-    const left = total - after.length;
-    if (after.length < total) lines.push({ type: 'success', text: copy.taskDone(order.indexOf(id) + 1, left, cheer) });
+    if (after.length < total) lines.push({ type: 'success', text: copy.taskDone(order.indexOf(id) + 1, doneSoFar, total, cheer) });
   });
   const half = Math.ceil(total / 2);
   if (after.length === total && before.length < total) {
@@ -33,4 +32,10 @@ export function progressFeedback(
     lines.push({ type: 'success', text: copy.halfway });
   }
   return lines;
+}
+
+/** The recap printed when an exam is resumed: progress and the numbers of the tasks left. */
+export function resumeRecap(order: readonly string[], met: readonly string[], copy: ExamCopy['progress']): string {
+  const left = order.flatMap((id, i) => (met.includes(id) ? [] : [i + 1]));
+  return left.length === 0 ? copy.allDone(order.length) : copy.recap(met.length, order.length, left);
 }
