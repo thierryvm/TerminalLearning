@@ -1598,7 +1598,7 @@ export const curriculum: Module[] = [
           {
             type: 'text',
             content:
-              'En plus de `rwx`, Unix connaît trois **bits spéciaux**. Le plus important pour la sécurité est le **SUID** (*set user ID*) : un programme SUID s\'exécute avec les droits de son **propriétaire**, et non avec ceux de la personne qui le lance. C\'est ce qui permet à `passwd`, qui appartient à root, de modifier le fichier des mots de passe quand vous changez le vôtre.',
+              'En plus de `rwx`, Unix connaît trois **bits spéciaux**. Le plus important pour la sécurité est le **SUID** (set user ID) : un programme SUID s\'exécute avec les droits de son **propriétaire**, et non avec ceux de la personne qui le lance. C\'est ce qui permet à `passwd`, qui appartient à root, de modifier le fichier des mots de passe quand vous changez le vôtre.',
             contentByEnv: {
               windows:
                 'Windows n\'a pas de bits spéciaux : un programme tourne toujours avec le compte qui le lance, ou avec celui d\'un service. Le risque équivalent existe pourtant : un **service** lancé par `SYSTEM` dont le fichier `.exe` est modifiable par les utilisateurs. Celui qui remplace ce fichier fait exécuter son propre programme par `SYSTEM`. On le repère en lisant les droits du fichier avec `icacls`.',

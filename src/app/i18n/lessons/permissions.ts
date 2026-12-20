@@ -275,7 +275,7 @@ export const PERMISSIONS_EN: ModuleBody = {
       blocks: [
         {
           content:
-            'Besides `rwx`, Unix has three **special bits**. The most important one for security is **SUID** (*set user ID*): a SUID program runs with the rights of its **owner**, not with those of the person who starts it. That is how `passwd`, which belongs to root, can modify the password file when you change yours.',
+            'Besides `rwx`, Unix has three **special bits**. The most important one for security is **SUID** (set user ID): a SUID program runs with the rights of its **owner**, not with those of the person who starts it. That is how `passwd`, which belongs to root, can modify the password file when you change yours.',
           contentByEnv: {
             windows:
               'Windows has no special bits: a program always runs with the account that starts it, or with the account of a service. The equivalent risk exists all the same: a **service** started by `SYSTEM` whose `.exe` file can be modified by users. Whoever replaces that file gets `SYSTEM` to run their own program. You spot it by reading the rights of the file with `icacls`.',
