@@ -36,6 +36,16 @@ vi.mock('@/lib/hooks/useClassManagement', () => ({
 vi.mock('@/lib/hooks/useClassAssignments', () => ({
   useClassAssignments: () => ({ loading: false, loadFailed: false, assignments: [], busy: null, error: null, give: vi.fn(), close: vi.fn() }),
 }));
+// Evaluations (brique 3 bis): the rules are tested against Postgres (043).
+const evaluations = {
+  evaluations: {} as Record<string, { student_id: string; level: 'acquired' | 'in_progress' | 'not_acquired'; comment: string | null; updated_at: string }>,
+  loaded: true,
+  loadFailed: false,
+  busy: null as string | null,
+  save: vi.fn(async () => true),
+  clear: vi.fn(async () => true),
+};
+vi.mock('@/lib/hooks/useClassEvaluations', () => ({ useClassEvaluations: () => evaluations }));
 vi.mock('@/lib/hooks/useUserRole', () => ({ useUserRole: () => ({ role: 'teacher', loading: false }) }));
 vi.mock('../app/components/auth/RequireRole', () => ({
   RequireRole: ({ children }: { children: ReactNode }) => <>{children}</>,
@@ -140,5 +150,47 @@ describe('TeacherClassPage', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Rouvrir la classe' }));
     });
     expect(manage.setArchived).toHaveBeenCalledWith(false);
+  });
+
+  it('lets the teacher give a level and a comment to a student', async () => {
+    evaluations.evaluations = {};
+    evaluations.save.mockClear();
+    hookState.value = {
+      status: 'ready',
+      classInfo,
+      refresh: async () => {},
+      rows: [{ student_id: 's1', display_name: 'Alice', enrolled_at: '2026-12-01T08:00:00Z', lesson_id: null, completed_at: null }],
+    };
+    renderPage();
+    const alice = within(screen.getByRole('region', { name: 'Élèves' })).getByRole('row', { name: /Alice/ });
+    expect(within(alice).getByText('Pas encore évalué')).toBeTruthy();
+    fireEvent.click(within(alice).getByRole('button', { name: 'Évaluer Alice' }));
+    const levels = within(alice).getByRole('group', { name: 'Niveau de Alice' });
+    fireEvent.click(within(levels).getByRole('button', { name: 'Acquis' }));
+    expect(within(levels).getByRole('button', { name: 'Acquis' }).getAttribute('aria-pressed')).toBe('true');
+    expect(within(levels).getByRole('button', { name: 'En cours' }).getAttribute('aria-pressed')).toBe('false');
+    fireEvent.change(within(alice).getByLabelText(/Commentaire/), { target: { value: 'Bonne autonomie' } });
+    await act(async () => {
+      fireEvent.click(within(alice).getByRole('button', { name: 'Enregistrer' }));
+    });
+    expect(evaluations.save).toHaveBeenCalledWith('s1', 'acquired', 'Bonne autonomie');
+  });
+
+  it('shows a saved evaluation and freezes it in a closed class', () => {
+    evaluations.evaluations = {
+      s1: { student_id: 's1', level: 'in_progress', comment: 'Revoir les permissions', updated_at: '2026-12-18T10:00:00Z' },
+    };
+    hookState.value = {
+      status: 'ready',
+      classInfo: { ...classInfo, archived_at: '2026-12-19T10:00:00Z' },
+      refresh: async () => {},
+      rows: [{ student_id: 's1', display_name: 'Alice', enrolled_at: '2026-12-01T08:00:00Z', lesson_id: null, completed_at: null }],
+    };
+    renderPage();
+    const alice = within(screen.getByRole('region', { name: 'Élèves' })).getByRole('row', { name: /Alice/ });
+    expect(within(alice).getByText('En cours')).toBeTruthy();
+    expect(within(alice).getByText('Revoir les permissions')).toBeTruthy();
+    expect(within(alice).getByText('Classe fermée : évaluation figée.')).toBeTruthy();
+    expect(within(alice).queryByRole('button', { name: 'Évaluer Alice' })).toBeNull();
   });
 });

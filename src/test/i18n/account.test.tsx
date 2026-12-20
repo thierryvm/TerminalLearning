@@ -30,6 +30,10 @@ vi.mock('@/lib/hooks/useMyClassesAndRequest', async (original) => ({
 vi.mock('@/lib/hooks/useMyAssignments', () => ({
   useMyAssignments: () => ({ loading: false, failed: false, assignments: [] }),
 }));
+// Evaluations have their own tests (evaluations.test.tsx).
+vi.mock('@/lib/hooks/useMyEvaluations', () => ({
+  useMyEvaluations: () => ({ loading: false, failed: false, evaluations: [] }),
+}));
 
 type TicketsState = import('../../lib/hooks/useMySupportTickets').UseMySupportTicketsResult;
 const tickets = vi.hoisted(() => ({ state: null as unknown }));

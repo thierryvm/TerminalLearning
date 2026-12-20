@@ -22,6 +22,7 @@ import { RequireRole } from '../auth/RequireRole';
 import { ClassAssignmentsSection } from './ClassAssignmentsSection';
 import { ClassManagementPanel } from './ClassManagementPanel';
 import { ClassStartGuide } from './ClassStartGuide';
+import { StudentEvaluationCell } from './StudentEvaluationCell';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
@@ -32,6 +33,7 @@ import { localizePath } from '@/app/i18n/paths';
 import { TEACHER_COPY, curriculumFor, type TeacherCopy } from '@/app/i18n/teacher';
 import { TEACHER_GUIDE_COPY } from '@/app/i18n/teacherGuide';
 import { useClassManagement } from '@/lib/hooks/useClassManagement';
+import { useClassEvaluations } from '@/lib/hooks/useClassEvaluations';
 import { useClassProgress } from '@/lib/hooks/useClassProgress';
 import {
   INACTIVITY_DAYS,
@@ -81,10 +83,12 @@ function TeacherClassContent() {
   const { classId } = useParams();
   const { status, classInfo, rows, refresh } = useClassProgress(classId);
   const manage = useClassManagement(classId);
+  const evaluations = useClassEvaluations(classId);
   const [confirmRemove, setConfirmRemove] = useState<string | null>(null);
   const locale = useLocale();
   const guide = TEACHER_GUIDE_COPY[locale];
   const t = TEACHER_COPY[locale].classPage;
+  const evalCopy = TEACHER_COPY[locale].evaluation;
 
   // `now` is captured with the data: the "days since" column must not drift
   // between renders of the same fetch.
@@ -210,6 +214,11 @@ function TeacherClassContent() {
                 <h2 id="students-heading" tabIndex={-1} className="text-lg font-semibold text-[var(--github-text-primary)] mb-3 outline-none scroll-mt-4">
                   {guide.studentsHeading}
                 </h2>
+                {evaluations.loadFailed && (
+                  <p role="alert" className="mb-3 text-sm text-[var(--github-red)]">
+                    {evalCopy.loadFailed}
+                  </p>
+                )}
                 <Card variant="tl-surface" className="p-0 gap-0 overflow-hidden">
                   <Table scrollLabel={t.studentsScroll}>
                     <TableCaption className="sr-only">
@@ -222,6 +231,7 @@ function TeacherClassContent() {
                         <TableHead scope="col">{t.colModules}</TableHead>
                         <TableHead scope="col">{t.colActivity}</TableHead>
                         <TableHead scope="col">{t.colNext}</TableHead>
+                        <TableHead scope="col">{evalCopy.column}</TableHead>
                         <TableHead scope="col">
                           <span className="sr-only">{t.colActions}</span>
                         </TableHead>
@@ -280,6 +290,19 @@ function TeacherClassContent() {
                               ) : (
                                 <span className="text-emerald-400">{t.allDone}</span>
                               )}
+                            </TableCell>
+                            <TableCell className="align-top">
+                              <StudentEvaluationCell
+                                studentName={s.displayName}
+                                evaluation={evaluations.evaluations[s.studentId]}
+                                archived={Boolean(classInfo.archived_at)}
+                                ready={evaluations.loaded}
+                                busy={evaluations.busy === s.studentId}
+                                copy={evalCopy}
+                                dateLocale={TEACHER_COPY[locale].dateLocale}
+                                onSave={(level, comment) => evaluations.save(s.studentId, level, comment)}
+                                onClear={() => evaluations.clear(s.studentId)}
+                              />
                             </TableCell>
                             <TableCell className="text-xs whitespace-nowrap">
                               {confirmRemove === s.studentId ? (
