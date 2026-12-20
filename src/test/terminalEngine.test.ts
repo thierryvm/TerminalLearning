@@ -4364,3 +4364,79 @@ describe('downloads land in the folder', () => {
     expect(text).toContain('Reply from 8.8.8.8:');
   });
 });
+
+// Expected values captured in a real bash with GNU coreutils 9.4 (Ubuntu 24.04), 20 December 2026.
+describe('base64 and sha256sum (GNU coreutils 9.4)', () => {
+  const run = (cmds: string[], env: 'linux' | 'macos' | 'windows' = 'linux') => {
+    let state = makeState();
+    let last = processCommand(state, 'true', env);
+    for (const c of cmds) { last = processCommand(state, c, env); state = last.newState; }
+    return { texts: last.lines.map((l) => l.text), types: last.lines.map((l) => l.type), status: last.status };
+  };
+
+  it('encodes a file and a pipe with the final newline, as on disk', () => {
+    expect(run(['echo hello > a.txt', 'base64 a.txt']).texts).toEqual(['aGVsbG8K']);
+    expect(run(['echo hello | base64']).texts).toEqual(['aGVsbG8K']);
+  });
+
+  it('decodes, also through a pipe of base64', () => {
+    expect(run(['echo aGVsbG8K | base64 -d']).texts).toEqual(['hello']);
+    expect(run(['echo aGVsbG8K | base64 --decode']).texts).toEqual(['hello']);
+    expect(run(["echo 'TL{decoded_flag}' > f.txt", 'base64 f.txt | base64 -d']).texts).toEqual(['TL{decoded_flag}']);
+  });
+
+  it('prints what it could decode before an invalid input, then fails', () => {
+    expect(run(['echo aGVsbG8 | base64 -d']).texts).toEqual(['hello', 'base64: invalid input']);
+    expect(run(['echo aGVsbG8 > bad.txt', 'base64 -d bad.txt']).status).toBe(1);
+    expect(run(["echo '???' | base64 -d"]).texts).toEqual(['base64: invalid input']);
+  });
+
+  it('wraps at 76 columns, or as -w says', () => {
+    expect(run([`echo '${Array.from({ length: 40 }, (_, i) => i + 1).join(' ')}' > n.txt`, 'base64 n.txt']).texts).toEqual([
+      'MSAyIDMgNCA1IDYgNyA4IDkgMTAgMTEgMTIgMTMgMTQgMTUgMTYgMTcgMTggMTkgMjAgMjEgMjIg',
+      'MjMgMjQgMjUgMjYgMjcgMjggMjkgMzAgMzEgMzIgMzMgMzQgMzUgMzYgMzcgMzggMzkgNDAK',
+    ]);
+    const enc = run(['echo hello | base64 -w 4']).texts;
+    expect(enc).toEqual(['aGVs', 'bG8K']);
+    expect(run(['echo hello | base64 -w 0']).texts).toEqual(['aGVsbG8K']);
+    expect(run(['echo hello | base64 -w 99999999999']).texts).toEqual(['aGVsbG8K']);
+  });
+
+  it('reports errors like GNU', () => {
+    expect(run(['base64 nope'])).toMatchObject({ texts: ['base64: nope: No such file or directory'], status: 1 });
+    expect(run(['mkdir d', 'base64 d'])).toMatchObject({ texts: ['base64: read error: Is a directory'], status: 1 });
+    expect(run(['touch a b', 'base64 a b'])).toMatchObject({
+      texts: ["base64: extra operand 'b'", "Try 'base64 --help' for more information."], status: 1,
+    });
+    expect(run(['base64 -x']).texts).toEqual(["base64: invalid option -- 'x'", "Try 'base64 --help' for more information."]);
+    expect(run(['echo a | base64 -w abc']).texts).toEqual(["base64: invalid wrap size: 'abc'"]);
+    expect(run(['echo a | base64 -w -1']).texts).toEqual(["base64: invalid wrap size: '-1'"]);
+  });
+
+  it('fingerprints files and standard input with sha256sum', () => {
+    expect(run(['echo hello > a.txt', 'sha256sum a.txt']).texts)
+      .toEqual(['5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03  a.txt']);
+    expect(run(["echo 'TL{decoded_flag}' > f.txt", 'sha256sum f.txt']).texts)
+      .toEqual(['e72beff07c1b9206286c183e0c7895c0194f2710567ebf011d59aea82f6b7784  f.txt']);
+    expect(run(['echo hello | sha256sum']).texts)
+      .toEqual(['5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03  -']);
+    expect(run(['touch e.txt', 'sha256sum e.txt']).texts)
+      .toEqual(['e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  e.txt']);
+  });
+
+  it('goes on after a missing file and fails at the end', () => {
+    const r = run(['echo hello > a.txt', 'sha256sum nope a.txt']);
+    expect(r.texts).toEqual([
+      'sha256sum: nope: No such file or directory',
+      '5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03  a.txt',
+    ]);
+    expect(r.status).toBe(1);
+    expect(run(['mkdir d', 'sha256sum d'])).toMatchObject({ texts: ['sha256sum: d: Is a directory'], status: 1 });
+    expect(run(['sha256sum -x']).texts).toEqual(["sha256sum: invalid option -- 'x'", "Try 'sha256sum --help' for more information."]);
+  });
+
+  it('does not exist under PowerShell', () => {
+    const r = run(['base64 a.txt'], 'windows');
+    expect(r.types).toContain('error');
+  });
+});

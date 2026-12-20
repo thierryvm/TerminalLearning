@@ -284,6 +284,42 @@ const baseCatalogue: BaseCategory[] = [
         summary: "Voir le début ou la fin d'un fichier",
         commonErrors: [],
       },
+      {
+        id: 'base64',
+        name: 'base64',
+        category: 'lecture',
+        level: 2,
+        recommendedFor: ['linux', 'macos'],
+        variants: [
+          { environment: 'linux', command: 'base64 -d fichier.txt' },
+          { environment: 'macos', command: 'base64 -d fichier.txt' },
+        ],
+        compatibility: ['linux', 'macos'],
+        syntax: 'base64 [-d] [fichier]',
+        summary: 'Encoder ou décoder du texte en base64',
+        commonErrors: [
+          'Croire que base64 cache un secret : c’est un encodage, pas un chiffrement. N’importe qui le décode avec -d.',
+          'macOS : la version d’Apple lit aussi un fichier avec -i (base64 -i fichier.txt). Ce terminal montre la version GNU de Linux.',
+          'Windows : pas de base64 dans PowerShell, on passe par [Convert]::FromBase64String.',
+        ],
+      },
+      {
+        id: 'sha256sum',
+        name: 'sha256sum',
+        category: 'lecture',
+        level: 2,
+        recommendedFor: ['linux'],
+        variants: [
+          { environment: 'linux', command: 'sha256sum fichier.txt' },
+        ],
+        compatibility: ['linux'],
+        syntax: 'sha256sum fichier...',
+        summary: 'Calculer l’empreinte SHA-256 d’un fichier',
+        commonErrors: [
+          'Confondre empreinte et chiffrement : une empreinte ne se « déchiffre » pas, elle sert à vérifier qu’un fichier n’a pas changé.',
+          'macOS : shasum -a 256 fichier.txt ; Windows : Get-FileHash fichier.txt. Seule la forme Linux est simulée ici.',
+        ],
+      },
     ],
   },
 
@@ -1466,6 +1502,11 @@ const OFFICIAL_DOCS: Record<string, OfficialDoc[]> = {
     { label: 'Microsoft Learn — Where-Object (Windows)', url: `${PS}microsoft.powershell.core/where-object` },
   ],
   wc: [{ label: 'man7.org (Linux)', url: `${M1}wc.1.html` }],
+  base64: [{ label: 'man7.org (Linux)', url: `${M1}base64.1.html` }],
+  sha256sum: [
+    { label: 'man7.org (Linux)', url: `${M1}sha256sum.1.html` },
+    { label: 'Microsoft Learn — Get-FileHash (Windows)', url: `${PS}microsoft.powershell.utility/get-filehash` },
+  ],
   sort: [
     { label: 'man7.org (Linux)', url: `${M1}sort.1.html` },
     { label: 'Microsoft Learn — Sort-Object (Windows)', url: `${PS}microsoft.powershell.utility/sort-object` },

@@ -5,6 +5,18 @@
 
 ---
 
+## 🔐 20 December 2026 — base64 and sha256sum in the simulator
+
+*Reference · 84 commands · Ethical hacking path*
+
+**The challenge:** the Ethical hacking path has to teach that a password "hidden" in base64 can be read in one command, and that a fingerprint proves a file has not changed. The simulator knew neither `base64` nor `sha256sum`.
+
+**The decision:** both commands join the engine, matched against GNU coreutils 9.4 in a real bash: encoding with the final newline as on a disk, `-d` which decodes what it can then reports `invalid input`, `-w` for the line width, and the same error messages. `sha256sum` reuses the SHA-256 computation already there for SSH key fingerprints. Under PowerShell they do not exist, as in real life; the Reference gives `Get-FileHash`, and `shasum -a 256` for macOS.
+
+**The impact:** the Reference goes from 82 to 84 commands, in French and English. 8 new tests whose expected values come from the real bash; 4,358 tests green.
+
+---
+
 ## 🏴 20 December 2026 — An Ethical hacking path
 
 *Career paths · 8th path · no migration*

@@ -31,7 +31,7 @@ No account required. No setup. Just open it and start learning.
 
 - 🖥️ **Interactive terminal** — type real commands, get real feedback (not just theory)
 - 🌍 **Multi-environment** — learn on Linux, macOS, or Windows — the interface adapts
-- 🔒 **Progressive curriculum** — 11 modules, 66 lessons, 82+ documented commands, 3,000+ unit tests
+- 🔒 **Progressive curriculum** — 11 modules, 66 lessons, 84+ documented commands, 3,000+ unit tests
 - 🧭 **Career paths** — 7 job-oriented paths ([`/parcours`](https://terminallearning.dev/parcours)): developer, sysadmin/DevOps, data, cybersecurity, IT support, creatives, teachers & students — each one links the lessons it needs and the skills it validates
 - 🇫🇷 🇬🇧 **French / English** — French first; the home page, career paths, story and privacy policy are also in English ([`/en`](https://terminallearning.dev/en)), lessons are being translated module by module
 - 🤖 **AI as a dev tool** — dedicated module on using AI professionally (prompts, validation, limits)

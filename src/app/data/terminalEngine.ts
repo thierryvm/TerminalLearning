@@ -15,6 +15,7 @@ import type { PsCmdlet } from './commands/psParams';
 import { GET_UNIQUE, GROUP_OBJECT, SORT_OBJECT, helpNote, psGetUnique, psGroupLines, psSortLines, runCut, runDiff, runSort, runUniq, runWc } from './commands/textTools';
 import { compareLines, compareTable, psWhereObject } from './commands/psFilters';
 import type { ReadText } from './commands/textTools';
+import { runBase64, runSha256sum } from './commands/encoding';
 import { runFind, runXargs } from './commands/find';
 import { expandGlob } from './commands/glob';
 import type { FindDeps } from './commands/find';
@@ -210,7 +211,7 @@ export function getPrompt(state: TerminalState, env: TerminalEnv = 'linux'): str
 const COMPLETION_COMMANDS = [
   'pwd', 'ls', 'cd', 'mkdir', 'touch', 'cat', 'echo', 'rm', 'cp', 'mv',
   'grep', 'head', 'tail', 'wc', 'chmod', 'whoami', 'hostname', 'date',
-  'uname', 'history', 'ps', 'kill', 'clear', 'help', 'man', 'exit',
+  'uname', 'history', 'ps', 'kill', 'clear', 'help', 'man', 'exit', 'base64', 'sha256sum',
   'about', 'hall-of-fame',
   'export', 'env', 'printenv', 'source', 'crontab',
   'chown', 'chgrp', 'sudo', 'top', 'htop', 'jobs', 'fg', 'bg', 'tee',
@@ -1789,13 +1790,13 @@ function lineCount(args: string[], fallback: number): number {
  * `sort`, `uniq` and `cut` (GNU): from their files, from standard input, or
  * both (`-`). `sort -o` and `uniq in out` write a file instead of the screen.
  */
-function runTextTool(state: TerminalState, cmd: 'sort' | 'uniq' | 'cut' | 'wc', args: string[], stdin: string | undefined): CommandOutput {
+function runTextTool(state: TerminalState, cmd: 'sort' | 'uniq' | 'cut' | 'wc' | 'base64' | 'sha256sum', args: string[], stdin: string | undefined): CommandOutput {
   const read: ReadText = (p) => {
     const node = getNode(state.root, resolvePath(state, p));
     if (!node) return { error: 'missing' };
     return node.type === 'directory' ? { error: 'directory' } : { content: node.content };
   };
-  const result = ({ sort: runSort, uniq: runUniq, cut: runCut, wc: runWc })[cmd](args, stdin, read);
+  const result = ({ sort: runSort, uniq: runUniq, cut: runCut, wc: runWc, base64: runBase64, sha256sum: runSha256sum })[cmd](args, stdin, read);
   if (!result.writeTo) return { lines: result.lines, newState: state, status: result.status };
   const typed = result.writeTo.path;
   const path = resolvePath(state, typed);
@@ -2100,6 +2101,12 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
       const matches = input.filter((line) => regexResult.regex.test(line));
       return { ...same(outLines(matches)), status: matches.length ? 0 : 1 };
     }
+
+    case 'base64':
+    case 'sha256sum':
+      // GNU coreutils; PowerShell has neither (it uses [Convert] and Get-FileHash).
+      if (env !== 'windows') return runTextTool(state, cmd, args, stdin);
+      return runSimple(state, text, env);
 
     case 'sort':
     case 'uniq':
@@ -3063,6 +3070,7 @@ function runSimple(state: TerminalState, trimmed: string, env: TerminalEnv): Com
   }
 
   if ((cmd === 'sort' || cmd === 'uniq' || cmd === 'cut') && env !== 'windows') return runTextTool(newState, cmd, args, undefined);
+  if ((cmd === 'base64' || cmd === 'sha256sum') && env !== 'windows') return runTextTool(newState, cmd, args, undefined);
   if (cmd === 'diff' && env !== 'windows') return runDiffTool(newState, args, undefined);
   if ((cmd === 'find' || cmd === 'xargs') && env !== 'windows') {
     const runner = commandRunner(newState, env);
