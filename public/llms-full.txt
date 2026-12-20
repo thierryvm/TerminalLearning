@@ -19,7 +19,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ## Curriculum Structure
 
-11 modules, 69 lessons total. Modules unlock progressively as the learner completes prerequisites.
+11 modules, 72 lessons total. Modules unlock progressively as the learner completes prerequisites.
 
 ---
 
@@ -38,7 +38,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ---
 
-### Module 2 — Fichiers & Dossiers (5 lessons)
+### Module 2 — Fichiers & Dossiers (8 lessons)
 
 **Goal**: Create, copy, move, and delete files and directories.
 
@@ -49,6 +49,9 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 | cp — Copier | `cp`, `cp -r` | /app/learn/fichiers/cp |
 | mv — Déplacer & Renommer | `mv` | /app/learn/fichiers/mv |
 | rm — Supprimer | `rm`, `rm -r`, `rm -rf` | /app/learn/fichiers/rm |
+| mkdir -p, cp -r, rmdir — Organiser ses dossiers | `mkdir -p`, `cp -r`, `rmdir` | /app/learn/fichiers/arborescence |
+| find — Retrouver un fichier | `find -name`, `find -iname`, `find -type` | /app/learn/fichiers/find |
+| Mission — Ranger le dossier Téléchargements | `mkdir`, `mv *.pdf`, `rmdir`, `find` | /app/learn/fichiers/mission-fichiers |
 
 ---
 

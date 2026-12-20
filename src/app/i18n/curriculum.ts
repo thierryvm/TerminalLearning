@@ -36,6 +36,9 @@ export const CURRICULUM_EN: Record<string, ModuleText> = {
       cp: { title: 'cp — Copy' },
       mv: { title: 'mv — Move & Rename' },
       rm: { title: 'rm — Delete' },
+      arborescence: { title: 'mkdir -p, cp -r, rmdir — Organise your folders' },
+      find: { title: 'find — Find a file' },
+      'mission-fichiers': { title: 'Mission — Tidy up the Downloads folder' },
     },
   },
   lecture: {

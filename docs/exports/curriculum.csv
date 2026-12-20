@@ -10,6 +10,9 @@ fichiers,Fichiers & Dossiers,touch,touch — Créer des fichiers,Créez de nouve
 fichiers,Fichiers & Dossiers,cp,cp — Copier,Copiez des fichiers et des répertoires,yes,custom
 fichiers,Fichiers & Dossiers,mv,mv — Déplacer & Renommer,Déplacez ou renommez des fichiers et répertoires,yes,custom
 fichiers,Fichiers & Dossiers,rm,rm — Supprimer,Supprimez des fichiers et des répertoires,yes,custom
+fichiers,Fichiers & Dossiers,arborescence,"mkdir -p, cp -r, rmdir — Organiser ses dossiers","Créez une arborescence d'un coup, copiez un dossier entier et supprimez sans risque les dossiers vid",yes,steps
+fichiers,Fichiers & Dossiers,find,find — Retrouver un fichier,"Fouillez un dossier et tous ses sous-dossiers par nom, par type ou par taille",yes,steps
+fichiers,Fichiers & Dossiers,mission-fichiers,Mission — Ranger le dossier Téléchargements,"Sans commande donnée : triez factures, photos et notes, puis faites le ménage",yes,steps
 lecture,Lecture de fichiers,cat,cat — Afficher le contenu,Lisez et affichez le contenu d'un fichier,yes,custom
 lecture,Lecture de fichiers,head-tail,head & tail — Début et fin,Affichez le début ou la fin d'un fichier,yes,custom
 lecture,Lecture de fichiers,grep,grep — Rechercher dans les fichiers,Trouvez des mots et patterns dans vos fichiers,yes,custom

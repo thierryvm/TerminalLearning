@@ -18,6 +18,12 @@ export interface GlobEntry { name: string; isDir: boolean }
 /** The entries of the folder at these absolute path parts, or null when it is not a folder. */
 export type ListDir = (parts: string[]) => GlobEntry[] | null;
 
+/**
+ * `powershell`: the wildcards of a PowerShell -Path (Move-Item *.pdf). They
+ * ignore case and match dot files too (checked with pwsh 7 on 20 December 2026).
+ */
+export interface GlobOptions { powershell?: boolean }
+
 /** Does this word hold a wildcard typed without quotes or backslash? */
 export const hasActiveWildcard = (meta: boolean[]) => meta.some(Boolean);
 
@@ -63,7 +69,7 @@ function bracketExpression(chars: string[], start: number): { re: string; end: n
 }
 
 /** One path segment as a RegExp; null when the pattern cannot match anything (`[z-a]`). */
-function segmentRegex(chars: string[], meta: boolean[]): RegExp | null {
+function segmentRegex(chars: string[], meta: boolean[], ignoreCase = false): RegExp | null {
   let re = '';
   for (let i = 0; i < chars.length; i++) {
     const c = chars[i];
@@ -79,7 +85,7 @@ function segmentRegex(chars: string[], meta: boolean[]): RegExp | null {
     } else re += c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   }
   try {
-    return new RegExp(`^${re}$`, 'su');
+    return new RegExp(`^${re}$`, ignoreCase ? 'siu' : 'su');
   } catch {
     return null;
   }
@@ -89,7 +95,8 @@ function segmentRegex(chars: string[], meta: boolean[]): RegExp | null {
  * Expands `word` (with `meta[i]` true for each active wildcard character),
  * relative to `cwd`. Returns the sorted matches, or [] when there is none.
  */
-export function expandGlob(word: string, meta: boolean[], cwd: string[], list: ListDir): string[] {
+export function expandGlob(word: string, meta: boolean[], cwd: string[], list: ListDir, options: GlobOptions = {}): string[] {
+  const { powershell = false } = options;
   // UTF-16 units, like the flags parseArgs keeps for each character.
   const chars = word.split('');
   // Split into segments on "/", keeping each character's flag.
@@ -119,15 +126,18 @@ export function expandGlob(word: string, meta: boolean[], cwd: string[], list: L
       found = found.flatMap((f) => {
         const parts = text === '.' ? f.parts : text === '..' ? f.parts.slice(0, -1) : [...f.parts, text];
         const parent = list(f.parts);
-        const entry = text === '.' || text === '..' ? { isDir: true } : parent?.find((e) => e.name === text);
+        const same = (name: string) => (powershell ? name.toLowerCase() === text.toLowerCase() : name === text);
+        const entry = text === '.' || text === '..' ? { name: text, isDir: true } : parent?.find((e) => same(e.name));
         if (!entry || (!last && !entry.isDir)) return [];
-        return [{ parts, shown: join(f.shown, text), isDir: entry.isDir }];
+        const name = text === '.' || text === '..' ? text : entry.name;
+        return [{ parts: text === '.' || text === '..' ? parts : [...f.parts, name], shown: join(f.shown, name), isDir: entry.isDir }];
       });
       return;
     }
-    const re = segmentRegex(seg.chars, seg.meta);
+    const re = segmentRegex(seg.chars, seg.meta, powershell);
     if (!re) { found = []; return; }
-    const dotted = seg.chars[0] === '.' && !seg.meta[0];
+    // bash hides dot files from `*`; PowerShell wildcards match them like any name.
+    const dotted = powershell || (seg.chars[0] === '.' && !seg.meta[0]);
     found = found.flatMap((f) => (list(f.parts) ?? [])
       .filter((e) => (dotted || !e.name.startsWith('.')) && e.name !== '.' && e.name !== '..' && re.test(e.name))
       .filter((e) => last || e.isDir)
