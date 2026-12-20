@@ -278,13 +278,20 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
 
         setSyncStatus('syncing');
 
-        // Abort if Supabase doesn't respond within 5 s — prevents a long yellow dot.
-        // Free-tier cold starts are typically < 3 s; 5 s gives a safe margin.
-        const abortTimer = setTimeout(() => controller.abort(), 5_000);
-
         // Bail out silently if the sync was cancelled by unmount, sign-out, or
         // a newer sync — those paths already set the correct syncStatus.
         const superseded = () => cancelled || activeUserId !== userId;
+
+        // Abort if Supabase doesn't respond within 5 s — prevents a long yellow dot.
+        // Free-tier cold starts are typically < 3 s; 5 s gives a safe margin.
+        const abortTimer = setTimeout(() => controller.abort(), 5_000);
+        // The abort above only cuts the HTTP request. A query that never gets to
+        // send it (the auth client waiting on its session lock, a stalled chunk)
+        // would leave « Sync… » on screen for good: after 10 s, say it failed.
+        // A late success still turns the dot green.
+        const watchdog = setTimeout(() => {
+          if (!superseded() && activeController === controller) setSyncStatus('error');
+        }, 10_000);
 
         try {
           const { data: remote, error } = await client
@@ -312,7 +319,8 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
             }));
             const { error: upsertError } = await client
               .from('progress')
-              .upsert(upserts, { onConflict: 'user_id,lesson_id' });
+              .upsert(upserts, { onConflict: 'user_id,lesson_id' })
+              .abortSignal(controller.signal);
             if (upsertError) throw upsertError;
           }
 
@@ -325,6 +333,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
           setSyncStatus('error');
         } finally {
           clearTimeout(abortTimer);
+          clearTimeout(watchdog);
         }
       };
 
