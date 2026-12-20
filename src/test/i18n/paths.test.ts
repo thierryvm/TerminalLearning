@@ -27,7 +27,7 @@ describe('links between languages', () => {
   });
 
   it('never invents an English page that is not translated yet', () => {
-    expect(hasEnglish('/changelog')).toBe(false);
+    expect(hasEnglish('/auth/callback')).toBe(false);
     expect(hasEnglish('/app/teacher/pending')).toBe(false);
     expect(hasEnglish('/app/teacher/classes')).toBe(false);
     expect(hasEnglish('/app/teacher/classes/abc/extra')).toBe(false);
@@ -39,7 +39,7 @@ describe('links between languages', () => {
     expect(otherLanguage('/app/join')).toEqual({ locale: 'en', to: '/en/app/join' });
     expect(otherLanguage('/app/teacher')).toEqual({ locale: 'en', to: '/en/app/teacher' });
     expect(otherLanguage('/en/app/teacher/classes/abc')).toEqual({ locale: 'fr', to: '/app/teacher/classes/abc' });
-    expect(otherLanguage('/changelog')).toBeNull();
+    expect(otherLanguage('/auth/callback')).toBeNull();
   });
 
   it('opens the command reference in English, one address per command', () => {

@@ -698,7 +698,7 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
         <FadeIn direction="none">
           <SectionHeading eyebrow={t.roadmap.eyebrow} title={t.roadmap.title}>
             {t.roadmap.leadStart}{' '}
-            <Link to="/changelog" className={TEXT_LINK}>{t.roadmap.changelog}</Link>.
+            <Link to={localizePath('/changelog', locale)} className={TEXT_LINK}>{t.roadmap.changelog}</Link>.
           </SectionHeading>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -870,7 +870,7 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
             >
               GitHub
             </a>
-            <Button variant="nav-link" size="footer-link" onClick={() => navigate('/changelog')}>Changelog</Button>
+            <Button variant="nav-link" size="footer-link" onClick={() => navigate(localizePath('/changelog', locale))}>Changelog</Button>
             <Button variant="nav-link" size="footer-link" onClick={() => navigate(localizePath('/story', locale))}>{t.footer.story}</Button>
             <Button variant="nav-link" size="footer-link" onClick={() => navigate(localizePath('/privacy', locale))}>{t.footer.privacy}</Button>
             <Button asChild variant="nav-link" size="footer-link">

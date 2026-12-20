@@ -113,10 +113,12 @@ describe('in a lesson', () => {
     act(() => setCareerPath('admin-systeme-devops'));
     renderAt('/', <CareerPathLessonNote moduleId="reseau" lessonId="ssh" />);
     const note = screen.getByRole('complementary', { name: /Ton parcours : Administration système et DevOps/ });
-    expect(note).toHaveTextContent('étape 8/8, leçon clé');
+    expect(note).toHaveTextContent('étape 8/8, leçon à connaître');
+    // Passing the lesson is module theory: the note says it does not validate the path.
+    expect(note).toHaveTextContent('compte pour le module, pas pour ton parcours. Parcours : 0/3 niveaux');
     expect(note).toHaveTextContent('Tester une connexion et travailler à distance en SSH.');
     const scp = getLessonById('reseau', 'scp')!;
-    const next = screen.getByRole('link', { name: new RegExp(`Prochaine leçon clé : ${scp.title}`) });
+    const next = screen.getByRole('link', { name: new RegExp(`Prochaine leçon à connaître : ${scp.title}`) });
     expect(next.getAttribute('href')).toBe('/app/learn/reseau/scp');
     expect(next).toHaveTextContent('en aperçu, module pas encore débloqué');
     expect(screen.getByRole('link', { name: /Parcours Administration/ }).getAttribute('href')).toBe('/parcours/admin-systeme-devops');
@@ -133,7 +135,7 @@ describe('on the dashboard and the path page', () => {
     expect(screen.getByText(`Leçons à connaître : 0/${total} vues dans les modules`)).toBeInTheDocument();
     expect(screen.getByText('Niveaux du parcours validés : 0/3')).toBeInTheDocument();
     const first = keyLessons(data)[0];
-    const link = screen.getByRole('link', { name: /Prochaine leçon clé/ });
+    const link = screen.getByRole('link', { name: /Prochaine leçon à connaître/ });
     expect(link.getAttribute('href')).toBe(`/app/learn/${first.moduleId}/${first.lessonId}`);
     expect(link).not.toHaveTextContent('en aperçu');
   });
