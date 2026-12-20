@@ -64,7 +64,10 @@ export function useFocusTrap(active: boolean, containerRef: React.RefObject<HTML
     container.addEventListener('keydown', onKeyDown);
     return () => {
       container.removeEventListener('keydown', onKeyDown);
-      previouslyFocused?.focus?.();
+      // The opener may be gone (the lesson's menu button remounts with the next lesson):
+      // the page's main region takes the focus rather than the document body.
+      if (previouslyFocused?.isConnected) previouslyFocused.focus?.();
+      else document.getElementById('contenu')?.focus();
     };
   }, [active, containerRef]);
 }

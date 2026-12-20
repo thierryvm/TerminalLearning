@@ -5,6 +5,18 @@
 
 ---
 
+## 📖 20 December 2026 — Lesson theory in the new design
+
+*Design · lesson page · desktop and mobile*
+
+**The challenge:** the theory, what you read before the terminal, kept the old header: a tiny dot, a flat title. On a phone, two bars stacked at the top, and the lesson opened on the terminal before anything had been read.
+
+**The decision:** the lesson's opening carries the module's pill in its colour, "Lesson 2 of 6", and a title lit by the chosen system. The theory pane gets the same glow as the terminal, and the text grows a little for reading. On a phone, a single bar (menu, title, Theory/Terminal switch), the lesson opens on the theory, and the exercise offers a "Do the exercise in the terminal" button.
+
+**The impact:** one bar instead of two on mobile, reading before practice, no overflow at 390 and 1,440 px. 4,351 tests green.
+
+---
+
 ## 🏴 20 December 2026 — An Ethical hacking path
 
 *Career paths · 8th path · no migration*

@@ -1,5 +1,5 @@
 import { stripComment } from '@/app/data/commands/shellSyntax';
-import { useState, useCallback, useMemo, useRef, type CSSProperties, type ReactNode } from 'react';
+import { useState, useCallback, useLayoutEffect, useMemo, useRef, type CSSProperties, type ReactNode } from 'react';
 import { useParams, useNavigate } from 'react-router';
 import {
   ChevronLeft, ChevronRight, CheckCircle2, Terminal,
@@ -32,6 +32,8 @@ import { moduleTitle } from '@/app/i18n/curriculum';
 import { useAppLanguage, useLocalizePath } from '@/app/i18n/useAppLanguage';
 import { PageLoader } from './PageLoader';
 import { ENV_GLOW } from './landing/envGlow';
+import { MenuButton } from './Sidebar';
+import { useLayoutChrome } from './layoutChrome';
 
 // Shared Précédent / Suivant (or Dashboard) navigation. Rendered in two places
 // (THI-313): the desktop in-content footer AND a mobile-only persistent footer,
@@ -114,15 +116,24 @@ function LessonTopBar({ mod, lesson, lessonIndex, children }: {
   const navigate = useNavigate();
   const t = APP_COPY[useLocale()].lesson;
   const to = useLocalizePath();
+  // On a phone this bar replaces the app's own: one bar, with the menu in it.
+  const chrome = useLayoutChrome();
+  const setOwnTopBar = chrome?.setOwnTopBar;
+  useLayoutEffect(() => {
+    if (!setOwnTopBar) return;
+    setOwnTopBar(true);
+    return () => setOwnTopBar(false);
+  }, [setOwnTopBar]);
   return (
-    <div className="shrink-0 border-b border-[var(--github-border-primary)] bg-[var(--github-border-secondary)] px-4 py-3 flex items-center gap-3">
+    <div className="shrink-0 min-h-14 border-b border-[var(--github-border-primary)] bg-[var(--github-border-secondary)] px-3 sm:px-4 py-2 lg:py-3 flex items-center gap-2 sm:gap-3">
+      {chrome && <MenuButton onClick={chrome.openMenu} />}
       <Button
         type="button"
         variant="nav-link"
         size="tl-nav-inline"
         onClick={() => navigate(to('/app'))}
         aria-label={t.dashboardAria}
-        className="-ml-2"
+        className={chrome ? 'max-lg:hidden -ml-2' : '-ml-2'}
       >
         <ChevronLeft className="size-4" aria-hidden="true" />
         <span className="hidden sm:inline">{t.dashboard}</span>
@@ -139,6 +150,22 @@ function LessonTopBar({ mod, lesson, lessonIndex, children }: {
       </span>
       {children}
     </div>
+  );
+}
+
+// The lesson's opening: its module in its own colour, the title lit by the
+// chosen system, and what the lesson is about. Shared by the open lesson and its preview.
+function LessonHeader({ mod, lesson, lessonIndex }: { mod: Module; lesson: Lesson; lessonIndex: number }) {
+  const t = APP_COPY[useLocale()].lesson;
+  return (
+    <header className="tl-lesson-head mb-6" style={{ '--tl-accent': mod.color } as CSSProperties}>
+      <p className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-3 text-xs">
+        <span className="tl-lesson-mod">{mod.title}</span>
+        <span className="font-mono text-[var(--github-text-secondary)]">{t.lessonOf(lessonIndex + 1, mod.lessons.length)}</span>
+      </p>
+      <h1 className="tl-display tl-display-lit text-2xl sm:text-[1.75rem] leading-tight mb-2">{lesson.title}</h1>
+      <p className="text-[var(--github-text-secondary)] text-[0.9375rem] leading-relaxed">{lesson.description}</p>
+    </header>
   );
 }
 
@@ -165,7 +192,15 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
   // Derived from context on every render — no local state needed
   const exerciseCompleted = isLessonCompleted(moduleId, lessonId);
   const [showHint, setShowHint] = useState(false);
-  const [showTerminal, setShowTerminal] = useState(true);
+  // A phone opens on the theory: read first, then the exercise in the terminal.
+  const [showTerminal, setShowTerminal] = useState(false);
+  const terminalPane = useRef<HTMLDivElement>(null);
+  // Opened from the exercise, the terminal takes the focus the hidden theory pane held
+  // (the pane, not the input: no on-screen keyboard springs up before the learner taps).
+  const openTerminal = () => {
+    setShowTerminal(true);
+    requestAnimationFrame(() => terminalPane.current?.focus());
+  };
   // One number per terminal mount: « Réinitialiser » and every environment
   // change open a new session. Never reused, so going Linux → Windows → Linux
   // cannot bring back the steps done in the first, discarded terminal.
@@ -283,17 +318,9 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
       {/* Main split */}
       <div className="flex-1 flex overflow-hidden min-h-0">
         {/* Lesson content */}
-        <div className={`${showTerminal ? 'hidden' : 'flex'} lg:flex flex-col w-full lg:w-[44%] xl:w-[42%] border-r border-[var(--github-border-primary)] overflow-y-auto`}>
+        <div className={`${showTerminal ? 'hidden' : 'flex'} lg:flex flex-col w-full lg:w-[44%] xl:w-[42%] border-r border-[var(--github-border-primary)] overflow-y-auto tl-lesson-pane`}>
           <div className="p-5 lg:p-6 flex-1">
-            {/* Lesson header */}
-            <div className="mb-6">
-              <div className="flex items-center gap-2 mb-1">
-                <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: mod.color, boxShadow: `0 0 8px ${mod.color}` }} />
-                <span className="text-xs text-[var(--github-text-secondary)]">{mod.title}</span>
-              </div>
-              <h1 className="tl-display text-2xl mb-2">{lesson.title}</h1>
-              <p className="text-[var(--github-text-secondary)] text-sm leading-relaxed">{lesson.description}</p>
-            </div>
+            <LessonHeader mod={mod} lesson={lesson} lessonIndex={lessonIndex} />
             <CareerPathLessonNote moduleId={moduleId} lessonId={lessonId} />
 
             {/* Content blocks */}
@@ -351,6 +378,20 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
                       );
                     })}
                   </ol>
+                )}
+
+                {/* On a phone the terminal is one tap away, right where the exercise is read. */}
+                {!finished && (
+                  <Button
+                    type="button"
+                    variant="emerald-soft"
+                    size="tl-nav-cta"
+                    onClick={openTerminal}
+                    className="lg:hidden mt-4 w-full justify-center"
+                  >
+                    <Terminal className="size-4" aria-hidden="true" />
+                    <span>{t.openTerminal}</span>
+                  </Button>
                 )}
 
                 <div role="status" aria-live="polite">
@@ -425,7 +466,7 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
         </div>
 
         {/* Terminal */}
-        <div className={`${showTerminal ? 'flex' : 'hidden'} lg:flex flex-col flex-1 min-w-0 min-h-0 p-4`}>
+        <div ref={terminalPane} tabIndex={-1} aria-label={t.interactiveTerminal} role="region" className={`${showTerminal ? 'flex' : 'hidden'} lg:flex flex-col flex-1 min-w-0 min-h-0 p-4 focus:outline-none`}>
           <div className="flex items-center justify-between mb-3 shrink-0">
             <div className="flex items-center gap-2">
               <Terminal size={14} className="text-emerald-400" />
@@ -515,16 +556,9 @@ function LockedLessonPreview({ mod, lesson, moduleId, lessonId }: {
   return (
     <div className="h-full flex flex-col bg-[var(--github-bg)] overflow-hidden">
       <LessonTopBar mod={mod} lesson={lesson} lessonIndex={lessonIndex} />
-      <div className="flex-1 min-h-0 overflow-y-auto">
+      <div className="flex-1 min-h-0 overflow-y-auto tl-lesson-pane">
       <div className="max-w-3xl mx-auto p-5 lg:p-8">
-        <div className="mb-6">
-          <div className="flex items-center gap-2 mb-1">
-            <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: mod.color, boxShadow: `0 0 8px ${mod.color}` }} />
-            <span className="text-xs text-[var(--github-text-secondary)]">{mod.title}</span>
-          </div>
-          <h1 className="tl-display text-2xl mb-2">{lesson.title}</h1>
-          <p className="text-[var(--github-text-secondary)] text-sm leading-relaxed">{lesson.description}</p>
-        </div>
+        <LessonHeader mod={mod} lesson={lesson} lessonIndex={lessonIndex} />
         <CareerPathLessonNote moduleId={moduleId} lessonId={lessonId} />
 
         <section
