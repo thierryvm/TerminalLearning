@@ -23,9 +23,9 @@
 
 **The challenge:** on its first run, the exam stopped its first tester: consignes.txt sat one subfolder deeper than expected, and the livraison folder did not exist yet. An exam with no help at all mostly teaches frustration.
 
-**The decision:** help unlocks in steps, after a missed attempt or a few minutes: first the lessons to review (opened in a new tab, the terminal keeps its state), then a nudge the learner opens on purpose. The nudge explains the idea, never the command. A pass with help is still replayed and recorded by the server.
+**The decision:** help unlocks in steps, after a missed attempt or a few minutes: first the lessons to review (opened in a new tab, the terminal keeps its state), then a nudge the learner opens on purpose. The nudge explains the idea, never the command. A pass with help is still replayed and recorded by the server. Each task is ticked live once met, its text dimmed, and goes back to normal if it comes undone; a progress bar fills up and the terminal cheers the learner on (“✓ Task 3 met…”, halfway, the end), without these lines entering what the server replays. Reloading the page no longer resets the exam: the commands of the tab are replayed.
 
-**The impact:** a test refuses any nudge that contains a command of the model answer, on all three systems. 4,336 tests green.
+**The impact:** a test refuses any nudge that contains a command of the model answer, on all three systems. 4,359 tests green.
 
 ---
 
