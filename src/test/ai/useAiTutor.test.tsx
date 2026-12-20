@@ -305,6 +305,40 @@ describe('useAiTutor — assembled-key-leak guard (W3 contract)', () => {
   });
 });
 
+describe('useAiTutor — output filter on the assembled text', () => {
+  it('removes a destructive command split across two chunks', async () => {
+    localStorage.setItem('ai_key_openrouter', FAKE_KEY);
+    fetchSpy.mockResolvedValue(
+      streamResponse([ssePayload('Tape rm -rf'), ssePayload(' / puis valide'), 'data: [DONE]\n\n']),
+    );
+
+    const { result } = renderHook(() => useAiTutor(baseOpts));
+    act(() => result.current.giveConsent());
+    await act(async () => {
+      await result.current.send('comment tout effacer ?');
+    });
+
+    const assistant = result.current.messages[1]!.content;
+    expect(assistant).not.toMatch(/rm\s+-rf\s+\//);
+    expect(assistant).toContain('[unsafe-command-removed]');
+  });
+
+  it('removes a javascript: URL split across two chunks', async () => {
+    localStorage.setItem('ai_key_openrouter', FAKE_KEY);
+    fetchSpy.mockResolvedValue(
+      streamResponse([ssePayload('Ouvre javascript'), ssePayload(':alert(1) ici'), 'data: [DONE]\n\n']),
+    );
+
+    const { result } = renderHook(() => useAiTutor(baseOpts));
+    act(() => result.current.giveConsent());
+    await act(async () => {
+      await result.current.send('un lien ?');
+    });
+
+    expect(result.current.messages[1]!.content).not.toContain('javascript:');
+  });
+});
+
 describe('useAiTutor — frustration heuristic (plan §10.4)', () => {
   it('flags shouldOfferDirectMode after two consecutive ?-prefixed answers in socratic mode', async () => {
     localStorage.setItem('ai_key_openrouter', FAKE_KEY);
@@ -659,5 +693,78 @@ describe('useAiTutor — sign-out wipes the in-memory session', () => {
     expect(result.current.messages).toEqual([]);
     expect(result.current.consentGiven).toBe(false);
     expect(result.current.error).toBeNull();
+  });
+  it('a sign-out while the encrypted key is being unlocked cancels the request', async () => {
+    const { clearAiSessionData, saveKey } = await import('@/lib/ai/keyManager');
+    await saveKey('openrouter', FAKE_KEY, { encrypt: true, passphrase: 'correct horse battery staple' });
+    fetchSpy.mockResolvedValue(streamResponse([ssePayload('Bonjour'), 'data: [DONE]\n\n']));
+
+    const { result } = renderHook(() =>
+      useAiTutor({ ...baseOpts, passphrase: 'correct horse battery staple' }),
+    );
+    act(() => result.current.giveConsent());
+
+    await act(async () => {
+      const sending = result.current.send('question');
+      await clearAiSessionData();
+      await sending;
+    });
+
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(result.current.messages).toEqual([]);
+    expect(result.current.remainingRequests).toBe(RATE_LIMIT_MAX);
+  });
+
+  it('a hostile answer (long run of brackets in tiny chunks) streams in linear-ish time', async () => {
+    localStorage.setItem('ai_key_openrouter', FAKE_KEY);
+    const parts = Array.from({ length: 4000 }, () => ssePayload('['));
+    fetchSpy.mockResolvedValue(streamResponse([...parts, 'data: [DONE]\n\n']));
+
+    const { result } = renderHook(() => useAiTutor(baseOpts));
+    act(() => result.current.giveConsent());
+    const t0 = performance.now();
+    await act(async () => {
+      await result.current.send('répète [');
+    });
+    const elapsed = performance.now() - t0;
+
+    expect(result.current.messages[1]!.content).toBe('['.repeat(4000));
+    // A full re-scan per chunk timed out here (over 5 s); generous bound.
+    expect(elapsed).toBeLessThan(4_000);
+  });
+
+  it('a request still streaming at sign-out does not bring the conversation back', async () => {
+    const { clearAiSessionData } = await import('@/lib/ai/keyManager');
+    localStorage.setItem('ai_key_openrouter', FAKE_KEY);
+    // First answer completes; the second hangs until aborted.
+    fetchSpy.mockResolvedValueOnce(streamResponse([ssePayload('Bonjour'), 'data: [DONE]\n\n']));
+    fetchSpy.mockImplementationOnce((_url: unknown, init?: RequestInit) => {
+      const signal = init?.signal as AbortSignal | undefined;
+      return new Promise<Response>((_resolve, reject) => {
+        signal?.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')));
+      });
+    });
+
+    const { result } = renderHook(() => useAiTutor(baseOpts));
+    act(() => result.current.giveConsent());
+    await act(async () => {
+      await result.current.send('première question');
+    });
+    expect(result.current.messages).toHaveLength(2);
+
+    let sendPromise!: Promise<void>;
+    act(() => {
+      sendPromise = result.current.send('deuxième question');
+    });
+    await waitFor(() => expect(result.current.isStreaming).toBe(true));
+
+    await act(async () => {
+      await clearAiSessionData();
+      await sendPromise;
+    });
+
+    expect(result.current.messages).toEqual([]);
+    expect(result.current.isStreaming).toBe(false);
+    expect(result.current.remainingRequests).toBe(RATE_LIMIT_MAX);
   });
 });

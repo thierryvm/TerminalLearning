@@ -93,6 +93,13 @@ export interface ConsentRecord {
 export const HISTORY_WINDOW_MESSAGES = 12;
 
 /**
+ * During streaming, the whole answer is filtered again each time it has grown
+ * by this many characters (and once at the end). Bounds the number of full
+ * passes to length / 400 instead of one per chunk.
+ */
+const FULL_RESCAN_EVERY = 400;
+
+/**
  * Keeps the newest messages, at most `max` of them, and makes sure the window
  * opens on a learner message (the Anthropic and Gemini APIs reject a
  * conversation that starts with an assistant turn).
@@ -419,12 +426,16 @@ export function useAiTutor(opts: UseAiTutorOpts): UseAiTutorState {
   const [shouldOfferDirectMode, setShouldOfferDirectMode] = useState(false);
 
   const abortRef = useRef<AbortController | null>(null);
+  // Bumped on sign-out. A request started before it must not write anything
+  // back (conversation, rate slot) once the stored AI data has been wiped.
+  const sessionGenRef = useRef(0);
 
   // Sign-out (in this tab or another one) clears the stored AI data; drop the
   // in-memory copy too, so the next learner on a shared computer neither sees
   // the previous conversation nor skips the consent step.
   useEffect(() => {
     const onCleared = () => {
+      sessionGenRef.current += 1;
       abortRef.current?.abort();
       setMessages([]);
       setIsStreaming(false);
@@ -521,6 +532,10 @@ export function useAiTutor(opts: UseAiTutorOpts): UseAiTutorState {
 
   const send = useCallback(
     async (text: string): Promise<void> => {
+      // Captured before any await: a sign-out during the key decryption
+      // (PBKDF2, a few hundred ms) must also cancel this request.
+      const sessionGen = sessionGenRef.current;
+      const isStale = () => sessionGenRef.current !== sessionGen;
       if (!consentGiven) {
         setError({ code: 'no_consent', safeMessage: safeMessageFor('no_consent') });
         return;
@@ -552,6 +567,7 @@ export function useAiTutor(opts: UseAiTutorOpts): UseAiTutorState {
       } catch {
         apiKey = null;
       }
+      if (isStale()) return;
       if (!apiKey) {
         setError({ code: 'no_key', safeMessage: safeMessageFor('no_key') });
         return;
@@ -585,7 +601,15 @@ export function useAiTutor(opts: UseAiTutorOpts): UseAiTutorState {
       abortRef.current = ac;
       setIsStreaming(true);
 
+      // Raw text as received. New chunks are filtered on their own (cheap),
+      // and the FULL text is filtered again every FULL_RESCAN_EVERY characters
+      // and once at the end, so a pattern split across two chunks
+      // (`rm -rf` + ` /`, `javascript` + `:`) never survives in the final
+      // answer. Re-scanning on every chunk would be quadratic: some output
+      // regexes backtrack on hostile text such as a long run of `[`.
+      let rawAssembled = '';
       let assembled = '';
+      let lastFullScan = 0;
       try {
         const stream = await providerChat(provider, {
           apiKey,
@@ -597,24 +621,31 @@ export function useAiTutor(opts: UseAiTutorOpts): UseAiTutorState {
 
         for await (const rawChunk of stream) {
           if (ac.signal.aborted) break;
-          const safe = sanitizeModelChunk(rawChunk);
-          assembled += safe;
+          rawAssembled += rawChunk;
+          if (rawAssembled.length - lastFullScan >= FULL_RESCAN_EVERY) {
+            assembled = sanitizeModelChunk(rawAssembled);
+            lastFullScan = rawAssembled.length;
+          } else {
+            assembled += sanitizeModelChunk(rawChunk);
+          }
           setMessages([
             ...conversationBeforeAssistant,
             { role: 'assistant', content: assembled },
           ]);
         }
 
-        if (detectKeyLeak(assembled)) {
-          // Scrub once more on the full text — sanitizeModelChunk is best-effort
-          // per chunk, the assembled scrub catches keys split across chunks.
-          // (Refers to prompt-guardrail-auditor W3 contract pinned in
-          //  src/test/ai/sanitizer.test.ts.)
-          const scrubbed = sanitizeModelChunk(assembled);
-          setMessages([
-            ...conversationBeforeAssistant,
-            { role: 'assistant', content: scrubbed },
-          ]);
+        if (isStale()) return;
+
+        assembled = sanitizeModelChunk(rawAssembled);
+        setMessages([
+          ...conversationBeforeAssistant,
+          { role: 'assistant', content: assembled },
+        ]);
+
+        // `assembled` is now the full-text scrub; the raw text tells
+        // whether a key was there to scrub (prompt-guardrail-auditor W3
+        // contract pinned in src/test/ai/sanitizer.test.ts).
+        if (detectKeyLeak(rawAssembled)) {
           setLeakWarning(true);
         }
 
@@ -628,9 +659,7 @@ export function useAiTutor(opts: UseAiTutorOpts): UseAiTutorState {
 
         // Frustration heuristic: look at the last two assistant answers.
         if (mode === 'socratic') {
-          const finalAssembled = detectKeyLeak(assembled)
-            ? sanitizeModelChunk(assembled)
-            : assembled;
+          const finalAssembled = assembled;
           const priorAssistantTexts = prevMessages
             .filter((m) => m.role === 'assistant')
             .map((m) => m.content);
@@ -641,6 +670,8 @@ export function useAiTutor(opts: UseAiTutorOpts): UseAiTutorState {
           }
         }
       } catch (err) {
+        // Signed out meanwhile: the wiped state must stay wiped.
+        if (isStale()) return;
         // On any failure (including abort), roll back the conversation to its
         // pre-send state so the user's input is not stranded next to an empty
         // assistant bubble.
@@ -657,7 +688,7 @@ export function useAiTutor(opts: UseAiTutorOpts): UseAiTutorState {
         }
       } finally {
         setIsStreaming(false);
-        abortRef.current = null;
+        if (abortRef.current === ac) abortRef.current = null;
       }
     },
     [
