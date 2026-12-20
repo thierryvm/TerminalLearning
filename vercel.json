@@ -21,6 +21,7 @@
   ],
   "rewrites": [
     { "source": "/en", "destination": "/en/index.html" },
+    { "source": "/en/changelog", "destination": "/en/changelog/index.html" },
     { "source": "/story", "destination": "/story/index.html" },
     { "source": "/en/story", "destination": "/en/story/index.html" },
     { "source": "/changelog", "destination": "/changelog/index.html" },

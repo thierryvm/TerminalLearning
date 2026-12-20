@@ -5,6 +5,42 @@
 
 ---
 
+## 📝 20 décembre 2026 — L'enseignant évalue ses élèves
+
+*Espace enseignement · phase 3 · migration 043*
+
+**Le défi :** Thierry l'avait demandé dès la première visite de l'espace enseignant : voir la progression ne suffit pas, un enseignant veut aussi dire à chaque élève où il en est. Rien ne le permettait, et une note posée côté navigateur aurait pu être écrite par n'importe qui.
+
+**La décision :** sur la page d'une classe, une colonne « Évaluation » donne à chaque élève un niveau sur une échelle de compétences (acquis, en cours, non acquis) et un commentaire facultatif de 500 caractères au plus. L'élève retrouve ces évaluations sur son profil, sous « Mes évaluations ». Toutes les règles vivent dans la base : seul l'enseignant de la classe ouverte écrit, seulement pour un élève inscrit ; l'auteur et la date sont posés par le serveur ; une classe fermée fige ses évaluations ; quitter la classe ou supprimer son compte les efface ; l'élève ne lit que les siennes, par une fonction dédiée.
+
+**L'impact :** 32 contrôles exécutés sur une vraie base PostgreSQL vérifient chaque refus (autre enseignant, élève non inscrit, élève qui tente de s'auto-évaluer, autre établissement, classe fermée, caractères de contrôle). Les deux écrans existent en français et en anglais dès le premier jour, et des tests refusent un texte laissé dans une seule langue.
+
+---
+
+## 🌍 20 décembre 2026 — Le changelog en anglais
+
+*Traduction · lot 7 · /en/changelog*
+
+**Le défi :** Thierry l'avait remarqué : une fois le site passé en anglais, le changelog restait en français. C'était la dernière page sans jumelle anglaise, et la plus longue : 159 entrées, environ 55 000 mots.
+
+**La décision :** le changelog existe désormais dans deux fichiers qui avancent ligne pour ligne, `CHANGELOG.md` (l'original) et `CHANGELOG.en.md` (sa traduction), affichés par la même page à `/changelog` et `/en/changelog`. Chaque visiteur ne télécharge qu'une langue. Les liens de l'accueil, le lien vers « Notre histoire » et le sélecteur de langue mènent à la page de la langue lue ; la page anglaise est pré-rendue et inscrite au sitemap. Désormais, chaque entrée s'écrit dans les deux fichiers, dans la même pull request.
+
+**L'impact :** 20 tests comparent les deux fichiers ligne à ligne : mêmes titres, listes et blocs de code, mêmes commandes, mêmes chiffres, mêmes liens, même mise en valeur, longueur comparable, autant de phrases, aucun français resté dans le texte anglais. Une entrée ajoutée dans une seule langue, un nombre mal recopié ou une phrase oubliée échoue avant la mise en ligne. Une relecture des 20 entrées visibles et d'un échantillon des archives a aligné les mots sur les libellés du site. Avec cette page, tout ce qu'un visiteur peut lire existe en anglais.
+
+---
+
+## 🎓 20 décembre 2026 — L'espace enseignant en anglais
+
+*Traduction · lot 6, septième tranche · /en/app/teacher et la page d'une classe*
+
+**Le défi :** un enseignant qui lit le site en anglais retombait sur du français dès qu'il ouvrait « Mes classes » ou le suivi d'une classe. Le guide de démarrage et les devoirs étaient déjà bilingues, mais pas la liste des classes, le formulaire de création, les tableaux de suivi, « Gérer la classe » ni l'export CSV.
+
+**La décision :** les deux pages s'ouvrent aux adresses `/en/app/teacher` et `/en/app/teacher/classes/…`, avec les mêmes composants et la même garde de rôle que les pages françaises. Les tableaux nomment les modules et les leçons dans la langue lue, et l'export CSV suit : colonnes, titres et nom de fichier en anglais depuis la page anglaise, export français inchangé à la lettre près. Le lien d'invitation copié reste le même dans les deux langues, et les noms de classes et d'élèves restent tels qu'ils ont été tapés. Les adresses de l'espace enseignant sont fermées aux moteurs de recherche. Avec cette tranche, chaque page de l'application a sa jumelle anglaise.
+
+**L'impact :** 23 tests gardent les deux pages dans chaque état (aucune classe, classe ouverte ou fermée, élèves, parcours terminé, retrait à confirmer, renommage, nouveau code, fermeture, erreur, export) : même structure, aucun mot français côté anglais, une phrase anglaise pour chacun des 7 messages d'erreur, garde vérifiée pour chaque rôle. Trente-cinq fautes plantées exprès, toutes attrapées après durcissement. L'audit de sécurité ne relève rien de bloquant ; la relecture a corrigé deux accords anglais (« 0 students », « 1 lesson »). Reste en français : le changelog.
+
+---
+
 ## 🏛️ 20 décembre 2026 — Les espaces établissement et administration en anglais
 
 *Traduction · lot 6, sixième tranche · /en/app/institution et /en/app/admin*

@@ -5,6 +5,8 @@ Disallow: /app/admin
 Disallow: /en/app/admin
 Disallow: /app/institution
 Disallow: /en/app/institution
+Disallow: /app/teacher
+Disallow: /en/app/teacher
 
 # AI crawlers — explicitly allowed (open-source educational project)
 # Allowing indexing helps learners find this tool via AI-powered search engines.

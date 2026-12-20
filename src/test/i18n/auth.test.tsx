@@ -267,14 +267,24 @@ describe('return from GitHub or Google', () => {
     cleanup();
     // A page that is not translated keeps its only address.
     rememberReturnLanguage('en');
-    setReturnTo('/app/teacher');
+    setReturnTo('/app/teacher/pending');
     callback();
-    expect(await landed()).toBe('/app/teacher');
+    expect(await landed()).toBe('/app/teacher/pending');
+    cleanup();
+    // The teacher space has its English twin, the page of one class too.
+    rememberReturnLanguage('en');
+    setReturnTo('/app/teacher/classes/0a1b2c3d-0000-4000-8000-000000000001');
+    callback();
+    expect(await landed()).toBe('/en/app/teacher/classes/0a1b2c3d-0000-4000-8000-000000000001');
   });
 
-  it('sends a teacher to the teacher space, which has one address, whatever the language', async () => {
+  it('sends a teacher to the teacher space of the language they signed in from', async () => {
     rpc.mockResolvedValueOnce({ data: 'teacher', error: null });
     rememberReturnLanguage('en');
+    callback();
+    expect(await landed()).toBe('/en/app/teacher');
+    cleanup();
+    rpc.mockResolvedValueOnce({ data: 'teacher', error: null });
     callback();
     expect(await landed()).toBe('/app/teacher');
   });

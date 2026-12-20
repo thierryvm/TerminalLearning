@@ -15,6 +15,7 @@ const ENGLISH_READY: readonly RegExp[] = [
   /^\/et-apres$/,
   /^\/privacy$/,
   /^\/story$/,
+  /^\/changelog$/,
   // The application: the dashboard, the lessons and the command reference.
   // Its other pages follow.
   /^\/app$/,
@@ -30,6 +31,9 @@ const ENGLISH_READY: readonly RegExp[] = [
   /^\/app\/institution$/,
   /^\/app\/admin$/,
   /^\/app\/support$/,
+  // The teacher space: the list of classes and the page of one class.
+  /^\/app\/teacher$/,
+  /^\/app\/teacher\/classes\/[A-Za-z0-9-]+$/,
 ];
 
 const EN_PREFIX = '/en';

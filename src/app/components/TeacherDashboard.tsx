@@ -35,6 +35,7 @@ import { CreateClassForm } from './teacher/CreateClassForm';
 import { Button } from './ui/button';
 import { Card } from './ui/card';
 import { useLocale } from '@/app/i18n/locale';
+import { TEACHER_COPY } from '@/app/i18n/teacher';
 import { TEACHER_GUIDE_COPY } from '@/app/i18n/teacherGuide';
 import { useTeacherClasses } from '@/lib/hooks/useTeacherClasses';
 
@@ -52,7 +53,9 @@ export function TeacherDashboard() {
 function TeacherDashboardContent() {
   const { classes, loading, creating, error, createClass } = useTeacherClasses();
   const [isCreating, setIsCreating] = useState(false);
-  const t = TEACHER_GUIDE_COPY[useLocale()];
+  const locale = useLocale();
+  const t = TEACHER_GUIDE_COPY[locale];
+  const page = TEACHER_COPY[locale].classes;
   const openClasses = classes.filter((c) => !c.archived_at);
   const closedClasses = classes.filter((c) => c.archived_at);
   const students = openClasses.reduce((n, c) => n + c.enrollment_count, 0);
@@ -67,10 +70,10 @@ function TeacherDashboardContent() {
   return (
     <main className="flex-1 px-6 py-8 max-w-6xl mx-auto w-full">
       <Helmet>
-        <title>Mes classes — Terminal Learning</title>
+        <title>{page.metaTitle}</title>
         <meta
           name="description"
-          content="Gérez vos classes Terminal Learning : créez une classe, récupérez le code d'invitation, partagez l'URL avec vos élèves."
+          content={page.metaDescription}
         />
         <meta name="robots" content="noindex,nofollow" />
       </Helmet>
@@ -78,10 +81,10 @@ function TeacherDashboardContent() {
       <header className="mb-6 flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold text-[var(--github-text-primary)] mb-2">
-            Mes classes
+            {page.heading}
           </h1>
           <p className="text-sm text-[var(--github-text-secondary)]">
-            Crée une classe, partage le code d&apos;invitation avec tes élèves, suis leurs progressions.
+            {page.intro}
           </p>
         </div>
         {!isCreating && (
@@ -92,7 +95,7 @@ function TeacherDashboardContent() {
             onClick={() => setIsCreating(true)}
           >
             <Plus size={16} aria-hidden="true" />
-            Créer une classe
+            {page.create}
           </Button>
         )}
       </header>
@@ -110,7 +113,7 @@ function TeacherDashboardContent() {
           className="text-sm text-[var(--github-text-secondary)] font-mono py-8 text-center"
           aria-busy="true"
         >
-          Chargement de tes classes…
+          {page.loading}
         </p>
       ) : classes.length === 0 ? (
         <EmptyState onCreate={() => setIsCreating(true)} disabled={isCreating} />
@@ -194,6 +197,7 @@ interface EmptyStateProps {
 }
 
 function EmptyState({ onCreate, disabled }: EmptyStateProps) {
+  const page = TEACHER_COPY[useLocale()].classes;
   return (
     <Card
       variant="tl-surface"
@@ -203,10 +207,10 @@ function EmptyState({ onCreate, disabled }: EmptyStateProps) {
         <School size={32} />
       </span>
       <h2 className="text-base font-medium text-[var(--github-text-primary)]">
-        Aucune classe pour le moment
+        {page.emptyHeading}
       </h2>
       <p className="text-sm text-[var(--github-text-secondary)] max-w-md">
-        Crée ta première classe pour générer un code d&apos;invitation à partager avec tes élèves. Ils pourront rejoindre en un clic via l&apos;URL générée.
+        {page.emptyText}
       </p>
       {!disabled && (
         <Button
@@ -216,7 +220,7 @@ function EmptyState({ onCreate, disabled }: EmptyStateProps) {
           onClick={onCreate}
         >
           <Plus size={16} aria-hidden="true" />
-          Créer ma première classe
+          {page.createFirst}
         </Button>
       )}
     </Card>

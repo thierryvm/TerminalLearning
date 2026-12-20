@@ -30,6 +30,10 @@ vi.mock('@/lib/hooks/useMyClassesAndRequest', async (original) => ({
 vi.mock('@/lib/hooks/useMyAssignments', () => ({
   useMyAssignments: () => ({ loading: false, failed: false, assignments: [] }),
 }));
+// Evaluations have their own tests (evaluations.test.tsx).
+vi.mock('@/lib/hooks/useMyEvaluations', () => ({
+  useMyEvaluations: () => ({ loading: false, failed: false, evaluations: [] }),
+}));
 
 type TicketsState = import('../../lib/hooks/useMySupportTickets').UseMySupportTicketsResult;
 const tickets = vi.hoisted(() => ({ state: null as unknown }));
@@ -305,10 +309,10 @@ describe('profile page: the same in both languages', () => {
     expect(screen.getByRole('alert').textContent).toBe(generic);
   });
 
-  it('links to the English pages that exist, and to the French ones otherwise', () => {
+  it('links to the pages of the language being read', () => {
     classes.state = classesState({ request: { role: 'teacher', note: null, requestedAt: null } });
     const hrefs = (container: HTMLElement) => Array.from(container.querySelectorAll('a')).map((a) => a.getAttribute('href'));
-    expect(hrefs(profile('en').container)).toEqual(['/en/app', '/en/app/join', '/app/teacher', '/en/app/settings']);
+    expect(hrefs(profile('en').container)).toEqual(['/en/app', '/en/app/join', '/en/app/teacher', '/en/app/settings']);
     cleanup();
     expect(hrefs(profile('fr').container)).toEqual(['/app', '/app/join', '/app/teacher', '/app/settings']);
   });
@@ -356,12 +360,12 @@ describe('my reports: the same in both languages', () => {
 });
 
 describe('the English account pages are guarded like the French ones', () => {
-  it('have an English address, and the teacher space does not yet', () => {
+  it('have an English address, like the teacher space', () => {
     expect(localizePath('/app/profile', 'en')).toBe('/en/app/profile');
     expect(localizePath('/app/support', 'en')).toBe('/en/app/support');
     expect(localizePath('/app/settings', 'en')).toBe('/en/app/settings');
     expect(localizePath('/app/join', 'en')).toBe('/en/app/join');
-    expect(localizePath('/app/teacher', 'en')).toBe('/app/teacher');
+    expect(localizePath('/app/teacher', 'en')).toBe('/en/app/teacher');
   });
 
   it('are declared under /en/app with the same components as under /app', () => {
@@ -372,9 +376,14 @@ describe('the English account pages are guarded like the French ones', () => {
       expect(english, line).toContain(line);
       expect(french, line).toContain(line);
     }
-    for (const closed of ['TeacherDashboard', 'TeacherClassPage']) {
-      expect(english, closed).not.toContain(closed);
-    }
+    // Every page of the application now has its English address: same lines on both sides.
+    const lines = (block: string) => Array.from(block.matchAll(/\{ path: '([^']+)', Component: (\w+) \}/g), (m) => `${m[1]} ${m[2]}`);
+    const appOf = (block: string) => {
+      const app = block.slice(block.indexOf('Component: Layout'));
+      return app.slice(0, app.indexOf('],'));
+    };
+    expect(lines(appOf(english)).length).toBeGreaterThan(8);
+    expect(lines(appOf(english)).sort()).toEqual(lines(appOf(french)).sort());
   });
 
   it('show nothing of the account to a visitor who is not signed in', () => {
