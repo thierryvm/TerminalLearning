@@ -44,7 +44,10 @@ export function Layout() {
           <span className="text-sm text-[var(--github-text-primary)] font-mono">Terminal Learning</span>
         </div>
 
-        <main ref={main} id="contenu" tabIndex={-1} className="flex-1 overflow-y-auto min-h-0 focus:outline-none">
+        {/* `relative`: an absolutely placed child (the `sr-only` texts of a long page) is placed
+            in the scrolling main, not in the page, or it stretches the page itself and a white
+            band shows below the app (seen on the exam page, 20/12/2026). */}
+        <main ref={main} id="contenu" tabIndex={-1} className="relative flex-1 overflow-y-auto min-h-0 focus:outline-none">
           <Outlet />
         </main>
       </div>
