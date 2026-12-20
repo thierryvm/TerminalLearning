@@ -14,7 +14,7 @@
 
 /** Standard JWT claims (RFC 7519) used by LTI 1.3 launch JWTs */
 export interface LtiBaseClaims {
-  /** Issuer — must match an entry in ALLOWED_ISSUERS allowlist */
+  /** Issuer — must equal the registered platform's issuer (migration 046) */
   iss: string;
 
   /** Subject — opaque LMS user identifier (stable per LMS) */
@@ -29,8 +29,8 @@ export interface LtiBaseClaims {
   /** Expires (UNIX seconds) — must be in the future */
   exp: number;
 
-  /** JWT ID — opaque unique identifier, used for replay protection (nonce store + DB UNIQUE) */
-  jti: string;
+  /** JWT ID — optional in LTI 1.3 (Moodle may omit it); replay is keyed on the nonce */
+  jti?: string;
 
   /** Nonce — LTI 1.3 anti-replay claim (separate from jti; both should be unique) */
   nonce?: string;
@@ -80,12 +80,14 @@ export type LtiLaunchClaims = LtiBaseClaims & LtiCoreClaims;
 
 /** Normalized result of a successful launch — what the endpoint persists */
 export interface LtiLaunchVerified {
-  jti: string;
+  jti: string | null;
   iss: string;
   sub: string;
   aud: string;
   deploymentId: string;
   contextId: string | null;
+  contextTitle: string | null;
+  resourceLinkId: string | null;
   roles: string[];
   targetLinkUri: string;
   issuedAt: Date;
@@ -104,6 +106,9 @@ export type LtiVerifyError =
   | { code: 'expired'; message: string }
   | { code: 'clock_skew'; message: string }
   | { code: 'missing_deployment_id'; message: string }
+  | { code: 'unknown_deployment'; message: string }
+  | { code: 'invalid_nonce'; message: string }
+  | { code: 'unsupported_message'; message: string }
   | { code: 'invalid_target_link_uri'; message: string; targetLinkUri?: string }
   | { code: 'replay_detected'; message: string; jti?: string }
   | { code: 'jwks_fetch_failed'; message: string; iss?: string }
