@@ -25,7 +25,7 @@ import {
   gradeFoundations,
   type ExamGrade,
 } from '../../data/exams/fondations';
-import { progressFeedback } from '../../data/exams/progressFeedback';
+import { progressFeedback, resumeRecap } from '../../data/exams/progressFeedback';
 import { HELP_UNLOCK, helpLevel } from '../../data/exams/fondationsHelp';
 import { useCareerPath } from '../../lib/careerPathChoice';
 import { usePassedExams } from '../../lib/examResults';
@@ -349,7 +349,12 @@ function FoundationsExam() {
               onCommand={handleCommand}
               welcomeMessage={
                 restored.key === terminalKey && restored.commands.length > 0
-                  ? [...t.welcome(scenario.site).slice(0, -1), t.resumed(restored.commands.length), '']
+                  ? [
+                      ...t.welcome(scenario.site).slice(0, -1),
+                      t.resumed(restored.commands.length),
+                      resumeRecap(taskOrder, restored.met, t.progress),
+                      '',
+                    ]
                   : t.welcome(scenario.site)
               }
               className="flex-1 min-h-0"

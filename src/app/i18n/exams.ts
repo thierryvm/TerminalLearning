@@ -39,7 +39,9 @@ export interface ExamCopy {
   siteIs: (site: string) => string;
   progress: {
     label: (met: number, total: number) => string;
-    taskDone: (n: number, left: number, cheer: string) => string;
+    taskDone: (n: number, met: number, total: number, cheer: string) => string;
+    /** On resuming: where the learner stands and which tasks remain, by number only. */
+    recap: (met: number, total: number, left: number[]) => string;
     cheers: string[];
     halfway: string;
     allDone: (total: number) => string;
@@ -53,6 +55,9 @@ export interface ExamCopy {
     hideHint: string;
   };
 }
+
+const listFr = (n: number[]) => (n.length > 1 ? `${n.slice(0, -1).join(', ')} et ${n[n.length - 1]}` : String(n[0]));
+const listEn = (n: number[]) => (n.length > 1 ? `${n.slice(0, -1).join(', ')} and ${n[n.length - 1]}` : String(n[0]));
 
 export const EXAM_COPY: Record<Locale, ExamCopy> = {
   fr: {
@@ -94,7 +99,9 @@ export const EXAM_COPY: Record<Locale, ExamCopy> = {
     siteIs: (site) => `Ton chantier est le dossier ~/${site}. Les chemins des tâches partent de là.`,
     progress: {
       label: (met, total) => `${met} tâche${met > 1 ? 's' : ''} remplie${met > 1 ? 's' : ''} sur ${total}`,
-      taskDone: (n, left, cheer) => `✓ Tâche ${n} remplie. ${cheer} Il en reste ${left}.`,
+      taskDone: (n, met, total, cheer) => `✓ Tâche ${n} remplie (${met}/${total}). ${cheer}`,
+      recap: (met, total, left) =>
+        `Où tu en es : ${met}/${total}. ${left.length > 1 ? 'Il te reste les tâches' : 'Il te reste la tâche'} ${listFr(left)}, dans l’ordre que tu veux.`,
       cheers: ['Bien joué !', 'Propre.', 'Tu tiens le rythme.', 'Exactement ça.', 'Comme un pro.', 'Encore une de faite.'],
       halfway: '★ Plus de la moitié du chantier est faite. Continue comme ça, tu y es presque.',
       allDone: (total) => `🏁 Les ${total} tâches sont remplies ! Clique sur « Rendre ma copie » pour faire valider ton niveau.`,
@@ -147,7 +154,9 @@ export const EXAM_COPY: Record<Locale, ExamCopy> = {
     siteIs: (site) => `Your site is the folder ~/${site}. The paths in the tasks start from there.`,
     progress: {
       label: (met, total) => `${met} of ${total} task${total > 1 ? 's' : ''} met`,
-      taskDone: (n, left, cheer) => `✓ Task ${n} met. ${cheer} ${left} to go.`,
+      taskDone: (n, met, total, cheer) => `✓ Task ${n} met (${met}/${total}). ${cheer}`,
+      recap: (met, total, left) =>
+        `Where you stand: ${met}/${total}. ${left.length > 1 ? 'Tasks' : 'Task'} ${listEn(left)} ${left.length > 1 ? 'remain' : 'remains'}, in any order you like.`,
       cheers: ['Well done!', 'Clean.', 'You are keeping the pace.', 'Exactly that.', 'Like a pro.', 'One more done.'],
       halfway: '★ More than half of the site is done. Keep going, you are nearly there.',
       allDone: (total) => `🏁 All ${total} tasks are met! Click “Hand in my work” to get your level validated.`,
