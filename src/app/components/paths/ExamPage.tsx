@@ -180,7 +180,7 @@ function FoundationsExam() {
         {!user && (
           <Card variant="tl-surface" className="p-3 mb-4 flex flex-col sm:flex-row sm:items-center gap-3 border-amber-500/40">
             <p className="text-sm flex-1">{t.guest}</p>
-            <Button type="button" onClick={signIn} className="shrink-0">
+            <Button type="button" variant="emerald-nav" onClick={signIn} className="shrink-0">
               {t.signIn}
             </Button>
           </Card>
@@ -216,10 +216,10 @@ function FoundationsExam() {
                 })}
               </ol>
               <div className="flex flex-wrap gap-2 mt-4">
-                <Button type="button" onClick={submit} disabled={status === 'checking'}>
+                <Button type="button" variant="emerald-nav" onClick={submit} disabled={status === 'checking'}>
                   {t.submit}
                 </Button>
-                <Button type="button" variant="outline" onClick={newSite} aria-label={t.newSiteAria} className="gap-1.5">
+                <Button type="button" variant="ghost-gh" onClick={newSite} aria-label={t.newSiteAria} className="gap-1.5">
                   <RotateCcw className="size-3.5" aria-hidden="true" />
                   {t.newSite}
                 </Button>

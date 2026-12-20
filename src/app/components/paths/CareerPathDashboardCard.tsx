@@ -113,7 +113,7 @@ export function CareerPathDashboardCard() {
           not know where to click to start the path). */}
       <div className="flex flex-wrap items-center gap-2 mt-3">
         {nextMod && nextLesson && (
-          <Button asChild>
+          <Button asChild variant="emerald-nav">
             <Link to={to(`/app/learn/${nextMod.id}/${nextLesson.id}`)}>
               {t.continuePath}
               <ArrowRight aria-hidden="true" />
@@ -121,7 +121,7 @@ export function CareerPathDashboardCard() {
           </Button>
         )}
         {!loading && !levelPassed('fondations') && (
-          <Button asChild variant={nextMod && nextLesson ? 'outline' : 'default'}>
+          <Button asChild variant={nextMod && nextLesson ? 'ghost-gh' : 'emerald-nav'}>
             <Link to={examTo}>
               <ClipboardCheck aria-hidden="true" />
               {t.takeExam}

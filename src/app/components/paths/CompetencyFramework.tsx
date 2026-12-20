@@ -145,7 +145,7 @@ export function CompetencyFramework({ pathSlug, locale }: { pathSlug: string; lo
                 <h3 className="tl-display text-lg font-semibold pt-1">{t.levels[level]}</h3>
                 <p className="text-[var(--github-text-secondary)] text-sm mb-4">{t.levelNotes[level]}</p>
                 {level === 'fondations' && (
-                  <Button asChild className="mb-4">
+                  <Button asChild variant="emerald-nav" className="mb-4">
                     <Link to={localizePath('/app/epreuve/fondations', locale)}>
                       <ClipboardCheck aria-hidden="true" />
                       {t.takeExam}
