@@ -25,7 +25,7 @@ describe('épreuve copy', () => {
           ? v
           : typeof v === 'function'
             ? [String((v as (...a: never[]) => unknown)(...([] as never[])))]
-            : Object.values(v as Record<string, string>),
+            : Object.values(v as Record<string, unknown>).filter((x): x is string => typeof x === 'string'),
     );
     for (const text of [...texts, ...en.welcome('chantier-ab12'), en.score(3, 7), en.siteIs('chantier-ab12')]) {
       expect(text, text).not.toMatch(FRENCH);

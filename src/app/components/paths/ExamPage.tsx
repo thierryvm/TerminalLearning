@@ -15,7 +15,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { CheckCircle2, Circle, ClipboardCheck, RotateCcw, Trophy } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useEnvironment } from '../../context/EnvironmentContext';
-import { createInitialState } from '../../data/terminalEngine';
+import { createInitialState, type TerminalState } from '../../data/terminalEngine';
 import {
   FOUNDATIONS_EXAM_ID,
   FOUNDATIONS_TASKS,
@@ -25,9 +25,11 @@ import {
   gradeFoundations,
   type ExamGrade,
 } from '../../data/exams/fondations';
+import { progressFeedback } from '../../data/exams/progressFeedback';
 import { HELP_UNLOCK, helpLevel } from '../../data/exams/fondationsHelp';
 import { useCareerPath } from '../../lib/careerPathChoice';
 import { usePassedExams } from '../../lib/examResults';
+import { readExamSession, writeExamSession } from '../../lib/examSession';
 import { requestExamPass, type ExamPassOutcome } from '@/lib/verify/requestExamPass';
 import { replayFoundations } from '@/lib/verify/replayExam';
 import { REPLAY_LIMITS } from '@/lib/verify/replayExercise';
@@ -42,6 +44,7 @@ import { NotFound } from '../NotFound';
 import { ExamTaskHelp } from './ExamTaskHelp';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
+import { Progress } from '../ui/progress';
 
 const ATTEMPT_KEY = 'tl-exam-attempt';
 
@@ -93,42 +96,84 @@ function FoundationsExam() {
   const scenario = useMemo(() => drawFoundations(examSeed(owner, attempt)), [owner, attempt]);
   const terminalKey = `${owner}-${attempt}-${selectedEnv}`;
 
+  // An exam in progress survives a reload (examSession.ts): the commands saved
+  // for this very site and system are replayed, as the server would.
+  const restored = useMemo(() => {
+    const saved = readExamSession(FOUNDATIONS_EXAM_ID, owner);
+    const commands = saved && saved.attempt === attempt && saved.env === selectedEnv ? saved.commands : [];
+    const state = commands.length > 0 ? replayFoundations(scenario, selectedEnv, commands) : null;
+    return state
+      ? { key: terminalKey, commands, state, met: gradeFoundations(state, scenario).met }
+      : { key: terminalKey, commands: [] as string[], state: null, met: [] as string[] };
+  }, [owner, attempt, selectedEnv, scenario, terminalKey]);
+  const [startedAt] = useState(() => readExamSession(FOUNDATIONS_EXAM_ID, owner)?.startedAt ?? Date.now());
+
   // The commands of THIS terminal session, and its latest state.
-  const transcript = useRef<{ key: string; commands: string[] }>({ key: terminalKey, commands: [] });
+  const transcript = useRef<{ key: string; commands: string[] }>({ key: '', commands: [] });
   // A new terminal (new site, environment or account) starts a new transcript.
   const current = useCallback(() => {
-    if (transcript.current.key !== terminalKey) transcript.current = { key: terminalKey, commands: [] };
+    if (transcript.current.key !== terminalKey) {
+      transcript.current = { key: terminalKey, commands: restored.key === terminalKey ? [...restored.commands] : [] };
+    }
     return transcript.current;
-  }, [terminalKey]);
+  }, [terminalKey, restored]);
 
   const [result, setResult] = useState<{ key: string; grade: ExamGrade } | null>(null);
   const [verification, setVerification] = useState<{ key: string; status: Verification }>({ key: terminalKey, status: 'idle' });
   // Help (fondationsHelp.ts): counted for the whole visit, a new site keeps it.
-  const [failures, setFailures] = useState(0);
+  const [failures, setFailures] = useState(() => readExamSession(FOUNDATIONS_EXAM_ID, owner)?.failures ?? 0);
   const [minutes, setMinutes] = useState(0);
   useEffect(() => {
+    // Counted from the start of the visit, a reload included.
     const timers = [HELP_UNLOCK.review.minutes, HELP_UNLOCK.hint.minutes].map((m) =>
-      window.setTimeout(() => setMinutes((cur) => Math.max(cur, m)), m * 60_000),
+      window.setTimeout(() => setMinutes((cur) => Math.max(cur, m)), Math.max(0, startedAt + m * 60_000 - Date.now())),
     );
     return () => timers.forEach((id) => window.clearTimeout(id));
-  }, []);
+  }, [startedAt]);
+  const persist = useCallback(
+    (commands: string[], failed: number, at = attempt) =>
+      writeExamSession(FOUNDATIONS_EXAM_ID, owner, { attempt: at, env: selectedEnv, commands, failures: failed, startedAt }),
+    [attempt, owner, selectedEnv, startedAt],
+  );
   const help = helpLevel(failures, minutes);
-  // Tasks met at the last hand-in keep their help hidden while the learner types on.
-  const [lastMet, setLastMet] = useState<{ key: string; met: string[] }>({ key: terminalKey, met: [] });
-  const metBefore = lastMet.key === terminalKey ? lastMet.met : [];
+  // Tasks met right now (request @thierry 20/12): replayed after every command,
+  // so a task that comes undone (a file deleted) goes back to normal.
+  const [live, setLive] = useState<{ key: string; met: string[] }>({ key: '', met: [] });
+  const liveMet = live.key === terminalKey ? live.met : restored.key === terminalKey ? restored.met : [];
+  // What the terminal last announced, to print only what changed.
+  const announced = useRef<{ key: string; met: string[] }>({ key: '', met: [] });
+  const taskOrder = useMemo(() => FOUNDATIONS_TASKS.map((task) => task.id), []);
+  const handleCommand = useCallback(
+    (_command: string, state: TerminalState) => {
+      const met = gradeFoundations(state, scenario).met;
+      const before =
+        announced.current.key === terminalKey ? announced.current.met : restored.key === terminalKey ? restored.met : [];
+      announced.current = { key: terminalKey, met };
+      return progressFeedback(taskOrder, before, met, t.progress);
+    },
+    [scenario, terminalKey, taskOrder, t, restored],
+  );
 
   const grade = result?.key === terminalKey ? result.grade : null;
   const status = verification.key === terminalKey ? verification.status : 'idle';
 
-  const initialState = useCallback(() => foundationsState(createInitialState(), scenario), [scenario]);
+  const initialState = useCallback(
+    () => (restored.key === terminalKey && restored.state) || foundationsState(createInitialState(), scenario),
+    [scenario, restored, terminalKey],
+  );
   const handleTyped = useCallback(
     (command: string) => {
-      current().commands.push(command);
+      const session = current();
+      session.commands.push(command);
+      const state =
+        session.commands.length > REPLAY_LIMITS.maxCommands ? null : replayFoundations(scenario, selectedEnv, session.commands);
+      if (state) setLive({ key: terminalKey, met: gradeFoundations(state, scenario).met });
+      persist(session.commands, failures);
       // A grade or a server answer describes the work handed in, not what follows.
       setResult(null);
       setVerification((v) => (v.status === 'checking' ? v : { key: terminalKey, status: 'idle' }));
     },
-    [current, terminalKey],
+    [current, terminalKey, scenario, selectedEnv, persist, failures],
   );
 
   const submit = () => {
@@ -143,8 +188,10 @@ function FoundationsExam() {
     }
     const g = gradeFoundations(state, scenario);
     setResult({ key: terminalKey, grade: g });
-    setLastMet({ key: terminalKey, met: g.met });
-    if (!g.passed) setFailures((n) => n + 1);
+    if (!g.passed) {
+      setFailures(failures + 1);
+      persist(session.commands, failures + 1);
+    }
     if (!g.passed || !authSession?.access_token || !user) return;
     const key = terminalKey;
     setVerification({ key, status: 'checking' });
@@ -162,6 +209,7 @@ function FoundationsExam() {
   const newSite = () => {
     const next = (attempt + 1) % 10000;
     writeAttempt(owner, next);
+    persist([], failures, next);
     setAttempt(next);
   };
 
@@ -215,24 +263,31 @@ function FoundationsExam() {
               <p role="status" className={`text-xs text-amber-300 ${help > 0 ? 'mb-3' : ''}`}>
                 {help > 0 ? t.help.unlocked : ''}
               </p>
+              <div className="mb-3">
+                <Progress
+                  variant="tl"
+                  value={(liveMet.length / FOUNDATIONS_TASKS.length) * 100}
+                  aria-label={t.progress.label(liveMet.length, FOUNDATIONS_TASKS.length)}
+                />
+                <p className="mt-1 text-xs text-[var(--github-text-secondary)]">{t.progress.label(liveMet.length, FOUNDATIONS_TASKS.length)}</p>
+              </div>
               <ol className="space-y-2.5">
                 {FOUNDATIONS_TASKS.map((task, i) => {
-                  const met = grade?.met.includes(task.id);
+                  const met = liveMet.includes(task.id);
                   return (
                     <li key={task.id} className="flex gap-2 text-sm">
-                      {grade ? (
-                        met ? (
-                          <CheckCircle2 size={16} className="shrink-0 mt-0.5 text-emerald-400" aria-hidden="true" />
-                        ) : (
-                          <Circle size={16} className="shrink-0 mt-0.5 text-amber-400" aria-hidden="true" />
-                        )
+                      {met ? (
+                        // Mounted when the task becomes met: the pop plays once.
+                        <CheckCircle2 size={16} className="tl-tick-pop shrink-0 mt-0.5 text-emerald-400" aria-hidden="true" />
+                      ) : grade ? (
+                        <Circle size={16} className="shrink-0 mt-0.5 text-amber-400" aria-hidden="true" />
                       ) : (
                         <span className="shrink-0 w-4 text-right font-mono text-xs mt-0.5 text-[var(--github-text-secondary)]">{i + 1}.</span>
                       )}
-                      <div className="min-w-0 break-words">
+                      <div className={`min-w-0 break-words ${met ? 'text-[var(--github-text-secondary)] opacity-70' : ''}`}>
                         {task.text[locale](scenario)}
-                        {grade && <span className="sr-only">{` (${met ? t.taskMet : t.taskMissed})`}</span>}
-                        {!met && !metBefore.includes(task.id) && <ExamTaskHelp taskId={task.id} level={help} locale={locale} />}
+                        {(met || grade) && <span className="sr-only">{` (${met ? t.taskMet : t.taskMissed})`}</span>}
+                        {!met && <ExamTaskHelp taskId={task.id} level={help} locale={locale} />}
                       </div>
                     </li>
                   );
@@ -280,7 +335,12 @@ function FoundationsExam() {
             <TerminalEmulator
               key={terminalKey}
               onTyped={handleTyped}
-              welcomeMessage={t.welcome(scenario.site)}
+              onCommand={handleCommand}
+              welcomeMessage={
+                restored.key === terminalKey && restored.commands.length > 0
+                  ? [...t.welcome(scenario.site).slice(0, -1), t.resumed(restored.commands.length), '']
+                  : t.welcome(scenario.site)
+              }
               className="flex-1 min-h-0"
               environment={selectedEnv}
               initialState={initialState}

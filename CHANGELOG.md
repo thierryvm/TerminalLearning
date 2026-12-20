@@ -23,9 +23,9 @@
 
 **Le défi :** au premier essai, l'épreuve a bloqué son premier testeur : consignes.txt était rangé un sous-dossier plus bas que prévu, et le dossier livraison n'existait pas encore. Une épreuve sans aucune aide apprend surtout la frustration.
 
-**La décision :** les aides se débloquent par étapes, après un essai raté ou quelques minutes : d'abord les leçons à revoir (ouvertes dans un nouvel onglet, le terminal garde son état), puis un coup de pouce que l'apprenant ouvre lui-même. Le coup de pouce explique l'idée, jamais la commande. Une réussite avec aides reste rejouée et enregistrée par le serveur.
+**La décision :** les aides se débloquent par étapes, après un essai raté ou quelques minutes : d'abord les leçons à revoir (ouvertes dans un nouvel onglet, le terminal garde son état), puis un coup de pouce que l'apprenant ouvre lui-même. Le coup de pouce explique l'idée, jamais la commande. Une réussite avec aides reste rejouée et enregistrée par le serveur. Chaque tâche remplie se coche en direct, texte estompé, et redevient normale si elle se défait ; une barre de progression se remplit et le terminal encourage (« ✓ Tâche 3 remplie… », mi-parcours, fin), sans que ces lignes entrent dans ce que le serveur rejoue. Un rechargement de la page ne remet plus l'épreuve à zéro : les commandes de l'onglet sont rejouées.
 
-**L'impact :** un test refuse tout coup de pouce qui contiendrait une commande de la réponse modèle, dans les trois systèmes. 4 336 tests verts.
+**L'impact :** un test refuse tout coup de pouce qui contiendrait une commande de la réponse modèle, dans les trois systèmes. 4 359 tests verts.
 
 ---
 

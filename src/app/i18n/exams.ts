@@ -17,6 +17,7 @@ export interface ExamCopy {
   tasksTitle: string;
   terminalLabel: string;
   welcome: (site: string) => string[];
+  resumed: (n: number) => string;
   submit: string;
   newSite: string;
   newSiteAria: string;
@@ -36,6 +37,14 @@ export interface ExamCopy {
   levelValidated: string;
   /** Where the site is: context, not a hint. */
   siteIs: (site: string) => string;
+  progress: {
+    label: (met: number, total: number) => string;
+    taskDone: (n: number, left: number, cheer: string) => string;
+    cheers: string[];
+    halfway: string;
+    allDone: string;
+    undone: (n: number) => string;
+  };
   help: {
     unlocked: string;
     review: string;
@@ -54,7 +63,7 @@ export const EXAM_COPY: Record<Locale, ExamCopy> = {
       'Un chantier t’attend dans ton dossier personnel. Ses noms, ses fichiers et ses chiffres ont été tirés au hasard pour toi : personne n’a exactement le même.',
     rules: [
       'Pas de tuteur, seulement les objectifs : retrouve les commandes toi-même, comme au travail. Si tu bloques, des aides se débloquent (après un essai raté ou quelques minutes) : les leçons à revoir, puis un coup de pouce. Jamais la commande toute faite.',
-      'Fais les 7 tâches dans l’ordre que tu veux, puis rends ta copie. Seul le résultat compte.',
+      'Fais les 7 tâches dans l’ordre que tu veux : chacune se coche dès qu’elle est remplie. Puis rends ta copie. Seul le résultat compte.',
       'Raté ? Recommence autant de fois que tu veux. « Nouveau chantier » tire d’autres données.',
       'Réussie, l’épreuve est rejouée par le serveur. C’est elle, et elle seule, qui valide le niveau 1 de ton parcours.',
     ],
@@ -63,6 +72,7 @@ export const EXAM_COPY: Record<Locale, ExamCopy> = {
     tasksTitle: 'Ce qu’on attend de toi',
     terminalLabel: 'Terminal de l’épreuve',
     welcome: (site) => [`📋 Épreuve du niveau 1 : ton chantier est ~/${site}`, 'Quand tu as fini, clique sur « Rendre ma copie ».', ''],
+    resumed: (n) => `↻ Épreuve reprise là où tu l’avais laissée : ${n} commande${n > 1 ? 's' : ''} rejouée${n > 1 ? 's' : ''}.`,
     submit: 'Rendre ma copie',
     newSite: 'Nouveau chantier',
     newSiteAria: 'Recommencer avec un nouveau chantier tiré au hasard',
@@ -82,6 +92,14 @@ export const EXAM_COPY: Record<Locale, ExamCopy> = {
     backToDashboard: 'Retour au tableau de bord',
     levelValidated: 'validé',
     siteIs: (site) => `Ton chantier est le dossier ~/${site}. Les chemins des tâches partent de là.`,
+    progress: {
+      label: (met, total) => `${met} tâche${met > 1 ? 's' : ''} remplie${met > 1 ? 's' : ''} sur ${total}`,
+      taskDone: (n, left, cheer) => `✓ Tâche ${n} remplie. ${cheer} Il en reste ${left}.`,
+      cheers: ['Bien joué !', 'Propre.', 'Tu tiens le rythme.', 'Exactement ça.', 'Comme un pro.', 'Encore une de faite.'],
+      halfway: '★ Plus de la moitié du chantier est faite. Continue comme ça, tu y es presque.',
+      allDone: '🏁 Les 7 tâches sont remplies ! Clique sur « Rendre ma copie » pour faire valider ton niveau.',
+      undone: (n) => `↺ La tâche ${n} n’est plus remplie : ta dernière commande l’a défaite.`,
+    },
     help: {
       unlocked: 'Des aides sont apparues sous les tâches. Une réussite avec ces aides valide ton niveau comme les autres.',
       review: 'Revoir :',
@@ -98,7 +116,7 @@ export const EXAM_COPY: Record<Locale, ExamCopy> = {
       'A work site is waiting in your home folder. Its names, files and numbers were drawn at random for you: nobody has exactly the same one.',
     rules: [
       'No tutor, only the goals: find the commands yourself, as you would at work. If you get stuck, help unlocks (after a missed attempt or a few minutes): the lessons to review, then a nudge. Never the ready-made command.',
-      'Do the 7 tasks in any order, then hand in your work. Only the result counts.',
+      'Do the 7 tasks in any order: each one is ticked as soon as it is met. Then hand in your work. Only the result counts.',
       'Missed it? Start again as often as you like. “New site” draws other data.',
       'Once passed, the exam is replayed by the server. It, and it alone, validates level 1 of your path.',
     ],
@@ -107,6 +125,7 @@ export const EXAM_COPY: Record<Locale, ExamCopy> = {
     tasksTitle: 'What is expected of you',
     terminalLabel: 'Exam terminal',
     welcome: (site) => [`📋 Level 1 exam: your site is ~/${site}`, 'When you are done, click “Hand in my work”.', ''],
+    resumed: (n) => `↻ Exam resumed where you left it: ${n} command${n > 1 ? 's' : ''} replayed.`,
     submit: 'Hand in my work',
     newSite: 'New site',
     newSiteAria: 'Start again with a new site drawn at random',
@@ -126,6 +145,14 @@ export const EXAM_COPY: Record<Locale, ExamCopy> = {
     backToDashboard: 'Back to the dashboard',
     levelValidated: 'validated',
     siteIs: (site) => `Your site is the folder ~/${site}. The paths in the tasks start from there.`,
+    progress: {
+      label: (met, total) => `${met} of ${total} task${total > 1 ? 's' : ''} met`,
+      taskDone: (n, left, cheer) => `✓ Task ${n} met. ${cheer} ${left} to go.`,
+      cheers: ['Well done!', 'Clean.', 'You are keeping the pace.', 'Exactly that.', 'Like a pro.', 'One more done.'],
+      halfway: '★ More than half of the site is done. Keep going, you are nearly there.',
+      allDone: '🏁 All 7 tasks are met! Click “Hand in my work” to get your level validated.',
+      undone: (n) => `↺ Task ${n} is no longer met: your last command undid it.`,
+    },
     help: {
       unlocked: 'Help has appeared under the tasks. A pass with this help validates your level like any other.',
       review: 'Review:',
