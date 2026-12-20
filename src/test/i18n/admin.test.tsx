@@ -521,8 +521,7 @@ describe('supervision pages: guarded on both addresses', () => {
         </MemoryRouter>,
       );
       const hrefs = Array.from(container.querySelectorAll('a'), (a) => a.getAttribute('href'));
-      // The teacher space has no English yet: its card keeps the only address it has.
-      expect(hrefs, locale).toEqual(['/app/teacher', admin]);
+      expect(hrefs, locale).toEqual([locale === 'en' ? '/en/app/teacher' : '/app/teacher', admin]);
       cleanup();
     }
   });

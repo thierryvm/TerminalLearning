@@ -18,6 +18,8 @@ import { X } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 import { Input } from '../ui/input';
+import { useLocale } from '@/app/i18n/locale';
+import { TEACHER_COPY, localizeTeacherError } from '@/app/i18n/teacher';
 
 interface CreateClassFormProps {
   isOpen: boolean;
@@ -35,6 +37,8 @@ export function CreateClassForm({
   onCancel,
 }: CreateClassFormProps) {
   const [name, setName] = useState('');
+  const locale = useLocale();
+  const t = TEACHER_COPY[locale].form;
 
   // No reset useEffect needed : when isOpen flips to false, the parent
   // unmounts this component (via the early return below), so React tears
@@ -61,14 +65,14 @@ export function CreateClassForm({
           id="create-class-heading"
           className="text-base font-medium text-[var(--github-text-primary)]"
         >
-          Nouvelle classe
+          {t.heading}
         </h2>
         <Button
           type="button"
           variant="tl-sidebar-icon"
           size="icon-lg"
           onClick={onCancel}
-          aria-label="Fermer le formulaire"
+          aria-label={t.closeAria}
           className="rounded-lg"
         >
           <X size={16} aria-hidden="true" />
@@ -80,14 +84,14 @@ export function CreateClassForm({
           htmlFor="class-name"
           className="text-sm text-[var(--github-text-secondary)]"
         >
-          Nom de la classe
+          {t.nameLabel}
         </label>
         <Input
           id="class-name"
           type="text"
           value={name}
           onChange={(event) => setName(event.target.value)}
-          placeholder="Ex : Bash 101 — Promotion 2026"
+          placeholder={t.namePlaceholder}
           maxLength={80}
           required
           aria-describedby={error ? 'create-class-error' : undefined}
@@ -106,7 +110,7 @@ export function CreateClassForm({
             className="text-sm text-red-400 font-mono"
             role="alert"
           >
-            {error.message}
+            {localizeTeacherError(error.message, locale)}
           </p>
         )}
 
@@ -117,7 +121,7 @@ export function CreateClassForm({
             className="min-h-11"
             disabled={creating || !name.trim()}
           >
-            {creating ? 'Création…' : 'Créer la classe'}
+            {creating ? t.creating : t.submit}
           </Button>
           <Button
             type="button"
@@ -126,12 +130,12 @@ export function CreateClassForm({
             onClick={onCancel}
             disabled={creating}
           >
-            Annuler
+            {t.cancel}
           </Button>
         </div>
 
         <p className="text-xs text-[var(--github-text-secondary)]/70 font-mono mt-1">
-          Un code d&apos;invitation 12 caractères sera généré automatiquement. Tu pourras le partager via une URL.
+          {t.hint}
         </p>
       </form>
     </Card>
