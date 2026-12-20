@@ -183,6 +183,13 @@ export function AiTutorPanel({ lang = 'fr', lessonContext, role, liftAboveMobile
     setPassphrase('');
   }, []);
 
+  // Every toggle (FAB, Ctrl+I) closes through `closePanel` so the unlocked
+  // passphrase never survives a close, whatever the path.
+  const togglePanel = useCallback(() => {
+    if (open) closePanel();
+    else setOpen(true);
+  }, [open, closePanel]);
+
   // Sign-out (here or in another tab) wipes the stored AI data: close the
   // panel and drop the unlocked passphrase so the next learner cannot use the
   // previous one's encrypted key.
@@ -205,11 +212,11 @@ export function AiTutorPanel({ lang = 'fr', lessonContext, role, liftAboveMobile
         !dialogRef.current?.contains(target);
       if (inField) return;
       e.preventDefault();
-      setOpen((o) => !o);
+      togglePanel();
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, [enabled]);
+  }, [enabled, togglePanel]);
 
   // Escape closes; restore focus to the trigger.
   useEffect(() => {
@@ -249,7 +256,7 @@ export function AiTutorPanel({ lang = 'fr', lessonContext, role, liftAboveMobile
       <button
         ref={triggerRef}
         type="button"
-        onClick={() => setOpen((o) => !o)}
+        onClick={togglePanel}
         aria-label={t.openAria}
         // Hover tooltip (desktop) / long-press (touch) — keeps the icon-only FAB
         // discoverable without adding a text pill that would defeat the size
