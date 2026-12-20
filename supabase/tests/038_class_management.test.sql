@@ -160,9 +160,14 @@ alter table profiles disable trigger prevent_role_escalation_trigger;
 update profiles set role = 'student' where id = '00000000-0000-0000-0000-0000000000a2';
 alter table profiles enable trigger prevent_role_escalation_trigger;
 set role authenticated;
-select pg_temp.fails('00000000-0000-0000-0000-0000000000a2',
-  $$update classes set name = 'pirate' where id = 'cccccccc-0000-0000-0000-000000000002'$$,
+-- Since 047 the demoted teacher no longer even sees the class: the update
+-- touches no row instead of raising.
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a2');
+update classes set name = 'pirate' where id = 'cccccccc-0000-0000-0000-000000000002';
+reset role;
+select pg_temp.check((select name from classes where id = 'cccccccc-0000-0000-0000-000000000002') <> 'pirate',
   'a demoted teacher renaming their former class');
+set role authenticated;
 select pg_temp.fails('00000000-0000-0000-0000-0000000000a2',
   $$select public.regenerate_invitation_code('cccccccc-0000-0000-0000-000000000002')$$,
   'a demoted teacher regenerating a code');
