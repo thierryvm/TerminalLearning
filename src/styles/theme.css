@@ -196,6 +196,15 @@
 .animate-fade-in {
   animation: fade-in 0.4s ease-out both;
 }
+/* Exam task just met: a short, quiet pop of its tick (reduced motion: none). */
+@keyframes tl-tick-pop {
+  0%   { transform: scale(0.4); opacity: 0; }
+  60%  { transform: scale(1.25); opacity: 1; }
+  100% { transform: scale(1); }
+}
+.tl-tick-pop {
+  animation: tl-tick-pop 0.45s ease-out both;
+}
 
 /* The colour of the chosen system, registered as a colour so that it can fade from one
    system to the next: every light of the landing follows it (hero terminal, section
@@ -826,7 +835,8 @@
 /* ── 2026 a11y — respect prefers-reduced-motion (WCAG 2.2 AA) ──────────── */
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-in,
-  .animate-fade-in-up {
+  .animate-fade-in-up,
+  .tl-tick-pop {
     animation: none;
     opacity: 1;
   }

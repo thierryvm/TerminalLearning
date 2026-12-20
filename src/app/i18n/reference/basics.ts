@@ -186,6 +186,31 @@ export const lecture: CategoryEn = {
         'Shows the last 2 lines. Add -Wait to follow the file live.',
       ],
     },
+    base64: {
+      syntax: 'base64 [-d] [file]',
+      summary: 'Encode or decode text in base64',
+      errors: [
+        'Believing base64 hides a secret: it is an encoding, not encryption. Anyone decodes it with -d.',
+        'macOS: Apple’s version reads a file with -i (base64 -d -i file.txt). This terminal shows the GNU version from Linux, where -i means something else.',
+        'Windows: PowerShell has no base64, you go through [Convert]::FromBase64String.',
+      ],
+      examples: [
+        'Encodes the text received through the pipe. The result is just as easy to decode: it is not a protection.',
+        '-d decodes: you get the original text back. A password "hidden" in base64 can be read in one command.',
+      ],
+    },
+    sha256sum: {
+      syntax: 'sha256sum file...',
+      summary: 'Compute the SHA-256 fingerprint of a file',
+      errors: [
+        'Mixing up fingerprint and encryption: a fingerprint cannot be "decrypted", it checks that a file has not changed.',
+        'macOS: shasum -a 256 file.txt; Windows: Get-FileHash file.txt. Only the Linux form is simulated here.',
+      ],
+      examples: [
+        'Shows the fingerprint of the file, then its name. Changing a single character gives a completely different fingerprint.',
+        'Computes the fingerprint of what the pipe receives; the dash at the end stands for standard input.',
+      ],
+    },
   },
 };
 

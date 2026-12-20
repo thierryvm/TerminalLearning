@@ -42,7 +42,7 @@ export function helpNote(cmd: string, option: 'help' | 'version'): TextToolResul
  * With neither a file nor a pipe, the real tool waits for text typed at the
  * keyboard (until Ctrl+D); the practice terminal says what to give it instead.
  */
-function waitsForKeyboard(cmd: string, operands: string[], stdin: string | undefined): TextToolResult | null {
+export function waitsForKeyboard(cmd: string, operands: string[], stdin: string | undefined): TextToolResult | null {
   if (stdin !== undefined || (operands.length && !operands.includes('-'))) return null;
   return {
     lines: [{ text: `${cmd} attend du texte tapé au clavier quand il n'a ni fichier ni pipe. Donnez-lui un fichier (${cmd} fichier.txt) ou la sortie d'une autre commande (cat fichier.txt | ${cmd}).`, type: 'info' }],
@@ -85,7 +85,7 @@ export function compareLocale(a: string, b: string): number {
 
 // ─── Options, GNU style ────────────────────────────────────────────────────
 
-interface OptionSpec {
+export interface OptionSpec {
   /** Short options that take no value. */
   flags: string;
   /** Short options that take a value (`-k2`, `-k 2`). */
@@ -100,7 +100,7 @@ interface OptionSpec {
 type Parsed = { options: Array<{ key: string; value?: string }>; operands: string[] };
 
 /** getopt_long as GNU tools use it: grouped flags (`-rn`), values attached or not, options after operands, `--`. */
-function getopt(cmd: string, args: string[], spec: OptionSpec): Parsed | TextToolResult {
+export function getopt(cmd: string, args: string[], spec: OptionSpec): Parsed | TextToolResult {
   const status = cmd === 'sort' || cmd === 'diff' ? 2 : 1;
   const fail = (...texts: string[]): TextToolResult => ({ lines: err(...texts), status });
   const options: Parsed['options'] = [];
