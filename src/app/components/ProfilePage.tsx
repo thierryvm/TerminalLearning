@@ -30,6 +30,7 @@ import { useEnvironment, ENV_META } from '../context/EnvironmentContext';
 import { RequireAuth } from './auth/RequireAuth';
 import { TeachingSection } from './profile/TeachingSection';
 import { MyAssignmentsSection } from './profile/MyAssignmentsSection';
+import { MyEvaluationsSection } from './profile/MyEvaluationsSection';
 import { UserAvatar } from './auth/UserAvatar';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
@@ -291,6 +292,7 @@ function ProfilePageContent() {
       </section>
 
       <MyAssignmentsSection />
+      <MyEvaluationsSection />
       <TeachingSection />
 
       {/* ── Paramètres ────────────────────────────────────────────────── */}

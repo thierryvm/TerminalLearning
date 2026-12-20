@@ -264,13 +264,14 @@ describe('teacher space: every text has its English', () => {
     expect(localizeTeacherError('JWT expired', 'en')).toBe('JWT expired');
   });
 
-  it('keeps no French sentence in the five components', () => {
+  it('keeps no French sentence in the teacher components', () => {
     for (const file of [
       'TeacherDashboard',
       'teacher/TeacherClassPage',
       'teacher/ClassManagementPanel',
       'teacher/CreateClassForm',
       'teacher/ClassCard',
+      'teacher/StudentEvaluationCell',
     ]) {
       const source = readFileSync(`src/app/components/${file}.tsx`, 'utf8');
       const code = source
@@ -404,11 +405,11 @@ describe('the page of one class: same page, other words', () => {
     const heads = screen.getAllByRole('columnheader').map((cell) => cell.textContent?.trim());
     const t = TEACHER_COPY.en.classPage;
     expect(heads).toEqual([
-      t.colStudent, t.colLessons, t.colModules, t.colActivity, t.colNext, t.colActions,
+      t.colStudent, t.colLessons, t.colModules, t.colActivity, t.colNext, TEACHER_COPY.en.evaluation.column, t.colActions,
       t.colModule, t.colLessonCount, t.colCompletedBy, t.colInProgress,
     ]);
     expect(heads).toEqual([
-      'Student', 'Passed lessons', 'Completed modules', 'Last activity', 'Next lesson', 'Actions',
+      'Student', 'Passed lessons', 'Completed modules', 'Last activity', 'Next lesson', 'Assessment', 'Actions',
       'Module', 'Lessons', 'Completed by', 'In progress',
     ]);
     const students = screen.getByRole('region', { name: 'Students' });

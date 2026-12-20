@@ -218,6 +218,40 @@ export interface Database {
           },
         ];
       };
+      /** Migration 043 — the teacher's evaluation of a student in a class. */
+      class_evaluations: {
+        Row: {
+          id: string;
+          class_id: string;
+          student_id: string;
+          teacher_id: string;
+          level: 'acquired' | 'in_progress' | 'not_acquired';
+          comment: string | null;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          class_id: string;
+          student_id: string;
+          teacher_id?: string;
+          level: 'acquired' | 'in_progress' | 'not_acquired';
+          comment?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          level?: 'acquired' | 'in_progress' | 'not_acquired';
+          comment?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'class_evaluations_class_id_fkey';
+            columns: ['class_id'];
+            isOneToOne: false;
+            referencedRelation: 'classes';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       class_enrollments: {
         Row: {
           class_id: string;
@@ -467,6 +501,17 @@ export interface Database {
           due_on: string | null;
           note: string | null;
           created_at: string;
+        }[];
+      };
+      /** Migration 043 — the caller's evaluations, in the classes they are enrolled in (closed ones included). */
+      get_my_evaluations: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          class_id: string;
+          class_name: string;
+          level: 'acquired' | 'in_progress' | 'not_acquired';
+          comment: string | null;
+          updated_at: string;
         }[];
       };
       /** Migration 038 — the caller's classes, without the invitation code. */
