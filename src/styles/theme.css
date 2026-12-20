@@ -717,11 +717,6 @@
   .tl-side-rail {
     border-left: 1px solid color-mix(in srgb, var(--tl-accent, var(--env-glow)) 35%, transparent);
   }
-  .tl-side-lesson-active {
-    color: var(--github-text-heading);
-    background: color-mix(in srgb, var(--tl-accent, var(--env-glow)) 14%, var(--github-bg-tertiary));
-    box-shadow: inset 2px 0 0 var(--tl-accent, var(--env-glow));
-  }
   .tl-side-meter {
     height: 2px;
     border-radius: 9999px;

@@ -211,7 +211,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
             <span className="text-xs text-[var(--github-text-secondary)]">{t.progress}</span>
             <span className="text-xs text-emerald-400 font-mono">{overallProgress}%</span>
           </div>
-          <div className="h-1.5 bg-[#21262d] rounded-full overflow-hidden">
+          <div className="h-1.5 bg-[var(--github-border-secondary)] rounded-full overflow-hidden">
             <div
               className="tl-side-bar h-full rounded-full transition-all duration-500"
               style={{ width: `${overallProgress}%` }}
@@ -364,7 +364,8 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                             className={({ isActive }) =>
                               cn(
                                 buttonVariants({ variant: 'tl-sidebar-lesson', size: 'tl-sidebar-lesson' }),
-                                isActive && 'tl-side-lesson-active',
+                                // Utilities, not a component class: the lesson variant sets text and hover in a later layer.
+                                isActive && 'text-[var(--github-text-heading)] hover:text-[var(--github-text-heading)] bg-[color-mix(in_srgb,var(--tl-accent)_14%,var(--github-bg-tertiary))] hover:bg-[color-mix(in_srgb,var(--tl-accent)_18%,var(--github-bg-tertiary))] shadow-[inset_2px_0_0_var(--tl-accent)]',
                               )
                             }
                           >
