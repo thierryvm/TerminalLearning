@@ -14,7 +14,7 @@ export function BlockRenderer({ block, env = 'linux' }: { block: ContentBlock; e
   switch (block.type) {
     case 'text':
       return (
-        <p className="text-[var(--github-text-primary)] leading-relaxed text-sm">{renderText(content)}</p>
+        <p className="text-[var(--github-text-primary)] leading-7 text-[0.9375rem]">{renderText(content)}</p>
       );
 
     case 'code':

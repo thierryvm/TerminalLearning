@@ -31,12 +31,12 @@ export function LessonReading({ mod, lesson: source }: { mod: Module; lesson: Le
   const linkClass = 'inline-flex items-center min-h-11 text-sm text-emerald-400 hover:text-emerald-300 hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50';
 
   return (
-    <div className="min-h-full bg-[var(--github-bg)] text-[var(--github-text-primary)]">
+    <div className="min-h-full bg-[var(--github-bg)] text-[var(--github-text-primary)] tl-lesson-pane">
       <main className="max-w-3xl mx-auto p-5 lg:p-8">
-        <header className="mb-6">
-          <p className="text-xs text-[var(--github-text-secondary)] mb-1">{moduleTitle(mod, locale)}</p>
-          <h1 className="text-[var(--github-text-primary)] mb-2">{lesson.title}</h1>
-          <p className="text-[var(--github-text-secondary)] text-sm leading-relaxed">{lesson.description}</p>
+        <header className="tl-lesson-head mb-6">
+          <p className="mb-3 text-xs"><span className="tl-lesson-mod">{moduleTitle(mod, locale)}</span></p>
+          <h1 className="tl-display tl-display-lit text-2xl sm:text-[1.75rem] leading-tight mb-2">{lesson.title}</h1>
+          <p className="text-[var(--github-text-secondary)] text-[0.9375rem] leading-relaxed">{lesson.description}</p>
         </header>
 
         <div className="space-y-4">
