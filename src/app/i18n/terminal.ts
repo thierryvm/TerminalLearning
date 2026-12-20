@@ -731,6 +731,38 @@ const STEP_FEEDBACK: Entry[] = [
     'This command produced no error: `erreurs.txt` is empty. Ask for a file that does not exist.',
   ],
   [
+    'La modification est commitée. Annulez ce commit avec git reset --soft HEAD~1 : la modification redevient préparée.',
+    'The change is committed. Undo that commit with git reset --soft HEAD~1: the change is staged again.',
+  ],
+  [
+    'La modification de README.md a déjà été jetée : il n\'y a plus rien à préparer. Cliquez sur « Réinitialiser » pour la retrouver.',
+    'The change to README.md has already been thrown away: there is nothing left to stage. Click "Reset" to get it back.',
+  ],
+  [
+    'La modification est commitée. Annulez ce commit avec git reset --soft HEAD~1, puis reprenez cette étape.',
+    'The change is committed. Undo that commit with git reset --soft HEAD~1, then do this step again.',
+  ],
+  [
+    'La modification est commitée. Annulez ce commit avec git reset --hard HEAD~1 : il disparaît, avec sa modification.',
+    'The change is committed. Undo that commit with git reset --hard HEAD~1: it disappears, along with its change.',
+  ],
+  [
+    'La modification a été commitée : il n\'y a plus rien à mettre de côté. Cliquez sur « Réinitialiser » pour recommencer.',
+    'The change has been committed: there is nothing left to put aside. Click "Reset" to start again.',
+  ],
+  [
+    'La modification de README.md a été jetée : git stash n\'a plus rien à ranger. Cliquez sur « Réinitialiser » pour la retrouver.',
+    'The change to README.md has been thrown away: git stash has nothing left to put aside. Click "Reset" to get it back.',
+  ],
+  [
+    'Le travail est revenu, mais la sauvegarde est restée dans la réserve (git stash apply la garde). Supprimez-la avec git stash drop.',
+    'The work is back, but the entry stayed in the stash (git stash apply keeps it). Delete it with git stash drop.',
+  ],
+  [
+    'La sauvegarde a été supprimée sans être réappliquée : la modification est perdue. Cliquez sur « Réinitialiser » pour recommencer.',
+    'The entry was deleted without being reapplied: the change is lost. Click "Reset" to start again.',
+  ],
+  [
     'git init vient de créer un dépôt dans votre dossier personnel lui-même : Git suivrait tout ce qu\'il contient. Cliquez sur « Réinitialiser », puis créez d\'abord le dossier du projet.',
     'git init has just created a repository in your home folder itself: Git would track everything in it. Click "Reset", then create the project folder first.',
   ],

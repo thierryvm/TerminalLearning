@@ -106,8 +106,11 @@ export const CURRICULUM_EN: Record<string, ModuleText> = {
       'git-add-commit': { title: 'git add & commit — Record your changes' },
       'git-status-log': { title: 'git status & log — Keep an eye on your repository' },
       'git-diff-gitignore': { title: 'git diff & .gitignore — Compare and filter' },
+      'git-undo': { title: 'git restore & reset — Undo without panicking' },
       'git-branch': { title: 'git branch — Work with branches' },
       'git-merge': { title: 'git merge — Merge branches' },
+      'git-stash': { title: 'git stash — Put your work aside' },
+      'git-history': { title: 'git log, show & tag — Read the history' },
     },
   },
   'github-collaboration': {

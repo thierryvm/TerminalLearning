@@ -7,13 +7,25 @@
 
 ## 🔓 20 December 2026 — Special permissions: SUID, SGID and sticky bit
 
-*Permissions · 67 lessons · Ethical hacking path*
+*Permissions · 70 lessons · Ethical hacking path*
 
 **The challenge:** a penetration tester starts by looking for the programs that run with root rights (`find / -perm -4000`) and by reading `sudo -l`. The simulator knew neither the special bits nor `find -perm`, and its `sudo -l` did not look like Ubuntu's.
 
 **The decision:** the engine learns `s`, `S`, `t` and `T` in `ls -l`, the `4755`, `u+s`, `+t` modes of `chmod` with the umask and GNU's warning, and `find -perm`, `-user`, `-group`, matched against GNU coreutils 9.4 and findutils 4.9.0 in a real shell. A new lesson has the learner audit a server: find the home-made tool made SUID root by mistake, remove that bit, check. The sudo lesson explains `sudo -l` and the `NOPASSWD` hole. Under Windows, the same idea is read in the `icacls` rights.
 
-**The impact:** the Permissions module grows to 6 lessons, the curriculum to 67, in French and English. 10 new tests whose expected values come from the real shell; 4,395 tests green.
+**The impact:** the Permissions module grows to 6 lessons, the curriculum to 70, in French and English. 10 new tests whose expected values come from the real shell; 4,446 tests green.
+
+---
+
+## 🌿 20 December 2026 — Git: undo, put aside, read the history
+
+*Git Fundamentals module · 3 lessons · 69 lessons in total*
+
+**The challenge:** the simulator could already run `git stash`, `git reset`, `git restore` and `git tag`, but no lesson talked about them. The Git module stopped at merging, while a developer spends their days undoing a mistake, switching topics and reading the history.
+
+**The decision:** three lessons in the Git module, in French and in English: "Undo without panicking" (`git restore`, `git restore --staged`, `git reset --soft/--mixed/--hard`), "Put your work aside" (`git stash`, `pop`, `apply`, `drop`) and "Read the history" (`git log --graph --all`, `git show`, `git log -p`, `git tag`). Every output shown was compared with a real Git 2.43.
+
+**The impact:** 69 lessons instead of 66, 10 in the Git module instead of 7. The Developer and Ethical hacking paths cite them. 4,416 tests passing.
 
 ---
 
@@ -53,13 +65,25 @@
 
 ---
 
+## 🧭 20 December 2026 — Levels 2 and 3 of the Developer path get their competencies
+
+*Career paths · Developer referential*
+
+**The challenge:** the Developer path came down to 21 lessons, about three hours, and its levels 2 and 3 had no competencies yet: nothing said what would have to be proved.
+
+**The decision:** twelve job competencies, eight at the Operational level (versioning, reading the history, undoing without losing, branching and merging, setting work aside, protecting secrets, syncing, resolving a conflict) and four at the Autonomous level (Pull Request, script, reviewing AI code, end-to-end mission). Each one points to its lessons. Next come a drill drawn at random for each competency, a two-act exam at level 2 and a mission of about an hour at level 3.
+
+**The impact:** the tests check that every lesson to know in the path serves at least one competency, and that the text exists in French and in English.
+
+---
+
 ## 🧭 20 December 2026 — Help that unlocks during the exam
 
 *Career paths · level 1 Foundations*
 
 **The challenge:** on its first run, the exam stopped its first tester: consignes.txt sat one subfolder deeper than expected, and the livraison folder did not exist yet. An exam with no help at all mostly teaches frustration.
 
-**The decision:** help unlocks in steps, after a missed attempt or a few minutes: first the lessons to review (opened in a new tab, the terminal keeps its state), then a nudge the learner opens on purpose. The nudge explains the idea, never the command. A pass with help is still replayed and recorded by the server. Each task is ticked live once met, its text dimmed, and goes back to normal if it comes undone; a progress bar fills up and the terminal cheers the learner on (“✓ Task 3 met…”, halfway, the end), without these lines entering what the server replays. Reloading the page no longer resets the exam: the commands of the tab are replayed.
+**The decision:** help unlocks in steps, after a missed attempt or a few minutes: first the lessons to review (opened in a new tab, the terminal keeps its state), then a nudge the learner opens on purpose. The nudge explains the idea, never the command. A pass with help is still replayed and recorded by the server. Each task is ticked live once met, its text dimmed, and goes back to normal if it comes undone; a progress bar fills up and the terminal cheers the learner on (“✓ Task 3 met…”, halfway, the end), without these lines entering what the server replays. An exam left halfway can be resumed up to 30 days later on the same device: the commands are replayed and the terminal sums up “Where you stand: 4/7” and the numbers of the tasks left, without imposing an order.
 
 **The impact:** a test refuses any nudge that contains a command of the model answer, on all three systems. 4,359 tests green.
 

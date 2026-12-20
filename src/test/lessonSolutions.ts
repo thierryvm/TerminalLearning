@@ -103,11 +103,14 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
   'git/git-add-commit': { all: ['git status', 'git add .', 'git commit -m "feat: premier commit"'] },
   'git/git-status-log': { all: ['git status'] },
   'git/git-diff-gitignore': { all: ['git diff', 'git add README.md', 'git diff --staged', 'git commit -m "docs: précise le README"'] },
+  'git/git-undo': { all: ['git add README.md', 'git restore --staged README.md', 'git restore README.md'] },
   'git/git-branch': {
     all: ['git checkout -b feature/ma-feature', 'echo "Nouvelle fonctionnalité" > feature.txt', 'git add feature.txt', 'git commit -m "feat: ajoute feature.txt"', 'git switch main'],
     windows: ['git checkout -b feature/ma-feature', 'Set-Content feature.txt "Nouvelle fonctionnalité"', 'git add feature.txt', 'git commit -m "feat: ajoute feature.txt"', 'git switch main'],
   },
   'git/git-merge': { all: ['git merge feature/ma-feature', 'git branch -d feature/ma-feature'] },
+  'git/git-stash': { all: ['git stash', 'git stash list', 'git stash pop'] },
+  'git/git-history': { all: ['git log --oneline --graph --all', 'git show b7e2d45', 'git tag v1.0', 'git log --oneline -1'] },
   // ── github-collaboration ──
   'github-collaboration/git-remote': {
     all: ['git remote add origin https://github.com/user/mon-projet.git', 'git remote -v', 'git remote set-url origin git@github.com:user/mon-projet.git'],

@@ -7,13 +7,25 @@
 
 ## 🔓 20 décembre 2026 — Les droits spéciaux : SUID, SGID et sticky bit
 
-*Permissions · 67 leçons · parcours Hacking éthique*
+*Permissions · 70 leçons · parcours Hacking éthique*
 
 **Le défi :** un testeur d'intrusion commence par chercher les programmes qui tournent avec les droits de root (`find / -perm -4000`) et par lire `sudo -l`. Le simulateur ne connaissait ni les bits spéciaux, ni `find -perm`, et `sudo -l` ne ressemblait pas à celui d'Ubuntu.
 
 **La décision :** le moteur apprend `s`, `S`, `t` et `T` dans `ls -l`, les modes `4755`, `u+s`, `+t` de `chmod` avec le umask et l'avertissement de GNU, et `find -perm`, `-user`, `-group`, calés sur GNU coreutils 9.4 et findutils 4.9.0 dans un vrai shell. Une nouvelle leçon fait auditer un serveur : trouver l'outil maison passé en SUID root par erreur, lui retirer ce bit, vérifier. La leçon sudo explique `sudo -l` et la faille `NOPASSWD`. Sous Windows, la même idée se lit dans les droits `icacls`.
 
-**L'impact :** le module Permissions passe à 6 leçons, le curriculum à 67, en français et en anglais. 10 nouveaux tests dont les attendus viennent du vrai shell ; 4 395 tests verts.
+**L'impact :** le module Permissions passe à 6 leçons, le curriculum à 70, en français et en anglais. 10 nouveaux tests dont les attendus viennent du vrai shell ; 4 446 tests verts.
+
+---
+
+## 🌿 20 décembre 2026 — Git : annuler, mettre de côté, relire l'historique
+
+*Module Git Fondamentaux · 3 leçons · 69 leçons au total*
+
+**Le défi :** le simulateur savait déjà faire `git stash`, `git reset`, `git restore` et `git tag`, mais aucune leçon n'en parlait. Le module Git s'arrêtait à la fusion, alors qu'un développeur passe ses journées à défaire une erreur, à changer de sujet et à relire l'historique.
+
+**La décision :** trois leçons dans le module Git, en français et en anglais : « Annuler sans paniquer » (`git restore`, `git restore --staged`, `git reset --soft/--mixed/--hard`), « Mettre son travail de côté » (`git stash`, `pop`, `apply`, `drop`) et « Lire l'historique » (`git log --graph --all`, `git show`, `git log -p`, `git tag`). Chaque sortie montrée a été comparée à un vrai Git 2.43.
+
+**L'impact :** 69 leçons au lieu de 66, 10 dans le module Git au lieu de 7. Les parcours Développeur et Hacking éthique les citent. 4 416 tests verts.
 
 ---
 
@@ -53,13 +65,25 @@
 
 ---
 
+## 🧭 20 décembre 2026 — Les niveaux 2 et 3 du parcours Développeur·se ont leurs compétences
+
+*Parcours métier · référentiel Développeur·se*
+
+**Le défi :** le parcours Développeur·se tenait en 21 leçons, environ trois heures, et ses niveaux 2 et 3 n'avaient encore aucune compétence : rien ne disait ce qu'il faudrait prouver.
+
+**La décision :** douze compétences de métier, huit au niveau Opérationnel (versionner, lire l'historique, annuler sans perdre, brancher et fusionner, mettre de côté, protéger ses secrets, se synchroniser, résoudre un conflit) et quatre au niveau Autonome (Pull Request, script, relecture du code de l'IA, mission de bout en bout). Chacune renvoie à ses leçons. Viendront ensuite un entraînement tiré au sort par compétence, une épreuve en deux actes au niveau 2 et une mission d'environ une heure au niveau 3.
+
+**L'impact :** les tests vérifient que chaque leçon à connaître du parcours sert au moins une compétence, et que le texte existe en français et en anglais.
+
+---
+
 ## 🧭 20 décembre 2026 — Des aides qui se débloquent pendant l'épreuve
 
 *Parcours métier · niveau 1 Fondations*
 
 **Le défi :** au premier essai, l'épreuve a bloqué son premier testeur : consignes.txt était rangé un sous-dossier plus bas que prévu, et le dossier livraison n'existait pas encore. Une épreuve sans aucune aide apprend surtout la frustration.
 
-**La décision :** les aides se débloquent par étapes, après un essai raté ou quelques minutes : d'abord les leçons à revoir (ouvertes dans un nouvel onglet, le terminal garde son état), puis un coup de pouce que l'apprenant ouvre lui-même. Le coup de pouce explique l'idée, jamais la commande. Une réussite avec aides reste rejouée et enregistrée par le serveur. Chaque tâche remplie se coche en direct, texte estompé, et redevient normale si elle se défait ; une barre de progression se remplit et le terminal encourage (« ✓ Tâche 3 remplie… », mi-parcours, fin), sans que ces lignes entrent dans ce que le serveur rejoue. Un rechargement de la page ne remet plus l'épreuve à zéro : les commandes de l'onglet sont rejouées.
+**La décision :** les aides se débloquent par étapes, après un essai raté ou quelques minutes : d'abord les leçons à revoir (ouvertes dans un nouvel onglet, le terminal garde son état), puis un coup de pouce que l'apprenant ouvre lui-même. Le coup de pouce explique l'idée, jamais la commande. Une réussite avec aides reste rejouée et enregistrée par le serveur. Chaque tâche remplie se coche en direct, texte estompé, et redevient normale si elle se défait ; une barre de progression se remplit et le terminal encourage (« ✓ Tâche 3 remplie… », mi-parcours, fin), sans que ces lignes entrent dans ce que le serveur rejoue. Une épreuve laissée en plan se reprend jusqu'à 30 jours plus tard sur le même appareil : les commandes sont rejouées et le terminal récapitule « Où tu en es : 4/7 » et les numéros des tâches restantes, sans imposer d'ordre.
 
 **L'impact :** un test refuse tout coup de pouce qui contiendrait une commande de la réponse modèle, dans les trois systèmes. 4 359 tests verts.
 

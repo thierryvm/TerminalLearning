@@ -19,7 +19,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ## Curriculum Structure
 
-11 modules, 67 lessons total. Modules unlock progressively as the learner completes prerequisites.
+11 modules, 70 lessons total. Modules unlock progressively as the learner completes prerequisites.
 
 ---
 
@@ -136,7 +136,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ---
 
-### Module 9 — Git Fondamentaux (7 lessons)
+### Module 9 — Git Fondamentaux (10 lessons)
 
 **Goal**: Master the core Git workflow for version control from scratch.
 
@@ -147,8 +147,11 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 | git add & commit — Enregistrer vos modifications | `git add`, `git add .`, `git commit -m` | /app/learn/git/git-add-commit |
 | git status & log — Surveiller votre dépôt | `git status`, `git log`, `git log --oneline` | /app/learn/git/git-status-log |
 | git diff & .gitignore — Comparer et filtrer | `git diff`, `.gitignore` patterns | /app/learn/git/git-diff-gitignore |
+| git restore & reset — Annuler sans paniquer | `git restore`, `git restore --staged`, `git reset --soft/--mixed/--hard` | /app/learn/git/git-undo |
 | git branch — Travailler avec les branches | `git branch`, `git checkout -b`, `git switch` | /app/learn/git/git-branch |
 | git merge — Fusionner des branches | `git merge`, fast-forward vs merge commit | /app/learn/git/git-merge |
+| git stash — Mettre son travail de côté | `git stash`, `stash list`, `stash pop/apply/drop` | /app/learn/git/git-stash |
+| git log, show & tag — Lire l'historique | `git log --graph --all`, `git show`, `git log -p`, `git tag` | /app/learn/git/git-history |
 
 ---
 
