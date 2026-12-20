@@ -5,6 +5,18 @@
 
 ---
 
+## 🧭 20 décembre 2026 — La colonne de gauche s'allume aussi
+
+*Refonte visuelle de l'app · barre latérale et théorie des leçons*
+
+**Le défi :** dans une leçon, le terminal portait déjà la couleur du système choisi, mais la colonne de gauche et la théorie gardaient l'ancien style. L'écran semblait fait de deux époques. Sous le nom de l'apprenant, « Sync… » pouvait aussi rester affiché pour de bon quand la synchronisation ne répondait jamais.
+
+**La décision :** la barre latérale reprend la lumière de l'accueil : un halo du système dans le coin, un filet de sa couleur sur le bord, la page ouverte éclairée, chaque module sur une tuile de sa couleur avec une jauge de progression, les leçons sur un rail coloré, le choix du système dans une piste. Dans la leçon, le titre passe en grand, les encadrés ont une barre de couleur, les exemples ressemblent à une petite fenêtre de terminal, et la carte d'exercice s'éclaire du système puis passe au vert une fois réussie. Côté synchronisation, après 10 secondes sans réponse l'état passe en erreur au lieu d'attendre indéfiniment ; un succès tardif le remet au vert.
+
+**L'impact :** un test reproduit la synchronisation muette (rouge avant, vert après). 4 192 tests verts, aucun débordement à 390 px, captures avant/après au bureau et sur mobile.
+
+---
+
 ## 🎓 20 décembre 2026 — L'espace enseignant en anglais
 
 *Traduction · lot 6, septième tranche · /en/app/teacher et la page d'une classe*
