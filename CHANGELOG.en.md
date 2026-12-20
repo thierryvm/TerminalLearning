@@ -5,6 +5,18 @@
 
 ---
 
+## 🎓 20 December 2026 — A certificate of your verified lessons
+
+*Teaching space · phase 3 · migration 044*
+
+**The challenge:** the home page promised "a PDF certificate of what the student passed". It still had to prove something: a PDF made in the browser can be forged in two minutes, and a lesson ticked by the browser proves nothing.
+
+**The decision:** from their profile, learners create a certificate that freezes only the lessons the server verified by replaying their commands. It lives at a public address, `/attestation/<identifiant>`, in French and in English: that page, served by our servers, is what counts, and it prints or saves as PDF. It says what it proves and what it does not (not a diploma, not proof of work done alone). The name shown is the one the learner chooses, and the page states that identities are not checked. Only a database function writes one; the identifier is random, the page is not indexed, and learners delete it whenever they like (3 a day even after a deletion, 10 in all).
+
+**The impact:** 22 checks run on a real PostgreSQL database confirm that a merely ticked lesson never gets in, that nobody forges or changes a certificate, that a visitor without an account can check one without being able to list any, and that deleting the account erases them all.
+
+---
+
 ## 🚪 20 December 2026 — No more dead ends without an account
 
 *UX audit of the app · last items*

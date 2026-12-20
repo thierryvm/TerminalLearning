@@ -5,6 +5,18 @@
 
 ---
 
+## 🎓 20 décembre 2026 — Une attestation de ses leçons vérifiées
+
+*Espace enseignement · phase 3 · migration 044*
+
+**Le défi :** l'accueil promettait « une attestation PDF de ce que l'élève a réussi ». Encore fallait-il qu'elle prouve quelque chose : un PDF fabriqué dans le navigateur se falsifie en deux minutes, et une leçon cochée par le navigateur ne prouve rien.
+
+**La décision :** depuis son profil, l'apprenant crée une attestation qui fige les seules leçons que le serveur a vérifiées en rejouant ses commandes. Elle vit à une adresse publique, `/attestation/<identifiant>`, en français et en anglais : c'est cette page, servie par nos serveurs, qui fait foi, et elle s'imprime ou s'enregistre en PDF. Elle dit ce qu'elle prouve et ce qu'elle ne prouve pas (pas un diplôme, pas un travail fait seul). Le nom affiché est celui que l'apprenant choisit, et la page précise que l'identité n'est pas vérifiée. Seule une fonction de la base l'écrit ; l'identifiant est aléatoire, la page n'est pas indexée, et l'apprenant la supprime quand il veut (3 par jour même après une suppression, 10 au total).
+
+**L'impact :** 22 contrôles exécutés sur une vraie base PostgreSQL vérifient qu'une leçon simplement cochée n'y entre jamais, que personne ne fabrique ni ne modifie une attestation, qu'un visiteur sans compte peut la vérifier sans pouvoir en lister aucune, et que la suppression du compte les efface toutes.
+
+---
+
 ## 🚪 20 décembre 2026 — Plus d'impasse sans compte
 
 *Audit de l'expérience de l'application · derniers points*
