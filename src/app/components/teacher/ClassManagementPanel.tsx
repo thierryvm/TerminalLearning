@@ -14,6 +14,7 @@ import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 import { Input } from '../ui/input';
 import { useLocale } from '@/app/i18n/locale';
+import { TEACHER_COPY, localizeTeacherError } from '@/app/i18n/teacher';
 import { TEACHER_GUIDE_COPY } from '@/app/i18n/teacherGuide';
 import { CLASS_NAME_MAX, type UseClassManagementResult } from '@/lib/hooks/useClassManagement';
 
@@ -28,7 +29,9 @@ interface ClassManagementPanelProps {
 
 export function ClassManagementPanel({ name, invitationCode, archived, manage, onChanged }: ClassManagementPanelProps) {
   const nameId = useId();
-  const guide = TEACHER_GUIDE_COPY[useLocale()];
+  const locale = useLocale();
+  const guide = TEACHER_GUIDE_COPY[locale];
+  const t = TEACHER_COPY[locale].manage;
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(name);
   const [confirm, setConfirm] = useState<'code' | 'archive' | null>(null);
@@ -71,7 +74,7 @@ export function ClassManagementPanel({ name, invitationCode, archived, manage, o
         <form onSubmit={submitRename} className="flex flex-wrap items-end gap-2">
           <div className="flex-1 min-w-48">
             <label htmlFor={nameId} className="block text-xs text-[var(--github-text-secondary)] mb-1">
-              Nom de la classe
+              {t.nameLabel}
             </label>
             <Input
               id={nameId}
@@ -83,7 +86,7 @@ export function ClassManagementPanel({ name, invitationCode, archived, manage, o
             />
           </div>
           <Button type="submit" variant="emerald-soft" className="min-h-11" disabled={manage.busy === 'rename'}>
-            Enregistrer
+            {t.save}
           </Button>
           <Button
             type="button"
@@ -95,7 +98,7 @@ export function ClassManagementPanel({ name, invitationCode, archived, manage, o
               manage.clearError();
             }}
           >
-            Annuler
+            {t.cancel}
           </Button>
         </form>
       ) : (
@@ -110,22 +113,22 @@ export function ClassManagementPanel({ name, invitationCode, archived, manage, o
             }}
           >
             <Pencil size={14} aria-hidden="true" />
-            Renommer
+            {t.rename}
           </Button>
         </div>
       )}
 
       {!archived && (
         <div className="rounded-md border border-dashed border-[var(--github-border-primary)] px-3 py-3">
-          <p className="text-xs text-[var(--github-text-secondary)] mb-1">Code d&apos;invitation</p>
+          <p className="text-xs text-[var(--github-text-secondary)] mb-1">{t.codeLabel}</p>
           <p className="font-mono text-sm text-[var(--github-text-primary)] break-all select-all mb-3">{invitationCode}</p>
           <div className="flex flex-wrap gap-2">
             <Button type="button" variant="ghost-gh" className="min-h-11 gap-2" onClick={() => void copyLink()}>
               {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
-              {copied ? 'Lien copié' : 'Copier le lien d’invitation'}
+              {copied ? t.linkCopied : t.copyLink}
             </Button>
             <span role="status" className="sr-only">
-              {copied ? 'Lien d’invitation copié' : ''}
+              {copied ? t.linkCopiedStatus : ''}
             </span>
             {confirm === 'code' ? (
               <>
@@ -136,21 +139,21 @@ export function ClassManagementPanel({ name, invitationCode, archived, manage, o
                   disabled={manage.busy === 'code'}
                   onClick={async () => after(await manage.regenerateCode())}
                 >
-                  Confirmer : l&apos;ancien code ne marchera plus
+                  {t.confirmNewCode}
                 </Button>
                 <Button type="button" variant="ghost-gh" className="min-h-11" autoFocus onClick={() => setConfirm(null)}>
-                  Annuler
+                  {t.cancel}
                 </Button>
               </>
             ) : (
               <Button type="button" variant="ghost-gh" className="min-h-11 gap-2" onClick={() => setConfirm('code')}>
                 <KeyRound size={14} aria-hidden="true" />
-                Nouveau code
+                {t.newCode}
               </Button>
             )}
           </div>
           <p className="mt-2 text-xs text-[var(--github-text-secondary)]">
-            Un nouveau code est utile si l&apos;ancien a circulé hors de la classe, ou après avoir retiré un élève qui le connaît. Les élèves déjà inscrits restent, et ne voient pas le nouveau code.
+            {t.newCodeHelp}
           </p>
         </div>
       )}
@@ -165,10 +168,10 @@ export function ClassManagementPanel({ name, invitationCode, archived, manage, o
               disabled={manage.busy === 'archive'}
               onClick={async () => after(await manage.setArchived(true))}
             >
-              Confirmer la fermeture
+              {t.confirmClose}
             </Button>
             <Button type="button" variant="ghost-gh" className="min-h-11" autoFocus onClick={() => setConfirm(null)}>
-              Annuler
+              {t.cancel}
             </Button>
           </>
         ) : archived ? (
@@ -180,24 +183,24 @@ export function ClassManagementPanel({ name, invitationCode, archived, manage, o
             onClick={async () => after(await manage.setArchived(false))}
           >
             <ArchiveRestore size={14} aria-hidden="true" />
-            Rouvrir la classe
+            {t.reopen}
           </Button>
         ) : (
           <Button type="button" variant="ghost-gh" className="min-h-11 gap-2" onClick={() => setConfirm('archive')}>
             <Archive size={14} aria-hidden="true" />
-            Fermer la classe
+            {t.close}
           </Button>
         )}
         <p className="text-xs text-[var(--github-text-secondary)] basis-full">
           {archived
-            ? 'Classe fermée : personne ne peut plus la rejoindre. Tu gardes l’accès au suivi et à l’export.'
-            : 'Fermer la classe en fin d’année : plus personne ne peut la rejoindre, le suivi reste consultable.'}
+            ? t.closedNote
+            : t.closeNote}
         </p>
       </div>
 
       {manage.error && (
         <p role="alert" className="text-sm text-[var(--github-red)]">
-          {manage.error}
+          {localizeTeacherError(manage.error, locale)}
         </p>
       )}
     </Card>
