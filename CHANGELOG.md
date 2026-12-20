@@ -5,6 +5,18 @@
 
 ---
 
+## 📖 20 décembre 2026 — La théorie des leçons au nouveau design
+
+*Design · page de leçon · bureau et mobile*
+
+**Le défi :** la théorie, ce qu'on lit avant le terminal, gardait l'ancien en-tête : un point minuscule, un titre plat. Sur téléphone, deux barres s'empilaient en haut, et la leçon s'ouvrait sur le terminal avant qu'on ait lu quoi que ce soit.
+
+**La décision :** l'ouverture de leçon porte la pastille du module dans sa couleur, « Leçon 2 sur 6 », et un titre éclairé par le système choisi. Le panneau de théorie reçoit le même halo que le terminal, et le texte grossit un peu pour la lecture. Sur téléphone, une seule barre (menu, titre, bascule Théorie/Terminal), la leçon s'ouvre sur la théorie, et l'exercice offre un bouton « Passer à l'exercice dans le terminal ».
+
+**L'impact :** une barre au lieu de deux sur mobile, la lecture avant la pratique, aucun débordement à 390 et 1 440 px. 4 351 tests verts.
+
+---
+
 ## 🔐 20 décembre 2026 — base64 et sha256sum dans le simulateur
 
 *Référence · 84 commandes · parcours Hacking éthique*

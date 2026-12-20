@@ -21,8 +21,10 @@ import { test, expect } from '@playwright/test';
 test.describe('Terminal autoFocus mobile — Safari iOS WebKit (THI-152 brick 7/9)', () => {
   test('terminal input is NOT auto-focused on mobile (touch device guard)', async ({ page }) => {
     await page.goto('/app/learn/navigation/orientation');
+    // A phone opens the lesson on its theory: the terminal is one tap away.
+    await page.getByRole('button', { name: 'Afficher le terminal interactif' }).click();
 
-    // Wait for the lesson page to hydrate and render the terminal.
+    // Wait for the terminal to render.
     const terminalInput = page.getByRole('textbox', { name: /Commande terminal/i });
     await expect(terminalInput).toBeVisible();
 
@@ -34,6 +36,8 @@ test.describe('Terminal autoFocus mobile — Safari iOS WebKit (THI-152 brick 7/
 
   test('terminal input still focuses when user taps it', async ({ page }) => {
     await page.goto('/app/learn/navigation/orientation');
+    // A phone opens the lesson on its theory: the terminal is one tap away.
+    await page.getByRole('button', { name: 'Afficher le terminal interactif' }).click();
 
     const terminalInput = page.getByRole('textbox', { name: /Commande terminal/i });
     await expect(terminalInput).toBeVisible();

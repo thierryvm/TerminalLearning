@@ -1,16 +1,20 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Outlet, useLocation, useNavigationType } from 'react-router';
 import { Sidebar, MenuButton } from './Sidebar';
 import { useLocale } from '../i18n/locale';
 import { APP_COPY } from '../i18n/app';
 import { useEnvironment } from '../context/EnvironmentContext';
 import { ENV_GLOW } from './landing/envGlow';
+import type { LayoutChrome } from './layoutChrome';
 
 export function Layout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const t = APP_COPY[useLocale()].sidebar;
   const main = useMainScrollRestoration();
   const { selectedEnv } = useEnvironment();
+  // A page with its own top bar (the lesson) takes the menu button into it on a phone.
+  const [ownTopBar, setOwnTopBar] = useState(false);
+  const chrome = useMemo<LayoutChrome>(() => ({ openMenu: () => setSidebarOpen(true), setOwnTopBar }), []);
 
   return (
     // The colour of the chosen system lights every page of the app (titles, cards).
@@ -39,7 +43,7 @@ export function Layout() {
           Landscape iPhone: pl/pr handle the notch on the rotated side. */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden pt-[var(--inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
         {/* Mobile top bar */}
-        <div className="lg:hidden shrink-0 h-14 border-b border-[var(--github-border-primary)] bg-[var(--github-border-secondary)] flex items-center gap-3 px-3">
+        <div className={`${ownTopBar ? 'hidden' : 'lg:hidden'} shrink-0 h-14 border-b border-[var(--github-border-primary)] bg-[var(--github-border-secondary)] flex items-center gap-3 px-3`}>
           <MenuButton onClick={() => setSidebarOpen(true)} />
           <span className="text-sm text-[var(--github-text-primary)] font-mono">Terminal Learning</span>
         </div>
@@ -48,7 +52,7 @@ export function Layout() {
             in the scrolling main, not in the page, or it stretches the page itself and a white
             band shows below the app (seen on the exam page, 20/12/2026). */}
         <main ref={main} id="contenu" tabIndex={-1} className="relative flex-1 overflow-y-auto min-h-0 focus:outline-none">
-          <Outlet />
+          <Outlet context={chrome} />
         </main>
       </div>
     </div>
