@@ -18,9 +18,10 @@ This journal reads in order, from the prologue to today. Each part gathers the c
 - [Part VI — May 2026: security, the AI tutor, schools](#part-vi--may-2026-security-the-ai-tutor-schools)
 - [Part VII — August 2026: the big check-up](#part-vii--august-2026-the-big-check-up)
 - [Part VIII — September-October 2026: the simulator versus reality](#part-viii--september-october-2026-the-simulator-versus-reality)
+- [Part IX — December 2026: from the terminal to the job](#part-ix--december-2026-from-the-terminal-to-the-job)
 - [Open epilogue](#open-epilogue)
 
-**[→ Pick up at the latest chapter in progress](#part-viii--september-october-2026-the-simulator-versus-reality)**
+**[→ Pick up at the latest chapter in progress](#part-ix--december-2026-from-the-terminal-to-the-job)**
 
 ---
 
@@ -733,6 +734,12 @@ The forty captures made on the real bash pinned down the rest: the order of the 
 
 The fidelity auditor then replayed 573 commands against the real bash. The core of the wildcards held firm, but the star revealed a whole family of hidden defects: `chmod`, `rm`, `mkdir`, `head` and `tail` only processed their first file. Nobody had seen it, because before wildcards, almost nobody gave them several. A single new feature was enough to make old discrepancies visible: that is why every PR goes back in front of a real shell.
 
+---
+
+## Part IX — December 2026: from the terminal to the job
+
+*Career paths, a site in two languages, then richer modules, where you look for the command instead of copying it.*
+
 ### A path, not a copy (13 December 2026)
 
 Thierry wanted the site to serve several careers. The obvious temptation: a "cybersecurity" module with a fake `nmap`, a "DevOps" module with a fake Docker. The plan of 1 October had already refused it, for a good reason: an invented output teaches something false.
@@ -763,9 +770,11 @@ So the work was writing more than coding. Three lessons, each replayed in the te
 
 ### The mission with no manual (20 December 2026)
 
-Until now, every exercise gave its command. Handy for learning, misleading for progress: you copy, you do not search. The Files module now ends with a mission, a messy folder to tidy up, with a goal and a lead at each step, never the command.
+Until now, every exercise of the modules gave its command. Handy for learning, misleading for progress: you copy, you do not search. Only the test of the career paths asked you to search alone. The Files module now ends with a mission, a messy folder to tidy up, with a goal and a lead at each step, never the command.
 
 A test had to change its mind. It required every command of the solution to be written in the exercise. For a mission, it checks the opposite: the command is not there, and each program it uses was shown in an earlier lesson.
+
+The mission also made the Windows terminal talk. `Move-Item *.pdf factures` refused the wildcard, and `mkdir a, b` created a folder called "a,". A real PowerShell 7 settled it: both now do what it does.
 
 ---
 

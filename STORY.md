@@ -18,9 +18,10 @@ Ce journal se lit dans l'ordre, du prologue à aujourd'hui. Chaque partie regrou
 - [Partie VI — Mai 2026 : la sécurité, le tuteur IA, les écoles](#partie-vi--mai-2026--la-sécurité-le-tuteur-ia-les-écoles)
 - [Partie VII — Août 2026 : le grand check-up](#partie-vii--août-2026--le-grand-check-up)
 - [Partie VIII — Septembre-octobre 2026 : le simulateur contre la réalité](#partie-viii--septembre-octobre-2026--le-simulateur-contre-la-réalité)
+- [Partie IX — Décembre 2026 : du terminal aux métiers](#partie-ix--décembre-2026--du-terminal-aux-métiers)
 - [Épilogue ouvert](#épilogue-ouvert)
 
-**[→ Reprendre au dernier chapitre en cours](#partie-viii--septembre-octobre-2026--le-simulateur-contre-la-réalité)**
+**[→ Reprendre au dernier chapitre en cours](#partie-ix--décembre-2026--du-terminal-aux-métiers)**
 
 ---
 
@@ -733,6 +734,12 @@ Les quarante captures faites sur le vrai bash ont fixé le reste : l'ordre des r
 
 L'auditeur de fidélité a ensuite rejoué 573 commandes contre le vrai bash. Le cœur des jokers tenait bon, mais l'étoile a révélé une famille entière de défauts cachés : `chmod`, `rm`, `mkdir`, `head` et `tail` ne traitaient que leur premier fichier. Personne ne l'avait vu, parce qu'avant les jokers, presque personne ne leur en donnait plusieurs. Une seule nouveauté a suffi à rendre visibles des écarts anciens : c'est pour cela que chaque PR repasse devant un vrai shell.
 
+---
+
+## Partie IX — Décembre 2026 : du terminal aux métiers
+
+*Des parcours par métier, un site en deux langues, puis des modules plus riches, où l'on cherche la commande au lieu de la recopier.*
+
 ### Un parcours, pas une copie (13 décembre 2026)
 
 Thierry voulait que le site serve plusieurs métiers. La tentation évidente : un module « cybersécurité » avec un faux `nmap`, un module « DevOps » avec un faux Docker. Le plan du 1er octobre l'avait déjà refusé, pour une bonne raison : une sortie inventée apprend quelque chose de faux.
@@ -763,9 +770,11 @@ Le travail a donc été d'écrire plus que de coder. Trois leçons, chacune rejo
 
 ### La mission sans mode d'emploi (20 décembre 2026)
 
-Jusqu'ici, chaque exercice donnait sa commande. Pratique pour apprendre, trompeur pour progresser : on recopie, on ne cherche pas. Le module Fichiers se termine désormais par une mission, un dossier en vrac à ranger, avec un but et une piste à chaque étape, jamais la commande.
+Jusqu'ici, chaque exercice des modules donnait sa commande. Pratique pour apprendre, trompeur pour progresser : on recopie, on ne cherche pas. Seule l'épreuve des parcours demandait de chercher seul. Le module Fichiers se termine désormais par une mission, un dossier en vrac à ranger, avec un but et une piste à chaque étape, jamais la commande.
 
 Un test a dû changer d'avis. Il exigeait que chaque commande de la solution soit écrite dans l'exercice. Pour une mission, il vérifie l'inverse : la commande n'y est pas, et chaque programme utilisé a été montré dans une leçon précédente.
+
+La mission a aussi fait parler le terminal Windows. `Move-Item *.pdf factures` refusait le joker, et `mkdir a, b` créait un dossier nommé « a, ». Un vrai PowerShell 7 a tranché : les deux font maintenant ce qu'il fait.
 
 ---
 
