@@ -135,6 +135,9 @@ function draw(page: Page, locale: Locale) {
   );
 }
 
+/** Ids written in the code; those React generates (`:r1:`, `_r_1_`) change from one render to the next. */
+const named = (id: string) => !/^[:_]r[\w:]*$/.test(id);
+
 /** The page drawn in French then in English, after the same gestures: same structure, no French left. */
 function sameInBoth(page: Page, act: (locale: Locale) => void | Promise<void> = () => {}) {
   return (async () => {
@@ -142,13 +145,13 @@ function sameInBoth(page: Page, act: (locale: Locale) => void | Promise<void> = 
     await act('fr');
     const frSkeleton = skeleton(fr.container);
     const frWords = wordsOf(fr.container);
-    const frIds = Array.from(fr.container.querySelectorAll('[id]'), (n) => n.id).filter((id) => !id.startsWith(':'));
+    const frIds = Array.from(fr.container.querySelectorAll('[id]'), (n) => n.id).filter(named);
     cleanup();
     const en = draw(page, 'en');
     await act('en');
     expect(skeleton(en.container)).toBe(frSkeleton);
     expect(frenchLeftovers(wordsOf(en.container), TYPED)).toEqual([]);
-    expect(Array.from(en.container.querySelectorAll('[id]'), (n) => n.id).filter((id) => !id.startsWith(':'))).toEqual(frIds);
+    expect(Array.from(en.container.querySelectorAll('[id]'), (n) => n.id).filter(named)).toEqual(frIds);
     return { frWords, words: wordsOf(en.container), text: en.container.textContent ?? '' };
   })();
 }
