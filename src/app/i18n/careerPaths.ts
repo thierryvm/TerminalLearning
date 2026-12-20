@@ -216,7 +216,7 @@ export const CAREER_PATHS_EN: Record<string, CareerPathText> = {
       points: [
         'Getting into a system without its owner’s permission is a criminal offence, in Belgium as in France, even "just to look".',
         'A test is always done with written authorisation and within the agreed scope, no more, no less.',
-        'In Belgium, since 15 February 2023, someone who finds a flaw in good faith is protected if they stay proportionate, report it in writing as soon as possible to the Centre for Cybersecurity Belgium and to the organisation, and do not publish it without their agreement.',
+        'In Belgium, the law of 26 April 2024 (NIS2, in force since 18 October 2024) protects someone who finds a flaw in good faith, under strict conditions: stay proportionate, report it to the organisation and to the Centre for Cybersecurity Belgium within 24 hours, then in full within 72 hours, and never publish it. Some systems (police, intelligence, justice) require an agreement before any test.',
         'Here, everything takes place on fictional servers, in the simulator. To practise on real machines, use the platforms built for that (see "What next").',
       ],
     },
