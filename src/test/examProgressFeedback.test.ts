@@ -17,6 +17,12 @@ describe('encouragements de l’épreuve', () => {
     expect(texts(['livraison'], ['livraison'])).toEqual([]);
   });
 
+  it('compte sur le résultat quand une commande défait une tâche et en remplit une autre', () => {
+    const lines = texts(['livraison', 'cache'], ['livraison', 'brouillon']);
+    expect(lines).toContain(fr.undone(4));
+    expect(lines.find((l) => l.startsWith('✓'))).toMatch(/\(2\/7\)/);
+  });
+
   it('signale une tâche défaite', () => {
     expect(texts(['livraison', 'consignes'], ['livraison'])).toEqual([fr.undone(2)]);
   });

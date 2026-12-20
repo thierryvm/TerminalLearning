@@ -21,7 +21,8 @@ export function progressFeedback(
   }
   const gained = order.filter((id) => after.includes(id) && !before.includes(id));
   gained.forEach((id, i) => {
-    const doneSoFar = before.length + i + 1;
+    // Counted on the resulting set: a task undone by the same command no longer counts.
+    const doneSoFar = after.length - gained.length + i + 1;
     const cheer = copy.cheers[(doneSoFar - 1) % copy.cheers.length];
     if (after.length < total) lines.push({ type: 'success', text: copy.taskDone(order.indexOf(id) + 1, doneSoFar, total, cheer) });
   });
