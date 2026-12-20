@@ -8,6 +8,7 @@ import { createHash } from 'crypto';
 import { readFileSync, readdirSync, statSync } from 'fs';
 import { join, resolve } from 'path';
 import { describe, it, expect } from 'vitest';
+import { transform } from 'lightningcss';
 import { curriculum, getTotalLessons } from '../app/data/curriculum';
 
 const ROOT = resolve(__dirname, '../../');
@@ -277,6 +278,19 @@ describe('Security -- Content Security Policy', () => {
    * CSP hash must be recomputed or the inline style will be silently blocked in
    * prod (white flash before React hydrates). This test catches the drift in CI.
    */
+  /**
+   * The hash above is computed on the source, but the browser hashes the SERVED
+   * bytes, and Vite 8 minifies inline <style> blocks with Lightning CSS. Found on
+   * 20/12/2026: the readable block was served minified, its hash no longer
+   * matched, and the critical CSS was blocked on every page. The source block
+   * must therefore already be in the minifier's output form.
+   */
+  it('critical CSS inline in index.html is already minified (served bytes = source bytes)', () => {
+    const css = readHtml().replace(/\r\n/g, '\n').match(/<style>([\s\S]*?)<\/style>/)![1];
+    const minified = transform({ filename: 'critical.css', code: Buffer.from(css), minify: true }).code.toString();
+    expect(css).toBe(minified);
+  });
+
   it('CSP SHA-256 hash matches critical CSS inline in index.html', () => {
     // Normalize line endings to LF — git autocrlf on Windows can produce CRLF
     // in working tree, but browsers receive the file as served by the build pipeline.
