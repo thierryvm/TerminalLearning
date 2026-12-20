@@ -204,7 +204,7 @@ function FoundationsExam() {
           </Card>
         )}
 
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
           <section aria-labelledby="exam-tasks">
             <Card variant="tl-surface" className="p-4">
               <h2 id="exam-tasks" className="flex items-center gap-2 font-medium mb-1">
@@ -273,7 +273,10 @@ function FoundationsExam() {
               </Link>
             </Card>
           </section>
-          <section aria-label={t.terminalLabel} className="min-h-[420px] h-[60vh] lg:h-auto lg:min-h-[560px] flex flex-col">
+          {/* A fixed height, like the lesson terminal: the output scrolls inside and follows
+              the last line, instead of the terminal growing with every command. On a wide
+              screen it stays in view (sticky) while the tasks scroll beside it. */}
+          <section aria-label={t.terminalLabel} className="min-h-[420px] h-[60vh] lg:h-[min(680px,calc(100dvh-3rem))] lg:min-h-[480px] lg:sticky lg:top-6 lg:self-start flex flex-col">
             <TerminalEmulator
               key={terminalKey}
               onTyped={handleTyped}
