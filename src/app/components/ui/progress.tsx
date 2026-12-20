@@ -50,6 +50,7 @@ function Progress({
     <ProgressPrimitive.Root
       data-slot="progress"
       className={cn(progressRootVariants({ variant, className }))}
+      value={value}
       {...props}
     >
       <ProgressPrimitive.Indicator

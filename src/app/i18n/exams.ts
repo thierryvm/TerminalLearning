@@ -42,7 +42,7 @@ export interface ExamCopy {
     taskDone: (n: number, left: number, cheer: string) => string;
     cheers: string[];
     halfway: string;
-    allDone: string;
+    allDone: (total: number) => string;
     undone: (n: number) => string;
   };
   help: {
@@ -97,7 +97,7 @@ export const EXAM_COPY: Record<Locale, ExamCopy> = {
       taskDone: (n, left, cheer) => `✓ Tâche ${n} remplie. ${cheer} Il en reste ${left}.`,
       cheers: ['Bien joué !', 'Propre.', 'Tu tiens le rythme.', 'Exactement ça.', 'Comme un pro.', 'Encore une de faite.'],
       halfway: '★ Plus de la moitié du chantier est faite. Continue comme ça, tu y es presque.',
-      allDone: '🏁 Les 7 tâches sont remplies ! Clique sur « Rendre ma copie » pour faire valider ton niveau.',
+      allDone: (total) => `🏁 Les ${total} tâches sont remplies ! Clique sur « Rendre ma copie » pour faire valider ton niveau.`,
       undone: (n) => `↺ La tâche ${n} n’est plus remplie : ta dernière commande l’a défaite.`,
     },
     help: {
@@ -150,7 +150,7 @@ export const EXAM_COPY: Record<Locale, ExamCopy> = {
       taskDone: (n, left, cheer) => `✓ Task ${n} met. ${cheer} ${left} to go.`,
       cheers: ['Well done!', 'Clean.', 'You are keeping the pace.', 'Exactly that.', 'Like a pro.', 'One more done.'],
       halfway: '★ More than half of the site is done. Keep going, you are nearly there.',
-      allDone: '🏁 All 7 tasks are met! Click “Hand in my work” to get your level validated.',
+      allDone: (total) => `🏁 All ${total} tasks are met! Click “Hand in my work” to get your level validated.`,
       undone: (n) => `↺ Task ${n} is no longer met: your last command undid it.`,
     },
     help: {

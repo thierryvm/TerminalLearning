@@ -86,12 +86,19 @@ function FoundationsExam() {
   const navigate = useNavigate();
   const owner = user?.id ?? 'guest';
 
+  // Help counters (fondationsHelp.ts), kept across a reload by examSession.ts.
+  const [startedAt, setStartedAt] = useState(() => readExamSession(FOUNDATIONS_EXAM_ID, owner)?.startedAt ?? Date.now());
+  const [failures, setFailures] = useState(() => readExamSession(FOUNDATIONS_EXAM_ID, owner)?.failures ?? 0);
   const [attempt, setAttempt] = useState(() => readAttempt(owner));
   const [attemptOwner, setAttemptOwner] = useState(owner);
   if (attemptOwner !== owner) {
     // Signed in or out on this page: the other person's attempt counter.
     setAttemptOwner(owner);
     setAttempt(readAttempt(owner));
+    // The help counters belong to the account too (the session arrives after the first render).
+    const saved = readExamSession(FOUNDATIONS_EXAM_ID, owner);
+    setFailures(saved?.failures ?? 0);
+    if (saved) setStartedAt(saved.startedAt);
   }
   const scenario = useMemo(() => drawFoundations(examSeed(owner, attempt)), [owner, attempt]);
   const terminalKey = `${owner}-${attempt}-${selectedEnv}`;
@@ -106,7 +113,6 @@ function FoundationsExam() {
       ? { key: terminalKey, commands, state, met: gradeFoundations(state, scenario).met }
       : { key: terminalKey, commands: [] as string[], state: null, met: [] as string[] };
   }, [owner, attempt, selectedEnv, scenario, terminalKey]);
-  const [startedAt] = useState(() => readExamSession(FOUNDATIONS_EXAM_ID, owner)?.startedAt ?? Date.now());
 
   // The commands of THIS terminal session, and its latest state.
   const transcript = useRef<{ key: string; commands: string[] }>({ key: '', commands: [] });
@@ -121,7 +127,6 @@ function FoundationsExam() {
   const [result, setResult] = useState<{ key: string; grade: ExamGrade } | null>(null);
   const [verification, setVerification] = useState<{ key: string; status: Verification }>({ key: terminalKey, status: 'idle' });
   // Help (fondationsHelp.ts): counted for the whole visit, a new site keeps it.
-  const [failures, setFailures] = useState(() => readExamSession(FOUNDATIONS_EXAM_ID, owner)?.failures ?? 0);
   const [minutes, setMinutes] = useState(0);
   useEffect(() => {
     // Counted from the start of the visit, a reload included.
@@ -284,7 +289,7 @@ function FoundationsExam() {
                       ) : (
                         <span className="shrink-0 w-4 text-right font-mono text-xs mt-0.5 text-[var(--github-text-secondary)]">{i + 1}.</span>
                       )}
-                      <div className={`min-w-0 break-words ${met ? 'text-[var(--github-text-secondary)] opacity-70' : ''}`}>
+                      <div className={`min-w-0 break-words ${met ? 'text-[var(--github-text-secondary)]' : ''}`}>
                         {task.text[locale](scenario)}
                         {(met || grade) && <span className="sr-only">{` (${met ? t.taskMet : t.taskMissed})`}</span>}
                         {!met && <ExamTaskHelp taskId={task.id} level={help} locale={locale} />}

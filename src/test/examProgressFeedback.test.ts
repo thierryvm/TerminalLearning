@@ -30,7 +30,7 @@ describe('encouragements de l’épreuve', () => {
 
   it('à la fin, invite à rendre la copie au lieu de compter', () => {
     const lines = texts(order.slice(0, 6), order);
-    expect(lines).toEqual([fr.allDone]);
+    expect(lines).toEqual([fr.allDone(7)]);
   });
 
   it('varie les encouragements', () => {
@@ -42,7 +42,7 @@ describe('encouragements de l’épreuve', () => {
     const en = EXAM_COPY.en.progress;
     expect(Object.keys(en).sort()).toEqual(Object.keys(fr).sort());
     expect(en.cheers).toHaveLength(fr.cheers.length);
-    for (const text of [...en.cheers, en.halfway, en.allDone, en.undone(2), en.taskDone(3, 4, 'x'), en.label(2, 7)]) {
+    for (const text of [...en.cheers, en.halfway, en.allDone(7), en.undone(2), en.taskDone(3, 4, 'x'), en.label(2, 7)]) {
       expect(text, text).not.toMatch(/\b(le|la|les|tu|tâche|reste|remplie)\b/i);
     }
   });

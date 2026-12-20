@@ -28,7 +28,7 @@ export function progressFeedback(
   });
   const half = Math.ceil(total / 2);
   if (after.length === total && before.length < total) {
-    lines.push({ type: 'success', text: copy.allDone });
+    lines.push({ type: 'success', text: copy.allDone(total) });
   } else if (gained.length > 0 && before.length < half && after.length >= half) {
     lines.push({ type: 'success', text: copy.halfway });
   }
