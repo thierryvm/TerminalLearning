@@ -1,5 +1,7 @@
 /**
- * Verified lesson pass (Espace enseignement, phase 3, brique 2 — ADR-010).
+ * Verified lesson pass (Espace enseignement, phase 3, brique 2 — ADR-010),
+ * and verified épreuve of a career path (migration 045, same replay worker,
+ * same shared secret, a signature prefixed `exam|`).
  *
  * The browser sends the commands the learner typed in one lesson terminal
  * session. This function replays them in the real engine; only if the replay
@@ -126,12 +128,41 @@ export function parseInput(body: unknown): VerifyInput | null {
   return { lessonKey, env, commands: commands as string[] };
 }
 
+/**
+ * An épreuve of a career path (src/app/data/exams/). The scenario is drawn
+ * from the CALLER's id (known only after Supabase Auth) and the attempt
+ * number, so the client cannot pick another learner's data.
+ */
+export interface ExamInput {
+  examId: string;
+  attempt: number;
+  env: string;
+  commands: string[];
+}
+
+const EXAM_IDS = new Set(['fondations']);
+const MAX_ATTEMPT = 9999;
+
+export function parseExamInput(body: unknown): ExamInput | null {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
+  const { examId, attempt, env, commands } = body as Record<string, unknown>;
+  if (typeof examId !== 'string' || !EXAM_IDS.has(examId)) return null;
+  if (typeof attempt !== 'number' || !Number.isInteger(attempt) || attempt < 0 || attempt > MAX_ATTEMPT) return null;
+  if (typeof env !== 'string' || !ENVS.has(env)) return null;
+  if (!Array.isArray(commands) || commands.length === 0 || commands.length > MAX_COMMANDS) return null;
+  if (!commands.every((c) => typeof c === 'string' && c.length <= MAX_COMMAND_LENGTH)) return null;
+  return { examId, attempt, env, commands: commands as string[] };
+}
+
+/** What the worker receives for an épreuve: the input plus the verified caller id. */
+export type ExamWorkerInput = ExamInput & { kind: 'exam'; userId: string };
+
 // ─── Replay in a killable worker ─────────────────────────────────────────────
 export type WorkerOutcome = 'passed' | 'failed' | 'timeout' | 'busy';
 let running = 0;
 
 export function runReplay(
-  input: VerifyInput,
+  input: VerifyInput | ExamWorkerInput,
   deadlineMs = REPLAY_DEADLINE_MS,
   workerFile = WORKER_FILE,
 ): Promise<WorkerOutcome> {
@@ -162,6 +193,23 @@ export function runReplay(
 /** hex(HMAC-SHA256(secret, uid|lesson|env|issuedAt)), as migration 041 recomputes it. */
 export function signPass(secret: string, userId: string, lessonKey: string, env: string, issuedAt: number): string {
   return createHmac('sha256', secret).update(`${userId}|${lessonKey}|${env}|${issuedAt}`, 'utf8').digest('hex');
+}
+
+/**
+ * hex(HMAC-SHA256(secret, exam|uid|exam|env|attempt|issuedAt)), as migration 045
+ * recomputes it. The `exam|` prefix keeps it apart from a lesson signature.
+ */
+export function signExamPass(
+  secret: string,
+  userId: string,
+  examId: string,
+  env: string,
+  attempt: number,
+  issuedAt: number,
+): string {
+  return createHmac('sha256', secret)
+    .update(`exam|${userId}|${examId}|${env}|${attempt}|${issuedAt}`, 'utf8')
+    .digest('hex');
 }
 
 // ─── Handler ─────────────────────────────────────────────────────────────────
@@ -201,8 +249,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
     send(res, 413, { error: 'payload_too_large' });
     return;
   }
-  const input = parseInput(req.body);
-  if (!input) {
+  const exam = parseExamInput(req.body);
+  const input = exam ? null : parseInput(req.body);
+  if (!exam && !input) {
     send(res, 400, { error: 'bad_request' });
     return;
   }
@@ -244,7 +293,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
     return;
   }
 
-  const outcome = await runReplay(input);
+  const outcome = await runReplay(exam ? { ...exam, kind: 'exam', userId } : (input as VerifyInput));
   if (outcome === 'busy') {
     res.setHeader('Retry-After', '5');
     send(res, 429, { error: 'busy' });
@@ -257,9 +306,28 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
   }
 
   const issuedAt = Date.now();
-  const sig = signPass(secret, userId, input.lessonKey, input.env, issuedAt);
+  const [rpcName, rpcBody] = exam
+    ? [
+        'record_exam_pass',
+        {
+          p_exam: exam.examId,
+          p_env: exam.env,
+          p_attempt: exam.attempt,
+          p_issued_at: issuedAt,
+          p_sig: signExamPass(secret, userId, exam.examId, exam.env, exam.attempt, issuedAt),
+        },
+      ]
+    : [
+        'record_verified_pass',
+        {
+          p_lesson: (input as VerifyInput).lessonKey,
+          p_env: (input as VerifyInput).env,
+          p_issued_at: issuedAt,
+          p_sig: signPass(secret, userId, (input as VerifyInput).lessonKey, (input as VerifyInput).env, issuedAt),
+        },
+      ];
   try {
-    const rpc = await fetch(`${supabaseUrl}/rest/v1/rpc/record_verified_pass`, {
+    const rpc = await fetch(`${supabaseUrl}/rest/v1/rpc/${rpcName}`, {
       method: 'POST',
       signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
       headers: {
@@ -268,7 +336,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
         'Content-Type': 'application/json',
         Accept: 'application/json',
       },
-      body: JSON.stringify({ p_lesson: input.lessonKey, p_env: input.env, p_issued_at: issuedAt, p_sig: sig }),
+      body: JSON.stringify(rpcBody),
     });
     if (!rpc.ok) {
       console.error(`[verify-lesson] record failed: ${rpc.status}`);

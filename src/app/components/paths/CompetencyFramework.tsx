@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import { Link } from 'react-router';
-import { ArrowRight, BookOpen, ExternalLink, Hourglass, ShieldCheck } from 'lucide-react';
+import { ArrowRight, BookOpen, ClipboardCheck, ExternalLink, Hourglass, ShieldCheck } from 'lucide-react';
 import { curriculum } from '../../data/curriculum';
 import { getCommandById } from '../../data/commandCatalogue';
 import { commandSlug } from '../reference/CommandDetails';
@@ -10,6 +10,7 @@ import { lessonTitle } from '../../i18n/curriculum';
 import { localizePath } from '../../i18n/paths';
 import type { Locale } from '../../i18n/locale';
 import { Badge } from '../ui/badge';
+import { Button } from '../ui/button';
 
 const linkFocus =
   'rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--github-bg)]';
@@ -67,10 +68,17 @@ function CompetencyCard({ competency, locale }: { competency: Competency; locale
           );
         })}
         <li>
-          <Badge variant="pill-amber" className="whitespace-normal text-left">
-            <Hourglass size={12} aria-hidden="true" />
-            {competency.availableWhen ? t.waitsFor(competency.availableWhen) : t.examSoon}
-          </Badge>
+          {competency.level === 'fondations' && !competency.availableWhen ? (
+            <Badge variant="pill-emerald" className="whitespace-normal text-left">
+              <ClipboardCheck size={12} aria-hidden="true" />
+              {t.examReady}
+            </Badge>
+          ) : (
+            <Badge variant="pill-amber" className="whitespace-normal text-left">
+              <Hourglass size={12} aria-hidden="true" />
+              {competency.availableWhen ? t.waitsFor(competency.availableWhen) : t.examSoon}
+            </Badge>
+          )}
         </li>
       </ul>
       {lessons.length > 0 && (
@@ -132,6 +140,14 @@ export function CompetencyFramework({ pathSlug, locale }: { pathSlug: string; lo
               <div className="min-w-0">
                 <h3 className="tl-display text-lg font-semibold pt-1">{t.levels[level]}</h3>
                 <p className="text-[var(--github-text-secondary)] text-sm mb-4">{t.levelNotes[level]}</p>
+                {level === 'fondations' && (
+                  <Button asChild className="mb-4">
+                    <Link to={localizePath('/app/epreuve/fondations', locale)}>
+                      <ClipboardCheck aria-hidden="true" />
+                      {t.takeExam}
+                    </Link>
+                  </Button>
+                )}
                 <ul className="grid grid-cols-1 lg:grid-cols-2 gap-3">
                   {items.map((c) => (
                     <li key={c.id} className="min-w-0">

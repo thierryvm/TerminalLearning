@@ -252,6 +252,20 @@ export interface Database {
           },
         ];
       };
+      /** Migration 045 — épreuves of the career paths, written only by record_exam_pass. */
+      career_exam_results: {
+        Row: {
+          user_id: string;
+          exam_id: string;
+          env: string;
+          attempt: number;
+          passed_at: string;
+          passes: number;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       /** Migration 044 — a frozen copy of the lessons the server verified for a learner. */
       certificates: {
         Row: {

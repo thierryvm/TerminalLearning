@@ -8,7 +8,9 @@ import { execFileSync } from 'node:child_process';
 import { createHmac } from 'node:crypto';
 import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest';
 import type { VercelRequest, VercelResponse } from '../../api/_vercel-types';
-import handler, { parseInput, runReplay, signPass } from '~/api/verify-lesson';
+import handler, { parseExamInput, parseInput, runReplay, signExamPass, signPass } from '~/api/verify-lesson';
+import { drawFoundations, examSeed } from '@/app/data/exams/fondations';
+import { foundationsSolution } from './examFoundations.fixtures';
 
 beforeAll(() => {
   execFileSync(process.execPath, ['scripts/build-verify-worker.mjs'], { stdio: 'ignore' });
@@ -152,5 +154,72 @@ describe('handler', () => {
     expect(res.statusCode).toBe(200);
     expect(res.body).toEqual({ verified: false });
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('épreuves (migration 045)', () => {
+  const alice = '00000000-0000-0000-0000-0000000000c1';
+  const bob = '00000000-0000-0000-0000-0000000000b0';
+  const exam = (userId: string, attempt = 3) => ({
+    examId: 'fondations',
+    attempt,
+    env: 'linux',
+    commands: foundationsSolution(drawFoundations(examSeed(userId, attempt)), 'linux'),
+  });
+
+  it('parseExamInput accepts only a known exam, a whole attempt and a known env', () => {
+    expect(parseExamInput(exam(alice))).not.toBeNull();
+    expect(parseExamInput({ ...exam(alice), examId: 'autonome' })).toBeNull();
+    expect(parseExamInput({ ...exam(alice), attempt: 1.5 })).toBeNull();
+    expect(parseExamInput({ ...exam(alice), attempt: -1 })).toBeNull();
+    expect(parseExamInput({ ...exam(alice), attempt: 10_000 })).toBeNull();
+    expect(parseExamInput({ ...exam(alice), env: 'dos' })).toBeNull();
+    expect(parseExamInput({ ...exam(alice), commands: [] })).toBeNull();
+    // A lesson body is not an exam, and the reverse.
+    expect(parseExamInput(ok)).toBeNull();
+    expect(parseInput(exam(alice))).toBeNull();
+  });
+
+  it('signExamPass is prefixed, so a lesson signature never matches it', () => {
+    const expected = createHmac('sha256', 'k'.repeat(40)).update(`exam|${alice}|fondations|linux|3|123`, 'utf8').digest('hex');
+    expect(signExamPass('k'.repeat(40), alice, 'fondations', 'linux', 3, 123)).toBe(expected);
+    expect(expected).not.toBe(signPass('k'.repeat(40), alice, 'fondations', 'linux', 123));
+  });
+
+  it('the worker passes the caller’s own solution and fails another learner’s', async () => {
+    expect(await runReplay({ ...exam(alice), kind: 'exam', userId: alice })).toBe('passed');
+    expect(await runReplay({ ...exam(bob), kind: 'exam', userId: alice })).toBe('failed');
+    expect(await runReplay({ ...exam(alice), commands: ['ls'], kind: 'exam', userId: alice })).toBe('failed');
+  });
+
+  it('the handler draws the scenario from the verified caller and calls record_exam_pass', async () => {
+    const env = { ...process.env };
+    process.env.VITE_SUPABASE_URL = 'https://db.example';
+    process.env.VITE_SUPABASE_ANON_KEY = 'anon';
+    process.env.VERIFY_LESSON_SECRET = 'k'.repeat(40);
+    try {
+      const fetchMock = vi.fn(async (url: string) =>
+        url.endsWith('/auth/v1/user')
+          ? new Response(JSON.stringify({ id: alice }), { status: 200 })
+          : new Response(JSON.stringify('2026-12-20T13:00:00+00:00'), { status: 200 }),
+      );
+      vi.stubGlobal('fetch', fetchMock);
+      const res = await call({ headers: { authorization: 'Bearer jwt-of-alice' }, body: exam(alice) });
+      expect(res.body).toEqual({ verified: true, verifiedAt: '2026-12-20T13:00:00+00:00' });
+      const [url, init] = fetchMock.mock.calls[1] as unknown as [string, RequestInit];
+      expect(url).toBe('https://db.example/rest/v1/rpc/record_exam_pass');
+      const sent = JSON.parse(init.body as string);
+      expect(sent).toMatchObject({ p_exam: 'fondations', p_env: 'linux', p_attempt: 3 });
+      expect(sent.p_sig).toBe(signExamPass('k'.repeat(40), alice, 'fondations', 'linux', 3, sent.p_issued_at));
+
+      // Bob's solution sent from Alice's account: nothing recorded.
+      fetchMock.mockClear();
+      const copied = await call({ headers: { authorization: 'Bearer jwt-of-alice' }, body: exam(bob) });
+      expect(copied.body).toEqual({ verified: false });
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    } finally {
+      process.env = env;
+      vi.unstubAllGlobals();
+    }
   });
 });

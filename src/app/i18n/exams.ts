@@ -1,0 +1,109 @@
+/**
+ * Texts of the épreuve pages (/app/epreuve/<id>) and of the buttons that lead
+ * there, in each language. The task statements live with the tasks
+ * (src/app/data/exams/fondations.ts) so they cannot drift from the checks.
+ * Guarded by src/test/i18n/exams.test.tsx.
+ */
+import type { Locale } from './locale';
+
+export interface ExamCopy {
+  seoTitle: string;
+  kicker: string;
+  title: string;
+  intro: string;
+  rules: string[];
+  guest: string;
+  signIn: string;
+  tasksTitle: string;
+  terminalLabel: string;
+  welcome: (site: string) => string[];
+  submit: string;
+  newSite: string;
+  newSiteAria: string;
+  score: (met: number, total: number) => string;
+  taskMet: string;
+  taskMissed: string;
+  failed: string;
+  passedLocal: string;
+  checking: string;
+  verified: string;
+  notVerified: string;
+  unavailable: string;
+  alreadyPassed: string;
+  backToPath: string;
+  backToDashboard: string;
+  levelValidated: string;
+}
+
+export const EXAM_COPY: Record<Locale, ExamCopy> = {
+  fr: {
+    seoTitle: 'Épreuve du niveau 1 · Fondations',
+    kicker: 'Épreuve du niveau 1',
+    title: 'Fondations : le chantier à livrer',
+    intro:
+      'Un chantier t’attend dans ton dossier personnel. Ses noms, ses fichiers et ses chiffres ont été tirés au hasard pour toi : personne n’a exactement le même.',
+    rules: [
+      'Pas d’indice, pas de tuteur : seulement les objectifs. Retrouve les commandes toi-même, comme au travail.',
+      'Fais les 7 tâches dans l’ordre que tu veux, puis rends ta copie. Seul le résultat compte.',
+      'Raté ? Recommence autant de fois que tu veux. « Nouveau chantier » tire d’autres données.',
+      'Réussie, l’épreuve est rejouée par le serveur. C’est elle, et elle seule, qui valide le niveau 1 de ton parcours.',
+    ],
+    guest: 'Tu peux t’entraîner sans compte, mais seule une épreuve passée avec un compte valide ton niveau.',
+    signIn: 'Se connecter',
+    tasksTitle: 'Ce qu’on attend de toi',
+    terminalLabel: 'Terminal de l’épreuve',
+    welcome: (site) => [`📋 Épreuve du niveau 1 : ton chantier est ~/${site}`, 'Aucun indice ici. Quand tu as fini, clique sur « Rendre ma copie ».', ''],
+    submit: 'Rendre ma copie',
+    newSite: 'Nouveau chantier',
+    newSiteAria: 'Recommencer avec un nouveau chantier tiré au hasard',
+    score: (met, total) => `${met} tâche${met > 1 ? 's' : ''} réussie${met > 1 ? 's' : ''} sur ${total}`,
+    taskMet: 'réussie',
+    taskMissed: 'pas encore',
+    failed: 'Pas encore. Reprends les tâches qui manquent dans le même terminal, puis rends ta copie à nouveau.',
+    passedLocal: 'Toutes les tâches sont faites.',
+    checking: 'Le serveur rejoue tes commandes sur ton chantier…',
+    verified: 'Niveau 1 validé. Le serveur a rejoué tes commandes et obtenu le même résultat. Bravo, c’est mérité !',
+    notVerified:
+      'Le serveur n’a pas retrouvé ce résultat en rejouant tes commandes (session trop longue, ou commandes tapées dans un autre terminal). Clique sur « Nouveau chantier » et refais l’épreuve d’une traite.',
+    unavailable: 'Le serveur ne répond pas pour l’instant. Ta copie est bonne : rends-la à nouveau dans quelques minutes.',
+    alreadyPassed: 'Tu as déjà validé ce niveau. Tu peux repasser l’épreuve pour t’entraîner.',
+    backToPath: 'Retour à mon parcours',
+    backToDashboard: 'Retour au tableau de bord',
+    levelValidated: 'validé',
+  },
+  en: {
+    seoTitle: 'Level 1 exam · Foundations',
+    kicker: 'Level 1 exam',
+    title: 'Foundations: the site to deliver',
+    intro:
+      'A work site is waiting in your home folder. Its names, files and numbers were drawn at random for you: nobody has exactly the same one.',
+    rules: [
+      'No hints, no tutor: only the goals. Find the commands yourself, as you would at work.',
+      'Do the 7 tasks in any order, then hand in your work. Only the result counts.',
+      'Missed it? Start again as often as you like. “New site” draws other data.',
+      'Once passed, the exam is replayed by the server. It, and it alone, validates level 1 of your path.',
+    ],
+    guest: 'You can practise without an account, but only an exam passed with an account validates your level.',
+    signIn: 'Sign in',
+    tasksTitle: 'What is expected of you',
+    terminalLabel: 'Exam terminal',
+    welcome: (site) => [`📋 Level 1 exam: your site is ~/${site}`, 'No hints here. When you are done, click “Hand in my work”.', ''],
+    submit: 'Hand in my work',
+    newSite: 'New site',
+    newSiteAria: 'Start again with a new site drawn at random',
+    score: (met, total) => `${met} of ${total} task${total > 1 ? 's' : ''} done`,
+    taskMet: 'done',
+    taskMissed: 'not yet',
+    failed: 'Not yet. Finish the missing tasks in the same terminal, then hand in your work again.',
+    passedLocal: 'Every task is done.',
+    checking: 'The server is replaying your commands on your site…',
+    verified: 'Level 1 validated. The server replayed your commands and got the same result. Well done, you earned it!',
+    notVerified:
+      'The server could not reproduce this result by replaying your commands (session too long, or commands typed in another terminal). Click “New site” and take the exam again in one go.',
+    unavailable: 'The server is not answering right now. Your work is right: hand it in again in a few minutes.',
+    alreadyPassed: 'You already validated this level. You can take the exam again to practise.',
+    backToPath: 'Back to my path',
+    backToDashboard: 'Back to the dashboard',
+    levelValidated: 'validated',
+  },
+};

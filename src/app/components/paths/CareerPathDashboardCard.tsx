@@ -1,9 +1,12 @@
 import { Link } from 'react-router';
-import { ArrowRight, Compass, Lock } from 'lucide-react';
+import { ArrowRight, CheckCircle2, ClipboardCheck, Compass, Lock } from 'lucide-react';
 import { curriculum } from '../../data/curriculum';
 import { useProgress } from '../../context/ProgressContext';
 import { keyLessons, nextKeyLesson, useCareerPath } from '../../lib/careerPathChoice';
 import { Card } from '../ui/card';
+import { Button } from '../ui/button';
+import { usePassedExams } from '../../lib/examResults';
+import { FOUNDATIONS_EXAM_ID } from '../../data/exams/fondations';
 import { COMPETENCY_LEVELS } from '../../data/competencies';
 import { APP_COPY } from '@/app/i18n/app';
 import { localizeCareerPath } from '@/app/i18n/careerPaths';
@@ -11,9 +14,6 @@ import { COMPETENCIES_COPY } from '@/app/i18n/competencies';
 import { lessonTitle } from '@/app/i18n/curriculum';
 import { useLocale } from '@/app/i18n/locale';
 import { useLocalizePath } from '@/app/i18n/useAppLanguage';
-
-const linkClass =
-  'inline-flex items-center gap-1 min-h-11 text-sm text-emerald-400 hover:text-emerald-300 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60';
 
 /**
  * On the dashboard: the followed path with its key lessons done and the next
@@ -29,6 +29,7 @@ export function CareerPathDashboardCard() {
   const to = useLocalizePath();
   const path = followed && localizeCareerPath(followed, locale);
   const { isLessonCompleted, isModuleUnlocked } = useProgress();
+  const { passed } = usePassedExams();
 
   if (!path) {
     return (
@@ -48,6 +49,10 @@ export function CareerPathDashboardCard() {
   const next = nextKeyLesson(path, isLessonCompleted);
   const nextMod = next && curriculum.find((m) => m.id === next.moduleId);
   const nextLesson = nextMod?.lessons.find((l) => l.id === next?.lessonId);
+  // Only level 1 has its exam today; a level counts only once the server recorded it.
+  const levelPassed = (level: string) => level === 'fondations' && passed.has(FOUNDATIONS_EXAM_ID);
+  const validated = COMPETENCY_LEVELS.filter(levelPassed).length;
+  const examTo = to('/app/epreuve/fondations');
 
   return (
     <Card variant="tl-surface" className="mb-8 p-4">
@@ -63,36 +68,68 @@ export function CareerPathDashboardCard() {
       {/* The path's own progress: its levels, validated by exams only. The
           module lessons are shown apart, as what to know (Thierry, 19/12/2026:
           lessons done in the modules must not validate the path). */}
-      <p className="text-sm text-[var(--github-text-primary)] mb-2">{t.levelsTitle(0, COMPETENCY_LEVELS.length)}</p>
-      <ol className="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-2" aria-label={t.levelsAria(0, COMPETENCY_LEVELS.length)}>
-        {COMPETENCY_LEVELS.map((level, i) => (
-          <li
-            key={level}
-            className="min-w-0 rounded-md border border-dashed border-[var(--github-border-primary)] px-2 py-1.5 text-xs text-[var(--github-text-secondary)]"
-          >
-            <span className="flex items-start gap-1 text-[var(--github-text-primary)]">
-              <Lock size={11} className="shrink-0 mt-0.5" aria-hidden="true" />
-              <span className="min-w-0">{i + 1}. {levelNames.levels[level]}</span>
-            </span>
-            <span className="block mt-0.5">{t.levelSoon}</span>
-          </li>
-        ))}
+      <p className="text-sm text-[var(--github-text-primary)] mb-2">{t.levelsTitle(validated, COMPETENCY_LEVELS.length)}</p>
+      <ol className="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-2" aria-label={t.levelsAria(validated, COMPETENCY_LEVELS.length)}>
+        {COMPETENCY_LEVELS.map((level, i) => {
+          const done = levelPassed(level);
+          const open = level === 'fondations';
+          return (
+            <li
+              key={level}
+              className={`min-w-0 rounded-md border px-2 py-1.5 text-xs text-[var(--github-text-secondary)] ${
+                done ? 'border-emerald-500/60' : open ? 'border-emerald-500/30' : 'border-dashed border-[var(--github-border-primary)]'
+              }`}
+            >
+              <span className="flex items-start gap-1 text-[var(--github-text-primary)]">
+                {done ? (
+                  <CheckCircle2 size={11} className="shrink-0 mt-0.5 text-emerald-400" aria-hidden="true" />
+                ) : open ? (
+                  <ClipboardCheck size={11} className="shrink-0 mt-0.5 text-emerald-400" aria-hidden="true" />
+                ) : (
+                  <Lock size={11} className="shrink-0 mt-0.5" aria-hidden="true" />
+                )}
+                <span className="min-w-0">{i + 1}. {levelNames.levels[level]}</span>
+              </span>
+              <span className={`block mt-0.5${done ? ' text-emerald-400' : ''}`}>
+                {done ? t.levelPassed : open ? t.levelOpen : t.levelSoon}
+              </span>
+            </li>
+          );
+        })}
       </ol>
       <p className="text-xs text-[var(--github-text-secondary)] mb-3">{t.levelsHow}</p>
       <p className="text-xs text-[var(--github-text-secondary)] mb-1">
         {t.known(done, all.length)}
       </p>
       {nextMod && nextLesson ? (
-        <Link to={to(`/app/learn/${nextMod.id}/${nextLesson.id}`)} className={linkClass}>
-          <span>
-            {copy.lesson.nextKeyLesson} {lessonTitle(nextMod.id, nextLesson, locale)}
-            {!isModuleUnlocked(nextMod.id) && copy.lesson.previewOnly}
-          </span>
-          <ArrowRight size={12} className="shrink-0" aria-hidden="true" />
-        </Link>
+        <p className="text-xs text-[var(--github-text-secondary)]">
+          {copy.lesson.nextKeyLesson} {lessonTitle(nextMod.id, nextLesson, locale)}
+          {!isModuleUnlocked(nextMod.id) && copy.lesson.previewOnly}
+        </p>
       ) : (
-        <p className="text-sm text-[var(--github-text-secondary)]">{t.knownDone}</p>
+        !levelPassed('fondations') && <p className="text-sm text-[var(--github-text-secondary)]">{t.knownDone}</p>
       )}
+      {/* The way forward, as a real button (Thierry, 20/12/2026: a newcomer did
+          not know where to click to start the path). */}
+      <div className="flex flex-wrap items-center gap-2 mt-3">
+        {nextMod && nextLesson && (
+          <Button asChild>
+            <Link to={to(`/app/learn/${nextMod.id}/${nextLesson.id}`)}>
+              {t.continuePath}
+              <ArrowRight aria-hidden="true" />
+            </Link>
+          </Button>
+        )}
+        {!levelPassed('fondations') && (
+          <Button asChild variant={nextMod && nextLesson ? 'outline' : 'default'}>
+            <Link to={examTo}>
+              <ClipboardCheck aria-hidden="true" />
+              {t.takeExam}
+            </Link>
+          </Button>
+        )}
+        {levelPassed('fondations') && <p className="text-sm text-emerald-400">{t.nextLevelSoon}</p>}
+      </div>
     </Card>
   );
 }

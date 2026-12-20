@@ -5,6 +5,18 @@
 
 ---
 
+## 🧭 20 décembre 2026 — L'épreuve du niveau 1 des parcours
+
+*Parcours métier · niveau 1 Fondations · migration 045*
+
+**Le défi :** un apprenant avait vu les 21 leçons de son parcours Développeur·se, mais ses trois niveaux restaient « en préparation » : rien à cliquer, et aucun moyen de prouver ce qu'il savait faire. Les leçons des modules ne devaient pas valider le parcours (décision du 19 décembre).
+
+**La décision :** une épreuve par niveau, en commençant par Fondations, commune à tous les parcours. Un chantier est tiré au hasard pour chaque apprenant et chaque tentative : noms de dossiers, fichiers, nombre d'erreurs du journal, version. Sept tâches sans indice (trouver un fichier, copier, déplacer, supprimer sans rien casser, compter avec un pipe, enregistrer un extrait, lire une variable d'environnement), dans l'ordre qu'on veut. La page corrige la copie, puis le serveur rejoue les commandes sur le même chantier et inscrit la réussite dans sa propre table, `career_exam_results`, séparée de la progression des leçons : une solution copiée chez un autre ne passe pas. Le tableau de bord gagne un vrai bouton « Continuer mon parcours » et « Passer l'épreuve du niveau 1 ». `(Select-String motif fichier).Count` rejoint le simulateur PowerShell.
+
+**L'impact :** la même réponse modèle a été exécutée dans un vrai bash et dans PowerShell 7.7.1 sur trois chantiers : les livrables obtenus sont ceux que la correction attend. 4 329 tests verts, dont ceux qui refusent une copie venue d'un autre compte ou d'une autre tentative.
+
+---
+
 ## 🎓 20 décembre 2026 — Une attestation de ses leçons vérifiées
 
 *Espace enseignement · phase 3 · migration 044*

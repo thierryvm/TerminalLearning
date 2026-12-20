@@ -2968,6 +2968,17 @@ function runSimple(state: TerminalState, trimmed: string, env: TerminalEnv): Com
       const errors = out.filter((l) => l.type === 'error');
       return { lines: errors.length ? errors : [{ text: String(out.length), type: 'output' }], newState };
     }
+    // `(Select-String motif fichier).Count` — number of matching lines, the
+    // PowerShell `grep motif fichier | wc -l` (one MatchInfo per line).
+    const slsCount = trimmed.match(/^\(\s*((?:select-string|sls)\s+.+?)\s*\)\.count$/i);
+    if (slsCount) {
+      const out = processCommand(newState, slsCount[1], env).lines;
+      const errors = out.filter((l) => l.type === 'error');
+      return {
+        lines: errors.length ? errors : [{ text: String(out.filter((l) => l.text !== '').length), type: 'output' }],
+        newState,
+      };
+    }
   }
 
   if (env === 'windows') {
