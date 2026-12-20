@@ -17,6 +17,18 @@
 
 ---
 
+## 🔎 20 décembre 2026 — Les leçons et les fiches anglaises lisibles par Google
+
+*Traduction · lot 7, fin · pré-rendu et sitemap des pages anglaises*
+
+**Le défi :** les 66 leçons et les 82 fiches de commandes existaient en anglais, mais un moteur de recherche qui n'exécute pas JavaScript n'en recevait qu'une coquille vide portant le titre français de l'accueil. Elles n'étaient pas non plus dans le sitemap, et rien ne disait à Google que la page française et la page anglaise sont deux versions de la même.
+
+**La décision :** chaque leçon et chaque fiche est désormais écrite en HTML dans les deux langues au moment de la mise en ligne, avec son propre titre, sa description, son adresse canonique et son texte déjà dans la page. La liste des commandes aussi. Les 149 adresses anglaises entrent dans le sitemap, et chaque page française comme sa jumelle anglaise porte les mêmes trois liens `hreflang`. La page de lecture d'une leçon est le même composant dans les deux langues. `llms.txt` annonce la version anglaise.
+
+**L'impact :** 71 tests de plus : chaque leçon anglaise a la même structure que la française, son titre et sa description en anglais, et des liens qui restent dans le site anglais ; chaque fiche et la liste des commandes de même. Rien ne change pour un visiteur : dans le navigateur, l'application prend la place de la page pré-écrite, comme avant.
+
+---
+
 ## 🧭 20 décembre 2026 — La colonne de gauche s'allume aussi
 
 *Refonte visuelle de l'app · barre latérale et théorie des leçons*

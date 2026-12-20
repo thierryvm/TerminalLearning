@@ -50,9 +50,9 @@ async function main() {
       else if (listed) lessons += 1;
       else console.log(`prerender: ${seo.path} (${Math.round(html.length / 1024)} kB)`);
     }
-    console.log(`prerender: ${extraSitemap.length} generated pages (commands and career paths)`);
+    console.log(`prerender: ${extraSitemap.length} generated pages (commands, career paths, English lessons)`);
     console.log(`prerender: ${lessons} lesson pages`);
-    // Command and career path pages come from data files: add them to the built sitemap.
+    // Command, career path and English lesson pages come from data files: add them to the built sitemap.
     const sitemapPath = resolve(dist, 'sitemap.xml');
     writeFileSync(sitemapPath, withSitemapUrls(readFileSync(sitemapPath, 'utf-8'), extraSitemap));
   } finally {
