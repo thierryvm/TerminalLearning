@@ -5,6 +5,18 @@
 
 ---
 
+## 🗂️ 20 December 2026 — Files: organise, find, and a first mission
+
+*Files & Folders module · 3 lessons · 72 lessons in total*
+
+**The challenge:** the module stopped at `rm`. The simulator knew `find`, `cp -r` and `rmdir`, but no lesson taught them, and no exercise let the learner look for the command alone. In PowerShell, `Move-Item *.pdf factures` failed, while a real PowerShell 7 moves every PDF.
+
+**The decision:** "Organise your folders" (`mkdir -p`, `cp -r`, `rmdir`), "Find a file" (`find -name`, `-iname`, `-type`, `Get-ChildItem -Recurse -Filter`) and a first mission with no command given: tidying up a messy `downloads` folder. The engine now accepts the wildcards of `Move-Item`, `Copy-Item` and `Remove-Item` and the `mkdir a, b` lists, like a real `pwsh` 7, and `rmdir` speaks like macOS on macOS.
+
+**The impact:** 72 lessons instead of 69, 8 in the Files module instead of 5. Five career paths cite the new lessons. 4,465 tests green.
+
+---
+
 ## 🌿 20 December 2026 — Git: undo, put aside, read the history
 
 *Git Fundamentals module · 3 lessons · 69 lessons in total*
@@ -71,7 +83,7 @@
 
 **The challenge:** on its first run, the exam stopped its first tester: consignes.txt sat one subfolder deeper than expected, and the livraison folder did not exist yet. An exam with no help at all mostly teaches frustration.
 
-**The decision:** help unlocks in steps, after a missed attempt or a few minutes: first the lessons to review (opened in a new tab, the terminal keeps its state), then a nudge the learner opens on purpose. The nudge explains the idea, never the command. A pass with help is still replayed and recorded by the server. Each task is ticked live once met, its text dimmed, and goes back to normal if it comes undone; a progress bar fills up and the terminal cheers the learner on (“✓ Task 3 met…”, halfway, the end), without these lines entering what the server replays. Reloading the page no longer resets the exam: the commands of the tab are replayed.
+**The decision:** help unlocks in steps, after a missed attempt or a few minutes: first the lessons to review (opened in a new tab, the terminal keeps its state), then a nudge the learner opens on purpose. The nudge explains the idea, never the command. A pass with help is still replayed and recorded by the server. Each task is ticked live once met, its text dimmed, and goes back to normal if it comes undone; a progress bar fills up and the terminal cheers the learner on (“✓ Task 3 met…”, halfway, the end), without these lines entering what the server replays. An exam left halfway can be resumed up to 30 days later on the same device: the commands are replayed and the terminal sums up “Where you stand: 4/7” and the numbers of the tasks left, without imposing an order.
 
 **The impact:** a test refuses any nudge that contains a command of the model answer, on all three systems. 4,359 tests green.
 

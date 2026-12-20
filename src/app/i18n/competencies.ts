@@ -85,7 +85,7 @@ export const COMPETENCIES_EN: Record<string, CompetencyText> = {
     statement: 'Read a command (name, options, arguments) and find its help without leaving the terminal.',
   },
   'gerer-ses-fichiers': {
-    statement: 'Create, copy, move, rename and delete files and folders without losing anything.',
+    statement: 'Create, copy, move, rename, find and delete files and folders without losing anything.',
   },
   'lire-et-chercher': {
     statement: 'Read a file, see its beginning or its end, and find the lines that contain a word.',

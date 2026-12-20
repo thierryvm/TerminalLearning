@@ -761,6 +761,12 @@ Thierry a ouvert le module Git et l'a trouvé maigre. À raison, mais pas pour l
 
 Le travail a donc été d'écrire plus que de coder. Trois leçons, chacune rejouée dans le terminal et comparée à un vrai Git. Les exercices prévoient les faux pas : un apprenant qui committe au lieu d'annuler apprend `git reset --soft HEAD~1` au lieu d'être bloqué.
 
+### La mission sans mode d'emploi (20 décembre 2026)
+
+Jusqu'ici, chaque exercice donnait sa commande. Pratique pour apprendre, trompeur pour progresser : on recopie, on ne cherche pas. Le module Fichiers se termine désormais par une mission, un dossier en vrac à ranger, avec un but et une piste à chaque étape, jamais la commande.
+
+Un test a dû changer d'avis. Il exigeait que chaque commande de la solution soit écrite dans l'exercice. Pour une mission, il vérifie l'inverse : la commande n'y est pas, et chaque programme utilisé a été montré dans une leçon précédente.
+
 ---
 
 ## Épilogue ouvert
