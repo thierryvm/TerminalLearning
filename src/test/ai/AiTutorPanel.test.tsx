@@ -402,6 +402,33 @@ describe('AiTutorPanel — encrypted mode passphrase prompt (THI-263)', () => {
     ).toBeNull();
   });
 
+  // Audit 20/12/2026 (QR-05): Ctrl+I toggled the panel shut without going
+  // through closePanel, so the unlocked passphrase survived the close.
+  it('clears the passphrase when the user closes with Ctrl+I', async () => {
+    await kmSaveKey('openrouter', FAKE_OPENROUTER, {
+      encrypt: true,
+      passphrase: 'correct horse battery staple',
+    });
+
+    const user = userEvent.setup();
+    render(<AiTutorPanel />);
+    await user.click(screen.getByLabelText(/Ouvrir le tuteur IA/));
+
+    const passphraseInput = await screen.findByLabelText(/^Passphrase$/i);
+    await user.type(passphraseInput, 'correct horse battery staple');
+    await user.click(screen.getByRole('button', { name: /Déverrouiller/i }));
+    await screen.findByLabelText(/Question pour le tuteur IA/i);
+
+    await user.keyboard('{Control>}i{/Control}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+
+    await user.keyboard('{Control>}i{/Control}');
+    expect(await screen.findByLabelText(/^Passphrase$/i)).toBeInTheDocument();
+    expect(
+      screen.queryByLabelText(/Question pour le tuteur IA/i),
+    ).toBeNull();
+  });
+
   // THI-263 W2 fix (prompt-guardrail-auditor 2026-05-24): symetric coverage of
   // the close-via-overlay-click path. Future refactor that drops
   // `onClick={closePanel}` on the overlay would silently regress A1.

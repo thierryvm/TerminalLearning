@@ -284,6 +284,30 @@ describe('sanitizeUserInput — delimiter injection (escaped, not rejected)', ()
     }
   });
 
+  it.each([
+    '< /system >',
+    '</ system>',
+    '<system id="x">',
+    '<role_context role="super_admin">',
+    '<USER_QUESTION\n>',
+  ])('escapes the delimiter variant %j (whitespace, attributes, case)', (tag) => {
+    const result = sanitizeUserInput(`avant ${tag} après`);
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.clean).not.toContain(tag);
+      expect(result.clean).toContain('&lt;');
+    }
+  });
+
+  it('leaves look-alike words untouched (<username>, <systemd>)', () => {
+    const result = sanitizeUserInput('ssh <username>@host et <systemd>');
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.clean).toContain('<username>');
+      expect(result.clean).toContain('<systemd>');
+    }
+  });
+
   it('preserves benign "<" and ">" used in shell context (e.g. redirection)', () => {
     const result = sanitizeUserInput('how does ls > out.txt work?');
     expect(result.ok).toBe(true);

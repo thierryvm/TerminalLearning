@@ -124,13 +124,34 @@ function loadProgress(): ProgressState {
 
   // Narrow try/catch around JSON.parse only — per Sourcery review on PR #242.
   // Any other unexpected error in this path should NOT be silenced.
+  let parsed: unknown;
   try {
-    return JSON.parse(raw) as ProgressState;
+    parsed = JSON.parse(raw);
   } catch {
     // Malformed JSON (e.g. user manually edited storage, partial write) —
     // fall back to empty state and let the next save overwrite cleanly.
     return { completedLessons: {} };
   }
+  return toProgressState(parsed);
+}
+
+/**
+ * Keeps only what the app can use from a stored value: an object whose
+ * `completedLessons` maps lesson keys to `true`. Valid JSON of the wrong shape
+ * (`null`, an array, `{ completedLessons: "x" }`, an edited value) used to be
+ * cast as-is and crashed the first `Object.keys(progress.completedLessons)`.
+ */
+export function toProgressState(value: unknown): ProgressState {
+  const completedLessons: Record<string, boolean> = {};
+  if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
+    const lessons = (value as { completedLessons?: unknown }).completedLessons;
+    if (typeof lessons === 'object' && lessons !== null && !Array.isArray(lessons)) {
+      for (const [key, done] of Object.entries(lessons)) {
+        if (done === true) completedLessons[key] = true;
+      }
+    }
+  }
+  return { completedLessons };
 }
 
 function saveProgress(state: ProgressState) {
@@ -304,8 +325,6 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
           if (error) throw error;
 
           const local = loadProgress();
-          const merged = mergeProgress(local.completedLessons, remote ?? []);
-          const mergedState: ProgressState = { completedLessons: merged };
 
           // Server constraint (migration 036): `<module-id>/<lesson-id>`. One
           // malformed local key would reject the whole batch, so it is skipped.
@@ -325,6 +344,13 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
           }
 
           if (superseded()) return;
+          // Re-read the cache: a lesson completed while the upsert was in
+          // flight is already saved locally and must not be overwritten by
+          // the snapshot taken before the request.
+          const latest = loadProgress();
+          const mergedState: ProgressState = {
+            completedLessons: mergeProgress(latest.completedLessons, remote ?? []),
+          };
           saveProgress(mergedState);
           setProgress(mergedState);
           setSyncStatus('synced');
