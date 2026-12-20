@@ -13,6 +13,7 @@
  * the lesson's exercise in the simulated terminal. It is formative tracking,
  * declared by the student's browser — not yet a proof for a grade (phase 3).
  */
+import { useNoIndex } from '@/app/hooks/useNoIndex';
 import { useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link, useParams } from 'react-router';
@@ -80,6 +81,7 @@ function downloadCsv(content: string, fileName: string) {
 }
 
 function TeacherClassContent() {
+  useNoIndex();
   const { classId } = useParams();
   const { status, classInfo, rows, refresh } = useClassProgress(classId);
   const manage = useClassManagement(classId);
@@ -99,7 +101,6 @@ function TeacherClassContent() {
     <main className="flex-1 px-4 sm:px-6 py-8 max-w-6xl mx-auto w-full min-w-0">
       <Helmet>
         <title>{t.metaTitle(classInfo ? classInfo.name : null)}</title>
-        <meta name="robots" content="noindex,nofollow" />
       </Helmet>
 
       <Button asChild variant="nav-link" className="mb-4 -ml-2 min-h-11 gap-2">

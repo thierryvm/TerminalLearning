@@ -18,6 +18,7 @@
  * PR #3 ajoutera les sections role-aware (Mes classes pour teacher, Admin
  * Panel pour admin) dans le UserMenu dropdown ET ici via tabs.
  */
+import { useNoIndex } from '@/app/hooks/useNoIndex';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { Helmet } from 'react-helmet-async';
@@ -85,6 +86,7 @@ export function ProfilePage() {
 }
 
 function ProfilePageContent() {
+  useNoIndex();
   // RequireAuth above guarantees user is non-null and session is initialized.
   const { user } = useAuth();
   const { selectedEnv } = useEnvironment();

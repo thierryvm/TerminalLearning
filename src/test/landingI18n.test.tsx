@@ -148,6 +148,10 @@ describe('English home page: head and routing', () => {
     const html = withAlternates(withHead(shell, PAGE_SEO.en)) as string;
     expect(html).toContain('<html lang="en">');
     expect(html).toContain('<meta property="og:locale" content="en_US" />');
+    // Audit 20/12/2026 (SEO-02): no French language meta or image alt left.
+    expect(html).toContain('<meta name="language" content="English" />');
+    expect(html).not.toContain('content="French"');
+    expect(html).not.toContain('interface de l');
     expect(html).toContain('<link rel="canonical" href="https://terminallearning.dev/en"');
     expect(html).toContain('hreflang="fr" href="https://terminallearning.dev/"');
     expect(html).toContain('hreflang="en" href="https://terminallearning.dev/en"');
@@ -158,6 +162,7 @@ describe('English home page: head and routing', () => {
     const html = withHead(shell, PAGE_SEO.story) as string;
     expect(html).toContain('<html lang="fr">');
     expect(html).not.toContain('hreflang');
+    expect(html).toContain('<meta name="language" content="French" />');
   });
 
   it('is routed to its prerendered file before the SPA catch-all', () => {
