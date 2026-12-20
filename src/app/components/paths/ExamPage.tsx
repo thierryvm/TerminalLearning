@@ -273,7 +273,10 @@ function FoundationsExam() {
               </Link>
             </Card>
           </section>
-          <section aria-label={t.terminalLabel} className="min-h-[420px] h-[60vh] lg:h-auto lg:min-h-[560px] flex flex-col">
+          {/* A fixed height, like the lesson terminal: the output scrolls inside and follows
+              the last line, instead of the terminal growing with every command. On a wide
+              screen it stays in view (sticky) while the tasks scroll beside it. */}
+          <section aria-label={t.terminalLabel} className="min-h-[420px] h-[60vh] lg:h-[min(680px,calc(100dvh-3rem))] lg:min-h-[480px] lg:sticky lg:top-6 lg:self-start flex flex-col">
             <TerminalEmulator
               key={terminalKey}
               onTyped={handleTyped}
