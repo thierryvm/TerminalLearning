@@ -39,8 +39,12 @@ export function useFocusTrap(active: boolean, containerRef: React.RefObject<HTML
     // Auto-focus the first focusable inside the container; fall back to
     // the container itself (requires tabIndex={-1}) so focus never
     // escapes to background content while the modal is open.
+    // A child that already took the focus (an `autoFocus` field, a chat input
+    // focused in its own effect, which runs before this parent effect) keeps it.
     const focusables = container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR);
-    if (focusables.length > 0) {
+    if (container.contains(document.activeElement)) {
+      // keep it
+    } else if (focusables.length > 0) {
       focusables[0].focus();
     } else {
       container.focus?.();

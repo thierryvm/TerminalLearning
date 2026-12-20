@@ -412,8 +412,14 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
         </span>
       </div>
 
-      {/* Output area */}
-      <div ref={outputRef} className="flex-1 overflow-y-auto p-4 space-y-0.5 font-mono text-sm min-h-0">
+      {/* Output area. role="log" + polite live region: a screen reader
+          announces each new output line without moving the focus. */}
+      <div
+        ref={outputRef}
+        role="log"
+        aria-live="polite"
+        aria-label={termCopy.output}
+        className="flex-1 overflow-y-auto p-4 space-y-0.5 font-mono text-sm min-h-0">
         {segments.map((segment) =>
           segment.kind === 'columns' ? (
             // Columns stay aligned: no wrapping, the block scrolls sideways when narrow.
