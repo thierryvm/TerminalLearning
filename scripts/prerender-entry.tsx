@@ -9,7 +9,7 @@ import { Story } from '../src/app/components/Story';
 import { Changelog } from '../src/app/components/Changelog';
 import { ChangelogEn } from '../src/app/components/ChangelogEn';
 import { PrivacyPolicy } from '../src/app/components/PrivacyPolicy';
-import { PAGE_SEO, commandPageSeo, lessonPageSeo, type PageSeo } from '../src/app/data/pageSeo';
+import { PAGE_SEO, commandPageSeo, lessonPageSeo, referenceSeo, type PageSeo } from '../src/app/data/pageSeo';
 import { curriculum } from '../src/app/data/curriculum';
 import { LessonReading } from '../src/app/components/lesson/LessonReading';
 import { LocaleProvider, type Locale } from '../src/app/i18n/locale';
@@ -17,6 +17,9 @@ import { careerPathSeo, pathsIndexSeo } from '../src/app/i18n/careerPaths';
 import { PRIVACY_COPY } from '../src/app/i18n/privacy';
 import { CHANGELOG_COPY, STORY_COPY } from '../src/app/i18n/story';
 import { hasEnglish } from '../src/app/i18n/paths';
+import { moduleTitle } from '../src/app/i18n/curriculum';
+import { localizeLesson } from '../src/app/i18n/lessons';
+import { localizeFlatCommand } from '../src/app/i18n/reference';
 import { CAREER_PATHS } from '../src/app/data/careerPaths';
 import { CareerPathContent, CareerPathIndexContent } from '../src/app/components/paths/CareerPathPage';
 import { allCommands } from '../src/app/components/reference/CommandDetails';
@@ -67,11 +70,19 @@ export function renderPages(): Array<{ seo: PageSeo; body: string; sitemap?: boo
   // it reads the browser (window, storage) as it renders, so only its head is
   // prerendered and React fills the page.
   pages.push({ seo: PAGE_SEO.en, body: '', alternates: true });
-  pages.push({ seo: PAGE_SEO.reference, body: render(PAGE_SEO.reference.path, <CommandIndexContent />) });
-  // One page per command, shown for Linux (the default environment).
-  const commands = allCommands.map((cmd) => {
-    const seo = commandPageSeo(cmd);
-    return { seo, body: render(seo.path, <CommandPageContent cmd={cmd} selectedEnv="linux" />), sitemap: true };
+  const english = (node: ReactNode) => <LocaleProvider locale="en">{node}</LocaleProvider>;
+  // The command reference, then the same list in English.
+  pages.push({ seo: PAGE_SEO.reference, body: render(PAGE_SEO.reference.path, <CommandIndexContent />), alternates: PAGE_SEO.reference.path });
+  const referenceEn = referenceSeo('en');
+  pages.push({ seo: referenceEn, body: render(referenceEn.path, english(<CommandIndexContent />)), sitemap: true, alternates: PAGE_SEO.reference.path });
+  // One page per command and per language, shown for Linux (the default environment).
+  const commands = allCommands.flatMap((cmd) => {
+    const fr = commandPageSeo(cmd);
+    const en = commandPageSeo(localizeFlatCommand(cmd, 'en'), 'en');
+    return [
+      { seo: fr, body: render(fr.path, <CommandPageContent cmd={cmd} selectedEnv="linux" />), sitemap: true, alternates: fr.path },
+      { seo: en, body: render(en.path, english(<CommandPageContent cmd={cmd} selectedEnv="linux" />)), sitemap: true, alternates: fr.path },
+    ];
   });
   // Career paths, in French and in English: the same components, one LocaleProvider apart.
   const paths = (['fr', 'en'] as Locale[]).flatMap((locale) => {
@@ -101,10 +112,16 @@ export function renderPages(): Array<{ seo: PageSeo; body: string; sitemap?: boo
     });
   }
   // One page per lesson, as plain reading for Linux: the theory and the exercise's goal.
+  // The same lesson in English is the same component in an English LocaleProvider.
   const lessons = curriculum.flatMap((mod) =>
-    mod.lessons.map((lesson) => {
+    mod.lessons.flatMap((lesson) => {
       const seo = lessonPageSeo(mod, lesson);
-      return { seo, body: render(seo.path, <LessonReading mod={mod} lesson={lesson} />), listed: true };
+      const inEnglish = localizeLesson(mod.id, lesson, 'en');
+      const seoEn = lessonPageSeo({ id: mod.id, title: moduleTitle(mod, 'en') }, inEnglish, 'en');
+      return [
+        { seo, body: render(seo.path, <LessonReading mod={mod} lesson={lesson} />), listed: true, alternates: seo.path },
+        { seo: seoEn, body: render(seoEn.path, english(<LessonReading mod={mod} lesson={lesson} />)), sitemap: true, alternates: seo.path },
+      ];
     }),
   );
   return [...pages, ...commands, ...paths, ...lessons];

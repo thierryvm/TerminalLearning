@@ -13,7 +13,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 - **Story (narrative timeline)**: https://terminallearning.dev/story
 - **Privacy policy**: https://terminallearning.dev/privacy
 - **Author**: Thierry Vanmeeteren (Belgium)
-- **UI language**: French — commands are universal (Linux/macOS/Windows)
+- **UI language**: French (the original) and English — every page has an English twin under `/en` (https://terminallearning.dev/en, lessons at `/en/app/learn/<module>/<lesson>`, command reference at `/en/app/reference`, changelog at `/en/changelog`); commands are universal (Linux/macOS/Windows)
 - **License**: MIT
 - **Stack**: Vite 6, React 18, TypeScript strict, Tailwind CSS v4, Supabase (Auth + DB), Vercel
 
