@@ -5,6 +5,18 @@
 
 ---
 
+## 🏴 20 décembre 2026 — Un parcours Hacking éthique
+
+*Parcours métier · 8e parcours · sans migration*
+
+**Le défi :** des apprenants voulaient apprendre la sécurité par l'attaque, comme sur les plateformes de défis (CTF). Le parcours Cybersécurité restait défensif, et la règle du 1er octobre interdit de simuler les outils d'attaque.
+
+**La décision :** un 8e parcours, « Hacking éthique (test d'intrusion) », dans l'esprit « attaquer pour mieux défendre ». La charte passe avant la première commande : autorisation écrite, périmètre, et le cadre belge de la loi NIS2 (signalement sous 24 heures, puis 72 heures). Il s'appuie sur 8 modules existants (16 leçons à connaître) et un référentiel de 9 compétences, dont celles qui attendent le futur module Sécurité offensive. Les outils d'attaque restent sur des labos légaux (Root-Me, TryHackMe, PortSwigger). Les épreuves suivront, avec un principe qu'on n'a vu nulle part ailleurs : un drapeau ne compte que si la faille est aussi réparée.
+
+**L'impact :** 8 pages de parcours au lieu de 7, en français et en anglais, prérendues. 4 341 tests verts.
+
+---
+
 ## 🧭 20 décembre 2026 — Des aides qui se débloquent pendant l'épreuve
 
 *Parcours métier · niveau 1 Fondations*

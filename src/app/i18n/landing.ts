@@ -362,7 +362,7 @@ export const LANDING_CONTENT_EN = {
     {
       group: 'Paths and classes',
       items: [
-        '7 career paths, linked to the lessons that matter for each',
+        '8 career paths, linked to the lessons that matter for each',
         'The whole site and app in French and English',
         'A teacher space on request: classes, invitation code, assignments',
         'Passed lessons verified by the server, visible to the teacher',
@@ -475,6 +475,7 @@ export const LANDING_CONTENT_EN = {
       ],
       mission: 'Who logged in last night?',
     },
+    'hacking-ethique': { title: 'Ethical hacking (penetration testing)', audience: 'You want to learn how to attack a system so you can defend it better.' },
     'support-informatique': { title: 'IT support', audience: 'You fix workstations and help users day to day.' },
     'creatifs-bureautique': { title: 'Creatives and office work', audience: 'Photographer, videographer, assistant: you handle a lot of files.' },
     'enseignants-etudiants': { title: 'Teachers and students', audience: 'You teach computing, or you are starting studies that use it.' },

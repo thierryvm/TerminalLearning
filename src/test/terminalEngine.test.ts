@@ -2959,10 +2959,10 @@ describe('ai-help', () => {
     expect(r.lines.some((l) => l.text.includes('DEVOPS') || l.text.includes('DevOps'))).toBe(true);
   });
 
-  it('ai-help careers covers the seven career paths and points to /parcours', () => {
+  it('ai-help careers covers the eight career paths and points to /parcours', () => {
     const text = processCommand(makeState(), 'ai-help careers').lines.map((l) => l.text).join('\n');
     for (const header of [
-      'DÉVELOPPEUR·SE', 'ADMIN SYSTÈME ET DEVOPS', 'DATA ET SCIENCES', 'CYBERSÉCURITÉ (DÉFENSIVE)',
+      'DÉVELOPPEUR·SE', 'ADMIN SYSTÈME ET DEVOPS', 'DATA ET SCIENCES', 'CYBERSÉCURITÉ (DÉFENSIVE)', 'HACKING ÉTHIQUE',
       'SUPPORT INFORMATIQUE', 'CRÉATIFS ET BUREAUTIQUE', 'ENSEIGNANTS ET ÉTUDIANTS',
     ]) {
       expect(text).toContain(header);

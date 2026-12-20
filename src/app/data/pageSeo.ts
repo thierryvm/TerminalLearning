@@ -51,7 +51,7 @@ export const PAGE_SEO = {
   paths: {
     title: 'Parcours par métier — Terminal Learning | Apprendre le terminal pour ton métier',
     description:
-      "Développeur, admin système, data, cybersécurité, support informatique, créatifs, enseignants : le chemin à suivre dans les modules du terminal pour ton métier, avec des liens directs vers les leçons. Gratuit, Linux, macOS et Windows.",
+      "Développeur, admin système, data, cybersécurité, hacking éthique, support informatique, créatifs, enseignants : le chemin à suivre dans les modules du terminal pour ton métier, avec des liens directs vers les leçons. Gratuit, Linux, macOS et Windows.",
     path: '/parcours',
   },
 } satisfies Record<string, PageSeo>;

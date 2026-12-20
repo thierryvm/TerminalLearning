@@ -135,6 +135,44 @@ export const COMPETENCIES_EN: Record<string, CompetencyText> = {
     statement: 'Produce on your own the summary of a fictional sales file: totals, best products, anomalies, result saved to a file.',
     availableWhen: 'the sed and awk lessons, then the Scripts module',
   },
+  'reconnaitre-un-systeme': {
+    statement: 'Run reconnaissance on an unknown machine: which account, which groups, which system, which hidden files, which processes.',
+    practice: 'The first step of any penetration test: know where you are before touching anything.',
+  },
+  'chasser-les-fichiers': {
+    statement: 'Find files by name, size, owner or permissions, hidden files included.',
+    availableWhen: 'the Offensive security module',
+  },
+  'reperer-droits-dangereux': {
+    statement: 'Spot a file that anyone can read or modify, explain why it is a flaw, then close it.',
+    practice: 'Permissions that are too open are one of the most common ways into a Linux server.',
+  },
+  'traquer-les-secrets': {
+    statement: 'Find a leaking secret (.env file, shell history, Git history), then remove it.',
+    practice: 'A password forgotten in plain text is often all an attacker needs: you have to find it before they do.',
+  },
+  'trier-le-butin': {
+    statement: 'Isolate the useful line in a large amount of data and keep your findings in a file.',
+  },
+  'encoder-n-est-pas-chiffrer': {
+    statement: 'Tell encoding, hashing and encryption apart, and decode a base64 text.',
+    practice: 'A secret "hidden" in base64 can be read in one command: testers need to know it, and so do developers.',
+    availableWhen: 'the Offensive security module',
+  },
+  'interroger-un-service-web': {
+    statement: 'Query a web server from the command line and read its headers.',
+    practice: "A server's headers often give away its software and version: useful to the attacker and the defender alike.",
+  },
+  'elever-ses-privileges': {
+    statement: 'Spot and prove a privilege escalation (sudo too wide, writable scheduled task, forgotten SSH key), then fix it.',
+    practice: 'Going from a plain account to administrator is the heart of a penetration test, and the first thing to prevent in defence.',
+    availableWhen: 'the Offensive security module',
+  },
+  'mission-serveur-pme': {
+    statement: "Run on your own an authorised test on a small business's fictional server: capture the flags, fix every flaw, write the report (scope, findings, severity, fixes).",
+    practice: 'A penetration test is only worth its report: what was found, how serious it is and how to fix it.',
+    availableWhen: 'the Offensive security module, then the Reconnaissance and Escalation exams',
+  },
 };
 
 /**
@@ -146,6 +184,12 @@ export const BEYOND_EN: Record<string, string[]> = {
     'An analysis language: Python (pandas) or R',
     'SQL, to query a database',
     'The basics of descriptive statistics',
+  ],
+  'hacking-ethique': [
+    'Networking: TCP/IP, ports and protocols, before scanning tools such as nmap',
+    "The web and its vulnerabilities (OWASP Top 10), for example on PortSwigger's Web Security Academy",
+    'Attack tools (nmap, Burp Suite, Metasploit), only on legal labs: TryHackMe, Hack The Box, Root-Me',
+    'A language for scripts that automate: Python or advanced bash',
   ],
 };
 
