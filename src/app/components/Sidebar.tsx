@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { NavLink, useNavigate, useMatch } from 'react-router';
 import { useFocusTrap } from '../../lib/hooks/useFocusTrap';
 import { useUserRole } from '../../lib/hooks/useUserRole';
@@ -24,6 +24,9 @@ import { APP_COPY } from '../i18n/app';
 import { lessonTitle, moduleTitle } from '../i18n/curriculum';
 import { useLocalizePath } from '../i18n/useAppLanguage';
 import { LanguageSwitch } from '../i18n/LanguageSwitch';
+import { ENV_GLOW } from './landing/envGlow';
+
+type Lit = CSSProperties & { '--env-glow'?: string; '--tl-accent'?: string };
 
 interface SidebarProps {
   isOpen: boolean;
@@ -170,7 +173,8 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
         // clipped by the notch. Pattern matches the brick 7bis Landing
         // nav `max(...,env())` baseline-preservation idiom. The top
         // padding is --inset-top (theme.css), below iOS 26's edge blur.
-        className={`fixed lg:static inset-y-0 left-0 z-[46] w-72 bg-[var(--github-bg)] border-r border-[var(--github-border-primary)] flex flex-col transition-transform duration-300 pt-[var(--inset-top)] pb-[env(safe-area-inset-bottom)] pl-[max(0px,env(safe-area-inset-left))] focus:outline-none ${
+        style={{ '--env-glow': ENV_GLOW[selectedEnv] } as Lit}
+        className={`tl-side fixed lg:relative inset-y-0 left-0 z-[46] w-72 bg-[var(--github-bg)] border-r border-[var(--github-border-primary)] flex flex-col transition-transform duration-300 pt-[var(--inset-top)] pb-[env(safe-area-inset-bottom)] pl-[max(0px,env(safe-area-inset-left))] focus:outline-none ${
           isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
       >
@@ -209,7 +213,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
           </div>
           <div className="h-1.5 bg-[#21262d] rounded-full overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-emerald-500 to-emerald-400 rounded-full transition-all duration-500"
+              className="tl-side-bar h-full rounded-full transition-all duration-500"
               style={{ width: `${overallProgress}%` }}
             />
           </div>
@@ -229,7 +233,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
             className={({ isActive }) =>
               `flex items-center gap-2.5 min-h-11 px-3 py-2 rounded-lg text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 ${
                 isActive
-                  ? 'bg-[#21262d] text-[var(--github-text-primary)]'
+                  ? 'tl-side-active'
                   : 'text-[var(--github-text-secondary)] hover:bg-[var(--github-border-secondary)] hover:text-[var(--github-text-primary)]'
               }`
             }
@@ -243,7 +247,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
             className={({ isActive }) =>
               `flex items-center gap-2.5 min-h-11 px-3 py-2 rounded-lg text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 ${
                 isActive
-                  ? 'bg-[#21262d] text-[var(--github-text-primary)]'
+                  ? 'tl-side-active'
                   : 'text-[var(--github-text-secondary)] hover:bg-[var(--github-border-secondary)] hover:text-[var(--github-text-primary)]'
               }`
             }
@@ -260,7 +264,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
               className={({ isActive }) =>
                 `flex items-center gap-2.5 min-h-11 px-3 py-2 rounded-lg text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 ${
                   isActive
-                    ? 'bg-[#21262d] text-[var(--github-text-primary)]'
+                    ? 'tl-side-active'
                     : 'text-[var(--github-text-secondary)] hover:bg-[var(--github-border-secondary)] hover:text-[var(--github-text-primary)]'
                 }`
               }
@@ -289,7 +293,11 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
             const missingCount = before.length;
 
             return (
-              <div key={mod.id}>
+              <div
+                key={mod.id}
+                className={cn('rounded-lg transition-colors', !locked && isExpanded && 'tl-side-open')}
+                style={{ '--tl-accent': mod.color } as Lit}
+              >
                 {/* Module header */}
                 <SidebarRowButton
                   type="button"
@@ -303,9 +311,9 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                   title={locked && missingCount > 0 ? lockedCopy.tooltip(before) : undefined}
                 >
                   {locked ? (
-                    <Lock size={15} className="size-[15px] text-[var(--github-text-secondary)] shrink-0" />
+                    <span className="grid place-items-center size-[1.625rem] shrink-0" aria-hidden="true"><Lock size={15} className="size-[15px] text-[var(--github-text-secondary)] shrink-0" /></span>
                   ) : (
-                    <span style={{ color: mod.color }}><Icon size={15} className="size-[15px]" /></span>
+                    <span className="tl-side-icon" aria-hidden="true"><Icon size={14} className="size-[14px]" /></span>
                   )}
                   <span className="flex-1 text-left truncate">{moduleTitle(mod, locale)}</span>
                   {locked ? (
@@ -327,6 +335,13 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                   )}
                 </SidebarRowButton>
 
+                {/* How far the learner is in the module, in its colour. */}
+                {!locked && completed > 0 && (
+                  <div aria-hidden="true" className="tl-side-meter ml-[3.25rem] mr-3 -mt-1.5 mb-1.5">
+                    <span style={{ width: `${Math.round((completed / total) * 100)}%` }} />
+                  </div>
+                )}
+
                 {/* Locked hint */}
                 {locked && missingCount > 0 && (
                   <div aria-hidden="true" className="ml-8 px-2 pb-1 text-xs text-[var(--github-text-secondary)] leading-tight">
@@ -336,7 +351,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
 
                 {/* Lessons — only for unlocked modules */}
                 {!locked && isExpanded && (
-                  <div className="ml-3 pl-3 border-l border-[var(--github-border-secondary)] space-y-0.5 mt-0.5 mb-1">
+                  <div className="tl-side-rail ml-5 pl-2.5 space-y-0.5 mt-0.5 pb-1.5 mb-1">
                     {mod.lessons.map((lesson) => {
                       const done = isLessonCompleted(mod.id, lesson.id);
                       return (
@@ -349,7 +364,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                             className={({ isActive }) =>
                               cn(
                                 buttonVariants({ variant: 'tl-sidebar-lesson', size: 'tl-sidebar-lesson' }),
-                                isActive && 'bg-[#21262d] text-[var(--github-text-primary)] shadow-[inset_2px_0_0_var(--color-emerald-400)]',
+                                isActive && 'tl-side-lesson-active',
                               )
                             }
                           >
@@ -376,7 +391,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
             <p className="text-xs text-[var(--github-text-secondary)] uppercase tracking-widest font-mono mb-1.5 px-1">
               {t.environment}
             </p>
-            <div className="flex gap-1">
+            <div className="tl-env-track flex gap-1 rounded-lg p-1">
               {(['linux', 'macos', 'windows'] as SelectedEnvironment[]).map((envId) => {
                 const meta = ENV_META[envId];
                 const active = selectedEnv === envId;
@@ -385,7 +400,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                     key={envId}
                     type="button"
                     active={active}
-                    activeClassName={`${meta.bgColor} ${meta.color} border ${meta.borderColor}`}
+                    activeClassName="tl-env-on text-[color-mix(in_srgb,var(--env-glow)_72%,white)] border-[color-mix(in_srgb,var(--env-glow)_50%,transparent)] hover:text-[color-mix(in_srgb,var(--env-glow)_72%,white)] hover:bg-[color-mix(in_srgb,var(--env-glow)_20%,var(--github-bg-tertiary))]"
                     onClick={() => setEnvironment(envId)}
                     title={`${meta.label} — ${meta.shell}`}
                   >

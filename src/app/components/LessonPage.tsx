@@ -1,5 +1,5 @@
 import { stripComment } from '@/app/data/commands/shellSyntax';
-import { useState, useCallback, useMemo, useRef, type ReactNode } from 'react';
+import { useState, useCallback, useMemo, useRef, type CSSProperties, type ReactNode } from 'react';
 import { useParams, useNavigate } from 'react-router';
 import {
   ChevronLeft, ChevronRight, CheckCircle2, Terminal,
@@ -31,6 +31,7 @@ import { APP_COPY } from '@/app/i18n/app';
 import { moduleTitle } from '@/app/i18n/curriculum';
 import { useAppLanguage, useLocalizePath } from '@/app/i18n/useAppLanguage';
 import { PageLoader } from './PageLoader';
+import { ENV_GLOW } from './landing/envGlow';
 
 // Shared Précédent / Suivant (or Dashboard) navigation. Rendered in two places
 // (THI-313): the desktop in-content footer AND a mobile-only persistent footer,
@@ -287,10 +288,10 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
             {/* Lesson header */}
             <div className="mb-6">
               <div className="flex items-center gap-2 mb-1">
-                <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: mod.color }} />
+                <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: mod.color, boxShadow: `0 0 8px ${mod.color}` }} />
                 <span className="text-xs text-[var(--github-text-secondary)]">{mod.title}</span>
               </div>
-              <h1 className="text-[var(--github-text-primary)] mb-2">{lesson.title}</h1>
+              <h1 className="tl-display text-2xl mb-2">{lesson.title}</h1>
               <p className="text-[var(--github-text-secondary)] text-sm leading-relaxed">{lesson.description}</p>
             </div>
             <CareerPathLessonNote moduleId={moduleId} lessonId={lessonId} />
@@ -304,12 +305,15 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
 
             {/* Exercise */}
             {lesson.exercise && (
-              <div className={`mt-6 rounded-xl border p-4 transition-colors ${exerciseCompleted ? 'border-emerald-500/40 bg-emerald-500/5' : 'border-[var(--github-border-primary)] bg-[var(--github-border-secondary)]'}`}>
+              <div
+                className={`tl-exercise mt-6 rounded-xl p-4 ${exerciseCompleted ? 'tl-exercise-done' : ''}`}
+                style={{ '--env-glow': ENV_GLOW[selectedEnv] } as CSSProperties}
+              >
                 <div className="flex items-center gap-2 mb-3">
                   {exerciseCompleted ? (
                     <CheckCircle2 size={16} className="text-emerald-400" />
                   ) : (
-                    <Terminal size={16} className="text-[var(--github-text-secondary)]" />
+                    <Terminal size={16} className="text-[color-mix(in_srgb,var(--env-glow)_75%,white)]" />
                   )}
                   <span className="text-sm text-[var(--github-text-primary)]">
                     {exerciseCompleted ? t.exerciseDone : t.exercise}
@@ -515,10 +519,10 @@ function LockedLessonPreview({ mod, lesson, moduleId, lessonId }: {
       <div className="max-w-3xl mx-auto p-5 lg:p-8">
         <div className="mb-6">
           <div className="flex items-center gap-2 mb-1">
-            <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: mod.color }} />
+            <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: mod.color, boxShadow: `0 0 8px ${mod.color}` }} />
             <span className="text-xs text-[var(--github-text-secondary)]">{mod.title}</span>
           </div>
-          <h1 className="text-[var(--github-text-primary)] mb-2">{lesson.title}</h1>
+          <h1 className="tl-display text-2xl mb-2">{lesson.title}</h1>
           <p className="text-[var(--github-text-secondary)] text-sm leading-relaxed">{lesson.description}</p>
         </div>
         <CareerPathLessonNote moduleId={moduleId} lessonId={lessonId} />
