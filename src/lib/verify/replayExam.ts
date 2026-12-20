@@ -15,6 +15,7 @@ import {
   examSeed,
   foundationsState,
   gradeFoundations,
+  type FoundationsScenario,
 } from '@/app/data/exams/fondations';
 import { REPLAY_ENVS, REPLAY_LIMITS } from './replayExercise';
 
@@ -43,12 +44,26 @@ export function replayExam(input: ExamReplayInput): { ok: boolean } {
   if (!commands.every((c) => typeof c === 'string' && c.length <= REPLAY_LIMITS.maxCommandLength)) return { ok: false };
 
   const scenario = drawFoundations(examSeed(userId, attempt));
+  const state = replayFoundations(scenario, env, commands);
+  return { ok: !!state && gradeFoundations(state, scenario).passed };
+}
+
+/**
+ * The state the épreuve terminal reaches after `commands`, or null when it
+ * grows past the replay budget. The page grades with it too, so its grade is
+ * by construction the server's (a `… && clear` line still counts).
+ */
+export function replayFoundations(
+  scenario: FoundationsScenario,
+  env: EnvId,
+  commands: readonly string[],
+): TerminalState | null {
   let state: TerminalState = foundationsState(createInitialState(), scenario);
   for (const raw of commands) {
     const typed = sanitise(raw.trim());
     if (!typed) continue;
     state = processCommand(state, typed, env).newState;
-    if (JSON.stringify(state).length > REPLAY_LIMITS.maxStateChars) return { ok: false };
+    if (JSON.stringify(state).length > REPLAY_LIMITS.maxStateChars) return null;
   }
-  return { ok: gradeFoundations(state, scenario).passed };
+  return state;
 }

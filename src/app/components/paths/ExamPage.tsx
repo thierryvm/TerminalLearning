@@ -15,7 +15,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { CheckCircle2, Circle, ClipboardCheck, RotateCcw, Trophy } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useEnvironment } from '../../context/EnvironmentContext';
-import { createInitialState, type TerminalState } from '../../data/terminalEngine';
+import { createInitialState } from '../../data/terminalEngine';
 import {
   FOUNDATIONS_EXAM_ID,
   FOUNDATIONS_TASKS,
@@ -28,6 +28,8 @@ import {
 import { useCareerPath } from '../../lib/careerPathChoice';
 import { usePassedExams } from '../../lib/examResults';
 import { requestExamPass, type ExamPassOutcome } from '@/lib/verify/requestExamPass';
+import { replayFoundations } from '@/lib/verify/replayExam';
+import { REPLAY_LIMITS } from '@/lib/verify/replayExercise';
 import { setReturnTo } from '@/lib/auth/returnToStorage';
 import { rememberReturnLanguage } from '@/app/i18n/returnLanguage';
 import { EXAM_COPY } from '@/app/i18n/exams';
@@ -59,7 +61,7 @@ function writeAttempt(owner: string, n: number): void {
   }
 }
 
-type Verification = 'idle' | 'checking' | ExamPassOutcome;
+type Verification = 'idle' | 'checking' | 'too-long' | ExamPassOutcome;
 
 export function ExamPage() {
   const { examId } = useParams();
@@ -90,14 +92,10 @@ function FoundationsExam() {
   const terminalKey = `${owner}-${attempt}-${selectedEnv}`;
 
   // The commands of THIS terminal session, and its latest state.
-  const transcript = useRef<{ key: string; commands: string[]; state: TerminalState | null }>({
-    key: terminalKey,
-    commands: [],
-    state: null,
-  });
+  const transcript = useRef<{ key: string; commands: string[] }>({ key: terminalKey, commands: [] });
   // A new terminal (new site, environment or account) starts a new transcript.
   const current = useCallback(() => {
-    if (transcript.current.key !== terminalKey) transcript.current = { key: terminalKey, commands: [], state: null };
+    if (transcript.current.key !== terminalKey) transcript.current = { key: terminalKey, commands: [] };
     return transcript.current;
   }, [terminalKey]);
 
@@ -110,19 +108,23 @@ function FoundationsExam() {
   const handleTyped = useCallback(
     (command: string) => {
       current().commands.push(command);
+      // A grade or a server answer describes the work handed in, not what follows.
+      setResult(null);
+      setVerification((v) => (v.status === 'checking' ? v : { key: terminalKey, status: 'idle' }));
     },
-    [current],
-  );
-  const handleCommand = useCallback(
-    (_command: string, state: TerminalState) => {
-      current().state = state;
-    },
-    [current],
+    [current, terminalKey],
   );
 
   const submit = () => {
     const session = current();
-    const state = session.state ?? initialState();
+    // Graded by replaying the transcript, exactly as the server will.
+    const tooLong = session.commands.length > REPLAY_LIMITS.maxCommands;
+    const state = tooLong ? null : replayFoundations(scenario, selectedEnv, session.commands);
+    if (!state) {
+      setResult({ key: terminalKey, grade: { passed: false, met: [] } });
+      setVerification({ key: terminalKey, status: 'too-long' });
+      return;
+    }
     const g = gradeFoundations(state, scenario);
     setResult({ key: terminalKey, grade: g });
     if (!g.passed || !authSession?.access_token || !user) return;
@@ -238,6 +240,7 @@ function FoundationsExam() {
                 )}
                 {status === 'not-verified' && <p className="text-amber-300">{t.notVerified}</p>}
                 {status === 'unavailable' && <p className="text-amber-300">{t.unavailable}</p>}
+                {status === 'too-long' && <p className="text-amber-300">{t.tooLong}</p>}
               </div>
               <Link
                 to={backTo}
@@ -250,7 +253,6 @@ function FoundationsExam() {
           <section aria-label={t.terminalLabel} className="min-h-[420px] h-[60vh] lg:h-auto lg:min-h-[560px] flex flex-col">
             <TerminalEmulator
               key={terminalKey}
-              onCommand={handleCommand}
               onTyped={handleTyped}
               welcomeMessage={t.welcome(scenario.site)}
               className="flex-1 min-h-0"

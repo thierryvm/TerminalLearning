@@ -29,7 +29,7 @@ export function CareerPathDashboardCard() {
   const to = useLocalizePath();
   const path = followed && localizeCareerPath(followed, locale);
   const { isLessonCompleted, isModuleUnlocked } = useProgress();
-  const { passed } = usePassedExams();
+  const { passed, loading } = usePassedExams();
 
   if (!path) {
     return (
@@ -120,7 +120,7 @@ export function CareerPathDashboardCard() {
             </Link>
           </Button>
         )}
-        {!levelPassed('fondations') && (
+        {!loading && !levelPassed('fondations') && (
           <Button asChild variant={nextMod && nextLesson ? 'outline' : 'default'}>
             <Link to={examTo}>
               <ClipboardCheck aria-hidden="true" />

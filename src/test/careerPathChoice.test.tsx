@@ -25,7 +25,7 @@ vi.mock('../app/context/ProgressContext', () => ({
 // What career_exam_results (migration 045) returns for the signed-in learner.
 let passedExams = new Set<string>();
 vi.mock('../app/lib/examResults', () => ({
-  usePassedExams: () => ({ passed: passedExams, refresh: () => {} }),
+  usePassedExams: () => ({ passed: passedExams, loading: false, refresh: () => {} }),
 }));
 vi.mock('../app/components/NotFound', () => ({ NotFound: () => <p>introuvable</p> }));
 

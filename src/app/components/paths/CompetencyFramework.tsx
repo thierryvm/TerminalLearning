@@ -9,8 +9,12 @@ import { COMPETENCIES_COPY, foundationsIn, referentialIn } from '../../i18n/comp
 import { lessonTitle } from '../../i18n/curriculum';
 import { localizePath } from '../../i18n/paths';
 import type { Locale } from '../../i18n/locale';
+import { FOUNDATIONS_TASKS } from '../../data/exams/fondations';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
+
+/** Competencies a task of the level 1 exam checks (lire-une-commande is not one). */
+const EXAMINED = new Set(FOUNDATIONS_TASKS.map((task) => task.competency));
 
 const linkFocus =
   'rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--github-bg)]';
@@ -68,7 +72,7 @@ function CompetencyCard({ competency, locale }: { competency: Competency; locale
           );
         })}
         <li>
-          {competency.level === 'fondations' && !competency.availableWhen ? (
+          {EXAMINED.has(competency.id) ? (
             <Badge variant="pill-emerald" className="whitespace-normal text-left">
               <ClipboardCheck size={12} aria-hidden="true" />
               {t.examReady}

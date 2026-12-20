@@ -45,8 +45,8 @@ create policy "career_exam_results_select_own" on public.career_exam_results
   for select to authenticated
   using (user_id = (select auth.uid()));
 
-revoke all on public.career_exam_results from anon;
-revoke insert, update, delete on public.career_exam_results from authenticated;
+-- Supabase's default privileges grant ALL on new public tables: keep only SELECT.
+revoke all on public.career_exam_results from anon, authenticated;
 grant select on public.career_exam_results to authenticated;
 
 create or replace function public.record_exam_pass(

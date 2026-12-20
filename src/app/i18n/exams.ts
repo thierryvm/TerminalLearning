@@ -29,6 +29,7 @@ export interface ExamCopy {
   verified: string;
   notVerified: string;
   unavailable: string;
+  tooLong: string;
   alreadyPassed: string;
   backToPath: string;
   backToDashboard: string;
@@ -66,6 +67,7 @@ export const EXAM_COPY: Record<Locale, ExamCopy> = {
     notVerified:
       'Le serveur n’a pas retrouvé ce résultat en rejouant tes commandes (session trop longue, ou commandes tapées dans un autre terminal). Clique sur « Nouveau chantier » et refais l’épreuve d’une traite.',
     unavailable: 'Le serveur ne répond pas pour l’instant. Ta copie est bonne : rends-la à nouveau dans quelques minutes.',
+    tooLong: 'Ta session dépasse ce que le serveur rejoue (200 commandes, ou des fichiers trop gros). Clique sur « Nouveau chantier » et refais l’épreuve plus directement.',
     alreadyPassed: 'Tu as déjà validé ce niveau. Tu peux repasser l’épreuve pour t’entraîner.',
     backToPath: 'Retour à mon parcours',
     backToDashboard: 'Retour au tableau de bord',
@@ -101,6 +103,7 @@ export const EXAM_COPY: Record<Locale, ExamCopy> = {
     notVerified:
       'The server could not reproduce this result by replaying your commands (session too long, or commands typed in another terminal). Click “New site” and take the exam again in one go.',
     unavailable: 'The server is not answering right now. Your work is right: hand it in again in a few minutes.',
+    tooLong: 'Your session is more than the server replays (200 commands, or files too large). Click “New site” and take the exam again more directly.',
     alreadyPassed: 'You already validated this level. You can take the exam again to practise.',
     backToPath: 'Back to my path',
     backToDashboard: 'Back to the dashboard',

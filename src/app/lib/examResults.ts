@@ -8,7 +8,7 @@ import { useAuth } from '../context/AuthContext';
  */
 const NONE: ReadonlySet<string> = new Set();
 
-export function usePassedExams(): { passed: ReadonlySet<string>; refresh: () => void } {
+export function usePassedExams(): { passed: ReadonlySet<string>; loading: boolean; refresh: () => void } {
   const { user } = useAuth();
   const userId = user?.id ?? null;
   const [read, setRead] = useState<{ userId: string; exams: ReadonlySet<string> } | null>(null);
@@ -21,15 +21,19 @@ export function usePassedExams(): { passed: ReadonlySet<string>; refresh: () => 
     void (async () => {
       try {
         const { supabase } = await import('../../lib/supabase');
-        if (!supabase) return;
+        if (!supabase) {
+          if (!cancelled) setRead({ userId, exams: NONE });
+          return;
+        }
         const { data, error } = await supabase
           .from('career_exam_results')
           .select('exam_id')
           .eq('user_id', userId);
-        if (cancelled || error || !data) return;
-        setRead({ userId, exams: new Set(data.map((r) => r.exam_id)) });
+        if (cancelled) return;
+        setRead({ userId, exams: error || !data ? NONE : new Set(data.map((r) => r.exam_id)) });
       } catch {
         // No table yet (migration not applied) or offline: nothing passed.
+        if (!cancelled) setRead({ userId, exams: NONE });
       }
     })();
     return () => {
@@ -39,5 +43,7 @@ export function usePassedExams(): { passed: ReadonlySet<string>; refresh: () => 
 
   // Another account's (or no account's) results never show.
   const passed = read && read.userId === userId ? read.exams : NONE;
-  return { passed, refresh };
+  // Signed in and not read yet: say so, rather than show « not passed » for a moment.
+  const loading = !!userId && read?.userId !== userId;
+  return { passed, loading, refresh };
 }

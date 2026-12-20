@@ -30,6 +30,8 @@ export async function requestExamPass(
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
       body: JSON.stringify({ examId, attempt, env, commands }),
     });
+    // A refused body (400, 413) will be refused again: retrying is pointless.
+    if (res.status === 400 || res.status === 413) return 'not-verified';
     if (!res.ok) return 'unavailable';
     const body = (await res.json()) as { verified?: unknown };
     return body.verified === true ? 'verified' : 'not-verified';

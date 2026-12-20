@@ -2960,7 +2960,7 @@ function runSimple(state: TerminalState, trimmed: string, env: TerminalEnv): Com
       return { lines: [{ text: PS_PROFILE_DISPLAY, type: 'output' }], newState };
     }
     // `(Get-Content file).Count` — number of lines, the PowerShell `wc -l`.
-    const psCount = trimmed.match(/^\(\s*(?:get-content|gc|cat)\s+(.+?)\s*\)\.count$/i);
+    const psCount = trimmed.match(/^\(\s*(?:get-content|gc|cat)\s+([^|]+?)\s*\)\.count$/i);
     if (psCount) {
       const target = parseArgs(psCount[1], expansionVars(newState, env))
         .map((p) => (/^\$profile$/i.test(p) ? PS_PROFILE_PATH : p));
@@ -2968,14 +2968,16 @@ function runSimple(state: TerminalState, trimmed: string, env: TerminalEnv): Com
       const errors = out.filter((l) => l.type === 'error');
       return { lines: errors.length ? errors : [{ text: String(out.length), type: 'output' }], newState };
     }
-    // `(Select-String motif fichier).Count` — number of matching lines, the
-    // PowerShell `grep motif fichier | wc -l` (one MatchInfo per line).
-    const slsCount = trimmed.match(/^\(\s*((?:select-string|sls)\s+.+?)\s*\)\.count$/i);
-    if (slsCount) {
-      const out = processCommand(newState, slsCount[1], env).lines;
+    // `(Select-String motif fichier).Count`, `(… | Measure-Object).Count`,
+    // `(Get-Content fichier | Select-String motif).Count` — the number of
+    // objects the pipeline yields: one per matching line (PowerShell 7.7.1).
+    const pipeCount = trimmed.match(/^\(\s*((?:select-string|sls|get-content|gc|cat)\s+.+?)\s*\)\.count$/i);
+    if (pipeCount && /select-string|sls|\|/i.test(pipeCount[1])) {
+      const inner = pipeCount[1].replace(/\s*\|\s*(?:measure-object|measure)\s*$/i, '');
+      const out = processCommand(newState, inner, env).lines;
       const errors = out.filter((l) => l.type === 'error');
       return {
-        lines: errors.length ? errors : [{ text: String(out.filter((l) => l.text !== '').length), type: 'output' }],
+        lines: errors.length ? errors : [{ text: String(out.filter((l) => l.type === 'output').length), type: 'output' }],
         newState,
       };
     }
