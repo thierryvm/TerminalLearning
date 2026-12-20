@@ -862,6 +862,8 @@
   body {
     @apply bg-background text-foreground;
     overflow-x: hidden;
+    overflow-x: clip;
+    overscroll-behavior: none;
     /* max-width: 100vw added (THI-149 hot fix, Ankora PR #111 pattern) — */
     /* on Safari iOS WebKit, fixed-positioned drawer layout shifts during   */
     /* SSE streaming can transiently push the viewport > 100vw even with    */
@@ -900,10 +902,21 @@
   * These are in @layer base, so Tailwind utility classes (like text-sm, text-lg) automatically override them.
   */
 
+  /*
+   * The page stays put on a phone (Thierry, iPhone, 20/12/2026): iOS let the
+   * whole page be dragged left, right and past its top and bottom (elastic
+   * overscroll), showing a pale band behind it, although nothing overflows
+   * (0 px measured at 320 to 390 px). `overscroll-behavior: none` stops that
+   * bounce on the root scroller (Safari 16+). `overflow-x: clip` cuts any
+   * sideways overflow without making html or body a scroll container, so
+   * `position: sticky` keeps working; `hidden` stays as the fallback.
+   */
   html {
     font-size: var(--font-size);
     overflow-x: hidden;
+    overflow-x: clip;
     max-width: 100vw;
+    overscroll-behavior: none;
   }
 
   h1 {
