@@ -5,6 +5,18 @@
 
 ---
 
+## 🧭 20 December 2026 — The left column lights up too
+
+*Visual redesign of the app · sidebar and lesson theory*
+
+**The challenge:** in a lesson, the terminal already carried the colour of the chosen system, but the left column and the theory kept the old style. The screen looked like it came from two eras. Under the learner's name, "Sync…" could also stay on screen for good when the sync never answered.
+
+**The decision:** the sidebar takes the light of the home page: a halo of the system in the corner, a hairline of its colour on the edge, the open page lit, each module on a tile of its colour with a progress gauge, the lessons on a coloured rail, the system choice in a track. In the lesson, the title gets bigger, the callouts get a coloured bar, the examples look like a small terminal window, and the exercise card lights up with the system, then turns green once passed. On the sync side, after 10 seconds without an answer the status turns to error instead of waiting forever; a late success turns it green again.
+
+**The impact:** a test reproduces the silent sync (red before, green after). 4,192 tests green, no overflow at 390 px, before/after screenshots on desktop and mobile.
+
+---
+
 ## 📝 20 December 2026 — Teachers assess their students
 
 *Teaching space · phase 3 · migration 043*
