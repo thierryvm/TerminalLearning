@@ -153,16 +153,21 @@ function resolvePath(state: TerminalState, rawInput: string): string[] {
 
 function resolveSegments(state: TerminalState, input: string): string[] {
   if (!input || input === '~') return ['home', 'user'];
+  // `.` and `..` are resolved the same way whatever the start: `cd /home/user/..`
+  // and `cd ~/../user` work in bash, not only relative paths.
+  let base: string[];
+  let rest: string;
   if (input.startsWith('~/')) {
-    const rest = input.slice(2).split('/').filter(Boolean);
-    return ['home', 'user', ...rest];
+    base = ['home', 'user'];
+    rest = input.slice(2);
+  } else if (input.startsWith('/')) {
+    base = [];
+    rest = input;
+  } else {
+    base = [...state.cwd];
+    rest = input;
   }
-  if (input.startsWith('/')) {
-    return input.split('/').filter(Boolean);
-  }
-  // Relative path
-  const base = [...state.cwd];
-  for (const seg of input.split('/')) {
+  for (const seg of rest.split('/')) {
     if (!seg || seg === '.') continue;
     if (seg === '..') {
       if (base.length > 0) base.pop();
@@ -707,6 +712,12 @@ function cmdMkdir(state: TerminalState, args: string[]): { lines: OutputLine[]; 
 
   for (const p of paths) {
     const resolved = resolvePath(state, p);
+    // `/` (or `/..`) is the root, which always exists: without this the code
+    // below would create a folder named `undefined`.
+    if (resolved.length === 0) {
+      if (!makeParents) errors.push({ text: `mkdir: cannot create directory ‘${p}’: File exists`, type: 'error' });
+      continue;
+    }
     if (makeParents) {
       let cur: DirectoryNode = newRoot;
       for (const seg of resolved) {
@@ -753,6 +764,10 @@ function cmdTouch(state: TerminalState, args: string[]): { lines: OutputLine[]; 
 
   for (const p of args) {
     const resolved = resolvePath(state, p);
+    // The root exists already and belongs to root: GNU touch run by a user says so.
+    if (resolved.length === 0) {
+      return { lines: [{ text: `touch: setting times of '${p}': Permission denied`, type: 'error' }] };
+    }
     const parentPath = resolved.slice(0, -1);
     const name = resolved[resolved.length - 1];
     const parent = getNode(newRoot, parentPath) as DirectoryNode;
@@ -788,6 +803,8 @@ function cmdCat(state: TerminalState, args: string[]): OutputLine[] {
     } else if (node.type === 'directory') {
       lines.push({ text: `cat: ${p}: Is a directory`, type: 'error' });
     } else {
+      // An empty file prints nothing (splitting '' would give one blank line).
+      if (node.content === '') continue;
       node.content.split('\n').forEach((line) =>
         lines.push({ text: numbered ? `${String(++lineNo).padStart(6)}\t${line}` : line, type: 'output' }),
       );
@@ -1054,14 +1071,23 @@ function buildGrepRegex(
   }
 }
 
+/**
+ * True when grep's option is on: the letter inside a bundle of short options
+ * (`-in`) or its long name (`--ignore-case`). Testing the letter on every word
+ * made `--ignore-case` turn on `-n` and `-c`.
+ */
+function grepOption(flags: string[], letter: string, long: string): boolean {
+  return flags.some((f) => (/^-[^-]/.test(f) && f.slice(1).includes(letter)) || f === `--${long}`);
+}
+
 function cmdGrep(state: TerminalState, args: string[]): { lines: OutputLine[]; status?: number } {
   const flags = args.filter((a) => a.startsWith('-'));
   const rest = args.filter((a) => !a.startsWith('-'));
   if (rest.length < 2) return { lines: [{ text: 'grep: usage: grep [OPTIONS] PATTERN FILE', type: 'error' }], status: 2 };
 
   const [pattern, ...paths] = rest;
-  const showLineNumbers = flags.some((f) => f.includes('n'));
-  const ignoreCase = flags.some((f) => f.includes('i'));
+  const showLineNumbers = grepOption(flags, 'n', 'line-number');
+  const ignoreCase = grepOption(flags, 'i', 'ignore-case');
   const recursive = flags.some((f) => /^-[^-]*[rR]/.test(f) || f === '--recursive');
 
   const regexResult = buildGrepRegex(pattern, ignoreCase ? 'i' : '');
@@ -1089,10 +1115,10 @@ function cmdGrep(state: TerminalState, args: string[]): { lines: OutputLine[]; s
 
   // Like grep: the file name prefixes each match as soon as several files can match.
   const withName = recursive || paths.length > 1;
-  const invert = flags.some((f) => /^-[^-]*v/.test(f));
-  const count = flags.some((f) => /^-[^-]*c/.test(f));
-  const listMatching = flags.some((f) => /^-[^-]*l/.test(f));
-  const listOthers = flags.some((f) => /^-[^-]*L/.test(f));
+  const invert = grepOption(flags, 'v', 'invert-match');
+  const count = grepOption(flags, 'c', 'count');
+  const listMatching = grepOption(flags, 'l', 'files-with-matches');
+  const listOthers = grepOption(flags, 'L', 'files-without-match');
   const out: OutputLine[] = [];
   let selected = false;
   for (const { name, content } of targets) {
@@ -2081,14 +2107,14 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
 
     case 'grep': {
       const pattern = operands[0] ?? '';
-      const ignoreCase = flags.some((f) => f.includes('i'));
+      const ignoreCase = grepOption(flags, 'i', 'ignore-case');
       const regexResult = buildGrepRegex(pattern, ignoreCase ? 'i' : '');
       if (!regexResult.ok) return same([regexResult.error]);
-      const invert = flags.some((f) => f.includes('v'));
+      const invert = grepOption(flags, 'v', 'invert-match');
       const matches = input.map((line, i) => ({ line, i })).filter(({ line }) => regexResult.regex.test(line) !== invert);
       const status = matches.length ? 0 : 1;
-      if (flags.some((f) => f.includes('c'))) return { ...same(outLines([String(matches.length)])), status };
-      const numbered = flags.some((f) => f.includes('n'));
+      if (grepOption(flags, 'c', 'count')) return { ...same(outLines([String(matches.length)])), status };
+      const numbered = grepOption(flags, 'n', 'line-number');
       return { ...same(outLines(matches.map(({ line, i }) => (numbered ? `${i + 1}:${line}` : line)))), status };
     }
 
@@ -3286,6 +3312,8 @@ function runSimple(state: TerminalState, trimmed: string, env: TerminalEnv): Com
       };
 
     case 'ps': {
+      // In PowerShell 7, `ps` is an alias of Get-Process, not the Unix ps.
+      if (env === 'windows') return handleWindows('get-process', args, newState, env, winDeps) ?? { lines: [], newState };
       const long = args.includes('aux');
       return { lines: psRows(newState, long, ['ps', ...args].join(' ')).map((t) => ({ text: t, type: 'output' as const })), newState };
     }
