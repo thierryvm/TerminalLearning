@@ -310,7 +310,7 @@ describe('« Mes classes »: same page, other words', () => {
     expect(text).toContain('No classes yet');
     expect(text).toContain('Create my first class');
     await waitFor(() => expect(document.title).toBe('My classes — Terminal Learning'));
-    expect(document.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('noindex,nofollow');
+    expect(document.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('noindex, nofollow');
     cleanup();
     classes.loading = true;
     expect((await sameInBoth('classes')).text).toContain('Loading your classes…');

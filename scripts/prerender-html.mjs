@@ -26,6 +26,8 @@ export function withHead(html, { title, description, path, lang }) {
     swaps.push(
       [/<html lang="fr">/, '<html lang="en">'],
       [/(<meta property="og:locale" content=")[^"]*(")/, '$1en_US$2'],
+      [/(<meta name="language" content=")[^"]*(")/, '$1English$2'],
+      [/(<meta property="og:image:alt" content=")[^"]*(")/, '$1Terminal Learning — the app with its terminal emulator$2'],
     );
   }
   let out = html;

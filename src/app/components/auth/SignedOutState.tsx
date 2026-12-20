@@ -4,6 +4,7 @@
  * needed, a sign-in button and a way back into the app, never out of it to the
  * landing page (UX audit of 19/12/2026, "trois impasses de navigation").
  */
+import { useNoIndex } from '@/app/hooks/useNoIndex';
 import { LayoutDashboard, LogIn, UserRound } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router';
@@ -21,6 +22,7 @@ interface SignedOutStateProps {
 }
 
 export function SignedOutState({ onSignIn, reason }: SignedOutStateProps) {
+  useNoIndex();
   const locale = useLocale();
   const t = AUTH_COPY[locale].guard;
   return (
