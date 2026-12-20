@@ -1,8 +1,8 @@
 import type { CSSProperties } from 'react';
 import { Link, useParams } from 'react-router';
 import {
-  ArrowLeft, ArrowRight, BarChart3, BookOpen, Check, Code2, Compass, ExternalLink, GraduationCap, Hourglass,
-  LifeBuoy, Palette, Server, ShieldCheck, Terminal, Target, type LucideIcon,
+  ArrowLeft, ArrowRight, BarChart3, BookOpen, Check, Code2, Compass, ExternalLink, Flag, GraduationCap, Hourglass,
+  LifeBuoy, Palette, Scale, Server, ShieldCheck, Terminal, Target, type LucideIcon,
 } from 'lucide-react';
 import { curriculum } from '../../data/curriculum';
 import { findCareerPath, type CareerPath } from '../../data/careerPaths';
@@ -33,6 +33,7 @@ const PATH_ICONS: Record<string, LucideIcon> = {
   'admin-systeme-devops': Server,
   data: BarChart3,
   cybersecurite: ShieldCheck,
+  'hacking-ethique': Flag,
   'support-informatique': LifeBuoy,
   'creatifs-bureautique': Palette,
   'enseignants-etudiants': GraduationCap,
@@ -229,6 +230,25 @@ export function CareerPathContent({ path: source }: { path: CareerPath }) {
         </p>
         <FollowPathButton path={path} />
       </PathsHero>
+
+      {path.charter && (
+        <section aria-labelledby="charte-title" className="mb-14">
+          <div className="tl-card rounded-2xl p-5 border-l-2 border-l-amber-400/70">
+            <h2 id="charte-title" className="tl-display flex items-center gap-2 text-xl font-semibold mb-3">
+              <Scale size={18} className="text-amber-400 shrink-0" aria-hidden="true" />
+              {path.charter.title}
+            </h2>
+            <ul className="space-y-2 text-sm leading-relaxed text-[var(--github-text-primary)] max-w-3xl">
+              {path.charter.points.map((point) => (
+                <li key={point} className="flex items-start gap-2">
+                  <Check size={14} className="text-amber-400 shrink-0 mt-1" aria-hidden="true" />
+                  <span>{point}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
 
       <section aria-labelledby="etapes-title" className="mb-14">
         <h2 id="etapes-title" className="tl-display text-2xl font-semibold mb-1">

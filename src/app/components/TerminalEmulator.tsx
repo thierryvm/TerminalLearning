@@ -6,6 +6,8 @@ import { spliceAtSelection } from './terminalKeyInsert';
 import { TerminalKeyBar } from './TerminalKeyBar';
 import { segmentOutput, tableLabel } from './terminalLayout';
 import { TerminalColumns } from './TerminalColumns';
+import { TerminalLineText } from './TerminalLineText';
+import type { OutputPart } from '../data/commands/types';
 import { APP_COPY } from '@/app/i18n/app';
 import { useLocale } from '@/app/i18n/locale';
 
@@ -100,6 +102,8 @@ interface TerminalLine {
   type: 'prompt' | 'output' | 'error' | 'success' | 'info' | 'removed';
   text: string;
   prompt?: string;
+  /** Coloured pieces of `text` (folders in `ls`), as the engine printed them. */
+  parts?: OutputPart[];
 }
 
 /** What a command printed, and the state it ran in: an exercise step reads both. */
@@ -258,6 +262,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
           id: nextId(),
           type: l.type === 'error' || l.type === 'success' || l.type === 'removed' ? l.type : 'output' as const,
           text: shown(l.text),
+          parts: l.parts,
         })));
         setTermState(result.newState);
         setInput('');
@@ -273,6 +278,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
           id: nextId(),
           type: l.type === 'error' || l.type === 'success' || l.type === 'removed' ? l.type : 'output' as const,
           text: shown(l.text),
+          parts: l.parts,
         })),
         ...feedback.map((l: OutputLine) => ({ id: nextId(), type: l.type, text: l.text })),
       ];
@@ -413,7 +419,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
             // Columns stay aligned: no wrapping, the block scrolls sideways when narrow.
             <TerminalColumns key={`columns-${segment.id}`} label={tableLabel(segment.lines[0].text)}>
               {segment.lines.map((line) => (
-                <div key={line.id} className={`leading-5 min-h-5 whitespace-pre ${LINE_COLOR[line.type]}`}>{line.text}</div>
+                <div key={line.id} className={`leading-5 min-h-5 whitespace-pre ${LINE_COLOR[line.type]}`}><TerminalLineText text={line.text} parts={line.parts} environment={environment} /></div>
               ))}
             </TerminalColumns>
           ) : segment.line.type === 'prompt' ? (
@@ -425,7 +431,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
             </div>
           ) : (
             // min-h keeps a blank line visible: an empty div would collapse to nothing.
-            <div key={segment.line.id} className={`leading-5 min-h-5 ${OUTPUT_TEXT} ${LINE_COLOR[segment.line.type]}`}>{segment.line.text}</div>
+            <div key={segment.line.id} className={`leading-5 min-h-5 ${OUTPUT_TEXT} ${LINE_COLOR[segment.line.type]}`}><TerminalLineText text={segment.line.text} parts={segment.line.parts} environment={environment} /></div>
           ),
         )}
 

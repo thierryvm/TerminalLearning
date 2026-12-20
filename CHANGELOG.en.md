@@ -5,6 +5,30 @@
 
 ---
 
+## 🏴 20 December 2026 — An Ethical hacking path
+
+*Career paths · 8th path · no migration*
+
+**The challenge:** learners wanted to learn security by attacking, as on challenge platforms (CTF). The Cybersecurity path stayed defensive, and the rule of 1 October forbids simulating attack tools.
+
+**The decision:** an 8th path, "Ethical hacking (penetration testing)", in the spirit of "attack to defend better". The charter comes before the first command: written authorisation, scope, and the Belgian framework of the NIS2 law (report within 24 hours, then 72 hours). It builds on 8 existing modules (16 lessons to know) and a framework of 9 competencies, including those waiting for the future Offensive security module. Attack tools stay on legal labs (Root-Me, TryHackMe, PortSwigger). The exams will follow, with a principle we have seen nowhere else: a flag only counts if the flaw is fixed too.
+
+**The impact:** 8 path pages instead of 7, in French and English, prerendered. 4,341 tests green.
+
+---
+
+## 🧭 20 December 2026 — Help that unlocks during the exam
+
+*Career paths · level 1 Foundations*
+
+**The challenge:** on its first run, the exam stopped its first tester: consignes.txt sat one subfolder deeper than expected, and the livraison folder did not exist yet. An exam with no help at all mostly teaches frustration.
+
+**The decision:** help unlocks in steps, after a missed attempt or a few minutes: first the lessons to review (opened in a new tab, the terminal keeps its state), then a nudge the learner opens on purpose. The nudge explains the idea, never the command. A pass with help is still replayed and recorded by the server.
+
+**The impact:** a test refuses any nudge that contains a command of the model answer, on all three systems. 4,336 tests green.
+
+---
+
 ## 🧭 20 December 2026 — The level 1 exam of the paths
 
 *Career paths · level 1 Foundations · migration 045*

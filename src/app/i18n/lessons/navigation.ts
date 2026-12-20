@@ -120,10 +120,10 @@ export const NAVIGATION_EN: ModuleBody = {
         },
         {
           content:
-            'On most systems, `ls` colours directories blue and executable files green to tell them apart at a glance.',
+            'On most systems, `ls` colours directories blue and executable files green to tell them apart at a glance. This terminal does the same: a name in bold blue is a folder. Without colours, `ls -F` adds a `/` after each folder.',
           contentByEnv: {
             windows:
-              'PowerShell displays a table: the mode (`d` for a folder, `a` for a file), the modification date, the size in bytes (`Length`) and the name. Folders come first. `ls` and `dir` are aliases of `Get-ChildItem`: they display the same table.',
+              'PowerShell displays a table: the mode (`d` for a folder, `a` for a file), the modification date, the size in bytes (`Length`) and the name. Folders come first, their name on a blue background. `ls` and `dir` are aliases of `Get-ChildItem`: they display the same table.',
           },
         },
       ],

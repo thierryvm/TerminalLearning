@@ -235,8 +235,8 @@ export const FOUNDATIONS_TASKS: readonly ExamTask[] = [
     id: 'livraison',
     competency: 'gerer-ses-fichiers',
     text: {
-      fr: (s) => `Dans ~/${s.site}, crée un dossier livraison. Tout ce que tu livres va dedans.`,
-      en: (s) => `In ~/${s.site}, create a folder named livraison. Everything you deliver goes in it.`,
+      fr: (s) => `Dans ~/${s.site}, crée le dossier livraison (il n’existe pas encore). Tout ce que tu livres va dedans.`,
+      en: (s) => `In ~/${s.site}, create the folder livraison (it does not exist yet). Everything you deliver goes in it.`,
     },
     check: (st, s) => dirAt(st.root, site(s, 'livraison')) !== null,
   },

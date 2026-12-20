@@ -37,6 +37,8 @@ export interface CareerPath {
   /** La mission métier prévue, sur des données fictives. */
   mission: { title: string; pitch: string };
   next: ExternalResource[];
+  /** Règles à connaître avant la première commande (cadre légal du hacking éthique). */
+  charter?: { title: string; points: string[] };
 }
 
 const BANDIT: ExternalResource = {
@@ -167,6 +169,59 @@ export const CAREER_PATHS: readonly CareerPath[] = [
         note: 'Des défis de l’université Carnegie Mellon, pensés pour les élèves.',
       },
     ],
+  },
+  {
+    slug: 'hacking-ethique',
+    title: 'Hacking éthique (test d’intrusion)',
+    audience: 'Tu veux apprendre à attaquer un système pour mieux le défendre.',
+    intro:
+      'Un testeur d’intrusion entre dans un système avec l’accord écrit de son propriétaire, trouve les failles avant les pirates, puis explique comment les fermer. Tout se joue dans le terminal : fouiller, trouver ce qui est caché, repérer un droit trop large ou un secret oublié. Ici, tout se passe sur des serveurs fictifs, et chaque faille trouvée doit aussi être réparée.',
+    steps: [
+      { moduleId: 'navigation', lessons: ['ls-la', 'cd'], why: 'Voir les fichiers cachés, premier réflexe de toute reconnaissance.' },
+      { moduleId: 'lecture', lessons: ['cat', 'grep'], why: 'Fouiller fichiers et journaux à la recherche d’un indice.' },
+      { moduleId: 'permissions', lessons: ['comprendre-permissions', 'security-permissions', 'sudo'], why: 'Un droit trop large est la porte d’entrée classique, et sudo la clé du coffre.' },
+      { moduleId: 'processus', lessons: ['ps'], why: 'Voir ce qui tourne, et sous quel compte.' },
+      { moduleId: 'redirection', lessons: ['pipes', 'redirection-sortie'], why: 'Trier un gros volume de données et garder ton butin dans un fichier.' },
+      { moduleId: 'variables', lessons: ['dotenv', 'cron'], why: 'Les secrets laissés dans un fichier .env et les tâches planifiées mal protégées.' },
+      { moduleId: 'reseau', lessons: ['ssh', 'curl'], why: 'Comprendre les clés SSH et interroger un serveur web.' },
+      { moduleId: 'git', lessons: ['git-status-log', 'git-diff-gitignore'], why: 'Retrouver un mot de passe oublié dans l’historique d’un dépôt.' },
+    ],
+    upcoming: [
+      'Module Sécurité offensive : 8 leçons, de la charte au rapport',
+      'Épreuve Reconnaissance : 8 drapeaux à capturer, puis 3 failles à réparer',
+      'Épreuve Élévation et rapport, puis certificat',
+    ],
+    mission: {
+      title: 'Le serveur de la PME',
+      pitch: 'Avec l’autorisation écrite du client, capturer les drapeaux de son serveur, réparer chaque faille, puis rédiger le rapport.',
+    },
+    next: [
+      BANDIT,
+      {
+        label: 'Root-Me',
+        url: 'https://www.root-me.org/',
+        note: 'Des centaines de défis classés par thème, en français et gratuits.',
+      },
+      {
+        label: 'TryHackMe',
+        url: 'https://tryhackme.com/',
+        note: 'Des salles guidées et des parcours vers le métier, avec de vraies machines à attaquer.',
+      },
+      {
+        label: 'PortSwigger Web Security Academy',
+        url: 'https://portswigger.net/web-security',
+        note: 'La référence gratuite pour les failles des sites web, avec des labos.',
+      },
+    ],
+    charter: {
+      title: 'La charte, avant la première commande',
+      points: [
+        'Entrer dans un système sans l’autorisation de son propriétaire est un délit, en Belgique comme en France, même « pour voir ».',
+        'Un test se fait toujours avec une autorisation écrite et dans le périmètre convenu, ni plus ni moins.',
+        'En Belgique, la loi du 26 avril 2024 (NIS2, en vigueur depuis le 18 octobre 2024) protège celui qui découvre une faille de bonne foi, à des conditions strictes : rester proportionné, la signaler à l’organisation et au Centre pour la Cybersécurité Belgique dans les 24 heures, puis en détail dans les 72 heures, et ne jamais la publier. Certains systèmes (police, renseignement, justice) exigent un accord avant tout test.',
+        'Ici, tout se passe sur des serveurs fictifs, dans le simulateur. Pour t’exercer sur de vraies machines, utilise les plateformes prévues pour ça (voir « Et ensuite »).',
+      ],
+    },
   },
   {
     slug: 'support-informatique',
