@@ -72,6 +72,13 @@
   </url>
 
   <url>
+    <loc>https://terminallearning.dev/en/changelog</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+
+  <url>
     <loc>https://terminallearning.dev/story</loc>
     <lastmod>2026-12-15</lastmod>
     <changefreq>weekly</changefreq>

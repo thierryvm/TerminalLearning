@@ -15,6 +15,7 @@ const ENGLISH_READY: readonly RegExp[] = [
   /^\/et-apres$/,
   /^\/privacy$/,
   /^\/story$/,
+  /^\/changelog$/,
   // The application: the dashboard, the lessons and the command reference.
   // Its other pages follow.
   /^\/app$/,
