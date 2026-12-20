@@ -131,6 +131,14 @@ export const COMMAND_EXAMPLES: Record<string, CommandExample[]> = {
     { command: 'Copy-Item documents\\notes.txt copie.txt; Add-Content copie.txt "4. Relire"; Compare-Object (Get-Content documents\\notes.txt) (Get-Content copie.txt)', explanation: 'PowerShell compare deux listes de lignes : => marque une ligne présente seulement dans la seconde (DifferenceObject), <= une ligne seulement dans la première. Sans Get-Content, Compare-Object comparerait les noms des fichiers.', environments: WIN },
     { command: "Get-Content documents\\notes.txt | Where-Object { $_ -match 'commandes' }", explanation: 'Where-Object garde les lignes qui remplissent la condition : $_ est la ligne en cours, -match teste une expression régulière (comme grep).', environments: WIN },
   ],
+  base64: [
+    { command: 'echo bonjour | base64', explanation: 'Encode le texte reçu par le pipe. Le résultat se décode aussi facilement : ce n’est pas une protection.', environments: UNIX },
+    { command: 'echo Ym9uam91cgo= | base64 -d', explanation: '-d décode : on retrouve le texte d’origine. Un mot de passe « caché » en base64 se lit en une commande.', environments: UNIX },
+  ],
+  sha256sum: [
+    { command: 'sha256sum documents/notes.txt', explanation: 'Affiche l’empreinte du fichier puis son nom. Un seul caractère modifié donne une empreinte complètement différente.', environments: LINUX },
+    { command: 'echo bonjour | sha256sum', explanation: 'Calcule l’empreinte de ce que reçoit le pipe ; le tiret à la fin désigne l’entrée standard.', environments: LINUX },
+  ],
   wc: [
     { command: 'wc documents/notes.txt', explanation: 'Compte les lignes, les mots et les octets du fichier, dans cet ordre.', environments: UNIX },
     { command: 'wc -l documents/notes.txt', explanation: '-l ne compte que les lignes.', environments: UNIX },

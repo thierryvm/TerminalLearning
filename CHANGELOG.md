@@ -5,6 +5,18 @@
 
 ---
 
+## 🔐 20 décembre 2026 — base64 et sha256sum dans le simulateur
+
+*Référence · 84 commandes · parcours Hacking éthique*
+
+**Le défi :** le parcours Hacking éthique doit apprendre qu'un mot de passe « caché » en base64 se lit en une commande, et qu'une empreinte prouve qu'un fichier n'a pas changé. Le simulateur ne connaissait ni `base64` ni `sha256sum`.
+
+**La décision :** les deux commandes rejoignent le moteur, calées sur GNU coreutils 9.4 dans un vrai bash : encodage avec le saut de ligne final comme sur un disque, `-d` qui décode ce qu'il peut puis signale `invalid input`, `-w` pour la largeur des lignes, et les mêmes messages d'erreur. `sha256sum` réutilise le calcul SHA-256 déjà présent pour les empreintes de clés SSH. Sous PowerShell, elles n'existent pas, comme en vrai ; la Référence donne `Get-FileHash` et `shasum -a 256` pour macOS.
+
+**L'impact :** la Référence passe de 82 à 84 commandes, en français et en anglais. 8 nouveaux tests dont les attendus viennent du vrai bash ; 4 358 tests verts.
+
+---
+
 ## 🏴 20 décembre 2026 — Un parcours Hacking éthique
 
 *Parcours métier · 8e parcours · sans migration*
