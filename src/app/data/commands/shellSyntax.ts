@@ -49,6 +49,8 @@ function tokenize(line: string, env: TerminalEnv): { tokens: Token[] } | { error
   const escape = env === 'windows' ? '`' : '\\';
   let word = '';
   let quote = '';
+  // PowerShell: `(… | …).Count` is one expression; its pipe does not split the line.
+  let depth = 0;
   const flush = () => {
     if (word) tokens.push({ t: 'word', raw: word });
     word = '';
@@ -73,6 +75,14 @@ function tokenize(line: string, env: TerminalEnv): { tokens: Token[] } | { error
       quote = ch;
       word += ch;
       continue;
+    }
+    if (env === 'windows') {
+      if (ch === '(') depth++;
+      else if (ch === ')' && depth > 0) depth--;
+      else if (depth > 0 && OPERATOR_CHARS.has(ch)) {
+        word += ch;
+        continue;
+      }
     }
     // An escaped operator is a literal character (`find … -exec rm {} \;`).
     if (ch === escape && next !== undefined && (OPERATOR_CHARS.has(next) || next === '"' || next === "'")) {

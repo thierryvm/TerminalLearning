@@ -5,6 +5,18 @@
 
 ---
 
+## 🧭 20 December 2026 — The level 1 exam of the paths
+
+*Career paths · level 1 Foundations · migration 045*
+
+**The challenge:** a learner had seen the 21 lessons of their Developer path, but its three levels still read “in preparation”: nothing to click, and no way to prove what they could do. The module lessons were not to validate the path (decision of 19 December).
+
+**The decision:** one exam per level, starting with Foundations, shared by every path. A work site is drawn at random for each learner and each attempt: folder names, files, number of errors in the log, version. Seven tasks without hints (find a file, copy, move, delete without breaking anything, count with a pipe, save an extract, read an environment variable), in any order. The page marks the work, then the server replays the commands on the same site and records the pass in its own table, `career_exam_results`, kept apart from lesson progress: an answer copied from someone else does not pass. The dashboard gets real buttons, “Continue my path” and “Take the level 1 exam”. `(Select-String motif fichier).Count` joins the PowerShell simulator.
+
+**The impact:** the same model answer was run in a real bash and in PowerShell 7.7.1 on three sites: the deliverables obtained are the ones the marking expects. 4,329 tests green, including those that refuse work coming from another account or another attempt.
+
+---
+
 ## 🎓 20 December 2026 — A certificate of your verified lessons
 
 *Teaching space · phase 3 · migration 044*

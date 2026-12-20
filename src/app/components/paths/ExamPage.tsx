@@ -1,0 +1,268 @@
+/**
+ * /app/epreuve/:examId — the épreuve that validates a level of the career
+ * paths (decision @thierry, 19-20/12/2026). Today: niveau 1 « Fondations »,
+ * common to every path.
+ *
+ * The scenario is drawn from the learner's id and an attempt number kept on
+ * this device; « Nouveau chantier » draws the next one. The page grades the
+ * final terminal state to tell the learner where they stand, but the level is
+ * validated only when the server replays the same commands on the same
+ * scenario and records the pass (api/verify-lesson.ts, migration 045).
+ */
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { Helmet } from 'react-helmet-async';
+import { Link, useLocation, useNavigate, useParams } from 'react-router';
+import { CheckCircle2, Circle, ClipboardCheck, RotateCcw, Trophy } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
+import { useEnvironment } from '../../context/EnvironmentContext';
+import { createInitialState } from '../../data/terminalEngine';
+import {
+  FOUNDATIONS_EXAM_ID,
+  FOUNDATIONS_TASKS,
+  drawFoundations,
+  examSeed,
+  foundationsState,
+  gradeFoundations,
+  type ExamGrade,
+} from '../../data/exams/fondations';
+import { useCareerPath } from '../../lib/careerPathChoice';
+import { usePassedExams } from '../../lib/examResults';
+import { requestExamPass, type ExamPassOutcome } from '@/lib/verify/requestExamPass';
+import { replayFoundations } from '@/lib/verify/replayExam';
+import { REPLAY_LIMITS } from '@/lib/verify/replayExercise';
+import { setReturnTo } from '@/lib/auth/returnToStorage';
+import { rememberReturnLanguage } from '@/app/i18n/returnLanguage';
+import { EXAM_COPY } from '@/app/i18n/exams';
+import { useLocale } from '@/app/i18n/locale';
+import { frenchPath, localizePath } from '@/app/i18n/paths';
+import { useAppLanguage } from '@/app/i18n/useAppLanguage';
+import { TerminalEmulator } from '../TerminalEmulator';
+import { NotFound } from '../NotFound';
+import { Button } from '../ui/button';
+import { Card } from '../ui/card';
+
+const ATTEMPT_KEY = 'tl-exam-attempt';
+
+function readAttempt(owner: string): number {
+  try {
+    const raw = window.localStorage.getItem(`${ATTEMPT_KEY}:${FOUNDATIONS_EXAM_ID}:${owner}`);
+    const n = raw ? Number.parseInt(raw, 10) : 0;
+    return Number.isInteger(n) && n >= 0 && n <= 9999 ? n : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function writeAttempt(owner: string, n: number): void {
+  try {
+    window.localStorage.setItem(`${ATTEMPT_KEY}:${FOUNDATIONS_EXAM_ID}:${owner}`, String(n));
+  } catch {
+    // Private browsing: the attempt lives in memory only.
+  }
+}
+
+type Verification = 'idle' | 'checking' | 'too-long' | ExamPassOutcome;
+
+export function ExamPage() {
+  const { examId } = useParams();
+  if (examId !== FOUNDATIONS_EXAM_ID) return <NotFound />;
+  return <FoundationsExam />;
+}
+
+function FoundationsExam() {
+  const locale = useLocale();
+  const t = EXAM_COPY[locale];
+  const { output } = useAppLanguage();
+  const { user, session: authSession } = useAuth();
+  const { selectedEnv } = useEnvironment();
+  const followed = useCareerPath();
+  const { passed, refresh } = usePassedExams();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const owner = user?.id ?? 'guest';
+
+  const [attempt, setAttempt] = useState(() => readAttempt(owner));
+  const [attemptOwner, setAttemptOwner] = useState(owner);
+  if (attemptOwner !== owner) {
+    // Signed in or out on this page: the other person's attempt counter.
+    setAttemptOwner(owner);
+    setAttempt(readAttempt(owner));
+  }
+  const scenario = useMemo(() => drawFoundations(examSeed(owner, attempt)), [owner, attempt]);
+  const terminalKey = `${owner}-${attempt}-${selectedEnv}`;
+
+  // The commands of THIS terminal session, and its latest state.
+  const transcript = useRef<{ key: string; commands: string[] }>({ key: terminalKey, commands: [] });
+  // A new terminal (new site, environment or account) starts a new transcript.
+  const current = useCallback(() => {
+    if (transcript.current.key !== terminalKey) transcript.current = { key: terminalKey, commands: [] };
+    return transcript.current;
+  }, [terminalKey]);
+
+  const [result, setResult] = useState<{ key: string; grade: ExamGrade } | null>(null);
+  const [verification, setVerification] = useState<{ key: string; status: Verification }>({ key: terminalKey, status: 'idle' });
+  const grade = result?.key === terminalKey ? result.grade : null;
+  const status = verification.key === terminalKey ? verification.status : 'idle';
+
+  const initialState = useCallback(() => foundationsState(createInitialState(), scenario), [scenario]);
+  const handleTyped = useCallback(
+    (command: string) => {
+      current().commands.push(command);
+      // A grade or a server answer describes the work handed in, not what follows.
+      setResult(null);
+      setVerification((v) => (v.status === 'checking' ? v : { key: terminalKey, status: 'idle' }));
+    },
+    [current, terminalKey],
+  );
+
+  const submit = () => {
+    const session = current();
+    // Graded by replaying the transcript, exactly as the server will.
+    const tooLong = session.commands.length > REPLAY_LIMITS.maxCommands;
+    const state = tooLong ? null : replayFoundations(scenario, selectedEnv, session.commands);
+    if (!state) {
+      setResult({ key: terminalKey, grade: { passed: false, met: [] } });
+      setVerification({ key: terminalKey, status: 'too-long' });
+      return;
+    }
+    const g = gradeFoundations(state, scenario);
+    setResult({ key: terminalKey, grade: g });
+    if (!g.passed || !authSession?.access_token || !user) return;
+    const key = terminalKey;
+    setVerification({ key, status: 'checking' });
+    void requestExamPass(authSession.access_token, {
+      examId: FOUNDATIONS_EXAM_ID,
+      attempt,
+      env: selectedEnv,
+      commands: [...session.commands],
+    }).then((outcome) => {
+      setVerification((v) => (v.key === key ? { key, status: outcome } : v));
+      if (outcome === 'verified') refresh();
+    });
+  };
+
+  const newSite = () => {
+    const next = (attempt + 1) % 10000;
+    writeAttempt(owner, next);
+    setAttempt(next);
+  };
+
+  const signIn = () => {
+    setReturnTo(frenchPath(location.pathname));
+    rememberReturnLanguage(locale);
+    navigate(`${localizePath('/', locale)}?login=open`);
+  };
+
+  const backTo = followed ? localizePath(`/parcours/${followed.slug}`, locale) : localizePath('/app', locale);
+  const alreadyPassed = passed.has(FOUNDATIONS_EXAM_ID);
+
+  return (
+    <div className="min-h-full bg-[var(--github-bg)] text-[var(--github-text-primary)]">
+      <Helmet>
+        <title>{`${t.seoTitle} · Terminal Learning`}</title>
+        <meta name="robots" content="noindex" />
+      </Helmet>
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        <p className="text-xs font-mono uppercase tracking-wider text-emerald-400 mb-1">{t.kicker}</p>
+        <h1 className="text-2xl sm:text-3xl font-semibold mb-3">{t.title}</h1>
+        <p className="text-sm text-[var(--github-text-secondary)] max-w-3xl mb-4">{t.intro}</p>
+        <ul className="text-sm text-[var(--github-text-secondary)] max-w-3xl mb-4 space-y-1.5 list-disc pl-5">
+          {t.rules.map((rule) => (
+            <li key={rule}>{rule}</li>
+          ))}
+        </ul>
+        {alreadyPassed && (
+          <p className="flex items-center gap-2 text-sm text-emerald-400 mb-4">
+            <Trophy size={16} aria-hidden="true" />
+            {t.alreadyPassed}
+          </p>
+        )}
+        {!user && (
+          <Card variant="tl-surface" className="p-3 mb-4 flex flex-col sm:flex-row sm:items-center gap-3 border-amber-500/40">
+            <p className="text-sm flex-1">{t.guest}</p>
+            <Button type="button" variant="emerald-nav" onClick={signIn} className="shrink-0">
+              {t.signIn}
+            </Button>
+          </Card>
+        )}
+
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+          <section aria-labelledby="exam-tasks">
+            <Card variant="tl-surface" className="p-4">
+              <h2 id="exam-tasks" className="flex items-center gap-2 font-medium mb-3">
+                <ClipboardCheck size={16} className="text-emerald-400" aria-hidden="true" />
+                {t.tasksTitle}
+              </h2>
+              <ol className="space-y-2.5">
+                {FOUNDATIONS_TASKS.map((task, i) => {
+                  const met = grade?.met.includes(task.id);
+                  return (
+                    <li key={task.id} className="flex gap-2 text-sm">
+                      {grade ? (
+                        met ? (
+                          <CheckCircle2 size={16} className="shrink-0 mt-0.5 text-emerald-400" aria-hidden="true" />
+                        ) : (
+                          <Circle size={16} className="shrink-0 mt-0.5 text-amber-400" aria-hidden="true" />
+                        )
+                      ) : (
+                        <span className="shrink-0 w-4 text-right font-mono text-xs mt-0.5 text-[var(--github-text-secondary)]">{i + 1}.</span>
+                      )}
+                      <span className="min-w-0 break-words">
+                        {task.text[locale](scenario)}
+                        {grade && <span className="sr-only">{` (${met ? t.taskMet : t.taskMissed})`}</span>}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ol>
+              <div className="flex flex-wrap gap-2 mt-4">
+                <Button type="button" variant="emerald-nav" onClick={submit} disabled={status === 'checking'}>
+                  {t.submit}
+                </Button>
+                <Button type="button" variant="ghost-gh" onClick={newSite} aria-label={t.newSiteAria} className="gap-1.5">
+                  <RotateCcw className="size-3.5" aria-hidden="true" />
+                  {t.newSite}
+                </Button>
+              </div>
+              <div aria-live="polite" className="mt-3 text-sm space-y-1">
+                {grade && (
+                  <p className={grade.passed ? 'text-emerald-400' : 'text-amber-300'}>
+                    {t.score(grade.met.length, FOUNDATIONS_TASKS.length)}. {grade.passed ? t.passedLocal : t.failed}
+                  </p>
+                )}
+                {grade?.passed && !user && <p className="text-[var(--github-text-secondary)]">{t.guest}</p>}
+                {status === 'checking' && <p className="text-[var(--github-text-secondary)]">{t.checking}</p>}
+                {status === 'verified' && (
+                  <p className="flex items-start gap-2 text-emerald-400 font-medium">
+                    <Trophy size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
+                    <span>{t.verified}</span>
+                  </p>
+                )}
+                {status === 'not-verified' && <p className="text-amber-300">{t.notVerified}</p>}
+                {status === 'unavailable' && <p className="text-amber-300">{t.unavailable}</p>}
+                {status === 'too-long' && <p className="text-amber-300">{t.tooLong}</p>}
+              </div>
+              <Link
+                to={backTo}
+                className="inline-flex items-center min-h-11 mt-2 text-sm text-emerald-400 hover:text-emerald-300 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+              >
+                {followed ? t.backToPath : t.backToDashboard}
+              </Link>
+            </Card>
+          </section>
+          <section aria-label={t.terminalLabel} className="min-h-[420px] h-[60vh] lg:h-auto lg:min-h-[560px] flex flex-col">
+            <TerminalEmulator
+              key={terminalKey}
+              onTyped={handleTyped}
+              welcomeMessage={t.welcome(scenario.site)}
+              className="flex-1 min-h-0"
+              environment={selectedEnv}
+              initialState={initialState}
+              localize={output}
+            />
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+}

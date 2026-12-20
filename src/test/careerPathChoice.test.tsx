@@ -22,6 +22,11 @@ vi.mock('../app/context/ProgressContext', () => ({
     isModuleUnlocked: (m: string) => unlocked.has(m),
   }),
 }));
+// What career_exam_results (migration 045) returns for the signed-in learner.
+let passedExams = new Set<string>();
+vi.mock('../app/lib/examResults', () => ({
+  usePassedExams: () => ({ passed: passedExams, loading: false, refresh: () => {} }),
+}));
 vi.mock('../app/components/NotFound', () => ({ NotFound: () => <p>introuvable</p> }));
 
 const admin = findCareerPath('admin-systeme-devops')!;
@@ -31,6 +36,7 @@ beforeEach(() => {
   act(() => setCareerPath(null));
   done = new Set();
   unlocked = new Set(['navigation']);
+  passedExams = new Set();
   vi.restoreAllMocks();
 });
 
@@ -135,9 +141,22 @@ describe('on the dashboard and the path page', () => {
     expect(screen.getByText(`Leçons à connaître : 0/${total} vues dans les modules`)).toBeInTheDocument();
     expect(screen.getByText('Niveaux du parcours validés : 0/3')).toBeInTheDocument();
     const first = keyLessons(data)[0];
-    const link = screen.getByRole('link', { name: /Prochaine leçon à connaître/ });
-    expect(link.getAttribute('href')).toBe(`/app/learn/${first.moduleId}/${first.lessonId}`);
-    expect(link).not.toHaveTextContent('en aperçu');
+    // A real button to start (Thierry, 20/12/2026: a newcomer did not know where to click).
+    const go = screen.getByRole('link', { name: /Continuer mon parcours/ });
+    expect(go.getAttribute('href')).toBe(`/app/learn/${first.moduleId}/${first.lessonId}`);
+    expect(screen.getByText(/Prochaine leçon à connaître/)).not.toHaveTextContent('en aperçu');
+    expect(screen.getByRole('link', { name: /Passer l’épreuve du niveau 1/ }).getAttribute('href')).toBe('/app/epreuve/fondations');
+  });
+
+  it('shows level 1 validated only once the server recorded the exam', () => {
+    act(() => setCareerPath('data'));
+    renderAt('/', <CareerPathDashboardCard />);
+    expect(screen.getByText('épreuve disponible')).toBeInTheDocument();
+    passedExams = new Set(['fondations']);
+    act(() => setCareerPath('developpeur'));
+    expect(screen.getByText('Niveaux du parcours validés : 1/3')).toBeInTheDocument();
+    expect(screen.getByText('validé par l’épreuve')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Passer l’épreuve/ })).toBeNull();
   });
 
   it('never validates a level from the module lessons (Thierry, 19/12/2026)', () => {
@@ -151,6 +170,8 @@ describe('on the dashboard and the path page', () => {
     expect(levels.querySelectorAll('li')).toHaveLength(3);
     expect(levels).toHaveTextContent('Fondations');
     expect(screen.getByText(/Les leçons des modules ne le valident pas/)).toBeInTheDocument();
+    // Nothing left to read: the exam is the way forward.
+    expect(screen.getByRole('link', { name: /Passer l’épreuve du niveau 1/ })).toBeInTheDocument();
   });
 
   it('marks the followed path in the list of paths', () => {

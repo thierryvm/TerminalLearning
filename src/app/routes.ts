@@ -62,6 +62,9 @@ const CommandPage = lazyWithRetry(() =>
 const CareerPathIndex = lazyWithRetry(() =>
   import('./components/paths/CareerPathPage').then(({ CareerPathIndex }) => ({ default: CareerPathIndex }))
 );
+const ExamPage = lazyWithRetry(() =>
+  import('./components/paths/ExamPage').then((m) => ({ default: m.ExamPage }))
+);
 const CareerPathPage = lazyWithRetry(() =>
   import('./components/paths/CareerPathPage').then(({ CareerPathPage }) => ({ default: CareerPathPage }))
 );
@@ -124,6 +127,7 @@ export const router = createBrowserRouter([
             children: [
               { index: true, Component: Dashboard },
               { path: 'learn/:moduleId/:lessonId', Component: LessonPage },
+              { path: 'epreuve/:examId', Component: ExamPage },
               { path: 'reference', Component: CommandReference },
               { path: 'reference/:commandSlug', Component: CommandPage },
               { path: 'settings', Component: AiSettings },
@@ -148,6 +152,7 @@ export const router = createBrowserRouter([
         children: [
           { index: true, Component: Dashboard },
           { path: 'learn/:moduleId/:lessonId', Component: LessonPage },
+          { path: 'epreuve/:examId', Component: ExamPage },
           { path: 'reference', Component: CommandReference },
           { path: 'reference/:commandSlug', Component: CommandPage },
           { path: 'settings', Component: AiSettings },

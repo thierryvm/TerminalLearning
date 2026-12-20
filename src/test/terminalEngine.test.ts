@@ -3091,6 +3091,21 @@ describe('PowerShell: $PROFILE, (Get-Content).Count, execution policy', () => {
     expect(processCommand(s(), '(gc documents/absent.md).Count', 'windows').lines[0].type).toBe('error');
   });
 
+  // Expected values from PowerShell 7.7.1 on the same notes.txt (20/12/2026):
+  // (Select-String "a" notes.txt).Count → 4 ; "zzz" → 0 ; (sls "import" …).Count → 1.
+  it('(Select-String motif fichier).Count counts the matching lines', () => {
+    expect(processCommand(s(), '(Select-String "a" documents/notes.txt).Count', 'windows').lines).toEqual([{ text: '4', type: 'output' }]);
+    expect(processCommand(s(), '(Select-String "zzz" documents/notes.txt).Count', 'windows').lines).toEqual([{ text: '0', type: 'output' }]);
+    expect(processCommand(s(), '(sls "import" documents/notes.txt).Count', 'windows').lines).toEqual([{ text: '1', type: 'output' }]);
+    expect(processCommand(s(), '(Select-String "a" documents/absent.txt).Count', 'windows').lines[0].type).toBe('error');
+    // Same answer through a pipeline (PowerShell 7.7.1 gives 3 for each form on a 3-match file).
+    expect(processCommand(s(), '(Select-String "a" documents/notes.txt | Measure-Object).Count', 'windows').lines).toEqual([{ text: '4', type: 'output' }]);
+    expect(processCommand(s(), '(Get-Content documents/notes.txt | Select-String "a").Count', 'windows').lines).toEqual([{ text: '4', type: 'output' }]);
+    expect(processCommand(s(), '(sls "a" documents/notes.txt | measure).Count', 'windows').lines).toEqual([{ text: '4', type: 'output' }]);
+    const saved = processCommand(s(), '(Select-String "a" documents/notes.txt).Count > n.txt', 'windows').newState;
+    expect(processCommand(saved, 'Get-Content n.txt', 'windows').lines[0].text).toBe('4');
+  });
+
   it('Set-ExecutionPolicy changes what Get-ExecutionPolicy reports', () => {
     expect(processCommand(s(), 'Get-ExecutionPolicy', 'windows').lines[0].text).toBe('Restricted');
     const set = processCommand(s(), 'Set-ExecutionPolicy RemoteSigned -Scope CurrentUser', 'windows');
