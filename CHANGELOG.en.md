@@ -5,6 +5,18 @@
 
 ---
 
+## 🔎 20 December 2026 — The English lessons and command pages readable by Google
+
+*Translation · batch 7, end · prerendering and sitemap of the English pages*
+
+**The challenge:** the 66 lessons and the 82 command pages existed in English, but a search engine that does not run JavaScript received only an empty shell carrying the French title of the home page. They were not in the sitemap either, and nothing told Google that the French page and the English page are two versions of the same one.
+
+**The decision:** each lesson and each command page is now written as HTML in both languages when the site goes live, with its own title, its description, its canonical address and its text already in the page. The list of commands too. The 149 English addresses enter the sitemap, and each French page like its English twin carries the same three `hreflang` links. The reading page of a lesson is the same component in both languages. `llms.txt` announces the English version.
+
+**The impact:** 71 more tests: each English lesson has the same structure as the French one, its title and its description in English, and links that stay within the English site; each command page and the list of commands likewise. Nothing changes for a visitor: in the browser, the application takes the place of the prewritten page, as before.
+
+---
+
 ## 🧭 20 December 2026 — The left column lights up too
 
 *Visual redesign of the app · sidebar and lesson theory*

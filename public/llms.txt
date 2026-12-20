@@ -7,7 +7,7 @@ Terminal Learning is a beginner-friendly educational web app built with React an
 - **Live app**: https://terminallearning.dev
 - **Source code**: https://github.com/thierryvm/TerminalLearning
 - **Author**: Thierry Vanmeeteren (Belgium)
-- **Language**: French (UI and lessons) — commands are universal Linux/macOS/Windows
+- **Language**: French (the original) and English — every page has an English twin under `/en` (https://terminallearning.dev/en, lessons at `/en/app/learn/<module>/<lesson>`, command reference at `/en/app/reference`); commands are universal Linux/macOS/Windows
 - **License**: Open source (MIT)
 - **Stack**: Vite 6, React 18, TypeScript strict, Tailwind CSS v4, Supabase, Vercel
 
