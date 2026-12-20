@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { EXAM_COPY } from '@/app/i18n/exams';
 import { FOUNDATIONS_TASKS, drawFoundations } from '@/app/data/exams/fondations';
+import { localizePath } from '@/app/i18n/paths';
 
 const FRENCH = /\b(le|la|les|tu|ton|ta|tes|une|des|est|dans|épreuve|réussie?)\b/i;
 
@@ -31,5 +32,11 @@ describe('épreuve copy', () => {
       const en = task.text.en(s);
       expect(en, en).not.toMatch(/\b(le|la|tu|dans|crée|copie)\b/i);
     }
+  });
+});
+
+describe('épreuve route', () => {
+  it('has an English twin, so an English learner stays in /en', () => {
+    expect(localizePath('/app/epreuve/fondations', 'en')).toBe('/en/app/epreuve/fondations');
   });
 });
