@@ -76,8 +76,8 @@ describe('MySupportTickets — auth guard', () => {
   it('renders the RequireAuth fallback (not the list) for an anonymous visitor', () => {
     authState.user = null;
     renderPage();
-    expect(screen.getByText(/vous devez être connecté pour voir vos signalements/i)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /retour à l'accueil/i })).toBeInTheDocument();
+    expect(screen.getByText(/tes signalements sont liés à ton compte/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /tableau de bord/i })).toHaveAttribute('href', '/app');
     expect(screen.queryByText(/mes signalements/i)).not.toBeInTheDocument();
   });
 });

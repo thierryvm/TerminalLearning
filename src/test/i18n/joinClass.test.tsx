@@ -240,8 +240,10 @@ describe('join a class: guarded on both addresses, the code never lost', () => {
   it('asks a visitor to sign in, in the language of the page', () => {
     auth.user = null;
     const { text } = sameInBoth(`?code=${CODE}`);
-    expect(text).toBe('You must be signed in to access this page.Sign inBack to the home page');
-    expect(screen.getByText('You must be signed in to access this page.')).toBeTruthy();
+    expect(text).toBe(
+      'Sign in to continueThis page needs an account, which is free.The lessons, the Reference and your local progress stay open without an account.Sign inDashboard',
+    );
+    expect(screen.getByRole('heading', { name: 'Sign in to continue' })).toBeTruthy();
     expect(screen.queryByLabelText('Invitation code')).toBeNull();
     expect(screen.queryByRole('heading', { name: 'Join a class' })).toBeNull();
   });

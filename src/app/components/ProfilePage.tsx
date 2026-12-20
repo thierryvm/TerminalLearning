@@ -77,18 +77,7 @@ export function ProfilePage() {
   const locale = useLocale();
   const t = ACCOUNT_COPY[locale].profile;
   return (
-    <RequireAuth
-      fallback={
-        <main className="flex-1 px-6 py-12 max-w-4xl mx-auto">
-          <p className="text-[var(--github-text-secondary)] text-sm font-mono">
-            {t.mustSignIn}{' '}
-            <Link to={localizePath('/', locale)} className="text-emerald-400 hover:text-emerald-300 underline">
-              {t.backHome}
-            </Link>
-          </p>
-        </main>
-      }
-    >
+    <RequireAuth reason={t.mustSignIn}>
       <ProfilePageContent />
     </RequireAuth>
   );

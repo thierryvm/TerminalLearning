@@ -9,6 +9,7 @@ import { useLocale } from '../i18n/locale';
 import { localizePath } from '../i18n/paths';
 import { NOT_FOUND_COPY, type NotFoundCopy } from '../i18n/notFound';
 import { useNoIndex } from '../hooks/useNoIndex';
+import { Helmet } from 'react-helmet-async';
 
 const terminalLines = (t: NotFoundCopy['terminal']) => [
   { prompt: '$', command: t.cd, delay: 0 },
@@ -94,6 +95,9 @@ export function NotFound() {
       lang={locale}
       className="min-h-dvh bg-[var(--github-bg)] text-[var(--github-text-primary)] flex flex-col items-center justify-center p-6 relative overflow-hidden"
     >
+      <Helmet>
+        <title>{t.pageTitle}</title>
+      </Helmet>
       {/* Background glow — top center */}
       <div className="absolute inset-0 flex items-start justify-center pointer-events-none" aria-hidden="true">
         <div className="w-[300px] h-[300px] sm:w-[500px] sm:h-[400px] bg-emerald-500/8 rounded-full blur-3xl mt-[-80px]" />
@@ -137,9 +141,12 @@ export function NotFound() {
           className="animate-fade-in-up text-center mb-8"
           style={{ animationDelay: '200ms' }}
         >
-          <div className="text-[clamp(3rem,10vw,3.75rem)] font-bold text-[var(--github-text-primary)] mb-2 tracking-tight leading-none">
-            4<span className="text-emerald-400">0</span>4
-          </div>
+          <h1 className="mb-2">
+            <span className="block text-[clamp(3rem,10vw,3.75rem)] font-bold text-[var(--github-text-primary)] tracking-tight leading-none" aria-hidden="true">
+              4<span className="text-emerald-400">0</span>4
+            </span>
+            <span className="sr-only">{t.heading}</span>
+          </h1>
           <p className="text-[var(--github-text-secondary)] text-base">
             {t.message}
           </p>

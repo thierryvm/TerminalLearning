@@ -76,15 +76,15 @@ describe('ProfilePage — auth guard', () => {
     expect(screen.getByText('Chargement…')).toBeInTheDocument();
     // The "vous devez être connecté" fallback must NOT flash for legitimate
     // users while their session is being resolved (security-auditor H1).
-    expect(screen.queryByText(/vous devez être connecté/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: /connecte-toi pour continuer/i })).not.toBeInTheDocument();
   });
 
   it('renders fallback message when initialised but no user is authenticated', () => {
     authState.user = null;
     authState.initialized = true;
     renderProfile();
-    expect(screen.getByText(/vous devez être connecté/i)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /retour à l'accueil/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /connecte-toi pour continuer/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /tableau de bord/i })).toHaveAttribute('href', '/app');
   });
 });
 

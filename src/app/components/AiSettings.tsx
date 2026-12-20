@@ -28,6 +28,8 @@ import {
   useState,
 } from 'react';
 import { Link } from 'react-router';
+import { Helmet } from 'react-helmet-async';
+import { Button } from './ui/button';
 import { ArrowLeft, KeyRound, ShieldCheck, Trash2 } from 'lucide-react';
 
 import {
@@ -185,6 +187,9 @@ export function AiSettings() {
     <div
       className="min-h-dvh bg-[var(--github-bg)] text-[var(--github-text-primary)]"
     >
+      <Helmet>
+        <title>{`${t.title} — Terminal Learning`}</title>
+      </Helmet>
       <main className="mx-auto max-w-4xl px-6 py-8">
         <div className="mb-6 flex items-center gap-3">
           <Link
@@ -251,17 +256,19 @@ export function AiSettings() {
                     </p>
                   </div>
                   <div className="flex shrink-0 flex-wrap gap-2">
-                    <button
+                    <Button
                       type="button"
+                      variant="emerald-soft"
+                      size="sm"
                       onClick={() =>
                         setEditingProvider((cur) => (cur === s.provider ? null : s.provider))
                       }
                       aria-expanded={editingProvider === s.provider}
                       aria-controls={`ai-settings-editor-${s.provider}`}
-                      className="rounded-md bg-[var(--github-accent)] px-3 py-1.5 text-xs font-medium text-white outline-none hover:bg-[var(--github-accent-hover)] focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+                      className="min-h-11 text-xs sm:min-h-8"
                     >
                       {s.configured ? t.edit : t.configure}
-                    </button>
+                    </Button>
                     {s.configured && (
                       <DestructiveActionButton
                         onClick={() => void onForget(s.provider)}
@@ -278,7 +285,7 @@ export function AiSettings() {
                       {t.modelUsed}{' '}
                       <span className="sr-only">{t.modelUsedWith(PROVIDER_LABELS[s.provider])}</span>
                     </legend>
-                    <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+                    <div className="mt-2 grid gap-2 sm:grid-cols-2">
                       {getModelChoices(s.provider).map((c) => {
                         const inputId = `ai-settings-model-${s.provider}-${c.id.replace(/[^a-z0-9]+/gi, '-')}`;
                         const checked = s.model === c.id;
@@ -291,7 +298,7 @@ export function AiSettings() {
                             className={`flex min-w-0 cursor-pointer items-start gap-2 rounded-md border px-3 py-2 text-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-emerald-500/60 ${
                               checked
                                 ? 'border-emerald-500/60 bg-emerald-500/10'
-                                : 'border-[var(--github-border-primary)] bg-[var(--github-bg-secondary)]'
+                                : 'border-[var(--github-border-secondary)] bg-transparent hover:border-[var(--github-border-primary)]'
                             }`}
                           >
                             <input

@@ -154,7 +154,7 @@ describe('AI settings: every text has its English', () => {
 describe('AI settings: the same page in both languages', () => {
   it('with no key and no consent', async () => {
     const { en, frWords } = await sameInBoth();
-    for (const word of ['Paramètres IA', 'Clés API par provider', 'Non configurée', 'Configurer', 'Aucun consentement actif.']) {
+    for (const word of ['Paramètres IA', 'Clés API par fournisseur', 'Non configurée', 'Configurer', 'Aucun consentement actif.']) {
       expect(frWords, word).toContain(word);
     }
     const text = en.container.textContent ?? '';

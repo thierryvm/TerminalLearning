@@ -97,11 +97,11 @@ afterEach(() => {
 });
 
 describe('TeacherDashboard — RBAC guard', () => {
-  it('renders "Vous devez être connecté" when no user', () => {
+  it('renders the shared signed-out state when no user', () => {
     authState.user = null;
     roleState.role = null;
     renderDashboard();
-    expect(screen.getByText(/vous devez être connecté/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /connecte-toi pour continuer/i })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: /mes classes/i })).not.toBeInTheDocument();
   });
 

@@ -52,7 +52,7 @@ export const AI_SETTINGS_COPY: Record<Locale, AiSettingsCopy> = {
       'Gestion locale de tes clés API et de ton consentement pour le tuteur IA. Aucune donnée ne quitte ce navigateur depuis cette page. Détails complets dans la ',
     privacyLink: 'section IA de la politique de confidentialité',
     introAfter: '.',
-    keysTitle: 'Clés API par provider',
+    keysTitle: 'Clés API par fournisseur',
     modelUsedLabel: 'Modèle utilisé :',
     modelUsed: 'Modèle utilisé',
     modelUsedWith: (provider) => `avec ${provider}`,

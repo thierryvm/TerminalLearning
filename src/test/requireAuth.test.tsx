@@ -58,20 +58,20 @@ describe('RequireAuth — loading state', () => {
 });
 
 describe('RequireAuth — fallback when unauthenticated', () => {
-  it('renders the default "Vous devez être connecté" fallback when no user', () => {
+  it('renders the default signed-out state when no user', () => {
     authState.user = null;
     authState.initialized = true;
     renderGuarded(<p>Protected content</p>);
-    expect(screen.getByText(/vous devez être connecté/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /connecte-toi pour continuer/i })).toBeInTheDocument();
     expect(screen.queryByText('Protected content')).not.toBeInTheDocument();
   });
 
-  it('default fallback links to / for return to home', () => {
+  it('default fallback keeps the visitor in the app (link to the dashboard)', () => {
     authState.user = null;
     authState.initialized = true;
     renderGuarded(<p>Protected content</p>);
-    const link = screen.getByRole('link', { name: /retour à l'accueil/i });
-    expect(link).toHaveAttribute('href', '/');
+    const link = screen.getByRole('link', { name: /tableau de bord/i });
+    expect(link).toHaveAttribute('href', '/app');
   });
 
   it('uses custom fallback when provided', () => {
