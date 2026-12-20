@@ -53,6 +53,18 @@
 
 ---
 
+## 🧭 20 décembre 2026 — Les niveaux 2 et 3 du parcours Développeur·se ont leurs compétences
+
+*Parcours métier · référentiel Développeur·se*
+
+**Le défi :** le parcours Développeur·se tenait en 21 leçons, environ trois heures, et ses niveaux 2 et 3 n'avaient encore aucune compétence : rien ne disait ce qu'il faudrait prouver.
+
+**La décision :** douze compétences de métier, huit au niveau Opérationnel (versionner, lire l'historique, annuler sans perdre, brancher et fusionner, mettre de côté, protéger ses secrets, se synchroniser, résoudre un conflit) et quatre au niveau Autonome (Pull Request, script, relecture du code de l'IA, mission de bout en bout). Chacune renvoie à ses leçons. Viendront ensuite un entraînement tiré au sort par compétence, une épreuve en deux actes au niveau 2 et une mission d'environ une heure au niveau 3.
+
+**L'impact :** les tests vérifient que chaque leçon à connaître du parcours sert au moins une compétence, et que le texte existe en français et en anglais.
+
+---
+
 ## 🧭 20 décembre 2026 — Des aides qui se débloquent pendant l'épreuve
 
 *Parcours métier · niveau 1 Fondations*

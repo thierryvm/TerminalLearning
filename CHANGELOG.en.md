@@ -53,6 +53,18 @@
 
 ---
 
+## 🧭 20 December 2026 — Levels 2 and 3 of the Developer path get their competencies
+
+*Career paths · Developer referential*
+
+**The challenge:** the Developer path came down to 21 lessons, about three hours, and its levels 2 and 3 had no competencies yet: nothing said what would have to be proved.
+
+**The decision:** twelve job competencies, eight at the Operational level (versioning, reading the history, undoing without losing, branching and merging, setting work aside, protecting secrets, syncing, resolving a conflict) and four at the Autonomous level (Pull Request, script, reviewing AI code, end-to-end mission). Each one points to its lessons. Next come a drill drawn at random for each competency, a two-act exam at level 2 and a mission of about an hour at level 3.
+
+**The impact:** the tests check that every lesson to know in the path serves at least one competency, and that the text exists in French and in English.
+
+---
+
 ## 🧭 20 December 2026 — Help that unlocks during the exam
 
 *Career paths · level 1 Foundations*
