@@ -102,8 +102,11 @@ const SITEMAP_URLS = [
   { path: '/app/learn/git/git-add-commit',       changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/git/git-status-log',       changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/git/git-diff-gitignore',   changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/git/git-undo',             changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/git/git-branch',           changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/git/git-merge',            changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/git/git-stash',            changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/git/git-history',          changefreq: 'monthly', priority: '0.8' },
 
   // Module: GitHub & Collaboration
   { path: '/app/learn/github-collaboration/git-remote',       changefreq: 'monthly', priority: '0.8' },

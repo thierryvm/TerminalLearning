@@ -2725,6 +2725,84 @@ export const curriculum: Module[] = [
         },
       },
       {
+        id: 'git-undo',
+        title: 'git restore & reset — Annuler sans paniquer',
+        description: 'Retirez un fichier de la zone de staging, jetez une modification ou annulez un commit local',
+        blocks: [
+          {
+            type: 'text',
+            content:
+              'Tout le monde se trompe : un fichier préparé par erreur, une modification ratée, un commit fait trop vite. Git sait presque tout annuler, à condition de choisir le bon outil. `git restore` agit sur les **fichiers**, `git reset` déplace la **branche** vers un commit précédent.',
+          },
+          {
+            type: 'code',
+            content: '# README.md est modifié, et vous l\'avez préparé par erreur\n$ git add README.md\n$ git status -s\nM  README.md\n\n# Le retirer de la zone de staging : le fichier garde sa modification\n$ git restore --staged README.md\n$ git status -s\n M README.md\n\n# Jeter la modification : le fichier revient à son état du dernier commit\n$ git restore README.md\n$ git status\nOn branch main\nnothing to commit, working tree clean',
+            label: 'git restore — annuler sur les fichiers',
+            contentByEnv: {
+              windows: '# README.md est modifié, et vous l\'avez préparé par erreur\nPS> git add README.md\nPS> git status -s\nM  README.md\n\n# Le retirer de la zone de staging : le fichier garde sa modification\nPS> git restore --staged README.md\nPS> git status -s\n M README.md\n\n# Jeter la modification : le fichier revient à son état du dernier commit\nPS> git restore README.md\nPS> git status\nOn branch main\nnothing to commit, working tree clean',
+            },
+          },
+          {
+            type: 'code',
+            content: '# Un commit fait trop vite (-q : sans le résumé)\n$ git commit -q -am "docs: précise le README"\n\n# --soft : annule le commit, la modification reste préparée\n$ git reset --soft HEAD~1\n$ git status -s\nM  README.md\n\n# --mixed (le défaut) : retire aussi la préparation\n$ git reset\nUnstaged changes after reset:\nM\tREADME.md\n\n# --hard : remet tout comme au dernier commit, modifications comprises\n$ git reset --hard\nHEAD is now at a3f8c12 feat: premier commit du projet',
+            label: 'git reset — revenir en arrière',
+            contentByEnv: {
+              windows: '# Un commit fait trop vite (-q : sans le résumé)\nPS> git commit -q -am "docs: précise le README"\n\n# --soft : annule le commit, la modification reste préparée\nPS> git reset --soft HEAD~1\nPS> git status -s\nM  README.md\n\n# --mixed (le défaut) : retire aussi la préparation\nPS> git reset\nUnstaged changes after reset:\nM\tREADME.md\n\n# --hard : remet tout comme au dernier commit, modifications comprises\nPS> git reset --hard\nHEAD is now at a3f8c12 feat: premier commit du projet',
+            },
+          },
+          {
+            type: 'info',
+            content:
+              '`HEAD~1` veut dire « le commit juste avant HEAD ». Les trois modes de `git reset` déplacent tous la branche ; ils diffèrent par ce qu\'ils font de vos changements : `--soft` les garde préparés, `--mixed` les garde dans les fichiers, `--hard` les efface.',
+          },
+          {
+            type: 'warning',
+            content:
+              '`git restore README.md` et `git reset --hard` effacent des modifications que Git n\'a jamais enregistrées : aucune commande ne les ramène. Et ne réécrivez pas un commit déjà poussé sur GitHub : vos collègues l\'ont peut-être récupéré. Pour annuler un commit partagé, on crée un commit inverse avec `git revert`.',
+          },
+          {
+            type: 'tip',
+            content:
+              'Pas sûr de vous ? Lisez `git status` : il écrit lui-même la commande d\'annulation à côté de chaque fichier (`use "git restore --staged <file>..." to unstage`). Sur un vieux tutoriel, vous croiserez `git checkout -- README.md` : c\'est l\'ancienne forme de `git restore`, d\'avant Git 2.23.',
+          },
+        ],
+        exercise: {
+          instruction: 'README.md a été modifié par erreur. Préparez-le, puis défaites tout, étape par étape, jusqu\'à retrouver un dépôt propre.',
+          hint: 'Suivez les étapes une par une : chacune donne sa commande.',
+          setup: gitRepoWithChange,
+          steps: [
+            {
+              instruction: 'Préparez la modification avec `git add README.md` (c\'est l\'erreur que vous allez réparer).',
+              hint: 'Tapez : git add README.md',
+              check: ({ state }) => Boolean(state.git?.stagedFiles.includes('README.md')) && (state.git?.commits.length ?? 0) < 2,
+              warn: ({ state }) => {
+                if ((state.git?.commits.length ?? 0) >= 2) return 'La modification est commitée. Annulez ce commit avec git reset --soft HEAD~1 : la modification redevient préparée.';
+                if (repoFile(state, 'README.md') === state.git?.head?.['README.md']) return 'La modification de README.md a déjà été jetée : il n\'y a plus rien à préparer. Cliquez sur « Réinitialiser » pour la retrouver.';
+                return undefined;
+              },
+            },
+            {
+              instruction: 'Retirez README.md de la zone de staging avec `git restore --staged README.md`. Le fichier garde sa modification : `git status -s` affiche ` M`.',
+              hint: 'Tapez : git restore --staged README.md',
+              check: ({ state }) => !state.git?.stagedFiles.includes('README.md') && (state.git?.commits.length ?? 0) < 2,
+              warn: ({ state }) => (state.git?.commits.length ?? 0) >= 2
+                ? 'La modification est commitée. Annulez ce commit avec git reset --soft HEAD~1, puis reprenez cette étape.'
+                : undefined,
+            },
+            {
+              instruction: 'Jetez la modification avec `git restore README.md`. Le fichier revient à son état du dernier commit.',
+              hint: 'Tapez : git restore README.md',
+              check: ({ state }) => !state.git?.stagedFiles.length && (state.git?.commits.length ?? 0) < 2
+                && repoFile(state, 'README.md') === state.git?.head?.['README.md'],
+              warn: ({ state }) => (state.git?.commits.length ?? 0) >= 2
+                ? 'La modification est commitée. Annulez ce commit avec git reset --hard HEAD~1 : il disparaît, avec sa modification.'
+                : undefined,
+            },
+          ],
+          successMessage: 'Dépôt propre ! `git restore --staged` défait un `git add`, `git restore` défait une modification, et `git reset` défait des commits. Avant d\'effacer, demandez-vous toujours : ce travail est-il enregistré quelque part ?',
+        },
+      },
+      {
         id: 'git-branch',
         title: 'git branch — Travailler avec les branches',
         description: 'Créez, listez et gérez les branches pour isoler vos développements',
@@ -2855,6 +2933,163 @@ export const curriculum: Module[] = [
             },
           ],
           successMessage: 'Fusion réussie et branche rangée ! `git branch -d` refuse de supprimer une branche dont le travail n\'est pas encore fusionné : c\'est un garde-fou. C\'est le coeur du workflow Git en entreprise.',
+        },
+      },
+      {
+        id: 'git-stash',
+        title: 'git stash — Mettre son travail de côté',
+        description: 'Rangez une modification en cours pour traiter une urgence, puis reprenez-la là où vous l\'aviez laissée',
+        blocks: [
+          {
+            type: 'text',
+            content:
+              'Vous êtes au milieu d\'une modification, et on vous demande de corriger un bug urgent sur une autre branche. Committer un travail à moitié fait ? Non. `git stash` range vos changements dans une réserve et vous rend un dépôt propre. Une fois l\'urgence traitée, vous les reprenez.',
+          },
+          {
+            type: 'code',
+            content: '# Travail en cours sur README.md : on le met de côté\n$ git stash\nSaved working directory and index state WIP on main: a3f8c12 feat: premier commit du projet\n$ git status\nOn branch main\nnothing to commit, working tree clean\n\n# La réserve (la sauvegarde la plus récente est stash@{0})\n$ git stash list\nstash@{0}: WIP on main: a3f8c12 feat: premier commit du projet\n\n# Reprendre le travail et vider la réserve\n$ git stash pop\nOn branch main\nChanges not staged for commit:\n\tmodified:   README.md\n# (puis « Dropped refs/stash@{0} » et l\'identifiant de la sauvegarde)',
+            label: 'Mettre de côté, puis reprendre',
+            contentByEnv: {
+              windows: '# Travail en cours sur README.md : on le met de côté\nPS> git stash\nSaved working directory and index state WIP on main: a3f8c12 feat: premier commit du projet\nPS> git status\nOn branch main\nnothing to commit, working tree clean\n\n# La réserve (la sauvegarde la plus récente est stash@{0})\nPS> git stash list\nstash@{0}: WIP on main: a3f8c12 feat: premier commit du projet\n\n# Reprendre le travail et vider la réserve\nPS> git stash pop\nOn branch main\nChanges not staged for commit:\n\tmodified:   README.md\n# (puis « Dropped refs/stash@{0} » et l\'identifiant de la sauvegarde)',
+            },
+          },
+          {
+            type: 'code',
+            content: '# Nommer la sauvegarde : utile quand la réserve en contient plusieurs\n$ git stash -m "wip: section contact"\nSaved working directory and index state On main: wip: section contact\n$ git stash list\nstash@{0}: On main: wip: section contact\n\n# apply : réappliquer en GARDANT la sauvegarde\n$ git stash apply\nOn branch main\n\tmodified:   README.md\n\n# drop : supprimer la sauvegarde devenue inutile\n$ git stash drop\nDropped refs/stash@{0}',
+            label: 'Nommer, appliquer, supprimer',
+            contentByEnv: {
+              windows: '# Nommer la sauvegarde : utile quand la réserve en contient plusieurs\nPS> git stash -m "wip: section contact"\nSaved working directory and index state On main: wip: section contact\nPS> git stash list\nstash@{0}: On main: wip: section contact\n\n# apply : réappliquer en GARDANT la sauvegarde\nPS> git stash apply\nOn branch main\n\tmodified:   README.md\n\n# drop : supprimer la sauvegarde devenue inutile\nPS> git stash drop\nDropped refs/stash@{0}',
+            },
+          },
+          {
+            type: 'info',
+            content:
+              'Par défaut, `git stash` ne range que les fichiers que Git suit déjà. Un fichier tout neuf, jamais ajouté, reste sur place. Sur votre ordinateur, `git stash -u` le range aussi (ce terminal d\'entraînement ne simule pas cette option).',
+          },
+          {
+            type: 'warning',
+            content:
+              'La réserve n\'est pas un endroit où laisser du travail des semaines : elle est locale (jamais envoyée sur GitHub) et on oublie vite ce qu\'elle contient. Pour un travail qui dure, créez plutôt une branche et committez.',
+          },
+          {
+            type: 'tip',
+            content:
+              'Scénario classique : `git stash`, puis `git switch -c fix/urgent`, la correction, le commit, `git switch` vers votre branche, et enfin `git stash pop`. Votre travail revient exactement où il était.',
+          },
+        ],
+        exercise: {
+          instruction: 'Une urgence tombe pendant que vous modifiez README.md. Mettez votre travail de côté, vérifiez qu\'il est bien rangé, puis reprenez-le.',
+          hint: 'Suivez les étapes une par une : chacune donne sa commande.',
+          setup: gitRepoWithChange,
+          steps: [
+            {
+              instruction: 'Mettez la modification de côté avec `git stash`. Le dépôt redevient propre.',
+              hint: 'Tapez : git stash',
+              check: ({ state }) => (state.git?.stash?.length ?? 0) > 0 && repoFile(state, 'README.md') === state.git?.head?.['README.md'],
+              warn: ({ state }) => {
+                if ((state.git?.commits.length ?? 0) >= 2) return 'La modification a été commitée : il n\'y a plus rien à mettre de côté. Cliquez sur « Réinitialiser » pour recommencer.';
+                if (repoFile(state, 'README.md') === state.git?.head?.['README.md']) return 'La modification de README.md a été jetée : git stash n\'a plus rien à ranger. Cliquez sur « Réinitialiser » pour la retrouver.';
+                return undefined;
+              },
+            },
+            {
+              instruction: 'Vérifiez que votre travail est dans la réserve avec `git stash list`.',
+              hint: 'Tapez : git stash list',
+              // Already taken back (git stash pop): the work is there again, nothing left to list.
+              check: ({ lines, state }) => printed(lines).includes('stash@{0}')
+                || (!state.git?.stash?.length && repoFile(state, 'README.md') !== state.git?.head?.['README.md']),
+            },
+            {
+              instruction: 'Reprenez votre travail avec `git stash pop` : la modification revient et la sauvegarde est supprimée.',
+              hint: 'Tapez : git stash pop',
+              check: ({ state }) => !state.git?.stash?.length && repoFile(state, 'README.md') !== state.git?.head?.['README.md'],
+              warn: ({ state }) => {
+                if (state.git?.stash?.length && repoFile(state, 'README.md') !== state.git?.head?.['README.md']) return 'Le travail est revenu, mais la sauvegarde est restée dans la réserve (git stash apply la garde). Supprimez-la avec git stash drop.';
+                if (!state.git?.stash?.length) return 'La sauvegarde a été supprimée sans être réappliquée : la modification est perdue. Cliquez sur « Réinitialiser » pour recommencer.';
+                return undefined;
+              },
+            },
+          ],
+          successMessage: 'Travail rangé puis repris ! `git stash` vous laisse changer de sujet sans committer un brouillon. Retenez la différence : `pop` réapplique et supprime la sauvegarde, `apply` la garde.',
+        },
+      },
+      {
+        id: 'git-history',
+        title: 'git log, show & tag — Lire l\'historique',
+        description: 'Dessinez les branches, ouvrez un commit pour voir ce qu\'il a changé, et marquez une version avec un tag',
+        blocks: [
+          {
+            type: 'text',
+            content:
+              'L\'historique de Git répond à trois questions : qu\'est-ce qui a changé, quand, et pourquoi. `git log` liste les commits, `git show` en ouvre un, et `git tag` pose une étiquette durable sur une version (`v1.0`). Savoir lire l\'historique, c\'est aussi savoir retrouver ce qu\'on croyait perdu.',
+          },
+          {
+            type: 'code',
+            content: '# Toutes les branches, une ligne par commit, avec le dessin des branches\n$ git log --oneline --graph --all\n* b7e2d45 (feature/contact) feat(contact): ajoute la page contact.html\n* a3f8c12 (HEAD -> main) feat: premier commit du projet\n\n# Ouvrir un commit : son auteur, sa date, son message et son diff\n$ git show b7e2d45\ncommit b7e2d451c8f3a90e6d2b47c5f18a3e9d0b6c742e (feature/contact)\nAuthor: user <user@terminal-lab.local>\nDate:   Fri Jan 16 14:30:00 2026 +0100\n\n    feat(contact): ajoute la page contact.html\n\ndiff --git a/contact.html b/contact.html\nnew file mode 100644\nindex 0000000..713ac35\n--- /dev/null\n+++ b/contact.html\n@@ -0,0 +1 @@\n+<h2>contact</h2>',
+            label: 'git log --graph et git show',
+            contentByEnv: {
+              windows: '# Toutes les branches, une ligne par commit, avec le dessin des branches\nPS> git log --oneline --graph --all\n* b7e2d45 (feature/contact) feat(contact): ajoute la page contact.html\n* a3f8c12 (HEAD -> main) feat: premier commit du projet\n\n# Ouvrir un commit : son auteur, sa date, son message et son diff\nPS> git show b7e2d45\ncommit b7e2d451c8f3a90e6d2b47c5f18a3e9d0b6c742e (feature/contact)\nAuthor: user <user@terminal-lab.local>\nDate:   Fri Jan 16 14:30:00 2026 +0100\n\n    feat(contact): ajoute la page contact.html\n\ndiff --git a/contact.html b/contact.html\nnew file mode 100644\nindex 0000000..713ac35\n--- /dev/null\n+++ b/contact.html\n@@ -0,0 +1 @@\n+<h2>contact</h2>',
+            },
+          },
+          {
+            type: 'code',
+            content: '# Chercher un commit par mot du message, sur toutes les branches\n$ git log --oneline --all --grep contact\nb7e2d45 (feature/contact) feat(contact): ajoute la page contact.html\n\n# Les fichiers touchés et le nombre de lignes, sans le diff complet\n$ git log --stat -1 feature/contact\ncommit b7e2d451c8f3a90e6d2b47c5f18a3e9d0b6c742e (feature/contact)\n contact.html | 1 +\n 1 file changed, 1 insertion(+)\n\n# -p : chaque commit avec son diff (ici, le dernier de feature/contact)\n$ git log -p -1 feature/contact\ncommit b7e2d451c8f3a90e6d2b47c5f18a3e9d0b6c742e (feature/contact)\n+<h2>contact</h2>',
+            label: 'Fouiller l\'historique',
+            contentByEnv: {
+              windows: '# Chercher un commit par mot du message, sur toutes les branches\nPS> git log --oneline --all --grep contact\nb7e2d45 (feature/contact) feat(contact): ajoute la page contact.html\n\n# Les fichiers touchés et le nombre de lignes, sans le diff complet\nPS> git log --stat -1 feature/contact\ncommit b7e2d451c8f3a90e6d2b47c5f18a3e9d0b6c742e (feature/contact)\n contact.html | 1 +\n 1 file changed, 1 insertion(+)\n\n# -p : chaque commit avec son diff (ici, le dernier de feature/contact)\nPS> git log -p -1 feature/contact\ncommit b7e2d451c8f3a90e6d2b47c5f18a3e9d0b6c742e (feature/contact)\n+<h2>contact</h2>',
+            },
+          },
+          {
+            type: 'code',
+            content: '# Marquer le commit actuel comme version 1.0\n$ git tag v1.0\n$ git tag\nv1.0\n$ git log --oneline -1\na3f8c12 (HEAD -> main, tag: v1.0) feat: premier commit du projet\n\n# Un tag annoté garde un message, un auteur et une date\n$ git tag -a v1.1 -m "Version 1.1"',
+            label: 'git tag — marquer une version',
+            contentByEnv: {
+              windows: '# Marquer le commit actuel comme version 1.0\nPS> git tag v1.0\nPS> git tag\nv1.0\nPS> git log --oneline -1\na3f8c12 (HEAD -> main, tag: v1.0) feat: premier commit du projet\n\n# Un tag annoté garde un message, un auteur et une date\nPS> git tag -a v1.1 -m "Version 1.1"',
+            },
+          },
+          {
+            type: 'info',
+            content:
+              'Une branche avance à chaque commit ; un tag, lui, ne bouge jamais. C\'est pour cela que les versions publiées (`v2.3.0`) sont des tags. `git push` n\'envoie pas les tags : sur un vrai dépôt, on les pousse avec `git push origin v1.0`.',
+          },
+          {
+            type: 'warning',
+            content:
+              'L\'historique garde TOUT, y compris un mot de passe commité puis effacé au commit suivant : `git log -p` le montre encore. C\'est la première chose qu\'un attaquant regarde dans un dépôt public. Un secret commité est un secret à changer.',
+          },
+          {
+            type: 'tip',
+            content:
+              'Le long `log` vous enferme dans un pager ? Sur votre ordinateur, appuyez sur `q` pour en sortir. Retenez `git log --oneline --graph --all` : c\'est la carte du dépôt, à regarder dès que vous êtes perdu.',
+          },
+        ],
+        exercise: {
+          instruction: 'Explorez l\'historique du dépôt : dessinez les branches, ouvrez le commit de la page contact, puis marquez la version actuelle de `main`.',
+          hint: 'Suivez les étapes une par une : chacune donne sa commande.',
+          setup: gitRepoWithBranch('feature/contact'),
+          steps: [
+            {
+              instruction: 'Affichez toutes les branches avec `git log --oneline --graph --all`.',
+              hint: 'Tapez : git log --oneline --graph --all',
+              check: ({ lines }) => printed(lines).includes('b7e2d45') && printed(lines).includes('a3f8c12'),
+            },
+            {
+              instruction: 'Ouvrez le commit de la page contact avec `git show b7e2d45` : vous voyez qui l\'a fait, quand, et la ligne ajoutée.',
+              hint: 'Tapez : git show b7e2d45',
+              check: ({ lines }) => printed(lines).includes('diff --git a/contact.html b/contact.html'),
+            },
+            {
+              instruction: 'Marquez le commit actuel de `main` comme version 1.0 avec `git tag v1.0`.',
+              hint: 'Tapez : git tag v1.0',
+              check: ({ state }) => Boolean(state.git?.tags?.['v1.0']),
+            },
+            {
+              instruction: 'Vérifiez le tag avec `git log --oneline -1` : il apparaît à côté du commit.',
+              hint: 'Tapez : git log --oneline -1',
+              check: ({ lines }) => printed(lines).includes('v1.0'),
+            },
+          ],
+          successMessage: 'Vous savez lire un dépôt : la carte (`git log --oneline --graph --all`), le détail d\'un commit (`git show`) et les versions (`git tag`). C\'est aussi comme cela qu\'on retrouve un secret oublié dans l\'historique, avant qu\'un autre le trouve.',
         },
       },
     ],
