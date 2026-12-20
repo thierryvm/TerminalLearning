@@ -21,6 +21,9 @@ const ALLOWED_PROJECT_ID = '4511149719552080';
 /** 1 MB — well above any real Sentry envelope; guards against DoS via large payloads. */
 const MAX_BODY_BYTES = 1 * 1024 * 1024;
 
+/** Sentry ingest normally answers in well under a second. */
+const UPSTREAM_TIMEOUT_MS = 8_000;
+
 // Rate limiting now lives in api/_lib/rateLimit.ts — shared across endpoints
 // (sentry-tunnel + lti/launch). Same sliding window, same per-IP isolation.
 
@@ -56,12 +59,33 @@ function withCors(response: Response): Response {
   // Clone response and add CORS headers
   const newResponse = new Response(response.body, response);
   Object.entries(corsHeaders).forEach(([k, v]) => newResponse.headers.set(k, v));
+  newResponse.headers.set('Cache-Control', 'no-store');
   return newResponse;
+}
+
+/** Pattern scrub of a raw item body (non-JSON items, and the fallback for a
+ *  JSON item whose shape made the structured scrub throw). */
+function scrubText(itemBody: string, stats: ScrubStats): { scrubbed: string; stats: ScrubStats } {
+  let scrubbed = itemBody;
+  Object.entries(SCRUB_PATTERNS).forEach(([key, pattern]) => {
+    // SCRUB_PATTERNS are module-scoped /g regexes whose stateful lastIndex
+    // leaks across scrub calls — a stale lastIndex can make a later .test()
+    // skip a real match (false-negative scrub of a secret en route to Sentry,
+    // route-attack H1 29/05). Mirror the proven client scrubber (src/lib/sentry.ts):
+    // reset lastIndex, replace directly (no stateful prescan), detect hit by diff.
+    pattern.lastIndex = 0;
+    const replaced = scrubbed.replace(pattern, `[REDACTED:${key}]`);
+    if (replaced !== scrubbed) {
+      stats.patterns_hit.push(key as PatternKey);
+      scrubbed = replaced;
+    }
+  });
+  return { scrubbed, stats };
 }
 
 /**
  * Coverage matrix (THI-140):
- * - `event` (errors, captureMessage)        → full scrub: exception, breadcrumbs, extra, user, request, contexts, tags
+ * - `event` (errors, captureMessage; payload `type` unset) → full scrub: exception, breadcrumbs, extra, user, request, contexts, tags
  * - `transaction` (perf spans, tracing)     → common scrub: extra, user, request, contexts, tags (spans skipped for perf)
  * - `profile` (CPU/memory profiling)        → common scrub: tags, contexts, environment, release
  * - `check_in` (cron monitoring)            → common scrub: tags, contexts, environment, release
@@ -84,24 +108,7 @@ export function scrubEnvelopeItem(itemBody: string): { scrubbed: string; stats: 
     itemJson = null;
   }
 
-  if (!itemJson) {
-    // Non-JSON body: fall back to text-level scrub
-    let scrubbed = itemBody;
-    Object.entries(SCRUB_PATTERNS).forEach(([key, pattern]) => {
-      // SCRUB_PATTERNS are module-scoped /g regexes whose stateful lastIndex
-      // leaks across scrub calls — a stale lastIndex can make a later .test()
-      // skip a real match (false-negative scrub of a secret en route to Sentry,
-      // route-attack H1 29/05). Mirror the proven client scrubber (src/lib/sentry.ts):
-      // reset lastIndex, replace directly (no stateful prescan), detect hit by diff.
-      pattern.lastIndex = 0;
-      const replaced = scrubbed.replace(pattern, `[REDACTED:${key}]`);
-      if (replaced !== scrubbed) {
-        stats.patterns_hit.push(key as PatternKey);
-        scrubbed = replaced;
-      }
-    });
-    return { scrubbed, stats };
-  }
+  if (!itemJson) return scrubText(itemBody, stats);
 
   function scrubValue(val: any): any {
     if (typeof val !== 'string') return val;
@@ -210,25 +217,27 @@ export function scrubEnvelopeItem(itemBody: string): { scrubbed: string; stats: 
     itemJson.release = scrubValue(itemJson.release);
   }
 
-  // ─── Type-specific extra scrub (event only) ───────────────────────────────
-  if (itemJson.type === 'event') {
-    if (itemJson.exception?.values) {
-      itemJson.exception.values = itemJson.exception.values.map((ex: any) => ({
-        ...ex,
-        value: scrubValue(ex.value),
-      }));
-    }
-    if (itemJson.breadcrumbs) {
-      itemJson.breadcrumbs = itemJson.breadcrumbs.map((bc: any) => ({
-        ...bc,
-        data: bc.data
-          ? Object.fromEntries(
-              Object.entries(bc.data).map(([k, v]) => [k, scrubValue(String(v))]),
-            )
-          : bc.data,
-        message: scrubValue(bc.message),
-      }));
-    }
+  // ─── Error-event scrub: exception + breadcrumbs ───────────────────────────
+  // Keyed on the fields, not on `itemJson.type`: the Sentry SDK leaves `type`
+  // unset on error events (the type lives in the item HEADER), so a check on
+  // `type === 'event'` skipped exactly the payloads this block exists for.
+  // Transactions carry no exception and their breadcrumbs are scrubbed too.
+  if (Array.isArray(itemJson.exception?.values)) {
+    itemJson.exception.values = itemJson.exception.values.map((ex: any) => ({
+      ...ex,
+      value: scrubValue(ex.value),
+    }));
+  }
+  if (Array.isArray(itemJson.breadcrumbs)) {
+    itemJson.breadcrumbs = itemJson.breadcrumbs.map((bc: any) => ({
+      ...bc,
+      data: bc.data
+        ? Object.fromEntries(
+            Object.entries(bc.data).map(([k, v]) => [k, scrubValue(String(v))]),
+          )
+        : bc.data,
+      message: scrubValue(bc.message),
+    }));
   }
 
   // Transactions: spans intentionally NOT scrubbed (perf — they can be 50+ per
@@ -334,7 +343,19 @@ export default async function handler(req: Request): Promise<Response> {
       // Item body (next line, until we hit an empty line or another header)
       if (i < lines.length) {
         const itemBody = lines[i];
-        const { scrubbed, stats } = scrubEnvelopeItem(itemBody);
+        let scrubbed: string;
+        let stats: ScrubStats;
+        try {
+          ({ scrubbed, stats } = scrubEnvelopeItem(itemBody));
+        } catch {
+          // A JSON item of an unexpected shape: still scrub it, as text.
+          // URL query strings (OAuth code/state) are stripped too, as the
+          // structured path does for `request.url`.
+          ({ scrubbed, stats } = scrubText(
+            itemBody.replace(/("url"\s*:\s*"[^"?#]*)[?#][^"]*"/g, '$1"'),
+            { patterns_hit: [], timestamp: Date.now() },
+          ));
+        }
         allStats.push(stats);
 
         if (stats.patterns_hit.length > 0) {
@@ -348,18 +369,28 @@ export default async function handler(req: Request): Promise<Response> {
 
     scrubbed_envelope = scrubbed_lines.join('\n');
   } catch (err) {
-    // If scrubbing fails, send the envelope unmodified rather than losing the error
-    console.error(`[sentry-scrubber] error: ${err instanceof Error ? err.message : String(err)}, proceeding unmodified`);
+    // Fail closed: an envelope we could not scrub is never relayed as-is (it
+    // may carry the very secret the scrubber exists to remove).
+    console.error(`[sentry-scrubber] error: ${err instanceof Error ? err.message : String(err)}, envelope dropped`);
+    return withCors(new Response('Bad Request', { status: 400 }));
   }
 
-  const upstream = await fetch(
-    `https://${ALLOWED_HOST}/api/${ALLOWED_PROJECT_ID}/envelope/`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-sentry-envelope' },
-      body: scrubbed_envelope,
-    },
-  );
+  let upstream: Response;
+  try {
+    upstream = await fetch(
+      `https://${ALLOWED_HOST}/api/${ALLOWED_PROJECT_ID}/envelope/`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-sentry-envelope' },
+        body: scrubbed_envelope,
+        // A slow upstream must not hold the function open until the platform
+        // limit (each held request costs execution time).
+        signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+      },
+    );
+  } catch {
+    return withCors(new Response('Bad Gateway', { status: 502 }));
+  }
 
   return withCors(new Response(null, { status: upstream.status }));
 }
