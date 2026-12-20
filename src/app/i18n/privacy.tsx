@@ -246,9 +246,11 @@ const fr = {
     body: (
       <>
         Terminal Learning n'utilise pas de cookies de tracking ou publicitaires.
-        Ton navigateur garde, dans son <C>localStorage</C>, ce qui fait fonctionner le site :
-        ta progression, tes réglages, l'état de l'écran d'âge et, si tu utilises le tuteur IA,
-        ta clé et ton consentement. Si tu es connecté, ta session de connexion y est aussi gardée.
+        Ton navigateur garde ce qui fait fonctionner le site. Dans le <C>localStorage</C> :
+        ta progression, tes réglages, ta session de connexion si tu es connecté, la date de fin
+        d'un refus à l'écran d'âge et, si tu utilises le tuteur IA, ton consentement et ta clé
+        en mode par défaut. Dans le <C>sessionStorage</C>, effacé à la fermeture de l'onglet :
+        la validation de l'écran d'âge. Dans <C>IndexedDB</C> : ta clé, si tu as choisi le mode chiffré.
         Rien de tout cela ne sert à te suivre. Ce qui quitte ton appareil est décrit aux §2 et §3.
       </>
     ) as ReactNode,
@@ -531,9 +533,11 @@ const en: PrivacyCopy = {
     body: (
       <>
         Terminal Learning does not use tracking or advertising cookies.
-        Your browser keeps, in its <C>localStorage</C>, what makes the site work:
-        your progress, your settings, the state of the age screen and, if you use the AI tutor,
-        your key and your consent. If you are signed in, your sign-in session is kept there too.
+        Your browser keeps what makes the site work. In <C>localStorage</C>:
+        your progress, your settings, your sign-in session if you are signed in, the end date
+        of a refusal at the age screen and, if you use the AI tutor, your consent and your key
+        in the default mode. In <C>sessionStorage</C>, erased when the tab is closed:
+        the validation of the age screen. In <C>IndexedDB</C>: your key, if you chose the encrypted mode.
         None of this is used to track you. What leaves your device is described in §2 and §3.
       </>
     ),
