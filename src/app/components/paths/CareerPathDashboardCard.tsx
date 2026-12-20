@@ -64,15 +64,15 @@ export function CareerPathDashboardCard() {
           module lessons are shown apart, as what to know (Thierry, 19/12/2026:
           lessons done in the modules must not validate the path). */}
       <p className="text-sm text-[var(--github-text-primary)] mb-2">{t.levelsTitle(0, COMPETENCY_LEVELS.length)}</p>
-      <ol className="grid grid-cols-3 gap-2 mb-2" aria-label={t.levelsAria(0, COMPETENCY_LEVELS.length)}>
+      <ol className="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-2" aria-label={t.levelsAria(0, COMPETENCY_LEVELS.length)}>
         {COMPETENCY_LEVELS.map((level, i) => (
           <li
             key={level}
-            className="rounded-md border border-dashed border-[var(--github-border-primary)] px-2 py-1.5 text-xs text-[var(--github-text-secondary)]"
+            className="min-w-0 rounded-md border border-dashed border-[var(--github-border-primary)] px-2 py-1.5 text-xs text-[var(--github-text-secondary)]"
           >
-            <span className="flex items-center gap-1 text-[var(--github-text-primary)]">
-              <Lock size={11} className="shrink-0" aria-hidden="true" />
-              {i + 1}. {levelNames.levels[level]}
+            <span className="flex items-start gap-1 text-[var(--github-text-primary)]">
+              <Lock size={11} className="shrink-0 mt-0.5" aria-hidden="true" />
+              <span className="min-w-0">{i + 1}. {levelNames.levels[level]}</span>
             </span>
             <span className="block mt-0.5">{t.levelSoon}</span>
           </li>
