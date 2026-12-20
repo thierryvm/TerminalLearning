@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
-import { ArrowRight, Compass } from 'lucide-react';
+import { ArrowRight, Compass, Lock } from 'lucide-react';
+import { COMPETENCY_LEVELS } from '../../data/competencies';
 import { curriculum } from '../../data/curriculum';
 import { useProgress } from '../../context/ProgressContext';
 import { nextKeyLesson, useCareerPath } from '../../lib/careerPathChoice';
@@ -48,6 +49,12 @@ export function CareerPathLessonNote({ moduleId, lessonId }: { moduleId: string;
           {' · '}{t.pathStep(stepIndex + 1, path.steps.length)}
           {isKey ? t.keyLesson : ''}. {step.why}
         </span>
+      </p>
+      {/* The lesson's own success is module theory: say so, so it never
+          reads as a step validated in the path (Thierry, 20/12/2026). */}
+      <p className="flex items-start gap-2 mt-1 text-xs text-[var(--github-text-secondary)] leading-relaxed">
+        <Lock size={12} className="shrink-0 mt-0.5" aria-hidden="true" />
+        <span>{t.pathNotValidated(0, COMPETENCY_LEVELS.length)}</span>
       </p>
       {nextMod && nextLesson && (
         <Link to={to(`/app/learn/${nextMod.id}/${nextLesson.id}`)} className={`${linkClass} ml-6`}>

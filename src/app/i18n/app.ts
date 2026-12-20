@@ -123,8 +123,10 @@ const fr = {
     pathAria: (title: string) => `Ton parcours : ${title}`,
     pathLink: (title: string) => `Parcours ${title}`,
     pathStep: (step: number, total: number) => `étape ${step}/${total}`,
-    keyLesson: ', leçon clé',
-    nextKeyLesson: 'Prochaine leçon clé :',
+    keyLesson: ', leçon à connaître',
+    nextKeyLesson: 'Prochaine leçon à connaître :',
+    pathNotValidated: (done: number, total: number) =>
+      `Réussir cette leçon compte pour le module, pas pour ton parcours. Parcours : ${done}/${total} niveaux, validés uniquement par leurs épreuves.`,
     previewOnly: ' (en aperçu, module pas encore débloqué)',
     seoFallback: (lesson: string, module: string) =>
       `Apprends ${lesson} dans le module ${module}. Exercice interactif avec émulateur terminal. Gratuit, open source.`,
@@ -286,8 +288,10 @@ const en: AppCopy = {
     pathAria: (title) => `Your path: ${title}`,
     pathLink: (title) => `${title} path`,
     pathStep: (step, total) => `step ${step}/${total}`,
-    keyLesson: ', key lesson',
-    nextKeyLesson: 'Next key lesson:',
+    keyLesson: ', lesson to know',
+    nextKeyLesson: 'Next lesson to know:',
+    pathNotValidated: (done, total) =>
+      `Passing this lesson counts for the module, not for your path. Path: ${done}/${total} levels, validated only by their exams.`,
     previewOnly: ' (as a preview, module not unlocked yet)',
     seoFallback: (lesson, module) =>
       `Learn ${lesson} in the ${module} module. Interactive exercise with a terminal emulator. Free, open source.`,
