@@ -862,7 +862,7 @@
   body {
     @apply bg-background text-foreground;
     overflow-x: hidden;
-    overscroll-behavior: none;
+    overscroll-behavior-x: none;
     /* max-width: 100vw added (THI-149 hot fix, Ankora PR #111 pattern) — */
     /* on Safari iOS WebKit, fixed-positioned drawer layout shifts during   */
     /* SSE streaming can transiently push the viewport > 100vw even with    */
@@ -905,15 +905,18 @@
    * The page stays put on a phone (Thierry, iPhone, 20/12/2026): iOS let the
    * whole page be dragged left, right and past its top and bottom (elastic
    * overscroll), showing a pale band behind it, although nothing overflows
-   * (0 px measured at 320 to 390 px). `overscroll-behavior: none` stops that
-   * bounce on the root scroller (Safari 16+). `overflow-x: hidden` stays as
-   * is: it is the WebKit guard of THI-149, checked by an E2E test.
+   * (0 px measured at 320 to 390 px). `overscroll-behavior-x: none` stops the
+   * sideways bounce on the root scroller (Safari 16+). The vertical axis keeps
+   * its native behaviour so pull-to-refresh still works (Android Chrome, iOS
+   * Safari); its bounce shows the dark page background, not a pale band.
+   * `overflow-x: hidden` stays as is: it is the WebKit guard of THI-149,
+   * checked by an E2E test.
    */
   html {
     font-size: var(--font-size);
     overflow-x: hidden;
     max-width: 100vw;
-    overscroll-behavior: none;
+    overscroll-behavior-x: none;
   }
 
   h1 {
