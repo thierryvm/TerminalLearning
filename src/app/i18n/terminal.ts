@@ -639,6 +639,7 @@ const EXERCISE: Entry[] = [
   ],
   ['Votre profil PowerShell ($PROFILE) existe déjà.', 'Your PowerShell profile ($PROFILE) already exists.'],
   ['Un dossier ~/.ssh (simulé) contient une paire de clés.', 'A ~/.ssh folder (simulated) contains a key pair.'],
+  ['Le dossier downloads est en désordre : factures, photos et notes mélangées.', 'The downloads folder is a mess: invoices, photos and notes all mixed up.'],
   [
     'Un dossier ~/.ssh (simulé) contient une paire de clés. La clé privée y est lisible par tout le monde.',
     'A ~/.ssh folder (simulated) contains a key pair. Its private key can be read by everyone.',
@@ -708,6 +709,38 @@ const STEP_FEEDBACK: Entry[] = [
   [
     'Cette commande n\'a produit aucune erreur : `erreurs.txt` est vide. Demandez un fichier qui n\'existe pas.',
     'This command produced no error: `erreurs.txt` is empty. Ask for a file that does not exist.',
+  ],
+  [
+    'La modification est commitée. Annulez ce commit avec git reset --soft HEAD~1 : la modification redevient préparée.',
+    'The change is committed. Undo that commit with git reset --soft HEAD~1: the change is staged again.',
+  ],
+  [
+    'La modification de README.md a déjà été jetée : il n\'y a plus rien à préparer. Cliquez sur « Réinitialiser » pour la retrouver.',
+    'The change to README.md has already been thrown away: there is nothing left to stage. Click "Reset" to get it back.',
+  ],
+  [
+    'La modification est commitée. Annulez ce commit avec git reset --soft HEAD~1, puis reprenez cette étape.',
+    'The change is committed. Undo that commit with git reset --soft HEAD~1, then do this step again.',
+  ],
+  [
+    'La modification est commitée. Annulez ce commit avec git reset --hard HEAD~1 : il disparaît, avec sa modification.',
+    'The change is committed. Undo that commit with git reset --hard HEAD~1: it disappears, along with its change.',
+  ],
+  [
+    'La modification a été commitée : il n\'y a plus rien à mettre de côté. Cliquez sur « Réinitialiser » pour recommencer.',
+    'The change has been committed: there is nothing left to put aside. Click "Reset" to start again.',
+  ],
+  [
+    'La modification de README.md a été jetée : git stash n\'a plus rien à ranger. Cliquez sur « Réinitialiser » pour la retrouver.',
+    'The change to README.md has been thrown away: git stash has nothing left to put aside. Click "Reset" to get it back.',
+  ],
+  [
+    'Le travail est revenu, mais la sauvegarde est restée dans la réserve (git stash apply la garde). Supprimez-la avec git stash drop.',
+    'The work is back, but the entry stayed in the stash (git stash apply keeps it). Delete it with git stash drop.',
+  ],
+  [
+    'La sauvegarde a été supprimée sans être réappliquée : la modification est perdue. Cliquez sur « Réinitialiser » pour recommencer.',
+    'The entry was deleted without being reapplied: the change is lost. Click "Reset" to start again.',
   ],
   [
     'git init vient de créer un dépôt dans votre dossier personnel lui-même : Git suivrait tout ce qu\'il contient. Cliquez sur « Réinitialiser », puis créez d\'abord le dossier du projet.',
@@ -808,6 +841,22 @@ const STEP_FEEDBACK: Entry[] = [
   [
     'Ce commit de fusion a enregistré index.html avec ses marqueurs de conflit. En vrai, on corrigerait le fichier dans un nouveau commit ; ici, cliquez sur « Réinitialiser » pour recommencer proprement.',
     'This merge commit recorded index.html with its conflict markers. In real life, you would fix the file in a new commit; here, click "Reset" for a clean start.',
+  ],
+  [
+    'Le dossier `documents` n\'est plus à sa place (déplacé ou supprimé). Cliquez sur « Réinitialiser » pour retrouver le dossier de départ.',
+    'The `documents` folder is no longer in its place (moved or deleted). Click "Reset" to get the starting folder back.',
+  ],
+  [
+    'Le dossier copié est vide : il manque l\'option de copie récursive (`-r`, ou `-Recurse` sous PowerShell). Relancez la copie avec elle.',
+    'The copied folder is empty: the recursive copy option is missing (`-r`, or `-Recurse` in PowerShell). Run the copy again with it.',
+  ],
+  [
+    'Les originaux sont encore à la racine de `downloads` : vous avez copié au lieu de déplacer. Supprimez les originaux, ou déplacez-les la prochaine fois.',
+    'The originals are still at the top of `downloads`: you copied instead of moving. Delete the originals, or move them next time.',
+  ],
+  [
+    '`{0}` a disparu (supprimé, ou renommé en déplaçant vers un dossier qui n\'existait pas encore). Cliquez sur « Réinitialiser » pour retrouver le dossier de départ.',
+    '`{0}` is gone (deleted, or renamed by a move towards a folder that did not exist yet). Click "Reset" to get the starting folder back.',
   ],
 ];
 

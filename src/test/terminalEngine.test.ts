@@ -408,6 +408,19 @@ describe('Get-ChildItem — the table PowerShell prints', () => {
     expect(run('rm -r documents', 'Get-ChildItem -Name -Directory')).toEqual(['downloads', 'projets']);
   });
 
+  // pwsh 7 (20 December 2026): -Path takes wildcards, without regard to case;
+  // no match = nothing done, no message; -LiteralPath keeps the `*` as a name.
+  it('Move-Item, Copy-Item and Remove-Item expand the wildcards of -Path; New-Item and mkdir take a list', () => {
+    const files = ['Set-Content downloads/a.pdf a', 'Set-Content downloads/b.PDF b', 'Set-Content downloads/c.jpg c', 'mkdir downloads/factures'];
+    expect(run(...files, 'Move-Item downloads/*.pdf downloads/factures', 'Get-ChildItem -Name downloads/factures')).toEqual(['a.pdf', 'b.PDF']);
+    expect(run(...files, 'Move-Item downloads\\*.xyz downloads/factures')).toEqual([]);
+    expect(run(...files, 'Move-Item C:\\Users\\user\\downloads\\*.jpg documents', 'Get-ChildItem -Name documents')).toEqual(['c.jpg', 'notes.txt', 'rapport.md']);
+    expect(run(...files, 'Copy-Item documents/*.md downloads', 'Get-ChildItem -Name -File downloads')).toEqual(['a.pdf', 'b.PDF', 'c.jpg', 'rapport.md']);
+    expect(run(...files, 'Remove-Item downloads/?.jpg', 'Get-ChildItem -Name -File downloads')).toEqual(['a.pdf', 'b.PDF']);
+    expect(run('mkdir downloads\\a, downloads\\b', 'New-Item -ItemType File downloads\\x.pdf,downloads\\y.jpg', 'Get-ChildItem -Name downloads')).toEqual(['a', 'b', 'x.pdf', 'y.jpg']);
+    expect(run(...files, 'Move-Item -LiteralPath downloads/*.pdf documents')).toEqual(["Move-Item: Cannot find path 'C:\\Users\\user\\downloads\\*.pdf' because it does not exist."]);
+  });
+
   it('Remove-Item deletes an empty folder without -Recurse, and does not pretend to ask for a full one', () => {
     expect(run('mkdir vide', 'rm vide', 'Get-ChildItem -Name -Directory')).toEqual(['documents', 'downloads', 'projets']);
     const full = processCommand(createInitialState(), 'Remove-Item documents', 'windows');
@@ -4040,6 +4053,8 @@ describe('find, xargs, rmdir (Phase 5d, lot 1)', () => {
     expect(sh('rmdir downloads; ls')).toEqual(['documents  projets']);
     expect(sh('rmdir documents')).toEqual(["rmdir: failed to remove 'documents': Directory not empty"]);
     expect(sh('rmdir documents/x')).toEqual(["rmdir: failed to remove 'documents/x': No such file or directory"]);
+    // BSD rmdir (macOS) writes the folder without quotes.
+    expect(processCommand(createInitialState(), 'rmdir documents', 'macos').lines.map((l) => l.text)).toEqual(['rmdir: documents: Directory not empty']);
     expect(sh('grep -l Apprendre documents/notes.txt documents/rapport.md')).toEqual(['documents/notes.txt']);
     expect(sh('grep -L Apprendre documents/notes.txt documents/rapport.md')).toEqual(['documents/rapport.md']);
     expect(sh('grep -c Apprendre documents/notes.txt documents/rapport.md')).toEqual(['documents/notes.txt:1', 'documents/rapport.md:0']);

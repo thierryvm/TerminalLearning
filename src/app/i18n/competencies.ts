@@ -85,7 +85,7 @@ export const COMPETENCIES_EN: Record<string, CompetencyText> = {
     statement: 'Read a command (name, options, arguments) and find its help without leaving the terminal.',
   },
   'gerer-ses-fichiers': {
-    statement: 'Create, copy, move, rename and delete files and folders without losing anything.',
+    statement: 'Create, copy, move, rename, find and delete files and folders without losing anything.',
   },
   'lire-et-chercher': {
     statement: 'Read a file, see its beginning or its end, and find the lines that contain a word.',
@@ -95,6 +95,54 @@ export const COMPETENCIES_EN: Record<string, CompetencyText> = {
   },
   'variables-environnement': {
     statement: 'Read and set an environment variable, and understand the PATH.',
+  },
+  'versionner-proprement': {
+    statement: 'Save your work in short, readable commits: see what changed, choose what goes in, write a message that says why.',
+    practice: 'A clean history is what a team reads first when something breaks.',
+  },
+  'lire-l-historique': {
+    statement: 'Find in the history who changed what and when, and compare two versions of a file.',
+    practice: 'Understanding where a bug comes from almost always starts with the history.',
+  },
+  'annuler-sans-perdre': {
+    statement: "Undo a change or a commit without losing other people's work, by choosing the right command.",
+    practice: 'Everyone makes mistakes; a developer knows how to go back without damaging the repository.',
+  },
+  'brancher-fusionner': {
+    statement: 'Work on a branch, switch from one branch to another and merge your work.',
+    practice: 'Each feature lives on its own branch until it is reviewed: that is the rule in almost every team.',
+  },
+  'mettre-de-cote': {
+    statement: 'Set work in progress aside to handle an emergency, then pick it up again.',
+    practice: 'An urgent fix always lands in the middle of something else.',
+  },
+  'proteger-ses-secrets': {
+    statement: 'Keep secrets and generated files out of the repository with .gitignore and a .env file.',
+    practice: 'An API key pushed to a public repository is exploited within minutes.',
+  },
+  'synchroniser-avec-l-equipe': {
+    statement: "Link your repository to a remote one, fetch other people's work and publish your own.",
+    practice: "A team's code lives on a shared server, not on a single computer.",
+  },
+  'resoudre-un-conflit': {
+    statement: 'Resolve a merge conflict by reading both versions, then finish the merge.',
+    practice: 'Two people touching the same file happens every day.',
+  },
+  'proposer-une-pull-request': {
+    statement: 'Prepare a contribution that is easy to review: up-to-date branch, clean commits, Pull Request description.',
+    practice: 'A clear Pull Request is reviewed quickly and merged even faster.',
+  },
+  'automatiser-une-tache': {
+    statement: 'Write a small script that chains commands and make it executable.',
+  },
+  'relire-le-code-de-l-ia': {
+    statement: 'Review and check what an AI assistant suggests before accepting it: commands, secrets, side effects.',
+    practice: 'AI writes fast; the developer stays responsible for what goes to production.',
+  },
+  'mission-livrer-une-fonctionnalite': {
+    statement: 'Deliver a feature end to end on your own: branch, clean commits, protected secrets, resolved conflict, check script, contribution ready for review.',
+    practice: "It is a junior developer's typical day in a team.",
+    availableWhen: 'the level 3 exam of the path',
   },
   'explorer-un-gros-fichier': {
     statement: 'Explore a data file too big for a spreadsheet: number of lines, header, first and last lines.',
@@ -180,6 +228,11 @@ export const COMPETENCIES_EN: Record<string, CompetencyText> = {
  * as `beyond` in data/competencies.ts: reorder both lists together.
  */
 export const BEYOND_EN: Record<string, string[]> = {
+  developpeur: [
+    'A programming language: JavaScript/TypeScript or Python to start with',
+    'Automated tests and continuous integration',
+    'Code review in a team (Pull Request review)',
+  ],
   data: [
     'An analysis language: Python (pandas) or R',
     'SQL, to query a database',

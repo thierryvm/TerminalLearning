@@ -33,6 +33,18 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
     windows: ['Move-Item documents/rapport.md documents/rapport-final.md'],
   },
   'fichiers/rm': { all: ['rm documents/notes.txt'], windows: ['Remove-Item documents/notes.txt'] },
+  'fichiers/arborescence': {
+    all: ['mkdir -p archives/2026', 'cp -r documents archives/2026', 'rmdir downloads'],
+    windows: ['mkdir archives\\2026', 'Copy-Item -Recurse documents archives\\2026', 'Remove-Item downloads'],
+  },
+  'fichiers/find': {
+    all: ["find . -name '*.md'", 'find . -type d', "find . -name '.env'"],
+    windows: ['Get-ChildItem -Recurse -Filter *.md -Name', 'Get-ChildItem -Recurse -Directory -Name', 'Get-ChildItem -Recurse -Filter .env -Name'],
+  },
+  'fichiers/mission-fichiers': {
+    all: ['mkdir downloads/factures downloads/photos', 'mv downloads/*.pdf downloads/factures', 'mv downloads/*.jpg downloads/photos', 'mv downloads/notes-reunion.txt documents', 'rmdir downloads/ancien', 'find downloads -type f'],
+    windows: ['mkdir downloads\\factures, downloads\\photos', 'Move-Item downloads\\*.pdf downloads\\factures', 'Move-Item downloads\\*.jpg downloads\\photos', 'Move-Item downloads\\notes-reunion.txt documents', 'Remove-Item downloads\\ancien', 'Get-ChildItem downloads -Recurse -File -Name'],
+  },
   // ── lecture ──
   'lecture/cat': { all: ['cat documents/notes.txt'], windows: ['Get-Content documents/notes.txt'] },
   'lecture/head-tail': {
@@ -99,11 +111,14 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
   'git/git-add-commit': { all: ['git status', 'git add .', 'git commit -m "feat: premier commit"'] },
   'git/git-status-log': { all: ['git status'] },
   'git/git-diff-gitignore': { all: ['git diff', 'git add README.md', 'git diff --staged', 'git commit -m "docs: précise le README"'] },
+  'git/git-undo': { all: ['git add README.md', 'git restore --staged README.md', 'git restore README.md'] },
   'git/git-branch': {
     all: ['git checkout -b feature/ma-feature', 'echo "Nouvelle fonctionnalité" > feature.txt', 'git add feature.txt', 'git commit -m "feat: ajoute feature.txt"', 'git switch main'],
     windows: ['git checkout -b feature/ma-feature', 'Set-Content feature.txt "Nouvelle fonctionnalité"', 'git add feature.txt', 'git commit -m "feat: ajoute feature.txt"', 'git switch main'],
   },
   'git/git-merge': { all: ['git merge feature/ma-feature', 'git branch -d feature/ma-feature'] },
+  'git/git-stash': { all: ['git stash', 'git stash list', 'git stash pop'] },
+  'git/git-history': { all: ['git log --oneline --graph --all', 'git show b7e2d45', 'git tag v1.0', 'git log --oneline -1'] },
   // ── github-collaboration ──
   'github-collaboration/git-remote': {
     all: ['git remote add origin https://github.com/user/mon-projet.git', 'git remote -v', 'git remote set-url origin git@github.com:user/mon-projet.git'],

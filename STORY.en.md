@@ -755,6 +755,18 @@ The answer was to treat translation like code. Each page has a single layout and
 
 The test first protested against correct translations: "journal" meant this journal, not a system log, and "plugging in the rest" was not about Git. We had to teach it that a word can have two senses. Then we slipped four mistakes into the English text on purpose, and it found them all.
 
+### A Ferrari in reverse gear (20 December 2026)
+
+Thierry opened the Git module and found it thin. Rightly so, but not for the expected reason: the simulator could already put work aside, undo a commit and set a tag. The lessons, though, stopped at merging.
+
+So the work was writing more than coding. Three lessons, each replayed in the terminal and compared with a real Git. The exercises expect wrong turns: a learner who commits instead of undoing learns `git reset --soft HEAD~1` instead of being stuck.
+
+### The mission with no manual (20 December 2026)
+
+Until now, every exercise gave its command. Handy for learning, misleading for progress: you copy, you do not search. The Files module now ends with a mission, a messy folder to tidy up, with a goal and a lead at each step, never the command.
+
+A test had to change its mind. It required every command of the solution to be written in the exercise. For a mission, it checks the opposite: the command is not there, and each program it uses was shown in an earlier lesson.
+
 ---
 
 ## Open epilogue
