@@ -262,7 +262,9 @@ function FoundationsExam() {
         )}
 
         <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-          <section aria-labelledby="exam-tasks">
+          {/* On a wide screen the tasks and their help keep the terminal's height and scroll
+              inside, so the page stays one screen tall; on a phone they flow above the terminal. */}
+          <section aria-labelledby="exam-tasks" className="lg:sticky lg:top-6 lg:self-start lg:max-h-[min(680px,calc(100dvh-3rem))] lg:overflow-y-auto lg:rounded-xl">
             <Card variant="tl-surface" className="p-4">
               <h2 id="exam-tasks" className="flex items-center gap-2 font-medium mb-1">
                 <ClipboardCheck size={16} className="text-emerald-400" aria-hidden="true" />
