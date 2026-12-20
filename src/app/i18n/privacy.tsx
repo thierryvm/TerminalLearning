@@ -38,6 +38,7 @@ const LINKS = {
   anthropic: 'https://www.anthropic.com/legal/privacy',
   openai: 'https://openai.com/policies/privacy-policy/',
   google: 'https://policies.google.com/privacy',
+  resend: 'https://resend.com/security/gdpr',
   issues: 'https://github.com/thierryvm/TerminalLearning/issues',
   apd: 'https://www.autoriteprotectiondonnees.be',
 };
@@ -45,7 +46,7 @@ const LINKS = {
 const fr = {
   back: 'Retour',
   title: 'Politique de confidentialité',
-  updated: 'Dernière mise à jour : 14 décembre 2026',
+  updated: 'Dernière mise à jour : 20 décembre 2026',
   s1: {
     title: '1. Responsable du traitement',
     body: (
@@ -82,15 +83,17 @@ const fr = {
       </>
     ) as ReactNode,
     account: [
-      <>Ton <B>adresse email</B> et, en cas de connexion OAuth, les informations de profil transmises par GitHub ou Google (identifiant, nom d'affichage, avatar).</>,
+      <>Ton <B>adresse email</B> et, en cas de connexion OAuth, les informations de profil transmises par GitHub ou Google (identifiant, nom d'affichage, avatar). Tu peux changer ton nom d'affichage sur ta page Profil.</>,
       <>Ta <B>progression synchronisée</B> (leçons complétées, scores), stockée sur les serveurs Supabase.</>,
       <>Le <B>parcours métier que tu suis</B>, si tu en choisis un, pour l'afficher sur tous tes appareils. Il est retiré de l'appareil quand tu te déconnectes.</>,
       <>La <B>date de validation de l'écran d'âge</B> — un simple horodatage, jamais ta date de naissance (voir « Mineurs » ci-dessous).</>,
+      <>Les <B>commandes que tu tapes</B> dans le terminal d'une leçon que tu réussis : elles sont envoyées à notre serveur (hébergé par Vercel) qui les rejoue pour confirmer la réussite. Elles ne sont ni enregistrées ni journalisées ; seuls la <B>date de vérification</B> et l'environnement (Linux, macOS ou Windows) s'ajoutent à ta progression.</>,
+      <>Si tu envoies un <B>signalement</B> depuis « Aide & feedback » : son type, ta description et, si tu en joins une, une capture d'écran (stockage privé chez Supabase). Seul l'administrateur du site les lit. Pour le prévenir, ta description lui est aussi envoyée par e-mail via <A href={LINKS.resend}>Resend</A> (Resend Inc., États-Unis, adhérent au cadre de protection des données UE–États-Unis). Évite d'y mettre des informations personnelles dont il n'a pas besoin.</>,
     ] as ReactNode[],
     classesTitle: 'Classes',
     classes: (
       <>
-        Si tu rejoins la classe d'un enseignant avec son code d'invitation (c'est la seule façon d'entrer dans une classe), cet enseignant voit ton <B>nom d'affichage</B> (celui transmis par GitHub ou Google en cas de connexion OAuth), la date à laquelle tu as rejoint la classe, et la liste des <B>leçons que tu as réussies avec leurs dates</B>. Si la classe dépend d'un établissement, son responsable a le même accès. Personne ne voit ton adresse e-mail. L'enseignant peut exporter ce suivi dans un fichier pour son usage pédagogique. Lorsque l'établissement utilise Terminal Learning pour ses cours, c'est lui qui décide de cet usage ; nous ne traitons ces données que pour afficher ce suivi. Tu peux quitter une classe à tout moment depuis ta page Profil : ton nom disparaît alors de son suivi, et ta progression à toi reste intacte. L'enseignant peut aussi te retirer de sa classe. Il peut enfin t'<B>évaluer</B> : un niveau (acquis, en cours, non acquis) et un commentaire facultatif, visibles par toi sur ta page Profil, par lui et par le responsable de l'établissement. Cette évaluation est effacée dès que tu quittes la classe ou supprimes ton compte.
+        Si tu rejoins la classe d'un enseignant avec son code d'invitation (c'est la seule façon d'entrer dans une classe), cet enseignant voit ton <B>nom d'affichage</B> (celui transmis par GitHub ou Google en cas de connexion OAuth, ou celui que tu as choisi sur ta page Profil), la date à laquelle tu as rejoint la classe, et la liste des <B>leçons que tu as réussies avec leurs dates</B>, en indiquant celles dont la réussite a été vérifiée par le serveur et dans quel environnement. Si la classe dépend d'un établissement, son responsable a le même accès. Personne ne voit ton adresse e-mail. L'enseignant peut exporter ce suivi dans un fichier pour son usage pédagogique. Lorsque l'établissement utilise Terminal Learning pour ses cours, c'est lui qui décide de cet usage ; nous ne traitons ces données que pour afficher ce suivi. Tu peux quitter une classe à tout moment depuis ta page Profil : ton nom disparaît alors de son suivi, et ta progression à toi reste intacte. L'enseignant peut aussi te retirer de sa classe. Il peut enfin t'<B>évaluer</B> : un niveau (acquis, en cours, non acquis) et un commentaire facultatif, visibles par toi sur ta page Profil, par lui et par le responsable de l'établissement. Cette évaluation est effacée dès que tu quittes la classe ou supprimes ton compte.
       </>
     ) as ReactNode,
     teacherRequest: (
@@ -138,8 +141,11 @@ const fr = {
     analytics: (
       <>
         Terminal Learning utilise Vercel Analytics (mesure d'audience{' '}
-        <B>sans cookie</B> ni identifiant publicitaire)
-        et Sentry (suivi des erreurs techniques, point d'ingestion dans l'UE, données purgées des informations personnelles).
+        <B>sans cookie</B> ni identifiant publicitaire), Vercel Speed Insights (mesure
+        de la vitesse des pages, sans cookie non plus) et Sentry (suivi des erreurs techniques
+        et d'un échantillon des temps de chargement ; les rapports passent par notre propre
+        domaine, sont reçus dans l'UE et sont purgés des informations personnelles comme
+        les adresses e-mail, les clés et les jetons).
       </>
     ) as ReactNode,
   },
@@ -178,9 +184,9 @@ const fr = {
     ) as ReactNode,
     sentTitle: 'Données envoyées au provider à chaque question',
     sent: [
-      <>Une consigne système expliquant que l'IA est ton tuteur shell (frozen, identique à chaque appel).</>,
+      <>Une consigne système expliquant que l'IA est ton tuteur shell, adaptée à ta langue, au mode choisi et à ton rôle (élève, enseignant…).</>,
       <>Un contexte statique de la plateforme (nombre de modules, environnements supportés — pas de progression personnelle).</>,
-      <>Le contexte de la leçon en cours si tu poses la question depuis une leçon (slug + objectif pédagogique public).</>,
+      <>Le contexte de la leçon en cours si tu poses la question depuis une leçon (module, leçon, environnement choisi et titre de la leçon, des données publiques du programme).</>,
       <>La question que tu tapes.</>,
     ] as ReactNode[],
     notSentTitle: (<>Données <em>non</em> envoyées</>) as ReactNode,
@@ -193,7 +199,7 @@ const fr = {
     keyTitle: 'Conservation locale de ta clé',
     keyLead: (<>Ta clé API est stockée <B>uniquement sur ce navigateur</B> :</>) as ReactNode,
     key: [
-      <><B>Mode par défaut</B> : localStorage en clair (suffisant pour les clés `:free` sans risque financier).</>,
+      <><B>Mode par défaut</B> : localStorage en clair (pratique, mais déconseillé pour une clé liée à un moyen de paiement).</>,
       <><B>Mode chiffré opt-in</B> : IndexedDB + AES-GCM 256 bits + PBKDF2 ≥ 210 000 itérations dérivées d'une passphrase que tu choisis. Recommandé pour les clés payantes. La passphrase est demandée à chaque <em>réouverture</em> du tuteur (jamais persistée — uniquement en mémoire React tant que le panel reste ouvert ; effacée à la fermeture).</>,
       <>Tu peux supprimer ta clé à tout moment via le bouton « Oublier ma clé » dans le panel ou la page <C>/app/settings</C>.</>,
     ] as ReactNode[],
@@ -224,24 +230,28 @@ const fr = {
       </>
     ) as ReactNode,
     providers: [
-      <><A href={LINKS.openrouter}>OpenRouter</A> (recommandé pour débuter — modèles `:free` gratuits)</>,
+      <><A href={LINKS.openrouter}>OpenRouter</A> (un seul compte pour plusieurs modèles ; le modèle proposé par défaut est payant)</>,
       <><A href={LINKS.anthropic}>Anthropic (Claude)</A></>,
       <><A href={LINKS.openai}>OpenAI</A></>,
       <><A href={LINKS.google}>Google (Gemini)</A></>,
     ] as ReactNode[],
     tip: (
       <>
-        <B>Conseil</B> : si tu utilises une clé partagée (compte d'école, organisation), vérifie aussi la politique du provider sur la conservation des prompts pour usage entraînement modèle. La plupart proposent un opt-out, OpenRouter le fait par défaut sur les modèles non-`:free`.
+        <B>Conseil</B> : si tu utilises une clé partagée (compte d'école, organisation), vérifie aussi la politique du provider sur la conservation des prompts pour usage entraînement modèle. La plupart permettent de refuser cet usage dans leurs réglages.
       </>
     ) as ReactNode,
   },
   s5: {
-    title: '5. Cookies',
+    title: '5. Cookies et stockage local',
     body: (
       <>
         Terminal Learning n'utilise pas de cookies de tracking ou publicitaires.
-        Ta progression est sauvegardée dans le <C>localStorage</C> du navigateur ;
-        elle ne quitte ton appareil que si tu crées un compte optionnel pour la synchroniser (voir §2 et §3).
+        Ton navigateur garde ce qui fait fonctionner le site. Dans le <C>localStorage</C> :
+        ta progression, tes réglages, ta session de connexion si tu es connecté, la date de fin
+        d'un refus à l'écran d'âge et, si tu utilises le tuteur IA, ton consentement et ta clé
+        en mode par défaut. Dans le <C>sessionStorage</C>, effacé à la fermeture de l'onglet :
+        la validation de l'écran d'âge. Dans <C>IndexedDB</C> : ta clé, si tu as choisi le mode chiffré.
+        Rien de tout cela ne sert à te suivre. Ce qui quitte ton appareil est décrit aux §2 et §3.
       </>
     ) as ReactNode,
   },
@@ -260,20 +270,27 @@ const fr = {
       <><B>Droit de rectification</B> : corriger des données inexactes.</>,
       <><B>Droit à l'effacement</B> : supprimer tes données locales via les paramètres de ton navigateur.</>,
       <><B>Droit à la portabilité</B> : exporter tes données de progression depuis ton navigateur.</>,
+      <><B>Droits d'opposition et de limitation</B> : demander que nous arrêtions ou limitions un traitement.</>,
+      <><B>Retrait du consentement</B> : pour le tuteur IA, à tout moment depuis la page paramètres.</>,
     ] as ReactNode[],
     account: (
       <>
         Si tu as créé un compte, ces droits s'appliquent aussi aux données associées
-        (email, profil, progression synchronisée) : contacte-nous pour l'accès, la
-        rectification, l'effacement ou la portabilité de ces données.
+        (email, profil, progression synchronisée, classes, signalements) : contacte-nous pour
+        l'accès, la rectification, l'effacement ou la portabilité de ces données. Elles sont
+        conservées tant que ton compte existe. Il n'y a pas encore de bouton pour supprimer
+        ton compte : demande-le-nous, et nous effaçons le compte avec tout ce qui y est rattaché
+        (progression, inscriptions aux classes, signalements et leurs captures).
       </>
     ) as ReactNode,
     contact: (
       <>
-        Pour toute question relative à la vie privée, contacte-nous via GitHub :
+        Pour une question générale sur la vie privée, tu peux ouvrir une issue sur GitHub :
         <A href={LINKS.issues} spaced>
           github.com/thierryvm/TerminalLearning/issues
-        </A>
+        </A>. Les issues sont publiques : pour une demande qui touche à tes données personnelles,
+        si tu as un compte, passe plutôt par « Aide & feedback » dans l'application, que seul
+        l'administrateur lit.
       </>
     ) as ReactNode,
   },
@@ -316,7 +333,7 @@ const en: PrivacyCopy = {
   back: 'Back',
   title: 'Privacy policy',
   // The French page is the reference text: say so where a reader looks for the date.
-  updated: 'Last updated: 14 December 2026. Translated from the French version, which prevails.',
+  updated: 'Last updated: 20 December 2026. Translated from the French version, which prevails.',
   s1: {
     title: '1. Data controller',
     body: (
@@ -353,15 +370,17 @@ const en: PrivacyCopy = {
       </>
     ),
     account: [
-      <>Your <B>email address</B> and, when you sign in with OAuth, the profile information passed on by GitHub or Google (identifier, display name, avatar).</>,
+      <>Your <B>email address</B> and, when you sign in with OAuth, the profile information passed on by GitHub or Google (identifier, display name, avatar). You can change your display name on your Profile page.</>,
       <>Your <B>synced progress</B> (completed lessons, scores), stored on Supabase servers.</>,
       <>The <B>career path you follow</B>, if you choose one, so that every device shows it. It is removed from the device when you sign out.</>,
       <>The <B>date the age screen was validated</B> — a simple timestamp, never your date of birth (see “Minors” below).</>,
+      <>The <B>commands you type</B> in the terminal of a lesson you pass: they are sent to our server (hosted by Vercel), which replays them to confirm the pass. They are neither recorded nor logged; only the <B>verification date</B> and the environment (Linux, macOS or Windows) are added to your progress.</>,
+      <>If you send a <B>report</B> from “Help & feedback”: its type, your description and, if you attach one, a screenshot (private storage at Supabase). Only the site administrator reads them. To alert them, your description is also sent to them by email through <A href={LINKS.resend}>Resend</A> (Resend Inc., United States, a participant in the EU–U.S. Data Privacy Framework). Avoid putting in personal information they do not need.</>,
     ],
     classesTitle: 'Classes',
     classes: (
       <>
-        If you join a teacher's class with their invitation code (the only way to enter a class), that teacher sees your <B>display name</B> (the one passed on by GitHub or Google when you sign in with OAuth), the date you joined the class, and the list of the <B>lessons you have passed, with their dates</B>. If the class belongs to an institution, the person in charge of it has the same access. Nobody sees your email address. The teacher can export this record to a file for teaching purposes. When the institution uses Terminal Learning for its courses, it is the institution that decides on that use; we only process this data to display this record. You can leave a class at any time from your Profile page: your name then disappears from its record, and your own progress stays intact. The teacher can also remove you from their class. Finally, they can <B>assess</B> you: a level (achieved, in progress, not achieved) and an optional comment, visible to you on your Profile page, to them and to the person in charge of the institution. This assessment is erased as soon as you leave the class or delete your account.
+        If you join a teacher's class with their invitation code (the only way to enter a class), that teacher sees your <B>display name</B> (the one passed on by GitHub or Google when you sign in with OAuth, or the one you chose on your Profile page), the date you joined the class, and the list of the <B>lessons you have passed, with their dates</B>, showing which passes were verified by the server and in which environment. If the class belongs to an institution, the person in charge of it has the same access. Nobody sees your email address. The teacher can export this record to a file for teaching purposes. When the institution uses Terminal Learning for its courses, it is the institution that decides on that use; we only process this data to display this record. You can leave a class at any time from your Profile page: your name then disappears from its record, and your own progress stays intact. The teacher can also remove you from their class. Finally, they can <B>assess</B> you: a level (achieved, in progress, not achieved) and an optional comment, visible to you on your Profile page, to them and to the person in charge of the institution. This assessment is erased as soon as you leave the class or delete your account.
       </>
     ),
     teacherRequest: (
@@ -409,8 +428,11 @@ const en: PrivacyCopy = {
     analytics: (
       <>
         Terminal Learning uses Vercel Analytics (audience measurement{' '}
-        <B>with no cookie</B> and no advertising identifier)
-        and Sentry (tracking of technical errors, ingestion endpoint in the EU, data stripped of personal information).
+        <B>with no cookie</B> and no advertising identifier), Vercel Speed Insights (measurement
+        of page speed, with no cookie either) and Sentry (tracking of technical errors
+        and of a sample of loading times; reports go through our own
+        domain, are received in the EU and are stripped of personal information such as
+        email addresses, keys and tokens).
       </>
     ),
   },
@@ -449,9 +471,9 @@ const en: PrivacyCopy = {
     ),
     sentTitle: 'Data sent to the provider with each question',
     sent: [
-      <>A system instruction explaining that the AI is your shell tutor (frozen, identical on every call).</>,
+      <>A system instruction explaining that the AI is your shell tutor, adapted to your language, the chosen mode and your role (student, teacher…).</>,
       <>Static context about the platform (number of modules, supported environments — no personal progress).</>,
-      <>The context of the current lesson if you ask the question from a lesson (slug + public learning objective).</>,
+      <>The context of the current lesson if you ask the question from a lesson (module, lesson, chosen environment and lesson title, public curriculum data).</>,
       <>The question you type.</>,
     ],
     notSentTitle: <>Data <em>not</em> sent</>,
@@ -464,7 +486,7 @@ const en: PrivacyCopy = {
     keyTitle: 'Local storage of your key',
     keyLead: <>Your API key is stored <B>only in this browser</B>:</>,
     key: [
-      <><B>Default mode</B>: localStorage in plain text (sufficient for `:free` keys, which carry no financial risk).</>,
+      <><B>Default mode</B>: localStorage in plain text (handy, but not advised for a key tied to a means of payment).</>,
       <><B>Opt-in encrypted mode</B>: IndexedDB + AES-GCM 256 bits + PBKDF2 ≥ 210,000 iterations derived from a passphrase you choose. Recommended for paid keys. The passphrase is requested each time the tutor is <em>reopened</em> (never persisted — only in React memory while the panel stays open; erased on closing).</>,
       <>You can delete your key at any time with the “Forget my key” button in the panel or on the <C>/app/settings</C> page.</>,
     ],
@@ -495,24 +517,28 @@ const en: PrivacyCopy = {
       </>
     ),
     providers: [
-      <><A href={LINKS.openrouter}>OpenRouter</A> (recommended to get started — free `:free` models)</>,
+      <><A href={LINKS.openrouter}>OpenRouter</A> (one account for several models; the model offered by default is paid)</>,
       <><A href={LINKS.anthropic}>Anthropic (Claude)</A></>,
       <><A href={LINKS.openai}>OpenAI</A></>,
       <><A href={LINKS.google}>Google (Gemini)</A></>,
     ],
     tip: (
       <>
-        <B>Tip</B>: if you use a shared key (school account, organisation), also check the provider's policy on keeping prompts for model training. Most offer an opt-out; OpenRouter applies it by default on non-`:free` models.
+        <B>Tip</B>: if you use a shared key (school account, organisation), also check the provider's policy on keeping prompts for model training. Most let you refuse this use in their settings.
       </>
     ),
   },
   s5: {
-    title: '5. Cookies',
+    title: '5. Cookies and local storage',
     body: (
       <>
         Terminal Learning does not use tracking or advertising cookies.
-        Your progress is saved in the browser's <C>localStorage</C>;
-        it only leaves your device if you create an optional account to sync it (see §2 and §3).
+        Your browser keeps what makes the site work. In <C>localStorage</C>:
+        your progress, your settings, your sign-in session if you are signed in, the end date
+        of a refusal at the age screen and, if you use the AI tutor, your consent and your key
+        in the default mode. In <C>sessionStorage</C>, erased when the tab is closed:
+        the validation of the age screen. In <C>IndexedDB</C>: your key, if you chose the encrypted mode.
+        None of this is used to track you. What leaves your device is described in §2 and §3.
       </>
     ),
   },
@@ -531,20 +557,27 @@ const en: PrivacyCopy = {
       <><B>Right to rectification</B>: correct inaccurate data.</>,
       <><B>Right to erasure</B>: delete your local data through your browser settings.</>,
       <><B>Right to data portability</B>: export your progress data from your browser.</>,
+      <><B>Rights to object and to restriction</B>: ask us to stop or restrict a processing.</>,
+      <><B>Withdrawal of consent</B>: for the AI tutor, at any time from the settings page.</>,
     ],
     account: (
       <>
         If you have created an account, these rights also apply to the associated data
-        (email, profile, synced progress): contact us for access to, rectification,
-        erasure or portability of that data.
+        (email, profile, synced progress, classes, reports): contact us for access to,
+        rectification, erasure or portability of that data. It is kept for as long as
+        your account exists. There is no button to delete your account yet: ask us,
+        and we erase the account with everything attached to it
+        (progress, class enrolments, reports and their screenshots).
       </>
     ),
     contact: (
       <>
-        For any question about privacy, contact us through GitHub:
+        For a general question about privacy, you can open an issue on GitHub:
         <A href={LINKS.issues} spaced>
           github.com/thierryvm/TerminalLearning/issues
-        </A>
+        </A>. Issues are public: for a request that concerns your personal data,
+        if you have an account, use “Help & feedback” in the application instead, which only
+        the administrator reads.
       </>
     ),
   },
