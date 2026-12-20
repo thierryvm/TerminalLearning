@@ -140,6 +140,10 @@ function FoundationsExam() {
       writeExamSession(FOUNDATIONS_EXAM_ID, owner, { attempt: at, env: selectedEnv, commands, failures: failed, startedAt }),
     [attempt, owner, selectedEnv, startedAt],
   );
+  // Save the start of the visit at once: a reload before the first command keeps the help timers.
+  useEffect(() => {
+    if (!readExamSession(FOUNDATIONS_EXAM_ID, owner)) persist([], failures);
+  }, [owner, persist, failures]);
   const help = helpLevel(failures, minutes);
   // Tasks met right now (request @thierry 20/12): replayed after every command,
   // so a task that comes undone (a file deleted) goes back to normal.
