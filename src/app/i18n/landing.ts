@@ -81,7 +81,7 @@ const fr = {
     title: 'Le terminal en classe, sans installation',
     lead: "Tes élèves pratiquent dans le navigateur, sur n'importe quel ordinateur de l'école, sans compte obligatoire pour s'entraîner.",
     cta: 'Essayer avec ta classe',
-    note: 'Les espaces enseignants et établissements sont en préparation : ils seront annoncés ici et dans le changelog.',
+    note: "L'espace enseignant se demande depuis ton profil, une fois connecté. Chaque nouveauté est annoncée dans le changelog.",
   },
   roadmap: {
     eyebrow: 'En toute transparence',
@@ -241,7 +241,7 @@ const en: LandingCopy = {
     title: 'The terminal in class, with nothing to install',
     lead: 'Your students practise in the browser, on any school computer, with no account needed to train.',
     cta: 'Try it with your class',
-    note: 'Teacher and school spaces are being prepared: they will be announced here and in the changelog.',
+    note: 'Ask for the teacher space from your profile once signed in. Every new feature is announced in the changelog.',
   },
   roadmap: {
     eyebrow: 'In the open',
@@ -360,6 +360,15 @@ export const LANDING_CONTENT_EN = {
       ],
     },
     {
+      group: 'Paths and classes',
+      items: [
+        '7 career paths, linked to the lessons that matter for each',
+        'The whole site and app in French and English',
+        'A teacher space on request: classes, invitation code, assignments',
+        'Passed lessons verified by the server, visible to the teacher',
+      ],
+    },
+    {
       group: 'With confidence',
       items: [
         'Free, ad-free, no account required',
@@ -371,16 +380,23 @@ export const LANDING_CONTENT_EN = {
   ],
   roadmapInProgress: [
     {
-      group: 'Teacher and school spaces',
+      group: 'Career paths that certify',
       items: [
-        'Classes with an invitation code for your students',
-        'A school space to approve its own teachers',
+        'Hint-free tests on three levels, starting with Developer',
+        'A PDF certificate when a level is passed',
+      ],
+    },
+    {
+      group: 'The teacher space, next steps',
+      items: [
+        "Teacher marks and comments",
+        "A PDF record of what the student has passed",
       ],
     },
     {
       group: 'From the basics to intermediate',
       items: [
-        'Find, sort and cut text (find, sort, cut… already here; diff is coming)',
+        'Find, sort, cut and compare text (find, sort, cut and diff are already here)',
         'Archives, disk, sed, awk, and the nano and vim editors',
         'Investigate logs, write your first scripts',
         'A final mission with no hints, then ideas for what comes next',
@@ -396,11 +412,10 @@ export const LANDING_CONTENT_EN = {
   ],
   roadmapPlanned: [
     { group: 'Customise your terminal', items: ['Aliases, prompt and colours to your taste'] },
-    { group: 'In more languages', items: ['English, Dutch and German'] },
+    { group: 'Even more languages', items: ['Dutch and German'] },
     {
       group: 'For schools',
       items: [
-        "Detailed tracking of each student's progress",
         'Integration with course platforms (Moodle, Canvas…)',
         'Recognised skill badges',
       ],
@@ -408,8 +423,8 @@ export const LANDING_CONTENT_EN = {
   ],
   forTeachers: [
     { title: 'Today, with nothing to ask for', description: 'Your students open the site and practise right away: no account, no install, every lesson open.' },
-    { title: 'Soon: a teacher space', description: "Create a class, share an invitation code and see who joined. Tracking each student's progress will follow." },
-    { title: 'Soon: a school space', description: 'A school, university or training centre will approve its own teachers and only see its own classes.' },
+    { title: 'A teacher space, on request', description: "Ask for it from your profile. Once approved, you create a class, share an invitation code, set a career path as an assignment and follow each student's progress." },
+    { title: 'A school space', description: 'A school, university or training centre approves its own teachers and only sees its own classes. It opens on request.' },
   ],
   trustBadges: ['A+ Security Rating', '100% Open Source', 'Free Forever', 'GDPR Compliant', '3,000+ tests · CI green'],
   stats: ['Modules', 'Lessons', 'Commands', 'Environments'],

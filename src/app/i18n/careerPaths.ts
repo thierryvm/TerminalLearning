@@ -223,7 +223,7 @@ export const CAREER_PATHS_EN: Record<string, CareerPathText> = {
     title: 'Teachers and students',
     audience: 'You teach computing, or you are starting studies that use it.',
     intro:
-      'The discovery path covers what a first terminal course requires, in all three environments. Your students can practise today without an account; teacher spaces (classes with an invitation code) are in preparation.',
+      'The discovery path covers what a first terminal course requires, in all three environments. Your students can practise today without an account; the teacher space (classes with an invitation code, assignments, progress) can be requested from your profile.',
     why: [
       'First contact, with no fear of breaking something.',
       'The basic moves, repeated until they become reflexes.',
