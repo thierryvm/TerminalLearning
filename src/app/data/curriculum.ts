@@ -289,9 +289,9 @@ export const curriculum: Module[] = [
           {
             type: 'tip',
             content:
-              'Sur la plupart des systèmes, `ls` colore les répertoires en bleu et les fichiers exécutables en vert pour les distinguer visuellement.',
+              'Sur la plupart des systèmes, `ls` colore les répertoires en bleu et les fichiers exécutables en vert pour les distinguer visuellement. Ce terminal fait pareil : un nom en bleu gras est un dossier. Sans couleur, `ls -F` ajoute un `/` après chaque dossier.',
             contentByEnv: {
-              windows: 'PowerShell affiche un tableau : le mode (`d` pour un dossier, `a` pour un fichier), la date de modification, la taille en octets (`Length`) et le nom. Les dossiers viennent d\'abord. `ls` et `dir` sont des alias de `Get-ChildItem` : ils affichent le même tableau.',
+              windows: 'PowerShell affiche un tableau : le mode (`d` pour un dossier, `a` pour un fichier), la date de modification, la taille en octets (`Length`) et le nom. Les dossiers viennent d\'abord, leur nom sur fond bleu. `ls` et `dir` sont des alias de `Get-ChildItem` : ils affichent le même tableau.',
             },
           },
         ],

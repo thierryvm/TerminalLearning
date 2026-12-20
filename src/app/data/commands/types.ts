@@ -141,8 +141,20 @@ export interface CommandOutput {
   status?: number;
 }
 
+/**
+ * A piece of a line that a real terminal colours: `ls` shows folders in bold
+ * blue and executables in bold green, PowerShell 7 puts folder names on a blue
+ * background. Display only: the pieces always join back into `text`.
+ */
+export interface OutputPart {
+  text: string;
+  style?: 'directory' | 'executable';
+}
+
 export interface OutputLine {
   text: string;
   /** `removed` is standard output that git shows in red (a deleted line in a diff, a change not staged yet). */
   type: 'output' | 'error' | 'success' | 'info' | 'removed';
+  /** Coloured pieces of `text`, only for output that reaches the screen (never into a pipe or a file). */
+  parts?: OutputPart[];
 }
