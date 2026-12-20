@@ -218,7 +218,7 @@ export const CAREER_PATHS: readonly CareerPath[] = [
     title: 'Enseignants et étudiants',
     audience: 'Tu enseignes l’informatique, ou tu commences des études qui l’utilisent.',
     intro:
-      'Le parcours de découverte couvre ce qu’un premier cours de terminal demande, dans les trois environnements. Tes élèves pratiquent dès aujourd’hui sans compte ; les espaces enseignants (classes avec code d’invitation) sont en préparation.',
+      'Le parcours de découverte couvre ce qu’un premier cours de terminal demande, dans les trois environnements. Tes élèves pratiquent dès aujourd’hui sans compte ; l’espace enseignant (classes avec code d’invitation, devoirs, suivi) se demande depuis ton profil.',
     steps: [
       { moduleId: 'navigation', lessons: ['orientation', 'command-anatomy'], why: 'Le premier contact, sans peur de casser quelque chose.' },
       { moduleId: 'fichiers', lessons: ['mkdir', 'touch'], why: 'Les gestes de base, répétés jusqu’à devenir des réflexes.' },

@@ -671,6 +671,119 @@
       transform: translateX(2px);
     }
   }
+
+  /* ── App sidebar: the light of the chosen system, held at its edge (20/12/2026) ── */
+  /* A soft light falls from the top corner and a hairline of the system's colour
+     runs down the right edge. No pattern. */
+  .tl-side {
+    transition: --env-glow 0.6s ease;
+    background-image:
+      radial-gradient(ellipse 130% 45% at 0% 0%, color-mix(in srgb, var(--env-glow) 14%, transparent), transparent 70%);
+  }
+  .tl-side::after {
+    content: '';
+    position: absolute;
+    inset: 0 -1px 0 auto;
+    width: 1px;
+    pointer-events: none;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--env-glow) 70%, transparent), color-mix(in srgb, var(--env-glow) 15%, transparent) 60%, transparent);
+  }
+  .tl-side-bar {
+    background: linear-gradient(90deg, #10b981, color-mix(in srgb, #10b981 55%, var(--env-glow)));
+    box-shadow: 0 0 12px -2px color-mix(in srgb, #10b981 70%, transparent);
+  }
+  /* The page the learner is on: lit by the system, with a short bar on its left. */
+  .tl-side-active {
+    color: var(--github-text-heading);
+    background: color-mix(in srgb, var(--env-glow) 11%, var(--github-bg-tertiary));
+    box-shadow: inset 2px 0 0 var(--env-glow);
+  }
+  /* A module's icon sits on a small tile of its own colour. */
+  .tl-side-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 1.625rem;
+    height: 1.625rem;
+    border-radius: 0.5rem;
+    color: var(--tl-accent, var(--env-glow));
+    background: color-mix(in srgb, var(--tl-accent, var(--env-glow)) 13%, transparent);
+    border: 1px solid color-mix(in srgb, var(--tl-accent, var(--env-glow)) 28%, transparent);
+  }
+  /* An open module: its lessons hang on a rail of the module's colour. */
+  .tl-side-open {
+    background: color-mix(in srgb, var(--tl-accent, var(--env-glow)) 5%, transparent);
+  }
+  .tl-side-rail {
+    border-left: 1px solid color-mix(in srgb, var(--tl-accent, var(--env-glow)) 35%, transparent);
+  }
+  .tl-side-meter {
+    height: 2px;
+    border-radius: 9999px;
+    background: var(--github-border-secondary);
+    overflow: hidden;
+  }
+  .tl-side-meter > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--tl-accent, var(--env-glow));
+  }
+  /* The system switcher: one track, the chosen system lit in its own colour. */
+  .tl-env-track {
+    background: color-mix(in srgb, var(--github-bg-tertiary) 80%, transparent);
+    border: 1px solid var(--github-border-secondary);
+  }
+  /* Text and border colours ride on utility classes (the pill variant sets them in a later layer). */
+  .tl-env-on {
+    background: color-mix(in srgb, var(--env-glow) 16%, var(--github-bg-tertiary));
+    box-shadow: 0 0 16px -6px color-mix(in srgb, var(--env-glow) 80%, transparent);
+  }
+
+  /* ── Lesson theory: the same surfaces as the landing ─────────────────── */
+  /* A callout: tinted surface and a coloured bar on its left. The colour comes
+     from a class, not an inline style: the prerender drops style attributes. */
+  .tl-callout-tip { --tl-accent: #10b981; }
+  .tl-callout-warning { --tl-accent: #f59e0b; }
+  .tl-callout-info { --tl-accent: #38bdf8; }
+  .tl-callout {
+    border: 1px solid color-mix(in srgb, var(--tl-accent) 22%, var(--github-border-secondary));
+    background: color-mix(in srgb, var(--tl-accent) 6%, transparent);
+    box-shadow: inset 3px 0 0 color-mix(in srgb, var(--tl-accent) 70%, transparent);
+  }
+  .tl-callout > svg {
+    color: var(--tl-accent);
+  }
+  /* An example: a small terminal window. */
+  .tl-example {
+    border: 1px solid var(--github-border-secondary);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.03), 0 12px 32px -20px rgb(0 0 0 / 0.7);
+  }
+  .tl-example-head {
+    background: color-mix(in srgb, var(--github-bg-tertiary) 80%, transparent);
+    border-bottom: 1px solid var(--github-border-secondary);
+  }
+  /* The exercise: a card lit from its top edge by the chosen system, emerald once passed. */
+  .tl-exercise {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    transition: --env-glow 0.6s ease, border-color 0.3s ease;
+    border: 1px solid color-mix(in srgb, var(--env-glow) 30%, var(--github-border-secondary));
+    background-color: color-mix(in srgb, var(--github-bg-tertiary) 70%, transparent);
+    background-image: radial-gradient(ellipse 80% 90% at 0% 0%, color-mix(in srgb, var(--env-glow) 10%, transparent), transparent 70%);
+  }
+  .tl-exercise::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 1px;
+    z-index: -1;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--env-glow) 70%, transparent), transparent 75%);
+  }
+  .tl-exercise-done {
+    --env-glow: #10b981 !important;
+  }
 }
 
 /* ── 2026 a11y — respect prefers-reduced-motion (WCAG 2.2 AA) ──────────── */

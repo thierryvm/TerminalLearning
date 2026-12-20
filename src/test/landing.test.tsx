@@ -109,7 +109,11 @@ describe('Landing — career paths', () => {
 
 describe('Landing — teachers block', () => {
   it('ticks only what a class can use today', () => {
-    expect(FOR_TEACHERS.filter((item) => !item.soon).map((item) => item.title)).toEqual(["Dès aujourd'hui, sans rien demander"]);
+    expect(FOR_TEACHERS.filter((item) => !item.soon).map((item) => item.title)).toEqual([
+      "Dès aujourd'hui, sans rien demander",
+      'Un espace enseignant, sur demande',
+      'Un espace établissement',
+    ]);
     // The English list keeps the flag: a "coming soon" item must not get a tick there either.
     expect(getLandingContent('en').FOR_TEACHERS.map((item) => item.soon)).toEqual(FOR_TEACHERS.map((item) => item.soon));
   });

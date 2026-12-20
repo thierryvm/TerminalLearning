@@ -1,4 +1,4 @@
-import { Lightbulb, AlertTriangle, Info, Code2 } from 'lucide-react';
+import { Lightbulb, AlertTriangle, Info } from 'lucide-react';
 import type { ContentBlock, EnvId } from '@/app/data/curriculum';
 import { renderInlineMarkdown } from '@/lib/renderInlineMarkdown';
 
@@ -19,11 +19,16 @@ export function BlockRenderer({ block, env = 'linux' }: { block: ContentBlock; e
 
     case 'code':
       return (
-        <div className="rounded-lg overflow-hidden border border-[var(--github-border-primary)]">
+        <div className="tl-example rounded-xl overflow-hidden">
           {label && (
-            <div className="flex items-center gap-2 px-3 py-2 bg-[var(--github-border-secondary)] border-b border-[var(--github-border-primary)]">
-              <Code2 size={12} className="text-[var(--github-text-secondary)]" />
-              <span className="text-[var(--github-text-secondary)] text-xs">{label}</span>
+            <div className="tl-example-head flex items-center gap-2 px-3 py-2">
+              {/* A window's three lights, as on the landing's terminal. */}
+              <span aria-hidden="true" className="flex gap-1.5 mr-1">
+                <span className="size-2 rounded-full bg-[#ff5f57]/80" />
+                <span className="size-2 rounded-full bg-[#febc2e]/80" />
+                <span className="size-2 rounded-full bg-[#28c840]/80" />
+              </span>
+              <span className="text-[var(--github-text-secondary)] text-xs font-mono">{label}</span>
             </div>
           )}
           <pre className="bg-[var(--github-bg)] p-4 overflow-x-auto text-sm font-mono leading-relaxed max-w-full">
@@ -48,24 +53,24 @@ export function BlockRenderer({ block, env = 'linux' }: { block: ContentBlock; e
 
     case 'tip':
       return (
-        <div className="flex gap-3 bg-emerald-500/5 border border-emerald-500/20 rounded-lg p-3">
-          <Lightbulb size={16} className="text-emerald-400 shrink-0 mt-0.5" />
+        <div className="tl-callout tl-callout-tip flex gap-3 rounded-lg py-3 pl-4 pr-3">
+          <Lightbulb size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
           <p className="text-[var(--github-text-primary)] text-sm leading-relaxed">{renderText(content)}</p>
         </div>
       );
 
     case 'warning':
       return (
-        <div className="flex gap-3 bg-amber-500/5 border border-amber-500/20 rounded-lg p-3">
-          <AlertTriangle size={16} className="text-amber-400 shrink-0 mt-0.5" />
+        <div className="tl-callout tl-callout-warning flex gap-3 rounded-lg py-3 pl-4 pr-3">
+          <AlertTriangle size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
           <p className="text-[var(--github-text-primary)] text-sm leading-relaxed">{renderText(content)}</p>
         </div>
       );
 
     case 'info':
       return (
-        <div className="flex gap-3 bg-blue-500/5 border border-blue-500/20 rounded-lg p-3">
-          <Info size={16} className="text-blue-400 shrink-0 mt-0.5" />
+        <div className="tl-callout tl-callout-info flex gap-3 rounded-lg py-3 pl-4 pr-3">
+          <Info size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
           <p className="text-[var(--github-text-primary)] text-sm leading-relaxed">{renderText(content)}</p>
         </div>
       );

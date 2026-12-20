@@ -74,6 +74,15 @@ export const ROADMAP_AVAILABLE: readonly RoadmapGroup[] = [
     ],
   },
   {
+    group: 'Parcours et classes',
+    items: [
+      '7 parcours métier, reliés aux leçons qui comptent pour chacun',
+      'Tout le site et l\'application en français et en anglais',
+      'Un espace enseignant sur demande : classes, code d\'invitation, devoirs',
+      'Des leçons réussies vérifiées par le serveur, visibles par l\'enseignant',
+    ],
+  },
+  {
     group: 'En confiance',
     items: [
       'Gratuit, sans publicité, sans compte obligatoire',
@@ -86,16 +95,23 @@ export const ROADMAP_AVAILABLE: readonly RoadmapGroup[] = [
 
 export const ROADMAP_IN_PROGRESS: readonly RoadmapGroup[] = [
   {
-    group: 'Espaces enseignants et écoles',
+    group: 'Des parcours métier qui valident',
     items: [
-      'Des classes avec code d\'invitation pour tes élèves',
-      'Un espace établissement pour valider ses enseignants',
+      'Des épreuves sans indice sur trois niveaux, en commençant par Développeur·se',
+      'Un certificat PDF quand un niveau est réussi',
+    ],
+  },
+  {
+    group: 'L\'espace enseignant, la suite',
+    items: [
+      'Des notes et des appréciations de l\'enseignant',
+      'Une attestation PDF de ce que l\'élève a réussi',
     ],
   },
   {
     group: 'Des bases au niveau intermédiaire',
     items: [
-      'Chercher, trier et découper du texte (find, sort, cut… déjà là ; diff arrive)',
+      'Chercher, trier, découper et comparer du texte (find, sort, cut et diff sont déjà là)',
       'Archives, disque, sed, awk, et les éditeurs nano et vim',
       'Enquêter dans des journaux, écrire ses premiers scripts',
       'Une mission finale sans indice, puis des pistes pour la suite',
@@ -118,15 +134,14 @@ export const ROADMAP_PLANNED: readonly RoadmapGroup[] = [
     ],
   },
   {
-    group: 'En plusieurs langues',
+    group: 'Encore plus de langues',
     items: [
-      'Anglais, néerlandais et allemand',
+      'Néerlandais et allemand',
     ],
   },
   {
     group: 'Pour les écoles',
     items: [
-      'Le suivi détaillé de la progression de chaque élève',
       'Intégration aux plateformes de cours (Moodle, Canvas…)',
       'Badges de compétences reconnus',
     ],
@@ -135,7 +150,7 @@ export const ROADMAP_PLANNED: readonly RoadmapGroup[] = [
 
 // ── For teachers ─────────────────────────────────────────────────────────────
 
-/** What the platform already offers a class. Planned items (per-student progress, LMS) stay in ROADMAP_PLANNED.
+/** What the platform already offers a class. Planned items (LMS, badges) stay in ROADMAP_PLANNED.
  * `soon` marks what is not open yet: the landing shows a clock there, never a tick. */
 export const FOR_TEACHERS = [
   {
@@ -144,14 +159,14 @@ export const FOR_TEACHERS = [
     description: "Tes élèves ouvrent le site et pratiquent tout de suite : aucun compte, aucune installation, toutes les leçons accessibles.",
   },
   {
-    title: 'Bientôt : un espace enseignant',
-    soon: true,
-    description: "Créer une classe, partager un code d'invitation et voir qui l'a rejointe. Le suivi de la progression de chaque élève suivra.",
+    title: 'Un espace enseignant, sur demande',
+    soon: false,
+    description: "Demande-le depuis ton profil. Une fois validé, tu crées une classe, partages un code d'invitation, donnes un parcours métier en devoir et suis la progression de chaque élève.",
   },
   {
-    title: 'Bientôt : un espace établissement',
-    soon: true,
-    description: "Une école, une université ou un centre de formation validera ses propres enseignants et ne verra que ses classes.",
+    title: 'Un espace établissement',
+    soon: false,
+    description: "Une école, une université ou un centre de formation valide ses propres enseignants et ne voit que ses classes. Il s'ouvre sur demande.",
   },
 ] as const;
 
