@@ -73,7 +73,7 @@ describe('privacy policy in two languages', () => {
     const enBlocks = blocks(en);
     expect(enBlocks).toHaveLength(frBlocks.length);
     const pairs: Pair[] = frBlocks.map((text, i) => ({ key: `block ${i}`, fr: text, en: enBlocks[i] }));
-    const identical = ['5. Cookies', 'Classes', 'Anthropic (Claude)', 'OpenAI', 'Google (Gemini)'];
+    const identical = ['Classes', 'Anthropic (Claude)', 'OpenAI', 'Google (Gemini)'];
     // The English page adds one sentence beside the date: the French text is the reference.
     const problems = auditPairs(pairs, { sameInBoth: identical }).filter((p) => !p.includes('Translated from the French version'));
     expect(problems).toEqual([]);
@@ -92,13 +92,13 @@ describe('privacy policy in two languages', () => {
     const { container } = renderAt('/privacy');
     expect(container.firstElementChild?.getAttribute('lang')).toBe('fr');
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Politique de confidentialité');
-    expect(screen.getByText('Dernière mise à jour : 14 décembre 2026')).toBeTruthy();
+    expect(screen.getByText('Dernière mise à jour : 20 décembre 2026')).toBeTruthy();
     expect(PRIVACY_COPY.fr.seo).toEqual({ title: PAGE_SEO.privacy.title, description: PAGE_SEO.privacy.description });
   });
 
   it('carries the same update date in both languages', () => {
-    expect(PRIVACY_COPY.fr.updated).toContain('14 décembre 2026');
-    expect(PRIVACY_COPY.en.updated).toContain('14 December 2026');
+    expect(PRIVACY_COPY.fr.updated).toContain('20 décembre 2026');
+    expect(PRIVACY_COPY.en.updated).toContain('20 December 2026');
   });
 
   it('has its English address, prerendered and routed before the SPA catch-all', () => {
