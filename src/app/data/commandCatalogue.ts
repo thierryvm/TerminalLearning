@@ -292,14 +292,14 @@ const baseCatalogue: BaseCategory[] = [
         recommendedFor: ['linux', 'macos'],
         variants: [
           { environment: 'linux', command: 'base64 -d fichier.txt' },
-          { environment: 'macos', command: 'base64 -d fichier.txt' },
+          { environment: 'macos', command: 'base64 -d -i fichier.txt' },
         ],
         compatibility: ['linux', 'macos'],
         syntax: 'base64 [-d] [fichier]',
         summary: 'Encoder ou décoder du texte en base64',
         commonErrors: [
           'Croire que base64 cache un secret : c’est un encodage, pas un chiffrement. N’importe qui le décode avec -d.',
-          'macOS : la version d’Apple lit aussi un fichier avec -i (base64 -i fichier.txt). Ce terminal montre la version GNU de Linux.',
+          'macOS : la version d’Apple lit un fichier avec -i (base64 -d -i fichier.txt). Ce terminal montre la version GNU de Linux, où -i veut dire autre chose.',
           'Windows : pas de base64 dans PowerShell, on passe par [Convert]::FromBase64String.',
         ],
       },

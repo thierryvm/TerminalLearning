@@ -191,7 +191,7 @@ export const lecture: CategoryEn = {
       summary: 'Encode or decode text in base64',
       errors: [
         'Believing base64 hides a secret: it is an encoding, not encryption. Anyone decodes it with -d.',
-        'macOS: Apple’s version also reads a file with -i (base64 -i file.txt). This terminal shows the GNU version from Linux.',
+        'macOS: Apple’s version reads a file with -i (base64 -d -i file.txt). This terminal shows the GNU version from Linux, where -i means something else.',
         'Windows: PowerShell has no base64, you go through [Convert]::FromBase64String.',
       ],
       examples: [
