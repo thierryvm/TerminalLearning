@@ -1,12 +1,6 @@
-import type { CSSProperties } from 'react';
 import { Lightbulb, AlertTriangle, Info } from 'lucide-react';
 import type { ContentBlock, EnvId } from '@/app/data/curriculum';
 import { renderInlineMarkdown } from '@/lib/renderInlineMarkdown';
-
-type Accent = CSSProperties & { '--tl-accent': string };
-const TIP: Accent = { '--tl-accent': '#10b981' };
-const WARNING: Accent = { '--tl-accent': '#f59e0b' };
-const INFO: Accent = { '--tl-accent': '#38bdf8' };
 
 /** One block of a lesson's theory. Shared by the lesson page and its prerendered reading view. */
 export function BlockRenderer({ block, env = 'linux' }: { block: ContentBlock; env?: EnvId }) {
@@ -59,7 +53,7 @@ export function BlockRenderer({ block, env = 'linux' }: { block: ContentBlock; e
 
     case 'tip':
       return (
-        <div className="tl-callout flex gap-3 rounded-lg py-3 pl-4 pr-3" style={TIP}>
+        <div className="tl-callout tl-callout-tip flex gap-3 rounded-lg py-3 pl-4 pr-3">
           <Lightbulb size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
           <p className="text-[var(--github-text-primary)] text-sm leading-relaxed">{renderText(content)}</p>
         </div>
@@ -67,7 +61,7 @@ export function BlockRenderer({ block, env = 'linux' }: { block: ContentBlock; e
 
     case 'warning':
       return (
-        <div className="tl-callout flex gap-3 rounded-lg py-3 pl-4 pr-3" style={WARNING}>
+        <div className="tl-callout tl-callout-warning flex gap-3 rounded-lg py-3 pl-4 pr-3">
           <AlertTriangle size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
           <p className="text-[var(--github-text-primary)] text-sm leading-relaxed">{renderText(content)}</p>
         </div>
@@ -75,7 +69,7 @@ export function BlockRenderer({ block, env = 'linux' }: { block: ContentBlock; e
 
     case 'info':
       return (
-        <div className="tl-callout flex gap-3 rounded-lg py-3 pl-4 pr-3" style={INFO}>
+        <div className="tl-callout tl-callout-info flex gap-3 rounded-lg py-3 pl-4 pr-3">
           <Info size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
           <p className="text-[var(--github-text-primary)] text-sm leading-relaxed">{renderText(content)}</p>
         </div>

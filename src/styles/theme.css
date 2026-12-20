@@ -741,7 +741,11 @@
   }
 
   /* ── Lesson theory: the same surfaces as the landing ─────────────────── */
-  /* A callout: tinted surface and a coloured bar on its left. */
+  /* A callout: tinted surface and a coloured bar on its left. The colour comes
+     from a class, not an inline style: the prerender drops style attributes. */
+  .tl-callout-tip { --tl-accent: #10b981; }
+  .tl-callout-warning { --tl-accent: #f59e0b; }
+  .tl-callout-info { --tl-accent: #38bdf8; }
   .tl-callout {
     border: 1px solid color-mix(in srgb, var(--tl-accent) 22%, var(--github-border-secondary));
     background: color-mix(in srgb, var(--tl-accent) 6%, transparent);
