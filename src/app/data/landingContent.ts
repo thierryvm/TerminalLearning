@@ -15,7 +15,7 @@ import type { SelectedEnvironment } from '../context/EnvironmentContext';
 // landing page only needs the totals, not the full data. A drift test in
 // `src/test/landingTotals.test.ts` re-imports both and fails if these
 // constants get out of sync with the actual catalogue/curriculum.
-export const TOTAL_LESSONS = 66;
+export const TOTAL_LESSONS = 69;
 export const TOTAL_COMMANDS = 82;
 /** Count of environments with `status: 'active'` in `types/curriculum.ts`. */
 export const ACTIVE_ENVIRONMENTS_COUNT = 3;
@@ -238,7 +238,7 @@ export const MODULE_PREVIEWS: ModulePreview[] = [
   { id: 'redirection', title: 'Redirection & Pipes', description: 'Chaîne les commandes et redirige les flux de données', iconName: 'GitMerge', color: '#06b6d4', level: 2, firstLessonId: 'redirection-sortie', lessonCount: 4 },
   { id: 'variables', title: 'Variables & Scripts', description: "Maîtrise les variables d'environnement, les fichiers de config et l'automatisation", iconName: 'Code2', color: '#f59e0b', level: 3, firstLessonId: 'env-vars', lessonCount: 6 },
   { id: 'reseau', title: 'Réseau & SSH', description: 'Teste la connectivité, effectue des requêtes HTTP et connecte-toi à des serveurs distants', iconName: 'Globe', color: '#06b6d4', level: 3, firstLessonId: 'ping', lessonCount: 6 },
-  { id: 'git', title: 'Git Fondamentaux', description: "Maîtrise le contrôle de version avec Git — l'outil indispensable de tout développeur professionnel", iconName: 'GitBranch', color: '#f97316', level: 4, firstLessonId: 'git-init', lessonCount: 7 },
+  { id: 'git', title: 'Git Fondamentaux', description: "Maîtrise le contrôle de version avec Git — l'outil indispensable de tout développeur professionnel", iconName: 'GitBranch', color: '#f97316', level: 4, firstLessonId: 'git-init', lessonCount: 10 },
   { id: 'github-collaboration', title: 'GitHub & Collaboration', description: 'Synchronise ton travail avec des dépôts distants, ouvre des Pull Requests et collabore comme en entreprise', iconName: 'GitFork', color: '#8b5cf6', level: 4, firstLessonId: 'git-remote', lessonCount: 7 },
   { id: 'ia-dev', title: "L'IA comme outil dev", description: "Maîtrise l'IA comme amplificateur de tes compétences — du prompt au déploiement", iconName: 'Bot', color: '#a78bfa', level: 5, firstLessonId: 'ia-dev-intro', lessonCount: 12 },
 ];

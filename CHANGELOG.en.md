@@ -5,6 +5,18 @@
 
 ---
 
+## 🌿 20 December 2026 — Git: undo, put aside, read the history
+
+*Git Fundamentals module · 3 lessons · 69 lessons in total*
+
+**The challenge:** the simulator could already run `git stash`, `git reset`, `git restore` and `git tag`, but no lesson talked about them. The Git module stopped at merging, while a developer spends their days undoing a mistake, switching topics and reading the history.
+
+**The decision:** three lessons in the Git module, in French and in English: "Undo without panicking" (`git restore`, `git restore --staged`, `git reset --soft/--mixed/--hard`), "Put your work aside" (`git stash`, `pop`, `apply`, `drop`) and "Read the history" (`git log --graph --all`, `git show`, `git log -p`, `git tag`). Every output shown was compared with a real Git 2.43.
+
+**The impact:** 69 lessons instead of 66, 10 in the Git module instead of 7. The Developer and Ethical hacking paths cite them. 4,399 tests passing.
+
+---
+
 ## 🏴 20 December 2026 — An Ethical hacking path
 
 *Career paths · 8th path · no migration*

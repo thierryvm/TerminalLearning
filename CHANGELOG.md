@@ -5,6 +5,18 @@
 
 ---
 
+## 🌿 20 décembre 2026 — Git : annuler, mettre de côté, relire l'historique
+
+*Module Git Fondamentaux · 3 leçons · 69 leçons au total*
+
+**Le défi :** le simulateur savait déjà faire `git stash`, `git reset`, `git restore` et `git tag`, mais aucune leçon n'en parlait. Le module Git s'arrêtait à la fusion, alors qu'un développeur passe ses journées à défaire une erreur, à changer de sujet et à relire l'historique.
+
+**La décision :** trois leçons dans le module Git, en français et en anglais : « Annuler sans paniquer » (`git restore`, `git restore --staged`, `git reset --soft/--mixed/--hard`), « Mettre son travail de côté » (`git stash`, `pop`, `apply`, `drop`) et « Lire l'historique » (`git log --graph --all`, `git show`, `git log -p`, `git tag`). Chaque sortie montrée a été comparée à un vrai Git 2.43.
+
+**L'impact :** 69 leçons au lieu de 66, 10 dans le module Git au lieu de 7. Les parcours Développeur et Hacking éthique les citent. 4 399 tests verts.
+
+---
+
 ## 🏴 20 décembre 2026 — Un parcours Hacking éthique
 
 *Parcours métier · 8e parcours · sans migration*

@@ -755,6 +755,12 @@ La réponse a été de traiter la traduction comme du code. Chaque page a une se
 
 Le test a d'abord protesté contre des traductions justes : « journal » voulait dire ce journal, pas un journal système, et « on branche le reste » ne parlait pas de Git. Il a fallu lui apprendre qu'un mot peut avoir deux sens. Puis on a glissé quatre fautes exprès dans le texte anglais, et il les a toutes trouvées.
 
+### Une Ferrari en marche arrière (20 décembre 2026)
+
+Thierry a ouvert le module Git et l'a trouvé maigre. À raison, mais pas pour la raison attendue : le simulateur savait déjà mettre du travail de côté, annuler un commit et poser un tag. Les leçons, elles, s'arrêtaient à la fusion.
+
+Le travail a donc été d'écrire plus que de coder. Trois leçons, chacune rejouée dans le terminal et comparée à un vrai Git. Les exercices prévoient les faux pas : un apprenant qui committe au lieu d'annuler apprend `git reset --soft HEAD~1` au lieu d'être bloqué.
+
 ---
 
 ## Épilogue ouvert

@@ -2,8 +2,8 @@
 /**
  * Guard: anti-drift du compteur de leçons dans la doc markdown d'ÉTAT PRÉSENT.
  *
- * Contexte : le curriculum est passé à 66 leçons (ajout « Anatomie d'une
- * commande » au Module 1, mai 2026), mais un compteur obsolète peut persister
+ * Contexte : le curriculum est passé à 69 leçons (trois leçons Git ajoutées
+ * le 20 décembre 2026 : annuler, mettre de côté, lire l'historique), mais un compteur obsolète peut persister
  * dans plusieurs docs. Le garde-fou `seo.test.ts` ne couvre que le HTML/SEO
  * public (numberOfLessons dérivé), pas la doc markdown.
  * Ce test étend la couverture aux fichiers de doc qui affirment un état présent.
@@ -32,24 +32,24 @@ const PRESENT_STATE_DOCS = [
 ];
 
 // Détecte un compteur de leçons obsolète "65 lessons" / "65 leçon(s)".
-const STALE_LESSON_COUNT = /65[\s-]*(le[çc]on|lesson)/i;
+const STALE_LESSON_COUNT = /66[\s-]*(le[çc]on|lesson)/i;
 
 describe('doc lesson count — anti-drift guard', () => {
-  it('le curriculum compte bien 66 leçons (ancrage source de vérité)', () => {
+  it('le curriculum compte bien 69 leçons (ancrage source de vérité)', () => {
     // Si cette assertion casse, le curriculum a changé de taille : mettre à
     // jour la doc d'état présent ET le pattern de ce test ensemble.
-    expect(getTotalLessons()).toBe(66);
+    expect(getTotalLessons()).toBe(69);
   });
 
   it.each(PRESENT_STATE_DOCS)(
-    '%s ne contient aucun compteur "64 leçons/lessons" obsolète',
+    '%s ne contient aucun compteur "66 leçons/lessons" obsolète',
     (relPath) => {
       const content = readFileSync(resolve(ROOT, relPath), 'utf-8');
       const match = content.match(STALE_LESSON_COUNT);
       expect(
         match,
         match
-          ? `"${match[0]}" trouvé dans ${relPath} — le curriculum compte 66 leçons, pas 65. Corriger l'assertion d'état présent (l'historique CHANGELOG/STORY/audits/reports reste inchangé).`
+          ? `"${match[0]}" trouvé dans ${relPath} — le curriculum compte 69 leçons, pas 66. Corriger l'assertion d'état présent (l'historique CHANGELOG/STORY/audits/reports reste inchangé).`
           : undefined,
       ).toBeNull();
     },
