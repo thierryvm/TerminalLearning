@@ -1,16 +1,23 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { Outlet, useLocation, useNavigationType } from 'react-router';
 import { Sidebar, MenuButton } from './Sidebar';
 import { useLocale } from '../i18n/locale';
 import { APP_COPY } from '../i18n/app';
+import { useEnvironment } from '../context/EnvironmentContext';
+import { ENV_GLOW } from './landing/envGlow';
 
 export function Layout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const t = APP_COPY[useLocale()].sidebar;
   const main = useMainScrollRestoration();
+  const { selectedEnv } = useEnvironment();
 
   return (
-    <div className="h-dvh flex overflow-hidden bg-[var(--github-bg)]">
+    // The colour of the chosen system lights every page of the app (titles, cards).
+    <div
+      className="tl-page h-dvh flex overflow-hidden bg-[var(--github-bg)]"
+      style={{ '--env-glow': ENV_GLOW[selectedEnv] } as CSSProperties}
+    >
       {/* Keyboard users jump past the menu and its 11 modules straight to the page. */}
       <a
         href="#contenu"

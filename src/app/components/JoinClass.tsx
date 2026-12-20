@@ -98,7 +98,7 @@ function JoinClassContent() {
           <span className="text-emerald-400" aria-hidden="true">
             <School size={28} />
           </span>
-          <h1 className="text-2xl font-semibold text-[var(--github-text-primary)]">
+          <h1 className="tl-display tl-display-lit text-2xl sm:text-3xl font-semibold">
             {t.title}
           </h1>
         </div>

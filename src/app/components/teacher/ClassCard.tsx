@@ -21,7 +21,7 @@
  * API failure (rare — iOS Safari requires user gesture which we have)
  * surfaces a discreet "Copie impossible" without throwing.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { ArrowRight, Check, Copy, Users } from 'lucide-react';
 import { Link } from 'react-router';
 
@@ -100,13 +100,14 @@ export function ClassCard({ data }: ClassCardProps) {
   return (
     <Card
       variant="tl-surface"
-      className={`px-5 py-5 gap-4 h-full transition-colors ${archived ? 'opacity-80' : 'hover:border-emerald-500/40'}`}
+      className={`tl-accent-top px-5 py-5 gap-4 h-full transition-colors ${archived ? 'opacity-80' : 'hover:border-emerald-500/40'}`}
+      style={{ '--tl-accent': archived ? '#f59e0b' : '#10b981' } as CSSProperties}
       role="region"
       aria-labelledby={`class-${data.id}-name`}
     >
       <header className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 id={`class-${data.id}-name`} className="text-lg font-semibold text-[var(--github-text-primary)] truncate" title={data.name}>
+          <h3 id={`class-${data.id}-name`} className="text-lg font-semibold text-[var(--github-text-heading)] truncate" title={data.name}>
             {/* Mouse shortcut; keyboard users reach the same page through « Ouvrir la classe ». */}
             <Link
               to={classPath}

@@ -179,7 +179,7 @@ function ProfilePageContent() {
         {t.backDashboard}
       </Link>
 
-      <h1 className="text-2xl font-semibold text-[var(--github-text-primary)] mb-2">{t.heading}</h1>
+      <h1 className="tl-display tl-display-lit text-2xl sm:text-3xl font-semibold mb-2">{t.heading}</h1>
       <p className="text-sm text-[var(--github-text-secondary)] mb-8">
         {t.intro} <span className="text-[var(--github-text-secondary)]/70">{t.introSoon}</span>
       </p>

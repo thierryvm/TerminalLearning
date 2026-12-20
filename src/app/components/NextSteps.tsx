@@ -70,7 +70,7 @@ export function NextStepsContent() {
             <Footprints size={16} aria-hidden="true" />
             {t.eyebrow}
           </p>
-          <h1 className="text-2xl sm:text-3xl font-bold text-[var(--github-text-primary)] mb-3">{t.title}</h1>
+          <h1 className="tl-display tl-display-lit text-2xl sm:text-3xl font-semibold mb-3">{t.title}</h1>
           <p className="text-[var(--github-text-secondary)] leading-relaxed max-w-2xl">{t.intro}</p>
         </header>
 
