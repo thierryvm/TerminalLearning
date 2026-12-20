@@ -13,7 +13,7 @@
 
 **The decision:** "Organise your folders" (`mkdir -p`, `cp -r`, `rmdir`), "Find a file" (`find -name`, `-iname`, `-type`, `Get-ChildItem -Recurse -Filter`) and a first mission with no command given: tidying up a messy `downloads` folder. The engine now accepts the wildcards of `Move-Item`, `Copy-Item` and `Remove-Item` and the `mkdir a, b` lists, like a real `pwsh` 7, and `rmdir` speaks like macOS on macOS.
 
-**The impact:** 72 lessons instead of 69, 8 in the Files module instead of 5. Five career paths cite the new lessons. 4,465 tests green.
+**The impact:** 72 lessons instead of 69, 8 in the Files module instead of 5. Six career paths cite the new lessons. 4,465 tests green.
 
 ---
 

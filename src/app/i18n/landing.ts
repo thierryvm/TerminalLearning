@@ -374,7 +374,7 @@ export const LANDING_CONTENT_EN = {
         'Free, ad-free, no account required',
         'An optional AI tutor with your own key',
         'Keyboard and mobile accessible, data protected (GDPR)',
-        'Every change checked by more than 3,000 tests',
+        'Every change checked by more than 4,000 tests',
       ],
     },
   ],
@@ -396,10 +396,10 @@ export const LANDING_CONTENT_EN = {
     {
       group: 'From the basics to intermediate',
       items: [
-        'Find, sort, cut and compare text (find, sort, cut and diff are already here)',
+        'Sort, cut and compare text (sort, cut and diff are already here)',
         'Archives, disk, sed, awk, and the nano and vim editors',
         'Investigate logs, write your first scripts',
-        'A final mission with no hints, then ideas for what comes next',
+        'A mission with no hints at the end of each module (the Files one is live)',
       ],
     },
     {
@@ -426,7 +426,7 @@ export const LANDING_CONTENT_EN = {
     { title: 'A teacher space, on request', description: "Ask for it from your profile. Once approved, you create a class, share an invitation code, set a career path as an assignment and follow each student's progress." },
     { title: 'A school space', description: 'A school, university or training centre approves its own teachers and only sees its own classes. It opens on request.' },
   ],
-  trustBadges: ['A+ Security Rating', '100% Open Source', 'Free Forever', 'GDPR Compliant', '3,000+ tests · CI green'],
+  trustBadges: ['A+ Security Rating', '100% Open Source', 'Free Forever', 'GDPR Compliant', '4,000+ tests · CI green'],
   stats: ['Modules', 'Lessons', 'Commands', 'Environments'],
   modules: {
     navigation: { title: 'Navigation', description: 'Find your way around the file system' },
