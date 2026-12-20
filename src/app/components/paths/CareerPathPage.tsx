@@ -1,5 +1,9 @@
+import type { CSSProperties } from 'react';
 import { Link, useParams } from 'react-router';
-import { ArrowLeft, ArrowRight, BookOpen, Check, Compass, ExternalLink, Hourglass, Terminal, Target } from 'lucide-react';
+import {
+  ArrowLeft, ArrowRight, BarChart3, BookOpen, Check, Code2, Compass, ExternalLink, GraduationCap, Hourglass,
+  LifeBuoy, Palette, Server, ShieldCheck, Terminal, Target, type LucideIcon,
+} from 'lucide-react';
 import { curriculum } from '../../data/curriculum';
 import { findCareerPath, type CareerPath } from '../../data/careerPaths';
 import { MODULE_ICONS } from '../../data/landingContent';
@@ -13,22 +17,48 @@ import { useAlternates } from '../../i18n/useAlternates';
 import { LanguageSwitch } from '../../i18n/LanguageSwitch';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
-import { Card } from '../ui/card';
+import { useOptionalEnvironment } from '../../context/EnvironmentContext';
+import { ENV_GLOW } from '../landing/envGlow';
 import { NotFound } from '../NotFound';
 import { CompetencyFramework } from './CompetencyFramework';
 
 const linkFocus =
   'rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--github-bg)]';
 
-/** Header shared by the index and each path, with a crawlable link back. */
+type Lit = CSSProperties & { '--env-glow'?: string; '--tl-accent'?: string };
+
+/** One icon per job: a quick landmark in the list (Compass for a path added later). */
+const PATH_ICONS: Record<string, LucideIcon> = {
+  developpeur: Code2,
+  'admin-systeme-devops': Server,
+  data: BarChart3,
+  cybersecurite: ShieldCheck,
+  'support-informatique': LifeBuoy,
+  'creatifs-bureautique': Palette,
+  'enseignants-etudiants': GraduationCap,
+};
+
+function stepModules(path: CareerPath) {
+  return path.steps.flatMap((step) => {
+    const mod = curriculum.find((m) => m.id === step.moduleId);
+    return mod ? [{ step, mod }] : [];
+  });
+}
+
+/**
+ * Header shared by the index and each path, with a crawlable link back. The page
+ * takes the colour of the chosen system, like the landing (absent at build time).
+ */
 function PathsShell({ back, backLabel, children }: { back: string; backLabel: string; children: React.ReactNode }) {
   const locale = useLocale();
   const t = PATHS_COPY[locale];
+  const env = useOptionalEnvironment();
+  const style: Lit = env ? { '--env-glow': ENV_GLOW[env] } : {};
   return (
-    <div lang={locale} className="min-h-dvh bg-[var(--github-bg)] text-[var(--github-text-primary)]">
+    <div lang={locale} className="tl-page min-h-dvh bg-[var(--github-bg)] text-[var(--github-text-primary)]" style={style}>
       <nav
         aria-label={t.navAria}
-        className="border-b border-[var(--github-border-primary)]/50 px-6 pb-4 pt-[max(1rem,var(--inset-top))] flex items-center justify-between gap-4 max-w-4xl mx-auto"
+        className="border-b border-[var(--github-border-primary)]/50 px-6 pb-4 pt-[max(1rem,var(--inset-top))] flex items-center justify-between gap-4 max-w-5xl mx-auto"
       >
         <Link to={localizePath('/', locale)} className={`flex items-center gap-2.5 min-h-11 ${linkFocus}`}>
           <Terminal size={18} className="text-emerald-400" aria-hidden="true" />
@@ -45,8 +75,20 @@ function PathsShell({ back, backLabel, children }: { back: string; backLabel: st
           <LanguageSwitch />
         </div>
       </nav>
-      <main className="max-w-4xl mx-auto px-6 py-10">{children}</main>
+      <main className="max-w-5xl mx-auto px-6 pb-16">{children}</main>
     </div>
+  );
+}
+
+/** The top of each page: lit from its upper edge, like the sections of the landing. */
+function PathsHero({ eyebrow, title, children }: { eyebrow: string; title: string; children: React.ReactNode }) {
+  return (
+    <header className="tl-lit -mx-6 px-6 pt-12 pb-10 md:pt-16 mb-4">
+      <div className="tl-lit-glow" aria-hidden="true" />
+      <p className="font-mono text-xs uppercase tracking-widest text-emerald-400 mb-3">{eyebrow}</p>
+      <h1 className="tl-display tl-display-lit text-3xl md:text-4xl font-semibold mb-4">{title}</h1>
+      {children}
+    </header>
   );
 }
 
@@ -58,43 +100,55 @@ export function CareerPathIndexContent() {
   const followed = useCareerPath();
   return (
     <PathsShell back="/" backLabel={t.home}>
-      <div className="flex items-center gap-3 mb-3">
-        <div className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
-          <Compass size={20} className="text-emerald-400" aria-hidden="true" />
-        </div>
-        <h1 className="text-2xl font-bold text-[var(--github-text-primary)]">{t.indexTitle}</h1>
-      </div>
-      <p className="text-[var(--github-text-secondary)] leading-relaxed mb-8 max-w-2xl">
-        {t.indexIntro}
-      </p>
+      <PathsHero eyebrow={t.jobsCount(careerPathsIn(locale).length)} title={t.indexTitle}>
+        <p className="text-[var(--github-text-secondary)] leading-relaxed max-w-2xl">{t.indexIntro}</p>
+      </PathsHero>
 
       <ul className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {careerPathsIn(locale).map((path) => (
-          <li key={path.slug}>
-            <Link
-              to={localizePath(`/parcours/${path.slug}`, locale)}
-              className="group block h-full rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--github-bg)]"
-            >
-              <Card
-                variant="tl-surface"
-                className={`h-full p-5 transition-colors group-hover:border-emerald-500/40 ${followed?.slug === path.slug ? 'border-emerald-500/50' : ''}`}
+        {careerPathsIn(locale).map((path) => {
+          const Icon = PATH_ICONS[path.slug] ?? Compass;
+          const mods = stepModules(path);
+          const lessons = path.steps.reduce((n, s) => n + s.lessons.length, 0);
+          const isFollowed = followed?.slug === path.slug;
+          return (
+            <li key={path.slug}>
+              <Link
+                to={localizePath(`/parcours/${path.slug}`, locale)}
+                className={`tl-card tl-card-link group flex h-full flex-col rounded-2xl p-5 ${isFollowed ? 'tl-halo' : ''} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--github-bg)]`}
               >
-                {followed?.slug === path.slug && (
-                  <Badge variant="pill-emerald" className="mb-2">
-                    <Check size={12} aria-hidden="true" />
-                    {t.yourPath}
-                  </Badge>
-                )}
-                <h2 className="text-[var(--github-text-primary)] font-semibold mb-1">{path.title}</h2>
-                <p className="text-[var(--github-text-secondary)] text-sm leading-relaxed mb-3">{path.audience}</p>
-                <span className="inline-flex items-center gap-1.5 text-emerald-400 text-sm">
-                  {t.seePath(path.steps.length)}
-                  <ArrowRight size={14} aria-hidden="true" />
-                </span>
-              </Card>
-            </Link>
-          </li>
-        ))}
+                <div className="flex items-start justify-between gap-3 mb-4">
+                  <span className="tl-path-icon" aria-hidden="true">
+                    <Icon size={20} />
+                  </span>
+                  {isFollowed && (
+                    <Badge variant="pill-emerald">
+                      <Check size={12} aria-hidden="true" />
+                      {t.yourPath}
+                    </Badge>
+                  )}
+                </div>
+                <h2 className="tl-display text-lg font-semibold mb-1">{path.title}</h2>
+                <p className="text-[var(--github-text-secondary)] text-sm leading-relaxed mb-5">{path.audience}</p>
+                <div className="mt-auto space-y-3">
+                  <div className="tl-route-mini" aria-hidden="true">
+                    {mods.map(({ mod }) => (
+                      <span key={mod.id} style={{ '--tl-accent': mod.color } as Lit} />
+                    ))}
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm">
+                    <span className="font-mono text-xs text-[var(--github-text-secondary)]">
+                      {t.modulesCount(mods.length)} · {t.keyLessons(lessons)}
+                    </span>
+                    <span className="tl-path-open inline-flex items-center gap-1.5 font-medium">
+                      {t.open}
+                      <ArrowRight size={14} aria-hidden="true" />
+                    </span>
+                  </div>
+                </div>
+              </Link>
+            </li>
+          );
+        })}
       </ul>
 
       <p className="mt-10 text-sm text-[var(--github-text-secondary)] leading-relaxed max-w-2xl">
@@ -115,7 +169,7 @@ function FollowPathButton({ path }: { path: CareerPath }) {
   const isFollowed = followed?.slug === path.slug;
   if (isFollowed) {
     return (
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-10">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <span role="status" className="inline-flex items-center gap-1.5 text-sm text-emerald-400">
           <Check size={14} aria-hidden="true" />
           {t.following}
@@ -127,7 +181,7 @@ function FollowPathButton({ path }: { path: CareerPath }) {
     );
   }
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-10">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
       <Button type="button" variant="emerald-soft" size="tl-nav-cta" onClick={() => setCareerPath(path.slug)}>
         <Compass size={14} aria-hidden="true" />
         {t.follow}
@@ -144,59 +198,64 @@ export function CareerPathContent({ path: source }: { path: CareerPath }) {
   const locale = useLocale();
   const t = PATHS_COPY[locale];
   const path = localizeCareerPath(source, locale);
+  const Icon = PATH_ICONS[path.slug] ?? Compass;
+  const mods = stepModules(path);
+  const lessons = path.steps.reduce((n, s) => n + s.lessons.length, 0);
   return (
     <PathsShell back="/parcours" backLabel={t.allPaths}>
-      <p className="text-emerald-400 text-sm font-mono mb-2">{t.eyebrow}</p>
-      <h1 className="text-2xl font-bold text-[var(--github-text-primary)] mb-2">{path.title}</h1>
-      <p className="text-[var(--github-text-secondary)] mb-4">{path.audience}</p>
-      <p className="text-[var(--github-text-primary)] leading-relaxed mb-6 max-w-2xl">{path.intro}</p>
-      <FollowPathButton path={path} />
+      <PathsHero eyebrow={t.eyebrow} title={path.title}>
+        <p className="text-lg text-[var(--github-text-secondary)] mb-4 max-w-2xl">{path.audience}</p>
+        <p className="text-[var(--github-text-primary)] leading-relaxed mb-6 max-w-2xl">{path.intro}</p>
+        <p className="flex flex-wrap items-center gap-2 mb-6 text-sm">
+          <span className="tl-card inline-flex items-center gap-2 rounded-full px-3 py-1.5">
+            <Icon size={14} className="text-emerald-400" aria-hidden="true" />
+            {t.modulesCount(mods.length)}
+          </span>
+          <span className="tl-card inline-flex items-center gap-2 rounded-full px-3 py-1.5">
+            <BookOpen size={14} className="text-emerald-400" aria-hidden="true" />
+            {t.keyLessons(lessons)}
+          </span>
+        </p>
+        <FollowPathButton path={path} />
+      </PathsHero>
 
-      <section aria-labelledby="etapes-title" className="mb-12">
-        <h2 id="etapes-title" className="text-xl font-bold text-[var(--github-text-primary)] mb-1">
+      <section aria-labelledby="etapes-title" className="mb-14">
+        <h2 id="etapes-title" className="tl-display text-2xl font-semibold mb-1">
           {t.stepsTitle}
         </h2>
-        <p className="text-[var(--github-text-secondary)] text-sm mb-6">
+        <p className="text-[var(--github-text-secondary)] text-sm mb-6 max-w-2xl">
           {t.stepsIntro}
         </p>
-        <ol className="space-y-4">
-          {path.steps.map((step, i) => {
-            const mod = curriculum.find((m) => m.id === step.moduleId);
-            if (!mod) return null;
-            const Icon = MODULE_ICONS[mod.iconName] ?? BookOpen;
+        <ol>
+          {mods.map(({ step, mod }, i) => {
+            const ModIcon = MODULE_ICONS[mod.iconName] ?? BookOpen;
             return (
-              <li key={step.moduleId}>
-                <Card variant="tl-surface" className="p-5">
-                  <div className="flex items-start gap-3">
-                    <div className="p-2 rounded-lg bg-[var(--github-bg)]/80 border border-[var(--github-border-primary)] shrink-0">
-                      <Icon size={16} style={{ color: mod.color }} aria-hidden="true" />
-                    </div>
-                    <div className="min-w-0">
-                      <h3 className="text-[var(--github-text-primary)] font-semibold">
-                        <span className="text-[var(--github-text-secondary)] font-mono text-sm mr-2" aria-hidden="true">{i + 1}.</span>
-                        {moduleTitle(mod, locale)}
-                      </h3>
-                      <p className="text-[var(--github-text-secondary)] text-sm leading-relaxed mt-1 mb-3">{step.why}</p>
-                      <ul className="space-y-1">
-                        {step.lessons.map((lessonId) => {
-                          const lesson = mod.lessons.find((l) => l.id === lessonId);
-                          if (!lesson) return null;
-                          return (
-                            <li key={lessonId}>
-                              <Link
-                                to={localizePath(`/app/learn/${mod.id}/${lesson.id}`, locale)}
-                                className={`inline-flex items-center gap-1.5 min-h-11 text-sm text-emerald-400 hover:text-emerald-300 underline-offset-2 hover:underline ${linkFocus}`}
-                              >
-                                <ArrowRight size={12} className="shrink-0" aria-hidden="true" />
-                                <span>{lessonTitle(mod.id, lesson, locale)}</span>
-                              </Link>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    </div>
-                  </div>
-                </Card>
+              <li key={step.moduleId} className="tl-route-step" style={{ '--tl-accent': mod.color } as Lit}>
+                <span className="tl-route-node" aria-hidden="true">{i + 1}</span>
+                <div className="tl-card tl-route-card rounded-2xl p-5 min-w-0">
+                  <h3 className="tl-display flex items-center gap-2 text-lg font-semibold">
+                    <ModIcon size={18} style={{ color: mod.color }} className="shrink-0" aria-hidden="true" />
+                    {moduleTitle(mod, locale)}
+                  </h3>
+                  <p className="text-[var(--github-text-secondary)] text-sm leading-relaxed mt-1 mb-4">{step.why}</p>
+                  <ul className="flex flex-wrap gap-2" aria-label={t.stepLessons}>
+                    {step.lessons.map((lessonId) => {
+                      const lesson = mod.lessons.find((l) => l.id === lessonId);
+                      if (!lesson) return null;
+                      return (
+                        <li key={lessonId} className="max-w-full">
+                          <Link
+                            to={localizePath(`/app/learn/${mod.id}/${lesson.id}`, locale)}
+                            className={`tl-lesson-chip inline-flex max-w-full items-center gap-2 min-h-11 rounded-xl px-3 text-sm ${linkFocus}`}
+                          >
+                            <ArrowRight size={13} className="shrink-0" aria-hidden="true" />
+                            <span className="min-w-0">{lessonTitle(mod.id, lesson, locale)}</span>
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
               </li>
             );
           })}
@@ -205,8 +264,8 @@ export function CareerPathContent({ path: source }: { path: CareerPath }) {
 
       <CompetencyFramework pathSlug={path.slug} locale={locale} />
 
-      <section aria-labelledby="bientot-title" className="mb-12">
-        <h2 id="bientot-title" className="text-xl font-bold text-[var(--github-text-primary)] mb-4">
+      <section aria-labelledby="bientot-title" className="mb-14">
+        <h2 id="bientot-title" className="tl-display text-2xl font-semibold mb-4">
           {t.soonTitle}
         </h2>
         <ul className="flex flex-wrap gap-2 mb-6">
@@ -219,38 +278,40 @@ export function CareerPathContent({ path: source }: { path: CareerPath }) {
             </li>
           ))}
         </ul>
-        <Card variant="tl-surface" className="p-5">
+        <div className="tl-card rounded-2xl p-5 border-l-2 border-l-amber-400/70">
           <div className="flex items-start gap-3">
             <Target size={18} className="text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
             <div>
-              <h3 className="text-[var(--github-text-primary)] font-semibold">{t.mission(path.mission.title)}</h3>
+              <h3 className="tl-display font-semibold">{t.mission(path.mission.title)}</h3>
               <p className="text-[var(--github-text-secondary)] text-sm leading-relaxed mt-1">
                 {path.mission.pitch} {t.missionNote}
               </p>
             </div>
           </div>
-        </Card>
+        </div>
       </section>
 
       <section aria-labelledby="ensuite-title">
-        <h2 id="ensuite-title" className="text-xl font-bold text-[var(--github-text-primary)] mb-1">{t.nextTitle}</h2>
-        <p className="text-[var(--github-text-secondary)] text-sm mb-4">
+        <h2 id="ensuite-title" className="tl-display text-2xl font-semibold mb-1">{t.nextTitle}</h2>
+        <p className="text-[var(--github-text-secondary)] text-sm mb-5 max-w-2xl">
           {t.nextIntro}
         </p>
-        <ul className="space-y-3">
+        <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {path.next.map((res) => (
             <li key={res.url}>
               <a
                 href={res.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`inline-flex items-center gap-1.5 min-h-11 text-emerald-400 hover:text-emerald-300 font-medium ${linkFocus}`}
+                className="tl-card tl-card-link group flex h-full flex-col rounded-2xl p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--github-bg)]"
               >
-                {res.label}
-                <ExternalLink size={12} aria-hidden="true" />
-                <span className="sr-only">{t.newTab}</span>
+                <span className="inline-flex items-center gap-1.5 font-medium text-emerald-400">
+                  {res.label}
+                  <ExternalLink size={12} aria-hidden="true" />
+                  <span className="sr-only">{t.newTab}</span>
+                </span>
+                <span className="text-[var(--github-text-secondary)] text-sm mt-1">{res.note}</span>
               </a>
-              <p className="text-[var(--github-text-secondary)] text-sm">{res.note}</p>
             </li>
           ))}
         </ul>

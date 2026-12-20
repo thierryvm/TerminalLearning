@@ -9,7 +9,6 @@ import { lessonTitle } from '../../i18n/curriculum';
 import { localizePath } from '../../i18n/paths';
 import type { Locale } from '../../i18n/locale';
 import { Badge } from '../ui/badge';
-import { Card } from '../ui/card';
 
 const linkFocus =
   'rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--github-bg)]';
@@ -28,7 +27,7 @@ function CompetencyCard({ competency, locale }: { competency: Competency; locale
     return cmd ? [{ to: localizePath(`/app/reference/${commandSlug(cmd)}`, locale), label: locale === 'en' ? cmd.name.replace(' et ', ' and ') : cmd.name }] : [];
   });
   return (
-    <Card variant="tl-surface" className="p-4">
+    <div className="tl-card rounded-xl p-4">
       <p className="text-[var(--github-text-primary)] text-sm leading-relaxed">{competency.statement}</p>
       {competency.practice && (
         <p className="text-[var(--github-text-secondary)] text-xs leading-relaxed mt-1">{competency.practice}</p>
@@ -98,7 +97,7 @@ function CompetencyCard({ competency, locale }: { competency: Competency; locale
           ))}
         </p>
       )}
-    </Card>
+    </div>
   );
 }
 
@@ -108,8 +107,8 @@ export function CompetencyFramework({ pathSlug, locale }: { pathSlug: string; lo
   const ref = referentialIn(pathSlug, locale);
   const all = [...foundationsIn(locale), ...(ref?.competencies ?? [])];
   return (
-    <section aria-labelledby="competences-title" className="mb-12">
-      <h2 id="competences-title" className="text-xl font-bold text-[var(--github-text-primary)] mb-1 flex items-center gap-2">
+    <section aria-labelledby="competences-title" className="mb-14">
+      <h2 id="competences-title" className="tl-display text-2xl font-semibold mb-1 flex items-center gap-2">
         <ShieldCheck size={20} className="text-emerald-400 shrink-0" aria-hidden="true" />
         {t.title}
       </h2>
@@ -120,7 +119,7 @@ export function CompetencyFramework({ pathSlug, locale }: { pathSlug: string; lo
         if (items.length === 0) return null;
         return (
           <div key={level} className="mb-6">
-            <h3 className="text-[var(--github-text-primary)] font-semibold">{t.levels[level]}</h3>
+            <h3 className="tl-display text-lg font-semibold">{t.levels[level]}</h3>
             <p className="text-[var(--github-text-secondary)] text-sm mb-3">{t.levelNotes[level]}</p>
             <ul className="space-y-3">
               {items.map((c) => (

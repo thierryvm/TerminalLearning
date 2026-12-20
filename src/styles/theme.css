@@ -551,6 +551,118 @@
       transform: translateX(3px);
     }
   }
+
+  /* ── Career path pages (/parcours): the same light as the landing ──────── */
+  /* A path card on the index: its modules drawn as a short route of coloured stops. */
+  .tl-route-mini {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .tl-route-mini::before {
+    content: '';
+    position: absolute;
+    left: 0.25rem;
+    right: 0.25rem;
+    top: 50%;
+    height: 1px;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--env-glow) 50%, var(--github-border-primary)), var(--github-border-primary));
+  }
+  .tl-route-mini > span {
+    position: relative;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+    background: var(--tl-accent, var(--env-glow));
+    box-shadow: 0 0 0 3px var(--github-bg-secondary);
+  }
+  .tl-path-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.75rem;
+    color: color-mix(in srgb, var(--env-glow) 75%, white);
+    background: color-mix(in srgb, var(--env-glow) 12%, var(--github-bg-tertiary));
+    border: 1px solid color-mix(in srgb, var(--env-glow) 30%, var(--github-border-primary));
+  }
+  .tl-path-open {
+    color: var(--github-text-secondary);
+    transition: color 0.2s ease;
+  }
+  .tl-path-open svg {
+    transition: transform 0.2s ease;
+  }
+  @media (hover: hover) {
+    .tl-card-link:hover .tl-path-open {
+      color: color-mix(in srgb, var(--env-glow) 70%, white);
+    }
+    .tl-card-link:hover .tl-path-open svg {
+      transform: translateX(3px);
+    }
+  }
+
+  /* A path page: the modules as stops on one rail, each in its own colour. */
+  .tl-route-step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    column-gap: 1rem;
+    padding-bottom: 1rem;
+  }
+  .tl-route-step::before {
+    content: '';
+    position: absolute;
+    left: calc(1.125rem - 0.5px);
+    top: 2.5rem;
+    bottom: 0;
+    width: 1px;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--tl-accent, var(--env-glow)) 55%, var(--github-border-primary)), var(--github-border-primary));
+  }
+  .tl-route-step:last-child {
+    padding-bottom: 0;
+  }
+  .tl-route-step:last-child::before {
+    display: none;
+  }
+  .tl-route-node {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 9999px;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.8125rem;
+    color: var(--github-text-heading);
+    background: color-mix(in srgb, var(--tl-accent, var(--env-glow)) 18%, var(--github-bg-tertiary));
+    border: 1px solid color-mix(in srgb, var(--tl-accent, var(--env-glow)) 70%, transparent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--tl-accent, var(--env-glow)) 10%, transparent);
+  }
+  .tl-route-card {
+    border-top: 2px solid color-mix(in srgb, var(--tl-accent, var(--env-glow)) 55%, transparent);
+  }
+  .tl-lesson-chip {
+    border: 1px solid var(--github-border-secondary);
+    background: color-mix(in srgb, var(--github-bg) 60%, transparent);
+    color: var(--github-text-primary);
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+  }
+  .tl-lesson-chip svg {
+    color: var(--tl-accent, var(--env-glow));
+    transition: transform 0.2s ease;
+  }
+  @media (hover: hover) {
+    .tl-lesson-chip:hover {
+      border-color: color-mix(in srgb, var(--tl-accent, var(--env-glow)) 60%, transparent);
+      background-color: color-mix(in srgb, var(--tl-accent, var(--env-glow)) 10%, var(--github-bg-tertiary));
+      color: var(--github-text-heading);
+    }
+    .tl-lesson-chip:hover svg {
+      transform: translateX(2px);
+    }
+  }
 }
 
 /* ── 2026 a11y — respect prefers-reduced-motion (WCAG 2.2 AA) ──────────── */
