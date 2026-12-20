@@ -107,7 +107,6 @@ export const COMPETENCIES_EN: Record<string, CompetencyText> = {
   'annuler-sans-perdre': {
     statement: "Undo a change or a commit without losing other people's work, by choosing the right command.",
     practice: 'Everyone makes mistakes; a developer knows how to go back without damaging the repository.',
-    availableWhen: 'the Git lesson “Undo without panicking”',
   },
   'brancher-fusionner': {
     statement: 'Work on a branch, switch from one branch to another and merge your work.',
@@ -116,7 +115,6 @@ export const COMPETENCIES_EN: Record<string, CompetencyText> = {
   'mettre-de-cote': {
     statement: 'Set work in progress aside to handle an emergency, then pick it up again.',
     practice: 'An urgent fix always lands in the middle of something else.',
-    availableWhen: 'the Git lesson “git stash”',
   },
   'proteger-ses-secrets': {
     statement: 'Keep secrets and generated files out of the repository with .gitignore and a .env file.',
