@@ -120,3 +120,47 @@ describe('TerminalPreview — prompts and blank lines as in a real shell', () =>
     expect(getByText('Path')).toBeTruthy();
   });
 });
+
+// ── Switching systems while a command is being typed ─────────────────────────
+
+describe('TerminalPreview — switching systems mid-command', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    localStorage.clear();
+  });
+
+  it('never leaves a PowerShell command under the bash prompt', async () => {
+    const { act } = await import('@testing-library/react');
+    const { useEnvironment } = await import('../app/context/EnvironmentContext');
+    vi.useFakeTimers();
+    let setEnv: (e: 'linux' | 'windows') => void = () => {};
+    function Switcher() {
+      setEnv = useEnvironment().setEnvironment;
+      return null;
+    }
+    Object.defineProperty(window, 'matchMedia', {
+      writable: true,
+      value: vi.fn(() => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() })),
+    });
+    const { getByTestId } = render(
+      <MemoryRouter>
+        <EnvironmentProvider>
+          <Switcher />
+          <TerminalPreview />
+        </EnvironmentProvider>
+      </MemoryRouter>,
+    );
+    const terminal = getByTestId('terminal-preview');
+    act(() => setEnv('windows'));
+    // Half-way through « Get-Location ».
+    await act(async () => { await vi.advanceTimersByTimeAsync(80 + 6 * 55); });
+    expect(terminal.textContent).toContain('Get-L');
+    act(() => setEnv('linux'));
+    // Right after the switch, then at every step of the restart: no Windows command left.
+    for (let t = 0; t < 12; t++) {
+      expect(terminal.textContent).toContain('user@terminal');
+      expect(terminal.textContent).not.toMatch(/Get-|Set-Location|PS C:/);
+      await act(async () => { await vi.advanceTimersByTimeAsync(40); });
+    }
+  });
+});
