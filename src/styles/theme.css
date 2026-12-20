@@ -900,10 +900,29 @@
   * These are in @layer base, so Tailwind utility classes (like text-sm, text-lg) automatically override them.
   */
 
+  /*
+   * The page stays put on a phone (Thierry, iPhone, 20/12/2026): iOS let the
+   * whole page be dragged left, right and past its top and bottom (elastic
+   * overscroll), showing a pale band behind it, although nothing overflows
+   * (0 px measured at 320 to 390 px). `overscroll-behavior-x: none`, on touch
+   * screens only, stops the sideways bounce on the root scroller (Safari 16+). The vertical axis keeps
+   * its native behaviour so pull-to-refresh still works (Android Chrome, iOS
+   * Safari); its bounce shows the dark page background, not a pale band.
+   * `overflow-x: hidden` stays as is: it is the WebKit guard of THI-149,
+   * checked by an E2E test.
+   */
   html {
     font-size: var(--font-size);
     overflow-x: hidden;
     max-width: 100vw;
+  }
+
+  /* Touch screens only: a trackpad keeps the browser's back/forward swipe. */
+  @media (hover: none) and (pointer: coarse) {
+    html,
+    body {
+      overscroll-behavior-x: none;
+    }
   }
 
   h1 {
