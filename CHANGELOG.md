@@ -5,6 +5,18 @@
 
 ---
 
+## 🧭 20 décembre 2026 — Des aides qui se débloquent pendant l'épreuve
+
+*Parcours métier · niveau 1 Fondations*
+
+**Le défi :** au premier essai, l'épreuve a bloqué son premier testeur : consignes.txt était rangé un sous-dossier plus bas que prévu, et le dossier livraison n'existait pas encore. Une épreuve sans aucune aide apprend surtout la frustration.
+
+**La décision :** les aides se débloquent par étapes, après un essai raté ou quelques minutes : d'abord les leçons à revoir (ouvertes dans un nouvel onglet, le terminal garde son état), puis un coup de pouce que l'apprenant ouvre lui-même. Le coup de pouce explique l'idée, jamais la commande. Une réussite avec aides reste rejouée et enregistrée par le serveur.
+
+**L'impact :** un test refuse tout coup de pouce qui contiendrait une commande de la réponse modèle, dans les trois systèmes. 4 336 tests verts.
+
+---
+
 ## 🧭 20 décembre 2026 — L'épreuve du niveau 1 des parcours
 
 *Parcours métier · niveau 1 Fondations · migration 045*

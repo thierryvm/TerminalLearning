@@ -5,6 +5,18 @@
 
 ---
 
+## 🧭 20 December 2026 — Help that unlocks during the exam
+
+*Career paths · level 1 Foundations*
+
+**The challenge:** on its first run, the exam stopped its first tester: consignes.txt sat one subfolder deeper than expected, and the livraison folder did not exist yet. An exam with no help at all mostly teaches frustration.
+
+**The decision:** help unlocks in steps, after a missed attempt or a few minutes: first the lessons to review (opened in a new tab, the terminal keeps its state), then a nudge the learner opens on purpose. The nudge explains the idea, never the command. A pass with help is still replayed and recorded by the server.
+
+**The impact:** a test refuses any nudge that contains a command of the model answer, on all three systems. 4,336 tests green.
+
+---
+
 ## 🧭 20 December 2026 — The level 1 exam of the paths
 
 *Career paths · level 1 Foundations · migration 045*
