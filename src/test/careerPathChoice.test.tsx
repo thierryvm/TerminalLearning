@@ -124,37 +124,31 @@ describe('in a lesson', () => {
 });
 
 describe('on the dashboard and the path page', () => {
-  it('invites to choose a path, then shows its key lessons done and the next one', () => {
+  it('invites to choose a path, then shows its levels apart from the lessons to know', () => {
     renderAt('/', <CareerPathDashboardCard />);
     expect(screen.getByRole('link', { name: 'Choisis un parcours' }).getAttribute('href')).toBe('/parcours');
     act(() => setCareerPath('data'));
     const data = findCareerPath('data')!;
     const total = keyLessons(data).length;
-    expect(screen.getByText(`Tronc commun : 0/${total} leçons clés terminées`)).toBeInTheDocument();
-    expect(screen.getByText(/Niveaux métier validés : 0\/3/)).toBeInTheDocument();
+    expect(screen.getByText(`Leçons à connaître : 0/${total} vues dans les modules`)).toBeInTheDocument();
+    expect(screen.getByText('Niveaux du parcours validés : 0/3')).toBeInTheDocument();
     const first = keyLessons(data)[0];
     const link = screen.getByRole('link', { name: /Prochaine leçon clé/ });
     expect(link.getAttribute('href')).toBe(`/app/learn/${first.moduleId}/${first.lessonId}`);
     expect(link).not.toHaveTextContent('en aperçu');
   });
 
-  it('says when every key lesson is done', () => {
+  it('never validates a level from the module lessons (Thierry, 19/12/2026)', () => {
     done = new Set(keyLessons(findCareerPath('data')!).map((k) => `${k.moduleId}/${k.lessonId}`));
     act(() => setCareerPath('data'));
     renderAt('/', <CareerPathDashboardCard />);
-    expect(screen.getByText(/Tronc commun terminé pour ce parcours/)).toBeInTheDocument();
-    // The job levels start blank: finishing lessons validates no level.
-    expect(screen.getByText(/Niveaux métier validés : 0\/3/)).toBeInTheDocument();
-  });
-
-  it('fills the progress bar with a visible colour (bug of 14 December: a dark bar at 21/21)', () => {
-    done = new Set(keyLessons(findCareerPath('data')!).map((k) => `${k.moduleId}/${k.lessonId}`));
-    act(() => setCareerPath('data'));
-    const { container } = renderAt('/', <CareerPathDashboardCard />);
-    const bar = container.querySelector('[data-slot="progress-indicator"]') as HTMLElement;
-    expect(bar.className).toContain('emerald');
-    // -0% and 0% are the same offset; jsdom 31 serialises it as 0%.
-    expect(bar.style.transform).toMatch(/^translateX\(-?0%\)$/);
+    expect(screen.getByText(/Tu as vu toutes les leçons à connaître/)).toBeInTheDocument();
+    // Every lesson done, and still no level: only an exam validates one.
+    expect(screen.getByText('Niveaux du parcours validés : 0/3')).toBeInTheDocument();
+    const levels = screen.getByRole('list', { name: '0 niveau(x) du parcours validé(s) sur 3' });
+    expect(levels.querySelectorAll('li')).toHaveLength(3);
+    expect(levels).toHaveTextContent('Fondations');
+    expect(screen.getByText(/Les leçons des modules ne le valident pas/)).toBeInTheDocument();
   });
 
   it('marks the followed path in the list of paths', () => {

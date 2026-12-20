@@ -54,6 +54,7 @@ const TITLE_LABELS: Record<SelectedEnvironment, string> = {
   windows: 'Windows PowerShell',
 };
 
+const NO_LINES: TerminalLine[] = [];
 const TYPING_SPEED = 55; // ms per character
 const PAUSE_AFTER_OUTPUT = 700; // ms
 const PAUSE_BEFORE_RESTART = 2000; // ms
@@ -118,13 +119,14 @@ export function TerminalPreview() {
   const { selectedEnv } = useEnvironment();
   const reducedMotion = useReducedMotion();
 
+  // The animation state remembers the system it was typed for: right after a switch,
+  // until the new run starts, nothing from the old shell is drawn under the new prompt.
   const [animatedLines, setAnimatedLines] = useState<TerminalLine[]>([]);
-  const [typingText, setTypingText] = useState('');
-  const [typingDir, setTypingDir] = useState('');
+  const [typing, setTyping] = useState({ env: selectedEnv, text: '', dir: '' });
+  const [animEnv, setAnimEnv] = useState(selectedEnv);
   const [showCursor, setShowCursor] = useState(true);
   const containerRef = useRef<HTMLDivElement>(null);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const cancelledRef = useRef(false);
 
   const meta = ENV_META[selectedEnv];
 
@@ -137,7 +139,10 @@ export function TerminalPreview() {
 
   /* Scroll within the terminal container only — never scroll the page */
   const staticLines = buildStaticLines(selectedEnv);
-  const lines = reducedMotion ? staticLines : animatedLines;
+  const current = animEnv === selectedEnv;
+  const lines = reducedMotion ? staticLines : current ? animatedLines : NO_LINES;
+  const typingText = typing.env === selectedEnv ? typing.text : '';
+  const typingDir = typing.env === selectedEnv ? typing.dir : '';
 
   useEffect(() => {
     const el = containerRef.current;
@@ -148,34 +153,39 @@ export function TerminalPreview() {
   useEffect(() => {
     if (reducedMotion) return;
 
-    cancelledRef.current = true;
+    // Each run has its own flag: a run that was cancelled never resumes, even when
+    // the next one has started (a shared flag was reset to false by the new run).
+    const run = { cancelled: false };
+    const env = selectedEnv;
+    const setTypingText = (text: string) => setTyping((t) => ({ env, text, dir: t.env === env ? t.dir : '' }));
+    const setTypingDir = (dir: string) => setTyping((t) => ({ env, text: t.env === env ? t.text : '', dir }));
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
 
     // Small gap so the previous loop fully exits before the new one starts
     const startTimeout = setTimeout(() => {
-      cancelledRef.current = false;
+      setAnimEnv(env);
       setAnimatedLines([]);
       setTypingText('');
 
       async function runAnimation() {
         const sequence = SEQUENCES[selectedEnv];
         const dirs = stepDirs(selectedEnv);
-        while (!cancelledRef.current) {
+        while (!run.cancelled) {
           setAnimatedLines([]);
           setTypingText('');
           setTypingDir('');
 
           for (const [index, step] of sequence.entries()) {
-            if (cancelledRef.current) return;
+            if (run.cancelled) return;
             const dir = dirs[index];
 
             for (let i = 0; i <= step.command.length; i++) {
-              if (cancelledRef.current) return;
+              if (run.cancelled) return;
               setTypingText(step.command.slice(0, i));
               await new Promise<void>((r) => { timeoutRef.current = setTimeout(r, TYPING_SPEED); });
             }
 
-            if (cancelledRef.current) return;
+            if (run.cancelled) return;
             setTypingText('');
             setAnimatedLines((prev) => [...prev, { type: 'prompt', text: step.command, dir }]);
             if (step.into !== undefined) setTypingDir(step.into);
@@ -183,7 +193,7 @@ export function TerminalPreview() {
             await new Promise<void>((r) => { timeoutRef.current = setTimeout(r, 120); });
 
             for (const out of step.output) {
-              if (cancelledRef.current) return;
+              if (run.cancelled) return;
               setAnimatedLines((prev) => [...prev, { type: 'output', text: out }]);
               await new Promise<void>((r) => { timeoutRef.current = setTimeout(r, PAUSE_AFTER_OUTPUT); });
             }
@@ -201,7 +211,7 @@ export function TerminalPreview() {
     }, 80);
 
     return () => {
-      cancelledRef.current = true;
+      run.cancelled = true;
       clearTimeout(startTimeout);
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
     };
