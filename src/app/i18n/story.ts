@@ -32,6 +32,30 @@ export const STORY_COPY: Record<Locale, StoryCopy> = {
   },
 };
 
+/**
+ * The /changelog page. The entries live in CHANGELOG.md (French, the original)
+ * and CHANGELOG.en.md (its translation); src/test/i18n/changelog.test.tsx keeps
+ * the two files in step, line for line.
+ */
+export const CHANGELOG_COPY: Record<Locale, StoryCopy> = {
+  fr: {
+    title: 'Changelog',
+    subtitle: 'Les évolutions majeures du projet — défis, décisions, impact mesurable.',
+    seo: PAGE_SEO.changelog,
+  },
+  en: {
+    title: 'Changelog',
+    subtitle: 'The major changes to the project — challenges, decisions, measurable impact.',
+    seo: {
+      title: 'Changelog — Terminal Learning | Open source educational project',
+      description:
+        'Follow the evolution of Terminal Learning: architecture decisions, performance metrics (INP −98%, bundle −88%), OWASP security and RBAC. Full transparency on a free, open source platform for learning the terminal.',
+      path: '/en/changelog',
+      lang: 'en',
+    },
+  },
+};
+
 interface MarkdownPageCopy {
   back: string;
   home: string;

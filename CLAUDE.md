@@ -78,6 +78,7 @@ App pédagogique pour apprendre le terminal. Bénévole, open source, 100% gratu
 
 - `CHANGELOG.md` et `STORY.md` à la racine : mettre à jour à chaque release majeure ou décision significative
 - Ne pas attendre une "grande release" — petits enrichissements réguliers préférables
+- **Les deux fichiers ont leur jumeau anglais** : `CHANGELOG.en.md` et `STORY.en.md` suivent le français **ligne pour ligne**. Toute entrée ajoutée ou modifiée dans `CHANGELOG.md` ou `STORY.md` l'est aux mêmes lignes du fichier anglais, dans la même PR (mêmes chiffres, mêmes `code`, mêmes liens, « Le défi / La décision / L'impact » = “The challenge / The decision / The impact”). Les tests `src/test/i18n/changelog.test.tsx` et `story.test.tsx` refusent un écart.
 - `/changelog` → décideurs/enseignants (métriques, releases) · `/story` → communauté (débats, décisions humain+IA)
 
 ## Sourcery — patterns récurrents à anticiper

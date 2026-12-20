@@ -7,6 +7,7 @@ import { MemoryRouter } from 'react-router';
 import type { ComponentType, ReactNode } from 'react';
 import { Story } from '../src/app/components/Story';
 import { Changelog } from '../src/app/components/Changelog';
+import { ChangelogEn } from '../src/app/components/ChangelogEn';
 import { PrivacyPolicy } from '../src/app/components/PrivacyPolicy';
 import { PAGE_SEO, commandPageSeo, lessonPageSeo, type PageSeo } from '../src/app/data/pageSeo';
 import { curriculum } from '../src/app/data/curriculum';
@@ -14,7 +15,7 @@ import { LessonReading } from '../src/app/components/lesson/LessonReading';
 import { LocaleProvider, type Locale } from '../src/app/i18n/locale';
 import { careerPathSeo, pathsIndexSeo } from '../src/app/i18n/careerPaths';
 import { PRIVACY_COPY } from '../src/app/i18n/privacy';
-import { STORY_COPY } from '../src/app/i18n/story';
+import { CHANGELOG_COPY, STORY_COPY } from '../src/app/i18n/story';
 import { hasEnglish } from '../src/app/i18n/paths';
 import { CAREER_PATHS } from '../src/app/data/careerPaths';
 import { CareerPathContent, CareerPathIndexContent } from '../src/app/components/paths/CareerPathPage';
@@ -55,6 +56,12 @@ export function renderPages(): Array<{ seo: PageSeo; body: string; sitemap?: boo
     seo: STORY_COPY.en.seo,
     body: render('/en/story', <LocaleProvider locale="en"><Story /></LocaleProvider>),
     alternates: '/story',
+  });
+  // The changelog in English: CHANGELOG.en.md through the same component.
+  pages.push({
+    seo: CHANGELOG_COPY.en.seo,
+    body: render('/en/changelog', <LocaleProvider locale="en"><ChangelogEn /></LocaleProvider>),
+    alternates: '/changelog',
   });
   // /en is the home page itself in English (Landing.tsx, locale "en"): like "/",
   // it reads the browser (window, storage) as it renders, so only its head is

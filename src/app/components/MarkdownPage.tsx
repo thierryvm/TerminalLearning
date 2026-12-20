@@ -41,6 +41,33 @@ function textOf(node: ReactNode): string {
   return '';
 }
 
+/** A link of the document. One to STORY.md or CHANGELOG.md opens that page in the language read. */
+function MarkdownLink({ href, children }: { href?: string; children?: ReactNode }) {
+  const locale = useLocale();
+  const linkClass = 'text-emerald-400 hover:text-emerald-300 underline underline-offset-2 transition-colors';
+  const mappedRoute = href ? MARKDOWN_ROUTE_MAP[href] : undefined;
+
+  if (mappedRoute) {
+    return (
+      <Link to={localizePath(mappedRoute, locale)} className={linkClass}>
+        {children}
+      </Link>
+    );
+  }
+
+  const isExternal = href?.startsWith('http');
+  return (
+    <a
+      href={href}
+      target={isExternal ? '_blank' : undefined}
+      rel={isExternal ? 'noopener noreferrer' : undefined}
+      className={linkClass}
+    >
+      {children}
+    </a>
+  );
+}
+
 const mdComponents: Components = {
   h1: ({ children }) => (
     <h1 className="text-3xl font-bold text-[var(--github-text-primary)] mb-4 mt-8 first:mt-0">{children}</h1>
@@ -63,30 +90,7 @@ const mdComponents: Components = {
   em: ({ children }) => (
     <em className="text-[var(--github-text-secondary)] italic">{children}</em>
   ),
-  a: ({ href, children }) => {
-    const linkClass = 'text-emerald-400 hover:text-emerald-300 underline underline-offset-2 transition-colors';
-    const mappedRoute = href ? MARKDOWN_ROUTE_MAP[href] : undefined;
-
-    if (mappedRoute) {
-      return (
-        <Link to={mappedRoute} className={linkClass}>
-          {children}
-        </Link>
-      );
-    }
-
-    const isExternal = href?.startsWith('http');
-    return (
-      <a
-        href={href}
-        target={isExternal ? '_blank' : undefined}
-        rel={isExternal ? 'noopener noreferrer' : undefined}
-        className={linkClass}
-      >
-        {children}
-      </a>
-    );
-  },
+  a: MarkdownLink,
   pre: ({ children }) => (
     <div className="my-4 bg-[var(--github-border-secondary)] border border-[var(--github-border-primary)] rounded-lg p-4 overflow-x-auto">
       {children}

@@ -17,6 +17,18 @@
 
 ---
 
+## 🌍 20 décembre 2026 — Le changelog en anglais
+
+*Traduction · lot 7 · /en/changelog*
+
+**Le défi :** Thierry l'avait remarqué : une fois le site passé en anglais, le changelog restait en français. C'était la dernière page sans jumelle anglaise, et la plus longue : 159 entrées, environ 55 000 mots.
+
+**La décision :** le changelog existe désormais dans deux fichiers qui avancent ligne pour ligne, `CHANGELOG.md` (l'original) et `CHANGELOG.en.md` (sa traduction), affichés par la même page à `/changelog` et `/en/changelog`. Chaque visiteur ne télécharge qu'une langue. Les liens de l'accueil, le lien vers « Notre histoire » et le sélecteur de langue mènent à la page de la langue lue ; la page anglaise est pré-rendue et inscrite au sitemap. Désormais, chaque entrée s'écrit dans les deux fichiers, dans la même pull request.
+
+**L'impact :** 20 tests comparent les deux fichiers ligne à ligne : mêmes titres, listes et blocs de code, mêmes commandes, mêmes chiffres, mêmes liens, même mise en valeur, longueur comparable, autant de phrases, aucun français resté dans le texte anglais. Une entrée ajoutée dans une seule langue, un nombre mal recopié ou une phrase oubliée échoue avant la mise en ligne. Une relecture des 20 entrées visibles et d'un échantillon des archives a aligné les mots sur les libellés du site. Avec cette page, tout ce qu'un visiteur peut lire existe en anglais.
+
+---
+
 ## 🎓 20 décembre 2026 — L'espace enseignant en anglais
 
 *Traduction · lot 6, septième tranche · /en/app/teacher et la page d'une classe*
