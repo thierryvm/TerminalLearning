@@ -29,6 +29,7 @@ import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 import { useLocale } from '@/app/i18n/locale';
+import { localizePath } from '@/app/i18n/paths';
 import { TEACHER_GUIDE_COPY } from '@/app/i18n/teacherGuide';
 
 export interface ClassCardData {
@@ -64,11 +65,12 @@ function formatCreationDate(iso: string, locale: string): string {
 }
 
 export function ClassCard({ data }: ClassCardProps) {
-  const t = TEACHER_GUIDE_COPY[useLocale()];
+  const locale = useLocale();
+  const t = TEACHER_GUIDE_COPY[locale];
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'error'>('idle');
   const invitationUrl = buildInvitationUrl(data.invitation_code);
   const archived = Boolean(data.archived_at);
-  const classPath = `/app/teacher/classes/${data.id}`;
+  const classPath = localizePath(`/app/teacher/classes/${data.id}`, locale);
 
   // Auto-revert the feedback label after 2s. Cleanup avoids leaking the
   // timer if the component unmounts mid-feedback.

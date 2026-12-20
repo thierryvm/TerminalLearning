@@ -203,20 +203,53 @@ function isoDay(iso: string | null): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
+/** The words of the export: column titles, and the name of the file. French unless the page says otherwise. */
+export interface CsvLabels {
+  student: string;
+  enrolledOn: string;
+  lessons: string;
+  verified: string;
+  totalLessons: string;
+  modules: string;
+  lastActivity: string;
+  nextLesson: string;
+  /** Between the title of a module and the title of a lesson. */
+  titleSeparator: string;
+  allDone: string;
+  filePrefix: string;
+  /** Used in the file name when the class name has no usable character. */
+  fileFallback: string;
+}
+
+export const FRENCH_CSV_LABELS: CsvLabels = {
+  student: 'Élève',
+  enrolledOn: 'Inscrit le',
+  lessons: 'Leçons réussies',
+  verified: 'Dont vérifiées par le serveur',
+  totalLessons: 'Leçons au total',
+  modules: 'Modules terminés',
+  lastActivity: 'Dernière activité',
+  nextLesson: 'Prochaine leçon',
+  titleSeparator: ' : ',
+  allDone: 'Tout est terminé',
+  filePrefix: 'progression',
+  fileFallback: 'classe',
+};
+
 /**
  * CSV for spreadsheets set to French (Belgium, France): `;` separator, CRLF
  * line ends, UTF-8 with BOM so Excel opens the accents correctly.
  */
-export function classProgressToCsv(summary: ClassProgressSummary): string {
+export function classProgressToCsv(summary: ClassProgressSummary, labels: CsvLabels = FRENCH_CSV_LABELS): string {
   const header = [
-    'Élève',
-    'Inscrit le',
-    'Leçons réussies',
-    'Dont vérifiées par le serveur',
-    'Leçons au total',
-    'Modules terminés',
-    'Dernière activité',
-    'Prochaine leçon',
+    labels.student,
+    labels.enrolledOn,
+    labels.lessons,
+    labels.verified,
+    labels.totalLessons,
+    labels.modules,
+    labels.lastActivity,
+    labels.nextLesson,
     ...summary.modules.map((m) => `${m.moduleTitle} (/${m.lessonCount})`),
   ];
   const lines = [header.map(csvCell).join(';')];
@@ -230,7 +263,7 @@ export function classProgressToCsv(summary: ClassProgressSummary): string {
         s.totalLessons,
         s.completedModules,
         isoDay(s.lastActivity),
-        s.nextLesson ? `${s.nextLesson.moduleTitle} : ${s.nextLesson.lessonTitle}` : 'Tout est terminé',
+        s.nextLesson ? `${s.nextLesson.moduleTitle}${labels.titleSeparator}${s.nextLesson.lessonTitle}` : labels.allDone,
         ...summary.modules.map((m) => s.perModule[m.moduleId] ?? 0),
       ]
         .map(csvCell)
@@ -241,7 +274,11 @@ export function classProgressToCsv(summary: ClassProgressSummary): string {
 }
 
 /** File name safe on every OS: letters, digits and dashes only. */
-export function csvFileName(className: string, now: Date): string {
+export function csvFileName(
+  className: string,
+  now: Date,
+  labels: Pick<CsvLabels, 'filePrefix' | 'fileFallback'> = FRENCH_CSV_LABELS,
+): string {
   const slug = className
     .normalize('NFD')
     .replace(/\p{M}/gu, '')
@@ -249,5 +286,5 @@ export function csvFileName(className: string, now: Date): string {
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
     .slice(0, 40);
-  return `progression-${slug || 'classe'}-${now.toISOString().slice(0, 10)}.csv`;
+  return `${labels.filePrefix}-${slug || labels.fileFallback}-${now.toISOString().slice(0, 10)}.csv`;
 }

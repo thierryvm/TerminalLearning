@@ -104,9 +104,9 @@ export const router = createBrowserRouter([
           { path: 'et-apres', Component: NextSteps },
           { path: 'privacy', Component: PrivacyPolicy },
           { path: 'story', Component: Story },
-          // The application in English: the pages listed in i18n/paths.ts. The
-          // others (the teacher space) are still French only, and
-          // every link to them goes to the French page.
+          // The application in English: the pages listed in i18n/paths.ts. A
+          // page missing here stays French only, and every link to it goes to
+          // the French page.
           {
             path: 'app',
             Component: Layout,
@@ -121,6 +121,8 @@ export const router = createBrowserRouter([
               { path: 'institution', Component: InstitutionAdminPanel },
               { path: 'join', Component: JoinClass },
               { path: 'support', Component: MySupportTickets },
+              { path: 'teacher', Component: TeacherDashboard },
+              { path: 'teacher/classes/:classId', Component: TeacherClassPage },
             ],
           },
           { path: '*', Component: NotFound },

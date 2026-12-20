@@ -5,6 +5,18 @@
 
 ---
 
+## 🎓 20 décembre 2026 — L'espace enseignant en anglais
+
+*Traduction · lot 6, septième tranche · /en/app/teacher et la page d'une classe*
+
+**Le défi :** un enseignant qui lit le site en anglais retombait sur du français dès qu'il ouvrait « Mes classes » ou le suivi d'une classe. Le guide de démarrage et les devoirs étaient déjà bilingues, mais pas la liste des classes, le formulaire de création, les tableaux de suivi, « Gérer la classe » ni l'export CSV.
+
+**La décision :** les deux pages s'ouvrent aux adresses `/en/app/teacher` et `/en/app/teacher/classes/…`, avec les mêmes composants et la même garde de rôle que les pages françaises. Les tableaux nomment les modules et les leçons dans la langue lue, et l'export CSV suit : colonnes, titres et nom de fichier en anglais depuis la page anglaise, export français inchangé à la lettre près. Le lien d'invitation copié reste le même dans les deux langues, et les noms de classes et d'élèves restent tels qu'ils ont été tapés. Les adresses de l'espace enseignant sont fermées aux moteurs de recherche. Avec cette tranche, chaque page de l'application a sa jumelle anglaise.
+
+**L'impact :** 23 tests gardent les deux pages dans chaque état (aucune classe, classe ouverte ou fermée, élèves, parcours terminé, retrait à confirmer, renommage, nouveau code, fermeture, erreur, export) : même structure, aucun mot français côté anglais, une phrase anglaise pour chacun des 7 messages d'erreur, garde vérifiée pour chaque rôle. Trente-cinq fautes plantées exprès, toutes attrapées après durcissement. L'audit de sécurité ne relève rien de bloquant ; la relecture a corrigé deux accords anglais (« 0 students », « 1 lesson »). Reste en français : le changelog.
+
+---
+
 ## 🏛️ 20 décembre 2026 — Les espaces établissement et administration en anglais
 
 *Traduction · lot 6, sixième tranche · /en/app/institution et /en/app/admin*
