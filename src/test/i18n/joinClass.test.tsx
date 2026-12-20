@@ -76,7 +76,8 @@ function join(locale: Locale, query = '') {
 function sameInBoth(query = '') {
   const fr = join('fr', query);
   // The address differs by design (`/en` prefix): compare the page, not the probe.
-  const page = (c: HTMLElement) => c.querySelector('main') as HTMLElement;
+  // The signed-out state is a <section> (Layout already holds the page's <main>).
+  const page = (c: HTMLElement) => (c.querySelector('main') ?? c.querySelector('section')) as HTMLElement;
   const frSkeleton = skeleton(page(fr.container));
   const frWords = wordsOf(page(fr.container));
   cleanup();
