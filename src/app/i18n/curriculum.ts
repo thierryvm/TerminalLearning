@@ -54,6 +54,7 @@ export const CURRICULUM_EN: Record<string, ModuleText> = {
       chmod: { title: 'chmod — Change permissions' },
       chown: { title: 'chown — File ownership' },
       sudo: { title: 'sudo — Elevated privileges' },
+      'suid-sgid-sticky': { title: 'SUID, SGID and sticky bit — Special permissions' },
       'security-permissions': { title: 'Security — Best practices' },
     },
   },

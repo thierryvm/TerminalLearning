@@ -341,3 +341,39 @@ export const rootOwnedReport: LessonSetup = {
   note: 'Le fichier documents/rapport.txt appartient à root.',
   noteByEnv: { windows: '' },
 };
+
+/** A program of the simulated system, owned by root (`ELF <name>` stands for the binary, in any language). */
+function program(name: string, permissions: string, group: string): FSNode {
+  return { ...file(`ELF ${name}`, permissions), owner: 'root', group };
+}
+
+/**
+ * A system with the usual setuid programs of Ubuntu 24.04 (passwd, su, sudo,
+ * mount, umount), a setgid one (chage, group shadow), and one an
+ * administrator should never have made setuid root: /usr/local/bin/sauvegarde.
+ * The exercise is the auditor's routine: find it, then remove its setuid bit.
+ */
+export const suidAudit: LessonSetup = {
+  apply: (s, env) => {
+    // root's group is `wheel` on macOS (the Mac's own list of setuid programs differs: not checked).
+    const wheel = env === 'macos' ? 'wheel' : 'root';
+    const dir = (children: Record<string, FSNode>): FSNode =>
+      ({ type: 'directory', children, permissions: 'drwxr-xr-x', owner: 'root', group: wheel });
+    const root = (name: string, permissions: string) => program(name, permissions, wheel);
+    const usr = dir({
+      bin: dir({
+        chage: program('chage', '-rwxr-sr-x', 'shadow'),
+        ls: root('ls', '-rwxr-xr-x'),
+        mount: root('mount', '-rwsr-xr-x'),
+        passwd: root('passwd', '-rwsr-xr-x'),
+        su: root('su', '-rwsr-xr-x'),
+        sudo: root('sudo', '-rwsr-xr-x'),
+        umount: root('umount', '-rwsr-xr-x'),
+      }),
+      local: dir({ bin: dir({ sauvegarde: root('sauvegarde', '-rwsr-xr-x') }) }),
+    });
+    return { ...s, root: { ...s.root, children: { ...s.root.children, usr } } };
+  },
+  note: 'Le dossier /usr contient les programmes du système : à auditer.',
+  noteByEnv: { windows: '' },
+};

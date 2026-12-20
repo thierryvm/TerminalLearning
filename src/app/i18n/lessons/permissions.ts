@@ -224,6 +224,36 @@ export const PERMISSIONS_EN: ModuleBody = {
         },
         {
           content:
+            '$ sudo -l\n[sudo] password for user: ****\nMatching Defaults entries for user on terminal-lab:\n    env_reset, mail_badpass,\n    secure_path=/usr/local/sbin\\:/usr/local/bin\\:/usr/sbin\\:/usr/bin\\:/sbin\\:/bin\\:/snap/bin,\n    use_pty\n\nUser user may run the following commands on terminal-lab:\n    (ALL : ALL) ALL',
+          label: 'sudo -l — what your account is allowed to do',
+          contentByEnv: {
+            macos:
+              '$ sudo -l\n[sudo] password for user: ****\n# A Mac shows other "Defaults"; the end reads the same way:\nUser user may run the following commands on terminal-lab:\n    (ALL : ALL) ALL',
+            windows:
+              '# Windows has no sudo -l. To see what your account can do:\n#   whoami /groups   shows whether you are a member of Administrators\n#   whoami /priv     lists the privileges of your session',
+          },
+          labelByEnv: {
+            windows: 'The rights of your account (Windows)',
+          },
+        },
+        {
+          content:
+            'Read the last line of `sudo -l` from left to right: `(ALL : ALL)` means "as any user and any group", and the final `ALL` means "any command". Your account is therefore a full administrator. On a well-configured server, a service account has only one or two precise commands, for example `(root) /usr/bin/systemctl restart nginx`.',
+          contentByEnv: {
+            windows:
+              'On Windows, an account that belongs to the `Administrators` group can do everything once UAC confirms it. A well-configured service account has only the privileges it needs.',
+          },
+        },
+        {
+          content:
+            '**The attacker\'s view.** `sudo -l` is one of the first commands a penetration tester runs on an account they have just obtained. A line such as `(root) NOPASSWD: /usr/bin/find` is a vulnerability: `find` can start other commands, so this account can run anything as root, without a password. On the defence side, only allow in `sudo` commands that can neither open a shell, nor start another program, nor write a file the user chooses.',
+          contentByEnv: {
+            windows:
+              '**The attacker\'s view.** On an account they have just obtained, a penetration tester first looks at `whoami /priv`: some privileges, such as `SeImpersonatePrivilege`, are often enough to become `SYSTEM`. On the defence side, a service account gets only the privileges it needs.',
+          },
+        },
+        {
+          content:
             'A fundamental security principle: **Least privilege**. Grant only the rights that are strictly necessary. A compromised process with root rights can destroy everything, whereas a user process is limited to your files.',
         },
       ],
@@ -238,6 +268,111 @@ export const PERMISSIONS_EN: ModuleBody = {
           windows: 'Just type "whoami"',
         },
         successMessage: 'Good! You now understand the principle of privilege elevation.',
+      },
+    },
+    'suid-sgid-sticky': {
+      description: 'Spot the programs that run with root rights',
+      blocks: [
+        {
+          content:
+            'Besides `rwx`, Unix has three **special bits**. The most important one for security is **SUID** (*set user ID*): a SUID program runs with the rights of its **owner**, not with those of the person who starts it. That is how `passwd`, which belongs to root, can modify the password file when you change yours.',
+          contentByEnv: {
+            windows:
+              'Windows has no special bits: a program always runs with the account that starts it, or with the account of a service. The equivalent risk exists all the same: a **service** started by `SYSTEM` whose `.exe` file can be modified by users. Whoever replaces that file gets `SYSTEM` to run their own program. You spot it by reading the rights of the file with `icacls`.',
+          },
+        },
+        {
+          content:
+            '$ ls -l /usr/bin/passwd\n-rwsr-xr-x 1 root root     11 Mar 30 10:00 /usr/bin/passwd\n#  ↑ s instead of x: passwd runs with root rights',
+          label: 'A SUID program: an s instead of the x',
+          contentByEnv: {
+            macos:
+              '$ ls -l /usr/bin/passwd\n-rwsr-xr-x 1 root wheel     11 Mar 30 10:00 /usr/bin/passwd\n#  ↑ s instead of x: passwd runs with root rights',
+            windows:
+              'PS> icacls documents/notes.txt\ndocuments/notes.txt  NT AUTHORITY\\SYSTEM:(I)(F)\n      BUILTIN\\Administrators:(I)(F)\n      user:(I)(M)\n      BUILTIN\\Users:(I)(RX)\n# (F) full control · (M) modify · (RX) read and execute · (I) inherited',
+          },
+          labelByEnv: {
+            windows: 'Reading the rights of a file with icacls',
+          },
+        },
+        {
+          content:
+            'The three special bits:\n• **SUID** (`4000`, `u+s`): an `s` instead of the owner\'s `x`. The program runs with the owner\'s rights.\n• **SGID** (`2000`, `g+s`): an `s` instead of the group\'s `x`. A program runs with the group\'s rights (`chage`, group `shadow`); in a folder, new files take the folder\'s group.\n• **Sticky bit** (`1000`, `+t`): a `t` instead of the last `x`. In a shared folder such as `/tmp`, everyone can delete only their own files.\nAn upper case letter (`S`, `T`) marks the special bit without the execute right: it is almost always a mistake.',
+          contentByEnv: {
+            windows:
+              'Reading an `icacls` list:\n• `(F)` full control, `(M)` modify, `(RX)` read and execute, `(R)` read only.\n• `(I)`: a right inherited from the parent folder.\n• A program run by `SYSTEM` must give only `(RX)` to `BUILTIN\\Users`. An `(F)` or an `(M)` for `Users` or `Everyone` lets anyone replace it.',
+          },
+        },
+        {
+          content:
+            '$ ls -ld /tmp\ndrwxrwxrwt 2 root root   4096 Mar 30 10:00 /tmp\n$ touch outil\n$ chmod 4755 outil\n$ ls -l outil\n-rwsr-xr-x 1 user user      0 Mar 30 10:00 outil\n$ chmod u-s outil\n$ ls -l outil\n-rwxr-xr-x 1 user user      0 Mar 30 10:00 outil',
+          label: 'Setting and removing a special bit',
+          contentByEnv: {
+            windows:
+              '# Windows has no special bits: nothing to set or remove.\n# To fix a vulnerable service, an administrator removes the extra right,\n# then gives users back read and execute only:\n#   icacls outil.exe /remove:g Users     (removes the granted right)\n#   icacls outil.exe /grant Users:(RX)   (read and execute)',
+          },
+          labelByEnv: {
+            windows: 'Fixing the rights of a program (Windows)',
+          },
+        },
+        {
+          content:
+            '`find` searches by rights with `-perm`: `-perm -4000` keeps the files that have **all** the requested bits (here SUID), `-perm /6000` those that have **at least one** (SUID or SGID), and `-perm 4755` those that have **exactly** this mode. `-user root` keeps only the files owned by root.',
+          contentByEnv: {
+            windows:
+              'PowerShell reads the same rights with `Get-Acl documents/notes.txt`. A Windows audit goes through the services (`Get-Service`) and the rights of their files; that part is not simulated in this training terminal.',
+          },
+        },
+        {
+          content:
+            '**The attacker\'s view.** On a server, an unusual SUID root program is a classic way in: if that program can start a command, read or write a file, it does so with root rights. The GTFOBins site lists the programs that can be misused this way. That is why an audit starts with `find / -perm -4000 2>/dev/null`: the list must contain the system programs only (`passwd`, `su`, `sudo`, `mount`…).',
+          contentByEnv: {
+            windows:
+              '**The attacker\'s view.** On Windows, you look for services whose file an ordinary account can modify. Replacing that file means getting `SYSTEM` to run your code the next time the service starts.',
+          },
+        },
+        {
+          content:
+            '**Fixing it.** Removing the bit (`sudo chmod u-s /usr/local/bin/sauvegarde`) is enough when the program does not need it. Do not touch the one on `passwd` or `sudo`: without it, nobody could change their password or raise their rights any more. And never add `+s` to a script: Linux ignores the SUID bit of scripts.',
+          contentByEnv: {
+            windows:
+              '**Fixing it.** Only an administrator account changes the rights of a system file. The rule: ordinary accounts read and execute `(RX)`, never more.',
+          },
+        },
+      ],
+      exercise: {
+        instruction:
+          'Audit this server like a penetration tester: list the SUID programs with `find /usr -perm -4000`, spot the one that has no business there, remove its SUID bit with `sudo chmod u-s`, then check.',
+        instructionByEnv: {
+          windows:
+            'Read the rights of a file with `icacls documents/notes.txt`, then with `Get-Acl documents/notes.txt`, and spot what the `BUILTIN\\Users` group is allowed to do. Finish with `whoami`.',
+        },
+        hint: 'Type "find /usr -perm -4000", then "sudo chmod u-s /usr/local/bin/sauvegarde", then run "find /usr -perm -4000" again',
+        hintByEnv: {
+          windows: 'Type "icacls documents/notes.txt", then "Get-Acl documents/notes.txt", then "whoami"',
+        },
+        steps: [
+          {
+            instruction: 'List the SUID programs of the system with `find /usr -perm -4000`.',
+            instructionByEnv: { windows: 'Read the rights of the file with `icacls documents/notes.txt`.' },
+            hint: 'Type: find /usr -perm -4000',
+            hintByEnv: { windows: 'Type: icacls documents/notes.txt' },
+          },
+          {
+            instruction:
+              '`passwd`, `su`, `sudo`, `mount` and `umount` are system programs. `/usr/local/bin/sauvegarde`, a home-made backup tool, has no reason to run as root: remove its SUID bit with `sudo chmod u-s /usr/local/bin/sauvegarde`.',
+            instructionByEnv: { windows: 'Read the same rights as PowerShell sees them with `Get-Acl documents/notes.txt`.' },
+            hint: 'Type: sudo chmod u-s /usr/local/bin/sauvegarde',
+            hintByEnv: { windows: 'Type: Get-Acl documents/notes.txt' },
+          },
+          {
+            instruction: 'Check your fix: run `find /usr -perm -4000` again. `sauvegarde` must no longer appear.',
+            instructionByEnv: { windows: 'The rights of `BUILTIN\\Users` apply to your account: display it with `whoami`.' },
+            hint: 'Type: find /usr -perm -4000',
+            hintByEnv: { windows: 'Type: whoami' },
+          },
+        ],
+        successMessage: 'Well done! You found the hole like an attacker, then closed it like an administrator.',
       },
     },
     'security-permissions': {

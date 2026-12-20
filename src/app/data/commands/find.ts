@@ -1,5 +1,6 @@
 import type { FSNode, OutputLine } from './types';
 import { helpNote } from './textTools';
+import { permTest } from './modeBits';
 
 /**
  * `find` and `xargs` as GNU findutils 4.9.0 runs them on Ubuntu 24.04 (WSL 2),
@@ -17,6 +18,8 @@ import { helpNote } from './textTools';
 export interface FindDeps {
   /** The node at a path typed by the learner, in the current state (it changes as -exec and -delete run). */
   node(typed: string): FSNode | undefined;
+  /** The account a `-user` or `-group` value names, or undefined when the machine has none by that name. */
+  account(kind: 'user' | 'group', name: string): string | undefined;
   /** Runs one simple command (no pipe, no redirection) in the current state. */
   run(line: string): { lines: OutputLine[]; ok: boolean; notFound: boolean };
 }
@@ -86,7 +89,7 @@ type Expr =
 /** Tests and actions this simulator does not act on: a note rather than a wrong answer. */
 const NOT_SIMULATED = new Map<string, number>([
   ['-mtime', 1], ['-mmin', 1], ['-atime', 1], ['-amin', 1], ['-ctime', 1], ['-cmin', 1],
-  ['-perm', 1], ['-user', 1], ['-group', 1], ['-ok', -1], ['-okdir', -1],
+  ['-ok', -1], ['-okdir', -1],
   ['-execdir', -1], ['-print0', 0], ['-printf', 1], ['-fprint', 1], ['-ls', 0], ['-links', 1], ['-inum', 1],
   ['-samefile', 1], ['-depth', 0], ['-prune', 0], ['-quit', 0], ['-xdev', 0], ['-mount', 0], ['-follow', 0],
 ]);
@@ -210,6 +213,22 @@ function parseExpression(tokens: string[], deps: FindDeps): Parsed | FindResult 
         if (reference && !deps.node(reference)) return fail(`find: ‘${reference}’: No such file or directory`);
         notice ??= note("Le test -newer de find n'est pas simulé dans ce terminal d'entraînement : les fichiers n'y ont pas de date de modification.");
         return { kind: 'true' };
+      }
+      case '-perm': {
+        const spec = needs(t);
+        const test = permTest(spec);
+        if (!test) return fail(`find: invalid mode '${spec}'`);
+        return { kind: 'test', test: (e) => test(e.node.permissions) };
+      }
+      case '-user':
+      case '-group': {
+        const name = needs(t);
+        const kind = t === '-user' ? 'user' : 'group';
+        const account = deps.account(kind, name);
+        if (account === undefined) {
+          return fail(kind === 'user' ? `find: '${name}' is not the name of a known user` : `find: '${name}' is not the name of an existing group`);
+        }
+        return { kind: 'test', test: (e) => (kind === 'user' ? e.node.owner : e.node.group) === account };
       }
       case '-true':
         return { kind: 'true' };

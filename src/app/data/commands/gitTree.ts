@@ -5,6 +5,7 @@
  * repository would.
  */
 import type { DirectoryNode, FSNode, TerminalEnv } from './types';
+import { ownerCanExecute } from './modeBits';
 
 /** Files of a tree: path relative to the repository (`docs/n.txt`) → content. */
 export type Tree = Record<string, string>;
@@ -83,7 +84,7 @@ function place(root: DirectoryNode, path: string[], content: string | null): Dir
 
 /** Git's file mode: executable files are 100755, except on Windows where git ignores the bit. */
 export function fileMode(node: FSNode | null, env: TerminalEnv): string {
-  return env !== 'windows' && node?.type === 'file' && node.permissions[3] === 'x' ? '100755' : '100644';
+  return env !== 'windows' && node?.type === 'file' && ownerCanExecute(node.permissions) ? '100755' : '100644';
 }
 
 // ─── .gitignore ──────────────────────────────────────────────────────────────

@@ -17,6 +17,7 @@ import { compareLines, compareTable, psWhereObject } from './commands/psFilters'
 import type { ReadText } from './commands/textTools';
 import { runBase64, runSha256sum } from './commands/encoding';
 import { runFind, runXargs } from './commands/find';
+import { applyChmod, ownerCanExecute } from './commands/modeBits';
 import { expandGlob } from './commands/glob';
 import type { FindDeps } from './commands/find';
 import { parseCommandLine, isPlainCommand, isNullDevice, stripComment } from './commands/shellSyntax';
@@ -447,13 +448,13 @@ function lsArgs(args: string[]): { opts: Set<string>; paths: string[] } {
 function lsClassify(name: string, node: FSNode, opts: Set<string>): string {
   if (!opts.has('F')) return name;
   if (node.type === 'directory') return `${name}/`;
-  return node.permissions[3] === 'x' ? `${name}*` : name;
+  return ownerCanExecute(node.permissions) ? `${name}*` : name;
 }
 
 /** How a terminal colours a name in `ls`: folders in bold blue, executable files in bold green. */
 function nameStyle(node: FSNode): OutputPart['style'] {
   if (node.type === 'directory') return 'directory';
-  return node.permissions[3] === 'x' ? 'executable' : undefined;
+  return ownerCanExecute(node.permissions) ? 'executable' : undefined;
 }
 
 /** A name as `ls` shows it: the name coloured, then the `-F` mark (`/`, `*`) uncoloured, as GNU ls does. */
@@ -1209,7 +1210,7 @@ function cmdChmod(state: TerminalState, rawArgs: string[], env: TerminalEnv): { 
   const usage = (text: string): OutputLine[] => [{ text, type: 'error' }, ...(env === 'macos' ? [] : [{ text: "Try 'chmod --help' for more information.", type: 'error' as const }])];
   if (args.length === 0) return { lines: usage('chmod: missing operand') };
   const [mode, ...files] = args;
-  if (!applyChmodMode('-rw-r--r--', mode)) return { lines: usage(`chmod: invalid mode: '${mode}'`) };
+  if (!applyChmod('-rw-r--r--', mode)) return { lines: usage(`chmod: invalid mode: '${mode}'`) };
   if (files.length === 0) return { lines: usage(`chmod: missing operand after '${mode}'`) };
   const newRoot = deepCloneRoot(state.root);
   // Every file gets the mode (`chmod +x documents/*`); a missing one is reported and skipped.
@@ -1224,7 +1225,11 @@ function cmdChmod(state: TerminalState, rawArgs: string[], env: TerminalEnv): { 
       lines.push({ text: env === 'macos' ? `chmod: ${shown}: Operation not permitted` : `chmod: changing permissions of '${shown}': Operation not permitted`, type: 'error' });
       return;
     }
-    node.permissions = applyChmodMode(node.permissions, mode) ?? node.permissions;
+    const result = applyChmod(node.permissions, mode);
+    if (!result) return;
+    node.permissions = result.perm;
+    // GNU chmod warns when the umask kept a bit (`chmod -w` leaves group and others' w).
+    if (result.umaskWarning && env !== 'macos') lines.push({ text: `chmod: ${shown}: ${result.umaskWarning}`, type: 'error' });
   };
   for (const filePath of files) {
     const node = getNode(newRoot, resolvePath(state, filePath));
@@ -1237,38 +1242,6 @@ function cmdChmod(state: TerminalState, rawArgs: string[], env: TerminalEnv): { 
   return { lines, newRoot };
 }
 
-/**
- * Applies a chmod mode to a `ls -l` permission string (`-rw-r--r--`).
- * Octal: `755`, `640`… Symbolic: `+x`, `u+x`, `go-w`, `a=r`, comma lists.
- * Returns null for an invalid mode. (The previous version only knew six octal
- * values, and `+x` wrote the bits one position too far: `-rw-r--r--` became
- * `-rw-xr-xr-x`, so the owner still could not run the script.)
- */
-function applyChmodMode(current: string, mode: string): string | null {
-  const type = current[0];
-  if (/^0?[0-7]{3}$/.test(mode)) {
-    const bits = mode.slice(-3).split('').map((d) => {
-      const n = Number(d);
-      return (n & 4 ? 'r' : '-') + (n & 2 ? 'w' : '-') + (n & 1 ? 'x' : '-');
-    });
-    return type + bits.join('');
-  }
-  const perms = current.slice(1).split(''); // 9 chars: owner, group, other
-  const offset: Record<string, number> = { u: 0, g: 3, o: 6 };
-  const index: Record<string, number> = { r: 0, w: 1, x: 2 };
-  for (const clause of mode.split(',')) {
-    const m = clause.match(/^([ugoa]*)([+\-=])([rwx]*)$/);
-    if (!m) return null;
-    const [, whoRaw, op, what] = m;
-    const who = !whoRaw || whoRaw.includes('a') ? ['u', 'g', 'o'] : [...new Set(whoRaw.split(''))];
-    for (const w of who) {
-      if (op === '=') for (const p of 'rwx') perms[offset[w] + index[p]] = '-';
-      for (const p of what) perms[offset[w] + index[p]] = op === '-' ? '-' : p;
-    }
-  }
-  return type + perms.join('');
-}
-
 // ─── Environment Variable Commands ───────────────────────────────────────────
 
 // cmdExport, cmdEnv, cmdPrintenv, cmdSource → moved to ./commands/env.ts
@@ -1277,7 +1250,7 @@ function applyChmodMode(current: string, mode: string): string | null {
 
 /** Accounts and groups of the simulated machine (the lessons use alice and devs). */
 const KNOWN_USERS = new Set(['root', 'alice', 'www-data', 'nobody']);
-const KNOWN_GROUPS = new Set(['root', 'devs', 'www-data', 'staff', 'sudo', 'nogroup']);
+const KNOWN_GROUPS = new Set(['root', 'devs', 'www-data', 'staff', 'sudo', 'nogroup', 'shadow', 'wheel']);
 
 /**
  * `chown [-R] [user][:group] file…` and `chgrp [-R] group file…`.
@@ -1361,13 +1334,17 @@ function cmdSudoRun(args: string[], state: TerminalState, env: TerminalEnv): Com
     return { lines: [{ text: `root@${state.hostname}:~# (session root simulée — tapez "exit" pour revenir)`, type: 'success' }], newState: state };
   }
   if (args[0] === '-l') {
+    // sudo 1.9.15p5 with Ubuntu 24.04's /etc/sudoers, for a member of the sudo group
+    // (captured 20 December 2026). macOS ships other Defaults: not checked, same text shown.
     return { lines: [
-      { text: 'Matching Defaults entries for user:', type: 'output' },
-      { text: '    env_reset, mail_badpass', type: 'output' },
-      { text: '', type: 'output' },
-      { text: 'User user may run the following commands on terminal-lab:', type: 'output' },
-      { text: '    (ALL : ALL) ALL', type: 'output' },
-    ], newState: state };
+      `Matching Defaults entries for ${state.user} on ${state.hostname}:`,
+      '    env_reset, mail_badpass,',
+      '    secure_path=/usr/local/sbin\\:/usr/local/bin\\:/usr/sbin\\:/usr/bin\\:/sbin\\:/bin\\:/snap/bin,',
+      '    use_pty',
+      '',
+      `User ${state.user} may run the following commands on ${state.hostname}:`,
+      '    (ALL : ALL) ALL',
+    ].map((text) => ({ text, type: 'output' as const })), newState: state };
   }
   // Run the command as root — just delegate but mark it as sudo
   // Run the command as root. runLine, not processCommand: the history already
@@ -1522,7 +1499,7 @@ function runScript(state: TerminalState, call: ScriptCall, env: TerminalEnv): Co
   const node = getNode(state.root, resolvePath(state, call.file));
   if (!node) return fail('No such file or directory');
   if (node.type === 'directory') return fail('Is a directory');
-  if (call.requireExec && node.permissions[3] !== 'x') return fail('Permission denied');
+  if (call.requireExec && !ownerCanExecute(node.permissions)) return fail('Permission denied');
   if (scriptDepth >= MAX_SCRIPT_DEPTH) return fail('trop de scripts imbriqués (limite du simulateur)');
 
   if (scriptDepth === 0) {
@@ -1822,6 +1799,11 @@ function commandRunner(start: TerminalState, env: TerminalEnv): { deps: FindDeps
   return {
     deps: {
       node: (typed) => getNode(s.root, resolvePath(s, typed)) ?? undefined,
+      account: (kind, name) => {
+        // A number is a uid or gid: GNU find accepts any, 0 is root and 1000 the learner.
+        if (/^\d+$/.test(name)) return name === '0' ? 'root' : name === '1000' ? s.user : name;
+        return name === s.user || (kind === 'user' ? KNOWN_USERS : KNOWN_GROUPS).has(name) ? name : undefined;
+      },
       run: (line) => {
         const name = parseArgs(line, expansionVars(s, env))[0] ?? '';
         // find and xargs start programs: a shell builtin (cd, export…) is not one.
@@ -3234,7 +3216,7 @@ function runSimple(state: TerminalState, trimmed: string, env: TerminalEnv): Com
     case 'chmod': {
       const { lines, newRoot } = cmdChmod(newState, args, env);
       if (newRoot) newState = { ...newState, root: newRoot };
-      return { lines, newState };
+      return { lines, newState, status: lines.some((l) => l.type === 'error') ? 1 : 0 };
     }
 
     case 'whoami':

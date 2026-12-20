@@ -19,7 +19,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ## Curriculum Structure
 
-11 modules, 66 lessons total. Modules unlock progressively as the learner completes prerequisites.
+11 modules, 67 lessons total. Modules unlock progressively as the learner completes prerequisites.
 
 ---
 
@@ -65,7 +65,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ---
 
-### Module 4 — Permissions (5 lessons)
+### Module 4 — Permissions (6 lessons)
 
 **Goal**: Understand and manage Unix file permissions and user privileges.
 
@@ -74,7 +74,8 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 | Comprendre les permissions | `ls -l` (permission bits) | /app/learn/permissions/comprendre-permissions |
 | chmod — Modifier les permissions | `chmod`, `chmod +x`, octal notation | /app/learn/permissions/chmod |
 | chown — Propriété des fichiers | `chown`, `chgrp` | /app/learn/permissions/chown |
-| sudo — Élévation de privilèges | `sudo`, `sudo -i`, `/etc/sudoers` | /app/learn/permissions/sudo |
+| sudo — Élévation de privilèges | `sudo`, `sudo -i`, `sudo -l`, `/etc/sudoers` | /app/learn/permissions/sudo |
+| SUID, SGID et sticky bit — Les droits spéciaux | `chmod u-s`, `chmod 4755`, `find -perm -4000`, `ls -l` | /app/learn/permissions/suid-sgid-sticky |
 | Sécurité — Bonnes pratiques | principle of least privilege, umask | /app/learn/permissions/security-permissions |
 
 ---

@@ -163,6 +163,16 @@ export const validateSudo: ValidateFn = (cmd, env) => {
     return c === 'sudo whoami';
   };
 
+/**
+ * suid-sgid-sticky: the setuid audit, `find <dir> -perm -4000` and its
+ * equivalents (`/4000`, `-u=s`, `/u=s`), on / or /usr. Windows reads an ACL.
+ */
+export const validateSuidAudit: ValidateFn = (cmd, env) => {
+    const c = cmd.trim().replace(/\s+/g, ' ');
+    if (env === 'windows') return /^(icacls|get-acl) documents[\\/]notes\.txt$/i.test(c);
+    return /^(sudo )?find (\/|\/usr\/?)( .*)? -perm (-4000|\/4000|-u=s|\/u=s|-u\+s|\/u\+s)( .*)?$/.test(c);
+  };
+
 export const validateSecurityPermissions: ValidateFn = (cmd, env) => {
     const c = cmd.trim().toLowerCase();
     // Reading the access rights of the private key. Windows: its ACL. Linux and

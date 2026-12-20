@@ -11,7 +11,7 @@ Terminal Learning is a beginner-friendly educational web app built with React an
 - **License**: Open source (MIT)
 - **Stack**: Vite 6, React 18, TypeScript strict, Tailwind CSS v4, Supabase, Vercel
 
-## Curriculum (11 modules, 66 lessons)
+## Curriculum (11 modules, 67 lessons)
 
 ### Module 1 — Navigation
 `pwd`, `ls`, `ls -la`, `cd`, command anatomy (`-l`/`--long`, `--`, `man ls`) — moving through the file system and reading any command
@@ -38,11 +38,12 @@ Terminal Learning is a beginner-friendly educational web app built with React an
 - https://terminallearning.dev/app/learn/lecture/wc
 
 ### Module 4 — Permissions
-Unix permission model, `chmod`, `chown`, `sudo`, security best practices
+Unix permission model, `chmod`, `chown`, `sudo` and `sudo -l`, SUID/SGID/sticky bits and `find -perm` audits, security best practices
 - https://terminallearning.dev/app/learn/permissions/comprendre-permissions
 - https://terminallearning.dev/app/learn/permissions/chmod
 - https://terminallearning.dev/app/learn/permissions/chown
 - https://terminallearning.dev/app/learn/permissions/sudo
+- https://terminallearning.dev/app/learn/permissions/suid-sgid-sticky
 - https://terminallearning.dev/app/learn/permissions/security-permissions
 
 ### Module 5 — Processus

@@ -66,6 +66,7 @@ const SITEMAP_URLS = [
   { path: '/app/learn/permissions/chmod',                  changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/permissions/chown',                  changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/permissions/sudo',                   changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/permissions/suid-sgid-sticky',       changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/permissions/security-permissions',   changefreq: 'monthly', priority: '0.8' },
 
   // Module: Processus
