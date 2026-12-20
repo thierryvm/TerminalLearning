@@ -9,7 +9,7 @@
  * validated only when the server replays the same commands on the same
  * scenario and records the pass (api/verify-lesson.ts, migration 045).
  */
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { CheckCircle2, Circle, ClipboardCheck, RotateCcw, Trophy } from 'lucide-react';
@@ -25,6 +25,7 @@ import {
   gradeFoundations,
   type ExamGrade,
 } from '../../data/exams/fondations';
+import { HELP_UNLOCK, helpLevel } from '../../data/exams/fondationsHelp';
 import { useCareerPath } from '../../lib/careerPathChoice';
 import { usePassedExams } from '../../lib/examResults';
 import { requestExamPass, type ExamPassOutcome } from '@/lib/verify/requestExamPass';
@@ -38,6 +39,7 @@ import { frenchPath, localizePath } from '@/app/i18n/paths';
 import { useAppLanguage } from '@/app/i18n/useAppLanguage';
 import { TerminalEmulator } from '../TerminalEmulator';
 import { NotFound } from '../NotFound';
+import { ExamTaskHelp } from './ExamTaskHelp';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 
@@ -101,6 +103,17 @@ function FoundationsExam() {
 
   const [result, setResult] = useState<{ key: string; grade: ExamGrade } | null>(null);
   const [verification, setVerification] = useState<{ key: string; status: Verification }>({ key: terminalKey, status: 'idle' });
+  // Help (fondationsHelp.ts): counted for the whole visit, a new site keeps it.
+  const [failures, setFailures] = useState(0);
+  const [minutes, setMinutes] = useState(0);
+  useEffect(() => {
+    const timers = [HELP_UNLOCK.review.minutes, HELP_UNLOCK.hint.minutes].map((m) =>
+      window.setTimeout(() => setMinutes((cur) => Math.max(cur, m)), m * 60_000),
+    );
+    return () => timers.forEach((id) => window.clearTimeout(id));
+  }, []);
+  const help = helpLevel(failures, minutes);
+
   const grade = result?.key === terminalKey ? result.grade : null;
   const status = verification.key === terminalKey ? verification.status : 'idle';
 
@@ -127,6 +140,7 @@ function FoundationsExam() {
     }
     const g = gradeFoundations(state, scenario);
     setResult({ key: terminalKey, grade: g });
+    if (!g.passed) setFailures((n) => n + 1);
     if (!g.passed || !authSession?.access_token || !user) return;
     const key = terminalKey;
     setVerification({ key, status: 'checking' });
@@ -189,10 +203,12 @@ function FoundationsExam() {
         <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
           <section aria-labelledby="exam-tasks">
             <Card variant="tl-surface" className="p-4">
-              <h2 id="exam-tasks" className="flex items-center gap-2 font-medium mb-3">
+              <h2 id="exam-tasks" className="flex items-center gap-2 font-medium mb-1">
                 <ClipboardCheck size={16} className="text-emerald-400" aria-hidden="true" />
                 {t.tasksTitle}
               </h2>
+              <p className="text-xs text-[var(--github-text-secondary)] mb-3 break-words">{t.siteIs(scenario.site)}</p>
+              <p role="status" className="text-xs text-amber-300 empty:hidden mb-3">{help > 0 ? t.help.unlocked : ''}</p>
               <ol className="space-y-2.5">
                 {FOUNDATIONS_TASKS.map((task, i) => {
                   const met = grade?.met.includes(task.id);
@@ -207,10 +223,11 @@ function FoundationsExam() {
                       ) : (
                         <span className="shrink-0 w-4 text-right font-mono text-xs mt-0.5 text-[var(--github-text-secondary)]">{i + 1}.</span>
                       )}
-                      <span className="min-w-0 break-words">
+                      <div className="min-w-0 break-words">
                         {task.text[locale](scenario)}
                         {grade && <span className="sr-only">{` (${met ? t.taskMet : t.taskMissed})`}</span>}
-                      </span>
+                        {!met && <ExamTaskHelp taskId={task.id} level={help} locale={locale} />}
+                      </div>
                     </li>
                   );
                 })}

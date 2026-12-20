@@ -34,6 +34,15 @@ export interface ExamCopy {
   backToPath: string;
   backToDashboard: string;
   levelValidated: string;
+  /** Where the site is: context, not a hint. */
+  siteIs: (site: string) => string;
+  help: {
+    unlocked: string;
+    review: string;
+    newTab: string;
+    showHint: string;
+    hideHint: string;
+  };
 }
 
 export const EXAM_COPY: Record<Locale, ExamCopy> = {
@@ -44,7 +53,7 @@ export const EXAM_COPY: Record<Locale, ExamCopy> = {
     intro:
       'Un chantier t’attend dans ton dossier personnel. Ses noms, ses fichiers et ses chiffres ont été tirés au hasard pour toi : personne n’a exactement le même.',
     rules: [
-      'Pas d’indice, pas de tuteur : seulement les objectifs. Retrouve les commandes toi-même, comme au travail.',
+      'Pas de tuteur, seulement les objectifs : retrouve les commandes toi-même, comme au travail. Si tu bloques, des aides se débloquent (après un essai raté ou quelques minutes) : les leçons à revoir, puis un coup de pouce. Jamais la commande toute faite.',
       'Fais les 7 tâches dans l’ordre que tu veux, puis rends ta copie. Seul le résultat compte.',
       'Raté ? Recommence autant de fois que tu veux. « Nouveau chantier » tire d’autres données.',
       'Réussie, l’épreuve est rejouée par le serveur. C’est elle, et elle seule, qui valide le niveau 1 de ton parcours.',
@@ -53,7 +62,7 @@ export const EXAM_COPY: Record<Locale, ExamCopy> = {
     signIn: 'Se connecter',
     tasksTitle: 'Ce qu’on attend de toi',
     terminalLabel: 'Terminal de l’épreuve',
-    welcome: (site) => [`📋 Épreuve du niveau 1 : ton chantier est ~/${site}`, 'Aucun indice ici. Quand tu as fini, clique sur « Rendre ma copie ».', ''],
+    welcome: (site) => [`📋 Épreuve du niveau 1 : ton chantier est ~/${site}`, 'Quand tu as fini, clique sur « Rendre ma copie ».', ''],
     submit: 'Rendre ma copie',
     newSite: 'Nouveau chantier',
     newSiteAria: 'Recommencer avec un nouveau chantier tiré au hasard',
@@ -72,6 +81,14 @@ export const EXAM_COPY: Record<Locale, ExamCopy> = {
     backToPath: 'Retour à mon parcours',
     backToDashboard: 'Retour au tableau de bord',
     levelValidated: 'validé',
+    siteIs: (site) => `Ton chantier est le dossier ~/${site}. Les chemins des tâches partent de là.`,
+    help: {
+      unlocked: 'Des aides sont apparues sous les tâches. Une réussite avec ces aides valide ton niveau comme les autres.',
+      review: 'Revoir :',
+      newTab: 's’ouvre dans un nouvel onglet',
+      showHint: 'Voir le coup de pouce',
+      hideHint: 'Masquer le coup de pouce',
+    },
   },
   en: {
     seoTitle: 'Level 1 exam · Foundations',
@@ -80,7 +97,7 @@ export const EXAM_COPY: Record<Locale, ExamCopy> = {
     intro:
       'A work site is waiting in your home folder. Its names, files and numbers were drawn at random for you: nobody has exactly the same one.',
     rules: [
-      'No hints, no tutor: only the goals. Find the commands yourself, as you would at work.',
+      'No tutor, only the goals: find the commands yourself, as you would at work. If you get stuck, help unlocks (after a missed attempt or a few minutes): the lessons to review, then a nudge. Never the ready-made command.',
       'Do the 7 tasks in any order, then hand in your work. Only the result counts.',
       'Missed it? Start again as often as you like. “New site” draws other data.',
       'Once passed, the exam is replayed by the server. It, and it alone, validates level 1 of your path.',
@@ -89,7 +106,7 @@ export const EXAM_COPY: Record<Locale, ExamCopy> = {
     signIn: 'Sign in',
     tasksTitle: 'What is expected of you',
     terminalLabel: 'Exam terminal',
-    welcome: (site) => [`📋 Level 1 exam: your site is ~/${site}`, 'No hints here. When you are done, click “Hand in my work”.', ''],
+    welcome: (site) => [`📋 Level 1 exam: your site is ~/${site}`, 'When you are done, click “Hand in my work”.', ''],
     submit: 'Hand in my work',
     newSite: 'New site',
     newSiteAria: 'Start again with a new site drawn at random',
@@ -108,5 +125,13 @@ export const EXAM_COPY: Record<Locale, ExamCopy> = {
     backToPath: 'Back to my path',
     backToDashboard: 'Back to the dashboard',
     levelValidated: 'validated',
+    siteIs: (site) => `Your site is the folder ~/${site}. The paths in the tasks start from there.`,
+    help: {
+      unlocked: 'Help has appeared under the tasks. A pass with this help validates your level like any other.',
+      review: 'Review:',
+      newTab: 'opens in a new tab',
+      showHint: 'Show the nudge',
+      hideHint: 'Hide the nudge',
+    },
   },
 };
