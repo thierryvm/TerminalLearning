@@ -1,5 +1,5 @@
 // Types are defined in ./commands/types.ts and re-exported here for backward compatibility.
-import type { TerminalEnv, FileNode, DirectoryNode, FSNode, GitCommit, GitState, TerminalState, CommandOutput, OutputLine } from './commands/types';
+import type { TerminalEnv, FileNode, DirectoryNode, FSNode, GitCommit, GitState, TerminalState, CommandOutput, OutputLine, OutputPart } from './commands/types';
 export type { TerminalEnv, FileNode, DirectoryNode, FSNode, GitCommit, GitState, TerminalState, CommandOutput, OutputLine };
 
 // ─── Command module handlers ──────────────────────────────────────────────────
@@ -449,6 +449,32 @@ function lsClassify(name: string, node: FSNode, opts: Set<string>): string {
   return node.permissions[3] === 'x' ? `${name}*` : name;
 }
 
+/** How a terminal colours a name in `ls`: folders in bold blue, executable files in bold green. */
+function nameStyle(node: FSNode): OutputPart['style'] {
+  if (node.type === 'directory') return 'directory';
+  return node.permissions[3] === 'x' ? 'executable' : undefined;
+}
+
+/** A name as `ls` shows it: the name coloured, then the `-F` mark (`/`, `*`) uncoloured, as GNU ls does. */
+function lsName(name: string, node: FSNode, opts: Set<string>, mark = true): OutputPart[] {
+  const suffix = mark ? lsClassify(name, node, opts).slice(name.length) : '';
+  return suffix ? [{ text: name, style: nameStyle(node) }, { text: suffix }] : [{ text: name, style: nameStyle(node) }];
+}
+
+/**
+ * One line of output made of pieces. The colours are kept only on the screen:
+ * into a pipe or a file a real `ls --color=auto` writes plain text.
+ */
+function partsLine(parts: OutputPart[]): OutputLine {
+  const line: OutputLine = { text: parts.map((p) => p.text).join(''), type: 'output' };
+  if (stdoutIsTerminal && parts.some((p) => p.style)) line.parts = parts;
+  return line;
+}
+
+/** Names side by side, two spaces apart, as `ls` prints them on a terminal. */
+const joinNames = (names: OutputPart[][]): OutputPart[] =>
+  names.flatMap((n, i) => (i === 0 ? n : [{ text: '  ' }, ...n]));
+
 function cmdLs(state: TerminalState, args: string[]): OutputLine[] {
   const { opts, paths } = lsArgs(args);
   const longFormat = opts.has('l');
@@ -493,10 +519,10 @@ function cmdLs(state: TerminalState, args: string[]): OutputLine[] {
 
 /** Files named on the command line: together on one line in a terminal, one per line otherwise. */
 function listFiles(files: [string, FSNode][], opts: Set<string>): OutputLine[] {
-  if (opts.has('l')) return files.map(([name, n]) => ({ text: formatLongEntry(lsClassify(name, n, opts), n), type: 'output' as const }));
-  const names = files.map(([name, n]) => lsClassify(name, n, opts));
-  if (!stdoutIsTerminal || opts.has('1')) return names.map((text) => ({ text, type: 'output' as const }));
-  return [{ text: names.join('  '), type: 'output' }];
+  if (opts.has('l')) return files.map(([name, n]) => partsLine([{ text: formatLongEntry('', n) }, ...lsName(name, n, opts)]));
+  const names = files.map(([name, n]) => lsName(name, n, opts));
+  if (!stdoutIsTerminal || opts.has('1')) return names.map(partsLine);
+  return [partsLine(joinNames(names))];
 }
 
 /** The contents of one folder, as `ls` lists it. */
@@ -518,18 +544,18 @@ function listDirectory(node: DirectoryNode, targetPath: string[], opts: Set<stri
   if (opts.has('r')) entries.reverse();
 
   // `-F` marks directories with `/` and executables with `*`; plain `ls` marks nothing.
-  const shown = (name: string, n: FSNode) => (name === '.' || name === '..' ? name : lsClassify(name, n, opts));
+  const shown = (name: string, n: FSNode) => lsName(name, n, opts, name !== '.' && name !== '..');
   if (!longFormat) {
     const names = entries.map(([name, n]) => shown(name, n));
     // Into a pipe or a file, a real `ls` writes one plain name per line
     // (that is what `ls | wc -l` counts); `-1` asks for it on screen too.
-    if (!stdoutIsTerminal || opts.has('1')) return names.map((text) => ({ text, type: 'output' as const }));
-    return [{ text: names.join('  '), type: 'output' }];
+    if (!stdoutIsTerminal || opts.has('1')) return names.map(partsLine);
+    return [partsLine(joinNames(names))];
   }
 
   const lines: OutputLine[] = [{ text: `total ${entries.length}`, type: 'output' }];
   for (const [name, n] of entries) {
-    lines.push({ text: formatLongEntry(shown(name, n), n), type: 'output' });
+    lines.push(partsLine([{ text: formatLongEntry('', n) }, ...shown(name, n)]));
   }
   return lines;
 }
@@ -627,7 +653,11 @@ function cmdChildItem(state: TerminalState, args: string[]): OutputLine[] {
       { text: '', type: 'output' },
       { text: 'Mode                 LastWriteTime         Length Name', type: 'output' },
       { text: '----                 -------------         ------ ----', type: 'output' },
-      ...g.items.map(({ name, node, hidden }) => ({ text: childItemRow(name, node, hidden), type: 'output' as const })),
+      // PowerShell 7 puts a folder's name on a blue background ($PSStyle.FileInfo.Directory).
+      ...g.items.map(({ name, node, hidden }) => partsLine([
+        { text: childItemRow('', node, hidden) },
+        { text: name, style: node.type === 'directory' ? 'directory' : undefined },
+      ])),
     );
   }
   if (lines.length) lines.push({ text: '', type: 'output' });
