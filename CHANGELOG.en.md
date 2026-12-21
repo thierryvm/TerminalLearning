@@ -5,6 +5,18 @@
 
 ---
 
+## 🪟 21 December 2026 — PowerShell is not bash
+
+*Practice terminal · Windows · mobile · end of the audit from A to Z*
+
+**The challenge:** in the Windows terminal, `grep`, `touch` or `chmod` worked. On a real Windows, PowerShell answers that it does not know them: the student would have found out alone, and at the wrong moment. On a phone, the cards of the Reference page cut their descriptions, and the button that goes from the theory to the terminal could hardly be seen.
+
+**The decision:** the commands that belong to Unix are not found on Windows, and the terminal gives the equivalent straight away. `Remove-Item -WhatIf` announces what it would delete, `Write-Output a b` writes two lines, `'it''s'` is displayed properly and `<` is refused, as in PowerShell 7.6. The Reference shows its descriptions in full on a small screen, and the Terminal / Theory button takes the green of “Next”.
+
+**The impact:** 14 commands no longer give false habits, each with its test and its message in French and English. Eight lessons now show Windows students their own commands (`Get-Content -Tail`, `Select-String`, `Measure-Object`) instead of those of bash.
+
+---
+
 ## 🧾 21 December 2026 — From mandate to report: the module is complete
 
 *Offensive security · 82 lessons · Ethical hacking path*

@@ -46,13 +46,22 @@ export const FICHIERS_EN: ModuleBody = {
         {
           content:
             'The `touch` command creates an empty file if it does not exist. If the file already exists, the command updates the modification date of that file.',
+          contentByEnv: {
+            windows: 'In PowerShell, `New-Item` (alias `ni`) creates an empty file. If the file already exists, the command displays an error instead of overwriting it. It is the equivalent of `touch` on Linux and macOS.',
+          },
         },
         {
           content: '$ touch fichier.txt\n$ ls\ndocuments  downloads  fichier.txt  projets',
+          contentByEnv: {
+            windows: 'PS> New-Item fichier.txt\nPS> Get-ChildItem -Name -Filter *.txt\nfichier.txt',
+          },
           label: 'Create a file',
         },
         {
           content: '$ touch a.txt b.txt c.txt\n$ ls\na.txt  b.txt  c.txt  documents  downloads  projets',
+          contentByEnv: {
+            windows: 'PS> New-Item a.txt, b.txt, c.txt\nPS> Get-ChildItem -Name -Filter *.txt\na.txt\nb.txt\nc.txt',
+          },
           label: 'Create several files',
         },
         {

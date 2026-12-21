@@ -257,6 +257,9 @@ export const IA_DEV_EN: ModuleBody = {
         {
           content:
             '# Powerful workflows\ngrep -r "TypeError" src/ | claude -p "Identify the patterns"\nclaude "Generate the Vitest tests for src/auth.ts"\nclaude "Explain the architecture of this project"\nclaude "Migrate this component from class to function component"',
+          contentByEnv: {
+            windows: '# Powerful workflows\nGet-ChildItem src -Recurse -File | Select-String "TypeError" | claude -p "Identify the patterns"\nclaude "Generate the Vitest tests for src/auth.ts"\nclaude "Explain the architecture of this project"\nclaude "Migrate this component from class to function component"',
+          },
           label: 'Advanced workflows',
         },
         {

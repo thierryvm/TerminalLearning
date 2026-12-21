@@ -4,7 +4,7 @@ import {
 } from 'lucide-react';
 import { curriculum } from '../data/curriculum';
 import { useProgress } from '../context/ProgressContext';
-import { iconMap } from '../data/moduleIcons';
+import { MODULE_ICONS } from '../data/moduleIcons';
 import { usePageSEO } from '../hooks/useLessonSEO';
 import { setFreeAccess, useFreeAccess } from '../lib/freeAccess';
 import { Button } from './ui/button';
@@ -176,7 +176,7 @@ export function Dashboard() {
         </Card>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {curriculum.map((mod) => {
-            const Icon = iconMap[mod.iconName] ?? BookOpen;
+            const Icon = MODULE_ICONS[mod.iconName] ?? BookOpen;
             const { completed, total } = getModuleProgress(mod.id);
             const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
             const unlockStatus = unlockTree.find((u) => u.moduleId === mod.id);
@@ -317,7 +317,7 @@ export function Dashboard() {
               .slice(-5)
               .reverse()
               .map(({ mod, lesson }) => {
-                const Icon = iconMap[mod.iconName] ?? BookOpen;
+                const Icon = MODULE_ICONS[mod.iconName] ?? BookOpen;
                 return (
                   <Button
                     key={`${mod.id}/${lesson.id}`}

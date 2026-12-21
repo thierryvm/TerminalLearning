@@ -1,5 +1,6 @@
-import { type LucideIcon, Compass, FolderOpen, FileText, Shield, Cpu, GitMerge, GitBranch, GitFork, Globe, Bot, Crosshair } from 'lucide-react';
+import { type LucideIcon, Compass, FolderOpen, FileText, Shield, Cpu, Code2, GitMerge, GitBranch, GitFork, Globe, Bot, Crosshair } from 'lucide-react';
 
-export const iconMap: Record<string, LucideIcon> = {
-  Compass, FolderOpen, FileText, Shield, Cpu, GitMerge, GitBranch, GitFork, Globe, Bot, Crosshair,
+/** The only table of module icons: showcase, dashboard, sidebar and career paths all read it. */
+export const MODULE_ICONS: Record<string, LucideIcon> = {
+  Compass, FolderOpen, FileText, Shield, Cpu, Code2, GitMerge, GitBranch, GitFork, Globe, Bot, Crosshair,
 };

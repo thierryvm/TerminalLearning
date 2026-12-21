@@ -13,6 +13,7 @@ import {
 import { createInitialState, processCommand } from '../app/data/terminalEngine';
 import type { SelectedEnvironment } from '../app/context/EnvironmentContext';
 import { curriculum } from '../app/data/curriculum';
+import { MODULE_ICONS } from '../app/data/moduleIcons';
 import { exerciseTexts } from '../app/data/exerciseSteps';
 import { commandCatalogue } from '../app/data/commandCatalogue';
 import { ENVIRONMENTS } from '../app/types/curriculum';
@@ -38,6 +39,16 @@ describe('landingContent — totals drift guard (THI-118)', () => {
   it('ACTIVE_ENVIRONMENTS_COUNT matches active env list', () => {
     const computed = ENVIRONMENTS.filter((e) => e.status === 'active').length;
     expect(ACTIVE_ENVIRONMENTS_COUNT).toBe(computed);
+  });
+
+  // 21 Dec 2026 — `Code2` was missing from the app's own table, so « Variables &
+  // Scripts » fell back to a book in the sidebar and the dashboard.
+  it('every module has its icon, the same on the showcase and in the app', () => {
+    for (const mod of curriculum) {
+      expect(MODULE_ICONS[mod.iconName], `${mod.id}: "${mod.iconName}" is missing from moduleIcons.ts`).toBeDefined();
+      const preview = MODULE_PREVIEWS.find((m) => m.id === mod.id);
+      expect([preview?.iconName, preview?.color], mod.id).toEqual([mod.iconName, mod.color]);
+    }
   });
 
   // Per-module guard — the landing module CARDS use MODULE_PREVIEWS[].lessonCount,

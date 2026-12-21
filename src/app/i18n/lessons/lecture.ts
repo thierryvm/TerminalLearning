@@ -48,22 +48,40 @@ export const LECTURE_EN: ModuleBody = {
         {
           content:
             '`head` displays the first lines of a file and `tail` displays the last ones. Very useful for large log files.',
+          contentByEnv: {
+            windows: 'In PowerShell, `Get-Content` reads a file, and two options choose the part to display: `-TotalCount` for the first lines, `-Tail` for the last ones. They are the equivalents of `head` and `tail`, very useful for large log files.',
+          },
         },
         {
           content: '$ head documents/rapport.md\n# Rapport Mensuel\n\n## Introduction\nCe rapport résume les activités du mois.',
+          contentByEnv: {
+            windows: 'PS> Get-Content documents/rapport.md -TotalCount 4\n# Rapport Mensuel\n\n## Introduction\nCe rapport résume les activités du mois.',
+          },
+          labelByEnv: { windows: '-TotalCount (first lines)' },
           label: 'head (first 10 lines by default)',
         },
         {
           content: '$ head -n 3 documents/rapport.md\n# Rapport Mensuel\n\n## Introduction',
+          contentByEnv: {
+            windows: 'PS> Get-Content documents/rapport.md | Select-Object -First 3\n# Rapport Mensuel\n\n## Introduction',
+          },
+          labelByEnv: { windows: 'Select-Object -First (the same with a pipe)' },
           label: 'head -n (number of lines)',
         },
         {
           content: "$ tail -n 2 documents/rapport.md\n\n## Conclusion\nExcellent travail de l'équipe.",
+          contentByEnv: {
+            windows: 'PS> Get-Content documents/rapport.md -Tail 2\n## Conclusion\nExcellent travail de l\'équipe.',
+          },
+          labelByEnv: { windows: '-Tail (last lines)' },
           label: 'tail -n (last lines)',
         },
         {
           content:
             '`tail -f fichier.log` follows a file in real time — very useful for watching server logs.',
+          contentByEnv: {
+            windows: '`Get-Content fichier.log -Wait` follows a file in real time: very useful for watching server logs. `Ctrl+C` stops it.',
+          },
         },
       ],
       exercise: {
@@ -84,22 +102,39 @@ export const LECTURE_EN: ModuleBody = {
         {
           content:
             '`grep` (Global Regular Expression Print) searches a file for a pattern and displays every line that contains this pattern.',
+          contentByEnv: {
+            windows: 'In PowerShell, `Select-String` (alias `sls`) searches a file for a pattern and displays every line that contains this pattern. It is the equivalent of `grep`.',
+          },
         },
         {
           content: '$ grep "notes" documents/notes.txt\nMes notes importantes',
+          contentByEnv: {
+            windows: 'PS> Select-String "notes" documents/notes.txt\ndocuments\\notes.txt:1:Mes notes importantes',
+          },
           label: 'Simple search',
         },
         {
           content: '$ grep -n "Section" documents/rapport.md\n6:## Section 1',
+          contentByEnv: {
+            windows: 'PS> Select-String "Section" documents/rapport.md\ndocuments\\rapport.md:6:## Section 1',
+          },
+          labelByEnv: { windows: 'The result gives the file and the line number' },
           label: 'grep -n (with line numbers)',
         },
         {
           content: '$ grep -i "rapport" documents/rapport.md\n# Rapport Mensuel',
+          contentByEnv: {
+            windows: 'PS> Select-String "mensuel" documents/rapport.md\ndocuments\\rapport.md:1:# Rapport Mensuel\n\nPS> Select-String "Mensuel" documents/rapport.md -CaseSensitive\ndocuments\\rapport.md:1:# Rapport Mensuel',
+          },
+          labelByEnv: { windows: 'Case ignored by default, unless you add -CaseSensitive' },
           label: 'grep -i (case-insensitive)',
         },
         {
           content:
             'You can use regular expressions with grep for very powerful searches: `grep "^#" fichier.md` finds all the lines starting with #.',
+          contentByEnv: {
+            windows: 'You can use regular expressions with `Select-String` for very powerful searches: `Select-String "^#" fichier.md` finds all the lines starting with #.',
+          },
         },
       ],
       exercise: {
@@ -120,19 +155,33 @@ export const LECTURE_EN: ModuleBody = {
         {
           content:
             '`wc` (Word Count) counts the lines, words and bytes in a file. Very useful for analysing the size of the content.',
+          contentByEnv: {
+            windows: 'In PowerShell, `Measure-Object` counts the lines, words and characters of what it receives through the pipe. It is the equivalent of `wc` (Word Count).',
+          },
         },
         {
           content: '$ wc documents/notes.txt\n  6  22 143 documents/notes.txt',
+          contentByEnv: {
+            windows: 'PS> Get-Content documents/notes.txt | Measure-Object -Line -Word -Character\n\nLines Words Characters Property\n----- ----- ---------- --------\n    6    22        135',
+          },
+          labelByEnv: { windows: 'Measure-Object (lines, words, characters)' },
           label: 'Full wc (lines words bytes)',
         },
         {
           content:
             '$ wc -l documents/notes.txt\n6 documents/notes.txt\n\n$ wc -w documents/notes.txt\n22 documents/notes.txt\n\n$ wc -c documents/notes.txt\n143 documents/notes.txt',
+          contentByEnv: {
+            windows: 'PS> (Get-Content documents/notes.txt).Count\n6',
+          },
+          labelByEnv: { windows: '(…).Count (only the number of lines)' },
           label: 'Options -l (lines) -w (words) -c (bytes)',
         },
         {
           content:
             'Combine `wc` with a pipe: `ls | wc -l` counts the number of files in a directory.',
+          contentByEnv: {
+            windows: '`(Get-ChildItem).Count` counts the number of items in a directory, like `ls | wc -l` on Linux and macOS.',
+          },
         },
       ],
       exercise: {

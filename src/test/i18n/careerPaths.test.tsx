@@ -122,7 +122,7 @@ describe('career paths: the translation is faithful', () => {
       { key: mod.id, fr: mod.title, en: moduleTitle(mod, 'en') },
       ...mod.lessons.map((l) => ({ key: `${mod.id}/${l.id}`, fr: l.title, en: lessonTitle(mod.id, l, 'en') })),
     ]);
-    expect(auditPairs(pairs, { sameInBoth: ['Pull Requests — Code Review & Collaboration'] })).toEqual([]);
+    expect(auditPairs(pairs)).toEqual([]);
     // A title of the form "command — what it does" keeps its command to the letter.
     const commandTitles = pairs.filter(({ fr }) => /^[^A-ZÀ-ÿ]+ — /.test(fr) || fr.startsWith('$'));
     expect(commandTitles.length).toBeGreaterThan(30);

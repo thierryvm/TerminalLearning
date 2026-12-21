@@ -20,7 +20,7 @@ const A = ({ href, spaced, children }: { href: string; spaced?: boolean; childre
     href={href}
     target="_blank"
     rel="noopener noreferrer"
-    className={spaced ? 'text-emerald-400 hover:text-emerald-300 ml-1 underline' : 'text-emerald-400 hover:text-emerald-300 underline'}
+    className={spaced ? 'text-emerald-400 hover:text-emerald-300 ml-1 underline break-words [overflow-wrap:anywhere]' : 'text-emerald-400 hover:text-emerald-300 underline'}
   >
     {children}
   </a>

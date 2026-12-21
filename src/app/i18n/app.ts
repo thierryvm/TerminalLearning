@@ -84,7 +84,7 @@ const fr = {
   lesson: {
     previous: 'Précédent',
     next: 'Suivant',
-    nextAria: 'Passer à la leçon suivante',
+    nextAria: 'Suivant : passer à la leçon suivante',
     dashboard: 'Tableau de bord',
     dashboardAria: 'Retour au tableau de bord',
     showContent: 'Afficher la théorie de la leçon',
@@ -257,7 +257,7 @@ const en: AppCopy = {
   lesson: {
     previous: 'Previous',
     next: 'Next',
-    nextAria: 'Go to the next lesson',
+    nextAria: 'Next: go to the next lesson',
     dashboard: 'Dashboard',
     dashboardAria: 'Back to the dashboard',
     showContent: 'Show the lesson theory',

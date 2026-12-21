@@ -1,9 +1,6 @@
-import type { ComponentType } from 'react';
 import {
   Terminal, BookOpen, Zap, Shield,
   ShieldCheck, Infinity, Lock, CheckCircle2,
-  Compass, FolderOpen, FileText, Cpu, GitMerge, GitBranch, GitFork, Globe,
-  Code2, Bot, Crosshair,
 } from 'lucide-react';
 import { Github } from '@/app/components/icons/GithubIcon';
 import type { SelectedEnvironment } from '../context/EnvironmentContext';
@@ -196,23 +193,6 @@ export const TRUST_BADGES = [
   { icon: Lock, label: 'Conforme RGPD', href: undefined },
   { icon: CheckCircle2, label: '4\u00a0000+ tests · CI verte', href: 'https://github.com/thierryvm/TerminalLearning/actions' },
 ] as const;
-
-// ── Module icons map ──────────────────────────────────────────────────────────
-
-export const MODULE_ICONS: Record<string, ComponentType<{ size?: number; className?: string; style?: React.CSSProperties }>> = {
-  Compass,
-  FolderOpen,
-  FileText,
-  Shield,
-  Cpu,
-  Code2,
-  GitMerge,
-  GitBranch,
-  GitFork,
-  Globe,
-  Bot,
-  Crosshair,
-};
 
 // ── Level badge styles ────────────────────────────────────────────────────────
 

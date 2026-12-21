@@ -105,7 +105,7 @@ export function CommandDetails({
             {envCmd.command}
           </code>
           {envCmd.shell && (
-            <span className="text-[10px] px-1.5 py-0.5 rounded border border-[var(--github-border-primary)] text-[var(--github-text-secondary)]">
+            <span className="text-[11px] px-1.5 py-0.5 rounded border border-[var(--github-border-primary)] text-[var(--github-text-secondary)]">
               {envCmd.shell}
             </span>
           )}
@@ -187,13 +187,13 @@ export function CommandDetails({
             {cmd.variants.map((v, i) => (
               <div key={`${v.environment}-${i}`} className="flex items-center gap-2 flex-wrap text-sm">
                 <span
-                  className={`text-[10px] px-1.5 py-0.5 rounded border shrink-0 ${v.environment !== 'wsl' ? OS_META[v.environment as SelectedEnv].lit : OS_DIM}`}
+                  className={`text-[11px] px-1.5 py-0.5 rounded border shrink-0 ${v.environment !== 'wsl' ? OS_META[v.environment as SelectedEnv].lit : OS_DIM}`}
                 >
                   {v.environment !== 'wsl' ? OS_META[v.environment as SelectedEnv].short : 'WSL'}
                 </span>
                 <code className="text-[#a5d6ff] font-mono">{v.command}</code>
                 {v.shell && (
-                  <span className="text-[10px] text-[var(--github-text-secondary)]">({v.shell})</span>
+                  <span className="text-[11px] text-[var(--github-text-secondary)]">({v.shell})</span>
                 )}
               </div>
             ))}
