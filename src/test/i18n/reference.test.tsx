@@ -144,7 +144,7 @@ describe('command reference: every text has its English', () => {
     // The list is short and read by a human: a new quote must be added here knowingly.
     // Lines of documents/notes.txt, real messages of a shell, and a pattern typed in a command.
     expect(keptQuotes().sort()).toEqual([
-      '*.md', '*.txt', 'Directory not empty', 'Fin du fichier', 'Permission denied', 'Pratiquer', 'Tâ', 'Tâches', 'yyyy-MM-dd HH:mm',
+      '*.md', '*.txt', '1 hour ago', 'Directory not empty', 'Fin du fichier', 'Permission denied', 'Pratiquer', 'Tâ', 'Tâches', 'yyyy-MM-dd HH:mm',
     ]);
     for (const pair of catalogueText().pairs) {
       expect(quotedEn(pair.en).length, pair.key).toBe(quotedFr(pair.fr).length);

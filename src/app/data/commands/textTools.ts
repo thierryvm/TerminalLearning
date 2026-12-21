@@ -32,7 +32,7 @@ const out = (texts: string[]): OutputLine[] => texts.map((text) => ({ text, type
 const err = (...texts: string[]): OutputLine[] => texts.map((text) => ({ text, type: 'error' }));
 // GNU diff prefixes this hint with its name; coreutils tools do not.
 const tryHelp = (cmd: string) => `${cmd === 'diff' ? 'diff: ' : ''}Try '${cmd} --help' for more information.`;
-const notSimulated = (cmd: string, option: string): TextToolResult => ({
+export const notSimulated = (cmd: string, option: string): TextToolResult => ({
   lines: [{ text: `L'option ${option} de ${cmd} n'est pas simulée dans ce terminal d'entraînement.`, type: 'info' }],
   status: 0,
 });
@@ -41,7 +41,7 @@ const notSimulated = (cmd: string, option: string): TextToolResult => ({
 export function helpNote(cmd: string, option: 'help' | 'version'): TextToolResult {
   const text = option === 'help'
     ? `Sur un vrai système, ${cmd} --help affiche le mode d'emploi complet de ${cmd}. Ici, la page Référence en donne l'essentiel, avec des exemples à essayer.`
-    : `Sur un vrai système, ${cmd} --version affiche sa version et sa licence. Ce terminal d'entraînement imite GNU ${cmd === 'find' || cmd === 'xargs' ? 'findutils 4.9' : cmd === 'grep' ? 'grep 3.11' : cmd === 'diff' ? 'diffutils 3.10' : 'coreutils 9.4'}.`;
+    : `Sur un vrai système, ${cmd} --version affiche sa version et sa licence. Ce terminal d'entraînement imite GNU ${cmd === 'find' || cmd === 'xargs' ? 'findutils 4.9' : cmd === 'grep' ? 'grep 3.11' : cmd === 'diff' ? 'diffutils 3.10' : cmd === 'strings' ? 'binutils 2.42' : 'coreutils 9.4'}.`;
   return { lines: [{ text, type: 'info' }], status: 0 };
 }
 
