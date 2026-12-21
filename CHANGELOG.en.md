@@ -5,7 +5,7 @@
 
 ---
 
-## 🔎 21 December 2026 — Seeing what happens on a machine
+## 🔎 22 December 2026 — Seeing what happens on a machine
 
 *Practice terminal · 91 commands · Ethical hacking path*
 
@@ -14,6 +14,18 @@
 **The decision:** seven commands arrive, with their equivalent on Windows: `ss`, `lsof -i`, `who`, `last`, `journalctl`, `strings` and `xxd`. All of them read the same simulated machine: stopping a program really closes its port, and without `sudo`, the log and the programs of others stay hidden. In PowerShell: `Get-NetTCPConnection`, `netstat -ano`, `Get-WinEvent`, `query user` and `Format-Hex`.
 
 **The impact:** the Linux formats are those of the real tools of Ubuntu 24.04, recorded one by one; those of Windows and macOS follow the official documentation. These commands prepare the next modules: reading logs, then understanding the network. 23 new tests.
+
+---
+
+## 🎯 22 December 2026 — Search, don't copy
+
+*Exercises · Navigation, Files, Reading, Variables · first batch out of four*
+
+**The challenge:** 80 exercises out of 82 wrote the command in their instructions, for at least one system. Copying and pasting it was enough to pass, without learning anything.
+
+**The decision:** the instructions now say the result to reach, never the command. The theory shows everything you need, with another example. The hint gives a lead, and the terminal repeats it after 2 failed tries. After 3 tries, the answer unlocks: nobody stays stuck. Another correct way is accepted too, for example `cd documents` then `cp notes.txt notes-copy.txt`. And if the student has strayed into another folder, the terminal tells them how to get back.
+
+**The impact:** the 25 lessons of these four modules are ready, in French and English, on Linux, macOS and Windows. A test now refuses instructions or a hint that give the command, and a command that the theory has not shown. The other modules follow, batch by batch.
 
 ---
 

@@ -2413,8 +2413,11 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
 
     case 'measure-object':
     case 'measure': {
+      // Rows of a table, not its titles; a blank line of a file is a string like another.
       const table = framedTable(input);
-      const items = groupedRows(input) ?? (table.header.length ? table.rows : input).filter((l) => l.trim() !== '');
+      const objects = groupedRows(input) ?? (table.header.length ? table.rows.filter((l) => l.trim() !== '') : null);
+      const items = input.filter((l) => l.trim() !== '');
+      const count = objects ? objects.length : input[0]?.trim() ? input.length : items.length;
       const lower = flags.map((f) => f.toLowerCase());
       if (lower.some((f) => ['-line', '-word', '-character'].includes(f))) {
         // PowerShell 7.6's table (21 December 2026): a column that was not asked for stays empty,
@@ -2431,7 +2434,7 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
         ]));
       }
       // PowerShell 7.6's list (1 October 2026): a blank line, then every property, empty ones included.
-      return same(outLines(['', `Count             : ${items.length}`, ...['Average', 'Sum', 'Maximum', 'Minimum', 'StandardDeviation', 'Property'].map((p) => `${p.padEnd(17)} : `), '']));
+      return same(outLines(['', `Count             : ${count}`, ...['Average', 'Sum', 'Maximum', 'Minimum', 'StandardDeviation', 'Property'].map((p) => `${p.padEnd(17)} : `), '']));
     }
 
     case 'tee':
@@ -3375,8 +3378,8 @@ export function processCommand(state: TerminalState, input: string, env: Termina
   // History keeps the line as typed, comment included; only the code before `#` runs.
   // A trailing `;` ends the list with nothing after it (`echo c;`, `echo c;# note`); `\;` stays (find -exec).
   const stripped = stripComment(trimmed, env).replace(env === 'windows' ? /(?<!`);\s*$/ : /(?<!\\);\s*$/, '').trimEnd();
-  // `(Get-PSReadLineOption).HistorySavePath`: where PSReadLine keeps its history file.
-  const code = env === 'windows' ? stripped.replace(/\(\s*get-psreadlineoption\s*\)\.historysavepath\b/gi, PSREADLINE_HISTORY) : stripped;
+  // `(Get-PSReadLineOption).HistorySavePath`: where PSReadLine keeps its history file. `Get-Date -?` opens its help.
+  const code = env === 'windows' ? stripped.replace(/\(\s*get-psreadlineoption\s*\)\.historysavepath\b/gi, PSREADLINE_HISTORY).replace(/^([\w-]+)\s+-\?$/, 'Get-Help $1') : stripped;
   if (!code) return { lines: expandedFrom ? [expandedFrom] : [], newState };
   const wasWindows = windowsPaths;
   windowsPaths = env === 'windows';

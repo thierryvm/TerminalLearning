@@ -5,7 +5,7 @@
 
 ---
 
-## 🔎 21 décembre 2026 — Voir ce qui se passe sur une machine
+## 🔎 22 décembre 2026 — Voir ce qui se passe sur une machine
 
 *Terminal d'entraînement · 91 commandes · parcours Hacking éthique*
 
@@ -14,6 +14,18 @@
 **La décision :** sept commandes arrivent, avec leur équivalent sous Windows : `ss`, `lsof -i`, `who`, `last`, `journalctl`, `strings` et `xxd`. Toutes lisent la même machine simulée : arrêter un programme ferme vraiment son port, et sans `sudo`, le journal et les programmes des autres restent cachés. Sous PowerShell : `Get-NetTCPConnection`, `netstat -ano`, `Get-WinEvent`, `query user` et `Format-Hex`.
 
 **L'impact :** les formats Linux sont ceux des vrais outils d'Ubuntu 24.04, relevés un par un ; ceux de Windows et de macOS suivent la documentation officielle. Ces commandes préparent les prochains modules : lire les journaux, puis comprendre le réseau. 23 nouveaux tests.
+
+---
+
+## 🎯 22 décembre 2026 — Chercher, pas recopier
+
+*Exercices · Navigation, Fichiers, Lecture, Variables · premier lot sur quatre*
+
+**Le défi :** 80 exercices sur 82 écrivaient la commande dans leur consigne, pour au moins un système. Il suffisait de la copier et de la coller pour réussir, sans rien apprendre.
+
+**La décision :** la consigne dit maintenant le résultat à atteindre, jamais la commande. La théorie montre tout ce qu'il faut, avec un autre exemple. L'indice donne une piste, et le terminal le rappelle après 2 essais ratés. Après 3 essais, la réponse se débloque : personne ne reste coincé. Un autre chemin juste est accepté aussi, par exemple `cd documents` puis `cp notes.txt notes-copy.txt`. Et si l'élève s'est égaré dans un autre dossier, le terminal lui dit comment revenir.
+
+**L'impact :** les 25 leçons de ces quatre modules sont prêtes, en français et en anglais, sur Linux, macOS et Windows. Un test refuse désormais une consigne ou un indice qui donne la commande, et une commande que la théorie n'a pas montrée. Les autres modules suivent, lot par lot.
 
 ---
 

@@ -98,13 +98,13 @@ export const hasConflictMarkers = (text: string): boolean => /^(<{7}|={7}|>{7})(
 /** Every exercise as a list of steps: a one-command exercise is a single step. */
 export function exerciseSteps(exercise: Exercise): ExerciseStep[] {
   if (exercise.steps) return exercise.steps;
-  const { validate } = exercise;
+  const { validate, reached } = exercise;
   return [{
     instruction: exercise.instruction,
     instructionByEnv: exercise.instructionByEnv,
     hint: exercise.hint,
     hintByEnv: exercise.hintByEnv,
-    check: (ctx) => stepAccepts(validate, ctx),
+    check: (ctx) => stepAccepts(validate, ctx) || (!printedError(ctx.lines) && Boolean(reached?.(ctx))),
   }];
 }
 

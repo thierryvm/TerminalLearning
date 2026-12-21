@@ -60,7 +60,8 @@ function getContent(state: TerminalState, args: string[], deps: WindowsCmdDeps):
   for (let i = 0; i < args.length; i++) {
     const name = args[i].toLowerCase();
     if (!name.startsWith('-')) {
-      file ??= args[i];
+      // `a.txt, b.txt` is one value, a list: the comma glues the words together.
+      if (file === undefined || file.endsWith(',') || name.startsWith(',')) file = (file ?? '') + args[i];
       continue;
     }
     if (!(name in GET_CONTENT_PARAMS)) {
@@ -73,6 +74,13 @@ function getContent(state: TerminalState, args: string[], deps: WindowsCmdDeps):
     else if (name === '-tail' || name === '-last') tail = parseInt(value ?? '', 10);
   }
   if (!file) return fail('Get-Content: Cannot process command because of one or more missing mandatory parameters: Path.');
+  // Each file of the list in turn: a missing one prints its error, the others are still read.
+  return file.split(',').filter(Boolean).flatMap((path) => contentOf(state, path, head, tail, deps));
+}
+
+/** The lines of one file, or the message of PowerShell 7. */
+function contentOf(state: TerminalState, file: string, head: number | undefined, tail: number | undefined, deps: WindowsCmdDeps): OutputLine[] {
+  const fail = (text: string): OutputLine[] => [{ text, type: 'error' }];
   const read = deps.readFile(state, file);
   if ('error' in read) {
     return fail(read.error === 'missing'
