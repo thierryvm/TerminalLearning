@@ -202,10 +202,10 @@ export const CAREER_PATHS_EN: Record<string, CareerPathText> = {
       'Secrets left in the shell history or a .env file, and the list of scheduled tasks, which an attacker always reads.',
       'Understand SSH keys and query a web server.',
       'Find a password forgotten in the history of a repository.',
-      'The method and the legal frame, the reconnaissance of a machine, the hunt for forgotten passwords, what really protects a secret, then privilege escalation: every flaw found is fixed too.',
+      'A complete test, from mandate to report: reconnaissance, forgotten passwords, privilege escalation, web site, hardening. Every flaw found is fixed too.',
     ],
     upcoming: [
-      'Rest of the Offensive security module: the web on the command line, hardening, the report',
+      'Two modules to come: reading the logs of a server, understanding the network',
       'Reconnaissance exam: 8 flags to capture, then 3 flaws to fix',
       'Privilege escalation and report exam, then the certificate',
     ],

@@ -19,7 +19,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ## Curriculum Structure
 
-12 modules, 79 lessons total. Modules unlock progressively as the learner completes prerequisites.
+12 modules, 82 lessons total. Modules unlock progressively as the learner completes prerequisites.
 
 ---
 
@@ -196,9 +196,9 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ---
 
-### Module 12 — Sécurité offensive (5 lessons)
+### Module 12 — Sécurité offensive (8 lessons)
 
-**Goal**: Attack to defend better, on simulated machines only. Learn the legal frame and the method of a penetration test, the first reconnaissance commands, and how to find forgotten secrets, then fix each weakness found.
+**Goal**: Attack to defend better, on simulated machines only. Learn the legal frame and the method of a penetration test, reconnaissance, forgotten secrets, privilege escalation and the web, then fix each weakness found, harden the machine and write the report.
 
 | Lesson | Commands | URL |
 |--------|----------|-----|
@@ -207,6 +207,9 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 | La chasse aux secrets — Mots de passe oubliés | `find -name`, `grep -ri`, `rm`, `chmod 640` | /app/learn/securite-offensive/chasse-aux-secrets |
 | Encoder, hacher, chiffrer — Trois mots, trois métiers | `base64 -d`, `sha256sum`, `Get-FileHash` | /app/learn/securite-offensive/encoder-hacher-chiffrer |
 | L'élévation de privilèges — D'un simple compte à l'administrateur | `/etc/crontab`, `ls -l`, `chmod 755`, `icacls` | /app/learn/securite-offensive/elevation-privileges |
+| Le web en ligne de commande — Ce qu'un site montre sans le vouloir | `curl -I`, `curl`, `robots.txt`, `rm` | /app/learn/securite-offensive/web-ligne-de-commande |
+| Durcir une machine — Fermer ce qui ne sert pas | `sshd -T`, `sudo tee`, `Set-NetFirewallProfile` | /app/learn/securite-offensive/durcir-une-machine |
+| Le rapport — Ce que le client achète vraiment | `grep -v`, `>>`, `sha256sum`, `rm` | /app/learn/securite-offensive/rapport-pentest |
 
 ---
 
