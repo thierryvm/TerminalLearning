@@ -51,20 +51,34 @@ export const REDIRECTION_EN: ModuleBody = {
         },
         {
           content: '$ ls | wc -l\n3',
+          contentByEnv: {
+            windows: 'PS> (Get-ChildItem -Directory | Measure-Object).Count\n3',
+          },
+          labelByEnv: { windows: 'Count the folders' },
           label: 'Count the files',
         },
         {
           content: '$ cat documents/notes.txt | grep "Tâche"\nTâches du jour:',
+          contentByEnv: {
+            windows: 'PS> Get-Content documents/notes.txt | Select-String "Tâche"\nTâches du jour:',
+          },
           label: 'Filter the contents',
         },
         {
           content:
             '$ ls -la | grep "^d"\ndrwxr-xr-x 2 user user 4096 documents\ndrwxr-xr-x 2 user user 4096 downloads\ndrwxr-xr-x 2 user user 4096 projets',
+          contentByEnv: {
+            windows: 'PS> Get-ChildItem -Name | Select-String "^d"\ndocuments\ndownloads',
+          },
+          labelByEnv: { windows: 'Filter the names that start with d' },
           label: 'Filter the directories',
         },
         {
           content:
             'You can chain as many pipes as you like: `cat fichier | grep motif | wc -l` counts the lines that contain a pattern.',
+          contentByEnv: {
+            windows: 'You can chain as many pipes as you like: `Get-Content fichier | Select-String motif | Measure-Object` counts the lines that contain a pattern.',
+          },
         },
         {
           content:

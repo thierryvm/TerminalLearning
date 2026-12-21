@@ -168,7 +168,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 | git remote — Connecter au dépôt distant | `git remote add`, `git remote -v` | /app/learn/github-collaboration/git-remote |
 | git push & pull — Synchroniser avec GitHub | `git push`, `git pull`, `git push -u origin` | /app/learn/github-collaboration/git-push-pull |
 | git fetch & clone — Récupérer et cloner | `git fetch`, `git clone` | /app/learn/github-collaboration/git-fetch-clone |
-| Pull Requests — Code Review & Collaboration | GitHub PR workflow, review, approvals | /app/learn/github-collaboration/pull-requests |
+| Pull Requests — Revue de code et collaboration | GitHub PR workflow, review, approvals | /app/learn/github-collaboration/pull-requests |
 | Stratégies de merge — Merge commit, Squash, Rebase | fast-forward, merge commits, `git rebase`, squash strategy | /app/learn/github-collaboration/merge-strategies |
 | Conflits de merge — Les résoudre comme un pro | conflict markers, `git mergetool`, resolution strategies | /app/learn/github-collaboration/conflicts |
 | GitHub Actions — CI/CD automatisé | `.github/workflows/`, YAML syntax, triggers, jobs | /app/learn/github-collaboration/github-actions |

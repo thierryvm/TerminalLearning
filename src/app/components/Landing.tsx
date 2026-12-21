@@ -32,7 +32,8 @@ const PWAInstallModal = lazyWithRetry(() => import('./PWAInstallModal').then((m)
 const Showreel = lazyWithRetry(() => import('./landing/Showreel').then((m) => ({ default: m.Showreel })));
 import { useEnvironment, ENV_META, type SelectedEnvironment } from '../context/EnvironmentContext';
 import { EnvIcon } from './EnvIcon';
-import { TOTAL_LESSONS, TOTAL_COMMANDS, SUPPORTERS, MODULE_ICONS } from '../data/landingContent';
+import { TOTAL_LESSONS, TOTAL_COMMANDS, SUPPORTERS } from '../data/landingContent';
+import { MODULE_ICONS } from '../data/moduleIcons';
 import { LocaleProvider, type Locale } from '../i18n/locale';
 import { localizePath } from '../i18n/paths';
 import { localizeCareerPath } from '../i18n/careerPaths';

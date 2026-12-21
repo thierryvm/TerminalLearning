@@ -293,6 +293,31 @@ describe('second review', () => {
   });
 });
 
+describe('PowerShell is not bash (PowerShell 7.6)', () => {
+  const ps = (line: string) => session('windows')(line);
+  it.each(['grep a f', 'head f', 'tail f', 'wc -l f', 'touch f', 'chmod +x f', 'printenv', 'export A=1', 'source f', 'top', 'jobs', 'crontab -l'])('%s is not found, and the equivalent is given', (line) => {
+    const r = processCommand(createInitialState(), line, 'windows');
+    expect(r.status).toBe(127);
+    expect(r.lines[r.lines.length - 1].text).toContain('PowerShell');
+    expect(localizeTerminalLine(r.lines[r.lines.length - 1].text)).toContain('is a Unix command');
+  });
+  it('also after a pipe', () => {
+    expect(ps('Get-Content documents\\notes.txt | grep a')[0]).toContain('grep: commande introuvable');
+  });
+  it.each([
+    ['Write-Output a b', ['a', 'b']],
+    ['echo "a b" c', ['a b', 'c']],
+    ['Write-Host a b', ['a b']],
+    ["echo 'it''s' \"say \"\"hi\"\"\"", ["it's", 'say "hi"']],
+    ['Get-Content < a.txt', ["ParserError: The '<' operator is reserved for future use."]],
+  ])('%s', (line, expected) => expect(ps(line)).toEqual(expected));
+  it('-WhatIf names the file and keeps it', () => {
+    const run = session('windows');
+    expect(run('Remove-Item documents\\notes.txt -WhatIf')).toEqual(['What if: Performing the operation "Remove File" on target "C:\\Users\\user\\documents\\notes.txt".']);
+    expect(run('Get-ChildItem documents').join(' ')).toContain('notes.txt');
+  });
+});
+
 it('every new note has its English version', () => {
   const notes = ['echo ${HOME%x}', 'for i in 1; do ls; done', '[[ a == b && c == d ]]', 'echo $((i++))', 'echo {1..5000}', `tail -f ${NOTES}`, `rm -i ${NOTES}`, 'echo $((2**99))'];
   for (const line of notes) {

@@ -57,7 +57,7 @@ git,Git Fondamentaux,git-history,"git log, show & tag — Lire l'historique","De
 github-collaboration,GitHub & Collaboration,git-remote,git remote — Connecter au dépôt distant,Liez votre dépôt local à GitHub et gérez vos remotes,yes,steps
 github-collaboration,GitHub & Collaboration,git-push-pull,git push & pull — Synchroniser avec GitHub,Envoyez vos commits vers GitHub et récupérez les modifications de votre équipe,yes,steps
 github-collaboration,GitHub & Collaboration,git-fetch-clone,git fetch & clone — Récupérer et cloner,Clonez un dépôt existant et récupérez les mises à jour sans intégration automatique,yes,steps
-github-collaboration,GitHub & Collaboration,pull-requests,Pull Requests — Code Review & Collaboration,"Maîtrisez le workflow Pull Request, pilier de la collaboration professionnelle",yes,steps
+github-collaboration,GitHub & Collaboration,pull-requests,Pull Requests — Revue de code et collaboration,"Maîtrisez le workflow Pull Request, pilier de la collaboration professionnelle",yes,steps
 github-collaboration,GitHub & Collaboration,merge-strategies,"Stratégies de merge — Merge commit, Squash, Rebase","Choisissez la bonne stratégie de merge selon le contexte (feature, hotfix, historique propre)",yes,steps
 github-collaboration,GitHub & Collaboration,conflicts,Conflits de merge — Les résoudre comme un pro,Comprenez pourquoi les conflits apparaissent et apprenez à les résoudre avec méthode,yes,steps
 github-collaboration,GitHub & Collaboration,github-actions,GitHub Actions — CI/CD automatisé,"Automatisez vos tests, builds et déploiements avec GitHub Actions",yes,steps
@@ -78,6 +78,6 @@ securite-offensive,Sécurité offensive,reconnaissance,"La reconnaissance — Qu
 securite-offensive,Sécurité offensive,chasse-aux-secrets,La chasse aux secrets — Mots de passe oubliés,"Trouvez les copies de sauvegarde et les fichiers de configuration qui trahissent un mot de passe, pu",yes,steps
 securite-offensive,Sécurité offensive,encoder-hacher-chiffrer,"Encoder, hacher, chiffrer — Trois mots, trois métiers","Lisez un secret « caché » en base64, repérez un programme modifié grâce à son empreinte, et sachez c",yes,steps
 securite-offensive,Sécurité offensive,elevation-privileges,L'élévation de privilèges — D'un simple compte à l'administrateur,"Trouvez la tâche automatique qu'un simple compte peut détourner, prouvez la faille sans rien casser,",yes,steps
-securite-offensive,Sécurité offensive,web-ligne-de-commande,Le web en ligne de commande — Ce qu'un site montre sans le vouloir,"Lisez les en-têtes d'un site, trouvez la sauvegarde qu'il publie par erreur, retirez-la, puis vérifie",yes,steps
-securite-offensive,Sécurité offensive,durcir-une-machine,Durcir une machine — Fermer ce qui ne sert pas,"Lisez le réglage en vigueur, corrigez-le, vérifiez-le : l'accès SSH sous Linux et macOS, le pare-feu ",yes,steps
-securite-offensive,Sécurité offensive,rapport-pentest,Le rapport — Ce que le client achète vraiment,"Classez vos constats, écrivez un rapport qui ne fuit pas, notez la contre-visite et prouvez que le do",yes,steps
+securite-offensive,Sécurité offensive,web-ligne-de-commande,Le web en ligne de commande — Ce qu'un site montre sans le vouloir,"Lisez les en-têtes d'un site, trouvez la sauvegarde qu'il publie par erreur, retirez-la, puis vérifi",yes,steps
+securite-offensive,Sécurité offensive,durcir-une-machine,Durcir une machine — Fermer ce qui ne sert pas,"Lisez le réglage en vigueur, corrigez-le, vérifiez-le : l'accès SSH sous Linux et macOS, le pare-feu",yes,steps
+securite-offensive,Sécurité offensive,rapport-pentest,Le rapport — Ce que le client achète vraiment,"Classez vos constats, écrivez un rapport qui ne fuit pas, notez la contre-visite et prouvez que le d",yes,steps

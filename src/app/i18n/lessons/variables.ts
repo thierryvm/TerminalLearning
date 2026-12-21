@@ -97,16 +97,27 @@ export const VARIABLES_EN: ModuleBody = {
         {
           content:
             '# In ~/.bashrc or ~/.zshrc:\nexport EDITOR=nano\nexport NODE_ENV=development\nalias ll="ls -la"\nalias gs="git status"',
+          contentByEnv: {
+            windows: '# In $PROFILE:\n$env:EDITOR = "code"\n$env:NODE_ENV = "development"\nSet-Alias ll Get-ChildItem\nfunction gs { git status }',
+          },
+          labelByEnv: { windows: 'Typical contents of $PROFILE' },
           label: 'Typical contents of .bashrc/.zshrc',
         },
         {
           content:
             '$ cat ~/.bashrc\n# Configuration Bash\nalias ll="ls -la"\nexport PATH=$PATH:/usr/local/bin\nexport EDITOR=nano',
+          contentByEnv: {
+            windows: '# The path of your profile\n$PROFILE\n\n# Its contents (an error here: it does not exist yet)\nGet-Content $PROFILE',
+          },
+          labelByEnv: { windows: 'Display your profile' },
           label: 'Display your .bashrc',
         },
         {
           content:
             'After changing your config file, reload it without restarting the terminal: `source ~/.bashrc` (or `. ~/.zshrc` on macOS).',
+          contentByEnv: {
+            windows: 'After changing your profile, reload it without restarting the terminal: `. $PROFILE` (a dot, a space, then the path). No profile yet? `New-Item $PROFILE -Force` creates it, with its folder. Careful: on an existing profile, `-Force` empties it.',
+          },
         },
       ],
       exercise: {

@@ -313,15 +313,16 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
         {/* Mobile toggle */}
         <Button
           type="button"
-          variant="ghost-gh"
-          size="tl-nav-inline"
+          // The way between theory and terminal on a phone: as visible as "Suivant" below.
+          variant="emerald-soft"
+          size="tl-nav-cta"
           onClick={() => setShowTerminal((v) => !v)}
           aria-pressed={showTerminal}
           aria-label={showTerminal ? t.showContent : t.showTerminal}
-          className="lg:hidden px-3"
+          className="lg:hidden shrink-0 font-medium border-emerald-500/50"
         >
-          <Terminal className="size-3.5" aria-hidden="true" />
-          <span className="text-xs">{showTerminal ? t.content : t.terminal}</span>
+          {showTerminal ? <BookOpen className="size-4" aria-hidden="true" /> : <Terminal className="size-4" aria-hidden="true" />}
+          <span>{showTerminal ? t.content : t.terminal}</span>
         </Button>
       </LessonTopBar>
 
@@ -581,7 +582,7 @@ function LockedLessonPreview({ mod, lesson, moduleId, lessonId }: {
             <div className="space-y-1">
               <p className="text-sm text-[var(--github-text-primary)]">{t.previewTitle}</p>
               <p className="text-sm text-[var(--github-text-secondary)] leading-relaxed">
-                {missing.length > 0 ? t.previewAfter(missing.join(t.and)) : t.previewGuided}
+                {missing.length > 0 ? t.previewAfter([missing.slice(0, -1).join(', '), ...missing.slice(-1)].filter(Boolean).join(t.and)) : t.previewGuided}
                 {' '}{t.previewKnown}
               </p>
             </div>

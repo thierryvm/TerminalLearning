@@ -12,7 +12,7 @@ import { SupportTicketModal } from './support/SupportTicketModal';
 import { curriculum } from '../data/curriculum';
 import { useProgress } from '../context/ProgressContext';
 import { useEnvironment, ENV_META, type SelectedEnvironment } from '../context/EnvironmentContext';
-import { iconMap } from '../data/moduleIcons';
+import { MODULE_ICONS } from '../data/moduleIcons';
 import { Button, buttonVariants } from './ui/button';
 import { cn } from './ui/utils';
 import { SidebarRowButton } from './ui/sidebar-row-button';
@@ -292,7 +292,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
         <div className="flex-1 overflow-y-auto p-2 space-y-1">
           <SidebarSectionLabel className="py-2">{t.modules}</SidebarSectionLabel>
           {curriculum.map((mod) => {
-            const Icon = iconMap[mod.iconName] ?? BookOpen;
+            const Icon = MODULE_ICONS[mod.iconName] ?? BookOpen;
             const { completed, total } = getModuleProgress(mod.id);
             const isExpanded = isModuleExpanded(expandedModules, mod.id, activeModuleId);
             const unlockStatus = unlockTree.find((u) => u.moduleId === mod.id);
