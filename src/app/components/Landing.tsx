@@ -543,7 +543,7 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
                       </div>
                       <ArrowRight size={16} className="tl-module-arrow shrink-0" aria-hidden="true" />
                     </div>
-                    {/* On a phone the description stays in the link's name only: eleven full cards made the page endless. */}
+                    {/* On a phone the description stays in the link's name only: twelve full cards made the page endless. */}
                     <p className="hidden sm:block mt-3 text-[var(--github-text-secondary)] text-sm leading-relaxed">{mod.description}</p>
                     <p className="mt-1.5 sm:mt-3 pl-[2.875rem] sm:pl-0 flex items-center gap-1.5 text-emerald-400 text-xs">
                       <CheckCircle2 size={11} className="hidden sm:block" aria-hidden="true" />

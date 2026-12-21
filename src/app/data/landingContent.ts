@@ -3,7 +3,7 @@ import {
   Terminal, BookOpen, Zap, Shield,
   ShieldCheck, Infinity, Lock, CheckCircle2,
   Compass, FolderOpen, FileText, Cpu, GitMerge, GitBranch, GitFork, Globe,
-  Code2, Bot,
+  Code2, Bot, Crosshair,
 } from 'lucide-react';
 import { Github } from '@/app/components/icons/GithubIcon';
 import type { SelectedEnvironment } from '../context/EnvironmentContext';
@@ -15,7 +15,7 @@ import type { SelectedEnvironment } from '../context/EnvironmentContext';
 // landing page only needs the totals, not the full data. A drift test in
 // `src/test/landingTotals.test.ts` re-imports both and fails if these
 // constants get out of sync with the actual catalogue/curriculum.
-export const TOTAL_LESSONS = 74;
+export const TOTAL_LESSONS = 77;
 export const TOTAL_COMMANDS = 84;
 /** Count of environments with `status: 'active'` in `types/curriculum.ts`. */
 export const ACTIVE_ENVIRONMENTS_COUNT = 3;
@@ -67,7 +67,7 @@ export const ROADMAP_AVAILABLE: readonly RoadmapGroup[] = [
   {
     group: 'Apprendre',
     items: [
-      '11 modules progressifs, de la navigation à l\'IA pour développer',
+      '12 modules progressifs, de la navigation à la sécurité offensive',
       'Un terminal où pratiquer : pipes, redirections, scripts, Git',
       `Une référence de ${TOTAL_COMMANDS}+ commandes, chaque exemple essayable`,
       'Linux, macOS et Windows : chaque leçon s\'adapte à ton système',
@@ -203,6 +203,7 @@ export const MODULE_ICONS: Record<string, ComponentType<{ size?: number; classNa
   GitFork,
   Globe,
   Bot,
+  Crosshair,
 };
 
 // ── Level badge styles ────────────────────────────────────────────────────────
@@ -241,6 +242,7 @@ export const MODULE_PREVIEWS: ModulePreview[] = [
   { id: 'git', title: 'Git Fondamentaux', description: "Maîtrise le contrôle de version avec Git — l'outil indispensable de tout développeur professionnel", iconName: 'GitBranch', color: '#f97316', level: 4, firstLessonId: 'git-init', lessonCount: 10 },
   { id: 'github-collaboration', title: 'GitHub & Collaboration', description: 'Synchronise ton travail avec des dépôts distants, ouvre des Pull Requests et collabore comme en entreprise', iconName: 'GitFork', color: '#8b5cf6', level: 4, firstLessonId: 'git-remote', lessonCount: 7 },
   { id: 'ia-dev', title: "L'IA comme outil dev", description: "Maîtrise l'IA comme amplificateur de tes compétences — du prompt au déploiement", iconName: 'Bot', color: '#a78bfa', level: 5, firstLessonId: 'ia-dev-intro', lessonCount: 12 },
+  { id: 'securite-offensive', title: 'Sécurité offensive', description: 'Attaquer pour mieux défendre : la méthode, la reconnaissance et la chasse aux secrets, sur des machines fictives', iconName: 'Crosshair', color: '#f43f5e', level: 5, firstLessonId: 'methode-pentest', lessonCount: 3 },
 ];
 
 // ── Stats bar ─────────────────────────────────────────────────────────────────

@@ -135,6 +135,9 @@ const SITEMAP_URLS = [
   { path: '/app/learn/ia-dev/ia-dev-metiers',         changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/ia-dev/ia-dev-posture',         changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/ia-dev/ia-dev-workflow',        changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/securite-offensive/methode-pentest',          changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/securite-offensive/reconnaissance',           changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/securite-offensive/chasse-aux-secrets',       changefreq: 'monthly', priority: '0.8' },
 ];
 
 function renderUrl({ path, changefreq, priority, isLanding }) {

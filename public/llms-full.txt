@@ -19,7 +19,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ## Curriculum Structure
 
-11 modules, 74 lessons total. Modules unlock progressively as the learner completes prerequisites.
+12 modules, 77 lessons total. Modules unlock progressively as the learner completes prerequisites.
 
 ---
 
@@ -193,6 +193,18 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 | L'IA par parcours métier | `ai-help professions` | /app/learn/ia-dev/ia-dev-metiers |
 | Posture senior : l'IA comme amplificateur | `ai-help posture` | /app/learn/ia-dev/ia-dev-posture |
 | Workflow complet — du brief au déploiement avec l'IA | `ai-help workflow` | /app/learn/ia-dev/ia-dev-workflow |
+
+---
+
+### Module 12 — Sécurité offensive (3 lessons)
+
+**Goal**: Attack to defend better, on simulated machines only. Learn the legal frame and the method of a penetration test, the first reconnaissance commands, and how to find forgotten secrets, then fix each weakness found.
+
+| Lesson | Commands | URL |
+|--------|----------|-----|
+| La méthode — Un test d'intrusion, du mandat au rapport | `echo`, `>>`, `whoami`, `date` | /app/learn/securite-offensive/methode-pentest |
+| La reconnaissance — Qui suis-je, où suis-je ? | `id`, `cat /etc/os-release`, `grep /etc/passwd` | /app/learn/securite-offensive/reconnaissance |
+| La chasse aux secrets — Mots de passe oubliés | `find -name`, `grep -ri`, `rm`, `chmod 640` | /app/learn/securite-offensive/chasse-aux-secrets |
 
 ---
 

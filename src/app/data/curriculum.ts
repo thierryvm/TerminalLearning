@@ -22,6 +22,7 @@ import {
   branchContains, hasConflictMarkers, homeDirExists, homeFileContent, homeFileMode, homeFileOwner, inHomeDir, onServer, printed, printedError, pushed, repoFile, repoInHomeDir, stepAccepts, systemFile,
 } from './exerciseSteps';
 import { processRunning } from './commands/processes';
+import { securiteOffensive } from './modules/securiteOffensive';
 /** chown: who owns ~/documents/rapport.txt (undefined once the file is gone). */
 const reportOwner = (state: TerminalState): string | undefined => homeFileOwner(state, 'documents', 'rapport.txt');
 
@@ -4585,17 +4586,18 @@ export const curriculum: Module[] = [
           { type: 'text', content: "Vous avez maintenant toutes les pièces. Cette leçon les assemble dans un workflow complet — de la première conversation client jusqu'au monitoring en production. C'est le workflow que les développeurs seniors utilisent avec l'IA en 2026." },
           { type: 'code', content: '# Cycle complet d\'un projet avec IA\n# 1. BRIEF\nclaude "Pose-moi les questions pour clarifier les specs."\n# 2. ARCHITECTURE\nclaude "Propose une architecture pour [description]. Stack : [stack]."\n# 3. IMPLÉMENTATION\n# IA génère → vous relisez → vous testez → vous committez\ngit add -p  # toujours réviser avant de stager\n# 4. REVUE\ngit diff main | claude "Revue : sécurité, perf, lisibilité"\n# 5. TESTS\nclaude "Génère les tests pour [fichier] avec edge cases."', label: 'Étapes 1–5 : brief à tests', contentByEnv: { windows: '# Même workflow sous PowerShell\ngit diff main | claude "Revue : sécurité, perf, lisibilité"\ngit add -p  # fonctionne identiquement dans Git Bash ou PowerShell' } },
           { type: 'code', content: '# 6. CI/CD\n# Si le pipeline échoue :\ngh run view --log-failed | claude "Explique et corrige"\n# 7. DÉPLOIEMENT\nclaude "Checklist de déploiement pour [type de projet]"\n# 8. MONITORING\n# Si une alerte Sentry arrive :\nclaude "Analyse cette stack trace : [trace anonymisée]"\n\n# Votre IA ne remplace pas votre expertise.\n# Elle la rend 5× plus rapide.', label: 'Étapes 6–8 : CI/CD à monitoring' },
-          { type: 'tip', content: "Vous venez de terminer les 11 modules de Terminal Learning. Du terminal de base à l'IA professionnelle. Vous avez le profil d'un développeur autonome en 2026." },
+          { type: 'tip', content: "Vous venez de terminer les modules du développeur de Terminal Learning, du terminal de base à l'IA professionnelle. Vous avez le profil d'un développeur autonome en 2026. Pour voir vos commandes avec les yeux d'un attaquant, le module « Sécurité offensive » vous attend." },
         ],
         exercise: {
           instruction: "Consultez le workflow complet avec `ai-help workflow`",
           hint: 'Tapez: ai-help workflow',
           validate: validateAiHelpWorkflow,
-          successMessage: "Félicitations — vous avez terminé l'intégralité du curriculum Terminal Learning. 11 modules, du terminal de base à l'IA professionnelle. Vous êtes prêt.",
+          successMessage: "Félicitations — vous avez terminé les modules du développeur de Terminal Learning, du terminal de base à l'IA professionnelle. Vous êtes prêt.",
         },
       },
     ],
   },
+  securiteOffensive,
 ];
 
 export function getModuleById(id: string): Module | undefined {

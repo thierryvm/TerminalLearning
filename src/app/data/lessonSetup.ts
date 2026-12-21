@@ -441,3 +441,79 @@ export const exposedShellHistory: LessonSetup = {
   note: 'Le compte alice partage ce serveur avec vous.',
   noteByEnv: { windows: '' },
 };
+
+/** A root-owned folder of the simulated system (`/etc`, `/var`…), created if missing. */
+function systemDir(root: DirectoryNode, path: string[], owner = 'root', group = 'root'): DirectoryNode {
+  let result = root;
+  for (let i = 1; i <= path.length; i++) {
+    if (nodeAt(result, path.slice(0, i))) continue;
+    result = withNode(result, path.slice(0, i), { type: 'directory', permissions: 'drwxr-xr-x', owner, group, children: {} });
+  }
+  return result;
+}
+
+/** reconnaissance: the files a tester reads first on a Linux server (Ubuntu 24.04, accounts abridged). */
+export const PASSWD_LINES = [
+  'root:x:0:0:root:/root:/bin/bash',
+  'daemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin',
+  'www-data:x:33:33:www-data:/var/www:/usr/sbin/nologin',
+  'nobody:x:65534:65534:nobody:/nonexistent:/usr/sbin/nologin',
+  'user:x:1000:1000:user:/home/user:/bin/bash',
+  'alice:x:1001:1001:Alice:/home/alice:/bin/bash',
+  'deploy:x:1002:1002::/home/deploy:/bin/bash',
+];
+const OS_RELEASE = [
+  'PRETTY_NAME="Ubuntu 24.04.5 LTS"',
+  'NAME="Ubuntu"',
+  'VERSION_ID="24.04"',
+  'VERSION="24.04.5 LTS (Noble Numbat)"',
+  'VERSION_CODENAME=noble',
+  'ID=ubuntu',
+  'ID_LIKE=debian',
+  'HOME_URL="https://www.ubuntu.com/"',
+  'SUPPORT_URL="https://help.ubuntu.com/"',
+  'BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"',
+  'PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"',
+  'UBUNTU_CODENAME=noble',
+  'LOGO=ubuntu-logo',
+];
+
+/** reconnaissance: /etc/passwd and /etc/os-release of the server (Linux only: a Mac keeps its accounts elsewhere). */
+export const reconTarget: LessonSetup = {
+  apply: (s, env = 'linux') => {
+    if (env !== 'linux') return s;
+    const owned = (content: string): FSNode => ({ ...file(content, '-rw-r--r--'), owner: 'root', group: 'root' });
+    let root = systemDir(s.root, ['etc']);
+    root = withNode(root, ['etc', 'passwd'], owned(PASSWD_LINES.join('\n')));
+    root = withNode(root, ['etc', 'os-release'], owned(OS_RELEASE.join('\n')));
+    return { ...s, root };
+  },
+  note: 'Vous êtes connecté à la machine à auditer, avec l\'autorisation écrite de son propriétaire.',
+};
+
+/**
+ * chasse-aux-secrets: a web site left with a backup of its .env and a config
+ * readable by every account. Linux/macOS: /var/www/site, owned by the web
+ * server's account. Windows: ~/site. Secrets are fake.
+ */
+export const SITE_DIR: Record<TerminalEnv, string[]> = {
+  linux: ['var', 'www', 'site'],
+  macos: ['var', 'www', 'site'],
+  windows: ['home', 'user', 'site'],
+};
+export const forgottenSecrets: LessonSetup = {
+  apply: (s, env = 'linux') => {
+    const dir = SITE_DIR[env];
+    const [owner, group] = env === 'linux' ? ['www-data', 'www-data'] : env === 'macos' ? ['_www', '_www'] : ['user', 'user'];
+    const own = (node: FSNode): FSNode => ({ ...node, owner, group });
+    let root = env === 'windows' ? s.root : systemDir(s.root, dir.slice(0, -1));
+    root = withNode(root, dir, own({ type: 'directory', permissions: 'drwxr-xr-x', owner, group, children: {} }));
+    const put = (name: string, content: string) => { root = withNode(root, [...dir, name], own(file(content, '-rw-r--r--'))); };
+    put('index.html', '<h1>Bienvenue sur le site de la boulangerie</h1>');
+    put('config.php', "<?php\n$db_host = 'localhost';\n$db_user = 'site';\n$db_pass = 'Soleil2026';");
+    put('.env.bak', 'DB_USER=site\nDB_PASS=Soleil2026\nMAIL_API_KEY=EXAMPLE_KEY_NOT_REAL');
+    return { ...s, root };
+  },
+  note: 'Le site web du client est dans /var/www/site : à auditer.',
+  noteByEnv: { windows: 'Le site web du client est dans le dossier site : à auditer.' },
+};

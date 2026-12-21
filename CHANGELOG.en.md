@@ -5,6 +5,18 @@
 
 ---
 
+## 🎯 21 December 2026 — Offensive security: attack to defend better
+
+*New module · 12 modules · 77 lessons · Ethical hacking path*
+
+**The challenge:** the audit of the Ethical hacking path said it bluntly: the lessons taught the commands, not the job. Nothing on the legal frame of a penetration test, nothing on the reconnaissance of a machine, and the simulator did not know `id`. It also let you delete a file in a folder that is not yours.
+
+**The decision:** a twelfth module, “Offensive security”, delivered in three PRs. This first PR brings three lessons: the method and the charter (written permission, article 323-1 in France, the NIS2 law in Belgium, a `test.log` log kept with `>>`), reconnaissance (`id`, `/etc/os-release`, `/etc/passwd`) and the hunt for secrets (`find -name "*.bak"`, `grep -ri pass`, then `sudo rm` and `chmod 640`). Every flaw found is fixed too. The engine learns `id` (matched against GNU coreutils 9.4, accounts read from `/etc/passwd`) and `rm` answers `Permission denied` in a folder you are not allowed to write to.
+
+**The impact:** 12 modules and 77 lessons, in French and English, on Linux, macOS and Windows. 5 new engine tests whose expected values come from the real shell; 4,638 tests green.
+
+---
+
 ## 🕵️ 20 December 2026 — Shell history, what your commands give away
 
 *Variables & Scripts · 74 lessons · Ethical hacking path*

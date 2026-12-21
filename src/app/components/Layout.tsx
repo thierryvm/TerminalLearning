@@ -22,7 +22,7 @@ export function Layout() {
       className="tl-page h-dvh flex overflow-hidden bg-[var(--github-bg)]"
       style={{ '--env-glow': ENV_GLOW[selectedEnv] } as CSSProperties}
     >
-      {/* Keyboard users jump past the menu and its 11 modules straight to the page. */}
+      {/* Keyboard users jump past the menu and its 12 modules straight to the page. */}
       <a
         href="#contenu"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-emerald-500 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-[var(--github-bg)] focus:outline-none focus:ring-2 focus:ring-emerald-300"

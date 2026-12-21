@@ -647,6 +647,12 @@ const EXERCISE: Entry[] = [
   ['Le fichier documents/rapport.txt appartient à root.', 'The file documents/rapport.txt belongs to root.'],
   ['Le dossier /usr contient les programmes du système : à auditer.', 'The /usr folder holds the system programs: audit them.'],
   ['Le compte alice partage ce serveur avec vous.', 'The alice account shares this server with you.'],
+  [
+    'Vous êtes connecté à la machine à auditer, avec l\'autorisation écrite de son propriétaire.',
+    'You are logged in to the machine under audit, with its owner\'s written permission.',
+  ],
+  ['Le site web du client est dans /var/www/site : à auditer.', 'The client\'s web site is in /var/www/site: audit it.'],
+  ['Le site web du client est dans le dossier site : à auditer.', 'The client\'s web site is in the site folder: audit it.'],
 ];
 
 /**
@@ -655,6 +661,70 @@ const EXERCISE: Entry[] = [
  * its English name comes from APP_COPY.en.lesson.reset ("Reset").
  */
 const STEP_FEEDBACK: Entry[] = [
+  [
+    'Le journal a perdu sa ligne `Scope:`. `>` remplace tout le fichier, `>>` ajoute à la fin. Réécrivez le périmètre avec `>`, puis ajoutez le reste avec `>>`.',
+    'The log lost its `Scope:` line. `>` replaces the whole file, `>>` adds at the end. Write the scope again with `>`, then add the rest with `>>`.',
+  ],
+  [
+    'Le fichier `test.log` n\'existe plus dans votre dossier personnel. Recommencez par la ligne `Scope:`.',
+    'The file `test.log` no longer exists in your home folder. Start again with the `Scope:` line.',
+  ],
+  [
+    'Le site n\'est plus complet : `{0}` ou son `config.php` a disparu, et le site en a besoin pour fonctionner. Cliquez sur « Réinitialiser » pour retrouver le site de départ.',
+    'The site is no longer complete: `{0}` or its `config.php` is gone, and the site needs it to work. Click "Reset" to get the starting site back.',
+  ],
+  [
+    '`config.php` appartient maintenant à `{0}` : le serveur web ne peut plus le lire. Rendez-le-lui avec `sudo chown {1} /var/www/site/config.php`.',
+    '`config.php` now belongs to `{0}`: the web server can no longer read it. Give it back with `sudo chown {1} /var/www/site/config.php`.',
+  ],
+  [
+    'Le journal existe, mais sans la ligne `Scope:` : écrivez-la avec `echo "Scope: boulangerie.example" > test.log`.',
+    'The log exists, but without the `Scope:` line: write it with `echo "Scope: boulangerie.example" > test.log`.',
+  ],
+  [
+    'Le texte s\'est affiché, mais il n\'est écrit nulle part : ajoutez `> test.log` à la fin.',
+    'The text was shown, but it is written nowhere: add `> test.log` at the end.',
+  ],
+  [
+    'La ligne de `whoami` a disparu du journal : ajoutez-la de nouveau avec `whoami >> test.log`.',
+    'The `whoami` line is gone from the log: add it again with `whoami >> test.log`.',
+  ],
+  [
+    'Sous Windows, `id` n\'existe pas : tapez `whoami`.',
+    'On Windows, `id` does not exist: type `whoami`.',
+  ],
+  [
+    'Sans `-i`, `grep` respecte les majuscules et rate `DB_PASS` : ajoutez `-i`.',
+    'Without `-i`, `grep` respects upper case and misses `DB_PASS`: add `-i`.',
+  ],
+  [
+    'Refusé : le dossier appartient au serveur web. Relancez la commande avec `sudo` devant.',
+    'Refused: the folder belongs to the web server. Run the command again with `sudo` in front.',
+  ],
+  [
+    'La suppression a échoué : vérifiez le chemin, `{0}`.',
+    'The deletion failed: check the path, `{0}`.',
+  ],
+  [
+    'La copie `.env.bak` est revenue : supprimez-la de nouveau.',
+    'The `.env.bak` copy is back: delete it again.',
+  ],
+  [
+    'Refusé : le fichier appartient au serveur web. Relancez la commande avec `sudo` devant.',
+    'Refused: the file belongs to the web server. Run the command again with `sudo` in front.',
+  ],
+  [
+    'La commande a échoué : vérifiez le mode (`640`) et le chemin `/var/www/site/config.php`.',
+    'The command failed: check the mode (`640`) and the path `/var/www/site/config.php`.',
+  ],
+  [
+    'Le serveur web ne peut plus lire sa propre configuration : le site tomberait. Le mode `640` le laisse lire et ferme le fichier aux autres.',
+    'The web server can no longer read its own configuration: the site would go down. Mode `640` lets it read and closes the file to the others.',
+  ],
+  [
+    'Les autres comptes peuvent encore lire le fichier : le mode `640` ne laisse lire que le serveur web et son groupe.',
+    'The other accounts can still read the file: mode `640` lets only the web server and its group read it.',
+  ],
   [
     '`{0}` n\'existe plus : la correction demandée garde le fichier et change ses droits. Cliquez sur « Réinitialiser » pour retrouver le serveur de départ.',
     '`{0}` no longer exists: the fix asked for keeps the file and changes its permissions. Click "Reset" to get the starting server back.',

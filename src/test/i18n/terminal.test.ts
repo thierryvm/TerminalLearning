@@ -75,6 +75,7 @@ const NOT_A_MESSAGE: RegExp[] = [
   /^(ne|le|en|aux|DU|Mon)$/, // PowerShell operators (-ne, -le), ps aux, `du`, a day of `git log`
   /^ps aux/,
   /^%Cpu/,
+  /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) [A-Z][a-z]{2} [ \d]\d \d\d:\d\d:\d\d /, // what `date` prints (Mon = Monday)
   /^# (Configuration|~\/\.profile|Profil PowerShell|Secrets|Variables d'environnement)/, // comments inside practice files
 ];
 
@@ -164,7 +165,11 @@ describe('the terminal in English: every French message of the source has its En
   });
 
   it('translates every warning and restart of the exercises in steps', () => {
-    const feedback = stringsOf(join(DATA, 'curriculum.ts'), LESSON_TEXT).flatMap(frenchLines);
+    const lessonFiles = [
+      join(DATA, 'curriculum.ts'),
+      ...readdirSync(join(DATA, 'modules')).filter((f) => f.endsWith('.ts')).map((f) => join(DATA, 'modules', f)),
+    ];
+    const feedback = lessonFiles.flatMap((f) => stringsOf(f, LESSON_TEXT)).flatMap(frenchLines);
     expect(feedback.length).toBeGreaterThan(30);
     const left = feedback.flatMap(({ where, line }) => {
       const en = localizeTerminalLine(line);
@@ -208,13 +213,15 @@ interface Printed {
 function run(where: string, state: TerminalState, commands: string[], env: EnvId): Printed[] {
   const printed: Printed[] = [];
   let current = state;
-  for (const command of commands) {
+  commands.forEach((command, i) => {
     const result = processCommand(current, command, env);
     current = result.newState;
+    // Earlier commands stay in `where`: `cat journal.txt` prints back what an `echo` wrote before it.
+    const typed = commands.slice(0, i + 1).join(' $ ');
     for (const { text } of result.lines) {
-      for (const fr of text.split('\n')) printed.push({ where: `${where} $ ${command}`, fr, en: localizeTerminalLine(fr) });
+      for (const fr of text.split('\n')) printed.push({ where: `${where} $ ${typed}`, fr, en: localizeTerminalLine(fr) });
     }
-  }
+  });
   return printed;
 }
 

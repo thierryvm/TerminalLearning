@@ -96,6 +96,21 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
   'variables/env-vars': { all: ['export GREETING=Hello'], windows: ['$env:GREETING = "Hello"'] },
   'variables/path-variable': { all: ['echo $PATH'], windows: ['echo $env:PATH'] },
   'variables/shell-config': { linux: ['cat ~/.bashrc'], macos: ['cat ~/.zshrc'], windows: ['cat $PROFILE'] },
+  'securite-offensive/methode-pentest': {
+    linux: ['echo "Scope: boulangerie.example" > test.log', 'whoami >> test.log', 'date >> test.log', 'cat test.log'],
+    macos: ['echo "Scope: boulangerie.example" > test.log', 'whoami >> test.log', 'date >> test.log', 'cat test.log'],
+    windows: ['echo "Scope: boulangerie.example" > test.log', 'whoami >> test.log', 'Get-Date >> test.log', 'Get-Content test.log'],
+  },
+  'securite-offensive/reconnaissance': {
+    linux: ['id', 'cat /etc/os-release', 'grep bash /etc/passwd'],
+    macos: ['id', 'uname -a', 'ps aux'],
+    windows: ['whoami', 'Get-ChildItem C:\\Users', 'Get-Process'],
+  },
+  'securite-offensive/chasse-aux-secrets': {
+    linux: ['find /var/www -name "*.bak"', 'grep -ri pass /var/www', 'sudo rm /var/www/site/.env.bak', 'sudo chmod 640 /var/www/site/config.php'],
+    macos: ['find /var/www -name "*.bak"', 'grep -ri pass /var/www', 'sudo rm /var/www/site/.env.bak', 'sudo chmod 640 /var/www/site/config.php'],
+    windows: ['Get-ChildItem -Recurse -Force -Filter *.bak site', 'Select-String -Path site\\.env.bak -Pattern pass', 'Remove-Item site\\.env.bak', 'Get-ChildItem -Force site'],
+  },
   'variables/shell-history': {
     linux: ['cat /home/alice/.bash_history', 'sudo chmod 600 /home/alice/.bash_history', 'ls -l /home/alice/.bash_history'],
     macos: ['cat /home/alice/.zsh_history', 'sudo chmod 600 /home/alice/.zsh_history', 'ls -l /home/alice/.zsh_history'],

@@ -5,7 +5,7 @@ import { useLocale } from '../i18n/locale';
 import { useAlternates } from '../i18n/useAlternates';
 
 const DEFAULT_TITLE = 'Terminal Learning — Apprends le terminal pas à pas';
-const DEFAULT_DESCRIPTION = 'Apprends le terminal gratuitement : 11 modules progressifs (Linux, macOS, Windows), émulateur interactif, progression sauvegardée. Débutants, open source.';
+const DEFAULT_DESCRIPTION = 'Apprends le terminal gratuitement : 12 modules progressifs (Linux, macOS, Windows), émulateur interactif, progression sauvegardée. Débutants, open source.';
 const DEFAULT_URL = 'https://terminallearning.dev/';
 
 const BASE_URL = 'https://terminallearning.dev';

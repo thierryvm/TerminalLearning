@@ -360,14 +360,14 @@ export const IA_DEV_EN: ModuleBody = {
         },
         {
           content:
-            'You have just finished the 11 modules of Terminal Learning. From terminal basics to professional use of AI. You have the profile of a self-sufficient developer in 2026.',
+            'You have just finished Terminal Learning\'s developer modules, from terminal basics to professional use of AI. You have the profile of a self-sufficient developer in 2026. To see your commands through an attacker\'s eyes, the “Offensive security” module is waiting for you.',
         },
       ],
       exercise: {
         instruction: 'Read the complete workflow with `ai-help workflow`',
         hint: 'Type: ai-help workflow',
         successMessage:
-          'Congratulations — you have finished the whole Terminal Learning curriculum. 11 modules, from terminal basics to professional use of AI. You are ready.',
+          'Congratulations — you have finished Terminal Learning\'s developer modules, from terminal basics to professional use of AI. You are ready.',
       },
     },
   },
