@@ -9,6 +9,7 @@
  * validated only when the server replays the same commands on the same
  * scenario and records the pass (api/verify-lesson.ts, migration 045).
  */
+import { useNoIndex } from '@/app/hooks/useNoIndex';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
@@ -75,6 +76,7 @@ export function ExamPage() {
 }
 
 function FoundationsExam() {
+  useNoIndex();
   const locale = useLocale();
   const t = EXAM_COPY[locale];
   const { output } = useAppLanguage();
@@ -235,7 +237,6 @@ function FoundationsExam() {
     <div className="min-h-full bg-[var(--github-bg)] text-[var(--github-text-primary)]">
       <Helmet>
         <title>{`${t.seoTitle} · Terminal Learning`}</title>
-        <meta name="robots" content="noindex" />
       </Helmet>
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
         <p className="text-xs font-mono uppercase tracking-wider text-emerald-400 mb-1">{t.kicker}</p>

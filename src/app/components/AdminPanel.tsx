@@ -15,6 +15,7 @@
  * PERMISSION_DENIED sinon) + REVOKE public/anon — defense in depth avec le
  * RequireRole UI. Voir migration 032 + `useAdminAnalytics`.
  */
+import { useNoIndex } from '@/app/hooks/useNoIndex';
 import { Helmet } from 'react-helmet-async';
 import { Activity, AlertCircle, BarChart3, ExternalLink, ShieldCheck, Users } from 'lucide-react';
 
@@ -36,6 +37,7 @@ export function AdminPanel() {
 }
 
 function AdminPanelContent() {
+  useNoIndex();
   const { stats, heatmap, loading, error } = useAdminAnalytics();
   const t = ADMIN_COPY[useLocale()].panel;
 
@@ -47,7 +49,6 @@ function AdminPanelContent() {
           name="description"
           content={t.metaDescription}
         />
-        <meta name="robots" content="noindex,nofollow" />
       </Helmet>
 
       <header className="mb-8">

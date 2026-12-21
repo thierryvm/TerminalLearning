@@ -88,7 +88,7 @@ export const ROADMAP_AVAILABLE: readonly RoadmapGroup[] = [
       'Gratuit, sans publicité, sans compte obligatoire',
       'Un tuteur IA optionnel avec ta propre clé',
       'Accessible au clavier et sur mobile, données protégées (RGPD)',
-      'Chaque changement vérifié par plus de 3\u00a0000 tests',
+      'Chaque changement vérifié par plus de 4\u00a0000 tests',
     ],
   },
 ];
@@ -111,10 +111,10 @@ export const ROADMAP_IN_PROGRESS: readonly RoadmapGroup[] = [
   {
     group: 'Des bases au niveau intermédiaire',
     items: [
-      'Chercher, trier, découper et comparer du texte (find, sort, cut et diff sont déjà là)',
+      'Trier, découper et comparer du texte (sort, cut et diff sont déjà là)',
       'Archives, disque, sed, awk, et les éditeurs nano et vim',
       'Enquêter dans des journaux, écrire ses premiers scripts',
-      'Une mission finale sans indice, puis des pistes pour la suite',
+      'Une mission sans indice à la fin de chaque module (celle des Fichiers est en ligne)',
     ],
   },
   {
@@ -186,7 +186,7 @@ export const TRUST_BADGES = [
   { icon: Github, label: '100 % open source', href: 'https://github.com/thierryvm/TerminalLearning' },
   { icon: Infinity, label: 'Gratuit pour toujours', href: undefined },
   { icon: Lock, label: 'Conforme RGPD', href: undefined },
-  { icon: CheckCircle2, label: '3\u00a0000+ tests · CI verte', href: 'https://github.com/thierryvm/TerminalLearning/actions' },
+  { icon: CheckCircle2, label: '4\u00a0000+ tests · CI verte', href: 'https://github.com/thierryvm/TerminalLearning/actions' },
 ] as const;
 
 // ── Module icons map ──────────────────────────────────────────────────────────
@@ -265,7 +265,7 @@ export const ENV_LEVELS: Record<SelectedEnvironment, {
       level: 1,
       label: 'Navigation & fichiers',
       description: "Tu te déplaces, crées, copies et lis des fichiers — tu n'es plus perdu dans un terminal.",
-      commands: ['pwd', 'ls', 'ls -la', 'cd', 'mkdir', 'touch', 'cp', 'mv', 'rm', 'cat', 'head', 'echo'],
+      commands: ['pwd', 'ls', 'ls -la', 'cd', 'mkdir', 'touch', 'cp', 'mv', 'rm', 'find', 'cat', 'head', 'echo'],
     },
     {
       level: 2,
@@ -285,7 +285,7 @@ export const ENV_LEVELS: Record<SelectedEnvironment, {
       level: 1,
       label: 'Navigation & fichiers',
       description: 'Tu te déplaces dans le système de fichiers macOS et ouvres des apps depuis le terminal.',
-      commands: ['pwd', 'ls', 'ls -la', 'cd', 'mkdir', 'touch', 'cp', 'mv', 'rm', 'cat', 'open', 'echo'],
+      commands: ['pwd', 'ls', 'ls -la', 'cd', 'mkdir', 'touch', 'cp', 'mv', 'rm', 'find', 'cat', 'open', 'echo'],
     },
     {
       level: 2,

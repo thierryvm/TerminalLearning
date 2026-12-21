@@ -37,7 +37,7 @@
 
 **La décision :** « Organiser ses dossiers » (`mkdir -p`, `cp -r`, `rmdir`), « Retrouver un fichier » (`find -name`, `-iname`, `-type`, `Get-ChildItem -Recurse -Filter`) et une première mission sans commande donnée : ranger un dossier `downloads` en désordre. Le moteur accepte désormais les jokers de `Move-Item`, `Copy-Item` et `Remove-Item` et les listes `mkdir a, b`, comme un vrai `pwsh` 7, et `rmdir` parle comme macOS sur macOS.
 
-**L'impact :** 72 leçons au lieu de 69, 8 dans le module Fichiers au lieu de 5. Cinq parcours métier citent les nouvelles leçons. 4 465 tests verts.
+**L'impact :** 72 leçons au lieu de 69, 8 dans le module Fichiers au lieu de 5. Six parcours métier citent les nouvelles leçons. 4 465 tests verts.
 
 ---
 
