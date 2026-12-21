@@ -154,6 +154,9 @@ export const CURRICULUM_EN: Record<string, ModuleText> = {
       'chasse-aux-secrets': { title: 'The hunt for secrets — Forgotten passwords' },
       'encoder-hacher-chiffrer': { title: 'Encode, hash, encrypt — Three words, three jobs' },
       'elevation-privileges': { title: 'Privilege escalation — From an ordinary account to administrator' },
+      'web-ligne-de-commande': { title: 'The web on the command line — What a site shows without meaning to' },
+      'durcir-une-machine': { title: 'Hardening a machine — Close what is not needed' },
+      'rapport-pentest': { title: 'The report — What the client really buys' },
     },
   },
 };

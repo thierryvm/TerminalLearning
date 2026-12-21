@@ -132,6 +132,24 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
       'icacls C:\\ProgramData\\Backup\\backup.ps1',
     ],
   },
+  'securite-offensive/web-ligne-de-commande': {
+    all: ['curl -I http://boulangerie.example', 'curl http://boulangerie.example/robots.txt', 'curl http://boulangerie.example/backup/site.sql', 'sudo rm /var/www/site/backup/site.sql', 'curl -I http://boulangerie.example/backup/site.sql'],
+    windows: ['curl.exe -I http://boulangerie.example', 'curl.exe http://boulangerie.example/robots.txt', 'curl.exe http://boulangerie.example/backup/site.sql', 'Remove-Item site\\backup\\site.sql', 'curl.exe -I http://boulangerie.example/backup/site.sql'],
+  },
+  'securite-offensive/durcir-une-machine': {
+    all: [
+      'sudo sshd -T | grep permitrootlogin',
+      'echo "PermitRootLogin no" | sudo tee /etc/ssh/sshd_config.d/10-durcir.conf',
+      'echo "PasswordAuthentication no" | sudo tee -a /etc/ssh/sshd_config.d/10-durcir.conf',
+      'sudo sshd -T | grep -E "permitrootlogin|passwordauthentication"',
+    ],
+    windows: ['Get-NetFirewallProfile -Name Public', 'Set-NetFirewallProfile -Name Public -Enabled True', 'Set-NetFirewallProfile -Name Public -LogBlocked True', 'Get-NetFirewallProfile -Name Public'],
+  },
+  'securite-offensive/rapport-pentest': {
+    linux: ['cat notes.txt', 'grep -v Soleil2026 notes.txt > rapport.md', 'echo "Retest: 3/3" >> rapport.md', 'sha256sum rapport.md', 'rm notes.txt'],
+    macos: ['cat notes.txt', 'grep -v Soleil2026 notes.txt > rapport.md', 'echo "Retest: 3/3" >> rapport.md', 'shasum -a 256 rapport.md', 'rm notes.txt'],
+    windows: ['Get-Content notes.txt', 'Get-Content notes.txt | Where-Object { $_ -notmatch "Soleil2026" } > rapport.md', 'echo "Retest: 3/3" >> rapport.md', 'Get-FileHash rapport.md', 'Remove-Item notes.txt'],
+  },
   'variables/shell-history': {
     linux: ['cat /home/alice/.bash_history', 'sudo chmod 600 /home/alice/.bash_history', 'ls -l /home/alice/.bash_history'],
     macos: ['cat /home/alice/.zsh_history', 'sudo chmod 600 /home/alice/.zsh_history', 'ls -l /home/alice/.zsh_history'],

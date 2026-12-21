@@ -15,6 +15,7 @@
  */
 import type { DirectoryNode, FSNode, GitCommit, GitState, TerminalEnv, TerminalState } from './commands/types';
 import { dotGit, syncGit } from './commands/git';
+import { SITE_DIR, SITE_OWNER } from './commands/localSite';
 import { fileMode, nodeAt, readTree, type Tree, withNode } from './commands/gitTree';
 
 export interface LessonSetup {
@@ -487,15 +488,10 @@ export const reconTarget: LessonSetup = {
  * readable by every account. Linux/macOS: /var/www/site, owned by the web
  * server's account. Windows: ~/site. Secrets are fake.
  */
-export const SITE_DIR: Record<TerminalEnv, string[]> = {
-  linux: ['var', 'www', 'site'],
-  macos: ['var', 'www', 'site'],
-  windows: ['home', 'user', 'site'],
-};
 export const forgottenSecrets: LessonSetup = {
   apply: (s, env = 'linux') => {
     const dir = SITE_DIR[env];
-    const [owner, group] = env === 'linux' ? ['www-data', 'www-data'] : env === 'macos' ? ['_www', '_www'] : ['user', 'user'];
+    const [owner, group] = [SITE_OWNER[env], SITE_OWNER[env]];
     const own = (node: FSNode): FSNode => ({ ...node, owner, group });
     let root = env === 'windows' ? s.root : systemDir(s.root, dir.slice(0, -1));
     root = withNode(root, dir, own({ type: 'directory', permissions: 'drwxr-xr-x', owner, group, children: {} }));

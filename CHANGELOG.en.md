@@ -5,6 +5,18 @@
 
 ---
 
+## 🧾 21 December 2026 — From mandate to report: the module is complete
+
+*Offensive security · 82 lessons · Ethical hacking path*
+
+**The challenge:** finding a weakness is not enough. You must know how to question a site like a visitor, fix a machine without locking yourself out, then write a report that leaks nothing. These three lessons were missing, and the simulator answered “200 OK” to every web address, even after a file was deleted.
+
+**The decision:** a made-up site, `http://boulangerie.example`, now answers with the files of the simulated server: deleting a published backup really gives a 404 error. “Hardening a machine” has you read the setting in force with `sshd -T`, fix it with `sudo tee`, then read it again; on Windows, the student turns on the firewall and its log. “The report” turns raw notes into a clean document, without the password found, with its SHA-256 fingerprint.
+
+**The impact:** the module has 8 lessons, the curriculum 82, in French and English, on Linux, macOS and Windows. Along the way, `Select-String -NotMatch` finally keeps the right lines. 25 new tests.
+
+---
+
 ## 🗝️ 21 December 2026 — Encrypting is not encoding, and the road to root
 
 *Offensive security · 79 lessons · Ethical hacking path*

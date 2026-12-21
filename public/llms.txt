@@ -11,7 +11,7 @@ Terminal Learning is a beginner-friendly educational web app built with React an
 - **License**: Open source (MIT)
 - **Stack**: Vite 6, React 18, TypeScript strict, Tailwind CSS v4, Supabase, Vercel
 
-## Curriculum (12 modules, 79 lessons)
+## Curriculum (12 modules, 82 lessons)
 
 ### Module 1 — Navigation
 `pwd`, `ls`, `ls -la`, `cd`, command anatomy (`-l`/`--long`, `--`, `man ls`) — moving through the file system and reading any command
@@ -127,6 +127,9 @@ Attack to defend better, on simulated machines only: the legal frame and the met
 - https://terminallearning.dev/app/learn/securite-offensive/chasse-aux-secrets
 - https://terminallearning.dev/app/learn/securite-offensive/encoder-hacher-chiffrer
 - https://terminallearning.dev/app/learn/securite-offensive/elevation-privileges
+- https://terminallearning.dev/app/learn/securite-offensive/web-ligne-de-commande
+- https://terminallearning.dev/app/learn/securite-offensive/durcir-une-machine
+- https://terminallearning.dev/app/learn/securite-offensive/rapport-pentest
 
 ## Multi-environment support
 

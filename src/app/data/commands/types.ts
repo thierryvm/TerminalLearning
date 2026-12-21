@@ -109,6 +109,12 @@ export interface GitState {
   stash?: GitStashEntry[];
 }
 
+/** The two settings of a Windows firewall profile the simulator acts on. */
+export interface FirewallProfile {
+  enabled: boolean;
+  logBlocked: boolean;
+}
+
 export interface TerminalState {
   root: DirectoryNode;
   cwd: string[];
@@ -125,6 +131,8 @@ export interface TerminalState {
   processes?: import('./processes').SimProcess[];
   /** PowerShell execution policy set by Set-ExecutionPolicy (absent = Windows default, Restricted). */
   executionPolicy?: string;
+  /** Windows firewall profiles that differ from the default (`commands/firewall.ts`). */
+  firewall?: Record<string, FirewallProfile>;
   /** `git config` values the learner set (`user.name`, `core.editor`…), on top of the simulator's defaults. */
   gitConfig?: Record<string, string>;
 }
