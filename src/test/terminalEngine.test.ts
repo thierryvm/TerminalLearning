@@ -4509,4 +4509,19 @@ describe('id and rm in a folder of another account', () => {
     expect(refused.types).toEqual(['error']);
     expect(run('linux', ['sudo rm /srv/site/f', 'ls /srv/site'], site).text).toBe('');
   });
+
+  it('touch, mkdir, cp, mv, a redirection and find -delete are refused in that folder too', () => {
+    const site = (s: TerminalState): TerminalState => {
+      let r = processCommand(s, 'sudo mkdir -p /srv/site', 'linux').newState;
+      r = processCommand(r, 'sudo touch /srv/site/f', 'linux').newState;
+      return r;
+    };
+    expect(run('linux', ['touch /srv/site/x'], site).text).toBe("touch: cannot touch '/srv/site/x': Permission denied");
+    expect(run('linux', ['mkdir /srv/site/d'], site).text).toBe('mkdir: cannot create directory ‘/srv/site/d’: Permission denied');
+    expect(run('linux', ['cp /srv/site/f /srv/site/g'], site).text).toBe("cp: cannot create regular file '/srv/site/g': Permission denied");
+    expect(run('linux', ['mv /srv/site/f /tmp/f'], site).text).toBe("mv: cannot move '/srv/site/f' to '/tmp/f': Permission denied");
+    expect(run('linux', ['echo x > /srv/site/new'], site).text).toBe('bash: /srv/site/new: Permission denied');
+    expect(run('linux', ['find /srv/site -name f -delete'], site).text).toBe('find: cannot delete ‘/srv/site/f’: Permission denied');
+    expect(run('linux', ['sudo mv /srv/site/f /tmp/f', 'ls /tmp'], site).text).toContain('f');
+  });
 });

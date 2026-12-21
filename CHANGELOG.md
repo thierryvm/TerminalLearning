@@ -11,9 +11,9 @@
 
 **Le défi :** l'audit du parcours Hacking éthique l'a dit sans détour : les leçons apprenaient les commandes, pas le métier. Rien sur le cadre légal d'un test d'intrusion, rien sur la reconnaissance d'une machine, et le simulateur ne connaissait pas `id`. Il laissait aussi supprimer un fichier dans un dossier qui ne vous appartient pas.
 
-**La décision :** un douzième module, « Sécurité offensive », livré en trois PR. Cette première PR apporte trois leçons : la méthode et la charte (autorisation écrite, article 323-1 en France, loi NIS2 en Belgique, journal `test.log` tenu avec `>>`), la reconnaissance (`id`, `/etc/os-release`, `/etc/passwd`) et la chasse aux secrets (`find -name "*.bak"`, `grep -ri pass`, puis `sudo rm` et `chmod 640`). Chaque faille trouvée est aussi corrigée. Le moteur apprend `id` (calé sur GNU coreutils 9.4, comptes lus dans `/etc/passwd`) et `rm` refuse `Permission denied` dans un dossier où vous n'avez pas le droit d'écrire.
+**La décision :** un douzième module, « Sécurité offensive », livré en trois PR. Cette première PR apporte trois leçons : la méthode et la charte (autorisation écrite, article 323-1 en France, loi NIS2 en Belgique, journal `test.log` tenu avec `>>`), la reconnaissance (`id`, `/etc/os-release`, `/etc/passwd`) et la chasse aux secrets (`find -name "*.bak"`, `grep -ri pass`, puis `sudo rm` et `chmod 640`). Chaque faille trouvée est aussi corrigée. Le moteur apprend `id` (calé sur GNU coreutils 9.4, comptes lus dans `/etc/passwd`) et `rm`, `mv`, `cp`, `touch`, `mkdir`, `>` et `find -delete` répondent `Permission denied` dans un dossier où vous n'avez pas le droit d'écrire.
 
-**L'impact :** 12 modules et 77 leçons, en français et en anglais, sur Linux, macOS et Windows. 5 nouveaux tests du moteur dont les attendus viennent du vrai shell ; 4 638 tests verts.
+**L'impact :** 12 modules et 77 leçons, en français et en anglais, sur Linux, macOS et Windows. 6 nouveaux tests du moteur dont les attendus viennent du vrai shell ; 4 639 tests verts.
 
 ---
 

@@ -662,6 +662,10 @@ const EXERCISE: Entry[] = [
  */
 const STEP_FEEDBACK: Entry[] = [
   [
+    'Le journal doit être dans votre dossier personnel : revenez-y avec `cd ~`, puis recommencez.',
+    'The log must be in your home folder: go back there with `cd ~`, then start again.',
+  ],
+  [
     'Le journal a perdu sa ligne `Scope:`. `>` remplace tout le fichier, `>>` ajoute à la fin. Réécrivez le périmètre avec `>`, puis ajoutez le reste avec `>>`.',
     'The log lost its `Scope:` line. `>` replaces the whole file, `>>` adds at the end. Write the scope again with `>`, then add the rest with `>>`.',
   ],

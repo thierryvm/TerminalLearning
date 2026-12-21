@@ -5,7 +5,7 @@
  * i18n/lessons/securite-offensive.ts (same blocks, same order).
  */
 import type { EnvId, ExerciseCheckContext, Module } from '../curriculum';
-import type { FSNode, TerminalState } from '../commands/types';
+import type { FSNode, OutputLine, TerminalState } from '../commands/types';
 import { nodeAt } from '../commands/gitTree';
 import { homeFileContent, printed, printedError, systemFile } from '../exerciseSteps';
 import { forgottenSecrets, reconTarget, SITE_DIR } from '../lessonSetup';
@@ -55,6 +55,9 @@ function siteBroken(state: TerminalState, env: EnvId): string | undefined {
   return undefined;
 }
 
+/** What the command printed as its output: error and info lines left out (a failed `cat x` repeats its argument). */
+const output = (lines: OutputLine[]): string => lines.filter((l) => l.type === 'output').map((l) => l.text).join('\n');
+
 /** The command was refused for lack of rights: the advice is `sudo`. */
 const refused = ({ lines }: ExerciseCheckContext): boolean => /Permission denied|Operation not permitted/.test(printed(lines));
 
@@ -81,7 +84,7 @@ export const securiteOffensive: Module = {
         {
           type: 'warning',
           content:
-            '**Sans autorisation écrite, c\'est un délit.** En France, l\'article 323-1 du Code pénal punit l\'accès frauduleux à un système informatique, même sans dégât. En Belgique, le Code pénal punit aussi l\'intrusion informatique. La loi belge du 26 avril 2024 (NIS2) protège celui qui découvre une faille de bonne foi, mais à des conditions strictes : rester proportionné, la signaler à l\'organisation et au Centre pour la Cybersécurité Belgique dans les 24 heures, puis en détail dans les 72 heures, et ne jamais la publier. « Je voulais juste voir » n\'est pas une défense.',
+            '**Sans autorisation écrite, c\'est un délit.** En France, l\'article 323-1 du Code pénal punit l\'accès frauduleux à un système informatique, même sans dégât. En Belgique, le Code pénal punit aussi l\'intrusion informatique. La loi belge du 26 avril 2024 (NIS2) protège celui qui découvre une faille de bonne foi, mais à des conditions strictes : rester proportionné, la signaler à l\'organisation et au Centre pour la Cybersécurité Belgique dans les 24 heures, puis en détail dans les 72 heures, et ne pas la rendre publique sans l\'accord de ce Centre. « Je voulais juste voir » n\'est pas une défense.',
         },
         {
           type: 'text',
@@ -130,6 +133,7 @@ export const securiteOffensive: Module = {
             check: (ctx) => journalScoped(ctx.state),
             warn: ({ command, state }) => {
               if (journal(state) !== undefined) return 'Le journal existe, mais sans la ligne `Scope:` : écrivez-la avec `echo "Scope: boulangerie.example" > test.log`.';
+              if (/test\.log/.test(command)) return 'Le journal doit être dans votre dossier personnel : revenez-y avec `cd ~`, puis recommencez.';
               if (/^(echo|write-output)\b/i.test(command.trim()) && !/>/.test(command)) return 'Le texte s\'est affiché, mais il n\'est écrit nulle part : ajoutez `> test.log` à la fin.';
               return undefined;
             },
@@ -155,8 +159,8 @@ export const securiteOffensive: Module = {
             hintByEnv: { windows: 'Tapez : Get-Content test.log' },
             // Observation step: any command that prints the journal back (cat, Get-Content, head…), not an echo of the text.
             check: (ctx) =>
-              journalScoped(ctx.state) && journalDated(ctx.state) && !/^(echo|write-output)\b/i.test(ctx.command.trim()) && PERIMETER.test(printed(ctx.lines)),
-            warn: ({ state }) => journalBroken(state),
+              journalScoped(ctx.state) && journalSigned(ctx.state) && journalDated(ctx.state) && !/^(echo|write-output)\b/i.test(ctx.command.trim()) && PERIMETER.test(output(ctx.lines)),
+            warn: ({ state }) => journalBroken(state) ?? (journalSigned(state) ? undefined : 'La ligne de `whoami` a disparu du journal : ajoutez-la de nouveau avec `whoami >> test.log`.'),
           },
         ],
         successMessage: 'Bravo ! Votre journal est ouvert : le périmètre, le compte et l\'heure. Un testeur y ajoute chaque geste important, jusqu\'au rapport.',
@@ -193,7 +197,7 @@ export const securiteOffensive: Module = {
             macos:
               '`id` en dit plus que `whoami` : votre numéro de compte (uid), et surtout vos **groupes**. Le groupe `admin` veut dire que ce compte peut devenir administrateur avec `sudo`. C\'est la première chose qu\'un attaquant regarde, et la première qu\'un administrateur devrait limiter. `uname -a` donne la version du noyau : un système trop vieux a des failles connues et publiées.',
             windows:
-              '`whoami` donne le compte, sous la forme `MACHINE\\nom`. Sur un vrai Windows, `whoami /groups` liste ses groupes : le groupe `Administrateurs` veut dire que ce compte peut tout faire sur la machine. Le dossier `C:\\Users` montre les comptes qui se sont déjà connectés.',
+              '`whoami` donne le compte, sous la forme `MACHINE\\nom` (le simulateur n\'affiche que le nom). Sur un vrai Windows, `whoami /groups` liste ses groupes : le groupe `Administrateurs` veut dire que ce compte peut tout faire sur la machine. Le dossier `C:\\Users` montre les comptes qui se sont déjà connectés.',
           },
         },
         {
@@ -209,7 +213,7 @@ export const securiteOffensive: Module = {
         {
           type: 'text',
           content:
-            '`/etc/passwd` liste tous les comptes, et tout le monde peut le lire : c\'est normal. Chaque ligne donne le nom, l\'uid, le dossier personnel et le shell. Les comptes avec `/bin/bash` peuvent ouvrir une session ; les autres (`nologin`) servent aux programmes. Ici, `deploy`, le compte qui installe le site, a un shell alors que c\'est un compte de service : une porte d\'entrée de trop. Les mots de passe, eux, sont dans `/etc/shadow`, que seul root peut lire.',
+            '`/etc/passwd` liste tous les comptes, et tout le monde peut le lire : c\'est normal. Chaque ligne donne le nom, l\'uid, le dossier personnel et le shell. Les comptes avec `/bin/bash` peuvent ouvrir une session ; les autres (`nologin`) servent aux programmes. Ici, `deploy`, le compte qui installe le site, a un shell alors que c\'est un compte de service : une porte d\'entrée de trop. Les mots de passe, eux, sont dans `/etc/shadow`, qu\'un simple compte ne peut pas lire.',
           contentByEnv: {
             macos:
               '`ps aux` liste tous les programmes en cours, avec leur propriétaire. Un programme qui tourne en `root` et que vous pouvez modifier est une faille classique. Sur un Mac, les comptes ne sont pas dans `/etc/passwd` mais dans une base à part : `dscl . list /Users` les affiche.',
@@ -257,10 +261,10 @@ export const securiteOffensive: Module = {
             },
             hint: 'Tapez : id',
             hintByEnv: { windows: 'Tapez : whoami' },
-            // Observation steps: what was printed counts, whatever the command (id, id -Gn, groups…).
+            // Observation steps: what was printed counts, whatever the command (id, id -Gn…).
             check: ({ env, lines, state }) => {
-              const shown = printed(lines);
-              if (env === 'linux') return /\b27\(sudo\)|\bsudo\b/.test(shown) && /uid=|^user /m.test(shown);
+              const shown = output(lines);
+              if (env === 'linux') return /\b27\(sudo\)|^user( \S+)* sudo\b/m.test(shown);
               if (env === 'macos') return /\b80\(admin\)/.test(shown);
               return !printedError(lines) && shown.split('\n').some((l) => l.trim() === state.user || l.trim().endsWith(`\\${state.user}`));
             },
@@ -276,7 +280,7 @@ export const securiteOffensive: Module = {
             hint: 'Tapez : cat /etc/os-release',
             hintByEnv: { macos: 'Tapez : uname -a', windows: 'Tapez : Get-ChildItem C:\\Users' },
             check: ({ env, lines }) => {
-              const shown = printed(lines);
+              const shown = output(lines);
               if (env === 'linux') return /Ubuntu 24\.04/.test(shown);
               if (env === 'macos') return /Darwin/.test(shown);
               return /Directory: C:\\Users\s*$/m.test(shown);
@@ -291,7 +295,7 @@ export const securiteOffensive: Module = {
             hint: 'Tapez : grep bash /etc/passwd',
             hintByEnv: { macos: 'Tapez : ps aux', windows: 'Tapez : Get-Process' },
             check: ({ env, lines }) => {
-              const shown = printed(lines);
+              const shown = output(lines);
               if (env === 'linux') return /^deploy:x:1002:/m.test(shown);
               if (env === 'macos') return /\bPID\b/.test(shown) && /COMMAND/.test(shown);
               return /ProcessName/.test(shown);
@@ -377,7 +381,7 @@ export const securiteOffensive: Module = {
             hint: 'Tapez : find /var/www -name "*.bak"',
             hintByEnv: { windows: 'Tapez : Get-ChildItem -Recurse -Force -Filter *.bak site' },
             // Observation step: any listing that shows the backup. Also done once the backup is gone.
-            check: ({ env, lines, state }) => backupGone(state, env) || /\.env\.bak/.test(printed(lines)),
+            check: ({ env, lines, state }) => backupGone(state, env) || /\.env\.bak/.test(output(lines)),
             warn: ({ env, state }) => siteBroken(state, env),
           },
           {
@@ -385,13 +389,14 @@ export const securiteOffensive: Module = {
             instructionByEnv: { windows: 'Lisez ce que la copie contient : `Select-String -Path site\\.env.bak -Pattern pass`.' },
             hint: 'Tapez : grep -ri pass /var/www',
             hintByEnv: { windows: 'Tapez : Select-String -Path site\\.env.bak -Pattern pass' },
-            check: ({ env, lines, state }) => backupGone(state, env) || /Soleil2026/.test(printed(lines)),
+            // Windows reads the backup only: once it is gone, config.php still holds the password elsewhere.
+            check: ({ env, lines, state }) => /Soleil2026/.test(output(lines)) || (env === 'windows' && backupGone(state, env)),
             warn: ({ env, state, command }) =>
               siteBroken(state, env) ??
               (env !== 'windows' && /\bgrep\b/.test(command) && !/-\w*i/.test(command) ? 'Sans `-i`, `grep` respecte les majuscules et rate `DB_PASS` : ajoutez `-i`.' : undefined),
           },
           {
-            instruction: 'Supprimez la copie, qui n\'a rien à faire dans le dossier publié : `sudo rm /var/www/site/.env.bak`. Elle appartient au serveur web, d\'où `sudo`.',
+            instruction: 'Supprimez la copie, qui n\'a rien à faire dans le dossier publié : `sudo rm /var/www/site/.env.bak`. Le dossier appartient au serveur web, d\'où `sudo`.',
             instructionByEnv: { windows: 'Supprimez la copie, qui n\'a rien à faire dans le dossier publié : `Remove-Item site\\.env.bak`.' },
             hint: 'Tapez : sudo rm /var/www/site/.env.bak',
             hintByEnv: { windows: 'Tapez : Remove-Item site\\.env.bak' },
@@ -411,7 +416,7 @@ export const securiteOffensive: Module = {
             hintByEnv: { windows: 'Tapez : Get-ChildItem -Force site' },
             check: ({ env, lines, state }) => {
               if (!backupGone(state, env) || siteBroken(state, env)) return false;
-              if (env === 'windows') return /config\.php/.test(printed(lines)) && !printedError(lines);
+              if (env === 'windows') return /config\.php/.test(output(lines)) && !printedError(lines);
               return configLocked(state, env);
             },
             warn: (ctx) => {

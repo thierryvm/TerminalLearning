@@ -13,7 +13,7 @@ export const SECURITE_OFFENSIVE_EN: ModuleBody = {
         },
         {
           content:
-            '**Without written permission, it is a crime.** In France, article 323-1 of the Penal Code punishes fraudulent access to a computer system, even without damage. In Belgium, the Penal Code also punishes computer intrusion. The Belgian law of 26 April 2024 (NIS2) protects someone who finds a weakness in good faith, but on strict conditions: stay proportionate, report it to the organisation and to the Centre for Cybersecurity Belgium within 24 hours, then in detail within 72 hours, and never publish it. “I just wanted to see” is no defence.',
+            '**Without written permission, it is a crime.** In France, article 323-1 of the Penal Code punishes fraudulent access to a computer system, even without damage. In Belgium, the Penal Code also punishes computer intrusion. The Belgian law of 26 April 2024 (NIS2) protects someone who finds a weakness in good faith, but on strict conditions: stay proportionate, report it to the organisation and to the Centre for Cybersecurity Belgium within 24 hours, then in detail within 72 hours, and not make it public without that Centre\'s agreement. “I just wanted to see” is no defence.',
         },
         {
           content:
@@ -101,7 +101,7 @@ export const SECURITE_OFFENSIVE_EN: ModuleBody = {
             macos:
               '`id` tells more than `whoami`: your account number (uid), and above all your **groups**. The `admin` group means this account can become administrator with `sudo`. It is the first thing an attacker looks at, and the first thing an administrator should limit. `uname -a` gives the kernel version: a system that is too old has known, published weaknesses.',
             windows:
-              '`whoami` gives the account, in the form `MACHINE\\nom`. On a real Windows, `whoami /groups` lists its groups: the `Administrateurs` group (Administrators) means this account can do anything on the machine. The `C:\\Users` folder shows the accounts that have already logged in.',
+              '`whoami` gives the account, in the form `MACHINE\\nom` (the simulator shows only the name). On a real Windows, `whoami /groups` lists its groups: the `Administrateurs` group (Administrators) means this account can do anything on the machine. The `C:\\Users` folder shows the accounts that have already logged in.',
           },
         },
         {
@@ -115,7 +115,7 @@ export const SECURITE_OFFENSIVE_EN: ModuleBody = {
         },
         {
           content:
-            '`/etc/passwd` lists every account, and everyone can read it: that is normal. Each line gives the name, the uid, the home folder and the shell. The accounts with `/bin/bash` can open a session; the others (`nologin`) are there for programs. Here, `deploy`, the account that installs the site, has a shell although it is a service account: one door too many. The passwords themselves are in `/etc/shadow`, which only root can read.',
+            '`/etc/passwd` lists every account, and everyone can read it: that is normal. Each line gives the name, the uid, the home folder and the shell. The accounts with `/bin/bash` can open a session; the others (`nologin`) are there for programs. Here, `deploy`, the account that installs the site, has a shell although it is a service account: one door too many. The passwords themselves are in `/etc/shadow`, which an ordinary account cannot read.',
           contentByEnv: {
             macos:
               '`ps aux` lists every running program, with its owner. A program that runs as `root` and that you can modify is a classic weakness. On a Mac, the accounts are not in `/etc/passwd` but in a separate database: `dscl . list /Users` shows them.',
@@ -259,7 +259,7 @@ export const SECURITE_OFFENSIVE_EN: ModuleBody = {
             hintByEnv: { windows: 'Type: Select-String -Path site\\.env.bak -Pattern pass' },
           },
           {
-            instruction: 'Delete the copy, which has no business in the published folder: `sudo rm /var/www/site/.env.bak`. It belongs to the web server, hence `sudo`.',
+            instruction: 'Delete the copy, which has no business in the published folder: `sudo rm /var/www/site/.env.bak`. The folder belongs to the web server, hence `sudo`.',
             instructionByEnv: { windows: 'Delete the copy, which has no business in the published folder: `Remove-Item site\\.env.bak`.' },
             hint: 'Type: sudo rm /var/www/site/.env.bak',
             hintByEnv: { windows: 'Type: Remove-Item site\\.env.bak' },

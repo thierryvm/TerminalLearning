@@ -220,7 +220,7 @@ export const CAREER_PATHS: readonly CareerPath[] = [
       points: [
         'Entrer dans un système sans l’autorisation de son propriétaire est un délit, en Belgique comme en France, même « pour voir ».',
         'Un test se fait toujours avec une autorisation écrite et dans le périmètre convenu, ni plus ni moins.',
-        'En Belgique, la loi du 26 avril 2024 (NIS2, en vigueur depuis le 18 octobre 2024) protège celui qui découvre une faille de bonne foi, à des conditions strictes : rester proportionné, la signaler à l’organisation et au Centre pour la Cybersécurité Belgique dans les 24 heures, puis en détail dans les 72 heures, et ne jamais la publier. Certains systèmes (police, renseignement, justice) exigent un accord avant tout test.',
+        'En Belgique, la loi du 26 avril 2024 (NIS2, en vigueur depuis le 18 octobre 2024) protège celui qui découvre une faille de bonne foi, à des conditions strictes : rester proportionné, la signaler à l’organisation et au Centre pour la Cybersécurité Belgique dans les 24 heures, puis en détail dans les 72 heures, et ne pas la rendre publique sans l’accord de ce Centre. Certains systèmes (police, renseignement, justice) exigent un accord avant tout test.',
         'Ici, tout se passe sur des serveurs fictifs, dans le simulateur. Pour t’exercer sur de vraies machines, utilise les plateformes prévues pour ça (voir « Et ensuite »).',
       ],
     },
