@@ -9,6 +9,7 @@ import {
   FOUNDATIONS, findReferential, type CareerReferential, type Competency, type CompetencyLevel,
 } from '../data/competencies';
 import type { Locale } from './locale';
+import { REFERENTIALS_BEYOND_EN, REFERENTIALS_EN } from './referentials';
 
 const fr = {
   title: 'Ce que ce parcours valide',
@@ -78,6 +79,7 @@ export interface CompetencyText {
 
 /** English text of every competency, by id. */
 export const COMPETENCIES_EN: Record<string, CompetencyText> = {
+  ...REFERENTIALS_EN,
   'se-reperer': {
     statement: 'Know where you are and move between folders, with absolute and relative paths.',
   },
@@ -128,6 +130,17 @@ export const COMPETENCIES_EN: Record<string, CompetencyText> = {
     statement: 'Resolve a merge conflict by reading both versions, then finish the merge.',
     practice: 'Two people touching the same file happens every day.',
   },
+  'liberer-un-port': {
+    statement: 'Spot a forgotten local server in the process list, then stop it to free its port.',
+  },
+  'dialoguer-avec-un-serveur': {
+    statement: 'Query an API from the command line and connect to a server with an SSH key.',
+    practice: 'Before blaming the code, check what the server really answers.',
+  },
+  'faire-tourner-les-tests': {
+    statement: 'Set up a GitHub Actions workflow that runs the tests on every Pull Request.',
+    practice: 'A team merges what its tests have checked, not what it is promised.',
+  },
   'proposer-une-pull-request': {
     statement: 'Prepare a contribution that is easy to review: up-to-date branch, clean commits, Pull Request description.',
     practice: 'A clear Pull Request is reviewed quickly and merged even faster.',
@@ -165,7 +178,7 @@ export const COMPETENCIES_EN: Record<string, CompetencyText> = {
   },
   'trouver-ses-donnees': {
     statement: 'Find all the data files of a project and run a command on each one.',
-    availableWhen: 'the lesson on finding files',
+    availableWhen: 'the lesson on xargs, which runs a command on each file found',
   },
   'archiver-un-jeu': {
     statement: 'Compress and decompress a dataset (tar.gz, zip).',
@@ -237,9 +250,10 @@ export const COMPETENCIES_EN: Record<string, CompetencyText> = {
  * as `beyond` in data/competencies.ts: reorder both lists together.
  */
 export const BEYOND_EN: Record<string, string[]> = {
+  ...REFERENTIALS_BEYOND_EN,
   developpeur: [
     'A programming language: JavaScript/TypeScript or Python to start with',
-    'Automated tests and continuous integration',
+    'Writing automated tests in your language',
     'Code review in a team (Pull Request review)',
   ],
   data: [
