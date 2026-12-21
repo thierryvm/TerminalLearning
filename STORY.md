@@ -776,6 +776,12 @@ Un test a dû changer d'avis. Il exigeait que chaque commande de la solution soi
 
 La mission a aussi fait parler le terminal Windows. `Move-Item *.pdf factures` refusait le joker, et `mkdir a, b` créait un dossier nommé « a, ». Un vrai PowerShell 7 a tranché : les deux font maintenant ce qu'il fait.
 
+### Attaquer, puis réparer (21 décembre 2026)
+
+Thierry a demandé un audit franc : le parcours Hacking éthique prépare-t-il vraiment au métier ? La réponse était non. Les leçons apprenaient des commandes, pas la façon de mener un test d'intrusion. Il manquait le cadre légal, la reconnaissance d'une machine, la chasse aux secrets.
+
+Le module Sécurité offensive commence par là, en trois leçons, avec une règle : chaque faille trouvée est aussi corrigée. Les audits ont fait leur travail. Le simulateur laissait `mv` sortir un fichier d'un dossier protégé sans `sudo`, et une commande ratée pouvait valider une étape. Les deux sont corrigés : un simulateur qui enseigne la sécurité ne peut pas être une passoire.
+
 ---
 
 ## Épilogue ouvert

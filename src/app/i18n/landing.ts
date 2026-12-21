@@ -380,6 +380,14 @@ export const LANDING_CONTENT_EN = {
   ],
   roadmapInProgress: [
     {
+      group: 'Ethical hacking: attack to defend better',
+      items: [
+        'Offensive security module: the method, reconnaissance and the hunt for secrets are live',
+        'Encoding and encryption, privilege escalation, the web on the command line, hardening, the report',
+        'Hint-free tests, then a certificate',
+      ],
+    },
+    {
       group: 'Career paths that certify',
       items: [
         'Hint-free tests on three levels, starting with Developer',

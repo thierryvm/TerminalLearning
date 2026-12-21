@@ -776,6 +776,12 @@ A test had to change its mind. It required every command of the solution to be w
 
 The mission also made the Windows terminal talk. `Move-Item *.pdf factures` refused the wildcard, and `mkdir a, b` created a folder called "a,". A real PowerShell 7 settled it: both now do what it does.
 
+### Attack, then repair (21 December 2026)
+
+Thierry asked for an honest audit: does the Ethical hacking path really prepare for the job? The answer was no. The lessons taught commands, not how to run a penetration test. The legal frame, the reconnaissance of a machine and the hunt for secrets were missing.
+
+The Offensive security module starts there, in three lessons, with one rule: every flaw found is fixed too. The audits did their job. The simulator let `mv` take a file out of a protected folder without `sudo`, and a failed command could pass a step. Both are fixed: a simulator that teaches security cannot be a sieve.
+
 ---
 
 ## Open epilogue
