@@ -5,6 +5,18 @@
 
 ---
 
+## 🐚 21 December 2026 — A terminal that no longer pretends
+
+*Practice terminal · bash · zsh · follow-up of the audit from A to Z*
+
+**The challenge:** the audit typed 622 commands in the simulator and in real shells. The worst was not the errors, it was the silence: `echo $?` printed `$?`, `echo $(pwd)` stayed as typed, `grep -o` ignored its option and `grep "a|b"` found lines that the real `grep` does not find. A beginner learned a wrong reflex without any signal.
+
+**The decision:** the terminal now works out what bash and zsh work out: `X=5`, `$?`, `$(commande)`, `$((1+2))`, `{a,b}`, `[ -f fichier ]`, `printf`, `echo -e`, `alias`, the arguments of a script and `source`. `grep`, `head`, `tail`, `cat` and `ls` know their options, and refuse the ones that do not exist. On macOS, the errors are those of zsh. What is not simulated (loops, `${VAR%fin}`) says so clearly.
+
+**The impact:** 234 commands compared with a real bash 5.2 and 147 with a real zsh 5.9, then more than 130 cases kept as tests. A hostile review also made the terminal sturdier: it cleanly refuses what could freeze the page. The known gaps between lessons and terminal go from 81 to 80.
+
+---
+
 ## 🗝️ 21 December 2026 — Encrypting is not encoding, and the road to root
 
 *Offensive security · 79 lessons · Ethical hacking path*

@@ -2926,7 +2926,7 @@ export function handleGit(
         ...unstaged(openRepo(newState)).filter((c) => !(c.path in stillUnmerged)).map((c) => ({ path: c.path, code: c.kind === 'deleted' ? 'D' : 'M' })),
         ...Object.keys(stillUnmerged).map((path) => ({ path, code: 'U' })),
       ].sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
-      if (!left.length) return { lines: warning, newState };
+      if (!left.length) return { lines: warning, newState, status: 0 };
       return {
         lines: [
           ...warning,
@@ -2934,6 +2934,8 @@ export function handleGit(
           ...left.map((c) => ({ text: `${c.code}\t${c.path}`, type: 'output' as const })),
         ],
         newState,
+        // The warning is no failure.
+        status: 0,
       };
     }
 

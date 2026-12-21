@@ -44,7 +44,7 @@ describe('history (bash)', () => {
   });
 
   it('history -w and the other file options print nothing', () => {
-    expect(run('linux', ['history -w'])).toMatchObject({ text: [], status: undefined });
+    expect(run('linux', ['history -w'])).toMatchObject({ text: [], status: 0 });
     expect(run('linux', ['history -a', 'history -r /tmp/h']).text).toEqual([]);
   });
 

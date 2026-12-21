@@ -1796,10 +1796,11 @@ describe('cat', () => {
     expect(texts).toContain('ligne5');
   });
 
-  it('returns error when no operand given', () => {
+  it('says it waits for the keyboard when no operand given', () => {
     const result = processCommand(makeState(), 'cat');
-    expect(result.lines[0].type).toBe('error');
-    expect(result.lines[0].text).toContain('missing file operand');
+    // The real cat waits for the keyboard, without an error.
+    expect(result.lines[0].type).toBe('info');
+    expect(result.lines[0].text).toContain('cat attend du texte');
   });
 
   it('returns error for non-existent file', () => {
@@ -1995,7 +1996,7 @@ describe('cp / mv — destination directory (GNU semantics)', () => {
 
   it('a trailing slash names a directory: missing or a file, GNU says why (coreutils 8.32, 1 October 2026)', () => {
     const { out } = session('linux');
-    expect(out('mv documents/notes.txt manquant/')).toEqual(["mv: cannot move 'documents/notes.txt' to 'manquant/': No such file or directory"]);
+    expect(out('mv documents/notes.txt manquant/')).toEqual(["mv: cannot move 'documents/notes.txt' to 'manquant/': Not a directory"]);
     expect(out('cp documents/notes.txt manquant/')).toEqual(["cp: cannot create regular file 'manquant/': Not a directory"]);
     expect(out('mv documents/notes.txt documents/rapport.md/')).toEqual(["mv: failed to access 'documents/rapport.md/': Not a directory"]);
     expect(out('cp documents/notes.txt documents/rapport.md/')).toEqual(["cp: failed to access 'documents/rapport.md/': Not a directory"]);
@@ -2115,9 +2116,10 @@ describe('grep', () => {
     expect(result.lines[0].text).toContain('ligne1');
   });
 
-  it('returns error when pattern or file is missing', () => {
-    const result = processCommand(makeStateWithFS(), 'grep pattern');
+  it('returns error without a pattern, a note without a file', () => {
+    const result = processCommand(makeStateWithFS(), 'grep');
     expect(result.lines[0].type).toBe('error');
+    expect(processCommand(makeStateWithFS(), 'grep pattern').lines[0].text).toContain('grep attend du texte');
   });
 
   it('returns error for non-existent file', () => {
@@ -2136,7 +2138,7 @@ describe('grep', () => {
     // [unclosed is an invalid regex (unclosed character class)
     const result = processCommand(makeStateWithFS(), 'grep [unclosed test.txt');
     expect(result.lines[0].type).toBe('error');
-    expect(result.lines[0].text).toContain('invalid regular expression');
+    expect(result.lines[0].text).toBe('grep: Unmatched [, [^, [:, [., or [=');
   });
 
   it('returns error for pattern exceeding 200 characters', () => {
@@ -2163,10 +2165,11 @@ describe('head', () => {
     expect(result.lines[1].text).toBe('ligne2');
   });
 
-  it('returns error when no operand given', () => {
+  it('says it waits for the keyboard when no operand given', () => {
     const result = processCommand(makeState(), 'head');
-    expect(result.lines[0].type).toBe('error');
-    expect(result.lines[0].text).toContain('missing file operand');
+    // The real head waits for the keyboard, without an error.
+    expect(result.lines[0].type).toBe('info');
+    expect(result.lines[0].text).toContain('head attend du texte');
   });
 
   it('returns error for non-existent file', () => {
@@ -2192,10 +2195,11 @@ describe('tail', () => {
     expect(result.lines[1].text).toBe('ligne5');
   });
 
-  it('returns error when no operand given', () => {
+  it('says it waits for the keyboard when no operand given', () => {
     const result = processCommand(makeState(), 'tail');
-    expect(result.lines[0].type).toBe('error');
-    expect(result.lines[0].text).toContain('missing file operand');
+    // The real tail waits for the keyboard, without an error.
+    expect(result.lines[0].type).toBe('info');
+    expect(result.lines[0].text).toContain('tail attend du texte');
   });
 
   it('returns error for non-existent file', () => {
@@ -3105,7 +3109,7 @@ describe('PowerShell: $PROFILE, (Get-Content).Count, execution policy', () => {
   });
 
   it('$PROFILE means nothing in bash', () => {
-    expect(processCommand(s(), 'cat $PROFILE', 'linux').lines[0].type).toBe('error');
+    expect(processCommand(s(), 'cat $PROFILE', 'linux').lines[0].text).toContain('cat attend du texte');
   });
 
   it('(Get-Content file).Count counts the lines', () => {

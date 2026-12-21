@@ -120,6 +120,12 @@ export interface TerminalState {
   user: string;
   hostname: string;
   envVars: Record<string, string>;
+  /** Variables set without `export` (`X=5`, PowerShell's `$x = 5`): this shell sees them, not the programs it starts. */
+  shellVars?: Record<string, string>;
+  /** Exit status of the last command, what `$?` shows (absent = 0). */
+  lastStatus?: number;
+  /** `alias ll='ls -la'`: the short names this shell knows. */
+  aliases?: Record<string, string>;
   git?: GitState;
   /** Running processes, once one was stopped (absent = the default table of `commands/processes.ts`). */
   processes?: import('./processes').SimProcess[];
@@ -145,6 +151,8 @@ export interface CommandOutput {
    * screen (PowerShell 7: the file is created empty, the text is shown).
    */
   toHost?: boolean;
+  /** The output does not end with a newline (`echo -n`, `printf "hi"`): the next command of the pipe must not see one. */
+  openEnded?: boolean;
 }
 
 /**
