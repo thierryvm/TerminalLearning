@@ -5,7 +5,7 @@
 
 ---
 
-## 💬 21 December 2026 — The AI tutor reads the lesson with you
+## 💬 22 December 2026 — The AI tutor reads the lesson with you
 
 *AI tutor · design · Claude 5.6 · Gemini 3.8*
 
@@ -14,6 +14,18 @@
 **The decision:** the panel sits next to the lesson, with no blur; on a wide screen, the page makes room for it. The tutor reads the theory and the statement, in the chosen system and language, and never gives the command that solves the exercise nor the solution of an exam. It offers ready-made questions, hands back the text of a question left without an answer and can be stopped in the middle of a sentence.
 
 **The impact:** the 82 lessons are known to the tutor, in two languages and three systems. Claude Sonnet 5.6 becomes the default model, and Claude Haiku 5.5 arrives, about 20 times cheaper. The student is asked to agree again, because the text of the lesson now travels with the question.
+
+---
+
+## 🎯 22 December 2026 — Search, don't copy
+
+*Exercises · Navigation, Files, Reading, Variables · first batch out of four*
+
+**The challenge:** 80 exercises out of 82 wrote the command in their instructions, for at least one system. Copying and pasting it was enough to pass, without learning anything.
+
+**The decision:** the instructions now say the result to reach, never the command. The theory shows everything you need, with another example. The hint gives a lead, and the terminal repeats it after 2 failed tries. After 3 tries, the answer unlocks: nobody stays stuck. Another correct way is accepted too, for example `cd documents` then `cp notes.txt notes-copy.txt`. And if the student has strayed into another folder, the terminal tells them how to get back.
+
+**The impact:** the 25 lessons of these four modules are ready, in French and English, on Linux, macOS and Windows. A test now refuses instructions or a hint that give the command, and a command that the theory has not shown. The other modules follow, batch by batch.
 
 ---
 

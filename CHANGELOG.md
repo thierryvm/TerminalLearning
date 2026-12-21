@@ -5,7 +5,7 @@
 
 ---
 
-## 💬 21 décembre 2026 — Le tuteur IA lit la leçon avec toi
+## 💬 22 décembre 2026 — Le tuteur IA lit la leçon avec toi
 
 *Tuteur IA · design · Claude 5.6 · Gemini 3.8*
 
@@ -14,6 +14,18 @@
 **La décision :** le panneau se place à côté de la leçon, sans flou ; sur grand écran, la page lui fait de la place. Le tuteur lit la théorie et l'énoncé, dans le système et la langue choisis, et ne donne jamais la commande qui résout l'exercice ni la solution d'une épreuve. Il propose des questions toutes prêtes, rend le texte d'une question restée sans réponse et peut être arrêté en pleine phrase.
 
 **L'impact :** les 82 leçons sont connues du tuteur, dans deux langues et trois systèmes. Claude Sonnet 5.6 devient le modèle par défaut, et Claude Haiku 5.5 arrive, environ 20 fois moins cher. L'accord de l'élève est redemandé, car le texte de la leçon part désormais avec la question.
+
+---
+
+## 🎯 22 décembre 2026 — Chercher, pas recopier
+
+*Exercices · Navigation, Fichiers, Lecture, Variables · premier lot sur quatre*
+
+**Le défi :** 80 exercices sur 82 écrivaient la commande dans leur consigne, pour au moins un système. Il suffisait de la copier et de la coller pour réussir, sans rien apprendre.
+
+**La décision :** la consigne dit maintenant le résultat à atteindre, jamais la commande. La théorie montre tout ce qu'il faut, avec un autre exemple. L'indice donne une piste, et le terminal le rappelle après 2 essais ratés. Après 3 essais, la réponse se débloque : personne ne reste coincé. Un autre chemin juste est accepté aussi, par exemple `cd documents` puis `cp notes.txt notes-copy.txt`. Et si l'élève s'est égaré dans un autre dossier, le terminal lui dit comment revenir.
+
+**L'impact :** les 25 leçons de ces quatre modules sont prêtes, en français et en anglais, sur Linux, macOS et Windows. Un test refuse désormais une consigne ou un indice qui donne la commande, et une commande que la théorie n'a pas montrée. Les autres modules suivent, lot par lot.
 
 ---
 

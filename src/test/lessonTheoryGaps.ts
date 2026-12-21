@@ -66,9 +66,6 @@ export const KNOWN_THEORY_GAPS = new Set<string>([
   "redirection/tee b1 [linux] ls -la | tee liste.txt",
   "redirection/tee b1 [macos] ls -la | tee liste.txt",
   "redirection/tee b1 [windows] Get-ChildItem | Tee-Object -FilePath liste.txt",
-  // variables/scripts
-  "variables/scripts b2 [linux] ./mon-script.sh",
-  "variables/scripts b2 [macos] ./mon-script.sh",
   // reseau/curl
   "reseau/curl b1 [linux] curl -X POST https://api.example.com/data \\",
   "reseau/curl b1 [macos] curl -X POST https://api.example.com/data \\",
@@ -117,4 +114,4 @@ export const KNOWN_THEORY_GAPS = new Set<string>([
 ]);
 
 /** Lessons whose code blocks show bash to a Windows learner (no Windows variant). */
-export const BASH_SHOWN_ON_WINDOWS_MAX = 25;
+export const BASH_SHOWN_ON_WINDOWS_MAX = 20;

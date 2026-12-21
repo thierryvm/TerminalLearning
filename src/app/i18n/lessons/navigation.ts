@@ -64,32 +64,39 @@ export const NAVIGATION_EN: ModuleBody = {
         {
           content:
             'The `pwd` command (Print Working Directory) displays the absolute path of the directory you are in. It is your compass in the terminal.',
+          contentByEnv: {
+            windows: 'The `pwd` command (Print Working Directory) displays the absolute path of the directory you are in. It is your compass in the terminal. In PowerShell, its real name is `Get-Location`; `pwd` and `gl` are shortcuts for it.',
+          },
         },
         {
           content:
             'In a Unix/Linux system, files are organised as a tree. Each directory can contain files and other subdirectories.',
+          contentByEnv: {
+            windows: 'In Windows, files are organised as a tree. Each directory can contain files and other subdirectories.',
+          },
         },
         {
           content: '$ pwd\n/home/user',
+          contentByEnv: {
+            windows: 'PS> cd projets\nPS> Get-Location\nC:\\Users\\user\\projets',
+          },
           label: 'Example',
         },
         {
           content:
             'The path always starts with `/` (the root of the system), followed by the nested directories separated by slashes. `/home/user` means: root → home → user.',
+          contentByEnv: {
+            windows: 'The path starts with the letter of the drive, followed by the nested directories separated by backslashes. `C:\\Users\\user` means: drive C: → Users → user.',
+          },
         },
         {
           content: 'Use `pwd` whenever you are lost. It is your one sure point of reference!',
         },
       ],
       exercise: {
-        instruction: 'Type the `pwd` command to display your current directory.',
-        instructionByEnv: {
-          windows: 'Type `Get-Location` (or its alias `gl`) to display your current directory.',
-        },
-        hint: 'Just enter "pwd" and press Enter',
-        hintByEnv: {
-          windows: 'Type "Get-Location" or its alias "gl"',
-        },
+        instruction: 'You have just opened a terminal. Where are you? Make it display the path of your current directory.',
+        hint: 'Three letters: the initials of Print Working Directory.',
+        hintByEnv: { windows: 'PowerShell names its commands with a verb and a noun: here, Get and Location, joined by a hyphen.' },
         successMessage: 'Perfect! You now know how to display your current directory.',
       },
     },
@@ -128,14 +135,9 @@ export const NAVIGATION_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction: 'List the files in the current directory with `ls`.',
-        instructionByEnv: {
-          windows: 'List the files with `Get-ChildItem` (or its alias `dir`).',
-        },
-        hint: 'Type "ls" and press Enter',
-        hintByEnv: {
-          windows: 'Type "Get-ChildItem" or its alias "dir"',
-        },
+        instruction: 'What is in here? List the contents of the current directory.',
+        hint: 'The command of the lesson, on its own: without a path, it looks where you are.',
+        hintByEnv: { windows: 'The verb Get, a hyphen, then ChildItem. Its shortcuts work too.' },
         successMessage: 'Excellent! You can now see the contents of your directory.',
       },
     },
@@ -192,14 +194,10 @@ export const NAVIGATION_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction: 'Use `ls -la` to see all the files with their details.',
-        instructionByEnv: {
-          windows: 'Use `Get-ChildItem -Force` to display the hidden files as well.',
-        },
-        hint: 'Type "ls -la" to combine the two options',
-        hintByEnv: {
-          windows: 'Type "Get-ChildItem -Force" or its alias "dir -Force"',
-        },
+        instruction: 'In a single command, display everything in the current directory: the details of each file, and the hidden files.',
+        instructionByEnv: { windows: 'Display the contents of the current directory, hidden items included.' },
+        hint: 'One option gives the long format, another shows the hidden files. A single hyphen is enough for both letters.',
+        hintByEnv: { windows: 'Add a parameter to the command that lists: the one that forces it to show everything.' },
         successMessage: 'Well done! You have now mastered the advanced listing options.',
       },
     },
@@ -252,15 +250,9 @@ export const NAVIGATION_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction: 'Display the manual for `ls` to explore all its options: type `man ls`.',
-        instructionByEnv: {
-          windows:
-            'In PowerShell, the equivalent of the manual is `Get-Help`. Display the help for the command that lists a folder: type `Get-Help Get-ChildItem`.',
-        },
-        hint: 'Type "man ls" — `man` (manual) followed by the name of the command.',
-        hintByEnv: {
-          windows: 'Type "Get-Help Get-ChildItem" (or "Get-Help ls": ls is a shortcut for Get-ChildItem).',
-        },
+        instruction: 'Open the manual of the command that lists a directory, and spot an option you do not know.',
+        hint: '`man`, then the name of the command whose manual you want.',
+        hintByEnv: { windows: '`Get-Help`, then the name of the command you want help with.' },
         successMessage:
           'Perfect! You now know how to read and explore any command: name, options (short or long), arguments.',
       },
@@ -271,21 +263,36 @@ export const NAVIGATION_EN: ModuleBody = {
         {
           content:
             'The `cd` command (Change Directory) changes the current directory. It is how you move around the directory tree of the system.',
+          contentByEnv: {
+            windows: 'The `cd` command (Change Directory) lets you change the current directory. It is how you move around the system tree. In PowerShell, `cd` is a shortcut for `Set-Location`.',
+          },
         },
         {
-          content: '$ cd documents\n$ pwd\n/home/user/documents',
+          content: '$ cd downloads\n$ pwd\n/home/user/downloads',
+          contentByEnv: {
+            windows: 'PS> cd downloads\nPS> Get-Location\nC:\\Users\\user\\downloads',
+          },
           label: 'Relative path',
         },
         {
           content: '$ cd /home/user/projets\n$ pwd\n/home/user/projets',
+          contentByEnv: {
+            windows: 'PS> cd C:\\Users\\user\\projets\nPS> Get-Location\nC:\\Users\\user\\projets',
+          },
           label: 'Absolute path',
         },
         {
           content:
             'Relative path: relative to your current position. Absolute path: starts with `/`, from the root of the system.',
+          contentByEnv: {
+            windows: 'Relative path: relative to your current position. Absolute path: starts with the letter of the drive, such as `C:\\`.',
+          },
         },
         {
           content: '$ cd ..\n$ pwd\n/home\n\n$ cd ~\n$ pwd\n/home/user\n\n# cd - prints the folder it takes you back to\n$ cd -\n/home\n$ pwd\n/home',
+          contentByEnv: {
+            windows: 'PS> cd ..\nPS> Get-Location\nC:\\Users\n\nPS> cd ~\nPS> Get-Location\nC:\\Users\\user\n\n# cd - goes back to the previous directory, without printing anything\nPS> cd -\nPS> Get-Location\nC:\\Users',
+          },
           label: 'Useful shortcuts',
         },
         {
@@ -294,14 +301,8 @@ export const NAVIGATION_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction: 'Go into the `documents` directory with `cd documents`.',
-        instructionByEnv: {
-          windows: 'Go into the `documents` directory with `Set-Location documents` (or `cd documents`).',
-        },
-        hint: 'Type "cd documents" to enter this directory',
-        hintByEnv: {
-          windows: 'Type "Set-Location documents" or simply "cd documents"',
-        },
+        instruction: 'Go into the `documents` directory.',
+        hint: 'The command of the lesson, a space, then the name of the directory to go to. No need for the full path: it is right here.',
         successMessage: 'Perfect! You now know how to move around the file system.',
       },
     },

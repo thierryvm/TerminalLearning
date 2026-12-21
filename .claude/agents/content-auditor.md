@@ -26,7 +26,7 @@ Si tu ne peux pas exécuter la source déterministe, écris **« compte non vér
 - `src/app/data/curriculum.ts` — modules, leçons, exercices (`Exercise.setup` = état de départ)
 - Moteur : `src/app/data/terminalEngine.ts` **+** `src/app/data/commands/*.ts` (git, windows, network, env, ai, shellSyntax, shellVars)
 - `src/app/data/lessonSetup.ts`, `src/app/data/validators.ts` (`exerciseAccepts()` : sous Windows, `\` accepté comme `/`)
-- Cliquets THI-353 : `src/test/lessonFidelity.test.ts`, `src/test/lessonSolutions.ts`, `src/test/lessonTheory.test.ts`, `src/test/lessonTheoryGaps.ts`
+- Cliquets THI-353 : `src/test/lessonFidelity.test.ts`, `src/app/data/lessonSolutions.ts`, `src/test/lessonTheory.test.ts`, `src/test/lessonTheoryGaps.ts`
 - `src/app/data/commandCatalogue.ts` — **source canonique unique** de `/app/reference` ; `src/app/components/CommandReference.tsx` en dérive (verrouillé par `src/test/commandReferenceSource.test.ts`)
 - `CHANGELOG.md`, `STORY.md`, `src/app/routes.ts`, `src/app/components/MarkdownPage.tsx` (`MARKDOWN_ROUTE_MAP`)
 

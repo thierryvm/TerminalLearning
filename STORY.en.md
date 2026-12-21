@@ -782,6 +782,14 @@ Thierry asked for an honest audit: does the Ethical hacking path really prepare 
 
 The Offensive security module starts there, in three lessons, with one rule: every flaw found is fixed too. The audits did their job. The simulator let `mv` take a file out of a protected folder without `sudo`, and a failed command could pass a step. Both are fixed: a simulator that teaches security cannot be a sieve.
 
+### "I copy, I paste, well done" (22 December 2026)
+
+Thierry replayed the lesson on scripts and made fun of his own platform: the instructions gave the command, he copied it, and the site congratulated him. Yet the mission of the Files module had already shown another way. It had stayed the exception.
+
+We counted before fixing: 80 exercises out of 82 gave their answer. The new rule fits in one sentence: the theory teaches the move, the instructions ask for a result, and the student makes the link. Anyone stuck gets a lead, then the answer after three tries.
+
+Asking for a result has a price. You must accept every honest way, and not only the one you had in mind. So the exercise looks at what the command produced, and no longer only at what was typed.
+
 ---
 
 ## Open epilogue
@@ -797,4 +805,4 @@ This journal will keep being written as long as the project keeps being built. T
 ---
 
 *Terminal Learning is an open source project, built by volunteers in Belgium.*
-*Last updated: 14 December 2026.*
+*Last updated: 22 December 2026.*
