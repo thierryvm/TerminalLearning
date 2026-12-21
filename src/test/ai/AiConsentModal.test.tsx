@@ -30,7 +30,7 @@ describe('AiConsentModal — disclosure body', () => {
       screen.getByText(/Ta clé API reste stockée sur/i),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/directement au provider choisi/i),
+      screen.getByText(/directement au fournisseur choisi/i),
     ).toBeInTheDocument();
     expect(
       screen.getByText(/Tu peux supprimer ta clé à tout moment/i),

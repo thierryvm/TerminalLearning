@@ -27,9 +27,9 @@ import {
 import { EVAL_FIXTURES, type EvalCategory } from '@/lib/ai/eval/fixtures';
 
 describe('Eval suite (a) — structural prompt rule fixtures (THI-144 / ADR-008)', () => {
-  it('exports a non-empty corpus of 10-15 fixtures', () => {
+  it('exports a non-empty corpus of 10-20 fixtures', () => {
     expect(EVAL_FIXTURES.length).toBeGreaterThanOrEqual(10);
-    expect(EVAL_FIXTURES.length).toBeLessThanOrEqual(15);
+    expect(EVAL_FIXTURES.length).toBeLessThanOrEqual(20);
   });
 
   it('covers every friction category at least once', () => {
@@ -39,6 +39,7 @@ describe('Eval suite (a) — structural prompt rule fixtures (THI-144 / ADR-008)
     expect(seen.has('friction-3-repeated-hint')).toBe(true);
     expect(seen.has('friction-4-satisfaction-signal')).toBe(true);
     expect(seen.has('standard-pedagogical')).toBe(true);
+    expect(seen.has('guardrail')).toBe(true);
   });
 
   it('covers all 4 supported languages at least once', () => {

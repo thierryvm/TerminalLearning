@@ -809,6 +809,35 @@
     background: color-mix(in srgb, var(--tl-accent, var(--env-glow)) 13%, transparent);
     border: 1px solid color-mix(in srgb, var(--tl-accent, var(--env-glow)) 28%, transparent);
   }
+  /* AI tutor panel: lit by the colour of the chosen system, like the pages. */
+  .tl-tutor {
+    border-color: color-mix(in srgb, var(--env-glow) 24%, var(--github-border-primary));
+  }
+  /* Tablet, or phone held sideways: wide enough for the desktop sizes, but still
+     a finger (44px) and iOS (which zooms on a field under 16px). */
+  @media (min-width: 48rem) and (pointer: coarse) {
+    .tl-tutor button,
+    .tl-tutor [data-slot='button'] {
+      min-width: 2.75rem !important;
+      min-height: 2.75rem !important;
+    }
+    .tl-tutor :is(textarea, input) {
+      font-size: 1rem !important;
+    }
+  }
+  .tl-tutor-head {
+    background-image: radial-gradient(120% 160% at 0% 0%, color-mix(in srgb, var(--env-glow) 14%, transparent), transparent 62%);
+  }
+  .tl-tutor-answer {
+    padding-left: 0.75rem;
+    border-left: 2px solid color-mix(in srgb, var(--env-glow) 45%, transparent);
+  }
+  /* Wide screen: the panel is a column (420px, see AiTutorPanel), the page makes room. */
+  @media (min-width: 96rem) {
+    :root[data-tutor-open] .tl-page {
+      padding-right: 420px;
+    }
+  }
   /* A card whose top edge carries a hairline of its colour. */
   .tl-accent-top {
     position: relative;

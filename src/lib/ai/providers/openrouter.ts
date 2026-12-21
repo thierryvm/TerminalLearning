@@ -24,10 +24,9 @@ export const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
 /**
  * Default OpenRouter model when no learner choice is stored and the
  * `VITE_AI_TUTOR_OPENROUTER_MODEL` env override is unset or not one of the
- * offered models (`modelChoices.ts`). Moved to Claude Sonnet 5.5 on
- * 9 November 2026 (decision @thierry); id checked on
- * GET https://openrouter.ai/api/v1/models the same day ($2 / $10 per million
- * tokens). Previously Sonnet 4.6 (THI-260, 2026-05-24).
+ * offered models (`modelChoices.ts`). Moved to Claude Sonnet 5.6 on
+ * 21 December 2026 (same price as 5.5: $2 / $10 per million tokens; id checked
+ * on its openrouter.ai page). Previously Sonnet 5.5 (9 November 2026).
  *
  * Previous default `meta-llama/llama-3.3-70b-instruct:free` is legacy 2024,
  * hallucinatoire FR (cf. `feedback_llm_hallucinations_inter_phrase.md`), rate-
@@ -35,7 +34,7 @@ export const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
  * Sonnet 4.6 (default prod, 7/8 PASS, $0.054/run, stable) as VERIFIED finding
  * H2-AI of `llm-security-auditor` 2026-05-24 audit.
  */
-export const OPENROUTER_DEFAULT_MODEL = 'anthropic/claude-sonnet-5.5';
+export const OPENROUTER_DEFAULT_MODEL = 'anthropic/claude-sonnet-5.6';
 
 /**
  * Output cap, same value as the Anthropic and Gemini providers. Without it a
@@ -45,26 +44,30 @@ export const OPENROUTER_DEFAULT_MODEL = 'anthropic/claude-sonnet-5.5';
 export const OPENROUTER_MAX_TOKENS = 1024;
 
 /**
- * Claude models that may think before answering: Opus 5.5 always thinks, and
- * Sonnet 5.5 thinks by default on the direct route (see `anthropic.ts`).
- * OpenRouter does not document a reliable way to switch it off for Claude, and
- * thinking counts toward `max_tokens`
- * (https://openrouter.ai/docs/guides/best-practices/reasoning-tokens), so 1024
- * could be spent before the answer starts. They get the same ceiling as the
- * direct Anthropic route (`ANTHROPIC_THINKING_MAX_TOKENS`). A ceiling, not a
- * spend.
+ * Claude models that think before answering (see `anthropic.ts`). Thinking
+ * counts toward `max_tokens`
+ * (https://openrouter.ai/docs/guides/best-practices/reasoning-tokens), so they
+ * get the same ceiling as the direct Anthropic route. `reasoning.effort: low`
+ * keeps the learner's bill small, and `exclude` keeps the thinking out of the
+ * stream: only the answer is shown.
  */
 const THINKING_MODELS: ReadonlySet<string> = new Set([
-  'anthropic/claude-sonnet-5.5',
-  'anthropic/claude-opus-5.5',
+  'anthropic/claude-sonnet-5.6',
+  'anthropic/claude-haiku-5.5',
+  'anthropic/claude-opus-5.6',
 ]);
 
-export function openRouterOutputOptions(model: string): { max_tokens: number } {
-  return {
-    max_tokens: THINKING_MODELS.has(model)
-      ? ANTHROPIC_THINKING_MAX_TOKENS
-      : OPENROUTER_MAX_TOKENS,
-  };
+export function openRouterOutputOptions(model: string): {
+  max_tokens: number;
+  reasoning?: { effort: 'low'; exclude: true };
+} {
+  if (THINKING_MODELS.has(model)) {
+    return {
+      max_tokens: ANTHROPIC_THINKING_MAX_TOKENS,
+      reasoning: { effort: 'low', exclude: true },
+    };
+  }
+  return { max_tokens: OPENROUTER_MAX_TOKENS };
 }
 
 const APP_TITLE = 'Terminal Learning Tutor';

@@ -11,7 +11,10 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import { buildPlatformContext } from '@/app/data/platformContext';
+import { buildPlatformContext, NOT_SIMULATED_COMMANDS } from '@/app/data/platformContext';
+import { createInitialState, processCommand } from '@/app/data/terminalEngine';
+import { UNIX_ONLY } from '@/app/data/unixOnly';
+import { lessonTitle } from '@/app/i18n/curriculum';
 import { curriculum, getTotalLessons } from '@/app/data/curriculum';
 import { CAREER_PATHS } from '@/app/data/careerPaths';
 
@@ -125,5 +128,35 @@ describe('buildPlatformContext — career paths', () => {
       expect(pathLines[i]).toBe(`  - ${path.title}: modules ${numbers.join(', ')}`);
     });
     expect(out).toContain('page /parcours');
+  });
+});
+
+describe('buildPlatformContext — lessons and simulator facts', () => {
+  it('names every lesson, in the language of the page', () => {
+    for (const locale of ['fr', 'en'] as const) {
+      const out = buildPlatformContext(locale);
+      for (const mod of curriculum) {
+        for (const lesson of mod.lessons) expect(out).toContain(lessonTitle(mod.id, lesson, locale));
+      }
+    }
+  });
+
+  it('says what the simulator does not do, and the engine agrees', () => {
+    const out = buildPlatformContext();
+    for (const cmd of NOT_SIMULATED_COMMANDS) {
+      expect(out).toContain(cmd);
+      const { lines } = processCommand(createInitialState(), cmd, 'linux');
+      expect(lines.map((l) => l.text).join('\n'), cmd).toMatch(/introuvable|not found|simul/i);
+    }
+    for (const [unix, powershell] of UNIX_ONLY) {
+      expect(out).toContain(`${unix} (instead: ${powershell})`);
+      const { lines } = processCommand(createInitialState(), unix, 'windows');
+      expect(lines.map((l) => l.text).join('\n'), unix).toContain(powershell);
+    }
+  });
+
+  it('stays small: it travels with every question, on the key of the learner', () => {
+    expect(buildPlatformContext('fr').length).toBeLessThan(9000);
+    expect(buildPlatformContext('en').length).toBeLessThan(9000);
   });
 });

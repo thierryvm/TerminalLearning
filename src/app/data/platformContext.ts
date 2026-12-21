@@ -29,14 +29,33 @@ import { escapeDelimiters } from '@/lib/ai/sanitizer';
 
 import { CAREER_PATHS } from './careerPaths';
 import { curriculum, getTotalLessons } from './curriculum';
+import { lessonTitle, moduleTitle } from '../i18n/curriculum';
+import type { Locale } from '../i18n/locale';
+import { UNIX_ONLY } from './unixOnly';
 
 const SUPPORTED_ENVS = ['linux', 'macos', 'windows'] as const;
 
 /**
- * Build the `<platform_context>` payload string. Pure: same curriculum →
- * same output, byte-for-byte.
+ * What the simulated terminal does and does not do. Replayed against the
+ * engine in platformContext.test.ts, so this cannot drift from it.
  */
-export function buildPlatformContext(): string {
+export const NOT_SIMULATED_COMMANDS = ['less', 'tar', 'awk', 'vim', 'nano', 'jq', 'docker', 'journalctl'] as const;
+
+const FACTS: readonly string[] = [
+  'How it works:',
+  '  * Modules open in order: each one asks for its prerequisites. "Tout débloquer" (English: "Unlock everything") on the /app page opens them all.',
+  '  * Free, no account needed; an account only saves the work across devices.',
+  '  * Other pages: /app/reference (command reference), /parcours (career paths, each ending with an exam), /et-apres (what to do next, real labs), /app/settings (AI tutor key and model).',
+  'Simulated terminal (runs in the page, never touches the real computer):',
+  `  * Not simulated: loops, conditions and functions in scripts, ${NOT_SIMULATED_COMMANDS.join(', ')}. They exist on a real machine.`,
+  `  * Windows is PowerShell. Absent there, as on a real one: ${[...UNIX_ONLY].map(([unix, powershell]) => `${unix} (instead: ${powershell})`).join('; ')}.`,
+];
+
+/**
+ * Build the `<platform_context>` payload string. Pure: same curriculum and
+ * locale → same output, byte-for-byte.
+ */
+export function buildPlatformContext(locale: Locale = 'fr'): string {
   const moduleLines = curriculum
     .map((m, idx) => {
       const level = m.level ?? 1;
@@ -44,8 +63,9 @@ export function buildPlatformContext(): string {
       const lessonsLabel = count === 1 ? 'lesson' : 'lessons';
       // Defense-in-depth: escape any structural delimiter that might appear in
       // a future user-controlled module title (cf. file-level comment).
-      const safeTitle = escapeDelimiters(m.title);
-      return `  ${idx + 1}. ${safeTitle} (Level ${level}, ${count} ${lessonsLabel})`;
+      const safeTitle = escapeDelimiters(moduleTitle(m, locale));
+      const lessons = m.lessons.map((l) => escapeDelimiters(lessonTitle(m.id, l, locale))).join(' | ');
+      return `  ${idx + 1}. ${safeTitle} (Level ${level}, ${count} ${lessonsLabel}): ${lessons}`;
     })
     .join('\n');
 
@@ -70,5 +90,6 @@ export function buildPlatformContext(): string {
     moduleLines,
     'Career paths (page /parcours, same modules in a useful order for each job):',
     pathLines,
+    ...FACTS,
   ].join('\n');
 }

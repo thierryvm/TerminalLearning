@@ -5,6 +5,18 @@
 
 ---
 
+## 💬 21 December 2026 — The AI tutor reads the lesson with you
+
+*AI tutor · design · Claude 5.6 · Gemini 3.8*
+
+**The challenge:** opening the tutor blurred the whole page, so you asked a question about a lesson you could no longer see. It only knew the title of that lesson, refused to talk about the Offensive security module and could give the command of the exercise to anyone who insisted.
+
+**The decision:** the panel sits next to the lesson, with no blur; on a wide screen, the page makes room for it. The tutor reads the theory and the statement, in the chosen system and language, and never gives the command that solves the exercise nor the solution of an exam. It offers ready-made questions, hands back the text of a question left without an answer and can be stopped in the middle of a sentence.
+
+**The impact:** the 82 lessons are known to the tutor, in two languages and three systems. Claude Sonnet 5.6 becomes the default model, and Claude Haiku 5.5 arrives, about 20 times cheaper. The student is asked to agree again, because the text of the lesson now travels with the question.
+
+---
+
 ## 🧭 21 December 2026 — Every job says what it asks for
 
 *Career paths · 8 competency frameworks out of 8*

@@ -21,7 +21,7 @@ import { exerciseSteps, progressExercise, stepHint, stepInstruction } from '../d
 import { TerminalEmulator, type CommandDetail } from './TerminalEmulator';
 import { Button } from './ui/button';
 import { AiTutorPanel, isAiTutorEnabled } from './ai/AiTutorPanel';
-import { useUserRole } from '@/lib/hooks/useUserRole';
+import { buildLessonContent } from '../data/lessonContext';
 import { CareerPathLessonNote } from './paths/CareerPathLessonNote';
 import { BlockRenderer } from './lesson/LessonBlocks';
 import { requestVerifiedPass } from '@/lib/verify/requestVerifiedPass';
@@ -624,8 +624,6 @@ export function LessonPage() {
   const navigate = useNavigate();
   const { isModuleUnlocked } = useProgress();
   const { selectedEnv } = useEnvironment();
-  // THI-275 Stage B2 — RBAC role forwarded to AiTutorPanel for per-role prompt
-  const { role } = useUserRole();
 
   const locale = useLocale();
   const t = APP_COPY[locale].lesson;
@@ -682,7 +680,8 @@ export function LessonPage() {
       />
       <AiTutorPanel
         lang={locale}
-        role={role}
+        // No role on purpose: in a lesson everyone, teachers included, gets the
+        // tutor of the lesson (staff prompts do not know the lesson).
         // Raise the FAB above the lesson nav footer; on touch it then sits at the
         // end of the terminal key bar, which keeps that end free (reserveKeyBarEnd).
         liftAboveMobileBar
@@ -693,6 +692,8 @@ export function LessonPage() {
           // Lesson titles are the closest to a "goal" the curriculum exposes
           // today. If a richer `objective` field is added later, swap here.
           goal: lesson.title,
+          content: buildLessonContent(lesson, selectedEnv),
+          hasExercise: lesson.exercise !== undefined,
         }}
       />
     </>

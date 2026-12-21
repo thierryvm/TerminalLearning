@@ -7,7 +7,7 @@ import { useLocale } from '../../i18n/locale';
 import { AI_TUTOR_GUIDE_URL, AI_TUTOR_INTRO_COPY } from '../../i18n/aiTutorIntro';
 import { Button } from '../ui/button';
 
-const LINK = 'text-[var(--github-accent)] underline hover:text-[var(--github-accent-hover)]';
+const LINK = 'text-emerald-400 underline hover:text-emerald-300';
 
 /** "Optional" note, with a way out for whoever does not want it now. */
 export function AiTutorOptionalNote({ onDismiss }: { onDismiss?: () => void }) {
@@ -21,7 +21,7 @@ export function AiTutorOptionalNote({ onDismiss }: { onDismiss?: () => void }) {
         {copy.optionalBody}
       </p>
       {onDismiss && (
-        <Button type="button" variant="outline" size="sm" onClick={onDismiss} className="mt-2 min-h-9 text-xs">
+        <Button type="button" variant="ghost-gh-neutral" size="sm" onClick={onDismiss} className="mt-2 min-h-11 md:min-h-9 text-xs">
           {copy.notNow}
         </Button>
       )}

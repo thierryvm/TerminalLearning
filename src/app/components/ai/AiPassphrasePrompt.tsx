@@ -23,6 +23,7 @@ import { useId, useState, type FormEvent } from 'react';
 import { validatePassphrase } from '@/lib/ai/passphrase';
 import { AI_TUTOR_COPY, localizePassphraseError } from '@/app/i18n/aiTutor';
 import { useLocale } from '@/app/i18n/locale';
+import { Button } from '../ui/button';
 
 interface Props {
   /** Called when the user submits a non-empty passphrase. */
@@ -83,7 +84,7 @@ export function AiPassphrasePrompt({ onSubmit }: Props) {
           }}
           aria-invalid={error !== null}
           aria-describedby={error ? `${inputId}-error` : undefined}
-          className="rounded border border-[var(--github-border-primary)] bg-[var(--github-bg-primary)] px-3 py-2 text-sm text-[var(--github-text-primary)] outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+          className="rounded border border-[var(--github-border-primary)] bg-[var(--github-bg-primary)] px-3 py-2 text-base md:text-sm text-[var(--github-text-primary)] outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
           autoFocus
         />
         {error && (
@@ -95,17 +96,18 @@ export function AiPassphrasePrompt({ onSubmit }: Props) {
             {error}
           </p>
         )}
-        <button
+        <Button
           type="submit"
           // THI-271 — disabled state mirrors `handleSubmit` validation
           // (raw length, no trim). A passphrase of `"    "` is valid here
           // only if `AiKeySetup` accepted it on save: AiKeySetup uses raw
           // `passphrase.length` against MIN_PASSPHRASE, so both sides agree.
           disabled={passphrase.length === 0}
-          className="mt-1 rounded bg-[var(--github-accent)] px-3 py-2 text-sm font-medium text-white transition hover:bg-[var(--github-accent-hover)] disabled:cursor-not-allowed disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+          variant="emerald-nav"
+          className="mt-1 min-h-11 self-start md:min-h-9"
         >
           {t.unlock}
-        </button>
+        </Button>
       </form>
 
       <p className="text-xs text-[var(--github-text-tertiary)]">
