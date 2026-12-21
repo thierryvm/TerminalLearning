@@ -3289,18 +3289,6 @@ function runSimple(state: TerminalState, trimmed: string, env: TerminalEnv): Com
     case 'tee-object':
       return { lines: cmdTee(args), newState };
 
-    case 'get-acl':
-    case 'icacls': {
-      if (args.length === 0) return { lines: [{ text: `Usage: ${cmd} fichier`, type: 'error' }], newState };
-      const target = args[0];
-      return { lines: [
-        { text: `${target}  NT AUTHORITY\\SYSTEM:(I)(F)`, type: 'output' },
-        { text: `      BUILTIN\\Administrators:(I)(F)`, type: 'output' },
-        { text: `      ${newState.user}:(I)(M)`, type: 'output' },
-        { text: `      BUILTIN\\Users:(I)(RX)`, type: 'output' },
-      ], newState };
-    }
-
     case 'takeown': {
       const fileArg = args.find((a) => !a.startsWith('/'));
       return { lines: [{ text: `SUCCESS: The file (or folder): "${fileArg ?? '.'}" now owned by "${newState.user}".`, type: 'success' }], newState };

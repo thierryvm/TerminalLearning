@@ -64,7 +64,7 @@ export const PERMISSIONS_EN: ModuleBody = {
           label: 'Octal notation (Linux/macOS)',
           contentByEnv: {
             windows:
-              'PS> icacls documents\\notes.txt\nnotes.txt BUILTIN\\Administrators:(I)(F)\n          NT AUTHORITY\\SYSTEM:(I)(F)\n          user:(I)(M)\n\nPS> Set-ExecutionPolicy RemoteSigned\n# Allows local scripts that are not signed',
+              'PS> icacls documents\\notes.txt\nnotes.txt BUILTIN\\Administrators:(I)(F)\n          NT AUTHORITY\\SYSTEM:(I)(F)\n          user:(I)(M)\n\nPS> Set-ExecutionPolicy -Scope CurrentUser RemoteSigned\n# Allows local scripts that are not signed',
           },
           labelByEnv: {
             windows: 'Display and change permissions (Windows)',
@@ -76,7 +76,7 @@ export const PERMISSIONS_EN: ModuleBody = {
           label: 'Symbolic notation (Linux/macOS)',
           contentByEnv: {
             windows:
-              'PS> icacls documents\\notes.txt /grant user:(R)\n# Grant read to a user\nPS> icacls documents\\notes.txt /deny Invitds:(W)\n# Deny write to guests\nPS> icacls documents\\notes.txt /reset\n# Reset to the inherited permissions',
+              'PS> icacls documents\\notes.txt /grant "user:(R)"\n# Grant read to a user\nPS> icacls documents\\notes.txt /deny "bob:(W)"\n# Deny write to the account bob\nPS> icacls documents\\notes.txt /reset\n# Reset to the inherited permissions',
           },
           labelByEnv: {
             windows: 'icacls — change the access rights',
@@ -102,11 +102,11 @@ export const PERMISSIONS_EN: ModuleBody = {
       exercise: {
         instruction: 'Make the script `projets/script.sh` executable with `chmod +x`.',
         instructionByEnv: {
-          windows: 'On Windows, set the execution policy with `Set-ExecutionPolicy RemoteSigned`.',
+          windows: 'On Windows, set the execution policy with `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.',
         },
         hint: 'Type "chmod +x projets/script.sh"',
         hintByEnv: {
-          windows: 'Type "Set-ExecutionPolicy RemoteSigned" (required to run PS1 scripts)',
+          windows: 'Type "Set-ExecutionPolicy -Scope CurrentUser RemoteSigned" (required to run PS1 scripts)',
         },
         successMessage: 'Great! You have mastered execute permissions.',
       },
@@ -139,7 +139,7 @@ export const PERMISSIONS_EN: ModuleBody = {
           label: 'Recursive chown',
           contentByEnv: {
             windows:
-              'PS> takeown /f C:\\projets /r /d y\n# /r: recursive, /d y: answer yes\nPS> icacls C:\\projets /grant user:(OI)(CI)F /t\n# (OI)(CI): inherit, F: Full Control, /t: recursive',
+              'PS> takeown /f projets /r /d y\n# /r: recursive, /d y: answer yes\nPS> icacls projets /grant "user:(OI)(CI)F" /t\n# (OI)(CI): inherit, F: Full Control, /t: recursive\n# The quotes are required: without them, PowerShell runs what is between the parentheses',
           },
           labelByEnv: {
             windows: 'Taking ownership recursively',
@@ -309,7 +309,7 @@ export const PERMISSIONS_EN: ModuleBody = {
           label: 'Setting and removing a special bit',
           contentByEnv: {
             windows:
-              '# Windows has no special bits: nothing to set or remove.\n# To fix a vulnerable service, an administrator removes the extra right,\n# then gives users back read and execute only:\n#   icacls outil.exe /remove:g Users     (removes the granted right)\n#   icacls outil.exe /grant Users:(RX)   (read and execute)',
+              '# Windows has no special bits: nothing to set or remove.\n# To fix a vulnerable service, an administrator removes the extra right,\n# then gives users back read and execute only:\n#   icacls outil.exe /remove:g Users       (removes the granted right)\n#   icacls outil.exe /grant "Users:(RX)"   (read and execute)',
           },
           labelByEnv: {
             windows: 'Fixing the rights of a program (Windows)',
@@ -412,7 +412,7 @@ export const PERMISSIONS_EN: ModuleBody = {
         },
         {
           content:
-            'Check your `.ssh/` files regularly: `ls -la ~/.ssh/` — the private key `id_rsa` must be set to `600`, the `.ssh` directory to `700`. GitHub and most servers will refuse connections if the permissions are too open.',
+            'Check your `.ssh/` files regularly: `ls -la ~/.ssh/` — the private key `id_rsa` must be set to `600`, the `.ssh` directory to `700`. If other accounts can read the key, it is your own `ssh` client that refuses to use it (`UNPROTECTED PRIVATE KEY FILE`).',
           contentByEnv: {
             windows:
               'On Windows, check that your private SSH key is accessible to your account only: right-click → Properties → Security → Advanced. Remove every access except your own.',

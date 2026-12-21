@@ -550,8 +550,19 @@ export function handleWindows(
     // ── permissions ───────────────────────────────────────────────────────────
     case 'get-acl':
     case 'icacls': {
+      if (env !== 'windows') return null;
       if (args.length === 0) return { lines: [{ text: `Usage: ${cmd} fichier`, type: 'error' }], newState };
-      const target = args[0];
+      const target = psPath(args) ?? args[0];
+      // An ACL belongs to something that exists: both tools refuse a wrong path.
+      if (deps.cmdLs(newState, [target]).some((l) => l.type === 'error' && /No such file/.test(l.text))) {
+        const lines: OutputLine[] = cmd === 'icacls'
+          ? [
+              { text: `${target}: The system cannot find the file specified.`, type: 'error' },
+              { text: 'Successfully processed 0 files; Failed processing 1 files', type: 'output' },
+            ]
+          : [{ text: `Get-Acl: Cannot find path '${deps.winPath(newState, target)}' because it does not exist.`, type: 'error' }];
+        return { lines, newState, status: 1 };
+      }
       return {
         lines: [
           { text: `${target}  NT AUTHORITY\\SYSTEM:(I)(F)`, type: 'output' },

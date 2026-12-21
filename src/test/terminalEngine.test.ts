@@ -1218,17 +1218,28 @@ describe('sudo — privilege elevation', () => {
 
 describe('get-acl / icacls — Windows ACL', () => {
   it('Get-Acl returns permissions table', () => {
-    const state = makeState();
-    const result = processCommand(state, 'Get-Acl documents/notes.txt', 'windows');
+    const state = makeStateWithFS();
+    const result = processCommand(state, 'Get-Acl test.txt', 'windows');
     expect(result.lines.length).toBeGreaterThan(0);
     const text = result.lines.map((l) => l.text).join('\n');
     expect(text).toContain('SYSTEM');
   });
 
   it('icacls returns permissions table', () => {
-    const state = makeState();
-    const result = processCommand(state, 'icacls documents/notes.txt', 'windows');
-    expect(result.lines.length).toBeGreaterThan(0);
+    const result = processCommand(makeStateWithFS(), 'icacls test.txt', 'windows');
+    expect(result.lines.map((l) => l.text).join('\n')).toContain('SYSTEM');
+  });
+
+  it('a missing file has no ACL to show', () => {
+    const acl = processCommand(makeStateWithFS(), 'Get-Acl nope.txt', 'windows').lines;
+    expect(acl).toEqual([{ text: "Get-Acl: Cannot find path 'C:\\Users\\user\\nope.txt' because it does not exist.", type: 'error' }]);
+    expect(processCommand(makeStateWithFS(), 'icacls nope.txt', 'windows').lines[0])
+      .toEqual({ text: 'nope.txt: The system cannot find the file specified.', type: 'error' });
+  });
+
+  it('exists on Windows only', () => {
+    expect(processCommand(makeStateWithFS(), 'icacls test.txt', 'linux').lines[0].type).toBe('error');
+    expect(processCommand(makeStateWithFS(), 'Get-Acl test.txt', 'macos').lines[0].type).toBe('error');
   });
 
   it('icacls without args returns error', () => {
