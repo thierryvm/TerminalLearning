@@ -8,14 +8,17 @@ import type { ReactNode } from 'react';
 
 type Row = { lesson_id: string; completed: boolean; archived_at: string | null };
 
-const account = vi.hoisted(() => ({ userId: null as string | null, rows: [] as unknown[], refuseRestart: false, readGate: null as Promise<void> | null }));
+const account = vi.hoisted(() => ({ userId: null as string | null, rows: [] as unknown[], refuseRestart: false, readGate: null as Promise<void> | null, writeGate: null as Promise<void> | null }));
 const rows = () => account.rows as Row[];
 
 // A tiny in-memory `progress` table with the calls ProgressContext makes.
 vi.mock('../lib/supabase', () => {
   type Result = { data: unknown; error: Error | null };
-  const request = (run: () => Result) => {
-    const promise = () => new Promise<Result>((resolve) => { setTimeout(() => resolve(run()), 0); });
+  const request = (run: () => Result, gate?: Promise<void> | null) => {
+    const promise = async () => {
+      await gate;
+      return new Promise<Result>((resolve) => { setTimeout(() => resolve(run()), 0); });
+    };
     const builder = {
       eq: () => builder,
       is: () => builder,
@@ -50,7 +53,7 @@ vi.mock('../lib/supabase', () => {
             else account.rows.push({ lesson_id, completed, archived_at });
           }
           return { data: null, error: null };
-        }),
+        }, account.writeGate),
       }),
       auth: {
         getSession: () => Promise.resolve({ data: { session: session() } }),
@@ -84,6 +87,7 @@ beforeEach(() => {
   account.rows = [];
   account.refuseRestart = false;
   account.readGate = null;
+  account.writeGate = null;
 });
 
 describe('restart as a guest', () => {
@@ -106,6 +110,19 @@ describe('restart as a guest', () => {
     check(first.result.current);
     first.unmount();
     check((await mount()).result.current);
+  });
+});
+
+describe('restart in another tab', () => {
+  it('is adopted here, so the next lesson does not bring the old ones back', async () => {
+    const view = await mount();
+    act(() => doNavigation(view.result.current));
+    const lessons = JSON.parse(localStorage.getItem('terminal-master-progress') ?? '{}').completedLessons;
+    localStorage.setItem('terminal-master-progress', JSON.stringify({ completedLessons: {}, archivedLessons: lessons }));
+    act(() => { window.dispatchEvent(new StorageEvent('storage', { key: 'terminal-master-progress' })); });
+    act(() => view.result.current.completeLesson('navigation', 'pwd'));
+    expect(view.result.current.totalCompleted).toBe(1);
+    expect(view.result.current.isModuleUnlocked(next.id)).toBe(true);
   });
 });
 
@@ -181,6 +198,64 @@ describe('restart when signed in', () => {
       await new Promise((r) => setTimeout(r, 20));
     });
     expect(view.result.current.totalCompleted).toBe(0);
+  });
+
+  it('a lesson done again while a sync reads the account stays done', async () => {
+    account.rows = rows().map((r) => ({ ...r, archived_at: '2026-12-21T00:00:00Z' }));
+    let open = () => {};
+    account.readGate = new Promise((resolve) => { open = resolve; });
+    const view = await mount();
+    await waitFor(() => expect(view.result.current.syncStatus).toBe('syncing'));
+    act(() => view.result.current.completeLesson('navigation', 'pwd'));
+    await synced(view);
+    await act(async () => {
+      open();
+      await new Promise((r) => setTimeout(r, 20));
+    });
+    expect(view.result.current.isLessonCompleted('navigation', 'pwd')).toBe(true);
+  });
+
+  it('is not undone by a lesson write that was already on its way', async () => {
+    account.rows = [];
+    const view = await mount();
+    await synced(view);
+    let open = () => {};
+    account.writeGate = new Promise((resolve) => { open = resolve; });
+    act(() => view.result.current.completeLesson('navigation', 'pwd'));
+    await act(async () => { await new Promise((r) => setTimeout(r, 20)); });
+    act(() => view.result.current.resetProgress());
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 20));
+      open();
+    });
+    await waitFor(() => expect(archived()).toBe(1));
+  });
+
+  it('a lesson waiting for the restart never lands in the next account', async () => {
+    const view = await mount();
+    await synced(view);
+    account.rows = [];
+    act(() => {
+      view.result.current.resetProgress();
+      view.result.current.completeLesson('navigation', 'pwd');
+      account.userId = 'user-2';
+    });
+    await act(async () => { await new Promise((r) => setTimeout(r, 40)); });
+    expect(rows()).toEqual([]);
+  });
+
+  it('what a guest restarted is not sent to the account signed in afterwards', async () => {
+    account.userId = null;
+    account.rows = [];
+    const guest = await mount();
+    act(() => guest.result.current.completeLesson('navigation', 'pwd'));
+    await act(async () => { await new Promise((r) => setTimeout(r, 20)); });
+    act(() => guest.result.current.resetProgress());
+    guest.unmount();
+    account.userId = 'user-2';
+    const view = await mount();
+    await synced(view);
+    expect(rows()).toEqual([]);
   });
 
   it('a guest restart does not restart the account signed in afterwards', async () => {

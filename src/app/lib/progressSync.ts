@@ -82,12 +82,13 @@ export function mergeProgress(state: ProgressState, remote: RemoteLessonPartial[
 }
 
 /**
- * Lesson IDs the account must be told about: done at least once here and
- * unknown there, or done again here since a restart.
+ * Lesson IDs the account must be told about: done here and unknown there, or
+ * done again here since a restart. Archived lessons are not sent: on a shared
+ * computer they may be a guest's, restarted, that nothing on screen reveals.
  */
 export function getDelta(state: ProgressState, remote: RemoteLessonPartial[]): string[] {
   const rows = new Map(remote.filter((r) => r.completed).map((r) => [r.lesson_id, r]));
-  return Object.entries(earnedLessons(state))
+  return Object.entries(state.completedLessons)
     .filter(([key, done]) => {
       if (!done) return false;
       const row = rows.get(key);

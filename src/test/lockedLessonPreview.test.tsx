@@ -15,6 +15,7 @@ let unlocked = (id: string) => id === 'navigation';
 vi.mock('../app/context/ProgressContext', () => ({
   useProgress: () => ({
     completeLesson: vi.fn(),
+    isLessonEarned: () => false,
     isLessonCompleted: () => false,
     isModuleUnlocked: (id: string) => unlocked(id),
     unlockTree: [

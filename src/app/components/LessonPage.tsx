@@ -248,6 +248,7 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
       // Translated before the inline markdown goes: a warning is recognised with its `code` marks.
       const messages = result.messages.map((l) => ({ ...l, text: stripInlineMarkdown(say(l.text)) }));
       if (!result.completed) return messages;
+      setStartedOver(false);
       if (!alreadyCompleted) completeLesson(moduleId, lessonId);
       const token = authSession?.access_token;
       if (token) {
@@ -539,7 +540,7 @@ function LockedLessonPreview({ mod, lesson, moduleId, lessonId }: {
   useLessonSEO(mod, lesson, moduleId, lessonId);
   const navigate = useNavigate();
   const { selectedEnv } = useEnvironment();
-  const { unlockTree, isModuleUnlocked, isLessonCompleted } = useProgress();
+  const { unlockTree, isModuleUnlocked, isLessonEarned } = useProgress();
   const locale = useLocale();
   const t = APP_COPY[locale].lesson;
   const to = useLocalizePath();
@@ -549,11 +550,12 @@ function LockedLessonPreview({ mod, lesson, moduleId, lessonId }: {
     return required ? moduleTitle(required, locale) : id;
   });
 
-  // Where the guided path resumes: the first lesson not done in an open module.
+  // Where the guided path resumes: the first lesson never done in an open
+  // module. After a restart, that is the one that still opens something.
   const resume = curriculum
     .filter((m) => isModuleUnlocked(m.id))
     .flatMap((m) => m.lessons.map((l) => ({ moduleId: m.id, lessonId: l.id })))
-    .find((t) => !isLessonCompleted(t.moduleId, t.lessonId));
+    .find((t) => !isLessonEarned(t.moduleId, t.lessonId));
 
   const lessonIndex = mod.lessons.findIndex((l) => l.id === lessonId);
   const prevLesson = getPrevLesson(moduleId, lessonId);
