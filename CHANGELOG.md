@@ -13,7 +13,7 @@
 
 **La décision :** le moteur apprend `history N`, `-c` et `-d` comme bash 5.2, et `history -N` comme zsh 5.9 ; une ligne qui commence par une espace, ou qui répète la précédente, n'entre plus dans l'historique ; `cat`, `grep -r`, `head`, `sort` et les autres lecteurs répondent `Permission denied` sans droit de lecture. La nouvelle leçon fait lire l'historique d'alice, laissé lisible par tous, puis le refermer avec `sudo chmod 600`. Sous Windows, elle fait lire puis supprimer le fichier de PSReadLine.
 
-**L'impact :** le module Variables passe à 7 leçons, le curriculum à 74, en français et en anglais. 18 nouveaux tests dont les attendus viennent du vrai shell ; 4 583 tests verts.
+**L'impact :** le module Variables passe à 7 leçons, le curriculum à 74, en français et en anglais. 18 nouveaux tests dont les attendus viennent du vrai shell ; 4 585 tests verts.
 
 ---
 
