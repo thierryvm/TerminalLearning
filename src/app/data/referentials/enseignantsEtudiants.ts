@@ -1,0 +1,88 @@
+import type { CareerReferential } from '../competencies';
+
+/** Enseignants et étudiants. Texte anglais : src/app/i18n/referentials.ts. */
+export const ENSEIGNANTS_ETUDIANTS: CareerReferential = {
+  pathSlug: 'enseignants-etudiants',
+  competencies: [
+    {
+      id: 'aborder-un-terminal',
+      level: 'operationnel',
+      statement: 'Expliquer les parties d’une commande et montrer comment trouver de l’aide sans quitter le terminal.',
+      lessons: ['navigation/orientation', 'navigation/command-anatomy'],
+      commands: ['man'],
+      objectives: [{ framework: 'lpi-010', id: '012.1' }, { framework: 'lpi-010', id: '012.2' }],
+    },
+    {
+      id: 'expliquer-l-arborescence',
+      level: 'operationnel',
+      statement: 'Décrire une arborescence, puis s’y déplacer avec un chemin absolu et un chemin relatif.',
+      lessons: ['navigation/pwd', 'navigation/ls', 'navigation/cd', 'fichiers/mkdir'],
+      commands: ['pwd', 'ls', 'cd'],
+      objectives: [{ framework: 'lpi-010', id: '012.3' }],
+    },
+    {
+      id: 'expliquer-les-droits',
+      level: 'operationnel',
+      statement: 'Lire les droits d’un fichier à voix haute : qui peut le lire, le modifier, l’exécuter.',
+      lessons: ['permissions/comprendre-permissions'],
+      commands: ['ls'],
+      objectives: [{ framework: 'lpi-101', id: '104.5' }],
+    },
+    {
+      id: 'expliquer-un-processus',
+      level: 'operationnel',
+      statement: 'Montrer ce qui tourne sur une machine et expliquer ce qu’est un processus.',
+      lessons: ['processus/ps'],
+      commands: ['ps'],
+      objectives: [{ framework: 'lpi-101', id: '103.5' }],
+    },
+    {
+      id: 'assembler-de-petites-commandes',
+      level: 'operationnel',
+      statement: 'Résoudre un problème en assemblant de petites commandes avec un pipe, et justifier chaque étape.',
+      lessons: ['lecture/cat', 'lecture/grep', 'redirection/pipes'],
+      commands: ['cat', 'grep', 'pipes'],
+      objectives: [{ framework: 'lpi-010', id: '013.2' }],
+    },
+    {
+      id: 'passer-d-un-systeme-a-l-autre',
+      level: 'operationnel',
+      statement: 'Donner l’équivalent d’une commande de base sous Linux, macOS et Windows.',
+      lessons: ['navigation/ls', 'fichiers/cp', 'lecture/cat'],
+      commands: ['ls', 'cp', 'cat'],
+      objectives: [],
+      practice: 'Dans une classe, tout le monde n’a pas le même ordinateur.',
+    },
+    {
+      id: 'ecrire-un-premier-script',
+      level: 'autonome',
+      statement: 'Écrire et lancer un premier script de quelques lignes.',
+      lessons: ['variables/scripts'],
+      commands: ['run_script'],
+      objectives: [{ framework: 'lpi-010', id: '013.3' }],
+    },
+    {
+      id: 'resoudre-sans-indice',
+      level: 'autonome',
+      statement: 'Résoudre un exercice dont aucune commande n’est donnée, en vérifiant chaque étape.',
+      lessons: ['fichiers/mission-fichiers'],
+      commands: ['ls', 'mkdir', 'mv', 'rmdir'],
+      objectives: [{ framework: 'lpi-010', id: '012.4' }],
+    },
+    {
+      id: 'mission-defi-de-la-semaine',
+      level: 'autonome',
+      statement: 'Réussir seul un défi court, le même pour toute la classe, puis expliquer sa solution aux autres.',
+      lessons: [],
+      commands: [],
+      objectives: [],
+      practice: 'Savoir l’expliquer est la meilleure preuve qu’on a compris.',
+      availableWhen: 'le défi de la semaine pour les classes',
+    },
+  ],
+  beyond: [
+    'Un premier langage de programmation, par exemple Python',
+    'Un vrai système à installer et à casser sans risque, dans une machine virtuelle',
+    'Le programme officiel de ton école ou de ta formation, que ce parcours ne remplace pas',
+  ],
+};

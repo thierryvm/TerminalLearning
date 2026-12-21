@@ -5,6 +5,18 @@
 
 ---
 
+## 🧭 21 décembre 2026 — Chaque métier dit ce qu'il demande
+
+*Parcours par métier · 8 référentiels de compétences sur 8*
+
+**Le défi :** les 82 leçons ont été relues métier par métier, avec une question simple : suffisent-elles pour ce travail ? Le contenu était souvent là, mais le parcours n'y menait pas. Le parcours Cybersécurité ignorait la leçon sur le durcissement d'une machine, celui des enseignants sautait `pwd`, `ls` et `cd`. Et cinq métiers sur huit n'avaient pas encore leur liste de compétences.
+
+**La décision :** 40 liens de leçons rejoignent six parcours, et les cinq listes manquantes sont écrites : administration système, cybersécurité, support, créatifs et enseignants. Une compétence déjà enseignée renvoie à ses leçons, et à l'objectif public du LPI qui la reconnaît quand il existe. Ce qui n'est pas encore enseigné (journaux, disque, archives, renommage en série) le dit clairement au lieu de faire semblant.
+
+**L'impact :** 53 compétences nouvelles pour ces cinq métiers, dont 39 déjà couvertes par des leçons et 14 qui attendent un contenu à venir. Un test refuse désormais un parcours sans référentiel. Un devoir déjà donné à une classe suit son parcours : il compte lui aussi les leçons ajoutées.
+
+---
+
 ## 🪟 21 décembre 2026 — PowerShell n'est pas bash
 
 *Terminal d'entraînement · Windows · mobile · fin de l'audit de A à Z*
