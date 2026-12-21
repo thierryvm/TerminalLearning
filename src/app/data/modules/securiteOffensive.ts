@@ -59,7 +59,7 @@ function siteBroken(state: TerminalState, env: EnvId): string | undefined {
 const output = (lines: OutputLine[]): string => lines.filter((l) => l.type === 'output').map((l) => l.text).join('\n');
 
 /** The command was refused for lack of rights: the advice is `sudo`. */
-const refused = ({ lines }: ExerciseCheckContext): boolean => /Permission denied|Operation not permitted/.test(printed(lines));
+const refused = ({ lines }: ExerciseCheckContext): boolean => /Permission denied|Operation not permitted/i.test(printed(lines));
 
 export const securiteOffensive: Module = {
   id: 'securite-offensive',

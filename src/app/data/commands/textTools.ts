@@ -22,6 +22,8 @@ export const readFailure = (why: ReadError): string =>
 export interface TextToolResult {
   lines: OutputLine[];
   status: number;
+  /** The output does not end with a newline (`base64 -d` of `aGk=`): what reads it next must not add one. */
+  openEnded?: boolean;
   /** `sort -o file` and `uniq in out` write their result to a file instead of the screen. */
   writeTo?: { path: string; lines: string[] };
 }
@@ -39,7 +41,7 @@ const notSimulated = (cmd: string, option: string): TextToolResult => ({
 export function helpNote(cmd: string, option: 'help' | 'version'): TextToolResult {
   const text = option === 'help'
     ? `Sur un vrai système, ${cmd} --help affiche le mode d'emploi complet de ${cmd}. Ici, la page Référence en donne l'essentiel, avec des exemples à essayer.`
-    : `Sur un vrai système, ${cmd} --version affiche sa version et sa licence. Ce terminal d'entraînement imite GNU ${cmd === 'find' || cmd === 'xargs' ? 'findutils 4.9' : cmd === 'diff' ? 'diffutils 3.10' : 'coreutils 9.4'}.`;
+    : `Sur un vrai système, ${cmd} --version affiche sa version et sa licence. Ce terminal d'entraînement imite GNU ${cmd === 'find' || cmd === 'xargs' ? 'findutils 4.9' : cmd === 'grep' ? 'grep 3.11' : cmd === 'diff' ? 'diffutils 3.10' : 'coreutils 9.4'}.`;
   return { lines: [{ text, type: 'info' }], status: 0 };
 }
 
@@ -106,7 +108,7 @@ type Parsed = { options: Array<{ key: string; value?: string }>; operands: strin
 
 /** getopt_long as GNU tools use it: grouped flags (`-rn`), values attached or not, options after operands, `--`. */
 export function getopt(cmd: string, args: string[], spec: OptionSpec): Parsed | TextToolResult {
-  const status = cmd === 'sort' || cmd === 'diff' ? 2 : 1;
+  const status = ['sort', 'diff', 'ls', 'grep'].includes(cmd) ? 2 : 1;
   const fail = (...texts: string[]): TextToolResult => ({ lines: err(...texts), status });
   const options: Parsed['options'] = [];
   const operands: string[] = [];
@@ -550,15 +552,17 @@ const WC_SPEC: OptionSpec = {
  * final newline here, but stands for a file that ends with one (what an
  * editor writes): `wc` counts that newline, as it did on the captured files.
  */
-function wcCounts(text: string) {
+function wcCounts(text: string, openEnded = false) {
   if (text === '') return { l: 0, w: 0, m: 0, c: 0, L: 0 };
+  // `echo -n hi | wc`: no newline to count.
+  const newline = openEnded ? 0 : 1;
   const lines = text.split('\n');
   const width = (line: string) => [...line].reduce((col, ch) => (ch === '\t' ? col + 8 - (col % 8) : col + 1), 0);
   return {
-    l: lines.length,
+    l: lines.length - 1 + newline,
     w: text.split(/\s+/).filter(Boolean).length,
-    m: [...text].length + 1,
-    c: utf8.encode(text).length + 1,
+    m: [...text].length + newline,
+    c: utf8.encode(text).length + newline,
     L: Math.max(...lines.map(width)),
   };
 }
@@ -568,7 +572,7 @@ function wcCounts(text: string) {
  * not padded; otherwise every count is as wide as the total size of the files
  * in digits, at least 7 when an input is not a regular file (a pipe, a folder).
  */
-export function runWc(args: string[], stdin: string | undefined, read: ReadText): TextToolResult {
+export function runWc(args: string[], stdin: string | undefined, read: ReadText, openEnded = false): TextToolResult {
   const parsed = getopt('wc', args, WC_SPEC);
   if ('status' in parsed) return parsed;
   const waiting = waitsForKeyboard('wc', parsed.operands, stdin);
@@ -580,7 +584,7 @@ export function runWc(args: string[], stdin: string | undefined, read: ReadText)
 
   type Input = { name?: string; counts?: ReturnType<typeof wcCounts>; error?: string; regular: boolean };
   const inputs: Input[] = (parsed.operands.length ? parsed.operands : ['-']).map((name) => {
-    if (name === '-') return { counts: wcCounts(stdin ?? ''), regular: false, name: parsed.operands.length ? '-' : undefined };
+    if (name === '-') return { counts: wcCounts(stdin ?? '', openEnded), regular: false, name: parsed.operands.length ? '-' : undefined };
     const file = read(name);
     if ('content' in file) return { name, counts: wcCounts(file.content), regular: true };
     return file.error === 'directory'

@@ -505,7 +505,7 @@ export const NOT_SIMULATED: Record<string, EnvironmentId[]> = {
   cut: ['windows'],
   xargs: ['windows'],
   getcomputerinfo: ['windows'],
-  alias: ['linux', 'macos', 'windows'],
+  alias: ['windows'],
   id: ['linux', 'macos', 'windows'],
   umask: ['linux', 'macos'],
   jobs: ['linux', 'macos', 'windows'],

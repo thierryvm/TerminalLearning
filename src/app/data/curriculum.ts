@@ -1946,6 +1946,7 @@ export const curriculum: Module[] = [
             content: '$ kill -l          # lister les signaux\n$ kill -15 2048    # SIGTERM : arrêt propre (c\'est le défaut)\n\n# Si le processus ne répond pas :\n#   kill -9 2048   SIGKILL, arrêt forcé immédiat\n# Par nom plutôt que par PID :\n#   killall node   tous les processus "node"\n\n$ kill 2048\nbash: kill: (2048) - No such process\n# Le processus est déjà arrêté : son PID n\'existe plus',
             label: 'Signaux disponibles (Linux/macOS)',
             contentByEnv: {
+              macos: '$ kill -l          # lister les signaux\n$ kill -15 2048    # SIGTERM : arrêt propre (c\'est le défaut)\n\n# Si le processus ne répond pas :\n#   kill -9 2048   SIGKILL, arrêt forcé immédiat\n# Par nom plutôt que par PID :\n#   killall node   tous les processus "node"\n\n$ kill 2048\nkill: kill 2048 failed: no such process\n# Le processus est déjà arrêté : son PID n\'existe plus',
               windows: 'PS> Get-Process node | Stop-Process  # pipeline PowerShell\n\n# Avec l\'ancienne commande de CMD :\n#   taskkill /PID 2048 /F       par numéro, forcé\n#   taskkill /IM node.exe /F    par nom, forcé\n\nPS> Stop-Process -Id 2048\nStop-Process: Cannot find a process with the process identifier 2048.\n# Le processus est déjà arrêté : son numéro n\'existe plus',
             },
             labelByEnv: {
@@ -2656,7 +2657,7 @@ export const curriculum: Module[] = [
                 if (ctx.env === 'windows') return /^(get-history|ghy|h|history)(\s.*)?$/i.test(ctx.command.trim()) && !historyFile(ctx.state, ctx.env);
                 if (!historyLocked(ctx.state, ctx.env)) return false;
                 const shown = printed(ctx.lines);
-                return /^-\S{9}.*_history$/m.test(shown) || (/_history/.test(ctx.command) && /Permission denied/.test(shown));
+                return /^-\S{9}.*_history$/m.test(shown) || (/_history/.test(ctx.command) && /Permission denied/i.test(shown));
               },
               warn: ({ command, env, state, lines }) => {
                 if (env === 'windows') return historyFile(state, env) ? 'Le fichier est revenu : supprimez-le à nouveau avec `Remove-Item`.' : undefined;

@@ -1,4 +1,5 @@
 import type { TerminalEnv } from './types';
+import { substitutionEnd } from './shellExpand';
 
 /**
  * Shell syntax of one command line: lists (`;`, `&&`, `||`), pipelines (`|`)
@@ -59,6 +60,16 @@ function tokenize(line: string, env: TerminalEnv): { tokens: Token[] } | { error
   for (let i = 0; i < line.length; i++) {
     const ch = line[i];
     const next = line[i + 1];
+
+    // `$(…)` (and bash's backticks) is one piece of a word, its own quotes and pipes included.
+    if (quote !== "'" && (ch === '$' || (ch === '`' && env !== 'windows'))) {
+      const end = substitutionEnd(line, i);
+      if (end > 0) {
+        word += line.slice(i, end + 1);
+        i = end;
+        continue;
+      }
+    }
 
     if (quote) {
       // In bash, `\"` and `\\` inside double quotes do not end the string (`echo "say \"hi\""`).
@@ -148,7 +159,8 @@ export function parseCommandLine(line: string, env: TerminalEnv): ParseResult {
   let pendingOp: ListItem['op'] = null;
 
   const endStage = (next: string): string | null => {
-    if (words.length === 0) return `syntax error near unexpected token \`${next}'`;
+    // `> vide.txt` alone is a command: it creates the file, or empties it.
+    if (words.length === 0 && (redirects.length === 0 || env === 'windows')) return `syntax error near unexpected token \`${next}'`;
     stages.push({ text: words.join(' '), redirects, ...(stdinFile !== undefined ? { stdinFile, stdinRaw } : {}) });
     words = [];
     redirects = [];
@@ -185,7 +197,7 @@ export function parseCommandLine(line: string, env: TerminalEnv): ParseResult {
       pendingOp = tk.op;
     }
   }
-  if (words.length === 0) {
+  if (words.length === 0 && (redirects.length === 0 || env === 'windows')) {
     // A list may end with `;` (`ls;`), not with `|`, `&&` or `||`.
     if (stages.length === 0 && pendingOp === ';') return { ok: true, list };
     return { ok: false, error: 'syntax error near unexpected token `newline\'' };
@@ -230,6 +242,10 @@ export function stripComment(line: string, env: TerminalEnv): string {
     const ch = line[i];
     const prevEscaped = escaped;
     escaped = false;
+    if (quote !== "'" && (ch === '$' || (ch === '`' && env !== 'windows'))) {
+      const end = substitutionEnd(line, i);
+      if (end > 0) { i = end; continue; }
+    }
     if (quote) {
       if (quote === '"' && ch === escape) { i++; continue; }
       if (ch === quote) quote = '';

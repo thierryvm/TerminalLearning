@@ -5,6 +5,18 @@
 
 ---
 
+## 🐚 21 décembre 2026 — Un terminal qui ne fait plus semblant
+
+*Terminal d'entraînement · bash · zsh · suite de l'audit de A à Z*
+
+**Le défi :** l'audit a tapé 622 commandes dans le simulateur et dans de vrais shells. Le pire n'était pas les erreurs, c'était le silence : `echo $?` affichait `$?`, `echo $(pwd)` restait tel quel, `grep -o` ignorait son option et `grep "a|b"` trouvait des lignes que le vrai `grep` ne trouve pas. Un débutant apprenait un faux réflexe sans aucun signal.
+
+**La décision :** le terminal calcule maintenant ce que bash et zsh calculent : `X=5`, `$?`, `$(commande)`, `$((1+2))`, `{a,b}`, `[ -f fichier ]`, `printf`, `echo -e`, `alias`, les arguments d'un script et `source`. `grep`, `head`, `tail`, `cat` et `ls` connaissent leurs options, et refusent celles qui n'existent pas. Sur macOS, les erreurs sont celles de zsh. Ce qui n'est pas simulé (les boucles, `${VAR%fin}`) le dit clairement.
+
+**L'impact :** 234 commandes comparées à un vrai bash 5.2 et 147 à un vrai zsh 5.9, puis plus de 130 cas gardés en tests. Les écarts connus entre leçons et terminal passent de 81 à 80.
+
+---
+
 ## 🎓 21 décembre 2026 — Des exercices qui jugent juste
 
 *Leçons · exercices · suite de l'audit de A à Z*

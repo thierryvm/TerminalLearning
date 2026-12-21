@@ -11,8 +11,8 @@ import { getopt, readFailure, waitsForKeyboard, type OptionSpec, type ReadText, 
  * A file in the simulator holds its lines without the final newline, so the
  * bytes on a real disk are the content plus "\n" (the convention `wc -c`
  * follows). Standard input from a pipe follows the same rule (`echo hello`).
- * Known limit: decoded text without a final newline gains one when piped or
- * redirected (`echo aGk= | base64 -d | sha256sum`), because pipes carry lines.
+ * `openEnded` says a pipe does not end with a newline (`echo -n hello`). Known
+ * limit: a FILE written that way (`echo -n hello > f`) is still read with one.
  */
 
 const utf8 = new TextEncoder();
@@ -20,8 +20,8 @@ const err = (...texts: string[]): OutputLine[] => texts.map((text) => ({ text, t
 const out = (texts: string[]): OutputLine[] => texts.map((text) => ({ text, type: 'output' }));
 
 /** The bytes a real disk or pipe would hold for a simulated text. */
-export function storedBytes(text: string): Uint8Array {
-  return text === '' ? new Uint8Array(0) : utf8.encode(`${text}\n`);
+export function storedBytes(text: string, openEnded = false): Uint8Array {
+  return text === '' ? new Uint8Array(0) : utf8.encode(openEnded ? text : `${text}\n`);
 }
 
 /** Decoded bytes as the terminal shows them: lines, without the final newline. */
@@ -78,7 +78,7 @@ const BASE64_SPEC: OptionSpec = {
   unsupportedLong: ['ignore-garbage'],
 };
 
-export function runBase64(args: string[], stdin: string | undefined, read: ReadText): TextToolResult {
+export function runBase64(args: string[], stdin: string | undefined, read: ReadText, openEnded = false): TextToolResult {
   const parsed = getopt('base64', args, BASE64_SPEC);
   if ('status' in parsed) return parsed;
   if (parsed.operands.length > 1) {
@@ -108,9 +108,9 @@ export function runBase64(args: string[], stdin: string | undefined, read: ReadT
   if (decode) {
     const { bytes, valid } = decodeBase64(text);
     const lines = out(shownLines(bytes));
-    return valid ? { lines, status: 0 } : { lines: [...lines, ...err('base64: invalid input')], status: 1 };
+    return valid ? { lines, status: 0, ...(bytes.length && bytes[bytes.length - 1] !== 10 ? { openEnded: true } : {}) } : { lines: [...lines, ...err('base64: invalid input')], status: 1 };
   }
-  const encoded = encodeBase64(storedBytes(text));
+  const encoded = encodeBase64(storedBytes(text, name === '-' && openEnded));
   if (!encoded) return { lines: [], status: 0 };
   // Sliced by hand: a RegExp built from -w would throw on a huge width.
   const rows: string[] = [];
@@ -134,7 +134,7 @@ const SHA_SPEC: OptionSpec = {
   unsupportedLong: ['check', 'binary', 'text', 'tag', 'quiet', 'status', 'strict', 'warn', 'zero', 'ignore-missing'],
 };
 
-export function runSha256sum(args: string[], stdin: string | undefined, read: ReadText): TextToolResult {
+export function runSha256sum(args: string[], stdin: string | undefined, read: ReadText, openEnded = false): TextToolResult {
   const parsed = getopt('sha256sum', args, SHA_SPEC);
   if ('status' in parsed) return parsed;
   const waiting = waitsForKeyboard('sha256sum', parsed.operands, stdin);
@@ -142,7 +142,7 @@ export function runSha256sum(args: string[], stdin: string | undefined, read: Re
   const lines: OutputLine[] = [];
   let status = 0;
   for (const name of parsed.operands.length ? parsed.operands : ['-']) {
-    if (name === '-') { lines.push({ text: `${sha256Hex(storedBytes(stdin ?? ''))}  -`, type: 'output' }); continue; }
+    if (name === '-') { lines.push({ text: `${sha256Hex(storedBytes(stdin ?? '', openEnded))}  -`, type: 'output' }); continue; }
     const file = read(name);
     if ('error' in file) {
       lines.push(...err(`sha256sum: ${name}: ${readFailure(file.error)}`));
