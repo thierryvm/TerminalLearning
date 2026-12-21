@@ -53,6 +53,10 @@ describe('competency framework and career paths are connected both ways', () => 
     for (const r of REFERENTIALS) expect(CAREER_PATHS.some((p) => p.slug === r.pathSlug), r.pathSlug).toBe(true);
   });
 
+  it('gives every career path its own framework', () => {
+    expect(REFERENTIALS.map((r) => r.pathSlug).sort()).toEqual(CAREER_PATHS.map((p) => p.slug).sort());
+  });
+
   it('turns every key lesson of a path into at least one competency', () => {
     for (const r of REFERENTIALS) {
       const path = CAREER_PATHS.find((p) => p.slug === r.pathSlug);

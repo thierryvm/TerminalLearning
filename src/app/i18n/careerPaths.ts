@@ -117,10 +117,12 @@ export const CAREER_PATHS_EN: Record<string, CareerPathText> = {
     why: [
       'Find your way around a project without a mouse.',
       "Create, move and tidy up a project's files.",
+      'Spot a forgotten local server and stop it to free its port.',
       'Chain commands and filter output that is too long.',
-      'Understand environment variables and configuration files.',
+      'Understand environment variables, protect your secrets and write a first script.',
+      'Query an API without a browser and connect to a server with an SSH key.',
       'Version your work, the tool every recruiter expects.',
-      'Pull Requests and teamwork, as in a company.',
+      'Pull Requests, teamwork and automated tests, as in a company.',
       'Use AI as a tool, without trusting it blindly.',
     ],
     upcoming: ['Editors: nano and surviving vim', 'Bash scripts'],
@@ -143,6 +145,7 @@ export const CAREER_PATHS_EN: Record<string, CareerPathText> = {
       'Filter output and keep a record in a file.',
       'Configure the environment and automate your first tasks.',
       'Test a connection and work remotely over SSH.',
+      'Close what is not needed, without cutting off your own access to the server.',
     ],
     upcoming: ['Archives and disk', 'Investigating logs', 'Bash scripts', 'Linux system: apt, systemctl, journalctl'],
     mission: {
@@ -175,11 +178,14 @@ export const CAREER_PATHS_EN: Record<string, CareerPathText> = {
       'Security starts with knowing how to read a system: who has access to what, what is running, who logged in. This path lays those foundations. Attack tools are not simulated here: we point you to platforms built for that.',
     why: [
       'Move fast around an unfamiliar system.',
+      'Find a forgotten backup or an unusually large file.',
       'Read and search log files.',
-      'Spot a file that is too open, the first classic flaw.',
+      'Spot a file that is too open and know who can become administrator.',
       "Identify a process that shouldn't be there.",
       'Isolate the suspicious lines of a long log.',
+      'Read back what commands left behind, passwords included.',
       'Understand connections and SSH keys.',
+      'See a machine through the eyes of an attacker, then close what they would have found.',
     ],
     upcoming: ['Investigating logs', 'Workstation hygiene and security', 'Bash scripts'],
     mission: {
@@ -229,10 +235,12 @@ export const CAREER_PATHS_EN: Record<string, CareerPathText> = {
     intro:
       'In support, the terminal is faster than ten settings windows: finding a file, seeing what is slowing a computer down, testing the connection. This path works just as well on Windows (PowerShell) as on Linux and macOS.',
     why: [
-      'Find a file a user has misplaced.',
+      'Get to grips with an unknown computer and find a misplaced file.',
       'Copy, restore and tidy up without breaking anything.',
       'Read a configuration file or a log.',
+      'Know when an action needs administrator rights, and when to do without them.',
       'Find the program that is slowing the computer to a crawl.',
+      'Keep the result of a diagnosis in a file to attach to the ticket.',
       'Test the connection before blaming the router.',
     ],
     upcoming: ['Archives and disk', 'Diagnosing a workstation'],
@@ -248,7 +256,7 @@ export const CAREER_PATHS_EN: Record<string, CareerPathText> = {
       'Renaming hundreds of photos, sorting folders, tidying by file type: in time, the terminal does in one command what takes an hour with the mouse. We start with the basic moves; automation comes with a dedicated module. No need to be a developer.',
     why: [
       'Move around your folders without the file explorer.',
-      'Copy, rename and tidy your files properly.',
+      'Copy, rename, find and tidy your files properly.',
       'Check the contents of a text file or a list.',
       'Create a list of files and keep it.',
     ],
@@ -270,6 +278,7 @@ export const CAREER_PATHS_EN: Record<string, CareerPathText> = {
       'Understand permissions, a notion that comes back in every course.',
       'See what a computer is really doing.',
       'The idea of pipes, at the heart of the Unix philosophy.',
+      'Go from a typed command to a first program.',
     ],
     upcoming: ['Final mission, which opens the next stage', 'Challenge of the week for classes'],
     mission: {

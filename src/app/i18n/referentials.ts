@@ -1,0 +1,232 @@
+/**
+ * English text of the competency frameworks of data/referentials/, by id.
+ * Merged into COMPETENCIES_EN and BEYOND_EN by i18n/competencies.ts and guarded
+ * by the same tests.
+ */
+import type { CompetencyText } from './competencies';
+
+export const REFERENTIALS_EN: Record<string, CompetencyText> = {
+  // System administration and DevOps
+  'administrer-a-distance': {
+    statement: 'Connect to a server with an SSH key and copy files to it.',
+  },
+  'regler-droits-et-proprietaires': {
+    statement: 'Give each file the right owner, the right group and the narrowest permissions that do the job.',
+  },
+  'elever-ses-droits-avec-mesure': {
+    statement: 'Run a single command as administrator, and on Linux or macOS, read what sudo allows an account to do and spot SUID programs.',
+  },
+  'surveiller-les-processus': {
+    statement: 'See what is running, find what uses the most resources, stop a process and follow a task in the background.',
+  },
+  'garder-une-trace': {
+    statement: 'Separate results from errors and keep a record of every operation in a file.',
+  },
+  'configurer-son-shell': {
+    statement: 'Set up your shell for good: PATH, variables and aliases in the right configuration file.',
+  },
+  'verifier-un-service-reseau': {
+    statement: 'Tell where a connection stops: does the machine answer, is its name resolved, does the web service answer?',
+  },
+  'planifier-une-tache': {
+    statement: 'Write a small script, then the crontab line that runs it at a set time.',
+  },
+  'lire-les-journaux-du-serveur': {
+    statement: 'Find the time and the cause of an outage in the logs of a server.',
+    availableWhen: 'the module on logs',
+  },
+  'liberer-un-disque-plein': {
+    statement: 'Find what is filling a disk, then archive or delete without breaking anything.',
+    practice: 'A full disk stops services without warning: it is a classic outage, and an avoidable one.',
+    availableWhen: 'the lessons on disk and archives',
+  },
+  'securiser-un-serveur': {
+    statement: 'Close what is not needed on a server: read the SSH or firewall setting in force, fix it, check it, without cutting off your own access.',
+  },
+  'gerer-services-et-paquets': {
+    statement: 'Install and update a piece of software, then start, stop and check its service.',
+    availableWhen: 'the lessons on the Linux system (apt, systemctl)',
+  },
+  'mission-serveur-sature': {
+    statement: 'Get an overloaded fictional server running again on your own: find what is filling the disk, the service that stopped last night and why, then note what was done.',
+    practice: "It is an administrator's typical on-call shift: diagnose, repair, leave a record.",
+    availableWhen: 'the lessons on disk, logs and the Linux system',
+  },
+  // Cybersecurity (defensive)
+  'inventorier-une-machine': {
+    statement: 'Take stock of an unknown machine: system, accounts, hidden files, running programs.',
+    practice: 'You only protect well what you know: the inventory comes before the alert.',
+  },
+  'auditer-les-droits': {
+    statement: 'Spot a file that is too open, say what it exposes, then cut its permissions down to what is strictly needed.',
+  },
+  'controler-les-privileges': {
+    statement: 'Check who can become administrator on Linux and macOS: the sudo rules of an account and the SUID programs.',
+  },
+  'isoler-un-processus-suspect': {
+    statement: "Spot an unexpected process, note its number (and its account on Linux and macOS), then stop it.",
+  },
+  'filtrer-un-journal': {
+    statement: 'Isolate the suspicious lines of a long log, count them and keep them in a file.',
+  },
+  'retrouver-un-secret-expose': {
+    statement: 'Find a password in plain text (backup, configuration, shell history), put it out of reach and ask for it to be replaced.',
+    practice: 'A leaked secret never becomes secret again: close the access, then change it.',
+  },
+  'verifier-une-empreinte': {
+    statement: 'Check with its fingerprint that a file has not been modified, and do not confuse encoding with encryption.',
+    practice: 'Comparing a fingerprint is the simplest way to spot a program that was replaced.',
+  },
+  'comprendre-une-connexion': {
+    statement: 'Explain an SSH connection (key, account, server) and find the address behind a domain name.',
+  },
+  'surveiller-les-ports': {
+    statement: 'List the open ports of a machine and the program behind each one.',
+    practice: 'An open port that nobody expects is often the first sign of a problem.',
+    availableWhen: 'the module on networks for security',
+  },
+  'fermer-ce-qui-ne-sert-pas': {
+    statement: 'Harden a machine and prove it: record the SSH or firewall setting, fix it, then show that it is in force.',
+  },
+  'reconstituer-une-intrusion': {
+    statement: 'Piece together the stages of an intrusion from the logs: who, when, from where, and what was touched.',
+    availableWhen: 'the module on logs',
+  },
+  'mission-connexions-de-la-nuit': {
+    statement: 'Run the "Who logged in last night?" investigation on your own: suspicious attempts, account affected, measures taken, written summary.',
+    practice: 'Triaging an alert and explaining it clearly is the daily work of a junior analyst.',
+    availableWhen: 'the module on logs, then the defensive exam',
+  },
+  // IT support
+  'se-debrouiller-sur-tout-poste': {
+    statement: "Find a command's help and read its options, even on an unfamiliar computer.",
+  },
+  'retrouver-un-fichier-egare': {
+    statement: "Find a user's misplaced file from a fragment of its name.",
+  },
+  'copier-avant-d-agir': {
+    statement: "Copy a user's files and check the copy before moving or tidying anything.",
+  },
+  'lire-une-configuration': {
+    statement: 'Read a configuration file or a log and find the line that causes the problem.',
+  },
+  'trouver-ce-qui-ralentit': {
+    statement: 'Find the program that slows a computer down and stop it without taking the rest with it.',
+  },
+  'agir-en-administrateur': {
+    statement: 'Become administrator only when needed, and work with a normal account the rest of the time.',
+    practice: 'Working as administrator for convenience turns a typo into an outage.',
+  },
+  'tester-une-connexion': {
+    statement: 'Tell whether a fault comes from the network or the domain name, in two commands.',
+  },
+  'joindre-un-diagnostic': {
+    statement: 'Save the result of a diagnosis in a file to attach to the ticket.',
+    practice: 'A ticket that carries the proof can be handed over without starting again.',
+  },
+  'faire-de-la-place': {
+    statement: 'Find what is filling a disk and put a folder into an archive.',
+    availableWhen: 'the lessons on disk and archives',
+  },
+  'examiner-un-poste-windows': {
+    statement: 'Examine a Windows computer in PowerShell: network address, stopped services, latest events.',
+    practice: 'Most office computers run Windows: these commands are useful every day.',
+    availableWhen: 'the "Diagnosing a workstation" module',
+  },
+  'mission-pc-de-la-compta': {
+    statement: 'Fix a slow fictional computer on your own: disk, processes, network, then a clear report for the user.',
+    practice: 'A repair is finished when the user has understood what happened.',
+    availableWhen: 'the "Diagnosing a workstation" module and the lessons on disk',
+  },
+  // Creatives and office work
+  'ranger-par-type': {
+    statement: 'Tidy a messy folder: create the subfolders, then move all the files of the same type there in one go.',
+  },
+  'retrouver-une-version': {
+    statement: 'Find a photo or a document across dozens of folders, by its name or its type.',
+  },
+  'dupliquer-un-projet': {
+    statement: 'Copy a whole project before editing it and check that nothing is missing.',
+  },
+  'supprimer-sans-regret': {
+    statement: 'Look at what is about to go, then delete only that.',
+    practice: 'There is no recycle bin in a terminal: a deleted photo is lost.',
+  },
+  'dresser-une-liste': {
+    statement: 'Create the list of files delivered to a client, read it back and count its lines.',
+  },
+  'livrer-une-archive': {
+    statement: 'Put a project into a single archive to send, and open the ones you receive.',
+    availableWhen: 'the lessons on archives',
+  },
+  'renommer-en-serie': {
+    statement: 'Rename hundreds of files by a rule (date, client, number), after a dry run.',
+    practice: 'It is the chore that takes an hour with the mouse and a minute in the terminal.',
+    availableWhen: 'the "Automating your files" module',
+  },
+  'mission-200-photos': {
+    statement: 'Process a folder of fictional photos on your own: safety copy, renaming, tidying, delivery list.',
+    practice: 'A clean delivery, repeated on every project without a second thought.',
+    availableWhen: 'the "Automating your files" module',
+  },
+  // Teachers and students
+  'aborder-un-terminal': {
+    statement: 'Explain the parts of a command and show how to find help without leaving the terminal.',
+  },
+  'expliquer-l-arborescence': {
+    statement: 'Describe a folder tree, then move around it with an absolute path and a relative path.',
+  },
+  'expliquer-les-droits': {
+    statement: "Read a file's permissions out loud: who can read it, modify it, run it.",
+  },
+  'expliquer-un-processus': {
+    statement: 'Show what is running on a machine and explain what a process is.',
+  },
+  'assembler-de-petites-commandes': {
+    statement: 'Solve a problem by putting small commands together with a pipe, and justify each step.',
+  },
+  'passer-d-un-systeme-a-l-autre': {
+    statement: 'Give the equivalent of a basic command on Linux, macOS and Windows.',
+    practice: 'In a classroom, not everyone has the same computer.',
+  },
+  'ecrire-un-premier-script': {
+    statement: 'Write and run a first script of a few lines.',
+  },
+  'resoudre-sans-indice': {
+    statement: 'Solve an exercise where no command is given, checking each step.',
+  },
+  'mission-defi-de-la-semaine': {
+    statement: 'Complete a short challenge on your own, the same for the whole class, then explain your solution to the others.',
+    practice: 'Being able to explain it is the best proof that you have understood.',
+    availableWhen: 'the challenge of the week for classes',
+  },
+};
+
+/** Same order as `beyond` in data/referentials/: reorder both lists together. */
+export const REFERENTIALS_BEYOND_EN: Record<string, string[]> = {
+  'admin-systeme-devops': [
+    'A real Linux server to administer, even a small one: user accounts, backups, updates',
+    'Networking in depth: TCP/IP, routing, firewall',
+    'Containers and automation: Docker, Ansible, Terraform',
+  ],
+  cybersecurite: [
+    'Networking: TCP/IP, ports, protocols and reading a capture with Wireshark',
+    'Detection tools (SIEM) and incident response',
+    'Windows computers and domains: event logs, Active Directory',
+  ],
+  'support-informatique': [
+    'Hardware: components, printers, phones',
+    'Company accounts: Active Directory, Microsoft 365',
+    'Looking after users, and a ticketing tool',
+  ],
+  'creatifs-bureautique': [
+    'Converting images, sounds and videos: ImageMagick and FFmpeg',
+    'A real backup strategy: several copies, one of them away from home',
+    'The software of your trade, which the terminal complements without replacing it',
+  ],
+  'enseignants-etudiants': [
+    'A first programming language, for example Python',
+    'A real system to install and break without risk, in a virtual machine',
+    "The official syllabus of your school or training course, which this path doesn't replace",
+  ],
+};
