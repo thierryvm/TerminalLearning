@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 import { curriculum } from '../../data/curriculum';
 import { findCareerPath, type CareerPath } from '../../data/careerPaths';
-import { MODULE_ICONS } from '../../data/landingContent';
+import { MODULE_ICONS } from '../../data/moduleIcons';
 import { usePageSEO } from '../../hooks/useLessonSEO';
 import { setCareerPath, useCareerPath } from '../../lib/careerPathChoice';
 import { useLocale } from '../../i18n/locale';
