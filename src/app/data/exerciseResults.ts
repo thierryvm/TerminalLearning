@@ -5,6 +5,7 @@
  * with `tail`, lines counted with `cat … | wc -l`.
  */
 import type { ExerciseCheckContext } from './curriculum';
+import type { FSNode } from './commands/types';
 import { homeDirExists, homeFileContent, printed } from './exerciseSteps';
 
 type Reached = (ctx: ExerciseCheckContext) => boolean;
@@ -27,15 +28,24 @@ export const notesCopied: Reached = ({ state }) => {
 export const reportRenamed: Reached = ({ state }) =>
   Boolean(homeFileContent(state, 'documents', 'rapport-final.md')) && homeFileContent(state, 'documents', 'rapport.md') === undefined;
 
-export const onlyNotesDeleted: Reached = ({ state }) =>
+const files = (node: FSNode | null | undefined): number =>
+  node?.type === 'directory' ? Object.values(node.children).reduce((sum, child) => sum + files(child), 0) : 1;
+
+/** One file fewer than before the command: a file moved elsewhere, or two deleted at once, is not the same. */
+export const onlyNotesDeleted: Reached = ({ state, prevState }) =>
   homeDirExists(state, 'documents') &&
   homeFileContent(state, 'documents', 'notes.txt') === undefined &&
-  homeFileContent(state, 'documents', 'rapport.md') !== undefined;
+  homeFileContent(prevState, 'documents', 'notes.txt') !== undefined &&
+  files(state.root) === files(prevState.root) - 1;
+
+/** `cat -n` puts a number and a tab before each line. */
+const unnumbered = (ctx: ExerciseCheckContext): string[] =>
+  /^cat\s+-n\b/.test(ctx.command.trim()) ? shown(ctx).map((l) => l.replace(/^\s*\d+\s/, '').trimEnd()) : [];
 
 /** The command printed the file `~/<path>`, all of it and nothing else. */
 export const showsWholeFile = (...path: string[]): Reached => (ctx) => {
   const content = homeFileContent(ctx.state, ...path);
-  return Boolean(content) && !typedItself(ctx.command) && same(shown(ctx), linesOf(content!));
+  return Boolean(content) && !typedItself(ctx.command) && (same(shown(ctx), linesOf(content!)) || same(unnumbered(ctx), linesOf(content!)));
 };
 
 /** The command printed the first `count` lines of `~/<path>`, and no more. */
@@ -58,11 +68,19 @@ export const showsImportantLines: Reached = (ctx) => {
 
 export const countsReportLines: Reached = (ctx) => {
   const content = homeFileContent(ctx.state, 'documents', 'rapport.md');
-  if (!content || !/\brapport\.md\b/i.test(ctx.command)) return false;
+  if (!content || typedItself(ctx.command) || !/\brapport\.md\b/i.test(ctx.command)) return false;
+  if (!/\bwc\s+(?:-l|--lines)\b|\.(?:count|length|lines)\b|\|\s*measure(?:-object)?\b/i.test(ctx.command)) return false;
+  const all = linesOf(content);
   // Measure-Object -Line skips blank lines, as in PowerShell: the lesson teaches it, so its count is right too.
-  if (ctx.env === 'windows' && /\|\s*measure(?:-object)?(?:\s+-line)?\s*$/i.test(ctx.command)) return true;
-  if (!/\bwc\s+(?:-l|--lines)\b|\.(?:count|length)\b/i.test(ctx.command)) return false;
-  return new RegExp(`\\b${linesOf(content).length}\\b`).test(printed(ctx.lines));
+  const right = ctx.env === 'windows' ? [all.length, all.filter(Boolean).length] : [all.length];
+  return right.some((n) => new RegExp(`\\b${n}\\b`).test(printed(ctx.lines)));
+};
+
+/** The value of PATH, however it was printed: `echo "$PATH"`, `printenv PATH`, `Write-Output $env:PATH`. */
+export const showsPathVariable: Reached = (ctx) => {
+  const text = printed(ctx.lines).trim();
+  if (ctx.env === 'windows') return /\$env:path\b/i.test(ctx.command) && /^C:\\Windows\\System32;/i.test(text);
+  return /PATH/.test(ctx.command) && text !== '' && text === ctx.state.envVars.PATH;
 };
 
 /** The startup file of the learner's own shell. */

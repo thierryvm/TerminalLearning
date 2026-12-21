@@ -139,6 +139,9 @@ export const FICHIERS_EN: ModuleBody = {
         {
           content:
             'The `mv` command (move) moves a file or a directory. It is also used to rename files.',
+          contentByEnv: {
+            windows: 'The `Move-Item` command (shortcuts: `mv`, `move`) moves a file or a directory. It is also used to rename files.',
+          },
         },
         {
           content: '$ mv documents/notes.txt .\n$ ls\ndocuments  downloads  notes.txt  projets',
@@ -175,6 +178,9 @@ export const FICHIERS_EN: ModuleBody = {
         {
           content:
             'The `rm` command (remove) deletes files. Careful: the deletion is permanent, there is no Trash or Recycle Bin to get the file back from!',
+          contentByEnv: {
+            windows: 'The `Remove-Item` command (shortcuts: `rm`, `del`) deletes files. Careful: the deletion is permanent, there is no Trash or Recycle Bin to get the file back from!',
+          },
         },
         {
           content: '$ touch brouillon.txt\n$ rm brouillon.txt\n$ ls\ndocuments  downloads  projets',

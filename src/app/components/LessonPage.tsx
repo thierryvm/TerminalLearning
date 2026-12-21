@@ -19,6 +19,7 @@ import { renderInlineMarkdown, stripInlineMarkdown } from '../../lib/renderInlin
 import { TerminalState, OutputLine, createInitialState } from '../data/terminalEngine';
 import { exerciseSteps, progressExercise, stepHint, stepInstruction } from '../data/exerciseSteps';
 import { HELP_AFTER, isTry, unlockedBy } from '../data/exerciseHelp';
+import { recoveryFor } from '../data/exerciseRecovery';
 import { stepAnswer } from '../data/lessonSolutions';
 import { ExerciseHelp } from './lesson/ExerciseHelp';
 import { TerminalEmulator, type CommandDetail } from './TerminalEmulator';
@@ -252,11 +253,15 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
       if (result.index === step && !result.completed && step < exerciseSteps(exercise).length && isTry(ran)) {
         setFailed({ session, step, count: tries + 1 });
         const unlocked = unlockedBy(tries + 1);
+        const answer = stepAnswer(`${moduleId}/${lessonId}`, selectedEnv, step);
         // A warning already says what went wrong: the hint would only repeat it.
         if (unlocked === 'hint' && messages.length === 0) {
-          return [{ type: 'info', text: t.hintLine(stripInlineMarkdown(stepHint(exerciseSteps(exercise)[step], selectedEnv))) }];
+          messages.push({ type: 'info', text: t.hintLine(stripInlineMarkdown(stepHint(exerciseSteps(exercise)[step], selectedEnv))) });
         }
-        if (unlocked === 'answer') return [...messages, { type: 'info', text: t.answerLine }];
+        if (unlocked === 'answer' && answer) messages.push({ type: 'info', text: t.answerLine });
+        // Lost in another directory, or a file gone: the answer itself would fail.
+        const recovery = answer && tries + 1 >= HELP_AFTER.hint ? recoveryFor(exercise, step, answer, selectedEnv, state) : null;
+        if (recovery) messages.push({ type: 'info', text: recovery === 'reset' ? t.startOver : t.goBack(recovery.cd) });
       }
       if (!result.completed) return messages;
       if (!exerciseCompleted) completeLesson(moduleId, lessonId);

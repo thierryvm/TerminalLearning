@@ -6,7 +6,7 @@ import { useId, useState } from 'react';
 import { KeyRound, Lightbulb } from 'lucide-react';
 import { Button } from '../ui/button';
 import { HELP_AFTER } from '../../data/exerciseHelp';
-import { renderInlineMarkdown } from '../../../lib/renderInlineMarkdown';
+import { renderInlineMarkdown } from '@/lib/renderInlineMarkdown';
 import { APP_COPY } from '../../i18n/app';
 import { useLocale } from '../../i18n/locale';
 
@@ -61,7 +61,7 @@ export function ExerciseHelp({ hint, answer, unlocked }: Props) {
           aria-label={t.hint}
           className="mt-2 text-amber-400 text-xs bg-amber-500/5 border border-amber-500/20 rounded px-3 py-2"
         >
-          💡 {renderInlineMarkdown(hint)}
+          <span aria-hidden="true">💡 </span>{renderInlineMarkdown(hint)}
         </p>
       )}
       {unlocked && showAnswer && (

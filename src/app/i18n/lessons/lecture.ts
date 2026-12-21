@@ -57,7 +57,7 @@ export const LECTURE_EN: ModuleBody = {
           },
         },
         {
-          content: '$ head documents/rapport.md\n# Rapport Mensuel\n\n## Introduction\nCe rapport résume les activités du mois.',
+          content: '$ head documents/rapport.md\n# Rapport Mensuel\n\n## Introduction\nCe rapport résume les activités du mois.\n\n## Section 1\nLes objectifs ont été atteints à 95%.\n\n## Conclusion\nExcellent travail de l\'équipe.',
           contentByEnv: {
             windows: 'PS> Get-Content documents/rapport.md -TotalCount 4\n# Rapport Mensuel\n\n## Introduction\nCe rapport résume les activités du mois.',
           },
@@ -73,7 +73,7 @@ export const LECTURE_EN: ModuleBody = {
           label: 'head -n (number of lines)',
         },
         {
-          content: "$ tail -n 2 documents/rapport.md\n\n## Conclusion\nExcellent travail de l'équipe.",
+          content: "$ tail -n 2 documents/rapport.md\n## Conclusion\nExcellent travail de l'équipe.",
           contentByEnv: {
             windows: 'PS> Get-Content documents/rapport.md -Tail 2\n## Conclusion\nExcellent travail de l\'équipe.',
           },

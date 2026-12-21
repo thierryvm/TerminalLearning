@@ -406,9 +406,9 @@ describe('curriculum — spot-checks per lesson × env', () => {
   });
 
   describe('navigation/ls', () => {
-    it('linux + macos: ls passes, ls with path also passes', () => {
+    it('linux + macos: ls passes, another directory does not (the instruction asks for the current one)', () => {
       expect(ex('navigation', 'ls').validate('ls', 'linux')).toBe(true);
-      expect(ex('navigation', 'ls').validate('ls documents', 'linux')).toBe(true);
+      expect(ex('navigation', 'ls').validate('ls documents', 'linux')).toBe(false);
       expect(ex('navigation', 'ls').validate('ls', 'macos')).toBe(true);
     });
     it('windows: Get-ChildItem, gci, dir all pass', () => {

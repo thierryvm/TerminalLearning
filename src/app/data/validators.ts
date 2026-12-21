@@ -44,28 +44,29 @@ export const validatePwd: ValidateFn = (cmd, env) => {
 
 export const validateLs: ValidateFn = (cmd, env) => {
     const c = cmd.trim().toLowerCase();
-    if (env === 'windows') return /^(get-childitem|gci|dir|ls)(\s.*)?$/.test(c);
-    return /^ls(\s.*)?$/.test(c);
+    if (env === 'windows') return /^(get-childitem|gci|dir|ls)(\s+-[a-z]+)*(\s+[.~]\/?)?$/.test(c);
+    // The current directory: `ls projets` lists another one.
+    return /^ls(\s+-[\w-]+)*(\s+[.~]\/?)?$/.test(c);
   };
 
 export const validateLsLa: ValidateFn = (cmd, env) => {
     const c = cmd.trim().toLowerCase();
-    if (env === 'windows') return /^(get-childitem|gci|dir|ls)\s(.*\s)?(-force|-hidden)(\s|$)/.test(c);
+    if (env === 'windows') return /^(get-childitem|gci|dir|ls)\s(.*\s)?-force(\s|$)/.test(c);
     // `-l` and `-a` in any order, together or apart, with other display options (`-lha`).
-    const options = /^ls((?:\s+-[a-z]+)+)(\s+\.\/?)?$/.exec(c)?.[1] ?? '';
+    const options = /^ls((?:\s+-[a-z]+)+)(\s+[.~]\/?)?$/.exec(c)?.[1] ?? '';
     return options.includes('l') && options.includes('a');
   };
 
 export const validateCommandAnatomy: ValidateFn = (cmd, env) => {
     const c = cmd.trim().toLowerCase();
-    // The "Anatomie d'une commande" lesson asks the learner to open a command's
-    // manual to discover its options. Accept `man <cmd>` (engine-supported on
+    // The "Anatomie d'une commande" lesson asks the learner to open the manual of
+    // the command that lists a directory, to discover its options. Accept `man <cmd>` (engine-supported on
     // every env today) plus forward-compatible forms for PR #5 (help/man
     // OS-specific): `get-help <cmd>` on Windows, and `<cmd> --help` / `-?` / `/?`.
     if (env === 'windows') {
-      return /^(get-help|man)\s+[\w.-]+$/.test(c) || /^[\w.-]+\s+(--help|-\?|\/\?)$/.test(c);
+      return /^(get-help|man|help)\s+(get-childitem|gci|dir|ls)(\s+-(full|detailed|examples))?$/.test(c) || /^(get-childitem|gci|dir|ls)\s+(--help|-\?|\/\?)$/.test(c);
     }
-    return /^man\s+[\w.-]+$/.test(c) || /^[\w.-]+\s+--help$/.test(c);
+    return c === 'man ls' || c === 'ls --help';
   };
 
 export const validateCd: ValidateFn = (cmd, env) => {
@@ -138,7 +139,8 @@ export const validateGrep: ValidateFn = (cmd, env) => {
       const file = String.raw`["']?(\.\/|~\/)?documents\/notes\.txt["']?`;
       return new RegExp(`^(select-string|sls)\\s+((-pattern\\s+)?${pattern}\\s+(-path\\s+)?${file}|-path\\s+${file}\\s+(-pattern\\s+)?${pattern})$`).test(c);
     }
-    return /^grep\s+(-\w+\s+)*["']?important["']?\s+(\.\/|~\/)?documents\/notes\.txt$/.test(c);
+    // Options that keep the matching lines whole: -v, -c, -l, -o or -w answer another question.
+    return /^grep\s+(-[inefh]+\s+)*["']?important["']?\s+(\.\/|~\/)?documents\/notes\.txt$/.test(c);
   };
 
 export const validateWc: ValidateFn = (cmd, env) => {
@@ -245,14 +247,15 @@ export const validateTee: ValidateFn = (cmd, env) => {
 
 export const validateEnvVars: ValidateFn = (cmd, env) => {
     const c = cmd.trim();
-    if (env === 'windows') return /^\$env:GREETING\s*=\s*(?:"Hello"|'Hello')$/i.test(c);
+    if (env === 'windows') return /^\$env:greeting\s*=/i.test(c) && /=\s*(["'])Hello\1$/.test(c);
     return /^export\s+GREETING=(["']?)Hello\1$/.test(c);
   };
 
 export const validatePathVariable: ValidateFn = (cmd, env) => {
-    const c = cmd.trim().toLowerCase();
-    if (env === 'windows') return c === 'echo $env:path' || c === '$env:path';
-    return c === 'echo $path';
+    const c = cmd.trim();
+    if (env === 'windows') return /^(echo\s+)?\$env:path$/i.test(c);
+    // Case matters: `$path` is another variable, empty.
+    return c === 'echo $PATH';
   };
 
 export const validateShellConfig: ValidateFn = (cmd, env) => {
@@ -270,8 +273,8 @@ export const validateDotenv: ValidateFn = (cmd, env) => {
 
 export const validateScripts: ValidateFn = (cmd, env) => {
     const c = cmd.trim().toLowerCase();
-    if (env === 'windows') return /^\.(\\|\/)script\.sh$/.test(c) || /^bash\s+script\.sh$/.test(c);
-    return c === './script.sh' || c === 'bash script.sh';
+    if (env === 'windows') return /^\.(\\|\/)script\.sh$/.test(c) || /^bash\s+(\.\/)?script\.sh$/.test(c);
+    return /^(\.\/|(bash|sh|zsh)\s+(\.\/)?)script\.sh$/.test(c);
   };
 
 /** scripts: the learner runs the script they wrote themselves (`mon-script.sh`, `.ps1` on Windows). */

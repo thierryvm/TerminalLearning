@@ -22,7 +22,7 @@ import {
   branchContains, hasConflictMarkers, homeDirExists, homeFileContent, homeFileMode, homeFileOwner, inHomeDir, onServer, printed, printedError, pushed, repoFile, repoInHomeDir, stepAccepts, systemFile,
 } from './exerciseSteps';
 import {
-  countsReportLines, notesCopied, onlyNotesDeleted, reportRenamed, showsFirstLines, showsImportantLines, showsShellConfig, showsWholeFile,
+  countsReportLines, notesCopied, onlyNotesDeleted, reportRenamed, showsFirstLines, showsImportantLines, showsPathVariable, showsShellConfig, showsWholeFile,
 } from './exerciseResults';
 import { processRunning } from './commands/processes';
 import { securiteOffensive } from './modules/securiteOffensive';
@@ -97,10 +97,17 @@ const ownScriptMissing = ({ env, state }: ExerciseCheckContext): string | undefi
 /** arborescence: the learner's ~/documents is gone (moved or deleted), so the copy cannot be checked. */
 const DOCUMENTS_GONE = 'Le dossier `documents` n\'est plus à sa place (déplacé ou supprimé). Cliquez sur « Réinitialiser » pour retrouver le dossier de départ.';
 
-/** The command printed the path `a/b` (bash) or `a\b` (PowerShell). */
+/** The command printed the path `a/b` (bash), `a\b` (PowerShell), or `b` in PowerShell's table for the directory `a`. */
 const foundPath = (lines: OutputLine[], ...segments: string[]): boolean => {
   const text = printed(lines);
-  return text.includes(segments.join('/')) || text.includes(segments.join('\\'));
+  if (text.includes(segments.join('/')) || text.includes(segments.join('\\'))) return true;
+  const name = segments[segments.length - 1];
+  const parent = `\\${segments.slice(0, -1).join('\\')}`;
+  let directory = '';
+  return text.split('\n').some((line) => {
+    directory = /^\s+Directory: (.*)$/.exec(line)?.[1] ?? directory;
+    return directory.endsWith(parent) && line.endsWith(` ${name}`);
+  });
 };
 
 /** mission-fichiers: where each file of the messy ~/downloads belongs. */
@@ -717,7 +724,7 @@ export const curriculum: Module[] = [
           hint: 'La commande de la leçon, puis le nom du fichier à créer.',
           hintByEnv: { windows: 'Un verbe (New) et un nom (Item), reliés par un tiret, puis le nom du fichier à créer.' },
           validate: validateTouch,
-          reached: ({ state }) => homeFileContent(state, 'memo.txt') !== undefined,
+          reached: ({ state }) => homeFileContent(state, 'memo.txt')?.trim() === '',
           successMessage: 'Parfait ! Vous savez créer des fichiers depuis le terminal.',
         },
       },
@@ -787,6 +794,9 @@ export const curriculum: Module[] = [
             type: 'text',
             content:
               'La commande `mv` (move) déplace un fichier ou un répertoire. Elle est aussi utilisée pour renommer des fichiers.',
+            contentByEnv: {
+              windows: 'La commande `Move-Item` (raccourcis : `mv`, `move`) déplace un fichier ou un répertoire. Elle est aussi utilisée pour renommer des fichiers.',
+            },
           },
           {
             type: 'code',
@@ -832,6 +842,9 @@ export const curriculum: Module[] = [
             type: 'text',
             content:
               'La commande `rm` (remove) supprime des fichiers. Attention : la suppression est définitive, il n\'y a pas de corbeille !',
+            contentByEnv: {
+              windows: 'La commande `Remove-Item` (raccourcis : `rm`, `del`) supprime des fichiers. Attention : la suppression est définitive, il n\'y a pas de corbeille !',
+            },
           },
           {
             type: 'code',
@@ -1224,7 +1237,7 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '$ head documents/rapport.md\n# Rapport Mensuel\n\n## Introduction\nCe rapport résume les activités du mois.',
+            content: '$ head documents/rapport.md\n# Rapport Mensuel\n\n## Introduction\nCe rapport résume les activités du mois.\n\n## Section 1\nLes objectifs ont été atteints à 95%.\n\n## Conclusion\nExcellent travail de l\'équipe.',
             contentByEnv: {
               windows: 'PS> Get-Content documents/rapport.md -TotalCount 4\n# Rapport Mensuel\n\n## Introduction\nCe rapport résume les activités du mois.',
             },
@@ -1242,7 +1255,7 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '$ tail -n 2 documents/rapport.md\n\n## Conclusion\nExcellent travail de l\'équipe.',
+            content: '$ tail -n 2 documents/rapport.md\n## Conclusion\nExcellent travail de l\'équipe.',
             contentByEnv: {
               windows: 'PS> Get-Content documents/rapport.md -Tail 2\n## Conclusion\nExcellent travail de l\'équipe.',
             },
@@ -2491,6 +2504,8 @@ export const curriculum: Module[] = [
           hint: 'Un mot-clé rend la variable visible des programmes. Suivent le nom, le signe égal et la valeur, sans espace entre eux.',
           hintByEnv: { windows: 'Le nom de la variable est précédé de `$env:`. La valeur vient après le signe égal, entre guillemets.' },
           validate: validateEnvVars,
+          // `envVars` holds the exported variables only: `GREETING=Hello` alone stays in this shell.
+          reached: ({ state }) => state.envVars.GREETING === 'Hello',
           successMessage: 'Parfait ! Vous avez créé votre première variable d\'environnement.',
         },
       },
@@ -2535,6 +2550,7 @@ export const curriculum: Module[] = [
           hint: 'La commande qui affiche un texte affiche aussi une variable, à condition de mettre un `$` devant son nom.',
           hintByEnv: { windows: 'La commande qui affiche un texte affiche aussi une variable, à condition de mettre `$env:` devant son nom.' },
           validate: validatePathVariable,
+          reached: showsPathVariable,
           successMessage: 'Excellent ! Vous voyez maintenant les répertoires où le shell cherche vos commandes.',
         },
       },
