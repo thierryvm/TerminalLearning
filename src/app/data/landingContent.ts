@@ -95,6 +95,14 @@ export const ROADMAP_AVAILABLE: readonly RoadmapGroup[] = [
 
 export const ROADMAP_IN_PROGRESS: readonly RoadmapGroup[] = [
   {
+    group: 'Hacking éthique : attaquer pour mieux défendre',
+    items: [
+      'Module Sécurité offensive : la méthode, la reconnaissance et la chasse aux secrets sont en ligne',
+      'Encoder et chiffrer, élévation de privilèges, le web en ligne de commande, durcir, le rapport',
+      'Des épreuves sans indice, puis un certificat',
+    ],
+  },
+  {
     group: 'Des parcours métier qui valident',
     items: [
       'Des épreuves sans indice sur trois niveaux, en commençant par Développeur·se',
