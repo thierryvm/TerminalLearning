@@ -5,6 +5,18 @@
 
 ---
 
+## 🧭 21 décembre 2026 — Une classe complète, même quand elle travaille bien
+
+*Espace enseignement · vérification serveur · audit de A à Z*
+
+**Le défi :** un nouvel audit complet a trouvé un défaut discret : la base de données ne renvoie que 1 000 lignes à la fois, et la page de classe n'en demandait qu'une fournée. Avec 77 leçons, treize élèves qui terminent tout suffisent à dépasser la limite, et les derniers inscrits disparaissaient du suivi et du CSV sans un mot. Le terminal du serveur, lui, acceptait des commandes qui font enfler les fichiers sans fin.
+
+**La décision :** la page de classe lit toutes les pages de résultats et affiche une erreur plutôt qu'une classe tronquée. Le moteur borne le texte qu'une ligne de commande peut produire, à l'intérieur même de la ligne. La migration `048` limite ce qu'un responsable d'établissement peut changer chez les autres membres (leur rôle, rien d'autre), le nombre de leçons enregistrées par compte et les noms illisibles sur les attestations.
+
+**L'impact :** la mémoire du rejeu passe de 918 Mo à 64 Mo sur le pire cas mesuré. Chaque correctif a son test, SQL compris.
+
+---
+
 ## 🎯 21 décembre 2026 — Sécurité offensive : attaquer pour mieux défendre
 
 *Nouveau module · 12 modules · 77 leçons · parcours Hacking éthique*

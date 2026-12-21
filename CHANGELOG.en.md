@@ -5,6 +5,18 @@
 
 ---
 
+## 🧭 21 December 2026 — A complete class, even when it works hard
+
+*Teaching space · server check · audit from A to Z*
+
+**The challenge:** a new full audit found a quiet defect: the database only returns 1,000 rows at a time, and the class page asked for a single batch. With 77 lessons, thirteen students who finish everything are enough to pass the limit, and the last ones enrolled vanished from the tracking and the CSV without a word. The server's terminal, for its part, accepted commands that make files swell without end.
+
+**The decision:** the class page reads every page of results and shows an error rather than a truncated class. The engine bounds the text a command line can produce, inside the line itself. Migration `048` limits what a school administrator can change for the other members (their role, nothing else), the number of lessons recorded per account and the unreadable names on certificates.
+
+**The impact:** the memory of the replay goes from 918 MB to 64 MB in the worst case measured. Every fix has its test, SQL included.
+
+---
+
 ## 🎯 21 December 2026 — Offensive security: attack to defend better
 
 *New module · 12 modules · 77 lessons · Ethical hacking path*
