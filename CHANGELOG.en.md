@@ -5,6 +5,18 @@
 
 ---
 
+## 🔎 21 December 2026 — Seeing what happens on a machine
+
+*Practice terminal · 91 commands · Ethical hacking path*
+
+**The challenge:** to defend a machine, you must know who logs in, which ports are open and what the logs tell. The terminal knew nothing of all this: `ss`, `last` or `journalctl` answered “command not found”.
+
+**The decision:** seven commands arrive, with their equivalent on Windows: `ss`, `lsof -i`, `who`, `last`, `journalctl`, `strings` and `xxd`. All of them read the same simulated machine: stopping a program really closes its port, and without `sudo`, the log and the programs of others stay hidden. In PowerShell: `Get-NetTCPConnection`, `netstat -ano`, `Get-WinEvent`, `query user` and `Format-Hex`.
+
+**The impact:** the Linux formats are those of the real tools of Ubuntu 24.04, recorded one by one; those of Windows and macOS follow the official documentation. These commands prepare the next modules: reading logs, then understanding the network. 23 new tests.
+
+---
+
 ## 🧭 21 December 2026 — Every job says what it asks for
 
 *Career paths · 8 competency frameworks out of 8*

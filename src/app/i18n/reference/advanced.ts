@@ -170,6 +170,31 @@ export const reseau: CategoryEn = {
         'The other way round: fetches a remote file into the current folder (.).',
       ],
     },
+    ss: {
+      summary: 'See the open ports and the current connections',
+      errors: [
+        'Reading 0.0.0.0 as an address: it means "every network card", so visible from outside. 127.0.0.1 is visible only from the machine.',
+        'Forgetting sudo with -p: the programs of the other accounts are not named.',
+        'netstat is the old command: it is no longer installed by default on Linux.',
+      ],
+      examples: [
+        'The TCP ports (-t) waiting for a connection (-l), as numbers (-n).',
+        '-p adds the program and its number (pid): who opened this port?',
+        'The waiting ports on Windows. OwningProcess is the number of the program.',
+        'The classic Windows command: the last number is that of the program using port 3000.',
+      ],
+    },
+    lsof: {
+      summary: 'Find the program that uses a port',
+      errors: [
+        'Running lsof without -i: the list holds thousands of files.',
+        'Believing nothing listens when nothing is shown: without sudo, lsof shows only your programs.',
+      ],
+      examples: [
+        'The program using port 3000, with its number (PID). Useful when a server refuses to start.',
+        'Every waiting TCP port. -P and -n keep numbers instead of names.',
+      ],
+    },
   },
 };
 

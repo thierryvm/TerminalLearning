@@ -23,6 +23,82 @@ const NOT_SIMULATED = 'is not simulated in this practice terminal.';
 /** Messages of the shell itself and of the commands it simulates. */
 const ENGINE: Entry[] = [
   [
+    "query session n'est pas simulé ici. Essayez query user.",
+    'query session is not simulated here. Try query user.',
+  ],
+  [
+    'Ici, Select-Object choisit des lignes avec -First, -Last et -Skip, pas des propriétés de cet objet.',
+    'Here, Select-Object picks rows with -First, -Last and -Skip, not properties of this object.',
+  ],
+  [
+    "Ces octets ne forment pas du texte. Sur une vraie machine, xxd -r les écrirait tels quels ; ici, les fichiers ne contiennent que du texte.",
+    'These bytes are not text. On a real machine, xxd -r would write them as they are; here, files only hold text.',
+  ],
+  [
+    '{0} n\'existe que sous Linux. L\'équivalent sur macOS : {1}',
+    '{0} only exists on Linux. The equivalent on macOS: {1}',
+  ],
+  [
+    'Le journal de macOS (log show) n\'est pas simulé ici : il compte des millions de lignes. Pour apprendre à lire un journal, passez le terminal sous Linux.',
+    'The macOS log (log show) is not simulated here: it holds millions of lines. To learn to read a log, switch the terminal to Linux.',
+  ],
+  [
+    'xxd {0} attend un nombre : xxd {1} 16 fichier',
+    'xxd {0} expects a number: xxd {1} 16 file',
+  ],
+  [
+    'Indiquez un fichier : Format-Hex documents\\notes.txt',
+    'Give a file: Format-Hex documents\\notes.txt',
+  ],
+  [
+    'Ici, journalctl -o connaît short, short-iso et cat.',
+    'Here, journalctl -o knows short, short-iso and cat.',
+  ],
+  [
+    'Sur une vraie machine, -f attend les nouvelles lignes jusqu\'à Ctrl+C. Ici, le journal ne bouge pas.',
+    'On a real machine, -f waits for new lines until Ctrl+C. Here, the log does not move.',
+  ],
+  [
+    'Ici, Get-WinEvent connaît -LogName, -MaxEvents, -FilterHashtable et -Oldest.',
+    'Here, Get-WinEvent knows -LogName, -MaxEvents, -FilterHashtable and -Oldest.',
+  ],
+  [
+    'Écrivez le filtre ainsi : Get-WinEvent -FilterHashtable @{ LogName=\'Security\'; Id=4625 }',
+    'Write the filter like this: Get-WinEvent -FilterHashtable @{ LogName=\'Security\'; Id=4625 }',
+  ],
+  [
+    'Ici, -FilterHashtable connaît LogName, Id et Level.',
+    'Here, -FilterHashtable knows LogName, Id and Level.',
+  ],
+  [
+    'Indiquez le journal : Get-WinEvent -LogName Security -MaxEvents 10',
+    'Give the log: Get-WinEvent -LogName Security -MaxEvents 10',
+  ],
+  [
+    'Les filtres de ss ne sont pas simulés ici. Filtrez avec grep : ss -tln | grep :22',
+    'The filters of ss are not simulated here. Filter with grep: ss -tln | grep :22',
+  ],
+  [
+    'Ici, lsof -s ne connaît que -sTCP:LISTEN.',
+    'Here, lsof -s only knows -sTCP:LISTEN.',
+  ],
+  [
+    'lsof {0} n\'est pas simulé ici. Pour les ports ouverts : lsof -i -P -n',
+    'lsof {0} is not simulated here. For the open ports: lsof -i -P -n',
+  ],
+  [
+    'lsof sur un fichier n\'est pas simulé ici. Pour les ports ouverts : lsof -i -P -n',
+    'lsof on a file is not simulated here. For the open ports: lsof -i -P -n',
+  ],
+  [
+    'Sans option, lsof liste des milliers de fichiers ouverts. Pour les ports : lsof -i -P -n',
+    'Without an option, lsof lists thousands of open files. For the ports: lsof -i -P -n',
+  ],
+  [
+    'netstat {0} n\'est pas simulé ici. Essayez netstat -ano.',
+    'netstat {0} is not simulated here. Try netstat -ano.',
+  ],
+  [
     'Trop de $(…) imbriqués pour ce terminal d\'entraînement.',
     'Too many nested $(…) for this practice terminal.',
   ],
@@ -262,6 +338,50 @@ const ENGINE: Entry[] = [
 
 /** What `help`, `man` and `Get-Help` print: the simulator's short manual. */
 const HELP: Entry[] = [
+  [
+    'Liste les ports ouverts et les connexions en cours.',
+    'Lists the open ports and the current connections.',
+  ],
+  [
+    'Montre quel programme occupe un port.',
+    'Shows which program uses a port.',
+  ],
+  [
+    'Liste les sessions ouvertes sur la machine.',
+    'Lists the open sessions on the machine.',
+  ],
+  [
+    'Affiche l\'historique des connexions.',
+    'Shows the history of logins.',
+  ],
+  [
+    'Affiche les journaux du système (systemd).',
+    'Shows the logs of the system (systemd).',
+  ],
+  [
+    'Affiche le texte lisible d\'un fichier binaire.',
+    'Shows the readable text of a binary file.',
+  ],
+  [
+    'Affiche les octets d\'un fichier en hexadécimal.',
+    'Shows the bytes of a file in hexadecimal.',
+  ],
+  [
+    'journalctl [-u service] [-n lignes]',
+    'journalctl [-u service] [-n lines]',
+  ],
+  [
+    'strings [-n longueur] fichier',
+    'strings [-n length] file',
+  ],
+  [
+    'xxd [-l octets] [-p] [-r] fichier',
+    'xxd [-l bytes] [-p] [-r] file',
+  ],
+  [
+    'last [-n nombre] [compte]',
+    'last [-n number] [account]',
+  ],
   ['Commandes disponibles — Linux / bash:', 'Available commands — Linux / bash:'],
   ['Commandes disponibles — macOS / zsh:', 'Available commands — macOS / zsh:'],
   ['Commandes disponibles — PowerShell / Windows:', 'Available commands — PowerShell / Windows:'],
