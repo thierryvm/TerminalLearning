@@ -164,7 +164,7 @@ export const FOR_TEACHERS = [
   {
     title: 'Dès aujourd\'hui, sans rien demander',
     soon: false,
-    description: "Tes élèves ouvrent le site et pratiquent tout de suite : aucun compte, aucune installation, toutes les leçons accessibles.",
+    description: "Tes élèves ouvrent le site et pratiquent tout de suite : aucun compte, aucune installation. L’accès libre ouvre toutes les leçons d’un clic.",
   },
   {
     title: 'Un espace enseignant, sur demande',

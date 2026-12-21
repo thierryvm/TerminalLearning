@@ -247,21 +247,21 @@ export const IA_DEV_EN: ModuleBody = {
         },
         {
           content:
-            '# Installation\nnpm install -g @anthropic-ai/claude-code\n\n# Interactive session\nclaude\n\n# Direct question\nclaude "What does this file do?"\n\n# Non-interactive mode (scripts, CI)\nclaude --print "Generate a README for this project"\n\n# Combine with Unix\ngit diff HEAD~1 | claude "Code review"\ncat error.log | claude "Analyse these errors"',
+            '# Installation\nnpm install -g @anthropic-ai/claude-code\n\n# Interactive session\nclaude\n\n# Direct question\nclaude "What does this file do?"\n\n# Non-interactive mode (scripts, CI)\nclaude --print "Generate a README for this project"\n\n# Combine with Unix\ngit diff HEAD~1 | claude -p "Code review"\ncat error.log | claude -p "Analyse these errors"',
           label: 'Essential Claude Code commands',
           contentByEnv: {
             windows:
-              '# Installation (PowerShell)\nnpm install -g @anthropic-ai/claude-code\nclaude\ngit diff HEAD~1 | claude "Code review"\nGet-Content error.log | claude "Analyse these errors"',
+              '# Installation (PowerShell)\nnpm install -g @anthropic-ai/claude-code\nclaude\ngit diff HEAD~1 | claude -p "Code review"\nGet-Content error.log | claude -p "Analyse these errors"',
           },
         },
         {
           content:
-            '# Powerful workflows\ngrep -r "TypeError" src/ | claude "Identify the patterns"\nclaude "Generate the Vitest tests for src/auth.ts"\nclaude "Explain the architecture of this project"\nclaude "Migrate this component from class to function component"',
+            '# Powerful workflows\ngrep -r "TypeError" src/ | claude -p "Identify the patterns"\nclaude "Generate the Vitest tests for src/auth.ts"\nclaude "Explain the architecture of this project"\nclaude "Migrate this component from class to function component"',
           label: 'Advanced workflows',
         },
         {
           content:
-            'Claude Code has access to your file system and can run commands. For destructive operations (deleting, rewriting), it always asks for confirmation. Never disable this confirmation in production.',
+            'Claude Code has access to your file system and can run commands. Depending on the mode you choose, it asks for your approval before changing a file or running a command, or an automatic check blocks the risky actions. Either way, read what it proposes, and never switch these protections off (`bypassPermissions` mode) outside a throwaway machine.',
         },
       ],
       exercise: {
@@ -281,16 +281,16 @@ export const IA_DEV_EN: ModuleBody = {
         },
         {
           content:
-            '# DevOps / SRE\nclaude "Generate an optimised Dockerfile for Node.js 20 + non-root user"\ncat alert.log | claude "Identify the root cause and propose a runbook"\nclaude "Write a bash script to clean up orphaned Docker images"\nclaude "Identify the vulnerabilities in this GitHub Actions workflow"',
+            '# DevOps / SRE\nclaude "Generate an optimised Dockerfile for Node.js 20 + non-root user"\ncat alert.log | claude -p "Identify the root cause and propose a runbook"\nclaude "Write a bash script to clean up orphaned Docker images"\nclaude "Identify the vulnerabilities in this GitHub Actions workflow"',
           label: 'DevOps — use cases',
           contentByEnv: {
             windows:
-              '# DevOps / SRE — PowerShell\nclaude "Generate an optimised Dockerfile for Node.js 20"\nGet-Content alert.log | claude "Identify the root cause"\nclaude "Write a PowerShell script to clean up Docker images"',
+              '# DevOps / SRE — PowerShell\nclaude "Generate an optimised Dockerfile for Node.js 20"\nGet-Content alert.log | claude -p "Identify the root cause"\nclaude "Write a PowerShell script to clean up Docker images"',
           },
         },
         {
           content:
-            '# Fullstack developer\nclaude "Generate the REST endpoint POST /users with Zod validation,\nerror handling and Vitest tests"\ngit diff main...feature/auth | claude "Code review + security"\n\n# Teacher / Trainer\nclaude "Create 5 progressive exercises on grep for Linux beginners,\nwith answers and common mistakes"\n\n# Career-change student\n# Ask for the explanation of the WHY, not just the solution',
+            '# Fullstack developer\nclaude "Generate the REST endpoint POST /users with Zod validation,\nerror handling and Vitest tests"\ngit diff main...feature/auth | claude -p "Code review + security"\n\n# Teacher / Trainer\nclaude "Create 5 progressive exercises on grep for Linux beginners,\nwith answers and common mistakes"\n\n# Career-change student\n# Ask for the explanation of the WHY, not just the solution',
           label: 'Fullstack + Teacher + Student',
         },
         {
@@ -346,16 +346,16 @@ export const IA_DEV_EN: ModuleBody = {
         },
         {
           content:
-            '# Complete cycle of a project with AI\n# 1. BRIEF\nclaude "Ask me the questions needed to clarify the specs."\n# 2. ARCHITECTURE\nclaude "Propose an architecture for [description]. Stack: [stack]."\n# 3. IMPLEMENTATION\n# AI generates → you review → you test → you commit\ngit add -p  # always review before staging\n# 4. REVIEW\ngit diff main | claude "Review: security, perf, readability"\n# 5. TESTS\nclaude "Generate the tests for [file] with edge cases."',
+            '# Complete cycle of a project with AI\n# 1. BRIEF\nclaude "Ask me the questions needed to clarify the specs."\n# 2. ARCHITECTURE\nclaude "Propose an architecture for [description]. Stack: [stack]."\n# 3. IMPLEMENTATION\n# AI generates → you review → you test → you commit\ngit add -p  # always review before staging\n# 4. REVIEW\ngit diff main | claude -p "Review: security, perf, readability"\n# 5. TESTS\nclaude "Generate the tests for [file] with edge cases."',
           label: 'Steps 1–5: brief to tests',
           contentByEnv: {
             windows:
-              '# Same workflow in PowerShell\ngit diff main | claude "Review: security, perf, readability"\ngit add -p  # works identically in Git Bash or PowerShell',
+              '# Same workflow in PowerShell\ngit diff main | claude -p "Review: security, perf, readability"\ngit add -p  # works identically in Git Bash or PowerShell',
           },
         },
         {
           content:
-            '# 6. CI/CD\n# If the pipeline fails:\ngh run view --log-failed | claude "Explain and fix"\n# 7. DEPLOYMENT\nclaude "Deployment checklist for [type of project]"\n# 8. MONITORING\n# If a Sentry alert arrives:\nclaude "Analyse this stack trace: [anonymised trace]"\n\n# Your AI does not replace your expertise.\n# It makes it 5× faster.',
+            '# 6. CI/CD\n# If the pipeline fails:\ngh run view --log-failed | claude -p "Explain and fix"\n# 7. DEPLOYMENT\nclaude "Deployment checklist for [type of project]"\n# 8. MONITORING\n# If a Sentry alert arrives:\nclaude "Analyse this stack trace: [anonymised trace]"\n\n# Your AI does not replace your expertise.\n# It makes it 5× faster.',
           label: 'Steps 6–8: CI/CD to monitoring',
         },
         {

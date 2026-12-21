@@ -5,6 +5,18 @@
 
 ---
 
+## 🎓 21 December 2026 — Exercises that judge fairly
+
+*Lessons · exercises · follow-up of the audit from A to Z*
+
+**The challenge:** by replaying the lessons against a real shell, the audit found wrong answers accepted and right answers refused. `Remove-Item -WhatIf` deletes nothing and yet got a well done; `head -3`, which everyone types, was refused. A Windows lesson showed `icacls` without quotes: in PowerShell, `(R)` then runs another command.
+
+**The decision:** the exercises judge the whole command, and accept equivalent spellings: grouped options, absolute path, named parameters. The `icacls`, `ssh`, `history`, `crontab -r` and Claude Code examples are corrected from the real tools and their documentation. The Scripts lesson keeps its promise to the end: the student writes their own script, allows it and runs it, in bash or in PowerShell.
+
+**The impact:** 32 answers checked by tests, both ways. `Get-Acl` and `icacls` finally refuse a file that does not exist.
+
+---
+
 ## 🧭 21 December 2026 — A complete class, even when it works hard
 
 *Teaching space · server check · audit from A to Z*

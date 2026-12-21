@@ -5,6 +5,18 @@
 
 ---
 
+## 🎓 21 décembre 2026 — Des exercices qui jugent juste
+
+*Leçons · exercices · suite de l'audit de A à Z*
+
+**Le défi :** en rejouant les leçons face à un vrai shell, l'audit a trouvé des réponses fausses acceptées et des réponses justes refusées. `Remove-Item -WhatIf` ne supprime rien et recevait pourtant un bravo ; `head -3`, que tout le monde tape, était refusé. Une leçon Windows montrait `icacls` sans guillemets : dans PowerShell, `(R)` lance alors une autre commande.
+
+**La décision :** les exercices jugent la commande entière, et acceptent les écritures équivalentes : options groupées, chemin absolu, paramètres nommés. Les exemples `icacls`, `ssh`, `history`, `crontab -r` et Claude Code sont corrigés d'après les outils réels et leur documentation. La leçon Scripts va au bout de sa promesse : l'élève écrit son propre script, l'autorise et le lance, en bash ou en PowerShell.
+
+**L'impact :** 32 cas de réponses vérifiés par des tests, dans les deux sens. `Get-Acl` et `icacls` refusent enfin un fichier qui n'existe pas.
+
+---
+
 ## 🧭 21 décembre 2026 — Une classe complète, même quand elle travaille bien
 
 *Espace enseignement · vérification serveur · audit de A à Z*

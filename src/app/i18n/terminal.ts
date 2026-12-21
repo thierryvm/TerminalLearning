@@ -663,6 +663,14 @@ const EXERCISE: Entry[] = [
  */
 const STEP_FEEDBACK: Entry[] = [
   [
+    'Le script doit être dans le dossier `projets` : revenez-y avec `cd ~/projets`.',
+    'The script must be in the `projets` folder: go back there with `cd ~/projets`.',
+  ],
+  [
+    '`{0}` n\'est plus là, ou il est vide : écrivez-le de nouveau dans le dossier `projets`.',
+    '`{0}` is no longer there, or it is empty: write it again in the `projets` folder.',
+  ],
+  [
     'Le journal doit être dans votre dossier personnel : revenez-y avec `cd ~`, puis recommencez.',
     'The log must be in your home folder: go back there with `cd ~`, then start again.',
   ],

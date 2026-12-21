@@ -5,7 +5,7 @@ import {
   validateComprendrePermissions, validateChmod, validateChown, validateSudo, validateSuidAudit, validateSecurityPermissions,
   validatePs, validateTop, validateBackground,
   validateRedirectionSortie, validatePipes, validateStderr, validateTee,
-  validateEnvVars, validatePathVariable, validateShellConfig, validateDotenv, validateScripts, validateCron,
+  validateEnvVars, validatePathVariable, validateShellConfig, validateDotenv, validateScripts, validateOwnScript, validateCron,
   validatePing, validateCurl, validateWget, validateDns, validateSsh, validateScp,
   validateGitConfig, validateGitStatusLog,
   validateAiHelp, validateAiHelpCapabilities, validateAiHelpLimits, validateAiHelpPrompts,
@@ -82,6 +82,14 @@ function historyBroken(state: TerminalState, env: EnvId): string | undefined {
   if (node.owner !== 'alice') return `\`${HISTORY_PATH[env]}\` appartient maintenant à \`${node.owner}\` : rendez-le à alice avec \`sudo chown alice ${HISTORY_PATH[env]}\`.`;
   return undefined;
 }
+
+/** scripts: the script the learner writes in ~/projets. */
+const OWN_SCRIPT: Record<EnvId, string> = { linux: 'mon-script.sh', macos: 'mon-script.sh', windows: 'mon-script.ps1' };
+/** Their script is gone, or empty: nothing left to run. */
+const ownScriptMissing = ({ env, state }: ExerciseCheckContext): string | undefined =>
+  homeFileContent(state, 'projets', OWN_SCRIPT[env])?.trim()
+    ? undefined
+    : `\`${OWN_SCRIPT[env]}\` n'est plus là, ou il est vide : écrivez-le de nouveau dans le dossier \`projets\`.`;
 
 /** arborescence: the learner's ~/documents is gone (moved or deleted), so the copy cannot be checked. */
 const DOCUMENTS_GONE = 'Le dossier `documents` n\'est plus à sa place (déplacé ou supprimé). Cliquez sur « Réinitialiser » pour retrouver le dossier de départ.';
@@ -258,12 +266,12 @@ export const curriculum: Module[] = [
           {
             type: 'text',
             content:
-              "La première compétence du terminal n'est pas de mémoriser des commandes — c'est de savoir **comment trouver de l'aide** quand on est bloqué. Cette leçon te donne les outils pour te débrouiller seul dans n'importe quel environnement.",
+              "La première compétence du terminal n'est pas de mémoriser des commandes — c'est de savoir **comment trouver de l'aide** quand on est bloqué. Cette leçon vous donne les outils pour vous débrouiller seul dans n'importe quel environnement.",
           },
           {
             type: 'tip',
             content:
-              'Dans ce simulateur, tape `help` à tout moment pour voir la liste des commandes disponibles. Tape `help <commande>` pour obtenir les détails d\'une commande spécifique.',
+              'Dans ce simulateur, tapez `help` à tout moment pour voir la liste des commandes disponibles. Tapez `help <commande>` pour obtenir les détails d\'une commande spécifique.',
           },
           {
             type: 'code',
@@ -296,17 +304,17 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Tape `help` pour afficher la liste des commandes disponibles dans ce simulateur.',
+          instruction: 'Tapez `help` pour afficher la liste des commandes disponibles dans ce simulateur.',
           instructionByEnv: {
-            windows: 'Tape `help` pour afficher la liste des commandes disponibles en PowerShell.',
+            windows: 'Tapez `help` pour afficher la liste des commandes disponibles en PowerShell.',
           },
-          hint: 'Tape simplement "help" et appuie sur Entrée',
+          hint: 'Tapez simplement "help" et appuyez sur Entrée',
           hintByEnv: {
-            windows: 'Tape simplement "help" et appuie sur Entrée',
+            windows: 'Tapez simplement "help" et appuyez sur Entrée',
           },
           validate: validateOrientation,
           successMessage:
-            "Parfait ! Tu sais maintenant comment explorer un terminal inconnu. Cette commande sera ton meilleur allié tout au long de la formation.",
+            "Parfait ! Vous savez maintenant comment explorer un terminal inconnu. Cette commande sera votre meilleure alliée tout au long de la formation.",
         },
       },
       {
@@ -1375,7 +1383,7 @@ export const curriculum: Module[] = [
             content: '$ chmod 755 projets/script.sh\n$ ls -l projets/script.sh\n-rwxr-xr-x 1 user user     68 Mar 30 10:00 projets/script.sh',
             label: 'Notation octale (Linux/macOS)',
             contentByEnv: {
-              windows: 'PS> icacls documents\\notes.txt\nnotes.txt BUILTIN\\Administrators:(I)(F)\n          NT AUTHORITY\\SYSTEM:(I)(F)\n          user:(I)(M)\n\nPS> Set-ExecutionPolicy RemoteSigned\n# Autorise les scripts locaux non signés',
+              windows: 'PS> icacls documents\\notes.txt\nnotes.txt BUILTIN\\Administrators:(I)(F)\n          NT AUTHORITY\\SYSTEM:(I)(F)\n          user:(I)(M)\n\nPS> Set-ExecutionPolicy -Scope CurrentUser RemoteSigned\n# Autorise les scripts locaux non signés',
             },
             labelByEnv: {
               windows: 'Afficher et modifier les permissions (Windows)',
@@ -1386,7 +1394,7 @@ export const curriculum: Module[] = [
             content: '$ chmod +x script.sh   # ajouter exécution à tous\n$ chmod u+x script.sh  # ajouter exécution au propriétaire\n$ chmod o-r fichier.txt # retirer lecture aux autres\n$ chmod 644 fichier.txt # rw-r--r--',
             label: 'Notation symbolique (Linux/macOS)',
             contentByEnv: {
-              windows: 'PS> icacls documents\\notes.txt /grant user:(R)\n# Accorder lecture à un utilisateur\nPS> icacls documents\\notes.txt /deny Invitds:(W)\n# Refuser l\'écriture aux invités\nPS> icacls documents\\notes.txt /reset\n# Réinitialiser aux permissions héritées',
+              windows: 'PS> icacls documents\\notes.txt /grant "user:(R)"\n# Accorder lecture à un utilisateur\nPS> icacls documents\\notes.txt /deny "bob:(W)"\n# Refuser l\'écriture au compte bob\nPS> icacls documents\\notes.txt /reset\n# Réinitialiser aux permissions héritées',
             },
             labelByEnv: {
               windows: 'icacls — modifier les droits d\'accès',
@@ -1414,11 +1422,11 @@ export const curriculum: Module[] = [
         exercise: {
           instruction: 'Rendez le script `projets/script.sh` exécutable avec `chmod +x`.',
           instructionByEnv: {
-            windows: 'Sur Windows, définissez la politique d\'exécution avec `Set-ExecutionPolicy RemoteSigned`.',
+            windows: 'Sur Windows, définissez la politique d\'exécution avec `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.',
           },
           hint: 'Tapez "chmod +x projets/script.sh"',
           hintByEnv: {
-            windows: 'Tapez "Set-ExecutionPolicy RemoteSigned" (requis pour exécuter des scripts PS1)',
+            windows: 'Tapez "Set-ExecutionPolicy -Scope CurrentUser RemoteSigned" (requis pour exécuter des scripts PS1)',
           },
           validate: validateChmod,
           successMessage: 'Super ! Vous maîtrisez les permissions d\'exécution.',
@@ -1455,7 +1463,7 @@ export const curriculum: Module[] = [
             content: '$ sudo chown -R user:user /home/user/projets\n# -R : récursif sur tout un dossier',
             label: 'chown récursif',
             contentByEnv: {
-              windows: 'PS> takeown /f C:\\projets /r /d y\n# /r : récursif, /d y : répondre oui\nPS> icacls C:\\projets /grant user:(OI)(CI)F /t\n# (OI)(CI) : hériter, F : Full Control, /t : récursif',
+              windows: 'PS> takeown /f projets /r /d y\n# /r : récursif, /d y : répondre oui\nPS> icacls projets /grant "user:(OI)(CI)F" /t\n# (OI)(CI) : hériter, F : Full Control, /t : récursif\n# Les guillemets sont obligatoires : sans eux, PowerShell exécute ce qui est entre parenthèses',
             },
             labelByEnv: {
               windows: 'Prise de possession récursive',
@@ -1653,7 +1661,7 @@ export const curriculum: Module[] = [
             content: '$ ls -ld /tmp\ndrwxrwxrwt 2 root root   4096 Mar 30 10:00 /tmp\n$ touch outil\n$ chmod 4755 outil\n$ ls -l outil\n-rwsr-xr-x 1 user user      0 Mar 30 10:00 outil\n$ chmod u-s outil\n$ ls -l outil\n-rwxr-xr-x 1 user user      0 Mar 30 10:00 outil',
             label: 'Poser et retirer un bit spécial',
             contentByEnv: {
-              windows: '# Windows n\'a pas de bits spéciaux : rien à poser ni à retirer.\n# Pour corriger un service vulnérable, un administrateur retire le droit accordé\n# en trop, puis rend aux utilisateurs la lecture et l\'exécution seulement :\n#   icacls outil.exe /remove:g Users     (retire le droit accordé)\n#   icacls outil.exe /grant Users:(RX)   (lecture et exécution)',
+              windows: '# Windows n\'a pas de bits spéciaux : rien à poser ni à retirer.\n# Pour corriger un service vulnérable, un administrateur retire le droit accordé\n# en trop, puis rend aux utilisateurs la lecture et l\'exécution seulement :\n#   icacls outil.exe /remove:g Users       (retire le droit accordé)\n#   icacls outil.exe /grant "Users:(RX)"   (lecture et exécution)',
             },
             labelByEnv: {
               windows: 'Corriger les droits d\'un programme (Windows)',
@@ -1800,7 +1808,7 @@ export const curriculum: Module[] = [
           {
             type: 'tip',
             content:
-              'Vérifiez régulièrement vos fichiers `.ssh/` : `ls -la ~/.ssh/` — la clé privée `id_rsa` doit être en `600`, le répertoire `.ssh` en `700`. GitHub et la plupart des serveurs refuseront les connexions si les permissions sont trop ouvertes.',
+              'Vérifiez régulièrement vos fichiers `.ssh/` : `ls -la ~/.ssh/` — la clé privée `id_rsa` doit être en `600`, le répertoire `.ssh` en `700`. Si d\'autres comptes peuvent lire la clé, c\'est votre propre client `ssh` qui refuse de s\'en servir (`UNPROTECTED PRIVATE KEY FILE`).',
             contentByEnv: {
               windows:
                 'Sur Windows, vérifiez que votre clé SSH privée n\'est accessible qu\'à votre compte : clic droit → Propriétés → Sécurité → Avancé. Retirez tous les accès sauf le vôtre.',
@@ -2555,10 +2563,10 @@ export const curriculum: Module[] = [
           {
             type: 'text',
             content:
-              '**Côté défense.**\n• Ne mettez jamais un secret dans la commande. Avec `mysql -u admin -p` sans valeur, le programme demande le mot de passe sans l\'afficher.\n• Une commande qui commence par une espace n\'entre pas dans l\'historique : le `~/.bashrc` d\'Ubuntu règle `HISTCONTROL=ignoreboth`.\n• `history -d 12` efface la ligne 12, `history -c` vide la liste de la session. Le fichier garde ce qui y est déjà écrit : réécrivez-le aussitôt avec `history -w`.\n• Un secret qui a fuité se change. Effacer la ligne ne suffit pas.',
+              '**Côté défense.**\n• Ne mettez jamais un secret dans la commande. Avec `mysql -u admin -p` sans valeur, le programme demande le mot de passe sans l\'afficher.\n• Une commande qui commence par une espace n\'entre pas dans l\'historique : le `~/.bashrc` d\'Ubuntu règle `HISTCONTROL=ignoreboth`.\n• `history -d 12` efface la ligne 12, `history -c` vide la liste de la session. Le fichier garde ce qui y est déjà écrit : `history -w` le remplace par la liste de la session. Après un `history -c`, il devient donc vide.\n• Un secret qui a fuité se change. Effacer la ligne ne suffit pas.',
             contentByEnv: {
               macos:
-                '**Côté défense.**\n• Ne mettez jamais un secret dans la commande. Avec `mysql -u admin -p` sans valeur, le programme demande le mot de passe sans l\'afficher.\n• Une commande qui commence par une espace n\'entre pas dans l\'historique : Oh My Zsh règle `setopt hist_ignore_space`.\n• zsh n\'a pas d\'option pour effacer une ligne : supprimez-la dans `~/.zsh_history` avec un éditeur, puis ouvrez un nouveau terminal.\n• Un secret qui a fuité se change. Effacer la ligne ne suffit pas.',
+                '**Côté défense.**\n• Ne mettez jamais un secret dans la commande. Avec `mysql -u admin -p` sans valeur, le programme demande le mot de passe sans l\'afficher.\n• Une commande qui commence par une espace n\'entre pas dans l\'historique si l\'option `setopt hist_ignore_space` est active. Oh My Zsh l\'active ; le zsh d\'origine de macOS, non : ajoutez-la à votre `~/.zshrc`.\n• zsh n\'a pas d\'option pour effacer une ligne : supprimez-la dans `~/.zsh_history` avec un éditeur, puis ouvrez un nouveau terminal.\n• Un secret qui a fuité se change. Effacer la ligne ne suffit pas.',
               windows:
                 '**Côté défense.**\n• Ne mettez jamais un secret dans la commande : laissez le programme vous le demander.\n• `Clear-History` vide la liste de la session, pas le fichier de PSReadLine.\n• Pour effacer ce fichier : `Remove-Item (Get-PSReadLineOption).HistorySavePath`.\n• Un secret qui a fuité se change. Effacer la ligne ne suffit pas.',
             },
@@ -2740,13 +2748,20 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '# 1. Créer le script\n$ touch mon-script.sh\n\n# 2. Le rendre exécutable\n$ chmod +x mon-script.sh\n\n# 3. L\'exécuter\n$ ./mon-script.sh\nBonjour user !\nWed Apr  8 17:00:00 UTC 2026',
+            content: '# 1. Créer le script\n$ echo \'echo "Bonjour $USER !"\' > mon-script.sh\n$ echo \'date\' >> mon-script.sh\n\n# 2. Le rendre exécutable\n$ chmod +x mon-script.sh\n\n# 3. L\'exécuter\n$ ./mon-script.sh\nBonjour user !\nWed Apr  8 17:00:00 UTC 2026',
             label: 'Créer et exécuter un script',
+            contentByEnv: {
+              windows: '# PowerShell a ses propres scripts : des fichiers .ps1\n# 1. Créer le script\nPS> Set-Content bonjour.ps1 \'Write-Output "Bonjour"\'\n\n# 2. Lui ajouter une ligne\nPS> Add-Content bonjour.ps1 \'Get-Date\'\n\n# 3. L\'exécuter\nPS> .\\bonjour.ps1',
+            },
           },
           {
             type: 'info',
             content:
               'Le `./` est obligatoire pour exécuter un script dans le répertoire courant — le shell ne cherche pas dans `.` par sécurité. Le script doit avoir le bit exécutable (`chmod +x`).',
+            contentByEnv: {
+              windows:
+                'Le `.\\` est obligatoire pour exécuter un script du dossier courant. Sur un PC neuf, Windows refuse les scripts : autorisez les vôtres une fois pour toutes avec `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.',
+            },
           },
           {
             type: 'tip',
@@ -2755,13 +2770,13 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Dans le répertoire `projets`, exécutez le script existant avec `./script.sh`.',
+          instruction: 'Dans le répertoire `projets`, exécutez le script existant avec `./script.sh`, puis écrivez et lancez le vôtre, `mon-script.sh`.',
           instructionByEnv: {
-            windows: 'Dans le répertoire `projets`, exécutez le script avec `bash script.sh` : un script bash a besoin de bash (celui de WSL ou de Git Bash), PowerShell ne l\'exécute pas lui-même.',
+            windows: 'Dans le répertoire `projets`, exécutez le script avec `bash script.sh` : un script bash a besoin de bash (celui de WSL ou de Git Bash), PowerShell ne l\'exécute pas lui-même. Écrivez ensuite votre propre script PowerShell, `mon-script.ps1`, et lancez-le.',
           },
-          hint: 'Faites d\'abord "cd projets" si ce n\'est pas déjà fait, puis "./script.sh"',
+          hint: 'Faites "cd projets", puis "./script.sh". Pour le vôtre : écrivez-le avec "echo", rendez-le exécutable avec "chmod +x", lancez-le avec "./"',
           hintByEnv: {
-            windows: 'Faites d\'abord "cd projets", puis "bash script.sh"',
+            windows: 'Faites "cd projets", puis "bash script.sh". Pour le vôtre : écrivez-le avec "Set-Content", lancez-le avec ".\\"',
           },
           steps: [
             {
@@ -2778,8 +2793,37 @@ export const curriculum: Module[] = [
               hintByEnv: { windows: 'Tapez : bash script.sh' },
               check: (ctx) => stepAccepts(validateScripts, ctx),
             },
+            {
+              instruction: 'À vous d\'écrire un script : mettez la commande `date` dans un nouveau fichier avec `echo \'date\' > mon-script.sh`.',
+              instructionByEnv: {
+                windows: 'À vous d\'écrire un script PowerShell : mettez la commande `Get-Date` dans un nouveau fichier avec `Set-Content mon-script.ps1 \'Get-Date\'`.',
+              },
+              hint: 'Tapez : echo \'date\' > mon-script.sh',
+              hintByEnv: { windows: 'Tapez : Set-Content mon-script.ps1 \'Get-Date\'' },
+              check: ({ env, state }) => Boolean(homeFileContent(state, 'projets', OWN_SCRIPT[env])?.trim()),
+              warn: ({ state }) => (inHomeDir(state, 'projets') ? undefined : 'Le script doit être dans le dossier `projets` : revenez-y avec `cd ~/projets`.'),
+            },
+            {
+              instruction: 'Un nouveau fichier n\'est pas exécutable. Donnez-lui ce droit avec `chmod +x mon-script.sh`.',
+              instructionByEnv: {
+                windows: 'Un PC neuf refuse les scripts. Autorisez les vôtres avec `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.',
+              },
+              hint: 'Tapez : chmod +x mon-script.sh',
+              hintByEnv: { windows: 'Tapez : Set-ExecutionPolicy -Scope CurrentUser RemoteSigned' },
+              check: ({ env, state }) =>
+                env === 'windows' ? state.executionPolicy === 'RemoteSigned' : homeFileMode(state, 'projets', OWN_SCRIPT[env])?.[3] === 'x',
+              warn: ownScriptMissing,
+            },
+            {
+              instruction: 'Lancez votre script avec `./mon-script.sh`.',
+              instructionByEnv: { windows: 'Lancez votre script avec `.\\mon-script.ps1`.' },
+              hint: 'Tapez : ./mon-script.sh',
+              hintByEnv: { windows: 'Tapez : .\\mon-script.ps1' },
+              check: (ctx) => stepAccepts(validateOwnScript, ctx) && ctx.lines.length > 0,
+              warn: ownScriptMissing,
+            },
           ],
-          successMessage: 'Bravo ! Vous venez d\'exécuter votre premier script bash.',
+          successMessage: 'Bravo ! Vous venez d\'écrire et de lancer votre premier script.',
         },
       },
       {
@@ -2799,7 +2843,7 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '$ crontab -l       # Lister les tâches planifiées\n$ crontab -e       # Éditer (ouvre vi/nano)\n$ crontab -r       # Supprimer toutes les tâches',
+            content: '$ crontab -l       # Lister les tâches planifiées\n$ crontab -e       # Éditer (ouvre vi/nano)\n$ crontab -r       # Supprimer TOUTES les tâches, sans confirmation',
             contentByEnv: {
               windows: 'PS> Get-ScheduledTask       # Lister les tâches planifiées',
             },
@@ -2969,7 +3013,7 @@ export const curriculum: Module[] = [
               windows: 'Usages courants (Windows)',
             },
             contentByEnv: {
-              windows: '# wget via winget (si installé)\nPS> wget https://example.com/fichier.zip\n\n# Alternative native PowerShell\nPS> Invoke-WebRequest -Uri https://example.com/fichier.zip -OutFile fichier.zip\n\n# Alias court\nPS> iwr https://example.com/fichier.zip -OutFile fichier.zip',
+              windows: '# La commande native de PowerShell\nPS> Invoke-WebRequest -Uri https://example.com/fichier.zip -OutFile fichier.zip\n\n# Alias court\nPS> iwr https://example.com/fichier.zip -OutFile fichier.zip',
             },
           },
           {
@@ -2977,7 +3021,7 @@ export const curriculum: Module[] = [
             content:
               '`wget` est préinstallé sur la plupart des distributions Linux et disponible via Homebrew sur macOS. Sur Windows, il faut l\'installer ou utiliser `Invoke-WebRequest` de PowerShell.',
             contentByEnv: {
-              windows: 'Sur Windows, l\'équivalent natif de `wget` est `Invoke-WebRequest` (alias `iwr`). La syntaxe est différente mais le résultat est identique : télécharger un fichier depuis une URL.',
+              windows: 'Sur Windows, l\'équivalent natif de `wget` est `Invoke-WebRequest` (alias `iwr`). Donnez toujours `-OutFile` : sans lui, la page s\'affiche et rien n\'est enregistré. Attention, dans Windows PowerShell 5.1, `wget` n\'est qu\'un alias d\'`Invoke-WebRequest`.',
             },
           },
           {
@@ -2993,7 +3037,7 @@ export const curriculum: Module[] = [
         exercise: {
           instruction: 'Téléchargez un fichier avec `wget https://example.com/fichier.zip`.',
           instructionByEnv: {
-            windows: 'Téléchargez un fichier avec `Invoke-WebRequest -Uri https://example.com/fichier.zip -OutFile fichier.zip` ou `wget https://example.com/fichier.zip`.',
+            windows: 'Téléchargez un fichier avec `Invoke-WebRequest -Uri https://example.com/fichier.zip -OutFile fichier.zip`.',
           },
           hint: 'Tapez: wget https://example.com/fichier.zip',
           hintByEnv: {
@@ -4532,9 +4576,9 @@ export const curriculum: Module[] = [
         description: "Découvrez le workflow terminal-first avec un agent IA agentique",
         blocks: [
           { type: 'text', content: "Claude Code est un agent IA qui vit dans votre terminal. Contrairement aux chatbots web, il peut lire vos fichiers, exécuter des commandes, analyser votre git history et modifier votre code — tout en expliquant chaque action. C'est l'incarnation du workflow terminal-first." },
-          { type: 'code', content: '# Installation\nnpm install -g @anthropic-ai/claude-code\n\n# Session interactive\nclaude\n\n# Question directe\nclaude "Qu\'est-ce que fait ce fichier ?"\n\n# Mode non-interactif (scripts, CI)\nclaude --print "Génère un README pour ce projet"\n\n# Combiner avec Unix\ngit diff HEAD~1 | claude "Revue de code"\ncat error.log | claude "Analyse ces erreurs"', label: 'Commandes Claude Code essentielles', contentByEnv: { windows: '# Installation (PowerShell)\nnpm install -g @anthropic-ai/claude-code\nclaude\ngit diff HEAD~1 | claude "Revue de code"\nGet-Content error.log | claude "Analyse ces erreurs"' } },
-          { type: 'code', content: '# Workflows puissants\ngrep -r "TypeError" src/ | claude "Identifie les patterns"\nclaude "Génère les tests Vitest pour src/auth.ts"\nclaude "Explique l\'architecture de ce projet"\nclaude "Migre ce composant de class à function component"', label: 'Workflows avancés' },
-          { type: 'tip', content: "Claude Code a accès à votre système de fichiers et peut exécuter des commandes. Pour les opérations destructives (suppression, réécriture), il demande toujours une confirmation. Ne désactivez jamais cette confirmation en production." },
+          { type: 'code', content: '# Installation\nnpm install -g @anthropic-ai/claude-code\n\n# Session interactive\nclaude\n\n# Question directe\nclaude "Qu\'est-ce que fait ce fichier ?"\n\n# Mode non-interactif (scripts, CI)\nclaude --print "Génère un README pour ce projet"\n\n# Combiner avec Unix\ngit diff HEAD~1 | claude -p "Revue de code"\ncat error.log | claude -p "Analyse ces erreurs"', label: 'Commandes Claude Code essentielles', contentByEnv: { windows: '# Installation (PowerShell)\nnpm install -g @anthropic-ai/claude-code\nclaude\ngit diff HEAD~1 | claude -p "Revue de code"\nGet-Content error.log | claude -p "Analyse ces erreurs"' } },
+          { type: 'code', content: '# Workflows puissants\ngrep -r "TypeError" src/ | claude -p "Identifie les patterns"\nclaude "Génère les tests Vitest pour src/auth.ts"\nclaude "Explique l\'architecture de ce projet"\nclaude "Migre ce composant de class à function component"', label: 'Workflows avancés' },
+          { type: 'tip', content: "Claude Code a accès à votre système de fichiers et peut exécuter des commandes. Selon le mode choisi, il vous demande votre accord avant de modifier un fichier ou de lancer une commande, ou bien un contrôle automatique bloque les actions risquées. Dans tous les cas, relisez ce qu'il propose, et ne coupez jamais ces protections (mode `bypassPermissions`) hors d'une machine jetable." },
         ],
         exercise: {
           instruction: "Explorez le workflow Claude Code avec `ai-help claude-cli`",
@@ -4549,8 +4593,8 @@ export const curriculum: Module[] = [
         description: "Applications concrètes selon votre métier : développeur, DevOps, data, cybersécurité, support, créatifs, enseignants",
         blocks: [
           { type: 'text', content: "L'IA n'est pas utilisée de la même façon selon le métier. Un DevOps l'utilise pour de l'infrastructure as code. Un enseignant pour générer des exercices. Un développeur fullstack pour accélérer les PR. Voici les cas d'usage concrets par rôle." },
-          { type: 'code', content: '# DevOps / SRE\nclaude "Génère un Dockerfile optimisé pour Node.js 20 + non-root user"\ncat alert.log | claude "Identifie la cause racine et propose un runbook"\nclaude "Écris un script bash pour nettoyer les images Docker orphelines"\nclaude "Identifie les vulnérabilités dans ce workflow GitHub Actions"', label: "DevOps — cas d'usage", contentByEnv: { windows: '# DevOps / SRE — PowerShell\nclaude "Génère un Dockerfile optimisé pour Node.js 20"\nGet-Content alert.log | claude "Identifie la cause racine"\nclaude "Écris un script PowerShell pour nettoyer les images Docker"' } },
-          { type: 'code', content: '# Développeur Fullstack\nclaude "Génère l\'endpoint REST POST /users avec validation Zod,\ngestion d\'erreur et tests Vitest"\ngit diff main...feature/auth | claude "Revue de code + sécurité"\n\n# Enseignant / Formateur\nclaude "Crée 5 exercices progressifs sur grep pour débutants Linux,\navec corrigés et erreurs fréquentes"\n\n# Étudiant en reconversion\n# Demandez l\'explication du POURQUOI, pas juste la solution', label: 'Fullstack + Enseignant + Étudiant' },
+          { type: 'code', content: '# DevOps / SRE\nclaude "Génère un Dockerfile optimisé pour Node.js 20 + non-root user"\ncat alert.log | claude -p "Identifie la cause racine et propose un runbook"\nclaude "Écris un script bash pour nettoyer les images Docker orphelines"\nclaude "Identifie les vulnérabilités dans ce workflow GitHub Actions"', label: "DevOps — cas d'usage", contentByEnv: { windows: '# DevOps / SRE — PowerShell\nclaude "Génère un Dockerfile optimisé pour Node.js 20"\nGet-Content alert.log | claude -p "Identifie la cause racine"\nclaude "Écris un script PowerShell pour nettoyer les images Docker"' } },
+          { type: 'code', content: '# Développeur Fullstack\nclaude "Génère l\'endpoint REST POST /users avec validation Zod,\ngestion d\'erreur et tests Vitest"\ngit diff main...feature/auth | claude -p "Revue de code + sécurité"\n\n# Enseignant / Formateur\nclaude "Crée 5 exercices progressifs sur grep pour débutants Linux,\navec corrigés et erreurs fréquentes"\n\n# Étudiant en reconversion\n# Demandez l\'explication du POURQUOI, pas juste la solution', label: 'Fullstack + Enseignant + Étudiant' },
           { type: 'info', content: "Pour les étudiants en reconversion : demandez à l'IA d'expliquer pourquoi une solution est préférable à une autre. C'est la différence entre apprendre et copier." },
           { type: 'tip', content: "Data, cybersécurité défensive, support informatique, créatifs : `ai-help careers` couvre aussi ces métiers. Et chaque métier a son parcours dans Terminal Learning, sur la page Parcours (lien en bas de l'accueil) : l'ordre des modules qui comptent pour lui, avec un lien direct vers chaque leçon clé." },
         ],
@@ -4584,8 +4628,8 @@ export const curriculum: Module[] = [
         description: "Synthèse : le cycle de vie complet d'un projet avec l'IA comme partenaire",
         blocks: [
           { type: 'text', content: "Vous avez maintenant toutes les pièces. Cette leçon les assemble dans un workflow complet — de la première conversation client jusqu'au monitoring en production. C'est le workflow que les développeurs seniors utilisent avec l'IA en 2026." },
-          { type: 'code', content: '# Cycle complet d\'un projet avec IA\n# 1. BRIEF\nclaude "Pose-moi les questions pour clarifier les specs."\n# 2. ARCHITECTURE\nclaude "Propose une architecture pour [description]. Stack : [stack]."\n# 3. IMPLÉMENTATION\n# IA génère → vous relisez → vous testez → vous committez\ngit add -p  # toujours réviser avant de stager\n# 4. REVUE\ngit diff main | claude "Revue : sécurité, perf, lisibilité"\n# 5. TESTS\nclaude "Génère les tests pour [fichier] avec edge cases."', label: 'Étapes 1–5 : brief à tests', contentByEnv: { windows: '# Même workflow sous PowerShell\ngit diff main | claude "Revue : sécurité, perf, lisibilité"\ngit add -p  # fonctionne identiquement dans Git Bash ou PowerShell' } },
-          { type: 'code', content: '# 6. CI/CD\n# Si le pipeline échoue :\ngh run view --log-failed | claude "Explique et corrige"\n# 7. DÉPLOIEMENT\nclaude "Checklist de déploiement pour [type de projet]"\n# 8. MONITORING\n# Si une alerte Sentry arrive :\nclaude "Analyse cette stack trace : [trace anonymisée]"\n\n# Votre IA ne remplace pas votre expertise.\n# Elle la rend 5× plus rapide.', label: 'Étapes 6–8 : CI/CD à monitoring' },
+          { type: 'code', content: '# Cycle complet d\'un projet avec IA\n# 1. BRIEF\nclaude "Pose-moi les questions pour clarifier les specs."\n# 2. ARCHITECTURE\nclaude "Propose une architecture pour [description]. Stack : [stack]."\n# 3. IMPLÉMENTATION\n# IA génère → vous relisez → vous testez → vous committez\ngit add -p  # toujours réviser avant de stager\n# 4. REVUE\ngit diff main | claude -p "Revue : sécurité, perf, lisibilité"\n# 5. TESTS\nclaude "Génère les tests pour [fichier] avec edge cases."', label: 'Étapes 1–5 : brief à tests', contentByEnv: { windows: '# Même workflow sous PowerShell\ngit diff main | claude -p "Revue : sécurité, perf, lisibilité"\ngit add -p  # fonctionne identiquement dans Git Bash ou PowerShell' } },
+          { type: 'code', content: '# 6. CI/CD\n# Si le pipeline échoue :\ngh run view --log-failed | claude -p "Explique et corrige"\n# 7. DÉPLOIEMENT\nclaude "Checklist de déploiement pour [type de projet]"\n# 8. MONITORING\n# Si une alerte Sentry arrive :\nclaude "Analyse cette stack trace : [trace anonymisée]"\n\n# Votre IA ne remplace pas votre expertise.\n# Elle la rend 5× plus rapide.', label: 'Étapes 6–8 : CI/CD à monitoring' },
           { type: 'tip', content: "Vous venez de terminer les modules du développeur de Terminal Learning, du terminal de base à l'IA professionnelle. Vous avez le profil d'un développeur autonome en 2026. Pour voir vos commandes avec les yeux d'un attaquant, le module « Sécurité offensive » vous attend." },
         ],
         exercise: {

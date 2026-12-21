@@ -32,6 +32,7 @@ import {
   validateShellConfig,
   validateDotenv,
   validateScripts,
+  validateOwnScript,
   validateCron,
   validatePing,
   validateCurl,
@@ -379,8 +380,9 @@ describe('validateCurl', () => {
 
 describe('validateWget', () => {
   it('accepts "wget https://example.com/file"', () => expect(validateWget('wget https://example.com/file', linux)).toBe(true));
-  it('accepts "Invoke-WebRequest https://example.com" on windows', () => expect(validateWget('Invoke-WebRequest https://example.com', win)).toBe(true));
-  it('accepts "iwr https://example.com" on windows', () => expect(validateWget('iwr https://example.com', win)).toBe(true));
+  it('accepts Invoke-WebRequest with -OutFile on windows', () => expect(validateWget('Invoke-WebRequest https://example.com/f.zip -OutFile f.zip', win)).toBe(true));
+  it('accepts iwr with -OutFile on windows', () => expect(validateWget('iwr -OutFile f.zip https://example.com/f.zip', win)).toBe(true));
+  it('rejects iwr without -OutFile: nothing is saved', () => expect(validateWget('iwr https://example.com', win)).toBe(false));
   it('rejects bare "wget"', () => expect(validateWget('wget', linux)).toBe(false));
 });
 
@@ -551,4 +553,45 @@ describe('validateChmod on windows teaches RemoteSigned only', () => {
     expect(validateChmod('Set-ExecutionPolicy Unrestricted', win)).toBe(false);
     expect(validateChmod('Set-ExecutionPolicy Bypass', win)).toBe(false);
   });
+});
+
+// Audit of 21/12/2026: wrong answers that used to pass, right ones that were refused.
+describe('validators — audit of December 2026', () => {
+  it.each([
+    ['another file name', validateCp, 'cp documents/notes.txt documents/notes-copy.txt-oops', win],
+    ['another file name', validateMv, 'mv documents/rapport.md documents/rapport-final.mdx', win],
+    ['-WhatIf removes nothing', validateRm, 'Remove-Item documents/notes.txt -WhatIf', win],
+    ['another file', validateCat, 'Get-Content documents/notes.txt.bak', win],
+    ['another file', validateTouch, 'New-Item memo.txt.bak', win],
+    ['a folder, not a file', validateTouch, 'New-Item memo.txt -ItemType Directory', win],
+    ['another file', validateGrep, 'Select-String important documents/notes.txt.bak', win],
+    ['positional pattern and path swapped', validateGrep, 'Select-String documents/notes.txt important', win],
+    ['30 lines, not 3', validateHeadTail, 'Get-Content documents/rapport.md | Select-Object -First 30', win],
+    ['a grant, not a reading', validateComprendrePermissions, 'icacls documents/notes.txt /grant Everyone:F', win],
+    ['a reset, not a reading', validateComprendrePermissions, 'icacls documents/notes.txt /reset', win],
+    ['no hidden files', validateLsLa, 'ls -lh', linux],
+    ['another number', validateHeadTail, 'head -30 documents/rapport.md', linux],
+  ] as const)('rejects %s', (_why, validate, command, env) => expect(validate(command, env)).toBe(false));
+
+  it.each([
+    [validateLsLa, 'ls -Force', win],
+    [validateLsLa, 'Get-ChildItem -Path . -Force', win],
+    [validateLsLa, 'ls -lha', linux],
+    [validateHeadTail, 'head -3 documents/rapport.md', linux],
+    [validateHeadTail, 'head -n3 documents/rapport.md', macos],
+    [validateHeadTail, 'Get-Content documents/rapport.md -TotalCount 3', win],
+    [validateGrep, 'Select-String -Pattern important -Path documents/notes.txt', win],
+    [validateGrep, 'Select-String -Path documents/notes.txt -Pattern "important"', win],
+    [validateCp, 'Copy-Item -Path documents/notes.txt -Destination documents/notes-copy.txt', win],
+    [validateCp, 'cp "documents/notes.txt" "documents/notes-copy.txt"', linux],
+    [validateChmod, 'chmod a+x projets/script.sh', linux],
+    [validateChmod, 'Set-ExecutionPolicy -Scope CurrentUser RemoteSigned', win],
+    [validatePipes, 'ls|wc -l', linux],
+    [validateCd, 'cd /home/user/documents', linux],
+    [validateCd, 'cd C:/Users/user/documents', win],
+    [validateComprendrePermissions, 'ls -la', linux],
+    [validateGitConfig, 'git config -l', linux],
+    [validateOwnScript, './mon-script.sh', linux],
+    [validateOwnScript, './mon-script.ps1', win],
+  ] as const)('accepts %o %s', (validate, command, env) => expect(validate(command, env)).toBe(true));
 });
