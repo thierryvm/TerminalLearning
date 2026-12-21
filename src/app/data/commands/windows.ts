@@ -567,28 +567,22 @@ export function handleWindows(
     // ── permissions ───────────────────────────────────────────────────────────
     case 'get-acl':
     case 'icacls': {
+      if (env !== 'windows') return null;
       if (args.length === 0) return { lines: [{ text: `Usage: ${cmd} fichier`, type: 'error' }], newState };
-      if (cmd === 'icacls' && env === 'windows') {
+      if (cmd === 'icacls') {
         const { lines, root, status } = runIcacls(newState, args, {
           resolve: (p) => deps.resolve(newState, p),
           node: (p) => nodeAt(newState.root, deps.resolve(newState, p)),
         });
         return { lines, newState: root ? { ...newState, root } : newState, status };
       }
-      const target = args[0];
-      const node = env === 'windows' ? nodeAt(newState.root, deps.resolve(newState, target)) : null;
-      if (node) {
-        return { lines: aclEntries(newState, node).map((e, i) => ({ text: i ? `      ${e}` : `${target}  ${e}`, type: 'output' })), newState };
+      const target = psPath(args) ?? args[0];
+      const node = nodeAt(newState.root, deps.resolve(newState, target));
+      // An ACL belongs to something that exists: a wrong path is refused.
+      if (!node) {
+        return { lines: [{ text: `Get-Acl: Cannot find path '${deps.winPath(newState, target)}' because it does not exist.`, type: 'error' }], newState, status: 1 };
       }
-      return {
-        lines: [
-          { text: `${target}  NT AUTHORITY\\SYSTEM:(I)(F)`, type: 'output' },
-          { text: '      BUILTIN\\Administrators:(I)(F)', type: 'output' },
-          { text: `      ${newState.user}:(I)(M)`, type: 'output' },
-          { text: '      BUILTIN\\Users:(I)(RX)', type: 'output' },
-        ],
-        newState,
-      };
+      return { lines: aclEntries(newState, node).map((e, i) => ({ text: i ? `      ${e}` : `${target}  ${e}`, type: 'output' })), newState };
     }
 
     // ── Get-FileHash: the PowerShell sha256sum → psCrypto.ts ──────────────────

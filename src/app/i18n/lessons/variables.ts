@@ -164,10 +164,10 @@ export const VARIABLES_EN: ModuleBody = {
         },
         {
           content:
-            '**The defender\'s side.**\n• Never put a secret in the command. With `mysql -u admin -p` and no value, the program asks for the password without showing it.\n• A command that starts with a space does not go into the history: Ubuntu\'s `~/.bashrc` sets `HISTCONTROL=ignoreboth`.\n• `history -d 12` deletes line 12, `history -c` empties the session\'s list. The file keeps what is already written in it: rewrite it right away with `history -w`.\n• A secret that leaked gets changed. Deleting the line is not enough.',
+            '**The defender\'s side.**\n• Never put a secret in the command. With `mysql -u admin -p` and no value, the program asks for the password without showing it.\n• A command that starts with a space does not go into the history: Ubuntu\'s `~/.bashrc` sets `HISTCONTROL=ignoreboth`.\n• `history -d 12` deletes line 12, `history -c` empties the session\'s list. The file keeps what is already written in it: `history -w` replaces it with the session\'s list. After a `history -c`, it therefore becomes empty.\n• A secret that leaked gets changed. Deleting the line is not enough.',
           contentByEnv: {
             macos:
-              '**The defender\'s side.**\n• Never put a secret in the command. With `mysql -u admin -p` and no value, the program asks for the password without showing it.\n• A command that starts with a space does not go into the history: Oh My Zsh sets `setopt hist_ignore_space`.\n• zsh has no option to delete a line: delete it in `~/.zsh_history` with an editor, then open a new terminal.\n• A secret that leaked gets changed. Deleting the line is not enough.',
+              '**The defender\'s side.**\n• Never put a secret in the command. With `mysql -u admin -p` and no value, the program asks for the password without showing it.\n• A command that starts with a space does not go into the history if the option `setopt hist_ignore_space` is on. Oh My Zsh turns it on; the stock zsh of macOS does not: add it to your `~/.zshrc`.\n• zsh has no option to delete a line: delete it in `~/.zsh_history` with an editor, then open a new terminal.\n• A secret that leaked gets changed. Deleting the line is not enough.',
             windows:
               '**The defender\'s side.**\n• Never put a secret in the command: let the program ask you for it.\n• `Clear-History` empties the session\'s list, not PSReadLine\'s file.\n• To delete that file: `Remove-Item (Get-PSReadLineOption).HistorySavePath`.\n• A secret that leaked gets changed. Deleting the line is not enough.',
           },
@@ -298,12 +298,20 @@ export const VARIABLES_EN: ModuleBody = {
         },
         {
           content:
-            '# 1. Create the script\n$ touch mon-script.sh\n\n# 2. Make it executable\n$ chmod +x mon-script.sh\n\n# 3. Run it\n$ ./mon-script.sh\nHello user!\nWed Apr  8 17:00:00 UTC 2026',
+            '# 1. Create the script\n$ echo \'echo "Hello $USER!"\' > mon-script.sh\n$ echo \'date\' >> mon-script.sh\n\n# 2. Make it executable\n$ chmod +x mon-script.sh\n\n# 3. Run it\n$ ./mon-script.sh\nHello user!\nWed Apr  8 17:00:00 UTC 2026',
           label: 'Create and run a script',
+          contentByEnv: {
+            windows:
+              '# PowerShell has its own scripts: .ps1 files\n# 1. Create the script\nPS> Set-Content bonjour.ps1 \'Write-Output "Hello"\'\n\n# 2. Add a line to it\nPS> Add-Content bonjour.ps1 \'Get-Date\'\n\n# 3. Run it\nPS> .\\bonjour.ps1',
+          },
         },
         {
           content:
             'The `./` is required to run a script in the current directory — for security reasons, the shell does not look in `.`. The script must have the executable bit (`chmod +x`).',
+          contentByEnv: {
+            windows:
+              'The `.\\` is required to run a script of the current folder. On a new PC, Windows refuses scripts: allow yours once and for all with `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.',
+          },
         },
         {
           content:
@@ -311,16 +319,16 @@ export const VARIABLES_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction: 'In the `projets` directory, run the existing script with `./script.sh`.',
+        instruction: 'In the `projets` directory, run the existing script with `./script.sh`, then write and run your own, `mon-script.sh`.',
         instructionByEnv: {
           windows:
-            'In the `projets` directory, run the script with `bash script.sh`: a bash script needs bash (the one from WSL or from Git Bash), PowerShell does not run it itself.',
+            'In the `projets` directory, run the script with `bash script.sh`: a bash script needs bash (the one from WSL or from Git Bash), PowerShell does not run it itself. Then write your own PowerShell script, `mon-script.ps1`, and run it.',
         },
-        hint: 'First do "cd projets" if you have not already, then "./script.sh"',
+        hint: 'Do "cd projets", then "./script.sh". For your own: write it with "echo", make it executable with "chmod +x", run it with "./"',
         hintByEnv: {
-          windows: 'First do "cd projets", then "bash script.sh"',
+          windows: 'Do "cd projets", then "bash script.sh". For your own: write it with "Set-Content", run it with ".\\"',
         },
-        successMessage: 'Well done! You have just run your first bash script.',
+        successMessage: 'Well done! You have just written and run your first script.',
         steps: [
           {
             instruction: 'Go into the project folder with `cd projets`.',
@@ -333,6 +341,28 @@ export const VARIABLES_EN: ModuleBody = {
             },
             hint: 'Type: ./script.sh',
             hintByEnv: { windows: 'Type: bash script.sh' },
+          },
+          {
+            instruction: 'Your turn to write a script: put the command `date` in a new file with `echo \'date\' > mon-script.sh`.',
+            instructionByEnv: {
+              windows: 'Your turn to write a PowerShell script: put the command `Get-Date` in a new file with `Set-Content mon-script.ps1 \'Get-Date\'`.',
+            },
+            hint: 'Type: echo \'date\' > mon-script.sh',
+            hintByEnv: { windows: 'Type: Set-Content mon-script.ps1 \'Get-Date\'' },
+          },
+          {
+            instruction: 'A new file is not executable. Give it that right with `chmod +x mon-script.sh`.',
+            instructionByEnv: {
+              windows: 'A new PC refuses scripts. Allow yours with `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.',
+            },
+            hint: 'Type: chmod +x mon-script.sh',
+            hintByEnv: { windows: 'Type: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned' },
+          },
+          {
+            instruction: 'Run your script with `./mon-script.sh`.',
+            instructionByEnv: { windows: 'Run your script with `.\\mon-script.ps1`.' },
+            hint: 'Type: ./mon-script.sh',
+            hintByEnv: { windows: 'Type: .\\mon-script.ps1' },
           },
         ],
       },
@@ -351,7 +381,7 @@ export const VARIABLES_EN: ModuleBody = {
         },
         {
           content:
-            '$ crontab -l       # List the scheduled jobs\n$ crontab -e       # Edit (opens vi/nano)\n$ crontab -r       # Delete all the jobs',
+            '$ crontab -l       # List the scheduled jobs\n$ crontab -e       # Edit (opens vi/nano)\n$ crontab -r       # Delete ALL the jobs, without asking',
           contentByEnv: {
             windows: 'PS> Get-ScheduledTask       # List the scheduled tasks',
           },

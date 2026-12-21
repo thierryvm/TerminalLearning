@@ -199,7 +199,7 @@ export const CAREER_PATHS_EN: Record<string, CareerPathText> = {
       'A permission that is too wide is the classic way in, a SUID root program the shortcut to the top, and sudo the key to the safe.',
       'See what is running, and under which account.',
       'Sort a large amount of data and keep your loot in a file.',
-      'Secrets left in the shell history or a .env file, and scheduled tasks that are poorly protected.',
+      'Secrets left in the shell history or a .env file, and the list of scheduled tasks, which an attacker always reads.',
       'Understand SSH keys and query a web server.',
       'Find a password forgotten in the history of a repository.',
       'The method and the legal frame, the reconnaissance of a machine, the hunt for forgotten passwords, what really protects a secret, then privilege escalation: every flaw found is fixed too.',

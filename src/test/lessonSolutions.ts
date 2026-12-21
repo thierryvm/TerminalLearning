@@ -58,7 +58,7 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
   'lecture/wc': { all: ['wc -l documents/rapport.md'], windows: ['(Get-Content documents/rapport.md).Count'] },
   // ── permissions ──
   'permissions/comprendre-permissions': { all: ['ls -l'], windows: ['Get-Acl documents/notes.txt'] },
-  'permissions/chmod': { all: ['chmod +x projets/script.sh'], windows: ['Set-ExecutionPolicy RemoteSigned'] },
+  'permissions/chmod': { all: ['chmod +x projets/script.sh'], windows: ['Set-ExecutionPolicy -Scope CurrentUser RemoteSigned'] },
   'permissions/chown': { all: ['ls -l documents', 'sudo chown user documents/rapport.txt'], windows: ['Get-ChildItem documents', 'Get-Acl documents/notes.txt'] },
   'permissions/sudo': { all: ['sudo whoami'], windows: ['whoami'] },
   'permissions/suid-sgid-sticky': {
@@ -142,7 +142,10 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
     ],
   },
   'variables/dotenv': { all: ['cd projets', 'cat .env'], windows: ['cd projets', 'Get-Content .env'] },
-  'variables/scripts': { all: ['cd projets', './script.sh'], windows: ['cd projets', 'bash script.sh'] },
+  'variables/scripts': {
+    all: ['cd projets', './script.sh', "echo 'date' > mon-script.sh", 'chmod +x mon-script.sh', './mon-script.sh'],
+    windows: ['cd projets', 'bash script.sh', "Set-Content mon-script.ps1 'Get-Date'", 'Set-ExecutionPolicy -Scope CurrentUser RemoteSigned', '.\\mon-script.ps1'],
+  },
   'variables/cron': { all: ['crontab -l'], windows: ['Get-ScheduledTask'] },
   // ── réseau ──
   'reseau/ping': { all: ['ping google.com'] },

@@ -53,6 +53,7 @@ const ENGINE: Entry[] = [
   ['(tee: la sortie serait copiée vers {0} — simulation sans stdin)', '(tee: the output would be copied to {0} — simulation without stdin)'],
   ['(aucun job actif dans ce terminal simulé)', '(no active job in this simulated terminal)'],
   ['trop de scripts imbriqués (limite du simulateur)', 'too many nested scripts (simulator limit)'],
+  ["Ce terminal d'entraînement s'arrête là : la commande produit trop de texte.", 'This practice terminal stops here: the command produces too much text.'],
   ['{0}{1}: script interrompu après {2} lignes exécutées (limite du simulateur)', '{0}{1}: script stopped after {2} lines run (simulator limit)'],
   ['ssh-keygen -{0} n\'est pas simulé dans ce terminal : essayez-le dans le terminal de votre ordinateur.', 'ssh-keygen -{0} is not simulated in this terminal: try it in the terminal of your computer.'],
   ['{0}: commande introuvable.', '{0}: command not found.'],
@@ -772,6 +773,14 @@ const STEP_FEEDBACK: Entry[] = [
   [
     'Une sauvegarde automatique tourne sur ce poste : à auditer. PowerShell est ouvert en administrateur.',
     'An automatic backup runs on this computer: to be audited. PowerShell is open as administrator.',
+  ],
+  [
+    'Le script doit être dans le dossier `projets` : revenez-y avec `cd ~/projets`.',
+    'The script must be in the `projets` folder: go back there with `cd ~/projets`.',
+  ],
+  [
+    '`{0}` n\'est plus là, ou il est vide : écrivez-le de nouveau dans le dossier `projets`.',
+    '`{0}` is no longer there, or it is empty: write it again in the `projets` folder.',
   ],
   [
     'Le journal doit être dans votre dossier personnel : revenez-y avec `cd ~`, puis recommencez.',

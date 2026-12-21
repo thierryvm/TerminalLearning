@@ -154,6 +154,8 @@ const VALIDATOR_TEXT = ['"Bonjour le monde!"'];
 const SAID_ALOUD: Record<string, string> = {
   '$ echo "Serveur lancé !"': '$ echo "Server started!"',
   'PS> $job = Start-Job -ScriptBlock { Start-Sleep 30; "Terminé!" }': 'PS> $job = Start-Job -ScriptBlock { Start-Sleep 30; "Done!" }',
+  '$ echo \'echo "Bonjour $USER !"\' > mon-script.sh': '$ echo \'echo "Hello $USER!"\' > mon-script.sh',
+  'PS> Set-Content bonjour.ps1 \'Write-Output "Bonjour"\'': 'PS> Set-Content bonjour.ps1 \'Write-Output "Hello"\'',
 };
 
 /**

@@ -128,7 +128,7 @@ export const RESEAU_EN: ModuleBody = {
           },
           contentByEnv: {
             windows:
-              '# wget via winget (if installed)\nPS> wget https://example.com/fichier.zip\n\n# Native PowerShell alternative\nPS> Invoke-WebRequest -Uri https://example.com/fichier.zip -OutFile fichier.zip\n\n# Short alias\nPS> iwr https://example.com/fichier.zip -OutFile fichier.zip',
+              '# The native PowerShell command\nPS> Invoke-WebRequest -Uri https://example.com/fichier.zip -OutFile fichier.zip\n\n# Short alias\nPS> iwr https://example.com/fichier.zip -OutFile fichier.zip',
           },
         },
         {
@@ -136,7 +136,7 @@ export const RESEAU_EN: ModuleBody = {
             '`wget` is preinstalled on most Linux distributions and available via Homebrew on macOS. On Windows, you have to install it or use `Invoke-WebRequest` from PowerShell.',
           contentByEnv: {
             windows:
-              'On Windows, the native equivalent of `wget` is `Invoke-WebRequest` (alias `iwr`). The syntax is different but the result is the same: downloading a file from a URL.',
+              'On Windows, the native equivalent of `wget` is `Invoke-WebRequest` (alias `iwr`). Always give `-OutFile`: without it, the page is displayed and nothing is saved. Careful, in Windows PowerShell 5.1, `wget` is only an alias of `Invoke-WebRequest`.',
           },
         },
         {
@@ -153,7 +153,7 @@ export const RESEAU_EN: ModuleBody = {
         instruction: 'Download a file with `wget https://example.com/fichier.zip`.',
         instructionByEnv: {
           windows:
-            'Download a file with `Invoke-WebRequest -Uri https://example.com/fichier.zip -OutFile fichier.zip` or `wget https://example.com/fichier.zip`.',
+            'Download a file with `Invoke-WebRequest -Uri https://example.com/fichier.zip -OutFile fichier.zip`.',
         },
         hint: 'Type: wget https://example.com/fichier.zip',
         hintByEnv: {

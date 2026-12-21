@@ -430,7 +430,7 @@ export const LANDING_CONTENT_EN = {
     },
   ],
   forTeachers: [
-    { title: 'Today, with nothing to ask for', description: 'Your students open the site and practise right away: no account, no install, every lesson open.' },
+    { title: 'Today, with nothing to ask for', description: 'Your students open the site and practise right away: no account, no install. Free access opens every lesson in one click.' },
     { title: 'A teacher space, on request', description: "Ask for it from your profile. Once approved, you create a class, share an invitation code, set a career path as an assignment and follow each student's progress." },
     { title: 'A school space', description: 'A school, university or training centre approves its own teachers and only sees its own classes. It opens on request.' },
   ],

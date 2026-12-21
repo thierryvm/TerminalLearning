@@ -1047,11 +1047,15 @@ describe('curriculum — spot-checks per lesson × env', () => {
     const scripts = exercise('variables', 'scripts');
     it('linux + macos: ./script.sh and bash script.sh pass', () => {
       expect(play(scripts, 'linux', ['cd projets', './script.sh'])).toBe(2);
+      expect(play(scripts, 'linux', ['cd projets', './script.sh', "echo 'date' > mon-script.sh", './mon-script.sh'])).toBe(3);
+      expect(play(scripts, 'linux', ['cd projets', './script.sh', "echo 'date' > mon-script.sh", 'chmod +x mon-script.sh', './mon-script.sh'])).toBe(5);
+      expect(play(scripts, 'linux', ['cd projets', './script.sh', 'touch mon-script.sh'])).toBe(2);
       expect(play(scripts, 'linux', ['cd projets', 'bash script.sh'])).toBe(2);
       expect(play(scripts, 'macos', ['cd projets', './script.sh'])).toBe(2);
     });
     it('windows: bash script.sh passes', () => {
       expect(play(scripts, 'windows', ['cd projets', 'bash script.sh'])).toBe(2);
+      expect(play(scripts, 'windows', ['cd projets', 'bash script.sh', "Set-Content mon-script.ps1 'Get-Date'", 'Set-ExecutionPolicy RemoteSigned -Scope CurrentUser', '.\\mon-script.ps1'])).toBe(5);
     });
   });
 
@@ -1108,7 +1112,7 @@ describe('curriculum — spot-checks per lesson × env', () => {
       expect(ex('reseau', 'wget').validate('wget https://example.com/f.zip', 'windows')).toBe(true);
     });
     it('windows: iwr / Invoke-WebRequest also pass', () => {
-      expect(ex('reseau', 'wget').validate('iwr https://example.com/f.zip', 'windows')).toBe(true);
+      expect(ex('reseau', 'wget').validate('iwr https://example.com/f.zip -OutFile f.zip', 'windows')).toBe(true);
     });
   });
 

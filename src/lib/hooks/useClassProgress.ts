@@ -36,6 +36,34 @@ export interface UseClassProgressResult {
 /** Postgres "insufficient privilege" — raised by the RPC for a class that is not yours. */
 const PG_INSUFFICIENT_PRIVILEGE = '42501';
 
+/** Rows asked per request. PostgREST caps every answer (1,000 rows by default on Supabase), without an error. */
+const PAGE_SIZE = 1000;
+/** Far above a real class (500 students × 80 lessons): past it, say « error » rather than show a partial class. */
+const MAX_PAGES = 40;
+
+/**
+ * Every row of `get_class_progress`, page after page. The RPC returns one row
+ * per (student, completed lesson): 13 students who finished 77 lessons already
+ * pass the cap, and the last enrolled would vanish from the page and the CSV.
+ * The exact count says when to stop, whatever the cap of the project is.
+ */
+async function fetchAllProgress(
+  client: NonNullable<typeof supabase>,
+  classId: string,
+): Promise<{ rows: ClassProgressRow[]; error: { code?: string } | null }> {
+  const rows: ClassProgressRow[] = [];
+  for (let page = 0; page < MAX_PAGES; page++) {
+    const { data, error, count } = await client
+      .rpc('get_class_progress', { p_class_id: classId }, { count: 'exact' })
+      .range(rows.length, rows.length + PAGE_SIZE - 1);
+    if (error) return { rows: [], error };
+    const got = data ?? [];
+    rows.push(...got);
+    if (got.length === 0 || rows.length >= (count ?? 0)) return { rows, error: null };
+  }
+  return { rows: [], error: { code: 'too-many-rows' } };
+}
+
 const UUID_RX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function useClassProgress(classId: string | undefined): UseClassProgressResult {
@@ -71,7 +99,7 @@ export function useClassProgress(classId: string | undefined): UseClassProgressR
           .select('id, name, invitation_code, created_at, archived_at')
           .eq('id', classId)
           .maybeSingle(),
-        supabase.rpc('get_class_progress', { p_class_id: classId }),
+        fetchAllProgress(supabase, classId),
       ]);
       if (stale()) return;
 
@@ -90,7 +118,7 @@ export function useClassProgress(classId: string | undefined): UseClassProgressR
         return;
       }
       setClassInfo(classRes.data);
-      setRows(progressRes.data ?? []);
+      setRows(progressRes.rows);
       setStatus('ready');
       shownClassId.current = classId;
     } catch {

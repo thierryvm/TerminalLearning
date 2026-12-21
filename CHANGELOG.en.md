@@ -11,9 +11,33 @@
 
 **The challenge:** a password “encrypted” in base64 can be read with one command, and a backup run by `root` can give the whole machine away if its script is open to everyone. These two common mistakes had no lesson. On Windows, the simulator could neither compute a fingerprint nor decode base64, and `icacls` always showed the same rights.
 
-**The decision:** two more lessons. “Encode, hash, encrypt” has you decode a secret, then spot a changed program by comparing two SHA-256 fingerprints. “Privilege escalation” has you read `/etc/crontab`, find the script everyone can change, prove the weakness without touching it, then close it. The engine learns `shasum -a 256`, `Get-FileHash`, the `[Convert]` expressions of PowerShell, and `icacls /remove:g Users` really takes the right away. Two older lessons showed `icacls` without quotes, which PowerShell refuses: they are fixed.
+**The decision:** two more lessons. “Encode, hash, encrypt” has you decode a secret, then spot a changed program by comparing two SHA-256 fingerprints. “Privilege escalation” has you read `/etc/crontab`, find the script everyone can change, prove the weakness without touching it, then close it. The engine learns `shasum -a 256`, `Get-FileHash`, the `[Convert]` expressions of PowerShell, and `icacls /remove:g Users` really takes the right away.
 
-**The impact:** the module grows to 5 lessons, the curriculum to 79, in French and English, on Linux, macOS and Windows. 24 new tests; 4,695 tests green.
+**The impact:** the module grows to 5 lessons, the curriculum to 79, in French and English, on Linux, macOS and Windows. 24 new tests; 4,741 tests green.
+
+---
+
+## 🎓 21 December 2026 — Exercises that judge fairly
+
+*Lessons · exercises · follow-up of the audit from A to Z*
+
+**The challenge:** by replaying the lessons against a real shell, the audit found wrong answers accepted and right answers refused. `Remove-Item -WhatIf` deletes nothing and yet got a well done; `head -3`, which everyone types, was refused. A Windows lesson showed `icacls` without quotes: in PowerShell, `(R)` then runs another command.
+
+**The decision:** the exercises judge the whole command, and accept equivalent spellings: grouped options, absolute path, named parameters. The `icacls`, `ssh`, `history`, `crontab -r` and Claude Code examples are corrected from the real tools and their documentation. The Scripts lesson keeps its promise to the end: the student writes their own script, allows it and runs it, in bash or in PowerShell.
+
+**The impact:** 32 answers checked by tests, both ways. `Get-Acl` and `icacls` finally refuse a file that does not exist.
+
+---
+
+## 🧭 21 December 2026 — A complete class, even when it works hard
+
+*Teaching space · server check · audit from A to Z*
+
+**The challenge:** a new full audit found a quiet defect: the database only returns 1,000 rows at a time, and the class page asked for a single batch. With 77 lessons, thirteen students who finish everything are enough to pass the limit, and the last ones enrolled vanished from the tracking and the CSV without a word. The server's terminal, for its part, accepted commands that make files swell without end.
+
+**The decision:** the class page reads every page of results and shows an error rather than a truncated class. The engine bounds the text a command line can produce, inside the line itself. Migration `048` limits what a school administrator can change for the other members (their role, nothing else), the number of lessons recorded per account and the unreadable names on certificates.
+
+**The impact:** the memory of the replay goes from 918 MB to 64 MB in the worst case measured. Every fix has its test, SQL included.
 
 ---
 
