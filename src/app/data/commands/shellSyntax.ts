@@ -88,8 +88,9 @@ function tokenize(line: string, env: TerminalEnv): { tokens: Token[] } | { error
       continue;
     }
     if (env === 'windows') {
-      if (ch === '(') depth++;
-      else if (ch === ')' && depth > 0) depth--;
+      // `@{ Id=1; Level=2 }` is one value too: its `;` does not end the command.
+      if (ch === '(' || (ch === '{' && (depth > 0 || line[i - 1] === '@'))) depth++;
+      else if ((ch === ')' || ch === '}') && depth > 0) depth--;
       else if (depth > 0 && OPERATOR_CHARS.has(ch)) {
         word += ch;
         continue;

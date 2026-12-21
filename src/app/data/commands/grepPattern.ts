@@ -202,6 +202,31 @@ function groupStart(source: string): number {
 export interface PatternOptions { dialect: GrepDialect; ignoreCase?: boolean; word?: boolean; line?: boolean; mac?: boolean }
 
 /** One regular expression for all the patterns (`-e a -e b`), or grep's own error message. */
+/**
+ * `(a+)+`, `(.*)*`: a repeated group that repeats inside. JavaScript has no
+ * limit on backtracking (PCRE stops), so such a pattern can freeze the page.
+ */
+function repeatsInsideRepeat(source: string): boolean {
+  const repeat = /^(?:[*+]|\{\d+,\})/;
+  const open: boolean[] = [];
+  let inside = false;
+  for (let i = 0; i < source.length; i++) {
+    const c = source[i];
+    if (c === '\\') { i++; continue; }
+    if (c === '[') {
+      // A bracket holds plain characters up to its `]`.
+      for (i++; i < source.length && source[i] !== ']'; i++) if (source[i] === '\\') i++;
+    } else if (c === '(') { open.push(inside); inside = false; }
+    else if (c === ')') {
+      const again = repeat.test(source.slice(i + 1, i + 24));
+      if (again && inside) return true;
+      inside = inside || again || (open.pop() ?? false);
+      continue;
+    } else if (repeat.test(source.slice(i, i + 24))) inside = true;
+  }
+  return false;
+}
+
 export function grepPattern(patterns: string[], o: PatternOptions): PatternResult {
   const parts: string[] = [];
   for (const pattern of patterns) {
@@ -216,6 +241,7 @@ export function grepPattern(patterns: string[], o: PatternOptions): PatternResul
   let source = parts.length === 1 ? parts[0] : parts.map((s) => `(?:${s})`).join('|');
   if (o.line) source = `^(?:${source})$`;
   else if (o.word) source = `(?<!${WORD})(?:${source})(?!${WORD})`;
+  if (o.dialect === 'js' && repeatsInsideRepeat(source)) return { ok: false, error: 'exceeded PCRE\'s backtracking limit' };
   // A raw JavaScript pattern may hold escapes the `u` flag refuses (`\-`).
   const flags = `${o.ignoreCase ? 'i' : ''}${o.dialect === 'js' && !o.word ? '' : 'u'}`;
   try {

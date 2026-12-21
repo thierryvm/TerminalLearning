@@ -13,5 +13,12 @@ export const UNIX_ONLY: ReadonlyMap<string, string> = new Map([
   ['top', 'Get-Process'],
   ['htop', 'Get-Process'],
   ['jobs', 'Get-Job'],
+  ['ss', 'Get-NetTCPConnection -State Listen'],
+  ['lsof', 'Get-NetTCPConnection -LocalPort 3000'],
+  ['who', 'query user'],
+  ['last', 'Get-WinEvent -FilterHashtable @{ LogName=\'Security\'; Id=4624 }'],
+  ['journalctl', 'Get-WinEvent -LogName System -MaxEvents 10'],
+  ['strings', 'Select-String "[ -~]{4,}" documents\\notes.txt'],
+  ['xxd', 'Format-Hex documents\\notes.txt'],
   ['crontab', 'Get-ScheduledTask'],
 ]);

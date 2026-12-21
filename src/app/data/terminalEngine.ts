@@ -19,6 +19,10 @@ import { compareLines, compareTable, psWhereObject } from './commands/psFilters'
 import { getopt, pushAll } from './commands/textTools';
 import type { OptionSpec, ReadText } from './commands/textTools';
 import { runSshd } from './commands/sshd';
+import { runLsof, runSs } from './commands/sockets';
+import { runLast, runWho } from './commands/logins';
+import { runJournalctl } from './commands/journal';
+import { runFormatHex, runStrings, runXxd } from './commands/hexdump';
 import { runBase64, runSha256sum, runShasum } from './commands/encoding';
 import { expandAliases, runAlias } from './commands/aliases';
 import { runEcho, runPrintf } from './commands/echo';
@@ -234,6 +238,7 @@ const COMPLETION_COMMANDS = [
   'pwd', 'ls', 'cd', 'mkdir', 'touch', 'cat', 'echo', 'rm', 'cp', 'mv',
   'grep', 'head', 'tail', 'wc', 'chmod', 'whoami', 'id', 'hostname', 'date',
   'uname', 'history', 'ps', 'kill', 'clear', 'help', 'man', 'exit', 'printf', 'base64', 'sha256sum', 'shasum',
+  'ss', 'lsof', 'who', 'last', 'journalctl', 'strings', 'xxd',
   'about', 'hall-of-fame',
   'export', 'env', 'printenv', 'source', 'crontab',
   'chown', 'chgrp', 'sudo', 'top', 'htop', 'jobs', 'fg', 'bg', 'tee',
@@ -1772,7 +1777,7 @@ let stdoutIsTerminal = true;
 let stdoutIsFormatted = true;
 
 /** Cmdlets whose output objects (files, processes) the simulator prints as text: filtering them by property is not simulated. */
-const OBJECT_CMDLETS = new Set(['get-childitem', 'gci', 'dir', 'ls', 'get-item', 'gi', 'get-process', 'gps', 'ps', 'get-service', 'gsv']);
+const OBJECT_CMDLETS = new Set(['get-childitem', 'gci', 'dir', 'ls', 'get-item', 'gi', 'get-process', 'gps', 'ps', 'get-service', 'gsv', 'get-winevent', 'format-hex', 'fhx']);
 /** Cmdlets that pass the objects they receive along unchanged in kind. */
 const OBJECT_PASSING_CMDLETS = new Set(['sort-object', 'sort', 'select-object', 'select', 'where-object', 'where', '?', 'tee-object', 'tee']);
 /** True while the stage being run reads the output of one of OBJECT_CMDLETS. */
@@ -2002,9 +2007,11 @@ function readerFor(state: TerminalState, env: TerminalEnv): ReadText {
   };
 }
 
-function runTextTool(state: TerminalState, cmd: 'sort' | 'uniq' | 'cut' | 'wc' | 'base64' | 'sha256sum' | 'shasum', args: string[], stdin: string | undefined, env: TerminalEnv): CommandOutput {
+function runTextTool(state: TerminalState, cmd: 'sort' | 'uniq' | 'cut' | 'wc' | 'base64' | 'sha256sum' | 'shasum' | 'strings' | 'xxd', args: string[], stdin: string | undefined, env: TerminalEnv): CommandOutput {
   const read = readerFor(state, env);
-  const result = ({ sort: runSort, uniq: runUniq, cut: runCut, wc: runWc, base64: runBase64, sha256sum: runSha256sum, shasum: runShasum })[cmd](args, stdin, read, stdinOpenEnded);
+  const result = ({ sort: runSort, uniq: runUniq, cut: runCut, wc: runWc, base64: runBase64, sha256sum: runSha256sum, shasum: runShasum, strings: runStrings, xxd: runXxd })[cmd](args, stdin, read, stdinOpenEnded);
+  // A dump is four times longer than what it shows: it counts too.
+  if (cmd === 'xxd') for (const line of result.lines) charge(line.text);
   if (!result.writeTo) return { lines: result.lines, newState: state, status: result.status, openEnded: result.openEnded };
   const typed = result.writeTo.path;
   const path = resolvePath(state, typed);
@@ -2130,6 +2137,22 @@ function framedTable(input: string[]): { lead: boolean; header: string[]; rows: 
   const trail = input.length > 1 && input[input.length - 1] === '';
   const { header, rows } = splitHeader(input.slice(lead ? 1 : 0, trail ? -1 : undefined));
   return { lead, header, rows, trail };
+}
+
+/** Tables under a title (`   ProviderName: …` of Get-WinEvent, `   Label: …` of Format-Hex): each row with the title it stands under; null for any other text. */
+function groupedRows(input: string[]): Array<{ head: string[]; row: string }> | null {
+  const isTitle = (l: string) => /^ {3}(?:ProviderName|Label): /.test(l);
+  if (input[0] !== '' || !isTitle(input[1] ?? '')) return null;
+  const rows: Array<{ head: string[]; row: string }> = [];
+  let head: string[] = [];
+  for (let i = 0; i < input.length; i++) {
+    if (isTitle(input[i])) {
+      const start = i;
+      while (i < input.length && !/^\s*-[\s-]*--$/.test(input[i])) i++;
+      head = input.slice(start, i + 1);
+    } else if (input[i] !== '') rows.push({ head, row: input[i] });
+  }
+  return rows;
 }
 
 /**
@@ -2313,6 +2336,8 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
     case 'base64':
     case 'sha256sum':
     case 'shasum':
+    case 'strings':
+    case 'xxd':
       // GNU coreutils; PowerShell has neither (it uses [Convert] and Get-FileHash).
       if (env !== 'windows') return runTextTool(state, cmd, args, stdin, env);
       return runSimple(state, text, env);
@@ -2334,6 +2359,13 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
       return { lines: result.lines, newState: state, status: result.status };
     }
 
+    case 'format-hex':
+    case 'fhx': {
+      const { lines } = runFormatHex(args, input, readerFor(state, env), (p) => displayPathForEnv(resolvePath(state, p), 'windows'));
+      for (const line of lines) charge(line.text);
+      return same(lines);
+    }
+
     case 'group-object':
     case 'group': {
       const scriptBlock = scriptBlockNote('Group-Object', args);
@@ -2350,11 +2382,15 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
 
     case 'select-object': {
       // A table keeps its title and the blank lines around it; only its rows are picked.
+      const grouped = groupedRows(input);
+      if (grouped && args.some((a) => /^-(u|e|p)/i.test(a) || !/^-|^\d+$/.test(a))) {
+        return same([{ text: 'Ici, Select-Object choisit des lignes avec -First, -Last et -Skip, pas des propriétés de cet objet.', type: 'info' }]);
+      }
       const table = framedTable(input);
       const { lead, header, trail } = table;
       const framed = header.length > 0;
       // Plain lines keep their blank lines: only a table's frame is set aside.
-      const rows = framed ? table.rows : input;
+      const rows = grouped ? grouped.map((_, i) => String(i)) : framed ? table.rows : input;
       const first = psParam(args, '-first');
       const last = psParam(args, '-last');
       const skip = parseInt(psParam(args, '-skip') ?? '0', 10) || 0;
@@ -2368,14 +2404,21 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
         picked = picked.filter((line, i) => picked.findIndex((other) => key(other) === key(line)) === i);
       }
       if (first !== undefined) picked = picked.slice(0, parseInt(first, 10) || 0);
+      if (grouped) {
+        const kept = picked.map((i) => grouped[Number(i)]);
+        const text = kept.flatMap((r, i) => [...(r.head === kept[i - 1]?.head ? [] : ['', ...r.head]), r.row]);
+        return same(outLines(text.length ? [...text, ''] : []));
+      }
       return same(outLines([...(framed && lead ? [''] : []), ...header, ...picked, ...(framed && trail ? [''] : [])]));
     }
 
     case 'measure-object':
     case 'measure': {
+      // Rows of a table, not its titles; a blank line of a file is a string like another.
+      const table = framedTable(input);
+      const objects = groupedRows(input) ?? (table.header.length ? table.rows.filter((l) => l.trim() !== '') : null);
       const items = input.filter((l) => l.trim() !== '');
-      // A blank line of a file is a string like another: only a table's frame (blank first line) is set aside.
-      const count = input[0]?.trim() ? input.length : items.length;
+      const count = objects ? objects.length : input[0]?.trim() ? input.length : items.length;
       const lower = flags.map((f) => f.toLowerCase());
       if (lower.some((f) => ['-line', '-word', '-character'].includes(f))) {
         // PowerShell 7.6's table (21 December 2026): a column that was not asked for stays empty,
@@ -2658,7 +2701,8 @@ function runPipeline(state: TerminalState, stages: Stage[], env: TerminalEnv): P
     for (const line of result.lines) {
       // Simulator notes are for the learner, never part of a stream.
       // Write-Host output goes to the host, past any `>` or `|`.
-      const sink = line.type === 'info' || (result.toHost && line.type !== 'error') ? { kind: 'screen' as const } : fds[line.type === 'error' ? 2 : 1];
+      const onError = line.type === 'error' || line.stderr;
+      const sink = (line.type === 'info' && !line.stderr) || (result.toHost && !onError) ? { kind: 'screen' as const } : fds[onError ? 2 : 1];
       if (sink.kind === 'screen') screen.push(line);
       else if (sink.kind === 'pipe') toPipe.push(line.text);
       else if (sink.kind === 'file') files.get(sink.key)!.chunks.push(line.text);
@@ -3094,6 +3138,60 @@ const CMD_HELP: Record<string, CmdHelp> = {
     examples: {
       linux: ['crontab -l', 'crontab -e'],
       macos: ['crontab -l', 'crontab -e'],
+    },
+  },
+  ss: {
+    synopsis: 'ss [-tulnp]',
+    description: 'Liste les ports ouverts et les connexions en cours.',
+    examples: {
+      linux: ['ss -tln', 'sudo ss -tlnp'],
+    },
+  },
+  lsof: {
+    synopsis: 'lsof -i [:port]',
+    description: 'Montre quel programme occupe un port.',
+    examples: {
+      linux: ['lsof -i :3000'],
+      macos: ['lsof -i :3000', 'lsof -iTCP -sTCP:LISTEN -P -n'],
+    },
+  },
+  who: {
+    synopsis: 'who [-H] [-b]',
+    description: 'Liste les sessions ouvertes sur la machine.',
+    examples: {
+      linux: ['who', 'who -b'],
+      macos: ['who', 'who -b'],
+    },
+  },
+  last: {
+    synopsis: 'last [-n nombre] [compte]',
+    description: 'Affiche l\'historique des connexions.',
+    examples: {
+      linux: ['last', 'last -n 3'],
+      macos: ['last', 'last -n 3'],
+    },
+  },
+  journalctl: {
+    synopsis: 'journalctl [-u service] [-n lignes]',
+    description: 'Affiche les journaux du système (systemd).',
+    examples: {
+      linux: ['sudo journalctl -n 5', 'sudo journalctl -u cron', 'sudo journalctl --since today'],
+    },
+  },
+  strings: {
+    synopsis: 'strings [-n longueur] fichier',
+    description: 'Affiche le texte lisible d\'un fichier binaire.',
+    examples: {
+      linux: ['strings documents/notes.txt'],
+      macos: ['strings documents/notes.txt'],
+    },
+  },
+  xxd: {
+    synopsis: 'xxd [-l octets] [-p] [-r] fichier',
+    description: 'Affiche les octets d\'un fichier en hexadécimal.',
+    examples: {
+      linux: ['xxd documents/notes.txt', 'echo 73616c7574 | xxd -r -p'],
+      macos: ['xxd documents/notes.txt'],
     },
   },
   uname: {
@@ -3664,7 +3762,7 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
   }
 
   if ((cmd === 'sort' || cmd === 'uniq' || cmd === 'cut') && env !== 'windows') return runTextTool(newState, cmd, args, undefined, env);
-  if ((cmd === 'base64' || cmd === 'sha256sum' || cmd === 'shasum') && env !== 'windows') return runTextTool(newState, cmd, args, undefined, env);
+  if ((cmd === 'base64' || cmd === 'sha256sum' || cmd === 'shasum' || cmd === 'strings' || cmd === 'xxd') && env !== 'windows') return runTextTool(newState, cmd, args, undefined, env);
   if (cmd === 'diff' && env !== 'windows') return runDiffTool(newState, args, undefined, env);
   if ((cmd === 'find' || cmd === 'xargs') && env !== 'windows') {
     const runner = commandRunner(newState, env);
@@ -3752,6 +3850,26 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
     case 'systemctl':
       if (env !== 'linux') return commandNotFound(parts[0], newState);
       return { lines: [{ text: "systemctl n'est pas simulé : il pilote les services d'une vraie machine. Ici, vos réglages comptent dès qu'ils sont écrits.", type: 'info' }], newState, status: 0 };
+
+    case 'ss':
+    case 'journalctl':
+      if (env === 'macos') {
+        const missing = commandNotFound(parts[0], newState);
+        const instead = cmd === 'ss' ? 'lsof -i -P -n' : 'log show --last 1h';
+        return { ...missing, lines: [...missing.lines, { text: `${cmd} n'existe que sous Linux. L'équivalent sur macOS : ${instead}`, type: 'info' }] };
+      }
+      return { ...(cmd === 'ss' ? runSs : runJournalctl)(newState, args, runningAsRoot), newState };
+
+    case 'log':
+      if (env !== 'macos') return commandNotFound(parts[0], newState);
+      return { lines: [{ text: "Le journal de macOS (log show) n'est pas simulé ici : il compte des millions de lignes. Pour apprendre à lire un journal, passez le terminal sous Linux.", type: 'info' }], newState, status: 0 };
+
+    case 'lsof':
+      return { ...runLsof(newState, args, runningAsRoot), newState };
+
+    case 'who':
+    case 'last':
+      return { ...(cmd === 'who' ? runWho : runLast)(newState, args, env), newState };
 
     case 'sshd': {
       if (env === 'windows') return commandNotFound(parts[0], newState);

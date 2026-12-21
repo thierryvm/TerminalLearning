@@ -1,6 +1,10 @@
 import { nodeAt } from './gitTree';
 import { aclEntries, runIcacls } from './icacls';
 import { runFirewallProfile } from './firewall';
+import { runFormatHex } from './hexdump';
+import { runGetWinEvent } from './journal';
+import { runQueryUser } from './logins';
+import { runNetTcp, runNetstat } from './sockets';
 import { runGetFileHash, type HashFiles } from './psCrypto';
 import type { TerminalState, TerminalEnv, CommandOutput, OutputLine, DirectoryNode } from './types';
 import { dotnetDateFormat, psDefaultDate, strftime } from './dateFormat';
@@ -625,6 +629,23 @@ export function handleWindows(
       return psResult(lines, after);
     }
 
+    // ── Ports, sessions, logs, bytes → sockets.ts, logins.ts, journal.ts, hexdump.ts
+    case 'get-nettcpconnection':
+      return env === 'windows' ? psResult(runNetTcp(newState, args).lines, newState) : null;
+    case 'get-winevent':
+      return env === 'windows' ? psResult(runGetWinEvent(newState, args).lines, newState) : null;
+    case 'format-hex':
+    case 'fhx':
+      return env === 'windows' ? psResult(runFormatHex(args, undefined, fileAccess(newState, deps).read, (p) => deps.winPath(newState, p)).lines, newState) : null;
+    case 'netstat':
+      return env === 'windows' ? { ...runNetstat(newState, args), newState } : null;
+    case 'quser':
+    case 'query':
+      if (env !== 'windows') return null;
+      if (cmd === 'query' && !/^(user|session)$/i.test(args[0] ?? '')) return { lines: [{ text: 'Invalid parameter(s)', type: 'error' }, { text: 'QUERY { PROCESS | SESSION | TERMSERVER | USER }', type: 'error' }], newState, status: 1 };
+      if (/^session$/i.test(args[0] ?? '')) return { lines: [{ text: "query session n'est pas simulé ici. Essayez query user.", type: 'info' }], newState, status: 0 };
+      return { ...runQueryUser(newState), newState };
+
     case 'takeown': {
       const fileArg = args.find((a) => !a.startsWith('/'));
       return { lines: [{ text: `SUCCESS: The file (or folder): "${fileArg ?? '.'}" now owned by "${newState.user}".`, type: 'success' }], newState };
@@ -721,6 +742,7 @@ export const WINDOWS_COMMANDS = new Set([
   'clear-host', 'cls',
   'md',
   'get-acl', 'icacls', 'takeown', 'get-filehash', 'get-netfirewallprofile', 'set-netfirewallprofile',
+  'get-nettcpconnection', 'get-winevent', 'format-hex', 'fhx', 'netstat', 'quser', 'query',
   'get-job', 'receive-job', 'stop-job', 'start-job',
   'open', 'pbcopy', 'pbpaste', 'brew', 'winget',
 ]);

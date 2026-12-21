@@ -211,6 +211,30 @@ export const lecture: CategoryEn = {
         'Computes the fingerprint of what the pipe receives; the dash at the end stands for standard input.',
       ],
     },
+    strings: {
+      syntax: 'strings [-n length] file',
+      summary: 'Show the readable text hidden in a binary file',
+      errors: [
+        'Running cat on a program: the screen fills with unreadable signs. strings shows only the runs of at least 4 readable characters.',
+        'Forgetting accents: strings cuts the text at every accented letter.',
+      ],
+      examples: [
+        'Shows the runs of at least 4 readable characters. In a program, you find addresses, messages, sometimes a forgotten password.',
+        '-n 12 keeps only the runs of at least 12 characters: less noise.',
+      ],
+    },
+    xxd: {
+      syntax: 'xxd [-l bytes] [-p] [-r] file',
+      summary: 'Show the bytes of a file in hexadecimal',
+      errors: [
+        'Trusting the extension: the first bytes tell the real type of a file (89 50 4E 47 for a PNG image, 4D 5A for a Windows program).',
+      ],
+      examples: [
+        'The first 32 bytes: their position, their value in hexadecimal, then the text. A dot replaces what cannot be shown.',
+        '-r -p goes the other way: from hexadecimal digits to text.',
+        'The PowerShell equivalent: the position, the bytes, then the text.',
+      ],
+    },
   },
 };
 

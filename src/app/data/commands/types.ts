@@ -139,6 +139,8 @@ export interface TerminalState {
   executionPolicy?: string;
   /** Windows firewall profiles that differ from the default (`commands/firewall.ts`). */
   firewall?: Record<string, FirewallProfile>;
+  /** Logins, open ports and logs of the machine (absent = the default ones of `commands/activity.ts`). */
+  activity?: import('./activity').MachineActivity;
   /** `git config` values the learner set (`user.name`, `core.editor`…), on top of the simulator's defaults. */
   gitConfig?: Record<string, string>;
 }
@@ -179,4 +181,6 @@ export interface OutputLine {
   type: 'output' | 'error' | 'success' | 'info' | 'removed';
   /** Coloured pieces of `text`, only for output that reaches the screen (never into a pipe or a file). */
   parts?: OutputPart[];
+  /** A note the real program writes to its error stream: `2>` moves it like an error, without the red. */
+  stderr?: true;
 }
