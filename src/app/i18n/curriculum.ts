@@ -85,6 +85,7 @@ export const CURRICULUM_EN: Record<string, ModuleText> = {
       'env-vars': { title: 'Environment variables' },
       'path-variable': { title: '$PATH — Where commands are found' },
       'shell-config': { title: 'Shell configuration files' },
+      'shell-history': { title: 'Shell history — What your commands give away' },
       dotenv: { title: '.env files — Secrets and configuration' },
       scripts: { title: 'Bash scripts — Automate your tasks' },
       cron: { title: 'cron — Schedule tasks' },

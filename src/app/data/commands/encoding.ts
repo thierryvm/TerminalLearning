@@ -1,6 +1,6 @@
 import type { OutputLine } from './types';
 import { sha256 } from './sshKeygen';
-import { getopt, waitsForKeyboard, type OptionSpec, type ReadText, type TextToolResult } from './textTools';
+import { getopt, readFailure, waitsForKeyboard, type OptionSpec, type ReadText, type TextToolResult } from './textTools';
 
 /**
  * `base64` and `sha256sum` as GNU coreutils 9.4 runs them (Ubuntu 24.04),
@@ -99,7 +99,7 @@ export function runBase64(args: string[], stdin: string | undefined, read: ReadT
   else {
     const file = read(name);
     if ('error' in file) {
-      const why = file.error === 'directory' ? 'base64: read error: Is a directory' : `base64: ${name}: No such file or directory`;
+      const why = file.error === 'directory' ? 'base64: read error: Is a directory' : `base64: ${name}: ${readFailure(file.error)}`;
       return { lines: err(why), status: 1 };
     }
     text = file.content;
@@ -145,7 +145,7 @@ export function runSha256sum(args: string[], stdin: string | undefined, read: Re
     if (name === '-') { lines.push({ text: `${sha256Hex(storedBytes(stdin ?? ''))}  -`, type: 'output' }); continue; }
     const file = read(name);
     if ('error' in file) {
-      lines.push(...err(`sha256sum: ${name}: ${file.error === 'directory' ? 'Is a directory' : 'No such file or directory'}`));
+      lines.push(...err(`sha256sum: ${name}: ${readFailure(file.error)}`));
       status = 1;
       continue;
     }

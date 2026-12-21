@@ -17,6 +17,7 @@ import { compareLines, compareTable, psWhereObject } from './commands/psFilters'
 import type { ReadText } from './commands/textTools';
 import { runBase64, runSha256sum } from './commands/encoding';
 import { runFind, runXargs } from './commands/find';
+import { runHistory } from './commands/history';
 import { applyChmod, ownerCanExecute } from './commands/modeBits';
 import { expandGlob } from './commands/glob';
 import type { FindDeps } from './commands/find';
@@ -782,7 +783,19 @@ function cmdTouch(state: TerminalState, args: string[]): { lines: OutputLine[]; 
   return { lines: [], newRoot };
 }
 
-function cmdCat(state: TerminalState, args: string[]): OutputLine[] {
+/**
+ * Reading a file someone else owns takes the read bit of the class you fall in
+ * (group when you share it, otherwise others). Not checked without an env, on Windows
+ * (ACLs are not simulated) or under sudo.
+ */
+function readRefused(state: TerminalState, node: FSNode, env?: TerminalEnv): boolean {
+  if (!env || env === 'windows' || runningAsRoot || node.owner === state.user) return false;
+  // Every macOS account is in `staff`.
+  const inGroup = node.group === state.user || (env === 'macos' && node.group === 'staff');
+  return (inGroup ? node.permissions[4] : node.permissions[7]) !== 'r';
+}
+
+function cmdCat(state: TerminalState, args: string[], env?: TerminalEnv): OutputLine[] {
   // `-n` numbers the lines like GNU cat: width 6, a tab, and the count runs on across files.
   const options = args.filter((a) => /^-[^-]/.test(a));
   const files = args.filter((a) => !/^-[^-]/.test(a));
@@ -803,6 +816,8 @@ function cmdCat(state: TerminalState, args: string[]): OutputLine[] {
       lines.push({ text: `cat: ${p}: No such file or directory`, type: 'error' });
     } else if (node.type === 'directory') {
       lines.push({ text: `cat: ${p}: Is a directory`, type: 'error' });
+    } else if (readRefused(state, node, env)) {
+      lines.push({ text: `cat: ${p}: Permission denied`, type: 'error' });
     } else {
       // An empty file prints nothing (splitting '' would give one blank line).
       if (node.content === '') continue;
@@ -1081,7 +1096,7 @@ function grepOption(flags: string[], letter: string, long: string): boolean {
   return flags.some((f) => (/^-[^-]/.test(f) && f.slice(1).includes(letter)) || f === `--${long}`);
 }
 
-function cmdGrep(state: TerminalState, args: string[]): { lines: OutputLine[]; status?: number } {
+function cmdGrep(state: TerminalState, args: string[], env?: TerminalEnv): { lines: OutputLine[]; status?: number } {
   const flags = args.filter((a) => a.startsWith('-'));
   const rest = args.filter((a) => !a.startsWith('-'));
   if (rest.length < 2) return { lines: [{ text: 'grep: usage: grep [OPTIONS] PATTERN FILE', type: 'error' }], status: 2 };
@@ -1103,12 +1118,14 @@ function cmdGrep(state: TerminalState, args: string[]): { lines: OutputLine[]; s
     for (const [name, child] of Object.entries(dir.children).sort(([a], [b]) => a.localeCompare(b))) {
       const childName = `${shown.replace(/\/$/, '')}/${name}`;
       if (child.type === 'directory') walk(child, childName);
+      else if (readRefused(state, child, env)) errors.push({ text: `grep: ${childName}: Permission denied`, type: 'error' });
       else targets.push({ name: childName, content: child.content });
     }
   };
   for (const p of paths) {
     const node = getNode(state.root, resolvePath(state, p));
     if (!node) errors.push({ text: `grep: ${p}: No such file or directory`, type: 'error' });
+    else if (node.type === 'file' && readRefused(state, node, env)) errors.push({ text: `grep: ${p}: Permission denied`, type: 'error' });
     else if (node.type === 'file') targets.push({ name: p, content: node.content });
     else if (recursive) walk(node, p);
     else errors.push({ text: `grep: ${p}: Is a directory`, type: 'error' });
@@ -1148,7 +1165,7 @@ function cmdGrep(state: TerminalState, args: string[]): { lines: OutputLine[]; s
  * `tail -n +3` starts at line 3. With several files, each one under a
  * `==> name <==` header, blank lines between them, and an error for a missing one.
  */
-function cmdHeadTail(state: TerminalState, args: string[], cmd: 'head' | 'tail'): OutputLine[] {
+function cmdHeadTail(state: TerminalState, args: string[], cmd: 'head' | 'tail', env?: TerminalEnv): OutputLine[] {
   let count = '10';
   const files: string[] = [];
   const parseN = (raw: string) => { if (/^[+-]?\d+$/.test(raw)) count = raw; };
@@ -1174,6 +1191,10 @@ function cmdHeadTail(state: TerminalState, args: string[], cmd: 'head' | 'tail')
       out.push({ text: `${pfx} cannot open '${file}' for reading: No such file or directory`, type: 'error' });
       continue;
     }
+    if (node.type === 'file' && readRefused(state, node, env)) {
+      out.push({ text: `${pfx} cannot open '${file}' for reading: Permission denied`, type: 'error' });
+      continue;
+    }
     if (files.length > 1) {
       if (headers++) out.push({ text: '', type: 'output' });
       out.push({ text: `==> ${file} <==`, type: 'output' });
@@ -1187,12 +1208,12 @@ function cmdHeadTail(state: TerminalState, args: string[], cmd: 'head' | 'tail')
   return out;
 }
 
-function cmdHead(state: TerminalState, args: string[]): OutputLine[] {
-  return cmdHeadTail(state, args, 'head');
+function cmdHead(state: TerminalState, args: string[], env?: TerminalEnv): OutputLine[] {
+  return cmdHeadTail(state, args, 'head', env);
 }
 
-function cmdTail(state: TerminalState, args: string[]): OutputLine[] {
-  return cmdHeadTail(state, args, 'tail');
+function cmdTail(state: TerminalState, args: string[], env?: TerminalEnv): OutputLine[] {
+  return cmdHeadTail(state, args, 'tail', env);
 }
 
 const utf8 = new TextEncoder();
@@ -1488,6 +1509,7 @@ function cmdGetJob(): OutputLine[] {
 /** PowerShell's $PROFILE for the simulated user (C:\Users\user = ~ in this filesystem). */
 const PS_PROFILE_PATH = '~/documents/PowerShell/Microsoft.PowerShell_profile.ps1';
 const PS_PROFILE_DISPLAY = 'C:\\Users\\user\\documents\\PowerShell\\Microsoft.PowerShell_profile.ps1';
+const PSREADLINE_HISTORY = 'C:\\Users\\user\\AppData\\Roaming\\Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt';
 
 /**
  * A script that calls itself (or two that call each other) must not hang the
@@ -1796,12 +1818,18 @@ function lineCount(args: string[], fallback: number): number {
  * `sort`, `uniq` and `cut` (GNU): from their files, from standard input, or
  * both (`-`). `sort -o` and `uniq in out` write a file instead of the screen.
  */
-function runTextTool(state: TerminalState, cmd: 'sort' | 'uniq' | 'cut' | 'wc' | 'base64' | 'sha256sum', args: string[], stdin: string | undefined): CommandOutput {
-  const read: ReadText = (p) => {
+/** A file's text for the text tools, or why it cannot be read. */
+function readerFor(state: TerminalState, env: TerminalEnv): ReadText {
+  return (p) => {
     const node = getNode(state.root, resolvePath(state, p));
     if (!node) return { error: 'missing' };
-    return node.type === 'directory' ? { error: 'directory' } : { content: node.content };
+    if (node.type === 'directory') return { error: 'directory' };
+    return readRefused(state, node, env) ? { error: 'denied' } : { content: node.content };
   };
+}
+
+function runTextTool(state: TerminalState, cmd: 'sort' | 'uniq' | 'cut' | 'wc' | 'base64' | 'sha256sum', args: string[], stdin: string | undefined, env: TerminalEnv): CommandOutput {
+  const read = readerFor(state, env);
   const result = ({ sort: runSort, uniq: runUniq, cut: runCut, wc: runWc, base64: runBase64, sha256sum: runSha256sum })[cmd](args, stdin, read);
   if (!result.writeTo) return { lines: result.lines, newState: state, status: result.status };
   const typed = result.writeTo.path;
@@ -1943,12 +1971,8 @@ function tableCell(row: string, columns: string[], column: number): string {
 }
 
 /** `diff a b` (GNU diffutils): from two files, or a file and standard input (`-`). */
-function runDiffTool(state: TerminalState, args: string[], stdin: string | undefined): CommandOutput {
-  const read: ReadText = (p) => {
-    const node = getNode(state.root, resolvePath(state, p));
-    if (!node) return { error: 'missing' };
-    return node.type === 'directory' ? { error: 'directory' } : { content: node.content };
-  };
+function runDiffTool(state: TerminalState, args: string[], stdin: string | undefined, env: TerminalEnv): CommandOutput {
+  const read = readerFor(state, env);
   const isDirectory = (p: string) => getNode(state.root, resolvePath(state, p))?.type === 'directory';
   const result = runDiff(args, stdin, read, isDirectory);
   return { lines: result.lines, newState: state, status: result.status };
@@ -2082,7 +2106,7 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
 
   switch (cmd) {
     case 'wc': {
-      if (env !== 'windows') return runTextTool(state, 'wc', args, stdin);
+      if (env !== 'windows') return runTextTool(state, 'wc', args, stdin, env);
       const { lines, words, bytes } = textCounts(stdin);
       if (flags.some((f) => f.includes('l'))) return same(outLines([String(lines)]));
       if (flags.some((f) => f.includes('w'))) return same(outLines([String(words)]));
@@ -2118,14 +2142,14 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
     case 'base64':
     case 'sha256sum':
       // GNU coreutils; PowerShell has neither (it uses [Convert] and Get-FileHash).
-      if (env !== 'windows') return runTextTool(state, cmd, args, stdin);
+      if (env !== 'windows') return runTextTool(state, cmd, args, stdin, env);
       return runSimple(state, text, env);
 
     case 'sort':
     case 'uniq':
     case 'cut':
       // Under PowerShell, sort is Sort-Object; uniq and cut do not exist there.
-      if (env !== 'windows') return runTextTool(state, cmd, args, stdin);
+      if (env !== 'windows') return runTextTool(state, cmd, args, stdin, env);
       if (cmd !== 'sort') return runSimple(state, text, env);
       return { ...psSortObject(args, input), newState: state };
 
@@ -2251,7 +2275,7 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
 
     case 'diff':
       if (env === 'windows') return runSimple(state, text, env);
-      return runDiffTool(state, args, stdin);
+      return runDiffTool(state, args, stdin, env);
 
     case 'less':
     case 'more':
@@ -2906,12 +2930,18 @@ export function processCommand(state: TerminalState, input: string, env: Termina
     expandedFrom = { text: trimmed, type: 'info' };
   }
 
-  const newHistory = trimmed ? [...state.commandHistory, trimmed] : state.commandHistory;
+  // Ubuntu's .bashrc sets HISTCONTROL=ignoreboth, Oh My Zsh hist_ignore_space and hist_ignore_dups:
+  // a line typed with a leading space, or the same as the one before, stays out of the history.
+  // PowerShell keeps everything.
+  const unrecorded = env !== 'windows' && (/^\s/.test(input) || state.commandHistory[state.commandHistory.length - 1] === trimmed);
+  const newHistory = trimmed && !unrecorded ? [...state.commandHistory, trimmed] : state.commandHistory;
   const newState: TerminalState = { ...state, commandHistory: newHistory };
 
   // History keeps the line as typed, comment included; only the code before `#` runs.
   // A trailing `;` ends the list with nothing after it (`echo c;`, `echo c;# note`); `\;` stays (find -exec).
-  const code = stripComment(trimmed, env).replace(env === 'windows' ? /(?<!`);\s*$/ : /(?<!\\);\s*$/, '').trimEnd();
+  const stripped = stripComment(trimmed, env).replace(env === 'windows' ? /(?<!`);\s*$/ : /(?<!\\);\s*$/, '').trimEnd();
+  // `(Get-PSReadLineOption).HistorySavePath`: where PSReadLine keeps its history file.
+  const code = env === 'windows' ? stripped.replace(/\(\s*get-psreadlineoption\s*\)\.historysavepath\b/gi, PSREADLINE_HISTORY) : stripped;
   if (!code) return { lines: expandedFrom ? [expandedFrom] : [], newState };
   const wasWindows = windowsPaths;
   windowsPaths = env === 'windows';
@@ -3098,9 +3128,9 @@ function runSimple(state: TerminalState, trimmed: string, env: TerminalEnv): Com
     }
   }
 
-  if ((cmd === 'sort' || cmd === 'uniq' || cmd === 'cut') && env !== 'windows') return runTextTool(newState, cmd, args, undefined);
-  if ((cmd === 'base64' || cmd === 'sha256sum') && env !== 'windows') return runTextTool(newState, cmd, args, undefined);
-  if (cmd === 'diff' && env !== 'windows') return runDiffTool(newState, args, undefined);
+  if ((cmd === 'sort' || cmd === 'uniq' || cmd === 'cut') && env !== 'windows') return runTextTool(newState, cmd, args, undefined, env);
+  if ((cmd === 'base64' || cmd === 'sha256sum') && env !== 'windows') return runTextTool(newState, cmd, args, undefined, env);
+  if (cmd === 'diff' && env !== 'windows') return runDiffTool(newState, args, undefined, env);
   if ((cmd === 'find' || cmd === 'xargs') && env !== 'windows') {
     const runner = commandRunner(newState, env);
     const result = cmd === 'find' ? runFind(args, runner.deps) : runXargs(args, undefined, runner.deps);
@@ -3161,7 +3191,7 @@ function runSimple(state: TerminalState, trimmed: string, env: TerminalEnv): Com
     }
 
     case 'cat':
-      return { lines: cmdCat(newState, args), newState };
+      return { lines: cmdCat(newState, args, env), newState };
 
     case 'echo':
       return { lines: cmdEcho(args), newState };
@@ -3247,17 +3277,17 @@ function runSimple(state: TerminalState, trimmed: string, env: TerminalEnv): Com
 
     case 'grep': {
       // Exit 1 when nothing matched, so `grep x f || …` works.
-      return { ...cmdGrep(newState, args), newState };
+      return { ...cmdGrep(newState, args, env), newState };
     }
 
     case 'head':
-      return { lines: cmdHead(newState, args), newState };
+      return { lines: cmdHead(newState, args, env), newState };
 
     case 'tail':
-      return { lines: cmdTail(newState, args), newState };
+      return { lines: cmdTail(newState, args, env), newState };
 
     case 'wc':
-      if (env !== 'windows') return runTextTool(newState, 'wc', args, undefined);
+      if (env !== 'windows') return runTextTool(newState, 'wc', args, undefined, env);
       return { lines: cmdWc(newState, args), newState };
 
     case 'chmod': {
@@ -3291,14 +3321,13 @@ function runSimple(state: TerminalState, trimmed: string, env: TerminalEnv): Com
       }
       return { lines: [{ text: 'Linux', type: 'output' }], newState };
 
-    case 'history':
-      return {
-        lines: newState.commandHistory.map((c, i) => ({
-          text: `  ${String(i + 1).padStart(3)}  ${c}`,
-          type: 'output' as const,
-        })),
-        newState,
-      };
+    case 'history': {
+      // In PowerShell, `history` is an alias of Get-History.
+      if (env === 'windows') return handleWindows('get-history', args, newState, env, winDeps) ?? { lines: [], newState };
+      const result = runHistory(newState.commandHistory, args, env);
+      if (result.history) newState = { ...newState, commandHistory: result.history };
+      return { lines: result.lines, newState, status: result.status };
+    }
 
     case 'ps': {
       // In PowerShell 7, `ps` is an alias of Get-Process, not the Unix ps.
