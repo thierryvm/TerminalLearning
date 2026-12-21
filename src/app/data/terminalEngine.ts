@@ -800,6 +800,25 @@ function cmdTouch(state: TerminalState, args: string[], env?: TerminalEnv): { li
  * (group when you share it, otherwise others). Not checked without an env, on Windows
  * (ACLs are not simulated) or under sudo.
  */
+/**
+ * Text one command line may read and write, in characters. A line such as
+ * `cat a a a a > b; cat b b b b > a` multiplies its files eightfold at each step:
+ * without a limit INSIDE the line, a few hundred characters took about 1 GB in the
+ * server replay (api/verify-lesson), where the state is only measured between lines.
+ */
+export const MAX_LINE_CHARS = 512 * 1024;
+let charged = 0;
+let lineDepth = 0;
+
+class LineTooLarge extends Error {}
+
+/** Counts text read from or written to a file by the current line; stops the line past the limit. */
+function charge(text: string): string {
+  charged += text.length;
+  if (charged > MAX_LINE_CHARS) throw new LineTooLarge();
+  return text;
+}
+
 function readRefused(state: TerminalState, node: FSNode, env?: TerminalEnv): boolean {
   if (!env || env === 'windows' || runningAsRoot || node.owner === state.user) return false;
   // Every macOS account is in `staff`.
@@ -833,7 +852,7 @@ function cmdCat(state: TerminalState, args: string[], env?: TerminalEnv): Output
     } else {
       // An empty file prints nothing (splitting '' would give one blank line).
       if (node.content === '') continue;
-      node.content.split('\n').forEach((line) =>
+      charge(node.content).split('\n').forEach((line) =>
         lines.push({ text: numbered ? `${String(++lineNo).padStart(6)}\t${line}` : line, type: 'output' }),
       );
     }
@@ -1146,14 +1165,14 @@ function cmdGrep(state: TerminalState, args: string[], env?: TerminalEnv): { lin
       const childName = `${shown.replace(/\/$/, '')}/${name}`;
       if (child.type === 'directory') walk(child, childName);
       else if (readRefused(state, child, env)) errors.push({ text: `grep: ${childName}: Permission denied`, type: 'error' });
-      else targets.push({ name: childName, content: child.content });
+      else targets.push({ name: childName, content: charge(child.content) });
     }
   };
   for (const p of paths) {
     const node = getNode(state.root, resolvePath(state, p));
     if (!node) errors.push({ text: `grep: ${p}: No such file or directory`, type: 'error' });
     else if (node.type === 'file' && readRefused(state, node, env)) errors.push({ text: `grep: ${p}: Permission denied`, type: 'error' });
-    else if (node.type === 'file') targets.push({ name: p, content: node.content });
+    else if (node.type === 'file') targets.push({ name: p, content: charge(node.content) });
     else if (recursive) walk(node, p);
     else errors.push({ text: `grep: ${p}: Is a directory`, type: 'error' });
   }
@@ -1230,7 +1249,7 @@ function cmdHeadTail(state: TerminalState, args: string[], cmd: 'head' | 'tail',
       out.push({ text: `${pfx} error reading '${file}': Is a directory`, type: 'error' });
       continue;
     }
-    out.push(...pick(node.content.split('\n')).map((line) => ({ text: line, type: 'output' as const })));
+    for (const line of pick(charge(node.content).split('\n'))) out.push({ text: line, type: 'output' });
   }
   return out;
 }
@@ -1725,7 +1744,7 @@ function writeFileAt(root: DirectoryNode, path: string[], content: string, appen
   const name = path[path.length - 1];
   const existing = parent.children[name];
   const before = existing?.type === 'file' ? existing.content : '';
-  const text = append ? before + (before && content ? '\n' : '') + content : content;
+  const text = charge(append ? before + (before && content ? '\n' : '') + content : content);
   parent.children[name] = existing?.type === 'file' ? { ...existing, content: text } : makeFile(text);
   return newRoot;
 }
@@ -1853,7 +1872,7 @@ function readerFor(state: TerminalState, env: TerminalEnv): ReadText {
     const node = getNode(state.root, resolvePath(state, p));
     if (!node) return { error: 'missing' };
     if (node.type === 'directory') return { error: 'directory' };
-    return readRefused(state, node, env) ? { error: 'denied' } : { content: node.content };
+    return readRefused(state, node, env) ? { error: 'denied' } : { content: charge(node.content) };
   };
 }
 
@@ -2034,7 +2053,7 @@ function runCompareObject(state: TerminalState, rest: string): CommandOutput {
       if (!node || node.type === 'directory') {
         return same([{ text: `Get-Content: Cannot find path '${displayPathForEnv(resolvePath(state, path), 'windows')}' because it does not exist.`, type: 'error' }], 1);
       }
-      const lines = node.content === '' ? [] : node.content.split('\n');
+      const lines = node.content === '' ? [] : charge(node.content).split('\n');
       if (pending) { lists[pending] = lines; pending = undefined; } else positional.push(lines);
       continue;
     }
@@ -2388,7 +2407,7 @@ function runPipeline(state: TerminalState, stages: Stage[], env: TerminalEnv): P
       if ('error' in named) openError = named.error;
       else {
         const node = getNode(base.root, resolvePath(base, named.target));
-        if (node?.type === 'file') stdin = node.content;
+        if (node?.type === 'file') stdin = charge(node.content);
         else openError = openFailure(named.target, node ? 'Is a directory' : 'No such file or directory', env);
       }
     }
@@ -2975,9 +2994,17 @@ export function processCommand(state: TerminalState, input: string, env: Termina
   const wasWindows = windowsPaths;
   windowsPaths = env === 'windows';
   let result: CommandOutput;
+  // A line can run others (`sudo`, `xargs`, scripts): they share its budget.
+  if (lineDepth === 0) charged = 0;
+  lineDepth++;
   try {
     result = runLine(newState, code, env);
+  } catch (e) {
+    if (!(e instanceof LineTooLarge) || lineDepth > 1) throw e;
+    // Nothing the line did is kept: half-written files would be harder to explain.
+    result = { lines: [{ text: "Ce terminal d'entraînement s'arrête là : la commande produit trop de texte.", type: 'error' }], newState, status: 1 };
   } finally {
+    lineDepth--;
     windowsPaths = wasWindows;
   }
   return expandedFrom && !result.clear ? { ...result, lines: [expandedFrom, ...result.lines] } : result;
@@ -3130,7 +3157,7 @@ function runSimple(state: TerminalState, trimmed: string, env: TerminalEnv): Com
     readFile: (s, p) => {
       const node = getNode(s.root, resolvePath(s, p));
       if (!node) return { error: 'missing' };
-      return node.type === 'directory' ? { error: 'directory' } : { content: node.content };
+      return node.type === 'directory' ? { error: 'directory' } : { content: charge(node.content) };
     },
     writeFile: (s, p, content, append, cmdlet) => writeFromPipe(s, [p], content, append, env, cmdlet),
     expandPath: (s, p) => {
