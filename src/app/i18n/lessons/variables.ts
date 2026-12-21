@@ -124,6 +124,115 @@ export const VARIABLES_EN: ModuleBody = {
         successMessage: 'Well done! Here is your current shell configuration.',
       },
     },
+    'shell-history': {
+      description: 'Read back your commands and protect the secrets lying around in them',
+      blocks: [
+        {
+          content:
+            'The shell keeps the list of the commands you type. The ↑ arrow brings back the previous one, and `history` shows the whole list, numbered. Bash keeps it in memory during the session, then writes it to the file `~/.bash_history` when you close the terminal.',
+          contentByEnv: {
+            macos:
+              'The shell keeps the list of the commands you type. The ↑ arrow brings back the previous one, and `history` shows the list, numbered (zsh shows the last 16). zsh saves it in the file `~/.zsh_history`. With Oh My Zsh, each line there starts with its time: `: 1766217600:0;commande`.',
+            windows:
+              'PowerShell keeps two lists. `Get-History` shows the commands of the current session. The PSReadLine module (the one behind the ↑ arrow) also writes each line to a file, `ConsoleHost_history.txt`, which survives closing the window.',
+          },
+        },
+        {
+          content: '$ echo bonjour\nbonjour\n$ whoami\nuser\n$ history\n    1  echo bonjour\n    2  whoami\n    3  history',
+          contentByEnv: {
+            macos: '$ echo bonjour\nbonjour\n$ whoami\nuser\n$ history\n    1  echo bonjour\n    2  whoami',
+            windows: '# The commands of the current session\nGet-History\n\n# The file written by PSReadLine\nGet-Content (Get-PSReadLineOption).HistorySavePath',
+          },
+          label: 'Show the history',
+        },
+        {
+          content: 'Find an old command with `history | grep ssh`, or show only the last 20 with `history 20`.',
+          contentByEnv: {
+            macos: 'Find an old command with `history | grep ssh`, or show only the last 20 with `history -20`.',
+            windows: 'Find an old command with `Get-History | Select-String ssh`, or show only the last 20 with `Get-History -Count 20`.',
+          },
+        },
+        {
+          content:
+            '**The attacker\'s side.** A password typed in a command, like `mysql -u admin -pSoleil2026`, stays written in clear text in the history. Reading history files is one of the first reflexes of a penetration tester who lands on a machine (technique T1552.003 of the MITRE ATT&CK framework). Bash creates `~/.bash_history` as `-rw-------`: if a copy or a script makes it readable by everyone, any account on the server can read it.',
+          contentByEnv: {
+            macos:
+              '**The attacker\'s side.** A password typed in a command, like `mysql -u admin -pSoleil2026`, stays written in clear text in the history. Reading history files is one of the first reflexes of a penetration tester who lands on a machine (technique T1552.003 of the MITRE ATT&CK framework). zsh creates `~/.zsh_history` as `-rw-------`: if a copy or a script makes it readable by everyone, any account on the machine can read it.',
+            windows:
+              '**The attacker\'s side.** A password typed in a command, like `mysql -u admin -pSoleil2026`, stays written in clear text in the history. Reading history files is one of the first reflexes of a penetration tester who lands on a machine (technique T1552.003 of the MITRE ATT&CK framework). PSReadLine does not write to its file the lines that contain `password`, `token`, `apikey`, `secret` or `asplaintext`. But `-pSoleil2026` contains none of these words: the line stays.',
+          },
+        },
+        {
+          content:
+            '**The defender\'s side.**\n• Never put a secret in the command. With `mysql -u admin -p` and no value, the program asks for the password without showing it.\n• A command that starts with a space does not go into the history: Ubuntu\'s `~/.bashrc` sets `HISTCONTROL=ignoreboth`.\n• `history -d 12` deletes line 12, `history -c` empties the session\'s list. The file keeps what is already written in it: rewrite it right away with `history -w`.\n• A secret that leaked gets changed. Deleting the line is not enough.',
+          contentByEnv: {
+            macos:
+              '**The defender\'s side.**\n• Never put a secret in the command. With `mysql -u admin -p` and no value, the program asks for the password without showing it.\n• A command that starts with a space does not go into the history: Oh My Zsh sets `setopt hist_ignore_space`.\n• zsh has no option to delete a line: delete it in `~/.zsh_history` with an editor, then open a new terminal.\n• A secret that leaked gets changed. Deleting the line is not enough.',
+            windows:
+              '**The defender\'s side.**\n• Never put a secret in the command: let the program ask you for it.\n• `Clear-History` empties the session\'s list, not PSReadLine\'s file.\n• To delete that file: `Remove-Item (Get-PSReadLineOption).HistorySavePath`.\n• A secret that leaked gets changed. Deleting the line is not enough.',
+          },
+        },
+        {
+          content: '$  export JETON=abc123\n$ echo $JETON\nabc123\n$ history\n    1  echo $JETON\n    2  history',
+          contentByEnv: {
+            macos: '$  export JETON=abc123\n$ echo $JETON\nabc123\n$ history\n    1  echo $JETON',
+            windows: '# PowerShell also keeps the lines that start with a space\n# Empty the session\'s list\nClear-History',
+          },
+          label: 'A space in front: the command is not kept',
+        },
+      ],
+      exercise: {
+        instruction: 'Put yourself in a penetration tester\'s shoes: read alice\'s history with `cat /home/alice/.bash_history`, spot the password lying around in it, close the file to the other accounts with `sudo chmod 600 /home/alice/.bash_history`, then check its new permissions.',
+        instructionByEnv: {
+          macos: 'Put yourself in a penetration tester\'s shoes: read alice\'s history with `cat /home/alice/.zsh_history`, spot the password lying around in it, close the file to the other accounts with `sudo chmod 600 /home/alice/.zsh_history`, then check its new permissions.',
+          windows: 'Read your own PSReadLine history with `Get-Content AppData\\Roaming\\Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt`, spot the password lying around in it, delete the file with `Remove-Item`, then show the session\'s list with `Get-History`.',
+        },
+        hint: 'Type "cat /home/alice/.bash_history", then "sudo chmod 600 /home/alice/.bash_history", then "ls -l /home/alice/.bash_history"',
+        hintByEnv: {
+          macos: 'Type "cat /home/alice/.zsh_history", then "sudo chmod 600 /home/alice/.zsh_history", then "ls -l /home/alice/.zsh_history"',
+          windows: 'Type "Get-Content AppData\\Roaming\\Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt", then "Remove-Item AppData\\Roaming\\Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt", then "Get-History"',
+        },
+        steps: [
+          {
+            instruction: 'Read alice\'s history with `cat /home/alice/.bash_history`. One line contains a password.',
+            instructionByEnv: {
+              macos: 'Read alice\'s history with `cat /home/alice/.zsh_history`. One line contains a password.',
+              windows: 'Read your PSReadLine history with `Get-Content AppData\\Roaming\\Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt`. One line contains a password.',
+            },
+            hint: 'Type: cat /home/alice/.bash_history',
+            hintByEnv: {
+              macos: 'Type: cat /home/alice/.zsh_history',
+              windows: 'Type: Get-Content AppData\\Roaming\\Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt',
+            },
+          },
+          {
+            instruction: 'The file is readable by everyone (`-rw-r--r--`). Close it to the other accounts with `sudo chmod 600 /home/alice/.bash_history`: it must belong to and serve alice only.',
+            instructionByEnv: {
+              macos: 'The file is readable by everyone (`-rw-r--r--`). Close it to the other accounts with `sudo chmod 600 /home/alice/.zsh_history`: it must serve alice only.',
+              windows: 'Delete this file with `Remove-Item AppData\\Roaming\\Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt`. PSReadLine will create a clean one.',
+            },
+            hint: 'Type: sudo chmod 600 /home/alice/.bash_history',
+            hintByEnv: {
+              macos: 'Type: sudo chmod 600 /home/alice/.zsh_history',
+              windows: 'Type: Remove-Item AppData\\Roaming\\Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt',
+            },
+          },
+          {
+            instruction: 'Check the permissions with `ls -l /home/alice/.bash_history`. The mode must be `-rw-------`: only alice reads and writes this file. Then read it again without `sudo`: the shell answers `Permission denied`.',
+            instructionByEnv: {
+              macos: 'Check the permissions with `ls -l /home/alice/.zsh_history`. The mode must be `-rw-------`: only alice reads and writes this file. Then read it again without `sudo`: the shell answers `Permission denied`.',
+              windows: 'The file is gone, but the session keeps its own list until PowerShell closes: show it with `Get-History`.',
+            },
+            hint: 'Type: ls -l /home/alice/.bash_history',
+            hintByEnv: {
+              macos: 'Type: ls -l /home/alice/.zsh_history',
+              windows: 'Type: Get-History',
+            },
+          },
+        ],
+        successMessage: 'Well done! You found the secret like an attacker, then put it out of reach like an administrator. In real life, this password also gets changed: it leaked.',
+      },
+    },
     dotenv: {
       description: 'Manage the sensitive variables of your projects without committing them',
       blocks: [

@@ -5,6 +5,18 @@
 
 ---
 
+## 🕵️ 20 décembre 2026 — L'historique du shell, ce que vos commandes racontent
+
+*Variables & Scripts · 74 leçons · parcours Hacking éthique*
+
+**Le défi :** un mot de passe tapé dans une commande (`mysql -u admin -pSoleil2026`) reste en clair dans `~/.bash_history`, et lire ce fichier est un des premiers gestes d'un testeur d'intrusion. Le simulateur ne savait ni `history 20`, ni `history -d`, ni `history -c`, gardait les lignes tapées avec une espace devant, et laissait lire un fichier fermé aux autres comptes.
+
+**La décision :** le moteur apprend `history N`, `-c` et `-d` comme bash 5.2, et `history -N` comme zsh 5.9 ; une ligne qui commence par une espace, ou qui répète la précédente, n'entre plus dans l'historique ; `cat`, `grep -r`, `head`, `sort` et les autres lecteurs répondent `Permission denied` sans droit de lecture. La nouvelle leçon fait lire l'historique d'alice, laissé lisible par tous, puis le refermer avec `sudo chmod 600`. Sous Windows, elle fait lire puis supprimer le fichier de PSReadLine.
+
+**L'impact :** le module Variables passe à 7 leçons, le curriculum à 74, en français et en anglais. 18 nouveaux tests dont les attendus viennent du vrai shell ; 4 583 tests verts.
+
+---
+
 ## 🔓 20 décembre 2026 — Les droits spéciaux : SUID, SGID et sticky bit
 
 *Permissions · 73 leçons · parcours Hacking éthique*

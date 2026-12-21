@@ -13,7 +13,7 @@ import {
   validateAiHelpClaudeCli, validateAiHelpCareers, validateAiHelpSenior, validateAiHelpWorkflow,
 } from './validators';
 import {
-  gitRepoEmpty, gitRepoWithChange, gitRepoWithCommit, gitRepoWithBranch, gitRepoWithConflict, gitRepoBehindRemote, gitRepoPushed, gitRepoWithWorkflow, powershellProfile, sshDirectoryOpenKey, rootOwnedReport, messyDownloads, suidAudit,
+  gitRepoEmpty, gitRepoWithChange, gitRepoWithCommit, gitRepoWithBranch, gitRepoWithConflict, gitRepoBehindRemote, gitRepoPushed, gitRepoWithWorkflow, powershellProfile, sshDirectoryOpenKey, rootOwnedReport, messyDownloads, suidAudit, exposedShellHistory, SHELL_HISTORY_FILE,
   type LessonSetup,
 } from './lessonSetup';
 import type { FSNode, OutputLine, TerminalState } from './commands/types';
@@ -59,6 +59,28 @@ const backupToolFixed = (state: TerminalState): boolean => {
   const tool = systemFile(state, ...BACKUP_TOOL);
   return tool !== undefined && tool.owner === 'root' && !hasSuid(tool);
 };
+
+/** shell-history: the planted history file (alice's on Linux and macOS, the learner's own on Windows). */
+const HISTORY_PATH: Record<EnvId, string> = {
+  linux: '/home/alice/.bash_history',
+  macos: '/home/alice/.zsh_history',
+  windows: 'AppData\\Roaming\\Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt',
+};
+const historyFile = (state: TerminalState, env: EnvId): FSNode | undefined => systemFile(state, ...SHELL_HISTORY_FILE[env]);
+/** Linux/macOS: still alice's, and the learner can no longer read it (others bit; on macOS also the group, `staff`). */
+const historyLocked = (state: TerminalState, env: EnvId): boolean => {
+  const node = historyFile(state, env);
+  if (!node || node.owner !== 'alice') return false;
+  return node.permissions[7] !== 'r' && (env !== 'macos' || node.permissions[4] !== 'r');
+};
+const HISTORY_GONE = (env: EnvId): string => `\`${HISTORY_PATH[env]}\` n'existe plus : la correction demandée garde le fichier et change ses droits. Cliquez sur « Réinitialiser » pour retrouver le serveur de départ.`;
+/** What blocks the Linux/macOS exercise whatever comes next: the file is gone or no longer alice's. */
+function historyBroken(state: TerminalState, env: EnvId): string | undefined {
+  const node = historyFile(state, env);
+  if (!node) return HISTORY_GONE(env);
+  if (node.owner !== 'alice') return `\`${HISTORY_PATH[env]}\` appartient maintenant à \`${node.owner}\` : rendez-le à alice avec \`sudo chown alice ${HISTORY_PATH[env]}\`.`;
+  return undefined;
+}
 
 /** arborescence: the learner's ~/documents is gone (moved or deleted), so the copy cannot be checked. */
 const DOCUMENTS_GONE = 'Le dossier `documents` n\'est plus à sa place (déplacé ou supprimé). Cliquez sur « Réinitialiser » pour retrouver le dossier de départ.';
@@ -2483,6 +2505,162 @@ export const curriculum: Module[] = [
           validate: validateShellConfig,
           setup: powershellProfile,
           successMessage: 'Bien joué ! Voici votre configuration shell actuelle.',
+        },
+      },
+      {
+        id: 'shell-history',
+        title: 'L\'historique du shell — Ce que vos commandes racontent',
+        description: 'Relisez vos commandes et protégez les secrets qui y traînent',
+        blocks: [
+          {
+            type: 'text',
+            content:
+              'Le shell garde la liste des commandes que vous tapez. La flèche ↑ rappelle la précédente, et `history` affiche toute la liste, numérotée. Bash la garde en mémoire pendant la session, puis l\'écrit dans le fichier `~/.bash_history` quand vous fermez le terminal.',
+            contentByEnv: {
+              macos:
+                'Le shell garde la liste des commandes que vous tapez. La flèche ↑ rappelle la précédente, et `history` affiche la liste, numérotée (zsh montre les 16 dernières). zsh l\'enregistre dans le fichier `~/.zsh_history`. Avec Oh My Zsh, chaque ligne y commence par son heure : `: 1766217600:0;commande`.',
+              windows:
+                'PowerShell garde deux listes. `Get-History` affiche les commandes de la session en cours. Le module PSReadLine (celui de la flèche ↑) écrit aussi chaque ligne dans un fichier, `ConsoleHost_history.txt`, qui survit à la fermeture de la fenêtre.',
+            },
+          },
+          {
+            type: 'code',
+            content: '$ echo bonjour\nbonjour\n$ whoami\nuser\n$ history\n    1  echo bonjour\n    2  whoami\n    3  history',
+            contentByEnv: {
+              macos: '$ echo bonjour\nbonjour\n$ whoami\nuser\n$ history\n    1  echo bonjour\n    2  whoami',
+              windows: '# Les commandes de la session en cours\nGet-History\n\n# Le fichier écrit par PSReadLine\nGet-Content (Get-PSReadLineOption).HistorySavePath',
+            },
+            label: 'Afficher l\'historique',
+          },
+          {
+            type: 'tip',
+            content: 'Retrouvez une ancienne commande avec `history | grep ssh`, ou n\'affichez que les 20 dernières avec `history 20`.',
+            contentByEnv: {
+              macos: 'Retrouvez une ancienne commande avec `history | grep ssh`, ou n\'affichez que les 20 dernières avec `history -20`.',
+              windows: 'Retrouvez une ancienne commande avec `Get-History | Select-String ssh`, ou n\'affichez que les 20 dernières avec `Get-History -Count 20`.',
+            },
+          },
+          {
+            type: 'warning',
+            content:
+              '**Côté attaquant.** Un mot de passe tapé dans une commande, comme `mysql -u admin -pSoleil2026`, reste écrit en clair dans l\'historique. Lire les fichiers d\'historique est un des premiers réflexes d\'un testeur d\'intrusion qui arrive sur une machine (technique T1552.003 du référentiel MITRE ATT&CK). Bash crée `~/.bash_history` en `-rw-------` : si une copie ou un script le rend lisible par tous, n\'importe quel compte du serveur peut le lire.',
+            contentByEnv: {
+              macos:
+                '**Côté attaquant.** Un mot de passe tapé dans une commande, comme `mysql -u admin -pSoleil2026`, reste écrit en clair dans l\'historique. Lire les fichiers d\'historique est un des premiers réflexes d\'un testeur d\'intrusion qui arrive sur une machine (technique T1552.003 du référentiel MITRE ATT&CK). zsh crée `~/.zsh_history` en `-rw-------` : si une copie ou un script le rend lisible par tous, n\'importe quel compte de la machine peut le lire.',
+              windows:
+                '**Côté attaquant.** Un mot de passe tapé dans une commande, comme `mysql -u admin -pSoleil2026`, reste écrit en clair dans l\'historique. Lire les fichiers d\'historique est un des premiers réflexes d\'un testeur d\'intrusion qui arrive sur une machine (technique T1552.003 du référentiel MITRE ATT&CK). PSReadLine n\'écrit pas dans son fichier les lignes qui contiennent `password`, `token`, `apikey`, `secret` ou `asplaintext`. Mais `-pSoleil2026` ne contient aucun de ces mots : la ligne reste.',
+            },
+          },
+          {
+            type: 'text',
+            content:
+              '**Côté défense.**\n• Ne mettez jamais un secret dans la commande. Avec `mysql -u admin -p` sans valeur, le programme demande le mot de passe sans l\'afficher.\n• Une commande qui commence par une espace n\'entre pas dans l\'historique : le `~/.bashrc` d\'Ubuntu règle `HISTCONTROL=ignoreboth`.\n• `history -d 12` efface la ligne 12, `history -c` vide la liste de la session. Le fichier garde ce qui y est déjà écrit : réécrivez-le aussitôt avec `history -w`.\n• Un secret qui a fuité se change. Effacer la ligne ne suffit pas.',
+            contentByEnv: {
+              macos:
+                '**Côté défense.**\n• Ne mettez jamais un secret dans la commande. Avec `mysql -u admin -p` sans valeur, le programme demande le mot de passe sans l\'afficher.\n• Une commande qui commence par une espace n\'entre pas dans l\'historique : Oh My Zsh règle `setopt hist_ignore_space`.\n• zsh n\'a pas d\'option pour effacer une ligne : supprimez-la dans `~/.zsh_history` avec un éditeur, puis ouvrez un nouveau terminal.\n• Un secret qui a fuité se change. Effacer la ligne ne suffit pas.',
+              windows:
+                '**Côté défense.**\n• Ne mettez jamais un secret dans la commande : laissez le programme vous le demander.\n• `Clear-History` vide la liste de la session, pas le fichier de PSReadLine.\n• Pour effacer ce fichier : `Remove-Item (Get-PSReadLineOption).HistorySavePath`.\n• Un secret qui a fuité se change. Effacer la ligne ne suffit pas.',
+            },
+          },
+          {
+            type: 'code',
+            content: '$  export JETON=abc123\n$ echo $JETON\nabc123\n$ history\n    1  echo $JETON\n    2  history',
+            contentByEnv: {
+              macos: '$  export JETON=abc123\n$ echo $JETON\nabc123\n$ history\n    1  echo $JETON',
+              windows: '# PowerShell garde aussi les lignes qui commencent par une espace\n# Vider la liste de la session\nClear-History',
+            },
+            label: 'Une espace devant : la commande n\'est pas gardée',
+          },
+        ],
+        exercise: {
+          instruction: 'Mettez-vous dans la peau d\'un testeur d\'intrusion : lisez l\'historique d\'alice avec `cat /home/alice/.bash_history`, repérez le mot de passe qui y traîne, fermez le fichier aux autres comptes avec `sudo chmod 600 /home/alice/.bash_history`, puis vérifiez ses nouveaux droits.',
+          instructionByEnv: {
+            macos: 'Mettez-vous dans la peau d\'un testeur d\'intrusion : lisez l\'historique d\'alice avec `cat /home/alice/.zsh_history`, repérez le mot de passe qui y traîne, fermez le fichier aux autres comptes avec `sudo chmod 600 /home/alice/.zsh_history`, puis vérifiez ses nouveaux droits.',
+            windows: 'Lisez votre propre historique PSReadLine avec `Get-Content AppData\\Roaming\\Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt`, repérez le mot de passe qui y traîne, supprimez le fichier avec `Remove-Item`, puis affichez la liste de la session avec `Get-History`.',
+          },
+          hint: 'Tapez "cat /home/alice/.bash_history", puis "sudo chmod 600 /home/alice/.bash_history", puis "ls -l /home/alice/.bash_history"',
+          hintByEnv: {
+            macos: 'Tapez "cat /home/alice/.zsh_history", puis "sudo chmod 600 /home/alice/.zsh_history", puis "ls -l /home/alice/.zsh_history"',
+            windows: 'Tapez "Get-Content AppData\\Roaming\\Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt", puis "Remove-Item AppData\\Roaming\\Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt", puis "Get-History"',
+          },
+          steps: [
+            {
+              instruction: 'Lisez l\'historique d\'alice avec `cat /home/alice/.bash_history`. Une ligne contient un mot de passe.',
+              instructionByEnv: {
+                macos: 'Lisez l\'historique d\'alice avec `cat /home/alice/.zsh_history`. Une ligne contient un mot de passe.',
+                windows: 'Lisez votre historique PSReadLine avec `Get-Content AppData\\Roaming\\Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt`. Une ligne contient un mot de passe.',
+              },
+              hint: 'Tapez : cat /home/alice/.bash_history',
+              hintByEnv: {
+                macos: 'Tapez : cat /home/alice/.zsh_history',
+                windows: 'Tapez : Get-Content AppData\\Roaming\\Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt',
+              },
+              // Observation step: any command that shows the leaked line (cat, grep, tail…). Also done once the file is protected (or removed on Windows).
+              check: (ctx) => {
+                if (ctx.env === 'windows' && !historyFile(ctx.state, ctx.env)) return true;
+                if (ctx.env !== 'windows' && historyLocked(ctx.state, ctx.env)) return true;
+                return printed(ctx.lines).includes('-pSoleil2026');
+              },
+              warn: ({ env, state }) => {
+                if (env === 'windows') return undefined;
+                return historyFile(state, env) ? undefined : HISTORY_GONE(env);
+              },
+            },
+            {
+              instruction: 'Le fichier est lisible par tous (`-rw-r--r--`). Fermez-le aux autres comptes avec `sudo chmod 600 /home/alice/.bash_history` : il ne doit appartenir et ne servir qu\'à alice.',
+              instructionByEnv: {
+                macos: 'Le fichier est lisible par tous (`-rw-r--r--`). Fermez-le aux autres comptes avec `sudo chmod 600 /home/alice/.zsh_history` : il ne doit servir qu\'à alice.',
+                windows: 'Supprimez ce fichier avec `Remove-Item AppData\\Roaming\\Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt`. PSReadLine en recréera un propre.',
+              },
+              hint: 'Tapez : sudo chmod 600 /home/alice/.bash_history',
+              hintByEnv: {
+                macos: 'Tapez : sudo chmod 600 /home/alice/.zsh_history',
+                windows: 'Tapez : Remove-Item AppData\\Roaming\\Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt',
+              },
+              check: (ctx) => (ctx.env === 'windows' ? !historyFile(ctx.state, ctx.env) : historyLocked(ctx.state, ctx.env)),
+              warn: ({ command, env, state, lines }) => {
+                if (env === 'windows') {
+                  if (/^(remove-item|ri|rm|del|erase)\b/i.test(command.trim()) && printedError(lines)) return 'La suppression a échoué : vérifiez le chemin, il commence par `AppData\\Roaming`.';
+                  return undefined;
+                }
+                const broken = historyBroken(state, env);
+                if (broken) return broken;
+                if (!/\bchmod\b/.test(command)) return undefined;
+                if (/Operation not permitted/.test(printed(lines))) return 'Refusé : le fichier appartient à alice. Relancez la commande avec `sudo` devant.';
+                if (printedError(lines)) return `La commande a échoué : vérifiez le mode (\`600\`) et le chemin \`${HISTORY_PATH[env]}\`.`;
+                return 'Les autres comptes peuvent encore lire le fichier : le mode `600` ne laisse lire et écrire que sa propriétaire.';
+              },
+            },
+            {
+              instruction: 'Vérifiez les droits avec `ls -l /home/alice/.bash_history`. Le mode doit être `-rw-------` : seule alice lit et écrit ce fichier. Relisez-le ensuite sans `sudo` : le shell répond `Permission denied`.',
+              instructionByEnv: {
+                macos: 'Vérifiez les droits avec `ls -l /home/alice/.zsh_history`. Le mode doit être `-rw-------` : seule alice lit et écrit ce fichier. Relisez-le ensuite sans `sudo` : le shell répond `Permission denied`.',
+                windows: 'Le fichier a disparu, mais la session garde sa propre liste jusqu\'à la fermeture de PowerShell : affichez-la avec `Get-History`.',
+              },
+              hint: 'Tapez : ls -l /home/alice/.bash_history',
+              hintByEnv: {
+                macos: 'Tapez : ls -l /home/alice/.zsh_history',
+                windows: 'Tapez : Get-History',
+              },
+              // Observation step: the new mode, or the attacker's read now refused (`cat` without sudo).
+              check: (ctx) => {
+                if (ctx.env === 'windows') return /^(get-history|ghy|h|history)(\s.*)?$/i.test(ctx.command.trim()) && !historyFile(ctx.state, ctx.env);
+                if (!historyLocked(ctx.state, ctx.env)) return false;
+                const shown = printed(ctx.lines);
+                return /^-\S{9}.*_history$/m.test(shown) || (/_history/.test(ctx.command) && /Permission denied/.test(shown));
+              },
+              warn: ({ command, env, state, lines }) => {
+                if (env === 'windows') return historyFile(state, env) ? 'Le fichier est revenu : supprimez-le à nouveau avec `Remove-Item`.' : undefined;
+                const broken = historyBroken(state, env);
+                if (broken) return broken;
+                if (!historyLocked(state, env)) return `Le fichier est de nouveau lisible par tous : refermez-le avec \`sudo chmod 600 ${HISTORY_PATH[env]}\`.`;
+                if (/^sudo\b/.test(command.trim()) && printed(lines).includes('-pSoleil2026')) return 'Avec `sudo`, vous lisez tout : un attaquant n\'a pas ce droit. Relancez la commande sans `sudo`.';
+                return undefined;
+              },
+            },
+          ],
+          setup: exposedShellHistory,
+          successMessage: 'Bravo ! Vous avez trouvé le secret comme un attaquant, puis vous l\'avez mis à l\'abri comme un administrateur. Dans la vraie vie, ce mot de passe se change aussi : il a fuité.'
         },
       },
       {

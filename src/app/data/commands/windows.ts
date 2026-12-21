@@ -97,16 +97,20 @@ function setContent(state: TerminalState, cmdlet: string, args: string[], append
 }
 
 /** Get-History: the same Id / Duration / CommandLine table as PowerShell 7. */
-function getHistory(state: TerminalState): OutputLine[] {
+function getHistory(state: TerminalState, args: string[]): OutputLine[] {
   // The command being run is not in PowerShell's history yet; our history already holds it.
-  const past = state.commandHistory.slice(0, -1);
+  const all = state.commandHistory.slice(0, -1);
+  // -Count N: the N most recent entries.
+  const count = Number(psParam(args, '-count'));
+  const first = Number.isInteger(count) && count >= 0 ? Math.max(0, all.length - count) : 0;
+  const past = all.slice(first);
   if (!past.length) return [];
   const row = (id: string, duration: string, line: string) => `${id.padStart(4)} ${duration.padStart(12)} ${line}`;
   return [
     '',
     row('Id', 'Duration', 'CommandLine'),
     row('--', '--------', '-----------'),
-    ...past.map((c, i) => row(String(i + 1), '0.010', c)),
+    ...past.map((c, i) => row(String(first + i + 1), '0.010', c)),
     '',
   ].map((text) => ({ text, type: 'output' as const }));
 }
@@ -260,8 +264,16 @@ export function handleWindows(
 
     case 'get-history':
     case 'ghy':
+    case 'h':
       if (env !== 'windows') return null;
-      return { lines: getHistory(newState), newState };
+      return { lines: getHistory(newState, args), newState };
+
+    case 'clear-history':
+    case 'clhy':
+      if (env !== 'windows') return null;
+      // Empties the session's list (not PSReadLine's file). PowerShell adds a line to its history
+      // once it has run, so Clear-History itself stays (SUPPOSED: pwsh not runnable interactively here).
+      return { lines: [], newState: { ...newState, commandHistory: newState.commandHistory.slice(-1) } };
 
     case 'get-scheduledtask': {
       if (env !== 'windows') return null;

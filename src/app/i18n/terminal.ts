@@ -646,6 +646,7 @@ const EXERCISE: Entry[] = [
   ],
   ['Le fichier documents/rapport.txt appartient à root.', 'The file documents/rapport.txt belongs to root.'],
   ['Le dossier /usr contient les programmes du système : à auditer.', 'The /usr folder holds the system programs: audit them.'],
+  ['Le compte alice partage ce serveur avec vous.', 'The alice account shares this server with you.'],
 ];
 
 /**
@@ -654,6 +655,36 @@ const EXERCISE: Entry[] = [
  * its English name comes from APP_COPY.en.lesson.reset ("Reset").
  */
 const STEP_FEEDBACK: Entry[] = [
+  [
+    '`{0}` n\'existe plus : la correction demandée garde le fichier et change ses droits. Cliquez sur « Réinitialiser » pour retrouver le serveur de départ.',
+    '`{0}` no longer exists: the fix asked for keeps the file and changes its permissions. Click "Reset" to get the starting server back.',
+  ],
+  [
+    '`{0}` appartient maintenant à `{1}` : rendez-le à alice avec `sudo chown alice {2}`.',
+    '`{0}` now belongs to `{1}`: give it back to alice with `sudo chown alice {2}`.',
+  ],
+  ['Refusé : le fichier appartient à alice. Relancez la commande avec `sudo` devant.', 'Refused: the file belongs to alice. Run the command again with `sudo` in front.'],
+  [
+    'La commande a échoué : vérifiez le mode (`600`) et le chemin `{0}`.',
+    'The command failed: check the mode (`600`) and the path `{0}`.',
+  ],
+  [
+    'Les autres comptes peuvent encore lire le fichier : le mode `600` ne laisse lire et écrire que sa propriétaire.',
+    'The other accounts can still read the file: mode `600` lets only its owner read and write it.',
+  ],
+  [
+    'La suppression a échoué : vérifiez le chemin, il commence par `AppData\\Roaming`.',
+    'Deleting failed: check the path, it starts with `AppData\\Roaming`.',
+  ],
+  ['Le fichier est revenu : supprimez-le à nouveau avec `Remove-Item`.', 'The file is back: delete it again with `Remove-Item`.'],
+  [
+    'Le fichier est de nouveau lisible par tous : refermez-le avec `sudo chmod 600 {0}`.',
+    'The file is readable by everyone again: close it again with `sudo chmod 600 {0}`.',
+  ],
+  [
+    'Avec `sudo`, vous lisez tout : un attaquant n\'a pas ce droit. Relancez la commande sans `sudo`.',
+    'With `sudo`, you can read everything: an attacker does not have that right. Run the command again without `sudo`.',
+  ],
   ['Pour cet audit, lancez la recherche sur tout `/usr` : `find /usr -perm -4000`.', 'For this audit, run the search on the whole of `/usr`: `find /usr -perm -4000`.'],
   [
     '`/usr/local/bin/sauvegarde` appartient maintenant à `{0}` : rendez-le à root avec `sudo chown root /usr/local/bin/sauvegarde`. La correction attendue ne touche que son bit SUID.',

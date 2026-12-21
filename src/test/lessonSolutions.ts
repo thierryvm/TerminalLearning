@@ -96,6 +96,15 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
   'variables/env-vars': { all: ['export GREETING=Hello'], windows: ['$env:GREETING = "Hello"'] },
   'variables/path-variable': { all: ['echo $PATH'], windows: ['echo $env:PATH'] },
   'variables/shell-config': { linux: ['cat ~/.bashrc'], macos: ['cat ~/.zshrc'], windows: ['cat $PROFILE'] },
+  'variables/shell-history': {
+    linux: ['cat /home/alice/.bash_history', 'sudo chmod 600 /home/alice/.bash_history', 'ls -l /home/alice/.bash_history'],
+    macos: ['cat /home/alice/.zsh_history', 'sudo chmod 600 /home/alice/.zsh_history', 'ls -l /home/alice/.zsh_history'],
+    windows: [
+      'Get-Content AppData\\Roaming\\Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt',
+      'Remove-Item AppData\\Roaming\\Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt',
+      'Get-History',
+    ],
+  },
   'variables/dotenv': { all: ['cd projets', 'cat .env'], windows: ['cd projets', 'Get-Content .env'] },
   'variables/scripts': { all: ['cd projets', './script.sh'], windows: ['cd projets', 'bash script.sh'] },
   'variables/cron': { all: ['crontab -l'], windows: ['Get-ScheduledTask'] },

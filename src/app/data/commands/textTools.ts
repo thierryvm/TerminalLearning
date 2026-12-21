@@ -12,7 +12,12 @@ import { parsePsArgs, psNotSimulated } from './psParams';
  * the macOS terminal shows the GNU behaviour.
  */
 
-export type ReadText = (path: string) => { content: string } | { error: 'missing' | 'directory' };
+export type ReadError = 'missing' | 'directory' | 'denied';
+export type ReadText = (path: string) => { content: string } | { error: ReadError };
+
+/** How GNU tools word a failed read (`cut: f: Permission denied`). */
+export const readFailure = (why: ReadError): string =>
+  why === 'missing' ? 'No such file or directory' : why === 'directory' ? 'Is a directory' : 'Permission denied';
 
 export interface TextToolResult {
   lines: OutputLine[];
@@ -148,7 +153,7 @@ function readInputs(
   operands: string[],
   stdin: string | undefined,
   read: ReadText,
-  failure: (path: string, why: 'missing' | 'directory') => string,
+  failure: (path: string, why: ReadError) => string,
 ): { lines: string[] } | { error: string; path: string } {
   const names = operands.length ? operands : ['-'];
   const lines: string[] = [];
@@ -341,9 +346,9 @@ export function runSort(args: string[], stdin: string | undefined, read: ReadTex
   const waiting = waitsForKeyboard('sort', parsed.operands, stdin);
   if (waiting) return waiting;
 
-  const input = readInputs(parsed.operands, stdin, read, (p, why) => why === 'missing'
-    ? `sort: cannot read: ${p}: No such file or directory`
-    : `sort: read failed: ${p}: Is a directory`);
+  const input = readInputs(parsed.operands, stdin, read, (p, why) => why === 'directory'
+    ? `sort: read failed: ${p}: Is a directory`
+    : `sort: cannot read: ${p}: ${readFailure(why)}`);
   if ('error' in input) return { lines: err(input.error), status: 2 };
 
   const compareKeys = (a: string, b: string) => {
@@ -398,9 +403,9 @@ export function runUniq(args: string[], stdin: string | undefined, read: ReadTex
   const has = (k: string) => parsed.options.some((o) => o.key === k);
   if (parsed.operands.length > 2) return { lines: err(`uniq: extra operand ‘${parsed.operands[2]}’`, tryHelp('uniq')), status: 1 };
   const [inputName, outputName] = parsed.operands;
-  const input = readInputs(inputName ? [inputName] : [], stdin, read, (p, why) => why === 'missing'
-    ? `uniq: ${p}: No such file or directory`
-    : `uniq: error reading '${p}': Is a directory`);
+  const input = readInputs(inputName ? [inputName] : [], stdin, read, (p, why) => why === 'directory'
+    ? `uniq: error reading '${p}': Is a directory`
+    : `uniq: ${p}: ${readFailure(why)}`);
   if ('error' in input) return { lines: err(input.error), status: 1 };
 
   const fold = (s: string) => (has('i') ? s.replace(/[A-Z]/g, (c) => c.toLowerCase()) : s);
@@ -513,7 +518,7 @@ export function runCut(args: string[], stdin: string | undefined, read: ReadText
     else {
       const file = read(name);
       if ('error' in file) {
-        lines.push(...err(`cut: ${name}: ${file.error === 'missing' ? 'No such file or directory' : 'Is a directory'}`));
+        lines.push(...err(`cut: ${name}: ${readFailure(file.error)}`));
         status = 1;
         continue;
       }
@@ -580,7 +585,7 @@ export function runWc(args: string[], stdin: string | undefined, read: ReadText)
     if ('content' in file) return { name, counts: wcCounts(file.content), regular: true };
     return file.error === 'directory'
       ? { name, error: `wc: ${name}: Is a directory`, counts: wcCounts(''), regular: false }
-      : { name, error: `wc: ${name}: No such file or directory`, regular: false };
+      : { name, error: `wc: ${name}: ${readFailure(file.error)}`, regular: false };
   });
 
   // wc.c's compute_number_width: skipped when the first input could not be opened.
@@ -963,7 +968,7 @@ export function runDiff(args: string[], stdin: string | undefined, read: ReadTex
   for (const name of names) {
     if (name === '-') { contents.push(textLines(stdin ?? '')); continue; }
     const file = read(name);
-    if ('error' in file) return { lines: err(`diff: ${name}: ${file.error === 'missing' ? 'No such file or directory' : 'Is a directory'}`), status: 2 };
+    if ('error' in file) return { lines: err(`diff: ${name}: ${readFailure(file.error)}`), status: 2 };
     contents.push(textLines(file.content));
   }
   const key = (line: string) => {

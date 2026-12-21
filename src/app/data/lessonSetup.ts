@@ -401,3 +401,43 @@ export const messyDownloads: LessonSetup = {
   },
   note: 'Le dossier downloads est en désordre : factures, photos et notes mélangées.',
 };
+
+/** shell-history: where each shell keeps the history it saved on disk. */
+export const SHELL_HISTORY_FILE: Record<TerminalEnv, string[]> = {
+  linux: ['home', 'alice', '.bash_history'],
+  // Oh My Zsh writes the extended format (`: start:duration;command`).
+  macos: ['home', 'alice', '.zsh_history'],
+  windows: ['home', 'user', 'AppData', 'Roaming', 'Microsoft', 'Windows', 'PowerShell', 'PSReadLine', 'ConsoleHost_history.txt'],
+};
+const HISTORY_LINES = ['cd /var/www/site', 'git pull', 'mysql -u admin -pSoleil2026', 'exit'];
+
+/**
+ * A history file that gives away a password typed on the command line (fake).
+ * Linux and macOS: the one of `alice`, another account of the server, left
+ * readable by everyone (bash creates it `-rw-------`). Windows: the learner's
+ * own PSReadLine history, which keeps the line (no keyword it filters out).
+ */
+export const exposedShellHistory: LessonSetup = {
+  apply: (s, env = 'linux') => {
+    const path = SHELL_HISTORY_FILE[env];
+    if (env === 'windows') {
+      let root = s.root;
+      for (let i = 3; i < path.length; i++) {
+        root = withNode(root, path.slice(0, i), { type: 'directory', permissions: 'drwxr-xr-x', owner: 'user', group: 'user', children: {} });
+      }
+      return { ...s, root: withNode(root, path, file(HISTORY_LINES.join('\n').replace('/var/www/site', 'projets'), '-rw-r--r--')) };
+    }
+    const lines = env === 'macos' ? HISTORY_LINES.map((line, i) => `: ${1766217600 + i * 15}:0;${line}`) : HISTORY_LINES;
+    const alice = (node: FSNode): FSNode => ({ ...node, owner: 'alice', group: env === 'macos' ? 'staff' : 'alice' });
+    const home: FSNode = alice({
+      type: 'directory',
+      permissions: 'drwxr-xr-x',
+      owner: 'alice',
+      group: 'alice',
+      children: { [path[2]]: alice(file(lines.join('\n'), '-rw-r--r--')) },
+    });
+    return { ...s, root: withNode(s.root, ['home', 'alice'], home) };
+  },
+  note: 'Le compte alice partage ce serveur avec vous.',
+  noteByEnv: { windows: '' },
+};
