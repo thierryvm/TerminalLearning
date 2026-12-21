@@ -217,10 +217,18 @@ export const COMPETENCIES_EN: Record<string, CompetencyText> = {
     statement: 'Spot and prove a privilege escalation (sudo too wide, writable scheduled task, forgotten SSH key), then fix it.',
     practice: 'Going from a plain account to administrator is the heart of a penetration test, and the first thing to prevent in defence.',
   },
+  'durcir-une-machine': {
+    statement: 'Harden a machine: read the setting in force, fix it, check it (SSH access, firewall), without cutting off your own access.',
+    practice: 'A tester who can repair what they find is worth two testers: the client expects the fix, not only the finding.',
+  },
+  'rediger-le-rapport': {
+    statement: 'Write a report: scope, findings ranked by severity, proof, fix, retest, without leaking a secret in it.',
+    practice: 'The report is all that remains of a penetration test: it is what the client pays for and what the recruiter reads.',
+  },
   'mission-serveur-pme': {
     statement: "Run on your own an authorised test on a small business's fictional server: capture the flags, fix every flaw, write the report (scope, findings, severity, fixes).",
     practice: 'A penetration test is only worth its report: what was found, how serious it is and how to fix it.',
-    availableWhen: 'the Offensive security module, then the Reconnaissance and Escalation exams',
+    availableWhen: 'the Reconnaissance and Escalation exams',
   },
 };
 

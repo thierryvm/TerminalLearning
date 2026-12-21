@@ -1,8 +1,9 @@
 /** Module « Sécurité offensive » in English. Guarded by src/test/i18n/lessons.test.ts. */
+import { SECURITE_OFFENSIVE_2_EN } from './securite-offensive-2';
 import type { ModuleBody } from './types';
 
 export const SECURITE_OFFENSIVE_EN: ModuleBody = {
-  description: 'Attack to defend better: the method, reconnaissance, secrets and privilege escalation, on made-up machines',
+  description: 'Attack to defend better: search, prove, fix, harden, write the report, on made-up machines',
   lessons: {
     'methode-pentest': {
       description: 'The legal frame, the stages of a test and the log that proves every move',
@@ -489,5 +490,6 @@ export const SECURITE_OFFENSIVE_EN: ModuleBody = {
         ],
       },
     },
+    ...SECURITE_OFFENSIVE_2_EN,
   },
 };

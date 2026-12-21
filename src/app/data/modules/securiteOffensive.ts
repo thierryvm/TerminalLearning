@@ -8,10 +8,14 @@ import type { EnvId, Module } from '../curriculum';
 import type { FSNode, TerminalState } from '../commands/types';
 import { nodeAt } from '../commands/gitTree';
 import { homeFileContent, printedError, systemFile } from '../exerciseSteps';
-import { forgottenSecrets, reconTarget, SITE_DIR } from '../lessonSetup';
+import { SITE_DIR, SITE_OWNER } from '../commands/localSite';
+import { forgottenSecrets, reconTarget } from '../lessonSetup';
+import { durcirUneMachine } from './durcirUneMachine';
 import { elevationPrivileges } from './elevationPrivileges';
 import { encoderHacherChiffrer } from './encoderHacherChiffrer';
 import { output, refused } from './offensiveChecks';
+import { rapportPentest } from './rapportPentest';
+import { webLigneDeCommande } from './webLigneDeCommande';
 
 // ── methode-pentest: the test journal ──────────────────────────────────────
 
@@ -36,7 +40,6 @@ const journalBroken = (state: TerminalState): string | undefined => {
 
 // ── chasse-aux-secrets: the client's web site ──────────────────────────────
 
-const SITE_OWNER: Record<EnvId, string> = { linux: 'www-data', macos: '_www', windows: 'user' };
 const siteFile = (state: TerminalState, env: EnvId, name: string): FSNode | undefined => systemFile(state, ...SITE_DIR[env], name);
 const SITE_PATH: Record<EnvId, string> = { linux: '/var/www/site', macos: '/var/www/site', windows: 'site' };
 /** The forgotten backup is gone from the site. */
@@ -61,7 +64,7 @@ function siteBroken(state: TerminalState, env: EnvId): string | undefined {
 export const securiteOffensive: Module = {
   id: 'securite-offensive',
   title: 'Sécurité offensive',
-  description: 'Attaquer pour mieux défendre : la méthode, la reconnaissance, les secrets et l\'élévation de privilèges, sur des machines fictives',
+  description: 'Attaquer pour mieux défendre : la méthode, chercher, prouver, corriger, durcir, écrire le rapport, sur des machines fictives',
   iconName: 'Crosshair',
   color: '#f43f5e',
   level: 5,
@@ -435,5 +438,8 @@ export const securiteOffensive: Module = {
     },
     encoderHacherChiffrer,
     elevationPrivileges,
+    webLigneDeCommande,
+    durcirUneMachine,
+    rapportPentest,
   ],
 };

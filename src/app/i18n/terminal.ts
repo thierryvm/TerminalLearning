@@ -731,6 +731,170 @@ const EXERCISE: Entry[] = [
  */
 const STEP_FEEDBACK: Entry[] = [
   [
+    'systemctl n\'est pas simulé : il pilote les services d\'une vraie machine. Ici, vos réglages comptent dès qu\'ils sont écrits.',
+    'systemctl is not simulated: it controls the services of a real machine. Here, your settings count as soon as they are written.',
+  ],
+  [
+    'La ligne `Include` du fichier principal a disparu : SSH ne lit plus le dossier `/etc/ssh/sshd_config.d`. Cliquez sur « Réinitialiser » pour retrouver la machine de départ.',
+    'The `Include` line of the main file is gone: SSH no longer reads the folder `/etc/ssh/sshd_config.d`. Click "Reset" to get the starting machine back.',
+  ],
+  [
+    'Une ligne de `/etc/ssh/sshd_config` est refusée : au prochain démarrage, SSH resterait fermé. On ne touche pas à ce fichier principal. Cliquez sur « Réinitialiser » pour le retrouver.',
+    'A line of `/etc/ssh/sshd_config` is refused: at the next start, SSH would stay closed. This main file is not to be touched. Click "Reset" to get it back.',
+  ],
+  [
+    'C\'est déjà mieux : `root` n\'entre plus qu\'avec une clé. Ici, personne n\'a besoin de ce compte à distance : fermez complètement avec `no`.',
+    'That is already better: `root` can only come in with a key. Here, nobody needs this account remotely: close it completely with `no`.',
+  ],
+  [
+    'Le fichier n\'a pas été écrit : vérifiez le chemin `/etc/ssh/sshd_config.d/10-durcir.conf`.',
+    'The file was not written: check the path `/etc/ssh/sshd_config.d/10-durcir.conf`.',
+  ],
+  [
+    'Le serveur ne donne plus ce fichier, alors que votre preuve n\'est pas faite : il a changé de place, de nom ou de droits. Cliquez sur « Réinitialiser » pour retrouver le site de départ.',
+    'The server no longer gives this file, although you do not have your proof yet: its place, its name or its rights changed. Click "Reset" to get the starting site back.',
+  ],
+  [
+    'Le fichier est vide, mais il est toujours publié. Supprimez-le : `rm` le retire du site.',
+    'The file is empty, but it is still published. Delete it: `rm` takes it off the site.',
+  ],
+  [
+    'Écrivez le mot `Retest` dans la ligne ajoutée : c\'est le nom de cette partie dans tous les rapports.',
+    'Write the word `Retest` in the line you add: it is the name of this part in every report.',
+  ],
+  [
+    'Ce terminal d\'entraînement simule sudo sshd -t (vérifier la configuration) et sudo sshd -T (afficher les réglages en vigueur).',
+    'This training terminal simulates sudo sshd -t (check the configuration) and sudo sshd -T (show the settings in force).',
+  ],
+  [
+    'Indiquez le profil : Set-NetFirewallProfile -Name Public -Enabled True.',
+    'Name the profile: Set-NetFirewallProfile -Name Public -Enabled True.',
+  ],
+  [
+    'Rien n\'a changé. Ce terminal d\'entraînement simule les réglages -Enabled et -LogBlocked.',
+    'Nothing changed. This training terminal simulates the -Enabled and -LogBlocked settings.',
+  ],
+  [
+    'Le site du client répond à l\'adresse http://boulangerie.example. Son dossier sur le serveur : /var/www/site.',
+    'The client\'s site answers at http://boulangerie.example. Its folder on the server: /var/www/site.',
+  ],
+  [
+    'Le site du client répond à l\'adresse http://boulangerie.example. Son dossier sur le serveur : site.',
+    'The client\'s site answers at http://boulangerie.example. Its folder on the server: site.',
+  ],
+  [
+    'Vous administrez ce serveur, et votre clé SSH y est déjà installée.',
+    'You manage this server, and your SSH key is already installed on it.',
+  ],
+  [
+    'Vous administrez ce poste. PowerShell est ouvert en administrateur.',
+    'You manage this computer. PowerShell is open as administrator.',
+  ],
+  [
+    'Vos notes de test sont dans le fichier notes.txt.',
+    'Your test notes are in the file notes.txt.',
+  ],
+  [
+    'La page d\'accueil a disparu : le site du client ne répond plus. Cliquez sur « Réinitialiser » pour retrouver le site de départ.',
+    'The home page is gone: the client\'s site no longer answers. Click "Reset" to get the starting site back.',
+  ],
+  [
+    'Ce site ne répond qu\'en `http://`, sans `s`. Dans un vrai rapport, ce serait un constat de plus : sans HTTPS, tout circule en clair.',
+    'This site only answers in `http://`, without the `s`. In a real report, that would be one more finding: without HTTPS, everything travels in plain text.',
+  ],
+  [
+    'Vous avez reçu la page, sans ses en-têtes. Ajoutez `-I`, avec un i majuscule.',
+    'You received the page, without its headers. Add `-I`, with a capital i.',
+  ],
+  [
+    'Le fichier `robots.txt` a disparu, et l\'indice avec lui. Cliquez sur « Réinitialiser » pour retrouver le site de départ.',
+    'The file `robots.txt` is gone, and the clue with it. Click "Reset" to get the starting site back.',
+  ],
+  [
+    'Vous avez lu le fichier sur le disque du serveur. La faille, c\'est que n\'importe qui l\'obtient par le web : prouvez-le avec `curl`.',
+    'You read the file on the disk of the server. The flaw is that anyone gets it through the web: prove it with `curl`.',
+  ],
+  [
+    'La base de données est toujours dans le dossier du site : changer son nom ou ses droits ne suffit pas. Supprimez-la, ou sortez-la de ce dossier.',
+    'The database is still in the folder of the site: changing its name or its rights is not enough. Delete it, or move it out of this folder.',
+  ],
+  [
+    'La base de données est revenue dans le dossier du site : retirez-la de nouveau.',
+    'The database came back in the folder of the site: take it away again.',
+  ],
+  [
+    'Le fichier `/etc/ssh/sshd_config` a disparu : le service SSH ne démarrerait plus. Cliquez sur « Réinitialiser » pour retrouver la machine de départ.',
+    'The file `/etc/ssh/sshd_config` is gone: the SSH service would no longer start. Click "Reset" to get the starting machine back.',
+  ],
+  [
+    'Une ligne de la configuration est refusée : au prochain démarrage, SSH resterait fermé, et vous dehors. `sudo sshd -t` montre la ligne. Réécrivez le fichier avec `sudo tee`, sans `-a`.',
+    'A line of the configuration is refused: at the next start, SSH would stay closed, and you outside. `sudo sshd -t` shows the line. Write the file again with `sudo tee`, without `-a`.',
+  ],
+  [
+    'Refusé : `>` est ouvert par votre shell, pas par `sudo`. Passez par `tee`, comme dans l\'exemple : `echo "…" | sudo tee`.',
+    'Refused: `>` is opened by your shell, not by `sudo`. Go through `tee`, as in the example: `echo "…" | sudo tee`.',
+  ],
+  [
+    'SSH applique toujours l\'ancienne valeur : la première lue gagne. Réécrivez `/etc/ssh/sshd_config.d/10-durcir.conf` sans `-a`, avec `no` dès la première ligne.',
+    'SSH still applies the old value: the first one it reads wins. Write `/etc/ssh/sshd_config.d/10-durcir.conf` again without `-a`, with `no` from the first line.',
+  ],
+  [
+    'Les clés du serveur ne sont lisibles que par `root` : ajoutez `sudo` devant.',
+    'Only `root` can read the keys of the server: add `sudo` in front.',
+  ],
+  [
+    'Le profil `Public` est toujours éteint : vérifiez `-Name Public` et `-Enabled True`.',
+    'The `Public` profile is still off: check `-Name Public` and `-Enabled True`.',
+  ],
+  [
+    'Le pare-feu du profil `Public` est de nouveau éteint : rallumez-le avec `-Enabled True`.',
+    'The firewall of the `Public` profile is off again: turn it back on with `-Enabled True`.',
+  ],
+  [
+    '`root` peut de nouveau se connecter : sans `-a`, `tee` remplace tout le fichier. Remettez la ligne `PermitRootLogin no`, puis ajoutez l\'autre avec `-a`.',
+    '`root` can connect again: without `-a`, `tee` replaces the whole file. Put the line `PermitRootLogin no` back, then add the other one with `-a`.',
+  ],
+  [
+    'Un réglage a encore changé : `-Enabled True` et `-LogBlocked True` sont tous les deux nécessaires.',
+    'A setting changed again: `-Enabled True` and `-LogBlocked True` are both needed.',
+  ],
+  [
+    'Un réglage a encore changé : remettez `PermitRootLogin no` et `PasswordAuthentication no` dans `/etc/ssh/sshd_config.d/10-durcir.conf`.',
+    'A setting changed again: put `PermitRootLogin no` and `PasswordAuthentication no` back in `/etc/ssh/sshd_config.d/10-durcir.conf`.',
+  ],
+  [
+    '`rapport.md` contient encore le mot de passe : un rapport circule par mail et s\'imprime. Refaites-le à partir de `notes.txt`, sans cette ligne.',
+    '`rapport.md` still holds the password: a report travels by email and gets printed. Make it again from `notes.txt`, without that line.',
+  ],
+  [
+    'Vos notes ont disparu avant la fin du rapport. Cliquez sur « Réinitialiser » pour les retrouver.',
+    'Your notes are gone before the report is finished. Click "Reset" to get them back.',
+  ],
+  [
+    'Il manque le périmètre ou un constat dans `rapport.md` : `>` remplace tout le fichier, `>>` ajoute à la fin. Refaites le rapport à partir de `notes.txt`.',
+    'The scope or a finding is missing in `rapport.md`: `>` replaces the whole file, `>>` adds at the end. Make the report again from `notes.txt`.',
+  ],
+  [
+    'Le tri est bon, il manque sa destination : ajoutez `> rapport.md` à la fin, dans votre dossier personnel.',
+    'The sorting is right, its destination is missing: add `> rapport.md` at the end, in your home folder.',
+  ],
+  [
+    'Il manque la destination : ajoutez `> rapport.md` à la fin, dans votre dossier personnel.',
+    'The destination is missing: add `> rapport.md` at the end, in your home folder.',
+  ],
+  [
+    'La ligne de la contre-visite a disparu : remettez-la avec `echo "Retest: 3/3" >> rapport.md`.',
+    'The line of the retest is gone: put it back with `echo "Retest: 3/3" >> rapport.md`.',
+  ],
+  [
+    'C\'est l\'empreinte de vos notes. Le client recevra `rapport.md` : mesurez ce fichier-là.',
+    'That is the fingerprint of your notes. The client will receive `rapport.md`: measure that file.',
+  ],
+  [
+    'Le mot de passe est encore dans un autre fichier : une copie compte autant que l\'original. Effacez-la aussi.',
+    'The password is still in another file: a copy counts as much as the original. Erase it too.',
+  ],
+  [
     'La tâche planifiée a disparu, et la sauvegarde du client avec elle. Cliquez sur « Réinitialiser » pour retrouver la machine de départ.',
     'The scheduled task is gone, and the backup of the client with it. Click "Reset" to get the starting machine back.',
   ],

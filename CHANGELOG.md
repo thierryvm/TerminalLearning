@@ -5,6 +5,18 @@
 
 ---
 
+## 🧾 21 décembre 2026 — Du mandat au rapport : le module est complet
+
+*Sécurité offensive · 82 leçons · parcours Hacking éthique*
+
+**Le défi :** trouver une faille ne suffit pas. Il faut savoir interroger un site comme un visiteur, corriger une machine sans s'enfermer dehors, puis écrire un rapport qui ne fuit pas. Il manquait ces trois leçons, et le simulateur répondait « 200 OK » à toutes les adresses web, même après la suppression d'un fichier.
+
+**La décision :** un site fictif, `http://boulangerie.example`, répond désormais avec les fichiers du serveur simulé : supprimer une sauvegarde publiée donne vraiment une erreur 404. « Durcir une machine » fait lire le réglage en vigueur avec `sshd -T`, le corriger avec `sudo tee`, puis le relire ; sous Windows, l'élève active le pare-feu et son journal. « Le rapport » transforme des notes brutes en document propre, sans le mot de passe trouvé, avec son empreinte SHA-256.
+
+**L'impact :** le module compte 8 leçons, le curriculum 82, en français et en anglais, sur Linux, macOS et Windows. Au passage, `Select-String -NotMatch` garde enfin les bonnes lignes. 25 nouveaux tests.
+
+---
+
 ## 🐚 21 décembre 2026 — Un terminal qui ne fait plus semblant
 
 *Terminal d'entraînement · bash · zsh · suite de l'audit de A à Z*

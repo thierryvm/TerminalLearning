@@ -17,6 +17,7 @@ import { GET_UNIQUE, GROUP_OBJECT, SORT_OBJECT, helpNote, psGetUnique, psGroupLi
 import { compareLines, compareTable, psWhereObject } from './commands/psFilters';
 import { getopt, pushAll } from './commands/textTools';
 import type { OptionSpec, ReadText } from './commands/textTools';
+import { runSshd } from './commands/sshd';
 import { runBase64, runSha256sum, runShasum } from './commands/encoding';
 import { expandAliases, runAlias } from './commands/aliases';
 import { runEcho, runPrintf } from './commands/echo';
@@ -1446,12 +1447,12 @@ function cmdChown(tool: 'chown' | 'chgrp', rawArgs: string[], state: TerminalSta
   return { lines, newRoot };
 }
 
-function cmdSudo(args: string[], state: TerminalState, env: TerminalEnv): CommandOutput {
+function cmdSudo(args: string[], state: TerminalState, env: TerminalEnv, piped?: { text: string; stdin: string }): CommandOutput {
   if (args.length === 0) {
     return { lines: [{ text: 'usage: sudo command [args...]', type: 'error' }], newState: state };
   }
   // The first sudo of a session asks for the password; later ones reuse it (sudo's credential cache).
-  const result = cmdSudoRun(args, state, env);
+  const result = cmdSudoRun(args, state, env, piped);
   if (state.sudoAuthenticated) return result;
   return {
     ...result,
@@ -1460,7 +1461,7 @@ function cmdSudo(args: string[], state: TerminalState, env: TerminalEnv): Comman
   };
 }
 
-function cmdSudoRun(args: string[], state: TerminalState, env: TerminalEnv): CommandOutput {
+function cmdSudoRun(args: string[], state: TerminalState, env: TerminalEnv, piped?: { text: string; stdin: string }): CommandOutput {
   if (args[0] === '-i' || args[0] === '-s') {
     return { lines: [{ text: `root@${state.hostname}:~# (session root simulée — tapez "exit" pour revenir)`, type: 'success' }], newState: state };
   }
@@ -1484,7 +1485,9 @@ function cmdSudoRun(args: string[], state: TerminalState, env: TerminalEnv): Com
   runningAsRoot = true;
   try {
     // sudo starts a program: the shell's aliases are not looked up after it.
-    const result = runLine({ ...state, aliases: undefined }, args.map(shellQuote).join(' '), env);
+    const bare = { ...state, aliases: undefined };
+    // `echo x | sudo tee f`: the command behind sudo reads the pipe.
+    const result = piped ? runFilter(bare, piped.text, piped.stdin, env) : runLine(bare, args.map(shellQuote).join(' '), env);
     result.newState = { ...result.newState, aliases: state.aliases };
     return result.newState.root === state.root ? result : { ...result, newState: { ...result.newState, root: rootOwnsNew(state.root, result.newState.root) } };
   } finally {
@@ -1949,7 +1952,7 @@ function networkIO(env: TerminalEnv): NetworkIO {
     const node = getNode(state.root, resolvePath(state, file));
     return node?.type === 'file' ? node.content : null;
   };
-  return { save, read };
+  return { save, read, charge };
 }
 
 /** `tee`, `Tee-Object`, `Out-File`… : write the piped text to each file. */
@@ -2297,7 +2300,8 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
       const compiled = grepPattern([pattern], { dialect: 'js', ignoreCase });
       if (!compiled.ok) return same([{ text: `${cmd === 'findstr' ? 'findstr' : 'Select-String'}: ${compiled.error}`, type: 'error' }]);
       const regex = new RegExp(compiled.source, compiled.flags);
-      const matches = input.filter((line) => regex.test(line));
+      const invert = cmd !== 'findstr' && args.some((a) => /^-notm(a(t(ch?)?)?)?$/i.test(a));
+      const matches = input.filter((line) => regex.test(line) !== invert);
       return { ...same(outLines(matches)), status: matches.length ? 0 : 1 };
     }
 
@@ -2386,6 +2390,11 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
       const { root, errors } = writeFromPipe(state, files, stdin, append, env);
       return { ...same([...outLines(input), ...errors], { ...state, root }), openEnded: stdinOpenEnded };
     }
+
+    case 'sudo':
+      if (env === 'windows' || !args.length || args[0].startsWith('-') || parts[0] !== cmd) return runSimple(state, text, env);
+      // The first word is `sudo`, however it is quoted (`"sudo"`, `\\sudo`).
+      return cmdSudo(args, state, env, { text: text.trim().replace(/^\S+\s+/, ''), stdin });
 
     case 'out-file':
     case 'set-content':
@@ -2650,7 +2659,7 @@ function runPipeline(state: TerminalState, stages: Stage[], env: TerminalEnv): P
 
   // Each command of a real pipeline runs in a subshell: only what it changes outside
   // the shell stays, files on disk and processes of the machine (`… | Stop-Process`).
-  const newState = stages.length > 1 ? { ...state, root: s.root, git: s.git, ...(s.processes ? { processes: s.processes } : {}) } : s;
+  const newState = stages.length > 1 ? { ...state, root: s.root, git: s.git, ...(s.processes ? { processes: s.processes } : {}), ...(s.sudoAuthenticated ? { sudoAuthenticated: true } : {}) } : s;
   return { lines: screen, newState, status, clear, openEnded: screenOpen };
 }
 
@@ -3701,6 +3710,15 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
       const { lines, newRoot } = cmdChown(cmd, args, newState, env);
       if (newRoot) newState = { ...newState, root: newRoot };
       return { lines, newState };
+    }
+
+    case 'systemctl':
+      if (env !== 'linux') return commandNotFound(parts[0], newState);
+      return { lines: [{ text: "systemctl n'est pas simulé : il pilote les services d'une vraie machine. Ici, vos réglages comptent dès qu'ils sont écrits.", type: 'info' }], newState, status: 0 };
+
+    case 'sshd': {
+      if (env === 'windows') return commandNotFound(parts[0], newState);
+      return { ...runSshd(newState, args, runningAsRoot), newState };
     }
 
     case 'sudo': {

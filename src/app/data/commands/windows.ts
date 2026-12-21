@@ -1,5 +1,6 @@
 import { nodeAt } from './gitTree';
 import { aclEntries, runIcacls } from './icacls';
+import { runFirewallProfile } from './firewall';
 import { runGetFileHash, type HashFiles } from './psCrypto';
 import type { TerminalState, TerminalEnv, CommandOutput, OutputLine, DirectoryNode } from './types';
 import { dotnetDateFormat, psDefaultDate, strftime } from './dateFormat';
@@ -507,7 +508,8 @@ export function handleWindows(
       }
       // Case-insensitive unless -CaseSensitive; each match reads `<file>:<line>:<text>`, like PowerShell.
       const caseSensitive = args.some((a) => a.toLowerCase() === '-casesensitive');
-      const found = deps.cmdGrep(newState, [caseSensitive ? '-n' : '-in', pattern, filePath]);
+      const invert = args.some((a) => /^-notm(a(t(ch?)?)?)?$/i.test(a));
+      const found = deps.cmdGrep(newState, [caseSensitive ? '-n' : '-in', ...(invert ? ['-v'] : []), pattern, filePath]);
       const shown = filePath.replace(/\//g, '\\');
       return {
         lines: found.map((l) => (l.type === 'output' ? { ...l, text: `${shown}:${l.text}` } : l)),
@@ -589,6 +591,14 @@ export function handleWindows(
     case 'get-filehash':
       if (env !== 'windows') return null;
       return psResult(runGetFileHash(args, fileAccess(newState, deps)), newState);
+
+    // ── Windows firewall → firewall.ts ────────────────────────────────────────
+    case 'get-netfirewallprofile':
+    case 'set-netfirewallprofile': {
+      if (env !== 'windows') return null;
+      const { lines, state: after } = runFirewallProfile(newState, cmd, args);
+      return psResult(lines, after);
+    }
 
     case 'takeown': {
       const fileArg = args.find((a) => !a.startsWith('/'));
@@ -685,7 +695,7 @@ export const WINDOWS_COMMANDS = new Set([
   'select-string', 'sls',
   'clear-host', 'cls',
   'md',
-  'get-acl', 'icacls', 'takeown', 'get-filehash',
+  'get-acl', 'icacls', 'takeown', 'get-filehash', 'get-netfirewallprofile', 'set-netfirewallprofile',
   'get-job', 'receive-job', 'stop-job', 'start-job',
   'open', 'pbcopy', 'pbpaste', 'brew', 'winget',
 ]);
