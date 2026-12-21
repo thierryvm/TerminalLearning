@@ -69,6 +69,7 @@ export function rawWords(line: string): string[] {
 // ─── Braces ──────────────────────────────────────────────────────────────────
 
 const MAX_BRACE_WORDS = 1000;
+const MAX_BRACE_CHARS = 200_000;
 
 /** The items of `{1..5}`, `{01..10}`, `{a..e}`, `{0..10..2}`; null when it is not a sequence. */
 function sequence(body: string): string[] | null {
@@ -132,7 +133,16 @@ function braceWord(word: string): string[] {
 /** The line with its unquoted braces expanded, as bash does before anything else. */
 export function expandBraces(line: string): string {
   if (!/\{[^}]*(,|\.\.)/.test(line)) return line;
-  return rawWords(line).flatMap(braceWord).join(' ');
+  const words: string[] = [];
+  let size = 0;
+  for (const word of rawWords(line)) {
+    for (const w of braceWord(word)) {
+      size += w.length + 1;
+      if (size > MAX_BRACE_CHARS) throw new ExpansionError(`Ce terminal d'entraînement s'arrête à ${MAX_BRACE_WORDS} éléments pour une liste entre accolades.`, true);
+      words.push(w);
+    }
+  }
+  return words.join(' ');
 }
 
 // ─── Arithmetic ──────────────────────────────────────────────────────────────
@@ -140,11 +150,26 @@ export function expandBraces(line: string): string {
 const OPERATORS: string[][] = [['||'], ['&&'], ['|'], ['^'], ['&'], ['==', '!='], ['<=', '>=', '<', '>'], ['<<', '>>'], ['+', '-'], ['*', '/', '%']];
 const MAX_NESTING = 50;
 
-/** The integer value of what `$((…))` holds. `lookup` gives a variable's text. */
-export function evalArithmetic(expr: string, lookup: (name: string) => string, depth = 0): number {
+/** Bitwise operators count on 64 bits in a shell, on 32 in JavaScript. */
+const bits = (a: number, b: number, op: (x: bigint, y: bigint) => bigint) => Number(BigInt.asIntN(64, op(BigInt(a), BigInt(b))));
+
+/** The integer value of what `$((…))` holds. `lookup` gives a variable's text; zsh reads `010` as ten, bash as eight. */
+export function evalArithmetic(expr: string, lookup: (name: string) => string, zsh = false, depth = 0): number {
   const tokens = expr.match(/\s+|0x[0-9a-fA-F]+|\d+|[A-Za-z_]\w*|\*\*|<<|>>|[<>=!]=|&&|\|\||[-+*/%()<>!~&|^?:=,]|./g)?.filter((t) => t.trim()) ?? [];
   let at = 0;
   let nesting = 0;
+  /** Above 0: the part being read is not evaluated (`0 && 1/0`, `1 ? 2 : 1/0`). */
+  let skipping = 0;
+  const skippedIf = (skip: boolean, read: () => number): number => {
+    if (skip) skipping++;
+    try { return read(); } finally { if (skip) skipping--; }
+  };
+  /** Past 2^53 JavaScript rounds, where a shell counts on 64 bits: say it rather than print a wrong figure. */
+  const exact = (v: number): number => {
+    if (skipping) return 0;
+    if (!Number.isSafeInteger(v)) throw new ExpansionError('Ce calcul dépasse les grands nombres que ce terminal d\'entraînement sait traiter.', true);
+    return v;
+  };
   const syntax = (): never => {
     const rest = tokens.slice(at).join(' ');
     throw new ExpansionError(at >= tokens.length ? `${expr}: syntax error: operand expected (error token is "${tokens[tokens.length - 1] ?? ''}")` : `${expr}: syntax error in expression (error token is "${rest}")`);
@@ -157,9 +182,9 @@ export function evalArithmetic(expr: string, lookup: (name: string) => string, d
       if (t === '-' || t === '+' || t === '!' || t === '~') {
         at++;
         const v = unary();
-        return t === '-' ? -v : t === '+' ? v : t === '!' ? Number(v === 0) : ~v;
+        return t === '-' ? -v : t === '+' ? v : t === '!' ? Number(v === 0) : exact(-v - 1);
       }
-      return power();
+      return primary();
     } finally { nesting--; }
   };
   const primary = (): number => {
@@ -170,7 +195,7 @@ export function evalArithmetic(expr: string, lookup: (name: string) => string, d
       return v;
     }
     if (/^0x/i.test(t ?? '')) return parseInt(t, 16);
-    if (/^0\d+$/.test(t ?? '')) {
+    if (!zsh && /^0\d+$/.test(t ?? '')) {
       if (/[89]/.test(t)) throw new ExpansionError(`${expr}: value too great for base (error token is "${t}")`);
       return parseInt(t, 8);
     }
@@ -180,35 +205,40 @@ export function evalArithmetic(expr: string, lookup: (name: string) => string, d
       if (value === '') return 0;
       // A variable may hold an expression, or another variable's name.
       if (depth > 10) throw new ExpansionError(`${t}: expression recursion level exceeded`);
-      return /^-?\d+$/.test(value) && !/^-?0\d/.test(value) ? Number(value) : evalArithmetic(value, lookup, depth + 1);
+      return /^-?\d+$/.test(value) && !/^-?0\d/.test(value) ? Number(value) : evalArithmetic(value, lookup, zsh, depth + 1);
     }
     at--;
     return syntax();
   };
   const power = (): number => {
-    const base = primary();
+    // A minus sign binds tighter than `**`: `-2**2` is 4.
+    const base = unary();
     if (tokens[at] !== '**') return base;
     at++;
-    const e = unary();
-    if (e < 0) throw new ExpansionError(`${expr}: exponent less than 0 (error token is "${tokens[at - 1]}")`);
-    return base ** e;
+    if (++nesting > MAX_NESTING) syntax();
+    const e = power();
+    nesting--;
+    if (e < 0 && !skipping) throw new ExpansionError(`${expr}: exponent less than 0 (error token is "${tokens[at - 1]}")`);
+    return exact(base ** e);
   };
   const binary = (level: number): number => {
-    if (level === OPERATORS.length) return unary();
+    if (level === OPERATORS.length) return power();
     let left = binary(level + 1);
     while (OPERATORS[level].includes(tokens[at])) {
       const op = tokens[at++];
-      const right = binary(level + 1);
+      const value = left;
+      const right = skippedIf((op === '&&' && value === 0) || (op === '||' && value !== 0), () => binary(level + 1));
+      if (skipping) { left = 0; continue; }
       if ((op === '/' || op === '%') && right === 0) throw new ExpansionError(`${expr}: division by 0 (error token is "${tokens[at - 1]}")`);
-      left = {
+      left = exact({
         '||': () => Number(left !== 0 || right !== 0), '&&': () => Number(left !== 0 && right !== 0),
-        '|': () => left | right, '^': () => left ^ right, '&': () => left & right,
+        '|': () => bits(value, right, (x, y) => x | y), '^': () => bits(value, right, (x, y) => x ^ y), '&': () => bits(value, right, (x, y) => x & y),
         '==': () => Number(left === right), '!=': () => Number(left !== right),
         '<=': () => Number(left <= right), '>=': () => Number(left >= right), '<': () => Number(left < right), '>': () => Number(left > right),
-        '<<': () => left * 2 ** right, '>>': () => Math.floor(left / 2 ** right),
+        '<<': () => bits(value, right, (x, y) => x << BigInt.asUintN(6, y)), '>>': () => bits(value, right, (x, y) => x >> BigInt.asUintN(6, y)),
         '+': () => left + right, '-': () => left - right, '*': () => left * right,
         '/': () => Math.trunc(left / right), '%': () => left % right,
-      }[op]!();
+      }[op]!());
     }
     return left;
   };
@@ -216,9 +246,9 @@ export function evalArithmetic(expr: string, lookup: (name: string) => string, d
     const test = binary(0);
     if (tokens[at] !== '?') return test;
     at++;
-    const yes = ternary();
+    const yes = skippedIf(!test, ternary);
     if (tokens[at++] !== ':') { at--; syntax(); }
-    const no = ternary();
+    const no = skippedIf(Boolean(test), ternary);
     return test ? yes : no;
   };
   if (!tokens.length) return 0;
@@ -227,9 +257,7 @@ export function evalArithmetic(expr: string, lookup: (name: string) => string, d
   }
   const value = ternary();
   if (at < tokens.length) syntax();
-  // Past 2^53 JavaScript rounds, where a shell counts on 64 bits: say it rather than print a wrong figure.
-  if (!Number.isSafeInteger(value)) throw new ExpansionError('Ce calcul dépasse les grands nombres que ce terminal d\'entraînement sait traiter.', true);
-  return value === 0 ? 0 : value;
+  return exact(value) === 0 ? 0 : value;
 }
 
 // ─── ${…} ────────────────────────────────────────────────────────────────────

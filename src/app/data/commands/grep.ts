@@ -37,7 +37,7 @@ const fail = (...texts: string[]): TextToolResult => ({ lines: texts.map((text) 
 const USAGE = ['Usage: grep [OPTION]... PATTERNS [FILE]...', "Try 'grep --help' for more information."];
 
 /** `*.md` of --include / --exclude, against a file name. */
-const nameGlob = (glob: string) =>
+export const nameGlob = (glob: string) =>
   new RegExp(`^${glob.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*+/g, '.*').replace(/\?/g, '.')}$`, 'u');
 
 /** `--color` changes nothing here (no colour); `-3` is the old spelling of `-C 3`. */

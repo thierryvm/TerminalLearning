@@ -13,7 +13,19 @@
 
 **The decision:** the terminal now works out what bash and zsh work out: `X=5`, `$?`, `$(commande)`, `$((1+2))`, `{a,b}`, `[ -f fichier ]`, `printf`, `echo -e`, `alias`, the arguments of a script and `source`. `grep`, `head`, `tail`, `cat` and `ls` know their options, and refuse the ones that do not exist. On macOS, the errors are those of zsh. What is not simulated (loops, `${VAR%fin}`) says so clearly.
 
-**The impact:** 234 commands compared with a real bash 5.2 and 147 with a real zsh 5.9, then more than 130 cases kept as tests. The known gaps between lessons and terminal go from 81 to 80.
+**The impact:** 234 commands compared with a real bash 5.2 and 147 with a real zsh 5.9, then more than 130 cases kept as tests. A hostile review also made the terminal sturdier: it cleanly refuses what could freeze the page. The known gaps between lessons and terminal go from 81 to 80.
+
+---
+
+## 🗝️ 21 December 2026 — Encrypting is not encoding, and the road to root
+
+*Offensive security · 79 lessons · Ethical hacking path*
+
+**The challenge:** a password “encrypted” in base64 can be read with one command, and a backup run by `root` can give the whole machine away if its script is open to everyone. These two common mistakes had no lesson. On Windows, the simulator could neither compute a fingerprint nor decode base64, and `icacls` always showed the same rights.
+
+**The decision:** two more lessons. “Encode, hash, encrypt” has you decode a secret, then spot a changed program by comparing two SHA-256 fingerprints. “Privilege escalation” has you read `/etc/crontab`, find the script everyone can change, prove the weakness without touching it, then close it. The engine learns `shasum -a 256`, `Get-FileHash`, the `[Convert]` expressions of PowerShell, and `icacls /remove:g Users` really takes the right away.
+
+**The impact:** the module grows to 5 lessons, the curriculum to 79, in French and English, on Linux, macOS and Windows. 24 new tests; 4,741 tests green.
 
 ---
 

@@ -1,3 +1,4 @@
+import { substitutionEnd } from './shellExpand';
 import type { CommandOutput, OutputLine, TerminalEnv, TerminalState } from './types';
 
 /** `alias` and `unalias` of bash 5.2 and zsh 5.9 (captured on 21 December 2026). */
@@ -50,20 +51,55 @@ export function runAlias(cmd: 'alias' | 'unalias', args: string[], state: Termin
   return { lines, newState: { ...state, aliases: Object.fromEntries(aliases) }, status };
 }
 
-/**
- * The command with its first word replaced when it is an alias. An alias may use
- * the name it hides (`alias ls='ls -F'`): the same one is not replaced twice.
- */
-export function expandAlias(text: string, state: TerminalState, env: TerminalEnv): string {
-  if (env === 'windows' || !state.aliases) return text;
-  const aliases = new Map(Object.entries(state.aliases));
+/** Aliases can call each other: past this length the names are left as typed. */
+const MAX_EXPANDED = 100_000;
+
+/** What replaces the alias at the start of `text`. An alias may use the name it hides (`alias ls='ls -F'`). */
+function expandFirst(text: string, aliases: Map<string, string>): { value: string; rest: string } | null {
   const seen = new Set<string>();
-  let current = text;
+  let value = '';
+  let rest = text;
   for (;;) {
-    const word = /^[^\s'"\\$`]+(?=\s|$)/.exec(current)?.[0];
-    const value = word === undefined || seen.has(word) ? undefined : aliases.get(word);
-    if (word === undefined || value === undefined) return current;
+    // The first word, wherever it stands: at the start of the last value, or of the line.
+    const word = /^[^\s'"\\$`|;&<>()]+(?=[\s|;&<>()]|$)/.exec(value || rest)?.[0];
+    const found = word === undefined || seen.has(word) || value.length > MAX_EXPANDED ? undefined : aliases.get(word);
+    if (word === undefined || found === undefined) return seen.size ? { value, rest } : null;
     seen.add(word);
-    current = value.trim() + current.slice(word.length);
+    if (value) value = found.trim() + value.slice(word.length);
+    else { value = found.trim(); rest = rest.slice(word.length); }
+    if (!value) return { value, rest };
   }
+}
+
+/**
+ * The line with its aliases replaced, at the start of each command (`a; b | c`),
+ * before it is parsed: an alias may hold a whole pipeline.
+ */
+export function expandAliases(line: string, state: TerminalState, env: TerminalEnv): string {
+  if (env === 'windows' || !state.aliases) return line;
+  const aliases = new Map(Object.entries(state.aliases));
+  if (!aliases.size) return line;
+  let out = '';
+  let quote = '';
+  let atStart = true;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (atStart && /\S/.test(c)) {
+      atStart = false;
+      const found = out.length > MAX_EXPANDED ? null : expandFirst(line.slice(i), aliases);
+      if (found) {
+        out += found.value;
+        i = line.length - found.rest.length - 1;
+        continue;
+      }
+    }
+    const end = quote !== "'" && (c === '$' || c === '`') ? substitutionEnd(line, i) : -1;
+    if (end > 0) { out += line.slice(i, end + 1); i = end; continue; }
+    out += c;
+    if (c === '\\' && quote !== "'") { out += line[++i] ?? ''; continue; }
+    if (quote) { if (c === quote) quote = ''; continue; }
+    if (c === '"' || c === "'") quote = c;
+    else if (c === '|' || c === ';' || (c === '&' && line[i - 1] === '&')) atStart = true;
+  }
+  return out;
 }

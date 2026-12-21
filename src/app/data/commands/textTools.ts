@@ -62,6 +62,11 @@ export function waitsForKeyboard(cmd: string, operands: string[], stdin: string 
  * joined by "\n" with no final newline, so a trailing "\n" is an empty last line
  * (the convention `cat` and `wc` follow).
  */
+/** `push(...items)` hands every item as an argument: past about 100,000 the JavaScript stack overflows. */
+export function pushAll<T>(target: T[], items: readonly T[]): void {
+  for (const item of items) target.push(item);
+}
+
 export function textLines(text: string): string[] {
   return text === '' ? [] : text.split('\n');
 }
@@ -160,10 +165,10 @@ function readInputs(
   const names = operands.length ? operands : ['-'];
   const lines: string[] = [];
   for (const name of names) {
-    if (name === '-') { lines.push(...textLines(stdin ?? '')); continue; }
+    if (name === '-') { pushAll(lines, textLines(stdin ?? '')); continue; }
     const file = read(name);
     if ('error' in file) return { error: failure(name, file.error), path: name };
-    lines.push(...textLines(file.content));
+    pushAll(lines, textLines(file.content));
   }
   return { lines };
 }
@@ -422,7 +427,7 @@ export function runUniq(args: string[], stdin: string | undefined, read: ReadTex
   for (const g of groups) {
     if (repeated && g.lines.length < 2) continue;
     if (has('u') && g.lines.length > 1) continue;
-    if (has('D')) { result.push(...g.lines); continue; }
+    if (has('D')) { pushAll(result, g.lines); continue; }
     result.push(has('c') ? `${String(g.lines.length).padStart(7)} ${g.lines[0]}` : g.lines[0]);
   }
   if (outputName !== undefined && outputName !== '-') {
@@ -563,7 +568,7 @@ function wcCounts(text: string, openEnded = false) {
     w: text.split(/\s+/).filter(Boolean).length,
     m: [...text].length + newline,
     c: utf8.encode(text).length + newline,
-    L: Math.max(...lines.map(width)),
+    L: lines.reduce((max, line) => Math.max(max, width(line)), 0),
   };
 }
 

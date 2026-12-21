@@ -19,7 +19,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ## Curriculum Structure
 
-12 modules, 77 lessons total. Modules unlock progressively as the learner completes prerequisites.
+12 modules, 79 lessons total. Modules unlock progressively as the learner completes prerequisites.
 
 ---
 
@@ -196,7 +196,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ---
 
-### Module 12 — Sécurité offensive (3 lessons)
+### Module 12 — Sécurité offensive (5 lessons)
 
 **Goal**: Attack to defend better, on simulated machines only. Learn the legal frame and the method of a penetration test, the first reconnaissance commands, and how to find forgotten secrets, then fix each weakness found.
 
@@ -205,6 +205,8 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 | La méthode — Un test d'intrusion, du mandat au rapport | `echo`, `>>`, `whoami`, `date` | /app/learn/securite-offensive/methode-pentest |
 | La reconnaissance — Qui suis-je, où suis-je ? | `id`, `cat /etc/os-release`, `grep /etc/passwd` | /app/learn/securite-offensive/reconnaissance |
 | La chasse aux secrets — Mots de passe oubliés | `find -name`, `grep -ri`, `rm`, `chmod 640` | /app/learn/securite-offensive/chasse-aux-secrets |
+| Encoder, hacher, chiffrer — Trois mots, trois métiers | `base64 -d`, `sha256sum`, `Get-FileHash` | /app/learn/securite-offensive/encoder-hacher-chiffrer |
+| L'élévation de privilèges — D'un simple compte à l'administrateur | `/etc/crontab`, `ls -l`, `chmod 755`, `icacls` | /app/learn/securite-offensive/elevation-privileges |
 
 ---
 

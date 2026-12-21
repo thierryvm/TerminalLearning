@@ -13,7 +13,19 @@
 
 **La décision :** le terminal calcule maintenant ce que bash et zsh calculent : `X=5`, `$?`, `$(commande)`, `$((1+2))`, `{a,b}`, `[ -f fichier ]`, `printf`, `echo -e`, `alias`, les arguments d'un script et `source`. `grep`, `head`, `tail`, `cat` et `ls` connaissent leurs options, et refusent celles qui n'existent pas. Sur macOS, les erreurs sont celles de zsh. Ce qui n'est pas simulé (les boucles, `${VAR%fin}`) le dit clairement.
 
-**L'impact :** 234 commandes comparées à un vrai bash 5.2 et 147 à un vrai zsh 5.9, puis plus de 130 cas gardés en tests. Les écarts connus entre leçons et terminal passent de 81 à 80.
+**L'impact :** 234 commandes comparées à un vrai bash 5.2 et 147 à un vrai zsh 5.9, puis plus de 130 cas gardés en tests. Une relecture hostile a aussi rendu le terminal plus solide : il refuse proprement ce qui pouvait figer la page. Les écarts connus entre leçons et terminal passent de 81 à 80.
+
+---
+
+## 🗝️ 21 décembre 2026 — Chiffrer n'est pas encoder, et la route vers root
+
+*Sécurité offensive · 79 leçons · parcours Hacking éthique*
+
+**Le défi :** un mot de passe « chiffré » en base64 se lit en une commande, et une sauvegarde lancée par `root` peut donner toute la machine si son script est ouvert à tous. Ces deux erreurs courantes n'avaient pas de leçon. Sous Windows, le simulateur ne savait ni calculer une empreinte, ni décoder du base64, et `icacls` affichait toujours les mêmes droits.
+
+**La décision :** deux leçons de plus. « Encoder, hacher, chiffrer » fait décoder un secret, puis repérer un programme modifié en comparant deux empreintes SHA-256. « L'élévation de privilèges » fait lire `/etc/crontab`, trouver le script que tout le monde peut modifier, prouver la faille sans y toucher, puis la fermer. Le moteur apprend `shasum -a 256`, `Get-FileHash`, les expressions `[Convert]` de PowerShell, et `icacls /remove:g Users` retire vraiment le droit.
+
+**L'impact :** le module passe à 5 leçons, le curriculum à 79, en français et en anglais, sur Linux, macOS et Windows. 24 nouveaux tests ; 4 741 tests verts.
 
 ---
 

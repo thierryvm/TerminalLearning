@@ -333,7 +333,7 @@ describe('lesson page', () => {
     await drawn('fr', '/app/learn/navigation/pwd');
     type('cd nulle-part', APP_COPY.fr.terminal.input);
     const french = printed();
-    expect(french).toContain('cd: nulle-part: No such file or directory');
+    expect(french).toContain('bash: cd: nulle-part: No such file or directory');
     cleanup();
     await drawn('en', '/app/learn/navigation/pwd');
     type('cd nulle-part', APP_COPY.en.terminal.input);

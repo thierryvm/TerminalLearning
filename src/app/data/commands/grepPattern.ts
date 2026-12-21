@@ -59,6 +59,10 @@ function bracket(p: string[], start: number): { source: string; end: number } | 
 }
 
 function posix(pattern: string, extended: boolean, mac: boolean): { source: string } | { error: string } {
+  // `[:upper:]` alone is a classic slip: GNU grep refuses it, BSD grep reads the letters.
+  if (!mac && /(^|[^[\\])\[:([a-z]+):\]/.test(pattern.replace(/\[\^?(?:\[:[a-z]+:\]|[^[\]])*\[:[a-z]+:\][^\]]*\]/g, ''))) {
+    return { error: 'character class syntax is [[:space:]], not [:space:]' };
+  }
   const p = [...pattern];
   let source = '';
   let open = 0;

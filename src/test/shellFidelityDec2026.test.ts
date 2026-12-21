@@ -230,6 +230,69 @@ describe('PowerShell variables', () => {
   });
 });
 
+describe('second review', () => {
+  table(bash, [
+    ['echo $((-2**2)) $((0 && 1/0)) $((1 ? 2 : 1/0)) $((5000000000 & 4294967296))', ['4 0 2 4294967296']],
+    ['echo ${NOPE:-"a b"}', ['a b']],
+    ['X=5; printenv X; echo $?', ['1']],
+    ['printf "%.0f %.2f %x\n" 2.5 0.125 -1', ['2 0.12 ffffffffffffffff']],
+    ['printf "%d\n" 1e3; echo $?', ['bash: printf: 1e3: invalid number', '1', '1']],
+    ['printf "%g %g\n" 1000000 0.00001234', ['1e+06 1.234e-05']],
+    ['printf -v Z "a%s" b; echo $Z', ['ab']],
+    ['echo -n a | head -1 | wc -c', ['1']],
+    ["printf 'a\\nb' | cat -E", ['a$', 'b']],
+    ['echo -n a; echo b', ['ab']],
+    ['echo $(echo {1..1000}) | wc -w', ['1000']],
+    ['X=$(touch f); ls f', ['f']],
+    ['[[ notes.txt == *.txt ]] && echo oui || echo non', ['oui']],
+    ['[[ $NOPE = a ]]; echo $?', ['1']],
+    [`grep "[:upper:]" ${NOTES}; echo $?`, ['grep: character class syntax is [[:space:]], not [:space:]', '2']],
+    ["printf 'echo a; exit 4; echo b\\n' > s.sh; bash s.sh; echo $?", ['a', '4']],
+    ["printf 'echo \"$1 $#\"\\n' > s.sh; source s.sh hello you; echo \"[$1]\"", ['hello 2', '[]']],
+    ['mkdir __proto__; touch constructor; ls -d __proto__ constructor', ['__proto__  constructor']],
+    ['cat constructor', ['cat: constructor: No such file or directory']],
+  ]);
+  it('never runs the body of a condition placed after another command', () => {
+    const run = session();
+    expect(run('X=1; if [ $X -eq 2 ]; then rm -r documents; fi')[0]).toContain('ne sont pas simulées');
+    expect(run('echo $(if false; then rm -r documents; fi)')[0]).toContain('ne sont pas simulées');
+    expect(run('ls -d documents')).toEqual(['documents']);
+  });
+  it('an alias may hold a pipeline or a redirection, and sudo ignores it', () => {
+    const run = session();
+    run("alias p='echo a; echo b' save='echo hi > out' pwd='echo alias'");
+    expect(run('p | wc -l')).toEqual(['a', '1']);
+    run('save');
+    expect(run('cat out')).toEqual(['hi']);
+    expect(run('sudo pwd')).toContain('/home/user');
+    expect(run('pwd')).toEqual(['alias']);
+  });
+  it('refuses what would freeze the page, and the learner can go on', () => {
+    const run = session();
+    for (const c of 'abcdefghi') run(`touch ${c}{1..1000}`);
+    expect(run('echo *{,}{,}{,}{,}{,}{,}{,}{,}{,} | wc -c')[0]).toContain('mots pour une commande');
+    expect(run('touch j{1..1000}')[0]).toContain('fichiers et dossiers');
+    expect(run('rm a*')).toEqual([]);
+    expect(run('touch j{1..1000}')).toEqual([]);
+  });
+  it('reads a file of 150,000 lines', () => {
+    const run = session();
+    run("printf '1\\n%.0s' {1..1000} > a; cat a a a a a a a a a a > b");
+    run('cat b b b b b b b b b b > c');
+    run('cat c >> d');
+    run('cat b b b b b >> d');
+    expect(run('head -n 999999 d | wc -l')).toEqual(['150000']);
+    expect(run('wc -L d')).toEqual(['1 d']);
+  });
+  it('PowerShell: a backtick keeps the dollar', () => {
+    expect(session('windows')('$n = 5; echo "`$n vaut $n"')).toEqual(['$n vaut 5']);
+  });
+  it('zsh counts 010 as ten and refuses [ a == b ]', () => {
+    expect(zsh('echo $((010))')).toEqual(['10']);
+    expect(zsh('[ a == a ]')).toEqual(['zsh: = not found']);
+  });
+});
+
 it('every new note has its English version', () => {
   const notes = ['echo ${HOME%x}', 'for i in 1; do ls; done', '[[ a == b && c == d ]]', 'echo $((i++))', 'echo {1..5000}', `tail -f ${NOTES}`, `rm -i ${NOTES}`, 'echo $((2**99))'];
   for (const line of notes) {

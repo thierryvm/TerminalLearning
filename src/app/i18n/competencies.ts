@@ -208,7 +208,6 @@ export const COMPETENCIES_EN: Record<string, CompetencyText> = {
   'encoder-n-est-pas-chiffrer': {
     statement: 'Tell encoding, hashing and encryption apart, and decode a base64 text.',
     practice: 'A secret "hidden" in base64 can be read in one command: testers need to know it, and so do developers.',
-    availableWhen: 'the Offensive security module',
   },
   'interroger-un-service-web': {
     statement: 'Query a web server from the command line and read its headers.',
@@ -217,7 +216,6 @@ export const COMPETENCIES_EN: Record<string, CompetencyText> = {
   'elever-ses-privileges': {
     statement: 'Spot and prove a privilege escalation (sudo too wide, writable scheduled task, forgotten SSH key), then fix it.',
     practice: 'Going from a plain account to administrator is the heart of a penetration test, and the first thing to prevent in defence.',
-    availableWhen: 'the Offensive security module',
   },
   'mission-serveur-pme': {
     statement: "Run on your own an authorised test on a small business's fictional server: capture the flags, fix every flaw, write the report (scope, findings, severity, fixes).",

@@ -76,3 +76,5 @@ ia-dev,L'IA comme outil dev,ia-dev-workflow,Workflow complet — du brief au dé
 securite-offensive,Sécurité offensive,methode-pentest,"La méthode — Un test d'intrusion, du mandat au rapport","Le cadre légal, les étapes d'un test et le journal qui prouve chaque geste",yes,steps
 securite-offensive,Sécurité offensive,reconnaissance,"La reconnaissance — Qui suis-je, où suis-je ?","Les premières commandes d'un testeur sur une machine : identité, système, comptes et programmes",yes,steps
 securite-offensive,Sécurité offensive,chasse-aux-secrets,La chasse aux secrets — Mots de passe oubliés,"Trouvez les copies de sauvegarde et les fichiers de configuration qui trahissent un mot de passe, pu",yes,steps
+securite-offensive,Sécurité offensive,encoder-hacher-chiffrer,"Encoder, hacher, chiffrer — Trois mots, trois métiers","Lisez un secret « caché » en base64, repérez un programme modifié grâce à son empreinte, et sachez c",yes,steps
+securite-offensive,Sécurité offensive,elevation-privileges,L'élévation de privilèges — D'un simple compte à l'administrateur,"Trouvez la tâche automatique qu'un simple compte peut détourner, prouvez la faille sans rien casser,",yes,steps

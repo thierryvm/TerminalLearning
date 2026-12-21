@@ -1,5 +1,5 @@
 import type { OutputLine, TerminalEnv } from './types';
-import { getopt, readFailure, textLines, waitsForKeyboard, type OptionSpec, type ReadText, type TextToolResult } from './textTools';
+import { getopt, pushAll, readFailure, textLines, waitsForKeyboard, type OptionSpec, type ReadText, type TextToolResult } from './textTools';
 
 /**
  * `cat`, `head` and `tail` as GNU coreutils 9.4 prints them (captured on Ubuntu,
@@ -30,7 +30,7 @@ function visible(text: string): string {
   return Array.from(utf8.encode(text), (b) => (b === 9 ? '\t' : b < 128 ? low(b) : `M-${low(b - 128)}`)).join('');
 }
 
-export function runCat(args: string[], stdin: string | undefined, read: ReadText): TextToolResult {
+export function runCat(args: string[], stdin: string | undefined, read: ReadText, stdinOpenEnded = false): TextToolResult {
   const parsed = getopt('cat', args, CAT_SPEC);
   if ('status' in parsed) return parsed;
   const waiting = waitsForKeyboard('cat', parsed.operands, stdin);
@@ -44,19 +44,23 @@ export function runCat(args: string[], stdin: string | undefined, read: ReadText
   let status = 0;
   let count = 0;
   let previousBlank = false;
-  for (const name of parsed.operands.length ? parsed.operands : ['-']) {
+  const names = parsed.operands.length ? parsed.operands : ['-'];
+  // `printf 'a\nb' | cat -E`: the last line has no end to mark.
+  const openEnded = stdinOpenEnded && names[names.length - 1] === '-';
+  for (const [i, name] of names.entries()) {
     const file = name === '-' ? { content: stdin ?? '' } : read(name);
     if ('error' in file) { lines.push(error(`cat: ${name}: ${readFailure(file.error)}`)); status = 1; continue; }
     // An empty file prints nothing. `-n` counts on across files, width 6 then a tab.
-    for (const text of textLines(file.content)) {
+    const all = textLines(file.content);
+    for (const [k, text] of all.entries()) {
       if (on('s') && text === '' && previousBlank) continue;
       previousBlank = text === '';
       const plain = on('vAet') ? visible(text) : text;
-      const shown = `${tabs ? plain.replace(/\t/g, '^I') : plain}${ends ? '$' : ''}`;
+      const shown = `${tabs ? plain.replace(/\t/g, '^I') : plain}${ends && !(openEnded && i === names.length - 1 && k === all.length - 1) ? '$' : ''}`;
       lines.push(line(numbered && !(skipBlank && text === '') ? `${String(++count).padStart(6)}\t${shown}` : shown));
     }
   }
-  return { lines, status };
+  return { lines, status, ...(openEnded ? { openEnded } : {}) };
 }
 
 // ─── head, tail ──────────────────────────────────────────────────────────────
@@ -75,8 +79,9 @@ const TAIL_SPEC: OptionSpec = {
 const SUFFIX: Record<string, number> = { '': 1, b: 512, k: 1024, K: 1024, kB: 1000, KB: 1000, M: 1024 ** 2, MB: 1000 ** 2, G: 1024 ** 3 };
 
 /** `-n 3`, `-n3` or the old `-3`; `head -n -3` drops the last 3 lines, `tail -n +3` starts at line 3. */
-export function runHeadTail(cmd: 'head' | 'tail', args: string[], stdin: string | undefined, read: ReadText, env: TerminalEnv): TextToolResult {
-  const old = args.map((a, i) => (/^-\d+$/.test(a) && !/^-[nc]$/.test(args[i - 1] ?? '') ? `-n${a.slice(1)}` : a));
+export function runHeadTail(cmd: 'head' | 'tail', args: string[], stdin: string | undefined, read: ReadText, env: TerminalEnv, stdinOpenEnded = false): TextToolResult {
+  const old = args.map((a, i) => (/^-\d+$/.test(a) && !/^-[nc]$/.test(args[i - 1] ?? '') ? `-n${a.slice(1)}`
+    : cmd === 'tail' && i === 0 && args.length < 3 && /^\+\d+$/.test(a) ? `-n${a}` : a));
   const parsed = getopt(cmd, old, cmd === 'head' ? HEAD_SPEC : TAIL_SPEC);
   if ('status' in parsed) return parsed;
   const chosen = parsed.options.filter((o) => o.key === 'n' || o.key === 'c').pop();
@@ -115,12 +120,19 @@ export function runHeadTail(cmd: 'head' | 'tail', args: string[], stdin: string 
       continue;
     }
     header(name);
-    if (unit === 'lines') { lines.push(...pick(textLines(file.content)).map(line)); continue; }
+    const open = stdinOpenEnded && name === '-';
+    if (unit === 'lines') {
+      const all = textLines(file.content);
+      const picked = pick(all);
+      pushAll(lines, picked.map(line));
+      openEnded = open && picked.length > 0 && (cmd === 'tail' || picked.length === all.length);
+      continue;
+    }
     // The text on a real disk ends with a newline the simulator does not store.
-    const bytes = file.content === '' ? new Uint8Array(0) : utf8.encode(`${file.content}\n`);
+    const bytes = file.content === '' ? new Uint8Array(0) : utf8.encode(open ? file.content : `${file.content}\n`);
     const text = new TextDecoder().decode(pick<Uint8Array>(bytes));
     openEnded = text !== '' && !text.endsWith('\n');
-    if (text) lines.push(...(openEnded ? text : text.slice(0, -1)).split('\n').map(line));
+    if (text) pushAll(lines, (openEnded ? text : text.slice(0, -1)).split('\n').map(line));
   }
   if (parsed.options.some((o) => o.key === 'f' || o.key === 'F') && status === 0 && stdin === undefined) {
     lines.push({ text: '(Un vrai tail -f reste ouvert et affiche les nouvelles lignes au fur et à mesure ; Ctrl+C pour le quitter. Ici, il rend la main tout de suite.)', type: 'info' });

@@ -14,11 +14,23 @@ export function nodeAt(root: DirectoryNode, path: string[]): FSNode | null {
   let current: FSNode = root;
   for (const seg of path) {
     if (current.type !== 'directory') return null;
-    const child: FSNode | undefined = current.children[seg];
-    if (!child) return null;
+    // Own names only: a file called `constructor` does not exist by itself.
+    if (!Object.prototype.hasOwnProperty.call(current.children, seg)) return null;
+    const child: FSNode = current.children[seg];
     current = child;
   }
   return current;
+}
+
+/** Returns a copy of `root` with `node` placed at `path` (parents must exist). */
+export function withNode(root: DirectoryNode, path: string[], node: FSNode): DirectoryNode {
+  // The root itself (`icacls C:\\`): there is no parent to put it in.
+  if (path.length === 0) return node.type === 'directory' ? node : root;
+  const [head, ...rest] = path;
+  if (rest.length === 0) return { ...root, children: { ...root.children, [head]: node } };
+  const child = root.children[head];
+  if (!child || child.type !== 'directory') return root;
+  return { ...root, children: { ...root.children, [head]: withNode(child, rest, node) } };
 }
 
 /**

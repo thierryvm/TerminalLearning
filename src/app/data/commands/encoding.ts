@@ -153,3 +153,43 @@ export function runSha256sum(args: string[], stdin: string | undefined, read: Re
   }
   return { lines, status };
 }
+
+// ─── shasum ──────────────────────────────────────────────────────────────────
+
+const SHASUM_SPEC: OptionSpec = {
+  flags: '',
+  valued: 'a',
+  unsupported: 'bctUqsw0',
+  long: { algorithm: { key: 'a', valued: true } },
+  unsupportedLong: ['binary', 'check', 'text', 'tag', 'UNIVERSAL', '01', 'quiet', 'status', 'strict', 'warn', 'ignore-missing'],
+};
+const SHASUM_ALGORITHMS = ['1', '224', '256', '384', '512', '512224', '512256'];
+
+/**
+ * `shasum -a 256`, what a Mac offers for `sha256sum` (perl's shasum 6.04, same
+ * lines). Without `-a` it computes SHA-1: not simulated, so a note says so
+ * rather than a wrong fingerprint.
+ */
+export function runShasum(args: string[], stdin: string | undefined, read: ReadText, openEnded = false): TextToolResult {
+  const parsed = getopt('shasum', args, SHASUM_SPEC);
+  if ('status' in parsed) return parsed;
+  const algorithm = parsed.options.filter((o) => o.key === 'a').pop()?.value ?? '1';
+  if (!SHASUM_ALGORITHMS.includes(algorithm)) {
+    return { lines: err('shasum: Unrecognized algorithm', 'Type shasum -h for help'), status: 1 };
+  }
+  if (algorithm !== '256') {
+    return { lines: [{ text: 'Ce terminal d\'entraînement ne calcule que SHA-256 : tapez shasum -a 256 fichier.', type: 'info' }], status: 0 };
+  }
+  const waiting = waitsForKeyboard('shasum', parsed.operands, stdin);
+  if (waiting) return waiting;
+  const lines: OutputLine[] = [];
+  let status = 0;
+  for (const name of parsed.operands.length ? parsed.operands : ['-']) {
+    const file = name === '-' ? { content: stdin ?? '' } : read(name);
+    if ('error' in file) {
+      lines.push(...err(`shasum: ${name}: ${readFailure(file.error)}`));
+      status = 1;
+    } else lines.push({ text: `${sha256Hex(storedBytes(file.content, openEnded && name === '-'))}  ${name}`, type: 'output' });
+  }
+  return { lines, status };
+}

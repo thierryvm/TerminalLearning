@@ -186,10 +186,10 @@ export const CAREER_PATHS: readonly CareerPath[] = [
       { moduleId: 'variables', lessons: ['shell-history', 'dotenv', 'cron'], why: 'Les secrets laissés dans l’historique du shell ou un fichier .env, et la liste des tâches planifiées, qu’un attaquant lit toujours.' },
       { moduleId: 'reseau', lessons: ['ssh', 'curl'], why: 'Comprendre les clés SSH et interroger un serveur web.' },
       { moduleId: 'git', lessons: ['git-status-log', 'git-diff-gitignore', 'git-history'], why: 'Retrouver un mot de passe oublié dans l’historique d’un dépôt.' },
-      { moduleId: 'securite-offensive', lessons: ['methode-pentest', 'reconnaissance', 'chasse-aux-secrets'], why: 'La méthode et le cadre légal, la reconnaissance d’une machine, puis la chasse aux mots de passe oubliés : chaque faille trouvée est aussi corrigée.' },
+      { moduleId: 'securite-offensive', lessons: ['methode-pentest', 'reconnaissance', 'chasse-aux-secrets', 'encoder-hacher-chiffrer', 'elevation-privileges'], why: 'La méthode et le cadre légal, la reconnaissance d’une machine, la chasse aux mots de passe oubliés, ce qui protège vraiment un secret, puis l’élévation de privilèges : chaque faille trouvée est aussi corrigée.' },
     ],
     upcoming: [
-      'Suite du module Sécurité offensive : encoder et chiffrer, élévation de privilèges, le web en ligne de commande, durcir, le rapport',
+      'Suite du module Sécurité offensive : le web en ligne de commande, durcir, le rapport',
       'Épreuve Reconnaissance : 8 drapeaux à capturer, puis 3 failles à réparer',
       'Épreuve Élévation et rapport, puis certificat',
     ],

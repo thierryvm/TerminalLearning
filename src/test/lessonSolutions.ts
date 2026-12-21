@@ -111,6 +111,27 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
     macos: ['find /var/www -name "*.bak"', 'grep -ri pass /var/www', 'sudo rm /var/www/site/.env.bak', 'sudo chmod 640 /var/www/site/config.php'],
     windows: ['Get-ChildItem -Recurse -Force -Filter *.bak site', 'Select-String -Path site\\.env.bak -Pattern pass', 'Remove-Item site\\.env.bak', 'Get-ChildItem -Force site'],
   },
+  'securite-offensive/encoder-hacher-chiffrer': {
+    linux: ['cat audit/config.bak', 'echo U29sZWlsMjAyNg== | base64 -d', 'cat audit/agent.sh.sha256', 'sha256sum audit/agent.sh', 'rm audit/agent.sh'],
+    macos: ['cat audit/config.bak', 'echo U29sZWlsMjAyNg== | base64 -d', 'cat audit/agent.sh.sha256', 'shasum -a 256 audit/agent.sh', 'rm audit/agent.sh'],
+    windows: [
+      'Get-Content audit\\config.bak',
+      '[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("U29sZWlsMjAyNg=="))',
+      'Get-Content audit\\agent.ps1.sha256',
+      'Get-FileHash audit\\agent.ps1',
+      'Remove-Item audit\\agent.ps1',
+    ],
+  },
+  'securite-offensive/elevation-privileges': {
+    linux: ['cat /etc/crontab', 'ls -l /usr/local/bin/backup.sh', 'sudo chmod 755 /usr/local/bin/backup.sh', 'ls -l /usr/local/bin/backup.sh'],
+    macos: ['cat /Library/LaunchDaemons/example.boulangerie.backup.plist', 'ls -l /usr/local/bin/backup.sh', 'sudo chmod 755 /usr/local/bin/backup.sh', 'ls -l /usr/local/bin/backup.sh'],
+    windows: [
+      'Get-Content C:\\Windows\\System32\\Tasks\\Backup',
+      'icacls C:\\ProgramData\\Backup\\backup.ps1',
+      'icacls C:\\ProgramData\\Backup\\backup.ps1 /remove:g Users',
+      'icacls C:\\ProgramData\\Backup\\backup.ps1',
+    ],
+  },
   'variables/shell-history': {
     linux: ['cat /home/alice/.bash_history', 'sudo chmod 600 /home/alice/.bash_history', 'ls -l /home/alice/.bash_history'],
     macos: ['cat /home/alice/.zsh_history', 'sudo chmod 600 /home/alice/.zsh_history', 'ls -l /home/alice/.zsh_history'],

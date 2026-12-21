@@ -1,3 +1,6 @@
+import { nodeAt } from './gitTree';
+import { aclEntries, runIcacls } from './icacls';
+import { runGetFileHash, type HashFiles } from './psCrypto';
 import type { TerminalState, TerminalEnv, CommandOutput, OutputLine, DirectoryNode } from './types';
 import { dotnetDateFormat, psDefaultDate, strftime } from './dateFormat';
 import { COPY_ITEM, MOVE_ITEM, REMOVE_ITEM, parsePsArgs, psList, psNotSimulated } from './psParams';
@@ -31,6 +34,8 @@ export interface WindowsCmdDeps {
    * wildcard comes back as it is.
    */
   expandPath: (state: TerminalState, path: string) => string[];
+  /** A typed path, as the list of folders of the simulated tree. */
+  resolve: (state: TerminalState, path: string) => string[];
   /** Absolute Windows form of a path, as PowerShell messages show it (`C:\Users\user\documents\x.txt`). */
   winPath: (state: TerminalState, path: string) => string;
 }
@@ -119,6 +124,18 @@ function getHistory(state: TerminalState, args: string[]): OutputLine[] {
 const FORCE_PARAM = /^-f(o(r(ce?)?)?)?$/i;
 
 const EXECUTION_POLICIES = ['Restricted', 'AllSigned', 'RemoteSigned', 'Unrestricted', 'Bypass', 'Undefined', 'Default'];
+
+/** A cmdlet's lines, failed when one of them is an error. */
+const psResult = (lines: OutputLine[], newState: TerminalState): CommandOutput => ({
+  lines, newState, status: lines.some((l) => l.type === 'error') ? 1 : 0,
+});
+
+/** What Get-FileHash needs to read files (also used by `(Get-FileHash file).Hash`). */
+export const fileAccess = (state: TerminalState, deps: Pick<WindowsCmdDeps, 'readFile' | 'winPath' | 'expandPath'>): HashFiles => ({
+  read: (p) => deps.readFile(state, p),
+  winPath: (p) => deps.winPath(state, p),
+  expand: (p) => deps.expandPath(state, p),
+});
 
 /** Value that follows a PowerShell parameter (`-Verb RunAs`), case-insensitive. */
 function psParam(args: string[], name: string): string | undefined {
@@ -552,27 +569,26 @@ export function handleWindows(
     case 'icacls': {
       if (env !== 'windows') return null;
       if (args.length === 0) return { lines: [{ text: `Usage: ${cmd} fichier`, type: 'error' }], newState };
-      const target = psPath(args) ?? args[0];
-      // An ACL belongs to something that exists: both tools refuse a wrong path.
-      if (deps.cmdLs(newState, [target]).some((l) => l.type === 'error' && /No such file/.test(l.text))) {
-        const lines: OutputLine[] = cmd === 'icacls'
-          ? [
-              { text: `${target}: The system cannot find the file specified.`, type: 'error' },
-              { text: 'Successfully processed 0 files; Failed processing 1 files', type: 'output' },
-            ]
-          : [{ text: `Get-Acl: Cannot find path '${deps.winPath(newState, target)}' because it does not exist.`, type: 'error' }];
-        return { lines, newState, status: 1 };
+      if (cmd === 'icacls') {
+        const { lines, root, status } = runIcacls(newState, args, {
+          resolve: (p) => deps.resolve(newState, p),
+          node: (p) => nodeAt(newState.root, deps.resolve(newState, p)),
+        });
+        return { lines, newState: root ? { ...newState, root } : newState, status };
       }
-      return {
-        lines: [
-          { text: `${target}  NT AUTHORITY\\SYSTEM:(I)(F)`, type: 'output' },
-          { text: '      BUILTIN\\Administrators:(I)(F)', type: 'output' },
-          { text: `      ${newState.user}:(I)(M)`, type: 'output' },
-          { text: '      BUILTIN\\Users:(I)(RX)', type: 'output' },
-        ],
-        newState,
-      };
+      const target = psPath(args) ?? args[0];
+      const node = nodeAt(newState.root, deps.resolve(newState, target));
+      // An ACL belongs to something that exists: a wrong path is refused.
+      if (!node) {
+        return { lines: [{ text: `Get-Acl: Cannot find path '${deps.winPath(newState, target)}' because it does not exist.`, type: 'error' }], newState, status: 1 };
+      }
+      return { lines: aclEntries(newState, node).map((e, i) => ({ text: i ? `      ${e}` : `${target}  ${e}`, type: 'output' })), newState };
     }
+
+    // ── Get-FileHash: the PowerShell sha256sum → psCrypto.ts ──────────────────
+    case 'get-filehash':
+      if (env !== 'windows') return null;
+      return psResult(runGetFileHash(args, fileAccess(newState, deps)), newState);
 
     case 'takeown': {
       const fileArg = args.find((a) => !a.startsWith('/'));
@@ -669,7 +685,7 @@ export const WINDOWS_COMMANDS = new Set([
   'select-string', 'sls',
   'clear-host', 'cls',
   'md',
-  'get-acl', 'icacls', 'takeown',
+  'get-acl', 'icacls', 'takeown', 'get-filehash',
   'get-job', 'receive-job', 'stop-job', 'start-job',
   'open', 'pbcopy', 'pbpaste', 'brew', 'winget',
 ]);
