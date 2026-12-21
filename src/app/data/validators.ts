@@ -245,8 +245,8 @@ export const validateTee: ValidateFn = (cmd, env) => {
 
 export const validateEnvVars: ValidateFn = (cmd, env) => {
     const c = cmd.trim();
-    if (env === 'windows') return /^\$env:[A-Za-z_]\w*\s*=\s*.+/.test(c);
-    return /^export\s+[A-Za-z_]\w*=.+/.test(c);
+    if (env === 'windows') return /^\$env:GREETING\s*=\s*(?:"Hello"|'Hello')$/i.test(c);
+    return /^export\s+GREETING=(["']?)Hello\1$/.test(c);
   };
 
 export const validatePathVariable: ValidateFn = (cmd, env) => {

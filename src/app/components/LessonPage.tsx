@@ -3,7 +3,7 @@ import { useState, useCallback, useLayoutEffect, useMemo, useRef, type CSSProper
 import { useParams, useNavigate } from 'react-router';
 import {
   ChevronLeft, ChevronRight, CheckCircle2, Terminal,
-  Lightbulb, RotateCcw, BookOpen, Lock,
+  RotateCcw, BookOpen, Lock,
 } from 'lucide-react';
 import {
   curriculum, getModuleById, getLessonById, getNextLesson, getPrevLesson,
@@ -18,6 +18,9 @@ import { toUnixUsername } from '../../lib/username';
 import { renderInlineMarkdown, stripInlineMarkdown } from '../../lib/renderInlineMarkdown';
 import { TerminalState, OutputLine, createInitialState } from '../data/terminalEngine';
 import { exerciseSteps, progressExercise, stepHint, stepInstruction } from '../data/exerciseSteps';
+import { HELP_AFTER, isTry, unlockedBy } from '../data/exerciseHelp';
+import { stepAnswer } from '../data/lessonSolutions';
+import { ExerciseHelp } from './lesson/ExerciseHelp';
 import { TerminalEmulator, type CommandDetail } from './TerminalEmulator';
 import { Button } from './ui/button';
 import { AiTutorPanel, isAiTutorEnabled } from './ai/AiTutorPanel';
@@ -191,7 +194,6 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
   const terminalUsername = toUnixUsername(user);
   // Derived from context on every render — no local state needed
   const exerciseCompleted = isLessonCompleted(moduleId, lessonId);
-  const [showHint, setShowHint] = useState(false);
   // A phone opens on the theory: read first, then the exercise in the terminal.
   const [showTerminal, setShowTerminal] = useState(false);
   const terminalPane = useRef<HTMLDivElement>(null);
@@ -210,6 +212,9 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
   // The exercise starts over with each session: progress belongs to the one it was made in.
   const [progress, setProgress] = useState({ session, step: 0 });
   const step = progress.session === session ? progress.step : 0;
+  // Failed tries at the current step: they unlock its hint, then its answer.
+  const [failed, setFailed] = useState({ session, step: 0, count: 0 });
+  const tries = failed.session === session && failed.step === step ? failed.count : 0;
   // Commands typed in this terminal session, as typed: the server replays them
   // to certify the pass (ADR-010). A new session starts a new transcript.
   const transcript = useRef<{ session: number; commands: string[] }>({ session, commands: [] });
@@ -244,6 +249,15 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
       if (result.index !== step) setProgress({ session, step: result.index });
       // Translated before the inline markdown goes: a warning is recognised with its `code` marks.
       const messages = result.messages.map((l) => ({ ...l, text: stripInlineMarkdown(say(l.text)) }));
+      if (result.index === step && !result.completed && step < exerciseSteps(exercise).length && isTry(ran)) {
+        setFailed({ session, step, count: tries + 1 });
+        const unlocked = unlockedBy(tries + 1);
+        // A warning already says what went wrong: the hint would only repeat it.
+        if (unlocked === 'hint' && messages.length === 0) {
+          return [{ type: 'info', text: t.hintLine(stripInlineMarkdown(stepHint(exerciseSteps(exercise)[step], selectedEnv))) }];
+        }
+        if (unlocked === 'answer') return [...messages, { type: 'info', text: t.answerLine }];
+      }
       if (!result.completed) return messages;
       if (!exerciseCompleted) completeLesson(moduleId, lessonId);
       const token = authSession?.access_token;
@@ -256,7 +270,7 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
       }
       return [...messages, { type: 'info', text: nextLesson ? t.thenNext : t.thenDashboard }];
     },
-    [exercise, step, session, selectedEnv, exerciseCompleted, completeLesson, moduleId, lessonId, nextLesson, authSession, say, t]
+    [exercise, step, tries, session, selectedEnv, exerciseCompleted, completeLesson, moduleId, lessonId, nextLesson, authSession, say, t]
   );
 
   const lessonIndex = mod.lessons.findIndex((l) => l.id === lessonId);
@@ -423,30 +437,13 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
                 </div>
 
                 {currentStep && (
-                  <div className="mt-3">
-                    <Button
-                      type="button"
-                      variant="nav-link"
-                      size="tl-nav-inline-xs"
-                      onClick={() => setShowHint((v) => !v)}
-                      aria-expanded={showHint}
-                      aria-controls={`lesson-hint-panel-${moduleId}-${lessonId}`}
-                      className="-ml-2"
-                    >
-                      <Lightbulb className="size-3" aria-hidden="true" />
-                      {showHint ? t.hideHint : t.showHint}
-                    </Button>
-                    {showHint && (
-                      <p
-                        id={`lesson-hint-panel-${moduleId}-${lessonId}`}
-                        role="region"
-                        aria-label={t.hint}
-                        className="mt-2 text-amber-400 text-xs font-mono bg-amber-500/5 border border-amber-500/20 rounded px-3 py-2"
-                      >
-                        💡 {renderInlineMarkdown(stepHint(currentStep, selectedEnv))}
-                      </p>
-                    )}
-                  </div>
+                  <ExerciseHelp
+                    // Each step starts with its help closed.
+                    key={`${session}-${step}`}
+                    hint={stepHint(currentStep, selectedEnv)}
+                    answer={stepAnswer(`${moduleId}/${lessonId}`, selectedEnv, step)}
+                    unlocked={tries >= HELP_AFTER.answer}
+                  />
                 )}
               </div>
             )}

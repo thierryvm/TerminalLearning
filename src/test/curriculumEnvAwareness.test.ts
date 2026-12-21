@@ -22,6 +22,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
+import { exerciseTexts } from '../app/data/exerciseSteps';
 import { curriculum } from '../app/data/curriculum';
 import type { EnvId, Exercise } from '../app/data/curriculum';
 import { createInitialState, processCommand, type TerminalState } from '../app/data/terminalEngine';
@@ -138,25 +139,14 @@ describe('curriculum — structural env consistency', () => {
     }
   });
 
-  it('if instructionByEnv[env] exists then hintByEnv[env] must also exist', () => {
+  // An instruction gives a goal, often the same on every system, while its hint
+  // points at the command of one shell: the two no longer have to vary together.
+  // What matters is that no learner reads the name of another shell's command.
+  it('never names a PowerShell cmdlet to a Linux or macOS learner', () => {
+    const cmdlet = /\b(?:Get|Set|New|Copy|Move|Remove|Select|Add|Invoke|Stop|Start|Write|Tee|Measure|Sort)-[A-Z][A-Za-z]+\b/;
     for (const { moduleId, lessonId, exercise } of ALL_EXERCISES) {
-      for (const env of Object.keys(exercise.instructionByEnv ?? {}) as EnvId[]) {
-        expect(
-          exercise.hintByEnv?.[env],
-          `${moduleId}/${lessonId} — instructionByEnv.${env} defined but hintByEnv.${env} is missing`
-        ).toBeDefined();
-      }
-    }
-  });
-
-  it('if hintByEnv[env] exists then instructionByEnv[env] must also exist', () => {
-    // Reverse check: orphan hintByEnv without matching instruction is a data smell.
-    for (const { moduleId, lessonId, exercise } of ALL_EXERCISES) {
-      for (const env of Object.keys(exercise.hintByEnv ?? {}) as EnvId[]) {
-        expect(
-          exercise.instructionByEnv?.[env],
-          `${moduleId}/${lessonId} — hintByEnv.${env} defined but instructionByEnv.${env} is missing`
-        ).toBeDefined();
+      for (const env of ['linux', 'macos'] as const) {
+        for (const text of exerciseTexts(exercise, env)) expect(text, `${moduleId}/${lessonId} [${env}]`).not.toMatch(cmdlet);
       }
     }
   });

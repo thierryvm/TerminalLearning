@@ -9,7 +9,7 @@ import { curriculum, type EnvId } from '@/app/data/curriculum';
 import { exerciseSteps } from '@/app/data/exerciseSteps';
 import { REPLAY_LIMITS, findExercise, replayLesson } from '@/lib/verify/replayExercise';
 import { createInitialState, processCommand } from '@/app/data/terminalEngine';
-import { LESSON_SOLUTIONS } from './lessonSolutions';
+import { LESSON_SOLUTIONS } from '../app/data/lessonSolutions';
 
 const ENVS: EnvId[] = ['linux', 'macos', 'windows'];
 const solutionOf = (key: string, env: EnvId) => LESSON_SOLUTIONS[key][env] ?? LESSON_SOLUTIONS[key].all ?? [];

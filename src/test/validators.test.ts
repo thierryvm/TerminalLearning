@@ -307,8 +307,10 @@ describe('validateTee', () => {
 
 // ── Variables ─────────────────────────────────────────────────────────────────
 describe('validateEnvVars', () => {
-  it('accepts "export MY_VAR=value"', () => expect(validateEnvVars('export MY_VAR=value', linux)).toBe(true));
-  it('accepts "$env:MY_VAR = value" on windows', () => expect(validateEnvVars('$env:MY_VAR = value', win)).toBe(true));
+  it('accepts "export GREETING=Hello"', () => expect(validateEnvVars('export GREETING=Hello', linux)).toBe(true));
+  it('accepts "$env:GREETING = Hello", quoted, on windows', () => expect(validateEnvVars("$env:GREETING = 'Hello'", win)).toBe(true));
+  it('accepts quotes around the value', () => expect(validateEnvVars('export GREETING="Hello"', linux)).toBe(true));
+  it('rejects another variable than the one asked for', () => expect(validateEnvVars('export MY_VAR=value', linux)).toBe(false));
   it('rejects "MY_VAR=value" (no export)', () => expect(validateEnvVars('MY_VAR=value', linux)).toBe(false));
 });
 

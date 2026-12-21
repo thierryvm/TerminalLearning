@@ -5,6 +5,18 @@
 
 ---
 
+## 🎯 22 décembre 2026 — Chercher, pas recopier
+
+*Exercices · Navigation, Fichiers, Lecture, Variables · premier lot sur quatre*
+
+**Le défi :** 80 exercices sur 82 écrivaient la commande dans leur consigne, pour au moins un système. Il suffisait de la copier et de la coller pour réussir, sans rien apprendre.
+
+**La décision :** la consigne dit maintenant le résultat à atteindre, jamais la commande. La théorie montre tout ce qu'il faut, avec un autre exemple. L'indice donne une piste, et le terminal le rappelle après 2 essais ratés. Après 3 essais, la réponse se débloque : personne ne reste coincé. Un autre chemin juste est accepté aussi, par exemple `cd documents` puis `cp notes.txt notes-copy.txt`.
+
+**L'impact :** les 25 leçons de ces quatre modules sont prêtes, en français et en anglais, sur Linux, macOS et Windows. Un test refuse désormais une consigne ou un indice qui donne la commande, et une commande que la théorie n'a pas montrée. Les autres modules suivent, lot par lot.
+
+---
+
 ## 🪟 21 décembre 2026 — PowerShell n'est pas bash
 
 *Terminal d'entraînement · Windows · mobile · fin de l'audit de A à Z*
