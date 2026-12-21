@@ -3,6 +3,7 @@ import { processCommand, getTabCompletions, createInitialState, displayPathForEn
 import type { TerminalState } from '../app/data/terminalEngine';
 import type { OutputLine } from '../app/data/commands/types';
 import { fingerprintLine, randomart, sha256 } from '../app/data/commands/sshKeygen';
+import { reconTarget } from '../app/data/lessonSetup';
 
 // ─── Fixtures ─────────────────────────────────────────────────────────────────
 
@@ -4454,5 +4455,58 @@ describe('base64 and sha256sum (GNU coreutils 9.4)', () => {
   it('does not exist under PowerShell', () => {
     const r = run(['base64 a.txt'], 'windows');
     expect(r.types).toContain('error');
+  });
+});
+
+// Expected values captured with GNU coreutils 9.4 (`id`, `rm` run as an unprivileged account through setpriv).
+describe('id and rm in a folder of another account', () => {
+  const run = (env: 'linux' | 'macos' | 'windows', cmds: string[], setup?: (s: TerminalState) => TerminalState) => {
+    let s = setup ? setup(createInitialState()) : createInitialState();
+    let last: OutputLine[] = [];
+    for (const c of cmds) {
+      const r = processCommand(s, c, env);
+      s = r.newState;
+      last = r.lines;
+    }
+    return { text: last.map((l) => l.text).join('\n'), types: last.map((l) => l.type), state: s };
+  };
+
+  it('id prints the account, its main group and its groups', () => {
+    expect(run('linux', ['id']).text).toBe('uid=1000(user) gid=1000(user) groups=1000(user),27(sudo)');
+    expect(run('linux', ['sudo id']).text).toContain('uid=0(root) gid=0(root) groups=0(root)');
+    expect(run('macos', ['id']).text).toBe('uid=501(user) gid=20(staff) groups=20(staff),80(admin)');
+  });
+
+  it('id -u, -g, -G and -n print one field', () => {
+    expect(run('linux', ['id -u']).text).toBe('1000');
+    expect(run('linux', ['id -un']).text).toBe('user');
+    expect(run('linux', ['id -g']).text).toBe('1000');
+    expect(run('linux', ['id -Gn']).text).toBe('user sudo');
+  });
+
+  it('id reads the accounts of /etc/passwd, and refuses an unknown one or option', () => {
+    const passwd = (s: TerminalState): TerminalState => reconTarget.apply(s, 'linux');
+    expect(run('linux', ['id nobody'], passwd).text).toBe('uid=65534(nobody) gid=65534(nogroup) groups=65534(nogroup)');
+    expect(run('linux', ['id alice'], passwd).text).toBe('uid=1001(alice) gid=1001(alice) groups=1001(alice)');
+    const unknown = run('linux', ['id zorg']);
+    expect(unknown.types).toEqual(['error']);
+    expect(unknown.text).toBe('id: ‘zorg’: no such user');
+    expect(run('linux', ['id -x']).text).toBe("id: invalid option -- 'x'\nTry 'id --help' for more information.");
+  });
+
+  it('id does not exist under PowerShell', () => {
+    expect(run('windows', ['id']).types).toEqual(['error']);
+  });
+
+  it('rm refuses a file in a folder the learner cannot write, and sudo removes it', () => {
+    const site = (s: TerminalState): TerminalState => {
+      let r = processCommand(s, 'sudo mkdir -p /srv/site', 'linux').newState;
+      r = processCommand(r, 'sudo touch /srv/site/f', 'linux').newState;
+      return r;
+    };
+    const refused = run('linux', ['rm /srv/site/f'], site);
+    expect(refused.text).toBe("rm: cannot remove '/srv/site/f': Permission denied");
+    expect(refused.types).toEqual(['error']);
+    expect(run('linux', ['sudo rm /srv/site/f', 'ls /srv/site'], site).text).toBe('');
   });
 });

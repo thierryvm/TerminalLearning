@@ -18,6 +18,7 @@ import type { ReadText } from './commands/textTools';
 import { runBase64, runSha256sum } from './commands/encoding';
 import { runFind, runXargs } from './commands/find';
 import { runHistory } from './commands/history';
+import { runId } from './commands/identity';
 import { applyChmod, ownerCanExecute } from './commands/modeBits';
 import { expandGlob } from './commands/glob';
 import type { FindDeps } from './commands/find';
@@ -217,7 +218,7 @@ export function getPrompt(state: TerminalState, env: TerminalEnv = 'linux'): str
 
 const COMPLETION_COMMANDS = [
   'pwd', 'ls', 'cd', 'mkdir', 'touch', 'cat', 'echo', 'rm', 'cp', 'mv',
-  'grep', 'head', 'tail', 'wc', 'chmod', 'whoami', 'hostname', 'date',
+  'grep', 'head', 'tail', 'wc', 'chmod', 'whoami', 'id', 'hostname', 'date',
   'uname', 'history', 'ps', 'kill', 'clear', 'help', 'man', 'exit', 'base64', 'sha256sum',
   'about', 'hall-of-fame',
   'export', 'env', 'printenv', 'source', 'crontab',
@@ -867,7 +868,7 @@ function cmdEcho(args: string[]): OutputLine[] {
   return [{ text, type: 'output' }];
 }
 
-function cmdRm(state: TerminalState, args: string[]): { lines: OutputLine[]; newRoot?: DirectoryNode } {
+function cmdRm(state: TerminalState, args: string[], env?: TerminalEnv): { lines: OutputLine[]; newRoot?: DirectoryNode } {
   const flags = args.filter((a) => a.startsWith('-'));
   const paths = args.filter((a) => !a.startsWith('-'));
   const letters = flags.filter((f) => !f.startsWith('--')).join('');
@@ -901,6 +902,11 @@ function cmdRm(state: TerminalState, args: string[]): { lines: OutputLine[]; new
     const target = parent.children[name];
     if (target.type === 'directory' && !recursive) {
       errors.push({ text: `rm: cannot remove '${p}': Is a directory`, type: 'error' });
+      continue;
+    }
+    // Removing an entry writes to its folder: someone else's folder needs its write bit.
+    if (env && writeRefused(state, parent, env)) {
+      errors.push({ text: `rm: cannot remove '${p}': Permission denied`, type: 'error' });
       continue;
     }
     delete parent.children[name];
@@ -3257,7 +3263,7 @@ function runSimple(state: TerminalState, trimmed: string, env: TerminalEnv): Com
       return { lines: cmdGetJob(), newState };
 
     case 'rm': {
-      const { lines, newRoot } = cmdRm(newState, args);
+      const { lines, newRoot } = cmdRm(newState, args, env);
       if (newRoot) newState = { ...newState, root: newRoot };
       return { lines, newState };
     }
@@ -3299,6 +3305,12 @@ function runSimple(state: TerminalState, trimmed: string, env: TerminalEnv): Com
     case 'whoami':
       // Under sudo the command runs as root: that is what `sudo whoami` demonstrates.
       return { lines: [{ text: runningAsRoot ? 'root' : newState.user, type: 'output' }], newState };
+
+    case 'id': {
+      if (env === 'windows') return commandNotFound(parts[0], newState);
+      const passwd = getNode(newState.root, ['etc', 'passwd']);
+      return { ...runId(args, newState.user, env, runningAsRoot, passwd?.type === 'file' ? passwd.content : undefined), newState };
+    }
 
     case 'hostname':
       return { lines: [{ text: newState.hostname, type: 'output' }], newState };
