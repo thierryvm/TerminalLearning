@@ -75,6 +75,10 @@ const ENGINE: Entry[] = [
     'This practice terminal stops at {0} files and folders: nothing was changed.',
   ],
   [
+    '{0} est une commande d\'Unix, absente de PowerShell. L\'équivalent : {1}',
+    '{0} is a Unix command, missing from PowerShell. The equivalent: {1}',
+  ],
+  [
     'Get-FileHash: indiquez un fichier, par exemple Get-FileHash rapport.txt',
     'Get-FileHash: give a file, for example Get-FileHash report.txt',
   ],

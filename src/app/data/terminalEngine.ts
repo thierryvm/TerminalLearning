@@ -248,7 +248,7 @@ export function getTabCompletions(input: string, state: TerminalState, env: Term
 
   // No space yet → complete the command name
   if (firstSpaceIdx === -1) {
-    return COMPLETION_COMMANDS.filter((c) => c.startsWith(input));
+    return COMPLETION_COMMANDS.filter((c) => c.startsWith(input) && !(env === 'windows' && UNIX_ONLY.has(c)));
   }
 
   // Has space → complete a path argument (use last token as the partial path)
@@ -495,7 +495,9 @@ function parseArgs(input: string, expand?: Expansion): string[] {
       }
     }
     if (inQuote) {
-      if (ch === quoteChar) inQuote = false;
+      // PowerShell writes a quote inside quotes by doubling it: 'it''s'.
+      if (windows && ch === quoteChar && input[i + 1] === ch) { add(ch); i++; }
+      else if (ch === quoteChar) inQuote = false;
       else add(ch);
     } else if (ch === '"' || ch === "'") {
       inQuote = true;
@@ -2269,6 +2271,8 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
   const parts = parseArgs(text, expansionVars(state, env));
   state = withSubstituted(state);
   const cmd = (parts[0] ?? '').toLowerCase();
+  const unixOnly = env === 'windows' ? unixOnWindows(parts[0] ?? '', state) : null;
+  if (unixOnly) return unixOnly;
   const args = parts.slice(1);
   const flags = args.filter((a) => a.startsWith('-'));
   const operands = args.filter((a) => !a.startsWith('-'));
@@ -3349,6 +3353,32 @@ function doubleBracket(state: TerminalState, line: string, env: TerminalEnv): Co
   return { lines: [], newState: state, status: matches === (at === 0) ? 0 : 1 };
 }
 
+/** Unix commands Windows does not have, and what to type in PowerShell instead. */
+const UNIX_ONLY: ReadonlyMap<string, string> = new Map([
+  ['grep', 'Select-String bash notes.txt'],
+  ['head', 'Get-Content notes.txt -TotalCount 10'],
+  ['tail', 'Get-Content notes.txt -Tail 10'],
+  ['wc', 'Get-Content notes.txt | Measure-Object -Line'],
+  ['touch', 'New-Item notes.txt'],
+  ['chmod', 'icacls notes.txt'],
+  ['env', 'Get-ChildItem Env:'],
+  ['printenv', 'Get-ChildItem Env:'],
+  ['export', '$env:EDITOR = "code"'],
+  ['source', '. .\\script.ps1'],
+  ['top', 'Get-Process'],
+  ['htop', 'Get-Process'],
+  ['jobs', 'Get-Job'],
+  ['crontab', 'Get-ScheduledTask'],
+]);
+
+/** `grep` typed in PowerShell: not found, like on a real Windows, with its equivalent. Null for any other command. */
+function unixOnWindows(typed: string, state: TerminalState): CommandOutput | null {
+  const instead = UNIX_ONLY.get(typed.toLowerCase());
+  if (instead === undefined) return null;
+  const missing = commandNotFound(typed, state);
+  return { ...missing, lines: [...missing.lines, { text: `${typed} est une commande d'Unix, absente de PowerShell. L'équivalent : ${instead}`, type: 'info' }] };
+}
+
 /** Builtins of bash and zsh whose whole point is the shell itself: status, variables, exact text. */
 function unixBuiltin(cmd: string, args: string[], state: TerminalState, env: TerminalEnv): CommandOutput | null {
   switch (cmd) {
@@ -3565,10 +3595,8 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
 
   // The line held only an empty expansion (`$UNSET`): nothing to run.
   if (cmd === undefined) return { lines: [], newState, status: substitutions.status ?? 0 };
-  if (env !== 'windows') {
-    const builtin = unixBuiltin(cmd, args, newState, env);
-    if (builtin) return builtin;
-  }
+  const special = env === 'windows' ? unixOnWindows(parts[0], newState) : unixBuiltin(cmd, args, newState, env);
+  if (special) return special;
 
   const script = scriptCall(parts, env);
   if (script) return runScript(newState, script, env);
@@ -3684,7 +3712,8 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
       return { ...runCat(args, undefined, readerFor(newState, env)), newState };
 
     case 'echo':
-      return { lines: cmdEcho(args), newState };
+      // `echo` is Write-Output: one object per argument, so one line each.
+      return { lines: args.flatMap((a) => cmdEcho([a])), newState };
 
     // ── Environment & scripts → commands/env.ts ───────────────────────────────
     case 'export':

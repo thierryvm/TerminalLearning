@@ -950,10 +950,12 @@ describe('export — set environment variable', () => {
     expect(result.lines[0].type).toBe('error');
   });
 
-  it('export in windows env returns info message', () => {
+  it('export does not exist in PowerShell: not found, with the equivalent', () => {
     const state = makeState();
     const result = processCommand(state, 'export GREETING=Hello', 'windows');
-    expect(result.lines[0].type).toBe('info');
+    expect(result.status).toBe(127);
+    expect(result.lines.map((l) => l.type)).toEqual(['error', 'info']);
+    expect(result.lines[1].text).toContain('$env:');
   });
 });
 
@@ -3224,7 +3226,7 @@ describe('scripts — review follow-ups (THI-353)', () => {
 
   it('a pipe keeps the environment: a Windows script needs no execute bit there either', () => {
     const s = build('windows', 'echo "echo trouvé" > outil.sh');
-    const r = processCommand(s, '.\\outil.sh | grep trouvé', 'windows');
+    const r = processCommand(s, '.\\outil.sh | Select-String trouvé', 'windows');
     expect(r.lines).toEqual([{ text: 'trouvé', type: 'output' }]);
   });
 });

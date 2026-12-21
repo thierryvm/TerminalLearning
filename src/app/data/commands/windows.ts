@@ -438,10 +438,20 @@ export function handleWindows(
     case 'erase': {
       const parsed = parsePsArgs(REMOVE_ITEM, args);
       if (!('switches' in parsed)) return { lines: [parsed], newState };
-      const skipped = psNotSimulated(REMOVE_ITEM, parsed, ['Filter', 'Include', 'Exclude', 'Credential', 'WhatIf', 'Confirm', 'Stream']);
+      const skipped = psNotSimulated(REMOVE_ITEM, parsed, ['Filter', 'Include', 'Exclude', 'Credential', 'Confirm', 'Stream']);
       if (skipped) return { lines: skipped, newState };
       const rmArgs = psPaths(parsed, newState, deps);
       if (rmArgs === 'none') return { lines: [], newState };
+      // `-WhatIf` says what would be removed, and removes nothing.
+      if (parsed.switches.has('WhatIf')) {
+        const lines = rmArgs.map((a): OutputLine => {
+          const node = nodeAt(newState.root, deps.resolve(newState, a));
+          const target = deps.winPath(newState, a);
+          if (!node) return { text: `Remove-Item: Cannot find path '${target}' because it does not exist.`, type: 'error' };
+          return { text: `What if: Performing the operation "Remove ${node.type === 'directory' ? 'Directory' : 'File'}" on target "${target}".`, type: 'info' };
+        });
+        return { lines, newState, status: lines.some((l) => l.type === 'error') ? 1 : 0 };
+      }
       // -Recurse removes a folder with its content, like `rm -r`. An empty
       // folder goes without it; for one with content, PowerShell asks first.
       const recurse = parsed.switches.has('Recurse');
@@ -458,7 +468,8 @@ export function handleWindows(
     case 'write-host':
       return { lines: deps.cmdEcho(args.filter((a) => !a.startsWith('-'))), newState, toHost: true };
     case 'write-output':
-      return { lines: deps.cmdEcho(args.filter((a) => !a.startsWith('-'))), newState };
+      // One object per argument, so one line each (`Write-Host` puts them side by side).
+      return { lines: args.filter((a) => !a.startsWith('-')).flatMap((a) => deps.cmdEcho([a])), newState };
 
     // ── ps equivalents ────────────────────────────────────────────────────────
     case 'get-process':

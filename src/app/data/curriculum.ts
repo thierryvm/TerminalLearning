@@ -4073,7 +4073,7 @@ export const curriculum: Module[] = [
       },
       {
         id: 'pull-requests',
-        title: 'Pull Requests — Code Review & Collaboration',
+        title: 'Pull Requests — Revue de code et collaboration',
         description: 'Maîtrisez le workflow Pull Request, pilier de la collaboration professionnelle',
         blocks: [
           {

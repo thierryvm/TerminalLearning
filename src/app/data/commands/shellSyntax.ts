@@ -113,6 +113,7 @@ function tokenize(line: string, env: TerminalEnv): { tokens: Token[] } | { error
       if (m) {
         const op = m[1];
         i += op.length - 1;
+        if (op === '<' && env === 'windows') return { error: "The '<' operator is reserved for future use." };
         if (op === '<') tokens.push({ t: 'redir', fd: 1, append: false, inFile: true });
         else if (op === '*>&1') tokens.push({ t: 'redir', fd: 2, append: false, dupTo: 1 });
         else if (op.startsWith('&') || op.startsWith('*')) tokens.push({ t: 'redir', fd: 'both', append: op.endsWith('>>') });
