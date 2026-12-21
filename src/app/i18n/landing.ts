@@ -353,7 +353,7 @@ export const LANDING_CONTENT_EN = {
     {
       group: 'Learn',
       items: [
-        '11 progressive modules, from navigation to AI for developers',
+        '12 progressive modules, from navigation to offensive security',
         'A terminal to practise in: pipes, redirections, scripts, Git',
         (commands: number) => `A reference of ${commands}+ commands, every example ready to try`,
         'Linux, macOS and Windows: every lesson adapts to your system',
@@ -439,6 +439,7 @@ export const LANDING_CONTENT_EN = {
     reseau: { title: 'Network & SSH', description: 'Test connectivity, make HTTP requests and connect to remote servers' },
     git: { title: 'Git Fundamentals', description: "Master version control with Git — every professional developer's essential tool" },
     'github-collaboration': { title: 'GitHub & Collaboration', description: 'Sync with remote repositories, open pull requests and collaborate like a team at work' },
+    'securite-offensive': { title: 'Offensive security', description: 'Attack to defend better: the method, reconnaissance and the hunt for secrets, on made-up machines' },
     'ia-dev': { title: 'AI as a dev tool', description: 'Use AI to amplify your skills — from prompt to deployment' },
   } as Record<string, Text>,
   envLevels: {

@@ -186,9 +186,10 @@ export const CAREER_PATHS: readonly CareerPath[] = [
       { moduleId: 'variables', lessons: ['shell-history', 'dotenv', 'cron'], why: 'Les secrets laissés dans l’historique du shell ou un fichier .env, et les tâches planifiées mal protégées.' },
       { moduleId: 'reseau', lessons: ['ssh', 'curl'], why: 'Comprendre les clés SSH et interroger un serveur web.' },
       { moduleId: 'git', lessons: ['git-status-log', 'git-diff-gitignore', 'git-history'], why: 'Retrouver un mot de passe oublié dans l’historique d’un dépôt.' },
+      { moduleId: 'securite-offensive', lessons: ['methode-pentest', 'reconnaissance', 'chasse-aux-secrets'], why: 'La méthode et le cadre légal, la reconnaissance d’une machine, puis la chasse aux mots de passe oubliés : chaque faille trouvée est aussi corrigée.' },
     ],
     upcoming: [
-      'Module Sécurité offensive : 8 leçons, de la charte au rapport',
+      'Suite du module Sécurité offensive : encoder et chiffrer, élévation de privilèges, le web en ligne de commande, durcir, le rapport',
       'Épreuve Reconnaissance : 8 drapeaux à capturer, puis 3 failles à réparer',
       'Épreuve Élévation et rapport, puis certificat',
     ],
@@ -219,7 +220,7 @@ export const CAREER_PATHS: readonly CareerPath[] = [
       points: [
         'Entrer dans un système sans l’autorisation de son propriétaire est un délit, en Belgique comme en France, même « pour voir ».',
         'Un test se fait toujours avec une autorisation écrite et dans le périmètre convenu, ni plus ni moins.',
-        'En Belgique, la loi du 26 avril 2024 (NIS2, en vigueur depuis le 18 octobre 2024) protège celui qui découvre une faille de bonne foi, à des conditions strictes : rester proportionné, la signaler à l’organisation et au Centre pour la Cybersécurité Belgique dans les 24 heures, puis en détail dans les 72 heures, et ne jamais la publier. Certains systèmes (police, renseignement, justice) exigent un accord avant tout test.',
+        'En Belgique, la loi du 26 avril 2024 (NIS2, en vigueur depuis le 18 octobre 2024) protège celui qui découvre une faille de bonne foi, à des conditions strictes : rester proportionné, la signaler à l’organisation et au Centre pour la Cybersécurité Belgique dans les 24 heures, puis en détail dans les 72 heures, et ne pas la rendre publique sans l’accord de ce Centre. Certains systèmes (police, renseignement, justice) exigent un accord avant tout test.',
         'Ici, tout se passe sur des serveurs fictifs, dans le simulateur. Pour t’exercer sur de vraies machines, utilise les plateformes prévues pour ça (voir « Et ensuite »).',
       ],
     },

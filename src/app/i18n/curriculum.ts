@@ -146,6 +146,14 @@ export const CURRICULUM_EN: Record<string, ModuleText> = {
       'ia-dev-workflow': { title: 'Full workflow — from brief to deployment with AI' },
     },
   },
+  'securite-offensive': {
+    title: 'Offensive security',
+    lessons: {
+      'methode-pentest': { title: 'The method — A penetration test, from mandate to report' },
+      reconnaissance: { title: 'Reconnaissance — Who am I, where am I?' },
+      'chasse-aux-secrets': { title: 'The hunt for secrets — Forgotten passwords' },
+    },
+  },
 };
 
 export function moduleTitle(mod: Pick<Module, 'id' | 'title'>, locale: Locale): string {

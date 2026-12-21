@@ -63,7 +63,8 @@ describe('locked modules in the sidebar', () => {
 
 describe('modules before a locked module', () => {
   it('counts the whole chain, not only the direct prerequisites', () => {
-    const last = curriculum[curriculum.length - 1];
+    // L'IA comme outil dev: one direct prerequisite (GitHub), at the end of the developer track.
+    const last = curriculum.find((m) => m.id === 'ia-dev')!;
     expect(last.prerequisites?.length).toBe(1);
     // At 0 %, its single direct prerequisite hides a long chain back to the first module.
     const before = modulesBefore(last.id, curriculum, () => false);

@@ -17,6 +17,7 @@ import { PERMISSIONS_EN } from './permissions';
 import { PROCESSUS_EN } from './processus';
 import { REDIRECTION_EN } from './redirection';
 import { RESEAU_EN } from './reseau';
+import { SECURITE_OFFENSIVE_EN } from './securite-offensive';
 import { VARIABLES_EN } from './variables';
 
 /** The modules whose lessons are translated in full, by module id. */
@@ -31,6 +32,7 @@ export const LESSONS_EN: Record<string, ModuleBody> = {
   reseau: RESEAU_EN,
   git: GIT_EN,
   'github-collaboration': GITHUB_COLLABORATION_EN,
+  'securite-offensive': SECURITE_OFFENSIVE_EN,
   'ia-dev': IA_DEV_EN,
 };
 

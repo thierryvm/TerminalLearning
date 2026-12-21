@@ -326,7 +326,12 @@ export function runFind(args: string[], deps: FindDeps): FindResult {
           status = 1;
           return false;
         }
-        deps.run(`rm -r -- ${shellWord(entry.path)}`);
+        // GNU find names what it could not delete (a folder of another account) and fails at the end.
+        if (!deps.run(`rm -r -- ${shellWord(entry.path)}`).ok) {
+          lines.push(err(`find: cannot delete ‘${entry.path}’: Permission denied`));
+          status = 1;
+          return false;
+        }
         return true;
       }
     }

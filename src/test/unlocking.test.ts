@@ -79,7 +79,7 @@ describe('unlocking logic', () => {
     });
 
     it('with all modules completed, should return null', () => {
-      // All 11 modules must be included (Modules 1–8 + Git + GitHub Collaboration + IA dev)
+      // All 12 modules must be included (Modules 1–8 + Git + GitHub Collaboration + IA dev + Sécurité offensive)
       const allModuleIds = new Set([
         'navigation',
         'fichiers',
@@ -92,6 +92,7 @@ describe('unlocking logic', () => {
         'git',
         'github-collaboration',
         'ia-dev',
+        'securite-offensive',
       ]);
       const next = getNextRecommendedModule(allModuleIds);
       expect(next).toBeNull();

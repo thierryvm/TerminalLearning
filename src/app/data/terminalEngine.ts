@@ -18,6 +18,7 @@ import type { ReadText } from './commands/textTools';
 import { runBase64, runSha256sum } from './commands/encoding';
 import { runFind, runXargs } from './commands/find';
 import { runHistory } from './commands/history';
+import { runId } from './commands/identity';
 import { applyChmod, ownerCanExecute } from './commands/modeBits';
 import { expandGlob } from './commands/glob';
 import type { FindDeps } from './commands/find';
@@ -217,7 +218,7 @@ export function getPrompt(state: TerminalState, env: TerminalEnv = 'linux'): str
 
 const COMPLETION_COMMANDS = [
   'pwd', 'ls', 'cd', 'mkdir', 'touch', 'cat', 'echo', 'rm', 'cp', 'mv',
-  'grep', 'head', 'tail', 'wc', 'chmod', 'whoami', 'hostname', 'date',
+  'grep', 'head', 'tail', 'wc', 'chmod', 'whoami', 'id', 'hostname', 'date',
   'uname', 'history', 'ps', 'kill', 'clear', 'help', 'man', 'exit', 'base64', 'sha256sum',
   'about', 'hall-of-fame',
   'export', 'env', 'printenv', 'source', 'crontab',
@@ -701,7 +702,8 @@ function cmdCd(state: TerminalState, args: string[], env: TerminalEnv = 'linux')
   return { lines: [], newCwd: resolved };
 }
 
-function cmdMkdir(state: TerminalState, args: string[]): { lines: OutputLine[]; newRoot?: DirectoryNode } {
+/** `env`: refuses to create inside a folder of another account (not checked without it, e.g. PowerShell's own cmdlets). */
+function cmdMkdir(state: TerminalState, args: string[], env?: TerminalEnv): { lines: OutputLine[]; newRoot?: DirectoryNode } {
   const flags = args.filter((a) => a.startsWith('-'));
   const paths = args.filter((a) => !a.startsWith('-'));
   const makeParents = flags.some((f) => f.includes('p'));
@@ -722,8 +724,10 @@ function cmdMkdir(state: TerminalState, args: string[]): { lines: OutputLine[]; 
     }
     if (makeParents) {
       let cur: DirectoryNode = newRoot;
+      let refused = false;
       for (const seg of resolved) {
         if (!cur.children[seg]) {
+          if (env && writeRefused(state, cur, env)) { refused = true; break; }
           cur.children[seg] = makeDir({});
         }
         const next = cur.children[seg];
@@ -732,6 +736,7 @@ function cmdMkdir(state: TerminalState, args: string[]): { lines: OutputLine[]; 
         }
         cur = next;
       }
+      if (refused) errors.push({ text: `mkdir: cannot create directory ‘${p}’: Permission denied`, type: 'error' });
     } else {
       const parentPath = resolved.slice(0, -1);
       const name = resolved[resolved.length - 1];
@@ -754,13 +759,17 @@ function cmdMkdir(state: TerminalState, args: string[]): { lines: OutputLine[]; 
         errors.push({ text: `mkdir: cannot create directory ‘${p}’: File exists`, type: 'error' });
         continue;
       }
+      if (env && writeRefused(state, parent, env)) {
+        errors.push({ text: `mkdir: cannot create directory ‘${p}’: Permission denied`, type: 'error' });
+        continue;
+      }
       parent.children[name] = makeDir({});
     }
   }
   return { lines: errors, newRoot };
 }
 
-function cmdTouch(state: TerminalState, args: string[]): { lines: OutputLine[]; newRoot?: DirectoryNode } {
+function cmdTouch(state: TerminalState, args: string[], env?: TerminalEnv): { lines: OutputLine[]; newRoot?: DirectoryNode } {
   if (!args.length) return { lines: [{ text: 'touch: missing file operand', type: 'error' }] };
   const newRoot = deepCloneRoot(state.root);
 
@@ -777,6 +786,9 @@ function cmdTouch(state: TerminalState, args: string[]): { lines: OutputLine[]; 
       return { lines: [{ text: `touch: cannot touch '${p}': No such file or directory`, type: 'error' }] };
     }
     if (!parent.children[name]) {
+      if (env && writeRefused(state, parent, env)) {
+        return { lines: [{ text: `touch: cannot touch '${p}': Permission denied`, type: 'error' }] };
+      }
       parent.children[name] = makeFile('');
     }
   }
@@ -867,7 +879,7 @@ function cmdEcho(args: string[]): OutputLine[] {
   return [{ text, type: 'output' }];
 }
 
-function cmdRm(state: TerminalState, args: string[]): { lines: OutputLine[]; newRoot?: DirectoryNode } {
+function cmdRm(state: TerminalState, args: string[], env?: TerminalEnv): { lines: OutputLine[]; newRoot?: DirectoryNode } {
   const flags = args.filter((a) => a.startsWith('-'));
   const paths = args.filter((a) => !a.startsWith('-'));
   const letters = flags.filter((f) => !f.startsWith('--')).join('');
@@ -903,6 +915,11 @@ function cmdRm(state: TerminalState, args: string[]): { lines: OutputLine[]; new
       errors.push({ text: `rm: cannot remove '${p}': Is a directory`, type: 'error' });
       continue;
     }
+    // Removing an entry writes to its folder: someone else's folder needs its write bit.
+    if (env && writeRefused(state, parent, env)) {
+      errors.push({ text: `rm: cannot remove '${p}': Permission denied`, type: 'error' });
+      continue;
+    }
     delete parent.children[name];
   }
   return { lines: errors, newRoot };
@@ -935,7 +952,8 @@ function mergeDirInto(dst: DirectoryNode, src: DirectoryNode, noClobber: boolean
   }
 }
 
-function transfer(cmd: 'cp' | 'mv', state: TerminalState, args: string[]): TransferResult {
+/** `env`: refuses to write in (or, for mv, take from) a folder of another account; not checked without it. */
+function transfer(cmd: 'cp' | 'mv', state: TerminalState, args: string[], env?: TerminalEnv): TransferResult {
   const err = (text: string): OutputLine => ({ text: `${cmd}: ${text}`, type: 'error' });
   const flags = new Set<string>();
   const paths: string[] = [];
@@ -1015,6 +1033,15 @@ function transfer(cmd: 'cp' | 'mv', state: TerminalState, args: string[]): Trans
 
     const targetName = targetPath[targetPath.length - 1];
     const existing = targetPath.length ? parent.children[targetName] : newRoot;
+    // Creating an entry, or taking one away (mv), needs the write bit of its folder.
+    const srcFolder = getNode(state.root, srcPath.slice(0, -1));
+    const dstFolder = getNode(state.root, targetPath.slice(0, -1));
+    if (env && ((!existing && writeRefused(state, dstFolder, env)) || (cmd === 'mv' && writeRefused(state, srcFolder, env)))) {
+      lines.push(err(cmd === 'mv'
+        ? `cannot move '${src}' to '${shown}': Permission denied`
+        : `cannot create ${srcNode.type === 'directory' ? 'directory' : 'regular file'} '${shown}': Permission denied`));
+      continue;
+    }
     if (existing) {
       if (noClobber && !(cmd === 'cp' && existing.type === 'directory' && srcNode.type === 'directory')) {
         if (flags.has('i')) {
@@ -1063,12 +1090,12 @@ function transfer(cmd: 'cp' | 'mv', state: TerminalState, args: string[]): Trans
   return { lines, newRoot: changed ? newRoot : undefined, newCwd };
 }
 
-function cmdCp(state: TerminalState, args: string[]): TransferResult {
-  return transfer('cp', state, args);
+function cmdCp(state: TerminalState, args: string[], env?: TerminalEnv): TransferResult {
+  return transfer('cp', state, args, env);
 }
 
-function cmdMv(state: TerminalState, args: string[]): TransferResult {
-  return transfer('mv', state, args);
+function cmdMv(state: TerminalState, args: string[], env?: TerminalEnv): TransferResult {
+  return transfer('mv', state, args, env);
 }
 
 const GREP_PATTERN_MAX_LEN = 200;
@@ -1686,6 +1713,8 @@ function checkWritable(state: TerminalState, typed: string, env: TerminalEnv, cm
   if (existing?.type === 'directory') return { error: openFailure(shown, 'Is a directory', env, cmdlet) };
   // `sudo echo x > f` fails too on a real system: the redirection is opened by the learner's shell, not by root.
   if (writeRefused(state, existing, env)) return { error: openFailure(shown, 'Permission denied', env, cmdlet) };
+  // A new file needs the write bit of its folder.
+  if (!existing && writeRefused(state, parent, env)) return { error: openFailure(shown, 'Permission denied', env, cmdlet) };
   return { path };
 }
 
@@ -3179,13 +3208,13 @@ function runSimple(state: TerminalState, trimmed: string, env: TerminalEnv): Com
     }
 
     case 'mkdir': {
-      const { lines, newRoot } = cmdMkdir(newState, args);
+      const { lines, newRoot } = cmdMkdir(newState, args, env);
       if (newRoot) newState = { ...newState, root: newRoot };
       return { lines, newState };
     }
 
     case 'touch': {
-      const { lines, newRoot } = cmdTouch(newState, args);
+      const { lines, newRoot } = cmdTouch(newState, args, env);
       if (newRoot) newState = { ...newState, root: newRoot };
       return { lines, newState };
     }
@@ -3257,19 +3286,19 @@ function runSimple(state: TerminalState, trimmed: string, env: TerminalEnv): Com
       return { lines: cmdGetJob(), newState };
 
     case 'rm': {
-      const { lines, newRoot } = cmdRm(newState, args);
+      const { lines, newRoot } = cmdRm(newState, args, env);
       if (newRoot) newState = { ...newState, root: newRoot };
       return { lines, newState };
     }
 
     case 'cp': {
-      const { lines, newRoot } = cmdCp(newState, args);
+      const { lines, newRoot } = cmdCp(newState, args, env);
       if (newRoot) newState = { ...newState, root: newRoot };
       return { lines, newState };
     }
 
     case 'mv': {
-      const { lines, newRoot, newCwd } = cmdMv(newState, args);
+      const { lines, newRoot, newCwd } = cmdMv(newState, args, env);
       if (newRoot) newState = { ...newState, root: newRoot };
       if (newCwd) newState = { ...newState, cwd: newCwd };
       return { lines, newState };
@@ -3299,6 +3328,12 @@ function runSimple(state: TerminalState, trimmed: string, env: TerminalEnv): Com
     case 'whoami':
       // Under sudo the command runs as root: that is what `sudo whoami` demonstrates.
       return { lines: [{ text: runningAsRoot ? 'root' : newState.user, type: 'output' }], newState };
+
+    case 'id': {
+      if (env === 'windows') return commandNotFound(parts[0], newState);
+      const passwd = getNode(newState.root, ['etc', 'passwd']);
+      return { ...runId(args, newState.user, env, runningAsRoot, passwd?.type === 'file' ? passwd.content : undefined), newState };
+    }
 
     case 'hostname':
       return { lines: [{ text: newState.hostname, type: 'output' }], newState };

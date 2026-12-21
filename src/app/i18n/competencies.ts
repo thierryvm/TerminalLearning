@@ -183,13 +183,16 @@ export const COMPETENCIES_EN: Record<string, CompetencyText> = {
     statement: 'Produce on your own the summary of a fictional sales file: totals, best products, anomalies, result saved to a file.',
     availableWhen: 'the sed and awk lessons, then the Scripts module',
   },
+  'cadrer-un-test': {
+    statement: 'Frame a penetration test: written permission, scope, stages, and a timestamped log of every move.',
+    practice: 'Without written permission, a penetration test is a crime; without a log, nothing proves what the tester did.',
+  },
   'reconnaitre-un-systeme': {
     statement: 'Run reconnaissance on an unknown machine: which account, which groups, which system, which hidden files, which processes.',
     practice: 'The first step of any penetration test: know where you are before touching anything.',
   },
   'chasser-les-fichiers': {
     statement: 'Find files by name, size, owner or permissions, hidden files included.',
-    availableWhen: 'the Offensive security module',
   },
   'reperer-droits-dangereux': {
     statement: 'Spot a file that anyone can read or modify, explain why it is a flaw, then close it.',
