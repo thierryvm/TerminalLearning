@@ -320,6 +320,42 @@ const baseCatalogue: BaseCategory[] = [
           'macOS : shasum -a 256 fichier.txt ; Windows : Get-FileHash fichier.txt. Les trois formes sont simulées ici.',
         ],
       },
+      {
+        id: 'strings',
+        name: 'strings',
+        category: 'lecture',
+        level: 3,
+        recommendedFor: ['linux', 'macos'],
+        variants: [
+          { environment: 'linux', command: 'strings programme' },
+          { environment: 'macos', command: 'strings programme' },
+        ],
+        compatibility: ['linux', 'macos'],
+        syntax: 'strings [-n longueur] fichier',
+        summary: 'Afficher le texte lisible caché dans un fichier binaire',
+        commonErrors: [
+          'Lancer cat sur un programme : l’écran se remplit de signes illisibles. strings ne montre que les suites d’au moins 4 caractères lisibles.',
+          'Oublier les accents : strings coupe le texte à chaque lettre accentuée.',
+        ],
+      },
+      {
+        id: 'xxd',
+        name: 'xxd / Format-Hex',
+        category: 'lecture',
+        level: 3,
+        recommendedFor: ['linux', 'macos', 'windows'],
+        variants: [
+          { environment: 'linux', command: 'xxd fichier' },
+          { environment: 'macos', command: 'xxd fichier' },
+          { environment: 'windows', command: 'Format-Hex fichier', shell: 'PowerShell' },
+        ],
+        compatibility: ['linux', 'macos', 'windows'],
+        syntax: 'xxd [-l octets] [-p] [-r] fichier',
+        summary: 'Afficher les octets d’un fichier en hexadécimal',
+        commonErrors: [
+          'Se fier à l’extension : ce sont les premiers octets qui disent le vrai type d’un fichier (89 50 4E 47 pour une image PNG, 4D 5A pour un programme Windows).',
+        ],
+      },
     ],
   },
 
@@ -663,6 +699,25 @@ const baseCatalogue: BaseCategory[] = [
         summary: 'Windows Package Manager — gestionnaire de paquets Windows',
         commonErrors: [],
       },
+      {
+        id: 'journalctl',
+        name: 'journalctl',
+        category: 'systeme',
+        level: 3,
+        recommendedFor: ['linux', 'windows'],
+        variants: [
+          { environment: 'linux', command: 'journalctl -u ssh' },
+          { environment: 'windows', command: 'Get-WinEvent -LogName System -MaxEvents 10', shell: 'PowerShell' },
+        ],
+        compatibility: ['linux', 'windows'],
+        syntax: 'journalctl [-u service] [-p niveau] [--since moment] [-n lignes]',
+        summary: 'Lire les journaux du système',
+        commonErrors: [
+          'Oublier sudo : sans lui, tu ne vois que les lignes de tes propres programmes.',
+          'Lire tout le journal d’un coup : filtre par service (-u), par gravité (-p err) ou par date (--since "1 hour ago").',
+          'macOS n’a pas journalctl : son journal se lit avec log show.',
+        ],
+      },
     ],
   },
 
@@ -781,6 +836,44 @@ const baseCatalogue: BaseCategory[] = [
         syntax: 'Get-Acl fichier',
         summary: "Afficher les permissions (ACL) d'un fichier ou répertoire sous Windows",
         commonErrors: [],
+      },
+      {
+        id: 'who',
+        name: 'who / query user',
+        category: 'permissions',
+        level: 2,
+        recommendedFor: ['linux', 'macos', 'windows'],
+        variants: [
+          { environment: 'linux', command: 'who' },
+          { environment: 'macos', command: 'who' },
+          { environment: 'windows', command: 'query user', shell: 'PowerShell' },
+        ],
+        compatibility: ['linux', 'macos', 'windows'],
+        syntax: 'who [-H] [-b]',
+        summary: 'Voir qui est connecté à la machine en ce moment',
+        commonErrors: [
+          'Confondre who et whoami : whoami donne ton compte, who liste toutes les sessions ouvertes.',
+          'Windows : query user existe sur les éditions Pro et Serveur, pas sur l’édition Famille.',
+        ],
+      },
+      {
+        id: 'last',
+        name: 'last',
+        category: 'permissions',
+        level: 3,
+        recommendedFor: ['linux', 'macos', 'windows'],
+        variants: [
+          { environment: 'linux', command: 'last' },
+          { environment: 'macos', command: 'last' },
+          { environment: 'windows', command: 'Get-WinEvent -FilterHashtable @{ LogName=\'Security\'; Id=4624 }', shell: 'PowerShell' },
+        ],
+        compatibility: ['linux', 'macos', 'windows'],
+        syntax: 'last [-n nombre] [compte]',
+        summary: 'Relire l’historique des connexions',
+        commonErrors: [
+          'Croire que l’absence de trace prouve l’absence d’intrusion : un attaquant devenu root peut effacer ce fichier (/var/log/wtmp).',
+          'Windows : le journal Security demande un terminal ouvert en administrateur.',
+        ],
       },
     ],
   },
@@ -1267,6 +1360,43 @@ const baseCatalogue: BaseCategory[] = [
           'Pour gros volumes ou transferts récurrents, préférer rsync -avz',
         ],
       },
+      {
+        id: 'ss',
+        name: 'ss / Get-NetTCPConnection',
+        category: 'reseau',
+        level: 3,
+        recommendedFor: ['linux', 'windows'],
+        variants: [
+          { environment: 'linux', command: 'ss -tlnp' },
+          { environment: 'windows', command: 'Get-NetTCPConnection -State Listen', shell: 'PowerShell' },
+        ],
+        compatibility: ['linux', 'windows'],
+        syntax: 'ss [-t] [-u] [-l] [-n] [-p]',
+        summary: 'Voir les ports ouverts et les connexions en cours',
+        commonErrors: [
+          'Lire 0.0.0.0 comme une adresse : cela veut dire « toutes les cartes réseau », donc visible de l’extérieur. 127.0.0.1 n’est visible que de la machine.',
+          'Oublier sudo avec -p : les programmes des autres comptes ne sont pas nommés.',
+          'netstat est l’ancienne commande : elle n’est plus installée d’office sur Linux.',
+        ],
+      },
+      {
+        id: 'lsof',
+        name: 'lsof -i',
+        category: 'reseau',
+        level: 3,
+        recommendedFor: ['linux', 'macos'],
+        variants: [
+          { environment: 'linux', command: 'lsof -i :3000' },
+          { environment: 'macos', command: 'lsof -i :3000' },
+        ],
+        compatibility: ['linux', 'macos'],
+        syntax: 'lsof -i [:port] [-P] [-n]',
+        summary: 'Trouver le programme qui occupe un port',
+        commonErrors: [
+          'Lancer lsof sans -i : la liste compte des milliers de fichiers.',
+          'Croire que rien n’écoute quand rien ne s’affiche : sans sudo, lsof ne montre que tes programmes.',
+        ],
+      },
     ],
   },
 
@@ -1439,6 +1569,31 @@ const OBSD = 'https://man.openbsd.org/';
 const GIT = 'https://git-scm.com/docs/';
 
 const OFFICIAL_DOCS: Record<string, OfficialDoc[]> = {
+  lsof: [
+    { label: 'man7.org — lsof (Linux)', url: `${M8}lsof.8.html` },
+  ],
+  ss: [
+    { label: 'man7.org — ss (Linux)', url: `${M8}ss.8.html` },
+    { label: 'Microsoft Learn — Get-NetTCPConnection (Windows)', url: `${PS}nettcpip/get-nettcpconnection` },
+  ],
+  journalctl: [
+    { label: 'man7.org (Linux)', url: `${M1}journalctl.1.html` },
+    { label: 'Microsoft Learn — Get-WinEvent (Windows)', url: `${PS}microsoft.powershell.diagnostics/get-winevent` },
+  ],
+  last: [
+    { label: 'man7.org (Linux)', url: `${M1}last.1.html` },
+    { label: 'Microsoft Learn — Get-WinEvent (Windows)', url: `${PS}microsoft.powershell.diagnostics/get-winevent` },
+  ],
+  who: [
+    { label: 'man7.org (Linux)', url: `${M1}who.1.html` },
+  ],
+  xxd: [
+    { label: 'Debian — xxd (Linux)', url: `${DEB}xxd` },
+    { label: 'Microsoft Learn — Format-Hex (Windows)', url: `${PS}microsoft.powershell.utility/format-hex` },
+  ],
+  strings: [
+    { label: 'man7.org (Linux)', url: `${M1}strings.1.html` },
+  ],
   // navigation
   pwd: [
     { label: 'man7.org (Linux)', url: `${M1}pwd.1.html` },

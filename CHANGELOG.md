@@ -5,6 +5,18 @@
 
 ---
 
+## 🔎 22 décembre 2026 — Voir ce qui se passe sur une machine
+
+*Terminal d'entraînement · 91 commandes · parcours Hacking éthique*
+
+**Le défi :** pour défendre une machine, il faut savoir qui s'y connecte, quels ports sont ouverts et ce que racontent les journaux. Le terminal ne savait rien de tout cela : `ss`, `last` ou `journalctl` répondaient « commande introuvable ».
+
+**La décision :** sept commandes arrivent, avec leur équivalent sous Windows : `ss`, `lsof -i`, `who`, `last`, `journalctl`, `strings` et `xxd`. Toutes lisent la même machine simulée : arrêter un programme ferme vraiment son port, et sans `sudo`, le journal et les programmes des autres restent cachés. Sous PowerShell : `Get-NetTCPConnection`, `netstat -ano`, `Get-WinEvent`, `query user` et `Format-Hex`.
+
+**L'impact :** les formats Linux sont ceux des vrais outils d'Ubuntu 24.04, relevés un par un ; ceux de Windows et de macOS suivent la documentation officielle. Ces commandes préparent les prochains modules : lire les journaux, puis comprendre le réseau. 23 nouveaux tests.
+
+---
+
 ## 🎯 22 décembre 2026 — Chercher, pas recopier
 
 *Exercices · Navigation, Fichiers, Lecture, Variables · premier lot sur quatre*

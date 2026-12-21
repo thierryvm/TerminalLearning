@@ -19,6 +19,41 @@ const LINUX: EnvironmentId[] = ['linux'];
 const MACOS: EnvironmentId[] = ['macos'];
 
 export const COMMAND_EXAMPLES: Record<string, CommandExample[]> = {
+  lsof: [
+    { command: 'lsof -i :3000', explanation: 'Le programme qui occupe le port 3000, avec son numéro (PID). Utile quand un serveur refuse de démarrer.', environments: UNIX },
+    { command: 'lsof -iTCP -sTCP:LISTEN -P -n', explanation: 'Tous les ports TCP en attente. -P et -n gardent les chiffres au lieu des noms.', environments: UNIX },
+  ],
+  ss: [
+    { command: 'ss -tln', explanation: 'Les ports TCP (-t) qui attendent une connexion (-l), en chiffres (-n).', environments: LINUX },
+    { command: 'sudo ss -tlnp', explanation: '-p ajoute le programme et son numéro (pid) : qui a ouvert ce port ?', environments: LINUX },
+    { command: 'Get-NetTCPConnection -State Listen', explanation: 'Les ports en attente sous Windows. OwningProcess est le numéro du programme.', environments: WIN },
+    { command: 'netstat -ano | findstr :3000', explanation: 'La commande Windows classique : le dernier nombre est le numéro du programme qui occupe le port 3000.', environments: WIN },
+  ],
+  journalctl: [
+    { command: 'sudo journalctl -n 5', explanation: 'Les 5 dernières lignes du journal : la date, la machine, le programme et son message.', environments: LINUX },
+    { command: 'sudo journalctl -u cron', explanation: '-u ne garde que les lignes d’un service.', environments: LINUX },
+    { command: 'sudo journalctl --since today -g session', explanation: '--since choisit la date de départ, -g cherche un mot dans les messages.', environments: LINUX },
+    { command: 'Get-WinEvent -LogName System -MaxEvents 10', explanation: 'Les 10 derniers événements du journal System de Windows. Les autres journaux : Application et Security.', environments: WIN },
+  ],
+  last: [
+    { command: 'last', explanation: 'Les connexions, de la plus récente à la plus ancienne : compte, terminal, origine, début, fin et durée.', environments: UNIX },
+    { command: 'last -n 3', explanation: 'Seulement les 3 dernières lignes.', environments: UNIX },
+    { command: 'Get-WinEvent -FilterHashtable @{ LogName=\'Security\'; Id=4624 }', explanation: 'Windows note chaque connexion réussie sous le numéro 4624, et chaque échec sous le 4625.', environments: WIN },
+  ],
+  who: [
+    { command: 'who', explanation: 'Une ligne par session : le compte, le terminal, l’heure d’arrivée et, entre parenthèses, la machine d’origine (ou le terminal, pour une session ouverte sur place).', environments: UNIX },
+    { command: 'who -b', explanation: '-b donne l’heure du dernier démarrage de la machine.', environments: UNIX },
+    { command: 'query user', explanation: 'La liste des sessions Windows. Le signe > marque la tienne.', environments: WIN },
+  ],
+  xxd: [
+    { command: 'xxd -l 32 documents/notes.txt', explanation: 'Les 32 premiers octets : leur position, leur valeur en hexadécimal, puis le texte. Un point remplace ce qui ne s’affiche pas.', environments: UNIX },
+    { command: 'echo 73616c7574 | xxd -r -p', explanation: '-r -p fait le chemin inverse : des chiffres hexadécimaux vers le texte.', environments: UNIX },
+    { command: 'Format-Hex documents\\notes.txt', explanation: 'L’équivalent PowerShell : la position, les octets, puis le texte.', environments: WIN },
+  ],
+  strings: [
+    { command: 'strings documents/notes.txt', explanation: 'Affiche les suites d’au moins 4 caractères lisibles. Sur un programme, on y trouve des adresses, des messages, parfois un mot de passe oublié.', environments: UNIX },
+    { command: 'strings -n 12 documents/notes.txt', explanation: '-n 12 ne garde que les suites d’au moins 12 caractères : moins de bruit.', environments: UNIX },
+  ],
   // ─── Navigation ───────────────────────────────────────────
   pwd: [
     { command: 'pwd', explanation: 'Affiche le chemin complet du dossier où tu te trouves. Sous PowerShell, pwd est un raccourci de Get-Location.' },
@@ -506,7 +541,7 @@ export const NOT_SIMULATED: Record<string, EnvironmentId[]> = {
   xargs: ['windows'],
   getcomputerinfo: ['windows'],
   alias: ['windows'],
-  id: ['linux', 'macos', 'windows'],
+  id: ['windows'],
   umask: ['linux', 'macos'],
   jobs: ['linux', 'macos', 'windows'],
   bg: ['linux', 'macos', 'windows'],
