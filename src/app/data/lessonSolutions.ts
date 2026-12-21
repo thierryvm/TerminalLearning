@@ -1,15 +1,16 @@
 /**
- * The command(s) a learner types to solve each lesson, per environment — the
- * ones the lesson itself tells them to type (instruction or hint).
+ * The command(s) that solve each lesson, per environment. A multi-step exercise
+ * lists one command per step, in order.
  *
- * Used by lessonFidelity.test.ts. Each command must appear verbatim in the
- * lesson's instruction or hint for that environment (the test enforces it), so
- * this table cannot drift away from what the learner actually reads. A
- * multi-step exercise lists one command per step, in order.
+ * The learner sees them only as a last resort: the instruction gives the goal,
+ * the hint a lead, and LessonPage unlocks the answer after a few failed tries
+ * (exerciseHelp.ts). Many other commands are accepted, this is the one the
+ * theory teaches. lessonFidelity.test.ts replays every one of them, and
+ * lessonPedagogy.test.ts keeps them out of the instructions and hints.
  *
- * Derived from the browser census of 23 September 2026 (198 lesson × env).
+ * Never put an exam answer here: this file is part of the page's bundle.
  */
-import type { EnvId } from '../app/data/curriculum';
+import type { EnvId } from './curriculum';
 
 export type Solution = Partial<Record<EnvId | 'all', string[]>>;
 
@@ -20,10 +21,10 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
   'navigation/ls': { all: ['ls'], windows: ['Get-ChildItem'] },
   'navigation/ls-la': { all: ['ls -la'], windows: ['Get-ChildItem -Force'] },
   'navigation/command-anatomy': { all: ['man ls'], windows: ['Get-Help Get-ChildItem'] },
-  'navigation/cd': { all: ['cd documents'], windows: ['Set-Location documents'] },
+  'navigation/cd': { all: ['cd documents'], windows: ['cd documents'] },
   // ── fichiers ──
-  'fichiers/mkdir': { all: ['mkdir test'], windows: ['New-Item -ItemType Directory -Name test'] },
-  'fichiers/touch': { all: ['touch memo.txt'], windows: ['New-Item -ItemType File -Name memo.txt'] },
+  'fichiers/mkdir': { all: ['mkdir test'], windows: ['mkdir test'] },
+  'fichiers/touch': { all: ['touch memo.txt'], windows: ['New-Item memo.txt'] },
   'fichiers/cp': {
     all: ['cp documents/notes.txt documents/notes-copy.txt'],
     windows: ['Copy-Item documents/notes.txt documents/notes-copy.txt'],
@@ -225,3 +226,9 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
   'ia-dev/ia-dev-posture': { all: ['ai-help senior'] },
   'ia-dev/ia-dev-workflow': { all: ['ai-help workflow'] },
 };
+
+/** The command of step `index` of a lesson, as the theory teaches it. */
+export function stepAnswer(lessonKey: string, env: EnvId, index: number): string | undefined {
+  const solution = LESSON_SOLUTIONS[lessonKey];
+  return (solution?.[env] ?? solution?.all)?.[index];
+}

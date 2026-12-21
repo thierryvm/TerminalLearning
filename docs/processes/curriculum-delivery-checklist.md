@@ -24,7 +24,9 @@
 
 **Leçons et exercices** (`curriculum.ts`, `lessonSetup.ts`, `exerciseSteps.ts`)
 
-- [ ] Chaque leçon a son exercice et sa solution pour chaque environnement (`src/test/lessonSolutions.ts`).
+- [ ] Chaque leçon a son exercice et sa solution pour chaque environnement (`src/app/data/lessonSolutions.ts`).
+- [ ] La consigne et l'indice ne donnent jamais la commande. La consigne dit le résultat, l'indice donne une piste, la théorie montre tout ce qu'il faut avec un autre exemple. Le test `lessonPedagogy` le vérifie ; sa liste `TO_REWRITE` ne peut que baisser.
+- [ ] Un autre chemin juste vers le résultat est accepté : champ `reached` (`src/app/data/exerciseResults.ts`) ou contrôle d'étape sur l'état du terminal.
 - [ ] Exercice en étapes : pas d'impasse. Une étape d'observation passe dès que l'élève observe, une étape d'action passe aussi quand son effet est déjà là, et chaque impasse restante a un `warn`. Essayer les étapes dans le désordre.
 - [ ] Les blocs de théorie se rejouent dans le moteur. Lancer `npm run theory:gaps` : les cliquets `KNOWN_THEORY_GAPS`, `BASH_SHOWN_ON_WINDOWS_MAX` et `KNOWN_DESYNCS` ne peuvent que baisser.
 - [ ] Pas de bash montré à un élève Windows : utiliser `contentByEnv` et `labelByEnv`.

@@ -17,6 +17,18 @@
 
 ---
 
+## 🎯 22 December 2026 — Search, don't copy
+
+*Exercises · Navigation, Files, Reading, Variables · first batch out of four*
+
+**The challenge:** 80 exercises out of 82 wrote the command in their instructions, for at least one system. Copying and pasting it was enough to pass, without learning anything.
+
+**The decision:** the instructions now say the result to reach, never the command. The theory shows everything you need, with another example. The hint gives a lead, and the terminal repeats it after 2 failed tries. After 3 tries, the answer unlocks: nobody stays stuck. Another correct way is accepted too, for example `cd documents` then `cp notes.txt notes-copy.txt`. And if the student has strayed into another folder, the terminal tells them how to get back.
+
+**The impact:** the 25 lessons of these four modules are ready, in French and English, on Linux, macOS and Windows. A test now refuses instructions or a hint that give the command, and a command that the theory has not shown. The other modules follow, batch by batch.
+
+---
+
 ## 🧭 21 December 2026 — Every job says what it asks for
 
 *Career paths · 8 competency frameworks out of 8*

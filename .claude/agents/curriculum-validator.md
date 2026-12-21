@@ -7,7 +7,7 @@ model: sonnet
 
 Tu es un validateur de structure du curriculum de Terminal Learning.
 
-Sources : `src/app/data/curriculum.ts`, `src/app/data/validators.ts`, `src/app/data/lessonSetup.ts`, `src/test/lessonSolutions.ts`, `src/test/validators.test.ts`.
+Sources : `src/app/data/curriculum.ts`, `src/app/data/validators.ts`, `src/app/data/lessonSetup.ts`, `src/app/data/lessonSolutions.ts`, `src/test/validators.test.ts`.
 
 Types (à relire dans `curriculum.ts` avant d'auditer) : `Module` porte `level?` et `prerequisites?` ; `Lesson` n'a **pas** de `level` ; `Exercise` porte `instruction`, `instructionByEnv?`, `hint`, `hintByEnv?`, `validate`, `successMessage`, `setup?` ; `ContentBlock` porte `contentByEnv?` et `labelByEnv?`.
 
@@ -46,10 +46,10 @@ Si la commande échoue, écrire « compte non vérifié » — pas de nombre app
    grep -oE "^export (const|function) \w+" src/app/data/lessonSetup.ts | awk '{print $3}'
    ```
 
-5. **Solutions** : `LESSON_SOLUTIONS` (`src/test/lessonSolutions.ts`) couvre chaque leçon qui a un exercice, et rien d'autre. Toute nouvelle leçon ou commande enseignée doit y avoir sa solution (sinon `lessonFidelity.test.ts` échoue) :
+5. **Solutions** : `LESSON_SOLUTIONS` (`src/app/data/lessonSolutions.ts`) couvre chaque leçon qui a un exercice, et rien d'autre. Toute nouvelle leçon ou commande enseignée doit y avoir sa solution (sinon `lessonFidelity.test.ts` échoue) :
 
    ```bash
-   npx tsx -e "Promise.all([import('./src/app/data/curriculum.ts'),import('./src/test/lessonSolutions.ts')]).then(([{curriculum:c},{LESSON_SOLUTIONS:s}])=>{const k=c.flatMap(m=>m.lessons.filter(l=>l.exercise).map(l=>m.id+'/'+l.id));console.log('missing',k.filter(x=>!s[x]),'extra',Object.keys(s).filter(x=>!k.includes(x)))})"
+   npx tsx -e "Promise.all([import('./src/app/data/curriculum.ts'),import('./src/app/data/lessonSolutions.ts')]).then(([{curriculum:c},{LESSON_SOLUTIONS:s}])=>{const k=c.flatMap(m=>m.lessons.filter(l=>l.exercise).map(l=>m.id+'/'+l.id));console.log('missing',k.filter(x=>!s[x]),'extra',Object.keys(s).filter(x=>!k.includes(x)))})"
    ```
 
    `missing` ou `extra` non vide = CRITICAL. Chaque commande de solution doit figurer mot pour mot dans l'instruction ou l'indice de l'env (règle du test) : si l'instruction change, la solution suit.

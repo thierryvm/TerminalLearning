@@ -19,7 +19,7 @@ import { curriculum, type EnvId } from '../../app/data/curriculum';
 import { LESSONS_EN } from '../../app/i18n/lessons';
 import { TERMINAL_EN, localizeTerminalLine, localizeTerminalOutput } from '../../app/i18n/terminal';
 import { APP_COPY } from '../../app/i18n/app';
-import { LESSON_SOLUTIONS } from '../lessonSolutions';
+import { LESSON_SOLUTIONS } from '../../app/data/lessonSolutions';
 import { auditPairs, frenchLeftovers, type Pair } from './toolkit';
 
 const ENVS: EnvId[] = ['linux', 'macos', 'windows'];

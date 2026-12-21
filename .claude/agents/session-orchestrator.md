@@ -193,7 +193,7 @@ Les agents se cumulent. Ordre pour une PR mixte : gates spécialisés d'abord, `
 | Tout `src/`, `api/`, `supabase/` (code exécutable) | **`feature-dev:code-reviewer`** — obligatoire avant toute PR de code |
 | `src/app/data/curriculum.ts` | `curriculum-validator` (avant), `test-runner` (après), `content-auditor` si contenu pédagogique |
 | `src/app/data/terminalEngine.ts`, `src/app/data/commands/*.ts` | `test-runner`, `terminal-fidelity-auditor` |
-| `src/app/data/lessonSetup.ts`, `src/test/lessonSolutions.ts` | `test-runner`, `terminal-fidelity-auditor` |
+| `src/app/data/lessonSetup.ts`, `src/app/data/lessonSolutions.ts` | `test-runner`, `terminal-fidelity-auditor` |
 | `src/app/data/validators.ts` | `test-runner`, `content-auditor` |
 | Composant UI (`src/app/components/**`) | `ui-auditor` (obligatoire) |
 | Layout, nav, drawer, formulaires, `src/styles/*.css` | `mobile-responsive-auditor` |

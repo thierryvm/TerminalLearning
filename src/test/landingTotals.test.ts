@@ -107,9 +107,9 @@ describe('landingContent — totals drift guard (THI-118)', () => {
 // Get-Service, New-PSDrive…) and 4 no lesson taught: a visitor who typed one got "commande
 // introuvable". Every command shown must run in that environment and be taught.
 describe('landingContent — the commands the hero promises exist', () => {
-  /** What a learner of `env` reads in code blocks and exercises: the commands a lesson teaches. */
+  /** What a learner of `env` reads in code blocks, their titles and exercises: the commands a lesson teaches. */
   const taughtIn = (env: SelectedEnvironment) => curriculum.flatMap((m) => m.lessons.flatMap((l) => [
-    ...l.blocks.filter((b) => b.type === 'code').map((b) => b.contentByEnv?.[env] ?? b.content),
+    ...l.blocks.filter((b) => b.type === 'code').map((b) => `${b.labelByEnv?.[env] ?? b.label ?? ''}\n${b.contentByEnv?.[env] ?? b.content}`),
     ...(l.exercise ? exerciseTexts(l.exercise, env) : []),
   ])).join('\n');
   /** The whole command as a word of its own: `top` does not count inside `stop`, nor `env` inside `environment`. */

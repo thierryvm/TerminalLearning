@@ -12,9 +12,9 @@ export const VARIABLES_EN: ModuleBody = {
             'An environment variable is a key/value pair stored in your shell. Any program can read it. For example, `PATH` holds the list of directories where the shell looks for commands.',
         },
         {
-          content: '$ export GREETING=Hello\n$ echo $GREETING\nHello',
+          content: '$ export VILLE=Namur\n$ echo $VILLE\nNamur',
           contentByEnv: {
-            windows: 'PS> $env:GREETING = "Hello"\nPS> echo $env:GREETING\nHello',
+            windows: 'PS> $env:VILLE = "Namur"\nPS> echo $env:VILLE\nNamur',
           },
           label: 'Create and read a variable',
         },
@@ -28,14 +28,9 @@ export const VARIABLES_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction: 'Create a variable `GREETING` with the value `Hello` using `export GREETING=Hello`.',
-        instructionByEnv: {
-          windows: 'Create a variable with `$env:GREETING = "Hello"` (PowerShell).',
-        },
-        hint: 'Type: export GREETING=Hello',
-        hintByEnv: {
-          windows: 'Type: $env:GREETING = "Hello"',
-        },
+        instruction: 'Create an environment variable named `GREETING`, which contains `Hello`.',
+        hint: 'A keyword makes the variable visible to programs. Then come the name, the equals sign and the value, with no space between them.',
+        hintByEnv: { windows: 'The name of the variable is preceded by `$env:`. The value comes after the equals sign, between quotes.' },
         successMessage: 'Perfect! You have created your first environment variable.',
       },
     },
@@ -72,14 +67,9 @@ export const VARIABLES_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction: 'Display the value of your $PATH with `echo $PATH`.',
-        instructionByEnv: {
-          windows: 'Display your PATH with `echo $env:PATH`.',
-        },
-        hint: 'Type: echo $PATH',
-        hintByEnv: {
-          windows: 'Type: echo $env:PATH',
-        },
+        instruction: 'In which directories does the shell look for your commands? Display the variable that contains the list.',
+        hint: 'The command that displays a text also displays a variable, as long as you put a `$` in front of its name.',
+        hintByEnv: { windows: 'The command that displays a text also displays a variable, as long as you put `$env:` in front of its name.' },
         successMessage: 'Excellent! You can now see the directories where the shell looks for your commands.',
       },
     },
@@ -121,17 +111,13 @@ export const VARIABLES_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction: 'Display the contents of your `~/.bashrc` file with `cat ~/.bashrc`.',
+        instruction: 'Display the contents of the configuration file of bash, your shell.',
         instructionByEnv: {
-          macos: 'Display your zsh configuration with `cat ~/.zshrc`.',
-          windows:
-            'Display your PowerShell configuration with `cat $PROFILE` (or note that $PROFILE may not exist yet).',
+          macos: 'Display the contents of the configuration file of zsh, your shell.',
+          windows: 'Display the contents of your profile, the configuration file of PowerShell.',
         },
-        hint: 'Type: cat ~/.bashrc',
-        hintByEnv: {
-          macos: 'Type: cat ~/.zshrc',
-          windows: 'Type: cat $PROFILE',
-        },
+        hint: 'It is a hidden file in your home directory (`~`). You already know the command that displays a file.',
+        hintByEnv: { windows: 'A variable already contains the path of this file: give it to the command that reads a file.' },
         successMessage: 'Well done! Here is your current shell configuration.',
       },
     },
@@ -193,52 +179,27 @@ export const VARIABLES_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction: 'Put yourself in a penetration tester\'s shoes: read alice\'s history with `cat /home/alice/.bash_history`, spot the password lying around in it, close the file to the other accounts with `sudo chmod 600 /home/alice/.bash_history`, then check its new permissions.',
-        instructionByEnv: {
-          macos: 'Put yourself in a penetration tester\'s shoes: read alice\'s history with `cat /home/alice/.zsh_history`, spot the password lying around in it, close the file to the other accounts with `sudo chmod 600 /home/alice/.zsh_history`, then check its new permissions.',
-          windows: 'Read your own PSReadLine history with `Get-Content AppData\\Roaming\\Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt`, spot the password lying around in it, delete the file with `Remove-Item`, then show the session\'s list with `Get-History`.',
-        },
-        hint: 'Type "cat /home/alice/.bash_history", then "sudo chmod 600 /home/alice/.bash_history", then "ls -l /home/alice/.bash_history"',
-        hintByEnv: {
-          macos: 'Type "cat /home/alice/.zsh_history", then "sudo chmod 600 /home/alice/.zsh_history", then "ls -l /home/alice/.zsh_history"',
-          windows: 'Type "Get-Content AppData\\Roaming\\Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt", then "Remove-Item AppData\\Roaming\\Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt", then "Get-History"',
-        },
+        instruction: 'Put yourself in the shoes of a penetration tester: find the password lying around in alice\'s history, close this file to the other accounts, then check its new permissions.',
+        instructionByEnv: { windows: 'Find the password lying around in your own PSReadLine history, delete this file, then display the list of the session.' },
+        hint: 'Each step says the result to reach. The theory shows the command with another example: adapt it.',
         steps: [
           {
-            instruction: 'Read alice\'s history with `cat /home/alice/.bash_history`. One line contains a password.',
-            instructionByEnv: {
-              macos: 'Read alice\'s history with `cat /home/alice/.zsh_history`. One line contains a password.',
-              windows: 'Read your PSReadLine history with `Get-Content AppData\\Roaming\\Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt`. One line contains a password.',
-            },
-            hint: 'Type: cat /home/alice/.bash_history',
-            hintByEnv: {
-              macos: 'Type: cat /home/alice/.zsh_history',
-              windows: 'Type: Get-Content AppData\\Roaming\\Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt',
-            },
+            instruction: 'Read alice\'s history file, in `/home/alice`. One line contains a password.',
+            instructionByEnv: { windows: 'Read the file where PSReadLine keeps your history: `AppData\\Roaming\\Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt`. One line contains a password.' },
+            hint: 'It has the same name as your own history file, given in the theory. The dot at the start counts.',
+            hintByEnv: { windows: 'The command that reads a file, then this path. The theory also shows a shorter form, with parentheses.' },
           },
           {
-            instruction: 'The file is readable by everyone (`-rw-r--r--`). Close it to the other accounts with `sudo chmod 600 /home/alice/.bash_history`: it must belong to and serve alice only.',
-            instructionByEnv: {
-              macos: 'The file is readable by everyone (`-rw-r--r--`). Close it to the other accounts with `sudo chmod 600 /home/alice/.zsh_history`: it must serve alice only.',
-              windows: 'Delete this file with `Remove-Item AppData\\Roaming\\Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt`. PSReadLine will create a clean one.',
-            },
-            hint: 'Type: sudo chmod 600 /home/alice/.bash_history',
-            hintByEnv: {
-              macos: 'Type: sudo chmod 600 /home/alice/.zsh_history',
-              windows: 'Type: Remove-Item AppData\\Roaming\\Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt',
-            },
+            instruction: 'The file can be read by everyone (`-rw-r--r--`). Close it to the other accounts: only alice must be able to read and write it.',
+            instructionByEnv: { windows: 'Delete this file. PSReadLine will create a clean one.' },
+            hint: 'The mode has three digits: read (4) and write (2) add up for alice, zero for the others. And this file is not yours: you need administrator rights.',
+            hintByEnv: { windows: 'The command that deletes, with the same path. The ↑ arrow brings back the previous command.' },
           },
           {
-            instruction: 'Check the permissions with `ls -l /home/alice/.bash_history`. The mode must be `-rw-------`: only alice reads and writes this file. Then read it again without `sudo`: the shell answers `Permission denied`.',
-            instructionByEnv: {
-              macos: 'Check the permissions with `ls -l /home/alice/.zsh_history`. The mode must be `-rw-------`: only alice reads and writes this file. Then read it again without `sudo`: the shell answers `Permission denied`.',
-              windows: 'The file is gone, but the session keeps its own list until PowerShell closes: show it with `Get-History`.',
-            },
-            hint: 'Type: ls -l /home/alice/.bash_history',
-            hintByEnv: {
-              macos: 'Type: ls -l /home/alice/.zsh_history',
-              windows: 'Type: Get-History',
-            },
+            instruction: 'Check the permissions of the file. The mode must be `-rw-------`: only alice reads and writes this file. Then read it again without `sudo`: the shell answers `Permission denied`.',
+            instructionByEnv: { windows: 'The file is gone, but the session keeps its own list until PowerShell closes: display it.' },
+            hint: 'The long format of a listing shows the permissions. Give it the path of the file.',
+            hintByEnv: { windows: 'A verb (Get) and a noun (History), joined by a hyphen.' },
           },
         ],
         successMessage: 'Well done! You found the secret like an attacker, then put it out of reach like an administrator. In real life, this password also gets changed: it leaked.',
@@ -270,28 +231,17 @@ export const VARIABLES_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction:
-          'In the `projets` directory, there is a `.env` file. Go there with `cd projets`, then display its contents with `cat .env`.',
-        instructionByEnv: {
-          windows: 'In the `projets` directory, display the `.env` file with `Get-Content .env` (or `cat .env`).',
-        },
-        hint: 'First do "cd projets", then "cat .env"',
-        hintByEnv: {
-          windows: 'Do "cd projets" then "Get-Content .env"',
-        },
+        instruction: 'The `projets` directory contains a hidden file, `.env`. Go there, then display it.',
+        hint: 'Two commands you know: one from the Navigation module, one from the Reading Files module.',
         successMessage: 'Perfect! You can see the environment variables of the project. Never commit this file!',
         steps: [
           {
-            instruction: 'Go into the project folder with `cd projets`.',
-            hint: 'Type: cd projets',
+            instruction: 'Go into the `projets` folder.',
+            hint: 'The command from the Navigation module that changes directory, followed by the name of the folder.',
           },
           {
-            instruction: 'Display the hidden file `.env` with `cat .env`.',
-            instructionByEnv: {
-              windows: 'Display the hidden file `.env` with `Get-Content .env` (or `cat .env`).',
-            },
-            hint: 'Type: cat .env',
-            hintByEnv: { windows: 'Type: Get-Content .env' },
+            instruction: 'Display the contents of the hidden file `.env`.',
+            hint: 'The command that displays a whole file. The dot is part of the name.',
           },
         ],
       },
@@ -309,7 +259,7 @@ export const VARIABLES_EN: ModuleBody = {
         },
         {
           content:
-            '# 1. Create the script\n$ echo \'echo "Hello $USER!"\' > mon-script.sh\n$ echo \'date\' >> mon-script.sh\n\n# 2. Make it executable\n$ chmod +x mon-script.sh\n\n# 3. Run it\n$ ./mon-script.sh\nHello user!\nWed Apr  8 17:00:00 UTC 2026',
+            '# 1. Create the script\n$ echo \'echo "Hello $USER!"\' > bonjour.sh\n\n# 2. Make it executable\n$ chmod +x bonjour.sh\n\n# 3. Run it\n$ ./bonjour.sh\nHello user!',
           label: 'Create and run a script',
           contentByEnv: {
             windows:
@@ -326,54 +276,44 @@ export const VARIABLES_EN: ModuleBody = {
         },
         {
           content:
-            'In the `projets` directory, there is already an executable `script.sh`. Try `./script.sh` to run it!',
+            'Before running a script you did not write, read it with `cat`. A script runs everything it contains, with your permissions.',
+          contentByEnv: {
+            windows: 'PowerShell does not run a bash script (`.sh`) itself: you must give the file to `bash`, the one from WSL or Git Bash. Example: `bash bonjour.sh`. And before running a script you did not write, read it with `Get-Content`.',
+          },
         },
       ],
       exercise: {
-        instruction: 'In the `projets` directory, run the existing script with `./script.sh`, then write and run your own, `mon-script.sh`.',
-        instructionByEnv: {
-          windows:
-            'In the `projets` directory, run the script with `bash script.sh`: a bash script needs bash (the one from WSL or from Git Bash), PowerShell does not run it itself. Then write your own PowerShell script, `mon-script.ps1`, and run it.',
-        },
-        hint: 'Do "cd projets", then "./script.sh". For your own: write it with "echo", make it executable with "chmod +x", run it with "./"',
-        hintByEnv: {
-          windows: 'Do "cd projets", then "bash script.sh". For your own: write it with "Set-Content", run it with ".\\"',
-        },
+        instruction: 'In the `projets` directory, run the script that is already there, then write and run your own, `mon-script.sh`.',
+        instructionByEnv: { windows: 'In the `projets` directory, run the bash script that is already there, then write and run your own PowerShell script, `mon-script.ps1`.' },
+        hint: 'Each step says the result to reach. The theory shows the command with another example: adapt it.',
         successMessage: 'Well done! You have just written and run your first script.',
         steps: [
           {
-            instruction: 'Go into the project folder with `cd projets`.',
-            hint: 'Type: cd projets',
+            instruction: 'Go into the `projets` folder.',
+            hint: 'The command from the Navigation module that changes directory, followed by the name of the folder.',
           },
           {
-            instruction: 'Run the script with `./script.sh`.',
-            instructionByEnv: {
-              windows: 'Run the script with `bash script.sh`.',
-            },
-            hint: 'Type: ./script.sh',
-            hintByEnv: { windows: 'Type: bash script.sh' },
+            instruction: 'Run the script `script.sh`. It is already executable.',
+            instructionByEnv: { windows: 'Run `script.sh`. It is a bash script: PowerShell does not run it itself.' },
+            hint: 'The shell does not look in the current directory. Tell it that the script is here, with the dot and the slash.',
+            hintByEnv: { windows: 'The program that can read it first, then the file.' },
           },
           {
-            instruction: 'Your turn to write a script: put the command `date` in a new file with `echo \'date\' > mon-script.sh`.',
-            instructionByEnv: {
-              windows: 'Your turn to write a PowerShell script: put the command `Get-Date` in a new file with `Set-Content mon-script.ps1 \'Get-Date\'`.',
-            },
-            hint: 'Type: echo \'date\' > mon-script.sh',
-            hintByEnv: { windows: 'Type: Set-Content mon-script.ps1 \'Get-Date\'' },
+            instruction: 'Now write a script: create `mon-script.sh`, which contains a single command, `date`.',
+            instructionByEnv: { windows: 'Now write a PowerShell script: create `mon-script.ps1`, which contains a single command, `Get-Date`.' },
+            hint: 'Display the text `date`, but send it into the file instead of the screen.',
+            hintByEnv: { windows: 'A verb (Set) and a noun (Content), joined by a hyphen, then the file, then the text between single quotes.' },
           },
           {
-            instruction: 'A new file is not executable. Give it that right with `chmod +x mon-script.sh`.',
-            instructionByEnv: {
-              windows: 'A new PC refuses scripts. Allow yours with `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.',
-            },
-            hint: 'Type: chmod +x mon-script.sh',
-            hintByEnv: { windows: 'Type: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned' },
+            instruction: 'Your script is not executable yet: give it that permission.',
+            instructionByEnv: { windows: 'A brand new PC refuses scripts. Allow your own, for your account only.' },
+            hint: 'The command that changes permissions, a plus sign, the letter of the execute permission, then the file.',
+            hintByEnv: { windows: 'The theory gives the command: it picks the scope (your account), then a policy that only requires a signature for downloaded scripts.' },
           },
           {
-            instruction: 'Run your script with `./mon-script.sh`.',
-            instructionByEnv: { windows: 'Run your script with `.\\mon-script.ps1`.' },
-            hint: 'Type: ./mon-script.sh',
-            hintByEnv: { windows: 'Type: .\\mon-script.ps1' },
+            instruction: 'Run your script: it must display the date.',
+            hint: 'As for `script.sh`, with the name of yours.',
+            hintByEnv: { windows: 'The dot, the backslash, then the name of the file.' },
           },
         ],
       },
@@ -408,14 +348,9 @@ export const VARIABLES_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction: 'List the scheduled jobs with `crontab -l`.',
-        instructionByEnv: {
-          windows: 'List the Windows scheduled tasks with `Get-ScheduledTask`.',
-        },
-        hint: 'Type: crontab -l',
-        hintByEnv: {
-          windows: 'Type: Get-ScheduledTask',
-        },
+        instruction: 'Display the list of your scheduled tasks.',
+        hint: 'One option per action, a single letter. Take the one that lists, certainly not the one that deletes everything.',
+        hintByEnv: { windows: 'A verb (Get) and a noun (ScheduledTask), joined by a hyphen.' },
         successMessage: 'Perfect! You can now list your scheduled jobs.',
       },
     },

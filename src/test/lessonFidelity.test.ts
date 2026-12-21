@@ -1,8 +1,7 @@
 /**
  * Lesson fidelity — P1 of the check-up (23 September 2026).
  *
- * For every lesson × environment, typing what the lesson tells the learner to
- * type must (1) complete the exercise AND (2) print no error. Before this test,
+ * For every lesson × environment, typing the solution of lessonSolutions.ts must (1) complete the exercise AND (2) print no error. Before this test,
  * 46 of 198 combinations validated while the terminal showed a red error line:
  * the validator only reads the command string, never the engine output
  * (TerminalEmulator → onCommand(command, state)).
@@ -20,8 +19,8 @@
 import { describe, it, expect } from 'vitest';
 import { curriculum, type EnvId, type Exercise } from '../app/data/curriculum';
 import { createInitialState, processCommand, type TerminalState } from '../app/data/terminalEngine';
-import { exerciseSteps, exerciseTexts, progressExercise } from '../app/data/exerciseSteps';
-import { LESSON_SOLUTIONS } from './lessonSolutions';
+import { exerciseSteps, progressExercise } from '../app/data/exerciseSteps';
+import { LESSON_SOLUTIONS } from '../app/data/lessonSolutions';
 
 const ENVS: EnvId[] = ['linux', 'macos', 'windows'];
 
@@ -31,8 +30,6 @@ const ENVS: EnvId[] = ['linux', 'macos', 'windows'];
  * is only acceptable for a gap found by this test, with the fix already planned.
  */
 const KNOWN_DESYNCS = new Set<string>([]);
-
-const norm = (s: string) => s.replace(/\s+/g, ' ').trim();
 
 /** Types the solution in a fresh lesson terminal: the errors it printed and when the exercise was done. */
 function replay(exercise: Exercise, env: EnvId, solution: string[]) {
@@ -58,45 +55,10 @@ const cases = curriculum.flatMap((m) =>
     .flatMap((l) => ENVS.map((env) => ({ key: `${m.id}/${l.id}`, env, exercise: l.exercise! }))),
 );
 
-/** The theory of every lesson before `key`, in curriculum order, as `env` shows it. */
-function theoryBefore(key: string, env: EnvId): string {
-  const texts: string[] = [];
-  for (const m of curriculum) {
-    for (const l of m.lessons) {
-      if (`${m.id}/${l.id}` === key) return texts.join('\n');
-      texts.push(...l.blocks.map((b) => b.contentByEnv?.[env] ?? b.content));
-    }
-  }
-  return texts.join('\n');
-}
-
-const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
 describe('lesson solutions table', () => {
   it('covers every lesson that has an exercise, and nothing else', () => {
     const keys = [...new Set(cases.map((c) => c.key))].sort();
     expect(Object.keys(LESSON_SOLUTIONS).sort()).toEqual(keys);
-  });
-
-  it.each(cases.filter((c) => !c.exercise.mission))('$key [$env] — every solution command is written in the lesson', ({ key, env, exercise }) => {
-    const solution = LESSON_SOLUTIONS[key][env] ?? LESSON_SOLUTIONS[key].all;
-    expect(solution, `no solution for ${key} [${env}]`).toBeDefined();
-    const shown = norm(exerciseTexts(exercise, env).join(' '));
-    for (const cmd of solution!) expect(shown).toContain(norm(cmd));
-  });
-
-  // A mission gives goals, not commands: none of its solution is written in it,
-  // and each program it needs was shown in the theory of an earlier lesson.
-  it.each(cases.filter((c) => c.exercise.mission))('$key [$env] — the mission hides its commands, all taught before', ({ key, env, exercise }) => {
-    const solution = LESSON_SOLUTIONS[key][env] ?? LESSON_SOLUTIONS[key].all ?? [];
-    expect(solution.length).toBeGreaterThan(0);
-    const shown = norm(exerciseTexts(exercise, env).join(' '));
-    const theory = theoryBefore(key, env);
-    for (const cmd of solution) {
-      expect(shown).not.toContain(norm(cmd));
-      const program = cmd.split(/\s+/)[0];
-      expect(theory, `${program} is never shown before ${key} [${env}]`).toMatch(new RegExp(`(?:^|\\$|PS>|\`)\\s*${escapeRegExp(program)}\\b`, 'mi'));
-    }
   });
 
   it.each(cases.filter((c) => c.exercise.steps))('$key [$env] — one solution command per step', ({ key, env, exercise }) => {
