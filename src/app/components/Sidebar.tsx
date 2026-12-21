@@ -81,7 +81,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
   // The modules under the name the reader sees: a locked module lists them.
   const named = useMemo(() => curriculum.map((m) => ({ id: m.id, prerequisites: m.prerequisites, title: moduleTitle(m, locale) })), [locale]);
   const { isLessonCompleted, getModuleProgress, overallProgress, syncStatus, unlockTree } = useProgress();
-  const isModuleDone = (id: string) => unlockTree.find((u) => u.moduleId === id)?.completed ?? false;
+  const isModuleEarned = (id: string) => unlockTree.find((u) => u.moduleId === id)?.earned ?? false;
   const { selectedEnv, setEnvironment } = useEnvironment();
   const { role } = useUserRole();
   const { user } = useAuth();
@@ -297,7 +297,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
             const isExpanded = isModuleExpanded(expandedModules, mod.id, activeModuleId);
             const unlockStatus = unlockTree.find((u) => u.moduleId === mod.id);
             const locked = unlockStatus ? !unlockStatus.unlocked : false;
-            const before = locked ? modulesBefore(mod.id, named, isModuleDone) : [];
+            const before = locked ? modulesBefore(mod.id, named, isModuleEarned) : [];
             const missingCount = before.length;
 
             return (
