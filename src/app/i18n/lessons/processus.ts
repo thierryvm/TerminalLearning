@@ -65,6 +65,8 @@ export const PROCESSUS_EN: ModuleBody = {
             '$ kill -l          # list the signals\n$ kill -15 2048    # SIGTERM: clean stop (this is the default)\n\n# If the process does not respond:\n#   kill -9 2048   SIGKILL, immediate forced stop\n# By name rather than by PID:\n#   killall node   every "node" process\n\n$ kill 2048\nbash: kill: (2048) - No such process\n# The process is already stopped: its PID no longer exists',
           label: 'Available signals (Linux/macOS)',
           contentByEnv: {
+            macos:
+              '$ kill -l          # list the signals\n$ kill -15 2048    # SIGTERM: clean stop (this is the default)\n\n# If the process does not respond:\n#   kill -9 2048   SIGKILL, immediate forced stop\n# By name rather than by PID:\n#   killall node   every "node" process\n\n$ kill 2048\nkill: kill 2048 failed: no such process\n# The process is already stopped: its PID no longer exists',
             windows:
               'PS> Get-Process node | Stop-Process  # PowerShell pipeline\n\n# With the old CMD command:\n#   taskkill /PID 2048 /F       by number, forced\n#   taskkill /IM node.exe /F    by name, forced\n\nPS> Stop-Process -Id 2048\nStop-Process: Cannot find a process with the process identifier 2048.\n# The process is already stopped: its number no longer exists',
           },

@@ -10,4 +10,4 @@ export const output = (lines: OutputLine[]): string => lines.filter((l) => l.typ
 export const typedByHand = (command: string): boolean => /^(echo|printf|write-output|write-host)\b/i.test(command.trim()) && !command.includes('|');
 
 /** The command was refused for lack of rights: the advice is `sudo`. */
-export const refused = ({ lines }: ExerciseCheckContext): boolean => /Permission denied|Operation not permitted/.test(printed(lines));
+export const refused = ({ lines }: ExerciseCheckContext): boolean => /Permission denied|Operation not permitted/i.test(printed(lines));

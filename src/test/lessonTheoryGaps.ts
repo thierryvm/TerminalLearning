@@ -54,7 +54,6 @@ export const KNOWN_THEORY_GAPS = new Set<string>([
   "processus/background b2 [macos] npm run dev &",
   "processus/background b2 [macos] # Vous pouvez continuer à travailler ici",
   "processus/background b2 [macos] jobs",
-  "processus/background b2 [windows] $devServer = Start-Job -ScriptBlock { npm run dev }",
   // redirection/redirection-sortie
   "redirection/redirection-sortie b4 [linux] cat liste-fichiers.txt",
   "redirection/redirection-sortie b4 [macos] cat liste-fichiers.txt",

@@ -23,6 +23,58 @@ const NOT_SIMULATED = 'is not simulated in this practice terminal.';
 /** Messages of the shell itself and of the commands it simulates. */
 const ENGINE: Entry[] = [
   [
+    'Trop de $(…) imbriqués pour ce terminal d\'entraînement.',
+    'Too many nested $(…) for this practice terminal.',
+  ],
+  [
+    'Ce terminal d\'entraînement s\'arrête à {0} éléments pour une liste entre accolades.',
+    'This practice terminal stops at {0} items for a list between braces.',
+  ],
+  [
+    'Les affectations dans $((…)) (i++, x=1…) ne sont pas simulées dans ce terminal d\'entraînement.',
+    'Assignments inside $((…)) (i++, x=1…) are not simulated in this practice terminal.',
+  ],
+  [
+    'Ce calcul dépasse les grands nombres que ce terminal d\'entraînement sait traiter.',
+    'This calculation goes beyond the large numbers this practice terminal can handle.',
+  ],
+  [
+    'L\'écriture ${{0}} n\'est pas simulée dans ce terminal d\'entraînement.',
+    'The form ${{0}} is not simulated in this practice terminal.',
+  ],
+  [
+    'Les propriétés d\'une variable (${0}.…) ne sont pas simulées dans ce terminal d\'entraînement.',
+    'The properties of a variable (${0}.…) are not simulated in this practice terminal.',
+  ],
+  [
+    'Les boucles, les conditions et les fonctions (for, while, if…) ne sont pas simulées dans ce terminal d\'entraînement. Elles fonctionnent dans un vrai terminal.',
+    'Loops, conditions and functions (for, while, if…) are not simulated in this practice terminal. They work in a real terminal.',
+  ],
+  [
+    'Cette écriture de [[ … ]] n\'est pas simulée dans ce terminal d\'entraînement : une comparaison à la fois.',
+    'This form of [[ … ]] is not simulated in this practice terminal: one comparison at a time.',
+  ],
+  [
+    'Ce terminal d\'entraînement ne garde dans une variable PowerShell qu\'un texte ou un nombre (${0} = "texte"), pas le résultat d\'une commande.',
+    'This practice terminal only keeps a text or a number in a PowerShell variable (${0} = "text"), not the result of a command.',
+  ],
+  [
+    '(Un vrai tail -f reste ouvert et affiche les nouvelles lignes au fur et à mesure ; Ctrl+C pour le quitter. Ici, il rend la main tout de suite.)',
+    '(A real tail -f stays open and prints the new lines as they come; Ctrl+C to quit it. Here, it gives the prompt back straight away.)',
+  ],
+  [
+    '(Un vrai rm -i demande « rm: remove regular file \'x\'? » avant chaque suppression. Ce terminal d\'entraînement ne pose pas la question : il supprime.)',
+    '(A real rm -i asks "rm: remove regular file \'x\'?" before each deletion. This practice terminal does not ask: it deletes.)',
+  ],
+  [
+    'Ce terminal d\'entraînement s\'arrête à {0} mots pour une commande.',
+    'This practice terminal stops at {0} words for a command.',
+  ],
+  [
+    'Ce terminal d\'entraînement s\'arrête à {0} fichiers et dossiers : rien n\'a été changé.',
+    'This practice terminal stops at {0} files and folders: nothing was changed.',
+  ],
+  [
     'Get-FileHash: indiquez un fichier, par exemple Get-FileHash rapport.txt',
     'Get-FileHash: give a file, for example Get-FileHash report.txt',
   ],
