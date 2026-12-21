@@ -4,11 +4,14 @@
  * weakness, then fixes it. Text in French here, English in
  * i18n/lessons/securite-offensive.ts (same blocks, same order).
  */
-import type { EnvId, ExerciseCheckContext, Module } from '../curriculum';
-import type { FSNode, OutputLine, TerminalState } from '../commands/types';
+import type { EnvId, Module } from '../curriculum';
+import type { FSNode, TerminalState } from '../commands/types';
 import { nodeAt } from '../commands/gitTree';
-import { homeFileContent, printed, printedError, systemFile } from '../exerciseSteps';
+import { homeFileContent, printedError, systemFile } from '../exerciseSteps';
 import { forgottenSecrets, reconTarget, SITE_DIR } from '../lessonSetup';
+import { elevationPrivileges } from './elevationPrivileges';
+import { encoderHacherChiffrer } from './encoderHacherChiffrer';
+import { output, refused } from './offensiveChecks';
 
 // ── methode-pentest: the test journal ──────────────────────────────────────
 
@@ -55,16 +58,10 @@ function siteBroken(state: TerminalState, env: EnvId): string | undefined {
   return undefined;
 }
 
-/** What the command printed as its output: error and info lines left out (a failed `cat x` repeats its argument). */
-const output = (lines: OutputLine[]): string => lines.filter((l) => l.type === 'output').map((l) => l.text).join('\n');
-
-/** The command was refused for lack of rights: the advice is `sudo`. */
-const refused = ({ lines }: ExerciseCheckContext): boolean => /Permission denied|Operation not permitted/.test(printed(lines));
-
 export const securiteOffensive: Module = {
   id: 'securite-offensive',
   title: 'Sécurité offensive',
-  description: 'Attaquer pour mieux défendre : la méthode, la reconnaissance et la chasse aux secrets, sur des machines fictives',
+  description: 'Attaquer pour mieux défendre : la méthode, la reconnaissance, les secrets et l\'élévation de privilèges, sur des machines fictives',
   iconName: 'Crosshair',
   color: '#f43f5e',
   level: 5,
@@ -436,5 +433,7 @@ export const securiteOffensive: Module = {
         successMessage: 'Bravo ! Vous avez trouvé le secret comme un attaquant, puis refermé la porte comme un administrateur. Dans votre rapport, ajoutez la mesure qui compte le plus : changer ce mot de passe, puisqu\'il a fuité.',
       },
     },
+    encoderHacherChiffrer,
+    elevationPrivileges,
   ],
 };

@@ -22,6 +22,22 @@ const NOT_SIMULATED = 'is not simulated in this practice terminal.';
 
 /** Messages of the shell itself and of the commands it simulates. */
 const ENGINE: Entry[] = [
+  [
+    'Get-FileHash: indiquez un fichier, par exemple Get-FileHash rapport.txt',
+    'Get-FileHash: give a file, for example Get-FileHash report.txt',
+  ],
+  [
+    'Get-FileHash -Algorithm {0} n\'est pas simulé ici : seul SHA256 l\'est.',
+    'Get-FileHash -Algorithm {0} is not simulated here: only SHA256 is.',
+  ],
+  [
+    'Ce terminal d\'entraînement ne calcule que SHA-256 : tapez shasum -a 256 fichier.',
+    'This practice terminal only computes SHA-256: type shasum -a 256 file.',
+  ],
+  [
+    'Ce terminal d\'entraînement ne simule que les droits du groupe Users : icacls fichier /remove:g Users.',
+    'This practice terminal only simulates the rights of the Users group: icacls file /remove:g Users.',
+  ],
   ['(simulateur : la réponse est « n », rien n\'est écrasé)', '(simulator: the answer is "n", nothing is overwritten)'],
   ['root@{0}:~# (session root simulée — tapez "exit" pour revenir)', 'root@{0}:~# (simulated root session — type "exit" to come back)'],
   ['E: Aucun paquet indiqué — par exemple : sudo apt install tree', 'E: No package given — for example: sudo apt install tree'],
@@ -662,6 +678,102 @@ const EXERCISE: Entry[] = [
  * its English name comes from APP_COPY.en.lesson.reset ("Reset").
  */
 const STEP_FEEDBACK: Entry[] = [
+  [
+    'La tâche planifiée a disparu, et la sauvegarde du client avec elle. Cliquez sur « Réinitialiser » pour retrouver la machine de départ.',
+    'The scheduled task is gone, and the backup of the client with it. Click "Reset" to get the starting machine back.',
+  ],
+  [
+    'Un script n\'a pas besoin du bit SUID : c\'est un risque de plus. Le mode `0755` le retire.',
+    'A script does not need the SUID bit: it is one more risk. Mode `0755` removes it.',
+  ],
+  [
+    'Le fichier `{0}` a disparu du dossier `audit`, ou son contenu a été remplacé. Cliquez sur « Réinitialiser » pour retrouver le dossier de départ.',
+    'The file `{0}` is gone from the `audit` folder, or its content was replaced. Click "Reset" to get the starting folder back.',
+  ],
+  [
+    'Recopiez la valeur exactement, avec ses deux signes `=` à la fin et ses majuscules : `U29sZWlsMjAyNg==`.',
+    'Copy the value exactly, with its two `=` signs at the end and its capital letters: `U29sZWlsMjAyNg==`.',
+  ],
+  [
+    'Sans `-d`, `base64` encode une deuxième fois : ajoutez `-d` pour décoder.',
+    'Without `-d`, `base64` encodes a second time: add `-d` to decode.',
+  ],
+  [
+    'Ces nombres sont les octets du texte. Entourez la commande de `[Text.Encoding]::UTF8.GetString(…)` pour les lire.',
+    'These numbers are the bytes of the text. Put `[Text.Encoding]::UTF8.GetString(…)` around the command to read them.',
+  ],
+  [
+    'C\'est l\'empreinte de l\'empreinte : mesurez `{0}`, sans `.sha256` à la fin.',
+    'That is the fingerprint of the fingerprint: measure `{0}`, without `.sha256` at the end.',
+  ],
+  [
+    'Tout le dossier `audit` a disparu, avec les preuves. Cliquez sur « Réinitialiser » pour retrouver le dossier de départ.',
+    'The whole `audit` folder is gone, and the evidence with it. Click "Reset" to get the starting folder back.',
+  ],
+  [
+    'L\'agent modifié est toujours dans le dossier, sous ce nom ou un autre. Le chemin de départ : `{0}`.',
+    'The changed agent is still in the folder, under this name or another. The starting path: `{0}`.',
+  ],
+  [
+    'Le script de sauvegarde a disparu : le client n\'a plus de sauvegarde. Cliquez sur « Réinitialiser » pour retrouver la machine de départ.',
+    'The backup script is gone: the client has no backup any more. Click "Reset" to get the starting machine back.',
+  ],
+  [
+    'Vous avez modifié le script, et le système va l\'exécuter avec tous les droits : chez un vrai client, c\'est un incident. Un testeur prouve la faille sans y toucher. Cliquez sur « Réinitialiser », puis recommencez.',
+    'You changed the script, and the system will run it with full rights: at a real client, that is an incident. A tester proves the weakness without touching it. Click "Reset", then start again.',
+  ],
+  [
+    'Le script appartient maintenant à `{0}`, qui peut donc le modifier. Rendez-le à `root` avec `sudo chown root /usr/local/bin/backup.sh`.',
+    'The script now belongs to `{0}`, who can therefore change it. Give it back to `root` with `sudo chown root /usr/local/bin/backup.sh`.',
+  ],
+  [
+    '`crontab -l` montre les tâches d\'un seul compte. Celles du système sont dans `/etc/crontab` : lisez ce fichier.',
+    '`crontab -l` shows the tasks of one account only. Those of the system are in `/etc/crontab`: read that file.',
+  ],
+  [
+    '`crontab -l` montre les tâches d\'un seul compte. Celles du système sont dans `/Library/LaunchDaemons` : lisez ce dossier.',
+    '`crontab -l` shows the tasks of one account only. Those of the system are in `/Library/LaunchDaemons`: read that folder.',
+  ],
+  [
+    'Le contenu du script est banal. Ce qui compte ici, ce sont ses droits : qui peut le modifier ?',
+    'The content of the script is harmless. What matters here is its rights: who can change it?',
+  ],
+  [
+    'Refusé : le script appartient à `root`. Relancez la commande avec `sudo` devant.',
+    'Refused: the script belongs to `root`. Run the command again with `sudo` in front.',
+  ],
+  [
+    'La commande a échoué : vérifiez le mode (`755`) et le chemin `/usr/local/bin/backup.sh`.',
+    'The command failed: check the mode (`755`) and the path `/usr/local/bin/backup.sh`.',
+  ],
+  [
+    'D\'autres comptes que `root` peuvent encore écrire dans le script : le mode `755` leur laisse la lecture et l\'exécution, pas l\'écriture.',
+    'Accounts other than `root` can still write in the script: mode `755` leaves them reading and running it, not writing.',
+  ],
+  [
+    '`root` ne peut plus lancer le script : la sauvegarde s\'arrêterait. Le mode `755` le garde exécutable.',
+    '`root` can no longer run the script: the backup would stop. Mode `755` keeps it executable.',
+  ],
+  [
+    'Le droit de modifier est revenu : retirez-le de nouveau avec `icacls C:\\ProgramData\\Backup\\backup.ps1 /remove:g Users`.',
+    'The right to modify came back: take it away again with `icacls C:\\ProgramData\\Backup\\backup.ps1 /remove:g Users`.',
+  ],
+  [
+    'Les droits du script ont encore changé : remettez-les avec `sudo chmod 755 /usr/local/bin/backup.sh`.',
+    'The rights of the script changed again: set them back with `sudo chmod 755 /usr/local/bin/backup.sh`.',
+  ],
+  [
+    'Les fichiers à examiner sont dans le dossier audit.',
+    'The files to examine are in the audit folder.',
+  ],
+  [
+    'Une sauvegarde automatique tourne sur cette machine : à auditer.',
+    'An automatic backup runs on this machine: to be audited.',
+  ],
+  [
+    'Une sauvegarde automatique tourne sur ce poste : à auditer. PowerShell est ouvert en administrateur.',
+    'An automatic backup runs on this computer: to be audited. PowerShell is open as administrator.',
+  ],
   [
     'Le script doit être dans le dossier `projets` : revenez-y avec `cd ~/projets`.',
     'The script must be in the `projets` folder: go back there with `cd ~/projets`.',

@@ -152,6 +152,8 @@ export const CURRICULUM_EN: Record<string, ModuleText> = {
       'methode-pentest': { title: 'The method — A penetration test, from mandate to report' },
       reconnaissance: { title: 'Reconnaissance — Who am I, where am I?' },
       'chasse-aux-secrets': { title: 'The hunt for secrets — Forgotten passwords' },
+      'encoder-hacher-chiffrer': { title: 'Encode, hash, encrypt — Three words, three jobs' },
+      'elevation-privileges': { title: 'Privilege escalation — From an ordinary account to administrator' },
     },
   },
 };
