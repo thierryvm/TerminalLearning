@@ -204,7 +204,7 @@ export const lecture: CategoryEn = {
       summary: 'Compute the SHA-256 fingerprint of a file',
       errors: [
         'Mixing up fingerprint and encryption: a fingerprint cannot be "decrypted", it checks that a file has not changed.',
-        'macOS: shasum -a 256 file.txt; Windows: Get-FileHash file.txt. Only the Linux form is simulated here.',
+        'macOS: shasum -a 256 file.txt; Windows: Get-FileHash file.txt. All three forms are simulated here.',
       ],
       examples: [
         'Shows the fingerprint of the file, then its name. Changing a single character gives a completely different fingerprint.',

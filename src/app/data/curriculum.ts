@@ -1386,7 +1386,7 @@ export const curriculum: Module[] = [
             content: '$ chmod +x script.sh   # ajouter exécution à tous\n$ chmod u+x script.sh  # ajouter exécution au propriétaire\n$ chmod o-r fichier.txt # retirer lecture aux autres\n$ chmod 644 fichier.txt # rw-r--r--',
             label: 'Notation symbolique (Linux/macOS)',
             contentByEnv: {
-              windows: 'PS> icacls documents\\notes.txt /grant user:(R)\n# Accorder lecture à un utilisateur\nPS> icacls documents\\notes.txt /deny Invitds:(W)\n# Refuser l\'écriture aux invités\nPS> icacls documents\\notes.txt /reset\n# Réinitialiser aux permissions héritées',
+              windows: 'PS> icacls documents\\notes.txt /grant "user:(R)"\n# Accorder lecture à un utilisateur\nPS> icacls documents\\notes.txt /deny "Guests:(W)"\n# Refuser l\'écriture aux invités\nPS> icacls documents\\notes.txt /reset\n# Réinitialiser aux permissions héritées',
             },
             labelByEnv: {
               windows: 'icacls — modifier les droits d\'accès',
@@ -1455,7 +1455,7 @@ export const curriculum: Module[] = [
             content: '$ sudo chown -R user:user /home/user/projets\n# -R : récursif sur tout un dossier',
             label: 'chown récursif',
             contentByEnv: {
-              windows: 'PS> takeown /f C:\\projets /r /d y\n# /r : récursif, /d y : répondre oui\nPS> icacls C:\\projets /grant user:(OI)(CI)F /t\n# (OI)(CI) : hériter, F : Full Control, /t : récursif',
+              windows: 'PS> takeown /f C:\\Users\\user\\projets /r /d y\n# /r : récursif, /d y : répondre oui\nPS> icacls C:\\Users\\user\\projets /grant "user:(OI)(CI)F" /t\n# (OI)(CI) : hériter, F : Full Control, /t : récursif',
             },
             labelByEnv: {
               windows: 'Prise de possession récursive',
@@ -1653,7 +1653,7 @@ export const curriculum: Module[] = [
             content: '$ ls -ld /tmp\ndrwxrwxrwt 2 root root   4096 Mar 30 10:00 /tmp\n$ touch outil\n$ chmod 4755 outil\n$ ls -l outil\n-rwsr-xr-x 1 user user      0 Mar 30 10:00 outil\n$ chmod u-s outil\n$ ls -l outil\n-rwxr-xr-x 1 user user      0 Mar 30 10:00 outil',
             label: 'Poser et retirer un bit spécial',
             contentByEnv: {
-              windows: '# Windows n\'a pas de bits spéciaux : rien à poser ni à retirer.\n# Pour corriger un service vulnérable, un administrateur retire le droit accordé\n# en trop, puis rend aux utilisateurs la lecture et l\'exécution seulement :\n#   icacls outil.exe /remove:g Users     (retire le droit accordé)\n#   icacls outil.exe /grant Users:(RX)   (lecture et exécution)',
+              windows: '# Windows n\'a pas de bits spéciaux : rien à poser ni à retirer.\n# Pour corriger un service vulnérable, un administrateur retire le droit accordé\n# en trop, puis rend aux utilisateurs la lecture et l\'exécution seulement :\n#   icacls outil.exe /remove:g Users     (retire le droit accordé)\n#   icacls outil.exe /grant "Users:(RX)" (lecture et exécution)',
             },
             labelByEnv: {
               windows: 'Corriger les droits d\'un programme (Windows)',

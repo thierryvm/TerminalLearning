@@ -317,7 +317,7 @@ const baseCatalogue: BaseCategory[] = [
         summary: 'Calculer l’empreinte SHA-256 d’un fichier',
         commonErrors: [
           'Confondre empreinte et chiffrement : une empreinte ne se « déchiffre » pas, elle sert à vérifier qu’un fichier n’a pas changé.',
-          'macOS : shasum -a 256 fichier.txt ; Windows : Get-FileHash fichier.txt. Seule la forme Linux est simulée ici.',
+          'macOS : shasum -a 256 fichier.txt ; Windows : Get-FileHash fichier.txt. Les trois formes sont simulées ici.',
         ],
       },
     ],

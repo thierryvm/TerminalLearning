@@ -5,6 +5,18 @@
 
 ---
 
+## 🗝️ 21 décembre 2026 — Chiffrer n'est pas encoder, et la route vers root
+
+*Sécurité offensive · 79 leçons · parcours Hacking éthique*
+
+**Le défi :** un mot de passe « chiffré » en base64 se lit en une commande, et une sauvegarde lancée par `root` peut donner toute la machine si son script est ouvert à tous. Ces deux erreurs courantes n'avaient pas de leçon. Sous Windows, le simulateur ne savait ni calculer une empreinte, ni décoder du base64, et `icacls` affichait toujours les mêmes droits.
+
+**La décision :** deux leçons de plus. « Encoder, hacher, chiffrer » fait décoder un secret, puis repérer un programme modifié en comparant deux empreintes SHA-256. « L'élévation de privilèges » fait lire `/etc/crontab`, trouver le script que tout le monde peut modifier, prouver la faille sans y toucher, puis la fermer. Le moteur apprend `shasum -a 256`, `Get-FileHash`, les expressions `[Convert]` de PowerShell, et `icacls /remove:g Users` retire vraiment le droit. Deux leçons plus anciennes montraient `icacls` sans guillemets, ce que PowerShell refuse : elles sont corrigées.
+
+**L'impact :** le module passe à 5 leçons, le curriculum à 79, en français et en anglais, sur Linux, macOS et Windows. 24 nouveaux tests ; 4 695 tests verts.
+
+---
+
 ## 🎯 21 décembre 2026 — Sécurité offensive : attaquer pour mieux défendre
 
 *Nouveau module · 12 modules · 77 leçons · parcours Hacking éthique*

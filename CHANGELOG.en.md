@@ -5,6 +5,18 @@
 
 ---
 
+## 🗝️ 21 December 2026 — Encrypting is not encoding, and the road to root
+
+*Offensive security · 79 lessons · Ethical hacking path*
+
+**The challenge:** a password “encrypted” in base64 can be read with one command, and a backup run by `root` can give the whole machine away if its script is open to everyone. These two common mistakes had no lesson. On Windows, the simulator could neither compute a fingerprint nor decode base64, and `icacls` always showed the same rights.
+
+**The decision:** two more lessons. “Encode, hash, encrypt” has you decode a secret, then spot a changed program by comparing two SHA-256 fingerprints. “Privilege escalation” has you read `/etc/crontab`, find the script everyone can change, prove the weakness without touching it, then close it. The engine learns `shasum -a 256`, `Get-FileHash`, the `[Convert]` expressions of PowerShell, and `icacls /remove:g Users` really takes the right away. Two older lessons showed `icacls` without quotes, which PowerShell refuses: they are fixed.
+
+**The impact:** the module grows to 5 lessons, the curriculum to 79, in French and English, on Linux, macOS and Windows. 24 new tests; 4,695 tests green.
+
+---
+
 ## 🎯 21 December 2026 — Offensive security: attack to defend better
 
 *New module · 12 modules · 77 lessons · Ethical hacking path*

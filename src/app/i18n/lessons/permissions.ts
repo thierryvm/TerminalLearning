@@ -76,7 +76,7 @@ export const PERMISSIONS_EN: ModuleBody = {
           label: 'Symbolic notation (Linux/macOS)',
           contentByEnv: {
             windows:
-              'PS> icacls documents\\notes.txt /grant user:(R)\n# Grant read to a user\nPS> icacls documents\\notes.txt /deny Invitds:(W)\n# Deny write to guests\nPS> icacls documents\\notes.txt /reset\n# Reset to the inherited permissions',
+              'PS> icacls documents\\notes.txt /grant "user:(R)"\n# Grant read to a user\nPS> icacls documents\\notes.txt /deny "Guests:(W)"\n# Deny write to guests\nPS> icacls documents\\notes.txt /reset\n# Reset to the inherited permissions',
           },
           labelByEnv: {
             windows: 'icacls — change the access rights',
@@ -139,7 +139,7 @@ export const PERMISSIONS_EN: ModuleBody = {
           label: 'Recursive chown',
           contentByEnv: {
             windows:
-              'PS> takeown /f C:\\projets /r /d y\n# /r: recursive, /d y: answer yes\nPS> icacls C:\\projets /grant user:(OI)(CI)F /t\n# (OI)(CI): inherit, F: Full Control, /t: recursive',
+              'PS> takeown /f C:\\Users\\user\\projets /r /d y\n# /r: recursive, /d y: answer yes\nPS> icacls C:\\Users\\user\\projets /grant "user:(OI)(CI)F" /t\n# (OI)(CI): inherit, F: Full Control, /t: recursive',
           },
           labelByEnv: {
             windows: 'Taking ownership recursively',
@@ -309,7 +309,7 @@ export const PERMISSIONS_EN: ModuleBody = {
           label: 'Setting and removing a special bit',
           contentByEnv: {
             windows:
-              '# Windows has no special bits: nothing to set or remove.\n# To fix a vulnerable service, an administrator removes the extra right,\n# then gives users back read and execute only:\n#   icacls outil.exe /remove:g Users     (removes the granted right)\n#   icacls outil.exe /grant Users:(RX)   (read and execute)',
+              '# Windows has no special bits: nothing to set or remove.\n# To fix a vulnerable service, an administrator removes the extra right,\n# then gives users back read and execute only:\n#   icacls outil.exe /remove:g Users     (removes the granted right)\n#   icacls outil.exe /grant "Users:(RX)" (read and execute)',
           },
           labelByEnv: {
             windows: 'Fixing the rights of a program (Windows)',

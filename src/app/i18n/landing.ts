@@ -382,8 +382,8 @@ export const LANDING_CONTENT_EN = {
     {
       group: 'Ethical hacking: attack to defend better',
       items: [
-        'Offensive security module: the method, reconnaissance and the hunt for secrets are live',
-        'Encoding and encryption, privilege escalation, the web on the command line, hardening, the report',
+        'Offensive security module: method, reconnaissance, secrets, encryption and privilege escalation are live',
+        'The rest of the module: the web on the command line, hardening a machine, writing the report',
         'Hint-free tests, then a certificate',
       ],
     },
@@ -447,7 +447,7 @@ export const LANDING_CONTENT_EN = {
     reseau: { title: 'Network & SSH', description: 'Test connectivity, make HTTP requests and connect to remote servers' },
     git: { title: 'Git Fundamentals', description: "Master version control with Git — every professional developer's essential tool" },
     'github-collaboration': { title: 'GitHub & Collaboration', description: 'Sync with remote repositories, open pull requests and collaborate like a team at work' },
-    'securite-offensive': { title: 'Offensive security', description: 'Attack to defend better: the method, reconnaissance and the hunt for secrets, on made-up machines' },
+    'securite-offensive': { title: 'Offensive security', description: 'Attack to defend better: the method, reconnaissance, secrets and privilege escalation, on made-up machines' },
     'ia-dev': { title: 'AI as a dev tool', description: 'Use AI to amplify your skills — from prompt to deployment' },
   } as Record<string, Text>,
   envLevels: {

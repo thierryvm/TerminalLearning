@@ -9,13 +9,15 @@ import type { NetworkIO, SaveDownload } from './commands/network';
 import { fingerprintLine, keygenOptions, keygenType, sshKeygen } from './commands/sshKeygen';
 import { handleAiHelp } from './commands/ai';
 import { cmdEnv, handleEnv } from './commands/env';
-import { handleWindows } from './commands/windows';
+import { nodeAt } from './commands/gitTree';
+import { fileAccess, handleWindows } from './commands/windows';
 import { GET_CHILD_ITEM, parsePsArgs, psNotSimulated } from './commands/psParams';
 import type { PsCmdlet } from './commands/psParams';
 import { GET_UNIQUE, GROUP_OBJECT, SORT_OBJECT, helpNote, psGetUnique, psGroupLines, psSortLines, runCut, runDiff, runSort, runUniq, runWc } from './commands/textTools';
 import { compareLines, compareTable, psWhereObject } from './commands/psFilters';
 import type { ReadText } from './commands/textTools';
-import { runBase64, runSha256sum } from './commands/encoding';
+import { runGetFileHashValue, runPsBase64 } from './commands/psCrypto';
+import { runBase64, runSha256sum, runShasum } from './commands/encoding';
 import { runFind, runXargs } from './commands/find';
 import { runHistory } from './commands/history';
 import { runId } from './commands/identity';
@@ -117,16 +119,7 @@ export function createInitialState(): TerminalState {
 
 // ─── Filesystem Helpers ───────────────────────────────────────────────────────
 
-function getNode(root: DirectoryNode, path: string[]): FSNode | null {
-  let current: FSNode = root;
-  for (const seg of path) {
-    if (current.type !== 'directory') return null;
-    const child: FSNode | undefined = current.children[seg];
-    if (!child) return null;
-    current = child;
-  }
-  return current;
-}
+const getNode = nodeAt;
 
 
 /** True while a command runs in the Windows environment (see processCommand). */
@@ -219,7 +212,7 @@ export function getPrompt(state: TerminalState, env: TerminalEnv = 'linux'): str
 const COMPLETION_COMMANDS = [
   'pwd', 'ls', 'cd', 'mkdir', 'touch', 'cat', 'echo', 'rm', 'cp', 'mv',
   'grep', 'head', 'tail', 'wc', 'chmod', 'whoami', 'id', 'hostname', 'date',
-  'uname', 'history', 'ps', 'kill', 'clear', 'help', 'man', 'exit', 'base64', 'sha256sum',
+  'uname', 'history', 'ps', 'kill', 'clear', 'help', 'man', 'exit', 'base64', 'sha256sum', 'shasum',
   'about', 'hall-of-fame',
   'export', 'env', 'printenv', 'source', 'crontab',
   'chown', 'chgrp', 'sudo', 'top', 'htop', 'jobs', 'fg', 'bg', 'tee',
@@ -1857,9 +1850,9 @@ function readerFor(state: TerminalState, env: TerminalEnv): ReadText {
   };
 }
 
-function runTextTool(state: TerminalState, cmd: 'sort' | 'uniq' | 'cut' | 'wc' | 'base64' | 'sha256sum', args: string[], stdin: string | undefined, env: TerminalEnv): CommandOutput {
+function runTextTool(state: TerminalState, cmd: 'sort' | 'uniq' | 'cut' | 'wc' | 'base64' | 'sha256sum' | 'shasum', args: string[], stdin: string | undefined, env: TerminalEnv): CommandOutput {
   const read = readerFor(state, env);
-  const result = ({ sort: runSort, uniq: runUniq, cut: runCut, wc: runWc, base64: runBase64, sha256sum: runSha256sum })[cmd](args, stdin, read);
+  const result = ({ sort: runSort, uniq: runUniq, cut: runCut, wc: runWc, base64: runBase64, sha256sum: runSha256sum, shasum: runShasum })[cmd](args, stdin, read);
   if (!result.writeTo) return { lines: result.lines, newState: state, status: result.status };
   const typed = result.writeTo.path;
   const path = resolvePath(state, typed);
@@ -2170,6 +2163,7 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
 
     case 'base64':
     case 'sha256sum':
+    case 'shasum':
       // GNU coreutils; PowerShell has neither (it uses [Convert] and Get-FileHash).
       if (env !== 'windows') return runTextTool(state, cmd, args, stdin, env);
       return runSimple(state, text, env);
@@ -3091,6 +3085,9 @@ function runSimple(state: TerminalState, trimmed: string, env: TerminalEnv): Com
         newState,
       };
     }
+    // `[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("…"))` and its reverse.
+    const base64 = runPsBase64(trimmed);
+    if (base64) return { lines: base64, newState, status: base64.some((l) => l.type === 'error') ? 1 : 0 };
   }
 
   if (env === 'windows') {
@@ -3145,8 +3142,15 @@ function runSimple(state: TerminalState, trimmed: string, env: TerminalEnv): Com
           : null;
       }, { powershell: true });
     },
+    resolve: resolvePath,
     winPath: (s, p) => displayPathForEnv(resolvePath(s, p), 'windows'),
   };
+
+  if (env === 'windows') {
+    // `(Get-FileHash fichier).Hash`: the fingerprint alone, or compared.
+    const lines = runGetFileHashValue(trimmed, (text) => parseArgs(text, expansionVars(newState, env)), fileAccess(newState, winDeps));
+    if (lines) return { lines, newState, status: lines.some((l) => l.type === 'error') ? 1 : 0 };
+  }
 
   // Under PowerShell these names are aliases of cmdlets: same parameters, same messages.
   if (env === 'windows') {
@@ -3158,7 +3162,7 @@ function runSimple(state: TerminalState, trimmed: string, env: TerminalEnv): Com
   }
 
   if ((cmd === 'sort' || cmd === 'uniq' || cmd === 'cut') && env !== 'windows') return runTextTool(newState, cmd, args, undefined, env);
-  if ((cmd === 'base64' || cmd === 'sha256sum') && env !== 'windows') return runTextTool(newState, cmd, args, undefined, env);
+  if ((cmd === 'base64' || cmd === 'sha256sum' || cmd === 'shasum') && env !== 'windows') return runTextTool(newState, cmd, args, undefined, env);
   if (cmd === 'diff' && env !== 'windows') return runDiffTool(newState, args, undefined, env);
   if ((cmd === 'find' || cmd === 'xargs') && env !== 'windows') {
     const runner = commandRunner(newState, env);
@@ -3261,18 +3265,6 @@ function runSimple(state: TerminalState, trimmed: string, env: TerminalEnv): Com
     case 'tee':
     case 'tee-object':
       return { lines: cmdTee(args), newState };
-
-    case 'get-acl':
-    case 'icacls': {
-      if (args.length === 0) return { lines: [{ text: `Usage: ${cmd} fichier`, type: 'error' }], newState };
-      const target = args[0];
-      return { lines: [
-        { text: `${target}  NT AUTHORITY\\SYSTEM:(I)(F)`, type: 'output' },
-        { text: `      BUILTIN\\Administrators:(I)(F)`, type: 'output' },
-        { text: `      ${newState.user}:(I)(M)`, type: 'output' },
-        { text: `      BUILTIN\\Users:(I)(RX)`, type: 'output' },
-      ], newState };
-    }
 
     case 'takeown': {
       const fileArg = args.find((a) => !a.startsWith('/'));

@@ -2,7 +2,7 @@
 import type { ModuleBody } from './types';
 
 export const SECURITE_OFFENSIVE_EN: ModuleBody = {
-  description: 'Attack to defend better: the method, reconnaissance and the hunt for secrets, on made-up machines',
+  description: 'Attack to defend better: the method, reconnaissance, secrets and privilege escalation, on made-up machines',
   lessons: {
     'methode-pentest': {
       description: 'The legal frame, the stages of a test and the log that proves every move',
@@ -269,6 +269,222 @@ export const SECURITE_OFFENSIVE_EN: ModuleBody = {
             instructionByEnv: { windows: 'Check what is left in the site with `Get-ChildItem -Force site`: the copy must no longer be there.' },
             hint: 'Type: sudo chmod 640 /var/www/site/config.php',
             hintByEnv: { windows: 'Type: Get-ChildItem -Force site' },
+          },
+        ],
+      },
+    },
+    'encoder-hacher-chiffrer': {
+      description: 'Read a secret “hidden” in base64, spot a changed program thanks to its fingerprint, and know what really protects',
+      blocks: [
+        {
+          content:
+            'Three operations turn a text into gibberish, and people often mix them up.\n• **Encoding** changes the writing, not the secret. Anyone can go back, without a key. Example: base64.\n• **Hashing** computes a fingerprint of a fixed size. Nobody can go back. Example: SHA-256.\n• **Encrypting** protects with a key. Only the person who has the key can read it again. Example: AES.\nA tester looks for the places where one was taken for another.',
+        },
+        {
+          content: '$ echo U29sZWlsMjAyNg== | base64 -d\nSoleil2026',
+          contentByEnv: {
+            windows: 'PS> [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("U29sZWlsMjAyNg=="))\nSoleil2026',
+          },
+          label: 'Decoding base64',
+        },
+        {
+          content:
+            '**Encoding.** Base64 carries data inside text: a picture in an email, for example. You recognise it at a glance: letters, digits, `+` and `/`, and often one or two `=` at the end. `base64 -d` reads it back in a second (`-d` for “decode”). So a password in base64 is a password in clear text.',
+          contentByEnv: {
+            windows:
+              '**Encoding.** Base64 carries data inside text: a picture in an email, for example. You recognise it at a glance: letters, digits, `+` and `/`, and often one or two `=` at the end. PowerShell has no `base64` command: `[Convert]` reads the bytes back, then `[Text.Encoding]::UTF8` turns them into text again. So a password in base64 is a password in clear text.',
+          },
+        },
+        {
+          content: '$ echo bonjour | sha256sum\n9cec0af545144159bac85c7b908d5e0b9b0ef961497401c5ad8da26f065ad926  -\n$ echo Bonjour | sha256sum\n8dc2a6966f1be1644ec6b1f7223f47e53de5ad05e1c976736d948e7977a13dd3  -',
+          contentByEnv: {
+            macos: '$ echo bonjour | shasum -a 256\n9cec0af545144159bac85c7b908d5e0b9b0ef961497401c5ad8da26f065ad926  -\n$ echo Bonjour | shasum -a 256\n8dc2a6966f1be1644ec6b1f7223f47e53de5ad05e1c976736d948e7977a13dd3  -',
+            windows: 'PS> echo bonjour > a.txt\nPS> echo Bonjour > b.txt\nPS> (Get-FileHash a.txt).Hash\nPS> (Get-FileHash b.txt).Hash',
+          },
+          label: 'One capital letter changes the whole fingerprint',
+        },
+        {
+          content: '**Hashing.** Change a single letter, and the fingerprint has nothing in common with the first one. It serves two purposes.\n• **Checking a file**: the publisher releases the fingerprint, you compute it again with `sha256sum`. If the two differ, the file has changed: do not run it.\n• **Keeping a password**: a serious site keeps only the fingerprint, with a random value added (the “salt”), computed by an algorithm made slow on purpose such as Argon2 or bcrypt. SHA-256 alone is too fast: an attacker tries billions of passwords per second.\nMD5 and SHA-1 are broken: people can build two different files with the same fingerprint.',
+          contentByEnv: {
+            macos: '**Hashing.** Change a single letter, and the fingerprint has nothing in common with the first one. It serves two purposes.\n• **Checking a file**: the publisher releases the fingerprint, you compute it again with `shasum -a 256`. If the two differ, the file has changed: do not run it.\n• **Keeping a password**: a serious site keeps only the fingerprint, with a random value added (the “salt”), computed by an algorithm made slow on purpose such as Argon2 or bcrypt. SHA-256 alone is too fast: an attacker tries billions of passwords per second.\nMD5 and SHA-1 are broken: people can build two different files with the same fingerprint.',
+            windows: '**Hashing.** Change a single letter, and the fingerprint has nothing in common with the first one. It serves two purposes.\n• **Checking a file**: the publisher releases the fingerprint, you compute it again with `Get-FileHash`. If the two differ, the file has changed: do not run it.\n• **Keeping a password**: a serious site keeps only the fingerprint, with a random value added (the “salt”), computed by an algorithm made slow on purpose such as Argon2 or bcrypt. SHA-256 alone is too fast: an attacker tries billions of passwords per second.\nMD5 and SHA-1 are broken: people can build two different files with the same fingerprint.',
+          },
+        },
+        {
+          content:
+            '**Encrypting.** Two families.\n• **One key** to close and to open (AES): handy for a disk or a backup. You have to give the key to the other person without having it stolen.\n• **Two keys**: one is public, the other stays with you. That is what SSH and HTTPS use.\nOn a real Linux, `gpg -c notes.txt` encrypts a file with a passphrase. Encryption is not simulated in this terminal.',
+        },
+        {
+          content:
+            '**The defender\'s side.**\n• Never use base64 to “protect” a secret: store it in a secrets manager, or in a file closed to the other accounts.\n• Never invent your own encryption: use a well-known library.\n• Take the fingerprint from the official site, not from next to the downloaded file. Whoever changed the file may also have changed the fingerprint placed beside it.\n• Even better than a fingerprint: a signature, which also proves who published the file.',
+        },
+      ],
+      exercise: {
+        instruction: 'The client gives you their `audit` folder. They claim that their password is “encrypted” and that their backup agent really comes from its publisher. Check both, then remove what is dangerous.',
+        instructionByEnv: {
+          macos: 'The client gives you their `audit` folder. They claim that their password is “encrypted” and that their backup agent really comes from its publisher. Check both (on a Mac, the fingerprint is computed with `shasum`), then remove what is dangerous.',
+          windows: 'The client gives you their `audit` folder. They claim that their password is “encrypted” and that their backup agent really comes from its publisher. Check both (on Windows, the fingerprint is computed with `Get-FileHash`), then remove what is dangerous.',
+        },
+        hint: 'Type "cat audit/config.bak", then "echo U29sZWlsMjAyNg== | base64 -d", then "cat audit/agent.sh.sha256", then "sha256sum audit/agent.sh", then "rm audit/agent.sh"',
+        hintByEnv: {
+          macos: 'Type "cat audit/config.bak", then "echo U29sZWlsMjAyNg== | base64 -d", then "cat audit/agent.sh.sha256", then "shasum -a 256 audit/agent.sh", then "rm audit/agent.sh"',
+          windows: 'Type "Get-Content audit\\config.bak", then "[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("U29sZWlsMjAyNg=="))", then "Get-Content audit\\agent.ps1.sha256", then "Get-FileHash audit\\agent.ps1", then "Remove-Item audit\\agent.ps1"',
+        },
+        successMessage: 'Well done! Two false ideas gone: base64 hides nothing, and a file is checked before it is run. In your report: change that password, store it elsewhere, and download the agent again from the official site.',
+        steps: [
+          {
+            instruction: 'Read the configuration: `cat audit/config.bak`. What does the value of `DB_PASS` look like?',
+            instructionByEnv: { windows: 'Read the configuration: `Get-Content audit\\config.bak`. What does the value of `DB_PASS` look like?' },
+            hint: 'Type: cat audit/config.bak',
+            hintByEnv: { windows: 'Type: Get-Content audit\\config.bak' },
+          },
+          {
+            instruction: 'The two `=` at the end give base64 away. Decode the value: `echo U29sZWlsMjAyNg== | base64 -d`.',
+            instructionByEnv: {
+              windows: 'The two `=` at the end give base64 away. Decode the value: `[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("U29sZWlsMjAyNg=="))`.',
+            },
+            hint: 'Type: echo U29sZWlsMjAyNg== | base64 -d',
+            hintByEnv: { windows: 'Type: [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("U29sZWlsMjAyNg=="))' },
+          },
+          {
+            instruction: 'The password can be read with one command: it was not encryption. Move on to the backup agent. Read the fingerprint its publisher released: `cat audit/agent.sh.sha256`.',
+            instructionByEnv: {
+              windows: 'The password can be read with one command: it was not encryption. Move on to the backup agent. Read the fingerprint its publisher released: `Get-Content audit\\agent.ps1.sha256`.',
+            },
+            hint: 'Type: cat audit/agent.sh.sha256',
+            hintByEnv: { windows: 'Type: Get-Content audit\\agent.ps1.sha256' },
+          },
+          {
+            instruction: 'Compute the fingerprint of the file the client received: `sha256sum audit/agent.sh`. Compare the first characters of the two.',
+            instructionByEnv: {
+              macos: 'Compute the fingerprint of the file the client received: `shasum -a 256 audit/agent.sh`. Compare the first characters of the two.',
+              windows: 'Compute the fingerprint of the file the client received: `Get-FileHash audit\\agent.ps1`. Compare the first characters of the two: capital letters do not matter.',
+            },
+            hint: 'Type: sha256sum audit/agent.sh',
+            hintByEnv: { macos: 'Type: shasum -a 256 audit/agent.sh', windows: 'Type: Get-FileHash audit\\agent.ps1' },
+          },
+          {
+            instruction: 'The two fingerprints differ: someone changed the agent after it was published. Do not run it, delete it: `rm audit/agent.sh`.',
+            instructionByEnv: {
+              windows: 'The two fingerprints differ: someone changed the agent after it was published. Do not run it, delete it: `Remove-Item audit\\agent.ps1`.',
+            },
+            hint: 'Type: rm audit/agent.sh',
+            hintByEnv: { windows: 'Type: Remove-Item audit\\agent.ps1' },
+          },
+        ],
+      },
+    },
+    'elevation-privileges': {
+      description: 'Find the automatic task an ordinary account can hijack, prove the weakness without breaking anything, then close it',
+      blocks: [
+        {
+          content:
+            'An attacker rarely comes in through the main door. They first get a small account, then try to become `root`: that is **privilege escalation**. They almost never need a clever exploit. They look for one thing that `root` does and that they can influence. Four questions are often enough.\n• What does `sudo` let me do? (`sudo -l`)\n• Which programs run with the rights of root? (the SUID files)\n• Which system files can I change?\n• Which automatic tasks does root run?',
+          contentByEnv: {
+            windows:
+              'An attacker rarely comes in through the main door. They first get a small account, then try to become `SYSTEM`, the most powerful account of Windows: that is **privilege escalation**. They almost never need a clever exploit. They look for one thing that `SYSTEM` does and that they can influence. Four questions are often enough.\n• Which groups do I belong to? (`whoami /groups`)\n• Which services run as an administrator?\n• Which program files can I change?\n• Which scheduled tasks does `SYSTEM` run?\n`whoami /groups` is for a real Windows: this terminal only shows the name of the account.',
+          },
+        },
+        {
+          content: '$ find /usr/local /etc -type f -perm -o+w\n/usr/local/bin/backup.sh\n$ grep backup /etc/crontab\n*/5 *\t* * *\troot\t/usr/local/bin/backup.sh',
+          contentByEnv: {
+            macos: '$ find /usr/local /Library -type f -perm -o+w\n/usr/local/bin/backup.sh\n$ grep backup.sh /Library/LaunchDaemons/example.boulangerie.backup.plist\n    <string>/usr/local/bin/backup.sh</string>',
+            windows: 'PS> Select-String -Path C:\\Windows\\System32\\Tasks\\Backup -Pattern UserId\nPS> icacls C:\\ProgramData\\Backup\\backup.ps1\nC:\\ProgramData\\Backup\\backup.ps1 BUILTIN\\Users:(M)\n                                  NT AUTHORITY\\SYSTEM:(I)(F)\n                                  BUILTIN\\Administrators:(I)(F)\n                                  BUILTIN\\Users:(I)(RX)\n\nSuccessfully processed 1 files; Failed processing 0 files',
+          },
+          label: 'A file open to everyone, a root task that runs it',
+          labelByEnv: { windows: 'A SYSTEM task, a script open to everyone' },
+        },
+        {
+          content:
+            '`-perm -o+w` keeps the files where the others (`o`) may write (`w`). The line of `/etc/crontab` reads from left to right: every 5 minutes (`*/5`), the `root` account runs `/usr/local/bin/backup.sh`. Apart, these two lines look harmless. Together, they give the machine away: whoever writes in the script chooses what `root` will run in five minutes.',
+          contentByEnv: {
+            macos:
+              '`-perm -o+w` keeps the files where the others (`o`) may write (`w`). On a Mac, the system tasks are `.plist` files stored in `/Library/LaunchDaemons`. Without a `UserName` key, they run as `root`. Apart, these two pieces of information look harmless. Together, they give the machine away: whoever writes in the script chooses what `root` will run next time.',
+            windows:
+              'Windows keeps each scheduled task in an XML file, under `C:\\Windows\\System32\\Tasks`. `S-1-5-18` is the number of the `SYSTEM` account. In the `icacls` list, `(I)` means “inherited from the folder”, `(RX)` read and execute, `(M)` modify. So the first line is the weakness: every account (`BUILTIN\\Users`) can modify a script that `SYSTEM` executes. Whoever writes in this script chooses what `SYSTEM` will do next time.',
+          },
+        },
+        {
+          content:
+            '**Prove without breaking.** A tester does not write in this script. Two captures are the proof: the line that shows that `root` runs it, and the rights that show that everyone can change it. The report needs nothing else. If the client wants a demonstration, it is done with their agreement, on a copy of the machine.',
+          contentByEnv: {
+            windows:
+              '**Prove without breaking.** A tester does not write in this script. Two captures are the proof: the task that shows that `SYSTEM` runs it, and the rights that show that everyone can change it. The report needs nothing else. If the client wants a demonstration, it is done with their agreement, on a copy of the machine.',
+          },
+        },
+        {
+          content: '$ sudo chmod 755 /usr/local/bin/backup.sh\n$ ls -l /usr/local/bin/backup.sh\n-rwxr-xr-x 1 root root 79 Mar 30 10:00 /usr/local/bin/backup.sh',
+          contentByEnv: {
+            macos: '$ sudo chmod 755 /usr/local/bin/backup.sh\n$ ls -l /usr/local/bin/backup.sh\n-rwxr-xr-x 1 root wheel 79 Mar 30 10:00 /usr/local/bin/backup.sh',
+            windows: 'PS> icacls C:\\ProgramData\\Backup\\backup.ps1 /remove:g Users\nprocessed file: C:\\ProgramData\\Backup\\backup.ps1\nSuccessfully processed 1 files; Failed processing 0 files',
+          },
+          label: 'Close the door',
+        },
+        {
+          content:
+            '**The defender\'s side.**\n• Everything `root` runs must belong to `root`, and nobody else may write to it: the script, but also its folder. Whoever can write in the folder can replace the script.\n• In `sudo`, allow one precise command, not `ALL`.\n• A task that does not need `root` runs with an account of its own.\n• Install the updates: they close the flaws of the kernel.',
+          contentByEnv: {
+            windows:
+              '**The defender\'s side.**\n• Everything `SYSTEM` runs must be modifiable by the administrators only: the script, but also its folder.\n• Beware of folders created directly under `C:\\`: by default, every signed-in account can change the files there.\n• A task that does not need `SYSTEM` runs with an account of its own.\n• Install the updates: they close the flaws of the system.',
+          },
+        },
+        {
+          content:
+            'To go further on a training machine: GTFOBins explains what a program allowed by `sudo` or SUID makes possible, and LinPEAS automates this search. Learn to do it by hand first: a tool lists a hundred leads, and you are the one who must recognise the right one.',
+          contentByEnv: {
+            windows:
+              'To go further on a training machine: LOLBAS lists the Windows programs an attacker can hijack, and WinPEAS automates this search. On a French Windows, the `Users` group is called `Utilisateurs`; its number, `*S-1-5-32-545`, works in every language.',
+          },
+        },
+      ],
+      exercise: {
+        instruction: 'A backup runs by itself on the server. Find which account runs it, check who can change its script, then close the weakness.',
+        instructionByEnv: {
+          macos: 'A backup runs by itself on this Mac. Find which account runs it, check who can change its script, then close the weakness.',
+          windows: 'A backup runs by itself on this computer. Find which account runs it, check who can change its script, then close the weakness.',
+        },
+        hint: 'Type "cat /etc/crontab", then "ls -l /usr/local/bin/backup.sh", then "sudo chmod 755 /usr/local/bin/backup.sh", then "ls -l /usr/local/bin/backup.sh"',
+        hintByEnv: {
+          macos: 'Type "cat /Library/LaunchDaemons/example.boulangerie.backup.plist", then "ls -l /usr/local/bin/backup.sh", then "sudo chmod 755 /usr/local/bin/backup.sh", then "ls -l /usr/local/bin/backup.sh"',
+          windows: 'Type "Get-Content C:\\Windows\\System32\\Tasks\\Backup", then "icacls C:\\ProgramData\\Backup\\backup.ps1", then "icacls C:\\ProgramData\\Backup\\backup.ps1 /remove:g Users", then "icacls C:\\ProgramData\\Backup\\backup.ps1"',
+        },
+        successMessage: 'Well done! Two harmless lines, put side by side, gave the whole machine away. You proved it without breaking anything, then you closed the door. In your report: the task, the rights before and after, and the severity, critical.',
+        steps: [
+          {
+            instruction: 'Which tasks does the system run by itself? Read `/etc/crontab` with `cat /etc/crontab`, and spot the line of the backup.',
+            instructionByEnv: {
+              macos: 'Which task does the system run by itself? Read it with `cat /Library/LaunchDaemons/example.boulangerie.backup.plist`, and spot the script.',
+              windows: 'Which task does the system run by itself? Read it with `Get-Content C:\\Windows\\System32\\Tasks\\Backup`, and spot the account and the script.',
+            },
+            hint: 'Type: cat /etc/crontab',
+            hintByEnv: {
+              macos: 'Type: cat /Library/LaunchDaemons/example.boulangerie.backup.plist',
+              windows: 'Type: Get-Content C:\\Windows\\System32\\Tasks\\Backup',
+            },
+          },
+          {
+            instruction: '`root` runs this script every 5 minutes. Who can change it? Read its rights: `ls -l /usr/local/bin/backup.sh`.',
+            instructionByEnv: {
+              windows: '`S-1-5-18` is `SYSTEM`: it runs this script. Who can change it? Read its rights: `icacls C:\\ProgramData\\Backup\\backup.ps1`.',
+            },
+            hint: 'Type: ls -l /usr/local/bin/backup.sh',
+            hintByEnv: { windows: 'Type: icacls C:\\ProgramData\\Backup\\backup.ps1' },
+          },
+          {
+            instruction: '`-rwxrwxrwx`: everyone can write in a script that `root` executes. Close it: `sudo chmod 755 /usr/local/bin/backup.sh`.',
+            instructionByEnv: {
+              windows: '`BUILTIN\\Users:(M)`: everyone can modify a script that `SYSTEM` executes. Take this right away: `icacls C:\\ProgramData\\Backup\\backup.ps1 /remove:g Users`.',
+            },
+            hint: 'Type: sudo chmod 755 /usr/local/bin/backup.sh',
+            hintByEnv: { windows: 'Type: icacls C:\\ProgramData\\Backup\\backup.ps1 /remove:g Users' },
+          },
+          {
+            instruction: 'Check your fix: run `ls -l /usr/local/bin/backup.sh` again. Only one `w` must be left, the one of `root`.',
+            instructionByEnv: {
+              windows: 'Check your fix: run `icacls C:\\ProgramData\\Backup\\backup.ps1` again. Only `(RX)` must be left for `BUILTIN\\Users`.',
+            },
+            hint: 'Type: ls -l /usr/local/bin/backup.sh',
+            hintByEnv: { windows: 'Type: icacls C:\\ProgramData\\Backup\\backup.ps1' },
           },
         ],
       },

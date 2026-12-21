@@ -15,7 +15,7 @@
  */
 import type { DirectoryNode, FSNode, GitCommit, GitState, TerminalEnv, TerminalState } from './commands/types';
 import { dotGit, syncGit } from './commands/git';
-import { fileMode, nodeAt, readTree, type Tree } from './commands/gitTree';
+import { fileMode, nodeAt, readTree, type Tree, withNode } from './commands/gitTree';
 
 export interface LessonSetup {
   /** Pure: returns a new state, never mutates the one it receives. */
@@ -88,16 +88,7 @@ function withGit(state: TerminalState, env: TerminalEnv, git: Partial<GitState>,
   };
 }
 
-/** Returns a copy of `root` with `node` placed at `path` (parents must exist). */
-function withNode(root: DirectoryNode, path: string[], node: FSNode): DirectoryNode {
-  const [head, ...rest] = path;
-  if (rest.length === 0) return { ...root, children: { ...root.children, [head]: node } };
-  const child = root.children[head];
-  if (!child || child.type !== 'directory') return root;
-  return { ...root, children: { ...root.children, [head]: withNode(child, rest, node) } };
-}
-
-function file(content: string, permissions: string): FSNode {
+export function file(content: string, permissions: string): FSNode {
   return { type: 'file', content, permissions, owner: 'user', group: 'user', size: content.length };
 }
 
@@ -443,7 +434,7 @@ export const exposedShellHistory: LessonSetup = {
 };
 
 /** A root-owned folder of the simulated system (`/etc`, `/var`…), created if missing. */
-function systemDir(root: DirectoryNode, path: string[], owner = 'root', group = 'root'): DirectoryNode {
+export function systemDir(root: DirectoryNode, path: string[], owner = 'root', group = 'root'): DirectoryNode {
   let result = root;
   for (let i = 1; i <= path.length; i++) {
     if (nodeAt(result, path.slice(0, i))) continue;
