@@ -13,7 +13,7 @@
 
 **The decision:** the commands that belong to Unix are not found on Windows, and the terminal gives the equivalent straight away. `Remove-Item -WhatIf` announces what it would delete, `Write-Output a b` writes two lines, `'it''s'` is displayed properly and `<` is refused, as in PowerShell 7.6. The Reference shows its descriptions in full on a small screen, and the Terminal / Theory button takes the green of “Next”.
 
-**The impact:** 14 commands no longer give false habits, each with its test and its message in French and English.
+**The impact:** 14 commands no longer give false habits, each with its test and its message in French and English. Eight lessons now show Windows students their own commands (`Get-Content -Tail`, `Select-String`, `Measure-Object`) instead of those of bash.
 
 ---
 

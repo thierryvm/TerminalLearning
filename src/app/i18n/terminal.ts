@@ -273,6 +273,8 @@ const HELP: Entry[] = [
   ['Aide sur une commande', 'Help on a command'],
   ['Informations sur le projet', 'About the project'],
   ['Liste des contributeurs', 'List of contributors'],
+  ['Compter les lignes, les mots ou les caractères', 'Count lines, words or characters'],
+  ['Afficher ou modifier les droits d\'un fichier', 'Display or change the permissions of a file'],
   ['Définir une variable d\'environnement', 'Set an environment variable'],
   ['Lister toutes les variables d\'env', 'List all environment variables'],
   ['Lancer un job en arrière-plan', 'Start a background job'],

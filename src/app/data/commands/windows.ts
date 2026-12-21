@@ -367,6 +367,12 @@ export function handleWindows(
           lines.push({ text: `New-Item: The file '${deps.winPath(newState, name)}' already exists.`, type: 'error' });
           continue;
         }
+        // -Force also creates the folders missing on the way (`New-Item $PROFILE -Force`).
+        const folder = name.replace(/[\\/]?[^\\/]*$/, '');
+        if (env === 'windows' && force && folder) {
+          const made = deps.cmdMkdir(newState, ['-p', folder]);
+          if (made.newRoot) newState = { ...newState, root: made.newRoot };
+        }
         const touched = deps.cmdTouch(newState, [name]);
         if (touched.newRoot) newState = { ...newState, root: touched.newRoot };
         lines.push(...psErrors('New-Item', touched.lines, newState, env, deps));

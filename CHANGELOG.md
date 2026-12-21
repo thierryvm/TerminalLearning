@@ -13,7 +13,7 @@
 
 **La décision :** les commandes propres à Unix sont introuvables sous Windows, et le terminal donne tout de suite l'équivalent. `Remove-Item -WhatIf` annonce ce qu'il supprimerait, `Write-Output a b` écrit deux lignes, `'it''s'` s'affiche bien et `<` est refusé, comme dans PowerShell 7.6. La Référence montre ses descriptions en entier sur petit écran, et le bouton Terminal / Théorie prend le vert de « Suivant ».
 
-**L'impact :** 14 commandes ne donnent plus de fausses habitudes, chacune avec son test et son message en français et en anglais.
+**L'impact :** 14 commandes ne donnent plus de fausses habitudes, chacune avec son test et son message en français et en anglais. Huit leçons montrent désormais à l'élève Windows ses propres commandes (`Get-Content -Tail`, `Select-String`, `Measure-Object`) au lieu de celles de bash.
 
 ---
 

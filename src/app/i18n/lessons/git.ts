@@ -180,6 +180,9 @@ export const GIT_EN: ModuleBody = {
         {
           content:
             '# Modify a tracked file, then create a new one\n$ echo "<p>Bienvenue</p>" >> index.html\n$ touch style.css\n\n# State of the working directory\n$ git status\nOn branch main\nChanges not staged for commit:\n  (use "git add <file>..." to update what will be committed)\n  (use "git restore <file>..." to discard changes in working directory)\n\tmodified:   index.html\n\nUntracked files:\n  (use "git add <file>..." to include in what will be committed)\n\tstyle.css\n\nno changes added to commit (use "git add" and/or "git commit -a")\n\n# Short version: one line per file (M modified, ?? untracked)\n$ git status -s\n M index.html\n?? style.css',
+          contentByEnv: {
+            windows: '# Modify a tracked file, then create a new one\n$ echo "<p>Bienvenue</p>" >> index.html\n$ New-Item style.css\n\n# State of the working directory\n$ git status\nOn branch main\nChanges not staged for commit:\n  (use "git add <file>..." to update what will be committed)\n  (use "git restore <file>..." to discard changes in working directory)\n\tmodified:   index.html\n\nUntracked files:\n  (use "git add <file>..." to include in what will be committed)\n\tstyle.css\n\nno changes added to commit (use "git add" and/or "git commit -a")\n\n# Short version: one line per file (M modified, ?? untracked)\n$ git status -s\n M index.html\n?? style.css',
+          },
           label: 'git status',
         },
         {

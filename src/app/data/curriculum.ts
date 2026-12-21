@@ -663,15 +663,24 @@ export const curriculum: Module[] = [
             type: 'text',
             content:
               'La commande `touch` crée un fichier vide s\'il n\'existe pas. Si le fichier existe déjà, elle met à jour sa date de modification.',
+            contentByEnv: {
+              windows: 'Sous PowerShell, `New-Item` (alias `ni`) crée un fichier vide. Si le fichier existe déjà, la commande affiche une erreur au lieu de l\'écraser. C\'est l\'équivalent de `touch` sous Linux et macOS.',
+            },
           },
           {
             type: 'code',
             content: '$ touch fichier.txt\n$ ls\ndocuments  downloads  fichier.txt  projets',
+            contentByEnv: {
+              windows: 'PS> New-Item fichier.txt\nPS> Get-ChildItem -Name -Filter *.txt\nfichier.txt',
+            },
             label: 'Créer un fichier',
           },
           {
             type: 'code',
             content: '$ touch a.txt b.txt c.txt\n$ ls\na.txt  b.txt  c.txt  documents  downloads  projets',
+            contentByEnv: {
+              windows: 'PS> New-Item a.txt, b.txt, c.txt\nPS> Get-ChildItem -Name -Filter *.txt\na.txt\nb.txt\nc.txt',
+            },
             label: 'Créer plusieurs fichiers',
           },
           {
@@ -1190,26 +1199,44 @@ export const curriculum: Module[] = [
             type: 'text',
             content:
               '`head` affiche les premières lignes d\'un fichier et `tail` affiche les dernières. Très utile pour les gros fichiers de logs.',
+            contentByEnv: {
+              windows: 'Sous PowerShell, `Get-Content` lit un fichier, et deux options choisissent la partie à afficher : `-TotalCount` pour les premières lignes, `-Tail` pour les dernières. Ce sont les équivalents de `head` et `tail`, très utiles pour les gros fichiers de logs.',
+            },
           },
           {
             type: 'code',
             content: '$ head documents/rapport.md\n# Rapport Mensuel\n\n## Introduction\nCe rapport résume les activités du mois.',
+            contentByEnv: {
+              windows: 'PS> Get-Content documents/rapport.md -TotalCount 4\n# Rapport Mensuel\n\n## Introduction\nCe rapport résume les activités du mois.',
+            },
+            labelByEnv: { windows: '-TotalCount (premières lignes)' },
             label: 'head (10 premières lignes par défaut)',
           },
           {
             type: 'code',
             content: '$ head -n 3 documents/rapport.md\n# Rapport Mensuel\n\n## Introduction',
+            contentByEnv: {
+              windows: 'PS> Get-Content documents/rapport.md | Select-Object -First 3\n# Rapport Mensuel\n\n## Introduction',
+            },
+            labelByEnv: { windows: 'Select-Object -First (la même chose avec un pipe)' },
             label: 'head -n (nombre de lignes)',
           },
           {
             type: 'code',
             content: '$ tail -n 2 documents/rapport.md\n\n## Conclusion\nExcellent travail de l\'équipe.',
+            contentByEnv: {
+              windows: 'PS> Get-Content documents/rapport.md -Tail 2\n## Conclusion\nExcellent travail de l\'équipe.',
+            },
+            labelByEnv: { windows: '-Tail (dernières lignes)' },
             label: 'tail -n (dernières lignes)',
           },
           {
             type: 'info',
             content:
               '`tail -f fichier.log` suit un fichier en temps réel — très utile pour surveiller des logs de serveur.',
+            contentByEnv: {
+              windows: '`Get-Content fichier.log -Wait` suit un fichier en temps réel : très utile pour surveiller des logs de serveur. `Ctrl+C` arrête le suivi.',
+            },
           },
         ],
         exercise: {
@@ -1234,26 +1261,43 @@ export const curriculum: Module[] = [
             type: 'text',
             content:
               '`grep` (Global Regular Expression Print) recherche un motif (pattern) dans un fichier et affiche toutes les lignes contenant ce motif.',
+            contentByEnv: {
+              windows: 'Sous PowerShell, `Select-String` (alias `sls`) recherche un motif (pattern) dans un fichier et affiche toutes les lignes contenant ce motif. C\'est l\'équivalent de `grep`.',
+            },
           },
           {
             type: 'code',
             content: '$ grep "notes" documents/notes.txt\nMes notes importantes',
+            contentByEnv: {
+              windows: 'PS> Select-String "notes" documents/notes.txt\ndocuments\\notes.txt:1:Mes notes importantes',
+            },
             label: 'Recherche simple',
           },
           {
             type: 'code',
             content: '$ grep -n "Section" documents/rapport.md\n6:## Section 1',
+            contentByEnv: {
+              windows: 'PS> Select-String "Section" documents/rapport.md\ndocuments\\rapport.md:6:## Section 1',
+            },
+            labelByEnv: { windows: 'Le résultat donne le fichier et le numéro de ligne' },
             label: 'grep -n (avec numéros de lignes)',
           },
           {
             type: 'code',
             content: '$ grep -i "rapport" documents/rapport.md\n# Rapport Mensuel',
+            contentByEnv: {
+              windows: 'PS> Select-String "mensuel" documents/rapport.md\ndocuments\\rapport.md:1:# Rapport Mensuel\n\nPS> Select-String "Mensuel" documents/rapport.md -CaseSensitive\ndocuments\\rapport.md:1:# Rapport Mensuel',
+            },
+            labelByEnv: { windows: 'Majuscules ignorées par défaut, sauf avec -CaseSensitive' },
             label: 'grep -i (insensible à la casse)',
           },
           {
             type: 'tip',
             content:
               'Vous pouvez utiliser des expressions régulières avec grep pour des recherches très puissantes : `grep "^#" fichier.md` trouve toutes les lignes commençant par #.',
+            contentByEnv: {
+              windows: 'Vous pouvez utiliser des expressions régulières avec `Select-String` pour des recherches très puissantes : `Select-String "^#" fichier.md` trouve toutes les lignes commençant par #.',
+            },
           },
         ],
         exercise: {
@@ -1278,21 +1322,35 @@ export const curriculum: Module[] = [
             type: 'text',
             content:
               '`wc` (Word Count) compte les lignes, les mots et les octets d\'un fichier. Très utile pour analyser la taille du contenu.',
+            contentByEnv: {
+              windows: 'Sous PowerShell, `Measure-Object` compte les lignes, les mots et les caractères de ce qu\'il reçoit par le pipe. C\'est l\'équivalent de `wc` (Word Count).',
+            },
           },
           {
             type: 'code',
             content: '$ wc documents/notes.txt\n  6  22 143 documents/notes.txt',
+            contentByEnv: {
+              windows: 'PS> Get-Content documents/notes.txt | Measure-Object -Line -Word -Character\n\nLines Words Characters Property\n----- ----- ---------- --------\n    6    22        135',
+            },
+            labelByEnv: { windows: 'Measure-Object (lignes, mots, caractères)' },
             label: 'wc complet (lignes mots octets)',
           },
           {
             type: 'code',
             content: '$ wc -l documents/notes.txt\n6 documents/notes.txt\n\n$ wc -w documents/notes.txt\n22 documents/notes.txt\n\n$ wc -c documents/notes.txt\n143 documents/notes.txt',
+            contentByEnv: {
+              windows: 'PS> (Get-Content documents/notes.txt).Count\n6',
+            },
+            labelByEnv: { windows: '(…).Count (seulement le nombre de lignes)' },
             label: 'Options -l (lignes) -w (mots) -c (octets)',
           },
           {
             type: 'tip',
             content:
               'Combinez `wc` avec un pipe : `ls | wc -l` compte le nombre de fichiers dans un répertoire.',
+            contentByEnv: {
+              windows: '`(Get-ChildItem).Count` compte le nombre d\'éléments dans un répertoire, comme `ls | wc -l` sous Linux et macOS.',
+            },
           },
         ],
         exercise: {
@@ -2193,22 +2251,36 @@ export const curriculum: Module[] = [
           {
             type: 'code',
             content: '$ ls | wc -l\n3',
+            contentByEnv: {
+              windows: 'PS> (Get-ChildItem -Directory | Measure-Object).Count\n3',
+            },
+            labelByEnv: { windows: 'Compter les dossiers' },
             label: 'Compter les fichiers',
           },
           {
             type: 'code',
             content: '$ cat documents/notes.txt | grep "Tâche"\nTâches du jour:',
+            contentByEnv: {
+              windows: 'PS> Get-Content documents/notes.txt | Select-String "Tâche"\nTâches du jour:',
+            },
             label: 'Filtrer le contenu',
           },
           {
             type: 'code',
             content: '$ ls -la | grep "^d"\ndrwxr-xr-x 2 user user 4096 documents\ndrwxr-xr-x 2 user user 4096 downloads\ndrwxr-xr-x 2 user user 4096 projets',
+            contentByEnv: {
+              windows: 'PS> Get-ChildItem -Name | Select-String "^d"\ndocuments\ndownloads',
+            },
+            labelByEnv: { windows: 'Filtrer les noms qui commencent par d' },
             label: 'Filtrer les répertoires',
           },
           {
             type: 'info',
             content:
               'Vous pouvez chaîner autant de pipes que vous voulez : `cat fichier | grep motif | wc -l` compte les lignes contenant un motif.',
+            contentByEnv: {
+              windows: 'Vous pouvez chaîner autant de pipes que vous voulez : `Get-Content fichier | Select-String motif | Measure-Object` compte les lignes contenant un motif.',
+            },
           },
           {
             type: 'tip',
@@ -2488,17 +2560,28 @@ export const curriculum: Module[] = [
           {
             type: 'code',
             content: '# Dans ~/.bashrc ou ~/.zshrc :\nexport EDITOR=nano\nexport NODE_ENV=development\nalias ll="ls -la"\nalias gs="git status"',
+            contentByEnv: {
+              windows: '# Dans $PROFILE :\n$env:EDITOR = "code"\n$env:NODE_ENV = "development"\nSet-Alias ll Get-ChildItem\nfunction gs { git status }',
+            },
+            labelByEnv: { windows: 'Contenu typique de $PROFILE' },
             label: 'Contenu typique de .bashrc/.zshrc',
           },
           {
             type: 'code',
             content: '$ cat ~/.bashrc\n# Configuration Bash\nalias ll="ls -la"\nexport PATH=$PATH:/usr/local/bin\nexport EDITOR=nano',
+            contentByEnv: {
+              windows: '# Le chemin de votre profil\n$PROFILE\n\n# Son contenu (une erreur ici : il n\'existe pas encore)\nGet-Content $PROFILE',
+            },
+            labelByEnv: { windows: 'Afficher votre profil' },
             label: 'Afficher votre .bashrc',
           },
           {
             type: 'tip',
             content:
               'Après avoir modifié votre fichier de config, rechargez-le sans relancer le terminal : `source ~/.bashrc` (ou `. ~/.zshrc` sur macOS).',
+            contentByEnv: {
+              windows: 'Après avoir modifié votre profil, rechargez-le sans relancer le terminal : `. $PROFILE` (un point, une espace, puis le chemin). Pas encore de profil ? `New-Item $PROFILE -Force` le crée, avec son dossier. Attention : sur un profil existant, `-Force` le vide.',
+            },
           },
         ],
         exercise: {
@@ -3385,6 +3468,9 @@ export const curriculum: Module[] = [
           {
             type: 'code',
             content: '# Modifier un fichier suivi, puis en créer un nouveau\n$ echo "<p>Bienvenue</p>" >> index.html\n$ touch style.css\n\n# État du répertoire de travail\n$ git status\nOn branch main\nChanges not staged for commit:\n  (use "git add <file>..." to update what will be committed)\n  (use "git restore <file>..." to discard changes in working directory)\n\tmodified:   index.html\n\nUntracked files:\n  (use "git add <file>..." to include in what will be committed)\n\tstyle.css\n\nno changes added to commit (use "git add" and/or "git commit -a")\n\n# Version courte : une ligne par fichier (M modifié, ?? pas suivi)\n$ git status -s\n M index.html\n?? style.css',
+            contentByEnv: {
+              windows: '# Modifier un fichier suivi, puis en créer un nouveau\n$ echo "<p>Bienvenue</p>" >> index.html\n$ New-Item style.css\n\n# État du répertoire de travail\n$ git status\nOn branch main\nChanges not staged for commit:\n  (use "git add <file>..." to update what will be committed)\n  (use "git restore <file>..." to discard changes in working directory)\n\tmodified:   index.html\n\nUntracked files:\n  (use "git add <file>..." to include in what will be committed)\n\tstyle.css\n\nno changes added to commit (use "git add" and/or "git commit -a")\n\n# Version courte : une ligne par fichier (M modifié, ?? pas suivi)\n$ git status -s\n M index.html\n?? style.css',
+            },
             label: 'git status',
           },
           {
@@ -4578,7 +4664,7 @@ export const curriculum: Module[] = [
         blocks: [
           { type: 'text', content: "Claude Code est un agent IA qui vit dans votre terminal. Contrairement aux chatbots web, il peut lire vos fichiers, exécuter des commandes, analyser votre git history et modifier votre code — tout en expliquant chaque action. C'est l'incarnation du workflow terminal-first." },
           { type: 'code', content: '# Installation\nnpm install -g @anthropic-ai/claude-code\n\n# Session interactive\nclaude\n\n# Question directe\nclaude "Qu\'est-ce que fait ce fichier ?"\n\n# Mode non-interactif (scripts, CI)\nclaude --print "Génère un README pour ce projet"\n\n# Combiner avec Unix\ngit diff HEAD~1 | claude -p "Revue de code"\ncat error.log | claude -p "Analyse ces erreurs"', label: 'Commandes Claude Code essentielles', contentByEnv: { windows: '# Installation (PowerShell)\nnpm install -g @anthropic-ai/claude-code\nclaude\ngit diff HEAD~1 | claude -p "Revue de code"\nGet-Content error.log | claude -p "Analyse ces erreurs"' } },
-          { type: 'code', content: '# Workflows puissants\ngrep -r "TypeError" src/ | claude -p "Identifie les patterns"\nclaude "Génère les tests Vitest pour src/auth.ts"\nclaude "Explique l\'architecture de ce projet"\nclaude "Migre ce composant de class à function component"', label: 'Workflows avancés' },
+          { type: 'code', content: '# Workflows puissants\ngrep -r "TypeError" src/ | claude -p "Identifie les patterns"\nclaude "Génère les tests Vitest pour src/auth.ts"\nclaude "Explique l\'architecture de ce projet"\nclaude "Migre ce composant de class à function component"', label: 'Workflows avancés', contentByEnv: { windows: '# Workflows puissants\nGet-ChildItem src -Recurse -File | Select-String "TypeError" | claude -p "Identifie les patterns"\nclaude "Génère les tests Vitest pour src/auth.ts"\nclaude "Explique l\'architecture de ce projet"\nclaude "Migre ce composant de class à function component"' } },
           { type: 'tip', content: "Claude Code a accès à votre système de fichiers et peut exécuter des commandes. Selon le mode choisi, il vous demande votre accord avant de modifier un fichier ou de lancer une commande, ou bien un contrôle automatique bloque les actions risquées. Dans tous les cas, relisez ce qu'il propose, et ne coupez jamais ces protections (mode `bypassPermissions`) hors d'une machine jetable." },
         ],
         exercise: {

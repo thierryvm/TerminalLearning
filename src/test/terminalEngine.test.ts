@@ -3267,7 +3267,29 @@ describe('Get-Item and pipeline cmdlets', () => {
 
   it('Measure-Object -Line / -Word', () => {
     const s = build('windows', 'echo "un deux" > f.txt', 'echo trois >> f.txt');
-    expect(out(s, 'Get-Content f.txt | Measure-Object -Line -Word')).toBe('Lines      : 2\nWords      : 3');
+    // Captured in PowerShell 7.6 on 21 December 2026.
+    const table = (row: string) => `\nLines Words Characters Property\n----- ----- ---------- --------\n${row}\n`;
+    expect(out(s, 'Get-Content f.txt | Measure-Object -Line -Word')).toBe(table('    2     3'));
+    expect(out(s, 'Get-Content documents/notes.txt | Measure-Object -Line -Word -Character')).toBe(table('    6    22        135'));
+  });
+
+  it('(Get-ChildItem).Count counts the items, folders alone with -Directory', () => {
+    const s = createInitialState();
+    expect(out(s, '(Get-ChildItem).Count')).toBe(out(s, '(Get-ChildItem | Measure-Object).Count'));
+    expect(out(s, '(Get-ChildItem -Directory).Count')).toBe('3');
+    expect(processCommand(s, '(Get-ChildItem absent).Count', 'windows').lines[0].type).toBe('error');
+  });
+
+  it('New-Item -Force creates the missing folders', () => {
+    const s = createInitialState();
+    expect(processCommand(s, 'New-Item a/b.txt', 'windows').lines[0].type).toBe('error');
+    expect(out(processCommand(s, 'New-Item a/b.txt -Force', 'windows').newState, 'Get-ChildItem a -Name')).toBe('b.txt');
+  });
+
+  it('help lists no command that PowerShell does not have', () => {
+    const names = out(createInitialState(), 'help').split('\n').map((l) => l.trim().split(/\s/)[0]);
+    for (const unix of ['grep', 'head', 'tail', 'wc', 'chmod', 'top', 'touch', 'env', 'export']) expect(names).not.toContain(unix);
+    expect(names).toEqual(expect.arrayContaining(['Select-String', 'Measure-Object', 'icacls']));
   });
 
   it('Add-Content appends, Set-Content replaces', () => {

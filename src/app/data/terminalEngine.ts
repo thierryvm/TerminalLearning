@@ -2371,11 +2371,18 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
       const items = input.filter((l) => l.trim() !== '');
       const lower = flags.map((f) => f.toLowerCase());
       if (lower.some((f) => ['-line', '-word', '-character'].includes(f))) {
-        const out: string[] = [];
-        if (lower.includes('-line')) out.push(`Lines      : ${items.length}`);
-        if (lower.includes('-word')) out.push(`Words      : ${stdin.split(/\s+/).filter(Boolean).length}`);
-        if (lower.includes('-character')) out.push(`Characters : ${stdin.length}`);
-        return same(outLines(out));
+        // PowerShell 7.6's table (21 December 2026): a column that was not asked for stays empty,
+        // and the line ends are not characters.
+        const cell = (flag: string, value: number, width: number) => (lower.includes(flag) ? String(value) : '').padStart(width);
+        const words = stdin.split(/\s+/).filter(Boolean).length;
+        const characters = input.reduce((sum, l) => sum + [...l].length, 0);
+        return same(outLines([
+          '',
+          'Lines Words Characters Property',
+          '----- ----- ---------- --------',
+          `${cell('-line', items.length, 5)} ${cell('-word', words, 5)} ${cell('-character', characters, 10)}`.trimEnd(),
+          '',
+        ]));
       }
       // PowerShell 7.6's list (1 October 2026): a blank line, then every property, empty ones included.
       return same(outLines(['', `Count             : ${items.length}`, ...['Average', 'Sum', 'Maximum', 'Minimum', 'StandardDeviation', 'Property'].map((p) => `${p.padEnd(17)} : `), '']));
@@ -3132,19 +3139,18 @@ function getHelpText(env: TerminalEnv = 'linux'): string {
 
   const COL = 28;
   // Commands whose bash synopsis would be misleading in Windows context —
-  // they are covered by the specialByEnv.windows entries instead
-  const SKIP_WINDOWS = new Set(['jobs', 'export', 'env', 'printenv', 'source']);
+  // they are covered by the specialByEnv.windows entries instead. A command
+  // PowerShell does not have (UNIX_ONLY) is listed only under its cmdlet name.
 
   const cmdLines: string[] = [];
   for (const [key, entry] of Object.entries(CMD_HELP)) {
     if (!entry.examples?.[env]) continue;
-    if (env === 'windows' && SKIP_WINDOWS.has(key)) continue;
-
     let synopsis: string;
     if (env === 'windows') {
       const aliases = reverseAliases[key] ?? [];
       const fullName = aliases.find((a) => a.includes('-'));
       const shortAlias = aliases.find((a) => !a.includes('-'));
+      if (!fullName && UNIX_ONLY.has(key)) continue;
       synopsis = fullName
         ? shortAlias ? `${toPascalCase(fullName)} (${shortAlias})` : toPascalCase(fullName)
         : entry.synopsis;
@@ -3166,6 +3172,8 @@ function getHelpText(env: TerminalEnv = 'linux'): string {
       `  ${'about'.padEnd(COL)}Informations sur le projet`,
     ],
     windows: [
+      `  ${'Measure-Object (measure)'.padEnd(COL)}Compter les lignes, les mots ou les caractères`,
+      `  ${'icacls'.padEnd(COL)}Afficher ou modifier les droits d'un fichier`,
       `  ${'$env:VAR = "val"'.padEnd(COL)}Définir une variable d'environnement`,
       `  ${'Get-ChildItem Env:'.padEnd(COL)}Lister toutes les variables d'env`,
       `  ${'Start-Job { ... }'.padEnd(COL)}Lancer un job en arrière-plan`,
@@ -3215,6 +3223,10 @@ function getCmdHelp(cmdName: string, env: TerminalEnv = 'linux'): OutputLine[] |
     { text: '', type: 'output' },
     { text: entry.description, type: 'output' },
   ];
+
+  // `help grep` on Windows explains the command, and says it is not there.
+  const instead = env === 'windows' ? UNIX_ONLY.get(cmdName) : undefined;
+  if (instead !== undefined) lines.push({ text: '', type: 'output' }, unixHint(cmdName, instead));
 
   if (entry.options?.length) {
     lines.push({ text: '', type: 'output' });
@@ -3355,12 +3367,12 @@ function doubleBracket(state: TerminalState, line: string, env: TerminalEnv): Co
 
 /** Unix commands Windows does not have, and what to type in PowerShell instead. */
 const UNIX_ONLY: ReadonlyMap<string, string> = new Map([
-  ['grep', 'Select-String bash notes.txt'],
-  ['head', 'Get-Content notes.txt -TotalCount 10'],
-  ['tail', 'Get-Content notes.txt -Tail 10'],
-  ['wc', 'Get-Content notes.txt | Measure-Object -Line'],
-  ['touch', 'New-Item notes.txt'],
-  ['chmod', 'icacls notes.txt'],
+  ['grep', 'Select-String "notes" documents\\notes.txt'],
+  ['head', 'Get-Content documents\\notes.txt -TotalCount 10'],
+  ['tail', 'Get-Content documents\\notes.txt -Tail 10'],
+  ['wc', 'Get-Content documents\\notes.txt | Measure-Object -Line'],
+  ['touch', 'New-Item memo.txt'],
+  ['chmod', 'icacls documents\\notes.txt'],
   ['env', 'Get-ChildItem Env:'],
   ['printenv', 'Get-ChildItem Env:'],
   ['export', '$env:EDITOR = "code"'],
@@ -3371,12 +3383,15 @@ const UNIX_ONLY: ReadonlyMap<string, string> = new Map([
   ['crontab', 'Get-ScheduledTask'],
 ]);
 
+const unixHint = (typed: string, instead: string): OutputLine =>
+  ({ text: `${typed} est une commande d'Unix, absente de PowerShell. L'équivalent : ${instead}`, type: 'info' });
+
 /** `grep` typed in PowerShell: not found, like on a real Windows, with its equivalent. Null for any other command. */
 function unixOnWindows(typed: string, state: TerminalState): CommandOutput | null {
   const instead = UNIX_ONLY.get(typed.toLowerCase());
   if (instead === undefined) return null;
   const missing = commandNotFound(typed, state);
-  return { ...missing, lines: [...missing.lines, { text: `${typed} est une commande d'Unix, absente de PowerShell. L'équivalent : ${instead}`, type: 'info' }] };
+  return { ...missing, lines: [...missing.lines, unixHint(typed, instead)] };
 }
 
 /** Builtins of bash and zsh whose whole point is the shell itself: status, variables, exact text. */
@@ -3563,6 +3578,14 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
         lines: errors.length ? errors : [{ text: String(out.filter((l) => l.type === 'output').length), type: 'output' }],
         newState,
       };
+    }
+    // `(Get-ChildItem).Count` — one object per file, the PowerShell `ls | wc -l`.
+    const listCount = trimmed.match(/^\(\s*((?:get-childitem|gci|ls|dir)(?:\s[^|;&()]*)?)(?:\|\s*measure(?:-object)?\s*)?\)\.count$/i);
+    if (listCount) {
+      const out = processCommand(newState, `${listCount[1]} | Measure-Object`, env).lines;
+      const errors = out.filter((l) => l.type === 'error');
+      const count = out.map((l) => /^Count\s+: (\d+)/.exec(l.text)?.[1]).find((n) => n !== undefined) ?? '0';
+      return { lines: errors.length ? errors : [{ text: count, type: 'output' }], newState };
     }
     // `[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("…"))` and its reverse.
     const base64 = runPsBase64(trimmed);
