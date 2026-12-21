@@ -5,6 +5,18 @@
 
 ---
 
+## 🧭 21 December 2026 — Every job says what it asks for
+
+*Career paths · 8 competency frameworks out of 8*
+
+**The challenge:** the 82 lessons were read again job by job, with a simple question: are they enough for this work? The content was often there, but the path did not lead to it. The Cybersecurity path ignored the lesson on hardening a machine, the one for teachers skipped `pwd`, `ls` and `cd`. And five jobs out of eight did not have their list of competencies yet.
+
+**The decision:** 40 lesson links join six paths, and the five missing lists are written: system administration, cybersecurity, support, creatives and teachers. A competency already taught points to its lessons, and to the public LPI objective that recognises it when there is one. What is not taught yet (logs, disk, archives, bulk renaming) says so clearly instead of pretending.
+
+**The impact:** 53 new competencies for these five jobs, 39 of them already covered by lessons and 14 waiting for content to come. A test now refuses a path without a framework. An assignment already given to a class follows its path: it also counts the added lessons.
+
+---
+
 ## 🪟 21 December 2026 — PowerShell is not bash
 
 *Practice terminal · Windows · mobile · end of the audit from A to Z*

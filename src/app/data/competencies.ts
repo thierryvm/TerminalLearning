@@ -12,11 +12,17 @@
  * Gardé par src/test/competencies.test.ts et src/test/i18n/competencies.test.tsx.
  */
 
+import { ADMIN_SYSTEME } from './referentials/adminSysteme';
+import { CREATIFS_BUREAUTIQUE } from './referentials/creatifsBureautique';
+import { CYBERSECURITE } from './referentials/cybersecurite';
+import { ENSEIGNANTS_ETUDIANTS } from './referentials/enseignantsEtudiants';
+import { SUPPORT_INFORMATIQUE } from './referentials/supportInformatique';
+
 export type CompetencyLevel = 'fondations' | 'operationnel' | 'autonome';
 
 export const COMPETENCY_LEVELS: readonly CompetencyLevel[] = ['fondations', 'operationnel', 'autonome'];
 
-export type FrameworkId = 'lpi-010' | 'lpi-101';
+export type FrameworkId = 'lpi-010' | 'lpi-101' | 'lpi-102';
 
 /** Référentiels publics cités. Noms officiels, en anglais comme leurs auteurs les publient. */
 export const FRAMEWORKS: Record<FrameworkId, { name: string; short: string; url: string; objectives: Record<string, string> }> = {
@@ -39,8 +45,27 @@ export const FRAMEWORKS: Record<FrameworkId, { name: string; short: string; url:
     short: 'LPIC-1',
     url: 'https://www.lpi.org/our-certifications/exam-101-objectives/',
     objectives: {
+      '102.4': 'Use Debian package management',
       '103.1': 'Work on the command line',
       '103.2': 'Process text streams using filters',
+      '103.4': 'Use streams, pipes and redirects',
+      '103.5': 'Create, monitor and kill processes',
+      '104.5': 'Manage file permissions and ownership',
+    },
+  },
+  'lpi-102': {
+    name: 'LPIC-1 (102-500)',
+    short: 'LPIC-1',
+    url: 'https://learning.lpi.org/en/learning-materials/102-500',
+    objectives: {
+      '105.1': 'Customize and use the shell environment',
+      '107.2': 'Automate system administration tasks by scheduling jobs',
+      '108.2': 'System logging',
+      '109.3': 'Basic network troubleshooting',
+      '109.4': 'Configure client side DNS',
+      '110.1': 'Perform security administration tasks',
+      '110.2': 'Setup host security',
+      '110.3': 'Securing data with encryption',
     },
   },
 };
@@ -177,10 +202,10 @@ export const REFERENTIALS: readonly CareerReferential[] = [
         id: 'trouver-ses-donnees',
         level: 'operationnel',
         statement: 'Retrouver tous les fichiers de données d’un projet et lancer une commande sur chacun.',
-        lessons: [],
+        lessons: ['fichiers/find'],
         commands: ['find', 'xargs'],
         objectives: [{ framework: 'lpi-010', id: '012.3' }],
-        availableWhen: 'la leçon sur la recherche de fichiers',
+        availableWhen: 'la leçon sur xargs, qui lance une commande sur chaque fichier trouvé',
       },
       {
         id: 'archiver-un-jeu',
@@ -232,8 +257,8 @@ export const REFERENTIALS: readonly CareerReferential[] = [
         id: 'versionner-proprement',
         level: 'operationnel',
         statement: 'Enregistrer son travail en commits courts et lisibles : voir ce qui a changé, choisir ce qui part, écrire un message qui dit pourquoi.',
-        lessons: ['git/git-add-commit', 'git/git-status-log'],
-        commands: ['git_status', 'git_add', 'git_commit'],
+        lessons: ['git/git-config', 'git/git-add-commit', 'git/git-status-log'],
+        commands: ['git_config', 'git_status', 'git_add', 'git_commit'],
         objectives: [],
         practice: 'Un historique propre est ce qu’une équipe relit en premier quand quelque chose casse.',
       },
@@ -286,8 +311,8 @@ export const REFERENTIALS: readonly CareerReferential[] = [
         id: 'synchroniser-avec-l-equipe',
         level: 'operationnel',
         statement: 'Relier son dépôt à un dépôt distant, récupérer le travail des autres et publier le sien.',
-        lessons: ['github-collaboration/git-remote', 'github-collaboration/git-push-pull'],
-        commands: ['git_remote', 'git_push', 'git_pull', 'git_fetch'],
+        lessons: ['github-collaboration/git-remote', 'github-collaboration/git-push-pull', 'github-collaboration/git-fetch-clone'],
+        commands: ['git_clone', 'git_remote', 'git_push', 'git_pull', 'git_fetch'],
         objectives: [],
         practice: 'Le code d’une équipe vit sur un serveur partagé, pas sur un seul ordinateur.',
       },
@@ -299,6 +324,23 @@ export const REFERENTIALS: readonly CareerReferential[] = [
         commands: ['git_merge', 'git_status'],
         objectives: [],
         practice: 'Deux personnes qui touchent le même fichier, c’est tous les jours.',
+      },
+      {
+        id: 'liberer-un-port',
+        level: 'operationnel',
+        statement: 'Repérer un serveur local oublié dans la liste des processus, puis l’arrêter pour libérer son port.',
+        lessons: ['processus/ps', 'processus/kill'],
+        commands: ['ps', 'kill'],
+        objectives: [{ framework: 'lpi-101', id: '103.5' }],
+      },
+      {
+        id: 'dialoguer-avec-un-serveur',
+        level: 'operationnel',
+        statement: 'Interroger une API en ligne de commande et se connecter à un serveur avec une clé SSH.',
+        lessons: ['reseau/curl', 'reseau/ssh'],
+        commands: ['curl', 'ssh'],
+        objectives: [{ framework: 'lpi-102', id: '110.3' }],
+        practice: 'Avant d’accuser le code, on vérifie ce que le serveur répond vraiment.',
       },
       {
         id: 'proposer-une-pull-request',
@@ -316,6 +358,15 @@ export const REFERENTIALS: readonly CareerReferential[] = [
         lessons: ['variables/scripts'],
         commands: ['chmod', 'source'],
         objectives: [{ framework: 'lpi-010', id: '013.3' }],
+      },
+      {
+        id: 'faire-tourner-les-tests',
+        level: 'autonome',
+        statement: 'Mettre en place un workflow GitHub Actions qui lance les tests à chaque Pull Request.',
+        lessons: ['github-collaboration/github-actions'],
+        commands: [],
+        objectives: [],
+        practice: 'Une équipe fusionne ce que ses tests ont vérifié, pas ce qu’on lui promet.',
       },
       {
         id: 'relire-le-code-de-l-ia',
@@ -339,7 +390,7 @@ export const REFERENTIALS: readonly CareerReferential[] = [
     ],
     beyond: [
       'Un langage de programmation : JavaScript/TypeScript ou Python pour commencer',
-      'Les tests automatisés et l’intégration continue',
+      'L’écriture de tests automatisés dans ton langage',
       'La relecture de code en équipe (revue de Pull Request)',
     ],
   },
@@ -461,6 +512,11 @@ export const REFERENTIALS: readonly CareerReferential[] = [
       'Un langage de script pour automatiser : Python ou bash avancé',
     ],
   },
+  ADMIN_SYSTEME,
+  CYBERSECURITE,
+  SUPPORT_INFORMATIQUE,
+  CREATIFS_BUREAUTIQUE,
+  ENSEIGNANTS_ETUDIANTS,
 ];
 
 export function findReferential(pathSlug: string): CareerReferential | undefined {
