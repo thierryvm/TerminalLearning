@@ -89,7 +89,7 @@ describe('validatePwd', () => {
 describe('validateLs', () => {
   it('accepts "ls"', () => expect(validateLs('ls', linux)).toBe(true));
   it('accepts "ls -l"', () => expect(validateLs('ls -l', linux)).toBe(true));
-  it('accepts "ls documents"', () => expect(validateLs('ls documents', linux)).toBe(true));
+  it('rejects "ls documents" (another directory)', () => expect(validateLs('ls documents', linux)).toBe(false));
   it('accepts "Get-ChildItem" on windows', () => expect(validateLs('Get-ChildItem', win)).toBe(true));
   it('accepts "dir" on windows', () => expect(validateLs('dir', win)).toBe(true));
   it('accepts "gci" on windows', () => expect(validateLs('gci', win)).toBe(true));
@@ -110,7 +110,7 @@ describe('validateLsLa', () => {
 describe('validateCommandAnatomy', () => {
   it('accepts "man ls" on linux', () => expect(validateCommandAnatomy('man ls', linux)).toBe(true));
   it('accepts "man ls" on macos', () => expect(validateCommandAnatomy('man ls', macos)).toBe(true));
-  it('accepts "man cd" (any command name)', () => expect(validateCommandAnatomy('man cd', linux)).toBe(true));
+  it('rejects "man cd" (not the command that lists)', () => expect(validateCommandAnatomy('man cd', linux)).toBe(false));
   it('accepts "ls --help" on linux', () => expect(validateCommandAnatomy('ls --help', linux)).toBe(true));
   it('accepts "man ls" on windows (simulator)', () => expect(validateCommandAnatomy('man ls', win)).toBe(true));
   it('accepts "Get-Help ls" on windows (forward-compat PR #5)', () => expect(validateCommandAnatomy('Get-Help ls', win)).toBe(true));
@@ -307,8 +307,10 @@ describe('validateTee', () => {
 
 // ── Variables ─────────────────────────────────────────────────────────────────
 describe('validateEnvVars', () => {
-  it('accepts "export MY_VAR=value"', () => expect(validateEnvVars('export MY_VAR=value', linux)).toBe(true));
-  it('accepts "$env:MY_VAR = value" on windows', () => expect(validateEnvVars('$env:MY_VAR = value', win)).toBe(true));
+  it('accepts "export GREETING=Hello"', () => expect(validateEnvVars('export GREETING=Hello', linux)).toBe(true));
+  it('accepts "$env:GREETING = Hello", quoted, on windows', () => expect(validateEnvVars("$env:GREETING = 'Hello'", win)).toBe(true));
+  it('accepts quotes around the value', () => expect(validateEnvVars('export GREETING="Hello"', linux)).toBe(true));
+  it('rejects another variable than the one asked for', () => expect(validateEnvVars('export MY_VAR=value', linux)).toBe(false));
   it('rejects "MY_VAR=value" (no export)', () => expect(validateEnvVars('MY_VAR=value', linux)).toBe(false));
 });
 

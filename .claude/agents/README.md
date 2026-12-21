@@ -89,7 +89,7 @@ Les agents se cumulent. PR à périmètre mixte : gates spécialisés d'abord, `
 | Tout code exécutable (`src/`, `api/`, `supabase/`) | **`feature-dev:code-reviewer`** (agent plugin, hors `.claude/agents/`) | **Avant** toute PR de code — obligatoire, en plus de Sourcery (exemptées : PR docs-only ou config triviale) |
 | `src/app/data/curriculum.ts` | `curriculum-validator` | **Avant** d'écrire la modification |
 | `curriculum.ts`, `terminalEngine.ts`, `src/app/data/commands/*.ts`, `lessonSetup.ts`, `validators.ts`, tests | `test-runner` | **Après**, avant push (cliquets THI-353 : `lessonFidelity.test.ts`, `lessonTheory.test.ts`) |
-| `terminalEngine.ts`, `src/app/data/commands/*.ts`, `lessonSetup.ts`, `src/test/lessonSolutions.ts`, théorie des leçons | `terminal-fidelity-auditor` | **Avant** d'ouvrir la PR |
+| `terminalEngine.ts`, `src/app/data/commands/*.ts`, `lessonSetup.ts`, `src/app/data/lessonSolutions.ts`, théorie des leçons | `terminal-fidelity-auditor` | **Avant** d'ouvrir la PR |
 | `src/app/data/validators.ts` seul | `content-auditor` | **Avant** d'ouvrir la PR |
 | Composant UI (`*.tsx`) | `ui-auditor` | **Avant** d'ouvrir la PR |
 | Layout, nav, sidebar, drawer, forms, `src/styles/*.css`, `index.html` | `mobile-responsive-auditor` | **Avant** d'ouvrir la PR (WebKit iOS + desktop préservé) |

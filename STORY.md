@@ -782,6 +782,14 @@ Thierry a demandé un audit franc : le parcours Hacking éthique prépare-t-il v
 
 Le module Sécurité offensive commence par là, en trois leçons, avec une règle : chaque faille trouvée est aussi corrigée. Les audits ont fait leur travail. Le simulateur laissait `mv` sortir un fichier d'un dossier protégé sans `sudo`, et une commande ratée pouvait valider une étape. Les deux sont corrigés : un simulateur qui enseigne la sécurité ne peut pas être une passoire.
 
+### « Je copie, je colle, bravo » (22 décembre 2026)
+
+Thierry a rejoué la leçon sur les scripts et s'est moqué de sa propre plateforme : la consigne donnait la commande, il l'a copiée, et le site l'a félicité. La mission du module Fichiers avait pourtant déjà montré une autre voie. Elle était restée l'exception.
+
+On a compté avant de corriger : 80 exercices sur 82 donnaient leur réponse. La nouvelle règle tient en une phrase : la théorie apprend le geste, la consigne demande un résultat, et l'élève fait le lien. Celui qui bloque reçoit une piste, puis la réponse après trois essais.
+
+Demander un résultat a un prix. Il faut accepter tous les chemins honnêtes, et pas seulement celui qu'on avait en tête. L'exercice regarde donc ce que la commande a produit, et plus seulement ce qui a été tapé.
+
 ---
 
 ## Épilogue ouvert
@@ -797,4 +805,4 @@ Ce journal continuera d'être écrit tant que le projet continue d'être constru
 ---
 
 *Terminal Learning est un projet open source, construit bénévolement en Belgique.*
-*Dernière mise à jour : 14 décembre 2026.*
+*Dernière mise à jour : 22 décembre 2026.*
