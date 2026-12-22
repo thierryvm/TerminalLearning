@@ -158,6 +158,8 @@ const fr = {
     pathNotValidated: (done: number, total: number) =>
       `Réussir cette leçon compte pour le module, pas pour ton parcours. Parcours : ${done}/${total} niveaux, validés uniquement par leurs épreuves.`,
     previewOnly: ' (en aperçu, module pas encore débloqué)',
+    /** Follows the lesson's own description, too short alone for a search result or a link preview. */
+    seoContext: (module: string) => `Leçon gratuite du module ${module}, avec un exercice dans un terminal en ligne.`,
     seoFallback: (lesson: string, module: string) =>
       `Apprends ${lesson} dans le module ${module}. Exercice interactif avec émulateur terminal. Gratuit, open source.`,
   },
@@ -359,6 +361,7 @@ const en: AppCopy = {
     pathNotValidated: (done, total) =>
       `Passing this lesson counts for the module, not for your path. Path: ${done}/${total} levels, validated only by their exams.`,
     previewOnly: ' (as a preview, module not unlocked yet)',
+    seoContext: (module) => `Free lesson from the ${module} module, with an exercise in an online terminal.`,
     seoFallback: (lesson, module) =>
       `Learn ${lesson} in the ${module} module. Interactive exercise with a terminal emulator. Free, open source.`,
   },

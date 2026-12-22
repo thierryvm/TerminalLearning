@@ -10,7 +10,7 @@
  * To regenerate after editing apple-touch-icon-source.svg:
  *   npm run icons:apple
  *
- * Same render pipeline as scripts/generate-og-image.mjs (resvg-js, no system
+ * Same render pipeline as scripts/og-image.mjs (resvg-js, no system
  * fonts needed for this glyph-free icon).
  */
 import { Resvg } from '@resvg/resvg-js';

@@ -5,7 +5,7 @@
  * which writes them into the HTML served before any JavaScript runs, so a
  * crawler sees the same head as a visitor.
  */
-import { TOTAL_COMMANDS } from './landingContent';
+import { MODULE_PREVIEWS, TOTAL_COMMANDS } from './landingContent';
 import { APP_COPY } from '../i18n/app';
 import type { Locale } from '../i18n/locale';
 import { localizePath } from '../i18n/paths';
@@ -16,9 +16,35 @@ export interface PageSeo {
   path: string;
   /** Language of the page when it is not French (sets html lang and og:locale). */
   lang?: 'en';
+  /** Title of the link preview, when the tab title without the brand does not say enough. */
+  shareTitle?: string;
+}
+
+/**
+ * Title of the link preview (og:title, twitter:title): the page title without
+ * the brand, which apps already show next to it (og:site_name, address, image).
+ */
+export function shareTitle({ title, shareTitle: own }: Pick<PageSeo, 'title' | 'shareTitle'>): string {
+  return own ?? title.replace(/ [—|·] Terminal Learning \| /, ' — ').replace(/ [—|·] Terminal Learning$/, '');
+}
+
+/** Alternative text of the share image, which shows the brand and the title. */
+export function shareImageAlt(seo: Pick<PageSeo, 'title' | 'shareTitle'>): string {
+  return `Terminal Learning — ${shareTitle(seo).replace(/^Terminal Learning — /, '')}`;
+}
+
+/** Address of the share image of a page, drawn at build time (scripts/og-image.mjs). */
+export function shareImagePath(path: string): string {
+  return path === '/' ? '/og-image.png' : `/og${path}.png`;
 }
 
 export const PAGE_SEO = {
+  // Same words as index.html, which is served as is at "/" (guarded by src/test/shareCards.test.ts).
+  home: {
+    title: 'Terminal Learning — Apprends le terminal pas à pas',
+    description: `Apprends le terminal gratuitement : ${MODULE_PREVIEWS.length} modules progressifs (Linux, macOS, Windows), émulateur interactif, progression sauvegardée. Débutants, open source.`,
+    path: '/',
+  },
   story: {
     title: 'Notre histoire — Terminal Learning | Collaboration humain et IA',
     description:
@@ -65,6 +91,18 @@ export function careerPathPageSeo(path: { slug: string; title: string; audience:
   };
 }
 
+/** The application (/app, /en/app). Its tab says "Dashboard", which tells nothing to whom receives the link. */
+export function appSeo(locale: Locale = 'fr'): PageSeo {
+  const t = APP_COPY[locale].dashboard;
+  return {
+    title: t.seoTitle,
+    description: t.seoDescription,
+    shareTitle: locale === 'en' ? `Learn the terminal in ${MODULE_PREVIEWS.length} modules` : `Apprendre le terminal en ${MODULE_PREVIEWS.length} modules`,
+    path: localizePath('/app', locale),
+    ...(locale === 'en' ? { lang: 'en' as const } : {}),
+  };
+}
+
 /** Title, description and path of the page of one command (/app/reference/:slug). */
 export function commandPageSeo(
   cmd: { id: string; name: string; summary: string; syntax: string },
@@ -106,7 +144,9 @@ export function lessonPageSeo(
 ): PageSeo {
   return {
     title: `${lesson.title} — ${mod.title} | Terminal Learning`,
-    description: lesson.description || APP_COPY[locale].lesson.seoFallback(lesson.title, mod.title),
+    description: lesson.description
+      ? `${lesson.description.replace(/[.\s]+$/, '')}. ${APP_COPY[locale].lesson.seoContext(mod.title)}`
+      : APP_COPY[locale].lesson.seoFallback(lesson.title, mod.title),
     path: localizePath(`/app/learn/${mod.id}/${lesson.id}`, locale),
     ...(locale === 'en' ? { lang: 'en' as const } : {}),
   };

@@ -17,6 +17,7 @@ import { ModuleRestart } from './dashboard/ModuleRestart';
 import { RestartCard } from './dashboard/RestartCard';
 import { CareerPathDashboardCard } from './paths/CareerPathDashboardCard';
 import { useUserRole } from '@/lib/hooks/useUserRole';
+import { appSeo } from '../data/pageSeo';
 import { useLocale } from '../i18n/locale';
 import { LOCKED_MODULE_COPY, modulesBefore } from '../i18n/lockedModules';
 import { NEXT_STEPS_COPY } from '../i18n/nextSteps';
@@ -75,11 +76,7 @@ export function Dashboard() {
   const { role } = useUserRole();
 
   const freeAccess = useFreeAccess();
-  usePageSEO({
-    title: t.seoTitle,
-    description: t.seoDescription,
-    path: to('/app'),
-  });
+  usePageSEO(appSeo(locale));
   useAlternates('/app');
 
   const firstIncompleteLesson = () => {

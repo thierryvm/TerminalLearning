@@ -11,12 +11,16 @@
  * The pages (listed in scripts/prerender-entry.tsx) are rendered with the
  * app's own components through Vite's SSR loader, so there is no second copy of the content to keep in sync.
  * vercel.json routes each path to its file before the SPA catch-all.
+ *
+ * Each page also gets its share image (dist/og/<path>.png), drawn from the same
+ * data: nothing to regenerate by hand when a lesson or a counter changes.
  */
 
 import { readFileSync, writeFileSync, mkdirSync } from 'fs';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { createServer } from 'vite';
+import { ogPng } from './og-image.mjs';
 import { withHead, withBody, withSitemapUrls, withAlternates } from './prerender-html.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -37,11 +41,15 @@ async function main() {
     consoleError(...args);
   };
   try {
-    const { renderPages } = await vite.ssrLoadModule('/scripts/prerender-entry.tsx');
+    const { renderPages, homeImage, shareOf } = await vite.ssrLoadModule('/scripts/prerender-entry.tsx');
     const extraSitemap = [];
+    const images = [homeImage];
     let lessons = 0;
-    for (const { seo, body, sitemap, listed, alternates } of renderPages()) {
-      const head = withHead(shell, seo);
+    for (const page of renderPages()) {
+      const { seo, body, sitemap, listed, alternates, personal } = page;
+      const share = shareOf(page);
+      images.push({ path: share.image, card: page.card });
+      const head = withHead(shell, seo, { share, personal });
       const html = withBody(alternates ? withAlternates(head, alternates === true ? '/' : alternates) : head, body);
       const out = resolve(dist, `.${seo.path}`, 'index.html');
       mkdirSync(dirname(out), { recursive: true });
@@ -51,7 +59,17 @@ async function main() {
       else console.log(`prerender: ${seo.path} (${Math.round(html.length / 1024)} kB)`);
     }
     console.log(`prerender: ${extraSitemap.length} generated pages (commands, career paths, English lessons)`);
-    console.log(`prerender: ${lessons} lesson pages`);
+    console.log(`prerender: ${lessons} lesson pages and the application`);
+    const started = Date.now();
+    let bytes = 0;
+    for (const { path, card } of images) {
+      const file = resolve(dist, `.${path}`);
+      const png = ogPng(card);
+      bytes += png.length;
+      mkdirSync(dirname(file), { recursive: true });
+      writeFileSync(file, png);
+    }
+    console.log(`prerender: ${images.length} share images (${Math.round(bytes / 1024 / images.length)} kB each, ${Math.round((Date.now() - started) / 1000)} s)`);
     // Command, career path and English lesson pages come from data files: add them to the built sitemap.
     const sitemapPath = resolve(dist, 'sitemap.xml');
     writeFileSync(sitemapPath, withSitemapUrls(readFileSync(sitemapPath, 'utf-8'), extraSitemap));
