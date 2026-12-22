@@ -28,6 +28,7 @@ import {
 } from './gitChecks';
 import { processRunning } from './commands/processes';
 import { journaux } from './modules/journaux';
+import { securiteReseau } from './modules/securiteReseau';
 import { missionLecture } from './modules/missionLecture';
 import { securiteOffensive } from './modules/securiteOffensive';
 import { comparer, decouper } from './modules/texteDecouper';
@@ -4717,6 +4718,7 @@ export const curriculum: Module[] = [
   },
   securiteOffensive,
   journaux,
+  securiteReseau,
 ];
 
 export function getModuleById(id: string): Module | undefined {

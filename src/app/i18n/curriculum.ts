@@ -174,6 +174,17 @@ export const CURRICULUM_EN: Record<string, ModuleText> = {
       'mission-enquete': { title: 'Mission — The night of the bike shop' },
     },
   },
+  'securite-reseau': {
+    title: 'Network security',
+    lessons: {
+      'adresses-reseau': { title: 'Addresses and local network — Who can see me?' },
+      'ports-exposes': { title: 'Open ports — Which doors can be seen?' },
+      'dns-domaines-trompeurs': { title: 'DNS and deceptive domains — Who is writing to me?' },
+      'empreinte-serveur': { title: 'The fingerprint of a server — Is it really the one?' },
+      'pare-feu': { title: 'The firewall — Closed by default' },
+      'mission-reseau': { title: 'Mission — The audit of the bookshop' },
+    },
+  },
 };
 
 export function moduleTitle(mod: Pick<Module, 'id' | 'title'>, locale: Locale): string {

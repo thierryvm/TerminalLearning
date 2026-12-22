@@ -1,0 +1,106 @@
+import type { OutputLine, TerminalEnv, TerminalState } from './types';
+import { activityOf, type DnsRecordType } from './activity';
+import type { TextToolResult } from './textTools';
+
+/**
+ * Names and addresses: `dig`, `nslookup` and `Resolve-DnsName` read the records
+ * of the lesson. Answers captured from DiG and nslookup 9.18 against a local
+ * server on 22 December 2026; the long form of `dig` is cut to what a lesson
+ * reads. Resolve-DnsName follows Microsoft's documentation.
+ */
+const IPV4 = /^\d{1,3}(?:\.\d{1,3}){3}$/;
+const RESOLVER = '8.8.8.8';
+const TYPES = ['A', 'AAAA', 'MX', 'TXT', 'NS', 'CNAME', 'SOA', 'PTR', 'ANY'];
+const out = (texts: string[]): OutputLine[] => texts.map((text) => ({ text, type: 'output' }));
+const cleanName = (name: string): string => name.toLowerCase().replace(/\.$/, '');
+
+/** Every record of a name; undefined when the name does not exist. Outside a lesson, every name exists. */
+function recordsOf(state: TerminalState, name: string): Partial<Record<DnsRecordType, string[]>> | undefined {
+  const { dns } = activityOf(state);
+  if (dns) return Object.prototype.hasOwnProperty.call(dns, name) ? dns[name] : undefined;
+  return { A: [name === 'google.com' ? '142.250.74.46' : '93.184.216.34'] };
+}
+
+/** The address of a host; undefined when it has none. An address stays itself. */
+export function addressOf(state: TerminalState, host: string): string | undefined {
+  return IPV4.test(host) ? host : recordsOf(state, cleanName(host))?.A?.[0];
+}
+
+type Answer = { exists: boolean; values: string[] };
+function ask(state: TerminalState, name: string, type: string): Answer {
+  const records = recordsOf(state, name);
+  return { exists: records !== undefined, values: records?.[type as DnsRecordType] ?? [] };
+}
+/** `10 mail.example.com` is written with its final dot, a text between quotes. */
+const written = (type: string, value: string): string => (type === 'TXT' ? `"${value}"` : type === 'MX' ? `${value}.` : value);
+
+const notSimulated = (text: string): TextToolResult => ({ lines: [{ text, type: 'info' }], status: 0 });
+
+export function runDig(state: TerminalState, args: string[]): TextToolResult {
+  let type: string | undefined;
+  let name: string | undefined;
+  let answerOnly = false;
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i];
+    if (a.startsWith('+')) { answerOnly ||= a === '+answer'; continue; }
+    if (a.startsWith('@')) continue;
+    if (a === '-x') return notSimulated('dig -x (d\'une adresse vers un nom) n\'est pas simulé ici.');
+    if (a === '-t') { type = args[++i]?.toUpperCase(); continue; }
+    if (a.startsWith('-')) { if (a === '-p') i++; continue; }
+    if (TYPES.includes(a.toUpperCase()) && type === undefined) type = a.toUpperCase();
+    else name ??= cleanName(a);
+  }
+  if (!name) return { lines: [{ text: 'Usage: dig <hostname>', type: 'error' }], status: 1 };
+  const asked = type ?? 'A';
+  const { exists, values } = ask(state, name, asked);
+  const texts = values.map((v) => written(asked, v));
+  if (args.includes('+short')) return { lines: out(texts), status: 0 };
+  const rows = texts.map((v) => `${name}. 299 IN ${asked} ${v}`);
+  if (answerOnly && args.includes('+noall')) return { lines: out(rows), status: 0 };
+  const lines = [
+    `; <<>> DiG 9.18.1 <<>> ${args.join(' ')}`,
+    ...(rows.length ? [';; ANSWER SECTION:', ...rows] : [`;; ->>HEADER<<- opcode: QUERY, status: ${exists ? 'NOERROR' : 'NXDOMAIN'}`, ';; QUERY: 1, ANSWER: 0']),
+    ';; Query time: 12 msec', `;; SERVER: ${RESOLVER}#53`,
+  ];
+  return { lines: out(lines), status: 0 };
+}
+
+export function runNslookup(state: TerminalState, args: string[], env: TerminalEnv): TextToolResult {
+  const option = args.find((a) => /^-(?:type|query|querytype|q)=/i.test(a));
+  const type = option?.split('=')[1].toUpperCase() ?? 'A';
+  const typed = args.find((a) => !a.startsWith('-'));
+  if (!typed) return { lines: [{ text: 'Usage: nslookup <hostname>', type: 'error' }], status: 1 };
+  const name = cleanName(typed);
+  const head = [`Server:  ${RESOLVER}`, `Address: ${RESOLVER}#53`];
+  const { exists, values } = ask(state, name, type);
+  if (!exists) {
+    return { lines: [...out(head), { text: env === 'windows' ? `*** ${RESOLVER} can't find ${name}: Non-existent domain` : `** server can't find ${name}: NXDOMAIN`, type: 'error' }], status: 1 };
+  }
+  if (!values.length) return { lines: out([...head, `*** Can't find ${name}: No answer`]), status: 0 };
+  const rows = type === 'TXT' ? values.map((v) => `${name} text = "${v}"`)
+    : type === 'MX' ? values.map((v) => (env === 'windows' ? `${name} MX preference = ${v.replace(' ', ', mail exchanger = ')}` : `${name} mail exchanger = ${v}.`))
+      : [`Name: ${name}`, ...values.map((v) => `Address: ${v}`)];
+  return { lines: out([...head, 'Non-authoritative answer:', ...rows]), status: 0 };
+}
+
+export function runResolveDnsName(state: TerminalState, args: string[]): TextToolResult {
+  const lower = args.map((a) => a.toLowerCase());
+  const valued = (...names: string[]) => { const i = lower.findIndex((a) => names.includes(a)); return i < 0 ? undefined : args[i + 1]; };
+  const positional = args.filter((a, i) => !a.startsWith('-') && !['-name', '-type', '-server'].includes(lower[i - 1]));
+  const typed = valued('-name') ?? positional[0];
+  const type = (valued('-type') ?? (valued('-name') ? positional[0] : positional[1]) ?? 'A').toUpperCase();
+  if (!typed) return { lines: [{ text: 'Usage: Resolve-DnsName <hostname>', type: 'error' }], status: 1 };
+  const name = cleanName(typed);
+  const { exists, values } = ask(state, name, type);
+  if (!exists) return { lines: [{ text: `Resolve-DnsName: ${name} : DNS name does not exist.`, type: 'error' }], status: 1 };
+  if (!values.length) return { lines: [], status: 0 };
+  const row = (cells: string[], widths: number[]) => cells.map((c, i) => c.padEnd(widths[i] ?? 0)).join(' ').trimEnd();
+  const table = (titles: string[], widths: number[], rows: string[][]) => out([row(titles, widths), row(titles.map((t) => '-'.repeat(t.length)), widths), ...rows.map((r) => row(r, widths))]);
+  if (type === 'MX') {
+    return { lines: table(['Name', 'Type', 'TTL', 'Section', 'NameExchange', 'Preference'], [30, 4, 4, 7, 30], values.map((v) => [name, 'MX', '299', 'Answer', v.split(' ')[1], v.split(' ')[0]])), status: 0 };
+  }
+  if (type === 'TXT') {
+    return { lines: table(['Name', 'Type', 'TTL', 'Section', 'Strings'], [30, 4, 4, 7], values.map((v) => [name, 'TXT', '299', 'Answer', `{${v}}`])), status: 0 };
+  }
+  return { lines: table(['Name', 'Type', 'TTL', 'Section', 'IPAddress'], [30, 4, 4, 7], values.map((v) => [name, type, '299', 'Answer', v])), status: 0 };
+}

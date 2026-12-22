@@ -1,13 +1,9 @@
 import type { TerminalState, TerminalEnv, CommandOutput, OutputLine } from './types';
+import { addressOf, runDig, runNslookup, runResolveDnsName } from './dns';
+import { firstContact, runSshKeyscan } from './remoteHosts';
 import { askSite, refusesHttps, SITE_HOST, type SiteAnswer } from './localSite';
 
 const IPV4 = /^\d{1,3}(?:\.\d{1,3}){3}$/;
-
-/** A stable address per host, so the output reads like the lessons. An address stays itself. */
-function fakeIp(host: string): string {
-  if (IPV4.test(host)) return host;
-  return host === 'google.com' ? '142.250.74.46' : '93.184.216.34';
-}
 
 /**
  * Options that take a value, per command: `ssh -p 2222 user@host` connects to
@@ -121,9 +117,13 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
     case 'ping': {
       const host = args.find((a) => !a.startsWith('-') && isNaN(Number(a))) ?? '';
       if (!host) return { lines: [{ text: 'Usage: ping <hostname>', type: 'error' }], newState };
+      const ip = addressOf(newState, host);
+      if (!ip) {
+        const text = env === 'windows' ? `Ping request could not find host ${host}. Please check the name and try again.` : env === 'macos' ? `ping: cannot resolve ${host}: Unknown host` : `ping: ${host}: Name or service not known`;
+        return { lines: [{ text, type: 'error' }], newState, status: 2 };
+      }
       if (env === 'windows') {
         // Windows ping: 4 echo requests, its own wording.
-        const ip = fakeIp(host);
         return {
           lines: [
             { text: IPV4.test(host) ? `Pinging ${host} with 32 bytes of data:` : `Pinging ${host} [${ip}] with 32 bytes of data:`, type: 'output' },
@@ -322,53 +322,21 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
       };
     }
 
-    case 'nslookup': {
-      const host = args[0] ?? '';
-      if (!host) return { lines: [{ text: 'Usage: nslookup <hostname>', type: 'error' }], newState };
-      return {
-        lines: [
-          { text: 'Server:  8.8.8.8', type: 'output' },
-          { text: 'Address: 8.8.8.8#53', type: 'output' },
-          { text: 'Non-authoritative answer:', type: 'output' },
-          { text: `Name: ${host}`, type: 'output' },
-          { text: `Address: ${fakeIp(host)}`, type: 'output' },
-        ],
-        newState,
-      };
-    }
+    case 'nslookup':
+      return { ...runNslookup(newState, args, env), newState };
+    case 'dig':
+      return { ...runDig(newState, args), newState };
+    case 'resolve-dnsname':
+      return { ...runResolveDnsName(newState, args), newState };
 
-    case 'dig': {
-      const host = args.find((a) => !a.startsWith('+') && !a.startsWith('@')) ?? '';
-      if (!host) return { lines: [{ text: 'Usage: dig <hostname>', type: 'error' }], newState };
-      if (args.includes('+short')) return { lines: [{ text: fakeIp(host), type: 'output' }], newState };
-      return {
-        lines: [
-          { text: `; <<>> DiG 9.18.1 <<>> ${host}`, type: 'output' },
-          { text: ';; ANSWER SECTION:', type: 'output' },
-          { text: `${host}. 299 IN A ${fakeIp(host)}`, type: 'output' },
-          { text: ';; Query time: 12 msec', type: 'output' },
-          { text: ';; SERVER: 8.8.8.8#53', type: 'output' },
-        ],
-        newState,
-      };
-    }
-
-    case 'resolve-dnsname': {
-      const host = args.find((a) => !a.startsWith('-')) ?? '';
-      if (!host) return { lines: [{ text: 'Usage: Resolve-DnsName <hostname>', type: 'error' }], newState };
-      return {
-        lines: [
-          { text: 'Name                           Type TTL  Section IPAddress', type: 'output' },
-          { text: '----                           ---- ---  ------- ---------', type: 'output' },
-          { text: `${host.padEnd(31)}A    299  Answer  ${fakeIp(host)}`, type: 'output' },
-        ],
-        newState,
-      };
-    }
+    case 'ssh-keyscan':
+      return { ...runSshKeyscan(newState, args), newState };
 
     case 'ssh': {
       const target = operands('ssh', args)[0] ?? '';
       if (!target) return { lines: [{ text: 'Usage: ssh user@hostname', type: 'error' }], newState };
+      const asked = firstContact(newState, target);
+      if (asked) return { ...asked, newState };
       return {
         lines: [
           { text: `ssh: connexion simulée vers ${target}`, type: 'info' },
@@ -421,5 +389,5 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
 
 export const NETWORK_COMMANDS = new Set([
   'ping', 'curl', 'wget', 'invoke-webrequest', 'iwr',
-  'nslookup', 'dig', 'resolve-dnsname', 'ssh', 'ssh-keygen', 'ssh-copy-id', 'scp',
+  'nslookup', 'dig', 'resolve-dnsname', 'ssh', 'ssh-keygen', 'ssh-copy-id', 'ssh-keyscan', 'scp',
 ]);

@@ -210,6 +210,43 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
     macos: ['echo "Adresse : 198.51.100.140" > incident.md', 'echo "Compte : claire" >> incident.md', 'echo "Heure : 03:47" >> incident.md', 'shasum -a 256 journaux/ssh.log journaux/access.log > empreintes.txt'],
     windows: ['echo "Adresse : 198.51.100.140" > incident.md', 'echo "Compte : claire" >> incident.md', 'echo "Heure : 03:47" >> incident.md', 'Get-FileHash journaux/*.log > empreintes.txt'],
   },
+  'securite-reseau/adresses-reseau': {
+    linux: ['ip -br a', 'echo "Pour Claire : 192.168.1.20" > reseau.txt', 'echo "Passerelle : 192.168.1.1" >> reseau.txt'],
+    macos: ['ifconfig', 'echo "Pour Claire : 192.168.1.20" > reseau.txt', 'echo "Passerelle : 192.168.1.1" >> reseau.txt'],
+    windows: ['ipconfig', 'echo "Pour Claire : 192.168.1.20" > reseau.txt', 'echo "Passerelle : 192.168.1.1" >> reseau.txt'],
+  },
+  'securite-reseau/ports-exposes': {
+    linux: ['sudo ss -t -l -n -p', 'echo "Port ouvert à tous : 6379" > constat.md', 'echo "Programme : redis-server" >> constat.md'],
+    macos: ['sudo lsof -i -P -n', 'echo "Port ouvert à tous : 6379" > constat.md', 'echo "Programme : redis-ser" >> constat.md'],
+    windows: ['Get-NetTCPConnection -State Listen', 'echo "Port ouvert à tous : 6379" > constat.md', 'echo "Programme : redis-server" >> constat.md'],
+  },
+  'securite-reseau/dns-domaines-trompeurs': {
+    all: ['dig +short TXT fournil.example', 'echo "Serveur non autorisé : 198.51.100.77" > verdict.txt', 'echo "Domaine trompeur : fourni1.example" >> verdict.txt'],
+    windows: ['Resolve-DnsName fournil.example -Type TXT', 'echo "Serveur non autorisé : 198.51.100.77" > verdict.txt', 'echo "Domaine trompeur : fourni1.example" >> verdict.txt'],
+  },
+  'securite-reseau/empreinte-serveur': {
+    all: ['ssh-keyscan -t ed25519 web.fournil.example sauvegarde.fournil.example > cles.txt', 'ssh-keygen -lf cles.txt', 'echo "sauvegarde.fournil.example" > alerte.txt'],
+  },
+  'securite-reseau/pare-feu': {
+    linux: ['sudo ufw status', 'sudo ufw allow 22/tcp && sudo ufw allow 443/tcp', 'sudo ufw enable', 'sudo ufw status'],
+    macos: [
+      '/usr/libexec/ApplicationFirewall/socketfilterfw --getglobalstate',
+      'sudo /usr/libexec/ApplicationFirewall/socketfilterfw --setglobalstate on',
+      'sudo /usr/libexec/ApplicationFirewall/socketfilterfw --setstealthmode on',
+      '/usr/libexec/ApplicationFirewall/socketfilterfw --getstealthmode',
+    ],
+    windows: [
+      'Get-NetFirewallRule -DisplayName "PostgreSQL*"',
+      'Disable-NetFirewallRule -DisplayName "PostgreSQL 5432"',
+      'New-NetFirewallRule -DisplayName "Bloquer 5432" -Direction Inbound -Protocol TCP -LocalPort 5432 -Action Block',
+      'Get-NetFirewallRule -DisplayName "Bloquer 5432"',
+    ],
+  },
+  'securite-reseau/mission-reseau': {
+    linux: ['echo "Port ouvert à tous : 3306" > audit.md', 'echo "Mauvaise empreinte : stock.librairie.example" >> audit.md', 'echo "Expéditeur non autorisé : 198.51.100.9" >> audit.md', 'sudo ufw allow 22/tcp && sudo ufw allow 443/tcp && sudo ufw enable'],
+    macos: ['echo "Port ouvert à tous : 3306" > audit.md', 'echo "Mauvaise empreinte : stock.librairie.example" >> audit.md', 'echo "Expéditeur non autorisé : 198.51.100.9" >> audit.md', 'sudo /usr/libexec/ApplicationFirewall/socketfilterfw --setglobalstate on && sudo /usr/libexec/ApplicationFirewall/socketfilterfw --setstealthmode on'],
+    windows: ['echo "Port ouvert à tous : 3306" > audit.md', 'echo "Mauvaise empreinte : stock.librairie.example" >> audit.md', 'echo "Expéditeur non autorisé : 198.51.100.9" >> audit.md', 'New-NetFirewallRule -DisplayName "Bloquer 3306" -Direction Inbound -Protocol TCP -LocalPort 3306 -Action Block'],
+  },
   'variables/shell-history': {
     linux: ['cat /home/alice/.bash_history', 'sudo chmod 600 /home/alice/.bash_history', 'ls -l /home/alice/.bash_history'],
     macos: ['cat /home/alice/.zsh_history', 'sudo chmod 600 /home/alice/.zsh_history', 'ls -l /home/alice/.zsh_history'],
