@@ -198,9 +198,9 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
   'reseau/scp': { all: ['scp documents/notes.txt user@serveur.example.com:/home/user/'] },
   // ── git ──
   'git/git-init': { all: ['mkdir mon-projet', 'cd mon-projet', 'git init'] },
-  'git/git-config': { all: ['git config --list'] },
+  'git/git-config': { all: ['git config --global user.name "Ada Lovelace"', 'git config --global user.email "ada@example.com"', 'git config --list'] },
   'git/git-add-commit': { all: ['git status', 'git add .', 'git commit -m "feat: premier commit"'] },
-  'git/git-status-log': { all: ['git status'] },
+  'git/git-status-log': { all: ['git status', 'git log --oneline'] },
   'git/git-diff-gitignore': { all: ['git diff', 'git add README.md', 'git diff --staged', 'git commit -m "docs: précise le README"'] },
   'git/git-undo': { all: ['git add README.md', 'git restore --staged README.md', 'git restore README.md'] },
   'git/git-branch': {
@@ -215,13 +215,13 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
     all: ['git remote add origin https://github.com/user/mon-projet.git', 'git remote -v', 'git remote set-url origin git@github.com:user/mon-projet.git'],
   },
   'github-collaboration/git-push-pull': {
-    all: ['git pull', 'echo "Contact" > contact.html', 'git add contact.html', 'git commit -m "feat: ajoute la page contact"', 'git push'],
-    windows: ['git pull', 'Set-Content contact.html "Contact"', 'git add contact.html', 'git commit -m "feat: ajoute la page contact"', 'git push'],
+    all: ['git pull', 'echo "Horaires" > horaires.html', 'git add horaires.html', 'git commit -m "feat: ajoute la page horaires"', 'git push'],
+    windows: ['git pull', 'Set-Content horaires.html "Horaires"', 'git add horaires.html', 'git commit -m "feat: ajoute la page horaires"', 'git push'],
   },
   'github-collaboration/git-fetch-clone': { all: ['git fetch', 'git log HEAD..origin/main --oneline', 'git merge origin/main'] },
   'github-collaboration/pull-requests': {
-    all: ['git switch -c feature/contact', 'echo "Contact" > contact.html', 'git add contact.html', 'git commit -m "feat: ajoute la page contact"', 'git push -u origin feature/contact'],
-    windows: ['git switch -c feature/contact', 'Set-Content contact.html "Contact"', 'git add contact.html', 'git commit -m "feat: ajoute la page contact"', 'git push -u origin feature/contact'],
+    all: ['git switch -c feature/tarifs', 'echo "Tarifs" > tarifs.html', 'git add tarifs.html', 'git commit -m "feat: ajoute la page tarifs"', 'git push -u origin feature/tarifs'],
+    windows: ['git switch -c feature/tarifs', 'Set-Content tarifs.html "Tarifs"', 'git add tarifs.html', 'git commit -m "feat: ajoute la page tarifs"', 'git push -u origin feature/tarifs'],
   },
   'github-collaboration/merge-strategies': { all: ['git merge --no-ff --no-edit feature/ma-feature', 'git branch -d feature/ma-feature'] },
   'github-collaboration/conflicts': {

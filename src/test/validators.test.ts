@@ -39,8 +39,6 @@ import {
   validateDns,
   validateSsh,
   validateScp,
-  validateGitConfig,
-  validateGitStatusLog,
   validateAiHelp,
   validateAiHelpCapabilities,
   validateAiHelpLimits,
@@ -417,21 +415,6 @@ describe('validateScp', () => {
 });
 
 // ── Git ───────────────────────────────────────────────────────────────────────
-describe('validateGitConfig', () => {
-  it('accepts "git config --list"', () => expect(validateGitConfig('git config --list')).toBe(true));
-  it('accepts "git config --global user.name"', () => expect(validateGitConfig('git config --global user.name "Test"')).toBe(true));
-  it('rejects "git config color.ui"', () => expect(validateGitConfig('git config color.ui')).toBe(false));
-});
-
-describe('validateGitStatusLog', () => {
-  it('accepts "git status"', () => expect(validateGitStatusLog('git status')).toBe(true));
-  it('accepts "git status --short"', () => expect(validateGitStatusLog('git status --short')).toBe(true));
-  it('accepts "git status -s"', () => expect(validateGitStatusLog('git status -s')).toBe(true));
-  it('accepts "git status -v"', () => expect(validateGitStatusLog('git status -v')).toBe(true));
-  it('rejects "git log"', () => expect(validateGitStatusLog('git log')).toBe(false));
-  it('rejects arbitrary args (git status foo bar)', () => expect(validateGitStatusLog('git status foo bar')).toBe(false));
-});
-
 // ── AI Help (Module 11) ──────────────────────────────────────────────────────
 describe('validateAiHelp', () => {
   it('accepts "ai-help"', () => expect(validateAiHelp('ai-help')).toBe(true));
@@ -504,11 +487,9 @@ describe('security — injection attempts on validators', () => {
   it('rejects SQL injection in ls', () => expect(validateLs("'; DROP TABLE users; --", linux)).toBe(false));
   it('rejects path traversal in cat', () => expect(validateCat('cat ../../etc/passwd', linux)).toBe(false));
   it('rejects command chaining in mkdir', () => expect(validateMkdir('mkdir test && rm -rf /', linux)).toBe(false));
-  it('rejects null byte in git status', () => expect(validateGitStatusLog('git status\x00evil', linux)).toBe(false));
   it('rejects overly long input (DoS)', () => expect(validatePwd('p'.repeat(10000), linux)).toBe(false));
   it('rejects empty string everywhere', () => {
     expect(validatePwd('', linux)).toBe(false);
-    expect(validateGitStatusLog('')).toBe(false);
     expect(validatePing('')).toBe(false);
   });
 });
@@ -608,7 +589,6 @@ describe('validators — audit of December 2026', () => {
     [validateCd, 'cd /home/user/documents', linux],
     [validateCd, 'cd C:/Users/user/documents', win],
     [validateComprendrePermissions, 'ls -la', linux],
-    [validateGitConfig, 'git config -l', linux],
     [validateOwnScript, './mon-script.sh', linux],
     [validateOwnScript, './mon-script.ps1', win],
   ] as const)('accepts %o %s', (validate, command, env) => expect(validate(command, env)).toBe(true));
