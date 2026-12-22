@@ -39,7 +39,7 @@ const SUPPORTED_ENVS = ['linux', 'macos', 'windows'] as const;
  * What the simulated terminal does and does not do. Replayed against the
  * engine in platformContext.test.ts, so this cannot drift from it.
  */
-export const NOT_SIMULATED_COMMANDS = ['less', 'tar', 'awk', 'vim', 'nano', 'jq', 'docker'] as const;
+export const NOT_SIMULATED_COMMANDS = ['less', 'awk', 'vim', 'nano', 'jq', 'docker'] as const;
 
 const FACTS: readonly string[] = [
   'How it works:',

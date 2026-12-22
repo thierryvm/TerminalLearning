@@ -38,6 +38,15 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
     all: ['mkdir -p archives/2026', 'cp -r documents archives/2026', 'rmdir downloads'],
     windows: ['mkdir archives\\2026', 'Copy-Item -Recurse documents archives\\2026', 'Remove-Item downloads'],
   },
+  'fichiers/espace-disque': {
+    all: ['df -h .', 'du -sh downloads/*', 'rm downloads/installateurs/jeu-demo.iso', 'df -h .'],
+    windows: ['Get-PSDrive C', '(Get-ChildItem downloads\\installateurs -Recurse | Measure-Object Length -Sum).Sum / 1MB', 'Remove-Item downloads\\installateurs\\jeu-demo.iso', 'Get-PSDrive C'],
+  },
+  'fichiers/tar': { all: ['tar -czf documents.tar.gz documents', 'tar -tzf documents.tar.gz', 'mkdir restauration', 'tar -xzf documents.tar.gz -C restauration'] },
+  'fichiers/zip': {
+    all: ['zip -r affiches.zip affiches', 'unzip -l downloads/voyage.zip', 'unzip downloads/voyage.zip -d voyage'],
+    windows: ['Compress-Archive affiches affiches.zip', 'tar -tf downloads\\voyage.zip', 'Expand-Archive downloads\\voyage.zip voyage'],
+  },
   'fichiers/find': {
     all: ["find . -name '*.md'", 'find . -type d', "find . -name '.env'"],
     windows: ['Get-ChildItem -Recurse -Filter *.md -Name', 'Get-ChildItem -Recurse -Directory -Name', 'Get-ChildItem -Recurse -Filter .env -Name'],

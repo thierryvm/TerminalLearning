@@ -30,7 +30,7 @@ const NAMES = ['projets', 'rapport', 'documents', 'ma-feature', 'nouvelle-featur
 
 /** French words that carry no accent and are not in the toolkit's list. */
 const PLAIN_FRENCH =
-  /(?<![\p{L}\p{N}_.-])(?:pas|est|pour|aucune?|indiquez|utilisez|tapez|sans|ligne|lignes|mots|chemin|paquets?|motif|contenu|du|au|ne|un|par|ici|sa|ses|son|votre|vos|ton|ta|mon|ma|mes|en vrai|quelle|avant|puis|bonjour|texte|erreur|nom|ou|configurer|lister|lancer|ouvrir|copier|afficher|supprimer|changer|comparer|annuler|fusionner|envoyer|cloner|initialiser|ajouter|retirer|voir|taper|aide|manuel|historique|suivi)(?![\p{L}\p{N}_.-])/iu;
+  /(?<![\p{L}\p{N}_.-])(?:pas|est|pour|aucune?|indiquez|utilisez|tapez|sans|ligne|lignes|mots|chemin|paquets?|motif|contenu|du(?! [-[]|:)|au|ne|un|par|ici|sa|ses|son|votre|vos|ton|ta|mon|ma|mes|en vrai|quelle|avant|puis|bonjour|texte|erreur|nom|ou|configurer|lister|lancer|ouvrir|copier|afficher|supprimer|changer|comparer|annuler|fusionner|envoyer|cloner|initialiser|ajouter|retirer|voir|taper|aide|manuel|historique|suivi)(?![\p{L}\p{N}_.-])/iu;
 
 /** French words left in a line. Punctuation is not read here: `ps` prints " ? " and PowerShell "Count : 6". */
 const french = (text: string): string[] => [
@@ -73,6 +73,7 @@ const NOT_A_MESSAGE: RegExp[] = [
   /^(feat|docs|chore|fix)(\(.*\))?: /, // commit messages of the example project
   /Mon App/, // its page titles
   /^(ne|le|en|aux|DU|Mon)$/, // PowerShell operators (-ne, -le), ps aux, `du`, a day of `git log`
+  /^(Try ')?du(:| -| [\w']*$)/, // the `du` tool, its options and its errors
   /^ps aux/,
   /^%Cpu/,
   /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) [A-Z][a-z]{2} [ \d]\d \d\d:\d\d:\d\d /, // what `date` prints (Mon = Monday)

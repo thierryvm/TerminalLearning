@@ -148,7 +148,7 @@ export const CAREER_PATHS_EN: Record<string, CareerPathText> = {
       'Close what is not needed, without cutting off your own access to the server.',
       'Find the service that stopped last night, and who logged in.',
     ],
-    upcoming: ['Archives and disk', 'Bash scripts', 'Linux system: apt, systemctl'],
+    upcoming: ['Bash scripts', 'Linux system: apt, systemctl'],
     mission: {
       title: 'The server is overloaded',
       pitch: 'Find out what is filling the disk and which service stopped last night.',
@@ -246,7 +246,7 @@ export const CAREER_PATHS_EN: Record<string, CareerPathText> = {
       'Keep the result of a diagnosis in a file to attach to the ticket.',
       'Test the connection before blaming the router.',
     ],
-    upcoming: ['Archives and disk', 'Diagnosing a workstation'],
+    upcoming: ['Diagnosing a workstation'],
     mission: {
       title: 'The accounting PC is crawling',
       pitch: 'Diagnose a fictional computer: disk, processes, network.',

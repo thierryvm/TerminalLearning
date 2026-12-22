@@ -40,7 +40,6 @@ export const REFERENTIALS_EN: Record<string, CompetencyText> = {
   'liberer-un-disque-plein': {
     statement: 'Find what is filling a disk, then archive or delete without breaking anything.',
     practice: 'A full disk stops services without warning: it is a classic outage, and an avoidable one.',
-    availableWhen: 'the lessons on disk and archives',
   },
   'securiser-un-serveur': {
     statement: 'Close what is not needed on a server: read the SSH or firewall setting in force, fix it, check it, without cutting off your own access.',
@@ -127,7 +126,6 @@ export const REFERENTIALS_EN: Record<string, CompetencyText> = {
   },
   'faire-de-la-place': {
     statement: 'Find what is filling a disk and put a folder into an archive.',
-    availableWhen: 'the lessons on disk and archives',
   },
   'examiner-un-poste-windows': {
     statement: 'Examine a Windows computer in PowerShell: network address, stopped services, latest events.',
@@ -157,8 +155,7 @@ export const REFERENTIALS_EN: Record<string, CompetencyText> = {
     statement: 'Create the list of files delivered to a client, read it back, sort it and count its lines.',
   },
   'livrer-une-archive': {
-    statement: 'Put a project into a single archive to send, and open the ones you receive.',
-    availableWhen: 'the lessons on archives',
+    statement: 'Put a project into a single archive to send, open the ones you receive, and make room when the disk fills up.',
   },
   'renommer-en-serie': {
     statement: 'Rename hundreds of files by a rule (date, client, number), after a dry run.',

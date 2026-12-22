@@ -88,10 +88,9 @@ export const ADMIN_SYSTEME: CareerReferential = {
       id: 'liberer-un-disque-plein',
       level: 'operationnel',
       statement: 'Trouver ce qui remplit un disque, puis archiver ou supprimer sans rien casser.',
-      lessons: [],
-      commands: ['tar', 'find'],
+      lessons: ['fichiers/espace-disque', 'fichiers/tar'],
+      commands: ['df', 'du', 'tar', 'find'],
       objectives: [{ framework: 'lpi-010', id: '013.1' }],
-      availableWhen: 'les leçons sur le disque et les archives',
       practice: 'Un disque plein arrête des services sans prévenir : c’est une panne classique, et évitable.',
     },
     {

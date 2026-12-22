@@ -5,6 +5,18 @@
 
 ---
 
+## 📦 22 December 2026 — Free up a disk, make an archive
+
+*Files module · 95 lessons · four career paths*
+
+**The challenge:** a full disk stops a website without warning, and a backup that was never opened is worth nothing. The System administration path announced these lessons as “coming soon”, and the practice terminal could not simulate them.
+
+**The decision:** three more lessons in the Files module. You look for what fills a disk and delete it, you archive a folder with `tar` then prove that the backup can be restored, you open a `.zip` you received without scattering its files everywhere. The big files are made up: they only have a size, and the room really comes back when you delete them. On Windows, you learn `Get-PSDrive`, `Compress-Archive` and `Expand-Archive`.
+
+**The impact:** the outputs of Linux and PowerShell 7.7 were captured from real tools, and those of `tar` on macOS from the same program, libarchive. Four competencies announced as “coming soon” can now be learned, in four paths: System administration, Data, Support and Creative work. The Reference page reaches 93 commands.
+
+---
+
 ## 🤖 22 December 2026 — AI and offensive security, to solve for real
 
 *Exercises · AI as a dev tool, Offensive security · fourth and last batch*
