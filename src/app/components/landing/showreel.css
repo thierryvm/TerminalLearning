@@ -136,25 +136,6 @@
 .sr-dot:nth-child(2) { animation-delay: 0.15s; }
 .sr-dot:nth-child(3) { animation-delay: 0.3s; }
 
-/* ── A counter that counts up (Chrome, Edge, Safari 16.4+, Firefox 128+) ─── */
-/* Elsewhere the number simply shows its final value.                        */
-
-@property --sr-count {
-  syntax: '<integer>';
-  inherits: false;
-  initial-value: 0;
-}
-@keyframes sr-count {
-  from { --sr-count: 0; }
-}
-.sr-counter {
-  --sr-count: var(--to);
-  counter-reset: sr var(--sr-count);
-  animation: sr-count 2.2s cubic-bezier(0.2, 0.6, 0.2, 1) both;
-  animation-delay: var(--d, 0ms);
-}
-.sr-counter::after { content: counter(sr); }
-
 /* ── Ambient light behind the stage ──────────────────────────────────────── */
 
 @keyframes sr-drift {

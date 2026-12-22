@@ -9,6 +9,7 @@ import {
   TUTOR_DEMO,
 } from '@/app/components/landing/terminalSequences';
 import { curriculum } from '@/app/data/curriculum';
+import { localizeLesson } from '@/app/i18n/lessons';
 import { exerciseSteps } from '@/app/data/exerciseSteps';
 import { scriptNotExecutable } from '@/app/data/lessonSetup';
 import { LANDING_COPY } from '@/app/i18n/landing';
@@ -49,17 +50,24 @@ describe('home page showreel — replayed in the practice terminal', () => {
     let state = createInitialState();
     EXERCISE_DEMO.forEach((demo, i) => {
       expect(displayPathForEnv(state.cwd, 'linux')).toBe(demo.dir);
-      expect(steps[i].check?.({ state, env: 'linux' } as never)).toBe(false);
+      expect(steps[i].check({ command: '', env: 'linux', state, prevState: state, lines: [] })).toBe(false);
       const result = processCommand(state, demo.command, 'linux');
       expect(result.lines, demo.command).toEqual(demo.output.map((line) => ({ ...line, type: 'success' })));
+      expect(steps[i].check({ command: demo.command, env: 'linux', state: result.newState, prevState: state, lines: result.lines })).toBe(true);
       state = result.newState;
-      expect(steps[i].check?.({ state, env: 'linux' } as never)).toBe(true);
-      // Same wording as the lesson; the scene only cuts the end of long steps.
-      expect(steps[i].instruction.replace(/`/g, '')).toContain(LANDING_COPY.fr.reel.exercise.steps[i]);
     });
+    // Same wording as the lesson in both languages; the scene only cuts the end of long texts.
+    for (const locale of ['fr', 'en'] as const) {
+      const exercise = localizeLesson(EXERCISE_LESSON.moduleId, lessons[0], locale).exercise!;
+      const shown = LANDING_COPY[locale].reel.exercise;
+      exerciseSteps(exercise).forEach((step, i) => expect(step.instruction.replace(/`/g, '')).toContain(shown.steps[i]));
+      expect(exercise.successMessage).toContain(shown.success);
+    }
   });
 
   it('tutor scene: the script is refused, and the rights to read do show why', () => {
+    const chmod = curriculum.find((m) => m.id === 'permissions')!.lessons.find((l) => l.id === 'chmod')!;
+    expect(chmod.exercise!.setup).toBe(scriptNotExecutable);
     const state = scriptNotExecutable.apply(createInitialState());
     expect(processCommand(state, TUTOR_DEMO.command, 'linux').lines).toEqual(TUTOR_DEMO.output.map((line) => ({ ...line, type: 'error' })));
     expect(processCommand(state, TUTOR_DEMO.check, 'linux').lines[0].text).toMatch(/^-rw-r--r-- /);

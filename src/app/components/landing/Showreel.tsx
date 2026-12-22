@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import {
   Monitor, ListChecks, Route, Bot, Users, Pause, Play, Check, CheckCircle2,
-  Copy, ShieldCheck, KeyRound, BookOpen, Briefcase, Flag,
+  Copy, ShieldCheck, Sparkles, KeyRound, BookOpen, Briefcase, Flag,
 } from 'lucide-react';
 import { useInView } from '../../hooks/useInView';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
@@ -25,8 +25,8 @@ import './showreel.css';
  * Every terminal line below is what the practice terminal answers: the commands
  * live in terminalSequences.ts and are replayed in the engine by
  * src/test/terminalSequences.test.ts. The exercise is a real lesson, and the
- * tutor and class scenes copy the panels of the app (TutorHeader, MessageList,
- * ClassCard).
+ * tutor and class scenes are simplified from the panels of the app (TutorHeader,
+ * MessageList, ClassCard), with their words.
  */
 
 /** How long a scene stays on screen before the tour moves on. */
@@ -169,8 +169,15 @@ function ExerciseScene() {
 
       <div className="sr-in rounded-xl border border-[var(--github-border-primary)] bg-[var(--github-border-secondary)]/90 px-3 py-2.5 sm:p-4 text-left" style={v({ d: 150 })}>
         <div className="flex items-center gap-2 text-xs font-semibold text-[var(--github-text-primary)] mb-1.5 sm:mb-2.5">
-          <ListChecks size={14} className="text-emerald-400" aria-hidden="true" />
-          {t.exercise.title}
+          {/* As in a lesson, « completed » takes the place of the title. */}
+          <span className="relative inline-flex items-center gap-2">
+            <ListChecks size={14} className="text-emerald-400" aria-hidden="true" />
+            {t.exercise.title}
+            <span className="sr-in absolute inset-y-0 left-0 inline-flex items-center gap-2 min-w-full whitespace-nowrap bg-[var(--github-border-secondary)]" style={v({ d: EXERCISE_DONE + 100 })}>
+              <CheckCircle2 size={14} className="text-emerald-400" aria-hidden="true" />
+              {t.exercise.done}
+            </span>
+          </span>
         </div>
         <ul className="space-y-1 sm:space-y-1.5 mb-2 sm:mb-3">
           {EXERCISE.map((e, i) => (
@@ -186,8 +193,7 @@ function ExerciseScene() {
         </ul>
         <div className="sr-pop relative overflow-hidden rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 sm:py-2 flex items-center gap-2" style={v({ d: EXERCISE_DONE + 100 })}>
           <span className="sr-sheen pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-emerald-300/25 to-transparent" style={v({ d: EXERCISE_DONE + 300 })} />
-          <CheckCircle2 size={15} className="text-emerald-400 shrink-0" aria-hidden="true" />
-          <span className="text-xs font-semibold text-emerald-300">{t.exercise.done}</span>
+          <span className="text-[11px] sm:text-xs text-emerald-300">{t.exercise.success}</span>
         </div>
         <div className="mt-2 sm:mt-3">
           <div className="flex justify-between text-[10px] sm:text-[11px] font-mono text-[var(--github-text-secondary)] mb-1">
@@ -347,7 +353,7 @@ function TutorScene() {
 
       <div className="sr-in rounded-xl border border-[var(--github-border-primary)] bg-[var(--github-bg)]/90 p-3" style={v({ d: askAt - 150 })}>
         <div className="flex items-center gap-2 text-[11px] font-semibold text-[var(--github-text-primary)] mb-3">
-          <Bot size={14} className="text-emerald-400" aria-hidden="true" /> {t.name}
+          <Sparkles size={14} className="text-emerald-400" aria-hidden="true" /> {t.name}
           <span className="ml-auto inline-flex items-center gap-1 font-normal text-[10px] text-[var(--github-text-secondary)]">
             <KeyRound size={11} aria-hidden="true" /> {t.key}
           </span>
@@ -386,7 +392,6 @@ const DEMO_CODE = '3f9a1c07be42';
 function ClassScene() {
   const t = LANDING_COPY[useLocale()].reel.classroom;
   const copiedAt = 1500;
-  const joinAt = copiedAt + 700;
   return (
     <div className="h-full flex items-center justify-center px-4 md:px-10">
       <div className="sr-in w-full max-w-lg rounded-xl border border-[var(--github-border-primary)] bg-[var(--github-bg)]/90 p-4 text-left shadow-2xl shadow-black/40">
@@ -399,7 +404,7 @@ function ClassScene() {
         </div>
         <div className="sr-in mt-2 flex items-center gap-2 text-xs sm:text-sm text-[var(--github-text-primary)]" style={v({ d: 400 })}>
           <Users size={14} className="text-emerald-400" aria-hidden="true" />
-          <span><span className="sr-counter" style={v({ to: CLASS_SIZE, d: joinAt })} /> {t.enrolled}</span>
+          <span>{CLASS_SIZE} {t.enrolled}</span>
         </div>
 
         <div className="sr-in mt-4 flex flex-wrap items-center justify-between gap-2 rounded-md border border-dashed border-[var(--github-border-primary)] bg-[var(--github-bg)]/40 p-3" style={v({ d: 600 })}>
@@ -415,7 +420,7 @@ function ClassScene() {
           </span>
         </div>
 
-        <div className="sr-in mt-4 flex items-center gap-2 text-[10px] sm:text-[11px] text-[var(--github-text-secondary)]" style={v({ d: joinAt + 1900 })}>
+        <div className="sr-in mt-4 flex items-center gap-2 text-[10px] sm:text-[11px] text-[var(--github-text-secondary)]" style={v({ d: copiedAt + 900 })}>
           <ShieldCheck size={13} className="text-emerald-400 shrink-0" aria-hidden="true" />
           {t.isolation}
         </div>
