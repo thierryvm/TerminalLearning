@@ -1,6 +1,7 @@
 /**
  * `ssh-keygen` as OpenSSH 10 prints it when the learner presses Enter at each
- * prompt (default file, empty passphrase). The key material is pseudo-random
+ * prompt (default file, empty passphrase, and « n » before overwriting). The
+ * terminal on screen asks those questions one at a time (keygenDialog.ts). The key material is pseudo-random
  * but shaped like the real thing: the public key blob has the real header, the
  * fingerprint is the SHA-256 of that blob as OpenSSH computes it, and the
  * randomart is drawn from those bytes with the same "drunken bishop" walk.
@@ -232,7 +233,13 @@ export interface KeygenRequest {
   /** `user@hostname`, the default comment. */
   defaultComment: string;
   sshDirExists: boolean;
+  /** The key goes straight into `~/.ssh`, which is created when missing. */
+  inSshDir?: boolean;
   keyExists: boolean;
+  /** The learner answered « y » to « Overwrite (y/n)? ». */
+  overwrite?: boolean;
+  /** The public key being replaced: the new one must differ from it. */
+  previousKey?: string;
   /** The key path (or its `.pub`) is a directory: OpenSSH asks to overwrite, then cannot write. */
   keyIsDirectory?: boolean;
   /** The folder of `-f dir/key` does not exist: OpenSSH fails when it saves. */
@@ -269,7 +276,7 @@ export function sshKeygen(req: KeygenRequest): KeygenResult {
   const fileShown = value('f');
   const keyPath = fileShown ?? `${req.sshDirShown}/id_${typeName}`;
 
-  const random = seeded(`${typeName}|${bits}|${comment}|${keyPath}`);
+  const random = seeded(`${typeName}|${bits}|${comment}|${keyPath}${req.previousKey ? `|${req.previousKey}` : ''}`);
   const blob = [...str(type.algo), ...type.blobTail(bits, random)];
   const fingerprint = sha256(blob);
   const publicKey = `${type.algo} ${base64(blob)} ${comment}`;
@@ -280,9 +287,13 @@ export function sshKeygen(req: KeygenRequest): KeygenResult {
   const lines: OutputLine[] = [out(`Generating public/private ${typeName} key pair.`)];
   if (fileShown === undefined) {
     lines.push(out(`Enter file in which to save the key (${keyPath}): `));
-    if (!req.sshDirExists) lines.push(out(`Created directory '${req.sshDirShown}'.`));
   }
-  if (req.keyExists || req.keyIsDirectory) lines.push(out(`${keyPath} already exists.`), out('Overwrite (y/n)? y'));
+  if (!req.sshDirExists && (fileShown === undefined || req.inSshDir)) lines.push(out(`Created directory '${req.sshDirShown}'.`));
+  if (req.keyExists || req.keyIsDirectory) {
+    lines.push(out(`${keyPath} already exists.`), out(`Overwrite (y/n)? ${req.overwrite ? 'y' : ''}`));
+    // Enter alone means no: nothing is written.
+    if (!req.overwrite) return { error: lines, status: 1 };
+  }
   if (req.keyIsDirectory) {
     return { error: [...lines, { text: `Saving key "${keyPath}" failed: Is a directory`, type: 'error' }], status: 1 };
   }

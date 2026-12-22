@@ -152,7 +152,7 @@ describe('Windows: firewall profiles and Select-String -NotMatch', () => {
     expect(run('windows', start, ['Set-NetFirewallProfile -Name Publik -Enabled True']).types).toEqual(['error']);
     expect(run('windows', start, ['Set-NetFirewallProfile -Name Public -Enabled oui']).types).toEqual(['error']);
     expect(run('windows', start, ['Set-NetFirewallProfile -Name Public -Enabled True -WhatIf'])).toMatchObject({ types: ['info'], state: { firewall: { Public: { enabled: false } } } });
-    expect(run('linux', createInitialState(), ['Get-NetFirewallProfile']).types).toEqual(['error']);
+    expect(run('linux', createInitialState(), ['Get-NetFirewallProfile']).types).toEqual(['error', 'info']);
   });
   it('keeps the lines without the word', () => {
     const files = ['echo a > n.txt', 'echo secret >> n.txt'];

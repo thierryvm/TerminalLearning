@@ -272,8 +272,10 @@ export const gitRepoWithWorkflow: LessonSetup = {
  * just a folder the lesson never mentions.
  */
 export const powershellProfile: LessonSetup = {
-  apply: (s) => ({
+  apply: (s, env) => ({
     ...s,
+    // A profile that exists has been read at startup: this account already allows its scripts.
+    ...(env === 'windows' ? { executionPolicy: 'RemoteSigned' } : {}),
     root: withNode(s.root, ['home', 'user', 'Documents', 'PowerShell'], {
       type: 'directory',
       permissions: 'drwxr-xr-x',
