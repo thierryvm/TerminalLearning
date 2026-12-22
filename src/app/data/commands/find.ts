@@ -1,3 +1,4 @@
+import { fileBytes } from './fileBytes';
 import type { FSNode, OutputLine } from './types';
 import { helpNote } from './textTools';
 import { permTest } from './modeBits';
@@ -29,7 +30,6 @@ export interface FindResult { lines: OutputLine[]; status: number }
 const err = (text: string): OutputLine => ({ text, type: 'error' });
 const out = (text: string): OutputLine => ({ text, type: 'output' });
 const note = (text: string): FindResult => ({ lines: [{ text, type: 'info' }], status: 0 });
-const utf8 = new TextEncoder();
 
 /** A word for the command line `-exec` and `xargs` build: quoted, so spaces and `;` stay inside it. */
 export const shellWord = (word: string) => (/^[\w./@%+=:,-]+$/.test(word) ? word : `'${word.replace(/'/g, `'\\''`)}'`);
@@ -97,7 +97,7 @@ const NOT_SIMULATED = new Map<string, number>([
 const SIZE_UNITS: Record<string, number> = { b: 512, c: 1, w: 2, k: 1024, M: 1024 ** 2, G: 1024 ** 3 };
 
 function sizeOf(node: FSNode): number {
-  return node.type === 'directory' ? 4096 : node.content === '' ? 0 : utf8.encode(node.content).length + 1;
+  return node.type === 'directory' ? 4096 : fileBytes(node.content);
 }
 
 interface Parsed { expr: Expr; maxDepth: number; minDepth: number; hasAction: boolean; deletes: boolean }

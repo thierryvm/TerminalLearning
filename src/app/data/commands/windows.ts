@@ -1,5 +1,6 @@
 import { nodeAt } from './gitTree';
 import { aclEntries, runIcacls } from './icacls';
+import { runGetPsDrive } from './diskUsage';
 import { runFirewallProfile } from './firewall';
 import { runFormatHex } from './hexdump';
 import { runGetWinEvent } from './journal';
@@ -13,6 +14,8 @@ import type { PsArgs } from './psParams';
 import { getProcessRows, processSelector, stopProcesses, tasklistRows } from './processes';
 
 export interface WindowsCmdDeps {
+  /** Compress-Archive and Expand-Archive, with the files they leave on disk. */
+  archive: (state: TerminalState, cmdlet: 'compress-archive' | 'expand-archive', args: string[]) => CommandOutput;
   cmdPwd: (state: TerminalState, env: TerminalEnv) => OutputLine[];
   cmdCd: (state: TerminalState, args: string[], env?: TerminalEnv) => { lines: OutputLine[]; newCwd?: string[] };
   cmdLs: (state: TerminalState, args: string[]) => OutputLine[];
@@ -637,6 +640,13 @@ export function handleWindows(
     case 'format-hex':
     case 'fhx':
       return env === 'windows' ? psResult(runFormatHex(args, undefined, fileAccess(newState, deps).read, (p) => deps.winPath(newState, p)).lines, newState) : null;
+    // ── Disk and archives → diskUsage.ts, psArchive.ts ────────────────────────
+    case 'get-psdrive':
+    case 'gdr':
+      return env === 'windows' ? { ...runGetPsDrive(newState.root, args), newState } : null;
+    case 'compress-archive':
+    case 'expand-archive':
+      return env === 'windows' ? deps.archive(newState, cmd, args) : null;
     case 'netstat':
       return env === 'windows' ? { ...runNetstat(newState, args), newState } : null;
     case 'quser':
@@ -742,6 +752,7 @@ export const WINDOWS_COMMANDS = new Set([
   'clear-host', 'cls',
   'md',
   'get-acl', 'icacls', 'takeown', 'get-filehash', 'get-netfirewallprofile', 'set-netfirewallprofile',
+  'get-psdrive', 'gdr', 'compress-archive', 'expand-archive',
   'get-nettcpconnection', 'get-winevent', 'format-hex', 'fhx', 'netstat', 'quser', 'query',
   'get-job', 'receive-job', 'stop-job', 'start-job',
   'open', 'pbcopy', 'pbpaste', 'brew', 'winget',
