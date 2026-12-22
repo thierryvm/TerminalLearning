@@ -75,4 +75,26 @@ describe('LessonPage — réussite vérifiée', () => {
     expect(fetchMock).not.toHaveBeenCalled();
     expect(screen.queryByTestId('verified-pass')).toBeNull();
   });
+
+  it('keeps the work in progress when the nickname changes in another tab', () => {
+    auth = { user: { id: 'u1', user_metadata: { terminal_name: 'thierry' } }, session: null };
+    const page = () => (
+      <MemoryRouter initialEntries={['/app/learn/navigation/pwd']}>
+        <Routes>
+          <Route path="/app/learn/:moduleId/:lessonId" element={<LessonPage />} />
+        </Routes>
+      </MemoryRouter>
+    );
+    const { rerender, container } = render(page());
+    expect(container.textContent).toContain('thierry@terminal-lab');
+    // Nothing typed yet: the new name shows at once.
+    auth = { user: { id: 'u1', user_metadata: { terminal_name: 'lea' } }, session: null };
+    rerender(page());
+    expect(container.textContent).toContain('lea@terminal-lab');
+    type('echo MARKER42');
+    auth = { user: { id: 'u1', user_metadata: { terminal_name: 'neo' } }, session: null };
+    rerender(page());
+    expect(container.textContent).toContain('MARKER42');
+    expect(container.textContent).toContain('lea@terminal-lab');
+  });
 });

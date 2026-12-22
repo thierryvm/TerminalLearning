@@ -191,18 +191,18 @@ describe('ProfilePage — display name edit', () => {
     renderProfile();
     fireEvent.click(screen.getByRole('button', { name: /modifier le nom affiché/i }));
     fireEvent.change(screen.getByRole('textbox', { name: /nom affiché/i }), { target: { value: 'New Name' } });
-    fireEvent.click(screen.getByRole('button', { name: /enregistrer/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^enregistrer$/i }));
     await waitFor(() =>
       expect(mockUpdateUser).toHaveBeenCalledWith({ data: { full_name: 'New Name' } }),
     );
-    await waitFor(() => expect(screen.queryByRole('textbox')).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByRole('textbox', { name: /nom affiché/i })).not.toBeInTheDocument());
   });
 
   it('trims whitespace before saving', async () => {
     renderProfile();
     fireEvent.click(screen.getByRole('button', { name: /modifier le nom affiché/i }));
     fireEvent.change(screen.getByRole('textbox', { name: /nom affiché/i }), { target: { value: '  Spaced  ' } });
-    fireEvent.click(screen.getByRole('button', { name: /enregistrer/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^enregistrer$/i }));
     await waitFor(() =>
       expect(mockUpdateUser).toHaveBeenCalledWith({ data: { full_name: 'Spaced' } }),
     );
@@ -212,7 +212,7 @@ describe('ProfilePage — display name edit', () => {
     renderProfile();
     fireEvent.click(screen.getByRole('button', { name: /modifier le nom affiché/i }));
     fireEvent.change(screen.getByRole('textbox', { name: /nom affiché/i }), { target: { value: '   ' } });
-    fireEvent.click(screen.getByRole('button', { name: /enregistrer/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^enregistrer$/i }));
     await waitFor(() => expect(screen.getByRole('alert')).toBeInTheDocument());
     expect(mockUpdateUser).not.toHaveBeenCalled();
   });
@@ -221,7 +221,7 @@ describe('ProfilePage — display name edit', () => {
     renderProfile();
     fireEvent.click(screen.getByRole('button', { name: /modifier le nom affiché/i }));
     fireEvent.click(screen.getByRole('button', { name: /annuler/i }));
-    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: /nom affiché/i })).not.toBeInTheDocument();
     expect(mockUpdateUser).not.toHaveBeenCalled();
   });
 
@@ -230,9 +230,62 @@ describe('ProfilePage — display name edit', () => {
     renderProfile();
     fireEvent.click(screen.getByRole('button', { name: /modifier le nom affiché/i }));
     fireEvent.change(screen.getByRole('textbox', { name: /nom affiché/i }), { target: { value: 'X' } });
-    fireEvent.click(screen.getByRole('button', { name: /enregistrer/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^enregistrer$/i }));
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(/network down/i));
     // stays in edit mode so the user can retry
     expect(screen.getByRole('textbox', { name: /nom affiché/i })).toBeInTheDocument();
+  });
+});
+
+describe('ProfilePage — terminal nickname', () => {
+  const field = () => screen.getByRole('textbox', { name: /nom dans le terminal/i });
+  const save = () => screen.getByRole('button', { name: /enregistrer le pseudo/i });
+  const preview = () => screen.getByTestId('terminal-name-preview');
+
+  beforeEach(() => {
+    mockUpdateUser.mockReset();
+    mockUpdateUser.mockResolvedValue({ error: null });
+    authState.user = { email: 'secret@example.com', user_metadata: { full_name: 'Thierry V' }, app_metadata: { provider: 'email' } };
+    authState.initialized = true;
+  });
+
+  it('starts from the first name, and previews what is typed', () => {
+    renderProfile();
+    expect(preview()).toHaveTextContent('thierry@terminal-lab:~$');
+    fireEvent.change(field(), { target: { value: 'Dark Hamster' } });
+    expect(preview()).toHaveTextContent('dark-hamster@terminal-lab:~$');
+  });
+
+  it('saves the cleaned nickname, never the raw text', async () => {
+    renderProfile();
+    fireEvent.change(field(), { target: { value: ' Éloïse! ' } });
+    fireEvent.click(save());
+    await waitFor(() => expect(mockUpdateUser).toHaveBeenCalledWith({ data: { terminal_name: 'eloise' } }));
+    expect(await screen.findByText('Pseudo enregistré.')).toBeInTheDocument();
+    expect(field()).toHaveValue('eloise');
+  });
+
+  it('erases it when the field is emptied', async () => {
+    authState.user!.user_metadata = { full_name: 'Thierry V', terminal_name: 'neo' };
+    renderProfile();
+    expect(preview()).toHaveTextContent('neo@terminal-lab:~$');
+    fireEvent.change(field(), { target: { value: '' } });
+    fireEvent.click(save());
+    await waitFor(() => expect(mockUpdateUser).toHaveBeenCalledWith({ data: { terminal_name: null } }));
+  });
+
+  it('refuses a name with no usable letter, and says so', () => {
+    renderProfile();
+    fireEvent.change(field(), { target: { value: '123' } });
+    expect(save()).toBeDisabled();
+    expect(screen.getByText(/au moins une lettre/i)).toBeInTheDocument();
+  });
+
+  it('reports a failed save', async () => {
+    mockUpdateUser.mockResolvedValue({ error: { message: 'boom' } });
+    renderProfile();
+    fireEvent.change(field(), { target: { value: 'neo' } });
+    fireEvent.click(save());
+    expect(await screen.findByRole('alert')).toHaveTextContent(/n'a pas pu être enregistré/i);
   });
 });

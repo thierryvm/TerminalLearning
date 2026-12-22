@@ -10,6 +10,7 @@
 import type { EnvId, Exercise, ExerciseCheckContext, ExerciseStep } from './curriculum';
 import type { FSNode, OutputLine, TerminalState } from './commands/types';
 import { nodeAt, onDiskOf, samePath } from './commands/gitTree';
+import { asLessonAccount } from './commands/account';
 import { isAncestor } from './commands/gitHistory';
 import { exerciseAccepts, type ValidateFn } from './validators';
 
@@ -135,7 +136,7 @@ export interface StepProgress {
  * stages and commits), but never skips a step whose result is missing.
  */
 export function progressExercise(exercise: Exercise, index: number, ctx: ExerciseCheckContext): StepProgress {
-  return onDiskOf(ctx.env, () => progress(exercise, index, ctx));
+  return onDiskOf(ctx.env, () => progress(exercise, index, asLessonAccount(ctx)));
 }
 
 function progress(exercise: Exercise, index: number, ctx: ExerciseCheckContext): StepProgress {

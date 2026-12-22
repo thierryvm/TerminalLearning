@@ -1,3 +1,4 @@
+import { currentAccount } from './account';
 import type { TerminalState, TerminalEnv, CommandOutput, OutputLine, GitCommit, GitState, DirectoryNode, FSNode } from './types';
 import {
   ancestors,
@@ -99,9 +100,9 @@ function allValues(args: string[], name: string): string[] {
 /** What `git init` writes in `.git/` (Git 2.56); Git for Windows adds its own core settings. */
 export function dotGit(env: TerminalEnv, branch = 'main'): DirectoryNode {
   const dir = (children: Record<string, FSNode> = {}): DirectoryNode =>
-    ({ type: 'directory', children, permissions: 'drwxr-xr-x', owner: 'user', group: 'user' });
+    ({ type: 'directory', children, permissions: 'drwxr-xr-x', owner: currentAccount(), group: currentAccount() });
   const file = (content: string): FSNode =>
-    ({ type: 'file', content, permissions: '-rw-r--r--', owner: 'user', group: 'user', size: content.length });
+    ({ type: 'file', content, permissions: '-rw-r--r--', owner: currentAccount(), group: currentAccount(), size: content.length });
   const core = env === 'windows'
     ? '\tfilemode = false\n\tbare = false\n\tlogallrefupdates = true\n\tsymlinks = false\n\tignorecase = true\n'
     : `\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n${env === 'macos' ? '\tignorecase = true\n\tprecomposeunicode = true\n' : ''}`;
@@ -2531,7 +2532,7 @@ export function handleGit(
       // The simulated remote holds one commit with a README, placed in its own directory as git does.
       const readme = `# ${dirName}\n`;
       const tree: Tree = { 'README.md': readme };
-      let root = placeDir(newState.root, target, { type: 'directory', children: {}, permissions: 'drwxr-xr-x', owner: 'user', group: 'user' });
+      let root = placeDir(newState.root, target, { type: 'directory', children: {}, permissions: 'drwxr-xr-x', owner: currentAccount(), group: currentAccount() });
       root = placeDir(root, [...target, '.git'], dotGit(env));
       root = writeFile(root, [...target, 'README.md'], readme);
       const cloned: GitState = {

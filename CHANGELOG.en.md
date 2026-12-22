@@ -17,6 +17,18 @@
 
 ---
 
+## 👤 22 December 2026 — The terminal carries your first name
+
+*Terminal · lessons · profile*
+
+**The challenge:** signed in or not, the student was always called `user`. A first attempt, in December, had broken the lessons on permissions: the terminal carried the student's name, but the files still belonged to `user`.
+
+**The decision:** signed-in students see their first name wherever a real system writes it: the prompt, the home folder, `whoami`, `ls -l`, git, and the lesson examples beside it. A nickname can be chosen on the Profile page, with a preview. The name is cleaned up (no accents, 16 characters at most) and never comes from the email address. Behind the scenes, exercises are still judged on the `user` account: the name is only a view.
+
+**The impact:** `PS C:\Users\thierry>` instead of `PS C:\Users\user>`. A test replays the answer to every exercise under seven names, on the three systems. Visitors keep `user`.
+
+---
+
 ## 🪟 22 December 2026 — The home folder of a real Windows PC
 
 *Terminal · lessons · Windows mode*

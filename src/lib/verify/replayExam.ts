@@ -9,6 +9,7 @@
  */
 import type { EnvId } from '@/app/data/curriculum';
 import { createInitialState, processCommand, type TerminalState } from '@/app/data/terminalEngine';
+import { withAccount } from '@/app/data/commands/account';
 import {
   FOUNDATIONS_EXAM_ID,
   drawFoundations,
@@ -32,10 +33,12 @@ export interface ExamReplayInput {
   attempt: number;
   env: EnvId;
   commands: readonly string[];
+  /** The learner's name in the terminal; ignored when it is not a valid one. */
+  account?: string;
 }
 
 export function replayExam(input: ExamReplayInput): { ok: boolean } {
-  const { examId, userId, attempt, env, commands } = input;
+  const { examId, userId, attempt, env, commands, account } = input;
   if (examId !== FOUNDATIONS_EXAM_ID) return { ok: false };
   if (typeof userId !== 'string' || !userId) return { ok: false };
   if (!Number.isInteger(attempt) || attempt < 0 || attempt > MAX_ATTEMPT) return { ok: false };
@@ -44,7 +47,7 @@ export function replayExam(input: ExamReplayInput): { ok: boolean } {
   if (!commands.every((c) => typeof c === 'string' && c.length <= REPLAY_LIMITS.maxCommandLength)) return { ok: false };
 
   const scenario = drawFoundations(examSeed(userId, attempt));
-  const state = replayFoundations(scenario, env, commands);
+  const state = replayFoundations(scenario, env, commands, account);
   return { ok: !!state && gradeFoundations(state, scenario, env).passed };
 }
 
@@ -57,8 +60,9 @@ export function replayFoundations(
   scenario: FoundationsScenario,
   env: EnvId,
   commands: readonly string[],
+  account?: string,
 ): TerminalState | null {
-  let state: TerminalState = foundationsState(createInitialState(env), scenario);
+  let state: TerminalState = withAccount(foundationsState(createInitialState(env), scenario), account);
   for (const raw of commands) {
     const typed = sanitise(raw.trim());
     if (!typed) continue;

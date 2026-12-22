@@ -1,4 +1,5 @@
 import type { FSNode, TerminalEnv, TerminalState } from './types';
+import { LESSON_ACCOUNT, currentAccount } from './account';
 import { nodeAt } from './gitTree';
 
 /**
@@ -12,9 +13,12 @@ import { nodeAt } from './gitTree';
 export const SITE_DIR: Record<TerminalEnv, string[]> = {
   linux: ['var', 'www', 'site'],
   macos: ['var', 'www', 'site'],
-  windows: ['home', 'user', 'site'],
+  windows: ['home', LESSON_ACCOUNT, 'site'],
 };
-export const SITE_OWNER: Record<TerminalEnv, string> = { linux: 'www-data', macos: '_www', windows: 'user' };
+export const SITE_OWNER: Record<TerminalEnv, string> = { linux: 'www-data', macos: '_www', windows: LESSON_ACCOUNT };
+/** The same while a command runs under the learner's own name (commands/account.ts). */
+const siteDir = (env: TerminalEnv): string[] => (env === 'windows' ? ['home', currentAccount(), 'site'] : SITE_DIR[env]);
+const siteOwner = (env: TerminalEnv): string => (env === 'windows' ? currentAccount() : SITE_OWNER[env]);
 /** `.example` is reserved for documentation (RFC 2606): this name can never be a real site. */
 export const SITE_HOST = 'boulangerie.example';
 
@@ -32,7 +36,7 @@ export interface SiteAnswer {
 
 /** The web server reads a file with its own account. */
 const readable = (node: FSNode, env: TerminalEnv): boolean =>
-  (node.owner === SITE_OWNER[env] ? node.permissions[1] : node.permissions[7]) === 'r';
+  (node.owner === siteOwner(env) ? node.permissions[1] : node.permissions[7]) === 'r';
 
 function errorPage(status: 301 | 403 | 404 | 405, server: string): string {
   const title = `${status} ${REASONS[status]}`;
@@ -50,7 +54,7 @@ function lengthOnTheWire(status: number, body: string): number {
 export function askSite(state: TerminalState, env: TerminalEnv, url: string, method = 'GET'): SiteAnswer | undefined {
   const m = /^(?:http:\/\/)?([^/:?#]+)(?::80)?(\/[^?#]*)?(?:[?#].*)?$/i.exec(url);
   if (!m || m[1].toLowerCase() !== SITE_HOST) return undefined;
-  if (nodeAt(state.root, SITE_DIR[env])?.type !== 'directory') return undefined;
+  if (nodeAt(state.root, siteDir(env))?.type !== 'directory') return undefined;
 
   const path = m[2] ?? '/';
   const server = SERVER[env];
@@ -60,12 +64,12 @@ export function askSite(state: TerminalState, env: TerminalEnv, url: string, met
     if (s === '..') segments.pop();
     else if (s && s !== '.') segments.push(s);
   }
-  let node = nodeAt(state.root, [...SITE_DIR[env], ...segments]);
+  let node = nodeAt(state.root, [...siteDir(env), ...segments]);
   const moved = node?.type === 'directory' && segments.length > 0 && !path.endsWith('/');
   if (node?.type === 'directory' && !moved) {
     segments.push('index.html');
     // A folder without a home page: nginx does not list it.
-    node = nodeAt(state.root, [...SITE_DIR[env], ...segments]) ?? node;
+    node = nodeAt(state.root, [...siteDir(env), ...segments]) ?? node;
   }
 
   const answer = (status: SiteAnswer['status'], type: string, body: string, extra: string[] = []): SiteAnswer => ({
@@ -87,8 +91,8 @@ export function askSite(state: TerminalState, env: TerminalEnv, url: string, met
 
   // The server must be able to enter every folder on the way (their `x` right).
   const closed = segments.some((_, i) => {
-    const folder = nodeAt(state.root, [...SITE_DIR[env], ...segments.slice(0, i)]);
-    return folder?.type === 'directory' && (folder.owner === SITE_OWNER[env] ? folder.permissions[3] : folder.permissions[9]) === '-';
+    const folder = nodeAt(state.root, [...siteDir(env), ...segments.slice(0, i)]);
+    return folder?.type === 'directory' && (folder.owner === siteOwner(env) ? folder.permissions[3] : folder.permissions[9]) === '-';
   });
   if (closed) return refuse(403);
   if (!node) return refuse(404);
@@ -104,4 +108,4 @@ export function askSite(state: TerminalState, env: TerminalEnv, url: string, met
 
 /** The client's site only listens on port 80: `https://` finds nobody. */
 export const refusesHttps = (state: TerminalState, env: TerminalEnv, url: string): boolean =>
-  new RegExp(`^https://${SITE_HOST.replace('.', '\\.')}([/?#]|$)`, 'i').test(url) && nodeAt(state.root, SITE_DIR[env])?.type === 'directory';
+  new RegExp(`^https://${SITE_HOST.replace('.', '\\.')}([/?#]|$)`, 'i').test(url) && nodeAt(state.root, siteDir(env))?.type === 'directory';

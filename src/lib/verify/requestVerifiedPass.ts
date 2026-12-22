@@ -13,6 +13,8 @@ export interface VerifiedPassRequest {
   lessonKey: string;
   env: string;
   commands: readonly string[];
+  /** The learner's name in the terminal: the commands may name `/home/<account>`. */
+  account?: string;
 }
 
 /** Same bounds as api/verify-lesson.ts: anything larger would be refused anyway. */
@@ -22,7 +24,7 @@ const SERVER_ENVS = new Set(['linux', 'macos', 'windows']);
 
 export async function requestVerifiedPass(
   accessToken: string,
-  { lessonKey, env, commands }: VerifiedPassRequest,
+  { lessonKey, env, commands, account }: VerifiedPassRequest,
   fetchImpl: typeof fetch = fetch,
 ): Promise<VerifiedPassOutcome> {
   if (
@@ -37,7 +39,7 @@ export async function requestVerifiedPass(
     const res = await fetchImpl('/api/verify-lesson', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
-      body: JSON.stringify({ lessonKey, env, commands }),
+      body: JSON.stringify({ lessonKey, env, commands, account }),
     });
     if (!res.ok) return 'unavailable';
     const body = (await res.json()) as { verified?: unknown };

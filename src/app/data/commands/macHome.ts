@@ -1,3 +1,4 @@
+import { currentAccount } from './account';
 import type { TerminalEnv, TerminalState } from './types';
 
 /**
@@ -16,7 +17,7 @@ const LINUX_HOME = '/home/user';
 const MAC_HOME = '/Users/user';
 
 /** The path of the home folder, as the shell writes it in `$HOME` (Linux and macOS). */
-export const homeOf = (env: TerminalEnv): string => (env === 'macos' ? MAC_HOME : LINUX_HOME);
+export const homeOf = (env: TerminalEnv): string => `/${env === 'macos' ? 'Users' : 'home'}/${currentAccount()}`;
 
 /** `['home', 'user']` ↔ `['Users', 'user']`; any other path is unchanged. */
 export function exchangeHome(path: string[]): string[] {
