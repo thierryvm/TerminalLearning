@@ -81,9 +81,9 @@ export const THEME_PERSO_EN: ModuleBody['lessons'] = {
           'This is a palette: the day you change your mind, you change two lines, not twenty. The file is easy to read too: `cat ~/.config/starship.toml`. A name in square brackets, `[directory]`, opens a module; the lines below are its settings. To start over, delete this file: the original colours come back.',
         contentByEnv: {
           macos:
-            'Would you rather start from a known theme? They are all in `~/.oh-my-zsh/themes`. Copy one into `custom/themes` under another name, then change the copy: the original stays intact. And to go back, simply choose another theme.',
+            'On your own Mac, you can also start from a known theme: they are all in `~/.oh-my-zsh/themes`. Copy one into `custom/themes` under another name, then change the copy: the original stays intact. And to go back, simply choose another theme.',
           windows:
-            'You can also open the file in an editor: `code ~/moi.omp.json` with VS Code. For each segment, `background` is the background, `foreground` the text, `template` the content. To remove a segment, delete its whole block, from `{` to `}`, and watch the commas: one too many, and Oh My Posh shows “CONFIG PARSE ERROR”.',
+            'On your own computer, you can also open the file in an editor: `code ~/moi.omp.json` with VS Code. For each segment, `background` is the background, `foreground` the text, `template` the content. To remove a segment, delete its whole block, from `{` to `}`, and watch the commas: one too many, and Oh My Posh shows “CONFIG PARSE ERROR”.',
         },
       },
       {

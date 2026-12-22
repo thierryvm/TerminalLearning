@@ -16,6 +16,20 @@ export type PsReplace =
 
 const plain = (quoted: string): string => (quoted[0] === "'" ? quoted.slice(1, -1).replace(/''/g, "'") : quoted.slice(1, -1));
 
+const OPERATORS = /^(?:[ci]?(?:replace|match|notmatch|like|notlike|split|eq|ne|gt|ge|lt|le|contains|notcontains|in|notin)|join|is|isnot|as|f|and|or|xor)$/i;
+/** Get-Content's own parameters; PowerShell also takes their first letters. */
+const GET_CONTENT = ['path', 'literalpath', 'psPath', 'totalcount', 'first', 'head', 'tail', 'last', 'raw', 'wait', 'encoding', 'delimiter', 'readcount', 'filter', 'include', 'exclude', 'force', 'credential', 'asbytestream', 'stream', 'erroraction', 'ea', 'warningaction', 'verbose', 'debug', 'outvariable'];
+
+/** A mistake PowerShell sees before it runs anything: the file at the end of the pipe stays as it was. */
+export function psReadMistake(text: string): string | undefined {
+  const bare = text.trim().replace(/'[^']*'|"[^"]*"/g, '""');
+  const operator = /^\(\s*(?:get-content|gc|cat|type)\s[^()|;]*\)\s*-(\w+)/i.exec(bare)?.[1];
+  if (operator && !OPERATORS.test(operator)) return `ParserError: Unexpected token '-${operator}' in expression or statement.`;
+  if (!/^(?:get-content|gc|cat|type)\s/i.test(bare)) return undefined;
+  const wrong = [...bare.matchAll(/\s-([a-z]+)/gi)].map((m) => m[1]).find((name) => !GET_CONTENT.some((known) => known.toLowerCase().startsWith(name.toLowerCase())));
+  return wrong && `Get-Content: A parameter cannot be found that matches parameter name '${wrong}'.`;
+}
+
 /** Null for any other command. */
 export function readPsReplace(text: string): PsReplace | null {
   const found = LINE.exec(text.trim());

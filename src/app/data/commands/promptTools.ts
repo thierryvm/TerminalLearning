@@ -171,7 +171,7 @@ const GIT_PART = { ZSH_THEME_GIT_PROMPT_PREFIX: 'git:(', ZSH_THEME_GIT_PROMPT_SU
 /** `$(git_prompt_info)`, as lib/git.zsh builds it; empty outside a repository. */
 export function gitPromptInfo(vars: Record<string, string> | undefined, repo: { branch: string; dirty: boolean } | undefined): string {
   if (!repo) return '';
-  const part = (name: keyof typeof GIT_PART) => own(vars, name) ?? '';
+  const part = (name: keyof typeof GIT_PART) => own(vars, name) ?? GIT_PART[name];
   return `${part('ZSH_THEME_GIT_PROMPT_PREFIX')}${repo.branch.replace(/%/g, '%%')}${part(repo.dirty ? 'ZSH_THEME_GIT_PROMPT_DIRTY' : 'ZSH_THEME_GIT_PROMPT_CLEAN')}${part('ZSH_THEME_GIT_PROMPT_SUFFIX')}`;
 }
 

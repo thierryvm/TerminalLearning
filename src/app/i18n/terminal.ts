@@ -1218,6 +1218,10 @@ const EXERCISE: Entry[] = [
   ],
   // Lesson « theme-perso »
   [
+    'Les guillemets simples autour de l\'invite se sont perdus en route. Entourez toute la ligne de guillemets doubles, et le contenu de `PROMPT=` de guillemets simples, sans espace autour du `=`.',
+    'The single quotes around the prompt got lost on the way. Put double quotes around the whole line, and single quotes around the content of `PROMPT=`, without a space around the `=`.',
+  ],
+  [
     'Starship est déjà allumé, avec ses couleurs d\'origine.',
     'Starship is already on, with its original colours.',
   ],

@@ -91,6 +91,7 @@ describe('wrong answers get an explanation', () => {
     ['macos', 'no background', [`echo "PROMPT='%F{#e2e8f0}%1~%f '" > ${THEME}`], 0, 'sans fond'],
     ['macos', 'no folder', [`echo "PROMPT='%K{#334155}%n%k '" > ${THEME}`], 0, 'ne montre pas le dossier'],
     ['macos', 'grey on grey', [`echo "PROMPT='%K{#334155}%F{#475569} %1~ %f%k '" > ${THEME}`], 0, 'se lit mal'],
+    ['macos', 'the inner quotes lost', [`echo PROMPT='%K{#334155}%F{#e2e8f0} %1~ %f%k ' > ${THEME}`], 0, 'se sont perdus'],
     ['macos', 'only tried', [M1, 'omz theme use moi'], 1, 'session'],
     ['macos', 'not read again', [M1, M2, M3.replace(' && omz reload', '')], 2, 'relire'],
     ['macos', 'the branch worked out too early', [M1, M2, `echo "PROMPT+='$(git_prompt_info)❯ '" >> ${THEME}`], 2, 'trop tôt'],
@@ -104,11 +105,37 @@ describe('wrong answers get an explanation', () => {
     ['windows', 'the theme kept in memory', [W1, W2, recolour('#ff479c', '#334155')], 2, 'en mémoire'],
     ['windows', 'a background too light for white', [W1, W2, recolour('#ff479c', '#e2e8f0'), '. $PROFILE'], 2, 'se lit mal'],
     ['windows', 'not a colour', [W1, W2, recolour('#ff479c', '#gris')], 2, 'pas une couleur'],
+    ['windows', 'the parentheses forgotten: the file stays whole', [W1, W2, "Get-Content ~/moi.omp.json -replace '#ff479c', '#334155' | Set-Content ~/moi.omp.json"], 2, '^$'],
+    ['windows', 'only the name, with a changed file', [W1, W2, W3, 'echo x >> ~/projets/README.md', `${recolour('#c386f1', '#334155')}; . $PROFILE`], 3, 'jaune'],
     ['windows', 'half the work', [W1, W2, W3, `${recolour('#c386f1', '#334155')}; . $PROFILE`], 3, 'jaune'],
   ])('%s: %s', (env, _, cmds, index, advice) => {
     const end = play(env, cmds);
     expect(end.index).toBe(index);
     expect(end.warn ?? '').toMatch(new RegExp(advice));
+  });
+});
+
+describe('mistakes the real shells refuse', () => {
+  const said = (env: EnvId, cmds: string[]) => play(env, cmds).out;
+  it('PowerShell runs nothing, and keeps the file', () => {
+    const kept = said('windows', [W1, 'Get-Content ~/moi.omp.json']);
+    for (const [line, message] of [
+      ["Get-Content ~/moi.omp.json -replace 'a', 'b'", "Get-Content: A parameter cannot be found that matches parameter name 'replace'."],
+      ["(Get-Content ~/moi.omp.json) -replce 'a', 'b'", "Unexpected token '-replce' in expression or statement."],
+      ["(Get-Content ~/moi.omp.json) -replace 'a' 'b'", 'guillemets simples'],
+    ]) {
+      expect(said('windows', [W1, `${line} | Set-Content ~/moi.omp.json`])).toContain(message);
+      expect(said('windows', [W1, `${line} | Set-Content ~/moi.omp.json`, 'Get-Content ~/moi.omp.json'])).toBe(kept);
+    }
+    expect(said('windows', ["(Get-Content ~/rien.json) -replace 'a', 'b'"])).toMatch(/^Get-Content: Cannot find path 'C:.*rien\.json' because it does not exist\.$/);
+    expect(said('windows', ['Get-Content ~/memo.txt -Tail 1 -Encoding utf8'])).not.toContain('parameter');
+  });
+  it('bash stops at a parenthesis without quotes', () => {
+    expect(said('linux', ['starship config character.success_symbol [>](#94a3b8)'])).toContain("syntax error near unexpected token `('");
+  });
+  it('git_prompt_info answers in a repository of Oh My Zsh', () => {
+    expect(said('macos', ['cd projets', 'git_prompt_info'])).toBe('git:(main)');
+    expect(said('macos', ['git_prompt_info'])).toBe('');
   });
 });
 

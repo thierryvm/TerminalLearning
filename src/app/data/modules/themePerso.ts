@@ -117,6 +117,7 @@ const macShows = (ctx: Ctx, good: (piece: PromptPiece | undefined) => boolean): 
 
 const WRONG_FILE = 'Le thème doit s\'appeler `moi` : un fichier `moi.zsh-theme`, dans `~/.oh-my-zsh/custom/themes`.';
 const NO_FOLDER = 'Le fichier est là, mais l\'invite qu\'il dessine ne montre pas le dossier. Son code est `%1~`, et tout s\'écrit dans `PROMPT=`.';
+const QUOTES_LOST = 'Les guillemets simples autour de l\'invite se sont perdus en route. Entourez toute la ligne de guillemets doubles, et le contenu de `PROMPT=` de guillemets simples, sans espace autour du `=`.';
 const NO_BOX_MAC = 'L\'invite montre le dossier, mais sans fond. Le fond s\'écrit `%K{…}` et le texte `%F{…}`, avec `#` et six signes entre les accolades.';
 const ONLY_TRIED = 'Votre thème est là, mais seulement pour cette session. Oh My Zsh a une autre commande, qui l\'écrit dans votre `~/.zshrc`.';
 const NOT_RELOADED = 'Le fichier est juste. Il reste à le faire relire par Oh My Zsh.';
@@ -146,6 +147,8 @@ const PURPLE = 'rgb(195, 134, 241)';
 const YELLOW = 'rgb(255, 251, 56)';
 const namePiece = (state: State): PromptPiece | undefined => pieces(state, 'windows').find((p) => p.bg !== undefined && p.text.trim());
 const repainted = (piece: PromptPiece | undefined, from: string): boolean => boxed(piece) && piece?.bg !== from;
+/** Not only the colour of the moment: the branch turns orange as soon as a file changes. */
+const noYellow = (state: State): boolean => poshColors(state.psFunctions?.prompt)?.[5]?.toLowerCase() !== '#fffb38';
 const inBoth = (ctx: Ctx, good: (state: State) => boolean): boolean => kept(config(ctx)) && [ctx.state, reopened(ctx)].every((s) => wearsFile(s) && good(s));
 
 const NO_FILE_NAME = 'Le thème s\'est affiché à l\'écran. Donnez-lui un fichier où s\'écrire : `~/moi.omp.json`.';
@@ -254,9 +257,9 @@ export const themePerso: Lesson = {
         'C\'est une palette : le jour où vous changez d\'avis, vous changez deux lignes, pas vingt. Le fichier se lit aussi à l\'œil : `cat ~/.config/starship.toml`. Un nom entre crochets, `[directory]`, ouvre un module ; les lignes dessous sont ses réglages. Pour tout reprendre à zéro, effacez ce fichier : les couleurs d\'origine reviennent.',
       contentByEnv: {
         macos:
-          'Vous préférez partir d\'un thème connu ? Ils sont tous dans `~/.oh-my-zsh/themes`. Copiez-en un dans `custom/themes` sous un autre nom, puis retouchez la copie : l\'original reste intact. Et pour revenir en arrière, choisissez simplement un autre thème.',
+          'Sur votre Mac, vous pouvez aussi partir d\'un thème connu : ils sont tous dans `~/.oh-my-zsh/themes`. Copiez-en un dans `custom/themes` sous un autre nom, puis retouchez la copie : l\'original reste intact. Et pour revenir en arrière, choisissez simplement un autre thème.',
         windows:
-          'Vous pouvez aussi ouvrir le fichier dans un éditeur : `code ~/moi.omp.json` avec VS Code. Pour chaque segment, `background` est le fond, `foreground` le texte, `template` le contenu. Pour retirer un segment, effacez tout son bloc, de `{` à `}`, et surveillez les virgules : une de trop, et Oh My Posh affiche « CONFIG PARSE ERROR ».',
+          'Sur votre ordinateur, vous pouvez aussi ouvrir le fichier dans un éditeur : `code ~/moi.omp.json` avec VS Code. Pour chaque segment, `background` est le fond, `foreground` le texte, `template` le contenu. Pour retirer un segment, effacez tout son bloc, de `{` à `}`, et surveillez les virgules : une de trop, et Oh My Posh affiche « CONFIG PARSE ERROR ».',
       },
     },
     {
@@ -303,6 +306,7 @@ export const themePerso: Lesson = {
           }
           if (ctx.env === 'macos') {
             if (themeFile(ctx.state) === undefined) return /zsh-theme/.test(ctx.command) && ctx.state.root !== ctx.prevState.root ? WRONG_FILE : undefined;
+            if (/^\s*PROMPT(?:\s+\+?=|\+?=\s*(?!['"]))/m.test(themeFile(ctx.state) ?? '')) return QUOTES_LOST;
             const piece = folderPiece(wearing(ctx.state), 'macos');
             return !piece ? NO_FOLDER : piece.bg === undefined ? NO_BOX_MAC : UNREADABLE;
           }
@@ -393,7 +397,7 @@ export const themePerso: Lesson = {
         check: (ctx) => {
           if (ctx.env === 'linux') return starshipRuns(ctx.state) && coloured(signPiece(ctx.state, 'linux'), STARSHIP_SIGN);
           if (ctx.env === 'macos') return wornMine(ctx) && macShows(ctx, (p) => coloured(p));
-          return inBoth(ctx, (s) => repainted(namePiece(s), PURPLE) && repainted(branchPiece(s, 'windows'), YELLOW));
+          return inBoth(ctx, (s) => noYellow(s) && repainted(namePiece(s), PURPLE) && repainted(branchPiece(s, 'windows'), YELLOW));
         },
         warn: (ctx) => {
           if (ctx.env === 'linux') {
@@ -409,8 +413,8 @@ export const themePerso: Lesson = {
             return !piece ? FROZEN : themeFile(ctx.state) === themeFile(ctx.prevState) && !/\bomz\s+(?:reload|theme)\b|\bsource\b/.test(ctx.command) ? undefined : piece.color === undefined ? NO_COLOR_MAC : TOO_DARK;
           }
           const name = (s: State) => namePiece(s)?.bg !== PURPLE;
-          const branch = (s: State) => branchPiece(s, 'windows')?.bg !== YELLOW;
-          const advice = windowsAdvice(ctx, (s) => repainted(namePiece(s), PURPLE) && repainted(branchPiece(s, 'windows'), YELLOW));
+          const branch = (s: State) => noYellow(s) && branchPiece(s, 'windows')?.bg !== YELLOW;
+          const advice = windowsAdvice(ctx, (s) => noYellow(s) && repainted(namePiece(s), PURPLE) && repainted(branchPiece(s, 'windows'), YELLOW));
           if (advice) return advice;
           const later = reopened(ctx);
           if (name(later) && branch(later)) return UNREADABLE;

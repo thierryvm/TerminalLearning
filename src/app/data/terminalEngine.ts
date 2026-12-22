@@ -63,7 +63,7 @@ import { accountOf, currentAccount, fromAccountView, renameInCommand, renameInTe
 import { exchangeHome, fromMacView, toMacView } from './commands/macHome';
 import { strftime } from './commands/dateFormat';
 import { drawTheme, readRepo, type ThemeContext } from './commands/promptThemes';
-import { readPsReplace } from './commands/psReplace';
+import { psReadMistake, readPsReplace } from './commands/psReplace';
 import { drawStarship } from './commands/starshipConfig';
 import { gitPromptInfo, isStarshipInit, loadOmz, omzLoaded, omzTheme, pluginList, poshColors, poshInstalled, poshTheme, runOmz, runPosh, runStarship, STARSHIP_CONFIG, STARSHIP_PROGRAM, starshipPreset, starshipRuns, startPosh, startStarship, type PromptToolDeps } from './commands/promptTools';
 import { cmdKill, cmdKillall, cmdPkill, processRunning, psRows, stopProcess } from './commands/processes';
@@ -338,8 +338,7 @@ function drawPrompt(state: TerminalState, env: TerminalEnv): PromptPiece[] | nul
     if (theme) return themedPrompt(state, env, (c) => drawTheme('omz', theme, c));
     if (!omzLoaded(state)) return ansiPieces(decodeZshPrompt(chosen!, ctx));
     // Oh My Zsh turns `prompt_subst` on: `$X` and `$(…)` are read again at each prompt.
-    const { repo } = themeContext(state, env);
-    const git = gitPromptInfo(state.shellVars, repo && { branch: repo.branch, dirty: Object.values({ ...repo, branch: 0, remote: 0 }).some(Boolean) });
+    const git = gitPart(state);
     return expandedPrompt(chosen!, state, env, (expand) => decodeZshPrompt(expandZshPrompt(chosen!, git, expand), ctx));
   }
   return expandedPrompt(chosen!, state, env, (expand) => decodeBashPrompt(chosen!, ctx, expand));
@@ -363,6 +362,12 @@ function expandedPrompt(typed: string, state: TerminalState, env: TerminalEnv, d
 }
 
 /** What a tool looks at before each prompt: the folder and its Git repository. */
+/** What `git_prompt_info` of Oh My Zsh answers here. */
+function gitPart(state: TerminalState): string {
+  const { repo } = themeContext(state, 'macos');
+  return gitPromptInfo(state.shellVars, repo && { branch: repo.branch, dirty: Object.values({ ...repo, branch: 0, remote: 0 }).some(Boolean) });
+}
+
 function themeContext(state: TerminalState, env: TerminalEnv): ThemeContext {
   const here = activateRepo(state);
   const show = (path: string[]) => (env === 'windows' ? displayPathForEnv(path, env).replace(/^C:\\Users\\[^\\]+/, '~') : displayPath(path, env));
@@ -3076,6 +3081,22 @@ function runPipeline(state: TerminalState, stages: Stage[], env: TerminalEnv): P
   let status = 0;
   let clear = false;
 
+  if (env === 'windows') {
+    // PowerShell reads the whole line first: a mistake in it, and nothing runs.
+    for (const { text } of stages) {
+      const mistake = psReadMistake(text);
+      if (mistake) return { lines: [{ text: mistake, type: 'error' }], newState: state, status: 1, clear, openEnded: false };
+      const replace = stages.length > 1 ? readPsReplace(text) : null;
+      if (replace && 'refused' in replace) return { lines: runSimple(state, text, env).lines, newState: state, status: 1, clear, openEnded: false };
+    }
+  }
+
+  // A `(` without quotes stops bash before Starship: `success_symbol [>](blue)`.
+  const styled = env === 'linux' && stages.find((stage) => /^starship\s/.test(stage.text));
+  if (styled && [styled.text, ...styled.redirects.map((r) => (r.kind === 'file' ? r.raw : ''))].some((text) => /\(/.test(text.replace(/\\.|'[^']*'|"[^"]*"|\$\([^)]*\)/g, '')))) {
+    return { lines: [syntaxError("syntax error near unexpected token `('", env)], newState: state, status: 2, clear, openEnded: false };
+  }
+
   // Objects from Get-ChildItem & co. stay objects through Sort-Object or
   // Select-Object, until a cmdlet turns them into text.
   let upstreamObjects = false;
@@ -4406,7 +4427,11 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
       return { lines: [{ text: replaced.refused === 'quotes' ? 'Entourez de guillemets simples le texte cherché et son remplaçant : -replace \'ancien\', \'nouveau\'.' : 'Ce terminal d\'entraînement ne remplace que des textes simples, sans répétition ni groupe.', type: 'info' }], newState, status: 1 };
     }
     if (replaced) {
-      const read = cmdCat(newState, [/^\$profile$/i.test(replaced.path) ? PS_PROFILE_PATH : replaced.path]);
+      const path = /^\$profile$/i.test(replaced.path) ? PS_PROFILE_PATH : replaced.path;
+      if (!getNode(newState.root, resolvePath(newState, path))) {
+        return { lines: [{ text: `Get-Content: Cannot find path '${displayPathForEnv(resolvePath(newState, path), 'windows')}' because it does not exist.`, type: 'error' }], newState, status: 1 };
+      }
+      const read = cmdCat(newState, [path]);
       return { lines: read.map((l) => (l.type === 'output' ? { ...l, text: charge(replaced.apply(l.text)) } : l)), newState, status: read.some((l) => l.type === 'error') ? 1 : 0 };
     }
     // `(Get-Content file).Count` — number of lines, the PowerShell `wc -l`.
@@ -5004,6 +5029,9 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
     case 'starship':
       if (env !== 'linux' || !starshipInstalled(newState)) return commandNotFound(parts[0], newState);
       return runStarship(args, newState, promptToolDeps(newState, env));
+    case 'git_prompt_info':
+      if (env !== 'macos' || !omzLoaded(newState)) return commandNotFound(parts[0], newState);
+      return { lines: gitPart(newState) ? [{ text: gitPart(newState), type: 'output' }] : [], newState };
     case 'omz':
       if (env !== 'macos' || !omzLoaded(newState)) return commandNotFound(parts[0], newState);
       return runOmz(args, newState, promptToolDeps(newState, env));
