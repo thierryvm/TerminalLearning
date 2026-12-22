@@ -117,8 +117,13 @@ export function dotGit(env: TerminalEnv, branch = 'main'): DirectoryNode {
   });
 }
 
+/** A copy of a map keyed by names the learner types (branches, tags, files), with no inherited key. */
+const noProto = <T extends object | undefined>(map: T): T => (map && Object.assign(Object.create(null), map)) as T;
+
 /** Paths whose content differs between two trees, sorted as git lists them. */
-function changes(from: Tree, to: Tree): Array<{ path: string; kind: 'new file' | 'modified' | 'deleted' }> {
+function changes(before: Tree, after: Tree): Array<{ path: string; kind: 'new file' | 'modified' | 'deleted' }> {
+  // A file may be called `constructor`: no inherited key stands for a version of it.
+  const [from, to] = [noProto(before), noProto(after)];
   const paths = [...new Set([...Object.keys(from), ...Object.keys(to)])].sort();
   return paths
     .filter((p) => from[p] !== to[p])
@@ -353,8 +358,9 @@ function statusLines(state: TerminalState, repo: Repo, forCommit = false, untrac
 }
 
 /** The unified diff of every path that differs between two trees (`git diff`). */
-function diffLines(from: Tree, to: Tree, paths: string[] | null, state: TerminalState, repo: Repo, env: TerminalEnv, context = 3): OutputLine[] {
+function diffLines(older: Tree, newer: Tree, paths: string[] | null, state: TerminalState, repo: Repo, env: TerminalEnv, context = 3): OutputLine[] {
   const out: OutputLine[] = [];
+  const [from, to] = [noProto(older), noProto(newer)];
   for (const c of changes(from, to)) {
     if (paths && !paths.some((p) => !p || c.path === p || c.path.startsWith(`${p}/`))) continue;
     const mode = repo.g.modes?.[c.path] ?? fileMode(nodeAt(state.root, [...repo.path, ...c.path.split('/')]), env);
@@ -1031,6 +1037,23 @@ function notSimulated(what: string, newState: TerminalState): CommandOutput {
   return { lines: [{ text: `${what} n'est pas simulé dans ce terminal d'entraînement.`, type: 'info' }], newState, status: 1 };
 }
 
+
+/**
+ * Branch, tag and remote names come from the learner: without a prototype,
+ * `git switch constructor` finds no branch instead of `Object.prototype`.
+ */
+function ownNamesOnly(state: TerminalState): TerminalState {
+  const g = state.git;
+  if (!g) return state;
+  return {
+    ...state,
+    git: {
+      ...g, refs: noProto(g.refs), tags: noProto(g.tags), tagNotes: noProto(g.tagNotes), remotes: noProto(g.remotes),
+      remoteRefs: noProto(g.remoteRefs), remoteServer: noProto(g.remoteServer), upstream: noProto(g.upstream), objects: noProto(g.objects),
+    },
+  };
+}
+
 export function handleGit(
   state: TerminalState,
   args: string[],
@@ -1039,7 +1062,7 @@ export function handleGit(
   resolve: (path: string) => string[] = (p) => (p.startsWith('/') ? p.split('/').filter(Boolean) : [...state.cwd, ...p.split('/').filter((s) => s && s !== '.')]),
 ): CommandOutput {
   const sub = args[0]?.toLowerCase() ?? '';
-  let newState = withModel(state, env);
+  let newState = ownNamesOnly(withModel(state, env));
 
   /** The repository around the current directory, or null (git looks for `.git/` upwards). */
   const inRepo = (): boolean => {
@@ -1853,7 +1876,7 @@ export function handleGit(
 
       if (o.short.has('d') || o.short.has('D') || o.long.has('delete')) {
         if (!names.length) return fail(128, 'fatal: branch name required');
-        const next = { ...refs };
+        const next = noProto({ ...refs });
         const upstream = { ...g.upstream };
         const lines: OutputLine[] = [];
         let status = 0;
@@ -1890,7 +1913,7 @@ export function handleGit(
         const bad = badBranchName(to);
         if (bad && !(refs[to] && force && validRefName(to))) return bad;
         if (refs[to] && !force) return fail(128, `fatal: a branch named '${to}' already exists`);
-        const next = { ...refs };
+        const next = noProto({ ...refs });
         if (refs[from]) {
           next[to] = refs[from];
           if (moving && to !== from) delete next[from];
@@ -2645,7 +2668,7 @@ export function handleGit(
       // Signing needs a GPG key: the simulator has none.
       if (o.short.has('s') || o.short.has('u') || o.long.has('sign') || o.long.has('local-user')) return notSimulated('git tag -s', newState);
       const usage = { lines: TAG_USAGE.map((line) => ({ text: line, type: 'error' as const })), newState, status: 129 };
-      const tags = g.tags ?? {};
+      const tags = noProto(g.tags ?? {});
       // -l and -d are two modes: git refuses both at once, naming the later one first.
       const modes: string[] = [];
       const words = args.slice(1);
@@ -2671,7 +2694,7 @@ export function handleGit(
       const force = o.short.has('f') || o.long.has('force');
       if (o.short.has('d') || o.long.has('delete')) {
         if (annotated || force) return usage;
-        const next = { ...tags };
+        const next = noProto({ ...tags });
         const notes = { ...g.tagNotes };
         const lines: OutputLine[] = [];
         let status = 0;

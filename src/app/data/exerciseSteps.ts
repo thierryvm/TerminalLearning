@@ -99,16 +99,18 @@ export const hasConflictMarkers = (text: string): boolean => /^(<{7}|={7}|>{7})(
 /** Every exercise as a list of steps: a one-command exercise is a single step. */
 export function exerciseSteps(exercise: Exercise): ExerciseStep[] {
   if (exercise.steps) return exercise.steps;
-  const { validate, reached } = exercise;
+  const { validate, reached, refuse } = exercise;
   return [{
     instruction: exercise.instruction,
     instructionByEnv: exercise.instructionByEnv,
     hint: exercise.hint,
     hintByEnv: exercise.hintByEnv,
-    check: (ctx) => stepAccepts(validate, ctx) || (!printedError(ctx.lines) && Boolean(reached?.(ctx))),
+    check: (ctx) => !refuse?.(ctx) && (stepAccepts(validate, ctx) || (!printedError(ctx.lines) && Boolean(reached?.(ctx)))),
+    warn: refuse,
   }];
 }
 
+export const successMessage = (exercise: Exercise, env: EnvId): string => exercise.successMessageByEnv?.[env] ?? exercise.successMessage;
 export const stepInstruction = (step: ExerciseStep, env: EnvId): string => step.instructionByEnv?.[env] ?? step.instruction;
 export const stepHint = (step: ExerciseStep, env: EnvId): string => step.hintByEnv?.[env] ?? step.hint;
 
@@ -154,7 +156,7 @@ function progress(exercise: Exercise, index: number, ctx: ExerciseCheckContext):
     return { index, completed: false, messages: warning ? [{ type: 'info', text: `⚠ ${warning}` }] : [] };
   }
   if (next === total) {
-    return { index: next, completed: true, messages: [{ type: 'success', text: `✓ Exercice réussi ! ${exercise.successMessage}` }] };
+    return { index: next, completed: true, messages: [{ type: 'success', text: `✓ Exercice réussi ! ${successMessage(exercise, ctx.env)}` }] };
   }
   const done = next - index === 1 ? `✓ Étape ${next}/${total} réussie.` : `✓ Étapes ${index + 1} à ${next} sur ${total} réussies.`;
   return { index: next, completed: false, messages: [{ type: 'success', text: done }, announce(next)] };

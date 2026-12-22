@@ -18,7 +18,7 @@ import { terminalAccount } from '../../lib/username';
 import { showAccount, withAccount } from '../data/commands/account';
 import { renderInlineMarkdown, stripInlineMarkdown } from '../../lib/renderInlineMarkdown';
 import { TerminalState, OutputLine, createInitialState } from '../data/terminalEngine';
-import { exerciseSteps, progressExercise, stepHint, stepInstruction } from '../data/exerciseSteps';
+import { exerciseSteps, progressExercise, stepHint, stepInstruction, successMessage } from '../data/exerciseSteps';
 import { HELP_AFTER, isTry, unlockedBy } from '../data/exerciseHelp';
 import { recoveryFor } from '../data/exerciseRecovery';
 import { stepAnswer } from '../data/lessonSolutions';
@@ -435,7 +435,7 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
                 <div role="status" aria-live="polite">
                   {finished && exercise && (
                     <div className="mt-3 space-y-3">
-                      <p className="text-emerald-400 text-sm">{renderInlineMarkdown(mine(exercise.successMessage))}</p>
+                      <p className="text-emerald-400 text-sm">{renderInlineMarkdown(mine(successMessage(exercise, selectedEnv)))}</p>
                       {verificationStatus && (
                         <p
                           data-testid="verified-pass"

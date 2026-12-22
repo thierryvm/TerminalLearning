@@ -87,6 +87,9 @@ function localizeExercise(exercise: Exercise, text: ExerciseText | undefined): E
     instruction: text.instruction,
     hint: text.hint,
     successMessage: text.successMessage,
+    ...(exercise.successMessageByEnv
+      ? { successMessageByEnv: variantsOf(exercise.successMessageByEnv, text.successMessageByEnv) }
+      : {}),
     ...(exercise.instructionByEnv
       ? { instructionByEnv: variantsOf(exercise.instructionByEnv, text.instructionByEnv) }
       : {}),

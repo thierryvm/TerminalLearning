@@ -74,8 +74,11 @@ export const missionReseau: Lesson = {
       {
         instruction: '**Le nom.** Deux courriels se disent envoyés par `librairie.example`. L\'un vient d\'un serveur qui n\'en a pas le droit. Ajoutez l\'adresse de ce serveur à `audit.md`.',
         hint: 'Le domaine publie la liste de ses expéditeurs. Comparez-la avec l\'origine de chaque message.',
-        check: (ctx) => !pasted(report(ctx)) && portKept(ctx) && serverKept(ctx) && hasSender(ctx),
-        warn: (ctx) => kept(ctx, [portKept, serverKept]) ?? (mentions(report(ctx), CASE.allowed) ? 'Cette adresse a le droit d\'écrire : elle est dans la liste du domaine. Ne gardez que l\'autre.' : undefined),
+        // The honest server must not slip into the report after step 2.
+        check: (ctx) => !pasted(report(ctx)) && portKept(ctx) && hasServer(ctx) && hasSender(ctx),
+        warn: (ctx) => kept(ctx, [portKept, serverKept])
+          ?? (mentions(report(ctx), CASE.goodServer) ? 'L\'empreinte de la caisse est la bonne. Ne gardez que le serveur qui ne correspond pas.' : undefined)
+          ?? (mentions(report(ctx), CASE.allowed) ? 'Cette adresse a le droit d\'écrire : elle est dans la liste du domaine. Ne gardez que l\'autre.' : undefined),
       },
       {
         instruction: '**La réparation.** Fermez le port de la première faille avec le pare-feu. Le site et SSH doivent rester ouverts.',

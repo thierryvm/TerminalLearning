@@ -63,6 +63,8 @@ export const showsImportantLines: Reached = (ctx) => {
   return (
     wanted.length > 0 &&
     /\b(?:grep|egrep|select-string|sls)\b/i.test(ctx.command) &&
+    // The word asked for, or a part of it: `grep notes` happens to print the same line.
+    /import/i.test(ctx.command) &&
     got.length === wanted.length &&
     got.every((l, i) => l.endsWith(wanted[i]))
   );

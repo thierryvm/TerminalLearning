@@ -39,6 +39,36 @@ import { compter, trier } from './modules/texteTrier';
 /** push-pull and fetch: the learner cloned or created another repository, the simulator no longer holds the first one. */
 const OTHER_REPO = 'Vous avez ouvert un autre dépôt que celui de l\'exercice, où attend le commit de la collègue. Cliquez sur « Réinitialiser » pour le retrouver.';
 
+/**
+ * Linux tells `Test` from `test`: a creating command that used the name in
+ * another case did not make what the exercise asks for.
+ */
+const wrongCase = (name: string) => ({ command, env }: ExerciseCheckContext): string | undefined => {
+  if (env !== 'linux' || !/^(mkdir|touch|cp|mv)\s/.test(command.trim())) return undefined;
+  if (command.split(/[\s/"']+/).includes(name)) return undefined;
+  const at = command.toLowerCase().lastIndexOf(name.toLowerCase());
+  if (at < 0) return undefined;
+  const typed = command.slice(at, at + name.length);
+  return typed === name ? undefined : `Sous Linux, les majuscules comptent : \`${typed}\` et \`${name}\` sont deux noms différents, et c'est \`${name}\` qui est demandé.`;
+};
+
+/** chmod: the script must not end up writable by every account (777, 666 + x…). */
+const openedToAll = ({ env, state }: ExerciseCheckContext): string | undefined =>
+  env !== 'windows' && homeFileMode(state, 'projets', 'script.sh')?.[8] === 'w'
+    ? 'Tous les comptes de la machine peuvent maintenant modifier `script.sh` : c\'est ce que la leçon déconseille. Gardez le droit d\'exécution, mais retirez aux autres le droit d\'écriture.'
+    : undefined;
+
+/** chown: `sudo chown -R … /` (or `/home`) hands system folders over, far beyond the report. */
+const systemGivenAway = ({ env, state }: Pick<ExerciseCheckContext, 'env' | 'state'>): boolean =>
+  env !== 'windows' && [[], ['home'], ['etc']].some((path) => {
+    const node = nodeAt(state.root, path);
+    return Boolean(node && node.owner !== 'root');
+  });
+
+const SYSTEM_GIVEN_AWAY = 'Tout le système appartient maintenant à votre compte : sur une vraie machine, `sudo` et `ssh` cesseraient de fonctionner. Cliquez sur « Réinitialiser », puis ne visez que le fichier demandé.';
+
+const STASH_LOST = 'La sauvegarde a été supprimée sans être réappliquée : la modification est perdue. Cliquez sur « Réinitialiser » pour recommencer.';
+
 /** A page created without its word: a redirection from a mistyped command leaves an empty file. */
 const pageWithout = (state: TerminalState, file: string, word: string): string | undefined =>
   (repoFile(state, file) === null ? undefined : `${file} existe, mais le mot ${word} n'y est pas. Recommencez la redirection avec la commande qui affiche un texte : le fichier sera remplacé.`);
@@ -54,6 +84,12 @@ const REPORT_GONE = 'Le fichier `Documents/rapport.txt` n\'existe plus à cet en
 
 /** security-permissions: the private key keeps rights for its owner only (600 or 400). */
 const sshKeyClosed = (state: TerminalState): boolean => /^-r[w-]-------$/.test(homeFileMode(state, '.ssh', 'id_ed25519') ?? '');
+
+/** `~/.ssh` keeps its `x`: without it (`chmod -R 600 ~/.ssh`) ssh cannot reach the key at all. */
+const sshDirOpens = (state: TerminalState): boolean => {
+  const dir = nodeAt(state.root, ['home', 'user', '.ssh']);
+  return dir?.type === 'directory' && dir.permissions[3] === 'x';
+};
 
 /** security-permissions on Windows: the ACL of the private key was read (and the key is still there). */
 const sshKeyAclRead = (ctx: ExerciseCheckContext): boolean =>
@@ -94,6 +130,10 @@ const historyLocked = (state: TerminalState, env: EnvId): boolean => {
   if (!node || node.owner !== 'alice') return false;
   return node.permissions[7] !== 'r' && (env !== 'macos' || node.permissions[4] !== 'r');
 };
+/** The fix asked for: only alice reads and writes it (600). `000` locks her out too. */
+const historyClosed = (state: TerminalState, env: EnvId): boolean =>
+  historyLocked(state, env) && historyFile(state, env)?.permissions === '-rw-------';
+const HISTORY_MODE = 'Le fichier doit rester lisible et modifiable par alice, et par elle seule : le mode attendu est `-rw-------`.';
 const HISTORY_GONE = (env: EnvId): string => `\`${HISTORY_PATH[env]}\` n'existe plus : la correction demandée garde le fichier et change ses droits. Cliquez sur « Réinitialiser » pour retrouver le serveur de départ.`;
 /** What blocks the Linux/macOS exercise whatever comes next: the file is gone or no longer alice's. */
 function historyBroken(state: TerminalState, env: EnvId): string | undefined {
@@ -110,6 +150,22 @@ const ownScriptMissing = ({ env, state }: ExerciseCheckContext): string | undefi
   homeFileContent(state, 'projets', OWN_SCRIPT[env])?.trim()
     ? undefined
     : `\`${OWN_SCRIPT[env]}\` n'est plus là, ou il est vide : écrivez-le de nouveau dans le dossier \`projets\`.`;
+
+/** A line of the script runs `date` (`Get-Date` in PowerShell): `echo date` only prints the word. */
+const runsDate = ({ env, state }: ExerciseCheckContext): boolean => {
+  const code = (homeFileContent(state, 'projets', OWN_SCRIPT[env]) ?? '').split('\n').filter((l) => !l.trim().startsWith('#')).join('\n');
+  const command = env === 'windows' ? /(^|[\n;|(=])\s*&?\s*(get-date|date)(?![\w-])/i : /(^|[\n;&|]|\$\(|`)\s*(\/bin\/|\/usr\/bin\/)?date(?![\w-])/;
+  return command.test(code);
+};
+const notADate = (ctx: ExerciseCheckContext): string | undefined => {
+  if (!homeFileContent(ctx.state, 'projets', OWN_SCRIPT[ctx.env])?.trim() || runsDate(ctx)) return undefined;
+  if (ctx.env !== 'windows' && !/\b(echo|printf)\s+["']?date\b/.test(homeFileContent(ctx.state, 'projets', OWN_SCRIPT[ctx.env]) ?? '')) {
+    return '`mon-script.sh` ne lance pas encore la commande `date` : il lui faut une ligne avec ce seul mot.';
+  }
+  return ctx.env === 'windows'
+    ? '`mon-script.ps1` existe, mais aucune de ses lignes ne demande la date : un texte affiché n\'est pas une date. La ligne doit lancer `Get-Date`.'
+    : '`mon-script.sh` existe, mais aucune de ses lignes ne lance `date` : avec `echo` devant, le script affiche le mot, pas la date.';
+};
 
 /** arborescence: the learner's ~/Documents is gone (moved or deleted), so the copy cannot be checked. */
 const DOCUMENTS_GONE = 'Le dossier `Documents` n\'est plus à sa place (déplacé ou supprimé). Cliquez sur « Réinitialiser » pour retrouver le dossier de départ.';
@@ -207,6 +263,8 @@ interface ExerciseBase {
   /** Per-environment hint override. */
   hintByEnv?: Partial<Record<EnvId, string>>;
   successMessage: string;
+  /** Per-environment success message — falls back to `successMessage` if absent. */
+  successMessageByEnv?: Partial<Record<EnvId, string>>;
   /**
    * Terminal state the exercise starts from (e.g. an initialised Git repository).
    * Absent = the default filesystem. See lessonSetup.ts.
@@ -234,6 +292,11 @@ export type Exercise = ExerciseBase & (
        * `cd Documents` then `cat notes.txt`.
        */
       reached?: (ctx: ExerciseCheckContext) => boolean;
+      /**
+       * The result looks right but is not (a mode open to everyone, a name in the
+       * wrong case): the exercise does not pass, and the terminal prints why.
+       */
+      refuse?: (ctx: ExerciseCheckContext) => string | undefined;
       steps?: never;
       restart?: never;
     }
@@ -241,6 +304,7 @@ export type Exercise = ExerciseBase & (
       steps: ExerciseStep[];
       validate?: never;
       reached?: never;
+      refuse?: never;
       /** The learner undid the work (`git merge --abort`): why the exercise starts over. */
       restart?: (ctx: ExerciseCheckContext) => string | undefined;
     }
@@ -736,6 +800,7 @@ export const curriculum: Module[] = [
           instruction: 'Créez un nouveau répertoire nommé `test`.',
           hint: 'La forme courte de « Make Directory », puis le nom à donner.',
           validate: validateMkdir,
+          refuse: wrongCase('test'),
           reached: ({ state }) => homeDirExists(state, 'test'),
           successMessage: 'Super ! Vous avez créé votre premier répertoire.',
         },
@@ -782,6 +847,7 @@ export const curriculum: Module[] = [
           hint: 'La commande de la leçon, puis le nom du fichier à créer.',
           hintByEnv: { windows: 'Un verbe (New) et un nom (Item), reliés par un tiret, puis le nom du fichier à créer.' },
           validate: validateTouch,
+          refuse: wrongCase('memo.txt'),
           reached: ({ state }) => homeFileContent(state, 'memo.txt')?.trim() === '',
           successMessage: 'Parfait ! Vous savez créer des fichiers depuis le terminal.',
         },
@@ -840,6 +906,7 @@ export const curriculum: Module[] = [
           instruction: 'Faites une copie de `Documents/notes.txt`. Elle doit s\'appeler `notes-copy.txt` et rester dans `Documents`.',
           hint: 'Deux chemins à donner : d\'abord le fichier à copier, ensuite celui de la copie, répertoire et nom compris.',
           validate: validateCp,
+          refuse: wrongCase('notes-copy.txt'),
           reached: notesCopied,
           successMessage: 'Excellent ! Vous maîtrisez la copie de fichiers.',
         },
@@ -889,6 +956,7 @@ export const curriculum: Module[] = [
           instruction: 'Renommez `Documents/rapport.md` : il doit s\'appeler `rapport-final.md` et rester dans `Documents`.',
           hint: 'Renommer, c\'est déplacer vers un nouveau nom. Donnez l\'ancien chemin, puis le nouveau, répertoire compris.',
           validate: validateMv,
+          refuse: wrongCase('rapport-final.md'),
           reached: reportRenamed,
           successMessage: 'Bravo ! Vous savez maintenant déplacer et renommer des fichiers.',
         },
@@ -1586,6 +1654,7 @@ export const curriculum: Module[] = [
           hint: 'La commande de la leçon, un plus suivi de la lettre du droit d\'exécuter, puis le chemin du script.',
           hintByEnv: { windows: 'La théorie le fait pour une seule fenêtre. Gardez la même politique, et changez la portée.' },
           validate: validateChmod,
+          refuse: openedToAll,
           reached: ({ env, state }) => env !== 'windows' && homeFileMode(state, 'projets', 'script.sh')?.[3] === 'x',
           setup: scriptNotExecutable,
           successMessage: 'Super ! Vous maîtrisez les permissions d\'exécution.',
@@ -1662,17 +1731,21 @@ export const curriculum: Module[] = [
                 if (ctx.env === 'windows') {
                   return (/^(get-childitem|gci|dir|ls)\b/i.test(ctx.command.trim()) && /\bnotes\.txt\b/.test(shown)) || readsRights('Documents/rapport.md')(ctx);
                 }
-                return /^-[rwx-]{9}\s+\d+\s+\S+\s+\S+\s.*\brapport\.txt$/m.test(shown) || reportTakenBack(ctx.state);
+                return !systemGivenAway(ctx) && (/^-[rwx-]{9}\s+\d+\s+\S+\s+\S+\s.*\brapport\.txt$/m.test(shown) || reportTakenBack(ctx.state));
               },
-              warn: ({ env, state }) => (env !== 'windows' && reportOwner(state) === undefined ? REPORT_GONE : undefined),
+              warn: ({ env, state }) => {
+                if (systemGivenAway({ env, state })) return SYSTEM_GIVEN_AWAY;
+                return env !== 'windows' && reportOwner(state) === undefined ? REPORT_GONE : undefined;
+              },
             },
             {
               instruction: '`rapport.txt` appartient à `root`. Rendez-le à votre compte, `user`.',
               instructionByEnv: { windows: 'Affichez maintenant la liste des droits du fichier `Documents/rapport.md`.' },
               hint: 'Seul l\'administrateur peut le faire : mettez `sudo` devant. Ensuite la commande de la leçon, le nouveau propriétaire, puis le chemin du fichier.',
               hintByEnv: { windows: 'La commande de la théorie qui lit une ACL, sans la partie après le pipe.' },
-              check: (ctx) => (ctx.env === 'windows' ? readsRights('Documents/rapport.md')(ctx) : reportTakenBack(ctx.state)),
+              check: (ctx) => (ctx.env === 'windows' ? readsRights('Documents/rapport.md')(ctx) : reportTakenBack(ctx.state) && !systemGivenAway(ctx)),
               warn: ({ command, env, state, lines }) => {
+                if (systemGivenAway({ env, state })) return SYSTEM_GIVEN_AWAY;
                 if (env === 'windows') return undefined;
                 const owner = reportOwner(state);
                 if (owner === undefined) return REPORT_GONE;
@@ -1989,11 +2062,13 @@ export const curriculum: Module[] = [
               instructionByEnv: { windows: 'Qui peut accéder à la clé privée `id_ed25519` ? Affichez la liste de ses droits.' },
               hint: 'La commande qui change les droits, un nombre de trois chiffres (lecture 4 + écriture 2 pour vous, 0 pour le groupe, 0 pour les autres), puis le chemin de la clé.',
               hintByEnv: { windows: 'La commande PowerShell qui lit une ACL, puis le chemin complet de la clé.' },
-              check: (ctx) => (ctx.env === 'windows' ? sshKeyAclRead(ctx) : sshKeyClosed(ctx.state)),
+              check: (ctx) => (ctx.env === 'windows' ? sshKeyAclRead(ctx) : sshKeyClosed(ctx.state) && sshDirOpens(ctx.state)),
               warn: ({ command, env, state, lines }) => {
                 const mode = homeFileMode(state, '.ssh', 'id_ed25519');
                 if (mode === undefined) return 'La clé `~/.ssh/id_ed25519` n\'existe plus à cet endroit. Cliquez sur « Réinitialiser » pour retrouver le dossier de départ.';
-                if (env === 'windows' || !/\bchmod\b/.test(command)) return undefined;
+                if (env === 'windows') return undefined;
+                if (!sshDirOpens(state)) return 'Le dossier `~/.ssh` a perdu le droit d\'entrer (`x`) : `ssh` ne peut plus atteindre vos clés. Un dossier privé se règle en `700`.';
+                if (!/\bchmod\b/.test(command)) return undefined;
                 if (printedError(lines)) return 'La commande a échoué : vérifiez le chemin de la clé, `~/.ssh/id_ed25519`.';
                 if (mode[1] !== 'r') return 'Vous ne pouvez plus lire votre propre clé. Rendez-vous la lecture et l\'écriture avec `chmod 600 ~/.ssh/id_ed25519`.';
                 if (mode[3] === 'x' && mode.slice(4) === '------') return 'Une clé n\'est pas un programme : retirez le droit d\'exécution avec `chmod 600 ~/.ssh/id_ed25519`.';
@@ -2003,6 +2078,9 @@ export const curriculum: Module[] = [
           ],
           setup: sshDirectoryOpenKey,
           successMessage: 'Excellent ! Une clé privée ne doit être accessible qu\'à vous : vous savez maintenant le vérifier.',
+          successMessageByEnv: {
+            windows: 'Vous avez trouvé le problème : la ligne `BUILTIN\\Users` montre que tous les comptes de ce PC peuvent lire votre clé privée. Sur un vrai PC, on coupe l\'héritage des droits et on ne garde que son propre compte (ce terminal ne le simule pas).',
+          },
         },
       },
     ],
@@ -2762,7 +2840,7 @@ export const curriculum: Module[] = [
               instructionByEnv: { windows: 'Supprimez ce fichier. PSReadLine en recréera un propre.' },
               hint: 'Le mode a trois chiffres : lire (4) et écrire (2) s\'additionnent pour alice, zéro pour les autres. Et ce fichier n\'est pas à vous : il faut les droits d\'administrateur.',
               hintByEnv: { windows: 'La commande qui supprime, avec le même chemin. La flèche ↑ rappelle la commande précédente.' },
-              check: (ctx) => (ctx.env === 'windows' ? !historyFile(ctx.state, ctx.env) : historyLocked(ctx.state, ctx.env)),
+              check: (ctx) => (ctx.env === 'windows' ? !historyFile(ctx.state, ctx.env) : historyClosed(ctx.state, ctx.env)),
               warn: ({ command, env, state, lines }) => {
                 if (env === 'windows') {
                   if (/^(remove-item|ri|rm|del|erase)\b/i.test(command.trim()) && printedError(lines)) return 'La suppression a échoué : vérifiez le chemin, il commence par `AppData\\Roaming`.';
@@ -2773,6 +2851,7 @@ export const curriculum: Module[] = [
                 if (!/\bchmod\b/.test(command)) return undefined;
                 if (/Operation not permitted/.test(printed(lines))) return 'Refusé : le fichier appartient à alice. Relancez la commande avec `sudo` devant.';
                 if (printedError(lines)) return `La commande a échoué : vérifiez le mode (\`600\`) et le chemin \`${HISTORY_PATH[env]}\`.`;
+                if (historyLocked(state, env)) return HISTORY_MODE;
                 return 'Les autres comptes peuvent encore lire le fichier : le mode `600` ne laisse lire et écrire que sa propriétaire.';
               },
             },
@@ -2784,7 +2863,7 @@ export const curriculum: Module[] = [
               // Observation step: the new mode, or the attacker's read now refused (`cat` without sudo).
               check: (ctx) => {
                 if (ctx.env === 'windows') return /^(get-history|ghy|h|history)(\s.*)?$/i.test(ctx.command.trim()) && !historyFile(ctx.state, ctx.env);
-                if (!historyLocked(ctx.state, ctx.env)) return false;
+                if (!historyClosed(ctx.state, ctx.env)) return false;
                 const shown = printed(ctx.lines);
                 return /^-\S{9}.*_history$/m.test(shown) || (/_history/.test(ctx.command) && /Permission denied/i.test(shown));
               },
@@ -2793,6 +2872,7 @@ export const curriculum: Module[] = [
                 const broken = historyBroken(state, env);
                 if (broken) return broken;
                 if (!historyLocked(state, env)) return `Le fichier est de nouveau lisible par tous : refermez-le avec \`sudo chmod 600 ${HISTORY_PATH[env]}\`.`;
+                if (!historyClosed(state, env)) return HISTORY_MODE;
                 if (/^sudo\b/.test(command.trim()) && printed(lines).includes('-pSoleil2026')) return 'Avec `sudo`, vous lisez tout : un attaquant n\'a pas ce droit. Relancez la commande sans `sudo`.';
                 return undefined;
               },
@@ -2914,8 +2994,8 @@ export const curriculum: Module[] = [
               instructionByEnv: { windows: 'À vous d\'écrire un script PowerShell : créez `mon-script.ps1`, qui contient une seule commande, `Get-Date`.' },
               hint: 'Affichez le texte `date`, mais envoyez-le dans le fichier au lieu de l\'écran.',
               hintByEnv: { windows: 'Un verbe (Set) et un nom (Content), reliés par un tiret, puis le fichier, puis le texte entre apostrophes.' },
-              check: ({ env, state }) => Boolean(homeFileContent(state, 'projets', OWN_SCRIPT[env])?.trim()),
-              warn: ({ state }) => (inHomeDir(state, 'projets') ? undefined : 'Le script doit être dans le dossier `projets` : revenez-y avec `cd ~/projets`.'),
+              check: runsDate,
+              warn: (ctx) => notADate(ctx) ?? (inHomeDir(ctx.state, 'projets') ? undefined : 'Le script doit être dans le dossier `projets` : revenez-y avec `cd ~/projets`.'),
             },
             {
               instruction: 'Votre script n\'est pas encore exécutable : donnez-lui ce droit.',
@@ -3871,8 +3951,14 @@ export const curriculum: Module[] = [
               instruction: 'Vérifiez que votre travail est bien dans la réserve.',
               hint: 'La commande de la leçon, suivie du mot anglais pour « liste ».',
               // Already taken back (git stash pop): the work is there again, nothing left to list.
-              check: ({ lines, state }) => printed(lines).includes('stash@{0}')
+              check: ({ lines, state }) => (printed(lines).includes('stash@{0}') && Boolean(state.git?.stash?.length))
                 || (!state.git?.stash?.length && repoFile(state, 'README.md') !== state.git?.head?.['README.md']),
+              warn: ({ state }) => {
+                if (state.git?.stash?.length || repoFile(state, 'README.md') !== state.git?.head?.['README.md']) return undefined;
+                return (state.git?.commits.length ?? 0) >= 2
+                  ? 'La modification a été commitée : il n\'y a plus rien à mettre de côté. Cliquez sur « Réinitialiser » pour recommencer.'
+                  : STASH_LOST;
+              },
             },
             {
               instruction: 'Reprenez votre travail : la modification revient et la réserve se vide.',
@@ -3880,7 +3966,7 @@ export const curriculum: Module[] = [
               check: ({ state }) => !state.git?.stash?.length && repoFile(state, 'README.md') !== state.git?.head?.['README.md'],
               warn: ({ state }) => {
                 if (state.git?.stash?.length && repoFile(state, 'README.md') !== state.git?.head?.['README.md']) return 'Le travail est revenu, mais la sauvegarde est restée dans la réserve (git stash apply la garde). Supprimez-la avec git stash drop.';
-                if (!state.git?.stash?.length) return 'La sauvegarde a été supprimée sans être réappliquée : la modification est perdue. Cliquez sur « Réinitialiser » pour recommencer.';
+                if (!state.git?.stash?.length) return STASH_LOST;
                 return undefined;
               },
             },

@@ -26,7 +26,7 @@ const list = (history: string[], from: number): OutputLine[] => history.slice(fr
 /** zsh: the current line is not listed yet. */
 function zshHistory(history: string[], args: string[]): HistoryResult {
   const past = history.slice(0, -1);
-  if (!args.length) return { lines: list(past, Math.max(0, past.length - 16)) };
+  if (!args.length || args[0] === '-') return { lines: list(past, Math.max(0, past.length - 16)) };
   const [arg] = args;
   const last = arg.match(/^-(\d+)$/);
   if (last) return { lines: list(past, Math.max(0, past.length - Number(last[1]))) };

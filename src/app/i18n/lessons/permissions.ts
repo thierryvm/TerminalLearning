@@ -429,6 +429,10 @@ export const PERMISSIONS_EN: ModuleBody = {
         ],
         successMessage:
           'Excellent! A private key must be accessible to you alone: you now know how to check it.',
+        successMessageByEnv: {
+          windows:
+            'You found the problem: the `BUILTIN\\Users` line shows that every account on this PC can read your private key. On a real PC, you stop the inheritance of rights and keep only your own account (this terminal does not simulate it).',
+        },
       },
     },
   },
