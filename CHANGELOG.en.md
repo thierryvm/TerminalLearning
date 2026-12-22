@@ -5,6 +5,18 @@
 
 ---
 
+## 🌐 22 December 2026 — Network security, what the machine shows to others
+
+*New module · 6 lessons · 98 lessons in total*
+
+**The challenge:** the Ethical hacking path knew how to search a machine from the inside. It said nothing about what it shows to the network: a forgotten port, a fake server, an email sent by someone else.
+
+**The decision:** a fourteenth module, on made-up machines. You read your addresses, spot a port open to everyone, unmask a sender and a lookalike domain, compare the fingerprint of a server, set a firewall without locking yourself out. The sixth lesson is a complete audit. No scanning tool is simulated, and the theory recalls that a written agreement is required. The terminal learns `ip`, `ufw` and `ssh-keyscan`, with their macOS and Windows equivalents.
+
+**The impact:** 14 modules, 98 lessons and 94 commands, in French and in English. Three career paths lead to it: cybersecurity, system administration and ethical hacking. A review replayed about 150 series of commands, right and wrong: two dead ends and about ten inaccuracies were fixed before going live.
+
+---
+
 ## 🤖 22 December 2026 — AI and offensive security, to solve for real
 
 *Exercises · AI as a dev tool, Offensive security · fourth and last batch*

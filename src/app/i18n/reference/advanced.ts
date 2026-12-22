@@ -170,6 +170,42 @@ export const reseau: CategoryEn = {
         'The other way round: fetches a remote file into the current folder (.).',
       ],
     },
+    ip: {
+      summary: 'Read the addresses of the machine and its gateway',
+      errors: [
+        'Giving 127.0.0.1 to a colleague: this address always means the machine you are on.',
+        'Forgetting the VPN: a machine plugged into two networks has two addresses.',
+      ],
+      examples: [
+        'One line per interface: its name, its state and its address. Without -br, the full detail.',
+        'The known paths. The line that starts with default via gives the gateway, often your router.',
+        'The macOS equivalent: the address follows the word inet.',
+        'The Windows equivalent: address, mask and gateway of each interface.',
+      ],
+    },
+    ssh_keyscan: {
+      syntax: 'ssh-keyscan [-t type] server',
+      summary: 'Copy the public key that an SSH server shows',
+      errors: ['Trusting the key without comparing it: ssh-keyscan brings back what the server claims to be. Compare the fingerprint with one received another way.'],
+      examples: [
+        'Copies the key of the server into a file, without logging in. The line that starts with # stays on the screen.',
+        'Shows the fingerprint of this key, to compare with the one the administrator gave you.',
+      ],
+    },
+    ufw: {
+      summary: 'Set the firewall: which ports the outside can reach',
+      errors: [
+        'Turning on the firewall of a remote server without having allowed SSH: you end up outside.',
+        'Opening a port "just to test", then forgetting it.',
+        'macOS has no ufw: its firewall is set in System Settings > Network > Firewall.',
+      ],
+      examples: [
+        'Says whether the firewall is on, and with which rules.',
+        'Lets SSH in. Do it before turning on the firewall of a remote server.',
+        'Turns on the firewall: whatever is not allowed is refused on the way in.',
+        'Creates a Windows rule that blocks the inbound connections on port 8080.',
+      ],
+    },
     ss: {
       summary: 'See the open ports and the current connections',
       errors: [

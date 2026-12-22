@@ -796,6 +796,12 @@ After eight lessons spent looking for flaws, it was time to change chairs. A def
 
 The last lesson sets a deliberate trap. One address fails eighteen times and draws all the attention. Another fails six times, then gets in. Many failed investigations come down to this gap: people looked at the noise instead of searching for the proof.
 
+### Who is at the other end? (22 December 2026)
+
+The module on networks turns around a single question: who are we really talking to? An open port, a server key, the address of a sender: each time, the machine claims something, and the learner finds out how to check it another way.
+
+The review played the same trick on us. A Windows exercise passed all its tests, while the command it taught was failing: the test typed the right answer without looking at the screen. We had taken the machine at its word. The test now reads what is displayed.
+
 ---
 
 ## Open epilogue

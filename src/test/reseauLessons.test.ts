@@ -36,6 +36,59 @@ const solution = (id: string, env: EnvId): string[] => {
 const ALL: EnvId[] = ['linux', 'macos', 'windows'];
 const says = (text: string) => expect.stringContaining(text);
 
+/** What the last command shows, after the exercise is set up. */
+function output(id: string, env: EnvId, cmds: string[]): string {
+  let state: TerminalState = exerciseOf(id).setup?.apply(createInitialState(), env) ?? createInitialState();
+  let shown = '';
+  for (const command of cmds) {
+    const { lines, newState } = processCommand(state, command, env);
+    state = newState;
+    shown = lines.map((l) => l.text).join('\n');
+  }
+  return shown;
+}
+
+describe('found by the review of 22 December 2026', () => {
+  it('names the service behind a port on Windows, and refuses to stop it', () => {
+    expect(output('ports-exposes', 'windows', ['Get-Process -Id 1377'])).toContain('redis-server');
+    expect(output('ports-exposes', 'windows', ['Stop-Process -Id 1377'])).toContain('Access is denied');
+    expect(output('ports-exposes', 'windows', ['Get-NetTCPConnection | Where-Object State -eq Listen'])).toContain('6379');
+    expect(output('ports-exposes', 'windows', ['Get-NetTCPConnection | Where-Object { $_.LocalPort -eq 22 }'])).not.toContain('6379');
+  });
+  it('accepts a report in three parts, dated, that names other ports later', () => {
+    const lines = ['# Audit du 22/12/2026', 'Le port 3306 est ouvert a tous.', 'N importe qui peut essayer un mot de passe.', 'A fermer.', 'Le serveur stock.librairie.example, port 22, montre une autre cle.', 'Il a peut-etre ete remplace.', 'Appeler.', 'Un courriel vient de 198.51.100.9.', 'Il n est pas dans la liste.', 'Prevenir les clients.'];
+    expect(play('mission-reseau', 'linux', lines.map((l) => `echo "${l}" >> audit.md`)).index).toBe(3);
+    expect(play('mission-reseau', 'linux', ['ss -tln > audit.md'])).toMatchObject({ index: 0, warn: says('une ligne') });
+  });
+  it('knows a database left open by a wide rule', () => {
+    const ready = ['sudo ufw status', 'sudo ufw allow 22,443/tcp', 'sudo ufw enable'];
+    expect(play('pare-feu', 'linux', ready).index).toBe(3);
+    for (const wide of ['from any', '5000:6000/tcp', '5432']) {
+      expect(play('pare-feu', 'linux', ['sudo ufw status', 'sudo ufw allow 22,443/tcp', `sudo ufw allow ${wide}`, 'sudo ufw enable']).index, wide).toBe(2);
+    }
+    for (const ssh of ['ssh/tcp', 'proto tcp to any port 22', 'to any port 22', 'ssh comment admin']) {
+      expect(play('pare-feu', 'linux', ['sudo ufw status', `sudo ufw allow ${ssh}`, 'sudo ufw allow https']).index, ssh).toBe(2);
+    }
+  });
+  it('reads the rules of Windows as Windows does', () => {
+    const off = 'Get-NetFirewallRule -DisplayName "Postgre*" | Disable-NetFirewallRule';
+    const block = (rest: string) => `New-NetFirewallRule -DisplayName "Bloquer" -Direction Inbound ${rest} -Action Block`;
+    const look = 'Get-NetFirewallRule -DisplayName "Postgre*"';
+    expect(play('pare-feu', 'windows', [look, off, block('-Protocol 6 -LocalPort 5432')]).index).toBe(3);
+    expect(play('pare-feu', 'windows', [look, off, block('-Protocol TCP -LocalPort 5000-6000')]).index).toBe(3);
+    expect(play('pare-feu', 'windows', [look, off, block('-Protocol TCP -LocalPort 22,443,5432')])).toMatchObject({ index: 2, warn: says('Remove-NetFirewallRule') });
+  });
+  it('reads a server name like DNS, and keys from a pipe', () => {
+    expect(output('empreinte-serveur', 'linux', ['ssh-keyscan Web.Fournil.example. | ssh-keygen -lf -'])).toContain('256 SHA256:');
+    expect(play('empreinte-serveur', 'linux', ['ssh-keyscan web.fournil.example sauvegarde.fournil.example'])).toMatchObject({ index: 0, warn: says('redirection') });
+  });
+  it('tells a capital letter and a wrong folder apart', () => {
+    expect(play('adresses-reseau', 'linux', ['ip a', 'echo 192.168.1.20 > Reseau.txt'])).toMatchObject({ index: 1, warn: says('minuscules') });
+    expect(play('adresses-reseau', 'linux', ['ip a', 'echo 192.168.1.20 > /tmp/reseau.txt'])).toMatchObject({ index: 1, warn: says('dossier personnel') });
+    expect(play('adresses-reseau', 'linux', ['ip a', 'echo 192.168.1.20 > reseau.txt', 'ip route >> reseau.txt'])).toMatchObject({ index: 2, warn: says('une ligne') });
+  });
+});
+
 describe('adresses-reseau', () => {
   const ID = 'adresses-reseau';
   it('accepts other ways to read the addresses, and both answers at once', () => {

@@ -98,8 +98,8 @@ export const ADMIN_SYSTEME: CareerReferential = {
       id: 'securiser-un-serveur',
       level: 'autonome',
       statement: 'Fermer ce qui ne sert pas sur un serveur : lire le réglage SSH ou pare-feu en vigueur, le corriger, le vérifier, sans se couper l’accès.',
-      lessons: ['securite-offensive/durcir-une-machine'],
-      commands: ['ssh', 'sudo'],
+      lessons: ['securite-offensive/durcir-une-machine', 'securite-reseau/ports-exposes', 'securite-reseau/empreinte-serveur', 'securite-reseau/pare-feu'],
+      commands: ['ssh', 'sudo', 'ss', 'ssh_keyscan', 'ufw'],
       objectives: [{ framework: 'lpi-102', id: '110.2' }],
     },
     {

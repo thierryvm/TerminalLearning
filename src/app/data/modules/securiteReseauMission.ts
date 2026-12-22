@@ -7,12 +7,14 @@ import type { ExerciseCheckContext, Lesson } from '../curriculum';
 import { bookshop, CASE } from '../reseauSetup';
 import { macFirewall } from '../commands/macFirewall';
 import { ufwOf } from '../commands/ufw';
-import { closed, doorsReady, mentions, misplaced, noteOf, PASTED, pasted, WIPED } from './reseauChecks';
+import { closed, DOORS_BLOCKED, doorsBlocked, doorsReady, mentions, misplaced, noteOf, PASTED, pasted, WIPED } from './reseauChecks';
 
 const REPORT = 'audit.md';
 const report = ({ state }: ExerciseCheckContext) => noteOf(state, REPORT);
 const hasPort = (ctx: ExerciseCheckContext) => mentions(report(ctx), String(CASE.port)) && !['22', '443', '6379'].some((p) => mentions(report(ctx), p)) && !pasted(report(ctx));
-const hasServer = (ctx: ExerciseCheckContext) => mentions(report(ctx), CASE.server) && !mentions(report(ctx), CASE.goodServer);
+const portKept = (ctx: ExerciseCheckContext) => mentions(report(ctx), String(CASE.port));
+const serverKept = (ctx: ExerciseCheckContext) => mentions(report(ctx), CASE.server);
+const hasServer = (ctx: ExerciseCheckContext) => serverKept(ctx) && !mentions(report(ctx), CASE.goodServer);
 const hasSender = (ctx: ExerciseCheckContext) => mentions(report(ctx), CASE.sender) && !mentions(report(ctx), CASE.allowed);
 const kept = (ctx: ExerciseCheckContext, facts: Array<(c: ExerciseCheckContext) => boolean>): string | undefined =>
   pasted(report(ctx)) ? PASTED : facts.every((f) => f(ctx)) ? undefined : WIPED;
@@ -49,7 +51,7 @@ export const missionReseau: Lesson = {
     },
   ],
   exercise: {
-    instruction: 'Trouvez les trois failles et notez-les dans `audit.md`, dans votre dossier personnel. Puis réparez la première.',
+    instruction: 'Trouvez les trois failles et notez-les dans `audit.md`, dans votre dossier personnel. Puis protégez la machine.',
     hint: 'Une faille par leçon : les ports, les empreintes, les courriels. Reprenez les mêmes gestes.',
     steps: [
       {
@@ -66,24 +68,24 @@ export const missionReseau: Lesson = {
       {
         instruction: '**Les voisins.** `fiche.txt` donne les empreintes de deux serveurs. Lequel n\'est pas celui qu\'il prétend être ? Ajoutez son nom complet à `audit.md`.',
         hint: 'Demandez leur clé aux deux serveurs, calculez les empreintes, comparez avec la fiche.',
-        check: (ctx) => hasPort(ctx) && hasServer(ctx),
-        warn: (ctx) => kept(ctx, [hasPort]) ?? (mentions(report(ctx), CASE.goodServer) ? 'L\'empreinte de la caisse est la bonne. Ne gardez que le serveur qui ne correspond pas.' : /\bstock\b/i.test(report(ctx)) ? 'C\'est le bon. Écrivez son nom complet, comme sur la fiche.' : undefined),
+        check: (ctx) => !pasted(report(ctx)) && portKept(ctx) && hasServer(ctx),
+        warn: (ctx) => kept(ctx, [portKept]) ?? (mentions(report(ctx), CASE.goodServer) ? 'L\'empreinte de la caisse est la bonne. Ne gardez que le serveur qui ne correspond pas.' : /\bstock\b/i.test(report(ctx)) ? 'C\'est le bon. Écrivez son nom complet, comme sur la fiche.' : undefined),
       },
       {
         instruction: '**Le nom.** Deux courriels se disent envoyés par `librairie.example`. L\'un vient d\'un serveur qui n\'en a pas le droit. Ajoutez l\'adresse de ce serveur à `audit.md`.',
         hint: 'Le domaine publie la liste de ses expéditeurs. Comparez-la avec l\'origine de chaque message.',
-        check: (ctx) => hasPort(ctx) && hasServer(ctx) && hasSender(ctx),
-        warn: (ctx) => kept(ctx, [hasPort, hasServer]) ?? (mentions(report(ctx), CASE.allowed) ? 'Cette adresse a le droit d\'écrire : elle est dans la liste du domaine. Ne gardez que l\'autre.' : undefined),
+        check: (ctx) => !pasted(report(ctx)) && portKept(ctx) && serverKept(ctx) && hasSender(ctx),
+        warn: (ctx) => kept(ctx, [portKept, serverKept]) ?? (mentions(report(ctx), CASE.allowed) ? 'Cette adresse a le droit d\'écrire : elle est dans la liste du domaine. Ne gardez que l\'autre.' : undefined),
       },
       {
         instruction: '**La réparation.** Fermez le port de la première faille avec le pare-feu. Le site et SSH doivent rester ouverts.',
-        instructionByEnv: { macos: '**La réparation.** Protégez cette machine : pare-feu allumé et mode furtif.', windows: '**La réparation.** Ajoutez une règle qui bloque le port de la première faille, en entrée.' },
+        instructionByEnv: { macos: '**La réparation.** Le pare-feu d\'un Mac ne ferme pas un port précis : la base devra écouter sur `127.0.0.1`. En attendant, protégez la machine : pare-feu allumé et mode furtif.', windows: '**La réparation.** Ajoutez une règle qui bloque le port de la première faille, en entrée.' },
         hint: 'D\'abord les règles, ensuite l\'interrupteur.',
         hintByEnv: { macos: 'Deux réglages, avec les droits d\'administrateur.', windows: 'Une règle qui bloque gagne contre celle qui autorise.' },
         check: (ctx) => closed(ctx.state, ctx.env, CASE.port),
         warn: (ctx) => {
           if (ctx.env === 'macos') return macFirewall(ctx.state).enabled !== macFirewall(ctx.state).stealth ? 'Un des deux réglages est fait. Il manque l\'autre.' : undefined;
-          if (ctx.env === 'windows') return /netfirewallrule/i.test(ctx.command) && !/^get/i.test(ctx.command.trim()) ? 'Le port n\'est pas encore bloqué. Il faut une règle active, en entrée, en TCP, sur ce port, avec l\'action `Block`.' : undefined;
+          if (ctx.env === 'windows') return doorsBlocked(ctx.state) ? DOORS_BLOCKED : /netfirewallrule/i.test(ctx.command) && !/^get/i.test(ctx.command.trim()) ? 'Le port n\'est pas encore bloqué. Il faut une règle active, en entrée, en TCP, sur ce port, avec l\'action `Block`.' : undefined;
           const { active, rules } = ufwOf(ctx.state);
           if (active && !doorsReady(ctx.state)) return 'Le pare-feu est allumé, mais SSH ou le site est coupé. Ajoutez vite la règle qui manque.';
           if (active) return 'Une règle ou le réglage par défaut laisse encore passer ce port. Relisez les règles.';
@@ -92,6 +94,6 @@ export const missionReseau: Lesson = {
       },
     ],
     setup: bookshop,
-    successMessage: 'Audit terminé ! Une base de données refermée, un serveur à contrôler, une fraude à signaler. Trois lignes claires valent mieux que trente pages : la librairie peut agir dès ce midi.',
+    successMessage: 'Audit terminé ! Une base de données trop visible, un serveur à contrôler, une fraude à signaler, et une machine mieux protégée. Trois lignes claires valent mieux que trente pages : la librairie peut agir dès ce midi.',
   },
 };

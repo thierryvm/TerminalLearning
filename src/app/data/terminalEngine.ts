@@ -7,6 +7,7 @@ export type { TerminalEnv, FileNode, DirectoryNode, FSNode, GitCommit, GitState,
 import { handleGit } from './commands/git';
 import { handleNetwork } from './commands/network';
 import type { NetworkIO, SaveDownload } from './commands/network';
+import { pipedFirewallRule } from './commands/firewallRules';
 import { fingerprintLines, keygenOptions, keygenType, sshKeygen } from './commands/sshKeygen';
 import { handleAiHelp } from './commands/ai';
 import { cmdEnv, handleEnv } from './commands/env';
@@ -1781,7 +1782,7 @@ let stdoutIsTerminal = true;
 let stdoutIsFormatted = true;
 
 /** Cmdlets whose output objects (files, processes) the simulator prints as text: filtering them by property is not simulated. */
-const OBJECT_CMDLETS = new Set(['get-childitem', 'gci', 'dir', 'ls', 'get-item', 'gi', 'get-process', 'gps', 'ps', 'get-service', 'gsv', 'get-winevent', 'format-hex', 'fhx']);
+const OBJECT_CMDLETS = new Set(['get-childitem', 'gci', 'dir', 'ls', 'get-item', 'gi', 'get-process', 'gps', 'ps', 'get-service', 'gsv', 'get-winevent', 'format-hex', 'fhx', 'get-nettcpconnection']);
 /** Cmdlets that pass the objects they receive along unchanged in kind. */
 const OBJECT_PASSING_CMDLETS = new Set(['sort-object', 'sort', 'select-object', 'select', 'where-object', 'where', '?', 'tee-object', 'tee']);
 /** True while the stage being run reads the output of one of OBJECT_CMDLETS. */
@@ -1908,6 +1909,9 @@ function cmdSshKeygen(state: TerminalState, args: string[], env: TerminalEnv): C
   const sshDirShown = env === 'windows' ? `${displayPathForEnv(['home', 'user'], env)}/.ssh` : '/' + sshDir.join('/');
 
   if (opts.l) {
+    if (opts.E !== undefined && !/^sha256$/i.test(String(opts.E))) {
+      return { lines: [{ text: 'Ici, ssh-keygen calcule les empreintes en SHA256, le format que ssh affiche.', type: 'info' }], newState: state };
+    }
     // A private key is read through its .pub, as OpenSSH finds the public half.
     const typed = fileArg ?? `${sshDirShown}/id_ed25519`;
     const path = fileArg !== undefined ? resolvePath(state, fileArg) : [...sshDir, 'id_ed25519'];
@@ -2525,6 +2529,23 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
       return { lines: result.lines, newState: state, status: result.status };
     }
 
+    case 'set-netfirewallrule':
+    case 'enable-netfirewallrule':
+    case 'disable-netfirewallrule':
+    case 'remove-netfirewallrule': {
+      if (env !== 'windows') return runSimple(state, text, env);
+      const { lines, state: after } = pipedFirewallRule(state, cmd, args, input);
+      return same(lines, after);
+    }
+
+    case 'ssh-keygen': {
+      // `ssh-keyscan … | ssh-keygen -lf -`: the keys come through the pipe.
+      const parsed = keygenOptions(args);
+      if ('missing' in parsed || !parsed.opts.l || parsed.opts.f !== '-') return runSimple(state, text, env);
+      const found = fingerprintLines(stdin);
+      return found ? same(outLines(found)) : { ...same([{ text: '(stdin) is not a public key file.', type: 'error' }]), status: 255 };
+    }
+
     case 'diff':
       if (env === 'windows') return runSimple(state, text, env);
       return runDiffTool(state, args, stdin, env);
@@ -2742,7 +2763,7 @@ function runPipeline(state: TerminalState, stages: Stage[], env: TerminalEnv): P
 
   // Each command of a real pipeline runs in a subshell: only what it changes outside
   // the shell stays, files on disk and processes of the machine (`… | Stop-Process`).
-  const newState = stages.length > 1 ? { ...state, root: s.root, git: s.git, ...(s.processes ? { processes: s.processes } : {}), ...(s.sudoAuthenticated ? { sudoAuthenticated: true } : {}) } : s;
+  const newState = stages.length > 1 ? { ...state, root: s.root, git: s.git, ...(s.processes ? { processes: s.processes } : {}), ...(s.firewallRules ? { firewallRules: s.firewallRules } : {}), ...(s.sudoAuthenticated ? { sudoAuthenticated: true } : {}) } : s;
   return { lines: screen, newState, status, clear, openEnded: screenOpen };
 }
 
@@ -3180,7 +3201,7 @@ const CMD_HELP: Record<string, CmdHelp> = {
     },
   },
   ufw: {
-    synopsis: 'sudo ufw status | allow port | enable',
+    synopsis: 'ufw status | allow 8080',
     description: 'Le pare-feu d\'Ubuntu : choisit les ports visibles de l\'extérieur.',
     examples: {
       linux: ['sudo ufw status', 'sudo ufw allow 8080/tcp'],
@@ -3929,6 +3950,7 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
 
     case 'ifconfig':
     case 'route':
+      if (env === 'windows' && cmd === 'route') return { lines: [{ text: 'route print n\'est pas simulé ici. La passerelle est aussi dans : ipconfig', type: 'info' }], newState, status: 0 };
       if (env === 'macos') return { ...(cmd === 'route' ? runRoute : runIfconfig)(newState, args), newState };
       return { ...commandNotFound(parts[0], newState), lines: [...commandNotFound(parts[0], newState).lines, { text: `${cmd} n'est plus installé d'office sous Linux. L'équivalent : ${cmd === 'route' ? 'ip route' : 'ip a'}`, type: 'info' }] };
 

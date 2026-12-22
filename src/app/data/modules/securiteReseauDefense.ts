@@ -9,7 +9,7 @@ import { macFirewall } from '../commands/macFirewall';
 import { ufwOf } from '../commands/ufw';
 import { noFirewall, printOf, SERVERS, twoServers } from '../reseauSetup';
 import { shownLines } from './journauxChecks';
-import { blocked, closed, doorsReady, mentions, misplaced, noteOf } from './reseauChecks';
+import { blocked, closed, DOORS_BLOCKED, doorsBlocked, doorsReady, mentions, misplaced, noteOf, opened } from './reseauChecks';
 
 const KEYS = 'cles.txt';
 const ALERT = 'alerte.txt';
@@ -67,6 +67,8 @@ export const empreinteServeur: Lesson = {
         warn: (ctx) => {
           if ([SERVERS.rightKey, SERVERS.shownKey].some((k) => keys(ctx).includes(hostKey(k)))) return 'Il n\'y a qu\'une clé dans `cles.txt`. Ajoutez celle de l\'autre serveur, sans effacer la première.';
           if (/^ssh\s/.test(ctx.command.trim())) return 'Ne vous connectez pas encore : c\'est justement ce qu\'il faut vérifier avant.';
+          if (/ssh-keyscan/.test(ctx.command) && shownLines(ctx).some((l) => l.includes(' ssh-ed25519 '))) return 'La clé est à l\'écran, pas encore dans `cles.txt`. Envoyez-la dans le fichier avec une redirection.';
+          if (/ssh-keyscan.*-t\s*(rsa|ecdsa)/.test(ctx.command)) return 'Ce serveur ne montre qu\'un type de clé : celui de la théorie.';
           return misplaced(ctx, KEYS);
         },
       },
@@ -93,7 +95,6 @@ export const empreinteServeur: Lesson = {
 
 const DATABASE = 5432;
 const text = (ctx: ExerciseCheckContext) => shownLines(ctx).join('\n');
-const databaseRule = (ctx: ExerciseCheckContext) => (ctx.state.firewallRules ?? []).some((r) => r.enabled && r.action === 'Allow' && r.localPort.split(',').includes(String(DATABASE)));
 
 export const pareFeu: Lesson = {
   id: 'pare-feu',
@@ -119,7 +120,7 @@ export const pareFeu: Lesson = {
     {
       type: 'warning',
       content:
-        '**Le piège classique.** Vous administrez un serveur à distance, par SSH. Vous allumez le pare-feu sans avoir autorisé le port 22 : la porte se ferme derrière vous, et vous êtes dehors. **D\'abord la règle pour SSH, ensuite l\'interrupteur.**',
+        '**Le piège classique.** Vous administrez un serveur à distance, par SSH. Vous allumez le pare-feu sans avoir autorisé le port 22 : la porte se ferme derrière vous, et vous êtes dehors. **D\'abord la règle pour SSH, ensuite l\'interrupteur.** Sur un vrai serveur, `ufw` vous demande d\'ailleurs de confirmer avant de s\'allumer.',
       contentByEnv: {
         macos:
           '**Un pare-feu ne protège pas de tout.** Il arrête les connexions qui **entrent**. Il ne vous protège pas d\'un lien piégé sur lequel vous cliquez : dans ce cas, c\'est vous qui ouvrez la conversation.',
@@ -152,19 +153,19 @@ export const pareFeu: Lesson = {
         hint: 'Il refuse de répondre sans les droits d\'administrateur.',
         hintByEnv: { macos: 'Le chemin complet de la commande est dans la théorie : la touche Tab ou un copier-coller évitent les fautes.', windows: 'Vous ne connaissez que le début du nom : pensez au joker `*`.' },
         check: (ctx) => /^Status: |^Firewall is (enabled|disabled)/m.test(text(ctx)) || (ctx.env === 'windows' && /DisplayName\s+: PostgreSQL/.test(text(ctx))),
-        warn: (ctx) => (/need to be root/.test(ctx.lines.map((l) => l.text).join('\n')) ? 'Il faut les droits d\'administrateur, même pour lire.' : undefined),
+        warn: (ctx) => (/need to be root/.test(ctx.lines.map((l) => l.text).join('\n')) ? 'Il faut les droits d\'administrateur, même pour lire : `sudo` devant la commande, à chaque fois.' : undefined),
       },
       {
         instruction: 'Éteint. Avant de l\'allumer, préparez les règles : laissez entrer SSH, puis le site en HTTPS.',
         instructionByEnv: { macos: 'Éteint. Allumez-le.', windows: 'Active, et elle autorise tout le monde. Éteignez-la, sans la supprimer.' },
         hint: 'Une règle par port. Les deux numéros sont dans le message d\'accueil.',
         hintByEnv: { macos: 'C\'est la même commande, avec l\'option qui change l\'état général. Il faut les droits d\'administrateur.', windows: 'Cette commande veut le nom complet de la règle, tel que `DisplayName` l\'affiche.' },
-        check: (ctx) => (ctx.env === 'macos' ? macFirewall(ctx.state).enabled : ctx.env === 'windows' ? !databaseRule(ctx) : doorsReady(ctx.state)),
+        check: (ctx) => (ctx.env === 'macos' ? macFirewall(ctx.state).enabled : ctx.env === 'windows' ? !opened(ctx.state, DATABASE) : doorsReady(ctx.state)),
         warn: (ctx) => {
           if (ctx.env !== 'linux') return /Must be root/.test(ctx.lines.map((l) => l.text).join('\n')) ? 'Lire est permis à tous. Pour changer un réglage, il faut les droits d\'administrateur.' : undefined;
           const { active, rules } = ufwOf(ctx.state);
           if (active) return 'Le pare-feu est allumé, mais il manque la règle de SSH ou celle du site. Sur un vrai serveur, vous seriez peut-être déjà dehors. Ajoutez vite ce qui manque.';
-          return rules.length === 1 ? 'Une règle est prête. Il en faut une pour SSH **et** une pour le site.' : undefined;
+          return rules.length ? 'Les règles se préparent. Il en faut une pour SSH (22) **et** une pour le site en HTTPS (443).' : undefined;
         },
       },
       {
@@ -174,7 +175,7 @@ export const pareFeu: Lesson = {
         hintByEnv: { macos: 'Même commande, avec l\'option du mode furtif.', windows: 'Reprenez l\'exemple de la théorie : le sens, le protocole, le port et l\'action.' },
         check: (ctx) => closed(ctx.state, ctx.env, DATABASE),
         warn: (ctx) => {
-          if (ctx.env === 'windows') return /^new-netfirewallrule/i.test(ctx.command.trim()) && !blocked(ctx.state, DATABASE) ? 'La règle créée ne bloque pas ce port. Vérifiez le port, le protocole, le sens `Inbound` et l\'action `Block`.' : undefined;
+          if (ctx.env === 'windows') return doorsBlocked(ctx.state) ? DOORS_BLOCKED : /^new-netfirewallrule/i.test(ctx.command.trim()) && !blocked(ctx.state, DATABASE) ? 'La règle créée ne bloque pas ce port. Vérifiez le port, le protocole, le sens `Inbound` et l\'action `Block`.' : undefined;
           if (ctx.env === 'macos') return macFirewall(ctx.state).enabled ? undefined : 'Le pare-feu est de nouveau éteint : rallumez-le.';
           if (!doorsReady(ctx.state)) return 'Il manque à nouveau la règle de SSH ou celle du site.';
           return ufwOf(ctx.state).active ? 'Le pare-feu est allumé, mais une règle ou le réglage par défaut laisse encore passer la base de données. Relisez les règles, puis retirez celle de trop.' : undefined;
@@ -190,6 +191,6 @@ export const pareFeu: Lesson = {
       },
     ],
     setup: noFirewall,
-    successMessage: 'Bravo ! Cette machine ne montre plus que l\'utile, et vous êtes toujours connecté. Regarder, préparer, agir, relire : cet ordre vous évitera bien des sueurs froides.',
+    successMessage: 'Bravo ! Cette machine ne montre plus que l\'utile, sans rien couper de nécessaire. Regarder, préparer, agir, relire : cet ordre vous évitera bien des sueurs froides.',
   },
 };

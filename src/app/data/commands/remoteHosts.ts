@@ -1,5 +1,6 @@
 import type { OutputLine, TerminalState } from './types';
 import { activityOf } from './activity';
+import { cleanName } from './dns';
 import { fingerprintLine, hostKey } from './sshKeygen';
 import type { TextToolResult } from './textTools';
 
@@ -13,7 +14,8 @@ const errors = (status: number, ...texts: string[]): TextToolResult => ({ lines:
 const USAGE = ['usage: ssh-keyscan [-46cDHv] [-f file] [-O option] [-p port] [-T timeout]', '                   [-t type] [host | addrlist namelist]'];
 
 /** The key of `host`; undefined when the lesson does not know this machine. */
-function keyOf(state: TerminalState, host: string): string | undefined {
+function keyOf(state: TerminalState, typed: string): string | undefined {
+  const host = cleanName(typed);
   const { hosts, dns } = activityOf(state);
   const known = hosts && (Object.prototype.hasOwnProperty.call(hosts, host) ? hosts[host] : Object.values(hosts).find((h) => h.address === host));
   if (known) return hostKey(known.key);
@@ -58,7 +60,7 @@ export function runSshKeyscan(state: TerminalState, args: string[]): TextToolRes
 export function firstContact(state: TerminalState, target: string): TextToolResult | undefined {
   const { hosts } = activityOf(state);
   if (!hosts) return undefined;
-  const host = target.slice(target.indexOf('@') + 1);
+  const host = cleanName(target.slice(target.indexOf('@') + 1));
   const key = keyOf(state, host);
   if (!key) return errors(255, `ssh: Could not resolve hostname ${host}: Name or service not known`);
   const address = Object.prototype.hasOwnProperty.call(hosts, host) ? hosts[host].address : host;

@@ -38,11 +38,15 @@ const describe = (r: FirewallRule): string[] => [
   ] as const).map(([k, v]) => `${k.padEnd(21)} : ${v}`),
 ];
 
-/** Whether the outside may reach a TCP port: a rule that blocks wins over one that allows. */
-export function windowsLetsIn(state: TerminalState, port: number): boolean {
-  const rules = (state.firewallRules ?? []).filter((r) => r.enabled && r.direction === 'Inbound' && /^(tcp|any)$/i.test(r.protocol) && (r.localPort === 'Any' || r.localPort.split(',').some((p) => p.trim() === String(port))));
-  return rules.some((r) => r.action === 'Allow') && !rules.some((r) => r.action === 'Block');
-}
+/** `22`, `22,443`, `5000-6000` or `Any`: whether the rule is about this port. */
+const covers = (localPort: string, port: number): boolean =>
+  localPort === 'Any' || localPort.split(',').some((part) => { const [from, to = from] = part.split('-').map(Number); return port >= from && port <= to; });
+/** The active inbound TCP rules about a port, for one action. */
+const about = (state: TerminalState, port: number, action: FirewallRule['action']): boolean =>
+  (state.firewallRules ?? []).some((r) => r.enabled && r.direction === 'Inbound' && r.action === action && /^(tcp|any)$/i.test(r.protocol) && covers(r.localPort, port));
+/** An active rule lets the outside reach the port; a rule that blocks wins anyway. */
+export const windowsAllows = (state: TerminalState, port: number): boolean => about(state, port, 'Allow');
+export const windowsBlocks = (state: TerminalState, port: number): boolean => about(state, port, 'Block');
 
 export function runFirewallRule(state: TerminalState, cmd: string, args: string[]): { lines: OutputLine[]; state: TerminalState } {
   const cmdlet = CMDLETS[cmd];
@@ -70,7 +74,7 @@ export function runFirewallRule(state: TerminalState, cmd: string, args: string[
       name: values.Name ?? `{5a1c7e30-0000-4000-8000-${String(rules.length + 1).padStart(12, '0')}}`,
       displayName: values.DisplayName, enabled: values.Enabled === undefined || /^true$/i.test(values.Enabled),
       direction: capital(values.Direction ?? 'Inbound'), action: capital(values.Action ?? 'Allow'),
-      protocol: (values.Protocol ?? 'Any').toUpperCase().replace('ANY', 'Any'), localPort,
+      protocol: ({ 6: 'TCP', 17: 'UDP' } as Record<string, string>)[values.Protocol ?? ''] ?? (values.Protocol ?? 'Any').toUpperCase().replace('ANY', 'Any'), localPort,
     };
     return { lines: show([added]), state: { ...state, firewallRules: [...rules, added] } };
   }
@@ -103,4 +107,10 @@ export function runFirewallRule(state: TerminalState, cmd: string, args: string[
     };
   };
   return { lines: [], state: { ...state, firewallRules: rules.map((r) => (found.includes(r) ? change(r) : r)) } };
+}
+
+/** `Get-NetFirewallRule … | Disable-NetFirewallRule`: the rules come through the pipe, as `describe` wrote them. */
+export function pipedFirewallRule(state: TerminalState, cmd: string, args: string[], input: string[]): { lines: OutputLine[]; state: TerminalState } {
+  const names = input.flatMap((line) => /^Name\s+: (.+)$/.exec(line)?.[1] ?? []);
+  return names.length ? runFirewallRule(state, cmd, ['-Name', names.join(','), ...args]) : { lines: [], state };
 }

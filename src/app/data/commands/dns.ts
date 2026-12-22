@@ -12,7 +12,8 @@ const IPV4 = /^\d{1,3}(?:\.\d{1,3}){3}$/;
 const RESOLVER = '8.8.8.8';
 const TYPES = ['A', 'AAAA', 'MX', 'TXT', 'NS', 'CNAME', 'SOA', 'PTR', 'ANY'];
 const out = (texts: string[]): OutputLine[] => texts.map((text) => ({ text, type: 'output' }));
-const cleanName = (name: string): string => name.toLowerCase().replace(/\.$/, '');
+/** DNS ignores case and the final dot. */
+export const cleanName = (name: string): string => name.toLowerCase().replace(/\.$/, '');
 
 /** Every record of a name; undefined when the name does not exist. Outside a lesson, every name exists. */
 function recordsOf(state: TerminalState, name: string): Partial<Record<DnsRecordType, string[]>> | undefined {

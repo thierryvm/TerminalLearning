@@ -94,7 +94,7 @@ export function runIfconfig(state: TerminalState, args: string[]): TextToolResul
 
 /** `route -n get default` on macOS: the gateway. */
 export function runRoute(state: TerminalState, args: string[]): TextToolResult {
-  if (args.filter((a) => a !== '-n').join(' ') !== 'get default') return noted('Ici, route ne connaît que la route de sortie : route -n get default');
+  if (args.filter((a) => a !== '-n').join(' ') !== 'get default') return noted('Ici, route ne connaît que la route par défaut : route -n get default');
   const card = cardsOf(state).find((c) => c.gateway);
   if (!card) return { lines: [{ text: 'route: writing to routing socket: not in table', type: 'error' }], status: 1 };
   return shown([
@@ -111,12 +111,15 @@ export function runIpconfig(state: TerminalState, args: string[], env: TerminalE
     const card = cards.find((c) => NAMES.macos[c.kind] === args[1]);
     return card ? shown([card.address]) : { lines: [], status: 1 };
   }
-  if (args.length) return noted(`ipconfig ${args[0]} n'est pas simulé ici. Essayez ipconfig seul.`);
+  const all = args[0]?.toLowerCase() === '/all';
+  if (args.length && !all) return noted(`ipconfig ${args[0]} n'est pas simulé ici. Essayez ipconfig seul.`);
   const row = (name: string, value: string) => `   ${`${name} ${'. '.repeat(20)}`.slice(0, 34)}: ${value}`;
   return shown([
     '', 'Windows IP Configuration', '',
+    ...(all ? [row('Host Name', state.hostname), row('Primary Dns Suffix', ''), row('Node Type', 'Hybrid'), row('IP Routing Enabled.', 'No'), ''] : []),
     ...cards.flatMap((c) => ['', `${NAMES.windows[c.kind]}:`, '',
       row('Connection-specific DNS Suffix ', ''),
+      ...(all ? [row('Description', c.kind === 'vpn' ? 'VPN Tunnel' : 'Ethernet Controller'), row('Physical Address', c.mac.toUpperCase().replace(/:/g, '-')), row('DHCP Enabled', 'No')] : []),
       row('IPv4 Address.', c.address),
       row('Subnet Mask', toAddress(maskOf(c.prefix))),
       row('Default Gateway', c.gateway ?? '')]),

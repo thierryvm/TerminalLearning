@@ -796,6 +796,12 @@ Après huit leçons à chercher des failles, il fallait changer de chaise. Un d�
 
 La dernière leçon tend un piège assumé. Une adresse échoue dix-huit fois et attire toute l'attention. Une autre échoue six fois, puis entre. Beaucoup d'enquêtes ratées tiennent dans cet écart : on a regardé le bruit au lieu de chercher la preuve.
 
+### Qui est à l'autre bout ? (22 décembre 2026)
+
+Le module sur le réseau tourne autour d'une seule question : à qui parle-t-on vraiment ? Un port ouvert, une clé de serveur, une adresse d'expéditeur : à chaque fois, la machine affirme quelque chose, et l'élève apprend à le vérifier par un autre chemin.
+
+La relecture nous a joué le même tour. Un exercice sous Windows passait tous ses tests, alors que la commande enseignée échouait : le test tapait la bonne réponse sans regarder l'écran. On avait cru la machine sur parole. Le test lit maintenant ce qui s'affiche.
+
 ---
 
 ## Épilogue ouvert

@@ -19,6 +19,8 @@ export interface SimProcess {
   name: string;
   /** Owner: only root may signal a process of another user. */
   owner: 'root' | 'user';
+  /** A service of the machine and the account it runs under: every system lists it, Windows included. */
+  account?: string;
   /** The shell the learner types in: it ignores SIGTERM and cannot be removed. */
   shell?: boolean;
 }
@@ -205,7 +207,7 @@ export function psRows(state: TerminalState, long: boolean, command: string, sor
   if (long) {
     const row = (user: string, pid: number, rest: string) => `${user.padEnd(8)} ${String(pid).padStart(5)} ${rest}`;
     const rows = [
-      ...procs.map((p) => row(p.owner === 'root' ? 'root' : state.user, p.pid, PS_DETAILS[p.pid]?.aux ?? ` 0.0  0.1  15000  2048 pts/0    S    10:03   0:00 ${p.name}`)),
+      ...procs.map((p) => row(p.account ?? (p.owner === 'root' ? 'root' : state.user), p.pid, PS_DETAILS[p.pid]?.aux ?? (p.account ? ` 0.0  1.2  68420 24576 ?        Ssl  08:12   0:04 ${p.name}` : ` 0.0  0.1  15000  2048 pts/0    S    10:03   0:00 ${p.name}`))),
       row(state.user, 5678, ` 0.0  0.1   8000  1024 pts/0    R+   10:05   0:00 ${command}`),
     ];
     return ['USER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND', ...sortRows(rows, sort)];
@@ -220,12 +222,12 @@ export function psRows(state: TerminalState, long: boolean, command: string, sor
 
 // ─── Windows ─────────────────────────────────────────────────────────────────
 
-interface WinProcess { pid: number; name: string; session: boolean }
+interface WinProcess { pid: number; name: string; session: boolean; service?: boolean }
 
 /** The same table seen from Windows: the terminal window, the learner's processes, and the PowerShell that lists them. */
 function windowsProcesses(state: TerminalState): WinProcess[] {
   return [
-    ...processesOf(state).filter((p) => p.owner !== 'root').map((p) => ({ pid: p.pid, name: p.shell ? 'WindowsTerminal' : p.name, session: Boolean(p.shell) })),
+    ...processesOf(state).filter((p) => p.owner !== 'root' || p.account).map((p) => ({ pid: p.pid, name: p.shell ? 'WindowsTerminal' : p.name, session: Boolean(p.shell), service: Boolean(p.account) })),
     { pid: 5678, name: 'pwsh', session: true },
   ];
 }
@@ -318,6 +320,8 @@ export function stopProcess(target: string, state: TerminalState, tool: 'stop-pr
   for (const proc of matches) {
     if (proc.session) {
       lines.push({ text: '(simulation : arrêter ce processus fermerait le terminal dans lequel vous tapez, il est conservé ici)', type: 'info' });
+    } else if (proc.service) {
+      lines.push({ text: tool === 'taskkill' ? `ERROR: The process with PID ${proc.pid} could not be terminated. Reason: Access is denied.` : `Stop-Process: Cannot stop process "${proc.name} (${proc.pid})" because of the following error: Access is denied.`, type: 'error' });
     } else {
       gone.push(proc.pid);
       if (tool === 'taskkill') lines.push({ text: `SUCCESS: The process${byPid ? '' : ` "${proc.name}.exe"`} with PID ${proc.pid} has been terminated.`, type: 'success' });

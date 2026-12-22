@@ -19,6 +19,22 @@ const LINUX: EnvironmentId[] = ['linux'];
 const MACOS: EnvironmentId[] = ['macos'];
 
 export const COMMAND_EXAMPLES: Record<string, CommandExample[]> = {
+  ip: [
+    { command: 'ip -br a', explanation: 'Une ligne par interface : son nom, son état et son adresse. Sans -br, le détail complet.', environments: LINUX },
+    { command: 'ip route', explanation: 'Les chemins connus. La ligne qui commence par default via donne la passerelle, souvent ta box.', environments: LINUX },
+    { command: 'ifconfig', explanation: 'L’équivalent macOS : l’adresse suit le mot inet.', environments: MACOS },
+    { command: 'ipconfig', explanation: 'L’équivalent Windows : adresse, masque et passerelle de chaque interface.', environments: WIN },
+  ],
+  ssh_keyscan: [
+    { command: 'ssh-keyscan -t ed25519 serveur.example.com > cle.txt', explanation: 'Copie la clé du serveur dans un fichier, sans se connecter. La ligne qui commence par # reste à l’écran.' },
+    { command: 'ssh-keygen -lf cle.txt', explanation: 'Affiche l’empreinte de cette clé, à comparer avec celle que l’administrateur t’a donnée.' },
+  ],
+  ufw: [
+    { command: 'sudo ufw status', explanation: 'Dit si le pare-feu est allumé, et avec quelles règles.', environments: LINUX },
+    { command: 'sudo ufw allow 22/tcp', explanation: 'Laisse entrer SSH. À faire avant d’allumer le pare-feu d’un serveur distant.', environments: LINUX },
+    { command: 'sudo ufw enable', explanation: 'Allume le pare-feu : tout ce qui n’est pas autorisé est refusé à l’entrée.', environments: LINUX },
+    { command: 'New-NetFirewallRule -DisplayName "Bloquer 8080" -Direction Inbound -Protocol TCP -LocalPort 8080 -Action Block', explanation: 'Crée une règle Windows qui bloque les connexions entrantes sur le port 8080.', environments: WIN },
+  ],
   lsof: [
     { command: 'lsof -i :3000', explanation: 'Le programme qui occupe le port 3000, avec son numéro (PID). Utile quand un serveur refuse de démarrer.', environments: UNIX },
     { command: 'lsof -iTCP -sTCP:LISTEN -P -n', explanation: 'Tous les ports TCP en attente. -P et -n gardent les chiffres au lieu des noms.', environments: UNIX },

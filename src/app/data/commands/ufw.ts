@@ -16,35 +16,48 @@ const ANYWHERE = 'Anywhere';
 const SERVICES: Record<string, string> = { ssh: '22/tcp', openssh: 'OpenSSH', http: '80/tcp', https: '443', smtp: '25/tcp', mysql: '3306/tcp', postgresql: '5432/tcp', domain: '53' };
 const past = { deny: 'deny', allow: 'allow', reject: 'reject' } as const;
 
-/** Whether the outside may reach a TCP port: the first rule that names it, else the default policy. */
+/** Whether a rule about `to` (`22`, `22,443/tcp`, `5000:6000/tcp`, `Anywhere`) covers a TCP port. */
+function covers(to: string, port: number): boolean {
+  if (to === ANYWHERE) return true;
+  if (to === 'OpenSSH') return port === 22;
+  const [ports, proto = 'tcp'] = to.split('/');
+  return proto === 'tcp' && ports.split(',').some((part) => { const [from, last = from] = part.split(':').map(Number); return port >= from && port <= last; });
+}
+
+/** Whether the outside may reach a TCP port: the first rule that covers it, else the default policy. */
 export function ufwLetsIn(state: TerminalState, port: number): boolean {
   const ufw = ufwOf(state);
   if (!ufw.active) return true;
-  const rule = ufw.rules.find((r) => r.from === ANYWHERE && ([String(port), `${port}/tcp`].includes(r.to) || (port === 22 && r.to === 'OpenSSH')));
+  const rule = ufw.rules.find((r) => r.from === ANYWHERE && covers(r.to, port));
   return rule ? rule.action === 'allow' || rule.action === 'limit' : ufw.incoming === 'allow';
 }
 
 type Parsed = { to: string; from: string } | { error: string };
+/** `22`, `22/tcp`, `22,443/tcp`, `5000:6000/tcp`, or the name of a service. */
+function parsePort(text: string): Parsed {
+  const [ports, proto, extra] = text.toLowerCase().split('/');
+  if (/^[\d,:]+$/.test(ports) && extra === undefined && (proto === undefined || /^(tcp|udp)$/.test(proto))) {
+    const parts = ports.split(',');
+    if (!parts.every((p) => /^\d+(:\d+)?$/.test(p) && p.split(':').every((n) => Number(n) >= 1 && Number(n) <= 65535))) return { error: 'Bad port' };
+    return /[,:]/.test(ports) && !proto ? { error: "Must specify 'tcp' or 'udp' with multiple ports" } : { to: text.toLowerCase(), from: ANYWHERE };
+  }
+  const named = Object.prototype.hasOwnProperty.call(SERVICES, ports) ? SERVICES[ports] : undefined;
+  if (named && (text === 'OpenSSH' || ports !== 'openssh')) return proto ? { to: `${named.split('/')[0]}/${proto}`, from: ANYWHERE } : { to: named, from: ANYWHERE };
+  return { error: /^\d/.test(text) ? 'Bad port' : `Could not find a profile matching '${text}'` };
+}
+
+/** `allow 22`, or in full: `allow proto tcp from 192.168.1.0/24 to any port 5432 comment admin`. */
 function parseRule(words: string[]): Parsed {
-  const rest = words[0] === 'in' ? words.slice(1) : words;
-  const port = (text: string): Parsed => {
-    const m = /^(\d+(?::\d+)?)(\/(?:tcp|udp))?$/i.exec(text);
-    if (m) {
-      if (m[1].split(':').some((n) => Number(n) < 1 || Number(n) > 65535)) return { error: 'Bad port' };
-      if (m[1].includes(':') && !m[2]) return { error: "Must specify 'tcp' or 'udp' with multiple ports" };
-      return { to: text.toLowerCase(), from: ANYWHERE };
-    }
-    const named = Object.prototype.hasOwnProperty.call(SERVICES, text.toLowerCase()) ? SERVICES[text.toLowerCase()] : undefined;
-    if (named && (text === 'OpenSSH' || text.toLowerCase() !== 'openssh')) return { to: named, from: ANYWHERE };
-    return { error: /^\d/.test(text) ? 'Bad port' : `Could not find a profile matching '${text}'` };
-  };
-  if (rest.length === 1) return port(rest[0]);
-  // `allow from 192.168.1.0/24 to any port 5432 proto tcp`
-  const m = /^(?:proto (tcp|udp) )?from (\S+)(?: to any)?(?: port (\d+))?(?: proto (tcp|udp))?$/.exec(rest.join(' '));
-  if (!m || (m[2] !== 'any' && !/^\d{1,3}(\.\d{1,3}){3}(\/\d{1,2})?$/.test(m[2]))) return { error: 'Invalid syntax' };
+  const typed = words[0] === 'in' ? words.slice(1) : words;
+  const comment = typed.indexOf('comment');
+  const rest = comment > 0 ? typed.slice(0, comment) : typed;
+  if (rest.length === 1) return parsePort(rest[0]);
+  const m = /^(?:proto (tcp|udp) ?)?(?:from (\S+) ?)?(?:to any ?)?(?:port (\S+) ?)?(?:proto (tcp|udp))?$/.exec(rest.join(' '));
+  const from = m?.[2] ?? 'any';
+  if (!m || (!m[2] && !m[3]) || (from !== 'any' && !/^\d{1,3}(\.\d{1,3}){3}(\/\d{1,2})?$/.test(from))) return { error: 'Invalid syntax' };
   const proto = m[1] ?? m[4];
-  if (m[3] && (Number(m[3]) < 1 || Number(m[3]) > 65535)) return { error: 'Bad port' };
-  return { to: m[3] ? `${m[3]}${proto ? `/${proto}` : ''}` : ANYWHERE, from: m[2] === 'any' ? ANYWHERE : m[2] };
+  const to = m[3] ? parsePort(proto ? `${m[3]}/${proto}` : m[3]) : { to: ANYWHERE, from: ANYWHERE };
+  return 'error' in to ? to : { to: to.to, from: from === 'any' || from === '0.0.0.0/0' ? ANYWHERE : from };
 }
 
 /** The rules as `status` prints them: each rule open to anyone exists for IPv6 too. */
@@ -115,7 +128,7 @@ export function runUfw(state: TerminalState, args: string[], asRoot: boolean): T
     case 'reject':
     case 'limit': {
       if (words.length < 2) return fail('Invalid syntax');
-      if (words[1] === 'out') return say(['Les règles de sortie ne sont pas simulées ici.'], undefined, 'info');
+      if (words[1] === 'out') return say(['Les règles pour ce qui sort ne sont pas simulées ici.'], undefined, 'info');
       const rule = parseRule(words.slice(1));
       if ('error' in rule) return fail(rule.error);
       const at = ufw.rules.findIndex((r) => r.to === rule.to && r.from === rule.from);

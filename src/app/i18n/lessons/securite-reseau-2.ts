@@ -50,7 +50,7 @@ export const SECURITE_RESEAU_2_EN: ModuleBody['lessons'] = {
           hint: 'Show the sheet right after the fingerprints. The first characters are often enough to see the difference.',
         },
       ],
-      successMessage: 'Well done! The backup server does not show the right key. Reinstalled, or impersonated? The administrator will tell. In the meantime, no password has left.',
+      successMessage: 'Well done! The backup server does not show the right key. Reinstalled, or impersonated? The administrator will tell you. In the meantime, no password has left.',
     },
   },
   'pare-feu': {
@@ -67,12 +67,12 @@ export const SECURITE_RESEAU_2_EN: ModuleBody['lessons'] = {
           macos:
             '**The firewall of macOS.** It is set in System Settings > Network > Firewall, or with a command that has no short name. You call it by its full path, and you need `sudo` to change a setting.\n• `/usr/libexec/ApplicationFirewall/socketfilterfw --getglobalstate`: is it on?\n• `--setglobalstate off`: turn it off. With `on`, it turns on.\n• `--getstealthmode`: read the **stealth mode**. `--setstealthmode off` stops it, `on` starts it.\n\nThis firewall thinks in programs, not in ports. In stealth mode, the Mac no longer answers unknown machines that probe it.',
           windows:
-            '**The firewall of Windows** works with rules. Any software can add its own during its installation, often without anyone reading it again.\n• `Get-NetFirewallRule -DisplayName "Serveur Web*"`: read the rules whose name starts that way. Look at `Enabled` and `Action`.\n• `Disable-NetFirewallRule -DisplayName "Serveur Web 8080"`: switch a rule off, without losing it.\n• `New-NetFirewallRule -DisplayName "Bloquer 8080" -Direction Inbound -Protocol TCP -LocalPort 8080 -Action Block`: create one.\n\nA rule that blocks always wins over a rule that allows. On a real computer, you must open PowerShell as administrator.',
+            '**The firewall of Windows** works with rules. Any software can add its own during its installation, often without anyone reading it again.\n• `Get-NetFirewallRule -DisplayName "Serveur Web*"`: read the rules whose name starts that way. Look at `Enabled` and `Action`.\n• `Disable-NetFirewallRule -DisplayName "Serveur Web 8080"`: switch a rule off, without losing it.\n• `New-NetFirewallRule -DisplayName "Bloquer 8080" -Direction Inbound -Protocol TCP -LocalPort 8080 -Action Block`: create one.\n\nA rule that blocks always wins over a rule that allows. On a real computer, you need to open PowerShell as administrator.',
         },
       },
       {
         content:
-          '**The classic trap.** You manage a server remotely, over SSH. You turn on the firewall without having allowed port 22: the door closes behind you, and you are outside. **First the rule for SSH, then the switch.**',
+          '**The classic trap.** You manage a server remotely, over SSH. You turn on the firewall without having allowed port 22: the door closes behind you, and you are outside. **First the rule for SSH, then the switch.** On a real server, `ufw` even asks you to confirm before it turns on.',
         contentByEnv: {
           macos:
             '**A firewall does not protect against everything.** It stops the connections that **come in**. It does not protect you from a booby-trapped link you click: in that case, you are the one who starts the conversation.',
@@ -120,7 +120,7 @@ export const SECURITE_RESEAU_2_EN: ModuleBody['lessons'] = {
           hintByEnv: { macos: 'The option that reads the stealth mode, not the one that changes it.', windows: 'The same command as in the first step, with the name of your rule.' },
         },
       ],
-      successMessage: 'Well done! This machine now shows only what is useful, and you are still connected. Look, prepare, act, read again: this order will save you many cold sweats.',
+      successMessage: 'Well done! This machine now shows only what is useful, without cutting anything needed. Look, prepare, act, read again: this order will save you many cold sweats.',
     },
   },
   'mission-reseau': {
@@ -128,7 +128,7 @@ export const SECURITE_RESEAU_2_EN: ModuleBody['lessons'] = {
     blocks: [
       {
         content:
-          'The harbour bookshop trusts you with its server for a morning. “Everything works, but we would like to sleep well.” Your mission: find what sticks out, write it down, and close what can be closed right away. Everything you need is in the five previous lessons.',
+          'The harbour bookshop, La Librairie du Port, trusts you with its server for a morning. “Everything works, but we would like to sleep well.” Your mission: find what sticks out, write it down, and close what can be closed right away. Everything you need is in the five previous lessons.',
       },
       {
         content:
@@ -148,7 +148,7 @@ export const SECURITE_RESEAU_2_EN: ModuleBody['lessons'] = {
       },
     ],
     exercise: {
-      instruction: 'Find the three flaws and note them in `audit.md`, in your home folder. Then repair the first one.',
+      instruction: 'Find the three flaws and note them in `audit.md`, in your home folder. Then protect the machine.',
       hint: 'One flaw per lesson: the ports, the fingerprints, the emails. Make the same moves again.',
       steps: [
         {
@@ -165,12 +165,12 @@ export const SECURITE_RESEAU_2_EN: ModuleBody['lessons'] = {
         },
         {
           instruction: '**The repair.** Close the port of the first flaw with the firewall. The website and SSH must stay open.',
-          instructionByEnv: { macos: '**The repair.** Protect this machine: firewall on and stealth mode.', windows: '**The repair.** Add a rule that blocks the port of the first flaw, inbound.' },
+          instructionByEnv: { macos: '**The repair.** The firewall of a Mac does not close one given port: the database will have to listen on `127.0.0.1`. In the meantime, protect the machine: firewall on and stealth mode.', windows: '**The repair.** Add a rule that blocks the port of the first flaw, inbound.' },
           hint: 'First the rules, then the switch.',
           hintByEnv: { macos: 'Two settings, with administrator rights.', windows: 'A rule that blocks wins over the one that allows.' },
         },
       ],
-      successMessage: 'Audit complete! A database closed, a server to check, a fraud to report. Three clear lines are worth more than thirty pages: the bookshop can act by noon.',
+      successMessage: 'Audit complete! A database seen by too many, a server to check, a fraud to report, and a machine better protected. Three clear lines are worth more than thirty pages: the bookshop can act by noon.',
     },
   },
 };

@@ -11,7 +11,7 @@ Terminal Learning is a beginner-friendly educational web app built with React an
 - **License**: Open source (MIT)
 - **Stack**: Vite 6, React 18, TypeScript strict, Tailwind CSS v4, Supabase, Vercel
 
-## Curriculum (13 modules, 92 lessons)
+## Curriculum (14 modules, 98 lessons)
 
 ### Module 1 — Navigation
 `pwd`, `ls`, `ls -la`, `cd`, command anatomy (`-l`/`--long`, `--`, `man ls`) — moving through the file system and reading any command
@@ -143,6 +143,15 @@ The defender's side, on simulated machines only: read a system log (`journalctl`
 - https://terminallearning.dev/app/learn/journaux/force-brute
 - https://terminallearning.dev/app/learn/journaux/journal-web
 - https://terminallearning.dev/app/learn/journaux/mission-enquete
+
+### Module 14 — Sécurité réseau
+What a machine shows to the network, on simulated machines only: read its addresses and gateway (`ip`, `ifconfig`, `ipconfig`), tell an exposed port from a private one (`ss`, `lsof`, `Get-NetTCPConnection`), check an SPF record and spot a lookalike domain (`dig`, `Resolve-DnsName`), compare server fingerprints (`ssh-keyscan`, `ssh-keygen -lf`), set a firewall (`ufw`, `New-NetFirewallRule`), then lead a small audit
+- https://terminallearning.dev/app/learn/securite-reseau/adresses-reseau
+- https://terminallearning.dev/app/learn/securite-reseau/ports-exposes
+- https://terminallearning.dev/app/learn/securite-reseau/dns-domaines-trompeurs
+- https://terminallearning.dev/app/learn/securite-reseau/empreinte-serveur
+- https://terminallearning.dev/app/learn/securite-reseau/pare-feu
+- https://terminallearning.dev/app/learn/securite-reseau/mission-reseau
 
 ## Multi-environment support
 

@@ -15,7 +15,7 @@ const machine = (extra: Partial<MachineActivity>): MachineActivity => ({ boot: a
 /** The programs behind the ports are in the process table too: `Get-Process -Id` names them. */
 function running(state: TerminalState, sockets: OpenSocket[]): TerminalState {
   const known = processesOf(state);
-  return { ...state, processes: [...known, ...sockets.map(({ pid, program }) => ({ pid, name: program, owner: 'root' as const }))] };
+  return { ...state, processes: [...known, ...sockets.map(({ pid, program, owner }) => ({ pid, name: program, owner: 'root' as const, account: owner }))] };
 }
 const listen = (localPort: number, program: string, pid: number, owner: string, localAddress = '0.0.0.0'): OpenSocket => ({ protocol: 'tcp', localAddress, localPort, pid, program, owner });
 

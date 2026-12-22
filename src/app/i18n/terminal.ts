@@ -24,6 +24,18 @@ const NOT_SIMULATED = 'is not simulated in this practice terminal.';
 const ENGINE: Entry[] = [
   // Module « Sécurité réseau »
   [
+    '{0} n\'est pas simulé ici. Essayez : ipconfig',
+    '{0} is not simulated here. Try: ipconfig',
+  ],
+  [
+    'route print n\'est pas simulé ici. La passerelle est aussi dans : ipconfig',
+    'route print is not simulated here. The gateway is also in: ipconfig',
+  ],
+  [
+    'Ici, ssh-keygen calcule les empreintes en SHA256, le format que ssh affiche.',
+    'Here, ssh-keygen computes fingerprints in SHA256, the format that ssh shows.',
+  ],
+  [
     'ip {0} n\'est pas simulé ici. Essayez : ip -br a',
     'ip {0} is not simulated here. Try: ip -br a',
   ],
@@ -44,8 +56,8 @@ const ENGINE: Entry[] = [
     'Here, ifconfig reads the addresses, without changing anything. Try: ifconfig',
   ],
   [
-    'Ici, route ne connaît que la route de sortie : route -n get default',
-    'Here, route only knows the way out: route -n get default',
+    'Ici, route ne connaît que la route par défaut : route -n get default',
+    'Here, route only knows the default route: route -n get default',
   ],
   [
     'Sur macOS, ipconfig lit une carte à la fois : ipconfig getifaddr en0. Pour toutes les voir : ifconfig',
@@ -80,7 +92,7 @@ const ENGINE: Entry[] = [
     'Here, ufw show only knows: ufw show added',
   ],
   [
-    'Les règles de sortie ne sont pas simulées ici.',
+    'Les règles pour ce qui sort ne sont pas simulées ici.',
     'Outgoing rules are not simulated here.',
   ],
   [
@@ -1041,8 +1053,28 @@ const EXERCISE: Entry[] = [
 const STEP_FEEDBACK: Entry[] = [
   // Module « Sécurité réseau »
   [
+    'Pour le système, une majuscule change le nom. Le fichier attendu s\'appelle `{0}`, tout en minuscules.',
+    'For the system, a capital letter changes the name. The expected file is called `{0}`, all in lower case.',
+  ],
+  [
+    'Votre règle bloque aussi SSH ou le site. Retirez-la avec `Remove-NetFirewallRule`, puis bloquez un seul port.',
+    'Your rule also blocks SSH or the website. Remove it with `Remove-NetFirewallRule`, then block a single port.',
+  ],
+  [
+    'C\'est l\'adresse du poste de Claire. Elle cherche celle de **ce** serveur.',
+    'That is the address of Claire\'s computer. She is looking for the one of **this** server.',
+  ],
+  [
+    'La clé est à l\'écran, pas encore dans `cles.txt`. Envoyez-la dans le fichier avec une redirection.',
+    'The key is on the screen, not yet in `cles.txt`. Send it into the file with a redirection.',
+  ],
+  [
+    'Ce serveur ne montre qu\'un type de clé : celui de la théorie.',
+    'This server shows only one type of key: the one in the theory.',
+  ],
+  [
     'Vous êtes sur le serveur du Fournil des Dunes. Il est branché au réseau de la boutique et à un VPN.',
-    'You are on the server of a bakery, the Fournil des Dunes. It is plugged into the network of the shop and into a VPN.',
+    'You are on the server of the Fournil bakery. It is plugged into the network of the shop and into a VPN.',
   ],
   [
     'Vous êtes sur le serveur du Fournil des Dunes. Seuls le site (443) et SSH (22) doivent se voir de l\'extérieur.',
@@ -1173,8 +1205,8 @@ const STEP_FEEDBACK: Entry[] = [
     'That is the one. Write its full name, as on the sheet.',
   ],
   [
-    'Il faut les droits d\'administrateur, même pour lire.',
-    'You need administrator rights, even to read.',
+    'Il faut les droits d\'administrateur, même pour lire : `sudo` devant la commande, à chaque fois.',
+    'You need administrator rights, even to read: `sudo` in front of the command, every time.',
   ],
   [
     'Lire est permis à tous. Pour changer un réglage, il faut les droits d\'administrateur.',
@@ -1185,8 +1217,8 @@ const STEP_FEEDBACK: Entry[] = [
     'The firewall is on, but the rule of SSH or of the website is missing. On a real server, you might already be locked out. Add what is missing, quickly.',
   ],
   [
-    'Une règle est prête. Il en faut une pour SSH **et** une pour le site.',
-    'One rule is ready. You need one for SSH **and** one for the website.',
+    'Les règles se préparent. Il en faut une pour SSH (22) **et** une pour le site en HTTPS (443).',
+    'The rules are getting ready. You need one for SSH (22) **and** one for the website over HTTPS (443).',
   ],
   [
     'La règle créée ne bloque pas ce port. Vérifiez le port, le protocole, le sens `Inbound` et l\'action `Block`.',
@@ -1218,7 +1250,7 @@ const STEP_FEEDBACK: Entry[] = [
   ],
   [
     'L\'empreinte de la caisse est la bonne. Ne gardez que le serveur qui ne correspond pas.',
-    'The fingerprint of `caisse` is the right one. Keep only the server that does not match.',
+    'The fingerprint of the checkout server is the right one. Keep only the server that does not match.',
   ],
   [
     'Cette adresse a le droit d\'écrire : elle est dans la liste du domaine. Ne gardez que l\'autre.',

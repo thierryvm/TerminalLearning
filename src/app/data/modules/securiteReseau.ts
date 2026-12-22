@@ -12,13 +12,15 @@ import { empreinteServeur, pareFeu } from './securiteReseauDefense';
 import { missionReseau } from './securiteReseauMission';
 
 const NETWORK_NOTE = 'reseau.txt';
+const COLLEAGUE = '192.168.1.44';
 const network = ({ state }: ExerciseCheckContext) => noteOf(state, NETWORK_NOTE);
-const hasLocal = (ctx: ExerciseCheckContext) => mentions(network(ctx), LOCAL_ADDRESS) && !mentions(network(ctx), VPN_ADDRESS) && !mentions(network(ctx), '127.0.0.1') && !pasted(network(ctx));
+const kept = (ctx: ExerciseCheckContext) => mentions(network(ctx), LOCAL_ADDRESS) && !pasted(network(ctx));
+const hasLocal = (ctx: ExerciseCheckContext) => kept(ctx) && !mentions(network(ctx), VPN_ADDRESS) && !mentions(network(ctx), '127.0.0.1');
 
 const adressesReseau: Lesson = {
   id: 'adresses-reseau',
   title: 'Adresses et réseau local — Qui me voit ?',
-  description: 'Lire les adresses d\'une machine, reconnaître une adresse privée, et trouver la porte de sortie vers Internet',
+  description: 'Lire les adresses d\'une machine, reconnaître une adresse privée, et trouver par où elle passe pour aller sur Internet',
   blocks: [
     {
       type: 'text',
@@ -33,12 +35,12 @@ const adressesReseau: Lesson = {
     {
       type: 'text',
       content:
-        '**Lire ses adresses.** La commande `ip a` (pour « address ») montre tout, en détail. Avec `-br` (« brief »), elle tient en une ligne par interface : `ip -br a`. Vous lisez le nom, l\'état, puis l\'adresse. `lo` est la boucle interne, `eth0` le câble, `wlan0` le Wi-Fi, `tun0` un VPN.\n\n**Trouver la sortie.** Pour parler au reste du monde, la machine confie tout à une voisine, la **passerelle** : le plus souvent, votre box. La commande `ip route` montre les chemins connus. La ligne qui commence par `default via` donne la passerelle.',
+        '**Lire ses adresses.** La commande `ip a` (pour « address ») montre tout, en détail. Avec `-br` (« brief »), elle tient en une ligne par interface : `ip -br a`. Vous lisez le nom, l\'état, puis l\'adresse. `lo` est la boucle interne, `eth0` le câble, `wlan0` le Wi-Fi, `tun0` un VPN.\n\n**Trouver le chemin vers Internet.** Pour parler au reste du monde, la machine confie tout à une voisine, la **passerelle** : le plus souvent, votre box. La commande `ip route` montre les chemins connus. La ligne qui commence par `default via` donne la passerelle.',
       contentByEnv: {
         macos:
-          '**Lire ses adresses.** La commande `ifconfig` montre toutes les interfaces. Cherchez les lignes qui commencent par `inet` : le nombre qui suit est l\'adresse. `lo0` est la boucle interne, `en0` le câble ou le Wi-Fi, `utun` suivi d\'un chiffre un VPN. Le masque `0xffffff00` est une autre façon d\'écrire `/24`.\n\n**Trouver la sortie.** Pour parler au reste du monde, la machine confie tout à une voisine, la **passerelle** : le plus souvent, votre box. `route -n get default` montre ce chemin, et la ligne `gateway` donne son adresse.',
+          '**Lire ses adresses.** La commande `ifconfig` montre toutes les interfaces. Cherchez les lignes qui commencent par `inet` : le nombre qui suit est l\'adresse. `lo0` est la boucle interne, `en0` le câble ou le Wi-Fi, `utun` suivi d\'un chiffre un VPN. Le masque `0xffffff00` est une autre façon d\'écrire `/24`.\n\n**Trouver le chemin vers Internet.** Pour parler au reste du monde, la machine confie tout à une voisine, la **passerelle** : le plus souvent, votre box. `route -n get default` montre ce chemin, et la ligne `gateway` donne son adresse.',
         windows:
-          '**Lire ses adresses.** La commande `ipconfig` montre toutes les interfaces. La ligne `IPv4 Address` donne l\'adresse. `Ethernet` est le câble, `Wi-Fi` le sans-fil. Le masque `255.255.255.0` est une autre façon d\'écrire `/24`. Sur un Windows en français, les mêmes lignes sont traduites.\n\n**Trouver la sortie.** Pour parler au reste du monde, la machine confie tout à une voisine, la **passerelle** : le plus souvent, votre box. La ligne `Default Gateway` donne son adresse. Un VPN n\'en montre pas toujours.',
+          '**Lire ses adresses.** La commande `ipconfig` montre toutes les interfaces. La ligne `IPv4 Address` donne l\'adresse. `Ethernet` est le câble, `Wi-Fi` le sans-fil. Le masque `255.255.255.0` est une autre façon d\'écrire `/24`. Sur un Windows en français, les mêmes lignes sont traduites.\n\n**Trouver le chemin vers Internet.** Pour parler au reste du monde, la machine confie tout à une voisine, la **passerelle** : le plus souvent, votre box. La ligne `Default Gateway` donne son adresse. Un VPN n\'en montre pas toujours.',
       },
     },
     {
@@ -69,14 +71,15 @@ const adressesReseau: Lesson = {
           if (pasted(network(ctx))) return PASTED;
           if (mentions(network(ctx), '127.0.0.1')) return '`127.0.0.1` désigne toujours la machine sur laquelle on se trouve. Chez Claire, ce serait son propre poste.';
           if (mentions(network(ctx), VPN_ADDRESS)) return 'Cette adresse est celle du VPN : Claire n\'y est pas branchée. Comparez les trois premiers nombres avec les siens, et ne gardez que la bonne adresse.';
+          if (mentions(network(ctx), COLLEAGUE)) return 'C\'est l\'adresse du poste de Claire. Elle cherche celle de **ce** serveur.';
           return mentions(network(ctx), GATEWAY) ? 'Cette adresse est celle de la passerelle, pas celle de ce serveur.' : misplaced(ctx, NETWORK_NOTE);
         },
       },
       {
         instruction: 'Par quelle machine passe le trafic vers Internet ? Ajoutez son adresse à `reseau.txt`, sans effacer la première.',
         hint: 'Cherchez la passerelle, puis ajoutez avec `>>`.',
-        check: (ctx) => hasLocal(ctx) && mentions(network(ctx), GATEWAY),
-        warn: (ctx) => (hasLocal(ctx) ? undefined : pasted(network(ctx)) ? PASTED : WIPED),
+        check: (ctx) => kept(ctx) && mentions(network(ctx), GATEWAY),
+        warn: (ctx) => (kept(ctx) ? undefined : pasted(network(ctx)) ? PASTED : WIPED),
       },
     ],
     setup: twoNetworks,
@@ -88,6 +91,7 @@ const PORT_NOTE = 'constat.md';
 const finding = ({ state }: ExerciseCheckContext) => noteOf(state, PORT_NOTE);
 /** One port named, the right one: a list of every port is not an answer. */
 const hasPort = (ctx: ExerciseCheckContext) => mentions(finding(ctx), String(EXPOSED.port)) && !['22', '443', '3306'].some((p) => mentions(finding(ctx), p));
+const portKept = (ctx: ExerciseCheckContext) => mentions(finding(ctx), String(EXPOSED.port)) && !pasted(finding(ctx));
 
 const portsExposes: Lesson = {
   id: 'ports-exposes',
@@ -132,7 +136,7 @@ const portsExposes: Lesson = {
     },
   ],
   exercise: {
-    instruction: 'Un service de ce serveur est offert à tout Internet par erreur. Trouvez-le, et consignez votre constat.',
+    instruction: 'Un service de ce serveur est offert à tous les réseaux par erreur. Trouvez-le, et consignez votre constat.',
     hint: 'Pour chaque port, posez deux questions : qui peut l\'atteindre, et est-ce voulu ?',
     steps: [
       {
@@ -162,22 +166,23 @@ const portsExposes: Lesson = {
         hint: 'Une option de `ss` nomme les programmes, à condition d\'avoir les droits d\'administrateur.',
         hintByEnv: { macos: 'Le nom est dans la première colonne de votre liste.', windows: 'Relevez le numéro dans `OwningProcess`, puis demandez le nom de ce processus.' },
         // macOS cuts the name to nine letters, as lsof does.
-        check: (ctx) => hasPort(ctx) && /\bredis-ser/i.test(finding(ctx)),
+        check: (ctx) => portKept(ctx) && /\bredis-ser/i.test(finding(ctx)),
         warn: (ctx) => {
-          if (!hasPort(ctx)) return pasted(finding(ctx)) ? PASTED : WIPED;
+          if (!portKept(ctx)) return pasted(finding(ctx)) ? PASTED : WIPED;
           if (/redis/i.test(finding(ctx))) return 'C\'est bien lui. Écrivez le nom du programme en entier, comme le système l\'affiche.';
           return ctx.env === 'linux' && /\bss\b.*-\w*p/.test(ctx.command) && !/sudo/.test(ctx.command) ? 'Le nom manque : ce programme appartient à un autre compte. Il faut les droits d\'administrateur.' : undefined;
         },
       },
     ],
     setup: openPorts,
-    successMessage: 'Bravo ! Redis garde souvent les sessions des clients, et il était offert à tout Internet. Un port, un programme, une phrase : voilà un constat que le client comprend.',
+    successMessage: 'Bravo ! Redis garde souvent les sessions des clients, et il était offert à tous les réseaux. Un port, un programme, une phrase : voilà un constat que le client comprend.',
   },
 };
 
 const VERDICT = 'verdict.txt';
 const verdict = ({ state }: ExerciseCheckContext) => noteOf(state, VERDICT);
-const hasSender = (ctx: ExerciseCheckContext) => mentions(verdict(ctx), MAIL.sender) && !mentions(verdict(ctx), MAIL.allowed) && !/^From:/m.test(verdict(ctx));
+const senderKept = (ctx: ExerciseCheckContext) => mentions(verdict(ctx), MAIL.sender) && !/^From:/m.test(verdict(ctx));
+const hasSender = (ctx: ExerciseCheckContext) => senderKept(ctx) && !mentions(verdict(ctx), MAIL.allowed);
 
 const dnsTrompeurs: Lesson = {
   id: 'dns-domaines-trompeurs',
@@ -201,22 +206,22 @@ const dnsTrompeurs: Lesson = {
     {
       type: 'text',
       content:
-        '**Lire la fiche SPF.** Le texte qui commence par `v=spf1` est la liste des expéditeurs autorisés.\n• `ip4:203.0.113.81` : cette adresse a le droit d\'écrire au nom du domaine.\n• `include:…` : la liste d\'un prestataire compte aussi.\n• `-all` : refusez tous les autres. `~all` est plus souple : acceptez, mais méfiez-vous.\n\nDans un courriel, la ligne `From:` est écrite par l\'expéditeur : elle peut mentir. La ligne `Received:` la plus haute est ajoutée par **votre** serveur : elle donne la vraie adresse d\'où vient le message. Il suffit de comparer.',
+        '**Lire la fiche SPF.** Le texte qui commence par `v=spf1` est la liste des expéditeurs autorisés.\n• `ip4:203.0.113.81` : cette adresse a le droit d\'écrire au nom du domaine.\n• `include:…` : la liste d\'un prestataire compte aussi.\n• `-all` : refusez tous les autres. `~all` est plus souple : acceptez, mais méfiez-vous.\n\nDans un courriel, la ligne `From:` est écrite par l\'expéditeur : elle peut mentir. La ligne `Received:` la plus haute est ajoutée par **votre** serveur : elle donne la vraie adresse d\'où vient le message. Il suffit de comparer cette adresse avec la liste.',
     },
     {
       type: 'text',
       content:
-        '**Les domaines sosies.** L\'attaquant ne peut pas utiliser le vrai domaine. Il en achète un qui lui ressemble.\n• Un caractère remplacé : le chiffre `0` pour la lettre `o`, `rn` pour `m`.\n• Un mot ajouté : `moulin-paiement.example`.\n• Le vrai nom placé au mauvais endroit : `moulin.example.pirate.example` appartient à `pirate.example`. Un nom se lit **de droite à gauche**.',
+        '**Les domaines sosies.** Pour un site piégé, l\'attaquant ne peut pas prendre le vrai domaine : il ne lui appartient pas. Il en achète un qui lui ressemble.\n• Un caractère remplacé : le chiffre `0` pour la lettre `o`, `rn` pour `m`.\n• Un mot ajouté : `moulin-paiement.example`.\n• Le vrai nom placé au mauvais endroit : `moulin.example.pirate.example` appartient à `pirate.example`. Un nom se lit **de droite à gauche**.',
     },
     {
       type: 'warning',
       content:
-        'Le petit cadenas du navigateur ne prouve pas que le site est honnête. Il dit seulement que la conversation avec **ce** domaine est chiffrée. Un domaine sosie obtient son cadenas gratuitement, en deux minutes.',
+        'Le cadenas du navigateur, ou le `https` de l\'adresse, ne prouve pas que le site est honnête. Il dit seulement que la conversation avec **ce** domaine est chiffrée. Un domaine sosie obtient le sien gratuitement, en deux minutes.',
     },
     {
       type: 'tip',
       content:
-        'Deux autres fiches complètent SPF : **DKIM** signe chaque message, et **DMARC** dit quoi faire de ceux qui échouent. Si votre client n\'a ni SPF ni DMARC, n\'importe qui peut écrire en son nom. C\'est un constat facile à trouver, et gratuit à réparer.',
+        'Deux autres fiches complètent SPF : **DKIM** signe chaque message, et **DMARC** relie le tout à la ligne `From:`. SPF seul ne suffit pas : il contrôle le serveur qui envoie, pas le nom que le lecteur voit. Un domaine sans DMARC se laisse donc imiter. C\'est un constat facile à trouver, et gratuit à réparer.',
     },
   ],
   exercise: {
@@ -246,8 +251,8 @@ const dnsTrompeurs: Lesson = {
       {
         instruction: 'Dernière preuve : le lien ne mène pas au Fournil. Ajoutez à `verdict.txt` le **domaine** trompeur, exactement comme il est écrit.',
         hint: 'Comparez les deux domaines caractère par caractère. Certains chiffres ressemblent à des lettres.',
-        check: (ctx) => hasSender(ctx) && mentions(verdict(ctx), MAIL.fake),
-        warn: (ctx) => (hasSender(ctx) ? (mentions(verdict(ctx), MAIL.real) ? 'Vous avez écrit le vrai domaine. Regardez de près le dernier caractère avant le point, dans le lien.' : undefined) : WIPED),
+        check: (ctx) => senderKept(ctx) && mentions(verdict(ctx), MAIL.fake),
+        warn: (ctx) => (senderKept(ctx) ? (mentions(verdict(ctx), MAIL.real) ? 'Vous avez écrit le vrai domaine. Regardez de près le dernier caractère avant le point, dans le lien.' : undefined) : WIPED),
       },
     ],
     setup: strangeMail,

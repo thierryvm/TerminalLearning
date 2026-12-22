@@ -6,7 +6,7 @@ export const SECURITE_RESEAU_EN: ModuleBody = {
   description: 'What a machine shows to the network: addresses, open ports, deceptive domains, server fingerprints and firewall, on made-up machines',
   lessons: {
     'adresses-reseau': {
-      description: 'Read the addresses of a machine, recognise a private address, and find the way out to the Internet',
+      description: 'Read the addresses of a machine, recognise a private address, and find which way it goes to reach the Internet',
       blocks: [
         {
           content:
@@ -18,12 +18,12 @@ export const SECURITE_RESEAU_EN: ModuleBody = {
         },
         {
           content:
-            '**Reading your addresses.** The command `ip a` (for “address”) shows everything, in detail. With `-br` (“brief”), it takes one line per interface: `ip -br a`. You read the name, the state, then the address. `lo` is the internal loop, `eth0` the cable, `wlan0` the Wi-Fi, `tun0` a VPN.\n\n**Finding the way out.** To talk to the rest of the world, the machine hands everything to a neighbour, the **gateway**: most often, your router. The command `ip route` shows the known paths. The line that starts with `default via` gives the gateway.',
+            '**Reading your addresses.** The command `ip a` (for “address”) shows everything, in detail. With `-br` (“brief”), it takes one line per interface: `ip -br a`. You read the name, the state, then the address. `lo` is the internal loop, `eth0` the cable, `wlan0` the Wi-Fi, `tun0` a VPN.\n\n**Finding the way to the Internet.** To talk to the rest of the world, the machine hands everything to a neighbour, the **gateway**: most often, your router. The command `ip route` shows the known paths. The line that starts with `default via` gives the gateway.',
           contentByEnv: {
             macos:
-              '**Reading your addresses.** The command `ifconfig` shows every interface. Look for the lines that start with `inet`: the number that follows is the address. `lo0` is the internal loop, `en0` the cable or the Wi-Fi, `utun` followed by a digit a VPN. The mask `0xffffff00` is another way to write `/24`.\n\n**Finding the way out.** To talk to the rest of the world, the machine hands everything to a neighbour, the **gateway**: most often, your router. `route -n get default` shows this path, and the `gateway` line gives its address.',
+              '**Reading your addresses.** The command `ifconfig` shows every interface. Look for the lines that start with `inet`: the number that follows is the address. `lo0` is the internal loop, `en0` the cable or the Wi-Fi, `utun` followed by a digit a VPN. The mask `0xffffff00` is another way to write `/24`.\n\n**Finding the way to the Internet.** To talk to the rest of the world, the machine hands everything to a neighbour, the **gateway**: most often, your router. `route -n get default` shows this path, and the `gateway` line gives its address.',
             windows:
-              '**Reading your addresses.** The command `ipconfig` shows every interface. The `IPv4 Address` line gives the address. `Ethernet` is the cable, `Wi-Fi` the wireless. The mask `255.255.255.0` is another way to write `/24`. On a Windows in another language, the same lines are translated.\n\n**Finding the way out.** To talk to the rest of the world, the machine hands everything to a neighbour, the **gateway**: most often, your router. The `Default Gateway` line gives its address. A VPN does not always show one.',
+              '**Reading your addresses.** The command `ipconfig` shows every interface. The `IPv4 Address` line gives the address. `Ethernet` is the cable, `Wi-Fi` the wireless. The mask `255.255.255.0` is another way to write `/24`. On a Windows in another language, the same lines are translated.\n\n**Finding the way to the Internet.** To talk to the rest of the world, the machine hands everything to a neighbour, the **gateway**: most often, your router. The `Default Gateway` line gives its address. A VPN does not always show one.',
           },
         },
         {
@@ -90,7 +90,7 @@ export const SECURITE_RESEAU_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction: 'One service of this server is offered to the whole Internet by mistake. Find it, and write down your finding.',
+        instruction: 'One service of this server is offered to every network by mistake. Find it, and write down your finding.',
         hint: 'For each port, ask two questions: who can reach it, and is that intended?',
         steps: [
           {
@@ -108,11 +108,11 @@ export const SECURITE_RESEAU_EN: ModuleBody = {
             hintByEnv: { macos: 'The name is in the first column of your list.', windows: 'Note the number in `OwningProcess`, then ask for the name of that process.' },
           },
         ],
-        successMessage: 'Well done! Redis often keeps the sessions of the customers, and it was offered to the whole Internet. A port, a program, a sentence: that is a finding the client understands.',
+        successMessage: 'Well done! Redis often keeps the sessions of the customers, and it was offered to every network. A port, a program, a sentence: that is a finding the client understands.',
       },
     },
     'dns-domaines-trompeurs': {
-      description: 'Question a domain, know who is allowed to send email in its name, and spot a lookalike domain',
+      description: 'Query a domain, know who is allowed to send email in its name, and spot a lookalike domain',
       blocks: [
         {
           content:
@@ -128,19 +128,19 @@ export const SECURITE_RESEAU_EN: ModuleBody = {
         },
         {
           content:
-            '**Reading the SPF record.** The text that starts with `v=spf1` is the list of allowed senders.\n• `ip4:203.0.113.81`: this address may write in the name of the domain.\n• `include:…`: the list of a provider counts too.\n• `-all`: refuse all the others. `~all` is softer: accept, but be wary.\n\nIn an email, the `From:` line is written by the sender: it can lie. The topmost `Received:` line is added by **your** server: it gives the real address the message came from. All you have to do is compare.',
+            '**Reading the SPF record.** The text that starts with `v=spf1` is the list of allowed senders.\n• `ip4:203.0.113.81`: this address may write in the name of the domain.\n• `include:…`: the list of a provider counts too.\n• `-all`: refuse all the others. `~all` is softer: accept, but be wary.\n\nIn an email, the `From:` line is written by the sender: it can lie. The topmost `Received:` line is added by **your** server: it gives the real address the message came from. All you have to do is compare this address with the list.',
         },
         {
           content:
-            '**Lookalike domains.** The attacker cannot use the real domain. They buy one that looks like it.\n• A character replaced: the digit `0` for the letter `o`, `rn` for `m`.\n• A word added: `moulin-paiement.example`.\n• The real name in the wrong place: `moulin.example.pirate.example` belongs to `pirate.example`. A name is read **from right to left**.',
+            '**Lookalike domains.** For a fake site, the attacker cannot take the real domain: it is not theirs. They buy one that looks like it.\n• A character replaced: the digit `0` for the letter `o`, `rn` for `m`.\n• A word added: `moulin-paiement.example`.\n• The real name in the wrong place: `moulin.example.pirate.example` belongs to `pirate.example`. A name is read **from right to left**.',
         },
         {
           content:
-            'The little padlock of the browser does not prove that the site is honest. It only says that the conversation with **this** domain is encrypted. A lookalike domain gets its padlock for free, in two minutes.',
+            'The padlock of the browser, or the `https` of the address, does not prove that the site is honest. It only says that the conversation with **this** domain is encrypted. A lookalike domain gets its own for free, in two minutes.',
         },
         {
           content:
-            'Two more records complete SPF: **DKIM** signs each message, and **DMARC** says what to do with those that fail. If your client has neither SPF nor DMARC, anyone can write in their name. It is a finding that is easy to make, and free to repair.',
+            'Two more records complete SPF: **DKIM** signs each message, and **DMARC** ties it all to the `From:` line. SPF alone is not enough: it checks the server that sends, not the name the reader sees. So a domain without DMARC can be imitated. It is a finding that is easy to make, and free to repair.',
         },
       ],
       exercise: {
