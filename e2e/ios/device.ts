@@ -42,6 +42,9 @@ export async function openSafari(): Promise<Browser> {
   } as Parameters<typeof remote>[0]);
 }
 
+const ENTITIES: Record<string, string> = { quot: '"', apos: "'", '#39': "'", lt: '<', gt: '>', amp: '&' };
+const decode = (text: string) => text.replace(/&(quot|apos|#39|lt|gt|amp);/g, (_, entity: string) => ENTITIES[entity]);
+
 export class Phone {
   readonly browser: Browser;
   private webContext = '';
@@ -124,9 +127,48 @@ export class Phone {
     });
   }
 
-  /** Type on the keyboard with whatever iOS does to typed text (autocorrect, smart quotes). */
+  /** What iOS lays over the bottom of the page while typing: the keyboard, Safari's ∧ ∨ ✓ bar and its address. */
+  async covers(): Promise<(Rect & { name: string })[]> {
+    const shown = (await this.elements()).filter((e) => e.height > 0 && e.y > 200 && (
+      e.type === 'Keyboard' || e.type === 'Toolbar' || e.name.startsWith('CapsuleNavigationBar')));
+    if (!shown.some((e) => e.type === 'Keyboard')) throw new Error('the keyboard is closed');
+    return shown.map(({ type, name, x, y, width, height }) => ({ name: name.split('?')[0] || type, x, y, width, height }));
+  }
+
+  /** Every element iOS shows, read in one go: one request per key would take minutes. */
+  private async elements(): Promise<(Rect & { type: string; name: string })[]> {
+    const source = await this.onScreen(() => this.browser.getPageSource());
+    return [...source.matchAll(/<XCUIElementType(\w+) ([^>]*)>/g)].map(([, type, attributes]) => {
+      const attribute = (key: string) => attributes.match(new RegExp(`(?:^| )${key}="([^"]*)"`))?.[1] ?? '';
+      const [x, y, width, height] = ['x', 'y', 'width', 'height'].map((key) => Number(attribute(key)));
+      return { type, name: decode(attribute('name')), x, y, width, height };
+    });
+  }
+
+  /** Type on the on-screen keyboard, key by key, so that autocorrect and smart quotes have their say. */
   async type(text: string): Promise<void> {
-    await this.onScreen(() => this.browser.execute('mobile: keys', { keys: [...text] }).catch(() => this.browser.keys([...text])));
+    let keys = new Map<string, Rect>();
+    const readKeys = async () => {
+      keys = new Map((await this.elements())
+        .filter((e) => (e.type === 'Key' || e.name === 'Return') && e.width > 0)
+        .map((e) => [e.name, e]));
+    };
+    const press = async (key: string) => {
+      const r = keys.get(key);
+      if (!r) throw new Error(`no « ${key} » key among: ${[...keys.keys()].join(' ')}`);
+      await this.onScreen(() => this.browser.execute('mobile: tap', { x: r.x + r.width / 2, y: r.y + r.height / 2 }));
+    };
+    await readKeys();
+    for (const char of text) {
+      const key = { ' ': 'space', '\n': 'Return' }[char] ?? char;
+      if (!keys.has(key)) {
+        await press('more'); // letters <-> digits and punctuation
+        await readKeys();
+      }
+      await press(key);
+      // iOS goes back to the letters by itself after some signs.
+      if (!/[a-z]/.test(char)) await readKeys();
+    }
   }
 
   async photo(name: string): Promise<void> {

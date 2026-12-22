@@ -54,7 +54,15 @@ const bringKeyIntoView = (name: string) => phone.read((label: string) => {
 }, name);
 
 before(async () => {
-  phone = new Phone(await openSafari());
+  // Opening the session is the slow and fragile part on a shared Mac: one more try, never silently.
+  const browser = await openSafari().catch((error: unknown) => {
+    console.error('Safari did not start, second try:', error);
+    return openSafari();
+  }).catch((error: unknown) => {
+    console.error('Safari did not start:', error);
+    throw error;
+  });
+  phone = new Phone(browser);
   // Every module open: the tests go straight to the lesson they need.
   await phone.read(() => { localStorage.setItem('tl-free-access', '1'); localStorage.setItem('tl-environment', 'linux'); });
   await phone.dismissTips();
@@ -83,17 +91,20 @@ describe('Safari on the iPhone simulator', () => {
     });
   }
 
-  check('the keyboard covers neither the command line nor the special keys', 'clavier', async () => {
+  check('neither the keyboard nor the bars of Safari cover the command line or the special keys', 'clavier', async (t) => {
     await openTerminal();
-    const keyboard = await phone.keyboard();
+    const covers = await phone.covers();
     await phone.photo('terminal-clavier-ouvert');
-    assert.ok(keyboard);
+    t.diagnostic(JSON.stringify({ covers, page: await phone.read(() => ({
+      innerHeight, scrollY, height: visualViewport?.height, offsetTop: visualViewport?.offsetTop, pageTop: visualViewport?.pageTop,
+    })) }));
     assert.equal(await phone.read(() => window.visualViewport?.scale), 1, 'Safari zoomed on the input');
     const line = await phone.rectOf(INPUT, ['TextField']);
-    assert.ok(line.y + line.height <= keyboard.y, `command line at ${line.y}, keyboard at ${keyboard.y}`);
+    const top = Math.min(...covers.map((c) => c.y));
+    assert.ok(line.y >= 0 && line.y + line.height <= top, `command line at ${line.y}, covered from ${top}`);
     const [first] = await specialKeys();
     const key = await phone.rectOf(first[0], ['Button']);
-    assert.ok(key.y + key.height <= keyboard.y, `special keys at ${key.y}, keyboard at ${keyboard.y}`);
+    assert.ok(key.y + key.height <= top, `special keys at ${key.y}, covered from ${top}`);
   });
 
   check('every special key types its character and keeps the keyboard open', 'touches', async (t) => {
