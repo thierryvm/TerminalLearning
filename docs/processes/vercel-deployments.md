@@ -15,7 +15,7 @@
 
 ## Obtenir une preview quand même
 
-La vérification de la preview avant merge reste obligatoire (voir `CLAUDE.md`, matrice 3 voies). Elle se demande **une fois**, quand la PR est prête et la CI verte :
+La vérification de la preview avant merge reste obligatoire (voir [`pr-validation.md`](pr-validation.md)). Elle se demande **une fois**, quand la PR est prête et la CI verte :
 
 - par le connecteur Vercel : `create_deployment` avec la source git (dépôt + SHA du commit de tête), cible preview ;
 - ou par la CLI : `vercel deploy` depuis la branche ;

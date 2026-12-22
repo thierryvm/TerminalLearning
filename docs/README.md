@@ -43,6 +43,8 @@
 - **[processes/release-sync-checklist.md](processes/release-sync-checklist.md)** — Pre-release verification steps (CI, tests, docs, analytics, deploy)
 - **[processes/gdpr-data-request.md](processes/gdpr-data-request.md)** — Handling user data access/deletion requests (legal compliance)
 - **[processes/teacher-approval.md](processes/teacher-approval.md)** — Vetting flow for institutional teacher accounts
+- **[processes/pr-validation.md](processes/pr-validation.md)** — Validating a PR before merge: preview checks, bypass token safety, leak response
+- **[processes/session-protocol.md](processes/session-protocol.md)** — Start and end of a working session, Linear status rules
 - **[processes/adr-template.md](processes/adr-template.md)** — Template for proposing new architectural decisions
 
 ### Troubleshooting
@@ -65,7 +67,7 @@ Historical and session-transition documents have been moved to `.archive/`:
 - **processes/next-session-plan.md** — Session planning (obsoleted by CLAUDE.md)
 - **processes/session-kickoff.md** — Session startup protocol (obsoleted by CLAUDE.md)
 
-These files remain in `.archive/` for historical reference. Current session protocols are documented in the project's **CLAUDE.md** files (global + local).
+These files remain in `.archive/` for historical reference. The current session protocol is in [processes/session-protocol.md](processes/session-protocol.md).
 
 ---
 
