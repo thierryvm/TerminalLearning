@@ -511,6 +511,9 @@ export const reconTarget: LessonSetup = {
     let root = systemDir(s.root, ['etc']);
     root = withNode(root, ['etc', 'passwd'], owned(PASSWD_LINES.join('\n')));
     root = withNode(root, ['etc', 'os-release'], owned(OS_RELEASE.join('\n')));
+    // Only root reads the fingerprints of the passwords; none is real here (`*`).
+    const shadow = PASSWD_LINES.map((line) => `${line.split(':')[0]}:*:19800:0:99999:7:::`).join('\n');
+    root = withNode(root, ['etc', 'shadow'], { ...file(shadow, '-rw-r-----'), owner: 'root', group: 'shadow' });
     return { ...s, root };
   },
   note: 'Vous êtes connecté à la machine à auditer, avec l\'autorisation écrite de son propriétaire.',

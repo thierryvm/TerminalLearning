@@ -5,6 +5,18 @@
 
 ---
 
+## 🧭 22 décembre 2026 — Des exercices et un terminal moins complaisants
+
+*Journaux · comparaison · réseau · droits*
+
+**Le défi :** un classement rempli d'heures et de numéros, une enquête qui listait toutes les réponses ou une comparaison à l'envers étaient validés. `ping -c 4` envoyait 3 paquets, et `chmod 000` n'empêchait pas de lire son propre fichier.
+
+**La décision :** ces réponses ne passent plus, avec une explication. `ping` suit le nombre demandé, `help` couvre les commandes réseau et `git`, les droits s'appliquent aussi au propriétaire, et `sort f > f` vide `f`, comme dans un vrai shell.
+
+**L'impact :** ce que l'élève apprend ici tient aussi sur une vraie machine.
+
+---
+
 ## ✏️ 22 décembre 2026 — Les premiers gestes d'un débutant
 
 *Terminal · PowerShell et bash*

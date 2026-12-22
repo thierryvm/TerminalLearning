@@ -112,6 +112,10 @@ function curlSite(args: string[], answer: SiteAnswer, state: TerminalState, save
   return { lines: [...(silent ? [] : progressMeter(text.length + 1)), ...written], newState: saved.state, status: 0 };
 }
 
+/** Replies a `ping` shows at most. */
+const PING_SHOWN = 10;
+const UNIX_TIMES = ['12.3', '11.8', '12.1', '12.6', '11.9'];
+
 export function handleNetwork(cmd: string, args: string[], newState: TerminalState, env: TerminalEnv = 'linux', io?: NetworkIO): CommandOutput {
   const save = io?.save;
   switch (cmd) {
@@ -133,15 +137,23 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
         const text = env === 'windows' ? `Ping request could not find host ${host}. Please check the name and try again.` : env === 'macos' ? `ping: cannot resolve ${host}: Unknown host` : `ping: ${host}: Name or service not known`;
         return { lines: [{ text, type: 'error' }], newState, status: 2 };
       }
+      // `-c 4` (`-n 4` on Windows) sends that many; without it, a few replies stand for the real run.
+      const asked = at >= 0 ? Number(args[at + 1]) : undefined;
+      const count = Math.min(asked ?? (env === 'windows' ? 4 : 3), PING_SHOWN);
+      const note = (text: string) => ({ text, type: 'info' as const });
+      const notes = asked !== undefined && asked > PING_SHOWN ? [note(`(simulation : l'affichage s'arrête après ${PING_SHOWN} réponses)`)]
+        : env === 'windows' && args.includes('-t') ? [note('(simulation : sur un vrai PC, ping -t continue jusqu\'à Ctrl+C)')] : [];
+      const times = [12, 11, 12, 13];
       if (env === 'windows') {
-        // Windows ping: 4 echo requests, its own wording.
+        // Windows ping: its own wording.
         return {
           lines: [
             { text: IPV4.test(host) ? `Pinging ${host} with 32 bytes of data:` : `Pinging ${host} [${ip}] with 32 bytes of data:`, type: 'output' },
-            ...[12, 11, 12, 13].map((ms) => ({ text: `Reply from ${ip}: bytes=32 time=${ms}ms TTL=117`, type: 'output' as const })),
+            ...Array.from({ length: count }, (_, i) => ({ text: `Reply from ${ip}: bytes=32 time=${times[i % times.length]}ms TTL=117`, type: 'output' as const })),
             { text: '', type: 'output' },
             { text: `Ping statistics for ${ip}:`, type: 'output' },
-            { text: '    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss),', type: 'success' },
+            { text: `    Packets: Sent = ${count}, Received = ${count}, Lost = 0 (0% loss),`, type: 'success' },
+            ...notes,
           ],
           newState,
         };
@@ -149,11 +161,10 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
       return {
         lines: [
           { text: `PING ${host}: 56 data bytes`, type: 'output' },
-          { text: `64 bytes from ${host}: icmp_seq=0 ttl=54 time=12.3 ms`, type: 'output' },
-          { text: `64 bytes from ${host}: icmp_seq=1 ttl=54 time=11.8 ms`, type: 'output' },
-          { text: `64 bytes from ${host}: icmp_seq=2 ttl=54 time=12.1 ms`, type: 'output' },
+          ...Array.from({ length: count }, (_, i) => ({ text: `64 bytes from ${host}: icmp_seq=${i} ttl=54 time=${UNIX_TIMES[i % UNIX_TIMES.length]} ms`, type: 'output' as const })),
           { text: `--- ${host} ping statistics ---`, type: 'output' },
-          { text: '3 packets transmitted, 3 received, 0% packet loss', type: 'success' },
+          { text: `${count} packets transmitted, ${count} received, 0% packet loss`, type: 'success' },
+          ...notes,
         ],
         newState,
       };

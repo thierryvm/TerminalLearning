@@ -339,7 +339,7 @@ function drawPrompt(state: TerminalState, env: TerminalEnv): PromptPiece[] | nul
 
 const COMPLETION_COMMANDS = [
   'pwd', 'ls', 'cd', 'mkdir', 'touch', 'cat', 'echo', 'rm', 'cp', 'mv',
-  'grep', 'head', 'tail', 'wc', 'chmod', 'whoami', 'id', 'hostname', 'date',
+  'grep', 'head', 'tail', 'wc', 'chmod', 'whoami', 'id', 'groups', 'hostname', 'date',
   'uname', 'history', 'ps', 'kill', 'clear', 'help', 'man', 'exit', 'printf', 'base64', 'sha256sum', 'shasum',
   'ss', 'lsof', 'who', 'last', 'journalctl', 'strings', 'xxd', 'du', 'df', 'tar', 'zip', 'unzip', 'ip', 'ufw', 'ssh-keyscan',
   'about', 'hall-of-fame',
@@ -1145,7 +1145,9 @@ function charge(text: string): string {
 }
 
 function readRefused(state: TerminalState, node: FSNode, env?: TerminalEnv): boolean {
-  if (!env || env === 'windows' || runningAsRoot || node.owner === state.user) return false;
+  if (!env || env === 'windows' || runningAsRoot) return false;
+  // The owner is judged on the owner's bit alone: `chmod 000` shuts them out too.
+  if (node.owner === state.user) return node.permissions[1] !== 'r';
   // Every macOS account is in `staff`.
   const inGroup = node.group === state.user || (env === 'macos' && node.group === 'staff');
   return (inGroup ? node.permissions[4] : node.permissions[7]) !== 'r';
@@ -1234,7 +1236,11 @@ function cmdRm(state: TerminalState, args: string[], env?: TerminalEnv): { lines
     ] };
   }
 
-  if (recursive && paths.some((p) => resolvePath(state, p).length === 0)) {
+  // `rm -rf /` forced, or `sudo rm -rf /*`, which names everything under it.
+  const targets = paths.map((p) => resolvePath(state, p));
+  const wholeSystem = targets.some((t) => t.length === 0)
+    || (runningAsRoot && Object.keys(state.root.children).every((name) => targets.some((t) => t.length === 1 && t[0] === name)));
+  if (recursive && wholeSystem) {
     return { lines: [{ text: 'Sur une vraie machine, cette commande effacerait tout le système, sans retour possible. Ici, rien n\'est supprimé.', type: 'info' }] };
   }
 
@@ -3013,6 +3019,14 @@ function runPipeline(state: TerminalState, stages: Stage[], env: TerminalEnv): P
       if (r.fd === 'both') { fds[1] = sink; fds[2] = sink; } else fds[r.fd] = sink;
     }
 
+    // The shell empties a file it redirects to before the command runs: `sort f > f` loses f.
+    let start = base;
+    if (env !== 'windows' && !openError) {
+      for (const f of files.values()) {
+        if (!f.append && getNode(start.root, f.path)) start = { ...start, root: writeFileAt(start.root, f.path, '', false) };
+      }
+    }
+
     let stdin = piped;
     // Errors of the commands inside this stage's `$(…)` go to the screen, before its own output.
     const outerSubstitutions = substitutions;
@@ -3021,7 +3035,7 @@ function runPipeline(state: TerminalState, stages: Stage[], env: TerminalEnv): P
       const named = redirectTarget(base, stage.stdinRaw ?? stage.stdinFile, stage.stdinFile, env);
       if ('error' in named) openError = named.error;
       else {
-        const node = getNode(base.root, resolvePath(base, named.target));
+        const node = getNode(start.root, resolvePath(start, named.target));
         if (node?.type === 'file') stdin = charge(node.content);
         else openError = openFailure(named.target, node ? 'Is a directory' : 'No such file or directory', env);
       }
@@ -3053,7 +3067,7 @@ function runPipeline(state: TerminalState, stages: Stage[], env: TerminalEnv): P
     stdinOpenEnded = openEnded;
     let result: CommandOutput;
     try {
-      result = stdin !== undefined && stage.text !== '' ? runFilter(base, stage.text, stdin, env) : runSimple(base, stage.text, env);
+      result = stdin !== undefined && stage.text !== '' ? runFilter(start, stage.text, stdin, env) : runSimple(start, stage.text, env);
     } catch (e) {
       // zsh prepares a program's words in a process of its own: only that command fails.
       if (!(e instanceof NoMatchError) || SHELL_BUILTINS.has(stageCmd) || DOUBLE_BUILTINS.has(stageCmd)) throw e;
@@ -3590,6 +3604,76 @@ const CMD_HELP: Record<string, CmdHelp> = {
     description: 'Le pare-feu d\'Ubuntu : choisit les ports visibles de l\'extérieur.',
     examples: {
       linux: ['sudo ufw status', 'sudo ufw allow 8080/tcp'],
+    },
+  },
+  ping: {
+    synopsis: 'ping hôte',
+    description: 'Teste si une machine répond sur le réseau.',
+    examples: {
+      linux: ['ping -c 4 example.com'],
+      macos: ['ping -c 4 example.com'],
+      windows: ['ping -n 4 example.com'],
+    },
+  },
+  curl: {
+    synopsis: 'curl adresse',
+    description: 'Envoie une requête à une adresse web et affiche la réponse.',
+    examples: {
+      linux: ['curl https://api.github.com'],
+      macos: ['curl https://api.github.com'],
+      windows: ['curl https://api.github.com'],
+    },
+  },
+  wget: {
+    synopsis: 'wget adresse',
+    description: 'Télécharge le fichier d\'une adresse web.',
+    examples: {
+      linux: ['wget https://example.com/fichier.txt'],
+      macos: ['wget https://example.com/fichier.txt'],
+    },
+  },
+  nslookup: {
+    synopsis: 'nslookup nom',
+    description: 'Demande au DNS l\'adresse IP d\'un nom.',
+    examples: {
+      linux: ['nslookup example.com'],
+      macos: ['nslookup example.com'],
+      windows: ['nslookup example.com'],
+    },
+  },
+  dig: {
+    synopsis: 'dig nom',
+    description: 'Interroge le DNS en détail.',
+    examples: {
+      linux: ['dig example.com'],
+      macos: ['dig example.com'],
+    },
+  },
+  ssh: {
+    synopsis: 'ssh utilisateur@serveur',
+    description: 'Ouvre un terminal sur une machine distante, de façon chiffrée.',
+    examples: {
+      linux: ['ssh user@example.com'],
+      macos: ['ssh user@example.com'],
+      windows: ['ssh user@example.com'],
+    },
+  },
+  scp: {
+    synopsis: 'scp source destination',
+    description: 'Copie un fichier vers ou depuis une machine distante.',
+    examples: {
+      linux: ['scp notes.txt user@example.com:/tmp/'],
+      macos: ['scp notes.txt user@example.com:/tmp/'],
+      windows: ['scp notes.txt user@example.com:/tmp/'],
+    },
+  },
+  git: {
+    synopsis: 'git commande',
+    description: 'Enregistre l\'historique d\'un projet.',
+    examples: {
+      linux: ['git status', 'git log --oneline'],
+      macos: ['git status', 'git log --oneline'],
+      windows: ['git status', 'git log --oneline'],
     },
   },
   'ssh-keyscan': {
@@ -4584,6 +4668,12 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
       return { ...runId(args, newState.user, env, runningAsRoot, passwd?.type === 'file' ? passwd.content : undefined), newState };
     }
 
+    case 'groups': {
+      if (env === 'windows') return commandNotFound(parts[0], newState);
+      const passwd = getNode(newState.root, ['etc', 'passwd']);
+      return { ...runId(['-Gn', ...args], newState.user, env, runningAsRoot, passwd?.type === 'file' ? passwd.content : undefined), newState };
+    }
+
     case 'hostname':
       if (args[0] === '-I' && env === 'linux') return { lines: [{ text: `${ownAddresses(newState).join(' ')} `, type: 'output' }], newState };
       return { lines: [{ text: newState.hostname, type: 'output' }], newState };
@@ -4601,10 +4691,16 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
       if (env === 'windows') {
         return { lines: [{ text: `uname: commande non disponible. Utilisez 'Get-ComputerInfo' sous PowerShell.`, type: 'error' }], newState };
       }
-      if (args.includes('-a')) {
-        return { lines: [{ text: `Linux ${newState.hostname} 5.15.0 #1 SMP x86_64 GNU/Linux`, type: 'output' }], newState };
+      {
+        // Ubuntu 24.04's kernel, as /etc/os-release says which Ubuntu this is.
+        const release = '6.8.0-49-generic';
+        if (args.includes('-a')) {
+          return { lines: [{ text: `Linux ${newState.hostname} ${release} #49-Ubuntu SMP x86_64 x86_64 x86_64 GNU/Linux`, type: 'output' }], newState };
+        }
+        const asked: Record<string, string> = { '-s': 'Linux', '-n': newState.hostname, '-r': release, '-m': 'x86_64' };
+        const text = args.map((a) => asked[a]).filter(Boolean).join(' ') || 'Linux';
+        return { lines: [{ text, type: 'output' }], newState };
       }
-      return { lines: [{ text: 'Linux', type: 'output' }], newState };
 
     case 'history': {
       // In PowerShell, `history` is an alias of Get-History.
