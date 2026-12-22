@@ -18,12 +18,12 @@ const CONFIG: Record<EnvId, string[]> = {
 };
 const BACKUP: Record<EnvId, string> = { linux: '.bashrc.bak', macos: '.zshrc.bak', windows: 'profil.bak' };
 
-const config = (ctx: Ctx, state = ctx.state): string => homeFileContent(state, ...CONFIG[ctx.env]) ?? '';
+export const config = (ctx: Ctx, state = ctx.state): string => homeFileContent(state, ...CONFIG[ctx.env]) ?? '';
 /** A line every starting configuration holds (terminalEngine, lessonSetup): gone, the file was overwritten. */
-const kept = (text: string): boolean => /^(?:alias ll=|Set-Alias ll )/m.test(text);
+export const kept = (text: string): boolean => /^(?:alias ll=|Set-Alias ll )/m.test(text);
 const changed = (ctx: Ctx): boolean => ctx.state.root !== ctx.prevState.root;
-const RELOAD: Record<EnvId, string> = { linux: 'source ~/.bashrc', macos: 'source ~/.zshrc', windows: '. $PROFILE' };
-const without = <T,>(from: Record<string, T> | undefined, ...names: string[]): Record<string, T> =>
+export const RELOAD: Record<EnvId, string> = { linux: 'source ~/.bashrc', macos: 'source ~/.zshrc', windows: '. $PROFILE' };
+export const without = <T,>(from: Record<string, T> | undefined, ...names: string[]): Record<string, T> =>
   Object.fromEntries(Object.entries(from ?? {}).filter(([name]) => !names.includes(name)));
 /** The state a new window would start with: only what the configuration file says about `pro` and the prompt. */
 const reopened = ({ env, state }: Ctx): Ctx['state'] => after({
@@ -35,7 +35,7 @@ const reopened = ({ env, state }: Ctx): Ctx['state'] => after({
 }, RELOAD[env], env);
 
 /** The terminal has read its configuration file: the shortcuts written in it work from the start. */
-const openTerminal: LessonSetup = {
+export const openTerminal: LessonSetup = {
   ...powershellProfile,
   apply: (s, env): Ctx['state'] => {
     const ready = powershellProfile.apply(s, env);
@@ -341,12 +341,12 @@ export const invite: Lesson = {
     {
       type: 'tip',
       content:
-        'Envie d\'aller plus loin ? Starship est un programme gratuit qui dessine une invite toute prête, avec la branche Git et bien plus. Vous savez maintenant comment il fait : il se lance depuis une ligne de votre `~/.bashrc`. Installez ce genre d\'outil depuis son site officiel ou votre gestionnaire de paquets, et lisez un script avant de le lancer.',
+        'Des programmes gratuits dessinent une invite toute prête, avec des icônes et la branche Git. Ils se lancent comme la vôtre : depuis une ligne de votre `~/.bashrc`. C\'est la leçon suivante, et vous savez déjà comment ils font.',
       contentByEnv: {
         macos:
-          'Envie d\'aller plus loin ? Starship dessine une invite toute prête, avec la branche Git et bien plus ; Oh My Zsh apporte des thèmes et des raccourcis pour zsh. Les deux sont gratuits. Vous savez maintenant comment ils font : ils se lancent depuis votre `~/.zshrc`. Installez ce genre d\'outil depuis son site officiel ou votre gestionnaire de paquets, et lisez un script avant de le lancer.',
+          'Des programmes gratuits dessinent une invite toute prête, avec des icônes et la branche Git. Ils se lancent comme la vôtre : depuis une ligne de votre `~/.zshrc`. C\'est la leçon suivante, et vous savez déjà comment ils font.',
         windows:
-          'Envie d\'aller plus loin ? Starship et Oh My Posh sont deux programmes gratuits qui dessinent une invite toute prête, avec la branche Git et bien plus. Vous savez maintenant comment ils font : ils se lancent depuis une ligne de votre profil. Installez ce genre d\'outil depuis son site officiel ou avec `winget`, et lisez un script avant de le lancer.',
+          'Des programmes gratuits dessinent une invite toute prête, avec des icônes et la branche Git. Ils se lancent comme la vôtre : depuis une ligne de votre profil. C\'est la leçon suivante, et vous savez déjà comment ils font.',
       },
     },
   ],

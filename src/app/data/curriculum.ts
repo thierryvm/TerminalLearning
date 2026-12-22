@@ -26,6 +26,7 @@ import {
 import { processRunning } from './commands/processes';
 import { tar, zip } from './modules/archives';
 import { invite, raccourcis } from './modules/personnaliser';
+import { themes } from './modules/themes';
 import { espaceDisque } from './modules/espaceDisque';
 import { journaux } from './modules/journaux';
 import { securiteReseau } from './modules/securiteReseau';
@@ -2757,6 +2758,7 @@ export const curriculum: Module[] = [
       },
       raccourcis,
       invite,
+      themes,
       {
         id: 'shell-history',
         title: 'L\'historique du shell — Ce que vos commandes racontent',

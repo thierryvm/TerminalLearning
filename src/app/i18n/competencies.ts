@@ -119,7 +119,7 @@ export const COMPETENCIES_EN: Record<string, CompetencyText> = {
     practice: 'An urgent fix always lands in the middle of something else.',
   },
   'regler-son-terminal': {
-    statement: 'Create your own shortcuts and prompt, and keep them in the right configuration file.',
+    statement: 'Create your own shortcuts and prompt, choose a theme, and keep them in the right configuration file.',
     practice: 'A terminal set up once saves time every day, and the prompt always says where you are.',
   },
   'proteger-ses-secrets': {

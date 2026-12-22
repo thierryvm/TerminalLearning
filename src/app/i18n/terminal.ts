@@ -1034,6 +1034,131 @@ const EXERCISE: Entry[] = [
     'Ce fichier porte un nom de zip, mais `tar` l\'a créé dans son propre format : votre client ne pourra pas l\'ouvrir. Utilisez l\'outil des zip.',
     'This file has a zip name, but `tar` created it in its own format: your client will not be able to open it. Use the tool for zip files.',
   ],
+  // Lesson « themes »
+  [
+    'La ligne est arrivée abîmée dans le fichier. Entourez-la de guillemets simples, puis ajoutez-la de nouveau.',
+    'The line arrived damaged in the file. Put single quotes around it, then add it again.',
+  ],
+  [
+    'La ligne n\'est pas arrivée entière dans le profil. Entourez-la de guillemets doubles, puis ajoutez-la de nouveau.',
+    'The line did not arrive whole in the profile. Put double quotes around it, then add it again.',
+  ],
+  [
+    'La ligne est bien dans le fichier. Il reste à le faire relire par le terminal.',
+    'The line is in the file. The terminal still has to read it again.',
+  ],
+  [
+    'Le thème est là, mais seulement jusqu\'à la fermeture du terminal. Écrivez la ligne dans votre fichier de configuration.',
+    'The theme is there, but only until you close the terminal. Write the line in your configuration file.',
+  ],
+  [
+    'C\'est bien un préréglage, mais pas celui demandé : cherchez `gruvbox-rainbow`.',
+    'It is a preset, but not the one you were asked for: look for `gruvbox-rainbow`.',
+  ],
+  [
+    'Le préréglage s\'est affiché, mais Starship ne le lit pas encore. Écrivez-le dans `~/.config/starship.toml`, avec l\'option `-o`.',
+    'The preset was shown, but Starship does not read it yet. Write it in `~/.config/starship.toml`, with the `-o` option.',
+  ],
+  [
+    'Le thème a changé, mais ce n\'est pas `agnoster`.',
+    'The theme changed, but it is not `agnoster`.',
+  ],
+  [
+    'Le thème est là, mais seulement pour cette session. Oh My Zsh a une autre commande, qui l\'écrit dans votre `~/.zshrc`.',
+    'The theme is there, but only for this session. Oh My Zsh has another command, which writes it in your `~/.zshrc`.',
+  ],
+  [
+    'Le plugin `git` a disparu de la liste. Remettez-le : les deux doivent être allumés.',
+    'The `git` plugin is gone from the list. Put it back: both must be on.',
+  ],
+  [
+    'Vous êtes dans `projets`, mais l\'invite n\'a plus de thème. Faites relire votre fichier de configuration.',
+    'You are in `projets`, but the prompt has no theme any more. Read your configuration file again.',
+  ],
+  [
+    '`menu` marche, mais seulement jusqu\'à la fermeture du terminal. Écrivez-le dans votre fichier de configuration.',
+    '`menu` works, but only until you close the terminal. Write it in your configuration file.',
+  ],
+  [
+    'Dans le fichier, le chemin de l\'aide-mémoire doit commencer par `~`. Sinon `menu` ne marche que depuis un seul dossier.',
+    'In the file, the path of the memo must start with `~`. Otherwise `menu` works from a single folder only.',
+  ],
+  [
+    '`menu` est bien écrit dans le fichier. Il reste à le faire relire par le terminal.',
+    '`menu` is written in the file. Now make the terminal read it again.',
+  ],
+  [
+    'Une fonction marcherait sur un vrai système, mais ce terminal-ci ne la lit pas. Faites `menu` avec un alias, comme `notes` dans la théorie.',
+    'A function would work on a real system, but this terminal does not read it. Build `menu` with an alias, like `notes` in the theory.',
+  ],
+  [
+    'La ligne de `menu` n\'est pas encore juste dans le fichier. Relisez-la : le mot du début, les guillemets, le chemin de l\'aide-mémoire.',
+    'The `menu` line is not right yet in the file. Read it again: the first word, the quotes, the path of the memo.',
+  ],
+  [
+    'Starship est installé. Votre aide-mémoire est dans ~/memo.txt.',
+    'Starship is installed. Your memo is in ~/memo.txt.',
+  ],
+  [
+    'Oh My Zsh est installé. Votre aide-mémoire est dans ~/memo.txt.',
+    'Oh My Zsh is installed. Your memo is in ~/memo.txt.',
+  ],
+  [
+    'Oh My Posh est installé. Votre profil ($PROFILE) existe déjà, votre aide-mémoire est dans ~\\memo.txt.',
+    'Oh My Posh is installed. Your profile ($PROFILE) already exists, your memo is in ~\\memo.txt.',
+  ],
+  [
+    'Ce terminal est en bash : ici, seul starship init bash est simulé.',
+    'This terminal runs bash: here, only starship init bash is simulated.',
+  ],
+  [
+    'Ici, starship connaît init bash, preset et --version.',
+    'Here, starship knows init bash, preset and --version.',
+  ],
+  [
+    'Ce préréglage existe, mais ce terminal ne sait dessiner que : {0}.',
+    'This preset exists, but this terminal can only draw: {0}.',
+  ],
+  [
+    'Ici, Oh My Zsh ne sait dessiner que {0} : {1} n\'est pas simulé.',
+    'Here, Oh My Zsh can only draw {0}: {1} is not simulated.',
+  ],
+  [
+    'Ici, Oh My Zsh ne connaît que les plugins {0} : {1} n\'est pas simulé.',
+    'Here, Oh My Zsh only knows the plugins {0}: {1} is not simulated.',
+  ],
+  [
+    'Le vrai Oh My Zsh en propose plus de 140.',
+    'The real Oh My Zsh offers more than 140 of them.',
+  ],
+  [
+    'Le vrai Oh My Zsh en propose plus de 300.',
+    'The real Oh My Zsh offers more than 300 of them.',
+  ],
+  [
+    'Ici, omz connaît theme list, theme set, theme use, plugin list, plugin enable, plugin disable et reload.',
+    'Here, omz knows theme list, theme set, theme use, plugin list, plugin enable, plugin disable and reload.',
+  ],
+  [
+    'Ici, Oh My Posh ne sait dessiner que {0} : vous voyez son thème de base.',
+    'Here, Oh My Posh can only draw {0}: you see its basic theme.',
+  ],
+  [
+    'Cette commande écrit le programme qui dessine l\'invite. Pour le lancer, ajoutez à la fin : | Invoke-Expression',
+    'This command writes the program that draws the prompt. To run it, add at the end: | Invoke-Expression',
+  ],
+  [
+    'Ici, les icônes sont déjà dessinées : pas de police à installer.',
+    'Here, the icons are already drawn: no font to install.',
+  ],
+  [
+    'Ici, oh-my-posh connaît init pwsh, font install et version.',
+    'Here, oh-my-posh knows init pwsh, font install and version.',
+  ],
+  [
+    '# (contenu abrégé par ce terminal d\'entraînement)',
+    '# (content shortened by this practice terminal)',
+  ],
   // Lessons « raccourcis » and « invite »
   [
     'Vos anciennes lignes ont disparu : le fichier a été remplacé au lieu d\'être complété. Remettez votre copie à sa place, puis recommencez avec la commande qui ajoute à la fin.',

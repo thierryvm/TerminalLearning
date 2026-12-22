@@ -297,8 +297,8 @@ export const REFERENTIALS: readonly CareerReferential[] = [
       {
         id: 'regler-son-terminal',
         level: 'operationnel',
-        statement: 'Créer ses raccourcis et son invite, et les garder dans le bon fichier de configuration.',
-        lessons: ['variables/raccourcis', 'variables/invite'],
+        statement: 'Créer ses raccourcis et son invite, choisir un thème, et les garder dans le bon fichier de configuration.',
+        lessons: ['variables/raccourcis', 'variables/invite', 'variables/themes'],
         commands: ['alias'],
         objectives: [],
         practice: 'Un terminal réglé une fois pour toutes fait gagner du temps chaque jour, et l’invite dit toujours où l’on se trouve.',
