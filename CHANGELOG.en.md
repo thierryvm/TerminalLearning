@@ -5,6 +5,18 @@
 
 ---
 
+## 🔍 22 December 2026 — What is written must be true
+
+*README · home page · FAQ · share image*
+
+**The challenge:** the application moves fast, and what describes it did not always keep up. The GIFs of the README showed 64 lessons instead of 101, the share image announced 8 modules instead of 14, and the roadmap still listed the certificate and the evaluations as work in progress.
+
+**The decision:** check everything against the code, then hand the watch over to the tests. The two GIFs are now filmed in the application itself, and a test replays their commands. The numbers and versions of the README are compared with the code on every change. The README also says what is not ready: the connection to school platforms stays closed.
+
+**The impact:** an outdated number now blocks the release. The home page speaks of a simulated terminal, because it is one: it answers like the real one, with no risk for your computer.
+
+---
+
 ## 🌐 22 December 2026 — Network security, what the machine shows to others
 
 *New module · 6 lessons · 101 lessons in total*

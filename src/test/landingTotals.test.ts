@@ -81,15 +81,15 @@ describe('landingContent — totals drift guard (THI-118)', () => {
   });
 
   // index.html carries hardcoded counts in the FAQ JSON-LD ("66 leçons",
-  // "Plus de 75 commandes") that are NOT generated from TOTAL_LESSONS /
+  // "96 commandes documentées") that are NOT generated from TOTAL_LESSONS /
   // TOTAL_COMMANDS — they would drift silently (Sourcery PR #340). Rather than
   // wire HTML templating into the build, this guard ties the static FAQ numbers
   // to the canonical constants so CI fails loudly if they diverge.
   describe('index.html FAQ counts stay in sync with constants', () => {
     const html = readFileSync(resolve(process.cwd(), 'index.html'), 'utf-8');
 
-    it('FAQ "Plus de N commandes" matches TOTAL_COMMANDS', () => {
-      const m = html.match(/Plus de (\d+) commandes/);
+    it('FAQ "N commandes documentées" matches TOTAL_COMMANDS', () => {
+      const m = html.match(/(\d+) commandes documentées/);
       expect(m, 'FAQ command-count sentence not found in index.html').not.toBeNull();
       expect(Number(m![1])).toBe(TOTAL_COMMANDS);
     });

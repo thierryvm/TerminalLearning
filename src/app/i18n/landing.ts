@@ -350,7 +350,7 @@ interface Text { title: string; description: string }
 
 export const LANDING_CONTENT_EN = {
   features: [
-    { title: 'A real terminal emulator', description: 'Practise commands in a real interactive terminal — not theory, practice.' },
+    { title: 'A terminal to practise in', description: 'Type real commands in a simulated terminal that answers like the one on your system. Nothing can break.' },
     { title: (commands: number) => `${commands}+ documented commands`, description: 'Every command with its syntax, examples, common mistakes and the variant for each environment.' },
     { title: 'Progress saved', description: 'Pick up exactly where you left off. Sign in only if you want to sync across devices.' },
     { title: '100% free & open source', description: 'No mandatory sign-up, no paywall, no aggressive tracking. Just learning.' },
@@ -362,6 +362,7 @@ export const LANDING_CONTENT_EN = {
         '14 progressive modules, from navigation to cybersecurity',
         'A terminal to practise in: pipes, redirections, scripts, Git',
         'Sort, count, cut and compare text, with real questions',
+        'Security from both sides: attack, detect, protect a network',
         (commands: number) => `A reference of ${commands}+ commands, every example ready to try`,
         'Linux, macOS and Windows: every lesson adapts to your system',
       ],
@@ -373,6 +374,7 @@ export const LANDING_CONTENT_EN = {
         'The whole site and app in French and English',
         'A teacher space on request: classes, invitation code, assignments',
         'Passed lessons verified by the server, visible to the teacher',
+        'Teacher evaluations and a certificate to share',
       ],
     },
     {
@@ -389,24 +391,14 @@ export const LANDING_CONTENT_EN = {
     {
       group: 'Ethical hacking: attack to defend better',
       items: [
-        'Offensive security module complete: 8 lessons, from mandate to report',
-        'Logs and detection module: 5 lessons, including a complete investigation',
-        'Network security module: 6 lessons, including a complete audit',
         'Hint-free tests, then a certificate',
       ],
     },
     {
       group: 'Career paths that certify',
       items: [
-        'Hint-free tests on three levels, starting with Developer',
-        'A PDF certificate when a level is passed',
-      ],
-    },
-    {
-      group: 'The teacher space, next steps',
-      items: [
-        "Teacher marks and comments",
-        "A PDF record of what the student has passed",
+        'The level 1 test is live; levels 2 and 3 are coming',
+        'A certificate when a level is passed',
       ],
     },
     {
