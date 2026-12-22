@@ -126,7 +126,7 @@ describe('TerminalPreview — prompts and colours as in the practice terminal', 
   it('colours folders like the practice terminal', () => {
     const { container } = renderPreview(true);
     const folders = [...container.querySelectorAll('[data-kind="directory"]')].map((el) => el.textContent);
-    expect(folders).toEqual(['documents', 'downloads', 'projets', 'site']);
+    expect(folders).toEqual(['Documents', 'Downloads', 'projets', 'site']);
   });
 });
 
