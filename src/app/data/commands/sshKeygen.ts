@@ -192,7 +192,10 @@ export function keygenOptions(args: string[]): KeygenOptions {
  * or null when the text is not a public key.
  */
 export function fingerprintLine(publicKey: string): string | null {
-  const [algo, data, ...rest] = publicKey.trim().split(/\s+/);
+  const words = publicKey.trim().split(/\s+/);
+  // A line of known_hosts or of ssh-keyscan puts the server first: it is the name shown.
+  if (/^(?:ssh|ecdsa)-/.test(words[1] ?? '') && !/^(?:ssh|ecdsa)-/.test(words[0])) words.push(words.shift() ?? '');
+  const [algo, data, ...rest] = words;
   const labels: Record<string, string> = { 'ssh-ed25519': 'ED25519', 'ssh-rsa': 'RSA', 'ecdsa-sha2-nistp256': 'ECDSA' };
   const label = Object.prototype.hasOwnProperty.call(labels, algo) ? labels[algo] : undefined;
   const blob = data ? fromBase64(data) : null;
@@ -208,6 +211,18 @@ export function fingerprintLine(publicKey: string): string | null {
   }
   const comment = rest.join(' ') || 'no comment';
   return `${bits} SHA256:${base64(sha256(blob), false)} ${comment} (${label})`;
+}
+
+/** Fingerprints of a whole file, one per key; null when it holds none. */
+export function fingerprintLines(text: string): string[] | null {
+  const found = text.split('\n').filter((l) => l.trim() && !l.startsWith('#')).flatMap((l) => fingerprintLine(l) ?? []);
+  return found.length ? found : null;
+}
+
+/** The public key a made-up server shows: `ssh-ed25519 AAAA…`, always the same for one seed. */
+export function hostKey(seed: string): string {
+  const type = KEY_TYPES.ed25519;
+  return `${type.algo} ${base64([...str(type.algo), ...type.blobTail(256, seeded(`host|${seed}`))])}`;
 }
 
 export interface KeygenRequest {

@@ -55,6 +55,26 @@ export interface WindowsEvent {
   message: string;
 }
 
+/** A network card of the machine; each system gives it its own name. */
+export interface NetworkCard {
+  kind: 'wired' | 'wifi' | 'vpn';
+  mac: string;
+  address: string;
+  /** Length of the network part: 24 for 255.255.255.0. */
+  prefix: number;
+  /** The machine that leads out of this network, on the card the traffic leaves by. */
+  gateway?: string;
+}
+
+export type DnsRecordType = 'A' | 'MX' | 'TXT';
+
+/** Another machine of the lesson, met through SSH. */
+export interface RemoteHost {
+  address: string;
+  /** What its public key is made from: another word, another key. */
+  key: string;
+}
+
 export interface MachineActivity {
   /** When the machine started. */
   boot: number;
@@ -65,6 +85,12 @@ export interface MachineActivity {
   sockets: OpenSocket[];
   journal: JournalEntry[];
   events: WindowsEvent[];
+  /** Absent: one wired card, 192.168.1.20. */
+  cards?: NetworkCard[];
+  /** The names a lesson knows. When it is set, any other name does not exist. */
+  dns?: Record<string, Partial<Record<DnsRecordType, string[]>>>;
+  /** The servers `ssh-keyscan` and `ssh` reach in the lesson. */
+  hosts?: Record<string, RemoteHost>;
 }
 
 const MINUTE = 60_000;

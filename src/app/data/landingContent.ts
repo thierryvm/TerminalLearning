@@ -12,8 +12,8 @@ import type { SelectedEnvironment } from '../context/EnvironmentContext';
 // landing page only needs the totals, not the full data. A drift test in
 // `src/test/landingTotals.test.ts` re-imports both and fails if these
 // constants get out of sync with the actual catalogue/curriculum.
-export const TOTAL_LESSONS = 95;
-export const TOTAL_COMMANDS = 93;
+export const TOTAL_LESSONS = 101;
+export const TOTAL_COMMANDS = 96;
 /** Count of environments with `status: 'active'` in `types/curriculum.ts`. */
 export const ACTIVE_ENVIRONMENTS_COUNT = 3;
 
@@ -64,7 +64,7 @@ export const ROADMAP_AVAILABLE: readonly RoadmapGroup[] = [
   {
     group: 'Apprendre',
     items: [
-      '13 modules progressifs, de la navigation à la cybersécurité',
+      '14 modules progressifs, de la navigation à la cybersécurité',
       'Un terminal où pratiquer : pipes, redirections, scripts, Git',
       'Trier, compter, découper et comparer du texte, avec de vraies questions',
       `Une référence de ${TOTAL_COMMANDS}+ commandes, chaque exemple essayable`,
@@ -97,7 +97,7 @@ export const ROADMAP_IN_PROGRESS: readonly RoadmapGroup[] = [
     items: [
       'Module Sécurité offensive complet : 8 leçons, du mandat au rapport',
       'Module Journaux et détection : 5 leçons, dont une enquête complète',
-      'La suite : comprendre le réseau, côté attaque et côté défense',
+      'Module Sécurité réseau : 6 leçons, dont un audit complet',
       'Des épreuves sans indice, puis un certificat',
     ],
   },
@@ -233,6 +233,7 @@ export const MODULE_PREVIEWS: ModulePreview[] = [
   { id: 'ia-dev', title: "L'IA comme outil dev", description: "Maîtrise l'IA comme amplificateur de tes compétences — du prompt au déploiement", iconName: 'Bot', color: '#a78bfa', level: 5, firstLessonId: 'ia-dev-intro', lessonCount: 12 },
   { id: 'securite-offensive', title: 'Sécurité offensive', description: 'Attaquer pour mieux défendre : chercher, prouver, corriger, durcir, écrire le rapport, sur des machines fictives', iconName: 'Crosshair', color: '#f43f5e', level: 5, firstLessonId: 'methode-pentest', lessonCount: 8 },
   { id: 'journaux', title: 'Journaux et détection', description: "Le côté du défenseur : lire un journal, repérer une intrusion, suivre l'attaquant et mener l'enquête, sur des machines fictives", iconName: 'ScrollText', color: '#0ea5e9', level: 5, firstLessonId: 'lire-un-journal', lessonCount: 5 },
+  { id: 'securite-reseau', title: 'Sécurité réseau', description: "Ce qu'une machine montre au réseau : adresses, ports ouverts, domaines trompeurs, empreintes de serveurs et pare-feu, sur des machines fictives", iconName: 'Network', color: '#14b8a6', level: 5, firstLessonId: 'adresses-reseau', lessonCount: 6 },
 ];
 
 // ── Stats bar ─────────────────────────────────────────────────────────────────

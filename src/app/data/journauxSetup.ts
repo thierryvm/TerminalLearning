@@ -6,9 +6,8 @@
  */
 import type { JournalEntry, LoginRecord, MachineActivity, WindowsEvent } from './commands/activity';
 import { strftime } from './commands/dateFormat';
-import { withNode } from './commands/gitTree';
-import type { FSNode, TerminalEnv, TerminalState } from './commands/types';
-import { file, type LessonSetup } from './lessonSetup';
+import type { TerminalEnv, TerminalState } from './commands/types';
+import { withOwnFiles, type LessonSetup } from './lessonSetup';
 
 export const LOG_DIR = 'journaux';
 /** The address that got in, during the lessons' night. */
@@ -21,14 +20,7 @@ const clock = (day: number, time: string): number => {
 };
 
 /** Files of `~/journaux`, owned by the learner. */
-function withLogs(state: TerminalState, env: TerminalEnv, files: Record<string, string>): TerminalState {
-  const group = env === 'macos' ? 'staff' : 'user';
-  const own = (node: FSNode): FSNode => ({ ...node, group });
-  const dir = ['home', 'user', LOG_DIR];
-  let root = withNode(state.root, dir, own({ type: 'directory', permissions: 'drwxr-xr-x', owner: 'user', group, children: {} }));
-  for (const [name, content] of Object.entries(files)) root = withNode(root, [...dir, name], own(file(content, '-rw-r--r--')));
-  return { ...state, root };
-}
+const withLogs = (state: TerminalState, env: TerminalEnv, files: Record<string, string>): TerminalState => withOwnFiles(state, env, files, LOG_DIR);
 
 // ── lire-un-journal: the journal of the server ─────────────────────────────
 

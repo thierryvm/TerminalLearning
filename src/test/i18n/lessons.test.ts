@@ -365,7 +365,8 @@ describe('lessons in English: the same lesson', () => {
       return fr.split('\n').flatMap((line, i) => {
         const remark = isCommandLine(line) ? remarkOf(line) : line.startsWith('#') ? line : '';
         const said = isCommandLine(b[i] ?? '') ? remarkOf(b[i]) : (b[i] ?? '');
-        if (remark === '' || remark !== said || isPracticeFileLine(line)) return [];
+        // The banner ssh-keyscan prints is a program's output, the same in every language.
+        if (remark === '' || remark !== said || isPracticeFileLine(line) || / SSH-2\.0-/.test(line)) return [];
         const words = remark.split(/[^\p{L}]+/u).filter((w) => w.length >= 4 && !typed.has(w) && !SAME_COMMENT_WORDS.has(w));
         return words.length > 0 ? [`${key} line ${i + 1}: "${remark.trim()}" is the same in French and in English`] : [];
       });

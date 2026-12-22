@@ -94,3 +94,9 @@ journaux,Journaux et détection,connexions,Qui est entré ? — Lire les connexi
 journaux,Journaux et détection,force-brute,La force brute — Compter pour comprendre,"Des centaines d'essais de mots de passe : combien, depuis où, et surtout, l'un d'eux a-t-il réussi ?",yes,steps
 journaux,Journaux et détection,journal-web,Le journal d'un site — Suivre un visiteur,"Chaque page demandée laisse une ligne : retrouvez ce que l'attaquant a cherché, et ce qu'il a vraime",yes,steps
 journaux,Journaux et détection,mission-enquete,Mission — La nuit du magasin de vélos,"Sans commande donnée : trouvez qui est entré, avec quel compte et à quelle heure, puis scellez les p",yes,steps
+securite-reseau,Sécurité réseau,adresses-reseau,Adresses et réseau local — Qui me voit ?,"Lire les adresses d'une machine, reconnaître une adresse privée, et trouver par où elle passe pour a",yes,steps
+securite-reseau,Sécurité réseau,ports-exposes,Ports ouverts — Quelles portes voit-on ?,"Distinguer un service réservé à la machine d'un service offert à tout le monde, et trouver le progra",yes,steps
+securite-reseau,Sécurité réseau,dns-domaines-trompeurs,DNS et domaines trompeurs — Qui m'écrit ?,"Interroger un domaine, savoir qui a le droit d'envoyer des courriels en son nom, et repérer un domai",yes,steps
+securite-reseau,Sécurité réseau,empreinte-serveur,L'empreinte d'un serveur — Est-ce bien lui ?,"Vérifier la clé d'un serveur avant de lui confier un mot de passe, et repérer celui qui se fait pass",yes,steps
+securite-reseau,Sécurité réseau,pare-feu,Le pare-feu — Fermer par défaut,"Choisir ce que l'extérieur peut atteindre, sans se couper soi-même l'accès",yes,steps
+securite-reseau,Sécurité réseau,mission-reseau,Mission — L'audit de la librairie,"Sans commande donnée : trois failles à trouver, une à réparer, et un rapport que le client peut lire",yes,steps

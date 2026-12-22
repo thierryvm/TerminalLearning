@@ -19,7 +19,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ## Curriculum Structure
 
-13 modules, 95 lessons total. Modules unlock progressively as the learner completes prerequisites.
+14 modules, 101 lessons total. Modules unlock progressively as the learner completes prerequisites.
 
 ---
 
@@ -232,6 +232,21 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 | La force brute — Compter pour comprendre | `grep -c`, `grep -oE`, `sort`, `uniq -c`, `Group-Object` | /app/learn/journaux/force-brute |
 | Le journal d'un site — Suivre un visiteur | `cut -d -f`, `grep`, `ForEach-Object` | /app/learn/journaux/journal-web |
 | Mission — La nuit du magasin de vélos | `echo`, `>>`, `sha256sum`, `Get-FileHash` | /app/learn/journaux/mission-enquete |
+
+---
+
+### Module 14 — Sécurité réseau (6 lessons)
+
+**Goal**: Know what a machine shows to the network, on simulated machines only. Read its addresses, find a port open to everyone, unmask a forged sender and a lookalike domain, check the fingerprint of a server, set a firewall without locking yourself out, then lead a small audit alone.
+
+| Lesson | Commands | URL |
+|--------|----------|-----|
+| Adresses et réseau local — Qui me voit ? | `ip -br a`, `ip route`, `ifconfig`, `ipconfig` | /app/learn/securite-reseau/adresses-reseau |
+| Ports ouverts — Quelles portes voit-on ? | `ss -t -l -n -p`, `lsof -i`, `Get-NetTCPConnection` | /app/learn/securite-reseau/ports-exposes |
+| DNS et domaines trompeurs — Qui m'écrit ? | `dig TXT`, `Resolve-DnsName -Type` | /app/learn/securite-reseau/dns-domaines-trompeurs |
+| L'empreinte d'un serveur — Est-ce bien lui ? | `ssh-keyscan`, `ssh-keygen -lf` | /app/learn/securite-reseau/empreinte-serveur |
+| Le pare-feu — Fermer par défaut | `ufw`, `socketfilterfw`, `New-NetFirewallRule` | /app/learn/securite-reseau/pare-feu |
+| Mission — L'audit de la librairie | `ss`, `ssh-keyscan`, `dig`, `ufw` | /app/learn/securite-reseau/mission-reseau |
 
 ---
 

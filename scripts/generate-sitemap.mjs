@@ -156,6 +156,12 @@ const SITEMAP_URLS = [
   { path: '/app/learn/journaux/force-brute',                        changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/journaux/journal-web',                        changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/journaux/mission-enquete',                    changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/securite-reseau/adresses-reseau',               changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/securite-reseau/ports-exposes',                 changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/securite-reseau/dns-domaines-trompeurs',        changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/securite-reseau/empreinte-serveur',             changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/securite-reseau/pare-feu',                      changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/securite-reseau/mission-reseau',                changefreq: 'monthly', priority: '0.8' },
 ];
 
 function renderUrl({ path, changefreq, priority, isLanding }) {

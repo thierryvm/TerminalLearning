@@ -112,6 +112,7 @@ export const CAREER_PATHS: readonly CareerPath[] = [
       { moduleId: 'reseau', lessons: ['ping', 'curl', 'dns', 'ssh', 'scp'], why: 'Tester une connexion et travailler à distance en SSH.' },
       { moduleId: 'securite-offensive', lessons: ['durcir-une-machine'], why: 'Fermer ce qui ne sert pas, sans te couper l’accès au serveur.' },
       { moduleId: 'journaux', lessons: ['lire-un-journal', 'connexions', 'force-brute'], why: 'Trouver le service arrêté cette nuit, et qui s’est connecté.' },
+      { moduleId: 'securite-reseau', lessons: ['ports-exposes', 'empreinte-serveur', 'pare-feu'], why: 'Vérifier quels ports tes serveurs exposent, et régler le pare-feu sans te bloquer dehors.' },
     ],
     upcoming: ['Scripts bash', 'Système Linux : apt, systemctl'],
     mission: {
@@ -163,8 +164,9 @@ export const CAREER_PATHS: readonly CareerPath[] = [
       { moduleId: 'reseau', lessons: ['dns', 'ssh'], why: 'Comprendre les connexions et les clés SSH.' },
       { moduleId: 'securite-offensive', lessons: ['reconnaissance', 'chasse-aux-secrets', 'encoder-hacher-chiffrer', 'durcir-une-machine'], why: 'Voir une machine avec les yeux d’un attaquant, puis fermer ce qu’il aurait trouvé.' },
       { moduleId: 'journaux', lessons: ['lire-un-journal', 'connexions', 'force-brute', 'journal-web', 'mission-enquete'], why: 'Le cœur du métier : lire les journaux, repérer l’intrusion, reconstituer les faits et sceller les preuves.' },
+      { moduleId: 'securite-reseau', lessons: ['adresses-reseau', 'ports-exposes', 'dns-domaines-trompeurs', 'empreinte-serveur', 'pare-feu', 'mission-reseau'], why: 'Savoir ce que ta machine montre au réseau, vérifier à qui tu parles et fermer le reste.' },
     ],
-    upcoming: ['Comprendre le réseau pour la sécurité', 'Hygiène et sécurité du poste', 'Scripts bash'],
+    upcoming: ['Hygiène et sécurité du poste', 'Scripts bash'],
     mission: {
       title: 'Qui s’est connecté cette nuit ?',
       pitch: 'Repérer des tentatives de connexion suspectes dans un journal fictif.',
@@ -196,9 +198,9 @@ export const CAREER_PATHS: readonly CareerPath[] = [
       { moduleId: 'git', lessons: ['git-status-log', 'git-diff-gitignore', 'git-history'], why: 'Retrouver un mot de passe oublié dans l’historique d’un dépôt.' },
       { moduleId: 'securite-offensive', lessons: ['methode-pentest', 'reconnaissance', 'chasse-aux-secrets', 'encoder-hacher-chiffrer', 'elevation-privileges', 'web-ligne-de-commande', 'durcir-une-machine', 'rapport-pentest'], why: 'Un test complet, du mandat au rapport : reconnaissance, mots de passe oubliés, élévation de privilèges, site web, durcissement. Chaque faille trouvée est aussi corrigée.' },
       { moduleId: 'journaux', lessons: ['lire-un-journal', 'connexions', 'force-brute', 'journal-web', 'mission-enquete'], why: 'Voir l’attaque depuis l’autre côté : les traces que tu laisses, et comment un défenseur te retrouve.' },
+      { moduleId: 'securite-reseau', lessons: ['adresses-reseau', 'ports-exposes', 'dns-domaines-trompeurs', 'empreinte-serveur', 'pare-feu', 'mission-reseau'], why: 'Lire une machine depuis le réseau, démasquer un faux expéditeur ou un faux serveur, puis refermer les portes.' },
     ],
     upcoming: [
-      'Un module à venir : comprendre le réseau, côté attaque et côté défense',
       'Épreuve Reconnaissance : 8 drapeaux à capturer, puis 3 failles à réparer',
       'Épreuve Élévation et rapport, puis certificat',
     ],

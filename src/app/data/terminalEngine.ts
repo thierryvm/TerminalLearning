@@ -7,7 +7,8 @@ export type { TerminalEnv, FileNode, DirectoryNode, FSNode, GitCommit, GitState,
 import { handleGit } from './commands/git';
 import { handleNetwork } from './commands/network';
 import type { NetworkIO, SaveDownload } from './commands/network';
-import { fingerprintLine, keygenOptions, keygenType, sshKeygen } from './commands/sshKeygen';
+import { pipedFirewallRule } from './commands/firewallRules';
+import { fingerprintLines, keygenOptions, keygenType, sshKeygen } from './commands/sshKeygen';
 import { handleAiHelp } from './commands/ai';
 import { cmdEnv, handleEnv } from './commands/env';
 import { nodeAt } from './commands/gitTree';
@@ -21,6 +22,9 @@ import { getopt, pushAll } from './commands/textTools';
 import type { OptionSpec, ReadText } from './commands/textTools';
 import { runSshd } from './commands/sshd';
 import { runLsof, runSs } from './commands/sockets';
+import { ownAddresses, runIfconfig, runIp, runIpconfig, runRoute } from './commands/interfaces';
+import { runMacFirewall, SOCKET_FILTER } from './commands/macFirewall';
+import { runUfw } from './commands/ufw';
 import { runLast, runWho } from './commands/logins';
 import { runTar, runUnzip, runZip, type ArchiveDeps, type ArchiveResult } from './commands/archives';
 import { psNumber, runDf, runDu, type DiskDeps } from './commands/diskUsage';
@@ -243,7 +247,7 @@ const COMPLETION_COMMANDS = [
   'pwd', 'ls', 'cd', 'mkdir', 'touch', 'cat', 'echo', 'rm', 'cp', 'mv',
   'grep', 'head', 'tail', 'wc', 'chmod', 'whoami', 'id', 'hostname', 'date',
   'uname', 'history', 'ps', 'kill', 'clear', 'help', 'man', 'exit', 'printf', 'base64', 'sha256sum', 'shasum',
-  'ss', 'lsof', 'who', 'last', 'journalctl', 'strings', 'xxd', 'du', 'df', 'tar', 'zip', 'unzip',
+  'ss', 'lsof', 'who', 'last', 'journalctl', 'strings', 'xxd', 'du', 'df', 'tar', 'zip', 'unzip', 'ip', 'ufw', 'ssh-keyscan',
   'about', 'hall-of-fame',
   'export', 'env', 'printenv', 'source', 'crontab',
   'chown', 'chgrp', 'sudo', 'top', 'htop', 'jobs', 'fg', 'bg', 'tee',
@@ -337,13 +341,10 @@ function cloneFSNode(node: FSNode, counter: { n: number }): FSNode {
   if (node.type === 'file') {
     return { ...node };
   }
-  return {
-    type: 'directory',
-    permissions: node.permissions,
-    owner: node.owner,
-    group: node.group,
-    children: childMap(Object.entries(node.children).map(([k, v]): [string, FSNode] => [k, cloneFSNode(v, counter)])),
-  };
+  // A loop, not a callback: one stack frame per folder, so a very deep tree fits.
+  const children: Array<[string, FSNode]> = [];
+  for (const name of Object.keys(node.children)) children.push([name, cloneFSNode(node.children[name], counter)]);
+  return { type: 'directory', permissions: node.permissions, owner: node.owner, group: node.group, children: childMap(children) };
 }
 
 /**
@@ -1787,7 +1788,7 @@ let stdoutIsFormatted = true;
 let stdoutIsSizes = false;
 
 /** Cmdlets whose output objects (files, processes) the simulator prints as text: filtering them by property is not simulated. */
-const OBJECT_CMDLETS = new Set(['get-childitem', 'gci', 'dir', 'ls', 'get-item', 'gi', 'get-process', 'gps', 'ps', 'get-service', 'gsv', 'get-winevent', 'format-hex', 'fhx']);
+const OBJECT_CMDLETS = new Set(['get-childitem', 'gci', 'dir', 'ls', 'get-item', 'gi', 'get-process', 'gps', 'ps', 'get-service', 'gsv', 'get-winevent', 'format-hex', 'fhx', 'get-nettcpconnection']);
 /** Cmdlets that pass the objects they receive along unchanged in kind. */
 const OBJECT_PASSING_CMDLETS = new Set(['sort-object', 'sort', 'select-object', 'select', 'where-object', 'where', '?', 'tee-object', 'tee']);
 /** True while the stage being run reads the output of one of OBJECT_CMDLETS. */
@@ -1914,6 +1915,9 @@ function cmdSshKeygen(state: TerminalState, args: string[], env: TerminalEnv): C
   const sshDirShown = env === 'windows' ? `${displayPathForEnv(['home', 'user'], env)}/.ssh` : '/' + sshDir.join('/');
 
   if (opts.l) {
+    if (opts.E !== undefined && !/^sha256$/i.test(String(opts.E))) {
+      return { lines: [{ text: 'Ici, ssh-keygen calcule les empreintes en SHA256, le format que ssh affiche.', type: 'info' }], newState: state };
+    }
     // A private key is read through its .pub, as OpenSSH finds the public half.
     const typed = fileArg ?? `${sshDirShown}/id_ed25519`;
     const path = fileArg !== undefined ? resolvePath(state, fileArg) : [...sshDir, 'id_ed25519'];
@@ -1922,9 +1926,9 @@ function cmdSshKeygen(state: TerminalState, args: string[], env: TerminalEnv): C
       node = getNode(state.root, [...path.slice(0, -1), `${path[path.length - 1]}.pub`]);
     }
     if (!node) return { lines: [{ text: `ssh-keygen: ${typed}: No such file or directory`, type: 'error' }], newState: state, status: 255 };
-    const line = node.type === 'file' ? fingerprintLine(node.content) : null;
-    return line
-      ? { lines: [{ text: line, type: 'output' }], newState: state }
+    const found = node.type === 'file' ? fingerprintLines(node.content) : null;
+    return found
+      ? { lines: found.map((text) => ({ text, type: 'output' as const })), newState: state }
       : { lines: [{ text: `${typed} is not a public key file.`, type: 'error' }], newState: state, status: 255 };
   }
   const otherMode = ['y', 'p', 'c', 'e', 'i', 'R', 'F', 'H', 'D', 'k', 'Q', 's', 'Y', 'A'].find((m) => opts[m] !== undefined);
@@ -2596,6 +2600,23 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
       return { lines: result.lines, newState: state, status: result.status };
     }
 
+    case 'set-netfirewallrule':
+    case 'enable-netfirewallrule':
+    case 'disable-netfirewallrule':
+    case 'remove-netfirewallrule': {
+      if (env !== 'windows') return runSimple(state, text, env);
+      const { lines, state: after } = pipedFirewallRule(state, cmd, args, input);
+      return same(lines, after);
+    }
+
+    case 'ssh-keygen': {
+      // `ssh-keyscan … | ssh-keygen -lf -`: the keys come through the pipe.
+      const parsed = keygenOptions(args);
+      if ('missing' in parsed || !parsed.opts.l || parsed.opts.f !== '-') return runSimple(state, text, env);
+      const found = fingerprintLines(stdin);
+      return found ? same(outLines(found)) : { ...same([{ text: '(stdin) is not a public key file.', type: 'error' }]), status: 255 };
+    }
+
     case 'diff':
       if (env === 'windows') return runSimple(state, text, env);
       return runDiffTool(state, args, stdin, env);
@@ -2820,7 +2841,7 @@ function runPipeline(state: TerminalState, stages: Stage[], env: TerminalEnv): P
 
   // Each command of a real pipeline runs in a subshell: only what it changes outside
   // the shell stays, files on disk and processes of the machine (`… | Stop-Process`).
-  const newState = stages.length > 1 ? { ...state, root: s.root, git: s.git, ...(s.processes ? { processes: s.processes } : {}), ...(s.sudoAuthenticated ? { sudoAuthenticated: true } : {}) } : s;
+  const newState = stages.length > 1 ? { ...state, root: s.root, git: s.git, ...(s.processes ? { processes: s.processes } : {}), ...(s.firewallRules ? { firewallRules: s.firewallRules } : {}), ...(s.sudoAuthenticated ? { sudoAuthenticated: true } : {}) } : s;
   return { lines: screen, newState, status, clear, openEnded: screenOpen };
 }
 
@@ -3248,6 +3269,28 @@ const CMD_HELP: Record<string, CmdHelp> = {
     description: 'Liste les ports ouverts et les connexions en cours.',
     examples: {
       linux: ['ss -tln', 'sudo ss -tlnp'],
+    },
+  },
+  ip: {
+    synopsis: 'ip [-br] a  |  ip route',
+    description: 'Montre les adresses de la machine et le chemin vers l\'extérieur.',
+    examples: {
+      linux: ['ip -br a', 'ip route'],
+    },
+  },
+  ufw: {
+    synopsis: 'ufw status | allow 8080',
+    description: 'Le pare-feu d\'Ubuntu : choisit les ports visibles de l\'extérieur.',
+    examples: {
+      linux: ['sudo ufw status', 'sudo ufw allow 8080/tcp'],
+    },
+  },
+  'ssh-keyscan': {
+    synopsis: 'ssh-keyscan [-t type] serveur',
+    description: 'Copie la clé publique qu\'un serveur SSH présente.',
+    examples: {
+      linux: ['ssh-keyscan -t ed25519 serveur.example.com'],
+      macos: ['ssh-keyscan -t ed25519 serveur.example.com'],
     },
   },
   lsof: {
@@ -3858,6 +3901,12 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
   const special = env === 'windows' ? unixOnWindows(parts[0], newState) : unixBuiltin(cmd, args, newState, env);
   if (special) return special;
 
+  // The macOS firewall has no short name: it is started by its path.
+  if (env === 'macos' && parts[0] === SOCKET_FILTER) {
+    const { state: after, ...result } = runMacFirewall(newState, args, runningAsRoot);
+    return { ...result, newState: after };
+  }
+
   const script = scriptCall(parts, env);
   if (script) return runScript(newState, script, env);
 
@@ -4013,6 +4062,27 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
       }
       return { ...(cmd === 'ss' ? runSs : runJournalctl)(newState, args, runningAsRoot), newState };
 
+    case 'ip':
+    case 'ufw': {
+      if (env !== 'linux') {
+        const missing = commandNotFound(parts[0], newState);
+        const instead = cmd === 'ip' ? 'ifconfig' : `${SOCKET_FILTER} --getglobalstate`;
+        return { ...missing, lines: [...missing.lines, { text: `${cmd} n'existe que sous Linux. L'équivalent sur macOS : ${instead}`, type: 'info' }] };
+      }
+      if (cmd === 'ip') return { ...runIp(newState, args), newState };
+      const { state: after, ...result } = runUfw(newState, args, runningAsRoot);
+      return { ...result, newState: after };
+    }
+
+    case 'ifconfig':
+    case 'route':
+      if (env === 'windows' && cmd === 'route') return { lines: [{ text: 'route print n\'est pas simulé ici. La passerelle est aussi dans : ipconfig', type: 'info' }], newState, status: 0 };
+      if (env === 'macos') return { ...(cmd === 'route' ? runRoute : runIfconfig)(newState, args), newState };
+      return { ...commandNotFound(parts[0], newState), lines: [...commandNotFound(parts[0], newState).lines, { text: `${cmd} n'est plus installé d'office sous Linux. L'équivalent : ${cmd === 'route' ? 'ip route' : 'ip a'}`, type: 'info' }] };
+
+    case 'ipconfig':
+      return env === 'linux' ? commandNotFound(parts[0], newState) : { ...runIpconfig(newState, args, env), newState };
+
     case 'log':
       if (env !== 'macos') return commandNotFound(parts[0], newState);
       return { lines: [{ text: "Le journal de macOS (log show) n'est pas simulé ici : il compte des millions de lignes. Pour apprendre à lire un journal, passez le terminal sous Linux.", type: 'info' }], newState, status: 0 };
@@ -4111,6 +4181,7 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
     }
 
     case 'hostname':
+      if (args[0] === '-I' && env === 'linux') return { lines: [{ text: `${ownAddresses(newState).join(' ')} `, type: 'output' }], newState };
       return { lines: [{ text: newState.hostname, type: 'output' }], newState };
 
     case 'date': {
@@ -4274,6 +4345,7 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
     case 'resolve-dnsname':
     case 'ssh':
     case 'ssh-copy-id':
+    case 'ssh-keyscan':
     case 'scp':
       return handleNetwork(cmd, args, newState, env, networkIO(env));
 

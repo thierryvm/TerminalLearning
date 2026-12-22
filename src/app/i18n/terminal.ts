@@ -22,6 +22,111 @@ const NOT_SIMULATED = 'is not simulated in this practice terminal.';
 
 /** Messages of the shell itself and of the commands it simulates. */
 const ENGINE: Entry[] = [
+  // Module « Sécurité réseau »
+  [
+    '{0} n\'est pas simulé ici. Essayez : ipconfig',
+    '{0} is not simulated here. Try: ipconfig',
+  ],
+  [
+    'route print n\'est pas simulé ici. La passerelle est aussi dans : ipconfig',
+    'route print is not simulated here. The gateway is also in: ipconfig',
+  ],
+  [
+    'Ici, ssh-keygen calcule les empreintes en SHA256, le format que ssh affiche.',
+    'Here, ssh-keygen computes fingerprints in SHA256, the format that ssh shows.',
+  ],
+  [
+    'ip {0} n\'est pas simulé ici. Essayez : ip -br a',
+    'ip {0} is not simulated here. Try: ip -br a',
+  ],
+  [
+    'ip {0} n\'est pas simulé ici. Essayez : ip a ou ip route',
+    'ip {0} is not simulated here. Try: ip a or ip route',
+  ],
+  [
+    'Ici, ip a lit les adresses, sans filtre ni changement. Essayez : ip a',
+    'Here, ip a reads the addresses, with no filter and no change. Try: ip a',
+  ],
+  [
+    'Ici, ip route lit le chemin vers l\'extérieur, sans rien changer. Essayez : ip route',
+    'Here, ip route reads the way out, without changing anything. Try: ip route',
+  ],
+  [
+    'Ici, ifconfig lit les adresses, sans rien changer. Essayez : ifconfig',
+    'Here, ifconfig reads the addresses, without changing anything. Try: ifconfig',
+  ],
+  [
+    'Ici, route ne connaît que la route par défaut : route -n get default',
+    'Here, route only knows the default route: route -n get default',
+  ],
+  [
+    'Sur macOS, ipconfig lit une carte à la fois : ipconfig getifaddr en0. Pour toutes les voir : ifconfig',
+    'On macOS, ipconfig reads one card at a time: ipconfig getifaddr en0. To see them all: ifconfig',
+  ],
+  [
+    'ipconfig {0} n\'est pas simulé ici. Essayez ipconfig seul.',
+    'ipconfig {0} is not simulated here. Try ipconfig alone.',
+  ],
+  [
+    '{0} n\'est plus installé d\'office sous Linux. L\'équivalent : {1}',
+    '{0} is no longer installed by default on Linux. The equivalent: {1}',
+  ],
+  [
+    'ssh-keyscan {0} n\'est pas simulé ici. Essayez : ssh-keyscan -t ed25519 serveur',
+    'ssh-keyscan {0} is not simulated here. Try: ssh-keyscan -t ed25519 server',
+  ],
+  [
+    'Ici, le terminal répond « no » : comparez d\'abord l\'empreinte avec celle que l\'administrateur vous a donnée.',
+    'Here, the terminal answers "no": first compare the fingerprint with the one the administrator gave you.',
+  ],
+  [
+    'dig -x (d\'une adresse vers un nom) n\'est pas simulé ici.',
+    'dig -x (from an address to a name) is not simulated here.',
+  ],
+  [
+    'Ici, socketfilterfw connaît --getglobalstate, --setglobalstate on, --getstealthmode et --setstealthmode on.',
+    'Here, socketfilterfw knows --getglobalstate, --setglobalstate on, --getstealthmode and --setstealthmode on.',
+  ],
+  [
+    'Ici, ufw show ne connaît que : ufw show added',
+    'Here, ufw show only knows: ufw show added',
+  ],
+  [
+    'Les règles pour ce qui sort ne sont pas simulées ici.',
+    'Outgoing rules are not simulated here.',
+  ],
+  [
+    'ufw {0} n\'est pas simulé ici. Essayez : status, allow, deny, delete, default, enable, disable.',
+    'ufw {0} is not simulated here. Try: status, allow, deny, delete, default, enable, disable.',
+  ],
+  [
+    'Le paramètre -{0} n\'est pas simulé ici.',
+    'The parameter -{0} is not simulated here.',
+  ],
+  [
+    'Indiquez la règle par son nom : {0} -DisplayName "…"',
+    'Name the rule: {0} -DisplayName "…"',
+  ],
+  [
+    'Aucune règle à montrer : ce terminal ne liste que les règles ajoutées, pas les centaines que Windows installe.',
+    'No rule to show: this terminal only lists the rules that were added, not the hundreds Windows installs.',
+  ],
+  [
+    'Montre les adresses de la machine et le chemin vers l\'extérieur.',
+    'Shows the addresses of the machine and the way out.',
+  ],
+  [
+    'Le pare-feu d\'Ubuntu : choisit les ports visibles de l\'extérieur.',
+    'The firewall of Ubuntu: picks the ports seen from outside.',
+  ],
+  [
+    'Copie la clé publique qu\'un serveur SSH présente.',
+    'Copies the public key an SSH server shows.',
+  ],
+  [
+    'ssh-keyscan [-t type] serveur',
+    'ssh-keyscan [-t type] server',
+  ],
   [
     "query session n'est pas simulé ici. Essayez query user.",
     'query session is not simulated here. Try query user.',
@@ -1078,6 +1183,231 @@ const EXERCISE: Entry[] = [
  * its English name comes from APP_COPY.en.lesson.reset ("Reset").
  */
 const STEP_FEEDBACK: Entry[] = [
+  // Module « Sécurité réseau »
+  [
+    'Pour le système, une majuscule change le nom. Le fichier attendu s\'appelle `{0}`, tout en minuscules.',
+    'For the system, a capital letter changes the name. The expected file is called `{0}`, all in lower case.',
+  ],
+  [
+    'Votre règle bloque aussi SSH ou le site. Retirez-la avec `Remove-NetFirewallRule`, puis bloquez un seul port.',
+    'Your rule also blocks SSH or the website. Remove it with `Remove-NetFirewallRule`, then block a single port.',
+  ],
+  [
+    'C\'est l\'adresse du poste de Claire. Elle cherche celle de **ce** serveur.',
+    'That is the address of Claire\'s computer. She is looking for the one of **this** server.',
+  ],
+  [
+    'La clé est à l\'écran, pas encore dans `cles.txt`. Envoyez-la dans le fichier avec une redirection.',
+    'The key is on the screen, not yet in `cles.txt`. Send it into the file with a redirection.',
+  ],
+  [
+    'Ce serveur ne montre qu\'un type de clé : celui de la théorie.',
+    'This server shows only one type of key: the one in the theory.',
+  ],
+  [
+    'Vous êtes sur le serveur du Fournil des Dunes. Il est branché au réseau de la boutique et à un VPN.',
+    'You are on the server of the Fournil bakery. It is plugged into the network of the shop and into a VPN.',
+  ],
+  [
+    'Vous êtes sur le serveur du Fournil des Dunes. Seuls le site (443) et SSH (22) doivent se voir de l\'extérieur.',
+    'You are on the server of the bakery. Only the website (443) and SSH (22) should be seen from outside.',
+  ],
+  [
+    'Un client du Fournil des Dunes vous transmet un message étrange : il est dans courriel.txt.',
+    'A customer of the bakery forwards you a strange message: it is in courriel.txt.',
+  ],
+  [
+    'L\'administratrice du Fournil vous a dicté les empreintes de ses deux serveurs : elles sont dans fiche.txt.',
+    'The administrator of the bakery dictated the fingerprints of her two servers to you: they are in fiche.txt.',
+  ],
+  [
+    'Vous êtes connecté en SSH au serveur du Fournil : site sur 443, SSH sur 22, et une base de données sur 5432.',
+    'You are connected over SSH to the server of the bakery: website on 443, SSH on 22, and a database on 5432.',
+  ],
+  [
+    'Ce MacBook du Fournil part demain en salon professionnel, sur un Wi-Fi public.',
+    'This MacBook of the bakery leaves tomorrow for a trade show, on a public Wi-Fi.',
+  ],
+  [
+    'Sur ce PC du Fournil, un installateur a ouvert la base de données (port 5432) à tout le réseau.',
+    'On this computer of the bakery, an installer opened the database (port 5432) to the whole network.',
+  ],
+  [
+    'Vous êtes sur le serveur de la Librairie du Port. La fiche des empreintes et deux courriels suspects sont dans votre dossier.',
+    'You are on the server of the bookshop. The sheet of fingerprints and two suspicious emails are in your folder.',
+  ],
+  [
+    'Un constat déjà écrit n\'est plus dans le fichier : `>` remplace tout. Réécrivez ce qui manque, puis ajoutez la suite avec `>>`.',
+    'A finding you already wrote is no longer in the file: `>` replaces everything. Write what is missing again, then add the rest with `>>`.',
+  ],
+  [
+    'Le fichier contient tout le résultat d\'une commande. Un constat tient en une ligne : recommencez avec la réponse seulement.',
+    'The file holds the whole output of a command. A finding fits on one line: start again with the answer only.',
+  ],
+  [
+    'Ce fichier n\'est pas dans votre dossier personnel. Revenez-y, puis écrivez `{0}` là.',
+    'This file is not in your home folder. Go back there, then write `{0}` there.',
+  ],
+  [
+    '`127.0.0.1` désigne toujours la machine sur laquelle on se trouve. Chez Claire, ce serait son propre poste.',
+    '`127.0.0.1` always means the machine you are on. For Claire, that would be her own computer.',
+  ],
+  [
+    'Cette adresse est celle du VPN : Claire n\'y est pas branchée. Comparez les trois premiers nombres avec les siens, et ne gardez que la bonne adresse.',
+    'This is the address of the VPN: Claire is not on it. Compare the first three numbers with hers, and keep only the right address.',
+  ],
+  [
+    'Cette adresse est celle de la passerelle, pas celle de ce serveur.',
+    'This is the address of the gateway, not of this server.',
+  ],
+  [
+    'Des noms à la place des numéros : ajoutez l\'option qui garde les chiffres.',
+    'Names instead of numbers: add the option that keeps the digits.',
+  ],
+  [
+    'Il manque des ports. Demandez ceux qui **attendent**, pas les connexions en cours.',
+    'Some ports are missing. Ask for those that **wait**, not for the current connections.',
+  ],
+  [
+    'Vous ne voyez que vos propres programmes. Recommencez avec les droits d\'administrateur.',
+    'You only see your own programs. Try again with administrator rights.',
+  ],
+  [
+    'La base de données écoute sur `127.0.0.1` : seule la machine peut l\'atteindre. Cherchez un port visible de partout, et ne gardez que lui.',
+    'The database listens on `127.0.0.1`: only the machine can reach it. Look for a port seen from everywhere, and keep only that one.',
+  ],
+  [
+    'Ce port est ouvert exprès : c\'est le site, ou la porte des administrateurs. Ne gardez que l\'intrus.',
+    'This port is open on purpose: it is the website, or the administrators\' door. Keep only the odd one out.',
+  ],
+  [
+    'C\'est bien lui. Écrivez le nom du programme en entier, comme le système l\'affiche.',
+    'That is the one. Write the full name of the program, as the system shows it.',
+  ],
+  [
+    'Le nom manque : ce programme appartient à un autre compte. Il faut les droits d\'administrateur.',
+    'The name is missing: this program belongs to another account. You need administrator rights.',
+  ],
+  [
+    'C\'est le domaine de la théorie. Interrogez celui de l\'expéditeur.',
+    'This is the domain of the theory. Question the one of the sender.',
+  ],
+  [
+    'Vous avez bien interrogé le domaine, mais pas le bon type de fiche. Relisez les trois types de la théorie.',
+    'You questioned the right domain, but not the right type of record. Read the three types of the theory again.',
+  ],
+  [
+    'Vérifiez le nom du domaine, lettre par lettre.',
+    'Check the name of the domain, letter by letter.',
+  ],
+  [
+    'C\'est une copie du message. Un verdict tient en une ligne : gardez seulement l\'adresse.',
+    'This is a copy of the message. A verdict fits on one line: keep only the address.',
+  ],
+  [
+    'Cette adresse est justement celle qui a le droit d\'écrire. Cherchez d\'où vient **ce** message, et ne gardez que cette adresse.',
+    'This address is precisely the one allowed to write. Look for where **this** message comes from, and keep only that address.',
+  ],
+  [
+    'Vous avez écrit le vrai domaine. Regardez de près le dernier caractère avant le point, dans le lien.',
+    'You wrote the real domain. Look closely at the last character before the dot, in the link.',
+  ],
+  [
+    'Il n\'y a qu\'une clé dans `cles.txt`. Ajoutez celle de l\'autre serveur, sans effacer la première.',
+    'There is only one key in `cles.txt`. Add the one of the other server, without erasing the first.',
+  ],
+  [
+    'Ne vous connectez pas encore : c\'est justement ce qu\'il faut vérifier avant.',
+    'Do not log in yet: this is precisely what must be checked first.',
+  ],
+  [
+    'Le fichier `cles.txt` n\'a plus les deux clés. Récupérez-les à nouveau.',
+    'The file `cles.txt` no longer has both keys. Fetch them again.',
+  ],
+  [
+    'Un seul des deux ment : ne gardez que celui-là.',
+    'Only one of the two is lying: keep only that one.',
+  ],
+  [
+    'Celui-ci est honnête : son empreinte est la même que sur la fiche. Regardez l\'autre.',
+    'This one is honest: its fingerprint is the same as on the sheet. Look at the other one.',
+  ],
+  [
+    'C\'est le bon. Écrivez son nom complet, comme sur la fiche.',
+    'That is the one. Write its full name, as on the sheet.',
+  ],
+  [
+    'Il faut les droits d\'administrateur, même pour lire : `sudo` devant la commande, à chaque fois.',
+    'You need administrator rights, even to read: `sudo` in front of the command, every time.',
+  ],
+  [
+    'Lire est permis à tous. Pour changer un réglage, il faut les droits d\'administrateur.',
+    'Anyone may read. To change a setting, you need administrator rights.',
+  ],
+  [
+    'Le pare-feu est allumé, mais il manque la règle de SSH ou celle du site. Sur un vrai serveur, vous seriez peut-être déjà dehors. Ajoutez vite ce qui manque.',
+    'The firewall is on, but the rule of SSH or of the website is missing. On a real server, you might already be locked out. Add what is missing, quickly.',
+  ],
+  [
+    'Les règles se préparent. Il en faut une pour SSH (22) **et** une pour le site en HTTPS (443).',
+    'The rules are getting ready. You need one for SSH (22) **and** one for the website over HTTPS (443).',
+  ],
+  [
+    'La règle créée ne bloque pas ce port. Vérifiez le port, le protocole, le sens `Inbound` et l\'action `Block`.',
+    'The rule you created does not block this port. Check the port, the protocol, the `Inbound` direction and the `Block` action.',
+  ],
+  [
+    'Le pare-feu est de nouveau éteint : rallumez-le.',
+    'The firewall is off again: turn it back on.',
+  ],
+  [
+    'Il manque à nouveau la règle de SSH ou celle du site.',
+    'The rule of SSH or of the website is missing again.',
+  ],
+  [
+    'Le pare-feu est allumé, mais une règle ou le réglage par défaut laisse encore passer la base de données. Relisez les règles, puis retirez celle de trop.',
+    'The firewall is on, but a rule or the default setting still lets the database through. Read the rules again, then remove the one too many.',
+  ],
+  [
+    'La protection n\'est plus complète. Refaites l\'étape précédente, puis relisez.',
+    'The protection is no longer complete. Do the previous step again, then read once more.',
+  ],
+  [
+    'Ce service écoute sur `127.0.0.1` : il est à l\'abri. Cherchez celui que tout le monde peut atteindre, et ne gardez que lui.',
+    'This service listens on `127.0.0.1`: it is safe. Look for the one everybody can reach, and keep only that one.',
+  ],
+  [
+    'Ce port est ouvert exprès. Ne gardez que l\'intrus.',
+    'This port is open on purpose. Keep only the odd one out.',
+  ],
+  [
+    'L\'empreinte de la caisse est la bonne. Ne gardez que le serveur qui ne correspond pas.',
+    'The fingerprint of the checkout server is the right one. Keep only the server that does not match.',
+  ],
+  [
+    'Cette adresse a le droit d\'écrire : elle est dans la liste du domaine. Ne gardez que l\'autre.',
+    'This address may write: it is in the list of the domain. Keep only the other one.',
+  ],
+  [
+    'Un des deux réglages est fait. Il manque l\'autre.',
+    'One of the two settings is done. The other is missing.',
+  ],
+  [
+    'Le port n\'est pas encore bloqué. Il faut une règle active, en entrée, en TCP, sur ce port, avec l\'action `Block`.',
+    'The port is not blocked yet. You need an active rule, inbound, over TCP, on this port, with the `Block` action.',
+  ],
+  [
+    'Le pare-feu est allumé, mais SSH ou le site est coupé. Ajoutez vite la règle qui manque.',
+    'The firewall is on, but SSH or the website is cut off. Add the missing rule, quickly.',
+  ],
+  [
+    'Une règle ou le réglage par défaut laisse encore passer ce port. Relisez les règles.',
+    'A rule or the default setting still lets this port through. Read the rules again.',
+  ],
+  [
+    'Les règles se préparent, mais le pare-feu est encore éteint.',
+    'The rules are getting ready, but the firewall is still off.',
+  ],
   [
     'Ce compte n\'est pas le bon : l\'étape parle de `deploy`.',
     'This is not the right account: the step is about `deploy`.',

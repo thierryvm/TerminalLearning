@@ -1429,6 +1429,62 @@ const baseCatalogue: BaseCategory[] = [
           'Croire que rien n’écoute quand rien ne s’affiche : sans sudo, lsof ne montre que tes programmes.',
         ],
       },
+      {
+        id: 'ip',
+        name: 'ip / ifconfig / ipconfig',
+        category: 'reseau',
+        level: 5,
+        recommendedFor: ['linux', 'macos', 'windows'],
+        variants: [
+          { environment: 'linux', command: 'ip -br a' },
+          { environment: 'macos', command: 'ifconfig' },
+          { environment: 'windows', command: 'ipconfig', shell: 'PowerShell' },
+        ],
+        compatibility: ['linux', 'macos', 'windows'],
+        syntax: 'ip [-br] a  |  ip route',
+        summary: 'Lire les adresses de la machine et sa passerelle',
+        commonErrors: [
+          'Donner 127.0.0.1 à un collègue : cette adresse désigne toujours la machine sur laquelle on se trouve.',
+          'Oublier le VPN : une machine branchée à deux réseaux a deux adresses.',
+        ],
+      },
+      {
+        id: 'ssh_keyscan',
+        name: 'ssh-keyscan',
+        category: 'reseau',
+        level: 5,
+        recommendedFor: ['linux', 'macos', 'windows'],
+        variants: [
+          { environment: 'linux', command: 'ssh-keyscan -t ed25519 serveur.example.com' },
+          { environment: 'macos', command: 'ssh-keyscan -t ed25519 serveur.example.com' },
+          { environment: 'windows', command: 'ssh-keyscan -t ed25519 serveur.example.com', shell: 'PowerShell' },
+        ],
+        compatibility: ['linux', 'macos', 'windows'],
+        syntax: 'ssh-keyscan [-t type] serveur',
+        summary: 'Copier la clé publique que montre un serveur SSH',
+        commonErrors: [
+          'Faire confiance à la clé sans la comparer : ssh-keyscan rapporte ce que le serveur prétend être. Compare l’empreinte avec celle reçue par un autre chemin.',
+        ],
+      },
+      {
+        id: 'ufw',
+        name: 'ufw / New-NetFirewallRule',
+        category: 'reseau',
+        level: 5,
+        recommendedFor: ['linux', 'windows'],
+        variants: [
+          { environment: 'linux', command: 'sudo ufw allow 8080/tcp' },
+          { environment: 'windows', command: 'New-NetFirewallRule -DisplayName "Bloquer 8080" -Direction Inbound -Protocol TCP -LocalPort 8080 -Action Block', shell: 'PowerShell' },
+        ],
+        compatibility: ['linux', 'windows'],
+        syntax: 'ufw status | allow port | delete allow port | enable',
+        summary: 'Régler le pare-feu : quels ports l’extérieur peut atteindre',
+        commonErrors: [
+          'Allumer le pare-feu d’un serveur distant sans avoir autorisé SSH : tu te retrouves dehors.',
+          'Ouvrir un port « pour tester », puis l’oublier.',
+          'macOS n’a pas ufw : son pare-feu se règle dans Réglages Système > Réseau > Coupe-feu.',
+        ],
+      },
     ],
   },
 
@@ -1603,6 +1659,17 @@ const GIT = 'https://git-scm.com/docs/';
 const OFFICIAL_DOCS: Record<string, OfficialDoc[]> = {
   lsof: [
     { label: 'man7.org — lsof (Linux)', url: `${M8}lsof.8.html` },
+  ],
+  ip: [
+    { label: 'man7.org — ip (Linux)', url: `${M8}ip.8.html` },
+    { label: 'Microsoft Learn — ipconfig (Windows)', url: 'https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ipconfig' },
+  ],
+  ssh_keyscan: [
+    { label: 'OpenBSD — ssh-keyscan', url: `${OBSD}ssh-keyscan.1` },
+  ],
+  ufw: [
+    { label: 'Debian — ufw (Linux)', url: `${DEB}ufw` },
+    { label: 'Microsoft Learn — New-NetFirewallRule (Windows)', url: `${PS}netsecurity/new-netfirewallrule` },
   ],
   ss: [
     { label: 'man7.org — ss (Linux)', url: `${M8}ss.8.html` },

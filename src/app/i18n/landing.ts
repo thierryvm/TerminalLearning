@@ -353,7 +353,7 @@ export const LANDING_CONTENT_EN = {
     {
       group: 'Learn',
       items: [
-        '13 progressive modules, from navigation to cybersecurity',
+        '14 progressive modules, from navigation to cybersecurity',
         'A terminal to practise in: pipes, redirections, scripts, Git',
         'Sort, count, cut and compare text, with real questions',
         (commands: number) => `A reference of ${commands}+ commands, every example ready to try`,
@@ -385,7 +385,7 @@ export const LANDING_CONTENT_EN = {
       items: [
         'Offensive security module complete: 8 lessons, from mandate to report',
         'Logs and detection module: 5 lessons, including a complete investigation',
-        'Next: understanding the network, in attack and in defence',
+        'Network security module: 6 lessons, including a complete audit',
         'Hint-free tests, then a certificate',
       ],
     },
@@ -450,6 +450,7 @@ export const LANDING_CONTENT_EN = {
     'github-collaboration': { title: 'GitHub & Collaboration', description: 'Sync with remote repositories, open pull requests and collaborate like a team at work' },
     'securite-offensive': { title: 'Offensive security', description: 'Attack to defend better: search, prove, fix, harden, write the report, on made-up machines' },
     journaux: { title: 'Logs and detection', description: 'The defender\'s side: read a log, spot an intrusion, follow the attacker and lead the investigation, on made-up machines' },
+    'securite-reseau': { title: 'Network security', description: 'What a machine shows to the network: addresses, open ports, deceptive domains, server fingerprints and firewall, on made-up machines' },
     'ia-dev': { title: 'AI as a dev tool', description: 'Use AI to amplify your skills — from prompt to deployment' },
   } as Record<string, Text>,
   envLevels: {
@@ -487,6 +488,7 @@ export const LANDING_CONTENT_EN = {
         'Understand connections and SSH keys.',
         'See a machine through the eyes of an attacker, then close what they would have found.',
         'The heart of the job: read the logs, spot the intrusion, piece the facts together and seal the evidence.',
+        'Know what your machine shows to the network, check who you are talking to and close the rest.',
       ],
       mission: 'Who logged in last night?',
     },

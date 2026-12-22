@@ -94,6 +94,16 @@ export function file(content: string, permissions: string): FSNode {
   return { type: 'file', content, permissions, owner: 'user', group: 'user', size: content.length };
 }
 
+/** Files the learner owns, in their home folder or in `folder` under it. */
+export function withOwnFiles(state: TerminalState, env: TerminalEnv, files: Record<string, string>, folder?: string): TerminalState {
+  const group = env === 'macos' ? 'staff' : 'user';
+  const own = (node: FSNode): FSNode => ({ ...node, group });
+  const dir = ['home', 'user', ...(folder ? [folder] : [])];
+  let root = folder ? withNode(state.root, dir, own({ type: 'directory', permissions: 'drwxr-xr-x', owner: 'user', group, children: {} })) : state.root;
+  for (const [name, content] of Object.entries(files)) root = withNode(root, [...dir, name], own(file(content, '-rw-r--r--')));
+  return { ...state, root };
+}
+
 /**
  * A commit on `branch` (created from the current branch if needed) that
  * changes `files` (content as git sees it, final newline included). When the

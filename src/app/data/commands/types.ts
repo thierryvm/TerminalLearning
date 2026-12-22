@@ -139,6 +139,12 @@ export interface TerminalState {
   executionPolicy?: string;
   /** Windows firewall profiles that differ from the default (`commands/firewall.ts`). */
   firewall?: Record<string, FirewallProfile>;
+  /** Rules of the Windows firewall a lesson or the learner added (`commands/firewallRules.ts`). */
+  firewallRules?: import('./firewallRules').FirewallRule[];
+  /** `ufw` on Linux (absent = installed, switched off, no rule). */
+  ufw?: import('./ufw').UfwState;
+  /** The application firewall of macOS (absent = off). */
+  macFirewall?: import('./macFirewall').MacFirewall;
   /** Logins, open ports and logs of the machine (absent = the default ones of `commands/activity.ts`). */
   activity?: import('./activity').MachineActivity;
   /** `git config` values the learner set (`user.name`, `core.editor`…), on top of the simulator's defaults. */

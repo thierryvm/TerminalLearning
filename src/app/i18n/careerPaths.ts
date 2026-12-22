@@ -147,6 +147,7 @@ export const CAREER_PATHS_EN: Record<string, CareerPathText> = {
       'Test a connection and work remotely over SSH.',
       'Close what is not needed, without cutting off your own access to the server.',
       'Find the service that stopped last night, and who logged in.',
+      'Check which ports your servers expose, and set the firewall without locking yourself out.',
     ],
     upcoming: ['Bash scripts', 'Linux system: apt, systemctl'],
     mission: {
@@ -188,8 +189,9 @@ export const CAREER_PATHS_EN: Record<string, CareerPathText> = {
       'Understand connections and SSH keys.',
       'See a machine through the eyes of an attacker, then close what they would have found.',
       'The heart of the job: read the logs, spot the intrusion, piece the facts together and seal the evidence.',
+      'Know what your machine shows to the network, check who you are talking to and close the rest.',
     ],
-    upcoming: ['Understanding networks for security', 'Workstation hygiene and security', 'Bash scripts'],
+    upcoming: ['Workstation hygiene and security', 'Bash scripts'],
     mission: {
       title: 'Who logged in last night?',
       pitch: 'Spot suspicious login attempts in a fictional log.',
@@ -212,9 +214,9 @@ export const CAREER_PATHS_EN: Record<string, CareerPathText> = {
       'Find a password forgotten in the history of a repository.',
       'A complete test, from mandate to report: reconnaissance, forgotten passwords, privilege escalation, web site, hardening. Every flaw found is fixed too.',
       'See the attack from the other side: the traces you leave, and how a defender finds you.',
+      'Read a machine from the network, unmask a fake sender or a fake server, then close the doors.',
     ],
     upcoming: [
-      'One module to come: understanding the network, in attack and in defence',
       'Reconnaissance exam: 8 flags to capture, then 3 flaws to fix',
       'Privilege escalation and report exam, then the certificate',
     ],

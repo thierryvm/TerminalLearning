@@ -27,6 +27,7 @@ import { processRunning } from './commands/processes';
 import { tar, zip } from './modules/archives';
 import { espaceDisque } from './modules/espaceDisque';
 import { journaux } from './modules/journaux';
+import { securiteReseau } from './modules/securiteReseau';
 import { missionLecture } from './modules/missionLecture';
 import { iaPratiquer } from './modules/iaPratiquer';
 import { iaVerifier } from './modules/iaVerifier';
@@ -4672,6 +4673,7 @@ export const curriculum: Module[] = [
   },
   securiteOffensive,
   journaux,
+  securiteReseau,
 ];
 
 export function getModuleById(id: string): Module | undefined {

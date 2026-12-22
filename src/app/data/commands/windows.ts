@@ -2,6 +2,7 @@ import { nodeAt } from './gitTree';
 import { aclEntries, runIcacls } from './icacls';
 import { runGetPsDrive } from './diskUsage';
 import { runFirewallProfile } from './firewall';
+import { runFirewallRule } from './firewallRules';
 import { runFormatHex } from './hexdump';
 import { runGetWinEvent } from './journal';
 import { runQueryUser } from './logins';
@@ -632,6 +633,21 @@ export function handleWindows(
       return psResult(lines, after);
     }
 
+    case 'get-netipaddress':
+    case 'get-netipconfiguration':
+      return env === 'windows' ? psResult([{ text: `${cmd === 'get-netipaddress' ? 'Get-NetIPAddress' : 'Get-NetIPConfiguration'} n'est pas simulé ici. Essayez : ipconfig`, type: 'info' }], newState) : null;
+
+    case 'get-netfirewallrule':
+    case 'new-netfirewallrule':
+    case 'set-netfirewallrule':
+    case 'enable-netfirewallrule':
+    case 'disable-netfirewallrule':
+    case 'remove-netfirewallrule': {
+      if (env !== 'windows') return null;
+      const { lines, state: after } = runFirewallRule(newState, cmd, args);
+      return psResult(lines, after);
+    }
+
     // ── Ports, sessions, logs, bytes → sockets.ts, logins.ts, journal.ts, hexdump.ts
     case 'get-nettcpconnection':
       return env === 'windows' ? psResult(runNetTcp(newState, args).lines, newState) : null;
@@ -752,6 +768,7 @@ export const WINDOWS_COMMANDS = new Set([
   'clear-host', 'cls',
   'md',
   'get-acl', 'icacls', 'takeown', 'get-filehash', 'get-netfirewallprofile', 'set-netfirewallprofile',
+  'get-netipaddress', 'get-netipconfiguration', 'get-netfirewallrule', 'new-netfirewallrule', 'set-netfirewallrule', 'enable-netfirewallrule', 'disable-netfirewallrule', 'remove-netfirewallrule',
   'get-psdrive', 'gdr', 'compress-archive', 'expand-archive',
   'get-nettcpconnection', 'get-winevent', 'format-hex', 'fhx', 'netstat', 'quser', 'query',
   'get-job', 'receive-job', 'stop-job', 'start-job',

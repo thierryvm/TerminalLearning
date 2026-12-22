@@ -482,6 +482,15 @@ export const REFERENTIALS: readonly CareerReferential[] = [
         practice: 'Un testeur qui sait réparer ce qu’il trouve vaut deux testeurs : le client attend le correctif, pas seulement le constat.',
       },
       {
+        id: 'auditer-le-reseau',
+        level: 'autonome',
+        statement: 'Mener un petit audit réseau : port exposé, serveur qui ne montre pas la bonne empreinte, expéditeur non autorisé, puis fermer ce qui peut l’être.',
+        lessons: ['securite-reseau/adresses-reseau', 'securite-reseau/ports-exposes', 'securite-reseau/dns-domaines-trompeurs', 'securite-reseau/empreinte-serveur', 'securite-reseau/pare-feu', 'securite-reseau/mission-reseau'],
+        commands: ['ip', 'ss', 'dns', 'ssh_keyscan', 'ufw'],
+        objectives: [{ framework: 'lpi-102', id: '110.1' }],
+        practice: 'C’est la première matinée d’une vraie mission : regarder ce que la machine montre avant de chercher plus loin.',
+      },
+      {
         id: 'suivre-les-traces',
         level: 'autonome',
         statement: 'Retrouver dans les journaux les traces d’une attaque : connexions, force brute, pages visitées, et sceller les preuves.',

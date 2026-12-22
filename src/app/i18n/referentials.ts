@@ -84,7 +84,10 @@ export const REFERENTIALS_EN: Record<string, CompetencyText> = {
   'surveiller-les-ports': {
     statement: 'List the open ports of a machine and the program behind each one.',
     practice: 'An open port that nobody expects is often the first sign of a problem.',
-    availableWhen: 'the module on networks for security',
+  },
+  'verifier-a-qui-on-parle': {
+    statement: 'Check who is at the other end: compare the fingerprint of a server, recognise a sender that is not allowed and a lookalike domain.',
+    practice: 'Most intrusions start with a message posing as someone else.',
   },
   'fermer-ce-qui-ne-sert-pas': {
     statement: 'Harden a machine and prove it: record the SSH or firewall setting, fix it, then show that it is in force.',

@@ -230,6 +230,10 @@ export const COMPETENCIES_EN: Record<string, CompetencyText> = {
     statement: 'Harden a machine: read the setting in force, fix it, check it (SSH access, firewall), without cutting off your own access.',
     practice: 'A tester who can repair what they find is worth two testers: the client expects the fix, not only the finding.',
   },
+  'auditer-le-reseau': {
+    statement: 'Lead a small network audit: exposed port, server that does not show the right fingerprint, sender that is not allowed, then close what can be closed.',
+    practice: 'This is the first morning of a real mission: look at what the machine shows before searching further.',
+  },
   'suivre-les-traces': {
     statement: 'Find the traces of an attack in the logs: logins, brute force, pages visited, and seal the evidence.',
     practice: 'Knowing what the defender sees lets you tell them how to detect the next attack.',

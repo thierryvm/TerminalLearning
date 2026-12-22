@@ -5,6 +5,18 @@
 
 ---
 
+## 🌐 22 décembre 2026 — Sécurité réseau, ce que la machine montre aux autres
+
+*Nouveau module · 6 leçons · 101 leçons en tout*
+
+**Le défi :** le parcours Hacking éthique savait fouiller une machine de l'intérieur. Il ne disait rien de ce qu'elle montre au réseau : un port oublié, un faux serveur, un courriel envoyé par quelqu'un d'autre.
+
+**La décision :** un quatorzième module, sur des machines fictives. On lit ses adresses, on repère un port ouvert à tous, on démasque un expéditeur et un domaine sosie, on compare l'empreinte d'un serveur, on règle un pare-feu sans se bloquer dehors. La sixième leçon est un audit complet. Aucun outil de scan n'est simulé, et la théorie rappelle qu'un accord écrit est nécessaire. Le terminal apprend `ip`, `ufw` et `ssh-keyscan`, avec leurs équivalents macOS et Windows.
+
+**L'impact :** 14 modules, 101 leçons et 96 commandes, en français et en anglais. Trois parcours métier y mènent : cybersécurité, administration système et hacking éthique. Une relecture a rejoué environ 150 suites de commandes, justes et fausses : deux blocages et une dizaine d'imprécisions ont été corrigés avant la mise en ligne.
+
+---
+
 ## 📦 22 décembre 2026 — Libérer un disque, faire une archive
 
 *Module Fichiers · 95 leçons · quatre parcours métier*
