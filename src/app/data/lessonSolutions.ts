@@ -146,6 +146,22 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
       '. $PROFILE',
     ],
   },
+  'variables/themes': {
+    linux: [
+      `echo 'eval "$(starship init bash)"' >> ~/.bashrc && source ~/.bashrc`, 'starship preset gruvbox-rainbow -o ~/.config/starship.toml',
+      'cd ~/projets', `echo "alias menu='cat ~/memo.txt'" >> ~/.bashrc && source ~/.bashrc`, 'menu',
+    ],
+    macos: [
+      'omz theme set agnoster', 'omz plugin enable history',
+      'cd ~/projets', `echo "alias menu='cat ~/memo.txt'" >> ~/.zshrc && source ~/.zshrc`, 'menu',
+    ],
+    windows: [
+      `oh-my-posh init pwsh --config 'jandedobbeleer' | Invoke-Expression`,
+      `Add-Content $PROFILE "oh-my-posh init pwsh --config 'jandedobbeleer' | Invoke-Expression"; . $PROFILE`,
+      'cd ~/projets', "Add-Content $PROFILE 'function menu { Get-Content ~/memo.txt }'; . $PROFILE", 'menu',
+    ],
+  },
+
   'securite-offensive/methode-pentest': {
     linux: ['echo "Scope: boulangerie.example" > test.log', 'whoami >> test.log', 'date >> test.log', 'cat test.log'],
     macos: ['echo "Scope: boulangerie.example" > test.log', 'whoami >> test.log', 'date >> test.log', 'cat test.log'],

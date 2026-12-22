@@ -44,6 +44,7 @@ variables,Variables & Scripts,path-variable,$PATH — Le chemin des commandes,Co
 variables,Variables & Scripts,shell-config,Fichiers de configuration shell,Personnalisez votre shell au démarrage avec .bashrc et .zshrc,yes,custom
 variables,Variables & Scripts,raccourcis,Alias — Vos propres raccourcis,"Donnez un nom court à vos commandes, et gardez-le pour de bon",yes,steps
 variables,Variables & Scripts,invite,L'invite — Un terminal à votre goût,"Choisissez ce que votre terminal affiche avant chaque commande, et ses couleurs",yes,steps
+variables,Variables & Scripts,themes,Thèmes et plugins — Un terminal prêt à l'emploi,"Habillez votre terminal avec un thème, et voyez votre branche Git à chaque commande",yes,steps
 variables,Variables & Scripts,shell-history,L'historique du shell — Ce que vos commandes racontent,Relisez vos commandes et protégez les secrets qui y traînent,yes,steps
 variables,Variables & Scripts,dotenv,Fichiers .env — Secrets et configuration,Gérez les variables sensibles de vos projets sans les committer,yes,steps
 variables,Variables & Scripts,scripts,Scripts bash — Automatisez vos tâches,Créez vos premiers scripts exécutables,yes,steps

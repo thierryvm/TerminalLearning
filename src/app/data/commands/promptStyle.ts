@@ -11,6 +11,8 @@ export interface PromptPiece {
   /** CSS colour, one of this file's own values: never text typed by the learner. */
   color?: string;
   bold?: boolean;
+  /** Background, for the segments a theme draws. */
+  bg?: string;
 }
 
 /** What the codes of a prompt can show. */
@@ -36,6 +38,10 @@ const ANSI_COLORS = [
   '#8b949e', '#ff7b72', '#3fb950', '#d29922', '#58a6ff', '#bc8cff', '#39c5cf', '#c9d1d9',
   '#8b949e', '#ffa198', '#56d364', '#e3b341', '#79c0ff', '#d2a8ff', '#56d4dd', '#f0f6fc',
 ] as const;
+/** Black on a coloured segment, or the segment itself: the grey above would be unreadable there. */
+const SEGMENT_BLACK = '#161b22';
+/** What a segment shows when it takes the colour of the screen. */
+const SCREEN = 'var(--github-bg)';
 const COLOR_NAMES = ['black', 'red', 'green', 'yellow', 'blue', 'magenta', 'cyan', 'white'];
 
 const ESC = '\x1b';
@@ -59,7 +65,9 @@ export function ansiPieces(raw: string): PromptPiece[] {
   const text = raw.replace(/\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)/g, '').replace(/[\x07\r]/g, '');
   const pieces: PromptPiece[] = [];
   let color: string | undefined;
+  let back: string | undefined;
   let bold = false;
+  let inverse = false;
   let length = 0;
    
   for (const part of text.split(/(\x1b\[[0-9;?]*[A-Za-z])/)) {
@@ -68,22 +76,32 @@ export function ansiPieces(raw: string): PromptPiece[] {
        
       const shown = part.replace(/[\x00-\x09\x0b-\x1f\x7f]/g, '').slice(0, MAX_PROMPT_LENGTH - length);
       length += shown.length;
-      if (shown) pieces.push({ text: shown, ...(color ? { color } : {}), ...(bold ? { bold } : {}) });
+      const [front, behind] = inverse ? [back ?? SCREEN, color] : [color, back];
+      const seen = behind && front === ANSI_COLORS[0] ? SEGMENT_BLACK : front;
+      if (shown) pieces.push({ text: shown, ...(seen ? { color: seen } : {}), ...(bold ? { bold } : {}), ...(behind ? { bg: behind } : {}) });
       continue;
     }
     if (!part.endsWith('m')) continue;
     const codes = part.slice(2, -1).split(';');
     for (let i = 0; i < codes.length; i++) {
       const n = Number(codes[i] || '0');
-      if (n === 0) { color = undefined; bold = false; }
+      if (n === 0) { color = back = undefined; bold = inverse = false; }
       else if (n === 1) bold = true;
       else if (n === 22) bold = false;
+      else if (n === 7) inverse = true;
+      else if (n === 27) inverse = false;
       else if (n >= 30 && n <= 37) color = ANSI_COLORS[n - 30];
       else if (n >= 90 && n <= 97) color = ANSI_COLORS[n - 82];
       else if (n === 39) color = undefined;
-      else if (n === 38 && codes[i + 1] === '5') { color = colorOf(Number(codes[i + 2])); i += 2; }
-      else if (n === 38 && codes[i + 1] === '2') { color = `rgb(${byte(codes[i + 2])}, ${byte(codes[i + 3])}, ${byte(codes[i + 4])})`; i += 4; }
-      else if (n === 48) i += codes[i + 1] === '5' ? 2 : 4; // background: not shown
+      else if (n >= 40 && n <= 47) back = n === 40 ? SEGMENT_BLACK : ANSI_COLORS[n - 40];
+      else if (n >= 100 && n <= 107) back = ANSI_COLORS[n - 92];
+      else if (n === 49) back = undefined;
+      else if (n === 38 || n === 48) {
+        const byNumber = codes[i + 1] === '5';
+        const wanted = byNumber ? colorOf(Number(codes[i + 2])) : `rgb(${byte(codes[i + 2])}, ${byte(codes[i + 3])}, ${byte(codes[i + 4])})`;
+        if (n === 38) color = wanted; else back = wanted;
+        i += byNumber ? 2 : 4;
+      }
     }
   }
   return pieces;

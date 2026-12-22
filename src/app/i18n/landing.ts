@@ -356,7 +356,7 @@ export const LANDING_CONTENT_EN = {
         '14 progressive modules, from navigation to cybersecurity',
         'A terminal to practise in: pipes, redirections, scripts, Git',
         'Sort, count, cut and compare text, with real questions',
-        'Your terminal your way: shortcuts, prompt and colours',
+        'Your terminal your way: shortcuts, a prompt in colour and themes',
         'Security from both sides: attack, detect, protect a network',
         (commands: number) => `A reference of ${commands}+ commands, every example ready to try`,
         'Linux, macOS and Windows: every lesson adapts to your system',
