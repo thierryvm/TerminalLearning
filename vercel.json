@@ -33,6 +33,14 @@
     { "source": "/en/parcours", "destination": "/en/parcours/index.html" },
     { "source": "/et-apres", "destination": "/et-apres/index.html" },
     { "source": "/en/et-apres", "destination": "/en/et-apres/index.html" },
+    { "source": "/app", "destination": "/app/index.html" },
+    { "source": "/en/app", "destination": "/en/app/index.html" },
+    { "source": "/app/join", "destination": "/app/join/index.html" },
+    { "source": "/en/app/join", "destination": "/en/app/join/index.html" },
+    { "source": "/app/epreuve/fondations", "destination": "/app/epreuve/fondations/index.html" },
+    { "source": "/en/app/epreuve/fondations", "destination": "/en/app/epreuve/fondations/index.html" },
+    { "source": "/attestation/:id", "destination": "/attestation/index.html" },
+    { "source": "/en/attestation/:id", "destination": "/en/attestation/index.html" },
     { "source": "/((?!api|assets|manifest|favicon).*)", "destination": "/index.html" }
   ],
   "headers": [

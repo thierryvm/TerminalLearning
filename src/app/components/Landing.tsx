@@ -75,10 +75,13 @@ function SectionHeading({ eyebrow, title, id, align = 'center', lit = false, chi
 
 // ── Component ────────────────────────────────────────────────────────────────
 
-/** Head tags of the English home page (the French ones are in index.html). */
-function EnglishHead() {
+/**
+ * Head tags of the home page. index.html already carries the French ones, but a
+ * visitor can come from a page served with its own head (certificate, invitation).
+ */
+function HomeHead({ locale }: { locale: Locale }) {
   // The language of the document belongs to EnglishRoutes, the parent of every /en page.
-  usePageSEO(PAGE_SEO.en);
+  usePageSEO(locale === 'en' ? PAGE_SEO.en : PAGE_SEO.home);
   return null;
 }
 
@@ -162,7 +165,7 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
 
   return (
     <LocaleProvider locale={locale}>
-    {locale === 'en' && <EnglishHead />}
+    <HomeHead locale={locale} />
     <div
       lang={locale}
       className="tl-page min-h-dvh bg-[var(--github-bg)] text-[var(--github-text-primary)]"

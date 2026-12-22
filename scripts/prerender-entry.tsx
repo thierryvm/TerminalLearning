@@ -9,7 +9,7 @@ import { Story } from '../src/app/components/Story';
 import { Changelog } from '../src/app/components/Changelog';
 import { ChangelogEn } from '../src/app/components/ChangelogEn';
 import { PrivacyPolicy } from '../src/app/components/PrivacyPolicy';
-import { PAGE_SEO, commandPageSeo, lessonPageSeo, referenceSeo, type PageSeo } from '../src/app/data/pageSeo';
+import { PAGE_SEO, appSeo, commandPageSeo, lessonPageSeo, referenceSeo, shareImageAlt, shareImagePath, shareTitle, type PageSeo } from '../src/app/data/pageSeo';
 import { curriculum } from '../src/app/data/curriculum';
 import { LessonReading } from '../src/app/components/lesson/LessonReading';
 import { LocaleProvider, type Locale } from '../src/app/i18n/locale';
@@ -26,24 +26,64 @@ import { allCommands } from '../src/app/components/reference/CommandDetails';
 import { CommandIndexContent, CommandPageContent } from '../src/app/components/reference/CommandPage';
 import { NextStepsContent } from '../src/app/components/NextSteps';
 import { nextStepsSeo } from '../src/app/i18n/nextSteps';
+import { CERTIFICATES_COPY } from '../src/app/i18n/certificates';
+import { EXAM_COPY } from '../src/app/i18n/exams';
+import { JOIN_COPY } from '../src/app/i18n/joinClass';
+import { FOUNDATIONS_EXAM_ID } from '../src/app/data/exams/fondations';
+import * as cards from './og-cards';
 
-const PAGES: Record<string, { seo: PageSeo; Component: ComponentType }> = {
-  story: { seo: PAGE_SEO.story, Component: Story },
-  changelog: { seo: PAGE_SEO.changelog, Component: Changelog },
-  privacy: { seo: PAGE_SEO.privacy, Component: PrivacyPolicy },
+const PAGES: Record<string, { seo: PageSeo; Component: ComponentType; card: cards.OgCard }> = {
+  story: { seo: PAGE_SEO.story, Component: Story, card: cards.storyCard('fr') },
+  changelog: { seo: PAGE_SEO.changelog, Component: Changelog, card: cards.changelogCard('fr') },
+  privacy: { seo: PAGE_SEO.privacy, Component: PrivacyPolicy, card: cards.privacyCard('fr') },
 };
 
 function render(path: string, node: ReactNode): string {
   return renderToString(<MemoryRouter initialEntries={[path]}>{node}</MemoryRouter>);
 }
 
-/**
- * `alternates`: true for the home page, or the French path of a page that also exists under /en.
- * `sitemap`: the page is added to the built sitemap. `listed`: scripts/generate-sitemap.mjs already lists it.
- */
-export function renderPages(): Array<{ seo: PageSeo; body: string; sitemap?: boolean; listed?: boolean; alternates?: boolean | string }> {
-  const pages: ReturnType<typeof renderPages> = Object.values(PAGES).map(({ seo, Component }) => ({
+export interface RenderedPage {
+  seo: PageSeo;
+  body: string;
+  /** What its share image says. */
+  card: cards.OgCard;
+  /** The page is added to the built sitemap. */
+  sitemap?: boolean;
+  /** scripts/generate-sitemap.mjs already lists it. */
+  listed?: boolean;
+  /** True for the home page, or the French path of a page that also exists under /en. */
+  alternates?: boolean | string;
+  /** Opened by a personal link, with only its head served (see withHead). */
+  personal?: boolean;
+}
+
+/** The home page: index.html is served as is, only its image is drawn. */
+export const homeImage = { path: shareImagePath('/'), card: cards.homeCard('fr') };
+
+/** What withHead writes about the share image of a page. */
+export function shareOf({ seo }: Pick<RenderedPage, 'seo'>) {
+  return { title: shareTitle(seo), image: shareImagePath(seo.path), alt: shareImageAlt(seo) };
+}
+
+/** Pages opened from a link someone sends: a certificate, an invitation to a class, an exam. */
+function personalPages(): RenderedPage[] {
+  return (['fr', 'en'] as Locale[]).flatMap((locale) => {
+    const prefix = locale === 'en' ? '/en' : '';
+    const lang = locale === 'en' ? { lang: 'en' as const } : {};
+    const certificate = cards.certificateCard(locale);
+    const exam = cards.examCard(locale);
+    return [
+      { seo: { title: CERTIFICATES_COPY[locale].page.metaTitle, description: certificate.subtitle, path: `${prefix}/attestation`, ...lang }, card: certificate },
+      { seo: { title: JOIN_COPY[locale].metaTitle, description: JOIN_COPY[locale].metaDescription, path: `${prefix}/app/join`, ...lang }, card: cards.joinCard(locale) },
+      { seo: { title: `${EXAM_COPY[locale].seoTitle} · Terminal Learning`, description: exam.subtitle, path: `${prefix}/app/epreuve/${FOUNDATIONS_EXAM_ID}`, ...lang }, card: exam },
+    ].map((page) => ({ ...page, body: '', personal: true }));
+  });
+}
+
+export function renderPages(): RenderedPage[] {
+  const pages: RenderedPage[] = Object.values(PAGES).map(({ seo, Component, card }) => ({
     seo,
+    card,
     body: render(seo.path, <Component />),
     // A page that also exists in English links to its twin.
     ...(hasEnglish(seo.path) ? { alternates: seo.path } : {}),
@@ -52,36 +92,44 @@ export function renderPages(): Array<{ seo: PageSeo; body: string; sitemap?: boo
   pages.push({
     seo: { ...PRIVACY_COPY.en.seo, path: '/en/privacy', lang: 'en' },
     body: render('/en/privacy', <LocaleProvider locale="en"><PrivacyPolicy /></LocaleProvider>),
+    card: cards.privacyCard('en'),
     alternates: '/privacy',
   });
   // The story in English: STORY.en.md through the same component.
   pages.push({
     seo: STORY_COPY.en.seo,
     body: render('/en/story', <LocaleProvider locale="en"><Story /></LocaleProvider>),
+    card: cards.storyCard('en'),
     alternates: '/story',
   });
   // The changelog in English: CHANGELOG.en.md through the same component.
   pages.push({
     seo: CHANGELOG_COPY.en.seo,
     body: render('/en/changelog', <LocaleProvider locale="en"><ChangelogEn /></LocaleProvider>),
+    card: cards.changelogCard('en'),
     alternates: '/changelog',
   });
   // /en is the home page itself in English (Landing.tsx, locale "en"): like "/",
   // it reads the browser (window, storage) as it renders, so only its head is
   // prerendered and React fills the page.
-  pages.push({ seo: PAGE_SEO.en, body: '', alternates: true });
+  pages.push({ seo: PAGE_SEO.en, body: '', card: cards.homeCard('en'), alternates: true });
+  // The application, for the same reason: its head only.
+  for (const locale of ['fr', 'en'] as Locale[]) {
+    const seo = appSeo(locale);
+    pages.push({ seo, body: '', card: cards.appCard(locale, shareTitle(seo)), listed: locale === 'fr', sitemap: locale === 'en', alternates: '/app' });
+  }
   const english = (node: ReactNode) => <LocaleProvider locale="en">{node}</LocaleProvider>;
   // The command reference, then the same list in English.
-  pages.push({ seo: PAGE_SEO.reference, body: render(PAGE_SEO.reference.path, <CommandIndexContent />), alternates: PAGE_SEO.reference.path });
+  pages.push({ seo: PAGE_SEO.reference, body: render(PAGE_SEO.reference.path, <CommandIndexContent />), card: cards.referenceCard('fr'), alternates: PAGE_SEO.reference.path });
   const referenceEn = referenceSeo('en');
-  pages.push({ seo: referenceEn, body: render(referenceEn.path, english(<CommandIndexContent />)), sitemap: true, alternates: PAGE_SEO.reference.path });
+  pages.push({ seo: referenceEn, body: render(referenceEn.path, english(<CommandIndexContent />)), card: cards.referenceCard('en'), sitemap: true, alternates: PAGE_SEO.reference.path });
   // One page per command and per language, shown for Linux (the default environment).
   const commands = allCommands.flatMap((cmd) => {
     const fr = commandPageSeo(cmd);
     const en = commandPageSeo(localizeFlatCommand(cmd, 'en'), 'en');
     return [
-      { seo: fr, body: render(fr.path, <CommandPageContent cmd={cmd} selectedEnv="linux" />), sitemap: true, alternates: fr.path },
-      { seo: en, body: render(en.path, english(<CommandPageContent cmd={cmd} selectedEnv="linux" />)), sitemap: true, alternates: fr.path },
+      { seo: fr, body: render(fr.path, <CommandPageContent cmd={cmd} selectedEnv="linux" />), card: cards.commandCard(cmd, 'fr'), sitemap: true, alternates: fr.path },
+      { seo: en, body: render(en.path, english(<CommandPageContent cmd={cmd} selectedEnv="linux" />)), card: cards.commandCard(cmd, 'en'), sitemap: true, alternates: fr.path },
     ];
   });
   // Career paths, in French and in English: the same components, one LocaleProvider apart.
@@ -89,13 +137,14 @@ export function renderPages(): Array<{ seo: PageSeo; body: string; sitemap?: boo
     const inLocale = (node: ReactNode) => <LocaleProvider locale={locale}>{node}</LocaleProvider>;
     const index = pathsIndexSeo(locale);
     return [
-      { seo: index, body: render(index.path, inLocale(<CareerPathIndexContent />)), alternates: '/parcours' },
+      { seo: index, body: render(index.path, inLocale(<CareerPathIndexContent />)), card: cards.pathsCard(locale), alternates: '/parcours' },
       // One page per career path.
       ...CAREER_PATHS.map((path) => {
         const seo = careerPathSeo(path, locale);
         return {
           seo,
           body: render(seo.path, inLocale(<CareerPathContent path={path} />)),
+          card: cards.pathCard(path, locale),
           sitemap: true,
           alternates: `/parcours/${path.slug}`,
         };
@@ -108,6 +157,7 @@ export function renderPages(): Array<{ seo: PageSeo; body: string; sitemap?: boo
     paths.push({
       seo,
       body: render(seo.path, <LocaleProvider locale={locale}><NextStepsContent /></LocaleProvider>),
+      card: cards.nextStepsCard(locale),
       alternates: '/et-apres',
     });
   }
@@ -119,10 +169,10 @@ export function renderPages(): Array<{ seo: PageSeo; body: string; sitemap?: boo
       const inEnglish = localizeLesson(mod.id, lesson, 'en');
       const seoEn = lessonPageSeo({ id: mod.id, title: moduleTitle(mod, 'en') }, inEnglish, 'en');
       return [
-        { seo, body: render(seo.path, <LessonReading mod={mod} lesson={lesson} />), listed: true, alternates: seo.path },
-        { seo: seoEn, body: render(seoEn.path, english(<LessonReading mod={mod} lesson={lesson} />)), sitemap: true, alternates: seo.path },
+        { seo, body: render(seo.path, <LessonReading mod={mod} lesson={lesson} />), card: cards.lessonCard(mod, lesson, 'fr'), listed: true, alternates: seo.path },
+        { seo: seoEn, body: render(seoEn.path, english(<LessonReading mod={mod} lesson={lesson} />)), card: cards.lessonCard(mod, lesson, 'en'), sitemap: true, alternates: seo.path },
       ];
     }),
   );
-  return [...pages, ...commands, ...paths, ...lessons];
+  return [...pages, ...personalPages(), ...commands, ...paths, ...lessons];
 }
