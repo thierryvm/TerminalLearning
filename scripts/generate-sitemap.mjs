@@ -55,6 +55,9 @@ const SITEMAP_URLS = [
   { path: '/app/learn/fichiers/mv',    changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/fichiers/rm',    changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/fichiers/arborescence', changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/fichiers/espace-disque', changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/fichiers/tar', changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/fichiers/zip', changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/fichiers/find', changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/fichiers/mission-fichiers', changefreq: 'monthly', priority: '0.8' },
 

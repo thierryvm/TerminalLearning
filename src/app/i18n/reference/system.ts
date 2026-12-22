@@ -41,6 +41,26 @@ export const systeme: CategoryEn = {
         'All the information: system, machine name, kernel version, architecture.',
       ],
     },
+    df: {
+      syntax: 'df [-h] [folder]',
+      summary: 'Show the free room on the disk',
+      errors: ['Forgetting -h: sizes are then shown in blocks, hard to read'],
+      examples: [
+        'The room taken and the room left on the disk you are on. -h writes sizes in M and G.',
+        'All the disks and volumes of the system.',
+        'The room taken and the room left on disk C, in gigabytes.',
+      ],
+    },
+    du: {
+      syntax: 'du [-h] [-s] [folder]',
+      summary: 'Measure the room a folder takes',
+      errors: ['Forgetting -s: du then shows one line per inner folder'],
+      examples: [
+        'The total size of the folder, on a single line (-s) and easy to read (-h).',
+        'The size of each item of the current folder, the heaviest last.',
+        'Adds up the size of all the files of the folder, in bytes. Add / 1MB for megabytes.',
+      ],
+    },
     getcomputerinfo: {
       summary: 'Show detailed information about the Windows system',
       errors: [],

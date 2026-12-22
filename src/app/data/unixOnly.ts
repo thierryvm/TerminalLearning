@@ -23,5 +23,9 @@ export const UNIX_ONLY: ReadonlyMap<string, string> = new Map([
   ['journalctl', 'Get-WinEvent -LogName System -MaxEvents 10'],
   ['strings', 'Select-String "[ -~]{4,}" documents\\notes.txt'],
   ['xxd', 'Format-Hex documents\\notes.txt'],
+  ['du', '(Get-ChildItem documents -Recurse | Measure-Object Length -Sum).Sum'],
+  ['df', 'Get-PSDrive C'],
+  ['zip', 'Compress-Archive documents docs.zip'],
+  ['unzip', 'Expand-Archive docs.zip copie'],
   ['crontab', 'Get-ScheduledTask'],
 ]);

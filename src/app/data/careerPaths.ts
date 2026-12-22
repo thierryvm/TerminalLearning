@@ -103,7 +103,7 @@ export const CAREER_PATHS: readonly CareerPath[] = [
       'Un administrateur système vit dans le terminal, souvent à distance, sans interface graphique. Droits, processus, réseau, SSH : ce parcours pose les réflexes du métier.',
     steps: [
       { moduleId: 'navigation', lessons: ['ls-la', 'cd'], why: 'Se repérer sur un serveur qu’on ne voit pas.' },
-      { moduleId: 'fichiers', lessons: ['cp', 'rm', 'arborescence', 'find'], why: 'Manipuler fichiers et dossiers sans filet.' },
+      { moduleId: 'fichiers', lessons: ['cp', 'rm', 'arborescence', 'espace-disque', 'tar', 'find'], why: 'Manipuler des dossiers entiers, libérer un disque plein et sauvegarder avant de toucher.' },
       { moduleId: 'lecture', lessons: ['head-tail', 'grep', 'sort', 'uniq', 'diff'], why: 'Lire des journaux, compter ce qui revient et voir ce qui a changé dans une configuration.' },
       { moduleId: 'permissions', lessons: ['comprendre-permissions', 'chmod', 'chown', 'sudo', 'suid-sgid-sticky', 'security-permissions'], why: 'Qui a le droit de faire quoi : la base de la sécurité d’un serveur.' },
       { moduleId: 'processus', lessons: ['ps', 'kill', 'top', 'background'], why: 'Surveiller ce qui tourne et arrêter ce qui déraille.' },
@@ -114,7 +114,7 @@ export const CAREER_PATHS: readonly CareerPath[] = [
       { moduleId: 'journaux', lessons: ['lire-un-journal', 'connexions', 'force-brute'], why: 'Trouver le service arrêté cette nuit, et qui s’est connecté.' },
       { moduleId: 'securite-reseau', lessons: ['ports-exposes', 'empreinte-serveur', 'pare-feu'], why: 'Vérifier quels ports tes serveurs exposent, et régler le pare-feu sans te bloquer dehors.' },
     ],
-    upcoming: ['Archives et disque', 'Scripts bash', 'Système Linux : apt, systemctl'],
+    upcoming: ['Scripts bash', 'Système Linux : apt, systemctl'],
     mission: {
       title: 'Le serveur sature',
       pitch: 'Trouver ce qui remplit le disque et quel service s’est arrêté cette nuit.',
@@ -129,7 +129,7 @@ export const CAREER_PATHS: readonly CareerPath[] = [
       'Avant Python ou un tableur, le terminal permet d’ouvrir un fichier de plusieurs millions de lignes, de le filtrer et de le résumer en une commande. Ce parcours prépare ce terrain.',
     steps: [
       { moduleId: 'navigation', lessons: ['ls', 'cd'], why: 'Retrouver ses jeux de données.' },
-      { moduleId: 'fichiers', lessons: ['mkdir', 'cp', 'arborescence', 'find'], why: 'Organiser données brutes et résultats.' },
+      { moduleId: 'fichiers', lessons: ['mkdir', 'cp', 'arborescence', 'tar', 'zip', 'find'], why: 'Organiser données brutes et résultats, ouvrir et créer des archives.' },
       { moduleId: 'lecture', lessons: ['head-tail', 'grep', 'wc', 'sort', 'uniq', 'cut', 'diff', 'mission-lecture'], why: 'Explorer un fichier énorme, en sortir une colonne, la trier, la compter, et résumer un premier CSV.' },
       { moduleId: 'redirection', lessons: ['redirection-sortie', 'pipes'], why: 'Enchaîner filtre, tri et comptage avec des pipes.' },
       { moduleId: 'variables', lessons: ['scripts'], why: 'Préparer les premiers scripts qui rejouent une analyse.' },
@@ -244,14 +244,14 @@ export const CAREER_PATHS: readonly CareerPath[] = [
       'Au support, le terminal va plus vite que dix fenêtres de paramètres : retrouver un fichier, voir ce qui ralentit un poste, tester la connexion. Ce parcours fonctionne aussi bien sous Windows (PowerShell) que sous Linux et macOS.',
     steps: [
       { moduleId: 'navigation', lessons: ['orientation', 'pwd', 'ls', 'command-anatomy', 'cd'], why: 'Prendre en main un poste inconnu et retrouver un fichier égaré.' },
-      { moduleId: 'fichiers', lessons: ['cp', 'mv', 'arborescence', 'find'], why: 'Copier, restaurer et ranger sans casser.' },
+      { moduleId: 'fichiers', lessons: ['cp', 'mv', 'arborescence', 'espace-disque', 'zip', 'find'], why: 'Copier, restaurer, ranger et faire de la place sans casser.' },
       { moduleId: 'lecture', lessons: ['cat', 'grep', 'diff'], why: 'Lire un fichier de configuration ou un journal, et trouver ce qui a changé.' },
       { moduleId: 'permissions', lessons: ['sudo'], why: 'Savoir quand une action demande les droits administrateur, et quand s’en passer.' },
       { moduleId: 'processus', lessons: ['ps', 'kill', 'top'], why: 'Trouver le programme qui fait ramer le poste.' },
       { moduleId: 'redirection', lessons: ['redirection-sortie'], why: 'Garder le résultat d’un diagnostic dans un fichier à joindre au ticket.' },
       { moduleId: 'reseau', lessons: ['ping', 'dns'], why: 'Tester la connexion avant d’accuser la box.' },
     ],
-    upcoming: ['Archives et disque', 'Diagnostiquer un poste'],
+    upcoming: ['Diagnostiquer un poste'],
     mission: {
       title: 'Le PC de la compta rame',
       pitch: 'Diagnostiquer un poste fictif : disque, processus, réseau.',
@@ -266,7 +266,7 @@ export const CAREER_PATHS: readonly CareerPath[] = [
       'Renommer des centaines de photos, trier des dossiers, ranger par type de fichier : à terme, le terminal fait en une commande ce qui prend une heure à la souris. On commence par les gestes de base, l’automatisation arrive avec un module dédié. Pas besoin d’être développeur.',
     steps: [
       { moduleId: 'navigation', lessons: ['ls', 'cd'], why: 'Se déplacer dans ses dossiers sans l’explorateur.' },
-      { moduleId: 'fichiers', lessons: ['mkdir', 'cp', 'mv', 'rm', 'arborescence', 'find', 'mission-fichiers'], why: 'Copier, renommer, retrouver et ranger ses fichiers proprement.' },
+      { moduleId: 'fichiers', lessons: ['mkdir', 'cp', 'mv', 'rm', 'arborescence', 'espace-disque', 'zip', 'find', 'mission-fichiers'], why: 'Copier, renommer, retrouver et ranger ses fichiers, puis les livrer dans une archive propre.' },
       { moduleId: 'lecture', lessons: ['cat', 'wc', 'sort'], why: 'Vérifier le contenu d’un fichier texte, puis trier une liste et ses doublons.' },
       { moduleId: 'redirection', lessons: ['redirection-sortie'], why: 'Créer une liste de fichiers et la garder.' },
     ],

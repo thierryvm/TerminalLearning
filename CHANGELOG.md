@@ -7,13 +7,25 @@
 
 ## 🌐 22 décembre 2026 — Sécurité réseau, ce que la machine montre aux autres
 
-*Nouveau module · 6 leçons · 98 leçons en tout*
+*Nouveau module · 6 leçons · 101 leçons en tout*
 
 **Le défi :** le parcours Hacking éthique savait fouiller une machine de l'intérieur. Il ne disait rien de ce qu'elle montre au réseau : un port oublié, un faux serveur, un courriel envoyé par quelqu'un d'autre.
 
 **La décision :** un quatorzième module, sur des machines fictives. On lit ses adresses, on repère un port ouvert à tous, on démasque un expéditeur et un domaine sosie, on compare l'empreinte d'un serveur, on règle un pare-feu sans se bloquer dehors. La sixième leçon est un audit complet. Aucun outil de scan n'est simulé, et la théorie rappelle qu'un accord écrit est nécessaire. Le terminal apprend `ip`, `ufw` et `ssh-keyscan`, avec leurs équivalents macOS et Windows.
 
-**L'impact :** 14 modules, 98 leçons et 94 commandes, en français et en anglais. Trois parcours métier y mènent : cybersécurité, administration système et hacking éthique. Une relecture a rejoué environ 150 suites de commandes, justes et fausses : deux blocages et une dizaine d'imprécisions ont été corrigés avant la mise en ligne.
+**L'impact :** 14 modules, 101 leçons et 96 commandes, en français et en anglais. Trois parcours métier y mènent : cybersécurité, administration système et hacking éthique. Une relecture a rejoué environ 150 suites de commandes, justes et fausses : deux blocages et une dizaine d'imprécisions ont été corrigés avant la mise en ligne.
+
+---
+
+## 📦 22 décembre 2026 — Libérer un disque, faire une archive
+
+*Module Fichiers · 95 leçons · quatre parcours métier*
+
+**Le défi :** un disque plein arrête un site sans prévenir, et une sauvegarde jamais ouverte ne vaut rien. Le parcours Administration système annonçait ces leçons « bientôt », et le terminal d'entraînement ne savait pas les simuler.
+
+**La décision :** trois leçons de plus dans le module Fichiers. On cherche ce qui remplit un disque et on le supprime, on archive un dossier avec `tar` puis on prouve que la sauvegarde se restaure, on ouvre un `.zip` reçu sans répandre ses fichiers partout. Les gros fichiers sont fictifs : ils n'ont qu'une taille, et la place revient vraiment quand on les supprime. Sous Windows, on apprend `Get-PSDrive`, `Compress-Archive` et `Expand-Archive`.
+
+**L'impact :** les sorties de Linux et de PowerShell 7.7 ont été relevées sur de vrais outils, et celles de `tar` sous macOS sur le même programme, libarchive. Quatre compétences annoncées « bientôt » s'apprennent maintenant, dans quatre parcours : Administration système, Data, Support et Créatifs. La page Référence passe à 93 commandes.
 
 ---
 
@@ -107,9 +119,9 @@
 
 **Le défi :** refaire le cours depuis le début était impossible. Le bouton « Réinitialiser » d'une leçon rendait un terminal neuf, mais affichait toujours « Exercice déjà réussi ». Et tout remettre à zéro aurait refermé les modules déjà gagnés.
 
-**La décision :** « Réinitialiser » montre maintenant l'exercice comme au premier jour. Le tableau de bord gagne « Recommencer à zéro », avec une confirmation : les leçons redeviennent à faire, et sont archivées au lieu d'être effacées. Ce qui a été réussi une fois garde donc ses modules ouverts, sur tous les appareils du compte.
+**La décision :** « Réinitialiser » montre maintenant l'exercice comme au premier jour. Le tableau de bord gagne « Recommencer à zéro », avec une confirmation : les leçons redeviennent à faire, et sont archivées au lieu d'être effacées. Ce qui a été réussi une fois garde donc ses modules ouverts, sur tous les appareils du compte. Chaque module entamé a aussi son bouton « Recommencer ce module », qui laisse les autres comme ils sont.
 
-**L'impact :** la progression affichée repart de 0, rien ne se referme. Les devoirs, les épreuves de parcours et les attestations ne bougent pas. 19 nouveaux tests, dont une remise à zéro faite hors ligne et une autre lancée en pleine synchronisation.
+**L'impact :** la progression affichée repart de 0, rien ne se referme. Les devoirs, les épreuves de parcours et les attestations ne bougent pas. 29 nouveaux tests, dont une remise à zéro faite hors ligne et une autre lancée en pleine synchronisation.
 
 ---
 

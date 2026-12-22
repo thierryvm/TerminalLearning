@@ -1,4 +1,5 @@
 /** Module « Fichiers & Dossiers » in English. Guarded by src/test/i18n/lessons.test.ts. */
+import { FICHIERS_DISQUE_EN } from './fichiers-disque';
 import type { ModuleBody } from './types';
 
 export const FICHIERS_EN: ModuleBody = {
@@ -447,5 +448,6 @@ export const FICHIERS_EN: ModuleBody = {
         ],
       },
     },
+    ...FICHIERS_DISQUE_EN,
   },
 };

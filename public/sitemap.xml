@@ -191,6 +191,27 @@
   </url>
 
   <url>
+    <loc>https://terminallearning.dev/app/learn/fichiers/espace-disque</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://terminallearning.dev/app/learn/fichiers/tar</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://terminallearning.dev/app/learn/fichiers/zip</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
     <loc>https://terminallearning.dev/app/learn/fichiers/find</loc>
     <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>

@@ -24,6 +24,8 @@ import {
   colleagueErased, hasColleagueCommit, inTeamRepo, madeElsewhere, originIsProject, pageCommitted, pageStaged, pageWritten, showsColleagueCommit, versionOf,
 } from './gitChecks';
 import { processRunning } from './commands/processes';
+import { tar, zip } from './modules/archives';
+import { espaceDisque } from './modules/espaceDisque';
 import { journaux } from './modules/journaux';
 import { securiteReseau } from './modules/securiteReseau';
 import { missionLecture } from './modules/missionLecture';
@@ -1012,6 +1014,9 @@ export const curriculum: Module[] = [
           successMessage: 'Vous savez organiser une arborescence : créer d\'un coup, copier un dossier entier et supprimer prudemment les dossiers vides.',
         },
       },
+      espaceDisque,
+      tar,
+      zip,
       {
         id: 'find',
         title: 'find — Retrouver un fichier',

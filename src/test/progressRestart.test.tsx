@@ -14,14 +14,16 @@ const rows = () => account.rows as Row[];
 // A tiny in-memory `progress` table with the calls ProgressContext makes.
 vi.mock('../lib/supabase', () => {
   type Result = { data: unknown; error: Error | null };
-  const request = (run: () => Result, gate?: Promise<void> | null) => {
+  const request = (run: (filter: string) => Result, gate?: Promise<void> | null) => {
+    let filter = '';
     const promise = async () => {
       await gate;
-      return new Promise<Result>((resolve) => { setTimeout(() => resolve(run()), 0); });
+      return new Promise<Result>((resolve) => { setTimeout(() => resolve(run(filter)), 0); });
     };
     const builder = {
       eq: () => builder,
       is: () => builder,
+      or: (value: string) => { filter = value; return builder; },
       abortSignal: () => promise(),
       then: (ok: (r: Result) => unknown, ko?: (e: unknown) => unknown) => promise().then(ok, ko),
     };
@@ -41,9 +43,11 @@ vi.mock('../lib/supabase', () => {
           const builder = { eq: () => builder, abortSignal: answer };
           return builder;
         },
-        update: (values: Partial<Row>) => request(() => {
+        update: (values: Partial<Row>) => request((filter) => {
           if (account.refuseRestart) return { data: null, error: new Error('offline') };
-          for (const r of rows()) if (r.archived_at === null) Object.assign(r, values);
+          const modules = [...filter.matchAll(/lesson_id\.like\.([a-z0-9-]+\/)\*/g)].map((m) => m[1]);
+          const matches = (r: Row) => filter === '' || modules.some((m) => r.lesson_id.startsWith(m));
+          for (const r of rows()) if (r.archived_at === null && matches(r)) Object.assign(r, values);
           return { data: null, error: null };
         }),
         upsert: (input: Row | Row[]) => request(() => {
@@ -67,6 +71,7 @@ vi.mock('../lib/supabase', () => {
 });
 
 import { ProgressProvider, useProgress } from '../app/context/ProgressContext';
+import { ModuleRestart } from '../app/components/dashboard/ModuleRestart';
 import { RestartCard } from '../app/components/dashboard/RestartCard';
 import { curriculum } from '../app/data/curriculum';
 
@@ -268,6 +273,135 @@ describe('restart when signed in', () => {
     const view = await mount();
     await synced(view);
     expect(view.result.current.totalCompleted).toBe(navigation.lessons.length);
+  });
+});
+
+describe('restart of one module', () => {
+  const other = curriculum.find((m) => m.id === 'fichiers')!;
+  const otherKey = `fichiers/${other.lessons[0].id}`;
+  const synced = (view: Awaited<ReturnType<typeof mount>>) =>
+    waitFor(() => expect(view.result.current.syncStatus).toBe('synced'));
+  const stored = () => JSON.parse(localStorage.getItem('terminal-master-progress') ?? '{}');
+  const signIn = () => {
+    account.userId = 'user-1';
+    account.rows = [...navigation.lessons.map((l) => `navigation/${l.id}`), otherKey]
+      .map((lesson_id) => ({ lesson_id, completed: true, archived_at: null }));
+  };
+
+  it('puts only its lessons back to do, and locks nothing', async () => {
+    const view = await mount();
+    act(() => {
+      doNavigation(view.result.current);
+      view.result.current.completeLesson('fichiers', other.lessons[0].id);
+    });
+    act(() => view.result.current.resetModule('navigation'));
+    expect(view.result.current.getModuleProgress('navigation').completed).toBe(0);
+    expect(view.result.current.getModuleProgress('fichiers').completed).toBe(1);
+    expect(view.result.current.isModuleUnlocked(next.id)).toBe(true);
+  });
+
+  it('archives only its lessons in the account', async () => {
+    signIn();
+    const view = await mount();
+    await synced(view);
+    act(() => view.result.current.resetModule('navigation'));
+    await waitFor(() => expect(archived()).toBe(navigation.lessons.length));
+    expect(rows().find((r) => r.lesson_id === otherKey)?.archived_at).toBeNull();
+    await waitFor(() => expect(stored().restartPending).toBeUndefined());
+    view.unmount();
+    localStorage.clear();
+    const again = await mount();
+    await synced(again);
+    expect(again.result.current.totalCompleted).toBe(1);
+  });
+
+  it('two modules in a row both reach the account, and a lesson done in between stays done', async () => {
+    signIn();
+    const view = await mount();
+    await synced(view);
+    act(() => view.result.current.resetModule('navigation'));
+    act(() => view.result.current.completeLesson('navigation', 'pwd'));
+    act(() => view.result.current.resetModule('fichiers'));
+    await waitFor(() => expect(archived()).toBe(navigation.lessons.length));
+    await waitFor(() => expect(stored().restartPending).toBeUndefined());
+    expect(rows().find((r) => r.lesson_id === 'navigation/pwd')?.archived_at).toBeNull();
+    expect(rows().find((r) => r.lesson_id === otherKey)?.archived_at).not.toBeNull();
+  });
+
+  it('the same module restarted twice, with a lesson in between, ends at zero in the account', async () => {
+    signIn();
+    const view = await mount();
+    await synced(view);
+    act(() => view.result.current.resetModule('navigation'));
+    act(() => view.result.current.completeLesson('navigation', 'pwd'));
+    act(() => view.result.current.resetModule('navigation'));
+    await waitFor(() => expect(stored().restartPending).toBeUndefined());
+    expect(archived()).toBe(navigation.lessons.length);
+    expect(view.result.current.getModuleProgress('navigation').completed).toBe(0);
+  });
+
+  it('is sent again at the next sync after a failure, without touching the other modules', async () => {
+    signIn();
+    const view = await mount();
+    await synced(view);
+    account.refuseRestart = true;
+    act(() => view.result.current.resetModule('navigation'));
+    await waitFor(() => expect(view.result.current.syncStatus).toBe('error'));
+    view.unmount();
+    account.refuseRestart = false;
+    const again = await mount();
+    await synced(again);
+    expect(archived()).toBe(navigation.lessons.length);
+    expect(again.result.current.totalCompleted).toBe(1);
+    expect(stored().restartPending).toBeUndefined();
+  });
+
+  it('a full restart that succeeds settles the module restart that had failed before', async () => {
+    signIn();
+    const view = await mount();
+    await synced(view);
+    account.refuseRestart = true;
+    act(() => view.result.current.resetModule('navigation'));
+    await waitFor(() => expect(view.result.current.syncStatus).toBe('error'));
+    account.refuseRestart = false;
+    act(() => view.result.current.resetProgress());
+    await waitFor(() => expect(archived()).toBe(rows().length));
+    await waitFor(() => expect(stored().restartPending).toBeUndefined());
+  });
+
+  it('reads a full restart left pending by the previous version', async () => {
+    signIn();
+    const done = Object.fromEntries(rows().map((r) => [r.lesson_id, true]));
+    localStorage.setItem('terminal-master-progress', JSON.stringify({ completedLessons: {}, archivedLessons: done, restartPending: true }));
+    localStorage.setItem('terminal-master-progress-owner', 'user-1');
+    const view = await mount();
+    await synced(view);
+    expect(archived()).toBe(rows().length);
+    expect(view.result.current.totalCompleted).toBe(0);
+  });
+});
+
+describe('ModuleRestart', () => {
+  it('asks before acting, never opens the module, and says it is done', () => {
+    const onRestart = vi.fn();
+    const openModule = vi.fn();
+    const card = (completed: number) => (
+      <div onClick={openModule}><ModuleRestart title="Navigation" completed={completed} onRestart={onRestart} /></div>
+    );
+    const { rerender } = render(card(2));
+    fireEvent.click(screen.getByRole('button', { name: /^Recommencer ce module\s*\(Navigation\)$/ }));
+    expect(onRestart).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Annuler' })).toHaveFocus();
+    fireEvent.click(screen.getByRole('button', { name: 'Oui, recommencer' }));
+    expect(onRestart).toHaveBeenCalledTimes(1);
+    rerender(card(0));
+    expect(screen.getByRole('status')).toHaveTextContent('remis à zéro');
+    expect(openModule).not.toHaveBeenCalled();
+  });
+
+  it('is absent from a module not started', () => {
+    const { container } = render(<ModuleRestart title="Navigation" completed={0} onRestart={() => {}} />);
+    expect(container).toBeEmptyDOMElement();
   });
 });
 

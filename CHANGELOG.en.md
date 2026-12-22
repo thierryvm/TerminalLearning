@@ -7,13 +7,25 @@
 
 ## 🌐 22 December 2026 — Network security, what the machine shows to others
 
-*New module · 6 lessons · 98 lessons in total*
+*New module · 6 lessons · 101 lessons in total*
 
 **The challenge:** the Ethical hacking path knew how to search a machine from the inside. It said nothing about what it shows to the network: a forgotten port, a fake server, an email sent by someone else.
 
 **The decision:** a fourteenth module, on made-up machines. You read your addresses, spot a port open to everyone, unmask a sender and a lookalike domain, compare the fingerprint of a server, set a firewall without locking yourself out. The sixth lesson is a complete audit. No scanning tool is simulated, and the theory recalls that a written agreement is required. The terminal learns `ip`, `ufw` and `ssh-keyscan`, with their macOS and Windows equivalents.
 
-**The impact:** 14 modules, 98 lessons and 94 commands, in French and in English. Three career paths lead to it: cybersecurity, system administration and ethical hacking. A review replayed about 150 series of commands, right and wrong: two dead ends and about ten inaccuracies were fixed before going live.
+**The impact:** 14 modules, 101 lessons and 96 commands, in French and in English. Three career paths lead to it: cybersecurity, system administration and ethical hacking. A review replayed about 150 series of commands, right and wrong: two dead ends and about ten inaccuracies were fixed before going live.
+
+---
+
+## 📦 22 December 2026 — Free up a disk, make an archive
+
+*Files module · 95 lessons · four career paths*
+
+**The challenge:** a full disk stops a website without warning, and a backup that was never opened is worth nothing. The System administration path announced these lessons as “coming soon”, and the practice terminal could not simulate them.
+
+**The decision:** three more lessons in the Files module. You look for what fills a disk and delete it, you archive a folder with `tar` then prove that the backup can be restored, you open a `.zip` you received without scattering its files everywhere. The big files are made up: they only have a size, and the room really comes back when you delete them. On Windows, you learn `Get-PSDrive`, `Compress-Archive` and `Expand-Archive`.
+
+**The impact:** the outputs of Linux and PowerShell 7.7 were captured from real tools, and those of `tar` on macOS from the same program, libarchive. Four competencies announced as “coming soon” can now be learned, in four paths: System administration, Data, Support and Creative work. The Reference page reaches 93 commands.
 
 ---
 
@@ -107,9 +119,9 @@
 
 **The challenge:** doing the course again from the start was impossible. The “Reset” button of a lesson gave a fresh terminal, but still said “Exercise already done”. And putting everything back to zero would have closed the modules already earned.
 
-**The decision:** “Reset” now shows the exercise as on the first day. The dashboard gains “Start over”, with a confirmation: the lessons are to do again, and are archived instead of erased. What was passed once therefore keeps its modules open, on every device of the account.
+**The decision:** “Reset” now shows the exercise as on the first day. The dashboard gains “Start over”, with a confirmation: the lessons are to do again, and are archived instead of erased. What was passed once therefore keeps its modules open, on every device of the account. Each module already started also has its own “Start this module over” button, which leaves the others as they are.
 
-**The impact:** the progress shown goes back to 0, nothing closes. Homework, path exams and certificates do not move. 19 new tests, including a restart made offline and another one started in the middle of a sync.
+**The impact:** the progress shown goes back to 0, nothing closes. Homework, path exams and certificates do not move. 29 new tests, including a restart made offline and another one started in the middle of a sync.
 
 ---
 

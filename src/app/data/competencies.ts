@@ -208,10 +208,9 @@ export const REFERENTIALS: readonly CareerReferential[] = [
         id: 'archiver-un-jeu',
         level: 'operationnel',
         statement: 'Compresser et décompresser un jeu de données (tar.gz, zip).',
-        lessons: [],
+        lessons: ['fichiers/tar', 'fichiers/zip'],
         commands: ['tar', 'zip_unzip'],
         objectives: [{ framework: 'lpi-010', id: '013.1' }],
-        availableWhen: 'les leçons sur les archives',
       },
       {
         id: 'transformer-des-champs',

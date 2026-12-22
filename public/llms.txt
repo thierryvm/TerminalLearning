@@ -11,7 +11,7 @@ Terminal Learning is a beginner-friendly educational web app built with React an
 - **License**: Open source (MIT)
 - **Stack**: Vite 6, React 18, TypeScript strict, Tailwind CSS v4, Supabase, Vercel
 
-## Curriculum (14 modules, 98 lessons)
+## Curriculum (14 modules, 101 lessons)
 
 ### Module 1 — Navigation
 `pwd`, `ls`, `ls -la`, `cd`, command anatomy (`-l`/`--long`, `--`, `man ls`) — moving through the file system and reading any command
@@ -30,6 +30,9 @@ Terminal Learning is a beginner-friendly educational web app built with React an
 - https://terminallearning.dev/app/learn/fichiers/mv
 - https://terminallearning.dev/app/learn/fichiers/rm
 - https://terminallearning.dev/app/learn/fichiers/arborescence
+- https://terminallearning.dev/app/learn/fichiers/espace-disque
+- https://terminallearning.dev/app/learn/fichiers/tar
+- https://terminallearning.dev/app/learn/fichiers/zip
 - https://terminallearning.dev/app/learn/fichiers/find
 - https://terminallearning.dev/app/learn/fichiers/mission-fichiers
 
