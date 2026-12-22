@@ -32,7 +32,7 @@ export const REFERENTIALS_EN: Record<string, CompetencyText> = {
     statement: 'Write a small script, then the crontab line that runs it at a set time.',
   },
   'lire-les-journaux-du-serveur': {
-    statement: 'Find the time and the cause of an outage in the logs of a server.',
+    statement: 'Find the time and the cause of an outage in the logs of a server, then the unusual logins.',
   },
   'liberer-un-disque-plein': {
     statement: 'Find what is filling a disk, then archive or delete without breaking anything.',

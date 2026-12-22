@@ -71,9 +71,9 @@ export const ADMIN_SYSTEME: CareerReferential = {
     {
       id: 'lire-les-journaux-du-serveur',
       level: 'operationnel',
-      statement: 'Retrouver dans les journaux d’un serveur l’heure et la cause d’une panne.',
-      lessons: ['journaux/lire-un-journal'],
-      commands: ['journalctl', 'grep', 'head_tail'],
+      statement: 'Retrouver dans les journaux d’un serveur l’heure et la cause d’une panne, puis les connexions inhabituelles.',
+      lessons: ['journaux/lire-un-journal', 'journaux/connexions', 'journaux/force-brute'],
+      commands: ['journalctl', 'grep', 'head_tail', 'who', 'last'],
       objectives: [{ framework: 'lpi-102', id: '108.2' }],
     },
     {

@@ -23,37 +23,47 @@ import { streamSseEvents } from './_sse';
 const GEMINI_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
 // `gemini-2.0-flash` was shut down by Google on 1 June 2026. Default is now
 // the cheapest current model, `gemini-3.5-flash-lite` ($0.30 / $2.50 per
-// million tokens): the learner pays with their own key. `gemini-3.6-flash`
+// million tokens): the learner pays with their own key. `gemini-3.8-flash`
 // is offered as the better-quality option (see `modelChoices.ts`).
-// Sources (9 November 2026): https://ai.google.dev/gemini-api/docs/models,
+// Sources (21 December 2026): https://ai.google.dev/gemini-api/docs/models,
 // https://ai.google.dev/gemini-api/docs/pricing
 export const GEMINI_DEFAULT_MODEL = 'gemini-3.5-flash-lite';
 export const GEMINI_MAX_TOKENS = 1024;
 
+/** Output cap for a model whose thinking cannot go down to `minimal`. A ceiling, not a spend. */
+export const GEMINI_THINKING_MAX_TOKENS = 4096;
+
 /**
- * Thinking tokens count against `maxOutputTokens`: with our 1024 cap a model
- * that thinks at `medium` (the `gemini-3.6-flash` default) could return a cut
- * or empty answer. `MINIMAL` keeps the tutor's previous behaviour
- * (gemini-2.0-flash did not think).
- *
- * `thinkingLevel` is only sent to the models whose documented levels include
- * `minimal` (Gemini thinking guide, table "Controlling thinking", read on
- * 9 November 2026: https://ai.google.dev/gemini-api/docs/thinking).
- * Models before Gemini 3 reject the field with an error, and some Gemini 3+
- * models (3.8 Flash, 3.1 Pro, 4 Argon) do not accept `minimal`.
- * `gemini-3.5-flash-lite` already defaults to minimal; sending it explicitly
- * is harmless and keeps the request deterministic.
+ * Thinking tokens count against `maxOutputTokens`: with a 1024 cap, a model
+ * that thinks at `medium` (the `gemini-3.8-flash` default) could return a cut
+ * or empty answer. Each offered model gets the lowest level it documents
+ * (Gemini thinking guide, table "Controlling thinking", read on 21 December
+ * 2026: https://ai.google.dev/gemini-api/docs/thinking):
+ *  - 3.5 Flash-Lite accepts `minimal`, so 1024 tokens stay for the answer;
+ *  - 3.8 Flash starts at `low`, so it also gets a larger cap.
+ * Models before Gemini 3 reject the field with an error: any other model (env
+ * override) gets the request without it.
  */
-export const GEMINI_THINKING_LEVEL = 'MINIMAL';
+const GENERATION_CONFIG: Readonly<Record<string, GeminiGenerationConfig>> = {
+  'gemini-3.5-flash-lite': {
+    maxOutputTokens: GEMINI_MAX_TOKENS,
+    thinkingConfig: { thinkingLevel: 'MINIMAL' },
+  },
+  'gemini-3.8-flash': {
+    maxOutputTokens: GEMINI_THINKING_MAX_TOKENS,
+    thinkingConfig: { thinkingLevel: 'LOW' },
+  },
+};
 
-const MINIMAL_THINKING_MODELS: ReadonlySet<string> = new Set([
-  'gemini-3.5-flash-lite',
-  'gemini-3.6-flash',
-  'gemini-3-flash-preview',
-]);
+export interface GeminiGenerationConfig {
+  maxOutputTokens: number;
+  thinkingConfig?: { thinkingLevel: 'MINIMAL' | 'LOW' };
+}
 
-export function acceptsMinimalThinking(model: string): boolean {
-  return MINIMAL_THINKING_MODELS.has(model.toLowerCase());
+export function geminiGenerationConfig(model: string): GeminiGenerationConfig {
+  return Object.prototype.hasOwnProperty.call(GENERATION_CONFIG, model)
+    ? GENERATION_CONFIG[model]
+    : { maxOutputTokens: GEMINI_MAX_TOKENS };
 }
 
 interface GeminiFrame {
@@ -101,12 +111,7 @@ export async function chat(params: ChatParams): Promise<ChatStream> {
   const body = JSON.stringify({
     contents,
     systemInstruction: { parts: [{ text: params.systemPrompt }] },
-    generationConfig: {
-      maxOutputTokens: GEMINI_MAX_TOKENS,
-      ...(acceptsMinimalThinking(params.model)
-        ? { thinkingConfig: { thinkingLevel: GEMINI_THINKING_LEVEL } }
-        : {}),
-    },
+    generationConfig: geminiGenerationConfig(params.model),
   });
 
   let res: Response;

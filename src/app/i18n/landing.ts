@@ -486,6 +486,7 @@ export const LANDING_CONTENT_EN = {
         'Read back what commands left behind, passwords included.',
         'Understand connections and SSH keys.',
         'See a machine through the eyes of an attacker, then close what they would have found.',
+        'The heart of the job: read the logs, spot the intrusion, piece the facts together and seal the evidence.',
       ],
       mission: 'Who logged in last night?',
     },

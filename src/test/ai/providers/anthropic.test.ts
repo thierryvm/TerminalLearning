@@ -16,6 +16,7 @@ import {
   ANTHROPIC_MAX_TOKENS,
   ANTHROPIC_THINKING_MAX_TOKENS,
 } from '@/lib/ai/providers/anthropic';
+import { getModelChoices } from '@/lib/ai/providers/modelChoices';
 
 const FAKE_KEY = 'sk-ant-FAKE_TEST_KEY_DO_NOT_USE_0123';
 
@@ -208,7 +209,7 @@ describe('Anthropic chat — streaming + errors', () => {
 });
 
 describe('Anthropic chat — default model and thinking settings', () => {
-  type Body = { model: string; max_tokens: number; thinking?: unknown };
+  type Body = { model: string; max_tokens: number; thinking?: unknown; output_config?: unknown };
   async function sentBody(model: string): Promise<Body> {
     fetchSpy.mockResolvedValue(makeStreamResponse(['event: message_stop\ndata: {}\n\n']));
     await collect(
@@ -223,36 +224,30 @@ describe('Anthropic chat — default model and thinking settings', () => {
     return JSON.parse(init.body as string) as Body;
   }
 
-  it('defaults to Claude Sonnet 5.5 (`claude-sonnet-5-5`, Anthropic models overview)', () => {
-    expect(ANTHROPIC_DEFAULT_MODEL).toBe('claude-sonnet-5-5');
+  it('defaults to Claude Sonnet 5.6 (`claude-sonnet-5-6`, Anthropic models overview)', () => {
+    expect(ANTHROPIC_DEFAULT_MODEL).toBe('claude-sonnet-5-6');
   });
 
-  it('turns off up-front thinking on Sonnet 5.5 so the 1024-token cap stays for the answer', async () => {
-    const body = await sentBody('claude-sonnet-5-5');
-    expect(body.max_tokens).toBe(ANTHROPIC_MAX_TOKENS);
-    expect(body.thinking).toEqual({ type: 'between_tools' });
-  });
+  it.each(['claude-sonnet-5-6', 'claude-opus-5-6', 'claude-haiku-5-5'])(
+    'asks %s for low effort, with room for its thinking, and never a `thinking` field (400)',
+    async (model) => {
+      const body = await sentBody(model);
+      expect(body.max_tokens).toBe(ANTHROPIC_THINKING_MAX_TOKENS);
+      expect(body.output_config).toEqual({ effort: 'low' });
+      expect(body).not.toHaveProperty('thinking');
+      expect(body).not.toHaveProperty('temperature');
+    },
+  );
 
-  it('gives Opus 5.5 (thinking always on) a larger output cap and no thinking field', async () => {
-    const body = await sentBody('claude-opus-5-5');
-    expect(body.max_tokens).toBe(ANTHROPIC_THINKING_MAX_TOKENS);
-    expect(body).not.toHaveProperty('thinking');
-  });
-
-  it('leaves other models unchanged (no thinking field, 1024 cap)', async () => {
+  it('leaves other models unchanged (no effort, 1024 cap)', async () => {
     const body = await sentBody('claude-sonnet-4-6');
     expect(body.max_tokens).toBe(ANTHROPIC_MAX_TOKENS);
-    expect(body).not.toHaveProperty('thinking');
+    expect(body).not.toHaveProperty('output_config');
   });
 
-  it('maps each model to its documented options', () => {
-    expect(anthropicThinkingOptions('claude-sonnet-5-5')).toEqual({
-      max_tokens: ANTHROPIC_MAX_TOKENS,
-      thinking: { type: 'between_tools' },
-    });
-    expect(anthropicThinkingOptions('claude-opus-5-5')).toEqual({
-      max_tokens: ANTHROPIC_THINKING_MAX_TOKENS,
-    });
-    expect(anthropicThinkingOptions('claude-haiku-4-5')).toEqual({ max_tokens: ANTHROPIC_MAX_TOKENS });
+  it('covers every Claude model the learner can pick', () => {
+    for (const { id } of getModelChoices('anthropic')) {
+      expect(anthropicThinkingOptions(id).output_config, id).toEqual({ effort: 'low' });
+    }
   });
 });

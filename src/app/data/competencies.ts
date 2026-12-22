@@ -489,7 +489,7 @@ export const REFERENTIALS: readonly CareerReferential[] = [
         id: 'suivre-les-traces',
         level: 'autonome',
         statement: 'Retrouver dans les journaux les traces d’une attaque : connexions, force brute, pages visitées, et sceller les preuves.',
-        lessons: ['journaux/connexions', 'journaux/force-brute', 'journaux/journal-web', 'journaux/mission-enquete'],
+        lessons: ['journaux/lire-un-journal', 'journaux/connexions', 'journaux/force-brute', 'journaux/journal-web', 'journaux/mission-enquete'],
         commands: ['last', 'grep', 'uniq', 'cut', 'sha256sum'],
         objectives: [{ framework: 'lpi-102', id: '108.2' }],
         practice: 'Savoir ce que voit le défenseur permet de lui dire comment détecter la prochaine attaque.',

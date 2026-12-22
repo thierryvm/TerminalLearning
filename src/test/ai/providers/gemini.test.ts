@@ -11,8 +11,10 @@ import {
   geminiUrl,
   GEMINI_DEFAULT_MODEL,
   GEMINI_MAX_TOKENS,
-  acceptsMinimalThinking,
+  GEMINI_THINKING_MAX_TOKENS,
+  geminiGenerationConfig,
 } from '@/lib/ai/providers/gemini';
+import { getModelChoices } from '@/lib/ai/providers/modelChoices';
 
 const FAKE_KEY = 'AIzaFAKE_TEST_KEY_DO_NOT_USE_0123';
 
@@ -210,38 +212,32 @@ describe('Gemini chat — default model and thinking level', () => {
     expect(GEMINI_DEFAULT_MODEL).toBe('gemini-3.5-flash-lite');
   });
 
-  it.each(['gemini-3.5-flash-lite', 'gemini-3.6-flash'])(
-    'asks %s for minimal thinking so the 1024-token cap stays for the answer',
-    async (model) => {
-      const body = await sentBody(model);
-      expect(body.generationConfig).toEqual({
-        maxOutputTokens: GEMINI_MAX_TOKENS,
-        thinkingConfig: { thinkingLevel: 'MINIMAL' },
-      });
+  it('asks Flash-Lite for minimal thinking so the 1024-token cap stays for the answer', async () => {
+    const body = await sentBody('gemini-3.5-flash-lite');
+    expect(body.generationConfig).toEqual({
+      maxOutputTokens: GEMINI_MAX_TOKENS,
+      thinkingConfig: { thinkingLevel: 'MINIMAL' },
+    });
+  });
+
+  it('asks 3.8 Flash for its lowest level (`low`: it rejects `minimal`), with room for the thinking', async () => {
+    const body = await sentBody('gemini-3.8-flash');
+    expect(body.generationConfig).toEqual({
+      maxOutputTokens: GEMINI_THINKING_MAX_TOKENS,
+      thinkingConfig: { thinkingLevel: 'LOW' },
+    });
+  });
+
+  it.each(['gemini-2.5-flash-lite', 'gemini-2.0-flash', 'gemini-4-argon', 'constructor', ''])(
+    'sends no thinkingConfig to "%s", whose levels are not known here',
+    (model) => {
+      expect(geminiGenerationConfig(model)).toEqual({ maxOutputTokens: GEMINI_MAX_TOKENS });
     },
   );
 
-  it.each(['gemini-2.5-flash-lite', 'gemini-3.8-flash', 'gemini-4-argon'])(
-    'sends no thinkingConfig to %s, which does not accept the minimal level',
-    async (model) => {
-      const body = await sentBody(model);
-      expect(body.generationConfig).toEqual({ maxOutputTokens: GEMINI_MAX_TOKENS });
-    },
-  );
-
-  it('accepts minimal thinking only for the documented models', () => {
-    expect(acceptsMinimalThinking('gemini-3.5-flash-lite')).toBe(true);
-    expect(acceptsMinimalThinking('gemini-3.6-flash')).toBe(true);
-    expect(acceptsMinimalThinking('Gemini-3.6-Flash')).toBe(true);
-    expect(acceptsMinimalThinking('gemini-3-flash-preview')).toBe(true);
-    // Gemini 3+ models whose levels start at `low` (thinking guide table).
-    expect(acceptsMinimalThinking('gemini-3.8-flash')).toBe(false);
-    expect(acceptsMinimalThinking('gemini-3.1-pro-preview')).toBe(false);
-    expect(acceptsMinimalThinking('gemini-4-argon')).toBe(false);
-    // Before Gemini 3: `thinkingLevel` is an error.
-    expect(acceptsMinimalThinking('gemini-2.5-pro')).toBe(false);
-    expect(acceptsMinimalThinking('gemini-2.0-flash')).toBe(false);
-    expect(acceptsMinimalThinking('models/gemini-3.6-flash')).toBe(false);
-    expect(acceptsMinimalThinking('')).toBe(false);
+  it('knows the thinking level of every Gemini model the learner can pick', () => {
+    for (const { id } of getModelChoices('gemini')) {
+      expect(geminiGenerationConfig(id).thinkingConfig, id).toBeDefined();
+    }
   });
 });

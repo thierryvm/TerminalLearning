@@ -231,8 +231,13 @@ describe('AI tutor panel: the same in both languages', () => {
 
   it('in conversation, before the first question and after a refused key', async () => {
     const { en } = await sameInBoth(panel, saveAKey);
-    expect(en.container.textContent).toContain('Ask your first question about the command in this lesson.');
-    expect(en.container.textContent).toContain('Mode: Socratic');
+    expect(en.container.textContent).toContain('A question about the terminal or the site?');
+    expect(en.container.textContent).toContain('It guides you with questions');
+    cleanup();
+    await sameInBoth(panel, async (locale) => {
+      await saveAKey(locale);
+      fireEvent.click(screen.getByRole('button', { name: t(locale).panel.settingsAria }));
+    });
     expect(screen.getByRole('button', { name: 'Forget my key' })).toBeTruthy();
     expect(screen.getByRole('radiogroup', { name: 'AI provider' })).toBeTruthy();
     cleanup();
@@ -245,14 +250,14 @@ describe('AI tutor panel: the same in both languages', () => {
       await screen.findByRole('alert');
     };
     await sameInBoth(panel, ask);
-    expect(screen.getByRole('alert').textContent).toBe(`invalid_key — ${AI_TUTOR_ERRORS_EN.invalid_key}`);
+    expect(screen.getByRole('alert').textContent).toBe(`${AI_TUTOR_ERRORS_EN.invalid_key} (invalid_key)`);
     cleanup();
 
-    // A quota error: the one message lib/ai writes in French.
+    // Another code, with its French sentence on the French page.
     fetchSpy.mockImplementation(async () => new Response('{}', { status: 402 }));
     const { frWords } = await sameInBoth(panel, ask);
     expect(frWords).toContain('Crédit ou quota épuisé sur cette clé.');
-    expect(screen.getByRole('alert').textContent).toBe(`quota_exceeded — ${AI_TUTOR_ERRORS_EN.quota_exceeded}`);
+    expect(screen.getByRole('alert').textContent).toBe(`${AI_TUTOR_ERRORS_EN.quota_exceeded} (quota_exceeded)`);
   });
 
   it('with an answer in the conversation', async () => {
@@ -293,8 +298,11 @@ describe('AI tutor panel: the same in both languages', () => {
     const en = JSON.parse(bodies.en) as typeof fr;
     expect(en.model).toBe(fr.model);
     expect(en.messages.map((m) => m.role)).toEqual(fr.messages.map((m) => m.role));
-    // Only the system prompt differs: it is the one of the language asked.
-    expect(en.messages[en.messages.length - 1]).toEqual(fr.messages[fr.messages.length - 1]);
+    // The system prompt and the lesson titles are in the language of the page; the question is the same.
+    const question = (b: typeof fr) => b.messages[b.messages.length - 1].content.split('<user_question>')[1];
+    expect(question(en)).toBe(question(fr));
+    expect(en.messages[en.messages.length - 1].content).toContain('Offensive security');
+    expect(fr.messages[fr.messages.length - 1].content).toContain('Sécurité offensive');
     expect(en.messages[0].content).not.toBe(fr.messages[0].content);
   });
 

@@ -861,6 +861,10 @@ const EXERCISE: Entry[] = [
  */
 const STEP_FEEDBACK: Entry[] = [
   [
+    'Il manque l\'empreinte de l\'autre journal.',
+    'The fingerprint of the other log is missing.',
+  ],
+  [
     'Le journal vous cache les lignes des autres comptes : recommencez avec les droits d\'administrateur.',
     'The log hides the lines of the other accounts from you: start again with administrator rights.',
   ],

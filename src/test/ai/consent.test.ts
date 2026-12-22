@@ -52,19 +52,10 @@ describe('readConsentRecord — empty / malformed', () => {
   });
 });
 
-describe('readConsentRecord — legacy migration', () => {
-  it('migrates the legacy `"true"` literal to a fresh JSON record', () => {
+describe('readConsentRecord — first version', () => {
+  it('asks again after the bare `"true"` of the first version: what is sent has changed since', () => {
     localStorage.setItem(CONSENT_KEY, 'true');
-    const record = readConsentRecord();
-    expect(record).not.toBeNull();
-    expect(record!.version).toBe(CONSENT_VERSION);
-    expect(record!.acceptedAt).toBe(NOW);
-    expect(record!.expiresAt).toBe(NOW + CONSENT_TTL_MS);
-    // The migration is persisted — the next read returns the same record
-    // without re-running the migration branch.
-    const persisted = JSON.parse(localStorage.getItem(CONSENT_KEY)!);
-    expect(persisted.version).toBe(CONSENT_VERSION);
-    expect(persisted.acceptedAt).toBe(NOW);
+    expect(readConsentRecord()).toBeNull();
   });
 });
 
