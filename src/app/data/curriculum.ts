@@ -433,7 +433,7 @@ export const curriculum: Module[] = [
             content: '$ ls\nDocuments  Downloads  projets',
             contentByEnv: {
               macos: '$ ls\nDesktop  Documents  Downloads  Library  Movies  Music  Pictures  Public  projets',
-              windows: 'PS> Get-ChildItem\n\n    Directory: C:\\Users\\user\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\nd----           3/30/2026 10:00 AM                Documents\nd----           3/30/2026 10:00 AM                Downloads\nd----           3/30/2026 10:00 AM                projets\n-a---           3/30/2026 10:00 AM            107 .bashrc\n-a---           3/30/2026 10:00 AM             86 .profile\n-a---           3/30/2026 10:00 AM            136 .zshrc',
+              windows: 'PS> Get-ChildItem\n\n    Directory: C:\\Users\\user\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\nd-r--           3/30/2026 10:00 AM                Contacts\nd-r--           3/30/2026 10:00 AM                Desktop\nd-r--           3/30/2026 10:00 AM                Documents\nd-r--           3/30/2026 10:00 AM                Downloads\nd-r--           3/30/2026 10:00 AM                Favorites\nd-r--           3/30/2026 10:00 AM                Links\nd-r--           3/30/2026 10:00 AM                Music\nd-r--           3/30/2026 10:00 AM                Pictures\nd----           3/30/2026 10:00 AM                projets\nd-r--           3/30/2026 10:00 AM                Saved Games\nd-r--           3/30/2026 10:00 AM                Searches\nd-r--           3/30/2026 10:00 AM                Videos',
             },
             label: 'ls simple',
             labelByEnv: { windows: 'Get-ChildItem (alias : ls, dir)' },
@@ -486,7 +486,7 @@ export const curriculum: Module[] = [
             content: '$ ls -l\ntotal 12\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 Documents\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 Downloads\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 projets',
             contentByEnv: {
               macos: '$ ls -l\ntotal 0\ndrwx------ 2 user staff     64 Mar 30 10:00 Desktop\ndrwx------ 4 user staff    128 Mar 30 10:00 Documents\ndrwx------ 2 user staff     64 Mar 30 10:00 Downloads\ndrwx------ 2 user staff     64 Mar 30 10:00 Library\ndrwx------ 2 user staff     64 Mar 30 10:00 Movies\ndrwx------ 2 user staff     64 Mar 30 10:00 Music\ndrwx------ 2 user staff     64 Mar 30 10:00 Pictures\ndrwxr-xr-x 2 user staff     64 Mar 30 10:00 Public\ndrwxr-xr-x 5 user staff    160 Mar 30 10:00 projets',
-              windows: 'PS> Get-ChildItem\n\n    Directory: C:\\Users\\user\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\nd----           3/30/2026 10:00 AM                Documents\nd----           3/30/2026 10:00 AM                Downloads\nd----           3/30/2026 10:00 AM                projets\n-a---           3/30/2026 10:00 AM            107 .bashrc\n-a---           3/30/2026 10:00 AM             86 .profile\n-a---           3/30/2026 10:00 AM            136 .zshrc',
+              windows: 'PS> Get-ChildItem\n\n    Directory: C:\\Users\\user\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\nd-r--           3/30/2026 10:00 AM                Contacts\nd-r--           3/30/2026 10:00 AM                Desktop\nd-r--           3/30/2026 10:00 AM                Documents\nd-r--           3/30/2026 10:00 AM                Downloads\nd-r--           3/30/2026 10:00 AM                Favorites\nd-r--           3/30/2026 10:00 AM                Links\nd-r--           3/30/2026 10:00 AM                Music\nd-r--           3/30/2026 10:00 AM                Pictures\nd----           3/30/2026 10:00 AM                projets\nd-r--           3/30/2026 10:00 AM                Saved Games\nd-r--           3/30/2026 10:00 AM                Searches\nd-r--           3/30/2026 10:00 AM                Videos',
             },
             label: 'ls -l (format long)',
             labelByEnv: { windows: 'Get-ChildItem (déjà détaillé)' },
@@ -514,7 +514,7 @@ export const curriculum: Module[] = [
             content:
               'Les fichiers commençant par un `.` sont cachés. Vous pouvez combiner les flags : `ls -la` ou `ls -al` — les deux sont équivalents.',
             contentByEnv: {
-              windows: 'Sous Windows, un nom qui commence par un `.` n\'est pas caché : `.bashrc` ou `.env` apparaissent sans `-Force`. Est caché ce qui porte l\'attribut « caché » (le `h` de la colonne Mode), comme le dossier `.git` que Git crée.',
+              windows: 'Sous Windows, un nom qui commence par un `.` n\'est pas caché : `.gitconfig` ou `.env` apparaissent sans `-Force`. Est caché ce qui porte l\'attribut « caché » (le `h` de la colonne Mode), comme le dossier `.git` que Git crée.',
             },
           },
           {
@@ -702,7 +702,7 @@ export const curriculum: Module[] = [
             content: '$ mkdir mon-dossier\n$ ls\nDocuments  Downloads  mon-dossier  projets',
             contentByEnv: {
               macos: '$ mkdir mon-dossier\n$ ls\nDesktop  Documents  Downloads  Library  Movies  Music  Pictures  Public  mon-dossier  projets',
-              windows: 'PS> mkdir mon-dossier\n# PowerShell affiche les détails du dossier créé\nPS> Get-ChildItem -Directory -Name\nDocuments\nDownloads\nmon-dossier\nprojets',
+              windows: 'PS> mkdir mon-dossier\n# PowerShell affiche les détails du dossier créé\nPS> Get-ChildItem -Directory -Name\nContacts\nDesktop\nDocuments\nDownloads\nFavorites\nLinks\nmon-dossier\nMusic\nPictures\nprojets\nSaved Games\nSearches\nVideos',
             },
             label: 'Créer un répertoire',
           },
@@ -811,7 +811,7 @@ export const curriculum: Module[] = [
             content: '$ cp -r Documents documents-backup\n$ ls\nDocuments  documents-backup  Downloads  projets',
             contentByEnv: {
               macos: '$ cp -r Documents documents-backup\n$ ls\nDesktop  Documents  Downloads  Library  Movies  Music  Pictures  Public  documents-backup  projets',
-              windows: 'PS> Copy-Item -Recurse Documents documents-backup\nPS> Get-ChildItem -Directory -Name\nDocuments\ndocuments-backup\nDownloads\nprojets',
+              windows: 'PS> Copy-Item -Recurse Documents documents-backup\nPS> Get-ChildItem -Directory -Name\nContacts\nDesktop\nDocuments\ndocuments-backup\nDownloads\nFavorites\nLinks\nMusic\nPictures\nprojets\nSaved Games\nSearches\nVideos',
             },
             label: 'Copier un répertoire (-r)',
             labelByEnv: {
@@ -2317,7 +2317,7 @@ export const curriculum: Module[] = [
             type: 'code',
             content: '$ ls -la > liste-fichiers.txt\n$ cat liste-fichiers.txt\n[liste de tous les fichiers]',
             contentByEnv: {
-              windows: 'PS> Get-ChildItem -Name > liste-fichiers.txt\nPS> Get-Content liste-fichiers.txt\nDocuments\nDownloads\nprojets\n.bashrc\n.profile\n.zshrc',
+              windows: 'PS> Get-ChildItem -Name > liste-fichiers.txt\nPS> Get-Content liste-fichiers.txt\nContacts\nDesktop\nDocuments\nDownloads\nFavorites\nLinks\nMusic\nPictures\nprojets\nSaved Games\nSearches\nVideos',
             },
             label: 'Sauvegarder le résultat d\'une commande',
           },
@@ -2362,7 +2362,7 @@ export const curriculum: Module[] = [
             content: '$ ls -la | grep "^d"\ndrwxr-xr-x 5 user user   4096 Mar 30 10:00 .\ndrwxr-xr-x 5 user user   4096 Mar 30 10:00 ..\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 Documents\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 Downloads\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 projets',
             contentByEnv: {
               macos: '$ ls -la | grep "^d"\ndrwxr-xr-x 14 user staff    448 Mar 30 10:00 .\ndrwxr-xr-x 14 user staff    448 Mar 30 10:00 ..\ndrwx------ 2 user staff     64 Mar 30 10:00 Desktop\ndrwx------ 4 user staff    128 Mar 30 10:00 Documents\ndrwx------ 2 user staff     64 Mar 30 10:00 Downloads\ndrwx------ 2 user staff     64 Mar 30 10:00 Library\ndrwx------ 2 user staff     64 Mar 30 10:00 Movies\ndrwx------ 2 user staff     64 Mar 30 10:00 Music\ndrwx------ 2 user staff     64 Mar 30 10:00 Pictures\ndrwxr-xr-x 2 user staff     64 Mar 30 10:00 Public\ndrwxr-xr-x 5 user staff    160 Mar 30 10:00 projets',
-              windows: 'PS> Get-ChildItem -Name | Select-String "^d"\nDocuments\nDownloads',
+              windows: 'PS> Get-ChildItem -Name | Select-String "^d"\nDesktop\nDocuments\nDownloads',
             },
             labelByEnv: { windows: 'Filtrer les noms qui commencent par d' },
             label: 'Filtrer les répertoires',
