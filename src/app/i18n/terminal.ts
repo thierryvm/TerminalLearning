@@ -1056,8 +1056,24 @@ const EXERCISE: Entry[] = [
     'It is a preset, but not the one you were asked for: look for `gruvbox-rainbow`.',
   ],
   [
-    'Le préréglage s\'est affiché, mais Starship ne le lit pas encore. Écrivez-le dans `~/.config/starship.toml`, avec l\'option `-o`.',
-    'The preset was shown, but Starship does not read it yet. Write it in `~/.config/starship.toml`, with the `-o` option.',
+    'C\'est le bon préréglage, mais Starship ne le lit pas encore. Écrivez-le dans `~/.config/starship.toml`, avec l\'option `-o`.',
+    'It is the right preset, but Starship does not read it yet. Write it to `~/.config/starship.toml`, with the `-o` option.',
+  ],
+  [
+    'Le préréglage est en place, mais Starship est éteint. Faites relire votre `~/.bashrc`, qui l\'allume.',
+    'The preset is in place, but Starship is off. Make the terminal read your `~/.bashrc` again: it turns it on.',
+  ],
+  [
+    'Cette ligne marcherait sur un vrai système, mais ce terminal-ci ne connaît que celle de la théorie, avec `eval`.',
+    'This line would work on a real system, but this terminal only knows the one from the theory, with `eval`.',
+  ],
+  [
+    'Cette ligne arrive trop tard : dans `~/.zshrc`, le thème et les plugins se choisissent avant la ligne qui met Oh My Zsh en marche. Cliquez sur « Réinitialiser », puis laissez Oh My Zsh modifier le fichier lui-même.',
+    'This line comes too late: in `~/.zshrc`, the theme and the plugins are chosen before the line that starts Oh My Zsh. Click "Reset", then let Oh My Zsh change the file itself.',
+  ],
+  [
+    'Votre aide-mémoire est vide ou a disparu. Écrivez au moins une ligne dans `~/memo.txt`, ou cliquez sur « Réinitialiser » pour retrouver l\'ancien.',
+    'Your memo is empty or gone. Write at least one line in `~/memo.txt`, or click "Reset" to get the old one back.',
   ],
   [
     'Le thème a changé, mais ce n\'est pas `agnoster`.',

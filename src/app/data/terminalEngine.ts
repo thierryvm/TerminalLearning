@@ -35,7 +35,7 @@ import { listEvents, runJournalctl } from './commands/journal';
 import { runFormatHex, runStrings, runXxd } from './commands/hexdump';
 import { runBase64, runSha256sum, runShasum } from './commands/encoding';
 import { expandAliases, runAlias } from './commands/aliases';
-import { definePsFunction, isDefaultAlias, joinPsBlocks, psFolderCommand, runPsAlias } from './commands/psAliases';
+import { definePsFunction, isDefaultAlias, joinPsBlocks, psFolderCommand, runPsAlias, wordAfterQuote } from './commands/psAliases';
 import { ansiPieces, decodeBashPrompt, decodeZshPrompt, psColorCodes, type PromptContext, type PromptPiece } from './commands/promptStyle';
 import { provideShell } from './shellProbe';
 import { runEcho, runPrintf } from './commands/echo';
@@ -307,7 +307,7 @@ function drawPrompt(state: TerminalState, env: TerminalEnv): PromptPiece[] | nul
   if (env === 'windows') {
     const theme = poshTheme(body);
     if (theme) return themedPrompt(state, env, 'posh', theme);
-  } else if (env === 'linux' && starshipRuns(state)) {
+  } else if (env === 'linux' && starshipRuns(state) && starshipInstalled(state)) {
     const config = getNode(state.root, resolvePath(state, STARSHIP_CONFIG));
     return themedPrompt(state, env, 'starship', starshipPreset(config?.type === 'file' ? config.content : undefined));
   }
@@ -3229,6 +3229,8 @@ function runLine(state: TerminalState, typed: string, env: TerminalEnv): Command
     for (const item of parsed.list) {
       if (item.op === '&&' && status !== 0) continue;
       if (item.op === '||' && status === 0) continue;
+      const poshHere = env === 'windows' && !item.stages.some((stage) => stage.redirects.length) ? startPosh(item.stages.map((stage) => stage.text).join(' | '), s) : null;
+      if (poshHere) { screen = [...screen, ...poshHere.lines]; s = { ...poshHere.newState, lastStatus: 0 }; status = 0; open = false; continue; }
       const exit = item.stages.length === 1 ? exitStatus(s, item.stages[0].text, env) : null;
       if (exit !== null) { scriptExited = true; status = exit; break; }
       const r = runPipeline(s, item.stages, env);
@@ -4282,6 +4284,8 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
   const trimmed = typedLine;
   // Only redirections (`> vide.txt`): the shell has done the work.
   if (!trimmed) return { lines: [], newState, status: 0 };
+  const extra = env === 'windows' && /^(?:add|set)-content\s/i.test(trimmed) ? wordAfterQuote(trimmed) : undefined;
+  if (extra !== undefined) return { lines: [{ text: `${/^add/i.test(trimmed) ? 'Add' : 'Set'}-Content: A positional parameter cannot be found that accepts argument '${extra}'.`, type: 'error' }], newState, status: 1 };
   if (env === 'linux' && isStarshipInit(trimmed) && starshipInstalled(newState)) return { lines: [], newState: startStarship(newState), status: 0 };
   const plugins = env === 'macos' ? pluginList(trimmed) : undefined;
   if (plugins !== undefined) return { lines: [], newState: withVariable(newState, 'plugins', plugins), status: 0 };

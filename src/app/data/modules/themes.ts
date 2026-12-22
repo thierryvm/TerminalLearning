@@ -6,7 +6,7 @@
  */
 import type { EnvId, ExerciseCheckContext, Lesson } from '../curriculum';
 import { OMZ_PROMPTS } from '../commands/omzPrompts';
-import { omzAliases } from '../commands/promptTools';
+import { omzAliases, omzTheme, poshTheme, starshipPreset, starshipRuns } from '../commands/promptTools';
 import type { DirectoryNode, FSNode } from '../commands/types';
 import { withNode } from '../commands/gitTree';
 import { homeFileContent, inHomeDir, printedError } from '../exerciseSteps';
@@ -59,55 +59,69 @@ const readyForThemes: LessonSetup = {
 
 const PROJECT = ['home', 'user', 'projets'];
 const drawing = (state: State, env: EnvId): string => (promptIn(state, PROJECT, env) ?? []).map((p) => p.text).join('');
-/** Three themes begin with a round edge, others hold their own sign: what a hand-made prompt does not have. */
-const THEMED = /[\ue0b0\ue0b6\ue0a0\ue5fb❯➜╭]/;
-const themed = (state: State, env: EnvId): boolean => THEMED.test(drawing(state, env));
+/** The tool of the system draws the prompt: one made by hand is not a theme. */
+const themed = (state: State, env: EnvId): boolean =>
+  env === 'linux' ? starshipRuns(state) : env === 'windows' ? poshTheme(state.psFunctions?.prompt) !== undefined : omzTheme(state.shellVars?.PROMPT) !== undefined;
 const branchShown = (state: State, env: EnvId): boolean => themed(state, env) && drawing(state, env).includes(state.git?.branch ?? 'main');
 
 /** The session a new window would open: only what the configuration file says. */
 const reopened = ({ env, state }: Ctx): State => after({
   ...state,
-  aliases: without(state.aliases, 'menu', 'h', 'hs', 'hl', 'hsi'),
+  aliases: env === 'macos' ? {} : without(state.aliases, 'menu'),
   psFunctions: without(state.psFunctions, 'menu', 'prompt'),
   shellVars: without(state.shellVars, 'PS1', 'PROMPT', 'PROMPT_COMMAND', 'ZSH_THEME', 'plugins'),
   envVars: without(state.envVars, 'PS1', 'PROMPT'),
 }, RELOAD[env], env);
 const keptTheme = (ctx: Ctx): boolean => kept(config(ctx)) && themed(reopened(ctx), ctx.env);
-const changed = (ctx: Ctx): boolean => config(ctx) !== config(ctx, ctx.prevState);
+/** The lines this command brought into the file. */
+const added = (ctx: Ctx): string => {
+  const before = new Set(config(ctx, ctx.prevState).split('\n'));
+  return config(ctx).split('\n').filter((l) => !before.has(l)).join('\n');
+};
+/** On a Mac, a setting written after the line that starts Oh My Zsh changes nothing. */
+const tooLate = (ctx: Ctx, name: string): boolean =>
+  (config(ctx).split('oh-my-zsh.sh')[1] ?? '').split('\n').some((l) => l.trimStart().startsWith(`${name}=`));
 
-const GRUVBOX = '\u{f0548}';
+const GRUVBOX = 'gruvbox-rainbow';
+const gruvboxSaved = (state: State): boolean => starshipPreset(homeFileContent(state, '.config', 'starship.toml')) === GRUVBOX;
 const AGNOSTER = OMZ_PROMPTS.agnoster;
-const historyOn = (state: State): boolean => state.aliases?.hs !== undefined;
+const historyOn = (state: State): boolean => state.aliases?.hs === 'history | grep';
 const gitOn = (state: State): boolean => state.aliases?.gst !== undefined;
 
 const LOST = 'Vos anciennes lignes ont disparu : le fichier a été remplacé au lieu d\'être complété. Cliquez sur « Réinitialiser » pour les retrouver.';
 const EXPANDED = 'La ligne est arrivée abîmée dans le fichier. Entourez-la de guillemets simples, puis ajoutez-la de nouveau.';
 const EXPANDED_WINDOWS = 'La ligne n\'est pas arrivée entière dans le profil. Entourez-la de guillemets doubles, puis ajoutez-la de nouveau.';
+const UNSUPPORTED = 'Cette ligne marcherait sur un vrai système, mais ce terminal-ci ne connaît que celle de la théorie, avec `eval`.';
 const NOT_READ = 'La ligne est bien dans le fichier. Il reste à le faire relire par le terminal.';
 const SESSION_ONLY = 'Le thème est là, mais seulement jusqu\'à la fermeture du terminal. Écrivez la ligne dans votre fichier de configuration.';
 const WRONG_PRESET = 'C\'est bien un préréglage, mais pas celui demandé : cherchez `gruvbox-rainbow`.';
-const NOT_WRITTEN = 'Le préréglage s\'est affiché, mais Starship ne le lit pas encore. Écrivez-le dans `~/.config/starship.toml`, avec l\'option `-o`.';
+const STARSHIP_OFF = 'Le préréglage est en place, mais Starship est éteint. Faites relire votre `~/.bashrc`, qui l\'allume.';
+const NOT_WRITTEN = 'C\'est le bon préréglage, mais Starship ne le lit pas encore. Écrivez-le dans `~/.config/starship.toml`, avec l\'option `-o`.';
 const WRONG_THEME = 'Le thème a changé, mais ce n\'est pas `agnoster`.';
 const THEME_NOT_KEPT = 'Le thème est là, mais seulement pour cette session. Oh My Zsh a une autre commande, qui l\'écrit dans votre `~/.zshrc`.';
+const TOO_LATE = 'Cette ligne arrive trop tard : dans `~/.zshrc`, le thème et les plugins se choisissent avant la ligne qui met Oh My Zsh en marche. Cliquez sur « Réinitialiser », puis laissez Oh My Zsh modifier le fichier lui-même.';
 const GIT_LOST = 'Le plugin `git` a disparu de la liste. Remettez-le : les deux doivent être allumés.';
 const NO_THEME_YET = 'Vous êtes dans `projets`, mais l\'invite n\'a plus de thème. Faites relire votre fichier de configuration.';
 const MENU_NOT_KEPT = '`menu` marche, mais seulement jusqu\'à la fermeture du terminal. Écrivez-le dans votre fichier de configuration.';
 const MENU_FROM_HERE = 'Dans le fichier, le chemin de l\'aide-mémoire doit commencer par `~`. Sinon `menu` ne marche que depuis un seul dossier.';
 const MENU_READ_FIRST = '`menu` est bien écrit dans le fichier. Il reste à le faire relire par le terminal.';
+const MEMO_LOST = 'Votre aide-mémoire est vide ou a disparu. Écrivez au moins une ligne dans `~/memo.txt`, ou cliquez sur « Réinitialiser » pour retrouver l\'ancien.';
 const MENU_WRONG = 'La ligne de `menu` n\'est pas encore juste dans le fichier. Relisez-la : le mot du début, les guillemets, le chemin de l\'aide-mémoire.';
 const MENU_FUNCTION = 'Une fonction marcherait sur un vrai système, mais ce terminal-ci ne la lit pas. Faites `menu` avec un alias, comme `notes` dans la théorie.';
 
 /** What `menu` prints from a folder, read in a file nobody sees. */
+const memo = (state: State): string => (homeFileContent(state, MEMO_FILE) ?? '').trim();
 const printsFrom = (state: State, env: EnvId, cwd: string[]): boolean =>
-  (homeFileContent(after({ ...state, cwd }, 'menu > ~/.menu-essai', env), '.menu-essai') ?? '').includes('Mon menu');
+  memo(state) !== '' && (homeFileContent(after({ ...state, cwd }, 'menu > ~/.menu-essai', env), '.menu-essai') ?? '').includes(memo(state));
 /** From the root of the disk: the only proof that it works everywhere. */
 const prints = (state: State, env: EnvId): boolean => printsFrom(state, env, []);
 
 function turnOnAdvice(ctx: Ctx): string | undefined {
   if (!kept(config(ctx))) return LOST;
   if (keptTheme(ctx)) return themed(ctx.state, ctx.env) ? undefined : NOT_READ;
-  if (changed(ctx)) return EXPANDED;
-  return themed(ctx.state, ctx.env) && ctx.state.shellVars !== ctx.prevState.shellVars ? SESSION_ONLY : undefined;
+  if (/`\s*starship init|<\(\s*starship init/.test(added(ctx))) return UNSUPPORTED;
+  if (added(ctx).includes('starship')) return EXPANDED;
+  return themed(ctx.state, ctx.env) && !themed(ctx.prevState, ctx.env) ? SESSION_ONLY : undefined;
 }
 
 export const themes: Lesson = {
@@ -247,6 +261,7 @@ export const themes: Lesson = {
           if (ctx.env === 'linux') return turnOnAdvice(ctx);
           if (!kept(config(ctx))) return LOST;
           if (reopened(ctx).shellVars?.PROMPT === AGNOSTER) return NOT_READ;
+          if (tooLate(ctx, 'ZSH_THEME')) return TOO_LATE;
           if (ctx.state.shellVars?.PROMPT === AGNOSTER) return THEME_NOT_KEPT;
           return ctx.state.shellVars?.PROMPT !== ctx.prevState.shellVars?.PROMPT ? WRONG_THEME : undefined;
         },
@@ -263,7 +278,7 @@ export const themes: Lesson = {
           windows: 'La flèche ↑ rappelle votre ligne. Entourez-la de guillemets doubles, avec la commande qui ajoute sans effacer.',
         },
         check: (ctx) => {
-          if (ctx.env === 'linux') return drawing(ctx.state, 'linux').includes(GRUVBOX);
+          if (ctx.env === 'linux') return themed(ctx.state, 'linux') && gruvboxSaved(ctx.state);
           if (ctx.env === 'windows') return keptTheme(ctx) && themed(ctx.state, 'windows');
           const later = reopened(ctx);
           return kept(config(ctx)) && historyOn(ctx.state) && historyOn(later) && gitOn(later);
@@ -271,10 +286,12 @@ export const themes: Lesson = {
         warn: (ctx) => {
           if (!kept(config(ctx))) return LOST;
           if (ctx.env === 'linux') {
+            if (gruvboxSaved(ctx.state)) return STARSHIP_OFF;
             if (!/\bstarship\s+preset\b/.test(ctx.command) || printedError(ctx.lines) || /\s(?:-l|--list)\b/.test(ctx.command)) return undefined;
-            return homeFileContent(ctx.state, '.config', 'starship.toml') === undefined ? NOT_WRITTEN : WRONG_PRESET;
+            return ctx.command.includes(GRUVBOX) ? NOT_WRITTEN : WRONG_PRESET;
           }
-          if (ctx.env === 'windows') return changed(ctx) ? (keptTheme(ctx) ? undefined : EXPANDED_WINDOWS) : undefined;
+          if (ctx.env === 'windows') return keptTheme(ctx) || !/oh-my-posh|invoke-expression|\biex\b/i.test(added(ctx)) ? undefined : EXPANDED_WINDOWS;
+          if (tooLate(ctx, 'plugins')) return TOO_LATE;
           const later = reopened(ctx);
           if (historyOn(later) && !gitOn(later)) return GIT_LOST;
           return historyOn(later) && !historyOn(ctx.state) ? NOT_READ : undefined;
@@ -295,19 +312,21 @@ export const themes: Lesson = {
         check: (ctx) => kept(config(ctx)) && prints(ctx.state, ctx.env) && prints(reopened(ctx), ctx.env),
         warn: (ctx) => {
           if (!kept(config(ctx))) return LOST;
+          if (!memo(ctx.state)) return MEMO_LOST;
           const later = reopened(ctx);
           if (prints(later, ctx.env)) return MENU_READ_FIRST;
           if (printsFrom(later, ctx.env, ['home', 'user'])) return MENU_FROM_HERE;
-          if (prints(ctx.state, ctx.env)) return MENU_NOT_KEPT;
-          if (ctx.env !== 'windows' && /^\s*(?:function\s+menu\b|menu\s*\()/m.test(config(ctx) ?? '')) return MENU_FUNCTION;
-          return changed(ctx) ? MENU_WRONG : undefined;
+          const written = /^[^#\n]*\bmenu\b/m.test(added(ctx));
+          if (prints(ctx.state, ctx.env) && !written) return MENU_NOT_KEPT;
+          if (ctx.env !== 'windows' && /^[ \t]*(?:function[ \t]+menu\b|menu[ \t]*\()/m.test(config(ctx)) && !/^[ \t]*alias[ \t]+menu=/m.test(config(ctx))) return MENU_FUNCTION;
+          return written ? MENU_WRONG : undefined;
         },
       },
       {
         instruction: 'Il ne reste qu\'à ouvrir votre menu.',
         hint: 'C\'est le mot que vous venez de créer.',
-        check: (ctx) => /^menu\s*(?:$|[;&|])/i.test(ctx.command.trim()) && !printedError(ctx.lines) && prints(ctx.state, ctx.env),
-        warn: (ctx) => (!prints(ctx.state, ctx.env) && prints(reopened(ctx), ctx.env) ? MENU_READ_FIRST : undefined),
+        check: (ctx) => /(?:^|[;&|])\s*menu\s*(?:$|[;&|])/i.test(ctx.command) && !printedError(ctx.lines) && prints(ctx.state, ctx.env),
+        warn: (ctx) => (!memo(ctx.state) ? MEMO_LOST : !prints(ctx.state, ctx.env) && prints(reopened(ctx), ctx.env) ? MENU_READ_FIRST : undefined),
       },
     ],
     successMessage: 'Un thème, votre branche sous les yeux et un menu rien qu\'à vous : ce terminal ne ressemble à aucun autre. Quand une commande vous plaît, ajoutez-la à votre aide-mémoire.',

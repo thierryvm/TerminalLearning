@@ -83,6 +83,52 @@ describe('wrong answers get an explanation', () => {
   });
 });
 
+describe('what a review found', () => {
+  const ON = [INIT, 'source ~/.bashrc'];
+  const START = [...ON, GRUVBOX, 'cd ~/projets'];
+  const MAC = ['omz theme set agnoster'];
+  it('a prompt made by hand is not a theme', () => {
+    expect(play('linux', [`echo "PS1='❯ '" >> ~/.bashrc`, 'source ~/.bashrc']).index).toBe(0);
+    expect(play('windows', ['function prompt { "❯ " }']).index).toBe(0);
+  });
+  it('tells the preset, its place and Starship itself apart', () => {
+    const pure = 'starship preset pure-preset -o ~/.config/starship.toml';
+    expect(play('linux', [...ON, pure, 'starship preset gruvbox-rainbow']).warn).toContain('ne le lit pas encore');
+    expect(play('linux', [...ON, 'starship preset gruvbox-rainbow -o starship.toml']).warn).toContain('ne le lit pas encore');
+    expect(play('linux', [...ON, 'unset PROMPT_COMMAND', GRUVBOX]).warn).toContain('Starship est éteint');
+    expect(play('linux', [...ON, 'unset PROMPT_COMMAND', GRUVBOX, 'source ~/.bashrc']).index).toBe(2);
+  });
+  it('sees that git was turned off', () => {
+    const lost = play('macos', [...MAC, "grep -v '^plugins' ~/.zshrc > a", "echo 'plugins=(history)' > b", 'cat b a > ~/.zshrc', 'source ~/.zshrc']);
+    expect(lost.index).toBe(1);
+    expect(lost.warn).toContain('`git`');
+    expect(play('macos', [...MAC, `echo "alias hs='x'" >> ~/.zshrc`, 'source ~/.zshrc']).index).toBe(1);
+  });
+  it('explains a setting written too late', () => {
+    expect(play('macos', ["echo 'ZSH_THEME=\"agnoster\"' >> ~/.zshrc", 'source ~/.zshrc']).warn).toContain('trop tard');
+    expect(play('macos', [...MAC, "echo 'plugins=(git history)' >> ~/.zshrc", 'source ~/.zshrc']).warn).toContain('trop tard');
+  });
+  it('does not call a line of another kind damaged', () => {
+    expect(play('linux', [`echo "alias menu='cat ~/memo.txt'" >> ~/.bashrc`]).warn).toBeUndefined();
+    expect(play('windows', [JAN, "Add-Content $PROFILE 'function menu { Get-Content ~/memo.txt }'"]).warn).toBeUndefined();
+    expect(play('linux', ["echo 'source <(starship init bash)' >> ~/.bashrc"]).warn).toContain('vrai système');
+  });
+  it('accepts a memo of one\'s own, and says when it is gone', () => {
+    const alias = `echo "alias menu='cat ~/memo.txt'" >> ~/.bashrc`;
+    expect(play('linux', [...START, "echo 'mes commandes' > ~/memo.txt", alias, 'source ~/.bashrc', 'clear; menu']).index).toBe(5);
+    expect(play('linux', [...START, 'rm ~/memo.txt', alias, 'source ~/.bashrc']).warn).toContain('aide-mémoire est vide');
+  });
+  it('refuses, like PowerShell, quotes closed too early', () => {
+    const bad = play('windows', [JAN, `Add-Content $PROFILE '${JAN}'`]);
+    expect(bad.index).toBe(1);
+    expect(bad.out).toContain("positional parameter cannot be found that accepts argument 'jandedobbeleer | Invoke-Expression'");
+    expect(play('windows', ["Add-Content a.txt 'l''école'; Get-Content a.txt"]).out).toContain("l'école");
+  });
+  it('runs Oh My Posh inside a longer line', () => {
+    expect(play('windows', [`pwd; ${JAN}`]).index).toBe(1);
+  });
+});
+
 describe('any order', () => {
   it('no dead end when the learner is ahead of the steps', () => {
     expect(play('linux', [GRUVBOX, 'cd ~/projets', `echo "alias menu='cat ~/memo.txt'" >> ~/.bashrc`, INIT, 'source ~/.bashrc', 'ls', 'ls', 'ls', 'menu']).index).toBe(5);

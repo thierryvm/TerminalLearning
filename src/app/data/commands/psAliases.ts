@@ -151,3 +151,14 @@ export function psFolderCommand(command: string): string {
     .replace(/^\(\s*(?:get-item|gi)\s+(?:\.|\$pwd)\s*\)\.(?:base)?name$/i, 'Split-Path -Leaf $PWD')
     .replace(/^(?:\$pwd(?:\.path)?|get-location|gl|pwd)\s*\|\s*split-path\b/i, 'Split-Path $PWD');
 }
+
+/**
+ * PowerShell ends an argument at its closing quote: in `'a 'b' c'`, what follows
+ * `'a '` is one argument more, `b c`. Undefined when every quote closes a word.
+ */
+export function wordAfterQuote(line: string): string | undefined {
+  if (line.includes('$(')) return undefined;
+  const word = /(?:^|\s)(?:'(?:[^']|'')*'|"(?:[^"`]|`.|"")*")([^\s'";,|)](?:[^\s'";,|)]|'[^']*'|"[^"]*")*)|'(?:[^']|'')*'|"(?:[^"`]|`.|"")*"/g;
+  for (const found of line.matchAll(word)) if (found[1]) return found[1].replace(/['"]/g, '');
+  return undefined;
+}
