@@ -124,6 +124,8 @@ export interface TerminalState {
   /** sudo already asked for the password in this session (its credential cache). */
   sudoAuthenticated?: boolean;
   user: string;
+  /** The name the learner's session shows instead of `user` (`commands/account.ts`); absent for a guest. */
+  account?: string;
   hostname: string;
   envVars: Record<string, string>;
   /** Variables set without `export` (`X=5`, PowerShell's `$x = 5`): this shell sees them, not the programs it starts. */

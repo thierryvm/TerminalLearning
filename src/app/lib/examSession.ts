@@ -8,12 +8,15 @@
  * visit started (the help unlocks on time). Listed in /privacy §5. The terminal is rebuilt by replaying the commands, the
  * same replay the server runs, so nothing here can make a pass easier.
  */
+import { isAccountName } from '@/app/data/commands/account';
 import { REPLAY_LIMITS } from '@/lib/verify/replayExercise';
 
 export interface ExamSession {
   attempt: number;
   env: string;
   commands: string[];
+  /** The name the commands were typed under (`/home/<account>`); absent: `user`. */
+  account?: string;
   failures: number;
   startedAt: number;
   /** Last save, to forget an exam left alone for too long. */
@@ -51,6 +54,7 @@ export function readExamSession(examId: string, owner: string): ExamSession | nu
       attempt: o.attempt as number,
       env: o.env,
       commands,
+      ...(isAccountName(o.account) && { account: o.account }),
       failures: Math.max(0, o.failures as number),
       startedAt: o.startedAt,
       savedAt: typeof o.savedAt === 'number' ? o.savedAt : undefined,

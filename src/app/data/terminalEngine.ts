@@ -54,6 +54,7 @@ import type { FindDeps } from './commands/find';
 import { parseCommandLine, isPlainCommand, isNullDevice, stripComment } from './commands/shellSyntax';
 import type { Stage, Fd } from './commands/shellSyntax';
 import { UNIX_DEFAULT_PATH, varsForEnv } from './commands/shellVars';
+import { accountOf, currentAccount, fromAccountView, renameInCommand, renameInText, runAs, showAccount, toAccountView, LESSON_ACCOUNT } from './commands/account';
 import { exchangeHome, fromMacView, toMacView } from './commands/macHome';
 import { strftime } from './commands/dateFormat';
 import { cmdKill, cmdKillall, processRunning, psRows, stopProcess } from './commands/processes';
@@ -61,7 +62,7 @@ import type { WindowsCmdDeps } from './commands/windows';
 
 // ─── Initial Filesystem ───────────────────────────────────────────────────────
 
-function makeFile(content: string, permissions = '-rw-r--r--', owner = 'user'): FileNode {
+function makeFile(content: string, permissions = '-rw-r--r--', owner = currentAccount()): FileNode {
   return {
     type: 'file',
     content,
@@ -82,7 +83,7 @@ function childMap(entries: Iterable<[string, FSNode]>): Record<string, FSNode> {
 function makeDir(
   children: Record<string, FSNode>,
   permissions = 'drwxr-xr-x',
-  owner = 'user'
+  owner = currentAccount()
 ): DirectoryNode {
   return { type: 'directory', children: childMap(Object.entries(children)), permissions, owner, group: owner };
 }
@@ -169,7 +170,7 @@ const getNode = nodeAt;
 /** True while a command runs in the Windows environment (see processCommand). */
 let windowsPaths = false;
 
-const HOME_PATH = ['home', 'user'];
+const HOME_PATH = ['home', LESSON_ACCOUNT];
 /** Where `~` leads in the tree a command works on: `/Users/user` in the macOS view (see commands/macHome.ts). */
 let homePath = HOME_PATH;
 
@@ -196,7 +197,7 @@ function resolvePath(state: TerminalState, rawInput: string): string[] {
 }
 
 /** The command runs in the macOS view of the files (see commands/macHome.ts). */
-const onMac = () => homePath !== HOME_PATH;
+const onMac = () => homePath[0] === 'Users';
 
 /** The disks of Windows and of a Mac ignore case: `cd documents` opens `Documents`. Linux does not. */
 const ignoresCase = () => windowsPaths || onMac();
@@ -242,7 +243,7 @@ function resolveSegments(state: TerminalState, input: string): string[] {
 
 /** The path of a stored state, `~` for the home folder. */
 function displayPath(cwd: string[], env: TerminalEnv = 'linux'): string {
-  if (cwd.length >= 2 && cwd[0] === 'home' && cwd[1] === 'user') {
+  if (cwd.length >= 2 && cwd[0] === 'home' && cwd[1] === homePath[1]) {
     const rest = cwd.slice(2);
     return rest.length === 0 ? '~' : '~/' + rest.join('/');
   }
@@ -265,16 +266,16 @@ export function displayPathForEnv(cwd: string[], env: TerminalEnv = 'linux'): st
 
 export function getPrompt(state: TerminalState, env: TerminalEnv = 'linux'): string {
   if (env === 'windows') {
-    return `PS ${displayPathForEnv(state.cwd, 'windows')}>`;
+    return `PS ${renameInText(displayPathForEnv(state.cwd, 'windows'), LESSON_ACCOUNT, accountOf(state))}>`;
   }
   if (env === 'macos') {
     // The prompt of a new Mac (`PS1="%n@%m %1~ %# "` in Apple's /etc/zshrc): the
     // current folder only, `~`, `projets`, and `/Users` or `/` near the root.
     const path = displayPath(state.cwd, env);
     const folder = path.lastIndexOf('/') > 0 ? path.slice(path.lastIndexOf('/') + 1) : path;
-    return `${state.user}@${state.hostname} ${folder} %`;
+    return `${accountOf(state)}@${state.hostname} ${folder} %`;
   }
-  return `${state.user}@${state.hostname}:${displayPath(state.cwd)}$`;
+  return `${accountOf(state)}@${state.hostname}:${displayPath(state.cwd)}$`;
 }
 
 // ─── Tab Completion ───────────────────────────────────────────────────────────
@@ -296,7 +297,7 @@ const COMPLETION_COMMANDS = [
  * - With space: completes filesystem paths (relative or absolute)
  */
 export function getTabCompletions(input: string, state: TerminalState, env: TerminalEnv = 'linux'): string[] {
-  return env === 'macos' ? inMacView(() => completionsFor(input, toMacView(state), env)) : completionsFor(input, state, env);
+  return inSession(state, env, () => completionsFor(input, toSession(state, env), env));
 }
 
 function completionsFor(input: string, state: TerminalState, env: TerminalEnv): string[] {
@@ -573,13 +574,13 @@ const shellQuote = (word: string) => (/^[\w@%+=:,./-]+$/.test(word) ? word : `'$
 
 // ─── Format Helpers ───────────────────────────────────────────────────────────
 
-const MAC_GROUPS: Record<string, string | undefined> = { user: 'staff', root: 'wheel' };
+const macGroup = (group: string): string => (group === currentAccount() ? 'staff' : group === 'root' ? 'wheel' : group);
 
 function formatLongEntry(name: string, node: FSNode, human = false): string {
   const perm = node.permissions;
   const owner = node.owner;
   // A Mac has no group named after each account: a file belongs to `staff`, root's to `wheel`.
-  const group = onMac() ? MAC_GROUPS[node.group] ?? node.group : node.group;
+  const group = onMac() ? macGroup(node.group) : node.group;
   // Bytes on disk, computed from the content (the stored `size` is not kept up to date on edits).
   const bytes = nodeSize(node);
   const size = (human ? humanSize(bytes) : String(bytes)).padStart(6);
@@ -1707,8 +1708,8 @@ function cmdGetJob(): OutputLine[] {
 
 /** PowerShell's $PROFILE for the simulated user (C:\Users\user = ~ in this filesystem). */
 const PS_PROFILE_PATH = '~/Documents/PowerShell/Microsoft.PowerShell_profile.ps1';
-const PS_PROFILE_DISPLAY = 'C:\\Users\\user\\Documents\\PowerShell\\Microsoft.PowerShell_profile.ps1';
-const PSREADLINE_HISTORY = 'C:\\Users\\user\\AppData\\Roaming\\Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt';
+const psProfileDisplay = () => `C:\\Users\\${currentAccount()}\\Documents\\PowerShell\\Microsoft.PowerShell_profile.ps1`;
+const psReadLineHistory = () => `C:\\Users\\${currentAccount()}\\AppData\\Roaming\\Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt`;
 
 /**
  * A script that calls itself (or two that call each other) must not hang the
@@ -3621,7 +3622,7 @@ function getCmdHelp(cmdName: string, env: TerminalEnv = 'linux'): OutputLine[] |
   if (envExamples?.length) {
     lines.push({ text: '', type: 'output' });
     lines.push({ text: 'Exemples :', type: 'info' });
-    envExamples.forEach((e) => lines.push({ text: `  ${e}`, type: 'output' }));
+    envExamples.forEach((e) => lines.push({ text: `  ${showAccount(e, currentAccount())}`, type: 'output' }));
   }
 
   return lines;
@@ -3630,19 +3631,37 @@ function getCmdHelp(cmdName: string, env: TerminalEnv = 'linux'): OutputLine[] |
 // ─── Main Command Processor ───────────────────────────────────────────────────
 
 export function processCommand(state: TerminalState, input: string, env: TerminalEnv = 'linux'): CommandOutput {
-  // On a Mac the accounts live in /Users: the line works on that view of the state.
-  // A line run by another one (a script) is already in it.
-  if (env !== 'macos' || lineDepth > 0) return processLine(state, input, env);
-  const view = toMacView(state);
-  const result = inMacView(() => processLine(view, input, env));
-  return { ...result, newState: fromMacView(result.newState, state, view) };
+  // A line run by another one (a script) is already in the session's view.
+  if ((env !== 'macos' && !state.account) || lineDepth > 0) return processLine(state, input, env);
+  const view = toSession(state, env);
+  // `/home/user`, copied from a lesson or a hint, is the learner's own folder.
+  const line = state.account ? renameInCommand(input, LESSON_ACCOUNT, state.account) : input;
+  const result = inSession(state, env, () => processLine(view, line, env));
+  return { ...result, newState: fromSession(result.newState, state, view, env) };
 }
 
-function inMacView<T>(run: () => T): T {
+/** Where the accounts live: `/Users` on a Mac. */
+const accountsDir = (env: TerminalEnv) => (env === 'macos' ? 'Users' : 'home');
+
+/** The state as this session shows it: the Mac's `/Users`, then the learner's own name. */
+function toSession(state: TerminalState, env: TerminalEnv): TerminalState {
+  return toAccountView(env === 'macos' ? toMacView(state) : state, accountsDir(env));
+}
+
+function fromSession(result: TerminalState, before: TerminalState, view: TerminalState, env: TerminalEnv): TerminalState {
+  if (env !== 'macos') return fromAccountView(result, before, view, 'home');
+  const macBefore = toMacView(before);
+  const mac = fromAccountView(result, macBefore, view, 'Users');
+  // Without an account the view is the Mac view itself.
+  return fromMacView(mac, before, before.account ? macBefore : view);
+}
+
+function inSession<T>(state: TerminalState, env: TerminalEnv, run: () => T): T {
   const wasHome = homePath;
-  homePath = exchangeHome(HOME_PATH);
+  const name = accountOf(state);
+  homePath = [accountsDir(env), name];
   try {
-    return run();
+    return runAs(name, run);
   } finally {
     homePath = wasHome;
   }
@@ -3672,7 +3691,7 @@ function processLine(state: TerminalState, input: string, env: TerminalEnv): Com
   // A trailing `;` ends the list with nothing after it (`echo c;`, `echo c;# note`); `\;` stays (find -exec).
   const stripped = stripComment(trimmed, env).replace(env === 'windows' ? /(?<!`);\s*$/ : /(?<!\\);\s*$/, '').trimEnd();
   // `(Get-PSReadLineOption).HistorySavePath`: where PSReadLine keeps its history file. `Get-Date -?` opens its help.
-  const code = env === 'windows' ? stripped.replace(/\(\s*get-psreadlineoption\s*\)\.historysavepath\b/gi, PSREADLINE_HISTORY).replace(/^([\w-]+)\s+-\?$/, 'Get-Help $1') : stripped;
+  const code = env === 'windows' ? stripped.replace(/\(\s*get-psreadlineoption\s*\)\.historysavepath\b/gi, psReadLineHistory()).replace(/^([\w-]+)\s+-\?$/, 'Get-Help $1') : stripped;
   if (!code) return { lines: expandedFrom ? [expandedFrom] : [], newState };
   const wasWindows = windowsPaths;
   windowsPaths = env === 'windows';
@@ -3941,7 +3960,7 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
     if (/^(?:"[^"]*"|'[^']*')$/.test(trimmed)) return runSimple(newState, `Write-Output ${trimmed}`, env);
     // `$PROFILE` alone prints the path of the profile script, like PowerShell.
     if (/^\$profile$/i.test(trimmed)) {
-      return { lines: [{ text: PS_PROFILE_DISPLAY, type: 'output' }], newState };
+      return { lines: [{ text: psProfileDisplay(), type: 'output' }], newState };
     }
     // `(Get-Content file).Count` — number of lines, the PowerShell `wc -l`.
     const psCount = trimmed.match(/^\(\s*(?:get-content|gc|cat)\s+([^|]+?)\s*\)\.count$/i);
@@ -4002,7 +4021,7 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
   if (env === 'windows') {
     // `$PROFILE` as an argument: a readable path for echo, the file itself otherwise.
     const shown = ['echo', 'write-output', 'write-host'].includes(cmd ?? '');
-    parts = parts.map((p) => (/^\$profile$/i.test(p) ? (shown ? PS_PROFILE_DISPLAY : PS_PROFILE_PATH) : p));
+    parts = parts.map((p) => (/^\$profile$/i.test(p) ? (shown ? psProfileDisplay() : PS_PROFILE_PATH) : p));
   }
   const args = parts.slice(1);
 

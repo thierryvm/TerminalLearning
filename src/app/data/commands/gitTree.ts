@@ -5,6 +5,7 @@
  * repository would.
  */
 import type { DirectoryNode, FSNode, TerminalEnv } from './types';
+import { currentAccount } from './account';
 import { ownerCanExecute } from './modeBits';
 
 /** Files of a tree: path relative to the repository (`docs/n.txt`) → content. */
@@ -103,13 +104,13 @@ function place(root: DirectoryNode, path: string[], content: string | null): Dir
     if (content === null) delete children[head];
     else {
       const permissions = existing?.type === 'file' ? existing.permissions : '-rw-r--r--';
-      children[head] = { type: 'file', content, permissions, owner: 'user', group: 'user', size: content.length };
+      children[head] = { type: 'file', content, permissions, owner: currentAccount(), group: currentAccount(), size: content.length };
     }
     return { ...root, children };
   }
   const dir: DirectoryNode = existing?.type === 'directory'
     ? existing
-    : { type: 'directory', children: {}, permissions: 'drwxr-xr-x', owner: 'user', group: 'user' };
+    : { type: 'directory', children: {}, permissions: 'drwxr-xr-x', owner: currentAccount(), group: currentAccount() };
   if (content === null && existing?.type !== 'directory') return root;
   const child = place(dir, rest, content);
   // Git removes the directories a deletion leaves empty. The repository root

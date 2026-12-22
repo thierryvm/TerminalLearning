@@ -39,6 +39,17 @@ export interface AccountCopy {
     cancel: string;
     editAria: string;
     edit: string;
+    terminalName: {
+      heading: string;
+      label: string;
+      hint: string;
+      unusable: string;
+      preview: string;
+      save: string;
+      saving: string;
+      saved: string;
+      error: string;
+    };
     envHeading: string;
     envHint: string;
     settings: string;
@@ -120,6 +131,17 @@ export const ACCOUNT_COPY: Record<Locale, AccountCopy> = {
       cancel: 'Annuler',
       editAria: 'Modifier le nom affiché',
       edit: 'Modifier',
+      terminalName: {
+        heading: 'Pseudo dans le terminal',
+        label: 'Ton nom dans le terminal (facultatif)',
+        hint: "Lettres sans accent, chiffres et tirets, 16 caractères au plus. Laisse vide pour utiliser ton prénom. Il ne change pas le nom de tes attestations.",
+        unusable: 'Il faut au moins une lettre de a à z, et un autre nom que « user ».',
+        preview: 'Ton terminal affichera :',
+        save: 'Enregistrer le pseudo',
+        saving: 'Enregistrement…',
+        saved: 'Pseudo enregistré.',
+        error: "Le pseudo n'a pas pu être enregistré. Réessaie dans un instant.",
+      },
       envHeading: 'Environnement actif',
       envHint: 'Modifier dans la barre latérale',
       settings: 'Paramètres',
@@ -200,6 +222,17 @@ export const ACCOUNT_COPY: Record<Locale, AccountCopy> = {
       cancel: 'Cancel',
       editAria: 'Edit the display name',
       edit: 'Edit',
+      terminalName: {
+        heading: 'Terminal nickname',
+        label: 'Your name in the terminal (optional)',
+        hint: 'Unaccented letters, digits and hyphens, 16 characters at most. Leave it empty to use your first name. It does not change the name on your certificates.',
+        unusable: 'It needs at least one letter from a to z, and a name other than “user”.',
+        preview: 'Your terminal will show:',
+        save: 'Save the nickname',
+        saving: 'Saving…',
+        saved: 'Nickname saved.',
+        error: 'The nickname could not be saved. Try again in a moment.',
+      },
       envHeading: 'Active environment',
       envHint: 'Change it in the sidebar',
       settings: 'Settings',

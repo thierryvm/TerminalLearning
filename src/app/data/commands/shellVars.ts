@@ -1,3 +1,4 @@
+import { currentAccount } from './account';
 import type { TerminalEnv } from './types';
 
 /** PATH of the simulated Linux / macOS session. */
@@ -7,12 +8,12 @@ export const UNIX_DEFAULT_PATH = '/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin';
 export const WINDOWS_DEFAULT_PATH = 'C:\\Windows\\System32;C:\\Windows;C:\\Program Files\\Git\\bin';
 
 /** Variables every Windows session defines (`$env:USERNAME`, `$env:USERPROFILE`…). */
-const WINDOWS_SESSION_VARS: Record<string, string> = {
-  USERNAME: 'user',
-  USERPROFILE: 'C:\\Users\\user',
+const windowsSessionVars = (): Record<string, string> => ({
+  USERNAME: currentAccount(),
+  USERPROFILE: `C:\\Users\\${currentAccount()}`,
   COMPUTERNAME: 'TERMINAL-LAB',
   OS: 'Windows_NT',
-};
+});
 
 /**
  * The variables as the given shell shows them. The session keeps one set of
@@ -22,7 +23,7 @@ const WINDOWS_SESSION_VARS: Record<string, string> = {
  */
 export function varsForEnv(vars: Record<string, string>, env: TerminalEnv): Record<string, string> {
   if (env !== 'windows') return vars;
-  const shown = { ...WINDOWS_SESSION_VARS, ...vars };
+  const shown = { ...windowsSessionVars(), ...vars };
   if (vars.PATH === UNIX_DEFAULT_PATH) shown.PATH = WINDOWS_DEFAULT_PATH;
   return shown;
 }

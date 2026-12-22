@@ -5,6 +5,18 @@
 
 ---
 
+## 👤 22 décembre 2026 — Le terminal porte ton prénom
+
+*Terminal · leçons · profil*
+
+**Le défi :** connecté ou non, l'élève s'appelait toujours `user`. Une première tentative, en décembre, avait cassé les leçons sur les droits : le terminal portait le nom de l'élève, mais les fichiers restaient à `user`.
+
+**La décision :** un élève connecté voit son prénom partout où un vrai système l'écrit : l'invite, le dossier personnel, `whoami`, `ls -l`, git, et les exemples des leçons à côté. Un pseudo se choisit sur la page Profil, avec un aperçu. Le nom est nettoyé (sans accent, 16 caractères au plus) et ne vient jamais de l'adresse e-mail. En coulisses, les exercices sont toujours jugés sur le compte `user` : le nom n'est qu'une vue.
+
+**L'impact :** `PS C:\Users\thierry>` au lieu de `PS C:\Users\user>`. Un test rejoue la réponse de chaque exercice sous sept noms, sur les trois systèmes. Les visiteurs gardent `user`.
+
+---
+
 ## 📁 22 décembre 2026 — Documents prend sa majuscule
 
 *Terminal · leçons · trois systèmes*

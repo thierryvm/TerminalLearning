@@ -1,11 +1,15 @@
 import { Lightbulb, AlertTriangle, Info } from 'lucide-react';
 import type { ContentBlock, EnvId } from '@/app/data/curriculum';
+import { showAccount } from '@/app/data/commands/account';
 import { renderInlineMarkdown } from '@/lib/renderInlineMarkdown';
 
-/** One block of a lesson's theory. Shared by the lesson page and its prerendered reading view. */
-export function BlockRenderer({ block, env = 'linux' }: { block: ContentBlock; env?: EnvId }) {
+/**
+ * One block of a lesson's theory. Shared by the lesson page and its
+ * prerendered reading view. `account`: the learner's name in the terminal, shown instead of `user`.
+ */
+export function BlockRenderer({ block, env = 'linux', account }: { block: ContentBlock; env?: EnvId; account?: string }) {
   // Resolve env-specific content/label, falling back to defaults
-  const content = block.contentByEnv?.[env] ?? block.content;
+  const content = showAccount(block.contentByEnv?.[env] ?? block.content, account);
   const label = block.labelByEnv?.[env] ?? block.label;
 
   // Inline markdown (code + bold) shared with tests — see renderInlineMarkdown.

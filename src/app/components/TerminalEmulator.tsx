@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useCallback, useMemo, useId, startTransition, type CSSProperties } from 'react';
 import { ENV_GLOW } from './landing/envGlow';
 import { TerminalState, OutputLine, processCommand, getPrompt, getTabCompletions, createInitialState } from '../data/terminalEngine';
+import { accountOf } from '../data/commands/account';
 import type { SelectedEnvironment } from '../context/EnvironmentContext';
 import { spliceAtSelection } from './terminalKeyInsert';
 import { TerminalKeyBar } from './TerminalKeyBar';
@@ -97,8 +98,6 @@ interface TerminalEmulatorProps {
   onTyped?: (command: string) => void;
   welcomeMessage?: string[];
   className?: string;
-  /** Learner's name, shown in the title bar only: the shell itself always runs as `user`. */
-  username?: string;
   /** Active environment — controls prompt style and display. Defaults to 'linux'. */
   environment?: SelectedEnvironment;
   /** Builds the state the terminal starts from (lesson setup). Read once, on mount. */
@@ -159,7 +158,7 @@ function useCoarsePointer(): boolean {
   return coarse;
 }
 
-export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className = '', username, environment = 'linux', initialState, localize, reserveKeyBarEnd = false }: TerminalEmulatorProps) {
+export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className = '', environment = 'linux', initialState, localize, reserveKeyBarEnd = false }: TerminalEmulatorProps) {
   const [termState, setTermState] = useState<TerminalState>(initialState ?? (() => createInitialState(environment)));
   const [lines, setLines] = useState<TerminalLine[]>(() => {
     const welcome = welcomeMessage ?? ENV_MOTD[environment];
@@ -212,10 +211,8 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
     inputRef.current?.focus();
   }, []);
 
-  // The shell always runs as the lesson account (`user`, owner of /home/user and
-  // of every lesson file). The learner's own name is only shown in the title bar:
-  // putting it on the state made chmod/chown lessons fail for signed-in learners
-  // (files owned by `user`, not by them). Found by the server replay (ADR-010).
+  // A signed-in learner's name is on `account`, never on `user`: the stored state
+  // stays the one the exercises and the server read (data/commands/account.ts).
   const activeState = termState;
 
   const handleSubmit = useCallback(
@@ -389,7 +386,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
           {ENV_TITLE_LABEL[environment]}
         </span>
         <span className="text-[var(--github-text-secondary)] text-xs font-mono">
-          — {username ?? `${activeState.user}@${activeState.hostname}`}
+          — {accountOf(activeState)}@{activeState.hostname}
         </span>
       </div>
 

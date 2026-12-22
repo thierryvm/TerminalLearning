@@ -33,9 +33,12 @@ import { TeachingSection } from './profile/TeachingSection';
 import { MyAssignmentsSection } from './profile/MyAssignmentsSection';
 import { MyEvaluationsSection } from './profile/MyEvaluationsSection';
 import { MyCertificatesSection } from './profile/MyCertificatesSection';
+import { TerminalNameSection } from './profile/TerminalNameSection';
 import { UserAvatar } from './auth/UserAvatar';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
+import { LESSON_ACCOUNT, homePrompt } from '../data/commands/account';
+import { terminalAccount } from '../../lib/username';
 import { ACCOUNT_COPY } from '../i18n/account';
 import { useLocale } from '../i18n/locale';
 import { localizePath } from '../i18n/paths';
@@ -261,6 +264,8 @@ function ProfilePageContent() {
         </div>
       </section>
 
+      <TerminalNameSection />
+
       {/* ── Environnement actif ──────────────────────────────────────────── */}
       <section className="mb-8" aria-labelledby="profile-env-heading">
         <h2 id="profile-env-heading" className="text-sm font-medium text-[var(--github-text-secondary)] font-mono uppercase tracking-wider mb-3">
@@ -274,7 +279,7 @@ function ProfilePageContent() {
                 instead of overflowing / colliding with the hint (was a right-aligned
                 shrink-0 <p> that overlapped the wrapped text at 390px). */}
             <p className="text-xs text-[var(--github-text-secondary)] font-mono break-words">
-              {envMeta.shell} · {envMeta.promptPreview}
+              {envMeta.shell} · {homePrompt(selectedEnv, terminalAccount(user) ?? LESSON_ACCOUNT)}
             </p>
             <p className="text-xs text-[var(--github-text-secondary)]/70 font-mono mt-1">
               {t.envHint}

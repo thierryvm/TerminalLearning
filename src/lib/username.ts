@@ -1,33 +1,59 @@
 import type { User } from '@supabase/supabase-js';
+import { MAX_ACCOUNT_LENGTH, isAccountName, isTakenName } from '@/app/data/commands/account';
 
-const MAX_USERNAME_LENGTH = 16;
+/** Key of the terminal nickname in the account's `user_metadata` (writable by its owner only). */
+export const TERMINAL_NAME_KEY = 'terminal_name';
 
 /**
- * Derives a safe Unix username from a Supabase user.
- *
- * Priority: GitHub `user_name` → `preferred_username` (other OAuth) → email prefix.
- * Normalization: lowercase, non-alphanumeric chars replaced with hyphens,
- * consecutive/leading/trailing hyphens collapsed, truncated to MAX_USERNAME_LENGTH.
- *
- * Returns undefined if no usable identifier is found (unauthenticated → keeps default 'user').
+ * A name as a Unix account writes it: lower case, no accent, letters, digits
+ * and hyphens, a letter first, 16 characters at most. Undefined when nothing
+ * usable is left (`王`, `!!!`). A name the simulated machine already uses
+ * (`alice`, `root`) gets a `1`, as an administrator would do.
  */
-export function toUnixUsername(user: User | null): string | undefined {
+export function toAccountName(raw: string): string | undefined {
+  const name = raw
+    .slice(0, 200)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/ß/g, 'ss')
+    .replace(/œ/g, 'oe')
+    .replace(/æ/g, 'ae')
+    .replace(/ø/g, 'o')
+    .replace(/ł/g, 'l')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^[^a-z]+/, '')
+    .slice(0, MAX_ACCOUNT_LENGTH)
+    .replace(/-+$/, '');
+  // `user` is the name everyone starts with, not someone else's.
+  if (!name || name === 'user') return undefined;
+  const free = isTakenName(name) ? `${name.slice(0, MAX_ACCOUNT_LENGTH - 1)}1` : name;
+  return isAccountName(free) ? free : undefined;
+}
+
+/** The nickname the learner chose on their profile, as they typed it. */
+export function chosenTerminalName(user: User | null): string {
+  const value: unknown = user?.user_metadata?.[TERMINAL_NAME_KEY];
+  return typeof value === 'string' ? value : '';
+}
+
+/**
+ * The name the terminal takes when the learner chose none: the first word of
+ * the profile name, else the GitHub login. Never the email address, which must
+ * not end up on a shared screen or a screenshot.
+ */
+export function defaultTerminalName(user: User | null): string | undefined {
+  const meta = user?.user_metadata ?? {};
+  for (const value of [meta.full_name, meta.user_name, meta.preferred_username] as unknown[]) {
+    if (typeof value !== 'string' || value.includes('@')) continue;
+    const name = toAccountName(value.trim().split(/\s+/)[0] ?? '');
+    if (name) return name;
+  }
+  return undefined;
+}
+
+/** The learner's account name in the terminal; undefined for a guest, who stays `user`. */
+export function terminalAccount(user: User | null): string | undefined {
   if (!user) return undefined;
-
-  // Prefer OAuth provider username, fall back to email prefix
-  const raw =
-    (user.user_metadata?.user_name as string | undefined) ??
-    (user.user_metadata?.preferred_username as string | undefined) ??
-    user.email?.split('@')[0];
-
-  if (!raw) return undefined;
-
-  const normalized = raw
-    .toLowerCase()                      // Unix usernames are lowercase
-    .replace(/[^a-z0-9-]/g, '-')       // replace invalid chars with hyphens
-    .replace(/-+/g, '-')               // collapse consecutive hyphens
-    .replace(/^-|-$/g, '')             // strip leading/trailing hyphens
-    .slice(0, MAX_USERNAME_LENGTH);    // enforce max length
-
-  return normalized || undefined;
+  return toAccountName(chosenTerminalName(user)) ?? defaultTerminalName(user);
 }

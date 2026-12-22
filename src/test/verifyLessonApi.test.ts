@@ -22,6 +22,13 @@ describe('parseInput', () => {
   it('accepts a well-formed transcript', () => {
     expect(parseInput(ok)).toEqual(ok);
   });
+
+  it('accepts the name of the learner in the terminal, and only a plain one', () => {
+    expect(parseInput({ ...ok, account: 'thierry' })).toEqual({ ...ok, account: 'thierry' });
+    for (const account of ['', 'Thierry', '../x', 'a b', 'a.*', 'x'.repeat(17), 12, null, ['a'], { a: 1 }]) {
+      expect(parseInput({ ...ok, account })).toBeNull();
+    }
+  });
   it.each([
     ['no body', null],
     ['an array', [ok]],
