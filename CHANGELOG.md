@@ -17,6 +17,18 @@
 
 ---
 
+## 📁 22 décembre 2026 — Documents prend sa majuscule
+
+*Terminal · leçons · trois systèmes*
+
+**Le défi :** le terminal rangeait les fichiers de l'élève dans `documents` et `downloads`. Ces noms n'existent sur aucun ordinateur neuf : Ubuntu, macOS et Windows écrivent `Documents` et `Downloads`. Et sur un Mac, `ls` montre aussi `Desktop`, `Library`, `Movies`, `Music`, `Pictures` et `Public`.
+
+**La décision :** les trois systèmes portent maintenant les vrais noms, dans le terminal, les leçons, les exercices et les épreuves, en français et en anglais. Les majuscules se comportent comme en vrai : `cd documents` échoue sous Linux, mais ouvre `Documents` sur un Mac et sous Windows. Une note de la leçon `cd` l'explique. `ls` suit aussi l'ordre de chaque système, et `ls -l` donne sur un Mac le groupe `staff`.
+
+**L'impact :** ce que l'élève voit dans la leçon ressemble à ce qu'il verra chez lui. Les leçons déjà réussies le restent.
+
+---
+
 ## 🍎 22 décembre 2026 — Sur un Mac, le dossier personnel est dans /Users
 
 *Terminal · leçons · mode macOS*

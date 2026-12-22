@@ -283,7 +283,7 @@ describe('curriculum — validate() safety contracts', () => {
     const TEST_COMMANDS = ['pwd', 'ls', 'cd', 'Get-Location', '', 'xyz'];
     for (const { moduleId, lessonId, exercise } of ALL_EXERCISES) {
       for (const env of VALID_ENV_IDS) {
-        const initial = exercise.setup ? exercise.setup.apply(createInitialState(), env) : createInitialState();
+        const initial = exercise.setup ? exercise.setup.apply(createInitialState(env), env) : createInitialState(env);
         for (const cmd of TEST_COMMANDS) {
           const out = processCommand(initial, cmd, env);
           for (const step of exerciseSteps(exercise)) {
@@ -408,7 +408,7 @@ describe('curriculum — spot-checks per lesson × env', () => {
   describe('navigation/ls', () => {
     it('linux + macos: ls passes, another directory does not (the instruction asks for the current one)', () => {
       expect(ex('navigation', 'ls').validate('ls', 'linux')).toBe(true);
-      expect(ex('navigation', 'ls').validate('ls documents', 'linux')).toBe(false);
+      expect(ex('navigation', 'ls').validate('ls Documents', 'linux')).toBe(false);
       expect(ex('navigation', 'ls').validate('ls', 'macos')).toBe(true);
     });
     it('windows: Get-ChildItem, gci, dir all pass', () => {
@@ -438,19 +438,19 @@ describe('curriculum — spot-checks per lesson × env', () => {
   });
 
   describe('navigation/cd', () => {
-    it('all 3 envs: cd documents passes', () => {
-      expect(ex('navigation', 'cd').validate('cd documents', 'linux')).toBe(true);
-      expect(ex('navigation', 'cd').validate('cd documents', 'macos')).toBe(true);
-      expect(ex('navigation', 'cd').validate('cd documents', 'windows')).toBe(true);
+    it('all 3 envs: cd Documents passes', () => {
+      expect(ex('navigation', 'cd').validate('cd Documents', 'linux')).toBe(true);
+      expect(ex('navigation', 'cd').validate('cd Documents', 'macos')).toBe(true);
+      expect(ex('navigation', 'cd').validate('cd Documents', 'windows')).toBe(true);
     });
     it('windows: Set-Location and sl also pass', () => {
-      expect(ex('navigation', 'cd').validate('set-location documents', 'windows')).toBe(true);
-      expect(ex('navigation', 'cd').validate('sl documents', 'windows')).toBe(true);
+      expect(ex('navigation', 'cd').validate('set-location Documents', 'windows')).toBe(true);
+      expect(ex('navigation', 'cd').validate('sl Documents', 'windows')).toBe(true);
     });
     it('THI-316: trailing slash from tab-completion passes on all 3 envs', () => {
-      expect(ex('navigation', 'cd').validate('cd documents/', 'linux')).toBe(true);
-      expect(ex('navigation', 'cd').validate('cd documents/', 'macos')).toBe(true);
-      expect(ex('navigation', 'cd').validate('cd documents/', 'windows')).toBe(true);
+      expect(ex('navigation', 'cd').validate('cd Documents/', 'linux')).toBe(true);
+      expect(ex('navigation', 'cd').validate('cd Documents/', 'macos')).toBe(true);
+      expect(ex('navigation', 'cd').validate('cd Documents/', 'windows')).toBe(true);
     });
     it('bare cd without target does not pass on any env', () => {
       expect(ex('navigation', 'cd').validate('cd', 'linux')).toBe(false);
@@ -501,8 +501,8 @@ describe('curriculum — spot-checks per lesson × env', () => {
   });
 
   describe('fichiers/cp', () => {
-    const SRC = 'documents/notes.txt';
-    const DST = 'documents/notes-copy.txt';
+    const SRC = 'Documents/notes.txt';
+    const DST = 'Documents/notes-copy.txt';
     it('linux: cp exact command passes', () => {
       expect(ex('fichiers', 'cp').validate(`cp ${SRC} ${DST}`, 'linux')).toBe(true);
     });
@@ -517,8 +517,8 @@ describe('curriculum — spot-checks per lesson × env', () => {
   });
 
   describe('fichiers/mv', () => {
-    const SRC = 'documents/rapport.md';
-    const DST = 'documents/rapport-final.md';
+    const SRC = 'Documents/rapport.md';
+    const DST = 'Documents/rapport-final.md';
     it('linux: mv passes', () => {
       expect(ex('fichiers', 'mv').validate(`mv ${SRC} ${DST}`, 'linux')).toBe(true);
     });
@@ -533,7 +533,7 @@ describe('curriculum — spot-checks per lesson × env', () => {
   });
 
   describe('fichiers/rm', () => {
-    const TARGET = 'documents/notes.txt';
+    const TARGET = 'Documents/notes.txt';
     it('linux: rm passes', () => {
       expect(ex('fichiers', 'rm').validate(`rm ${TARGET}`, 'linux')).toBe(true);
     });
@@ -552,34 +552,34 @@ describe('curriculum — spot-checks per lesson × env', () => {
 
   describe('lecture/cat', () => {
     it('linux: cat passes', () => {
-      expect(ex('lecture', 'cat').validate('cat documents/notes.txt', 'linux')).toBe(true);
+      expect(ex('lecture', 'cat').validate('cat Documents/notes.txt', 'linux')).toBe(true);
     });
     it('windows: Get-Content, gc, cat, type all pass', () => {
-      expect(ex('lecture', 'cat').validate('Get-Content documents/notes.txt', 'windows')).toBe(true);
-      expect(ex('lecture', 'cat').validate('gc documents/notes.txt', 'windows')).toBe(true);
-      expect(ex('lecture', 'cat').validate('type documents/notes.txt', 'windows')).toBe(true);
+      expect(ex('lecture', 'cat').validate('Get-Content Documents/notes.txt', 'windows')).toBe(true);
+      expect(ex('lecture', 'cat').validate('gc Documents/notes.txt', 'windows')).toBe(true);
+      expect(ex('lecture', 'cat').validate('type Documents/notes.txt', 'windows')).toBe(true);
     });
     it('linux: Get-Content does not pass', () => {
-      expect(ex('lecture', 'cat').validate('Get-Content documents/notes.txt', 'linux')).toBe(false);
+      expect(ex('lecture', 'cat').validate('Get-Content Documents/notes.txt', 'linux')).toBe(false);
     });
   });
 
   describe('lecture/head-tail', () => {
     it('linux: head -n 3 passes', () => {
       expect(
-        ex('lecture', 'head-tail').validate('head -n 3 documents/rapport.md', 'linux')
+        ex('lecture', 'head-tail').validate('head -n 3 Documents/rapport.md', 'linux')
       ).toBe(true);
     });
     it('windows: Get-Content pipeline passes; head -n 3 is accepted as fallback', () => {
       expect(
         ex('lecture', 'head-tail').validate(
-          'Get-Content documents/rapport.md | Select-Object -First 3',
+          'Get-Content Documents/rapport.md | Select-Object -First 3',
           'windows'
         )
       ).toBe(true);
       // documented fallback — accepted on windows too
       expect(
-        ex('lecture', 'head-tail').validate('head -n 3 documents/rapport.md', 'windows')
+        ex('lecture', 'head-tail').validate('head -n 3 Documents/rapport.md', 'windows')
       ).toBe(true);
     });
   });
@@ -587,31 +587,31 @@ describe('curriculum — spot-checks per lesson × env', () => {
   describe('lecture/grep', () => {
     it('linux: grep with and without quotes passes', () => {
       expect(
-        ex('lecture', 'grep').validate('grep important documents/notes.txt', 'linux')
+        ex('lecture', 'grep').validate('grep important Documents/notes.txt', 'linux')
       ).toBe(true);
       expect(
-        ex('lecture', 'grep').validate('grep "important" documents/notes.txt', 'linux')
+        ex('lecture', 'grep').validate('grep "important" Documents/notes.txt', 'linux')
       ).toBe(true);
     });
     it('windows: Select-String and sls pass', () => {
       expect(
-        ex('lecture', 'grep').validate('Select-String "important" documents/notes.txt', 'windows')
+        ex('lecture', 'grep').validate('Select-String "important" Documents/notes.txt', 'windows')
       ).toBe(true);
       expect(
-        ex('lecture', 'grep').validate('sls "important" documents/notes.txt', 'windows')
+        ex('lecture', 'grep').validate('sls "important" Documents/notes.txt', 'windows')
       ).toBe(true);
     });
   });
 
   describe('lecture/wc', () => {
     it('linux: wc -l passes', () => {
-      expect(ex('lecture', 'wc').validate('wc -l documents/rapport.md', 'linux')).toBe(true);
+      expect(ex('lecture', 'wc').validate('wc -l Documents/rapport.md', 'linux')).toBe(true);
     });
     it('windows: (Get-Content ...).Count passes; wc -l accepted as fallback', () => {
       expect(
-        ex('lecture', 'wc').validate('(Get-Content documents/rapport.md).Count', 'windows')
+        ex('lecture', 'wc').validate('(Get-Content Documents/rapport.md).Count', 'windows')
       ).toBe(true);
-      expect(ex('lecture', 'wc').validate('wc -l documents/rapport.md', 'windows')).toBe(true);
+      expect(ex('lecture', 'wc').validate('wc -l Documents/rapport.md', 'windows')).toBe(true);
     });
   });
 
@@ -626,12 +626,12 @@ describe('curriculum — spot-checks per lesson × env', () => {
     it('windows: Get-Acl, icacls pass', () => {
       expect(
         ex('permissions', 'comprendre-permissions').validate(
-          'Get-Acl documents/notes.txt',
+          'Get-Acl Documents/notes.txt',
           'windows'
         )
       ).toBe(true);
       expect(
-        ex('permissions', 'comprendre-permissions').validate('icacls documents/notes.txt', 'windows')
+        ex('permissions', 'comprendre-permissions').validate('icacls Documents/notes.txt', 'windows')
       ).toBe(true);
     });
   });
@@ -665,34 +665,34 @@ describe('curriculum — spot-checks per lesson × env', () => {
   describe('permissions/chown (two steps: read the owner, take the file back)', () => {
     const e = exercise('permissions', 'chown');
     const last = (env: EnvId, commands: string[]) => trace(e, env, commands).slice(-1)[0];
-    it('linux + macos: ls -l documents then sudo chown', () => {
+    it('linux + macos: ls -l Documents then sudo chown', () => {
       for (const env of ['linux', 'macos'] as const) {
-        expect(play(e, env, ['ls -l documents'])).toBe(1);
-        expect(play(e, env, ['ls -la documents', 'sudo chown user documents/rapport.txt'])).toBe(2);
-        expect(play(e, env, ['cd documents', 'ls -l', 'sudo chown user:user rapport.txt'])).toBe(2);
-        expect(play(e, env, ['ls -l documents/rapport.txt', 'sudo chown -R user documents'])).toBe(2);
+        expect(play(e, env, ['ls -l Documents'])).toBe(1);
+        expect(play(e, env, ['ls -la Documents', 'sudo chown user Documents/rapport.txt'])).toBe(2);
+        expect(play(e, env, ['cd Documents', 'ls -l', 'sudo chown user:user rapport.txt'])).toBe(2);
+        expect(play(e, env, ['ls -l Documents/rapport.txt', 'sudo chown -R user Documents'])).toBe(2);
       }
     });
     it('no dead end: taking the file back first completes both steps', () => {
-      expect(play(e, 'linux', ['sudo chown user documents/rapport.txt'])).toBe(2);
+      expect(play(e, 'linux', ['sudo chown user Documents/rapport.txt'])).toBe(2);
     });
     it('a listing without owners, or of another folder, is not an observation', () => {
-      expect(play(e, 'linux', ['ls documents'])).toBe(0);
+      expect(play(e, 'linux', ['ls Documents'])).toBe(0);
       expect(play(e, 'linux', ['ls -l projets'])).toBe(0);
       expect(play(e, 'linux', ['ls -l nope'])).toBe(0);
     });
     it('without sudo the command is refused, and the advice says why', () => {
-      expect(play(e, 'linux', ['ls -l documents', 'chown user documents/rapport.txt'])).toBe(1);
-      expect(last('linux', ['ls -l documents', 'chown user documents/rapport.txt']).text).toMatch(/sudo/);
-      expect(last('macos', ['ls -l documents', 'chown user documents/rapport.txt']).text).toMatch(/sudo/);
+      expect(play(e, 'linux', ['ls -l Documents', 'chown user Documents/rapport.txt'])).toBe(1);
+      expect(last('linux', ['ls -l Documents', 'chown user Documents/rapport.txt']).text).toMatch(/sudo/);
+      expect(last('macos', ['ls -l Documents', 'chown user Documents/rapport.txt']).text).toMatch(/sudo/);
     });
     it('the other dead ends have their own advice', () => {
-      expect(last('linux', ['ls -l documents', 'sudo chown alice documents/rapport.txt']).text).toMatch(/alice/);
-      expect(last('linux', ['ls -l documents', 'sudo chown bob documents/rapport.txt']).text).toMatch(/échoué/);
-      expect(last('linux', ['ls -l documents', 'sudo chown user documents/notes.txt']).text).toMatch(/toujours `root`/);
-      expect(last('linux', ['ls -l documents', 'rm documents/rapport.txt']).text).toMatch(/Réinitialiser/);
+      expect(last('linux', ['ls -l Documents', 'sudo chown alice Documents/rapport.txt']).text).toMatch(/alice/);
+      expect(last('linux', ['ls -l Documents', 'sudo chown bob Documents/rapport.txt']).text).toMatch(/échoué/);
+      expect(last('linux', ['ls -l Documents', 'sudo chown user Documents/notes.txt']).text).toMatch(/toujours `root`/);
+      expect(last('linux', ['ls -l Documents', 'rm Documents/rapport.txt']).text).toMatch(/Réinitialiser/);
       // Changing only the group leaves root as the owner.
-      expect(play(e, 'linux', ['ls -l documents', 'sudo chown :user documents/rapport.txt'])).toBe(1);
+      expect(play(e, 'linux', ['ls -l Documents', 'sudo chown :user Documents/rapport.txt'])).toBe(1);
     });
     it('the file really is closed to the learner until it is taken back', () => {
       const run = (commands: string[]) => {
@@ -701,26 +701,26 @@ describe('curriculum — spot-checks per lesson × env', () => {
         for (const command of commands) ({ newState: state, lines } = processCommand(state, command, 'linux'));
         return lines.map((l) => l.text).join('\n');
       };
-      expect(run(['echo test >> documents/rapport.txt'])).toBe('bash: documents/rapport.txt: Permission denied');
-      expect(run(['chmod 666 documents/rapport.txt'])).toBe("chmod: changing permissions of 'documents/rapport.txt': Operation not permitted");
-      expect(run(['cp documents/notes.txt documents/rapport.txt'])).toBe("cp: cannot create regular file 'documents/rapport.txt': Permission denied");
-      expect(run(['sudo chown user documents/rapport.txt', 'echo test >> documents/rapport.txt', 'cat documents/rapport.txt'])).toMatch(/test$/);
+      expect(run(['echo test >> Documents/rapport.txt'])).toBe('bash: Documents/rapport.txt: Permission denied');
+      expect(run(['chmod 666 Documents/rapport.txt'])).toBe("chmod: changing permissions of 'Documents/rapport.txt': Operation not permitted");
+      expect(run(['cp Documents/notes.txt Documents/rapport.txt'])).toBe("cp: cannot create regular file 'Documents/rapport.txt': Permission denied");
+      expect(run(['sudo chown user Documents/rapport.txt', 'echo test >> Documents/rapport.txt', 'cat Documents/rapport.txt'])).toMatch(/test$/);
     });
     it('no shortcut: deleting the report and recreating an empty one is not taking it back', () => {
-      expect(play(e, 'linux', ['rm documents/rapport.txt', 'touch documents/rapport.txt'])).toBe(0);
-      expect(last('linux', ['ls -l documents', 'rm documents/rapport.txt', 'touch documents/rapport.txt']).text).toMatch(/nouveau fichier vide/);
-      expect(play(e, 'linux', ['cp documents/notes.txt documents/rapport.txt'])).toBe(0);
+      expect(play(e, 'linux', ['rm Documents/rapport.txt', 'touch Documents/rapport.txt'])).toBe(0);
+      expect(last('linux', ['ls -l Documents', 'rm Documents/rapport.txt', 'touch Documents/rapport.txt']).text).toMatch(/nouveau fichier vide/);
+      expect(play(e, 'linux', ['cp Documents/notes.txt Documents/rapport.txt'])).toBe(0);
     });
     it('no dead end before the first step either: a missing report is said', () => {
-      expect(last('linux', ['rm documents/rapport.txt', 'ls -l documents']).text).toMatch(/Réinitialiser/);
+      expect(last('linux', ['rm Documents/rapport.txt', 'ls -l Documents']).text).toMatch(/Réinitialiser/);
       // Moved away: its listing still shows the owner, and the next step says where the file is expected.
-      expect(last('linux', ['mv documents/rapport.txt .', 'ls -la', 'sudo chown user rapport.txt']).text).toMatch(/Réinitialiser/);
+      expect(last('linux', ['mv Documents/rapport.txt .', 'ls -la', 'sudo chown user rapport.txt']).text).toMatch(/Réinitialiser/);
     });
     it('windows: Get-ChildItem then Get-Acl', () => {
-      expect(play(e, 'windows', ['Get-ChildItem documents'])).toBe(1);
-      expect(play(e, 'windows', ['Get-ChildItem documents', 'Get-Acl documents/rapport.md'])).toBe(2);
-      expect(play(e, 'windows', ['Get-Acl documents/rapport.md'])).toBe(2);
-      expect(play(e, 'windows', ['Get-ChildItem documents', 'whoami'])).toBe(1);
+      expect(play(e, 'windows', ['Get-ChildItem Documents'])).toBe(1);
+      expect(play(e, 'windows', ['Get-ChildItem Documents', 'Get-Acl Documents/rapport.md'])).toBe(2);
+      expect(play(e, 'windows', ['Get-Acl Documents/rapport.md'])).toBe(2);
+      expect(play(e, 'windows', ['Get-ChildItem Documents', 'whoami'])).toBe(1);
     });
   });
 
@@ -1112,7 +1112,7 @@ describe('curriculum — spot-checks per lesson × env', () => {
 
   describe('reseau/scp', () => {
     it('all 3 envs: scp file to remote passes (scp native cross-OS)', () => {
-      const cmd = 'scp documents/notes.txt user@serveur.example.com:/home/user/';
+      const cmd = 'scp Documents/notes.txt user@serveur.example.com:/home/user/';
       expect(ex('reseau', 'scp').validate(cmd, 'linux')).toBe(true);
       expect(ex('reseau', 'scp').validate(cmd, 'macos')).toBe(true);
       expect(ex('reseau', 'scp').validate(cmd, 'windows')).toBe(true);

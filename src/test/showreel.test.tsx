@@ -131,7 +131,10 @@ describe('Showreel — content stays true', () => {
   it('shows one listing per system in the systems scene', () => {
     render(<Showreel />);
     const text = panel().textContent ?? '';
-    expect(text.match(/documents {2}downloads {2}projets/g)).toHaveLength(2);
+    // Linux and macOS: the capital letters are part of the names.
+    expect(text.match(/Documents {2}Downloads/g)).toHaveLength(2);
+    expect(text).toContain('Documents  Downloads  projets');
+    expect(text).toContain('Desktop  Documents  Downloads  Library');
     expect(text).toContain('user@terminal-lab:~$ ls');
     expect(text).toContain('user@terminal-lab ~ % ls');
     expect(text).toContain('Get-ChildItem -Name');

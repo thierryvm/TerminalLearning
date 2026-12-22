@@ -17,7 +17,7 @@ export function lost(state: TerminalState, name: string, holds: string): string 
   return `Le fichier \`${name}\` a disparu du dossier \`ia\`, ou son contenu a été remplacé. Cliquez sur « Réinitialiser » pour retrouver le dossier de départ.`;
 }
 
-/** The learner wrote the file somewhere else (`documents`, `projets`…), or the text went to the screen only. */
+/** The learner wrote the file somewhere else (`Documents`, `projets`…), or the text went to the screen only. */
 export const notWritten = (state: TerminalState, name: string): string | undefined =>
   written(state, name) === undefined ? `Le fichier \`${name}\` n'existe pas encore dans \`ia\` : le chevron \`>\` envoie un résultat dans un fichier.` : undefined;
 

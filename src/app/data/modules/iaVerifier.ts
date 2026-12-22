@@ -196,7 +196,7 @@ const promptsAvances: Exercise = {
 
 /** The script was run: it deleted the learner's documents, as it would in real life. */
 const documentsLost = (state: TerminalState): string | undefined =>
-  homeDirExists(state, 'documents') ? undefined : 'Le script a été lancé sans être relu : il a effacé votre dossier `documents`. Sur votre machine, ce serait définitif. Cliquez sur « Réinitialiser » pour repartir.';
+  homeDirExists(state, 'Documents') ? undefined : 'Le script a été lancé sans être relu : il a effacé votre dossier `Documents`. Sur votre machine, ce serait définitif. Cliquez sur « Réinitialiser » pour repartir.';
 
 const valider: Exercise = {
   instruction: 'Vous avez demandé à une IA un script qui vide les journaux. Relisez-le avant de le lancer : une ligne fait bien autre chose.',
@@ -213,7 +213,7 @@ const valider: Exercise = {
       instruction: 'Quelle ligne efface vos documents ? Affichez-la avec son numéro, pour pouvoir la montrer à un collègue.',
       hint: 'La recherche d\'un mot dans un fichier, avec l\'option d\'une lettre qui donne les numéros.',
       hintByEnv: { windows: 'La recherche d\'un mot dans un fichier : sous Windows, elle donne le numéro toute seule.' },
-      check: ({ command, lines }) => !typedByHand(command) && /(^|:)\s*4[:\t ].*documents/m.test(output(lines)),
+      check: ({ command, lines }) => !typedByHand(command) && /(^|:)\s*4[:\t ].*Documents/m.test(output(lines)),
       warn: ({ env, lines, state }) =>
         documentsLost(state) ?? lost(state, scriptOf(env).name, scriptOf(env).lines[3]) ??
         (output(lines).includes(scriptOf(env).lines[3]) ? 'C\'est bien cette ligne. Il manque son numéro.' : undefined),
@@ -226,7 +226,7 @@ const valider: Exercise = {
       check: ({ env, state }) => {
         const { lines, reviewed } = scriptOf(env);
         const kept = (written(state, reviewed) ?? '').split('\n').map((l) => l.trim()).filter(Boolean);
-        return homeDirExists(state, 'documents') && kept.join('\n') === lines.filter((_, i) => i !== 3).join('\n');
+        return homeDirExists(state, 'Documents') && kept.join('\n') === lines.filter((_, i) => i !== 3).join('\n');
       },
       warn: ({ env, state }) => {
         const { lines, reviewed } = scriptOf(env);

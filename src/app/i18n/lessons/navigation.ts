@@ -2,7 +2,7 @@
 import type { ModuleBody } from './types';
 
 const PS_HOME_LISTING =
-  'PS> Get-ChildItem\n\n    Directory: C:\\Users\\user\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\nd----           3/30/2026 10:00 AM                documents\nd----           3/30/2026 10:00 AM                downloads\nd----           3/30/2026 10:00 AM                projets\n-a---           3/30/2026 10:00 AM            107 .bashrc\n-a---           3/30/2026 10:00 AM             86 .profile\n-a---           3/30/2026 10:00 AM            136 .zshrc';
+  'PS> Get-ChildItem\n\n    Directory: C:\\Users\\user\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\nd----           3/30/2026 10:00 AM                Documents\nd----           3/30/2026 10:00 AM                Downloads\nd----           3/30/2026 10:00 AM                projets\n-a---           3/30/2026 10:00 AM            107 .bashrc\n-a---           3/30/2026 10:00 AM             86 .profile\n-a---           3/30/2026 10:00 AM            136 .zshrc';
 
 export const NAVIGATION_EN: ModuleBody = {
   description: 'Learn to move around the file system with confidence',
@@ -114,8 +114,11 @@ export const NAVIGATION_EN: ModuleBody = {
             'The `ls` command (list) displays the files and folders in the current directory. It is probably the command you will use most often.',
         },
         {
-          content: '$ ls\ndocuments  downloads  projets',
-          contentByEnv: { windows: PS_HOME_LISTING },
+          content: '$ ls\nDocuments  Downloads  projets',
+          contentByEnv: {
+            macos: '$ ls\nDesktop  Documents  Downloads  Library  Movies  Music  Pictures  Public  projets',
+            windows: PS_HOME_LISTING,
+          },
           label: 'Plain ls',
           labelByEnv: { windows: 'Get-ChildItem (aliases: ls, dir)' },
         },
@@ -123,10 +126,10 @@ export const NAVIGATION_EN: ModuleBody = {
           content: 'You can also list the contents of a directory by passing its path as an argument:',
         },
         {
-          content: '$ ls documents\nnotes.txt  rapport.md',
+          content: '$ ls Documents\nnotes.txt  rapport.md',
           contentByEnv: {
             windows:
-              'PS> Get-ChildItem documents\n\n    Directory: C:\\Users\\user\\documents\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\n-a---           3/30/2026 10:00 AM            142 notes.txt\n-a---           3/30/2026 10:00 AM            179 rapport.md',
+              'PS> Get-ChildItem Documents\n\n    Directory: C:\\Users\\user\\Documents\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\n-a---           3/30/2026 10:00 AM            142 notes.txt\n-a---           3/30/2026 10:00 AM            179 rapport.md',
           },
           label: 'ls with a path',
           labelByEnv: { windows: 'Get-ChildItem with a path' },
@@ -160,8 +163,11 @@ export const NAVIGATION_EN: ModuleBody = {
         },
         {
           content:
-            '$ ls -l\ntotal 3\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 documents\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 downloads\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 projets',
-          contentByEnv: { windows: PS_HOME_LISTING },
+            '$ ls -l\ntotal 12\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 Documents\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 Downloads\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 projets',
+          contentByEnv: {
+            macos: '$ ls -l\ntotal 0\ndrwx------ 2 user staff     64 Mar 30 10:00 Desktop\ndrwx------ 4 user staff    128 Mar 30 10:00 Documents\ndrwx------ 2 user staff     64 Mar 30 10:00 Downloads\ndrwx------ 2 user staff     64 Mar 30 10:00 Library\ndrwx------ 2 user staff     64 Mar 30 10:00 Movies\ndrwx------ 2 user staff     64 Mar 30 10:00 Music\ndrwx------ 2 user staff     64 Mar 30 10:00 Pictures\ndrwxr-xr-x 2 user staff     64 Mar 30 10:00 Public\ndrwxr-xr-x 5 user staff    160 Mar 30 10:00 projets',
+            windows: PS_HOME_LISTING,
+          },
           label: 'ls -l (long format)',
           labelByEnv: { windows: 'Get-ChildItem (already detailed)' },
         },
@@ -174,8 +180,9 @@ export const NAVIGATION_EN: ModuleBody = {
           },
         },
         {
-          content: '$ ls -a\n.  ..  .bashrc  .profile  .zshrc  documents  downloads  projets',
+          content: '$ ls -a\n.  ..  .bashrc  Documents  Downloads  .profile  projets  .zshrc',
           contentByEnv: {
+            macos: '$ ls -a\n.  ..  .bashrc  .profile  .zshrc  Desktop  Documents  Downloads  Library  Movies  Music  Pictures  Public  projets',
             windows:
               'PS> cd projets\nPS> git init\nInitialized empty Git repository in C:/Users/user/projets/.git/\n\n# Without -Force, the .git folder does not appear\nPS> Get-ChildItem -Name\n.env\nREADME.md\nscript.sh\n\n# With -Force, it appears: h (hidden) in the Mode column\nPS> Get-ChildItem -Force\n\n    Directory: C:\\Users\\user\\projets\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\nd--h-           3/30/2026 10:00 AM                .git\n-a---           3/30/2026 10:00 AM            223 .env\n-a---           3/30/2026 10:00 AM            116 README.md\n-a---           3/30/2026 10:00 AM             67 script.sh',
           },
@@ -278,10 +285,10 @@ export const NAVIGATION_EN: ModuleBody = {
           },
         },
         {
-          content: '$ cd downloads\n$ pwd\n/home/user/downloads',
+          content: '$ cd Downloads\n$ pwd\n/home/user/Downloads',
           contentByEnv: {
-            macos: '$ cd downloads\n$ pwd\n/Users/user/downloads',
-            windows: 'PS> cd downloads\nPS> Get-Location\nC:\\Users\\user\\downloads',
+            macos: '$ cd Downloads\n$ pwd\n/Users/user/Downloads',
+            windows: 'PS> cd Downloads\nPS> Get-Location\nC:\\Users\\user\\Downloads',
           },
           label: 'Relative path',
         },
@@ -301,6 +308,14 @@ export const NAVIGATION_EN: ModuleBody = {
           },
         },
         {
+          content:
+            'Capital letters matter on Linux. `cd Downloads` works, `cd downloads` answers `No such file or directory`: for Linux, these are two different names.',
+          contentByEnv: {
+            macos: 'On a Mac, `cd downloads` opens `Downloads` too: the disk ignores capital letters. Write the exact name all the same, because a Linux server would answer `No such file or directory`.',
+            windows: 'Windows ignores capital letters: `cd downloads` opens `Downloads` too. Write the exact name all the same, because a Linux server would answer `No such file or directory`.',
+          },
+        },
+        {
           content: '$ cd ..\n$ pwd\n/home\n\n$ cd ~\n$ pwd\n/home/user\n\n# cd - prints the folder it takes you back to\n$ cd -\n/home\n$ pwd\n/home',
           contentByEnv: {
             macos: '$ cd ..\n$ pwd\n/Users\n\n$ cd ~\n$ pwd\n/Users/user\n\n# cd - prints the folder it takes you back to\n$ cd -\n/Users\n$ pwd\n/Users',
@@ -314,7 +329,7 @@ export const NAVIGATION_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction: 'Go into the `documents` directory.',
+        instruction: 'Go into the `Documents` directory.',
         hint: 'The command of the lesson, a space, then the name of the directory to go to. No need for the full path: it is right here.',
         successMessage: 'Perfect! You now know how to move around the file system.',
       },

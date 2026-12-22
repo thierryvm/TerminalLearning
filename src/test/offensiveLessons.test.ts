@@ -24,7 +24,7 @@ const exerciseOf = (id: string): Exercise => {
 /** Plays an exercise: the step reached after each command, and the last advice. */
 function play(id: string, env: EnvId, cmds: string[]) {
   const exercise = exerciseOf(id);
-  let state = exercise.setup ? exercise.setup.apply(createInitialState(), env) : createInitialState();
+  let state = exercise.setup ? exercise.setup.apply(createInitialState(env), env) : createInitialState(env);
   let index = 0;
   let warn: string | undefined;
   for (const command of cmds) {
@@ -49,8 +49,8 @@ describe('shasum -a 256', () => {
     expect(run('macos', ['shasum -a 999 x']).texts).toEqual(['shasum: Unrecognized algorithm', 'Type shasum -h for help']);
   });
   it('reports a missing file and a folder', () => {
-    expect(run('macos', ['shasum -a 256 nope documents'])).toMatchObject({
-      texts: ['shasum: nope: No such file or directory', 'shasum: documents: Is a directory'], status: 1,
+    expect(run('macos', ['shasum -a 256 nope Documents'])).toMatchObject({
+      texts: ['shasum: nope: No such file or directory', 'shasum: Documents: Is a directory'], status: 1,
     });
   });
 });

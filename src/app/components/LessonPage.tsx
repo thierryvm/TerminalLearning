@@ -319,7 +319,7 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
     : [`📚 ${lesson.title}`, ``, t.freeTerminal, ``];
   // Read once per terminal mount (lesson or environment change, « Réinitialiser »).
   const buildInitialState = useCallback(
-    () => (setup ? setup.apply(createInitialState(), selectedEnv) : createInitialState()),
+    () => (setup ? setup.apply(createInitialState(selectedEnv), selectedEnv) : createInitialState(selectedEnv)),
     [setup, selectedEnv],
   );
 

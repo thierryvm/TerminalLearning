@@ -14,7 +14,7 @@ type Ctx = ExerciseCheckContext;
 const CONFIG: Record<EnvId, string[]> = {
   linux: ['.bashrc'],
   macos: ['.zshrc'],
-  windows: ['documents', 'PowerShell', 'Microsoft.PowerShell_profile.ps1'],
+  windows: ['Documents', 'PowerShell', 'Microsoft.PowerShell_profile.ps1'],
 };
 const BACKUP: Record<EnvId, string> = { linux: '.bashrc.bak', macos: '.zshrc.bak', windows: 'profil.bak' };
 
@@ -193,7 +193,7 @@ export const raccourcis: Lesson = {
 // ── invite ──────────────────────────────────────────────────────────────────
 
 /** Two folders: a name typed by hand (`projets > `) is right in one of them only. */
-const FOLDERS = ['projets', 'documents'];
+const FOLDERS = ['projets', 'Documents'];
 
 /** What the prompt of a session draws in each of these folders; empty when the learner has none. */
 const drawings = (state: Ctx['state'], env: EnvId): PromptPiece[][] =>

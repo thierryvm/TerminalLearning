@@ -71,7 +71,7 @@ export const FICHIERS_DISQUE_EN: ModuleBody['lessons'] = {
       },
     ],
     exercise: {
-      instruction: 'The computer warns that the disk is filling up. Find what takes up the room in `downloads`, and clean up without losing anything useful.',
+      instruction: 'The computer warns that the disk is filling up. Find what takes up the room in `Downloads`, and clean up without losing anything useful.',
       hint: 'Free room first, then go down: the heaviest folder, and the heaviest file in that folder.',
       successMessage: 'More than 15 GB recovered by deleting a single file. Look at the room, find the heaviest, delete, check: the same method works on a server that is down.',
       steps: [
@@ -81,9 +81,9 @@ export const FICHIERS_DISQUE_EN: ModuleBody['lessons'] = {
           hintByEnv: { windows: 'The first of the two questions of the lesson, asked about disk C.' },
         },
         {
-          instruction: 'Which folder of `downloads` is the heaviest? Display the sizes to find out.',
-          hint: 'Measure each folder of `downloads`, like those of `photos` in the theory.',
-          hintByEnv: { windows: 'First list the folders of `downloads`, then measure them one by one until you reach the heaviest.' },
+          instruction: 'Which folder of `Downloads` is the heaviest? Display the sizes to find out.',
+          hint: 'Measure each folder of `Downloads`, like those of `photos` in the theory.',
+          hintByEnv: { windows: 'First list the folders of `Downloads`, then measure them one by one until you reach the heaviest.' },
         },
         {
           instruction: 'In that folder, a single file takes almost all the room, and it can be downloaded again. Find it and delete it, and nothing else.',
@@ -108,8 +108,11 @@ export const FICHIERS_DISQUE_EN: ModuleBody['lessons'] = {
         },
       },
       {
-        content: '$ tar -czf projets.tar.gz projets\n$ ls\ndocuments  downloads  projets  projets.tar.gz',
-        contentByEnv: { windows: 'PS> tar -czf projets.tar.gz projets\nPS> Get-ChildItem *.gz -Name\nprojets.tar.gz' },
+        content: '$ tar -czf projets.tar.gz projets\n$ ls\nDocuments  Downloads  projets  projets.tar.gz',
+        contentByEnv: {
+          macos: '$ tar -czf projets.tar.gz projets\n$ ls\nDesktop  Documents  Downloads  Library  Movies  Music  Pictures  Public  projets  projets.tar.gz',
+          windows: 'PS> tar -czf projets.tar.gz projets\nPS> Get-ChildItem *.gz -Name\nprojets.tar.gz',
+        },
         label: 'Create: the name of the archive first, then what goes in it',
       },
       {
@@ -136,12 +139,12 @@ export const FICHIERS_DISQUE_EN: ModuleBody['lessons'] = {
       },
     ],
     exercise: {
-      instruction: 'Make a real backup of `documents`: create the archive, check it, then prove that it can be restored.',
+      instruction: 'Make a real backup of `Documents`: create the archive, check it, then prove that it can be restored.',
       hint: 'Three letters to remember: create, list, extract. The rest of the command hardly changes.',
       successMessage: 'Backup created, checked and restored. Many teams discover on the day of the outage that their archive was empty: not you.',
       steps: [
         {
-          instruction: 'Put the whole `documents` folder into a compressed archive named `documents.tar.gz`.',
+          instruction: 'Put the whole `Documents` folder into a compressed archive named `documents.tar.gz`.',
           hint: 'Three letters: create, compress, announce the name. Then the name of the archive, then the folder.',
         },
         {
@@ -154,7 +157,7 @@ export const FICHIERS_DISQUE_EN: ModuleBody['lessons'] = {
           hintByEnv: { windows: 'The very first command of the module, the one that creates a folder.' },
         },
         {
-          instruction: 'Restore the backup into `restauration`, without touching `documents`.',
+          instruction: 'Restore the backup into `restauration`, without touching `Documents`.',
           hint: 'One letter extracts, an option in capital letters says into which folder.',
         },
       ],
@@ -227,7 +230,7 @@ export const FICHIERS_DISQUE_EN: ModuleBody['lessons'] = {
           hintByEnv: { windows: 'The folder first, the name of the archive next.' },
         },
         {
-          instruction: 'The photos of the trip are in `downloads/voyage.zip`. Before opening it, display the list of what the archive contains.',
+          instruction: 'The photos of the trip are in `Downloads/voyage.zip`. Before opening it, display the list of what the archive contains.',
           hint: 'Looking is not extracting: one option of the command that opens is enough.',
           hintByEnv: { windows: 'Looking is not extracting: the tool of the previous lesson is the one that can list a zip.' },
         },

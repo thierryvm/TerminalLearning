@@ -65,6 +65,9 @@ describe('raccourcis', () => {
       expect(play(ID, 'windows', ['cp $PROFILE profil.bak', `Add-Content $PROFILE '${line}'`, '. $PROFILE', 'pro']).index, line).toBe(4);
     }
     expect(play(ID, 'macos', ['cp ~/.zshrc ~/.zshrc.bak', `echo "alias pro='cd /home/user/projets'" >> ~/.zshrc`]).index).toBe(1);
+    // Windows ignores the case of a folder's name; Linux does not.
+    expect(play(ID, 'windows', ['cp $PROFILE profil.bak', "Add-Content $PROFILE 'function pro { cd ~/Projets }'", '. $PROFILE', 'pro']).index).toBe(4);
+    expect(play(ID, 'linux', ['cp ~/.bashrc ~/.bashrc.bak', `echo "alias pro='cd ~/Projets'" >> ~/.bashrc`]).index).toBe(1);
     // The last line wins, and a session shortcut that works from home only does not count.
     const twice = ['cp ~/.bashrc ~/.bashrc.bak', `echo "alias pro='cd projets'" >> ~/.bashrc`];
     expect(play(ID, 'linux', twice).index).toBe(1);

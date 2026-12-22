@@ -163,7 +163,7 @@ describe('the Git module, step by step', () => {
     const back = t.type('git switch main');
     expect(back.output).toEqual(["Switched to branch 'main'"]);
     expect(back.completed).toBe(true);
-    expect(t.type('ls').output).toEqual(['README.md  index.html  script.sh']);
+    expect(t.type('ls').output).toEqual(['index.html  README.md  script.sh']);
   });
 
   it('git branch: a file left uncommitted follows the learner back to main, so it does not count', () => {
@@ -451,11 +451,11 @@ describe('one-command exercises', () => {
   });
 
   it('are not done by the right command when it fails', () => {
-    // validateRm accepts the command, but from ~/documents the path leads nowhere: rm prints an error.
+    // validateRm accepts the command, but from ~/Documents the path leads nowhere: rm prints an error.
     const t = session(find('fichiers', 'rm'));
-    t.type('cd documents');
-    const failed = t.type('rm documents/notes.txt');
-    expect(failed.output).toEqual(["rm: cannot remove 'documents/notes.txt': No such file or directory"]);
+    t.type('cd Documents');
+    const failed = t.type('rm Documents/notes.txt');
+    expect(failed.output).toEqual(["rm: cannot remove 'Documents/notes.txt': No such file or directory"]);
     expect(failed.completed).toBe(false);
   });
 

@@ -27,12 +27,12 @@ const changed = (ctx: Ctx): boolean => ctx.state.root !== ctx.prevState.root;
 
 const DOCUMENTS = ['notes.txt', 'rapport.md'] as const;
 const documentsPacked = (ctx: Ctx): boolean => DOCUMENTS.every((f) => holds(archive(ctx, 'documents.tar.gz')?.entries, f));
-const restored = (ctx: Ctx): boolean => DOCUMENTS.every((f) => exists(ctx, 'restauration', 'documents', f) || exists(ctx, 'restauration', f));
+const restored = (ctx: Ctx): boolean => DOCUMENTS.every((f) => exists(ctx, 'restauration', 'Documents', f) || exists(ctx, 'restauration', f));
 
-const DOCUMENTS_LOST = 'Le dossier `documents` n\'est plus complet. Cliquez sur « Réinitialiser » pour le retrouver.';
+const DOCUMENTS_LOST = 'Le dossier `Documents` n\'est plus complet. Cliquez sur « Réinitialiser » pour le retrouver.';
 const NAMED_Z = 'L\'archive s\'appelle maintenant `z` : `tar` prend pour nom ce qui suit `f`. Placez `f` en dernier, juste avant le nom.';
 const NOT_COMPRESSED = 'L\'archive existe, mais elle n\'est pas compressée : son nom promet pourtant du `gz`. Ajoutez la lettre qui compresse.';
-const INCOMPLETE = 'Il manque des fichiers dans l\'archive. Elle doit contenir tout le dossier `documents`.';
+const INCOMPLETE = 'Il manque des fichiers dans l\'archive. Elle doit contenir tout le dossier `Documents`.';
 const EXTRACTED = 'Cette commande a ouvert l\'archive. Pour cette étape, regardez seulement son contenu.';
 const HERE = 'L\'archive a été ouverte ailleurs que dans `restauration`. Il faut lui dire d\'aller dans ce dossier.';
 const PARTLY = 'La sauvegarde n\'est restaurée qu\'en partie. Extrayez toute l\'archive, sans citer de fichier.';
@@ -43,7 +43,7 @@ const OTHER_FOLDER = 'Le dossier doit s\'appeler exactement `restauration`, et s
 /** The backup, or what it is made from, is gone. */
 const backupLost = (ctx: Ctx): string | undefined => {
   if (documentsPacked(ctx)) return undefined;
-  return DOCUMENTS.every((f) => exists(ctx, 'documents', f)) ? ARCHIVE_GONE : DOCUMENTS_LOST;
+  return DOCUMENTS.every((f) => exists(ctx, 'Documents', f)) ? ARCHIVE_GONE : DOCUMENTS_LOST;
 };
 
 export const tar: Lesson = {
@@ -62,8 +62,9 @@ export const tar: Lesson = {
     },
     {
       type: 'code',
-      content: '$ tar -czf projets.tar.gz projets\n$ ls\ndocuments  downloads  projets  projets.tar.gz',
+      content: '$ tar -czf projets.tar.gz projets\n$ ls\nDocuments  Downloads  projets  projets.tar.gz',
       contentByEnv: {
+        macos: '$ tar -czf projets.tar.gz projets\n$ ls\nDesktop  Documents  Downloads  Library  Movies  Music  Pictures  Public  projets  projets.tar.gz',
         windows: 'PS> tar -czf projets.tar.gz projets\nPS> Get-ChildItem *.gz -Name\nprojets.tar.gz',
       },
       label: 'Créer : le nom de l\'archive d\'abord, puis ce qu\'elle contient',
@@ -101,15 +102,15 @@ export const tar: Lesson = {
     },
   ],
   exercise: {
-    instruction: 'Faites une vraie sauvegarde de `documents` : créez l\'archive, contrôlez-la, puis prouvez qu\'elle se restaure.',
+    instruction: 'Faites une vraie sauvegarde de `Documents` : créez l\'archive, contrôlez-la, puis prouvez qu\'elle se restaure.',
     hint: 'Trois lettres à retenir : créer, lister, extraire. Le reste de la commande change peu.',
     steps: [
       {
-        instruction: 'Rangez tout le dossier `documents` dans une archive compressée nommée `documents.tar.gz`.',
+        instruction: 'Rangez tout le dossier `Documents` dans une archive compressée nommée `documents.tar.gz`.',
         hint: 'Trois lettres : créer, compresser, annoncer le nom. Ensuite le nom de l\'archive, puis le dossier.',
         check: (ctx) => documentsPacked(ctx) && archive(ctx, 'documents.tar.gz')?.kind === 'gz',
         warn: (ctx) => {
-          if (DOCUMENTS.some((f) => !exists(ctx, 'documents', f))) return DOCUMENTS_LOST;
+          if (DOCUMENTS.some((f) => !exists(ctx, 'Documents', f))) return DOCUMENTS_LOST;
           if (exists(ctx, 'z') && homeFileContent(ctx.prevState, 'z') === undefined) return NAMED_Z;
           if (!exists(ctx, 'documents.tar.gz')) return tarLetters(ctx.command).includes('c') && changed(ctx) ? ELSEWHERE : undefined;
           return documentsPacked(ctx) ? NOT_COMPRESSED : INCOMPLETE;
@@ -132,11 +133,11 @@ export const tar: Lesson = {
         },
       },
       {
-        instruction: 'Restaurez la sauvegarde dans `restauration`, sans toucher à `documents`.',
+        instruction: 'Restaurez la sauvegarde dans `restauration`, sans toucher à `Documents`.',
         hint: 'Une lettre extrait, une option en majuscule dit dans quel dossier.',
         check: (ctx) => tarLetters(ctx.command).includes('x') && !printedError(ctx.lines) && restored(ctx),
         warn: (ctx) => {
-          const partly = DOCUMENTS.some((f) => exists(ctx, 'restauration', 'documents', f) || exists(ctx, 'restauration', f));
+          const partly = DOCUMENTS.some((f) => exists(ctx, 'restauration', 'Documents', f) || exists(ctx, 'restauration', f));
           return backupLost(ctx) ?? (tarLetters(ctx.command).includes('x') && !printedError(ctx.lines) && !restored(ctx) ? (partly ? PARTLY : HERE) : undefined);
         },
       },
@@ -147,10 +148,10 @@ export const tar: Lesson = {
 
 const postersPacked = (ctx: Ctx): boolean => archive(ctx, 'affiches.zip')?.kind === 'zip' && POSTERS.every((f) => holds(archive(ctx, 'affiches.zip')?.entries, `affiches/${f}`));
 const inFolder = (ctx: Ctx, ...path: string[]): boolean => RECEIVED_FILES.every((f) => exists(ctx, ...path, f));
-const opened = (ctx: Ctx): boolean => inFolder(ctx, 'voyage') || inFolder(ctx, 'downloads', 'voyage');
+const opened = (ctx: Ctx): boolean => inFolder(ctx, 'voyage') || inFolder(ctx, 'Downloads', 'voyage');
 
 const POSTERS_LOST = 'Le dossier `affiches` n\'est plus complet. Cliquez sur « Réinitialiser » pour le retrouver.';
-const RECEIVED_LOST = 'L\'archive `downloads/voyage.zip` n\'est plus là. Cliquez sur « Réinitialiser » pour la retrouver.';
+const RECEIVED_LOST = 'L\'archive `Downloads/voyage.zip` n\'est plus là. Cliquez sur « Réinitialiser » pour la retrouver.';
 const EMPTY_FOLDER = 'L\'archive ne contient que le dossier, vide. Il manque l\'option qui prend aussi son contenu.';
 const TAR_NAMED_ZIP = 'Ce fichier porte un nom de zip, mais `tar` l\'a créé dans son propre format : votre client ne pourra pas l\'ouvrir. Utilisez l\'outil des zip.';
 const WRONG_CONTENT = 'L\'archive `affiches.zip` existe, mais il y manque des images du dossier `affiches`. Refaites-la avec le dossier entier.';
@@ -251,21 +252,21 @@ export const zip: Lesson = {
         },
       },
       {
-        instruction: 'Les photos du voyage sont dans `downloads/voyage.zip`. Avant de l\'ouvrir, affichez la liste de ce que l\'archive contient.',
+        instruction: 'Les photos du voyage sont dans `Downloads/voyage.zip`. Avant de l\'ouvrir, affichez la liste de ce que l\'archive contient.',
         hint: 'Regarder n\'est pas extraire : une option de la commande d\'ouverture suffit.',
         hintByEnv: { windows: 'Regarder n\'est pas extraire : c\'est l\'outil de la leçon précédente qui sait lister un zip.' },
         check: (ctx) => /\b(?:unzip|tar)\b/i.test(ctx.command) && !extracts(ctx) && RECEIVED_FILES.every((f) => screenLines(ctx).some((l) => l.endsWith(f))),
-        warn: (ctx) => (archive(ctx, 'downloads', 'voyage.zip') ? (extracts(ctx) ? OPENED_ALREADY : undefined) : RECEIVED_LOST),
+        warn: (ctx) => (archive(ctx, 'Downloads', 'voyage.zip') ? (extracts(ctx) ? OPENED_ALREADY : undefined) : RECEIVED_LOST),
       },
       {
         instruction: 'Cette archive n\'a pas de dossier à elle. Ouvrez-la dans un nouveau dossier `voyage`, pour garder les photos ensemble.',
         hint: 'Indiquez le dossier de destination après l\'archive. Il sera créé pour vous.',
         check: opened,
         warn: (ctx) => {
-          if (!archive(ctx, 'downloads', 'voyage.zip')) return RECEIVED_LOST;
+          if (!archive(ctx, 'Downloads', 'voyage.zip')) return RECEIVED_LOST;
           if (isFile(ctx, 'voyage')) return NOT_A_FOLDER.replace('{0}', 'voyage');
           if (!extracts(ctx)) return undefined;
-          return inFolder(ctx) || inFolder(ctx, 'downloads') ? SCATTERED : AWAY;
+          return inFolder(ctx) || inFolder(ctx, 'Downloads') ? SCATTERED : AWAY;
         },
       },
     ],

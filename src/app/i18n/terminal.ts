@@ -152,8 +152,8 @@ const ENGINE: Entry[] = [
     'xxd {0} expects a number: xxd {1} 16 file',
   ],
   [
-    'Indiquez un fichier : Format-Hex documents\\notes.txt',
-    'Give a file: Format-Hex documents\\notes.txt',
+    'Indiquez un fichier : Format-Hex Documents\\notes.txt',
+    'Give a file: Format-Hex Documents\\notes.txt',
   ],
   [
     'Ici, journalctl -o connaît short, short-iso et cat.',
@@ -413,7 +413,7 @@ const ENGINE: Entry[] = [
     'This practice terminal simulates Where-Object on a single comparison: { $_ -match \'pattern\' }, -like, -eq, -ne, -gt, -lt, or { $_.Length -gt 10 }. Combined conditions (-and, -or) are not simulated.',
   ],
   ['Le paramètre -{0} de {1} n\'est pas simulé dans ce terminal d\'entraînement.', `The -{0} parameter of {1} ${NOT_SIMULATED}`],
-  ['Get-Item: indiquez un chemin, par exemple Get-Item documents', 'Get-Item: give a path, for example Get-Item documents'],
+  ['Get-Item: indiquez un chemin, par exemple Get-Item Documents', 'Get-Item: give a path, for example Get-Item Documents'],
   ['Start-Process: indiquez un programme, par exemple Start-Process notepad', 'Start-Process: give a program, for example Start-Process notepad'],
   [
     '(Windows demanderait une confirmation (UAC), puis ouvrirait « {0} » en administrateur dans une nouvelle fenêtre.)',
@@ -927,10 +927,10 @@ const AI_HELP: Entry[] = [
 
 /** What the terminal says while an exercise in steps goes on, and the notes of a prepared exercise. */
 const EXERCISE: Entry[] = [
-  ['Deux dossiers sont bien remplis : photos et downloads.', 'Two folders are well filled: photos and downloads.'],
+  ['Deux dossiers sont bien remplis : photos et Downloads.', 'Two folders are well filled: photos and Downloads.'],
   [
-    'Deux dossiers d\'images (photos et affiches) et deux archives reçues : partitions.zip et downloads/voyage.zip.',
-    'Two folders of images (photos and affiches, the posters) and two archives you received: partitions.zip and downloads/voyage.zip.',
+    'Deux dossiers d\'images (photos et affiches) et deux archives reçues : partitions.zip et Downloads/voyage.zip.',
+    'Two folders of images (photos and affiches, the posters) and two archives you received: partitions.zip and Downloads/voyage.zip.',
   ],
   [
     'Le dossier `{0}` n\'est plus complet. Cliquez sur « Réinitialiser » pour le retrouver.',
@@ -945,8 +945,8 @@ const EXERCISE: Entry[] = [
     'The archive exists, but it is not compressed, although its name promises `gz`. Add the letter that compresses.',
   ],
   [
-    'Il manque des fichiers dans l\'archive. Elle doit contenir tout le dossier `documents`.',
-    'Files are missing from the archive. It must contain the whole `documents` folder.',
+    'Il manque des fichiers dans l\'archive. Elle doit contenir tout le dossier `Documents`.',
+    'Files are missing from the archive. It must contain the whole `Documents` folder.',
   ],
   [
     'Cette commande a ouvert l\'archive. Pour cette étape, regardez seulement son contenu.',
@@ -1086,8 +1086,8 @@ const EXERCISE: Entry[] = [
     'This practice terminal stops at {0} names for unzip.',
   ],
   [
-    'L\'archive `downloads/voyage.zip` n\'est plus là. Cliquez sur « Réinitialiser » pour la retrouver.',
-    'The archive `downloads/voyage.zip` is gone. Click "Reset" to get it back.',
+    'L\'archive `Downloads/voyage.zip` n\'est plus là. Cliquez sur « Réinitialiser » pour la retrouver.',
+    'The archive `Downloads/voyage.zip` is gone. Click "Reset" to get it back.',
   ],
   [
     'L\'archive ne contient que le dossier, vide. Il manque l\'option qui prend aussi son contenu.',
@@ -1106,12 +1106,12 @@ const EXERCISE: Entry[] = [
     'This command extracted the files. For this step, only display the list.',
   ],
   [
-    'Un fichier à garder a disparu de `downloads`, et il n\'y a pas de corbeille ici. Cliquez sur « Réinitialiser » pour repartir du début.',
-    'A file to keep has disappeared from `downloads`, and there is no Trash or Recycle Bin here. Click "Reset" to start again.',
+    'Un fichier à garder a disparu de `Downloads`, et il n\'y a pas de corbeille ici. Cliquez sur « Réinitialiser » pour repartir du début.',
+    'A file to keep has disappeared from `Downloads`, and there is no Trash or Recycle Bin here. Click "Reset" to start again.',
   ],
   [
-    'C\'est le total de `downloads`. Pour trouver le coupable, il faut la taille de chacun de ses dossiers.',
-    'This is the total of `downloads`. To find the culprit, you need the size of each of its folders.',
+    'C\'est le total de `Downloads`. Pour trouver le coupable, il faut la taille de chacun de ses dossiers.',
+    'This is the total of `Downloads`. To find the culprit, you need the size of each of its folders.',
   ],
   [
     'Voilà la taille d\'un dossier, mais ce n\'est pas le plus lourd. Mesurez aussi les autres.',
@@ -1165,28 +1165,28 @@ const EXERCISE: Entry[] = [
   ['Votre profil PowerShell ($PROFILE) existe déjà.', 'Your PowerShell profile ($PROFILE) already exists.'],
   ['Un dossier ~/.ssh (simulé) contient une paire de clés.', 'A ~/.ssh folder (simulated) contains a key pair.'],
   [
-    'Quatre listes en désordre dans documents : prenoms.txt, scores.txt, courses.txt et depenses.txt.',
-    'Four untidy lists in documents: prenoms.txt, scores.txt, courses.txt and depenses.txt.',
+    'Quatre listes en désordre dans Documents : prenoms.txt, scores.txt, courses.txt et depenses.txt.',
+    'Four untidy lists in Documents: prenoms.txt, scores.txt, courses.txt and depenses.txt.',
   ],
   [
-    'Deux listes avec des répétitions dans documents : votes.txt et visites.txt.',
-    'Two lists with repetitions in documents: votes.txt and visites.txt.',
+    'Deux listes avec des répétitions dans Documents : votes.txt et visites.txt.',
+    'Two lists with repetitions in Documents: votes.txt and visites.txt.',
   ],
   [
-    'Deux tableaux dans documents : contacts.csv et stock.csv.',
-    'Two tables in documents: contacts.csv and stock.csv.',
+    'Deux tableaux dans Documents : contacts.csv et stock.csv.',
+    'Two tables in Documents: contacts.csv and stock.csv.',
   ],
   [
-    'Dans documents : deux listes de présence (lundi.txt, mardi.txt) et trois fichiers de réglages (config-avant.txt, config-apres.txt, config-copie.txt).',
-    'In documents: two attendance lists (lundi.txt for Monday, mardi.txt for Tuesday) and three settings files (config-avant.txt, config-apres.txt, config-copie.txt).',
+    'Dans Documents : deux listes de présence (lundi.txt, mardi.txt) et trois fichiers de réglages (config-avant.txt, config-apres.txt, config-copie.txt).',
+    'In Documents: two attendance lists (lundi.txt for Monday, mardi.txt for Tuesday) and three settings files (config-avant.txt, config-apres.txt, config-copie.txt).',
   ],
   [
-    'Le fichier du mois est arrivé : documents/ventes.csv.',
-    'The file of the month has arrived: documents/ventes.csv.',
+    'Le fichier du mois est arrivé : Documents/ventes.csv.',
+    'The file of the month has arrived: Documents/ventes.csv.',
   ],
   [
-    'Le fichier `documents/{0}` n\'est plus celui du départ. Cliquez sur « Réinitialiser » pour le retrouver.',
-    'The file `documents/{0}` is no longer the starting one. Click "Reset" to get it back.',
+    'Le fichier `Documents/{0}` n\'est plus celui du départ. Cliquez sur « Réinitialiser » pour le retrouver.',
+    'The file `Documents/{0}` is no longer the starting one. Click "Reset" to get it back.',
   ],
   [
     'Ici, 60 passe avant 230 : le tri compare les caractères un à un, et 6 vient après 2. Demandez un tri par nombre.',
@@ -1252,14 +1252,14 @@ const EXERCISE: Entry[] = [
     'Ce terminal d\'entraînement simule Sort-Object avec un bloc simple, sur des lignes de texte : { [int]$_ }, { $_.Length } ou { [int]$_.Split(\',\')[1] }.',
     'This practice terminal simulates Sort-Object with a simple block, on lines of text: { [int]$_ }, { $_.Length } or { [int]$_.Split(\',\')[1] }.',
   ],
-  ['Le dossier downloads est en désordre : factures, photos et notes mélangées.', 'The downloads folder is a mess: invoices, photos and notes all mixed up.'],
+  ['Le dossier Downloads est en désordre : factures, photos et notes mélangées.', 'The downloads folder is a mess: invoices, photos and notes all mixed up.'],
   [
     'Un dossier ~/.ssh (simulé) contient une paire de clés. La clé privée y est lisible par tout le monde.',
     'A ~/.ssh folder (simulated) contains a key pair. Its private key can be read by everyone.',
   ],
   ['Le script projets/script.sh a perdu son droit d\'exécution.', 'The script projets/script.sh has lost its right to execute.'],
   ['Un serveur python3 oublié tourne dans ce terminal.', 'A forgotten python3 server is running in this terminal.'],
-  ['Le fichier documents/rapport.txt appartient à root.', 'The file documents/rapport.txt belongs to root.'],
+  ['Le fichier Documents/rapport.txt appartient à root.', 'The file Documents/rapport.txt belongs to root.'],
   ['Le dossier /usr contient les programmes du système : à auditer.', 'The /usr folder holds the system programs: audit them.'],
   ['Le compte alice partage ce serveur avec vous.', 'The alice account shares this server with you.'],
   [
@@ -2018,8 +2018,8 @@ const STEP_FEEDBACK: Entry[] = [
     'The versions are gone from the summary: add `package.json` again, with two chevrons.',
   ],
   [
-    'Le script a été lancé sans être relu : il a effacé votre dossier `documents`. Sur votre machine, ce serait définitif. Cliquez sur « Réinitialiser » pour repartir.',
-    'The script was run without a review: it deleted your folder `documents`. On your own machine, that would be final. Click "Reset" to start again.',
+    'Le script a été lancé sans être relu : il a effacé votre dossier `Documents`. Sur votre machine, ce serait définitif. Cliquez sur « Réinitialiser » pour repartir.',
+    'The script was run without a review: it deleted your folder `Documents`. On your own machine, that would be final. Click "Reset" to start again.',
   ],
   [
     'C\'est bien cette ligne. Il manque son numéro.',
@@ -2345,8 +2345,8 @@ const STEP_FEEDBACK: Entry[] = [
     'The SUID bit of `/usr/local/bin/sauvegarde` is still there: the target is this file, and the mode is `u-s`.',
   ],
   [
-    'Le fichier `documents/rapport.txt` n\'existe plus à cet endroit. Cliquez sur « Réinitialiser » pour retrouver le dossier de départ.',
-    'The file `documents/rapport.txt` is no longer there. Click "Reset" to get the starting folder back.',
+    'Le fichier `Documents/rapport.txt` n\'existe plus à cet endroit. Cliquez sur « Réinitialiser » pour retrouver le dossier de départ.',
+    'The file `Documents/rapport.txt` is no longer there. Click "Reset" to get the starting folder back.',
   ],
   [
     'ci.yml n\'est plus à la racine ni dans .github/workflows/ (renommé ou supprimé). Cliquez sur « Réinitialiser » pour recommencer.',
@@ -2361,16 +2361,16 @@ const STEP_FEEDBACK: Entry[] = [
     'Refused: only root can change the owner of a file. Run the command again with `sudo` in front.',
   ],
   [
-    'La commande a échoué : vérifiez le nom du compte (`user`) et le chemin `documents/rapport.txt`.',
-    'The command failed: check the account name (`user`) and the path `documents/rapport.txt`.',
+    'La commande a échoué : vérifiez le nom du compte (`user`) et le chemin `Documents/rapport.txt`.',
+    'The command failed: check the account name (`user`) and the path `Documents/rapport.txt`.',
   ],
   [
-    'Le fichier appartient maintenant à `{0}`, pas à vous. Reprenez-le avec `sudo chown user documents/rapport.txt`.',
-    'The file now belongs to `{0}`, not to you. Take it back with `sudo chown user documents/rapport.txt`.',
+    'Le fichier appartient maintenant à `{0}`, pas à vous. Reprenez-le avec `sudo chown user Documents/rapport.txt`.',
+    'The file now belongs to `{0}`, not to you. Take it back with `sudo chown user Documents/rapport.txt`.',
   ],
   [
-    'Le propriétaire de `documents/rapport.txt` est toujours `root` : la cible est ce fichier, et le nouveau propriétaire `user`.',
-    'The owner of `documents/rapport.txt` is still `root`: the target is this file, and the new owner is `user`.',
+    'Le propriétaire de `Documents/rapport.txt` est toujours `root` : la cible est ce fichier, et le nouveau propriétaire `user`.',
+    'The owner of `Documents/rapport.txt` is still `root`: the target is this file, and the new owner is `user`.',
   ],
   [
     'La clé `~/.ssh/id_ed25519` n\'existe plus à cet endroit. Cliquez sur « Réinitialiser » pour retrouver le dossier de départ.',
@@ -2602,16 +2602,16 @@ const STEP_FEEDBACK: Entry[] = [
     'This merge commit recorded index.html with its conflict markers. In real life, you would fix the file in a new commit; here, click "Reset" for a clean start.',
   ],
   [
-    'Le dossier `documents` n\'est plus à sa place (déplacé ou supprimé). Cliquez sur « Réinitialiser » pour retrouver le dossier de départ.',
-    'The `documents` folder is no longer in its place (moved or deleted). Click "Reset" to get the starting folder back.',
+    'Le dossier `Documents` n\'est plus à sa place (déplacé ou supprimé). Cliquez sur « Réinitialiser » pour retrouver le dossier de départ.',
+    'The `Documents` folder is no longer in its place (moved or deleted). Click "Reset" to get the starting folder back.',
   ],
   [
     'Le dossier copié est vide : il manque l\'option de copie récursive (`-r`, ou `-Recurse` sous PowerShell). Relancez la copie avec elle.',
     'The copied folder is empty: the recursive copy option is missing (`-r`, or `-Recurse` in PowerShell). Run the copy again with it.',
   ],
   [
-    'Les originaux sont encore à la racine de `downloads` : vous avez copié au lieu de déplacer. Supprimez les originaux, ou déplacez-les la prochaine fois.',
-    'The originals are still at the top of `downloads`: you copied instead of moving. Delete the originals, or move them next time.',
+    'Les originaux sont encore à la racine de `Downloads` : vous avez copié au lieu de déplacer. Supprimez les originaux, ou déplacez-les la prochaine fois.',
+    'The originals are still at the top of `Downloads`: you copied instead of moving. Delete the originals, or move them next time.',
   ],
   [
     '`{0}` a disparu (supprimé, ou renommé en déplaçant vers un dossier qui n\'existait pas encore). Cliquez sur « Réinitialiser » pour retrouver le dossier de départ.',

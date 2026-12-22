@@ -33,7 +33,7 @@ const KNOWN_DESYNCS = new Set<string>([]);
 
 /** Types the solution in a fresh lesson terminal: the errors it printed and when the exercise was done. */
 function replay(exercise: Exercise, env: EnvId, solution: string[]) {
-  let state: TerminalState = createInitialState();
+  let state: TerminalState = createInitialState(env);
   if (exercise.setup) state = exercise.setup.apply(state, env);
   const errors: string[] = [];
   let step = 0;
@@ -87,7 +87,7 @@ describe('lesson fidelity — the lesson command validates and prints no error',
 });
 
 /**
- * `documents/notes.txt` → `documents\notes.txt`; URLs and options are left alone.
+ * `Documents/notes.txt` → `Documents\notes.txt`; URLs and options are left alone.
  * Git commands too: `feature/ma-feature` is a branch name, not a path, and real
  * Git on Windows does not accept `feature\ma-feature` for it either. The switches
  * of icacls (`/remove:g`) and a division (`/ 1MB`) are not paths.

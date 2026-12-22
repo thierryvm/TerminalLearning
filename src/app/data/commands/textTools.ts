@@ -77,7 +77,7 @@ const glibcCollator = new Intl.Collator('en', { ignorePunctuation: true });
 const utf8 = new TextEncoder();
 
 /** Byte order, the C locale's: uppercase before lowercase, accents last. */
-function compareBytes(a: string, b: string): number {
+export function compareBytes(a: string, b: string): number {
   const x = utf8.encode(a);
   const y = utf8.encode(b);
   for (let i = 0; i < Math.min(x.length, y.length); i++) if (x[i] !== y[i]) return x[i] - y[i];

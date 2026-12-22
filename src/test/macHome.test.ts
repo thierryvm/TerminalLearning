@@ -4,9 +4,11 @@
  */
 import { describe, it, expect } from 'vitest';
 import { createInitialState, displayPathForEnv, getPrompt, getTabCompletions, processCommand, type TerminalEnv, type TerminalState } from '../app/data/terminalEngine';
+import { curriculum } from '../app/data/curriculum';
+import { progressExercise } from '../app/data/exerciseSteps';
 import { validateCp } from '../app/data/validators';
 
-function run(commands: string[], env: TerminalEnv = 'macos', start = createInitialState()): { state: TerminalState; text: string } {
+function run(commands: string[], env: TerminalEnv = 'macos', start = createInitialState(env)): { state: TerminalState; text: string } {
   let state = start;
   let text = '';
   for (const command of commands) {
@@ -20,7 +22,7 @@ function run(commands: string[], env: TerminalEnv = 'macos', start = createIniti
 describe('macOS home folder', () => {
   it.each<[string[], string]>([
     [['pwd'], '/Users/user'],
-    [['echo $HOME ~/documents'], '/Users/user /Users/user/documents'],
+    [['echo $HOME ~/Documents'], '/Users/user /Users/user/Documents'],
     [['printenv HOME'], '/Users/user'],
     [['unset HOME', 'echo ~'], '/Users/user'],
     [['cd ..', 'pwd'], '/Users'],
@@ -96,6 +98,69 @@ describe('macOS home folder', () => {
   });
 
   it('an answer typed with the full path is accepted', () => {
-    expect(validateCp('cp /Users/user/documents/notes.txt documents/notes-copy.txt', 'macos')).toBe(true);
+    expect(validateCp('cp /Users/user/Documents/notes.txt Documents/notes-copy.txt', 'macos')).toBe(true);
+  });
+
+  it('the home folder holds the folders of a Mac, capitals first', () => {
+    const home = 'Desktop  Documents  Downloads  Library  Movies  Music  Pictures  Public  projets';
+    expect(run(['ls']).text).toBe(home);
+    expect(run(['touch a.txt', 'echo *']).text).toBe('Desktop Documents Downloads Library Movies Music Pictures Public a.txt projets');
+    // Private folders, group `staff`, and a folder's size that grows with its entries (APFS).
+    expect(run(['ls -l | grep Doc']).text).toBe('drwx------ 4 user staff    128 Mar 30 10:00 Documents');
+    expect(run(['ls -ld /tmp']).text).toBe('drwxrwxrwt 2 root wheel     64 Mar 30 10:00 /tmp');
+  });
+
+  it('Linux sorts as its language does and counts its blocks', () => {
+    // Replayed with GNU ls and bash in en_US.UTF-8.
+    expect(run(['ls -a'], 'linux').text).toBe('.  ..  .bashrc  Documents  Downloads  .profile  projets  .zshrc');
+    expect(run(['touch a.txt', 'ls'], 'linux').text).toBe('a.txt  Documents  Downloads  projets');
+    expect(run(['ls -l | head -1'], 'linux').text).toBe('total 12');
+  });
+
+  it.each(['macos', 'windows'] as const)('%s ignores the case of a name that exists', (env) => {
+    expect(run(['cd documents'], env).state.cwd).toEqual(['home', 'user', 'Documents']);
+    expect(run(['cat DOCUMENTS/Notes.TXT'], env).text).toContain('Mes notes importantes');
+    // A new name keeps the case typed.
+    expect(run(['mkdir Essai'], env).state.root.children.home).toHaveProperty('children.user.children.Essai');
+  });
+
+  it('macOS: wildcards after a name in the wrong case, and a rename that only changes the case', () => {
+    expect(run(['ls documents/*']).text).toBe('documents/notes.txt  documents/rapport.md');
+    expect(run(['mkdir documents']).text).toContain('File exists');
+    expect(run(['mv projets Projets', 'ls -d P*']).text).toBe('Pictures  Projets  Public');
+  });
+
+  it('Linux tells `documents` from `Documents`, and the exercise too', () => {
+    const r = run(['cd documents'], 'linux');
+    expect(r.text).toBe('bash: cd: documents: No such file or directory');
+    expect(r.state.cwd).toEqual(['home', 'user']);
+    expect(run(['mkdir documents', 'ls -d *ocuments'], 'linux').text).toBe('documents  Documents');
+  });
+
+  it('renaming the current folder by its case only keeps the shell inside', () => {
+    expect(run(['cd projets', 'mv ../projets ../Projets', 'ls']).text).toBe('README.md  script.sh');
+    expect(run(['cd projets', 'mv ../projets ../Projets', 'pwd']).text).toBe('/Users/user/Projets');
+    expect(run(['cd projets', 'cd ..', 'mv projets Projets', 'cd -']).text).toBe('~/Projets');
+  });
+
+  it.each(['macos', 'windows'] as const)('%s never keeps two names that differ only by their case', (env) => {
+    const { state } = run(['echo a > Notes.txt', 'cp Notes.txt Documents'], env);
+    const home = state.root.children.home;
+    expect(Object.keys(home.type === 'directory' && home.children.user.type === 'directory' && home.children.user.children.Documents.type === 'directory'
+      ? home.children.user.children.Documents.children : {})).toEqual(['notes.txt', 'rapport.md']);
+  });
+
+  it('Windows renames a file by its case, not a folder', () => {
+    expect(run(['Move-Item Documents/notes.txt Documents/Notes.txt', 'Get-ChildItem Documents -Name'], 'windows').text).toBe('Notes.txt\nrapport.md');
+    expect(run(['Move-Item projets Projets'], 'windows').text).toBe('Move-Item: Source and destination path must be different.');
+    expect(run(['Move-Item Documents/notes.txt Documents/rapport.md'], 'windows').text).toContain('already exists');
+  });
+
+  it.each(['macos', 'windows', 'linux'] as const)('%s: an exercise folder made with a capital', (env) => {
+    const exercise = curriculum.flatMap((m) => m.lessons).find((l) => l.id === 'arborescence')!.exercise!;
+    const start = createInitialState(env);
+    const { lines, newState } = processCommand(start, 'mkdir -p Archives/2026', env);
+    const { index } = progressExercise(exercise, 0, { command: 'mkdir -p Archives/2026', env, state: newState, prevState: start, lines });
+    expect(index).toBe(env === 'linux' ? 0 : 1);
   });
 });

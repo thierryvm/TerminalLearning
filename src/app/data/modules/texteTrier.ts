@@ -27,25 +27,25 @@ export const trier: Lesson = {
     },
     {
       type: 'code',
-      content: '$ sort documents/prenoms.txt\nAdam\nAdam\nLina\nNora\nVictor\n$ sort -r documents/prenoms.txt\nVictor\nNora\nLina\nAdam\nAdam',
+      content: '$ sort Documents/prenoms.txt\nAdam\nAdam\nLina\nNora\nVictor\n$ sort -r Documents/prenoms.txt\nVictor\nNora\nLina\nAdam\nAdam',
       contentByEnv: {
-        windows: 'PS> Get-Content documents/prenoms.txt | Sort-Object\nAdam\nAdam\nLina\nNora\nVictor\nPS> Get-Content documents/prenoms.txt | Sort-Object -Descending\nVictor\nNora\nLina\nAdam\nAdam',
+        windows: 'PS> Get-Content Documents/prenoms.txt | Sort-Object\nAdam\nAdam\nLina\nNora\nVictor\nPS> Get-Content Documents/prenoms.txt | Sort-Object -Descending\nVictor\nNora\nLina\nAdam\nAdam',
       },
       label: 'De A à Z, puis à l\'envers (-r, reverse)',
       labelByEnv: { windows: 'De A à Z, puis à l\'envers (-Descending)' },
     },
     {
       type: 'code',
-      content: '$ sort -u documents/prenoms.txt\nAdam\nLina\nNora\nVictor',
-      contentByEnv: { windows: 'PS> Get-Content documents/prenoms.txt | Sort-Object -Unique\nAdam\nLina\nNora\nVictor' },
+      content: '$ sort -u Documents/prenoms.txt\nAdam\nLina\nNora\nVictor',
+      contentByEnv: { windows: 'PS> Get-Content Documents/prenoms.txt | Sort-Object -Unique\nAdam\nLina\nNora\nVictor' },
       label: 'Chaque ligne une seule fois (-u, unique)',
       labelByEnv: { windows: 'Chaque ligne une seule fois (-Unique)' },
     },
     {
       type: 'code',
-      content: '$ sort documents/scores.txt\n120\n300\n45\n9\n$ sort -n documents/scores.txt\n9\n45\n120\n300\n$ sort -rn documents/scores.txt\n300\n120\n45\n9',
+      content: '$ sort Documents/scores.txt\n120\n300\n45\n9\n$ sort -n Documents/scores.txt\n9\n45\n120\n300\n$ sort -rn Documents/scores.txt\n300\n120\n45\n9',
       contentByEnv: {
-        windows: 'PS> Get-Content documents/scores.txt | Sort-Object\n120\n300\n45\n9\nPS> Get-Content documents/scores.txt | Sort-Object { [int]$_ }\n9\n45\n120\n300',
+        windows: 'PS> Get-Content Documents/scores.txt | Sort-Object\n120\n300\n45\n9\nPS> Get-Content Documents/scores.txt | Sort-Object { [int]$_ }\n9\n45\n120\n300',
       },
       label: 'Le piège des nombres, et sa solution (-n, numeric)',
       labelByEnv: { windows: 'Le piège des nombres, et sa solution ([int])' },
@@ -61,19 +61,19 @@ export const trier: Lesson = {
     },
   ],
   exercise: {
-    instruction: 'Deux listes à remettre en ordre : `documents/courses.txt`, puis `documents/depenses.txt`.',
+    instruction: 'Deux listes à remettre en ordre : `Documents/courses.txt`, puis `Documents/depenses.txt`.',
     hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande avec un autre fichier : à vous de l\'adapter.',
     setup: listsToSort,
     steps: [
       {
-        instruction: 'La liste de courses `documents/courses.txt` contient des doublons. Affichez-la dans l\'ordre alphabétique, chaque article une seule fois.',
+        instruction: 'La liste de courses `Documents/courses.txt` contient des doublons. Affichez-la dans l\'ordre alphabétique, chaque article une seule fois.',
         hint: 'Une option d\'une lettre enlève les doublons pendant le tri (unique, en anglais).',
         hintByEnv: { windows: 'Lisez le fichier, passez-le au tri, et ajoutez l\'option qui enlève les doublons.' },
         check: showsLines('beurre', 'farine', 'lait', 'pain'),
         warn: (ctx) => fileLost(ctx, 'courses.txt'),
       },
       {
-        instruction: 'Quelle est la plus grosse dépense de `documents/depenses.txt` ? Affichez tous les montants, du plus grand au plus petit.',
+        instruction: 'Quelle est la plus grosse dépense de `Documents/depenses.txt` ? Affichez tous les montants, du plus grand au plus petit.',
         hint: 'Deux options à combiner : une pour comparer des nombres, une pour inverser l\'ordre.',
         hintByEnv: { windows: 'Le bloc entre accolades compare des nombres, une option met le plus grand en premier.' },
         check: showsLines('230', '120', '60', '45', '15', '8'),
@@ -100,26 +100,26 @@ export const compter: Lesson = {
     },
     {
       type: 'code',
-      content: '$ uniq documents/votes.txt\npizza\nsoupe\npizza\nsalade\nsoupe\npizza\n$ sort documents/votes.txt | uniq\npizza\nsalade\nsoupe',
+      content: '$ uniq Documents/votes.txt\npizza\nsoupe\npizza\nsalade\nsoupe\npizza\n$ sort Documents/votes.txt | uniq\npizza\nsalade\nsoupe',
       contentByEnv: {
-        windows: 'PS> Get-Content documents/votes.txt | Get-Unique\npizza\nsoupe\npizza\nsalade\nsoupe\npizza\nPS> Get-Content documents/votes.txt | Sort-Object | Get-Unique\npizza\nsalade\nsoupe',
+        windows: 'PS> Get-Content Documents/votes.txt | Get-Unique\npizza\nsoupe\npizza\nsalade\nsoupe\npizza\nPS> Get-Content Documents/votes.txt | Sort-Object | Get-Unique\npizza\nsalade\nsoupe',
       },
       label: 'Sans tri, rien ne change. Avec tri, chaque plat apparaît une fois',
     },
     {
       type: 'code',
-      content: '$ sort documents/votes.txt | uniq -c\n      3 pizza\n      1 salade\n      2 soupe',
+      content: '$ sort Documents/votes.txt | uniq -c\n      3 pizza\n      1 salade\n      2 soupe',
       contentByEnv: {
-        windows: 'PS> Get-Content documents/votes.txt | Group-Object -NoElement\n\nCount Name\n----- ----\n    3 pizza\n    1 salade\n    2 soupe',
+        windows: 'PS> Get-Content Documents/votes.txt | Group-Object -NoElement\n\nCount Name\n----- ----\n    3 pizza\n    1 salade\n    2 soupe',
       },
       label: 'Compter chaque plat (-c, count)',
       labelByEnv: { windows: 'Compter chaque plat (-NoElement : sans répéter le détail)' },
     },
     {
       type: 'code',
-      content: '$ sort documents/votes.txt | uniq -c | sort -rn\n      3 pizza\n      2 soupe\n      1 salade',
+      content: '$ sort Documents/votes.txt | uniq -c | sort -rn\n      3 pizza\n      2 soupe\n      1 salade',
       contentByEnv: {
-        windows: 'PS> Get-Content documents/votes.txt | Group-Object -NoElement | Sort-Object Count -Descending\n\nCount Name\n----- ----\n    3 pizza\n    2 soupe\n    1 salade',
+        windows: 'PS> Get-Content Documents/votes.txt | Group-Object -NoElement | Sort-Object Count -Descending\n\nCount Name\n----- ----\n    3 pizza\n    2 soupe\n    1 salade',
       },
       label: 'Le classement : le plus fréquent en premier',
     },
@@ -134,7 +134,7 @@ export const compter: Lesson = {
     },
   ],
   exercise: {
-    instruction: '`documents/visites.txt` note la ville de chaque visiteur, une par ligne. D\'où viennent-ils, et d\'où viennent-ils le plus ?',
+    instruction: '`Documents/visites.txt` note la ville de chaque visiteur, une par ligne. D\'où viennent-ils, et d\'où viennent-ils le plus ?',
     hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la chaîne avec un autre fichier.',
     setup: listsToCount,
     steps: [

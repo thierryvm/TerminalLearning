@@ -42,7 +42,7 @@
 
   <!-- Animated terminal lines (decorative) -->
   <rect x="840" y="350" width="260" height="1" fill="#30363d" opacity="0.6"/>
-  <text x="850" y="385" font-family="JetBrains Mono, monospace" font-size="14" fill="#8b949e">$ ls documents</text>
+  <text x="850" y="385" font-family="JetBrains Mono, monospace" font-size="14" fill="#8b949e">$ ls Documents</text>
   <text x="850" y="410" font-family="JetBrains Mono, monospace" font-size="14" fill="#10b981">notes.txt  rapport.md</text>
   <text x="850" y="435" font-family="JetBrains Mono, monospace" font-size="14" fill="#8b949e">$ <tspan fill="#10b981" opacity="0.8">▋</tspan></text>
 </svg>

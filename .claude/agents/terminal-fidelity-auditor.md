@@ -47,7 +47,7 @@ SB="$(mktemp -d "${TMPDIR:-/tmp}/tl-fidelity-XXXXXX")"; trap 'rm -rf "$SB"' EXIT
 mkdir -p "$SB/meta"
 awk '/^## Script/{f=1;next} f&&/^```ts/{p=1;next} p&&/^```/{exit} p' \
   "$REPO/.claude/agents/terminal-fidelity-auditor.md" > "$SB/meta/fidelity.mts"
-printf '%s\n' 'ls' 'wc documents/notes.txt' > "$SB/meta/cmds.txt"
+printf '%s\n' 'ls' 'wc Documents/notes.txt' > "$SB/meta/cmds.txt"
 M() { cygpath -m "$1"; }       # Git Bash → chemin Windows lisible par Node
 export BASH_EXE="$(cygpath -w "$(command -v bash)")" PWSH_EXE="$(cygpath -w "$(command -v pwsh)")"
 cd "$REPO"

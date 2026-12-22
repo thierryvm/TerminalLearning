@@ -21,7 +21,7 @@ export const KNOWN_THEORY_GAPS = new Set<string>([
   "navigation/orientation b2 [macos] help",
   "navigation/orientation b2 [windows] help",
   // permissions/chown
-  "permissions/chown b1 [windows] Get-Acl documents\\notes.txt | Select-Object Owner",
+  "permissions/chown b1 [windows] Get-Acl Documents\\notes.txt | Select-Object Owner",
   // permissions/sudo
   "permissions/sudo b1 [macos] sudo dscacheutil -flushcache",
   // processus/top
@@ -48,9 +48,6 @@ export const KNOWN_THEORY_GAPS = new Set<string>([
   // redirection/redirection-sortie
   "redirection/redirection-sortie b4 [linux] cat liste-fichiers.txt",
   "redirection/redirection-sortie b4 [macos] cat liste-fichiers.txt",
-  // redirection/pipes
-  "redirection/pipes b3 [linux] ls -la | grep \"^d\"",
-  "redirection/pipes b3 [macos] ls -la | grep \"^d\"",
   // redirection/tee
   "redirection/tee b1 [linux] ls -la | tee liste.txt",
   "redirection/tee b1 [macos] ls -la | tee liste.txt",

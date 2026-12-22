@@ -20,11 +20,11 @@ describe('.. and . in absolute and ~ paths', () => {
   it('cd /home/user/../.. reaches the root', () => {
     expect(run(['cd /home/user/../..', 'pwd']).lines).toEqual(['/']);
   });
-  it('cd ~/../user/./documents resolves every segment', () => {
-    expect(run(['cd ~/../user/./documents', 'pwd']).lines).toEqual(['/home/user/documents']);
+  it('cd ~/../user/./Documents resolves every segment', () => {
+    expect(run(['cd ~/../user/./Documents', 'pwd']).lines).toEqual(['/home/user/Documents']);
   });
   it('ls /home/./user lists the home folder', () => {
-    expect(run(['ls /home/./user']).lines).toEqual(['documents  downloads  projets']);
+    expect(run(['ls /home/./user']).lines).toEqual(['Documents  Downloads  projets']);
   });
 });
 

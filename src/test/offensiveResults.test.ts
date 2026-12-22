@@ -12,7 +12,7 @@ import { createInitialState, processCommand } from '@/app/data/terminalEngine';
 function play(id: string, env: EnvId, commands: string[]) {
   const exercise = curriculum.find((m) => m.id === 'securite-offensive')?.lessons.find((l) => l.id === id)?.exercise;
   if (!exercise) throw new Error(id);
-  let state = exercise.setup?.apply(createInitialState(), env) ?? createInitialState();
+  let state = exercise.setup?.apply(createInitialState(env), env) ?? createInitialState(env);
   let index = 0;
   let warn = '';
   for (const command of commands) {

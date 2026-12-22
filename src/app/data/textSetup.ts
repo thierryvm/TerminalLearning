@@ -39,30 +39,30 @@ const node = (content: string): FSNode => ({
 
 const withFiles = (...names: TextFile[]) => (s: TerminalState): TerminalState => ({
   ...s,
-  root: names.reduce((root, name) => withNode(root, ['home', 'user', 'documents', name], node(TEXT_FILES[name].join('\n'))), s.root),
+  root: names.reduce((root, name) => withNode(root, ['home', 'user', 'Documents', name], node(TEXT_FILES[name].join('\n'))), s.root),
 });
 
 export const listsToSort: LessonSetup = {
   apply: withFiles('prenoms.txt', 'scores.txt', 'courses.txt', 'depenses.txt'),
-  note: 'Quatre listes en désordre dans documents : prenoms.txt, scores.txt, courses.txt et depenses.txt.',
+  note: 'Quatre listes en désordre dans Documents : prenoms.txt, scores.txt, courses.txt et depenses.txt.',
 };
 
 export const listsToCount: LessonSetup = {
   apply: withFiles('votes.txt', 'visites.txt'),
-  note: 'Deux listes avec des répétitions dans documents : votes.txt et visites.txt.',
+  note: 'Deux listes avec des répétitions dans Documents : votes.txt et visites.txt.',
 };
 
 export const tablesToCut: LessonSetup = {
   apply: withFiles('contacts.csv', 'stock.csv'),
-  note: 'Deux tableaux dans documents : contacts.csv et stock.csv.',
+  note: 'Deux tableaux dans Documents : contacts.csv et stock.csv.',
 };
 
 export const filesToCompare: LessonSetup = {
   apply: withFiles('lundi.txt', 'mardi.txt', 'config-avant.txt', 'config-apres.txt', 'config-copie.txt'),
-  note: 'Dans documents : deux listes de présence (lundi.txt, mardi.txt) et trois fichiers de réglages (config-avant.txt, config-apres.txt, config-copie.txt).',
+  note: 'Dans Documents : deux listes de présence (lundi.txt, mardi.txt) et trois fichiers de réglages (config-avant.txt, config-apres.txt, config-copie.txt).',
 };
 
 export const salesTable: LessonSetup = {
   apply: withFiles('ventes.csv'),
-  note: 'Le fichier du mois est arrivé : documents/ventes.csv.',
+  note: 'Le fichier du mois est arrivé : Documents/ventes.csv.',
 };

@@ -169,8 +169,8 @@ describe('pipelines', () => {
   it('ls writes columns on screen, one name per line into a pipe or a file, and with -1', () => {
     expect(run('linux', 'ls').last).toHaveLength(1);
     // Plain ls marks nothing; -F adds the / (THI-353).
-    expect(text(run('linux', 'ls -1').last)).toBe(['documents', 'downloads', 'projets'].join('\n'));
-    expect(text(run('linux', 'ls | cat').last)).toBe('documents\ndownloads\nprojets');
+    expect(text(run('linux', 'ls -1').last)).toBe(['Documents', 'Downloads', 'projets'].join('\n'));
+    expect(text(run('linux', 'ls | cat').last)).toBe('Documents\nDownloads\nprojets');
   });
 
   it('runs more than two stages', () => {
@@ -236,10 +236,10 @@ describe('pipelines', () => {
   });
 
   it('a cd inside a pipeline does not move the next command (subshell)', () => {
-    const { state } = run('linux', 'cd documents | tee out.txt');
+    const { state } = run('linux', 'cd Documents | tee out.txt');
     expect(state.cwd).toEqual(['home', 'user']);
     expect(cat(state, 'out.txt')).toBe('');
-    expect(text(processCommand(state, 'ls documents', 'linux').lines)).not.toContain('out.txt');
+    expect(text(processCommand(state, 'ls Documents', 'linux').lines)).not.toContain('out.txt');
   });
 
   it('records the whole line once in the history', () => {
@@ -298,9 +298,9 @@ describe('PowerShell — redirections and pipeline cmdlets', () => {
   });
 
   it('Get-Item on an existing path shows it', () => {
-    const { last } = run('windows', 'Get-Item documents');
+    const { last } = run('windows', 'Get-Item Documents');
     expect(errors(last)).toEqual([]);
-    expect(text(last)).toContain('documents');
+    expect(text(last)).toContain('Documents');
   });
 
   it('2>$null silences the error', () => {
@@ -317,19 +317,19 @@ describe('PowerShell — redirections and pipeline cmdlets', () => {
   it('Tee-Object -FilePath shows the table and writes it', () => {
     const table = [
       '',
-      '    Directory: C:\\Users\\user\\documents',
+      '    Directory: C:\\Users\\user\\Documents',
       '',
       'Mode                 LastWriteTime         Length Name',
       '----                 -------------         ------ ----',
       '-a---           3/30/2026 10:00 AM            142 notes.txt',
       '-a---           3/30/2026 10:00 AM            179 rapport.md',
     ].join('\n');
-    const { state, last } = run('windows', 'Get-ChildItem documents | Tee-Object -FilePath ma-liste.txt');
+    const { state, last } = run('windows', 'Get-ChildItem Documents | Tee-Object -FilePath ma-liste.txt');
     expect(text(last)).toContain(table);
     expect(cat(state, 'ma-liste.txt', 'windows')).toContain(table);
-    const redirected = run('windows', 'Get-ChildItem documents > liste.txt');
+    const redirected = run('windows', 'Get-ChildItem Documents > liste.txt');
     expect(cat(redirected.state, 'liste.txt', 'windows')).toContain(table);
-    const outFile = run('windows', 'Get-ChildItem documents | Out-File liste.txt');
+    const outFile = run('windows', 'Get-ChildItem Documents | Out-File liste.txt');
     expect(cat(outFile.state, 'liste.txt', 'windows')).toContain(table);
   });
 

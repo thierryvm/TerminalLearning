@@ -67,8 +67,8 @@ describe('diff (Linux, macOS)', () => {
 
   it('a missing file, or a file compared with a folder, is an error with exit 2', () => {
     expect(texts(run('diff x.txt nope.txt', 'linux').lines)).toEqual(['diff: nope.txt: No such file or directory']);
-    const dir = run('diff x.txt documents', 'linux');
-    expect(texts(dir.lines)).toEqual(['diff: documents/x.txt: No such file or directory']);
+    const dir = run('diff x.txt Documents', 'linux');
+    expect(texts(dir.lines)).toEqual(['diff: Documents/x.txt: No such file or directory']);
     expect(dir.status).toBe(2);
   });
 

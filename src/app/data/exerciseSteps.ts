@@ -9,7 +9,7 @@
  */
 import type { EnvId, Exercise, ExerciseCheckContext, ExerciseStep } from './curriculum';
 import type { FSNode, OutputLine, TerminalState } from './commands/types';
-import { nodeAt } from './commands/gitTree';
+import { nodeAt, onDiskOf, samePath } from './commands/gitTree';
 import { isAncestor } from './commands/gitHistory';
 import { exerciseAccepts, type ValidateFn } from './validators';
 
@@ -23,7 +23,7 @@ export const stepAccepts = (validate: ValidateFn, { command, env, lines }: Exerc
 /** `path` is `~/<segments>` (the same path on every environment). */
 const isHomePath = (state: TerminalState, path: string[] | undefined, segments: string[]): boolean =>
   path !== undefined &&
-  (path.join('/') === ['home', state.user, ...segments].join('/') || path.join('/') === ['home', 'user', ...segments].join('/'));
+  (samePath(path.join('/'), ['home', state.user, ...segments].join('/')) || samePath(path.join('/'), ['home', 'user', ...segments].join('/')));
 
 /** The shell stands in `~/<segments>`. */
 export const inHomeDir = (state: TerminalState, ...segments: string[]): boolean => isHomePath(state, state.cwd, segments);
@@ -133,6 +133,10 @@ export interface StepProgress {
  * stages and commits), but never skips a step whose result is missing.
  */
 export function progressExercise(exercise: Exercise, index: number, ctx: ExerciseCheckContext): StepProgress {
+  return onDiskOf(ctx.env, () => progress(exercise, index, ctx));
+}
+
+function progress(exercise: Exercise, index: number, ctx: ExerciseCheckContext): StepProgress {
   const steps = exerciseSteps(exercise);
   const total = steps.length;
   if (index >= total) return { index, completed: false, messages: [] };

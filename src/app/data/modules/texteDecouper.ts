@@ -41,26 +41,26 @@ export const decouper: Lesson = {
     },
     {
       type: 'code',
-      content: '$ cat documents/contacts.csv\nnom,ville,email\nNora,Namur,nora@example.org\nAdam,Mons,adam@example.org\nLina,Bruges,lina@example.org\n$ cut -d\',\' -f1 documents/contacts.csv\nnom\nNora\nAdam\nLina',
+      content: '$ cat Documents/contacts.csv\nnom,ville,email\nNora,Namur,nora@example.org\nAdam,Mons,adam@example.org\nLina,Bruges,lina@example.org\n$ cut -d\',\' -f1 Documents/contacts.csv\nnom\nNora\nAdam\nLina',
       contentByEnv: {
-        windows: 'PS> Get-Content documents/contacts.csv\nnom,ville,email\nNora,Namur,nora@example.org\nAdam,Mons,adam@example.org\nLina,Bruges,lina@example.org\nPS> Get-Content documents/contacts.csv | ForEach-Object { $_.Split(\',\')[0] }\nnom\nNora\nAdam\nLina',
+        windows: 'PS> Get-Content Documents/contacts.csv\nnom,ville,email\nNora,Namur,nora@example.org\nAdam,Mons,adam@example.org\nLina,Bruges,lina@example.org\nPS> Get-Content Documents/contacts.csv | ForEach-Object { $_.Split(\',\')[0] }\nnom\nNora\nAdam\nLina',
       },
       label: 'La première colonne : les noms',
     },
     {
       type: 'code',
-      content: '$ cut -d\',\' -f1,3 documents/contacts.csv\nnom,email\nNora,nora@example.org\nAdam,adam@example.org\nLina,lina@example.org',
+      content: '$ cut -d\',\' -f1,3 Documents/contacts.csv\nnom,email\nNora,nora@example.org\nAdam,adam@example.org\nLina,lina@example.org',
       contentByEnv: {
-        windows: 'PS> Get-Content documents/contacts.csv | ForEach-Object { $_.Split(\',\')[-1] }\nemail\nnora@example.org\nadam@example.org\nlina@example.org',
+        windows: 'PS> Get-Content Documents/contacts.csv | ForEach-Object { $_.Split(\',\')[-1] }\nemail\nnora@example.org\nadam@example.org\nlina@example.org',
       },
       label: 'Deux colonnes à la fois',
       labelByEnv: { windows: 'La dernière colonne : [-1] compte depuis la fin' },
     },
     {
       type: 'code',
-      content: '$ tail -n +2 documents/contacts.csv | cut -d\',\' -f2\nNamur\nMons\nBruges',
+      content: '$ tail -n +2 Documents/contacts.csv | cut -d\',\' -f2\nNamur\nMons\nBruges',
       contentByEnv: {
-        windows: 'PS> Get-Content documents/contacts.csv | Select-Object -Skip 1 | ForEach-Object { $_.Split(\',\')[1] }\nNamur\nMons\nBruges',
+        windows: 'PS> Get-Content Documents/contacts.csv | Select-Object -Skip 1 | ForEach-Object { $_.Split(\',\')[1] }\nNamur\nMons\nBruges',
       },
       label: 'Sans la ligne de titre : tail -n +2 commence à la ligne 2',
       labelByEnv: { windows: 'Sans la ligne de titre : -Skip 1 saute la première ligne' },
@@ -85,7 +85,7 @@ export const decouper: Lesson = {
     },
   ],
   exercise: {
-    instruction: 'Le magasin vous envoie `documents/stock.csv`. Sortez-en la liste des articles, puis les quantités.',
+    instruction: 'Le magasin vous envoie `Documents/stock.csv`. Sortez-en la liste des articles, puis les quantités.',
     hint: 'Regardez d\'abord le fichier : quel signe sépare les colonnes, et dans quel ordre sont-elles ?',
     setup: tablesToCut,
     steps: [
@@ -129,9 +129,9 @@ export const comparer: Lesson = {
     },
     {
       type: 'code',
-      content: '$ diff documents/lundi.txt documents/mardi.txt\n2d1\n< Lina\n3a3\n> Victor',
+      content: '$ diff Documents/lundi.txt Documents/mardi.txt\n2d1\n< Lina\n3a3\n> Victor',
       contentByEnv: {
-        windows: 'PS> Compare-Object (Get-Content documents/lundi.txt) (Get-Content documents/mardi.txt)\n\nInputObject SideIndicator\n----------- -------------\nVictor      =>\nLina        <=',
+        windows: 'PS> Compare-Object (Get-Content Documents/lundi.txt) (Get-Content Documents/mardi.txt)\n\nInputObject SideIndicator\n----------- -------------\nVictor      =>\nLina        <=',
       },
       label: 'Qui est parti, qui est arrivé ?',
     },
@@ -160,7 +160,7 @@ export const comparer: Lesson = {
     },
   ],
   exercise: {
-    instruction: 'Le site ne répond plus depuis ce matin, et quelqu\'un a touché aux réglages. Menez l\'enquête dans `documents`.',
+    instruction: 'Le site ne répond plus depuis ce matin, et quelqu\'un a touché aux réglages. Menez l\'enquête dans `Documents`.',
     hint: 'Comparez toujours l\'ancien fichier avec le nouveau, dans cet ordre.',
     setup: filesToCompare,
     steps: [

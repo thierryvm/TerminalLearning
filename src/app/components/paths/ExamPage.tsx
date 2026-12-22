@@ -112,7 +112,7 @@ function FoundationsExam() {
     const commands = saved && saved.attempt === attempt && saved.env === selectedEnv ? saved.commands : [];
     const state = commands.length > 0 ? replayFoundations(scenario, selectedEnv, commands) : null;
     return state
-      ? { key: terminalKey, commands, state, met: gradeFoundations(state, scenario).met }
+      ? { key: terminalKey, commands, state, met: gradeFoundations(state, scenario, selectedEnv).met }
       : { key: terminalKey, commands: [] as string[], state: null, met: [] as string[] };
   }, [owner, attempt, selectedEnv, scenario, terminalKey]);
 
@@ -156,21 +156,21 @@ function FoundationsExam() {
   const taskOrder = useMemo(() => FOUNDATIONS_TASKS.map((task) => task.id), []);
   const handleCommand = useCallback(
     (_command: string, state: TerminalState) => {
-      const met = gradeFoundations(state, scenario).met;
+      const met = gradeFoundations(state, scenario, selectedEnv).met;
       const before =
         announced.current.key === terminalKey ? announced.current.met : restored.key === terminalKey ? restored.met : [];
       announced.current = { key: terminalKey, met };
       return progressFeedback(taskOrder, before, met, t.progress);
     },
-    [scenario, terminalKey, taskOrder, t, restored],
+    [scenario, terminalKey, taskOrder, t, restored, selectedEnv],
   );
 
   const grade = result?.key === terminalKey ? result.grade : null;
   const status = verification.key === terminalKey ? verification.status : 'idle';
 
   const initialState = useCallback(
-    () => (restored.key === terminalKey && restored.state) || foundationsState(createInitialState(), scenario),
-    [scenario, restored, terminalKey],
+    () => (restored.key === terminalKey && restored.state) || foundationsState(createInitialState(selectedEnv), scenario),
+    [scenario, restored, terminalKey, selectedEnv],
   );
   const handleTyped = useCallback(
     (command: string) => {
@@ -178,7 +178,7 @@ function FoundationsExam() {
       session.commands.push(command);
       const state =
         session.commands.length > REPLAY_LIMITS.maxCommands ? null : replayFoundations(scenario, selectedEnv, session.commands);
-      if (state) setLive({ key: terminalKey, met: gradeFoundations(state, scenario).met });
+      if (state) setLive({ key: terminalKey, met: gradeFoundations(state, scenario, selectedEnv).met });
       persist(session.commands, failures);
       // A grade or a server answer describes the work handed in, not what follows.
       setResult(null);
@@ -197,7 +197,7 @@ function FoundationsExam() {
       setVerification({ key: terminalKey, status: 'too-long' });
       return;
     }
-    const g = gradeFoundations(state, scenario);
+    const g = gradeFoundations(state, scenario, selectedEnv);
     setResult({ key: terminalKey, grade: g });
     if (!g.passed) {
       setFailures(failures + 1);
