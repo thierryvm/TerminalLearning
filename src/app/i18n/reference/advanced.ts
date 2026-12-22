@@ -42,7 +42,7 @@ export const variables: CategoryEn = {
         'Reads your configuration again in the current terminal: an alias or a variable you have just added applies straight away, without reopening the terminal.',
         'The dot followed by a space is a shortcut for source.',
         'The same for zsh, the default shell of macOS.',
-        'Reloads your PowerShell profile, the equivalent of ~/.bashrc.',
+        'Tells whether your PowerShell profile exists (True or False). If it does, . $PROFILE reads it again, like source ~/.bashrc.',
       ],
     },
     run_script: {

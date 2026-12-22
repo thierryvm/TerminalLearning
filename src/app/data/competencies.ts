@@ -295,6 +295,15 @@ export const REFERENTIALS: readonly CareerReferential[] = [
         practice: 'Un correctif urgent tombe toujours au milieu d’autre chose.',
       },
       {
+        id: 'regler-son-terminal',
+        level: 'operationnel',
+        statement: 'Créer ses raccourcis et son invite, et les garder dans le bon fichier de configuration.',
+        lessons: ['variables/raccourcis', 'variables/invite'],
+        commands: ['alias'],
+        objectives: [],
+        practice: 'Un terminal réglé une fois pour toutes fait gagner du temps chaque jour, et l’invite dit toujours où l’on se trouve.',
+      },
+      {
         id: 'proteger-ses-secrets',
         level: 'operationnel',
         statement: 'Garder les secrets et les fichiers générés hors du dépôt avec .gitignore et un fichier .env.',

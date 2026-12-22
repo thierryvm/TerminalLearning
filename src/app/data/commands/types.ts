@@ -132,6 +132,8 @@ export interface TerminalState {
   lastStatus?: number;
   /** `alias ll='ls -la'`: the short names this shell knows. */
   aliases?: Record<string, string>;
+  /** PowerShell functions (`function gs { git status }`): lower-case name → body. `prompt` draws the prompt. */
+  psFunctions?: Record<string, string>;
   git?: GitState;
   /** Running processes, once one was stopped (absent = the default table of `commands/processes.ts`). */
   processes?: import('./processes').SimProcess[];

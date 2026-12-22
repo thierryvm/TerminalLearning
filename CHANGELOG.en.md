@@ -5,6 +5,18 @@
 
 ---
 
+## 🎨 22 December 2026 — A terminal you like
+
+*Variables & Scripts · 2 lessons · 103 lessons in all*
+
+**The challenge:** the lesson on `~/.bashrc` showed the configuration file, then stopped there. Nothing explained how to create your own shortcuts, or how to change what the terminal shows before each command.
+
+**The decision:** two lessons placed right after it, once learners know where to write. “Aliases — Your own shortcuts” has them keep a shortcut for good, after a safety copy. “The prompt — A terminal you like” has them draw their own prompt, in colour, and the terminal of the application really shows it. Each system has its own way: `PS1` on Linux, `PROMPT` on a Mac, a `prompt` function in PowerShell. Starship, Oh My Posh and Oh My Zsh are introduced, not simulated.
+
+**The impact:** 103 lessons in French and in English, linked to the development and system administration paths. The expected answers were captured in real bash, zsh and PowerShell. Along the way, the lists inside the boxes of every lesson now show one line per item.
+
+---
+
 ## 📁 22 December 2026 — Documents gets its capital letter
 
 *Terminal · lessons · three systems*
