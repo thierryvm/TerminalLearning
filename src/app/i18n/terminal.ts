@@ -338,6 +338,18 @@ const ENGINE: Entry[] = [
 
 /** What `help`, `man` and `Get-Help` print: the simulator's short manual. */
 const HELP: Entry[] = [
+  ['du [-h] [-s] [dossier]', 'du [-h] [-s] [folder]'],
+  ['Mesure la place que prend un dossier.', 'Measures the room a folder takes.'],
+  ['df [-h] [dossier]', 'df [-h] [folder]'],
+  ['Affiche la place libre sur le disque.', 'Shows the free room on the disk.'],
+  ['tar -czf archive.tar.gz dossier', 'tar -czf archive.tar.gz folder'],
+  ['Crée, liste ou extrait une archive.', 'Creates, lists or extracts an archive.'],
+  ['zip [-r] archive.zip fichiers', 'zip [-r] archive.zip files'],
+  ['Crée une archive zip.', 'Creates a zip archive.'],
+  ['unzip [-l] [-d dossier] archive.zip', 'unzip [-l] [-d folder] archive.zip'],
+  ['Liste ou extrait une archive zip.', 'Lists or extracts a zip archive.'],
+  ['Afficher la place libre sur le disque', 'Show the free room on the disk'],
+  ['Créer une archive zip (Expand-Archive pour l\'ouvrir)', 'Create a zip archive (Expand-Archive to open it)'],
   [
     'Liste les ports ouverts et les connexions en cours.',
     'Lists the open ports and the current connections.',
@@ -810,6 +822,126 @@ const AI_HELP: Entry[] = [
 
 /** What the terminal says while an exercise in steps goes on, and the notes of a prepared exercise. */
 const EXERCISE: Entry[] = [
+  ['Deux dossiers sont bien remplis : photos et downloads.', 'Two folders are well filled: photos and downloads.'],
+  [
+    'Deux dossiers d\'images (photos et affiches) et deux archives reçues : partitions.zip et downloads/voyage.zip.',
+    'Two folders of images (photos and affiches, the posters) and two archives you received: partitions.zip and downloads/voyage.zip.',
+  ],
+  [
+    'Le dossier `{0}` n\'est plus complet. Cliquez sur « Réinitialiser » pour le retrouver.',
+    'The `{0}` folder is no longer complete. Click "Reset" to get it back.',
+  ],
+  [
+    'L\'archive s\'appelle maintenant `z` : `tar` prend pour nom ce qui suit `f`. Placez `f` en dernier, juste avant le nom.',
+    'The archive is now called `z`: `tar` takes what follows `f` as the name. Put `f` last, right before the name.',
+  ],
+  [
+    'L\'archive existe, mais elle n\'est pas compressée : son nom promet pourtant du `gz`. Ajoutez la lettre qui compresse.',
+    'The archive exists, but it is not compressed, although its name promises `gz`. Add the letter that compresses.',
+  ],
+  [
+    'Il manque des fichiers dans l\'archive. Elle doit contenir tout le dossier `documents`.',
+    'Files are missing from the archive. It must contain the whole `documents` folder.',
+  ],
+  [
+    'Cette commande a ouvert l\'archive. Pour cette étape, regardez seulement son contenu.',
+    'This command opened the archive. For this step, only look at its content.',
+  ],
+  [
+    'L\'archive a été ouverte ailleurs que dans `restauration`. Il faut lui dire d\'aller dans ce dossier.',
+    'The archive was opened somewhere other than `restauration`. You have to tell it to go into that folder.',
+  ],
+  [
+    'La sauvegarde n\'est restaurée qu\'en partie. Extrayez toute l\'archive, sans citer de fichier.',
+    'The backup is only partly restored. Extract the whole archive, without naming a file.',
+  ],
+  [
+    'Une archive a été créée, mais pas sous ce nom ou pas à cet endroit. Elle doit s\'appeler `documents.tar.gz`, dans votre dossier personnel.',
+    'An archive was created, but not with this name or not in this place. It must be called `documents.tar.gz`, in your home folder.',
+  ],
+  [
+    'L\'archive `documents.tar.gz` n\'est plus là. Recréez-la comme à la première étape, puis continuez.',
+    'The archive `documents.tar.gz` is gone. Create it again as in the first step, then go on.',
+  ],
+  [
+    '`{0}` existe déjà, mais c\'est un fichier. Supprimez-le, puis recommencez.',
+    '`{0}` already exists, but it is a file. Delete it, then try again.',
+  ],
+  [
+    'Le dossier doit s\'appeler exactement `restauration`, et se trouver dans votre dossier personnel.',
+    'The folder must be called exactly `restauration`, and sit in your home folder.',
+  ],
+  [
+    'Ce fichier porte un nom de zip, mais `tar` l\'a créé dans son propre format : votre client ne pourra pas l\'ouvrir. Utilisez l\'outil des zip.',
+    'This file has a zip name, but `tar` created it in its own format: your client will not be able to open it. Use the tool for zip files.',
+  ],
+  [
+    'L\'archive `affiches.zip` existe, mais il y manque des images du dossier `affiches`. Refaites-la avec le dossier entier.',
+    'The archive `affiches.zip` exists, but images of the `affiches` folder are missing from it. Make it again with the whole folder.',
+  ],
+  [
+    'Les fichiers sont sortis de l\'archive, mais pas dans `voyage`. Recommencez en donnant ce nom de dossier.',
+    'The files came out of the archive, but not into `voyage`. Try again, giving this folder name.',
+  ],
+  [
+    'Ce terminal d\'entraînement s\'arrête à {0} noms pour unzip.',
+    'This practice terminal stops at {0} names for unzip.',
+  ],
+  [
+    'L\'archive `downloads/voyage.zip` n\'est plus là. Cliquez sur « Réinitialiser » pour la retrouver.',
+    'The archive `downloads/voyage.zip` is gone. Click "Reset" to get it back.',
+  ],
+  [
+    'L\'archive ne contient que le dossier, vide. Il manque l\'option qui prend aussi son contenu.',
+    'The archive only contains the folder, empty. The option that also takes its content is missing.',
+  ],
+  [
+    'Les images sont dans l\'archive, mais sans leur dossier. Donnez le dossier `affiches` lui-même à la commande.',
+    'The images are in the archive, but without their folder. Give the `affiches` folder itself to the command.',
+  ],
+  [
+    'Les fichiers se sont répandus dans le dossier où vous êtes : cette archive n\'a pas de dossier à elle. Recommencez en indiquant le dossier `voyage`.',
+    'The files scattered in the folder you are in: this archive has no folder of its own. Try again, giving the `voyage` folder.',
+  ],
+  [
+    'Cette commande a extrait les fichiers. Pour cette étape, affichez seulement la liste.',
+    'This command extracted the files. For this step, only display the list.',
+  ],
+  [
+    'Un fichier à garder a disparu de `downloads`, et il n\'y a pas de corbeille ici. Cliquez sur « Réinitialiser » pour repartir du début.',
+    'A file to keep has disappeared from `downloads`, and there is no Trash or Recycle Bin here. Click "Reset" to start again.',
+  ],
+  [
+    'C\'est le total de `downloads`. Pour trouver le coupable, il faut la taille de chacun de ses dossiers.',
+    'This is the total of `downloads`. To find the culprit, you need the size of each of its folders.',
+  ],
+  [
+    'Voilà la taille d\'un dossier, mais ce n\'est pas le plus lourd. Mesurez aussi les autres.',
+    'That is the size of one folder, but not the heaviest one. Measure the others too.',
+  ],
+  [
+    'Le fichier n\'est plus dans son dossier, mais il est toujours sur le disque, ailleurs ou dans une archive : il prend autant de place qu\'avant.',
+    'The file is no longer in its folder, but it is still on the disk, elsewhere or in an archive: it takes as much room as before.',
+  ],
+  [
+    'zip attend le nom de l\'archive à créer, puis ce qu\'elle doit contenir.',
+    'zip expects the name of the archive to create, then what it must contain.',
+  ],
+  ['unzip attend le nom de l\'archive à ouvrir.', 'unzip expects the name of the archive to open.'],
+  [
+    'Ce fichier existe déjà : unzip demande quoi faire. Ce terminal ne pose pas la question et ne remplace rien. Extrayez dans un autre dossier avec -d, ou remplacez avec -o.',
+    'This file already exists: unzip asks what to do. This terminal does not ask the question and replaces nothing. Extract into another folder with -d, or replace with -o.',
+  ],
+  [
+    'Compress-Archive: indiquez ce qu\'il faut archiver (-Path) et le nom de l\'archive (-DestinationPath).',
+    'Compress-Archive: say what to archive (-Path) and the name of the archive (-DestinationPath).',
+  ],
+  [
+    'Compress-Archive: dans ce terminal d\'entraînement, l\'archive doit finir par .zip (reçu : {0}).',
+    'Compress-Archive: in this practice terminal, the archive must end in .zip (received: {0}).',
+  ],
+  ['Expand-Archive: indiquez l\'archive à ouvrir (-Path).', 'Expand-Archive: say which archive to open (-Path).'],
+  ['Expand-Archive: {0} n\'est pas une archive zip.', 'Expand-Archive: {0} is not a zip archive.'],
   ['Étape {0}/{1} : {2}', 'Step {0}/{1}: {2}'],
   ['✓ Exercice réussi ! {0}', '✓ Exercise passed! {0}'],
   ['✓ Étape {0}/{1} réussie.', '✓ Step {0}/{1} passed.'],

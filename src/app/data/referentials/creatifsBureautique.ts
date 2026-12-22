@@ -48,11 +48,10 @@ export const CREATIFS_BUREAUTIQUE: CareerReferential = {
     {
       id: 'livrer-une-archive',
       level: 'operationnel',
-      statement: 'Mettre un projet dans une seule archive à envoyer, et ouvrir celles qu’on reçoit.',
-      lessons: [],
-      commands: ['zip_unzip'],
+      statement: 'Mettre un projet dans une seule archive à envoyer, ouvrir celles qu’on reçoit et faire de la place quand le disque se remplit.',
+      lessons: ['fichiers/zip', 'fichiers/espace-disque'],
+      commands: ['zip_unzip', 'du'],
       objectives: [{ framework: 'lpi-010', id: '013.1' }],
-      availableWhen: 'les leçons sur les archives',
     },
     {
       id: 'renommer-en-serie',

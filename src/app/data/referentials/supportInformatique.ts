@@ -74,10 +74,9 @@ export const SUPPORT_INFORMATIQUE: CareerReferential = {
       id: 'faire-de-la-place',
       level: 'operationnel',
       statement: 'Trouver ce qui remplit un disque et mettre un dossier en archive.',
-      lessons: [],
-      commands: ['zip_unzip'],
+      lessons: ['fichiers/espace-disque', 'fichiers/zip'],
+      commands: ['df', 'du', 'zip_unzip'],
       objectives: [{ framework: 'lpi-010', id: '013.1' }],
-      availableWhen: 'les leçons sur le disque et les archives',
     },
     {
       id: 'examiner-un-poste-windows',

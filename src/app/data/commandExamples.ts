@@ -220,6 +220,16 @@ export const COMMAND_EXAMPLES: Record<string, CommandExample[]> = {
     { command: 'uname', explanation: 'Affiche le nom du système : Linux, ou Darwin sur macOS.' },
     { command: 'uname -a', explanation: 'Toutes les informations : système, nom de la machine, version du noyau, architecture.' },
   ],
+  df: [
+    { command: 'df -h .', explanation: 'La place prise et la place libre sur le disque où l\'on se trouve. -h écrit les tailles en M et en G.', environments: UNIX },
+    { command: 'df -h', explanation: 'Tous les disques et volumes du système.', environments: UNIX },
+    { command: 'Get-PSDrive C', explanation: 'La place prise et la place libre sur le disque C, en gigaoctets.', environments: WIN },
+  ],
+  du: [
+    { command: 'du -sh documents', explanation: 'La taille totale du dossier, sur une seule ligne (-s) et facile à lire (-h).', environments: UNIX },
+    { command: 'du -sh * | sort -h', explanation: 'La taille de chaque élément du dossier courant, le plus lourd en dernier.', environments: UNIX },
+    { command: '(Get-ChildItem documents -Recurse | Measure-Object Length -Sum).Sum', explanation: 'Additionne la taille de tous les fichiers du dossier, en octets. Ajoutez / 1MB pour des mégaoctets.', environments: WIN },
+  ],
   getcomputerinfo: [
     { command: 'Get-ComputerInfo', explanation: 'Liste des centaines d\'informations sur Windows et la machine. Peut prendre quelques secondes.' },
     { command: '(Get-ComputerInfo).WindowsProductName', explanation: 'Les parenthèses exécutent d\'abord la commande, puis le point lit une seule propriété : ici, l\'édition de Windows.' },
@@ -546,6 +556,4 @@ export const NOT_SIMULATED: Record<string, EnvironmentId[]> = {
   jobs: ['linux', 'macos', 'windows'],
   bg: ['linux', 'macos', 'windows'],
   fg: ['linux', 'macos', 'windows'],
-  tar: ['linux', 'macos', 'windows'],
-  zip_unzip: ['linux', 'macos', 'windows'],
 };

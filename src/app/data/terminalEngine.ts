@@ -22,6 +22,10 @@ import type { OptionSpec, ReadText } from './commands/textTools';
 import { runSshd } from './commands/sshd';
 import { runLsof, runSs } from './commands/sockets';
 import { runLast, runWho } from './commands/logins';
+import { runTar, runUnzip, runZip, type ArchiveDeps, type ArchiveResult } from './commands/archives';
+import { psNumber, runDf, runDu, type DiskDeps } from './commands/diskUsage';
+import { fileBytes } from './commands/fileBytes';
+import { runCompressArchive, runExpandArchive } from './commands/psArchive';
 import { listEvents, runJournalctl } from './commands/journal';
 import { runFormatHex, runStrings, runXxd } from './commands/hexdump';
 import { runBase64, runSha256sum, runShasum } from './commands/encoding';
@@ -239,7 +243,7 @@ const COMPLETION_COMMANDS = [
   'pwd', 'ls', 'cd', 'mkdir', 'touch', 'cat', 'echo', 'rm', 'cp', 'mv',
   'grep', 'head', 'tail', 'wc', 'chmod', 'whoami', 'id', 'hostname', 'date',
   'uname', 'history', 'ps', 'kill', 'clear', 'help', 'man', 'exit', 'printf', 'base64', 'sha256sum', 'shasum',
-  'ss', 'lsof', 'who', 'last', 'journalctl', 'strings', 'xxd',
+  'ss', 'lsof', 'who', 'last', 'journalctl', 'strings', 'xxd', 'du', 'df', 'tar', 'zip', 'unzip',
   'about', 'hall-of-fame',
   'export', 'env', 'printenv', 'source', 'crontab',
   'chown', 'chgrp', 'sudo', 'top', 'htop', 'jobs', 'fg', 'bg', 'tee',
@@ -539,7 +543,7 @@ function formatLongEntry(name: string, node: FSNode, human = false): string {
 }
 
 /** Bytes on disk: a folder takes one 4096-byte block, like on ext4. */
-const nodeSize = (node: FSNode) => (node.type === 'file' ? textCounts(node.content).bytes : 4096);
+const nodeSize = (node: FSNode) => (node.type === 'file' ? fileBytes(node.content) : 4096);
 
 // ─── Command Handlers ─────────────────────────────────────────────────────────
 
@@ -692,7 +696,7 @@ const psWildcard = (pattern: string) =>
 /** One row of Get-ChildItem's table; every date is the one `ls -l` shows (30 March, 10:00). */
 function childItemRow(name: string, node: FSNode, hidden: boolean): string {
   const mode = node.type === 'directory' ? `d--${hidden ? 'h' : '-'}-` : `-a-${hidden ? 'h' : '-'}-`;
-  const length = node.type === 'file' ? String(new TextEncoder().encode(node.content).length) : '';
+  const length = node.type === 'file' ? String(fileBytes(node.content, false)) : '';
   return `${mode.padEnd(16)}${'3/30/2026 10:00 AM'.padStart(18)}${length.padStart(15)} ${name}`;
 }
 
@@ -762,6 +766,10 @@ function cmdChildItem(state: TerminalState, args: string[]): OutputLine[] {
     walk(basePath, base, 0);
   }
 
+  // One line per item, a folder's empty: it has no Length.
+  if (stdoutIsSizes) {
+    return groups.flatMap((g) => g.items.map(({ node }) => ({ text: node.type === 'file' ? `${fileBytes(node.content, false)}` : '-', type: 'output' as const })));
+  }
   const relative = (path: string[], name: string) => [...path.slice(basePath.length), name].join('\\');
   if (set.has('Name') || !stdoutIsFormatted) {
     return groups.flatMap((g) => g.items.map(({ name }) => ({
@@ -1307,7 +1315,6 @@ function cmdGrep(state: TerminalState, args: string[], env: TerminalEnv, stdin?:
   return runGrep({ args, stdin, files: grepFiles(state, env), env, dialect });
 }
 
-const utf8 = new TextEncoder();
 
 /**
  * What `wc` counts. The simulator stores text without its final newline; a real
@@ -1318,7 +1325,7 @@ function textCounts(text: string): { lines: number; words: number; bytes: number
   return {
     lines: text.split('\n').length,
     words: text.split(/\s+/).filter(Boolean).length,
-    bytes: utf8.encode(text).length + 1,
+    bytes: fileBytes(text),
   };
 }
 
@@ -1776,6 +1783,8 @@ let stdoutIsTerminal = true;
  * which this simulator stands in for with one name per line.
  */
 let stdoutIsFormatted = true;
+/** True when the next cmdlet adds up a property (`| Measure-Object Length -Sum`): Get-ChildItem then hands over the size of each file. */
+let stdoutIsSizes = false;
 
 /** Cmdlets whose output objects (files, processes) the simulator prints as text: filtering them by property is not simulated. */
 const OBJECT_CMDLETS = new Set(['get-childitem', 'gci', 'dir', 'ls', 'get-item', 'gi', 'get-process', 'gps', 'ps', 'get-service', 'gsv', 'get-winevent', 'format-hex', 'fhx']);
@@ -2171,6 +2180,62 @@ function tableCell(row: string, columns: string[], column: number): string {
   return row.trim().split(/\s+/)[column] ?? '';
 }
 
+/** What `du` and `df` look at. */
+const diskDeps = (state: TerminalState, env: TerminalEnv): DiskDeps => ({
+  env,
+  root: state.root,
+  find: (typed) => { const path = resolvePath(state, typed); const node = getNode(state.root, path); return node && { node, path }; },
+  denied: (node) => readRefused(state, node, env),
+});
+
+/** What the archive commands read; the text of an archive counts in the line's budget. */
+const archiveDeps = (state: TerminalState, env: TerminalEnv): ArchiveDeps => ({
+  env,
+  user: runningAsRoot ? 'root' : state.user,
+  node: (typed) => getNode(state.root, resolvePath(state, typed)),
+  place: (typed) => `/${resolvePath(state, typed).join('/')}`,
+  denied: (node) => {
+    if (node.type === 'file') charge(node.content);
+    return readRefused(state, node, env);
+  },
+});
+
+/** Leaves on disk what an archive command made or took out, with the rights any other command has. */
+function applyArchive(state: TerminalState, result: ArchiveResult, env: TerminalEnv): CommandOutput {
+  const { lines, status, writes = [], refused } = result;
+  if (!writes.length) return { lines, newState: state, status };
+  const root = deepCloneRoot(state.root);
+  const errors: OutputLine[] = [];
+  const refuse = (path: string, why: string) => { errors.push({ text: refused?.(path, why) ?? `${path}: ${why}`, type: 'error' }); };
+  // What an account takes out of an archive is its own; root keeps the owners.
+  const owned = (entry: { owner: string; group: string }) => (runningAsRoot ? { owner: entry.owner, group: entry.group } : { owner: state.user, group: state.user });
+  for (const { path, entry } of writes) {
+    // A file really called `~` stays where it is taken out.
+    const place = resolvePath(state, path === entry.name && path.startsWith('~') ? `./${path}` : path);
+    let folder: DirectoryNode = root;
+    let why = '';
+    const isFolder = entry.content === undefined;
+    for (const [i, name] of place.entries()) {
+      const isLast = i === place.length - 1;
+      const there: FSNode | undefined = folder.children[name];
+      if (isLast && !isFolder) {
+        if (there?.type === 'directory') why = 'Is a directory';
+        else if (writeRefused(state, there ?? folder, env)) why = 'Permission denied';
+        else folder.children[name] = { ...makeFile(charge(entry.content ?? '')), permissions: entry.permissions, ...owned(entry) };
+        break;
+      }
+      if (there?.type === 'file') { why = isLast ? 'File exists' : 'Not a directory'; break; }
+      if (there) { folder = there; continue; }
+      if (writeRefused(state, folder, env)) { why = 'Permission denied'; break; }
+      const made: DirectoryNode = { ...makeDir({}), ...owned(entry), ...(isLast ? { permissions: entry.permissions } : {}) };
+      folder.children[name] = made;
+      folder = made;
+    }
+    if (why) refuse(path, why);
+  }
+  return { lines: [...lines, ...errors], newState: { ...state, root }, status: errors.length ? status || (env === 'linux' ? 2 : 1) : status };
+}
+
 /** `diff a b` (GNU diffutils): from two files, or a file and standard input (`-`). */
 function runDiffTool(state: TerminalState, args: string[], stdin: string | undefined, env: TerminalEnv): CommandOutput {
   const read = readerFor(state, env);
@@ -2451,6 +2516,15 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
           '',
         ]));
       }
+      // `Get-ChildItem … | Measure-Object Length -Sum`: the sizes arrive one per line, `-` for a folder.
+      if (stdinIsObjects && measuresLength(text)) {
+        const sizes = input.filter((l) => /^\d+$/.test(l)).map(Number);
+        const sum = sizes.reduce((a, b) => a + b, 0);
+        // `-Average`, `-Max`…: the other results asked for in the same command.
+        const also = (name: string, value: number) => (text.split(/\s+/).some((w) => w.length > 2 && `-${name}`.startsWith(w.toLowerCase())) ? psNumber(value) : '');
+        const rows = [['Count', sizes.length], ['Average', also('average', sum / sizes.length)], ['Sum', sum], ['Maximum', also('maximum', sizes.reduce((a, b) => Math.max(a, b), 0))], ['Minimum', also('minimum', sizes.reduce((a, b) => Math.min(a, b), Infinity))], ['StandardDeviation', ''], ['Property', 'Length']];
+        return same(sizes.length ? outLines(['', ...rows.map(([k, v]) => `${String(k).padEnd(17)} : ${v}`), '']) : []);
+      }
       // PowerShell 7.6's list (1 October 2026): a blank line, then every property, empty ones included.
       return same(outLines(['', `Count             : ${count}`, ...['Average', 'Sum', 'Maximum', 'Minimum', 'StandardDeviation', 'Property'].map((p) => `${p.padEnd(17)} : `), '']));
     }
@@ -2622,6 +2696,10 @@ function runSubstitution(state: TerminalState, command: string, env: TerminalEnv
   return text;
 }
 
+/** `Measure-Object Length -Sum`, in any order (`measure -Sum -Property Length`). */
+const measuresLength = (stage: string): boolean =>
+  /^\s*measure(?:-object)?\s/i.test(stage) && /\slength(?=\s|$)/i.test(stage) && /\s-s(?:um?)?(?=\s|$)/i.test(stage);
+
 /** Runs `a | b | c` with its redirections; `status` is the one of the last command. */
 function runPipeline(state: TerminalState, stages: Stage[], env: TerminalEnv): PipelineResult {
   let s = state;
@@ -2692,9 +2770,11 @@ function runPipeline(state: TerminalState, stages: Stage[], env: TerminalEnv): P
 
     const outerTerminal = stdoutIsTerminal;
     const outerFormatted = stdoutIsFormatted;
+    const outerSizes = stdoutIsSizes;
     const nextCmd = isLast ? '' : (stages[i + 1].text.trim().split(/\s+/)[0] ?? '').toLowerCase();
     stdoutIsTerminal = outerTerminal && fds[1].kind === 'screen';
     stdoutIsFormatted = outerFormatted && (fds[1].kind !== 'pipe' || FORMATTING_CMDLETS.has(nextCmd));
+    stdoutIsSizes = env === 'windows' && fds[1].kind === 'pipe' && measuresLength(stages[i + 1].text);
     const stageCmd = (stage.text.trim().split(/\s+/)[0] ?? '').toLowerCase();
     stdinIsObjects = env === 'windows' && i > 0 && upstreamObjects;
     if (OBJECT_CMDLETS.has(stageCmd)) upstreamObjects = true;
@@ -2711,6 +2791,7 @@ function runPipeline(state: TerminalState, stages: Stage[], env: TerminalEnv): P
     } finally {
       stdoutIsTerminal = outerTerminal;
       stdoutIsFormatted = outerFormatted;
+      stdoutIsSizes = outerSizes;
       stdinIsObjects = false;
       stdinOpenEnded = outerOpenEnded;
       screen.push(...substitutions.errors);
@@ -3216,6 +3297,35 @@ const CMD_HELP: Record<string, CmdHelp> = {
       macos: ['xxd documents/notes.txt'],
     },
   },
+  du: {
+    synopsis: 'du [-h] [-s] [dossier]',
+    description: 'Mesure la place que prend un dossier.',
+    examples: { linux: ['du -sh documents', 'du -h projets'], macos: ['du -sh documents', 'du -h projets'] },
+  },
+  df: {
+    synopsis: 'df [-h] [dossier]',
+    description: 'Affiche la place libre sur le disque.',
+    examples: { linux: ['df -h', 'df -h .'], macos: ['df -h', 'df -h .'] },
+  },
+  tar: {
+    synopsis: 'tar -czf archive.tar.gz dossier',
+    description: 'Crée, liste ou extrait une archive.',
+    examples: {
+      linux: ['tar -czf docs.tar.gz documents', 'tar -tzf docs.tar.gz', 'tar -xzf docs.tar.gz'],
+      macos: ['tar -czf docs.tar.gz documents', 'tar -tzf docs.tar.gz', 'tar -xzf docs.tar.gz'],
+      windows: ['tar -czf docs.tar.gz documents', 'tar -tzf docs.tar.gz', 'tar -xzf docs.tar.gz'],
+    },
+  },
+  zip: {
+    synopsis: 'zip [-r] archive.zip fichiers',
+    description: 'Crée une archive zip.',
+    examples: { linux: ['zip -r docs.zip documents'], macos: ['zip -r docs.zip documents'] },
+  },
+  unzip: {
+    synopsis: 'unzip [-l] [-d dossier] archive.zip',
+    description: 'Liste ou extrait une archive zip.',
+    examples: { linux: ['unzip -l docs.zip', 'unzip docs.zip -d copie'], macos: ['unzip -l docs.zip', 'unzip docs.zip -d copie'] },
+  },
   uname: {
     synopsis: 'uname [-a]',
     description: 'Affiche les informations du système (nom, version, architecture).',
@@ -3305,6 +3415,8 @@ function getHelpText(env: TerminalEnv = 'linux'): string {
     ],
     windows: [
       `  ${'Measure-Object (measure)'.padEnd(COL)}Compter les lignes, les mots ou les caractères`,
+      `  ${'Get-PSDrive C'.padEnd(COL)}Afficher la place libre sur le disque`,
+      `  ${'Compress-Archive'.padEnd(COL)}Créer une archive zip (Expand-Archive pour l'ouvrir)`,
       `  ${'icacls'.padEnd(COL)}Afficher ou modifier les droits d'un fichier`,
       `  ${'$env:VAR = "val"'.padEnd(COL)}Définir une variable d'environnement`,
       `  ${'Get-ChildItem Env:'.padEnd(COL)}Lister toutes les variables d'env`,
@@ -3703,6 +3815,15 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
       const count = out.map((l) => /^Count\s+: (\d+)/.exec(l.text)?.[1]).find((n) => n !== undefined) ?? '0';
       return { lines: errors.length ? errors : [{ text: count, type: 'output' }], newState };
     }
+    // `(Get-ChildItem photos -Recurse | Measure-Object Length -Sum).Sum / 1MB`: the size of a folder.
+    const sum = trimmed.match(/^\(\s*([^()]+\|\s*measure(?:-object)?\s[^()|]+)\)\.sum(?:\s*\/\s*1([kmg])b)?$/i);
+    if (sum && measuresLength(sum[1].slice(sum[1].lastIndexOf('|') + 1))) {
+      const out = processCommand(newState, sum[1], env).lines;
+      const errors = out.filter((l) => l.type === 'error');
+      const total = out.map((l) => /^Sum\s+: (\d+)/.exec(l.text)?.[1]).find((n) => n !== undefined);
+      const unit = sum[2] ? 1024 ** ('kmg'.indexOf(sum[2].toLowerCase()) + 1) : 1;
+      return { lines: [...errors, ...(total === undefined ? [] : outLines([psNumber(Number(total) / unit)]))], newState, status: errors.length ? 1 : 0 };
+    }
     // `[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("…"))` and its reverse.
     const base64 = runPsBase64(trimmed);
     if (base64) return { lines: base64, newState, status: base64.some((l) => l.type === 'error') ? 1 : 0 };
@@ -3768,6 +3889,10 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
     },
     resolve: resolvePath,
     winPath: (s, p) => displayPathForEnv(resolvePath(s, p), 'windows'),
+    archive: (s, cmdlet, words) => {
+      const archive = { ...archiveDeps(s, env), expand: (p: string) => winDeps.expandPath(s, p), winPath: (p: string) => winDeps.winPath(s, p) };
+      return applyArchive(s, (cmdlet === 'compress-archive' ? runCompressArchive : runExpandArchive)(words, archive), env);
+    },
   };
 
   if (env === 'windows') {
@@ -3788,6 +3913,10 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
   if ((cmd === 'sort' || cmd === 'uniq' || cmd === 'cut') && env !== 'windows') return runTextTool(newState, cmd, args, undefined, env);
   if ((cmd === 'base64' || cmd === 'sha256sum' || cmd === 'shasum' || cmd === 'strings' || cmd === 'xxd') && env !== 'windows') return runTextTool(newState, cmd, args, undefined, env);
   if (cmd === 'diff' && env !== 'windows') return runDiffTool(newState, args, undefined, env);
+  if ((cmd === 'du' || cmd === 'df') && env !== 'windows') return { ...(cmd === 'du' ? runDu : runDf)(args, diskDeps(newState, env)), newState };
+  // Windows has shipped tar.exe since Windows 10; zip and unzip are not there.
+  if (cmd === 'tar' || (cmd === 'tar.exe' && env === 'windows')) return applyArchive(newState, runTar(args, archiveDeps(newState, env)), env);
+  if ((cmd === 'zip' || cmd === 'unzip') && env !== 'windows') return applyArchive(newState, (cmd === 'zip' ? runZip : runUnzip)(args, archiveDeps(newState, env)), env);
   if ((cmd === 'find' || cmd === 'xargs') && env !== 'windows') {
     const runner = commandRunner(newState, env);
     const result = cmd === 'find' ? runFind(args, runner.deps) : runXargs(args, undefined, runner.deps);
