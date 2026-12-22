@@ -226,7 +226,7 @@ export function handleWindows(
     // ── cd equivalents ────────────────────────────────────────────────────────
     case 'set-location':
     case 'sl': {
-      const { lines, newCwd } = deps.cmdCd(newState, args, env);
+      const { lines, newCwd } = deps.cmdCd(newState, args.filter((a) => !/^-(?:p\w*|literalpath)$/i.test(a)), env);
       if (newCwd) newState = { ...newState, cwd: newCwd, previousCwd: newState.cwd };
       return { lines: psErrors('Set-Location', lines, newState, env, deps), newState };
     }

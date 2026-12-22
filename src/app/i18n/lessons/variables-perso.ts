@@ -84,7 +84,7 @@ export const VARIABLES_PERSO_EN: ModuleBody['lessons'] = {
         },
         {
           instruction: 'The terminal has not read your new line yet. Make it read the file again, without closing the window.',
-          hint: 'The previous lesson already showed this move, right after changing the file.',
+          hint: 'The theory shows this move, right after adding the `gs` shortcut.',
         },
         {
           instruction: 'Try your shortcut.',
@@ -196,7 +196,7 @@ export const VARIABLES_PERSO_EN: ModuleBody['lessons'] = {
         },
         {
           instruction: 'One last proof: make the terminal read the file again. Your prompt must stay the same.',
-          hint: 'The same move as in the two previous lessons.',
+          hint: 'The theory shows this move, right after writing the prompt in the file.',
         },
       ],
       successMessage: 'This terminal is yours, and you know exactly how it is made. On your own computer, it is the same lines, in the same file.',

@@ -144,3 +144,10 @@ export function joinPsBlocks(content: string): string {
   }
   return [...out, ...(block ? [block] : [])].join('\n');
 }
+
+/** Two other ways to name the current folder inside `$(…)`, written as the one the simulator runs. */
+export function psFolderCommand(command: string): string {
+  return command.trim()
+    .replace(/^\(\s*(?:get-item|gi)\s+(?:\.|\$pwd)\s*\)\.(?:base)?name$/i, 'Split-Path -Leaf $PWD')
+    .replace(/^(?:\$pwd(?:\.path)?|get-location|gl|pwd)\s*\|\s*split-path\b/i, 'Split-Path $PWD');
+}

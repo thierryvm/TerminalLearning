@@ -34,15 +34,16 @@ import { listEvents, runJournalctl } from './commands/journal';
 import { runFormatHex, runStrings, runXxd } from './commands/hexdump';
 import { runBase64, runSha256sum, runShasum } from './commands/encoding';
 import { expandAliases, runAlias } from './commands/aliases';
-import { definePsFunction, isDefaultAlias, joinPsBlocks, runPsAlias } from './commands/psAliases';
+import { definePsFunction, isDefaultAlias, joinPsBlocks, psFolderCommand, runPsAlias } from './commands/psAliases';
 import { ansiPieces, decodeBashPrompt, decodeZshPrompt, psColorCodes, type PromptContext, type PromptPiece } from './commands/promptStyle';
+import { provideShell } from './shellProbe';
 import { runEcho, runPrintf } from './commands/echo';
 import { nameGlob, runGrep } from './commands/grep';
 import type { GrepFiles } from './commands/grep';
 import { grepPattern } from './commands/grepPattern';
 import type { GrepDialect } from './commands/grepPattern';
 import { runCat, runHeadTail } from './commands/readFiles';
-import { ExpansionError, NoMatchError, bracedVariable, evalArithmetic, expandBraces, rawWords, substitutionEnd } from './commands/shellExpand';
+import { ExpansionError, NoMatchError, ansiQuoted, bracedVariable, evalArithmetic, expandBraces, rawWords, substitutionEnd } from './commands/shellExpand';
 import { listOptions, humanSize } from './commands/lsOptions';
 import { runTest } from './commands/testCommand';
 import { cdError, controlKeywordNote, shellError } from './commands/shellErrors';
@@ -261,12 +262,18 @@ export function customPrompt(state: TerminalState, env: TerminalEnv): PromptPiec
   const chosen = env === 'windows' ? undefined : ['PROMPT', 'PS1'].slice(env === 'macos' ? 0 : 1).map((n) => own(state.shellVars ?? {}, n) ?? own(state.envVars, n)).find((v) => v !== undefined);
   if (body === undefined && chosen === undefined) return null;
   if (body !== undefined) {
-    const { lines } = processCommand(state, psColorCodes(body), 'windows');
-    const text = lines.some((l) => l.type === 'error') ? '' : lines.filter((l) => l.type === 'output').map((l) => l.text).join('\n');
-    return ansiPieces(text || 'PS>');
+    const wasLimit = commandLimit;
+    commandLimit = MAX_PROMPT_COMMANDS;
+    try {
+      const { lines } = processCommand(state, psColorCodes(body), 'windows');
+      const text = lines.some((l) => l.type === 'error') ? '' : lines.filter((l) => l.type === 'output').map((l) => l.text).join('\n');
+      return ansiPieces(text || 'PS>');
+    } finally {
+      commandLimit = wasLimit;
+    }
   }
   const ctx: PromptContext = {
-    user: state.user, hostname: state.hostname, dir: displayPath(state.cwd, env), fullDir: cmdPwd(state, env)[0]?.text ?? '/',
+    user: state.user, hostname: state.hostname, dir: displayPath(state.cwd, env), fullDir: `/${(env === 'macos' ? exchangeHome(state.cwd) : state.cwd).join('/')}`,
     status: state.lastStatus ?? 0, historyNumber: state.commandHistory.length + 1, now: new Date(),
   };
   if (env === 'macos') return ansiPieces(decodeZshPrompt(chosen!, ctx));
@@ -462,13 +469,15 @@ function powershellExpansion(input: string, i: number, expand: Expansion, inQuot
   if (rest.startsWith('$(')) {
     const end = substitutionEnd(input, i);
     if (end < 0) return null;
-    return { value: (expand.run?.(input.slice(i + 2, end)) ?? '').split('\n').join(' '), length: end - i + 1, command: true };
+    return { value: (expand.run?.(psFolderCommand(input.slice(i + 2, end))) ?? '').split('\n').join(' '), length: end - i + 1, command: true };
   }
   // `$HOME` and `$PWD` are PowerShell automatic variables: USERPROFILE and the current folder.
   const m = /^\$(?:env:([A-Za-z_][A-Za-z0-9_]*)|(home|pwd)(?![A-Za-z0-9_:]))/i.exec(rest);
   if (m) {
     const name = m[2] ? (m[2].toLowerCase() === 'home' ? 'USERPROFILE' : 'PWD') : m[1];
-    return { value: own(expand.vars, envKey(expand.vars, name)) ?? '', length: m[0].length };
+    // `$PWD.Path` outside quotes: the same text. In quotes, `.Path` stays as typed.
+    const property = !inQuote && name === 'PWD' ? /^\.path\b/i.exec(rest.slice(m[0].length))?.[0].length ?? 0 : 0;
+    return { value: own(expand.vars, envKey(expand.vars, name)) ?? '', length: m[0].length + property };
   }
   if (/^\$\?/.test(rest)) return { value: expand.vars['?'] === '0' ? 'True' : 'False', length: 2 };
   const v = /^\$(?:([A-Za-z_]\w*)|\{([A-Za-z_]\w*)\})(?!:)/.exec(rest);
@@ -543,6 +552,16 @@ function parseArgs(input: string, expand?: Expansion): string[] {
     if (expand && !windows && !inQuote && ch === '~' && !current && !quoted && /^(?:$|[/\s])/.test(input.slice(i + 1, i + 2))) {
       add(capValue(own(expand.vars, 'HOME') ?? `/${homePath.join('/')}`));
       continue;
+    }
+    // `$'\e[32m'`: bash and zsh read the escapes themselves.
+    if (expand && !windows && !inQuote && ch === '$' && input[i + 1] === "'") {
+      const found = ansiQuoted(input, i);
+      if (found) {
+        add(found.value);
+        quoted = true;
+        i += found.length - 1;
+        continue;
+      }
     }
     if (expand && !literal && (ch === '$' || (ch === '`' && !windows))) {
       const found = windows ? powershellExpansion(input, i, expand, inQuote) : bashExpansion(input, i, expand);
@@ -1038,6 +1057,14 @@ let charged = 0;
 let lineDepth = 0;
 
 class LineTooLarge extends Error {}
+
+/** Commands one typed line may run in all: PowerShell functions that call each other multiply them. */
+const MAX_COMMANDS = 5_000;
+/** The same for a prompt, drawn again after every line. */
+const MAX_PROMPT_COMMANDS = 50;
+let commandLimit = MAX_COMMANDS;
+let commandsRun = 0;
+class TooManyCommands extends Error {}
 
 /** Counts text read from or written to a file by the current line; stops the line past the limit. */
 function charge(text: string): string {
@@ -1819,7 +1846,10 @@ function runPsDot(args: string[], state: TerminalState, env: TerminalEnv): Comma
 function runPsFunction(name: string, body: string, args: string[], state: TerminalState, env: TerminalEnv): CommandOutput {
   if (scriptDepth >= MAX_SCRIPT_DEPTH) return { lines: [shellError(env, name, 'trop de scripts imbriqués (limite du simulateur)')], newState: state, status: 1 };
   const quoted = args.map((a) => (/^[\w.:~\\/-]+$/.test(a) ? a : `'${a.replace(/'/g, "''")}'`)).join(' ');
-  const result = runFileLines(state, body.replace(/\$args\b/gi, () => quoted), name, env);
+  const uses = body.match(/\$args\b/gi)?.length ?? 0;
+  if (uses * quoted.length > MAX_LINE_CHARS) throw new LineTooLarge();
+  const result = runFileLines(state, charge(body.replace(/\$args\b/gi, () => quoted).replace(/^return\s+/i, '')), name, env);
+  for (const l of result.lines) charge(l.text);
   return { ...result, newState: { ...result.newState, commandHistory: state.commandHistory } };
 }
 
@@ -3674,14 +3704,15 @@ function processLine(state: TerminalState, input: string, env: TerminalEnv): Com
   windowsPaths = env === 'windows';
   let result: CommandOutput;
   // A line can run others (`sudo`, `xargs`, scripts): they share its budget.
-  if (lineDepth === 0) charged = 0;
+  if (lineDepth === 0) charged = commandsRun = 0;
   lineDepth++;
   try {
     result = runLine(newState, code, env);
     // Checked after the line too: past the limit, not even `rm` could copy the files any more.
     if (lineDepth === 1 && result.newState.root !== state.root && tooManyNodes(result.newState.root)) throw new FilesystemTooLarge();
   } catch (e) {
-    const text = e instanceof LineTooLarge ? "Ce terminal d'entraînement s'arrête là : la commande produit trop de texte."
+    const text = e instanceof TooManyCommands ? "Ce terminal d'entraînement s'arrête là : la ligne lance trop de commandes."
+      : e instanceof LineTooLarge ? "Ce terminal d'entraînement s'arrête là : la commande produit trop de texte."
       : e instanceof FilesystemTooLarge ? `Ce terminal d'entraînement s'arrête à ${MAX_FS_NODES} fichiers et dossiers : rien n'a été changé.` : null;
     if (text === null || lineDepth > 1) throw e;
     // Nothing the line did is kept: half-written files would be harder to explain.
@@ -3896,6 +3927,7 @@ function psVariable(state: TerminalState, line: string, env: TerminalEnv): Comma
 
 /** One command, without list, pipe or redirection — the shell layer handles those. */
 function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): CommandOutput {
+  if (++commandsRun > commandLimit) throw new TooManyCommands();
   let newState = state;
   const trimmed = typedLine;
   // Only redirections (`> vide.txt`): the shell has done the work.
@@ -4024,13 +4056,16 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
     if (body !== undefined) return runPsFunction(cmd, body, args, newState, env);
     if (cmd === '.') return runPsDot(args, newState, env);
     if (cmd === 'prompt') return { lines: outLines([getPrompt(newState, env)]), newState };
-    const paths = args.filter((a) => !/^-[A-Za-z]/.test(a));
+    // `-PathType Leaf`: the value of a parameter is not the path. `(Get-Location)` is the current folder.
+    const paths = args.filter((a, i) => !/^-[A-Za-z]/.test(a) && !/^-pathtype$/i.test(args[i - 1] ?? ''))
+      .map((a) => (/^\((?:get-location|gl|pwd)\)(?:\.path)?$/i.test(a) ? displayPathForEnv(newState.cwd, env) : a));
     if (cmd === 'test-path' && paths[0]) {
       return { lines: outLines([getNode(newState.root, resolvePath(newState, paths[0].replace(/\\/g, '/'))) ? 'True' : 'False']), newState };
     }
     if (cmd === 'split-path' && paths[0]) {
       const at = paths[0].replace(/[\\/]+$/, '').search(/[\\/][^\\/]*$/);
-      return { lines: outLines([args.some((a) => /^-l/i.test(a)) ? paths[0].slice(at + 1) : paths[0].slice(0, Math.max(at, 0))]), newState };
+      const parent = paths[0].slice(0, Math.max(at, 0));
+      return { lines: outLines([args.some((a) => /^-l/i.test(a)) ? paths[0].slice(at + 1) : /^[A-Za-z]:$/.test(parent) ? `${parent}\\` : parent]), newState };
     }
     const aliased = runPsAlias(cmd, args, newState);
     if (aliased) return aliased;
@@ -4520,3 +4555,5 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
     }
   }
 }
+
+provideShell({ run: processCommand, prompt: customPrompt });

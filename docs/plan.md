@@ -266,7 +266,7 @@ Détail, périmètre et justification : [`docs/strategy/2026-10-01-bases-vers-in
 - [ ] **Lot 6** — module Scripts (mini-interpréteur bash, puis sous-ensemble PowerShell)
 - [ ] **Lot 7** — système Linux capturé sur WSL : `apt`, `systemctl`, `journalctl`, `free`
 - [ ] **Lot 8** — mission finale qui débloque la suite (passable directement)
-- [ ] **Lot 9** — ponts : module « Personnaliser son terminal » et page « Et après ? » (métiers → labos externes)
+- [ ] **Lot 9** — ponts : terminal personnalisé (fait le 22 décembre 2026) et page « Et après ? » (métiers → labos externes)
   - [x] Avancé le 13 décembre 2026 (avenant du plan) : pages `/parcours` et `/parcours/<métier>`, 7 parcours qui pointent vers les leçons existantes et des ressources externes gratuites. Le terminal personnalisé est arrivé le 22 décembre 2026, en deux leçons du module Variables & Scripts (`raccourcis`, `invite`)
   - [x] 13 décembre 2026 : « Suivre ce parcours » (réglage local), rappel du parcours dans ses leçons avec la prochaine leçon clé, carte « Ton parcours » au tableau de bord
   - [x] 15 décembre 2026 : page « Et après ? » (`/et-apres`, `/en/et-apres`) pour passer au vrai terminal (ouvrir son terminal, premières minutes, différences, ressources gratuites), liée depuis le tableau de bord

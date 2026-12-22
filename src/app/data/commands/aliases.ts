@@ -36,12 +36,14 @@ export function runAlias(cmd: 'alias' | 'unalias', args: string[], state: Termin
   for (const word of operands) {
     const eq = word.indexOf('=');
     const name = eq < 0 ? word : word.slice(0, eq);
-    if (eq < 0) {
-      const value = aliases.get(name);
+    // `alias x = 'ls'`: three words, and none of them is an alias.
+    if (eq === 0 && env === 'macos') { lines.push(error('zsh: bad assignment')); status = 1; break; }
+    if (eq < 0 || word === '=') {
+      const value = aliases.get(word);
       if (value !== undefined) lines.push(line(show(name, value, env)));
       else {
         status = 1;
-        if (env !== 'macos') lines.push(error(`bash: alias: ${name}: not found`));
+        if (env !== 'macos') lines.push(error(`bash: alias: ${word}: not found`));
       }
     } else if (!name || /[\s/$`="'\\|&;()<>]/.test(name)) {
       lines.push(error(`bash: alias: \`${name}': invalid alias name`));

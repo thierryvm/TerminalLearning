@@ -4,9 +4,10 @@
  * blocks, same order). Behaviour checked in bash 5.2, zsh 5.9 and PowerShell 7.7.
  */
 import type { EnvId, ExerciseCheckContext, Lesson } from '../curriculum';
-import { ansiPieces, decodeBashPrompt, decodeZshPrompt, psColorCodes, type PromptPiece } from '../commands/promptStyle';
+import type { PromptPiece } from '../commands/promptStyle';
 import { homeFileContent, inHomeDir, printedError } from '../exerciseSteps';
-import { powershellProfile } from '../lessonSetup';
+import { powershellProfile, type LessonSetup } from '../lessonSetup';
+import { after, promptIn } from '../shellProbe';
 
 type Ctx = ExerciseCheckContext;
 
@@ -21,17 +22,36 @@ const config = (ctx: Ctx, state = ctx.state): string => homeFileContent(state, .
 /** A line every starting configuration holds (terminalEngine, lessonSetup): gone, the file was overwritten. */
 const kept = (text: string): boolean => /^(?:alias ll=|Set-Alias ll )/m.test(text);
 const changed = (ctx: Ctx): boolean => ctx.state.root !== ctx.prevState.root;
+const RELOAD: Record<EnvId, string> = { linux: 'source ~/.bashrc', macos: 'source ~/.zshrc', windows: '. $PROFILE' };
+const without = <T,>(from: Record<string, T> | undefined, ...names: string[]): Record<string, T> =>
+  Object.fromEntries(Object.entries(from ?? {}).filter(([name]) => !names.includes(name)));
+/** The state a new window would start with: only what the configuration file says about `pro` and the prompt. */
+const reopened = ({ env, state }: Ctx): Ctx['state'] => after({
+  ...state,
+  aliases: without(state.aliases, 'pro'),
+  psFunctions: without(state.psFunctions, 'pro', 'prompt'),
+  shellVars: without(state.shellVars, 'PS1', 'PROMPT'),
+  envVars: without(state.envVars, 'PS1', 'PROMPT'),
+}, RELOAD[env], env);
+
+/** The terminal has read its configuration file: the shortcuts written in it work from the start. */
+const openTerminal: LessonSetup = {
+  ...powershellProfile,
+  apply: (s, env): Ctx['state'] => {
+    const ready = powershellProfile.apply(s, env);
+    if (env === 'windows') return { ...ready, aliases: { ll: 'Get-ChildItem' }, psFunctions: { gs: 'git status' } };
+    return { ...ready, aliases: { ll: 'ls -la', la: 'ls -a' } };
+  },
+};
+
 const reloads = (command: string): boolean => /^(?:source|\.)\s/.test(command.trim());
 
 // ── raccourcis ──────────────────────────────────────────────────────────────
 
-const SHORTCUT: Record<'unix' | 'windows', RegExp> = {
-  unix: /^\s*alias pro=(["'])cd (?:~|\$HOME|\/home\/user|\/Users\/user)\/projets\/?\1\s*$/m,
-  windows: /^\s*function pro\s*\{\s*(?:set-location|cd|sl|chdir)\s+["']?(?:~|\$home|c:\\users\\user)[\\/]projets[\\/]?["']?\s*\}\s*$/im,
-};
-const shortcutWritten = (ctx: Ctx): boolean => kept(config(ctx)) && SHORTCUT[ctx.env === 'windows' ? 'windows' : 'unix'].test(config(ctx));
-const shortcutKnown = ({ env, state }: Ctx): boolean =>
-  /projets/.test((env === 'windows' ? state.psFunctions?.pro : state.aliases?.pro) ?? '');
+/** Typed at the root of the disk, does `pro` lead to ~/projets? The only proof that it works from everywhere. */
+const leadsHome = (state: Ctx['state'], env: EnvId): boolean => inHomeDir(after({ ...state, cwd: [] }, 'pro', env), 'projets');
+const shortcutWritten = (ctx: Ctx): boolean => kept(config(ctx)) && leadsHome(reopened(ctx), ctx.env);
+const shortcutKnown = ({ env, state }: Ctx): boolean => leadsHome(state, env);
 
 const OVERWRITTEN = 'Vos anciennes lignes ont disparu : le fichier a été remplacé au lieu d\'être complété. Remettez votre copie à sa place, puis recommencez avec la commande qui ajoute à la fin.';
 const NO_WAY_BACK = 'Vos anciennes lignes ont disparu, et il n\'y a pas de copie. Cliquez sur « Réinitialiser » pour les retrouver.';
@@ -41,6 +61,7 @@ const NO_QUOTES = 'Des guillemets se sont perdus en route : il en faut autour de
 const NOT_FROM_EVERYWHERE = 'Ce raccourci ne marche que depuis votre dossier personnel. Pour qu\'il marche partout, le chemin doit commencer par `~/`.';
 const ALIAS_TOO_SHORT = 'Un alias PowerShell remplace un seul mot. Pour garder une commande et son dossier, il faut une fonction.';
 const NOT_LAST_SHORTCUT = 'La ligne `pro` n\'est pas encore juste dans le fichier : relisez-la, puis ajoutez-la de nouveau. La dernière ligne écrite gagne.';
+const NO_KEYWORD = 'Il manque le début de la ligne : le mot qui dit au terminal « ceci est un raccourci ». Relisez l\'exemple avec `gs`.';
 const RELOAD_FIRST = 'Le terminal ne connaît pas encore `pro` : relisez d\'abord votre fichier de configuration.';
 const USE_IT = 'Vous y êtes, mais sans votre raccourci. Tapez simplement son nom.';
 
@@ -50,9 +71,10 @@ const lostConfig = (ctx: Ctx): string | undefined =>
 function shortcutAdvice(ctx: Ctx): string | undefined {
   const lost = lostConfig(ctx);
   if (lost) return lost;
-  const line = config(ctx).split('\n').filter((l) => /^\s*(?:alias pro\b|function pro\b|(?:set|new)-alias\s+(?:-name\s+)?pro\b)/i.test(l)).pop();
-  if (line === undefined) return shortcutKnown(ctx) ? SESSION_ONLY : undefined;
+  const line = config(ctx).split('\n').filter((l) => /^\s*(?:(?:alias|function)\s+|(?:set|new)-alias\s+(?:-name\s+)?)?pro\b/i.test(l)).pop();
+  if (line === undefined) return shortcutKnown(ctx) ? SESSION_ONLY : config(ctx) !== config(ctx, ctx.prevState) ? NOT_LAST_SHORTCUT : undefined;
   if (!changed(ctx)) return undefined;
+  if (/^\s*pro\s*[={]/i.test(line)) return NO_KEYWORD;
   if (/-alias/i.test(line)) return ALIAS_TOO_SHORT;
   if (ctx.env !== 'windows' && !/=\s*["']/.test(line)) return NO_QUOTES;
   return /\b(?:cd|sl|set-location)\s+["']?(?:\.[\\/])?projets/i.test(line) ? NOT_FROM_EVERYWHERE : NOT_LAST_SHORTCUT;
@@ -128,7 +150,7 @@ export const raccourcis: Lesson = {
   exercise: {
     instruction: 'Vous retournez sans arrêt dans votre dossier `projets`. Créez le raccourci `pro`, qui vous y emmène depuis n\'importe où, et gardez-le pour toujours.',
     hint: 'Copier, ajouter à la fin, relire : la théorie montre chaque geste avec le raccourci `gs`.',
-    setup: powershellProfile,
+    setup: openTerminal,
     steps: [
       {
         instruction: 'D\'abord la prudence : gardez une copie de votre `~/.bashrc`. Appelez-la `.bashrc.bak`, dans votre dossier personnel.',
@@ -150,14 +172,14 @@ export const raccourcis: Lesson = {
       },
       {
         instruction: 'Le terminal n\'a pas encore lu votre nouvelle ligne. Faites-lui relire le fichier, sans fermer la fenêtre.',
-        hint: 'La leçon précédente montrait déjà ce geste, juste après avoir modifié le fichier.',
+        hint: 'La théorie montre ce geste juste après l\'ajout du raccourci `gs`.',
         check: (ctx) => shortcutWritten(ctx) && shortcutKnown(ctx),
         warn: (ctx) => (shortcutWritten(ctx) ? undefined : shortcutAdvice(ctx) ?? NOT_LAST_SHORTCUT),
       },
       {
         instruction: 'Essayez votre raccourci.',
         hint: 'Un raccourci se lance comme n\'importe quelle commande : par son nom.',
-        check: (ctx) => /^pro$/i.test(ctx.command.trim()) && !printedError(ctx.lines) && inHomeDir(ctx.state, 'projets'),
+        check: (ctx) => /^pro\s*(?:$|[;&|])/i.test(ctx.command.trim()) && !printedError(ctx.lines) && inHomeDir(ctx.state, 'projets'),
         warn: (ctx) => {
           if (!shortcutKnown(ctx)) return RELOAD_FIRST;
           return inHomeDir(ctx.state, 'projets') && ctx.state.cwd !== ctx.prevState.cwd ? USE_IT : undefined;
@@ -170,23 +192,15 @@ export const raccourcis: Lesson = {
 
 // ── invite ──────────────────────────────────────────────────────────────────
 
-const FOLDER = 'projets';
-const DRAWN = { user: 'user', hostname: 'terminal-lab', dir: `~/${FOLDER}`, fullDir: `/home/user/${FOLDER}`, status: 0, historyNumber: 1, now: new Date(0) };
+/** Two folders: a name typed by hand (`projets > `) is right in one of them only. */
+const FOLDERS = ['projets', 'documents'];
 
-/** What a prompt draws when the learner stands in `~/projets`. */
-function drawn(raw: string | undefined, env: EnvId): PromptPiece[] {
-  if (raw === undefined) return [];
-  if (env === 'linux') return ansiPieces(decodeBashPrompt(raw, DRAWN, () => null));
-  if (env === 'macos') return ansiPieces(decodeZshPrompt(raw, DRAWN));
-  const text = psColorCodes(raw.trim())
-    .replace(/\$\(\s*split-path\s+(?:-leaf\s+(?:-path\s+)?(?:\$pwd|\(get-location\))|(?:-path\s+)?(?:\$pwd|\(get-location\))\s+-leaf)\s*\)/gi, FOLDER)
-    .replace(/\$\(\s*\(get-item\s+\.\)\.name\s*\)/gi, FOLDER)
-    .replace(/^(?:return\s+)?"(.*)"$/s, '$1');
-  return ansiPieces(text);
-}
+/** What the prompt of a session draws in each of these folders; empty when the learner has none. */
+const drawings = (state: Ctx['state'], env: EnvId): PromptPiece[][] =>
+  FOLDERS.map((folder) => promptIn(state, ['home', 'user', folder], env) ?? []);
 
-/** The prompt of this session, as the learner wrote it. */
-function current({ env, state }: Ctx): string | undefined {
+/** The prompt of a session, as the learner wrote it. */
+function source(state: Ctx['state'], env: EnvId): string | undefined {
   if (env === 'windows') return state.psFunctions?.prompt;
   const names = env === 'macos' ? ['PROMPT', 'PS1'] : ['PS1'];
   return names.map((n) => state.shellVars?.[n] ?? state.envVars[n]).find((v) => v !== undefined);
@@ -200,22 +214,24 @@ const WRITTEN: Record<EnvId, RegExp> = {
 /** The last prompt line of the configuration file, which is the one that counts. */
 const writtenLine = (ctx: Ctx): string | undefined =>
   config(ctx).split('\n').flatMap((l) => WRITTEN[ctx.env].exec(l)?.[1] ?? []).pop();
-function written(ctx: Ctx): string | undefined {
-  const value = writtenLine(ctx);
-  return ctx.env === 'windows' ? value : /^(["'])(.*)\1\s*$/.exec(value ?? '')?.[2];
-}
-
 const textOf = (pieces: PromptPiece[]): string => pieces.map((p) => p.text).join('');
-const isShort = (pieces: PromptPiece[]): boolean => new RegExp(`^${FOLDER}\\s*>\\s*$`).test(textOf(pieces));
-const folderColored = (pieces: PromptPiece[]): boolean => pieces.some((p) => p.color !== undefined && p.text.includes(FOLDER));
+const isShort = (state: Ctx['state'], env: EnvId): boolean => drawings(state, env).every((pieces, i) => textOf(pieces) === `${FOLDERS[i]} > `);
+const folderColored = (state: Ctx['state'], env: EnvId): boolean =>
+  drawings(state, env).every((pieces, i) => pieces.some((p) => p.color !== undefined && p.text.includes(FOLDERS[i])));
 /** The colour stops: what the learner types next stays in the normal one. */
-const colorStops = (raw: string | undefined, env: EnvId): boolean => drawn(`${env === 'windows' ? (raw ?? '').trim().replace(/"$/, '') : raw ?? ''}x`, env).pop()?.color === undefined;
-/** bash counts the characters of the prompt: colour codes must stand between `\[` and `\]`. */
-const hidden = (raw: string | undefined, env: EnvId): boolean => env !== 'linux' || !/\\e\[|\\033\[/.test((raw ?? '').replace(/\\\[.*?\\\]/g, ''));
-const finished = (raw: string | undefined, env: EnvId): boolean => {
-  const pieces = drawn(raw, env);
-  return isShort(pieces) && folderColored(pieces) && colorStops(raw, env) && hidden(raw, env);
+const colorStops = (state: Ctx['state'], env: EnvId): boolean => drawings(state, env).every((pieces) => pieces[pieces.length - 1]?.color === undefined);
+
+const COLOR_CODE = /(?:\\e|\\033|\x1b)\[[0-9;]*m/g;
+/** bash counts the characters of the prompt: colour codes must stand between `\[` and `\]`… */
+const codesOutside = (raw: string, env: EnvId): boolean => env === 'linux' && raw.replace(/\\\[.*?\\\]/g, '').search(COLOR_CODE) >= 0;
+/** …and nothing else there: bash would believe the folder's name takes no room. */
+const textInside = (raw: string, env: EnvId): boolean =>
+  env === 'linux' && [...raw.matchAll(/\\\[(.*?)\\\]/g)].some((m) => /\\[wWuhH]|\$\{?PWD/.test(m[1].replace(COLOR_CODE, '')));
+const finished = (state: Ctx['state'], env: EnvId): boolean => {
+  const raw = source(state, env) ?? '';
+  return isShort(state, env) && folderColored(state, env) && colorStops(state, env) && !codesOutside(raw, env) && !textInside(raw, env);
 };
+const written = (ctx: Ctx): boolean => kept(config(ctx)) && finished(reopened(ctx), ctx.env);
 
 const TOUCHED = /\b(?:PS1|PROMPT)\+?=|\bfunction\s+prompt\b/i;
 const NOT_THE_SHAPE = 'L\'invite a changé, mais elle ne montre pas encore seulement le nom du dossier, suivi de ` > `. Comparez votre ligne avec la liste des codes.';
@@ -223,21 +239,22 @@ const WHOLE_PATH = 'L\'invite montre le chemin entier. Cherchez dans la liste ce
 const NO_COLOR = 'Le nom du dossier n\'a pas encore sa couleur. Placez le code de la couleur juste avant lui.';
 const LEAKS = 'La couleur déborde sur ce que vous tapez : il manque le code qui remet la couleur normale, juste après le nom du dossier.';
 const NOT_HIDDEN = 'La couleur est bonne, mais bash compte ces codes comme du texte visible : une longue commande s\'afficherait mal. Entourez chaque code de couleur de `\\[` et `\\]`.';
+const TEXT_HIDDEN = 'Le nom du dossier se trouve entre `\\[` et `\\]` : bash croit qu\'il ne prend pas de place. Fermez `\\]` juste après chaque code de couleur.';
 const LINE_WITHOUT_QUOTES = 'La ligne est dans le fichier, mais ses guillemets se sont perdus. Entourez toute la ligne de guillemets doubles, et l\'invite de guillemets simples, puis ajoutez-la de nouveau.';
 const FROZEN = 'PowerShell a calculé l\'invite avant de l\'écrire : le fichier contient un texte figé. Entourez toute la ligne de guillemets simples, puis ajoutez-la de nouveau.';
 const NOT_SAME_LINE = 'L\'invite écrite dans le fichier n\'est pas celle de l\'étape précédente. Rappelez-la avec la flèche ↑, puis ajoutez-la de nouveau : la dernière ligne écrite gagne.';
 const NOT_WRITTEN_YET = 'La ligne de votre invite n\'est plus dans le fichier. Ajoutez-la de nouveau, puis relisez le fichier.';
 const REPLACED = 'Vos anciennes lignes ont disparu : le fichier a été remplacé au lieu d\'être complété. Cliquez sur « Réinitialiser » pour les retrouver.';
 
-const shapeAdvice = (raw: string | undefined, env: EnvId): string | undefined => {
-  const pieces = drawn(raw, env);
-  if (isShort(pieces)) return undefined;
-  return /\/projets\s*>/.test(textOf(pieces)) || (env === 'windows' && /\$pwd|get-location/i.test(raw ?? '') && !/split-path/i.test(raw ?? '')) ? WHOLE_PATH : NOT_THE_SHAPE;
+const shapeAdvice = (state: Ctx['state'], env: EnvId): string | undefined => {
+  if (isShort(state, env)) return undefined;
+  return /[\\/]projets\s*>/.test(textOf(drawings(state, env)[0])) ? WHOLE_PATH : NOT_THE_SHAPE;
 };
-const colorAdvice = (raw: string | undefined, env: EnvId): string | undefined => {
-  if (!folderColored(drawn(raw, env))) return NO_COLOR;
-  if (!colorStops(raw, env)) return LEAKS;
-  return hidden(raw, env) ? undefined : NOT_HIDDEN;
+const colorAdvice = (state: Ctx['state'], env: EnvId): string | undefined => {
+  if (!folderColored(state, env)) return NO_COLOR;
+  if (!colorStops(state, env)) return LEAKS;
+  const raw = source(state, env) ?? '';
+  return codesOutside(raw, env) ? NOT_HIDDEN : textInside(raw, env) ? TEXT_HIDDEN : undefined;
 };
 
 export const invite: Lesson = {
@@ -336,41 +353,42 @@ export const invite: Lesson = {
   exercise: {
     instruction: 'Fabriquez votre invite : le nom du dossier où vous êtes, en couleur, suivi de ` > `. Rien d\'autre. Puis gardez-la pour toujours.',
     hint: 'Avancez par petits pas : la forme d\'abord, la couleur ensuite, le fichier à la fin.',
-    setup: powershellProfile,
+    setup: openTerminal,
     steps: [
       {
         instruction: 'Changez l\'invite de cette session : seulement le nom du dernier dossier, puis une espace, le signe `>` et une espace.',
         hint: 'La liste des codes en propose deux pour le dossier : un seul oublie le reste du chemin.',
-        check: (ctx) => isShort(drawn(current(ctx), ctx.env)),
-        warn: (ctx) => (TOUCHED.test(ctx.command) && !printedError(ctx.lines) ? shapeAdvice(current(ctx), ctx.env) : undefined),
+        check: (ctx) => isShort(ctx.state, ctx.env),
+        warn: (ctx) => (TOUCHED.test(ctx.command) && !printedError(ctx.lines) ? shapeAdvice(ctx.state, ctx.env) : undefined),
       },
       {
         instruction: 'Mettez le nom du dossier en vert, ou dans la couleur que vous préférez. Le ` > ` et ce que vous tapez gardent la couleur normale.',
         hint: 'La flèche ↑ rappelle votre ligne. Un code allume la couleur juste avant le dossier, un autre l\'éteint juste après.',
-        check: (ctx) => finished(current(ctx), ctx.env),
-        warn: (ctx) => (TOUCHED.test(ctx.command) && !printedError(ctx.lines) ? shapeAdvice(current(ctx), ctx.env) ?? colorAdvice(current(ctx), ctx.env) : undefined),
+        check: (ctx) => finished(ctx.state, ctx.env),
+        warn: (ctx) => (TOUCHED.test(ctx.command) && !printedError(ctx.lines) ? shapeAdvice(ctx.state, ctx.env) ?? colorAdvice(ctx.state, ctx.env) : undefined),
       },
       {
         instruction: 'Elle vous plaît ? Ajoutez cette même ligne à la fin de votre fichier de configuration, sans perdre celles qui y sont déjà.',
         instructionByEnv: { windows: 'Elle vous plaît ? Ajoutez cette même ligne à la fin de votre profil, sans perdre celles qui y sont déjà.' },
         hint: 'Le même geste que pour un raccourci : guillemets doubles autour de toute la ligne, et ce qui ajoute sans effacer.',
         hintByEnv: { windows: 'Le même geste que pour un raccourci : guillemets simples autour de toute la ligne, et la commande qui ajoute sans effacer.' },
-        check: (ctx) => kept(config(ctx)) && finished(written(ctx), ctx.env),
+        check: written,
         warn: (ctx) => {
           if (!kept(config(ctx))) return REPLACED;
           const line = writtenLine(ctx);
-          if (line === undefined || !changed(ctx)) return undefined;
+          if (config(ctx) === config(ctx, ctx.prevState)) return undefined;
+          if (line === undefined) return NOT_SAME_LINE;
           if (ctx.env === 'windows') return /split-path|get-item/i.test(line) ? NOT_SAME_LINE : FROZEN;
-          return written(ctx) === undefined ? LINE_WITHOUT_QUOTES : NOT_SAME_LINE;
+          return /^\s*["']/.test(line) ? NOT_SAME_LINE : LINE_WITHOUT_QUOTES;
         },
       },
       {
         instruction: 'Dernière preuve : faites relire le fichier au terminal. Votre invite doit rester la même.',
-        hint: 'Le même geste que dans les deux leçons précédentes.',
-        check: (ctx) => reloads(ctx.command) && !printedError(ctx.lines) && finished(written(ctx), ctx.env) && finished(current(ctx), ctx.env),
+        hint: 'La théorie montre ce geste, juste après avoir écrit l\'invite dans le fichier.',
+        check: (ctx) => reloads(ctx.command) && !printedError(ctx.lines) && written(ctx) && finished(ctx.state, ctx.env),
         warn: (ctx) => {
           if (!kept(config(ctx))) return REPLACED;
-          return finished(written(ctx), ctx.env) ? undefined : NOT_WRITTEN_YET;
+          return written(ctx) ? undefined : NOT_WRITTEN_YET;
         },
       },
     ],

@@ -139,9 +139,9 @@ export function decodeZshPrompt(prompt: string, ctx: PromptContext): string {
     return Number(count) > 0 && Number(count) < parts.length ? parts.slice(-Number(count)).join('/') : dir;
   };
   return prompt.replace(
-    /%(?:\{([^%]*(?:%(?!\})[^%]*)*)%\}|\(\?\.([^.]*)\.([^)]*)\)|([FK])\{([^}]*)\}|(\d*)([A-Za-z~/%#*@?!]))/g,
+    /%(?:\{((?:[^%]|%(?!\}))*)%\}|\(\?\.([^.]*)\.([^)]*)\)|([FK])\{([^}]*)\}|(\d*)([A-Za-z~/%#*@?!.]))/g,
     (_whole: string, raw: string | undefined, ok: string | undefined, ko: string | undefined, layer: string | undefined, color: string | undefined, count = '', code: string | undefined) => {
-      if (raw !== undefined) return raw;
+      if (raw !== undefined) return decodeZshPrompt(raw, ctx);
       if (ok !== undefined) return decodeZshPrompt((ctx.status === 0 ? ok : ko) ?? '', ctx);
       if (layer) return layer === 'F' ? zshColor(color ?? '') : '';
       switch (code) {
@@ -182,6 +182,13 @@ const PS_STYLE_COLORS: Record<string, number> = Object.fromEntries([
   ...COLOR_NAMES.map((name, i) => [`bright${name}`, 8 + i] as const),
 ]);
 
+/** `(Split-Path -Leaf $PWD) + ' > '`: written as one text, `"$(Split-Path -Leaf $PWD) > "`. Any other body is left alone. */
+function joinedText(body: string): string {
+  const terms = /^(?:\([^()"']*\)|"[^"]*"|'[^']*')(?:\s*\+\s*(?:\([^()"']*\)|"[^"]*"|'[^']*'))+$/.test(body) ? body.match(/\([^()"']*\)|"[^"]*"|'[^']*'/g) : null;
+  if (!terms) return body;
+  return `"${terms.map((t) => (t[0] === '(' ? `$${t}` : t[0] === '"' ? t.slice(1, -1) : t.slice(1, -1).replace(/[$"`]/g, '`$&'))).join('')}"`;
+}
+
 /** The body of a `prompt` function with its colours written as codes, so that running it gives coloured text. */
 export function psColorCodes(body: string): string {
   const style = (path: string): string => {
@@ -192,7 +199,9 @@ export function psColorCodes(body: string): string {
     const n = first === 'foreground' ? PS_STYLE_COLORS[second ?? ''] : undefined;
     return n === undefined ? '' : colorCode(n);
   };
-  return body
+  return joinedText(body.trim().replace(/^return\s+/i, ''))
+    // `Write-Host (…)`: the answer of the command, as text.
+    .replace(/(write-host\s+)(\([^()"]*\))/gi, (_, cmd: string, call: string) => `${cmd}"$${call}"`)
     .replace(/\$\(\s*\$PSStyle\.([A-Za-z]+(?:\.[A-Za-z]+)?)\s*\)/gi, (_, path: string) => style(path))
     .replace(/`e/g, ESC)
     .replace(/`n/g, '\n')

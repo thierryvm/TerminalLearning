@@ -45,9 +45,19 @@ describe('bash: PS1', () => {
   });
 });
 
+describe('bash: cutting a value and $\'…\'', () => {
+  it('prints what bash 5.2 prints', () => {
+    const print = (...c: string[]) => run('linux', ...c).texts;
+    expect(print('f=a/b/c.tar.gz', 'echo ${f##*/} ${f#*/} ${f%.gz} ${f%%.*} ${f%/*} ${f%%/*} ${f#a} ${f#z*}')).toEqual(['c.tar.gz b/c.tar.gz a/b/c.tar a/b/c a/b a /b/c.tar.gz a/b/c.tar.gz']);
+    expect(print("echo $'a\\tb\\x41c\\W'")).toEqual(["a\tbAc\\W"]);
+    expect(print("alias x = 'ls'")).toEqual(['bash: alias: x: not found', 'bash: alias: =: not found', 'bash: alias: ls: not found']);
+  });
+});
+
 describe('zsh: PROMPT', () => {
   it('replaces the codes, and PS1 is the same variable', () => {
     expect(text(run('macos', "PROMPT='%n@%m %~ %1~ %# '", 'cd projets').prompt)).toBe('user@terminal-lab ~/projets projets % ');
+    expect(text(run('macos', "PROMPT='%/ %C %. > '", 'cd projets').prompt)).toBe('/Users/user/projets projets projets > ');
     expect(text(run('macos', "PROMPT='a > '", "PS1='b > '").prompt)).toBe('b > ');
   });
   it('knows colour names and numbers, and ignores any other', () => {
@@ -85,6 +95,21 @@ describe('PowerShell: aliases and functions', () => {
     const { state } = run('windows', add('function a { cd projets }'), add('function b { cd ~ }'), '. ./notes.ps1');
     expect(Object.keys(state.psFunctions ?? {})).toEqual(['a', 'b']);
   });
+  it('stops functions that multiply commands or text, typed or in the prompt', () => {
+    const many = (name: string) => `${name};`.repeat(300);
+    const nest = [`function c { ${many('ls')} }`, `function b { ${many('c')} }`, `function a { ${many('b')} }`];
+    const start = performance.now();
+    expect(run('windows', ...nest, 'a').texts.join()).toContain('s\'arrête là');
+    expect(text(run('windows', ...nest, `function prompt { ${many('b')} }`).prompt)).toBe('PS>');
+    const grow = (name: string, next: string) => `function ${name} { ${next} "${'$args '.repeat(150)}" }`;
+    expect(run('windows', grow('a', 'b'), grow('b', 'c'), grow('c', 'echo'), `a ${'x'.repeat(200)}`).texts.join()).toContain('trop de texte');
+    expect(performance.now() - start).toBeLessThan(3000);
+  });
+  it('finds a folder named by parameter', () => {
+    expect(run('windows', 'Set-Location -Path ~/projets').state.cwd).toEqual(['home', 'user', 'projets']);
+    expect(run('windows', 'Test-Path -PathType Leaf $PROFILE').texts).toEqual(['False']);
+    expect(run('windows', 'Split-Path C:\\Users').texts).toEqual(['C:\\']);
+  });
   it('stops a function that calls itself', () => {
     expect(run('windows', 'function x { x; x; x; x }', 'x').texts.length).toBeLessThan(100);
   });
@@ -104,6 +129,10 @@ describe('on screen', () => {
     const { container } = render(<PromptText prompt={run('linux', "PS1='<img src=x onerror=alert(1)> '").prompt ?? ''} systemColor="" />);
     expect(container.querySelector('img')).toBeNull();
     expect(container.textContent).toContain('<img src=x onerror=alert(1)>');
+  });
+  it('puts the cursor after the last line of a prompt on several lines', () => {
+    const { container } = render(<PromptText prompt={run('linux', "PS1='\\w\\n\\$ '").prompt ?? ''} systemColor="" />);
+    expect([...container.querySelectorAll('[data-prompt]')].map((n) => n.textContent)).toEqual(['~', '$ ']);
   });
   it('drops window titles and cursor moves', () => {
     expect(ansiPieces('\x1b]0;titre\x07\x1b[2Ja> ')).toEqual([{ text: 'a> ' }]);

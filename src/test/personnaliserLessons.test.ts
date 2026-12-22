@@ -60,6 +60,23 @@ describe('raccourcis', () => {
     expect(play(ID, 'linux', ['cp ~/.bashrc ~/.bashrc.bak', "echo alias pro='cd ~/projets' >> ~/.bashrc"]).warn).toContain('guillemets');
     expect(play(ID, 'windows', ['cp $PROFILE profil.bak', "Add-Content $PROFILE 'Set-Alias pro projets'"]).warn).toContain('fonction');
   });
+  it('judges where the shortcut leads, not how it is written', () => {
+    for (const line of ['function pro() { cd ~\\projets }', 'function pro { cd ~/projets; }', 'function pro { Set-Location $env:USERPROFILE\\projets }', 'function pro { Set-Location -Path ~\\projets }']) {
+      expect(play(ID, 'windows', ['cp $PROFILE profil.bak', `Add-Content $PROFILE '${line}'`, '. $PROFILE', 'pro']).index, line).toBe(4);
+    }
+    expect(play(ID, 'macos', ['cp ~/.zshrc ~/.zshrc.bak', `echo "alias pro='cd /home/user/projets'" >> ~/.zshrc`]).index).toBe(1);
+    // The last line wins, and a session shortcut that works from home only does not count.
+    const twice = ['cp ~/.bashrc ~/.bashrc.bak', `echo "alias pro='cd projets'" >> ~/.bashrc`];
+    expect(play(ID, 'linux', twice).index).toBe(1);
+    expect(play(ID, 'linux', ["alias pro='cd projets'", ...solution(ID, 'linux').slice(0, 2)]).index).toBe(2);
+  });
+  it('gives advice when the first word is missing', () => {
+    expect(play(ID, 'linux', ['cp ~/.bashrc ~/.bashrc.bak', `echo "pro='cd ~/projets'" >> ~/.bashrc`]).warn).toContain('Il manque le début');
+    expect(play(ID, 'windows', ['cp $PROFILE profil.bak', "Add-Content $PROFILE 'pro { cd ~/projets }'"]).warn).toContain('Il manque le début');
+  });
+  it('knows from the start the shortcuts of the configuration file', () => {
+    for (const env of ALL) expect(processCommand(startOf(ID, env), 'll', env).lines.some((l) => l.type === 'error'), env).toBe(false);
+  });
   it('is not fooled by a plain cd', () => {
     const { index, warn } = play(ID, 'linux', [...solution(ID, 'linux').slice(0, 3), 'cd ~/projets']);
     expect(index).toBe(3);
@@ -77,6 +94,22 @@ describe('invite', () => {
     expect(play(ID, 'macos', ["PS1='%1~ > '", "PS1='%F{blue}%1~%f > '"]).index).toBe(2);
     expect(play(ID, 'windows', ['function prompt { "$(Split-Path $PWD -Leaf) > " }', 'function prompt { "$($PSStyle.Foreground.Blue)$(Split-Path $PWD -Leaf)$($PSStyle.Reset) > " }']).index).toBe(2);
   });
+  it('accepts the other ways PowerShell and bash have to name the folder', () => {
+    for (const body of ['"$(Split-Path -Leaf (Get-Location)) > "', '"$((Get-Item .).Name) > "', 'return "$(Split-Path -Leaf $PWD) > "', '"$(Split-Path $PWD.Path -Leaf) > "',
+      '"$($PWD | Split-Path -Leaf) > "', "(Split-Path -Leaf $PWD) + ' > '", 'Write-Host (Split-Path -Leaf $PWD) -NoNewline; " > "']) {
+      expect(play(ID, 'windows', [`function prompt { ${body} }`]).index, body).toBe(1);
+    }
+    const colored = 'function prompt { Write-Host "$(Split-Path -Leaf $PWD)" -ForegroundColor Green -NoNewline; " > " }';
+    expect(play(ID, 'windows', [solution(ID, 'windows')[0], colored, `Add-Content $PROFILE '${colored}'`, '. $PROFILE']).index).toBe(4);
+    expect(play(ID, 'linux', ["PS1='${PWD##*/} > '"]).index).toBe(1);
+    expect(play(ID, 'linux', ["PS1='\\W > '", "PS1=$'\\[\\e[32m\\]\\W\\[\\e[0m\\] > '"]).index).toBe(2);
+    expect(play(ID, 'macos', ["PROMPT='%1~ > '", "PROMPT='%{%F{green}%}%1~%{%f%} > '"]).index).toBe(2);
+  });
+  it('refuses a folder hidden from bash', () => {
+    const { index, warn } = play(ID, 'linux', ["PS1='\\W > '", "PS1='\\[\\e[32m\\W\\e[0m\\] > '"]);
+    expect(index).toBe(1);
+    expect(warn).toContain('ne prend pas de place');
+  });
   it('explains the whole path, the missing colour, the leak and the hidden codes', () => {
     expect(play(ID, 'linux', ["PS1='\\w > '"]).warn).toContain('chemin entier');
     expect(play(ID, 'linux', ["PS1='\\W > '", "PS1='\\W > '"]).warn).toContain('couleur');
@@ -90,5 +123,8 @@ describe('invite', () => {
   });
   it('a name typed by hand is not the folder', () => {
     expect(play(ID, 'linux', ["PS1='~ > '"]).index).toBe(0);
+    expect(play(ID, 'linux', ["PS1='projets > '"]).index).toBe(0);
+    expect(play(ID, 'macos', ["PROMPT='projets > '"]).index).toBe(0);
+    expect(play(ID, 'windows', ['function prompt { "projets > " }']).index).toBe(0);
   });
 });

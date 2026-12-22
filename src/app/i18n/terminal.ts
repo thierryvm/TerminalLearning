@@ -1038,6 +1038,18 @@ const EXERCISE: Entry[] = [
     'The colour spills over what you type: the code that brings the normal colour back is missing, just after the name of the folder.',
   ],
   [
+    'Le nom du dossier se trouve entre `\\[` et `\\]` : bash croit qu\'il ne prend pas de place. Fermez `\\]` juste après chaque code de couleur.',
+    'The name of the folder stands between `\\[` and `\\]`: bash believes that it takes no room. Close `\\]` right after each colour code.',
+  ],
+  [
+    'Il manque le début de la ligne : le mot qui dit au terminal « ceci est un raccourci ». Relisez l\'exemple avec `gs`.',
+    'The start of the line is missing: the word that tells the terminal "this is a shortcut". Read the example with `gs` again.',
+  ],
+  [
+    "Ce terminal d'entraînement s'arrête là : la ligne lance trop de commandes.",
+    'This practice terminal stops here: the line runs too many commands.',
+  ],
+  [
     'La couleur est bonne, mais bash compte ces codes comme du texte visible : une longue commande s\'afficherait mal. Entourez chaque code de couleur de `\\[` et `\\]`.',
     'The colour is right, but bash counts these codes as visible text: a long command would be shown badly. Put each colour code between `\\[` and `\\]`.',
   ],

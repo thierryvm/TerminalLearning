@@ -262,9 +262,39 @@ export function evalArithmetic(expr: string, lookup: (name: string) => string, z
 
 // ─── ${…} ────────────────────────────────────────────────────────────────────
 
+/** Removes `before*behind` (or `before` alone when `behind` is null) from the start of a value. */
+function cutStart(value: string, before: string, behind: string | null, longest: boolean): string {
+  if (!value.startsWith(before)) return value;
+  if (behind === null) return value.slice(before.length);
+  if (!behind) return longest ? '' : value.slice(before.length);
+  const at = longest ? value.lastIndexOf(behind) : value.indexOf(behind, before.length);
+  return at < before.length ? value : value.slice(at + behind.length);
+}
+
+/** The same from the end. */
+function cutEnd(value: string, before: string, behind: string | null, longest: boolean): string {
+  if (behind === null) return before && value.endsWith(before) ? value.slice(0, -before.length) : value;
+  if (!value.endsWith(behind)) return value;
+  const end = value.length - behind.length;
+  if (!before) return longest ? '' : value.slice(0, end);
+  const at = longest ? value.indexOf(before) : value.lastIndexOf(before, end - before.length);
+  return at < 0 || at + before.length > end ? value : value.slice(0, at);
+}
+
+const ANSI_ESCAPES: Record<string, string> = { a: '\x07', b: '\b', e: '\x1b', E: '\x1b', f: '\f', n: '\n', r: '\r', t: '\t', v: '\v', '\\': '\\', "'": "'", '"': '"', '?': '?' };
+
+/** The text of `$'…'` at `input[i]`; null when the quote is never closed. An escape bash does not know stays as typed. */
+export function ansiQuoted(input: string, i: number): { value: string; length: number } | null {
+  const m = /^\$'((?:[^'\\]|\\.)*)'/s.exec(input.slice(i));
+  if (!m) return null;
+  const value = m[1].replace(/\\(?:x([0-9a-fA-F]{1,2})|([0-7]{1,3})|(.))/gs, (whole, hex: string | undefined, octal: string | undefined, c: string | undefined) =>
+    hex ? String.fromCharCode(parseInt(hex, 16)) : octal ? String.fromCharCode(parseInt(octal, 8) & 0xff) : ANSI_ESCAPES[c ?? ''] ?? whole);
+  return { value, length: m[0].length };
+}
+
 /**
  * `${VAR}`, `${#VAR}` (length), `${VAR:-default}` and `${VAR:+other}` at the
- * start of `text`. `word` expands the default. Other forms (`${VAR%.txt}`) are
+ * start of `text`. `word` expands the default. Other forms (`${VAR/a/b}`) are
  * said to be missing: leaving them as typed would look like a result.
  */
 export function bracedVariable(text: string, lookup: (name: string) => string | undefined, word: (raw: string) => string): { value: string; length: number } | null {
@@ -275,6 +305,13 @@ export function bracedVariable(text: string, lookup: (name: string) => string | 
   const length = end + 1;
   const size = /^#([A-Za-z_]\w*)$/.exec(body);
   if (size) return { value: String([...(lookup(size[1]) ?? '')].length), length };
+  // `${PWD##*/}` cuts the start, `${f%.txt}` the end; doubled, the longest piece. One `*` at most here.
+  const cut = /^([A-Za-z_]\w*)(##?|%%?)([^*?[\]\\$'"`]*)(\*?)([^*?[\]\\$'"`]*)$/s.exec(body);
+  if (cut) {
+    const [, name, sign, before, star, behind] = cut;
+    const value = lookup(name) ?? '';
+    return { value: sign[0] === '#' ? cutStart(value, before, star ? behind : null, sign.length > 1) : cutEnd(value, before, star ? behind : null, sign.length > 1), length };
+  }
   const m = /^([A-Za-z_]\w*|[1-9?#])(?:(:?)([-+])(.*))?$/s.exec(body);
   if (!m) throw new ExpansionError(`L'écriture \${${body}} n'est pas simulée dans ce terminal d'entraînement.`, true);
   const value = lookup(m[1]);
