@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { APP_COPY } from '@/app/i18n/app';
 import { useLocale } from '@/app/i18n/locale';
+import type { SelectedEnvironment } from '../context/EnvironmentContext';
 
 /**
  * Mobile special-character toolbar for the terminal sandbox (THI-307).
@@ -35,36 +36,29 @@ interface TerminalKeyBarProps {
    * the bar's last keys (bottom-right, same height). The keys scroll short of it.
    */
   reserveEnd?: boolean;
-}
-
-interface InsertKey {
-  /** Character(s) inserted at the caret. */
-  value: string;
-  /** Visible glyph on the key. */
-  display: string;
+  /** Active system: puts the characters its shell uses most first. */
+  environment?: SelectedEnvironment;
 }
 
 // The accessible name of each key is in `APP_COPY.*.terminal.key`, by value.
-// Shell characters buried deep on (or absent from) mobile soft keyboards,
-// ordered by beginner frequency — the pipe and redirections lead because they
-// unlock the redirection/pipes lessons that are otherwise untypable on a phone.
-const INSERT_KEYS: InsertKey[] = [
-  { value: '|', display: '|' },
-  { value: '>', display: '>' },
-  { value: '>>', display: '>>' },
-  { value: '<', display: '<' },
-  { value: '~', display: '~' },
-  { value: '/', display: '/' },
-  { value: '-', display: '-' },
-  { value: '*', display: '*' },
-  { value: '&', display: '&' },
-  { value: '&&', display: '&&' },
-  { value: '$', display: '$' },
-  { value: ';', display: ';' },
-  { value: '"', display: '"' },
-  { value: "'", display: "'" },
-  { value: '`', display: '`' },
+// Shell characters buried deep on (or absent from) mobile soft keyboards. Both
+// rows hold the same keys: every character an exercise needs has one
+// (terminalKeyBar.test.tsx checks the solutions). Only the order changes, since
+// about five keys show before scrolling: the pipe and redirections lead, then
+// what the lessons of that shell use most (`\` and `$_` in PowerShell).
+const UNIX_KEYS = [
+  '|', '>', '>>', '~', '*', '/', '-', '_', '"', "'", '$', '+', '=', ':', '&&', '&',
+  ';', '<', '[', ']', '{', '}', '(', ')', '@', '\\', '%', '!', '#', '^', '`',
 ];
+const POWERSHELL_KEYS = [
+  '|', '\\', '>', '>>', '$', '_', '{', '}', '(', ')', '[', ']', '"', "'", '-', ':',
+  '=', '*', '/', '@', ';', '~', '&', '&&', '<', '+', '%', '!', '#', '^', '`',
+];
+const INSERT_KEYS: Record<SelectedEnvironment, readonly string[]> = {
+  linux: UNIX_KEYS,
+  macos: UNIX_KEYS,
+  windows: POWERSHELL_KEYS,
+};
 
 function KeyButton({
   children,
@@ -95,7 +89,7 @@ function KeyButton({
   );
 }
 
-export function TerminalKeyBar({ onInsert, onTab, onHistoryPrev, onHistoryNext, reserveEnd = false }: TerminalKeyBarProps) {
+export function TerminalKeyBar({ onInsert, onTab, onHistoryPrev, onHistoryNext, reserveEnd = false, environment = 'linux' }: TerminalKeyBarProps) {
   const t = APP_COPY[useLocale()].terminal;
   const scrollRef = useRef<HTMLDivElement>(null);
   const [atStart, setAtStart] = useState(true);
@@ -140,9 +134,9 @@ export function TerminalKeyBar({ onInsert, onTab, onHistoryPrev, onHistoryNext, 
           className="w-px self-center h-6 mx-0.5 shrink-0 bg-[var(--github-border-primary)]"
           aria-hidden="true"
         />
-        {INSERT_KEYS.map((k) => (
-          <KeyButton key={k.value} onPress={() => onInsert(k.value)} label={t.insert(t.key[k.value] ?? k.value)}>
-            {k.display}
+        {INSERT_KEYS[environment].map((key) => (
+          <KeyButton key={key} onPress={() => onInsert(key)} label={t.insert(t.key[key] ?? key)}>
+            {key}
           </KeyButton>
         ))}
       </div>
@@ -164,5 +158,5 @@ export function TerminalKeyBar({ onInsert, onTab, onHistoryPrev, onHistoryNext, 
   );
 }
 
-// Exported for the invariants test (every key must be labelled and non-empty).
+// Exported for the invariants test (every key labelled, every exercise typable).
 export { INSERT_KEYS };

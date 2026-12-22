@@ -107,12 +107,12 @@ describe('lesson and command pages are prerendered in English too', () => {
 
   it('the prerender entry renders each lesson, each command and the reference in both languages, linked to each other', () => {
     expect(entry).toContain("lessonPageSeo({ id: mod.id, title: moduleTitle(mod, 'en') }, inEnglish, 'en')");
-    expect(entry).toContain('english(<LessonReading mod={mod} lesson={lesson} />)), sitemap: true, alternates: seo.path');
-    expect(entry).toContain('<LessonReading mod={mod} lesson={lesson} />), listed: true, alternates: seo.path');
+    expect(entry).toContain('english(<LessonReading mod={mod} lesson={lesson} />)), card: cards.lessonCard(mod, lesson, \'en\'), sitemap: true, alternates: seo.path');
+    expect(entry).toContain('<LessonReading mod={mod} lesson={lesson} />), card: cards.lessonCard(mod, lesson, \'fr\'), listed: true, alternates: seo.path');
     expect(entry).toContain("commandPageSeo(localizeFlatCommand(cmd, 'en'), 'en')");
-    expect(entry).toContain('english(<CommandPageContent cmd={cmd} selectedEnv="linux" />)), sitemap: true, alternates: fr.path');
-    expect(entry).toContain('<CommandPageContent cmd={cmd} selectedEnv="linux" />), sitemap: true, alternates: fr.path');
-    expect(entry).toContain('english(<CommandIndexContent />)), sitemap: true, alternates: PAGE_SEO.reference.path');
+    expect(entry).toContain('english(<CommandPageContent cmd={cmd} selectedEnv="linux" />)), card: cards.commandCard(cmd, \'en\'), sitemap: true, alternates: fr.path');
+    expect(entry).toContain('<CommandPageContent cmd={cmd} selectedEnv="linux" />), card: cards.commandCard(cmd, \'fr\'), sitemap: true, alternates: fr.path');
+    expect(entry).toContain('english(<CommandIndexContent />)), card: cards.referenceCard(\'en\'), sitemap: true, alternates: PAGE_SEO.reference.path');
     const { rewrites } = JSON.parse(read('vercel.json')) as { rewrites: Array<{ source: string; destination: string }> };
     const i = rewrites.findIndex((r) => r.source === '/en/app/reference' && r.destination === '/en/app/reference/index.html');
     expect(i).toBeGreaterThanOrEqual(0);

@@ -5,6 +5,30 @@
 
 ---
 
+## 🔗 22 décembre 2026 — Un lien partagé dit enfin ce qu'il contient
+
+*Partage · toutes les pages · français et anglais*
+
+**Le défi :** partagée sur WhatsApp, LinkedIn ou Discord, chaque page montrait la même image, en français même pour les pages anglaises. Une invitation à rejoindre une classe ou une attestation s'affichait comme la page d'accueil.
+
+**La décision :** chaque page a maintenant sa propre image, avec son titre, sa couleur et son icône. Ces images sont dessinées à chaque mise en ligne à partir des textes du site, et le terminal de l'accueil montre les réponses du vrai simulateur.
+
+**L'impact :** on sait ce qu'on ouvre avant de cliquer. Le nom du titulaire d'une attestation n'apparaît jamais dans l'aperçu.
+
+---
+
+## 📱 22 décembre 2026 — Toutes les touches des exercices sur téléphone
+
+*Terminal · mobile · PowerShell*
+
+**Le défi :** sur téléphone, la barre de touches au-dessus du clavier avait été pensée pour Linux. `\`, `{ }`, `( )`, `[ ]`, `_`, `=` ou `:` n'y étaient pas, alors que plus de la moitié des exercices Windows en demandent au moins un.
+
+**La décision :** la barre contient maintenant tous les caractères spéciaux des exercices, et leur ordre suit le système choisi : sous Windows, `\` vient juste après `|`. Un test compare la barre aux réponses de toutes les leçons.
+
+**L'impact :** plus besoin de fouiller le clavier du téléphone pour taper un chemin Windows ou un bloc PowerShell.
+
+---
+
 ## ✨ 22 décembre 2026 — Des thèmes, et la branche Git sous les yeux
 
 *Variables & Scripts · 1 leçon · 104 leçons en tout*

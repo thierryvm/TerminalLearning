@@ -5,6 +5,30 @@
 
 ---
 
+## 🔗 22 December 2026 — A shared link finally says what it holds
+
+*Sharing · every page · French and English*
+
+**The challenge:** shared on WhatsApp, LinkedIn or Discord, every page showed the same picture, in French even for the English pages. An invitation to join a class or a certificate looked like the home page.
+
+**The decision:** every page now has its own picture, with its title, its colour and its icon. These pictures are drawn at each release from the texts of the site, and the terminal of the home page shows the answers of the real simulator.
+
+**The impact:** you know what you are opening before you click. The name of a certificate holder never appears in the preview.
+
+---
+
+## 📱 22 December 2026 — Every key the exercises need, on a phone
+
+*Terminal · mobile · PowerShell*
+
+**The challenge:** on a phone, the key bar above the keyboard had been designed for Linux. `\`, `{ }`, `( )`, `[ ]`, `_`, `=` or `:` were not on it, although more than half of the Windows exercises need at least one.
+
+**The decision:** the bar now holds every special character the exercises use, and their order follows the chosen system: on Windows, `\` comes right after `|`. A test compares the bar with the answers of every lesson.
+
+**The impact:** no more digging through the phone keyboard to type a Windows path or a PowerShell block.
+
+---
+
 ## ✨ 22 December 2026 — Themes, and the Git branch in plain sight
 
 *Variables & Scripts · 1 lesson · 104 lessons in all*

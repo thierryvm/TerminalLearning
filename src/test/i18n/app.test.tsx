@@ -114,11 +114,13 @@ describe('texts of the app', () => {
   });
 
   it('names every key of the touch bar in both languages', () => {
-    for (const key of INSERT_KEYS) {
-      expect(APP_COPY.fr.terminal.key[key.value], key.value).toBeTruthy();
-      expect(APP_COPY.en.terminal.key[key.value], key.value).toBeTruthy();
+    for (const keys of Object.values(INSERT_KEYS)) {
+      for (const key of keys) {
+        expect(APP_COPY.fr.terminal.key[key], key).toBeTruthy();
+        expect(APP_COPY.en.terminal.key[key], key).toBeTruthy();
+      }
+      expect(Object.keys(APP_COPY.en.terminal.key).sort()).toEqual([...keys].sort());
     }
-    expect(Object.keys(APP_COPY.en.terminal.key).sort()).toEqual(INSERT_KEYS.map((k) => k.value).sort());
   });
 
   it('speaks the keys of the touch bar in the language of the page', () => {
