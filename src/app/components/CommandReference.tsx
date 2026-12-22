@@ -119,7 +119,7 @@ export function CommandReference() {
           window squeezed by the sidebar), wrapped rows once it is 48rem wide. A
           container query, not a viewport breakpoint: the sidebar eats the width.
           The thin scrollbar tells mouse users the row scrolls. */}
-      <div className="flex gap-2 mb-6 pb-1 overflow-x-auto snap-x scroll-px-6 [scrollbar-width:thin] -mx-6 px-6 @3xl:flex-wrap @3xl:overflow-visible @3xl:mx-0 @3xl:px-0 @3xl:pb-0">
+      <div className="flex gap-2 mb-6 pb-1 overflow-x-auto snap-x scroll-px-6 -mx-6 px-6 @3xl:flex-wrap @3xl:overflow-visible @3xl:mx-0 @3xl:px-0 @3xl:pb-0">
         {[{ id: ALL, label: t.all }, ...categories.map((cat) => ({ id: cat.id, label: localizeCategoryLabel(cat, locale) }))].map((cat) => (
           <Button
             key={cat.id}
