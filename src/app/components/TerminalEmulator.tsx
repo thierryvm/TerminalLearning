@@ -505,6 +505,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
           onHistoryPrev={historyPrev}
           onHistoryNext={historyNext}
           reserveEnd={reserveKeyBarEnd}
+          environment={environment}
         />
       )}
     </div>
