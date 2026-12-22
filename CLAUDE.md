@@ -107,5 +107,7 @@ Règle permanente de Thierry, à appliquer sans qu'il la redemande.
 ## Sessions
 
 - Début : `git status`, PR ouvertes, CI de `main`, lignes 1 à 5 de `docs/plan.md`, issue Linear active.
+- Second cerveau, le coffre Obsidian « Athenaeum » : lire `90_Meta/conventions.md` puis le dossier `10_Projects/terminal-learning` avant de travailler ; mettre à jour la fiche concernée après chaque chantier terminé, sans qu'on le demande.
+- Coffre inaccessible (PC éteint, session cloud) : lire la mémoire du projet et `docs/plan.md`, y noter ce qui reste à reporter, le dire à Thierry, puis reporter dès que le PC répond.
 - Fin : ne jamais écrire « rien d'orphelin » sans avoir listé toutes les PR ouvertes du dépôt.
 - Sur le PC de Thierry, lancer `session-orchestrator` et `/obsidian-session-sync` au début et à la fin. Protocole complet : `docs/processes/session-protocol.md`.
