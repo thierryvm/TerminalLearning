@@ -13,7 +13,7 @@ import { forgottenSecrets, reconTarget } from '../lessonSetup';
 import { durcirUneMachine } from './durcirUneMachine';
 import { elevationPrivileges } from './elevationPrivileges';
 import { encoderHacherChiffrer } from './encoderHacherChiffrer';
-import { output, refused } from './offensiveChecks';
+import { output, refused, typedByHand } from './offensiveChecks';
 import { rapportPentest } from './rapportPentest';
 import { webLigneDeCommande } from './webLigneDeCommande';
 
@@ -23,13 +23,15 @@ import { webLigneDeCommande } from './webLigneDeCommande';
 const PERIMETER = /\bscope\b|p[ée]rim[eè]tre/i;
 const journal = (state: TerminalState): string | undefined => homeFileContent(state, 'test.log');
 const journalLines = (state: TerminalState): string[] => (journal(state) ?? '').split('\n').map((l) => l.trim());
-/** The journal opens with the scope of the test. */
-const journalScoped = (state: TerminalState): boolean => journalLines(state).some((l) => PERIMETER.test(l));
+const scopeLine = (line: string): boolean => PERIMETER.test(line) && /\bboulangerie\.example\b/i.test(line);
+/** The journal names the client of the test. */
+const journalScoped = (state: TerminalState): boolean => journalLines(state).some(scopeLine);
 /** `whoami` was added: a line is the account (`user`, or `poste\user` in a real PowerShell). */
 const journalSigned = (state: TerminalState): boolean =>
-  journalLines(state).some((l) => l === state.user || l.endsWith(`\\${state.user}`));
+  journalLines(state).some((l) => l.split(/[\s:\\]+/).pop() === state.user);
+const TIME = /\b\d{1,2}:\d{2}\b/;
 /** `date` (or `Get-Date`) was added: a line holds a time. */
-const journalDated = (state: TerminalState): boolean => journalLines(state).some((l) => /\b\d{1,2}:\d{2}:\d{2}\b/.test(l));
+const journalDated = (state: TerminalState): boolean => journalLines(state).some((l) => TIME.test(l));
 const JOURNAL_LOST =
   'Le journal a perdu sa ligne `Scope:`. `>` remplace tout le fichier, `>>` ajoute à la fin. Réécrivez le périmètre avec `>`, puis ajoutez le reste avec `>>`.';
 /** What blocks the journal whatever comes next: it is gone, or `>` wiped its first line. */
@@ -42,17 +44,25 @@ const journalBroken = (state: TerminalState): string | undefined => {
 
 const siteFile = (state: TerminalState, env: EnvId, name: string): FSNode | undefined => systemFile(state, ...SITE_DIR[env], name);
 const SITE_PATH: Record<EnvId, string> = { linux: '/var/www/site', macos: '/var/www/site', windows: 'site' };
-/** The forgotten backup is gone from the site. */
-const backupGone = (state: TerminalState, env: EnvId): boolean => siteFile(state, env, '.env.bak') === undefined;
-/** Linux/macOS: config.php is still the web server's, it can still read it, and no other account can. */
+const holdsBackup = (node: FSNode): boolean =>
+  node.type === 'file' ? node.content.includes('DB_PASS=Soleil2026') : Object.values(node.children).some(holdsBackup);
+/** The forgotten backup is gone from the site, under its name or any other. */
+const backupGone = (state: TerminalState, env: EnvId): boolean => {
+  const site = nodeAt(state.root, SITE_DIR[env]);
+  return siteFile(state, env, '.env.bak') === undefined && !(site && holdsBackup(site));
+};
+/** Linux/macOS: config.php is still the web server's, it can still read it, and the other accounts have no right on it. */
 const configLocked = (state: TerminalState, env: EnvId): boolean => {
   const node = siteFile(state, env, 'config.php');
-  return node !== undefined && node.owner === SITE_OWNER[env] && node.permissions[1] === 'r' && node.permissions[7] !== 'r';
+  return node !== undefined && node.owner === SITE_OWNER[env] && node.permissions[1] === 'r' && node.permissions.slice(7, 10) === '---';
 };
 /** What stops the hunt whatever comes next: the site or its configuration is gone, or the configuration changed hands. */
 function siteBroken(state: TerminalState, env: EnvId): string | undefined {
   if (nodeAt(state.root, SITE_DIR[env])?.type !== 'directory' || !siteFile(state, env, 'config.php')) {
     return `Le site n'est plus complet : \`${SITE_PATH[env]}\` ou son \`config.php\` a disparu, et le site en a besoin pour fonctionner. Cliquez sur « Réinitialiser » pour retrouver le site de départ.`;
+  }
+  if (env !== 'windows' && nodeAt(state.root, SITE_DIR[env])?.permissions[3] !== 'x') {
+    return 'Vous avez changé les droits du dossier `/var/www/site`, et le serveur web ne peut plus y entrer. Remettez le dossier en `755` : seul `config.php` doit changer.';
   }
   const owner = siteFile(state, env, 'config.php')?.owner;
   if (env !== 'windows' && owner !== SITE_OWNER[env]) {
@@ -98,17 +108,17 @@ export const securiteOffensive: Module = {
         },
         {
           type: 'code',
-          content: '$ echo "Scope: boulangerie.example" > test.log\n$ whoami >> test.log\n$ cat test.log\nScope: boulangerie.example\nuser',
+          content: '$ echo "Scope: garage.example" > essai.log\n$ whoami >> essai.log\n$ cat essai.log\nScope: garage.example\nuser',
           contentByEnv: {
-            windows: 'PS> echo "Scope: boulangerie.example" > test.log\nPS> Get-Content test.log\nScope: boulangerie.example',
+            windows: 'PS> echo "Scope: garage.example" > essai.log\nPS> Get-Content essai.log\nScope: garage.example',
           },
-          label: 'Ouvrir le journal du test',
+          label: 'Un journal d\'essai, pour un autre client',
         },
         {
           type: 'tip',
-          content: 'Ajoutez l\'heure avec `date >> test.log`. Attention : `>` à la place de `>>` efface tout ce que le journal contenait.',
+          content: 'Ajoutez l\'heure avec `date >> essai.log`. Attention : `>` à la place de `>>` efface tout ce que le journal contenait.',
           contentByEnv: {
-            windows: 'Ajoutez l\'heure avec `Get-Date >> test.log`, et le compte utilisé avec `whoami >> test.log`. Attention : `>` à la place de `>>` efface tout ce que le journal contenait.',
+            windows: 'Ajoutez l\'heure avec `Get-Date >> essai.log`, et le compte utilisé avec `whoami >> essai.log`. Attention : `>` à la place de `>>` efface tout ce que le journal contenait.',
           },
         },
         {
@@ -118,49 +128,40 @@ export const securiteOffensive: Module = {
         },
       ],
       exercise: {
-        instruction: 'Ouvrez le journal de votre premier test : écrivez le périmètre dans `test.log`, ajoutez qui vous êtes, puis l\'heure, et relisez le tout.',
-        instructionByEnv: {
-          windows: 'Ouvrez le journal de votre premier test : écrivez le périmètre dans `test.log`, ajoutez qui vous êtes, puis l\'heure avec `Get-Date`, et relisez le tout.',
-        },
-        hint: 'Tapez "echo "Scope: boulangerie.example" > test.log", puis "whoami >> test.log", puis "date >> test.log", puis "cat test.log"',
-        hintByEnv: {
-          windows: 'Tapez "echo "Scope: boulangerie.example" > test.log", puis "whoami >> test.log", puis "Get-Date >> test.log", puis "Get-Content test.log"',
-        },
+        instruction: 'Ouvrez le journal de votre premier test, pour le client `boulangerie.example` : le périmètre, votre compte, l\'heure. Puis relisez-le.',
+        hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande avec un autre exemple : à vous de l\'adapter.',
         steps: [
           {
-            instruction: 'Écrivez le périmètre du test dans un nouveau fichier : `echo "Scope: boulangerie.example" > test.log`.',
-            hint: 'Tapez : echo "Scope: boulangerie.example" > test.log',
+            instruction: 'Créez le fichier `test.log`, avec le périmètre en première ligne : `Scope: boulangerie.example`.',
+            hint: 'La commande qui affiche un texte, le texte entre guillemets, puis le symbole qui crée le fichier.',
             check: (ctx) => journalScoped(ctx.state),
             warn: ({ command, state }) => {
-              if (journal(state) !== undefined) return 'Le journal existe, mais sans la ligne `Scope:` : écrivez-la avec `echo "Scope: boulangerie.example" > test.log`.';
+              if (journal(state) !== undefined) return 'Le journal existe, mais sans la bonne première ligne : elle doit dire `Scope: boulangerie.example`, le client de cet exercice.';
               if (/test\.log/.test(command)) return 'Le journal doit être dans votre dossier personnel : revenez-y avec `cd ~`, puis recommencez.';
               if (/^(echo|write-output)\b/i.test(command.trim()) && !/>/.test(command)) return 'Le texte s\'est affiché, mais il n\'est écrit nulle part : ajoutez `> test.log` à la fin.';
               return undefined;
             },
           },
           {
-            instruction: 'Ajoutez le compte avec lequel vous travaillez : `whoami >> test.log`. Les deux chevrons ajoutent à la fin, sans rien effacer.',
-            hint: 'Tapez : whoami >> test.log',
+            instruction: 'Ajoutez au journal une ligne avec le nom de votre compte, sans effacer la première.',
+            hint: 'La commande qui dit qui vous êtes, puis les deux chevrons qui ajoutent à la fin.',
             check: (ctx) => journalScoped(ctx.state) && journalSigned(ctx.state),
             warn: ({ state }) => journalBroken(state),
           },
           {
-            instruction: 'Ajoutez l\'heure : `date >> test.log`.',
-            instructionByEnv: { windows: 'Ajoutez l\'heure : `Get-Date >> test.log`.' },
-            hint: 'Tapez : date >> test.log',
-            hintByEnv: { windows: 'Tapez : Get-Date >> test.log' },
+            instruction: 'Ajoutez l\'heure de la même façon.',
+            hint: 'La commande qui donne la date et l\'heure : son nom est le premier de ces deux mots. Le reste ne change pas.',
+            hintByEnv: { windows: 'L\'applet qui donne la date et l\'heure commence par `Get-`. Le reste ne change pas.' },
             check: (ctx) => journalScoped(ctx.state) && journalSigned(ctx.state) && journalDated(ctx.state),
-            warn: ({ state }) => journalBroken(state) ?? (journalSigned(state) ? undefined : 'La ligne de `whoami` a disparu du journal : ajoutez-la de nouveau avec `whoami >> test.log`.'),
+            warn: ({ state }) => journalBroken(state) ?? (journalSigned(state) ? undefined : 'La ligne de votre compte a disparu du journal : ajoutez-la de nouveau, avec les deux chevrons.'),
           },
           {
-            instruction: 'Relisez le journal avec `cat test.log` : trois lignes, le périmètre, le compte et l\'heure.',
-            instructionByEnv: { windows: 'Relisez le journal avec `Get-Content test.log` : trois lignes, le périmètre, le compte et l\'heure.' },
-            hint: 'Tapez : cat test.log',
-            hintByEnv: { windows: 'Tapez : Get-Content test.log' },
-            // Observation step: any command that prints the journal back (cat, Get-Content, head…), not an echo of the text.
+            instruction: 'Relisez le journal : trois lignes, le périmètre, le compte et l\'heure.',
+            hint: 'La commande qui affiche un fichier, puis son nom.',
+            // Observation step: any command that prints the whole journal back (cat, Get-Content…), not an echo of the text.
             check: (ctx) =>
-              journalScoped(ctx.state) && journalSigned(ctx.state) && journalDated(ctx.state) && !/^(echo|write-output)\b/i.test(ctx.command.trim()) && PERIMETER.test(output(ctx.lines)),
-            warn: ({ state }) => journalBroken(state) ?? (journalSigned(state) ? undefined : 'La ligne de `whoami` a disparu du journal : ajoutez-la de nouveau avec `whoami >> test.log`.'),
+              journalScoped(ctx.state) && journalSigned(ctx.state) && journalDated(ctx.state) && !typedByHand(ctx.command) && output(ctx.lines).split('\n').some(scopeLine) && TIME.test(output(ctx.lines)),
+            warn: ({ state }) => journalBroken(state) ?? (journalSigned(state) ? undefined : 'La ligne de votre compte a disparu du journal : ajoutez-la de nouveau, avec les deux chevrons.'),
           },
         ],
         successMessage: 'Bravo ! Votre journal est ouvert : le périmètre, le compte et l\'heure. Un testeur y ajoute chaque geste important, jusqu\'au rapport.',
@@ -182,7 +183,7 @@ export const securiteOffensive: Module = {
         },
         {
           type: 'code',
-          content: '$ id\nuid=1000(user) gid=1000(user) groups=1000(user),27(sudo)\n$ cat /etc/os-release\nPRETTY_NAME="Ubuntu 24.04.5 LTS"\nNAME="Ubuntu"',
+          content: '$ id\nuid=1000(user) gid=1000(user) groups=1000(user),27(sudo)\n$ hostname\nterminal-lab',
           contentByEnv: {
             macos: '$ id\nuid=501(user) gid=20(staff) groups=20(staff),80(admin)\n$ uname -s\nDarwin',
             windows: 'PS> whoami\nPS> hostname\nterminal-lab\nPS> Get-ChildItem C:\\Users',
@@ -197,12 +198,12 @@ export const securiteOffensive: Module = {
             macos:
               '`id` en dit plus que `whoami` : votre numéro de compte (uid), et surtout vos **groupes**. Le groupe `admin` veut dire que ce compte peut devenir administrateur avec `sudo`. C\'est la première chose qu\'un attaquant regarde, et la première qu\'un administrateur devrait limiter. `uname -a` donne la version du noyau : un système trop vieux a des failles connues et publiées.',
             windows:
-              '`whoami` donne le compte, sous la forme `MACHINE\\nom` (le simulateur n\'affiche que le nom). Sur un vrai Windows, `whoami /groups` liste ses groupes : le groupe `Administrateurs` veut dire que ce compte peut tout faire sur la machine. Le dossier `C:\\Users` montre les comptes qui se sont déjà connectés.',
+              '`whoami` donne le compte, sous la forme `MACHINE\\user` (le simulateur n\'affiche que le nom). Sur un vrai Windows, `whoami /groups` liste ses groupes : le groupe `Administrateurs` veut dire que ce compte peut tout faire sur la machine. Le dossier `C:\\Users` montre les comptes qui se sont déjà connectés.',
           },
         },
         {
           type: 'code',
-          content: '$ grep bash /etc/passwd\nroot:x:0:0:root:/root:/bin/bash\nuser:x:1000:1000:user:/home/user:/bin/bash\nalice:x:1001:1001:Alice:/home/alice:/bin/bash\ndeploy:x:1002:1002::/home/deploy:/bin/bash',
+          content: '# Les comptes des programmes : leur ligne finit par nologin\n$ grep nologin /etc/passwd\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nnobody:x:65534:65534:nobody:/nonexistent:/usr/sbin/nologin',
           contentByEnv: {
             macos: '$ ps aux',
             windows: 'PS> Get-Process',
@@ -213,7 +214,7 @@ export const securiteOffensive: Module = {
         {
           type: 'text',
           content:
-            '`/etc/passwd` liste tous les comptes, et tout le monde peut le lire : c\'est normal. Chaque ligne donne le nom, l\'uid, le dossier personnel et le shell. Les comptes avec `/bin/bash` peuvent ouvrir une session ; les autres (`nologin`) servent aux programmes. Ici, `deploy`, le compte qui installe le site, a un shell alors que c\'est un compte de service : une porte d\'entrée de trop. Les mots de passe, eux, sont dans `/etc/shadow`, qu\'un simple compte ne peut pas lire.',
+            '`/etc/passwd` liste tous les comptes, et tout le monde peut le lire : c\'est normal. Chaque ligne donne le nom, l\'uid, le dossier personnel et, tout à la fin, le shell. Les comptes qui finissent par `nologin` servent aux programmes : personne ne s\'y connecte. Ceux qui finissent par `/bin/bash` peuvent ouvrir une session. Un compte de service, qui installe un site par exemple, ne devrait pas en faire partie : c\'est une porte d\'entrée de trop. Les mots de passe, eux, sont dans `/etc/shadow`, qu\'un simple compte ne peut pas lire.',
           contentByEnv: {
             macos:
               '`ps aux` liste tous les programmes en cours, avec leur propriétaire. Un programme qui tourne en `root` et que vous pouvez modifier est une faille classique. Sur un Mac, les comptes ne sont pas dans `/etc/passwd` mais dans une base à part : `dscl . list /Users` les affiche.',
@@ -232,7 +233,7 @@ export const securiteOffensive: Module = {
         {
           type: 'warning',
           content:
-            '**Côté défense.** Donnez le groupe `sudo` à ceux qui en ont besoin, pas à tous. Retirez le shell des comptes de service (`sudo usermod -s /usr/sbin/nologin deploy`). Gardez le système à jour : la version que vous venez de lire, un attaquant la lit aussi.',
+            '**Côté défense.** Donnez le groupe `sudo` à ceux qui en ont besoin, pas à tous. Retirez le shell des comptes de service (`sudo usermod -s /usr/sbin/nologin svc-web`). Gardez le système à jour : la version que vous venez de lire, un attaquant la lit aussi.',
           contentByEnv: {
             macos:
               '**Côté défense.** Ne travaillez pas au quotidien avec un compte `admin` : créez un compte standard et gardez l\'admin pour les installations. Gardez macOS à jour : la version que vous venez de lire, un attaquant la lit aussi.',
@@ -242,25 +243,18 @@ export const securiteOffensive: Module = {
         },
       ],
       exercise: {
-        instruction: 'Faites la reconnaissance du serveur à auditer : votre identité et vos groupes avec `id`, la version du système avec `cat /etc/os-release`, puis les comptes qui peuvent ouvrir une session avec `grep bash /etc/passwd`.',
+        instruction: 'Faites la reconnaissance du serveur à auditer : qui vous êtes et dans quels groupes, quel système tourne, et quels comptes peuvent ouvrir une session.',
         instructionByEnv: {
-          macos: 'Faites la reconnaissance de la machine à auditer : votre identité et vos groupes avec `id`, le système avec `uname -a`, puis les programmes qui tournent avec `ps aux`.',
-          windows: 'Faites la reconnaissance du poste à auditer : votre compte avec `whoami`, les comptes du poste avec `Get-ChildItem C:\\Users`, puis les programmes qui tournent avec `Get-Process`.',
+          macos: 'Faites la reconnaissance de la machine à auditer : qui vous êtes et dans quels groupes, quel système tourne, et quels programmes sont en cours.',
+          windows: 'Faites la reconnaissance du poste à auditer : votre compte, les comptes qui s\'y sont déjà connectés, et les programmes en cours.',
         },
-        hint: 'Tapez "id", puis "cat /etc/os-release", puis "grep bash /etc/passwd"',
-        hintByEnv: {
-          macos: 'Tapez "id", puis "uname -a", puis "ps aux"',
-          windows: 'Tapez "whoami", puis "Get-ChildItem C:\\Users", puis "Get-Process"',
-        },
+        hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande avec un autre exemple : à vous de l\'adapter.',
         steps: [
           {
-            instruction: 'Qui êtes-vous ? Tapez `id` et repérez le groupe `27(sudo)` : ce compte peut devenir administrateur.',
-            instructionByEnv: {
-              macos: 'Qui êtes-vous ? Tapez `id` et repérez le groupe `80(admin)` : ce compte peut devenir administrateur.',
-              windows: 'Qui êtes-vous ? Tapez `whoami`.',
-            },
-            hint: 'Tapez : id',
-            hintByEnv: { windows: 'Tapez : whoami' },
+            instruction: 'Qui êtes-vous ? Affichez votre numéro de compte et vos groupes. Celui qui permet de devenir administrateur est dans la liste.',
+            instructionByEnv: { windows: 'Qui êtes-vous ? Affichez le nom de votre compte.' },
+            hint: 'Deux lettres suffisent : c\'est la première commande de la théorie.',
+            hintByEnv: { windows: 'La première commande de la théorie : elle demande en anglais qui vous êtes, en un seul mot.' },
             // Observation steps: what was printed counts, whatever the command (id, id -Gn…).
             check: ({ env, lines, state }) => {
               const shown = output(lines);
@@ -269,36 +263,46 @@ export const securiteOffensive: Module = {
               return !printedError(lines) && shown.split('\n').some((l) => l.trim() === state.user || l.trim().endsWith(`\\${state.user}`));
             },
             warn: ({ command, env }) =>
-              env === 'windows' && /^id\b/.test(command.trim()) ? 'Sous Windows, `id` n\'existe pas : tapez `whoami`.' : undefined,
+              env === 'windows' && /^id\b/.test(command.trim()) ? 'Sous Windows, `id` n\'existe pas : la théorie donne la commande qui le remplace.' : undefined,
           },
           {
-            instruction: 'Quel système ? Lisez `/etc/os-release` avec `cat /etc/os-release`.',
+            instruction: 'Quel système, et en quelle version ? Affichez le fichier qui le dit.',
             instructionByEnv: {
-              macos: 'Quel système ? Tapez `uname -a` : le noyau d\'un Mac s\'appelle Darwin.',
-              windows: 'Quels comptes ont déjà utilisé ce poste ? Listez `C:\\Users` avec `Get-ChildItem C:\\Users`.',
+              macos: 'Quel système, et en quelle version ? Demandez tout ce que le noyau sait dire de lui. Celui d\'un Mac s\'appelle Darwin.',
+              windows: 'Quels comptes ont déjà utilisé ce poste ? Listez le dossier où Windows range leurs fichiers.',
             },
-            hint: 'Tapez : cat /etc/os-release',
-            hintByEnv: { macos: 'Tapez : uname -a', windows: 'Tapez : Get-ChildItem C:\\Users' },
+            hint: 'La théorie donne le nom du fichier : il est dans `/etc`, avec le mot anglais pour une version.',
+            hintByEnv: {
+              macos: 'La théorie utilise une option qui ne donne que le nom. Une autre, `-a`, donne tout.',
+              windows: 'La commande qui liste un dossier, puis le chemin que donne la théorie, sous `C:\\`.',
+            },
             check: ({ env, lines }) => {
               const shown = output(lines);
-              if (env === 'linux') return /Ubuntu 24\.04/.test(shown);
-              if (env === 'macos') return /Darwin/.test(shown);
+              if (env === 'linux') return /Ubuntu 24\.04|VERSION_ID="?24\.04/.test(shown);
+              if (env === 'macos') return /Darwin.*\d+\.\d+/.test(shown);
               return /Directory: C:\\Users\s*$/m.test(shown);
             },
+            warn: ({ env, lines }) =>
+              env === 'macos' && output(lines).trim() === 'Darwin'
+                ? 'C\'est le nom du système, sans sa version : une autre option de la même commande donne tout.'
+                : undefined,
           },
           {
-            instruction: 'Quels comptes peuvent ouvrir une session ? Tapez `grep bash /etc/passwd`. Un de ces comptes ne devrait pas en avoir le droit : lequel ?',
+            instruction: 'Quels comptes peuvent ouvrir une session ? Affichez leurs lignes dans `/etc/passwd`. L\'un d\'eux ne devrait pas en avoir le droit : lequel ?',
             instructionByEnv: {
-              macos: 'Quels programmes tournent, et pour qui ? Tapez `ps aux`.',
-              windows: 'Quels programmes tournent ? Tapez `Get-Process`.',
+              macos: 'Quels programmes tournent, et pour quel compte ? Affichez-les tous.',
+              windows: 'Quels programmes tournent ? Affichez-les.',
             },
-            hint: 'Tapez : grep bash /etc/passwd',
-            hintByEnv: { macos: 'Tapez : ps aux', windows: 'Tapez : Get-Process' },
+            hint: 'La théorie cherche les comptes sans session. Cherchez l\'autre fin de ligne : le nom du shell.',
+            hintByEnv: {
+              macos: 'La commande des processus, avec ses trois lettres pour tout voir.',
+              windows: 'L\'applet des processus, vue dans la théorie et dans le module Processus.',
+            },
             check: ({ env, lines }) => {
               const shown = output(lines);
-              if (env === 'linux') return /^deploy:x:1002:/m.test(shown);
+              if (env === 'linux') return /(^|:)deploy:x:1002:/m.test(shown);
               if (env === 'macos') return /\bPID\b/.test(shown) && /COMMAND/.test(shown);
-              return /ProcessName/.test(shown);
+              return /ProcessName|Image Name/.test(shown);
             },
           },
         ],
@@ -322,28 +326,28 @@ export const securiteOffensive: Module = {
         },
         {
           type: 'code',
-          content: '$ find /var/www -name "*.bak"\n/var/www/site/.env.bak\n$ grep -ri pass /var/www\n/var/www/site/.env.bak:DB_PASS=Soleil2026\n/var/www/site/config.php:$db_pass = \'Soleil2026\';',
+          content: '# Par le nom : tous les fichiers PHP d\'un autre site\n$ find /srv/exemple -name "*.php"\n/srv/exemple/reglages.php\n\n# Par le contenu : qui parle d\'un utilisateur ?\n$ grep -ri user /srv/exemple\n/srv/exemple/ancien.sql:CREATE USER boutique;\n/srv/exemple/reglages.php:$db_user = \'boutique\';',
           contentByEnv: {
-            windows: 'PS> Get-ChildItem -Recurse -Force -Filter *.bak site\nPS> Select-String -Path site\\.env.bak -Pattern pass\nsite\\.env.bak:2:DB_PASS=Soleil2026',
+            windows: '# Par le nom : tous les fichiers PHP d\'un autre site\nPS> Get-ChildItem -Recurse -Force -Filter *.php exemple\n\n# Par le contenu : une ligne d\'un fichier\nPS> Select-String -Path exemple\\reglages.php -Pattern user\nexemple\\reglages.php:3:$db_user = \'boutique\';',
           },
           label: 'Chercher par le nom, puis par le contenu',
         },
         {
           type: 'text',
           content:
-            '`-name "*.bak"` cherche les noms qui finissent par `.bak` ; les guillemets empêchent le shell de remplacer l\'étoile avant `find`. `grep -r` fouille tout un dossier, `-i` ignore les majuscules : `pass` trouve `DB_PASS`, `db_pass` et `Password`. Sur un vrai serveur, ajoutez `2>/dev/null` pour cacher les dossiers qui vous sont interdits.',
+            '`-name "*.php"` cherche les noms qui finissent par `.php` ; les guillemets empêchent le shell de remplacer l\'étoile avant `find`. `grep -r` fouille tout un dossier, `-i` ignore les majuscules : `user` trouve `USER` et `db_user`. Pour un mot de passe, le mot à chercher est `pass` : il couvre `password` et `passwd`. Sur un vrai serveur, ajoutez `2>/dev/null` pour cacher les dossiers qui vous sont interdits.',
           contentByEnv: {
             windows:
-              '`-Recurse` descend dans les sous-dossiers, `-Force` montre aussi les fichiers cachés. `Select-String` ignore les majuscules par défaut : `pass` trouve `DB_PASS`, `db_pass` et `Password`. Il donne le fichier, le numéro de ligne, puis la ligne.',
+              '`-Recurse` descend dans les sous-dossiers, `-Force` montre aussi les fichiers cachés. `Select-String` ignore les majuscules par défaut : `user` trouve `USER` et `db_user`. Il donne le fichier, le numéro de ligne, puis la ligne. Pour un mot de passe, le mot à chercher est `pass` : il couvre `password` et `passwd`.',
           },
         },
         {
           type: 'warning',
           content:
-            '**Pourquoi c\'est grave.** `/var/www/site` est le dossier que le serveur web publie. Le fichier `.env.bak` y est donc téléchargeable par n\'importe qui, depuis Internet, à l\'adresse du site suivie de `/.env.bak`. Et `config.php` est lisible par tous les comptes du serveur (`-rw-r--r--`) : un compte piraté suffit pour lire le mot de passe de la base de données.',
+            '**Pourquoi c\'est grave.** `/var/www/site` est le dossier que le serveur web publie. Une copie oubliée là est donc téléchargeable par n\'importe qui, depuis Internet : il suffit de deviner son nom. Et une configuration en `-rw-r--r--` est lisible par tous les comptes du serveur : un compte piraté suffit pour lire le mot de passe de la base de données.',
           contentByEnv: {
             windows:
-              '**Pourquoi c\'est grave.** Le dossier `site` est celui que le serveur web publie. Le fichier `.env.bak` y est donc téléchargeable par n\'importe qui, depuis Internet, à l\'adresse du site suivie de `/.env.bak`. Et le mot de passe de la base de données s\'y lit en clair.',
+              '**Pourquoi c\'est grave.** Le dossier `site` est celui que le serveur web publie. Une copie oubliée là est donc téléchargeable par n\'importe qui, depuis Internet : il suffit de deviner son nom. Et les mots de passe qu\'elle contient se lisent en clair.',
           },
         },
         {
@@ -357,66 +361,67 @@ export const securiteOffensive: Module = {
         },
         {
           type: 'code',
-          content: '$ sudo rm /var/www/site/.env.bak\n$ sudo chmod 640 /var/www/site/config.php\n$ ls -l /var/www/site/config.php\n-rw-r----- 1 www-data www-data 74 Mar 30 10:00 /var/www/site/config.php',
+          content: '# Supprimer un fichier qui appartient au serveur web\nsudo rm /srv/exemple/ancien.sql\n\n# 640 : le propriétaire écrit, son groupe lit, les autres rien\nsudo chmod 640 /srv/exemple/reglages.php\n-rw-r----- 1 www-data www-data 74 Mar 30 10:00 /srv/exemple/reglages.php',
           contentByEnv: {
-            macos: '$ sudo rm /var/www/site/.env.bak\n$ sudo chmod 640 /var/www/site/config.php',
-            windows: 'PS> Remove-Item site\\.env.bak',
+            macos: '# Supprimer un fichier qui appartient au serveur web\nsudo rm /srv/exemple/ancien.sql\n\n# 640 : le propriétaire écrit, son groupe lit, les autres rien\nsudo chmod 640 /srv/exemple/reglages.php',
+            windows: '# Supprimer un fichier du site\nRemove-Item exemple\\ancien.sql\n\n# Lister un dossier, fichiers cachés compris\nGet-ChildItem -Force exemple',
           },
-          label: 'Refermer',
+          label: 'Refermer, sur un autre site',
         },
       ],
       exercise: {
-        instruction: 'Le site web du client est à auditer. Trouvez la copie de sauvegarde oubliée, trouvez les mots de passe en clair, supprimez la copie, puis fermez `config.php` aux autres comptes.',
-        instructionByEnv: {
-          windows: 'Le site web du client est à auditer. Trouvez la copie de sauvegarde oubliée, lisez le mot de passe qu\'elle contient, supprimez-la, puis vérifiez ce qui reste dans le site.',
-        },
-        hint: 'Tapez "find /var/www -name "*.bak"", puis "grep -ri pass /var/www", puis "sudo rm /var/www/site/.env.bak", puis "sudo chmod 640 /var/www/site/config.php"',
-        hintByEnv: {
-          windows: 'Tapez "Get-ChildItem -Recurse -Force -Filter *.bak site", puis "Select-String -Path site\\.env.bak -Pattern pass", puis "Remove-Item site\\.env.bak", puis "Get-ChildItem -Force site"',
-        },
+        instruction: 'Le site web du client, `/var/www`, est à auditer. Trouvez la copie de sauvegarde oubliée et les mots de passe en clair, puis refermez les deux portes.',
+        instructionByEnv: { windows: 'Le site web du client, dans le dossier `site`, est à auditer. Trouvez la copie de sauvegarde oubliée, lisez le mot de passe qu\'elle contient, puis supprimez-la.' },
+        hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande avec un autre exemple : à vous de l\'adapter.',
         steps: [
           {
-            instruction: 'Cherchez les copies de sauvegarde dans le site : `find /var/www -name "*.bak"`.',
-            instructionByEnv: { windows: 'Cherchez les copies de sauvegarde dans le site : `Get-ChildItem -Recurse -Force -Filter *.bak site`.' },
-            hint: 'Tapez : find /var/www -name "*.bak"',
-            hintByEnv: { windows: 'Tapez : Get-ChildItem -Recurse -Force -Filter *.bak site' },
+            instruction: 'Trouvez dans `/var/www` la copie de sauvegarde : son nom finit par `.bak`.',
+            instructionByEnv: { windows: 'Trouvez dans `site` la copie de sauvegarde : son nom finit par `.bak`, et le fichier est peut-être caché.' },
+            hint: 'La recherche par le nom : l\'étoile remplace le début du nom.',
             // Observation step: any listing that shows the backup. Also done once the backup is gone.
             check: ({ env, lines, state }) => backupGone(state, env) || /\.env\.bak/.test(output(lines)),
             warn: ({ env, state }) => siteBroken(state, env),
           },
           {
-            instruction: 'Cherchez les mots de passe en clair : `grep -ri pass /var/www`. Deux fichiers parlent.',
-            instructionByEnv: { windows: 'Lisez ce que la copie contient : `Select-String -Path site\\.env.bak -Pattern pass`.' },
-            hint: 'Tapez : grep -ri pass /var/www',
-            hintByEnv: { windows: 'Tapez : Select-String -Path site\\.env.bak -Pattern pass' },
+            instruction: 'Fouillez tout `/var/www` à la recherche de mots de passe en clair. Deux fichiers parlent.',
+            instructionByEnv: { windows: 'Affichez la ligne de cette copie qui contient un mot de passe.' },
+            hint: 'La recherche par le contenu, dans tout le dossier et sans tenir compte des majuscules. La théorie donne le mot à chercher.',
+            hintByEnv: { windows: 'La recherche par le contenu : le chemin du fichier, puis le mot à chercher, que donne la théorie.' },
             // Windows reads the backup only: once it is gone, config.php still holds the password elsewhere.
-            check: ({ env, lines, state }) => /Soleil2026/.test(output(lines)) || (env === 'windows' && backupGone(state, env)),
-            warn: ({ env, state, command }) =>
+            check: ({ env, lines, state }) => {
+              const shown = output(lines);
+              if (backupGone(state, env)) return env === 'windows' || /Soleil2026/.test(shown);
+              return /DB_PASS=Soleil2026/.test(shown) && (env === 'windows' || /\$db_pass = 'Soleil2026'/.test(shown));
+            },
+            warn: ({ env, lines, state, command }) =>
               siteBroken(state, env) ??
-              (env !== 'windows' && /\bgrep\b/.test(command) && !/-\w*i/.test(command) ? 'Sans `-i`, `grep` respecte les majuscules et rate `DB_PASS` : ajoutez `-i`.' : undefined),
+              (env === 'windows' && /Soleil2026/.test(output(lines)) ? 'C\'est bien un mot de passe, mais celui de la configuration du site. Cherchez dans la copie trouvée à l\'étape 1.' : undefined) ??
+              (env !== 'windows' && /\bgrep\b/.test(command) && !/-\w*i/.test(command) ? 'Sans `-i`, `grep` respecte les majuscules et rate `DB_PASS` : ajoutez `-i`.' : undefined) ??
+              (env !== 'windows' && /Soleil2026/.test(output(lines)) ? 'Vous tenez un fichier sur deux. Une seule commande peut fouiller tout `/var/www`, sans tenir compte des majuscules.' : undefined),
           },
           {
-            instruction: 'Supprimez la copie, qui n\'a rien à faire dans le dossier publié : `sudo rm /var/www/site/.env.bak`. Le dossier appartient au serveur web, d\'où `sudo`.',
-            instructionByEnv: { windows: 'Supprimez la copie, qui n\'a rien à faire dans le dossier publié : `Remove-Item site\\.env.bak`.' },
-            hint: 'Tapez : sudo rm /var/www/site/.env.bak',
-            hintByEnv: { windows: 'Tapez : Remove-Item site\\.env.bak' },
+            instruction: 'Supprimez la copie : elle n\'a rien à faire dans le dossier publié. Attention, ce dossier appartient au serveur web, pas à vous.',
+            instructionByEnv: { windows: 'Supprimez la copie : elle n\'a rien à faire dans le dossier publié.' },
+            hint: 'La commande qui supprime, avec les droits d\'administrateur devant, et le chemin complet trouvé à l\'étape 1.',
+            hintByEnv: { windows: 'L\'applet qui supprime, puis le chemin trouvé à l\'étape 1.' },
             check: ({ env, state }) => backupGone(state, env) && !siteBroken(state, env),
             warn: (ctx) => {
               const broken = siteBroken(ctx.state, ctx.env);
               if (broken) return broken;
               if (/\brm\b/.test(ctx.command) && refused(ctx)) return 'Refusé : le dossier appartient au serveur web. Relancez la commande avec `sudo` devant.';
               if (printedError(ctx.lines)) return `La suppression a échoué : vérifiez le chemin, \`${ctx.env === 'windows' ? 'site\\.env.bak' : '/var/www/site/.env.bak'}\`.`;
+              if (!siteFile(ctx.state, ctx.env, '.env.bak') && !backupGone(ctx.state, ctx.env)) return 'La copie est toujours dans le dossier du site, sous un autre nom : n\'importe qui peut encore la télécharger. Supprimez-la.';
               return undefined;
             },
           },
           {
-            instruction: '`config.php` est lisible par tous (`-rw-r--r--`). Fermez-le aux autres comptes : `sudo chmod 640 /var/www/site/config.php`.',
-            instructionByEnv: { windows: 'Vérifiez ce qui reste dans le site avec `Get-ChildItem -Force site` : la copie ne doit plus y être.' },
-            hint: 'Tapez : sudo chmod 640 /var/www/site/config.php',
-            hintByEnv: { windows: 'Tapez : Get-ChildItem -Force site' },
+            instruction: '`config.php`, dans `/var/www/site`, est lisible par tous (`-rw-r--r--`). Fermez-le aux autres comptes, sans empêcher le serveur web de le lire.',
+            instructionByEnv: { windows: 'Vérifiez ce qui reste dans `site`, fichiers cachés compris : la copie ne doit plus y être.' },
+            hint: 'La commande des droits, avec les droits d\'administrateur. La théorie donne les trois chiffres : le groupe lit, les autres rien.',
+            hintByEnv: { windows: 'La commande qui liste un dossier, avec l\'option qui montre les fichiers cachés.' },
             check: ({ env, lines, state }) => {
               if (!backupGone(state, env) || siteBroken(state, env)) return false;
-              if (env === 'windows') return /config\.php/.test(output(lines)) && !printedError(lines);
+              if (env === 'windows') return /config\.php/.test(output(lines)) && /index\.html/.test(output(lines));
               return configLocked(state, env);
             },
             warn: (ctx) => {
@@ -428,7 +433,7 @@ export const securiteOffensive: Module = {
               if (printedError(ctx.lines)) return 'La commande a échoué : vérifiez le mode (`640`) et le chemin `/var/www/site/config.php`.';
               const mode = siteFile(ctx.state, ctx.env, 'config.php')?.permissions ?? '';
               if (mode[1] !== 'r') return 'Le serveur web ne peut plus lire sa propre configuration : le site tomberait. Le mode `640` le laisse lire et ferme le fichier aux autres.';
-              return 'Les autres comptes peuvent encore lire le fichier : le mode `640` ne laisse lire que le serveur web et son groupe.';
+              return 'Les autres comptes ont encore un droit sur le fichier : le dernier chiffre du mode doit être `0`.';
             },
           },
         ],
