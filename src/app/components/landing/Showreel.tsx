@@ -120,7 +120,7 @@ function SystemsScene() {
               <div className="p-3 sm:p-4 font-mono text-[11px] sm:text-xs leading-[1.6] text-left text-[var(--github-text-primary)]">
                 <div>{s.prompt}<Typed text={s.demo.command} at={start + 350} /></div>
                 {s.demo.output.map((line, i) => (
-                  <div key={i} className="sr-in whitespace-pre text-[var(--github-text-secondary)]" style={v({ d: outAt })}><TerminalLineText text={line.text} parts={line.parts} environment={s.id} /></div>
+                  <div key={i} className="sr-in whitespace-pre-wrap text-[var(--github-text-secondary)]" style={v({ d: outAt })}><TerminalLineText text={line.text} parts={line.parts} environment={s.id} /></div>
                 ))}
                 <div className="sr-in whitespace-nowrap" style={v({ d: outAt + 150 })}>
                   {s.prompt}<span className="sr-cursor" />

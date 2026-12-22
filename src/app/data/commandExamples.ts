@@ -4,7 +4,7 @@ import type { CommandExample, EnvironmentId } from '../types/curriculum';
  * Explained examples for /app/reference, keyed by command id (commandCatalogue).
  *
  * Every example is something a learner can type as is. Paths use the practice
- * terminal's files (~/documents/notes.txt, ~/documents/rapport.md,
+ * terminal's files (~/Documents/notes.txt, ~/Documents/rapport.md,
  * ~/projets/README.md, ~/projets/script.sh), so an example tried in a lesson
  * terminal works instead of failing on a made-up file name.
  * `src/test/commandReference.test.ts` replays each one through the engine.
@@ -62,13 +62,13 @@ export const COMMAND_EXAMPLES: Record<string, CommandExample[]> = {
     { command: 'query user', explanation: 'La liste des sessions Windows. Le signe > marque la tienne.', environments: WIN },
   ],
   xxd: [
-    { command: 'xxd -l 32 documents/notes.txt', explanation: 'Les 32 premiers octets : leur position, leur valeur en hexadécimal, puis le texte. Un point remplace ce qui ne s’affiche pas.', environments: UNIX },
+    { command: 'xxd -l 32 Documents/notes.txt', explanation: 'Les 32 premiers octets : leur position, leur valeur en hexadécimal, puis le texte. Un point remplace ce qui ne s’affiche pas.', environments: UNIX },
     { command: 'echo 73616c7574 | xxd -r -p', explanation: '-r -p fait le chemin inverse : des chiffres hexadécimaux vers le texte.', environments: UNIX },
-    { command: 'Format-Hex documents\\notes.txt', explanation: 'L’équivalent PowerShell : la position, les octets, puis le texte.', environments: WIN },
+    { command: 'Format-Hex Documents\\notes.txt', explanation: 'L’équivalent PowerShell : la position, les octets, puis le texte.', environments: WIN },
   ],
   strings: [
-    { command: 'strings documents/notes.txt', explanation: 'Affiche les suites d’au moins 4 caractères lisibles. Sur un programme, on y trouve des adresses, des messages, parfois un mot de passe oublié.', environments: UNIX },
-    { command: 'strings -n 12 documents/notes.txt', explanation: '-n 12 ne garde que les suites d’au moins 12 caractères : moins de bruit.', environments: UNIX },
+    { command: 'strings Documents/notes.txt', explanation: 'Affiche les suites d’au moins 4 caractères lisibles. Sur un programme, on y trouve des adresses, des messages, parfois un mot de passe oublié.', environments: UNIX },
+    { command: 'strings -n 12 Documents/notes.txt', explanation: '-n 12 ne garde que les suites d’au moins 12 caractères : moins de bruit.', environments: UNIX },
   ],
   // ─── Navigation ───────────────────────────────────────────
   pwd: [
@@ -78,15 +78,15 @@ export const COMMAND_EXAMPLES: Record<string, CommandExample[]> = {
   ls: [
     { command: 'ls', explanation: 'Liste les fichiers et dossiers visibles du dossier courant.', environments: UNIX },
     { command: 'ls -la', explanation: '-l affiche le détail (droits, propriétaire, taille, date) et -a ajoute les fichiers cachés, ceux dont le nom commence par un point.', environments: UNIX },
-    { command: 'ls documents', explanation: 'Liste le contenu d\'un autre dossier sans t\'y déplacer.', environments: UNIX },
-    { command: 'ls documents/*.md', explanation: 'L\'étoile est un joker : avant même que ls démarre, le shell la remplace par les fichiers qui correspondent. Si rien ne correspond, le mot reste tel quel et ls répond qu\'il ne trouve pas « *.md ».', environments: UNIX },
+    { command: 'ls Documents', explanation: 'Liste le contenu d\'un autre dossier sans t\'y déplacer.', environments: UNIX },
+    { command: 'ls Documents/*.md', explanation: 'L\'étoile est un joker : avant même que ls démarre, le shell la remplace par les fichiers qui correspondent. Si rien ne correspond, le mot reste tel quel et ls répond qu\'il ne trouve pas « *.md ».', environments: UNIX },
     { command: 'Get-ChildItem', explanation: 'Liste le contenu du dossier courant dans un tableau : type (Mode), date de modification, taille en octets et nom. ls et dir sont des raccourcis de cette commande.', environments: WIN },
     { command: 'Get-ChildItem -Name', explanation: 'Seulement les noms, un par ligne, sans le tableau.', environments: WIN },
     { command: 'Get-ChildItem -Force', explanation: 'Ajoute les éléments cachés, comme le dossier .git. Sous Windows, un nom qui commence par un point ne cache rien : c\'est un attribut qui cache un fichier. ls -la, lui, ne fonctionne pas dans PowerShell.', environments: WIN },
-    { command: 'Get-ChildItem documents', explanation: 'Liste le contenu d\'un autre dossier sans t\'y déplacer.', environments: WIN },
+    { command: 'Get-ChildItem Documents', explanation: 'Liste le contenu d\'un autre dossier sans t\'y déplacer.', environments: WIN },
   ],
   cd: [
-    { command: 'cd documents', explanation: 'Entre dans le dossier documents, situé dans le dossier courant (chemin relatif).' },
+    { command: 'cd Documents', explanation: 'Entre dans le dossier Documents, situé dans le dossier courant (chemin relatif).' },
     { command: 'cd ..', explanation: 'Remonte d\'un niveau, vers le dossier parent.' },
     { command: 'cd ~', explanation: 'Revient à ton dossier personnel, où que tu sois.' },
     { command: 'cd /tmp', explanation: 'Un chemin qui commence par / est absolu : il part de la racine du système, quel que soit le dossier courant.', environments: UNIX },
@@ -115,58 +115,58 @@ export const COMMAND_EXAMPLES: Record<string, CommandExample[]> = {
     { command: 'New-Item todo.txt -ItemType File', explanation: 'Crée un fichier vide. PowerShell n\'a pas de touch, et New-Item refuse d\'écraser un fichier qui existe déjà.', environments: WIN },
   ],
   cp: [
-    { command: 'cp documents/notes.txt documents/notes-copie.txt', explanation: 'Copie un fichier sous un nouveau nom.', environments: UNIX },
-    { command: 'cp documents/notes.txt projets/', explanation: 'Quand la destination est un dossier existant, le fichier y est copié sous son nom d\'origine.', environments: UNIX },
-    { command: 'cp -r documents sauvegarde', explanation: '-r (récursif) copie un dossier avec tout son contenu. Sans -r, cp refuse de copier un dossier.', environments: UNIX },
-    { command: 'Copy-Item documents\\notes.txt documents\\notes-copie.txt', explanation: 'Copie un fichier sous un nouveau nom. cp et copy sont des raccourcis de Copy-Item.', environments: WIN },
-    { command: 'Copy-Item documents sauvegarde -Recurse', explanation: '-Recurse copie le dossier avec son contenu. Sans lui, PowerShell ne crée qu\'un dossier vide.', environments: WIN },
+    { command: 'cp Documents/notes.txt Documents/notes-copie.txt', explanation: 'Copie un fichier sous un nouveau nom.', environments: UNIX },
+    { command: 'cp Documents/notes.txt projets/', explanation: 'Quand la destination est un dossier existant, le fichier y est copié sous son nom d\'origine.', environments: UNIX },
+    { command: 'cp -r Documents sauvegarde', explanation: '-r (récursif) copie un dossier avec tout son contenu. Sans -r, cp refuse de copier un dossier.', environments: UNIX },
+    { command: 'Copy-Item Documents\\notes.txt Documents\\notes-copie.txt', explanation: 'Copie un fichier sous un nouveau nom. cp et copy sont des raccourcis de Copy-Item.', environments: WIN },
+    { command: 'Copy-Item Documents sauvegarde -Recurse', explanation: '-Recurse copie le dossier avec son contenu. Sans lui, PowerShell ne crée qu\'un dossier vide.', environments: WIN },
   ],
   mv: [
-    { command: 'mv documents/rapport.md documents/rapport-final.md', explanation: 'Renomme un fichier : mv sert à la fois à déplacer et à renommer.', environments: UNIX },
-    { command: 'mv documents/notes.txt projets/', explanation: 'Déplace le fichier dans le dossier projets, en gardant son nom.', environments: UNIX },
-    { command: 'Move-Item documents\\rapport.md documents\\rapport-final.md', explanation: 'Renomme un fichier. mv et move sont des raccourcis de Move-Item.', environments: WIN },
-    { command: 'Move-Item documents\\notes.txt projets\\', explanation: 'Déplace le fichier dans le dossier projets, en gardant son nom.', environments: WIN },
+    { command: 'mv Documents/rapport.md Documents/rapport-final.md', explanation: 'Renomme un fichier : mv sert à la fois à déplacer et à renommer.', environments: UNIX },
+    { command: 'mv Documents/notes.txt projets/', explanation: 'Déplace le fichier dans le dossier projets, en gardant son nom.', environments: UNIX },
+    { command: 'Move-Item Documents\\rapport.md Documents\\rapport-final.md', explanation: 'Renomme un fichier. mv et move sont des raccourcis de Move-Item.', environments: WIN },
+    { command: 'Move-Item Documents\\notes.txt projets\\', explanation: 'Déplace le fichier dans le dossier projets, en gardant son nom.', environments: WIN },
   ],
   rm: [
-    { command: 'rm documents/rapport.md', explanation: 'Supprime le fichier définitivement : le terminal n\'a pas de corbeille.', environments: UNIX },
-    { command: 'rm -r downloads', explanation: '-r supprime un dossier et tout ce qu\'il contient. Relis la commande avant d\'appuyer sur Entrée.', environments: UNIX },
-    { command: 'Remove-Item documents\\rapport.md', explanation: 'Supprime le fichier définitivement, sans passer par la corbeille.', environments: WIN },
-    { command: 'Remove-Item downloads -Recurse', explanation: '-Recurse supprime un dossier et tout ce qu\'il contient.', environments: WIN },
+    { command: 'rm Documents/rapport.md', explanation: 'Supprime le fichier définitivement : le terminal n\'a pas de corbeille.', environments: UNIX },
+    { command: 'rm -r Downloads', explanation: '-r supprime un dossier et tout ce qu\'il contient. Relis la commande avant d\'appuyer sur Entrée.', environments: UNIX },
+    { command: 'Remove-Item Documents\\rapport.md', explanation: 'Supprime le fichier définitivement, sans passer par la corbeille.', environments: WIN },
+    { command: 'Remove-Item Downloads -Recurse', explanation: '-Recurse supprime un dossier et tout ce qu\'il contient.', environments: WIN },
   ],
   rmdir: [
-    { command: 'rmdir downloads', explanation: 'Supprime un dossier vide. Avec un dossier qui contient quelque chose, rmdir refuse : c\'est une sécurité, là où rm -r supprimerait tout.', environments: UNIX },
-    { command: 'rmdir downloads', explanation: 'Dans PowerShell, rmdir est un alias de Remove-Item : un dossier vide est supprimé ; pour un dossier plein, PowerShell demande une confirmation.', environments: WIN },
+    { command: 'rmdir Downloads', explanation: 'Supprime un dossier vide. Avec un dossier qui contient quelque chose, rmdir refuse : c\'est une sécurité, là où rm -r supprimerait tout.', environments: UNIX },
+    { command: 'rmdir Downloads', explanation: 'Dans PowerShell, rmdir est un alias de Remove-Item : un dossier vide est supprimé ; pour un dossier plein, PowerShell demande une confirmation.', environments: WIN },
   ],
 
   // ─── Lecture de fichiers ──────────────────────────────────
   cat: [
-    { command: 'cat documents/notes.txt', explanation: 'Affiche tout le contenu du fichier d\'un coup. Idéal pour les fichiers courts.', environments: UNIX },
-    { command: 'cat -n documents/notes.txt', explanation: '-n numérote les lignes.', environments: UNIX },
-    { command: 'Get-Content documents\\notes.txt', explanation: 'Affiche le contenu du fichier. cat et type sont des raccourcis de Get-Content.', environments: WIN },
+    { command: 'cat Documents/notes.txt', explanation: 'Affiche tout le contenu du fichier d\'un coup. Idéal pour les fichiers courts.', environments: UNIX },
+    { command: 'cat -n Documents/notes.txt', explanation: '-n numérote les lignes.', environments: UNIX },
+    { command: 'Get-Content Documents\\notes.txt', explanation: 'Affiche le contenu du fichier. cat et type sont des raccourcis de Get-Content.', environments: WIN },
   ],
   less_more: [
-    { command: 'less documents/notes.txt', explanation: 'Affiche le fichier page par page : flèches ou Espace pour avancer, / pour chercher un mot, q pour quitter.', environments: UNIX },
-    { command: 'more documents\\notes.txt', explanation: 'Affiche le fichier page par page : Espace pour avancer, q pour quitter.', environments: WIN },
+    { command: 'less Documents/notes.txt', explanation: 'Affiche le fichier page par page : flèches ou Espace pour avancer, / pour chercher un mot, q pour quitter.', environments: UNIX },
+    { command: 'more Documents\\notes.txt', explanation: 'Affiche le fichier page par page : Espace pour avancer, q pour quitter.', environments: WIN },
   ],
   head_tail: [
-    { command: 'head -n 3 documents/notes.txt', explanation: 'Affiche les 3 premières lignes. Sans -n, head en montre 10.', environments: UNIX },
-    { command: 'tail -n 2 documents/notes.txt', explanation: 'Affiche les 2 dernières lignes. Avec -f, tail continue d\'afficher les lignes ajoutées au fichier, pratique pour suivre un journal (Ctrl+C pour arrêter).', environments: UNIX },
-    { command: 'Get-Content documents\\notes.txt -TotalCount 3', explanation: 'Affiche les 3 premières lignes.', environments: WIN },
-    { command: 'Get-Content documents\\notes.txt -Tail 2', explanation: 'Affiche les 2 dernières lignes. Ajoute -Wait pour suivre le fichier en direct.', environments: WIN },
+    { command: 'head -n 3 Documents/notes.txt', explanation: 'Affiche les 3 premières lignes. Sans -n, head en montre 10.', environments: UNIX },
+    { command: 'tail -n 2 Documents/notes.txt', explanation: 'Affiche les 2 dernières lignes. Avec -f, tail continue d\'afficher les lignes ajoutées au fichier, pratique pour suivre un journal (Ctrl+C pour arrêter).', environments: UNIX },
+    { command: 'Get-Content Documents\\notes.txt -TotalCount 3', explanation: 'Affiche les 3 premières lignes.', environments: WIN },
+    { command: 'Get-Content Documents\\notes.txt -Tail 2', explanation: 'Affiche les 2 dernières lignes. Ajoute -Wait pour suivre le fichier en direct.', environments: WIN },
   ],
 
   // ─── Recherche & Inspection ───────────────────────────────
   grep: [
-    { command: 'grep Apprendre documents/notes.txt', explanation: 'Affiche les lignes qui contiennent le mot. grep distingue majuscules et minuscules : apprendre ne trouverait rien.', environments: UNIX },
-    { command: 'grep -i fin documents/notes.txt', explanation: '-i ignore la casse : la ligne « Fin du fichier » est trouvée.', environments: UNIX },
-    { command: 'grep -rn bash documents', explanation: '-r cherche dans tous les fichiers du dossier et -n ajoute le numéro de chaque ligne trouvée.', environments: UNIX },
-    { command: 'Select-String -Pattern Apprendre -Path documents\\notes.txt', explanation: 'L\'équivalent PowerShell de grep. Attention : Select-String ignore la casse par défaut (-CaseSensitive pour la respecter).', environments: WIN },
+    { command: 'grep Apprendre Documents/notes.txt', explanation: 'Affiche les lignes qui contiennent le mot. grep distingue majuscules et minuscules : apprendre ne trouverait rien.', environments: UNIX },
+    { command: 'grep -i fin Documents/notes.txt', explanation: '-i ignore la casse : la ligne « Fin du fichier » est trouvée.', environments: UNIX },
+    { command: 'grep -rn bash Documents', explanation: '-r cherche dans tous les fichiers du dossier et -n ajoute le numéro de chaque ligne trouvée.', environments: UNIX },
+    { command: 'Select-String -Pattern Apprendre -Path Documents\\notes.txt', explanation: 'L\'équivalent PowerShell de grep. Attention : Select-String ignore la casse par défaut (-CaseSensitive pour la respecter).', environments: WIN },
   ],
   find: [
     { command: 'find . -name "*.txt"', explanation: 'Cherche, depuis le dossier courant (.) et dans tous ses sous-dossiers, les fichiers dont le nom finit par .txt. Les guillemets empêchent le shell de remplacer * trop tôt.', environments: UNIX },
     { command: 'find . -type d', explanation: 'Liste uniquement les dossiers.', environments: UNIX },
     { command: 'find . -maxdepth 1 -type f', explanation: '-maxdepth 1 reste dans le dossier courant, sans descendre dans les sous-dossiers : ici, les fichiers (cachés compris) du dossier personnel.', environments: UNIX },
-    { command: 'find . -empty', explanation: 'Les fichiers et dossiers vides : ici, le dossier downloads.', environments: UNIX },
+    { command: 'find . -empty', explanation: 'Les fichiers et dossiers vides : ici, le dossier Downloads.', environments: UNIX },
     { command: 'find . -name "*.md" -exec wc -l {} +', explanation: '-exec lance une commande sur ce que find trouve : {} est remplacé par les chemins, et + les donne tous en une fois. Avec \\; à la place de +, la commande tourne une fois par fichier.', environments: UNIX },
     { command: 'Get-ChildItem -Recurse -Filter *.txt', explanation: 'L\'équivalent PowerShell : cherche les fichiers .txt dans le dossier courant et tous ses sous-dossiers.', environments: WIN },
   ],
@@ -177,45 +177,45 @@ export const COMMAND_EXAMPLES: Record<string, CommandExample[]> = {
     { command: 'Get-ChildItem -Recurse -Filter *.md | ForEach-Object { Get-Content $_ }', explanation: 'PowerShell n\'a pas besoin de xargs : le pipe transmet des objets, et ForEach-Object lance une commande pour chacun ($_).', environments: WIN },
   ],
   diff: [
-    { command: 'cp documents/notes.txt copie.txt; echo "4. Relire" >> copie.txt; diff documents/notes.txt copie.txt', explanation: 'On copie le fichier, on ajoute une ligne à la copie, puis on compare. 6a7 se lit « après la ligne 6 du premier, ajouter la ligne 7 du second » ; > montre la ligne en plus.', environments: UNIX },
+    { command: 'cp Documents/notes.txt copie.txt; echo "4. Relire" >> copie.txt; diff Documents/notes.txt copie.txt', explanation: 'On copie le fichier, on ajoute une ligne à la copie, puis on compare. 6a7 se lit « après la ligne 6 du premier, ajouter la ligne 7 du second » ; > montre la ligne en plus.', environments: UNIX },
     { command: 'diff -q .bashrc .zshrc', explanation: '-q dit seulement si les fichiers diffèrent, sans détailler. Pratique dans un script, avec le code de sortie : 0 identiques, 1 différents.', environments: UNIX },
-    { command: 'Copy-Item documents\\notes.txt copie.txt; Add-Content copie.txt "4. Relire"; Compare-Object (Get-Content documents\\notes.txt) (Get-Content copie.txt)', explanation: 'PowerShell compare deux listes de lignes : => marque une ligne présente seulement dans la seconde (DifferenceObject), <= une ligne seulement dans la première. Sans Get-Content, Compare-Object comparerait les noms des fichiers.', environments: WIN },
-    { command: "Get-Content documents\\notes.txt | Where-Object { $_ -match 'commandes' }", explanation: 'Where-Object garde les lignes qui remplissent la condition : $_ est la ligne en cours, -match teste une expression régulière (comme grep).', environments: WIN },
+    { command: 'Copy-Item Documents\\notes.txt copie.txt; Add-Content copie.txt "4. Relire"; Compare-Object (Get-Content Documents\\notes.txt) (Get-Content copie.txt)', explanation: 'PowerShell compare deux listes de lignes : => marque une ligne présente seulement dans la seconde (DifferenceObject), <= une ligne seulement dans la première. Sans Get-Content, Compare-Object comparerait les noms des fichiers.', environments: WIN },
+    { command: "Get-Content Documents\\notes.txt | Where-Object { $_ -match 'commandes' }", explanation: 'Where-Object garde les lignes qui remplissent la condition : $_ est la ligne en cours, -match teste une expression régulière (comme grep).', environments: WIN },
   ],
   base64: [
     { command: 'echo bonjour | base64', explanation: 'Encode le texte reçu par le pipe. Le résultat se décode aussi facilement : ce n’est pas une protection.', environments: UNIX },
     { command: 'echo Ym9uam91cgo= | base64 -d', explanation: '-d décode : on retrouve le texte d’origine. Un mot de passe « caché » en base64 se lit en une commande.', environments: UNIX },
   ],
   sha256sum: [
-    { command: 'sha256sum documents/notes.txt', explanation: 'Affiche l’empreinte du fichier puis son nom. Un seul caractère modifié donne une empreinte complètement différente.', environments: LINUX },
+    { command: 'sha256sum Documents/notes.txt', explanation: 'Affiche l’empreinte du fichier puis son nom. Un seul caractère modifié donne une empreinte complètement différente.', environments: LINUX },
     { command: 'echo bonjour | sha256sum', explanation: 'Calcule l’empreinte de ce que reçoit le pipe ; le tiret à la fin désigne l’entrée standard.', environments: LINUX },
   ],
   wc: [
-    { command: 'wc documents/notes.txt', explanation: 'Compte les lignes, les mots et les octets du fichier, dans cet ordre.', environments: UNIX },
-    { command: 'wc -l documents/notes.txt', explanation: '-l ne compte que les lignes.', environments: UNIX },
+    { command: 'wc Documents/notes.txt', explanation: 'Compte les lignes, les mots et les octets du fichier, dans cet ordre.', environments: UNIX },
+    { command: 'wc -l Documents/notes.txt', explanation: '-l ne compte que les lignes.', environments: UNIX },
     { command: 'ls | wc -l', explanation: 'Avec un pipe, wc compte ce qu\'une autre commande produit : ici, le nombre d\'éléments du dossier.', environments: UNIX },
-    { command: '(Get-Content documents\\notes.txt).Count', explanation: 'Nombre de lignes du fichier : Get-Content renvoie une liste de lignes, .Count les compte.', environments: WIN },
+    { command: '(Get-Content Documents\\notes.txt).Count', explanation: 'Nombre de lignes du fichier : Get-Content renvoie une liste de lignes, .Count les compte.', environments: WIN },
   ],
   sort: [
-    { command: 'sort documents/notes.txt', explanation: 'Affiche les lignes dans l\'ordre alphabétique, sans modifier le fichier. Sur un système en français ou en anglais, majuscules et minuscules sont rangées ensemble, et la ponctuation ne compte qu\'à égalité.', environments: UNIX },
-    { command: 'sort -r documents/notes.txt', explanation: '-r inverse l\'ordre : de Z à A.', environments: UNIX },
+    { command: 'sort Documents/notes.txt', explanation: 'Affiche les lignes dans l\'ordre alphabétique, sans modifier le fichier. Sur un système en français ou en anglais, majuscules et minuscules sont rangées ensemble, et la ponctuation ne compte qu\'à égalité.', environments: UNIX },
+    { command: 'sort -r Documents/notes.txt', explanation: '-r inverse l\'ordre : de Z à A.', environments: UNIX },
     { command: 'sort -t= -k2 projets/.env', explanation: '-t= coupe chaque ligne sur le signe =, -k2 trie sur le deuxième morceau : ici, les valeurs des variables. Les commentaires, sans =, ont une clé vide et passent en premier.', environments: UNIX },
     { command: 'ps aux | sort -k3 -rn | head -3', explanation: 'Les processus qui utilisent le plus le processeur : -k3 trie sur la 3e colonne (%CPU), -n compare des nombres, -r met les plus grands en haut. La ligne de titre n\'est pas un nombre : elle compte comme 0 et se glisse parmi les processus.', environments: UNIX },
-    { command: 'Get-Content documents\\notes.txt | Sort-Object', explanation: 'L\'équivalent PowerShell : Get-Content lit les lignes, Sort-Object les trie. Il ignore la casse : deux lignes qui ne diffèrent que par une majuscule restent dans leur ordre de départ.', environments: WIN },
-    { command: 'Get-Content documents\\notes.txt | Sort-Object -Descending', explanation: '-Descending inverse l\'ordre, comme sort -r.', environments: WIN },
+    { command: 'Get-Content Documents\\notes.txt | Sort-Object', explanation: 'L\'équivalent PowerShell : Get-Content lit les lignes, Sort-Object les trie. Il ignore la casse : deux lignes qui ne diffèrent que par une majuscule restent dans leur ordre de départ.', environments: WIN },
+    { command: 'Get-Content Documents\\notes.txt | Sort-Object -Descending', explanation: '-Descending inverse l\'ordre, comme sort -r.', environments: WIN },
     { command: 'Get-Process | Sort-Object CPU -Descending | Select-Object -First 3', explanation: 'Sur un tableau, Sort-Object trie par une colonne : ici, les trois processus qui ont utilisé le plus de temps processeur.', environments: WIN },
   ],
   uniq: [
     { command: 'sort .bashrc .zshrc | uniq -d', explanation: 'Les lignes présentes dans les deux fichiers : sort les rend voisines, uniq -d ne garde que celles qui se répètent.', environments: UNIX },
     { command: 'sort .bashrc .zshrc | uniq -c', explanation: '-c écrit devant chaque ligne combien de fois elle apparaît.', environments: UNIX },
     { command: 'sort .bashrc .zshrc | uniq -c | sort -rn', explanation: 'Le classique pour trouver ce qui revient le plus souvent : compter avec uniq -c, puis trier ces nombres du plus grand au plus petit.', environments: UNIX },
-    { command: 'Get-Content documents\\notes.txt | Sort-Object | Get-Unique', explanation: 'L\'équivalent PowerShell de sort | uniq. Get-Unique, comme uniq, ne retire que les doublons voisins.', environments: WIN },
-    { command: 'Get-Content documents\\notes.txt | Group-Object -NoElement', explanation: 'L\'équivalent de uniq -c : un tableau avec le nombre de fois que chaque ligne apparaît. Sans -NoElement, une colonne Group liste les lignes de chaque groupe.', environments: WIN },
+    { command: 'Get-Content Documents\\notes.txt | Sort-Object | Get-Unique', explanation: 'L\'équivalent PowerShell de sort | uniq. Get-Unique, comme uniq, ne retire que les doublons voisins.', environments: WIN },
+    { command: 'Get-Content Documents\\notes.txt | Group-Object -NoElement', explanation: 'L\'équivalent de uniq -c : un tableau avec le nombre de fois que chaque ligne apparaît. Sans -NoElement, une colonne Group liste les lignes de chaque groupe.', environments: WIN },
   ],
   cut: [
     { command: 'cut -d= -f1 projets/.env', explanation: '-d= coupe chaque ligne sur le signe =, -f1 garde le premier morceau : les noms des variables. Une ligne sans = (un commentaire) est affichée telle quelle.', environments: UNIX },
     { command: 'cut -d= -f1 projets/.env | sort', explanation: 'Les noms des variables, triés.', environments: UNIX },
-    { command: 'cut -c1-3 documents/notes.txt', explanation: 'Les trois premiers octets de chaque ligne. Une lettre accentuée en occupe deux : « Tâches » donne « Tâ ».', environments: UNIX },
+    { command: 'cut -c1-3 Documents/notes.txt', explanation: 'Les trois premiers octets de chaque ligne. Une lettre accentuée en occupe deux : « Tâches » donne « Tâ ».', environments: UNIX },
     { command: "Get-Content projets\\.env | ForEach-Object { $_.Split('=')[0] }", explanation: 'L\'équivalent PowerShell : pour chaque ligne ($_), Split coupe sur le = et [0] garde le premier morceau.', environments: WIN },
   ],
 
@@ -242,9 +242,9 @@ export const COMMAND_EXAMPLES: Record<string, CommandExample[]> = {
     { command: 'Get-PSDrive C', explanation: 'La place prise et la place libre sur le disque C, en gigaoctets.', environments: WIN },
   ],
   du: [
-    { command: 'du -sh documents', explanation: 'La taille totale du dossier, sur une seule ligne (-s) et facile à lire (-h).', environments: UNIX },
+    { command: 'du -sh Documents', explanation: 'La taille totale du dossier, sur une seule ligne (-s) et facile à lire (-h).', environments: UNIX },
     { command: 'du -sh * | sort -h', explanation: 'La taille de chaque élément du dossier courant, le plus lourd en dernier.', environments: UNIX },
-    { command: '(Get-ChildItem documents -Recurse | Measure-Object Length -Sum).Sum', explanation: 'Additionne la taille de tous les fichiers du dossier, en octets. Ajoutez / 1MB pour des mégaoctets.', environments: WIN },
+    { command: '(Get-ChildItem Documents -Recurse | Measure-Object Length -Sum).Sum', explanation: 'Additionne la taille de tous les fichiers du dossier, en octets. Ajoutez / 1MB pour des mégaoctets.', environments: WIN },
   ],
   getcomputerinfo: [
     { command: 'Get-ComputerInfo', explanation: 'Liste des centaines d\'informations sur Windows et la machine. Peut prendre quelques secondes.' },
@@ -269,12 +269,12 @@ export const COMMAND_EXAMPLES: Record<string, CommandExample[]> = {
     { command: 'Get-Alias', explanation: 'Liste les raccourcis : on y découvre que ls, cat ou cd sont des raccourcis de commandes PowerShell.', environments: WIN },
   ],
   open: [
-    { command: 'open documents/notes.txt', explanation: 'Ouvre le fichier avec l\'application par défaut, comme un double-clic dans le Finder.' },
+    { command: 'open Documents/notes.txt', explanation: 'Ouvre le fichier avec l\'application par défaut, comme un double-clic dans le Finder.' },
     { command: 'open .', explanation: 'Ouvre le dossier courant dans le Finder.' },
     { command: 'open https://terminallearning.dev', explanation: 'Ouvre l\'adresse dans le navigateur par défaut.' },
   ],
   pbcopy_pbpaste: [
-    { command: 'cat documents/notes.txt | pbcopy', explanation: 'Copie le contenu du fichier dans le presse-papiers, prêt à être collé ailleurs.' },
+    { command: 'cat Documents/notes.txt | pbcopy', explanation: 'Copie le contenu du fichier dans le presse-papiers, prêt à être collé ailleurs.' },
     { command: 'pbpaste > copie.txt', explanation: 'Colle le contenu du presse-papiers dans un nouveau fichier.' },
   ],
   brew: [
@@ -291,14 +291,14 @@ export const COMMAND_EXAMPLES: Record<string, CommandExample[]> = {
   // ─── Permissions & Utilisateurs ───────────────────────────
   chmod: [
     { command: 'chmod +x projets/script.sh', explanation: 'Rend le script exécutable. Sans ce droit, ./script.sh répond « Permission denied ».', environments: UNIX },
-    { command: 'chmod 644 documents/notes.txt', explanation: 'Notation octale : 6 (lecture + écriture) pour toi, 4 (lecture seule) pour le groupe et pour les autres.', environments: UNIX },
+    { command: 'chmod 644 Documents/notes.txt', explanation: 'Notation octale : 6 (lecture + écriture) pour toi, 4 (lecture seule) pour le groupe et pour les autres.', environments: UNIX },
     { command: 'chmod go-r projets/.env', explanation: 'Retire la lecture au groupe (g) et aux autres (o). Utile pour un fichier qui contient des mots de passe.', environments: UNIX },
-    { command: 'icacls documents\\notes.txt', explanation: 'Affiche les droits du fichier. Windows ne gère pas les droits avec rwx mais avec des listes d\'accès (ACL).', environments: WIN },
+    { command: 'icacls Documents\\notes.txt', explanation: 'Affiche les droits du fichier. Windows ne gère pas les droits avec rwx mais avec des listes d\'accès (ACL).', environments: WIN },
   ],
   chown: [
-    { command: 'sudo chown user:user documents/notes.txt', explanation: 'Change le propriétaire et le groupe du fichier (propriétaire:groupe). Il faut presque toujours sudo.', environments: UNIX },
+    { command: 'sudo chown user:user Documents/notes.txt', explanation: 'Change le propriétaire et le groupe du fichier (propriétaire:groupe). Il faut presque toujours sudo.', environments: UNIX },
     { command: 'sudo chown -R user:user projets', explanation: '-R applique le changement au dossier et à tout son contenu.', environments: UNIX },
-    { command: 'icacls documents\\notes.txt /setowner user', explanation: 'Change le propriétaire du fichier sous Windows (dans un terminal administrateur).', environments: WIN },
+    { command: 'icacls Documents\\notes.txt /setowner user', explanation: 'Change le propriétaire du fichier sous Windows (dans un terminal administrateur).', environments: WIN },
   ],
   whoami: [
     { command: 'whoami', explanation: 'Affiche le nom de l\'utilisateur connecté. Utile avant une commande sensible, ou après sudo.' },
@@ -318,8 +318,8 @@ export const COMMAND_EXAMPLES: Record<string, CommandExample[]> = {
     { command: 'umask 027', explanation: 'Les nouveaux fichiers ne seront plus lisibles par les autres utilisateurs. Valable jusqu\'à la fermeture du terminal.' },
   ],
   getacl: [
-    { command: 'Get-Acl documents\\notes.txt', explanation: 'Affiche le propriétaire et les droits d\'accès du fichier.' },
-    { command: 'Get-Acl documents\\notes.txt | Format-List', explanation: 'Format-List affiche chaque propriété sur sa propre ligne : plus lisible.' },
+    { command: 'Get-Acl Documents\\notes.txt', explanation: 'Affiche le propriétaire et les droits d\'accès du fichier.' },
+    { command: 'Get-Acl Documents\\notes.txt | Format-List', explanation: 'Format-List affiche chaque propriété sur sa propre ligne : plus lisible.' },
   ],
 
   // ─── Processus & Tâches ───────────────────────────────────
@@ -365,9 +365,9 @@ export const COMMAND_EXAMPLES: Record<string, CommandExample[]> = {
   ],
   pipes: [
     { command: 'ls | wc -l', explanation: 'Le | envoie la sortie de ls à wc, qui compte les lignes.', environments: UNIX },
-    { command: 'cat documents/notes.txt | grep Pratiquer', explanation: 'Filtre le contenu du fichier pour ne garder que la ligne qui contient « Pratiquer ».', environments: UNIX },
+    { command: 'cat Documents/notes.txt | grep Pratiquer', explanation: 'Filtre le contenu du fichier pour ne garder que la ligne qui contient « Pratiquer ».', environments: UNIX },
     { command: 'ps aux | grep bash', explanation: 'Cherche un programme précis dans la longue liste des processus.', environments: UNIX },
-    { command: 'Get-Content documents\\notes.txt | Select-String Pratiquer', explanation: 'Dans PowerShell, le pipe transporte des objets : ici, les lignes du fichier, filtrées par Select-String.', environments: WIN },
+    { command: 'Get-Content Documents\\notes.txt | Select-String Pratiquer', explanation: 'Dans PowerShell, le pipe transporte des objets : ici, les lignes du fichier, filtrées par Select-String.', environments: WIN },
   ],
   tee: [
     { command: 'ls | tee liste.txt', explanation: 'Affiche la sortie à l\'écran ET l\'écrit dans liste.txt, comme un raccord en T de plomberie.', environments: UNIX },
@@ -380,21 +380,21 @@ export const COMMAND_EXAMPLES: Record<string, CommandExample[]> = {
     { command: 'Get-ChildItem inexistant 2>$null', explanation: 'Dans PowerShell, $null joue le rôle de /dev/null.', environments: WIN },
   ],
   redirect_stderr_stdout: [
-    { command: 'ls documents inexistant > tout.txt 2>&1', explanation: 'Envoie la sortie normale ET les erreurs dans le même fichier. L\'ordre compte : > d\'abord, 2>&1 ensuite.', environments: UNIX },
+    { command: 'ls Documents inexistant > tout.txt 2>&1', explanation: 'Envoie la sortie normale ET les erreurs dans le même fichier. L\'ordre compte : > d\'abord, 2>&1 ensuite.', environments: UNIX },
     { command: 'ls inexistant 2>&1 | grep inexistant', explanation: 'Fait passer les erreurs dans le pipe, pour pouvoir les filtrer comme du texte normal.', environments: UNIX },
     { command: 'Get-ChildItem inexistant *> tout.txt', explanation: '*> redirige tous les flux de PowerShell (sortie, erreurs, avertissements) vers le fichier.', environments: WIN },
   ],
 
   // ─── Archives & Compression ───────────────────────────────
   tar: [
-    { command: 'tar -czf sauvegarde.tar.gz documents', explanation: 'Crée (c) une archive compressée (z) dans le fichier (f) sauvegarde.tar.gz, avec le dossier documents.' },
+    { command: 'tar -czf sauvegarde.tar.gz Documents', explanation: 'Crée (c) une archive compressée (z) dans le fichier (f) sauvegarde.tar.gz, avec le dossier Documents.' },
     { command: 'tar -tzf sauvegarde.tar.gz', explanation: 'Liste (t) le contenu de l\'archive sans l\'extraire.' },
     { command: 'tar -xzf sauvegarde.tar.gz', explanation: 'Extrait (x) l\'archive dans le dossier courant. Windows 10 et 11 incluent aussi tar.' },
   ],
   zip_unzip: [
-    { command: 'zip -r documents.zip documents', explanation: '-r inclut le dossier et tout son contenu dans l\'archive.', environments: UNIX },
+    { command: 'zip -r documents.zip Documents', explanation: '-r inclut le dossier et tout son contenu dans l\'archive.', environments: UNIX },
     { command: 'unzip documents.zip', explanation: 'Extrait l\'archive dans le dossier courant.', environments: UNIX },
-    { command: 'Compress-Archive -Path documents -DestinationPath documents.zip', explanation: 'Crée une archive .zip avec le dossier documents.', environments: WIN },
+    { command: 'Compress-Archive -Path Documents -DestinationPath documents.zip', explanation: 'Crée une archive .zip avec le dossier Documents.', environments: WIN },
     { command: 'Expand-Archive documents.zip -DestinationPath extrait', explanation: 'Extrait l\'archive dans le dossier extrait.', environments: WIN },
   ],
 
@@ -469,9 +469,9 @@ export const COMMAND_EXAMPLES: Record<string, CommandExample[]> = {
     { command: 'ssh-copy-id user@serveur.example.com', explanation: 'Dépose ta clé publique sur le serveur : tu t\'y connecteras ensuite sans mot de passe.', environments: UNIX },
   ],
   scp: [
-    { command: 'scp documents/notes.txt user@serveur.example.com:/home/user/', explanation: 'Copie un fichier vers une machine distante. Le : sépare le nom du serveur du chemin sur ce serveur.' },
-    { command: 'scp -r documents user@serveur.example.com:/home/user/', explanation: '-r copie un dossier entier.' },
-    { command: 'scp -P 2222 documents/notes.txt user@serveur.example.com:/home/user/', explanation: '-P (majuscule) choisit le port, alors que ssh utilise -p minuscule.' },
+    { command: 'scp Documents/notes.txt user@serveur.example.com:/home/user/', explanation: 'Copie un fichier vers une machine distante. Le : sépare le nom du serveur du chemin sur ce serveur.' },
+    { command: 'scp -r Documents user@serveur.example.com:/home/user/', explanation: '-r copie un dossier entier.' },
+    { command: 'scp -P 2222 Documents/notes.txt user@serveur.example.com:/home/user/', explanation: '-P (majuscule) choisit le port, alors que ssh utilise -p minuscule.' },
     { command: 'scp user@serveur.example.com:/home/user/rapport.pdf .', explanation: 'Dans l\'autre sens : récupère un fichier distant dans le dossier courant (.).' },
   ],
 

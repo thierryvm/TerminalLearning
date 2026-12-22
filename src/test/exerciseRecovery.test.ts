@@ -10,19 +10,19 @@ import { createInitialState, processCommand } from '../app/data/terminalEngine';
 const after = (key: string, env: EnvId, commands: string[]) => {
   const [moduleId, lessonId] = key.split('/');
   const exercise = getLessonById(moduleId, lessonId)!.exercise!;
-  const state = commands.reduce((s, c) => processCommand(s, c, env).newState, exercise.setup?.apply(createInitialState(), env) ?? createInitialState());
+  const state = commands.reduce((s, c) => processCommand(s, c, env).newState, exercise.setup?.apply(createInitialState(env), env) ?? createInitialState(env));
   return recoveryFor(exercise, 0, stepAnswer(key, env, 0)!, env, state);
 };
 
 describe('recoveryFor', () => {
   it.each<[string, EnvId, string[], ReturnType<typeof recoveryFor>]>([
     ['navigation/cd', 'linux', [], null],
-    ['navigation/cd', 'linux', ['cd downloads'], { cd: 'cd ~' }],
-    ['fichiers/cp', 'linux', ['cd documents'], { cd: 'cd ~' }],
-    ['fichiers/cp', 'windows', ['cd documents'], { cd: 'cd ~' }],
-    ['fichiers/mv', 'linux', ['mv documents/rapport.md rapport-final.md'], 'reset'],
+    ['navigation/cd', 'linux', ['cd Downloads'], { cd: 'cd ~' }],
+    ['fichiers/cp', 'linux', ['cd Documents'], { cd: 'cd ~' }],
+    ['fichiers/cp', 'windows', ['cd Documents'], { cd: 'cd ~' }],
+    ['fichiers/mv', 'linux', ['mv Documents/rapport.md rapport-final.md'], 'reset'],
     ['fichiers/mkdir', 'linux', ['touch test'], 'reset'],
-    ['fichiers/rm', 'linux', ['rm documents/*'], 'reset'],
+    ['fichiers/rm', 'linux', ['rm Documents/*'], 'reset'],
   ])('%s [%s] after %j', (key, env, commands, expected) => {
     expect(after(key, env, commands)).toEqual(expected);
   });
@@ -32,7 +32,7 @@ describe('recoveryFor', () => {
     for (const mod of curriculum) for (const lesson of mod.lessons) for (const env of ['linux', 'macos', 'windows'] as const) {
       const { exercise } = lesson;
       if (!exercise) continue;
-      let state = exercise.setup?.apply(createInitialState(), env) ?? createInitialState();
+      let state = exercise.setup?.apply(createInitialState(env), env) ?? createInitialState(env);
       let step = 0;
       while (step < exerciseSteps(exercise).length) {
         const answer = stepAnswer(`${mod.id}/${lesson.id}`, env, step);

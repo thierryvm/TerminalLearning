@@ -305,17 +305,17 @@ describe('lesson page', () => {
     await drawn('en', '/app/learn/permissions/chown');
     const label = APP_COPY.en.terminal.input;
     // Step 1 is an observation: it passes on the listing the terminal shows.
-    type('ls -l documents', label);
+    type('ls -l Documents', label);
     expect(screen.getByText('✓ Step 1/2 passed.')).toBeInTheDocument();
     expect(screen.getByText(/^Step 2\/2: /)).toBeInTheDocument();
-    type('sudo chown user documents/rapport.txt', label);
+    type('sudo chown user Documents/rapport.txt', label);
     expect(screen.getByText(/^✓ Exercise passed! /)).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/Étape|réussie|Exercice/);
   });
 
   it('warns in English when the learner takes a dead end', async () => {
     await drawn('en', '/app/learn/permissions/chown');
-    type('sudo rm documents/rapport.txt', APP_COPY.en.terminal.input);
+    type('sudo rm Documents/rapport.txt', APP_COPY.en.terminal.input);
     const warning = screen.getAllByText(/^⚠ /).map((n) => n.textContent as string);
     expect(warning.length).toBeGreaterThan(0);
     expect(warning.join(' ')).toContain(`"${APP_COPY.en.lesson.reset}"`);

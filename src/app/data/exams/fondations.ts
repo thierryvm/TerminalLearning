@@ -19,7 +19,8 @@
  * variables-environnement. lire-une-commande ne se voit pas dans un état final :
  * elle reste évaluée par les leçons et par l'élève qui cherche l'aide seul.
  */
-import type { DirectoryNode, FSNode, FileNode, TerminalState } from '../commands/types';
+import { childOf, onDiskOf } from '../commands/gitTree';
+import type { DirectoryNode, FSNode, FileNode, TerminalEnv, TerminalState } from '../commands/types';
 import type { Locale } from '@/app/i18n/locale';
 
 export const FOUNDATIONS_EXAM_ID = 'fondations';
@@ -189,7 +190,7 @@ function dirAt(root: DirectoryNode, path: readonly string[]): DirectoryNode | nu
   let node: FSNode = root;
   for (const part of path) {
     if (node.type !== 'directory') return null;
-    const next: FSNode | undefined = node.children[part];
+    const next = childOf(node, part);
     if (!next) return null;
     node = next;
   }
@@ -206,7 +207,7 @@ function withChild(root: DirectoryNode, path: readonly string[], name: string, c
 
 function fileAt(root: DirectoryNode, path: readonly string[]): FileNode | null {
   const dir = dirAt(root, path.slice(0, -1));
-  const node = dir?.children[path[path.length - 1]];
+  const node = dir ? childOf(dir, path[path.length - 1]) : undefined;
   return node?.type === 'file' ? node : null;
 }
 
@@ -262,7 +263,7 @@ export const FOUNDATIONS_TASKS: readonly ExamTask[] = [
     },
     check: (st, s) => {
       const moved = fileAt(st.root, site(s, 'vieux', s.draft));
-      return !!moved && norm(moved.content) === norm(s.draftContent) && !dirAt(st.root, site(s))?.children[s.draft];
+      return !!moved && norm(moved.content) === norm(s.draftContent) && !fileAt(st.root, site(s, s.draft));
     },
   },
   {
@@ -276,7 +277,7 @@ export const FOUNDATIONS_TASKS: readonly ExamTask[] = [
       const dir = dirAt(st.root, site(s));
       return (
         !!dir &&
-        !dir.children[s.tmp] &&
+        !childOf(dir, s.tmp) &&
         !!fileAt(st.root, site(s, 'journal.log')) &&
         !!fileAt(st.root, site(s, 'src', 'app.js')) &&
         !!dirAt(st.root, site(s, 'docs', s.decoys[0])) &&
@@ -328,7 +329,7 @@ export interface ExamGrade {
   met: string[];
 }
 
-export function gradeFoundations(state: TerminalState, s: FoundationsScenario): ExamGrade {
-  const met = FOUNDATIONS_TASKS.filter((t) => t.check(state, s)).map((t) => t.id);
+export function gradeFoundations(state: TerminalState, s: FoundationsScenario, env: TerminalEnv): ExamGrade {
+  const met = onDiskOf(env, () => FOUNDATIONS_TASKS.filter((t) => t.check(state, s)).map((t) => t.id));
   return { passed: met.length === FOUNDATIONS_TASKS.length, met };
 }

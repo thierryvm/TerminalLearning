@@ -10,13 +10,41 @@ import { ownerCanExecute } from './modeBits';
 /** Files of a tree: path relative to the repository (`docs/n.txt`) → content. */
 export type Tree = Record<string, string>;
 
+/** Set while an answer is checked on a disk that ignores case (see onDiskOf). */
+let foldsCase = false;
+
+/**
+ * Runs a check as the disk of `env` sees names: on macOS and Windows, a folder
+ * made as `Archives` is the `archives` the exercise asked for. Linux tells them apart.
+ */
+export function onDiskOf<T>(env: TerminalEnv, check: () => T): T {
+  const before = foldsCase;
+  foldsCase = env !== 'linux';
+  try {
+    return check();
+  } finally {
+    foldsCase = before;
+  }
+}
+
+/** The entry called `name` in `dir`, if any. */
+export function childOf(dir: DirectoryNode, name: string): FSNode | undefined {
+  // Own names only: a file called `constructor` does not exist by itself.
+  if (Object.prototype.hasOwnProperty.call(dir.children, name)) return dir.children[name];
+  if (!foldsCase) return undefined;
+  const found = Object.keys(dir.children).find((n) => n.toLowerCase() === name.toLowerCase());
+  return found === undefined ? undefined : dir.children[found];
+}
+
+/** Two paths that lead to the same place on that disk. */
+export const samePath = (a: string, b: string): boolean => (foldsCase ? a.toLowerCase() === b.toLowerCase() : a === b);
+
 export function nodeAt(root: DirectoryNode, path: string[]): FSNode | null {
   let current: FSNode = root;
   for (const seg of path) {
     if (current.type !== 'directory') return null;
-    // Own names only: a file called `constructor` does not exist by itself.
-    if (!Object.prototype.hasOwnProperty.call(current.children, seg)) return null;
-    const child: FSNode = current.children[seg];
+    const child = childOf(current, seg);
+    if (!child) return null;
     current = child;
   }
   return current;

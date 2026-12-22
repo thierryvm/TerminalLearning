@@ -127,7 +127,7 @@ describe('branches', () => {
       `[feature/panier ${short(t.ref('feature/panier'))}] feat(panier): add cart page`, ' 1 file changed, 1 insertion(+)', ' create mode 100644 panier.html',
     ]);
     expect(texts(t.run('git switch main'))).toEqual(["Switched to branch 'main'"]);
-    expect(texts(t.run('ls'))).toEqual(['README.md  index.html']);
+    expect(texts(t.run('ls'))).toEqual(['index.html  README.md']);
 
     // Fast-forward: main simply moves to the branch's commit.
     const after = t.ref('feature/panier');
@@ -136,7 +136,7 @@ describe('branches', () => {
       `Updating ${short(before)}..${short(after)}`, 'Fast-forward', ' panier.html | 1 +', ' 1 file changed, 1 insertion(+)', ' create mode 100644 panier.html',
     ]);
     expect(ff.status ?? 0).toBe(0);
-    expect(texts(t.run('ls'))).toEqual(['README.md  index.html  panier.html']);
+    expect(texts(t.run('ls'))).toEqual(['index.html  panier.html  README.md']);
     expect(texts(t.run('git merge feature/panier'))).toEqual(['Already up to date.']);
     expect(texts(t.run('git branch -d feature/panier'))).toEqual([`Deleted branch feature/panier (was ${short(after)}).`]);
     expect(texts(t.run('git switch -c feature/a'))).toEqual(["Switched to a new branch 'feature/a'"]);

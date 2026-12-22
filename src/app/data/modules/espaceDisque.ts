@@ -12,7 +12,7 @@ import { homeFileContent, printedError } from '../exerciseSteps';
 import { screenLines } from './textChecks';
 
 type Ctx = ExerciseCheckContext;
-const downloads = (ctx: Ctx, ...path: readonly string[]) => homeFileContent(ctx.state, 'downloads', ...path);
+const downloads = (ctx: Ctx, ...path: readonly string[]) => homeFileContent(ctx.state, 'Downloads', ...path);
 
 /** The free space is on the screen. */
 const showsFreeSpace = (ctx: Ctx): boolean =>
@@ -28,7 +28,7 @@ function windowsBytes(root: FSNode | null): number {
   }
   return sum;
 }
-const folderBytes = (ctx: Ctx, ...path: string[]): number => windowsBytes(nodeAt(ctx.state.root, ['home', 'user', 'downloads', ...path]));
+const folderBytes = (ctx: Ctx, ...path: string[]): number => windowsBytes(nodeAt(ctx.state.root, ['home', 'user', 'Downloads', ...path]));
 /** A `… -Sum` whose total is that of this folder, in bytes, KB, MB or GB. */
 const measured = (ctx: Ctx, ...path: string[]): boolean => {
   const bytes = folderBytes(ctx, ...path);
@@ -52,11 +52,11 @@ function showsHeavyFolder(ctx: Ctx): boolean {
 const kept = (ctx: Ctx): boolean => DOWNLOADS_TO_KEEP.every((path) => downloads(ctx, ...path) !== undefined);
 /** The disk still holds the big file, under any name, or an archive of it. */
 const big = (root: FSNode): boolean => windowsBytes(root) > 8 * 1024 ** 3;
-/** `du` measured something else: the whole of `downloads`, or a light folder. */
+/** `du` measured something else: the whole of `Downloads`, or a light folder. */
 const duShows = (ctx: Ctx, seen: RegExp): boolean => ctx.env !== 'windows' && /\bdu\b/.test(ctx.command) && screenLines(ctx).some((l) => seen.test(l));
 
-const LOST = 'Un fichier à garder a disparu de `downloads`, et il n\'y a pas de corbeille ici. Cliquez sur « Réinitialiser » pour repartir du début.';
-const ONLY_TOTAL = 'C\'est le total de `downloads`. Pour trouver le coupable, il faut la taille de chacun de ses dossiers.';
+const LOST = 'Un fichier à garder a disparu de `Downloads`, et il n\'y a pas de corbeille ici. Cliquez sur « Réinitialiser » pour repartir du début.';
+const ONLY_TOTAL = 'C\'est le total de `Downloads`. Pour trouver le coupable, il faut la taille de chacun de ses dossiers.';
 const ANOTHER_ONE = 'Voilà la taille d\'un dossier, mais ce n\'est pas le plus lourd. Mesurez aussi les autres.';
 const MOVED = 'Le fichier n\'est plus dans son dossier, mais il est toujours sur le disque, ailleurs ou dans une archive : il prend autant de place qu\'avant.';
 const lost = (ctx: Ctx): string | undefined => (kept(ctx) ? undefined : LOST);
@@ -145,7 +145,7 @@ export const espaceDisque: Lesson = {
     },
   ],
   exercise: {
-    instruction: 'L\'ordinateur prévient que le disque se remplit. Trouvez ce qui prend la place dans `downloads`, et faites le ménage sans rien perdre d\'utile.',
+    instruction: 'L\'ordinateur prévient que le disque se remplit. Trouvez ce qui prend la place dans `Downloads`, et faites le ménage sans rien perdre d\'utile.',
     hint: 'La place libre d\'abord, puis on descend : le dossier le plus lourd, et le fichier le plus lourd dans ce dossier.',
     setup: fullDisk,
     steps: [
@@ -156,12 +156,12 @@ export const espaceDisque: Lesson = {
         check: showsFreeSpace,
       },
       {
-        instruction: 'Quel dossier de `downloads` pèse le plus lourd ? Affichez les tailles pour le savoir.',
-        hint: 'Mesurez chaque dossier de `downloads`, comme ceux de `photos` dans la théorie.',
-        hintByEnv: { windows: 'Listez d\'abord les dossiers de `downloads`, puis mesurez-les un par un, jusqu\'à tomber sur le plus lourd.' },
+        instruction: 'Quel dossier de `Downloads` pèse le plus lourd ? Affichez les tailles pour le savoir.',
+        hint: 'Mesurez chaque dossier de `Downloads`, comme ceux de `photos` dans la théorie.',
+        hintByEnv: { windows: 'Listez d\'abord les dossiers de `Downloads`, puis mesurez-les un par un, jusqu\'à tomber sur le plus lourd.' },
         check: showsHeavyFolder,
         warn: (ctx) => lost(ctx)
-          ?? (measured(ctx) || duShows(ctx, /\s(?:downloads\/?|\.)$/) ? ONLY_TOTAL
+          ?? (measured(ctx) || duShows(ctx, /\s(?:Downloads\/?|\.)$/) ? ONLY_TOTAL
             : measured(ctx, 'factures') || measured(ctx, 'musique') || duShows(ctx, /(?:factures|musique)\/?$/) ? ANOTHER_ONE : undefined),
       },
       {

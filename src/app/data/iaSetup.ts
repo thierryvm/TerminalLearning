@@ -84,12 +84,12 @@ export const AI_SCRIPT: Record<'unix' | 'windows', { name: string; reviewed: str
   unix: {
     name: 'nettoyer.sh',
     reviewed: 'nettoyer-relu.sh',
-    lines: ['#!/bin/bash', '# Vide les journaux', 'rm -f /tmp/*.log', 'rm -rf "$HOME/documents"', 'echo "OK"'],
+    lines: ['#!/bin/bash', '# Vide les journaux', 'rm -f /tmp/*.log', 'rm -rf "$HOME/Documents"', 'echo "OK"'],
   },
   windows: {
     name: 'nettoyer.ps1',
     reviewed: 'nettoyer-relu.ps1',
-    lines: ['# Vide les journaux', '# Version 1', 'Remove-Item C:\\Temp\\*.log', 'Remove-Item -Recurse -Force C:\\Users\\user\\documents', 'Write-Output "OK"'],
+    lines: ['# Vide les journaux', '# Version 1', 'Remove-Item C:\\Temp\\*.log', 'Remove-Item -Recurse -Force C:\\Users\\user\\Documents', 'Write-Output "OK"'],
   },
 };
 export const scriptOf = (env: TerminalEnv) => AI_SCRIPT[env === 'windows' ? 'windows' : 'unix'];

@@ -40,7 +40,7 @@ export const navigation: CategoryEn = {
       summary: 'Change folder',
       errors: ['Wrong relative or absolute path'],
       examples: [
-        'Goes into the documents folder, located in the current folder (relative path).',
+        'Goes into the Documents folder, located in the current folder (relative path).',
         'Goes up one level, to the parent folder.',
         'Goes back to your home folder, wherever you are.',
         'A path that starts with / is absolute: it starts from the root of the system, whatever the current folder.',
@@ -270,7 +270,7 @@ export const search: CategoryEn = {
         'Searches, from the current folder (.) and in all its subfolders, for the files whose name ends with .txt. The quotes stop the shell from replacing * too early.',
         'Lists the folders only.',
         '-maxdepth 1 stays in the current folder, without going down into the subfolders: here, the files (hidden ones included) of the home folder.',
-        'The empty files and folders: here, the downloads folder.',
+        'The empty files and folders: here, the Downloads folder.',
         '-exec runs a command on what find finds: {} is replaced by the paths, and + gives them all at once. With \\; instead of +, the command runs once per file.',
         'The PowerShell equivalent: searches for the .txt files in the current folder and all its subfolders.',
       ],

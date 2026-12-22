@@ -400,7 +400,7 @@ export const archives: CategoryEn = {
       summary: 'Create or extract a tar archive',
       errors: ['Mixing up -c (create) and -x (extract)', 'Forgetting -z for gzip'],
       examples: [
-        'Creates (c) a compressed (z) archive in the file (f) sauvegarde.tar.gz, with the documents folder.',
+        'Creates (c) a compressed (z) archive in the file (f) sauvegarde.tar.gz, with the Documents folder.',
         'Lists (t) the contents of the archive without extracting it.',
         'Extracts (x) the archive into the current folder. Windows 10 and 11 include tar too.',
       ],
@@ -412,7 +412,7 @@ export const archives: CategoryEn = {
       examples: [
         '-r includes the folder and all its contents in the archive.',
         'Extracts the archive into the current folder.',
-        'Creates a .zip archive with the documents folder.',
+        'Creates a .zip archive with the Documents folder.',
         'Extracts the archive into the extrait folder.',
       ],
     },

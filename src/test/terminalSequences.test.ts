@@ -23,7 +23,7 @@ describe('home page terminal demo — replayed in the practice terminal', () => 
   });
 
   it.each<SelectedEnvironment>(['linux', 'macos', 'windows'])('%s: same answers, colours and folders', (env) => {
-    let state = createInitialState();
+    let state = createInitialState(env);
     for (const step of SEQUENCES[env]) {
       const result = processCommand(state, step.command, env);
       expect(result.lines, step.command).toEqual(step.output.map((line) => ({ ...line, type: 'output' })));
@@ -38,7 +38,7 @@ describe('home page terminal demo — replayed in the practice terminal', () => 
 describe('home page showreel — replayed in the practice terminal', () => {
   it.each<SelectedEnvironment>(['linux', 'macos', 'windows'])('systems scene, %s: same answer', (env) => {
     const { command, output } = SYSTEM_DEMOS[env];
-    expect(processCommand(createInitialState(), command, env).lines).toEqual(output.map((line) => ({ ...line, type: 'output' })));
+    expect(processCommand(createInitialState(env), command, env).lines).toEqual(output.map((line) => ({ ...line, type: 'output' })));
   });
 
   it('exercise scene: each command passes the matching step of the real lesson', () => {

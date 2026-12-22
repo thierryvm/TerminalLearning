@@ -14,7 +14,7 @@ const exerciseOf = (id: string): Exercise => {
   if (!found) throw new Error(id);
   return found;
 };
-const startOf = (id: string, env: EnvId): TerminalState => exerciseOf(id).setup?.apply(createInitialState(), env) ?? createInitialState();
+const startOf = (id: string, env: EnvId): TerminalState => exerciseOf(id).setup?.apply(createInitialState(env), env) ?? createInitialState(env);
 
 function show(id: string, env: EnvId, command: string) {
   const { lines, status } = processCommand(startOf(id, env), command, env);

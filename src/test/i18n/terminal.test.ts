@@ -26,7 +26,7 @@ const ENVS: EnvId[] = ['linux', 'macos', 'windows'];
 const DATA = join(process.cwd(), 'src/app/data');
 
 /** Names of the practice file system and of the example project: what the learner types, in every language. */
-const NAMES = ['projets', 'rapport', 'documents', 'ma-feature', 'nouvelle-feature', 'mon-projet', 'erreurs', 'parcours', 'liste'];
+const NAMES = ['projets', 'rapport', 'Documents', 'ma-feature', 'nouvelle-feature', 'mon-projet', 'erreurs', 'parcours', 'liste'];
 
 /** French words that carry no accent and are not in the toolkit's list. */
 const PLAIN_FRENCH =
@@ -46,7 +46,7 @@ const STARTING_STATES: TerminalState[] = [
   ...curriculum.flatMap((mod) =>
     mod.lessons.flatMap((lesson) => {
       const setup = lesson.exercise?.setup;
-      return setup ? ENVS.map((env) => setup.apply(createInitialState(), env)) : [];
+      return setup ? ENVS.map((env) => setup.apply(createInitialState(env), env)) : [];
     }),
   ),
 ];
@@ -195,11 +195,11 @@ const SPOKEN = [
   'help', 'help zzz', 'man', 'man zzz', 'about', 'hall-of-fame', 'zzz', 'git', 'git help', 'git --help', 'git commit', 'git add -p',
   'crontab -l', 'crontab -e', 'crontab -r', 'jobs', 'fg', 'bg', 'top', 'gh pr list', 'sudo -i', 'apt search', 'apt install',
   'ssh user@serveur', 'uname', 'find . -newer notes.txt', 'ls | xargs -p echo', 'xargs echo', 'sort', 'sort --help',
-  'sort --version', 'wc --zzz', 'diff documents projets', 'kill -l', 'kill 1', 'killall --zzz node', 'cp -i documents/notes.txt documents/notes.txt',
-  'ssh-keygen -y', 'echo a | tee', 'cat notes.txt | claude', 'chown root documents', 'Get-Item', 'Start-Process', 'Start-Process notepad',
+  'sort --version', 'wc --zzz', 'diff Documents projets', 'kill -l', 'kill 1', 'killall --zzz node', 'cp -i Documents/notes.txt Documents/notes.txt',
+  'ssh-keygen -y', 'echo a | tee', 'cat notes.txt | claude', 'chown root Documents', 'Get-Item', 'Start-Process', 'Start-Process notepad',
   'Start-Process notepad -Verb RunAs', 'Get-ScheduledTask', 'New-Item', 'Stop-Process', 'Stop-Process -Id node',
   'Set-ExecutionPolicy', 'Set-ExecutionPolicy RemoteSigned', 'Get-ChildItem | Where-Object { $_.Name -eq "a" }',
-  'Compare-Object $a $b', 'Remove-Item documents', '$env:ZZZ', 'Get-Help', 'Get-Help Get-ChildItem', 'Get-Help ls -Examples',
+  'Compare-Object $a $b', 'Remove-Item Documents', '$env:ZZZ', 'Get-Help', 'Get-Help Get-ChildItem', 'Get-Help ls -Examples',
   ...HELP_TOPICS.flatMap((t) => [`help ${t}`, `man ${t}`]),
   ...AI_TOPICS.map((t) => `ai-help ${t}`.trim()),
 ];
@@ -237,7 +237,7 @@ const PRINTED: Printed[] = ENVS.flatMap((env) => [
       const commands = solution?.[env] ?? solution?.all;
       if (!commands) return [];
       const setup = lesson.exercise?.setup;
-      const state = setup ? setup.apply(createInitialState(), env) : createInitialState();
+      const state = setup ? setup.apply(createInitialState(env), env) : createInitialState(env);
       return run(`${env} ${mod.id}/${lesson.id}`, state, commands, env);
     }),
   ),

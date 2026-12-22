@@ -86,7 +86,7 @@ export function runDu(args: string[], deps: DiskDeps): TextToolResult {
   let total = 0;
   const walk = (node: FSNode, path: string[], name: string, level: number): number => {
     const key = path.join('/');
-    // What was already counted is not counted twice (`du documents .`).
+    // What was already counted is not counted twice (`du Documents .`).
     if (seen.has(key)) return 0;
     seen.add(key);
     let sum = own(node);

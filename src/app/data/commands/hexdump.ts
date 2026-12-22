@@ -164,7 +164,7 @@ export function runFormatHex(args: string[], input: string[] | undefined, read: 
   const offset = number(parsed.values.Offset) ?? 0;
   const count = number(parsed.values.Count);
   const paths = psList(parsed.values.Path ?? parsed.values.LiteralPath);
-  if (!paths.length && !input) return { lines: [{ text: 'Indiquez un fichier : Format-Hex documents\\notes.txt', type: 'info' }] };
+  if (!paths.length && !input) return { lines: [{ text: 'Indiquez un fichier : Format-Hex Documents\\notes.txt', type: 'info' }] };
   const lines: OutputLine[] = [];
   const dump = (label: string, all: Uint8Array) => {
     const bytes = all.subarray(offset, count === undefined ? undefined : offset + count);

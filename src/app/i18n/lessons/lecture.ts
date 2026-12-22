@@ -21,17 +21,17 @@ export const LECTURE_EN: ModuleBody = {
         },
         {
           content:
-            '$ cat documents/rapport.md\n# Rapport Mensuel\n\n## Introduction\nCe rapport résume les activités du mois.\n\n## Section 1\nLes objectifs ont été atteints à 95%.\n\n## Conclusion\nExcellent travail de l\'équipe.',
+            '$ cat Documents/rapport.md\n# Rapport Mensuel\n\n## Introduction\nCe rapport résume les activités du mois.\n\n## Section 1\nLes objectifs ont été atteints à 95%.\n\n## Conclusion\nExcellent travail de l\'équipe.',
           contentByEnv: {
-            windows: 'PS> Get-Content documents\\rapport.md\n# Rapport Mensuel\n\n## Introduction\nCe rapport résume les activités du mois.\n\n## Section 1\nLes objectifs ont été atteints à 95%.\n\n## Conclusion\nExcellent travail de l\'équipe.',
+            windows: 'PS> Get-Content Documents\\rapport.md\n# Rapport Mensuel\n\n## Introduction\nCe rapport résume les activités du mois.\n\n## Section 1\nLes objectifs ont été atteints à 95%.\n\n## Conclusion\nExcellent travail de l\'équipe.',
           },
           label: 'Display a file',
         },
         {
           content:
-            '$ cat documents/rapport.md projets/README.md\n# Displays rapport.md, then README.md right below, without a separation',
+            '$ cat Documents/rapport.md projets/README.md\n# Displays rapport.md, then README.md right below, without a separation',
           contentByEnv: {
-            windows: 'PS> Get-Content documents\\rapport.md, projets\\README.md\n# Displays rapport.md, then README.md right below, without a separation',
+            windows: 'PS> Get-Content Documents\\rapport.md, projets\\README.md\n# Displays rapport.md, then README.md right below, without a separation',
           },
           label: 'Concatenate several files',
         },
@@ -41,7 +41,7 @@ export const LECTURE_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction: 'What is in `documents/notes.txt`? Display the whole file.',
+        instruction: 'What is in `Documents/notes.txt`? Display the whole file.',
         hint: 'The command of the lesson, then the path of the file, directory included.',
         hintByEnv: { windows: 'A verb (Get) and a noun (Content), joined by a hyphen, then the path of the file.' },
         successMessage: 'Perfect! You can now read the contents of files.',
@@ -58,25 +58,25 @@ export const LECTURE_EN: ModuleBody = {
           },
         },
         {
-          content: '$ head documents/rapport.md\n# Rapport Mensuel\n\n## Introduction\nCe rapport résume les activités du mois.\n\n## Section 1\nLes objectifs ont été atteints à 95%.\n\n## Conclusion\nExcellent travail de l\'équipe.',
+          content: '$ head Documents/rapport.md\n# Rapport Mensuel\n\n## Introduction\nCe rapport résume les activités du mois.\n\n## Section 1\nLes objectifs ont été atteints à 95%.\n\n## Conclusion\nExcellent travail de l\'équipe.',
           contentByEnv: {
-            windows: 'PS> Get-Content documents/rapport.md -TotalCount 4\n# Rapport Mensuel\n\n## Introduction\nCe rapport résume les activités du mois.',
+            windows: 'PS> Get-Content Documents/rapport.md -TotalCount 4\n# Rapport Mensuel\n\n## Introduction\nCe rapport résume les activités du mois.',
           },
           labelByEnv: { windows: '-TotalCount (first lines)' },
           label: 'head (first 10 lines by default)',
         },
         {
-          content: '$ head -n 2 documents/notes.txt\nMes notes importantes\nTâches du jour:',
+          content: '$ head -n 2 Documents/notes.txt\nMes notes importantes\nTâches du jour:',
           contentByEnv: {
-            windows: 'PS> Get-Content documents/notes.txt | Select-Object -First 2\nMes notes importantes\nTâches du jour:',
+            windows: 'PS> Get-Content Documents/notes.txt | Select-Object -First 2\nMes notes importantes\nTâches du jour:',
           },
           labelByEnv: { windows: 'Select-Object -First (the same with a pipe)' },
           label: 'head -n (number of lines)',
         },
         {
-          content: "$ tail -n 2 documents/rapport.md\n## Conclusion\nExcellent travail de l'équipe.",
+          content: "$ tail -n 2 Documents/rapport.md\n## Conclusion\nExcellent travail de l'équipe.",
           contentByEnv: {
-            windows: 'PS> Get-Content documents/rapport.md -Tail 2\n## Conclusion\nExcellent travail de l\'équipe.',
+            windows: 'PS> Get-Content Documents/rapport.md -Tail 2\n## Conclusion\nExcellent travail de l\'équipe.',
           },
           labelByEnv: { windows: '-Tail (last lines)' },
           label: 'tail -n (last lines)',
@@ -90,7 +90,7 @@ export const LECTURE_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction: 'Display only the first 3 lines of `documents/rapport.md`.',
+        instruction: 'Display only the first 3 lines of `Documents/rapport.md`.',
         hint: 'Without an option, the command for the start of a file shows 10 lines. An option followed by a number changes that.',
         hintByEnv: { windows: 'Two possible ways: the option of `Get-Content` for the first lines, or a pipe to `Select-Object`.' },
         successMessage: 'Excellent! You have mastered reading part of a file.',
@@ -107,24 +107,24 @@ export const LECTURE_EN: ModuleBody = {
           },
         },
         {
-          content: '$ grep "notes" documents/notes.txt\nMes notes importantes',
+          content: '$ grep "notes" Documents/notes.txt\nMes notes importantes',
           contentByEnv: {
-            windows: 'PS> Select-String "notes" documents/notes.txt\ndocuments\\notes.txt:1:Mes notes importantes',
+            windows: 'PS> Select-String "notes" Documents/notes.txt\nDocuments\\notes.txt:1:Mes notes importantes',
           },
           label: 'Simple search',
         },
         {
-          content: '$ grep -n "Section" documents/rapport.md\n6:## Section 1',
+          content: '$ grep -n "Section" Documents/rapport.md\n6:## Section 1',
           contentByEnv: {
-            windows: 'PS> Select-String "Section" documents/rapport.md\ndocuments\\rapport.md:6:## Section 1',
+            windows: 'PS> Select-String "Section" Documents/rapport.md\nDocuments\\rapport.md:6:## Section 1',
           },
           labelByEnv: { windows: 'The result gives the file and the line number' },
           label: 'grep -n (with line numbers)',
         },
         {
-          content: '$ grep -i "rapport" documents/rapport.md\n# Rapport Mensuel',
+          content: '$ grep -i "rapport" Documents/rapport.md\n# Rapport Mensuel',
           contentByEnv: {
-            windows: 'PS> Select-String "mensuel" documents/rapport.md\ndocuments\\rapport.md:1:# Rapport Mensuel\n\nPS> Select-String "Mensuel" documents/rapport.md -CaseSensitive\ndocuments\\rapport.md:1:# Rapport Mensuel',
+            windows: 'PS> Select-String "mensuel" Documents/rapport.md\nDocuments\\rapport.md:1:# Rapport Mensuel\n\nPS> Select-String "Mensuel" Documents/rapport.md -CaseSensitive\nDocuments\\rapport.md:1:# Rapport Mensuel',
           },
           labelByEnv: { windows: 'Case ignored by default, unless you add -CaseSensitive' },
           label: 'grep -i (case-insensitive)',
@@ -138,7 +138,7 @@ export const LECTURE_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction: 'In `documents/notes.txt`, display only the lines that contain the word `important`.',
+        instruction: 'In `Documents/notes.txt`, display only the lines that contain the word `important`.',
         hint: 'The word you are looking for comes first, then the file.',
         successMessage: 'Well done! Searching inside files is one of the most powerful tools in the terminal.',
       },
@@ -154,18 +154,18 @@ export const LECTURE_EN: ModuleBody = {
           },
         },
         {
-          content: '$ wc documents/notes.txt\n  6  22 143 documents/notes.txt',
+          content: '$ wc Documents/notes.txt\n  6  22 143 Documents/notes.txt',
           contentByEnv: {
-            windows: 'PS> Get-Content documents/notes.txt | Measure-Object -Line -Word -Character\n\nLines Words Characters Property\n----- ----- ---------- --------\n    6    22        135',
+            windows: 'PS> Get-Content Documents/notes.txt | Measure-Object -Line -Word -Character\n\nLines Words Characters Property\n----- ----- ---------- --------\n    6    22        135',
           },
           labelByEnv: { windows: 'Measure-Object (lines, words, characters)' },
           label: 'Full wc (lines words bytes)',
         },
         {
           content:
-            '$ wc -l documents/notes.txt\n6 documents/notes.txt\n\n$ wc -w documents/notes.txt\n22 documents/notes.txt\n\n$ wc -c documents/notes.txt\n143 documents/notes.txt',
+            '$ wc -l Documents/notes.txt\n6 Documents/notes.txt\n\n$ wc -w Documents/notes.txt\n22 Documents/notes.txt\n\n$ wc -c Documents/notes.txt\n143 Documents/notes.txt',
           contentByEnv: {
-            windows: 'PS> (Get-Content documents/notes.txt).Count\n6',
+            windows: 'PS> (Get-Content Documents/notes.txt).Count\n6',
           },
           labelByEnv: { windows: '(…).Count (only the number of lines)' },
           label: 'Options -l (lines) -w (words) -c (bytes)',
@@ -179,7 +179,7 @@ export const LECTURE_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction: 'How many lines are there in `documents/rapport.md`? Make the terminal count them, and only the lines.',
+        instruction: 'How many lines are there in `Documents/rapport.md`? Make the terminal count them, and only the lines.',
         hint: 'The command counts three things. A one-letter option only keeps the lines.',
         hintByEnv: { windows: 'Read the file between parentheses, then ask how many items there are.' },
         successMessage: 'Perfect! You know how to analyse the size of a file.',
