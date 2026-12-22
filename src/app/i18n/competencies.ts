@@ -230,6 +230,10 @@ export const COMPETENCIES_EN: Record<string, CompetencyText> = {
     statement: 'Harden a machine: read the setting in force, fix it, check it (SSH access, firewall), without cutting off your own access.',
     practice: 'A tester who can repair what they find is worth two testers: the client expects the fix, not only the finding.',
   },
+  'suivre-les-traces': {
+    statement: 'Find the traces of an attack in the logs: logins, brute force, pages visited, and seal the evidence.',
+    practice: 'Knowing what the defender sees lets you tell them how to detect the next attack.',
+  },
   'rediger-le-rapport': {
     statement: 'Write a report: scope, findings ranked by severity, proof, fix, retest, without leaking a secret in it.',
     practice: 'The report is all that remains of a penetration test: it is what the client pays for and what the recruiter reads.',

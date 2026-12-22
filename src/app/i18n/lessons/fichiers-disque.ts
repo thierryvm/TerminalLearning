@@ -137,7 +137,7 @@ export const FICHIERS_DISQUE_EN: ModuleBody['lessons'] = {
     ],
     exercise: {
       instruction: 'Make a real backup of `documents`: create the archive, check it, then prove that it can be restored.',
-      hint: 'Three moves, three letters: create, list, extract. The rest of the command hardly changes.',
+      hint: 'Three letters to remember: create, list, extract. The rest of the command hardly changes.',
       successMessage: 'Backup created, checked and restored. Many teams discover on the day of the outage that their archive was empty: not you.',
       steps: [
         {
@@ -149,8 +149,13 @@ export const FICHIERS_DISQUE_EN: ModuleBody['lessons'] = {
           hint: 'A single letter changes: the one that creates becomes the one that lists.',
         },
         {
-          instruction: 'Restore the backup into a new folder `restauration`, without touching `documents`.',
-          hint: 'Create the folder first. Then extract, saying where with an option in capital letters.',
+          instruction: 'Prepare the test: create an empty folder named `restauration`.',
+          hint: 'The very first command of the module.',
+          hintByEnv: { windows: 'The very first command of the module, the one that creates a folder.' },
+        },
+        {
+          instruction: 'Restore the backup into `restauration`, without touching `documents`.',
+          hint: 'One letter extracts, an option in capital letters says into which folder.',
         },
       ],
     },

@@ -12,7 +12,7 @@ import type { SelectedEnvironment } from '../context/EnvironmentContext';
 // landing page only needs the totals, not the full data. A drift test in
 // `src/test/landingTotals.test.ts` re-imports both and fails if these
 // constants get out of sync with the actual catalogue/curriculum.
-export const TOTAL_LESSONS = 87;
+export const TOTAL_LESSONS = 92;
 export const TOTAL_COMMANDS = 91;
 /** Count of environments with `status: 'active'` in `types/curriculum.ts`. */
 export const ACTIVE_ENVIRONMENTS_COUNT = 3;
@@ -64,7 +64,7 @@ export const ROADMAP_AVAILABLE: readonly RoadmapGroup[] = [
   {
     group: 'Apprendre',
     items: [
-      '12 modules progressifs, de la navigation à la sécurité offensive',
+      '13 modules progressifs, de la navigation à la cybersécurité',
       'Un terminal où pratiquer : pipes, redirections, scripts, Git',
       'Trier, compter, découper et comparer du texte, avec de vraies questions',
       `Une référence de ${TOTAL_COMMANDS}+ commandes, chaque exemple essayable`,
@@ -96,7 +96,8 @@ export const ROADMAP_IN_PROGRESS: readonly RoadmapGroup[] = [
     group: 'Hacking éthique : attaquer pour mieux défendre',
     items: [
       'Module Sécurité offensive complet : 8 leçons, du mandat au rapport',
-      'La suite : lire les journaux d’un serveur et comprendre le réseau, côté attaque et côté défense',
+      'Module Journaux et détection : 5 leçons, dont une enquête complète',
+      'La suite : comprendre le réseau, côté attaque et côté défense',
       'Des épreuves sans indice, puis un certificat',
     ],
   },
@@ -118,7 +119,7 @@ export const ROADMAP_IN_PROGRESS: readonly RoadmapGroup[] = [
     group: 'Des bases au niveau intermédiaire',
     items: [
       'sed, awk, et les éditeurs nano et vim',
-      'Enquêter dans des journaux, écrire ses premiers scripts',
+      'Écrire ses premiers scripts',
       'Une mission sans indice à la fin de chaque module (Fichiers et Lecture sont en ligne)',
     ],
   },
@@ -231,6 +232,7 @@ export const MODULE_PREVIEWS: ModulePreview[] = [
   { id: 'github-collaboration', title: 'GitHub & Collaboration', description: 'Synchronise ton travail avec des dépôts distants, ouvre des Pull Requests et collabore comme en entreprise', iconName: 'GitFork', color: '#8b5cf6', level: 4, firstLessonId: 'git-remote', lessonCount: 7 },
   { id: 'ia-dev', title: "L'IA comme outil dev", description: "Maîtrise l'IA comme amplificateur de tes compétences — du prompt au déploiement", iconName: 'Bot', color: '#a78bfa', level: 5, firstLessonId: 'ia-dev-intro', lessonCount: 12 },
   { id: 'securite-offensive', title: 'Sécurité offensive', description: 'Attaquer pour mieux défendre : chercher, prouver, corriger, durcir, écrire le rapport, sur des machines fictives', iconName: 'Crosshair', color: '#f43f5e', level: 5, firstLessonId: 'methode-pentest', lessonCount: 8 },
+  { id: 'journaux', title: 'Journaux et détection', description: "Le côté du défenseur : lire un journal, repérer une intrusion, suivre l'attaquant et mener l'enquête, sur des machines fictives", iconName: 'ScrollText', color: '#0ea5e9', level: 5, firstLessonId: 'lire-un-journal', lessonCount: 5 },
 ];
 
 // ── Stats bar ─────────────────────────────────────────────────────────────────

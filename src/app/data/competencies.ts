@@ -482,6 +482,15 @@ export const REFERENTIALS: readonly CareerReferential[] = [
         practice: 'Un testeur qui sait réparer ce qu’il trouve vaut deux testeurs : le client attend le correctif, pas seulement le constat.',
       },
       {
+        id: 'suivre-les-traces',
+        level: 'autonome',
+        statement: 'Retrouver dans les journaux les traces d’une attaque : connexions, force brute, pages visitées, et sceller les preuves.',
+        lessons: ['journaux/lire-un-journal', 'journaux/connexions', 'journaux/force-brute', 'journaux/journal-web', 'journaux/mission-enquete'],
+        commands: ['last', 'grep', 'uniq', 'cut', 'sha256sum'],
+        objectives: [{ framework: 'lpi-102', id: '108.2' }],
+        practice: 'Savoir ce que voit le défenseur permet de lui dire comment détecter la prochaine attaque.',
+      },
+      {
         id: 'rediger-le-rapport',
         level: 'autonome',
         statement: 'Rédiger un rapport : périmètre, constats classés par gravité, preuve, correctif, contre-visite, sans y laisser fuir un secret.',

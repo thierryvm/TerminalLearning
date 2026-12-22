@@ -122,7 +122,7 @@ export function runJournalctl(state: TerminalState, args: string[], asRoot: bool
   const value = (key: string) => parsed.options.filter((o) => o.key === key).pop()?.value;
   const values = (key: string) => parsed.options.filter((o) => o.key === key).map((o) => o.value ?? '');
   const has = (key: string) => parsed.options.some((o) => o.key === key);
-  const now = Date.now();
+  const now = activityOf(state).now ?? Date.now();
 
   const format = value('o') ?? 'short';
   if (!Object.prototype.hasOwnProperty.call(FORMATS, format)) {
@@ -255,20 +255,47 @@ export function selectEvents(state: TerminalState, args: string[]): WindowsEvent
   return MaxEvents === undefined ? found : found.slice(0, Number(MaxEvents));
 }
 
+/** `12/14/2026 2:31:00 AM`, as an English Windows writes it. */
+const eventTime = (ms: number): string => {
+  const d = new Date(ms);
+  return `${d.getMonth() + 1}/${d.getDate()}/${d.getFullYear()} ${d.getHours() % 12 || 12}:${strftime(d, '%M:%S')} ${d.getHours() < 12 ? 'AM' : 'PM'}`;
+};
+const eventCells = (a: string, b: string, c: string, d: string) => `${a.padEnd(25)} ${b.padStart(8)} ${c.padEnd(16)} ${d}`;
+function eventRow(e: WindowsEvent): string {
+  const [first, ...rest] = e.message.split('\n');
+  return eventCells(eventTime(e.time), String(e.id), e.level, rest.length ? `${first}…` : first);
+}
+
+/**
+ * `Get-WinEvent … | Format-List`: the whole message, which the table cuts at
+ * its first line. PowerShell 7.6's layout: a long text goes on under itself.
+ */
+export function listEvents(state: TerminalState, rows: string[], names: string[] = []): string[] {
+  const { events } = activityOf(state);
+  // The names asked for, in their order; PowerShell leaves out those the event does not have.
+  const wanted = (names.length && !names.includes('*') ? names : ['TimeCreated', 'ProviderName', 'Id', 'Message']).map((n) => n.toLowerCase());
+  const lines = rows.flatMap((row) => {
+    const e = events.find((x) => eventRow(x) === row);
+    if (!e) return [];
+    const values: Array<[string, string]> = [['TimeCreated', eventTime(e.time)], ['ProviderName', e.provider], ['Id', String(e.id)], ['LevelDisplayName', e.level], ['LogName', e.log], ['Message', e.message]];
+    const shown = wanted.flatMap((n) => values.filter(([name]) => name.toLowerCase() === n));
+    const width = Math.max(...shown.map(([name]) => name.length));
+    return shown.length ? ['', ...shown.flatMap(([name, value]) => value.split('\n').map((l, i) => (i ? `${' '.repeat(width + 3)}${l}`.trimEnd() : `${name.padEnd(width)} : ${l}`)))] : [];
+  });
+  return lines.length ? [...lines, ''] : [];
+}
+
 export function runGetWinEvent(state: TerminalState, args: string[]): { lines: OutputLine[] } {
   const events = selectEvents(state, args);
   if (!Array.isArray(events)) return { lines: [events] };
-  const time = (ms: number) => { const d = new Date(ms); return `${d.getMonth() + 1}/${d.getDate()}/${d.getFullYear()} ${d.getHours() % 12 || 12}:${strftime(d, '%M:%S')} ${d.getHours() < 12 ? 'AM' : 'PM'}`; };
-  const row = (a: string, b: string, c: string, d: string) => `${a.padEnd(25)} ${b.padStart(8)} ${c.padEnd(16)} ${d}`;
   const rows: string[] = [];
   let provider = '';
   for (const e of events) {
     if (e.provider !== provider) {
       provider = e.provider;
-      rows.push('', `   ProviderName: ${provider}`, '', row('TimeCreated', 'Id', 'LevelDisplayName', 'Message'), row('-----------', '--', '----------------', '-------'));
+      rows.push('', `   ProviderName: ${provider}`, '', eventCells('TimeCreated', 'Id', 'LevelDisplayName', 'Message'), eventCells('-----------', '--', '----------------', '-------'));
     }
-    const [first, ...rest] = e.message.split('\n');
-    rows.push(row(time(e.time), String(e.id), e.level, rest.length ? `${first}…` : first));
+    rows.push(eventRow(e));
   }
   return { lines: out([...rows, '']) };
 }

@@ -58,6 +58,8 @@ export interface WindowsEvent {
 export interface MachineActivity {
   /** When the machine started. */
   boot: number;
+  /** The moment the lesson takes place, for `--since "1 hour ago"`; the learner's own clock when absent. */
+  now?: number;
   kernel: string;
   logins: LoginRecord[];
   sockets: OpenSocket[];

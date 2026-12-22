@@ -718,7 +718,7 @@ export function psGroupLines(args: string[], lines: string[]): TextToolResult {
   const rows = parsed.switches.has('NoElement')
     ? ['Count Name', '----- ----', ...groups.map((g) => `${String(g.length).padStart(5)} ${name(g[0])}`)]
     : ['Count Name                      Group', '----- ----                      -----',
-      ...groups.map((g) => `${String(g.length).padStart(5)} ${name(g[0]).padEnd(25)} {${g.join(', ')}}`)];
+      ...groups.map((g) => `${String(g.length).padStart(5)} ${name(g[0]).padEnd(25)} {${g.slice(0, 4).join(', ')}${g.length > 4 ? '…' : ''}}`)]; // $FormatEnumerationLimit is 4
   return { lines: out(['', ...rows, '']), status: 0 };
 }
 

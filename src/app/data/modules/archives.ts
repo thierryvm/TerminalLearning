@@ -6,7 +6,7 @@
 import type { ExerciseCheckContext, Lesson } from '../curriculum';
 import { unpack, type Entry } from '../commands/archivePack';
 import { POSTERS, RECEIVED_FILES, foldersToSend } from '../diskSetup';
-import { homeFileContent, printedError } from '../exerciseSteps';
+import { homeDirExists, homeFileContent, printedError } from '../exerciseSteps';
 import { screenLines } from './textChecks';
 
 type Ctx = ExerciseCheckContext;
@@ -81,7 +81,7 @@ export const tar: Lesson = {
   ],
   exercise: {
     instruction: 'Faites une vraie sauvegarde de `documents` : créez l\'archive, contrôlez-la, puis prouvez qu\'elle se restaure.',
-    hint: 'Trois gestes, trois lettres : créer, lister, extraire. Le reste de la commande change peu.',
+    hint: 'Trois lettres à retenir : créer, lister, extraire. Le reste de la commande change peu.',
     steps: [
       {
         instruction: 'Rangez tout le dossier `documents` dans une archive compressée nommée `documents.tar.gz`.',
@@ -102,8 +102,14 @@ export const tar: Lesson = {
         warn: (ctx) => (/\btar(?:\.exe)?\s+-?\w*x/i.test(ctx.command) ? EXTRACTED : undefined),
       },
       {
-        instruction: 'Restaurez la sauvegarde dans un nouveau dossier `restauration`, sans toucher à `documents`.',
-        hint: 'Créez d\'abord le dossier. Puis extrayez, en indiquant où avec une option en majuscule.',
+        instruction: 'Préparez l\'essai : créez un dossier vide nommé `restauration`.',
+        hint: 'La toute première commande du module.',
+        hintByEnv: { windows: 'La toute première commande du module, celle qui crée un dossier.' },
+        check: ({ state }) => homeDirExists(state, 'restauration'),
+      },
+      {
+        instruction: 'Restaurez la sauvegarde dans `restauration`, sans toucher à `documents`.',
+        hint: 'Une lettre extrait, une option en majuscule dit dans quel dossier.',
         check: (ctx) => /\btar\b/i.test(ctx.command) && restored(ctx),
         warn: (ctx) => (/\btar(?:\.exe)?\s+-?\w*x/i.test(ctx.command) && !printedError(ctx.lines) && !restored(ctx) ? HERE : undefined),
       },
