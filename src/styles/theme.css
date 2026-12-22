@@ -1002,6 +1002,50 @@
     }
   }
 
+  /*
+   * Scrollbars inside the app (Thierry, 22/12/2026): the browser's own light
+   * grey bar, with its arrows, clashed with the dark panels. An 8 px pill in a
+   * 12 px gutter, at 4.1:1 on the page background, so it stays easy to find
+   * (WCAG 1.4.11 asks for 3:1). Mouse screens only: touch screens keep their
+   * native bar, which takes no room. High-contrast mode keeps the system one.
+   * The page's own bar (html) is left alone: only the public pages scroll there.
+   * Do not set `scrollbar-width` or `scrollbar-color` in Chromium: either one
+   * turns every ::-webkit-scrollbar rule off.
+   */
+  @media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+    :not(html, body)::-webkit-scrollbar {
+      width: 12px;
+      height: 12px;
+    }
+
+    :not(html, body)::-webkit-scrollbar-track,
+    :not(html, body)::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+
+    :not(html, body)::-webkit-scrollbar-thumb {
+      min-height: 40px;
+      min-width: 40px;
+      border: 2px solid transparent;
+      border-radius: 9999px;
+      background-color: var(--github-text-tertiary);
+      background-clip: padding-box;
+    }
+
+    :not(html, body)::-webkit-scrollbar-thumb:hover,
+    :not(html, body)::-webkit-scrollbar-thumb:active {
+      background-color: var(--github-text-secondary);
+    }
+
+    /* Firefox has no ::-webkit-scrollbar. */
+    @supports not selector(::-webkit-scrollbar) {
+      :not(html, body) {
+        scrollbar-width: thin;
+        scrollbar-color: var(--github-text-tertiary) transparent;
+      }
+    }
+  }
+
   h1 {
     font-size: var(--text-2xl);
     font-weight: var(--font-weight-medium);

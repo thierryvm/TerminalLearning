@@ -5,6 +5,18 @@
 
 ---
 
+## 🖱️ 22 December 2026 — A scrollbar that matches
+
+*Design · the whole app · screens with a mouse*
+
+**The challenge:** the browser's grey bar, with its arrows, cut the screen between the content and the AI tutor.
+
+**The decision:** a thin, rounded bar, lighter on hover, the same everywhere in the app. It keeps a contrast above 4 to 1 with the background: quiet, but always easy to find. Phones and high-contrast mode keep the system's bar.
+
+**The impact:** the menu, the lessons, the terminal and the tutor share the same design.
+
+---
+
 ## 🕵️ 22 December 2026 — Logs and detection, the defender's side
 
 *New module · 5 lessons · 92 lessons in total*
