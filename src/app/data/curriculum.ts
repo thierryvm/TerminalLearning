@@ -2959,7 +2959,7 @@ export const curriculum: Module[] = [
             content: '# 1. Créer le script\n$ echo \'echo "Bonjour $USER !"\' > bonjour.sh\n\n# 2. Le rendre exécutable\n$ chmod +x bonjour.sh\n\n# 3. L\'exécuter\n$ ./bonjour.sh\nBonjour user !',
             label: 'Créer et exécuter un script',
             contentByEnv: {
-              windows: '# PowerShell a ses propres scripts : des fichiers .ps1\n# 1. Créer le script\nPS> Set-Content bonjour.ps1 \'Write-Output "Bonjour"\'\n\n# 2. Lui ajouter une ligne\nPS> Add-Content bonjour.ps1 \'Get-Date\'\n\n# 3. L\'exécuter\nPS> .\\bonjour.ps1',
+              windows: '# PowerShell a ses propres scripts : des fichiers .ps1\n# 1. Créer le script\nPS> Set-Content bonjour.ps1 \'Write-Output "Bonjour"\'\n\n# 2. Lui ajouter une ligne\nPS> Add-Content bonjour.ps1 \'Get-Date\'\n\n# 3. Autoriser vos scripts (une seule fois)\nPS> Set-ExecutionPolicy -Scope CurrentUser RemoteSigned\n\n# 4. L\'exécuter\nPS> .\\bonjour.ps1',
             },
           },
           {

@@ -1,5 +1,6 @@
 // Types are defined in ./commands/types.ts and re-exported here for backward compatibility.
 import { UNIX_ONLY } from './unixOnly';
+import { isPowerShellName } from './commands/psOnly';
 import type { TerminalEnv, FileNode, DirectoryNode, FSNode, GitCommit, GitState, TerminalState, CommandOutput, OutputLine, OutputPart } from './commands/types';
 export type { TerminalEnv, FileNode, DirectoryNode, FSNode, GitCommit, GitState, TerminalState, CommandOutput, OutputLine };
 
@@ -1942,6 +1943,8 @@ function runScript(state: TerminalState, call: ScriptCall, env: TerminalEnv): Co
   // zsh words it "permission denied" for a folder too.
   if (node.type === 'directory') return fail(env === 'macos' && !call.shell ? 'Permission denied' : 'Is a directory');
   if (call.requireExec && !ownerCanExecute(node.permissions)) return fail('Permission denied');
+  const refused = env === 'windows' ? scriptPolicyRefusal(state, call.file, call.invoked) : null;
+  if (refused) return refused;
   if (scriptDepth >= MAX_SCRIPT_DEPTH) return fail('trop de scripts imbriqués (limite du simulateur)');
 
   // A script runs in a child shell: it gets the exported variables and its arguments,
@@ -1959,6 +1962,22 @@ function runScript(state: TerminalState, call: ScriptCall, env: TerminalEnv): Co
   return { ...result, newState: { ...state, root: result.newState.root, ...keptOf(result.newState) } };
 }
 
+/**
+ * A new Windows PC refuses every `.ps1` (policy Restricted, which `Get-ExecutionPolicy`
+ * answers here); AllSigned refuses the unsigned ones. Null when the script may run.
+ * Wording from about_Execution_Policies, PowerShell 7.
+ */
+function scriptPolicyRefusal(state: TerminalState, file: string, invoked: string): CommandOutput | null {
+  const policy = (state.executionPolicy ?? 'Restricted').toLowerCase();
+  if (!/\.ps1$/i.test(file) || !['restricted', 'allsigned', 'undefined'].includes(policy)) return null;
+  const full = displayPathForEnv(resolvePath(state, file), 'windows');
+  const why = policy === 'allsigned'
+    ? `The file ${full} is not digitally signed. You cannot run this script on the current system.`
+    : 'running scripts is disabled on this system.';
+  const text = `${invoked}: File ${full} cannot be loaded${policy === 'allsigned' ? '. ' : ' because '}${why} For more information, see about_Execution_Policies at https://go.microsoft.com/fwlink/?LinkID=135170.`;
+  return { lines: [{ text, type: 'error' }], newState: state, status: 1 };
+}
+
 /** `. fichier.ps1`: the file runs in this very session, its aliases, functions and variables stay. */
 function runPsDot(args: string[], state: TerminalState, env: TerminalEnv): CommandOutput {
   const file = (args[0] ?? '').replace(/\\/g, '/');
@@ -1968,6 +1987,8 @@ function runPsDot(args: string[], state: TerminalState, env: TerminalEnv): Comma
     const shown = isProfile ? psProfileDisplay() : args[0] ?? '';
     return { lines: [{ text: `.: The term '${shown}' is not recognized as a name of a cmdlet, function, script file, or executable program.`, type: 'error' }], newState: state, status: 1 };
   }
+  const refused = scriptPolicyRefusal(state, file, '.');
+  if (refused) return refused;
   if (scriptDepth >= MAX_SCRIPT_DEPTH) return { lines: [shellError(env, file, 'trop de scripts imbriqués (limite du simulateur)')], newState: state, status: 1 };
   const result = runFileLines(state, joinPsBlocks(node.content), file, env);
   const newState = { ...result.newState, commandHistory: state.commandHistory };
@@ -2152,6 +2173,11 @@ function writeFileAt(root: DirectoryNode, path: string[], content: string, appen
   return newRoot;
 }
 
+const publicKeyAt = (state: TerminalState, path: string[]): string | undefined => {
+  const node = getNode(state.root, path);
+  return node?.type === 'file' ? node.content : undefined;
+};
+
 /**
  * `ssh-keygen`: writes the key pair (private 600, public 644), creating
  * `~/.ssh` (700) when it is missing, like OpenSSH does for the default path.
@@ -2191,21 +2217,25 @@ function cmdSshKeygen(state: TerminalState, args: string[], env: TerminalEnv): C
 
   const wanted = fileArg !== undefined ? resolvePath(state, fileArg) : [...sshDir, `id_${keygenType(opts)}`];
   const wantedPub = [...wanted.slice(0, -1), `${wanted[wanted.length - 1] ?? ''}.pub`];
-  // The default folder is created on the way; a folder named with -f must exist.
-  const folder = fileArg !== undefined ? getNode(state.root, wanted.slice(0, -1)) : getNode(state.root, homePath);
+  // `~/.ssh` is created on the way, as OpenSSH does; any other folder must exist.
+  const inSshDir = wanted.length === sshDir.length + 1 && sshDir.every((part, i) => wanted[i] === part);
+  const folder = getNode(state.root, inSshDir ? homePath : wanted.slice(0, -1));
   const result = sshKeygen({
     opts,
     sshDirShown,
     defaultComment: `${state.user}@${state.hostname}`,
     sshDirExists: getNode(state.root, sshDir)?.type === 'directory',
+    inSshDir,
     keyExists: getNode(state.root, wanted)?.type === 'file',
+    overwrite: state.keygenOverwrite,
+    previousKey: state.keygenOverwrite ? publicKeyAt(state, wantedPub) : undefined,
     keyIsDirectory: wanted.length === 0 || [wanted, wantedPub].some((p) => getNode(state.root, p)?.type === 'directory'),
     folderMissing: folder?.type !== 'directory',
   });
   if ('error' in result) return { lines: result.error, newState: state, status: result.status };
 
   const root = deepCloneRoot(state.root);
-  if (fileArg === undefined && getNode(root, sshDir)?.type !== 'directory') {
+  if (inSshDir && getNode(root, sshDir)?.type !== 'directory') {
     (getNode(root, homePath) as DirectoryNode).children['.ssh'] = makeDir({}, 'drwx------');
   }
   const parent = getNode(root, wanted.slice(0, -1)) as DirectoryNode;
@@ -2622,8 +2652,8 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
   const parts = parseArgs(text, expansionVars(state, env));
   state = withSubstituted(state);
   const cmd = (parts[0] ?? '').toLowerCase();
-  const unixOnly = env === 'windows' ? unixOnWindows(parts[0] ?? '', state) : null;
-  if (unixOnly) return unixOnly;
+  const otherSystem = env === 'windows' ? unixOnWindows(parts[0] ?? '', state) : powerShellOnUnix(parts[0] ?? '', state);
+  if (otherSystem) return otherSystem;
   const args = parts.slice(1);
   const flags = args.filter((a) => a.startsWith('-'));
   const operands = args.filter((a) => !a.startsWith('-'));
@@ -4105,6 +4135,13 @@ function unixOnWindows(typed: string, state: TerminalState): CommandOutput | nul
   return { ...missing, lines: [...missing.lines, unixHint(typed, instead)] };
 }
 
+/** `Get-ChildItem` typed in bash or zsh: not found, with a word on where it lives. Null for any other command. */
+function powerShellOnUnix(typed: string, state: TerminalState): CommandOutput | null {
+  if (!isPowerShellName(typed.toLowerCase())) return null;
+  const missing = commandNotFound(typed, state);
+  return { ...missing, lines: [...missing.lines, { text: `${typed} est une commande de Windows (PowerShell), absente de ce shell.`, type: 'info' }] };
+}
+
 /** Builtins of bash and zsh whose whole point is the shell itself: status, variables, exact text. */
 function unixBuiltin(cmd: string, args: string[], state: TerminalState, env: TerminalEnv): CommandOutput | null {
   switch (cmd) {
@@ -4384,7 +4421,7 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
     const aliased = runPsAlias(cmd, args, newState);
     if (aliased) return aliased;
   }
-  const special = env === 'windows' ? unixOnWindows(parts[0], newState) : unixBuiltin(cmd, args, newState, env);
+  const special = env === 'windows' ? unixOnWindows(parts[0], newState) : powerShellOnUnix(parts[0], newState) ?? unixBuiltin(cmd, args, newState, env);
   if (special) return special;
 
   // The macOS firewall has no short name: it is started by its path.

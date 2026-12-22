@@ -424,7 +424,8 @@ export const COMMAND_EXAMPLES: Record<string, CommandExample[]> = {
     { command: './script.sh', explanation: 'Lance le script du dossier courant. Le ./ est obligatoire : par sécurité, le shell ne cherche pas les commandes dans le dossier courant.', environments: UNIX },
     { command: 'bash script.sh', explanation: 'Lance le script avec bash, même sans droit d\'exécution.', environments: UNIX },
     { command: 'Set-Content bonjour.ps1 \'Write-Output "Bonjour"\'', explanation: 'Crée un petit script PowerShell : les scripts Windows finissent par .ps1.', environments: WIN },
-    { command: '.\\bonjour.ps1', explanation: 'Lance le script. Si Windows refuse, autorise tes scripts une fois pour toutes : Set-ExecutionPolicy -Scope CurrentUser RemoteSigned.', environments: WIN },
+    { command: 'Set-ExecutionPolicy -Scope CurrentUser RemoteSigned', explanation: 'Un PC neuf refuse les scripts. Cette commande autorise les tiens, une fois pour toutes.', environments: WIN },
+    { command: '.\\bonjour.ps1', explanation: 'Lance le script.', environments: WIN },
   ],
   crontab: [
     { command: 'crontab -l', explanation: 'Liste tes tâches planifiées.', environments: UNIX },
