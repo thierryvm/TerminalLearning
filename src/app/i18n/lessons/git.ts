@@ -31,6 +31,7 @@ export const GIT_EN: ModuleBody = {
             '# Create a repository in a new folder\n$ git init essai\nInitialized empty Git repository in /home/user/essai/.git/\n$ cd essai\n\n# Running git init again in an existing repository breaks nothing\n$ git init\nReinitialized existing Git repository in /home/user/essai/.git/',
           label: 'git init',
           contentByEnv: {
+            macos: '# Create a repository in a new folder\n$ git init essai\nInitialized empty Git repository in /Users/user/essai/.git/\n$ cd essai\n\n# Running git init again in an existing repository breaks nothing\n$ git init\nReinitialized existing Git repository in /Users/user/essai/.git/',
             windows:
               '# Same command in PowerShell (Git writes paths with /)\nPS> git init essai\nInitialized empty Git repository in C:/Users/user/essai/.git/\nPS> cd essai\n\n# Without a name, git init acts in the folder where you are\nPS> git init\nReinitialized existing Git repository in C:/Users/user/essai/.git/',
           },

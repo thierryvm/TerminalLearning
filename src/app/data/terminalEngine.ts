@@ -54,6 +54,7 @@ import type { FindDeps } from './commands/find';
 import { parseCommandLine, isPlainCommand, isNullDevice, stripComment } from './commands/shellSyntax';
 import type { Stage, Fd } from './commands/shellSyntax';
 import { UNIX_DEFAULT_PATH, varsForEnv } from './commands/shellVars';
+import { exchangeHome, fromMacView, toMacView } from './commands/macHome';
 import { strftime } from './commands/dateFormat';
 import { cmdKill, cmdKillall, processRunning, psRows, stopProcess } from './commands/processes';
 import type { WindowsCmdDeps } from './commands/windows';
@@ -117,7 +118,7 @@ export function createInitialState(): TerminalState {
               '# Configuration Bash\nalias ll="ls -la"\nalias la="ls -a"\nexport PATH=$PATH:/usr/local/bin\nexport EDITOR=nano'
             ),
             '.zshrc': makeFile(
-              '# Configuration Zsh (Oh My Zsh)\nexport ZSH="$HOME/.oh-my-zsh"\nZSH_THEME="robbyrussell"\nplugins=(git node npm)\nalias ll="ls -la"\nalias la="ls -a"\nexport PATH=$PATH:/usr/local/bin'
+              '# Configuration Zsh\nsetopt hist_ignore_space\nsetopt hist_ignore_dups\nalias ll="ls -la"\nalias la="ls -a"\nexport PATH=$PATH:/usr/local/bin'
             ),
             '.profile': makeFile(
               '# ~/.profile\n# Chargé lors de la connexion\nif [ -f ~/.bashrc ]; then\n  . ~/.bashrc\nfi'
@@ -159,6 +160,10 @@ const getNode = nodeAt;
 /** True while a command runs in the Windows environment (see processCommand). */
 let windowsPaths = false;
 
+const HOME_PATH = ['home', 'user'];
+/** Where `~` leads in the tree a command works on: `/Users/user` in the macOS view (see commands/macHome.ts). */
+let homePath = HOME_PATH;
+
 /**
  * PowerShell accepts `\` as a separator and drive paths:
  * `documents\notes.txt`, `.\script.ps1`, `C:\Users\user\projets` (= /home/user/projets).
@@ -182,13 +187,13 @@ function resolvePath(state: TerminalState, rawInput: string): string[] {
 }
 
 function resolveSegments(state: TerminalState, input: string): string[] {
-  if (!input || input === '~') return ['home', 'user'];
+  if (!input || input === '~') return [...homePath];
   // `.` and `..` are resolved the same way whatever the start: `cd /home/user/..`
   // and `cd ~/../user` work in bash, not only relative paths.
   let base: string[];
   let rest: string;
   if (input.startsWith('~/')) {
-    base = ['home', 'user'];
+    base = [...homePath];
     rest = input.slice(2);
   } else if (input.startsWith('/')) {
     base = [];
@@ -208,12 +213,13 @@ function resolveSegments(state: TerminalState, input: string): string[] {
   return base;
 }
 
-function displayPath(cwd: string[]): string {
+/** The path of a stored state, `~` for the home folder. */
+function displayPath(cwd: string[], env: TerminalEnv = 'linux'): string {
   if (cwd.length >= 2 && cwd[0] === 'home' && cwd[1] === 'user') {
     const rest = cwd.slice(2);
     return rest.length === 0 ? '~' : '~/' + rest.join('/');
   }
-  return '/' + cwd.join('/');
+  return '/' + (env === 'macos' ? exchangeHome(cwd) : cwd).join('/');
 }
 
 /**
@@ -227,7 +233,7 @@ export function displayPathForEnv(cwd: string[], env: TerminalEnv = 'linux'): st
     const parts = cwd[0] === 'home' ? ['Users', ...cwd.slice(1)] : cwd;
     return 'C:\\' + parts.join('\\');
   }
-  return displayPath(cwd);
+  return displayPath(cwd, env);
 }
 
 export function getPrompt(state: TerminalState, env: TerminalEnv = 'linux'): string {
@@ -235,8 +241,11 @@ export function getPrompt(state: TerminalState, env: TerminalEnv = 'linux'): str
     return `PS ${displayPathForEnv(state.cwd, 'windows')}>`;
   }
   if (env === 'macos') {
-    const path = displayPath(state.cwd);
-    return `${state.user}@${state.hostname} ${path} %`;
+    // The prompt of a new Mac (`PS1="%n@%m %1~ %# "` in Apple's /etc/zshrc): the
+    // current folder only, `~`, `projets`, and `/Users` or `/` near the root.
+    const path = displayPath(state.cwd, env);
+    const folder = path.lastIndexOf('/') > 0 ? path.slice(path.lastIndexOf('/') + 1) : path;
+    return `${state.user}@${state.hostname} ${folder} %`;
   }
   return `${state.user}@${state.hostname}:${displayPath(state.cwd)}$`;
 }
@@ -260,6 +269,10 @@ const COMPLETION_COMMANDS = [
  * - With space: completes filesystem paths (relative or absolute)
  */
 export function getTabCompletions(input: string, state: TerminalState, env: TerminalEnv = 'linux'): string[] {
+  return env === 'macos' ? inMacView(() => completionsFor(input, toMacView(state), env)) : completionsFor(input, state, env);
+}
+
+function completionsFor(input: string, state: TerminalState, env: TerminalEnv): string[] {
   const firstSpaceIdx = input.indexOf(' ');
 
   // No space yet → complete the command name
@@ -493,7 +506,7 @@ function parseArgs(input: string, expand?: Expansion): string[] {
     }
     // `~` at the start of an unquoted word is the home folder (`echo ~/documents`).
     if (expand && !windows && !inQuote && ch === '~' && !current && !quoted && /^(?:$|[/\s])/.test(input.slice(i + 1, i + 2))) {
-      add(capValue(own(expand.vars, 'HOME') ?? '/home/user'));
+      add(capValue(own(expand.vars, 'HOME') ?? `/${homePath.join('/')}`));
       continue;
     }
     if (expand && !literal && (ch === '$' || (ch === '`' && !windows))) {
@@ -817,6 +830,13 @@ function cmdCd(state: TerminalState, args: string[], env: TerminalEnv = 'linux')
   if (target === '-') {
     // `cd -` returns to $OLDPWD; bash prints where it lands. PowerShell 6.2+ (the
     // simulated 7.x) goes back in its location history silently; 5.1 did not have it.
+    // zsh writes the home folder as `~`, and starts with $OLDPWD set to the current folder (checked with zsh 5.9).
+    if (shellOf(env) === 'macos') {
+      const back = state.previousCwd ?? state.cwd;
+      const inHome = homePath.every((name, i) => back[i] === name);
+      const shown = inHome ? ['~', ...back.slice(homePath.length)].join('/') : absolutePath(back, env);
+      return { lines: [{ text: shown, type: 'output' }], newCwd: back };
+    }
     if (!state.previousCwd) {
       return { lines: env === 'windows' ? [] : [{ text: 'bash: cd: OLDPWD not set', type: 'error' }] };
     }
@@ -824,7 +844,7 @@ function cmdCd(state: TerminalState, args: string[], env: TerminalEnv = 'linux')
     return { lines, newCwd: state.previousCwd };
   }
   if (!target || target === '~') {
-    return { lines: [], newCwd: ['home', 'user'] };
+    return { lines: [], newCwd: [...homePath] };
   }
   const resolved = resolvePath(state, target);
   const node = getNode(state.root, resolved);
@@ -1911,8 +1931,8 @@ function cmdSshKeygen(state: TerminalState, args: string[], env: TerminalEnv): C
   }
   const { opts } = parsed;
   const fileArg = typeof opts.f === 'string' ? opts.f : undefined;
-  const sshDir = ['home', 'user', '.ssh'];
-  const sshDirShown = env === 'windows' ? `${displayPathForEnv(['home', 'user'], env)}/.ssh` : '/' + sshDir.join('/');
+  const sshDir = [...homePath, '.ssh'];
+  const sshDirShown = env === 'windows' ? `${displayPathForEnv(homePath, env)}/.ssh` : '/' + sshDir.join('/');
 
   if (opts.l) {
     if (opts.E !== undefined && !/^sha256$/i.test(String(opts.E))) {
@@ -1939,7 +1959,7 @@ function cmdSshKeygen(state: TerminalState, args: string[], env: TerminalEnv): C
   const wanted = fileArg !== undefined ? resolvePath(state, fileArg) : [...sshDir, `id_${keygenType(opts)}`];
   const wantedPub = [...wanted.slice(0, -1), `${wanted[wanted.length - 1] ?? ''}.pub`];
   // The default folder is created on the way; a folder named with -f must exist.
-  const folder = fileArg !== undefined ? getNode(state.root, wanted.slice(0, -1)) : getNode(state.root, ['home', 'user']);
+  const folder = fileArg !== undefined ? getNode(state.root, wanted.slice(0, -1)) : getNode(state.root, homePath);
   const result = sshKeygen({
     opts,
     sshDirShown,
@@ -1953,7 +1973,7 @@ function cmdSshKeygen(state: TerminalState, args: string[], env: TerminalEnv): C
 
   const root = deepCloneRoot(state.root);
   if (fileArg === undefined && getNode(root, sshDir)?.type !== 'directory') {
-    (getNode(root, ['home', 'user']) as DirectoryNode).children['.ssh'] = makeDir({}, 'drwx------');
+    (getNode(root, homePath) as DirectoryNode).children['.ssh'] = makeDir({}, 'drwx------');
   }
   const parent = getNode(root, wanted.slice(0, -1)) as DirectoryNode;
   const name = wanted[wanted.length - 1];
@@ -3534,6 +3554,25 @@ function getCmdHelp(cmdName: string, env: TerminalEnv = 'linux'): OutputLine[] |
 // ─── Main Command Processor ───────────────────────────────────────────────────
 
 export function processCommand(state: TerminalState, input: string, env: TerminalEnv = 'linux'): CommandOutput {
+  // On a Mac the accounts live in /Users: the line works on that view of the state.
+  // A line run by another one (a script) is already in it.
+  if (env !== 'macos' || lineDepth > 0) return processLine(state, input, env);
+  const view = toMacView(state);
+  const result = inMacView(() => processLine(view, input, env));
+  return { ...result, newState: fromMacView(result.newState, state, view) };
+}
+
+function inMacView<T>(run: () => T): T {
+  const wasHome = homePath;
+  homePath = exchangeHome(HOME_PATH);
+  try {
+    return run();
+  } finally {
+    homePath = wasHome;
+  }
+}
+
+function processLine(state: TerminalState, input: string, env: TerminalEnv): CommandOutput {
   let trimmed = input.trim();
   let expandedFrom: OutputLine | null = null;
 
@@ -3546,7 +3585,7 @@ export function processCommand(state: TerminalState, input: string, env: Termina
     expandedFrom = { text: trimmed, type: 'info' };
   }
 
-  // Ubuntu's .bashrc sets HISTCONTROL=ignoreboth, Oh My Zsh hist_ignore_space and hist_ignore_dups:
+  // Ubuntu's .bashrc sets HISTCONTROL=ignoreboth, the simulator's .zshrc hist_ignore_space and hist_ignore_dups:
   // a line typed with a leading space, or the same as the one before, stays out of the history.
   // PowerShell keeps everything.
   const unrecorded = env !== 'windows' && (/^\s/.test(input) || state.commandHistory[state.commandHistory.length - 1] === trimmed);

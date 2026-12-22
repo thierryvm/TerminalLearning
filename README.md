@@ -54,8 +54,8 @@ Select your environment and everything adapts — the prompt style, the commands
 
 | | Linux | macOS | Windows |
 |---|---|---|---|
-| **Prompt** | `user@host:~$` | `➜ ~` | `PS C:\Users\user>` |
-| **Shell** | bash | zsh (Oh My Zsh style) | PowerShell |
+| **Prompt** | `user@host:~$` | `user@host ~ %` | `PS C:\Users\user>` |
+| **Shell** | bash | zsh | PowerShell |
 | **Example** | `ls`, `chmod`, `apt` | `ls`, `chmod`, `brew` | `dir`, `Set-ExecutionPolicy`, `winget` |
 
 This makes learning more realistic and less confusing — you practice the exact commands you'll actually use.

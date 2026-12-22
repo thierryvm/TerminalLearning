@@ -91,7 +91,7 @@ export const countsCurrentDirectory: Reached = (ctx) => {
 
 /** The path a learner typed (`~/x`, `$HOME\\x`, `../x`, quotes), as an absolute path without its first `/`. */
 const typedPath = (cwd: string[], typed: string): string => {
-  const path = typed.replace(/^(["'])(.*)\1$/, '$2').replace(/\\/g, '/').replace(/^(?:~|\$home)(?=\/|$)/i, '/home/user').replace(/^c:\/users(?=\/)/i, '/home');
+  const path = typed.replace(/^(["'])(.*)\1$/, '$2').replace(/\\/g, '/').replace(/^(?:~|\$home)(?=\/|$)/i, '/home/user').replace(/^(?:c:)?\/users(?=\/)/i, '/home');
   const out = path.startsWith('/') ? [] : [...cwd];
   for (const part of path.split('/')) {
     if (part === '..') out.pop();

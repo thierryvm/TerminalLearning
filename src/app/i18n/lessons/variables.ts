@@ -185,7 +185,7 @@ export const VARIABLES_EN: ModuleBody = {
         steps: [
           {
             instruction: 'Read alice\'s history file, in `/home/alice`. One line contains a password.',
-            instructionByEnv: { windows: 'Read the file where PSReadLine keeps your history: `AppData\\Roaming\\Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt`. One line contains a password.' },
+            instructionByEnv: { macos: 'Read alice\'s history file, in `/Users/alice`. One line contains a password.', windows: 'Read the file where PSReadLine keeps your history: `AppData\\Roaming\\Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt`. One line contains a password.' },
             hint: 'It has the same name as your own history file, given in the theory. The dot at the start counts.',
             hintByEnv: { windows: 'The command that reads a file, then this path. The theory also shows a shorter form, with parentheses.' },
           },
@@ -328,6 +328,9 @@ export const VARIABLES_EN: ModuleBody = {
         {
           content:
             '# Format of a crontab line:\n# minute   hour    day    month  day_of_week    command\n#   *         *      *      *          *          command\n\n# Examples:\n0 9 * * 1-5   /home/user/backup.sh      # Monday to Friday at 9am\n*/15 * * * *   /usr/bin/check-disk.sh    # Every 15 minutes\n0 0 1 * *      /home/user/monthly.sh     # 1st of the month at midnight',
+          contentByEnv: {
+            macos: '# Format of a crontab line:\n# minute   hour    day    month  day_of_week    command\n#   *         *      *      *          *          command\n\n# Examples:\n0 9 * * 1-5   /Users/user/backup.sh      # Monday to Friday at 9am\n*/15 * * * *   /usr/bin/check-disk.sh    # Every 15 minutes\n0 0 1 * *      /Users/user/monthly.sh     # 1st of the month at midnight',
+          },
           label: 'crontab syntax',
         },
         {

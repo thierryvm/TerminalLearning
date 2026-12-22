@@ -258,7 +258,7 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
   },
   'variables/shell-history': {
     linux: ['cat /home/alice/.bash_history', 'sudo chmod 600 /home/alice/.bash_history', 'ls -l /home/alice/.bash_history'],
-    macos: ['cat /home/alice/.zsh_history', 'sudo chmod 600 /home/alice/.zsh_history', 'ls -l /home/alice/.zsh_history'],
+    macos: ['cat /Users/alice/.zsh_history', 'sudo chmod 600 /Users/alice/.zsh_history', 'ls -l /Users/alice/.zsh_history'],
     windows: [
       'Get-Content AppData\\Roaming\\Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt',
       'Remove-Item AppData\\Roaming\\Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt',
