@@ -17,8 +17,7 @@ import {
   validateWc,
   validateComprendrePermissions,
   validateChmod,
-  validateChown,
-  validateSudo,
+    validateSudo,
   validateSecurityPermissions,
   validatePs,
   validateTop,
@@ -197,8 +196,12 @@ describe('validateWc', () => {
 // ── Permissions ───────────────────────────────────────────────────────────────
 describe('validateComprendrePermissions', () => {
   it('accepts "ls -l"', () => expect(validateComprendrePermissions('ls -l', linux)).toBe(true));
-  it('accepts "Get-Acl" on windows', () => expect(validateComprendrePermissions('Get-Acl', win)).toBe(true));
-  it('accepts "icacls" on windows', () => expect(validateComprendrePermissions('icacls /', win)).toBe(true));
+  it('accepts "Get-Acl" on windows', () => expect(validateComprendrePermissions('Get-Acl documents/notes.txt', win)).toBe(true));
+  it('accepts "icacls" on windows', () => expect(validateComprendrePermissions('icacls documents/notes.txt', win)).toBe(true));
+  it('rejects another file or folder', () => {
+    expect(validateComprendrePermissions('ls -l documents', linux)).toBe(false);
+    expect(validateComprendrePermissions('Get-Acl projets/script.sh', win)).toBe(false);
+  });
   it('rejects "ls"', () => expect(validateComprendrePermissions('ls', linux)).toBe(false));
 });
 
@@ -206,16 +209,7 @@ describe('validateChmod', () => {
   it('accepts "chmod +x projets/script.sh"', () => expect(validateChmod('chmod +x projets/script.sh', linux)).toBe(true));
   it('accepts "chmod 755 projets/script.sh"', () => expect(validateChmod('chmod 755 projets/script.sh', linux)).toBe(true));
   it('accepts "chmod u+x projets/script.sh"', () => expect(validateChmod('chmod u+x projets/script.sh', linux)).toBe(true));
-  it('accepts "Set-ExecutionPolicy RemoteSigned" on windows', () => expect(validateChmod('Set-ExecutionPolicy RemoteSigned', win)).toBe(true));
   it('rejects "chmod +x other.sh"', () => expect(validateChmod('chmod +x other.sh', linux)).toBe(false));
-});
-
-describe('validateChown', () => {
-  it('accepts "ls -la"', () => expect(validateChown('ls -la', linux)).toBe(true));
-  it('accepts "ls -al"', () => expect(validateChown('ls -al', linux)).toBe(true));
-  it('accepts "ls -l"', () => expect(validateChown('ls -l something', linux)).toBe(true));
-  it('accepts "Get-Acl" on windows', () => expect(validateChown('Get-Acl path', win)).toBe(true));
-  it('rejects "ls"', () => expect(validateChown('ls', linux)).toBe(false));
 });
 
 describe('validateSudo', () => {
@@ -248,12 +242,16 @@ describe('validateSecurityPermissions', () => {
 });
 
 describe('validateTop', () => {
-  it('accepts "ps aux"', () => expect(validateTop('ps aux', linux)).toBe(true));
-  it('accepts "top"', () => expect(validateTop('top', linux)).toBe(true));
-  it('accepts "ps aux" on macos', () => expect(validateTop('ps aux', macos)).toBe(true));
-  it('accepts "top" on macos', () => expect(validateTop('top', macos)).toBe(true));
-  it('accepts "Get-Process | Sort-Object" on windows', () => expect(validateTop('Get-Process | Sort-Object', win)).toBe(true));
-  it('rejects "ls"', () => expect(validateTop('ls', linux)).toBe(false));
+  it.each([
+    ['ps aux --sort=-%mem | head -5', linux], ['ps aux --sort -rss | head -n 5', linux], ['ps aux | sort -k4rn | head -5', linux], ['ps aux | sort -rnk4 | head -5', linux],
+    ['ps aux | sort -k3rn | head -5', macos], ['ps aux | sort -nr -k 3 | head -n 5', macos], ['ps aux -r | head -5', macos], ['ps aux | sort -k 3,3 -rn | head -5', macos],
+    ['Get-Process | Sort-Object WorkingSet -Descending | Select-Object -First 5', win], ['ps|sort ws -desc|select -first 5', win],
+  ] as const)('accepts %s', (cmd, env) => expect(validateTop(cmd, env)).toBe(true));
+  it.each([
+    ['ps aux --sort=-%cpu | head -5', linux], ['ps aux --sort=%mem | head -5', linux], ['ps aux --sort=-%mem | head -3', linux], ['ps aux --sort=-%mem', linux], ['ps aux', linux], ['top', linux],
+    ['ps aux | sort -k4rn | head -5', macos], ['ps aux | sort -k3n | head -5', macos], ['ps aux | sort -k3rn | head -3', macos],
+    ['Get-Process | Sort-Object CPU -Descending | Select-Object -First 5', win], ['Get-Process | Sort-Object WorkingSet | Select-Object -First 5', win], ['Get-Process | Sort-Object', win],
+  ] as const)('rejects %s', (cmd, env) => expect(validateTop(cmd, env)).toBe(false));
 });
 
 describe('validateBackground', () => {
@@ -302,6 +300,7 @@ describe('validateTee', () => {
   it('rejects another file name', () => expect(validateTee('ls | tee output.txt', linux)).toBe(false));
   it('rejects "||" (not a pipe)', () => expect(validateTee('ls || tee ma-liste.txt', linux)).toBe(false));
   it('rejects "ls > file.txt"', () => expect(validateTee('ls > file.txt', linux)).toBe(false));
+  it('rejects a list that comes from something else', () => expect(validateTee('echo bonjour | tee ma-liste.txt', linux)).toBe(false));
   it('rejects bare "ls"', () => expect(validateTee('ls', linux)).toBe(false));
 });
 
@@ -359,41 +358,46 @@ describe('validateCron', () => {
 
 // ── Réseau ────────────────────────────────────────────────────────────────────
 describe('validatePing', () => {
-  it('accepts "ping google.com"', () => expect(validatePing('ping google.com')).toBe(true));
-  it('accepts "ping 8.8.8.8"', () => expect(validatePing('ping 8.8.8.8')).toBe(true));
+  it('accepts "ping example.com"', () => expect(validatePing('ping example.com')).toBe(true));
+  it('rejects another server', () => expect(validatePing('ping google.com')).toBe(false));
   // THI-316 — options the lesson teaches must not be rejected.
-  it('accepts "ping -c 4 google.com" (Linux/macOS)', () => expect(validatePing('ping -c 4 google.com')).toBe(true));
-  it('accepts "ping -n 4 google.com" (Windows)', () => expect(validatePing('ping -n 4 google.com')).toBe(true));
-  it('accepts "ping -t google.com" (Windows continuous)', () => expect(validatePing('ping -t google.com')).toBe(true));
-  it('accepts "ping -i 0.2 google.com" (fast ping, taught in lesson)', () => expect(validatePing('ping -i 0.2 google.com')).toBe(true));
+  it('accepts "ping -c 4 example.com" (Linux/macOS)', () => expect(validatePing('ping -c 4 example.com')).toBe(true));
+  it('accepts "ping -n 4 example.com" (Windows)', () => expect(validatePing('ping -n 4 example.com')).toBe(true));
+  it('accepts "ping -t example.com" (Windows continuous)', () => expect(validatePing('ping -t example.com')).toBe(true));
+  it('accepts "ping -i 0.2 example.com" (fast ping, taught in lesson)', () => expect(validatePing('ping -i 0.2 example.com')).toBe(true));
   it('rejects bare "ping"', () => expect(validatePing('ping')).toBe(false));
   it('rejects "ping -c 4" (no host)', () => expect(validatePing('ping -c 4')).toBe(false));
 });
 
 describe('validateCurl', () => {
-  it('accepts "curl https://example.com"', () => expect(validateCurl('curl https://example.com', linux)).toBe(true));
-  it('accepts "Invoke-WebRequest -Uri https://example.com" on windows', () => expect(validateCurl('Invoke-WebRequest -Uri https://example.com', win)).toBe(true));
-  // THI-316 — flags may precede the URL; a URL is now required (W1 fix).
-  it('accepts "curl -I https://example.com"', () => expect(validateCurl('curl -I https://example.com', linux)).toBe(true));
-  it('accepts "curl -s https://api.github.com | jq ."', () => expect(validateCurl('curl -s https://api.github.com | jq .', linux)).toBe(true));
-  it('rejects bare "curl"', () => expect(validateCurl('curl', linux)).toBe(false));
-  it('rejects "curl foo" (no URL — was accepted before)', () => expect(validateCurl('curl foo', linux)).toBe(false));
+  it.each([
+    ['curl https://api.github.com', linux], ['curl -s https://api.github.com | jq .', linux], ['curl "https://api.github.com/"', macos],
+    ['curl.exe https://api.github.com', win], ['Invoke-WebRequest -Uri https://api.github.com', win], ['irm https://api.github.com', win],
+  ] as const)('accepts %s', (cmd, env) => expect(validateCurl(cmd, env)).toBe(true));
+  it.each([
+    ['curl', linux], ['curl foo', linux], ['curl https://example.com', linux], ['curl -I https://api.github.com', linux],
+    ['curl -o reponse.json https://api.github.com', linux], ['curl https://api.github.com.example.com', linux],
+  ] as const)('rejects %s', (cmd, env) => expect(validateCurl(cmd, env)).toBe(false));
 });
 
 describe('validateWget', () => {
-  it('accepts "wget https://example.com/file"', () => expect(validateWget('wget https://example.com/file', linux)).toBe(true));
-  it('accepts Invoke-WebRequest with -OutFile on windows', () => expect(validateWget('Invoke-WebRequest https://example.com/f.zip -OutFile f.zip', win)).toBe(true));
-  it('accepts iwr with -OutFile on windows', () => expect(validateWget('iwr -OutFile f.zip https://example.com/f.zip', win)).toBe(true));
-  it('rejects iwr without -OutFile: nothing is saved', () => expect(validateWget('iwr https://example.com', win)).toBe(false));
-  it('rejects bare "wget"', () => expect(validateWget('wget', linux)).toBe(false));
+  it.each([
+    ['wget https://example.com/fichier.zip', linux], ['wget -c https://example.com/fichier.zip', macos], ['curl -O https://example.com/fichier.zip', macos], ['curl -LO https://example.com/fichier.zip', linux],
+    ['Invoke-WebRequest https://example.com/fichier.zip -OutFile fichier.zip', win], ['iwr -OutFile fichier.zip https://example.com/fichier.zip', win],
+  ] as const)('accepts %s', (cmd, env) => expect(validateWget(cmd, env)).toBe(true));
+  it.each([
+    ['wget', linux], ['wget https://example.com/archive.zip', linux], ['curl https://example.com/fichier.zip', linux],
+    ['iwr https://example.com/fichier.zip', win], ['iwr https://example.com/fichier.zip -OutFile autre.zip', win],
+  ] as const)('rejects %s', (cmd, env) => expect(validateWget(cmd, env)).toBe(false));
 });
 
 describe('validateDns', () => {
-  it('accepts "nslookup google.com"', () => expect(validateDns('nslookup google.com', linux)).toBe(true));
-  it('accepts "dig google.com"', () => expect(validateDns('dig google.com', linux)).toBe(true));
-  it('accepts "Resolve-DnsName google.com" on windows', () => expect(validateDns('Resolve-DnsName google.com', win)).toBe(true));
-  it('accepts "nslookup google.com" on windows', () => expect(validateDns('nslookup google.com', win)).toBe(true));
-  it('rejects "ping google.com"', () => expect(validateDns('ping google.com', linux)).toBe(false));
+  it('accepts "nslookup example.com"', () => expect(validateDns('nslookup example.com', linux)).toBe(true));
+  it('accepts "dig example.com"', () => expect(validateDns('dig example.com', linux)).toBe(true));
+  it('accepts "Resolve-DnsName example.com" on windows', () => expect(validateDns('Resolve-DnsName example.com', win)).toBe(true));
+  it('accepts "nslookup example.com" on windows', () => expect(validateDns('nslookup example.com', win)).toBe(true));
+  it('rejects another name', () => expect(validateDns('nslookup google.com', linux)).toBe(false));
+  it('rejects "ping example.com"', () => expect(validateDns('ping example.com', linux)).toBe(false));
 });
 
 describe('validateSsh', () => {
@@ -403,7 +407,12 @@ describe('validateSsh', () => {
 });
 
 describe('validateScp', () => {
-  it('accepts valid scp command', () => expect(validateScp('scp file.txt user@host:/path')).toBe(true));
+  it('accepts valid scp command', () => expect(validateScp('scp documents/notes.txt user@serveur.example.com:/home/user/')).toBe(true));
+  it('rejects another file, account or server, and the copy the other way', () => {
+    expect(validateScp('scp fichier.txt user@serveur.example.com:/home/user/')).toBe(false);
+    expect(validateScp('scp documents/notes.txt root@serveur.example.com:/home/user/')).toBe(false);
+    expect(validateScp('scp user@serveur.example.com:/home/user/notes.txt documents/')).toBe(false);
+  });
   it('rejects "scp file.txt"', () => expect(validateScp('scp file.txt')).toBe(false));
 });
 
@@ -549,7 +558,14 @@ describe('validateMkdir on windows is anchored', () => {
 });
 
 describe('validateChmod on windows teaches RemoteSigned only', () => {
-  it('accepts RemoteSigned', () => expect(validateChmod('Set-ExecutionPolicy RemoteSigned', win)).toBe(true));
+  it('rejects the whole PC and this window: the exercise asks for the account', () => {
+    expect(validateChmod('Set-ExecutionPolicy RemoteSigned', win)).toBe(false);
+    expect(validateChmod('Set-ExecutionPolicy -Scope Process RemoteSigned', win)).toBe(false);
+  });
+  it('accepts the policy first, by name, or forced', () => {
+    expect(validateChmod('Set-ExecutionPolicy RemoteSigned -Scope CurrentUser', win)).toBe(true);
+    expect(validateChmod('Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser -Force', win)).toBe(true);
+  });
   it('accepts -Scope before the policy', () => expect(validateChmod('Set-ExecutionPolicy -Scope CurrentUser RemoteSigned', win)).toBe(true));
   it('rejects Unrestricted and Bypass', () => {
     expect(validateChmod('Set-ExecutionPolicy Unrestricted', win)).toBe(false);

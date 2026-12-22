@@ -15,6 +15,7 @@
  */
 import type { DirectoryNode, FSNode, GitCommit, GitState, TerminalEnv, TerminalState } from './commands/types';
 import { dotGit, syncGit } from './commands/git';
+import { processesOf } from './commands/processes';
 import { SITE_DIR, SITE_OWNER } from './commands/localSite';
 import { fileMode, nodeAt, readTree, type Tree, withNode } from './commands/gitTree';
 
@@ -314,6 +315,27 @@ export const sshDirectoryOpenKey: LessonSetup = {
     };
   },
   note: 'Un dossier ~/.ssh (simulé) contient une paire de clés. La clé privée y est lisible par tout le monde.',
+};
+
+/** `projets/script.sh` without its execute right: the chmod exercise gives it back. `outil.sh` is there to practise the theory. */
+export const scriptNotExecutable: LessonSetup = {
+  apply: (s) => {
+    const script = nodeAt(s.root, ['home', 'user', 'projets', 'script.sh']);
+    if (script?.type !== 'file') return s;
+    const root = withNode(s.root, ['home', 'user', 'projets', 'script.sh'], { ...script, permissions: '-rw-r--r--' });
+    return { ...s, root: withNode(root, ['home', 'user', 'outil.sh'], file('#!/bin/bash\necho "Outil prêt"\n', '-rw-r--r--')) };
+  },
+  note: 'Le script projets/script.sh a perdu son droit d\'exécution.',
+  noteByEnv: { windows: '' },
+};
+
+/** PID of the server the kill exercise is about: the theory stops another one, `node`. */
+export const STUCK_SERVER = { pid: 3107, name: 'python3' } as const;
+
+/** A forgotten `python3` server runs next to the usual processes. */
+export const stuckServer: LessonSetup = {
+  apply: (s) => ({ ...s, processes: [...processesOf(s), { ...STUCK_SERVER, owner: 'user' }] }),
+  note: 'Un serveur python3 oublié tourne dans ce terminal.',
 };
 
 /**

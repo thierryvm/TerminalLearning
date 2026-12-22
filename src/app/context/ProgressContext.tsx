@@ -1,6 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Database } from '../types/database';
 import type { Module } from '../data/curriculum';
-import { mergeProgress, getDelta } from '../lib/progressSync';
+import {
+  completeState, earnedLessons, getDelta, mergeProgress, restartState, settleLessons,
+  type ProgressState,
+} from '../lib/progressSync';
 
 // Dynamic import — same chunk deferral as AuthContext. Supabase SDK (194 kB)
 // loads in parallel with initial render, never blocking FCP.
@@ -13,15 +18,14 @@ import { useFreeAccess } from '../lib/freeAccess';
 
 export type SyncStatus = 'local' | 'syncing' | 'synced' | 'error';
 
-interface ProgressState {
-  completedLessons: Record<string, boolean>;
-}
-
 interface ProgressContextValue {
   progress: ProgressState;
   syncStatus: SyncStatus;
   completeLesson: (moduleId: string, lessonId: string) => void;
+  /** Done in the current run (a restart turns it off). */
   isLessonCompleted: (moduleId: string, lessonId: string) => boolean;
+  /** Done at least once, before or after a restart: homework, access. */
+  isLessonEarned: (moduleId: string, lessonId: string) => boolean;
   isModuleCompleted: (moduleId: string) => boolean;
   getModuleProgress: (moduleId: string) => { completed: number; total: number };
   /** Set of module IDs where all lessons are completed */
@@ -33,6 +37,7 @@ interface ProgressContextValue {
   totalCompleted: number;
   totalLessons: number;
   overallProgress: number;
+  /** Every lesson to do again; whatever was unlocked stays unlocked. */
   resetProgress: () => void;
 }
 
@@ -119,7 +124,10 @@ function loadProgress(): ProgressState {
     return { completedLessons: {} };
   }
 
-  const raw = readRawProgress();
+  return parseProgress(readRawProgress());
+}
+
+function parseProgress(raw: string | null): ProgressState {
   if (!raw) return { completedLessons: {} };
 
   // Narrow try/catch around JSON.parse only — per Sourcery review on PR #242.
@@ -142,16 +150,23 @@ function loadProgress(): ProgressState {
  * cast as-is and crashed the first `Object.keys(progress.completedLessons)`.
  */
 export function toProgressState(value: unknown): ProgressState {
-  const completedLessons: Record<string, boolean> = {};
-  if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
-    const lessons = (value as { completedLessons?: unknown }).completedLessons;
-    if (typeof lessons === 'object' && lessons !== null && !Array.isArray(lessons)) {
-      for (const [key, done] of Object.entries(lessons)) {
-        if (done === true) completedLessons[key] = true;
-      }
-    }
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return { completedLessons: {} };
+  const stored = value as Record<keyof ProgressState, unknown>;
+  const state: ProgressState = { completedLessons: toLessonFlags(stored.completedLessons) };
+  // Absent for a learner who never restarted: the stored value stays as it was.
+  if (stored.archivedLessons) state.archivedLessons = toLessonFlags(stored.archivedLessons);
+  if (stored.pendingLessons) state.pendingLessons = toLessonFlags(stored.pendingLessons);
+  if (stored.restartPending === true) state.restartPending = true;
+  return state;
+}
+
+function toLessonFlags(value: unknown): Record<string, boolean> {
+  const flags: Record<string, boolean> = {};
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return flags;
+  for (const [key, done] of Object.entries(value)) {
+    if (done === true) flags[key] = true;
   }
-  return { completedLessons };
+  return flags;
 }
 
 function saveProgress(state: ProgressState) {
@@ -188,6 +203,29 @@ function clearProgressLocalCache(): void {
   } catch {}
 }
 
+/** Puts every lesson of the account's current run in the archive (migration 049). */
+function archiveRemoteProgress(client: SupabaseClient<Database>, userId: string) {
+  return client
+    .from('progress')
+    .update({ archived_at: new Date().toISOString() })
+    .eq('user_id', userId)
+    .is('archived_at', null);
+}
+
+/** Keeps `request` in `inFlight` until it settles. */
+function tracked<T>(inFlight: Set<PromiseLike<unknown>>, request: PromiseLike<T>): Promise<T> {
+  const promise = Promise.resolve(request);
+  inFlight.add(promise);
+  const forget = () => { inFlight.delete(promise); };
+  promise.then(forget, forget);
+  return promise;
+}
+
+/** The account has the restart. */
+function settleRestart(state: ProgressState): ProgressState {
+  return { ...state, restartPending: undefined };
+}
+
 // ─── Context ──────────────────────────────────────────────────────────────────
 
 const ProgressContext = createContext<ProgressContextValue | null>(null);
@@ -197,7 +235,7 @@ const ProgressContext = createContext<ProgressContextValue | null>(null);
  * @description Single source of truth for lesson progress.
  * - Offline: localStorage only (syncStatus = 'local')
  * - Online: merges with Supabase on auth, upserts on each lesson completion
- * - Merge rule: Math.max — completed is never downgraded
+ * - Merge rule: a lesson done once is never lost (done, or archived by a restart)
  */
 // Lazily-loaded curriculum bundle — excluded from the main JS chunk to reduce TBT/INP.
 // Both curriculum and unlocking are loaded together since unlocking statically imports curriculum.
@@ -220,6 +258,25 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   const [currBundle, setCurrBundle] = useState<CurriculumBundle | null>(null);
   // Keep a stable ref so callbacks can read the latest bundle without stale closures
   const currBundleRef = useRef<CurriculumBundle | null>(null);
+  // The restart being sent to the account: a lesson done right after it waits,
+  // so the account never archives a lesson of the new run.
+  const restartJob = useRef<Promise<void>>(Promise.resolve());
+  // Number of restarts since mount: a sync that started before one knows its rows are out of date.
+  const restarts = useRef(0);
+  // Lessons done since mount, in order: a sync that started before one read its row too early.
+  const completions = useRef<string[]>([]);
+  // Lesson writes on their way: a restart waits for them, or a late one would undo it.
+  const writes = useRef(new Set<PromiseLike<unknown>>());
+
+  // Another tab changed the progress: adopt it. Saving from an old copy would
+  // bring back the lessons a restart has just archived there.
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === STORAGE_KEY || e.key === null) setProgress(parseProgress(readRawProgress()));
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
 
   // Sync ref with state in a layout effect to avoid ESLint warns about refs during render
   useLayoutEffect(() => {
@@ -303,6 +360,10 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
         // a newer sync — those paths already set the correct syncStatus.
         const superseded = () => cancelled || activeUserId !== userId;
 
+        const restartsAtStart = restarts.current;
+        const completionsAtStart = completions.current.length;
+        const pendingAtStart = loadProgress().pendingLessons;
+
         // Abort if Supabase doesn't respond within 5 s — prevents a long yellow dot.
         // Free-tier cold starts are typically < 3 s; 5 s gives a safe margin.
         const abortTimer = setTimeout(() => controller.abort(), 5_000);
@@ -315,9 +376,22 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
         }, 10_000);
 
         try {
+          // A restart made offline, or whose request failed, goes first.
+          if (loadProgress().restartPending) {
+            const { error: restartError } = await archiveRemoteProgress(client, userId)
+              .abortSignal(controller.signal);
+            if (superseded()) return;
+            if (restartError) throw restartError;
+            if (restarts.current === restartsAtStart) {
+              setProgress((prev) => settleRestart(prev));
+              // Read back from the cache just below, before React applies the update above.
+              saveProgress(settleRestart(loadProgress()));
+            }
+          }
+
           const { data: remote, error } = await client
             .from('progress')
-            .select('lesson_id, completed')
+            .select('lesson_id, completed, archived_at')
             .eq('user_id', userId)
             .abortSignal(controller.signal);
 
@@ -328,18 +402,19 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
 
           // Server constraint (migration 036): `<module-id>/<lesson-id>`. One
           // malformed local key would reject the whole batch, so it is skipped.
-          const delta = getDelta(local.completedLessons, remote ?? []).filter((id) => LESSON_KEY_RX.test(id));
+          const delta = getDelta(local, remote ?? []).filter((id) => LESSON_KEY_RX.test(id));
           if (delta.length > 0) {
             const upserts = delta.map((lesson_id) => ({
               user_id: userId,
               lesson_id,
               completed: true as const,
               completed_at: new Date().toISOString(),
+              archived_at: null,
             }));
-            const { error: upsertError } = await client
+            const { error: upsertError } = await tracked(writes.current, client
               .from('progress')
               .upsert(upserts, { onConflict: 'user_id,lesson_id' })
-              .abortSignal(controller.signal);
+              .abortSignal(controller.signal));
             if (upsertError) throw upsertError;
           }
 
@@ -348,8 +423,20 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
           // flight is already saved locally and must not be overwritten by
           // the snapshot taken before the request.
           const latest = loadProgress();
+          // Same for a restart clicked meanwhile: the rows read above predate it.
+          const restarted = restarts.current !== restartsAtStart;
+          // And for a lesson done again meanwhile: its row was read as archived.
+          const doneSince = Object.fromEntries(completions.current.slice(completionsAtStart).map((k) => [k, true]));
+          const merged = mergeProgress({
+            ...latest,
+            restartPending: restarted || latest.restartPending,
+            pendingLessons: { ...pendingAtStart, ...doneSince, ...latest.pendingLessons },
+          }, remote ?? []);
+          const settled = restarted ? latest : settleLessons(latest, Object.keys(local.pendingLessons ?? {}));
           const mergedState: ProgressState = {
-            completedLessons: mergeProgress(latest.completedLessons, remote ?? []),
+            ...settled,
+            completedLessons: merged.completedLessons,
+            archivedLessons: merged.archivedLessons,
           };
           saveProgress(mergedState);
           setProgress(mergedState);
@@ -452,12 +539,11 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   // ── Complete a lesson + upsert to Supabase ─────────────────────────────────
   const completeLesson = useCallback((moduleId: string, lessonId: string) => {
     const key = `${moduleId}/${lessonId}`;
+    const ownerAtClick = getStoredOwner();
+    completions.current.push(key);
     setProgress((prev) => {
       if (prev.completedLessons[key]) return prev;
-      const next: ProgressState = {
-        ...prev,
-        completedLessons: { ...prev.completedLessons, [key]: true },
-      };
+      const next = completeState(prev, key);
       saveProgress(next);
 
       // THI-186 security fix : ensure the owner marker is set so the next
@@ -474,23 +560,34 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       // already persisted to localStorage above (saveProgress), so a remote
       // failure only downgrades the sync indicator — no data is lost, and the
       // next sync on auth change / reload reconciles.
-      supabaseLoader
+      restartJob.current
+        .then(() => supabaseLoader)
         .then(({ supabase }) => {
           if (!supabase) return;
           return supabase.auth.getSession().then(({ data }) => {
             if (!data.session?.user) return;
             const userId = data.session.user.id;
+            // Someone else signed in while this write was waiting: not their lesson.
+            if (ownerAtClick && ownerAtClick !== GUEST_OWNER && ownerAtClick !== userId) return;
             // Promote the owner marker now that we know who is authenticated —
             // any future sign-out / account switch will correctly clear.
             setStoredOwner(userId);
-            return supabase
+            return tracked(writes.current, supabase
               .from('progress')
               .upsert(
-                { user_id: userId, lesson_id: key, completed: true as const, completed_at: new Date().toISOString() },
+                { user_id: userId, lesson_id: key, completed: true as const, completed_at: new Date().toISOString(), archived_at: null },
                 { onConflict: 'user_id,lesson_id' }
-              )
+              ))
               .then(({ error }) => {
                 setSyncStatus(error ? 'error' : 'synced');
+                if (error) return;
+                setProgress((latest) => {
+                  // A restart still to send would archive this lesson: keep it pending, to send again after.
+                  if (latest.restartPending || !latest.pendingLessons?.[key]) return latest;
+                  const settled = settleLessons(latest, [key]);
+                  saveProgress(settled);
+                  return settled;
+                });
               });
           });
         })
@@ -506,6 +603,12 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     (moduleId: string, lessonId: string) =>
       !!progress.completedLessons[`${moduleId}/${lessonId}`],
     [progress]
+  );
+
+  const earned = useMemo(() => earnedLessons(progress), [progress]);
+  const isLessonEarned = useCallback(
+    (moduleId: string, lessonId: string) => !!earned[`${moduleId}/${lessonId}`],
+    [earned]
   );
 
   const isModuleCompleted = useCallback(
@@ -530,42 +633,73 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   );
 
   const resetProgress = useCallback(() => {
-    const empty: ProgressState = { completedLessons: {} };
-    setProgress(empty);
-    saveProgress(empty);
-    // THI-186 : an explicit reset wipes the owner too — the next interaction
-    // (guest action or sign-in) will re-stamp the owner correctly. This avoids
-    // a stale owner pointing at a now-empty cache.
-    try {
-      localStorage.removeItem(STORAGE_OWNER_KEY);
-    } catch {}
+    // The owner marker stays: without it the next load would take the archive
+    // for a legacy cache and drop it (applyLegacyOwnerMigrationIfNeeded), and
+    // every module would lock again.
+    const owner = getStoredOwner();
+    if (!owner) setStoredOwner(GUEST_OWNER);
+    const signedIn = !!owner && owner !== GUEST_OWNER;
+    const next = restartState(loadProgress(), signedIn);
+    restarts.current += 1;
+    saveProgress(next);
+    setProgress((prev) => restartState(prev, signedIn));
+    if (!signedIn) return;
+
+    const restart = restarts.current;
+    const settledWrites = Promise.race([
+      Promise.allSettled([...writes.current]),
+      new Promise((resolve) => { setTimeout(resolve, 5_000); }),
+    ]);
+    restartJob.current = settledWrites
+      .then(() => supabaseLoader)
+      .then(async ({ supabase }) => {
+        if (!supabase) return;
+        const { data } = await supabase.auth.getSession();
+        if (data.session?.user.id !== owner) return;
+        // Bounded: the lessons done after the restart wait for this request.
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 5_000);
+        const { error } = await archiveRemoteProgress(supabase, owner)
+          .abortSignal(controller.signal);
+        clearTimeout(timer);
+        if (error) throw error;
+        // A newer restart has its own request.
+        if (restarts.current !== restart) return;
+        setProgress((latest) => {
+          const settled = settleRestart(latest);
+          saveProgress(settled);
+          return settled;
+        });
+        setSyncStatus('synced');
+      })
+      // Kept as `restartPending`: the next sync sends it again.
+      .catch(() => setSyncStatus('error'));
   }, []);
 
   const totalCompleted = Object.values(progress.completedLessons).filter(Boolean).length;
   const totalLessons = currBundle?.getTotalLessons() ?? 0;
   const overallProgress = totalLessons > 0 ? Math.round((totalCompleted / totalLessons) * 100) : 0;
 
-  // Derive both module ID sets from lesson-level progress in a single pass:
-  //  • completedModuleIds — ALL lessons done; satisfies downstream prerequisites.
-  //  • startedModuleIds    — ≥1 lesson done; stays unlocked even if a prerequisite
+  // Derive the module ID sets from lesson-level progress in a single pass:
+  //  • completedModuleIds — ALL lessons done in the current run: what is shown as done.
+  //  • earnedModuleIds    — ALL lessons done at least once; satisfies downstream
+  //    prerequisites, so « Recommencer à zéro » locks nothing again.
+  //  • startedModuleIds   — ≥1 lesson done at least once; stays unlocked even if a prerequisite
   //    later drops below 100% (sticky access, THI-309) — prevents the retroactive
   //    re-lock when a new lesson is inserted into an early module. The strict gate
-  //    (completedModuleIds) still controls fresh unlocking of never-touched modules.
-  const { completedModuleIds, startedModuleIds } = useMemo(() => {
+  //    (earnedModuleIds) still controls fresh unlocking of never-touched modules.
+  const { completedModuleIds, earnedModuleIds, startedModuleIds } = useMemo(() => {
     const completed = new Set<string>();
+    const everDone = new Set<string>();
     const started = new Set<string>();
     for (const mod of currBundle?.curriculum ?? []) {
-      let all = true;
-      let any = false;
-      for (const l of mod.lessons) {
-        if (progress.completedLessons[`${mod.id}/${l.id}`]) any = true;
-        else all = false;
-      }
-      if (all) completed.add(mod.id);
-      if (any) started.add(mod.id);
+      const keys = mod.lessons.map((l) => `${mod.id}/${l.id}`);
+      if (keys.every((k) => progress.completedLessons[k])) completed.add(mod.id);
+      if (keys.every((k) => earned[k])) everDone.add(mod.id);
+      if (keys.some((k) => earned[k])) started.add(mod.id);
     }
-    return { completedModuleIds: completed, startedModuleIds: started };
-  }, [progress, currBundle]);
+    return { completedModuleIds: completed, earnedModuleIds: everDone, startedModuleIds: started };
+  }, [progress, earned, currBundle]);
 
   // Free access (opt-in, lib/freeAccess.ts) opens every module; progress is
   // recorded as usual. The guided path stays the default.
@@ -574,16 +708,19 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   const isModUnlocked = useCallback(
     (moduleId: string) =>
       freeAccess ||
-      (currBundle?.isModuleUnlocked(moduleId, completedModuleIds, startedModuleIds) ?? true),
-    [completedModuleIds, startedModuleIds, currBundle, freeAccess],
+      (currBundle?.isModuleUnlocked(moduleId, earnedModuleIds, startedModuleIds) ?? true),
+    [earnedModuleIds, startedModuleIds, currBundle, freeAccess],
   );
 
   const unlockTree = useMemo(() => {
-    const tree = currBundle?.getModuleUnlockTree(completedModuleIds, startedModuleIds) ?? [];
+    const tree = (currBundle?.getModuleUnlockTree(earnedModuleIds, startedModuleIds) ?? []).map((u) => ({
+      ...u,
+      completed: completedModuleIds.has(u.moduleId),
+    }));
     return freeAccess
       ? tree.map((u) => ({ ...u, unlocked: true, missingPrerequisites: [], missingPrerequisiteLabels: [] }))
       : tree;
-  }, [completedModuleIds, startedModuleIds, currBundle, freeAccess]);
+  }, [completedModuleIds, earnedModuleIds, startedModuleIds, currBundle, freeAccess]);
 
   return (
     <ProgressContext.Provider
@@ -592,6 +729,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
         syncStatus,
         completeLesson,
         isLessonCompleted,
+        isLessonEarned,
         isModuleCompleted,
         getModuleProgress,
         completedModuleIds,

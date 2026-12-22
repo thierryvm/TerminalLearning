@@ -17,6 +17,18 @@
 
 ---
 
+## 🧭 22 décembre 2026 — Le résultat d'abord, dans quatre modules de plus
+
+*Exercices · Permissions, Processus, Redirection, Réseau · deuxième lot sur quatre*
+
+**Le défi :** demander un résultat oblige à le reconnaître sous toutes ses formes. Avant la mise en ligne, environ 450 réponses, justes et fausses, ont été rejouées dans le terminal. Des réponses justes étaient refusées, comme `ls . -l`, et une copie `scp` d'un fichier absent annonçait un succès.
+
+**La décision :** l'exercice regarde ce que la commande a produit : le fichier créé, la liste affichée, le processus arrêté. La théorie montre un autre exemple que celui de l'exercice, sur chaque système. Pour `kill`, l'élève doit lire lui-même le numéro du serveur oublié : ce n'est plus celui de la leçon.
+
+**L'impact :** 20 leçons de plus, en français et en anglais, sur Linux, macOS et Windows. Le terminal progresse aussi : `ps aux --sort=-%mem` trie vraiment, `scp` refuse un fichier qui n'existe pas, et `nslookup` donne la même adresse que `ping`. Neuf écarts entre la théorie et le terminal disparaissent. Restent Git, GitHub, l'IA et la Sécurité offensive.
+
+---
+
 ## 💬 22 décembre 2026 — Le tuteur IA lit la leçon avec toi
 
 *Tuteur IA · design · Claude 5.6 · Gemini 3.8*
@@ -26,6 +38,18 @@
 **La décision :** le panneau se place à côté de la leçon, sans flou ; sur grand écran, la page lui fait de la place. Le tuteur lit la théorie et l'énoncé, dans le système et la langue choisis, et ne donne jamais la commande qui résout l'exercice ni la solution d'une épreuve. Il propose des questions toutes prêtes, rend le texte d'une question restée sans réponse et peut être arrêté en pleine phrase.
 
 **L'impact :** les 82 leçons sont connues du tuteur, dans deux langues et trois systèmes. Claude Sonnet 5.6 devient le modèle par défaut, et Claude Haiku 5.5 arrive, environ 20 fois moins cher. L'accord de l'élève est redemandé, car le texte de la leçon part désormais avec la question.
+
+---
+
+## 🔄 22 décembre 2026 — Recommencer à zéro, sans se reverrouiller
+
+*Tableau de bord · leçons · compte*
+
+**Le défi :** refaire le cours depuis le début était impossible. Le bouton « Réinitialiser » d'une leçon rendait un terminal neuf, mais affichait toujours « Exercice déjà réussi ». Et tout remettre à zéro aurait refermé les modules déjà gagnés.
+
+**La décision :** « Réinitialiser » montre maintenant l'exercice comme au premier jour. Le tableau de bord gagne « Recommencer à zéro », avec une confirmation : les leçons redeviennent à faire, et sont archivées au lieu d'être effacées. Ce qui a été réussi une fois garde donc ses modules ouverts, sur tous les appareils du compte.
+
+**L'impact :** la progression affichée repart de 0, rien ne se referme. Les devoirs, les épreuves de parcours et les attestations ne bougent pas. 19 nouveaux tests, dont une remise à zéro faite hors ligne et une autre lancée en pleine synchronisation.
 
 ---
 

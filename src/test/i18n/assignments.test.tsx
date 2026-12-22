@@ -33,7 +33,7 @@ vi.mock('@/lib/hooks/useMyAssignments', () => ({
   }),
 }));
 vi.mock('@/app/context/ProgressContext', () => ({
-  useProgress: () => ({ isLessonCompleted: (m: string, l: string) => `${m}/${l}` === 'navigation/pwd' }),
+  useProgress: () => ({ isLessonEarned: (m: string, l: string) => `${m}/${l}` === 'navigation/pwd' }),
 }));
 
 const { ClassAssignmentsSection } = await import('../../app/components/teacher/ClassAssignmentsSection');
