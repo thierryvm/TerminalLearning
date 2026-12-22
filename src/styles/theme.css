@@ -1008,6 +1008,7 @@
    * 12 px gutter, at 4.1:1 on the page background, so it stays easy to find
    * (WCAG 1.4.11 asks for 3:1). Mouse screens only: touch screens keep their
    * native bar, which takes no room. High-contrast mode keeps the system one.
+   * On a Mac with a trackpad this bar stays visible and takes its 12 px.
    * The page's own bar (html) is left alone: only the public pages scroll there.
    * Do not set `scrollbar-width` or `scrollbar-color` in Chromium: either one
    * turns every ::-webkit-scrollbar rule off.

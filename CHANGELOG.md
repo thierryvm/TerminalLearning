@@ -11,7 +11,7 @@
 
 **Le défi :** la barre grise du navigateur, avec ses flèches, coupait l'écran entre le contenu et le tuteur IA.
 
-**La décision :** une barre fine et arrondie, plus claire au survol, la même partout dans l'application. Elle garde un contraste de plus de 4 pour 1 avec le fond : discrète, mais toujours facile à trouver. Les téléphones et le mode contraste élevé gardent la barre du système.
+**La décision :** une barre fine et arrondie, plus claire au survol, la même partout dans l'application. Elle garde un contraste de plus de 3 pour 1 avec le fond : discrète, mais toujours facile à trouver. Les téléphones et le mode contraste élevé gardent la barre du système.
 
 **L'impact :** le menu, les leçons, le terminal et le tuteur partagent le même dessin.
 
