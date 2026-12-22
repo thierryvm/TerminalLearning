@@ -95,6 +95,7 @@ export const CURRICULUM_EN: Record<string, ModuleText> = {
       'shell-config': { title: 'Shell configuration files' },
       raccourcis: { title: 'Aliases — Your own shortcuts' },
       invite: { title: 'The prompt — A terminal you like' },
+      themes: { title: 'Themes and plugins — A terminal ready to use' },
       'shell-history': { title: 'Shell history — What your commands give away' },
       dotenv: { title: '.env files — Secrets and configuration' },
       scripts: { title: 'Bash scripts — Automate your tasks' },

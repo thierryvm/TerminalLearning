@@ -1,4 +1,5 @@
 import type { PromptPiece } from '../data/commands/promptStyle';
+import { GlyphText, hasGlyph } from './PromptGlyph';
 
 /** What stands before the cursor: the system's own prompt, or the coloured pieces of the one the learner wrote. */
 export type Prompt = string | PromptPiece[];
@@ -33,7 +34,13 @@ function Pieces({ pieces, className }: { pieces: PromptPiece[]; className: strin
   return (
     <span className={`text-[var(--github-text-primary)] max-w-full whitespace-pre-wrap break-all ${className}`} data-prompt="custom">
       {pieces.map((piece, i) => (
-        <span key={i} className={piece.bold ? 'font-bold' : undefined} style={piece.color ? { color: piece.color } : undefined}>{piece.text}</span>
+        <span
+          key={i}
+          className={[piece.bold ? 'font-bold' : '', piece.bg || hasGlyph(piece.text) ? 'inline-block max-w-full min-h-[1.4em] leading-[1.4em] align-top' : ''].join(' ').trim() || undefined}
+          style={piece.color || piece.bg ? { color: piece.color, backgroundColor: piece.bg } : undefined}
+        >
+          <GlyphText text={piece.text} />
+        </span>
       ))}
     </span>
   );

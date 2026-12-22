@@ -17,6 +17,18 @@
 
 ---
 
+## ✨ 22 December 2026 — Themes, and the Git branch in plain sight
+
+*Variables & Scripts · 1 lesson · 104 lessons in all*
+
+**The challenge:** learners could draw their own prompt, but not install the one everybody admires: coloured segments, icons, and the Git branch always visible. The tools that draw it were named, never tried.
+
+**The decision:** a third lesson follows the prompt. Each system has its tool: Starship on Linux, Oh My Zsh on a Mac, Oh My Posh on Windows. The terminal of the application shows three themes to choose from on each system, copied from the real tools, with no font to install. The exercise ends with a secret menu: a `menu` command that shows your own memo.
+
+**The impact:** a terminal you want to come back to, and a branch you can no longer mix up. The lesson also recalls that a theme is a program, to be taken from its source.
+
+---
+
 ## 🔒 22 December 2026 — The terminal refuses what a real machine would refuse
 
 *Network · SSH · PowerShell · AI module*
