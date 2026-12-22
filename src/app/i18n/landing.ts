@@ -353,10 +353,10 @@ export const LANDING_CONTENT_EN = {
     {
       group: 'Learn',
       items: [
-        '14 progressive modules, from navigation to cybersecurity',
+        '15 progressive modules, from navigation to cybersecurity',
         'A terminal to practise in: pipes, redirections, scripts, Git',
         'Sort, count, cut and compare text, with real questions',
-        'Your terminal your way: shortcuts, a prompt in colour and themes',
+        'Your terminal your way: shortcuts, prompt, and a theme in your own colours',
         'Security from both sides: attack, detect, protect a network',
         (commands: number) => `A reference of ${commands}+ commands, every example ready to try`,
         'Linux, macOS and Windows: every lesson adapts to your system',
@@ -437,6 +437,7 @@ export const LANDING_CONTENT_EN = {
     processus: { title: 'Processes', description: 'Manage running programs' },
     redirection: { title: 'Redirection & Pipes', description: 'Chain commands and redirect data streams' },
     variables: { title: 'Variables & Scripts', description: 'Master environment variables, config files and automation' },
+    personnaliser: { title: 'Make your terminal your own', description: 'Shortcuts, prompt, themes, colours: a terminal you like, on Linux, macOS and Windows' },
     reseau: { title: 'Network & SSH', description: 'Test connectivity, make HTTP requests and connect to remote servers' },
     git: { title: 'Git Fundamentals', description: "Master version control with Git — every professional developer's essential tool" },
     'github-collaboration': { title: 'GitHub & Collaboration', description: 'Sync with remote repositories, open pull requests and collaborate like a team at work' },

@@ -11,6 +11,7 @@ import {
 // loads in parallel with initial render, never blocking FCP.
 const supabaseLoader = import('../../lib/supabase');
 import type { ModuleUnlockStatus } from '../lib/unlocking';
+import { currentLessonKey, currentRows, leftFrom, oldKeysOf } from '../data/movedLessons';
 import { isStaleChunkError, reloadOnceForStaleChunk } from '../lib/lazyWithRetry';
 import { useFreeAccess } from '../lib/freeAccess';
 
@@ -180,7 +181,7 @@ function toLessonFlags(value: unknown): Record<string, boolean> {
   const flags: Record<string, boolean> = {};
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return flags;
   for (const [key, done] of Object.entries(value)) {
-    if (done === true) flags[key] = true;
+    if (done === true) flags[currentLessonKey(key)] = true;
   }
   return flags;
 }
@@ -228,7 +229,12 @@ function archiveRemoteProgress(client: SupabaseClient<Database>, userId: string,
     .is('archived_at', null);
   const scopes = new Set(restarts.map((r) => r.scope));
   if (scopes.has(EVERY_MODULE)) return request;
-  return request.or([...scopes].map((id) => `lesson_id.like.${id}/*`).join(','));
+  // Lessons that joined or left the module may still have their row under the old key.
+  const ofModule = (id: string): string => {
+    const left = leftFrom(id).map((key) => `lesson_id.neq.${key}`);
+    return left.length ? `and(${[`lesson_id.like.${id}/*`, ...left].join(',')})` : `lesson_id.like.${id}/*`;
+  };
+  return request.or([...scopes].flatMap((id) => [ofModule(id), ...oldKeysOf(id).map((key) => `lesson_id.eq.${key}`)]).join(','));
 }
 
 /** Keeps `request` in `inFlight` until it settles. */
@@ -402,26 +408,28 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
             saveProgress(settleRestarts(loadProgress(), toRestart));
           }
 
-          const { data: remote, error } = await client
+          const { data, error } = await client
             .from('progress')
-            .select('lesson_id, completed, archived_at')
+            .select('lesson_id, completed, completed_at, archived_at')
             .eq('user_id', userId)
             .abortSignal(controller.signal);
 
           if (superseded()) return;
           if (error) throw error;
 
+          const { rows: remote, toMove } = currentRows(data ?? []);
           const local = loadProgress();
 
           // Server constraint (migration 036): `<module-id>/<lesson-id>`. One
           // malformed local key would reject the whole batch, so it is skipped.
-          const delta = getDelta(local, remote ?? []).filter((id) => LESSON_KEY_RX.test(id));
+          const delta = [...new Set([...getDelta(local, remote), ...toMove.keys()])].filter((id) => LESSON_KEY_RX.test(id));
           if (delta.length > 0) {
             const upserts = delta.map((lesson_id) => ({
               user_id: userId,
               lesson_id,
               completed: true as const,
-              completed_at: new Date().toISOString(),
+              // A lesson that changed module keeps its day: the teacher sees no activity that did not happen.
+              completed_at: toMove.get(lesson_id) ?? new Date().toISOString(),
               archived_at: null,
             }));
             const { error: upsertError } = await tracked(writes.current, client
@@ -444,7 +452,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
             ...latest,
             restartPending: [...restartedSince, ...(latest.restartPending ?? [])],
             pendingLessons: { ...pendingAtStart, ...doneSince, ...latest.pendingLessons },
-          }, remote ?? []);
+          }, remote);
           const settled = settleLessons(
             latest,
             Object.keys(local.pendingLessons ?? {}).filter((k) => !isRestarted(restartedSince, k)),

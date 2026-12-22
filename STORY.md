@@ -820,6 +820,12 @@ Le plus gênant n'était pas un plantage. C'étaient les « bravo » donnés à 
 
 On a appliqué à l'IA ce qu'on demande à nos leçons : dire peu, au bon moment. Une règle sur les exercices n'apparaît plus que devant un exercice.
 
+### Le bonus qui méritait sa porte (22 décembre 2026)
+
+Le matin, on avait décidé qu'un module à part pour personnaliser son terminal aurait l'air d'un bonus. Le soir, Thierry a posé la bonne question : et celui qui ne vient que pour ça, il cherche où ?
+
+On avait rangé ces leçons selon notre logique, celle du programme, pas selon la sienne. Elles ont donc déménagé dans leur propre module, ouvert sans condition. Thierry trouvait aussi les couleurs d'origine trop vives : la dernière leçon apprend à choisir les siennes, et le terminal ne juge qu'une chose, si le texte se lit.
+
 ---
 
 ## Épilogue ouvert

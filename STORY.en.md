@@ -820,6 +820,12 @@ After each incident, we added a rule to the file the AI reads again at the start
 
 We applied to the AI what we ask of our lessons: say little, at the right time. A rule about exercises now only shows up in front of an exercise.
 
+### The bonus that deserved its own door (22 December 2026)
+
+In the morning, we had decided that a separate module for customising the terminal would look like a bonus. In the evening, Thierry asked the right question: and someone who comes only for that, where do they look?
+
+We had arranged these lessons by our own logic, the logic of the syllabus, not by theirs. So they moved to their own module, open without conditions. Thierry also found the original colours too bright: the last lesson teaches how to choose your own, and the terminal judges only one thing, whether the text can be read.
+
 ---
 
 ## Open epilogue

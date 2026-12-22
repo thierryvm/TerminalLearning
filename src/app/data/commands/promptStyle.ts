@@ -110,7 +110,7 @@ export function ansiPieces(raw: string): PromptPiece[] {
 /** The last folder of a path: `~`, `/`, or its name. */
 const lastFolder = (dir: string): string => (/^(~|\/)$/.test(dir) ? dir : dir.slice(dir.lastIndexOf('/') + 1));
 
-type Expand = (input: string, at: number) => { value: string; length: number } | null;
+export type Expand = (input: string, at: number) => { value: string; length: number } | null;
 
 /** bash's PS1: its backslash codes, then `$X` and `$(…)`, read again for each prompt. */
 export function decodeBashPrompt(ps1: string, ctx: PromptContext, expand: Expand): string {
@@ -142,14 +142,36 @@ export function decodeBashPrompt(ps1: string, ctx: PromptContext, expand: Expand
   return out;
 }
 
-function zshColor(name: string): string {
+function zshColor(name: string, behind = false): string {
+  const layer = behind ? 48 : 38;
   const hex = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(name);
-  if (hex) return `${ESC}[38;2;${hex.slice(1).map((h) => parseInt(h, 16)).join(';')}m`;
+  if (hex) return `${ESC}[${layer};2;${hex.slice(1).map((h) => parseInt(h, 16)).join(';')}m`;
   const n = /^\d{1,3}$/.test(name) ? Number(name) : COLOR_NAMES.indexOf(name);
-  return n >= 0 && n <= 255 ? colorCode(n) : `${ESC}[39m`;
+  return n >= 0 && n <= 255 ? `${ESC}[${layer};5;${n}m` : `${ESC}[${layer + 1}m`;
 }
 
-/** zsh's PROMPT: its percent codes. `$X` is not read again there (option prompt_subst, off by default). */
+/** `$fg[cyan]`, `$bg[blue]`, `$fg_bold[red]`: the colours many Oh My Zsh themes use. */
+const ZSH_ARRAYS = /\$\{?(fg|bg)(_bold|_no_bold)?\[(\w+)\]\}?|\$\{?reset_color\b\}?/g;
+
+/** A prompt under Oh My Zsh: its colours, its Git part, then `$X` and `$(…)`. The percent codes come after. */
+export function expandZshPrompt(prompt: string, git: string, expand: Expand): string {
+  const text = prompt.replace(ZSH_ARRAYS, (_, layer: string | undefined, weight: string | undefined, color: string) => {
+    if (!layer) return `${ESC}[00m`;
+    const n = COLOR_NAMES.indexOf(color);
+    return n < 0 ? '' : `${ESC}[${weight === '_bold' ? '01;' : weight ? '00;' : ''}${(layer === 'fg' ? 30 : 40) + n}m`;
+  });
+  let out = '';
+  for (let i = 0; i < text.length; i++) {
+    const info = /^\$\(\s*git_prompt_info\s*\)/.exec(text.slice(i, i + 40));
+    if (info) { out += git; i += info[0].length - 1; continue; }
+    const found = text[i] === '$' || text[i] === '`' ? expand(text, i) : null;
+    if (found) { out += found.value; i += found.length - 1; continue; }
+    out += text[i];
+  }
+  return out;
+}
+
+/** zsh's PROMPT: its percent codes. `$X` is not read again there (option prompt_subst, off without Oh My Zsh). */
 export function decodeZshPrompt(prompt: string, ctx: PromptContext): string {
   const last = (dir: string, count: string) => {
     const parts = dir.split('/').filter(Boolean);
@@ -161,7 +183,7 @@ export function decodeZshPrompt(prompt: string, ctx: PromptContext): string {
     (_whole: string, raw: string | undefined, ok: string | undefined, ko: string | undefined, layer: string | undefined, color: string | undefined, count = '', code: string | undefined) => {
       if (raw !== undefined) return decodeZshPrompt(raw, ctx);
       if (ok !== undefined) return decodeZshPrompt((ctx.status === 0 ? ok : ko) ?? '', ctx);
-      if (layer) return layer === 'F' ? zshColor(color ?? '') : '';
+      if (layer) return zshColor(color ?? '', layer === 'K');
       switch (code) {
         case 'n': return ctx.user;
         case 'm': return ctx.hostname.split('.')[0];
@@ -183,7 +205,9 @@ export function decodeZshPrompt(prompt: string, ctx: PromptContext): string {
         case 'f': return `${ESC}[39m`;
         case 'B': return `${ESC}[1m`;
         case 'b': return `${ESC}[22m`;
-        case 'U': case 'u': case 'S': case 's': case 'K': case 'k': case 'E': return '';
+        case 'K': return count ? zshColor(count, true) : '';
+        case 'k': return `${ESC}[49m`;
+        case 'U': case 'u': case 'S': case 's': case 'E': return '';
         default: return '';
       }
     },

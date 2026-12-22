@@ -5,6 +5,18 @@
 
 ---
 
+## 🎨 22 December 2026 — A module for a terminal you like
+
+*Make your terminal your own · 1 module · 1 lesson · 15 modules and 105 lessons in total*
+
+**The challenge:** the lessons on shortcuts, the prompt and themes sat in the middle of Variables & Scripts. Anyone who came only to decorate their terminal could not find them. And a ready-made theme imposes its colours, sometimes too bright.
+
+**The decision:** they now have their module, “Make your terminal your own”, open to everyone without prerequisites. A fourth lesson goes further: choose your segments, find your colours, write your own theme with Starship, Oh My Zsh or Oh My Posh. The terminal draws the learner's theme, compared with the real tools, and warns when a text becomes unreadable.
+
+**The impact:** a module you find at first glance. Lessons already passed stay passed, and the old links lead to the right page.
+
+---
+
 ## 🧹 22 December 2026 — Shorter instructions for the AI that codes the project
 
 *Behind the scenes · `CLAUDE.md` · 318 lines down to about a hundred*

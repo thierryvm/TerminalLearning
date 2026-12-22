@@ -9,7 +9,7 @@ import { LESSON_SOLUTIONS } from '@/app/data/lessonSolutions';
 import { createInitialState, processCommand, type TerminalState } from '@/app/data/terminalEngine';
 
 const exerciseOf = (id: string): Exercise => {
-  const found = curriculum.find((m) => m.id === 'variables')?.lessons.find((l) => l.id === id)?.exercise;
+  const found = curriculum.find((m) => m.id === 'personnaliser')?.lessons.find((l) => l.id === id)?.exercise;
   if (!found) throw new Error(id);
   return found;
 };
@@ -33,7 +33,7 @@ function play(id: string, env: EnvId, cmds: string[]) {
 }
 
 const solution = (id: string, env: EnvId): string[] => {
-  const s = LESSON_SOLUTIONS[`variables/${id}`] as Partial<Record<EnvId | 'all', string[]>>;
+  const s = LESSON_SOLUTIONS[`personnaliser/${id}`] as Partial<Record<EnvId | 'all', string[]>>;
   return s[env] ?? s.all ?? [];
 };
 const ALL: EnvId[] = ['linux', 'macos', 'windows'];

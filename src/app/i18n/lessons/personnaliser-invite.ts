@@ -1,20 +1,20 @@
 /**
- * Lessons on shortcuts and on the prompt of « Variables & Scripts » in English
+ * Lessons on shortcuts and on the prompt of « Personnaliser son terminal » in English
  * (modules/personnaliser.ts). The names the learner types (`pro`, `haut`,
  * `projets`) stay the same in every language.
  */
 import type { ModuleBody } from './types';
 
-export const VARIABLES_PERSO_EN: ModuleBody['lessons'] = {
+export const PERSONNALISER_INVITE_EN: ModuleBody['lessons'] = {
   raccourcis: {
     description: 'Give your commands a short name, and keep it for good',
     blocks: [
       {
         content:
-          'An alias is a shortcut: a short name that replaces a long command. Your `~/.bashrc` file already holds some: `ll` replaces `ls -la` there. Now create your own, for the commands you type ten times a day.',
+          'An alias is a shortcut: a short name that replaces a long command. Your `~/.bashrc` file, which the terminal reads each time it opens, already holds some: `ll` replaces `ls -la` there. Now create your own, for the commands you type ten times a day.',
         contentByEnv: {
           macos:
-            'An alias is a shortcut: a short name that replaces a long command. Your `~/.zshrc` file already holds some: `ll` replaces `ls -la` there. Now create your own, for the commands you type ten times a day.',
+            'An alias is a shortcut: a short name that replaces a long command. Your `~/.zshrc` file, which the terminal reads each time it opens, already holds some: `ll` replaces `ls -la` there. Now create your own, for the commands you type ten times a day.',
           windows:
             'PowerShell knows two kinds of shortcuts. An alias gives a command a second name, nothing more: `ls` is an alias of `Get-ChildItem`. A function keeps a whole command, with its folder and its options. Now create your own, for what you type ten times a day.',
         },

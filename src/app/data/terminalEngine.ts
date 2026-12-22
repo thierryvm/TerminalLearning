@@ -37,7 +37,7 @@ import { runFormatHex, runStrings, runXxd } from './commands/hexdump';
 import { runBase64, runSha256sum, runShasum } from './commands/encoding';
 import { expandAliases, runAlias } from './commands/aliases';
 import { definePsFunction, isDefaultAlias, joinPsBlocks, psFolderCommand, runPsAlias, wordAfterQuote } from './commands/psAliases';
-import { ansiPieces, decodeBashPrompt, decodeZshPrompt, psColorCodes, type PromptContext, type PromptPiece } from './commands/promptStyle';
+import { ansiPieces, decodeBashPrompt, decodeZshPrompt, expandZshPrompt, psColorCodes, type Expand, type PromptContext, type PromptPiece } from './commands/promptStyle';
 import { provideShell } from './shellProbe';
 import { runEcho, runPrintf } from './commands/echo';
 import { nameGlob, runGrep } from './commands/grep';
@@ -62,8 +62,10 @@ import { UNIX_DEFAULT_PATH, varsForEnv } from './commands/shellVars';
 import { accountOf, currentAccount, fromAccountView, renameInCommand, renameInText, runAs, showAccount, toAccountView, LESSON_ACCOUNT } from './commands/account';
 import { exchangeHome, fromMacView, toMacView } from './commands/macHome';
 import { strftime } from './commands/dateFormat';
-import { drawTheme, readRepo, type PromptTool } from './commands/promptThemes';
-import { isStarshipInit, loadOmz, omzLoaded, omzTheme, pluginList, poshInstalled, poshTheme, runOmz, runPosh, runStarship, STARSHIP_CONFIG, STARSHIP_PROGRAM, starshipPreset, starshipRuns, startPosh, startStarship, type PromptToolDeps } from './commands/promptTools';
+import { drawTheme, readRepo, type ThemeContext } from './commands/promptThemes';
+import { psReadMistake, readPsReplace } from './commands/psReplace';
+import { drawStarship } from './commands/starshipConfig';
+import { gitPromptInfo, isStarshipInit, loadOmz, omzLoaded, omzTheme, pluginList, poshColors, poshInstalled, poshTheme, runOmz, runPosh, runStarship, STARSHIP_CONFIG, STARSHIP_PROGRAM, starshipPreset, starshipRuns, startPosh, startStarship, type PromptToolDeps } from './commands/promptTools';
 import { cmdKill, cmdKillall, cmdPkill, processRunning, psRows, stopProcess } from './commands/processes';
 import type { WindowsCmdDeps } from './commands/windows';
 
@@ -307,10 +309,12 @@ function drawPrompt(state: TerminalState, env: TerminalEnv): PromptPiece[] | nul
   const body = env === 'windows' ? own(state.psFunctions ?? {}, 'prompt') : undefined;
   if (env === 'windows') {
     const theme = poshTheme(body);
-    if (theme) return themedPrompt(state, env, 'posh', theme);
+    if (theme) return themedPrompt(state, env, (c) => drawTheme('posh', theme, c, poshColors(body)));
   } else if (env === 'linux' && starshipRuns(state) && starshipInstalled(state)) {
     const config = getNode(state.root, resolvePath(state, STARSHIP_CONFIG));
-    return themedPrompt(state, env, 'starship', starshipPreset(config?.type === 'file' ? config.content : undefined));
+    const file = config?.type === 'file' ? config.content : '';
+    const preset = starshipPreset(file);
+    return themedPrompt(state, env, (c) => (preset === 'default' ? drawStarship(file, c) : drawTheme('starship', preset, c)));
   }
   const chosen = env === 'windows' ? undefined : ['PROMPT', 'PS1'].slice(env === 'macos' ? 0 : 1).map((n) => own(state.shellVars ?? {}, n) ?? own(state.envVars, n)).find((v) => v !== undefined);
   if (body === undefined && chosen === undefined) return null;
@@ -331,34 +335,51 @@ function drawPrompt(state: TerminalState, env: TerminalEnv): PromptPiece[] | nul
   };
   if (env === 'macos') {
     const theme = omzTheme(chosen);
-    return theme ? themedPrompt(state, env, 'omz', theme) : ansiPieces(decodeZshPrompt(chosen!, ctx));
+    if (theme) return themedPrompt(state, env, (c) => drawTheme('omz', theme, c));
+    if (!omzLoaded(state)) return ansiPieces(decodeZshPrompt(chosen!, ctx));
+    // Oh My Zsh turns `prompt_subst` on: `$X` and `$(…)` are read again at each prompt.
+    const git = gitPart(state);
+    return expandedPrompt(chosen!, state, env, (expand) => decodeZshPrompt(expandZshPrompt(chosen!, git, expand), ctx));
   }
+  return expandedPrompt(chosen!, state, env, (expand) => decodeBashPrompt(chosen!, ctx, expand));
+}
+
+/** A prompt that runs commands of its own: they count apart from the learner's. */
+function expandedPrompt(typed: string, state: TerminalState, env: TerminalEnv, decode: (expand: Expand) => string): PromptPiece[] {
   const outer = { substitutions, charged };
   substitutions = newSubstitutions();
   charged = 0;
   try {
     const vars = expansionVars(state, env);
-    return ansiPieces(decodeBashPrompt(chosen!, ctx, (input, i) => bashExpansion(input, i, vars)));
+    return ansiPieces(decode((input, i) => bashExpansion(input, i, vars)));
   } catch (e) {
     // `$((1/0))` or an unfinished `$(` in the prompt: shown as typed.
     if (!(e instanceof ExpansionError) && !(e instanceof LineTooLarge)) throw e;
-    return [{ text: chosen!.slice(0, 200) }];
+    return [{ text: typed.slice(0, 200) }];
   } finally {
     ({ substitutions, charged } = outer);
   }
 }
 
-/** The prompt a tool draws: it looks at the folder and at its Git repository each time. */
-function themedPrompt(state: TerminalState, env: TerminalEnv, tool: PromptTool, name: string): PromptPiece[] {
+/** What a tool looks at before each prompt: the folder and its Git repository. */
+/** What `git_prompt_info` of Oh My Zsh answers here. */
+function gitPart(state: TerminalState): string {
+  const { repo } = themeContext(state, 'macos');
+  return gitPromptInfo(state.shellVars, repo && { branch: repo.branch, dirty: Object.values({ ...repo, branch: 0, remote: 0 }).some(Boolean) });
+}
+
+function themeContext(state: TerminalState, env: TerminalEnv): ThemeContext {
   const here = activateRepo(state);
   const show = (path: string[]) => (env === 'windows' ? displayPathForEnv(path, env).replace(/^C:\\Users\\[^\\]+/, '~') : displayPath(path, env));
   const inside = here.git?.initialized && here.git.repoPath?.every((p, i) => here.cwd[i] === p);
   const repo = inside ? readRepo(handleGit(here, ['status', '--porcelain', '--branch'], env).lines.map((l) => l.text)) : undefined;
-  return ansiPieces(drawTheme(tool, name, {
+  const now = new Date();
+  return {
     user: accountOf(state), hostname: state.hostname, dir: show(here.cwd), ...(repo ? { repo, repoDir: show(here.git!.repoPath!) } : {}),
-    ok: (state.lastStatus ?? 0) === 0, time: strftime(new Date(), '%H:%M'),
-  }));
+    ok: (state.lastStatus ?? 0) === 0, time: strftime(now, '%H:%M'), now,
+  };
 }
+const themedPrompt = (state: TerminalState, env: TerminalEnv, draw: (c: ThemeContext) => string): PromptPiece[] => ansiPieces(draw(themeContext(state, env)));
 
 /** What Starship and Oh My Zsh need from the files and the session. */
 const promptToolDeps = (state: TerminalState, env: TerminalEnv): PromptToolDeps => ({
@@ -367,6 +388,7 @@ const promptToolDeps = (state: TerminalState, env: TerminalEnv): PromptToolDeps 
     const at = resolvePath(s, path);
     return getNode(s.root, at.slice(0, -1))?.type === 'directory' && getNode(s.root, at)?.type !== 'directory' ? { ...s, root: writeFileAt(s.root, at, charge(content), false) } : null;
   },
+  list: (path) => { const node = getNode(state.root, resolvePath(state, path)); return node?.type === 'directory' ? Object.keys(node.children) : []; },
   toScreen: stdoutIsTerminal,
   run: (s, line) => processCommand(s, line, env),
 });
@@ -1175,9 +1197,13 @@ class TooManyCommands extends Error {}
 
 /** Counts text read from or written to a file by the current line; stops the line past the limit. */
 function charge(text: string): string {
-  charged += text.length;
-  if (charged > MAX_LINE_CHARS) throw new LineTooLarge();
+  chargeSize(text.length);
   return text;
+}
+/** The same for text about to be made: `a` replaced by `aaaa`, again and again. */
+function chargeSize(size: number): void {
+  charged += size;
+  if (charged > MAX_LINE_CHARS) throw new LineTooLarge();
 }
 
 function readRefused(state: TerminalState, node: FSNode, env?: TerminalEnv): boolean {
@@ -2072,7 +2098,7 @@ function runSource(cmd: string, args: string[], state: TerminalState, env: Termi
     const text = env === 'macos' ? `${cmd}: ${reason[0].toLowerCase()}${reason.slice(1)}: ${file}` : `bash: ${node ? `${cmd}: ` : ''}${file}: ${reason}`;
     return { lines: [{ text, type: 'error' }], newState: state, status: env === 'macos' ? 127 : 1 };
   }
-  if (env === 'macos' && /(?:^|\/)\.oh-my-zsh\/oh-my-zsh\.sh$/.test(file)) return loadOmz(state, file.replace(/\/[^/]*$/, ''));
+  if (env === 'macos' && /(?:^|\/)\.oh-my-zsh\/oh-my-zsh\.sh$/.test(file)) return loadOmz(state, file.replace(/\/[^/]*$/, ''), promptToolDeps(state, env));
   if (scriptDepth >= MAX_SCRIPT_DEPTH) return { lines: [shellError(env, file, 'trop de scripts imbriqués (limite du simulateur)')], newState: state, status: 1 };
   // `source file a b`: `$1` and `$2` for the time of the file, then the caller's own again.
   const given = args.length > 1 ? positionalVars(args.slice(1)) : {};
@@ -3059,6 +3085,22 @@ function runPipeline(state: TerminalState, stages: Stage[], env: TerminalEnv): P
   let status = 0;
   let clear = false;
 
+  if (env === 'windows') {
+    // PowerShell reads the whole line first: a mistake in it, and nothing runs.
+    for (const { text } of stages) {
+      const mistake = psReadMistake(text);
+      if (mistake) return { lines: [{ text: mistake, type: 'error' }], newState: state, status: 1, clear, openEnded: false };
+      const replace = stages.length > 1 ? readPsReplace(text) : null;
+      if (replace && 'refused' in replace) return { lines: runSimple(state, text, env).lines, newState: state, status: 1, clear, openEnded: false };
+    }
+  }
+
+  // A `(` without quotes stops bash before Starship: `success_symbol [>](blue)`.
+  const styled = env === 'linux' && stages.find((stage) => /^starship\s/.test(stage.text));
+  if (styled && [styled.text, ...styled.redirects.map((r) => (r.kind === 'file' ? r.raw : ''))].some((text) => /\(/.test(text.replace(/\\.|'[^']*'|"[^"]*"|\$\([^)]*\)/g, '')))) {
+    return { lines: [syntaxError("syntax error near unexpected token `('", env)], newState: state, status: 2, clear, openEnded: false };
+  }
+
   // Objects from Get-ChildItem & co. stay objects through Sort-Object or
   // Select-Object, until a cmdlet turns them into text.
   let upstreamObjects = false;
@@ -3234,7 +3276,7 @@ function exitStatus(state: TerminalState, text: string, env: TerminalEnv): numbe
 function runLine(state: TerminalState, typed: string, env: TerminalEnv): CommandOutput {
   const defined = env === 'windows' ? definePsFunction(typed, state) : null;
   if (defined) return defined.rest ? runLine(defined.state, defined.rest, env) : finished({ lines: [], newState: defined.state, status: 0 });
-  const posh = env === 'windows' ? startPosh(typed, state) : null;
+  const posh = env === 'windows' ? startPosh(typed, state, promptToolDeps(state, env)) : null;
   if (posh) return finished(posh);
   const line = expandAliases(typed, state, env);
   const unsupported = unsupportedSyntax(line, env);
@@ -3259,7 +3301,7 @@ function runLine(state: TerminalState, typed: string, env: TerminalEnv): Command
     for (const item of parsed.list) {
       if (item.op === '&&' && status !== 0) continue;
       if (item.op === '||' && status === 0) continue;
-      const poshHere = env === 'windows' && !item.stages.some((stage) => stage.redirects.length) ? startPosh(item.stages.map((stage) => stage.text).join(' | '), s) : null;
+      const poshHere = env === 'windows' && !item.stages.some((stage) => stage.redirects.length) ? startPosh(item.stages.map((stage) => stage.text).join(' | '), s, promptToolDeps(s, env)) : null;
       if (poshHere) { screen = [...screen, ...poshHere.lines]; s = { ...poshHere.newState, lastStatus: 0 }; status = 0; open = false; continue; }
       const exit = item.stages.length === 1 ? exitStatus(s, item.stages[0].text, env) : null;
       if (exit !== null) { scriptExited = true; status = exit; break; }
@@ -4383,6 +4425,19 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
     if (/^\$profile$/i.test(trimmed)) {
       return { lines: [{ text: psProfileDisplay(), type: 'output' }], newState };
     }
+    // `(Get-Content file) -replace 'old', 'new'` → commands/psReplace.ts.
+    const replaced = readPsReplace(trimmed);
+    if (replaced && 'refused' in replaced) {
+      return { lines: [{ text: replaced.refused === 'method' ? 'Cette écriture marcherait dans un vrai PowerShell. Ce terminal-ci ne connaît que -replace \'ancien\', \'nouveau\'.' : replaced.refused === 'quotes' ? 'Entourez de guillemets simples le texte cherché et son remplaçant : -replace \'ancien\', \'nouveau\'.' : 'Ce terminal d\'entraînement ne remplace que des textes simples, sans répétition ni groupe.', type: 'info' }], newState, status: 1 };
+    }
+    if (replaced) {
+      const path = /^\$profile$/i.test(replaced.path) ? PS_PROFILE_PATH : replaced.path;
+      if (!getNode(newState.root, resolvePath(newState, path))) {
+        return { lines: [{ text: `Get-Content: Cannot find path '${displayPathForEnv(resolvePath(newState, path), 'windows')}' because it does not exist.`, type: 'error' }], newState, status: 1 };
+      }
+      const read = cmdCat(newState, [path]);
+      return { lines: read.map((l) => (l.type === 'output' ? { ...l, text: charge(replaced.apply(l.text, chargeSize)) } : l)), newState, status: read.some((l) => l.type === 'error') ? 1 : 0 };
+    }
     // `(Get-Content file).Count` — number of lines, the PowerShell `wc -l`.
     const psCount = trimmed.match(/^\(\s*(?:get-content|gc|cat)\s+([^|]+?)\s*\)\.count$/i);
     if (psCount) {
@@ -4978,12 +5033,15 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
     case 'starship':
       if (env !== 'linux' || !starshipInstalled(newState)) return commandNotFound(parts[0], newState);
       return runStarship(args, newState, promptToolDeps(newState, env));
+    case 'git_prompt_info':
+      if (env !== 'macos' || !omzLoaded(newState)) return commandNotFound(parts[0], newState);
+      return { lines: gitPart(newState) ? [{ text: gitPart(newState), type: 'output' }] : [], newState };
     case 'omz':
       if (env !== 'macos' || !omzLoaded(newState)) return commandNotFound(parts[0], newState);
       return runOmz(args, newState, promptToolDeps(newState, env));
     case 'oh-my-posh':
       if (env !== 'windows' || !poshInstalled(newState)) return commandNotFound(parts[0], newState);
-      return runPosh(args, newState);
+      return runPosh(args, newState, promptToolDeps(newState, env));
 
     // ── Windows/macOS aliases & platform commands → commands/windows.ts ───────
     default: {

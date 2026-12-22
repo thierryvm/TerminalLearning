@@ -126,12 +126,12 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
   'variables/env-vars': { all: ['export GREETING=Hello'], windows: ['$env:GREETING = "Hello"'] },
   'variables/path-variable': { all: ['echo $PATH'], windows: ['echo $env:PATH'] },
   'variables/shell-config': { linux: ['cat ~/.bashrc'], macos: ['cat ~/.zshrc'], windows: ['cat $PROFILE'] },
-  'variables/raccourcis': {
+  'personnaliser/raccourcis': {
     linux: ['cp ~/.bashrc ~/.bashrc.bak', `echo "alias pro='cd ~/projets'" >> ~/.bashrc`, 'source ~/.bashrc', 'pro'],
     macos: ['cp ~/.zshrc ~/.zshrc.bak', `echo "alias pro='cd ~/projets'" >> ~/.zshrc`, 'source ~/.zshrc', 'pro'],
     windows: ['Copy-Item $PROFILE profil.bak', "Add-Content $PROFILE 'function pro { Set-Location ~/projets }'", '. $PROFILE', 'pro'],
   },
-  'variables/invite': {
+  'personnaliser/invite': {
     linux: [
       String.raw`PS1='\W > '`,
       String.raw`PS1='\[\e[32m\]\W\[\e[0m\] > '`,
@@ -146,7 +146,7 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
       '. $PROFILE',
     ],
   },
-  'variables/themes': {
+  'personnaliser/themes': {
     linux: [
       `echo 'eval "$(starship init bash)"' >> ~/.bashrc && source ~/.bashrc`, 'starship preset gruvbox-rainbow -o ~/.config/starship.toml',
       'cd ~/projets', `echo "alias menu='cat ~/memo.txt'" >> ~/.bashrc && source ~/.bashrc`, 'menu',
@@ -159,6 +159,26 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
       `oh-my-posh init pwsh --config 'jandedobbeleer' | Invoke-Expression`,
       `Add-Content $PROFILE "oh-my-posh init pwsh --config 'jandedobbeleer' | Invoke-Expression"; . $PROFILE`,
       'cd ~/projets', "Add-Content $PROFILE 'function menu { Get-Content ~/memo.txt }'; . $PROFILE", 'menu',
+    ],
+  },
+
+  'personnaliser/theme-perso': {
+    linux: [
+      "starship config format '$directory$git_branch$character'", "starship config directory.style 'bg:#334155 fg:#e2e8f0'",
+      "starship config git_branch.style '#7dd3fc'", "starship config character.success_symbol '[>](#94a3b8)'", 'cd ~/projets',
+    ],
+    macos: [
+      `echo "PROMPT='%K{#334155}%F{#e2e8f0} %1~ %f%k '" > ~/.oh-my-zsh/custom/themes/moi.zsh-theme`, 'omz theme set moi',
+      String.raw`echo "PROMPT+='\$(git_prompt_info)> '" >> ~/.oh-my-zsh/custom/themes/moi.zsh-theme && omz reload`,
+      `echo "ZSH_THEME_GIT_PROMPT_PREFIX='%F{#7dd3fc}'; ZSH_THEME_GIT_PROMPT_SUFFIX='%f '" >> ~/.oh-my-zsh/custom/themes/moi.zsh-theme && omz reload`,
+      'cd ~/projets',
+    ],
+    windows: [
+      'oh-my-posh config export --config jandedobbeleer --output ~/moi.omp.json',
+      'Add-Content $PROFILE "oh-my-posh init pwsh --config ~/moi.omp.json | Invoke-Expression"; . $PROFILE',
+      "(Get-Content ~/moi.omp.json) -replace '#ff479c', '#334155' | Set-Content ~/moi.omp.json; . $PROFILE",
+      "(Get-Content ~/moi.omp.json) -replace '#c386f1', '#475569' -replace '#fffb38', '#7dd3fc' | Set-Content ~/moi.omp.json; . $PROFILE",
+      'cd ~/projets',
     ],
   },
 
