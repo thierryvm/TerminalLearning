@@ -27,7 +27,7 @@ export const NAVIGATION_EN: ModuleBody = {
           },
           contentByEnv: {
             windows:
-              'PS> help\nAvailable commands — PowerShell / Windows:\n  Get-Location   Set-Location   Get-ChildItem ...\n\nPS> help Get-ChildItem\nLS — ls [-la] [path]\nLists the contents of a directory.',
+              'PS> help\nAvailable commands — PowerShell / Windows:\n  Get-Location   Set-Location   Get-ChildItem ...\n\nPS> help Get-ChildItem\nGet-ChildItem\nLists the contents of a directory.',
             macos:
               '% help\nAvailable commands — macOS / zsh:\n  pwd   ls   cd   mkdir ...\n\n% help ls\nLS — ls [-la] [path]\nLists the contents of a directory.',
           },

@@ -5,6 +5,18 @@
 
 ---
 
+## 🔎 22 décembre 2026 — Le terminal répond plus juste
+
+*Terminal · aide · PowerShell et bash*
+
+**Le défi :** certaines réponses trompaient un débutant : `crontab -r` ne supprimait rien, `sudo -i` annonçait root sans le donner, PowerShell listait des variables Linux, et `help sort` ne savait rien.
+
+**La décision :** ces commandes disent maintenant ce qui se passe vraiment. `help` connaît `sort`, `uniq`, `cut`, `diff`, `find` et `sha256sum`, et deux exemples de leçon sont corrigés.
+
+**L'impact :** ce que la théorie montre et ce que le terminal répond se contredisent moins.
+
+---
+
 ## 🌿 22 décembre 2026 — Chaque dossier garde son dépôt Git
 
 *Terminal · module Git · trois systèmes*

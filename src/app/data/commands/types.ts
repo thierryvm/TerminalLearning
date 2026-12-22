@@ -137,6 +137,8 @@ export interface TerminalState {
   /** PowerShell functions (`function gs { git status }`): lower-case name → body. `prompt` draws the prompt. */
   psFunctions?: Record<string, string>;
   git?: GitState;
+  /** `crontab -r` was run: `crontab -l` has nothing left to list. */
+  crontabRemoved?: boolean;
   /** The repositories of other folders (see gitRepos.ts). */
   otherRepos?: GitState[];
   /** Running processes, once one was stopped (absent = the default table of `commands/processes.ts`). */

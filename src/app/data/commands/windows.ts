@@ -1,4 +1,6 @@
+import { currentAccount } from './account';
 import { nodeAt } from './gitTree';
+import { UNIX_DEFAULT_PATH, varsForEnv } from './shellVars';
 import { aclEntries, runIcacls } from './icacls';
 import { runGetPsDrive } from './diskUsage';
 import { runFirewallProfile } from './firewall';
@@ -73,6 +75,9 @@ function getContent(state: TerminalState, args: string[], deps: WindowsCmdDeps):
     }
     if (!GET_CONTENT_PARAMS[name]) continue;
     const value = args[++i];
+    if (value === undefined && ['-totalcount', '-head', '-first', '-tail', '-last'].includes(name)) {
+      return fail(`Get-Content: Missing an argument for parameter '${args[i - 1].slice(1)}'. Specify a parameter of type 'System.Int64' and try again.`);
+    }
     if (name === '-path' || name === '-literalpath') file = value;
     else if (['-totalcount', '-head', '-first'].includes(name)) head = parseInt(value ?? '', 10);
     else if (name === '-tail' || name === '-last') tail = parseInt(value ?? '', 10);
@@ -80,6 +85,21 @@ function getContent(state: TerminalState, args: string[], deps: WindowsCmdDeps):
   if (!file) return fail('Get-Content: Cannot process command because of one or more missing mandatory parameters: Path.');
   // Each file of the list in turn: a missing one prints its error, the others are still read.
   return file.split(',').filter(Boolean).flatMap((path) => contentOf(state, path, head, tail, deps));
+}
+
+/** What a Unix session starts with and a Windows one does not have, whatever the account is called. */
+const UNIX_DEFAULTS: Record<string, string> = { SHELL: '/bin/bash', TERM: 'xterm-256color', LANG: 'en_US.UTF-8', EDITOR: 'nano', PATH: UNIX_DEFAULT_PATH };
+const unixOnly = (name: string, value: string): boolean =>
+  (name === 'HOME' && /^\/(home|Users)\//.test(value)) || (name === 'USER' && value === currentAccount()) || UNIX_DEFAULTS[name] === value;
+
+/** `Get-ChildItem Env:`: the variables of a Windows session, not the Unix ones the session starts with. */
+function envTable(vars: Record<string, string>): OutputLine[] {
+  const shown = Object.entries(varsForEnv(vars, 'windows'))
+    .filter(([name, value]) => !unixOnly(name, value))
+    .sort(([a], [b]) => a.localeCompare(b));
+  const width = Math.max(30, ...shown.map(([name]) => name.length));
+  return ['', `${'Name'.padEnd(width)} Value`, `${'----'.padEnd(width)} -----`, ...shown.map(([name, value]) => `${name.padEnd(width)} ${value}`), '']
+    .map((text) => ({ text, type: 'output' as const }));
 }
 
 /** The lines of one file, or the message of PowerShell 7. */
@@ -237,7 +257,7 @@ export function handleWindows(
     case 'gci':
     case 'dir':
       if (args[0]?.toLowerCase() === 'env:') {
-        return { lines: deps.cmdEnv(newState), newState };
+        return { lines: envTable(newState.envVars), newState };
       }
       return { lines: env === 'windows' ? deps.childItems(newState, args) : deps.cmdLs(newState, args), newState };
 
@@ -544,7 +564,10 @@ export function handleWindows(
         pattern = nonFlags[0] ?? '';
         filePath = nonFlags[1] ?? '';
       }
-      if (filePath && 'error' in deps.readFile(newState, filePath)) {
+      if (!pattern || !filePath) {
+        return { lines: [{ text: 'Select-String: Cannot process command because of one or more missing mandatory parameters: Path. Exemple : Select-String motif fichier.txt', type: 'error' }], newState, status: 1 };
+      }
+      if ('error' in deps.readFile(newState, filePath)) {
         return { lines: [{ text: `Select-String: Cannot find path '${deps.winPath(newState, filePath)}' because it does not exist.`, type: 'error' }], newState };
       }
       // Case-insensitive unless -CaseSensitive; each match reads `<file>:<line>:<text>`, like PowerShell.
@@ -553,7 +576,8 @@ export function handleWindows(
       const found = deps.cmdGrep(newState, [caseSensitive ? '-n' : '-in', ...(invert ? ['-v'] : []), pattern, filePath]);
       const shown = filePath.replace(/\//g, '\\');
       return {
-        lines: found.map((l) => (l.type === 'output' ? { ...l, text: `${shown}:${l.text}` } : l)),
+        // The search is grep's; the errors are Select-String's.
+        lines: found.map((l) => (l.type === 'output' ? { ...l, text: `${shown}:${l.text}` } : { ...l, text: l.text.replace(/^grep:/, 'Select-String:') })),
         newState,
         // No match is not a failure for a cmdlet ($? stays True); only grep returns 1.
         status: found.some((l) => l.type === 'error') ? 1 : 0,

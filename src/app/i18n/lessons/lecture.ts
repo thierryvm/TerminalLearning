@@ -122,7 +122,7 @@ export const LECTURE_EN: ModuleBody = {
           label: 'grep -n (with line numbers)',
         },
         {
-          content: '$ grep -i "rapport" Documents/rapport.md\n# Rapport Mensuel',
+          content: '$ grep -i "rapport" Documents/rapport.md\n# Rapport Mensuel\nCe rapport résume les activités du mois.',
           contentByEnv: {
             windows: 'PS> Select-String "mensuel" Documents/rapport.md\nDocuments\\rapport.md:1:# Rapport Mensuel\n\nPS> Select-String "Mensuel" Documents/rapport.md -CaseSensitive\nDocuments\\rapport.md:1:# Rapport Mensuel',
           },

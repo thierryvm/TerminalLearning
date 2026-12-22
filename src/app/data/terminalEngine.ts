@@ -5,7 +5,7 @@ export type { TerminalEnv, FileNode, DirectoryNode, FSNode, GitCommit, GitState,
 
 // ─── Command module handlers ──────────────────────────────────────────────────
 import { handleGit } from './commands/git';
-import { activateRepo, reposOf } from './commands/gitRepos';
+import { activateRepo, keptOf } from './commands/gitRepos';
 import { handleNetwork } from './commands/network';
 import type { NetworkIO, SaveDownload } from './commands/network';
 import { pipedFirewallRule } from './commands/firewallRules';
@@ -1662,8 +1662,14 @@ function cmdSudo(args: string[], state: TerminalState, env: TerminalEnv, piped?:
 }
 
 function cmdSudoRun(args: string[], state: TerminalState, env: TerminalEnv, piped?: { text: string; stdin: string }): CommandOutput {
-  if (args[0] === '-i' || args[0] === '-s') {
-    return { lines: [{ text: `root@${state.hostname}:~# (session root simulée — tapez "exit" pour revenir)`, type: 'success' }], newState: state };
+  if (args[0] === '-i' || args[0] === '-s' || args[0] === 'su') {
+    // No root session here: announcing one while the prompt stays the learner's misleads.
+    return { lines: [{ text: `Ce terminal n'ouvre pas de session root. Sur une vraie machine, l'invite deviendrait root@${state.hostname}:~# ; ici, tapez sudo devant chaque commande qui en a besoin.`, type: 'info' }], newState: state };
+  }
+  if (args[0] === '-u') {
+    // `sudo -u root cmd` is `sudo cmd`; other accounts are not played.
+    if (args[1] === 'root' && args.length > 2) return cmdSudoRun(args.slice(2), state, env, piped && { ...piped, text: piped.text.replace(/^-u\s+(["']?)root\1\s+/, '') });
+    return { lines: [{ text: 'Seul `sudo -u root` est simulé ici : ce terminal ne change pas d\'utilisateur.', type: 'info' }], newState: state };
   }
   if (args[0] === '-l') {
     // sudo 1.9.15p5 with Ubuntu 24.04's /etc/sudoers, for a member of the sudo group
@@ -1688,11 +1694,38 @@ function cmdSudoRun(args: string[], state: TerminalState, env: TerminalEnv, pipe
     const bare = { ...state, aliases: undefined };
     // `echo x | sudo tee f`: the command behind sudo reads the pipe.
     const result = piped ? runFilter(bare, piped.text, piped.stdin, env) : runLine(bare, args.map(shellQuote).join(' '), env);
-    result.newState = { ...result.newState, aliases: state.aliases };
+    // root's crontab is not the learner's: `sudo crontab -r` leaves theirs.
+    result.newState = { ...result.newState, aliases: state.aliases, crontabRemoved: state.crontabRemoved };
     return result.newState.root === state.root ? result : { ...result, newState: { ...result.newState, root: rootOwnsNew(state.root, result.newState.root) } };
   } finally {
     runningAsRoot = wasRoot;
   }
+}
+
+/** `whoami /priv`, `/groups`, `/all` for an account that is not elevated, as Windows lays them out. */
+function whoamiDetails(flag: string, user: string): string[] {
+  const account = ['', 'USER INFORMATION', '----------------', '', 'User Name              SID', '====================== ==============================================', `terminal-lab\\${user.toLowerCase().padEnd(10)} S-1-5-21-1004336348-1177238915-682003330-1001`];
+  const groups = [
+    '', 'GROUP INFORMATION', '-----------------', '',
+    'Group Name                             Type             Attributes',
+    '====================================== ================ ==================================================',
+    'Everyone                               Well-known group Mandatory group, Enabled by default, Enabled group',
+    'BUILTIN\\Users                          Alias            Mandatory group, Enabled by default, Enabled group',
+    'NT AUTHORITY\\INTERACTIVE               Well-known group Mandatory group, Enabled by default, Enabled group',
+    'NT AUTHORITY\\Authenticated Users       Well-known group Mandatory group, Enabled by default, Enabled group',
+    'Mandatory Label\\Medium Mandatory Level Label',
+  ];
+  const privileges = [
+    '', 'PRIVILEGES INFORMATION', '----------------------', '',
+    'Privilege Name                Description                          State',
+    '============================= ==================================== ========',
+    'SeShutdownPrivilege           Shut down the system                 Disabled',
+    'SeChangeNotifyPrivilege       Bypass traverse checking             Enabled',
+    'SeUndockPrivilege             Remove computer from docking station Disabled',
+    'SeIncreaseWorkingSetPrivilege Increase a process working set       Disabled',
+    'SeTimeZonePrivilege           Change the time zone                 Disabled',
+  ];
+  return flag === '/priv' ? privileges : flag === '/groups' ? groups : [...account, ...groups, ...privileges];
 }
 
 /** True while `sudo` runs a command (apt refuses to change the system otherwise). */
@@ -1913,7 +1946,7 @@ function runScript(state: TerminalState, call: ScriptCall, env: TerminalEnv): Co
   } finally {
     inBashScript = outerBash;
   }
-  return { ...result, newState: { ...state, root: result.newState.root, ...reposOf(result.newState) } };
+  return { ...result, newState: { ...state, root: result.newState.root, ...keptOf(result.newState) } };
 }
 
 /** `. fichier.ps1`: the file runs in this very session, its aliases, functions and variables stay. */
@@ -2754,7 +2787,7 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
     }
 
     case 'sudo':
-      if (env === 'windows' || !args.length || args[0].startsWith('-') || parts[0] !== cmd) return runSimple(state, text, env);
+      if (env === 'windows' || !args.length || (args[0].startsWith('-') && args[0] !== '-u') || parts[0] !== cmd) return runSimple(state, text, env);
       // The first word is `sudo`, however it is quoted (`"sudo"`, `\\sudo`).
       return cmdSudo(args, state, env, { text: text.trim().replace(/^\S+\s+/, ''), stdin });
 
@@ -2857,7 +2890,7 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
       if (env === 'windows') return runSimple(state, text, env);
       const runner = commandRunner(state, env);
       const result = runXargs(args, stdin, runner.deps);
-      return { lines: result.lines, newState: { ...state, root: runner.state().root, ...reposOf(runner.state()) }, status: result.status };
+      return { lines: result.lines, newState: { ...state, root: runner.state().root, ...keptOf(runner.state()) }, status: result.status };
     }
 
     case 'sed':
@@ -2881,7 +2914,7 @@ interface Substitutions {
   errors: OutputLine[];
   status?: number;
   /** What they changed outside their subshell (files, processes), not yet handed to the command. */
-  changed?: Pick<TerminalState, 'root' | 'git' | 'otherRepos' | 'processes'>;
+  changed?: Pick<TerminalState, 'root' | 'git' | 'otherRepos' | 'crontabRemoved' | 'processes'>;
 }
 const newSubstitutions = (): Substitutions => ({ done: new Map(), errors: [] });
 let substitutions = newSubstitutions();
@@ -2923,8 +2956,8 @@ function runSubstitution(state: TerminalState, command: string, env: TerminalEnv
   substitutions.errors.push(...inner, ...result.lines.filter(toScreen));
   substitutions.status = statusOf(result);
   const { root, git, processes } = result.newState;
-  if (root !== state.root || git !== state.git || processes !== state.processes) {
-    substitutions.changed = { root, ...reposOf(result.newState), ...(processes ? { processes } : {}) };
+  if (root !== state.root || git !== state.git || processes !== state.processes || result.newState.crontabRemoved !== state.crontabRemoved) {
+    substitutions.changed = { root, ...keptOf(result.newState), ...(processes ? { processes } : {}) };
   }
   return text;
 }
@@ -2951,7 +2984,7 @@ function runPipeline(state: TerminalState, stages: Stage[], env: TerminalEnv): P
     const isLast = i === stages.length - 1;
     // Every command of a pipeline starts in the caller's directory and variables;
     // only the files written by earlier commands are shared.
-    const base: TerminalState = i === 0 ? state : { ...state, root: s.root, ...reposOf(s), ...(s.processes ? { processes: s.processes } : {}) };
+    const base: TerminalState = i === 0 ? state : { ...state, root: s.root, ...keptOf(s), ...(s.processes ? { processes: s.processes } : {}) };
     const fds: Record<Fd, Sink> = { 1: isLast ? { kind: 'screen' } : { kind: 'pipe' }, 2: { kind: 'screen' } };
     const files = new Map<string, OpenFile>();
     let openError: OutputLine | undefined;
@@ -3053,7 +3086,7 @@ function runPipeline(state: TerminalState, stages: Stage[], env: TerminalEnv): P
 
   // Each command of a real pipeline runs in a subshell: only what it changes outside
   // the shell stays, files on disk and processes of the machine (`… | Stop-Process`).
-  const newState = stages.length > 1 ? { ...state, root: s.root, ...reposOf(s), ...(s.processes ? { processes: s.processes } : {}), ...(s.firewallRules ? { firewallRules: s.firewallRules } : {}), ...(s.sudoAuthenticated ? { sudoAuthenticated: true } : {}) } : s;
+  const newState = stages.length > 1 ? { ...state, root: s.root, ...keptOf(s), ...(s.processes ? { processes: s.processes } : {}), ...(s.firewallRules ? { firewallRules: s.firewallRules } : {}), ...(s.sudoAuthenticated ? { sudoAuthenticated: true } : {}) } : s;
   return { lines: screen, newState, status, clear, openEnded: screenOpen };
 }
 
@@ -3271,6 +3304,62 @@ const CMD_HELP: Record<string, CmdHelp> = {
       linux: ['grep "erreur" log.txt', 'grep -ni "TODO" script.sh'],
       macos: ['grep "erreur" log.txt', 'grep -in "TODO" script.sh'],
       windows: ['Select-String "erreur" log.txt', 'sls -Pattern "TODO" -Path script.ps1'],
+    },
+  },
+  sort: {
+    synopsis: 'sort [-nr] fichier',
+    description: 'Trie les lignes d\'un fichier ou d\'un pipe.',
+    options: ['-n  trier comme des nombres', '-r  ordre inverse'],
+    examples: {
+      linux: ['sort noms.txt', 'sort -rn scores.txt'],
+      macos: ['sort noms.txt', 'sort -rn scores.txt'],
+      windows: ['Get-Content noms.txt | Sort-Object', 'gc scores.txt | Sort-Object { [int]$_ } -Descending'],
+    },
+  },
+  uniq: {
+    synopsis: 'uniq [-c] fichier',
+    description: 'Fusionne les lignes identiques qui se suivent (triez d\'abord).',
+    options: ['-c  compter chaque ligne'],
+    examples: {
+      linux: ['sort villes.txt | uniq', 'sort villes.txt | uniq -c'],
+      macos: ['sort villes.txt | uniq', 'sort villes.txt | uniq -c'],
+    },
+  },
+  cut: {
+    synopsis: 'cut -d séparateur -f N fichier',
+    description: 'Extrait une colonne de chaque ligne.',
+    options: ['-d  le caractère qui sépare les colonnes', '-f  le numéro de la colonne'],
+    examples: {
+      linux: ['cut -d , -f 1 clients.csv'],
+      macos: ['cut -d , -f 1 clients.csv'],
+    },
+  },
+  diff: {
+    synopsis: 'diff ancien nouveau',
+    description: 'Montre ce qui change entre deux fichiers.',
+    examples: {
+      linux: ['diff avant.txt apres.txt', 'diff -u avant.txt apres.txt'],
+      macos: ['diff avant.txt apres.txt', 'diff -u avant.txt apres.txt'],
+      windows: ['Compare-Object (Get-Content avant.txt) (Get-Content apres.txt)'],
+    },
+  },
+  find: {
+    synopsis: 'find dossier -name motif',
+    description: 'Cherche des fichiers et des dossiers dans toute une arborescence.',
+    options: ['-name  le nom à chercher (* remplace n\'importe quoi)', '-type f  les fichiers seulement'],
+    examples: {
+      linux: ['find . -name "*.txt"', 'find . -type f -name "*.md"'],
+      macos: ['find . -name "*.txt"', 'find . -type f -name "*.md"'],
+      windows: ['Get-ChildItem -Recurse -Filter *.txt'],
+    },
+  },
+  sha256sum: {
+    synopsis: 'sha256sum fichier',
+    description: 'Calcule l\'empreinte d\'un fichier : elle change dès qu\'un caractère change.',
+    examples: {
+      linux: ['sha256sum notes.txt'],
+      macos: ['shasum -a 256 notes.txt'],
+      windows: ['Get-FileHash notes.txt'],
     },
   },
   head: {
@@ -3621,6 +3710,7 @@ const CMD_HELP_ALIASES: Record<string, string> = {
   'get-process': 'ps', 'gps': 'ps',
   'stop-process': 'kill', 'spps': 'kill', 'taskkill': 'kill',
   'select-string': 'grep', 'sls': 'grep',
+  'sort-object': 'sort', 'compare-object': 'diff', 'get-filehash': 'sha256sum', 'shasum': 'sha256sum',
   'clear-host': 'clear', 'cls': 'clear', 'md': 'mkdir',
   'tee-object': 'tee',
 };
@@ -3714,13 +3804,15 @@ function getHelpText(env: TerminalEnv = 'linux'): string {
   return [HEADERS[env], ...cmdLines, ...specialByEnv[env], '', TIPS[env]].join('\n');
 }
 
-function getCmdHelp(cmdName: string, env: TerminalEnv = 'linux'): OutputLine[] | null {
+function getCmdHelp(cmdName: string, env: TerminalEnv = 'linux', typed = cmdName): OutputLine[] | null {
   const key = CMD_HELP_ALIASES[cmdName] ?? cmdName;
   const entry = CMD_HELP[key];
   if (!entry) return null;
 
+  // Under PowerShell, a cmdlet keeps its name: the bash syntax and options are another program's.
+  const cmdlet = env === 'windows' && key !== cmdName && (cmdName.includes('-') || cmdName === 'sls');
   const lines: OutputLine[] = [
-    { text: `${key.toUpperCase()} — ${entry.synopsis}`, type: 'info' },
+    { text: cmdlet ? typed : `${key.toUpperCase()} — ${entry.synopsis}`, type: 'info' },
     { text: '', type: 'output' },
     { text: entry.description, type: 'output' },
   ];
@@ -3729,7 +3821,7 @@ function getCmdHelp(cmdName: string, env: TerminalEnv = 'linux'): OutputLine[] |
   const instead = env === 'windows' ? UNIX_ONLY.get(cmdName) : undefined;
   if (instead !== undefined) lines.push({ text: '', type: 'output' }, unixHint(cmdName, instead));
 
-  if (entry.options?.length) {
+  if (entry.options?.length && !cmdlet) {
     lines.push({ text: '', type: 'output' });
     lines.push({ text: 'Options :', type: 'info' });
     entry.options.forEach((o) => lines.push({ text: `  ${o}`, type: 'output' }));
@@ -4275,7 +4367,7 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
     const runner = commandRunner(newState, env);
     const result = cmd === 'find' ? runFind(args, runner.deps) : runXargs(args, undefined, runner.deps);
     // The commands they start are other processes: only the files they change come back.
-    return { lines: result.lines, newState: { ...newState, root: runner.state().root, ...reposOf(runner.state()) }, status: result.status };
+    return { lines: result.lines, newState: { ...newState, root: runner.state().root, ...keptOf(runner.state()) }, status: result.status };
   }
   if (cmd === 'rmdir' && env !== 'windows') return cmdRmdir(newState, args, env);
   if (cmd === 'find' && env === 'windows') {
@@ -4476,6 +4568,9 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
     }
 
     case 'whoami':
+      if (env === 'windows' && args.some((a) => /^\/(priv|groups|all)$/i.test(a))) {
+        return { lines: whoamiDetails(args[0].toLowerCase(), newState.user).map((text) => ({ text, type: 'output' as const })), newState };
+      }
       // Under sudo the command runs as root: that is what `sudo whoami` demonstrates.
       return { lines: [{ text: runningAsRoot ? 'root' : newState.user, type: 'output' }], newState };
 
@@ -4552,7 +4647,7 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
     case 'help': {
       if (args.length) {
         const target = args[0].toLowerCase();
-        const helpLines = getCmdHelp(target, env);
+        const helpLines = getCmdHelp(target, env, args[0]);
         if (helpLines) return { lines: helpLines, newState };
         return { lines: [{ text: `help: pas d'aide disponible pour '${args[0]}'`, type: 'error' }], newState };
       }
@@ -4565,7 +4660,7 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
     case 'man': {
       if (!args.length) return { lines: [{ text: 'man: quelle commande voulez-vous ?', type: 'error' }], newState };
       const target = args[0].toLowerCase();
-      const manLines = getCmdHelp(target, env);
+      const manLines = getCmdHelp(target, env, args[0]);
       if (manLines) return { lines: manLines, newState };
       return { lines: [{ text: `man: pas de page de manuel pour '${args[0]}'`, type: 'error' }], newState };
     }
