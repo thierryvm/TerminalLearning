@@ -2152,6 +2152,11 @@ function writeFileAt(root: DirectoryNode, path: string[], content: string, appen
   return newRoot;
 }
 
+const publicKeyAt = (state: TerminalState, path: string[]): string | undefined => {
+  const node = getNode(state.root, path);
+  return node?.type === 'file' ? node.content : undefined;
+};
+
 /**
  * `ssh-keygen`: writes the key pair (private 600, public 644), creating
  * `~/.ssh` (700) when it is missing, like OpenSSH does for the default path.
@@ -2199,6 +2204,8 @@ function cmdSshKeygen(state: TerminalState, args: string[], env: TerminalEnv): C
     defaultComment: `${state.user}@${state.hostname}`,
     sshDirExists: getNode(state.root, sshDir)?.type === 'directory',
     keyExists: getNode(state.root, wanted)?.type === 'file',
+    overwrite: state.keygenOverwrite,
+    previousKey: state.keygenOverwrite ? publicKeyAt(state, wantedPub) : undefined,
     keyIsDirectory: wanted.length === 0 || [wanted, wantedPub].some((p) => getNode(state.root, p)?.type === 'directory'),
     folderMissing: folder?.type !== 'directory',
   });

@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useCallback, useMemo, useId, startTransition, type CSSProperties } from 'react';
 import { ENV_GLOW } from './landing/envGlow';
-import { TerminalState, OutputLine, processCommand, getPrompt, customPrompt, getTabCompletions, createInitialState } from '../data/terminalEngine';
+import { keygenDialog, type Question, type Turn } from '../data/keygenDialog';
+import { TerminalState, OutputLine, type CommandOutput, processCommand, getPrompt, customPrompt, getTabCompletions, createInitialState } from '../data/terminalEngine';
 import { accountOf } from '../data/commands/account';
 import type { SelectedEnvironment } from '../context/EnvironmentContext';
 import { spliceAtSelection } from './terminalKeyInsert';
@@ -167,6 +168,8 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
   });
   const [input, setInput] = useState('');
   const [historyIndex, setHistoryIndex] = useState(-1);
+  // A command waiting on its questions (`ssh-keygen`): the next lines typed are answers.
+  const [dialog, setDialog] = useState<{ line: string; ask: Question } | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const outputRef = useRef<HTMLDivElement>(null);
   const isCoarse = useCoarsePointer();
@@ -222,9 +225,67 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
     [activeState, environment, lines],
   );
 
+  // Shows what a line printed, lets the exercise judge it and keeps the state it left.
+  const commit = useCallback(
+    (trimmed: string, result: CommandOutput, echo: TerminalLine[]) => {
+      const shown = (text: string) => (localize ? localize(text, trimmed) : text);
+      const printed = result.lines.map((l: OutputLine) => ({
+        id: nextId(),
+        type: l.type === 'error' || l.type === 'success' || l.type === 'removed' ? l.type : 'output' as const,
+        text: shown(l.text),
+        parts: l.parts,
+      }));
+      setInput('');
+      setHistoryIndex(-1);
+
+      if (result.clear) {
+        // A script can clear the screen and then print: keep what came after.
+        setLines(printed);
+        setTermState(result.newState);
+        return;
+      }
+
+      // Exercise feedback keeps its own colours: blue guidance, green success.
+      const feedback = onCommand?.(trimmed, result.newState, { lines: result.lines, prevState: activeState }) ?? [];
+      const newLines: TerminalLine[] = [...echo, ...printed, ...feedback.map((l: OutputLine) => ({ id: nextId(), type: l.type, text: l.text }))];
+
+      startTransition(() => {
+        setLines((prev) => appendLines(prev, ...newLines));
+      });
+      setTermState(result.newState);
+    },
+    [activeState, onCommand, localize]
+  );
+
+  const said = useCallback(
+    (turn: Turn, command: string): TerminalLine[] =>
+      turn.said.map((l) => ({ id: nextId(), type: l.type === 'error' ? l.type : 'output' as const, text: localize ? localize(l.text, command) : l.text })),
+    [localize]
+  );
+
   const handleSubmit = useCallback(
     (e: React.FormEvent) => {
       e.preventDefault();
+      if (dialog) {
+        // An answer, empty included. A hidden one is never written on screen.
+        const answer = sanitiseInput(input);
+        const turn = dialog.ask.reply(answer);
+        const echo: TerminalLine[] = [
+          { id: nextId(), type: 'output', text: dialog.ask.text + (dialog.ask.secret ? '' : answer) },
+          ...said(turn, dialog.line),
+        ];
+        if (turn.done) {
+          setDialog(null);
+          onTyped?.(dialog.line);
+          commit(dialog.line, turn.done, echo);
+          return;
+        }
+        setLines((prev) => appendLines(prev, ...echo));
+        setDialog({ line: dialog.line, ask: turn.ask });
+        setInput('');
+        return;
+      }
+
       // Sanitise before any processing — terminal is simulated, defence in depth
       const trimmed = sanitiseInput(input.trim());
 
@@ -236,67 +297,43 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
       // A leading space keeps the line out of the shell history (HISTCONTROL=ignorespace):
       // the engine and the transcript replayed by the server both get it.
       const typed = /^\s/.test(input) ? ` ${trimmed}` : trimmed;
-      onTyped?.(typed);
-      const result = processCommand(activeState, typed, environment);
-      const shown = (text: string) => (localize ? localize(text, trimmed) : text);
-
-      if (result.clear) {
-        // A script can clear the screen and then print: keep what came after.
-        setLines(result.lines.map((l: OutputLine) => ({
-          id: nextId(),
-          type: l.type === 'error' || l.type === 'success' || l.type === 'removed' ? l.type : 'output' as const,
-          text: shown(l.text),
-          parts: l.parts,
-        })));
-        setTermState(result.newState);
+      const echo: TerminalLine[] = [{ id: nextId(), type: 'prompt', text: trimmed, prompt }];
+      const turn = keygenDialog(activeState, typed, environment);
+      if (turn?.ask) {
+        setLines((prev) => appendLines(prev, ...echo, ...said(turn, typed)));
+        setDialog({ line: typed, ask: turn.ask });
         setInput('');
         setHistoryIndex(-1);
         return;
       }
-
-      // Exercise feedback keeps its own colours: blue guidance, green success.
-      const feedback = onCommand?.(trimmed, result.newState, { lines: result.lines, prevState: activeState }) ?? [];
-      const newLines: TerminalLine[] = [
-        { id: nextId(), type: 'prompt', text: trimmed, prompt },
-        ...result.lines.map((l: OutputLine) => ({
-          id: nextId(),
-          type: l.type === 'error' || l.type === 'success' || l.type === 'removed' ? l.type : 'output' as const,
-          text: shown(l.text),
-          parts: l.parts,
-        })),
-        ...feedback.map((l: OutputLine) => ({ id: nextId(), type: l.type, text: l.text })),
-      ];
-
-      startTransition(() => {
-        setLines((prev) => appendLines(prev, ...newLines));
-      });
-      setTermState(result.newState);
-      setInput('');
-      setHistoryIndex(-1);
+      onTyped?.(typed);
+      commit(trimmed, processCommand(activeState, typed, environment), echo);
     },
-    [input, activeState, prompt, onCommand, onTyped, environment, localize]
+    [input, dialog, activeState, prompt, commit, said, onTyped, environment]
   );
 
   // Recall the previous command (history ↑). Shared by the keyboard handler
   // and the mobile key bar.
   const historyPrev = useCallback(() => {
     const history = activeState.commandHistory;
-    if (history.length === 0) return;
+    if (dialog || history.length === 0) return;
     const newIndex = Math.min(historyIndex + 1, history.length - 1);
     setHistoryIndex(newIndex);
     setInput(history[history.length - 1 - newIndex] ?? '');
-  }, [activeState, historyIndex]);
+  }, [activeState, historyIndex, dialog]);
 
   // Recall the next command (history ↓), back to an empty line at the bottom.
   const historyNext = useCallback(() => {
+    if (dialog) return;
     const history = activeState.commandHistory;
     const newIndex = Math.max(historyIndex - 1, -1);
     setHistoryIndex(newIndex);
     setInput(newIndex === -1 ? '' : history[history.length - 1 - newIndex] ?? '');
-  }, [activeState, historyIndex]);
+  }, [activeState, historyIndex, dialog]);
 
   // Tab autocompletion. Shared by the keyboard handler and the mobile key bar.
   const triggerTabCompletion = useCallback(() => {
+    if (dialog) return;
     const completions = getTabCompletions(input, activeState, environment);
     if (completions.length === 1) {
       setInput(completions[0]);
@@ -307,7 +344,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
         { id: nextId(), type: 'output', text: completions.join('  ') },
       ));
     }
-  }, [input, activeState, prompt, environment]);
+  }, [input, activeState, prompt, environment, dialog]);
 
   // Insert text at the caret (mobile key bar). Replaces any selection, then
   // restores focus + caret after React commits the controlled value so the
@@ -348,7 +385,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
       return;
     } else if (e.key === 'Tab') {
       setKeyboardHint(true);
-      const leave = tabReleasedRef.current || e.shiftKey || input.trim() === '';
+      const leave = tabReleasedRef.current || e.shiftKey || input.trim() === '' || dialog !== null;
       tabReleasedRef.current = false;
       if (leave) return; // the browser moves the focus on
       e.preventDefault();
@@ -356,10 +393,14 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
       return;
     } else if (e.key === 'c' && e.ctrlKey) {
       e.preventDefault();
+      // Ctrl+C during a question gives the command up: nothing was written.
       setLines((prev) => appendLines(
         prev,
-        { id: nextId(), type: 'prompt', text: input + '^C', prompt },
+        dialog
+          ? { id: nextId(), type: 'output', text: `${dialog.ask.text}^C` }
+          : { id: nextId(), type: 'prompt', text: input + '^C', prompt },
       ));
+      setDialog(null);
       setInput('');
       setHistoryIndex(-1);
     } else if (e.key === 'l' && e.ctrlKey) {
@@ -367,7 +408,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
       setLines([]);
       setHistoryIndex(-1);
     }
-  }, [historyPrev, historyNext, triggerTabCompletion, input, prompt]);
+  }, [historyPrev, historyNext, triggerTabCompletion, input, prompt, dialog]);
 
   const promptColor = ENV_PROMPT_COLOR[environment];
   const segments = useMemo(() => segmentOutput(lines), [lines]);
@@ -425,9 +466,14 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
 
         {/* Input line */}
         <form onSubmit={handleSubmit} className="flex flex-wrap items-end mt-1">
-          <PromptText prompt={prompt} systemColor={promptColor} className="font-mono text-base md:pointer-fine:text-sm" />
+          {dialog ? (
+            <span className="font-mono text-base md:pointer-fine:text-sm whitespace-pre-wrap break-all mr-1">{dialog.ask.text}</span>
+          ) : (
+            <PromptText prompt={prompt} systemColor={promptColor} className="font-mono text-base md:pointer-fine:text-sm" />
+          )}
           <input
             ref={inputRef}
+            type={dialog?.ask.secret ? 'password' : 'text'}
             value={input}
             onChange={(e) => setInput(sanitiseInput(e.target.value))}
             maxLength={MAX_INPUT_LENGTH}

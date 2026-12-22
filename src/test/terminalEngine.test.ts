@@ -3603,8 +3603,8 @@ describe('reference replay gaps — engine matches the real shells', () => {
     expect(r.lines.map((l) => l.text)).toEqual([
       'Generating public/private ed25519 key pair.',
       'Documents already exists.',
-      'Overwrite (y/n)? y',
-      'Saving key "Documents" failed: Is a directory',
+      // Run in one go, Enter answers: nothing is overwritten (keygenDialog asks on screen).
+      'Overwrite (y/n)? ',
     ]);
     expect(r.status).toBe(1);
     expect(text(processCommand(r.newState, 'ls Documents'))).toContain('notes.txt');
