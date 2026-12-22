@@ -5,6 +5,18 @@
 
 ---
 
+## 📱 22 December 2026 — Every key the exercises need, on a phone
+
+*Terminal · mobile · PowerShell*
+
+**The challenge:** on a phone, the key bar above the keyboard had been designed for Linux. `\`, `{ }`, `( )`, `[ ]`, `_`, `=` or `:` were not on it, although more than half of the Windows exercises need at least one.
+
+**The decision:** the bar now holds every special character the exercises use, and their order follows the chosen system: on Windows, `\` comes right after `|`. A test compares the bar with the answers of every lesson.
+
+**The impact:** no more digging through the phone keyboard to type a Windows path or a PowerShell block.
+
+---
+
 ## 🔒 22 December 2026 — The terminal refuses what a real machine would refuse
 
 *Network · SSH · PowerShell · AI module*
