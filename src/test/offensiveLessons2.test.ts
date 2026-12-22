@@ -201,7 +201,7 @@ describe('durcir-une-machine: out-of-order play', () => {
     expect(play(HARDEN, 'linux', [read, root, `echo "PasswordAuthentication no" | sudo tee ${FILE}`])).toMatchObject({ index: 2, warn: expect.stringContaining('sans `-a`') });
     expect(play(HARDEN, 'linux', [read, `echo "PermitRootLogin non" | sudo tee ${FILE}`]).warn).toContain('sshd -t');
     expect(play(HARDEN, 'linux', [read, 'echo "PermitRootLogin no" | sudo tee -a /etc/ssh/sshd_config']).warn).toContain('première lue gagne');
-    expect(play(HARDEN, 'linux', [read, 'echo "PermitRootLogin no" | sudo tee /etc/ssh/sshd_config', `echo "PasswordAuthentication no" | sudo tee -a ${FILE}`])).toMatchObject({ index: 2, warn: expect.stringContaining('Include') });
+    expect(play(HARDEN, 'linux', [read, 'echo "PermitRootLogin no" | sudo tee /etc/ssh/sshd_config', `echo "PasswordAuthentication no" | sudo tee -a ${FILE}`])).toMatchObject({ index: 1, warn: expect.stringContaining('Include') });
     expect(play(HARDEN, 'linux', [read, 'echo "PermitRootLogin non" | sudo tee /etc/ssh/sshd_config']).warn).toContain('Réinitialiser');
     expect(play(HARDEN, 'linux', ['echo "PermitRootLogin prohibit-password" | sudo tee ' + FILE, read])).toMatchObject({ index: 1, warn: expect.stringContaining('clé') });
     expect(play(HARDEN, 'linux', ['sshd -T']).warn).toContain('sudo');
@@ -209,7 +209,7 @@ describe('durcir-une-machine: out-of-order play', () => {
   });
   it('accepts the settings written before the reading', () => {
     const both = [root, `echo "PasswordAuthentication no" | sudo tee -a ${FILE}`];
-    expect(play(HARDEN, 'macos', [...both, read, 'pwd', 'pwd', 'sudo sshd -T | grep passwordauth']).index).toBe(4);
+    expect(play(HARDEN, 'macos', [...both, read, 'pwd', 'pwd', 'sudo sshd -T | grep -E "permitroot|passwordauth"']).index).toBe(4);
   });
   it('watches the Public profile on Windows', () => {
     const get = 'Get-NetFirewallProfile -Name Public';

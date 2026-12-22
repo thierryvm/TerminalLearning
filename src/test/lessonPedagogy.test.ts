@@ -7,8 +7,6 @@
  * 2. the theory of the lesson, or of an earlier one, shows every program and
  *    every option that command needs, for the learner's own system;
  * 3. the page unlocks the answer after a few failed tries (exerciseHelp.ts).
- *
- * TO_REWRITE lists the modules still written the old way. It may only shrink.
  */
 import { describe, it, expect } from 'vitest';
 import { curriculum, type EnvId } from '../app/data/curriculum';
@@ -17,8 +15,6 @@ import { LESSON_SOLUTIONS } from '../app/data/lessonSolutions';
 import { localizeLesson } from '../app/i18n/lessons';
 
 const ENVS: EnvId[] = ['linux', 'macos', 'windows'];
-
-const TO_REWRITE = new Set(['securite-offensive', 'ia-dev']);
 
 /** The very first command ever typed: the learner discovers the prompt itself. */
 const GUIDED = new Set(['navigation/orientation']);
@@ -33,7 +29,7 @@ const cases = curriculum.flatMap((m) =>
   m.lessons.filter((l) => l.exercise).flatMap((l) => ENVS.map((env) => ({ key: `${m.id}/${l.id}`, module: m.id, env, lesson: l }))),
 );
 const solutionOf = (key: string, env: EnvId) => LESSON_SOLUTIONS[key][env] ?? LESSON_SOLUTIONS[key].all ?? [];
-const rewritten = cases.filter((c) => !TO_REWRITE.has(c.module) && !GUIDED.has(c.key));
+const rewritten = cases.filter((c) => !GUIDED.has(c.key));
 
 /** The theory `env` shows up to and including lesson `key`, in curriculum order. */
 function theoryUpTo(key: string, env: EnvId): string {
@@ -49,7 +45,8 @@ function theoryUpTo(key: string, env: EnvId): string {
 
 /** The programs of a command line, one per pipe segment (`sudo` and the program it runs both count). */
 function programs(command: string): string[] {
-  return command.split('|').flatMap((part) => {
+  // A bar between quotes belongs to a pattern (`grep -E "a|b"`), not to a pipe.
+  return command.replace(/"[^"]*"/g, '""').split('|').flatMap((part) => {
     const words = part.trim().replace(/^\(/, '').split(/\s+/);
     // A script the learner writes or finds is not a command to teach.
     return (words[0] === 'sudo' ? words.slice(0, 2) : words.slice(0, 1)).filter((w) => /^[A-Za-z]/.test(w));
@@ -70,17 +67,5 @@ describe('exercises make the learner think', () => {
     for (const cmd of solutionOf(key, env)) {
       for (const word of [...programs(cmd), ...options(cmd)]) expect(holds(theory, word), `${word} (« ${cmd} ») is never shown`).toBe(true);
     }
-  });
-
-  it('the modules still to rewrite exist', () => {
-    const ids = new Set(curriculum.map((m) => m.id));
-    expect([...TO_REWRITE].filter((id) => !ids.has(id))).toEqual([]);
-  });
-});
-
-describe('modules still to rewrite: the command stays in the lesson until then', () => {
-  it.each(cases.filter((c) => TO_REWRITE.has(c.module)))('$key [$env]', ({ key, env, lesson }) => {
-    const shown = norm(exerciseTexts(lesson.exercise!, env).join(' '));
-    for (const cmd of solutionOf(key, env)) expect(shown).toContain(norm(cmd));
   });
 });

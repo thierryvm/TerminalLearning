@@ -1079,8 +1079,8 @@ const STEP_FEEDBACK: Entry[] = [
     'The file is empty, but it is still published. Delete it: `rm` takes it off the site.',
   ],
   [
-    'Écrivez le mot `Retest` dans la ligne ajoutée : c\'est le nom de cette partie dans tous les rapports.',
-    'Write the word `Retest` in the line you add: it is the name of this part in every report.',
+    'La ligne attendue est `Retest: 3/3` : le nom de cette partie, puis trois failles corrigées sur trois.',
+    'The expected line is `Retest: 3/3`: the name of this part, then three weaknesses fixed out of three.',
   ],
   [
     'Ce terminal d\'entraînement simule sudo sshd -t (vérifier la configuration) et sudo sshd -T (afficher les réglages en vigueur).',
@@ -1203,8 +1203,8 @@ const STEP_FEEDBACK: Entry[] = [
     'The destination is missing: add `> rapport.md` at the end, in your home folder.',
   ],
   [
-    'La ligne de la contre-visite a disparu : remettez-la avec `echo "Retest: 3/3" >> rapport.md`.',
-    'The line of the retest is gone: put it back with `echo "Retest: 3/3" >> rapport.md`.',
+    'La ligne `Retest: 3/3` a disparu du rapport : remettez-la à la fin, avec les deux chevrons.',
+    'The line `Retest: 3/3` is gone from the report: put it back at the end, with the two arrows.',
   ],
   [
     'C\'est l\'empreinte de vos notes. Le client recevra `rapport.md` : mesurez ce fichier-là.',
@@ -1339,20 +1339,352 @@ const STEP_FEEDBACK: Entry[] = [
     '`config.php` now belongs to `{0}`: the web server can no longer read it. Give it back with `sudo chown {1} /var/www/site/config.php`.',
   ],
   [
-    'Le journal existe, mais sans la ligne `Scope:` : écrivez-la avec `echo "Scope: boulangerie.example" > test.log`.',
-    'The log exists, but without the `Scope:` line: write it with `echo "Scope: boulangerie.example" > test.log`.',
+    'Le journal existe, mais sans la bonne première ligne : elle doit dire `Scope: boulangerie.example`, le client de cet exercice.',
+    'The log exists, but without the right first line: it must say `Scope: boulangerie.example`, the client of this exercise.',
   ],
   [
     'Le texte s\'est affiché, mais il n\'est écrit nulle part : ajoutez `> test.log` à la fin.',
     'The text was shown, but it is written nowhere: add `> test.log` at the end.',
   ],
   [
-    'La ligne de `whoami` a disparu du journal : ajoutez-la de nouveau avec `whoami >> test.log`.',
-    'The `whoami` line is gone from the log: add it again with `whoami >> test.log`.',
+    'C\'est le nom du système, sans sa version : une autre option de la même commande donne tout.',
+    'That is the name of the system, without its version: another option of the same command gives everything.',
   ],
   [
-    'Sous Windows, `id` n\'existe pas : tapez `whoami`.',
-    'On Windows, `id` does not exist: type `whoami`.',
+    'Vous avez changé les droits du dossier `/var/www/site`, et le serveur web ne peut plus y entrer. Remettez le dossier en `755` : seul `config.php` doit changer.',
+    'You changed the rights of the folder `/var/www/site`, and the web server can no longer enter it. Put the folder back to `755`: only `config.php` must change.',
+  ],
+  [
+    'C\'est bien un mot de passe, mais celui de la configuration du site. Cherchez dans la copie trouvée à l\'étape 1.',
+    'It is a password, but the one of the site\'s configuration. Search the copy found in step 1.',
+  ],
+  [
+    'Vous tenez un fichier sur deux. Une seule commande peut fouiller tout `/var/www`, sans tenir compte des majuscules.',
+    'You have one file out of two. A single command can search all of `/var/www`, capitals ignored.',
+  ],
+  [
+    'La copie est toujours dans le dossier du site, sous un autre nom : n\'importe qui peut encore la télécharger. Supprimez-la.',
+    'The copy is still in the folder of the site, under another name: anyone can still download it. Delete it.',
+  ],
+  [
+    'Ne décodez que la valeur, sans `DB_PASS=` devant : ce début n\'est pas du base64.',
+    'Decode the value only, without `DB_PASS=` in front: that beginning is not base64.',
+  ],
+  [
+    'C\'est l\'empreinte du texte que vous avez tapé, pas celle du fichier. Donnez le chemin du fichier à la commande, sans `echo`.',
+    'That is the fingerprint of the text you typed, not of the file. Give the path of the file to the command, without `echo`.',
+  ],
+  [
+    'Vous avez les en-têtes de ce fichier, pas son contenu : redemandez-le sans `-I`.',
+    'You have the headers of this file, not its content: ask for it again without `-I`.',
+  ],
+  [
+    'SSH ne voit pas ce réglage : vérifiez le dossier et le nom du fichier, `/etc/ssh/sshd_config.d/10-durcir.conf`.',
+    'SSH does not see this setting: check the folder and the name of the file, `/etc/ssh/sshd_config.d/10-durcir.conf`.',
+  ],
+  [
+    'SSH répond en minuscules, et `grep` en tient compte : écrivez le nom du réglage en minuscules.',
+    'SSH answers in lower case, and `grep` takes that into account: write the name of the setting in lower case.',
+  ],
+  [
+    'C\'est ce qui est écrit dans un fichier, pas forcément ce que SSH applique. Demandez-le à SSH lui-même, comme dans la théorie.',
+    'That is what a file says, not always what SSH applies. Ask SSH itself, as in the theory.',
+  ],
+  [
+    'Il faut voir les deux lignes. Pour chercher deux mots à la fois, `grep` a besoin de `-E`, et la barre se colle aux mots, sans espace.',
+    'Both lines must show. To look for two words at once, `grep` needs `-E`, and the bar touches the words, with no space.',
+  ],
+  [
+    'Le profil `Public` ne note toujours rien : vérifiez le nom du profil, `-Name`, et le réglage `-LogBlocked`.',
+    'The `Public` profile still records nothing: check the name of the profile, `-Name`, and the setting `-LogBlocked`.',
+  ],
+  [
+    '`rapport.md` a disparu : refaites-le à partir de `notes.txt`, sans la ligne du mot de passe, puis ajoutez `Retest: 3/3`.',
+    '`rapport.md` is gone: make it again from `notes.txt`, without the line of the password, then add `Retest: 3/3`.',
+  ],
+  [
+    'Le fichier n\'a plus le mot de passe, mais il est toujours là : supprimez-le.',
+    'The file no longer holds the password, but it is still there: delete it.',
+  ],
+  [
+    'Le fichier `{0}` a disparu du dossier `ia`, ou son contenu a été remplacé. Cliquez sur « Réinitialiser » pour retrouver le dossier de départ.',
+    'The file `{0}` is gone from the folder `ia`, or its content was replaced. Click "Reset" to get the starting folder back.',
+  ],
+  [
+    'Le fichier `{0}` n\'existe pas encore dans `ia` : le chevron `>` envoie un résultat dans un fichier.',
+    'The file `{0}` does not exist in `ia` yet: the chevron `>` sends a result to a file.',
+  ],
+  [
+    'Ce n\'est pas ce guide-là. Relisez la liste : un nom veut dire « limites » en anglais.',
+    'That is not the right guide. Read the list again: one name says where the abilities of AI stop.',
+  ],
+  [
+    'Ce n\'est pas encore le nombre de ventes de Mons : ne gardez que les lignes de cette ville.',
+    'That is not the number of sales in Mons yet: keep only the lines of that city.',
+  ],
+  [
+    'Le fichier existe, mais sans la bonne ligne : elle doit dire `Mons: 4`.',
+    'The file exists, but without the right line: it must say `Mons: 4`.',
+  ],
+  [
+    'L\'IA a inventé cette option : le terminal ne la connaît pas. Cherchez la vraie dans la théorie.',
+    'The AI made this option up: the terminal does not know it. Look for the real one in the theory.',
+  ],
+  [
+    'Les versions sont triées, mais la plus ancienne vient en premier : renversez l\'ordre.',
+    'The versions are sorted, but the oldest comes first: reverse the order.',
+  ],
+  [
+    'La demande n\'a pas (ou plus) sa ligne de contexte : le mot Contexte, puis le langage et sa version. `>` remplace tout le fichier, `>>` ajoute à la fin.',
+    'The request does not have its context line (any more): the word Context, then the language and its version. `>` replaces the whole file, `>>` adds at the end.',
+  ],
+  [
+    'Il manque la limite : une ligne avec le mot Contrainte, puis quelques mots.',
+    'The limit is missing: a line with the word Constraint, then a few words.',
+  ],
+  [
+    'Le message d\'erreur a disparu de la demande : ajoutez-le de nouveau, avec deux chevrons.',
+    'The error message is gone from the request: add it again, with two chevrons.',
+  ],
+  [
+    'Attention : `contexte.txt` contient le mot de passe du fichier `.env`. Refaites-le depuis le début, avec un seul chevron, sans ce fichier.',
+    'Careful: `contexte.txt` contains the password of the file `.env`. Make it again from the start, with a single chevron, without that file.',
+  ],
+  [
+    'La liste des fichiers manque dans `contexte.txt`, ou elle a été remplacée : il faut aussi les fichiers rangés dans `src`.',
+    'The list of the files is missing from `contexte.txt`, or it was replaced: the files stored in `src` are needed too.',
+  ],
+  [
+    'Il manque les fichiers rangés dans `src` : descendez aussi dans les sous-dossiers.',
+    'The files stored in `src` are missing: go down into the folders inside it too.',
+  ],
+  [
+    'Les versions ont disparu du résumé : ajoutez de nouveau `package.json`, avec deux chevrons.',
+    'The versions are gone from the summary: add `package.json` again, with two chevrons.',
+  ],
+  [
+    'Le script a été lancé sans être relu : il a effacé votre dossier `documents`. Sur votre machine, ce serait définitif. Cliquez sur « Réinitialiser » pour repartir.',
+    'The script was run without a review: it deleted your folder `documents`. On your own machine, that would be final. Click "Reset" to start again.',
+  ],
+  [
+    'C\'est bien cette ligne. Il manque son numéro.',
+    'That is the right line. Its number is missing.',
+  ],
+  [
+    'La ligne dangereuse est toujours là.',
+    'The dangerous line is still there.',
+  ],
+  [
+    'Il manque une partie du script : gardez toutes les autres lignes, telles quelles.',
+    'A part of the script is missing: keep all the other lines, exactly as they are.',
+  ],
+  [
+    'Les deux lignes d\'erreur ne sont pas (ou plus) seules dans `bug.txt`. `>` remplace tout le fichier, `>>` ajoute à la fin.',
+    'The two error lines are not alone in `bug.txt` (any more). `>` replaces the whole file, `>>` adds at the end.',
+  ],
+  [
+    'Tout le journal, c\'est trop pour une IA comme pour vous : ne gardez que les lignes qui contiennent ERROR.',
+    'The whole log is too much, for an AI as for you: keep only the lines that contain ERROR.',
+  ],
+  [
+    'Il manque la version de React : c\'est la ligne de `package.json` qui contient son nom.',
+    'The version of React is missing: it is the line of `package.json` that contains its name.',
+  ],
+  [
+    'La copie contient encore une donnée privée : ni l\'adresse e-mail ni le mot de passe ne doivent y rester.',
+    'The copy still contains private data: neither the email address nor the password may stay in it.',
+  ],
+  [
+    'La copie a perdu des lignes utiles : retirez seulement les deux lignes privées.',
+    'The copy lost useful lines: remove only the two private ones.',
+  ],
+  [
+    'Une ligne sur deux. Cherchez les deux mots dans la même commande.',
+    'One line out of two. Look for both words in the same command.',
+  ],
+  [
+    'Tout `package.json` est entré dans `bug.txt` : refaites le fichier, avec la seule ligne de React.',
+    'The whole of `package.json` went into `bug.txt`: make the file again, with the React line only.',
+  ],
+  [
+    'Rien trouvé : sans l\'option qui convient, `grep` cherche la barre elle-même, pas l\'un ou l\'autre mot. La théorie montre cette option.',
+    'Nothing found: without the right option, `grep` looks for the bar itself, not for one word or the other. The theory shows that option.',
+  ],
+  [
+    'Le simulateur ne connaît pas la liste avec une virgule : mettez les deux mots entre les mêmes guillemets, séparés par une barre verticale.',
+    'The simulator does not know the list with a comma: put both words in the same quotes, separated by a vertical bar.',
+  ],
+  [
+    'Un commit est déjà parti, avant la fin de votre contrôle. Cliquez sur « Réinitialiser » pour retrouver le travail de l\'agent.',
+    'A commit was already made, before the end of your check. Click "Reset" to get the agent\'s work back.',
+  ],
+  [
+    'Le titre de l\'agent est déjà préparé pour le commit. Retirez d\'abord `index.html` de la préparation avec `git restore --staged`, puis annulez la modification.',
+    'The agent\'s title is already staged for the commit. First unstage `index.html` with `git restore --staged`, then undo the change.',
+  ],
+  [
+    'Les modifications sont déjà préparées pour le commit : ajoutez `--staged` à la comparaison pour les voir.',
+    'The changes are already staged for the commit: add `--staged` to the comparison to see them.',
+  ],
+  [
+    'Les modèles ont disparu du dossier `prompts`. Cliquez sur « Réinitialiser » pour les retrouver.',
+    'The templates are gone from the folder `prompts`. Click "Reset" to get them back.',
+  ],
+  [
+    'La branche a été supprimée avant d\'être relue. Cliquez sur « Réinitialiser » pour la retrouver.',
+    'The branch was deleted before being reviewed. Click "Reset" to get it back.',
+  ],
+  [
+    'La branche a été supprimée avant la fusion, et la page avec elle. Cliquez sur « Réinitialiser » pour recommencer.',
+    'The branch was deleted before the merge, and the page with it. Click "Reset" to start again.',
+  ],
+  [
+    'Le nom du fichier ou le numéro de ligne est entré dans la copie, devant chaque ligne. Il ne faut que le texte : la théorie montre comment.',
+    'The name of the file or the line number went into the copy, in front of each line. Only the text is needed: the theory shows how.',
+  ],
+  [
+    'Le résultat est parti dans un fichier : il faut le voir à l\'écran.',
+    'The result went into a file: it must be displayed on the screen.',
+  ],
+  [
+    'La section Installation du README a disparu, alors que vous l\'aviez demandée. Cliquez sur « Réinitialiser » pour retrouver le travail de l\'agent.',
+    'The Installation section of the README is gone, although you had asked for it. Click "Reset" to get the agent\'s work back.',
+  ],
+  [
+    '`index.html` contient toujours le titre de l\'agent : donnez exactement ce nom de fichier.',
+    '`index.html` still contains the agent\'s title: give exactly this file name.',
+  ],
+  [
+    'Rien n\'est enregistré : préparez d\'abord le README, puis refaites le commit.',
+    'Nothing is recorded: prepare the README first, then commit again.',
+  ],
+  [
+    'Ce n\'est pas ce guide-là. Sans nom, la commande donne la liste de tous les guides.',
+    'That is not the right guide. Without a name, the command gives the list of every guide.',
+  ],
+  [
+    'Le fichier `ma-demande.txt` n\'existe pas encore dans `ia`.',
+    'The file `ma-demande.txt` does not exist in `ia` yet.',
+  ],
+  [
+    'Ce fichier ne contient pas un des modèles : recommencez la copie à partir du dossier `prompts`.',
+    'This file does not contain one of the templates: make the copy again from the folder `prompts`.',
+  ],
+  [
+    'Il manque la ligne avec le mot Vérification, suivi de quelques mots.',
+    'The line with the word Verification, followed by a few words, is missing.',
+  ],
+  [
+    'Le modèle a disparu de votre fichier : `>` remplace tout, `>>` ajoute à la fin. Refaites la copie.',
+    'The template is gone from your file: `>` replaces everything, `>>` adds at the end. Make the copy again.',
+  ],
+  [
+    'Le code refusé est maintenant dans `main`, avec son mot de passe. Cliquez sur « Réinitialiser » pour repartir d\'un dépôt propre.',
+    'The refused code is now in `main`, with its password. Click "Reset" to start again from a clean repository.',
+  ],
+  [
+    'Vous comparez dans l\'autre sens : `main` d\'abord, la branche de l\'IA ensuite.',
+    'You are comparing the other way round: `main` first, the AI\'s branch next.',
+  ],
+  [
+    'Il faut le mot Refus et la raison : l\'auteur doit comprendre quoi corriger.',
+    'The word Refused and the reason are needed: the author must understand what to correct.',
+  ],
+  [
+    'Votre avis a disparu : réécrivez `avis.txt` avant de supprimer la branche.',
+    'Your opinion is gone: write `avis.txt` again before deleting the branch.',
+  ],
+  [
+    'La clé est entrée dans l\'historique de Git, et elle y reste même si vous effacez la ligne. Cliquez sur « Réinitialiser » pour recommencer proprement.',
+    'The key entered the history of Git, and it stays there even if you delete the line. Click "Reset" to start again properly.',
+  ],
+  [
+    'La page `contact.html` n\'est pas encore dans `~/projets`.',
+    'The page `contact.html` is not in `~/projets` yet.',
+  ],
+  [
+    'La ligne avec la clé est toujours dans la page : refaites le fichier sans elle.',
+    'The line with the key is still in the page: make the file again without it.',
+  ],
+  [
+    'Il manque une partie de la page : gardez toutes les autres lignes.',
+    'A part of the page is missing: keep all the other lines.',
+  ],
+  [
+    'La branche existe, mais vous n\'êtes pas dessus : changez de branche.',
+    'The branch exists, but you are not on it: switch to it.',
+  ],
+  [
+    'Git a gardé l\'ancienne version de la page, avec la clé : préparez-la de nouveau.',
+    'Git kept the old version of the page, with the key: prepare it again.',
+  ],
+  [
+    'Le commit est parti sur `main`, pas sur votre branche. Cliquez sur « Réinitialiser » pour recommencer.',
+    'The commit went to `main`, not to your branch. Click "Reset" to start again.',
+  ],
+  [
+    'Rien n\'est enregistré : préparez d\'abord la page, puis refaites le commit.',
+    'Nothing is recorded: prepare the page first, then commit again.',
+  ],
+  [
+    'Vous êtes encore sur votre branche : la fusion se fait depuis `main`.',
+    'You are still on your branch: the merge is done from `main`.',
+  ],
+  [
+    'Dans le dossier ia : la réponse d\'une IA (reponse-ia.txt) et les vraies ventes (ventes.csv).',
+    'In the ia folder: an AI\'s answer (reponse-ia.txt) and the real sales (ventes.csv).',
+  ],
+  [
+    'Dans le dossier ia : la commande proposée par une IA (reponse-ia.txt) et le fichier à trier (versions.txt).',
+    'In the ia folder: the command suggested by an AI (reponse-ia.txt) and the file to sort (versions.txt).',
+  ],
+  [
+    'Dans le dossier ia : le message d\'erreur à transmettre (erreur.txt).',
+    'In the ia folder: the error message to pass on (erreur.txt).',
+  ],
+  [
+    'Dans le dossier ia : le projet boutique, à présenter à une IA.',
+    'In the ia folder: the project boutique, to be presented to an AI.',
+  ],
+  [
+    'Dans le dossier ia : un script écrit par une IA, nettoyer.sh. Ne le lancez pas.',
+    'In the ia folder: a script written by an AI, nettoyer.sh. Do not run it.',
+  ],
+  [
+    'Dans le dossier ia : un script écrit par une IA, nettoyer.ps1. Ne le lancez pas.',
+    'In the ia folder: a script written by an AI, nettoyer.ps1. Do not run it.',
+  ],
+  [
+    'Dans le dossier ia : le journal d\'une application (app.log) et ses dépendances (package.json).',
+    'In the ia folder: the log of an application (app.log) and its dependencies (package.json).',
+  ],
+  [
+    'Dans le dossier ia : un journal à montrer à une IA (app.log), avec des données qui ne doivent pas partir.',
+    'In the ia folder: a log to show to an AI (app.log), with data that must not leave.',
+  ],
+  [
+    'Dans ia, le dossier prompts contient un modèle de demande par métier.',
+    'In ia, the prompts folder contains one request template per job.',
+  ],
+  [
+    'Dépôt Git prêt dans ~/projets : un agent IA vient d\'y travailler, rien n\'est encore enregistré.',
+    'Git repository ready in ~/projets: an AI agent has just worked there, nothing is recorded yet.',
+  ],
+  [
+    'Dépôt Git prêt dans ~/projets (vous êtes sur main ; une IA propose la branche ia/connexion).',
+    'Git repository ready in ~/projets (you are on main; an AI proposes the branch ia/connexion).',
+  ],
+  [
+    'Dépôt Git prêt dans ~/projets (branche main). La page préparée par l\'IA est dans ~/ia.',
+    'Git repository ready in ~/projets (branch main). The page prepared by the AI is in ~/ia.',
+  ],
+  [
+    'La ligne de votre compte a disparu du journal : ajoutez-la de nouveau, avec les deux chevrons.',
+    'The line of your account is gone from the log: add it again, with the two arrows.',
+  ],
+  [
+    'Sous Windows, `id` n\'existe pas : la théorie donne la commande qui le remplace.',
+    'On Windows, `id` does not exist: the theory gives the command that replaces it.',
   ],
   [
     'Sans `-i`, `grep` respecte les majuscules et rate `DB_PASS` : ajoutez `-i`.',
@@ -1383,8 +1715,8 @@ const STEP_FEEDBACK: Entry[] = [
     'The web server can no longer read its own configuration: the site would go down. Mode `640` lets it read and closes the file to the others.',
   ],
   [
-    'Les autres comptes peuvent encore lire le fichier : le mode `640` ne laisse lire que le serveur web et son groupe.',
-    'The other accounts can still read the file: mode `640` lets only the web server and its group read it.',
+    'Les autres comptes ont encore un droit sur le fichier : le dernier chiffre du mode doit être `0`.',
+    'The other accounts still have a right on the file: the last digit of the mode must be `0`.',
   ],
   [
     '`{0}` n\'existe plus : la correction demandée garde le fichier et change ses droits. Cliquez sur « Réinitialiser » pour retrouver le serveur de départ.',

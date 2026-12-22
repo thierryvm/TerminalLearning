@@ -1,4 +1,5 @@
 /** Module « L'IA comme outil dev » in English. Guarded by src/test/i18n/lessons.test.ts. */
+import { IA_EXERCISES_EN } from './ia-dev-exercises';
 import type { ModuleBody } from './types';
 
 export const IA_DEV_EN: ModuleBody = {
@@ -21,15 +22,10 @@ export const IA_DEV_EN: ModuleBody = {
         },
         {
           content:
-            'The `ai-help` command is your companion throughout this module. Type `ai-help` to see the full list of available subcommands.',
+            'The `ai-help` command is your companion throughout this module. Type `ai-help` to see the list of the guides. To open one, add its name after a space, for example `ai-help prompts`.',
         },
       ],
-      exercise: {
-        instruction: 'Open the guide to this module by typing `ai-help`',
-        hint: 'Type: ai-help',
-        successMessage:
-          'You have access to 11 practical guides. This module is your permanent reference — come back to these guides in your working life.',
-      },
+      exercise: IA_EXERCISES_EN.intro,
     },
     'ia-dev-capacites': {
       description: 'An honest inventory of what coding AIs can really do in 2026',
@@ -55,12 +51,17 @@ export const IA_DEV_EN: ModuleBody = {
           content:
             'Rule of thumb: if a task is mechanical, repetitive or well defined, AI can speed it up. If it calls for judgement or experience — that is your role.',
         },
+        {
+          content:
+            '# Count the lines that contain a word\ngrep -c Lina equipe.csv\n\n# Write the real result in a file\necho "Lina: 7" > note.txt',
+          contentByEnv: {
+            windows:
+              '# Count the lines that contain a word\nSelect-String -Path equipe.csv -Pattern Lina | Measure-Object -Line\n\n# Write the real result in a file\necho "Lina: 7" > note.txt',
+          },
+          label: 'Checking a number',
+        },
       ],
-      exercise: {
-        instruction: 'Explore the detailed capabilities with `ai-help capabilities`',
-        hint: 'Type: ai-help capabilities',
-        successMessage: 'Good grasp of the capabilities. The next step is just as important: knowing the limits.',
-      },
+      exercise: IA_EXERCISES_EN.capacites,
     },
     'ia-dev-limites': {
       description: 'The real limits and the pitfalls to avoid so that you do not pile up technical debt',
@@ -82,13 +83,17 @@ export const IA_DEV_EN: ModuleBody = {
           content:
             'The knowledge cutoff date is critical: a model trained in 2024 does not know about the breaking changes in a library version released in 2025. Always check version compatibility against the official documentation.',
         },
+        {
+          content:
+            '# The manual of the command lists its real options\nsort --help\n\n# Sort in reverse: from Z to A, or from the recent date to the old one\nsort -r prenoms.txt',
+          contentByEnv: {
+            windows:
+              '# Sort in reverse: from Z to A, or from the recent date to the old one\nGet-Content prenoms.txt | Sort-Object -Descending',
+          },
+          label: 'An option must be checked',
+        },
       ],
-      exercise: {
-        instruction: 'Read the detailed limits with `ai-help limits`',
-        hint: 'Type: ai-help limits',
-        successMessage:
-          'Perfect. Knowing the limits is half of mastery. Now let us move on to how to word your requests well.',
-      },
+      exercise: IA_EXERCISES_EN.limites,
     },
     'ia-dev-prompts-basics': {
       description: 'The quality of the answer depends directly on the quality of the question',
@@ -111,12 +116,17 @@ export const IA_DEV_EN: ModuleBody = {
           content:
             'If the AI gives an answer that misses the point, it is not necessarily its fault — it is often a lack of context in the prompt. Before trying again, ask yourself: what did I forget to say?',
         },
+        {
+          content:
+            '# The first line creates the file\necho "Python 3.12, Django 5" > question.txt\n\n# Add another file after it, without deleting anything\ncat message.txt >> question.txt',
+          contentByEnv: {
+            windows:
+              '# The first line creates the file\necho "Python 3.12, Django 5" > question.txt\n\n# Add another file after it, without deleting anything\nGet-Content message.txt >> question.txt',
+          },
+          label: 'Writing the request in a file',
+        },
       ],
-      exercise: {
-        instruction: 'Read the prompts guide with `ai-help prompts`',
-        hint: 'Type: ai-help prompts',
-        successMessage: 'The basics are in place. Let us move on to advanced prompts with full technical context.',
-      },
+      exercise: IA_EXERCISES_EN.promptsBasics,
     },
     'ia-dev-prompts-avances': {
       description: 'Master complex prompts for architecture and teaching tasks',
@@ -139,13 +149,17 @@ export const IA_DEV_EN: ModuleBody = {
           content:
             'For teachers who build learning paths: AI can automatically adapt the same exercise for Linux, macOS and Windows. Always specify the 3 environments in your prompt if you are targeting a multi-OS platform.',
         },
+        {
+          content:
+            '# Every file of a project, at every level, in one file\nfind blog > resume.txt\n\n# Add the content of a useful file, never the one of .env\ncat blog/tsconfig.json >> resume.txt',
+          contentByEnv: {
+            windows:
+              '# Every file of a project, at every level, in one file\nGet-ChildItem -Recurse blog > resume.txt\n\n# Add the content of a useful file, never the one of .env\nGet-Content blog\\tsconfig.json >> resume.txt',
+          },
+          label: 'Gathering the context of a project',
+        },
       ],
-      exercise: {
-        instruction: 'Explore prompts with context via `ai-help context`',
-        hint: 'Type: ai-help context',
-        successMessage:
-          'You have mastered advanced prompts. The next step is critical: knowing how to validate what the AI produces.',
-      },
+      exercise: IA_EXERCISES_EN.promptsAvances,
     },
     'ia-dev-valider': {
       description: 'The critical checklist for assessing any code generated by an AI',
@@ -167,13 +181,17 @@ export const IA_DEV_EN: ModuleBody = {
           content:
             'Tip: ask the AI to criticise its own code. "What are the potential problems in the code you have just generated?" The answer is often revealing.',
         },
+        {
+          content:
+            '# Find a word, with the number of each line\ngrep -n curl installer.sh\n\n# Keep everything, except the lines that contain this word\ngrep -v curl installer.sh > installer-sur.sh',
+          contentByEnv: {
+            windows:
+              '# Find a word: the line number follows the name of the file\nSelect-String -Path installer.ps1 -Pattern Invoke\n\n# Keep everything, except the lines that contain this word\nGet-Content installer.ps1 | Where-Object { $_ -notmatch "Invoke" } > installer-sur.ps1',
+          },
+          label: 'Reviewing a script, then removing a line',
+        },
       ],
-      exercise: {
-        instruction: 'Read the complete checklist with `ai-help validate`',
-        hint: 'Type: ai-help validate',
-        successMessage:
-          'Excellent stance. This checklist must become a habit. Let us move on to the assisted debugging workflow.',
-      },
+      exercise: IA_EXERCISES_EN.valider,
     },
     'ia-dev-debug': {
       description: 'Turn AI into an effective debugging partner with the right method',
@@ -200,12 +218,17 @@ export const IA_DEV_EN: ModuleBody = {
           content:
             'If the AI does not solve it in 2 iterations, change the angle: ask it to explain why the bug exists rather than to give a fix. Understanding often leads to the solution.',
         },
+        {
+          content:
+            '# Only the lines that contain a word, in a file\ngrep WARN serveur.log > alerte.txt\n\n# Add the version of a tool, read in the dependencies\ngrep vite package.json >> alerte.txt',
+          contentByEnv: {
+            windows:
+              '# Only the lines that contain a word, in a file\nSelect-String -Path serveur.log -Pattern WARN > alerte.txt\n\n# Add the version of a tool, read in the dependencies\nSelect-String -Path package.json -Pattern vite >> alerte.txt',
+          },
+          label: 'Keeping the useful part of a log',
+        },
       ],
-      exercise: {
-        instruction: 'Read the debugging workflow with `ai-help debug`',
-        hint: 'Type: ai-help debug',
-        successMessage: 'Debugging workflow mastered. Before going on: a critical lesson on security.',
-      },
+      exercise: IA_EXERCISES_EN.debug,
     },
     'ia-dev-securite': {
       description: 'The absolute rules for using AI without compromising your security',
@@ -231,12 +254,17 @@ export const IA_DEV_EN: ModuleBody = {
               'On Windows, Ollama is installed via winget: `winget install Ollama.Ollama`. LM Studio offers a complete graphical interface. Both work without an internet connection once the models are downloaded.',
           },
         },
+        {
+          content:
+            '# Look for two words at once: -E, and a bar between the words\ngrep -E "iban|phone" clients.txt\n\n# Keep all the other lines, in a copy\ngrep -vE "iban|phone" clients.txt > clients-propre.txt',
+          contentByEnv: {
+            windows:
+              '# Look for two words at once: a bar between the words\nSelect-String -Path clients.txt -Pattern "iban|phone"\n\n# Keep all the other lines, in a copy\nGet-Content clients.txt | Where-Object { $_ -notmatch "iban|phone" } > clients-propre.txt',
+          },
+          label: 'Cleaning a file before sending it',
+        },
       ],
-      exercise: {
-        instruction: 'Go over the security rules with `ai-help security`',
-        hint: 'Type: ai-help security',
-        successMessage: 'Security rules learned. Now: the tool that embodies this module — Claude Code CLI.',
-      },
+      exercise: IA_EXERCISES_EN.securite,
     },
     'ia-dev-claude-cli': {
       description: 'Discover the terminal-first workflow with an agentic AI agent',
@@ -266,13 +294,13 @@ export const IA_DEV_EN: ModuleBody = {
           content:
             'Claude Code has access to your file system and can run commands. Depending on the mode you choose, it asks for your approval before changing a file or running a command, or an automatic check blocks the risky actions. Either way, read what it proposes, and never switch these protections off (`bypassPermissions` mode) outside a throwaway machine.',
         },
+        {
+          content:
+            '# Which files changed, then which lines\ngit status\ngit diff\n\n# Put a single file back as it was\ngit restore style.css\n\n# Record the rest: -a prepares the files already tracked\ngit commit -am "feat: menu"',
+          label: 'Checking the work of an agent',
+        },
       ],
-      exercise: {
-        instruction: 'Explore the Claude Code workflow with `ai-help claude-cli`',
-        hint: 'Type: ai-help claude-cli',
-        successMessage:
-          'You now know the tool that helped to build this platform. Let us move on to the career paths.',
-      },
+      exercise: IA_EXERCISES_EN.claudeCli,
     },
     'ia-dev-metiers': {
       description:
@@ -302,15 +330,19 @@ export const IA_DEV_EN: ModuleBody = {
         },
         {
           content:
-            'Data, defensive cybersecurity, IT support, creatives: `ai-help careers` covers these jobs too. And each job has its path in Terminal Learning, on the Career paths page (link at the bottom of the home page): the order of the modules that matter for it, with a direct link to each key lesson.',
+            'Data, defensive cybersecurity, IT support, creatives: the guide of the jobs, in the terminal, covers them too. And each job has its path in Terminal Learning, on the Career paths page (link at the bottom of the home page): the order of the modules that matter for it, with a direct link to each key lesson.',
+        },
+        {
+          content:
+            '# Copy a template under another name, then complete it\ncp modeles/lettre.txt ma-lettre.txt\necho "Signature: Nora" >> ma-lettre.txt',
+          contentByEnv: {
+            windows:
+              '# Copy a template under another name, then complete it\nCopy-Item modeles\\lettre.txt ma-lettre.txt\necho "Signature: Nora" >> ma-lettre.txt',
+          },
+          label: 'Starting from a template',
         },
       ],
-      exercise: {
-        instruction: 'Explore the career paths with `ai-help careers`',
-        hint: 'Type: ai-help careers',
-        successMessage:
-          'You now see how AI serves each job. Before the final summary, the most important lesson: the senior stance.',
-      },
+      exercise: IA_EXERCISES_EN.metiers,
     },
     'ia-dev-posture': {
       description: 'What AI cannot learn for you — and why the fundamentals remain essential',
@@ -333,12 +365,13 @@ export const IA_DEV_EN: ModuleBody = {
           content:
             'Terminal Learning was built by someone self-taught, with AI — not by AI on its own. Every architecture decision, every security choice: human. The AI implemented, suggested, accelerated. The human decided, validated, corrected. That is the stance.',
         },
+        {
+          content:
+            '# What the branch ia/menu changes compared with main\ngit diff main ia/menu\n\n# -d refuses to delete work that was never merged, -D insists\ngit branch -D ia/menu',
+          label: 'Reviewing a branch, then refusing it',
+        },
       ],
-      exercise: {
-        instruction: 'Internalise the senior stance with `ai-help senior`',
-        hint: 'Type: ai-help senior',
-        successMessage: 'Stance acquired. Last lesson: the complete workflow from brief to deployment.',
-      },
+      exercise: IA_EXERCISES_EN.posture,
     },
     'ia-dev-workflow': {
       description: 'Summary: the complete life cycle of a project with AI as a partner',
@@ -365,13 +398,17 @@ export const IA_DEV_EN: ModuleBody = {
           content:
             'You have just finished Terminal Learning\'s developer modules, from terminal basics to professional use of AI. You have the profile of a self-sufficient developer in 2026. To see your commands through an attacker\'s eyes, the “Offensive security” module is waiting for you.',
         },
+        {
+          content:
+            '# A branch for this work\ngit switch -c feature/menu\n\n# The draft is in the folder next door: keep everything, except one line\ngrep -v TODO ../brouillons/menu.html > menu.html\ngit add menu.html\ngit commit -m "feat: menu"\n\n# Merge, from main\ngit switch main\ngit merge feature/menu',
+          contentByEnv: {
+            windows:
+              '# A branch for this work\ngit switch -c feature/menu\n\n# The draft is in the folder next door: keep everything, except one line\nGet-Content ..\\brouillons\\menu.html | Where-Object { $_ -notmatch "TODO" } > menu.html\ngit add menu.html\ngit commit -m "feat: menu"\n\n# Merge, from main\ngit switch main\ngit merge feature/menu',
+          },
+          label: 'From the AI\'s draft to main',
+        },
       ],
-      exercise: {
-        instruction: 'Read the complete workflow with `ai-help workflow`',
-        hint: 'Type: ai-help workflow',
-        successMessage:
-          'Congratulations — you have finished Terminal Learning\'s developer modules, from terminal basics to professional use of AI. You are ready.',
-      },
+      exercise: IA_EXERCISES_EN.workflow,
     },
   },
 };
