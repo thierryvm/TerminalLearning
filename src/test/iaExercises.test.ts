@@ -43,6 +43,8 @@ describe('IA : another honest way passes', () => {
     ['claude-cli', 'linux', ['git restore index.html', 'git status', 'git commit -am "maj"', 'git reset --soft HEAD~1', 'git commit -m "docs: installation"'], 4],
     ['capacites', 'linux', ['cat ia/reponse-ia.txt', 'grep -c Mons ia/ventes.csv', 'echo "Mons: 4 ventes" > ia/verdict.txt'], 3],
     ['prompts-basics', 'linux', ['cat ia/erreur.txt', 'echo "Contexte : Node.js 20" > ia/demande.txt'], 2],
+    ['prompts-basics', 'linux', ['cat ia/erreur.txt', 'echo "Contexte : NodeJS 20" > ia/demande.txt'], 2],
+    ['prompts-basics', 'linux', ['cat ia/erreur.txt', 'echo "Contexte : ReactJS 18" > ia/demande.txt'], 2],
     ['prompts-basics', 'linux', ['cat ia/erreur.txt', 'echo "Contexte : langage C 17" > ia/demande.txt'], 2],
     ['claude-cli', 'linux', ['git status', 'git add .', 'git diff --staged', 'git restore --staged index.html', 'git restore index.html', 'git commit -m "docs: installation"'], 4],
     ['posture', 'linux', ['git show ia/connexion', 'echo "Refused: a password is in the code" > avis.txt', 'git branch -D ia/connexion'], 3],

@@ -4,6 +4,7 @@
  * the learner through those questions, then runs the line with their answers.
  * A passphrase is only compared here: it is never written, recorded or sent.
  */
+import { stripComment } from './commands/shellSyntax';
 import { processCommand, type CommandOutput, type OutputLine, type TerminalEnv, type TerminalState } from './terminalEngine';
 
 export interface Question {
@@ -24,14 +25,18 @@ const PASSPHRASE = 'Enter passphrase';
 const PREAMBLE = /^(?:Generating |Enter |Overwrite |Created directory)|already exists\.$/;
 
 export function keygenDialog(state: TerminalState, line: string, env: TerminalEnv): Turn | null {
-  if (!LONE.test(line)) return null;
+  // A comment would swallow the `-f` added below.
+  const typedCommand = stripComment(line, env).trimEnd();
+  if (!LONE.test(typedCommand)) return null;
   // A dry run: the engine is pure, and its lines say which questions come.
   const dryRun = (command: string) => processCommand({ ...state, keygenOverwrite: true }, command, env);
-  const first = dryRun(line);
+  const first = dryRun(typedCommand);
   const texts = first.lines.map((l) => l.text);
   const startsAt = texts.findIndex((t) => t.startsWith(FILE_QUESTION) || t.startsWith(PASSPHRASE) || t.startsWith('Overwrite '));
   if (startsAt < 0) return null;
   const intro = first.lines.slice(0, startsAt).filter((l) => !l.text.endsWith('already exists.'));
+
+  const created = (lines: OutputLine[]) => lines.filter((l) => l.text.startsWith('Created directory'));
 
   /** The command run with every answer in. */
   const finish = (command: string, said: OutputLine[], overwrite: boolean): Turn => {
@@ -82,7 +87,7 @@ export function keygenDialog(state: TerminalState, line: string, env: TerminalEn
   };
 
   const fileQuestion = texts.find((t) => t.startsWith(FILE_QUESTION));
-  if (!fileQuestion) return onFile(line, intro);
+  if (!fileQuestion) return onFile(typedCommand, intro);
   return {
     said: intro,
     ask: {
@@ -91,8 +96,8 @@ export function keygenDialog(state: TerminalState, line: string, env: TerminalEn
       reply: (typed) => {
         // Quoted: the real question takes the path as typed, no variable or wildcard.
         const path = typed.trim().replace(/'/g, '');
-        if (path) return onFile(`${line} -f '${path}'`, []);
-        return onFile(line, first.lines.filter((l) => l.text.startsWith('Created directory')));
+        const withPath = path ? `${typedCommand} -f '${path}'` : typedCommand;
+        return onFile(withPath, created(path ? dryRun(withPath).lines : first.lines));
       },
     },
   };

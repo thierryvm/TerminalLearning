@@ -81,3 +81,15 @@ describe('ssh-keygen asks its questions one at a time', () => {
     expect(publicKey(again.newState)).toBe(publicKey(state));
   });
 });
+
+describe('ssh-keygen questions with a trailing comment', () => {
+  it('writes the key where the learner said, not at the default place', () => {
+    const state = createInitialState();
+    const first = keygenDialog(state, 'ssh-keygen -t ed25519 # ma cle', 'linux');
+    const asked = first?.ask?.reply('/home/user/.ssh/perso');
+    expect(asked?.ask?.text).toContain('"/home/user/.ssh/perso"');
+    const done = asked?.ask?.reply('').ask?.reply('').done;
+    expect(done?.lines.map((l) => l.text)).toContain('Your identification has been saved in /home/user/.ssh/perso');
+    expect(done?.newState.commandHistory.slice(-1)[0]).toBe('ssh-keygen -t ed25519 # ma cle');
+  });
+});

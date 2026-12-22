@@ -11,12 +11,16 @@ const PLACEHOLDERS = new Set(['serveur', 'server', 'hote', 'host', 'hostname']);
 const ENDINGS = new Set(
   ('com org net edu gov int info biz pro name mobi app dev xyz tech online site shop store blog cloud art news email ' +
     'live world digital group media agency studio design systems software network page wiki zone guru club space ' +
-    'website today life academy school education health bank paris brussels vlaanderen wallonie berlin london swiss quebec example').split(' '),
+    'website today life academy school education health bank paris brussels vlaanderen wallonie berlin london swiss quebec example ' +
+    // Names of a home or company network (`raspberrypi.local`, `mon-pc.lan`).
+    'local lan home internal localdomain').split(' '),
 );
 
 const IPV4 = /^(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)$/;
 
 export const isIPv4 = (name: string): boolean => IPV4.test(name);
+/** `::1`, `fe80::a1`: at least two colons and hexadecimal groups only. */
+export const isIPv6 = (name: string): boolean => /^(?:[0-9a-f]{0,4}:){2,7}[0-9a-f]{0,4}$/i.test(name);
 
 /** The address a name has outside a lesson; undefined when no such name can exist. */
 export function publicAddress(name: string, ownName: string): string | undefined {

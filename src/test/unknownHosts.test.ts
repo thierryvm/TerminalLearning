@@ -47,3 +47,24 @@ describe('network commands on a name that cannot exist', () => {
     expect(run(command).text).not.toMatch(/resolve|not known|NXDOMAIN|can't find/);
   });
 });
+
+describe('real commands keep working', () => {
+  const output = (command: string) => processCommand(createInitialState(), command, 'linux').lines.map((l) => l.text).join('\n');
+
+  it.each([
+    'curl --connect-timeout 5 --retry 3 https://example.com',
+    'curl -D headers.txt -r 0-99 https://example.com',
+    'wget -r -l 2 -nc https://example.com',
+    'ssh -vp 2222 user@serveur',
+    'ssh pi@raspberrypi.local',
+    'ping -c 1 ::1',
+    'curl http://[::1]:3000',
+    'curl http://mon-pc.lan',
+  ])('%s', (command) => {
+    expect(output(command)).not.toMatch(/resolve|Name or service/i);
+  });
+
+  it('creates ~/.ssh for a key saved straight into it', () => {
+    expect(output('ssh-keygen -f /home/user/.ssh/perso -N ""')).toContain("Created directory '/home/user/.ssh'.\nYour identification has been saved in /home/user/.ssh/perso");
+  });
+});

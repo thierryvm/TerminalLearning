@@ -2217,13 +2217,15 @@ function cmdSshKeygen(state: TerminalState, args: string[], env: TerminalEnv): C
 
   const wanted = fileArg !== undefined ? resolvePath(state, fileArg) : [...sshDir, `id_${keygenType(opts)}`];
   const wantedPub = [...wanted.slice(0, -1), `${wanted[wanted.length - 1] ?? ''}.pub`];
-  // The default folder is created on the way; a folder named with -f must exist.
-  const folder = fileArg !== undefined ? getNode(state.root, wanted.slice(0, -1)) : getNode(state.root, homePath);
+  // `~/.ssh` is created on the way, as OpenSSH does; any other folder must exist.
+  const inSshDir = wanted.length === sshDir.length + 1 && sshDir.every((part, i) => wanted[i] === part);
+  const folder = getNode(state.root, inSshDir ? homePath : wanted.slice(0, -1));
   const result = sshKeygen({
     opts,
     sshDirShown,
     defaultComment: `${state.user}@${state.hostname}`,
     sshDirExists: getNode(state.root, sshDir)?.type === 'directory',
+    inSshDir,
     keyExists: getNode(state.root, wanted)?.type === 'file',
     overwrite: state.keygenOverwrite,
     previousKey: state.keygenOverwrite ? publicKeyAt(state, wantedPub) : undefined,
@@ -2233,7 +2235,7 @@ function cmdSshKeygen(state: TerminalState, args: string[], env: TerminalEnv): C
   if ('error' in result) return { lines: result.error, newState: state, status: result.status };
 
   const root = deepCloneRoot(state.root);
-  if (fileArg === undefined && getNode(root, sshDir)?.type !== 'directory') {
+  if (inSshDir && getNode(root, sshDir)?.type !== 'directory') {
     (getNode(root, homePath) as DirectoryNode).children['.ssh'] = makeDir({}, 'drwx------');
   }
   const parent = getNode(root, wanted.slice(0, -1)) as DirectoryNode;

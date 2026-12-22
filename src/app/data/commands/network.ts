@@ -1,7 +1,7 @@
 import type { TerminalState, TerminalEnv, CommandOutput, OutputLine } from './types';
 import { homeOf } from './macHome';
 import { addressOf, runDig, runNslookup, runResolveDnsName } from './dns';
-import { hostOfUrl, isIPv4, schemeOfUrl } from './publicNames';
+import { hostOfUrl, isIPv4, publicAddress, schemeOfUrl } from './publicNames';
 import { firstContact, runSshKeyscan } from './remoteHosts';
 import { askSite, refusesHttps, SITE_HOST, type SiteAnswer } from './localSite';
 
@@ -10,17 +10,29 @@ import { askSite, refusesHttps, SITE_HOST, type SiteAnswer } from './localSite';
  * Options that take a value, per command: `ssh -p 2222 user@host` connects to
  * user@host, not to « 2222 ». A `--long=value` option carries its own value.
  */
+const words = (list: string): Set<string> => new Set(list.split(' '));
 const VALUE_OPTIONS: Record<string, Set<string>> = {
-  ssh: new Set(['-p', '-i', '-l', '-o', '-F', '-J', '-L', '-R', '-D', '-b', '-c', '-E', '-e', '-m', '-O', '-Q', '-S', '-W', '-w']),
-  scp: new Set(['-P', '-i', '-o', '-F', '-l', '-c', '-J', '-S']),
-  curl: new Set(['-w', '--write-out', '-o', '--output', '-u', '--user', '-X', '--request', '-H', '--header', '-d', '--data', '--data-raw', '-F', '--form', '-A', '--user-agent', '-e', '--referer', '-b', '--cookie', '-c', '--cookie-jar', '-m', '--max-time', '-x', '--proxy']),
-  wget: new Set(['-O', '--output-document', '-o', '--output-file', '-i', '--input-file', '-P', '--directory-prefix', '-t', '--tries', '-T', '--timeout', '--limit-rate', '-U', '--user-agent']),
+  ssh: words('-p -i -l -o -F -J -L -R -D -b -c -E -e -m -O -Q -S -W -w'),
+  scp: words('-P -i -o -F -l -c -J -S'),
+  curl: words(
+    '-w --write-out -o --output -u --user -X --request -H --header -d --data --data-raw --data-binary --data-urlencode --data-ascii --json ' +
+    '-F --form -A --user-agent -e --referer -b --cookie -c --cookie-jar -m --max-time --connect-timeout --retry --retry-delay --retry-max-time ' +
+    '-x --proxy -U --proxy-user -D --dump-header -T --upload-file -K --config -r --range -C --continue-at -E --cert --cacert --key ' +
+    '-z --time-cond -y --speed-time -Y --speed-limit --limit-rate --max-redirs --resolve --connect-to --oauth2-bearer',
+  ),
+  wget: words(
+    '-O --output-document -o --output-file -a --append-output -i --input-file -P --directory-prefix -t --tries -T --timeout --limit-rate ' +
+    '-U --user-agent -l --level -w --wait --header -A --accept -R --reject -D --domains -Q --quota -e --execute -B --base ' +
+    '--user --password --post-data --post-file --method --body-data --referer',
+  ),
 };
 
 /** The schemes this `curl` speaks, among those a learner may type. */
 const CURL_SCHEMES = new Set(['http', 'https', 'ftp', 'ftps', 'file', 'sftp', 'scp', 'ws', 'wss']);
 
-const noSuchHost = (state: TerminalState, host: string): boolean => host !== '' && addressOf(state, host) === undefined;
+/** A lesson's own DNS does not cut the learner off: only a name that can never exist fails to connect. */
+const noSuchHost = (state: TerminalState, host: string): boolean =>
+  host !== '' && addressOf(state, host) === undefined && publicAddress(host, state.hostname) === undefined;
 
 /** What `ssh` says of a name that does not exist, as each system words it. */
 function unresolved(host: string, env: TerminalEnv): string {
@@ -34,9 +46,10 @@ const scpHost = (operand: string): string | undefined => /^(?:[^/\\:@]+@)?([^/\\
 /** The operands, without the options and their values. */
 function operands(cmd: string, args: string[]): string[] {
   const withValue = VALUE_OPTIONS[cmd] ?? new Set<string>();
+  const list = splitShortOptions(cmd, args);
   const out: string[] = [];
-  for (let i = 0; i < args.length; i++) {
-    const a = args[i];
+  for (let i = 0; i < list.length; i++) {
+    const a = list[i];
     if (a.startsWith('-') && a.length > 1) {
       if (withValue.has(a)) i++;
       continue;

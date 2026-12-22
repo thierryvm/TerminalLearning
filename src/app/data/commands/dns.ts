@@ -1,4 +1,4 @@
-import { isIPv4, publicAddress } from './publicNames';
+import { isIPv4, isIPv6, publicAddress } from './publicNames';
 import type { OutputLine, TerminalEnv, TerminalState } from './types';
 import { activityOf, type DnsRecordType } from './activity';
 import type { TextToolResult } from './textTools';
@@ -28,7 +28,10 @@ export function addressOf(state: TerminalState, host: string): string | undefine
   const { hosts } = activityOf(state);
   const name = cleanName(host);
   if (hosts && Object.prototype.hasOwnProperty.call(hosts, name)) return hosts[name].address;
-  return isIPv4(host) ? host : recordsOf(state, cleanName(host))?.A?.[0];
+  if (isIPv4(host) || isIPv6(host)) return host;
+  // The machine knows its own names without asking any DNS.
+  if (name === 'localhost' || name === state.hostname.toLowerCase()) return publicAddress(name, state.hostname);
+  return recordsOf(state, name)?.A?.[0];
 }
 
 type Answer = { exists: boolean; values: string[] };

@@ -5,6 +5,18 @@
 
 ---
 
+## 🔒 22 décembre 2026 — Le terminal refuse ce qu'une vraie machine refuserait
+
+*Réseau · SSH · PowerShell · module IA*
+
+**Le défi :** une adresse inventée répondait toujours, `ssh-keygen` créait la clé sans rien demander, bash et zsh acceptaient les commandes PowerShell, un script `.ps1` se lançait sans autorisation, et le module IA validait des réponses à côté, comme un commit « maj ».
+
+**La décision :** un nom qui ne peut pas exister échoue avec le message de l'outil. `ssh-keygen` pose ses questions, et la phrase secrète reste invisible. Sous Windows, `.\bonjour.ps1` demande d'abord `Set-ExecutionPolicy`. Le module IA attend une réponse précise et dit ce qui manque. Une faute de frappe qui ressemble à une vraie adresse répond encore : le simulateur n'a pas d'annuaire du web.
+
+**L'impact :** les erreurs que l'élève apprend à lire ici sont celles qu'il rencontrera.
+
+---
+
 ## 🧭 22 décembre 2026 — Des exercices et un terminal moins complaisants
 
 *Journaux · comparaison · réseau · droits*

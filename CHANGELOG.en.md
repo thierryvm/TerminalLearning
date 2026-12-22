@@ -5,6 +5,18 @@
 
 ---
 
+## 🔒 22 December 2026 — The terminal refuses what a real machine would refuse
+
+*Network · SSH · PowerShell · AI module*
+
+**The challenge:** a made-up address always answered, `ssh-keygen` created the key without asking anything, bash and zsh accepted PowerShell commands, a `.ps1` script ran without permission, and the AI module passed answers that missed the point, such as a commit “maj”.
+
+**The decision:** a name that cannot exist fails with the tool's own message. `ssh-keygen` asks its questions, and the passphrase stays invisible. On Windows, `.\bonjour.ps1` first needs `Set-ExecutionPolicy`. The AI module expects a precise answer and says what is missing. A typo that looks like a real address still answers: the simulator has no directory of the web.
+
+**The impact:** the errors the learner reads here are the ones they will meet.
+
+---
+
 ## 🧭 22 December 2026 — Exercises and a terminal that give less away
 
 *Logs · comparison · network · permissions*

@@ -113,7 +113,7 @@ const request = (state: TerminalState): string => written(state, 'demande.txt') 
 /** A language or tool a learner can really name, followed by a number: « Banane 3 » is not one.
  *  `c`, `go` and `r` are words too: they count only with the number right after. */
 const LANGUAGE_VERSION =
-  /(?<![\w.])(?:(?:typescript|javascript|ts|js|node(?:\.js)?|python|java|kotlin|swift|rust|golang|php|ruby|c#|c\+\+|bash|zsh|powershell|pwsh|sql|html|css|dart|scala|\.net|dotnet|react|vue|angular|svelte|next(?:\.js)?|django|flask|laravel|symfony|express)(?![a-z_])[^\n]*\d|(?:c|go|r)\s?\d)/i;
+  /(?<![\w.])(?:(?:typescript|javascript|ts|js|(?:node|next|nest|nuxt|react|vue|angular|svelte|express)(?:\.?js)?|python|java|kotlin|swift|rust|golang|php|ruby|c#|c\+\+|bash|zsh|powershell|pwsh|sql|html|css|dart|scala|\.net|dotnet|django|flask|laravel|symfony)(?![a-z_])[^\n]*\d|(?:c|go|r)\s?\d)/i;
 const CONTEXT_LINE = /^\W*contexte?\b.*$/gim;
 const saysContext = (text: string): boolean => (text.match(CONTEXT_LINE) ?? []).some((line) => LANGUAGE_VERSION.test(line));
 /** The whole message, both lines: it travels with its file, nobody retypes it. */

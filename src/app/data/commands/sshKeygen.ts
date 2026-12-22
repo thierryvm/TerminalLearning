@@ -233,6 +233,8 @@ export interface KeygenRequest {
   /** `user@hostname`, the default comment. */
   defaultComment: string;
   sshDirExists: boolean;
+  /** The key goes straight into `~/.ssh`, which is created when missing. */
+  inSshDir?: boolean;
   keyExists: boolean;
   /** The learner answered « y » to « Overwrite (y/n)? ». */
   overwrite?: boolean;
@@ -285,8 +287,8 @@ export function sshKeygen(req: KeygenRequest): KeygenResult {
   const lines: OutputLine[] = [out(`Generating public/private ${typeName} key pair.`)];
   if (fileShown === undefined) {
     lines.push(out(`Enter file in which to save the key (${keyPath}): `));
-    if (!req.sshDirExists) lines.push(out(`Created directory '${req.sshDirShown}'.`));
   }
+  if (!req.sshDirExists && (fileShown === undefined || req.inSshDir)) lines.push(out(`Created directory '${req.sshDirShown}'.`));
   if (req.keyExists || req.keyIsDirectory) {
     lines.push(out(`${keyPath} already exists.`), out(`Overwrite (y/n)? ${req.overwrite ? 'y' : ''}`));
     // Enter alone means no: nothing is written.
