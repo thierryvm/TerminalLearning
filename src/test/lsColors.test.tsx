@@ -53,7 +53,7 @@ describe('ls colours folders as a real terminal does', () => {
   it('marks the folder names of Get-ChildItem under PowerShell', () => {
     const rows = processCommand(createInitialState(), 'Get-ChildItem', 'windows').lines.filter((l) => l.parts);
     expect(rows.flatMap(coloured)).toEqual(['directory:Documents', 'directory:Downloads', 'directory:projets']);
-    expect(rows[0].text).toMatch(/^d----\s.*\sDocuments$/);
+    expect(rows[0].text).toMatch(/^d-r--\s.*\sDocuments$/);
   });
 });
 

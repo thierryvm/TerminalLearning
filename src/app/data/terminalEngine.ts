@@ -93,18 +93,34 @@ function makeDir(
 /** The other folders macOS creates in every home folder. All are private (700), except `Public`. */
 const MAC_HOME_FOLDERS = ['Desktop', 'Library', 'Movies', 'Music', 'Pictures', 'Public'];
 
-/** The machine a lesson starts on. `env`: a Mac's home folder holds more folders. */
+/** The folders Windows creates for every account. It marks them read-only: `d-r--` in the Mode column. */
+const WINDOWS_HOME_FOLDERS = [
+  'Contacts', 'Desktop', 'Documents', 'Downloads', 'Favorites', 'Links', 'Music', 'Pictures', 'Saved Games', 'Searches', 'Videos',
+];
+
+/** The configuration files of bash and zsh. Windows has none: PowerShell reads `$PROFILE`. */
+const unixShellFiles = (): Record<string, FSNode> => ({
+  '.bashrc': makeFile(
+    '# Configuration Bash\nalias ll="ls -la"\nalias la="ls -a"\nexport PATH=$PATH:/usr/local/bin\nexport EDITOR=nano'
+  ),
+  '.zshrc': makeFile(
+    '# Configuration Zsh\nsetopt hist_ignore_space\nsetopt hist_ignore_dups\nalias ll="ls -la"\nalias la="ls -a"\nexport PATH=$PATH:/usr/local/bin'
+  ),
+  '.profile': makeFile(
+    '# ~/.profile\n# Chargé lors de la connexion\nif [ -f ~/.bashrc ]; then\n  . ~/.bashrc\nfi'
+  ),
+});
+
+/** The machine a lesson starts on. `env`: each system creates its own folders in a new home folder. */
 export function createInitialState(env: TerminalEnv = 'linux'): TerminalState {
   const personal = env === 'macos' ? 'drwx------' : 'drwxr-xr-x';
-  const macFolders = env === 'macos'
-    ? Object.fromEntries(MAC_HOME_FOLDERS.map((name) => [name, makeDir({}, name === 'Public' ? 'drwxr-xr-x' : personal)]))
-    : {};
+  const systemFolders = env === 'macos' ? MAC_HOME_FOLDERS : env === 'windows' ? WINDOWS_HOME_FOLDERS : [];
   const root: DirectoryNode = makeDir(
     {
       home: makeDir(
         {
           user: makeDir({
-            ...macFolders,
+            ...Object.fromEntries(systemFolders.map((name) => [name, makeDir({}, name === 'Public' ? 'drwxr-xr-x' : personal)])),
             Documents: makeDir({
               'notes.txt': makeFile(
                 'Mes notes importantes\nTâches du jour:\n1. Apprendre les commandes bash\n2. Pratiquer la navigation\n3. Maîtriser les permissions\nFin du fichier'
@@ -126,15 +142,7 @@ export function createInitialState(env: TerminalEnv = 'linux'): TerminalState {
                 '# Variables d\'environnement du projet\n# NE JAMAIS committer ce fichier !\nDB_HOST=localhost\nDB_PORT=5432\nDB_NAME=myapp\nDB_USER=admin\nDB_PASSWORD=EXAMPLE_PASSWORD_NOT_REAL\nAPI_KEY=EXAMPLE_API_KEY_NOT_REAL\nNODE_ENV=development'
               ),
             }),
-            '.bashrc': makeFile(
-              '# Configuration Bash\nalias ll="ls -la"\nalias la="ls -a"\nexport PATH=$PATH:/usr/local/bin\nexport EDITOR=nano'
-            ),
-            '.zshrc': makeFile(
-              '# Configuration Zsh\nsetopt hist_ignore_space\nsetopt hist_ignore_dups\nalias ll="ls -la"\nalias la="ls -a"\nexport PATH=$PATH:/usr/local/bin'
-            ),
-            '.profile': makeFile(
-              '# ~/.profile\n# Chargé lors de la connexion\nif [ -f ~/.bashrc ]; then\n  . ~/.bashrc\nfi'
-            ),
+            ...(env === 'windows' ? {} : unixShellFiles()),
           }),
         },
         'drwxr-xr-x',
@@ -392,7 +400,9 @@ function completionsFor(input: string, state: TerminalState, env: TerminalEnv): 
   return matches.map((name) => {
     const node = (parentNode as DirectoryNode).children[name];
     const suffix = node.type === 'directory' ? separator : '';
-    return inputPrefix + pathPrefix + shown(name) + suffix;
+    const path = pathPrefix + shown(name) + suffix;
+    // PowerShell puts quotes around a path with a space (`cd 'Saved Games/'`): without them it reads two arguments.
+    return inputPrefix + (env === 'windows' && path.includes(' ') ? `'${path}'` : path);
   });
 }
 
@@ -814,8 +824,8 @@ const psWildcard = (pattern: string) =>
   new RegExp(`^${pattern.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.')}$`, 'i');
 
 /** One row of Get-ChildItem's table; every date is the one `ls -l` shows (30 March, 10:00). */
-function childItemRow(name: string, node: FSNode, hidden: boolean): string {
-  const mode = node.type === 'directory' ? `d--${hidden ? 'h' : '-'}-` : `-a-${hidden ? 'h' : '-'}-`;
+function childItemRow(name: string, node: FSNode, hidden: boolean, readOnly = false): string {
+  const mode = node.type === 'directory' ? `d-${readOnly ? 'r' : '-'}${hidden ? 'h' : '-'}-` : `-a-${hidden ? 'h' : '-'}-`;
   const length = node.type === 'file' ? String(fileBytes(node.content, false)) : '';
   return `${mode.padEnd(16)}${'3/30/2026 10:00 AM'.padStart(18)}${length.padStart(15)} ${name}`;
 }
@@ -908,7 +918,7 @@ function cmdChildItem(state: TerminalState, args: string[]): OutputLine[] {
       { text: '----                 -------------         ------ ----', type: 'output' },
       // PowerShell 7 puts a folder's name on a blue background ($PSStyle.FileInfo.Directory).
       ...g.items.map(({ name, node, hidden }) => partsLine([
-        { text: childItemRow('', node, hidden) },
+        { text: childItemRow('', node, hidden, g.path.join('/') === HOME_PATH.join('/') && WINDOWS_HOME_FOLDERS.includes(name)) },
         { text: name, style: node.type === 'directory' ? 'directory' : undefined },
       ])),
     );

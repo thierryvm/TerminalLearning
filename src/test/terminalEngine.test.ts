@@ -312,11 +312,31 @@ describe('Get-ChildItem — the table PowerShell prints', () => {
 
   it('lists a folder under its Directory heading, folders first, dot files visible', () => {
     const out = run('Get-ChildItem');
-    expect(out.slice(0, 8)).toEqual(['', '    Directory: C:\\Users\\user', '', ...HEADER, dirRow('Documents'), dirRow('Downloads'), dirRow('projets')]);
+    expect(out.slice(0, 8)).toEqual(['', '    Directory: C:\\Users\\user', '', ...HEADER, dirRow('Documents', 'd-r--'), dirRow('Downloads', 'd-r--'), dirRow('projets')]);
     ['.bashrc', '.profile', '.zshrc'].forEach((name, i) => expect(out[8 + i]).toMatch(fileRow(name)));
     expect(out.slice(-1)).toEqual(['']);
     // The name column starts where the header's Name does.
     expect(out[8].indexOf('.bashrc')).toBe(HEADER[0].indexOf('Name'));
+  });
+
+  it('the home folder of a new Windows account: its eleven folders, no Unix configuration file', () => {
+    // Folders and `d-r--` as in real listings of new accounts (the read-only mark comes from their desktop.ini).
+    const home = createInitialState('windows');
+    const out = (cmd: string) => processCommand(home, cmd, 'windows').lines.map((l) => l.text);
+    const own = ['Contacts', 'Desktop', 'Documents', 'Downloads', 'Favorites', 'Links', 'Music', 'Pictures'];
+    expect(out('Get-ChildItem -Name')).toEqual([...own, 'projets', 'Saved Games', 'Searches', 'Videos']);
+    expect(out('Get-ChildItem').slice(5, -1)).toEqual([
+      ...own.map((name) => dirRow(name, 'd-r--')), dirRow('projets'), ...['Saved Games', 'Searches', 'Videos'].map((name) => dirRow(name, 'd-r--')),
+    ]);
+    expect(out('Get-ChildItem Documents').join('\n')).not.toContain('d-r--');
+    expect(out('cat ~/.bashrc').join('\n')).toContain('does not exist');
+  });
+
+  it('Tab quotes a Windows folder whose name holds a space, and the line works', () => {
+    const home = createInitialState('windows');
+    expect(getTabCompletions('cd sa', home, 'windows')).toEqual(["cd 'Saved Games/'"]);
+    expect(processCommand(home, "cd 'Saved Games/'", 'windows').newState.cwd).toEqual(['home', 'user', 'Saved Games']);
+    expect(getTabCompletions('cd doc', home, 'windows')).toEqual(['cd Documents/']);
   });
 
   it('ls, dir and gci are the same cmdlet under PowerShell', () => {
@@ -340,7 +360,7 @@ describe('Get-ChildItem — the table PowerShell prints', () => {
   });
 
   it('-Directory, -File, a file path and a wildcard filter the rows', () => {
-    expect(run('Get-ChildItem -Directory').slice(5, -1)).toEqual([dirRow('Documents'), dirRow('Downloads'), dirRow('projets')]);
+    expect(run('Get-ChildItem -Directory').slice(5, -1)).toEqual([dirRow('Documents', 'd-r--'), dirRow('Downloads', 'd-r--'), dirRow('projets')]);
     expect(run('Get-ChildItem -Name -File projets')).toEqual(['.env', 'README.md', 'script.sh']);
     expect(run('Get-ChildItem Documents/notes.txt')[1]).toBe('    Directory: C:\\Users\\user\\Documents');
     expect(run('Get-ChildItem -Name Documents\\*.md')).toEqual(['rapport.md']);
