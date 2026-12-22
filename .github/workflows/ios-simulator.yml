@@ -1,0 +1,99 @@
+name: iPhone Simulator
+
+# Real Safari in Apple's iOS Simulator (docs/ios-simulator.md). `macos-26` is a
+# STANDARD runner: free on a public repository. Never use a `-large` or `-xlarge`
+# label here, those are always billed.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, ready_for_review]
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'index.html'
+      - 'package-lock.json'
+      - 'vite.config.ts'
+      - 'e2e/ios/**'
+      - '.github/workflows/ios-simulator.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  safari:
+    name: Safari · ${{ matrix.device }}
+    # Drafts wait: this runs on what is about to go online, not on every commit.
+    # The `test-iphone` label runs it on a draft too, from the next push.
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft || contains(github.event.pull_request.labels.*.name, 'test-iphone')
+    runs-on: macos-26
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { device: 'iPhone 14', slug: iphone-14 }
+          - { device: 'iPhone SE (3rd generation)', slug: iphone-se }
+    env:
+      ARTIFACTS_DIR: ${{ github.workspace }}/ios-artifacts
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+          cache-dependency-path: |
+            package-lock.json
+            e2e/ios/package-lock.json
+
+      - name: Boot the simulator
+        env:
+          DEVICE: ${{ matrix.device }}
+        run: |
+          mkdir -p "$ARTIFACTS_DIR"
+          udid=$(xcrun simctl create tl-test "$DEVICE")
+          echo "SIMULATOR_UDID=$udid" >> "$GITHUB_ENV"
+          xcrun simctl boot "$udid"
+
+      - name: Install dependencies
+        run: |
+          npm ci --legacy-peer-deps
+          npm ci --ignore-scripts --prefix e2e/ios
+
+      - name: Build and serve the app
+        env:
+          VITE_AI_TUTOR_ENABLED: 'true'
+        run: |
+          npm run build
+          nohup npx vite preview --port 4173 --strictPort > "$ARTIFACTS_DIR/serveur.log" 2>&1 &
+
+      - name: Start Appium
+        working-directory: e2e/ios
+        run: |
+          npm run wda -- --outdir="$RUNNER_TEMP/wda"
+          echo "WDA_PATH=$RUNNER_TEMP/wda/WebDriverAgentRunner-Runner.app" >> "$GITHUB_ENV"
+          nohup npm run appium > "$ARTIFACTS_DIR/appium.log" 2>&1 &
+          curl -sS -o /dev/null --retry 30 --retry-delay 2 --retry-connrefused http://127.0.0.1:4723/status
+          curl -sS -o /dev/null --retry 30 --retry-delay 2 --retry-connrefused http://localhost:4173/
+          xcrun simctl bootstatus "$SIMULATOR_UDID"
+
+      - name: Test in Safari
+        working-directory: e2e/ios
+        run: npm test
+
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.slug }}
+          path: ios-artifacts
+          retention-days: 7

@@ -1,0 +1,152 @@
+/**
+ * Terminal Learning in the real Safari of an iPhone simulator (docs/ios-simulator.md).
+ * One Safari for the whole file: opening a session is the slow part.
+ */
+import assert from 'node:assert/strict';
+import { after, before, describe, it, type TestContext } from 'node:test';
+import { openSafari, Phone } from './device.ts';
+
+const PAGES = [
+  '/', '/en', '/parcours', '/et-apres', '/app', '/app/reference', '/app/settings',
+  '/app/learn/navigation/pwd', '/en/app/learn/navigation/pwd',
+];
+const LESSON = '/app/learn/navigation/ls-la';
+const SHOW_TERMINAL = 'Afficher le terminal interactif';
+const INPUT = 'Commande terminal';
+
+let phone: Phone;
+
+/** A test that leaves a screenshot and the iOS view tree behind when it fails. */
+function check(name: string, slug: string, body: (t: TestContext) => Promise<void>) {
+  it(name, { timeout: 300_000 }, async (t) => {
+    try {
+      await body(t);
+    } catch (error) {
+      await phone.evidence(`echec-${slug}`).catch(() => undefined);
+      throw error;
+    }
+  });
+}
+
+const value = () => phone.read(() => document.querySelector<HTMLInputElement>('input[aria-label="Commande terminal"]')?.value ?? '');
+const inputFocused = () => phone.read(() => document.activeElement?.getAttribute('aria-label') === 'Commande terminal');
+const output = () => phone.read(() => document.querySelector('[role="log"]')?.textContent ?? '');
+
+async function openTerminal(path = LESSON) {
+  await phone.open(path);
+  await phone.tap(SHOW_TERMINAL);
+  await phone.tap(INPUT, ['TextField']);
+  await phone.until('the keyboard opens', async () => (await phone.keyboard()) !== null);
+}
+
+/** The special keys on the bar, in order: [accessible name, text inserted]. */
+const specialKeys = () => phone.read(() =>
+  [...document.querySelectorAll<HTMLElement>('[role="toolbar"] button')]
+    .slice(3)
+    .map((b) => [b.getAttribute('aria-label') ?? '', b.textContent ?? ''] as [string, string]));
+
+const bringKeyIntoView = (name: string) => phone.read((label: string) => {
+  const bar = document.querySelector<HTMLElement>('[role="toolbar"]');
+  const key = [...(bar?.querySelectorAll<HTMLElement>('button') ?? [])].find((b) => b.getAttribute('aria-label') === label);
+  if (bar && key) bar.scrollLeft = key.offsetLeft - bar.clientWidth / 2;
+}, name);
+
+before(async () => {
+  phone = new Phone(await openSafari());
+  // Every module open: the tests go straight to the lesson they need.
+  await phone.read(() => { localStorage.setItem('tl-free-access', '1'); localStorage.setItem('tl-environment', 'linux'); });
+}, { timeout: 900_000 });
+
+after(async () => { await phone?.browser.deleteSession(); });
+
+describe('Safari on the iPhone simulator', () => {
+  check('really is Safari on an iPhone', 'safari', async (t) => {
+    const ua = await phone.read(() => navigator.userAgent);
+    t.diagnostic(ua);
+    assert.match(ua, /iPhone.*Version\/[\d.]+.*Safari/);
+    assert.ok(await phone.read(() => matchMedia('(hover: none) and (pointer: coarse)').matches), 'touch screen');
+  });
+
+  for (const path of PAGES) {
+    const slug = path.replaceAll('/', '-').slice(1) || 'accueil';
+    check(`${path} fits the screen`, `page-${slug}`, async () => {
+      await phone.open(path);
+      const page = await phone.read(() => ({
+        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        zoom: window.visualViewport?.scale,
+      }));
+      await phone.photo(`page-${slug}`);
+      assert.deepEqual(page, { overflow: 0, zoom: 1 });
+    });
+  }
+
+  check('the keyboard covers neither the command line nor the special keys', 'clavier', async () => {
+    await openTerminal();
+    const keyboard = await phone.keyboard();
+    await phone.photo('terminal-clavier-ouvert');
+    assert.ok(keyboard);
+    assert.equal(await phone.read(() => window.visualViewport?.scale), 1, 'Safari zoomed on the input');
+    const line = await phone.rectOf(INPUT, ['TextField']);
+    assert.ok(line.y + line.height <= keyboard.y, `command line at ${line.y}, keyboard at ${keyboard.y}`);
+    const [first] = await specialKeys();
+    const key = await phone.rectOf(first[0], ['Button']);
+    assert.ok(key.y + key.height <= keyboard.y, `special keys at ${key.y}, keyboard at ${keyboard.y}`);
+  });
+
+  check('every special key types its character and keeps the keyboard open', 'touches', async (t) => {
+    await openTerminal();
+    const keys = await specialKeys();
+    t.diagnostic(`${keys.length} keys: ${keys.map(([, text]) => text).join(' ')}`);
+    assert.ok(keys.length > 10);
+    let expected = '';
+    for (const [name, text] of keys) {
+      await bringKeyIntoView(name);
+      await phone.tap(name);
+      expected += text;
+      await phone.until(`« ${text} » is typed`, async () => (await value()) === expected, 5_000)
+        .catch(async () => assert.equal(await value(), expected, `after tapping « ${text} »`));
+    }
+    assert.ok(await inputFocused(), 'the command line lost the focus');
+    assert.ok(await phone.keyboard(), 'the keyboard closed');
+    await phone.photo('terminal-touches');
+  });
+
+  check('a swipe scrolls the special keys without closing the keyboard', 'glisser', async () => {
+    await openTerminal();
+    const [first, , , fourth] = await specialKeys();
+    const from = await phone.rectOf(fourth[0], ['Button']);
+    const to = await phone.rectOf(first[0], ['Button']);
+    await phone.swipe({ x: from.x + 20, y: from.y + 20 }, { x: Math.max(to.x - 80, 20), y: to.y + 20 });
+    await phone.until('the bar scrolled', () => phone.read(() => (document.querySelector('[role="toolbar"]')?.scrollLeft ?? 0) > 20), 5_000);
+    assert.equal(await value(), '', 'the swipe typed something');
+    assert.ok(await phone.keyboard(), 'the keyboard closed');
+  });
+
+  check('iOS leaves quotes, dashes and lower case as typed', 'ponctuation', async () => {
+    await openTerminal();
+    const typed = `echo "it's" --all teh`;
+    await phone.type(typed);
+    await phone.until('the text is typed', async () => (await value()).length >= typed.length, 10_000).catch(() => undefined);
+    assert.equal(await value(), typed);
+  });
+
+  check('an exercise can be done with the thumbs', 'exercice', async () => {
+    await openTerminal();
+    await phone.type('ls ');
+    await phone.tap(await phone.read(() =>
+      [...document.querySelectorAll('[role="toolbar"] button')].find((b) => b.textContent === '-')?.getAttribute('aria-label') ?? ''));
+    await phone.type('la\n');
+    await phone.until('the exercise is passed', async () => (await output()).includes('Exercice réussi'));
+    await phone.photo('terminal-exercice-reussi');
+
+    await phone.tap('commande précédente');
+    await phone.until('the previous command is back', async () => (await value()) === 'ls -la', 5_000);
+  });
+
+  check('the completion key finishes a folder name', 'completion', async () => {
+    await openTerminal();
+    await phone.type('cd Doc');
+    await phone.tap('autocomplétion (Tab)');
+    await phone.until('the name is completed', async () => /^cd Documents\/?$/.test(await value()), 5_000);
+  });
+});
