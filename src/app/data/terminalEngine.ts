@@ -266,7 +266,7 @@ export function customPrompt(state: TerminalState, env: TerminalEnv): PromptPiec
     return ansiPieces(text || 'PS>');
   }
   const ctx: PromptContext = {
-    user: state.user, hostname: state.hostname, dir: displayPathForEnv(state.cwd, env), fullDir: cmdPwd(state, env)[0]?.text ?? '/',
+    user: state.user, hostname: state.hostname, dir: displayPath(state.cwd, env), fullDir: cmdPwd(state, env)[0]?.text ?? '/',
     status: state.lastStatus ?? 0, historyNumber: state.commandHistory.length + 1, now: new Date(),
   };
   if (env === 'macos') return ansiPieces(decodeZshPrompt(chosen!, ctx));
@@ -1761,7 +1761,7 @@ function runFileLines(start: TerminalState, content: string, shown: string, env:
       s = out.newState;
       status = s.lastStatus ?? 0;
       // A loop spans several lines: running its body once would show a wrong result.
-      if (scriptExited || unsupportedSyntax(line, env) || (stopOnError && status !== 0)) break;
+      if (scriptExited || (!(env === 'windows' && definePsFunction(line, s)) && unsupportedSyntax(line, env)) || (stopOnError && status !== 0)) break;
     }
     return { lines, clear: cleared || undefined, newState: s, status, openEnded: open || undefined };
   } finally {
@@ -1911,7 +1911,7 @@ function openFailure(typed: string, reason: string, env: TerminalEnv, cmdlet = '
  * PowerShell takes the path as typed.
  */
 function redirectTarget(state: TerminalState, raw: string, unquoted: string, env: TerminalEnv): { target: string } | { error: OutputLine } {
-  if (env === 'windows') return { target: unquoted };
+  if (env === 'windows') return { target: /^\$profile$/i.test(unquoted) ? PS_PROFILE_PATH : unquoted };
   const words = parseArgs(raw, expansionVars(state, env));
   if (words.length !== 1) return { error: shellError(shellOf(env), raw, 'ambiguous redirect') };
   if (words[0] === '') return { error: shellError(shellOf(env), '', 'No such file or directory') };

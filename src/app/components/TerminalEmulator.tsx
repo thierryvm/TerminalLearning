@@ -1,11 +1,12 @@
 import { useState, useRef, useEffect, useCallback, useMemo, useId, startTransition, type CSSProperties } from 'react';
 import { ENV_GLOW } from './landing/envGlow';
-import { TerminalState, OutputLine, processCommand, getPrompt, getTabCompletions, createInitialState } from '../data/terminalEngine';
+import { TerminalState, OutputLine, processCommand, getPrompt, customPrompt, getTabCompletions, createInitialState } from '../data/terminalEngine';
 import type { SelectedEnvironment } from '../context/EnvironmentContext';
 import { spliceAtSelection } from './terminalKeyInsert';
 import { TerminalKeyBar } from './TerminalKeyBar';
 import { segmentOutput, tableLabel } from './terminalLayout';
 import { TerminalColumns } from './TerminalColumns';
+import { PromptText, type Prompt } from './PromptText';
 import { TerminalLineText } from './TerminalLineText';
 import type { OutputPart } from '../data/commands/types';
 import { APP_COPY } from '@/app/i18n/app';
@@ -79,7 +80,7 @@ interface TerminalLine {
   /** `removed`: standard output shown in red, as git shows deleted lines and unstaged changes. */
   type: 'prompt' | 'output' | 'error' | 'success' | 'info' | 'removed';
   text: string;
-  prompt?: string;
+  prompt?: Prompt;
   /** Coloured pieces of `text` (folders in `ls`), as the engine printed them. */
   parts?: OutputPart[];
 }
@@ -217,13 +218,18 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
   // putting it on the state made chmod/chown lessons fail for signed-in learners
   // (files owned by `user`, not by them). Found by the server replay (ADR-010).
   const activeState = termState;
+  // Read once per new line, like a shell: a clock in the prompt does not tick while typing.
+  const prompt = useMemo<Prompt>(
+    () => customPrompt(activeState, environment) ?? getPrompt(activeState, environment),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `lines`: Enter on an empty line draws a new prompt
+    [activeState, environment, lines],
+  );
 
   const handleSubmit = useCallback(
     (e: React.FormEvent) => {
       e.preventDefault();
       // Sanitise before any processing — terminal is simulated, defence in depth
       const trimmed = sanitiseInput(input.trim());
-      const prompt = getPrompt(activeState, environment);
 
       if (!trimmed) {
         setLines((prev) => appendLines(prev, { id: nextId(), type: 'prompt', text: '', prompt }));
@@ -271,7 +277,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
       setInput('');
       setHistoryIndex(-1);
     },
-    [input, activeState, onCommand, onTyped, environment, localize]
+    [input, activeState, prompt, onCommand, onTyped, environment, localize]
   );
 
   // Recall the previous command (history ↑). Shared by the keyboard handler
@@ -298,14 +304,13 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
     if (completions.length === 1) {
       setInput(completions[0]);
     } else if (completions.length > 1) {
-      const prompt = getPrompt(activeState, environment);
       setLines((prev) => appendLines(
         prev,
         { id: nextId(), type: 'prompt', text: input, prompt },
         { id: nextId(), type: 'output', text: completions.join('  ') },
       ));
     }
-  }, [input, activeState, environment]);
+  }, [input, activeState, prompt, environment]);
 
   // Insert text at the caret (mobile key bar). Replaces any selection, then
   // restores focus + caret after React commits the controlled value so the
@@ -356,7 +361,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
       e.preventDefault();
       setLines((prev) => appendLines(
         prev,
-        { id: nextId(), type: 'prompt', text: input + '^C', prompt: getPrompt(activeState, environment) },
+        { id: nextId(), type: 'prompt', text: input + '^C', prompt },
       ));
       setInput('');
       setHistoryIndex(-1);
@@ -365,9 +370,8 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
       setLines([]);
       setHistoryIndex(-1);
     }
-  }, [historyPrev, historyNext, triggerTabCompletion, input, activeState, environment]);
+  }, [historyPrev, historyNext, triggerTabCompletion, input, prompt]);
 
-  const prompt = getPrompt(activeState, environment);
   const promptColor = ENV_PROMPT_COLOR[environment];
   const segments = useMemo(() => segmentOutput(lines), [lines]);
 
@@ -411,8 +415,8 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
             </TerminalColumns>
           ) : segment.line.type === 'prompt' ? (
             <div key={segment.line.id} className="leading-5">
-              <div className="flex items-start gap-1 flex-wrap">
-                <span className={`${promptColor} shrink-0`}>{segment.line.prompt}</span>
+              <div className="flex items-start flex-wrap">
+                <PromptText prompt={segment.line.prompt ?? ''} systemColor={promptColor} />
                 <span className="text-[var(--github-text-primary)] break-all">{segment.line.text}</span>
               </div>
             </div>
@@ -423,8 +427,8 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
         )}
 
         {/* Input line */}
-        <form onSubmit={handleSubmit} className="flex flex-wrap items-center gap-1 mt-1">
-          <span className={`${promptColor} shrink-0 font-mono text-base md:pointer-fine:text-sm`}>{prompt}</span>
+        <form onSubmit={handleSubmit} className="flex flex-wrap items-end mt-1">
+          <PromptText prompt={prompt} systemColor={promptColor} className="font-mono text-base md:pointer-fine:text-sm" />
           <input
             ref={inputRef}
             value={input}

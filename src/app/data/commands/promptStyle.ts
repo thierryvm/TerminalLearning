@@ -55,17 +55,17 @@ const byte = (v: string | undefined): number => Math.min(255, Number(v) || 0);
 
 /** Text with colour codes (`ESC[32m`) cut into pieces. Codes that move the cursor or set the window title show nothing. */
 export function ansiPieces(raw: string): PromptPiece[] {
-  // eslint-disable-next-line no-control-regex -- the escape codes are the subject here
+   
   const text = raw.replace(/\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)/g, '').replace(/[\x07\r]/g, '');
   const pieces: PromptPiece[] = [];
   let color: string | undefined;
   let bold = false;
   let length = 0;
-  // eslint-disable-next-line no-control-regex -- same
+   
   for (const part of text.split(/(\x1b\[[0-9;?]*[A-Za-z])/)) {
     if (!part) continue;
     if (!part.startsWith(`${ESC}[`)) {
-      // eslint-disable-next-line no-control-regex -- an escape code left unfinished shows nothing
+       
       const shown = part.replace(/[\x00-\x09\x0b-\x1f\x7f]/g, '').slice(0, MAX_PROMPT_LENGTH - length);
       length += shown.length;
       if (shown) pieces.push({ text: shown, ...(color ? { color } : {}), ...(bold ? { bold } : {}) });
@@ -133,7 +133,11 @@ function zshColor(name: string): string {
 
 /** zsh's PROMPT: its percent codes. `$X` is not read again there (option prompt_subst, off by default). */
 export function decodeZshPrompt(prompt: string, ctx: PromptContext): string {
-  const last = (dir: string, count: string) => (count && Number(count) > 0 ? dir.split('/').slice(-Number(count)).join('/') || dir : dir);
+  const last = (dir: string, count: string) => {
+    const parts = dir.split('/').filter(Boolean);
+    // `%1~` in /Users is `/Users`: the path is cut only when folders are left out.
+    return Number(count) > 0 && Number(count) < parts.length ? parts.slice(-Number(count)).join('/') : dir;
+  };
   return prompt.replace(
     /%(?:\{([^%]*(?:%(?!\})[^%]*)*)%\}|\(\?\.([^.]*)\.([^)]*)\)|([FK])\{([^}]*)\}|(\d*)([A-Za-z~/%#*@?!]))/g,
     (_whole: string, raw: string | undefined, ok: string | undefined, ko: string | undefined, layer: string | undefined, color: string | undefined, count = '', code: string | undefined) => {

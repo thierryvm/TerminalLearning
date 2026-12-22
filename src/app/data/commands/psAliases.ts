@@ -47,13 +47,28 @@ function named(args: string[], ...names: string[]): Record<string, string | unde
 
 const row = (type: string, name: string): string => `${type.padEnd(15)} ${name.padEnd(50)} ${''.padEnd(10)} `.trimEnd();
 
+/** `g*c*`: each piece in its turn. No regular expression here: many `*` would make it crawl. */
+function isLike(text: string, pattern: string): boolean {
+  const [first, ...rest] = pattern.toLowerCase().split('*');
+  const last = rest.pop();
+  const value = text.toLowerCase();
+  if (last === undefined) return value === first;
+  if (!value.startsWith(first) || !value.endsWith(last)) return false;
+  let at = first.length;
+  for (const piece of rest) {
+    const found = value.indexOf(piece, at);
+    if (found < 0) return false;
+    at = found + piece.length;
+  }
+  return at <= value.length - last.length;
+}
+
 function getAlias(args: string[], state: TerminalState): CommandOutput {
   const all = new Map([...DEFAULT_ALIASES].map(([k, v]) => [k, v.target] as const));
   for (const [k, v] of Object.entries(state.aliases ?? {})) all.set(k, v);
   const { name, definition } = named(args, 'name', 'definition');
-  const like = (pattern: string) => new RegExp(`^${pattern.split('*').map((p) => p.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*')}$`, 'i');
   const rows = [...all]
-    .filter(([k, v]) => (name === undefined || like(name).test(k)) && (definition === undefined || like(definition).test(v)))
+    .filter(([k, v]) => (name === undefined || isLike(k, name)) && (definition === undefined || isLike(v, definition)))
     .sort(([a], [b]) => (a < b ? -1 : 1));
   if (!rows.length) {
     if (name?.includes('*')) return { lines: [], newState: state };
@@ -64,10 +79,12 @@ function getAlias(args: string[], state: TerminalState): CommandOutput {
   return { lines: lines.map((text) => ({ text, type: 'output' })), newState: state };
 }
 
+const CMDLETS = new Map([['set-alias', 'Set-Alias'], ['sal', 'Set-Alias'], ['new-alias', 'New-Alias'], ['nal', 'New-Alias'], ['remove-alias', 'Remove-Alias']]);
+
 /** Set-Alias, New-Alias, Get-Alias, Remove-Alias; null for any other command. */
 export function runPsAlias(cmd: string, args: string[], state: TerminalState): CommandOutput | null {
   if (cmd === 'get-alias' || cmd === 'gal') return getAlias(args, state);
-  const cmdlet = { 'set-alias': 'Set-Alias', sal: 'Set-Alias', 'new-alias': 'New-Alias', nal: 'New-Alias', 'remove-alias': 'Remove-Alias' }[cmd];
+  const cmdlet = CMDLETS.get(cmd);
   if (!cmdlet) return null;
   const fail = (text: string): CommandOutput => ({ lines: [error(`${cmdlet}: ${text}`)], newState: state, status: 1 });
   const { name, value } = named(args, 'name', 'value');

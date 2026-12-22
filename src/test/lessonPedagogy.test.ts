@@ -49,22 +49,26 @@ function programs(command: string): string[] {
   return command.replace(/"[^"]*"/g, '""').split('|').flatMap((part) => {
     const words = part.trim().replace(/^\(/, '').split(/\s+/);
     // A script the learner writes or finds is not a command to teach.
-    return (words[0] === 'sudo' ? words.slice(0, 2) : words.slice(0, 1)).filter((w) => /^[A-Za-z]/.test(w));
+    // `PS1='…'`: what the theory teaches is the name of the variable.
+    return (words[0] === 'sudo' ? words.slice(0, 2) : words.slice(0, 1)).filter((w) => /^[A-Za-z]/.test(w)).map((w) => w.replace(/^([A-Za-z_]\w*)=.*$/s, '$1'));
   });
 }
 const options = (command: string): string[] => command.split(/\s+/).filter((w) => /^--?[A-Za-z]/.test(w));
+
+/** The shortcuts the solution creates (`alias pro=…`, `function pro {`): the instruction has to give their name. */
+const ownNames = (solution: string[]) => new Set(solution.flatMap((c) => /\b(?:alias|function)\s+(\w+)/.exec(c)?.[1] ?? []));
 
 describe('exercises make the learner think', () => {
   it.each(rewritten)('$key [$env] — neither the instruction nor a hint gives the command', ({ key, module, env, lesson }) => {
     for (const locale of ['fr', 'en'] as const) {
       const text = norm(exerciseTexts(localizeLesson(module, lesson, locale).exercise!, env).join(' \n '));
-      for (const cmd of solutionOf(key, env)) expect(holds(text, norm(cmd)), `${locale}: « ${cmd} » is given away`).toBe(false);
+      for (const cmd of solutionOf(key, env).filter((c) => !ownNames(solutionOf(key, env)).has(c))) expect(holds(text, norm(cmd)), `${locale}: « ${cmd} » is given away`).toBe(false);
     }
   });
 
   it.each(rewritten)('$key [$env] — the theory teaches every program and option of the solution', ({ key, env }) => {
     const theory = theoryUpTo(key, env);
-    for (const cmd of solutionOf(key, env)) {
+    for (const cmd of solutionOf(key, env).filter((c) => !ownNames(solutionOf(key, env)).has(c))) {
       for (const word of [...programs(cmd), ...options(cmd)]) expect(holds(theory, word), `${word} (« ${cmd} ») is never shown`).toBe(true);
     }
   });

@@ -802,6 +802,12 @@ Le module sur le réseau tourne autour d'une seule question : à qui parle-t-on 
 
 La relecture nous a joué le même tour. Un exercice sous Windows passait tous ses tests, alors que la commande enseignée échouait : le test tapait la bonne réponse sans regarder l'écran. On avait cru la machine sur parole. Le test lit maintenant ce qui s'affiche.
 
+### Chez soi (22 décembre 2026)
+
+Thierry était presque sûr qu'une leçon sur la personnalisation du terminal existait déjà. Elle n'existait pas : elle attendait sur la feuille de route depuis septembre.
+
+Restait à lui trouver sa place. Un module à part aurait eu l'air d'un bonus. Les deux leçons suivent donc celle du fichier de configuration : l'élève vient d'apprendre où écrire, on lui montre pourquoi c'est agréable. Et quand il change son invite, elle change vraiment sous ses yeux.
+
 ---
 
 ## Épilogue ouvert

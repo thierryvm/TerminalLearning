@@ -5,6 +5,18 @@
 
 ---
 
+## 🎨 22 décembre 2026 — Un terminal à votre goût
+
+*Variables & Scripts · 2 leçons · 103 leçons en tout*
+
+**Le défi :** la leçon sur `~/.bashrc` montrait le fichier de configuration, puis s'arrêtait là. Rien n'expliquait comment créer ses raccourcis ni changer ce que le terminal affiche avant chaque commande.
+
+**La décision :** deux leçons placées juste après elle, quand l'élève sait où écrire. « Alias — Vos propres raccourcis » fait garder un raccourci pour de bon, après une copie de sécurité. « L'invite — Un terminal à votre goût » fait dessiner sa propre invite, en couleur, et le terminal de l'application l'affiche pour de vrai. Chaque système a sa méthode : `PS1` sous Linux, `PROMPT` sur Mac, une fonction `prompt` dans PowerShell. Starship, Oh My Posh et Oh My Zsh sont présentés, pas simulés.
+
+**L'impact :** 103 leçons en français et en anglais, reliées aux parcours développement et administration système. Les réponses attendues ont été relevées dans de vrais bash, zsh et PowerShell.
+
+---
+
 ## 🍎 22 décembre 2026 — Sur un Mac, le dossier personnel est dans /Users
 
 *Terminal · leçons · mode macOS*

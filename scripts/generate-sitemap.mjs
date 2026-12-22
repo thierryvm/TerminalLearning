@@ -96,6 +96,8 @@ const SITEMAP_URLS = [
   { path: '/app/learn/variables/env-vars',      changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/variables/path-variable', changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/variables/shell-config',  changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/variables/raccourcis',    changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/variables/invite',        changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/variables/shell-history', changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/variables/dotenv',        changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/variables/scripts',       changefreq: 'monthly', priority: '0.8' },
