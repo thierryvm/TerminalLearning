@@ -25,6 +25,7 @@ import {
   countsReportLines, notesCopied, onlyNotesDeleted, reportRenamed, showsFirstLines, showsImportantLines, showsPathVariable, showsShellConfig, showsWholeFile,
 } from './exerciseResults';
 import { processRunning } from './commands/processes';
+import { journaux } from './modules/journaux';
 import { securiteOffensive } from './modules/securiteOffensive';
 /** chown: who owns ~/documents/rapport.txt (undefined once the file is gone). */
 const reportOwner = (state: TerminalState): string | undefined => homeFileOwner(state, 'documents', 'rapport.txt');
@@ -4690,6 +4691,7 @@ export const curriculum: Module[] = [
     ],
   },
   securiteOffensive,
+  journaux,
 ];
 
 export function getModuleById(id: string): Module | undefined {

@@ -790,6 +790,12 @@ On a compté avant de corriger : 80 exercices sur 82 donnaient leur réponse. La
 
 Demander un résultat a un prix. Il faut accepter tous les chemins honnêtes, et pas seulement celui qu'on avait en tête. L'exercice regarde donc ce que la commande a produit, et plus seulement ce qui a été tapé.
 
+### Le bruit et la preuve (22 décembre 2026)
+
+Après huit leçons à chercher des failles, il fallait changer de chaise. Un défenseur ne voit pas l'attaquant, il voit des lignes : des heures, des adresses, des échecs. Le module sur les journaux apprend à les faire parler.
+
+La dernière leçon tend un piège assumé. Une adresse échoue dix-huit fois et attire toute l'attention. Une autre échoue six fois, puis entre. Beaucoup d'enquêtes ratées tiennent dans cet écart : on a regardé le bruit au lieu de chercher la preuve.
+
 ---
 
 ## Épilogue ouvert

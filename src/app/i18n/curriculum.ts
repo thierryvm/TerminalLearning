@@ -159,6 +159,16 @@ export const CURRICULUM_EN: Record<string, ModuleText> = {
       'rapport-pentest': { title: 'The report — What the client really buys' },
     },
   },
+  journaux: {
+    title: 'Logs and detection',
+    lessons: {
+      'lire-un-journal': { title: 'Reading a log — The memory of the machine' },
+      connexions: { title: 'Who came in? — Reading the logins' },
+      'force-brute': { title: 'Brute force — Counting to understand' },
+      'journal-web': { title: 'The log of a site — Following a visitor' },
+      'mission-enquete': { title: 'Mission — The night of the bike shop' },
+    },
+  },
 };
 
 export function moduleTitle(mod: Pick<Module, 'id' | 'title'>, locale: Locale): string {

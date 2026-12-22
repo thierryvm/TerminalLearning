@@ -41,8 +41,8 @@ export const CYBERSECURITE: CareerReferential = {
       id: 'filtrer-un-journal',
       level: 'operationnel',
       statement: 'Isoler les lignes suspectes d’un long journal, les compter et les garder dans un fichier.',
-      lessons: ['lecture/grep', 'lecture/head-tail', 'redirection/pipes', 'redirection/stderr'],
-      commands: ['grep', 'head_tail', 'pipes'],
+      lessons: ['lecture/grep', 'lecture/head-tail', 'redirection/pipes', 'redirection/stderr', 'journaux/force-brute'],
+      commands: ['grep', 'head_tail', 'pipes', 'sort', 'uniq'],
       objectives: [{ framework: 'lpi-010', id: '013.2' }],
     },
     {
@@ -93,10 +93,9 @@ export const CYBERSECURITE: CareerReferential = {
       id: 'reconstituer-une-intrusion',
       level: 'autonome',
       statement: 'Reconstituer les étapes d’une intrusion à partir des journaux : qui, quand, depuis où, et ce qui a été touché.',
-      lessons: [],
-      commands: [],
+      lessons: ['journaux/lire-un-journal', 'journaux/connexions', 'journaux/journal-web', 'journaux/mission-enquete'],
+      commands: ['journalctl', 'who', 'last', 'cut', 'sha256sum'],
       objectives: [{ framework: 'lpi-102', id: '108.2' }],
-      availableWhen: 'le module sur les journaux',
     },
     {
       id: 'mission-connexions-de-la-nuit',
@@ -106,7 +105,7 @@ export const CYBERSECURITE: CareerReferential = {
       commands: [],
       objectives: [],
       practice: 'Trier une alerte et l’expliquer clairement est le quotidien d’un analyste débutant.',
-      availableWhen: 'le module sur les journaux, puis l’épreuve défensive',
+      availableWhen: 'l’épreuve défensive',
     },
   ],
   beyond: [

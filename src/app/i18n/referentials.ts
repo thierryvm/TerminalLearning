@@ -33,7 +33,6 @@ export const REFERENTIALS_EN: Record<string, CompetencyText> = {
   },
   'lire-les-journaux-du-serveur': {
     statement: 'Find the time and the cause of an outage in the logs of a server.',
-    availableWhen: 'the module on logs',
   },
   'liberer-un-disque-plein': {
     statement: 'Find what is filling a disk, then archive or delete without breaking anything.',
@@ -50,7 +49,7 @@ export const REFERENTIALS_EN: Record<string, CompetencyText> = {
   'mission-serveur-sature': {
     statement: 'Get an overloaded fictional server running again on your own: find what is filling the disk, the service that stopped last night and why, then note what was done.',
     practice: "It is an administrator's typical on-call shift: diagnose, repair, leave a record.",
-    availableWhen: 'the lessons on disk, logs and the Linux system',
+    availableWhen: 'the lessons on disk and the Linux system',
   },
   // Cybersecurity (defensive)
   'inventorier-une-machine': {
@@ -90,12 +89,11 @@ export const REFERENTIALS_EN: Record<string, CompetencyText> = {
   },
   'reconstituer-une-intrusion': {
     statement: 'Piece together the stages of an intrusion from the logs: who, when, from where, and what was touched.',
-    availableWhen: 'the module on logs',
   },
   'mission-connexions-de-la-nuit': {
     statement: 'Run the "Who logged in last night?" investigation on your own: suspicious attempts, account affected, measures taken, written summary.',
     practice: 'Triaging an alert and explaining it clearly is the daily work of a junior analyst.',
-    availableWhen: 'the module on logs, then the defensive exam',
+    availableWhen: 'the defensive exam',
   },
   // IT support
   'se-debrouiller-sur-tout-poste': {

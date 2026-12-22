@@ -4,7 +4,7 @@ This directory contains data exports from Terminal Learning's curriculum for ext
 
 ## curriculum.csv
 
-**Export of 82 lessons from 12 modules** — useful for pedagogical collaborators, curriculum review, or integration with external tools.
+**Export of 87 lessons from 13 modules** — useful for pedagogical collaborators, curriculum review, or integration with external tools.
 
 ### Columns
 

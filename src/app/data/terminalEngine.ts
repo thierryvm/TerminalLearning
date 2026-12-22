@@ -20,7 +20,7 @@ import type { OptionSpec, ReadText } from './commands/textTools';
 import { runSshd } from './commands/sshd';
 import { runLsof, runSs } from './commands/sockets';
 import { runLast, runWho } from './commands/logins';
-import { runJournalctl } from './commands/journal';
+import { listEvents, runJournalctl } from './commands/journal';
 import { runFormatHex, runStrings, runXxd } from './commands/hexdump';
 import { runBase64, runSha256sum, runShasum } from './commands/encoding';
 import { expandAliases, runAlias } from './commands/aliases';
@@ -2247,6 +2247,21 @@ function runCompareObject(state: TerminalState, rest: string): CommandOutput {
   return same(outLines(compareTable(rows)));
 }
 
+/**
+ * `ForEach-Object { ($_ -split ' ')[-4] }` and its twin `$_.Split(' ')[0]`: one
+ * word of each line, counted from the end when the number is negative. Null for
+ * any other block. Checked against PowerShell 7.6 on 22 December 2026: a line
+ * that is too short gives nothing.
+ */
+function psPickWord(text: string, input: string[]): string[] | null {
+  const block = /\{(.*)\}\s*$/s.exec(text)?.[1].trim() ?? '';
+  const m = /^\(\s*\$_\s+-split\s+(['"])(.)\1\s*\)\s*\[\s*(-?\d{1,3})\s*\]$/i.exec(block) ?? /^\$_\.split\(\s*(['"])(.)\1\s*\)\s*\[\s*(-?\d{1,3})\s*\]$/i.exec(block);
+  // `-split` reads a regular expression: only characters that mean themselves.
+  if (!m || /[\\^$.|?*+()[\]{}]/.test(m[2])) return null;
+  const at = Number(m[3]);
+  return input.flatMap((line) => line.split(m[2]).at(at) ?? []);
+}
+
 /** Script blocks (`Sort-Object { [int]$_ }`) are not simulated: say so rather than print a false error. */
 function scriptBlockNote(cmdlet: string, args: string[]): OutputLine[] | null {
   return args.some((a) => a.startsWith('{'))
@@ -2510,9 +2525,22 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
       return runDiffTool(state, args, stdin, env);
 
     case 'less':
-    case 'more':
+    case 'foreach-object':
+    case 'foreach':
+    case '%': {
+      if (env !== 'windows') return runSimple(state, text, env);
+      const picked = psPickWord(text, input);
+      return picked ? same(outLines(picked)) : same([{ text: "Ici, ForEach-Object sait seulement prendre un mot de chaque ligne : ForEach-Object { ($_ -split ' ')[0] }", type: 'info' }]);
+    }
+
     case 'format-list':
-    case 'fl':
+    case 'fl': {
+      const events = env === 'windows' && stdinIsObjects ? groupedRows(input) : null;
+      const list = events && listEvents(state, events.map((r) => r.row));
+      return same(outLines(list?.length ? list : input));
+    }
+
+    case 'more':
     case 'format-table':
     case 'ft':
     case 'out-host':

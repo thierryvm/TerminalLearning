@@ -5,6 +5,18 @@
 
 ---
 
+## 🕵️ 22 décembre 2026 — Journaux et détection, le côté du défenseur
+
+*Nouveau module · 5 leçons · 87 leçons en tout*
+
+**Le défi :** le parcours Hacking éthique apprenait à trouver une faille et à la corriger. Il manquait la question que pose chaque client le matin : « quelqu'un est-il entré cette nuit ? » La réponse est dans les journaux, et personne n'apprenait à les lire.
+
+**La décision :** un treizième module, sur des machines fictives. On y lit un journal système, on retrouve qui s'est connecté, on compte une attaque par force brute, on suit un visiteur dans le journal d'un site. La cinquième leçon est une enquête complète : l'adresse la plus bruyante n'est pas la coupable. Aucune consigne ne donne la commande. Sous Windows, tout se fait avec `Get-WinEvent`, `ForEach-Object` et `Group-Object`.
+
+**L'impact :** 13 modules et 87 leçons, en français et en anglais, sur Linux, macOS et Windows. Trois parcours métier y mènent : cybersécurité, administration système et hacking éthique. Deux compétences qui attendaient ce module sont maintenant couvertes, et une nouvelle s'ajoute au hacking éthique.
+
+---
+
 ## 🔎 22 décembre 2026 — Voir ce qui se passe sur une machine
 
 *Terminal d'entraînement · 91 commandes · parcours Hacking éthique*

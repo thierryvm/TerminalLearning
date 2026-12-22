@@ -143,6 +143,11 @@ const SITEMAP_URLS = [
   { path: '/app/learn/securite-offensive/web-ligne-de-commande',    changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/securite-offensive/durcir-une-machine',       changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/securite-offensive/rapport-pentest',          changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/journaux/lire-un-journal',                    changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/journaux/connexions',                         changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/journaux/force-brute',                        changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/journaux/journal-web',                        changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/journaux/mission-enquete',                    changefreq: 'monthly', priority: '0.8' },
 ];
 
 function renderUrl({ path, changefreq, priority, isLanding }) {

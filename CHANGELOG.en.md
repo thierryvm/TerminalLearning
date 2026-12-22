@@ -5,6 +5,18 @@
 
 ---
 
+## 🕵️ 22 December 2026 — Logs and detection, the defender's side
+
+*New module · 5 lessons · 87 lessons in total*
+
+**The challenge:** the Ethical hacking path taught how to find a flaw and fix it. It lacked the question every client asks in the morning: “did someone get in last night?” The answer is in the logs, and nobody was learning to read them.
+
+**The decision:** a thirteenth module, on made-up machines. You read a system log, find out who logged in, count a brute-force attack, follow a visitor through the log of a site. The fifth lesson is a complete investigation: the noisiest address is not the guilty one. No instructions give the command. On Windows, everything is done with `Get-WinEvent`, `ForEach-Object` and `Group-Object`.
+
+**The impact:** 13 modules and 87 lessons, in French and English, on Linux, macOS and Windows. Three career paths lead there: cybersecurity, system administration and ethical hacking. Two competencies that were waiting for this module are now covered, and a new one joins ethical hacking.
+
+---
+
 ## 🔎 22 December 2026 — Seeing what happens on a machine
 
 *Practice terminal · 91 commands · Ethical hacking path*

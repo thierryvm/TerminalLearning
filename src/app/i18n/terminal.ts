@@ -23,6 +23,10 @@ const NOT_SIMULATED = 'is not simulated in this practice terminal.';
 /** Messages of the shell itself and of the commands it simulates. */
 const ENGINE: Entry[] = [
   [
+    'Ici, ForEach-Object sait seulement prendre un mot de chaque ligne : ForEach-Object { ($_ -split \' \')[0] }',
+    'Here, ForEach-Object can only take one word of each line: ForEach-Object { ($_ -split \' \')[0] }',
+  ],
+  [
     "query session n'est pas simulé ici. Essayez query user.",
     'query session is not simulated here. Try query user.',
   ],
@@ -856,6 +860,90 @@ const EXERCISE: Entry[] = [
  * its English name comes from APP_COPY.en.lesson.reset ("Reset").
  */
 const STEP_FEEDBACK: Entry[] = [
+  [
+    'Le journal vous cache les lignes des autres comptes : recommencez avec les droits d\'administrateur.',
+    'The log hides the lines of the other accounts from you: start again with administrator rights.',
+  ],
+  [
+    'Rien à voir : avez-vous gardé les droits d\'administrateur, et le bon nom de service ?',
+    'Nothing to see: did you keep the administrator rights, and the right name of the service?',
+  ],
+  [
+    'Vous voyez aussi des lignes moins graves. Choisissez le niveau des erreurs, un cran au-dessus de `warning`.',
+    'You also see less serious lines. Choose the level of errors, one step above `warning`.',
+  ],
+  [
+    'Le tableau coupe le message. Demandez le détail en liste pour voir l\'adresse d\'origine.',
+    'The table cuts the message. Ask for the details as a list to see the address of origin.',
+  ],
+  [
+    'Vous voyez tous les comptes. Ajoutez le nom de celui qui vous intéresse.',
+    'You see all the accounts. Add the name of the one you are interested in.',
+  ],
+  [
+    'Le fichier existe, mais on n\'y trouve pas la connexion de la nuit : le compte et son adresse. Enregistrez le résultat de l\'étape précédente.',
+    'The file exists, but the login of the night is not in it: the account and its address. Save the result of the previous step.',
+  ],
+  [
+    'Le fichier `journaux/{0}` a changé ou disparu. Cliquez sur « Réinitialiser » : dans une vraie enquête, on travaille toujours sur une copie.',
+    'The file `journaux/{0}` changed or is gone. Click "Reset": in a real investigation, you always work on a copy.',
+  ],
+  [
+    'Les lignes sont là, mais vous n\'allez pas les compter à la main : demandez le nombre à la commande.',
+    'The lines are there, but you are not going to count them by hand: ask the command for the number.',
+  ],
+  [
+    'Vous comptez aussi la connexion réussie. Gardez d\'abord les échecs seulement.',
+    'You are also counting the successful login. First keep the failures only.',
+  ],
+  [
+    'Les comptes sont justes. Il manque le classement : le plus grand nombre doit être en haut.',
+    'The counts are right. The ranking is missing: the largest number must be at the top.',
+  ],
+  [
+    '`uniq` ne réunit que des lignes voisines : triez avant de compter, et ne gardez que l\'adresse.',
+    '`uniq` only merges lines that are next to each other: sort before you count, and keep only the address.',
+  ],
+  [
+    'La preuve est peut-être dans ces lignes, mais elle doit être seule : combinez deux filtres.',
+    'The proof may be in these lines, but it must stand alone: combine two filters.',
+  ],
+  [
+    'Il reste des pages introuvables (404) : ajoutez un filtre sur le code de réponse.',
+    'Pages that were not found (404) remain: add a filter on the response code.',
+  ],
+  [
+    'Vous voyez aussi d\'autres visiteurs : ajoutez un filtre sur l\'adresse.',
+    'You also see other visitors: add a filter on the address.',
+  ],
+  [
+    'Vous regardez encore une seule adresse. Enlevez ce filtre : la question porte sur tout le monde.',
+    'You are still looking at a single address. Remove this filter: the question is about everyone.',
+  ],
+  [
+    'Un des deux journaux a changé ou disparu : la preuve n\'est plus bonne. Cliquez sur « Réinitialiser » pour les retrouver.',
+    'One of the two logs changed or is gone: the evidence is no longer good. Click "Reset" to get them back.',
+  ],
+  [
+    '`>` a remplacé toute votre note. Réécrivez le premier constat, puis ajoutez les suivants avec `>>`.',
+    '`>` replaced your whole note. Write the first finding again, then add the next ones with `>>`.',
+  ],
+  [
+    'Cette adresse a fait beaucoup de bruit, mais est-elle entrée ? Cherchez une connexion acceptée à son nom.',
+    'This address made a lot of noise, but did it get in? Look for an accepted login in its name.',
+  ],
+  [
+    'Cette adresse est interne, à 8 h 30, après une seule erreur : un employé mal réveillé. Cherchez plus tôt dans la nuit.',
+    'This address is internal, at 8:30, after a single mistake: a sleepy employee. Look earlier in the night.',
+  ],
+  [
+    'C\'est l\'heure d\'un échec. Reprenez la ligne de la connexion acceptée.',
+    'That is the time of a failure. Go back to the line of the accepted login.',
+  ],
+  [
+    'Ce fichier ne contient pas l\'empreinte des deux journaux. Mesurez `ssh.log` et `access.log`, dans le dossier `journaux`.',
+    'This file does not hold the fingerprint of both logs. Measure `ssh.log` and `access.log`, in the folder `journaux`.',
+  ],
   [
     'systemctl n\'est pas simulé : il pilote les services d\'une vraie machine. Ici, vos réglages comptent dès qu\'ils sont écrits.',
     'systemctl is not simulated: it controls the services of a real machine. Here, your settings count as soon as they are written.',

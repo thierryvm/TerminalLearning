@@ -151,6 +151,45 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
     macos: ['cat notes.txt', 'grep -v Soleil2026 notes.txt > rapport.md', 'echo "Retest: 3/3" >> rapport.md', 'shasum -a 256 rapport.md', 'rm notes.txt'],
     windows: ['Get-Content notes.txt', 'Get-Content notes.txt | Where-Object { $_ -notmatch "Soleil2026" } > rapport.md', 'echo "Retest: 3/3" >> rapport.md', 'Get-FileHash rapport.md', 'Remove-Item notes.txt'],
   },
+  // ── journaux ──
+  'journaux/lire-un-journal': {
+    linux: ['sudo journalctl -n 5', 'sudo journalctl -u ssh', 'sudo journalctl -p err'],
+    macos: ['tail -n 5 journaux/serveur.log', 'grep sshd journaux/serveur.log', 'grep "Failed to start" journaux/serveur.log'],
+    windows: ['Get-WinEvent -LogName System -MaxEvents 5', 'Get-WinEvent -LogName Security', "Get-WinEvent -FilterHashtable @{ LogName='System'; Level=2 }"],
+  },
+  'journaux/connexions': {
+    all: ['who', 'last deploy', 'last deploy > preuves.txt'],
+    windows: ['query user', "Get-WinEvent -FilterHashtable @{ LogName='Security'; Id=4624 } | Format-List", "Get-WinEvent -FilterHashtable @{ LogName='Security'; Id=4624 } | Format-List > preuves.txt"],
+  },
+  'journaux/force-brute': {
+    all: [
+      'grep -c "Failed password" journaux/ssh.log',
+      'grep "Failed password" journaux/ssh.log | grep -oE "from [0-9.]+" | sort | uniq -c | sort -rn',
+      'grep "Accepted" journaux/ssh.log | grep "203.0.113.66"',
+    ],
+    windows: [
+      '(Select-String "Failed password" journaux/ssh.log).Count',
+      "Select-String \"Failed password\" journaux/ssh.log | ForEach-Object { ($_ -split ' ')[-4] } | Group-Object | Sort-Object Count -Descending",
+      'Select-String "Accepted" journaux/ssh.log | Select-String "203.0.113.66"',
+    ],
+  },
+  'journaux/journal-web': {
+    all: [
+      "cut -d ' ' -f 1 journaux/access.log | sort | uniq -c | sort -rn",
+      "grep \"203.0.113.66\" journaux/access.log | grep '\" 200 '",
+      'grep "site.sql" journaux/access.log',
+    ],
+    windows: [
+      "Get-Content journaux/access.log | ForEach-Object { ($_ -split ' ')[0] } | Group-Object | Sort-Object Count -Descending",
+      "Select-String \"203.0.113.66\" journaux/access.log | Select-String '\" 200 '",
+      'Select-String "site.sql" journaux/access.log',
+    ],
+  },
+  'journaux/mission-enquete': {
+    linux: ['echo "Adresse : 198.51.100.140" > incident.md', 'echo "Compte : claire" >> incident.md', 'echo "Heure : 03:47" >> incident.md', 'sha256sum journaux/ssh.log journaux/access.log > empreintes.txt'],
+    macos: ['echo "Adresse : 198.51.100.140" > incident.md', 'echo "Compte : claire" >> incident.md', 'echo "Heure : 03:47" >> incident.md', 'shasum -a 256 journaux/ssh.log journaux/access.log > empreintes.txt'],
+    windows: ['echo "Adresse : 198.51.100.140" > incident.md', 'echo "Compte : claire" >> incident.md', 'echo "Heure : 03:47" >> incident.md', 'Get-FileHash journaux/*.log > empreintes.txt'],
+  },
   'variables/shell-history': {
     linux: ['cat /home/alice/.bash_history', 'sudo chmod 600 /home/alice/.bash_history', 'ls -l /home/alice/.bash_history'],
     macos: ['cat /home/alice/.zsh_history', 'sudo chmod 600 /home/alice/.zsh_history', 'ls -l /home/alice/.zsh_history'],

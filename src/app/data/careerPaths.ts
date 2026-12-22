@@ -111,8 +111,9 @@ export const CAREER_PATHS: readonly CareerPath[] = [
       { moduleId: 'variables', lessons: ['path-variable', 'shell-config', 'scripts', 'cron'], why: 'Configurer l’environnement et automatiser les premières tâches.' },
       { moduleId: 'reseau', lessons: ['ping', 'curl', 'dns', 'ssh', 'scp'], why: 'Tester une connexion et travailler à distance en SSH.' },
       { moduleId: 'securite-offensive', lessons: ['durcir-une-machine'], why: 'Fermer ce qui ne sert pas, sans te couper l’accès au serveur.' },
+      { moduleId: 'journaux', lessons: ['lire-un-journal', 'connexions', 'force-brute'], why: 'Trouver le service arrêté cette nuit, et qui s’est connecté.' },
     ],
-    upcoming: ['Archives et disque', 'Enquêter dans les journaux', 'Scripts bash', 'Système Linux : apt, systemctl, journalctl'],
+    upcoming: ['Archives et disque', 'Scripts bash', 'Système Linux : apt, systemctl'],
     mission: {
       title: 'Le serveur sature',
       pitch: 'Trouver ce qui remplit le disque et quel service s’est arrêté cette nuit.',
@@ -161,8 +162,9 @@ export const CAREER_PATHS: readonly CareerPath[] = [
       { moduleId: 'variables', lessons: ['shell-history'], why: 'Relire ce que des commandes ont laissé derrière elles, mots de passe compris.' },
       { moduleId: 'reseau', lessons: ['dns', 'ssh'], why: 'Comprendre les connexions et les clés SSH.' },
       { moduleId: 'securite-offensive', lessons: ['reconnaissance', 'chasse-aux-secrets', 'encoder-hacher-chiffrer', 'durcir-une-machine'], why: 'Voir une machine avec les yeux d’un attaquant, puis fermer ce qu’il aurait trouvé.' },
+      { moduleId: 'journaux', lessons: ['lire-un-journal', 'connexions', 'force-brute', 'journal-web', 'mission-enquete'], why: 'Le cœur du métier : lire les journaux, repérer l’intrusion, reconstituer les faits et sceller les preuves.' },
     ],
-    upcoming: ['Enquêter dans les journaux', 'Hygiène et sécurité du poste', 'Scripts bash'],
+    upcoming: ['Comprendre le réseau pour la sécurité', 'Hygiène et sécurité du poste', 'Scripts bash'],
     mission: {
       title: 'Qui s’est connecté cette nuit ?',
       pitch: 'Repérer des tentatives de connexion suspectes dans un journal fictif.',
@@ -193,9 +195,10 @@ export const CAREER_PATHS: readonly CareerPath[] = [
       { moduleId: 'reseau', lessons: ['ssh', 'curl'], why: 'Comprendre les clés SSH et interroger un serveur web.' },
       { moduleId: 'git', lessons: ['git-status-log', 'git-diff-gitignore', 'git-history'], why: 'Retrouver un mot de passe oublié dans l’historique d’un dépôt.' },
       { moduleId: 'securite-offensive', lessons: ['methode-pentest', 'reconnaissance', 'chasse-aux-secrets', 'encoder-hacher-chiffrer', 'elevation-privileges', 'web-ligne-de-commande', 'durcir-une-machine', 'rapport-pentest'], why: 'Un test complet, du mandat au rapport : reconnaissance, mots de passe oubliés, élévation de privilèges, site web, durcissement. Chaque faille trouvée est aussi corrigée.' },
+      { moduleId: 'journaux', lessons: ['lire-un-journal', 'connexions', 'force-brute', 'journal-web', 'mission-enquete'], why: 'Voir l’attaque depuis l’autre côté : les traces que tu laisses, et comment un défenseur te retrouve.' },
     ],
     upcoming: [
-      'Deux modules à venir : lire les journaux d’un serveur, comprendre le réseau',
+      'Un module à venir : comprendre le réseau, côté attaque et côté défense',
       'Épreuve Reconnaissance : 8 drapeaux à capturer, puis 3 failles à réparer',
       'Épreuve Élévation et rapport, puis certificat',
     ],
