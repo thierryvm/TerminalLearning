@@ -5,6 +5,18 @@
 
 ---
 
+## 🧭 22 December 2026 — The result first, in four more modules
+
+*Exercises · Permissions, Processes, Redirection, Network · second batch out of four*
+
+**The challenge:** asking for a result means recognising it in all its forms. Before going live, about 450 answers, right and wrong, were replayed in the terminal. Right answers were refused, such as `ls . -l`, and a `scp` copy of a missing file announced a success.
+
+**The decision:** the exercise looks at what the command produced: the file created, the list displayed, the process stopped. The theory shows another example than the one of the exercise, on each system. For `kill`, the student must read the number of the forgotten server: it is no longer the one of the lesson.
+
+**The impact:** 20 more lessons, in French and English, on Linux, macOS and Windows. The terminal moves forward too: `ps aux --sort=-%mem` really sorts, `scp` refuses a file that does not exist, and `nslookup` gives the same address as `ping`. Nine gaps between the theory and the terminal disappear. Git, GitHub, AI and Offensive security remain.
+
+---
+
 ## 💬 22 December 2026 — The AI tutor reads the lesson with you
 
 *AI tutor · design · Claude 5.6 · Gemini 3.8*
