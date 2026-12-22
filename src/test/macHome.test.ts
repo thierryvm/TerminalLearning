@@ -36,6 +36,8 @@ describe('macOS home folder', () => {
     [['cd ..', 'cd ~', 'cd -'], '/Users'],
     [['cd projets', 'cd ~', 'cd -'], '~/projets'],
     [['cd -'], '~'],
+    [['cd projets', 'cd ..', 'rm -r projets', 'cd -'], 'cd: no such file or directory: /Users/user/projets'],
+    [['export HOME=/home/user', 'echo $HOME'], '/home/user'],
   ])('%j → %s', (commands, expected) => {
     expect(run(commands).text).toBe(expected);
   });
@@ -88,6 +90,7 @@ describe('macOS home folder', () => {
   });
 
   it('Linux keeps /home', () => {
+    expect(run(['cd projets', 'cd ..', 'rm -r projets', 'cd -'], 'linux').text).toBe('bash: cd: /home/user/projets: No such file or directory');
     expect(run(['cd ..', 'pwd'], 'linux').text).toBe('/home');
     expect(run(['cd /Users'], 'linux').text).toContain('No such file or directory');
   });

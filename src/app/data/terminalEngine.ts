@@ -831,17 +831,21 @@ function cmdCd(state: TerminalState, args: string[], env: TerminalEnv = 'linux')
     // `cd -` returns to $OLDPWD; bash prints where it lands. PowerShell 6.2+ (the
     // simulated 7.x) goes back in its location history silently; 5.1 did not have it.
     // zsh writes the home folder as `~`, and starts with $OLDPWD set to the current folder (checked with zsh 5.9).
-    if (shellOf(env) === 'macos') {
-      const back = state.previousCwd ?? state.cwd;
+    const back = state.previousCwd ?? (shellOf(env) === 'macos' ? state.cwd : undefined);
+    // The folder may be gone since (`cd projets`, `cd ..`, `rm -r projets`).
+    if (back && getNode(state.root, back)?.type !== 'directory') {
+      return { lines: [cdError(shellOf(env), absolutePath(back, env), 'No such file or directory')] };
+    }
+    if (back && shellOf(env) === 'macos') {
       const inHome = homePath.every((name, i) => back[i] === name);
       const shown = inHome ? ['~', ...back.slice(homePath.length)].join('/') : absolutePath(back, env);
       return { lines: [{ text: shown, type: 'output' }], newCwd: back };
     }
-    if (!state.previousCwd) {
+    if (!back) {
       return { lines: env === 'windows' ? [] : [{ text: 'bash: cd: OLDPWD not set', type: 'error' }] };
     }
-    const lines: OutputLine[] = env === 'windows' ? [] : [{ text: absolutePath(state.previousCwd, env), type: 'output' }];
-    return { lines, newCwd: state.previousCwd };
+    const lines: OutputLine[] = env === 'windows' ? [] : [{ text: absolutePath(back, env), type: 'output' }];
+    return { lines, newCwd: back };
   }
   if (!target || target === '~') {
     return { lines: [], newCwd: [...homePath] };

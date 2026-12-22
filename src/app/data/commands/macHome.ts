@@ -24,7 +24,11 @@ export function exchangeHome(path: string[]): string[] {
   return name === undefined ? path : [name, ...path.slice(1)];
 }
 
-function exchangeState(state: TerminalState, from: string, to: string): TerminalState {
+/** Exchanged both ways too: a learner who sets HOME=/home/user on a Mac reads it back. */
+const exchangeHomeVar = (value: string): string => (value === LINUX_HOME ? MAC_HOME : value === MAC_HOME ? LINUX_HOME : value);
+
+/** Its own inverse. */
+function exchangeState(state: TerminalState): TerminalState {
   // No prototype, like every folder of the engine: `constructor` is an ordinary file name.
   const children: TerminalState['root']['children'] = Object.create(null);
   for (const [name, node] of Object.entries(state.root.children)) children[exchangeHome([name])[0]] = node;
@@ -35,16 +39,16 @@ function exchangeState(state: TerminalState, from: string, to: string): Terminal
     cwd: exchangeHome(state.cwd),
     ...(previousCwd && { previousCwd: exchangeHome(previousCwd) }),
     ...(git?.repoPath && { git: { ...git, repoPath: exchangeHome(git.repoPath) } }),
-    ...(envVars.HOME === from && { envVars: { ...envVars, HOME: to } }),
+    ...(envVars.HOME !== undefined && { envVars: { ...envVars, HOME: exchangeHomeVar(envVars.HOME) } }),
   };
 }
 
 /** The stored state, as a Mac shows it. */
-export const toMacView = (state: TerminalState): TerminalState => exchangeState(state, LINUX_HOME, MAC_HOME);
+export const toMacView = (state: TerminalState): TerminalState => exchangeState(state);
 
 /** Back to the stored shape; what the command left alone keeps its identity. */
 export function fromMacView(view: TerminalState, before: TerminalState, viewBefore: TerminalState): TerminalState {
-  const after = exchangeState(view, MAC_HOME, LINUX_HOME);
+  const after = exchangeState(view);
   if (view.root === viewBefore.root) after.root = before.root;
   if (view.git && view.git === viewBefore.git) after.git = before.git;
   if (view.envVars === viewBefore.envVars) after.envVars = before.envVars;
