@@ -9,7 +9,7 @@ import { homePrompt, isAccountName, renameInText, showAccount, withAccount } fro
 import { curriculum, type EnvId } from '@/app/data/curriculum';
 import { drawFoundations, examSeed, gradeFoundations } from '@/app/data/exams/fondations';
 import { LESSON_SOLUTIONS } from '@/app/data/lessonSolutions';
-import { createInitialState, getPrompt, getTabCompletions, processCommand, type TerminalState } from '@/app/data/terminalEngine';
+import { createInitialState, customPrompt, getPrompt, getTabCompletions, processCommand, type TerminalState } from '@/app/data/terminalEngine';
 import type { DirectoryNode, FSNode } from '@/app/data/commands/types';
 import { terminalAccount, toAccountName } from '@/lib/username';
 import { replayFoundations } from '@/lib/verify/replayExam';
@@ -147,6 +147,17 @@ describe('what the learner writes stays theirs', () => {
 
   it('understands a quoted account', () => {
     expect(run('linux', ['find . -name notes.txt -user "user"', "find . -name notes.txt -user 'thierry'"], 'thierry').out).toEqual(['./Documents/notes.txt', './Documents/notes.txt']);
+  });
+});
+
+describe('the prompt the learner draws', () => {
+  const drawn = (env: EnvId, ...commands: string[]) =>
+    customPrompt(run(env, commands, 'thierry').state, env)?.map((p) => p.text).join('');
+
+  it('carries the name on each system', () => {
+    expect(drawn('linux', "PS1='\\u \\w $USER $(whoami) $(pwd) > '", 'cd projets')).toBe('thierry ~/projets thierry thierry /home/thierry/projets > ');
+    expect(drawn('macos', "PROMPT='%n %~ %/ > '", 'cd projets')).toBe('thierry ~/projets /Users/thierry/projets > ');
+    expect(drawn('windows', 'function prompt { "$env:USERNAME $(Get-Location) > " }', 'cd projets')).toBe('thierry C:\\Users\\thierry\\projets > ');
   });
 });
 

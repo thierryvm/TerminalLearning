@@ -9,7 +9,8 @@
  * does not depend on the name. A command works on a view of the state where
  * `user` carries the learner's name, and the result is brought back. What a
  * command derives from the name stays as it is: a commit hash, an SSH key, an
- * archive, the text `whoami > f` wrote (a check that reads it uses `accountOf`). Putting the name on `state.user` alone broke the
+ * archive, the text `whoami > f` wrote (a check that reads it uses `accountOf`).
+ * Putting the name on `state.user` alone broke the
  * chmod and chown lessons (15 December): the files still belonged to `user`.
  *
  * The name comes from the learner: only `isAccountName` values are accepted,

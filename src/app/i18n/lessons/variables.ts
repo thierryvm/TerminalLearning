@@ -1,5 +1,6 @@
 /** Module « Variables & Scripts » in English. Guarded by src/test/i18n/lessons.test.ts. */
 import type { ModuleBody } from './types';
+import { VARIABLES_PERSO_EN } from './variables-perso';
 
 export const VARIABLES_EN: ModuleBody = {
   description: 'Master environment variables, config files and automation',
@@ -121,6 +122,7 @@ export const VARIABLES_EN: ModuleBody = {
         successMessage: 'Well done! Here is your current shell configuration.',
       },
     },
+    ...VARIABLES_PERSO_EN,
     'shell-history': {
       description: 'Read back your commands and protect the secrets lying around in them',
       blocks: [

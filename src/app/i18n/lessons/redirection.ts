@@ -33,7 +33,7 @@ export const REDIRECTION_EN: ModuleBody = {
         {
           content: '$ ls -la > liste-fichiers.txt\n$ cat liste-fichiers.txt\n[list of all the files]',
           contentByEnv: {
-            windows: 'PS> Get-ChildItem -Name > liste-fichiers.txt\nPS> Get-Content liste-fichiers.txt\nDocuments\nDownloads\nprojets\n.bashrc\n.profile\n.zshrc',
+            windows: 'PS> Get-ChildItem -Name > liste-fichiers.txt\nPS> Get-Content liste-fichiers.txt\nContacts\nDesktop\nDocuments\nDownloads\nFavorites\nLinks\nMusic\nPictures\nprojets\nSaved Games\nSearches\nVideos',
           },
           label: 'Save the result of a command',
         },
@@ -71,7 +71,7 @@ export const REDIRECTION_EN: ModuleBody = {
             '$ ls -la | grep "^d"\ndrwxr-xr-x 5 user user   4096 Mar 30 10:00 .\ndrwxr-xr-x 5 user user   4096 Mar 30 10:00 ..\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 Documents\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 Downloads\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 projets',
           contentByEnv: {
             macos: '$ ls -la | grep "^d"\ndrwxr-xr-x 14 user staff    448 Mar 30 10:00 .\ndrwxr-xr-x 14 user staff    448 Mar 30 10:00 ..\ndrwx------ 2 user staff     64 Mar 30 10:00 Desktop\ndrwx------ 4 user staff    128 Mar 30 10:00 Documents\ndrwx------ 2 user staff     64 Mar 30 10:00 Downloads\ndrwx------ 2 user staff     64 Mar 30 10:00 Library\ndrwx------ 2 user staff     64 Mar 30 10:00 Movies\ndrwx------ 2 user staff     64 Mar 30 10:00 Music\ndrwx------ 2 user staff     64 Mar 30 10:00 Pictures\ndrwxr-xr-x 2 user staff     64 Mar 30 10:00 Public\ndrwxr-xr-x 5 user staff    160 Mar 30 10:00 projets',
-            windows: 'PS> Get-ChildItem -Name | Select-String "^d"\nDocuments\nDownloads',
+            windows: 'PS> Get-ChildItem -Name | Select-String "^d"\nDesktop\nDocuments\nDownloads',
           },
           labelByEnv: { windows: 'Filter the names that start with d' },
           label: 'Filter the directories',

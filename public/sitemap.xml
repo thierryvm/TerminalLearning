@@ -408,6 +408,20 @@
   </url>
 
   <url>
+    <loc>https://terminallearning.dev/app/learn/variables/raccourcis</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://terminallearning.dev/app/learn/variables/invite</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
     <loc>https://terminallearning.dev/app/learn/variables/shell-history</loc>
     <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>

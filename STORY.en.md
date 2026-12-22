@@ -802,6 +802,12 @@ The module on networks turns around a single question: who are we really talking
 
 The review played the same trick on us. A Windows exercise passed all its tests, while the command it taught was failing: the test typed the right answer without looking at the screen. We had taken the machine at its word. The test now reads what is displayed.
 
+### At home (22 December 2026)
+
+Thierry was almost sure that a lesson on customising the terminal already existed. It did not: it had been waiting on the roadmap since September.
+
+It still needed a place. A separate module would have looked like a bonus. So the two lessons follow the one on the configuration file: learners have just learnt where to write, and we show them why it is pleasant. And when they change their prompt, it really changes before their eyes.
+
 ---
 
 ## Open epilogue

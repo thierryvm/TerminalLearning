@@ -18,7 +18,7 @@ export function BlockRenderer({ block, env = 'linux', account }: { block: Conten
   switch (block.type) {
     case 'text':
       return (
-        <p className="text-[var(--github-text-primary)] leading-7 text-[0.9375rem]">{renderText(content)}</p>
+        <p className="text-[var(--github-text-primary)] leading-7 text-[0.9375rem] whitespace-pre-line">{renderText(content)}</p>
       );
 
     case 'code':
@@ -59,7 +59,7 @@ export function BlockRenderer({ block, env = 'linux', account }: { block: Conten
       return (
         <div className="tl-callout tl-callout-tip flex gap-3 rounded-lg py-3 pl-4 pr-3">
           <Lightbulb size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
-          <p className="text-[var(--github-text-primary)] text-sm leading-relaxed">{renderText(content)}</p>
+          <p className="text-[var(--github-text-primary)] text-sm leading-relaxed whitespace-pre-line">{renderText(content)}</p>
         </div>
       );
 
@@ -67,7 +67,7 @@ export function BlockRenderer({ block, env = 'linux', account }: { block: Conten
       return (
         <div className="tl-callout tl-callout-warning flex gap-3 rounded-lg py-3 pl-4 pr-3">
           <AlertTriangle size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
-          <p className="text-[var(--github-text-primary)] text-sm leading-relaxed">{renderText(content)}</p>
+          <p className="text-[var(--github-text-primary)] text-sm leading-relaxed whitespace-pre-line">{renderText(content)}</p>
         </div>
       );
 
@@ -75,7 +75,7 @@ export function BlockRenderer({ block, env = 'linux', account }: { block: Conten
       return (
         <div className="tl-callout tl-callout-info flex gap-3 rounded-lg py-3 pl-4 pr-3">
           <Info size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
-          <p className="text-[var(--github-text-primary)] text-sm leading-relaxed">{renderText(content)}</p>
+          <p className="text-[var(--github-text-primary)] text-sm leading-relaxed whitespace-pre-line">{renderText(content)}</p>
         </div>
       );
 

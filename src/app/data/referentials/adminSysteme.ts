@@ -56,7 +56,7 @@ export const ADMIN_SYSTEME: CareerReferential = {
       id: 'configurer-son-shell',
       level: 'operationnel',
       statement: 'Régler son shell de façon durable : PATH, variables et alias dans le bon fichier de configuration.',
-      lessons: ['variables/path-variable', 'variables/shell-config'],
+      lessons: ['variables/path-variable', 'variables/shell-config', 'variables/raccourcis', 'variables/invite'],
       commands: ['env', 'export', 'alias', 'source'],
       objectives: [{ framework: 'lpi-102', id: '105.1' }],
     },
