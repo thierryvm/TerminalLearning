@@ -1960,7 +1960,8 @@ function networkIO(env: TerminalEnv): NetworkIO {
     const node = getNode(state.root, resolvePath(state, file));
     return node?.type === 'file' ? node.content : null;
   };
-  return { save, read, charge };
+  const exists = (state: TerminalState, path: string): boolean => getNode(state.root, resolvePath(state, path)) !== null;
+  return { save, read, exists, charge };
 }
 
 /** `tee`, `Tee-Object`, `Out-File`… : write the piped text to each file. */
@@ -2380,7 +2381,10 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
       return { lines: result.lines, newState: state, status: result.status, openEnded: result.openEnded };
     }
 
+    case 'select':
     case 'select-object': {
+      // `select` is its alias, in PowerShell only.
+      if (cmd === 'select' && env !== 'windows') return runSimple(state, text, env);
       // A table keeps its title and the blank lines around it; only its rows are picked.
       const grouped = groupedRows(input);
       if (grouped && args.some((a) => /^-(u|e|p)/i.test(a) || !/^-|^\d+$/.test(a))) {
@@ -3989,8 +3993,13 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
     case 'ps': {
       // In PowerShell 7, `ps` is an alias of Get-Process, not the Unix ps.
       if (env === 'windows') return handleWindows('get-process', args, newState, env, winDeps) ?? { lines: [], newState };
-      const long = args.includes('aux');
-      return { lines: psRows(newState, long, ['ps', ...args].join(' ')).map((t) => ({ text: t, type: 'output' as const })), newState };
+      // `--sort` belongs to the ps of Linux (procps); macOS sorts with a pipe.
+      if (env === 'macos' && args.some((a) => a.startsWith('--'))) return { lines: [{ text: 'ps: illegal option -- -', type: 'error' }], newState, status: 1 };
+      // `ps aux`, `ps -aux`; on macOS `-r` sorts by processor.
+      const letters = args.filter((a) => /^-?[a-z]+$/.test(a)).join('');
+      const long = ['a', 'u', 'x'].every((letter) => letters.includes(letter));
+      const typed = ['ps', ...args].join(' ');
+      return { lines: psRows(newState, long, typed, env === 'macos' && letters.includes('r') ? '--sort=-%cpu' : typed).map((t) => ({ text: t, type: 'output' as const })), newState };
     }
 
     case 'apt':

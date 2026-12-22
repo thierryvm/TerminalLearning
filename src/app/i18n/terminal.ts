@@ -839,6 +839,8 @@ const EXERCISE: Entry[] = [
     'Un dossier ~/.ssh (simulé) contient une paire de clés. La clé privée y est lisible par tout le monde.',
     'A ~/.ssh folder (simulated) contains a key pair. Its private key can be read by everyone.',
   ],
+  ['Le script projets/script.sh a perdu son droit d\'exécution.', 'The script projets/script.sh has lost its right to execute.'],
+  ['Un serveur python3 oublié tourne dans ce terminal.', 'A forgotten python3 server is running in this terminal.'],
   ['Le fichier documents/rapport.txt appartient à root.', 'The file documents/rapport.txt belongs to root.'],
   ['Le dossier /usr contient les programmes du système : à auditer.', 'The /usr folder holds the system programs: audit them.'],
   ['Le compte alice partage ce serveur avec vous.', 'The alice account shares this server with you.'],
@@ -1297,12 +1299,12 @@ const STEP_FEEDBACK: Entry[] = [
     'The private key can still be accessed by people other than you: only the owner should keep any permissions (`chmod 600 ~/.ssh/id_ed25519`).',
   ],
   [
-    'Vous visez bien `node`, mais il tourne toujours : cette forme ne l\'arrête pas. Tapez simplement {0}.',
-    'You are targeting `node` all right, but it is still running: this form does not stop it. Simply type {0}.',
+    'Vous visez bien `python3`, mais il tourne toujours : cette forme ne l\'arrête pas. Essayez sans option, avec son numéro seul.',
+    'You are targeting `python3` all right, but it is still running: this form does not stop it. Try without an option, with its number alone.',
   ],
   [
-    'Ce n\'est pas le processus `node`. Relisez la liste : arrêter le mauvais processus peut fermer votre terminal.',
-    'This is not the `node` process. Read the list again: stopping the wrong process can close your terminal.',
+    'Ce n\'est pas le processus `python3`. Relisez la liste : arrêter le mauvais processus peut fermer votre terminal.',
+    'This is not the `python3` process. Read the list again: stopping the wrong process can close your terminal.',
   ],
   [
     'Cette commande n\'a produit aucune erreur : `erreurs.txt` est vide. Demandez un fichier qui n\'existe pas.',

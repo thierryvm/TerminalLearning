@@ -5,6 +5,18 @@
 
 ---
 
+## 🧭 22 décembre 2026 — Le résultat d'abord, dans quatre modules de plus
+
+*Exercices · Permissions, Processus, Redirection, Réseau · deuxième lot sur quatre*
+
+**Le défi :** demander un résultat oblige à le reconnaître sous toutes ses formes. Avant la mise en ligne, environ 450 réponses, justes et fausses, ont été rejouées dans le terminal. Des réponses justes étaient refusées, comme `ls . -l`, et une copie `scp` d'un fichier absent annonçait un succès.
+
+**La décision :** l'exercice regarde ce que la commande a produit : le fichier créé, la liste affichée, le processus arrêté. La théorie montre un autre exemple que celui de l'exercice, sur chaque système. Pour `kill`, l'élève doit lire lui-même le numéro du serveur oublié : ce n'est plus celui de la leçon.
+
+**L'impact :** 20 leçons de plus, en français et en anglais, sur Linux, macOS et Windows. Le terminal progresse aussi : `ps aux --sort=-%mem` trie vraiment, `scp` refuse un fichier qui n'existe pas, et `nslookup` donne la même adresse que `ping`. Neuf écarts entre la théorie et le terminal disparaissent. Restent Git, GitHub, l'IA et la Sécurité offensive.
+
+---
+
 ## 💬 22 décembre 2026 — Le tuteur IA lit la leçon avec toi
 
 *Tuteur IA · design · Claude 5.6 · Gemini 3.8*

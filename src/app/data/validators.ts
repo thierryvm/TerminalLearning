@@ -150,24 +150,25 @@ export const validateWc: ValidateFn = (cmd, env) => {
   };
 
 export const validateComprendrePermissions: ValidateFn = (cmd, env) => {
-    const c = cmd.trim().toLowerCase();
+    const c = plainPaths(cmd.trim().toLowerCase());
     // Reading an ACL, not changing it: `icacls notes.txt /grant Everyone:F` must not earn a "bravo".
-    if (env === 'windows') return /^(get-acl|icacls)(\s+-path)?(\s+[^\s|]+)?(\s*\|.*)?$/.test(c);
-    return /^ls\s+-[a-z]*l[a-z]*(\s+[^-\s]\S*)?$/.test(c);
+    if (env === 'windows') return /^(get-acl|icacls)\s+(-path\s+)?documents\/notes\.txt(\s*\|.*)?$/.test(c);
+    // Everything in the current directory: `ls -l documents` lists another one.
+    return /^ls(\s+-[a-ce-z]+)*\s+-[a-ce-z]*l[a-ce-z]*(\s+-[a-ce-z]+)*(\s+\.\/?)?$/.test(c);
   };
 
 export const validateChmod: ValidateFn = (cmd, env) => {
     const c = plainPaths(cmd.trim().toLowerCase());
     // Windows: only RemoteSigned, the policy the lesson teaches. `Unrestricted`
     // and `Bypass` switch the protection off and must not earn a "bravo".
-    if (env === 'windows') return /^set-executionpolicy(\s+-scope\s+\w+)?\s+(-executionpolicy\s+)?remotesigned(\s+-scope\s+\w+)?(\s+-force)?$/.test(c) || /^chmod\s+(\+x|755|u\+x)\s+projets\/script\.sh$/.test(c);
+    if (env === 'windows') {
+      const words = c.split(/\s+/);
+      const scope = words.indexOf('-scope');
+      // Without -Scope the policy applies to the whole PC; the exercise asks for this account only.
+      return words[0] === 'set-executionpolicy' && scope > 0 && words[scope + 1] === 'currentuser' &&
+        words.filter((w, i) => i > 0 && i !== scope && i !== scope + 1 && w !== '-force' && w !== '-executionpolicy').join(' ') === 'remotesigned';
+    }
     return /^chmod\s+(\+x|a\+x|ugo\+x|0?755|u\+x)\s+projets\/script\.sh$/.test(c);
-  };
-
-export const validateChown: ValidateFn = (cmd, env) => {
-    const c = cmd.trim().toLowerCase();
-    if (env === 'windows') return /^get-acl\s+(-path\s+)?[^\s|]+(\s*\|.*)?$/.test(c);
-    return /^ls\s+(-\w+\s+)*-\w*l/.test(c);
   };
 
 export const validateSudo: ValidateFn = (cmd, env) => {
@@ -176,16 +177,16 @@ export const validateSudo: ValidateFn = (cmd, env) => {
     // command counts (plain `whoami` used to pass without any sudo). PowerShell
     // has no sudo, the Windows exercise stays on `whoami`.
     if (env === 'windows') return c === 'whoami';
-    return c === 'sudo whoami';
+    return c === 'sudo whoami' || c === 'sudo id -un';
   };
 
 /**
  * suid-sgid-sticky: the setuid audit, `find <dir> -perm -4000` and its
- * equivalents (`/4000`, `-u=s`, `/u=s`), on / or /usr. Windows reads an ACL.
+ * equivalents (`/4000`, `-u=s`, `/u=s`), on / or /usr. The Windows steps read an ACL (`readsRights`).
  */
 export const validateSuidAudit: ValidateFn = (cmd, env) => {
     const c = cmd.trim().replace(/\s+/g, ' ');
-    if (env === 'windows') return /^(icacls|get-acl) documents[\\/]notes\.txt$/i.test(c);
+    if (env === 'windows') return false;
     return /^(sudo )?find (\/|\/usr\/?)( .*)? -perm (-4000|\/4000|-u=s|\/u=s|-u\+s|\/u\+s)( .*)?$/.test(c);
   };
 
@@ -200,15 +201,30 @@ export const validateSecurityPermissions: ValidateFn = (cmd, env) => {
 
 export const validatePs: ValidateFn = (cmd, env) => {
     const c = cmd.trim().toLowerCase();
-    if (env === 'windows') return /^(get-process|gps|tasklist|ps)(\s.*)?$/.test(c);
-    return /^ps(\s+.*)?$/.test(c);
+    if (env === 'windows') return /^(get-process|gps|tasklist|ps)(\s*\|.*|\s+\*|\s+\/.*)?$/.test(c);
+    // The whole list: `-p 1` shows a single process.
+    return /^ps(\s+(?!-p|--pid).*)?$/.test(c);
   };
 
+/** The parameters of each cmdlet come in any order: `Sort-Object -Descending WS`, `Select-Object Name -First 5`. */
+function topFiveOnWindows(c: string): boolean {
+  const [list, sort = '', select = '', ...rest] = c.split(' | ').map((part) => part.trim());
+  if (rest.length || !/^(get-process|gps|ps)$/.test(list) || !/^(sort-object|sort) /.test(sort)) return false;
+  const words = sort.split(' ').slice(1);
+  const property = words.filter((w, i) => !w.startsWith('-') && words[i - 1] !== '-top');
+  if (property.length !== 1 || !/^(workingset(64)?|ws|pm|pagedmemorysize(64)?)$/.test(property[0]) || !words.some((w) => /^-desc/.test(w))) return false;
+  if (!select) return /(^| )-top 5( |$)/.test(sort);
+  return /^(select-object|select) /.test(select) && /(^| )-first 5( |$)/.test(select);
+}
+
 export const validateTop: ValidateFn = (cmd, env) => {
-    const c = cmd.trim().toLowerCase();
-    if (env === 'windows') return /^get-process\s*\|/.test(c) || /^(get-process|gps|ps)\s/.test(c);
-    if (env === 'macos') return /^ps\s+aux/.test(c) || /^top/.test(c);
-    return /^ps\s+aux/.test(c) || /^top/.test(c);
+    const c = cmd.trim().toLowerCase().replace(/\s*\|\s*/g, ' | ').replace(/\s+/g, ' ');
+    const five = String.raw`\| head (-n ?)?-?5`;
+    if (env === 'windows') return topFiveOnWindows(c);
+    // Any spelling of sort's key: `-k3rn`, `-k3 -rn`, `-rnk3`, `-nr -k 3,3`.
+    const sorted = (column: number) => new RegExp(`^ps -?aux \\| sort (?!.*-\\w*k.*-\\w*k)(?=.*-\\w*k ?${column}\\b|.*-\\w*k ?${column}[rn,])(?=.*r)(?=.*n)[-\\w, ]+ ${five}$`).test(c);
+    if (env === 'macos') return sorted(3) || new RegExp(`^ps -?aux -r ${five}$`).test(c);
+    return new RegExp(`^ps -?aux --sort[= ]-(%mem|pmem|rss) ${five}$`).test(c) || sorted(4);
   };
 
 export const validateBackground: ValidateFn = (cmd, env) => {
@@ -240,9 +256,9 @@ export const validateStderr: ValidateFn = (cmd) => {
 
 export const validateTee: ValidateFn = (cmd, env) => {
     const c = cmd.trim().toLowerCase();
-    // Something piped into tee, which writes the file the exercise names.
-    if (env === 'windows') return /^\S.*[^|]\|\s*(tee-object|tee)\s+(-filepath\s+|-a\s+)?(\.\/)?["']?ma-liste\.txt["']?(\s+-append)?$/.test(c);
-    return /^\S.*[^|]\|\s*tee\s+(-a\s+)?(\.\/)?["']?ma-liste\.txt["']?$/.test(c);
+    // The list piped into tee, which writes the file the exercise names.
+    if (env === 'windows') return /^\S[^|]*\|\s*(tee-object|tee)\s+(-filepath\s+|-a\s+)?(\.\/)?["']?ma-liste\.txt["']?(\s+-append)?$/.test(c) && /^(get-childitem|gci|dir|ls)\b/.test(c);
+    return /^ls\b[^|]*\|\s*tee\s+((-a|--append)\s+)?(\.\/)?["']?ma-liste\.txt["']?$/.test(c);
   };
 
 export const validateEnvVars: ValidateFn = (cmd, env) => {
@@ -290,52 +306,43 @@ export const validateCron: ValidateFn = (cmd, env) => {
   return env === 'windows' ? /^get-scheduledtask(\s.*)?$/.test(c) : c === 'crontab -l';
 };
 
-export const validatePing: ValidateFn = (cmd) => {
-    // Accept `ping <host>` plus the options the lesson teaches across OSes:
-    // `-c N` (Linux/macOS), `-n N` / `-t` (Windows), `-i 0.2`, … The host is the
-    // last token. The previous single-token regex rejected `ping -c 4 google.com`.
-    const c = cmd.trim().toLowerCase();
-    // Host must contain a letter or a dot (lookahead) so a bare count like the
-    // `4` in `ping -c 4` is not mistaken for the host — `google.com`, `8.8.8.8`,
-    // `localhost` all qualify; `4` alone does not.
-    return /^ping(\s+-\S+(\s+\d+(\.\d+)?)?)*\s+(?=[a-z0-9._-]*[a-z.])[a-z0-9._-]+$/.test(c);
-  };
+const unquoted = (cmd: string): string => cmd.trim().toLowerCase().replace(/["']/g, '');
+
+/** The host each network exercise asks for. The theory shows the command with another one. */
+export const validatePing: ValidateFn = (cmd) =>
+    // Options of every OS, before or after the host: `-c 4` (Linux/macOS), `-n 4` / `-t` (Windows), `-i 0.2`…
+    /^ping(\s+-[a-z]\w*(\s+\d+(\.\d+)?)?)*\s+(www\.)?example\.com(\s+-[a-z]\w*(\s+\d+(\.\d+)?)?)*$/.test(unquoted(cmd));
 
 export const validateCurl: ValidateFn = (cmd, env) => {
-    const c = cmd.trim().toLowerCase();
-    if (env === 'windows') {
-      return /^curl(\.exe)?\s+https?:\/\/.+/.test(c) || /^invoke-webrequest\s+-uri\s+https?:\/\/.+/.test(c);
-    }
-    // Require an http(s) URL (flags may precede it) — the instruction asks for
-    // `curl https://api.github.com`. The previous `/^curl\s+.+/` accepted any
-    // garbage like `curl foo` (content-auditor W1); now aligned with Windows.
-    return /^curl\s+.*https?:\/\/\S+/.test(c);
+    const c = unquoted(cmd);
+    const api = String.raw`(https?:\/\/)?api\.github\.com\/?`;
+    const options = String.raw`(\s+-x\s+get|\s+-[\w-]+)*`;
+    // -I shows the headers alone, -o and -O write to a file: the answer is not displayed.
+    if (/\s(-[a-zA-Z]*[IoO][a-zA-Z]*|--head|--output|--remote-name)(\s|$)/.test(cmd)) return false;
+    if (new RegExp(`^curl${env === 'windows' ? '(\\.exe)?' : ''}${options}\\s+${api}${options}(\\s*\\|\\s*jq.*)?$`).test(c)) return true;
+    return env === 'windows' && new RegExp(`^(invoke-webrequest|iwr|invoke-restmethod|irm)\\s+(-uri\\s+)?${api}$`).test(c);
   };
 
+/** The plain forms; the exercise also accepts any download that leaves `fichier.zip` in the current directory. */
 export const validateWget: ValidateFn = (cmd, env) => {
-    const c = cmd.trim().toLowerCase();
-    if (env === 'windows') {
-      return /^wget\s+https?:\/\/.+/.test(c) ||
-        // Without -OutFile, Invoke-WebRequest prints the answer and saves nothing.
-        (/^(invoke-webrequest|iwr)\s(.*\s)?https?:\/\/\S+/.test(c) && /\s-outfile\s+\S+/.test(c));
-    }
-    return /^wget\s+https?:\/\/.+/.test(c);
+    const c = unquoted(cmd);
+    const url = String.raw`https?:\/\/example\.com\/fichier\.zip`;
+    if (new RegExp(`^wget(\\s+-(c|q|nv))*\\s+${url}$`).test(c)) return true;
+    if (env === 'windows') return new RegExp(`^(invoke-webrequest|iwr)\\s+((-uri\\s+)?${url}\\s+-outfile\\s+fichier\\.zip|-outfile\\s+fichier\\.zip\\s+(-uri\\s+)?${url})$`).test(c);
+    return new RegExp(`^curl\\s+-[sfl]*o\\s+${url}$`).test(c) && /\s-[sfL]*O\s/.test(cmd);
   };
 
 export const validateDns: ValidateFn = (cmd, env) => {
-    const c = cmd.trim().toLowerCase();
-    if (env === 'windows') {
-      return /^nslookup\s+.+/.test(c) || /^resolve-dnsname\s+.+/.test(c) || /^dig\s+.+/.test(c);
-    }
-    return /^nslookup\s+.+/.test(c) || /^dig\s+.+/.test(c);
+    const c = unquoted(cmd);
+    if (env === 'windows' && /^resolve-dnsname\s+(-name\s+)?example\.com(\s+-type\s+a)?$/.test(c)) return true;
+    return /^nslookup\s+example\.com(\s+[\w.]+)?$/.test(c) || /^dig\s+((@\S+|\+short)\s+)*example\.com(\s+(a|\+short))*$/.test(c);
   };
 
-export const validateSsh: ValidateFn = (cmd) => {
-    const c = cmd.trim().toLowerCase();
-    return /^ssh-keygen\s+.*-t\s+ed25519/.test(c) || /^ssh-keygen\s+-t\s+ed25519/.test(c);
-  };
+export const validateSsh: ValidateFn = (cmd) => /^ssh-keygen\s+(.*\s)?-t\s+ed25519(\s|$)/.test(unquoted(cmd));
 
-export const validateScp: ValidateFn = (cmd) => /^scp\s+.+\s+.+@.+:.+/.test(cmd.trim().toLowerCase());
+/** `documents/notes.txt` sent to the home folder of `user` on the server (its default destination). */
+export const validateScp: ValidateFn = (cmd) =>
+    /^scp\s+(-[a-z]+\s+)*documents\/notes\.txt\s+user@serveur\.example\.com:(~\/?|\/home\/user\/?)?(notes\.txt)?$/.test(plainPaths(cmd.trim().toLowerCase()));
 
 export const validateGitConfig: ValidateFn = (cmd) => /^git\s+config\s+(--list|-l$|--global\s+user\.)/.test(cmd.trim().toLowerCase());
 
