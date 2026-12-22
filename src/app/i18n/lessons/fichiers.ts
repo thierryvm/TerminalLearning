@@ -296,7 +296,7 @@ export const FICHIERS_EN: ModuleBody = {
             instruction: 'Create `archives/2026` in a single command. Careful: `archives` does not exist yet.',
             instructionByEnv: { windows: 'Create `archives\\2026` in a single command. Careful: `archives` does not exist yet.' },
             hint: 'One option of `mkdir` also creates the missing parents.',
-            hintByEnv: { windows: 'In PowerShell, `mkdir` creates the missing parents by itself: give it the full path.' },
+            hintByEnv: { windows: 'PowerShell creates the missing parents by itself: give the full path to the command that creates a folder.' },
           },
           {
             instruction: 'Copy the whole `documents` folder into `archives/2026`, with its files.',

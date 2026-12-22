@@ -16,7 +16,7 @@ export type Solution = Partial<Record<EnvId | 'all', string[]>>;
 
 export const LESSON_SOLUTIONS: Record<string, Solution> = {
   // ── navigation ──
-  'navigation/orientation': { all: ['help'] },
+  'navigation/orientation': { all: ['help', 'help mkdir'] },
   'navigation/pwd': { all: ['pwd'], windows: ['Get-Location'] },
   'navigation/ls': { all: ['ls'], windows: ['Get-ChildItem'] },
   'navigation/ls-la': { all: ['ls -la'], windows: ['Get-ChildItem -Force'] },

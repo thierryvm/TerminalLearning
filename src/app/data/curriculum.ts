@@ -1,5 +1,5 @@
 import {
-  validateOrientation, validatePwd, validateLs, validateLsLa, validateCommandAnatomy, validateCd,
+  validatePwd, validateLs, validateLsLa, validateCommandAnatomy, validateCd,
   validateMkdir, validateTouch, validateCp, validateMv, validateRm,
   validateCat, validateHeadTail, validateGrep, validateWc,
   validateComprendrePermissions, validateChmod, validateSudo, validateSuidAudit, validateSecurityPermissions,
@@ -337,17 +337,33 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Tapez `help` pour afficher la liste des commandes disponibles dans ce simulateur.',
-          instructionByEnv: {
-            windows: 'Tapez `help` pour afficher la liste des commandes disponibles en PowerShell.',
-          },
-          hint: 'Tapez simplement "help" et appuyez sur Entrée',
-          hintByEnv: {
-            windows: 'Tapez simplement "help" et appuyez sur Entrée',
-          },
-          validate: validateOrientation,
+          instruction: 'Vous arrivez devant un terminal inconnu. Trouvez, sans rien savoir par cœur, comment on y crée un dossier.',
+          hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande d\'aide avec un autre exemple.',
+          steps: [
+            {
+              instruction: 'Affichez la liste de toutes les commandes que ce simulateur connaît.',
+              hint: 'Un seul mot, le premier que montre la théorie : « aide », en anglais.',
+              check: ({ command, lines }) => /^help$/i.test(command.trim()) && !printedError(lines),
+              warn: ({ command, lines }) =>
+                /^(help|man|get-help)\s+\S/i.test(command.trim()) && !printedError(lines)
+                  ? 'C\'est la fiche d\'une seule commande. Pour voir la liste, tapez le mot tout seul.'
+                  : undefined,
+            },
+            {
+              instruction: 'Dans cette liste, repérez la commande qui crée un répertoire, c\'est-à-dire un dossier. Affichez sa fiche d\'aide.',
+              hint: 'Remontez dans la liste et cherchez « Crée un ou plusieurs répertoires ». Puis le même mot qu\'à l\'étape 1, un espace, et le nom trouvé.',
+              check: ({ command, lines }) =>
+                !printedError(lines) && /^((help|man|get-help)\s+(mkdir|md)|get-help\s+new-item|(mkdir|md)\s+(--help|-\?))$/i.test(command.trim()),
+              warn: ({ command, lines }) =>
+                /^(mkdir|md)\b/i.test(command.trim())
+                  ? 'C\'est la bonne commande, mais vous venez de l\'essayer. Ici, demandez d\'abord son aide.'
+                  : /^(help|man|get-help)\s+\S/i.test(command.trim()) && !printedError(lines)
+                    ? 'Cette fiche parle d\'une autre commande. Relisez la liste : laquelle crée un répertoire ?'
+                    : undefined,
+            },
+          ],
           successMessage:
-            "Parfait ! Vous savez maintenant comment explorer un terminal inconnu. Cette commande sera votre meilleure alliée tout au long de la formation.",
+            "Bravo ! Vous avez trouvé une commande que personne ne vous avait donnée. C'est ainsi que travaillent les pros : ils cherchent, ils ne récitent pas.",
         },
       },
       {
@@ -564,6 +580,12 @@ export const curriculum: Module[] = [
             },
           },
           {
+            type: 'code',
+            content: '# Le manuel de la commande qui copie\nman cp',
+            label: 'Ouvrir un manuel',
+            contentByEnv: { windows: '# L\'aide de la commande qui copie\nGet-Help Copy-Item' },
+          },
+          {
             type: 'info',
             content:
               'Note de pro — le séparateur `--`. Tout ce qui suit `--` est traité comme un argument, et non plus comme une option. Pratique pour agir sur un fichier dont le nom commence par un tiret : `rm -- -rf` supprime le fichier nommé `-rf` au lieu d\'interpréter `-rf` comme des options.',
@@ -571,8 +593,7 @@ export const curriculum: Module[] = [
         ],
         exercise: {
           instruction: 'Ouvrez le manuel de la commande qui liste un répertoire, et repérez-y une option que vous ne connaissez pas.',
-          hint: '`man`, puis le nom de la commande dont vous voulez le manuel.',
-          hintByEnv: { windows: '`Get-Help`, puis le nom de la commande dont vous voulez l\'aide.' },
+          hint: 'La théorie montre la commande qui ouvre un manuel. Ajoutez un espace, puis le nom de la commande à étudier.',
           validate: validateCommandAnatomy,
           successMessage: 'Parfait ! Vous savez maintenant lire et explorer n\'importe quelle commande : nom, options (courtes ou longues), arguments.',
         },
@@ -992,7 +1013,7 @@ export const curriculum: Module[] = [
               instruction: 'Créez `archives/2026` en une seule commande. Attention : `archives` n\'existe pas encore.',
               instructionByEnv: { windows: 'Créez `archives\\2026` en une seule commande. Attention : `archives` n\'existe pas encore.' },
               hint: 'Une option de `mkdir` crée aussi les parents qui manquent.',
-              hintByEnv: { windows: 'Sous PowerShell, `mkdir` crée tout seul les parents qui manquent : donnez-lui le chemin complet.' },
+              hintByEnv: { windows: 'PowerShell crée tout seul les parents qui manquent : donnez le chemin complet à la commande qui crée un dossier.' },
               check: ({ state }) => homeDirExists(state, 'archives', '2026'),
             },
             {

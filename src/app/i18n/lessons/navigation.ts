@@ -46,16 +46,20 @@ export const NAVIGATION_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction: 'Type `help` to display the list of commands available in this simulator.',
-        instructionByEnv: {
-          windows: 'Type `help` to display the list of commands available in PowerShell.',
-        },
-        hint: 'Just type "help" and press Enter',
-        hintByEnv: {
-          windows: 'Just type "help" and press Enter',
-        },
+        instruction: 'You are in front of an unknown terminal. Find out, without knowing anything by heart, how to create a folder in it.',
+        hint: 'Each step says the result to reach. The theory shows the command with another example.',
+        steps: [
+          {
+            instruction: 'Display the list of all the commands this simulator knows.',
+            hint: 'A single word, the first one the theory shows. When you are stuck, that is what you ask for.',
+          },
+          {
+            instruction: 'In this list, spot the command that creates a directory, in other words a folder. Display its page of explanations.',
+            hint: 'Scroll up the list and look for the line about creating directories. Then the same word as in step 1, a space, and the name you found.',
+          },
+        ],
         successMessage:
-          'Perfect! You now know how to explore an unfamiliar terminal. This command will be your best ally throughout the course.',
+          'Well done! You found a command nobody had given you. That is how professionals work: they search, they do not recite.',
       },
     },
     pwd: {
@@ -247,14 +251,18 @@ export const NAVIGATION_EN: ModuleBody = {
           },
         },
         {
+          content: '# The manual of the command that copies\nman cp',
+          label: 'Open a manual',
+          contentByEnv: { windows: '# The help of the command that copies\nGet-Help Copy-Item' },
+        },
+        {
           content:
             'Pro tip — the `--` separator. Everything after `--` is treated as an argument, no longer as an option. Handy for acting on a file whose name starts with a dash: `rm -- -rf` deletes the file named `-rf` instead of reading `-rf` as options.',
         },
       ],
       exercise: {
         instruction: 'Open the manual of the command that lists a directory, and spot an option you do not know.',
-        hint: '`man`, then the name of the command whose manual you want.',
-        hintByEnv: { windows: '`Get-Help`, then the name of the command you want help with.' },
+        hint: 'The theory shows the command that opens a manual. Add a space, then the name of the command to study.',
         successMessage:
           'Perfect! You now know how to read and explore any command: name, options (short or long), arguments.',
       },
