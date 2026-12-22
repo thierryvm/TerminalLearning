@@ -75,6 +75,16 @@ export class Phone {
     await this.browser.waitUntil(check, { timeout, interval: 300, timeoutMsg: `Timed out: ${what}` });
   }
 
+  /** Close the bubbles a brand new iPhone shows (Safari's tour, the keyboard's tips). */
+  async dismissTips(): Promise<void> {
+    await this.onScreen(async () => {
+      for (const label of ['Close', 'Continue']) {
+        const tip = this.browser.$(`-ios predicate string:type == 'XCUIElementTypeButton' AND label == '${label}' AND visible == 1`);
+        if (await tip.isExisting()) await tip.click();
+      }
+    });
+  }
+
   /** The element iOS exposes under this name, as VoiceOver would read it. */
   private named(name: string, types: string[]) {
     const quoted = name.replaceAll('\\', '\\\\').replaceAll("'", "\\'");
@@ -90,8 +100,8 @@ export class Phone {
     });
   }
 
-  /** Tap the centre of a button, at its place on the screen. */
-  async tap(name: string, types = ['Button']): Promise<void> {
+  /** A pressed/unpressed button (aria-pressed) is a Switch for iOS. Tap the centre of a button, at its place on the screen. */
+  async tap(name: string, types = ['Button', 'Switch']): Promise<void> {
     const r = await this.rectOf(name, types);
     await this.onScreen(() =>
       this.browser.execute('mobile: tap', { x: Math.round(r.x + r.width / 2), y: Math.round(r.y + r.height / 2) }));

@@ -95,6 +95,7 @@ jobs:
 
       # Before the simulator boots: a booting iPhone takes most of the machine.
       - name: Install Appium
+        timeout-minutes: 12
         working-directory: e2e/ios
         run: |
           npm ci --ignore-scripts
@@ -112,18 +113,6 @@ jobs:
           echo "SIMULATOR_UDID=$udid" >> "$GITHUB_ENV"
           xcrun simctl boot "$udid"
           xcrun simctl bootstatus "$udid"
-
-      - name: TEMPORARY probe
-        working-directory: e2e/ios
-        run: |
-          cat > probe.mjs <<'P'
-          const base = './node_modules/appium-xcuitest-driver/node_modules/appium-ios-simulator/build/lib/';
-          const { listSimulators } = await import(base + 'utils/list-simulators.js');
-          const { getSimulator } = await import(base + 'simulator.js');
-          console.log((await listSimulators({})).filter((d) => d.udid === process.env.SIMULATOR_UDID));
-          console.log(await (await getSimulator(process.env.SIMULATOR_UDID)).getPlatformVersion());
-          P
-          node probe.mjs
 
       - name: Start the site and Appium
         working-directory: e2e/ios

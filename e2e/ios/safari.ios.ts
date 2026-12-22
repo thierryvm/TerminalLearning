@@ -38,6 +38,7 @@ async function openTerminal(path = LESSON) {
   await phone.tap(SHOW_TERMINAL);
   await phone.tap(INPUT, ['TextField']);
   await phone.until('the keyboard opens', async () => (await phone.keyboard()) !== null);
+  await phone.dismissTips();
 }
 
 /** The special keys on the bar, in order: [accessible name, text inserted]. */
@@ -56,6 +57,7 @@ before(async () => {
   phone = new Phone(await openSafari());
   // Every module open: the tests go straight to the lesson they need.
   await phone.read(() => { localStorage.setItem('tl-free-access', '1'); localStorage.setItem('tl-environment', 'linux'); });
+  await phone.dismissTips();
 }, { timeout: 900_000 });
 
 after(async () => { await phone?.browser.deleteSession(); });
