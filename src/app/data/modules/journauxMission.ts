@@ -16,9 +16,19 @@ const note = (state: TerminalState): string => homeFileContent(state, NOTE) ?? '
 const names = (text: string, word: string): boolean => new RegExp(`(?<![\\w.])${word.replace(/\./g, '\\.')}(?![\\w]|\\.\\d)`, 'i').test(text);
 /** A copy of the log is not a finding: two of its lines are already too many. */
 const copied = (text: string): boolean => text.split('\n').filter((l) => /sshd\[\d+\]:|"GET \//.test(l)).length > 1;
-const hasAddress = (state: TerminalState): boolean => names(note(state), CASE.address) && !copied(note(state));
-const hasAccount = (state: TerminalState): boolean => hasAddress(state) && names(note(state), CASE.account);
-const hasTime = (state: TerminalState): boolean => hasAccount(state) && /(?<!\d)0?3\s?[:hH]\s?47(?!\d)/.test(note(state));
+/**
+ * A line that is only a list of candidates concludes nothing. A sentence that
+ * rules some of them out (« pas root ni admin ») is a conclusion.
+ */
+const bareList = (text: string, candidate: RegExp): boolean =>
+  text.split('\n').some((line) => new Set(line.match(candidate)).size > 1 && !line.replace(candidate, '').replace(/[\s,;]/g, ''));
+const otherAddress = (text: string): boolean => bareList(text, /\d{1,3}(?:\.\d{1,3}){3}/g);
+const otherAccount = (text: string): boolean => bareList(text, /\b(?:claire|root|admin|user|test)\b/gi);
+const otherTime = (text: string): boolean => bareList(text, /\d{1,2}\s?[:hH]\s?\d{2}(?::\d{2})?/g);
+const CHOOSE = 'Un rapport tranche : gardez seulement ce qui concerne l\'intrus. Réécrivez la note avec `>`.';
+const hasAddress = (state: TerminalState): boolean => names(note(state), CASE.address) && !otherAddress(note(state)) && !copied(note(state));
+const hasAccount = (state: TerminalState): boolean => hasAddress(state) && names(note(state), CASE.account) && !otherAccount(note(state));
+const hasTime = (state: TerminalState): boolean => hasAccount(state) && /(?<!\d)0?3\s?[:hH]\s?47(?!\d)/.test(note(state)) && !otherTime(note(state));
 const sealed = (state: TerminalState): boolean => {
   const text = (homeFileContent(state, SEALS) ?? '').toLowerCase();
   return [CASE_SSH, CASE_WEB].every((log) => text.includes(fingerprint(log)));
@@ -34,6 +44,8 @@ function trouble(ctx: ExerciseCheckContext, known: Array<(state: TerminalState) 
     return 'Ce fichier est dans le dossier `journaux`. Revenez dans votre dossier personnel, puis écrivez-le là.';
   }
   if (copied(note(state))) return 'C\'est une copie du journal. Un rapport donne des faits : recommencez la note avec l\'adresse seulement.';
+  const written = note(state);
+  if (names(written, CASE.address) && (otherAddress(written) || otherAccount(written) || otherTime(written))) return CHOOSE;
   return known.every((fact) => fact(state)) ? undefined : 'Un constat déjà écrit n\'est plus dans `incident.md` : `>` remplace toute la note. Réécrivez ce qui manque, puis ajoutez la suite avec `>>`.';
 }
 

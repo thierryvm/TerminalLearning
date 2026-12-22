@@ -113,6 +113,9 @@ const OTHER_FILE = 'Vérifiez les fichiers comparés : cette étape porte sur `c
 const namesCompared = (ctx: ExerciseCheckContext): string | undefined =>
   ctx.env === 'windows' && COMPARES.test(ctx.command) && screenLines(ctx).some((l) => /\.txt\s+(?:=>|<=)$/.test(l)) ? NAMES_COMPARED : undefined;
 
+/** `diff new old`, or `Compare-Object` the other way round: the old value shows as the new one. */
+const backwards = (text: string): boolean => /^> port=8080$|^port=8080\s+=>$/m.test(text);
+
 export const comparer: Lesson = {
   id: 'diff',
   title: 'diff — Comparer deux fichiers',
@@ -170,9 +173,10 @@ export const comparer: Lesson = {
         hintByEnv: { windows: 'Chaque fichier se lit entre parenthèses : l\'ancien d\'abord, le nouveau ensuite.' },
         check: (ctx) => {
           const text = screenLines(ctx).join('\n');
-          return /\b(?:diff|compare|compare-object|grep|select-string|sls)\b/i.test(ctx.command) && text.includes('port=8080') && text.includes('port=8008') && !text.includes('langue=');
+          return /\b(?:diff|compare|compare-object|grep|select-string|sls)\b/i.test(ctx.command) && text.includes('port=8080') && text.includes('port=8008') && !text.includes('langue=') && !backwards(text);
         },
-        warn: (ctx) => fileLost(ctx, 'config-avant.txt', 'config-apres.txt') ?? namesCompared(ctx),
+        warn: (ctx) => fileLost(ctx, 'config-avant.txt', 'config-apres.txt') ?? namesCompared(ctx)
+          ?? (backwards(screenLines(ctx).join('\n')) ? 'La comparaison est à l\'envers : l\'ancien fichier d\'abord, le nouveau ensuite.' : undefined),
       },
       {
         instruction: 'Un collègue garde une copie de secours, `config-copie.txt`. Est-elle vraiment identique à `config-avant.txt` ? Vérifiez avant de la remettre en place.',

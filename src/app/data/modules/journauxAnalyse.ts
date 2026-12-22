@@ -26,6 +26,8 @@ const cut = (ctx: ExerciseCheckContext, address: string, count: number, size: nu
   const { length } = ranking(ctx);
   return length > 0 && length < size && ranks(ctx, address, count, length);
 };
+/** A count in front of something that is no address: the pattern also took times or ports. */
+const mixed = (ctx: ExerciseCheckContext): boolean => shownLines(ctx).some((l) => /^\s*\d+\s+\d+$/.test(l));
 const CUT = 'Le classement est bon, mais il manque des adresses : affichez-les toutes.';
 
 export const forceBrute: Lesson = {
@@ -96,11 +98,12 @@ export const forceBrute: Lesson = {
         instruction: 'Vingt-deux échecs. Viennent-ils tous du même endroit ? Classez les adresses par nombre d\'échecs, la plus insistante en premier.',
         hint: 'Quatre temps : gardez les échecs, extrayez l\'adresse, regroupez en comptant, classez par nombre.',
         hintByEnv: { windows: 'Gardez les échecs, prenez le quatrième mot en partant de la fin, regroupez, puis classez par nombre.' },
-        check: (ctx) => ranks(ctx, INTRUDER, 14, 4),
+        check: (ctx) => ranks(ctx, INTRUDER, 14, 4) && !mixed(ctx),
         warn: (ctx) => {
           if (lost(ctx, 'ssh.log', SSH_LOG)) return lost(ctx, 'ssh.log', SSH_LOG);
           if (notSorted(ctx, INTRUDER, 15)) return 'Vous comptez aussi la connexion réussie. Gardez d\'abord les échecs seulement.';
           if (cut(ctx, INTRUDER, 14, 4)) return CUT;
+          if (mixed(ctx)) return 'Votre classement mélange des adresses avec des heures et des numéros : votre motif doit exiger les points d\'une adresse.';
           if (notSorted(ctx, INTRUDER, 14)) return 'Les comptes sont justes. Il manque le classement : le plus grand nombre doit être en haut.';
           return ranking(ctx).length > 4 && /uniq/.test(ctx.command) ? '`uniq` ne réunit que des lignes voisines : triez avant de compter, et ne gardez que l\'adresse.' : undefined;
         },

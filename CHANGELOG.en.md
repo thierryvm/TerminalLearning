@@ -5,6 +5,18 @@
 
 ---
 
+## 🧭 22 December 2026 — Exercises and a terminal that give less away
+
+*Logs · comparison · network · permissions*
+
+**The challenge:** a ranking full of times and numbers, an investigation that listed every answer or a backwards comparison all passed. `ping -c 4` sent 3 packets, and `chmod 000` did not stop you reading your own file.
+
+**The decision:** these answers no longer pass, and the learner is told why. `ping` follows the number asked, `help` covers the network commands and `git`, permissions apply to the owner too, and `sort f > f` empties `f`, as in a real shell.
+
+**The impact:** what the learner picks up here also holds on a real machine.
+
+---
+
 ## ✏️ 22 December 2026 — A beginner's first moves
 
 *Terminal · PowerShell and bash*
