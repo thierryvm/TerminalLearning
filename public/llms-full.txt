@@ -19,7 +19,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ## Curriculum Structure
 
-14 modules, 101 lessons total. Modules unlock progressively as the learner completes prerequisites.
+14 modules, 103 lessons total. Modules unlock progressively as the learner completes prerequisites.
 
 ---
 
@@ -117,7 +117,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ---
 
-### Module 7 — Variables & Scripts (7 lessons)
+### Module 7 — Variables & Scripts (9 lessons)
 
 **Goal**: Use environment variables, configure the shell, and write basic automation scripts.
 
@@ -126,6 +126,8 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 | Variables d'environnement | `export`, `echo $VAR`, `env` | /app/learn/variables/env-vars |
 | $PATH — Le chemin des commandes | `$PATH`, `which`, `type` | /app/learn/variables/path-variable |
 | Fichiers de configuration shell | `.bashrc`, `.zshrc`, `source` | /app/learn/variables/shell-config |
+| Alias — Vos propres raccourcis | `alias`, `source`, `Set-Alias` | /app/learn/variables/raccourcis |
+| L'invite — Un terminal à votre goût | `PS1`, `PROMPT`, `function prompt` | /app/learn/variables/invite |
 | L'historique du shell — Ce que vos commandes racontent | `history`, `.bash_history`, `chmod 600` | /app/learn/variables/shell-history |
 | Fichiers .env — Secrets et configuration | `.env`, `dotenv`, security best practices | /app/learn/variables/dotenv |
 | Scripts bash — Automatisez vos tâches | `#!/bin/bash`, variables, conditionals, loops | /app/learn/variables/scripts |

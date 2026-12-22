@@ -416,7 +416,7 @@ export const COMMAND_EXAMPLES: Record<string, CommandExample[]> = {
     { command: 'source ~/.bashrc', explanation: 'Relit ta configuration dans le terminal actuel : un alias ou une variable que tu viens d\'ajouter s\'applique tout de suite, sans rouvrir le terminal.', environments: LINUX },
     { command: '. ~/.bashrc', explanation: 'Le point suivi d\'une espace est un raccourci de source.', environments: LINUX },
     { command: 'source ~/.zshrc', explanation: 'Même chose pour zsh, le shell par défaut de macOS.', environments: MACOS },
-    { command: '. $PROFILE', explanation: 'Recharge ton profil PowerShell, l\'équivalent de ~/.bashrc.', environments: WIN },
+    { command: 'Test-Path $PROFILE', explanation: 'Dit si ton profil PowerShell existe (True ou False). S\'il existe, . $PROFILE le relit, comme source ~/.bashrc.', environments: WIN },
   ],
   run_script: [
     { command: 'cd projets', explanation: 'Le script de l\'exemple se trouve dans le dossier projets.' },

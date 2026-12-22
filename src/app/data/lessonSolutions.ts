@@ -126,6 +126,26 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
   'variables/env-vars': { all: ['export GREETING=Hello'], windows: ['$env:GREETING = "Hello"'] },
   'variables/path-variable': { all: ['echo $PATH'], windows: ['echo $env:PATH'] },
   'variables/shell-config': { linux: ['cat ~/.bashrc'], macos: ['cat ~/.zshrc'], windows: ['cat $PROFILE'] },
+  'variables/raccourcis': {
+    linux: ['cp ~/.bashrc ~/.bashrc.bak', `echo "alias pro='cd ~/projets'" >> ~/.bashrc`, 'source ~/.bashrc', 'pro'],
+    macos: ['cp ~/.zshrc ~/.zshrc.bak', `echo "alias pro='cd ~/projets'" >> ~/.zshrc`, 'source ~/.zshrc', 'pro'],
+    windows: ['Copy-Item $PROFILE profil.bak', "Add-Content $PROFILE 'function pro { Set-Location ~/projets }'", '. $PROFILE', 'pro'],
+  },
+  'variables/invite': {
+    linux: [
+      String.raw`PS1='\W > '`,
+      String.raw`PS1='\[\e[32m\]\W\[\e[0m\] > '`,
+      String.raw`echo "PS1='\[\e[32m\]\W\[\e[0m\] > '" >> ~/.bashrc`,
+      'source ~/.bashrc',
+    ],
+    macos: ["PROMPT='%1~ > '", "PROMPT='%F{green}%1~%f > '", `echo "PROMPT='%F{green}%1~%f > '" >> ~/.zshrc`, 'source ~/.zshrc'],
+    windows: [
+      'function prompt { "$(Split-Path -Leaf $PWD) > " }',
+      'function prompt { "$($PSStyle.Foreground.Green)$(Split-Path -Leaf $PWD)$($PSStyle.Reset) > " }',
+      `Add-Content $PROFILE 'function prompt { "$($PSStyle.Foreground.Green)$(Split-Path -Leaf $PWD)$($PSStyle.Reset) > " }'`,
+      '. $PROFILE',
+    ],
+  },
   'securite-offensive/methode-pentest': {
     linux: ['echo "Scope: boulangerie.example" > test.log', 'whoami >> test.log', 'date >> test.log', 'cat test.log'],
     macos: ['echo "Scope: boulangerie.example" > test.log', 'whoami >> test.log', 'date >> test.log', 'cat test.log'],

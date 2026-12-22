@@ -980,6 +980,99 @@ const EXERCISE: Entry[] = [
     'Ce fichier porte un nom de zip, mais `tar` l\'a créé dans son propre format : votre client ne pourra pas l\'ouvrir. Utilisez l\'outil des zip.',
     'This file has a zip name, but `tar` created it in its own format: your client will not be able to open it. Use the tool for zip files.',
   ],
+  // Lessons « raccourcis » and « invite »
+  [
+    'Vos anciennes lignes ont disparu : le fichier a été remplacé au lieu d\'être complété. Remettez votre copie à sa place, puis recommencez avec la commande qui ajoute à la fin.',
+    'Your old lines are gone: the file was replaced instead of being added to. Put your copy back in its place, then start again with the command that adds at the end.',
+  ],
+  [
+    'Vos anciennes lignes ont disparu, et il n\'y a pas de copie. Cliquez sur « Réinitialiser » pour les retrouver.',
+    'Your old lines are gone, and there is no copy. Click "Reset" to get them back.',
+  ],
+  [
+    'La copie doit s\'appeler exactement `{0}`, dans votre dossier personnel.',
+    'The copy must be called exactly `{0}`, in your home folder.',
+  ],
+  [
+    'Ce raccourci marche, mais seulement jusqu\'à la fermeture du terminal. Il faut l\'écrire dans votre fichier de configuration.',
+    'This shortcut works, but only until you close the terminal. You need to write it in your configuration file.',
+  ],
+  [
+    'Des guillemets se sont perdus en route : il en faut autour de la commande, dans le fichier. Entourez toute la ligne de guillemets doubles, et la commande de guillemets simples.',
+    'Some quotes got lost on the way: the command needs them around it, in the file. Put double quotes around the whole line, and single quotes around the command.',
+  ],
+  [
+    'Ce raccourci ne marche que depuis votre dossier personnel. Pour qu\'il marche partout, le chemin doit commencer par `~/`.',
+    'This shortcut only works from your home folder. For it to work everywhere, the path must start with `~/`.',
+  ],
+  [
+    'Un alias PowerShell remplace un seul mot. Pour garder une commande et son dossier, il faut une fonction.',
+    'A PowerShell alias replaces a single word. To keep a command and its folder, you need a function.',
+  ],
+  [
+    'La ligne `pro` n\'est pas encore juste dans le fichier : relisez-la, puis ajoutez-la de nouveau. La dernière ligne écrite gagne.',
+    'The `pro` line is not right yet in the file: read it again, then add it once more. The last line written wins.',
+  ],
+  [
+    'Le terminal ne connaît pas encore `pro` : relisez d\'abord votre fichier de configuration.',
+    'The terminal does not know `pro` yet: read your configuration file again first.',
+  ],
+  [
+    'Vous y êtes, mais sans votre raccourci. Tapez simplement son nom.',
+    'You are there, but without your shortcut. Just type its name.',
+  ],
+  [
+    'L\'invite a changé, mais elle ne montre pas encore seulement le nom du dossier, suivi de ` > `. Comparez votre ligne avec la liste des codes.',
+    'The prompt changed, but it does not show only the name of the folder followed by ` > ` yet. Compare your line with the list of codes.',
+  ],
+  [
+    'L\'invite montre le chemin entier. Cherchez dans la liste celui qui ne garde que le dernier dossier.',
+    'The prompt shows the whole path. Look in the list for the one that keeps only the last folder.',
+  ],
+  [
+    'Le nom du dossier n\'a pas encore sa couleur. Placez le code de la couleur juste avant lui.',
+    'The name of the folder does not have its colour yet. Put the code of the colour just before it.',
+  ],
+  [
+    'La couleur déborde sur ce que vous tapez : il manque le code qui remet la couleur normale, juste après le nom du dossier.',
+    'The colour spills over what you type: the code that brings the normal colour back is missing, just after the name of the folder.',
+  ],
+  [
+    'Le nom du dossier se trouve entre `\\[` et `\\]` : bash croit qu\'il ne prend pas de place. Fermez `\\]` juste après chaque code de couleur.',
+    'The name of the folder stands between `\\[` and `\\]`: bash believes that it takes no room. Close `\\]` right after each colour code.',
+  ],
+  [
+    'Il manque le début de la ligne : le mot qui dit au terminal « ceci est un raccourci ». Relisez l\'exemple avec `gs`.',
+    'The start of the line is missing: the word that tells the terminal "this is a shortcut". Read the example with `gs` again.',
+  ],
+  [
+    "Ce terminal d'entraînement s'arrête là : la ligne lance trop de commandes.",
+    'This practice terminal stops here: the line runs too many commands.',
+  ],
+  [
+    'La couleur est bonne, mais bash compte ces codes comme du texte visible : une longue commande s\'afficherait mal. Entourez chaque code de couleur de `\\[` et `\\]`.',
+    'The colour is right, but bash counts these codes as visible text: a long command would be shown badly. Put each colour code between `\\[` and `\\]`.',
+  ],
+  [
+    'La ligne est dans le fichier, mais ses guillemets se sont perdus. Entourez toute la ligne de guillemets doubles, et l\'invite de guillemets simples, puis ajoutez-la de nouveau.',
+    'The line is in the file, but its quotes got lost. Put double quotes around the whole line, and single quotes around the prompt, then add it again.',
+  ],
+  [
+    'PowerShell a calculé l\'invite avant de l\'écrire : le fichier contient un texte figé. Entourez toute la ligne de guillemets simples, puis ajoutez-la de nouveau.',
+    'PowerShell worked out the prompt before writing it: the file holds a frozen text. Put single quotes around the whole line, then add it again.',
+  ],
+  [
+    'L\'invite écrite dans le fichier n\'est pas celle de l\'étape précédente. Rappelez-la avec la flèche ↑, puis ajoutez-la de nouveau : la dernière ligne écrite gagne.',
+    'The prompt written in the file is not the one of the previous step. Bring it back with the ↑ arrow, then add it again: the last line written wins.',
+  ],
+  [
+    'La ligne de votre invite n\'est plus dans le fichier. Ajoutez-la de nouveau, puis relisez le fichier.',
+    'The line of your prompt is no longer in the file. Add it again, then read the file again.',
+  ],
+  [
+    'Vos anciennes lignes ont disparu : le fichier a été remplacé au lieu d\'être complété. Cliquez sur « Réinitialiser » pour les retrouver.',
+    'Your old lines are gone: the file was replaced instead of being added to. Click "Reset" to get them back.',
+  ],
   [
     'L\'archive `affiches.zip` existe, mais il y manque des images du dossier `affiches`. Refaites-la avec le dossier entier.',
     'The archive `affiches.zip` exists, but images of the `affiches` folder are missing from it. Make it again with the whole folder.',

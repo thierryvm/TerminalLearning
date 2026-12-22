@@ -118,6 +118,10 @@ export const COMPETENCIES_EN: Record<string, CompetencyText> = {
     statement: 'Set work in progress aside to handle an emergency, then pick it up again.',
     practice: 'An urgent fix always lands in the middle of something else.',
   },
+  'regler-son-terminal': {
+    statement: 'Create your own shortcuts and prompt, and keep them in the right configuration file.',
+    practice: 'A terminal set up once saves time every day, and the prompt always says where you are.',
+  },
   'proteger-ses-secrets': {
     statement: 'Keep secrets and generated files out of the repository with .gitignore and a .env file.',
     practice: 'An API key pushed to a public repository is exploited within minutes.',

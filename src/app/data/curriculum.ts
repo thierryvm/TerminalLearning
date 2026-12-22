@@ -25,6 +25,7 @@ import {
 } from './gitChecks';
 import { processRunning } from './commands/processes';
 import { tar, zip } from './modules/archives';
+import { invite, raccourcis } from './modules/personnaliser';
 import { espaceDisque } from './modules/espaceDisque';
 import { journaux } from './modules/journaux';
 import { securiteReseau } from './modules/securiteReseau';
@@ -2668,6 +2669,8 @@ export const curriculum: Module[] = [
           successMessage: 'Bien joué ! Voici votre configuration shell actuelle.',
         },
       },
+      raccourcis,
+      invite,
       {
         id: 'shell-history',
         title: 'L\'historique du shell — Ce que vos commandes racontent',
