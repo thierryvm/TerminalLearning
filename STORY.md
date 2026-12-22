@@ -814,6 +814,12 @@ Thierry a demandé un passage complet avec une consigne simple : faire comme que
 
 Le plus gênant n'était pas un plantage. C'étaient les « bravo » donnés à une commande dangereuse, comme `chmod -R 777 .`. Un site qui enseigne et qui applaudit une mauvaise habitude fait pire que de se taire. La correction a commencé par là, avant les commandes manquantes.
 
+### Le règlement qu'on ne lisait plus (22 décembre 2026)
+
+À chaque incident, on ajoutait une règle au fichier que l'IA relit au début de chaque session. Personne n'en enlevait. Thierry a demandé un audit : le fichier affirmait des choses fausses, et la même consigne y revenait trois fois.
+
+On a appliqué à l'IA ce qu'on demande à nos leçons : dire peu, au bon moment. Une règle sur les exercices n'apparaît plus que devant un exercice.
+
 ---
 
 ## Épilogue ouvert
