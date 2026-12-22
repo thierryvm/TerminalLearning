@@ -35,7 +35,8 @@ export function MyAssignmentsSection() {
 }
 
 function AssignmentList({ failed, assignments }: { failed: boolean; assignments: MyAssignment[] }) {
-  const { isLessonCompleted } = useProgress();
+  // Homework done stays done after « Recommencer à zéro », as on the teacher's page.
+  const { isLessonEarned } = useProgress();
   const locale = useLocale();
   const t = ASSIGNMENTS_COPY[locale];
   const today = useMemo(() => new Date(), []);
@@ -43,7 +44,7 @@ function AssignmentList({ failed, assignments }: { failed: boolean; assignments:
   const items = assignments.flatMap((a) => {
     const path = findCareerPath(a.pathSlug);
     return path
-      ? [{ a, path: localizeCareerPath(path, locale), progress: myAssignmentProgress(path, isLessonCompleted) }]
+      ? [{ a, path: localizeCareerPath(path, locale), progress: myAssignmentProgress(path, isLessonEarned) }]
       : [];
   });
 

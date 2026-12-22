@@ -17,7 +17,7 @@ import type { Module } from '../data/curriculum';
 export function modulesBefore(
   moduleId: string,
   modules: readonly Pick<Module, 'id' | 'title' | 'prerequisites'>[],
-  isCompleted: (id: string) => boolean,
+  isEarned: (id: string) => boolean,
 ): string[] {
   const byId = new Map(modules.map((m) => [m.id, m]));
   const seen = new Set<string>();
@@ -29,7 +29,7 @@ export function modulesBefore(
     }
   };
   visit(moduleId);
-  return modules.filter((m) => seen.has(m.id) && !isCompleted(m.id)).map((m) => m.title);
+  return modules.filter((m) => seen.has(m.id) && !isEarned(m.id)).map((m) => m.title);
 }
 
 export interface LockedModuleCopy {
