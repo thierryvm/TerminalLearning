@@ -1,318 +1,108 @@
-# CLAUDE.md — Terminal Learning
+<!-- Entretien (ce commentaire n'est pas envoyé à Claude) : viser 150 lignes, jamais plus de 200.
+     N'écrire ici que ce qui sert à CHAQUE session et que le code ne dit pas.
+     Règle liée à des fichiers précis : .claude/rules/ (chargée quand Claude lit ces fichiers).
+     Procédure en plusieurs étapes : docs/processes/. Historique : CHANGELOG.md, docs/plan.md, SECURITY.md.
+     Gardé par src/test/claudeMd.test.ts. -->
 
-> Instructions spécifiques à ce projet. Priorité absolue sur le CLAUDE.md global.
+# Terminal Learning
 
-## Contexte projet
+Application gratuite et open source pour apprendre le terminal, de zéro au niveau intermédiaire. Ce fichier a priorité sur le CLAUDE.md global.
 
-App pédagogique pour apprendre le terminal. Bénévole, open source, 100% gratuit.
+- Site : https://terminallearning.dev, déployé par Vercel à chaque merge sur `main`.
+- Stack : Vite 8, React 19, React Router v8, Tailwind CSS v4, shadcn/ui, TypeScript strict, Supabase (projet `jdnukbpkjyyyjpuwgxhv`), Vitest, Playwright.
+- État du projet : lignes 1 à 5 de `docs/plan.md` et `docs/ROADMAP.md`. Livraisons : `CHANGELOG.md`.
+- Chantier en cours : phase 5d, [`docs/strategy/2026-10-01-bases-vers-intermediaire.md`](docs/strategy/2026-10-01-bases-vers-intermediaire.md). Les outils de métier ne sont pas simulés : on oriente vers des labos externes.
 
-- **Live** : https://terminallearning.dev
-- **Repo** : https://github.com/thierryvm/TerminalLearning
-- **Vercel** : https://vercel.com/thierry-vanmeeterens-projects/terminal-learning
+## Commandes
 
-## Règles Git
+```bash
+npm ci --legacy-peer-deps            # même commande que la CI et Vercel
+npm run type-check && npm run lint && npm run test && npm run build   # les contrôles de la CI
+npx vitest run src/test/<fichier>    # un seul fichier de tests
+npm run test:e2e:chromium -- --trace off
+```
 
-- **Jamais de commit direct sur `main`** — toujours `feature/xxx` ou `fix/xxx`
-- **Toujours créer une PR** avant de merger dans `main`
-- **CI doit passer** (type-check + lint + test + build) avant tout merge
-- Format commit : `feat|fix|refactor|test|docs|chore|security(scope): description`
-- **JAMAIS hardcoder de passwords, API keys, tokens en clair** — même dans les migrations SQL, même "temporairement", même en commentaires. Utiliser toujours `${{ secrets.VAR }}` ou variables d'environnement gitignorées. Les git histories publiques ne permettent pas la revocation de credentials exposés — ils demeurent exploitables à jamais.
+`npm run build` régénère `public/sitemap.xml` : `git checkout -- public/sitemap.xml` avant de committer.
 
-## Intégrité (anti-hallucination, anti-triche)
+## Honnêteté
 
-- **JAMAIS d'hallucination, JAMAIS de triche pour atteindre le résultat.** Aucune exception (quota, fatigue, pression de clôture).
-- **Ne rien inventer** : fichier, chemin, API, fonction, n° de PR/issue, métrique, résultat de test, statut CI. Si non vérifié → le dire explicitement (« je SUPPOSE » vs « j'AI VÉRIFIÉ ») ou aller chercher la preuve (Read/Grep/Bash/curl/MCP, Context7 pour les libs).
-- **Ne jamais affirmer « fait / corrigé / vert / mergé / testé » sans la preuve réelle** (sortie de commande, code HTTP, run CI, diff). `push done ≠ task done`.
-- **Ne jamais maquiller un échec** : test rouge présenté vert, étape sautée présentée faite, `.only`/`.skip`/mock masquant la couverture, valeur hardcodée pour faire passer un test. Un **résultat honnête incomplet > un faux résultat complet**.
-- Vaut pour moi (main agent) ET pour tout sous-agent. Détail : mémoire CC `feedback_no_hallucination_no_cheating.md`.
+- Ne rien inventer : fichier, API, numéro de PR, métrique, résultat de test, statut de CI. Dire « je suppose » ou « j'ai vérifié », et aller chercher la preuve.
+- N'annoncer « fait », « vert » ou « mergé » qu'avec la preuve sous les yeux (sortie de commande, code HTTP, run de CI).
+- Ne jamais maquiller un échec : pas de `.only`, de `.skip`, de mock ni de valeur en dur pour faire passer un test. Un résultat incomplet et honnête vaut mieux qu'un faux résultat complet.
+- Ces règles valent aussi pour les sous-agents.
 
-## Stack
+## Secrets
 
-- Vite 8 + React 19 + React Router v8 + TypeScript strict
-- Tailwind CSS v4 + shadcn/ui (Radix UI) + CSS animations (motion/react retiré PR #108)
-- Supabase (Auth + PostgreSQL + RLS + OAuth GitHub + Google)
-- Vitest (tests unitaires) + Playwright (E2E — 3 suites : accessibility, mobile, seo)
-- Vercel (déploiement auto sur push main)
-- react-markdown + remark-gfm (rendu markdown — pages /changelog et /story)
-- react-helmet-async (metas SEO/OG dynamiques par route — `HelmetProvider` dans `App.tsx`)
+- Aucun mot de passe, clé ou jeton en clair, nulle part : code, migration SQL, script, commentaire, documentation. Le dépôt est public et l'historique git est permanent.
+- Utiliser `.env.local` (ignoré par git) ou `${{ secrets.NOM }}`. Ne jamais lire `.secrets/` ni afficher la valeur d'une variable secrète.
+- Avant tout merge, chercher `password`, `secret`, `token`, `key`, `sk-` dans `git diff origin/main...HEAD` : aucune valeur réelle.
+- Jamais `curl -I` sur une URL Vercel protégée : le `Set-Cookie` contient le jeton de contournement. Commande sûre et conduite en cas de fuite : `docs/processes/pr-validation.md`.
 
-## Alias & imports
+## Git et PR
 
-- `@/*` → `./src/*` (Vite + tsconfig)
-- `~/` → racine du projet (Vite + tsconfig) — utiliser pour `CHANGELOG.md?raw`, `STORY.md?raw`
+- Jamais de commit direct sur `main`. Branche `feature/`, `fix/`, `docs/` ou `chore/` ; `claude/…` quand une session cloud l'impose.
+- Commits en anglais : `feat|fix|refactor|test|docs|chore|security(scope): description`. Un sujet par commit.
+- Une PR à la fois par session, jusqu'au merge. Exceptions (relecture externe longue, hotfix de production) : `docs/processes/pr-validation.md`.
+- Changement hors sujet découvert en route : le signaler et le committer à part, jamais en silence.
+- Une branche `claude/*` ne crée pas de preview Vercel : en demander une seule, quand la PR est prête (`docs/processes/vercel-deployments.md`, quota de 100 déploiements par jour).
 
-## Fichiers critiques — toucher avec précaution
+### Avant de merger, dans cet ordre
 
-- `src/app/data/curriculum.ts` — toutes les leçons et modules. Toute modification casse potentiellement les tests et la progression des utilisateurs.
-- `src/app/context/ProgressContext.tsx` — état global de progression. Bug ici = perte de données utilisateur.
-- `src/app/data/terminalEngine.ts` — moteur de commandes. Chaque nouvelle commande doit avoir un test dans `src/test/terminalEngine.test.ts`.
+1. CI verte.
+2. Commentaires de Sourcery lus et corrigés. « Skipped » ou quota atteint : acceptable.
+3. Preview vérifiée par Claude, sur ordinateur et en 390px : console sans erreur, réseau sans 4xx ni 5xx, aucun débordement horizontal, captures regardées.
+4. Validation visuelle explicite de Thierry. Seule exception : une PR 100 % documentation (voie C).
 
-## Sécurité
+Détail des voies A, B et C : `docs/processes/pr-validation.md`. Après le merge : vérifier la production, passer l'issue Linear en Done, mettre à jour `docs/plan.md`.
 
-- Stale chunk errors filtrées dans `src/lib/sentry.ts` `beforeSend` — self-healed par le guard dans `main.tsx`
-- Zéro injection HTML dans le codebase
-- Zéro secret côté client
-- Zéro `any` TypeScript
-- CSP configuré dans `vercel.json` — mettre à jour si nouveaux domaines externes ajoutés
-- HSTS activé : `max-age=63072000; includeSubDomains; preload`
-- Avatars OAuth (GitHub/Google) : couverts par `img-src 'self' data: https:`
+## Agents à lancer selon ce qui change
 
-### Protection des credentials
+Avant d'ouvrir la PR, sauf mention contraire. Un CRITICAL bloque le merge ; les IMPORTANT de la relecture de code se corrigent aussi. Matrice complète des agents : `.claude/agents/README.md`.
 
-- **JAMAIS** de password/API key/token en clair dans code/migrations/scripts/commentaires
-- Utiliser `.env.local` (gitignorée) ou `${{ secrets.XXX }}` pour test credentials
-- **L'historique git est permanent** — un credential committé = exposé à vie. Aucune revocation possible.
-- **Avant tout merge** : `git diff main HEAD` scan pour `password`, `secret`, `token`, `key`, `sk-` → zéro hits requis
-- **Si exposure post-merge** : Revert immédiat + rota ALL clés exposées + document dans SECURITY.md + envisager `git filter-repo`
+| Ce qui change | Agent |
+|---|---|
+| `curriculum.ts`, `modules/` | `curriculum-validator` avant d'écrire, `test-runner` après |
+| Moteur, `commands/`, sortie de terminal d'une leçon | `test-runner`, `terminal-fidelity-auditor` |
+| Composant UI | `ui-auditor` ; `mobile-responsive-auditor` si la mise en page bouge |
+| `src/lib/ai/`, `components/ai/` | `prompt-guardrail-auditor` et `security-auditor` |
+| Auth, rôles, RLS, `supabase/migrations/`, `src/lib/supabase.ts`, limites de débit, CSP, secrets | `security-auditor` (HIGH bloque aussi) |
+| `api/` | `security-auditor` et `route-attack-auditor` (contre la preview) |
+| LTI | `lti-auditor` |
+| Firewall Vercel | `vercel-firewall-auditor`, après la modification |
+| Tout code dans `src/`, `api/`, `supabase/` | `feature-dev:code-reviewer`, en dernier, sur le diff stabilisé |
 
-**Incident 006 (21 avril 2026)**: `[mot de passe de test révoqué]` exposé puis retiré. Historique contaminé. 5 test users rotés via Supabase Admin API. Risque résiduel accepté mais documenté.
+`feature-dev:code-reviewer` vient d'un plugin : s'il est absent (session cloud), utiliser le skill `/code-review`. PR de documentation ou de configuration triviale : pas de relecture de code.
 
-## Phases
+## Fichiers à toucher avec précaution
 
-État courant et historique : bannière (lignes 1-5) de `docs/plan.md` et `docs/ROADMAP.md` ; détail des livraisons dans `CHANGELOG.md`. Les compteurs publics vivent dans `src/app/data/landingContent.ts` (gardés par `publicCounters.test.ts`).
+- `src/app/data/curriculum.ts` et `src/app/data/modules/` : une modification peut casser les tests et la progression des élèves.
+- `src/app/context/ProgressContext.tsx` : un bug ici fait perdre des données aux élèves.
+- `src/app/data/terminalEngine.ts` et `commands/` : chaque commande a son test, et l'attendu vient d'un vrai shell, jamais de la sortie du moteur.
+- `vitest.config.ts` : ne jamais retirer `e2e/**` de `exclude`.
+- `vercel.json` : porte la CSP ; un nouveau domaine externe s'y ajoute.
 
-- Supabase : projet `jdnukbpkjyyyjpuwgxhv`, eu-west-1
-- Phase 5d 🔜 Des bases au niveau intermédiaire — plan validé par @thierry le 1er octobre 2026 (`docs/strategy/2026-10-01-bases-vers-intermediaire.md`) : lots 0 à 9, une PR à la fois. Les outils de métier ne sont pas simulés : orientation vers des labos externes.
+## Code
 
-## Contenus narratifs — règle d'enrichissement
+- Alias `@/` vers `src/` et `~/` vers la racine (`~/STORY.md?raw`). Pas d'import en `../../../`.
+- Aucun nouveau `any`. Aucune injection de HTML brut.
+- Aucun secret côté client.
 
-- `CHANGELOG.md` et `STORY.md` à la racine : mettre à jour à chaque release majeure ou décision significative
-- Ne pas attendre une "grande release" — petits enrichissements réguliers préférables
-- **Les deux fichiers ont leur jumeau anglais** : `CHANGELOG.en.md` et `STORY.en.md` suivent le français **ligne pour ligne**. Toute entrée ajoutée ou modifiée dans `CHANGELOG.md` ou `STORY.md` l'est aux mêmes lignes du fichier anglais, dans la même PR (mêmes chiffres, mêmes `code`, mêmes liens, « Le défi / La décision / L'impact » = “The challenge / The decision / The impact”). Les tests `src/test/i18n/changelog.test.tsx` et `story.test.tsx` refusent un écart.
-- `/changelog` → décideurs/enseignants (métriques, releases) · `/story` → communauté (débats, décisions humain+IA)
+## Contenu juste, partout
 
-## Contenu juste, partout — règle permanente (@thierry, 22 décembre 2026)
+Règle permanente de Thierry, à appliquer sans qu'il la redemande.
 
-Vaut pour chaque changement, sans que @thierry ait à le redemander.
-
-- **Tout ce qui se lit ou se regarde dit vrai** : pages, animations, GIF, image de partage, README et docs GitHub, FAQ d'`index.html`, `llms*.txt`, feuille de route. Une fonction livrée quitte « En cours » ; une fonction éteinte n'est pas « faite ».
-- **À chaque PR**, chercher ce que le changement rend faux ailleurs (`grep` du chiffre, du nom, de la commande) et le corriger dans la même PR, en français et en anglais.
-- **Une animation ou un GIF ne montre que ce que le vrai terminal affiche.** Les GIF du README sont filmés dans l'application : `npm run generate-demo` (scènes dans `scripts/demo-scenes.json`).
-- **Gardés par des tests** : compteurs, versions et parcours (`docLessonCount`, `publicCounters`, `landingTotals`), GIF (`demoScenes`). Un chiffre ajouté dans un texte public reçoit son test, ou ne s'écrit pas.
+- Tout ce qui se lit ou se regarde dit vrai : pages, animations, GIF, image de partage, README, `docs/`, FAQ d'`index.html`, `llms*.txt`, feuille de route.
+- À chaque PR, chercher (`grep` du chiffre, du nom, de la commande) ce que le changement rend faux ailleurs et le corriger dans la même PR, en français et en anglais.
+- Un chiffre ajouté dans un texte public reçoit son test, ou ne s'écrit pas. Quand un test de compteur échoue, corriger le texte, pas le test.
 - Ce qu'aucun test ne voit (statuts, promesses, captures) se relit à l'œil avant la PR.
+- Mettre à jour `CHANGELOG.md` et `STORY.md`, avec leurs jumeaux anglais, à chaque livraison ou décision qui compte.
 
-## Sourcery — patterns récurrents à anticiper
+## Base de données
 
-- Imports relatifs profonds (`../../../`) → utiliser alias `~/` ou `@/`
-- Détection inline vs block code dans react-markdown → utiliser présence de `className`, pas `'node' in props`
-- `<pre>` remplacé par `<div>` → conserver la sémantique `<pre>` pour l'accessibilité
+- Une nouvelle migration s'applique sans attendre, par la Management API Supabase. Interdits : le connecteur `mcp__claude_ai_Supabase__*` (compte tiers) et `supabase db push` (il rejouerait tout). Procédure : `.claude/rules/backend-security.md`.
 
-## Tech debt
+## Sessions
 
-- `src/lib/supabase.ts` importe depuis `src/app/types/` — dépendance inversée
-  → à terme : déplacer vers `src/types/database.ts`
-- shadcn/ui : migration close (THI-85, THI-91) ; les composants vivent dans `src/app/components/ui/`. N'installer un nouveau composant shadcn que pour l'utiliser immédiatement.
-
-## Protocole de session
-
-### Agents disponibles (`.claude/agents/`)
-
-> 📖 **Index complet + matrice d'usage + fiches détaillées** : voir [`.claude/agents/README.md`](.claude/agents/README.md). Le présent CLAUDE.md liste seulement les bullets condensés.
-
-- **`linear-sync`** — vérifie PRs GitHub vs statuts Linear, détecte incohérences
-- **`curriculum-validator`** — valide structure de `curriculum.ts` avant toute modification
-- **`test-runner`** — lance vitest, retourne uniquement failures + commandes sans test
-- **`content-auditor`** — audit pédagogique A→Z : env coverage, cohérence curriculum↔moteur↔tests, liens externes, chaîne de prérequis, qualité validate(). Lancer avant chaque release majeure ou à la demande.
-- **`security-auditor`** — audit cybersécurité black hat : OWASP Top 10 (2021), OWASP API Sec (2023), CSP L3, rate limiting, RLS, auth flow, supply chain, RGPD, vecteurs 2026. Lancer avant chaque release majeure, après mise à jour de dépendances, ou à la demande. (THI-53)
-- **`ui-auditor`** — détecte composants custom qui devraient utiliser shadcn/ui, deps fantômes, composants installés mais jamais importés, couleurs/tailles en dur. **Obligatoire avant toute PR touchant des composants UI.** CRITICAL = bloque le merge. (THI-86)
-- **`vercel-firewall-auditor`** — lit la config Vercel Firewall active (WAF, managed rules, custom rules) et exécute une batterie de tests HTTP live contre `terminallearning.dev` pour confirmer que les rules bloquent bien les patterns d'attaque et laissent passer les users légitimes. Nécessite `$VERCEL_TOKEN` en session. Lancer avant chaque release majeure ou après toute modification firewall. Détails : `docs/vercel-firewall.md`.
-- **`prompt-guardrail-auditor`** — audit sécurité LLM (OWASP LLM Top 10) du Tuteur IA (BYOK OpenRouter — ADR-002 + ADR-005) : prompt injection, jailbreaks, prompt leaks, role enforcement, bypass sanitizer, XSS sur rendu réponse, fuite clé API. **Obligatoire avant toute PR touchant `src/lib/ai/*` ou `src/app/components/ai/*`.** CRITICAL = bloque le merge. Créé AVANT implémentation (THI-109, gate zéro ADR-005) pour éviter la surprise en fin de chantier.
-- **`route-attack-auditor`** — audit HTTP-level black-hat des endpoints `api/*` : status code fingerprinting, verb tampering, cache poisoning via 503, slowloris, side-channel timing, header smuggling, CORS edge cases, body guards, rate limit bypass, info disclosure. Tests live via `curl`. **Obligatoire avant toute PR touchant `api/*` ou après création d'un nouvel endpoint.** Complémentaire à `security-auditor` (qui couvre l'app layer) et `vercel-firewall-auditor` (qui couvre WAF). Créé suite au sprint sécurité 1-2 mai (lacune route-level identifiée).
-- **`session-orchestrator`** — orchestrateur de session, exécute les phases startup et shutdown dans son contexte isolé (économie tokens main agent). Lit les memos CC `session_startup_process.md` et `session_shutdown_process.md`, fait les checks d'état (git + GitHub + Linear + health check prod + banner scan plan.md/ROADMAP.md + freshness markers), met à jour les .md vitaux en shutdown, et produit un rapport structuré 8 sections avec recommandation des sous-agents à lancer ensuite par le main agent. **À invoquer en début de chaque session (mode `startup`) ET en fin (mode `shutdown`)**. Ne peut pas invoquer d'autres agents (limitation runtime CC) — il RECOMMANDE leurs prompts prêts-à-coller.
-- **`legal-compliance-auditor`** — audit conformité juridique européenne et belge (Opus, méthode 5 couches, auto-update via WebSearch live). Scope : RGPD UE 2016/679, AI Act EU 2024/1689, DSA 2022/2065, recommandations CNIL Éducation, droit belge DPA, eIDAS, droits mineurs (consentement parental). Audite `/privacy`, mentions légales, cookie banner, JSON-LD, ADRs sécurité, procédures RGPD Art. 15-22. Couche 1 inventory **avant** Couche 4 recommandations (anti-doublon Linear). Couche 5 self-critique signale explicitement ce qui demande un avocat humain professionnel — l'agent **ne remplace pas** un avis juridique pro. Lancer trimestriellement, avant releases majeures B2B écoles / publication AI Tutor / activation LTI / traitement mineurs, ou après changement règlementaire UE majeur. Coût ~$3-5 par run (Opus + 8-12 WebSearch). Créé suite décision @thierry 24/05/2026 — qualité premium + responsabilité juridique B2B écoles (THI-270).
-- **`terminal-fidelity-auditor`** — compare le simulateur à un **vrai** shell (GNU bash de Git Bash, PowerShell 7) dans un bac à sable temporaire qui reproduit le système de fichiers des leçons. Classe chaque commande (conforme / moteur faux / théorie fausse / non simulée). La sortie du vrai shell est la seule source des valeurs attendues dans les tests. À lancer après toute modification de `terminalEngine.ts`, `commands/*.ts` ou des blocs de code des leçons, et avant chaque release. Complète les cliquets `lessonFidelity` / `lessonTheory`, qui comparent la leçon au moteur, jamais le moteur à la réalité (demande @thierry, 24/09/2026).
-
-### Début de chaque session
-
-**Méthode primaire (en parallèle)** :
-
-1. Invoquer l'agent **`session-orchestrator`** mode `startup`. Il lit `session_startup_process.md`, exécute les Phases 0→4 (model check + contexte/mémoire + état projet + **health check prod** + **banner scan plan/ROADMAP** + challenge personnel), recommande `linear-sync` au main agent, et produit un rapport go/no-go.
-2. Invoquer le skill **`/obsidian-session-sync`** mode startup. Il lit le vault Athenaeum via MCP `claude-code-mcp` : daily note + sources of truth + handoffs @cowork pending. Critique en mode trio binôme (@cowork ↔ @cc-tl ↔ @thierry).
-
-**Méthode dégradée** (fallback si les outils ne sont pas invoqués) :
-
-1. Invoquer l'agent **`linear-sync`** → analyser son rapport, corriger les statuts Linear signalés
-2. `git status` + `git log --oneline -5` + `gh pr list --state open` → état de la branche courante + scope projet
-3. Health check prod (4× `curl https://terminallearning.dev/...`) + CI main (`gh run list --branch main --limit 3`)
-4. Lire **lignes 1-5 uniquement** de `docs/plan.md` + `docs/ROADMAP.md` (banner statut)
-5. Lire l'issue Linear active avant d'écrire la moindre ligne
-6. Si vault Athenaeum accessible : lire daily note + handoffs @cowork manuellement (fallback du skill Obsidian)
-
-### Fin de chaque session — récap obligatoire avant "stop"
-
-**Méthode primaire (en parallèle)** :
-
-1. Invoquer l'agent **`session-orchestrator`** mode `shutdown`. Il lit `session_shutdown_process.md`, exécute les 10 phases (état local + PRs ouvertes début ET final + audit agents par fichier modifié + mémoires CC + Linear sync exhaustif + .md vitaux + freshness markers + ADR libre + rapport 8 sections).
-2. Invoquer le skill **`/obsidian-session-sync`** mode shutdown. Il écrit dans le vault Athenaeum : décisions/learnings/blockers, crée des Zettels si pattern réutilisable, dépose un rapport pour @cowork (symbiose multi-agents).
-
-**Méthode dégradée** (fallback) :
-
-1. ✅ `git status` clean (rien d'uncommit ou stagé sans raison documentée)
-2. ✅ `gh pr list --state open` → **lister TOUTES les PRs ouvertes**, pas seulement celles de la session
-3. Pour chaque PR ouverte > 7 jours : la mentionner explicitement avec date + statut CI/Sourcery/Vercel + action attendue (validation utilisateur, merge, etc.)
-4. Distinguer dans le récap : "PRs livrées cette session" / "PRs externes en attente" / "Branches orphelines"
-5. Ne pas écrire « rien d'orphelin » sans `gh pr list` au préalable : le récap couvre le projet entier, pas la session (des PRs anciennes s'oublient sinon).
-
-### Avant toute modification de `curriculum.ts`
-
-- Invoquer l'agent **`curriculum-validator`** → analyser le rapport, corriger les CRITICAL avant de continuer
-
-### Après chaque modification de `curriculum.ts`, `terminalEngine.ts` ou `commands/*.ts`
-
-- Suivre la liste de contrôle `docs/processes/curriculum-delivery-checklist.md`. Elle couvre les captures dans un vrai shell, les trois environnements, la page Référence, les compteurs publics (`landingContent.ts`, `index.html`, `llms*.txt`), CHANGELOG/STORY, les bandeaux, la preview et la prod.
-
-- Invoquer l'agent **`test-runner`** → si VERDICT = ❌ Fix required, corriger avant de proposer un commit
-- Si une sortie de terminal (moteur ou exemple de leçon) change : invoquer **`terminal-fidelity-auditor`** sur les commandes touchées. Un attendu de test vient du vrai shell, jamais de la sortie du moteur. Idem quand un exercice en étapes (`steps`, `warn`, `restart`, `successMessage`) fait taper une commande ou décrit un comportement du shell.
-- Exercice en étapes : aucune impasse. Une étape d'observation passe dès que l'élève observe, une étape d'action passe aussi quand son effet est déjà là, et toute impasse restante a un `warn` qui dit quoi faire. `feature-dev:code-reviewer` doit chercher les séquences dans le désordre.
-- Les cliquets `KNOWN_THEORY_GAPS` / `BASH_SHOWN_ON_WINDOWS_MAX` (`src/test/lessonTheoryGaps.ts`) et `KNOWN_DESYNCS` (`lessonFidelity.test.ts`) ne peuvent que baisser. Après une correction, `npm run theory:gaps` régénère la liste. Le script refuse d'ajouter un écart ou de relever le compteur Windows : l'option `--allow-new` est réservée à un correctif déjà planifié.
-
-### Incohérences Linear à corriger dès détection
-
-- Issue Done + PR non mergée → **In Review**
-- Issue In Progress + PR ouverte → **In Review**
-- Issue In Review + PR mergée → **Done**
-
-### Avant toute PR de code (`src/`, `api/`, `supabase/`) — gate code-review
-
-- Invoquer l'agent **`feature-dev:code-reviewer`** sur le diff → corriger les findings CRITICAL/IMPORTANT avant merge.
-- **En plus** de Sourcery, pas à la place : `feature-dev:code-reviewer` attrape des erreurs de cohérence (compteurs figés, dérives entre fichiers) que Sourcery laisse passer.
-- Ne remplace PAS les gates spécialisés ci-dessous (ui-auditor / prompt-guardrail / security-auditor / route-attack) — c'est une passe correctness générale qui s'ajoute.
-- **Exemptions** : PR **docs-only** (`*.md`, `docs/`) ou **config-only** triviale (ex. `.gitignore`) → pas de `feature-dev:code-reviewer` (ce sont des Voie C, smoke test suffit). Le gate vise le code exécutable (`src/`, `api/`, `supabase/`).
-- **Ordre pour PR à périmètre mixte** : lancer d'abord les gates **spécialisés** pertinents (ui-auditor / prompt-guardrail / security-auditor / route-attack selon le scope), corriger leurs CRITICAL, **puis** `feature-dev:code-reviewer` en dernier sur le diff stabilisé (évite de reviewer du code qui va changer). Les findings des deux se cumulent avant merge.
-- Sweep full-codebase périodique des zones jamais couvertes par un review-agent : tracké **THI-306**.
-
-### Avant toute PR touchant des composants UI
-
-- Invoquer l'agent **`ui-auditor`** → analyser le rapport, corriger les CRITICAL avant de proposer la PR
-- Tout CRITICAL dans le rapport bloque le merge — pas d'exception
-
-### Avant toute PR touchant le Tuteur IA (`src/lib/ai/*` ou `src/app/components/ai/*`)
-
-- Invoquer l'agent **`prompt-guardrail-auditor`** → analyser le rapport, corriger les CRITICAL avant de proposer la PR
-- Tout CRITICAL dans le rapport bloque le merge — pas d'exception
-- Lancer aussi `security-auditor` pour les aspects transverses (CSP `connect-src`, fuite clé dans Sentry, etc.)
-
-### Avant toute PR touchant auth/RBAC/RLS/API/crypto
-
-- **Obligatoire** : invoquer l'agent **`security-auditor`** → analyser le rapport COMPLET, corriger les CRITICAL et HIGH avant merge
-- Scope: modifications à `api/`, `supabase/migrations/`, `src/lib/ai/`, `src/lib/supabase.ts`, JWT handling, rate limiting, CSP, secrets
-- Résumé pré-merge: type des changements sécurité (auth, RLS, encryption, API protection, etc.)
-- Le rapport security-auditor devient obligatoire pour l'approbation de PR — archiver le résultat dans le commentaire PR
-
-### Avant toute PR touchant un endpoint `api/*` (HTTP-level)
-
-- **Obligatoire** : invoquer l'agent **`route-attack-auditor`** → tests `curl` live contre la preview Vercel
-- Vérifie : status fingerprinting, verb tampering, cache poisoning, slowloris, CORS edge cases, info disclosure, rate limit bypass
-- Complémentaire à `security-auditor` (app-layer) et `vercel-firewall-auditor` (WAF)
-- Verdict release-ready obligatoire avant merge (✅ ship / ⚠️ ship avec mitigations / 🔴 bloque)
-
-### Vercel Firewall — modifications
-
-- Toute modification firewall passe par l'**API REST Vercel** (pas par `vercel.json`)
-- Documenter chaque changement dans `docs/vercel-firewall.md` (IDs, patterns, rationale, rollback)
-- Lancer l'agent **`vercel-firewall-auditor`** après chaque modification pour valider en conditions réelles
-- **Ne jamais commiter le `VERCEL_TOKEN`** — variable d'environnement en session uniquement, révoquer après usage
-
-### Règles merge
-
-- CI verte **ET** Sourcery vérifié avant de proposer un merge — **dans cet ordre, sans exception**
-
-  ```bash
-  gh pr view N --comments 2>&1 | grep -A 15 -i "sourcery\|issue\|suggestion\|bug"
-  ```
-
-  Si Sourcery a commenté → corriger dans un commit fixup → repousser → ALORS proposer le merge
-  Si Sourcery = SKIPPED (rate limit hebdomadaire atteint) → acceptable, procéder au merge
-- **Jamais merger sans validation visuelle Vercel explicite de Thierry** (Chrome + mobile) — sauf Voie C ci-dessous. Les vérifications de Claude (Voie A) préparent cette validation, elles ne la remplacent pas.
-- Après merge → issue Linear → Done + mettre à jour `docs/plan.md`
-
-### Validation visuelle preview Vercel — matrice 3 voies
-
-Toute PR attend la validation visuelle explicite de Thierry avant merge, sauf exception explicite Voie C. La Voie A est la vérification préalable de Claude : elle présente à Thierry une preview déjà contrôlée, elle ne merge jamais à sa place. Choix de la voie en fonction du scope :
-
-**Voie A — Vérification préalable par Claude, Chrome DevTools MCP avec bypass header (par défaut, avant la validation de Thierry)**
-
-- Quand : PR touche `src/` (UI, composants, routes), `api/`, `vercel.json`, ou tout fichier impactant le runtime
-- Méthode : Chrome MCP `new_page` sur preview URL avec query param unique :
-  `?x-vercel-protection-bypass=<VALEUR>&x-vercel-set-bypass-cookie=samesitenone`
-- Une seule navigation avec query param par hostname (le cookie persiste) — règle anti-leak `reference_vercel_bypass.md`
-- Vérifs obligatoires : `take_snapshot` + `take_screenshot` + `list_console_messages` (zéro erreur rouge) + `list_network_requests` (zéro 4xx/5xx)
-- Pages à tester : selon scope PR (au minimum la page modifiée, idéalement `/` + page modifiée)
-- **Mobile obligatoire (codifié 31/05/2026)** : toute PR touchant du rendu DOIT être validée aussi en **viewport mobile 390px** (`resize` 390×844), pas seulement desktop. Check empirique décisif : `document.documentElement.scrollWidth - clientWidth === 0` (zéro overflow horizontal) via `evaluate`, + screenshot de l'élément modifié. Red flags qui rendent ce check non-optionnel : labels/textes longs, `inline-flex`/`whitespace-nowrap`, largeurs fixes px, tableaux, code spans longs. Changement de layout sensible (nav, drawer, grille, cards, formulaires) → invoquer en plus `mobile-responsive-auditor`. *Incident #337 (31/05) : Voie A desktop-seul, overflow mobile possible non testé sur labels longs `inline-flex` — sans conséquence (le texte wrappait) mais par chance, pas par rigueur.*
-- Résultat : rapport à Thierry (captures desktop et mobile, console, réseau), puis attente de sa validation visuelle explicite avant merge.
-
-**Voie B — Validation directe par Thierry dans son navigateur, sans Voie A (fallback)**
-
-- Quand : Chrome MCP coince sur l'injection bypass, ou si validation rapide suffit
-- Méthode : Thierry charge l'URL dans son browser (session Vercel SSO déjà active)
-- Durée : 30 secondes max, pas de babysitting
-- Limite : pas adaptée si scope PR > 1-2 pages à tester en profondeur
-
-**Voie C — Skip validation visuelle PROFONDE (exceptionnel, conditions cumulatives)**
-
-- PR 100% docs (`*.md` seulement, ou `docs/`)
-- 0 fichier `src/`, `api/`, `supabase/`, `package.json`, `vercel.json`, ou tout fichier impactant runtime
-- CI verte + Sourcery vert (ou SKIPPED rate-limit acceptable)
-- **Smoke test preview OBLIGATOIRE** (≠ validation visuelle profonde) : `curl` HTTP 200 sur 4-8 endpoints clés (`/`, `/app`, `/sitemap.xml` + page modifiée si applicable) via pattern bypass header. Confirme que le deploy n'a pas cassé l'app et qu'aucune régression silencieuse n'est introduite (un script prebuild peut servir un fichier différent de celui committé).
-- Mention obligatoire dans le message merge : "Voie C — docs-only, scope vérifié, 0 risque runtime, smoke test preview PASS"
-
-**Règle d'or préview** : TOUJOURS vérifier la preview Vercel quand cela se justifie, même en Voie C. Le smoke test minimal (`curl` HTTP 200 + spot-check du contenu modifié) prend 10 secondes et attrape des régressions silencieuses qu'aucun check CI ne détecte (cf. incident sitemap PR #283 — CI verte + Vercel SUCCESS mais contenu obsolète servi à cause d'un build script qui écrasait le fichier).
-
-### Sécurité des jetons de contournement Vercel — entrée ET sortie
-
-- **JAMAIS `curl -I`** sur URL Vercel protégée : la response `Set-Cookie: _vercel_jwt=<JWT>` contient le RAW bypass token dans son payload base64-décodable. Capter ce header en tool result = compromission du contexte de conversation.
-- **Pattern obligatoire** smoke test (placeholders : `$bypass` = valeur du token, `<PREVIEW_URL>` = URL `https://terminal-learning-*.vercel.app/...`) :
-
-  ```bash
-  bypass="<VERCEL_PROTECTION_BYPASS_VALUE>"
-  curl -sS -o /dev/null -w "HTTP %{http_code}\n" \
-       -H "x-vercel-protection-bypass: $bypass" \
-       "<PREVIEW_URL>"
-  ```
-
-- Si headers nécessaires (debug) : `curl -sS -D /tmp/h -o /tmp/b ...` puis `grep -vi '^set-cookie:\|_vercel_jwt' /tmp/h` puis `rm /tmp/h /tmp/b`
-- **Principe discard-by-default** : afficher uniquement ce qu'on veut, jamais filtrer ce qu'on ne veut pas (un filtre dépend de connaître tous les noms de headers possibles, le discard ne dépend que de savoir ce qu'on demande)
-- Référence détaillée : `~/.claude/projects/.../memory/reference_vercel_bypass.md` — Vecteurs 1 (input 24/04) + 2 (output 17/05) — *ressource locale développeur (mémoire Claude Code), hors repo*
-
-### Graduation STOP sécurité
-
-- STOP sécurité ≠ rotation automatique. STOP = pause + **évaluation graduée**.
-- Grille d'évaluation AVANT toute demande de rotation à l'humain :
-  1. **Surface** : publique (commit, log CI public, URL partagée hors machine) → ROTATE | locale (conversation context, `.secrets/` gitignored) → CLEAR + CONTINUE
-  2. **Durée** : leak conversation-only meurt au prochain `/compact` ou fin de session — pas de fenêtre d'exploitation au-delà
-  3. **Coût rotation** : cheap (regen 3 min) vs cher (clé API avec crédit consommé, 5 comptes test liés)
-  4. **Pattern reproductible** : FIX pattern d'abord, ROTATE seulement si surface publique
-- Référence : `~/.claude/projects/.../memory/feedback_graduation_stop_security.md` — *ressource locale développeur (mémoire Claude Code), hors repo*
-
-### Discipline séquentielle PR ↔ branche
-
-- **Une PR à la fois jusqu'à merge.** Pas de création de branche pour PR N+1 avant que PR N soit mergée.
-- **Exception 1 — review externe long terme** : si PR N est bloquée par review externe (Sourcery, Vercel, validation visuelle pending), documenter explicitement dans la session le démarrage en parallèle (sinon dette mentale d'oubli garantie).
-- **Exception 2 — hotfix production cassée** : si la prod est down ou un bug critique impacte les utilisateurs, un `fix/hotfix-*` court (≤ 5 fichiers, scope chirurgical) peut être ouvert en parallèle d'une PR feature en cours. Conditions cumulatives :
-  - Branche **depuis `main`** (pas depuis la branche feature en cours)
-  - Une seule responsabilité (le hotfix), pas d'embarquement de polish
-  - Mention explicite dans la PR : `[HOTFIX]` en titre + lien vers incident (Sentry, rapport user, etc.)
-  - Validation Voie A obligatoire (pas Voie C même si docs) sauf si la prod est inaccessible — auquel cas Voie B humaine immédiate
-  - Reprise de la PR feature interrompue documentée à la fin du hotfix (todo + branche checkout explicite)
-
-### Migrations Supabase — auto-géré
-
-- Toute nouvelle migration doit être appliquée **sans attendre**, par la **Supabase Management API** avec le jeton DevContext (`SUPABASE_ACCESS_TOKEN`, chargé par `work perso -NoCd`, en en-tête `Authorization: Bearer`, jamais dans l'URL) : `POST https://api.supabase.com/v1/projects/jdnukbpkjyyyjpuwgxhv/database/query` avec `{"query": "<contenu de la migration>"}`
-- **Interdits** (depuis le 18/08/2026) : le connecteur claude.ai `mcp__claude_ai_Supabase__*` (il pointe sur un compte professionnel tiers, désactivé dans `.claude/settings.local.json`) et `supabase db push` (historique distant désynchronisé : il rejouerait toutes les migrations)
-- Réponse 401 = jeton DevContext expiré → @thierry le régénère (`Set-Secret -Vault DevContext -Name "devctx/perso/supabase-token"`), aucun autre canal
-- Ne jamais laisser une migration en attente dans les "post-merge à faire"
-
-### Secrets GitHub — auto-géré
-
-- Les secrets nécessaires au workflow CI/CD sont ajoutés via `gh secret set --repo thierryvm/TerminalLearning`
-- Clés Supabase récupérées via `supabase projects api-keys --project-ref jdnukbpkjyyyjpuwgxhv` **directement redirigé vers `gh secret set` (pipe ou variable), jamais affiché** : la sortie contient la clé `service_role`
-- Ne jamais laisser un secret en attente dans les "post-merge à faire"
-
-### Scope
-
-- Changement hors scope détecté → signaler, commit séparé, ne pas agir silencieusement
-- Chaque préoccupation = son propre commit (feature ≠ chore ≠ fix)
-
-## Décisions en attente
-
-- **Playwright** — e2e/ ajouté (3 suites : accessibility, mobile, seo). Exclure de vitest (`exclude: ['node_modules/**', 'e2e/**']` dans vitest.config.ts — ne jamais retirer).
+- Début : `git status`, PR ouvertes, CI de `main`, lignes 1 à 5 de `docs/plan.md`, issue Linear active.
+- Fin : ne jamais écrire « rien d'orphelin » sans avoir listé toutes les PR ouvertes du dépôt.
+- Sur le PC de Thierry, lancer `session-orchestrator` et `/obsidian-session-sync` au début et à la fin. Protocole complet : `docs/processes/session-protocol.md`.

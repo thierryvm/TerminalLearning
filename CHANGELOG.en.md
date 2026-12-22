@@ -5,6 +5,18 @@
 
 ---
 
+## 🧹 22 December 2026 — Shorter instructions for the AI that codes the project
+
+*Behind the scenes · `CLAUDE.md` · 318 lines down to about a hundred*
+
+**The challenge:** the rules file Claude reads in every session had swollen to 318 lines, while the official documentation advises staying under 200. A few sentences were no longer true.
+
+**The decision:** the file keeps what is useful every time. The rest loads when Claude opens the files concerned (lessons, interface, security, public texts) or is read on demand in `docs/processes`. No security or validation rule was loosened.
+
+**The impact:** a test now refuses a file that is too long, or a rule that targets a file that no longer exists.
+
+---
+
 ## 🔗 22 December 2026 — A shared link finally says what it holds
 
 *Sharing · every page · French and English*

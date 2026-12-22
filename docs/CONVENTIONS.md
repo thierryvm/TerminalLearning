@@ -1,6 +1,6 @@
 # Conventions de travail — Terminal Learning
 
-> Dernière mise à jour : 10 avril 2026  
+> Dernière mise à jour : 22 décembre 2026  
 > Issue Linear : [THI-8](https://linear.app/thierryvm/issue/THI-8/set-project-workflow-conventions)
 
 ---
@@ -9,7 +9,7 @@
 
 | Type | Pattern | Exemple |
 |------|---------|---------|
-| Feature | `feat/THI-XX-description` | `feat/THI-12-add-git-module` |
+| Feature | `feature/THI-XX-description` | `feature/THI-12-add-git-module` |
 | Fix | `fix/THI-XX-description` | `fix/THI-15-progress-reset-bug` |
 | Docs | `docs/THI-XX-description` | `docs/THI-8-add-conventions` |
 | Chore | `chore/THI-XX-description` | `chore/THI-3-update-deps` |
