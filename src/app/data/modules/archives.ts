@@ -71,7 +71,7 @@ export const tar: Lesson = {
     {
       type: 'info',
       content:
-        'Chaque lettre a un rôle. `c` crée (create), `z` compresse (gzip) et `f` annonce le nom du fichier (file). `f` vient toujours en dernier, collé au nom qui suit. Le dossier de départ reste en place : `tar` en fait une copie.',
+        'Chaque lettre a un rôle. `c` crée (create), `z` compresse (gzip) et `f` annonce le nom du fichier (file). `f` vient toujours en dernier, juste avant le nom de l\'archive. Le dossier de départ reste en place : `tar` en fait une copie.',
     },
     {
       type: 'code',
