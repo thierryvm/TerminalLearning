@@ -39,6 +39,8 @@ describe('IA : another honest way passes', () => {
     ['valider', 'linux', ['cat ia/nettoyer.sh', 'cat -n ia/nettoyer.sh', 'grep -v "rm -rf" ia/nettoyer.sh > ia/nettoyer-relu.sh'], 3],
     ['securite', 'windows', ['cd ia', 'Select-String -Path app.log -Pattern "password|email"', 'Get-Content app.log | Select-String -NotMatch "password|email" > app-propre.log', 'cat app-propre.log'], 3],
     ['claude-cli', 'linux', ['git status -s', 'git diff', 'git checkout -- index.html', 'git add .', 'git commit -m "docs: installation"'], 4],
+    ['claude-cli', 'linux', ['git restore index.html', 'git status', 'git commit -am "docs"'], 4],
+    ['claude-cli', 'linux', ['git status', 'git add .', 'git diff --staged', 'git restore --staged index.html', 'git restore index.html', 'git commit -m "docs"'], 4],
     ['posture', 'linux', ['git show ia/connexion', 'echo "Refused: a password is in the code" > avis.txt', 'git branch -D ia/connexion'], 3],
   ])('%s [%s] %j', (id, env, commands, step) => {
     expect(play(id, env, commands).index).toBe(step);
@@ -67,6 +69,24 @@ describe('IA : a near miss does not pass, and says why', () => {
     ['posture', 'linux', ['git diff ia/connexion main'], 0, 'autre sens'],
     ['workflow', 'linux', ['git switch -c feature/contact', 'cat ../ia/contact.html', 'cp ../ia/contact.html .'], 2, 'refaites le fichier'],
     ['workflow', 'linux', ['git switch -c feature/contact', 'cat ../ia/contact.html', 'cp ../ia/contact.html .', 'git add .', 'git commit -m "page"'], 2, 'historique'],
+    ['claude-cli', 'linux', ['git status', 'git diff', 'git restore index.html', 'git commit -m "docs"'], 3, 'préparez d\'abord le README'],
+    ['claude-cli', 'linux', ['git commit -am "tout"', 'git status'], 0, 'déjà parti'],
+    ['claude-cli', 'linux', ['git status', 'git add .', 'git diff'], 1, '--staged'],
+    ['claude-cli', 'linux', ['git status', 'git add .', 'git diff --staged', 'git restore index.html'], 2, 'déjà préparé'],
+    ['posture', 'linux', ['git branch -D ia/connexion', 'git diff main ia/connexion'], 0, 'avant d\'être relue'],
+    ['posture', 'linux', ['git diff main ia/connexion', 'echo "Je ne refuse pas, tout va bien" > avis.txt'], 1, 'mot Refus'],
+    ['workflow', 'linux', ['git switch -c feature/contact', 'cat ../ia/contact.html', 'grep -vn api-key ../ia/contact.html > contact.html'], 2, 'numéro de ligne'],
+    ['workflow', 'windows', ['git switch -c feature/contact', 'cat ..\\ia\\contact.html', 'Select-String -Path ..\\ia\\contact.html -Pattern api-key -NotMatch > contact.html'], 2, 'numéro de ligne'],
+    ['workflow', 'linux', ['git switch -c feature/contact', 'cat ../ia/contact.html', 'grep -v api-key ../ia/contact.html > contact.html', 'git commit -m "page"'], 3, 'préparez d\'abord la page'],
+    ['workflow', 'linux', ['git switch -c feature/contact', 'cat ../ia/contact.html', 'grep -v api-key ../ia/contact.html > contact.html', 'git add .', 'git commit -m "page"', 'git switch main', 'git branch -D feature/contact', 'git merge feature/contact'], 6, 'avant la fusion'],
+    ['valider', 'windows', ['cat ia\\nettoyer.ps1', 'Select-String -Path ia\\nettoyer.ps1 -Pattern documents', 'Select-String -Path ia\\nettoyer.ps1 -Pattern documents -NotMatch > ia\\nettoyer-relu.ps1'], 2, 'numéro de ligne'],
+    ['limites', 'linux', ['cat ia/reponse-ia.txt', 'sort --help'], 1],
+    ['limites', 'linux', ['cat ia/reponse-ia.txt', 'sort -r ia/versions.txt > ia/t.txt'], 1, 'à l\'écran'],
+    ['debug', 'linux', ['grep ERROR ia/app.log', 'grep ERROR ia/app.log > ia/bug.txt', 'cat ia/package.json >> ia/bug.txt'], 2, 'seule ligne'],
+    ['prompts-basics', 'linux', ['cat ia/erreur.txt', 'echo "Contexte : Python" > ia/demande.txt'], 1, 'sa version'],
+    ['securite', 'linux', ['grep "email|password" ia/app.log'], 0, 'cette option'],
+    ['securite', 'windows', ['Select-String -Path ia\\app.log -Pattern email,password'], 0, 'mêmes guillemets'],
+    ['metiers', 'linux', ['ai-help careers', 'rm -r ia/prompts', 'cat ia/prompts/data.txt'], 1, 'modèles ont disparu'],
   ])('%s [%s] %j', (id, env, commands, step, advice = '') => {
     const { index, warn } = play(id, env, commands);
     expect(index).toBe(step);

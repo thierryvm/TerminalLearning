@@ -106,6 +106,7 @@ export const IA_EXERCISES_EN = {
         instruction: 'Create `nettoyer-relu.sh`, in `ia`: the same script, without this line.',
         instructionByEnv: { windows: 'Create `nettoyer-relu.ps1`, in `ia`: the same script, without this line.' },
         hint: 'The search can also keep every line except those that contain a word. Send the result to the new file.',
+        hintByEnv: { windows: 'Display the file, keep the lines that do not contain a word, then send the result to the new file.' },
       },
     ],
     successMessage: 'Well done! The comment of the script talked about logs, line 4 did something else. Review the code, not the promise.',
@@ -133,7 +134,8 @@ export const IA_EXERCISES_EN = {
     steps: [
       {
         instruction: 'In `app.log`, stored in `ia`, two lines contain private data: an email address and a password. Display these two lines, and only them.',
-        hint: 'These data are called email and password. Look for both words at once, separated by a vertical bar.',
+        hint: 'These data are called email and password. Look for both words at once, separated by a vertical bar, with the option that gives the bar this meaning.',
+        hintByEnv: { windows: 'These data are called email and password. Look for both words at once, separated by a vertical bar.' },
       },
       {
         instruction: 'Create `app-propre.log`, in `ia`: the same log, without these two lines.',
@@ -218,6 +220,7 @@ export const IA_EXERCISES_EN = {
       {
         instruction: 'An access key, in a comment that any visitor can read. Create `contact.html` in the project, without this line.',
         hint: 'The search that keeps every line except those that contain a word, then the chevron and the name of the file.',
+        hintByEnv: { windows: 'Display the file, keep the lines that do not contain a word, then send the result to the new file.' },
       },
       { instruction: 'Git does not know this new file yet. Prepare it for the next commit.', hint: 'The Git command that adds, then the name of the file.' },
       { instruction: 'Record the page in a commit, on your branch.', hint: 'The Git command that records, with a message in quotes that says what changes.' },

@@ -5,12 +5,12 @@
  */
 import type { Exercise, ExerciseCheckContext } from '../curriculum';
 import type { TerminalState } from '../commands/types';
-import { branchContains, printed, printedError, repoFile, stepAccepts } from '../exerciseSteps';
+import { branchContains, homeFileContent, printed, printedError, repoFile, stepAccepts } from '../exerciseSteps';
 import {
   agentChanges, AI_BRANCH, AI_COMMIT, branchFromAi, BUG_LOG, buggyLog, HINT, isPrivate, jobPrompts, PAGE, pageFromAi, PRIVATE_LOG, privateLog, PROMPTS,
 } from '../iaSetup';
 import { validateAiHelpCareers } from '../validators';
-import { lost, notWritten, showed, written } from './iaChecks';
+import { lost, notWritten, NOTHING_RECORDED, prefixed, showed, written } from './iaChecks';
 import { output, typedByHand } from './offensiveChecks';
 
 const ERRORS = BUG_LOG.filter((l) => l.includes('ERROR'));
@@ -42,8 +42,10 @@ const debug: Exercise = {
     {
       instruction: 'L\'IA demandera la version de React. Elle est dans `package.json`, au même endroit : ajoutez cette ligne à la fin de `bug.txt`.',
       hint: 'Cherchez le mot react dans ce fichier, et envoyez le résultat à la fin de l\'autre, avec deux chevrons.',
-      check: ({ state }) => onlyErrors(bug(state)) && /react\W+18\.3\.1/i.test(bug(state)),
-      warn: ({ state }) => lost(state, 'package.json', '"react"') ?? bugWarn(state) ?? 'Il manque la version de React : c\'est la ligne de `package.json` qui contient son nom.',
+      check: ({ state }) => onlyErrors(bug(state)) && /react\W+18\.3\.1/i.test(bug(state)) && !/"(vite|name)"/.test(bug(state)),
+      warn: ({ state }) => lost(state, 'package.json', '"react"') ?? bugWarn(state) ??
+        (/"(vite|name)"/.test(bug(state)) ? 'Tout `package.json` est entré dans `bug.txt` : refaites le fichier, avec la seule ligne de React.' : undefined) ??
+        'Il manque la version de React : c\'est la ligne de `package.json` qui contient son nom.',
     },
   ],
   setup: buggyLog,
@@ -68,10 +70,17 @@ const securite: Exercise = {
   steps: [
     {
       instruction: 'Dans `app.log`, rangé dans `ia`, deux lignes contiennent une donnée privée : une adresse e-mail et un mot de passe. Affichez ces deux lignes, et elles seules.',
-      hint: 'En anglais, ces données s\'appellent email et password. Cherchez les deux mots à la fois, séparés par une barre verticale.',
+      hint: 'En anglais, ces données s\'appellent email et password. Cherchez les deux mots à la fois, séparés par une barre verticale, avec l\'option qui donne ce sens à la barre.',
+      hintByEnv: { windows: 'En anglais, ces données s\'appellent email et password. Cherchez les deux mots à la fois, séparés par une barre verticale.' },
       check: ({ command, lines }) => !typedByHand(command) && PRIVATE.every((l) => output(lines).includes(l)) && !PUBLIC.some((l) => output(lines).includes(l)),
       warn: (ctx) =>
         lost(ctx.state, 'app.log', PRIVATE[0]) ??
+        (ctx.env !== 'windows' && /^grep\b.*\|/.test(ctx.command.trim()) && !printed(ctx.lines).trim()
+          ? 'Rien trouvé : sans l\'option qui convient, `grep` cherche la barre elle-même, pas l\'un ou l\'autre mot. La théorie montre cette option.'
+          : undefined) ??
+        (ctx.env === 'windows' && /\b(select-string|sls)\b.*,/i.test(ctx.command) && !printed(ctx.lines).trim()
+          ? 'Le simulateur ne connaît pas la liste avec une virgule : mettez les deux mots entre les mêmes guillemets, séparés par une barre verticale.'
+          : undefined) ??
         (PRIVATE.some((l) => showed(ctx, l)) && !showed(ctx, PUBLIC[0]) ? 'Une ligne sur deux. Cherchez les deux mots dans la même commande.' : undefined),
     },
     {
@@ -102,6 +111,17 @@ const undone = (state: TerminalState): boolean => repoFile(state, 'index.html')?
 const requestLost = (state: TerminalState): string | undefined =>
   keepsRequest(state) ? undefined : 'La section Installation du README a disparu, alors que vous l\'aviez demandée. Cliquez sur « Réinitialiser » pour retrouver le travail de l\'agent.';
 
+const AGENT_TITLE = 'AI App';
+/** A commit made before the review: the comparison has nothing left to show. */
+const recordedTooEarly = (state: TerminalState): string | undefined =>
+  committed(state, 'README.md')?.includes('## Installation') || committed(state, 'index.html')?.includes(AGENT_TITLE)
+    ? 'Un commit est déjà parti, avant la fin de votre contrôle. Cliquez sur « Réinitialiser » pour retrouver le travail de l\'agent.'
+    : undefined;
+const agentTitleKept = (state: TerminalState): string =>
+  state.git?.index?.['index.html']?.includes(AGENT_TITLE)
+    ? 'Le titre de l\'agent est déjà préparé pour le commit. Retirez d\'abord `index.html` de la préparation avec `git restore --staged`, puis annulez la modification.'
+    : '`index.html` contient toujours le titre de l\'agent : donnez exactement ce nom de fichier.';
+
 const claudeCli: Exercise = {
   instruction: 'Un agent IA vient de travailler dans `~/projets`. Vous lui aviez demandé une seule chose : une section Installation dans le README. Contrôlez son travail.',
   hint: HINT,
@@ -109,21 +129,25 @@ const claudeCli: Exercise = {
     {
       instruction: 'Vous êtes dans `~/projets`. Quels fichiers l\'agent a-t-il modifiés ?',
       hint: 'La commande de Git qui résume l\'état du dépôt.',
-      check: (ctx) => isGit(ctx) && printed(ctx.lines).includes('README.md') && printed(ctx.lines).includes('index.html'),
-      warn: ({ state }) => requestLost(state),
+      check: (ctx) => isGit(ctx) && printed(ctx.lines).includes('README.md') && (printed(ctx.lines).includes('index.html') || undone(ctx.state)),
+      warn: ({ state }) => requestLost(state) ?? recordedTooEarly(state),
     },
     {
       instruction: 'Deux fichiers, pour une seule demande. Affichez ce qui a changé, ligne par ligne.',
       hint: 'La commande de Git qui compare les fichiers à la dernière version enregistrée.',
       check: (ctx) => undone(ctx.state) || (isGit(ctx) && /^\+## Installation/m.test(printed(ctx.lines)) && /^\+.*AI App/m.test(printed(ctx.lines))),
-      warn: ({ state }) => requestLost(state),
+      warn: ({ command, state }) =>
+        requestLost(state) ?? recordedTooEarly(state) ??
+        (/^git\s+diff\b/.test(command.trim()) && state.git?.index?.['index.html']?.includes(AGENT_TITLE)
+          ? 'Les modifications sont déjà préparées pour le commit : ajoutez `--staged` à la comparaison pour les voir.'
+          : undefined),
     },
     {
       instruction: 'L\'agent a aussi changé le titre de `index.html`, sans qu\'on le lui demande. Annulez cette modification, et gardez celle du README.',
       hint: 'La commande de Git dont le nom veut dire « restaurer », suivie du seul fichier à remettre comme avant.',
       check: ({ state }) => undone(state) && keepsRequest(state),
       warn: ({ command, state }) =>
-        requestLost(state) ?? (/^git\s+(restore|checkout)\b/.test(command.trim()) ? '`index.html` contient toujours le titre de l\'agent : donnez exactement ce nom de fichier.' : undefined),
+        requestLost(state) ?? recordedTooEarly(state) ?? (/^git\s+(restore|checkout)\b/.test(command.trim()) ? agentTitleKept(state) : undefined),
     },
     {
       instruction: 'Le reste vous convient : enregistrez-le dans un commit, avec un message qui dit ce qui change.',
@@ -131,7 +155,7 @@ const claudeCli: Exercise = {
       check: ({ state }) => (committed(state, 'README.md')?.includes('## Installation') ?? false) && (committed(state, 'index.html')?.includes('<h1>Mon App</h1>') ?? false),
       warn: ({ command, lines, state }) =>
         requestLost(state) ??
-        (/^git\s+commit\b/.test(command.trim()) && printedError(lines) ? 'Rien n\'est enregistré : préparez d\'abord le README, puis refaites le commit.' : undefined),
+        (/^git\s+commit\b/.test(command.trim()) && NOTHING_RECORDED.test(printed(lines)) ? 'Rien n\'est enregistré : préparez d\'abord le README, puis refaites le commit.' : undefined),
     },
   ],
   setup: agentChanges,
@@ -141,6 +165,11 @@ const claudeCli: Exercise = {
 const TEMPLATES = Object.values(PROMPTS);
 const mine = (state: TerminalState): string => written(state, 'ma-demande.txt') ?? '';
 const fromTemplate = (state: TerminalState): boolean => TEMPLATES.some((t) => mine(state).includes(t));
+/** Every template is gone, or was written over: nothing left to copy. */
+const templatesLost = (state: TerminalState): string | undefined =>
+  Object.entries(PROMPTS).some(([name, text]) => homeFileContent(state, 'ia', 'prompts', name)?.includes(text))
+    ? undefined
+    : 'Les modèles ont disparu du dossier `prompts`. Cliquez sur « Réinitialiser » pour les retrouver.';
 
 const metiers: Exercise = {
   instruction: 'Trouvez ce que l\'IA apporte à votre métier, puis préparez votre propre modèle de demande.',
@@ -156,12 +185,13 @@ const metiers: Exercise = {
       instruction: 'Le dossier `prompts`, dans `ia`, contient un modèle de demande par métier. Affichez celui qui vous ressemble le plus.',
       hint: 'Listez d\'abord le dossier pour voir les noms, puis affichez un des fichiers.',
       check: (ctx) => TEMPLATES.some((t) => showed(ctx, t)),
+      warn: ({ state }) => templatesLost(state),
     },
     {
       instruction: 'Faites-en une copie à vous : `ma-demande.txt`, dans `ia`.',
       hint: 'La commande qui copie : le fichier de départ, un espace, puis le nouveau nom avec son dossier.',
       check: ({ state }) => fromTemplate(state),
-      warn: ({ state }) => (written(state, 'ma-demande.txt') === undefined ? 'Le fichier `ma-demande.txt` n\'existe pas encore dans `ia`.' : 'Ce fichier ne contient pas un des modèles : recommencez la copie à partir du dossier `prompts`.'),
+      warn: ({ state }) => templatesLost(state) ?? (written(state, 'ma-demande.txt') === undefined ? 'Le fichier `ma-demande.txt` n\'existe pas encore dans `ia`.' : 'Ce fichier ne contient pas un des modèles : recommencez la copie à partir du dossier `prompts`.'),
     },
     {
       instruction: 'Ajoutez à la fin une ligne qui commence par le mot Vérification, puis dit comment vous contrôlerez la réponse de l\'IA.',
@@ -177,7 +207,7 @@ const metiers: Exercise = {
 const merged = (state: TerminalState): boolean => branchContains(state, 'main', AI_COMMIT) || committed(state, 'connexion.js') !== undefined;
 const MERGED = 'Le code refusé est maintenant dans `main`, avec son mot de passe. Cliquez sur « Réinitialiser » pour repartir d\'un dépôt propre.';
 const opinion = (state: TerminalState): string => repoFile(state, 'avis.txt') ?? written(state, 'avis.txt') ?? '';
-const refusedWithReason = (state: TerminalState): boolean => /refus|reject/i.test(opinion(state)) && opinion(state).trim().length >= 20;
+const refusedWithReason = (state: TerminalState): boolean => /refus|reject/i.test(opinion(state)) && !/\bne\s+(\S+\s+)?refus|\bnot\s+(refus|reject)/i.test(opinion(state)) && opinion(state).trim().length >= 20;
 
 const posture: Exercise = {
   instruction: 'Une IA propose une branche dans `~/projets`. Relisez-la, donnez votre avis, et décidez. `main` ne doit pas bouger.',
@@ -192,7 +222,9 @@ const posture: Exercise = {
           ? MERGED
           : isGit(ctx) && /^-.*ADMIN_PASSWORD = /m.test(printed(ctx.lines))
             ? 'Vous comparez dans l\'autre sens : `main` d\'abord, la branche de l\'IA ensuite.'
-            : undefined,
+            : ctx.state.git?.refs && !(AI_BRANCH in ctx.state.git.refs)
+              ? 'La branche a été supprimée avant d\'être relue. Cliquez sur « Réinitialiser » pour la retrouver.'
+              : undefined,
     },
     {
       instruction: 'Un mot de passe écrit dans le code : c\'est non. Écrivez votre décision dans `avis.txt` : le mot Refus, puis la raison, en quelques mots.',
@@ -212,7 +244,10 @@ const posture: Exercise = {
 };
 
 const FEATURE = 'feature/contact';
-const cleanPage = (text: string | null | undefined): boolean => Boolean(text) && text!.includes(PAGE[0]) && text!.includes(PAGE[2]) && !/api-key/i.test(text!);
+const cleanPage = (text: string | null | undefined): boolean => {
+  const lines = (text ?? '').split('\n').map((l) => l.trim()).filter(Boolean);
+  return lines.includes(PAGE[0]) && lines.includes(PAGE[2]) && lines.every((l) => l.startsWith('<')) && !/api-key/i.test(text ?? '');
+};
 /** The key reached a commit: deleting the line later leaves it in the history. */
 const keyCommitted = (state: TerminalState): string | undefined =>
   Object.values(state.git?.objects ?? {}).some((c) => /api-key/i.test(c.tree?.['contact.html'] ?? ''))
@@ -221,7 +256,7 @@ const keyCommitted = (state: TerminalState): string | undefined =>
 const pageWarn = (state: TerminalState): string | undefined => {
   const page = repoFile(state, 'contact.html');
   if (page === null) return 'La page `contact.html` n\'est pas encore dans `~/projets`.';
-  return cleanPage(page) ? undefined : /api-key/i.test(page) ? 'La ligne avec la clé est toujours dans la page : refaites le fichier sans elle.' : 'Il manque une partie de la page : gardez toutes les autres lignes.';
+  return cleanPage(page) ? undefined : /api-key/i.test(page) ? 'La ligne avec la clé est toujours dans la page : refaites le fichier sans elle.' : prefixed(page, PAGE[0]) ?? 'Il manque une partie de la page : gardez toutes les autres lignes.';
 };
 
 const workflow: Exercise = {
@@ -243,6 +278,7 @@ const workflow: Exercise = {
     {
       instruction: 'Une clé d\'accès, dans un commentaire que tout visiteur peut lire. Créez `contact.html` dans le projet, sans cette ligne.',
       hint: 'La recherche qui garde toutes les lignes sauf celles qui contiennent un mot, puis le chevron et le nom du fichier.',
+      hintByEnv: { windows: 'Affichez le fichier, gardez les lignes qui ne contiennent pas un mot, puis envoyez le résultat dans le nouveau fichier.' },
       check: ({ state }) => cleanPage(repoFile(state, 'contact.html')),
       warn: ({ state }) => keyCommitted(state) ?? pageWarn(state),
     },
@@ -250,8 +286,9 @@ const workflow: Exercise = {
       instruction: 'Git ne connaît pas encore ce nouveau fichier. Préparez-le pour le prochain commit.',
       hint: 'La commande de Git qui ajoute, puis le nom du fichier.',
       check: ({ state }) => cleanPage(state.git?.index?.['contact.html']) && !keyCommitted(state),
-      warn: ({ state }) =>
+      warn: ({ command, lines, state }) =>
         keyCommitted(state) ?? pageWarn(state) ??
+        (/^git\s+commit\b/.test(command.trim()) && NOTHING_RECORDED.test(printed(lines)) ? 'Rien n\'est enregistré : préparez d\'abord la page, puis refaites le commit.' : undefined) ??
         (/api-key/i.test(state.git?.index?.['contact.html'] ?? '') ? 'Git a gardé l\'ancienne version de la page, avec la clé : préparez-la de nouveau.' : undefined),
     },
     {
@@ -262,7 +299,7 @@ const workflow: Exercise = {
         keyCommitted(state) ?? pageWarn(state) ??
         (cleanPage(committed(state, 'contact.html'))
           ? 'Le commit est parti sur `main`, pas sur votre branche. Cliquez sur « Réinitialiser » pour recommencer.'
-          : /^git\s+commit\b/.test(command.trim()) && printedError(lines) ? 'Rien n\'est enregistré : préparez d\'abord la page, puis refaites le commit.' : undefined),
+          : /^git\s+commit\b/.test(command.trim()) && NOTHING_RECORDED.test(printed(lines)) ? 'Rien n\'est enregistré : préparez d\'abord la page, puis refaites le commit.' : undefined),
     },
     {
       instruction: 'La page est prête. Pour la publier, revenez d\'abord sur `main` : c\'est elle qui va la recevoir.',
@@ -275,7 +312,8 @@ const workflow: Exercise = {
       check: ({ state }) => cleanPage(committed(state, 'contact.html')) && branchContains(state, 'main', state.git?.refs?.[FEATURE] ?? state.git?.refs?.main) && !keyCommitted(state),
       warn: ({ command, state }) =>
         keyCommitted(state) ??
-        (/^git\s+merge\b/.test(command.trim()) && state.git?.branch !== 'main' ? 'Vous êtes encore sur votre branche : la fusion se fait depuis `main`.' : undefined),
+        (/^git\s+merge\b/.test(command.trim()) && state.git?.branch !== 'main' ? 'Vous êtes encore sur votre branche : la fusion se fait depuis `main`.' : undefined) ??
+        (state.git?.refs && !(FEATURE in state.git.refs) ? 'La branche a été supprimée avant la fusion, et la page avec elle. Cliquez sur « Réinitialiser » pour recommencer.' : undefined),
     },
   ],
   setup: pageFromAi,

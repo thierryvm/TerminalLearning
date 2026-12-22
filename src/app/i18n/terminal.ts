@@ -1503,6 +1503,50 @@ const STEP_FEEDBACK: Entry[] = [
     'One line out of two. Look for both words in the same command.',
   ],
   [
+    'Tout `package.json` est entré dans `bug.txt` : refaites le fichier, avec la seule ligne de React.',
+    'The whole of `package.json` went into `bug.txt`: make the file again, with the React line only.',
+  ],
+  [
+    'Rien trouvé : sans l\'option qui convient, `grep` cherche la barre elle-même, pas l\'un ou l\'autre mot. La théorie montre cette option.',
+    'Nothing found: without the right option, `grep` looks for the bar itself, not for one word or the other. The theory shows that option.',
+  ],
+  [
+    'Le simulateur ne connaît pas la liste avec une virgule : mettez les deux mots entre les mêmes guillemets, séparés par une barre verticale.',
+    'The simulator does not know the list with a comma: put both words in the same quotes, separated by a vertical bar.',
+  ],
+  [
+    'Un commit est déjà parti, avant la fin de votre contrôle. Cliquez sur « Réinitialiser » pour retrouver le travail de l\'agent.',
+    'A commit was already made, before the end of your check. Click "Reset" to get the agent\'s work back.',
+  ],
+  [
+    'Le titre de l\'agent est déjà préparé pour le commit. Retirez d\'abord `index.html` de la préparation avec `git restore --staged`, puis annulez la modification.',
+    'The agent\'s title is already staged for the commit. First unstage `index.html` with `git restore --staged`, then undo the change.',
+  ],
+  [
+    'Les modifications sont déjà préparées pour le commit : ajoutez `--staged` à la comparaison pour les voir.',
+    'The changes are already staged for the commit: add `--staged` to the comparison to see them.',
+  ],
+  [
+    'Les modèles ont disparu du dossier `prompts`. Cliquez sur « Réinitialiser » pour les retrouver.',
+    'The templates are gone from the folder `prompts`. Click "Reset" to get them back.',
+  ],
+  [
+    'La branche a été supprimée avant d\'être relue. Cliquez sur « Réinitialiser » pour la retrouver.',
+    'The branch was deleted before being reviewed. Click "Reset" to get it back.',
+  ],
+  [
+    'La branche a été supprimée avant la fusion, et la page avec elle. Cliquez sur « Réinitialiser » pour recommencer.',
+    'The branch was deleted before the merge, and the page with it. Click "Reset" to start again.',
+  ],
+  [
+    'Le nom du fichier ou le numéro de ligne est entré dans la copie, devant chaque ligne. Il ne faut que le texte : la théorie montre comment.',
+    'The name of the file or the line number went into the copy, in front of each line. Only the text is needed: the theory shows how.',
+  ],
+  [
+    'Le résultat est parti dans un fichier : il faut le voir à l\'écran.',
+    'The result went into a file: it must be displayed on the screen.',
+  ],
+  [
     'La section Installation du README a disparu, alors que vous l\'aviez demandée. Cliquez sur « Réinitialiser » pour retrouver le travail de l\'agent.',
     'The Installation section of the README is gone, although you had asked for it. Click "Reset" to get the agent\'s work back.',
   ],

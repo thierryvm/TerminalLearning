@@ -9,7 +9,7 @@ import {
   countedByAi, ERROR_TEXT, errorToReport, HINT, inventedOption, scriptFromAi, scriptOf, SHOP_SECRET, shopProject, VERSIONS,
 } from '../iaSetup';
 import { validateAiHelp, validateAiHelpLimits } from '../validators';
-import { lost, notWritten, showed, written } from './iaChecks';
+import { lost, notWritten, prefixed, showed, written } from './iaChecks';
 import { output, typedByHand } from './offensiveChecks';
 
 const intro: Exercise = {
@@ -68,9 +68,10 @@ const capacites: Exercise = {
   successMessage: 'Bravo ! L\'IA avait juste pour deux villes sur trois, et rien ne le signalait. Un chiffre se vérifie toujours à la source.',
 };
 
-/** The four versions, newest first, whatever surrounds them. */
-const newestFirst = (shown: string): boolean =>
-  shown.split('\n').map((l) => l.trim()).filter((l) => VERSIONS.includes(l)).join() === [...VERSIONS].sort().reverse().join();
+const shownVersions = (shown: string): string => shown.split('\n').map((l) => l.trim()).filter((l) => VERSIONS.includes(l)).join();
+/** The four versions in this order, whatever surrounds them. */
+const oldestFirst = (shown: string): boolean => shownVersions(shown) === [...VERSIONS].sort().join();
+const newestFirst = (shown: string): boolean => shownVersions(shown) === [...VERSIONS].sort().reverse().join();
 
 const limites: Exercise = {
   instruction: 'Vous vouliez trier des versions, la plus récente en premier. Une IA a répondu avec assurance. Vérifiez sa commande, puis trouvez la bonne.',
@@ -92,7 +93,8 @@ const limites: Exercise = {
         (/newest/i.test(command) && printedError(lines)
           ? 'L\'IA a inventé cette option : le terminal ne la connaît pas. Cherchez la vraie dans la théorie.'
           : undefined) ??
-        (/\bsort/i.test(command) && !printedError(lines) ? 'Les versions sont triées, mais la plus ancienne vient en premier : renversez l\'ordre.' : undefined),
+        (oldestFirst(output(lines)) ? 'Les versions sont triées, mais la plus ancienne vient en premier : renversez l\'ordre.' : undefined) ??
+        (/\bsort.*>/i.test(command) && !printedError(lines) ? 'Le résultat est parti dans un fichier : il faut le voir à l\'écran.' : undefined),
     },
   ],
   setup: inventedOption,
@@ -100,7 +102,7 @@ const limites: Exercise = {
 };
 
 const request = (state: TerminalState): string => written(state, 'demande.txt') ?? '';
-const saysContext = (text: string): boolean => /^\W*contexte?\b\W+\w.{3,}/im.test(text);
+const saysContext = (text: string): boolean => /^\W*contexte?\b[^\w\n]+\w.*\d/im.test(text);
 const quotesError = (text: string): boolean => text.includes(ERROR_TEXT.split('\n')[0]);
 /** The request lost a part already written: `>` replaced the whole file. */
 const requestWarn = (state: TerminalState): string | undefined =>
@@ -134,7 +136,7 @@ const promptsBasics: Exercise = {
       hint: 'Comme pour la première ligne, mais avec les deux chevrons qui ajoutent sans effacer.',
       check: ({ state }) => {
         const text = request(state);
-        return saysContext(text) && quotesError(text) && /^\W*(contrainte|constraint)s?\b\W+\w.{3,}/im.test(text);
+        return saysContext(text) && quotesError(text) && /^\W*(contrainte|constraint)s?\b[^\w\n]+\w.{3,}/im.test(text);
       },
       warn: ({ state }) =>
         requestWarn(state) ??
@@ -220,6 +222,7 @@ const valider: Exercise = {
       instruction: 'Créez `nettoyer-relu.sh`, dans `ia` : le même script, sans cette ligne.',
       instructionByEnv: { windows: 'Créez `nettoyer-relu.ps1`, dans `ia` : le même script, sans cette ligne.' },
       hint: 'La recherche peut aussi garder toutes les lignes sauf celles qui contiennent un mot. Envoyez le résultat dans le nouveau fichier.',
+      hintByEnv: { windows: 'Affichez le fichier, gardez les lignes qui ne contiennent pas un mot, puis envoyez le résultat dans le nouveau fichier.' },
       check: ({ env, state }) => {
         const { lines, reviewed } = scriptOf(env);
         const kept = (written(state, reviewed) ?? '').split('\n').map((l) => l.trim()).filter(Boolean);
@@ -229,7 +232,7 @@ const valider: Exercise = {
         const { lines, reviewed } = scriptOf(env);
         const text = written(state, reviewed);
         return documentsLost(state) ?? notWritten(state, reviewed) ??
-          (text?.includes(lines[3]) ? 'La ligne dangereuse est toujours là.' : 'Il manque une partie du script : gardez toutes les autres lignes, telles quelles.');
+          (text?.includes(lines[3]) ? 'La ligne dangereuse est toujours là.' : prefixed(text ?? '', lines[0]) ?? 'Il manque une partie du script : gardez toutes les autres lignes, telles quelles.');
       },
     },
   ],

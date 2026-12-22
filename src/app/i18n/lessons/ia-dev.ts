@@ -330,7 +330,7 @@ export const IA_DEV_EN: ModuleBody = {
         },
         {
           content:
-            'Data, defensive cybersecurity, IT support, creatives: `ai-help careers` covers these jobs too. And each job has its path in Terminal Learning, on the Career paths page (link at the bottom of the home page): the order of the modules that matter for it, with a direct link to each key lesson.',
+            'Data, defensive cybersecurity, IT support, creatives: the guide of the jobs, in the terminal, covers them too. And each job has its path in Terminal Learning, on the Career paths page (link at the bottom of the home page): the order of the modules that matter for it, with a direct link to each key lesson.',
         },
         {
           content:

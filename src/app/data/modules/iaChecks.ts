@@ -20,3 +20,12 @@ export function lost(state: TerminalState, name: string, holds: string): string 
 /** The learner wrote the file somewhere else (`documents`, `projets`…), or the text went to the screen only. */
 export const notWritten = (state: TerminalState, name: string): string | undefined =>
   written(state, name) === undefined ? `Le fichier \`${name}\` n'existe pas encore dans \`ia\` : le chevron \`>\` envoie un résultat dans un fichier.` : undefined;
+
+/** `git commit` with nothing prepared: Git says so in its output, not as an error. */
+export const NOTHING_RECORDED = /no changes added|nothing added to commit|nothing to commit/;
+
+/** The search put its own prefix (file name, line number) in the copy, in front of `line`. */
+export const prefixed = (text: string, line: string): string | undefined =>
+  text.split('\n').some((l) => l.trim() !== line && l.trimEnd().endsWith(line))
+    ? 'Le nom du fichier ou le numéro de ligne est entré dans la copie, devant chaque ligne. Il ne faut que le texte : la théorie montre comment.'
+    : undefined;
