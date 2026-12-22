@@ -1,10 +1,10 @@
 import type { TerminalState, TerminalEnv, CommandOutput, OutputLine } from './types';
 import { homeOf } from './macHome';
 import { addressOf, runDig, runNslookup, runResolveDnsName } from './dns';
+import { hostOfUrl, isIPv4, schemeOfUrl } from './publicNames';
 import { firstContact, runSshKeyscan } from './remoteHosts';
 import { askSite, refusesHttps, SITE_HOST, type SiteAnswer } from './localSite';
 
-const IPV4 = /^\d{1,3}(?:\.\d{1,3}){3}$/;
 
 /**
  * Options that take a value, per command: `ssh -p 2222 user@host` connects to
@@ -16,6 +16,20 @@ const VALUE_OPTIONS: Record<string, Set<string>> = {
   curl: new Set(['-w', '--write-out', '-o', '--output', '-u', '--user', '-X', '--request', '-H', '--header', '-d', '--data', '--data-raw', '-F', '--form', '-A', '--user-agent', '-e', '--referer', '-b', '--cookie', '-c', '--cookie-jar', '-m', '--max-time', '-x', '--proxy']),
   wget: new Set(['-O', '--output-document', '-o', '--output-file', '-i', '--input-file', '-P', '--directory-prefix', '-t', '--tries', '-T', '--timeout', '--limit-rate', '-U', '--user-agent']),
 };
+
+/** The schemes this `curl` speaks, among those a learner may type. */
+const CURL_SCHEMES = new Set(['http', 'https', 'ftp', 'ftps', 'file', 'sftp', 'scp', 'ws', 'wss']);
+
+const noSuchHost = (state: TerminalState, host: string): boolean => host !== '' && addressOf(state, host) === undefined;
+
+/** What `ssh` says of a name that does not exist, as each system words it. */
+function unresolved(host: string, env: TerminalEnv): string {
+  const why = env === 'windows' ? 'No such host is known. ' : env === 'macos' ? 'nodename nor servname provided, or not known' : 'Name or service not known';
+  return `ssh: Could not resolve hostname ${host}: ${why}`;
+}
+
+/** The server an `scp` operand names (`bob@serveur:/tmp`); a Windows drive (`C:\`) is not one. */
+const scpHost = (operand: string): string | undefined => /^(?:[^/\\:@]+@)?([^/\\:@]{2,}):/.exec(operand)?.[1];
 
 /** The operands, without the options and their values. */
 function operands(cmd: string, args: string[]): string[] {
@@ -148,7 +162,7 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
         // Windows ping: its own wording.
         return {
           lines: [
-            { text: IPV4.test(host) ? `Pinging ${host} with 32 bytes of data:` : `Pinging ${host} [${ip}] with 32 bytes of data:`, type: 'output' },
+            { text: isIPv4(host) ? `Pinging ${host} with 32 bytes of data:` : `Pinging ${host} [${ip}] with 32 bytes of data:`, type: 'output' },
             ...Array.from({ length: count }, (_, i) => ({ text: `Reply from ${ip}: bytes=32 time=${times[i % times.length]}ms TTL=117`, type: 'output' as const })),
             { text: '', type: 'output' },
             { text: `Ping statistics for ${ip}:`, type: 'output' },
@@ -172,8 +186,20 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
 
     case 'curl': {
       args = splitShortOptions('curl', args);
+      const last = args[args.length - 1] ?? '';
+      if (VALUE_OPTIONS.curl.has(last)) {
+        return { lines: textLines(`curl: option ${last}: requires parameter\ncurl: try 'curl --help' or 'curl --manual' for more information`).map((l) => ({ ...l, type: 'error' as const })), newState, status: 2 };
+      }
       const url = operands('curl', args)[0] ?? '';
       if (!url) return { lines: [{ text: 'Usage: curl [options] <url>', type: 'error' }], newState };
+      // `-s` keeps quiet about errors, unless `-S` asks for them back.
+      const failed = (status: number, text: string): CommandOutput => ({
+        lines: (args.includes('-s') || args.includes('--silent')) && !args.includes('-S') && !args.includes('--show-error')
+          ? [] : [{ text: `curl: (${status}) ${text}`, type: 'error' }],
+        newState, status,
+      });
+      const scheme = schemeOfUrl(url);
+      if (scheme && !CURL_SCHEMES.has(scheme)) return failed(1, `Protocol "${scheme}" not supported`);
       if (refusesHttps(newState, env, url)) {
         return { lines: [{ text: `curl: (7) Failed to connect to ${SITE_HOST} port 443 after 1 ms: Couldn't connect to server`, type: 'error' }], newState, status: 7 };
       }
@@ -186,6 +212,7 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
         const before = next && args.some((a) => ['-I', '--head', '-i', '--include'].includes(a)) ? [...first.headers, ''] : [];
         return curlSite(args, { ...site, body: io ? io.charge(site.body) : site.body }, newState, save, before);
       }
+      if (scheme !== 'file' && noSuchHost(newState, hostOfUrl(url))) return failed(6, `Could not resolve host: ${hostOfUrl(url)}`);
       const urlHost = url.replace(/^https?:\/\//, '').split('/')[0] ?? 'server';
       if (args.includes('-I') || args.includes('--head')) {
         return {
@@ -267,6 +294,23 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
           newState, status: 8,
         };
       }
+      const scheme = schemeOfUrl(url);
+      if (scheme && !['http', 'https', 'ftp', 'ftps'].includes(scheme)) {
+        return { lines: [{ text: `${url}: Unsupported scheme.`, type: 'error' }], newState, status: 1 };
+      }
+      const host = hostOfUrl(url);
+      if (!site && noSuchHost(newState, host)) {
+        const quiet = args.includes('-q') || args.includes('--quiet');
+        const stamp = new Date().toISOString().slice(0, 19).replace('T', ' ');
+        return {
+          lines: quiet ? [] : [
+            { text: `--${stamp}--  ${scheme ? url : `http://${url}`}`, type: 'output' },
+            { text: `Resolving ${host} (${host})... failed: Name or service not known.`, type: 'output' },
+            { text: `wget: unable to resolve host address ‘${host}’`, type: 'error' },
+          ],
+          newState, status: 4,
+        };
+      }
       const content = site ? (io ? io.charge(site.body) : site.body) : downloadedContent(url);
       const named = optionValue(args, '-O', '--output-document');
       if (named === '-') {
@@ -318,6 +362,14 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
         const page = `${site.status} ${site.reason}`;
         return { lines: ['Invoke-WebRequest: ', page, '', page, site.headers[1].replace('Server: ', '')].map((text) => ({ text, type: 'error' as const })), newState, status: 1 };
       }
+      const scheme = schemeOfUrl(url);
+      if (scheme && !['http', 'https', 'file', 'ftp'].includes(scheme)) {
+        return { lines: [{ text: `Invoke-WebRequest: The '${scheme}' scheme is not supported.`, type: 'error' }], newState, status: 1 };
+      }
+      if (!site && noSuchHost(newState, hostOfUrl(url))) {
+        const port = /:(\d+)(?:[/?#]|$)/.exec(url.replace(/^[a-z]+:\/\//i, ''))?.[1] ?? (scheme === 'https' ? '443' : '80');
+        return { lines: [{ text: `Invoke-WebRequest: No such host is known. (${hostOfUrl(url)}:${port})`, type: 'error' }], newState, status: 1 };
+      }
       const content = site ? (io ? io.charge(site.body) : site.body) : downloadedContent(url);
       if (outFile) {
         let state = newState;
@@ -359,6 +411,8 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
       if (!target) return { lines: [{ text: 'Usage: ssh user@hostname', type: 'error' }], newState };
       const asked = firstContact(newState, target);
       if (asked) return { ...asked, newState };
+      const host = target.slice(target.indexOf('@') + 1);
+      if (noSuchHost(newState, host)) return { lines: [{ text: unresolved(host, env), type: 'error' }], newState, status: 255 };
       return {
         lines: [
           { text: `ssh: connexion simulée vers ${target}`, type: 'info' },
@@ -375,6 +429,10 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
       }
       const target = args.find((a) => !a.startsWith('-') && a.includes('@')) ?? args.find((a) => !a.startsWith('-'));
       if (!target) return { lines: [{ text: 'Usage: /usr/bin/ssh-copy-id [-i [identity_file]] [-p port] [user@]hostname', type: 'error' }], newState };
+      const server = target.slice(target.indexOf('@') + 1);
+      if (noSuchHost(newState, server)) {
+        return { lines: [{ text: `/usr/bin/ssh-copy-id: ERROR: ${unresolved(server, env)}`, type: 'error' }], newState, status: 1 };
+      }
       return {
         lines: [
           { text: `/usr/bin/ssh-copy-id: INFO: Source of key(s) to be installed: "${homeOf(env)}/.ssh/id_ed25519.pub"`, type: 'output' },
@@ -398,6 +456,10 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
       const missing = files.slice(0, -1).filter((f) => !f.includes(':') && io && !io.exists(newState, f));
       if (missing.length) {
         return { lines: missing.map((f) => ({ text: `scp: stat local "${f}": No such file or directory`, type: 'error' as const })), newState, status: 255 };
+      }
+      const gone = files.map(scpHost).find((h) => h !== undefined && noSuchHost(newState, h));
+      if (gone !== undefined) {
+        return { lines: [{ text: unresolved(gone, env), type: 'error' }, { text: 'scp: Connection closed', type: 'error' }], newState, status: 255 };
       }
       // The progress line shows the file name, without its folder.
       const src = (files[0].split(':').pop() ?? files[0]).replace(/\/+$/, '').split('/').pop() || files[0];

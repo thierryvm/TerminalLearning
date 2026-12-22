@@ -1,3 +1,4 @@
+import { isIPv4, publicAddress } from './publicNames';
 import type { OutputLine, TerminalEnv, TerminalState } from './types';
 import { activityOf, type DnsRecordType } from './activity';
 import type { TextToolResult } from './textTools';
@@ -8,23 +9,26 @@ import type { TextToolResult } from './textTools';
  * server on 22 December 2026; the long form of `dig` is cut to what a lesson
  * reads. Resolve-DnsName follows Microsoft's documentation.
  */
-const IPV4 = /^\d{1,3}(?:\.\d{1,3}){3}$/;
 const RESOLVER = '8.8.8.8';
 const TYPES = ['A', 'AAAA', 'MX', 'TXT', 'NS', 'CNAME', 'SOA', 'PTR', 'ANY'];
 const out = (texts: string[]): OutputLine[] => texts.map((text) => ({ text, type: 'output' }));
 /** DNS ignores case and the final dot. */
 export const cleanName = (name: string): string => name.toLowerCase().replace(/\.$/, '');
 
-/** Every record of a name; undefined when the name does not exist. Outside a lesson, every name exists. */
+/** Every record of a name; undefined when the name does not exist. Outside a lesson, see publicNames. */
 function recordsOf(state: TerminalState, name: string): Partial<Record<DnsRecordType, string[]>> | undefined {
   const { dns } = activityOf(state);
   if (dns) return Object.prototype.hasOwnProperty.call(dns, name) ? dns[name] : undefined;
-  return { A: [name === 'google.com' ? '142.250.74.46' : '93.184.216.34'] };
+  const address = publicAddress(name, state.hostname);
+  return address === undefined ? undefined : { A: [address] };
 }
 
 /** The address of a host; undefined when it has none. An address stays itself. */
 export function addressOf(state: TerminalState, host: string): string | undefined {
-  return IPV4.test(host) ? host : recordsOf(state, cleanName(host))?.A?.[0];
+  const { hosts } = activityOf(state);
+  const name = cleanName(host);
+  if (hosts && Object.prototype.hasOwnProperty.call(hosts, name)) return hosts[name].address;
+  return isIPv4(host) ? host : recordsOf(state, cleanName(host))?.A?.[0];
 }
 
 type Answer = { exists: boolean; values: string[] };
