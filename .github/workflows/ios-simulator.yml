@@ -1,8 +1,8 @@
 name: iPhone Simulator
 
-# Real Safari in Apple's iOS Simulator (docs/ios-simulator.md). `macos-26` is a
-# STANDARD runner: free on a public repository. Never use a `-large` or `-xlarge`
-# label here, those are always billed.
+# Real Safari in Apple's iOS Simulator (docs/ios-simulator.md). `macos-26` and
+# `macos-26-intel` are STANDARD runners: free on a public repository. Never use a
+# `-large` or `-xlarge` label here, those are always billed.
 on:
   pull_request:
     branches: [main]
@@ -30,14 +30,16 @@ jobs:
     # Drafts wait: this runs on what is about to go online, not on every commit.
     # The `test-iphone` label runs it on a draft too, from the next push.
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft || contains(github.event.pull_request.labels.*.name, 'test-iphone')
-    runs-on: macos-26
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
+        # Two pools of machines: when Apple silicon ones run out, GitHub gives up on
+        # the job after 15 minutes. The Intel pool may still have one.
         include:
-          - { device: 'iPhone 14', slug: iphone-14 }
-          - { device: 'iPhone SE (3rd generation)', slug: iphone-se }
+          - { device: 'iPhone 14', slug: iphone-14, runner: macos-26-intel }
+          - { device: 'iPhone SE (3rd generation)', slug: iphone-se, runner: macos-26 }
     env:
       ARTIFACTS_DIR: ${{ github.workspace }}/ios-artifacts
     steps:
