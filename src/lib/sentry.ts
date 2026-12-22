@@ -39,6 +39,17 @@ export function createScrubString(patterns: typeof SCRUB_PATTERNS) {
   };
 }
 
+/** Scrubs the name and the text attributes of a performance span. */
+export function createScrubSpan(scrubString: ReturnType<typeof createScrubString>) {
+  return <T extends { name: string; attributes: Record<string, unknown> }>(span: T): T => ({
+    ...span,
+    name: scrubString(span.name) ?? span.name,
+    attributes: Object.fromEntries(
+      Object.entries(span.attributes).map(([k, v]) => [k, typeof v === 'string' ? scrubString(v) : v]),
+    ),
+  });
+}
+
 // Crawler / bot detection for Sentry noise filtering. Bots execute the SPA's JS
 // only partially and trip guards that never fire for real users (e.g. Applebot
 // resolving the curriculum dynamic import with an incomplete module namespace —
@@ -63,7 +74,11 @@ export function initSentry() {
     tunnel: '/api/sentry-tunnel',
     // Since v11 the SDK asks Sentry to record the sender's IP by default. We do
     // not want visitors' IPs, and behind the tunnel it is our server's anyway.
-    dataCollection: { userInfo: false },
+    // Query strings are dropped from every URL the SDK collects: they can carry
+    // a class code, a sign-in code or, on Supabase requests, an account id.
+    dataCollection: { userInfo: false, urlQueryParams: false },
+    // Performance spans never go through `beforeSend`: same patterns, applied here.
+    beforeSendSpan: createScrubSpan(createScrubString(SCRUB_PATTERNS)),
     environment: import.meta.env.MODE,
     integrations: [Sentry.browserTracingIntegration()],
     // Capture 10% of transactions in production, 100% in dev
