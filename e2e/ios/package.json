@@ -4,6 +4,7 @@
   "description": "Drives real Safari in the iOS Simulator. Kept out of the app's own dependencies: only the macOS workflow installs it.",
   "type": "module",
   "scripts": {
+    "serve": "node serve.ts ../../dist",
     "appium": "appium --log-level warn --log-timestamp",
     "wda": "appium driver run xcuitest download-wda -- --platform=ios --kind=sim",
     "test": "node --test --test-concurrency=1 safari.ios.ts"

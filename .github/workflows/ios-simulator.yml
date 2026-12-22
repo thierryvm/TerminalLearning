@@ -25,21 +25,53 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  safari:
-    name: Safari · ${{ matrix.device }}
+  # Linux builds the site in a minute or two; the scarce Macs only drive Safari.
+  build:
+    name: Build
     # Drafts wait: this runs on what is about to go online, not on every commit.
     # The `test-iphone` label runs it on a draft too, from the next push.
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft || contains(github.event.pull_request.labels.*.name, 'test-iphone')
-    runs-on: ${{ matrix.runner }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      - name: Build
+        env:
+          VITE_AI_TUTOR_ENABLED: 'true'
+        run: |
+          npm ci --legacy-peer-deps
+          npm run build
+
+      - name: Hand the site over
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: dist
+          retention-days: 1
+
+  safari:
+    name: Safari · ${{ matrix.device }}
+    needs: build
+    # Intel on purpose: the Apple silicon pool (`macos-26`) was out of machines, and
+    # GitHub gives up on a job after 15 minutes in the queue.
+    runs-on: macos-26-intel
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        # Two pools of machines: when Apple silicon ones run out, GitHub gives up on
-        # the job after 15 minutes. The Intel pool may still have one.
         include:
-          - { device: 'iPhone 14', slug: iphone-14, runner: macos-26-intel }
-          - { device: 'iPhone SE (3rd generation)', slug: iphone-se, runner: macos-26 }
+          - { device: 'iPhone 14', slug: iphone-14 }
+          - { device: 'iPhone SE (3rd generation)', slug: iphone-se }
     env:
       ARTIFACTS_DIR: ${{ github.workspace }}/ios-artifacts
     steps:
@@ -53,9 +85,23 @@ jobs:
         with:
           node-version-file: '.nvmrc'
           cache: 'npm'
-          cache-dependency-path: |
-            package-lock.json
-            e2e/ios/package-lock.json
+          cache-dependency-path: e2e/ios/package-lock.json
+
+      - name: Fetch the site
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: dist
+
+      # Before the simulator boots: a booting iPhone takes most of the machine.
+      - name: Install Appium
+        working-directory: e2e/ios
+        run: |
+          npm ci --ignore-scripts
+          # The one install script we need: it compiles the bridge to the simulator.
+          npm rebuild @appium/coresim
+          npm run wda -- --outdir="$RUNNER_TEMP/wda"
+          echo "WDA_PATH=$RUNNER_TEMP/wda/WebDriverAgentRunner-Runner.app" >> "$GITHUB_ENV"
 
       - name: Boot the simulator
         env:
@@ -65,32 +111,33 @@ jobs:
           udid=$(xcrun simctl create tl-test "$DEVICE")
           echo "SIMULATOR_UDID=$udid" >> "$GITHUB_ENV"
           xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid"
 
-      - name: Install dependencies
-        run: |
-          npm ci --legacy-peer-deps
-          npm ci --ignore-scripts --prefix e2e/ios
-
-      - name: Build and serve the app
-        env:
-          VITE_AI_TUTOR_ENABLED: 'true'
-        run: |
-          npm run build
-          nohup npx vite preview --port 4173 --strictPort > "$ARTIFACTS_DIR/serveur.log" 2>&1 &
-
-      - name: Start Appium
+      - name: Start the site and Appium
         working-directory: e2e/ios
         run: |
-          npm run wda -- --outdir="$RUNNER_TEMP/wda"
-          echo "WDA_PATH=$RUNNER_TEMP/wda/WebDriverAgentRunner-Runner.app" >> "$GITHUB_ENV"
+          nohup npm run serve > "$ARTIFACTS_DIR/serveur.log" 2>&1 &
           nohup npm run appium > "$ARTIFACTS_DIR/appium.log" 2>&1 &
-          curl -sS -o /dev/null --retry 30 --retry-delay 2 --retry-connrefused http://127.0.0.1:4723/status
-          curl -sS -o /dev/null --retry 30 --retry-delay 2 --retry-connrefused http://localhost:4173/
-          xcrun simctl bootstatus "$SIMULATOR_UDID"
+          for url in http://127.0.0.1:4723/status http://localhost:4173/; do
+            curl -sS -o /dev/null --retry 60 --retry-delay 2 --retry-all-errors "$url"
+          done
 
       - name: Test in Safari
         working-directory: e2e/ios
         run: npm test
+
+      - name: Last words of Appium
+        if: failure()
+        run: grep -iE 'error|warn' "$ARTIFACTS_DIR/appium.log" | tail -60 | cut -c1-400
+
+      - name: TEMPORARY screenshots in the log
+        if: always()
+        run: |
+          for f in "$ARTIFACTS_DIR"/*.png; do
+            sips -s format jpeg -s formatOptions 55 --resampleWidth 390 "$f" --out /tmp/i.jpg >/dev/null
+            echo "IMG $(basename "$f" .png) $(base64 -i /tmp/i.jpg | tr -d '\n')"
+          done
+          for f in "$ARTIFACTS_DIR"/*.xml; do echo "XML $(basename "$f" .xml) $(gzip -c "$f" | base64 | tr -d '\n')"; done
 
       - name: Keep the screenshots
         if: always()
