@@ -975,8 +975,8 @@ const STEP_FEEDBACK: Entry[] = [
     'The file is empty, but it is still published. Delete it: `rm` takes it off the site.',
   ],
   [
-    'Écrivez le mot `Retest` dans la ligne ajoutée : c\'est le nom de cette partie dans tous les rapports.',
-    'Write the word `Retest` in the line you add: it is the name of this part in every report.',
+    'La ligne attendue est `Retest: 3/3` : le nom de cette partie, puis trois failles corrigées sur trois.',
+    'The expected line is `Retest: 3/3`: the name of this part, then three weaknesses fixed out of three.',
   ],
   [
     'Ce terminal d\'entraînement simule sudo sshd -t (vérifier la configuration) et sudo sshd -T (afficher les réglages en vigueur).',
@@ -1099,8 +1099,8 @@ const STEP_FEEDBACK: Entry[] = [
     'The destination is missing: add `> rapport.md` at the end, in your home folder.',
   ],
   [
-    'La ligne de la contre-visite a disparu : remettez-la avec `echo "Retest: 3/3" >> rapport.md`.',
-    'The line of the retest is gone: put it back with `echo "Retest: 3/3" >> rapport.md`.',
+    'La ligne `Retest: 3/3` a disparu du rapport : remettez-la à la fin, avec les deux chevrons.',
+    'The line `Retest: 3/3` is gone from the report: put it back at the end, with the two arrows.',
   ],
   [
     'C\'est l\'empreinte de vos notes. Le client recevra `rapport.md` : mesurez ce fichier-là.',
@@ -1235,20 +1235,80 @@ const STEP_FEEDBACK: Entry[] = [
     '`config.php` now belongs to `{0}`: the web server can no longer read it. Give it back with `sudo chown {1} /var/www/site/config.php`.',
   ],
   [
-    'Le journal existe, mais sans la ligne `Scope:` : écrivez-la avec `echo "Scope: boulangerie.example" > test.log`.',
-    'The log exists, but without the `Scope:` line: write it with `echo "Scope: boulangerie.example" > test.log`.',
+    'Le journal existe, mais sans la bonne première ligne : elle doit dire `Scope: boulangerie.example`, le client de cet exercice.',
+    'The log exists, but without the right first line: it must say `Scope: boulangerie.example`, the client of this exercise.',
   ],
   [
     'Le texte s\'est affiché, mais il n\'est écrit nulle part : ajoutez `> test.log` à la fin.',
     'The text was shown, but it is written nowhere: add `> test.log` at the end.',
   ],
   [
-    'La ligne de `whoami` a disparu du journal : ajoutez-la de nouveau avec `whoami >> test.log`.',
-    'The `whoami` line is gone from the log: add it again with `whoami >> test.log`.',
+    'C\'est le nom du système, sans sa version : une autre option de la même commande donne tout.',
+    'That is the name of the system, without its version: another option of the same command gives everything.',
   ],
   [
-    'Sous Windows, `id` n\'existe pas : tapez `whoami`.',
-    'On Windows, `id` does not exist: type `whoami`.',
+    'Vous avez changé les droits du dossier `/var/www/site`, et le serveur web ne peut plus y entrer. Remettez le dossier en `755` : seul `config.php` doit changer.',
+    'You changed the rights of the folder `/var/www/site`, and the web server can no longer enter it. Put the folder back to `755`: only `config.php` must change.',
+  ],
+  [
+    'C\'est bien un mot de passe, mais celui de la configuration du site. Cherchez dans la copie trouvée à l\'étape 1.',
+    'It is a password, but the one of the site\'s configuration. Search the copy found in step 1.',
+  ],
+  [
+    'Vous tenez un fichier sur deux. Une seule commande peut fouiller tout `/var/www`, sans tenir compte des majuscules.',
+    'You have one file out of two. A single command can search all of `/var/www`, capitals ignored.',
+  ],
+  [
+    'La copie est toujours dans le dossier du site, sous un autre nom : n\'importe qui peut encore la télécharger. Supprimez-la.',
+    'The copy is still in the folder of the site, under another name: anyone can still download it. Delete it.',
+  ],
+  [
+    'Ne décodez que la valeur, sans `DB_PASS=` devant : ce début n\'est pas du base64.',
+    'Decode the value only, without `DB_PASS=` in front: that beginning is not base64.',
+  ],
+  [
+    'C\'est l\'empreinte du texte que vous avez tapé, pas celle du fichier. Donnez le chemin du fichier à la commande, sans `echo`.',
+    'That is the fingerprint of the text you typed, not of the file. Give the path of the file to the command, without `echo`.',
+  ],
+  [
+    'Vous avez les en-têtes de ce fichier, pas son contenu : redemandez-le sans `-I`.',
+    'You have the headers of this file, not its content: ask for it again without `-I`.',
+  ],
+  [
+    'SSH ne voit pas ce réglage : vérifiez le dossier et le nom du fichier, `/etc/ssh/sshd_config.d/10-durcir.conf`.',
+    'SSH does not see this setting: check the folder and the name of the file, `/etc/ssh/sshd_config.d/10-durcir.conf`.',
+  ],
+  [
+    'SSH répond en minuscules, et `grep` en tient compte : écrivez le nom du réglage en minuscules.',
+    'SSH answers in lower case, and `grep` takes that into account: write the name of the setting in lower case.',
+  ],
+  [
+    'C\'est ce qui est écrit dans un fichier, pas forcément ce que SSH applique. Demandez-le à SSH lui-même, comme dans la théorie.',
+    'That is what a file says, not always what SSH applies. Ask SSH itself, as in the theory.',
+  ],
+  [
+    'Il faut voir les deux lignes. Pour chercher deux mots à la fois, `grep` a besoin de `-E`, et la barre se colle aux mots, sans espace.',
+    'Both lines must show. To look for two words at once, `grep` needs `-E`, and the bar touches the words, with no space.',
+  ],
+  [
+    'Le profil `Public` ne note toujours rien : vérifiez le nom du profil, `-Name`, et le réglage `-LogBlocked`.',
+    'The `Public` profile still records nothing: check the name of the profile, `-Name`, and the setting `-LogBlocked`.',
+  ],
+  [
+    '`rapport.md` a disparu : refaites-le à partir de `notes.txt`, sans la ligne du mot de passe, puis ajoutez `Retest: 3/3`.',
+    '`rapport.md` is gone: make it again from `notes.txt`, without the line of the password, then add `Retest: 3/3`.',
+  ],
+  [
+    'Le fichier n\'a plus le mot de passe, mais il est toujours là : supprimez-le.',
+    'The file no longer holds the password, but it is still there: delete it.',
+  ],
+  [
+    'La ligne de votre compte a disparu du journal : ajoutez-la de nouveau, avec les deux chevrons.',
+    'The line of your account is gone from the log: add it again, with the two arrows.',
+  ],
+  [
+    'Sous Windows, `id` n\'existe pas : la théorie donne la commande qui le remplace.',
+    'On Windows, `id` does not exist: the theory gives the command that replaces it.',
   ],
   [
     'Sans `-i`, `grep` respecte les majuscules et rate `DB_PASS` : ajoutez `-i`.',
@@ -1279,8 +1339,8 @@ const STEP_FEEDBACK: Entry[] = [
     'The web server can no longer read its own configuration: the site would go down. Mode `640` lets it read and closes the file to the others.',
   ],
   [
-    'Les autres comptes peuvent encore lire le fichier : le mode `640` ne laisse lire que le serveur web et son groupe.',
-    'The other accounts can still read the file: mode `640` lets only the web server and its group read it.',
+    'Les autres comptes ont encore un droit sur le fichier : le dernier chiffre du mode doit être `0`.',
+    'The other accounts still have a right on the file: the last digit of the mode must be `0`.',
   ],
   [
     '`{0}` n\'existe plus : la correction demandée garde le fichier et change ses droits. Cliquez sur « Réinitialiser » pour retrouver le serveur de départ.',

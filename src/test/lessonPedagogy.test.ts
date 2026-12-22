@@ -18,7 +18,7 @@ import { localizeLesson } from '../app/i18n/lessons';
 
 const ENVS: EnvId[] = ['linux', 'macos', 'windows'];
 
-const TO_REWRITE = new Set(['securite-offensive', 'ia-dev']);
+const TO_REWRITE = new Set(['ia-dev']);
 
 /** The very first command ever typed: the learner discovers the prompt itself. */
 const GUIDED = new Set(['navigation/orientation']);
@@ -49,7 +49,8 @@ function theoryUpTo(key: string, env: EnvId): string {
 
 /** The programs of a command line, one per pipe segment (`sudo` and the program it runs both count). */
 function programs(command: string): string[] {
-  return command.split('|').flatMap((part) => {
+  // A bar between quotes belongs to a pattern (`grep -E "a|b"`), not to a pipe.
+  return command.replace(/"[^"]*"/g, '""').split('|').flatMap((part) => {
     const words = part.trim().replace(/^\(/, '').split(/\s+/);
     // A script the learner writes or finds is not a command to teach.
     return (words[0] === 'sudo' ? words.slice(0, 2) : words.slice(0, 1)).filter((w) => /^[A-Za-z]/.test(w));

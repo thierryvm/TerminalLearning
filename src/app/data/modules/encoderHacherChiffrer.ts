@@ -8,7 +8,7 @@ import type { TerminalState } from '../commands/types';
 import { nodeAt } from '../commands/gitTree';
 import { homeDirExists, homeFileContent } from '../exerciseSteps';
 import { agentOf, auditFolder, ENCODED_SECRET, fingerprint } from '../offensiveSetup';
-import { output, typedByHand } from './offensiveChecks';
+import { HASHED_THE_TEXT, output, TEXT_HASHED, typedByHand } from './offensiveChecks';
 
 const agent = (state: TerminalState, env: EnvId): string | undefined => homeFileContent(state, 'audit', agentOf(env).name);
 /** No file of the audit folder holds the changed program any more (a new name does not count), and the folder is still there. */
@@ -40,9 +40,9 @@ export const encoderHacherChiffrer: Lesson = {
     },
     {
       type: 'code',
-      content: '$ echo U29sZWlsMjAyNg== | base64 -d\nSoleil2026',
+      content: '$ echo TmFtdXI= | base64 -d\nNamur',
       contentByEnv: {
-        windows: 'PS> [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("U29sZWlsMjAyNg=="))\nSoleil2026',
+        windows: 'PS> [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("TmFtdXI="))\nNamur',
       },
       label: 'Décoder du base64',
     },
@@ -57,9 +57,9 @@ export const encoderHacherChiffrer: Lesson = {
     },
     {
       type: 'code',
-      content: '$ echo bonjour | sha256sum\n9cec0af545144159bac85c7b908d5e0b9b0ef961497401c5ad8da26f065ad926  -\n$ echo Bonjour | sha256sum\n8dc2a6966f1be1644ec6b1f7223f47e53de5ad05e1c976736d948e7977a13dd3  -',
+      content: '$ echo bonjour | sha256sum\n9cec0af545144159bac85c7b908d5e0b9b0ef961497401c5ad8da26f065ad926  -\n$ echo Bonjour | sha256sum\n8dc2a6966f1be1644ec6b1f7223f47e53de5ad05e1c976736d948e7977a13dd3  -\n$ echo bonjour > essai.txt\n$ sha256sum essai.txt\n9cec0af545144159bac85c7b908d5e0b9b0ef961497401c5ad8da26f065ad926  essai.txt',
       contentByEnv: {
-        macos: '$ echo bonjour | shasum -a 256\n9cec0af545144159bac85c7b908d5e0b9b0ef961497401c5ad8da26f065ad926  -\n$ echo Bonjour | shasum -a 256\n8dc2a6966f1be1644ec6b1f7223f47e53de5ad05e1c976736d948e7977a13dd3  -',
+        macos: '$ echo bonjour | shasum -a 256\n9cec0af545144159bac85c7b908d5e0b9b0ef961497401c5ad8da26f065ad926  -\n$ echo Bonjour | shasum -a 256\n8dc2a6966f1be1644ec6b1f7223f47e53de5ad05e1c976736d948e7977a13dd3  -\n$ echo bonjour > essai.txt\n$ shasum -a 256 essai.txt\n9cec0af545144159bac85c7b908d5e0b9b0ef961497401c5ad8da26f065ad926  essai.txt',
         windows: 'PS> echo bonjour > a.txt\nPS> echo Bonjour > b.txt\nPS> (Get-FileHash a.txt).Hash\nPS> (Get-FileHash b.txt).Hash',
       },
       label: 'Une majuscule change toute l\'empreinte',
@@ -88,60 +88,40 @@ export const encoderHacherChiffrer: Lesson = {
   ],
   exercise: {
     instruction: 'Le client vous confie son dossier `audit`. Il affirme que son mot de passe est « chiffré » et que son agent de sauvegarde vient bien de l\'éditeur. Vérifiez les deux, puis retirez ce qui est dangereux.',
-    instructionByEnv: {
-      macos: 'Le client vous confie son dossier `audit`. Il affirme que son mot de passe est « chiffré » et que son agent de sauvegarde vient bien de l\'éditeur. Vérifiez les deux (sur un Mac, l\'empreinte se calcule avec `shasum`), puis retirez ce qui est dangereux.',
-      windows: 'Le client vous confie son dossier `audit`. Il affirme que son mot de passe est « chiffré » et que son agent de sauvegarde vient bien de l\'éditeur. Vérifiez les deux (sous Windows, l\'empreinte se calcule avec `Get-FileHash`), puis retirez ce qui est dangereux.',
-    },
-    hint: 'Tapez "cat audit/config.bak", puis "echo U29sZWlsMjAyNg== | base64 -d", puis "cat audit/agent.sh.sha256", puis "sha256sum audit/agent.sh", puis "rm audit/agent.sh"',
-    hintByEnv: {
-      macos: 'Tapez "cat audit/config.bak", puis "echo U29sZWlsMjAyNg== | base64 -d", puis "cat audit/agent.sh.sha256", puis "shasum -a 256 audit/agent.sh", puis "rm audit/agent.sh"',
-      windows: 'Tapez "Get-Content audit\\config.bak", puis "[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("U29sZWlsMjAyNg=="))", puis "Get-Content audit\\agent.ps1.sha256", puis "Get-FileHash audit\\agent.ps1", puis "Remove-Item audit\\agent.ps1"',
-    },
+    hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande avec un autre exemple : à vous de l\'adapter.',
     steps: [
       {
-        instruction: 'Lisez la configuration : `cat audit/config.bak`. À quoi ressemble la valeur de `DB_PASS` ?',
-        instructionByEnv: { windows: 'Lisez la configuration : `Get-Content audit\\config.bak`. À quoi ressemble la valeur de `DB_PASS` ?' },
-        hint: 'Tapez : cat audit/config.bak',
-        hintByEnv: { windows: 'Tapez : Get-Content audit\\config.bak' },
+        instruction: 'Lisez la configuration, `config.bak`, dans le dossier `audit`. À quoi ressemble la valeur de `DB_PASS` ?',
+        hint: 'La commande qui affiche un fichier, puis son chemin : le dossier d\'abord, le nom ensuite.',
         // Observation: the line of the file, or its decoded value for those who go straight there.
         check: ({ command, lines }) =>
           !typedByHand(command) && (/DB_PASS=U29s/.test(output(lines)) || output(lines).trim() === 'Soleil2026'),
         warn: ({ state }) => auditBroken(state, 'config.bak', ENCODED_SECRET),
       },
       {
-        instruction: 'Les deux `=` à la fin trahissent du base64. Décodez la valeur : `echo U29sZWlsMjAyNg== | base64 -d`.',
-        instructionByEnv: {
-          windows: 'Les deux `=` à la fin trahissent du base64. Décodez la valeur : `[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("U29sZWlsMjAyNg=="))`.',
-        },
-        hint: 'Tapez : echo U29sZWlsMjAyNg== | base64 -d',
-        hintByEnv: { windows: 'Tapez : [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("U29sZWlsMjAyNg=="))' },
+        instruction: 'Les deux `=` à la fin trahissent du base64. Retrouvez le mot de passe caché derrière cette valeur.',
+        hint: 'La théorie décode un autre mot. Remplacez-le par la valeur de `DB_PASS`, avec ses majuscules et ses deux `=`.',
         // Typing the answer (`echo Soleil2026`) is not decoding it.
         check: ({ command, lines }) => /Soleil2026/.test(output(lines)) && !/Soleil2026/.test(command),
         warn: ({ command, env }) => {
-          if (env !== 'windows' && /\bbase64\b/.test(command) && !/\s(-\w*d|--d)/.test(command)) return 'Sans `-d`, `base64` encode une deuxième fois : ajoutez `-d` pour décoder.';
+          if (env !== 'windows' && /\bbase64\b/.test(command) && !/\s(-\w*d|--d)/i.test(command)) return 'Sans `-d`, `base64` encode une deuxième fois : ajoutez `-d` pour décoder.';
           if (env === 'windows' && /^\[(System\.)?Convert\]::FromBase64String/i.test(command.trim())) return 'Ces nombres sont les octets du texte. Entourez la commande de `[Text.Encoding]::UTF8.GetString(…)` pour les lire.';
+          if (/base64/i.test(command) && /DB_PASS=/.test(command)) return 'Ne décodez que la valeur, sans `DB_PASS=` devant : ce début n\'est pas du base64.';
           if (/base64/i.test(command) && !command.includes(ENCODED_SECRET)) return NOT_ENCODED;
           return undefined;
         },
       },
       {
-        instruction: 'Le mot de passe se lit en une commande : ce n\'était pas un chiffrement. Passez à l\'agent de sauvegarde. Lisez l\'empreinte publiée par son éditeur : `cat audit/agent.sh.sha256`.',
-        instructionByEnv: {
-          windows: 'Le mot de passe se lit en une commande : ce n\'était pas un chiffrement. Passez à l\'agent de sauvegarde. Lisez l\'empreinte publiée par son éditeur : `Get-Content audit\\agent.ps1.sha256`.',
-        },
-        hint: 'Tapez : cat audit/agent.sh.sha256',
-        hintByEnv: { windows: 'Tapez : Get-Content audit\\agent.ps1.sha256' },
+        instruction: 'Le mot de passe se lit en une commande : ce n\'était pas un chiffrement. Passez à l\'agent de sauvegarde. Lisez l\'empreinte publiée par son éditeur : le fichier finit par `.sha256`.',
+        hint: 'Listez le dossier `audit` pour trouver le nom exact, puis affichez ce fichier.',
         check: ({ env, lines }) => output(lines).includes(fingerprint(agentOf(env).released)),
         warn: ({ env, state }) => auditBroken(state, `${agentOf(env).name}.sha256`, fingerprint(agentOf(env).released)),
       },
       {
-        instruction: 'Calculez l\'empreinte du fichier que le client a reçu : `sha256sum audit/agent.sh`. Comparez les premiers caractères des deux.',
-        instructionByEnv: {
-          macos: 'Calculez l\'empreinte du fichier que le client a reçu : `shasum -a 256 audit/agent.sh`. Comparez les premiers caractères des deux.',
-          windows: 'Calculez l\'empreinte du fichier que le client a reçu : `Get-FileHash audit\\agent.ps1`. Comparez les premiers caractères des deux : les majuscules ne comptent pas.',
-        },
-        hint: 'Tapez : sha256sum audit/agent.sh',
-        hintByEnv: { macos: 'Tapez : shasum -a 256 audit/agent.sh', windows: 'Tapez : Get-FileHash audit\\agent.ps1' },
+        instruction: 'Calculez l\'empreinte du fichier que le client a reçu, `agent.sh`. Comparez les premiers caractères des deux.',
+        instructionByEnv: { windows: 'Calculez l\'empreinte du fichier que le client a reçu, `agent.ps1`. Comparez les premiers caractères des deux : les majuscules ne comptent pas.' },
+        hint: 'La commande SHA-256 de la théorie, avec le chemin du fichier au lieu d\'un texte envoyé par un tube.',
+        hintByEnv: { windows: 'L\'applet de la théorie qui calcule une empreinte, puis le chemin du fichier.' },
         // Also done once the program is gone: there is nothing left to measure.
         check: ({ env, lines, state }) => {
           const content = agent(state, env);
@@ -150,15 +130,13 @@ export const encoderHacherChiffrer: Lesson = {
         warn: ({ command, env, state }) =>
           !homeDirExists(state, 'audit') ? FOLDER_GONE : /(sum|get-filehash)\b.*\.sha256/i.test(command)
             ? `C'est l'empreinte de l'empreinte : mesurez \`${agentOf(env).name}\`, sans \`.sha256\` à la fin.`
-            : undefined,
+            : TEXT_HASHED.test(command)
+              ? HASHED_THE_TEXT
+              : undefined,
       },
       {
-        instruction: 'Les deux empreintes diffèrent : quelqu\'un a modifié l\'agent après sa publication. Ne le lancez pas, supprimez-le : `rm audit/agent.sh`.',
-        instructionByEnv: {
-          windows: 'Les deux empreintes diffèrent : quelqu\'un a modifié l\'agent après sa publication. Ne le lancez pas, supprimez-le : `Remove-Item audit\\agent.ps1`.',
-        },
-        hint: 'Tapez : rm audit/agent.sh',
-        hintByEnv: { windows: 'Tapez : Remove-Item audit\\agent.ps1' },
+        instruction: 'Les deux empreintes diffèrent : quelqu\'un a modifié l\'agent après sa publication. Ne le lancez pas, supprimez-le.',
+        hint: 'La commande qui supprime un fichier, puis le chemin de l\'agent.',
         check: ({ env, state }) => agentGone(state, env),
         warn: ({ command, env, state }) => {
           if (!homeDirExists(state, 'audit')) return FOLDER_GONE;

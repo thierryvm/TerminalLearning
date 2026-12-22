@@ -522,6 +522,12 @@ export const forgottenSecrets: LessonSetup = {
     put('index.html', '<h1>Bienvenue sur le site de la boulangerie</h1>');
     put('config.php', "<?php\n$db_host = 'localhost';\n$db_user = 'site';\n$db_pass = 'Soleil2026';");
     put('.env.bak', 'DB_USER=site\nDB_PASS=Soleil2026\nMAIL_API_KEY=EXAMPLE_KEY_NOT_REAL');
+    // The other site, the one of the theory: the learner can replay its examples.
+    const other = env === 'windows' ? [...dir.slice(0, -1), 'exemple'] : ['srv', 'exemple'];
+    if (env !== 'windows') root = systemDir(root, ['srv']);
+    root = withNode(root, other, own({ type: 'directory', permissions: 'drwxr-xr-x', owner, group, children: {} }));
+    root = withNode(root, [...other, 'ancien.sql'], own(file('CREATE USER boutique;', '-rw-r--r--')));
+    root = withNode(root, [...other, 'reglages.php'], own(file("<?php\n$db_host = 'localhost';\n$db_user = 'boutique';", '-rw-r--r--')));
     return { ...s, root };
   },
   note: 'Le site web du client est dans /var/www/site : à auditer.',

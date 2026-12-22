@@ -11,3 +11,8 @@ export const typedByHand = (command: string): boolean => /^(echo|printf|write-ou
 
 /** The command was refused for lack of rights: the advice is `sudo`. */
 export const refused = ({ lines }: ExerciseCheckContext): boolean => /Permission denied|Operation not permitted/i.test(printed(lines));
+
+/** `echo rapport.md | sha256sum`: a plausible fingerprint, but of the name. */
+export const TEXT_HASHED = /^(echo|printf)\b.*\|\s*(sha256sum|shasum)\b/i;
+export const HASHED_THE_TEXT =
+  'C\'est l\'empreinte du texte que vous avez tapé, pas celle du fichier. Donnez le chemin du fichier à la commande, sans `echo`.';
