@@ -61,6 +61,7 @@ export interface AiTutorCopy {
     empty: string;
     mismatch: (provider: string, prefix: string) => string;
     saveFailed: string;
+    storageBlocked: string;
     footBefore: string;
     privacyLink: string;
     providerHelp: Readonly<Record<Provider, string>>;
@@ -147,6 +148,8 @@ export const AI_TUTOR_COPY: Record<Locale, AiTutorCopy> = {
       empty: 'La clé est vide.',
       mismatch: (provider, prefix) => `Cette clé ne correspond pas au provider ${provider} (préfixe attendu : ${prefix}).`,
       saveFailed: 'Erreur lors de la sauvegarde.',
+      storageBlocked:
+        "Ton navigateur refuse d'enregistrer la clé : le stockage du site est bloqué ou plein. Autorise les données de ce site (cookies et stockage) dans les réglages du navigateur, puis réessaie.",
       footBefore:
         'Ta clé reste sur ce navigateur uniquement. Aucun serveur Terminal Learning ne la voit. Les questions sont envoyées **directement** au provider choisi. Plus de détails dans la ',
       privacyLink: 'section IA de la politique de confidentialité',
@@ -255,6 +258,8 @@ export const AI_TUTOR_COPY: Record<Locale, AiTutorCopy> = {
       empty: 'The key is empty.',
       mismatch: (provider, prefix) => `This key does not match the ${provider} provider (expected prefix: ${prefix}).`,
       saveFailed: 'Error while saving.',
+      storageBlocked:
+        'Your browser refuses to save the key: storage for this site is blocked or full. Allow this site’s data (cookies and storage) in the browser settings, then try again.',
       footBefore:
         'Your key stays in this browser only. No Terminal Learning server sees it. Questions are sent **directly** to the provider you chose. More details in the ',
       privacyLink: 'AI section of the privacy policy',
