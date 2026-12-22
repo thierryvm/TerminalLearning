@@ -16,14 +16,15 @@ const note = (state: TerminalState): string => homeFileContent(state, NOTE) ?? '
 const names = (text: string, word: string): boolean => new RegExp(`(?<![\\w.])${word.replace(/\./g, '\\.')}(?![\\w]|\\.\\d)`, 'i').test(text);
 /** A copy of the log is not a finding: two of its lines are already too many. */
 const copied = (text: string): boolean => text.split('\n').filter((l) => /sshd\[\d+\]:|"GET \//.test(l)).length > 1;
-/** A note may rule one candidate out; listing them all concludes nothing. */
-const listed = (text: string, words: string[]): boolean => words.filter((w) => names(text, w)).length > 1;
-const otherAddress = (text: string): boolean =>
-  listed(text, [CASE.loudest, '192.168.1.44']) ||
-  // Addresses alone on a line, several of them: nothing says which one.
-  text.split('\n').some((l) => /^[\d.\s,;]+$/.test(l) && (l.match(/\d+(?:\.\d+){3}/g)?.length ?? 0) > 1);
-const otherAccount = (text: string): boolean => listed(text, ['root', 'admin', 'user']);
-const otherTime = (text: string): boolean => [/(?<!\d)0?1\s?[:hH]\s?05(?!\d)/, /(?<!\d)0?8\s?[:hH]\s?(?:29|30)(?!\d)/].every((time) => time.test(text));
+/**
+ * A line that is only a list of candidates concludes nothing. A sentence that
+ * rules some of them out (« pas root ni admin ») is a conclusion.
+ */
+const bareList = (text: string, candidate: RegExp): boolean =>
+  text.split('\n').some((line) => new Set(line.match(candidate)).size > 1 && !line.replace(candidate, '').replace(/[\s,;]/g, ''));
+const otherAddress = (text: string): boolean => bareList(text, /\d{1,3}(?:\.\d{1,3}){3}/g);
+const otherAccount = (text: string): boolean => bareList(text, /\b(?:claire|root|admin|user|test)\b/gi);
+const otherTime = (text: string): boolean => bareList(text, /\d{1,2}\s?[:hH]\s?\d{2}(?::\d{2})?/g);
 const CHOOSE = 'Un rapport tranche : gardez seulement ce qui concerne l\'intrus. Réécrivez la note avec `>`.';
 const hasAddress = (state: TerminalState): boolean => names(note(state), CASE.address) && !otherAddress(note(state)) && !copied(note(state));
 const hasAccount = (state: TerminalState): boolean => hasAddress(state) && names(note(state), CASE.account) && !otherAccount(note(state));

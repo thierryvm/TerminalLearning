@@ -3021,7 +3021,8 @@ function runPipeline(state: TerminalState, stages: Stage[], env: TerminalEnv): P
 
     // The shell empties a file it redirects to before the command runs: `sort f > f` loses f.
     let start = base;
-    if (env !== 'windows' && !openError) {
+    // bash expands `$(…)` first, so `echo "$(cat f)" > f` keeps f: such a command is left as it is.
+    if (env !== 'windows' && !openError && !/\$\(|`/.test(stage.text)) {
       for (const f of files.values()) {
         if (!f.append && getNode(start.root, f.path)) start = { ...start, root: writeFileAt(start.root, f.path, '', false) };
       }
@@ -4694,11 +4695,13 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
       {
         // Ubuntu 24.04's kernel, as /etc/os-release says which Ubuntu this is.
         const release = '6.8.0-49-generic';
-        if (args.includes('-a')) {
+        const flags = args.filter((a) => /^-[a-z]+$/.test(a)).join('');
+        if (flags.includes('a')) {
           return { lines: [{ text: `Linux ${newState.hostname} ${release} #49-Ubuntu SMP x86_64 x86_64 x86_64 GNU/Linux`, type: 'output' }], newState };
         }
-        const asked: Record<string, string> = { '-s': 'Linux', '-n': newState.hostname, '-r': release, '-m': 'x86_64' };
-        const text = args.map((a) => asked[a]).filter(Boolean).join(' ') || 'Linux';
+        // Whatever the order typed, uname prints: system, host, release, machine.
+        const parts: [string, string][] = [['s', 'Linux'], ['n', newState.hostname], ['r', release], ['m', 'x86_64']];
+        const text = parts.filter(([flag]) => flags.includes(flag)).map(([, part]) => part).join(' ') || 'Linux';
         return { lines: [{ text, type: 'output' }], newState };
       }
 

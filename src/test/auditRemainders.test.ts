@@ -59,6 +59,20 @@ describe('journal and comparison answers that were too easy', () => {
   });
 });
 
+describe('honest reports still pass', () => {
+  it.each([
+    'echo "198.51.100.140 (pas 192.0.2.200 ni 192.168.1.44), compte claire, pas root ni admin, à 03:47, pas 01:05 ni 08:30" > incident.md',
+    'echo "Accepted password for user claire from 198.51.100.140 at 03:47, root failed" > incident.md',
+  ])('%s', (command) => {
+    expect(play('journaux/mission-enquete', 'linux', [command, command, command]).step).toBe(3);
+  });
+
+  it('refuses the three bare lists', () => {
+    const notes = ['echo 198.51.100.140 > incident.md', 'echo "root admin claire user" >> incident.md'];
+    expect(play('journaux/mission-enquete', 'linux', notes).step).toBe(1);
+  });
+});
+
 describe('the terminal matches what the lessons say', () => {
   it('sends as many pings as asked', () => {
     expect(run('linux', ['ping -c 4 example.com']).text).toContain('4 packets transmitted');
@@ -82,6 +96,10 @@ describe('the terminal matches what the lessons say', () => {
     expect(run('linux', ['echo plus >> Documents/notes.txt', 'cat Documents/notes.txt']).text).toContain('plus');
   });
 
+  it('keeps a file rewritten from its own content', () => {
+    expect(run('linux', ['cd Documents', 'echo "$(cat notes.txt)" > notes.txt', 'cat notes.txt']).text).toContain('Mes notes');
+  });
+
   it('does not leave a broken terminal after `sudo rm -rf /*`', () => {
     const { state, text } = run('linux', ['sudo rm -rf /*']);
     expect(text).toContain('effacerait tout le système');
@@ -90,6 +108,7 @@ describe('the terminal matches what the lessons say', () => {
 
   it('knows the kernel and the groups', () => {
     expect(run('linux', ['uname -r']).text).toBe('6.8.0-49-generic');
+    expect(run('linux', ['uname -rs']).text).toBe('Linux 6.8.0-49-generic');
     expect(run('linux', ['groups']).text).toContain('sudo');
   });
 
