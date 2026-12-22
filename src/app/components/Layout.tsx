@@ -5,12 +5,14 @@ import { useLocale } from '../i18n/locale';
 import { APP_COPY } from '../i18n/app';
 import { useEnvironment } from '../context/EnvironmentContext';
 import { ENV_GLOW } from './landing/envGlow';
+import { useRoomAboveKeyboard } from '../hooks/useRoomAboveKeyboard';
 import type { LayoutChrome } from './layoutChrome';
 
 export function Layout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const t = APP_COPY[useLocale()].sidebar;
   const main = useMainScrollRestoration();
+  useRoomAboveKeyboard();
   const { selectedEnv } = useEnvironment();
   // A page with its own top bar (the lesson) takes the menu button into it on a phone.
   const [ownTopBar, setOwnTopBar] = useState(false);
@@ -19,7 +21,7 @@ export function Layout() {
   return (
     // The colour of the chosen system lights every page of the app (titles, cards).
     <div
-      className="tl-page h-dvh flex overflow-hidden bg-[var(--github-bg)]"
+      className="tl-page tl-shell h-dvh flex overflow-hidden bg-[var(--github-bg)]"
       style={{ '--env-glow': ENV_GLOW[selectedEnv] } as CSSProperties}
     >
       {/* Keyboard users jump past the menu and its 12 modules straight to the page. */}

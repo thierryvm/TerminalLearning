@@ -838,6 +838,21 @@
       padding-right: 420px;
     }
   }
+  /* The on-screen keyboard is open for the terminal (useRoomAboveKeyboard):
+     everything fits in the height left above it, --tl-room. */
+  :root[data-terminal-keyboard] .tl-shell {
+    height: var(--tl-room);
+  }
+  :root[data-terminal-keyboard] .tl-app-terminal {
+    max-height: calc(var(--tl-room) - 4rem);
+  }
+  :root[data-terminal-keyboard] .tl-lesson-footer {
+    display: none;
+  }
+  :root[data-terminal-keyboard] .tl-tutor-button {
+    top: calc(var(--tl-room) - 4.25rem);
+    bottom: auto;
+  }
   /* A card whose top edge carries a hairline of its colour. */
   .tl-accent-top {
     position: relative;
