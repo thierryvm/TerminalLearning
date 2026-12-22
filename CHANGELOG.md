@@ -5,6 +5,18 @@
 
 ---
 
+## 📦 22 décembre 2026 — Libérer un disque, faire une archive
+
+*Module Fichiers · 95 leçons · quatre parcours métier*
+
+**Le défi :** un disque plein arrête un site sans prévenir, et une sauvegarde jamais ouverte ne vaut rien. Le parcours Administration système annonçait ces leçons « bientôt », et le terminal d'entraînement ne savait pas les simuler.
+
+**La décision :** trois leçons de plus dans le module Fichiers. On cherche ce qui remplit un disque et on le supprime, on archive un dossier avec `tar` puis on prouve que la sauvegarde se restaure, on ouvre un `.zip` reçu sans répandre ses fichiers partout. Les gros fichiers sont fictifs : ils n'ont qu'une taille, et la place revient vraiment quand on les supprime. Sous Windows, on apprend `Get-PSDrive`, `Compress-Archive` et `Expand-Archive`.
+
+**L'impact :** les sorties de Linux et de PowerShell 7.7 ont été relevées sur de vrais outils, et celles de `tar` sous macOS sur le même programme, libarchive. Quatre compétences annoncées « bientôt » s'apprennent maintenant, dans quatre parcours : Administration système, Data, Support et Créatifs. La page Référence passe à 93 commandes.
+
+---
+
 ## 🕵️ 22 décembre 2026 — Journaux et détection, le côté du défenseur
 
 *Nouveau module · 5 leçons · 92 leçons en tout*

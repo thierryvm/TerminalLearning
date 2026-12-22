@@ -51,8 +51,13 @@ export const foldersToSend: LessonSetup = {
     return [
       ['photos', folder({ 'lac.jpg': heavy(2), 'montagne.jpg': heavy(3) })] as const,
       ['affiches', folder({ 'concert.png': heavy(6), 'fete.png': heavy(5) })] as const,
+      ['partitions.zip', file(pack('zip', [
+        { name: 'partitions', permissions: 'drwxr-xr-x', ...OWN },
+        sent('partitions/guitare.pdf', heavyContent(400 * 1024)),
+        sent('partitions/piano.pdf', heavyContent(600 * 1024)),
+      ], true))] as const,
       ['downloads', folder({ 'voyage.zip': file(received) })] as const,
     ].reduce((state, [name, node]) => inHome(state, name, node), s);
   },
-  note: 'Deux dossiers d\'images, photos et affiches, et une archive reçue : downloads/voyage.zip.',
+  note: 'Deux dossiers d\'images (photos et affiches) et deux archives reçues : partitions.zip et downloads/voyage.zip.',
 };

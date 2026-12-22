@@ -90,12 +90,12 @@ describe('lesson fidelity — the lesson command validates and prints no error',
  * `documents/notes.txt` → `documents\notes.txt`; URLs and options are left alone.
  * Git commands too: `feature/ma-feature` is a branch name, not a path, and real
  * Git on Windows does not accept `feature\ma-feature` for it either. The switches
- * of icacls (`/remove:g`) are not paths.
+ * of icacls (`/remove:g`) and a division (`/ 1MB`) are not paths.
  */
 const withBackslashes = (cmd: string) =>
   /^git\s/.test(cmd)
     ? cmd
-    : cmd.split(' ').map((t) => (t.includes('://') || t.startsWith('-') || /^\/remove\b/.test(t) ? t : t.replace(/\//g, '\\'))).join(' ');
+    : cmd.split(' ').map((t) => (t === '/' || t.includes('://') || t.startsWith('-') || /^\/remove\b/.test(t) ? t : t.replace(/\//g, '\\'))).join(' ');
 
 describe('lesson fidelity — Windows paths written with backslashes', () => {
   const windowsCases = cases.filter(({ key, env }) => {

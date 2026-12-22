@@ -1,0 +1,138 @@
+/**
+ * Disk space and archives: the commands and their three lessons. Expected
+ * values: GNU coreutils 9.4, GNU tar 1.35, bsdtar 3.7, Info-ZIP and PowerShell
+ * 7.7, captured on 22 December 2026.
+ */
+import { describe, expect, it } from 'vitest';
+import { getLessonById, type EnvId } from '@/app/data/curriculum';
+import { homeFileContent, progressExercise } from '@/app/data/exerciseSteps';
+import { createInitialState, processCommand } from '@/app/data/terminalEngine';
+import { foldersToSend, fullDisk } from '@/app/data/diskSetup';
+import { pack, unpack } from '@/app/data/commands/archivePack';
+
+function run(env: EnvId, cmds: string[], state = createInitialState()) {
+  let lines: string[] = [];
+  let status = 0;
+  for (const cmd of cmds) {
+    const r = processCommand(state, cmd, env);
+    state = r.newState;
+    lines = r.lines.flatMap((l) => l.text.split('\n'));
+    status = r.status ?? 0;
+  }
+  return { lines, state, status };
+}
+const disk = (env: EnvId) => fullDisk.apply(createInitialState(), env);
+const parcels = (env: EnvId) => foldersToSend.apply(createInitialState(), env);
+
+/** Plays a lesson: the step reached, and the advice after the last command. */
+function play(lesson: string, env: EnvId, cmds: string[]) {
+  const exercise = getLessonById('fichiers', lesson)!.exercise!;
+  let state = exercise.setup?.apply(createInitialState(), env) ?? createInitialState();
+  let index = 0;
+  let warn: string | undefined;
+  for (const command of cmds) {
+    const { lines, newState } = processCommand(state, command, env);
+    const ctx = { command, env, lines, state: newState, prevState: state };
+    state = newState;
+    index = progressExercise(exercise, index, ctx).index;
+    warn = exercise.steps?.[index]?.warn?.(ctx);
+  }
+  return { index, warn, done: index >= (exercise.steps?.length ?? 1) };
+}
+
+describe('du and df', () => {
+  it('measures a folder and what it holds', () => {
+    expect(run('linux', ['du -sh photos/*'], disk('linux')).lines).toEqual(['1.2G\tphotos/ete', '301M\tphotos/hiver']);
+    expect(run('linux', ['du -sh nope'])).toMatchObject({ lines: ["du: cannot access 'nope': No such file or directory"], status: 1 });
+  });
+
+  it('gives the room back when the big file goes, not when it moves', () => {
+    const free = (cmds: string[]) => run('linux', [...cmds, 'df -h .'], disk('linux')).lines[1].split(/\s+/)[4];
+    expect(free([])).toBe('99%');
+    expect(free(['mv downloads/installateurs/jeu-demo.iso documents'])).toBe('99%');
+    expect(free(['rm downloads/installateurs/jeu-demo.iso'])).toBe('59%');
+  });
+
+  it('adds up sizes in PowerShell', () => {
+    expect(run('windows', ['(Get-ChildItem photos -Recurse | Measure-Object Length -Sum).Sum / 1MB'], disk('windows')).lines).toEqual(['1500']);
+    expect(run('windows', ['Get-ChildItem photos -Recurse | Measure-Object -Property Length -Sum'], disk('windows')).lines).toEqual([
+      '', 'Count             : 2', 'Average           : ', 'Sum               : 1572864000', 'Maximum           : ', 'Minimum           : ',
+      'StandardDeviation : ', 'Property          : Length', '',
+    ]);
+  });
+});
+
+describe('tar, zip and unzip', () => {
+  it('gives back the very same files', () => {
+    const { state } = run('linux', ['tar -czf d.tar.gz documents', 'mkdir copie', 'tar -xzf d.tar.gz -C copie']);
+    expect(homeFileContent(state, 'copie', 'documents', 'notes.txt')).toBe(homeFileContent(state, 'documents', 'notes.txt'));
+    expect(run('linux', ['zip -r d documents', 'unzip d -d copie', 'cat copie/documents/notes.txt']).lines).toEqual(run('linux', ['cat documents/notes.txt']).lines);
+  });
+
+  it.each<[EnvId, string, string[], number]>([
+    ['linux', 'tar -czf a.tgz', ['tar: Cowardly refusing to create an empty archive', "Try 'tar --help' or 'tar --usage' for more information."], 2],
+    ['linux', 'tar -xzf none.tgz', ['tar (child): none.tgz: Cannot open: No such file or directory', 'tar (child): Error is not recoverable: exiting now', 'tar: Child returned status 2', 'tar: Error is not recoverable: exiting now'], 2],
+    ['linux', 'tar -tf documents/notes.txt', ['tar: This does not look like a tar archive', 'tar: Exiting with failure status due to previous errors'], 2],
+    ['macos', 'tar -xzf none.tgz', ["tar: Error opening archive: Failed to open 'none.tgz'"], 1],
+    ['linux', 'zip -r n.zip nope', ['\tzip warning: name not matched: nope', '', 'zip error: Nothing to do! (n.zip)'], 12],
+    ['linux', 'unzip nope.zip', ['unzip:  cannot find or open nope.zip, nope.zip.zip or nope.zip.ZIP.'], 9],
+    ['windows', 'Expand-Archive nope', ["Expand-Archive: The path 'nope' either does not exist or is not a valid file system path."], 1],
+  ])('[%s] %s', (env, cmd, lines, status) => {
+    expect(run(env, [cmd])).toMatchObject({ lines, status });
+  });
+
+  it('never overwrites with unzip or Compress-Archive unless asked', () => {
+    const { lines, state } = run('linux', ['zip -r d documents', 'echo neuf > documents/notes.txt', 'unzip d']);
+    expect(lines).toContain('replace documents/notes.txt? [y]es, [n]o, [A]ll, [N]one, [r]ename: ');
+    expect(homeFileContent(state, 'documents', 'notes.txt')).toBe('neuf');
+    expect(run('windows', ['Compress-Archive documents d.zip', 'Compress-Archive documents d.zip']).lines[0]).toContain('already exists');
+  });
+
+  it('cannot leave the target folder nor read what the account cannot', () => {
+    const forged = (name: string) => pack('gz', [{ name, content: 'x', permissions: '-rw-r--r--', owner: 'root', group: 'root' }], true);
+    for (const name of ['../evil', '/etc/evil', 'a/../../evil', '']) expect(unpack(forged(name))).toBeNull();
+    expect(unpack('<<12 bytes>>zip:bm90IGpzb24=')).toBeNull();
+    const { lines } = run('linux', ['sudo chmod 000 documents/notes.txt', 'sudo chown root documents/notes.txt', 'tar -czf d.tgz documents', 'tar -tzf d.tgz']);
+    expect(lines).toEqual(['documents/', 'documents/rapport.md']);
+  });
+
+  it('keeps names such as constructor or __proto__ as plain files', () => {
+    const { state } = run('linux', ['mkdir d', 'echo a > d/constructor', 'echo b > d/__proto__', 'tar -czf d.tgz d', 'rm -r d', 'tar -xzf d.tgz']);
+    expect(run('linux', ['cat d/constructor'], state).lines).toEqual(['a']);
+  });
+});
+
+describe('the exercises', () => {
+  it.each<[string, EnvId, string[]]>([
+    ['espace-disque', 'linux', ['df -h', 'cd downloads', 'du -sh * | sort -h', 'rm installateurs/*.iso', 'df -h']],
+    ['espace-disque', 'macos', ['df -h .', 'du -h downloads', 'rm downloads/installateurs/jeu-demo.iso', 'df -h .']],
+    ['espace-disque', 'windows', ['Get-PSDrive', 'Get-ChildItem downloads -Recurse', 'del downloads\\installateurs\\jeu-demo.iso', 'Get-PSDrive C']],
+    ['tar', 'linux', ['tar czvf documents.tar.gz documents', 'tar tvf documents.tar.gz', 'mkdir restauration', 'cd restauration', 'tar xf ../documents.tar.gz']],
+    ['tar', 'windows', ['tar -cvzf documents.tar.gz documents', 'tar -tf documents.tar.gz', 'mkdir restauration', 'tar -xf documents.tar.gz -C restauration']],
+    ['zip', 'linux', ['zip -r affiches affiches', 'unzip -l downloads/voyage', 'mkdir voyage', 'cd voyage', 'unzip ../downloads/voyage.zip']],
+    ['zip', 'windows', ['Compress-Archive -Path affiches -DestinationPath affiches.zip', 'tar -tvf downloads/voyage.zip', 'Expand-Archive downloads/voyage.zip']],
+  ])('%s [%s]: another right way passes', (lesson, env, cmds) => {
+    expect(play(lesson, env, cmds)).toMatchObject({ done: true });
+  });
+
+  it.each<[string, EnvId, string[], number, string]>([
+    ['espace-disque', 'linux', ['df -h .', 'du -sh downloads'], 1, 'C\'est le total'],
+    ['espace-disque', 'windows', ['Get-PSDrive C', '(Get-ChildItem downloads/musique -Recurse | Measure-Object Length -Sum).Sum'], 1, 'pas le plus lourd'],
+    ['espace-disque', 'linux', ['df -h .', 'du -sh downloads/*', 'mv downloads/installateurs/jeu-demo.iso .'], 2, 'toujours sur le disque'],
+    ['espace-disque', 'linux', ['df -h .', 'du -sh downloads/*', 'rm -r downloads'], 2, 'Réinitialiser'],
+    ['tar', 'linux', ['tar -cfz documents.tar.gz documents'], 0, 's\'appelle maintenant `z`'],
+    ['tar', 'linux', ['tar -cf documents.tar.gz documents'], 0, 'pas compressée'],
+    ['tar', 'linux', ['tar -czf documents.tar.gz documents', 'tar -xzf documents.tar.gz'], 1, 'a ouvert l\'archive'],
+    ['zip', 'linux', ['zip affiches.zip affiches'], 0, 'vide'],
+    ['zip', 'windows', ['Compress-Archive affiches\\* affiches.zip'], 0, 'sans leur dossier'],
+    ['zip', 'linux', ['zip -r affiches.zip affiches', 'unzip -l downloads/voyage.zip', 'unzip downloads/voyage.zip'], 2, 'répandus'],
+  ])('%s [%s] %j: explained, not accepted', (lesson, env, cmds, index, advice) => {
+    const r = play(lesson, env, cmds);
+    expect(r.index).toBe(index);
+    expect(r.warn).toContain(advice);
+  });
+
+  it('starts from the prepared folders', () => {
+    expect(run('linux', ['unzip -l downloads/voyage.zip'], parcels('linux')).lines.slice(-1)[0]).toMatch(/3 files$/);
+  });
+});

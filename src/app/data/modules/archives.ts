@@ -54,17 +54,17 @@ export const tar: Lesson = {
     },
     {
       type: 'code',
-      content: '$ tar -tzf projets.tar.gz\nprojets/\nprojets/script.sh\nprojets/README.md\nprojets/.env',
+      content: '$ tar -czf projets.tar.gz projets\n$ tar -tzf projets.tar.gz\nprojets/\nprojets/script.sh\nprojets/README.md\nprojets/.env',
       contentByEnv: {
-        windows: 'PS> tar -tzf projets.tar.gz\nprojets/\nprojets/script.sh\nprojets/README.md\nprojets/.env',
+        windows: 'PS> tar -czf projets.tar.gz projets\nPS> tar -tzf projets.tar.gz\nprojets/\nprojets/script.sh\nprojets/README.md\nprojets/.env',
       },
       label: 'Regarder dedans sans rien extraire (t, table des matières)',
     },
     {
       type: 'code',
-      content: '$ mkdir copie\n$ tar -xzf projets.tar.gz -C copie\n$ ls copie\nprojets',
+      content: '$ tar -czf projets.tar.gz projets\n$ mkdir copie\n$ tar -xzf projets.tar.gz -C copie\n$ ls copie\nprojets',
       contentByEnv: {
-        windows: 'PS> mkdir copie\n# PowerShell affiche les détails du dossier créé\nPS> tar -xzf projets.tar.gz -C copie\nPS> Get-ChildItem copie -Name\nprojets',
+        windows: 'PS> tar -czf projets.tar.gz projets\nPS> mkdir copie\n# PowerShell affiche les détails du dossier créé\nPS> tar -xzf projets.tar.gz -C copie\nPS> Get-ChildItem copie -Name\nprojets',
       },
       label: 'Extraire (x) dans un dossier choisi (-C)',
     },
@@ -166,18 +166,18 @@ export const zip: Lesson = {
     },
     {
       type: 'code',
-      content: '$ unzip -l photos.zip\nArchive:  photos.zip\n  Length      Date    Time    Name\n---------  ---------- -----   ----\n        0  2026-03-30 10:00   photos/\n  2097152  2026-03-30 10:00   photos/lac.jpg\n  3145728  2026-03-30 10:00   photos/montagne.jpg\n---------                     -------\n  5242880                     3 files',
+      content: '$ unzip -l partitions.zip\nArchive:  partitions.zip\n  Length      Date    Time    Name\n---------  ---------- -----   ----\n        0  2026-03-30 10:00   partitions/\n   409600  2026-03-30 10:00   partitions/guitare.pdf\n   614400  2026-03-30 10:00   partitions/piano.pdf\n---------                     -------\n  1024000                     3 files',
       contentByEnv: {
-        windows: 'PS> tar -tf photos.zip\nphotos/lac.jpg\nphotos/montagne.jpg',
+        windows: 'PS> tar -tf partitions.zip\npartitions/\npartitions/guitare.pdf\npartitions/piano.pdf',
       },
       label: 'Regarder dedans sans rien extraire (-l, list)',
       labelByEnv: { windows: 'Regarder dedans sans rien extraire : le tar de Windows lit aussi les zip' },
     },
     {
       type: 'code',
-      content: '$ unzip photos.zip -d copie\nArchive:  photos.zip\n   creating: copie/photos/\n extracting: copie/photos/lac.jpg\n extracting: copie/photos/montagne.jpg',
+      content: '$ unzip partitions.zip -d copie\nArchive:  partitions.zip\n   creating: copie/partitions/\n extracting: copie/partitions/guitare.pdf\n extracting: copie/partitions/piano.pdf',
       contentByEnv: {
-        windows: 'PS> Expand-Archive photos.zip copie\nPS> Get-ChildItem copie\\photos -Name\nlac.jpg\nmontagne.jpg',
+        windows: 'PS> Expand-Archive partitions.zip copie\nPS> Get-ChildItem copie\\partitions -Name\nguitare.pdf\npiano.pdf',
       },
       label: 'Ouvrir l\'archive dans un dossier choisi (-d, directory)',
       labelByEnv: { windows: 'Ouvrir l\'archive dans un dossier choisi' },

@@ -36,6 +36,7 @@ export interface PsArchiveDeps extends ArchiveDeps {
 }
 
 const err = (text: string): OutputLine => ({ text, type: 'error' });
+const said = (text: string): ArchiveResult => ({ lines: [err(text)], status: 1 });
 const lastPart = (typed: string, deps: PsArchiveDeps) => deps.place(typed).split('/').pop() ?? '';
 const parentOf = (typed: string) => /^(.*)[\\/][^\\/]+$/.exec(typed.replace(/[\\/]+$/, ''))?.[1];
 
@@ -54,8 +55,8 @@ export function runCompressArchive(args: string[], deps: PsArchiveDeps): Archive
   const sources = psList(values.LiteralPath ?? values.Path);
   const typed = values.DestinationPath;
   // The real cmdlet asks for what is missing, one question at a time.
-  if (!sources.length || !typed) return fail('indiquez ce qu\'il faut archiver (-Path) et le nom de l\'archive (-DestinationPath).');
-  if (/\.(?!zip$)[^.\\/]+$/i.test(typed)) return fail(`Dans ce terminal d'entraînement, l'archive doit finir par .zip (reçu : ${typed}).`);
+  if (!sources.length || !typed) return said('Compress-Archive: indiquez ce qu\'il faut archiver (-Path) et le nom de l\'archive (-DestinationPath).');
+  if (/\.(?!zip$)[^.\\/]+$/i.test(typed)) return said(`Compress-Archive: dans ce terminal d'entraînement, l'archive doit finir par .zip (reçu : ${typed}).`);
   const archive = /\.zip$/i.test(typed) ? typed : `${typed}.zip`;
   const folder = parentOf(archive);
   if (folder && deps.node(folder)?.type !== 'directory') return fail(`The path '${deps.winPath(folder)}' either does not exist or is not a valid file system path.`);
@@ -93,12 +94,12 @@ export function runExpandArchive(args: string[], deps: PsArchiveDeps): ArchiveRe
   const { values, switches } = parsed;
   if (switches.has('WhatIf') || switches.has('PassThru')) return notSimulated('Expand-Archive', switches.has('WhatIf') ? '-WhatIf' : '-PassThru');
   const typed = values.LiteralPath ?? values.Path;
-  if (!typed) return fail('indiquez l\'archive à ouvrir (-Path).');
+  if (!typed) return said('Expand-Archive: indiquez l\'archive à ouvrir (-Path).');
   const node = deps.node(typed);
   if (!node) return fail(`The path '${typed}' either does not exist or is not a valid file system path.`);
   const opened = node.type === 'file' ? unpack(node.content) : null;
   // PowerShell only gives a .NET message here ("End of Central Directory record could not be found.").
-  if (opened?.kind !== 'zip') return fail(`${typed} n'est pas une archive zip.`);
+  if (opened?.kind !== 'zip') return said(`Expand-Archive: ${typed} n'est pas une archive zip.`);
   // Without a destination, a folder named after the archive is made where the learner is.
   const into = (values.DestinationPath ?? lastPart(typed, deps).replace(/\.zip$/i, '')).replace(/[\\/]+$/, '') || '.';
   const target = deps.node(into);
