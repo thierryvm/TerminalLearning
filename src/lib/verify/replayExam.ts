@@ -45,7 +45,7 @@ export function replayExam(input: ExamReplayInput): { ok: boolean } {
 
   const scenario = drawFoundations(examSeed(userId, attempt));
   const state = replayFoundations(scenario, env, commands);
-  return { ok: !!state && gradeFoundations(state, scenario).passed };
+  return { ok: !!state && gradeFoundations(state, scenario, env).passed };
 }
 
 /**

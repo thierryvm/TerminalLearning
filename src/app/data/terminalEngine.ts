@@ -747,7 +747,8 @@ function listDirectory(node: DirectoryNode, targetPath: string[], opts: Set<stri
     return [partsLine(joinNames(names))];
   }
 
-  const lines: OutputLine[] = [{ text: `total ${entries.reduce((sum, [, n]) => sum + diskBlocks(n), 0)}`, type: 'output' }];
+  const total = entries.reduce((sum, [, n]) => sum + diskBlocks(n), 0);
+  const lines: OutputLine[] = [{ text: `total ${opts.has('h') && !onMac() ? humanSize(total * 1024) : total}`, type: 'output' }];
   for (const [name, n] of entries) {
     lines.push(partsLine([{ text: formatLongEntry('', n, opts.has('h')) }, ...shown(name, n)]));
   }
@@ -882,7 +883,8 @@ function cmdCd(state: TerminalState, args: string[], env: TerminalEnv = 'linux')
     // `cd -` returns to $OLDPWD; bash prints where it lands. PowerShell 6.2+ (the
     // simulated 7.x) goes back in its location history silently; 5.1 did not have it.
     // zsh writes the home folder as `~`, and starts with $OLDPWD set to the current folder (checked with zsh 5.9).
-    const back = state.previousCwd ?? (shellOf(env) === 'macos' ? state.cwd : undefined);
+    const previous = state.previousCwd && ignoresCase() ? existingCase(state.root, state.previousCwd) : state.previousCwd;
+    const back = previous ?? (shellOf(env) === 'macos' ? state.cwd : undefined);
     // The folder may be gone since (`cd projets`, `cd ..`, `rm -r projets`).
     if (back && getNode(state.root, back)?.type !== 'directory') {
       return { lines: [cdError(shellOf(env), absolutePath(back, env), 'No such file or directory')] };
@@ -1208,7 +1210,8 @@ function isInside(inner: string[], outer: string[]): boolean {
  * does. With `noClobber` (`-n` / `-i`), files already there are kept, at any depth.
  */
 function mergeDirInto(dst: DirectoryNode, src: DirectoryNode, noClobber: boolean): void {
-  for (const [name, child] of Object.entries(src.children)) {
+  for (const [typed, child] of Object.entries(src.children)) {
+    const [name] = ignoresCase() ? existingCase(dst, [typed]) : [typed];
     const existing = dst.children[name];
     if (existing?.type === 'directory' && child.type === 'directory') mergeDirInto(existing, child, noClobber);
     else if (!existing || (existing.type === child.type && !noClobber)) dst.children[name] = cloneFSNode(child, { n: 0 });
@@ -1252,16 +1255,20 @@ function transfer(cmd: 'cp' | 'mv', state: TerminalState, args: string[], env?: 
   const sources = paths.slice(0, -1);
   const newRoot = deepCloneRoot(state.root);
   const dstPath = resolvePath(state, dst);
-  // On a Mac, `mv Documents documents` only changes the case of the name.
-  const typedDst = resolveSegments(state, dst);
-  if (cmd === 'mv' && onMac() && sources.length === 1 && typedDst.length > 0
+  // `mv projets Projets` only changes the case of the name, where the disk ignores it (Apple's mv.c has a case for it).
+  const typedDst = resolveSegments(state, windowsPaths ? fromWindowsPath(dst) : dst);
+  if (cmd === 'mv' && ignoresCase() && sources.length === 1 && typedDst.length > 0
     && typedDst[typedDst.length - 1] !== dstPath[dstPath.length - 1]
     && resolvePath(state, sources[0]).join('/') === dstPath.join('/')) {
     const folder = getNode(newRoot, dstPath.slice(0, -1));
     if (folder?.type === 'directory' && !(env && writeRefused(state, folder, env))) {
       const before = dstPath[dstPath.length - 1];
-      folder.children = childMap(Object.entries(folder.children).map(([name, child]) => [name === before ? typedDst[typedDst.length - 1] : name, child]));
-      return { lines: [], newRoot };
+      const after = typedDst[typedDst.length - 1];
+      // Move-Item renames a file this way, not a folder.
+      if (windowsPaths && folder.children[before].type === 'directory') return { lines: [err('Source and destination path must be different.')] };
+      folder.children = childMap(Object.entries(folder.children).map(([name, child]) => [name === before ? after : name, child]));
+      const inside = dstPath.every((seg, i) => state.cwd[i] === seg);
+      return { lines: [], newRoot, newCwd: inside ? [...dstPath.slice(0, -1), after, ...state.cwd.slice(dstPath.length)] : undefined };
     }
   }
   const intoDir = getNode(newRoot, dstPath)?.type === 'directory';
@@ -1280,7 +1287,9 @@ function transfer(cmd: 'cp' | 'mv', state: TerminalState, args: string[], env?: 
 
     // `cp -r . dir` copies the contents of `.` into `dir`; `mv .` is refused by the kernel.
     const name = srcPath[srcPath.length - 1];
-    const targetPath = intoDir && !isDotName ? [...dstPath, name] : dstPath;
+    const inDir = [...dstPath, name];
+    // Where the disk ignores case, `Notes.txt` moved next to `notes.txt` takes its place.
+    const targetPath = intoDir && !isDotName ? (ignoresCase() ? existingCase(newRoot, inDir) : inDir) : dstPath;
     const shown = intoDir && !isDotName ? `${dst.replace(/\/+$/, '')}/${name}` : dst;
     if (cmd === 'mv' && isDotName) { lines.push(err(`cannot move '${src}' to '${shown}': Device or resource busy`)); continue; }
     if (targetPath.join('/') === srcPath.join('/')) { lines.push(err(`'${src}' and '${shown}' are the same file`)); continue; }

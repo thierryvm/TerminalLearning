@@ -200,6 +200,7 @@ function psErrors(cmdlet: string, lines: OutputLine[], state: TerminalState, env
       return err(`${cmdlet}: Cannot find path '${win(m[1])}' because it does not exist.`);
     }
     if ((m = l.text.match(/^touch: cannot touch '(.+)': No such file or directory$/))) return err(`New-Item: Could not find a part of the path '${win(m[1])}'.`);
+    if (l.text === 'mv: Source and destination path must be different.') return err('Move-Item: Source and destination path must be different.');
     if (/^mv: cannot move '.+' to '.+': No such file or directory$/.test(l.text)) return err('Move-Item: Could not find a part of the path.');
     if ((m = l.text.match(/^cd: (.+): No such file or directory$/))) return err(`Set-Location: Cannot find path '${win(m[1])}' because it does not exist.`);
     return l;
@@ -440,7 +441,10 @@ export function handleWindows(
         const isFile = (p: string) => 'content' in read(p);
         const is = (p: string, error: 'missing' | 'directory') => { const r = read(p); return 'error' in r && r.error === error; };
         // Move-Item does not overwrite a file without -Force.
-        if (isFile(source) && isFile(destination) && !parsed.switches.has('Force')) {
+        const onDisk = deps.winPath(newState, destination);
+        // `Move-Item notes.txt Notes.txt`: the same file, whose name changes case.
+        const caseOnly = deps.winPath(newState, source) === onDisk && !onDisk.endsWith(destination.split(/[\\/]/).pop() ?? '');
+        if (!caseOnly && isFile(source) && isFile(destination) && !parsed.switches.has('Force')) {
           return { lines: [{ text: 'Move-Item: Cannot create a file when that file already exists.', type: 'error' }], newState };
         }
         // A missing `dir/` in an existing folder is no folder to move into: PowerShell renames the file to `dir`.

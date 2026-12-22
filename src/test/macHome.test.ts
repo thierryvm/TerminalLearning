@@ -4,6 +4,8 @@
  */
 import { describe, it, expect } from 'vitest';
 import { createInitialState, displayPathForEnv, getPrompt, getTabCompletions, processCommand, type TerminalEnv, type TerminalState } from '../app/data/terminalEngine';
+import { curriculum } from '../app/data/curriculum';
+import { progressExercise } from '../app/data/exerciseSteps';
 import { validateCp } from '../app/data/validators';
 
 function run(commands: string[], env: TerminalEnv = 'macos', start = createInitialState(env)): { state: TerminalState; text: string } {
@@ -133,5 +135,32 @@ describe('macOS home folder', () => {
     expect(r.text).toBe('bash: cd: documents: No such file or directory');
     expect(r.state.cwd).toEqual(['home', 'user']);
     expect(run(['mkdir documents', 'ls -d *ocuments'], 'linux').text).toBe('documents  Documents');
+  });
+
+  it('renaming the current folder by its case only keeps the shell inside', () => {
+    expect(run(['cd projets', 'mv ../projets ../Projets', 'ls']).text).toBe('README.md  script.sh');
+    expect(run(['cd projets', 'mv ../projets ../Projets', 'pwd']).text).toBe('/Users/user/Projets');
+    expect(run(['cd projets', 'cd ..', 'mv projets Projets', 'cd -']).text).toBe('~/Projets');
+  });
+
+  it.each(['macos', 'windows'] as const)('%s never keeps two names that differ only by their case', (env) => {
+    const { state } = run(['echo a > Notes.txt', 'cp Notes.txt Documents'], env);
+    const home = state.root.children.home;
+    expect(Object.keys(home.type === 'directory' && home.children.user.type === 'directory' && home.children.user.children.Documents.type === 'directory'
+      ? home.children.user.children.Documents.children : {})).toEqual(['notes.txt', 'rapport.md']);
+  });
+
+  it('Windows renames a file by its case, not a folder', () => {
+    expect(run(['Move-Item Documents/notes.txt Documents/Notes.txt', 'Get-ChildItem Documents -Name'], 'windows').text).toBe('Notes.txt\nrapport.md');
+    expect(run(['Move-Item projets Projets'], 'windows').text).toBe('Move-Item: Source and destination path must be different.');
+    expect(run(['Move-Item Documents/notes.txt Documents/rapport.md'], 'windows').text).toContain('already exists');
+  });
+
+  it.each(['macos', 'windows', 'linux'] as const)('%s: an exercise folder made with a capital', (env) => {
+    const exercise = curriculum.flatMap((m) => m.lessons).find((l) => l.id === 'arborescence')!.exercise!;
+    const start = createInitialState(env);
+    const { lines, newState } = processCommand(start, 'mkdir -p Archives/2026', env);
+    const { index } = progressExercise(exercise, 0, { command: 'mkdir -p Archives/2026', env, state: newState, prevState: start, lines });
+    expect(index).toBe(env === 'linux' ? 0 : 1);
   });
 });

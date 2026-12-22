@@ -20,9 +20,9 @@ import { foundationsSolution } from './examFoundations.fixtures';
 const ENVS = ['linux', 'macos', 'windows'] as const;
 const run = (seed: string, env: (typeof ENVS)[number], commands: string[]) => {
   const s = drawFoundations(seed);
-  let state = foundationsState(createInitialState(), s);
+  let state = foundationsState(createInitialState(env), s);
   for (const c of commands) state = processCommand(state, c, env).newState;
-  return gradeFoundations(state, s);
+  return gradeFoundations(state, s, env);
 };
 
 describe('Fondations: the draw', () => {
@@ -49,9 +49,15 @@ describe('Fondations: the draw', () => {
 });
 
 describe('Fondations: the grade', () => {
+  it('a folder made with another case counts where the disk ignores case', () => {
+    const { site } = drawFoundations('x');
+    const done = (env: (typeof ENVS)[number]) => run('x', env, [`cd ${site}`, 'mkdir Livraison']).met.includes('livraison');
+    expect([done('macos'), done('windows'), done('linux')]).toEqual([true, true, false]);
+  });
+
   it('fails an untouched site, task by task', () => {
     const s = drawFoundations('x');
-    const g = gradeFoundations(foundationsState(createInitialState(), s), s);
+    const g = gradeFoundations(foundationsState(createInitialState(), s), s, 'linux');
     expect(g.passed).toBe(false);
     expect(g.met).toEqual([]);
   });
