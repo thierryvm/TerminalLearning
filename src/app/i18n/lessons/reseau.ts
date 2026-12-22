@@ -239,12 +239,12 @@ export const RESEAU_EN: ModuleBody = {
         },
         {
           content:
-            '# Copy a local file to a server\n$ scp documents/rapport.md user@serveur:/home/user/\n\n# Copy from a server to the local machine\n$ scp user@serveur:/home/user/rapport.md ./\n\n# Copy a whole directory (-r)\n$ scp -r projets/ user@serveur:/var/www/',
+            '# Copy a local file to a server\n$ scp Documents/rapport.md user@serveur:/home/user/\n\n# Copy from a server to the local machine\n$ scp user@serveur:/home/user/rapport.md ./\n\n# Copy a whole directory (-r)\n$ scp -r projets/ user@serveur:/var/www/',
           label: 'scp syntax (Linux/macOS/Windows)',
         },
         {
           content:
-            '# Copy over a non-standard port\n$ scp -P 2222 documents/rapport.md user@serveur:/home/user/\n\n# Copy with compression (-C)\n$ scp -C documents/rapport.md user@serveur:/backup/\n\n# Display the progress (-v verbose)\n$ scp -v documents/rapport.md user@serveur:/home/user/',
+            '# Copy over a non-standard port\n$ scp -P 2222 Documents/rapport.md user@serveur:/home/user/\n\n# Copy with compression (-C)\n$ scp -C Documents/rapport.md user@serveur:/backup/\n\n# Display the progress (-v verbose)\n$ scp -v Documents/rapport.md user@serveur:/home/user/',
           label: 'Useful options',
         },
         {
@@ -261,7 +261,7 @@ export const RESEAU_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction: 'Send your file `documents/notes.txt` to the server `serveur.example.com`, into the `/home/user/` folder. Your account there is called `user`.',
+        instruction: 'Send your file `Documents/notes.txt` to the server `serveur.example.com`, into the `/home/user/` folder. Your account there is called `user`.',
         hint: 'First the file to send, then the destination: the account, an at sign, the server, a colon, then the folder.',
         successMessage: 'Excellent! You can now transfer files securely.',
       },

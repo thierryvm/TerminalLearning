@@ -58,7 +58,7 @@ export function replayFoundations(
   env: EnvId,
   commands: readonly string[],
 ): TerminalState | null {
-  let state: TerminalState = foundationsState(createInitialState(), scenario);
+  let state: TerminalState = foundationsState(createInitialState(env), scenario);
   for (const raw of commands) {
     const typed = sanitise(raw.trim());
     if (!typed) continue;

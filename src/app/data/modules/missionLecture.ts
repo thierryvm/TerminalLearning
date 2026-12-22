@@ -24,7 +24,7 @@ export const missionLecture: Lesson = {
     {
       type: 'text',
       content:
-        'Dernière leçon du module, et personne ne vous donne la commande. On vous confie `documents/ventes.csv`, les ventes de novembre, avec trois questions : dans quelles villes vend-on, laquelle vend le plus souvent, et quelles sont les plus grosses ventes ? Pas de tableur : un terminal suffit.',
+        'Dernière leçon du module, et personne ne vous donne la commande. On vous confie `Documents/ventes.csv`, les ventes de novembre, avec trois questions : dans quelles villes vend-on, laquelle vend le plus souvent, et quelles sont les plus grosses ventes ? Pas de tableur : un terminal suffit.',
     },
     {
       type: 'info',
@@ -38,7 +38,7 @@ export const missionLecture: Lesson = {
     },
   ],
   exercise: {
-    instruction: 'Répondez aux questions de l\'équipe à partir de `documents/ventes.csv`. Aucune commande n\'est donnée.',
+    instruction: 'Répondez aux questions de l\'équipe à partir de `Documents/ventes.csv`. Aucune commande n\'est donnée.',
     hint: 'Chaque étape donne une piste, pas la commande.',
     mission: true,
     setup: salesTable,

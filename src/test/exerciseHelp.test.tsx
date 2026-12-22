@@ -42,14 +42,14 @@ describe('lesson exercise — progressive help', () => {
     open('/app/learn/fichiers/cp');
     expect(answerButton()).toBeNull();
     expect(screen.getByText('La réponse se débloque après 3 essais.')).toBeInTheDocument();
-    expect(document.body.textContent).not.toContain('cp documents/notes.txt documents/notes-copy.txt');
+    expect(document.body.textContent).not.toContain('cp Documents/notes.txt Documents/notes-copy.txt');
   });
 
   it('prints the hint after two failed tries, opens the answer after three', () => {
     open('/app/learn/fichiers/cp');
     type('cp notes.txt');
     expect(screen.queryByText(/^💡 Pas encore\. Indice : /)).toBeNull();
-    type('cp documents');
+    type('cp Documents');
     expect(screen.getByText(/^💡 Pas encore\. Indice : /)).toBeInTheDocument();
     expect(answerButton()).toBeNull();
     type('cp');
@@ -57,7 +57,7 @@ describe('lesson exercise — progressive help', () => {
     // Unlocked, not shown: opening it stays the learner's choice.
     expect(screen.queryByRole('region', { name: 'Réponse' })).toBeNull();
     fireEvent.click(answerButton()!);
-    expect(within(screen.getByRole('region', { name: 'Réponse' })).getByText('cp documents/notes.txt documents/notes-copy.txt')).toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: 'Réponse' })).getByText('cp Documents/notes.txt Documents/notes-copy.txt')).toBeInTheDocument();
   });
 
   it('does not count looking for help as a try', () => {

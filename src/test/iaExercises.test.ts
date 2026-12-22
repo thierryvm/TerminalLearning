@@ -12,7 +12,7 @@ import { createInitialState, processCommand } from '@/app/data/terminalEngine';
 function play(id: string, env: EnvId, commands: string[]) {
   const exercise = curriculum.find((m) => m.id === 'ia-dev')?.lessons.find((l) => l.id === `ia-dev-${id}`)?.exercise;
   if (!exercise) throw new Error(id);
-  let state = exercise.setup?.apply(createInitialState(), env) ?? createInitialState();
+  let state = exercise.setup?.apply(createInitialState(env), env) ?? createInitialState(env);
   let index = 0;
   let warn = '';
   for (const command of commands) {
@@ -59,7 +59,7 @@ describe('IA : a near miss does not pass, and says why', () => {
     ['prompts-avances', 'linux', ['ls ia/boutique'], 0, 'sous-dossiers'],
     ['prompts-avances', 'linux', ['find ia/boutique', 'find ia/boutique > ia/contexte.txt', 'cat ia/boutique/.env ia/boutique/package.json >> ia/contexte.txt'], 2, 'mot de passe'],
     ['valider', 'linux', ['cat ia/nettoyer.sh', 'bash ia/nettoyer.sh'], 1, 'a effacé votre dossier'],
-    ['valider', 'linux', ['cat ia/nettoyer.sh', 'grep -n documents ia/nettoyer.sh', 'grep -v rm ia/nettoyer.sh > ia/nettoyer-relu.sh'], 2, 'telles quelles'],
+    ['valider', 'linux', ['cat ia/nettoyer.sh', 'grep -n Documents ia/nettoyer.sh', 'grep -v rm ia/nettoyer.sh > ia/nettoyer-relu.sh'], 2, 'telles quelles'],
     ['debug', 'linux', ['cat ia/app.log'], 0, 'ERROR'],
     ['securite', 'linux', ['grep email ia/app.log'], 0, 'Une ligne sur deux'],
     ['securite', 'linux', ['grep -E "email|password" ia/app.log', 'grep -v password ia/app.log > ia/app-propre.log'], 1, 'donnée privée'],
@@ -79,7 +79,7 @@ describe('IA : a near miss does not pass, and says why', () => {
     ['workflow', 'windows', ['git switch -c feature/contact', 'cat ..\\ia\\contact.html', 'Select-String -Path ..\\ia\\contact.html -Pattern api-key -NotMatch > contact.html'], 2, 'numéro de ligne'],
     ['workflow', 'linux', ['git switch -c feature/contact', 'cat ../ia/contact.html', 'grep -v api-key ../ia/contact.html > contact.html', 'git commit -m "page"'], 3, 'préparez d\'abord la page'],
     ['workflow', 'linux', ['git switch -c feature/contact', 'cat ../ia/contact.html', 'grep -v api-key ../ia/contact.html > contact.html', 'git add .', 'git commit -m "page"', 'git switch main', 'git branch -D feature/contact', 'git merge feature/contact'], 6, 'avant la fusion'],
-    ['valider', 'windows', ['cat ia\\nettoyer.ps1', 'Select-String -Path ia\\nettoyer.ps1 -Pattern documents', 'Select-String -Path ia\\nettoyer.ps1 -Pattern documents -NotMatch > ia\\nettoyer-relu.ps1'], 2, 'numéro de ligne'],
+    ['valider', 'windows', ['cat ia\\nettoyer.ps1', 'Select-String -Path ia\\nettoyer.ps1 -Pattern Documents', 'Select-String -Path ia\\nettoyer.ps1 -Pattern Documents -NotMatch > ia\\nettoyer-relu.ps1'], 2, 'numéro de ligne'],
     ['limites', 'linux', ['cat ia/reponse-ia.txt', 'sort --help'], 1],
     ['limites', 'linux', ['cat ia/reponse-ia.txt', 'sort -r ia/versions.txt > ia/t.txt'], 1, 'à l\'écran'],
     ['debug', 'linux', ['grep ERROR ia/app.log', 'grep ERROR ia/app.log > ia/bug.txt', 'cat ia/package.json >> ia/bug.txt'], 2, 'seule ligne'],

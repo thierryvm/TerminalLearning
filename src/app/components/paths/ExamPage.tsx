@@ -169,8 +169,8 @@ function FoundationsExam() {
   const status = verification.key === terminalKey ? verification.status : 'idle';
 
   const initialState = useCallback(
-    () => (restored.key === terminalKey && restored.state) || foundationsState(createInitialState(), scenario),
-    [scenario, restored, terminalKey],
+    () => (restored.key === terminalKey && restored.state) || foundationsState(createInitialState(selectedEnv), scenario),
+    [scenario, restored, terminalKey, selectedEnv],
   );
   const handleTyped = useCallback(
     (command: string) => {

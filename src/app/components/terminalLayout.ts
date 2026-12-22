@@ -33,7 +33,7 @@ export type OutputSegment<L extends LineLike> =
 /**
  * Consecutive output lines in columns become one `columns` segment; prompts
  * and prose stay single lines. A table has at least two such lines: a lone
- * `ls` line (`documents  projets  notes.txt`) or a Tab-completion list is a
+ * `ls` line (`Documents  projets  notes.txt`) or a Tab-completion list is a
  * list of names that may wrap, as a real terminal reflows them. A blank line
  * inside a table (between two columnar lines) stays in it, as `Get-History`
  * prints one. The segment id is its last line's, which stays stable when the

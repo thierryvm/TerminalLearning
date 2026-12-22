@@ -6,7 +6,7 @@ import { describe, it, expect } from 'vitest';
 import { createInitialState, displayPathForEnv, getPrompt, getTabCompletions, processCommand, type TerminalEnv, type TerminalState } from '../app/data/terminalEngine';
 import { validateCp } from '../app/data/validators';
 
-function run(commands: string[], env: TerminalEnv = 'macos', start = createInitialState()): { state: TerminalState; text: string } {
+function run(commands: string[], env: TerminalEnv = 'macos', start = createInitialState(env)): { state: TerminalState; text: string } {
   let state = start;
   let text = '';
   for (const command of commands) {
@@ -20,7 +20,7 @@ function run(commands: string[], env: TerminalEnv = 'macos', start = createIniti
 describe('macOS home folder', () => {
   it.each<[string[], string]>([
     [['pwd'], '/Users/user'],
-    [['echo $HOME ~/documents'], '/Users/user /Users/user/documents'],
+    [['echo $HOME ~/Documents'], '/Users/user /Users/user/Documents'],
     [['printenv HOME'], '/Users/user'],
     [['unset HOME', 'echo ~'], '/Users/user'],
     [['cd ..', 'pwd'], '/Users'],
@@ -96,6 +96,42 @@ describe('macOS home folder', () => {
   });
 
   it('an answer typed with the full path is accepted', () => {
-    expect(validateCp('cp /Users/user/documents/notes.txt documents/notes-copy.txt', 'macos')).toBe(true);
+    expect(validateCp('cp /Users/user/Documents/notes.txt Documents/notes-copy.txt', 'macos')).toBe(true);
+  });
+
+  it('the home folder holds the folders of a Mac, capitals first', () => {
+    const home = 'Desktop  Documents  Downloads  Library  Movies  Music  Pictures  Public  projets';
+    expect(run(['ls']).text).toBe(home);
+    expect(run(['touch a.txt', 'echo *']).text).toBe('Desktop Documents Downloads Library Movies Music Pictures Public a.txt projets');
+    // Private folders, group `staff`, and a folder's size that grows with its entries (APFS).
+    expect(run(['ls -l | grep Doc']).text).toBe('drwx------ 4 user staff    128 Mar 30 10:00 Documents');
+    expect(run(['ls -ld /tmp']).text).toBe('drwxrwxrwt 2 root wheel     64 Mar 30 10:00 /tmp');
+  });
+
+  it('Linux sorts as its language does and counts its blocks', () => {
+    // Replayed with GNU ls and bash in en_US.UTF-8.
+    expect(run(['ls -a'], 'linux').text).toBe('.  ..  .bashrc  Documents  Downloads  .profile  projets  .zshrc');
+    expect(run(['touch a.txt', 'ls'], 'linux').text).toBe('a.txt  Documents  Downloads  projets');
+    expect(run(['ls -l | head -1'], 'linux').text).toBe('total 12');
+  });
+
+  it.each(['macos', 'windows'] as const)('%s ignores the case of a name that exists', (env) => {
+    expect(run(['cd documents'], env).state.cwd).toEqual(['home', 'user', 'Documents']);
+    expect(run(['cat DOCUMENTS/Notes.TXT'], env).text).toContain('Mes notes importantes');
+    // A new name keeps the case typed.
+    expect(run(['mkdir Essai'], env).state.root.children.home).toHaveProperty('children.user.children.Essai');
+  });
+
+  it('macOS: wildcards after a name in the wrong case, and a rename that only changes the case', () => {
+    expect(run(['ls documents/*']).text).toBe('documents/notes.txt  documents/rapport.md');
+    expect(run(['mkdir documents']).text).toContain('File exists');
+    expect(run(['mv projets Projets', 'ls -d P*']).text).toBe('Pictures  Projets  Public');
+  });
+
+  it('Linux tells `documents` from `Documents`, and the exercise too', () => {
+    const r = run(['cd documents'], 'linux');
+    expect(r.text).toBe('bash: cd: documents: No such file or directory');
+    expect(r.state.cwd).toEqual(['home', 'user']);
+    expect(run(['mkdir documents', 'ls -d *ocuments'], 'linux').text).toBe('documents  Documents');
   });
 });

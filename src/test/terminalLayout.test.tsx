@@ -24,7 +24,7 @@ describe('terminal output layout', () => {
     const ls = processCommand(createInitialState(), 'ls').lines.map((l) => line(l.text, l.type));
     expect(ls).toHaveLength(1);
     expect(segmentOutput(ls).map((s) => s.kind)).toEqual(['line']);
-    expect(segmentOutput([line('documents/  projets/  notes.txt')]).map((s) => s.kind)).toEqual(['line']);
+    expect(segmentOutput([line('Documents/  projets/  notes.txt')]).map((s) => s.kind)).toEqual(['line']);
   });
 
   it('names a table after its header row', () => {

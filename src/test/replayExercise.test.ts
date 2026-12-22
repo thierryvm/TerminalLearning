@@ -139,7 +139,7 @@ describe('replayLesson — bounded work', () => {
     expect(out.lines).toEqual([expect.objectContaining({ type: 'error', text: expect.stringContaining('trop de texte') })]);
     // The whole line is undone, and the next one starts with a fresh budget.
     expect(out.newState.root).toBe(start.root);
-    expect(processCommand(out.newState, 'cat documents/notes.txt').lines.length).toBeGreaterThan(1);
+    expect(processCommand(out.newState, 'cat Documents/notes.txt').lines.length).toBeGreaterThan(1);
   });
 
   it('replays the longest allowed transcript quickly', () => {

@@ -7,7 +7,7 @@
         "env": "linux",
         "tab": "Linux",
         "commands": [
-          { "input": "cd documents", "output": [] },
+          { "input": "cd Documents", "output": [] },
           { "input": "ls", "output": ["notes.txt  rapport.md"] }
         ]
       },
@@ -15,7 +15,7 @@
         "env": "macos",
         "tab": "macOS",
         "commands": [
-          { "input": "cd documents", "output": [] },
+          { "input": "cd Documents", "output": [] },
           { "input": "ls", "output": ["notes.txt  rapport.md"] }
         ]
       },
@@ -23,7 +23,7 @@
         "env": "windows",
         "tab": "Windows",
         "commands": [
-          { "input": "Set-Location documents", "output": [] },
+          { "input": "Set-Location Documents", "output": [] },
           { "input": "Get-ChildItem -Name", "output": ["notes.txt", "rapport.md"] }
         ]
       }
@@ -37,7 +37,7 @@
         "env": "linux",
         "tab": "Linux",
         "commands": [
-          { "input": "cd documents", "output": [] },
+          { "input": "cd Documents", "output": [] },
           { "input": "mkdir site", "output": [] },
           { "input": "cd site", "output": [] },
           { "input": "echo \"Hello\" > index.html", "output": [] },

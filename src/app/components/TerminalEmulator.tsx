@@ -160,7 +160,7 @@ function useCoarsePointer(): boolean {
 }
 
 export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className = '', username, environment = 'linux', initialState, localize, reserveKeyBarEnd = false }: TerminalEmulatorProps) {
-  const [termState, setTermState] = useState<TerminalState>(initialState ?? createInitialState);
+  const [termState, setTermState] = useState<TerminalState>(initialState ?? (() => createInitialState(environment)));
   const [lines, setLines] = useState<TerminalLine[]>(() => {
     const welcome = welcomeMessage ?? ENV_MOTD[environment];
     return welcome.map((text) => ({ id: nextId(), type: 'info' as const, text }));

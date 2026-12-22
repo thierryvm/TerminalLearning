@@ -27,8 +27,8 @@ export const countedRows = (ctx: ExerciseCheckContext): string[] =>
 
 /** The learner changed or deleted the file of the exercise: no command can reach the result any more. */
 export function fileLost(ctx: ExerciseCheckContext, ...names: TextFile[]): string | undefined {
-  const lost = names.find((n) => homeFileContent(ctx.state, 'documents', n)?.trimEnd() !== TEXT_FILES[n].join('\n'));
-  return lost && `Le fichier \`documents/${lost}\` n'est plus celui du départ. Cliquez sur « Réinitialiser » pour le retrouver.`;
+  const lost = names.find((n) => homeFileContent(ctx.state, 'Documents', n)?.trimEnd() !== TEXT_FILES[n].join('\n'));
+  return lost && `Le fichier \`Documents/${lost}\` n'est plus celui du départ. Cliquez sur « Réinitialiser » pour le retrouver.`;
 }
 
 const byText = (a: string, b: string): number => (a < b ? 1 : a > b ? -1 : 0);

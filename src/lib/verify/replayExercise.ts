@@ -100,7 +100,7 @@ export function replayExercise(
   const invalid = checkInput(env, commands);
   if (invalid) return invalid;
 
-  let state: TerminalState = createInitialState();
+  let state: TerminalState = createInitialState(env);
   if (exercise.setup) state = exercise.setup.apply(state, env);
   let step = 0;
   let completedAt = -1;

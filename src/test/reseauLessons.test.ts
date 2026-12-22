@@ -17,7 +17,7 @@ const exerciseOf = (id: string): Exercise => {
 /** Plays an exercise: the step reached after the commands, and the last advice. */
 function play(id: string, env: EnvId, cmds: string[]) {
   const exercise = exerciseOf(id);
-  let state: TerminalState = exercise.setup?.apply(createInitialState(), env) ?? createInitialState();
+  let state: TerminalState = exercise.setup?.apply(createInitialState(env), env) ?? createInitialState(env);
   let index = 0;
   let warn: string | undefined;
   for (const command of cmds) {
@@ -38,7 +38,7 @@ const says = (text: string) => expect.stringContaining(text);
 
 /** What the last command shows, after the exercise is set up. */
 function output(id: string, env: EnvId, cmds: string[]): string {
-  let state: TerminalState = exerciseOf(id).setup?.apply(createInitialState(), env) ?? createInitialState();
+  let state: TerminalState = exerciseOf(id).setup?.apply(createInitialState(env), env) ?? createInitialState(env);
   let shown = '';
   for (const command of cmds) {
     const { lines, newState } = processCommand(state, command, env);
@@ -103,7 +103,7 @@ describe('adresses-reseau', () => {
   });
   it('sees a wiped note and a note in the wrong folder', () => {
     expect(play(ID, 'linux', ['ip a', 'echo 192.168.1.20 > reseau.txt', 'echo 192.168.1.1 > reseau.txt'])).toMatchObject({ index: 2, warn: says('`>` remplace') });
-    expect(play(ID, 'linux', ['ip a', 'cd documents', 'echo 192.168.1.20 > reseau.txt'])).toMatchObject({ index: 1, warn: says('dossier personnel') });
+    expect(play(ID, 'linux', ['ip a', 'cd Documents', 'echo 192.168.1.20 > reseau.txt'])).toMatchObject({ index: 1, warn: says('dossier personnel') });
   });
 });
 

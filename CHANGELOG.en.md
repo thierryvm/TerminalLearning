@@ -5,6 +5,18 @@
 
 ---
 
+## 📁 22 December 2026 — Documents gets its capital letter
+
+*Terminal · lessons · three systems*
+
+**The challenge:** the terminal kept the student's files in `documents` and `downloads`. No new computer has these names: Ubuntu, macOS and Windows write `Documents` and `Downloads`. And on a Mac, `ls` also shows `Desktop`, `Library`, `Movies`, `Music`, `Pictures` and `Public`.
+
+**The decision:** the three systems now carry the real names, in the terminal, the lessons, the exercises and the exams, in French and in English. Capital letters behave as in real life: `cd documents` fails on Linux, but opens `Documents` on a Mac and on Windows. A note in the `cd` lesson explains it. `ls` also follows the order of each system, and `ls -l` shows the `staff` group on a Mac.
+
+**The impact:** what students see in the lesson looks like what they will see at home. Lessons already passed stay passed.
+
+---
+
 ## 🍎 22 December 2026 — On a Mac, the home folder is in /Users
 
 *Terminal · lessons · macOS mode*

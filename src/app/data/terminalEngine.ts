@@ -18,7 +18,7 @@ import type { PsCmdlet } from './commands/psParams';
 import { GET_UNIQUE, GROUP_OBJECT, SORT_OBJECT, helpNote, psGetUnique, psGroupLines, psSortLines, runCut, runDiff, runSort, runUniq, runWc } from './commands/textTools';
 import { compareLines, compareTable, psWhereObject } from './commands/psFilters';
 import { psForEachObject, psSortByBlock } from './commands/psExpression';
-import { getopt, pushAll } from './commands/textTools';
+import { compareBytes, compareLocale, getopt, pushAll } from './commands/textTools';
 import type { OptionSpec, ReadText } from './commands/textTools';
 import { runSshd } from './commands/sshd';
 import { runLsof, runSs } from './commands/sockets';
@@ -87,21 +87,30 @@ function makeDir(
   return { type: 'directory', children: childMap(Object.entries(children)), permissions, owner, group: owner };
 }
 
-export function createInitialState(): TerminalState {
+/** The other folders macOS creates in every home folder. All are private (700), except `Public`. */
+const MAC_HOME_FOLDERS = ['Desktop', 'Library', 'Movies', 'Music', 'Pictures', 'Public'];
+
+/** The machine a lesson starts on. `env`: a Mac's home folder holds more folders. */
+export function createInitialState(env: TerminalEnv = 'linux'): TerminalState {
+  const personal = env === 'macos' ? 'drwx------' : 'drwxr-xr-x';
+  const macFolders = env === 'macos'
+    ? Object.fromEntries(MAC_HOME_FOLDERS.map((name) => [name, makeDir({}, name === 'Public' ? 'drwxr-xr-x' : personal)]))
+    : {};
   const root: DirectoryNode = makeDir(
     {
       home: makeDir(
         {
           user: makeDir({
-            documents: makeDir({
+            ...macFolders,
+            Documents: makeDir({
               'notes.txt': makeFile(
                 'Mes notes importantes\nTâches du jour:\n1. Apprendre les commandes bash\n2. Pratiquer la navigation\n3. Maîtriser les permissions\nFin du fichier'
               ),
               'rapport.md': makeFile(
                 '# Rapport Mensuel\n\n## Introduction\nCe rapport résume les activités du mois.\n\n## Section 1\nLes objectifs ont été atteints à 95%.\n\n## Conclusion\nExcellent travail de l\'équipe.'
               ),
-            }),
-            downloads: makeDir({}),
+            }, personal),
+            Downloads: makeDir({}, personal),
             projets: makeDir({
               'script.sh': makeFile(
                 '#!/bin/bash\necho "Bonjour le monde !"\necho "Ce script fonctionne !"',
@@ -166,7 +175,7 @@ let homePath = HOME_PATH;
 
 /**
  * PowerShell accepts `\` as a separator and drive paths:
- * `documents\notes.txt`, `.\script.ps1`, `C:\Users\user\projets` (= /home/user/projets).
+ * `Documents\notes.txt`, `.\script.ps1`, `C:\Users\user\projets` (= /home/user/projets).
  */
 function fromWindowsPath(input: string): string {
   const path = input.replace(/\\/g, '/');
@@ -183,7 +192,25 @@ function resolvePath(state: TerminalState, rawInput: string): string[] {
   const path = resolveSegments(state, windowsPaths ? fromWindowsPath(rawInput) : rawInput);
   // `C:\Users`, `\Users` or `Users` from `C:\` all mean the simulated /home.
   if (windowsPaths && path[0]?.toLowerCase() === 'users') path[0] = 'home';
-  return path;
+  return ignoresCase() ? existingCase(state.root, path) : path;
+}
+
+/** The command runs in the macOS view of the files (see commands/macHome.ts). */
+const onMac = () => homePath !== HOME_PATH;
+
+/** The disks of Windows and of a Mac ignore case: `cd documents` opens `Documents`. Linux does not. */
+const ignoresCase = () => windowsPaths || onMac();
+
+/** The path with each name written as it is on the disk; names that do not exist stay as typed. */
+function existingCase(root: DirectoryNode, path: string[]): string[] {
+  let node: FSNode | undefined = root;
+  return path.map((name) => {
+    if (node?.type !== 'directory') return name;
+    const names: string[] = Object.keys(node.children);
+    const found = names.includes(name) ? name : names.find((n) => n.toLowerCase() === name.toLowerCase());
+    node = found === undefined ? undefined : node.children[found];
+    return found ?? name;
+  });
 }
 
 function resolveSegments(state: TerminalState, input: string): string[] {
@@ -225,7 +252,7 @@ function displayPath(cwd: string[], env: TerminalEnv = 'linux'): string {
 /**
  * Returns the current path formatted for the target environment.
  * Windows: C:\Users\user\Documents style
- * Linux/macOS: ~/documents style
+ * Linux/macOS: ~/Documents style
  */
 export function displayPathForEnv(cwd: string[], env: TerminalEnv = 'linux'): string {
   if (env === 'windows') {
@@ -289,14 +316,14 @@ function completionsFor(input: string, state: TerminalState, env: TerminalEnv): 
   let namePrefix: string;
   let pathPrefix: string;
 
-  // PowerShell also separates with `\` (`documents\n` → `documents\notes.txt`).
+  // PowerShell also separates with `\` (`Documents\n` → `Documents\notes.txt`).
   const slashIdx = env === 'windows'
     ? Math.max(partial.lastIndexOf('/'), partial.lastIndexOf('\\'))
     : partial.lastIndexOf('/');
   const separator = slashIdx >= 0 ? partial[slashIdx] : '/';
 
   if (slashIdx >= 0) {
-    pathPrefix = partial.slice(0, slashIdx + 1); // e.g. "documents/"
+    pathPrefix = partial.slice(0, slashIdx + 1); // e.g. "Documents/"
     namePrefix = partial.slice(slashIdx + 1);    // e.g. "n"
     const dirPart = pathPrefix.length > 1 ? pathPrefix.slice(0, -1) : '/';
     const wasWindows = windowsPaths;
@@ -316,7 +343,9 @@ function completionsFor(input: string, state: TerminalState, env: TerminalEnv): 
   if (!parentNode || parentNode.type !== 'directory') return [];
 
   const shown = (name: string) => windowsName(parentPath, name, env === 'windows');
-  const matches = Object.keys(parentNode.children).filter((n) => shown(n).startsWith(namePrefix));
+  const matches = Object.keys(parentNode.children).filter((n) =>
+    // PowerShell completes whatever the case; bash and zsh want the right one.
+    env === 'windows' ? shown(n).toLowerCase().startsWith(namePrefix.toLowerCase()) : shown(n).startsWith(namePrefix));
 
   return matches.map((name) => {
     const node = (parentNode as DirectoryNode).children[name];
@@ -504,7 +533,7 @@ function parseArgs(input: string, expand?: Expansion): string[] {
       i++;
       continue;
     }
-    // `~` at the start of an unquoted word is the home folder (`echo ~/documents`).
+    // `~` at the start of an unquoted word is the home folder (`echo ~/Documents`).
     if (expand && !windows && !inQuote && ch === '~' && !current && !quoted && /^(?:$|[/\s])/.test(input.slice(i + 1, i + 2))) {
       add(capValue(own(expand.vars, 'HOME') ?? `/${homePath.join('/')}`));
       continue;
@@ -544,20 +573,36 @@ const shellQuote = (word: string) => (/^[\w@%+=:,./-]+$/.test(word) ? word : `'$
 
 // ─── Format Helpers ───────────────────────────────────────────────────────────
 
+const MAC_GROUPS: Record<string, string | undefined> = { user: 'staff', root: 'wheel' };
+
 function formatLongEntry(name: string, node: FSNode, human = false): string {
   const perm = node.permissions;
   const owner = node.owner;
-  const group = node.group;
+  // A Mac has no group named after each account: a file belongs to `staff`, root's to `wheel`.
+  const group = onMac() ? MAC_GROUPS[node.group] ?? node.group : node.group;
   // Bytes on disk, computed from the content (the stored `size` is not kept up to date on edits).
   const bytes = nodeSize(node);
   const size = (human ? humanSize(bytes) : String(bytes)).padStart(6);
   const date = 'Mar 30 10:00';
-  const links = node.type === 'directory' ? ' 2' : ' 1';
-  return `${perm}${links} ${owner} ${group} ${size} ${date} ${name}`;
+  return `${perm} ${hardLinks(node)} ${owner} ${group} ${size} ${date} ${name}`;
 }
 
-/** Bytes on disk: a folder takes one 4096-byte block, like on ext4. */
-const nodeSize = (node: FSNode) => (node.type === 'file' ? fileBytes(node.content) : 4096);
+/** Bytes on disk. A folder takes one 4096-byte block on ext4 (Linux), 32 bytes per entry on APFS (macOS). */
+const nodeSize = (node: FSNode) =>
+  node.type === 'file' ? fileBytes(node.content) : onMac() ? 32 * hardLinks(node) : 4096;
+
+/** The number after the permissions: a folder counts `.`, `..` and its sub-folders; on APFS, everything in it. */
+function hardLinks(node: FSNode): number {
+  if (node.type === 'file') return 1;
+  const children = Object.values(node.children);
+  return 2 + (onMac() ? children : children.filter((c) => c.type === 'directory')).length;
+}
+
+/** The `total` of `ls -l`: 1 KB blocks on Linux, 512-byte blocks on macOS, where a folder takes none. */
+function diskBlocks(node: FSNode): number {
+  if (node.type === 'directory') return onMac() ? 0 : 4;
+  return Math.ceil(nodeSize(node) / 4096) * (onMac() ? 8 : 4);
+}
 
 // ─── Command Handlers ─────────────────────────────────────────────────────────
 
@@ -603,6 +648,12 @@ function partsLine(parts: OutputPart[]): OutputLine {
 const joinNames = (names: OutputPart[][]): OutputPart[] =>
   names.flatMap((n, i) => (i === 0 ? n : [{ text: '  ' }, ...n]));
 
+/**
+ * The order of `ls` and of wildcards. Linux follows the language (en_US.UTF-8, as $LANG says:
+ * `a.txt  Documents  .profile  projets`), a Mac puts capitals before small letters.
+ */
+const compareNames = (a: string, b: string): number => (onMac() ? compareBytes(a, b) : compareLocale(a, b));
+
 function cmdLs(state: TerminalState, args: string[]): OutputLine[] {
   const parsed = listOptions(args);
   if ('lines' in parsed) return parsed.lines;
@@ -619,7 +670,7 @@ function cmdLs(state: TerminalState, args: string[]): OutputLine[] {
     return listDirectory(node, targetPath, opts);
   }
 
-  // Several operands (often from a wildcard: `ls documents/*`), as GNU ls prints them
+  // Several operands (often from a wildcard: `ls Documents/*`), as GNU ls prints them
   // (captured on Ubuntu, 2 October 2026): errors first, then the files together,
   // then each folder under a "name:" header, separated by blank lines.
   const errors: OutputLine[] = [];
@@ -632,7 +683,7 @@ function cmdLs(state: TerminalState, args: string[]): OutputLine[] {
     else if (node.type === 'file' || dirsAsFiles) files.push([p, node]);
     else dirs.push([p, node, target]);
   }
-  const byName = <T,>(a: [string, ...T[]], b: [string, ...T[]]) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
+  const byName = <T,>(a: [string, ...T[]], b: [string, ...T[]]) => compareNames(a[0], b[0]);
   files.sort(byName);
   dirs.sort(byName);
   if (opts.has('r')) { files.reverse(); dirs.reverse(); }
@@ -648,7 +699,7 @@ function cmdLs(state: TerminalState, args: string[]): OutputLine[] {
     // `-R`: then each folder inside, depth first, hidden ones only with -a or -A.
     const inside = Object.entries(node.children)
       .filter(([child]) => opts.has('a') || opts.has('A') || !child.startsWith('.'))
-      .sort(([a], [b]) => (a < b ? -1 : 1) * (opts.has('r') ? -1 : 1));
+      .sort(([a], [b]) => compareNames(a, b) * (opts.has('r') ? -1 : 1));
     for (const [child, sub] of inside) {
       if (sub.type === 'directory') show(`${name.replace(/\/$/, '')}/${child}`, sub, [...target, child]);
     }
@@ -673,11 +724,11 @@ function listDirectory(node: DirectoryNode, targetPath: string[], opts: Set<stri
   const showHidden = showAll || opts.has('A');
   const longFormat = opts.has('l');
 
-  // Like `ls` in the C locale: one alphabetical list, hidden files first, no directories-first.
+  // One alphabetical list, no directories-first.
   const entries = Object.entries(node.children)
     .map(([name, child]): [string, FSNode] => [windowsName(targetPath, name, windowsPaths), child])
     .filter(([name]) => showHidden || !name.startsWith('.'))
-    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+    .sort(([a], [b]) => compareNames(a, b));
 
   if (showAll) {
     entries.unshift(['.', node], ['..', node]);
@@ -696,7 +747,7 @@ function listDirectory(node: DirectoryNode, targetPath: string[], opts: Set<stri
     return [partsLine(joinNames(names))];
   }
 
-  const lines: OutputLine[] = [{ text: `total ${entries.length}`, type: 'output' }];
+  const lines: OutputLine[] = [{ text: `total ${entries.reduce((sum, [, n]) => sum + diskBlocks(n), 0)}`, type: 'output' }];
   for (const [name, n] of entries) {
     lines.push(partsLine([{ text: formatLongEntry('', n, opts.has('h')) }, ...shown(name, n)]));
   }
@@ -892,7 +943,7 @@ function cmdMkdir(state: TerminalState, args: string[], env?: TerminalEnv): { li
   if (!paths.length) return { lines: [{ text: 'mkdir: missing operand', type: 'error' }] };
 
   const newRoot = deepCloneRoot(state.root);
-  // Like GNU mkdir, a folder that cannot be made does not stop the others (`mkdir new documents`).
+  // Like GNU mkdir, a folder that cannot be made does not stop the others (`mkdir new Documents`).
   const errors: OutputLine[] = [];
   const made = (shown: string): DirectoryNode => {
     if (verbose) errors.push({ text: `mkdir: created directory '${shown}'`, type: 'output' });
@@ -1042,7 +1093,7 @@ function expansionVars(state: TerminalState, terminal: TerminalEnv): Expansion {
       return node?.type === 'directory'
         ? Object.entries(node.children).map(([name, child]) => ({ name, isDir: child.type === 'directory' }))
         : null;
-    });
+    }, { mac: onMac() });
     // bash leaves a pattern that matches nothing as typed; zsh refuses the line (a lone `[` is the test command).
     if (!found.length && env === 'macos' && ([...word].some((c, i) => meta[i] && c !== '[') || /\[[^\]]+\]/.test(word))) {
       throw new NoMatchError(`no matches found: ${word}`);
@@ -1201,6 +1252,18 @@ function transfer(cmd: 'cp' | 'mv', state: TerminalState, args: string[], env?: 
   const sources = paths.slice(0, -1);
   const newRoot = deepCloneRoot(state.root);
   const dstPath = resolvePath(state, dst);
+  // On a Mac, `mv Documents documents` only changes the case of the name.
+  const typedDst = resolveSegments(state, dst);
+  if (cmd === 'mv' && onMac() && sources.length === 1 && typedDst.length > 0
+    && typedDst[typedDst.length - 1] !== dstPath[dstPath.length - 1]
+    && resolvePath(state, sources[0]).join('/') === dstPath.join('/')) {
+    const folder = getNode(newRoot, dstPath.slice(0, -1));
+    if (folder?.type === 'directory' && !(env && writeRefused(state, folder, env))) {
+      const before = dstPath[dstPath.length - 1];
+      folder.children = childMap(Object.entries(folder.children).map(([name, child]) => [name === before ? typedDst[typedDst.length - 1] : name, child]));
+      return { lines: [], newRoot };
+    }
+  }
   const intoDir = getNode(newRoot, dstPath)?.type === 'directory';
   if (sources.length > 1 && !intoDir) return { lines: [err(`target '${dst}' is not a directory`)] };
 
@@ -1383,7 +1446,7 @@ function cmdChmod(state: TerminalState, rawArgs: string[], env: TerminalEnv): { 
   if (!applyChmod('-rw-r--r--', mode)) return { lines: usage(`chmod: invalid mode: '${mode}'`) };
   if (files.length === 0) return { lines: usage(`chmod: missing operand after '${mode}'`) };
   const newRoot = deepCloneRoot(state.root);
-  // Every file gets the mode (`chmod +x documents/*`); a missing one is reported and skipped.
+  // Every file gets the mode (`chmod +x Documents/*`); a missing one is reported and skipped.
   // A real chmod prints nothing when it succeeds.
   const lines: OutputLine[] = [];
   const apply = (node: FSNode, shown: string) => {
@@ -1634,8 +1697,8 @@ function cmdGetJob(): OutputLine[] {
 // ─── Scripts ──────────────────────────────────────────────────────────────────
 
 /** PowerShell's $PROFILE for the simulated user (C:\Users\user = ~ in this filesystem). */
-const PS_PROFILE_PATH = '~/documents/PowerShell/Microsoft.PowerShell_profile.ps1';
-const PS_PROFILE_DISPLAY = 'C:\\Users\\user\\documents\\PowerShell\\Microsoft.PowerShell_profile.ps1';
+const PS_PROFILE_PATH = '~/Documents/PowerShell/Microsoft.PowerShell_profile.ps1';
+const PS_PROFILE_DISPLAY = 'C:\\Users\\user\\Documents\\PowerShell\\Microsoft.PowerShell_profile.ps1';
 const PSREADLINE_HISTORY = 'C:\\Users\\user\\AppData\\Roaming\\Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt';
 
 /**
@@ -1663,7 +1726,7 @@ interface ScriptCall {
 
 function scriptCall(parts: string[], env: TerminalEnv): ScriptCall | null {
   const [first = '', second] = parts;
-  // Any path runs a file, `documents/script.sh` and `/home/user/script.sh` like `./script.sh`.
+  // Any path runs a file, `Documents/script.sh` and `/home/user/script.sh` like `./script.sh`.
   if (env === 'windows' ? /^\.[\\/]./.test(first) : first.includes('/') && !/^\/(usr\/)?s?bin\//.test(first)) {
     return { invoked: first, file: first.replace(/\\/g, '/'), requireExec: env !== 'windows', args: parts.slice(1) };
   }
@@ -2146,7 +2209,7 @@ function cmdRmdir(state: TerminalState, args: string[], env: TerminalEnv = 'linu
       : Object.keys(node.children).length ? 'Directory not empty' : undefined;
     if (why) {
       if (!(why === 'Directory not empty' && ignoreNonEmpty)) {
-        // BSD rmdir (macOS) names the folder without quotes: `rmdir: documents: Directory not empty`.
+        // BSD rmdir (macOS) names the folder without quotes: `rmdir: Documents: Directory not empty`.
         const text = env === 'macos' ? `rmdir: ${dir}: ${why}` : `rmdir: failed to remove ${parent ? 'directory ' : ''}'${dir}': ${why}`;
         lines.push({ text, type: 'error' });
         status = 1;
@@ -2982,8 +3045,8 @@ const CMD_HELP: Record<string, CmdHelp> = {
     synopsis: 'pwd',
     description: 'Affiche le chemin absolu du répertoire courant.',
     examples: {
-      linux: ['pwd  →  /home/user/documents'],
-      macos: ['pwd  →  /Users/user/documents'],
+      linux: ['pwd  →  /home/user/Documents'],
+      macos: ['pwd  →  /Users/user/Documents'],
       windows: ['Get-Location  →  C:\\Users\\user\\Documents', 'gl           (alias court)'],
     },
   },
@@ -2992,7 +3055,7 @@ const CMD_HELP: Record<string, CmdHelp> = {
     description: 'Liste le contenu d\'un répertoire.',
     options: ['-l  format long (permissions, taille, date)', '-a  inclure les fichiers cachés'],
     examples: {
-      linux: ['ls', 'ls -la', 'ls documents/'],
+      linux: ['ls', 'ls -la', 'ls Documents/'],
       macos: ['ls', 'ls -la', 'ls -G  (couleurs)'],
       windows: ['Get-ChildItem', 'dir', 'gci -Hidden  (fichiers cachés)'],
     },
@@ -3002,9 +3065,9 @@ const CMD_HELP: Record<string, CmdHelp> = {
     description: 'Change le répertoire courant. Sans argument, retourne dans ~.',
     options: ['..   répertoire parent', '~    répertoire home', '/    racine'],
     examples: {
-      linux: ['cd documents', 'cd ..', 'cd ~', 'cd /tmp'],
-      macos: ['cd documents', 'cd ..', 'cd ~', 'cd /private/tmp'],
-      windows: ['Set-Location documents', 'sl ..', 'cd ~'],
+      linux: ['cd Documents', 'cd ..', 'cd ~', 'cd /tmp'],
+      macos: ['cd Documents', 'cd ..', 'cd ~', 'cd /private/tmp'],
+      windows: ['Set-Location Documents', 'sl ..', 'cd ~'],
     },
   },
   mkdir: {
@@ -3203,8 +3266,8 @@ const CMD_HELP: Record<string, CmdHelp> = {
     synopsis: 'chown [user][:group] fichier...',
     description: 'Change le propriétaire et/ou le groupe d\'un fichier (requiert sudo).',
     examples: {
-      linux: ['sudo chown alice documents/notes.txt', 'sudo chown alice:devs documents/notes.txt', 'sudo chown -R user:user projets/'],
-      macos: ['sudo chown alice documents/notes.txt', 'sudo chown -R user:staff projets/'],
+      linux: ['sudo chown alice Documents/notes.txt', 'sudo chown alice:devs Documents/notes.txt', 'sudo chown -R user:user projets/'],
+      macos: ['sudo chown alice Documents/notes.txt', 'sudo chown -R user:staff projets/'],
     },
   },
   sudo: {
@@ -3352,22 +3415,22 @@ const CMD_HELP: Record<string, CmdHelp> = {
     synopsis: 'strings [-n longueur] fichier',
     description: 'Affiche le texte lisible d\'un fichier binaire.',
     examples: {
-      linux: ['strings documents/notes.txt'],
-      macos: ['strings documents/notes.txt'],
+      linux: ['strings Documents/notes.txt'],
+      macos: ['strings Documents/notes.txt'],
     },
   },
   xxd: {
     synopsis: 'xxd [-l octets] [-p] [-r] fichier',
     description: 'Affiche les octets d\'un fichier en hexadécimal.',
     examples: {
-      linux: ['xxd documents/notes.txt', 'echo 73616c7574 | xxd -r -p'],
-      macos: ['xxd documents/notes.txt'],
+      linux: ['xxd Documents/notes.txt', 'echo 73616c7574 | xxd -r -p'],
+      macos: ['xxd Documents/notes.txt'],
     },
   },
   du: {
     synopsis: 'du [-h] [-s] [dossier]',
     description: 'Mesure la place que prend un dossier.',
-    examples: { linux: ['du -sh documents', 'du -h projets'], macos: ['du -sh documents', 'du -h projets'] },
+    examples: { linux: ['du -sh Documents', 'du -h projets'], macos: ['du -sh Documents', 'du -h projets'] },
   },
   df: {
     synopsis: 'df [-h] [dossier]',
@@ -3378,15 +3441,15 @@ const CMD_HELP: Record<string, CmdHelp> = {
     synopsis: 'tar -czf archive.tar.gz dossier',
     description: 'Crée, liste ou extrait une archive.',
     examples: {
-      linux: ['tar -czf docs.tar.gz documents', 'tar -tzf docs.tar.gz', 'tar -xzf docs.tar.gz'],
-      macos: ['tar -czf docs.tar.gz documents', 'tar -tzf docs.tar.gz', 'tar -xzf docs.tar.gz'],
-      windows: ['tar -czf docs.tar.gz documents', 'tar -tzf docs.tar.gz', 'tar -xzf docs.tar.gz'],
+      linux: ['tar -czf docs.tar.gz Documents', 'tar -tzf docs.tar.gz', 'tar -xzf docs.tar.gz'],
+      macos: ['tar -czf docs.tar.gz Documents', 'tar -tzf docs.tar.gz', 'tar -xzf docs.tar.gz'],
+      windows: ['tar -czf docs.tar.gz Documents', 'tar -tzf docs.tar.gz', 'tar -xzf docs.tar.gz'],
     },
   },
   zip: {
     synopsis: 'zip [-r] archive.zip fichiers',
     description: 'Crée une archive zip.',
-    examples: { linux: ['zip -r docs.zip documents'], macos: ['zip -r docs.zip documents'] },
+    examples: { linux: ['zip -r docs.zip Documents'], macos: ['zip -r docs.zip Documents'] },
   },
   unzip: {
     synopsis: 'unzip [-l] [-d dossier] archive.zip',
@@ -3969,7 +4032,7 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
     writeFile: (s, p, content, append, cmdlet) => writeFromPipe(s, [p], content, append, env, cmdlet),
     expandPath: (s, p) => {
       if (!/[*?[]/.test(p)) return [p];
-      // `C:\Users\user\downloads\*.pdf` = /home/user/downloads/*.pdf, like resolvePath.
+      // `C:\Users\user\Downloads\*.pdf` = /home/user/Downloads/*.pdf, like resolvePath.
       const word = fromWindowsPath(p).replace(/^\/users(?=\/|$)/i, '/home');
       const meta = word.split('').map((c) => c === '*' || c === '?' || c === '[');
       return expandGlob(word, meta, s.cwd, (parts) => {

@@ -17,23 +17,23 @@ export const LECTURE_TEXTE_EN: ModuleBody['lessons'] = {
         },
       },
       {
-        content: '$ sort documents/prenoms.txt\nAdam\nAdam\nLina\nNora\nVictor\n$ sort -r documents/prenoms.txt\nVictor\nNora\nLina\nAdam\nAdam',
+        content: '$ sort Documents/prenoms.txt\nAdam\nAdam\nLina\nNora\nVictor\n$ sort -r Documents/prenoms.txt\nVictor\nNora\nLina\nAdam\nAdam',
         contentByEnv: {
-          windows: 'PS> Get-Content documents/prenoms.txt | Sort-Object\nAdam\nAdam\nLina\nNora\nVictor\nPS> Get-Content documents/prenoms.txt | Sort-Object -Descending\nVictor\nNora\nLina\nAdam\nAdam',
+          windows: 'PS> Get-Content Documents/prenoms.txt | Sort-Object\nAdam\nAdam\nLina\nNora\nVictor\nPS> Get-Content Documents/prenoms.txt | Sort-Object -Descending\nVictor\nNora\nLina\nAdam\nAdam',
         },
         label: 'From A to Z, then backwards (-r, reverse)',
         labelByEnv: { windows: 'From A to Z, then backwards (-Descending)' },
       },
       {
-        content: '$ sort -u documents/prenoms.txt\nAdam\nLina\nNora\nVictor',
-        contentByEnv: { windows: 'PS> Get-Content documents/prenoms.txt | Sort-Object -Unique\nAdam\nLina\nNora\nVictor' },
+        content: '$ sort -u Documents/prenoms.txt\nAdam\nLina\nNora\nVictor',
+        contentByEnv: { windows: 'PS> Get-Content Documents/prenoms.txt | Sort-Object -Unique\nAdam\nLina\nNora\nVictor' },
         label: 'Each line only once (-u, unique)',
         labelByEnv: { windows: 'Each line only once (-Unique)' },
       },
       {
-        content: '$ sort documents/scores.txt\n120\n300\n45\n9\n$ sort -n documents/scores.txt\n9\n45\n120\n300\n$ sort -rn documents/scores.txt\n300\n120\n45\n9',
+        content: '$ sort Documents/scores.txt\n120\n300\n45\n9\n$ sort -n Documents/scores.txt\n9\n45\n120\n300\n$ sort -rn Documents/scores.txt\n300\n120\n45\n9',
         contentByEnv: {
-          windows: 'PS> Get-Content documents/scores.txt | Sort-Object\n120\n300\n45\n9\nPS> Get-Content documents/scores.txt | Sort-Object { [int]$_ }\n9\n45\n120\n300',
+          windows: 'PS> Get-Content Documents/scores.txt | Sort-Object\n120\n300\n45\n9\nPS> Get-Content Documents/scores.txt | Sort-Object { [int]$_ }\n9\n45\n120\n300',
         },
         label: 'The trap of numbers, and the way out (-n, numeric)',
         labelByEnv: { windows: 'The trap of numbers, and the way out ([int])' },
@@ -48,16 +48,16 @@ export const LECTURE_TEXTE_EN: ModuleBody['lessons'] = {
       },
     ],
     exercise: {
-      instruction: 'Two lists to put in order: `documents/courses.txt`, then `documents/depenses.txt`.',
+      instruction: 'Two lists to put in order: `Documents/courses.txt`, then `Documents/depenses.txt`.',
       hint: 'Each step tells you the result to reach. The theory shows the command with another file: adapt it.',
       steps: [
         {
-          instruction: 'The shopping list `documents/courses.txt` has duplicates. Display it in alphabetical order, each item only once.',
+          instruction: 'The shopping list `Documents/courses.txt` has duplicates. Display it in alphabetical order, each item only once.',
           hint: 'A one-letter option removes duplicates while sorting (unique).',
           hintByEnv: { windows: 'Read the file, hand it to the sort, and add the option that removes duplicates.' },
         },
         {
-          instruction: 'What is the biggest expense in `documents/depenses.txt`? Display all the amounts, from largest to smallest.',
+          instruction: 'What is the biggest expense in `Documents/depenses.txt`? Display all the amounts, from largest to smallest.',
           hint: 'Two options to combine: one to compare numbers, one to reverse the order.',
           hintByEnv: { windows: 'The block between curly braces compares numbers, an option puts the largest first.' },
         },
@@ -77,24 +77,24 @@ export const LECTURE_TEXTE_EN: ModuleBody['lessons'] = {
         },
       },
       {
-        content: '$ uniq documents/votes.txt\npizza\nsoupe\npizza\nsalade\nsoupe\npizza\n$ sort documents/votes.txt | uniq\npizza\nsalade\nsoupe',
+        content: '$ uniq Documents/votes.txt\npizza\nsoupe\npizza\nsalade\nsoupe\npizza\n$ sort Documents/votes.txt | uniq\npizza\nsalade\nsoupe',
         contentByEnv: {
-          windows: 'PS> Get-Content documents/votes.txt | Get-Unique\npizza\nsoupe\npizza\nsalade\nsoupe\npizza\nPS> Get-Content documents/votes.txt | Sort-Object | Get-Unique\npizza\nsalade\nsoupe',
+          windows: 'PS> Get-Content Documents/votes.txt | Get-Unique\npizza\nsoupe\npizza\nsalade\nsoupe\npizza\nPS> Get-Content Documents/votes.txt | Sort-Object | Get-Unique\npizza\nsalade\nsoupe',
         },
         label: 'Without sorting, nothing changes. Once sorted, each dish appears once',
       },
       {
-        content: '$ sort documents/votes.txt | uniq -c\n      3 pizza\n      1 salade\n      2 soupe',
+        content: '$ sort Documents/votes.txt | uniq -c\n      3 pizza\n      1 salade\n      2 soupe',
         contentByEnv: {
-          windows: 'PS> Get-Content documents/votes.txt | Group-Object -NoElement\n\nCount Name\n----- ----\n    3 pizza\n    1 salade\n    2 soupe',
+          windows: 'PS> Get-Content Documents/votes.txt | Group-Object -NoElement\n\nCount Name\n----- ----\n    3 pizza\n    1 salade\n    2 soupe',
         },
         label: 'Count each dish (-c, count)',
         labelByEnv: { windows: 'Count each dish (-NoElement: without repeating the details)' },
       },
       {
-        content: '$ sort documents/votes.txt | uniq -c | sort -rn\n      3 pizza\n      2 soupe\n      1 salade',
+        content: '$ sort Documents/votes.txt | uniq -c | sort -rn\n      3 pizza\n      2 soupe\n      1 salade',
         contentByEnv: {
-          windows: 'PS> Get-Content documents/votes.txt | Group-Object -NoElement | Sort-Object Count -Descending\n\nCount Name\n----- ----\n    3 pizza\n    2 soupe\n    1 salade',
+          windows: 'PS> Get-Content Documents/votes.txt | Group-Object -NoElement | Sort-Object Count -Descending\n\nCount Name\n----- ----\n    3 pizza\n    2 soupe\n    1 salade',
         },
         label: 'The ranking: the most frequent first',
       },
@@ -108,7 +108,7 @@ export const LECTURE_TEXTE_EN: ModuleBody['lessons'] = {
       },
     ],
     exercise: {
-      instruction: '`documents/visites.txt` holds the city of each visitor, one per line. Where do they come from, and where do most of them come from?',
+      instruction: '`Documents/visites.txt` holds the city of each visitor, one per line. Where do they come from, and where do most of them come from?',
       hint: 'Each step tells you the result to reach. The theory shows the chain with another file.',
       steps: [
         {
@@ -136,24 +136,24 @@ export const LECTURE_TEXTE_EN: ModuleBody['lessons'] = {
         },
       },
       {
-        content: '$ cat documents/contacts.csv\nnom,ville,email\nNora,Namur,nora@example.org\nAdam,Mons,adam@example.org\nLina,Bruges,lina@example.org\n$ cut -d\',\' -f1 documents/contacts.csv\nnom\nNora\nAdam\nLina',
+        content: '$ cat Documents/contacts.csv\nnom,ville,email\nNora,Namur,nora@example.org\nAdam,Mons,adam@example.org\nLina,Bruges,lina@example.org\n$ cut -d\',\' -f1 Documents/contacts.csv\nnom\nNora\nAdam\nLina',
         contentByEnv: {
-          windows: 'PS> Get-Content documents/contacts.csv\nnom,ville,email\nNora,Namur,nora@example.org\nAdam,Mons,adam@example.org\nLina,Bruges,lina@example.org\nPS> Get-Content documents/contacts.csv | ForEach-Object { $_.Split(\',\')[0] }\nnom\nNora\nAdam\nLina',
+          windows: 'PS> Get-Content Documents/contacts.csv\nnom,ville,email\nNora,Namur,nora@example.org\nAdam,Mons,adam@example.org\nLina,Bruges,lina@example.org\nPS> Get-Content Documents/contacts.csv | ForEach-Object { $_.Split(\',\')[0] }\nnom\nNora\nAdam\nLina',
         },
         label: 'The first column: the names',
       },
       {
-        content: '$ cut -d\',\' -f1,3 documents/contacts.csv\nnom,email\nNora,nora@example.org\nAdam,adam@example.org\nLina,lina@example.org',
+        content: '$ cut -d\',\' -f1,3 Documents/contacts.csv\nnom,email\nNora,nora@example.org\nAdam,adam@example.org\nLina,lina@example.org',
         contentByEnv: {
-          windows: 'PS> Get-Content documents/contacts.csv | ForEach-Object { $_.Split(\',\')[-1] }\nemail\nnora@example.org\nadam@example.org\nlina@example.org',
+          windows: 'PS> Get-Content Documents/contacts.csv | ForEach-Object { $_.Split(\',\')[-1] }\nemail\nnora@example.org\nadam@example.org\nlina@example.org',
         },
         label: 'Two columns at once',
         labelByEnv: { windows: 'The last column: [-1] counts from the end' },
       },
       {
-        content: '$ tail -n +2 documents/contacts.csv | cut -d\',\' -f2\nNamur\nMons\nBruges',
+        content: '$ tail -n +2 Documents/contacts.csv | cut -d\',\' -f2\nNamur\nMons\nBruges',
         contentByEnv: {
-          windows: 'PS> Get-Content documents/contacts.csv | Select-Object -Skip 1 | ForEach-Object { $_.Split(\',\')[1] }\nNamur\nMons\nBruges',
+          windows: 'PS> Get-Content Documents/contacts.csv | Select-Object -Skip 1 | ForEach-Object { $_.Split(\',\')[1] }\nNamur\nMons\nBruges',
         },
         label: 'Without the title line: tail -n +2 starts at line 2',
         labelByEnv: { windows: 'Without the title line: -Skip 1 skips the first line' },
@@ -176,7 +176,7 @@ export const LECTURE_TEXTE_EN: ModuleBody['lessons'] = {
       },
     ],
     exercise: {
-      instruction: 'The shop sends you `documents/stock.csv`. Get the list of items out of it, then the quantities.',
+      instruction: 'The shop sends you `Documents/stock.csv`. Get the list of items out of it, then the quantities.',
       hint: 'Look at the file first: which sign separates the columns, and in which order are they?',
       steps: [
         {
@@ -203,9 +203,9 @@ export const LECTURE_TEXTE_EN: ModuleBody['lessons'] = {
         },
       },
       {
-        content: '$ diff documents/lundi.txt documents/mardi.txt\n2d1\n< Lina\n3a3\n> Victor',
+        content: '$ diff Documents/lundi.txt Documents/mardi.txt\n2d1\n< Lina\n3a3\n> Victor',
         contentByEnv: {
-          windows: 'PS> Compare-Object (Get-Content documents/lundi.txt) (Get-Content documents/mardi.txt)\n\nInputObject SideIndicator\n----------- -------------\nVictor      =>\nLina        <=',
+          windows: 'PS> Compare-Object (Get-Content Documents/lundi.txt) (Get-Content Documents/mardi.txt)\n\nInputObject SideIndicator\n----------- -------------\nVictor      =>\nLina        <=',
         },
         label: 'Who left, who arrived?',
       },
@@ -231,7 +231,7 @@ export const LECTURE_TEXTE_EN: ModuleBody['lessons'] = {
       },
     ],
     exercise: {
-      instruction: 'The site has not answered since this morning, and someone touched the settings. Investigate in `documents`.',
+      instruction: 'The site has not answered since this morning, and someone touched the settings. Investigate in `Documents`.',
       hint: 'Always compare the old file with the new one, in that order.',
       steps: [
         {
@@ -252,7 +252,7 @@ export const LECTURE_TEXTE_EN: ModuleBody['lessons'] = {
     blocks: [
       {
         content:
-          'Last lesson of the module, and nobody gives you the command. You are handed `documents/ventes.csv`, the sales of November, with three questions: which cities do we sell in, which one sells most often, and what are the biggest sales? No spreadsheet: a terminal is enough.',
+          'Last lesson of the module, and nobody gives you the command. You are handed `Documents/ventes.csv`, the sales of November, with three questions: which cities do we sell in, which one sells most often, and what are the biggest sales? No spreadsheet: a terminal is enough.',
       },
       {
         content:
@@ -264,7 +264,7 @@ export const LECTURE_TEXTE_EN: ModuleBody['lessons'] = {
       },
     ],
     exercise: {
-      instruction: 'Answer the team\'s questions from `documents/ventes.csv`. No command is given.',
+      instruction: 'Answer the team\'s questions from `Documents/ventes.csv`. No command is given.',
       hint: 'Each step gives a lead, not the command.',
       steps: [
         {

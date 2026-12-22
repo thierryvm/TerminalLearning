@@ -16,7 +16,7 @@ const folder = (children: Record<string, FSNode>): DirectoryNode => ({ type: 'di
 const heavy = (mb: number): FSNode => file(heavyContent(mb * MB));
 const inHome = (s: TerminalState, name: string, node: FSNode): TerminalState => ({ ...s, root: withNode(s.root, ['home', 'user', name], node) });
 
-/** The file that fills the disk, and the ones to keep, all below ~/downloads. */
+/** The file that fills the disk, and the ones to keep, all below ~/Downloads. */
 export const BIG_FILE = ['installateurs', 'jeu-demo.iso'] as const;
 export const DOWNLOADS_TO_KEEP = [
   ['factures', 'electricite.txt'], ['factures', 'internet.txt'],
@@ -28,12 +28,12 @@ export const fullDisk: LessonSetup = {
   apply: (s) => inHome(inHome(s, 'photos', folder({
     ete: folder({ 'plage.mp4': heavy(1200) }),
     hiver: folder({ 'ski.mp4': heavy(300) }),
-  })), 'downloads', folder({
+  })), 'Downloads', folder({
     factures: folder({ 'electricite.txt': file('Facture d\'électricité\nTotal : 84 euros'), 'internet.txt': file('Facture internet\nTotal : 45 euros') }),
     installateurs: folder({ 'jeu-demo.iso': heavy(16_000), 'lecteur-video.zip': heavy(80) }),
     musique: folder({ 'concert.mp3': heavy(140), 'repetition.mp3': heavy(60) }),
   })),
-  note: 'Deux dossiers sont bien remplis : photos et downloads.',
+  note: 'Deux dossiers sont bien remplis : photos et Downloads.',
 };
 
 const sent = (name: string, content: string): Entry => ({ name, content, permissions: '-rw-r--r--', ...OWN });
@@ -56,8 +56,8 @@ export const foldersToSend: LessonSetup = {
         sent('partitions/guitare.pdf', heavyContent(400 * 1024)),
         sent('partitions/piano.pdf', heavyContent(600 * 1024)),
       ], true))] as const,
-      ['downloads', folder({ 'voyage.zip': file(received) })] as const,
+      ['Downloads', folder({ 'voyage.zip': file(received) })] as const,
     ].reduce((state, [name, node]) => inHome(state, name, node), s);
   },
-  note: 'Deux dossiers d\'images (photos et affiches) et deux archives reçues : partitions.zip et downloads/voyage.zip.',
+  note: 'Deux dossiers d\'images (photos et affiches) et deux archives reçues : partitions.zip et Downloads/voyage.zip.',
 };

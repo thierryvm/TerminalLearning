@@ -13,7 +13,7 @@ const exerciseOf = (id: string): Exercise => {
   if (!found) throw new Error(id);
   return found;
 };
-const startOf = (id: string, env: EnvId): TerminalState => exerciseOf(id).setup?.apply(createInitialState(), env) ?? createInitialState();
+const startOf = (id: string, env: EnvId): TerminalState => exerciseOf(id).setup?.apply(createInitialState(env), env) ?? createInitialState(env);
 
 function run(env: EnvId, start: TerminalState, cmds: string[]) {
   let state = start;

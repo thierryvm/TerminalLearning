@@ -45,7 +45,7 @@ export interface WindowsCmdDeps {
   expandPath: (state: TerminalState, path: string) => string[];
   /** A typed path, as the list of folders of the simulated tree. */
   resolve: (state: TerminalState, path: string) => string[];
-  /** Absolute Windows form of a path, as PowerShell messages show it (`C:\Users\user\documents\x.txt`). */
+  /** Absolute Windows form of a path, as PowerShell messages show it (`C:\Users\user\Documents\x.txt`). */
   winPath: (state: TerminalState, path: string) => string;
 }
 
@@ -245,7 +245,7 @@ export function handleWindows(
     case 'gi': {
       if (env !== 'windows') return null;
       const target = psPath(args);
-      if (!target) return { lines: [{ text: 'Get-Item: indiquez un chemin, par exemple Get-Item documents', type: 'error' }], newState };
+      if (!target) return { lines: [{ text: 'Get-Item: indiquez un chemin, par exemple Get-Item Documents', type: 'error' }], newState };
       if (deps.cmdLs(newState, [target]).some((l) => l.type === 'error')) {
         const cwd = deps.cmdPwd(newState, env)[0]?.text ?? '';
         const full = /^([a-z]:|[\\/~])/i.test(target) ? target : `${cwd}\\${target.replace(/\//g, '\\')}`;

@@ -142,7 +142,7 @@ describe('command reference: every text has its English', () => {
 
   it('quotes a practice file word for word, and only then', () => {
     // The list is short and read by a human: a new quote must be added here knowingly.
-    // Lines of documents/notes.txt, real messages of a shell, and a pattern typed in a command.
+    // Lines of Documents/notes.txt, real messages of a shell, and a pattern typed in a command.
     expect(keptQuotes().sort()).toEqual([
       '*.md', '*.txt', '1 hour ago', 'Directory not empty', 'Fin du fichier', 'Permission denied', 'Pratiquer', 'Tâ', 'Tâches', 'yyyy-MM-dd HH:mm',
     ]);
