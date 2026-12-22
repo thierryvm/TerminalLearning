@@ -55,13 +55,14 @@ export function runAlias(cmd: 'alias' | 'unalias', args: string[], state: Termin
 const MAX_EXPANDED = 100_000;
 
 /** What replaces the alias at the start of `text`. An alias may use the name it hides (`alias ls='ls -F'`). */
-function expandFirst(text: string, aliases: Map<string, string>): { value: string; rest: string } | null {
+function expandFirst(text: string, aliases: Map<string, string>, anyCase: boolean): { value: string; rest: string } | null {
   const seen = new Set<string>();
   let value = '';
   let rest = text;
   for (;;) {
     // The first word, wherever it stands: at the start of the last value, or of the line.
-    const word = /^[^\s'"\\$`|;&<>()]+(?=[\s|;&<>()]|$)/.exec(value || rest)?.[0];
+    const first = /^[^\s'"\\$`|;&<>()]+(?=[\s|;&<>()]|$)/.exec(value || rest)?.[0];
+    const word = anyCase ? first?.toLowerCase() : first;
     const found = word === undefined || seen.has(word) || value.length > MAX_EXPANDED ? undefined : aliases.get(word);
     if (word === undefined || found === undefined) return seen.size ? { value, rest } : null;
     seen.add(word);
@@ -76,8 +77,10 @@ function expandFirst(text: string, aliases: Map<string, string>): { value: strin
  * before it is parsed: an alias may hold a whole pipeline.
  */
 export function expandAliases(line: string, state: TerminalState, env: TerminalEnv): string {
-  if (env === 'windows' || !state.aliases) return line;
-  const aliases = new Map(Object.entries(state.aliases));
+  if (!state.aliases) return line;
+  // A PowerShell alias names one command, without its arguments, whatever the case it is typed in.
+  const windows = env === 'windows';
+  const aliases = new Map(Object.entries(state.aliases).filter(([, value]) => !windows || !/\s/.test(value)));
   if (!aliases.size) return line;
   let out = '';
   let quote = '';
@@ -86,7 +89,7 @@ export function expandAliases(line: string, state: TerminalState, env: TerminalE
     const c = line[i];
     if (atStart && /\S/.test(c)) {
       atStart = false;
-      const found = out.length > MAX_EXPANDED ? null : expandFirst(line.slice(i), aliases);
+      const found = out.length > MAX_EXPANDED ? null : expandFirst(line.slice(i), aliases, windows);
       if (found) {
         out += found.value;
         i = line.length - found.rest.length - 1;
@@ -96,7 +99,7 @@ export function expandAliases(line: string, state: TerminalState, env: TerminalE
     const end = quote !== "'" && (c === '$' || c === '`') ? substitutionEnd(line, i) : -1;
     if (end > 0) { out += line.slice(i, end + 1); i = end; continue; }
     out += c;
-    if (c === '\\' && quote !== "'") { out += line[++i] ?? ''; continue; }
+    if (!windows && c === '\\' && quote !== "'") { out += line[++i] ?? ''; continue; }
     if (quote) { if (c === quote) quote = ''; continue; }
     if (c === '"' || c === "'") quote = c;
     else if (c === '|' || c === ';' || (c === '&' && line[i - 1] === '&')) atStart = true;

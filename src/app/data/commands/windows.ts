@@ -489,7 +489,11 @@ export function handleWindows(
 
     // ── echo equivalents ──────────────────────────────────────────────────────
     case 'write-host':
-      return { lines: deps.cmdEcho(args.filter((a) => !a.startsWith('-'))), newState, toHost: true };
+    {
+      // `-ForegroundColor Green`: the colour is not part of the text.
+      const text = args.filter((a, i) => !a.startsWith('-') && !/^-(?:f\w*|b\w*|s\w*)$/i.test(args[i - 1] ?? ''));
+      return { lines: deps.cmdEcho(text), newState, toHost: true, ...(args.some((a) => /^-non\w*$/i.test(a)) ? { openEnded: true } : {}) };
+    }
     case 'write-output':
       // One object per argument, so one line each (`Write-Host` puts them side by side).
       return { lines: args.filter((a) => !a.startsWith('-')).flatMap((a) => deps.cmdEcho([a])), newState };
