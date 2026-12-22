@@ -1,5 +1,6 @@
 /**
  * Terminal Learning in the real Safari of an iPhone simulator (docs/ios-simulator.md).
+ * Not named *.test.ts: Playwright would collect it with its own suites.
  * One Safari for the whole file: opening a session is the slow part.
  */
 import assert from 'node:assert/strict';
