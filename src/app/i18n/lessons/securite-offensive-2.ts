@@ -10,16 +10,16 @@ export const SECURITE_OFFENSIVE_2_EN: ModuleBody['lessons'] = {
           'A browser shows a page. `curl` shows what the server really answered, and that is where a tester works. Each answer starts with a code.\n• **200**: the file exists, here it is.\n• **301** or **302**: it is somewhere else.\n• **403**: forbidden. So something probably exists at this address.\n• **404**: nothing here.\n• **500**: the server made a mistake, and its error page sometimes says too much.',
       },
       {
-        content: '$ curl -I http://boulangerie.example\nHTTP/1.1 200 OK\nServer: nginx/1.24.0 (Ubuntu)\n$ curl http://boulangerie.example/robots.txt\nUser-agent: *\nDisallow: /backup/site.sql',
+        content: '# An ordinary robots.txt, always at the root of the site: https://example.com/robots.txt\nUser-agent: *\nDisallow: /panier/\n\n# The headers of another site\n$ curl -I https://example.com\nHTTP/2 200\ncontent-type: application/json; charset=utf-8\nserver: example.com\nx-content-type-options: nosniff',
         contentByEnv: {
-          macos: '$ curl -I http://boulangerie.example\nHTTP/1.1 200 OK\nServer: nginx/1.24.0\n$ curl http://boulangerie.example/robots.txt\nUser-agent: *\nDisallow: /backup/site.sql',
-          windows: 'PS> curl.exe -I http://boulangerie.example\nHTTP/1.1 200 OK\nServer: nginx/1.24.0\nPS> curl.exe http://boulangerie.example/robots.txt\nUser-agent: *\nDisallow: /backup/site.sql',
+          macos: '# An ordinary robots.txt, always at the root of the site: https://example.com/robots.txt\nUser-agent: *\nDisallow: /panier/\n\n# The headers of another site\n$ curl -I https://example.com\nHTTP/2 200\ncontent-type: application/json; charset=utf-8\nserver: example.com\nx-content-type-options: nosniff',
+          windows: '# An ordinary robots.txt, always at the root of the site: https://example.com/robots.txt\nUser-agent: *\nDisallow: /panier/\n\n# The headers of another site (curl.exe works in every version of PowerShell)\nPS> curl.exe -I https://example.com\nHTTP/2 200\ncontent-type: application/json; charset=utf-8\nserver: example.com\nx-content-type-options: nosniff',
         },
         label: 'The headers, then robots.txt',
       },
       {
         content:
-          '`-I` asks for the headers only. `Server` gives the software and its version: an attacker looks up the known flaws of that version at once. What is missing speaks too. Without `Content-Security-Policy`, `Strict-Transport-Security` or `X-Content-Type-Options`, the site does without protections that browsers offer.\n\n`robots.txt` asks search engines not to visit some addresses. It is not a lock: everyone can read it. Writing a secret address in it amounts to publishing it.',
+          '`-I` asks for the headers only. `Server` gives the software, and sometimes its version: an attacker looks up the known flaws of that version at once. What is missing speaks too. Without `Content-Security-Policy`, `Strict-Transport-Security` or `X-Content-Type-Options`, the site does without protections that browsers offer.\n\n`robots.txt` asks search engines not to visit some addresses. It is not a lock: everyone can read it. Writing a secret address in it amounts to publishing it.',
       },
       {
         content:
@@ -39,45 +39,31 @@ export const SECURITE_OFFENSIVE_2_EN: ModuleBody['lessons'] = {
       },
     ],
     exercise: {
-      instruction: 'The client gave you their agreement to test `http://boulangerie.example`. Find what their site publishes by mistake, take it down, then prove that it is fixed.',
-      hint: 'Type "curl -I http://boulangerie.example", then "curl http://boulangerie.example/robots.txt", then "curl http://boulangerie.example/backup/site.sql", then "sudo rm /var/www/site/backup/site.sql", then "curl -I http://boulangerie.example/backup/site.sql"',
-      instructionByEnv: {
-        windows: 'The client gave you their agreement to test `http://boulangerie.example`. Find what their site publishes by mistake, take it down, then prove that it is fixed. Type `curl.exe`: it works in every version of PowerShell.',
-      },
-      hintByEnv: {
-        windows: 'Type "curl.exe -I http://boulangerie.example", then "curl.exe http://boulangerie.example/robots.txt", then "curl.exe http://boulangerie.example/backup/site.sql", then "Remove-Item site\\backup\\site.sql", then "curl.exe -I http://boulangerie.example/backup/site.sql"',
-      },
+      instruction: 'The client gave you permission to test `http://boulangerie.example`. Find what this site publishes by mistake, take it down, then prove that it is fixed.',
+      hint: 'Each step says the result to reach. The theory shows the command with another example: adapt it.',
       successMessage: 'Well done! You followed the trail of an attacker with a single command, then you checked your fix from the outside. One line is left to write to the client: change the `admin` password, because someone may have read this file before you.',
       steps: [
         {
-          instruction: 'What does the server say about itself? Ask for its headers: `curl -I http://boulangerie.example`.',
-          instructionByEnv: { windows: 'What does the server say about itself? Ask for its headers: `curl.exe -I http://boulangerie.example`.' },
-          hint: 'Type: curl -I http://boulangerie.example',
-          hintByEnv: { windows: 'Type: curl.exe -I http://boulangerie.example' },
+          instruction: 'What does the server say about itself? Display only the headers of `http://boulangerie.example`.',
+          hint: 'The command of the web, with the option that asks only for the headers: a capital i.',
         },
         {
-          instruction: 'nginx, with its version number: write it down. What does it want to hide from search engines? Read `curl http://boulangerie.example/robots.txt`.',
-          instructionByEnv: { windows: 'nginx, with its version number: write it down. What does it want to hide from search engines? Read `curl.exe http://boulangerie.example/robots.txt`.' },
-          hint: 'Type: curl http://boulangerie.example/robots.txt',
-          hintByEnv: { windows: 'Type: curl.exe http://boulangerie.example/robots.txt' },
+          instruction: 'nginx, sometimes with its version number: worth noting. What does it want to hide from search engines? Display the file made for them.',
+          hint: 'Without an option this time: the address of the site, a slash `/`, then the name of the file given by the theory.',
         },
         {
-          instruction: 'A “forbidden” address, given to everyone. Is it really closed? Ask for it: `curl http://boulangerie.example/backup/site.sql`.',
-          instructionByEnv: { windows: 'A “forbidden” address, given to everyone. Is it really closed? Ask for it: `curl.exe http://boulangerie.example/backup/site.sql`.' },
-          hint: 'Type: curl http://boulangerie.example/backup/site.sql',
-          hintByEnv: { windows: 'Type: curl.exe http://boulangerie.example/backup/site.sql' },
+          instruction: 'A “forbidden” address, given to everyone. Is it really closed? Ask the server for it, like a visitor.',
+          hint: 'The address of the site, followed by the path written after `Disallow:`.',
         },
         {
-          instruction: 'The `admin` account and its password, offered to the whole Internet. You have your proof: remove the file from the site with `sudo rm /var/www/site/backup/site.sql`.',
-          instructionByEnv: { windows: 'The `admin` account and its password, offered to the whole Internet. You have your proof: remove the file from the site with `Remove-Item site\\backup\\site.sql`.' },
-          hint: 'Type: sudo rm /var/www/site/backup/site.sql',
-          hintByEnv: { windows: 'Type: Remove-Item site\\backup\\site.sql' },
+          instruction: 'The account `admin` and its password, offered to the whole Internet. You have your proof: delete this file. On the server, the site is kept in `/var/www/site`, which belongs to the web server.',
+          instructionByEnv: { windows: 'The account `admin` and its password, offered to the whole Internet. You have your proof: delete this file. The site is kept in the folder `site`.' },
+          hint: 'The command that deletes, with the administrator rights. The path: the folder of the site, then what follows the name of the site in the address.',
+          hintByEnv: { windows: 'The cmdlet that deletes. The path: the folder of the site, then what follows the name of the site in the address, with `\\`.' },
         },
         {
-          instruction: 'Check like a visitor, from the web: `curl -I http://boulangerie.example/backup/site.sql` must answer 404.',
-          instructionByEnv: { windows: 'Check like a visitor, from the web: `curl.exe -I http://boulangerie.example/backup/site.sql` must answer 404.' },
-          hint: 'Type: curl -I http://boulangerie.example/backup/site.sql',
-          hintByEnv: { windows: 'Type: curl.exe -I http://boulangerie.example/backup/site.sql' },
+          instruction: 'Check like a visitor, from the web: at the same address, the server must now answer 404.',
+          hint: 'The headers are enough: the code is on the first line. Use the address of step 3 again.',
         },
       ],
     },
@@ -90,9 +76,9 @@ export const SECURITE_OFFENSIVE_2_EN: ModuleBody['lessons'] = {
           'Everything an attacker can touch is called the **attack surface**. Hardening a machine means making it smaller. Five habits do most of the work.\n• **Update**: most attacks use flaws that are already fixed.\n• **Close**: a service nobody needs is stopped, a useless port is blocked.\n• **Limit the accounts**: one account per person, as few rights as possible, no forgotten account.\n• **Protect the way in**: keys or a second factor rather than a simple password.\n• **Keep traces**: without a log, nobody will know what happened.',
       },
       {
-        content: '$ sudo sshd -T | grep permitrootlogin\npermitrootlogin yes\n$ echo "PermitRootLogin no" | sudo tee /etc/ssh/sshd_config.d/10-durcir.conf\nPermitRootLogin no\n$ sudo sshd -t\n$ sudo sshd -T | grep permitrootlogin\npermitrootlogin no',
+        content: '# Another setting: how many password attempts per connection?\n$ sudo sshd -T | grep maxauthtries\nmaxauthtries 6\n\n# tee creates the file, tee -a adds a line at the end\n$ echo "MaxAuthTries 3" | sudo tee /etc/ssh/sshd_config.d/10-durcir.conf\nMaxAuthTries 3\n$ echo "X11Forwarding no" | sudo tee -a /etc/ssh/sshd_config.d/10-durcir.conf\nX11Forwarding no\n\n# Read two settings at once\n$ sudo sshd -T | grep -E "maxauthtries|x11forwarding"\nmaxauthtries 3\nx11forwarding no',
         contentByEnv: {
-          windows: 'PS> Get-NetFirewallProfile -Name Public\nPS> Set-NetFirewallProfile -Name Public -Enabled True\nPS> Set-NetFirewallProfile -Name Public -LogBlocked True',
+          windows: '# Read a profile: here, the one for home\nPS> Get-NetFirewallProfile -Name Private\n\n# Change two of its settings\nPS> Set-NetFirewallProfile -Name Private -Enabled True\nPS> Set-NetFirewallProfile -Name Private -LogBlocked True',
         },
         label: 'Read, fix, check',
         labelByEnv: { windows: 'Read, then fix' },
@@ -133,41 +119,37 @@ export const SECURITE_OFFENSIVE_2_EN: ModuleBody['lessons'] = {
       },
     ],
     exercise: {
-      instruction: 'This server lets `root` connect remotely with a simple password. See it for yourself, close both doors, then check the settings in force.',
+      instruction: 'This server lets `root` log in remotely with a simple password. See it for yourself, close both doors, then check the settings in force.',
       instructionByEnv: {
-        macos: 'This Mac lets `root` connect remotely with a simple password. See it for yourself, close both doors, then check the settings in force.',
-        windows: 'This laptop connects in stations and coffee shops. Inspect its firewall, turn it on, keep a trace of what it blocks, then check the settings in force.',
+        macos: 'This Mac lets `root` log in remotely with a simple password. See it for yourself, close both doors, then check the settings in force.',
+        windows: 'This laptop connects in stations and coffee shops. Check its firewall, turn it on, keep a trace of what it blocks, then check the settings in force.',
       },
-      hint: 'Type "sudo sshd -T | grep permitrootlogin", then "echo "PermitRootLogin no" | sudo tee /etc/ssh/sshd_config.d/10-durcir.conf", then "echo "PasswordAuthentication no" | sudo tee -a /etc/ssh/sshd_config.d/10-durcir.conf", then "sudo sshd -T | grep -E "permitrootlogin|passwordauthentication""',
-      hintByEnv: {
-        macos: 'Type "sudo sshd -T | grep permitrootlogin", then "echo "PermitRootLogin no" | sudo tee /etc/ssh/sshd_config.d/10-durcir.conf", then "echo "PasswordAuthentication no" | sudo tee -a /etc/ssh/sshd_config.d/10-durcir.conf", then "sudo sshd -T | grep -E "permitrootlogin|passwordauthentication""',
-        windows: 'Type "Get-NetFirewallProfile -Name Public", then "Set-NetFirewallProfile -Name Public -Enabled True", then "Set-NetFirewallProfile -Name Public -LogBlocked True", then "Get-NetFirewallProfile -Name Public"',
-      },
+      hint: 'Each step says the result to reach. The theory shows the command with another example: adapt it.',
       successMessage: 'Well done! You read, fixed, then read the setting in force again: that is the method of all hardening. Write down the old value, the new one and the reason: your report will need them.',
       steps: [
         {
-          instruction: 'Can `root` connect remotely? Read the setting in force: `sudo sshd -T | grep permitrootlogin`.',
-          instructionByEnv: { windows: 'Does the firewall protect this laptop on a public network? Read `Get-NetFirewallProfile -Name Public`, line `Enabled`.' },
-          hint: 'Type: sudo sshd -T | grep permitrootlogin',
-          hintByEnv: { windows: 'Type: Get-NetFirewallProfile -Name Public' },
+          instruction: 'Can `root` log in remotely? Display the value in force of the setting `PermitRootLogin`.',
+          instructionByEnv: { windows: 'Does the firewall protect this laptop on a public network? Display the profile concerned, and look for the line `Enabled`.' },
+          hint: 'The theory does it for another setting. SSH answers in lower case: write its name the same way.',
+          hintByEnv: { windows: 'The theory reads the profile for home. The one for the coffee shop or the station has another name.' },
         },
         {
-          instruction: '`yes`: an attacker already knows the name of the account, only the password is missing. Close it: `echo "PermitRootLogin no" | sudo tee /etc/ssh/sshd_config.d/10-durcir.conf`.',
-          instructionByEnv: { windows: '`Enabled : False`: on this profile, nothing is filtered. Turn the firewall on: `Set-NetFirewallProfile -Name Public -Enabled True`.' },
-          hint: 'Type: echo "PermitRootLogin no" | sudo tee /etc/ssh/sshd_config.d/10-durcir.conf',
-          hintByEnv: { windows: 'Type: Set-NetFirewallProfile -Name Public -Enabled True' },
+          instruction: '`yes`: an attacker already knows the name of the account, only the password is missing. Forbid it: write the line `PermitRootLogin no` in a new file `/etc/ssh/sshd_config.d/10-durcir.conf`.',
+          instructionByEnv: { windows: '`Enabled : False`: on this profile, nothing is filtered. Turn the firewall on.' },
+          hint: 'A simple `>` would be refused. Send the text through a pipe to the command that writes with the rights of `root`.',
+          hintByEnv: { windows: 'The cmdlet that changes a profile starts with `Set-`. Keep the name of the profile, and give the value `True` to the right setting.' },
         },
         {
-          instruction: 'Second door: passwords, which robots guess day and night. Your key is installed, you can cut them. Add the line with `-a`: `echo "PasswordAuthentication no" | sudo tee -a /etc/ssh/sshd_config.d/10-durcir.conf`.',
-          instructionByEnv: { windows: 'The firewall filters, but writes nothing down. Keep a trace of refused connections: `Set-NetFirewallProfile -Name Public -LogBlocked True`.' },
-          hint: 'Type: echo "PasswordAuthentication no" | sudo tee -a /etc/ssh/sshd_config.d/10-durcir.conf',
-          hintByEnv: { windows: 'Type: Set-NetFirewallProfile -Name Public -LogBlocked True' },
+          instruction: 'Second door: the passwords, which robots guess day and night. Your key is installed, you can turn them off. Add the line `PasswordAuthentication no` to this file, without erasing the first one.',
+          instructionByEnv: { windows: 'The firewall filters, but writes nothing down. Keep a trace of the refused connections.' },
+          hint: 'The same command, with the one-letter option that adds at the end instead of replacing.',
+          hintByEnv: { windows: 'The same cmdlet, with the setting that the theory calls `LogBlocked`.' },
         },
         {
-          instruction: 'Writing a setting is not applying it. Read again what SSH keeps: `sudo sshd -T | grep -E "permitrootlogin|passwordauthentication"`. Both lines must end with `no`.',
-          instructionByEnv: { windows: 'Writing a setting is not applying it. Read `Get-NetFirewallProfile -Name Public` again: `Enabled` and `LogBlocked` must be `True`.' },
-          hint: 'Type: sudo sshd -T | grep -E "permitrootlogin|passwordauthentication"',
-          hintByEnv: { windows: 'Type: Get-NetFirewallProfile -Name Public' },
+          instruction: 'Writing a setting is not applying it. Display what SSH keeps for these two settings: both lines must end with `no`.',
+          instructionByEnv: { windows: 'Writing a setting is not applying it. Read the profile again: `Enabled` and `LogBlocked` must be `True`.' },
+          hint: 'The command of step 1. The theory shows how to look for two words at once, separated by a vertical bar.',
+          hintByEnv: { windows: 'Exactly the command of step 1.' },
         },
       ],
     },
@@ -192,7 +174,10 @@ export const SECURITE_OFFENSIVE_2_EN: ModuleBody['lessons'] = {
       },
       {
         content:
-          '**The report is a weapon.** It lists the open doors of a company.\n• Never write a password you found in it: “password in plain text, sent separately” is enough.\n• Send it encrypted, and the key through another channel, for example by phone.\n• Give its SHA-256 fingerprint: the client can check that nobody changed it.\n• Erase your notes on the date set by the mandate.',
+          '**The report is a weapon.** It lists the open doors of a company.\n• Do not write any password you found in it: “password in clear text, sent separately” is enough. To remove a line, `grep -v brouillon idees.txt` displays everything that does **not** contain the word; a redirection turns it into a new file.\n• Send it encrypted, and the key by another channel, for example by telephone.\n• Give its SHA-256 fingerprint: the client can check that nobody changed it.\n• Erase your notes on the date set by the mandate.',
+        contentByEnv: {
+          windows: '**The report is a weapon.** It lists the open doors of a company.\n• Do not write any password you found in it: “password in clear text, sent separately” is enough. To remove a line, `Get-Content idees.txt | Where-Object { $_ -notmatch "brouillon" }` displays everything that does **not** contain the word; a redirection turns it into a new file.\n• Send it encrypted, and the key by another channel, for example by telephone.\n• Give its SHA-256 fingerprint: the client can check that nobody changed it.\n• Erase your notes on the date set by the mandate.',
+        },
       },
       {
         content:
@@ -208,50 +193,29 @@ export const SECURITE_OFFENSIVE_2_EN: ModuleBody['lessons'] = {
       },
     ],
     exercise: {
-      instruction: 'The three findings of this module are in `notes.txt`, with a password that must not leave it. Turn them into a clean report, record the retest, take its fingerprint, then erase your notes.',
-      hint: 'Type "cat notes.txt", then "grep -v Soleil2026 notes.txt > rapport.md", then "echo "Retest: 3/3" >> rapport.md", then "sha256sum rapport.md", then "rm notes.txt"',
-      instructionByEnv: {
-        macos: 'The three findings of this module are in `notes.txt`, with a password that must not leave it. Turn them into a clean report, record the retest, take its fingerprint (with `shasum` on a Mac), then erase your notes.',
-        windows: 'The three findings of this module are in `notes.txt`, with a password that must not leave it. Turn them into a clean report, record the retest, take its fingerprint (with `Get-FileHash` on Windows), then erase your notes.',
-      },
-      hintByEnv: {
-        macos: 'Type "cat notes.txt", then "grep -v Soleil2026 notes.txt > rapport.md", then "echo "Retest: 3/3" >> rapport.md", then "shasum -a 256 rapport.md", then "rm notes.txt"',
-        windows: 'Type "Get-Content notes.txt", then "Get-Content notes.txt | Where-Object { $_ -notmatch "Soleil2026" } > rapport.md", then "echo "Retest: 3/3" >> rapport.md", then "Get-FileHash rapport.md", then "Remove-Item notes.txt"',
-      },
+      instruction: 'Your three findings of the module are in `notes.txt`, with a password that must not leave it. Turn them into a clean report, record the retest, take its fingerprint, then erase your notes.',
+      hint: 'Each step says the result to reach. The theory shows the command with another example: adapt it.',
       successMessage: 'Well done, the module is finished! From mandate to report, you carried out a complete test: search, prove without breaking, fix, check, explain. That is exactly the job. The rest happens on legal training machines: Root-Me, TryHackMe or OverTheWire.',
       steps: [
         {
-          instruction: 'Read your notes again: `cat notes.txt`. Which line must never reach the client?',
-          instructionByEnv: { windows: 'Read your notes again: `Get-Content notes.txt`. Which line must never reach the client?' },
-          hint: 'Type: cat notes.txt',
-          hintByEnv: { windows: 'Type: Get-Content notes.txt' },
+          instruction: 'Read your notes again, `notes.txt`. Which line must never reach the client?',
+          hint: 'The command that displays a file, then its name.',
         },
         {
-          instruction: 'The password, of course. Keep all the other lines in a new file: `grep -v Soleil2026 notes.txt > rapport.md`. The `-v` option keeps what does **not** contain the word.',
-          instructionByEnv: {
-            windows: 'The password, of course. Keep all the other lines in a new file: `Get-Content notes.txt | Where-Object { $_ -notmatch "Soleil2026" } > rapport.md`. `-notmatch` keeps what does **not** contain the word.',
-          },
-          hint: 'Type: grep -v Soleil2026 notes.txt > rapport.md',
-          hintByEnv: { windows: 'Type: Get-Content notes.txt | Where-Object { $_ -notmatch "Soleil2026" } > rapport.md' },
+          instruction: 'The password, of course. Create `rapport.md` with every line of your notes, except that one.',
+          hint: 'The theory removes the lines that contain a word. Take a word of the line to hide, then redirect the result to the new file.',
         },
         {
-          instruction: 'The three flaws are fixed, and you checked it. Add it to the report with `>>`: `echo "Retest: 3/3" >> rapport.md`.',
-          hint: 'Type: echo "Retest: 3/3" >> rapport.md',
+          instruction: 'The three holes are fixed, and you checked it. Add at the end of the report the line `Retest: 3/3`.',
+          hint: 'The command that displays a text, the text in quotes, then the two chevrons that add without erasing.',
         },
         {
-          instruction: 'The report is finished. Take its fingerprint, to give to the client by phone: `sha256sum rapport.md`.',
-          instructionByEnv: {
-            macos: 'The report is finished. Take its fingerprint, to give to the client by phone: `shasum -a 256 rapport.md`.',
-            windows: 'The report is finished. Take its fingerprint, to give to the client by phone: `Get-FileHash rapport.md`.',
-          },
-          hint: 'Type: sha256sum rapport.md',
-          hintByEnv: { macos: 'Type: shasum -a 256 rapport.md', windows: 'Type: Get-FileHash rapport.md' },
+          instruction: 'The report is finished. Compute its SHA-256 fingerprint, to give the client by telephone.',
+          hint: 'The command seen in the lesson on fingerprints, then the name of the report.',
         },
         {
-          instruction: 'The report is ready to go. Your notes still hold the client\'s password: erase them with `rm notes.txt`.',
-          instructionByEnv: { windows: 'The report is ready to go. Your notes still hold the client\'s password: erase them with `Remove-Item notes.txt`.' },
-          hint: 'Type: rm notes.txt',
-          hintByEnv: { windows: 'Type: Remove-Item notes.txt' },
+          instruction: 'The report is ready to go. Your notes still contain the client\'s password: delete them.',
+          hint: 'The command that deletes a file, then its name.',
         },
       ],
     },

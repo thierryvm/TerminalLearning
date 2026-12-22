@@ -25,16 +25,16 @@ export const SECURITE_OFFENSIVE_EN: ModuleBody = {
             'Throughout the test, the tester keeps a **log**: the scope, who acts, at what time, and every important command. If an incident happens during the test, this log proves what came from the tester and what did not. The terminal is enough to keep it: `>` creates the file, `>>` adds a line at the end.',
         },
         {
-          content: '$ echo "Scope: boulangerie.example" > test.log\n$ whoami >> test.log\n$ cat test.log\nScope: boulangerie.example\nuser',
+          content: '$ echo "Scope: garage.example" > essai.log\n$ whoami >> essai.log\n$ cat essai.log\nScope: garage.example\nuser',
           contentByEnv: {
-            windows: 'PS> echo "Scope: boulangerie.example" > test.log\nPS> Get-Content test.log\nScope: boulangerie.example',
+            windows: 'PS> echo "Scope: garage.example" > essai.log\nPS> Get-Content essai.log\nScope: garage.example',
           },
-          label: 'Open the test log',
+          label: 'A trial log, for another client',
         },
         {
-          content: 'Add the time with `date >> test.log`. Careful: `>` instead of `>>` wipes everything the log held.',
+          content: 'Add the time with `date >> essai.log`. Careful: `>` instead of `>>` erases everything the log held.',
           contentByEnv: {
-            windows: 'Add the time with `Get-Date >> test.log`, and the account in use with `whoami >> test.log`. Careful: `>` instead of `>>` wipes everything the log held.',
+            windows: 'Add the time with `Get-Date >> essai.log`, and the account in use with `whoami >> essai.log`. Careful: `>` instead of `>>` erases everything the log held.',
           },
         },
         {
@@ -43,35 +43,26 @@ export const SECURITE_OFFENSIVE_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction: 'Open the log of your first test: write the scope into `test.log`, add who you are, then the time, and read it all back.',
-        instructionByEnv: {
-          windows: 'Open the log of your first test: write the scope into `test.log`, add who you are, then the time with `Get-Date`, and read it all back.',
-        },
-        hint: 'Type "echo "Scope: boulangerie.example" > test.log", then "whoami >> test.log", then "date >> test.log", then "cat test.log"',
-        hintByEnv: {
-          windows: 'Type "echo "Scope: boulangerie.example" > test.log", then "whoami >> test.log", then "Get-Date >> test.log", then "Get-Content test.log"',
-        },
+        instruction: 'Open the log of your first test, for the client `boulangerie.example`: the scope, your account, the time. Then read it again.',
+        hint: 'Each step says the result to reach. The theory shows the command with another example: adapt it.',
         successMessage: 'Well done! Your log is open: the scope, the account and the time. A tester adds every important move to it, right up to the report.',
         steps: [
           {
-            instruction: 'Write the scope of the test into a new file: `echo "Scope: boulangerie.example" > test.log`.',
-            hint: 'Type: echo "Scope: boulangerie.example" > test.log',
+            instruction: 'Create the file `test.log`, with the scope as its first line: `Scope: boulangerie.example`.',
+            hint: 'The command that displays a text, the text in quotes, then the symbol that creates the file.',
           },
           {
-            instruction: 'Add the account you work with: `whoami >> test.log`. The two chevrons add at the end, without wiping anything.',
-            hint: 'Type: whoami >> test.log',
+            instruction: 'Add to the log a line with the name of your account, without erasing the first one.',
+            hint: 'The command that says who you are, then the two chevrons that add at the end.',
           },
           {
-            instruction: 'Add the time: `date >> test.log`.',
-            instructionByEnv: { windows: 'Add the time: `Get-Date >> test.log`.' },
-            hint: 'Type: date >> test.log',
-            hintByEnv: { windows: 'Type: Get-Date >> test.log' },
+            instruction: 'Add the time the same way.',
+            hint: 'The command that gives the date and the time: its name is the first of these two words. The rest does not change.',
+            hintByEnv: { windows: 'The cmdlet that gives the date and the time starts with `Get-`. The rest does not change.' },
           },
           {
-            instruction: 'Read the log back with `cat test.log`: three lines, the scope, the account and the time.',
-            instructionByEnv: { windows: 'Read the log back with `Get-Content test.log`: three lines, the scope, the account and the time.' },
-            hint: 'Type: cat test.log',
-            hintByEnv: { windows: 'Type: Get-Content test.log' },
+            instruction: 'Read the log again: three lines, the scope, the account and the time.',
+            hint: 'The command that displays a file, then its name.',
           },
         ],
       },
@@ -88,7 +79,7 @@ export const SECURITE_OFFENSIVE_EN: ModuleBody = {
           },
         },
         {
-          content: '$ id\nuid=1000(user) gid=1000(user) groups=1000(user),27(sudo)\n$ cat /etc/os-release\nPRETTY_NAME="Ubuntu 24.04.5 LTS"\nNAME="Ubuntu"',
+          content: '$ id\nuid=1000(user) gid=1000(user) groups=1000(user),27(sudo)\n$ hostname\nterminal-lab',
           contentByEnv: {
             macos: '$ id\nuid=501(user) gid=20(staff) groups=20(staff),80(admin)\n$ uname -s\nDarwin',
             windows: 'PS> whoami\nPS> hostname\nterminal-lab\nPS> Get-ChildItem C:\\Users',
@@ -102,11 +93,11 @@ export const SECURITE_OFFENSIVE_EN: ModuleBody = {
             macos:
               '`id` tells more than `whoami`: your account number (uid), and above all your **groups**. The `admin` group means this account can become administrator with `sudo`. It is the first thing an attacker looks at, and the first thing an administrator should limit. `uname -a` gives the kernel version: a system that is too old has known, published weaknesses.',
             windows:
-              '`whoami` gives the account, in the form `MACHINE\\nom` (the simulator shows only the name). On a real Windows, `whoami /groups` lists its groups: the `Administrateurs` group (Administrators) means this account can do anything on the machine. The `C:\\Users` folder shows the accounts that have already logged in.',
+              '`whoami` gives the account, in the form `MACHINE\\user` (the simulator shows only the name). On a real Windows, `whoami /groups` lists its groups: the `Administrateurs` group (Administrators) means this account can do anything on the machine. The `C:\\Users` folder shows the accounts that have already logged in.',
           },
         },
         {
-          content: '$ grep bash /etc/passwd\nroot:x:0:0:root:/root:/bin/bash\nuser:x:1000:1000:user:/home/user:/bin/bash\nalice:x:1001:1001:Alice:/home/alice:/bin/bash\ndeploy:x:1002:1002::/home/deploy:/bin/bash',
+          content: '# The accounts of the programs: their line ends with nologin\n$ grep nologin /etc/passwd\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nnobody:x:65534:65534:nobody:/nonexistent:/usr/sbin/nologin',
           contentByEnv: {
             macos: '$ ps aux',
             windows: 'PS> Get-Process',
@@ -116,7 +107,7 @@ export const SECURITE_OFFENSIVE_EN: ModuleBody = {
         },
         {
           content:
-            '`/etc/passwd` lists every account, and everyone can read it: that is normal. Each line gives the name, the uid, the home folder and the shell. The accounts with `/bin/bash` can open a session; the others (`nologin`) are there for programs. Here, `deploy`, the account that installs the site, has a shell although it is a service account: one door too many. The passwords themselves are in `/etc/shadow`, which an ordinary account cannot read.',
+            '`/etc/passwd` lists every account, and everyone can read it: this is normal. Each line gives the name, the uid, the home folder and, at the very end, the shell. The accounts that end with `nologin` serve programs: nobody logs in with them. The ones that end with `/bin/bash` can open a session. A service account, one that installs a site for example, should not be among them: it is one way in too many. The passwords are in `/etc/shadow`, which a simple account cannot read.',
           contentByEnv: {
             macos:
               '`ps aux` lists every running program, with its owner. A program that runs as `root` and that you can modify is a classic weakness. On a Mac, the accounts are not in `/etc/passwd` but in a separate database: `dscl . list /Users` shows them.',
@@ -133,7 +124,7 @@ export const SECURITE_OFFENSIVE_EN: ModuleBody = {
         },
         {
           content:
-            '**The defender\'s side.** Give the `sudo` group to those who need it, not to everyone. Remove the shell of service accounts (`sudo usermod -s /usr/sbin/nologin deploy`). Keep the system up to date: the version you have just read, an attacker reads too.',
+            '**The defender\'s side.** Give the `sudo` group to those who need it, not to everyone. Remove the shell of service accounts (`sudo usermod -s /usr/sbin/nologin svc-web`). Keep the system up to date: the version you have just read, an attacker reads too.',
           contentByEnv: {
             macos:
               '**The defender\'s side.** Do not work day to day with an `admin` account: create a standard account and keep the admin one for installations. Keep macOS up to date: the version you have just read, an attacker reads too.',
@@ -143,44 +134,43 @@ export const SECURITE_OFFENSIVE_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction: 'Do the reconnaissance of the server under audit: your identity and your groups with `id`, the system version with `cat /etc/os-release`, then the accounts that can open a session with `grep bash /etc/passwd`.',
+        instruction: 'Do the reconnaissance of the server to audit: who you are and in which groups, which system runs, and which accounts can open a session.',
         instructionByEnv: {
-          macos: 'Do the reconnaissance of the machine under audit: your identity and your groups with `id`, the system with `uname -a`, then the running programs with `ps aux`.',
-          windows: 'Do the reconnaissance of the computer under audit: your account with `whoami`, the computer\'s accounts with `Get-ChildItem C:\\Users`, then the running programs with `Get-Process`.',
+          macos: 'Do the reconnaissance of the machine to audit: who you are and in which groups, which system runs, and which programs are running.',
+          windows: 'Do the reconnaissance of the computer to audit: your account, the accounts that have already logged in, and the running programs.',
         },
-        hint: 'Type "id", then "cat /etc/os-release", then "grep bash /etc/passwd"',
-        hintByEnv: {
-          macos: 'Type "id", then "uname -a", then "ps aux"',
-          windows: 'Type "whoami", then "Get-ChildItem C:\\Users", then "Get-Process"',
-        },
+        hint: 'Each step says the result to reach. The theory shows the command with another example: adapt it.',
         successMessage: 'Well done! You know who you are, where you are and who else lives on the machine. Everything else builds on it: note it in your log.',
         steps: [
           {
-            instruction: 'Who are you? Type `id` and spot the `27(sudo)` group: this account can become administrator.',
-            instructionByEnv: {
-              macos: 'Who are you? Type `id` and spot the `80(admin)` group: this account can become administrator.',
-              windows: 'Who are you? Type `whoami`.',
-            },
-            hint: 'Type: id',
-            hintByEnv: { windows: 'Type: whoami' },
+            instruction: 'Who are you? Display your account number and your groups. The one that lets you become an administrator is in the list.',
+            instructionByEnv: { windows: 'Who are you? Display the name of your account.' },
+            hint: 'Two letters are enough: it is the first command of the theory.',
+            hintByEnv: { windows: 'The first command of the theory: it asks who you are, in a single word.' },
           },
           {
-            instruction: 'Which system? Read `/etc/os-release` with `cat /etc/os-release`.',
+            instruction: 'Which system, and which version? Display the file that says it.',
             instructionByEnv: {
-              macos: 'Which system? Type `uname -a`: a Mac\'s kernel is called Darwin.',
-              windows: 'Which accounts have already used this computer? List `C:\\Users` with `Get-ChildItem C:\\Users`.',
+              macos: 'Which system, and which version? Ask for all that the kernel can say about itself. The one of a Mac is called Darwin.',
+              windows: 'Which accounts have already used this computer? List the folder where Windows keeps their files.',
             },
-            hint: 'Type: cat /etc/os-release',
-            hintByEnv: { macos: 'Type: uname -a', windows: 'Type: Get-ChildItem C:\\Users' },
+            hint: 'The theory gives the name of the file: it is in `/etc`, with the word for a version.',
+            hintByEnv: {
+              macos: 'The theory uses an option that gives only the name. Another one, `-a`, gives everything.',
+              windows: 'The command that lists a folder, then the path given by the theory, under `C:\\`.',
+            },
           },
           {
-            instruction: 'Which accounts can open a session? Type `grep bash /etc/passwd`. One of these accounts should not have that right: which one?',
+            instruction: 'Which accounts can open a session? Display their lines in `/etc/passwd`. One of them should not have the right: which one?',
             instructionByEnv: {
-              macos: 'Which programs are running, and for whom? Type `ps aux`.',
-              windows: 'Which programs are running? Type `Get-Process`.',
+              macos: 'Which programs are running, and for which account? Display them all.',
+              windows: 'Which programs are running? Display them.',
             },
-            hint: 'Type: grep bash /etc/passwd',
-            hintByEnv: { macos: 'Type: ps aux', windows: 'Type: Get-Process' },
+            hint: 'The theory looks for the accounts without a session. Look for the other end of line: the name of the shell.',
+            hintByEnv: {
+              macos: 'The command of the processes, with its three letters to see everything.',
+              windows: 'The cmdlet of the processes, seen in the theory and in the Processes module.',
+            },
           },
         ],
       },
@@ -197,26 +187,26 @@ export const SECURITE_OFFENSIVE_EN: ModuleBody = {
           },
         },
         {
-          content: '$ find /var/www -name "*.bak"\n/var/www/site/.env.bak\n$ grep -ri pass /var/www\n/var/www/site/.env.bak:DB_PASS=Soleil2026\n/var/www/site/config.php:$db_pass = \'Soleil2026\';',
+          content: '# By name: every PHP file of another site\n$ find /srv/exemple -name "*.php"\n/srv/exemple/reglages.php\n\n# By content: which files mention a user?\n$ grep -ri user /srv/exemple\n/srv/exemple/ancien.sql:CREATE USER boutique;\n/srv/exemple/reglages.php:$db_user = \'boutique\';',
           contentByEnv: {
-            windows: 'PS> Get-ChildItem -Recurse -Force -Filter *.bak site\nPS> Select-String -Path site\\.env.bak -Pattern pass\nsite\\.env.bak:2:DB_PASS=Soleil2026',
+            windows: '# By name: every PHP file of another site\nPS> Get-ChildItem -Recurse -Force -Filter *.php exemple\n\n# By content: a line of a file\nPS> Select-String -Path exemple\\reglages.php -Pattern user\nexemple\\reglages.php:3:$db_user = \'boutique\';',
           },
           label: 'Search by name, then by content',
         },
         {
           content:
-            '`-name "*.bak"` looks for the names that end in `.bak`; the quotes stop the shell from replacing the star before `find` sees it. `grep -r` searches a whole folder, `-i` ignores upper case: `pass` finds `DB_PASS`, `db_pass` and `Password`. On a real server, add `2>/dev/null` to hide the folders you are not allowed into.',
+            '`-name "*.php"` looks for the names that end with `.php`; the quotes stop the shell from replacing the star before `find`. `grep -r` searches a whole folder, `-i` ignores capitals: `user` finds `USER` and `db_user`. For a password, the word to look for is `pass`: it covers `password` and `passwd`. On a real server, add `2>/dev/null` to hide the folders you may not enter.',
           contentByEnv: {
             windows:
-              '`-Recurse` goes down into every sub-folder, `-Force` also shows hidden files. `Select-String` ignores upper case by default: `pass` finds `DB_PASS`, `db_pass` and `Password`. It gives the file, the line number, then the line.',
+              '`-Recurse` goes down into every inner folder, `-Force` also shows hidden files. `Select-String` ignores capitals by default: `user` finds `USER` and `db_user`. It gives the file, the line number, then the line. For a password, the word to look for is `pass`: it covers `password` and `passwd`.',
           },
         },
         {
           content:
-            '**Why it is serious.** `/var/www/site` is the folder the web server publishes. So anyone on the Internet can download the `.env.bak` file, at the site\'s address followed by `/.env.bak`. And `config.php` can be read by every account on the server (`-rw-r--r--`): one hacked account is enough to read the database password.',
+            '**Why it is serious.** `/var/www/site` is the folder the web server publishes. So anyone on the Internet can download a copy forgotten there: guessing its name is enough. And a configuration in `-rw-r--r--` can be read by every account on the server: one hacked account is enough to read the database password.',
           contentByEnv: {
             windows:
-              '**Why it is serious.** The `site` folder is the one the web server publishes. So anyone on the Internet can download the `.env.bak` file, at the site\'s address followed by `/.env.bak`. And the database password can be read there in clear text.',
+              '**Why it is serious.** The `site` folder is the one the web server publishes. So anyone on the Internet can download a copy forgotten there: guessing its name is enough. And the passwords it contains can be read in clear text.',
           },
         },
         {
@@ -228,48 +218,42 @@ export const SECURITE_OFFENSIVE_EN: ModuleBody = {
           },
         },
         {
-          content: '$ sudo rm /var/www/site/.env.bak\n$ sudo chmod 640 /var/www/site/config.php\n$ ls -l /var/www/site/config.php\n-rw-r----- 1 www-data www-data 74 Mar 30 10:00 /var/www/site/config.php',
+          content: '# Delete a file that belongs to the web server\nsudo rm /srv/exemple/ancien.sql\n\n# 640: the owner writes, its group reads, the others nothing\nsudo chmod 640 /srv/exemple/reglages.php\n-rw-r----- 1 www-data www-data 74 Mar 30 10:00 /srv/exemple/reglages.php',
           contentByEnv: {
-            macos: '$ sudo rm /var/www/site/.env.bak\n$ sudo chmod 640 /var/www/site/config.php',
-            windows: 'PS> Remove-Item site\\.env.bak',
+            macos: '# Delete a file that belongs to the web server\nsudo rm /srv/exemple/ancien.sql\n\n# 640: the owner writes, its group reads, the others nothing\nsudo chmod 640 /srv/exemple/reglages.php',
+            windows: '# Delete a file of the site\nRemove-Item exemple\\ancien.sql\n\n# List a folder, hidden files included\nGet-ChildItem -Force exemple',
           },
-          label: 'Close it',
+          label: 'Close it, on another site',
         },
       ],
       exercise: {
-        instruction: 'The client\'s web site is under audit. Find the forgotten backup copy, find the passwords in clear text, delete the copy, then close `config.php` to the other accounts.',
-        instructionByEnv: {
-          windows: 'The client\'s web site is under audit. Find the forgotten backup copy, read the password it holds, delete it, then check what is left in the site.',
-        },
-        hint: 'Type "find /var/www -name "*.bak"", then "grep -ri pass /var/www", then "sudo rm /var/www/site/.env.bak", then "sudo chmod 640 /var/www/site/config.php"',
-        hintByEnv: {
-          windows: 'Type "Get-ChildItem -Recurse -Force -Filter *.bak site", then "Select-String -Path site\\.env.bak -Pattern pass", then "Remove-Item site\\.env.bak", then "Get-ChildItem -Force site"',
-        },
+        instruction: 'The client\'s web site, `/var/www`, is to be audited. Find the forgotten backup copy and the passwords in clear text, then close both doors.',
+        instructionByEnv: { windows: 'The client\'s web site, in the folder `site`, is to be audited. Find the forgotten backup copy, read the password it contains, then delete it.' },
+        hint: 'Each step says the result to reach. The theory shows the command with another example: adapt it.',
         successMessage: 'Well done! You found the secret like an attacker, then closed the door like an administrator. In your report, add the measure that matters most: change that password, since it leaked.',
         steps: [
           {
-            instruction: 'Look for backup copies in the site: `find /var/www -name "*.bak"`.',
-            instructionByEnv: { windows: 'Look for backup copies in the site: `Get-ChildItem -Recurse -Force -Filter *.bak site`.' },
-            hint: 'Type: find /var/www -name "*.bak"',
-            hintByEnv: { windows: 'Type: Get-ChildItem -Recurse -Force -Filter *.bak site' },
+            instruction: 'Find the backup copy in `/var/www`: its name ends with `.bak`.',
+            instructionByEnv: { windows: 'Find the backup copy in `site`: its name ends with `.bak`, and the file may be hidden.' },
+            hint: 'The search by name: the star replaces the start of the name.',
           },
           {
-            instruction: 'Look for passwords in clear text: `grep -ri pass /var/www`. Two files talk.',
-            instructionByEnv: { windows: 'Read what the copy holds: `Select-String -Path site\\.env.bak -Pattern pass`.' },
-            hint: 'Type: grep -ri pass /var/www',
-            hintByEnv: { windows: 'Type: Select-String -Path site\\.env.bak -Pattern pass' },
+            instruction: 'Search the whole of `/var/www` for passwords in clear text. Two files talk.',
+            instructionByEnv: { windows: 'Display the line of this copy that contains a password.' },
+            hint: 'The search by content, in the whole folder and ignoring capitals. The theory gives the word to look for.',
+            hintByEnv: { windows: 'The search by content: the path of the file, then the word to look for, given by the theory.' },
           },
           {
-            instruction: 'Delete the copy, which has no business in the published folder: `sudo rm /var/www/site/.env.bak`. The folder belongs to the web server, hence `sudo`.',
-            instructionByEnv: { windows: 'Delete the copy, which has no business in the published folder: `Remove-Item site\\.env.bak`.' },
-            hint: 'Type: sudo rm /var/www/site/.env.bak',
-            hintByEnv: { windows: 'Type: Remove-Item site\\.env.bak' },
+            instruction: 'Delete the copy: it has no business in the published folder. Careful, this folder belongs to the web server, not to you.',
+            instructionByEnv: { windows: 'Delete the copy: it has no business in the published folder.' },
+            hint: 'The command that deletes, with the administrator rights in front, and the full path found in step 1.',
+            hintByEnv: { windows: 'The cmdlet that deletes, then the path found in step 1.' },
           },
           {
-            instruction: '`config.php` can be read by everyone (`-rw-r--r--`). Close it to the other accounts: `sudo chmod 640 /var/www/site/config.php`.',
-            instructionByEnv: { windows: 'Check what is left in the site with `Get-ChildItem -Force site`: the copy must no longer be there.' },
-            hint: 'Type: sudo chmod 640 /var/www/site/config.php',
-            hintByEnv: { windows: 'Type: Get-ChildItem -Force site' },
+            instruction: '`config.php`, in `/var/www/site`, can be read by everyone (`-rw-r--r--`). Close it to the other accounts, without stopping the web server from reading it.',
+            instructionByEnv: { windows: 'Check what is left in `site`, hidden files included: the copy must be gone.' },
+            hint: 'The command of the rights, with the administrator rights. The theory gives the three digits: the group reads, the others nothing.',
+            hintByEnv: { windows: 'The command that lists a folder, with the option that shows hidden files.' },
           },
         ],
       },
@@ -282,9 +266,9 @@ export const SECURITE_OFFENSIVE_EN: ModuleBody = {
             'Three operations turn a text into gibberish, and people often mix them up.\n• **Encoding** changes the writing, not the secret. Anyone can go back, without a key. Example: base64.\n• **Hashing** computes a fingerprint of a fixed size. Nobody can go back. Example: SHA-256.\n• **Encrypting** protects with a key. Only the person who has the key can read it again. Example: AES.\nA tester looks for the places where one was taken for another.',
         },
         {
-          content: '$ echo U29sZWlsMjAyNg== | base64 -d\nSoleil2026',
+          content: '$ echo TmFtdXI= | base64 -d\nNamur',
           contentByEnv: {
-            windows: 'PS> [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("U29sZWlsMjAyNg=="))\nSoleil2026',
+            windows: 'PS> [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("TmFtdXI="))\nNamur',
           },
           label: 'Decoding base64',
         },
@@ -297,9 +281,9 @@ export const SECURITE_OFFENSIVE_EN: ModuleBody = {
           },
         },
         {
-          content: '$ echo bonjour | sha256sum\n9cec0af545144159bac85c7b908d5e0b9b0ef961497401c5ad8da26f065ad926  -\n$ echo Bonjour | sha256sum\n8dc2a6966f1be1644ec6b1f7223f47e53de5ad05e1c976736d948e7977a13dd3  -',
+          content: '$ echo bonjour | sha256sum\n9cec0af545144159bac85c7b908d5e0b9b0ef961497401c5ad8da26f065ad926  -\n$ echo Bonjour | sha256sum\n8dc2a6966f1be1644ec6b1f7223f47e53de5ad05e1c976736d948e7977a13dd3  -\n$ echo bonjour > essai.txt\n$ sha256sum essai.txt\n9cec0af545144159bac85c7b908d5e0b9b0ef961497401c5ad8da26f065ad926  essai.txt',
           contentByEnv: {
-            macos: '$ echo bonjour | shasum -a 256\n9cec0af545144159bac85c7b908d5e0b9b0ef961497401c5ad8da26f065ad926  -\n$ echo Bonjour | shasum -a 256\n8dc2a6966f1be1644ec6b1f7223f47e53de5ad05e1c976736d948e7977a13dd3  -',
+            macos: '$ echo bonjour | shasum -a 256\n9cec0af545144159bac85c7b908d5e0b9b0ef961497401c5ad8da26f065ad926  -\n$ echo Bonjour | shasum -a 256\n8dc2a6966f1be1644ec6b1f7223f47e53de5ad05e1c976736d948e7977a13dd3  -\n$ echo bonjour > essai.txt\n$ shasum -a 256 essai.txt\n9cec0af545144159bac85c7b908d5e0b9b0ef961497401c5ad8da26f065ad926  essai.txt',
             windows: 'PS> echo bonjour > a.txt\nPS> echo Bonjour > b.txt\nPS> (Get-FileHash a.txt).Hash\nPS> (Get-FileHash b.txt).Hash',
           },
           label: 'One capital letter changes the whole fingerprint',
@@ -321,56 +305,31 @@ export const SECURITE_OFFENSIVE_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction: 'The client gives you their `audit` folder. They claim that their password is “encrypted” and that their backup agent really comes from its publisher. Check both, then remove what is dangerous.',
-        instructionByEnv: {
-          macos: 'The client gives you their `audit` folder. They claim that their password is “encrypted” and that their backup agent really comes from its publisher. Check both (on a Mac, the fingerprint is computed with `shasum`), then remove what is dangerous.',
-          windows: 'The client gives you their `audit` folder. They claim that their password is “encrypted” and that their backup agent really comes from its publisher. Check both (on Windows, the fingerprint is computed with `Get-FileHash`), then remove what is dangerous.',
-        },
-        hint: 'Type "cat audit/config.bak", then "echo U29sZWlsMjAyNg== | base64 -d", then "cat audit/agent.sh.sha256", then "sha256sum audit/agent.sh", then "rm audit/agent.sh"',
-        hintByEnv: {
-          macos: 'Type "cat audit/config.bak", then "echo U29sZWlsMjAyNg== | base64 -d", then "cat audit/agent.sh.sha256", then "shasum -a 256 audit/agent.sh", then "rm audit/agent.sh"',
-          windows: 'Type "Get-Content audit\\config.bak", then "[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("U29sZWlsMjAyNg=="))", then "Get-Content audit\\agent.ps1.sha256", then "Get-FileHash audit\\agent.ps1", then "Remove-Item audit\\agent.ps1"',
-        },
+        instruction: 'The client hands you the folder `audit`. The client says that the password is “encrypted” and that the backup agent really comes from its publisher. Check both, then remove what is dangerous.',
+        hint: 'Each step says the result to reach. The theory shows the command with another example: adapt it.',
         successMessage: 'Well done! Two false ideas gone: base64 hides nothing, and a file is checked before it is run. In your report: change that password, store it elsewhere, and download the agent again from the official site.',
         steps: [
           {
-            instruction: 'Read the configuration: `cat audit/config.bak`. What does the value of `DB_PASS` look like?',
-            instructionByEnv: { windows: 'Read the configuration: `Get-Content audit\\config.bak`. What does the value of `DB_PASS` look like?' },
-            hint: 'Type: cat audit/config.bak',
-            hintByEnv: { windows: 'Type: Get-Content audit\\config.bak' },
+            instruction: 'Read the configuration, `config.bak`, in the folder `audit`. What does the value of `DB_PASS` look like?',
+            hint: 'The command that displays a file, then its path: the folder first, the name next.',
           },
           {
-            instruction: 'The two `=` at the end give base64 away. Decode the value: `echo U29sZWlsMjAyNg== | base64 -d`.',
-            instructionByEnv: {
-              windows: 'The two `=` at the end give base64 away. Decode the value: `[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("U29sZWlsMjAyNg=="))`.',
-            },
-            hint: 'Type: echo U29sZWlsMjAyNg== | base64 -d',
-            hintByEnv: { windows: 'Type: [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("U29sZWlsMjAyNg=="))' },
+            instruction: 'The two `=` at the end give base64 away. Find the password hidden behind this value.',
+            hint: 'The theory decodes another word. Replace it with the value of `DB_PASS`, with its capitals and its two `=`.',
           },
           {
-            instruction: 'The password can be read with one command: it was not encryption. Move on to the backup agent. Read the fingerprint its publisher released: `cat audit/agent.sh.sha256`.',
-            instructionByEnv: {
-              windows: 'The password can be read with one command: it was not encryption. Move on to the backup agent. Read the fingerprint its publisher released: `Get-Content audit\\agent.ps1.sha256`.',
-            },
-            hint: 'Type: cat audit/agent.sh.sha256',
-            hintByEnv: { windows: 'Type: Get-Content audit\\agent.ps1.sha256' },
+            instruction: 'The password can be read with one command: it was not encryption. Move on to the backup agent. Read the fingerprint published by its publisher: the file ends with `.sha256`.',
+            hint: 'List the folder `audit` to find the exact name, then display this file.',
           },
           {
-            instruction: 'Compute the fingerprint of the file the client received: `sha256sum audit/agent.sh`. Compare the first characters of the two.',
-            instructionByEnv: {
-              macos: 'Compute the fingerprint of the file the client received: `shasum -a 256 audit/agent.sh`. Compare the first characters of the two.',
-              windows: 'Compute the fingerprint of the file the client received: `Get-FileHash audit\\agent.ps1`. Compare the first characters of the two: capital letters do not matter.',
-            },
-            hint: 'Type: sha256sum audit/agent.sh',
-            hintByEnv: { macos: 'Type: shasum -a 256 audit/agent.sh', windows: 'Type: Get-FileHash audit\\agent.ps1' },
+            instruction: 'Compute the fingerprint of the file the client received, `agent.sh`. Compare the first characters of the two.',
+            instructionByEnv: { windows: 'Compute the fingerprint of the file the client received, `agent.ps1`. Compare the first characters of the two: capitals do not matter.' },
+            hint: 'The SHA-256 command of the theory, with the path of the file instead of a text sent through a pipe.',
+            hintByEnv: { windows: 'The cmdlet of the theory that computes a fingerprint, then the path of the file.' },
           },
           {
-            instruction: 'The two fingerprints differ: someone changed the agent after it was published. Do not run it, delete it: `rm audit/agent.sh`.',
-            instructionByEnv: {
-              windows: 'The two fingerprints differ: someone changed the agent after it was published. Do not run it, delete it: `Remove-Item audit\\agent.ps1`.',
-            },
-            hint: 'Type: rm audit/agent.sh',
-            hintByEnv: { windows: 'Type: Remove-Item audit\\agent.ps1' },
+            instruction: 'The two fingerprints differ: someone changed the agent after it was published. Do not run it, delete it.',
+            hint: 'The command that deletes a file, then the path of the agent.',
           },
         ],
       },
@@ -387,20 +346,20 @@ export const SECURITE_OFFENSIVE_EN: ModuleBody = {
           },
         },
         {
-          content: '$ find /usr/local /etc -type f -perm -o+w\n/usr/local/bin/backup.sh\n$ grep backup /etc/crontab\n*/5 *\t* * *\troot\t/usr/local/bin/backup.sh',
+          content: '# A line of /etc/crontab: when, which account, which command\n*/10 *	* * *	root	/usr/local/bin/menage.sh\n\n# The rights of this script, displayed by ls -l\n-rwxrwxrwx 1 root root 120 Mar 30 10:00 /usr/local/bin/menage.sh',
           contentByEnv: {
-            macos: '$ find /usr/local /Library -type f -perm -o+w\n/usr/local/bin/backup.sh\n$ grep backup.sh /Library/LaunchDaemons/example.boulangerie.backup.plist\n    <string>/usr/local/bin/backup.sh</string>',
-            windows: 'PS> Select-String -Path C:\\Windows\\System32\\Tasks\\Backup -Pattern UserId\nPS> icacls C:\\ProgramData\\Backup\\backup.ps1\nC:\\ProgramData\\Backup\\backup.ps1 BUILTIN\\Users:(M)\n                                  NT AUTHORITY\\SYSTEM:(I)(F)\n                                  BUILTIN\\Administrators:(I)(F)\n                                  BUILTIN\\Users:(I)(RX)\n\nSuccessfully processed 1 files; Failed processing 0 files',
+            macos: '# In a .plist file of /Library/LaunchDaemons: the command that runs\n<string>/usr/local/bin/menage.sh</string>\n\n# The rights of this script, displayed by ls -l\n-rwxrwxrwx 1 root wheel 120 Mar 30 10:00 /usr/local/bin/menage.sh',
+            windows: '# In a file of C:\\Windows\\System32\\Tasks: the account and the command\n<UserId>S-1-5-18</UserId>\n<Arguments>-File C:\\ProgramData\\Menage\\menage.ps1</Arguments>\n\n# The rights of this script, displayed by icacls\nC:\\ProgramData\\Menage\\menage.ps1 BUILTIN\\Users:(M)\n                                 NT AUTHORITY\\SYSTEM:(I)(F)\n                                 BUILTIN\\Administrators:(I)(F)\n                                 BUILTIN\\Users:(I)(RX)',
           },
           label: 'A file open to everyone, a root task that runs it',
           labelByEnv: { windows: 'A SYSTEM task, a script open to everyone' },
         },
         {
           content:
-            '`-perm -o+w` keeps the files where the others (`o`) may write (`w`). The line of `/etc/crontab` reads from left to right: every 5 minutes (`*/5`), the `root` account runs `/usr/local/bin/backup.sh`. Apart, these two lines look harmless. Together, they give the machine away: whoever writes in the script chooses what `root` will run in five minutes.',
+            'The line of `/etc/crontab` reads from left to right: every 10 minutes (`*/10`), the account `root` runs `/usr/local/bin/menage.sh`. In the rights, the last group of three letters is the one of the other accounts: the `w` lets them write. Apart, these two lines look ordinary. Together, they give the machine away: whoever writes in the script chooses what `root` will run in ten minutes. To find all the files open to everyone, a tester runs `find /usr/local -type f -perm -o+w`.',
           contentByEnv: {
             macos:
-              '`-perm -o+w` keeps the files where the others (`o`) may write (`w`). On a Mac, the system tasks are `.plist` files stored in `/Library/LaunchDaemons`. Without a `UserName` key, they run as `root`. Apart, these two pieces of information look harmless. Together, they give the machine away: whoever writes in the script chooses what `root` will run next time.',
+              'On a Mac, the tasks of the system are `.plist` files kept in `/Library/LaunchDaemons`. Without a `UserName` key, they run as `root`. In the rights of the script, the last group of three letters is the one of the other accounts: the `w` lets them write. Apart, these two pieces of information look ordinary. Together, they give the machine away: whoever writes in the script chooses what `root` will run next time. To find all the files open to everyone, a tester runs `find /usr/local -type f -perm -o+w`.',
             windows:
               'Windows keeps each scheduled task in an XML file, under `C:\\Windows\\System32\\Tasks`. `S-1-5-18` is the number of the `SYSTEM` account. In the `icacls` list, `(I)` means “inherited from the folder”, `(RX)` read and execute, `(M)` modify. So the first line is the weakness: every account (`BUILTIN\\Users`) can modify a script that `SYSTEM` executes. Whoever writes in this script chooses what `SYSTEM` will do next time.',
           },
@@ -414,10 +373,10 @@ export const SECURITE_OFFENSIVE_EN: ModuleBody = {
           },
         },
         {
-          content: '$ sudo chmod 755 /usr/local/bin/backup.sh\n$ ls -l /usr/local/bin/backup.sh\n-rwxr-xr-x 1 root root 79 Mar 30 10:00 /usr/local/bin/backup.sh',
+          content: '# 755: root keeps all its rights, the others read and run\nsudo chmod 755 /usr/local/bin/menage.sh\n\n# A single w is left, the one of root\n-rwxr-xr-x 1 root root 120 Mar 30 10:00 /usr/local/bin/menage.sh',
           contentByEnv: {
-            macos: '$ sudo chmod 755 /usr/local/bin/backup.sh\n$ ls -l /usr/local/bin/backup.sh\n-rwxr-xr-x 1 root wheel 79 Mar 30 10:00 /usr/local/bin/backup.sh',
-            windows: 'PS> icacls C:\\ProgramData\\Backup\\backup.ps1 /remove:g Users\nprocessed file: C:\\ProgramData\\Backup\\backup.ps1\nSuccessfully processed 1 files; Failed processing 0 files',
+            macos: '# 755: root keeps all its rights, the others read and run\nsudo chmod 755 /usr/local/bin/menage.sh\n\n# A single w is left, the one of root\n-rwxr-xr-x 1 root wheel 120 Mar 30 10:00 /usr/local/bin/menage.sh',
+            windows: '# Remove the rights given directly to the group Users: (M) goes away, (I)(RX) stays\nicacls C:\\ProgramData\\Menage\\menage.ps1 /remove:g Users',
           },
           label: 'Close the door',
         },
@@ -439,53 +398,45 @@ export const SECURITE_OFFENSIVE_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction: 'A backup runs by itself on the server. Find which account runs it, check who can change its script, then close the weakness.',
+        instruction: 'A backup runs by itself on the server. Find which account runs it, check who can change its script, then close the hole.',
         instructionByEnv: {
-          macos: 'A backup runs by itself on this Mac. Find which account runs it, check who can change its script, then close the weakness.',
-          windows: 'A backup runs by itself on this computer. Find which account runs it, check who can change its script, then close the weakness.',
+          macos: 'A backup runs by itself on this Mac. Find which account runs it, check who can change its script, then close the hole.',
+          windows: 'A backup runs by itself on this computer. Find which account runs it, check who can change its script, then close the hole.',
         },
-        hint: 'Type "cat /etc/crontab", then "ls -l /usr/local/bin/backup.sh", then "sudo chmod 755 /usr/local/bin/backup.sh", then "ls -l /usr/local/bin/backup.sh"',
-        hintByEnv: {
-          macos: 'Type "cat /Library/LaunchDaemons/example.boulangerie.backup.plist", then "ls -l /usr/local/bin/backup.sh", then "sudo chmod 755 /usr/local/bin/backup.sh", then "ls -l /usr/local/bin/backup.sh"',
-          windows: 'Type "Get-Content C:\\Windows\\System32\\Tasks\\Backup", then "icacls C:\\ProgramData\\Backup\\backup.ps1", then "icacls C:\\ProgramData\\Backup\\backup.ps1 /remove:g Users", then "icacls C:\\ProgramData\\Backup\\backup.ps1"',
-        },
+        hint: 'Each step says the result to reach. The theory shows the command with another example: adapt it.',
         successMessage: 'Well done! Two harmless lines, put side by side, gave the whole machine away. You proved it without breaking anything, then you closed the door. In your report: the task, the rights before and after, and the severity, critical.',
         steps: [
           {
-            instruction: 'Which tasks does the system run by itself? Read `/etc/crontab` with `cat /etc/crontab`, and spot the line of the backup.',
+            instruction: 'Which tasks does the system run by itself? Read the file that lists them, and spot the line of the backup: the account, then the script.',
             instructionByEnv: {
-              macos: 'Which task does the system run by itself? Read it with `cat /Library/LaunchDaemons/example.boulangerie.backup.plist`, and spot the script.',
-              windows: 'Which task does the system run by itself? Read it with `Get-Content C:\\Windows\\System32\\Tasks\\Backup`, and spot the account and the script.',
+              macos: 'Which task does the system run by itself? A single `.plist` file describes it: display it, and spot the script.',
+              windows: 'Which task does the system run by itself? A single file describes it: display it, and spot the account and the script.',
             },
-            hint: 'Type: cat /etc/crontab',
+            hint: 'The theory gives the name of the file, in `/etc`. It is displayed like any text.',
             hintByEnv: {
-              macos: 'Type: cat /Library/LaunchDaemons/example.boulangerie.backup.plist',
-              windows: 'Type: Get-Content C:\\Windows\\System32\\Tasks\\Backup',
+              macos: 'First list `/Library/LaunchDaemons` to find its name, then display it with its full path.',
+              windows: 'First list `C:\\Windows\\System32\\Tasks` to find its name, then display it with its full path.',
             },
           },
           {
-            instruction: '`root` runs this script every 5 minutes. Who can change it? Read its rights: `ls -l /usr/local/bin/backup.sh`.',
+            instruction: '`root` runs this script every 5 minutes. Who can change it? Display its rights.',
             instructionByEnv: {
-              windows: '`S-1-5-18` is `SYSTEM`: it runs this script. Who can change it? Read its rights: `icacls C:\\ProgramData\\Backup\\backup.ps1`.',
+              macos: '`root` runs this script. Who can change it? Display its rights.',
+              windows: '`S-1-5-18` is `SYSTEM`: it runs this script. Who can change it? Display its rights.',
             },
-            hint: 'Type: ls -l /usr/local/bin/backup.sh',
-            hintByEnv: { windows: 'Type: icacls C:\\ProgramData\\Backup\\backup.ps1' },
+            hint: 'The command that lists, with the option for details, then the path of the script read in step 1.',
+            hintByEnv: { windows: 'The command of the rights on Windows, then the path of the script read in step 1.' },
           },
           {
-            instruction: '`-rwxrwxrwx`: everyone can write in a script that `root` executes. Close it: `sudo chmod 755 /usr/local/bin/backup.sh`.',
-            instructionByEnv: {
-              windows: '`BUILTIN\\Users:(M)`: everyone can modify a script that `SYSTEM` executes. Take this right away: `icacls C:\\ProgramData\\Backup\\backup.ps1 /remove:g Users`.',
-            },
-            hint: 'Type: sudo chmod 755 /usr/local/bin/backup.sh',
-            hintByEnv: { windows: 'Type: icacls C:\\ProgramData\\Backup\\backup.ps1 /remove:g Users' },
+            instruction: '`-rwxrwxrwx`: everyone can write in a script that `root` runs. Let only `root` write, and keep it able to read and run the script.',
+            instructionByEnv: { windows: '`BUILTIN\\Users:(M)`: everyone can change a script that `SYSTEM` runs. Remove this right.' },
+            hint: 'The theory closes another script, with three digits. Yours also belongs to `root`: you need its rights to change it.',
+            hintByEnv: { windows: 'The same command, with the option that removes, then the name of the group. The theory does it on another script.' },
           },
           {
-            instruction: 'Check your fix: run `ls -l /usr/local/bin/backup.sh` again. Only one `w` must be left, the one of `root`.',
-            instructionByEnv: {
-              windows: 'Check your fix: run `icacls C:\\ProgramData\\Backup\\backup.ps1` again. Only `(RX)` must be left for `BUILTIN\\Users`.',
-            },
-            hint: 'Type: ls -l /usr/local/bin/backup.sh',
-            hintByEnv: { windows: 'Type: icacls C:\\ProgramData\\Backup\\backup.ps1' },
+            instruction: 'Check your fix: display the rights of the script again. No account other than `root` may keep a `w`.',
+            instructionByEnv: { windows: 'Check your fix: display the rights of the script again. Only `(RX)` must be left for `BUILTIN\\Users`.' },
+            hint: 'Exactly the command of step 2.',
           },
         ],
       },

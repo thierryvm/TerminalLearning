@@ -29,6 +29,8 @@ const robots = (state: TerminalState, env: EnvId): string => {
   return node?.type === 'file' ? node.content : '';
 };
 const DUMP_URL = /boulangerie\.example(:80)?\/backup\/site\.sql/i;
+/** What asks a web server for a page (`ping` only reaches the machine). */
+const WEB_CLIENT = /^(curl(\.exe)?|wget|iwr|irm|invoke-webrequest|invoke-restmethod)\b/i;
 const HTTPS = 'Ce site ne répond qu\'en `http://`, sans `s`. Dans un vrai rapport, ce serait un constat de plus : sans HTTPS, tout circule en clair.';
 
 export const webLigneDeCommande: Lesson = {
@@ -43,17 +45,17 @@ export const webLigneDeCommande: Lesson = {
     },
     {
       type: 'code',
-      content: '$ curl -I http://boulangerie.example\nHTTP/1.1 200 OK\nServer: nginx/1.24.0 (Ubuntu)\n$ curl http://boulangerie.example/robots.txt\nUser-agent: *\nDisallow: /backup/site.sql',
+      content: '# Un robots.txt ordinaire, toujours à la racine du site : https://example.com/robots.txt\nUser-agent: *\nDisallow: /panier/\n\n# Les en-têtes d\'un autre site\n$ curl -I https://example.com\nHTTP/2 200\ncontent-type: application/json; charset=utf-8\nserver: example.com\nx-content-type-options: nosniff',
       contentByEnv: {
-        macos: '$ curl -I http://boulangerie.example\nHTTP/1.1 200 OK\nServer: nginx/1.24.0\n$ curl http://boulangerie.example/robots.txt\nUser-agent: *\nDisallow: /backup/site.sql',
-        windows: 'PS> curl.exe -I http://boulangerie.example\nHTTP/1.1 200 OK\nServer: nginx/1.24.0\nPS> curl.exe http://boulangerie.example/robots.txt\nUser-agent: *\nDisallow: /backup/site.sql',
+        macos: '# Un robots.txt ordinaire, toujours à la racine du site : https://example.com/robots.txt\nUser-agent: *\nDisallow: /panier/\n\n# Les en-têtes d\'un autre site\n$ curl -I https://example.com\nHTTP/2 200\ncontent-type: application/json; charset=utf-8\nserver: example.com\nx-content-type-options: nosniff',
+        windows: '# Un robots.txt ordinaire, toujours à la racine du site : https://example.com/robots.txt\nUser-agent: *\nDisallow: /panier/\n\n# Les en-têtes d\'un autre site (curl.exe marche dans toutes les versions de PowerShell)\nPS> curl.exe -I https://example.com\nHTTP/2 200\ncontent-type: application/json; charset=utf-8\nserver: example.com\nx-content-type-options: nosniff',
       },
       label: 'Les en-têtes, puis robots.txt',
     },
     {
       type: 'text',
       content:
-        '`-I` demande seulement les en-têtes. `Server` donne le logiciel et sa version : un attaquant cherche aussitôt les failles connues de cette version. Les absents parlent aussi. Sans `Content-Security-Policy`, ni `Strict-Transport-Security`, ni `X-Content-Type-Options`, le site se prive de protections offertes par les navigateurs.\n\n`robots.txt` demande aux moteurs de recherche de ne pas visiter certaines adresses. Ce n\'est pas une serrure : tout le monde peut le lire. Y écrire une adresse secrète revient à la publier.',
+        '`-I` demande seulement les en-têtes. `Server` donne le logiciel, et parfois sa version : un attaquant cherche aussitôt les failles connues de cette version. Les absents parlent aussi. Sans `Content-Security-Policy`, ni `Strict-Transport-Security`, ni `X-Content-Type-Options`, le site se prive de protections offertes par les navigateurs.\n\n`robots.txt` demande aux moteurs de recherche de ne pas visiter certaines adresses. Ce n\'est pas une serrure : tout le monde peut le lire. Y écrire une adresse secrète revient à la publier.',
     },
     {
       type: 'text',
@@ -78,19 +80,11 @@ export const webLigneDeCommande: Lesson = {
   ],
   exercise: {
     instruction: 'Le client vous a donné son accord pour tester `http://boulangerie.example`. Trouvez ce que son site publie par erreur, retirez-le, puis prouvez que c\'est réparé.',
-    hint: 'Tapez "curl -I http://boulangerie.example", puis "curl http://boulangerie.example/robots.txt", puis "curl http://boulangerie.example/backup/site.sql", puis "sudo rm /var/www/site/backup/site.sql", puis "curl -I http://boulangerie.example/backup/site.sql"',
-    instructionByEnv: {
-      windows: 'Le client vous a donné son accord pour tester `http://boulangerie.example`. Trouvez ce que son site publie par erreur, retirez-le, puis prouvez que c\'est réparé. Tapez `curl.exe` : il marche dans toutes les versions de PowerShell.',
-    },
-    hintByEnv: {
-      windows: 'Tapez "curl.exe -I http://boulangerie.example", puis "curl.exe http://boulangerie.example/robots.txt", puis "curl.exe http://boulangerie.example/backup/site.sql", puis "Remove-Item site\\backup\\site.sql", puis "curl.exe -I http://boulangerie.example/backup/site.sql"',
-    },
+    hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande avec un autre exemple : à vous de l\'adapter.',
     steps: [
       {
-        instruction: 'Que dit le serveur sur lui-même ? Demandez ses en-têtes : `curl -I http://boulangerie.example`.',
-        instructionByEnv: { windows: 'Que dit le serveur sur lui-même ? Demandez ses en-têtes : `curl.exe -I http://boulangerie.example`.' },
-        hint: 'Tapez : curl -I http://boulangerie.example',
-        hintByEnv: { windows: 'Tapez : curl.exe -I http://boulangerie.example' },
+        instruction: 'Que dit le serveur sur lui-même ? Affichez seulement les en-têtes de `http://boulangerie.example`.',
+        hint: 'La commande du web, avec l\'option qui ne demande que les en-têtes : un i majuscule.',
         check: ({ command, lines }) => !typedByHand(command) && /^Server: nginx/m.test(output(lines)),
         warn: ({ command, env, state }) =>
           siteBroken(state, env) ??
@@ -101,10 +95,8 @@ export const webLigneDeCommande: Lesson = {
               : undefined),
       },
       {
-        instruction: 'nginx, avec son numéro de version : à noter. Que veut-il cacher aux moteurs de recherche ? Lisez `curl http://boulangerie.example/robots.txt`.',
-        instructionByEnv: { windows: 'nginx, avec son numéro de version : à noter. Que veut-il cacher aux moteurs de recherche ? Lisez `curl.exe http://boulangerie.example/robots.txt`.' },
-        hint: 'Tapez : curl http://boulangerie.example/robots.txt',
-        hintByEnv: { windows: 'Tapez : curl.exe http://boulangerie.example/robots.txt' },
+        instruction: 'nginx, parfois avec son numéro de version : à noter. Que veut-il cacher aux moteurs de recherche ? Affichez le fichier prévu pour eux.',
+        hint: 'Sans option cette fois : l\'adresse du site, une barre `/`, puis le nom du fichier que donne la théorie.',
         check: ({ command, lines }) => !typedByHand(command) && /Disallow: \/backup\/site\.sql/.test(output(lines)),
         warn: ({ command, env, state }) =>
           siteBroken(state, env) ??
@@ -112,16 +104,16 @@ export const webLigneDeCommande: Lesson = {
             ? HTTPS
             : !/Disallow: \/backup/.test(robots(state, env))
               ? 'Le fichier `robots.txt` a disparu, et l\'indice avec lui. Cliquez sur « Réinitialiser » pour retrouver le site de départ.'
-              : undefined),
+              : /robots\.txt/.test(command) && /\s-\w*I/.test(command)
+                ? 'Vous avez les en-têtes de ce fichier, pas son contenu : redemandez-le sans `-I`.'
+                : undefined),
       },
       {
-        instruction: 'Une adresse « interdite », donnée à tout le monde. Est-elle vraiment fermée ? Demandez-la : `curl http://boulangerie.example/backup/site.sql`.',
-        instructionByEnv: { windows: 'Une adresse « interdite », donnée à tout le monde. Est-elle vraiment fermée ? Demandez-la : `curl.exe http://boulangerie.example/backup/site.sql`.' },
-        hint: 'Tapez : curl http://boulangerie.example/backup/site.sql',
-        hintByEnv: { windows: 'Tapez : curl.exe http://boulangerie.example/backup/site.sql' },
+        instruction: 'Une adresse « interdite », donnée à tout le monde. Est-elle vraiment fermée ? Demandez-la au serveur, comme un visiteur.',
+        hint: 'L\'adresse du site, suivie du chemin écrit après `Disallow:`.',
         // The proof is the answer of the web server. When the file was removed first, asking for it is enough.
         check: ({ command, env, lines, state }) =>
-          !typedByHand(command) && DUMP_URL.test(command) && (!published(state, env) || (!printedError(lines) && !/\b40[34] /.test(output(lines)))),
+          WEB_CLIENT.test(command) && DUMP_URL.test(command) && (!published(state, env) || (!printedError(lines) && !/\b40[34] /.test(output(lines)))),
         warn: ({ command, env, lines, state }) =>
           siteBroken(state, env) ??
           (/https:\/\/boulangerie/i.test(command)
@@ -133,10 +125,10 @@ export const webLigneDeCommande: Lesson = {
                 : undefined),
       },
       {
-        instruction: 'Le compte `admin` et son mot de passe, offerts à tout Internet. Vous avez votre preuve : retirez le fichier du site avec `sudo rm /var/www/site/backup/site.sql`.',
-        instructionByEnv: { windows: 'Le compte `admin` et son mot de passe, offerts à tout Internet. Vous avez votre preuve : retirez le fichier du site avec `Remove-Item site\\backup\\site.sql`.' },
-        hint: 'Tapez : sudo rm /var/www/site/backup/site.sql',
-        hintByEnv: { windows: 'Tapez : Remove-Item site\\backup\\site.sql' },
+        instruction: 'Le compte `admin` et son mot de passe, offerts à tout Internet. Vous avez votre preuve : supprimez ce fichier. Sur le serveur, le site est rangé dans `/var/www/site`, qui appartient au serveur web.',
+        instructionByEnv: { windows: 'Le compte `admin` et son mot de passe, offerts à tout Internet. Vous avez votre preuve : supprimez ce fichier. Le site est rangé dans le dossier `site`.' },
+        hint: 'La commande qui supprime, avec les droits d\'administrateur. Le chemin : le dossier du site, puis ce qui suit le nom du site dans l\'adresse.',
+        hintByEnv: { windows: 'L\'applet qui supprime. Le chemin : le dossier du site, puis ce qui suit le nom du site dans l\'adresse, avec des `\\`.' },
         check: ({ env, state }) => !published(state, env) && !dumpFile(state, env) && !siteBroken(state, env),
         warn: (ctx) => {
           const broken = siteBroken(ctx.state, ctx.env);
@@ -149,12 +141,10 @@ export const webLigneDeCommande: Lesson = {
         },
       },
       {
-        instruction: 'Vérifiez comme un visiteur, depuis le web : `curl -I http://boulangerie.example/backup/site.sql` doit répondre 404.',
-        instructionByEnv: { windows: 'Vérifiez comme un visiteur, depuis le web : `curl.exe -I http://boulangerie.example/backup/site.sql` doit répondre 404.' },
-        hint: 'Tapez : curl -I http://boulangerie.example/backup/site.sql',
-        hintByEnv: { windows: 'Tapez : curl.exe -I http://boulangerie.example/backup/site.sql' },
+        instruction: 'Vérifiez comme un visiteur, depuis le web : à la même adresse, le serveur doit maintenant répondre 404.',
+        hint: 'Les en-têtes suffisent : le code est sur la première ligne. Reprenez l\'adresse de l\'étape 3.',
         check: ({ command, env, lines, state }) =>
-          !published(state, env) && !siteBroken(state, env) && !typedByHand(command) && DUMP_URL.test(command) && /\b404\b/.test(printed(lines)),
+          !published(state, env) && !siteBroken(state, env) && WEB_CLIENT.test(command) && DUMP_URL.test(command) && /\b404\b/.test(printed(lines)),
         warn: ({ command, env, state }) =>
           siteBroken(state, env) ??
           (published(state, env) || dumpFile(state, env)

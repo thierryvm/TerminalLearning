@@ -32,13 +32,13 @@ export interface LessonSetup {
 // the same screen for every learner). The lessons quote these hashes
 // (`git show a3f8c12`, `Updating a3f8c12..b7e2d45`).
 const INITIAL_HASH = 'a3f8c129e4b7d60c1f25a8e3b9d47f0c6a1e582d';
-const BRANCH_HASH = 'b7e2d451c8f3a90e6d2b47c5f18a3e9d0b6c742e';
+export const BRANCH_HASH = 'b7e2d451c8f3a90e6d2b47c5f18a3e9d0b6c742e';
 const MAIN_HASH = 'c9f1e347a2d5b8e0f3c6a91d4e7b2c5f8a0d3e6b';
 const INITIAL_MESSAGE = 'feat: premier commit du projet';
 
 /** 15 January 2026, 10:00 in Brussels (UTC+1): the first commit of every prepared repository. */
-const T0 = 1768467600;
-const DAY = 86400;
+export const T0 = 1768467600;
+export const DAY = 86400;
 const BRUSSELS_WINTER = 60;
 
 const PROJECT_DIR = ['home', 'user', 'projets'];
@@ -53,7 +53,7 @@ const INDEX_HTML = '<!DOCTYPE html>\n<html lang="fr">\n<head>\n  <title>Mon App<
  * ~/projets as a repository: `.git/` and a `.gitignore`, and, when `committed`,
  * a first commit that holds every file (so `git status` starts clean).
  */
-function withGit(state: TerminalState, env: TerminalEnv, git: Partial<GitState>, committed: boolean): TerminalState {
+export function withGit(state: TerminalState, env: TerminalEnv, git: Partial<GitState>, committed: boolean): TerminalState {
   let root = withNode(state.root, [...PROJECT_DIR, '.gitignore'], file(GITIGNORE, '-rw-r--r--'));
   root = withNode(root, [...PROJECT_DIR, 'index.html'], file(INDEX_HTML, '-rw-r--r--'));
   root = withNode(root, [...PROJECT_DIR, '.git'], dotGit(env));
@@ -109,7 +109,7 @@ export function withOwnFiles(state: TerminalState, env: TerminalEnv, files: Reco
  * changes `files` (content as git sees it, final newline included). When the
  * branch is checked out, its files are written to ~/projets too.
  */
-function commitOn(state: TerminalState, branch: string, c: { hash: string; message: string; time: number; files: Tree }): TerminalState {
+export function commitOn(state: TerminalState, branch: string, c: { hash: string; message: string; time: number; files: Tree }): TerminalState {
   const g = state.git!;
   const parent = g.refs![branch] ?? g.refs![g.branch];
   const tree = { ...g.objects![parent].tree, ...c.files };
@@ -532,6 +532,12 @@ export const forgottenSecrets: LessonSetup = {
     put('index.html', '<h1>Bienvenue sur le site de la boulangerie</h1>');
     put('config.php', "<?php\n$db_host = 'localhost';\n$db_user = 'site';\n$db_pass = 'Soleil2026';");
     put('.env.bak', 'DB_USER=site\nDB_PASS=Soleil2026\nMAIL_API_KEY=EXAMPLE_KEY_NOT_REAL');
+    // The other site, the one of the theory: the learner can replay its examples.
+    const other = env === 'windows' ? [...dir.slice(0, -1), 'exemple'] : ['srv', 'exemple'];
+    if (env !== 'windows') root = systemDir(root, ['srv']);
+    root = withNode(root, other, own({ type: 'directory', permissions: 'drwxr-xr-x', owner, group, children: {} }));
+    root = withNode(root, [...other, 'ancien.sql'], own(file('CREATE USER boutique;', '-rw-r--r--')));
+    root = withNode(root, [...other, 'reglages.php'], own(file("<?php\n$db_host = 'localhost';\n$db_user = 'boutique';", '-rw-r--r--')));
     return { ...s, root };
   },
   note: 'Le site web du client est dans /var/www/site : à auditer.',
