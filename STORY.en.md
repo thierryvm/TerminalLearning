@@ -814,6 +814,12 @@ Thierry asked for a full pass with a simple brief: behave like someone who knows
 
 The most embarrassing part was not a crash. It was the “well done” given to a dangerous command, such as `chmod -R 777 .`. A site that teaches and applauds a bad habit does worse than saying nothing. The fixes started there, before the missing commands.
 
+### The bonus that deserved its own door (22 December 2026)
+
+In the morning, we had decided that a separate module for customising the terminal would look like a bonus. In the evening, Thierry asked the right question: and someone who comes only for that, where do they look?
+
+We had arranged these lessons by our own logic, the logic of the syllabus, not by theirs. So they moved to their own module, open without conditions. Thierry also found the original colours too bright: the last lesson teaches how to choose your own, and the terminal judges only one thing, whether the text can be read.
+
 ---
 
 ## Open epilogue

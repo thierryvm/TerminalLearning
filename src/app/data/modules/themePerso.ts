@@ -221,7 +221,7 @@ export const themePerso: Lesson = {
         macos:
           '# Ajouter la branche Git à la suite du thème\n$ echo "PROMPT+=\'\\$(git_prompt_info)> \'" >> ~/.oh-my-zsh/custom/themes/foret.zsh-theme\n\n# Le texte avant et après la branche : des parenthèses vertes\n$ echo "ZSH_THEME_GIT_PROMPT_PREFIX=\'%F{#86efac}(\'" >> ~/.oh-my-zsh/custom/themes/foret.zsh-theme\n$ echo "ZSH_THEME_GIT_PROMPT_SUFFIX=\')%f \'" >> ~/.oh-my-zsh/custom/themes/foret.zsh-theme\n$ omz reload',
         windows:
-          '# Dans tout le fichier, remplacer un bleu par un vert\nPS> (Get-Content ~/foret.omp.json) -replace \'#81A1C1\', \'#86efac\' | Set-Content ~/foret.omp.json\n\n# Deux remplacements à la suite\nPS> (Get-Content ~/foret.omp.json) -replace \'#BF616A\', \'#dcfce7\' -replace \'#6C6C6C\', \'#94a3b8\' | Set-Content ~/foret.omp.json',
+          '# Dans tout le fichier, remplacer un bleu par un vert\nPS> oh-my-posh config export --config pure --output ~/foret.omp.json\nPS> (Get-Content ~/foret.omp.json) -replace \'#81A1C1\', \'#86efac\' | Set-Content ~/foret.omp.json\n\n# Deux remplacements à la suite\nPS> (Get-Content ~/foret.omp.json) -replace \'#BF616A\', \'#dcfce7\' -replace \'#6C6C6C\', \'#94a3b8\' | Set-Content ~/foret.omp.json',
       },
       label: 'Changer les couleurs',
     },
@@ -239,12 +239,12 @@ export const themePerso: Lesson = {
     {
       type: 'code',
       content:
-        '# Nommer ses couleurs une fois, les réutiliser partout\n$ starship config palette foret\n$ starship config palettes.foret.fond \'#14532d\'\n$ starship config palettes.foret.texte \'#dcfce7\'\n$ starship config username.style_user \'bg:fond fg:texte\'',
+        '# Nommer ses couleurs une fois, les réutiliser partout\n$ starship config palettes.foret.fond \'#14532d\'\n$ starship config palettes.foret.texte \'#dcfce7\'\n$ starship config palette foret\n$ starship config username.style_user \'bg:fond fg:texte\'',
       contentByEnv: {
         macos:
           '# Le signe ajouté quand un fichier a changé, puis quand tout est propre\n$ echo "ZSH_THEME_GIT_PROMPT_DIRTY=\' ✗\'" >> ~/.oh-my-zsh/custom/themes/foret.zsh-theme\n$ echo "ZSH_THEME_GIT_PROMPT_CLEAN=\' ✓\'" >> ~/.oh-my-zsh/custom/themes/foret.zsh-theme\n\n# Relire son thème\n$ cat ~/.oh-my-zsh/custom/themes/foret.zsh-theme',
         windows:
-          '# Où se cache une couleur dans le fichier ?\nPS> Select-String \'#ff479c\' ~/foret.omp.json\n\n# Garder une copie avant une grosse retouche\nPS> Copy-Item ~/foret.omp.json ~/foret-copie.omp.json',
+          '# Où se cache une couleur dans le fichier ?\nPS> oh-my-posh config export --config robbyrussell --output ~/essai.omp.json\nPS> Select-String \'#56B6C2\' ~/essai.omp.json\n\n# Garder une copie avant une grosse retouche\nPS> Copy-Item ~/essai.omp.json ~/essai-copie.omp.json',
       },
       label: 'Aller plus loin',
     },

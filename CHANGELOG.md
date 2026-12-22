@@ -5,6 +5,18 @@
 
 ---
 
+## 🎨 22 décembre 2026 — Un module pour un terminal à son goût
+
+*Personnaliser son terminal · 1 module · 1 leçon · 15 modules et 105 leçons en tout*
+
+**Le défi :** les leçons sur les raccourcis, l'invite et les thèmes étaient rangées au milieu de Variables & Scripts. Qui venait seulement pour décorer son terminal ne les trouvait pas. Et un thème tout fait impose ses couleurs, parfois trop vives.
+
+**La décision :** elles ont maintenant leur module, « Personnaliser son terminal », ouvert à tous sans prérequis. Une quatrième leçon va plus loin : choisir ses segments, trouver ses couleurs, écrire son propre thème avec Starship, Oh My Zsh ou Oh My Posh. Le terminal dessine le thème de l'élève, comparé aux vrais outils, et prévient quand un texte devient illisible.
+
+**L'impact :** un module qu'on trouve du premier coup d'œil. Les leçons déjà réussies le restent, et les anciens liens mènent à la bonne page.
+
+---
+
 ## 🔗 22 décembre 2026 — Un lien partagé dit enfin ce qu'il contient
 
 *Partage · toutes les pages · français et anglais*

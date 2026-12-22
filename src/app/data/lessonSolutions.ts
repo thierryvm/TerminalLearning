@@ -165,11 +165,11 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
   'personnaliser/theme-perso': {
     linux: [
       "starship config format '$directory$git_branch$character'", "starship config directory.style 'bg:#334155 fg:#e2e8f0'",
-      "starship config git_branch.style '#7dd3fc'", "starship config character.success_symbol '[❯](#94a3b8)'", 'cd ~/projets',
+      "starship config git_branch.style '#7dd3fc'", "starship config character.success_symbol '[>](#94a3b8)'", 'cd ~/projets',
     ],
     macos: [
       `echo "PROMPT='%K{#334155}%F{#e2e8f0} %1~ %f%k '" > ~/.oh-my-zsh/custom/themes/moi.zsh-theme`, 'omz theme set moi',
-      String.raw`echo "PROMPT+='\$(git_prompt_info)❯ '" >> ~/.oh-my-zsh/custom/themes/moi.zsh-theme && omz reload`,
+      String.raw`echo "PROMPT+='\$(git_prompt_info)> '" >> ~/.oh-my-zsh/custom/themes/moi.zsh-theme && omz reload`,
       `echo "ZSH_THEME_GIT_PROMPT_PREFIX='%F{#7dd3fc}'; ZSH_THEME_GIT_PROMPT_SUFFIX='%f '" >> ~/.oh-my-zsh/custom/themes/moi.zsh-theme && omz reload`,
       'cd ~/projets',
     ],

@@ -1129,16 +1129,12 @@ const EXERCISE: Entry[] = [
     'This terminal runs bash: here, only starship init bash is simulated.',
   ],
   [
-    'Ici, starship connaît init bash, preset et --version.',
-    'Here, starship knows init bash, preset and --version.',
+    'Ici, starship connaît init bash, preset, config et --version.',
+    'Here, starship knows init bash, preset, config and --version.',
   ],
   [
     'Ce préréglage existe, mais ce terminal ne sait dessiner que : {0}.',
     'This preset exists, but this terminal can only draw: {0}.',
-  ],
-  [
-    'Ici, Oh My Zsh ne sait dessiner que {0} : {1} n\'est pas simulé.',
-    'Here, Oh My Zsh can only draw {0}: {1} is not simulated.',
   ],
   [
     'Ici, Oh My Zsh ne connaît que les plugins {0} : {1} n\'est pas simulé.',
@@ -1169,12 +1165,169 @@ const EXERCISE: Entry[] = [
     'Here, the icons are already drawn: no font to install.',
   ],
   [
-    'Ici, oh-my-posh connaît init pwsh, font install et version.',
-    'Here, oh-my-posh knows init pwsh, font install and version.',
+    'Ici, oh-my-posh connaît init pwsh, config export, font install et version.',
+    'Here, oh-my-posh knows init pwsh, config export, font install and version.',
   ],
   [
     '# (contenu abrégé par ce terminal d\'entraînement)',
     '# (content shortened by this practice terminal)',
+  ],
+  [
+    'Entourez de guillemets simples le texte cherché et son remplaçant : -replace \'ancien\', \'nouveau\'.',
+    'Put single quotes around the text to find and its replacement: -replace \'old\', \'new\'.',
+  ],
+  [
+    'Ce terminal d\'entraînement ne remplace que des textes simples, sans répétition ni groupe.',
+    'This practice terminal only replaces plain texts, without repetition or group.',
+  ],
+  [
+    'Sans rien après lui, starship config ouvre le fichier dans un éditeur, que ce terminal n\'a pas. Donnez-lui une option et sa valeur.',
+    'With nothing after it, starship config opens the file in an editor, which this terminal does not have. Give it an option and its value.',
+  ],
+  [
+    'Le nom d\'une option s\'écrit module.option, par exemple directory.style.',
+    'The name of an option is written module.option, for example directory.style.',
+  ],
+  [
+    'Ce terminal ne sait pas retoucher un préréglage. Effacez ~/.config/starship.toml pour partir de vos propres réglages.',
+    'This terminal cannot change a preset. Delete ~/.config/starship.toml to start from your own settings.',
+  ],
+  [
+    'C\'est écrit, mais ce terminal ne dessine pas ce module.',
+    'It is written, but this terminal does not draw this module.',
+  ],
+  [
+    'Ici, Oh My Zsh ne connaît que {0} et les thèmes de ~/.oh-my-zsh/custom/themes : {1} n\'y est pas.',
+    'Here, Oh My Zsh only knows {0} and the themes of ~/.oh-my-zsh/custom/themes: {1} is not there.',
+  ],
+  [
+    'CONFIG PARSE ERROR : ce fichier n\'est plus un thème valide. Oh My Posh dessine son thème de base.',
+    'CONFIG PARSE ERROR: this file is no longer a valid theme. Oh My Posh draws its basic theme.',
+  ],
+  [
+    'Ce terminal ne sait dessiner que les thèmes exportés par oh-my-posh config export, avec d\'autres couleurs.',
+    'This terminal can only draw the themes exported by oh-my-posh config export, with other colours.',
+  ],
+  [
+    'Ici, oh-my-posh n\'écrit ses thèmes qu\'en JSON.',
+    'Here, oh-my-posh only writes its themes in JSON.',
+  ],
+  [
+    'Ici, oh-my-posh ne sait exporter que {0}.',
+    'Here, oh-my-posh can only export {0}.',
+  ],
+  // Lesson « theme-perso »
+  [
+    'Starship est déjà allumé, avec ses couleurs d\'origine.',
+    'Starship is already on, with its original colours.',
+  ],
+  [
+    'Oh My Zsh est déjà installé, avec le thème robbyrussell.',
+    'Oh My Zsh is already installed, with the robbyrussell theme.',
+  ],
+  [
+    'Oh My Posh est déjà allumé, avec le thème jandedobbeleer.',
+    'Oh My Posh is already on, with the jandedobbeleer theme.',
+  ],
+  [
+    'La couleur est là, mais le texte se lit mal dessus. Éloignez les deux : un fond foncé avec un texte clair, ou l\'inverse.',
+    'The colour is there, but the text is hard to read on it. Move the two apart: a dark background with a light text, or the opposite.',
+  ],
+  [
+    'Le texte se lit mal sur le fond du terminal. Prenez une couleur plus claire.',
+    'The text is hard to read on the background of the terminal. Take a lighter colour.',
+  ],
+  [
+    'L\'invite n\'a plus de thème. Faites relire votre fichier de configuration.',
+    'The prompt has no theme any more. Make the terminal read your configuration file again.',
+  ],
+  [
+    'Le dossier n\'a pas encore de fond. Un fond s\'écrit `bg:`, puis `#` et six signes ; le texte, `fg:` de la même façon.',
+    'The folder has no background yet. A background is written `bg:`, then `#` and six characters; the text, `fg:` in the same way.',
+  ],
+  [
+    'Cette couleur n\'existe pas pour Starship : il l\'a ignorée sans rien dire. Un code s\'écrit `#`, puis six signes de 0 à 9 ou de a à f.',
+    'This colour does not exist for Starship: it ignored it without a word. A code is written `#`, then six characters from 0 to 9 or from a to f.',
+  ],
+  [
+    'Il manque un morceau : il faut le dossier, la branche Git et le signe, dans cet ordre.',
+    'A piece is missing: the folder, the Git branch and the sign are needed, in this order.',
+  ],
+  [
+    'Il reste deux lignes. Écrivez le format vous-même, avec seulement les trois morceaux.',
+    'There are still two lines. Write the format yourself, with only the three pieces.',
+  ],
+  [
+    'Le signe n\'a pas pris de couleur. Il s\'écrit entre crochets, et sa couleur juste après, entre parenthèses.',
+    'The sign took no colour. It is written in square brackets, and its colour right after, in round ones.',
+  ],
+  [
+    'Le thème doit s\'appeler `moi` : un fichier `moi.zsh-theme`, dans `~/.oh-my-zsh/custom/themes`.',
+    'The theme must be called `moi`: a file `moi.zsh-theme`, in `~/.oh-my-zsh/custom/themes`.',
+  ],
+  [
+    'Le fichier est là, mais l\'invite qu\'il dessine ne montre pas le dossier. Son code est `%1~`, et tout s\'écrit dans `PROMPT=`.',
+    'The file is there, but the prompt it draws does not show the folder. Its code is `%1~`, and everything is written in `PROMPT=`.',
+  ],
+  [
+    'L\'invite montre le dossier, mais sans fond. Le fond s\'écrit `%K{…}` et le texte `%F{…}`, avec `#` et six signes entre les accolades.',
+    'The prompt shows the folder, but without background. The background is written `%K{…}` and the text `%F{…}`, with `#` and six characters between the braces.',
+  ],
+  [
+    'Votre thème est là, mais seulement pour cette session. Oh My Zsh a une autre commande, qui l\'écrit dans votre `~/.zshrc`.',
+    'Your theme is there, but only for this session. Oh My Zsh has another command, which writes it in your `~/.zshrc`.',
+  ],
+  [
+    'Le fichier est juste. Il reste à le faire relire par Oh My Zsh.',
+    'The file is right. Now make Oh My Zsh read it again.',
+  ],
+  [
+    'La branche a été calculée trop tôt : le fichier ne contient plus `$(git_prompt_info)`, ou ne l\'a pas entre guillemets simples. Dans la commande, écrivez `\\$` devant la parenthèse.',
+    'The branch was worked out too early: the file no longer holds `$(git_prompt_info)`, or does not have it in single quotes. In the command, write `\\$` before the bracket.',
+  ],
+  [
+    'Votre thème a perdu son dossier en couleur : le fichier a été remplacé au lieu d\'être complété. Écrivez-le de nouveau, puis ajoutez la suite.',
+    'Your theme lost its coloured folder: the file was replaced instead of being added to. Write it again, then add the rest.',
+  ],
+  [
+    'La branche n\'a pas encore de couleur. `%F{…}` l\'ouvre dans le texte d\'avant, `%f` la ferme dans celui d\'après.',
+    'The branch has no colour yet. `%F{…}` opens it in the text before, `%f` closes it in the text after.',
+  ],
+  [
+    'Le thème s\'est affiché à l\'écran. Donnez-lui un fichier où s\'écrire : `~/moi.omp.json`.',
+    'The theme was shown on the screen. Give it a file to be written to: `~/moi.omp.json`.',
+  ],
+  [
+    'C\'est bien un thème, mais partez de `jandedobbeleer` : c\'est lui que les étapes suivantes recolorent.',
+    'It is a theme, but start from `jandedobbeleer`: it is the one the next steps recolour.',
+  ],
+  [
+    'Le fichier de votre thème est vide ou abîmé. Exportez-le de nouveau, puis reprenez vos couleurs.',
+    'The file of your theme is empty or damaged. Export it again, then put your colours back.',
+  ],
+  [
+    'La ligne est bien dans le profil. Il reste à le faire relire par le terminal.',
+    'The line is in the profile. Now make the terminal read it again.',
+  ],
+  [
+    'Votre fichier est lu, mais seulement jusqu\'à la fermeture du terminal. Écrivez la ligne dans votre profil.',
+    'Your file is read, but only until the terminal closes. Write the line in your profile.',
+  ],
+  [
+    'Le fichier a changé, mais Oh My Posh garde l\'ancien en mémoire. Faites relire votre profil.',
+    'The file has changed, but Oh My Posh keeps the old one in memory. Make the terminal read your profile again.',
+  ],
+  [
+    'Ce code n\'est pas une couleur : `#`, puis six signes de 0 à 9 ou de a à f. Exportez le thème de nouveau, puis recommencez.',
+    'This code is not a colour: `#`, then six characters from 0 to 9 or from a to f. Export the theme again, then start over.',
+  ],
+  [
+    'La branche a changé. Il reste le violet de votre nom.',
+    'The branch has changed. The purple of your name is left.',
+  ],
+  [
+    'Votre nom a changé. Il reste le jaune de la branche.',
+    'Your name has changed. The yellow of the branch is left.',
   ],
   // Lessons « raccourcis » and « invite »
   [
