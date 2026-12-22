@@ -293,6 +293,7 @@ const ENGINE: Entry[] = [
   ['{0}{1}: script interrompu après {2} lignes exécutées (limite du simulateur)', '{0}{1}: script stopped after {2} lines run (simulator limit)'],
   ['ssh-keygen -{0} n\'est pas simulé dans ce terminal : essayez-le dans le terminal de votre ordinateur.', 'ssh-keygen -{0} is not simulated in this terminal: try it in the terminal of your computer.'],
   ['{0}: commande introuvable.', '{0}: command not found.'],
+  ['{0} est une commande de Windows (PowerShell), absente de ce shell.', '{0} is a Windows (PowerShell) command; this shell does not have it.'],
   ['{0}: commande introuvable. Tapez \'help\' pour la liste des commandes.', '{0}: command not found. Type \'help\' for the list of commands.'],
   ['Le paramètre -{0} de Compare-Object n\'est pas simulé dans ce terminal d\'entraînement.', `The -{0} parameter of Compare-Object ${NOT_SIMULATED}`],
   [
@@ -2171,6 +2172,30 @@ const STEP_FEEDBACK: Entry[] = [
   [
     'Ce n\'est pas encore le nombre de ventes de Mons : ne gardez que les lignes de cette ville.',
     'That is not the number of sales in Mons yet: keep only the lines of that city.',
+  ],
+  [
+    'Le fichier donne un autre chiffre pour Mons. Réécrivez-le avec un seul chevron : il ne doit dire que `Mons: 4`.',
+    'The file gives another figure for Mons. Write it again with a single chevron: it must only say `Mons: 4`.',
+  ],
+  [
+    'La ligne de contexte est là, mais elle ne nomme pas un langage suivi de sa version, par exemple Python 3.',
+    'The context line is there, but it does not name a language followed by its version, for example Python 3.',
+  ],
+  [
+    'Il manque la fin de l\'erreur : elle tient sur deux lignes. Ajoutez le fichier tel quel, sans le retaper.',
+    'The end of the error is missing: it takes two lines. Add the file as it is, without retyping it.',
+  ],
+  [
+    'Il manque les fichiers cachés, ceux dont le nom commence par un point : « tous les fichiers » les comprend aussi.',
+    'The hidden files are missing, the ones whose name starts with a dot: "all the files" includes them too.',
+  ],
+  [
+    'Le commit est fait, mais son message ne dit pas ce qui change. Annulez-le en gardant vos modifications avec `git reset --soft HEAD~1`, puis refaites-le.',
+    'The commit is made, but its message does not say what changes. Undo it while keeping your changes with `git reset --soft HEAD~1`, then make it again.',
+  ],
+  [
+    'Les deux bonnes lignes y sont, mais avec d\'autres. Cherchez seulement l\'e-mail et le mot de passe.',
+    'The two right lines are there, but with others. Search only for the e-mail and the password.',
   ],
   [
     'Le fichier existe, mais sans la bonne ligne : elle doit dire `Mons: 4`.',

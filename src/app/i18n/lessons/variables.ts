@@ -267,7 +267,7 @@ export const VARIABLES_EN: ModuleBody = {
           label: 'Create and run a script',
           contentByEnv: {
             windows:
-              '# PowerShell has its own scripts: .ps1 files\n# 1. Create the script\nPS> Set-Content bonjour.ps1 \'Write-Output "Hello"\'\n\n# 2. Add a line to it\nPS> Add-Content bonjour.ps1 \'Get-Date\'\n\n# 3. Run it\nPS> .\\bonjour.ps1',
+              '# PowerShell has its own scripts: .ps1 files\n# 1. Create the script\nPS> Set-Content bonjour.ps1 \'Write-Output "Hello"\'\n\n# 2. Add a line to it\nPS> Add-Content bonjour.ps1 \'Get-Date\'\n\n# 3. Allow your scripts (only once)\nPS> Set-ExecutionPolicy -Scope CurrentUser RemoteSigned\n\n# 4. Run it\nPS> .\\bonjour.ps1',
           },
         },
         {

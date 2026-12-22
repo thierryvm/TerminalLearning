@@ -254,7 +254,7 @@ describe('PowerShell aliases — navigation', () => {
   it('Get-Location returns current directory', () => {
     const state = createInitialState();
     // Without env param, uses linux default → displayPath returns '~'
-    const result = processCommand(state, 'Get-Location');
+    const result = processCommand(state, 'Get-Location', 'windows');
     expect(result.lines[0].text).toBeTruthy();
     // With windows env → Windows-style path
     const resultWin = processCommand(state, 'Get-Location', 'windows');
@@ -263,28 +263,28 @@ describe('PowerShell aliases — navigation', () => {
 
   it('gl is an alias for Get-Location', () => {
     const state = createInitialState();
-    const r1 = processCommand(state, 'Get-Location');
-    const r2 = processCommand(state, 'gl');
+    const r1 = processCommand(state, 'Get-Location', 'windows');
+    const r2 = processCommand(state, 'gl', 'windows');
     expect(r1.lines[0].text).toBe(r2.lines[0].text);
   });
 
   it('Set-Location changes directory', () => {
     const state = createInitialState();
-    const result = processCommand(state, 'Set-Location Documents');
+    const result = processCommand(state, 'Set-Location Documents', 'windows');
     expect(result.newState.cwd).toContain('Documents');
   });
 
   it('Get-ChildItem lists files', () => {
     const state = createInitialState();
-    const result = processCommand(state, 'Get-ChildItem');
+    const result = processCommand(state, 'Get-ChildItem', 'windows');
     const text = result.lines.map((l) => l.text).join(' ');
     expect(text).toContain('Documents');
   });
 
   it('dir is an alias for Get-ChildItem', () => {
     const state = createInitialState();
-    const r1 = processCommand(state, 'Get-ChildItem');
-    const r2 = processCommand(state, 'dir');
+    const r1 = processCommand(state, 'Get-ChildItem', 'windows');
+    const r2 = processCommand(state, 'dir', 'windows');
     expect(r1.lines).toEqual(r2.lines);
   });
 });
@@ -501,51 +501,51 @@ describe('Get-ChildItem — the table PowerShell prints', () => {
 describe('PowerShell aliases — file operations', () => {
   it('Get-Content reads a file', () => {
     const state = createInitialState();
-    const result = processCommand(state, 'Get-Content Documents/notes.txt');
+    const result = processCommand(state, 'Get-Content Documents/notes.txt', 'windows');
     expect(result.lines.some((l) => l.text.includes('Mes notes'))).toBe(true);
   });
 
   it('gc is an alias for Get-Content', () => {
     const state = createInitialState();
-    const r1 = processCommand(state, 'Get-Content Documents/notes.txt');
-    const r2 = processCommand(state, 'gc Documents/notes.txt');
+    const r1 = processCommand(state, 'Get-Content Documents/notes.txt', 'windows');
+    const r2 = processCommand(state, 'gc Documents/notes.txt', 'windows');
     expect(r1.lines).toEqual(r2.lines);
   });
 
   it('New-Item creates a file', () => {
     const state = createInitialState();
-    const result = processCommand(state, 'New-Item -ItemType File -Name test.txt');
+    const result = processCommand(state, 'New-Item -ItemType File -Name test.txt', 'windows');
     expect(result.lines[0]?.type).not.toBe('error');
     // File should now exist
-    const check = processCommand(result.newState, 'Get-Content test.txt');
+    const check = processCommand(result.newState, 'Get-Content test.txt', 'windows');
     expect(check.lines[0]?.type).not.toBe('error');
   });
 
   it('New-Item creates a directory', () => {
     const state = createInitialState();
-    const result = processCommand(state, 'New-Item -ItemType Directory -Name newfolder');
+    const result = processCommand(state, 'New-Item -ItemType Directory -Name newfolder', 'windows');
     expect(result.lines[0]?.type).not.toBe('error');
-    const check = processCommand(result.newState, 'Get-ChildItem');
+    const check = processCommand(result.newState, 'Get-ChildItem', 'windows');
     expect(check.lines.map((l) => l.text).join(' ')).toContain('newfolder');
   });
 
   it('Copy-Item copies a file', () => {
     const state = createInitialState();
-    const result = processCommand(state, 'Copy-Item Documents/notes.txt Documents/notes-bak.txt');
+    const result = processCommand(state, 'Copy-Item Documents/notes.txt Documents/notes-bak.txt', 'windows');
     expect(result.lines[0]?.type).not.toBe('error');
   });
 
   it('Remove-Item deletes a file', () => {
     const state = createInitialState();
-    const after = processCommand(state, 'Remove-Item Documents/notes.txt');
+    const after = processCommand(state, 'Remove-Item Documents/notes.txt', 'windows');
     expect(after.lines[0]?.type).not.toBe('error');
-    const check = processCommand(after.newState, 'Get-Content Documents/notes.txt');
+    const check = processCommand(after.newState, 'Get-Content Documents/notes.txt', 'windows');
     expect(check.lines[0]?.type).toBe('error');
   });
 
   it('del is an alias for Remove-Item', () => {
     const state = createInitialState();
-    const result = processCommand(state, 'del Documents/notes.txt');
+    const result = processCommand(state, 'del Documents/notes.txt', 'windows');
     expect(result.lines[0]?.type).not.toBe('error');
   });
 });
@@ -553,7 +553,7 @@ describe('PowerShell aliases — file operations', () => {
 describe('PowerShell aliases — processes & search', () => {
   it('Get-Process returns process list', () => {
     const state = createInitialState();
-    const result = processCommand(state, 'Get-Process');
+    const result = processCommand(state, 'Get-Process', 'windows');
     expect(result.lines.some((l) => l.text.includes('ProcessName') || l.text.includes('pwsh'))).toBe(true);
   });
 
@@ -609,13 +609,13 @@ describe('PowerShell aliases — processes & search', () => {
 
   it('Select-String searches in files', () => {
     const state = createInitialState();
-    const result = processCommand(state, 'Select-String "notes" Documents/notes.txt');
+    const result = processCommand(state, 'Select-String "notes" Documents/notes.txt', 'windows');
     expect(result.lines.length).toBeGreaterThan(0);
   });
 
   it('cls clears the terminal', () => {
     const state = createInitialState();
-    const result = processCommand(state, 'cls');
+    const result = processCommand(state, 'cls', 'windows');
     expect(result.clear).toBe(true);
   });
 });
@@ -641,17 +641,32 @@ describe('macOS-specific commands', () => {
   });
 });
 
+describe('PowerShell names in bash and zsh', () => {
+  it.each(['Get-ChildItem', 'Set-Location Documents', 'Get-Process', 'gci', 'sls a b', 'winget list', 'cls', 'ls | Where-Object { $_ }'])('%s is not found', (line) => {
+    for (const env of ['linux', 'macos'] as const) {
+      const result = processCommand(createInitialState(env), line, env);
+      expect(result.lines.map((l) => l.text).join('\n'), env).toContain('commande introuvable');
+    }
+  });
+
+  it('keeps apt-get, dir and ssh-keygen, which Unix knows', () => {
+    for (const line of ['apt-get update', 'dir', 'ssh-keygen -t ed25519']) {
+      expect(processCommand(createInitialState(), line, 'linux').lines.map((l) => l.text).join('\n')).not.toContain('commande introuvable');
+    }
+  });
+});
+
 describe('Windows package manager', () => {
   it('winget install simulates package install', () => {
     const state = createInitialState();
-    const result = processCommand(state, 'winget install git');
+    const result = processCommand(state, 'winget install git', 'windows');
     expect(result.lines.some((l) => l.text.toLowerCase().includes('git'))).toBe(true);
     expect(result.lines[result.lines.length - 1].type).toBe('success');
   });
 
   it('winget list shows installed packages', () => {
     const state = createInitialState();
-    const result = processCommand(state, 'winget list');
+    const result = processCommand(state, 'winget list', 'windows');
     expect(result.lines.some((l) => l.text.includes('Git'))).toBe(true);
   });
 });
@@ -3603,8 +3618,8 @@ describe('reference replay gaps — engine matches the real shells', () => {
     expect(r.lines.map((l) => l.text)).toEqual([
       'Generating public/private ed25519 key pair.',
       'Documents already exists.',
-      'Overwrite (y/n)? y',
-      'Saving key "Documents" failed: Is a directory',
+      // Run in one go, Enter answers: nothing is overwritten (keygenDialog asks on screen).
+      'Overwrite (y/n)? ',
     ]);
     expect(r.status).toBe(1);
     expect(text(processCommand(r.newState, 'ls Documents'))).toContain('notes.txt');
@@ -3699,7 +3714,10 @@ describe('reference replay gaps — engine matches the real shells', () => {
   });
 
   it('Set-Content writes a script that .\\script.ps1 then runs', () => {
-    const r = run(['Set-Content bonjour.ps1 \'Write-Output "Bonjour"\'', '.\\bonjour.ps1'], 'windows');
+    // A new PC refuses scripts until the learner allows their own.
+    const refused = run(['Set-Content bonjour.ps1 \'Write-Output "Bonjour"\'', '.\\bonjour.ps1'], 'windows');
+    expect(text(refused)).toContain('cannot be loaded because running scripts is disabled on this system');
+    const r = run(['Set-ExecutionPolicy -Scope CurrentUser RemoteSigned', 'Set-Content bonjour.ps1 \'Write-Output "Bonjour"\'', '.\\bonjour.ps1'], 'windows');
     expect(text(r)).toBe('Bonjour');
     expect(text(run(['Set-Content bonjour.ps1 \'Write-Output "Bonjour"\'', 'Get-Content bonjour.ps1'], 'windows'))).toBe('Write-Output "Bonjour"');
   });

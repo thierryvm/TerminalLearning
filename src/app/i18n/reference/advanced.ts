@@ -57,7 +57,8 @@ export const variables: CategoryEn = {
         'Runs the script in the current folder. The ./ is required: for safety, the shell does not look for commands in the current folder.',
         'Runs the script with bash, even without the execute permission.',
         'Creates a small PowerShell script: Windows scripts end with .ps1.',
-        'Runs the script. If Windows refuses, allow your scripts once and for all: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned.',
+        'A new PC refuses scripts. This command allows yours, once and for all.',
+        'Runs the script.',
       ],
     },
     crontab: {

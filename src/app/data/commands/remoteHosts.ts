@@ -1,6 +1,7 @@
 import type { OutputLine, TerminalState } from './types';
 import { activityOf } from './activity';
 import { cleanName } from './dns';
+import { publicAddress } from './publicNames';
 import { fingerprintLine, hostKey } from './sshKeygen';
 import type { TextToolResult } from './textTools';
 
@@ -19,7 +20,7 @@ function keyOf(state: TerminalState, typed: string): string | undefined {
   const { hosts, dns } = activityOf(state);
   const known = hosts && (Object.prototype.hasOwnProperty.call(hosts, host) ? hosts[host] : Object.values(hosts).find((h) => h.address === host));
   if (known) return hostKey(known.key);
-  return hosts || dns ? undefined : hostKey(host);
+  return hosts || dns || publicAddress(host, state.hostname) === undefined ? undefined : hostKey(host);
 }
 
 export function runSshKeyscan(state: TerminalState, args: string[]): TextToolResult {
