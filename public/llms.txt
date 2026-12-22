@@ -9,7 +9,7 @@ Terminal Learning is a beginner-friendly educational web app built with React an
 - **Author**: Thierry Vanmeeteren (Belgium)
 - **Language**: French (the original) and English — every page has an English twin under `/en` (https://terminallearning.dev/en, lessons at `/en/app/learn/<module>/<lesson>`, command reference at `/en/app/reference`); commands are universal Linux/macOS/Windows
 - **License**: Open source (MIT)
-- **Stack**: Vite 6, React 18, TypeScript strict, Tailwind CSS v4, Supabase, Vercel
+- **Stack**: Vite 8, React 19, TypeScript strict, Tailwind CSS v4, Supabase, Vercel
 
 ## Curriculum (14 modules, 101 lessons)
 
@@ -129,7 +129,7 @@ Environment variables, `$PATH`, `.env`, shell config, bash scripts, `cron`
 - https://terminallearning.dev/app/learn/ia-dev/ia-dev-workflow
 
 ### Module 12 — Sécurité offensive
-Attack to defend better, on simulated machines only: the legal frame and the method of a penetration test (written permission, scope, test log), reconnaissance (`id`, `/etc/passwd`, `/etc/os-release`, `whoami`, `Get-Process`), and the hunt for forgotten secrets (`find -name "*.bak"`, `grep -ri`, `Select-String`), each finding followed by its fix
+Attack to defend better, on simulated machines only: the legal frame and the method of a penetration test (written permission, scope, test log), reconnaissance (`id`, `/etc/passwd`, `/etc/os-release`, `whoami`, `Get-Process`), the hunt for forgotten secrets (`find -name "*.bak"`, `grep -ri`, `Select-String`), encoding, hashing and encryption (`base64`, `sha256sum`), privilege escalation, the web on the command line (`curl -I`), hardening and the final report, each finding followed by its fix
 - https://terminallearning.dev/app/learn/securite-offensive/methode-pentest
 - https://terminallearning.dev/app/learn/securite-offensive/reconnaissance
 - https://terminallearning.dev/app/learn/securite-offensive/chasse-aux-secrets
@@ -166,10 +166,10 @@ Every lesson covers **Linux**, **macOS**, and **Windows** (PowerShell) with envi
 - Progressive curriculum designed for absolute beginners
 - Multi-OS support: Linux, macOS, Windows (PowerShell)
 - No account required to start — progress saved in localStorage
-- Optional cloud sync via GitHub or Google OAuth (Supabase Auth)
+- Optional cloud sync with a free account: email, GitHub or Google (Supabase Auth)
 - Multi-role classroom (RBAC): students, teachers (class management + invitation codes), institution administrators, super admin — Row Level Security enforced at the database layer
-- Optional AI tutor (BYOK — Bring Your Own Key): contextual help on the current lesson via OpenRouter, Anthropic or Google Gemini (OpenAI models through OpenRouter: OpenAI's API refuses direct browser calls). Keys are stored client-side only (encrypted IndexedDB or session-scoped localStorage), never relayed through any Terminal Learning server
-- GDPR/RGPD compliant, hosted on Vercel (EU region)
+- Optional AI tutor (BYOK — Bring Your Own Key): contextual help on the current lesson via OpenRouter, Anthropic or Google Gemini (OpenAI models through OpenRouter: OpenAI's API refuses direct browser calls). Keys are stored client-side only (localStorage by default, or encrypted in IndexedDB with a passphrase), never relayed through any Terminal Learning server
+- GDPR/RGPD: accounts and progress stored in the EU (Supabase, Ireland), site hosted on Vercel, no advertising cookie
 - Fully open source — contributions welcome
 
 ## Who is this for?
@@ -181,7 +181,7 @@ Beginners who want to learn the terminal for the first time: developers switchin
 - [Extended LLM context](https://terminallearning.dev/llms-full.txt): full curriculum reference with lesson-by-lesson commands, multi-role classroom details, AI tutor architecture, FAQ
 - [Full README](https://github.com/thierryvm/TerminalLearning/blob/main/README.md): complete project documentation, setup instructions, contributing guide
 - [Command reference](https://terminallearning.dev/app/reference): all commands covered, with syntax and examples per environment
-- [Career paths](https://terminallearning.dev/parcours): which modules to follow, in order, for each job (developer, sysadmin and DevOps, data, defensive cybersecurity, IT support, creatives, teachers), with direct links to the key lessons and free external resources
+- [Career paths](https://terminallearning.dev/parcours): which modules to follow, in order, for each job (developer, sysadmin and DevOps, data, defensive cybersecurity, ethical hacking, IT support, creatives, teachers), with direct links to the key lessons and free external resources
 - [What next?](https://terminallearning.dev/et-apres): leaving the simulator for the real terminal of your own computer (opening it on Windows, macOS and Linux, a safe first session, what changes for real, free resources to carry on)
 - [Changelog](https://terminallearning.dev/changelog): public release notes and metrics — what shipped and when
 - [Story](https://terminallearning.dev/story): narrative timeline of the project's decisions, debates, and human↔AI collaboration milestones

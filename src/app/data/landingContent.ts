@@ -22,8 +22,8 @@ export const ACTIVE_ENVIRONMENTS_COUNT = 3;
 export const FEATURES = [
   {
     icon: Terminal,
-    title: 'Émulateur terminal réel',
-    description: 'Pratique les commandes dans un vrai terminal interactif — pas de la théorie, de la pratique.',
+    title: 'Un terminal pour pratiquer',
+    description: 'Tape de vraies commandes dans un terminal simulé, qui répond comme celui de ton système. Rien ne risque de casser.',
   },
   {
     icon: BookOpen,
@@ -67,6 +67,7 @@ export const ROADMAP_AVAILABLE: readonly RoadmapGroup[] = [
       '14 modules progressifs, de la navigation à la cybersécurité',
       'Un terminal où pratiquer : pipes, redirections, scripts, Git',
       'Trier, compter, découper et comparer du texte, avec de vraies questions',
+      'La sécurité des deux côtés : attaquer, détecter, protéger un réseau',
       `Une référence de ${TOTAL_COMMANDS}+ commandes, chaque exemple essayable`,
       'Linux, macOS et Windows : chaque leçon s\'adapte à ton système',
     ],
@@ -78,6 +79,7 @@ export const ROADMAP_AVAILABLE: readonly RoadmapGroup[] = [
       'Tout le site et l\'application en français et en anglais',
       'Un espace enseignant sur demande : classes, code d\'invitation, devoirs',
       'Des leçons réussies vérifiées par le serveur, visibles par l\'enseignant',
+      'Des évaluations de l\'enseignant et une attestation à partager',
     ],
   },
   {
@@ -95,24 +97,14 @@ export const ROADMAP_IN_PROGRESS: readonly RoadmapGroup[] = [
   {
     group: 'Hacking éthique : attaquer pour mieux défendre',
     items: [
-      'Module Sécurité offensive complet : 8 leçons, du mandat au rapport',
-      'Module Journaux et détection : 5 leçons, dont une enquête complète',
-      'Module Sécurité réseau : 6 leçons, dont un audit complet',
       'Des épreuves sans indice, puis un certificat',
     ],
   },
   {
     group: 'Des parcours métier qui valident',
     items: [
-      'Des épreuves sans indice sur trois niveaux, en commençant par Développeur·se',
-      'Un certificat PDF quand un niveau est réussi',
-    ],
-  },
-  {
-    group: 'L\'espace enseignant, la suite',
-    items: [
-      'Des notes et des appréciations de l\'enseignant',
-      'Une attestation PDF de ce que l\'élève a réussi',
+      'L\'épreuve du niveau 1 est en ligne ; les niveaux 2 et 3 arrivent',
+      'Un certificat quand un niveau est réussi',
     ],
   },
   {

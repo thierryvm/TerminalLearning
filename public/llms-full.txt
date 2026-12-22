@@ -15,7 +15,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 - **Author**: Thierry Vanmeeteren (Belgium)
 - **UI language**: French (the original) and English — every page has an English twin under `/en` (https://terminallearning.dev/en, lessons at `/en/app/learn/<module>/<lesson>`, command reference at `/en/app/reference`, changelog at `/en/changelog`); commands are universal (Linux/macOS/Windows)
 - **License**: MIT
-- **Stack**: Vite 6, React 18, TypeScript strict, Tailwind CSS v4, Supabase (Auth + DB), Vercel
+- **Stack**: Vite 8, React 19, TypeScript strict, Tailwind CSS v4, Supabase (Auth + DB), Vercel
 
 ## Curriculum Structure
 
@@ -282,23 +282,23 @@ All role-based queries are enforced by **Supabase Row Level Security (RLS)** pol
 An optional, opt-in conversational tutor available on lesson pages, the dashboard, and the command reference. Designed to help when the learner is stuck without giving away the answer.
 
 - **BYOK only**: users supply their own API key for one of the supported providers — **OpenRouter**, **Anthropic** or **Google Gemini**. OpenAI models are reached through OpenRouter, because OpenAI's API refuses direct browser calls (CORS). No key is ever stored or proxied through any Terminal Learning server. There is no shared backend cost and no rate-limiting beyond what the upstream provider applies to the user's key.
-- **Client-side storage**: keys are stored in **encrypted IndexedDB** (AES-GCM via the Web Crypto API, PBKDF2 key derivation) or, if the user prefers ephemerality, in session-scoped localStorage. The user can revoke and forget the key at any moment from the tutor settings page.
+- **Client-side storage**: keys are stored in the browser's localStorage by default or, if the user sets a passphrase, in **encrypted IndexedDB** (AES-GCM via the Web Crypto API, PBKDF2 key derivation). The user can revoke and forget the key at any moment from the tutor settings page.
 - **Lesson-grounded context**: the model is told which lesson the learner is on, what command(s) the lesson covers, and what target environment (Linux/macOS/Windows) is active.
-- **Defense in depth against prompt injection**: input sanitizer (heuristic + length cap), system prompt v1.1.0 with XML-delimited untrusted blocks, post-filter on model output, audited by a dedicated `prompt-guardrail-auditor` agent before every release.
+- **Defense in depth against prompt injection**: input sanitizer (heuristic + length cap), system prompt v1.2.0 with XML-delimited untrusted blocks, post-filter on model output, audited by a dedicated `prompt-guardrail-auditor` agent before every release.
 - **Transparency**: the active model identifier is visible in the tutor header for every user role. This is a deliberate product decision aligned with EU AI Act, RGPD, and CNIL Education guidance — learners and institutions have a right to know which model is processing their prompts. The guardrail is the system prompt + sanitizer + post-filter stack, not the secrecy of the model name.
 
 ---
 
 ## Technical Architecture
 
-- **Frontend**: Vite 6 + React 18 + React Router v7 + TypeScript strict
+- **Frontend**: Vite 8 + React 19 + React Router v8 + TypeScript strict
 - **Styling**: Tailwind CSS v4 + shadcn/ui (Radix UI primitives)
 - **Terminal emulator**: custom browser-based engine (`terminalEngine.ts`) — validates real command syntax per OS
 - **Progress tracking**: localStorage (no account) + Supabase PostgreSQL (optional cloud sync)
 - **Auth**: Supabase Auth — GitHub OAuth + Google OAuth + email/password
 - **Access control**: Role-Based Access Control (RBAC) with 5 roles — student, teacher, pending_teacher, institution_admin, super_admin — enforced by Supabase Row Level Security (RLS) policies
-- **AI tutor (optional)**: BYOK (Bring Your Own Key) — client-side only, supports OpenRouter / Anthropic / Google Gemini (OpenAI models via OpenRouter). Keys are encrypted in IndexedDB (AES-GCM via WebCrypto) or stored session-scoped in localStorage. Streaming via Server-Sent Events. Input/output sanitizers + post-filter for prompt injection defense
-- **Hosting**: Vercel (EU region, GDPR compliant) — HSTS preload, Content Security Policy, automatic DDoS mitigation
+- **AI tutor (optional)**: BYOK (Bring Your Own Key) — client-side only, supports OpenRouter / Anthropic / Google Gemini (OpenAI models via OpenRouter). Keys are stored in localStorage, or encrypted in IndexedDB (AES-GCM via WebCrypto) when the user sets a passphrase. Streaming via Server-Sent Events. Input/output sanitizers + post-filter for prompt injection defense
+- **Hosting**: Vercel (accounts and progress stored in the EU by Supabase, Ireland) — HSTS preload, Content Security Policy, automatic DDoS mitigation
 - **Tests**: Vitest unit + integration tests + Playwright E2E suites (accessibility, mobile, SEO)
 
 ---
@@ -318,10 +318,10 @@ Absolute beginners. No prior terminal experience required. The curriculum starts
 Yes. The app is fully responsive and works on phones and tablets.
 
 **Is cloud sync available?**
-Yes, optionally. Sign in with GitHub or Google to sync progress across devices. Fully GDPR compliant.
+Yes, optionally. Sign in with email, GitHub or Google to sync progress across devices. Fully GDPR compliant.
 
 **Is there an AI tutor?**
-Yes, optional and BYOK (Bring Your Own Key). Bring your own OpenRouter, Anthropic or Google Gemini API key (OpenAI models are available through OpenRouter) — it stays on your device (encrypted IndexedDB or session-scoped localStorage) and never transits any Terminal Learning server. The tutor is grounded in the current lesson context and refuses requests that try to bypass that scope.
+Yes, optional and BYOK (Bring Your Own Key). Bring your own OpenRouter, Anthropic or Google Gemini API key (OpenAI models are available through OpenRouter) — it stays on your device (localStorage, or encrypted IndexedDB with a passphrase) and never transits any Terminal Learning server. The tutor is grounded in the current lesson context and refuses requests that try to bypass that scope.
 
 **Can teachers create classrooms?**
 Yes. Approved teachers can create classes, share an invitation code, list enrolled students, and monitor per-student progress. Institutions can group multiple teachers and classes under an institution administrator. Cross-institution data is blocked at the database layer (Row Level Security).

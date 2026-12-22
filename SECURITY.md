@@ -28,7 +28,7 @@ You will receive an acknowledgement within 72 hours.
 - **Cross-Origin-Resource-Policy: same-origin** — prevents other origins from embedding our assets
 - **No raw HTML injection** anywhere in the codebase (React safe rendering only)
 - **No secrets client-side** — Supabase anon key only (safe by design + RLS)
-- **Input validation** — Zod on all user inputs (auth forms + terminal)
+- **Input validation** — Zod on the account forms; terminal input never leaves the simulator, except when the server replays an exercise in an isolated worker
 - **X-Frame-Options: DENY**, **X-Content-Type-Options: nosniff**, **HSTS** (2-year max-age, includeSubDomains, preload)
 
 ### Terminal Engine
@@ -52,13 +52,13 @@ You will receive an acknowledgement within 72 hours.
 
 ### Database (Supabase)
 
-- **RLS enabled** on all tables — users can only read/write their own rows
+- **RLS enabled** on all tables — users read and write their own rows; a teacher reads the progress of their own classes only
 - **No service_role key** client-side — anon key + RLS is the access boundary
 - **No PII beyond email** — username optional, progress data non-sensitive
 
 ### Dependencies
 
-- `npm audit` on every CI run
+- `npm audit` every week (`security-sentinel.yml`)
 - Dependabot alerts enabled on the repository
 - Proactive CVE patching — critical vulnerabilities in build tooling are patched as soon as a fix is available
 
@@ -85,11 +85,11 @@ Automated security audit tool running on two levels:
 Automated security auditing specifically for LLM-based AI Tutor V1:
 
 - **Prompt-guardrail-auditor agent** — OWASP LLM Top 10 testing (15+ jailbreak patterns)
-- **Key manager V1** (`src/lib/ai/keyManager.ts`) — OpenRouter key stored locally (AES-GCM + PBKDF2 210k iterations)
+- **Key manager V1** (`src/lib/ai/keyManager.ts`) — the learner's key stays in the browser: localStorage by default, or encrypted in IndexedDB with a passphrase (AES-GCM + PBKDF2 210k iterations)
 - **Sentry scrubber** (THI-120) — API keys, tokens, PII purged from error payloads before logging
 - **Context grounding** — LLM receives curriculum pages only, never full terminal history
 - **Markdown sanitizer** — LLM responses validated against injection patterns (no HTML/JS)
-- **RGPD consent modal** — explicit user approval before data sent to OpenRouter
+- **RGPD consent modal** — explicit user approval before data is sent to the chosen provider
 - **Immutable prompt system** — guardrails cannot be overridden via prompt injection
 
 **Threat Model**:
@@ -102,11 +102,11 @@ Automated security auditing specifically for LLM-based AI Tutor V1:
 
 **Mitigations**:
 
-- Key never sent to LLM (tunnel via Sentry API only)
-- No history context (stateless per-request)
+- Key sent only to the provider the learner chose, straight from the browser, never to our servers
+- Short context: only the latest messages of the conversation, never the full terminal history
 - Prompt tested vs. 15+ attack patterns
 - Sanitizer whitelist-based (no HTML/JS allowed)
-- Rate limiting on AI endpoint (30 req/min per IP, via `x-vercel-forwarded-for`)
+- No AI endpoint on our side: requests go from the browser to the provider, whose own limits apply
 
 ## Planned Security Enhancements
 
