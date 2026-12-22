@@ -113,6 +113,20 @@ describe('AiKeySetup — plain mode (default)', () => {
     expect(await kmGetKey('openrouter')).toBe(FAKE_OPENROUTER);
   });
 
+  it('explains in plain words that the browser refuses to store the key', async () => {
+    const user = userEvent.setup();
+    const setItem = vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
+      throw new DOMException('Access is denied for this document.', 'SecurityError');
+    });
+    const { onSaved } = renderSetup('openrouter');
+    await user.type(document.querySelector('input[type="password"]')!, FAKE_OPENROUTER);
+    await user.keyboard('{Enter}');
+    expect(await screen.findByText(/le stockage du site est bloqué/)).toBeInTheDocument();
+    expect(screen.queryByText(/Access is denied|Browser storage/)).toBeNull();
+    expect(onSaved).not.toHaveBeenCalled();
+    setItem.mockRestore();
+  });
+
   it('also handles a Gemini AIza-prefixed key in plain mode', async () => {
     const user = userEvent.setup();
     const { container, onSaved } = renderSetup('gemini');

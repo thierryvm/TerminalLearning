@@ -5,6 +5,18 @@
 
 ---
 
+## 🧭 22 December 2026 — The very first lesson no longer whispers the answer
+
+*Exercises · Navigation*
+
+**The challenge:** one exception had survived the rewriting of the exercises. The first lesson still said "Type `help`". The automatic test let it through on purpose, and a screenshot was the reminder.
+
+**The decision:** no more exceptions. Students display the list of commands, find the one that creates a folder in it, then open its help page. The test is stricter: an instruction can no longer name the program to type, and a hint can no longer start with it.
+
+**The impact:** from the first minute, students learn to search. Three hints that said too much were rewritten, on the three systems and in both languages.
+
+---
+
 ## 🔍 22 December 2026 — What is written must be true
 
 *README · home page · FAQ · share image*

@@ -1,5 +1,5 @@
 module_id,module_title,lesson_id,lesson_title,lesson_description,has_exercise,test_type
-navigation,Navigation,orientation,Comment demander de l'aide,Apprenez à vous repérer dans n'importe quel terminal inconnu,yes,custom
+navigation,Navigation,orientation,Comment demander de l'aide,Apprenez à vous repérer dans n'importe quel terminal inconnu,yes,steps
 navigation,Navigation,pwd,pwd — Où suis-je ?,Affichez votre position exacte dans le système de fichiers,yes,custom
 navigation,Navigation,ls,ls — Lister les fichiers,Affichez le contenu d'un répertoire,yes,custom
 navigation,Navigation,ls-la,ls -la — Détails et fichiers cachés,"Affichez tous les détails d'un répertoire, y compris les fichiers cachés",yes,custom

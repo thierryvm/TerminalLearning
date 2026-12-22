@@ -57,11 +57,17 @@ export function isStaleChunkError(err: unknown): boolean {
  */
 export function reloadOnceForStaleChunk(): boolean {
   if (reloadPending) return true;
-  const last = Number(sessionStorage.getItem(STALE_CHUNK_RELOAD_KEY));
-  if (Number.isFinite(last) && last > 0 && Date.now() - last < STALE_CHUNK_RELOAD_COOLDOWN_MS) {
+  try {
+    const last = Number(sessionStorage.getItem(STALE_CHUNK_RELOAD_KEY));
+    if (Number.isFinite(last) && last > 0 && Date.now() - last < STALE_CHUNK_RELOAD_COOLDOWN_MS) {
+      return false;
+    }
+    sessionStorage.setItem(STALE_CHUNK_RELOAD_KEY, String(Date.now()));
+  } catch {
+    // Storage blocked: nothing would remember the reload, so it could loop
+    // forever. Let the caller show its error, with its own reload button.
     return false;
   }
-  sessionStorage.setItem(STALE_CHUNK_RELOAD_KEY, String(Date.now()));
   reloadPending = true;
   window.location.reload();
   return true;
