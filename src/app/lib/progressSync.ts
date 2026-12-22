@@ -18,19 +18,24 @@ export interface ProgressState {
   archivedLessons?: LessonFlags;
   /** Done here, not yet confirmed by the account: wins over a restart made elsewhere. */
   pendingLessons?: LessonFlags;
-  /**
-   * Restarts the account does not have yet, in order: module ids, or
-   * `EVERY_MODULE`. Clicked twice, listed twice: each request settles its own.
-   */
-  restartPending?: string[];
+  /** Restarts the account does not have yet. */
+  restartPending?: Restart[];
+}
+
+/** One click on a restart button. */
+export interface Restart {
+  /** A module id, or `EVERY_MODULE`. */
+  scope: string;
+  /** Time of the click, unique and growing: a later restart is never taken for this one. */
+  id: number;
 }
 
 /** The scope of « Recommencer à zéro », next to module ids. */
 export const EVERY_MODULE = '*';
 
 /** Does one of these restarts put `key` (`<module-id>/<lesson-id>`) back to do? */
-export function isRestarted(scopes: string[] | undefined, key: string): boolean {
-  return !!scopes?.some((scope) => scope === EVERY_MODULE || key.startsWith(`${scope}/`));
+export function isRestarted(restarts: Restart[] | undefined, key: string): boolean {
+  return !!restarts?.some(({ scope }) => scope === EVERY_MODULE || key.startsWith(`${scope}/`));
 }
 
 /** Everything done at least once: the current run and what a restart archived. */
@@ -39,9 +44,9 @@ export function earnedLessons(state: ProgressState): LessonFlags {
 }
 
 /** The state after a restart: its lessons are to do again, nothing locks again. */
-export function restartState(state: ProgressState, signedIn: boolean, scope = EVERY_MODULE): ProgressState {
+export function restartState(state: ProgressState, signedIn: boolean, restart: Restart): ProgressState {
   const keep = (flags: LessonFlags = {}) =>
-    Object.fromEntries(Object.entries(flags).filter(([key]) => !isRestarted([scope], key)));
+    Object.fromEntries(Object.entries(flags).filter(([key]) => !isRestarted([restart], key)));
   const completedLessons = keep(state.completedLessons);
   const pendingLessons = keep(state.pendingLessons);
   const archivedLessons = earnedLessons(state);
@@ -51,17 +56,18 @@ export function restartState(state: ProgressState, signedIn: boolean, scope = EV
     completedLessons,
     archivedLessons,
     pendingLessons: Object.keys(pendingLessons).length > 0 ? pendingLessons : undefined,
-    ...(signedIn && { restartPending: [...(state.restartPending ?? []), scope] }),
+    ...(signedIn && { restartPending: [...(state.restartPending ?? []), restart] }),
   };
 }
 
-/** The account now has these restarts. One clicked since stays pending. */
-export function settleRestarts(state: ProgressState, scopes: string[]): ProgressState {
-  const left = [...(state.restartPending ?? [])];
-  for (const scope of scopes) {
-    const at = left.indexOf(scope);
-    if (at >= 0) left.splice(at, 1);
-  }
+/**
+ * The account now has these restarts, and with them the earlier ones they
+ * cover: sent again later, those would undo lessons done since.
+ */
+export function settleRestarts(state: ProgressState, sent: Restart[]): ProgressState {
+  const left = (state.restartPending ?? []).filter(
+    (r) => !sent.some((s) => r.id <= s.id && (s.scope === EVERY_MODULE || s.scope === r.scope)),
+  );
   return { ...state, restartPending: left.length > 0 ? left : undefined };
 }
 

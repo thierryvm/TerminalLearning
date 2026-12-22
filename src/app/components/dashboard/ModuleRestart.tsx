@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { RotateCcw } from 'lucide-react';
 import { Button } from '../ui/button';
 import { APP_COPY } from '../../i18n/app';
@@ -14,6 +15,7 @@ interface ModuleRestartProps {
 /** « Recommencer ce module », at the bottom of its card: its lessons to do again, nothing locked again. */
 export function ModuleRestart({ title, completed, onRestart }: ModuleRestartProps) {
   const t = APP_COPY[useLocale()].dashboard.restartModule;
+  const question = useId();
   const { step, go, start, cancel, message } = useRestartSteps();
 
   if (completed === 0 && step !== 'done') return null;
@@ -26,9 +28,11 @@ export function ModuleRestart({ title, completed, onRestart }: ModuleRestartProp
           {t.done}
         </p>
       ) : step === 'confirm' ? (
-        <div role="group" aria-label={t.aria(title)} className="rounded-lg border border-amber-500/40 bg-black/20 p-3">
-          <p className="text-sm text-[var(--github-text-primary)]">{t.confirmTitle(completed)}</p>
-          <p className="text-xs text-[var(--github-text-secondary)] mt-0.5 mb-3">{t.confirmDetail}</p>
+        <div role="group" aria-label={t.aria(title)} aria-describedby={question} className="rounded-lg border border-amber-500/40 bg-black/20 p-3">
+          <div id={question} className="mb-3">
+            <p className="text-sm text-[var(--github-text-primary)]">{t.confirmTitle(completed)}</p>
+            <p className="text-xs text-[var(--github-text-secondary)] mt-0.5">{t.confirmDetail}</p>
+          </div>
           <div className="flex flex-wrap gap-2">
             <Button ref={cancel} type="button" variant="ghost-gh-neutral" size="tl-nav-cta" onClick={() => go('idle')}>
               {t.cancel}

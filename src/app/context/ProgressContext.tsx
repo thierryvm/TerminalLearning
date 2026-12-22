@@ -4,7 +4,7 @@ import type { Database } from '../types/database';
 import type { Module } from '../data/curriculum';
 import {
   completeState, earnedLessons, EVERY_MODULE, getDelta, isRestarted, mergeProgress, restartState, settleLessons, settleRestarts,
-  type ProgressState,
+  type ProgressState, type Restart,
 } from '../lib/progressSync';
 
 // Dynamic import — same chunk deferral as AuthContext. Supabase SDK (194 kB)
@@ -162,12 +162,18 @@ export function toProgressState(value: unknown): ProgressState {
   if (stored.archivedLessons) state.archivedLessons = toLessonFlags(stored.archivedLessons);
   if (stored.pendingLessons) state.pendingLessons = toLessonFlags(stored.pendingLessons);
   // `true` before the restart by module (22/12/2026): everything.
-  if (stored.restartPending === true) state.restartPending = [EVERY_MODULE];
+  if (stored.restartPending === true) state.restartPending = [{ scope: EVERY_MODULE, id: 0 }];
   if (Array.isArray(stored.restartPending)) {
-    const scopes = stored.restartPending.filter((s): s is string => typeof s === 'string' && RESTART_SCOPE_RX.test(s));
-    if (scopes.length > 0) state.restartPending = scopes;
+    const restarts = stored.restartPending.filter(isRestart);
+    if (restarts.length > 0) state.restartPending = restarts;
   }
   return state;
+}
+
+function isRestart(value: unknown): value is Restart {
+  if (typeof value !== 'object' || value === null) return false;
+  const { scope, id } = value as Record<keyof Restart, unknown>;
+  return typeof scope === 'string' && RESTART_SCOPE_RX.test(scope) && Number.isFinite(id);
 }
 
 function toLessonFlags(value: unknown): Record<string, boolean> {
@@ -214,14 +220,15 @@ function clearProgressLocalCache(): void {
 }
 
 /** Puts the lessons of these restarts in the account's archive (migration 049). */
-function archiveRemoteProgress(client: SupabaseClient<Database>, userId: string, scopes: string[]) {
+function archiveRemoteProgress(client: SupabaseClient<Database>, userId: string, restarts: Restart[]) {
   const request = client
     .from('progress')
     .update({ archived_at: new Date().toISOString() })
     .eq('user_id', userId)
     .is('archived_at', null);
-  if (scopes.includes(EVERY_MODULE)) return request;
-  return request.or([...new Set(scopes)].map((id) => `lesson_id.like.${id}/*`).join(','));
+  const scopes = new Set(restarts.map((r) => r.scope));
+  if (scopes.has(EVERY_MODULE)) return request;
+  return request.or([...scopes].map((id) => `lesson_id.like.${id}/*`).join(','));
 }
 
 /** Keeps `request` in `inFlight` until it settles. */
@@ -269,7 +276,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   // so the account never archives a lesson of the new run.
   const restartJob = useRef<Promise<void>>(Promise.resolve());
   // Restarts since mount, in order: a sync that started before one knows its rows are out of date.
-  const restarts = useRef<string[]>([]);
+  const restarts = useRef<Restart[]>([]);
   // Lessons done since mount, in order: a sync that started before one read its row too early.
   const completions = useRef<string[]>([]);
   // Lesson writes on their way: a restart waits for them, or a late one would undo it.
@@ -643,16 +650,17 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     [progress]
   );
 
-  const restart = useCallback((scope: string) => {
+  const startOver = useCallback((scope: string) => {
     // The owner marker stays: without it the next load would take the archive
     // for a legacy cache and drop it (applyLegacyOwnerMigrationIfNeeded), and
     // every module would lock again.
     const owner = getStoredOwner();
     if (!owner) setStoredOwner(GUEST_OWNER);
     const signedIn = !!owner && owner !== GUEST_OWNER;
-    restarts.current.push(scope);
-    saveProgress(restartState(loadProgress(), signedIn, scope));
-    setProgress((prev) => restartState(prev, signedIn, scope));
+    const restart: Restart = { scope, id: Math.max(Date.now(), (restarts.current[restarts.current.length - 1]?.id ?? 0) + 1) };
+    restarts.current.push(restart);
+    saveProgress(restartState(loadProgress(), signedIn, restart));
+    setProgress((prev) => restartState(prev, signedIn, restart));
     if (!signedIn) return;
 
     const earlierWrites = [...writes.current];
@@ -670,12 +678,12 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
         // Bounded: the lessons done after the restart wait for this request.
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 5_000);
-        const { error } = await archiveRemoteProgress(supabase, owner, [scope])
+        const { error } = await archiveRemoteProgress(supabase, owner, [restart])
           .abortSignal(controller.signal);
         clearTimeout(timer);
         if (error) throw error;
         setProgress((latest) => {
-          const settled = settleRestarts(latest, [scope]);
+          const settled = settleRestarts(latest, [restart]);
           saveProgress(settled);
           return settled;
         });
@@ -684,7 +692,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       // Kept as `restartPending`: the next sync sends it again.
       .catch(() => setSyncStatus('error'));
   }, []);
-  const resetProgress = useCallback(() => restart(EVERY_MODULE), [restart]);
+  const resetProgress = useCallback(() => startOver(EVERY_MODULE), [startOver]);
 
   const totalCompleted = Object.values(progress.completedLessons).filter(Boolean).length;
   const totalLessons = currBundle?.getTotalLessons() ?? 0;
@@ -749,7 +757,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
         totalLessons,
         overallProgress,
         resetProgress,
-        resetModule: restart,
+        resetModule: startOver,
       }}
     >
       {children}

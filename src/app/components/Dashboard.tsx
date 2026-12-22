@@ -226,6 +226,7 @@ export function Dashboard() {
                       <Button
                         type="button"
                         variant="tl-card-title"
+                        data-card-title
                         size="card-title"
                         onClick={(e) => {
                           e.stopPropagation();

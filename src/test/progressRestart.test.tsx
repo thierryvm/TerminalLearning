@@ -356,6 +356,19 @@ describe('restart of one module', () => {
     expect(stored().restartPending).toBeUndefined();
   });
 
+  it('a full restart that succeeds settles the module restart that had failed before', async () => {
+    signIn();
+    const view = await mount();
+    await synced(view);
+    account.refuseRestart = true;
+    act(() => view.result.current.resetModule('navigation'));
+    await waitFor(() => expect(view.result.current.syncStatus).toBe('error'));
+    account.refuseRestart = false;
+    act(() => view.result.current.resetProgress());
+    await waitFor(() => expect(archived()).toBe(rows().length));
+    await waitFor(() => expect(stored().restartPending).toBeUndefined());
+  });
+
   it('reads a full restart left pending by the previous version', async () => {
     signIn();
     const done = Object.fromEntries(rows().map((r) => [r.lesson_id, true]));
