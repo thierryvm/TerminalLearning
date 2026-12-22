@@ -27,6 +27,7 @@ import {
   colleagueErased, hasColleagueCommit, inTeamRepo, madeElsewhere, originIsProject, pageCommitted, pageStaged, pageWritten, showsColleagueCommit, versionOf,
 } from './gitChecks';
 import { processRunning } from './commands/processes';
+import { journaux } from './modules/journaux';
 import { missionLecture } from './modules/missionLecture';
 import { securiteOffensive } from './modules/securiteOffensive';
 import { comparer, decouper } from './modules/texteDecouper';
@@ -4715,6 +4716,7 @@ export const curriculum: Module[] = [
     ],
   },
   securiteOffensive,
+  journaux,
 ];
 
 export function getModuleById(id: string): Module | undefined {

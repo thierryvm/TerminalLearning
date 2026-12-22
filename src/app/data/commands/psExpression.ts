@@ -17,7 +17,7 @@ type Access = (value: Value | string[]) => Value | string[];
 
 const QUOTED = String.raw`(?:'([^']*)'|"([^"$\`]*)")`;
 const SPLIT = new RegExp(String.raw`^\.Split\(\s*${QUOTED}\s*\)`, 'i');
-const SPLIT_OPERATOR = new RegExp(String.raw`^\(\s*\$_\s+-split\s+${QUOTED}\s*\)`, 'i');
+const SPLIT_OPERATOR = new RegExp(String.raw`^\(\s*\$_(?:\.Line)?\s+-split\s+${QUOTED}\s*\)`, 'i');
 const METHODS: Record<string, (s: string) => string> = {
   trim: (s) => s.trim(),
   toupper: (s) => s.toUpperCase(),
@@ -58,7 +58,7 @@ function parseExpression(source: string): Evaluate | null {
     if (!/^[\s,;:=#/_-]$/.test(separator)) return null;
     add(splitOn(separator), false);
     rest = rest.slice(operator[0].length);
-  } else if (/^\$_(?!\w)/.test(rest)) rest = rest.slice(2);
+  } else if (/^\$_(?!\w)/.test(rest)) rest = rest.replace(/^\$_(?:\.Line(?!\w))?/i, ''); // .Line: the text of a Select-String match
   else return null;
 
   let isList = Boolean(operator);

@@ -22,7 +22,7 @@ import type { OptionSpec, ReadText } from './commands/textTools';
 import { runSshd } from './commands/sshd';
 import { runLsof, runSs } from './commands/sockets';
 import { runLast, runWho } from './commands/logins';
-import { runJournalctl } from './commands/journal';
+import { listEvents, runJournalctl } from './commands/journal';
 import { runFormatHex, runStrings, runXxd } from './commands/hexdump';
 import { runBase64, runSha256sum, runShasum } from './commands/encoding';
 import { expandAliases, runAlias } from './commands/aliases';
@@ -2329,7 +2329,7 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
     case 'sls':
     case 'findstr': {
       // Select-String ignores case by default; findstr only with /I.
-      const pattern = psParam(args, '-pattern') ?? args.find((a) => !a.startsWith('-') && !a.startsWith('/')) ?? '';
+      const pattern = psParam(args, '-pattern') ?? args.find((a) => !a.startsWith('-') && !(cmd === 'findstr' && a.startsWith('/'))) ?? '';
       const ignoreCase = cmd !== 'findstr' || args.some((a) => a.toLowerCase() === '/i');
       const compiled = grepPattern([pattern], { dialect: 'js', ignoreCase });
       if (!compiled.ok) return same([{ text: `${cmd === 'findstr' ? 'findstr' : 'Select-String'}: ${compiled.error}`, type: 'error' }]);
@@ -2526,10 +2526,16 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
       if (env === 'windows') return runSimple(state, text, env);
       return runDiffTool(state, args, stdin, env);
 
+    case 'format-list':
+    case 'fl': {
+      const events = env === 'windows' && stdinIsObjects ? groupedRows(input) : null;
+      const names = (psParam(args, '-property') ?? args.filter((a) => !a.startsWith('-')).join(',')).split(',').map((n) => n.trim()).filter(Boolean);
+      const list = events && listEvents(state, events.map((r) => r.row), names);
+      return same(outLines(list?.length ? list : input));
+    }
+
     case 'less':
     case 'more':
-    case 'format-list':
-    case 'fl':
     case 'format-table':
     case 'ft':
     case 'out-host':

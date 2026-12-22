@@ -79,11 +79,10 @@ export const ADMIN_SYSTEME: CareerReferential = {
     {
       id: 'lire-les-journaux-du-serveur',
       level: 'operationnel',
-      statement: 'Retrouver dans les journaux d’un serveur l’heure et la cause d’une panne.',
-      lessons: [],
-      commands: ['grep', 'head_tail'],
+      statement: 'Retrouver dans les journaux d’un serveur l’heure et la cause d’une panne, puis les connexions inhabituelles.',
+      lessons: ['journaux/lire-un-journal', 'journaux/connexions', 'journaux/force-brute'],
+      commands: ['journalctl', 'grep', 'head_tail', 'who', 'last'],
       objectives: [{ framework: 'lpi-102', id: '108.2' }],
-      availableWhen: 'le module sur les journaux',
     },
     {
       id: 'liberer-un-disque-plein',
@@ -120,7 +119,7 @@ export const ADMIN_SYSTEME: CareerReferential = {
       commands: [],
       objectives: [],
       practice: 'C’est l’astreinte type d’un administrateur : diagnostiquer, réparer, laisser une trace.',
-      availableWhen: 'les leçons sur le disque, les journaux et le système Linux',
+      availableWhen: 'les leçons sur le disque et le système Linux',
     },
   ],
   beyond: [

@@ -353,7 +353,7 @@ export const LANDING_CONTENT_EN = {
     {
       group: 'Learn',
       items: [
-        '12 progressive modules, from navigation to offensive security',
+        '13 progressive modules, from navigation to cybersecurity',
         'A terminal to practise in: pipes, redirections, scripts, Git',
         'Sort, count, cut and compare text, with real questions',
         (commands: number) => `A reference of ${commands}+ commands, every example ready to try`,
@@ -384,7 +384,8 @@ export const LANDING_CONTENT_EN = {
       group: 'Ethical hacking: attack to defend better',
       items: [
         'Offensive security module complete: 8 lessons, from mandate to report',
-        'Next: reading the logs of a server and understanding the network, in attack and in defence',
+        'Logs and detection module: 5 lessons, including a complete investigation',
+        'Next: understanding the network, in attack and in defence',
         'Hint-free tests, then a certificate',
       ],
     },
@@ -406,7 +407,7 @@ export const LANDING_CONTENT_EN = {
       group: 'From the basics to intermediate',
       items: [
         'Archives, disk, sed, awk, and the nano and vim editors',
-        'Investigate logs, write your first scripts',
+        'Write your first scripts',
         'A mission with no hints at the end of each module (Files and Reading are live)',
       ],
     },
@@ -448,6 +449,7 @@ export const LANDING_CONTENT_EN = {
     git: { title: 'Git Fundamentals', description: "Master version control with Git — every professional developer's essential tool" },
     'github-collaboration': { title: 'GitHub & Collaboration', description: 'Sync with remote repositories, open pull requests and collaborate like a team at work' },
     'securite-offensive': { title: 'Offensive security', description: 'Attack to defend better: search, prove, fix, harden, write the report, on made-up machines' },
+    journaux: { title: 'Logs and detection', description: 'The defender\'s side: read a log, spot an intrusion, follow the attacker and lead the investigation, on made-up machines' },
     'ia-dev': { title: 'AI as a dev tool', description: 'Use AI to amplify your skills — from prompt to deployment' },
   } as Record<string, Text>,
   envLevels: {
@@ -484,6 +486,7 @@ export const LANDING_CONTENT_EN = {
         'Read back what commands left behind, passwords included.',
         'Understand connections and SSH keys.',
         'See a machine through the eyes of an attacker, then close what they would have found.',
+        'The heart of the job: read the logs, spot the intrusion, piece the facts together and seal the evidence.',
       ],
       mission: 'Who logged in last night?',
     },
