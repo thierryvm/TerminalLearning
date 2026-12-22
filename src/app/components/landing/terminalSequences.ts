@@ -33,8 +33,7 @@ const LS_PROJECT = names({ text: 'README.md' }, program('script.sh'), dir('site'
  * fresh start: `src/test/terminalSequences.test.ts` replays each session in the engine and
  * fails on any difference. The commands were also run in GNU bash and PowerShell 7.4.
  * Only commands where the engine and the real shell agree belong here: on Windows the
- * folder is read in the prompt, because the engine prints Get-Location without its table;
- * on macOS `pwd` is left out, because the engine still answers `/home/user`.
+ * folder is read in the prompt, because the engine prints Get-Location without its table.
  */
 export const SEQUENCES: Record<SelectedEnvironment, Step[]> = {
   linux: [
@@ -45,6 +44,7 @@ export const SEQUENCES: Record<SelectedEnvironment, Step[]> = {
     { command: 'ls', output: [LS_PROJECT] },
   ],
   macos: [
+    { command: 'pwd', output: [{ text: '/Users/user' }] },
     { command: 'ls', output: [LS_HOME] },
     { command: 'cd projets', output: [], into: 'projets' },
     { command: 'mkdir site', output: [] },
@@ -64,7 +64,7 @@ export const SEQUENCES: Record<SelectedEnvironment, Step[]> = {
 /** Scene 1 of the showreel: the same question asked to each system. */
 export const SYSTEM_DEMOS: Record<SelectedEnvironment, Step> = {
   linux: SEQUENCES.linux[1],
-  macos: SEQUENCES.macos[0],
+  macos: SEQUENCES.macos[1],
   windows: SEQUENCES.windows[0],
 };
 
