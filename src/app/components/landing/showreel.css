@@ -46,14 +46,16 @@
 
 @keyframes sr-type {
   from { width: 0; }
+  to   { width: calc(var(--n) * 1ch); }
 }
+/* Fill « backwards » only: held at its end, the last step could be lost to
+   rounding and leave the command one letter short (« l » for « ls »). */
 .sr-type {
   display: inline-block;
   overflow: hidden;
   white-space: nowrap;
   vertical-align: bottom;
-  width: calc(var(--n) * 1ch);
-  animation: sr-type calc(var(--n) * 55ms) steps(var(--n), end) both;
+  animation: sr-type calc(var(--n) * 55ms) steps(var(--n), end) backwards;
   animation-delay: var(--d, 0ms);
 }
 
@@ -135,6 +137,25 @@
 .sr-dot { animation: sr-dots 0.9s ease-in-out infinite; }
 .sr-dot:nth-child(2) { animation-delay: 0.15s; }
 .sr-dot:nth-child(3) { animation-delay: 0.3s; }
+
+/* ── A counter that counts up (Chrome, Edge, Safari 16.4+, Firefox 128+) ─── */
+/* Elsewhere the number simply shows its final value.                        */
+
+@property --sr-count {
+  syntax: '<integer>';
+  inherits: false;
+  initial-value: 0;
+}
+@keyframes sr-count {
+  from { --sr-count: 0; }
+}
+.sr-counter {
+  --sr-count: var(--to);
+  counter-reset: sr var(--sr-count);
+  animation: sr-count 2.2s cubic-bezier(0.2, 0.6, 0.2, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+.sr-counter::after { content: counter(sr); }
 
 /* ── Ambient light behind the stage ──────────────────────────────────────── */
 

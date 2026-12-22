@@ -137,14 +137,14 @@ describe('Showreel — content stays true', () => {
     expect(text).toContain('Get-ChildItem -Name');
   });
 
-  it.each(['fr', 'en'] as const)('uses the words of the exercise panel and of the class card (%s)', (locale) => {
+  it.each(['fr', 'en'] as const)('uses the words of the exercise panel and of the class page (%s)', (locale) => {
     const { exercise, classroom } = LANDING_COPY[locale].reel;
     expect(exercise.title).toBe(APP_COPY[locale].lesson.exercise);
     expect(exercise.done).toBe(APP_COPY[locale].lesson.exerciseDone);
     const card = TEACHER_GUIDE_COPY[locale];
     const plain = (s: string) => s.replace(/’/g, "'");
-    expect([classroom.open, classroom.code, classroom.copy, classroom.copied]).toEqual(
-      [card.cardStatusOpen, card.cardCode, card.cardCopy, card.cardCopied].map(plain),
+    expect([classroom.code, classroom.copied]).toEqual(
+      [card.cardCode, card.cardCopied].map(plain),
     );
     expect(card.cardStudents(24)).toBe(`24 ${classroom.enrolled}`);
   });

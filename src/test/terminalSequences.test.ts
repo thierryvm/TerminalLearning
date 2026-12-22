@@ -61,7 +61,6 @@ describe('home page showreel — replayed in the practice terminal', () => {
       const exercise = localizeLesson(EXERCISE_LESSON.moduleId, lessons[0], locale).exercise!;
       const shown = LANDING_COPY[locale].reel.exercise;
       exerciseSteps(exercise).forEach((step, i) => expect(step.instruction.replace(/`/g, '')).toContain(shown.steps[i]));
-      expect(exercise.successMessage).toContain(shown.success);
     }
   });
 

@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import {
   Monitor, ListChecks, Route, Bot, Users, Pause, Play, Check, CheckCircle2,
-  Copy, ShieldCheck, Sparkles, KeyRound, BookOpen, Briefcase, Flag,
+  Copy, ShieldCheck, KeyRound, BookOpen, Briefcase, Flag,
 } from 'lucide-react';
 import { useInView } from '../../hooks/useInView';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
@@ -24,9 +24,9 @@ import './showreel.css';
  *
  * Every terminal line below is what the practice terminal answers: the commands
  * live in terminalSequences.ts and are replayed in the engine by
- * src/test/terminalSequences.test.ts. The exercise is a real lesson, and the
- * tutor and class scenes are simplified from the panels of the app (TutorHeader,
- * MessageList, ClassCard), with their words.
+ * src/test/terminalSequences.test.ts. The exercise is a real lesson; the
+ * class and tutor scenes only show shipped features (FOR_TEACHERS,
+ * ROADMAP_AVAILABLE in landingContent.ts).
  */
 
 /** How long a scene stays on screen before the tour moves on. */
@@ -169,15 +169,8 @@ function ExerciseScene() {
 
       <div className="sr-in rounded-xl border border-[var(--github-border-primary)] bg-[var(--github-border-secondary)]/90 px-3 py-2.5 sm:p-4 text-left" style={v({ d: 150 })}>
         <div className="flex items-center gap-2 text-xs font-semibold text-[var(--github-text-primary)] mb-1.5 sm:mb-2.5">
-          {/* As in a lesson, « completed » takes the place of the title. */}
-          <span className="relative inline-flex items-center gap-2">
-            <ListChecks size={14} className="text-emerald-400" aria-hidden="true" />
-            {t.exercise.title}
-            <span className="sr-in absolute inset-y-0 left-0 inline-flex items-center gap-2 min-w-full whitespace-nowrap bg-[var(--github-border-secondary)]" style={v({ d: EXERCISE_DONE + 100 })}>
-              <CheckCircle2 size={14} className="text-emerald-400" aria-hidden="true" />
-              {t.exercise.done}
-            </span>
-          </span>
+          <ListChecks size={14} className="text-emerald-400" aria-hidden="true" />
+          {t.exercise.title}
         </div>
         <ul className="space-y-1 sm:space-y-1.5 mb-2 sm:mb-3">
           {EXERCISE.map((e, i) => (
@@ -193,7 +186,8 @@ function ExerciseScene() {
         </ul>
         <div className="sr-pop relative overflow-hidden rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 sm:py-2 flex items-center gap-2" style={v({ d: EXERCISE_DONE + 100 })}>
           <span className="sr-sheen pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-emerald-300/25 to-transparent" style={v({ d: EXERCISE_DONE + 300 })} />
-          <span className="text-[11px] sm:text-xs text-emerald-300">{t.exercise.success}</span>
+          <CheckCircle2 size={15} className="text-emerald-400 shrink-0" aria-hidden="true" />
+          <span className="text-xs font-semibold text-emerald-300">{t.exercise.done}</span>
         </div>
         <div className="mt-2 sm:mt-3">
           <div className="flex justify-between text-[10px] sm:text-[11px] font-mono text-[var(--github-text-secondary)] mb-1">
@@ -351,29 +345,29 @@ function TutorScene() {
         </div>
       </Window>
 
-      <div className="sr-in rounded-xl border border-[var(--github-border-primary)] bg-[var(--github-bg)]/90 p-3" style={v({ d: askAt - 150 })}>
-        <div className="flex items-center gap-2 text-[11px] font-semibold text-[var(--github-text-primary)] mb-3">
-          <Sparkles size={14} className="text-emerald-400" aria-hidden="true" /> {t.name}
+      <div className="sr-in rounded-xl border border-violet-500/30 bg-violet-500/5 p-3" style={v({ d: askAt - 150 })}>
+        <div className="flex items-center gap-2 text-[11px] font-semibold text-violet-300 mb-2">
+          <Bot size={14} aria-hidden="true" /> {t.name}
           <span className="ml-auto inline-flex items-center gap-1 font-normal text-[10px] text-[var(--github-text-secondary)]">
             <KeyRound size={11} aria-hidden="true" /> {t.key}
           </span>
         </div>
         <div className="space-y-2">
-          <div className="sr-in ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-emerald-500/15 border border-emerald-500/25 px-2.5 py-1.5 text-[11px] sm:text-xs text-[var(--github-text-primary)]" style={v({ d: askAt })}>
+          <div className="sr-in ml-auto w-fit max-w-[85%] rounded-lg rounded-br-sm bg-[var(--github-border-secondary)] border border-[var(--github-border-primary)] px-2.5 py-1.5 text-[11px] sm:text-xs text-[var(--github-text-primary)]" style={v({ d: askAt })}>
             {t.question}
           </div>
           {/* The dots sit where the answer will appear, so nothing shifts when it does. */}
           <div className="relative">
           <div className="sr-dots-window absolute left-0 top-0" style={v({ d: dotsAt })}>
-            <span className="inline-flex gap-1 px-2.5 py-2">
-              <span className="sr-dot w-1.5 h-1.5 rounded-full bg-[var(--github-text-secondary)]" />
-              <span className="sr-dot w-1.5 h-1.5 rounded-full bg-[var(--github-text-secondary)]" />
-              <span className="sr-dot w-1.5 h-1.5 rounded-full bg-[var(--github-text-secondary)]" />
+            <span className="inline-flex gap-1 rounded-lg bg-violet-500/10 px-2.5 py-2">
+              <span className="sr-dot w-1.5 h-1.5 rounded-full bg-violet-300" />
+              <span className="sr-dot w-1.5 h-1.5 rounded-full bg-violet-300" />
+              <span className="sr-dot w-1.5 h-1.5 rounded-full bg-violet-300" />
             </span>
           </div>
-          <div className="sr-in border-l-2 border-emerald-500/45 pl-3 py-0.5 text-[11px] sm:text-xs leading-relaxed text-[var(--github-text-primary)]" style={v({ d: answerAt })}>
+          <div className="sr-in w-fit max-w-[92%] rounded-lg rounded-bl-sm bg-violet-500/10 border border-violet-500/25 px-2.5 py-1.5 text-[11px] sm:text-xs leading-relaxed text-[var(--github-text-primary)]" style={v({ d: answerAt })}>
             {t.answerStart}{' '}
-            <code className="font-mono rounded bg-[var(--github-bg-tertiary)] px-1 py-0.5">{check}</code>{t.answerEnd}
+            <code className="font-mono text-violet-300">{check}</code>{t.answerEnd}
           </div>
           </div>
         </div>
@@ -384,43 +378,59 @@ function TutorScene() {
 
 // ── Scene 6 — a class in two minutes ────────────────────────────────────────
 
+const STUDENTS = ['LM', 'AK', 'SB', 'NR', 'YT', 'EC', 'IV', 'OD'] as const;
+const STUDENT_COLORS = [
+  'bg-emerald-500/20 text-emerald-300', 'bg-blue-500/20 text-blue-300', 'bg-violet-500/20 text-violet-300',
+  'bg-amber-500/20 text-amber-300', 'bg-pink-500/20 text-pink-300', 'bg-cyan-500/20 text-cyan-300',
+  'bg-orange-500/20 text-orange-300', 'bg-teal-500/20 text-teal-300',
+] as const;
 const CLASS_SIZE = 24;
 // A code as the database makes it: 6 random bytes in hexadecimal (migration 016).
 const DEMO_CODE = '3f9a1c07be42';
 
-/** The card of a class in the teacher space (ClassCard.tsx): name, status, students, code and link button. */
 function ClassScene() {
   const t = LANDING_COPY[useLocale()].reel.classroom;
-  const copiedAt = 1500;
+  const codeAt = 700;
+  const copiedAt = typedEnd(DEMO_CODE, codeAt) + 250;
+  const joinAt = copiedAt + 400;
   return (
     <div className="h-full flex items-center justify-center px-4 md:px-10">
-      <div className="sr-in w-full max-w-lg rounded-xl border border-[var(--github-border-primary)] bg-[var(--github-bg)]/90 p-4 text-left shadow-2xl shadow-black/40">
-        <div className="flex items-center gap-2 text-[11px] text-emerald-400 font-semibold mb-3">
+      <div className="sr-in w-full max-w-lg rounded-xl border border-blue-500/25 bg-[var(--github-bg)]/90 p-4 text-left shadow-2xl shadow-black/40">
+        <div className="flex items-center gap-2 text-[11px] text-blue-300 font-semibold mb-3">
           <Users size={14} aria-hidden="true" /> {t.space}
         </div>
-        <div className="sr-in flex items-start justify-between gap-3" style={v({ d: 250 })}>
-          <span className="text-sm sm:text-base font-semibold text-[var(--github-text-primary)]">{t.name}</span>
-          <span className="shrink-0 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 text-[10px] sm:text-[11px] text-emerald-300">{t.open}</span>
-        </div>
-        <div className="sr-in mt-2 flex items-center gap-2 text-xs sm:text-sm text-[var(--github-text-primary)]" style={v({ d: 400 })}>
-          <Users size={14} className="text-emerald-400" aria-hidden="true" />
-          <span>{CLASS_SIZE} {t.enrolled}</span>
+        <div className="sr-in text-sm font-semibold text-[var(--github-text-primary)]" style={v({ d: 250 })}>{t.name}</div>
+        <div className="sr-in mt-3 flex items-center gap-2" style={v({ d: 450 })}>
+          <span className="text-[11px] text-[var(--github-text-secondary)] shrink-0">{t.code}</span>
+          <span className="relative flex-1 min-w-0 rounded-md border border-[var(--github-border-primary)] bg-[var(--github-border-secondary)] px-2 py-1 font-mono text-xs text-blue-300 tracking-wider">
+            <Typed text={DEMO_CODE} at={codeAt} />
+          </span>
+          <span className="relative shrink-0 grid place-items-center w-7 h-7 rounded-md border border-[var(--github-border-primary)] text-[var(--github-text-secondary)]">
+            <Copy size={12} aria-hidden="true" />
+            <span className="sr-toast absolute right-full mr-1.5 top-1 rounded bg-emerald-500 px-1.5 py-0.5 text-[10px] font-semibold text-[var(--github-bg)]" style={v({ d: copiedAt })}>{t.copied}</span>
+          </span>
         </div>
 
-        <div className="sr-in mt-4 flex flex-wrap items-center justify-between gap-2 rounded-md border border-dashed border-[var(--github-border-primary)] bg-[var(--github-bg)]/40 p-3" style={v({ d: 600 })}>
-          <span className="font-mono">
-            <span className="block text-[11px] text-[var(--github-text-secondary)]">{t.code}</span>
-            <span className="text-xs sm:text-sm text-[var(--github-text-primary)]">{DEMO_CODE}</span>
-          </span>
-          <span className="relative inline-flex items-center gap-2 rounded-md border border-[var(--github-border-primary)] px-3 py-2 text-[11px] sm:text-xs text-[var(--github-text-primary)]">
-            <Copy size={12} aria-hidden="true" /> {t.copy}
-            <span className="sr-toast absolute inset-0 inline-flex items-center justify-center gap-2 rounded-md bg-emerald-500 font-semibold text-[var(--github-bg)]" style={v({ d: copiedAt })}>
-              <Check size={12} strokeWidth={3} aria-hidden="true" /> {t.copied}
+        <div className="mt-4 flex items-center justify-between gap-3">
+          <div className="flex -space-x-2">
+            {STUDENTS.map((s, i) => (
+              <span key={s} className={`sr-pop grid place-items-center w-7 h-7 sm:w-8 sm:h-8 rounded-full border-2 border-[var(--github-bg)] text-[10px] font-semibold ${STUDENT_COLORS[i]}`} style={v({ d: joinAt + i * 170 })}>
+                {s}
+              </span>
+            ))}
+            <span className="sr-pop grid place-items-center w-7 h-7 sm:w-8 sm:h-8 rounded-full border-2 border-[var(--github-bg)] bg-[var(--github-border-secondary)] text-[10px] font-semibold text-[var(--github-text-secondary)]" style={v({ d: joinAt + STUDENTS.length * 170 + 100 })}>
+              +{CLASS_SIZE - STUDENTS.length}
             </span>
-          </span>
+          </div>
+          <div className="text-right">
+            <div className="text-xl sm:text-2xl font-bold font-mono text-[var(--github-text-primary)]">
+              <span className="sr-counter" style={v({ to: CLASS_SIZE, d: joinAt })} />
+            </div>
+            <div className="text-[10px] text-[var(--github-text-secondary)]">{t.enrolled}</div>
+          </div>
         </div>
 
-        <div className="sr-in mt-4 flex items-center gap-2 text-[10px] sm:text-[11px] text-[var(--github-text-secondary)]" style={v({ d: copiedAt + 900 })}>
+        <div className="sr-in mt-4 flex items-center gap-2 text-[10px] sm:text-[11px] text-[var(--github-text-secondary)]" style={v({ d: joinAt + 1900 })}>
           <ShieldCheck size={13} className="text-emerald-400 shrink-0" aria-hidden="true" />
           {t.isolation}
         </div>
