@@ -192,7 +192,8 @@ export function gitRepoWithConflict(branch: string): LessonSetup {
 }
 
 const REMOTE_URL = 'https://github.com/user/mon-projet.git';
-const COLLEAGUE_HASH = 'e5d1a8c3f7b29e04d6a3c81f5b7e2d90c4a6f13b';
+/** The commit a colleague pushed, on GitHub from the start of the exercise. */
+export const COLLEAGUE_HASH = 'e5d1a8c3f7b29e04d6a3c81f5b7e2d90c4a6f13b';
 
 /** `main` pushed with `git push -u origin main`: on GitHub, tracked, nothing new on either side. */
 export const gitRepoPushed: LessonSetup = {

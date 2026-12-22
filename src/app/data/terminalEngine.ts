@@ -3661,6 +3661,8 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
   }
 
   if (env === 'windows') {
+    // A quoted text alone is an expression: PowerShell prints it (`"Bonjour" > note.txt`).
+    if (/^(?:"[^"]*"|'[^']*')$/.test(trimmed)) return runSimple(newState, `Write-Output ${trimmed}`, env);
     // `$PROFILE` alone prints the path of the profile script, like PowerShell.
     if (/^\$profile$/i.test(trimmed)) {
       return { lines: [{ text: PS_PROFILE_DISPLAY, type: 'output' }], newState };

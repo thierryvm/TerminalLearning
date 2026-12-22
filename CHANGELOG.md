@@ -5,6 +5,18 @@
 
 ---
 
+## 🌿 22 décembre 2026 — Git et GitHub, sans la commande sous les yeux
+
+*Exercices · Git, GitHub & Collaboration · troisième lot sur quatre*
+
+**Le défi :** avec Git, une commande qui « passe » ne prouve rien. En rejouant environ 250 suites de commandes, justes et fausses, la relecture a trouvé des exercices réussis avec le mauvais résultat : un conflit résolu avec la mauvaise version, une étiquette posée sur le mauvais commit, un dépôt cloné à côté de celui de l'exercice.
+
+**La décision :** chaque étape vérifie l'état réel du dépôt : le contenu du fichier, la branche, le commit de la collègue. Quand l'élève se trompe, le terminal dit ce qui ne va pas et comment repartir, par exemple si la branche porte un autre nom. `git config` devient un exercice en trois étapes, et l'historique en version courte se demande vraiment.
+
+**L'impact :** 17 leçons de plus, en français et en anglais. Le terminal progresse aussi : `git merge` seul fusionne la branche suivie, `git config` sans `--global` refuse d'écrire hors d'un dépôt, et PowerShell affiche un texte entre guillemets. Restent l'IA et la Sécurité offensive.
+
+---
+
 ## 🧮 22 décembre 2026 — Trier, compter, découper, comparer
 
 *Module Lecture · 87 leçons · sept parcours métier*

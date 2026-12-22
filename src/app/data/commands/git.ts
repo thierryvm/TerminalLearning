@@ -2135,9 +2135,11 @@ export function handleGit(
         return fail(128, 'fatal: You have not concluded your merge (MERGE_HEAD exists).', 'Please, commit your changes before you merge.');
       }
       if (o.long.has('no-commit') || o.long.has('edit') || o.short.has('e')) return notSimulated('git merge --no-commit / --edit', newState);
-      if (!o.positional.length) return fail(128, 'fatal: No remote for the current branch.');
+      // `git merge` alone merges the branch this one tracks (merge.defaultToUpstream).
+      const tracked = g.upstream?.[g.branch];
+      if (!o.positional.length && !tracked) return fail(128, 'fatal: No remote for the current branch.');
       // `git merge -` is the branch before the last switch.
-      const names = o.positional.map((n) => (n === '-' ? '@{-1}' : n));
+      const names = (o.positional.length ? o.positional : [tracked!]).map((n) => (n === '-' ? '@{-1}' : n));
       const missing = names.find((n) => !rev(n));
       if (missing) return fail(1, `merge: ${missing} - not something we can merge`);
       if (names.length > 1) return notSimulated('La fusion de plusieurs branches à la fois', newState);
@@ -2950,6 +2952,13 @@ export function handleGit(
         'init.defaultBranch': 'main',
       };
       const words = args.slice(1).filter((a) => !['--global', '--local', '--system'].includes(a));
+      // The verbs of git 2.46: `git config list`, `git config set user.name Ada`.
+      const verb = ['list', 'get', 'set', 'unset'].includes(words[0]) ? words.shift() : undefined;
+      if (verb === 'list' || verb === 'unset') words.unshift(`--${verb}`);
+      // Without --global, a setting goes to the repository: outside one, git has nowhere to write it.
+      const writes = words[0] === '--unset' || (!words[0]?.startsWith('-') && words.length === 2);
+      if (!inRepo() && args.includes('--local')) return fail(128, 'fatal: --local can only be used inside a git repository');
+      if (!inRepo() && writes && !args.includes('--global') && !args.includes('--system')) return fail(128, 'fatal: not in a git directory');
       if (words.includes('--list') || words.includes('-l')) {
         const all = { ...defaults, ...set };
         return { lines: Object.entries(all).map(([k, v]) => ({ text: `${k}=${v}`, type: 'output' as const })), newState };

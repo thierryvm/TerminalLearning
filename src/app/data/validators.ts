@@ -344,10 +344,6 @@ export const validateSsh: ValidateFn = (cmd) => /^ssh-keygen\s+(.*\s)?-t\s+ed255
 export const validateScp: ValidateFn = (cmd) =>
     /^scp\s+(-[a-z]+\s+)*documents\/notes\.txt\s+user@serveur\.example\.com:(~\/?|\/home\/user\/?)?(notes\.txt)?$/.test(plainPaths(cmd.trim().toLowerCase()));
 
-export const validateGitConfig: ValidateFn = (cmd) => /^git\s+config\s+(--list|-l$|--global\s+user\.)/.test(cmd.trim().toLowerCase());
-
-export const validateGitStatusLog: ValidateFn = (cmd) => /^git\s+status(\s+(-\w+|--\w[\w-]*))*$/.test(cmd.trim().toLowerCase());
-
 // ── Module 11 — L'IA comme outil dev ─────────────────────────────────────────
 export const validateAiHelp: ValidateFn = (cmd) => /^ai-help(\s.*)?$/.test(cmd.trim().toLowerCase());
 export const validateAiHelpCapabilities: ValidateFn = (cmd) => /^ai-help\s+capabilities$/.test(cmd.trim().toLowerCase());

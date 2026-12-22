@@ -106,6 +106,21 @@ describe('one-command exercises: other ways of reaching the result', () => {
     ['reseau/wget', 'windows', ['curl.exe -O https://example.com/fichier.zip']],
     ['reseau/wget', 'windows', ['iwr https://example.com/fichier.zip -OutFile $HOME\\fichier.zip']],
     ['reseau/scp', 'linux', ['cd projets', 'scp ../documents/notes.txt user@serveur.example.com:/home/user/']],
+    ['git/git-config', 'linux', ['git config --global user.name "Ada"', 'git config --global user.email ada@example.com', 'git config list']],
+    ['git/git-config', 'linux', ['git config set --global user.name "Ada"', 'git config set --global user.email ada@example.com', 'git config -l']],
+    ['git/git-init', 'linux', ['git init essai', 'cd essai', 'mkdir mon-projet', 'cd ~', 'mkdir mon-projet', 'cd mon-projet', 'git init']],
+    ['git/git-status-log', 'linux', ['git status -s', 'git log --pretty=oneline']],
+    ['git/git-add-commit', 'linux', ['git status', 'git add *', 'git add .gitignore', 'git commit -m "feat: debut"']],
+    ['git/git-history', 'linux', ['git log --graph --all --oneline', 'git show b7e2d45', 'git tag -a v1.0 -m "Version 1.0"', 'git log']],
+    ['git/git-history', 'linux', ['git log --graph --all --oneline', 'git show feature/contact', 'git tag v1.0 b7e2d45', 'git tag -d v1.0', 'git tag v1.0', 'git log --oneline -1']],
+    ['github-collaboration/git-remote', 'linux', ['git remote add origin https://github.com/user/repo.git', 'git remote set-url origin https://github.com/user/mon-projet.git', 'git remote -v', 'git remote set-url origin git@github.com:user/mon-projet.git']],
+    ['github-collaboration/conflicts', 'linux', ['git merge feature/nouvelle-feature', 'cat index.html', 'git checkout --ours index.html', 'git checkout feature/nouvelle-feature -- index.html', 'git add index.html', 'git commit --no-edit']],
+    ['github-collaboration/git-fetch-clone', 'linux', ['git fetch', 'git log HEAD..origin/main', 'git merge']],
+    ['github-collaboration/git-fetch-clone', 'linux', ['git fetch', 'git diff main origin/main', 'git pull']],
+    ['github-collaboration/git-push-pull', 'windows', ['git pull', '"Horaires" > horaires.html', 'git add horaires.html', 'git commit -m "feat: horaires"', 'git push']],
+    ['github-collaboration/git-push-pull', 'linux', ['git pull', 'touch horaires.html', 'echo "<h1>Horaires</h1>" > horaires.html', 'git add horaires.html', 'git commit -m "feat: horaires"', 'git push']],
+    ['github-collaboration/pull-requests', 'linux', ['git switch -c feature/contact', 'git switch -c feature/tarifs', 'echo Tarifs > tarifs.html', 'git add tarifs.html', 'git commit -m "feat: tarifs"', 'git push -u origin feature/tarifs']],
+    ['github-collaboration/github-actions', 'linux', ['mkdir -p .github/workflows', 'cp ci.yml .github/workflows/', 'rm ci.yml', 'git add .github', 'git commit -m "ci: ajoute le workflow"', 'git push']],
   ])('%s [%s] %j passes', (key, env, commands) => {
     expect(passes(key, env, commands)).toBe(true);
   });
@@ -173,6 +188,19 @@ describe('one-command exercises: other ways of reaching the result', () => {
     ['variables/env-vars', 'windows', ['$env:GREETING = "hello"']],
     ['variables/path-variable', 'linux', ['echo $path']],
     ['variables/path-variable', 'linux', ['echo PATH']],
+    ['git/git-config', 'linux', ['git config user.name Ada', 'git config --global user.email ada@example.com', 'git config --list']],
+    ['git/git-history', 'linux', ['git log --graph --all --oneline', 'git show b7e2d45', 'git tag v1.0 b7e2d45', 'git log --oneline --all']],
+    ['git/git-history', 'linux', ['git log --graph --all --oneline', 'git show b7e2d45', 'git tag v1.0', 'echo v1.0']],
+    ['git/git-history', 'linux', ['git log --graph --all --oneline', 'git show b7e2d45', 'git tag v1.0', 'git tag -d v1.0']],
+    ['github-collaboration/git-remote', 'linux', ['git remote add origin blabla', 'git remote -v']],
+    ['github-collaboration/conflicts', 'linux', ['git merge feature/nouvelle-feature', 'cat index.html', 'git checkout --ours index.html', 'git add index.html', 'git commit --no-edit']],
+    ['github-collaboration/conflicts', 'linux', ['git merge feature/nouvelle-feature', 'cat index.html', 'echo coucou > index.html', 'git add index.html', 'git commit --no-edit']],
+    ['github-collaboration/git-fetch-clone', 'linux', ['cd ~', 'git clone https://github.com/org/projet.git']],
+    ['github-collaboration/git-fetch-clone', 'linux', ['git fetch', 'git log origin/main..HEAD --oneline']],
+    ['github-collaboration/git-push-pull', 'linux', ['git pull', 'touch horaires.html', 'git add horaires.html', 'git commit -m "feat: horaires"', 'git push']],
+    ['github-collaboration/git-push-pull', 'linux', ['git push --force', 'echo Horaires > horaires.html', 'git add horaires.html', 'git commit -m "feat: horaires"', 'git push']],
+    ['github-collaboration/pull-requests', 'linux', ['git switch -c nimporte', 'echo Tarifs > tarifs.html', 'git add tarifs.html', 'git commit -m "feat: tarifs"', 'git push -u origin nimporte']],
+    ['github-collaboration/github-actions', 'linux', ['mkdir -p .github/workflows', 'cp ci.yml .github/workflows/', 'git add .github', 'git commit -m "ci: ajoute le workflow"', 'git push']],
   ])('%s [%s] %j does not', (key, env, commands) => {
     expect(passes(key, env, commands)).toBe(false);
   });
@@ -185,5 +213,15 @@ describe('Get-Content reads a list of files', () => {
     const both = [...run('Get-Content documents\\notes.txt'), ...run('Get-Content projets\\README.md')];
     expect(run('Get-Content documents\\notes.txt, projets\\README.md')).toEqual(both);
     expect(run('Get-Content documents\\notes.txt,projets\\README.md')).toEqual(both);
+  });
+});
+
+describe('A quoted text alone in PowerShell', () => {
+  it('is printed, and can be redirected to a file', async () => {
+    const { createInitialState, processCommand } = await import('../app/data/terminalEngine');
+    const written = processCommand(createInitialState(), '"Bonjour" > note.txt', 'windows');
+    expect(written.lines).toEqual([]);
+    expect(processCommand(written.newState, 'Get-Content note.txt', 'windows').lines.map((l) => l.text)).toEqual(['Bonjour']);
+    expect(processCommand(createInitialState(), '"Bonjour"', 'linux').status).toBe(127);
   });
 });
