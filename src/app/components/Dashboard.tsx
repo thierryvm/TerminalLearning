@@ -13,6 +13,7 @@ import { Progress } from './ui/progress';
 import { AiTutorPanel } from './ai/AiTutorPanel';
 import { StaffQuickActions } from './dashboard/StaffQuickActions';
 import { ResumeCard } from './dashboard/ResumeCard';
+import { ModuleRestart } from './dashboard/ModuleRestart';
 import { RestartCard } from './dashboard/RestartCard';
 import { CareerPathDashboardCard } from './paths/CareerPathDashboardCard';
 import { useUserRole } from '@/lib/hooks/useUserRole';
@@ -66,7 +67,7 @@ export function Dashboard() {
   // The modules under the name the reader sees: a locked module lists them.
   const named = curriculum.map((m) => ({ id: m.id, prerequisites: m.prerequisites, title: moduleTitle(m, locale) }));
   const nextSteps = NEXT_STEPS_COPY[locale].dashboardLink;
-  const { totalCompleted, getModuleProgress, isLessonCompleted, isModuleUnlocked, unlockTree, resetProgress } = useProgress();
+  const { totalCompleted, getModuleProgress, isLessonCompleted, isModuleUnlocked, unlockTree, resetProgress, resetModule } = useProgress();
   const isModuleEarned = (id: string) => unlockTree.find((u) => u.moduleId === id)?.earned ?? false;
   // THI-275 Stage B2 — forward the authenticated user's RBAC role so the
   // AI tutor picks the right per-role system prompt. `null` for anonymous
@@ -283,6 +284,8 @@ export function Dashboard() {
                         />
                       ))}
                     </div>
+
+                    <ModuleRestart title={title} completed={completed} onRestart={() => resetModule(mod.id)} />
                   </>
                 )}
               </Card>

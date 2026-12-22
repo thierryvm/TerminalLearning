@@ -83,9 +83,9 @@
 
 **Le défi :** refaire le cours depuis le début était impossible. Le bouton « Réinitialiser » d'une leçon rendait un terminal neuf, mais affichait toujours « Exercice déjà réussi ». Et tout remettre à zéro aurait refermé les modules déjà gagnés.
 
-**La décision :** « Réinitialiser » montre maintenant l'exercice comme au premier jour. Le tableau de bord gagne « Recommencer à zéro », avec une confirmation : les leçons redeviennent à faire, et sont archivées au lieu d'être effacées. Ce qui a été réussi une fois garde donc ses modules ouverts, sur tous les appareils du compte.
+**La décision :** « Réinitialiser » montre maintenant l'exercice comme au premier jour. Le tableau de bord gagne « Recommencer à zéro », avec une confirmation : les leçons redeviennent à faire, et sont archivées au lieu d'être effacées. Ce qui a été réussi une fois garde donc ses modules ouverts, sur tous les appareils du compte. Chaque module entamé a aussi son bouton « Recommencer ce module », qui laisse les autres comme ils sont.
 
-**L'impact :** la progression affichée repart de 0, rien ne se referme. Les devoirs, les épreuves de parcours et les attestations ne bougent pas. 19 nouveaux tests, dont une remise à zéro faite hors ligne et une autre lancée en pleine synchronisation.
+**L'impact :** la progression affichée repart de 0, rien ne se referme. Les devoirs, les épreuves de parcours et les attestations ne bougent pas. 27 nouveaux tests, dont une remise à zéro faite hors ligne et une autre lancée en pleine synchronisation.
 
 ---
 
