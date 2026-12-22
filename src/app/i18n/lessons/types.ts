@@ -29,6 +29,7 @@ export interface ExerciseText {
   hint: string;
   hintByEnv?: ByEnv;
   successMessage: string;
+  successMessageByEnv?: Partial<Record<EnvId, string>>;
   steps?: StepText[];
 }
 

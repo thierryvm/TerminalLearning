@@ -5,6 +5,18 @@
 
 ---
 
+## 🧪 22 December 2026 — A “well done” has to be earned
+
+*Exercises · terminal · three systems*
+
+**The challenge:** a full pass over the application, with a beginner's reflexes, showed praise given by mistake: `chmod -R 777 .`, `chown -R` on the whole system, a `Test` folder instead of `test` on Linux, a script that prints the word “date” instead of the date, or a `git stash drop` that destroys the work. It also found names such as `constructor` that crashed the page.
+
+**The decision:** these answers no longer pass, and the terminal explains why. `ping -c` asks for its number, and `$env:PRENOM = Alice` without quotes fails as it does in PowerShell. Special names are treated as ordinary names.
+
+**The impact:** right answers pass as before, and bad habits are no longer rewarded.
+
+---
+
 ## 🎨 22 December 2026 — A terminal you like
 
 *Variables & Scripts · 2 lessons · 103 lessons in all*

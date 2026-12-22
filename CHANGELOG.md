@@ -5,6 +5,18 @@
 
 ---
 
+## 🧪 22 décembre 2026 — Un « bravo » doit se mériter
+
+*Exercices · terminal · trois systèmes*
+
+**Le défi :** un passage complet de l'application, avec les réflexes d'un débutant, a montré des « bravo » donnés à tort : `chmod -R 777 .`, `chown -R` sur tout le système, un dossier `Test` au lieu de `test` sous Linux, un script qui affiche le mot « date » au lieu de la date, ou un `git stash drop` qui détruit le travail. Il a aussi trouvé des noms comme `constructor` qui faisaient planter la page.
+
+**La décision :** ces réponses ne passent plus, et le terminal explique pourquoi. `ping -c` réclame son nombre, et `$env:PRENOM = Alice` sans guillemets échoue comme dans PowerShell. Les noms spéciaux sont traités comme des noms ordinaires.
+
+**L'impact :** les bonnes réponses passent comme avant, et les mauvaises habitudes ne sont plus récompensées.
+
+---
+
 ## 🎨 22 décembre 2026 — Un terminal à votre goût
 
 *Variables & Scripts · 2 leçons · 103 leçons en tout*

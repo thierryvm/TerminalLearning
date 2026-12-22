@@ -719,7 +719,7 @@ function cmdLs(state: TerminalState, args: string[]): OutputLine[] {
     if (paths[0] === '') return [{ text: "ls: cannot access '': No such file or directory", type: 'error' }];
     const targetPath = paths[0] ? resolvePath(state, paths[0]) : state.cwd;
     const node = getNode(state.root, targetPath);
-    if (!node) return [{ text: `ls: cannot access '${paths[0]}': No such file or directory`, type: 'error' }];
+    if (!node) return [{ text: `ls: cannot access '${paths[0] ?? '.'}': No such file or directory`, type: 'error' }];
     if (node.type === 'file') return listFiles([[paths[0] || '', node]], opts);
     return listDirectory(node, targetPath, opts);
   }
@@ -3959,7 +3959,7 @@ function unixAssignment(state: TerminalState, line: string, env: TerminalEnv): C
     // The value is one word: neither split nor matched against files.
     const vars = { ...expansionVars(s, env), glob: undefined };
     const value = parseArgs(m[3], { ...vars, vars: vars.vars, env }).join(' ');
-    s = withVariable(withSubstituted(s), m[1], (m[2] ? vars.vars[m[1]] ?? '' : '') + value);
+    s = withVariable(withSubstituted(s), m[1], (m[2] ? own(vars.vars, m[1]) ?? '' : '') + value);
   }
   if (count === words.length) return { lines: [], newState: samePrompt(s, words, env), status: substitutions.status ?? 0 };
   // `X=5 echo $X` prints the X from before: the words are expanded first.
@@ -4013,6 +4013,17 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
   const psEnvSet = trimmed.match(/^\$env:([A-Za-z_][A-Za-z0-9_]*)\s*(\+?=)\s*(.*)$/);
   if (psEnvSet) {
     const [, varName, operator, rawValue] = psEnvSet;
+    // A bare word is a command to PowerShell, not a text: `$env:X = Hello` fails.
+    if (/^[A-Za-z_]\w*$/.test(rawValue) && !/^(whoami|hostname|pwd|date|ls|dir|gl)$/i.test(rawValue)) {
+      return {
+        lines: [
+          { text: `${rawValue}: The term '${rawValue}' is not recognized as a name of a cmdlet, function, script file, or executable program.`, type: 'error' },
+          { text: `Un texte s'écrit entre guillemets : $env:${varName} = "${rawValue}"`, type: 'info' },
+        ],
+        newState,
+        status: 1,
+      };
+    }
     // Double quotes expand `$env:X` (`"$env:PATH;C:\outils"`); single quotes keep it literal.
     const shown = varsForEnv(newState.envVars, env);
     const unquoted = rawValue.replace(/^["']|["']$/g, '');
@@ -4034,7 +4045,7 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
   if (psEnvGet) {
     const [, varName] = psEnvGet;
     const shown = varsForEnv(newState.envVars, env);
-    const value = shown[envKey(shown, varName)];
+    const value = own(shown, envKey(shown, varName));
     return {
       lines: value !== undefined
         ? [{ text: value, type: 'output' }]

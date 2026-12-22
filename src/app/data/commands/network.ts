@@ -116,6 +116,16 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
   const save = io?.save;
   switch (cmd) {
     case 'ping': {
+      // The count option takes a number: `ping -c example.com` must not swallow the host.
+      const countFlag = env === 'windows' ? '-n' : '-c';
+      const at = args.indexOf(countFlag);
+      if (at >= 0 && !/^[1-9]\d*$/.test(args[at + 1] ?? '')) {
+        const given = args[at + 1];
+        const text = env === 'windows' ? `Bad value for option ${countFlag}, valid range is from 1 to 4294967295.`
+          : given === undefined ? `ping: option requires an argument -- 'c'`
+            : env === 'macos' ? `ping: invalid count of packets to transmit: \`${given}'` : `ping: invalid argument: '${given}'`;
+        return { lines: [{ text, type: 'error' }], newState, status: env === 'windows' ? 1 : env === 'macos' ? 64 : given === undefined ? 2 : 1 };
+      }
       const host = args.find((a) => !a.startsWith('-') && isNaN(Number(a))) ?? '';
       if (!host) return { lines: [{ text: 'Usage: ping <hostname>', type: 'error' }], newState };
       const ip = addressOf(newState, host);

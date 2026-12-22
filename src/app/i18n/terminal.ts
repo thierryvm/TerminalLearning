@@ -2315,6 +2315,38 @@ const STEP_FEEDBACK: Entry[] = [
     'Avec `sudo`, vous lisez tout : un attaquant n\'a pas ce droit. Relancez la commande sans `sudo`.',
     'With `sudo`, you can read everything: an attacker does not have that right. Run the command again without `sudo`.',
   ],
+  [
+    'Sous Linux, les majuscules comptent : `{0}` et `{1}` sont deux noms différents, et c\'est `{2}` qui est demandé.',
+    'On Linux, capital letters matter: `{0}` and `{1}` are two different names, and `{2}` is the one asked for.',
+  ],
+  [
+    'Tous les comptes de la machine peuvent maintenant modifier `script.sh` : c\'est ce que la leçon déconseille. Gardez le droit d\'exécution, mais retirez aux autres le droit d\'écriture.',
+    'Every account on the machine can now modify `script.sh`: that is what the lesson warns against. Keep the execute right, but take the write right away from others.',
+  ],
+  [
+    'Tout le système appartient maintenant à votre compte : sur une vraie machine, `sudo` et `ssh` cesseraient de fonctionner. Cliquez sur « Réinitialiser », puis ne visez que le fichier demandé.',
+    'The whole system now belongs to your account: on a real machine, `sudo` and `ssh` would stop working. Click "Reset", then target only the file asked for.',
+  ],
+  [
+    'Le fichier doit rester lisible et modifiable par alice, et par elle seule : le mode attendu est `-rw-------`.',
+    'The file must stay readable and writable by alice, and by her alone: the expected mode is `-rw-------`.',
+  ],
+  [
+    '`mon-script.ps1` existe, mais aucune de ses lignes ne demande la date : un texte affiché n\'est pas une date. La ligne doit lancer `Get-Date`.',
+    '`mon-script.ps1` exists, but none of its lines asks for the date: a printed text is not a date. The line must run `Get-Date`.',
+  ],
+  [
+    '`mon-script.sh` existe, mais aucune de ses lignes ne lance `date` : avec `echo` devant, le script affiche le mot, pas la date.',
+    '`mon-script.sh` exists, but none of its lines runs `date`: with `echo` in front, the script prints the word, not the date.',
+  ],
+  [
+    'Le dossier `~/.ssh` a perdu le droit d\'entrer (`x`) : `ssh` ne peut plus atteindre vos clés. Un dossier privé se règle en `700`.',
+    'The `~/.ssh` folder has lost the right to be entered (`x`): `ssh` can no longer reach your keys. A private folder is set to `700`.',
+  ],
+  [
+    'Un texte s\'écrit entre guillemets : $env:{0} = "{1}"',
+    'A text goes between quotes: $env:{0} = "{1}"',
+  ],
   ['Pour cet audit, lancez la recherche sur tout `/usr` : `find /usr -perm -4000`.', 'For this audit, run the search on the whole of `/usr`: `find /usr -perm -4000`.'],
   [
     '`/usr/local/bin/sauvegarde` appartient maintenant à `{0}` : rendez-le à root avec `sudo chown root /usr/local/bin/sauvegarde`. La correction attendue ne touche que son bit SUID.',

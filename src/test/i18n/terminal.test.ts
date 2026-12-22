@@ -137,7 +137,7 @@ const ENGINE_FILES = [
 /** The fields of a lesson that hold its text: translated in i18n/lessons/, not here. */
 const LESSON_TEXT = new Set([
   'title', 'description', 'content', 'contentByEnv', 'label', 'labelByEnv',
-  'instruction', 'instructionByEnv', 'hint', 'hintByEnv', 'successMessage',
+  'instruction', 'instructionByEnv', 'hint', 'hintByEnv', 'successMessage', 'successMessageByEnv',
   'id', 'prerequisites', 'unlocks', 'iconName', 'color',
 ]);
 
