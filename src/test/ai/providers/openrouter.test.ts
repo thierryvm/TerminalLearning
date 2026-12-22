@@ -8,6 +8,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { chat, OPENROUTER_DEFAULT_MODEL, OPENROUTER_URL } from '@/lib/ai/providers/openrouter';
+import { getModelChoices } from '@/lib/ai/providers/modelChoices';
 import { ChatError } from '@/lib/ai/providers/types';
 
 const FAKE_KEY = 'sk-or-v1-FAKE_TEST_KEY_DO_NOT_USE_0123';
@@ -132,17 +133,23 @@ describe('chat — request shape', () => {
     ]);
   });
 
-  it('gives the Claude 5.5 models (they may think first) a 4096 ceiling and caps every other model at 1024', async () => {
+  it('gives every offered Claude model low effort and a 4096 ceiling, and caps any other model at 1024', async () => {
     const send = async (model: string) => {
       fetchSpy.mockResolvedValue(makeStreamResponse(['data: [DONE]\n\n']));
       await collect(await chat({ apiKey: FAKE_KEY, model, systemPrompt: 'S', messages: [] }));
       const init = fetchSpy.mock.calls.at(-1)![1] as RequestInit;
-      return JSON.parse(init.body as string) as { max_tokens?: number };
+      return JSON.parse(init.body as string) as { max_tokens?: number; reasoning?: unknown };
     };
 
-    expect((await send('anthropic/claude-opus-5.5')).max_tokens).toBe(4096);
-    expect((await send(OPENROUTER_DEFAULT_MODEL)).max_tokens).toBe(4096);
-    expect((await send('some/other-model')).max_tokens).toBe(1024);
+    expect(OPENROUTER_DEFAULT_MODEL).toBe('anthropic/claude-sonnet-5.6');
+    for (const { id } of getModelChoices('openrouter')) {
+      const body = await send(id);
+      expect(body.max_tokens, id).toBe(4096);
+      expect(body.reasoning, id).toEqual({ effort: 'low', exclude: true });
+    }
+    const other = await send('some/other-model');
+    expect(other.max_tokens).toBe(1024);
+    expect(other).not.toHaveProperty('reasoning');
   });
 
   it('never leaks the API key into the request URL or body', async () => {

@@ -115,7 +115,8 @@ describe('AI settings: every text has its English', () => {
       auditPairs(Object.entries(MODEL_HINTS_EN).map(([fr, en]) => ({ key: fr, fr, en }))),
     ).toEqual([]);
     // « tarif doublé » and « plusieurs fois plus cher » keep their meaning.
-    expect(MODEL_HINTS_EN[MODEL_CHOICES.anthropic![1].hint]).toContain('double the rate');
+    expect(MODEL_HINTS_EN[MODEL_CHOICES.anthropic![1].hint]).toContain('about 20 times cheaper');
+    expect(MODEL_HINTS_EN[MODEL_CHOICES.anthropic![2].hint]).toContain('double the rate');
     expect(MODEL_HINTS_EN[MODEL_CHOICES.gemini![1].hint]).toContain('several times more expensive');
   });
 

@@ -210,12 +210,12 @@ describe('AiSettings — accessibility landmarks', () => {
 // Post-fix: both surfaces resolve the same model via `resolveModel()`.
 describe('AiSettings — Settings/Drawer model consistency (regression)', () => {
   it('checks the env override when it is one of the offered models (not the hardcoded fallback)', async () => {
-    vi.stubEnv('VITE_AI_TUTOR_OPENROUTER_MODEL', 'anthropic/claude-opus-5.5');
+    vi.stubEnv('VITE_AI_TUTOR_OPENROUTER_MODEL', 'anthropic/claude-opus-5.6');
     try {
       renderSettings();
       const group = await screen.findByRole('group', { name: /Modèle utilisé avec OpenRouter/ });
-      expect(within(group).getByRole('radio', { name: /Claude Opus 5\.5/ })).toBeChecked();
-      expect(within(group).getByRole('radio', { name: /Claude Sonnet 5\.5/ })).not.toBeChecked();
+      expect(within(group).getByRole('radio', { name: /Claude Opus 5\.6/ })).toBeChecked();
+      expect(within(group).getByRole('radio', { name: /Claude Sonnet 5\.6/ })).not.toBeChecked();
     } finally {
       vi.unstubAllEnvs();
     }
@@ -235,7 +235,7 @@ describe('AiSettings — Settings/Drawer model consistency (regression)', () => 
   it('falls back to the hardcoded default when no env override is set', async () => {
     renderSettings();
     const group = await screen.findByRole('group', { name: /Modèle utilisé avec OpenRouter/ });
-    const sonnet = within(group).getByRole('radio', { name: /Claude Sonnet 5\.5/ });
+    const sonnet = within(group).getByRole('radio', { name: /Claude Sonnet 5\.6/ });
     expect(sonnet).toBeChecked();
     expect(sonnet).toHaveAttribute('value', OPENROUTER_DEFAULT_MODEL);
     expect(await screen.findByText(OPENAI_DEFAULT_MODEL)).toBeInTheDocument();
@@ -251,7 +251,7 @@ describe('AiSettings — Settings/Drawer model consistency (regression)', () => 
 });
 
 describe('AiSettings — model choice', () => {
-  it('offers Gemini 3.5 Flash-Lite (default, cheapest) and Gemini 3.6 Flash, with a cost hint', async () => {
+  it('offers Gemini 3.5 Flash-Lite (default, cheapest) and Gemini 3.8 Flash, with a cost hint', async () => {
     renderSettings();
     const group = await screen.findByRole('group', { name: /Modèle utilisé avec Gemini/ });
     const radios = within(group).getAllByRole('radio');
@@ -260,23 +260,23 @@ describe('AiSettings — model choice', () => {
     expect(lite).toBeChecked();
     expect(lite).toHaveAttribute('value', 'gemini-3.5-flash-lite');
     expect(within(group).getByText(/Le moins cher/)).toBeInTheDocument();
-    expect(within(group).getByRole('radio', { name: /Gemini 3\.6 Flash/ })).not.toBeChecked();
+    expect(within(group).getByRole('radio', { name: /Gemini 3\.8 Flash/ })).not.toBeChecked();
   });
 
   it('stores the choice and keeps it after a new render', async () => {
     const user = userEvent.setup();
     const { unmount } = renderSettings();
     const group = await screen.findByRole('group', { name: /Modèle utilisé avec Gemini/ });
-    await user.click(within(group).getByRole('radio', { name: /Gemini 3\.6 Flash/ }));
+    await user.click(within(group).getByRole('radio', { name: /Gemini 3\.8 Flash/ }));
 
-    expect(within(group).getByRole('radio', { name: /Gemini 3\.6 Flash/ })).toBeChecked();
-    expect(localStorage.getItem(MODEL_KEY_PREFIX + 'gemini')).toBe('gemini-3.6-flash');
+    expect(within(group).getByRole('radio', { name: /Gemini 3\.8 Flash/ })).toBeChecked();
+    expect(localStorage.getItem(MODEL_KEY_PREFIX + 'gemini')).toBe('gemini-3.8-flash');
 
     unmount();
     renderSettings();
     const again = await screen.findByRole('group', { name: /Modèle utilisé avec Gemini/ });
     await waitFor(() =>
-      expect(within(again).getByRole('radio', { name: /Gemini 3\.6 Flash/ })).toBeChecked(),
+      expect(within(again).getByRole('radio', { name: /Gemini 3\.8 Flash/ })).toBeChecked(),
     );
   });
 
@@ -294,11 +294,13 @@ describe('AiSettings — model choice', () => {
     const user = userEvent.setup();
     renderSettings();
     const group = await screen.findByRole('group', { name: /Modèle utilisé avec Anthropic/ });
-    const sonnet = within(group).getByRole('radio', { name: /Claude Sonnet 5\.5/ });
+    const sonnet = within(group).getByRole('radio', { name: /Claude Sonnet 5\.6/ });
     sonnet.focus();
     await user.keyboard('{ArrowDown}');
-    expect(within(group).getByRole('radio', { name: /Claude Opus 5\.5/ })).toBeChecked();
-    expect(localStorage.getItem(MODEL_KEY_PREFIX + 'anthropic')).toBe('claude-opus-5-5');
+    expect(within(group).getByRole('radio', { name: /Claude Haiku 5\.5/ })).toBeChecked();
+    await user.keyboard('{ArrowDown}');
+    expect(within(group).getByRole('radio', { name: /Claude Opus 5\.6/ })).toBeChecked();
+    expect(localStorage.getItem(MODEL_KEY_PREFIX + 'anthropic')).toBe('claude-opus-5-6');
   });
 
   it('shows no picker for OpenAI', async () => {
@@ -318,7 +320,7 @@ describe('AiSettings — model choice', () => {
       realSetItem(k, v);
     });
 
-    await user.click(within(group).getByRole('radio', { name: /Gemini 3\.6 Flash/ }));
+    await user.click(within(group).getByRole('radio', { name: /Gemini 3\.8 Flash/ }));
 
     expect(within(group).getByRole('alert')).toHaveTextContent(/n’a pas pu être enregistré/);
     expect(within(group).getByRole('radio', { name: /Gemini 3\.5 Flash-Lite/ })).toBeChecked();
@@ -332,13 +334,13 @@ describe('AiSettings — model choice', () => {
       expect(within(group).getByRole('radio', { name: /Gemini 3\.5 Flash-Lite/ })).toBeChecked(),
     );
 
-    localStorage.setItem(MODEL_KEY_PREFIX + 'gemini', 'gemini-3.6-flash');
+    localStorage.setItem(MODEL_KEY_PREFIX + 'gemini', 'gemini-3.8-flash');
     act(() => {
       window.dispatchEvent(new StorageEvent('storage', { key: MODEL_KEY_PREFIX + 'gemini' }));
     });
 
     await waitFor(() =>
-      expect(within(group).getByRole('radio', { name: /Gemini 3\.6 Flash/ })).toBeChecked(),
+      expect(within(group).getByRole('radio', { name: /Gemini 3\.8 Flash/ })).toBeChecked(),
     );
   });
 });

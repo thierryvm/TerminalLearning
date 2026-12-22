@@ -12,6 +12,7 @@
 | [ADR-003](./ADR-003-ttfr-kpi.md) | TTFR (Time To First Real-world command) comme KPI central | 17 avril 2026 | Accepted |
 | [ADR-004](./ADR-004-classroom-composer-ui.md) | Classroom-as-Code via UI composer (JSON en stockage) | 17 avril 2026 | Accepted |
 | [ADR-005](./ADR-005-ai-tutor-v1-implementation.md) | AI Tutor V1 — stockage clé, rate limiting, guardrails | 18 avril 2026 | Accepted |
+| [ADR-011](./ADR-011-ai-tutor-reads-the-lesson.md) | Le tuteur IA lit la leçon, et ne résout jamais l'exercice | 21 décembre 2026 | Accepted |
 
 ## Process
 

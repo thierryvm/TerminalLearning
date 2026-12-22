@@ -42,7 +42,6 @@ const LINKS = {
   thi114: 'https://linear.app/thierryvm/issue/THI-114',
   openrouter: 'https://openrouter.ai/privacy',
   anthropic: 'https://www.anthropic.com/legal/privacy',
-  openai: 'https://openai.com/policies/privacy-policy/',
   google: 'https://policies.google.com/privacy',
   resend: 'https://resend.com/security/gdpr',
   issues: 'https://github.com/thierryvm/TerminalLearning/issues',
@@ -52,7 +51,7 @@ const LINKS = {
 const fr = {
   back: 'Retour',
   title: 'Politique de confidentialité',
-  updated: 'Dernière mise à jour : 20 décembre 2026',
+  updated: 'Dernière mise à jour : 21 décembre 2026',
   s1: {
     title: '1. Responsable du traitement',
     body: (
@@ -183,7 +182,7 @@ const fr = {
         <B>Aucun serveur Terminal Learning ne voit ta clé ni tes questions.</B>{' '}
         Quand tu poses une question au tuteur, ton navigateur appelle
         directement l'API du provider que tu as choisi (OpenRouter,
-        Anthropic, OpenAI ou Gemini). Terminal Learning n'a pas
+        Anthropic ou Gemini). Terminal Learning n'a pas
         d'intermédiaire dans la chaîne — ce choix est figé dans
         l'architecture (cf.{' '}
         <A href={LINKS.adr002}>ADR-002</A>
@@ -193,9 +192,9 @@ const fr = {
     sentTitle: 'Données envoyées au provider à chaque question',
     sent: [
       <>Une consigne système expliquant que l'IA est ton tuteur shell, adaptée à ta langue, au mode choisi et à ton rôle (élève, enseignant…).</>,
-      <>Un contexte statique de la plateforme (nombre de modules, environnements supportés — pas de progression personnelle).</>,
-      <>Le contexte de la leçon en cours si tu poses la question depuis une leçon (module, leçon, environnement choisi et titre de la leçon, des données publiques du programme).</>,
-      <>La question que tu tapes.</>,
+      <>Un contexte statique de la plateforme (modules, leçons, parcours métier, fonctionnement du terminal simulé — pas de progression personnelle).</>,
+      <>Le contexte de la leçon en cours si tu poses la question depuis une leçon (environnement choisi, titre, théorie et énoncé de l'exercice, des données publiques du programme ; ni tes commandes, ni tes essais).</>,
+      <>La question que tu tapes, et les derniers messages de la conversation en cours (questions et réponses), pour garder le fil.</>,
     ] as ReactNode[],
     notSentTitle: (<>Données <em>non</em> envoyées</>) as ReactNode,
     notSent: [
@@ -240,7 +239,6 @@ const fr = {
     providers: [
       <><A href={LINKS.openrouter}>OpenRouter</A> (un seul compte pour plusieurs modèles ; le modèle proposé par défaut est payant)</>,
       <><A href={LINKS.anthropic}>Anthropic (Claude)</A></>,
-      <><A href={LINKS.openai}>OpenAI</A></>,
       <><A href={LINKS.google}>Google (Gemini)</A></>,
     ] as ReactNode[],
     tip: (
@@ -343,7 +341,7 @@ const en: PrivacyCopy = {
   back: 'Back',
   title: 'Privacy policy',
   // The French page is the reference text: say so where a reader looks for the date.
-  updated: 'Last updated: 20 December 2026. Translated from the French version, which prevails.',
+  updated: 'Last updated: 21 December 2026. Translated from the French version, which prevails.',
   s1: {
     title: '1. Data controller',
     body: (
@@ -474,7 +472,7 @@ const en: PrivacyCopy = {
         <B>No Terminal Learning server sees your key or your questions.</B>{' '}
         When you ask the tutor a question, your browser calls
         the API of the provider you chose directly (OpenRouter,
-        Anthropic, OpenAI or Gemini). Terminal Learning has no
+        Anthropic or Gemini). Terminal Learning has no
         intermediary in the chain — this choice is built into
         the architecture (see{' '}
         <A href={LINKS.adr002}>ADR-002</A>
@@ -484,9 +482,9 @@ const en: PrivacyCopy = {
     sentTitle: 'Data sent to the provider with each question',
     sent: [
       <>A system instruction explaining that the AI is your shell tutor, adapted to your language, the chosen mode and your role (student, teacher…).</>,
-      <>Static context about the platform (number of modules, supported environments — no personal progress).</>,
-      <>The context of the current lesson if you ask the question from a lesson (module, lesson, chosen environment and lesson title, public curriculum data).</>,
-      <>The question you type.</>,
+      <>Static context about the platform (modules, lessons, career paths, how the simulated terminal works — no personal progress).</>,
+      <>The context of the current lesson if you ask the question from a lesson (chosen environment, title, theory and exercise statement, public curriculum data; neither your commands nor your attempts).</>,
+      <>The question you type, and the latest messages of the current conversation (questions and answers), to keep the thread.</>,
     ],
     notSentTitle: <>Data <em>not</em> sent</>,
     notSent: [
@@ -531,7 +529,6 @@ const en: PrivacyCopy = {
     providers: [
       <><A href={LINKS.openrouter}>OpenRouter</A> (one account for several models; the model offered by default is paid)</>,
       <><A href={LINKS.anthropic}>Anthropic (Claude)</A></>,
-      <><A href={LINKS.openai}>OpenAI</A></>,
       <><A href={LINKS.google}>Google (Gemini)</A></>,
     ],
     tip: (

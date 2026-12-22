@@ -33,9 +33,18 @@ const mdComponents: Components = {
   // data exfiltration through the URL).
   img: () => null,
   pre: ({ children }) => (
-    <pre className="overflow-x-auto rounded bg-[var(--github-bg-tertiary)] p-2 text-xs">
+    <pre className="my-2 overflow-x-auto rounded-md border border-[var(--github-border-primary)] bg-[var(--github-bg-primary)] p-2 text-xs [&>code]:bg-transparent [&>code]:p-0">
       {children}
     </pre>
+  ),
+  // The CSS reset removes list markers and paragraph gaps: an answer in steps
+  // came out as one block of text.
+  p: ({ children }) => <p className="my-2 first:mt-0 last:mb-0">{children}</p>,
+  ul: ({ children }) => <ul className="my-2 list-disc space-y-1 pl-5">{children}</ul>,
+  ol: ({ children, start }) => (
+    <ol start={start} className="my-2 list-decimal space-y-1 pl-5">
+      {children}
+    </ol>
   ),
   code: ({ children, className }) => {
     const isBlock = typeof className === 'string' && className.startsWith('language-');
@@ -80,14 +89,6 @@ export function MessageList({ messages, isStreaming }: Props) {
     }
   }, [messages, isStreaming]);
 
-  if (messages.length === 0) {
-    return (
-      <div className="flex flex-1 items-center justify-center p-6 text-center text-sm text-[var(--github-text-secondary)]">
-        {t.empty}
-      </div>
-    );
-  }
-
   return (
     <div
       ref={ref}
@@ -102,7 +103,7 @@ export function MessageList({ messages, isStreaming }: Props) {
         return (
           <div
             key={`${m.role}-${i}`}
-            className={`mb-3 flex ${isUser ? 'justify-end' : 'justify-start'}`}
+            className={`mb-4 flex ${isUser ? 'justify-end' : 'justify-start'}`}
           >
             <div
               // THI-152 brick 6/9: `break-words` (overflow-wrap: anywhere)
@@ -110,15 +111,16 @@ export function MessageList({ messages, isStreaming }: Props) {
               // bubble instead of widening the drawer past viewport
               // width — root cause of the empirical horizontal overflow
               // when the AI tutor drawer was open on Safari iPhone 14.
-              className={`max-w-[85%] break-words rounded-lg px-3 py-2 text-sm ${
+              className={`min-w-0 break-words text-sm leading-relaxed text-[var(--github-text-primary)] ${
                 isUser
-                  ? 'bg-[var(--github-accent)] text-white'
-                  : 'bg-[var(--github-bg-secondary)] text-[var(--github-text-primary)]'
+                  ? 'max-w-[85%] rounded-2xl rounded-br-md border border-emerald-500/25 bg-emerald-500/15 px-3 py-2'
+                  : 'tl-tutor-answer w-full'
               }`}
               data-testid={isUser ? 'msg-user' : 'msg-assistant'}
             >
               {text.length === 0 && isStreaming ? (
                 <span className="inline-flex items-center gap-1 text-[var(--github-text-secondary)]">
+                  <span className="sr-only">{t.thinking}</span>
                   <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-current" />
                   <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-current" />
                   <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-current" />

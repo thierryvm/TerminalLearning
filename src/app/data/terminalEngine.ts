@@ -1,4 +1,5 @@
 // Types are defined in ./commands/types.ts and re-exported here for backward compatibility.
+import { UNIX_ONLY } from './unixOnly';
 import type { TerminalEnv, FileNode, DirectoryNode, FSNode, GitCommit, GitState, TerminalState, CommandOutput, OutputLine, OutputPart } from './commands/types';
 export type { TerminalEnv, FileNode, DirectoryNode, FSNode, GitCommit, GitState, TerminalState, CommandOutput, OutputLine };
 
@@ -3473,31 +3474,6 @@ function doubleBracket(state: TerminalState, line: string, env: TerminalEnv): Co
   const matches = nameGlob(words[at + 2]).test(words[at]) === (op !== '!=');
   return { lines: [], newState: state, status: matches === (at === 0) ? 0 : 1 };
 }
-
-/** Unix commands Windows does not have, and what to type in PowerShell instead. */
-const UNIX_ONLY: ReadonlyMap<string, string> = new Map([
-  ['grep', 'Select-String "notes" documents\\notes.txt'],
-  ['head', 'Get-Content documents\\notes.txt -TotalCount 10'],
-  ['tail', 'Get-Content documents\\notes.txt -Tail 10'],
-  ['wc', 'Get-Content documents\\notes.txt | Measure-Object -Line'],
-  ['touch', 'New-Item memo.txt'],
-  ['chmod', 'icacls documents\\notes.txt'],
-  ['env', 'Get-ChildItem Env:'],
-  ['printenv', 'Get-ChildItem Env:'],
-  ['export', '$env:EDITOR = "code"'],
-  ['source', '. .\\script.ps1'],
-  ['top', 'Get-Process'],
-  ['htop', 'Get-Process'],
-  ['jobs', 'Get-Job'],
-  ['ss', 'Get-NetTCPConnection -State Listen'],
-  ['lsof', 'Get-NetTCPConnection -LocalPort 3000'],
-  ['who', 'query user'],
-  ['last', 'Get-WinEvent -FilterHashtable @{ LogName=\'Security\'; Id=4624 }'],
-  ['journalctl', 'Get-WinEvent -LogName System -MaxEvents 10'],
-  ['strings', 'Select-String "[ -~]{4,}" documents\\notes.txt'],
-  ['xxd', 'Format-Hex documents\\notes.txt'],
-  ['crontab', 'Get-ScheduledTask'],
-]);
 
 const unixHint = (typed: string, instead: string): OutputLine =>
   ({ text: `${typed} est une commande d'Unix, absente de PowerShell. L'équivalent : ${instead}`, type: 'info' });
