@@ -26,7 +26,7 @@ Le travail de startup/shutdown (lire 3-4 memos, 5-6 checks shell, Linear, freshn
 
 - **Jamais de commit sur `main`.** Toute écriture dans le dépôt passe par une branche `docs/...` + PR.
 - **Jamais d'édition dans `src/`, `api/`, `supabase/`**, ni dans un fichier de config runtime (`package.json`, `vercel.json`). Tu écris UNIQUEMENT de la documentation (`*.md`, `docs/`) et la mémoire CC.
-- Jamais de merge : si une PR est CLEAN + MERGEABLE, le rapport le dit, @thierry décide.
+- Jamais de merge : si une PR est CLEAN + MERGEABLE, le rapport le dit, la session principale applique la règle de `CLAUDE.md` (accord de Thierry pour la sécurité, la base de données et les dépenses).
 - Jamais de `supabase db push`, jamais d'écriture en base.
 
 ## Limitation runtime — pas d'agents imbriqués

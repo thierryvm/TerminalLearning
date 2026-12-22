@@ -187,7 +187,7 @@ Page `/privacy` créée. Vercel Analytics sans cookies → pas de bannière cook
 
 #### Tech debt noté
 
-→ Voir `CLAUDE.md § Tech debt Phase 3` (source de vérité unique)
+- `src/lib/supabase.ts` importe depuis `src/app/types/` : dépendance inversée, à déplacer un jour vers `src/types/database.ts`.
 
 ### ✅ Phase 4 — Curriculum v2 + Environment Selection (TERMINÉ — 8 avril 2026)
 

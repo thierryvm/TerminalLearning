@@ -814,6 +814,12 @@ Thierry asked for a full pass with a simple brief: behave like someone who knows
 
 The most embarrassing part was not a crash. It was the “well done” given to a dangerous command, such as `chmod -R 777 .`. A site that teaches and applauds a bad habit does worse than saying nothing. The fixes started there, before the missing commands.
 
+### The rulebook nobody read any more (22 December 2026)
+
+After each incident, we added a rule to the file the AI reads again at the start of every session. Nobody ever removed one. Thierry asked for an audit: the file stated things that were false, and the same instruction came up three times.
+
+We applied to the AI what we ask of our lessons: say little, at the right time. A rule about exercises now only shows up in front of an exercise.
+
 ### The bonus that deserved its own door (22 December 2026)
 
 In the morning, we had decided that a separate module for customising the terminal would look like a bonus. In the evening, Thierry asked the right question: and someone who comes only for that, where do they look?

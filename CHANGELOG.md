@@ -17,6 +17,18 @@
 
 ---
 
+## 🧹 22 décembre 2026 — Des consignes plus courtes pour l'IA qui code le projet
+
+*Coulisses · `CLAUDE.md` · 318 lignes devenues une centaine*
+
+**Le défi :** le fichier de règles lu par Claude à chaque session avait gonflé jusqu'à 318 lignes, alors que la documentation officielle conseille d'en rester sous 200. Quelques phrases n'étaient plus vraies.
+
+**La décision :** le fichier garde ce qui sert à chaque fois. Le reste se charge quand Claude ouvre les fichiers concernés (leçons, interface, sécurité, textes publics) ou se lit à la demande dans `docs/processes`. Le tri n'a assoupli aucune règle. Une seule a changé ensuite, sur décision de Thierry : Claude met en ligne seul ce qui a passé tous les contrôles, et demande toujours son accord pour la sécurité, la base de données et les dépenses.
+
+**L'impact :** un test refuse désormais un fichier trop long ou une règle qui vise un fichier disparu.
+
+---
+
 ## 🔗 22 décembre 2026 — Un lien partagé dit enfin ce qu'il contient
 
 *Partage · toutes les pages · français et anglais*
