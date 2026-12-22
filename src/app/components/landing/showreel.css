@@ -46,14 +46,16 @@
 
 @keyframes sr-type {
   from { width: 0; }
+  to   { width: calc(var(--n) * 1ch); }
 }
+/* Fill « backwards » only: held at its end, the last step could be lost to
+   rounding and leave the command one letter short (« l » for « ls »). */
 .sr-type {
   display: inline-block;
   overflow: hidden;
   white-space: nowrap;
   vertical-align: bottom;
-  width: calc(var(--n) * 1ch);
-  animation: sr-type calc(var(--n) * 55ms) steps(var(--n), end) both;
+  animation: sr-type calc(var(--n) * 55ms) steps(var(--n), end) backwards;
   animation-delay: var(--d, 0ms);
 }
 
