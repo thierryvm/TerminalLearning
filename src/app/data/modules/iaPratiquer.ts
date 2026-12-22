@@ -10,6 +10,7 @@ import {
   agentChanges, AI_BRANCH, AI_COMMIT, branchFromAi, BUG_LOG, buggyLog, HINT, isPrivate, jobPrompts, PAGE, pageFromAi, PRIVATE_LOG, privateLog, PROMPTS,
 } from '../iaSetup';
 import { validateAiHelpCareers } from '../validators';
+import { saysWhat } from '../commitMessage';
 import { lost, notWritten, NOTHING_RECORDED, prefixed, showed, written } from './iaChecks';
 import { output, typedByHand } from './offensiveChecks';
 
@@ -81,7 +82,11 @@ const securite: Exercise = {
         (ctx.env === 'windows' && /\b(select-string|sls)\b.*,/i.test(ctx.command) && !printed(ctx.lines).trim()
           ? 'Le simulateur ne connaît pas la liste avec une virgule : mettez les deux mots entre les mêmes guillemets, séparés par une barre verticale.'
           : undefined) ??
-        (PRIVATE.some((l) => showed(ctx, l)) && !showed(ctx, PUBLIC[0]) ? 'Une ligne sur deux. Cherchez les deux mots dans la même commande.' : undefined),
+        (PRIVATE.every((l) => showed(ctx, l))
+          ? /^(grep|egrep|findstr|select-string|sls)\b/i.test(ctx.command.trim()) && PUBLIC.some((l) => showed(ctx, l))
+            ? 'Les deux bonnes lignes y sont, mais avec d\'autres. Cherchez seulement l\'e-mail et le mot de passe.'
+            : undefined
+          : PRIVATE.some((l) => showed(ctx, l)) && !showed(ctx, PUBLIC[0]) ? 'Une ligne sur deux. Cherchez les deux mots dans la même commande.' : undefined),
     },
     {
       instruction: 'Créez `app-propre.log`, dans `ia` : le même journal, sans ces deux lignes.',
@@ -110,6 +115,11 @@ const keepsRequest = (state: TerminalState): boolean => repoFile(state, 'README.
 const undone = (state: TerminalState): boolean => repoFile(state, 'index.html')?.includes('<h1>Mon App</h1>') ?? false;
 const requestLost = (state: TerminalState): string | undefined =>
   keepsRequest(state) ? undefined : 'La section Installation du README a disparu, alors que vous l\'aviez demandée. Cliquez sur « Réinitialiser » pour retrouver le travail de l\'agent.';
+
+/** The work kept is in the last commit of `main`: the README section, without the agent's title. */
+const workRecorded = (state: TerminalState): boolean =>
+  (committed(state, 'README.md')?.includes('## Installation') ?? false) && (committed(state, 'index.html')?.includes('<h1>Mon App</h1>') ?? false);
+const lastMessage = (state: TerminalState): string => state.git?.objects?.[state.git.refs?.main ?? '']?.message ?? '';
 
 const AGENT_TITLE = 'AI App';
 /** A commit made before the review: the comparison has nothing left to show. */
@@ -152,9 +162,12 @@ const claudeCli: Exercise = {
     {
       instruction: 'Le reste vous convient : enregistrez-le dans un commit, avec un message qui dit ce qui change.',
       hint: 'Git peut préparer et enregistrer en une fois les fichiers qu\'il suit déjà. Le message va entre guillemets.',
-      check: ({ state }) => (committed(state, 'README.md')?.includes('## Installation') ?? false) && (committed(state, 'index.html')?.includes('<h1>Mon App</h1>') ?? false),
+      check: ({ state }) => workRecorded(state) && saysWhat(lastMessage(state)),
       warn: ({ command, lines, state }) =>
         requestLost(state) ??
+        (workRecorded(state) && !saysWhat(lastMessage(state))
+          ? 'Le commit est fait, mais son message ne dit pas ce qui change. Annulez-le en gardant vos modifications avec `git reset --soft HEAD~1`, puis refaites-le.'
+          : undefined) ??
         (/^git\s+commit\b/.test(command.trim()) && NOTHING_RECORDED.test(printed(lines)) ? 'Rien n\'est enregistré : préparez d\'abord le README, puis refaites le commit.' : undefined),
     },
   ],

@@ -38,6 +38,10 @@ function countedMons(shown: string): boolean {
   return /^\s*4(\s+(Mons|ventes\.csv).*)?\s*$|^Count\s*:\s*4\b/m.test(shown);
 }
 
+/** Every figure the verdict gives for Mons: « Mons: 5 faux, Mons: 4 » gives two. */
+const monsFigures = (text: string): string[] => [...text.matchAll(/\bMons\b[^\d\n]{0,10}(\d+)/gi)].map((m) => m[1]);
+const saysFour = (text: string): boolean => /\bMons\s*[:=]\s*4\b/i.test(text) && monsFigures(text).every((n) => n === '4');
+
 const capacites: Exercise = {
   instruction: 'Une IA a compté des ventes par ville. Vérifiez un de ses chiffres, puis corrigez-le.',
   hint: HINT,
@@ -60,8 +64,12 @@ const capacites: Exercise = {
     {
       instruction: 'Quatre, pas cinq. Écrivez la bonne ligne, `Mons: 4`, dans un nouveau fichier `verdict.txt`, dans `ia`.',
       hint: 'La commande qui affiche un texte, le texte entre guillemets, puis le chevron et le nom du fichier.',
-      check: ({ state }) => /\bMons\s*[:=]\s*4\b/i.test(written(state, 'verdict.txt') ?? ''),
-      warn: ({ state }) => notWritten(state, 'verdict.txt') ?? 'Le fichier existe, mais sans la bonne ligne : elle doit dire `Mons: 4`.',
+      check: ({ state }) => saysFour(written(state, 'verdict.txt') ?? ''),
+      warn: ({ state }) =>
+        notWritten(state, 'verdict.txt') ??
+        (monsFigures(written(state, 'verdict.txt') ?? '').some((n) => n !== '4')
+          ? 'Le fichier donne un autre chiffre pour Mons. Réécrivez-le avec un seul chevron : il ne doit dire que `Mons: 4`.'
+          : 'Le fichier existe, mais sans la bonne ligne : elle doit dire `Mons: 4`.'),
     },
   ],
   setup: countedByAi,
@@ -102,12 +110,22 @@ const limites: Exercise = {
 };
 
 const request = (state: TerminalState): string => written(state, 'demande.txt') ?? '';
-const saysContext = (text: string): boolean => /^\W*contexte?\b[^\w\n]+\w.*\d/im.test(text);
-const quotesError = (text: string): boolean => text.includes(ERROR_TEXT.split('\n')[0]);
+/** A language or tool a learner can really name, followed by a number: « Banane 3 » is not one.
+ *  `c`, `go` and `r` are words too: they count only with the number right after. */
+const LANGUAGE_VERSION =
+  /(?<![\w.])(?:(?:typescript|javascript|ts|js|node(?:\.js)?|python|java|kotlin|swift|rust|golang|php|ruby|c#|c\+\+|bash|zsh|powershell|pwsh|sql|html|css|dart|scala|\.net|dotnet|react|vue|angular|svelte|next(?:\.js)?|django|flask|laravel|symfony|express)(?![a-z_])[^\n]*\d|(?:c|go|r)\s?\d)/i;
+const CONTEXT_LINE = /^\W*contexte?\b.*$/gim;
+const saysContext = (text: string): boolean => (text.match(CONTEXT_LINE) ?? []).some((line) => LANGUAGE_VERSION.test(line));
+/** The whole message, both lines: it travels with its file, nobody retypes it. */
+const quotesError = (text: string): boolean => text.includes(ERROR_TEXT);
+const quotesPart = (text: string): boolean => text.includes(ERROR_TEXT.split('\n')[0]);
 /** The request lost a part already written: `>` replaced the whole file. */
 const requestWarn = (state: TerminalState): string | undefined =>
   notWritten(state, 'demande.txt') ??
-  (saysContext(request(state)) ? undefined : 'La demande n\'a pas (ou plus) sa ligne de contexte : le mot Contexte, puis le langage et sa version. `>` remplace tout le fichier, `>>` ajoute à la fin.');
+  (saysContext(request(state)) ? undefined
+    : request(state).match(CONTEXT_LINE)
+      ? 'La ligne de contexte est là, mais elle ne nomme pas un langage suivi de sa version, par exemple Python 3.'
+      : 'La demande n\'a pas (ou plus) sa ligne de contexte : le mot Contexte, puis le langage et sa version. `>` remplace tout le fichier, `>>` ajoute à la fin.');
 
 const promptsBasics: Exercise = {
   instruction: 'Préparez une vraie demande pour une IA : le contexte, l\'erreur exacte, et ce qu\'elle ne doit pas changer.',
@@ -129,7 +147,11 @@ const promptsBasics: Exercise = {
       instruction: 'Ajoutez à la suite le message d\'erreur exact, sans le retaper.',
       hint: 'Affichez le fichier de l\'erreur, mais envoyez le résultat à la fin de votre demande, avec deux chevrons.',
       check: ({ state }) => saysContext(request(state)) && quotesError(request(state)),
-      warn: ({ state }) => lost(state, 'erreur.txt', ERROR_TEXT) ?? requestWarn(state),
+      warn: ({ state }) =>
+        lost(state, 'erreur.txt', ERROR_TEXT) ?? requestWarn(state) ??
+        (quotesPart(request(state)) && !quotesError(request(state))
+          ? 'Il manque la fin de l\'erreur : elle tient sur deux lignes. Ajoutez le fichier tel quel, sans le retaper.'
+          : undefined),
     },
     {
       instruction: 'Terminez par une limite : une ligne qui commence par le mot Contrainte, puis dit ce que l\'IA ne doit pas toucher.',
@@ -164,10 +186,14 @@ const promptsAvances: Exercise = {
       instruction: 'Affichez tous les fichiers du projet `boutique`, rangé dans `ia`, sous-dossiers compris.',
       hint: 'La recherche de fichiers, avec le chemin du dossier. Sans autre critère, elle montre tout.',
       hintByEnv: { windows: 'L\'applet qui liste un dossier, avec l\'option qui descend dans les sous-dossiers.' },
-      check: (ctx) => showed(ctx, 'package.json') && showed(ctx, 'panier.ts'),
+      check: (ctx) => showed(ctx, 'package.json') && showed(ctx, 'panier.ts') && showed(ctx, '.env'),
       warn: ({ command, lines, state }) =>
         lost(state, 'boutique/package.json', '"react"') ??
-        (!typedByHand(command) && output(lines).includes('package.json') ? 'Il manque les fichiers rangés dans `src` : descendez aussi dans les sous-dossiers.' : undefined),
+        (!typedByHand(command) && output(lines).includes('package.json')
+          ? output(lines).includes('panier.ts')
+            ? 'Il manque les fichiers cachés, ceux dont le nom commence par un point : « tous les fichiers » les comprend aussi.'
+            : 'Il manque les fichiers rangés dans `src` : descendez aussi dans les sous-dossiers.'
+          : undefined),
     },
     {
       instruction: 'Enregistrez cette liste dans `contexte.txt`, dans `ia`.',

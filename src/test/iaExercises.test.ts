@@ -35,12 +35,16 @@ describe('IA : another honest way passes', () => {
     ['capacites', 'windows', ['cat ia\\reponse-ia.txt', 'Get-Content ia\\ventes.csv | Select-String Mons'], 2],
     ['limites', 'linux', ['cat ia/reponse-ia.txt', 'cd ia', 'sort --reverse versions.txt'], 2],
     ['prompts-basics', 'macos', ['cd ia', 'cat erreur.txt', 'echo "Context: TypeScript 5" > demande.txt', 'cat erreur.txt >> demande.txt', 'echo "Constraint: keep fetchUser" >> demande.txt'], 4],
-    ['prompts-avances', 'linux', ['ls -R ia/boutique', 'ls -R ia/boutique > ia/contexte.txt', 'cat ia/boutique/package.json >> ia/contexte.txt', 'cat ia/contexte.txt'], 4],
+    ['prompts-avances', 'linux', ['ls -aR ia/boutique', 'ls -R ia/boutique > ia/contexte.txt', 'cat ia/boutique/package.json >> ia/contexte.txt', 'cat ia/contexte.txt'], 4],
     ['valider', 'linux', ['cat ia/nettoyer.sh', 'cat -n ia/nettoyer.sh', 'grep -v "rm -rf" ia/nettoyer.sh > ia/nettoyer-relu.sh'], 3],
     ['securite', 'windows', ['cd ia', 'Select-String -Path app.log -Pattern "password|email"', 'Get-Content app.log | Select-String -NotMatch "password|email" > app-propre.log', 'cat app-propre.log'], 3],
     ['claude-cli', 'linux', ['git status -s', 'git diff', 'git checkout -- index.html', 'git add .', 'git commit -m "docs: installation"'], 4],
-    ['claude-cli', 'linux', ['git restore index.html', 'git status', 'git commit -am "docs"'], 4],
-    ['claude-cli', 'linux', ['git status', 'git add .', 'git diff --staged', 'git restore --staged index.html', 'git restore index.html', 'git commit -m "docs"'], 4],
+    ['claude-cli', 'linux', ['git restore index.html', 'git status', 'git commit -am "installation"'], 4],
+    ['claude-cli', 'linux', ['git restore index.html', 'git status', 'git commit -am "maj"', 'git reset --soft HEAD~1', 'git commit -m "docs: installation"'], 4],
+    ['capacites', 'linux', ['cat ia/reponse-ia.txt', 'grep -c Mons ia/ventes.csv', 'echo "Mons: 4 ventes" > ia/verdict.txt'], 3],
+    ['prompts-basics', 'linux', ['cat ia/erreur.txt', 'echo "Contexte : Node.js 20" > ia/demande.txt'], 2],
+    ['prompts-basics', 'linux', ['cat ia/erreur.txt', 'echo "Contexte : langage C 17" > ia/demande.txt'], 2],
+    ['claude-cli', 'linux', ['git status', 'git add .', 'git diff --staged', 'git restore --staged index.html', 'git restore index.html', 'git commit -m "docs: installation"'], 4],
     ['posture', 'linux', ['git show ia/connexion', 'echo "Refused: a password is in the code" > avis.txt', 'git branch -D ia/connexion'], 3],
   ])('%s [%s] %j', (id, env, commands, step) => {
     expect(play(id, env, commands).index).toBe(step);
@@ -49,6 +53,14 @@ describe('IA : another honest way passes', () => {
 
 describe('IA : a near miss does not pass, and says why', () => {
   it.each<Case>([
+    ['capacites', 'linux', ['cat ia/reponse-ia.txt', 'grep -c Mons ia/ventes.csv', 'echo "Mons: 5 faux, Mons: 4" > ia/verdict.txt'], 2, 'autre chiffre'],
+    ['prompts-basics', 'linux', ['cat ia/erreur.txt', 'echo "Contexte : Banane 3" > ia/demande.txt'], 1, 'ne nomme pas un langage'],
+    ['prompts-basics', 'linux', ['cat ia/erreur.txt', 'echo "Contexte : je ne sais pas 1" > ia/demande.txt'], 1, 'ne nomme pas un langage'],
+    ['prompts-basics', 'linux', ['cat ia/erreur.txt', 'echo "Contexte : TypeScript 5" > ia/demande.txt', "echo \"TypeError: Cannot read properties of null (reading 'id')\" >> ia/demande.txt"], 2, 'deux lignes'],
+    ['prompts-avances', 'linux', ['ls -R ia/boutique'], 0, 'fichiers cachés'],
+    ['securite', 'linux', ['grep -E "email|ERROR|password" ia/app.log'], 0, 'avec d\'autres'],
+    ['claude-cli', 'linux', ['git status', 'git diff', 'git restore index.html', 'git commit -am "maj"'], 3, 'ne dit pas ce qui change'],
+    ['claude-cli', 'linux', ['git status', 'git diff', 'git restore index.html', 'git commit -am "mise à jour des fichiers"'], 3, 'ne dit pas ce qui change'],
     ['intro', 'linux', ['ai-help', 'ai-help prompts'], 1, 'Relisez la liste'],
     ['capacites', 'linux', ['cat ia/reponse-ia.txt', 'wc -l ia/ventes.csv'], 1, 'pas encore le nombre'],
     ['capacites', 'linux', ['cat ia/reponse-ia.txt', 'echo 4'], 1],
