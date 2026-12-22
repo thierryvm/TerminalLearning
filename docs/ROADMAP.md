@@ -116,7 +116,7 @@ professionals who leverage AI as a tool, not a replacement.
 
 ## Phase 5 — Curriculum Expansion 🔄 In progress
 
-Full-stack developer path — 11 modules ✅ (67 lessons, 1035 unit tests)
+14 modules, 101 lessons (22 December 2026)
 
 ### Modules 1–7 ✅ (Phases 1–4)
 

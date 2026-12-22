@@ -5,6 +5,18 @@
 
 ---
 
+## 🔍 22 décembre 2026 — Ce qui est écrit doit être vrai
+
+*README · accueil · FAQ · image de partage*
+
+**Le défi :** l'application avance vite, et ce qui la décrit ne suivait pas toujours. Les GIF du README montraient 64 leçons au lieu de 101, l'image de partage annonçait 8 modules au lieu de 14, et la feuille de route rangeait encore l'attestation et les évaluations parmi les travaux en cours.
+
+**La décision :** tout relire contre le code, puis confier la surveillance aux tests. Les deux GIF sont maintenant filmés dans l'application elle-même, et un test rejoue leurs commandes. Les nombres et les versions du README sont comparés au code à chaque changement. Le README dit aussi ce qui n'est pas prêt : la connexion aux plateformes scolaires reste fermée.
+
+**L'impact :** un chiffre périmé bloque désormais la mise en ligne. L'accueil parle d'un terminal simulé, parce que c'en est un : il répond comme le vrai, sans rien risquer sur ton ordinateur.
+
+---
+
 ## 🌐 22 décembre 2026 — Sécurité réseau, ce que la machine montre aux autres
 
 *Nouveau module · 6 leçons · 101 leçons en tout*

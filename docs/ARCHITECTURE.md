@@ -1,21 +1,21 @@
 # Architecture — Terminal Learning
 
-> Last updated: 13 April 2026
+> Last updated: 22 December 2026
 
 ## Stack
 
 | Layer | Technology | Notes |
 |-------|-----------|-------|
-| Framework | React 18 + Vite 6 | SPA, no SSR |
-| Routing | React Router v7 | Hash-free, SPA rewrites via Vercel |
+| Framework | React 19 + Vite 8 | SPA; public pages and lessons are prerendered at build time |
+| Routing | React Router v8 | Hash-free, SPA rewrites via Vercel |
 | Styling | Tailwind CSS v4 + shadcn/ui | Design tokens in `docs/GUIDELINES.md` |
-| Animations | Motion (Framer Motion) | 150–300ms micro-interactions |
+| Animations | CSS keyframes + IntersectionObserver | 150–300ms micro-interactions |
 | Auth | Supabase Auth | Email + GitHub OAuth + Google OAuth (PKCE) |
-| Database | Supabase PostgreSQL + RLS | Phase 3 — `eu-west-1` |
+| Database | Supabase PostgreSQL + RLS | `eu-west-1` (Ireland) |
 | State | React Context | ProgressContext (hybrid local/remote) |
-| Error tracking | Sentry (free tier) | Frontend only |
+| Error tracking | Sentry (free tier) | Browser errors, sent through `/api/sentry-tunnel` |
 | Analytics | Vercel Analytics | GDPR-compliant, cookieless |
-| Tests | Vitest + Testing Library | Unit + integration |
+| Tests | Vitest + Testing Library, Playwright | Unit, integration, E2E; SQL tests replay the migrations |
 | CI/CD | GitHub Actions → Vercel | lint → type-check → test → build → deploy |
 
 ## Route Structure
@@ -23,19 +23,33 @@
 ```
 /                        → Landing.tsx          (public, SEO)
 /privacy                 → PrivacyPolicy.tsx     (GDPR)
-/changelog               → ChangelogPage.tsx     (public release notes)
-/story                   → StoryPage.tsx         (public project story)
+/changelog               → Changelog.tsx         (public release notes)
+/story                   → Story.tsx             (public project story)
+/parcours[/:pathSlug]    → paths/CareerPathPage.tsx (career paths)
+/et-apres                → NextSteps.tsx         (moving to the real terminal)
+/attestation/:id         → certificates/CertificatePage.tsx (public certificate)
+/en/...                  → the same pages and the app in English (i18n/EnglishRoutes)
 /auth/callback           → AuthCallback.tsx      (OAuth PKCE exchange)
 /app                     → Layout.tsx            (app shell)
 /app/                    → Dashboard.tsx         (progress overview)
 /app/learn/:id/:lessonId → LessonPage.tsx        (lesson + terminal)
-/app/reference           → CommandReference.tsx  (command cheat sheet)
+/app/epreuve/:examId     → paths/ExamPage.tsx    (exam of a career path level)
+/app/reference[/:slug]   → CommandReference.tsx, reference/CommandPage.tsx
+/app/settings            → AiSettings.tsx        (AI tutor)
+/app/profile             → ProfilePage.tsx
+/app/teacher[/classes/:classId] → TeacherDashboard.tsx, teacher/TeacherClassPage.tsx
+/app/join                → JoinClass.tsx         (invitation code)
+/app/institution         → InstitutionAdminPanel.tsx
+/app/admin               → AdminPanel.tsx
+/app/support             → support/MySupportTickets.tsx
 *                        → NotFound.tsx          (404)
 ```
 
 Backward-compatible redirects from pre-v1 routes (`/learn/...`, `/reference`) are handled in `routes.ts`.
 
 ## Source Structure
+
+Main files only; browse `src/` for the full list.
 
 ```
 src/
@@ -72,7 +86,7 @@ src/
 │   │   └── database.ts           # Supabase DB types (Phases 3+)
 │   ├── data/
 │   │   ├── curriculum.ts         # ⚠️ Critical — all modules + lessons (101 lessons, 14 modules)
-│   │   ├── terminalEngine.ts     # Terminal command interpreter (60+ commands, env-aware)
+│   │   ├── terminalEngine.ts     # Terminal command interpreter (env-aware), split over `commands/*.ts`
 │   │   ├── commandCatalogue.ts   # Command catalogue with level + prerequisites metadata
 │   │   ├── validators.ts         # 44 exercise validation functions (extracted from curriculum)
 │   │   └── landingContent.ts     # Static data for Landing page (MODULE_PREVIEWS)
@@ -82,7 +96,7 @@ src/
 │   ├── setup.ts
 │   ├── progress.test.tsx         # ProgressContext tests
 │   ├── progressSync.test.ts      # mergeProgress + getDelta (10 tests)
-│   ├── terminalEngine.test.ts    # Terminal command tests (900 total across all suites)
+│   ├── terminalEngine.test.ts    # Terminal command tests
 │   ├── validators.test.ts        # Exercise validator tests
 │   ├── curriculumTypes.test.ts   # Curriculum structure + catalogue consistency
 │   ├── curriculumEnvAwareness.test.ts # Multi-env coverage tests
@@ -94,7 +108,7 @@ src/
 │   ├── index.css                 # Entry CSS
 │   ├── tailwind.css              # Tailwind directives
 │   ├── theme.css                 # CSS custom properties (design tokens)
-│   └── fonts.css                 # Self-hosted Geist (Sans + Mono)
+│   └── fonts.css                 # Self-hosted Inter + JetBrains Mono
 └── main.tsx                      # App entry point
 ```
 
@@ -134,7 +148,7 @@ progress (user_id uuid FK, lesson_id text, completed bool,
           PK: (user_id, lesson_id)
 ```
 
-RLS policies: users can only read/write their own rows. See `supabase/migrations/001_init.sql`.
+RLS policies: users read and write their own rows; a teacher reads the progress of their own classes. The current schema is the sum of `supabase/migrations/`.
 
 ## Security Architecture
 
@@ -144,10 +158,10 @@ RLS policies: users can only read/write their own rows. See `supabase/migrations
 | Auth | Supabase Auth — PKCE flow, no implicit flow |
 | JWT | Access 1h + refresh 7d + auto-rotation |
 | RLS | Enabled on all Supabase tables |
-| Input validation | Zod on all user inputs (LoginModal + terminal) |
+| Input validation | Zod on the account forms (LoginModal, ProfilePage) |
 | No client secrets | Zero API keys in frontend — anon key only |
 | Rate limiting | Supabase Auth built-in (5 attempts → lockout) |
-| Dependency audit | `npm audit` in CI on every push |
+| Dependency audit | `npm audit` every week (`security-sentinel.yml`) |
 | GDPR | Cookieless analytics, privacy page at `/privacy` |
 
 ## Multi-Agent Development Model
@@ -227,7 +241,7 @@ security_reports (id, run_at, score int, findings jsonb, component text)
 | 2 | ✅ | Vercel Analytics + Sentry |
 | 3 | ✅ | Supabase Auth + progress persistence |
 | 4 | ✅ | Curriculum v2 + multi-environment + terminal profiles (192 tests) |
-| 5 | 🔄 | Curriculum expansion — 14 modules, 101 lessons, 900 unit + 176 E2E tests |
+| 5 | 🔄 | Curriculum expansion — 14 modules, 101 lessons |
 | 5.5 | ✅ | Terminal Sentinel — automated security audit (THI-36, PR #90) |
 | 6 | 🔮 | Terminal multi-session (tabs) |
 | 7 | ✅ | Full RBAC — student/teacher/institution/admin + RLS (THI-37, PR #92) |

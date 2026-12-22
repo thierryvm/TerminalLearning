@@ -28,7 +28,7 @@ App pédagogique pour apprendre le terminal. Bénévole, open source, 100% gratu
 
 ## Stack
 
-- Vite 6 + React 18 + React Router v7 + TypeScript strict
+- Vite 8 + React 19 + React Router v8 + TypeScript strict
 - Tailwind CSS v4 + shadcn/ui (Radix UI) + CSS animations (motion/react retiré PR #108)
 - Supabase (Auth + PostgreSQL + RLS + OAuth GitHub + Google)
 - Vitest (tests unitaires) + Playwright (E2E — 3 suites : accessibility, mobile, seo)
@@ -80,6 +80,16 @@ App pédagogique pour apprendre le terminal. Bénévole, open source, 100% gratu
 - Ne pas attendre une "grande release" — petits enrichissements réguliers préférables
 - **Les deux fichiers ont leur jumeau anglais** : `CHANGELOG.en.md` et `STORY.en.md` suivent le français **ligne pour ligne**. Toute entrée ajoutée ou modifiée dans `CHANGELOG.md` ou `STORY.md` l'est aux mêmes lignes du fichier anglais, dans la même PR (mêmes chiffres, mêmes `code`, mêmes liens, « Le défi / La décision / L'impact » = “The challenge / The decision / The impact”). Les tests `src/test/i18n/changelog.test.tsx` et `story.test.tsx` refusent un écart.
 - `/changelog` → décideurs/enseignants (métriques, releases) · `/story` → communauté (débats, décisions humain+IA)
+
+## Contenu juste, partout — règle permanente (@thierry, 22 décembre 2026)
+
+Vaut pour chaque changement, sans que @thierry ait à le redemander.
+
+- **Tout ce qui se lit ou se regarde dit vrai** : pages, animations, GIF, image de partage, README et docs GitHub, FAQ d'`index.html`, `llms*.txt`, feuille de route. Une fonction livrée quitte « En cours » ; une fonction éteinte n'est pas « faite ».
+- **À chaque PR**, chercher ce que le changement rend faux ailleurs (`grep` du chiffre, du nom, de la commande) et le corriger dans la même PR, en français et en anglais.
+- **Une animation ou un GIF ne montre que ce que le vrai terminal affiche.** Les GIF du README sont filmés dans l'application : `npm run generate-demo` (scènes dans `scripts/demo-scenes.json`).
+- **Gardés par des tests** : compteurs, versions et parcours (`docLessonCount`, `publicCounters`, `landingTotals`), GIF (`demoScenes`). Un chiffre ajouté dans un texte public reçoit son test, ou ne s'écrit pas.
+- Ce qu'aucun test ne voit (statuts, promesses, captures) se relit à l'œil avant la PR.
 
 ## Sourcery — patterns récurrents à anticiper
 
