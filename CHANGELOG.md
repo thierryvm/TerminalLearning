@@ -17,6 +17,18 @@
 
 ---
 
+## ✨ 22 décembre 2026 — Des thèmes, et la branche Git sous les yeux
+
+*Variables & Scripts · 1 leçon · 104 leçons en tout*
+
+**Le défi :** l'élève savait dessiner son invite, mais pas installer celle que tout le monde admire : des segments de couleur, des icônes, et la branche Git toujours visible. Les outils qui la dessinent étaient cités, jamais essayés.
+
+**La décision :** une troisième leçon suit l'invite. Chaque système a son outil : Starship sous Linux, Oh My Zsh sur Mac, Oh My Posh sous Windows. Le terminal de l'application affiche trois thèmes au choix par système, recopiés des vrais outils, sans police à installer. L'exercice finit par un menu secret : une commande `menu` qui montre son propre aide-mémoire.
+
+**L'impact :** un terminal qui donne envie d'y revenir, et une branche qu'on ne peut plus confondre. La leçon rappelle aussi qu'un thème est un programme, à prendre à la source.
+
+---
+
 ## 🔒 22 décembre 2026 — Le terminal refuse ce qu'une vraie machine refuserait
 
 *Réseau · SSH · PowerShell · module IA*

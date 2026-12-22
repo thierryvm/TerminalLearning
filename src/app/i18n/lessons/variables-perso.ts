@@ -167,12 +167,12 @@ export const VARIABLES_PERSO_EN: ModuleBody['lessons'] = {
       },
       {
         content:
-          'Want to go further? Starship is a free program that draws a ready-made prompt, with the Git branch and much more. Now you know how it works: it starts from a line of your `~/.bashrc`. Install this kind of tool from its official site or your package manager, and read a script before you run it.',
+          'Free programs draw a ready-made prompt, with icons and the Git branch. They start like yours: from a line of your `~/.bashrc`. That is the next lesson, and you already know how they do it.',
         contentByEnv: {
           macos:
-            'Want to go further? Starship draws a ready-made prompt, with the Git branch and much more; Oh My Zsh brings themes and shortcuts for zsh. Both are free. Now you know how they work: they start from your `~/.zshrc`. Install this kind of tool from its official site or your package manager, and read a script before you run it.',
+            'Free programs draw a ready-made prompt, with icons and the Git branch. They start like yours: from a line of your `~/.zshrc`. That is the next lesson, and you already know how they do it.',
           windows:
-            'Want to go further? Starship and Oh My Posh are two free programs that draw a ready-made prompt, with the Git branch and much more. Now you know how they work: they start from a line of your profile. Install this kind of tool from its official site or with `winget`, and read a script before you run it.',
+            'Free programs draw a ready-made prompt, with icons and the Git branch. They start like yours: from a line of your profile. That is the next lesson, and you already know how they do it.',
         },
       },
     ],
