@@ -19,7 +19,7 @@ export function exerciseAccepts(validate: ValidateFn, command: string, env: EnvI
  * prints an error, e.g. a relative path typed from another directory.)
  */
 const plainPaths = (c: string): string =>
-  c.replace(/([\s(])(["']?)(?:\.\/|~\/|\$home\/|\/home\/user\/|c:\/users\/user\/)(?=[\w.])/g, '$1$2').replace(/(["'])([\w./-]+)\1/g, '$2');
+  c.replace(/([\s(])(["']?)(?:\.\/|~\/|\$home\/|\/home\/user\/|(?:c:)?\/users\/user\/)(?=[\w.])/g, '$1$2').replace(/(["'])([\w./-]+)\1/g, '$2');
 
 export const validatePwd: ValidateFn = (cmd, env) => {
     const c = cmd.trim().toLowerCase();

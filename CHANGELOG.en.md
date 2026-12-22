@@ -5,6 +5,18 @@
 
 ---
 
+## 🍎 22 December 2026 — On a Mac, the home folder is in /Users
+
+*Terminal · lessons · macOS mode*
+
+**The challenge:** in macOS mode, `pwd` answered `/home/user`, as on Linux. A real Mac keeps its accounts in `/Users`. Learners were therefore taught a path that does not exist on their machine.
+
+**The decision:** the macOS terminal now works in `/Users/user`, and `/home/user` answers “no such file or directory” there, as on a Mac. The change covers every command that prints a full path, the Tab key and the lessons, in French and in English. The expected answers were captured in a real zsh, which revealed two other gaps, fixed too: `cd -` shortens the home folder to `~`, and the prompt becomes that of a new Mac, `user@terminal-lab ~ %`, taken from Apple's own file. The former `➜` arrow came from a theme you have to install yourself.
+
+**The impact:** each of the three systems shows its real path: `/home/user`, `/Users/user` and `C:\Users\user`. Learners' progress is not affected.
+
+---
+
 ## 🧭 22 December 2026 — The very first lesson no longer whispers the answer
 
 *Exercises · Navigation*

@@ -74,7 +74,7 @@ describe('history (zsh, macOS)', () => {
     expect(run('macos', ['pwd', 'ls', 'echo visible', 'history 2']).text).toEqual(['    2  ls', '    3  echo visible']);
   });
 
-  it('keeps a line that starts with a space out (Oh My Zsh)', () => {
+  it('keeps a line that starts with a space out (hist_ignore_space, set in the .zshrc)', () => {
     expect(run('macos', [' export JETON=abc123', 'echo $JETON', 'history']).text).toEqual(['    1  echo $JETON']);
   });
 
