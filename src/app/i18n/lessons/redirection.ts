@@ -13,11 +13,17 @@ export const REDIRECTION_EN: ModuleBody = {
         },
         {
           content: '$ echo "Bonjour" > salutation.txt\n$ cat salutation.txt\nBonjour',
+          contentByEnv: {
+            windows: 'PS> Write-Output "Bonjour" > salutation.txt\nPS> Get-Content salutation.txt\nBonjour',
+          },
           label: '> Write to a file',
         },
         {
           content:
             '$ echo "Première ligne" > fichier.txt\n$ echo "Deuxième ligne" >> fichier.txt\n$ cat fichier.txt\nPremière ligne\nDeuxième ligne',
+          contentByEnv: {
+            windows: 'PS> Write-Output "Première ligne" > fichier.txt\nPS> Write-Output "Deuxième ligne" >> fichier.txt\nPS> Get-Content fichier.txt\nPremière ligne\nDeuxième ligne',
+          },
           label: '>> Append to a file',
         },
         {
@@ -26,19 +32,15 @@ export const REDIRECTION_EN: ModuleBody = {
         },
         {
           content: '$ ls -la > liste-fichiers.txt\n$ cat liste-fichiers.txt\n[list of all the files]',
+          contentByEnv: {
+            windows: 'PS> Get-ChildItem -Name > liste-fichiers.txt\nPS> Get-Content liste-fichiers.txt\ndocuments\ndownloads\nprojets\n.bashrc\n.profile\n.zshrc',
+          },
           label: 'Save the result of a command',
         },
       ],
       exercise: {
-        instruction: 'Create a file `bonjour.txt` containing "Bonjour le monde!" with echo and `>`.',
-        instructionByEnv: {
-          windows:
-            'Create `bonjour.txt` with `Write-Output "Bonjour le monde!" > bonjour.txt` or `echo "Bonjour le monde!" > bonjour.txt`.',
-        },
-        hint: 'Type: echo "Bonjour le monde!" > bonjour.txt',
-        hintByEnv: {
-          windows: 'Type: echo "Bonjour le monde!" > bonjour.txt (also works in PowerShell)',
-        },
+        instruction: 'Create a file `bonjour.txt` that contains the sentence `Bonjour le monde!`.',
+        hint: 'Have the sentence displayed, in quotes, then send it to the file instead of the screen.',
         successMessage: 'Excellent! You can now create files by redirection.',
       },
     },
@@ -50,11 +52,11 @@ export const REDIRECTION_EN: ModuleBody = {
             'The pipe `|` connects the output of one command to the input of the next. It is one of the most powerful features of the Unix terminal.',
         },
         {
-          content: '$ ls | wc -l\n3',
+          content: '$ ls documents | wc -l\n2',
           contentByEnv: {
-            windows: 'PS> (Get-ChildItem -Directory | Measure-Object).Count\n3',
+            windows: 'PS> Get-ChildItem documents | Measure-Object\n\nCount             : 2\nAverage           : \nSum               : \nMaximum           : \nMinimum           : \nStandardDeviation : \nProperty          : \n',
           },
-          labelByEnv: { windows: 'Count the folders' },
+          labelByEnv: { windows: 'Count the files' },
           label: 'Count the files',
         },
         {
@@ -86,14 +88,9 @@ export const REDIRECTION_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction: 'Use a pipe to count the files in the current directory: `ls | wc -l`.',
-        instructionByEnv: {
-          windows: 'Count the files with a PowerShell pipe: `Get-ChildItem | Measure-Object`.',
-        },
-        hint: 'Type "ls | wc -l"',
-        hintByEnv: {
-          windows: 'Type "Get-ChildItem | Measure-Object" (the PowerShell equivalent of ls | wc -l)',
-        },
+        instruction: 'How many items are there in the current directory? Have the terminal count them, in a single line.',
+        hint: 'List the directory, then send the list, with a pipe, to the command that counts lines.',
+        hintByEnv: { windows: 'List the directory, then send the list, with a pipe, to the command that measures (Measure).' },
         successMessage: 'Well done! You have now mastered pipes — the essence of the command line.',
       },
     },
@@ -110,11 +107,11 @@ export const REDIRECTION_EN: ModuleBody = {
         },
         {
           content:
-            "$ ls fichier-inexistant\nls: cannot access 'fichier-inexistant': No such file or directory\n\n$ ls fichier-inexistant 2> erreurs.log\n# The error goes into the file, nothing is displayed\n\n$ ls documents/ 2> erreurs.log\nnotes.txt  rapport.md\n# stdout is displayed, stderr goes into the file",
+            '$ ls absent.pdf\nls: cannot access \'absent.pdf\': No such file or directory\n\n$ ls absent.pdf 2> erreurs.log\n# The error goes into the file, nothing is displayed\n\n$ ls documents/ 2> erreurs.log\nnotes.txt  rapport.md\n# stdout is displayed, stderr goes into the file',
           label: '2> — redirect stderr alone',
           contentByEnv: {
             windows:
-              'PS> Get-Item fichier-inexistant\nGet-Item : Cannot find path...\n\nPS> Get-Item fichier-inexistant 2> erreurs.txt\n# The error goes into the file\n\nPS> Get-Item documents 2> erreurs.txt\ndirectory: C:\\Users\\user\\documents',
+              'PS> Get-Item absent.pdf 2> erreurs.log\n# The error goes into the file, nothing is displayed\n\nPS> Get-ChildItem documents -Name 2> erreurs.log\nnotes.txt\nrapport.md\n# The result is displayed, the errors go into the file',
           },
           labelByEnv: {
             windows: '2> — redirect errors (PowerShell)',
@@ -146,33 +143,18 @@ export const REDIRECTION_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction:
-          'List a file that does not exist while sending the error message to a file: `ls fichier-inexistant 2> erreurs.txt`. Then read back what the file captured with `cat erreurs.txt`.',
-        instructionByEnv: {
-          windows:
-            'Ask for a file that does not exist while sending the error to a file: `Get-Item fichier-inexistant 2> erreurs.txt`. Then read it back with `Get-Content erreurs.txt`.',
-        },
-        hint: 'Type "ls fichier-inexistant 2> erreurs.txt", then "cat erreurs.txt"',
-        hintByEnv: {
-          windows: 'Type "Get-Item fichier-inexistant 2> erreurs.txt", then "Get-Content erreurs.txt"',
-        },
+        instruction: 'Ask for a file that does not exist, but keep the error message in a file instead of displaying it. Then read what that file captured.',
+        hint: 'Each step says the result to reach. The theory shows the command with another example: adapt it.',
         successMessage: 'Perfect! You can now handle stdout and stderr separately.',
         steps: [
           {
-            instruction: 'Trigger an error and capture it: `ls fichier-inexistant 2> erreurs.txt`.',
-            instructionByEnv: {
-              windows: 'Trigger an error and capture it: `Get-Item fichier-inexistant 2> erreurs.txt`.',
-            },
-            hint: 'Type: ls fichier-inexistant 2> erreurs.txt',
-            hintByEnv: { windows: 'Type: Get-Item fichier-inexistant 2> erreurs.txt' },
+            instruction: 'List `fichier-inexistant`, which does not exist, and send the error to `erreurs.txt`. Nothing must be displayed.',
+            instructionByEnv: { windows: 'Ask for the item `fichier-inexistant`, which does not exist, and send the error to `erreurs.txt`. Nothing must be displayed.' },
+            hint: 'The error channel has a number: stick it in front of the redirection symbol.',
           },
           {
-            instruction: 'Nothing was displayed: the error is in the file. Read it with `cat erreurs.txt`.',
-            instructionByEnv: {
-              windows: 'Nothing was displayed: the error is in the file. Read it with `Get-Content erreurs.txt`.',
-            },
-            hint: 'Type: cat erreurs.txt',
-            hintByEnv: { windows: 'Type: Get-Content erreurs.txt' },
+            instruction: 'Nothing was displayed: the error is in `erreurs.txt`. Read it.',
+            hint: 'The command that displays the contents of a file, seen in the Reading module.',
           },
         ],
       },
@@ -214,14 +196,9 @@ export const REDIRECTION_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction: 'Use `tee` to display and save the list of your files: `ls | tee ma-liste.txt`.',
-        instructionByEnv: {
-          windows: 'Use `Tee-Object` to display and save: `Get-ChildItem | Tee-Object -FilePath ma-liste.txt`.',
-        },
-        hint: 'Type: ls | tee ma-liste.txt',
-        hintByEnv: {
-          windows: 'Type: Get-ChildItem | Tee-Object -FilePath ma-liste.txt',
-        },
+        instruction: 'Display the list of your files and keep a copy of it in `ma-liste.txt`, in a single command.',
+        hint: 'The command that lists, a pipe, then the one of the lesson and the name of the file.',
+        hintByEnv: { windows: 'The command that lists, a pipe, then the one of the lesson with its `-FilePath` parameter and the name of the file.' },
         successMessage: 'Excellent! tee is an essential tool for deployment scripts and logs.',
       },
     },
