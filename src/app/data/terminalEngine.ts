@@ -2251,16 +2251,18 @@ function runCompareObject(state: TerminalState, rest: string): CommandOutput {
 /**
  * `ForEach-Object { ($_ -split ' ')[-4] }` and its twin `$_.Split(' ')[0]`: one
  * word of each line, counted from the end when the number is negative. Null for
- * any other block. Checked against PowerShell 7.6 on 22 December 2026: a line
- * that is too short gives nothing.
+ * any other block. `$_.Line` is the text of a Select-String match. Checked
+ * against PowerShell 7.6 on 22 December 2026: a line that is too short gives
+ * nothing, and `-split` ignores case while `.Split()` does not.
  */
 function psPickWord(text: string, input: string[]): string[] | null {
   const block = /\{(.*)\}\s*$/s.exec(text)?.[1].trim() ?? '';
-  const m = /^\(\s*\$_\s+-split\s+(['"])(.)\1\s*\)\s*\[\s*(-?\d{1,3})\s*\]$/i.exec(block) ?? /^\$_\.split\(\s*(['"])(.)\1\s*\)\s*\[\s*(-?\d{1,3})\s*\]$/i.exec(block);
+  const m = /^\(\s*\$_(?:\.line)?\s+-split\s+(['"])(.)\1\s*\)\s*\[\s*(-?\d{1,3})\s*\]$/i.exec(block) ?? /^\$_(?:\.line)?\.split\(\s*(['"])(.)\1\s*\)\s*\[\s*(-?\d{1,3})\s*\]$/i.exec(block);
   // `-split` reads a regular expression: only characters that mean themselves.
   if (!m || /[\\^$.|?*+()[\]{}]/.test(m[2])) return null;
   const at = Number(m[3]);
-  return input.flatMap((line) => line.split(m[2]).at(at) ?? []);
+  const separator = block.startsWith('(') ? new RegExp(m[2], 'i') : m[2];
+  return input.flatMap((line) => line.split(separator).at(at) ?? []);
 }
 
 /** Script blocks (`Sort-Object { [int]$_ }`) are not simulated: say so rather than print a false error. */
@@ -2338,7 +2340,7 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
     case 'sls':
     case 'findstr': {
       // Select-String ignores case by default; findstr only with /I.
-      const pattern = psParam(args, '-pattern') ?? args.find((a) => !a.startsWith('-') && !a.startsWith('/')) ?? '';
+      const pattern = psParam(args, '-pattern') ?? args.find((a) => !a.startsWith('-') && !(cmd === 'findstr' && a.startsWith('/'))) ?? '';
       const ignoreCase = cmd !== 'findstr' || args.some((a) => a.toLowerCase() === '/i');
       const compiled = grepPattern([pattern], { dialect: 'js', ignoreCase });
       if (!compiled.ok) return same([{ text: `${cmd === 'findstr' ? 'findstr' : 'Select-String'}: ${compiled.error}`, type: 'error' }]);
@@ -2525,7 +2527,6 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
       if (env === 'windows') return runSimple(state, text, env);
       return runDiffTool(state, args, stdin, env);
 
-    case 'less':
     case 'foreach-object':
     case 'foreach':
     case '%': {
@@ -2537,10 +2538,12 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
     case 'format-list':
     case 'fl': {
       const events = env === 'windows' && stdinIsObjects ? groupedRows(input) : null;
-      const list = events && listEvents(state, events.map((r) => r.row));
+      const names = (psParam(args, '-property') ?? args.filter((a) => !a.startsWith('-')).join(',')).split(',').map((n) => n.trim()).filter(Boolean);
+      const list = events && listEvents(state, events.map((r) => r.row), names);
       return same(outLines(list?.length ? list : input));
     }
 
+    case 'less':
     case 'more':
     case 'format-table':
     case 'ft':

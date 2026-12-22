@@ -14,7 +14,9 @@ const SEALS = 'empreintes.txt';
 const note = (state: TerminalState): string => homeFileContent(state, NOTE) ?? '';
 /** An address on its own: `198.51.100.140` is not found in `198.51.100.1400`. */
 const names = (text: string, word: string): boolean => new RegExp(`(?<![\\w.])${word.replace(/\./g, '\\.')}(?![\\w]|\\.\\d)`, 'i').test(text);
-const hasAddress = (state: TerminalState): boolean => names(note(state), CASE.address);
+/** A copy of the log is not a finding: two of its lines are already too many. */
+const copied = (text: string): boolean => text.split('\n').filter((l) => /sshd\[\d+\]:|"GET \//.test(l)).length > 1;
+const hasAddress = (state: TerminalState): boolean => names(note(state), CASE.address) && !copied(note(state));
 const hasAccount = (state: TerminalState): boolean => hasAddress(state) && names(note(state), CASE.account);
 const hasTime = (state: TerminalState): boolean => hasAccount(state) && /(?<!\d)0?3\s?[:hH]\s?47(?!\d)/.test(note(state));
 const sealed = (state: TerminalState): boolean => {
@@ -22,14 +24,17 @@ const sealed = (state: TerminalState): boolean => {
   return [CASE_SSH, CASE_WEB].every((log) => text.includes(fingerprint(log)));
 };
 
-/** The evidence itself was changed, or a fact already written was wiped. */
-function broken({ state, prevState }: ExerciseCheckContext): string | undefined {
+/** What every step says first: the evidence was changed, the file is in the wrong folder, the note is a copy or was wiped. */
+function trouble(ctx: ExerciseCheckContext, known: Array<(state: TerminalState) => boolean>): string | undefined {
+  const { state } = ctx;
   if (homeFileContent(state, 'journaux', 'ssh.log') !== CASE_SSH || homeFileContent(state, 'journaux', 'access.log') !== CASE_WEB) {
     return 'Un des deux journaux a changé ou disparu : la preuve n\'est plus bonne. Cliquez sur « Réinitialiser » pour les retrouver.';
   }
-  return note(prevState).length > note(state).length && hasAddress(prevState) && !hasAddress(state)
-    ? '`>` a remplacé toute votre note. Réécrivez le premier constat, puis ajoutez les suivants avec `>>`.'
-    : undefined;
+  if (/>|tee|out-file|cp |mv |copy|move/i.test(ctx.command) && [NOTE, SEALS].some((f) => homeFileContent(state, 'journaux', f) !== undefined && homeFileContent(ctx.prevState, 'journaux', f) !== homeFileContent(state, 'journaux', f))) {
+    return 'Ce fichier est dans le dossier `journaux`. Revenez dans votre dossier personnel, puis écrivez-le là.';
+  }
+  if (copied(note(state))) return 'C\'est une copie du journal. Un rapport donne des faits : recommencez la note avec l\'adresse seulement.';
+  return known.every((fact) => fact(state)) ? undefined : 'Un constat déjà écrit n\'est plus dans `incident.md` : `>` remplace toute la note. Réécrivez ce qui manque, puis ajoutez la suite avec `>>`.';
 }
 
 export const missionEnquete: Lesson = {
@@ -61,7 +66,7 @@ export const missionEnquete: Lesson = {
     {
       type: 'warning',
       content:
-        'Une entreprise touchée doit prévenir vite. En Belgique, les organisations soumises à la loi NIS2 signalent un incident important au CCB (Centre pour la Cybersécurité Belgique) en 24 heures. En France, l\'ANSSI joue ce rôle. Vos trois lignes de faits, prêtes le matin même, valent mieux qu\'un beau rapport dans un mois.',
+        'Une entreprise touchée doit prévenir vite. En Belgique, les organisations soumises à la loi NIS2 signalent un incident important au CCB (Centre pour la Cybersécurité Belgique) dans les 24 heures après l\'avoir découvert. En France, l\'ANSSI joue ce rôle. Vos trois lignes de faits, prêtes le matin même, valent mieux qu\'un beau rapport dans un mois.',
     },
     {
       type: 'tip',
@@ -78,7 +83,7 @@ export const missionEnquete: Lesson = {
         hint: 'Affichez les connexions réussies de la nuit. L\'une suit une rafale d\'échecs sur le même compte, depuis Internet. Écrivez ensuite avec `echo` et une redirection.',
         check: ({ state }) => hasAddress(state),
         warn: (ctx) => {
-          if (broken(ctx)) return broken(ctx);
+          if (trouble(ctx, [])) return trouble(ctx, []);
           if (names(note(ctx.state), CASE.loudest)) return 'Cette adresse a fait beaucoup de bruit, mais est-elle entrée ? Cherchez une connexion acceptée à son nom.';
           return names(note(ctx.state), '192.168.1.44') ? 'Cette adresse est interne, à 8 h 30, après une seule erreur : un employé mal réveillé. Cherchez plus tôt dans la nuit.' : undefined;
         },
@@ -87,20 +92,20 @@ export const missionEnquete: Lesson = {
         instruction: 'Avec quel compte ? Ajoutez son nom à `incident.md`, sans effacer l\'adresse.',
         hint: 'Le nom du compte est sur la même ligne que la connexion acceptée. `>` remplace, `>>` ajoute.',
         check: ({ state }) => hasAccount(state),
-        warn: broken,
+        warn: (ctx) => trouble(ctx, [hasAddress]),
       },
       {
         instruction: 'À quelle heure ? Ajoutez l\'heure et les minutes de la connexion réussie, par exemple `08:30`.',
         hint: 'L\'heure de la connexion acceptée, et non celle du premier échec.',
         check: ({ state }) => hasTime(state),
-        warn: (ctx) => broken(ctx) ?? (/(?<!\d)0?3\s?[:hH]\s?4[56](?!\d)/.test(note(ctx.state)) ? 'C\'est l\'heure d\'un échec. Reprenez la ligne de la connexion acceptée.' : undefined),
+        warn: (ctx) => trouble(ctx, [hasAddress, hasAccount]) ?? (/(?<!\d)0?3\s?[:hH]\s?4[56](?!\d)/.test(note(ctx.state)) ? 'C\'est l\'heure d\'un échec. Reprenez la ligne de la connexion acceptée.' : undefined),
       },
       {
         instruction: 'Scellez les preuves : enregistrez l\'empreinte SHA-256 des **deux** journaux dans `empreintes.txt`, dans votre dossier personnel.',
         hint: 'Une seule commande peut mesurer les deux fichiers. Envoyez son résultat dans le fichier demandé.',
         check: ({ state }) => hasTime(state) && sealed(state),
         warn: (ctx) => {
-          if (broken(ctx)) return broken(ctx);
+          if (trouble(ctx, [hasAddress, hasAccount, hasTime])) return trouble(ctx, [hasAddress, hasAccount, hasTime]);
           const text = (homeFileContent(ctx.state, SEALS) ?? '').toLowerCase();
           if (!text) return undefined;
           return [CASE_SSH, CASE_WEB].some((log) => text.includes(fingerprint(log))) ? 'Il manque l\'empreinte de l\'autre journal.' : 'Ce fichier ne contient pas l\'empreinte des deux journaux. Mesurez `ssh.log` et `access.log`, dans le dossier `journaux`.';

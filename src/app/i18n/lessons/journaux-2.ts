@@ -18,10 +18,10 @@ export const JOURNAUX_2_EN: ModuleBody['lessons'] = {
       },
       {
         content:
-          'SSH writes `Accepted` when the login succeeds, and `Failed password` when it fails. `invalid user` marks an account that does not exist: the attacker guesses the names too.\n\n**Ranking, in four beats.** This is the most useful chain of the whole module.\n• `grep -oE` keeps only the piece that matches, instead of the whole line. The pattern `from [0-9.]+` means: “from”, then digits and dots.\n• `sort` puts identical lines side by side.\n• `uniq -c` merges identical lines and counts them.\n• `sort -rn` ranks by number, from the largest to the smallest.',
+          'SSH writes `Accepted` when the login succeeds, and `Failed password` when it fails. `invalid user` marks an account that does not exist: the attacker guesses the names too.\n\n**Ranking, in four beats.** This is the most useful chain of the whole module.\n• `grep -oE` keeps only the piece that matches, instead of the whole line. Between square brackets, you write the allowed characters, and `+` means “one or more”. `port [0-9]+` keeps the word “port”, then digits. An address mixes digits and dots: `[0-9.]`.\n• `sort` puts identical lines side by side.\n• `uniq -c` merges identical lines and counts them.\n• `sort -rn` ranks by number, from the largest to the smallest.',
         contentByEnv: {
           windows:
-            'SSH writes `Accepted` when the login succeeds, and `Failed password` when it fails. `invalid user` marks an account that does not exist: the attacker guesses the names too.\n\n**Ranking, in three beats.** This is the most useful chain of the whole module.\n• `ForEach-Object { ($_ -split \' \')[-4] }` cuts each line at the spaces and keeps only one word. `[0]` is the first word, `[-1]` the last, `[-4]` the fourth from the end: that is where the address stands in a line of SSH.\n• `Group-Object` merges identical values and counts them.\n• `Sort-Object Count -Descending` ranks by number, from the largest to the smallest.',
+            'SSH writes `Accepted` when the login succeeds, and `Failed password` when it fails. `invalid user` marks an account that does not exist: the attacker guesses the names too.\n\n**Ranking, in three beats.** This is the most useful chain of the whole module.\n• `ForEach-Object { ($_ -split \' \')[-2] }` cuts each line at the spaces and keeps only one word. `[0]` is the first word, `[-1]` the last, `[-2]` the one before the last. On a line of failure, count from the end to find the place of the address.\n• `Group-Object` merges identical values and counts them.\n• `Sort-Object Count -Descending` ranks by number, from the largest to the smallest.',
         },
       },
       {
@@ -81,12 +81,12 @@ export const JOURNAUX_2_EN: ModuleBody['lessons'] = {
       },
       {
         content:
-          '**The response code tells the story.**\n• **200**: the page was sent. This is where the damage is.\n• **403**: the page exists, but it is refused.\n• **404**: the page does not exist.\n\nA long series of 404 in a few seconds is the signature of a **scanner**: a program tries well-known addresses, such as `/.env`, `/.git/HEAD` or `/wp-login.php`. Nobody types that by hand.\n\nThe code stands right after a quotation mark and a space. To avoid mistaking it for a size or a time, look for it with its quotation mark, between single quotes: `\'" 404 \'`.',
+          '**The response code tells the story.**\n• **200**: the page was sent. This is where the damage is.\n• **403**: access is refused.\n• **404**: the page does not exist.\n\nA long series of 404 in a few seconds is the signature of a **scanner**: a program tries well-known addresses, such as `/.env`, `/.git/HEAD` or `/wp-login.php`. Nobody types that by hand.\n\nThe code stands right after a quotation mark and a space. To avoid mistaking it for a size or a time, look for it with its quotation mark, between single quotes: `\'" 404 \'`.',
       },
       {
         content: '$ grep \'" 403 \' journaux/access.log\n203.0.113.66 - - [14/Dec/2026:02:12:58 +0100] "GET /admin/ HTTP/1.1" 403 162 "-" "curl/8.5.0"\n$ cut -d \' \' -f 9 journaux/access.log | sort | uniq -c | sort -rn\n      8 200\n      4 404\n      1 403',
         contentByEnv: {
-          windows: 'PS> Select-String \'" 403 \' journaux/access.log\njournaux\\access.log:9:203.0.113.66 - - [14/Dec/2026:02:12:58 +0100] "GET /admin/ HTTP/1.1" 403 162 "-" "curl/8.5.0"\nPS> Get-Content journaux/access.log | ForEach-Object { ($_ -split \' \')[8] } | Group-Object | Sort-Object Count -Descending\n\nCount Name                      Group\n----- ----                      -----\n    8 200                       {200, 200, 200, 200, 200, 200, 200, 200}\n    4 404                       {404, 404, 404, 404}\n    1 403                       {403}',
+          windows: 'PS> Select-String \'" 403 \' journaux/access.log\njournaux\\access.log:9:203.0.113.66 - - [14/Dec/2026:02:12:58 +0100] "GET /admin/ HTTP/1.1" 403 162 "-" "curl/8.5.0"\nPS> Get-Content journaux/access.log | ForEach-Object { ($_ -split \' \')[8] } | Group-Object | Sort-Object Count -Descending\n\nCount Name                      Group\n----- ----                      -----\n    8 200                       {200, 200, 200, 200…}\n    4 404                       {404, 404, 404, 404}\n    1 403                       {403}',
         },
         label: 'The refusals, then the ranking of the codes',
       },
@@ -104,7 +104,7 @@ export const JOURNAUX_2_EN: ModuleBody['lessons'] = {
       },
       {
         content:
-          'When a file has leaked, find out **who else** took it, and since when. In Europe, a leak of personal data that puts people at risk is reported to the data protection authority within 72 hours: the APD in Belgium, the CNIL in France. The access log answers their first question: how many times?',
+          'When a file has leaked, find out **who else** took it, and since when. In Europe, a leak of personal data that puts people at risk is reported to the data protection authority within 72 hours of discovering it: the APD in Belgium, the CNIL in France. The access log answers their first question: how many times?',
       },
     ],
     exercise: {
@@ -150,7 +150,7 @@ export const JOURNAUX_2_EN: ModuleBody['lessons'] = {
       },
       {
         content:
-          'A company that was hit must warn quickly. In Belgium, the organisations covered by the NIS2 law report a significant incident to the CCB (Centre for Cybersecurity Belgium) within 24 hours. In France, ANSSI plays this role. Your three lines of facts, ready the same morning, are worth more than a fine report in a month.',
+          'A company that was hit must warn quickly. In Belgium, the organisations covered by the NIS2 law report a significant incident to the CCB (Centre for Cybersecurity Belgium) within 24 hours of discovering it. In France, ANSSI plays this role. Your three lines of facts, ready the same morning, are worth more than a fine report in a month.',
       },
       {
         content:

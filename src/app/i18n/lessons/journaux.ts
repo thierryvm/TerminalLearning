@@ -104,10 +104,10 @@ export const JOURNAUX_EN: ModuleBody = {
         },
         {
           content:
-            '**Two commands, two questions.**\n• `who`: who is here **right now**? In brackets, the address the person comes from.\n• `last`: who **came**, newest first, with the duration. `last user` keeps only one account. `still logged in` means just that: the session is open.\n\nThe addresses in `192.168.` or `10.` come from the internal network. Any other address comes from the Internet: is that normal for this account?',
+            '**Two commands, two questions.**\n• `who`: who is here **right now**? In brackets, the address the person comes from.\n• `last`: who **came**, newest first, with the duration. `last user` keeps only one account. `still logged in` means just that: the session is open.\n\nThe addresses in `192.168.` or `10.` come from the internal network. Here, any other address comes from the Internet: is that normal for this account?',
           contentByEnv: {
             windows:
-              '**Two commands, two questions.**\n• `query user`: who is here **right now**? `console` means the screen of the machine, `rdp-tcp` the remote desktop.\n• `Get-WinEvent` with a filter on `Id`: who **came**? `4624` is a successful login, `4625` a failure.\n\nThe table cuts the message at its first line. Add `| Format-List` to read it in full, with the address of origin. Here, the messages are shortened: the real ones are about thirty lines long. `Logon Type: 10` means remote desktop.\n\nThe addresses in `192.168.` or `10.` come from the internal network. Any other address comes from the Internet: is that normal for this account?',
+              '**Two commands, two questions.**\n• `query user`: who is here **right now**? `console` means the screen of the machine, `rdp-tcp` the remote desktop.\n• `Get-WinEvent` with a filter on `Id`: who **came**? `4624` is a successful login, `4625` a failure.\n\nThe table cuts the message at its first line. Add `| Format-List` to read it in full, with the address of origin. Here, the messages are shortened: the real ones are about thirty lines long. `Logon Type: 10` means remote desktop.\n\nThe addresses in `192.168.` or `10.` come from the internal network. Here, any other address comes from the Internet: is that normal for this account?',
           },
         },
         {

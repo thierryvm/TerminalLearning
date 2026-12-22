@@ -86,7 +86,7 @@ const lireUnJournal: Lesson = {
           return shown.length === 5 && shown.every((l) => LAST_FIVE.includes(l));
         },
         warn: ({ env, lines, command }) =>
-          env === 'linux' && /journalctl/.test(command) && !output(lines).includes('boulangerie')
+          env === 'linux' && /^journalctl/.test(command.trim()) && !output(lines).includes('boulangerie')
             ? 'Le journal vous cache les lignes des autres comptes : recommencez avec les droits d\'administrateur.'
             : undefined,
       },
@@ -102,7 +102,11 @@ const lireUnJournal: Lesson = {
           ctx.env === 'windows'
             ? shownEvents(ctx).length === 6 && shownEvents(ctx).every((id) => id === 4624 || id === 4625)
             : showsExactly(SERVER_LOG, (l) => l.includes(' sshd['), ctx),
-        warn: (ctx) => (ctx.env === 'linux' && /journalctl/.test(ctx.command) && !output(ctx.lines).includes('boulangerie') ? 'Rien à voir : avez-vous gardé les droits d\'administrateur, et le bon nom de service ?' : undefined),
+        warn: ({ env, lines, command }) => {
+          if (env !== 'linux' || output(lines).includes('boulangerie')) return undefined;
+          if (/^journalctl/.test(command.trim())) return 'Le journal vous cache les lignes des autres comptes : recommencez avec les droits d\'administrateur.';
+          return /journalctl\b.*(-u|--unit)/.test(command) ? 'Aucune ligne : vérifiez le nom du service.' : undefined;
+        },
       },
       {
         instruction: 'Une connexion à 02:31, quand tout le monde dort : notez-la, vous y reviendrez. Autre chose est en panne. N\'affichez que les erreurs du journal : quel service n\'a pas démarré ?',
@@ -153,10 +157,10 @@ const connexions: Lesson = {
     {
       type: 'text',
       content:
-        '**Deux commandes, deux questions.**\n• `who` : qui est là **en ce moment** ? Entre parenthèses, l\'adresse d\'où vient la personne.\n• `last` : qui est **venu**, du plus récent au plus ancien, avec la durée. `last user` ne garde qu\'un compte. `still logged in` veut dire : toujours connecté.\n\nLes adresses en `192.168.` ou `10.` viennent du réseau interne. Une autre adresse vient d\'Internet : est-ce normal pour ce compte ?',
+        '**Deux commandes, deux questions.**\n• `who` : qui est là **en ce moment** ? Entre parenthèses, l\'adresse d\'où vient la personne.\n• `last` : qui est **venu**, du plus récent au plus ancien, avec la durée. `last user` ne garde qu\'un compte. `still logged in` veut dire : toujours connecté.\n\nLes adresses en `192.168.` ou `10.` viennent du réseau interne. Ici, toute autre adresse vient d\'Internet : est-ce normal pour ce compte ?',
       contentByEnv: {
         windows:
-          '**Deux commandes, deux questions.**\n• `query user` : qui est là **en ce moment** ? `console` désigne l\'écran de la machine, `rdp-tcp` le bureau à distance.\n• `Get-WinEvent` avec un filtre sur `Id` : qui est **venu** ? `4624` est une connexion réussie, `4625` un échec.\n\nLe tableau coupe le message à sa première ligne. Ajoutez `| Format-List` pour le lire en entier, avec l\'adresse d\'origine. Ici, les messages sont raccourcis : les vrais font une trentaine de lignes. `Logon Type: 10` veut dire bureau à distance.\n\nLes adresses en `192.168.` ou `10.` viennent du réseau interne. Une autre adresse vient d\'Internet : est-ce normal pour ce compte ?',
+          '**Deux commandes, deux questions.**\n• `query user` : qui est là **en ce moment** ? `console` désigne l\'écran de la machine, `rdp-tcp` le bureau à distance.\n• `Get-WinEvent` avec un filtre sur `Id` : qui est **venu** ? `4624` est une connexion réussie, `4625` un échec.\n\nLe tableau coupe le message à sa première ligne. Ajoutez `| Format-List` pour le lire en entier, avec l\'adresse d\'origine. Ici, les messages sont raccourcis : les vrais font une trentaine de lignes. `Logon Type: 10` veut dire bureau à distance.\n\nLes adresses en `192.168.` ou `10.` viennent du réseau interne. Ici, toute autre adresse vient d\'Internet : est-ce normal pour ce compte ?',
       },
     },
     {
@@ -202,14 +206,17 @@ const connexions: Lesson = {
         },
         warn: (ctx) => {
           if (ctx.env === 'windows') return shownEvents(ctx).includes(4624) && !output(ctx.lines).includes('Source Network Address') ? 'Le tableau coupe le message. Demandez le détail en liste pour voir l\'adresse d\'origine.' : undefined;
-          return shownLines(ctx).some((l) => l.startsWith('user ')) && /\blast\b/.test(ctx.command) ? 'Vous voyez tous les comptes. Ajoutez le nom de celui qui vous intéresse.' : undefined;
+          const shown = shownLines(ctx);
+          if (!/\blast\b/.test(ctx.command) || !shown.some((l) => l.startsWith('user '))) return undefined;
+          return shown.some((l) => l.startsWith('deploy ')) ? 'Vous voyez tous les comptes. Ajoutez le nom de celui qui vous intéresse.' : 'Ce compte n\'est pas le bon : l\'étape parle de `deploy`.';
         },
       },
       {
         instruction: 'D\'habitude : le jour, depuis le réseau interne. Cette nuit : depuis Internet. Gardez la preuve : enregistrez cet historique dans le fichier `preuves.txt`, dans votre dossier personnel.',
         hint: 'Rappelez votre dernière commande avec la flèche du haut, puis envoyez son résultat dans un fichier.',
-        check: (ctx) => proof(ctx).includes(INTRUDER) && /\bdeploy\b/.test(proof(ctx)),
-        warn: (ctx) => (homeFileContent(ctx.state, PROOF) !== undefined ? 'Le fichier existe, mais on n\'y trouve pas la connexion de la nuit : le compte et son adresse. Enregistrez le résultat de l\'étape précédente.' : undefined),
+        // The usual address too: a history, not one line copied by hand.
+        check: (ctx) => proof(ctx).includes(INTRUDER) && proof(ctx).includes('192.168.1.30') && /\bdeploy\b/.test(proof(ctx)),
+        warn: (ctx) => (homeFileContent(ctx.state, PROOF) !== undefined ? 'Le fichier existe, mais il ne contient pas tout l\'historique de `deploy` : la connexion de la nuit et les précédentes, avec leurs adresses. Enregistrez le résultat de l\'étape précédente.' : undefined),
       },
     ],
     setup: nightLogins,

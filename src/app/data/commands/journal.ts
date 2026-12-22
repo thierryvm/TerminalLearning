@@ -122,7 +122,7 @@ export function runJournalctl(state: TerminalState, args: string[], asRoot: bool
   const value = (key: string) => parsed.options.filter((o) => o.key === key).pop()?.value;
   const values = (key: string) => parsed.options.filter((o) => o.key === key).map((o) => o.value ?? '');
   const has = (key: string) => parsed.options.some((o) => o.key === key);
-  const now = Date.now();
+  const now = activityOf(state).now ?? Date.now();
 
   const format = value('o') ?? 'short';
   if (!Object.prototype.hasOwnProperty.call(FORMATS, format)) {
@@ -270,13 +270,17 @@ function eventRow(e: WindowsEvent): string {
  * `Get-WinEvent … | Format-List`: the whole message, which the table cuts at
  * its first line. PowerShell 7.6's layout: a long text goes on under itself.
  */
-export function listEvents(state: TerminalState, rows: string[]): string[] {
+export function listEvents(state: TerminalState, rows: string[], names: string[] = []): string[] {
   const { events } = activityOf(state);
+  // The names asked for, in their order; PowerShell leaves out those the event does not have.
+  const wanted = (names.length && !names.includes('*') ? names : ['TimeCreated', 'ProviderName', 'Id', 'Message']).map((n) => n.toLowerCase());
   const lines = rows.flatMap((row) => {
     const e = events.find((x) => eventRow(x) === row);
     if (!e) return [];
-    return ['', `TimeCreated  : ${eventTime(e.time)}`, `ProviderName : ${e.provider}`, `Id           : ${e.id}`,
-      ...e.message.split('\n').map((l, i) => (i ? `${' '.repeat(15)}${l}`.trimEnd() : `Message      : ${l}`))];
+    const values: Array<[string, string]> = [['TimeCreated', eventTime(e.time)], ['ProviderName', e.provider], ['Id', String(e.id)], ['LevelDisplayName', e.level], ['LogName', e.log], ['Message', e.message]];
+    const shown = wanted.flatMap((n) => values.filter(([name]) => name.toLowerCase() === n));
+    const width = Math.max(...shown.map(([name]) => name.length));
+    return shown.length ? ['', ...shown.flatMap(([name, value]) => value.split('\n').map((l, i) => (i ? `${' '.repeat(width + 3)}${l}`.trimEnd() : `${name.padEnd(width)} : ${l}`)))] : [];
   });
   return lines.length ? [...lines, ''] : [];
 }

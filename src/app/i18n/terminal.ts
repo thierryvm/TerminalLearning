@@ -861,6 +861,22 @@ const EXERCISE: Entry[] = [
  */
 const STEP_FEEDBACK: Entry[] = [
   [
+    'Ce compte n\'est pas le bon : l\'étape parle de `deploy`.',
+    'This is not the right account: the step is about `deploy`.',
+  ],
+  [
+    'Le classement est bon, mais il manque des adresses : affichez-les toutes.',
+    'The ranking is right, but addresses are missing: show them all.',
+  ],
+  [
+    'Ce fichier est dans le dossier `journaux`. Revenez dans votre dossier personnel, puis écrivez-le là.',
+    'This file is in the folder `journaux`. Go back to your home folder, then write it there.',
+  ],
+  [
+    'C\'est une copie du journal. Un rapport donne des faits : recommencez la note avec l\'adresse seulement.',
+    'This is a copy of the log. A report gives facts: start the note again with the address only.',
+  ],
+  [
     'Il manque l\'empreinte de l\'autre journal.',
     'The fingerprint of the other log is missing.',
   ],
@@ -869,8 +885,8 @@ const STEP_FEEDBACK: Entry[] = [
     'The log hides the lines of the other accounts from you: start again with administrator rights.',
   ],
   [
-    'Rien à voir : avez-vous gardé les droits d\'administrateur, et le bon nom de service ?',
-    'Nothing to see: did you keep the administrator rights, and the right name of the service?',
+    'Aucune ligne : vérifiez le nom du service.',
+    'No line: check the name of the service.',
   ],
   [
     'Vous voyez aussi des lignes moins graves. Choisissez le niveau des erreurs, un cran au-dessus de `warning`.',
@@ -885,8 +901,8 @@ const STEP_FEEDBACK: Entry[] = [
     'You see all the accounts. Add the name of the one you are interested in.',
   ],
   [
-    'Le fichier existe, mais on n\'y trouve pas la connexion de la nuit : le compte et son adresse. Enregistrez le résultat de l\'étape précédente.',
-    'The file exists, but the login of the night is not in it: the account and its address. Save the result of the previous step.',
+    'Le fichier existe, mais il ne contient pas tout l\'historique de `deploy` : la connexion de la nuit et les précédentes, avec leurs adresses. Enregistrez le résultat de l\'étape précédente.',
+    'The file exists, but it does not hold the whole history of `deploy`: the login of the night and the ones before, with their addresses. Save the result of the previous step.',
   ],
   [
     'Le fichier `journaux/{0}` a changé ou disparu. Cliquez sur « Réinitialiser » : dans une vraie enquête, on travaille toujours sur une copie.',
@@ -929,8 +945,8 @@ const STEP_FEEDBACK: Entry[] = [
     'One of the two logs changed or is gone: the evidence is no longer good. Click "Reset" to get them back.',
   ],
   [
-    '`>` a remplacé toute votre note. Réécrivez le premier constat, puis ajoutez les suivants avec `>>`.',
-    '`>` replaced your whole note. Write the first finding again, then add the next ones with `>>`.',
+    'Un constat déjà écrit n\'est plus dans `incident.md` : `>` remplace toute la note. Réécrivez ce qui manque, puis ajoutez la suite avec `>>`.',
+    'A finding you had written is no longer in `incident.md`: `>` replaces the whole note. Write again what is missing, then add the rest with `>>`.',
   ],
   [
     'Cette adresse a fait beaucoup de bruit, mais est-elle entrée ? Cherchez une connexion acceptée à son nom.',

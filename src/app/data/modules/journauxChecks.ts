@@ -9,7 +9,9 @@ export const shownLines = ({ command, lines }: ExerciseCheckContext): string[] =
 /** The lines of `log` now on screen. `grep -n` and Select-String put the file and a number before them. */
 export function shownFrom(log: string, ctx: ExerciseCheckContext): string[] {
   const screen = shownLines(ctx);
-  return log.split('\n').filter((line) => screen.some((s) => s.endsWith(line)));
+  // `journalctl -o short-iso` writes the date its own way: the rest of the line is enough.
+  const said = (line: string) => line.replace(/^[A-Z][a-z]{2} +\d+ [\d:]{8}(?= )/, '');
+  return log.split('\n').filter((line) => screen.some((s) => s.endsWith(line) || (/^\d{4}-\d\d-\d\dT\S+ /.test(s) && s.endsWith(said(line)))));
 }
 
 /** The screen shows every line of `log` that `wanted` accepts, and no other. */

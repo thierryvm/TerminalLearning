@@ -13,7 +13,7 @@ const lost = (ctx: ExerciseCheckContext, name: string, log: string): string | un
   homeFileContent(ctx.state, 'journaux', name) === log ? undefined : `Le fichier \`journaux/${name}\` a changé ou disparu. Cliquez sur « Réinitialiser » : dans une vraie enquête, on travaille toujours sur une copie.`;
 
 /** The lines that hold an address, first to last: a ranking when each starts with its number. */
-const ranking = (ctx: ExerciseCheckContext): string[] => shownLines(ctx).filter((l) => /\d+\.\d+\.\d+\.\d+/.test(l));
+const ranking = (ctx: ExerciseCheckContext): string[] => shownLines(ctx).filter((l) => /(?<!\d)\d{1,3}(?:\.\d{1,3}){3}/.test(l));
 /** The ranking opens with `address`, counted `count` times, and shows at least `size` addresses. */
 const ranks = (ctx: ExerciseCheckContext, address: string, count: number, size: number): boolean => {
   const rows = ranking(ctx);
@@ -21,6 +21,12 @@ const ranks = (ctx: ExerciseCheckContext, address: string, count: number, size: 
 };
 const notSorted = (ctx: ExerciseCheckContext, address: string, count: number): boolean =>
   ranking(ctx).some((l) => new RegExp(`^\\s*${count}\\s`).test(l) && l.includes(address));
+/** Well ranked, but `head -n 1` or `-First 3` left addresses out. */
+const cut = (ctx: ExerciseCheckContext, address: string, count: number, size: number): boolean => {
+  const { length } = ranking(ctx);
+  return length > 0 && length < size && ranks(ctx, address, count, length);
+};
+const CUT = 'Le classement est bon, mais il manque des adresses : affichez-les toutes.';
 
 export const forceBrute: Lesson = {
   id: 'force-brute',
@@ -43,10 +49,10 @@ export const forceBrute: Lesson = {
     {
       type: 'text',
       content:
-        'SSH écrit `Accepted` quand la connexion réussit, et `Failed password` quand elle échoue. `invalid user` signale un compte qui n\'existe pas : l\'attaquant devine aussi les noms.\n\n**Classer, en quatre temps.** C\'est la chaîne la plus utile de tout ce module.\n• `grep -oE` ne garde que le morceau qui correspond, au lieu de la ligne entière. Le motif `from [0-9.]+` veut dire : « from », puis des chiffres et des points.\n• `sort` met les lignes identiques côte à côte.\n• `uniq -c` réunit les lignes identiques et les compte.\n• `sort -rn` classe par nombre, du plus grand au plus petit.',
+        'SSH écrit `Accepted` quand la connexion réussit, et `Failed password` quand elle échoue. `invalid user` signale un compte qui n\'existe pas : l\'attaquant devine aussi les noms.\n\n**Classer, en quatre temps.** C\'est la chaîne la plus utile de tout ce module.\n• `grep -oE` ne garde que le morceau qui correspond, au lieu de la ligne entière. Entre crochets, on écrit les caractères permis, et `+` veut dire « un ou plusieurs ». `port [0-9]+` garde le mot « port », puis des chiffres. Une adresse mélange des chiffres et des points : `[0-9.]`.\n• `sort` met les lignes identiques côte à côte.\n• `uniq -c` réunit les lignes identiques et les compte.\n• `sort -rn` classe par nombre, du plus grand au plus petit.',
       contentByEnv: {
         windows:
-          'SSH écrit `Accepted` quand la connexion réussit, et `Failed password` quand elle échoue. `invalid user` signale un compte qui n\'existe pas : l\'attaquant devine aussi les noms.\n\n**Classer, en trois temps.** C\'est la chaîne la plus utile de tout ce module.\n• `ForEach-Object { ($_ -split \' \')[-4] }` coupe chaque ligne aux espaces et ne garde qu\'un mot. `[0]` est le premier mot, `[-1]` le dernier, `[-4]` le quatrième en partant de la fin : c\'est la place de l\'adresse dans une ligne de SSH.\n• `Group-Object` réunit les valeurs identiques et les compte.\n• `Sort-Object Count -Descending` classe par nombre, du plus grand au plus petit.',
+          'SSH écrit `Accepted` quand la connexion réussit, et `Failed password` quand elle échoue. `invalid user` signale un compte qui n\'existe pas : l\'attaquant devine aussi les noms.\n\n**Classer, en trois temps.** C\'est la chaîne la plus utile de tout ce module.\n• `ForEach-Object { ($_ -split \' \')[-2] }` coupe chaque ligne aux espaces et ne garde qu\'un mot. `[0]` est le premier mot, `[-1]` le dernier, `[-2]` l\'avant-dernier. Sur une ligne d\'échec, comptez depuis la fin pour trouver la place de l\'adresse.\n• `Group-Object` réunit les valeurs identiques et les compte.\n• `Sort-Object Count -Descending` classe par nombre, du plus grand au plus petit.',
       },
     },
     {
@@ -80,7 +86,8 @@ export const forceBrute: Lesson = {
       {
         instruction: 'Combien de mots de passe ont été refusés pendant la nuit ? Affichez ce nombre.',
         hint: 'Repérez les deux mots que SSH écrit pour un refus, puis comptez au lieu d\'afficher.',
-        check: (ctx) => /ssh\.log/i.test(ctx.command) && shownLines(ctx).length <= 9 && shownLines(ctx).some((l) => new RegExp(`(?:^|[\\s:])${FAILURES}$`).test(l)) && shownFrom(SSH_LOG, ctx).length === 0,
+        // The number opens the line (`uniq -c`, `wc`) or closes it (`grep -c`, Measure-Object).
+        check: (ctx) => shownLines(ctx).length <= 9 && shownLines(ctx).some((l) => new RegExp(`^\\s*${FAILURES}(?:\\s|$)|[\\s:]${FAILURES}$`).test(l)) && shownFrom(SSH_LOG, ctx).length === 0,
         warn: (ctx) =>
           lost(ctx, 'ssh.log', SSH_LOG) ??
           (shownFrom(SSH_LOG, ctx).length >= FAILURES ? 'Les lignes sont là, mais vous n\'allez pas les compter à la main : demandez le nombre à la commande.' : undefined),
@@ -93,6 +100,7 @@ export const forceBrute: Lesson = {
         warn: (ctx) => {
           if (lost(ctx, 'ssh.log', SSH_LOG)) return lost(ctx, 'ssh.log', SSH_LOG);
           if (notSorted(ctx, INTRUDER, 15)) return 'Vous comptez aussi la connexion réussie. Gardez d\'abord les échecs seulement.';
+          if (cut(ctx, INTRUDER, 14, 4)) return CUT;
           if (notSorted(ctx, INTRUDER, 14)) return 'Les comptes sont justes. Il manque le classement : le plus grand nombre doit être en haut.';
           return ranking(ctx).length > 4 && /uniq/.test(ctx.command) ? '`uniq` ne réunit que des lignes voisines : triez avant de compter, et ne gardez que l\'adresse.' : undefined;
         },
@@ -134,13 +142,13 @@ export const journalWeb: Lesson = {
     {
       type: 'text',
       content:
-        '**Le code de réponse raconte l\'histoire.**\n• **200** : la page a été envoyée. C\'est là que se trouvent les dégâts.\n• **403** : la page existe, mais elle est refusée.\n• **404** : la page n\'existe pas.\n\nUne longue série de 404 en quelques secondes est la signature d\'un **scanner** : un programme essaie des adresses connues, comme `/.env`, `/.git/HEAD` ou `/wp-login.php`. Personne ne tape cela à la main.\n\nLe code se trouve juste après un guillemet et une espace. Pour ne pas le confondre avec une taille ou une heure, cherchez-le avec son guillemet, entre apostrophes : `\'" 404 \'`.',
+        '**Le code de réponse raconte l\'histoire.**\n• **200** : la page a été envoyée. C\'est là que se trouvent les dégâts.\n• **403** : l\'accès est refusé.\n• **404** : la page n\'existe pas.\n\nUne longue série de 404 en quelques secondes est la signature d\'un **scanner** : un programme essaie des adresses connues, comme `/.env`, `/.git/HEAD` ou `/wp-login.php`. Personne ne tape cela à la main.\n\nLe code se trouve juste après un guillemet et une espace. Pour ne pas le confondre avec une taille ou une heure, cherchez-le avec son guillemet, entre apostrophes : `\'" 404 \'`.',
     },
     {
       type: 'code',
       content: '$ grep \'" 403 \' journaux/access.log\n203.0.113.66 - - [14/Dec/2026:02:12:58 +0100] "GET /admin/ HTTP/1.1" 403 162 "-" "curl/8.5.0"\n$ cut -d \' \' -f 9 journaux/access.log | sort | uniq -c | sort -rn\n      8 200\n      4 404\n      1 403',
       contentByEnv: {
-        windows: 'PS> Select-String \'" 403 \' journaux/access.log\njournaux\\access.log:9:203.0.113.66 - - [14/Dec/2026:02:12:58 +0100] "GET /admin/ HTTP/1.1" 403 162 "-" "curl/8.5.0"\nPS> Get-Content journaux/access.log | ForEach-Object { ($_ -split \' \')[8] } | Group-Object | Sort-Object Count -Descending\n\nCount Name                      Group\n----- ----                      -----\n    8 200                       {200, 200, 200, 200, 200, 200, 200, 200}\n    4 404                       {404, 404, 404, 404}\n    1 403                       {403}',
+        windows: 'PS> Select-String \'" 403 \' journaux/access.log\njournaux\\access.log:9:203.0.113.66 - - [14/Dec/2026:02:12:58 +0100] "GET /admin/ HTTP/1.1" 403 162 "-" "curl/8.5.0"\nPS> Get-Content journaux/access.log | ForEach-Object { ($_ -split \' \')[8] } | Group-Object | Sort-Object Count -Descending\n\nCount Name                      Group\n----- ----                      -----\n    8 200                       {200, 200, 200, 200…}\n    4 404                       {404, 404, 404, 404}\n    1 403                       {403}',
       },
       label: 'Les refus, puis le classement des codes',
     },
@@ -161,7 +169,7 @@ export const journalWeb: Lesson = {
     {
       type: 'tip',
       content:
-        'Quand un fichier a fuité, cherchez **qui d\'autre** l\'a pris, et depuis quand. En Europe, une fuite de données personnelles qui présente un risque pour les personnes se signale à l\'autorité de protection des données en moins de 72 heures : l\'APD en Belgique, la CNIL en France. Le journal d\'accès donne la réponse à leur première question : combien de fois ?',
+        'Quand un fichier a fuité, cherchez **qui d\'autre** l\'a pris, et depuis quand. En Europe, une fuite de données personnelles qui présente un risque pour les personnes se signale à l\'autorité de protection des données dans les 72 heures après l\'avoir découverte : l\'APD en Belgique, la CNIL en France. Le journal d\'accès donne la réponse à leur première question : combien de fois ?',
     },
   ],
   exercise: {
@@ -174,6 +182,7 @@ export const journalWeb: Lesson = {
         check: (ctx) => ranks(ctx, INTRUDER, 7, 4),
         warn: (ctx) => {
           if (lost(ctx, 'access.log', ACCESS_LOG)) return lost(ctx, 'access.log', ACCESS_LOG);
+          if (cut(ctx, INTRUDER, 7, 4)) return CUT;
           return notSorted(ctx, INTRUDER, 7) ? 'Les comptes sont justes. Il manque le classement : le plus grand nombre doit être en haut.' : undefined;
         },
       },

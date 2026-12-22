@@ -84,7 +84,7 @@ const logins: LoginRecord[] = [
   { user: 'deploy', line: 'pts/1', from: INTRUDER, start: clock(14, '02:31:08') },
   { user: 'user', line: 'pts/0', from: '192.168.1.20', start: clock(14, '08:02:13') },
 ];
-const activity: MachineActivity = { boot: at(1, 0, 0), kernel: '6.8.0-49-generic', logins, sockets: [], journal, events };
+const activity: MachineActivity = { boot: at(1, 0, 0), now: at(14, 8, 5), kernel: '6.8.0-49-generic', logins, sockets: [], journal, events };
 
 export const serverJournal: LessonSetup = {
   apply: (s, env = 'linux') => ({ ...(env === 'macos' ? withLogs(s, env, { 'serveur.log': SERVER_LOG }) : s), hostname: HOST, activity }),

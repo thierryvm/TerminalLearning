@@ -58,6 +58,11 @@ describe('lire-un-journal', () => {
     expect(play(ID, 'windows', ['Get-WinEvent -LogName System']).index).toBe(0);
     expect(play(ID, 'windows', ['Get-WinEvent -LogName Security -MaxEvents 5']).index).toBe(0);
   });
+  it('lives on the day of the lesson, and reads another date format', () => {
+    expect(show(ID, 'linux', 'sudo journalctl --since "1 hour ago"').texts.at(-1)).toContain('New session 42');
+    expect(play(ID, 'linux', ['sudo journalctl -n 5 -o short-iso']).index).toBe(1);
+    expect(play(ID, 'linux', ['sudo journalctl -n 5 > a.txt']).warn).toBeUndefined();
+  });
   it('says what to do without administrator rights, and with too low a level', () => {
     expect(play(ID, 'linux', ['journalctl -n 5']).warn).toContain('droits d\'administrateur');
     expect(play(ID, 'linux', ['sudo journalctl -n 5', 'sudo journalctl -u ssh', 'sudo journalctl -p warning'])).toMatchObject({ index: 2, warn: expect.stringContaining('warning') });
@@ -75,7 +80,9 @@ describe('connexions', () => {
     expect(play(ID, 'windows', ['query user', "Get-WinEvent -FilterHashtable @{ LogName='Security'; Id=4624 }"])).toMatchObject({ index: 1, warn: expect.stringContaining('liste') });
   });
   it('refuses a proof of something else', () => {
-    expect(play(ID, 'linux', ['who', 'last deploy', 'date > preuves.txt'])).toMatchObject({ index: 2, warn: expect.stringContaining('connexion de la nuit') });
+    expect(play(ID, 'linux', ['who', 'last deploy', 'date > preuves.txt'])).toMatchObject({ index: 2, warn: expect.stringContaining('historique') });
+    for (const fake of ['echo "deploy 203.0.113.66" > preuves.txt', 'who > preuves.txt']) expect(play(ID, 'linux', ['who', 'last deploy', fake]).index).toBe(2);
+    expect(play(ID, 'linux', ['who', 'last user']).warn).toContain('pas le bon');
   });
 });
 
@@ -85,6 +92,13 @@ describe('force-brute', () => {
     expect(play(ID, 'linux', ['grep "Failed" journaux/ssh.log | wc -l']).index).toBe(1);
     expect(play(ID, 'linux', [solution(ID, 'linux')[0], 'grep Failed journaux/ssh.log | grep -oE "[0-9]+\\.[0-9]+\\.[0-9]+\\.[0-9]+" | sort | uniq -c | sort -nr']).index).toBe(2);
     expect(play(ID, 'windows', ['Select-String "Failed" journaux/ssh.log | Measure-Object']).index).toBe(1);
+    for (const count of ['grep -c "Failed password" journaux/*', 'grep -rc "Failed password" journaux', 'grep -o "Failed password" journaux/ssh.log | sort | uniq -c']) expect(play(ID, 'linux', [count]).index, count).toBe(1);
+    expect(play(ID, 'linux', ['grep Failed journaux/ssh.log > f.txt', 'wc -l f.txt']).index).toBe(1);
+    expect(play(ID, 'windows', [solution(ID, 'windows')[0], "Select-String \"Failed password\" journaux/ssh.log | % { $_.Line.Split(' ')[-4] } | group | sort Count -Descending"]).index).toBe(2);
+  });
+  it('tells a ranking cut short from a ranking that is missing', () => {
+    const [count, rank] = solution(ID, 'linux');
+    expect(play(ID, 'linux', [count, `${rank} | head -n 1`])).toMatchObject({ index: 1, warn: expect.stringContaining('manque des adresses') });
   });
   it('refuses a wrong count, a wrong order, and too many lines', () => {
     const [count, rank] = solution(ID, 'linux');
@@ -107,6 +121,9 @@ describe('journal-web', () => {
     expect(play(ID, 'linux', [rank, 'grep \'" 200 \' journaux/access.log'])).toMatchObject({ index: 1, warn: expect.stringContaining('visiteurs') });
     expect(play(ID, 'linux', [rank, sent, 'grep site.sql journaux/access.log | grep 203.0.113.66'])).toMatchObject({ index: 2, warn: expect.stringContaining('tout le monde') });
   });
+  it('takes a path as a pattern in PowerShell', () => {
+    expect(show(ID, 'windows', 'Get-Content journaux/access.log | Select-String "/backup/site.sql"').texts.filter(Boolean)).toHaveLength(2);
+  });
   it('is right that the dump also left the day before', () => {
     const taken = ACCESS_LOG.split('\n').filter((l) => l.includes('/backup/site.sql'));
     expect(taken.map((l) => l.split(' ')[0])).toEqual(['198.51.100.23', '203.0.113.66']);
@@ -125,9 +142,18 @@ describe('mission-enquete', () => {
   });
   it('sees a wiped note, a failed time and a missing seal', () => {
     const [who, account, time] = solution(ID, 'linux');
-    expect(play(ID, 'linux', [who, 'echo claire > incident.md']).warn).toContain('`>` a remplacé');
+    expect(play(ID, 'linux', [who, 'echo claire > incident.md']).warn).toContain('`>` remplace');
+    expect(play(ID, 'linux', [who, 'echo "Compte : claire, vers trois heures" > incident.md', 'echo 03:47 >> incident.md'])).toMatchObject({ index: 1, warn: expect.stringContaining('n\'est plus') });
+    expect(play(ID, 'linux', [who, account, time, `echo 198.51.100.140 > incident.md`, 'sha256sum journaux/* > empreintes.txt'])).toMatchObject({ index: 3, warn: expect.stringContaining('n\'est plus') });
     expect(play(ID, 'linux', [who, account, 'echo 03:46 >> incident.md'])).toMatchObject({ index: 2, warn: expect.stringContaining('échec') });
     expect(play(ID, 'linux', [who, account, time, 'sha256sum journaux/ssh.log > empreintes.txt'])).toMatchObject({ index: 3, warn: expect.stringContaining('autre journal') });
+  });
+  it('refuses a copy of the log, and finds a file written in the wrong folder', () => {
+    for (const copy of ['cp journaux/ssh.log incident.md', 'cat journaux/* > incident.md', 'grep Accepted journaux/ssh.log > incident.md']) {
+      expect(play(ID, 'linux', [copy]), copy).toMatchObject({ index: 0, warn: expect.stringContaining('copie du journal') });
+    }
+    expect(play(ID, 'linux', ['cd journaux', 'echo 198.51.100.140 > incident.md'])).toMatchObject({ index: 0, warn: expect.stringContaining('dossier personnel') });
+    expect(play(ID, 'linux', ['echo "198.51.100.140 est entré, 192.0.2.200 a seulement insisté" > incident.md']).index).toBe(1);
   });
   it('never prints the answer of an exercise in the instructions or the hints', () => {
     const text = JSON.stringify(exerciseOf(ID).steps) + exerciseOf(ID).instruction + exerciseOf(ID).hint;
@@ -151,6 +177,19 @@ describe('the PowerShell pieces the module needs', () => {
     const first = show('force-brute', 'windows', "Get-Content journaux/ssh.log -Tail 1 | ForEach-Object { ($_ -split ' ')[8] }");
     expect(first.texts).toEqual([SSH_LOG.trim().split('\n').at(-1)?.split(' ')[8]]);
     expect(show('force-brute', 'windows', "Get-Content journaux/ssh.log -Tail 1 | % { $_.Split(' ')[-1] }").texts).toEqual([SSH_LOG.trim().split('\n').at(-1)?.split(' ').at(-1)]);
+  });
+  it('still shows a page through less, everywhere', () => {
+    expect(show('force-brute', 'linux', 'cat journaux/ssh.log | less').texts).toHaveLength(24);
+    expect(show('force-brute', 'windows', 'cat journaux/ssh.log | less').texts).toHaveLength(24);
+  });
+  it('ignores case with -split, not with .Split()', () => {
+    expect(show('force-brute', 'windows', "echo aXbxc | % { ($_ -split 'x')[1] }").texts).toEqual(['b']);
+    expect(show('force-brute', 'windows', "echo aXbxc | % { $_.Split('x')[1] }").texts).toEqual(['c']);
+  });
+  it('lists only the properties asked for, and cuts a long group at four', () => {
+    const list = show('connexions', 'windows', "Get-WinEvent -FilterHashtable @{ LogName='Security'; Id=4625 } -MaxEvents 1 | Format-List Id, TimeCreated").texts;
+    expect(list.filter(Boolean)).toEqual(['Id          : 4625', 'TimeCreated : 12/14/2026 2:30:28 AM']);
+    expect(show('journal-web', 'windows', "cat journaux/access.log | % { ($_ -split ' ')[8] } | group").texts.join()).toContain('{200, 200, 200, 200…}');
   });
   it('says what it cannot do instead of running a script block', () => {
     const { texts } = show('force-brute', 'windows', 'Get-Content journaux/ssh.log | ForEach-Object { Remove-Item $_ }');
