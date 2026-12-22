@@ -2,7 +2,7 @@ import {
   validateOrientation, validatePwd, validateLs, validateLsLa, validateCommandAnatomy, validateCd,
   validateMkdir, validateTouch, validateCp, validateMv, validateRm,
   validateCat, validateHeadTail, validateGrep, validateWc,
-  validateComprendrePermissions, validateChmod, validateChown, validateSudo, validateSuidAudit, validateSecurityPermissions,
+  validateComprendrePermissions, validateChmod, validateSudo, validateSuidAudit, validateSecurityPermissions,
   validatePs, validateTop, validateBackground,
   validateRedirectionSortie, validatePipes, validateStderr, validateTee,
   validateEnvVars, validatePathVariable, validateShellConfig, validateDotenv, validateScripts, validateOwnScript, validateCron,
@@ -13,7 +13,7 @@ import {
   validateAiHelpClaudeCli, validateAiHelpCareers, validateAiHelpSenior, validateAiHelpWorkflow,
 } from './validators';
 import {
-  gitRepoEmpty, gitRepoWithChange, gitRepoWithCommit, gitRepoWithBranch, gitRepoWithConflict, gitRepoBehindRemote, gitRepoPushed, gitRepoWithWorkflow, powershellProfile, sshDirectoryOpenKey, rootOwnedReport, messyDownloads, suidAudit, exposedShellHistory, SHELL_HISTORY_FILE,
+  gitRepoEmpty, gitRepoWithChange, gitRepoWithCommit, gitRepoWithBranch, gitRepoWithConflict, gitRepoBehindRemote, gitRepoPushed, gitRepoWithWorkflow, powershellProfile, sshDirectoryOpenKey, rootOwnedReport, messyDownloads, suidAudit, scriptNotExecutable, stuckServer, STUCK_SERVER, exposedShellHistory, SHELL_HISTORY_FILE,
   type LessonSetup,
 } from './lessonSetup';
 import type { FSNode, OutputLine, TerminalState } from './commands/types';
@@ -22,11 +22,14 @@ import {
   branchContains, hasConflictMarkers, homeDirExists, homeFileContent, homeFileMode, homeFileOwner, inHomeDir, onServer, printed, printedError, pushed, repoFile, repoInHomeDir, stepAccepts, systemFile,
 } from './exerciseSteps';
 import {
-  countsReportLines, notesCopied, onlyNotesDeleted, reportRenamed, showsFirstLines, showsImportantLines, showsPathVariable, showsShellConfig, showsWholeFile,
+  countsReportLines, notesCopied, onlyNotesDeleted, reportRenamed, showsFirstLines, showsImportantLines, showsPathVariable, countsCurrentDirectory, listShownAndSaved, listsHereInFull, notesSent, readsRights, showsErrorFile, zipDownloaded, showsShellConfig, showsWholeFile,
 } from './exerciseResults';
 import { processRunning } from './commands/processes';
 import { journaux } from './modules/journaux';
+import { missionLecture } from './modules/missionLecture';
 import { securiteOffensive } from './modules/securiteOffensive';
+import { comparer, decouper } from './modules/texteDecouper';
+import { compter, trier } from './modules/texteTrier';
 /** chown: who owns ~/documents/rapport.txt (undefined once the file is gone). */
 const reportOwner = (state: TerminalState): string | undefined => homeFileOwner(state, 'documents', 'rapport.txt');
 
@@ -41,7 +44,7 @@ const sshKeyClosed = (state: TerminalState): boolean => /^-r[w-]-------$/.test(h
 
 /** security-permissions on Windows: the ACL of the private key was read (and the key is still there). */
 const sshKeyAclRead = (ctx: ExerciseCheckContext): boolean =>
-  stepAccepts(validateSecurityPermissions, ctx) && homeFileMode(ctx.state, '.ssh', 'id_ed25519') !== undefined;
+  readsRights('.ssh/id_ed25519')(ctx) && homeFileMode(ctx.state, '.ssh', 'id_ed25519') !== undefined;
 
 /** suid-sgid-sticky: the home-made tool an administrator made setuid root by mistake. */
 const BACKUP_TOOL = ['usr', 'local', 'bin', 'sauvegarde'];
@@ -1386,6 +1389,11 @@ export const curriculum: Module[] = [
           successMessage: 'Parfait ! Vous savez analyser la taille d\'un fichier.',
         },
       },
+      trier,
+      compter,
+      decouper,
+      comparer,
+      missionLecture,
     ],
   },
   {
@@ -1407,38 +1415,50 @@ export const curriculum: Module[] = [
             type: 'text',
             content:
               'Chaque fichier et répertoire Unix a des permissions qui définissent qui peut le lire, l\'écrire ou l\'exécuter. On les voit avec `ls -l`.',
+            contentByEnv: {
+              windows: 'Sous Windows, chaque fichier porte une liste de contrôle d\'accès (ACL, Access Control List) : elle dit qui peut le lire, le modifier ou l\'exécuter. On la lit avec `icacls`.',
+            },
           },
           {
             type: 'code',
             content: '$ ls -l\ntotal 3\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 documents\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 downloads\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 projets\n\n$ ls -l documents/notes.txt\n-rw-r--r-- 1 user user    143 Mar 30 10:00 documents/notes.txt',
+            contentByEnv: {
+              windows: 'PS> icacls projets/script.sh\nprojets/script.sh NT AUTHORITY\\SYSTEM:(I)(F)\n                  BUILTIN\\Administrators:(I)(F)\n                  user:(I)(M)\n                  BUILTIN\\Users:(I)(RX)\n\nSuccessfully processed 1 files; Failed processing 0 files',
+            },
             label: 'Affichage des permissions',
           },
           {
             type: 'info',
             content:
               'Le premier caractère : `-` = fichier, `d` = répertoire. Ensuite : 3 groupes de 3 caractères pour le propriétaire, le groupe, et les autres. r=lecture, w=écriture, x=exécution.',
+            contentByEnv: {
+              windows: 'Chaque ligne donne un compte ou un groupe, puis ses droits : `(F)` contrôle total, `(M)` modification, `(RX)` lecture et exécution, `(R)` lecture seule. `(I)` signale un droit hérité du dossier parent.',
+            },
           },
           {
             type: 'code',
             content: '-  rw-  r--  r--\n│   │    │    └── Autres : lecture seule\n│   │    └─────── Groupe : lecture seule  \n│   └──────────── Propriétaire : lecture + écriture\n└──────────────── Type : fichier',
+            contentByEnv: {
+              windows: 'user:(I)(M)\n│     │  └── Droit : modifier (M)\n│     └───── Hérité (I) du dossier parent\n└─────────── Compte concerné : user',
+            },
             label: 'Décomposition',
           },
           {
             type: 'tip',
             content:
               'Les permissions sont aussi représentées en octal : r=4, w=2, x=1. Donc `rwxr-xr-x` = 755 et `rw-r--r--` = 644.',
+            contentByEnv: {
+              windows: 'Linux et macOS notent les droits autrement, avec trois groupes de lettres : `rwxr-xr-x`. Vous croiserez cette écriture sur les serveurs.',
+            },
           },
         ],
         exercise: {
-          instruction: 'Utilisez `ls -l` pour voir les permissions de tous les fichiers.',
-          instructionByEnv: {
-            windows: 'Utilisez `Get-Acl documents/notes.txt` pour voir les permissions du fichier.',
-          },
-          hint: 'Tapez "ls -l" pour voir les permissions',
-          hintByEnv: {
-            windows: 'Tapez "Get-Acl documents/notes.txt" pour afficher les droits d\'accès',
-          },
+          instruction: 'Qui a le droit de lire et de modifier ce qui se trouve ici ? Affichez les permissions de tout le contenu du répertoire courant.',
+          instructionByEnv: { windows: 'Qui a accès au fichier `documents/notes.txt` ? Affichez la liste de ses droits.' },
+          hint: 'La commande qui liste un répertoire, avec l\'option du format long.',
+          hintByEnv: { windows: 'La commande de la théorie, suivie du chemin d\'un autre fichier.' },
           validate: validateComprendrePermissions,
+          reached: (ctx) => listsHereInFull(ctx) || readsRights('documents/notes.txt')(ctx),
           successMessage: 'Vous voyez maintenant les permissions de chaque fichier !',
         },
       },
@@ -1458,10 +1478,10 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '$ chmod 755 projets/script.sh\n$ ls -l projets/script.sh\n-rwxr-xr-x 1 user user     68 Mar 30 10:00 projets/script.sh',
+            content: '$ chmod 600 documents/notes.txt\n$ ls -l documents/notes.txt\n-rw------- 1 user user    143 Mar 30 10:00 documents/notes.txt',
             label: 'Notation octale (Linux/macOS)',
             contentByEnv: {
-              windows: 'PS> icacls documents\\notes.txt\nnotes.txt BUILTIN\\Administrators:(I)(F)\n          NT AUTHORITY\\SYSTEM:(I)(F)\n          user:(I)(M)\n\nPS> Set-ExecutionPolicy -Scope CurrentUser RemoteSigned\n# Autorise les scripts locaux non signés',
+              windows: 'PS> icacls documents\\notes.txt\nnotes.txt BUILTIN\\Administrators:(I)(F)\n          NT AUTHORITY\\SYSTEM:(I)(F)\n          user:(I)(M)\n\nPS> Set-ExecutionPolicy -Scope Process RemoteSigned\n# Autorise les scripts locaux non signés, dans cette fenêtre seulement\n# Portées : Process (cette fenêtre), CurrentUser (votre compte), LocalMachine (tout le PC)',
             },
             labelByEnv: {
               windows: 'Afficher et modifier les permissions (Windows)',
@@ -1469,7 +1489,7 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '$ chmod +x script.sh   # ajouter exécution à tous\n$ chmod u+x script.sh  # ajouter exécution au propriétaire\n$ chmod o-r fichier.txt # retirer lecture aux autres\n$ chmod 644 fichier.txt # rw-r--r--',
+            content: '$ chmod +x outil.sh    # ajouter exécution à tous\n$ chmod u+x outil.sh   # ajouter exécution au propriétaire\n$ chmod o-r documents/notes.txt # retirer lecture aux autres\n$ chmod 644 documents/notes.txt # rw-r--r--',
             label: 'Notation symbolique (Linux/macOS)',
             contentByEnv: {
               windows: 'PS> icacls documents\\notes.txt /grant "user:(R)"\n# Accorder lecture à un utilisateur\nPS> icacls documents\\notes.txt /deny "bob:(W)"\n# Refuser l\'écriture au compte bob\nPS> icacls documents\\notes.txt /reset\n# Réinitialiser aux permissions héritées',
@@ -1498,15 +1518,13 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Rendez le script `projets/script.sh` exécutable avec `chmod +x`.',
-          instructionByEnv: {
-            windows: 'Sur Windows, définissez la politique d\'exécution avec `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.',
-          },
-          hint: 'Tapez "chmod +x projets/script.sh"',
-          hintByEnv: {
-            windows: 'Tapez "Set-ExecutionPolicy -Scope CurrentUser RemoteSigned" (requis pour exécuter des scripts PS1)',
-          },
+          instruction: 'Le script `projets/script.sh` refuse de se lancer : il lui manque le droit d\'exécution. Donnez-le-lui.',
+          instructionByEnv: { windows: 'Un PC neuf refuse tous les scripts PowerShell. Autorisez les vôtres, pour votre compte seulement, sans ouvrir la porte aux scripts téléchargés et non signés.' },
+          hint: 'La commande de la leçon, un plus suivi de la lettre du droit d\'exécuter, puis le chemin du script.',
+          hintByEnv: { windows: 'La théorie le fait pour une seule fenêtre. Gardez la même politique, et changez la portée.' },
           validate: validateChmod,
+          reached: ({ env, state }) => env !== 'windows' && homeFileMode(state, 'projets', 'script.sh')?.[3] === 'x',
+          setup: scriptNotExecutable,
           successMessage: 'Super ! Vous maîtrisez les permissions d\'exécution.',
         },
       },
@@ -1563,38 +1581,33 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Le fichier `documents/rapport.txt` a été créé avec `sudo` : il appartient à root et vous ne pouvez plus le modifier (essayez : `echo test >> documents/rapport.txt`). Repérez son propriétaire avec `ls -l documents`, puis reprenez-le avec `sudo chown`.',
-          instructionByEnv: {
-            windows: 'Listez le dossier avec `Get-ChildItem documents`, puis affichez le propriétaire d\'un fichier avec `Get-Acl documents/notes.txt`.',
-          },
-          hint: 'Tapez "ls -l documents", puis "sudo chown user documents/rapport.txt"',
-          hintByEnv: {
-            windows: 'Tapez "Get-ChildItem documents", puis "Get-Acl documents/notes.txt"',
-          },
+          instruction: 'Le fichier `documents/rapport.txt` a été créé avec `sudo` : il appartient à root et vous ne pouvez plus le modifier. Repérez son propriétaire, puis reprenez-le.',
+          instructionByEnv: { windows: 'Listez le dossier `documents`, puis affichez les droits et les comptes du fichier `documents/rapport.md`.' },
+          hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande avec un autre exemple : à vous de l\'adapter.',
           steps: [
             {
-              instruction: 'Affichez le propriétaire de chaque fichier avec `ls -l documents`.',
-              instructionByEnv: { windows: 'Listez le dossier avec `Get-ChildItem documents`.' },
-              hint: 'Tapez : ls -l documents',
-              hintByEnv: { windows: 'Tapez : Get-ChildItem documents' },
+              instruction: 'À qui appartient chaque fichier du dossier `documents` ? Affichez-le.',
+              instructionByEnv: { windows: 'Listez le contenu du dossier `documents`.' },
+              hint: 'Le format long de la commande qui liste : le propriétaire est dans la troisième colonne.',
+              hintByEnv: { windows: 'Le verbe Get, un tiret, ChildItem, puis le nom du dossier.' },
               // Observation step, checked on what the terminal shows: any long listing
               // that displays the owner of rapport.txt. Also done once the file is back.
               check: (ctx) => {
                 if (printedError(ctx.lines)) return false;
                 const shown = printed(ctx.lines);
                 if (ctx.env === 'windows') {
-                  return (/^(get-childitem|gci|dir|ls)\b/i.test(ctx.command.trim()) && /\bnotes\.txt\b/.test(shown)) || stepAccepts(validateChown, ctx);
+                  return (/^(get-childitem|gci|dir|ls)\b/i.test(ctx.command.trim()) && /\bnotes\.txt\b/.test(shown)) || readsRights('documents/rapport.md')(ctx);
                 }
                 return /^-[rwx-]{9}\s+\d+\s+\S+\s+\S+\s.*\brapport\.txt$/m.test(shown) || reportTakenBack(ctx.state);
               },
               warn: ({ env, state }) => (env !== 'windows' && reportOwner(state) === undefined ? REPORT_GONE : undefined),
             },
             {
-              instruction: '`rapport.txt` appartient à `root`. Rendez-le à votre compte avec `sudo chown user documents/rapport.txt`.',
-              instructionByEnv: { windows: 'Affichez le propriétaire d\'un fichier avec `Get-Acl documents/notes.txt`.' },
-              hint: 'Tapez : sudo chown user documents/rapport.txt',
-              hintByEnv: { windows: 'Tapez : Get-Acl documents/notes.txt' },
-              check: (ctx) => (ctx.env === 'windows' ? stepAccepts(validateChown, ctx) : reportTakenBack(ctx.state)),
+              instruction: '`rapport.txt` appartient à `root`. Rendez-le à votre compte, `user`.',
+              instructionByEnv: { windows: 'Affichez maintenant la liste des droits du fichier `documents/rapport.md`.' },
+              hint: 'Seul l\'administrateur peut le faire : mettez `sudo` devant. Ensuite la commande de la leçon, le nouveau propriétaire, puis le chemin du fichier.',
+              hintByEnv: { windows: 'La commande de la théorie qui lit une ACL, sans la partie après le pipe.' },
+              check: (ctx) => (ctx.env === 'windows' ? readsRights('documents/rapport.md')(ctx) : reportTakenBack(ctx.state)),
               warn: ({ command, env, state, lines }) => {
                 if (env === 'windows') return undefined;
                 const owner = reportOwner(state);
@@ -1621,10 +1634,10 @@ export const curriculum: Module[] = [
           {
             type: 'text',
             content:
-              '`sudo` (Super User Do) permet d\'exécuter une commande avec les droits root (administrateur système). C\'est le mécanisme de principe du moindre privilège : vous travaillez normalement en utilisateur, et n\'élevez vos droits que quand c\'est nécessaire.',
+              '`sudo` (Super User Do) permet d\'exécuter une commande avec les droits root (administrateur système). C\'est le mécanisme de principe du moindre privilège : vous travaillez normalement en utilisateur, et n\'élevez vos droits que quand c\'est nécessaire. Pour savoir quel compte exécute vos commandes, demandez-le à `whoami` (« qui suis-je ? »).',
             contentByEnv: {
               windows:
-                'Sur Windows, l\'équivalent est "Exécuter en tant qu\'administrateur". En PowerShell, on utilise `Start-Process` avec `-Verb RunAs`, ou on ouvre directement un terminal administrateur.',
+                'Sur Windows, l\'équivalent est "Exécuter en tant qu\'administrateur". En PowerShell, on utilise `Start-Process` avec `-Verb RunAs`, ou on ouvre directement un terminal administrateur. Pour savoir quel compte exécute vos commandes, demandez-le à `whoami` (« qui suis-je ? »).',
             },
           },
           {
@@ -1687,14 +1700,10 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Affichez votre utilisateur courant avec `whoami`, puis relancez la même commande avec `sudo` devant : `sudo whoami`. La réponse change : c\'est la commande avec `sudo` qui valide l\'exercice.',
-          instructionByEnv: {
-            windows: 'Affichez votre identité avec `whoami` en PowerShell normal.',
-          },
-          hint: 'Tapez d\'abord "whoami", puis "sudo whoami" et comparez les deux réponses',
-          hintByEnv: {
-            windows: 'Tapez simplement "whoami"',
-          },
+          instruction: 'Quel compte exécute vos commandes ? Affichez-le, puis recommencez avec les droits d\'administrateur. La réponse change : c\'est la deuxième commande qui valide l\'exercice.',
+          instructionByEnv: { windows: 'Quel compte exécute vos commandes dans cette fenêtre ? Affichez son nom.' },
+          hint: 'La commande qui répond à « qui suis-je ? ». La deuxième fois, mettez devant elle celle de la leçon.',
+          hintByEnv: { windows: 'Trois mots anglais collés, sans espace : « qui suis-je ? ».' },
           validate: validateSudo,
           successMessage: 'Bien ! Vous comprenez maintenant le principe d\'élévation de privilèges.',
         },
@@ -1719,7 +1728,7 @@ export const curriculum: Module[] = [
             label: 'Un programme SUID : un s à la place du x',
             contentByEnv: {
               macos: '$ ls -l /usr/bin/passwd\n-rwsr-xr-x 1 root wheel     11 Mar 30 10:00 /usr/bin/passwd\n#  ↑ s à la place du x : passwd tourne avec les droits de root',
-              windows: 'PS> icacls documents/notes.txt\ndocuments/notes.txt  NT AUTHORITY\\SYSTEM:(I)(F)\n      BUILTIN\\Administrators:(I)(F)\n      user:(I)(M)\n      BUILTIN\\Users:(I)(RX)\n# (F) contrôle total · (M) modification · (RX) lecture et exécution · (I) hérité',
+              windows: 'PS> icacls projets/script.sh\nprojets/script.sh NT AUTHORITY\\SYSTEM:(I)(F)\n                  BUILTIN\\Administrators:(I)(F)\n                  user:(I)(M)\n                  BUILTIN\\Users:(I)(RX)\n\nSuccessfully processed 1 files; Failed processing 0 files\n# (F) contrôle total · (M) modification · (RX) lecture et exécution · (I) hérité',
             },
             labelByEnv: {
               windows: 'Lire les droits d\'un fichier avec icacls',
@@ -1751,7 +1760,7 @@ export const curriculum: Module[] = [
               '`find` cherche par droits avec `-perm` : `-perm -4000` garde les fichiers qui ont **tous** les bits demandés (ici le SUID), `-perm /6000` ceux qui en ont **au moins un** (SUID ou SGID), et `-perm 4755` ceux qui ont **exactement** ce mode. `-user root` ne garde que les fichiers de root.',
             contentByEnv: {
               windows:
-                'PowerShell lit les mêmes droits avec `Get-Acl documents/notes.txt`. Un audit Windows passe en revue les services (`Get-Service`) et les droits de leurs fichiers ; cette partie n\'est pas simulée dans ce terminal d\'entraînement.',
+                'PowerShell lit les mêmes droits avec `Get-Acl projets/script.sh`. Un audit Windows passe en revue les services (`Get-Service`) et les droits de leurs fichiers ; cette partie n\'est pas simulée dans ce terminal d\'entraînement.',
             },
           },
           {
@@ -1766,7 +1775,7 @@ export const curriculum: Module[] = [
           {
             type: 'tip',
             content:
-              '**Réparer.** Retirer le bit (`sudo chmod u-s /usr/local/bin/sauvegarde`) suffit quand le programme n\'en a pas besoin. Ne touchez pas à celui de `passwd` ni de `sudo` : sans lui, plus personne ne pourrait changer son mot de passe ni élever ses droits. Et n\'ajoutez jamais `+s` à un script : Linux ignore le SUID des scripts.',
+              '**Réparer.** Retirer le bit (`sudo chmod u-s /opt/mon-outil`) suffit quand le programme n\'en a pas besoin. Ne touchez pas à celui de `passwd` ni de `sudo` : sans lui, plus personne ne pourrait changer son mot de passe ni élever ses droits. Et n\'ajoutez jamais `+s` à un script : Linux ignore le SUID des scripts.',
             contentByEnv: {
               windows:
                 '**Réparer.** Seul un compte administrateur modifie les droits d\'un fichier système. La règle : les comptes ordinaires lisent et exécutent `(RX)`, jamais plus.',
@@ -1774,24 +1783,19 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Auditez ce serveur comme un testeur d\'intrusion : listez les programmes SUID avec `find /usr -perm -4000`, repérez celui qui n\'a rien à faire là, retirez-lui son bit SUID avec `sudo chmod u-s`, puis vérifiez.',
-          instructionByEnv: {
-            windows: 'Lisez les droits d\'un fichier avec `icacls documents/notes.txt`, puis avec `Get-Acl documents/notes.txt`, et repérez ce que le groupe `BUILTIN\\Users` a le droit de faire. Terminez par `whoami`.',
-          },
-          hint: 'Tapez "find /usr -perm -4000", puis "sudo chmod u-s /usr/local/bin/sauvegarde", puis relancez "find /usr -perm -4000"',
-          hintByEnv: {
-            windows: 'Tapez "icacls documents/notes.txt", puis "Get-Acl documents/notes.txt", puis "whoami"',
-          },
+          instruction: 'Auditez ce serveur comme un testeur d\'intrusion : listez les programmes SUID, repérez celui qui n\'a rien à faire là, retirez-lui ce bit, puis vérifiez.',
+          instructionByEnv: { windows: 'Lisez les droits de `documents/notes.txt` avec les deux outils de Windows, repérez ce que le groupe `BUILTIN\\Users` a le droit de faire, puis affichez votre compte.' },
+          hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande avec un autre exemple : à vous de l\'adapter.',
           steps: [
             {
-              instruction: 'Listez les programmes SUID du système avec `find /usr -perm -4000`.',
-              instructionByEnv: { windows: 'Lisez les droits du fichier avec `icacls documents/notes.txt`.' },
-              hint: 'Tapez : find /usr -perm -4000',
-              hintByEnv: { windows: 'Tapez : icacls documents/notes.txt' },
+              instruction: 'Listez tous les programmes SUID rangés sous `/usr`.',
+              instructionByEnv: { windows: 'Lisez les droits du fichier `documents/notes.txt` avec l\'outil classique de Windows, celui qui marche aussi hors de PowerShell.' },
+              hint: 'La commande qui cherche des fichiers, l\'endroit où chercher, puis le critère des droits. Le SUID vaut `4000`, et un tiret devant ce nombre veut dire « tous ces bits ».',
+              hintByEnv: { windows: 'Son nom finit par « acls ». Il suffit de lui donner le chemin du fichier.' },
               // Observation step: any find that shows the intruder (`find / -perm -4000 2>/dev/null`,
               // `-perm /4000`, `-perm -u=s`…). Also done once the intruder is fixed.
               check: (ctx) => {
-                if (ctx.env === 'windows') return stepAccepts(validateSuidAudit, ctx);
+                if (ctx.env === 'windows') return readsRights('documents/notes.txt')(ctx);
                 if (printedError(ctx.lines)) return false;
                 return (stepAccepts(validateSuidAudit, ctx) && /^\/usr\/local\/bin\/sauvegarde$/m.test(printed(ctx.lines))) || backupToolFixed(ctx.state);
               },
@@ -1803,11 +1807,11 @@ export const curriculum: Module[] = [
               },
             },
             {
-              instruction: '`passwd`, `su`, `sudo`, `mount` et `umount` sont des programmes du système. `/usr/local/bin/sauvegarde`, un outil maison, n\'a aucune raison de tourner en root : retirez son bit SUID avec `sudo chmod u-s /usr/local/bin/sauvegarde`.',
-              instructionByEnv: { windows: 'Relisez les mêmes droits vus par PowerShell avec `Get-Acl documents/notes.txt`.' },
-              hint: 'Tapez : sudo chmod u-s /usr/local/bin/sauvegarde',
-              hintByEnv: { windows: 'Tapez : Get-Acl documents/notes.txt' },
-              check: (ctx) => (ctx.env === 'windows' ? !printedError(ctx.lines) && /^get-acl\s+documents[\\/]notes\.txt$/i.test(ctx.command.trim()) : backupToolFixed(ctx.state)),
+              instruction: '`passwd`, `su`, `sudo`, `mount` et `umount` sont des programmes du système. `/usr/local/bin/sauvegarde`, un outil maison, n\'a aucune raison de tourner en root : retirez-lui son bit SUID.',
+              instructionByEnv: { windows: 'Relisez les droits du même fichier, cette fois avec la commande de PowerShell.' },
+              hint: 'La commande qui change les droits, lancée en administrateur. Le mode s\'écrit : u pour le propriétaire, un moins pour retirer, s pour le bit.',
+              hintByEnv: { windows: 'Un verbe (Get) et les trois initiales d\'Access Control List, puis le chemin du fichier.' },
+              check: (ctx) => (ctx.env === 'windows' ? readsRights('documents/notes.txt', 'get-acl')(ctx) : backupToolFixed(ctx.state)),
               warn: ({ command, env, state, lines }) => {
                 if (env === 'windows') return undefined;
                 const broken = auditBroken(state);
@@ -1819,10 +1823,10 @@ export const curriculum: Module[] = [
               },
             },
             {
-              instruction: 'Vérifiez votre correction : relancez `find /usr -perm -4000`. `sauvegarde` ne doit plus apparaître.',
-              instructionByEnv: { windows: 'Les droits de `BUILTIN\\Users` s\'appliquent à votre compte : affichez-le avec `whoami`.' },
-              hint: 'Tapez : find /usr -perm -4000',
-              hintByEnv: { windows: 'Tapez : whoami' },
+              instruction: 'Vérifiez votre correction : `sauvegarde` ne doit plus figurer dans la liste des programmes SUID.',
+              instructionByEnv: { windows: 'Les droits de `BUILTIN\\Users` s\'appliquent aussi à votre compte : affichez son nom.' },
+              hint: 'La même recherche qu\'à la première étape.',
+              hintByEnv: { windows: 'La commande de la leçon sur l\'élévation de privilèges, celle qui répond à « qui suis-je ? ».' },
               // Observation step: the audit now lists the system programs only.
               check: (ctx) => {
                 if (ctx.env === 'windows') return /^whoami$/i.test(ctx.command.trim());
@@ -1877,7 +1881,7 @@ export const curriculum: Module[] = [
           {
             type: 'info',
             content:
-              'Commandes utiles pour l\'audit :\n• `find / -perm -4000 2>/dev/null` — trouver les fichiers SUID (exécutés comme root)\n• `ls -la ~/.ssh/` — vérifier les permissions SSH (doivent être 600/700)\n• `umask` — afficher le masque par défaut pour les nouveaux fichiers',
+              'Commandes utiles pour l\'audit :\n• `find / -perm -4000 2>/dev/null` — trouver les fichiers SUID (exécutés comme root)\n• `ls -la /etc` — vérifier un dossier entier, fichiers cachés compris\n• `umask` — afficher le masque par défaut pour les nouveaux fichiers',
             contentByEnv: {
               windows:
                 'Audit de sécurité Windows :\n• `icacls C:\\Users\\user\\.ssh` — vérifier les droits SSH\n• `Get-Acl C:\\path | Format-List` — audit détaillé des permissions\n• `auditpol /get /category:*` — voir la politique d\'audit active',
@@ -1886,7 +1890,7 @@ export const curriculum: Module[] = [
           {
             type: 'tip',
             content:
-              'Vérifiez régulièrement vos fichiers `.ssh/` : `ls -la ~/.ssh/` — la clé privée `id_rsa` doit être en `600`, le répertoire `.ssh` en `700`. Si d\'autres comptes peuvent lire la clé, c\'est votre propre client `ssh` qui refuse de s\'en servir (`UNPROTECTED PRIVATE KEY FILE`).',
+              'Vérifiez régulièrement votre dossier `.ssh` : la clé privée `id_rsa` doit être en `600`, le répertoire `.ssh` en `700`. Si d\'autres comptes peuvent lire la clé, c\'est votre propre client `ssh` qui refuse de s\'en servir (`UNPROTECTED PRIVATE KEY FILE`).',
             contentByEnv: {
               windows:
                 'Sur Windows, vérifiez que votre clé SSH privée n\'est accessible qu\'à votre compte : clic droit → Propriétés → Sécurité → Avancé. Retirez tous les accès sauf le vôtre.',
@@ -1894,20 +1898,15 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Votre dossier `~/.ssh` (simulé) contient une clé privée mal protégée. Inspectez-le avec `ls -la ~/.ssh`, trouvez le fichier trop ouvert, puis réservez-le à vous seul avec `chmod 600`.',
-          instructionByEnv: {
-            windows: 'Votre dossier `.ssh` (simulé) contient une clé privée. Listez-le avec `Get-ChildItem $HOME/.ssh`, puis lisez qui peut accéder à la clé avec `Get-Acl $HOME/.ssh/id_ed25519`.',
-          },
-          hint: 'Tapez "ls -la ~/.ssh", puis "chmod 600 ~/.ssh/id_ed25519"',
-          hintByEnv: {
-            windows: 'Tapez "Get-ChildItem $HOME/.ssh", puis "Get-Acl $HOME/.ssh/id_ed25519"',
-          },
+          instruction: 'Votre dossier `~/.ssh` (simulé) contient une clé privée mal protégée. Inspectez-le, trouvez le fichier trop ouvert, puis réservez-le à vous seul.',
+          instructionByEnv: { windows: 'Votre dossier `$HOME/.ssh` (simulé) contient une clé privée. Listez-le, puis lisez qui peut accéder à la clé.' },
+          hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande avec un autre exemple : à vous de l\'adapter.',
           steps: [
             {
-              instruction: 'Affichez le contenu détaillé du dossier avec `ls -la ~/.ssh`.',
-              instructionByEnv: { windows: 'Listez le dossier avec `Get-ChildItem $HOME/.ssh`.' },
-              hint: 'Tapez : ls -la ~/.ssh',
-              hintByEnv: { windows: 'Tapez : Get-ChildItem $HOME/.ssh' },
+              instruction: 'Affichez tout le contenu de votre dossier `~/.ssh`, avec les permissions et les fichiers cachés.',
+              instructionByEnv: { windows: 'Listez le contenu de votre dossier `$HOME/.ssh`.' },
+              hint: 'Une option pour le format long, une autre pour les fichiers cachés, puis le chemin du dossier.',
+              hintByEnv: { windows: 'Le verbe Get, un tiret, ChildItem, puis le chemin du dossier.' },
               // Observation step, checked on what the terminal shows: any listing
               // that displays the key counts (`cd ~/.ssh` then `ls -l`, `ls -lah`…).
               // Also done when the learner goes straight to the second step.
@@ -1921,12 +1920,10 @@ export const curriculum: Module[] = [
               },
             },
             {
-              instruction: 'La clé privée `id_ed25519` est lisible par tout le monde (`-rw-r--r--`). Fermez-la avec `chmod 600 ~/.ssh/id_ed25519`.',
-              instructionByEnv: {
-                windows: 'Lisez qui peut accéder à la clé privée avec `Get-Acl $HOME/.ssh/id_ed25519`.',
-              },
-              hint: 'Tapez : chmod 600 ~/.ssh/id_ed25519',
-              hintByEnv: { windows: 'Tapez : Get-Acl $HOME/.ssh/id_ed25519' },
+              instruction: 'La clé privée `id_ed25519` est lisible par tout le monde (`-rw-r--r--`). Réservez-la à vous seul : vous pouvez la lire et l\'écrire, les autres n\'ont aucun droit.',
+              instructionByEnv: { windows: 'Qui peut accéder à la clé privée `id_ed25519` ? Affichez la liste de ses droits.' },
+              hint: 'La commande qui change les droits, un nombre de trois chiffres (lecture 4 + écriture 2 pour vous, 0 pour le groupe, 0 pour les autres), puis le chemin de la clé.',
+              hintByEnv: { windows: 'La commande PowerShell qui lit une ACL, puis le chemin complet de la clé.' },
               check: (ctx) => (ctx.env === 'windows' ? sshKeyAclRead(ctx) : sshKeyClosed(ctx.state)),
               warn: ({ command, env, state, lines }) => {
                 const mode = homeFileMode(state, '.ssh', 'id_ed25519');
@@ -1964,32 +1961,46 @@ export const curriculum: Module[] = [
             type: 'text',
             content:
               'Un processus est un programme en cours d\'exécution. La commande `ps` affiche la liste des processus actifs avec leur identifiant (PID).',
+            contentByEnv: {
+              windows: 'Un processus est un programme en cours d\'exécution. La commande `Get-Process` (raccourcis : `ps`, `gps`) affiche la liste des processus actifs avec leur identifiant (Id).',
+            },
           },
           {
             type: 'code',
             content: '$ ps\n  PID TTY          TIME CMD\n 1234 pts/0    00:00:00 bash\n 5678 pts/0    00:00:00 ps',
+            contentByEnv: {
+              windows: 'PS> Get-Process node\nHandles  NPM(K)  PM(K)  WS(K) VM(M)   CPU(s)   Id ProcessName\n-------  ------  -----  ----- -----   ------   -- -----------\n     64       8   2048   4096    80    0.016 2048 node',
+            },
             label: 'ps simple',
+            labelByEnv: {
+              windows: 'Get-Process avec un nom (un seul programme)',
+            },
           },
           {
             type: 'code',
             content: '$ ps aux\nUSER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND\nroot         1  0.0  0.1  22544  1024 ?        Ss   10:00   0:01 /sbin/init\nuser      1234  0.0  0.2  15000  2048 pts/0    Ss   10:01   0:00 bash\nuser      5678  0.0  0.1   8000  1024 pts/0    R+   10:05   0:00 ps aux',
+            contentByEnv: {
+              windows: 'PS> Get-Process | Sort-Object CPU -Descending\n# Sans nom : tous les processus, ici triés par temps de processeur\n\nPS> tasklist\n# L\'ancienne commande de CMD donne une liste proche',
+            },
             label: 'ps aux (tous les processus)',
+            labelByEnv: {
+              windows: 'Tous les processus, triés',
+            },
           },
           {
             type: 'info',
             content:
               'PID = Process ID (identifiant unique). TTY = terminal associé. %CPU et %MEM = utilisation des ressources. STAT = état du processus (S=sleeping, R=running).',
+            contentByEnv: {
+              windows: 'Id = identifiant unique du processus. CPU(s) = temps de processeur consommé. WS(K) = mémoire occupée, en kilo-octets. ProcessName = nom du programme, sans `.exe`.',
+            },
           },
         ],
         exercise: {
-          instruction: 'Listez les processus en cours avec `ps`.',
-          instructionByEnv: {
-            windows: 'Listez les processus avec `Get-Process` (ou `tasklist` en CMD).',
-          },
-          hint: 'Tapez simplement "ps"',
-          hintByEnv: {
-            windows: 'Tapez "Get-Process" ou son alias "gps"',
-          },
+          instruction: 'Quels programmes tournent en ce moment dans votre terminal ? Affichez leur liste.',
+          instructionByEnv: { windows: 'Quels programmes tournent en ce moment sur ce PC ? Affichez la liste complète des processus.' },
+          hint: 'Deux lettres seulement : les initiales de « process status ».',
+          hintByEnv: { windows: 'Un verbe (Get) et un nom (Process), reliés par un tiret. Sans nom de programme, la liste est complète.' },
           validate: validatePs,
           successMessage: 'Parfait ! Vous voyez maintenant les processus en cours.',
         },
@@ -2010,7 +2021,7 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '$ ps\n  PID TTY          TIME CMD\n    1 ?        00:00:01 init\n 1234 pts/0    00:00:00 bash\n 2048 pts/0    00:00:02 node\n 5678 pts/0    00:00:00 ps\n\n$ kill 2048\n# Aucun message : le signal est parti\n\n$ ps\n  PID TTY          TIME CMD\n    1 ?        00:00:01 init\n 1234 pts/0    00:00:00 bash\n 5678 pts/0    00:00:00 ps',
+            content: '$ ps\n  PID TTY          TIME CMD\n    1 ?        00:00:01 init\n 1234 pts/0    00:00:00 bash\n 2048 pts/0    00:00:02 node\n 3107 pts/0    00:00:00 python3\n 5678 pts/0    00:00:00 ps\n\n$ kill 2048\n# Aucun message : le signal est parti\n\n$ ps\n  PID TTY          TIME CMD\n    1 ?        00:00:01 init\n 1234 pts/0    00:00:00 bash\n 3107 pts/0    00:00:00 python3\n 5678 pts/0    00:00:00 ps',
             label: 'Arrêter un processus (Linux/macOS)',
             contentByEnv: {
               windows: 'PS> Get-Process node\nHandles  NPM(K)  PM(K)  WS(K) VM(M)   CPU(s)   Id ProcessName\n-------  ------  -----  ----- -----   ------   -- -----------\n     64       8   2048   4096    80    0.016 2048 node\n\nPS> Stop-Process -Id 2048\n# Aucun message : le processus est arrêté\n\n# Par nom :        Stop-Process -Name node\n# Arrêt forcé :    Stop-Process -Name node -Force',
@@ -2051,43 +2062,30 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Un processus `node` est resté ouvert et bloque votre port. Repérez son PID avec `ps`, puis arrêtez-le avec `kill`.',
-          instructionByEnv: {
-            windows: 'Un processus `node` est resté ouvert et bloque votre port. Repérez son Id avec `Get-Process`, puis arrêtez-le avec `Stop-Process`.',
-          },
-          hint: 'Tapez "ps", lisez le PID sur la ligne node, puis "kill 2048"',
-          hintByEnv: {
-            windows: 'Tapez "Get-Process", lisez la colonne Id sur la ligne node, puis "Stop-Process -Id 2048"',
-          },
+          instruction: 'Un vieux serveur `python3` est resté ouvert et bloque votre port. Trouvez son numéro de processus, puis arrêtez-le.',
+          hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande avec un autre exemple : à vous de l\'adapter.',
           steps: [
             {
-              instruction: 'Listez les processus avec `ps` et repérez la ligne `node`.',
-              instructionByEnv: {
-                windows: 'Listez les processus avec `Get-Process` et repérez la ligne `node`.',
-              },
-              hint: 'Tapez : ps',
-              hintByEnv: { windows: 'Tapez : Get-Process' },
+              instruction: 'Listez les processus et repérez la ligne `python3`.',
+              hint: 'La commande de la leçon précédente.',
               // Observation step: also done when the learner already knows the PID and stops the process.
-              check: (ctx) => stepAccepts(validatePs, ctx) || !processRunning(ctx.state, 'node'),
+              check: (ctx) => stepAccepts(validatePs, ctx) || !processRunning(ctx.state, STUCK_SERVER.name),
             },
             {
-              instruction: 'Arrêtez le processus `node` avec `kill` suivi de son PID (première colonne).',
-              instructionByEnv: {
-                windows: 'Arrêtez le processus `node` avec `Stop-Process -Id` suivi de son Id.',
-              },
-              hint: 'Le PID de node est 2048. Tapez : kill 2048',
-              hintByEnv: { windows: 'L\'Id de node est 2048. Tapez : Stop-Process -Id 2048' },
+              instruction: 'Arrêtez le processus `python3`.',
+              hint: 'La commande de la leçon, une espace, puis le PID lu dans la première colonne.',
+              hintByEnv: { windows: 'Un verbe (Stop) et un nom (Process), reliés par un tiret, puis le paramètre `-Id` et le numéro lu dans la colonne Id.' },
               // Checked on the machine, not on the typing: the step is done once `node` no longer runs,
               // whatever stopped it (kill, killall, a pipeline into Stop-Process, taskkill…).
-              check: (ctx) => !processRunning(ctx.state, 'node'),
-              warn: ({ command, env }) => {
+              check: (ctx) => !processRunning(ctx.state, STUCK_SERVER.name),
+              warn: ({ command }) => {
                 if (!/\b(kill|killall|pkill|stop-process|spps|taskkill)\b/i.test(command)) return undefined;
-                const simple = env === 'windows' ? '`Stop-Process -Id 2048`' : '`kill 2048`';
-                if (/\b2048\b|\bnode\b/i.test(command)) return `Vous visez bien \`node\`, mais il tourne toujours : cette forme ne l'arrête pas. Tapez simplement ${simple}.`;
-                return 'Ce n\'est pas le processus `node`. Relisez la liste : arrêter le mauvais processus peut fermer votre terminal.';
+                if (/\b3107\b|\bpython3\b/i.test(command)) return 'Vous visez bien `python3`, mais il tourne toujours : cette forme ne l\'arrête pas. Essayez sans option, avec son numéro seul.';
+                return 'Ce n\'est pas le processus `python3`. Relisez la liste : arrêter le mauvais processus peut fermer votre terminal.';
               },
             },
           ],
+          setup: stuckServer,
           successMessage: 'Bien ! Vous savez trouver un processus et l\'arrêter, sans toucher aux autres.',
         },
       },
@@ -2099,10 +2097,11 @@ export const curriculum: Module[] = [
           {
             type: 'text',
             content:
-              '`top` affiche une vue dynamique des processus actualisée en temps réel. Contrairement à `ps`, il se met à jour automatiquement et permet de voir qui consomme vos ressources.',
+              '`top` affiche une vue dynamique des processus actualisée en temps réel. Contrairement à `ps`, il se met à jour automatiquement et permet de voir qui consomme vos ressources. Pour une photo instantanée, `ps` sait aussi trier : `ps aux --sort=-%cpu | head -3` garde la ligne de titres et les deux processus qui utilisent le plus le processeur. Le moins devant `%cpu` met les plus gros en premier ; `%mem` trie par mémoire.',
             contentByEnv: {
+              macos: '`top` affiche une vue dynamique des processus actualisée en temps réel. Contrairement à `ps`, il se met à jour automatiquement et permet de voir qui consomme vos ressources. Pour une photo instantanée, triez la sortie de `ps` : `ps aux | sort -k4rn | head -3` garde les trois processus qui utilisent le plus de mémoire. `-k4` désigne la colonne 4 (la mémoire ; la 3 est le processeur), `r` met les plus gros en premier et `n` compare des nombres.',
               windows:
-                '`Get-Process | Sort-Object CPU -Descending` est l\'équivalent statique de `top`. Pour une vue dynamique, utilisez le Gestionnaire des tâches (`taskmgr`) ou `htop` via WSL2.',
+                '`Get-Process | Sort-Object CPU -Descending` est l\'équivalent statique de `top` : les processus qui utilisent le plus le processeur viennent en premier. La propriété `WorkingSet`, elle, donne la mémoire occupée. Pour une vue dynamique, utilisez le Gestionnaire des tâches (`taskmgr`) ou `htop` via WSL2.',
             },
           },
           {
@@ -2112,6 +2111,15 @@ export const curriculum: Module[] = [
             contentByEnv: {
               macos: '$ top\nProcesses: 250 total, 2 running\nLoad Avg: 1.45, 1.30, 1.20\nCPU usage: 8.33% user, 4.16% sys, 87.50% idle\nMemNet: 7.30G/8G used\n\n  PID COMMAND      %CPU TIME     #TH   #WQ  #POR MEM   PURG CMPR\n 1234 node         2.5  00:05.23 10    2    50   25M   0    0',
               windows: 'PS> Get-Process | Sort-Object CPU -Descending | Select-Object -First 10 Name,CPU,WorkingSet\nName          CPU WorkingSet\n----          --- ----------\nChrome     124.5  350000000\nVSCode      45.2   80000000\nnode        12.3   45000000\n...\n# Pour une vue dynamique : ouvrez le Gestionnaire des tâches\n# ou tapez "taskmgr" dans la barre de recherche',
+            },
+          },
+          {
+            type: 'code',
+            content: '$ ps aux --sort=-%cpu | head -3\nUSER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND\nuser      2048  0.1  1.2 450000 12288 pts/0    Sl   10:02   0:02 node\nroot         1  0.0  0.1  22544  1024 ?        Ss   10:00   0:01 /sbin/init\n\n# --sort=-%cpu : par processeur, le plus gourmand en premier\n# --sort=-%mem : par mémoire',
+            label: 'Une photo triée des processus',
+            contentByEnv: {
+              macos: '$ ps aux | sort -k4rn | head -3\nuser      2048  0.1  1.2 450000 12288 pts/0    Sl   10:02   0:02 node\nuser      1234  0.0  0.2  15000  2048 pts/0    Ss   10:01   0:00 bash\nroot         1  0.0  0.1  22544  1024 ?        Ss   10:00   0:01 /sbin/init\n\n# sort -k4rn : par mémoire (colonne 4), la plus grosse en premier\n# sort -k3rn : par processeur (colonne 3)',
+              windows: 'PS> Get-Process | Sort-Object CPU -Descending | Select-Object -First 3\n\n# Sort-Object CPU : par temps de processeur\n# Sort-Object WorkingSet : par mémoire occupée',
             },
           },
           {
@@ -2133,15 +2141,15 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Listez les processus triés par consommation mémoire avec `ps aux --sort=-%mem | head -5`.',
+          instruction: 'Quels processus occupent le plus de mémoire ? Affichez-les du plus gros au plus petit, et ne gardez que les 5 premières lignes.',
           instructionByEnv: {
-            macos: 'Affichez les 5 processus les plus gourmands en CPU avec `ps aux | sort -k3rn | head -5`.',
-            windows: 'Affichez les 5 processus les plus gourmands en mémoire avec `Get-Process | Sort-Object WorkingSet -Descending | Select-Object -First 5`.',
+            macos: 'Quels processus utilisent le plus le processeur ? Affichez-les du plus gros au plus petit, et ne gardez que les 5 premières lignes.',
+            windows: 'Quels processus occupent le plus de mémoire ? Affichez les 5 premiers, du plus gros au plus petit.',
           },
-          hint: 'Tapez: ps aux --sort=-%mem | head -5',
+          hint: 'La théorie trie par processeur et garde 3 lignes : changez la colonne de tri et le nombre de lignes.',
           hintByEnv: {
-            macos: 'Tapez: ps aux | sort -k3rn | head -5',
-            windows: 'Tapez: Get-Process | Sort-Object WorkingSet -Descending | Select-Object -First 5',
+            macos: 'La théorie trie par mémoire et garde 3 lignes : changez le numéro de la colonne et le nombre de lignes.',
+            windows: 'La théorie trie par processeur et garde les 3 premiers : changez la propriété de tri et le nombre.',
           },
           validate: validateTop,
           successMessage: 'Excellent ! Vous savez maintenant identifier les processus les plus gourmands.',
@@ -2190,14 +2198,10 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Affichez la liste des jobs en arrière-plan avec `jobs` (elle sera probablement vide dans ce terminal simulé — c\'est normal).',
-          instructionByEnv: {
-            windows: 'Listez les jobs PowerShell actifs avec `Get-Job`.',
-          },
-          hint: 'Tapez simplement "jobs"',
-          hintByEnv: {
-            windows: 'Tapez "Get-Job"',
-          },
+          instruction: 'Avez-vous laissé une tâche tourner en arrière-plan ? Affichez la liste. Elle sera sans doute vide ici, et c\'est normal.',
+          instructionByEnv: { windows: 'Avez-vous laissé une tâche PowerShell tourner en arrière-plan ? Affichez la liste. Elle sera sans doute vide ici, et c\'est normal.' },
+          hint: 'Quatre lettres, sans option : un mot anglais au pluriel, que la théorie utilise après avoir lancé une tâche avec `&`.',
+          hintByEnv: { windows: 'Le verbe Get et le nom des tâches PowerShell, au singulier, reliés par un tiret.' },
           validate: validateBackground,
           successMessage: 'Bien ! Vous connaissez maintenant les mécanismes de gestion des processus en arrière-plan.',
         },
@@ -2227,11 +2231,17 @@ export const curriculum: Module[] = [
           {
             type: 'code',
             content: '$ echo "Bonjour" > salutation.txt\n$ cat salutation.txt\nBonjour',
+            contentByEnv: {
+              windows: 'PS> Write-Output "Bonjour" > salutation.txt\nPS> Get-Content salutation.txt\nBonjour',
+            },
             label: '> Écrire dans un fichier',
           },
           {
             type: 'code',
             content: '$ echo "Première ligne" > fichier.txt\n$ echo "Deuxième ligne" >> fichier.txt\n$ cat fichier.txt\nPremière ligne\nDeuxième ligne',
+            contentByEnv: {
+              windows: 'PS> Write-Output "Première ligne" > fichier.txt\nPS> Write-Output "Deuxième ligne" >> fichier.txt\nPS> Get-Content fichier.txt\nPremière ligne\nDeuxième ligne',
+            },
             label: '>> Ajouter à un fichier',
           },
           {
@@ -2242,19 +2252,17 @@ export const curriculum: Module[] = [
           {
             type: 'code',
             content: '$ ls -la > liste-fichiers.txt\n$ cat liste-fichiers.txt\n[liste de tous les fichiers]',
+            contentByEnv: {
+              windows: 'PS> Get-ChildItem -Name > liste-fichiers.txt\nPS> Get-Content liste-fichiers.txt\ndocuments\ndownloads\nprojets\n.bashrc\n.profile\n.zshrc',
+            },
             label: 'Sauvegarder le résultat d\'une commande',
           },
         ],
         exercise: {
-          instruction: 'Créez un fichier `bonjour.txt` contenant "Bonjour le monde!" avec echo et `>`.',
-          instructionByEnv: {
-            windows: 'Créez `bonjour.txt` avec `Write-Output "Bonjour le monde!" > bonjour.txt` ou `echo "Bonjour le monde!" > bonjour.txt`.',
-          },
-          hint: 'Tapez: echo "Bonjour le monde!" > bonjour.txt',
-          hintByEnv: {
-            windows: 'Tapez: echo "Bonjour le monde!" > bonjour.txt (fonctionne aussi en PowerShell)',
-          },
+          instruction: 'Créez un fichier `bonjour.txt` qui contient la phrase `Bonjour le monde!`.',
+          hint: 'Faites afficher la phrase, entre guillemets, puis envoyez-la dans le fichier au lieu de l\'écran.',
           validate: validateRedirectionSortie,
+          reached: ({ state }) => /^Bonjour le monde ?!$/.test(homeFileContent(state, 'bonjour.txt')?.trim() ?? ''),
           successMessage: 'Excellent ! Vous savez créer des fichiers par redirection.',
         },
       },
@@ -2270,11 +2278,11 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '$ ls | wc -l\n3',
+            content: '$ ls documents | wc -l\n2',
             contentByEnv: {
-              windows: 'PS> (Get-ChildItem -Directory | Measure-Object).Count\n3',
+              windows: 'PS> Get-ChildItem documents | Measure-Object\n\nCount             : 2\nAverage           : \nSum               : \nMaximum           : \nMinimum           : \nStandardDeviation : \nProperty          : \n',
             },
-            labelByEnv: { windows: 'Compter les dossiers' },
+            labelByEnv: { windows: 'Compter les fichiers' },
             label: 'Compter les fichiers',
           },
           {
@@ -2309,15 +2317,11 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Utilisez un pipe pour compter les fichiers dans le répertoire courant : `ls | wc -l`.',
-          instructionByEnv: {
-            windows: 'Comptez les fichiers avec un pipe PowerShell : `Get-ChildItem | Measure-Object`.',
-          },
-          hint: 'Tapez "ls | wc -l"',
-          hintByEnv: {
-            windows: 'Tapez "Get-ChildItem | Measure-Object" (équivalent PowerShell de ls | wc -l)',
-          },
+          instruction: 'Combien d\'éléments y a-t-il dans le répertoire courant ? Faites-les compter par le terminal, en une seule ligne.',
+          hint: 'Listez le répertoire, puis envoyez la liste, avec un pipe, à la commande qui compte les lignes.',
+          hintByEnv: { windows: 'Listez le répertoire, puis envoyez la liste, avec un pipe, à la commande qui mesure (Measure).' },
           validate: validatePipes,
+          reached: countsCurrentDirectory,
           successMessage: 'Bravo ! Vous maîtrisez maintenant les pipes — l\'essence de la ligne de commande.',
         },
       },
@@ -2337,10 +2341,10 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '$ ls fichier-inexistant\nls: cannot access \'fichier-inexistant\': No such file or directory\n\n$ ls fichier-inexistant 2> erreurs.log\n# L\'erreur va dans le fichier, rien ne s\'affiche\n\n$ ls documents/ 2> erreurs.log\nnotes.txt  rapport.md\n# stdout s\'affiche, stderr va dans le fichier',
+            content: '$ ls absent.pdf\nls: cannot access \'absent.pdf\': No such file or directory\n\n$ ls absent.pdf 2> erreurs.log\n# L\'erreur va dans le fichier, rien ne s\'affiche\n\n$ ls documents/ 2> erreurs.log\nnotes.txt  rapport.md\n# stdout s\'affiche, stderr va dans le fichier',
             label: '2> — rediriger stderr seul',
             contentByEnv: {
-              windows: 'PS> Get-Item fichier-inexistant\nGet-Item : Cannot find path...\n\nPS> Get-Item fichier-inexistant 2> erreurs.txt\n# L\'erreur va dans le fichier\n\nPS> Get-Item documents 2> erreurs.txt\ndirectory: C:\\Users\\user\\documents',
+              windows: 'PS> Get-Item absent.pdf 2> erreurs.log\n# L\'erreur va dans le fichier, rien ne s\'affiche\n\nPS> Get-ChildItem documents -Name 2> erreurs.log\nnotes.txt\nrapport.md\n# Le résultat s\'affiche, les erreurs vont dans le fichier',
             },
             labelByEnv: {
               windows: '2> — rediriger les erreurs (PowerShell)',
@@ -2373,20 +2377,13 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Listez un fichier qui n\'existe pas en envoyant le message d\'erreur dans un fichier : `ls fichier-inexistant 2> erreurs.txt`. Puis relisez ce que le fichier a capturé avec `cat erreurs.txt`.',
-          instructionByEnv: {
-            windows: 'Demandez un fichier qui n\'existe pas en envoyant l\'erreur dans un fichier : `Get-Item fichier-inexistant 2> erreurs.txt`. Puis relisez-la avec `Get-Content erreurs.txt`.',
-          },
-          hint: 'Tapez "ls fichier-inexistant 2> erreurs.txt", puis "cat erreurs.txt"',
-          hintByEnv: {
-            windows: 'Tapez "Get-Item fichier-inexistant 2> erreurs.txt", puis "Get-Content erreurs.txt"',
-          },
+          instruction: 'Demandez un fichier qui n\'existe pas, mais gardez le message d\'erreur dans un fichier au lieu de l\'afficher. Puis relisez ce que ce fichier a capturé.',
+          hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande avec un autre exemple : à vous de l\'adapter.',
           steps: [
             {
-              instruction: 'Provoquez une erreur et capturez-la : `ls fichier-inexistant 2> erreurs.txt`.',
-              instructionByEnv: { windows: 'Provoquez une erreur et capturez-la : `Get-Item fichier-inexistant 2> erreurs.txt`.' },
-              hint: 'Tapez : ls fichier-inexistant 2> erreurs.txt',
-              hintByEnv: { windows: 'Tapez : Get-Item fichier-inexistant 2> erreurs.txt' },
+              instruction: 'Listez `fichier-inexistant`, qui n\'existe pas, et envoyez l\'erreur dans `erreurs.txt`. Rien ne doit s\'afficher.',
+              instructionByEnv: { windows: 'Demandez l\'élément `fichier-inexistant`, qui n\'existe pas, et envoyez l\'erreur dans `erreurs.txt`. Rien ne doit s\'afficher.' },
+              hint: 'Le canal des erreurs porte un numéro : collez-le devant le symbole de redirection.',
               // Done when the file really holds an error message, not when the command merely contains `2>`.
               check: (ctx) => stepAccepts(validateStderr, ctx) && Boolean(repoFile(ctx.state, 'erreurs.txt')),
               warn: (ctx) =>
@@ -2395,12 +2392,11 @@ export const curriculum: Module[] = [
                   : undefined,
             },
             {
-              instruction: 'Rien ne s\'est affiché : l\'erreur est dans le fichier. Lisez-la avec `cat erreurs.txt`.',
-              instructionByEnv: { windows: 'Rien ne s\'est affiché : l\'erreur est dans le fichier. Lisez-la avec `Get-Content erreurs.txt`.' },
-              hint: 'Tapez : cat erreurs.txt',
-              hintByEnv: { windows: 'Tapez : Get-Content erreurs.txt' },
-              check: ({ command, lines }) =>
-                /^(cat|less|more|head|tail|get-content|gc|type)\s+(\.[\\/])?erreurs\.txt$/i.test(command.trim()) && !printedError(lines) && printed(lines).trim() !== '',
+              instruction: 'Rien ne s\'est affiché : l\'erreur est dans `erreurs.txt`. Lisez-la.',
+              hint: 'La commande qui affiche le contenu d\'un fichier, vue dans le module Lecture.',
+              check: (ctx) =>
+                showsErrorFile(ctx) ||
+                (/^(cat|less|more|head|tail|get-content|gc|type)\s+(\.[\\/])?erreurs\.txt$/i.test(ctx.command.trim()) && !printedError(ctx.lines) && printed(ctx.lines).trim() !== ''),
             },
           ],
           successMessage: 'Parfait ! Vous gérez maintenant stdout et stderr séparément.',
@@ -2447,15 +2443,11 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Utilisez `tee` pour afficher et sauvegarder la liste de vos fichiers : `ls | tee ma-liste.txt`.',
-          instructionByEnv: {
-            windows: 'Utilisez `Tee-Object` pour afficher et sauvegarder : `Get-ChildItem | Tee-Object -FilePath ma-liste.txt`.',
-          },
-          hint: 'Tapez: ls | tee ma-liste.txt',
-          hintByEnv: {
-            windows: 'Tapez: Get-ChildItem | Tee-Object -FilePath ma-liste.txt',
-          },
+          instruction: 'Affichez la liste de vos fichiers et gardez-en une copie dans `ma-liste.txt`, en une seule commande.',
+          hint: 'La commande qui liste, un pipe, puis celle de la leçon et le nom du fichier.',
+          hintByEnv: { windows: 'La commande qui liste, un pipe, puis celle de la leçon avec son paramètre `-FilePath` et le nom du fichier.' },
           validate: validateTee,
+          reached: listShownAndSaved,
           successMessage: 'Excellent ! tee est un outil indispensable pour les scripts de déploiement et les logs.',
         },
       },
@@ -2977,14 +2969,8 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Testez la connectivité vers `google.com` avec la commande `ping google.com`.',
-          instructionByEnv: {
-            windows: 'Testez la connectivité vers `google.com` avec `ping google.com` — commande identique sur Windows (où `ping` envoie 4 paquets puis s\'arrête automatiquement).',
-          },
-          hint: 'Tapez: ping google.com',
-          hintByEnv: {
-            windows: 'Tapez: ping google.com (sur Windows : `-n 4` limite le nombre de paquets, là où Linux/macOS utilisent `-c 4`)',
-          },
+          instruction: 'Le serveur `example.com` répond-il ? Vérifiez-le.',
+          hint: 'La commande de la leçon, puis le nom du serveur à tester.',
           validate: validatePing,
           successMessage: 'Excellent ! Vous savez maintenant tester la connectivité réseau.',
         },
@@ -3001,13 +2987,13 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '# Requête GET simple\n$ curl https://api.github.com\n\n# Afficher les headers HTTP\n$ curl -I https://example.com\n\n# Envoyer du JSON (POST)\n$ curl -X POST https://api.example.com/data \\\n  -H "Content-Type: application/json" \\\n  -d \'{"key": "value"}\'',
+            content: '# Requête GET simple\n$ curl https://example.com\n\n# Afficher les headers HTTP\n$ curl -I https://example.com\n\n# Envoyer du JSON (POST)\n$ curl -X POST https://api.example.com/data \\\n  -H "Content-Type: application/json" \\\n  -d \'{"key": "value"}\'',
             label: 'Usages courants (Linux/macOS)',
             labelByEnv: {
               windows: 'Usages courants (Windows)',
             },
             contentByEnv: {
-              windows: '# curl.exe est livré avec Windows 10+ (curl.exe marche dans les deux PowerShell)\nPS> curl.exe https://api.github.com\n\n# Afficher les headers HTTP\nPS> curl.exe -I https://example.com\n\n# Alternative PowerShell native\nPS> Invoke-WebRequest -Uri https://api.github.com',
+              windows: '# curl.exe est livré avec Windows 10+ (curl.exe marche dans les deux PowerShell)\nPS> curl.exe https://example.com\n\n# Afficher les headers HTTP\nPS> curl.exe -I https://example.com\n\n# Alternative PowerShell native\nPS> Invoke-WebRequest -Uri https://example.com',
             },
           },
           {
@@ -3025,18 +3011,12 @@ export const curriculum: Module[] = [
           },
           {
             type: 'tip',
-            content: 'Ajoutez `-s` (silent) pour supprimer la barre de progression, et `| jq .` pour formater le JSON : `curl -s https://api.github.com | jq .`',
+            content: 'Ajoutez `-s` (silent) pour supprimer la barre de progression, et `| jq .` pour formater le JSON : `curl -s https://api.example.com/data | jq .`',
           },
         ],
         exercise: {
-          instruction: 'Effectuez une requête GET vers l\'API GitHub avec `curl https://api.github.com`.',
-          instructionByEnv: {
-            windows: 'Effectuez une requête GET vers l\'API GitHub avec `curl https://api.github.com` ou `Invoke-WebRequest -Uri https://api.github.com`.',
-          },
-          hint: 'Tapez: curl https://api.github.com',
-          hintByEnv: {
-            windows: 'Tapez: curl https://api.github.com (ou Invoke-WebRequest -Uri https://api.github.com)',
-          },
+          instruction: 'Interrogez l\'API publique de GitHub, à l\'adresse `https://api.github.com`, et affichez sa réponse.',
+          hint: 'Une requête GET simple : la commande de la leçon, puis l\'adresse. Aucune option n\'est nécessaire.',
           validate: validateCurl,
           successMessage: 'Parfait ! Vous savez maintenant interroger des APIs depuis le terminal.',
         },
@@ -3053,13 +3033,13 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '# Télécharger un fichier\n$ wget https://example.com/fichier.zip\n\n# Nommer le fichier à la sortie\n$ wget -O mon-fichier.zip https://example.com/fichier.zip\n\n# Reprendre un téléchargement interrompu\n$ wget -c https://example.com/gros-fichier.iso',
+            content: '# Télécharger un fichier\n$ wget https://example.com/archive.zip\n\n# Nommer le fichier à la sortie\n$ wget -O mon-archive.zip https://example.com/archive.zip\n\n# Reprendre un téléchargement interrompu\n$ wget -c https://example.com/gros-fichier.iso',
             label: 'Usages courants (Linux/macOS)',
             labelByEnv: {
               windows: 'Usages courants (Windows)',
             },
             contentByEnv: {
-              windows: '# La commande native de PowerShell\nPS> Invoke-WebRequest -Uri https://example.com/fichier.zip -OutFile fichier.zip\n\n# Alias court\nPS> iwr https://example.com/fichier.zip -OutFile fichier.zip',
+              windows: '# La commande native de PowerShell\nPS> Invoke-WebRequest -Uri https://example.com/archive.zip -OutFile archive.zip\n\n# Alias court\nPS> iwr https://example.com/archive.zip -OutFile archive.zip',
             },
           },
           {
@@ -3081,15 +3061,12 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Téléchargez un fichier avec `wget https://example.com/fichier.zip`.',
-          instructionByEnv: {
-            windows: 'Téléchargez un fichier avec `Invoke-WebRequest -Uri https://example.com/fichier.zip -OutFile fichier.zip`.',
-          },
-          hint: 'Tapez: wget https://example.com/fichier.zip',
-          hintByEnv: {
-            windows: 'Tapez: Invoke-WebRequest -Uri https://example.com/fichier.zip -OutFile fichier.zip',
-          },
+          instruction: 'Téléchargez dans le répertoire courant le fichier qui se trouve à l\'adresse `https://example.com/fichier.zip`.',
+          instructionByEnv: { windows: 'Téléchargez le fichier qui se trouve à l\'adresse `https://example.com/fichier.zip`, et enregistrez-le sous le nom `fichier.zip`.' },
+          hint: 'La commande de la leçon, puis l\'adresse du fichier.',
+          hintByEnv: { windows: 'La commande native de PowerShell, l\'adresse, puis le paramètre `-OutFile` et le nom du fichier à créer.' },
           validate: validateWget,
+          reached: zipDownloaded,
           successMessage: 'Bien joué ! Vous savez maintenant télécharger des fichiers depuis le terminal.',
         },
       },
@@ -3133,14 +3110,8 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Résolvez le nom de domaine `google.com` avec `nslookup google.com`.',
-          instructionByEnv: {
-            windows: 'Résolvez le nom de domaine `google.com` avec `nslookup google.com` ou `Resolve-DnsName google.com`.',
-          },
-          hint: 'Tapez: nslookup google.com',
-          hintByEnv: {
-            windows: 'Tapez: nslookup google.com (ou Resolve-DnsName google.com)',
-          },
+          instruction: 'Quelle adresse IP se cache derrière le nom `example.com` ? Demandez-la au DNS.',
+          hint: 'Une commande qui marche sur tous les systèmes : ns (name server), suivi de lookup (chercher), en un seul mot. Puis le nom de domaine.',
           validate: validateDns,
           successMessage: 'Parfait ! Vous savez maintenant interroger le DNS depuis le terminal.',
         },
@@ -3185,14 +3156,8 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Générez une paire de clés SSH ED25519 avec `ssh-keygen -t ed25519`.',
-          instructionByEnv: {
-            windows: 'Générez une paire de clés SSH ED25519 avec `ssh-keygen -t ed25519` — OpenSSH est natif sur Windows 10+, la commande est identique (PowerShell ou CMD).',
-          },
-          hint: 'Tapez: ssh-keygen -t ed25519',
-          hintByEnv: {
-            windows: 'Tapez: ssh-keygen -t ed25519 (fonctionne nativement via OpenSSH sur Windows 10+)',
-          },
+          instruction: 'Créez votre paire de clés SSH, du type recommandé aujourd\'hui.',
+          hint: 'Le générateur de clés (keygen) de SSH, puis l\'option `-t` suivie du type de clé que la théorie conseille.',
           validate: validateSsh,
           successMessage: 'Bravo ! Vous venez de générer votre première paire de clés SSH.',
         },
@@ -3209,12 +3174,12 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '# Copier un fichier local vers un serveur\n$ scp fichier.txt user@serveur:/home/user/\n\n# Copier depuis un serveur vers local\n$ scp user@serveur:/home/user/fichier.txt ./\n\n# Copier un répertoire entier (-r)\n$ scp -r mon-projet/ user@serveur:/var/www/',
+            content: '# Copier un fichier local vers un serveur\n$ scp documents/rapport.md user@serveur:/home/user/\n\n# Copier depuis un serveur vers local\n$ scp user@serveur:/home/user/rapport.md ./\n\n# Copier un répertoire entier (-r)\n$ scp -r projets/ user@serveur:/var/www/',
             label: 'Syntaxe scp (Linux/macOS/Windows)',
           },
           {
             type: 'code',
-            content: '# Copier sur un port non-standard\n$ scp -P 2222 fichier.txt user@serveur:/home/user/\n\n# Copier avec compression (-C)\n$ scp -C gros-fichier.tar user@serveur:/backup/\n\n# Afficher la progression (-v verbose)\n$ scp -v fichier.txt user@serveur:/home/user/',
+            content: '# Copier sur un port non-standard\n$ scp -P 2222 documents/rapport.md user@serveur:/home/user/\n\n# Copier avec compression (-C)\n$ scp -C documents/rapport.md user@serveur:/backup/\n\n# Afficher la progression (-v verbose)\n$ scp -v documents/rapport.md user@serveur:/home/user/',
             label: 'Options utiles',
           },
           {
@@ -3231,15 +3196,10 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Copiez un fichier vers un serveur distant avec `scp fichier.txt user@serveur.example.com:/home/user/`.',
-          instructionByEnv: {
-            windows: 'Copiez un fichier vers un serveur distant avec `scp fichier.txt user@serveur.example.com:/home/user/` — `scp` est natif sur Windows 10+, la commande est identique.',
-          },
-          hint: 'Tapez: scp fichier.txt user@serveur.example.com:/home/user/',
-          hintByEnv: {
-            windows: 'Tapez: scp fichier.txt user@serveur.example.com:/home/user/ (identique sur Windows 10+ via OpenSSH natif)',
-          },
+          instruction: 'Envoyez votre fichier `documents/notes.txt` sur le serveur `serveur.example.com`, dans le dossier `/home/user/`. Votre compte là-bas s\'appelle `user`.',
+          hint: 'D\'abord le fichier à envoyer, ensuite la destination : le compte, une arobase, le serveur, deux points, puis le dossier.',
           validate: validateScp,
+          reached: notesSent,
           successMessage: 'Excellent ! Vous savez maintenant transférer des fichiers de manière sécurisée.',
         },
       },

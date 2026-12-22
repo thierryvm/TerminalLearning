@@ -104,7 +104,7 @@ export const CAREER_PATHS: readonly CareerPath[] = [
     steps: [
       { moduleId: 'navigation', lessons: ['ls-la', 'cd'], why: 'Se repérer sur un serveur qu’on ne voit pas.' },
       { moduleId: 'fichiers', lessons: ['cp', 'rm', 'arborescence', 'find'], why: 'Manipuler fichiers et dossiers sans filet.' },
-      { moduleId: 'lecture', lessons: ['head-tail', 'grep'], why: 'Lire des fichiers de configuration et des journaux.' },
+      { moduleId: 'lecture', lessons: ['head-tail', 'grep', 'sort', 'uniq', 'diff'], why: 'Lire des journaux, compter ce qui revient et voir ce qui a changé dans une configuration.' },
       { moduleId: 'permissions', lessons: ['comprendre-permissions', 'chmod', 'chown', 'sudo', 'suid-sgid-sticky', 'security-permissions'], why: 'Qui a le droit de faire quoi : la base de la sécurité d’un serveur.' },
       { moduleId: 'processus', lessons: ['ps', 'kill', 'top', 'background'], why: 'Surveiller ce qui tourne et arrêter ce qui déraille.' },
       { moduleId: 'redirection', lessons: ['pipes', 'stderr', 'tee'], why: 'Filtrer une sortie et garder une trace dans un fichier.' },
@@ -129,11 +129,11 @@ export const CAREER_PATHS: readonly CareerPath[] = [
     steps: [
       { moduleId: 'navigation', lessons: ['ls', 'cd'], why: 'Retrouver ses jeux de données.' },
       { moduleId: 'fichiers', lessons: ['mkdir', 'cp', 'arborescence', 'find'], why: 'Organiser données brutes et résultats.' },
-      { moduleId: 'lecture', lessons: ['head-tail', 'grep', 'wc'], why: 'Jeter un œil à un fichier énorme sans l’ouvrir en entier.' },
+      { moduleId: 'lecture', lessons: ['head-tail', 'grep', 'wc', 'sort', 'uniq', 'cut', 'diff', 'mission-lecture'], why: 'Explorer un fichier énorme, en sortir une colonne, la trier, la compter, et résumer un premier CSV.' },
       { moduleId: 'redirection', lessons: ['redirection-sortie', 'pipes'], why: 'Enchaîner filtre, tri et comptage avec des pipes.' },
       { moduleId: 'variables', lessons: ['scripts'], why: 'Préparer les premiers scripts qui rejouent une analyse.' },
     ],
-    upcoming: ['Chercher et trier du texte : sort, uniq, cut, sed, awk', 'Données en CSV au terminal', 'Scripts bash'],
+    upcoming: ['Transformer du texte : sed, awk', 'Données en CSV : aller plus loin', 'Scripts bash'],
     mission: {
       title: 'Le rapport du lundi',
       pitch: 'Résumer un fichier CSV de ventes fictives en quelques commandes.',
@@ -155,7 +155,7 @@ export const CAREER_PATHS: readonly CareerPath[] = [
     steps: [
       { moduleId: 'navigation', lessons: ['ls-la', 'cd'], why: 'Se déplacer vite dans un système inconnu.' },
       { moduleId: 'fichiers', lessons: ['find'], why: 'Retrouver une sauvegarde oubliée ou un fichier anormalement gros.' },
-      { moduleId: 'lecture', lessons: ['grep', 'head-tail'], why: 'Lire et fouiller des fichiers de journaux.' },
+      { moduleId: 'lecture', lessons: ['grep', 'head-tail', 'sort', 'uniq'], why: 'Fouiller des journaux et compter ce qui revient le plus.' },
       { moduleId: 'permissions', lessons: ['comprendre-permissions', 'chmod', 'sudo', 'suid-sgid-sticky', 'security-permissions'], why: 'Repérer un fichier trop ouvert et savoir qui peut devenir administrateur.' },
       { moduleId: 'processus', lessons: ['ps', 'kill'], why: 'Identifier un processus qui n’a rien à faire là.' },
       { moduleId: 'redirection', lessons: ['pipes', 'stderr'], why: 'Isoler les lignes suspectes d’un long journal.' },
@@ -187,7 +187,7 @@ export const CAREER_PATHS: readonly CareerPath[] = [
     steps: [
       { moduleId: 'navigation', lessons: ['ls-la', 'cd'], why: 'Voir les fichiers cachés, premier réflexe de toute reconnaissance.' },
       { moduleId: 'fichiers', lessons: ['find'], why: 'Retrouver en une commande ce qui traîne : un .env, une clé, une sauvegarde.' },
-      { moduleId: 'lecture', lessons: ['cat', 'grep'], why: 'Fouiller fichiers et journaux à la recherche d’un indice.' },
+      { moduleId: 'lecture', lessons: ['cat', 'grep', 'sort', 'uniq'], why: 'Fouiller fichiers et journaux à la recherche d’un indice, puis trier ce qui en sort.' },
       { moduleId: 'permissions', lessons: ['comprendre-permissions', 'security-permissions', 'sudo', 'suid-sgid-sticky'], why: 'Un droit trop large est la porte d’entrée classique, un programme SUID root le raccourci vers le sommet, et sudo la clé du coffre.' },
       { moduleId: 'processus', lessons: ['ps'], why: 'Voir ce qui tourne, et sous quel compte.' },
       { moduleId: 'redirection', lessons: ['pipes', 'redirection-sortie'], why: 'Trier un gros volume de données et garder ton butin dans un fichier.' },
@@ -243,7 +243,7 @@ export const CAREER_PATHS: readonly CareerPath[] = [
     steps: [
       { moduleId: 'navigation', lessons: ['orientation', 'pwd', 'ls', 'command-anatomy', 'cd'], why: 'Prendre en main un poste inconnu et retrouver un fichier égaré.' },
       { moduleId: 'fichiers', lessons: ['cp', 'mv', 'arborescence', 'find'], why: 'Copier, restaurer et ranger sans casser.' },
-      { moduleId: 'lecture', lessons: ['cat', 'grep'], why: 'Lire un fichier de configuration ou un journal.' },
+      { moduleId: 'lecture', lessons: ['cat', 'grep', 'diff'], why: 'Lire un fichier de configuration ou un journal, et trouver ce qui a changé.' },
       { moduleId: 'permissions', lessons: ['sudo'], why: 'Savoir quand une action demande les droits administrateur, et quand s’en passer.' },
       { moduleId: 'processus', lessons: ['ps', 'kill', 'top'], why: 'Trouver le programme qui fait ramer le poste.' },
       { moduleId: 'redirection', lessons: ['redirection-sortie'], why: 'Garder le résultat d’un diagnostic dans un fichier à joindre au ticket.' },
@@ -265,7 +265,7 @@ export const CAREER_PATHS: readonly CareerPath[] = [
     steps: [
       { moduleId: 'navigation', lessons: ['ls', 'cd'], why: 'Se déplacer dans ses dossiers sans l’explorateur.' },
       { moduleId: 'fichiers', lessons: ['mkdir', 'cp', 'mv', 'rm', 'arborescence', 'find', 'mission-fichiers'], why: 'Copier, renommer, retrouver et ranger ses fichiers proprement.' },
-      { moduleId: 'lecture', lessons: ['cat', 'wc'], why: 'Vérifier le contenu d’un fichier texte ou d’une liste.' },
+      { moduleId: 'lecture', lessons: ['cat', 'wc', 'sort'], why: 'Vérifier le contenu d’un fichier texte, puis trier une liste et ses doublons.' },
       { moduleId: 'redirection', lessons: ['redirection-sortie'], why: 'Créer une liste de fichiers et la garder.' },
     ],
     upcoming: ['Automatiser ses fichiers', 'Scripts bash'],
@@ -290,7 +290,7 @@ export const CAREER_PATHS: readonly CareerPath[] = [
     steps: [
       { moduleId: 'navigation', lessons: ['orientation', 'pwd', 'ls', 'command-anatomy', 'cd'], why: 'Le premier contact, sans peur de casser quelque chose.' },
       { moduleId: 'fichiers', lessons: ['mkdir', 'touch', 'cp', 'mv', 'rm', 'find', 'mission-fichiers'], why: 'Les gestes de base, répétés jusqu’à devenir des réflexes.' },
-      { moduleId: 'lecture', lessons: ['cat', 'grep'], why: 'Lire et chercher dans un fichier.' },
+      { moduleId: 'lecture', lessons: ['cat', 'grep', 'sort'], why: 'Lire un fichier, y chercher un mot et trier une liste.' },
       { moduleId: 'permissions', lessons: ['comprendre-permissions'], why: 'Comprendre les droits, notion qui revient dans tous les cours.' },
       { moduleId: 'processus', lessons: ['ps'], why: 'Voir ce que fait vraiment un ordinateur.' },
       { moduleId: 'redirection', lessons: ['pipes'], why: 'L’idée des pipes, au cœur de la philosophie Unix.' },

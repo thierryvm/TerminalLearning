@@ -7,13 +7,37 @@
 
 ## 🕵️ 22 décembre 2026 — Journaux et détection, le côté du défenseur
 
-*Nouveau module · 5 leçons · 87 leçons en tout*
+*Nouveau module · 5 leçons · 92 leçons en tout*
 
 **Le défi :** le parcours Hacking éthique apprenait à trouver une faille et à la corriger. Il manquait la question que pose chaque client le matin : « quelqu'un est-il entré cette nuit ? » La réponse est dans les journaux, et personne n'apprenait à les lire.
 
 **La décision :** un treizième module, sur des machines fictives. On y lit un journal système, on retrouve qui s'est connecté, on compte une attaque par force brute, on suit un visiteur dans le journal d'un site. La cinquième leçon est une enquête complète : l'adresse la plus bruyante n'est pas la coupable. Aucune consigne ne donne la commande. Sous Windows, tout se fait avec `Get-WinEvent`, `ForEach-Object` et `Group-Object`.
 
-**L'impact :** 13 modules et 87 leçons, en français et en anglais, sur Linux, macOS et Windows. Trois parcours métier y mènent : cybersécurité, administration système et hacking éthique. Deux compétences qui attendaient ce module sont maintenant couvertes, et une nouvelle s'ajoute au hacking éthique.
+**L'impact :** 13 modules et 92 leçons, en français et en anglais, sur Linux, macOS et Windows. Trois parcours métier y mènent : cybersécurité, administration système et hacking éthique. Deux compétences qui attendaient ce module sont maintenant couvertes, et une nouvelle s'ajoute au hacking éthique.
+
+---
+
+## 🧮 22 décembre 2026 — Trier, compter, découper, comparer
+
+*Module Lecture · 87 leçons · sept parcours métier*
+
+**Le défi :** la vérification des huit parcours l'a montré : aucune leçon n'apprenait à trier une liste, à compter ce qui revient le plus, à sortir une colonne d'un tableau ou à comparer deux fichiers. Ce sont pourtant les gestes quotidiens de l'analyste, de l'administrateur et du support.
+
+**La décision :** le module Lecture passe de 4 à 9 leçons : `sort`, `uniq`, `cut`, `diff`, puis une mission sans commande donnée, faire parler un fichier de ventes. Chaque exercice pose une question, par exemple quelle ville vend le plus souvent. Sous Windows, le terminal d'entraînement apprend `ForEach-Object { $_.Split(',')[0] }` pour garder une colonne et `Sort-Object { [int]$_ }` pour trier des nombres.
+
+**L'impact :** les sorties montrées viennent d'un vrai Ubuntu et d'un vrai PowerShell 7.7. Trois compétences du parcours Data, annoncées « bientôt », s'apprennent maintenant pour de bon, et sept parcours citent les nouvelles leçons, en français et en anglais.
+
+---
+
+## 🧭 22 décembre 2026 — Le résultat d'abord, dans quatre modules de plus
+
+*Exercices · Permissions, Processus, Redirection, Réseau · deuxième lot sur quatre*
+
+**Le défi :** demander un résultat oblige à le reconnaître sous toutes ses formes. Avant la mise en ligne, environ 450 réponses, justes et fausses, ont été rejouées dans le terminal. Des réponses justes étaient refusées, comme `ls . -l`, et une copie `scp` d'un fichier absent annonçait un succès.
+
+**La décision :** l'exercice regarde ce que la commande a produit : le fichier créé, la liste affichée, le processus arrêté. La théorie montre un autre exemple que celui de l'exercice, sur chaque système. Pour `kill`, l'élève doit lire lui-même le numéro du serveur oublié : ce n'est plus celui de la leçon.
+
+**L'impact :** 20 leçons de plus, en français et en anglais, sur Linux, macOS et Windows. Le terminal progresse aussi : `ps aux --sort=-%mem` trie vraiment, `scp` refuse un fichier qui n'existe pas, et `nslookup` donne la même adresse que `ping`. Neuf écarts entre la théorie et le terminal disparaissent. Restent Git, GitHub, l'IA et la Sécurité offensive.
 
 ---
 
@@ -26,6 +50,18 @@
 **La décision :** le panneau se place à côté de la leçon, sans flou ; sur grand écran, la page lui fait de la place. Le tuteur lit la théorie et l'énoncé, dans le système et la langue choisis, et ne donne jamais la commande qui résout l'exercice ni la solution d'une épreuve. Il propose des questions toutes prêtes, rend le texte d'une question restée sans réponse et peut être arrêté en pleine phrase.
 
 **L'impact :** les 82 leçons sont connues du tuteur, dans deux langues et trois systèmes. Claude Sonnet 5.6 devient le modèle par défaut, et Claude Haiku 5.5 arrive, environ 20 fois moins cher. L'accord de l'élève est redemandé, car le texte de la leçon part désormais avec la question.
+
+---
+
+## 🔄 22 décembre 2026 — Recommencer à zéro, sans se reverrouiller
+
+*Tableau de bord · leçons · compte*
+
+**Le défi :** refaire le cours depuis le début était impossible. Le bouton « Réinitialiser » d'une leçon rendait un terminal neuf, mais affichait toujours « Exercice déjà réussi ». Et tout remettre à zéro aurait refermé les modules déjà gagnés.
+
+**La décision :** « Réinitialiser » montre maintenant l'exercice comme au premier jour. Le tableau de bord gagne « Recommencer à zéro », avec une confirmation : les leçons redeviennent à faire, et sont archivées au lieu d'être effacées. Ce qui a été réussi une fois garde donc ses modules ouverts, sur tous les appareils du compte.
+
+**L'impact :** la progression affichée repart de 0, rien ne se referme. Les devoirs, les épreuves de parcours et les attestations ne bougent pas. 19 nouveaux tests, dont une remise à zéro faite hors ligne et une autre lancée en pleine synchronisation.
 
 ---
 

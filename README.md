@@ -31,7 +31,7 @@ No account required. No setup. Just open it and start learning.
 
 - 🖥️ **Interactive terminal** — type real commands, get real feedback (not just theory)
 - 🌍 **Multi-environment** — learn on Linux, macOS, or Windows — the interface adapts
-- 🔒 **Progressive curriculum** — 13 modules, 87 lessons, 91+ documented commands, 4,000+ unit tests
+- 🔒 **Progressive curriculum** — 13 modules, 92 lessons, 91+ documented commands, 4,000+ unit tests
 - 🧭 **Career paths** — 8 job-oriented paths ([`/parcours`](https://terminallearning.dev/parcours)): developer, sysadmin/DevOps, data, cybersecurity, ethical hacking, IT support, creatives, teachers & students — each one links the lessons it needs and the skills it validates
 - 🇫🇷 🇬🇧 **French / English** — French first; the whole site, app and lessons included, also exists in English ([`/en`](https://terminallearning.dev/en))
 - 🤖 **AI as a dev tool** — dedicated module on using AI professionally (prompts, validation, limits)
@@ -119,7 +119,7 @@ Full security policy and vulnerability reporting: [SECURITY.md](SECURITY.md). In
 | **Phase 2** | ✅ Done | Vercel Analytics + Sentry error monitoring + source maps |
 | **Phase 3** | ✅ Done | Supabase Auth + user progress sync |
 | **Phase 4** | ✅ Done | Curriculum v2 + multi-environment selection + terminal profiles |
-| **Phase 5** | 🔄 In progress | Curriculum expansion: 13 modules, 87 lessons, 4,000+ unit tests + 160+ E2E |
+| **Phase 5** | 🔄 In progress | Curriculum expansion: 13 modules, 92 lessons, 4,000+ unit tests + 160+ E2E |
 | **Phase 5.5** | ✅ Done | Terminal Sentinel — automated security & content audit agents |
 | **Phase 7** | ✅ Done | RBAC — student / teacher / institution_admin / super_admin roles |
 | **Phase 7b** | ✅ Done | AI Tutor V1 — optional BYOK contextual tutor (OpenRouter / Anthropic / OpenAI / Gemini), client-side keys, live in production |

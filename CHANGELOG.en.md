@@ -7,13 +7,37 @@
 
 ## 🕵️ 22 December 2026 — Logs and detection, the defender's side
 
-*New module · 5 lessons · 87 lessons in total*
+*New module · 5 lessons · 92 lessons in total*
 
 **The challenge:** the Ethical hacking path taught how to find a flaw and fix it. It lacked the question every client asks in the morning: “did someone get in last night?” The answer is in the logs, and nobody was learning to read them.
 
 **The decision:** a thirteenth module, on made-up machines. You read a system log, find out who logged in, count a brute-force attack, follow a visitor through the log of a site. The fifth lesson is a complete investigation: the noisiest address is not the guilty one. No instructions give the command. On Windows, everything is done with `Get-WinEvent`, `ForEach-Object` and `Group-Object`.
 
-**The impact:** 13 modules and 87 lessons, in French and English, on Linux, macOS and Windows. Three career paths lead there: cybersecurity, system administration and ethical hacking. Two competencies that were waiting for this module are now covered, and a new one joins ethical hacking.
+**The impact:** 13 modules and 92 lessons, in French and English, on Linux, macOS and Windows. Three career paths lead there: cybersecurity, system administration and ethical hacking. Two competencies that were waiting for this module are now covered, and a new one joins ethical hacking.
+
+---
+
+## 🧮 22 December 2026 — Sorting, counting, cutting, comparing
+
+*Reading module · 87 lessons · seven career paths*
+
+**The challenge:** the check of the eight paths showed it: no lesson taught how to sort a list, count what comes up the most, take a column out of a table or compare two files. Yet these are the daily moves of the analyst, the administrator and the support technician.
+
+**The decision:** the Reading module goes from 4 to 9 lessons: `sort`, `uniq`, `cut`, `diff`, then a mission with no command given, make a sales file talk. Each exercise asks a question, for example which city sells most often. On Windows, the practice terminal learns `ForEach-Object { $_.Split(',')[0] }` to keep a column and `Sort-Object { [int]$_ }` to sort numbers.
+
+**The impact:** the outputs shown come from a real Ubuntu and a real PowerShell 7.7. Three skills of the Data path, announced as “soon”, can now be learnt for good, and seven paths point to the new lessons, in French and in English.
+
+---
+
+## 🧭 22 December 2026 — The result first, in four more modules
+
+*Exercises · Permissions, Processes, Redirection, Network · second batch out of four*
+
+**The challenge:** asking for a result means recognising it in all its forms. Before going live, about 450 answers, right and wrong, were replayed in the terminal. Right answers were refused, such as `ls . -l`, and a `scp` copy of a missing file announced a success.
+
+**The decision:** the exercise looks at what the command produced: the file created, the list displayed, the process stopped. The theory shows another example than the one of the exercise, on each system. For `kill`, the student must read the number of the forgotten server: it is no longer the one of the lesson.
+
+**The impact:** 20 more lessons, in French and English, on Linux, macOS and Windows. The terminal moves forward too: `ps aux --sort=-%mem` really sorts, `scp` refuses a file that does not exist, and `nslookup` gives the same address as `ping`. Nine gaps between the theory and the terminal disappear. Git, GitHub, AI and Offensive security remain.
 
 ---
 
@@ -26,6 +50,18 @@
 **The decision:** the panel sits next to the lesson, with no blur; on a wide screen, the page makes room for it. The tutor reads the theory and the statement, in the chosen system and language, and never gives the command that solves the exercise nor the solution of an exam. It offers ready-made questions, hands back the text of a question left without an answer and can be stopped in the middle of a sentence.
 
 **The impact:** the 82 lessons are known to the tutor, in two languages and three systems. Claude Sonnet 5.6 becomes the default model, and Claude Haiku 5.5 arrives, about 20 times cheaper. The student is asked to agree again, because the text of the lesson now travels with the question.
+
+---
+
+## 🔄 22 December 2026 — Starting over, without locking again
+
+*Dashboard · lessons · account*
+
+**The challenge:** doing the course again from the start was impossible. The “Reset” button of a lesson gave a fresh terminal, but still said “Exercise already done”. And putting everything back to zero would have closed the modules already earned.
+
+**The decision:** “Reset” now shows the exercise as on the first day. The dashboard gains “Start over”, with a confirmation: the lessons are to do again, and are archived instead of erased. What was passed once therefore keeps its modules open, on every device of the account.
+
+**The impact:** the progress shown goes back to 0, nothing closes. Homework, path exams and certificates do not move. 19 new tests, including a restart made offline and another one started in the middle of a sync.
 
 ---
 

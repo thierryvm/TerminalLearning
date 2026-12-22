@@ -18,7 +18,7 @@ import { localizeLesson } from '../app/i18n/lessons';
 
 const ENVS: EnvId[] = ['linux', 'macos', 'windows'];
 
-const TO_REWRITE = new Set(['permissions', 'processus', 'redirection', 'reseau', 'git', 'github-collaboration', 'securite-offensive', 'ia-dev']);
+const TO_REWRITE = new Set(['git', 'github-collaboration', 'securite-offensive', 'ia-dev']);
 
 /** The very first command ever typed: the learner discovers the prompt itself. */
 const GUIDED = new Set(['navigation/orientation']);

@@ -70,6 +70,8 @@ export interface NetworkIO {
   save: SaveDownload;
   /** The text of a file, or null when it cannot be read. */
   read: (state: TerminalState, file: string) => string | null;
+  /** A file or a folder is there. */
+  exists: (state: TerminalState, path: string) => boolean;
   /** Counts text read by the line, and stops the line past the engine's limit. */
   charge: (text: string) => string;
 }
@@ -193,6 +195,8 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
     }
 
     case 'wget': {
+      // In Windows PowerShell, `wget` is Invoke-WebRequest: it takes the same parameters.
+      if (env === 'windows' && args.some((a) => /^-(outfile|uri)$/i.test(a))) return handleNetwork('iwr', args, newState, env, io);
       // `-qO-` is `-q -O -`: split clustered short options, the value of -O may be glued on.
       args = args.flatMap((a) => {
         const m = /^-([a-zA-Z]*)O(.*)$/.exec(a);
@@ -327,7 +331,7 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
           { text: 'Address: 8.8.8.8#53', type: 'output' },
           { text: 'Non-authoritative answer:', type: 'output' },
           { text: `Name: ${host}`, type: 'output' },
-          { text: 'Address: 142.250.74.46', type: 'output' },
+          { text: `Address: ${fakeIp(host)}`, type: 'output' },
         ],
         newState,
       };
@@ -356,7 +360,7 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
         lines: [
           { text: 'Name                           Type TTL  Section IPAddress', type: 'output' },
           { text: '----                           ---- ---  ------- ---------', type: 'output' },
-          { text: `${host.padEnd(31)}A    299  Answer  142.250.74.46`, type: 'output' },
+          { text: `${host.padEnd(31)}A    299  Answer  ${fakeIp(host)}`, type: 'output' },
         ],
         newState,
       };
@@ -401,6 +405,10 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
       if (args.length < 2) return { lines: [{ text: 'Usage: scp <source> user@host:<dest>', type: 'error' }], newState };
       const files = operands('scp', args);
       if (files.length < 2) return { lines: [{ text: 'usage: scp [-346ABCOpqRrsTv] [-c cipher] [-D sftp_server_path] [-F ssh_config] [-i identity_file] [-J destination] [-l limit] [-o ssh_option] [-P port] [-S program] [-X sftp_option] source ... target', type: 'error' }], newState, status: 1 };
+      const missing = files.slice(0, -1).filter((f) => !f.includes(':') && io && !io.exists(newState, f));
+      if (missing.length) {
+        return { lines: missing.map((f) => ({ text: `scp: stat local "${f}": No such file or directory`, type: 'error' as const })), newState, status: 255 };
+      }
       // The progress line shows the file name, without its folder.
       const src = (files[0].split(':').pop() ?? files[0]).replace(/\/+$/, '').split('/').pop() || files[0];
       return { lines: [{ text: `${src}      100%  1024   512.0KB/s   00:00`, type: 'success' }], newState };

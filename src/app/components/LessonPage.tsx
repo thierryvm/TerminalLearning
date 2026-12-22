@@ -193,8 +193,10 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
 
   useLessonSEO(mod, lesson, moduleId, lessonId);
   const terminalUsername = toUnixUsername(user);
-  // Derived from context on every render — no local state needed
-  const exerciseCompleted = isLessonCompleted(moduleId, lessonId);
+  const alreadyCompleted = isLessonCompleted(moduleId, lessonId);
+  // « Réinitialiser » shows the exercise as never done. The lesson keeps its
+  // place in the progress: the button also serves to get out of a dead end.
+  const [startedOver, setStartedOver] = useState(false);
   // A phone opens on the theory: read first, then the exercise in the terminal.
   const [showTerminal, setShowTerminal] = useState(false);
   const terminalPane = useRef<HTMLDivElement>(null);
@@ -231,6 +233,7 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
   // Done in this terminal session. No auto-advance: the learner reads the
   // result, then moves on with « Suivant » when ready.
   const finished = steps.length > 0 && step >= steps.length;
+  const exerciseCompleted = finished || (alreadyCompleted && !startedOver);
 
   // Every command the terminal ran, `clear` included: the replay needs them all.
   const handleTyped = useCallback(
@@ -264,7 +267,8 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
         if (recovery) messages.push({ type: 'info', text: recovery === 'reset' ? t.startOver : t.goBack(recovery.cd) });
       }
       if (!result.completed) return messages;
-      if (!exerciseCompleted) completeLesson(moduleId, lessonId);
+      setStartedOver(false);
+      if (!alreadyCompleted) completeLesson(moduleId, lessonId);
       const token = authSession?.access_token;
       if (token) {
         const commands = [...transcript.current.commands];
@@ -275,8 +279,13 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
       }
       return [...messages, { type: 'info', text: nextLesson ? t.thenNext : t.thenDashboard }];
     },
-    [exercise, step, tries, session, selectedEnv, exerciseCompleted, completeLesson, moduleId, lessonId, nextLesson, authSession, say, t]
+    [exercise, step, tries, session, selectedEnv, alreadyCompleted, completeLesson, moduleId, lessonId, nextLesson, authSession, say, t]
   );
+
+  const startOver = () => {
+    setTerminal((t) => ({ ...t, session: t.session + 1 }));
+    setStartedOver(true);
+  };
 
   const lessonIndex = mod.lessons.findIndex((l) => l.id === lessonId);
 
@@ -479,7 +488,7 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
               type="button"
               variant="nav-link"
               size="tl-nav-inline-xs"
-              onClick={() => setTerminal((t) => ({ ...t, session: t.session + 1 }))}
+              onClick={startOver}
               aria-label={t.resetAria}
               className="gap-1.5 -mr-2"
             >
@@ -533,7 +542,7 @@ function LockedLessonPreview({ mod, lesson, moduleId, lessonId }: {
   useLessonSEO(mod, lesson, moduleId, lessonId);
   const navigate = useNavigate();
   const { selectedEnv } = useEnvironment();
-  const { unlockTree, isModuleUnlocked, isLessonCompleted } = useProgress();
+  const { unlockTree, isModuleUnlocked, isLessonEarned } = useProgress();
   const locale = useLocale();
   const t = APP_COPY[locale].lesson;
   const to = useLocalizePath();
@@ -543,11 +552,12 @@ function LockedLessonPreview({ mod, lesson, moduleId, lessonId }: {
     return required ? moduleTitle(required, locale) : id;
   });
 
-  // Where the guided path resumes: the first lesson not done in an open module.
+  // Where the guided path resumes: the first lesson never done in an open
+  // module. After a restart, that is the one that still opens something.
   const resume = curriculum
     .filter((m) => isModuleUnlocked(m.id))
     .flatMap((m) => m.lessons.map((l) => ({ moduleId: m.id, lessonId: l.id })))
-    .find((t) => !isLessonCompleted(t.moduleId, t.lessonId));
+    .find((t) => !isLessonEarned(t.moduleId, t.lessonId));
 
   const lessonIndex = mod.lessons.findIndex((l) => l.id === lessonId);
   const prevLesson = getPrevLesson(moduleId, lessonId);

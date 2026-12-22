@@ -22,6 +22,9 @@ export const REFERENTIALS_EN: Record<string, CompetencyText> = {
   'garder-une-trace': {
     statement: 'Separate results from errors and keep a record of every operation in a file.',
   },
+  'relire-un-fichier-de-serveur': {
+    statement: 'Read back a long server file: count what comes up the most, and find what changed between two versions of a configuration.',
+  },
   'configurer-son-shell': {
     statement: 'Set up your shell for good: PATH, variables and aliases in the right configuration file.',
   },
@@ -106,7 +109,7 @@ export const REFERENTIALS_EN: Record<string, CompetencyText> = {
     statement: "Copy a user's files and check the copy before moving or tidying anything.",
   },
   'lire-une-configuration': {
-    statement: 'Read a configuration file or a log and find the line that causes the problem.',
+    statement: 'Read a configuration file or a log, find the line that causes the problem and see what changed between two versions.',
   },
   'trouver-ce-qui-ralentit': {
     statement: 'Find the program that slows a computer down and stop it without taking the rest with it.',
@@ -151,7 +154,7 @@ export const REFERENTIALS_EN: Record<string, CompetencyText> = {
     practice: 'There is no recycle bin in a terminal: a deleted photo is lost.',
   },
   'dresser-une-liste': {
-    statement: 'Create the list of files delivered to a client, read it back and count its lines.',
+    statement: 'Create the list of files delivered to a client, read it back, sort it and count its lines.',
   },
   'livrer-une-archive': {
     statement: 'Put a project into a single archive to send, and open the ones you receive.',

@@ -45,6 +45,14 @@ export const ADMIN_SYSTEME: CareerReferential = {
       objectives: [{ framework: 'lpi-101', id: '103.4' }],
     },
     {
+      id: 'relire-un-fichier-de-serveur',
+      level: 'operationnel',
+      statement: 'Relire un long fichier de serveur : compter ce qui revient le plus, et trouver ce qui a changé entre deux versions d’une configuration.',
+      lessons: ['lecture/head-tail', 'lecture/grep', 'lecture/sort', 'lecture/uniq', 'lecture/diff'],
+      commands: ['head_tail', 'grep', 'sort', 'uniq', 'diff'],
+      objectives: [{ framework: 'lpi-101', id: '103.2' }],
+    },
+    {
       id: 'configurer-son-shell',
       level: 'operationnel',
       statement: 'Régler son shell de façon durable : PATH, variables et alias dans le bon fichier de configuration.',

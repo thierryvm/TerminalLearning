@@ -6,7 +6,9 @@
  */
 import type { ExerciseCheckContext } from './curriculum';
 import type { FSNode } from './commands/types';
-import { homeDirExists, homeFileContent, printed } from './exerciseSteps';
+import { exerciseAccepts, validateScp } from './validators';
+import { nodeAt } from './commands/gitTree';
+import { homeDirExists, homeFileContent, printed, printedError } from './exerciseSteps';
 
 type Reached = (ctx: ExerciseCheckContext) => boolean;
 
@@ -74,6 +76,69 @@ export const countsReportLines: Reached = (ctx) => {
   // Measure-Object -Line skips blank lines, as in PowerShell: the lesson teaches it, so its count is right too.
   const right = ctx.env === 'windows' ? [all.length, all.filter(Boolean).length] : [all.length];
   return right.some((n) => new RegExp(`\\b${n}\\b`).test(printed(ctx.lines)));
+};
+
+/** The number of visible items of the current directory, counted at the end of a pipe or with PowerShell's `.Count`. */
+export const countsCurrentDirectory: Reached = (ctx) => {
+  const here = nodeAt(ctx.state.root, ctx.state.cwd);
+  // The current directory only: no other folder, no filter between the list and the count.
+  if (here?.type !== 'directory' || !/^\(?\s*(?:ls|get-childitem|gci|dir)(?:\s+-[a-z-]+|\s+\.\/?)*\s*(?:\)|\|)[^|]*$/i.test(ctx.command.trim())) return false;
+  // PowerShell shows the names that start with a dot, `ls` does not.
+  const count = Object.keys(here.children).filter((name) => ctx.env === 'windows' || /\s(?:-A|--almost-all)\b/.test(ctx.command) || !name.startsWith('.')).length;
+  const counted = ctx.env === 'windows' ? /\|\s*measure(?:-object)?\b|\)\.(?:count|length)$/i : /\|\s*wc\s+(?:-l|--lines)$/;
+  return counted.test(ctx.command.trim()) && new RegExp(`(?:^|\\s)${count}(?:\\s|$)`).test(printed(ctx.lines).trim());
+};
+
+/** The path a learner typed (`~/x`, `$HOME\\x`, `../x`, quotes), as an absolute path without its first `/`. */
+const typedPath = (cwd: string[], typed: string): string => {
+  const path = typed.replace(/^(["'])(.*)\1$/, '$2').replace(/\\/g, '/').replace(/^(?:~|\$home)(?=\/|$)/i, '/home/user').replace(/^c:\/users(?=\/)/i, '/home');
+  const out = path.startsWith('/') ? [] : [...cwd];
+  for (const part of path.split('/')) {
+    if (part === '..') out.pop();
+    else if (part && part !== '.') out.push(part);
+  }
+  return out.join('/');
+};
+
+/** Windows: the ACL of `~/<path>` was displayed, whatever way the path is written. */
+export const readsRights = (path: string, tool = 'get-acl|icacls'): Reached => ({ command, env, state, lines }) => {
+  if (env !== 'windows' || printedError(lines)) return false;
+  const typed = new RegExp(`^(?:${tool})\\s+(?:-(?:literal)?path\\s+)?("[^"]+"|'[^']+'|[^\\s|"']+)\\s*(?:\\|.*)?$`, 'i').exec(command.trim())?.[1];
+  return typed !== undefined && typedPath(state.cwd, typed).toLowerCase() === `home/user/${path}`;
+};
+
+/** A long listing of the current directory, named or not: `ls -l`, `ls . -l`, `ls -l "$HOME"` from home. */
+export const listsHereInFull: Reached = ({ command, env, state, lines }) => {
+  const [program, ...words] = command.trim().split(/\s+/);
+  if (env === 'windows' || program !== 'ls' || printedError(lines) || /[|;&<>]/.test(command)) return false;
+  const options = words.filter((w) => w.startsWith('-'));
+  const short = options.filter((o) => !o.startsWith('--')).join('');
+  return short.includes('l') && !short.includes('d') && !options.includes('--directory') &&
+    words.filter((w) => !w.startsWith('-')).every((w) => typedPath(state.cwd, w) === state.cwd.join('/'));
+};
+
+/** The list is on the screen and in `~/ma-liste.txt`, both from one command. */
+export const listShownAndSaved: Reached = (ctx) => {
+  if (!/^(?:ls|get-childitem|gci|dir)\b.*\|\s*tee(?:-object)?\s/i.test(ctx.command.trim())) return false;
+  const list = shown(ctx).join('\n').trim();
+  return list !== '' && linesOf(homeFileContent(ctx.state, 'ma-liste.txt') ?? '').join('\n').trim().endsWith(list);
+};
+
+/** `erreurs.txt` was read: its text is on the screen. */
+export const showsErrorFile: Reached = (ctx) => /erreurs\.txt/i.test(ctx.command) && showsWholeFile('erreurs.txt')(ctx);
+
+/** `fichier.zip` was downloaded from the address of the exercise into the current directory. */
+export const zipDownloaded: Reached = ({ command, state }) =>
+  /^(?:wget|curl(?:\.exe)?|iwr|invoke-webrequest)\s/i.test(command.trim()) &&
+  /https?:\/\/example\.com\/fichier\.zip(?=["'\s]|$)/i.test(command) &&
+  !/\s-(?:O|qO)\s*-(?:\s|$)|--spider|\s-P/.test(command) &&
+  nodeAt(state.root, [...state.cwd, 'fichier.zip'])?.type === 'file';
+
+/** `notes.txt` sent to the server, from any folder and with any way of writing its path. */
+export const notesSent: Reached = ({ command, env, state, lines }) => {
+  const [, source, target] = /^scp\s+(?:-[a-zA-Z]+\s+)*("[^"]+"|'[^']+'|\S+)\s+(\S+)$/.exec(command.trim()) ?? [];
+  if (!source || printedError(lines)) return false;
+  return typedPath(state.cwd, source).toLowerCase() === 'home/user/documents/notes.txt' && exerciseAccepts(validateScp, `scp documents/notes.txt ${target}`, env);
 };
 
 /** The value of PATH, however it was printed: `echo "$PATH"`, `printenv PATH`, `Write-Output $env:PATH`. */

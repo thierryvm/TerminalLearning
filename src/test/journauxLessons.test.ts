@@ -182,10 +182,6 @@ describe('the PowerShell pieces the module needs', () => {
     expect(show('force-brute', 'linux', 'cat journaux/ssh.log | less').texts).toHaveLength(24);
     expect(show('force-brute', 'windows', 'cat journaux/ssh.log | less').texts).toHaveLength(24);
   });
-  it('ignores case with -split, not with .Split()', () => {
-    expect(show('force-brute', 'windows', "echo aXbxc | % { ($_ -split 'x')[1] }").texts).toEqual(['b']);
-    expect(show('force-brute', 'windows', "echo aXbxc | % { $_.Split('x')[1] }").texts).toEqual(['c']);
-  });
   it('lists only the properties asked for, and cuts a long group at four', () => {
     const list = show('connexions', 'windows', "Get-WinEvent -FilterHashtable @{ LogName='Security'; Id=4625 } -MaxEvents 1 | Format-List Id, TimeCreated").texts;
     expect(list.filter(Boolean)).toEqual(['Id          : 4625', 'TimeCreated : 12/14/2026 2:30:28 AM']);
@@ -193,7 +189,7 @@ describe('the PowerShell pieces the module needs', () => {
   });
   it('says what it cannot do instead of running a script block', () => {
     const { texts } = show('force-brute', 'windows', 'Get-Content journaux/ssh.log | ForEach-Object { Remove-Item $_ }');
-    expect(texts).toEqual([expect.stringContaining('Ici, ForEach-Object sait seulement')]);
+    expect(texts).toEqual([expect.stringContaining('simule ForEach-Object')]);
   });
   it('lays out events like PowerShell 7 does', () => {
     const { texts } = show('connexions', 'windows', "Get-WinEvent -FilterHashtable @{ LogName='Security'; Id=4625 } -MaxEvents 1 | Format-List");

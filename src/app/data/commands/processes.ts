@@ -23,7 +23,7 @@ export interface SimProcess {
   shell?: boolean;
 }
 
-/** PID of the `node` process every lesson of the module talks about. */
+/** PID of the `node` process the lessons of the module talk about. */
 export const NODE_PID = 2048;
 
 const DEFAULT_PROCESSES: SimProcess[] = [
@@ -187,16 +187,28 @@ const PS_DETAILS: Record<number, { time: string; aux: string }> = {
   [NODE_PID]: { time: '00:00:02', aux: ' 0.1  1.2 450000 12288 pts/0    Sl   10:02   0:02 node' },
 };
 
+/** Columns `ps aux --sort=` knows here, by the names of procps. */
+const SORT_COLUMNS: Record<string, number> = { pid: 1, '%cpu': 2, pcpu: 2, '%mem': 3, pmem: 3, vsz: 4, vsize: 4, rss: 5, rssize: 5 };
+
+/** `--sort=-%mem`: the biggest first; without the minus sign, the smallest first. */
+function sortRows(rows: string[], command: string): string[] {
+  const [, sign, key] = /--sort[= ]([+-]?)([%\w]+)/.exec(command) ?? [];
+  const column = key === undefined ? undefined : SORT_COLUMNS[key.toLowerCase()];
+  if (column === undefined) return rows;
+  const value = (line: string) => Number(line.trim().split(/\s+/)[column]);
+  return [...rows].sort((a, b) => (sign === '-' ? value(b) - value(a) : value(a) - value(b)));
+}
+
 /** Rows of `ps` (the listing command itself is the last row, as in a real shell). */
-export function psRows(state: TerminalState, long: boolean, command: string): string[] {
+export function psRows(state: TerminalState, long: boolean, command: string, sort = command): string[] {
   const procs = processesOf(state);
   if (long) {
     const row = (user: string, pid: number, rest: string) => `${user.padEnd(8)} ${String(pid).padStart(5)} ${rest}`;
-    return [
-      'USER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND',
+    const rows = [
       ...procs.map((p) => row(p.owner === 'root' ? 'root' : state.user, p.pid, PS_DETAILS[p.pid]?.aux ?? ` 0.0  0.1  15000  2048 pts/0    S    10:03   0:00 ${p.name}`)),
       row(state.user, 5678, ` 0.0  0.1   8000  1024 pts/0    R+   10:05   0:00 ${command}`),
     ];
+    return ['USER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND', ...sortRows(rows, sort)];
   }
   const row = (pid: number, tty: string, time: string, cmd: string) => `${String(pid).padStart(5)} ${tty.padEnd(8)} ${time} ${cmd}`;
   return [

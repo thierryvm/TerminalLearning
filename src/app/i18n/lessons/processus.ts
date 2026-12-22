@@ -10,30 +10,44 @@ export const PROCESSUS_EN: ModuleBody = {
         {
           content:
             'A process is a program that is running. The `ps` command displays the list of active processes with their identifier (PID).',
+          contentByEnv: {
+            windows: 'A process is a program that is running. The `Get-Process` command (shortcuts: `ps`, `gps`) displays the list of active processes with their identifier (Id).',
+          },
         },
         {
           content: '$ ps\n  PID TTY          TIME CMD\n 1234 pts/0    00:00:00 bash\n 5678 pts/0    00:00:00 ps',
+          contentByEnv: {
+            windows: 'PS> Get-Process node\nHandles  NPM(K)  PM(K)  WS(K) VM(M)   CPU(s)   Id ProcessName\n-------  ------  -----  ----- -----   ------   -- -----------\n     64       8   2048   4096    80    0.016 2048 node',
+          },
           label: 'Plain ps',
+          labelByEnv: {
+            windows: 'Get-Process with a name (a single program)',
+          },
         },
         {
           content:
             '$ ps aux\nUSER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND\nroot         1  0.0  0.1  22544  1024 ?        Ss   10:00   0:01 /sbin/init\nuser      1234  0.0  0.2  15000  2048 pts/0    Ss   10:01   0:00 bash\nuser      5678  0.0  0.1   8000  1024 pts/0    R+   10:05   0:00 ps aux',
+          contentByEnv: {
+            windows: 'PS> Get-Process | Sort-Object CPU -Descending\n# Without a name: all the processes, here sorted by processor time\n\nPS> tasklist\n# The old CMD command gives a similar list',
+          },
           label: 'ps aux (all the processes)',
+          labelByEnv: {
+            windows: 'All the processes, sorted',
+          },
         },
         {
           content:
             'PID = Process ID (unique identifier). TTY = associated terminal. %CPU and %MEM = resource usage. STAT = state of the process (S=sleeping, R=running).',
+          contentByEnv: {
+            windows: 'Id = unique identifier of the process. CPU(s) = processor time used. WS(K) = memory in use, in kilobytes. ProcessName = name of the program, without `.exe`.',
+          },
         },
       ],
       exercise: {
-        instruction: 'List the running processes with `ps`.',
-        instructionByEnv: {
-          windows: 'List the processes with `Get-Process` (or `tasklist` in CMD).',
-        },
-        hint: 'Just type "ps"',
-        hintByEnv: {
-          windows: 'Type "Get-Process" or its alias "gps"',
-        },
+        instruction: 'Which programs are running in your terminal right now? Display their list.',
+        instructionByEnv: { windows: 'Which programs are running on this PC right now? Display the complete list of processes.' },
+        hint: 'Two letters only: the initials of “process status”.',
+        hintByEnv: { windows: 'A verb (Get) and a noun (Process), joined by a hyphen. Without a program name, the list is complete.' },
         successMessage: 'Perfect! You can now see the running processes.',
       },
     },
@@ -50,7 +64,7 @@ export const PROCESSUS_EN: ModuleBody = {
         },
         {
           content:
-            '$ ps\n  PID TTY          TIME CMD\n    1 ?        00:00:01 init\n 1234 pts/0    00:00:00 bash\n 2048 pts/0    00:00:02 node\n 5678 pts/0    00:00:00 ps\n\n$ kill 2048\n# No message: the signal has been sent\n\n$ ps\n  PID TTY          TIME CMD\n    1 ?        00:00:01 init\n 1234 pts/0    00:00:00 bash\n 5678 pts/0    00:00:00 ps',
+            '$ ps\n  PID TTY          TIME CMD\n    1 ?        00:00:01 init\n 1234 pts/0    00:00:00 bash\n 2048 pts/0    00:00:02 node\n 3107 pts/0    00:00:00 python3\n 5678 pts/0    00:00:00 ps\n\n$ kill 2048\n# No message: the signal is sent\n\n$ ps\n  PID TTY          TIME CMD\n    1 ?        00:00:01 init\n 1234 pts/0    00:00:00 bash\n 3107 pts/0    00:00:00 python3\n 5678 pts/0    00:00:00 ps',
           label: 'Stop a process (Linux/macOS)',
           contentByEnv: {
             windows:
@@ -92,32 +106,17 @@ export const PROCESSUS_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction:
-          'A `node` process has been left open and is blocking your port. Find its PID with `ps`, then stop it with `kill`.',
-        instructionByEnv: {
-          windows:
-            'A `node` process has been left open and is blocking your port. Find its Id with `Get-Process`, then stop it with `Stop-Process`.',
-        },
-        hint: 'Type "ps", read the PID on the node line, then "kill 2048"',
-        hintByEnv: {
-          windows: 'Type "Get-Process", read the Id column on the node line, then "Stop-Process -Id 2048"',
-        },
+        instruction: 'An old `python3` server was left open and blocks your port. Find its process number, then stop it.',
+        hint: 'Each step says the result to reach. The theory shows the command with another example: adapt it.',
         steps: [
           {
-            instruction: 'List the processes with `ps` and find the `node` line.',
-            instructionByEnv: {
-              windows: 'List the processes with `Get-Process` and find the `node` line.',
-            },
-            hint: 'Type: ps',
-            hintByEnv: { windows: 'Type: Get-Process' },
+            instruction: 'List the processes and find the `python3` line.',
+            hint: 'The command of the previous lesson.',
           },
           {
-            instruction: 'Stop the `node` process with `kill` followed by its PID (first column).',
-            instructionByEnv: {
-              windows: 'Stop the `node` process with `Stop-Process -Id` followed by its Id.',
-            },
-            hint: 'The PID of node is 2048. Type: kill 2048',
-            hintByEnv: { windows: 'The Id of node is 2048. Type: Stop-Process -Id 2048' },
+            instruction: 'Stop the `python3` process.',
+            hint: 'The command of the lesson, a space, then the PID read in the first column.',
+            hintByEnv: { windows: 'A verb (Stop) and a noun (Process), joined by a hyphen, then the `-Id` parameter and the number read in the Id column.' },
           },
         ],
         successMessage: 'Good! You know how to find a process and stop it, without touching the others.',
@@ -128,10 +127,11 @@ export const PROCESSUS_EN: ModuleBody = {
       blocks: [
         {
           content:
-            '`top` displays a dynamic view of the processes, refreshed in real time. Unlike `ps`, it updates automatically and lets you see who is consuming your resources.',
+            '`top` displays a dynamic view of the processes, refreshed in real time. Unlike `ps`, it updates automatically and lets you see who is consuming your resources. For a snapshot, `ps` can sort too: `ps aux --sort=-%cpu | head -3` keeps the line of titles and the two processes that use the processor most. The minus sign in front of `%cpu` puts the biggest first; `%mem` sorts by memory.',
           contentByEnv: {
+            macos: '`top` displays a dynamic view of the processes, refreshed in real time. Unlike `ps`, it updates automatically and lets you see who is consuming your resources. For a snapshot, sort the output of `ps`: `ps aux | sort -k4rn | head -3` keeps the three processes that use the most memory. `-k4` means column 4 (memory; column 3 is the processor), `r` puts the biggest first and `n` compares numbers.',
             windows:
-              '`Get-Process | Sort-Object CPU -Descending` is the static equivalent of `top`. For a dynamic view, use Task Manager (`taskmgr`) or `htop` through WSL2.',
+              '`Get-Process | Sort-Object CPU -Descending` is the static equivalent of `top`: the processes that use the processor most come first. The `WorkingSet` property gives the memory in use. For a dynamic view, use Task Manager (`taskmgr`) or `htop` through WSL2.',
           },
         },
         {
@@ -143,6 +143,14 @@ export const PROCESSUS_EN: ModuleBody = {
               '$ top\nProcesses: 250 total, 2 running\nLoad Avg: 1.45, 1.30, 1.20\nCPU usage: 8.33% user, 4.16% sys, 87.50% idle\nMemNet: 7.30G/8G used\n\n  PID COMMAND      %CPU TIME     #TH   #WQ  #POR MEM   PURG CMPR\n 1234 node         2.5  00:05.23 10    2    50   25M   0    0',
             windows:
               'PS> Get-Process | Sort-Object CPU -Descending | Select-Object -First 10 Name,CPU,WorkingSet\nName          CPU WorkingSet\n----          --- ----------\nChrome     124.5  350000000\nVSCode      45.2   80000000\nnode        12.3   45000000\n...\n# For a dynamic view: open Task Manager\n# or type "taskmgr" in the search bar',
+          },
+        },
+        {
+          content: '$ ps aux --sort=-%cpu | head -3\nUSER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND\nuser      2048  0.1  1.2 450000 12288 pts/0    Sl   10:02   0:02 node\nroot         1  0.0  0.1  22544  1024 ?        Ss   10:00   0:01 /sbin/init\n\n# --sort=-%cpu: by processor, the greediest first\n# --sort=-%mem: by memory',
+          label: 'A sorted snapshot of the processes',
+          contentByEnv: {
+            macos: '$ ps aux | sort -k4rn | head -3\nuser      2048  0.1  1.2 450000 12288 pts/0    Sl   10:02   0:02 node\nuser      1234  0.0  0.2  15000  2048 pts/0    Ss   10:01   0:00 bash\nroot         1  0.0  0.1  22544  1024 ?        Ss   10:00   0:01 /sbin/init\n\n# sort -k4rn: by memory (column 4), the biggest first\n# sort -k3rn: by processor (column 3)',
+            windows: 'PS> Get-Process | Sort-Object CPU -Descending | Select-Object -First 3\n\n# Sort-Object CPU: by processor time\n# Sort-Object WorkingSet: by memory in use',
           },
         },
         {
@@ -163,16 +171,15 @@ export const PROCESSUS_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction: 'List the processes sorted by memory consumption with `ps aux --sort=-%mem | head -5`.',
+        instruction: 'Which processes use the most memory? Display them from the biggest to the smallest, and keep only the first 5 lines.',
         instructionByEnv: {
-          macos: 'Display the 5 most CPU-hungry processes with `ps aux | sort -k3rn | head -5`.',
-          windows:
-            'Display the 5 most memory-hungry processes with `Get-Process | Sort-Object WorkingSet -Descending | Select-Object -First 5`.',
+          macos: 'Which processes use the processor most? Display them from the biggest to the smallest, and keep only the first 5 lines.',
+          windows: 'Which processes use the most memory? Display the first 5, from the biggest to the smallest.',
         },
-        hint: 'Type: ps aux --sort=-%mem | head -5',
+        hint: 'The theory sorts by processor and keeps 3 lines: change the sort column and the number of lines.',
         hintByEnv: {
-          macos: 'Type: ps aux | sort -k3rn | head -5',
-          windows: 'Type: Get-Process | Sort-Object WorkingSet -Descending | Select-Object -First 5',
+          macos: 'The theory sorts by memory and keeps 3 lines: change the number of the column and the number of lines.',
+          windows: 'The theory sorts by processor and keeps the first 3: change the sort property and the number.',
         },
         successMessage: 'Excellent! You now know how to identify the hungriest processes.',
       },
@@ -218,15 +225,10 @@ export const PROCESSUS_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction:
-          'Display the list of background jobs with `jobs` (it will probably be empty in this simulated terminal — that is normal).',
-        instructionByEnv: {
-          windows: 'List the active PowerShell jobs with `Get-Job`.',
-        },
-        hint: 'Just type "jobs"',
-        hintByEnv: {
-          windows: 'Type "Get-Job"',
-        },
+        instruction: 'Did you leave a task running in the background? Display the list. It will probably be empty here, and that is normal.',
+        instructionByEnv: { windows: 'Did you leave a PowerShell task running in the background? Display the list. It will probably be empty here, and that is normal.' },
+        hint: 'Four letters, no option: an English word in the plural, which the theory uses after starting a task with `&`.',
+        hintByEnv: { windows: 'The verb Get and the name of the PowerShell tasks, in the singular, joined by a hyphen.' },
         successMessage: 'Good! You now know the mechanisms for managing background processes.',
       },
     },

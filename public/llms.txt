@@ -11,7 +11,7 @@ Terminal Learning is a beginner-friendly educational web app built with React an
 - **License**: Open source (MIT)
 - **Stack**: Vite 6, React 18, TypeScript strict, Tailwind CSS v4, Supabase, Vercel
 
-## Curriculum (13 modules, 87 lessons)
+## Curriculum (13 modules, 92 lessons)
 
 ### Module 1 — Navigation
 `pwd`, `ls`, `ls -la`, `cd`, command anatomy (`-l`/`--long`, `--`, `man ls`) — moving through the file system and reading any command
@@ -34,11 +34,16 @@ Terminal Learning is a beginner-friendly educational web app built with React an
 - https://terminallearning.dev/app/learn/fichiers/mission-fichiers
 
 ### Module 3 — Lecture de fichiers
-`cat`, `head`, `tail`, `grep`, `wc` — viewing and searching file content
+`cat`, `head`, `tail`, `grep`, `wc`, `sort`, `uniq`, `cut`, `diff` — viewing, searching, sorting and comparing file content
 - https://terminallearning.dev/app/learn/lecture/cat
 - https://terminallearning.dev/app/learn/lecture/head-tail
 - https://terminallearning.dev/app/learn/lecture/grep
 - https://terminallearning.dev/app/learn/lecture/wc
+- https://terminallearning.dev/app/learn/lecture/sort
+- https://terminallearning.dev/app/learn/lecture/uniq
+- https://terminallearning.dev/app/learn/lecture/cut
+- https://terminallearning.dev/app/learn/lecture/diff
+- https://terminallearning.dev/app/learn/lecture/mission-lecture
 
 ### Module 4 — Permissions
 Unix permission model, `chmod`, `chown`, `sudo` and `sudo -l`, SUID/SGID/sticky bits and `find -perm` audits, security best practices

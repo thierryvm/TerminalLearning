@@ -49,16 +49,8 @@ export const RESEAU_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction: 'Test connectivity to `google.com` with the command `ping google.com`.',
-        instructionByEnv: {
-          windows:
-            'Test connectivity to `google.com` with `ping google.com` — the command is identical on Windows (where `ping` sends 4 packets then stops automatically).',
-        },
-        hint: 'Type: ping google.com',
-        hintByEnv: {
-          windows:
-            'Type: ping google.com (on Windows: `-n 4` limits the number of packets, where Linux/macOS use `-c 4`)',
-        },
+        instruction: 'Does the server `example.com` answer? Check it.',
+        hint: 'The command of the lesson, then the name of the server to test.',
         successMessage: 'Excellent! You can now test network connectivity.',
       },
     },
@@ -71,14 +63,14 @@ export const RESEAU_EN: ModuleBody = {
         },
         {
           content:
-            '# Simple GET request\n$ curl https://api.github.com\n\n# Display the HTTP headers\n$ curl -I https://example.com\n\n# Send JSON (POST)\n$ curl -X POST https://api.example.com/data \\\n  -H "Content-Type: application/json" \\\n  -d \'{"key": "value"}\'',
+            '# Simple GET request\n$ curl https://example.com\n\n# Display the HTTP headers\n$ curl -I https://example.com\n\n# Send JSON (POST)\n$ curl -X POST https://api.example.com/data \\\n  -H "Content-Type: application/json" \\\n  -d \'{"key": "value"}\'',
           label: 'Common uses (Linux/macOS)',
           labelByEnv: {
             windows: 'Common uses (Windows)',
           },
           contentByEnv: {
             windows:
-              '# curl.exe ships with Windows 10+ (curl.exe works in both PowerShells)\nPS> curl.exe https://api.github.com\n\n# Display the HTTP headers\nPS> curl.exe -I https://example.com\n\n# Native PowerShell alternative\nPS> Invoke-WebRequest -Uri https://api.github.com',
+              '# curl.exe ships with Windows 10+ (curl.exe works in both PowerShells)\nPS> curl.exe https://example.com\n\n# Display the HTTP headers\nPS> curl.exe -I https://example.com\n\n# Native PowerShell alternative\nPS> Invoke-WebRequest -Uri https://example.com',
           },
         },
         {
@@ -96,19 +88,12 @@ export const RESEAU_EN: ModuleBody = {
         },
         {
           content:
-            'Add `-s` (silent) to hide the progress bar, and `| jq .` to format the JSON: `curl -s https://api.github.com | jq .`',
+            'Add `-s` (silent) to hide the progress bar, and `| jq .` to format the JSON: `curl -s https://api.example.com/data | jq .`',
         },
       ],
       exercise: {
-        instruction: 'Make a GET request to the GitHub API with `curl https://api.github.com`.',
-        instructionByEnv: {
-          windows:
-            'Make a GET request to the GitHub API with `curl https://api.github.com` or `Invoke-WebRequest -Uri https://api.github.com`.',
-        },
-        hint: 'Type: curl https://api.github.com',
-        hintByEnv: {
-          windows: 'Type: curl https://api.github.com (or Invoke-WebRequest -Uri https://api.github.com)',
-        },
+        instruction: 'Query the public GitHub API, at the address `https://api.github.com`, and display its answer.',
+        hint: 'A simple GET request: the command of the lesson, then the address. No option is needed.',
         successMessage: 'Perfect! You can now query APIs from the terminal.',
       },
     },
@@ -121,14 +106,14 @@ export const RESEAU_EN: ModuleBody = {
         },
         {
           content:
-            '# Download a file\n$ wget https://example.com/fichier.zip\n\n# Name the output file\n$ wget -O mon-fichier.zip https://example.com/fichier.zip\n\n# Resume an interrupted download\n$ wget -c https://example.com/gros-fichier.iso',
+            '# Download a file\n$ wget https://example.com/archive.zip\n\n# Name the output file\n$ wget -O mon-archive.zip https://example.com/archive.zip\n\n# Resume an interrupted download\n$ wget -c https://example.com/gros-fichier.iso',
           label: 'Common uses (Linux/macOS)',
           labelByEnv: {
             windows: 'Common uses (Windows)',
           },
           contentByEnv: {
             windows:
-              '# The native PowerShell command\nPS> Invoke-WebRequest -Uri https://example.com/fichier.zip -OutFile fichier.zip\n\n# Short alias\nPS> iwr https://example.com/fichier.zip -OutFile fichier.zip',
+              '# The native PowerShell command\nPS> Invoke-WebRequest -Uri https://example.com/archive.zip -OutFile archive.zip\n\n# Short alias\nPS> iwr https://example.com/archive.zip -OutFile archive.zip',
           },
         },
         {
@@ -150,15 +135,10 @@ export const RESEAU_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction: 'Download a file with `wget https://example.com/fichier.zip`.',
-        instructionByEnv: {
-          windows:
-            'Download a file with `Invoke-WebRequest -Uri https://example.com/fichier.zip -OutFile fichier.zip`.',
-        },
-        hint: 'Type: wget https://example.com/fichier.zip',
-        hintByEnv: {
-          windows: 'Type: Invoke-WebRequest -Uri https://example.com/fichier.zip -OutFile fichier.zip',
-        },
+        instruction: 'Download into the current directory the file found at the address `https://example.com/fichier.zip`.',
+        instructionByEnv: { windows: 'Download the file found at the address `https://example.com/fichier.zip`, and save it under the name `fichier.zip`.' },
+        hint: 'The command of the lesson, then the address of the file.',
+        hintByEnv: { windows: 'The native PowerShell command, the address, then the `-OutFile` parameter and the name of the file to create.' },
         successMessage: 'Well done! You can now download files from the terminal.',
       },
     },
@@ -200,14 +180,8 @@ export const RESEAU_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction: 'Resolve the domain name `google.com` with `nslookup google.com`.',
-        instructionByEnv: {
-          windows: 'Resolve the domain name `google.com` with `nslookup google.com` or `Resolve-DnsName google.com`.',
-        },
-        hint: 'Type: nslookup google.com',
-        hintByEnv: {
-          windows: 'Type: nslookup google.com (or Resolve-DnsName google.com)',
-        },
+        instruction: 'Which IP address hides behind the name `example.com`? Ask the DNS.',
+        hint: 'A command that works on every system: ns (name server), followed by lookup, in a single word. Then the domain name.',
         successMessage: 'Perfect! You can now query DNS from the terminal.',
       },
     },
@@ -250,15 +224,8 @@ export const RESEAU_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction: 'Generate an ED25519 SSH key pair with `ssh-keygen -t ed25519`.',
-        instructionByEnv: {
-          windows:
-            'Generate an ED25519 SSH key pair with `ssh-keygen -t ed25519` — OpenSSH is native on Windows 10+, the command is identical (PowerShell or CMD).',
-        },
-        hint: 'Type: ssh-keygen -t ed25519',
-        hintByEnv: {
-          windows: 'Type: ssh-keygen -t ed25519 (works natively via OpenSSH on Windows 10+)',
-        },
+        instruction: 'Create your SSH key pair, of the type recommended today.',
+        hint: 'The key generator (keygen) of SSH, then the `-t` option followed by the type of key the theory advises.',
         successMessage: 'Well done! You have just generated your first SSH key pair.',
       },
     },
@@ -271,12 +238,12 @@ export const RESEAU_EN: ModuleBody = {
         },
         {
           content:
-            '# Copy a local file to a server\n$ scp fichier.txt user@serveur:/home/user/\n\n# Copy from a server to the local machine\n$ scp user@serveur:/home/user/fichier.txt ./\n\n# Copy a whole directory (-r)\n$ scp -r mon-projet/ user@serveur:/var/www/',
+            '# Copy a local file to a server\n$ scp documents/rapport.md user@serveur:/home/user/\n\n# Copy from a server to the local machine\n$ scp user@serveur:/home/user/rapport.md ./\n\n# Copy a whole directory (-r)\n$ scp -r projets/ user@serveur:/var/www/',
           label: 'scp syntax (Linux/macOS/Windows)',
         },
         {
           content:
-            '# Copy over a non-standard port\n$ scp -P 2222 fichier.txt user@serveur:/home/user/\n\n# Copy with compression (-C)\n$ scp -C gros-fichier.tar user@serveur:/backup/\n\n# Display the progress (-v verbose)\n$ scp -v fichier.txt user@serveur:/home/user/',
+            '# Copy over a non-standard port\n$ scp -P 2222 documents/rapport.md user@serveur:/home/user/\n\n# Copy with compression (-C)\n$ scp -C documents/rapport.md user@serveur:/backup/\n\n# Display the progress (-v verbose)\n$ scp -v documents/rapport.md user@serveur:/home/user/',
           label: 'Useful options',
         },
         {
@@ -293,16 +260,8 @@ export const RESEAU_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction: 'Copy a file to a remote server with `scp fichier.txt user@serveur.example.com:/home/user/`.',
-        instructionByEnv: {
-          windows:
-            'Copy a file to a remote server with `scp fichier.txt user@serveur.example.com:/home/user/` — `scp` is native on Windows 10+, the command is identical.',
-        },
-        hint: 'Type: scp fichier.txt user@serveur.example.com:/home/user/',
-        hintByEnv: {
-          windows:
-            'Type: scp fichier.txt user@serveur.example.com:/home/user/ (identical on Windows 10+ via native OpenSSH)',
-        },
+        instruction: 'Send your file `documents/notes.txt` to the server `serveur.example.com`, into the `/home/user/` folder. Your account there is called `user`.',
+        hint: 'First the file to send, then the destination: the account, an at sign, the server, a colon, then the folder.',
         successMessage: 'Excellent! You can now transfer files securely.',
       },
     },

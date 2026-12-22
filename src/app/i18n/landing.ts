@@ -355,6 +355,7 @@ export const LANDING_CONTENT_EN = {
       items: [
         '13 progressive modules, from navigation to cybersecurity',
         'A terminal to practise in: pipes, redirections, scripts, Git',
+        'Sort, count, cut and compare text, with real questions',
         (commands: number) => `A reference of ${commands}+ commands, every example ready to try`,
         'Linux, macOS and Windows: every lesson adapts to your system',
       ],
@@ -405,10 +406,9 @@ export const LANDING_CONTENT_EN = {
     {
       group: 'From the basics to intermediate',
       items: [
-        'Sort, cut and compare text (sort, cut and diff are already here)',
         'Archives, disk, sed, awk, and the nano and vim editors',
         'Write your first scripts',
-        'A mission with no hints at the end of each module (the Files one is live)',
+        'A mission with no hints at the end of each module (Files and Reading are live)',
       ],
     },
     {
@@ -479,7 +479,7 @@ export const LANDING_CONTENT_EN = {
       why: [
         'Move fast around an unfamiliar system.',
         'Find a forgotten backup or an unusually large file.',
-        'Read and search log files.',
+        'Search logs and count what comes up the most.',
         'Spot a file that is too open and know who can become administrator.',
         "Identify a process that shouldn't be there.",
         'Isolate the suspicious lines of a long log.',

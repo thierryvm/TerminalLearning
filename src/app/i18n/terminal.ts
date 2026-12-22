@@ -23,10 +23,6 @@ const NOT_SIMULATED = 'is not simulated in this practice terminal.';
 /** Messages of the shell itself and of the commands it simulates. */
 const ENGINE: Entry[] = [
   [
-    'Ici, ForEach-Object sait seulement prendre un mot de chaque ligne : ForEach-Object { ($_ -split \' \')[0] }',
-    'Here, ForEach-Object can only take one word of each line: ForEach-Object { ($_ -split \' \')[0] }',
-  ],
-  [
     "query session n'est pas simulé ici. Essayez query user.",
     'query session is not simulated here. Try query user.',
   ],
@@ -838,11 +834,101 @@ const EXERCISE: Entry[] = [
   ],
   ['Votre profil PowerShell ($PROFILE) existe déjà.', 'Your PowerShell profile ($PROFILE) already exists.'],
   ['Un dossier ~/.ssh (simulé) contient une paire de clés.', 'A ~/.ssh folder (simulated) contains a key pair.'],
+  [
+    'Quatre listes en désordre dans documents : prenoms.txt, scores.txt, courses.txt et depenses.txt.',
+    'Four untidy lists in documents: prenoms.txt, scores.txt, courses.txt and depenses.txt.',
+  ],
+  [
+    'Deux listes avec des répétitions dans documents : votes.txt et visites.txt.',
+    'Two lists with repetitions in documents: votes.txt and visites.txt.',
+  ],
+  [
+    'Deux tableaux dans documents : contacts.csv et stock.csv.',
+    'Two tables in documents: contacts.csv and stock.csv.',
+  ],
+  [
+    'Dans documents : deux listes de présence (lundi.txt, mardi.txt) et trois fichiers de réglages (config-avant.txt, config-apres.txt, config-copie.txt).',
+    'In documents: two attendance lists (lundi.txt for Monday, mardi.txt for Tuesday) and three settings files (config-avant.txt, config-apres.txt, config-copie.txt).',
+  ],
+  [
+    'Le fichier du mois est arrivé : documents/ventes.csv.',
+    'The file of the month has arrived: documents/ventes.csv.',
+  ],
+  [
+    'Le fichier `documents/{0}` n\'est plus celui du départ. Cliquez sur « Réinitialiser » pour le retrouver.',
+    'The file `documents/{0}` is no longer the starting one. Click "Reset" to get it back.',
+  ],
+  [
+    'Ici, 60 passe avant 230 : le tri compare les caractères un à un, et 6 vient après 2. Demandez un tri par nombre.',
+    'Here, 60 comes before 230: the sort compares characters one by one, and 6 comes after 2. Ask for a sort by number.',
+  ],
+  [
+    'Ces montants sont triés comme du texte : 9 passe avant 230. Demandez un tri par nombre.',
+    'These amounts are sorted as text: 9 comes before 230. Ask for a sort by number.',
+  ],
+  [
+    'Les villes se répètent encore : les lignes identiques ne sont fusionnées que si elles se suivent. Il manque une étape avant.',
+    'The cities still repeat: identical lines are only merged when they follow each other. One step is missing before.',
+  ],
+  [
+    'Les comptes sont bons. Il reste à les classer, du plus grand au plus petit.',
+    'The counts are right. They still have to be ranked, from largest to smallest.',
+  ],
+  [
+    'Vous avez déjà les comptes. Pour cette étape, affichez les villes seules, chacune une fois.',
+    'You already have the counts. For this step, display the cities alone, each one once.',
+  ],
+  [
+    'Une même ville revient sur plusieurs lignes : rapprochez les lignes identiques avant de compter.',
+    'The same city comes up on several lines: bring identical lines together before counting.',
+  ],
+  [
+    'Le séparateur est bon, mais il reste plusieurs colonnes. Cette étape n\'en demande qu\'une.',
+    'The separator is right, but several columns are left. This step asks for only one.',
+  ],
+  [
+    'Pour le shell, un `;` sans apostrophes termine la commande. Mettez le séparateur entre apostrophes.',
+    'For the shell, a `;` without quotes ends the command. Put the separator between quotes.',
+  ],
+  [
+    'Les lignes sortent entières : le séparateur demandé n\'est pas dans ce fichier. Regardez ce qui sépare les colonnes de `stock.csv`.',
+    'The lines come out whole: the separator you asked for is not in this file. Look at what separates the columns of `stock.csv`.',
+  ],
+  [
+    'C\'est la bonne colonne. Il reste la ligne de titre, `quantite`, à laisser de côté.',
+    'This is the right column. The title line, `quantite`, still has to be left aside.',
+  ],
+  [
+    'PowerShell a comparé les deux noms, pas les contenus. Chaque fichier doit d\'abord être lu, entre parenthèses.',
+    'PowerShell compared the two names, not the contents. Each file must first be read, between parentheses.',
+  ],
+  [
+    'Vérifiez les fichiers comparés : cette étape porte sur `config-avant.txt` et `config-copie.txt`.',
+    'Check the files you compare: this step is about `config-avant.txt` and `config-copie.txt`.',
+  ],
+  [
+    'La ligne de titre est encore là : elle fausserait les comptes. Commencez à la deuxième ligne.',
+    'The title line is still there: it would distort the counts. Start at the second line.',
+  ],
+  [
+    'Ce terminal d\'entraînement simule ForEach-Object sur des lignes de texte, avec une seule valeur par bloc : { $_.Split(\',\')[0] }, { $_.Trim() }, { $_.ToUpper() } ou { $_.Length }.',
+    'This practice terminal simulates ForEach-Object on lines of text, with a single value per block: { $_.Split(\',\')[0] }, { $_.Trim() }, { $_.ToUpper() } or { $_.Length }.',
+  ],
+  [
+    'Convertir en nombre dans ForEach-Object n\'est pas simulé dans ce terminal d\'entraînement. Convertissez au moment de trier : Sort-Object { [int]$_ }.',
+    'Converting to a number inside ForEach-Object is not simulated in this practice terminal. Convert when you sort: Sort-Object { [int]$_ }.',
+  ],
+  [
+    'Ce terminal d\'entraînement simule Sort-Object avec un bloc simple, sur des lignes de texte : { [int]$_ }, { $_.Length } ou { [int]$_.Split(\',\')[1] }.',
+    'This practice terminal simulates Sort-Object with a simple block, on lines of text: { [int]$_ }, { $_.Length } or { [int]$_.Split(\',\')[1] }.',
+  ],
   ['Le dossier downloads est en désordre : factures, photos et notes mélangées.', 'The downloads folder is a mess: invoices, photos and notes all mixed up.'],
   [
     'Un dossier ~/.ssh (simulé) contient une paire de clés. La clé privée y est lisible par tout le monde.',
     'A ~/.ssh folder (simulated) contains a key pair. Its private key can be read by everyone.',
   ],
+  ['Le script projets/script.sh a perdu son droit d\'exécution.', 'The script projets/script.sh has lost its right to execute.'],
+  ['Un serveur python3 oublié tourne dans ce terminal.', 'A forgotten python3 server is running in this terminal.'],
   ['Le fichier documents/rapport.txt appartient à root.', 'The file documents/rapport.txt belongs to root.'],
   ['Le dossier /usr contient les programmes du système : à auditer.', 'The /usr folder holds the system programs: audit them.'],
   ['Le compte alice partage ce serveur avec vous.', 'The alice account shares this server with you.'],
@@ -1405,12 +1491,12 @@ const STEP_FEEDBACK: Entry[] = [
     'The private key can still be accessed by people other than you: only the owner should keep any permissions (`chmod 600 ~/.ssh/id_ed25519`).',
   ],
   [
-    'Vous visez bien `node`, mais il tourne toujours : cette forme ne l\'arrête pas. Tapez simplement {0}.',
-    'You are targeting `node` all right, but it is still running: this form does not stop it. Simply type {0}.',
+    'Vous visez bien `python3`, mais il tourne toujours : cette forme ne l\'arrête pas. Essayez sans option, avec son numéro seul.',
+    'You are targeting `python3` all right, but it is still running: this form does not stop it. Try without an option, with its number alone.',
   ],
   [
-    'Ce n\'est pas le processus `node`. Relisez la liste : arrêter le mauvais processus peut fermer votre terminal.',
-    'This is not the `node` process. Read the list again: stopping the wrong process can close your terminal.',
+    'Ce n\'est pas le processus `python3`. Relisez la liste : arrêter le mauvais processus peut fermer votre terminal.',
+    'This is not the `python3` process. Read the list again: stopping the wrong process can close your terminal.',
   ],
   [
     'Cette commande n\'a produit aucune erreur : `erreurs.txt` est vide. Demandez un fichier qui n\'existe pas.',

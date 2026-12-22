@@ -71,6 +71,8 @@ export interface Database {
           completed: boolean;
           completed_at: string | null;
           score: number | null;
+          /** Set by « Recommencer à zéro »: done once, to do again (migration 049). */
+          archived_at: string | null;
         };
         Insert: {
           user_id: string;
@@ -78,6 +80,7 @@ export interface Database {
           completed?: boolean;
           completed_at?: string | null;
           score?: number | null;
+          archived_at?: string | null;
         };
         Update: {
           user_id?: string;
@@ -85,6 +88,7 @@ export interface Database {
           completed?: boolean;
           completed_at?: string | null;
           score?: number | null;
+          archived_at?: string | null;
         };
         Relationships: [
           {

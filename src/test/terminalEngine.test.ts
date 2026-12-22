@@ -1642,7 +1642,7 @@ describe('ssh-keygen randomart', () => {
 
 describe('scp', () => {
   it('simulates file transfer success', () => {
-    const result = processCommand(makeState(), 'scp fichier.txt user@serveur.example.com:/home/user/', 'linux');
+    const result = processCommand(createInitialState(), 'scp documents/notes.txt user@serveur.example.com:/home/user/', 'linux');
     expect(result.lines[0].type).toBe('success');
     expect(result.lines[0].text).toContain('100%');
   });
@@ -1653,12 +1653,12 @@ describe('scp', () => {
   });
 
   it('works on macos env', () => {
-    const result = processCommand(makeState(), 'scp file.txt user@host:/tmp/', 'macos');
+    const result = processCommand(createInitialState(), 'scp documents/notes.txt user@host:/tmp/', 'macos');
     expect(result.lines[0].type).toBe('success');
   });
 
   it('works on windows env', () => {
-    const result = processCommand(makeState(), 'scp file.txt user@host:/tmp/', 'windows');
+    const result = processCommand(createInitialState(), 'scp documents/notes.txt user@host:/tmp/', 'windows');
     expect(result.lines[0].type).toBe('success');
   });
 });
@@ -3950,7 +3950,7 @@ describe('sort, uniq, cut (Phase 5d, lot 1)', () => {
       const out = processCommand(home(), cmd, 'linux').lines;
       expect(out.map((l) => l.type), cmd).toEqual(['info']);
     }
-    expect(processCommand(home(), 'Get-Content fruits.txt | Sort-Object { $_.Length }', 'windows').lines.map((l) => l.type)).toEqual(['info']);
+    expect(processCommand(home(), 'Get-Content fruits.txt | Sort-Object { $_.Length + 1 }', 'windows').lines.map((l) => l.type)).toEqual(['info']);
   });
 
   it('audit fixes: PowerShell tables keep their frame through Select-Object, Name is ProcessName', () => {
@@ -4404,8 +4404,20 @@ describe('downloads land in the folder', () => {
     expect(run('linux', 'ssh -i ~/.ssh/ma-cle user@serveur.example.com').text).toContain('vers user@serveur.example.com');
   });
 
+  it('scp refuses a local file that does not exist', () => {
+    expect(run('linux', 'scp nope.txt user@serveur:/home/user/').text).toBe('scp: stat local "nope.txt": No such file or directory');
+  });
+  it('ps --sort (Linux) and ps aux -r (macOS) put the greediest process first', () => {
+    for (const [env, cmd] of [['linux', 'ps aux --sort=-%mem'], ['linux', 'ps -aux --sort -rss'], ['macos', 'ps aux -r']] as const) expect(run(env, cmd).text.split('\n')[1]).toMatch(/node$/);
+    expect(run('linux', 'ps aux --sort=%cpu').text.split('\n')[1]).not.toMatch(/node$/);
+    expect(run('macos', 'ps aux --sort=-%mem').text).toMatch(/illegal option/);
+  });
+  it('nslookup gives the address that ping uses', () => {
+    expect(run('linux', 'nslookup example.com').text).toContain('93.184.216.34');
+    expect(run('windows', 'Resolve-DnsName example.com').text).toContain('93.184.216.34');
+  });
   it('scp -P: the progress line names the file', () => {
-    expect(run('linux', 'scp -P 2222 fichier.txt user@serveur:/home/user/').text).toMatch(/^fichier\.txt\s+100%/);
+    expect(run('linux', 'echo bonjour > notes.txt', 'scp -P 2222 notes.txt user@serveur:/home/user/').text).toMatch(/^notes\.txt\s+100%/);
     expect(run('linux', 'scp user@serveur:/home/user/fichier.txt ./').text).toMatch(/^fichier\.txt\s+100%/);
   });
 

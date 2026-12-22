@@ -17,6 +17,11 @@ lecture,Lecture de fichiers,cat,cat — Afficher le contenu,Lisez et affichez le
 lecture,Lecture de fichiers,head-tail,head & tail — Début et fin,Affichez le début ou la fin d'un fichier,yes,custom
 lecture,Lecture de fichiers,grep,grep — Rechercher dans les fichiers,Trouvez des mots et patterns dans vos fichiers,yes,custom
 lecture,Lecture de fichiers,wc,wc — Compter le contenu,"Comptez les lignes, mots et caractères d'un fichier",yes,custom
+lecture,Lecture de fichiers,sort,sort — Trier des lignes,Remettez une liste dans l'ordre alphabétique ou numérique,yes,steps
+lecture,Lecture de fichiers,uniq,uniq — Compter les répétitions,Trouvez ce qui revient le plus souvent dans une liste,yes,steps
+lecture,Lecture de fichiers,cut,cut — Garder une colonne,Extrayez la colonne utile d'un tableau CSV,yes,steps
+lecture,Lecture de fichiers,diff,diff — Comparer deux fichiers,Trouvez la ligne qui a changé entre deux versions,yes,steps
+lecture,Lecture de fichiers,mission-lecture,Mission — Faire parler un fichier de ventes,Sans commande donnée : résumez un tableau CSV en quatre étapes,yes,steps
 permissions,Permissions,comprendre-permissions,Comprendre les permissions,Décryptez le système de permissions Unix,yes,custom
 permissions,Permissions,chmod,chmod — Modifier les permissions,Changez les droits d'accès sur vos fichiers,yes,custom
 permissions,Permissions,chown,chown — Propriété des fichiers,Modifiez le propriétaire et le groupe d'un fichier,yes,steps

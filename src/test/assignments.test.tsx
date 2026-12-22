@@ -32,7 +32,7 @@ const role: { value: string } = { value: 'teacher' };
 vi.mock('@/lib/hooks/useUserRole', () => ({ useUserRole: () => ({ role: role.value, loading: false }) }));
 vi.mock('@/lib/hooks/useMyAssignments', () => ({ useMyAssignments: () => student.value }));
 vi.mock('@/app/context/ProgressContext', () => ({
-  useProgress: () => ({ isLessonCompleted: (m: string, l: string) => done.has(`${m}/${l}`) }),
+  useProgress: () => ({ isLessonEarned: (m: string, l: string) => done.has(`${m}/${l}`) }),
 }));
 
 const { ClassAssignmentsSection } = await import('../app/components/teacher/ClassAssignmentsSection');
