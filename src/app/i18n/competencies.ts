@@ -9,6 +9,7 @@ import {
   FOUNDATIONS, findReferential, type CareerReferential, type Competency, type CompetencyLevel,
 } from '../data/competencies';
 import type { Locale } from './locale';
+import { REFERENTIALS_BEYOND_EN, REFERENTIALS_EN } from './referentials';
 
 const fr = {
   title: 'Ce que ce parcours valide',
@@ -78,6 +79,7 @@ export interface CompetencyText {
 
 /** English text of every competency, by id. */
 export const COMPETENCIES_EN: Record<string, CompetencyText> = {
+  ...REFERENTIALS_EN,
   'se-reperer': {
     statement: 'Know where you are and move between folders, with absolute and relative paths.',
   },
@@ -128,6 +130,17 @@ export const COMPETENCIES_EN: Record<string, CompetencyText> = {
     statement: 'Resolve a merge conflict by reading both versions, then finish the merge.',
     practice: 'Two people touching the same file happens every day.',
   },
+  'liberer-un-port': {
+    statement: 'Spot a forgotten local server in the process list, then stop it to free its port.',
+  },
+  'dialoguer-avec-un-serveur': {
+    statement: 'Query an API from the command line and connect to a server with an SSH key.',
+    practice: 'Before blaming the code, check what the server really answers.',
+  },
+  'faire-tourner-les-tests': {
+    statement: 'Set up a GitHub Actions workflow that runs the tests on every Pull Request.',
+    practice: 'A team merges what its tests have checked, not what it is promised.',
+  },
   'proposer-une-pull-request': {
     statement: 'Prepare a contribution that is easy to review: up-to-date branch, clean commits, Pull Request description.',
     practice: 'A clear Pull Request is reviewed quickly and merged even faster.',
@@ -151,25 +164,21 @@ export const COMPETENCIES_EN: Record<string, CompetencyText> = {
     statement: 'Keep or discard the lines that match a pattern, and count them.',
   },
   'extraire-des-colonnes': {
-    statement: 'Extract one or more columns from a CSV file.',
-    availableWhen: 'the lessons on sorting and cutting text',
+    statement: 'Extract a column from a CSV file, without its title line.',
   },
   'trier-compter-frequences': {
     statement: 'Sort values (text or numbers), remove duplicates and bring out the most frequent values.',
-    availableWhen: 'the lessons on sorting and cutting text',
   },
   'comparer-deux-exports': {
     statement: 'Compare two exports of the same dataset and read what changed.',
     practice: 'Check that a processing step or a new extraction changed nothing unexpected before publishing a figure.',
-    availableWhen: 'the lesson on comparing files',
   },
   'trouver-ses-donnees': {
     statement: 'Find all the data files of a project and run a command on each one.',
-    availableWhen: 'the lesson on finding files',
+    availableWhen: 'the lesson on xargs, which runs a command on each file found',
   },
   'archiver-un-jeu': {
     statement: 'Compress and decompress a dataset (tar.gz, zip).',
-    availableWhen: 'the lessons on archives',
   },
   'transformer-des-champs': {
     statement: 'Replace text and compute on columns (sum, average) without opening a spreadsheet.',
@@ -183,13 +192,16 @@ export const COMPETENCIES_EN: Record<string, CompetencyText> = {
     statement: 'Produce on your own the summary of a fictional sales file: totals, best products, anomalies, result saved to a file.',
     availableWhen: 'the sed and awk lessons, then the Scripts module',
   },
+  'cadrer-un-test': {
+    statement: 'Frame a penetration test: written permission, scope, stages, and a timestamped log of every move.',
+    practice: 'Without written permission, a penetration test is a crime; without a log, nothing proves what the tester did.',
+  },
   'reconnaitre-un-systeme': {
     statement: 'Run reconnaissance on an unknown machine: which account, which groups, which system, which hidden files, which processes.',
     practice: 'The first step of any penetration test: know where you are before touching anything.',
   },
   'chasser-les-fichiers': {
     statement: 'Find files by name, size, owner or permissions, hidden files included.',
-    availableWhen: 'the Offensive security module',
   },
   'reperer-droits-dangereux': {
     statement: 'Spot a file that anyone can read or modify, explain why it is a flaw, then close it.',
@@ -205,7 +217,6 @@ export const COMPETENCIES_EN: Record<string, CompetencyText> = {
   'encoder-n-est-pas-chiffrer': {
     statement: 'Tell encoding, hashing and encryption apart, and decode a base64 text.',
     practice: 'A secret "hidden" in base64 can be read in one command: testers need to know it, and so do developers.',
-    availableWhen: 'the Offensive security module',
   },
   'interroger-un-service-web': {
     statement: 'Query a web server from the command line and read its headers.',
@@ -214,12 +225,23 @@ export const COMPETENCIES_EN: Record<string, CompetencyText> = {
   'elever-ses-privileges': {
     statement: 'Spot and prove a privilege escalation (sudo too wide, writable scheduled task, forgotten SSH key), then fix it.',
     practice: 'Going from a plain account to administrator is the heart of a penetration test, and the first thing to prevent in defence.',
-    availableWhen: 'the Offensive security module',
+  },
+  'durcir-une-machine': {
+    statement: 'Harden a machine: read the setting in force, fix it, check it (SSH access, firewall), without cutting off your own access.',
+    practice: 'A tester who can repair what they find is worth two testers: the client expects the fix, not only the finding.',
+  },
+  'suivre-les-traces': {
+    statement: 'Find the traces of an attack in the logs: logins, brute force, pages visited, and seal the evidence.',
+    practice: 'Knowing what the defender sees lets you tell them how to detect the next attack.',
+  },
+  'rediger-le-rapport': {
+    statement: 'Write a report: scope, findings ranked by severity, proof, fix, retest, without leaking a secret in it.',
+    practice: 'The report is all that remains of a penetration test: it is what the client pays for and what the recruiter reads.',
   },
   'mission-serveur-pme': {
     statement: "Run on your own an authorised test on a small business's fictional server: capture the flags, fix every flaw, write the report (scope, findings, severity, fixes).",
     practice: 'A penetration test is only worth its report: what was found, how serious it is and how to fix it.',
-    availableWhen: 'the Offensive security module, then the Reconnaissance and Escalation exams',
+    availableWhen: 'the Reconnaissance and Escalation exams',
   },
 };
 
@@ -228,9 +250,10 @@ export const COMPETENCIES_EN: Record<string, CompetencyText> = {
  * as `beyond` in data/competencies.ts: reorder both lists together.
  */
 export const BEYOND_EN: Record<string, string[]> = {
+  ...REFERENTIALS_BEYOND_EN,
   developpeur: [
     'A programming language: JavaScript/TypeScript or Python to start with',
-    'Automated tests and continuous integration',
+    'Writing automated tests in your language',
     'Code review in a team (Pull Request review)',
   ],
   data: [

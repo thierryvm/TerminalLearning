@@ -23,6 +23,7 @@
  *   5. Audit : admin_audit_log trigger captures all pending→teacher promotions
  *             regardless of path (migration 026)
  */
+import { useNoIndex } from '@/app/hooks/useNoIndex';
 import { useId, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { CheckCircle2, Globe, ShieldUser, UserCheck, X } from 'lucide-react';
@@ -46,6 +47,7 @@ export function InstitutionAdminPanel() {
 }
 
 function InstitutionAdminPanelContent() {
+  useNoIndex();
   const {
     pendingTeachers,
     loading,
@@ -71,14 +73,13 @@ function InstitutionAdminPanelContent() {
   const scopeDescription = isSuperAdmin ? t.scopeAllText : t.scopeOwnText;
 
   return (
-    <main className="flex-1 px-6 py-8 max-w-4xl mx-auto w-full">
+    <div className="flex-1 px-6 py-8 max-w-4xl mx-auto w-full">
       <Helmet>
         <title>{t.metaTitle}</title>
         <meta
           name="description"
           content={t.metaDescription}
         />
-        <meta name="robots" content="noindex,nofollow" />
       </Helmet>
 
       <header className="mb-8">
@@ -209,7 +210,7 @@ function InstitutionAdminPanelContent() {
           )}
         </div>
       </section>
-    </main>
+    </div>
   );
 }
 

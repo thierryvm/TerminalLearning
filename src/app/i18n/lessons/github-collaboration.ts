@@ -1,8 +1,6 @@
 /** Module « GitHub & Collaboration » in English. Guarded by src/test/i18n/lessons.test.ts. */
 import type { ModuleBody } from './types';
 
-const FOLLOW_THE_STEPS = 'Follow the steps one by one: each gives its command.';
-
 export const GITHUB_COLLABORATION_EN: ModuleBody = {
   description: 'Sync your work with remote repositories, open Pull Requests and collaborate the way companies do',
   lessons: {
@@ -15,7 +13,7 @@ export const GITHUB_COLLABORATION_EN: ModuleBody = {
         },
         {
           content:
-            '# Add a remote (the step after git init)\n$ git remote add origin https://github.com/user/mon-projet.git\n\n# List the configured remotes\n$ git remote -v\norigin\thttps://github.com/user/mon-projet.git (fetch)\norigin\thttps://github.com/user/mon-projet.git (push)\n\n# Rename a remote (origin becomes upstream)\n$ git remote rename origin upstream\n$ git remote -v\nupstream\thttps://github.com/user/mon-projet.git (fetch)\nupstream\thttps://github.com/user/mon-projet.git (push)\n\n# Remove a remote: git remote -v no longer displays anything\n$ git remote remove upstream\n$ git remote -v',
+            '# Add a remote (the step after git init)\n$ git remote add origin https://github.com/user/repo.git\n\n# List the configured remotes\n$ git remote -v\norigin	https://github.com/user/repo.git (fetch)\norigin	https://github.com/user/repo.git (push)\n\n# Rename a remote (origin becomes upstream)\n$ git remote rename origin upstream\n$ git remote -v\nupstream	https://github.com/user/repo.git (fetch)\nupstream	https://github.com/user/repo.git (push)\n\n# Remove a remote: git remote -v no longer displays anything\n$ git remote remove upstream\n$ git remote -v',
           label: 'Manage remotes (Linux/macOS/Windows)',
         },
         {
@@ -38,23 +36,21 @@ export const GITHUB_COLLABORATION_EN: ModuleBody = {
       ],
       exercise: {
         instruction: 'Link your repository to GitHub, check the link, then switch it to SSH.',
-        hint: FOLLOW_THE_STEPS,
+        hint: 'Each step says the result to reach. The theory shows the command with another example: adapt it.',
         successMessage:
           'Your repository knows where to send its work: `origin` points to GitHub, over SSH. `git push` and `git pull` will go through this link.',
         steps: [
           {
-            instruction:
-              'Add the `origin` remote with `git remote add origin https://github.com/user/mon-projet.git`.',
-            hint: 'Type: git remote add origin https://github.com/user/mon-projet.git',
+            instruction: 'Add a remote named `origin`, at the address `https://github.com/user/mon-projet.git`.',
+            hint: 'The remote command, the word that adds, the name, then the address.',
           },
           {
-            instruction: 'Check the link with `git remote -v`: one line for downloading (fetch), one for sending (push).',
-            hint: 'Type: git remote -v',
+            instruction: 'Check the link with its addresses: one line to receive (fetch), one to send (push).',
+            hint: 'The remote command, with the one-letter option that shows the details.',
           },
           {
-            instruction:
-              'Switch the remote to SSH with `git remote set-url origin git@github.com:user/mon-projet.git`. `git remote -v` then shows the new address.',
-            hint: 'Type: git remote set-url origin git@github.com:user/mon-projet.git',
+            instruction: 'Replace the address of `origin` with its SSH version: `git@github.com:user/mon-projet.git`.',
+            hint: 'The second example of the theory: the word that changes the URL, the name of the remote, then the new address.',
           },
         ],
       },
@@ -99,32 +95,30 @@ export const GITHUB_COLLABORATION_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction: 'A colleague has pushed a commit to GitHub. Get it, add your page, then send your work.',
-        hint: FOLLOW_THE_STEPS,
+        instruction: 'A colleague pushed a commit to GitHub. Get it, add your page, then send your work.',
+        hint: 'Each step says the result to reach. The theory shows the commands, and `git status` tells you where you are.',
         successMessage:
           'This is the rhythm of a team: `git pull` to start from everyone\'s work, commit, then `git push`. When GitHub refuses a push ("fetch first"), it holds work that you do not have yet: `git pull`, then `git push` again.',
         steps: [
           {
-            instruction: 'Start from the team\'s work: get your colleague\'s commit with `git pull`.',
-            hint: 'Type: git pull',
+            instruction: 'Start from the work of the team: get the commit of your colleague and integrate it.',
+            hint: 'A single command does both. Sending is pushing; receiving is the opposite move.',
           },
           {
-            instruction: 'Create your page with `echo "Contact" > contact.html`.',
-            instructionByEnv: { windows: 'Create your page with `Set-Content contact.html "Contact"`.' },
-            hint: 'Type: echo "Contact" > contact.html',
-            hintByEnv: { windows: 'Type: Set-Content contact.html "Contact"' },
+            instruction: 'Create the page `horaires.html`, which contains the word `Horaires`.',
+            hint: 'The command that displays a text, the text, the redirection symbol, then the name of the file. It all comes from the Redirection module.',
           },
           {
-            instruction: 'Stage it with `git add contact.html`.',
-            hint: 'Type: git add contact.html',
+            instruction: 'Stage `horaires.html` for the next commit.',
+            hint: 'The command that puts a file in the staging area, then its name.',
           },
           {
-            instruction: 'Record it with `git commit -m "feat: ajoute la page contact"`.',
-            hint: 'Type: git commit -m "feat: ajoute la page contact"',
+            instruction: 'Record it, with a message of your choice.',
+            hint: 'The command that records, the `-m` option, then your message in quotes.',
           },
           {
-            instruction: 'Send your work with `git push`: `main` already tracks `origin/main`, no need for `-u`.',
-            hint: 'Type: git push',
+            instruction: 'Send your work to GitHub. `main` already follows `origin/main`: nothing to specify.',
+            hint: 'The command that pushes, without an option.',
           },
         ],
       },
@@ -157,24 +151,22 @@ export const GITHUB_COLLABORATION_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction:
-          'A colleague has pushed a commit. Download it without touching your work, look at it, then integrate it.',
-        hint: FOLLOW_THE_STEPS,
+        instruction: 'A colleague pushed a commit. Download it without touching your work, look at it, then integrate it.',
+        hint: 'Each step says the result to reach. The theory shows the commands, and `git status` tells you where you are.',
         successMessage:
           '`git fetch` downloads without changing anything in your work; you look, then you integrate with `git merge`. `git pull` does both in one go. To start on an existing project, `git clone` downloads the whole repository.',
         steps: [
           {
-            instruction: 'Download what is new on GitHub with `git fetch`. Your files are left untouched.',
-            hint: 'Type: git fetch',
+            instruction: 'Download what is new on GitHub, without your files moving.',
+            hint: 'The safe command of the lesson. The other one, `pull`, would touch your files.',
           },
           {
-            instruction:
-              'See what has arrived with `git log HEAD..origin/main --oneline`: the commits of `origin/main` that your branch does not have yet.',
-            hint: 'Type: git log HEAD..origin/main --oneline',
+            instruction: 'Display the commits that arrived on `origin/main` and that your branch does not have yet.',
+            hint: 'The history between two places, separated by `..`: your position (`HEAD`) first, the branch of GitHub next.',
           },
           {
-            instruction: 'Integrate them into your branch with `git merge origin/main`.',
-            hint: 'Type: git merge origin/main',
+            instruction: 'Integrate these commits into your branch.',
+            hint: 'The command that merges a branch, with the name of the one from GitHub.',
           },
         ],
       },
@@ -211,32 +203,29 @@ export const GITHUB_COLLABORATION_EN: ModuleBody = {
       ],
       exercise: {
         instruction: 'Prepare a Pull Request: your work on a branch, sent to GitHub.',
-        hint: FOLLOW_THE_STEPS,
+        hint: 'Each step says the result to reach. The theory shows the command with another example: adapt it.',
         successMessage:
           'Your branch is on GitHub. All that is left is to open the Pull Request: the link displayed by GitHub (`remote: Create a pull request…`), or the "Compare & pull request" button on the repository page. Your colleagues review, comment, then merge.',
         steps: [
           {
-            instruction: 'Create a branch for your topic with `git switch -c feature/contact`.',
-            hint: 'Type: git switch -c feature/contact',
+            instruction: 'Create a branch named `feature/tarifs` for your topic, and switch to it.',
+            hint: 'A single command creates and switches: the first one of the workflow in the theory.',
           },
           {
-            instruction: 'Create the page with `echo "Contact" > contact.html`.',
-            instructionByEnv: { windows: 'Create the page with `Set-Content contact.html "Contact"`.' },
-            hint: 'Type: echo "Contact" > contact.html',
-            hintByEnv: { windows: 'Type: Set-Content contact.html "Contact"' },
+            instruction: 'Create the page `tarifs.html`, which contains the word `Tarifs`.',
+            hint: 'The command that displays a text, the text, the redirection symbol, then the name of the file. It all comes from the Redirection module.',
           },
           {
-            instruction: 'Stage it with `git add contact.html`.',
-            hint: 'Type: git add contact.html',
+            instruction: 'Stage `tarifs.html` for the next commit.',
+            hint: 'The command that puts a file in the staging area, then its name.',
           },
           {
-            instruction: 'Record it on the branch with `git commit -m "feat: ajoute la page contact"`.',
-            hint: 'Type: git commit -m "feat: ajoute la page contact"',
+            instruction: 'Record it on the branch, with a message of your choice.',
+            hint: 'The command that records, the `-m` option, then your message in quotes.',
           },
           {
-            instruction:
-              'Send the branch to GitHub with `git push -u origin feature/contact`. GitHub replies with the link to open the Pull Request.',
-            hint: 'Type: git push -u origin feature/contact',
+            instruction: 'Send the branch to GitHub, linking it to its remote copy. GitHub answers with the link to open the Pull Request.',
+            hint: 'The first push of a branch needs the `-u` option, the name of the remote, then the one of the branch.',
           },
         ],
       },
@@ -282,21 +271,18 @@ export const GITHUB_COLLABORATION_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction:
-          'Merge `feature/ma-feature` while keeping a trace of the branch (a merge commit), then tidy it away.',
-        hint: FOLLOW_THE_STEPS,
+        instruction: 'Your team wants to be able to find each branch in the history. Merge `feature/ma-feature` with the strategy that fits, then tidy up the branch.',
+        hint: 'The theory compares three strategies: only one keeps the branch visible in the history.',
         successMessage:
           'The merge commit keeps the branch visible: in a real terminal, `git log --oneline --graph` draws its fork (this drawing is not simulated here). On GitHub, this is what the "Create a merge commit" button of a Pull Request does.',
         steps: [
           {
-            instruction:
-              'Merge with a merge commit: `git merge --no-ff --no-edit feature/ma-feature`. Without `--no-ff`, Git would simply move `main` forward ("Fast-forward").',
-            hint: 'Type: git merge --no-ff --no-edit feature/ma-feature',
+            instruction: 'Merge `feature/ma-feature` into `main` while creating a merge commit, even though Git could simply move forward.',
+            hint: 'Strategy 1: one option forbids moving forward simply (“fast-forward”, ff), another keeps the proposed message.',
           },
           {
-            instruction:
-              'Delete the merged branch with `git branch -d feature/ma-feature`. The merge commit keeps a record of it in the history.',
-            hint: 'Type: git branch -d feature/ma-feature',
+            instruction: 'Delete the merged branch. The merge commit keeps its trace in the history.',
+            hint: 'The branch command, with the option that deletes a branch already merged.',
           },
         ],
       },
@@ -320,7 +306,7 @@ export const GITHUB_COLLABORATION_EN: ModuleBody = {
         },
         {
           content:
-            '# Graphical tools for conflicts\n\n# Built into VS Code (recommended for beginners)\n$ git mergetool\n\n# See the 3 versions (base, local, remote)\n$ git diff --conflict=diff3\n\n# Abandon the merge\n$ git merge --abort\n\n# Prevent conflicts: merge frequently\n$ git pull --rebase origin main  # instead of merge\n\n# Rebase strategy for a linear history\n$ git rebase main',
+            '# Graphical tools for conflicts\n\n# Built into VS Code (recommended for beginners)\n$ git mergetool\n\n# Keep one of the two versions whole, without an editor:\n#   git checkout --ours style.css     the version of your branch\n#   git checkout --theirs style.css   the version of the incoming branch\n# Then mark the conflict as resolved, and finish with the proposed message:\n#   git add style.css        resolved\n#   git commit --no-edit     keeps the message\n\n# Rewrite the conflicted file with the 3 versions (base, local, remote)\n$ git checkout --conflict=diff3 index.html\n\n# Abandon the merge\n$ git merge --abort\n\n# Prevent conflicts: merge frequently\n$ git pull --rebase origin main  # instead of merge\n\n# Rebase strategy for a linear history\n$ git rebase main',
           label: 'Advanced tools and strategies',
         },
         {
@@ -333,39 +319,30 @@ export const GITHUB_COLLABORATION_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction:
-          'Resolve a real conflict, from start to finish: merge `feature/nouvelle-feature`, look at the file in conflict, keep the branch\'s version, then finish the merge.',
-        hint: 'Follow the steps one by one: each gives its command. `git status` tells you at any time where the merge stands.',
+        instruction: 'Resolve a real conflict, from start to finish: merge `feature/nouvelle-feature`, look at the conflicted file, keep the version of the branch, then finish the merge.',
+        hint: 'Each step says the result to reach. The theory shows the commands, and `git status` tells you where you are.',
         successMessage:
           'Conflict resolved! You did exactly what a developer does: read the markers, choose a version, `git add` to tell Git that it is settled, then `git commit` to conclude the merge. `git log --oneline` now shows the merge commit.',
         steps: [
           {
-            instruction: 'Start the merge with `git merge feature/nouvelle-feature`. Git is going to stop on a conflict.',
-            hint: 'Type: git merge feature/nouvelle-feature',
+            instruction: 'Start merging `feature/nouvelle-feature` into `main`. Git is going to stop on a conflict: that is expected.',
+            hint: 'The command that merges, then the name of the branch.',
           },
           {
-            instruction:
-              'Look at what Git wrote in the file with `cat index.html`: the two titles are there, between `<<<<<<<` and `>>>>>>>`.',
-            instructionByEnv: {
-              windows:
-                'Look at what Git wrote in the file with `Get-Content index.html`: the two titles are there, between `<<<<<<<` and `>>>>>>>`.',
-            },
-            hint: 'Type: cat index.html',
-            hintByEnv: { windows: 'Type: Get-Content index.html' },
+            instruction: 'Display the contents of `index.html`: both titles are there, between `<<<<<<<` and `>>>>>>>`.',
+            hint: 'The command that displays a file, seen in the Reading module.',
           },
           {
-            instruction:
-              'Keep the branch\'s version with `git checkout --theirs index.html` (`--ours` would keep the one from main). There should be no markers left in the file.',
-            hint: 'Type: git checkout --theirs index.html',
+            instruction: 'Keep the version of the `feature/nouvelle-feature` branch, whole. No marker must be left in the file.',
+            hint: 'Two options exist, ours and theirs. You are on `main`: the incoming branch is theirs.',
           },
           {
-            instruction: 'Mark the conflict as resolved with `git add index.html`.',
-            hint: 'Type: git add index.html',
+            instruction: 'Tell Git that the conflict in `index.html` is resolved.',
+            hint: 'The same command as for staging a file.',
           },
           {
-            instruction:
-              'Finish the merge with `git commit --no-edit`, which keeps the message suggested by Git: "Merge branch \'feature/nouvelle-feature\'".',
-            hint: 'Type: git commit --no-edit',
+            instruction: 'Finish the merge, keeping the message proposed by Git.',
+            hint: 'The command that records, with the option that says no edit.',
           },
         ],
       },
@@ -394,10 +371,10 @@ export const GITHUB_COLLABORATION_EN: ModuleBody = {
         },
         {
           content:
-            '# GitHub reads workflows only in .github/workflows/\n$ mkdir -p .github/workflows\n$ mv ci.yml .github/workflows/\n$ git add .github\n$ git commit -q -m "ci: ajoute le workflow de vérification"\n$ git push\nTo https://github.com/user/mon-projet.git\n# (and then a3f8c12..<hash of your commit>   main -> main)\n# On GitHub, this push starts the workflow: Actions tab of the repository',
+            '# GitHub reads workflows only in .github/workflows/\n$ mkdir -p .github/workflows\n$ echo "name: Deploy" > .github/workflows/deploy.yml\n$ git add .github\n$ git commit -q -m "ci: ajoute le déploiement"\n$ git push\nTo https://github.com/user/mon-projet.git\n# (and then a3f8c12..<hash of your commit>   main -> main)\n# On GitHub, this push starts the workflow: Actions tab of the repository\n# A file that already exists moves into this folder, like any other file',
           contentByEnv: {
             windows:
-              '# GitHub reads workflows only in .github/workflows/\nPS> New-Item -ItemType Directory .github/workflows\n# (PowerShell displays the folder created)\nPS> Move-Item ci.yml .github/workflows/\nPS> git add .github\nPS> git commit -q -m "ci: ajoute le workflow de vérification"\nPS> git push\nTo https://github.com/user/mon-projet.git\n# (and then a3f8c12..<hash of your commit>   main -> main)\n# On GitHub, this push starts the workflow: Actions tab of the repository',
+              '# GitHub reads workflows only in .github/workflows/\nPS> New-Item -ItemType Directory .github/workflows\n# (PowerShell displays the folder created)\nPS> Set-Content .github/workflows/deploy.yml "name: Deploy"\nPS> git add .github\nPS> git commit -q -m "ci: ajoute le déploiement"\nPS> git push\nTo https://github.com/user/mon-projet.git\n# (and then a3f8c12..<hash of your commit>   main -> main)\n# On GitHub, this push starts the workflow: Actions tab of the repository\n# A file that already exists moves into this folder, like any other file',
           },
           label: 'Add the workflow to the repository',
         },
@@ -415,38 +392,31 @@ export const GITHUB_COLLABORATION_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction:
-          'A workflow `ci.yml` is waiting at the root of the repository. Put it where GitHub looks for it, then send it.',
-        hint: FOLLOW_THE_STEPS,
+        instruction: 'A workflow `ci.yml` is waiting at the root of the repository. Put it where GitHub looks for it, then send it.',
+        hint: 'Each step says the result to reach. The theory shows the command with another example: adapt it.',
         successMessage:
           'On GitHub, the Actions tab of the repository would now show the CI workflow running: it checks out the code (`actions/checkout`) then runs `bash script.sh`, on every push to main and on every Pull Request. This terminal does not simulate GitHub: your push stops here.',
         steps: [
           {
-            instruction: 'Create the workflows folder with `mkdir -p .github/workflows` (`-p` also creates `.github`).',
-            instructionByEnv: {
-              windows:
-                'Create the workflows folder with `New-Item -ItemType Directory .github/workflows` (PowerShell also creates `.github`).',
-            },
-            hint: 'Type: mkdir -p .github/workflows',
-            hintByEnv: { windows: 'Type: New-Item -ItemType Directory .github/workflows' },
+            instruction: 'Create the folder where GitHub looks for workflows: `workflows`, inside `.github`.',
+            hint: '`.github` does not exist yet: the `-p` option creates both folders at once.',
+            hintByEnv: { windows: 'The command that creates an item, with the `Directory` type. PowerShell creates `.github` too.' },
           },
           {
-            instruction: 'Move the workflow into it with `mv ci.yml .github/workflows/`.',
-            instructionByEnv: { windows: 'Move the workflow into it with `Move-Item ci.yml .github/workflows/`.' },
-            hint: 'Type: mv ci.yml .github/workflows/',
-            hintByEnv: { windows: 'Type: Move-Item ci.yml .github/workflows/' },
+            instruction: 'Move `ci.yml` into this folder.',
+            hint: 'The command that moves, seen in the Files module: the source, then the destination.',
           },
           {
-            instruction: 'Have Git track it with `git add .github`.',
-            hint: 'Type: git add .github',
+            instruction: 'Stage the `.github` folder for the next commit.',
+            hint: 'The command that stages, with the name of the folder instead of a file.',
           },
           {
-            instruction: 'Record it with `git commit -m "ci: ajoute le workflow de vérification"`.',
-            hint: 'Type: git commit -m "ci: ajoute le workflow de vérification"',
+            instruction: 'Record it, with a message of your choice.',
+            hint: 'The command that records, the `-m` option, then your message in quotes.',
           },
           {
-            instruction: 'Send it with `git push`: on GitHub, it is this push that starts the workflow.',
-            hint: 'Type: git push',
+            instruction: 'Send it to GitHub: this sending is what starts the workflow.',
+            hint: 'The command that pushes, without an option.',
           },
         ],
       },

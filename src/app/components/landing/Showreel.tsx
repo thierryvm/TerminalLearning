@@ -5,7 +5,7 @@ import {
 } from 'lucide-react';
 import { useInView } from '../../hooks/useInView';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
-import { MODULE_ICONS } from '../../data/landingContent';
+import { MODULE_ICONS } from '../../data/moduleIcons';
 import { useLocale, type Locale } from '../../i18n/locale';
 import { LANDING_COPY, getCareerPaths, getLandingContent } from '../../i18n/landing';
 import './showreel.css';

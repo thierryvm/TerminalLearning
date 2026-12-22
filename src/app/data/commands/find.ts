@@ -1,5 +1,7 @@
+import { fileBytes } from './fileBytes';
 import type { FSNode, OutputLine } from './types';
 import { helpNote } from './textTools';
+import { permTest } from './modeBits';
 
 /**
  * `find` and `xargs` as GNU findutils 4.9.0 runs them on Ubuntu 24.04 (WSL 2),
@@ -17,6 +19,8 @@ import { helpNote } from './textTools';
 export interface FindDeps {
   /** The node at a path typed by the learner, in the current state (it changes as -exec and -delete run). */
   node(typed: string): FSNode | undefined;
+  /** The account a `-user` or `-group` value names, or undefined when the machine has none by that name. */
+  account(kind: 'user' | 'group', name: string): string | undefined;
   /** Runs one simple command (no pipe, no redirection) in the current state. */
   run(line: string): { lines: OutputLine[]; ok: boolean; notFound: boolean };
 }
@@ -26,7 +30,6 @@ export interface FindResult { lines: OutputLine[]; status: number }
 const err = (text: string): OutputLine => ({ text, type: 'error' });
 const out = (text: string): OutputLine => ({ text, type: 'output' });
 const note = (text: string): FindResult => ({ lines: [{ text, type: 'info' }], status: 0 });
-const utf8 = new TextEncoder();
 
 /** A word for the command line `-exec` and `xargs` build: quoted, so spaces and `;` stay inside it. */
 export const shellWord = (word: string) => (/^[\w./@%+=:,-]+$/.test(word) ? word : `'${word.replace(/'/g, `'\\''`)}'`);
@@ -86,7 +89,7 @@ type Expr =
 /** Tests and actions this simulator does not act on: a note rather than a wrong answer. */
 const NOT_SIMULATED = new Map<string, number>([
   ['-mtime', 1], ['-mmin', 1], ['-atime', 1], ['-amin', 1], ['-ctime', 1], ['-cmin', 1],
-  ['-perm', 1], ['-user', 1], ['-group', 1], ['-ok', -1], ['-okdir', -1],
+  ['-ok', -1], ['-okdir', -1],
   ['-execdir', -1], ['-print0', 0], ['-printf', 1], ['-fprint', 1], ['-ls', 0], ['-links', 1], ['-inum', 1],
   ['-samefile', 1], ['-depth', 0], ['-prune', 0], ['-quit', 0], ['-xdev', 0], ['-mount', 0], ['-follow', 0],
 ]);
@@ -94,7 +97,7 @@ const NOT_SIMULATED = new Map<string, number>([
 const SIZE_UNITS: Record<string, number> = { b: 512, c: 1, w: 2, k: 1024, M: 1024 ** 2, G: 1024 ** 3 };
 
 function sizeOf(node: FSNode): number {
-  return node.type === 'directory' ? 4096 : node.content === '' ? 0 : utf8.encode(node.content).length + 1;
+  return node.type === 'directory' ? 4096 : fileBytes(node.content);
 }
 
 interface Parsed { expr: Expr; maxDepth: number; minDepth: number; hasAction: boolean; deletes: boolean }
@@ -211,6 +214,25 @@ function parseExpression(tokens: string[], deps: FindDeps): Parsed | FindResult 
         notice ??= note("Le test -newer de find n'est pas simulé dans ce terminal d'entraînement : les fichiers n'y ont pas de date de modification.");
         return { kind: 'true' };
       }
+      case '-perm': {
+        const spec = needs(t);
+        const test = permTest(spec);
+        if (!test) return fail(`find: invalid mode '${spec}'`);
+        return { kind: 'test', test: (e) => test(e.node.permissions) };
+      }
+      case '-user':
+      case '-group': {
+        const name = needs(t);
+        const kind = t === '-user' ? 'user' : 'group';
+        if (name === '' && tokens[i - 1] === '') {
+          return fail(kind === 'user' ? 'find: The argument to -user should not be empty' : 'find: argument to -group is empty, but should be a group name');
+        }
+        const account = deps.account(kind, name);
+        if (account === undefined) {
+          return fail(kind === 'user' ? `find: '${name}' is not the name of a known user` : `find: '${name}' is not the name of an existing group`);
+        }
+        return { kind: 'test', test: (e) => (kind === 'user' ? e.node.owner : e.node.group) === account };
+      }
       case '-true':
         return { kind: 'true' };
       case '-false':
@@ -304,7 +326,12 @@ export function runFind(args: string[], deps: FindDeps): FindResult {
           status = 1;
           return false;
         }
-        deps.run(`rm -r -- ${shellWord(entry.path)}`);
+        // GNU find names what it could not delete (a folder of another account) and fails at the end.
+        if (!deps.run(`rm -r -- ${shellWord(entry.path)}`).ok) {
+          lines.push(err(`find: cannot delete ‘${entry.path}’: Permission denied`));
+          status = 1;
+          return false;
+        }
         return true;
       }
     }

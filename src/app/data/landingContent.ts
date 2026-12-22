@@ -1,9 +1,6 @@
-import type { ComponentType } from 'react';
 import {
   Terminal, BookOpen, Zap, Shield,
   ShieldCheck, Infinity, Lock, CheckCircle2,
-  Compass, FolderOpen, FileText, Cpu, GitMerge, GitBranch, GitFork, Globe,
-  Code2, Bot,
 } from 'lucide-react';
 import { Github } from '@/app/components/icons/GithubIcon';
 import type { SelectedEnvironment } from '../context/EnvironmentContext';
@@ -15,8 +12,8 @@ import type { SelectedEnvironment } from '../context/EnvironmentContext';
 // landing page only needs the totals, not the full data. A drift test in
 // `src/test/landingTotals.test.ts` re-imports both and fails if these
 // constants get out of sync with the actual catalogue/curriculum.
-export const TOTAL_LESSONS = 72;
-export const TOTAL_COMMANDS = 84;
+export const TOTAL_LESSONS = 95;
+export const TOTAL_COMMANDS = 93;
 /** Count of environments with `status: 'active'` in `types/curriculum.ts`. */
 export const ACTIVE_ENVIRONMENTS_COUNT = 3;
 
@@ -67,8 +64,9 @@ export const ROADMAP_AVAILABLE: readonly RoadmapGroup[] = [
   {
     group: 'Apprendre',
     items: [
-      '11 modules progressifs, de la navigation à l\'IA pour développer',
+      '13 modules progressifs, de la navigation à la cybersécurité',
       'Un terminal où pratiquer : pipes, redirections, scripts, Git',
+      'Trier, compter, découper et comparer du texte, avec de vraies questions',
       `Une référence de ${TOTAL_COMMANDS}+ commandes, chaque exemple essayable`,
       'Linux, macOS et Windows : chaque leçon s\'adapte à ton système',
     ],
@@ -88,12 +86,21 @@ export const ROADMAP_AVAILABLE: readonly RoadmapGroup[] = [
       'Gratuit, sans publicité, sans compte obligatoire',
       'Un tuteur IA optionnel avec ta propre clé',
       'Accessible au clavier et sur mobile, données protégées (RGPD)',
-      'Chaque changement vérifié par plus de 3\u00a0000 tests',
+      'Chaque changement vérifié par plus de 4\u00a0000 tests',
     ],
   },
 ];
 
 export const ROADMAP_IN_PROGRESS: readonly RoadmapGroup[] = [
+  {
+    group: 'Hacking éthique : attaquer pour mieux défendre',
+    items: [
+      'Module Sécurité offensive complet : 8 leçons, du mandat au rapport',
+      'Module Journaux et détection : 5 leçons, dont une enquête complète',
+      'La suite : comprendre le réseau, côté attaque et côté défense',
+      'Des épreuves sans indice, puis un certificat',
+    ],
+  },
   {
     group: 'Des parcours métier qui valident',
     items: [
@@ -111,10 +118,9 @@ export const ROADMAP_IN_PROGRESS: readonly RoadmapGroup[] = [
   {
     group: 'Des bases au niveau intermédiaire',
     items: [
-      'Chercher, trier, découper et comparer du texte (find, sort, cut et diff sont déjà là)',
-      'Archives, disque, sed, awk, et les éditeurs nano et vim',
-      'Enquêter dans des journaux, écrire ses premiers scripts',
-      'Une mission finale sans indice, puis des pistes pour la suite',
+      'sed, awk, et les éditeurs nano et vim',
+      'Écrire ses premiers scripts',
+      'Une mission sans indice à la fin de chaque module (Fichiers et Lecture sont en ligne)',
     ],
   },
   {
@@ -156,7 +162,7 @@ export const FOR_TEACHERS = [
   {
     title: 'Dès aujourd\'hui, sans rien demander',
     soon: false,
-    description: "Tes élèves ouvrent le site et pratiquent tout de suite : aucun compte, aucune installation, toutes les leçons accessibles.",
+    description: "Tes élèves ouvrent le site et pratiquent tout de suite : aucun compte, aucune installation. L’accès libre ouvre toutes les leçons d’un clic.",
   },
   {
     title: 'Un espace enseignant, sur demande',
@@ -186,24 +192,8 @@ export const TRUST_BADGES = [
   { icon: Github, label: '100 % open source', href: 'https://github.com/thierryvm/TerminalLearning' },
   { icon: Infinity, label: 'Gratuit pour toujours', href: undefined },
   { icon: Lock, label: 'Conforme RGPD', href: undefined },
-  { icon: CheckCircle2, label: '3\u00a0000+ tests · CI verte', href: 'https://github.com/thierryvm/TerminalLearning/actions' },
+  { icon: CheckCircle2, label: '4\u00a0000+ tests · CI verte', href: 'https://github.com/thierryvm/TerminalLearning/actions' },
 ] as const;
-
-// ── Module icons map ──────────────────────────────────────────────────────────
-
-export const MODULE_ICONS: Record<string, ComponentType<{ size?: number; className?: string; style?: React.CSSProperties }>> = {
-  Compass,
-  FolderOpen,
-  FileText,
-  Shield,
-  Cpu,
-  Code2,
-  GitMerge,
-  GitBranch,
-  GitFork,
-  Globe,
-  Bot,
-};
 
 // ── Level badge styles ────────────────────────────────────────────────────────
 
@@ -231,16 +221,18 @@ export interface ModulePreview {
 
 export const MODULE_PREVIEWS: ModulePreview[] = [
   { id: 'navigation', title: 'Navigation', description: 'Maîtrise tes déplacements dans le système de fichiers', iconName: 'Compass', color: '#22c55e', level: 1, firstLessonId: 'orientation', lessonCount: 6 },
-  { id: 'fichiers', title: 'Fichiers & Dossiers', description: 'Crée, copie, déplace et supprime fichiers et répertoires', iconName: 'FolderOpen', color: '#3b82f6', level: 1, firstLessonId: 'mkdir', lessonCount: 8 },
-  { id: 'lecture', title: 'Lecture de fichiers', description: 'Affiche, recherche et analyse le contenu des fichiers', iconName: 'FileText', color: '#a855f7', level: 1, firstLessonId: 'cat', lessonCount: 4 },
-  { id: 'permissions', title: 'Permissions', description: "Contrôle l'accès aux fichiers et répertoires", iconName: 'Shield', color: '#f59e0b', level: 2, firstLessonId: 'comprendre-permissions', lessonCount: 5 },
+  { id: 'fichiers', title: 'Fichiers & Dossiers', description: 'Crée, copie, déplace et supprime fichiers et répertoires', iconName: 'FolderOpen', color: '#3b82f6', level: 1, firstLessonId: 'mkdir', lessonCount: 11 },
+  { id: 'lecture', title: 'Lecture de fichiers', description: 'Affiche, recherche et analyse le contenu des fichiers', iconName: 'FileText', color: '#a855f7', level: 1, firstLessonId: 'cat', lessonCount: 9 },
+  { id: 'permissions', title: 'Permissions', description: "Contrôle l'accès aux fichiers et répertoires", iconName: 'Shield', color: '#f59e0b', level: 2, firstLessonId: 'comprendre-permissions', lessonCount: 6 },
   { id: 'processus', title: 'Processus', description: "Gère les programmes en cours d'exécution", iconName: 'Cpu', color: '#ef4444', level: 2, firstLessonId: 'ps', lessonCount: 4 },
   { id: 'redirection', title: 'Redirection & Pipes', description: 'Chaîne les commandes et redirige les flux de données', iconName: 'GitMerge', color: '#06b6d4', level: 2, firstLessonId: 'redirection-sortie', lessonCount: 4 },
-  { id: 'variables', title: 'Variables & Scripts', description: "Maîtrise les variables d'environnement, les fichiers de config et l'automatisation", iconName: 'Code2', color: '#f59e0b', level: 3, firstLessonId: 'env-vars', lessonCount: 6 },
+  { id: 'variables', title: 'Variables & Scripts', description: "Maîtrise les variables d'environnement, les fichiers de config et l'automatisation", iconName: 'Code2', color: '#f59e0b', level: 3, firstLessonId: 'env-vars', lessonCount: 7 },
   { id: 'reseau', title: 'Réseau & SSH', description: 'Teste la connectivité, effectue des requêtes HTTP et connecte-toi à des serveurs distants', iconName: 'Globe', color: '#06b6d4', level: 3, firstLessonId: 'ping', lessonCount: 6 },
   { id: 'git', title: 'Git Fondamentaux', description: "Maîtrise le contrôle de version avec Git — l'outil indispensable de tout développeur professionnel", iconName: 'GitBranch', color: '#f97316', level: 4, firstLessonId: 'git-init', lessonCount: 10 },
   { id: 'github-collaboration', title: 'GitHub & Collaboration', description: 'Synchronise ton travail avec des dépôts distants, ouvre des Pull Requests et collabore comme en entreprise', iconName: 'GitFork', color: '#8b5cf6', level: 4, firstLessonId: 'git-remote', lessonCount: 7 },
   { id: 'ia-dev', title: "L'IA comme outil dev", description: "Maîtrise l'IA comme amplificateur de tes compétences — du prompt au déploiement", iconName: 'Bot', color: '#a78bfa', level: 5, firstLessonId: 'ia-dev-intro', lessonCount: 12 },
+  { id: 'securite-offensive', title: 'Sécurité offensive', description: 'Attaquer pour mieux défendre : chercher, prouver, corriger, durcir, écrire le rapport, sur des machines fictives', iconName: 'Crosshair', color: '#f43f5e', level: 5, firstLessonId: 'methode-pentest', lessonCount: 8 },
+  { id: 'journaux', title: 'Journaux et détection', description: "Le côté du défenseur : lire un journal, repérer une intrusion, suivre l'attaquant et mener l'enquête, sur des machines fictives", iconName: 'ScrollText', color: '#0ea5e9', level: 5, firstLessonId: 'lire-un-journal', lessonCount: 5 },
 ];
 
 // ── Stats bar ─────────────────────────────────────────────────────────────────
@@ -265,7 +257,7 @@ export const ENV_LEVELS: Record<SelectedEnvironment, {
       level: 1,
       label: 'Navigation & fichiers',
       description: "Tu te déplaces, crées, copies et lis des fichiers — tu n'es plus perdu dans un terminal.",
-      commands: ['pwd', 'ls', 'ls -la', 'cd', 'mkdir', 'touch', 'cp', 'mv', 'rm', 'cat', 'head', 'echo'],
+      commands: ['pwd', 'ls', 'ls -la', 'cd', 'mkdir', 'touch', 'cp', 'mv', 'rm', 'find', 'cat', 'head', 'echo'],
     },
     {
       level: 2,
@@ -285,7 +277,7 @@ export const ENV_LEVELS: Record<SelectedEnvironment, {
       level: 1,
       label: 'Navigation & fichiers',
       description: 'Tu te déplaces dans le système de fichiers macOS et ouvres des apps depuis le terminal.',
-      commands: ['pwd', 'ls', 'ls -la', 'cd', 'mkdir', 'touch', 'cp', 'mv', 'rm', 'cat', 'open', 'echo'],
+      commands: ['pwd', 'ls', 'ls -la', 'cd', 'mkdir', 'touch', 'cp', 'mv', 'rm', 'find', 'cat', 'open', 'echo'],
     },
     {
       level: 2,

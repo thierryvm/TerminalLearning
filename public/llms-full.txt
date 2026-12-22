@@ -19,7 +19,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ## Curriculum Structure
 
-11 modules, 72 lessons total. Modules unlock progressively as the learner completes prerequisites.
+13 modules, 95 lessons total. Modules unlock progressively as the learner completes prerequisites.
 
 ---
 
@@ -38,7 +38,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ---
 
-### Module 2 — Fichiers & Dossiers (8 lessons)
+### Module 2 — Fichiers & Dossiers (11 lessons)
 
 **Goal**: Create, copy, move, and delete files and directories.
 
@@ -50,12 +50,15 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 | mv — Déplacer & Renommer | `mv` | /app/learn/fichiers/mv |
 | rm — Supprimer | `rm`, `rm -r`, `rm -rf` | /app/learn/fichiers/rm |
 | mkdir -p, cp -r, rmdir — Organiser ses dossiers | `mkdir -p`, `cp -r`, `rmdir` | /app/learn/fichiers/arborescence |
+| df & du — Libérer de la place | `df -h`, `du -sh`, `Get-PSDrive`, `Measure-Object` | /app/learn/fichiers/espace-disque |
+| tar — Archiver un dossier | `tar -czf`, `tar -tzf`, `tar -xzf` | /app/learn/fichiers/tar |
+| zip & unzip — Envoyer et ouvrir une archive | `zip -r`, `unzip -l`, `Compress-Archive`, `Expand-Archive` | /app/learn/fichiers/zip |
 | find — Retrouver un fichier | `find -name`, `find -iname`, `find -type` | /app/learn/fichiers/find |
 | Mission — Ranger le dossier Téléchargements | `mkdir`, `mv *.pdf`, `rmdir`, `find` | /app/learn/fichiers/mission-fichiers |
 
 ---
 
-### Module 3 — Lecture de fichiers (4 lessons)
+### Module 3 — Lecture de fichiers (9 lessons)
 
 **Goal**: View and search file contents without a text editor.
 
@@ -65,10 +68,15 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 | head & tail — Début et fin | `head`, `tail`, `tail -f` | /app/learn/lecture/head-tail |
 | grep — Rechercher dans les fichiers | `grep`, `grep -r`, `grep -i`, `grep -n` | /app/learn/lecture/grep |
 | wc — Compter le contenu | `wc`, `wc -l`, `wc -w` | /app/learn/lecture/wc |
+| sort — Trier des lignes | `sort`, `sort -r`, `sort -n`, `sort -u` | /app/learn/lecture/sort |
+| uniq — Compter les répétitions | `uniq`, `uniq -c`, `sort`, pipes | /app/learn/lecture/uniq |
+| cut — Garder une colonne | `cut -d -f`, `tail -n +2` | /app/learn/lecture/cut |
+| diff — Comparer deux fichiers | `diff`, `Compare-Object` | /app/learn/lecture/diff |
+| Mission — Faire parler un fichier de ventes | no command given: summarise a CSV file | /app/learn/lecture/mission-lecture |
 
 ---
 
-### Module 4 — Permissions (5 lessons)
+### Module 4 — Permissions (6 lessons)
 
 **Goal**: Understand and manage Unix file permissions and user privileges.
 
@@ -77,7 +85,8 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 | Comprendre les permissions | `ls -l` (permission bits) | /app/learn/permissions/comprendre-permissions |
 | chmod — Modifier les permissions | `chmod`, `chmod +x`, octal notation | /app/learn/permissions/chmod |
 | chown — Propriété des fichiers | `chown`, `chgrp` | /app/learn/permissions/chown |
-| sudo — Élévation de privilèges | `sudo`, `sudo -i`, `/etc/sudoers` | /app/learn/permissions/sudo |
+| sudo — Élévation de privilèges | `sudo`, `sudo -i`, `sudo -l`, `/etc/sudoers` | /app/learn/permissions/sudo |
+| SUID, SGID et sticky bit — Les droits spéciaux | `chmod u-s`, `chmod 4755`, `find -perm -4000`, `ls -l` | /app/learn/permissions/suid-sgid-sticky |
 | Sécurité — Bonnes pratiques | principle of least privilege, umask | /app/learn/permissions/security-permissions |
 
 ---
@@ -108,7 +117,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ---
 
-### Module 7 — Variables & Scripts (6 lessons)
+### Module 7 — Variables & Scripts (7 lessons)
 
 **Goal**: Use environment variables, configure the shell, and write basic automation scripts.
 
@@ -117,6 +126,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 | Variables d'environnement | `export`, `echo $VAR`, `env` | /app/learn/variables/env-vars |
 | $PATH — Le chemin des commandes | `$PATH`, `which`, `type` | /app/learn/variables/path-variable |
 | Fichiers de configuration shell | `.bashrc`, `.zshrc`, `source` | /app/learn/variables/shell-config |
+| L'historique du shell — Ce que vos commandes racontent | `history`, `.bash_history`, `chmod 600` | /app/learn/variables/shell-history |
 | Fichiers .env — Secrets et configuration | `.env`, `dotenv`, security best practices | /app/learn/variables/dotenv |
 | Scripts bash — Automatisez vos tâches | `#!/bin/bash`, variables, conditionals, loops | /app/learn/variables/scripts |
 | cron — Planifier des tâches | `crontab -e`, cron syntax, `@reboot` | /app/learn/variables/cron |
@@ -166,7 +176,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 | git remote — Connecter au dépôt distant | `git remote add`, `git remote -v` | /app/learn/github-collaboration/git-remote |
 | git push & pull — Synchroniser avec GitHub | `git push`, `git pull`, `git push -u origin` | /app/learn/github-collaboration/git-push-pull |
 | git fetch & clone — Récupérer et cloner | `git fetch`, `git clone` | /app/learn/github-collaboration/git-fetch-clone |
-| Pull Requests — Code Review & Collaboration | GitHub PR workflow, review, approvals | /app/learn/github-collaboration/pull-requests |
+| Pull Requests — Revue de code et collaboration | GitHub PR workflow, review, approvals | /app/learn/github-collaboration/pull-requests |
 | Stratégies de merge — Merge commit, Squash, Rebase | fast-forward, merge commits, `git rebase`, squash strategy | /app/learn/github-collaboration/merge-strategies |
 | Conflits de merge — Les résoudre comme un pro | conflict markers, `git mergetool`, resolution strategies | /app/learn/github-collaboration/conflicts |
 | GitHub Actions — CI/CD automatisé | `.github/workflows/`, YAML syntax, triggers, jobs | /app/learn/github-collaboration/github-actions |
@@ -191,6 +201,37 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 | L'IA par parcours métier | `ai-help professions` | /app/learn/ia-dev/ia-dev-metiers |
 | Posture senior : l'IA comme amplificateur | `ai-help posture` | /app/learn/ia-dev/ia-dev-posture |
 | Workflow complet — du brief au déploiement avec l'IA | `ai-help workflow` | /app/learn/ia-dev/ia-dev-workflow |
+
+---
+
+### Module 12 — Sécurité offensive (8 lessons)
+
+**Goal**: Attack to defend better, on simulated machines only. Learn the legal frame and the method of a penetration test, reconnaissance, forgotten secrets, privilege escalation and the web, then fix each weakness found, harden the machine and write the report.
+
+| Lesson | Commands | URL |
+|--------|----------|-----|
+| La méthode — Un test d'intrusion, du mandat au rapport | `echo`, `>>`, `whoami`, `date` | /app/learn/securite-offensive/methode-pentest |
+| La reconnaissance — Qui suis-je, où suis-je ? | `id`, `cat /etc/os-release`, `grep /etc/passwd` | /app/learn/securite-offensive/reconnaissance |
+| La chasse aux secrets — Mots de passe oubliés | `find -name`, `grep -ri`, `rm`, `chmod 640` | /app/learn/securite-offensive/chasse-aux-secrets |
+| Encoder, hacher, chiffrer — Trois mots, trois métiers | `base64 -d`, `sha256sum`, `Get-FileHash` | /app/learn/securite-offensive/encoder-hacher-chiffrer |
+| L'élévation de privilèges — D'un simple compte à l'administrateur | `/etc/crontab`, `ls -l`, `chmod 755`, `icacls` | /app/learn/securite-offensive/elevation-privileges |
+| Le web en ligne de commande — Ce qu'un site montre sans le vouloir | `curl -I`, `curl`, `robots.txt`, `rm` | /app/learn/securite-offensive/web-ligne-de-commande |
+| Durcir une machine — Fermer ce qui ne sert pas | `sshd -T`, `sudo tee`, `Set-NetFirewallProfile` | /app/learn/securite-offensive/durcir-une-machine |
+| Le rapport — Ce que le client achète vraiment | `grep -v`, `>>`, `sha256sum`, `rm` | /app/learn/securite-offensive/rapport-pentest |
+
+---
+
+### Module 13 — Journaux et détection (5 lessons)
+
+**Goal**: Take the defender's side, on simulated machines only. Read the logs of a machine, spot an unusual login, count a brute-force attack and find out whether it succeeded, follow an attacker through a web access log, then lead an investigation alone and seal the evidence.
+
+| Lesson | Commands | URL |
+|--------|----------|-----|
+| Lire un journal — La mémoire de la machine | `journalctl -n -u -p`, `Get-WinEvent -LogName` | /app/learn/journaux/lire-un-journal |
+| Qui est entré ? — Lire les connexions | `who`, `last`, `query user`, `Format-List` | /app/learn/journaux/connexions |
+| La force brute — Compter pour comprendre | `grep -c`, `grep -oE`, `sort`, `uniq -c`, `Group-Object` | /app/learn/journaux/force-brute |
+| Le journal d'un site — Suivre un visiteur | `cut -d -f`, `grep`, `ForEach-Object` | /app/learn/journaux/journal-web |
+| Mission — La nuit du magasin de vélos | `echo`, `>>`, `sha256sum`, `Get-FileHash` | /app/learn/journaux/mission-enquete |
 
 ---
 

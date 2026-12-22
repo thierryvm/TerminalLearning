@@ -3,6 +3,7 @@ import { processCommand, getTabCompletions, createInitialState, displayPathForEn
 import type { TerminalState } from '../app/data/terminalEngine';
 import type { OutputLine } from '../app/data/commands/types';
 import { fingerprintLine, randomart, sha256 } from '../app/data/commands/sshKeygen';
+import { reconTarget } from '../app/data/lessonSetup';
 
 // ─── Fixtures ─────────────────────────────────────────────────────────────────
 
@@ -949,10 +950,12 @@ describe('export — set environment variable', () => {
     expect(result.lines[0].type).toBe('error');
   });
 
-  it('export in windows env returns info message', () => {
+  it('export does not exist in PowerShell: not found, with the equivalent', () => {
     const state = makeState();
     const result = processCommand(state, 'export GREETING=Hello', 'windows');
-    expect(result.lines[0].type).toBe('info');
+    expect(result.status).toBe(127);
+    expect(result.lines.map((l) => l.type)).toEqual(['error', 'info']);
+    expect(result.lines[1].text).toContain('$env:');
   });
 });
 
@@ -1217,17 +1220,28 @@ describe('sudo — privilege elevation', () => {
 
 describe('get-acl / icacls — Windows ACL', () => {
   it('Get-Acl returns permissions table', () => {
-    const state = makeState();
-    const result = processCommand(state, 'Get-Acl documents/notes.txt', 'windows');
+    const state = makeStateWithFS();
+    const result = processCommand(state, 'Get-Acl test.txt', 'windows');
     expect(result.lines.length).toBeGreaterThan(0);
     const text = result.lines.map((l) => l.text).join('\n');
     expect(text).toContain('SYSTEM');
   });
 
   it('icacls returns permissions table', () => {
-    const state = makeState();
-    const result = processCommand(state, 'icacls documents/notes.txt', 'windows');
-    expect(result.lines.length).toBeGreaterThan(0);
+    const result = processCommand(makeStateWithFS(), 'icacls test.txt', 'windows');
+    expect(result.lines.map((l) => l.text).join('\n')).toContain('SYSTEM');
+  });
+
+  it('a missing file has no ACL to show', () => {
+    const acl = processCommand(makeStateWithFS(), 'Get-Acl nope.txt', 'windows').lines;
+    expect(acl).toEqual([{ text: "Get-Acl: Cannot find path 'C:\\Users\\user\\nope.txt' because it does not exist.", type: 'error' }]);
+    expect(processCommand(makeStateWithFS(), 'icacls nope.txt', 'windows').lines[0])
+      .toEqual({ text: 'nope.txt: The system cannot find the file specified.', type: 'error' });
+  });
+
+  it('exists on Windows only', () => {
+    expect(processCommand(makeStateWithFS(), 'icacls test.txt', 'linux').lines[0].type).toBe('error');
+    expect(processCommand(makeStateWithFS(), 'Get-Acl test.txt', 'macos').lines[0].type).toBe('error');
   });
 
   it('icacls without args returns error', () => {
@@ -1628,7 +1642,7 @@ describe('ssh-keygen randomart', () => {
 
 describe('scp', () => {
   it('simulates file transfer success', () => {
-    const result = processCommand(makeState(), 'scp fichier.txt user@serveur.example.com:/home/user/', 'linux');
+    const result = processCommand(createInitialState(), 'scp documents/notes.txt user@serveur.example.com:/home/user/', 'linux');
     expect(result.lines[0].type).toBe('success');
     expect(result.lines[0].text).toContain('100%');
   });
@@ -1639,12 +1653,12 @@ describe('scp', () => {
   });
 
   it('works on macos env', () => {
-    const result = processCommand(makeState(), 'scp file.txt user@host:/tmp/', 'macos');
+    const result = processCommand(createInitialState(), 'scp documents/notes.txt user@host:/tmp/', 'macos');
     expect(result.lines[0].type).toBe('success');
   });
 
   it('works on windows env', () => {
-    const result = processCommand(makeState(), 'scp file.txt user@host:/tmp/', 'windows');
+    const result = processCommand(createInitialState(), 'scp documents/notes.txt user@host:/tmp/', 'windows');
     expect(result.lines[0].type).toBe('success');
   });
 });
@@ -1784,10 +1798,11 @@ describe('cat', () => {
     expect(texts).toContain('ligne5');
   });
 
-  it('returns error when no operand given', () => {
+  it('says it waits for the keyboard when no operand given', () => {
     const result = processCommand(makeState(), 'cat');
-    expect(result.lines[0].type).toBe('error');
-    expect(result.lines[0].text).toContain('missing file operand');
+    // The real cat waits for the keyboard, without an error.
+    expect(result.lines[0].type).toBe('info');
+    expect(result.lines[0].text).toContain('cat attend du texte');
   });
 
   it('returns error for non-existent file', () => {
@@ -1983,7 +1998,7 @@ describe('cp / mv — destination directory (GNU semantics)', () => {
 
   it('a trailing slash names a directory: missing or a file, GNU says why (coreutils 8.32, 1 October 2026)', () => {
     const { out } = session('linux');
-    expect(out('mv documents/notes.txt manquant/')).toEqual(["mv: cannot move 'documents/notes.txt' to 'manquant/': No such file or directory"]);
+    expect(out('mv documents/notes.txt manquant/')).toEqual(["mv: cannot move 'documents/notes.txt' to 'manquant/': Not a directory"]);
     expect(out('cp documents/notes.txt manquant/')).toEqual(["cp: cannot create regular file 'manquant/': Not a directory"]);
     expect(out('mv documents/notes.txt documents/rapport.md/')).toEqual(["mv: failed to access 'documents/rapport.md/': Not a directory"]);
     expect(out('cp documents/notes.txt documents/rapport.md/')).toEqual(["cp: failed to access 'documents/rapport.md/': Not a directory"]);
@@ -2103,9 +2118,10 @@ describe('grep', () => {
     expect(result.lines[0].text).toContain('ligne1');
   });
 
-  it('returns error when pattern or file is missing', () => {
-    const result = processCommand(makeStateWithFS(), 'grep pattern');
+  it('returns error without a pattern, a note without a file', () => {
+    const result = processCommand(makeStateWithFS(), 'grep');
     expect(result.lines[0].type).toBe('error');
+    expect(processCommand(makeStateWithFS(), 'grep pattern').lines[0].text).toContain('grep attend du texte');
   });
 
   it('returns error for non-existent file', () => {
@@ -2124,7 +2140,7 @@ describe('grep', () => {
     // [unclosed is an invalid regex (unclosed character class)
     const result = processCommand(makeStateWithFS(), 'grep [unclosed test.txt');
     expect(result.lines[0].type).toBe('error');
-    expect(result.lines[0].text).toContain('invalid regular expression');
+    expect(result.lines[0].text).toBe('grep: Unmatched [, [^, [:, [., or [=');
   });
 
   it('returns error for pattern exceeding 200 characters', () => {
@@ -2151,10 +2167,11 @@ describe('head', () => {
     expect(result.lines[1].text).toBe('ligne2');
   });
 
-  it('returns error when no operand given', () => {
+  it('says it waits for the keyboard when no operand given', () => {
     const result = processCommand(makeState(), 'head');
-    expect(result.lines[0].type).toBe('error');
-    expect(result.lines[0].text).toContain('missing file operand');
+    // The real head waits for the keyboard, without an error.
+    expect(result.lines[0].type).toBe('info');
+    expect(result.lines[0].text).toContain('head attend du texte');
   });
 
   it('returns error for non-existent file', () => {
@@ -2180,10 +2197,11 @@ describe('tail', () => {
     expect(result.lines[1].text).toBe('ligne5');
   });
 
-  it('returns error when no operand given', () => {
+  it('says it waits for the keyboard when no operand given', () => {
     const result = processCommand(makeState(), 'tail');
-    expect(result.lines[0].type).toBe('error');
-    expect(result.lines[0].text).toContain('missing file operand');
+    // The real tail waits for the keyboard, without an error.
+    expect(result.lines[0].type).toBe('info');
+    expect(result.lines[0].text).toContain('tail attend du texte');
   });
 
   it('returns error for non-existent file', () => {
@@ -3093,7 +3111,7 @@ describe('PowerShell: $PROFILE, (Get-Content).Count, execution policy', () => {
   });
 
   it('$PROFILE means nothing in bash', () => {
-    expect(processCommand(s(), 'cat $PROFILE', 'linux').lines[0].type).toBe('error');
+    expect(processCommand(s(), 'cat $PROFILE', 'linux').lines[0].text).toContain('cat attend du texte');
   });
 
   it('(Get-Content file).Count counts the lines', () => {
@@ -3208,7 +3226,7 @@ describe('scripts — review follow-ups (THI-353)', () => {
 
   it('a pipe keeps the environment: a Windows script needs no execute bit there either', () => {
     const s = build('windows', 'echo "echo trouvé" > outil.sh');
-    const r = processCommand(s, '.\\outil.sh | grep trouvé', 'windows');
+    const r = processCommand(s, '.\\outil.sh | Select-String trouvé', 'windows');
     expect(r.lines).toEqual([{ text: 'trouvé', type: 'output' }]);
   });
 });
@@ -3249,7 +3267,29 @@ describe('Get-Item and pipeline cmdlets', () => {
 
   it('Measure-Object -Line / -Word', () => {
     const s = build('windows', 'echo "un deux" > f.txt', 'echo trois >> f.txt');
-    expect(out(s, 'Get-Content f.txt | Measure-Object -Line -Word')).toBe('Lines      : 2\nWords      : 3');
+    // Captured in PowerShell 7.6 on 21 December 2026.
+    const table = (row: string) => `\nLines Words Characters Property\n----- ----- ---------- --------\n${row}\n`;
+    expect(out(s, 'Get-Content f.txt | Measure-Object -Line -Word')).toBe(table('    2     3'));
+    expect(out(s, 'Get-Content documents/notes.txt | Measure-Object -Line -Word -Character')).toBe(table('    6    22        135'));
+  });
+
+  it('(Get-ChildItem).Count counts the items, folders alone with -Directory', () => {
+    const s = createInitialState();
+    expect(out(s, '(Get-ChildItem).Count')).toBe(out(s, '(Get-ChildItem | Measure-Object).Count'));
+    expect(out(s, '(Get-ChildItem -Directory).Count')).toBe('3');
+    expect(processCommand(s, '(Get-ChildItem absent).Count', 'windows').lines[0].type).toBe('error');
+  });
+
+  it('New-Item -Force creates the missing folders', () => {
+    const s = createInitialState();
+    expect(processCommand(s, 'New-Item a/b.txt', 'windows').lines[0].type).toBe('error');
+    expect(out(processCommand(s, 'New-Item a/b.txt -Force', 'windows').newState, 'Get-ChildItem a -Name')).toBe('b.txt');
+  });
+
+  it('help lists no command that PowerShell does not have', () => {
+    const names = out(createInitialState(), 'help').split('\n').map((l) => l.trim().split(/\s/)[0]);
+    for (const unix of ['grep', 'head', 'tail', 'wc', 'chmod', 'top', 'touch', 'env', 'export']) expect(names).not.toContain(unix);
+    expect(names).toEqual(expect.arrayContaining(['Select-String', 'Measure-Object', 'icacls']));
   });
 
   it('Add-Content appends, Set-Content replaces', () => {
@@ -3910,7 +3950,7 @@ describe('sort, uniq, cut (Phase 5d, lot 1)', () => {
       const out = processCommand(home(), cmd, 'linux').lines;
       expect(out.map((l) => l.type), cmd).toEqual(['info']);
     }
-    expect(processCommand(home(), 'Get-Content fruits.txt | Sort-Object { $_.Length }', 'windows').lines.map((l) => l.type)).toEqual(['info']);
+    expect(processCommand(home(), 'Get-Content fruits.txt | Sort-Object { $_.Length + 1 }', 'windows').lines.map((l) => l.type)).toEqual(['info']);
   });
 
   it('audit fixes: PowerShell tables keep their frame through Select-Object, Name is ProcessName', () => {
@@ -4364,8 +4404,20 @@ describe('downloads land in the folder', () => {
     expect(run('linux', 'ssh -i ~/.ssh/ma-cle user@serveur.example.com').text).toContain('vers user@serveur.example.com');
   });
 
+  it('scp refuses a local file that does not exist', () => {
+    expect(run('linux', 'scp nope.txt user@serveur:/home/user/').text).toBe('scp: stat local "nope.txt": No such file or directory');
+  });
+  it('ps --sort (Linux) and ps aux -r (macOS) put the greediest process first', () => {
+    for (const [env, cmd] of [['linux', 'ps aux --sort=-%mem'], ['linux', 'ps -aux --sort -rss'], ['macos', 'ps aux -r']] as const) expect(run(env, cmd).text.split('\n')[1]).toMatch(/node$/);
+    expect(run('linux', 'ps aux --sort=%cpu').text.split('\n')[1]).not.toMatch(/node$/);
+    expect(run('macos', 'ps aux --sort=-%mem').text).toMatch(/illegal option/);
+  });
+  it('nslookup gives the address that ping uses', () => {
+    expect(run('linux', 'nslookup example.com').text).toContain('93.184.216.34');
+    expect(run('windows', 'Resolve-DnsName example.com').text).toContain('93.184.216.34');
+  });
   it('scp -P: the progress line names the file', () => {
-    expect(run('linux', 'scp -P 2222 fichier.txt user@serveur:/home/user/').text).toMatch(/^fichier\.txt\s+100%/);
+    expect(run('linux', 'echo bonjour > notes.txt', 'scp -P 2222 notes.txt user@serveur:/home/user/').text).toMatch(/^notes\.txt\s+100%/);
     expect(run('linux', 'scp user@serveur:/home/user/fichier.txt ./').text).toMatch(/^fichier\.txt\s+100%/);
   });
 
@@ -4454,5 +4506,73 @@ describe('base64 and sha256sum (GNU coreutils 9.4)', () => {
   it('does not exist under PowerShell', () => {
     const r = run(['base64 a.txt'], 'windows');
     expect(r.types).toContain('error');
+  });
+});
+
+// Expected values captured with GNU coreutils 9.4 (`id`, `rm` run as an unprivileged account through setpriv).
+describe('id and rm in a folder of another account', () => {
+  const run = (env: 'linux' | 'macos' | 'windows', cmds: string[], setup?: (s: TerminalState) => TerminalState) => {
+    let s = setup ? setup(createInitialState()) : createInitialState();
+    let last: OutputLine[] = [];
+    for (const c of cmds) {
+      const r = processCommand(s, c, env);
+      s = r.newState;
+      last = r.lines;
+    }
+    return { text: last.map((l) => l.text).join('\n'), types: last.map((l) => l.type), state: s };
+  };
+
+  it('id prints the account, its main group and its groups', () => {
+    expect(run('linux', ['id']).text).toBe('uid=1000(user) gid=1000(user) groups=1000(user),27(sudo)');
+    expect(run('linux', ['sudo id']).text).toContain('uid=0(root) gid=0(root) groups=0(root)');
+    expect(run('macos', ['id']).text).toBe('uid=501(user) gid=20(staff) groups=20(staff),80(admin)');
+  });
+
+  it('id -u, -g, -G and -n print one field', () => {
+    expect(run('linux', ['id -u']).text).toBe('1000');
+    expect(run('linux', ['id -un']).text).toBe('user');
+    expect(run('linux', ['id -g']).text).toBe('1000');
+    expect(run('linux', ['id -Gn']).text).toBe('user sudo');
+  });
+
+  it('id reads the accounts of /etc/passwd, and refuses an unknown one or option', () => {
+    const passwd = (s: TerminalState): TerminalState => reconTarget.apply(s, 'linux');
+    expect(run('linux', ['id nobody'], passwd).text).toBe('uid=65534(nobody) gid=65534(nogroup) groups=65534(nogroup)');
+    expect(run('linux', ['id alice'], passwd).text).toBe('uid=1001(alice) gid=1001(alice) groups=1001(alice)');
+    const unknown = run('linux', ['id zorg']);
+    expect(unknown.types).toEqual(['error']);
+    expect(unknown.text).toBe('id: ‘zorg’: no such user');
+    expect(run('linux', ['id -x']).text).toBe("id: invalid option -- 'x'\nTry 'id --help' for more information.");
+  });
+
+  it('id does not exist under PowerShell', () => {
+    expect(run('windows', ['id']).types).toEqual(['error']);
+  });
+
+  it('rm refuses a file in a folder the learner cannot write, and sudo removes it', () => {
+    const site = (s: TerminalState): TerminalState => {
+      let r = processCommand(s, 'sudo mkdir -p /srv/site', 'linux').newState;
+      r = processCommand(r, 'sudo touch /srv/site/f', 'linux').newState;
+      return r;
+    };
+    const refused = run('linux', ['rm /srv/site/f'], site);
+    expect(refused.text).toBe("rm: cannot remove '/srv/site/f': Permission denied");
+    expect(refused.types).toEqual(['error']);
+    expect(run('linux', ['sudo rm /srv/site/f', 'ls /srv/site'], site).text).toBe('');
+  });
+
+  it('touch, mkdir, cp, mv, a redirection and find -delete are refused in that folder too', () => {
+    const site = (s: TerminalState): TerminalState => {
+      let r = processCommand(s, 'sudo mkdir -p /srv/site', 'linux').newState;
+      r = processCommand(r, 'sudo touch /srv/site/f', 'linux').newState;
+      return r;
+    };
+    expect(run('linux', ['touch /srv/site/x'], site).text).toBe("touch: cannot touch '/srv/site/x': Permission denied");
+    expect(run('linux', ['mkdir /srv/site/d'], site).text).toBe('mkdir: cannot create directory ‘/srv/site/d’: Permission denied');
+    expect(run('linux', ['cp /srv/site/f /srv/site/g'], site).text).toBe("cp: cannot create regular file '/srv/site/g': Permission denied");
+    expect(run('linux', ['mv /srv/site/f /tmp/f'], site).text).toBe("mv: cannot move '/srv/site/f' to '/tmp/f': Permission denied");
+    expect(run('linux', ['echo x > /srv/site/new'], site).text).toBe('bash: /srv/site/new: Permission denied');
+    expect(run('linux', ['find /srv/site -name f -delete'], site).text).toBe('find: cannot delete ‘/srv/site/f’: Permission denied');
+    expect(run('linux', ['sudo mv /srv/site/f /tmp/f', 'ls /tmp'], site).text).toContain('f');
   });
 });

@@ -89,7 +89,7 @@ export function handleEnv(cmd: string, args: string[], newState: TerminalState, 
       return { lines: cmdEnv(newState), newState };
 
     case 'printenv':
-      return { lines: cmdPrintenv(args, newState), newState };
+      return { lines: cmdPrintenv(args, newState), newState, status: args.every((a) => a.startsWith('-') || Object.prototype.hasOwnProperty.call(newState.envVars, a)) ? 0 : 1 };
 
     case 'source':
     case '.':

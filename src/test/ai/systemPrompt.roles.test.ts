@@ -84,6 +84,14 @@ describe('per-role refusal clauses — guarantees against scope drift', () => {
     expect(prompt).toMatch(/lecture seule/i);
   });
 
+  it('teacher prompt knows what the class page offers', () => {
+    const prompt = getSystemPrompt({ ...BASE_OPTS, role: 'teacher' });
+    expect(prompt).toMatch(/devoirs/);
+    expect(prompt).toMatch(/un niveau et un commentaire/);
+    expect(prompt).toMatch(/attestations/);
+    expect(prompt).toMatch(/export CSV/);
+  });
+
   it('institution_admin prompt refuses cross-institution data access', () => {
     const prompt = getSystemPrompt({ ...BASE_OPTS, role: 'institution_admin' });
     expect(prompt).toMatch(/AUTRE institution/);

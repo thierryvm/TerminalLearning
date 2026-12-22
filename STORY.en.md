@@ -18,9 +18,10 @@ This journal reads in order, from the prologue to today. Each part gathers the c
 - [Part VI — May 2026: security, the AI tutor, schools](#part-vi--may-2026-security-the-ai-tutor-schools)
 - [Part VII — August 2026: the big check-up](#part-vii--august-2026-the-big-check-up)
 - [Part VIII — September-October 2026: the simulator versus reality](#part-viii--september-october-2026-the-simulator-versus-reality)
+- [Part IX — December 2026: from the terminal to the job](#part-ix--december-2026-from-the-terminal-to-the-job)
 - [Open epilogue](#open-epilogue)
 
-**[→ Pick up at the latest chapter in progress](#part-viii--september-october-2026-the-simulator-versus-reality)**
+**[→ Pick up at the latest chapter in progress](#part-ix--december-2026-from-the-terminal-to-the-job)**
 
 ---
 
@@ -733,6 +734,12 @@ The forty captures made on the real bash pinned down the rest: the order of the 
 
 The fidelity auditor then replayed 573 commands against the real bash. The core of the wildcards held firm, but the star revealed a whole family of hidden defects: `chmod`, `rm`, `mkdir`, `head` and `tail` only processed their first file. Nobody had seen it, because before wildcards, almost nobody gave them several. A single new feature was enough to make old discrepancies visible: that is why every PR goes back in front of a real shell.
 
+---
+
+## Part IX — December 2026: from the terminal to the job
+
+*Career paths, a site in two languages, then richer modules, where you look for the command instead of copying it.*
+
 ### A path, not a copy (13 December 2026)
 
 Thierry wanted the site to serve several careers. The obvious temptation: a "cybersecurity" module with a fake `nmap`, a "DevOps" module with a fake Docker. The plan of 1 October had already refused it, for a good reason: an invented output teaches something false.
@@ -763,9 +770,31 @@ So the work was writing more than coding. Three lessons, each replayed in the te
 
 ### The mission with no manual (20 December 2026)
 
-Until now, every exercise gave its command. Handy for learning, misleading for progress: you copy, you do not search. The Files module now ends with a mission, a messy folder to tidy up, with a goal and a lead at each step, never the command.
+Until now, every exercise of the modules gave its command. Handy for learning, misleading for progress: you copy, you do not search. Only the test of the career paths asked you to search alone. The Files module now ends with a mission, a messy folder to tidy up, with a goal and a lead at each step, never the command.
 
 A test had to change its mind. It required every command of the solution to be written in the exercise. For a mission, it checks the opposite: the command is not there, and each program it uses was shown in an earlier lesson.
+
+The mission also made the Windows terminal talk. `Move-Item *.pdf factures` refused the wildcard, and `mkdir a, b` created a folder called "a,". A real PowerShell 7 settled it: both now do what it does.
+
+### Attack, then repair (21 December 2026)
+
+Thierry asked for an honest audit: does the Ethical hacking path really prepare for the job? The answer was no. The lessons taught commands, not how to run a penetration test. The legal frame, the reconnaissance of a machine and the hunt for secrets were missing.
+
+The Offensive security module starts there, in three lessons, with one rule: every flaw found is fixed too. The audits did their job. The simulator let `mv` take a file out of a protected folder without `sudo`, and a failed command could pass a step. Both are fixed: a simulator that teaches security cannot be a sieve.
+
+### "I copy, I paste, well done" (22 December 2026)
+
+Thierry replayed the lesson on scripts and made fun of his own platform: the instructions gave the command, he copied it, and the site congratulated him. Yet the mission of the Files module had already shown another way. It had stayed the exception.
+
+We counted before fixing: 80 exercises out of 82 gave their answer. The new rule fits in one sentence: the theory teaches the move, the instructions ask for a result, and the student makes the link. Anyone stuck gets a lead, then the answer after three tries.
+
+Asking for a result has a price. You must accept every honest way, and not only the one you had in mind. So the exercise looks at what the command produced, and no longer only at what was typed.
+
+### The noise and the proof (22 December 2026)
+
+After eight lessons spent looking for flaws, it was time to change chairs. A defender does not see the attacker, they see lines: times, addresses, failures. The module on logs teaches how to make them talk.
+
+The last lesson sets a deliberate trap. One address fails eighteen times and draws all the attention. Another fails six times, then gets in. Many failed investigations come down to this gap: people looked at the noise instead of searching for the proof.
 
 ---
 
@@ -782,4 +811,4 @@ This journal will keep being written as long as the project keeps being built. T
 ---
 
 *Terminal Learning is an open source project, built by volunteers in Belgium.*
-*Last updated: 14 December 2026.*
+*Last updated: 22 December 2026.*

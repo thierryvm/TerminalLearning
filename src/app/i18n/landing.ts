@@ -353,8 +353,9 @@ export const LANDING_CONTENT_EN = {
     {
       group: 'Learn',
       items: [
-        '11 progressive modules, from navigation to AI for developers',
+        '13 progressive modules, from navigation to cybersecurity',
         'A terminal to practise in: pipes, redirections, scripts, Git',
+        'Sort, count, cut and compare text, with real questions',
         (commands: number) => `A reference of ${commands}+ commands, every example ready to try`,
         'Linux, macOS and Windows: every lesson adapts to your system',
       ],
@@ -374,11 +375,20 @@ export const LANDING_CONTENT_EN = {
         'Free, ad-free, no account required',
         'An optional AI tutor with your own key',
         'Keyboard and mobile accessible, data protected (GDPR)',
-        'Every change checked by more than 3,000 tests',
+        'Every change checked by more than 4,000 tests',
       ],
     },
   ],
   roadmapInProgress: [
+    {
+      group: 'Ethical hacking: attack to defend better',
+      items: [
+        'Offensive security module complete: 8 lessons, from mandate to report',
+        'Logs and detection module: 5 lessons, including a complete investigation',
+        'Next: understanding the network, in attack and in defence',
+        'Hint-free tests, then a certificate',
+      ],
+    },
     {
       group: 'Career paths that certify',
       items: [
@@ -396,10 +406,9 @@ export const LANDING_CONTENT_EN = {
     {
       group: 'From the basics to intermediate',
       items: [
-        'Find, sort, cut and compare text (find, sort, cut and diff are already here)',
-        'Archives, disk, sed, awk, and the nano and vim editors',
-        'Investigate logs, write your first scripts',
-        'A final mission with no hints, then ideas for what comes next',
+        'sed, awk, and the nano and vim editors',
+        'Write your first scripts',
+        'A mission with no hints at the end of each module (Files and Reading are live)',
       ],
     },
     {
@@ -422,11 +431,11 @@ export const LANDING_CONTENT_EN = {
     },
   ],
   forTeachers: [
-    { title: 'Today, with nothing to ask for', description: 'Your students open the site and practise right away: no account, no install, every lesson open.' },
+    { title: 'Today, with nothing to ask for', description: 'Your students open the site and practise right away: no account, no install. Free access opens every lesson in one click.' },
     { title: 'A teacher space, on request', description: "Ask for it from your profile. Once approved, you create a class, share an invitation code, set a career path as an assignment and follow each student's progress." },
     { title: 'A school space', description: 'A school, university or training centre approves its own teachers and only sees its own classes. It opens on request.' },
   ],
-  trustBadges: ['A+ Security Rating', '100% Open Source', 'Free Forever', 'GDPR Compliant', '3,000+ tests · CI green'],
+  trustBadges: ['A+ Security Rating', '100% Open Source', 'Free Forever', 'GDPR Compliant', '4,000+ tests · CI green'],
   stats: ['Modules', 'Lessons', 'Commands', 'Environments'],
   modules: {
     navigation: { title: 'Navigation', description: 'Find your way around the file system' },
@@ -439,6 +448,8 @@ export const LANDING_CONTENT_EN = {
     reseau: { title: 'Network & SSH', description: 'Test connectivity, make HTTP requests and connect to remote servers' },
     git: { title: 'Git Fundamentals', description: "Master version control with Git — every professional developer's essential tool" },
     'github-collaboration': { title: 'GitHub & Collaboration', description: 'Sync with remote repositories, open pull requests and collaborate like a team at work' },
+    'securite-offensive': { title: 'Offensive security', description: 'Attack to defend better: search, prove, fix, harden, write the report, on made-up machines' },
+    journaux: { title: 'Logs and detection', description: 'The defender\'s side: read a log, spot an intrusion, follow the attacker and lead the investigation, on made-up machines' },
     'ia-dev': { title: 'AI as a dev tool', description: 'Use AI to amplify your skills — from prompt to deployment' },
   } as Record<string, Text>,
   envLevels: {
@@ -467,11 +478,15 @@ export const LANDING_CONTENT_EN = {
       audience: 'You want to protect systems and understand what happens on them.',
       why: [
         'Move fast around an unfamiliar system.',
-        'Read and search log files.',
-        'Spot a file that is too open, the first classic flaw.',
+        'Find a forgotten backup or an unusually large file.',
+        'Search logs and count what comes up the most.',
+        'Spot a file that is too open and know who can become administrator.',
         "Identify a process that shouldn't be there.",
         'Isolate the suspicious lines of a long log.',
+        'Read back what commands left behind, passwords included.',
         'Understand connections and SSH keys.',
+        'See a machine through the eyes of an attacker, then close what they would have found.',
+        'The heart of the job: read the logs, spot the intrusion, piece the facts together and seal the evidence.',
       ],
       mission: 'Who logged in last night?',
     },

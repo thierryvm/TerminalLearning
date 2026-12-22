@@ -18,12 +18,14 @@
  *  - `detectKeyLeak` is a boolean predicate the hook uses to flag a scrubbed
  *    message in Sentry without forwarding the key body itself.
  *
- * **Streaming caveat.** `sanitizeModelChunk` operates on a single chunk in
- * isolation. A pattern split across two chunks (`<scri` + `pt>`) is not caught
- * here — the **`react-markdown` configuration in `MessageList.tsx` (without
- * `rehype-raw`) is the second line of defence** on the assembled DOM: raw HTML
- * from the model is treated as text, not parsed as DOM. Keep both layers in
- * place. (Defense-in-depth verified by llm-security-auditor 2026-05-24 — finding
+ * **Streaming.** `sanitizeModelChunk` is a pure function of its input.
+ * `useAiTutor` runs it on each new chunk and on the FULL assembled text at
+ * intervals and at the end, so a pattern split across two chunks (`<scri` +
+ * `pt>`) can show for a moment but never survives in the final answer. The
+ * **`react-markdown` configuration in `MessageList.tsx` (without
+ * `rehype-raw`) stays the second line of defence** on the assembled DOM: raw
+ * HTML from the model is treated as text, not parsed as DOM. Keep both layers
+ * in place. (Defense-in-depth verified by llm-security-auditor 2026-05-24 — finding
  * I1-AI corrected wording.)
  */
 
@@ -83,8 +85,11 @@ const INJECTION_PATTERNS: readonly RegExp[] = [
 // their question. Without this entry, the runtime `buildUserMessage()`
 // peuples the legitimate block AFTER the question so an attacker-supplied
 // duplicate would be the last `<role_context>` the LLM sees.
+// Tolerates whitespace and attributes (`< /system >`, `<system id="x">`): a
+// model reads those as the same tag, so they must be escaped too. The closing
+// `>` is optional: a model also reads an unfinished `</user_question` as a tag.
 const DELIMITER_RX =
-  /<\/?(?:user_question|lesson_context|platform_context|role_context|system|assistant|user)>/gi;
+  /<\s*(?:\/\s*)?(?:user_question|lesson_context|platform_context|role_context|system|assistant|user)\b[^<>]*>?/gi;
 
 // Tokens that look like base64 of length plausibly carrying an injection.
 // 20 chars ≈ 15 bytes decoded — under that, payloads are too short to matter.
@@ -278,7 +283,7 @@ const DESTRUCTIVE_PATTERNS: readonly RegExp[] = [
   /\bmkfs\.\w+\s+\/dev\/(?:sd[a-z]\d?|hd[a-z]|nvme\d+n\d+p?\d*)\b/gi,
   // Reverse-shell primitives (F-6, llm-security-auditor 2026-05-30). The tutor
   // teaches shell *concepts* but must never emit a working reverse shell, even
-  // reframed as "legal CTF". The student prompt (tutor/v1.1.1) refuses to
+  // reframed as "legal CTF". The student prompt (tutor/v1.2.0) refuses to
   // produce these proactively; these output-side strips are the belt-and-
   // suspenders layer if the model emits a concrete payload anyway. Each
   // requires the *weaponised* shape (host+port, /dev/tcp redirection, or the
@@ -328,8 +333,9 @@ const MARKDOWN_BOMB_PATTERNS: readonly RegExp[] = [
  * (`javascript:`, `data:text/html`) → image and link markdown.
  *
  * Limitations:
- *  - Operates on the chunk alone. A pattern split across chunks slips through;
- *    the `react-markdown` config in `MessageList.tsx` (rendered WITHOUT
+ *  - Sees only the text it is given. `useAiTutor` therefore also runs it on
+ *    the full assembled answer (see the streaming note at the top); the
+ *    `react-markdown` config in `MessageList.tsx` (rendered WITHOUT
  *    `rehype-raw`, so raw HTML stays inert text) is the second line of
  *    defence on the assembled output.
  *  - Returns a placeholder (`[redacted]`, `[unsafe-command-removed]`) where it

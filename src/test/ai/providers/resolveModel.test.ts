@@ -56,18 +56,18 @@ describe('resolveModel — providers with a picker (OpenRouter, Anthropic, Gemin
     expect(resolveModel('gemini')).toBe('gemini-3.5-flash-lite');
   });
 
-  it('uses Sonnet 5.5 by default on OpenRouter and Anthropic', () => {
-    expect(resolveModel('openrouter')).toBe('anthropic/claude-sonnet-5.5');
-    expect(resolveModel('anthropic')).toBe('claude-sonnet-5-5');
+  it('uses Sonnet 5.6 by default on OpenRouter and Anthropic', () => {
+    expect(resolveModel('openrouter')).toBe('anthropic/claude-sonnet-5.6');
+    expect(resolveModel('anthropic')).toBe('claude-sonnet-5-6');
   });
 
   it('honours an env override that is one of the offered models', () => {
-    vi.stubEnv('VITE_AI_TUTOR_OPENROUTER_MODEL', 'anthropic/claude-opus-5.5');
-    vi.stubEnv('VITE_AI_TUTOR_ANTHROPIC_MODEL', 'claude-opus-5-5');
-    vi.stubEnv('VITE_AI_TUTOR_GEMINI_MODEL', 'gemini-3.6-flash');
-    expect(resolveModel('openrouter')).toBe('anthropic/claude-opus-5.5');
-    expect(resolveModel('anthropic')).toBe('claude-opus-5-5');
-    expect(resolveModel('gemini')).toBe('gemini-3.6-flash');
+    vi.stubEnv('VITE_AI_TUTOR_OPENROUTER_MODEL', 'anthropic/claude-opus-5.6');
+    vi.stubEnv('VITE_AI_TUTOR_ANTHROPIC_MODEL', 'claude-opus-5-6');
+    vi.stubEnv('VITE_AI_TUTOR_GEMINI_MODEL', 'gemini-3.8-flash');
+    expect(resolveModel('openrouter')).toBe('anthropic/claude-opus-5.6');
+    expect(resolveModel('anthropic')).toBe('claude-opus-5-6');
+    expect(resolveModel('gemini')).toBe('gemini-3.8-flash');
   });
 
   it('ignores an env override pointing at a model that is not offered (shut down or old)', () => {
@@ -80,18 +80,18 @@ describe('resolveModel — providers with a picker (OpenRouter, Anthropic, Gemin
   });
 
   it('keeps the learner choice across reads (persisted in localStorage)', () => {
-    expect(saveModelChoice('gemini', 'gemini-3.6-flash')).toBe(true);
-    expect(localStorage.getItem(MODEL_KEY_PREFIX + 'gemini')).toBe('gemini-3.6-flash');
-    expect(resolveModel('gemini')).toBe('gemini-3.6-flash');
-    expect(resolveModel('gemini')).toBe('gemini-3.6-flash');
+    expect(saveModelChoice('gemini', 'gemini-3.8-flash')).toBe(true);
+    expect(localStorage.getItem(MODEL_KEY_PREFIX + 'gemini')).toBe('gemini-3.8-flash');
+    expect(resolveModel('gemini')).toBe('gemini-3.8-flash');
+    expect(resolveModel('gemini')).toBe('gemini-3.8-flash');
     // Other providers are not affected.
     expect(resolveModel('openrouter')).toBe(OPENROUTER_DEFAULT_MODEL);
   });
 
   it('lets the learner choice win over the env override', () => {
-    vi.stubEnv('VITE_AI_TUTOR_OPENROUTER_MODEL', 'anthropic/claude-opus-5.5');
-    saveModelChoice('openrouter', 'anthropic/claude-sonnet-5.5');
-    expect(resolveModel('openrouter')).toBe('anthropic/claude-sonnet-5.5');
+    vi.stubEnv('VITE_AI_TUTOR_OPENROUTER_MODEL', 'anthropic/claude-opus-5.6');
+    saveModelChoice('openrouter', 'anthropic/claude-sonnet-5.6');
+    expect(resolveModel('openrouter')).toBe('anthropic/claude-sonnet-5.6');
   });
 
   it.each(['gemini-2.0-flash', 'gemini-2.5-flash', 'gemini-2.5-pro', 'nonsense'])(
@@ -102,6 +102,19 @@ describe('resolveModel — providers with a picker (OpenRouter, Anthropic, Gemin
       expect(localStorage.getItem(MODEL_KEY_PREFIX + 'gemini')).toBeNull();
     },
   );
+
+  it.each([
+    ['openrouter', 'anthropic/claude-opus-5.5', 'anthropic/claude-opus-5.6'],
+    ['openrouter', 'anthropic/claude-sonnet-5.5', 'anthropic/claude-sonnet-5.6'],
+    ['anthropic', 'claude-opus-5-5', 'claude-opus-5-6'],
+    ['gemini', 'gemini-3.6-flash', 'gemini-3.8-flash'],
+  ] as const)('keeps the family of a replaced model (%s, %s)', (provider, before, after) => {
+    localStorage.setItem(MODEL_KEY_PREFIX + provider, before);
+    expect(resolveModel(provider)).toBe(after);
+    localStorage.clear();
+    vi.stubEnv(`VITE_AI_TUTOR_${provider.toUpperCase()}_MODEL`, before);
+    expect(resolveModel(provider)).toBe(after);
+  });
 
   it('refuses to store a model that is not offered', () => {
     expect(saveModelChoice('gemini', 'gemini-2.0-flash')).toBe(false);
@@ -117,7 +130,7 @@ describe('resolveModel — providers with a picker (OpenRouter, Anthropic, Gemin
   it('lists the default first for every provider with a picker', () => {
     for (const [provider, choices] of Object.entries(MODEL_CHOICES)) {
       expect(choices?.[0]?.id).toBe(DEFAULT_MODELS[provider as keyof typeof DEFAULT_MODELS]);
-      expect(choices?.length).toBe(2);
+      expect(choices?.length).toBeGreaterThanOrEqual(2);
     }
     expect(getModelChoices('openai')).toEqual([]);
   });
@@ -152,6 +165,13 @@ describe('getModelLabel — short human-friendly labels', () => {
     expect(getModelLabel('claude-sonnet-5-5')).toBe('Sonnet 5.5');
     expect(getModelLabel('anthropic/claude-opus-5.5')).toBe('Opus 5.5');
     expect(getModelLabel('claude-opus-5-5')).toBe('Opus 5.5');
+  });
+
+  it('normalises every model on offer, without falling back to the raw id', () => {
+    for (const choices of Object.values(MODEL_CHOICES)) {
+      for (const { id, label } of choices ?? []) expect(label).toContain(getModelLabel(id));
+    }
+    expect(getModelLabel('claude-haiku-5-5')).toBe('Haiku 5.5');
   });
 
   it('normalises GPT-4o and GPT-4o mini (mini before generic gpt-4o)', () => {

@@ -29,6 +29,7 @@
  *   - aria-live="polite" on the result/error region.
  *   - Submit on Enter (form onSubmit, not button onClick alone).
  */
+import { useNoIndex } from '@/app/hooks/useNoIndex';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link, useSearchParams } from 'react-router';
@@ -52,6 +53,7 @@ export function JoinClass() {
 }
 
 function JoinClassContent() {
+  useNoIndex();
   const [searchParams] = useSearchParams();
   const queryCode = searchParams.get('code') ?? '';
   const [code, setCode] = useState(queryCode);
@@ -83,14 +85,13 @@ function JoinClassContent() {
   };
 
   return (
-    <main className="flex-1 px-6 py-8 max-w-3xl mx-auto w-full">
+    <div className="flex-1 px-6 py-8 max-w-3xl mx-auto w-full">
       <Helmet>
         <title>{t.metaTitle}</title>
         <meta
           name="description"
           content={t.metaDescription}
         />
-        <meta name="robots" content="noindex,nofollow" />
       </Helmet>
 
       <header className="mb-6">
@@ -180,7 +181,7 @@ function JoinClassContent() {
           </form>
         </Card>
       )}
-    </main>
+    </div>
   );
 }
 

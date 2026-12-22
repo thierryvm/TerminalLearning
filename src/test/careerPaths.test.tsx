@@ -102,8 +102,9 @@ describe('career path pages', () => {
     open('/parcours/admin-systeme-devops');
     const path = findCareerPath('admin-systeme-devops')!;
     expect(screen.getByRole('heading', { level: 1, name: path.title })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /SSH — Connexion distante sécurisée/ }).getAttribute('href')).toBe('/app/learn/reseau/ssh');
     const steps = screen.getAllByRole('list')[0];
+    // The competency framework below links to the same lessons: look in the steps only.
+    expect(within(steps).getByRole('link', { name: /SSH — Connexion distante sécurisée/ }).getAttribute('href')).toBe('/app/learn/reseau/ssh');
     expect(within(steps).getAllByRole('listitem').filter((li) => li.parentElement === steps)).toHaveLength(path.steps.length);
     for (const res of path.next) {
       const link = screen.getByRole('link', { name: escape(res.label) });

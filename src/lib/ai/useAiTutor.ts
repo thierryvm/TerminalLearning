@@ -64,8 +64,11 @@ export { CONSENT_KEY };
  * expiry, no version. A consent given on day 0 was binding forever. The
  * record below carries the three missing fields so re-consent on disclosure
  * change becomes possible by bumping `CONSENT_VERSION`.
+ *
+ * Version 2 (December 2026): the text of the open lesson travels with each
+ * question, which the first disclosure did not say.
  */
-export const CONSENT_VERSION = 1;
+export const CONSENT_VERSION = 2;
 
 /**
  * GDPR-aligned re-consent window. One year is consistent with common
@@ -93,6 +96,13 @@ export interface ConsentRecord {
 export const HISTORY_WINDOW_MESSAGES = 12;
 
 /**
+ * During streaming, the whole answer is filtered again each time it has grown
+ * by this many characters (and once at the end). Bounds the number of full
+ * passes to length / 400 instead of one per chunk.
+ */
+const FULL_RESCAN_EVERY = 400;
+
+/**
  * Keeps the newest messages, at most `max` of them, and makes sure the window
  * opens on a learner message (the Anthropic and Gemini APIs reject a
  * conversation that starts with an assistant turn).
@@ -115,6 +125,8 @@ export interface LessonContext {
   lessonSlug: string;
   env: 'linux' | 'macos' | 'windows';
   goal: string;
+  /** Theory and exercise statement of the open lesson (`buildLessonContent`). Public text only. */
+  content?: string;
 }
 
 export interface UseAiTutorOpts {
@@ -147,6 +159,7 @@ export interface UseAiTutorOpts {
 export type UseAiTutorErrorCode =
   | 'no_consent'
   | 'no_key'
+  | 'wrong_passphrase'
   | 'rate_limited_local'
   | 'invalid_input'
   | 'invalid_key'
@@ -155,6 +168,7 @@ export type UseAiTutorErrorCode =
   | 'model_unavailable'
   | 'network'
   | 'server_error'
+  | 'no_answer'
   | 'unknown';
 
 export interface UseAiTutorState {
@@ -168,8 +182,10 @@ export interface UseAiTutorState {
   /** True after two consecutive socratic answers — UI offers a direct-mode toast. */
   shouldOfferDirectMode: boolean;
   mode: TutorMode;
-  send: (text: string) => Promise<void>;
+  /** Resolves to `false` when the question was not answered: the UI gives its text back. */
+  send: (text: string) => Promise<boolean>;
   abort: () => void;
+  clearError: () => void;
   forgetKey: () => Promise<void>;
   giveConsent: () => void;
   revokeConsent: () => void;
@@ -212,30 +228,15 @@ function writeRate(state: RateState): void {
 }
 
 /**
- * Reads the persisted consent record, transparently migrating any legacy
- * `'true'` literal to the new JSON shape on first read. Returns `null` if
- * no record is stored, the JSON is malformed, the version does not match,
- * or the record has expired. Never throws — storage access is best-effort.
+ * Reads the persisted consent record. Returns `null` if no record is stored,
+ * the JSON is malformed (including the bare `'true'` of the first version), the
+ * version does not match, or the record has expired: the panel then asks again.
+ * Never throws — storage access is best-effort.
  */
 export function readConsentRecord(): ConsentRecord | null {
   try {
     const raw = localStorage.getItem(CONSENT_KEY);
     if (!raw) return null;
-
-    // Legacy migration: pre-THI-112 records were the literal string `'true'`.
-    // Treat them as accepted now with a fresh expiry — the user gave consent
-    // at some point, we just no longer know exactly when, and asking again on
-    // every load would be hostile UX.
-    if (raw === 'true') {
-      const now = Date.now();
-      const migrated: ConsentRecord = {
-        version: CONSENT_VERSION,
-        acceptedAt: now,
-        expiresAt: now + CONSENT_TTL_MS,
-      };
-      writeConsentRecord(migrated);
-      return migrated;
-    }
 
     const parsed = JSON.parse(raw) as Partial<ConsentRecord>;
     if (
@@ -308,7 +309,8 @@ function roleForPrompt(
 // `buildPlatformContext`).
 function formatLessonContext(ctx: LessonContext): string {
   const safeGoal = escapeDelimiters(ctx.goal);
-  return `<lesson_context>\nModule: ${ctx.moduleSlug} / Lesson: ${ctx.lessonSlug} / Env: ${ctx.env}\nGoal: ${safeGoal}\n</lesson_context>\n\n`;
+  const content = ctx.content ? `${escapeDelimiters(ctx.content)}\n` : '';
+  return `<lesson_context>\nModule: ${ctx.moduleSlug} / Lesson: ${ctx.lessonSlug} / Env: ${ctx.env}\nGoal: ${safeGoal}\n${content}</lesson_context>\n\n`;
 }
 
 function formatPlatformContext(content: string): string {
@@ -361,6 +363,21 @@ function buildUserMessage(
   return `${platformPrefix}${rolePrefix}${lessonPrefix}<user_question>\n${sanitized}\n</user_question>`;
 }
 
+/**
+ * The platform and lesson blocks are the bulk of a question, and every request
+ * resends the history: they travel with the newest question only. Older ones
+ * keep just what the learner wrote. `<user_question>` cannot appear earlier in
+ * the message: every value injected before it has its delimiters escaped.
+ */
+function withoutOldContext(history: readonly ChatMessage[]): ChatMessage[] {
+  const last = history.length - 1;
+  return history.map((m, i) => {
+    if (m.role !== 'user' || i === last) return m;
+    const at = m.content.indexOf('<user_question>');
+    return at > 0 ? { ...m, content: m.content.slice(at) } : m;
+  });
+}
+
 function isFrustratingAnswer(text: string): boolean {
   const head = text.trimStart().slice(0, FRUSTRATION_PEEK_CHARS);
   if (head.startsWith('?')) return true;
@@ -380,17 +397,19 @@ function chatErrorToCode(err: unknown): UseAiTutorErrorCode {
 function safeMessageFor(code: UseAiTutorErrorCode): string {
   switch (code) {
     case 'no_consent':
-      return 'Consent required before using the tutor.';
+      return 'Accepte d’abord les conditions du tuteur.';
     case 'no_key':
-      return 'No API key configured for the selected provider.';
+      return 'Aucune clé enregistrée pour ce fournisseur.';
+    case 'wrong_passphrase':
+      return 'Cette passphrase n’ouvre pas ta clé. Réessaie.';
     case 'rate_limited_local':
-      return 'Too many requests in this session. Please wait a moment.';
+      return 'Trop de questions en peu de temps. Attends quelques minutes.';
     case 'invalid_input':
-      return 'Question rejected by the input filter.';
+      return 'Ta question a été bloquée par le filtre de sécurité. Reformule-la autrement.';
     case 'invalid_key':
-      return 'The provider rejected the API key.';
+      return 'Le fournisseur a refusé ta clé. Vérifie-la, ou enregistre-en une nouvelle.';
     case 'rate_limited':
-      return 'The provider is rate-limiting requests. Try again shortly.';
+      return 'Le fournisseur reçoit trop de demandes. Réessaie dans un instant.';
     case 'quota_exceeded':
       // Actionable hint: since Feb 2025 OpenRouter requires a $10 credit
       // top-up to unlock the `:free` model tiers (anti-abuse). Surface that
@@ -398,13 +417,15 @@ function safeMessageFor(code: UseAiTutorErrorCode): string {
       // on a generic "quota exhausted".
       return 'Crédit ou quota épuisé sur cette clé. Recharge ton compte chez le fournisseur (pour OpenRouter : openrouter.ai/credits), ou essaie un autre fournisseur.';
     case 'model_unavailable':
-      return 'The selected model is unavailable.';
+      return 'Ce modèle n’est pas disponible. Choisis-en un autre dans les réglages du tuteur.';
     case 'network':
-      return 'Network error reaching the provider.';
+      return 'Impossible de joindre le fournisseur. Vérifie ta connexion.';
     case 'server_error':
-      return 'The provider returned a server error.';
+      return 'Le fournisseur a un problème de son côté. Réessaie plus tard.';
+    case 'no_answer':
+      return 'Le tuteur n’a rien répondu. Reformule ta question ou essaie un autre modèle.';
     default:
-      return 'Something went wrong. Please try again.';
+      return 'Quelque chose s’est mal passé. Réessaie.';
   }
 }
 
@@ -419,13 +440,31 @@ export function useAiTutor(opts: UseAiTutorOpts): UseAiTutorState {
   const [shouldOfferDirectMode, setShouldOfferDirectMode] = useState(false);
 
   const abortRef = useRef<AbortController | null>(null);
+  // Bumped on sign-out. A request started before it must not write anything
+  // back (conversation, rate slot) once the stored AI data has been wiped.
+  const sessionGenRef = useRef(0);
+  // The request being prepared or answered. Set synchronously, before the key
+  // is decrypted: a double tap would otherwise send two paid requests, and the
+  // first could no longer be stopped.
+  const inFlightRef = useRef<symbol | null>(null);
+
+  // Leaving the page ends the request: nobody will read (but someone pays for) the rest.
+  useEffect(
+    () => () => {
+      sessionGenRef.current += 1;
+      abortRef.current?.abort();
+    },
+    [],
+  );
 
   // Sign-out (in this tab or another one) clears the stored AI data; drop the
   // in-memory copy too, so the next learner on a shared computer neither sees
   // the previous conversation nor skips the consent step.
   useEffect(() => {
     const onCleared = () => {
+      sessionGenRef.current += 1;
       abortRef.current?.abort();
+      inFlightRef.current = null;
       setMessages([]);
       setIsStreaming(false);
       setError(null);
@@ -515,15 +554,21 @@ export function useAiTutor(opts: UseAiTutorOpts): UseAiTutorState {
     setIsStreaming(false);
   }, []);
 
+  const clearError = useCallback(() => setError(null), []);
+
   const forgetKey = useCallback(async () => {
     await kmForgetKey(provider);
   }, [provider]);
 
   const send = useCallback(
-    async (text: string): Promise<void> => {
+    async (text: string): Promise<boolean> => {
+      // Captured before any await: a sign-out during the key decryption
+      // (PBKDF2, a few hundred ms) must also cancel this request.
+      const sessionGen = sessionGenRef.current;
+      const isStale = () => sessionGenRef.current !== sessionGen;
       if (!consentGiven) {
         setError({ code: 'no_consent', safeMessage: safeMessageFor('no_consent') });
-        return;
+        return false;
       }
 
       // Refresh rate window if expired.
@@ -535,14 +580,21 @@ export function useAiTutor(opts: UseAiTutorOpts): UseAiTutorState {
           code: 'rate_limited_local',
           safeMessage: safeMessageFor('rate_limited_local'),
         });
-        return;
+        return false;
       }
 
       const checked = sanitizeUserInput(text);
       if (!checked.ok) {
         setError({ code: 'invalid_input', safeMessage: safeMessageFor('invalid_input') });
-        return;
+        return false;
       }
+
+      if (inFlightRef.current) return false;
+      const ticket = Symbol('request');
+      inFlightRef.current = ticket;
+      const release = () => {
+        if (inFlightRef.current === ticket) inFlightRef.current = null;
+      };
 
       // Pre-fetch the key BEFORE committing messages so a missing key leaves
       // the conversation untouched (no orphan user bubble in the UI).
@@ -552,9 +604,16 @@ export function useAiTutor(opts: UseAiTutorOpts): UseAiTutorState {
       } catch {
         apiKey = null;
       }
+      if (isStale()) {
+        release();
+        return false;
+      }
       if (!apiKey) {
-        setError({ code: 'no_key', safeMessage: safeMessageFor('no_key') });
-        return;
+        release();
+        // A passphrase was given: the key exists, but it did not open.
+        const code = passphrase === undefined ? 'no_key' : 'wrong_passphrase';
+        setError({ code, safeMessage: safeMessageFor(code) });
+        return false;
       }
 
       setError(null);
@@ -585,36 +644,65 @@ export function useAiTutor(opts: UseAiTutorOpts): UseAiTutorState {
       abortRef.current = ac;
       setIsStreaming(true);
 
+      // Raw text as received. New chunks are filtered on their own (cheap),
+      // and the FULL text is filtered again every FULL_RESCAN_EVERY characters
+      // and once at the end, so a pattern split across two chunks
+      // (`rm -rf` + ` /`, `javascript` + `:`) never survives in the final
+      // answer. Re-scanning on every chunk would be quadratic: some output
+      // regexes backtrack on hostile text such as a long run of `[`.
+      let rawAssembled = '';
       let assembled = '';
+      let lastFullScan = 0;
       try {
         const stream = await providerChat(provider, {
           apiKey,
           model,
           systemPrompt: getSystemPrompt({ lang, mode, role: roleForPrompt(opts.role) }),
-          messages: windowMessages(conversationBeforeAssistant),
+          messages: withoutOldContext(windowMessages(conversationBeforeAssistant)),
           signal: ac.signal,
         });
 
         for await (const rawChunk of stream) {
-          if (ac.signal.aborted) break;
-          const safe = sanitizeModelChunk(rawChunk);
-          assembled += safe;
+          if (ac.signal.aborted || isStale()) break;
+          rawAssembled += rawChunk;
+          if (rawAssembled.length - lastFullScan >= FULL_RESCAN_EVERY) {
+            assembled = sanitizeModelChunk(rawAssembled);
+            lastFullScan = rawAssembled.length;
+          } else {
+            assembled += sanitizeModelChunk(rawChunk);
+          }
           setMessages([
             ...conversationBeforeAssistant,
             { role: 'assistant', content: assembled },
           ]);
         }
 
-        if (detectKeyLeak(assembled)) {
-          // Scrub once more on the full text — sanitizeModelChunk is best-effort
-          // per chunk, the assembled scrub catches keys split across chunks.
-          // (Refers to prompt-guardrail-auditor W3 contract pinned in
-          //  src/test/ai/sanitizer.test.ts.)
-          const scrubbed = sanitizeModelChunk(assembled);
-          setMessages([
-            ...conversationBeforeAssistant,
-            { role: 'assistant', content: scrubbed },
-          ]);
+        if (isStale()) return false;
+
+        // A provider that declines (or spends its whole budget thinking) ends
+        // the stream normally, with no text: say so instead of an empty bubble.
+        // The filtered text is what counts: an answer made only of a link shows nothing.
+        const answer = sanitizeModelChunk(rawAssembled);
+        if (!answer.trim()) {
+          setMessages(prevMessages);
+          setRate(currentRate);
+          writeRate(currentRate);
+          if (!ac.signal.aborted) {
+            setError({ code: 'no_answer', safeMessage: safeMessageFor('no_answer') });
+          }
+          return false;
+        }
+
+        assembled = answer;
+        setMessages([
+          ...conversationBeforeAssistant,
+          { role: 'assistant', content: assembled },
+        ]);
+
+        // `assembled` is now the full-text scrub; the raw text tells
+        // whether a key was there to scrub (prompt-guardrail-auditor W3
+        // contract pinned in src/test/ai/sanitizer.test.ts).
+        if (detectKeyLeak(rawAssembled)) {
           setLeakWarning(true);
         }
 
@@ -628,9 +716,7 @@ export function useAiTutor(opts: UseAiTutorOpts): UseAiTutorState {
 
         // Frustration heuristic: look at the last two assistant answers.
         if (mode === 'socratic') {
-          const finalAssembled = detectKeyLeak(assembled)
-            ? sanitizeModelChunk(assembled)
-            : assembled;
+          const finalAssembled = assembled;
           const priorAssistantTexts = prevMessages
             .filter((m) => m.role === 'assistant')
             .map((m) => m.content);
@@ -640,8 +726,22 @@ export function useAiTutor(opts: UseAiTutorOpts): UseAiTutorState {
             setShouldOfferDirectMode(true);
           }
         }
+        return true;
       } catch (err) {
-        // On any failure (including abort), roll back the conversation to its
+        // Signed out meanwhile: the wiped state must stay wiped.
+        if (isStale()) return false;
+        // Stopped by the learner after a first part arrived: that part stays,
+        // filtered in full. The signal is the proof, not the error: once the
+        // stream has started, the reader rejects with a bare DOMException.
+        if (ac.signal.aborted && rawAssembled.trim()) {
+          setMessages([
+            ...conversationBeforeAssistant,
+            { role: 'assistant', content: sanitizeModelChunk(rawAssembled) },
+          ]);
+          if (detectKeyLeak(rawAssembled)) setLeakWarning(true);
+          return true;
+        }
+        // On any other failure (including an abort before the first word), roll back the conversation to its
         // pre-send state so the user's input is not stranded next to an empty
         // assistant bubble.
         setMessages(prevMessages);
@@ -651,13 +751,16 @@ export function useAiTutor(opts: UseAiTutorOpts): UseAiTutorState {
         // errors that the user can fix and retry.
         setRate(currentRate);
         writeRate(currentRate);
-        if (!(err instanceof ChatError && err.code === 'aborted')) {
+        if (!ac.signal.aborted) {
           const code = chatErrorToCode(err);
           setError({ code, safeMessage: safeMessageFor(code) });
         }
+        return false;
       } finally {
-        setIsStreaming(false);
-        abortRef.current = null;
+        release();
+        // A sign-out may have let a newer request start: leave its state alone.
+        if (!isStale()) setIsStreaming(false);
+        if (abortRef.current === ac) abortRef.current = null;
       }
     },
     [
@@ -690,6 +793,7 @@ export function useAiTutor(opts: UseAiTutorOpts): UseAiTutorState {
     mode,
     send,
     abort,
+    clearError,
     forgetKey,
     giveConsent,
     revokeConsent,

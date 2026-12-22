@@ -17,11 +17,11 @@
  * `MODEL_KEY_PREFIX + provider`, and `clearAiSessionData()` removes it at
  * signout like the selected provider.
  *
- * Model ids and prices were checked on 9 November 2026:
+ * Model ids and prices were checked on 21 December 2026:
  *  - Gemini: https://ai.google.dev/gemini-api/docs/models and
  *    https://ai.google.dev/gemini-api/docs/pricing
  *  - Anthropic: https://platform.claude.com/docs/en/about-claude/models/overview
- *  - OpenRouter: GET https://openrouter.ai/api/v1/models
+ *  - OpenRouter: https://openrouter.ai/anthropic
  */
 import { MODEL_KEY_PREFIX, type Provider } from '../keyManager';
 import { ANTHROPIC_DEFAULT_MODEL } from './anthropic';
@@ -37,34 +37,25 @@ export interface ModelChoice {
   readonly hint: string;
 }
 
+const SONNET_HINT = 'Rapide et précis · choix par défaut';
+const HAIKU_HINT = 'Le plus économique · environ 20 fois moins cher, suffisant pour les questions simples';
+const OPUS_HINT = 'Réponses plus poussées · bien plus cher : tarif doublé, et il réfléchit davantage';
+
 export const MODEL_CHOICES: Readonly<Partial<Record<Provider, readonly ModelChoice[]>>> = {
-  // Sonnet 5.5: $2 / $10 per million tokens; Opus 5.5: $4 / $20.
+  // Per million tokens (input / output): Sonnet 5.6 $2 / $10, Haiku 5.5
+  // $0.10 / $0.50, Opus 5.6 $4 / $20.
   openrouter: [
-    {
-      id: OPENROUTER_DEFAULT_MODEL,
-      label: 'Claude Sonnet 5.5',
-      hint: 'Rapide et précis · choix par défaut',
-    },
-    {
-      id: 'anthropic/claude-opus-5.5',
-      label: 'Claude Opus 5.5',
-      hint: 'Réponses plus poussées · bien plus cher : tarif doublé, et sa réflexion avant chaque réponse est payante aussi',
-    },
+    { id: OPENROUTER_DEFAULT_MODEL, label: 'Claude Sonnet 5.6', hint: SONNET_HINT },
+    { id: 'anthropic/claude-haiku-5.5', label: 'Claude Haiku 5.5', hint: HAIKU_HINT },
+    { id: 'anthropic/claude-opus-5.6', label: 'Claude Opus 5.6', hint: OPUS_HINT },
   ],
   anthropic: [
-    {
-      id: ANTHROPIC_DEFAULT_MODEL,
-      label: 'Claude Sonnet 5.5',
-      hint: 'Rapide et précis · choix par défaut',
-    },
-    {
-      id: 'claude-opus-5-5',
-      label: 'Claude Opus 5.5',
-      hint: 'Réponses plus poussées · bien plus cher : tarif doublé, et sa réflexion avant chaque réponse est payante aussi',
-    },
+    { id: ANTHROPIC_DEFAULT_MODEL, label: 'Claude Sonnet 5.6', hint: SONNET_HINT },
+    { id: 'claude-haiku-5-5', label: 'Claude Haiku 5.5', hint: HAIKU_HINT },
+    { id: 'claude-opus-5-6', label: 'Claude Opus 5.6', hint: OPUS_HINT },
   ],
-  // Flash-Lite: $0.30 / $2.50 per million tokens. 3.6 Flash: $0.75 / $3.75
-  // until 31 December 2026, then $1.50 / $7.50 (Google pricing page).
+  // Flash-Lite: $0.30 / $2.50 per million tokens. 3.8 Flash: $0.75 / $3.75
+  // until 31 December 2026, then $1.50 / $7.50.
   gemini: [
     {
       id: GEMINI_DEFAULT_MODEL,
@@ -72,12 +63,30 @@ export const MODEL_CHOICES: Readonly<Partial<Record<Provider, readonly ModelChoi
       hint: 'Le moins cher · choix par défaut',
     },
     {
-      id: 'gemini-3.6-flash',
-      label: 'Gemini 3.6 Flash',
+      id: 'gemini-3.8-flash',
+      label: 'Gemini 3.8 Flash',
       hint: 'Meilleures réponses · plusieurs fois plus cher',
     },
   ],
 };
+
+/**
+ * Models offered earlier, and the one of the same family that replaced them.
+ * A learner who had picked one keeps their choice (Opus stays Opus) instead of
+ * falling back to the default; a deploy-time override is read the same way.
+ */
+const REPLACED_MODELS: Readonly<Record<string, string>> = {
+  'anthropic/claude-sonnet-5.5': 'anthropic/claude-sonnet-5.6',
+  'anthropic/claude-opus-5.5': 'anthropic/claude-opus-5.6',
+  'claude-sonnet-5-5': 'claude-sonnet-5-6',
+  'claude-opus-5-5': 'claude-opus-5-6',
+  'gemini-3.6-flash': 'gemini-3.8-flash',
+};
+
+/** The current id for `model`: its successor when it was replaced, itself otherwise. */
+export function currentModelId(model: string): string {
+  return Object.prototype.hasOwnProperty.call(REPLACED_MODELS, model) ? REPLACED_MODELS[model] : model;
+}
 
 /** Models offered for this provider; empty when the provider has no picker. */
 export function getModelChoices(provider: Provider): readonly ModelChoice[] {
@@ -99,7 +108,7 @@ function storage(): Storage | null {
 /**
  * The learner's stored model for this provider, or `null` when none is
  * stored. An invalid stored value (e.g. `gemini-2.0-flash`, shut down by
- * Google) is removed so the default applies.
+ * Google) is removed so the default applies; a replaced one gives its successor.
  */
 export function readStoredModel(provider: Provider): string | null {
   const ls = storage();
@@ -108,7 +117,8 @@ export function readStoredModel(provider: Provider): string | null {
   try {
     const value = ls.getItem(key);
     if (value === null) return null;
-    if (isOfferedModel(provider, value)) return value;
+    const current = currentModelId(value);
+    if (isOfferedModel(provider, current)) return current;
     ls.removeItem(key);
   } catch {
     /* storage disabled — fall back to the default */

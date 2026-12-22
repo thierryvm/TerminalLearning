@@ -1,0 +1,111 @@
+import type { TerminalState } from './types';
+
+/**
+ * What happens on the simulated machine: who logged in, which ports are open,
+ * what the logs kept. `who`, `last`, `ss`, `lsof`, `netstat`, `journalctl` and
+ * their PowerShell equivalents all read this one description, so they never
+ * contradict each other. A lesson sets its own in its `setup`; times are then
+ * built with `new Date(y, m, d, h, min)`, the same on every learner's clock.
+ */
+export interface LoginRecord {
+  user: string;
+  /** `tty2`, `pts/0`. */
+  line: string;
+  /** Where the person came from: an address, or the line itself for a local session. */
+  from: string;
+  start: number;
+  /** Absent: still logged in. */
+  end?: number;
+}
+
+export interface OpenSocket {
+  protocol: 'tcp' | 'udp';
+  localAddress: string;
+  localPort: number;
+  /** Set for a connection between two machines; absent for a port that waits. */
+  peer?: { address: string; port: number };
+  pid: number;
+  program: string;
+  /** Account of the program: without root, only one's own programs are named. */
+  owner: string;
+}
+
+export interface JournalEntry {
+  time: number;
+  /** `ssh.service`. */
+  unit: string;
+  /** `sshd`, the name written before the message. */
+  program: string;
+  pid: number;
+  /** 0 (emerg) to 7 (debug); 3 is an error, 6 an information. */
+  priority: number;
+  message: string;
+  /** Written by the learner's own programs: readable without root. */
+  own?: boolean;
+  /** The service a line of systemd (pid 1) speaks about: `-u cron` shows it too. */
+  about?: string;
+}
+
+export interface WindowsEvent {
+  time: number;
+  log: 'Security' | 'System' | 'Application';
+  provider: string;
+  id: number;
+  level: 'Information' | 'Warning' | 'Error' | 'Critical';
+  message: string;
+}
+
+export interface MachineActivity {
+  /** When the machine started. */
+  boot: number;
+  /** The moment the lesson takes place, for `--since "1 hour ago"`; the learner's own clock when absent. */
+  now?: number;
+  kernel: string;
+  logins: LoginRecord[];
+  sockets: OpenSocket[];
+  journal: JournalEntry[];
+  events: WindowsEvent[];
+}
+
+const MINUTE = 60_000;
+/** The default machine started two hours before the page was opened. */
+const OPENED = Math.floor(Date.now() / MINUTE) * MINUTE;
+const NODE_PID = 2048;
+
+function defaultActivity(user: string): MachineActivity {
+  const boot = OPENED - 120 * MINUTE;
+  const at = (minutes: number) => boot + minutes * MINUTE;
+  const service = (minutes: number, unit: string, program: string, pid: number, message: string, priority = 6): JournalEntry => ({ time: at(minutes), unit, program, pid, priority, message });
+  const event = (minutes: number, log: WindowsEvent['log'], provider: string, id: number, message: string, level: WindowsEvent['level'] = 'Information'): WindowsEvent => ({ time: at(minutes), log, provider, id, level, message });
+  return {
+    boot,
+    kernel: '6.8.0-49-generic',
+    logins: [
+      { user, line: 'tty2', from: 'tty2', start: at(1) - 24 * 60 * MINUTE, end: at(95) - 24 * 60 * MINUTE },
+      { user, line: 'tty2', from: 'tty2', start: at(1) },
+    ],
+    sockets: [{ protocol: 'tcp', localAddress: '127.0.0.1', localPort: 3000, pid: NODE_PID, program: 'node', owner: user }],
+    journal: [
+      { ...service(0, 'init.scope', 'systemd', 1, 'Started cron.service - Regular background program processing daemon.'), about: 'cron.service' },
+      service(0, 'cron.service', 'cron', 702, '(CRON) INFO (Running @reboot jobs)'),
+      service(1, 'systemd-logind.service', 'systemd-logind', 688, `New session 2 of user ${user}.`),
+      service(17, 'cron.service', 'CRON', 1511, '(root) CMD (cd / && run-parts --report /etc/cron.hourly)'),
+      { ...service(30, 'node.service', 'node', NODE_PID, 'Server listening on http://127.0.0.1:3000'), own: true },
+    ],
+    events: [
+      event(0, 'System', 'EventLog', 6005, 'The Event log service was started.'),
+      event(1, 'Security', 'Microsoft-Windows-Security-Auditing', 4624, 'An account was successfully logged on.'),
+      event(2, 'System', 'Service Control Manager', 7036, 'The Windows Update service entered the running state.'),
+      event(3, 'Application', 'SecurityCenter', 1, 'The Windows Security Center Service has started.'),
+    ],
+  };
+}
+
+export const activityOf = (state: TerminalState): MachineActivity => state.activity ?? defaultActivity(state.user);
+
+/** A stopped program closes its ports: only those of programs `kill` did not stop remain. */
+export function openSockets(state: TerminalState): OpenSocket[] {
+  const alive = state.processes && new Set(state.processes.map((p) => p.pid));
+  // Programs the process table never listed (a lesson's own server) stay open.
+  return activityOf(state).sockets.filter((s) => !alive || alive.has(s.pid) || s.pid !== NODE_PID);
+}

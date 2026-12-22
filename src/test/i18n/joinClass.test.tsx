@@ -76,8 +76,8 @@ function join(locale: Locale, query = '') {
 function sameInBoth(query = '') {
   const fr = join('fr', query);
   // The address differs by design (`/en` prefix): compare the page, not the probe.
-  // The signed-out state is a <section> (Layout already holds the page's <main>).
-  const page = (c: HTMLElement) => (c.querySelector('main') ?? c.querySelector('section')) as HTMLElement;
+  // The page's root element (Layout already holds the page's <main>).
+  const page = (c: HTMLElement) => c.firstElementChild as HTMLElement;
   const frSkeleton = skeleton(page(fr.container));
   const frWords = wordsOf(page(fr.container));
   cleanup();
@@ -164,7 +164,7 @@ describe('join a class: the same page in both languages', () => {
     expect(document.querySelector('meta[name="description"]')?.getAttribute('content')).toBe(
       'Join your teacher’s class by entering the invitation code they shared with you.',
     );
-    expect(document.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('noindex,nofollow');
+    expect(document.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('noindex, nofollow');
   });
 
   it('with the code of the link already filled in', () => {

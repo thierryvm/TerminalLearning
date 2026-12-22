@@ -11,12 +11,14 @@ import { FICHIERS_EN } from './fichiers';
 import { GIT_EN } from './git';
 import { GITHUB_COLLABORATION_EN } from './github-collaboration';
 import { IA_DEV_EN } from './ia-dev';
+import { JOURNAUX_EN } from './journaux';
 import { LECTURE_EN } from './lecture';
 import { NAVIGATION_EN } from './navigation';
 import { PERMISSIONS_EN } from './permissions';
 import { PROCESSUS_EN } from './processus';
 import { REDIRECTION_EN } from './redirection';
 import { RESEAU_EN } from './reseau';
+import { SECURITE_OFFENSIVE_EN } from './securite-offensive';
 import { VARIABLES_EN } from './variables';
 
 /** The modules whose lessons are translated in full, by module id. */
@@ -31,6 +33,8 @@ export const LESSONS_EN: Record<string, ModuleBody> = {
   reseau: RESEAU_EN,
   git: GIT_EN,
   'github-collaboration': GITHUB_COLLABORATION_EN,
+  'securite-offensive': SECURITE_OFFENSIVE_EN,
+  journaux: JOURNAUX_EN,
   'ia-dev': IA_DEV_EN,
 };
 

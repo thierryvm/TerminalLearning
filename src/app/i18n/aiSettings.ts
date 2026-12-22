@@ -114,8 +114,10 @@ export const AI_SETTINGS_COPY: Record<Locale, AiSettingsCopy> = {
 /** English of each French model hint of lib/ai/providers/modelChoices.ts. */
 export const MODEL_HINTS_EN: Readonly<Record<string, string>> = {
   'Rapide et précis · choix par défaut': 'Fast and accurate · default choice',
-  'Réponses plus poussées · bien plus cher : tarif doublé, et sa réflexion avant chaque réponse est payante aussi':
-    'More thorough answers · far more expensive: double the rate, and its thinking before each answer is charged too',
+  'Le plus économique · environ 20 fois moins cher, suffisant pour les questions simples':
+    'Most economical · about 20 times cheaper, enough for simple questions',
+  'Réponses plus poussées · bien plus cher : tarif doublé, et il réfléchit davantage':
+    'More thorough answers · far more expensive: double the rate, and it thinks longer',
   'Le moins cher · choix par défaut': 'Cheapest · default choice',
   'Meilleures réponses · plusieurs fois plus cher': 'Better answers · several times more expensive',
 };

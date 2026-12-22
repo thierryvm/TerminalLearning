@@ -1,0 +1,82 @@
+import type { CareerReferential } from '../competencies';
+
+/** Créatifs et bureautique. Texte anglais : src/app/i18n/referentials.ts. */
+export const CREATIFS_BUREAUTIQUE: CareerReferential = {
+  pathSlug: 'creatifs-bureautique',
+  competencies: [
+    {
+      id: 'ranger-par-type',
+      level: 'operationnel',
+      statement: 'Ranger un dossier en vrac : créer les sous-dossiers, puis y déplacer d’un coup tous les fichiers du même type.',
+      lessons: ['fichiers/mkdir', 'fichiers/mv', 'fichiers/arborescence', 'fichiers/mission-fichiers'],
+      commands: ['mkdir', 'mv'],
+      objectives: [{ framework: 'lpi-010', id: '012.4' }],
+    },
+    {
+      id: 'retrouver-une-version',
+      level: 'operationnel',
+      statement: 'Retrouver une photo ou un document dans des dizaines de dossiers, par son nom ou son type.',
+      lessons: ['navigation/ls', 'navigation/cd', 'fichiers/find'],
+      commands: ['ls', 'find'],
+      objectives: [{ framework: 'lpi-010', id: '012.3' }],
+    },
+    {
+      id: 'dupliquer-un-projet',
+      level: 'operationnel',
+      statement: 'Copier un projet entier avant une retouche et vérifier que rien ne manque.',
+      lessons: ['fichiers/cp', 'fichiers/arborescence'],
+      commands: ['cp', 'ls'],
+      objectives: [{ framework: 'lpi-010', id: '012.4' }],
+    },
+    {
+      id: 'supprimer-sans-regret',
+      level: 'operationnel',
+      statement: 'Regarder ce qui va partir, puis supprimer seulement cela.',
+      lessons: ['fichiers/rm', 'fichiers/arborescence'],
+      commands: ['rm', 'rmdir', 'ls'],
+      objectives: [{ framework: 'lpi-010', id: '012.4' }],
+      practice: 'Dans un terminal, il n’y a pas de corbeille : une photo supprimée est perdue.',
+    },
+    {
+      id: 'dresser-une-liste',
+      level: 'operationnel',
+      statement: 'Créer la liste des fichiers livrés à un client, la relire, la trier et compter ses lignes.',
+      lessons: ['redirection/redirection-sortie', 'lecture/cat', 'lecture/sort', 'lecture/wc'],
+      commands: ['sort', 'redirect_output', 'cat', 'wc'],
+      objectives: [{ framework: 'lpi-010', id: '013.2' }],
+    },
+    {
+      id: 'livrer-une-archive',
+      level: 'operationnel',
+      statement: 'Mettre un projet dans une seule archive à envoyer, ouvrir celles qu’on reçoit et faire de la place quand le disque se remplit.',
+      lessons: ['fichiers/zip', 'fichiers/espace-disque'],
+      commands: ['zip_unzip', 'du'],
+      objectives: [{ framework: 'lpi-010', id: '013.1' }],
+    },
+    {
+      id: 'renommer-en-serie',
+      level: 'autonome',
+      statement: 'Renommer des centaines de fichiers selon une règle (date, client, numéro), après un essai à blanc.',
+      lessons: [],
+      commands: [],
+      objectives: [],
+      practice: 'C’est la corvée qui prend une heure à la souris et une minute au terminal.',
+      availableWhen: 'le module « Automatiser ses fichiers »',
+    },
+    {
+      id: 'mission-200-photos',
+      level: 'autonome',
+      statement: 'Traiter seul un dossier de photos fictives : copie de sécurité, renommage, rangement, liste de livraison.',
+      lessons: [],
+      commands: [],
+      objectives: [],
+      practice: 'Une livraison propre, refaite à chaque projet sans y penser.',
+      availableWhen: 'le module « Automatiser ses fichiers »',
+    },
+  ],
+  beyond: [
+    'La conversion d’images, de sons et de vidéos : ImageMagick et FFmpeg',
+    'Une vraie stratégie de sauvegarde : plusieurs copies, dont une hors de chez toi',
+    'Tes logiciels métier, que le terminal complète sans les remplacer',
+  ],
+};

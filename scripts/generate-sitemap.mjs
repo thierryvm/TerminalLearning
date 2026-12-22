@@ -55,6 +55,9 @@ const SITEMAP_URLS = [
   { path: '/app/learn/fichiers/mv',    changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/fichiers/rm',    changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/fichiers/arborescence', changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/fichiers/espace-disque', changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/fichiers/tar', changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/fichiers/zip', changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/fichiers/find', changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/fichiers/mission-fichiers', changefreq: 'monthly', priority: '0.8' },
 
@@ -63,12 +66,18 @@ const SITEMAP_URLS = [
   { path: '/app/learn/lecture/head-tail', changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/lecture/grep',     changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/lecture/wc',       changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/lecture/sort',       changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/lecture/uniq',       changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/lecture/cut',       changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/lecture/diff',       changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/lecture/mission-lecture',       changefreq: 'monthly', priority: '0.8' },
 
   // Module: Permissions
   { path: '/app/learn/permissions/comprendre-permissions', changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/permissions/chmod',                  changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/permissions/chown',                  changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/permissions/sudo',                   changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/permissions/suid-sgid-sticky',       changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/permissions/security-permissions',   changefreq: 'monthly', priority: '0.8' },
 
   // Module: Processus
@@ -87,6 +96,7 @@ const SITEMAP_URLS = [
   { path: '/app/learn/variables/env-vars',      changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/variables/path-variable', changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/variables/shell-config',  changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/variables/shell-history', changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/variables/dotenv',        changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/variables/scripts',       changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/variables/cron',          changefreq: 'monthly', priority: '0.8' },
@@ -133,6 +143,19 @@ const SITEMAP_URLS = [
   { path: '/app/learn/ia-dev/ia-dev-metiers',         changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/ia-dev/ia-dev-posture',         changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/ia-dev/ia-dev-workflow',        changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/securite-offensive/methode-pentest',          changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/securite-offensive/reconnaissance',           changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/securite-offensive/chasse-aux-secrets',       changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/securite-offensive/encoder-hacher-chiffrer',  changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/securite-offensive/elevation-privileges',     changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/securite-offensive/web-ligne-de-commande',    changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/securite-offensive/durcir-une-machine',       changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/securite-offensive/rapport-pentest',          changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/journaux/lire-un-journal',                    changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/journaux/connexions',                         changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/journaux/force-brute',                        changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/journaux/journal-web',                        changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/journaux/mission-enquete',                    changefreq: 'monthly', priority: '0.8' },
 ];
 
 function renderUrl({ path, changefreq, priority, isLanding }) {

@@ -1,0 +1,404 @@
+/**
+ * The command(s) that solve each lesson, per environment. A multi-step exercise
+ * lists one command per step, in order.
+ *
+ * The learner sees them only as a last resort: the instruction gives the goal,
+ * the hint a lead, and LessonPage unlocks the answer after a few failed tries
+ * (exerciseHelp.ts). Many other commands are accepted, this is the one the
+ * theory teaches. lessonFidelity.test.ts replays every one of them, and
+ * lessonPedagogy.test.ts keeps them out of the instructions and hints.
+ *
+ * Never put an exam answer here: this file is part of the page's bundle.
+ */
+import type { EnvId } from './curriculum';
+
+export type Solution = Partial<Record<EnvId | 'all', string[]>>;
+
+export const LESSON_SOLUTIONS: Record<string, Solution> = {
+  // ── navigation ──
+  'navigation/orientation': { all: ['help'] },
+  'navigation/pwd': { all: ['pwd'], windows: ['Get-Location'] },
+  'navigation/ls': { all: ['ls'], windows: ['Get-ChildItem'] },
+  'navigation/ls-la': { all: ['ls -la'], windows: ['Get-ChildItem -Force'] },
+  'navigation/command-anatomy': { all: ['man ls'], windows: ['Get-Help Get-ChildItem'] },
+  'navigation/cd': { all: ['cd documents'], windows: ['cd documents'] },
+  // ── fichiers ──
+  'fichiers/mkdir': { all: ['mkdir test'], windows: ['mkdir test'] },
+  'fichiers/touch': { all: ['touch memo.txt'], windows: ['New-Item memo.txt'] },
+  'fichiers/cp': {
+    all: ['cp documents/notes.txt documents/notes-copy.txt'],
+    windows: ['Copy-Item documents/notes.txt documents/notes-copy.txt'],
+  },
+  'fichiers/mv': {
+    all: ['mv documents/rapport.md documents/rapport-final.md'],
+    windows: ['Move-Item documents/rapport.md documents/rapport-final.md'],
+  },
+  'fichiers/rm': { all: ['rm documents/notes.txt'], windows: ['Remove-Item documents/notes.txt'] },
+  'fichiers/arborescence': {
+    all: ['mkdir -p archives/2026', 'cp -r documents archives/2026', 'rmdir downloads'],
+    windows: ['mkdir archives\\2026', 'Copy-Item -Recurse documents archives\\2026', 'Remove-Item downloads'],
+  },
+  'fichiers/espace-disque': {
+    all: ['df -h .', 'du -sh downloads/*', 'rm downloads/installateurs/jeu-demo.iso', 'df -h .'],
+    windows: ['Get-PSDrive C', '(Get-ChildItem downloads\\installateurs -Recurse | Measure-Object Length -Sum).Sum / 1MB', 'Remove-Item downloads\\installateurs\\jeu-demo.iso', 'Get-PSDrive C'],
+  },
+  'fichiers/tar': { all: ['tar -czf documents.tar.gz documents', 'tar -tzf documents.tar.gz', 'mkdir restauration', 'tar -xzf documents.tar.gz -C restauration'] },
+  'fichiers/zip': {
+    all: ['zip -r affiches.zip affiches', 'unzip -l downloads/voyage.zip', 'unzip downloads/voyage.zip -d voyage'],
+    windows: ['Compress-Archive affiches affiches.zip', 'tar -tf downloads\\voyage.zip', 'Expand-Archive downloads\\voyage.zip voyage'],
+  },
+  'fichiers/find': {
+    all: ["find . -name '*.md'", 'find . -type d', "find . -name '.env'"],
+    windows: ['Get-ChildItem -Recurse -Filter *.md -Name', 'Get-ChildItem -Recurse -Directory -Name', 'Get-ChildItem -Recurse -Filter .env -Name'],
+  },
+  'fichiers/mission-fichiers': {
+    all: ['mkdir downloads/factures downloads/photos', 'mv downloads/*.pdf downloads/factures', 'mv downloads/*.jpg downloads/photos', 'mv downloads/notes-reunion.txt documents', 'rmdir downloads/ancien', 'find downloads -type f'],
+    windows: ['mkdir downloads\\factures, downloads\\photos', 'Move-Item downloads\\*.pdf downloads\\factures', 'Move-Item downloads\\*.jpg downloads\\photos', 'Move-Item downloads\\notes-reunion.txt documents', 'Remove-Item downloads\\ancien', 'Get-ChildItem downloads -Recurse -File -Name'],
+  },
+  // ── lecture ──
+  'lecture/cat': { all: ['cat documents/notes.txt'], windows: ['Get-Content documents/notes.txt'] },
+  'lecture/head-tail': {
+    all: ['head -n 3 documents/rapport.md'],
+    windows: ['Get-Content documents/rapport.md | Select-Object -First 3'],
+  },
+  'lecture/grep': {
+    all: ['grep important documents/notes.txt'],
+    windows: ['Select-String "important" documents/notes.txt'],
+  },
+  'lecture/wc': { all: ['wc -l documents/rapport.md'], windows: ['(Get-Content documents/rapport.md).Count'] },
+  'lecture/sort': {
+    all: ['sort -u documents/courses.txt', 'sort -rn documents/depenses.txt'],
+    windows: ['Get-Content documents/courses.txt | Sort-Object -Unique', 'Get-Content documents/depenses.txt | Sort-Object { [int]$_ } -Descending'],
+  },
+  'lecture/uniq': {
+    all: ['sort documents/visites.txt | uniq', 'sort documents/visites.txt | uniq -c | sort -rn'],
+    windows: ['Get-Content documents/visites.txt | Sort-Object | Get-Unique', 'Get-Content documents/visites.txt | Group-Object -NoElement | Sort-Object Count -Descending'],
+  },
+  'lecture/cut': {
+    all: ["cut -d';' -f1 documents/stock.csv", "tail -n +2 documents/stock.csv | cut -d';' -f3"],
+    windows: ["Get-Content documents/stock.csv | ForEach-Object { $_.Split(';')[0] }", "Get-Content documents/stock.csv | Select-Object -Skip 1 | ForEach-Object { $_.Split(';')[2] }"],
+  },
+  'lecture/diff': {
+    all: ['diff documents/config-avant.txt documents/config-apres.txt', 'diff documents/config-avant.txt documents/config-copie.txt'],
+    windows: ['Compare-Object (Get-Content documents/config-avant.txt) (Get-Content documents/config-apres.txt)', 'Compare-Object (Get-Content documents/config-avant.txt) (Get-Content documents/config-copie.txt)'],
+  },
+  'lecture/mission-lecture': {
+    all: ['head -n 3 documents/ventes.csv', "tail -n +2 documents/ventes.csv | cut -d',' -f2", "tail -n +2 documents/ventes.csv | cut -d',' -f2 | sort | uniq -c | sort -rn", "tail -n +2 documents/ventes.csv | cut -d',' -f3 | sort -rn | head -n 3"],
+    windows: ['Get-Content documents/ventes.csv -TotalCount 3', "Get-Content documents/ventes.csv | Select-Object -Skip 1 | ForEach-Object { $_.Split(',')[1] }", "Get-Content documents/ventes.csv | Select-Object -Skip 1 | ForEach-Object { $_.Split(',')[1] } | Group-Object -NoElement | Sort-Object Count -Descending", "Get-Content documents/ventes.csv | Select-Object -Skip 1 | ForEach-Object { $_.Split(',')[2] } | Sort-Object { [int]$_ } -Descending | Select-Object -First 3"],
+  },
+  // ── permissions ──
+  'permissions/comprendre-permissions': { all: ['ls -l'], windows: ['icacls documents/notes.txt'] },
+  'permissions/chmod': { all: ['chmod +x projets/script.sh'], windows: ['Set-ExecutionPolicy -Scope CurrentUser RemoteSigned'] },
+  'permissions/chown': { all: ['ls -l documents', 'sudo chown user documents/rapport.txt'], windows: ['Get-ChildItem documents', 'Get-Acl documents/rapport.md'] },
+  'permissions/sudo': { all: ['sudo whoami'], windows: ['whoami'] },
+  'permissions/suid-sgid-sticky': {
+    all: ['find /usr -perm -4000', 'sudo chmod u-s /usr/local/bin/sauvegarde', 'find /usr -perm -4000'],
+    windows: ['icacls documents/notes.txt', 'Get-Acl documents/notes.txt', 'whoami'],
+  },
+  'permissions/security-permissions': {
+    all: ['ls -la ~/.ssh', 'chmod 600 ~/.ssh/id_ed25519'],
+    windows: ['Get-ChildItem $HOME/.ssh', 'Get-Acl $HOME/.ssh/id_ed25519'],
+  },
+  // ── processus ──
+  'processus/ps': { all: ['ps'], windows: ['Get-Process'] },
+  'processus/kill': { all: ['ps', 'kill 3107'], windows: ['Get-Process', 'Stop-Process -Id 3107'] },
+  'processus/top': {
+    linux: ['ps aux --sort=-%mem | head -5'],
+    macos: ['ps aux | sort -k3rn | head -5'],
+    windows: ['Get-Process | Sort-Object WorkingSet -Descending | Select-Object -First 5'],
+  },
+  'processus/background': { all: ['jobs'], windows: ['Get-Job'] },
+  // ── redirection ──
+  'redirection/redirection-sortie': {
+    all: ['echo "Bonjour le monde!" > bonjour.txt'],
+    windows: ['Write-Output "Bonjour le monde!" > bonjour.txt'],
+  },
+  'redirection/pipes': { all: ['ls | wc -l'], windows: ['Get-ChildItem | Measure-Object'] },
+  'redirection/stderr': {
+    all: ['ls fichier-inexistant 2> erreurs.txt', 'cat erreurs.txt'],
+    windows: ['Get-Item fichier-inexistant 2> erreurs.txt', 'Get-Content erreurs.txt'],
+  },
+  'redirection/tee': {
+    all: ['ls | tee ma-liste.txt'],
+    windows: ['Get-ChildItem | Tee-Object -FilePath ma-liste.txt'],
+  },
+  // ── variables ──
+  'variables/env-vars': { all: ['export GREETING=Hello'], windows: ['$env:GREETING = "Hello"'] },
+  'variables/path-variable': { all: ['echo $PATH'], windows: ['echo $env:PATH'] },
+  'variables/shell-config': { linux: ['cat ~/.bashrc'], macos: ['cat ~/.zshrc'], windows: ['cat $PROFILE'] },
+  'securite-offensive/methode-pentest': {
+    linux: ['echo "Scope: boulangerie.example" > test.log', 'whoami >> test.log', 'date >> test.log', 'cat test.log'],
+    macos: ['echo "Scope: boulangerie.example" > test.log', 'whoami >> test.log', 'date >> test.log', 'cat test.log'],
+    windows: ['echo "Scope: boulangerie.example" > test.log', 'whoami >> test.log', 'Get-Date >> test.log', 'Get-Content test.log'],
+  },
+  'securite-offensive/reconnaissance': {
+    linux: ['id', 'cat /etc/os-release', 'grep bash /etc/passwd'],
+    macos: ['id', 'uname -a', 'ps aux'],
+    windows: ['whoami', 'Get-ChildItem C:\\Users', 'Get-Process'],
+  },
+  'securite-offensive/chasse-aux-secrets': {
+    linux: ['find /var/www -name "*.bak"', 'grep -ri pass /var/www', 'sudo rm /var/www/site/.env.bak', 'sudo chmod 640 /var/www/site/config.php'],
+    macos: ['find /var/www -name "*.bak"', 'grep -ri pass /var/www', 'sudo rm /var/www/site/.env.bak', 'sudo chmod 640 /var/www/site/config.php'],
+    windows: ['Get-ChildItem -Recurse -Force -Filter *.bak site', 'Select-String -Path site\\.env.bak -Pattern pass', 'Remove-Item site\\.env.bak', 'Get-ChildItem -Force site'],
+  },
+  'securite-offensive/encoder-hacher-chiffrer': {
+    linux: ['cat audit/config.bak', 'echo U29sZWlsMjAyNg== | base64 -d', 'cat audit/agent.sh.sha256', 'sha256sum audit/agent.sh', 'rm audit/agent.sh'],
+    macos: ['cat audit/config.bak', 'echo U29sZWlsMjAyNg== | base64 -d', 'cat audit/agent.sh.sha256', 'shasum -a 256 audit/agent.sh', 'rm audit/agent.sh'],
+    windows: [
+      'Get-Content audit\\config.bak',
+      '[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("U29sZWlsMjAyNg=="))',
+      'Get-Content audit\\agent.ps1.sha256',
+      'Get-FileHash audit\\agent.ps1',
+      'Remove-Item audit\\agent.ps1',
+    ],
+  },
+  'securite-offensive/elevation-privileges': {
+    linux: ['cat /etc/crontab', 'ls -l /usr/local/bin/backup.sh', 'sudo chmod 755 /usr/local/bin/backup.sh', 'ls -l /usr/local/bin/backup.sh'],
+    macos: ['cat /Library/LaunchDaemons/example.boulangerie.backup.plist', 'ls -l /usr/local/bin/backup.sh', 'sudo chmod 755 /usr/local/bin/backup.sh', 'ls -l /usr/local/bin/backup.sh'],
+    windows: [
+      'Get-Content C:\\Windows\\System32\\Tasks\\Backup',
+      'icacls C:\\ProgramData\\Backup\\backup.ps1',
+      'icacls C:\\ProgramData\\Backup\\backup.ps1 /remove:g Users',
+      'icacls C:\\ProgramData\\Backup\\backup.ps1',
+    ],
+  },
+  'securite-offensive/web-ligne-de-commande': {
+    all: ['curl -I http://boulangerie.example', 'curl http://boulangerie.example/robots.txt', 'curl http://boulangerie.example/backup/site.sql', 'sudo rm /var/www/site/backup/site.sql', 'curl -I http://boulangerie.example/backup/site.sql'],
+    windows: ['curl.exe -I http://boulangerie.example', 'curl.exe http://boulangerie.example/robots.txt', 'curl.exe http://boulangerie.example/backup/site.sql', 'Remove-Item site\\backup\\site.sql', 'curl.exe -I http://boulangerie.example/backup/site.sql'],
+  },
+  'securite-offensive/durcir-une-machine': {
+    all: [
+      'sudo sshd -T | grep permitrootlogin',
+      'echo "PermitRootLogin no" | sudo tee /etc/ssh/sshd_config.d/10-durcir.conf',
+      'echo "PasswordAuthentication no" | sudo tee -a /etc/ssh/sshd_config.d/10-durcir.conf',
+      'sudo sshd -T | grep -E "permitrootlogin|passwordauthentication"',
+    ],
+    windows: ['Get-NetFirewallProfile -Name Public', 'Set-NetFirewallProfile -Name Public -Enabled True', 'Set-NetFirewallProfile -Name Public -LogBlocked True', 'Get-NetFirewallProfile -Name Public'],
+  },
+  'securite-offensive/rapport-pentest': {
+    linux: ['cat notes.txt', 'grep -v Soleil2026 notes.txt > rapport.md', 'echo "Retest: 3/3" >> rapport.md', 'sha256sum rapport.md', 'rm notes.txt'],
+    macos: ['cat notes.txt', 'grep -v Soleil2026 notes.txt > rapport.md', 'echo "Retest: 3/3" >> rapport.md', 'shasum -a 256 rapport.md', 'rm notes.txt'],
+    windows: ['Get-Content notes.txt', 'Get-Content notes.txt | Where-Object { $_ -notmatch "Soleil2026" } > rapport.md', 'echo "Retest: 3/3" >> rapport.md', 'Get-FileHash rapport.md', 'Remove-Item notes.txt'],
+  },
+  // ── journaux ──
+  'journaux/lire-un-journal': {
+    linux: ['sudo journalctl -n 5', 'sudo journalctl -u ssh', 'sudo journalctl -p err'],
+    macos: ['tail -n 5 journaux/serveur.log', 'grep sshd journaux/serveur.log', 'grep "Failed to start" journaux/serveur.log'],
+    windows: ['Get-WinEvent -LogName System -MaxEvents 5', 'Get-WinEvent -LogName Security', "Get-WinEvent -FilterHashtable @{ LogName='System'; Level=2 }"],
+  },
+  'journaux/connexions': {
+    all: ['who', 'last deploy', 'last deploy > preuves.txt'],
+    windows: ['query user', "Get-WinEvent -FilterHashtable @{ LogName='Security'; Id=4624 } | Format-List", "Get-WinEvent -FilterHashtable @{ LogName='Security'; Id=4624 } | Format-List > preuves.txt"],
+  },
+  'journaux/force-brute': {
+    all: [
+      'grep -c "Failed password" journaux/ssh.log',
+      'grep "Failed password" journaux/ssh.log | grep -oE "from [0-9.]+" | sort | uniq -c | sort -rn',
+      'grep "Accepted" journaux/ssh.log | grep "203.0.113.66"',
+    ],
+    windows: [
+      '(Select-String "Failed password" journaux/ssh.log).Count',
+      "Select-String \"Failed password\" journaux/ssh.log | ForEach-Object { ($_ -split ' ')[-4] } | Group-Object | Sort-Object Count -Descending",
+      'Select-String "Accepted" journaux/ssh.log | Select-String "203.0.113.66"',
+    ],
+  },
+  'journaux/journal-web': {
+    all: [
+      "cut -d ' ' -f 1 journaux/access.log | sort | uniq -c | sort -rn",
+      "grep \"203.0.113.66\" journaux/access.log | grep '\" 200 '",
+      'grep "site.sql" journaux/access.log',
+    ],
+    windows: [
+      "Get-Content journaux/access.log | ForEach-Object { ($_ -split ' ')[0] } | Group-Object | Sort-Object Count -Descending",
+      "Select-String \"203.0.113.66\" journaux/access.log | Select-String '\" 200 '",
+      'Select-String "site.sql" journaux/access.log',
+    ],
+  },
+  'journaux/mission-enquete': {
+    linux: ['echo "Adresse : 198.51.100.140" > incident.md', 'echo "Compte : claire" >> incident.md', 'echo "Heure : 03:47" >> incident.md', 'sha256sum journaux/ssh.log journaux/access.log > empreintes.txt'],
+    macos: ['echo "Adresse : 198.51.100.140" > incident.md', 'echo "Compte : claire" >> incident.md', 'echo "Heure : 03:47" >> incident.md', 'shasum -a 256 journaux/ssh.log journaux/access.log > empreintes.txt'],
+    windows: ['echo "Adresse : 198.51.100.140" > incident.md', 'echo "Compte : claire" >> incident.md', 'echo "Heure : 03:47" >> incident.md', 'Get-FileHash journaux/*.log > empreintes.txt'],
+  },
+  'variables/shell-history': {
+    linux: ['cat /home/alice/.bash_history', 'sudo chmod 600 /home/alice/.bash_history', 'ls -l /home/alice/.bash_history'],
+    macos: ['cat /home/alice/.zsh_history', 'sudo chmod 600 /home/alice/.zsh_history', 'ls -l /home/alice/.zsh_history'],
+    windows: [
+      'Get-Content AppData\\Roaming\\Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt',
+      'Remove-Item AppData\\Roaming\\Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt',
+      'Get-History',
+    ],
+  },
+  'variables/dotenv': { all: ['cd projets', 'cat .env'], windows: ['cd projets', 'Get-Content .env'] },
+  'variables/scripts': {
+    all: ['cd projets', './script.sh', "echo 'date' > mon-script.sh", 'chmod +x mon-script.sh', './mon-script.sh'],
+    windows: ['cd projets', 'bash script.sh', "Set-Content mon-script.ps1 'Get-Date'", 'Set-ExecutionPolicy -Scope CurrentUser RemoteSigned', '.\\mon-script.ps1'],
+  },
+  'variables/cron': { all: ['crontab -l'], windows: ['Get-ScheduledTask'] },
+  // ── réseau ──
+  'reseau/ping': { all: ['ping example.com'] },
+  'reseau/curl': { all: ['curl https://api.github.com'] },
+  'reseau/wget': {
+    all: ['wget https://example.com/fichier.zip'],
+    windows: ['Invoke-WebRequest -Uri https://example.com/fichier.zip -OutFile fichier.zip'],
+  },
+  'reseau/dns': { all: ['nslookup example.com'] },
+  'reseau/ssh': { all: ['ssh-keygen -t ed25519'] },
+  'reseau/scp': { all: ['scp documents/notes.txt user@serveur.example.com:/home/user/'] },
+  // ── git ──
+  'git/git-init': { all: ['mkdir mon-projet', 'cd mon-projet', 'git init'] },
+  'git/git-config': { all: ['git config --global user.name "Ada Lovelace"', 'git config --global user.email "ada@example.com"', 'git config --list'] },
+  'git/git-add-commit': { all: ['git status', 'git add .', 'git commit -m "feat: premier commit"'] },
+  'git/git-status-log': { all: ['git status', 'git log --oneline'] },
+  'git/git-diff-gitignore': { all: ['git diff', 'git add README.md', 'git diff --staged', 'git commit -m "docs: précise le README"'] },
+  'git/git-undo': { all: ['git add README.md', 'git restore --staged README.md', 'git restore README.md'] },
+  'git/git-branch': {
+    all: ['git checkout -b feature/ma-feature', 'echo "Nouvelle fonctionnalité" > feature.txt', 'git add feature.txt', 'git commit -m "feat: ajoute feature.txt"', 'git switch main'],
+    windows: ['git checkout -b feature/ma-feature', 'Set-Content feature.txt "Nouvelle fonctionnalité"', 'git add feature.txt', 'git commit -m "feat: ajoute feature.txt"', 'git switch main'],
+  },
+  'git/git-merge': { all: ['git merge feature/ma-feature', 'git branch -d feature/ma-feature'] },
+  'git/git-stash': { all: ['git stash', 'git stash list', 'git stash pop'] },
+  'git/git-history': { all: ['git log --oneline --graph --all', 'git show b7e2d45', 'git tag v1.0', 'git log --oneline -1'] },
+  // ── github-collaboration ──
+  'github-collaboration/git-remote': {
+    all: ['git remote add origin https://github.com/user/mon-projet.git', 'git remote -v', 'git remote set-url origin git@github.com:user/mon-projet.git'],
+  },
+  'github-collaboration/git-push-pull': {
+    all: ['git pull', 'echo "Horaires" > horaires.html', 'git add horaires.html', 'git commit -m "feat: ajoute la page horaires"', 'git push'],
+    windows: ['git pull', 'Set-Content horaires.html "Horaires"', 'git add horaires.html', 'git commit -m "feat: ajoute la page horaires"', 'git push'],
+  },
+  'github-collaboration/git-fetch-clone': { all: ['git fetch', 'git log HEAD..origin/main --oneline', 'git merge origin/main'] },
+  'github-collaboration/pull-requests': {
+    all: ['git switch -c feature/tarifs', 'echo "Tarifs" > tarifs.html', 'git add tarifs.html', 'git commit -m "feat: ajoute la page tarifs"', 'git push -u origin feature/tarifs'],
+    windows: ['git switch -c feature/tarifs', 'Set-Content tarifs.html "Tarifs"', 'git add tarifs.html', 'git commit -m "feat: ajoute la page tarifs"', 'git push -u origin feature/tarifs'],
+  },
+  'github-collaboration/merge-strategies': { all: ['git merge --no-ff --no-edit feature/ma-feature', 'git branch -d feature/ma-feature'] },
+  'github-collaboration/conflicts': {
+    all: ['git merge feature/nouvelle-feature', 'cat index.html', 'git checkout --theirs index.html', 'git add index.html', 'git commit --no-edit'],
+    windows: ['git merge feature/nouvelle-feature', 'Get-Content index.html', 'git checkout --theirs index.html', 'git add index.html', 'git commit --no-edit'],
+  },
+  'github-collaboration/github-actions': {
+    all: ['mkdir -p .github/workflows', 'mv ci.yml .github/workflows/', 'git add .github', 'git commit -m "ci: ajoute le workflow de vérification"', 'git push'],
+    windows: ['New-Item -ItemType Directory .github/workflows', 'Move-Item ci.yml .github/workflows/', 'git add .github', 'git commit -m "ci: ajoute le workflow de vérification"', 'git push'],
+  },
+  // ── ia-dev ──
+  'ia-dev/ia-dev-intro': {
+    all: ['ai-help', 'ai-help limits'],
+  },
+  'ia-dev/ia-dev-capacites': {
+    all: ['cat ia/reponse-ia.txt', 'grep -c Mons ia/ventes.csv', 'echo "Mons: 4" > ia/verdict.txt'],
+    windows: [
+      'Get-Content ia\\reponse-ia.txt',
+      'Select-String -Path ia\\ventes.csv -Pattern Mons | Measure-Object -Line',
+      'echo "Mons: 4" > ia\\verdict.txt',
+    ],
+  },
+  'ia-dev/ia-dev-limites': {
+    all: ['cat ia/reponse-ia.txt', 'sort -r ia/versions.txt'],
+    windows: [
+      'Get-Content ia\\reponse-ia.txt',
+      'Get-Content ia\\versions.txt | Sort-Object -Descending',
+    ],
+  },
+  'ia-dev/ia-dev-prompts-basics': {
+    all: [
+      'cat ia/erreur.txt',
+      'echo "Contexte : TypeScript 5, React 18" > ia/demande.txt',
+      'cat ia/erreur.txt >> ia/demande.txt',
+      'echo "Contrainte : ne change pas la fonction fetchUser" >> ia/demande.txt',
+    ],
+    windows: [
+      'Get-Content ia\\erreur.txt',
+      'echo "Contexte : TypeScript 5, React 18" > ia\\demande.txt',
+      'Get-Content ia\\erreur.txt >> ia\\demande.txt',
+      'echo "Contrainte : ne change pas la fonction fetchUser" >> ia\\demande.txt',
+    ],
+  },
+  'ia-dev/ia-dev-prompts-avances': {
+    all: [
+      'find ia/boutique',
+      'find ia/boutique > ia/contexte.txt',
+      'cat ia/boutique/package.json >> ia/contexte.txt',
+      'cat ia/contexte.txt',
+    ],
+    windows: [
+      'Get-ChildItem -Recurse ia\\boutique',
+      'Get-ChildItem -Recurse ia\\boutique > ia\\contexte.txt',
+      'Get-Content ia\\boutique\\package.json >> ia\\contexte.txt',
+      'Get-Content ia\\contexte.txt',
+    ],
+  },
+  'ia-dev/ia-dev-valider': {
+    all: ['cat ia/nettoyer.sh', 'grep -n documents ia/nettoyer.sh', 'grep -v documents ia/nettoyer.sh > ia/nettoyer-relu.sh'],
+    windows: [
+      'Get-Content ia\\nettoyer.ps1',
+      'Select-String -Path ia\\nettoyer.ps1 -Pattern documents',
+      'Get-Content ia\\nettoyer.ps1 | Where-Object { $_ -notmatch "documents" } > ia\\nettoyer-relu.ps1',
+    ],
+  },
+  'ia-dev/ia-dev-debug': {
+    all: ['grep ERROR ia/app.log', 'grep ERROR ia/app.log > ia/bug.txt', 'grep react ia/package.json >> ia/bug.txt'],
+    windows: [
+      'Select-String -Path ia\\app.log -Pattern ERROR',
+      'Select-String -Path ia\\app.log -Pattern ERROR > ia\\bug.txt',
+      'Select-String -Path ia\\package.json -Pattern react >> ia\\bug.txt',
+    ],
+  },
+  'ia-dev/ia-dev-securite': {
+    all: ['grep -E "email|password" ia/app.log', 'grep -vE "email|password" ia/app.log > ia/app-propre.log', 'cat ia/app-propre.log'],
+    windows: [
+      'Select-String -Path ia\\app.log -Pattern "email|password"',
+      'Get-Content ia\\app.log | Where-Object { $_ -notmatch "email|password" } > ia\\app-propre.log',
+      'Get-Content ia\\app-propre.log',
+    ],
+  },
+  'ia-dev/ia-dev-claude-cli': {
+    all: ['git status', 'git diff', 'git restore index.html', 'git commit -am "docs: installation"'],
+  },
+  'ia-dev/ia-dev-metiers': {
+    all: [
+      'ai-help careers',
+      'cat ia/prompts/support.txt',
+      'cp ia/prompts/support.txt ia/ma-demande.txt',
+      'echo "Vérification : tester chaque étape sur un poste" >> ia/ma-demande.txt',
+    ],
+    windows: [
+      'ai-help careers',
+      'Get-Content ia\\prompts\\support.txt',
+      'Copy-Item ia\\prompts\\support.txt ia\\ma-demande.txt',
+      'echo "Vérification : tester chaque étape sur un poste" >> ia\\ma-demande.txt',
+    ],
+  },
+  'ia-dev/ia-dev-posture': {
+    all: [
+      'git diff main ia/connexion',
+      'echo "Refus : un mot de passe est écrit dans le code" > avis.txt',
+      'git branch -D ia/connexion',
+    ],
+  },
+  'ia-dev/ia-dev-workflow': {
+    all: [
+      'git switch -c feature/contact',
+      'cat ../ia/contact.html',
+      'grep -v api-key ../ia/contact.html > contact.html',
+      'git add contact.html',
+      'git commit -m "feat: page contact"',
+      'git switch main',
+      'git merge feature/contact',
+    ],
+    windows: [
+      'git switch -c feature/contact',
+      'Get-Content ..\\ia\\contact.html',
+      'Get-Content ..\\ia\\contact.html | Where-Object { $_ -notmatch "api-key" } > contact.html',
+      'git add contact.html',
+      'git commit -m "feat: page contact"',
+      'git switch main',
+      'git merge feature/contact',
+    ],
+  },
+};
+
+/** The command of step `index` of a lesson, as the theory teaches it. */
+export function stepAnswer(lessonKey: string, env: EnvId, index: number): string | undefined {
+  const solution = LESSON_SOLUTIONS[lessonKey];
+  return (solution?.[env] ?? solution?.all)?.[index];
+}

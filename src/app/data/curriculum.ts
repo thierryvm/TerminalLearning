@@ -2,26 +2,45 @@ import {
   validateOrientation, validatePwd, validateLs, validateLsLa, validateCommandAnatomy, validateCd,
   validateMkdir, validateTouch, validateCp, validateMv, validateRm,
   validateCat, validateHeadTail, validateGrep, validateWc,
-  validateComprendrePermissions, validateChmod, validateChown, validateSudo, validateSecurityPermissions,
+  validateComprendrePermissions, validateChmod, validateSudo, validateSuidAudit, validateSecurityPermissions,
   validatePs, validateTop, validateBackground,
   validateRedirectionSortie, validatePipes, validateStderr, validateTee,
-  validateEnvVars, validatePathVariable, validateShellConfig, validateDotenv, validateScripts, validateCron,
+  validateEnvVars, validatePathVariable, validateShellConfig, validateDotenv, validateScripts, validateOwnScript, validateCron,
   validatePing, validateCurl, validateWget, validateDns, validateSsh, validateScp,
-  validateGitConfig, validateGitStatusLog,
-  validateAiHelp, validateAiHelpCapabilities, validateAiHelpLimits, validateAiHelpPrompts,
-  validateAiHelpContext, validateAiHelpValidate, validateAiHelpDebug, validateAiHelpSecurity,
-  validateAiHelpClaudeCli, validateAiHelpCareers, validateAiHelpSenior, validateAiHelpWorkflow,
 } from './validators';
 import {
-  gitRepoEmpty, gitRepoWithChange, gitRepoWithCommit, gitRepoWithBranch, gitRepoWithConflict, gitRepoBehindRemote, gitRepoPushed, gitRepoWithWorkflow, powershellProfile, sshDirectoryOpenKey, rootOwnedReport, messyDownloads,
+  gitRepoEmpty, gitRepoWithChange, gitRepoWithCommit, gitRepoWithBranch, gitRepoWithConflict, gitRepoBehindRemote, gitRepoPushed, gitRepoWithWorkflow, powershellProfile, sshDirectoryOpenKey, rootOwnedReport, messyDownloads, suidAudit, scriptNotExecutable, stuckServer, STUCK_SERVER, exposedShellHistory, SHELL_HISTORY_FILE,
   type LessonSetup,
 } from './lessonSetup';
 import type { FSNode, OutputLine, TerminalState } from './commands/types';
 import { nodeAt } from './commands/gitTree';
 import {
-  branchContains, hasConflictMarkers, homeDirExists, homeFileContent, homeFileMode, homeFileOwner, inHomeDir, onServer, printed, printedError, pushed, repoFile, repoInHomeDir, stepAccepts,
+  branchContains, hasConflictMarkers, homeDirExists, homeFileContent, homeFileMode, homeFileOwner, inHomeDir, onServer, printed, printedError, pushed, repoFile, repoInHomeDir, stepAccepts, systemFile,
 } from './exerciseSteps';
+import {
+  countsReportLines, notesCopied, onlyNotesDeleted, reportRenamed, showsFirstLines, showsImportantLines, showsPathVariable, countsCurrentDirectory, listShownAndSaved, listsHereInFull, notesSent, readsRights, showsErrorFile, zipDownloaded, showsShellConfig, showsWholeFile,
+} from './exerciseResults';
+import {
+  colleagueErased, hasColleagueCommit, inTeamRepo, madeElsewhere, originIsProject, pageCommitted, pageStaged, pageWritten, showsColleagueCommit, versionOf,
+} from './gitChecks';
 import { processRunning } from './commands/processes';
+import { tar, zip } from './modules/archives';
+import { espaceDisque } from './modules/espaceDisque';
+import { journaux } from './modules/journaux';
+import { missionLecture } from './modules/missionLecture';
+import { iaPratiquer } from './modules/iaPratiquer';
+import { iaVerifier } from './modules/iaVerifier';
+import { securiteOffensive } from './modules/securiteOffensive';
+import { comparer, decouper } from './modules/texteDecouper';
+import { compter, trier } from './modules/texteTrier';
+
+/** push-pull and fetch: the learner cloned or created another repository, the simulator no longer holds the first one. */
+const OTHER_REPO = 'Vous avez ouvert un autre dépôt que celui de l\'exercice, où attend le commit de la collègue. Cliquez sur « Réinitialiser » pour le retrouver.';
+
+/** A page created without its word: a redirection from a mistyped command leaves an empty file. */
+const pageWithout = (state: TerminalState, file: string, word: string): string | undefined =>
+  (repoFile(state, file) === null ? undefined : `${file} existe, mais le mot ${word} n'y est pas. Recommencez la redirection avec la commande qui affiche un texte : le fichier sera remplacé.`);
+
 /** chown: who owns ~/documents/rapport.txt (undefined once the file is gone). */
 const reportOwner = (state: TerminalState): string | undefined => homeFileOwner(state, 'documents', 'rapport.txt');
 
@@ -36,15 +55,74 @@ const sshKeyClosed = (state: TerminalState): boolean => /^-r[w-]-------$/.test(h
 
 /** security-permissions on Windows: the ACL of the private key was read (and the key is still there). */
 const sshKeyAclRead = (ctx: ExerciseCheckContext): boolean =>
-  stepAccepts(validateSecurityPermissions, ctx) && homeFileMode(ctx.state, '.ssh', 'id_ed25519') !== undefined;
+  readsRights('.ssh/id_ed25519')(ctx) && homeFileMode(ctx.state, '.ssh', 'id_ed25519') !== undefined;
+
+/** suid-sgid-sticky: the home-made tool an administrator made setuid root by mistake. */
+const BACKUP_TOOL = ['usr', 'local', 'bin', 'sauvegarde'];
+const BACKUP_TOOL_GONE = '`/usr/local/bin/sauvegarde` n\'existe plus : supprimer l\'outil n\'est pas la correction demandée. Cliquez sur « Réinitialiser » pour retrouver le système de départ.';
+/** The setuid programs the system needs: removing their bit breaks them. */
+const SYSTEM_SUID = ['passwd', 'su', 'sudo', 'mount', 'umount'];
+const hasSuid = (node: { permissions: string } | undefined): boolean => node !== undefined && /^...[sS]/.test(node.permissions);
+const AUDIT_WHERE = 'Pour cet audit, lancez la recherche sur tout `/usr` : `find /usr -perm -4000`.';
+/** What stops the audit whatever the learner types next: the tool is gone, no longer root's, or a system program lost its bit. */
+function auditBroken(state: TerminalState): string | undefined {
+  const tool = systemFile(state, ...BACKUP_TOOL);
+  if (!tool) return BACKUP_TOOL_GONE;
+  if (tool.owner !== 'root') return `\`/usr/local/bin/sauvegarde\` appartient maintenant à \`${tool.owner}\` : rendez-le à root avec \`sudo chown root /usr/local/bin/sauvegarde\`. La correction attendue ne touche que son bit SUID.`;
+  const lost = SYSTEM_SUID.find((name) => !hasSuid(systemFile(state, 'usr', 'bin', name)));
+  if (lost) return `\`/usr/bin/${lost}\` a besoin de son bit SUID pour fonctionner : rendez-le-lui avec \`sudo chmod u+s /usr/bin/${lost}\`.`;
+  return undefined;
+}
+/** The tool is still there, still root's, and no longer setuid. */
+const backupToolFixed = (state: TerminalState): boolean => {
+  const tool = systemFile(state, ...BACKUP_TOOL);
+  return tool !== undefined && tool.owner === 'root' && !hasSuid(tool);
+};
+
+/** shell-history: the planted history file (alice's on Linux and macOS, the learner's own on Windows). */
+const HISTORY_PATH: Record<EnvId, string> = {
+  linux: '/home/alice/.bash_history',
+  macos: '/home/alice/.zsh_history',
+  windows: 'AppData\\Roaming\\Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt',
+};
+const historyFile = (state: TerminalState, env: EnvId): FSNode | undefined => systemFile(state, ...SHELL_HISTORY_FILE[env]);
+/** Linux/macOS: still alice's, and the learner can no longer read it (others bit; on macOS also the group, `staff`). */
+const historyLocked = (state: TerminalState, env: EnvId): boolean => {
+  const node = historyFile(state, env);
+  if (!node || node.owner !== 'alice') return false;
+  return node.permissions[7] !== 'r' && (env !== 'macos' || node.permissions[4] !== 'r');
+};
+const HISTORY_GONE = (env: EnvId): string => `\`${HISTORY_PATH[env]}\` n'existe plus : la correction demandée garde le fichier et change ses droits. Cliquez sur « Réinitialiser » pour retrouver le serveur de départ.`;
+/** What blocks the Linux/macOS exercise whatever comes next: the file is gone or no longer alice's. */
+function historyBroken(state: TerminalState, env: EnvId): string | undefined {
+  const node = historyFile(state, env);
+  if (!node) return HISTORY_GONE(env);
+  if (node.owner !== 'alice') return `\`${HISTORY_PATH[env]}\` appartient maintenant à \`${node.owner}\` : rendez-le à alice avec \`sudo chown alice ${HISTORY_PATH[env]}\`.`;
+  return undefined;
+}
+
+/** scripts: the script the learner writes in ~/projets. */
+const OWN_SCRIPT: Record<EnvId, string> = { linux: 'mon-script.sh', macos: 'mon-script.sh', windows: 'mon-script.ps1' };
+/** Their script is gone, or empty: nothing left to run. */
+const ownScriptMissing = ({ env, state }: ExerciseCheckContext): string | undefined =>
+  homeFileContent(state, 'projets', OWN_SCRIPT[env])?.trim()
+    ? undefined
+    : `\`${OWN_SCRIPT[env]}\` n'est plus là, ou il est vide : écrivez-le de nouveau dans le dossier \`projets\`.`;
 
 /** arborescence: the learner's ~/documents is gone (moved or deleted), so the copy cannot be checked. */
 const DOCUMENTS_GONE = 'Le dossier `documents` n\'est plus à sa place (déplacé ou supprimé). Cliquez sur « Réinitialiser » pour retrouver le dossier de départ.';
 
-/** The command printed the path `a/b` (bash) or `a\b` (PowerShell). */
+/** The command printed the path `a/b` (bash), `a\b` (PowerShell), or `b` in PowerShell's table for the directory `a`. */
 const foundPath = (lines: OutputLine[], ...segments: string[]): boolean => {
   const text = printed(lines);
-  return text.includes(segments.join('/')) || text.includes(segments.join('\\'));
+  if (text.includes(segments.join('/')) || text.includes(segments.join('\\'))) return true;
+  const name = segments[segments.length - 1];
+  const parent = `\\${segments.slice(0, -1).join('\\')}`;
+  let directory = '';
+  return text.split('\n').some((line) => {
+    directory = /^\s+Directory: (.*)$/.exec(line)?.[1] ?? directory;
+    return directory.endsWith(parent) && line.endsWith(` ${name}`);
+  });
 };
 
 /** mission-fichiers: where each file of the messy ~/downloads belongs. */
@@ -148,12 +226,19 @@ export type Exercise = ExerciseBase & (
   | {
       /** env is passed by LessonPage from EnvironmentContext. */
       validate: (command: string, env?: EnvId) => boolean;
+      /**
+       * The result itself, read on the terminal (exerciseResults.ts): accepts the
+       * ways of reaching it that `validate` does not list, such as
+       * `cd documents` then `cat notes.txt`.
+       */
+      reached?: (ctx: ExerciseCheckContext) => boolean;
       steps?: never;
       restart?: never;
     }
   | {
       steps: ExerciseStep[];
       validate?: never;
+      reached?: never;
       /** The learner undid the work (`git merge --abort`): why the exercise starts over. */
       restart?: (ctx: ExerciseCheckContext) => string | undefined;
     }
@@ -213,12 +298,12 @@ export const curriculum: Module[] = [
           {
             type: 'text',
             content:
-              "La première compétence du terminal n'est pas de mémoriser des commandes — c'est de savoir **comment trouver de l'aide** quand on est bloqué. Cette leçon te donne les outils pour te débrouiller seul dans n'importe quel environnement.",
+              "La première compétence du terminal n'est pas de mémoriser des commandes — c'est de savoir **comment trouver de l'aide** quand on est bloqué. Cette leçon vous donne les outils pour vous débrouiller seul dans n'importe quel environnement.",
           },
           {
             type: 'tip',
             content:
-              'Dans ce simulateur, tape `help` à tout moment pour voir la liste des commandes disponibles. Tape `help <commande>` pour obtenir les détails d\'une commande spécifique.',
+              'Dans ce simulateur, tapez `help` à tout moment pour voir la liste des commandes disponibles. Tapez `help <commande>` pour obtenir les détails d\'une commande spécifique.',
           },
           {
             type: 'code',
@@ -251,17 +336,17 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Tape `help` pour afficher la liste des commandes disponibles dans ce simulateur.',
+          instruction: 'Tapez `help` pour afficher la liste des commandes disponibles dans ce simulateur.',
           instructionByEnv: {
-            windows: 'Tape `help` pour afficher la liste des commandes disponibles en PowerShell.',
+            windows: 'Tapez `help` pour afficher la liste des commandes disponibles en PowerShell.',
           },
-          hint: 'Tape simplement "help" et appuie sur Entrée',
+          hint: 'Tapez simplement "help" et appuyez sur Entrée',
           hintByEnv: {
-            windows: 'Tape simplement "help" et appuie sur Entrée',
+            windows: 'Tapez simplement "help" et appuyez sur Entrée',
           },
           validate: validateOrientation,
           successMessage:
-            "Parfait ! Tu sais maintenant comment explorer un terminal inconnu. Cette commande sera ton meilleur allié tout au long de la formation.",
+            "Parfait ! Vous savez maintenant comment explorer un terminal inconnu. Cette commande sera votre meilleure alliée tout au long de la formation.",
         },
       },
       {
@@ -273,21 +358,33 @@ export const curriculum: Module[] = [
             type: 'text',
             content:
               'La commande `pwd` (Print Working Directory) affiche le chemin absolu du répertoire dans lequel vous vous trouvez. C\'est votre boussole dans le terminal.',
+            contentByEnv: {
+              windows: 'La commande `pwd` (Print Working Directory) affiche le chemin absolu du répertoire dans lequel vous vous trouvez. C\'est votre boussole dans le terminal. Sous PowerShell, son vrai nom est `Get-Location` ; `pwd` et `gl` en sont des raccourcis.',
+            },
           },
           {
             type: 'info',
             content:
               'Dans un système Unix/Linux, les fichiers sont organisés en arborescence. Chaque répertoire peut contenir des fichiers et d\'autres sous-répertoires.',
+            contentByEnv: {
+              windows: 'Sous Windows, les fichiers sont organisés en arborescence. Chaque répertoire peut contenir des fichiers et d\'autres sous-répertoires.',
+            },
           },
           {
             type: 'code',
             content: '$ pwd\n/home/user',
+            contentByEnv: {
+              windows: 'PS> cd projets\nPS> Get-Location\nC:\\Users\\user\\projets',
+            },
             label: 'Exemple',
           },
           {
             type: 'text',
             content:
               'Le chemin commence toujours par `/` (la racine du système), suivi des répertoires imbriqués séparés par des slashes. `/home/user` signifie : racine → home → user.',
+            contentByEnv: {
+              windows: 'Le chemin commence par la lettre du disque, suivie des répertoires imbriqués séparés par des barres inverses. `C:\\Users\\user` signifie : disque C: → Users → user.',
+            },
           },
           {
             type: 'tip',
@@ -295,14 +392,9 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Tapez la commande `pwd` pour afficher votre répertoire courant.',
-          instructionByEnv: {
-            windows: 'Tapez `Get-Location` (ou son alias `gl`) pour afficher votre répertoire courant.',
-          },
-          hint: 'Entrez simplement "pwd" et appuyez sur Entrée',
-          hintByEnv: {
-            windows: 'Tapez "Get-Location" ou son alias "gl"',
-          },
+          instruction: 'Vous venez d\'ouvrir un terminal. Où êtes-vous ? Faites-lui afficher le chemin de votre répertoire courant.',
+          hint: 'Trois lettres : les initiales de Print Working Directory.',
+          hintByEnv: { windows: 'PowerShell nomme ses commandes avec un verbe et un nom : ici, obtenir (Get) et l\'emplacement (Location), reliés par un tiret.' },
           validate: validatePwd,
           successMessage: 'Parfait ! Vous savez maintenant afficher votre répertoire courant.',
         },
@@ -349,14 +441,9 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Listez les fichiers du répertoire courant avec `ls`.',
-          instructionByEnv: {
-            windows: 'Listez les fichiers avec `Get-ChildItem` (ou son alias `dir`).',
-          },
-          hint: 'Tapez "ls" et appuyez sur Entrée',
-          hintByEnv: {
-            windows: 'Tapez "Get-ChildItem" ou son alias "dir"',
-          },
+          instruction: 'Qu\'y a-t-il ici ? Listez le contenu du répertoire courant.',
+          hint: 'La commande de la leçon, seule : sans chemin, elle regarde là où vous êtes.',
+          hintByEnv: { windows: 'Le verbe Get, un tiret, puis ChildItem (« élément enfant »). Ses raccourcis marchent aussi.' },
           validate: validateLs,
           successMessage: 'Excellent ! Vous voyez maintenant le contenu de votre répertoire.',
         },
@@ -418,14 +505,10 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Utilisez `ls -la` pour voir tous les fichiers avec leurs détails.',
-          instructionByEnv: {
-            windows: 'Utilisez `Get-ChildItem -Force` pour afficher aussi les fichiers cachés.',
-          },
-          hint: 'Tapez "ls -la" pour combiner les deux options',
-          hintByEnv: {
-            windows: 'Tapez "Get-ChildItem -Force" ou son alias "dir -Force"',
-          },
+          instruction: 'En une seule commande, affichez tout le répertoire courant : les détails de chaque fichier, et les fichiers cachés.',
+          instructionByEnv: { windows: 'Affichez le contenu du répertoire courant, éléments cachés compris.' },
+          hint: 'Une option donne le format long, une autre montre les cachés. Un seul tiret suffit pour les deux lettres.',
+          hintByEnv: { windows: 'Ajoutez un paramètre à la commande qui liste : le mot anglais pour « forcer ».' },
           validate: validateLsLa,
           successMessage: 'Bravo ! Vous maîtrisez maintenant les options de listage avancées.',
         },
@@ -484,14 +567,9 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Affichez le manuel de `ls` pour explorer toutes ses options : tapez `man ls`.',
-          instructionByEnv: {
-            windows: 'En PowerShell, l\'équivalent du manuel est `Get-Help`. Affichez l\'aide de la commande qui liste un dossier : tapez `Get-Help Get-ChildItem`.',
-          },
-          hint: 'Tapez "man ls" — `man` (manual) suivi du nom de la commande.',
-          hintByEnv: {
-            windows: 'Tapez "Get-Help Get-ChildItem" (ou "Get-Help ls" : ls est un raccourci de Get-ChildItem).',
-          },
+          instruction: 'Ouvrez le manuel de la commande qui liste un répertoire, et repérez-y une option que vous ne connaissez pas.',
+          hint: '`man`, puis le nom de la commande dont vous voulez le manuel.',
+          hintByEnv: { windows: '`Get-Help`, puis le nom de la commande dont vous voulez l\'aide.' },
           validate: validateCommandAnatomy,
           successMessage: 'Parfait ! Vous savez maintenant lire et explorer n\'importe quelle commande : nom, options (courtes ou longues), arguments.',
         },
@@ -505,25 +583,40 @@ export const curriculum: Module[] = [
             type: 'text',
             content:
               'La commande `cd` (Change Directory) permet de changer de répertoire courant. C\'est le moyen de vous déplacer dans l\'arborescence du système.',
+            contentByEnv: {
+              windows: 'La commande `cd` (Change Directory) permet de changer de répertoire courant. C\'est le moyen de vous déplacer dans l\'arborescence du système. Sous PowerShell, `cd` est un raccourci de `Set-Location`.',
+            },
           },
           {
             type: 'code',
-            content: '$ cd documents\n$ pwd\n/home/user/documents',
+            content: '$ cd downloads\n$ pwd\n/home/user/downloads',
+            contentByEnv: {
+              windows: 'PS> cd downloads\nPS> Get-Location\nC:\\Users\\user\\downloads',
+            },
             label: 'Chemin relatif',
           },
           {
             type: 'code',
             content: '$ cd /home/user/projets\n$ pwd\n/home/user/projets',
+            contentByEnv: {
+              windows: 'PS> cd C:\\Users\\user\\projets\nPS> Get-Location\nC:\\Users\\user\\projets',
+            },
             label: 'Chemin absolu',
           },
           {
             type: 'info',
             content:
               'Chemin relatif : relatif à votre position actuelle. Chemin absolu : commence par `/`, depuis la racine du système.',
+            contentByEnv: {
+              windows: 'Chemin relatif : relatif à votre position actuelle. Chemin absolu : commence par la lettre du disque, comme `C:\\`.',
+            },
           },
           {
             type: 'code',
             content: '$ cd ..\n$ pwd\n/home\n\n$ cd ~\n$ pwd\n/home/user\n\n# cd - affiche le dossier où il vous ramène\n$ cd -\n/home\n$ pwd\n/home',
+            contentByEnv: {
+              windows: 'PS> cd ..\nPS> Get-Location\nC:\\Users\n\nPS> cd ~\nPS> Get-Location\nC:\\Users\\user\n\n# cd - revient au répertoire précédent, sans rien afficher\nPS> cd -\nPS> Get-Location\nC:\\Users',
+            },
             label: 'Raccourcis utiles',
           },
           {
@@ -533,15 +626,10 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Naviguez dans le répertoire `documents` avec `cd documents`.',
-          instructionByEnv: {
-            windows: 'Naviguez dans le répertoire `documents` avec `Set-Location documents` (ou `cd documents`).',
-          },
-          hint: 'Tapez "cd documents" pour entrer dans ce répertoire',
-          hintByEnv: {
-            windows: 'Tapez "Set-Location documents" ou simplement "cd documents"',
-          },
+          instruction: 'Entrez dans le répertoire `documents`.',
+          hint: 'La commande de la leçon, une espace, puis le nom du répertoire où aller. Pas besoin du chemin complet : il est juste là.',
           validate: validateCd,
+          reached: ({ state }) => inHomeDir(state, 'documents'),
           successMessage: 'Parfait ! Vous savez maintenant vous déplacer dans le système de fichiers.',
         },
       },
@@ -566,21 +654,36 @@ export const curriculum: Module[] = [
             type: 'text',
             content:
               'La commande `mkdir` (Make Directory) crée un nouveau répertoire. Vous pouvez créer un ou plusieurs répertoires à la fois.',
+            contentByEnv: {
+              windows: 'La commande `mkdir` (Make Directory) crée un nouveau répertoire. Vous pouvez créer un ou plusieurs répertoires à la fois. Sous PowerShell, `mkdir` est une forme courte de `New-Item -ItemType Directory`.',
+            },
           },
           {
             type: 'code',
             content: '$ mkdir mon-dossier\n$ ls\ndocuments  downloads  mon-dossier  projets',
+            contentByEnv: {
+              windows: 'PS> mkdir mon-dossier\n# PowerShell affiche les détails du dossier créé\nPS> Get-ChildItem -Directory -Name\ndocuments\ndownloads\nmon-dossier\nprojets',
+            },
             label: 'Créer un répertoire',
           },
           {
             type: 'code',
             content: '$ mkdir -p projets/web/css\n$ ls projets/web\ncss',
+            contentByEnv: {
+              windows: 'PS> mkdir projets\\web\\css\n# PowerShell affiche les détails du dossier créé\nPS> Get-ChildItem projets\\web -Name\ncss',
+            },
             label: 'Créer des répertoires imbriqués (-p)',
+            labelByEnv: {
+              windows: 'Créer des répertoires imbriqués',
+            },
           },
           {
             type: 'info',
             content:
               'L\'option `-p` (parents) crée automatiquement tous les répertoires intermédiaires si ils n\'existent pas encore.',
+            contentByEnv: {
+              windows: 'Sous PowerShell, `mkdir` crée de lui-même tous les répertoires intermédiaires s\'ils n\'existent pas encore : aucune option à ajouter.',
+            },
           },
           {
             type: 'tip',
@@ -589,15 +692,10 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Créez un nouveau répertoire appelé `test` avec `mkdir test`.',
-          instructionByEnv: {
-            windows: 'Créez un répertoire `test` avec `New-Item -ItemType Directory -Name test` ou simplement `mkdir test`.',
-          },
-          hint: 'Tapez "mkdir test" et appuyez sur Entrée',
-          hintByEnv: {
-            windows: 'Tapez "mkdir test" (fonctionne aussi en PowerShell) ou "New-Item -ItemType Directory -Name test"',
-          },
+          instruction: 'Créez un nouveau répertoire nommé `test`.',
+          hint: 'La forme courte de « Make Directory », puis le nom à donner.',
           validate: validateMkdir,
+          reached: ({ state }) => homeDirExists(state, 'test'),
           successMessage: 'Super ! Vous avez créé votre premier répertoire.',
         },
       },
@@ -610,15 +708,24 @@ export const curriculum: Module[] = [
             type: 'text',
             content:
               'La commande `touch` crée un fichier vide s\'il n\'existe pas. Si le fichier existe déjà, elle met à jour sa date de modification.',
+            contentByEnv: {
+              windows: 'Sous PowerShell, `New-Item` (alias `ni`) crée un fichier vide. Si le fichier existe déjà, la commande affiche une erreur au lieu de l\'écraser. C\'est l\'équivalent de `touch` sous Linux et macOS.',
+            },
           },
           {
             type: 'code',
             content: '$ touch fichier.txt\n$ ls\ndocuments  downloads  fichier.txt  projets',
+            contentByEnv: {
+              windows: 'PS> New-Item fichier.txt\nPS> Get-ChildItem -Name -Filter *.txt\nfichier.txt',
+            },
             label: 'Créer un fichier',
           },
           {
             type: 'code',
             content: '$ touch a.txt b.txt c.txt\n$ ls\na.txt  b.txt  c.txt  documents  downloads  projets',
+            contentByEnv: {
+              windows: 'PS> New-Item a.txt, b.txt, c.txt\nPS> Get-ChildItem -Name -Filter *.txt\na.txt\nb.txt\nc.txt',
+            },
             label: 'Créer plusieurs fichiers',
           },
           {
@@ -628,15 +735,11 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Créez un fichier nommé `memo.txt` avec `touch memo.txt`.',
-          instructionByEnv: {
-            windows: 'Créez un fichier `memo.txt` avec `New-Item -ItemType File -Name memo.txt`.',
-          },
-          hint: 'Tapez "touch memo.txt" et appuyez sur Entrée',
-          hintByEnv: {
-            windows: 'Tapez "New-Item -ItemType File -Name memo.txt" ou son alias "ni memo.txt"',
-          },
+          instruction: 'Créez un fichier vide nommé `memo.txt`.',
+          hint: 'La commande de la leçon, puis le nom du fichier à créer.',
+          hintByEnv: { windows: 'Un verbe (New) et un nom (Item), reliés par un tiret, puis le nom du fichier à créer.' },
           validate: validateTouch,
+          reached: ({ state }) => homeFileContent(state, 'memo.txt')?.trim() === '',
           successMessage: 'Parfait ! Vous savez créer des fichiers depuis le terminal.',
         },
       },
@@ -649,38 +752,51 @@ export const curriculum: Module[] = [
             type: 'text',
             content:
               'La commande `cp` (copy) copie un fichier vers une nouvelle destination. Le fichier source n\'est pas modifié.',
+            contentByEnv: {
+              windows: 'La commande `Copy-Item` (raccourcis : `cp`, `copy`) copie un fichier vers une nouvelle destination. Le fichier source n\'est pas modifié.',
+            },
           },
           {
             type: 'code',
-            content: '$ cp documents/notes.txt documents/notes-backup.txt\n$ ls documents\nnotes-backup.txt  notes.txt  rapport.md',
+            content: '$ cp documents/rapport.md documents/rapport-backup.md\n$ ls documents\nnotes.txt  rapport-backup.md  rapport.md',
+            contentByEnv: {
+              windows: 'PS> Copy-Item documents\\rapport.md documents\\rapport-backup.md\nPS> Get-ChildItem documents -Name\nnotes.txt\nrapport-backup.md\nrapport.md',
+            },
             label: 'Copier un fichier',
           },
           {
             type: 'code',
             content: '$ cp -r documents documents-backup\n$ ls\ndocuments  documents-backup  downloads  projets',
+            contentByEnv: {
+              windows: 'PS> Copy-Item -Recurse documents documents-backup\nPS> Get-ChildItem -Directory -Name\ndocuments\ndocuments-backup\ndownloads\nprojets',
+            },
             label: 'Copier un répertoire (-r)',
+            labelByEnv: {
+              windows: 'Copier un répertoire (-Recurse)',
+            },
           },
           {
             type: 'warning',
             content:
               'Pour copier un répertoire, vous devez utiliser l\'option `-r` (récursif). Sans elle, `cp` échouera avec un message d\'erreur.',
+            contentByEnv: {
+              windows: 'Pour copier un répertoire avec son contenu, ajoutez `-Recurse`. Sans lui, `Copy-Item` crée un répertoire vide, sans rien dire.',
+            },
           },
           {
             type: 'tip',
             content:
               'Vous pouvez aussi copier un fichier vers un répertoire : `cp fichier.txt dossier/` copiera le fichier dans ce dossier en conservant son nom.',
+            contentByEnv: {
+              windows: 'Vous pouvez aussi copier un fichier vers un répertoire : `Copy-Item fichier.txt dossier` copiera le fichier dans ce dossier en conservant son nom.',
+            },
           },
         ],
         exercise: {
-          instruction: 'Copiez le fichier `documents/notes.txt` vers `documents/notes-copy.txt`.',
-          instructionByEnv: {
-            windows: 'Copiez `documents/notes.txt` vers `documents/notes-copy.txt` avec `Copy-Item`.',
-          },
-          hint: 'Utilisez "cp documents/notes.txt documents/notes-copy.txt"',
-          hintByEnv: {
-            windows: 'Tapez "Copy-Item documents/notes.txt documents/notes-copy.txt"',
-          },
+          instruction: 'Faites une copie de `documents/notes.txt`. Elle doit s\'appeler `notes-copy.txt` et rester dans `documents`.',
+          hint: 'Deux chemins à donner : d\'abord le fichier à copier, ensuite celui de la copie, répertoire et nom compris.',
           validate: validateCp,
+          reached: notesCopied,
           successMessage: 'Excellent ! Vous maîtrisez la copie de fichiers.',
         },
       },
@@ -693,6 +809,9 @@ export const curriculum: Module[] = [
             type: 'text',
             content:
               'La commande `mv` (move) déplace un fichier ou un répertoire. Elle est aussi utilisée pour renommer des fichiers.',
+            contentByEnv: {
+              windows: 'La commande `Move-Item` (raccourcis : `mv`, `move`) déplace un fichier ou un répertoire. Elle est aussi utilisée pour renommer des fichiers.',
+            },
           },
           {
             type: 'code',
@@ -722,15 +841,10 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Renommez `documents/rapport.md` en `documents/rapport-final.md`.',
-          instructionByEnv: {
-            windows: 'Renommez le fichier avec `Move-Item documents/rapport.md documents/rapport-final.md`.',
-          },
-          hint: 'Utilisez "mv documents/rapport.md documents/rapport-final.md"',
-          hintByEnv: {
-            windows: 'Tapez "Move-Item documents/rapport.md documents/rapport-final.md"',
-          },
+          instruction: 'Renommez `documents/rapport.md` : il doit s\'appeler `rapport-final.md` et rester dans `documents`.',
+          hint: 'Renommer, c\'est déplacer vers un nouveau nom. Donnez l\'ancien chemin, puis le nouveau, répertoire compris.',
           validate: validateMv,
+          reached: reportRenamed,
           successMessage: 'Bravo ! Vous savez maintenant déplacer et renommer des fichiers.',
         },
       },
@@ -743,6 +857,9 @@ export const curriculum: Module[] = [
             type: 'text',
             content:
               'La commande `rm` (remove) supprime des fichiers. Attention : la suppression est définitive, il n\'y a pas de corbeille !',
+            contentByEnv: {
+              windows: 'La commande `Remove-Item` (raccourcis : `rm`, `del`) supprime des fichiers. Attention : la suppression est définitive, il n\'y a pas de corbeille !',
+            },
           },
           {
             type: 'code',
@@ -783,15 +900,11 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Supprimez le fichier `documents/notes.txt` avec `rm`.',
-          instructionByEnv: {
-            windows: 'Supprimez `documents/notes.txt` avec `Remove-Item documents/notes.txt`.',
-          },
-          hint: 'Tapez "rm documents/notes.txt"',
-          hintByEnv: {
-            windows: 'Tapez "Remove-Item documents/notes.txt" ou son alias "del documents/notes.txt"',
-          },
+          instruction: 'Supprimez `documents/notes.txt`, et rien d\'autre.',
+          hint: 'La commande qui supprime, puis le chemin du fichier. Pas d\'option : elle sert aux répertoires.',
+          hintByEnv: { windows: 'Un verbe (Remove) et un nom (Item), reliés par un tiret, puis le chemin du fichier.' },
           validate: validateRm,
+          reached: onlyNotesDeleted,
           successMessage: 'Parfait ! Vous savez supprimer des fichiers. Utilisez cette commande avec précaution !',
         },
       },
@@ -811,29 +924,29 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '$ mkdir -p archives/2025 archives/2026\n$ ls archives\n2025  2026',
+            content: '$ mkdir -p photos/2024 photos/2025\n$ ls photos\n2024  2025',
             label: 'Créer plusieurs dossiers imbriqués (-p)',
             contentByEnv: {
-              windows: '# mkdir crée aussi les dossiers parents qui manquent ; la virgule sépare plusieurs chemins\nPS> mkdir archives\\2025, archives\\2026\n# PowerShell affiche les détails des dossiers créés\nPS> Get-ChildItem archives -Name\n2025\n2026',
+              windows: '# mkdir crée aussi les dossiers parents qui manquent ; la virgule sépare plusieurs chemins\nPS> mkdir photos\\2024, photos\\2025\n# PowerShell affiche les détails des dossiers créés\nPS> Get-ChildItem photos -Name\n2024\n2025',
             },
           },
           {
             type: 'code',
-            content: '$ mkdir -p archives/2026\n$ cp -r documents archives/2026\n$ ls archives/2026/documents\nnotes.txt  rapport.md',
+            content: '$ mkdir sauvegarde\n$ cp -r projets sauvegarde\n$ ls sauvegarde/projets\nREADME.md  script.sh',
             label: 'Copier un dossier avec tout son contenu (-r)',
             labelByEnv: { windows: 'Copier un dossier avec tout son contenu (-Recurse)' },
             contentByEnv: {
-              windows: 'PS> mkdir archives\\2026\n# PowerShell affiche les détails du dossier créé\nPS> Copy-Item -Recurse documents archives\\2026\nPS> Get-ChildItem archives\\2026\\documents -Name\nnotes.txt\nrapport.md',
+              windows: 'PS> mkdir sauvegarde\n# PowerShell affiche les détails du dossier créé\nPS> Copy-Item -Recurse projets sauvegarde\nPS> Get-ChildItem sauvegarde\\projets -Name\n.env\nREADME.md\nscript.sh',
             },
           },
           {
             type: 'code',
-            content: '$ rmdir downloads\n$ rmdir documents\nrmdir: failed to remove \'documents\': Directory not empty',
+            content: '$ mkdir brouillons\n$ rmdir brouillons\n$ rmdir documents\nrmdir: failed to remove \'documents\': Directory not empty',
             label: 'rmdir — supprimer un dossier vide, et seulement vide',
             labelByEnv: { windows: 'Remove-Item — un dossier vide part sans question' },
             contentByEnv: {
-              macos: '$ rmdir downloads\n$ rmdir documents\nrmdir: documents: Directory not empty',
-              windows: 'PS> Remove-Item downloads\n# downloads était vide : supprimé sans question\nPS> Remove-Item documents\n# documents contient des fichiers : PowerShell demande d\'abord une confirmation',
+              macos: '$ mkdir brouillons\n$ rmdir brouillons\n$ rmdir documents\nrmdir: documents: Directory not empty',
+              windows: 'PS> mkdir brouillons\nPS> Remove-Item brouillons\n# brouillons était vide : supprimé sans question\nPS> Remove-Item documents\n# documents contient des fichiers : PowerShell demande d\'abord une confirmation',
             },
           },
           {
@@ -866,24 +979,20 @@ export const curriculum: Module[] = [
         ],
         exercise: {
           instruction: 'Préparez une sauvegarde : créez `archives/2026`, copiez-y tout le dossier `documents`, puis supprimez le dossier vide `downloads`.',
-          instructionByEnv: {
-            windows: 'Préparez une sauvegarde : créez `archives\\2026`, copiez-y tout le dossier `documents`, puis supprimez le dossier vide `downloads`.',
-          },
-          hint: 'Suivez les étapes une par une : chacune donne sa commande.',
-          hintByEnv: { windows: 'Suivez les étapes une par une : chacune donne sa commande PowerShell.' },
+          instructionByEnv: { windows: 'Préparez une sauvegarde : créez `archives\\2026`, copiez-y tout le dossier `documents`, puis supprimez le dossier vide `downloads`.' },
+          hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande avec un autre exemple : à vous de l\'adapter.',
           steps: [
             {
-              instruction: 'Créez `archives/2026` en une seule commande avec `mkdir -p archives/2026`.',
-              instructionByEnv: { windows: 'Créez `archives\\2026` en une seule commande avec `mkdir archives\\2026`.' },
-              hint: 'Tapez : mkdir -p archives/2026',
-              hintByEnv: { windows: 'Tapez : mkdir archives\\2026' },
+              instruction: 'Créez `archives/2026` en une seule commande. Attention : `archives` n\'existe pas encore.',
+              instructionByEnv: { windows: 'Créez `archives\\2026` en une seule commande. Attention : `archives` n\'existe pas encore.' },
+              hint: 'Une option de `mkdir` crée aussi les parents qui manquent.',
+              hintByEnv: { windows: 'Sous PowerShell, `mkdir` crée tout seul les parents qui manquent : donnez-lui le chemin complet.' },
               check: ({ state }) => homeDirExists(state, 'archives', '2026'),
             },
             {
-              instruction: 'Copiez tout le dossier `documents` dans `archives/2026` avec `cp -r documents archives/2026`.',
-              instructionByEnv: { windows: 'Copiez tout le dossier `documents` dans `archives\\2026` avec `Copy-Item -Recurse documents archives\\2026`.' },
-              hint: 'Tapez : cp -r documents archives/2026',
-              hintByEnv: { windows: 'Tapez : Copy-Item -Recurse documents archives\\2026' },
+              instruction: 'Copiez tout le dossier `documents` dans `archives/2026`, avec ses fichiers.',
+              instructionByEnv: { windows: 'Copiez tout le dossier `documents` dans `archives\\2026`, avec ses fichiers.' },
+              hint: 'Pour un dossier, la copie demande une option. Ensuite, ce que vous copiez, puis l\'endroit où le mettre.',
               check: ({ state }) => homeFileContent(state, 'archives', '2026', 'documents', 'notes.txt') !== undefined && homeFileContent(state, 'documents', 'notes.txt') !== undefined,
               warn: ({ state }) => {
                 if (!homeDirExists(state, 'documents')) return DOCUMENTS_GONE;
@@ -894,10 +1003,9 @@ export const curriculum: Module[] = [
               },
             },
             {
-              instruction: 'Le dossier `downloads` est vide : supprimez-le avec `rmdir downloads`.',
-              instructionByEnv: { windows: 'Le dossier `downloads` est vide : supprimez-le avec `Remove-Item downloads`.' },
-              hint: 'Tapez : rmdir downloads',
-              hintByEnv: { windows: 'Tapez : Remove-Item downloads' },
+              instruction: 'Le dossier `downloads` est vide : supprimez-le.',
+              hint: 'Une commande ne supprime que les dossiers vides : c\'est la plus sûre ici.',
+              hintByEnv: { windows: 'La commande qui supprime un fichier supprime aussi un dossier vide, sans option.' },
               check: ({ state }) => !homeDirExists(state, 'downloads') && homeFileContent(state, 'documents', 'notes.txt') !== undefined,
               warn: ({ state }) => (homeFileContent(state, 'documents', 'notes.txt') === undefined ? DOCUMENTS_GONE : undefined),
             },
@@ -905,6 +1013,9 @@ export const curriculum: Module[] = [
           successMessage: 'Vous savez organiser une arborescence : créer d\'un coup, copier un dossier entier et supprimer prudemment les dossiers vides.',
         },
       },
+      espaceDisque,
+      tar,
+      zip,
       {
         id: 'find',
         title: 'find — Retrouver un fichier',
@@ -921,20 +1032,20 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '$ find . -name \'*.md\' | sort\n./documents/rapport.md\n./projets/README.md\n$ find . -iname \'readme*\'\n./projets/README.md',
+            content: '$ find . -name \'*.txt\' | sort\n./documents/notes.txt\n$ find . -iname \'readme*\'\n./projets/README.md',
             label: 'Chercher par nom (-name, -iname)',
             labelByEnv: { windows: 'Chercher par nom (-Filter)' },
             contentByEnv: {
-              windows: 'PS> Get-ChildItem -Recurse -Filter *.md -Name\ndocuments\\rapport.md\nprojets\\README.md\n# Sous Windows, les majuscules ne comptent pas\nPS> Get-ChildItem -Recurse -Filter readme* -Name\nprojets\\README.md',
+              windows: 'PS> Get-ChildItem -Recurse -Filter *.txt -Name\ndocuments\\notes.txt\n# Sous Windows, les majuscules ne comptent pas\nPS> Get-ChildItem -Recurse -Filter readme* -Name\nprojets\\README.md',
             },
           },
           {
             type: 'code',
-            content: '$ find . -type d | sort\n.\n./documents\n./downloads\n./projets\n$ find projets -type f | sort\nprojets/.env\nprojets/README.md\nprojets/script.sh',
+            content: '$ find projets -type d\nprojets\n$ find projets -type f | sort\nprojets/.env\nprojets/README.md\nprojets/script.sh',
             label: 'Chercher par type : d = dossier, f = fichier',
             labelByEnv: { windows: 'Seulement les dossiers (-Directory) ou les fichiers (-File)' },
             contentByEnv: {
-              windows: 'PS> Get-ChildItem -Recurse -Directory -Name\ndocuments\ndownloads\nprojets\nPS> Get-ChildItem projets -Recurse -File -Name\n.env\nREADME.md\nscript.sh',
+              windows: 'PS> mkdir projets\\web\\css\nPS> Get-ChildItem projets -Recurse -Directory -Name\nweb\nweb\\css\nPS> Get-ChildItem projets -Recurse -File -Name\n.env\nREADME.md\nscript.sh',
             },
           },
           {
@@ -949,7 +1060,7 @@ export const curriculum: Module[] = [
           {
             type: 'warning',
             content:
-              'Mettez le motif entre apostrophes : `find . -name \'*.md\'`. Sans elles, le shell remplace `*.md` par les fichiers `.md` du dossier courant AVANT de lancer `find`, et la recherche ne porte plus sur le bon motif.',
+              'Mettez le motif entre apostrophes : `find . -name \'*.txt\'`. Sans elles, le shell remplace `*.txt` par les fichiers `.txt` du dossier courant AVANT de lancer `find`, et la recherche ne porte plus sur le bon motif.',
             contentByEnv: {
               windows:
                 'PowerShell ne remplace pas `*.md` avant de lancer la commande : c\'est `-Filter` qui l\'interprète. Les apostrophes restent utiles dès qu\'un nom contient une espace : `-Filter \'mes notes*\'`.',
@@ -967,27 +1078,23 @@ export const curriculum: Module[] = [
         ],
         exercise: {
           instruction: 'Fouillez votre dossier personnel : retrouvez les fichiers Markdown, listez les dossiers, puis débusquez un fichier `.env` oublié.',
-          hint: 'Suivez les étapes une par une : chacune donne sa commande.',
+          hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande avec un autre exemple : à vous de l\'adapter.',
           steps: [
             {
-              instruction: 'Retrouvez tous les fichiers `.md` avec `find . -name \'*.md\'`.',
-              instructionByEnv: { windows: 'Retrouvez tous les fichiers `.md` avec `Get-ChildItem -Recurse -Filter *.md -Name`.' },
-              hint: 'Tapez : find . -name \'*.md\'',
-              hintByEnv: { windows: 'Tapez : Get-ChildItem -Recurse -Filter *.md -Name' },
+              instruction: 'Retrouvez tous les fichiers `.md`, ici et dans tous les sous-dossiers.',
+              hint: 'D\'abord l\'endroit où chercher (le point), puis le critère du nom. L\'étoile remplace le début du nom.',
+              hintByEnv: { windows: 'Trois paramètres : un pour descendre dans les sous-dossiers, un pour filtrer les noms, un pour n\'afficher que les chemins.' },
               check: ({ lines }) => foundPath(lines, 'documents', 'rapport.md') && foundPath(lines, 'projets', 'README.md') && !printed(lines).includes('notes.txt'),
             },
             {
-              instruction: 'Listez seulement les dossiers avec `find . -type d`.',
-              instructionByEnv: { windows: 'Listez seulement les dossiers avec `Get-ChildItem -Recurse -Directory -Name`.' },
-              hint: 'Tapez : find . -type d',
-              hintByEnv: { windows: 'Tapez : Get-ChildItem -Recurse -Directory -Name' },
+              instruction: 'Listez maintenant tous les dossiers, et rien que les dossiers.',
+              hint: 'Cherchez par type au lieu du nom : une lettre désigne les dossiers.',
+              hintByEnv: { windows: 'Un paramètre ne garde que les dossiers. Continuez à descendre partout.' },
               check: ({ command, lines }) => /-type\s+d\b|-directory\b/i.test(command) && !printedError(lines) && printed(lines).includes('downloads'),
             },
             {
-              instruction: 'Un fichier `.env` (des mots de passe, en vrai) traîne quelque part : retrouvez-le avec `find . -name \'.env\'`.',
-              instructionByEnv: { windows: 'Un fichier `.env` (des mots de passe, en vrai) traîne quelque part : retrouvez-le avec `Get-ChildItem -Recurse -Filter .env -Name`.' },
-              hint: 'Tapez : find . -name \'.env\'',
-              hintByEnv: { windows: 'Tapez : Get-ChildItem -Recurse -Filter .env -Name' },
+              instruction: 'Un fichier `.env` (des mots de passe, en vrai) traîne quelque part : retrouvez-le.',
+              hint: 'Comme à la première étape, avec le nom exact du fichier.',
               check: ({ lines }) => foundPath(lines, 'projets', '.env') && !printed(lines).includes('README.md'),
             },
           ],
@@ -1098,15 +1205,24 @@ export const curriculum: Module[] = [
             type: 'text',
             content:
               'La commande `cat` (concatenate) affiche le contenu d\'un ou plusieurs fichiers dans le terminal. C\'est la façon la plus simple de lire un fichier.',
+            contentByEnv: {
+              windows: 'La commande `Get-Content` (raccourcis : `gc`, `cat`) affiche le contenu d\'un ou plusieurs fichiers dans le terminal. C\'est la façon la plus simple de lire un fichier.',
+            },
           },
           {
             type: 'code',
-            content: '$ cat documents/notes.txt\nMes notes importantes\nTâches du jour:\n1. Apprendre les commandes bash\n2. Pratiquer la navigation\n3. Maîtriser les permissions\nFin du fichier',
+            content: '$ cat documents/rapport.md\n# Rapport Mensuel\n\n## Introduction\nCe rapport résume les activités du mois.\n\n## Section 1\nLes objectifs ont été atteints à 95%.\n\n## Conclusion\nExcellent travail de l\'équipe.',
+            contentByEnv: {
+              windows: 'PS> Get-Content documents\\rapport.md\n# Rapport Mensuel\n\n## Introduction\nCe rapport résume les activités du mois.\n\n## Section 1\nLes objectifs ont été atteints à 95%.\n\n## Conclusion\nExcellent travail de l\'équipe.',
+            },
             label: 'Afficher un fichier',
           },
           {
             type: 'code',
-            content: '$ cat documents/notes.txt documents/rapport.md\n# Affiche notes.txt, puis rapport.md juste en dessous, sans séparation',
+            content: '$ cat documents/rapport.md projets/README.md\n# Affiche rapport.md, puis README.md juste en dessous, sans séparation',
+            contentByEnv: {
+              windows: 'PS> Get-Content documents\\rapport.md, projets\\README.md\n# Affiche rapport.md, puis README.md juste en dessous, sans séparation',
+            },
             label: 'Concaténer plusieurs fichiers',
           },
           {
@@ -1116,15 +1232,11 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Affichez le contenu du fichier `documents/notes.txt` avec `cat`.',
-          instructionByEnv: {
-            windows: 'Affichez le contenu de `documents/notes.txt` avec `Get-Content documents/notes.txt`.',
-          },
-          hint: 'Tapez "cat documents/notes.txt"',
-          hintByEnv: {
-            windows: 'Tapez "Get-Content documents/notes.txt" ou son alias "gc documents/notes.txt"',
-          },
+          instruction: 'Que contient `documents/notes.txt` ? Affichez tout le fichier.',
+          hint: 'La commande de la leçon, puis le chemin du fichier, répertoire compris.',
+          hintByEnv: { windows: 'Un verbe (Get) et un nom (Content), reliés par un tiret, puis le chemin du fichier.' },
           validate: validateCat,
+          reached: showsWholeFile('documents', 'notes.txt'),
           successMessage: 'Parfait ! Vous pouvez maintenant lire le contenu des fichiers.',
         },
       },
@@ -1137,38 +1249,52 @@ export const curriculum: Module[] = [
             type: 'text',
             content:
               '`head` affiche les premières lignes d\'un fichier et `tail` affiche les dernières. Très utile pour les gros fichiers de logs.',
+            contentByEnv: {
+              windows: 'Sous PowerShell, `Get-Content` lit un fichier, et deux options choisissent la partie à afficher : `-TotalCount` pour les premières lignes, `-Tail` pour les dernières. Ce sont les équivalents de `head` et `tail`, très utiles pour les gros fichiers de logs.',
+            },
           },
           {
             type: 'code',
-            content: '$ head documents/rapport.md\n# Rapport Mensuel\n\n## Introduction\nCe rapport résume les activités du mois.',
+            content: '$ head documents/rapport.md\n# Rapport Mensuel\n\n## Introduction\nCe rapport résume les activités du mois.\n\n## Section 1\nLes objectifs ont été atteints à 95%.\n\n## Conclusion\nExcellent travail de l\'équipe.',
+            contentByEnv: {
+              windows: 'PS> Get-Content documents/rapport.md -TotalCount 4\n# Rapport Mensuel\n\n## Introduction\nCe rapport résume les activités du mois.',
+            },
+            labelByEnv: { windows: '-TotalCount (premières lignes)' },
             label: 'head (10 premières lignes par défaut)',
           },
           {
             type: 'code',
-            content: '$ head -n 3 documents/rapport.md\n# Rapport Mensuel\n\n## Introduction',
+            content: '$ head -n 2 documents/notes.txt\nMes notes importantes\nTâches du jour:',
+            contentByEnv: {
+              windows: 'PS> Get-Content documents/notes.txt | Select-Object -First 2\nMes notes importantes\nTâches du jour:',
+            },
+            labelByEnv: { windows: 'Select-Object -First (la même chose avec un pipe)' },
             label: 'head -n (nombre de lignes)',
           },
           {
             type: 'code',
-            content: '$ tail -n 2 documents/rapport.md\n\n## Conclusion\nExcellent travail de l\'équipe.',
+            content: '$ tail -n 2 documents/rapport.md\n## Conclusion\nExcellent travail de l\'équipe.',
+            contentByEnv: {
+              windows: 'PS> Get-Content documents/rapport.md -Tail 2\n## Conclusion\nExcellent travail de l\'équipe.',
+            },
+            labelByEnv: { windows: '-Tail (dernières lignes)' },
             label: 'tail -n (dernières lignes)',
           },
           {
             type: 'info',
             content:
               '`tail -f fichier.log` suit un fichier en temps réel — très utile pour surveiller des logs de serveur.',
+            contentByEnv: {
+              windows: '`Get-Content fichier.log -Wait` suit un fichier en temps réel : très utile pour surveiller des logs de serveur. `Ctrl+C` arrête le suivi.',
+            },
           },
         ],
         exercise: {
-          instruction: 'Affichez les 3 premières lignes de `documents/rapport.md` avec `head -n 3`.',
-          instructionByEnv: {
-            windows: 'Affichez les 3 premières lignes avec `Get-Content documents/rapport.md | Select-Object -First 3`.',
-          },
-          hint: 'Tapez "head -n 3 documents/rapport.md"',
-          hintByEnv: {
-            windows: 'Tapez "Get-Content documents/rapport.md | Select-Object -First 3"',
-          },
+          instruction: 'Affichez seulement les 3 premières lignes de `documents/rapport.md`.',
+          hint: 'Sans option, la commande du début de fichier montre 10 lignes. Une option suivie d\'un nombre change ça.',
+          hintByEnv: { windows: 'Deux chemins possibles : l\'option de `Get-Content` pour les premières lignes, ou un pipe vers `Select-Object`.' },
           validate: validateHeadTail,
+          reached: showsFirstLines(3, 'documents', 'rapport.md'),
           successMessage: 'Excellent ! Vous maîtrisez la lecture partielle de fichiers.',
         },
       },
@@ -1181,38 +1307,50 @@ export const curriculum: Module[] = [
             type: 'text',
             content:
               '`grep` (Global Regular Expression Print) recherche un motif (pattern) dans un fichier et affiche toutes les lignes contenant ce motif.',
+            contentByEnv: {
+              windows: 'Sous PowerShell, `Select-String` (alias `sls`) recherche un motif (pattern) dans un fichier et affiche toutes les lignes contenant ce motif. C\'est l\'équivalent de `grep`.',
+            },
           },
           {
             type: 'code',
             content: '$ grep "notes" documents/notes.txt\nMes notes importantes',
+            contentByEnv: {
+              windows: 'PS> Select-String "notes" documents/notes.txt\ndocuments\\notes.txt:1:Mes notes importantes',
+            },
             label: 'Recherche simple',
           },
           {
             type: 'code',
             content: '$ grep -n "Section" documents/rapport.md\n6:## Section 1',
+            contentByEnv: {
+              windows: 'PS> Select-String "Section" documents/rapport.md\ndocuments\\rapport.md:6:## Section 1',
+            },
+            labelByEnv: { windows: 'Le résultat donne le fichier et le numéro de ligne' },
             label: 'grep -n (avec numéros de lignes)',
           },
           {
             type: 'code',
             content: '$ grep -i "rapport" documents/rapport.md\n# Rapport Mensuel',
+            contentByEnv: {
+              windows: 'PS> Select-String "mensuel" documents/rapport.md\ndocuments\\rapport.md:1:# Rapport Mensuel\n\nPS> Select-String "Mensuel" documents/rapport.md -CaseSensitive\ndocuments\\rapport.md:1:# Rapport Mensuel',
+            },
+            labelByEnv: { windows: 'Majuscules ignorées par défaut, sauf avec -CaseSensitive' },
             label: 'grep -i (insensible à la casse)',
           },
           {
             type: 'tip',
             content:
               'Vous pouvez utiliser des expressions régulières avec grep pour des recherches très puissantes : `grep "^#" fichier.md` trouve toutes les lignes commençant par #.',
+            contentByEnv: {
+              windows: 'Vous pouvez utiliser des expressions régulières avec `Select-String` pour des recherches très puissantes : `Select-String "^#" fichier.md` trouve toutes les lignes commençant par #.',
+            },
           },
         ],
         exercise: {
-          instruction: 'Recherchez le mot "important" dans `documents/notes.txt` avec `grep`.',
-          instructionByEnv: {
-            windows: 'Recherchez "important" dans `documents/notes.txt` avec `Select-String "important" documents/notes.txt`.',
-          },
-          hint: 'Tapez "grep important documents/notes.txt" (ou avec guillemets)',
-          hintByEnv: {
-            windows: 'Tapez "Select-String \\"important\\" documents/notes.txt"',
-          },
+          instruction: 'Dans `documents/notes.txt`, n\'affichez que les lignes qui contiennent le mot `important`.',
+          hint: 'Le mot cherché vient d\'abord, le fichier ensuite.',
           validate: validateGrep,
+          reached: showsImportantLines,
           successMessage: 'Bravo ! La recherche dans les fichiers est l\'un des outils les plus puissants du terminal.',
         },
       },
@@ -1225,36 +1363,51 @@ export const curriculum: Module[] = [
             type: 'text',
             content:
               '`wc` (Word Count) compte les lignes, les mots et les octets d\'un fichier. Très utile pour analyser la taille du contenu.',
+            contentByEnv: {
+              windows: 'Sous PowerShell, `Measure-Object` compte les lignes, les mots et les caractères de ce qu\'il reçoit par le pipe. C\'est l\'équivalent de `wc` (Word Count).',
+            },
           },
           {
             type: 'code',
             content: '$ wc documents/notes.txt\n  6  22 143 documents/notes.txt',
+            contentByEnv: {
+              windows: 'PS> Get-Content documents/notes.txt | Measure-Object -Line -Word -Character\n\nLines Words Characters Property\n----- ----- ---------- --------\n    6    22        135',
+            },
+            labelByEnv: { windows: 'Measure-Object (lignes, mots, caractères)' },
             label: 'wc complet (lignes mots octets)',
           },
           {
             type: 'code',
             content: '$ wc -l documents/notes.txt\n6 documents/notes.txt\n\n$ wc -w documents/notes.txt\n22 documents/notes.txt\n\n$ wc -c documents/notes.txt\n143 documents/notes.txt',
+            contentByEnv: {
+              windows: 'PS> (Get-Content documents/notes.txt).Count\n6',
+            },
+            labelByEnv: { windows: '(…).Count (seulement le nombre de lignes)' },
             label: 'Options -l (lignes) -w (mots) -c (octets)',
           },
           {
             type: 'tip',
             content:
               'Combinez `wc` avec un pipe : `ls | wc -l` compte le nombre de fichiers dans un répertoire.',
+            contentByEnv: {
+              windows: '`(Get-ChildItem).Count` compte le nombre d\'éléments dans un répertoire, comme `ls | wc -l` sous Linux et macOS. Attention : `Measure-Object -Line` saute les lignes vides, `.Count` les compte.',
+            },
           },
         ],
         exercise: {
-          instruction: 'Comptez le nombre de lignes dans `documents/rapport.md` avec `wc -l`.',
-          instructionByEnv: {
-            windows: 'Comptez les lignes avec `(Get-Content documents/rapport.md).Count`.',
-          },
-          hint: 'Tapez "wc -l documents/rapport.md"',
-          hintByEnv: {
-            windows: 'Tapez "(Get-Content documents/rapport.md).Count"',
-          },
+          instruction: 'Combien de lignes contient `documents/rapport.md` ? Faites-les compter par le terminal, et rien que les lignes.',
+          hint: 'La commande compte trois choses. Une option d\'une lettre ne garde que les lignes (lines, en anglais).',
+          hintByEnv: { windows: 'Lisez le fichier entre parenthèses, puis demandez combien il y a d\'éléments.' },
           validate: validateWc,
+          reached: countsReportLines,
           successMessage: 'Parfait ! Vous savez analyser la taille d\'un fichier.',
         },
       },
+      trier,
+      compter,
+      decouper,
+      comparer,
+      missionLecture,
     ],
   },
   {
@@ -1276,38 +1429,50 @@ export const curriculum: Module[] = [
             type: 'text',
             content:
               'Chaque fichier et répertoire Unix a des permissions qui définissent qui peut le lire, l\'écrire ou l\'exécuter. On les voit avec `ls -l`.',
+            contentByEnv: {
+              windows: 'Sous Windows, chaque fichier porte une liste de contrôle d\'accès (ACL, Access Control List) : elle dit qui peut le lire, le modifier ou l\'exécuter. On la lit avec `icacls`.',
+            },
           },
           {
             type: 'code',
             content: '$ ls -l\ntotal 3\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 documents\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 downloads\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 projets\n\n$ ls -l documents/notes.txt\n-rw-r--r-- 1 user user    143 Mar 30 10:00 documents/notes.txt',
+            contentByEnv: {
+              windows: 'PS> icacls projets/script.sh\nprojets/script.sh NT AUTHORITY\\SYSTEM:(I)(F)\n                  BUILTIN\\Administrators:(I)(F)\n                  user:(I)(M)\n                  BUILTIN\\Users:(I)(RX)\n\nSuccessfully processed 1 files; Failed processing 0 files',
+            },
             label: 'Affichage des permissions',
           },
           {
             type: 'info',
             content:
               'Le premier caractère : `-` = fichier, `d` = répertoire. Ensuite : 3 groupes de 3 caractères pour le propriétaire, le groupe, et les autres. r=lecture, w=écriture, x=exécution.',
+            contentByEnv: {
+              windows: 'Chaque ligne donne un compte ou un groupe, puis ses droits : `(F)` contrôle total, `(M)` modification, `(RX)` lecture et exécution, `(R)` lecture seule. `(I)` signale un droit hérité du dossier parent.',
+            },
           },
           {
             type: 'code',
             content: '-  rw-  r--  r--\n│   │    │    └── Autres : lecture seule\n│   │    └─────── Groupe : lecture seule  \n│   └──────────── Propriétaire : lecture + écriture\n└──────────────── Type : fichier',
+            contentByEnv: {
+              windows: 'user:(I)(M)\n│     │  └── Droit : modifier (M)\n│     └───── Hérité (I) du dossier parent\n└─────────── Compte concerné : user',
+            },
             label: 'Décomposition',
           },
           {
             type: 'tip',
             content:
               'Les permissions sont aussi représentées en octal : r=4, w=2, x=1. Donc `rwxr-xr-x` = 755 et `rw-r--r--` = 644.',
+            contentByEnv: {
+              windows: 'Linux et macOS notent les droits autrement, avec trois groupes de lettres : `rwxr-xr-x`. Vous croiserez cette écriture sur les serveurs.',
+            },
           },
         ],
         exercise: {
-          instruction: 'Utilisez `ls -l` pour voir les permissions de tous les fichiers.',
-          instructionByEnv: {
-            windows: 'Utilisez `Get-Acl documents/notes.txt` pour voir les permissions du fichier.',
-          },
-          hint: 'Tapez "ls -l" pour voir les permissions',
-          hintByEnv: {
-            windows: 'Tapez "Get-Acl documents/notes.txt" pour afficher les droits d\'accès',
-          },
+          instruction: 'Qui a le droit de lire et de modifier ce qui se trouve ici ? Affichez les permissions de tout le contenu du répertoire courant.',
+          instructionByEnv: { windows: 'Qui a accès au fichier `documents/notes.txt` ? Affichez la liste de ses droits.' },
+          hint: 'La commande qui liste un répertoire, avec l\'option du format long.',
+          hintByEnv: { windows: 'La commande de la théorie, suivie du chemin d\'un autre fichier.' },
           validate: validateComprendrePermissions,
+          reached: (ctx) => listsHereInFull(ctx) || readsRights('documents/notes.txt')(ctx),
           successMessage: 'Vous voyez maintenant les permissions de chaque fichier !',
         },
       },
@@ -1327,10 +1492,10 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '$ chmod 755 projets/script.sh\n$ ls -l projets/script.sh\n-rwxr-xr-x 1 user user     68 Mar 30 10:00 projets/script.sh',
+            content: '$ chmod 600 documents/notes.txt\n$ ls -l documents/notes.txt\n-rw------- 1 user user    143 Mar 30 10:00 documents/notes.txt',
             label: 'Notation octale (Linux/macOS)',
             contentByEnv: {
-              windows: 'PS> icacls documents\\notes.txt\nnotes.txt BUILTIN\\Administrators:(I)(F)\n          NT AUTHORITY\\SYSTEM:(I)(F)\n          user:(I)(M)\n\nPS> Set-ExecutionPolicy RemoteSigned\n# Autorise les scripts locaux non signés',
+              windows: 'PS> icacls documents\\notes.txt\nnotes.txt BUILTIN\\Administrators:(I)(F)\n          NT AUTHORITY\\SYSTEM:(I)(F)\n          user:(I)(M)\n\nPS> Set-ExecutionPolicy -Scope Process RemoteSigned\n# Autorise les scripts locaux non signés, dans cette fenêtre seulement\n# Portées : Process (cette fenêtre), CurrentUser (votre compte), LocalMachine (tout le PC)',
             },
             labelByEnv: {
               windows: 'Afficher et modifier les permissions (Windows)',
@@ -1338,10 +1503,10 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '$ chmod +x script.sh   # ajouter exécution à tous\n$ chmod u+x script.sh  # ajouter exécution au propriétaire\n$ chmod o-r fichier.txt # retirer lecture aux autres\n$ chmod 644 fichier.txt # rw-r--r--',
+            content: '$ chmod +x outil.sh    # ajouter exécution à tous\n$ chmod u+x outil.sh   # ajouter exécution au propriétaire\n$ chmod o-r documents/notes.txt # retirer lecture aux autres\n$ chmod 644 documents/notes.txt # rw-r--r--',
             label: 'Notation symbolique (Linux/macOS)',
             contentByEnv: {
-              windows: 'PS> icacls documents\\notes.txt /grant user:(R)\n# Accorder lecture à un utilisateur\nPS> icacls documents\\notes.txt /deny Invitds:(W)\n# Refuser l\'écriture aux invités\nPS> icacls documents\\notes.txt /reset\n# Réinitialiser aux permissions héritées',
+              windows: 'PS> icacls documents\\notes.txt /grant "user:(R)"\n# Accorder lecture à un utilisateur\nPS> icacls documents\\notes.txt /deny "bob:(W)"\n# Refuser l\'écriture au compte bob\nPS> icacls documents\\notes.txt /reset\n# Réinitialiser aux permissions héritées',
             },
             labelByEnv: {
               windows: 'icacls — modifier les droits d\'accès',
@@ -1367,15 +1532,13 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Rendez le script `projets/script.sh` exécutable avec `chmod +x`.',
-          instructionByEnv: {
-            windows: 'Sur Windows, définissez la politique d\'exécution avec `Set-ExecutionPolicy RemoteSigned`.',
-          },
-          hint: 'Tapez "chmod +x projets/script.sh"',
-          hintByEnv: {
-            windows: 'Tapez "Set-ExecutionPolicy RemoteSigned" (requis pour exécuter des scripts PS1)',
-          },
+          instruction: 'Le script `projets/script.sh` refuse de se lancer : il lui manque le droit d\'exécution. Donnez-le-lui.',
+          instructionByEnv: { windows: 'Un PC neuf refuse tous les scripts PowerShell. Autorisez les vôtres, pour votre compte seulement, sans ouvrir la porte aux scripts téléchargés et non signés.' },
+          hint: 'La commande de la leçon, un plus suivi de la lettre du droit d\'exécuter, puis le chemin du script.',
+          hintByEnv: { windows: 'La théorie le fait pour une seule fenêtre. Gardez la même politique, et changez la portée.' },
           validate: validateChmod,
+          reached: ({ env, state }) => env !== 'windows' && homeFileMode(state, 'projets', 'script.sh')?.[3] === 'x',
+          setup: scriptNotExecutable,
           successMessage: 'Super ! Vous maîtrisez les permissions d\'exécution.',
         },
       },
@@ -1410,7 +1573,7 @@ export const curriculum: Module[] = [
             content: '$ sudo chown -R user:user /home/user/projets\n# -R : récursif sur tout un dossier',
             label: 'chown récursif',
             contentByEnv: {
-              windows: 'PS> takeown /f C:\\projets /r /d y\n# /r : récursif, /d y : répondre oui\nPS> icacls C:\\projets /grant user:(OI)(CI)F /t\n# (OI)(CI) : hériter, F : Full Control, /t : récursif',
+              windows: 'PS> takeown /f projets /r /d y\n# /r : récursif, /d y : répondre oui\nPS> icacls projets /grant "user:(OI)(CI)F" /t\n# (OI)(CI) : hériter, F : Full Control, /t : récursif\n# Les guillemets sont obligatoires : sans eux, PowerShell exécute ce qui est entre parenthèses',
             },
             labelByEnv: {
               windows: 'Prise de possession récursive',
@@ -1432,38 +1595,33 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Le fichier `documents/rapport.txt` a été créé avec `sudo` : il appartient à root et vous ne pouvez plus le modifier (essayez : `echo test >> documents/rapport.txt`). Repérez son propriétaire avec `ls -l documents`, puis reprenez-le avec `sudo chown`.',
-          instructionByEnv: {
-            windows: 'Listez le dossier avec `Get-ChildItem documents`, puis affichez le propriétaire d\'un fichier avec `Get-Acl documents/notes.txt`.',
-          },
-          hint: 'Tapez "ls -l documents", puis "sudo chown user documents/rapport.txt"',
-          hintByEnv: {
-            windows: 'Tapez "Get-ChildItem documents", puis "Get-Acl documents/notes.txt"',
-          },
+          instruction: 'Le fichier `documents/rapport.txt` a été créé avec `sudo` : il appartient à root et vous ne pouvez plus le modifier. Repérez son propriétaire, puis reprenez-le.',
+          instructionByEnv: { windows: 'Listez le dossier `documents`, puis affichez les droits et les comptes du fichier `documents/rapport.md`.' },
+          hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande avec un autre exemple : à vous de l\'adapter.',
           steps: [
             {
-              instruction: 'Affichez le propriétaire de chaque fichier avec `ls -l documents`.',
-              instructionByEnv: { windows: 'Listez le dossier avec `Get-ChildItem documents`.' },
-              hint: 'Tapez : ls -l documents',
-              hintByEnv: { windows: 'Tapez : Get-ChildItem documents' },
+              instruction: 'À qui appartient chaque fichier du dossier `documents` ? Affichez-le.',
+              instructionByEnv: { windows: 'Listez le contenu du dossier `documents`.' },
+              hint: 'Le format long de la commande qui liste : le propriétaire est dans la troisième colonne.',
+              hintByEnv: { windows: 'Le verbe Get, un tiret, ChildItem, puis le nom du dossier.' },
               // Observation step, checked on what the terminal shows: any long listing
               // that displays the owner of rapport.txt. Also done once the file is back.
               check: (ctx) => {
                 if (printedError(ctx.lines)) return false;
                 const shown = printed(ctx.lines);
                 if (ctx.env === 'windows') {
-                  return (/^(get-childitem|gci|dir|ls)\b/i.test(ctx.command.trim()) && /\bnotes\.txt\b/.test(shown)) || stepAccepts(validateChown, ctx);
+                  return (/^(get-childitem|gci|dir|ls)\b/i.test(ctx.command.trim()) && /\bnotes\.txt\b/.test(shown)) || readsRights('documents/rapport.md')(ctx);
                 }
                 return /^-[rwx-]{9}\s+\d+\s+\S+\s+\S+\s.*\brapport\.txt$/m.test(shown) || reportTakenBack(ctx.state);
               },
               warn: ({ env, state }) => (env !== 'windows' && reportOwner(state) === undefined ? REPORT_GONE : undefined),
             },
             {
-              instruction: '`rapport.txt` appartient à `root`. Rendez-le à votre compte avec `sudo chown user documents/rapport.txt`.',
-              instructionByEnv: { windows: 'Affichez le propriétaire d\'un fichier avec `Get-Acl documents/notes.txt`.' },
-              hint: 'Tapez : sudo chown user documents/rapport.txt',
-              hintByEnv: { windows: 'Tapez : Get-Acl documents/notes.txt' },
-              check: (ctx) => (ctx.env === 'windows' ? stepAccepts(validateChown, ctx) : reportTakenBack(ctx.state)),
+              instruction: '`rapport.txt` appartient à `root`. Rendez-le à votre compte, `user`.',
+              instructionByEnv: { windows: 'Affichez maintenant la liste des droits du fichier `documents/rapport.md`.' },
+              hint: 'Seul l\'administrateur peut le faire : mettez `sudo` devant. Ensuite la commande de la leçon, le nouveau propriétaire, puis le chemin du fichier.',
+              hintByEnv: { windows: 'La commande de la théorie qui lit une ACL, sans la partie après le pipe.' },
+              check: (ctx) => (ctx.env === 'windows' ? readsRights('documents/rapport.md')(ctx) : reportTakenBack(ctx.state)),
               warn: ({ command, env, state, lines }) => {
                 if (env === 'windows') return undefined;
                 const owner = reportOwner(state);
@@ -1490,10 +1648,10 @@ export const curriculum: Module[] = [
           {
             type: 'text',
             content:
-              '`sudo` (Super User Do) permet d\'exécuter une commande avec les droits root (administrateur système). C\'est le mécanisme de principe du moindre privilège : vous travaillez normalement en utilisateur, et n\'élevez vos droits que quand c\'est nécessaire.',
+              '`sudo` (Super User Do) permet d\'exécuter une commande avec les droits root (administrateur système). C\'est le mécanisme de principe du moindre privilège : vous travaillez normalement en utilisateur, et n\'élevez vos droits que quand c\'est nécessaire. Pour savoir quel compte exécute vos commandes, demandez-le à `whoami` (« qui suis-je ? »).',
             contentByEnv: {
               windows:
-                'Sur Windows, l\'équivalent est "Exécuter en tant qu\'administrateur". En PowerShell, on utilise `Start-Process` avec `-Verb RunAs`, ou on ouvre directement un terminal administrateur.',
+                'Sur Windows, l\'équivalent est "Exécuter en tant qu\'administrateur". En PowerShell, on utilise `Start-Process` avec `-Verb RunAs`, ou on ouvre directement un terminal administrateur. Pour savoir quel compte exécute vos commandes, demandez-le à `whoami` (« qui suis-je ? »).',
             },
           },
           {
@@ -1520,22 +1678,188 @@ export const curriculum: Module[] = [
               'La configuration de sudo se trouve dans `/etc/sudoers` (éditable avec `visudo`). Elle définit qui peut exécuter quoi avec sudo. Sur Ubuntu, les membres du groupe `sudo` ont accès complet.',
           },
           {
+            type: 'code',
+            content: '$ sudo -l\n[sudo] password for user: ****\nMatching Defaults entries for user on terminal-lab:\n    env_reset, mail_badpass,\n    secure_path=/usr/local/sbin\\:/usr/local/bin\\:/usr/sbin\\:/usr/bin\\:/sbin\\:/bin\\:/snap/bin,\n    use_pty\n\nUser user may run the following commands on terminal-lab:\n    (ALL : ALL) ALL',
+            label: 'sudo -l — ce que votre compte a le droit de faire',
+            contentByEnv: {
+              macos: '$ sudo -l\n[sudo] password for user: ****\n# Les « Defaults » affichés diffèrent sur un Mac ; la fin se lit pareil :\nUser user may run the following commands on terminal-lab:\n    (ALL : ALL) ALL',
+              windows: '# Windows n\'a pas de sudo -l. Pour voir ce que votre compte peut faire :\n#   whoami /groups   montre si vous êtes membre de Administrators\n#   whoami /priv     liste les privilèges de votre session',
+            },
+            labelByEnv: {
+              windows: 'Les droits de votre compte (Windows)',
+            },
+          },
+          {
+            type: 'text',
+            content:
+              'Lisez la dernière ligne de `sudo -l` de gauche à droite : `(ALL : ALL)` signifie « en tant que n\'importe quel utilisateur et n\'importe quel groupe », et le dernier `ALL` « n\'importe quelle commande ». Votre compte est donc administrateur complet. Sur un serveur bien réglé, un compte de service n\'a qu\'une ou deux commandes précises, par exemple `(root) /usr/bin/systemctl restart nginx`.',
+            contentByEnv: {
+              windows:
+                'Sous Windows, un compte membre du groupe `Administrators` peut tout faire après la confirmation de l\'UAC. Un compte de service bien réglé n\'a que les privilèges dont il a besoin.',
+            },
+          },
+          {
+            type: 'warning',
+            content:
+              '**Le regard de l\'attaquant.** `sudo -l` est l\'une des premières commandes d\'un testeur d\'intrusion qui vient d\'obtenir un compte. Une ligne comme `(root) NOPASSWD: /usr/bin/find` est une faille : `find` sait lancer d\'autres commandes, donc ce compte peut lancer n\'importe quoi en root, sans mot de passe. Côté défense, on n\'autorise en `sudo` que des commandes qui ne savent ni ouvrir un shell, ni lancer un autre programme, ni écrire un fichier choisi par l\'utilisateur.',
+            contentByEnv: {
+              windows:
+                '**Le regard de l\'attaquant.** Sur un compte qu\'il vient d\'obtenir, un testeur d\'intrusion regarde d\'abord `whoami /priv` : certains privilèges, comme `SeImpersonatePrivilege`, suffisent souvent à devenir `SYSTEM`. Côté défense, on ne donne à un compte de service que les privilèges dont il a besoin.',
+            },
+          },
+          {
             type: 'tip',
             content:
               'Principe de sécurité fondamental : **Moindre privilège**. N\'accordez que les droits strictement nécessaires. Un processus compromis avec les droits root peut tout détruire, un processus utilisateur est limité à vos fichiers.',
           },
         ],
         exercise: {
-          instruction: 'Affichez votre utilisateur courant avec `whoami`, puis relancez la même commande avec `sudo` devant : `sudo whoami`. La réponse change : c\'est la commande avec `sudo` qui valide l\'exercice.',
-          instructionByEnv: {
-            windows: 'Affichez votre identité avec `whoami` en PowerShell normal.',
-          },
-          hint: 'Tapez d\'abord "whoami", puis "sudo whoami" et comparez les deux réponses',
-          hintByEnv: {
-            windows: 'Tapez simplement "whoami"',
-          },
+          instruction: 'Quel compte exécute vos commandes ? Affichez-le, puis recommencez avec les droits d\'administrateur. La réponse change : c\'est la deuxième commande qui valide l\'exercice.',
+          instructionByEnv: { windows: 'Quel compte exécute vos commandes dans cette fenêtre ? Affichez son nom.' },
+          hint: 'La commande qui répond à « qui suis-je ? ». La deuxième fois, mettez devant elle celle de la leçon.',
+          hintByEnv: { windows: 'Trois mots anglais collés, sans espace : « qui suis-je ? ».' },
           validate: validateSudo,
           successMessage: 'Bien ! Vous comprenez maintenant le principe d\'élévation de privilèges.',
+        },
+      },
+      {
+        id: 'suid-sgid-sticky',
+        title: 'SUID, SGID et sticky bit — Les droits spéciaux',
+        description: 'Repérez les programmes qui tournent avec les droits de root',
+        blocks: [
+          {
+            type: 'text',
+            content:
+              'En plus de `rwx`, Unix connaît trois **bits spéciaux**. Le plus important pour la sécurité est le **SUID** (set user ID) : un programme SUID s\'exécute avec les droits de son **propriétaire**, et non avec ceux de la personne qui le lance. C\'est ce qui permet à `passwd`, qui appartient à root, de modifier le fichier des mots de passe quand vous changez le vôtre.',
+            contentByEnv: {
+              windows:
+                'Windows n\'a pas de bits spéciaux : un programme tourne toujours avec le compte qui le lance, ou avec celui d\'un service. Le risque équivalent existe pourtant : un **service** lancé par `SYSTEM` dont le fichier `.exe` est modifiable par les utilisateurs. Celui qui remplace ce fichier fait exécuter son propre programme par `SYSTEM`. On le repère en lisant les droits du fichier avec `icacls`.',
+            },
+          },
+          {
+            type: 'code',
+            content: '$ ls -l /usr/bin/passwd\n-rwsr-xr-x 1 root root     11 Mar 30 10:00 /usr/bin/passwd\n#  ↑ s à la place du x : passwd tourne avec les droits de root',
+            label: 'Un programme SUID : un s à la place du x',
+            contentByEnv: {
+              macos: '$ ls -l /usr/bin/passwd\n-rwsr-xr-x 1 root wheel     11 Mar 30 10:00 /usr/bin/passwd\n#  ↑ s à la place du x : passwd tourne avec les droits de root',
+              windows: 'PS> icacls projets/script.sh\nprojets/script.sh NT AUTHORITY\\SYSTEM:(I)(F)\n                  BUILTIN\\Administrators:(I)(F)\n                  user:(I)(M)\n                  BUILTIN\\Users:(I)(RX)\n\nSuccessfully processed 1 files; Failed processing 0 files\n# (F) contrôle total · (M) modification · (RX) lecture et exécution · (I) hérité',
+            },
+            labelByEnv: {
+              windows: 'Lire les droits d\'un fichier avec icacls',
+            },
+          },
+          {
+            type: 'info',
+            content:
+              'Les trois bits spéciaux :\n• **SUID** (`4000`, `u+s`) : un `s` à la place du `x` du propriétaire. Le programme tourne avec les droits du propriétaire.\n• **SGID** (`2000`, `g+s`) : un `s` à la place du `x` du groupe. Un programme tourne avec les droits du groupe (`chage`, groupe `shadow`) ; dans un dossier, les nouveaux fichiers prennent le groupe du dossier.\n• **Sticky bit** (`1000`, `+t`) : un `t` à la place du dernier `x`. Dans un dossier partagé comme `/tmp`, chacun ne peut supprimer que ses propres fichiers.\nUne majuscule (`S`, `T`) signale le bit spécial sans le droit d\'exécution : c\'est presque toujours une erreur.',
+            contentByEnv: {
+              windows:
+                'Lire une liste `icacls` :\n• `(F)` contrôle total, `(M)` modification, `(RX)` lecture et exécution, `(R)` lecture seule.\n• `(I)` : droit hérité du dossier parent.\n• Un programme exécuté par `SYSTEM` ne doit donner que `(RX)` à `BUILTIN\\Users`. Un `(F)` ou un `(M)` pour `Users` ou `Everyone` permet de le remplacer.',
+            },
+          },
+          {
+            type: 'code',
+            content: '$ ls -ld /tmp\ndrwxrwxrwt 2 root root   4096 Mar 30 10:00 /tmp\n$ touch outil\n$ chmod 4755 outil\n$ ls -l outil\n-rwsr-xr-x 1 user user      0 Mar 30 10:00 outil\n$ chmod u-s outil\n$ ls -l outil\n-rwxr-xr-x 1 user user      0 Mar 30 10:00 outil',
+            label: 'Poser et retirer un bit spécial',
+            contentByEnv: {
+              windows: '# Windows n\'a pas de bits spéciaux : rien à poser ni à retirer.\n# Pour corriger un service vulnérable, un administrateur retire le droit accordé\n# en trop, puis rend aux utilisateurs la lecture et l\'exécution seulement :\n#   icacls outil.exe /remove:g Users       (retire le droit accordé)\n#   icacls outil.exe /grant "Users:(RX)"   (lecture et exécution)',
+            },
+            labelByEnv: {
+              windows: 'Corriger les droits d\'un programme (Windows)',
+            },
+          },
+          {
+            type: 'text',
+            content:
+              '`find` cherche par droits avec `-perm` : `-perm -4000` garde les fichiers qui ont **tous** les bits demandés (ici le SUID), `-perm /6000` ceux qui en ont **au moins un** (SUID ou SGID), et `-perm 4755` ceux qui ont **exactement** ce mode. `-user root` ne garde que les fichiers de root.',
+            contentByEnv: {
+              windows:
+                'PowerShell lit les mêmes droits avec `Get-Acl projets/script.sh`. Un audit Windows passe en revue les services (`Get-Service`) et les droits de leurs fichiers ; cette partie n\'est pas simulée dans ce terminal d\'entraînement.',
+            },
+          },
+          {
+            type: 'warning',
+            content:
+              '**Le regard de l\'attaquant.** Sur un serveur, un programme SUID root inhabituel est une porte d\'entrée classique : si ce programme sait lancer une commande, lire ou écrire un fichier, il le fait avec les droits de root. Le site GTFOBins recense les programmes détournables de cette façon. C\'est pourquoi un audit commence par `find / -perm -4000 2>/dev/null` : la liste ne doit contenir que les programmes du système (`passwd`, `su`, `sudo`, `mount`…).',
+            contentByEnv: {
+              windows:
+                '**Le regard de l\'attaquant.** Sous Windows, on cherche les services dont le fichier est modifiable par un compte ordinaire. Remplacer ce fichier, c\'est faire exécuter son code par `SYSTEM` au prochain démarrage du service.',
+            },
+          },
+          {
+            type: 'tip',
+            content:
+              '**Réparer.** Retirer le bit (`sudo chmod u-s /opt/mon-outil`) suffit quand le programme n\'en a pas besoin. Ne touchez pas à celui de `passwd` ni de `sudo` : sans lui, plus personne ne pourrait changer son mot de passe ni élever ses droits. Et n\'ajoutez jamais `+s` à un script : Linux ignore le SUID des scripts.',
+            contentByEnv: {
+              windows:
+                '**Réparer.** Seul un compte administrateur modifie les droits d\'un fichier système. La règle : les comptes ordinaires lisent et exécutent `(RX)`, jamais plus.',
+            },
+          },
+        ],
+        exercise: {
+          instruction: 'Auditez ce serveur comme un testeur d\'intrusion : listez les programmes SUID, repérez celui qui n\'a rien à faire là, retirez-lui ce bit, puis vérifiez.',
+          instructionByEnv: { windows: 'Lisez les droits de `documents/notes.txt` avec les deux outils de Windows, repérez ce que le groupe `BUILTIN\\Users` a le droit de faire, puis affichez votre compte.' },
+          hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande avec un autre exemple : à vous de l\'adapter.',
+          steps: [
+            {
+              instruction: 'Listez tous les programmes SUID rangés sous `/usr`.',
+              instructionByEnv: { windows: 'Lisez les droits du fichier `documents/notes.txt` avec l\'outil classique de Windows, celui qui marche aussi hors de PowerShell.' },
+              hint: 'La commande qui cherche des fichiers, l\'endroit où chercher, puis le critère des droits. Le SUID vaut `4000`, et un tiret devant ce nombre veut dire « tous ces bits ».',
+              hintByEnv: { windows: 'Son nom finit par « acls ». Il suffit de lui donner le chemin du fichier.' },
+              // Observation step: any find that shows the intruder (`find / -perm -4000 2>/dev/null`,
+              // `-perm /4000`, `-perm -u=s`…). Also done once the intruder is fixed.
+              check: (ctx) => {
+                if (ctx.env === 'windows') return readsRights('documents/notes.txt')(ctx);
+                if (printedError(ctx.lines)) return false;
+                return (stepAccepts(validateSuidAudit, ctx) && /^\/usr\/local\/bin\/sauvegarde$/m.test(printed(ctx.lines))) || backupToolFixed(ctx.state);
+              },
+              warn: ({ command, env, state, lines }) => {
+                if (env === 'windows') return undefined;
+                if (!systemFile(state, ...BACKUP_TOOL)) return BACKUP_TOOL_GONE;
+                if (/^find\b.*-perm\b/.test(command.trim()) && !printedError(lines)) return AUDIT_WHERE;
+                return undefined;
+              },
+            },
+            {
+              instruction: '`passwd`, `su`, `sudo`, `mount` et `umount` sont des programmes du système. `/usr/local/bin/sauvegarde`, un outil maison, n\'a aucune raison de tourner en root : retirez-lui son bit SUID.',
+              instructionByEnv: { windows: 'Relisez les droits du même fichier, cette fois avec la commande de PowerShell.' },
+              hint: 'La commande qui change les droits, lancée en administrateur. Le mode s\'écrit : u pour le propriétaire, un moins pour retirer, s pour le bit.',
+              hintByEnv: { windows: 'Un verbe (Get) et les trois initiales d\'Access Control List, puis le chemin du fichier.' },
+              check: (ctx) => (ctx.env === 'windows' ? readsRights('documents/notes.txt', 'get-acl')(ctx) : backupToolFixed(ctx.state)),
+              warn: ({ command, env, state, lines }) => {
+                if (env === 'windows') return undefined;
+                const broken = auditBroken(state);
+                if (broken) return broken;
+                if (!/\bchmod\b/.test(command)) return undefined;
+                if (/Operation not permitted/.test(printed(lines))) return 'Refusé : le programme appartient à root. Relancez la commande avec `sudo` devant.';
+                if (printedError(lines)) return 'La commande a échoué : vérifiez le mode (`u-s`) et le chemin `/usr/local/bin/sauvegarde`.';
+                return 'Le bit SUID de `/usr/local/bin/sauvegarde` est toujours là : la cible est ce fichier, et le mode `u-s`.';
+              },
+            },
+            {
+              instruction: 'Vérifiez votre correction : `sauvegarde` ne doit plus figurer dans la liste des programmes SUID.',
+              instructionByEnv: { windows: 'Les droits de `BUILTIN\\Users` s\'appliquent aussi à votre compte : affichez son nom.' },
+              hint: 'La même recherche qu\'à la première étape.',
+              hintByEnv: { windows: 'La commande de la leçon sur l\'élévation de privilèges, celle qui répond à « qui suis-je ? ».' },
+              // Observation step: the audit now lists the system programs only.
+              check: (ctx) => {
+                if (ctx.env === 'windows') return /^whoami$/i.test(ctx.command.trim());
+                if (printedError(ctx.lines) || !backupToolFixed(ctx.state)) return false;
+                const shown = printed(ctx.lines);
+                return stepAccepts(validateSuidAudit, ctx) && /^\/usr\/bin\/passwd$/m.test(shown) && !/sauvegarde/.test(shown);
+              },
+              warn: ({ command, env, state, lines }) => {
+                if (env === 'windows') return undefined;
+                const broken = auditBroken(state);
+                if (broken) return broken;
+                if (hasSuid(systemFile(state, ...BACKUP_TOOL))) return 'Le bit SUID est revenu sur `/usr/local/bin/sauvegarde` : retirez-le à nouveau avec `sudo chmod u-s /usr/local/bin/sauvegarde`.';
+                if (/^find\b.*-perm\b/.test(command.trim()) && !printedError(lines)) return AUDIT_WHERE;
+                return undefined;
+              },
+            },
+          ],
+          setup: suidAudit,
+          successMessage: 'Bravo ! Vous avez trouvé la faille comme un attaquant, puis vous l\'avez refermée comme un administrateur.',
         },
       },
       {
@@ -1571,7 +1895,7 @@ export const curriculum: Module[] = [
           {
             type: 'info',
             content:
-              'Commandes utiles pour l\'audit :\n• `find / -perm -4000 2>/dev/null` — trouver les fichiers SUID (exécutés comme root)\n• `ls -la ~/.ssh/` — vérifier les permissions SSH (doivent être 600/700)\n• `umask` — afficher le masque par défaut pour les nouveaux fichiers',
+              'Commandes utiles pour l\'audit :\n• `find / -perm -4000 2>/dev/null` — trouver les fichiers SUID (exécutés comme root)\n• `ls -la /etc` — vérifier un dossier entier, fichiers cachés compris\n• `umask` — afficher le masque par défaut pour les nouveaux fichiers',
             contentByEnv: {
               windows:
                 'Audit de sécurité Windows :\n• `icacls C:\\Users\\user\\.ssh` — vérifier les droits SSH\n• `Get-Acl C:\\path | Format-List` — audit détaillé des permissions\n• `auditpol /get /category:*` — voir la politique d\'audit active',
@@ -1580,7 +1904,7 @@ export const curriculum: Module[] = [
           {
             type: 'tip',
             content:
-              'Vérifiez régulièrement vos fichiers `.ssh/` : `ls -la ~/.ssh/` — la clé privée `id_rsa` doit être en `600`, le répertoire `.ssh` en `700`. GitHub et la plupart des serveurs refuseront les connexions si les permissions sont trop ouvertes.',
+              'Vérifiez régulièrement votre dossier `.ssh` : la clé privée `id_rsa` doit être en `600`, le répertoire `.ssh` en `700`. Si d\'autres comptes peuvent lire la clé, c\'est votre propre client `ssh` qui refuse de s\'en servir (`UNPROTECTED PRIVATE KEY FILE`).',
             contentByEnv: {
               windows:
                 'Sur Windows, vérifiez que votre clé SSH privée n\'est accessible qu\'à votre compte : clic droit → Propriétés → Sécurité → Avancé. Retirez tous les accès sauf le vôtre.',
@@ -1588,20 +1912,15 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Votre dossier `~/.ssh` (simulé) contient une clé privée mal protégée. Inspectez-le avec `ls -la ~/.ssh`, trouvez le fichier trop ouvert, puis réservez-le à vous seul avec `chmod 600`.',
-          instructionByEnv: {
-            windows: 'Votre dossier `.ssh` (simulé) contient une clé privée. Listez-le avec `Get-ChildItem $HOME/.ssh`, puis lisez qui peut accéder à la clé avec `Get-Acl $HOME/.ssh/id_ed25519`.',
-          },
-          hint: 'Tapez "ls -la ~/.ssh", puis "chmod 600 ~/.ssh/id_ed25519"',
-          hintByEnv: {
-            windows: 'Tapez "Get-ChildItem $HOME/.ssh", puis "Get-Acl $HOME/.ssh/id_ed25519"',
-          },
+          instruction: 'Votre dossier `~/.ssh` (simulé) contient une clé privée mal protégée. Inspectez-le, trouvez le fichier trop ouvert, puis réservez-le à vous seul.',
+          instructionByEnv: { windows: 'Votre dossier `$HOME/.ssh` (simulé) contient une clé privée. Listez-le, puis lisez qui peut accéder à la clé.' },
+          hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande avec un autre exemple : à vous de l\'adapter.',
           steps: [
             {
-              instruction: 'Affichez le contenu détaillé du dossier avec `ls -la ~/.ssh`.',
-              instructionByEnv: { windows: 'Listez le dossier avec `Get-ChildItem $HOME/.ssh`.' },
-              hint: 'Tapez : ls -la ~/.ssh',
-              hintByEnv: { windows: 'Tapez : Get-ChildItem $HOME/.ssh' },
+              instruction: 'Affichez tout le contenu de votre dossier `~/.ssh`, avec les permissions et les fichiers cachés.',
+              instructionByEnv: { windows: 'Listez le contenu de votre dossier `$HOME/.ssh`.' },
+              hint: 'Une option pour le format long, une autre pour les fichiers cachés, puis le chemin du dossier.',
+              hintByEnv: { windows: 'Le verbe Get, un tiret, ChildItem, puis le chemin du dossier.' },
               // Observation step, checked on what the terminal shows: any listing
               // that displays the key counts (`cd ~/.ssh` then `ls -l`, `ls -lah`…).
               // Also done when the learner goes straight to the second step.
@@ -1615,12 +1934,10 @@ export const curriculum: Module[] = [
               },
             },
             {
-              instruction: 'La clé privée `id_ed25519` est lisible par tout le monde (`-rw-r--r--`). Fermez-la avec `chmod 600 ~/.ssh/id_ed25519`.',
-              instructionByEnv: {
-                windows: 'Lisez qui peut accéder à la clé privée avec `Get-Acl $HOME/.ssh/id_ed25519`.',
-              },
-              hint: 'Tapez : chmod 600 ~/.ssh/id_ed25519',
-              hintByEnv: { windows: 'Tapez : Get-Acl $HOME/.ssh/id_ed25519' },
+              instruction: 'La clé privée `id_ed25519` est lisible par tout le monde (`-rw-r--r--`). Réservez-la à vous seul : vous pouvez la lire et l\'écrire, les autres n\'ont aucun droit.',
+              instructionByEnv: { windows: 'Qui peut accéder à la clé privée `id_ed25519` ? Affichez la liste de ses droits.' },
+              hint: 'La commande qui change les droits, un nombre de trois chiffres (lecture 4 + écriture 2 pour vous, 0 pour le groupe, 0 pour les autres), puis le chemin de la clé.',
+              hintByEnv: { windows: 'La commande PowerShell qui lit une ACL, puis le chemin complet de la clé.' },
               check: (ctx) => (ctx.env === 'windows' ? sshKeyAclRead(ctx) : sshKeyClosed(ctx.state)),
               warn: ({ command, env, state, lines }) => {
                 const mode = homeFileMode(state, '.ssh', 'id_ed25519');
@@ -1658,32 +1975,46 @@ export const curriculum: Module[] = [
             type: 'text',
             content:
               'Un processus est un programme en cours d\'exécution. La commande `ps` affiche la liste des processus actifs avec leur identifiant (PID).',
+            contentByEnv: {
+              windows: 'Un processus est un programme en cours d\'exécution. La commande `Get-Process` (raccourcis : `ps`, `gps`) affiche la liste des processus actifs avec leur identifiant (Id).',
+            },
           },
           {
             type: 'code',
             content: '$ ps\n  PID TTY          TIME CMD\n 1234 pts/0    00:00:00 bash\n 5678 pts/0    00:00:00 ps',
+            contentByEnv: {
+              windows: 'PS> Get-Process node\nHandles  NPM(K)  PM(K)  WS(K) VM(M)   CPU(s)   Id ProcessName\n-------  ------  -----  ----- -----   ------   -- -----------\n     64       8   2048   4096    80    0.016 2048 node',
+            },
             label: 'ps simple',
+            labelByEnv: {
+              windows: 'Get-Process avec un nom (un seul programme)',
+            },
           },
           {
             type: 'code',
             content: '$ ps aux\nUSER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND\nroot         1  0.0  0.1  22544  1024 ?        Ss   10:00   0:01 /sbin/init\nuser      1234  0.0  0.2  15000  2048 pts/0    Ss   10:01   0:00 bash\nuser      5678  0.0  0.1   8000  1024 pts/0    R+   10:05   0:00 ps aux',
+            contentByEnv: {
+              windows: 'PS> Get-Process | Sort-Object CPU -Descending\n# Sans nom : tous les processus, ici triés par temps de processeur\n\nPS> tasklist\n# L\'ancienne commande de CMD donne une liste proche',
+            },
             label: 'ps aux (tous les processus)',
+            labelByEnv: {
+              windows: 'Tous les processus, triés',
+            },
           },
           {
             type: 'info',
             content:
               'PID = Process ID (identifiant unique). TTY = terminal associé. %CPU et %MEM = utilisation des ressources. STAT = état du processus (S=sleeping, R=running).',
+            contentByEnv: {
+              windows: 'Id = identifiant unique du processus. CPU(s) = temps de processeur consommé. WS(K) = mémoire occupée, en kilo-octets. ProcessName = nom du programme, sans `.exe`.',
+            },
           },
         ],
         exercise: {
-          instruction: 'Listez les processus en cours avec `ps`.',
-          instructionByEnv: {
-            windows: 'Listez les processus avec `Get-Process` (ou `tasklist` en CMD).',
-          },
-          hint: 'Tapez simplement "ps"',
-          hintByEnv: {
-            windows: 'Tapez "Get-Process" ou son alias "gps"',
-          },
+          instruction: 'Quels programmes tournent en ce moment dans votre terminal ? Affichez leur liste.',
+          instructionByEnv: { windows: 'Quels programmes tournent en ce moment sur ce PC ? Affichez la liste complète des processus.' },
+          hint: 'Deux lettres seulement : les initiales de « process status ».',
+          hintByEnv: { windows: 'Un verbe (Get) et un nom (Process), reliés par un tiret. Sans nom de programme, la liste est complète.' },
           validate: validatePs,
           successMessage: 'Parfait ! Vous voyez maintenant les processus en cours.',
         },
@@ -1704,7 +2035,7 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '$ ps\n  PID TTY          TIME CMD\n    1 ?        00:00:01 init\n 1234 pts/0    00:00:00 bash\n 2048 pts/0    00:00:02 node\n 5678 pts/0    00:00:00 ps\n\n$ kill 2048\n# Aucun message : le signal est parti\n\n$ ps\n  PID TTY          TIME CMD\n    1 ?        00:00:01 init\n 1234 pts/0    00:00:00 bash\n 5678 pts/0    00:00:00 ps',
+            content: '$ ps\n  PID TTY          TIME CMD\n    1 ?        00:00:01 init\n 1234 pts/0    00:00:00 bash\n 2048 pts/0    00:00:02 node\n 3107 pts/0    00:00:00 python3\n 5678 pts/0    00:00:00 ps\n\n$ kill 2048\n# Aucun message : le signal est parti\n\n$ ps\n  PID TTY          TIME CMD\n    1 ?        00:00:01 init\n 1234 pts/0    00:00:00 bash\n 3107 pts/0    00:00:00 python3\n 5678 pts/0    00:00:00 ps',
             label: 'Arrêter un processus (Linux/macOS)',
             contentByEnv: {
               windows: 'PS> Get-Process node\nHandles  NPM(K)  PM(K)  WS(K) VM(M)   CPU(s)   Id ProcessName\n-------  ------  -----  ----- -----   ------   -- -----------\n     64       8   2048   4096    80    0.016 2048 node\n\nPS> Stop-Process -Id 2048\n# Aucun message : le processus est arrêté\n\n# Par nom :        Stop-Process -Name node\n# Arrêt forcé :    Stop-Process -Name node -Force',
@@ -1718,6 +2049,7 @@ export const curriculum: Module[] = [
             content: '$ kill -l          # lister les signaux\n$ kill -15 2048    # SIGTERM : arrêt propre (c\'est le défaut)\n\n# Si le processus ne répond pas :\n#   kill -9 2048   SIGKILL, arrêt forcé immédiat\n# Par nom plutôt que par PID :\n#   killall node   tous les processus "node"\n\n$ kill 2048\nbash: kill: (2048) - No such process\n# Le processus est déjà arrêté : son PID n\'existe plus',
             label: 'Signaux disponibles (Linux/macOS)',
             contentByEnv: {
+              macos: '$ kill -l          # lister les signaux\n$ kill -15 2048    # SIGTERM : arrêt propre (c\'est le défaut)\n\n# Si le processus ne répond pas :\n#   kill -9 2048   SIGKILL, arrêt forcé immédiat\n# Par nom plutôt que par PID :\n#   killall node   tous les processus "node"\n\n$ kill 2048\nkill: kill 2048 failed: no such process\n# Le processus est déjà arrêté : son PID n\'existe plus',
               windows: 'PS> Get-Process node | Stop-Process  # pipeline PowerShell\n\n# Avec l\'ancienne commande de CMD :\n#   taskkill /PID 2048 /F       par numéro, forcé\n#   taskkill /IM node.exe /F    par nom, forcé\n\nPS> Stop-Process -Id 2048\nStop-Process: Cannot find a process with the process identifier 2048.\n# Le processus est déjà arrêté : son numéro n\'existe plus',
             },
             labelByEnv: {
@@ -1744,43 +2076,30 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Un processus `node` est resté ouvert et bloque votre port. Repérez son PID avec `ps`, puis arrêtez-le avec `kill`.',
-          instructionByEnv: {
-            windows: 'Un processus `node` est resté ouvert et bloque votre port. Repérez son Id avec `Get-Process`, puis arrêtez-le avec `Stop-Process`.',
-          },
-          hint: 'Tapez "ps", lisez le PID sur la ligne node, puis "kill 2048"',
-          hintByEnv: {
-            windows: 'Tapez "Get-Process", lisez la colonne Id sur la ligne node, puis "Stop-Process -Id 2048"',
-          },
+          instruction: 'Un vieux serveur `python3` est resté ouvert et bloque votre port. Trouvez son numéro de processus, puis arrêtez-le.',
+          hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande avec un autre exemple : à vous de l\'adapter.',
           steps: [
             {
-              instruction: 'Listez les processus avec `ps` et repérez la ligne `node`.',
-              instructionByEnv: {
-                windows: 'Listez les processus avec `Get-Process` et repérez la ligne `node`.',
-              },
-              hint: 'Tapez : ps',
-              hintByEnv: { windows: 'Tapez : Get-Process' },
+              instruction: 'Listez les processus et repérez la ligne `python3`.',
+              hint: 'La commande de la leçon précédente.',
               // Observation step: also done when the learner already knows the PID and stops the process.
-              check: (ctx) => stepAccepts(validatePs, ctx) || !processRunning(ctx.state, 'node'),
+              check: (ctx) => stepAccepts(validatePs, ctx) || !processRunning(ctx.state, STUCK_SERVER.name),
             },
             {
-              instruction: 'Arrêtez le processus `node` avec `kill` suivi de son PID (première colonne).',
-              instructionByEnv: {
-                windows: 'Arrêtez le processus `node` avec `Stop-Process -Id` suivi de son Id.',
-              },
-              hint: 'Le PID de node est 2048. Tapez : kill 2048',
-              hintByEnv: { windows: 'L\'Id de node est 2048. Tapez : Stop-Process -Id 2048' },
+              instruction: 'Arrêtez le processus `python3`.',
+              hint: 'La commande de la leçon, une espace, puis le PID lu dans la première colonne.',
+              hintByEnv: { windows: 'Un verbe (Stop) et un nom (Process), reliés par un tiret, puis le paramètre `-Id` et le numéro lu dans la colonne Id.' },
               // Checked on the machine, not on the typing: the step is done once `node` no longer runs,
               // whatever stopped it (kill, killall, a pipeline into Stop-Process, taskkill…).
-              check: (ctx) => !processRunning(ctx.state, 'node'),
-              warn: ({ command, env }) => {
+              check: (ctx) => !processRunning(ctx.state, STUCK_SERVER.name),
+              warn: ({ command }) => {
                 if (!/\b(kill|killall|pkill|stop-process|spps|taskkill)\b/i.test(command)) return undefined;
-                const simple = env === 'windows' ? '`Stop-Process -Id 2048`' : '`kill 2048`';
-                if (/\b2048\b|\bnode\b/i.test(command)) return `Vous visez bien \`node\`, mais il tourne toujours : cette forme ne l'arrête pas. Tapez simplement ${simple}.`;
-                return 'Ce n\'est pas le processus `node`. Relisez la liste : arrêter le mauvais processus peut fermer votre terminal.';
+                if (/\b3107\b|\bpython3\b/i.test(command)) return 'Vous visez bien `python3`, mais il tourne toujours : cette forme ne l\'arrête pas. Essayez sans option, avec son numéro seul.';
+                return 'Ce n\'est pas le processus `python3`. Relisez la liste : arrêter le mauvais processus peut fermer votre terminal.';
               },
             },
           ],
+          setup: stuckServer,
           successMessage: 'Bien ! Vous savez trouver un processus et l\'arrêter, sans toucher aux autres.',
         },
       },
@@ -1792,10 +2111,11 @@ export const curriculum: Module[] = [
           {
             type: 'text',
             content:
-              '`top` affiche une vue dynamique des processus actualisée en temps réel. Contrairement à `ps`, il se met à jour automatiquement et permet de voir qui consomme vos ressources.',
+              '`top` affiche une vue dynamique des processus actualisée en temps réel. Contrairement à `ps`, il se met à jour automatiquement et permet de voir qui consomme vos ressources. Pour une photo instantanée, `ps` sait aussi trier : `ps aux --sort=-%cpu | head -3` garde la ligne de titres et les deux processus qui utilisent le plus le processeur. Le moins devant `%cpu` met les plus gros en premier ; `%mem` trie par mémoire.',
             contentByEnv: {
+              macos: '`top` affiche une vue dynamique des processus actualisée en temps réel. Contrairement à `ps`, il se met à jour automatiquement et permet de voir qui consomme vos ressources. Pour une photo instantanée, triez la sortie de `ps` : `ps aux | sort -k4rn | head -3` garde les trois processus qui utilisent le plus de mémoire. `-k4` désigne la colonne 4 (la mémoire ; la 3 est le processeur), `r` met les plus gros en premier et `n` compare des nombres.',
               windows:
-                '`Get-Process | Sort-Object CPU -Descending` est l\'équivalent statique de `top`. Pour une vue dynamique, utilisez le Gestionnaire des tâches (`taskmgr`) ou `htop` via WSL2.',
+                '`Get-Process | Sort-Object CPU -Descending` est l\'équivalent statique de `top` : les processus qui utilisent le plus le processeur viennent en premier. La propriété `WorkingSet`, elle, donne la mémoire occupée. Pour une vue dynamique, utilisez le Gestionnaire des tâches (`taskmgr`) ou `htop` via WSL2.',
             },
           },
           {
@@ -1805,6 +2125,15 @@ export const curriculum: Module[] = [
             contentByEnv: {
               macos: '$ top\nProcesses: 250 total, 2 running\nLoad Avg: 1.45, 1.30, 1.20\nCPU usage: 8.33% user, 4.16% sys, 87.50% idle\nMemNet: 7.30G/8G used\n\n  PID COMMAND      %CPU TIME     #TH   #WQ  #POR MEM   PURG CMPR\n 1234 node         2.5  00:05.23 10    2    50   25M   0    0',
               windows: 'PS> Get-Process | Sort-Object CPU -Descending | Select-Object -First 10 Name,CPU,WorkingSet\nName          CPU WorkingSet\n----          --- ----------\nChrome     124.5  350000000\nVSCode      45.2   80000000\nnode        12.3   45000000\n...\n# Pour une vue dynamique : ouvrez le Gestionnaire des tâches\n# ou tapez "taskmgr" dans la barre de recherche',
+            },
+          },
+          {
+            type: 'code',
+            content: '$ ps aux --sort=-%cpu | head -3\nUSER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND\nuser      2048  0.1  1.2 450000 12288 pts/0    Sl   10:02   0:02 node\nroot         1  0.0  0.1  22544  1024 ?        Ss   10:00   0:01 /sbin/init\n\n# --sort=-%cpu : par processeur, le plus gourmand en premier\n# --sort=-%mem : par mémoire',
+            label: 'Une photo triée des processus',
+            contentByEnv: {
+              macos: '$ ps aux | sort -k4rn | head -3\nuser      2048  0.1  1.2 450000 12288 pts/0    Sl   10:02   0:02 node\nuser      1234  0.0  0.2  15000  2048 pts/0    Ss   10:01   0:00 bash\nroot         1  0.0  0.1  22544  1024 ?        Ss   10:00   0:01 /sbin/init\n\n# sort -k4rn : par mémoire (colonne 4), la plus grosse en premier\n# sort -k3rn : par processeur (colonne 3)',
+              windows: 'PS> Get-Process | Sort-Object CPU -Descending | Select-Object -First 3\n\n# Sort-Object CPU : par temps de processeur\n# Sort-Object WorkingSet : par mémoire occupée',
             },
           },
           {
@@ -1826,15 +2155,15 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Listez les processus triés par consommation mémoire avec `ps aux --sort=-%mem | head -5`.',
+          instruction: 'Quels processus occupent le plus de mémoire ? Affichez-les du plus gros au plus petit, et ne gardez que les 5 premières lignes.',
           instructionByEnv: {
-            macos: 'Affichez les 5 processus les plus gourmands en CPU avec `ps aux | sort -k3rn | head -5`.',
-            windows: 'Affichez les 5 processus les plus gourmands en mémoire avec `Get-Process | Sort-Object WorkingSet -Descending | Select-Object -First 5`.',
+            macos: 'Quels processus utilisent le plus le processeur ? Affichez-les du plus gros au plus petit, et ne gardez que les 5 premières lignes.',
+            windows: 'Quels processus occupent le plus de mémoire ? Affichez les 5 premiers, du plus gros au plus petit.',
           },
-          hint: 'Tapez: ps aux --sort=-%mem | head -5',
+          hint: 'La théorie trie par processeur et garde 3 lignes : changez la colonne de tri et le nombre de lignes.',
           hintByEnv: {
-            macos: 'Tapez: ps aux | sort -k3rn | head -5',
-            windows: 'Tapez: Get-Process | Sort-Object WorkingSet -Descending | Select-Object -First 5',
+            macos: 'La théorie trie par mémoire et garde 3 lignes : changez le numéro de la colonne et le nombre de lignes.',
+            windows: 'La théorie trie par processeur et garde les 3 premiers : changez la propriété de tri et le nombre.',
           },
           validate: validateTop,
           successMessage: 'Excellent ! Vous savez maintenant identifier les processus les plus gourmands.',
@@ -1883,14 +2212,10 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Affichez la liste des jobs en arrière-plan avec `jobs` (elle sera probablement vide dans ce terminal simulé — c\'est normal).',
-          instructionByEnv: {
-            windows: 'Listez les jobs PowerShell actifs avec `Get-Job`.',
-          },
-          hint: 'Tapez simplement "jobs"',
-          hintByEnv: {
-            windows: 'Tapez "Get-Job"',
-          },
+          instruction: 'Avez-vous laissé une tâche tourner en arrière-plan ? Affichez la liste. Elle sera sans doute vide ici, et c\'est normal.',
+          instructionByEnv: { windows: 'Avez-vous laissé une tâche PowerShell tourner en arrière-plan ? Affichez la liste. Elle sera sans doute vide ici, et c\'est normal.' },
+          hint: 'Quatre lettres, sans option : un mot anglais au pluriel, que la théorie utilise après avoir lancé une tâche avec `&`.',
+          hintByEnv: { windows: 'Le verbe Get et le nom des tâches PowerShell, au singulier, reliés par un tiret.' },
           validate: validateBackground,
           successMessage: 'Bien ! Vous connaissez maintenant les mécanismes de gestion des processus en arrière-plan.',
         },
@@ -1920,11 +2245,17 @@ export const curriculum: Module[] = [
           {
             type: 'code',
             content: '$ echo "Bonjour" > salutation.txt\n$ cat salutation.txt\nBonjour',
+            contentByEnv: {
+              windows: 'PS> Write-Output "Bonjour" > salutation.txt\nPS> Get-Content salutation.txt\nBonjour',
+            },
             label: '> Écrire dans un fichier',
           },
           {
             type: 'code',
             content: '$ echo "Première ligne" > fichier.txt\n$ echo "Deuxième ligne" >> fichier.txt\n$ cat fichier.txt\nPremière ligne\nDeuxième ligne',
+            contentByEnv: {
+              windows: 'PS> Write-Output "Première ligne" > fichier.txt\nPS> Write-Output "Deuxième ligne" >> fichier.txt\nPS> Get-Content fichier.txt\nPremière ligne\nDeuxième ligne',
+            },
             label: '>> Ajouter à un fichier',
           },
           {
@@ -1935,19 +2266,17 @@ export const curriculum: Module[] = [
           {
             type: 'code',
             content: '$ ls -la > liste-fichiers.txt\n$ cat liste-fichiers.txt\n[liste de tous les fichiers]',
+            contentByEnv: {
+              windows: 'PS> Get-ChildItem -Name > liste-fichiers.txt\nPS> Get-Content liste-fichiers.txt\ndocuments\ndownloads\nprojets\n.bashrc\n.profile\n.zshrc',
+            },
             label: 'Sauvegarder le résultat d\'une commande',
           },
         ],
         exercise: {
-          instruction: 'Créez un fichier `bonjour.txt` contenant "Bonjour le monde!" avec echo et `>`.',
-          instructionByEnv: {
-            windows: 'Créez `bonjour.txt` avec `Write-Output "Bonjour le monde!" > bonjour.txt` ou `echo "Bonjour le monde!" > bonjour.txt`.',
-          },
-          hint: 'Tapez: echo "Bonjour le monde!" > bonjour.txt',
-          hintByEnv: {
-            windows: 'Tapez: echo "Bonjour le monde!" > bonjour.txt (fonctionne aussi en PowerShell)',
-          },
+          instruction: 'Créez un fichier `bonjour.txt` qui contient la phrase `Bonjour le monde!`.',
+          hint: 'Faites afficher la phrase, entre guillemets, puis envoyez-la dans le fichier au lieu de l\'écran.',
           validate: validateRedirectionSortie,
+          reached: ({ state }) => /^Bonjour le monde ?!$/.test(homeFileContent(state, 'bonjour.txt')?.trim() ?? ''),
           successMessage: 'Excellent ! Vous savez créer des fichiers par redirection.',
         },
       },
@@ -1963,23 +2292,37 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '$ ls | wc -l\n3',
+            content: '$ ls documents | wc -l\n2',
+            contentByEnv: {
+              windows: 'PS> Get-ChildItem documents | Measure-Object\n\nCount             : 2\nAverage           : \nSum               : \nMaximum           : \nMinimum           : \nStandardDeviation : \nProperty          : \n',
+            },
+            labelByEnv: { windows: 'Compter les fichiers' },
             label: 'Compter les fichiers',
           },
           {
             type: 'code',
             content: '$ cat documents/notes.txt | grep "Tâche"\nTâches du jour:',
+            contentByEnv: {
+              windows: 'PS> Get-Content documents/notes.txt | Select-String "Tâche"\nTâches du jour:',
+            },
             label: 'Filtrer le contenu',
           },
           {
             type: 'code',
             content: '$ ls -la | grep "^d"\ndrwxr-xr-x 2 user user 4096 documents\ndrwxr-xr-x 2 user user 4096 downloads\ndrwxr-xr-x 2 user user 4096 projets',
+            contentByEnv: {
+              windows: 'PS> Get-ChildItem -Name | Select-String "^d"\ndocuments\ndownloads',
+            },
+            labelByEnv: { windows: 'Filtrer les noms qui commencent par d' },
             label: 'Filtrer les répertoires',
           },
           {
             type: 'info',
             content:
               'Vous pouvez chaîner autant de pipes que vous voulez : `cat fichier | grep motif | wc -l` compte les lignes contenant un motif.',
+            contentByEnv: {
+              windows: 'Vous pouvez chaîner autant de pipes que vous voulez : `Get-Content fichier | Select-String motif | Measure-Object` compte les lignes contenant un motif.',
+            },
           },
           {
             type: 'tip',
@@ -1988,15 +2331,11 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Utilisez un pipe pour compter les fichiers dans le répertoire courant : `ls | wc -l`.',
-          instructionByEnv: {
-            windows: 'Comptez les fichiers avec un pipe PowerShell : `Get-ChildItem | Measure-Object`.',
-          },
-          hint: 'Tapez "ls | wc -l"',
-          hintByEnv: {
-            windows: 'Tapez "Get-ChildItem | Measure-Object" (équivalent PowerShell de ls | wc -l)',
-          },
+          instruction: 'Combien d\'éléments y a-t-il dans le répertoire courant ? Faites-les compter par le terminal, en une seule ligne.',
+          hint: 'Listez le répertoire, puis envoyez la liste, avec un pipe, à la commande qui compte les lignes.',
+          hintByEnv: { windows: 'Listez le répertoire, puis envoyez la liste, avec un pipe, à la commande qui mesure (Measure).' },
           validate: validatePipes,
+          reached: countsCurrentDirectory,
           successMessage: 'Bravo ! Vous maîtrisez maintenant les pipes — l\'essence de la ligne de commande.',
         },
       },
@@ -2016,10 +2355,10 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '$ ls fichier-inexistant\nls: cannot access \'fichier-inexistant\': No such file or directory\n\n$ ls fichier-inexistant 2> erreurs.log\n# L\'erreur va dans le fichier, rien ne s\'affiche\n\n$ ls documents/ 2> erreurs.log\nnotes.txt  rapport.md\n# stdout s\'affiche, stderr va dans le fichier',
+            content: '$ ls absent.pdf\nls: cannot access \'absent.pdf\': No such file or directory\n\n$ ls absent.pdf 2> erreurs.log\n# L\'erreur va dans le fichier, rien ne s\'affiche\n\n$ ls documents/ 2> erreurs.log\nnotes.txt  rapport.md\n# stdout s\'affiche, stderr va dans le fichier',
             label: '2> — rediriger stderr seul',
             contentByEnv: {
-              windows: 'PS> Get-Item fichier-inexistant\nGet-Item : Cannot find path...\n\nPS> Get-Item fichier-inexistant 2> erreurs.txt\n# L\'erreur va dans le fichier\n\nPS> Get-Item documents 2> erreurs.txt\ndirectory: C:\\Users\\user\\documents',
+              windows: 'PS> Get-Item absent.pdf 2> erreurs.log\n# L\'erreur va dans le fichier, rien ne s\'affiche\n\nPS> Get-ChildItem documents -Name 2> erreurs.log\nnotes.txt\nrapport.md\n# Le résultat s\'affiche, les erreurs vont dans le fichier',
             },
             labelByEnv: {
               windows: '2> — rediriger les erreurs (PowerShell)',
@@ -2052,20 +2391,13 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Listez un fichier qui n\'existe pas en envoyant le message d\'erreur dans un fichier : `ls fichier-inexistant 2> erreurs.txt`. Puis relisez ce que le fichier a capturé avec `cat erreurs.txt`.',
-          instructionByEnv: {
-            windows: 'Demandez un fichier qui n\'existe pas en envoyant l\'erreur dans un fichier : `Get-Item fichier-inexistant 2> erreurs.txt`. Puis relisez-la avec `Get-Content erreurs.txt`.',
-          },
-          hint: 'Tapez "ls fichier-inexistant 2> erreurs.txt", puis "cat erreurs.txt"',
-          hintByEnv: {
-            windows: 'Tapez "Get-Item fichier-inexistant 2> erreurs.txt", puis "Get-Content erreurs.txt"',
-          },
+          instruction: 'Demandez un fichier qui n\'existe pas, mais gardez le message d\'erreur dans un fichier au lieu de l\'afficher. Puis relisez ce que ce fichier a capturé.',
+          hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande avec un autre exemple : à vous de l\'adapter.',
           steps: [
             {
-              instruction: 'Provoquez une erreur et capturez-la : `ls fichier-inexistant 2> erreurs.txt`.',
-              instructionByEnv: { windows: 'Provoquez une erreur et capturez-la : `Get-Item fichier-inexistant 2> erreurs.txt`.' },
-              hint: 'Tapez : ls fichier-inexistant 2> erreurs.txt',
-              hintByEnv: { windows: 'Tapez : Get-Item fichier-inexistant 2> erreurs.txt' },
+              instruction: 'Listez `fichier-inexistant`, qui n\'existe pas, et envoyez l\'erreur dans `erreurs.txt`. Rien ne doit s\'afficher.',
+              instructionByEnv: { windows: 'Demandez l\'élément `fichier-inexistant`, qui n\'existe pas, et envoyez l\'erreur dans `erreurs.txt`. Rien ne doit s\'afficher.' },
+              hint: 'Le canal des erreurs porte un numéro : collez-le devant le symbole de redirection.',
               // Done when the file really holds an error message, not when the command merely contains `2>`.
               check: (ctx) => stepAccepts(validateStderr, ctx) && Boolean(repoFile(ctx.state, 'erreurs.txt')),
               warn: (ctx) =>
@@ -2074,12 +2406,11 @@ export const curriculum: Module[] = [
                   : undefined,
             },
             {
-              instruction: 'Rien ne s\'est affiché : l\'erreur est dans le fichier. Lisez-la avec `cat erreurs.txt`.',
-              instructionByEnv: { windows: 'Rien ne s\'est affiché : l\'erreur est dans le fichier. Lisez-la avec `Get-Content erreurs.txt`.' },
-              hint: 'Tapez : cat erreurs.txt',
-              hintByEnv: { windows: 'Tapez : Get-Content erreurs.txt' },
-              check: ({ command, lines }) =>
-                /^(cat|less|more|head|tail|get-content|gc|type)\s+(\.[\\/])?erreurs\.txt$/i.test(command.trim()) && !printedError(lines) && printed(lines).trim() !== '',
+              instruction: 'Rien ne s\'est affiché : l\'erreur est dans `erreurs.txt`. Lisez-la.',
+              hint: 'La commande qui affiche le contenu d\'un fichier, vue dans le module Lecture.',
+              check: (ctx) =>
+                showsErrorFile(ctx) ||
+                (/^(cat|less|more|head|tail|get-content|gc|type)\s+(\.[\\/])?erreurs\.txt$/i.test(ctx.command.trim()) && !printedError(ctx.lines) && printed(ctx.lines).trim() !== ''),
             },
           ],
           successMessage: 'Parfait ! Vous gérez maintenant stdout et stderr séparément.',
@@ -2126,15 +2457,11 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Utilisez `tee` pour afficher et sauvegarder la liste de vos fichiers : `ls | tee ma-liste.txt`.',
-          instructionByEnv: {
-            windows: 'Utilisez `Tee-Object` pour afficher et sauvegarder : `Get-ChildItem | Tee-Object -FilePath ma-liste.txt`.',
-          },
-          hint: 'Tapez: ls | tee ma-liste.txt',
-          hintByEnv: {
-            windows: 'Tapez: Get-ChildItem | Tee-Object -FilePath ma-liste.txt',
-          },
+          instruction: 'Affichez la liste de vos fichiers et gardez-en une copie dans `ma-liste.txt`, en une seule commande.',
+          hint: 'La commande qui liste, un pipe, puis celle de la leçon et le nom du fichier.',
+          hintByEnv: { windows: 'La commande qui liste, un pipe, puis celle de la leçon avec son paramètre `-FilePath` et le nom du fichier.' },
           validate: validateTee,
+          reached: listShownAndSaved,
           successMessage: 'Excellent ! tee est un outil indispensable pour les scripts de déploiement et les logs.',
         },
       },
@@ -2162,9 +2489,9 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '$ export GREETING=Hello\n$ echo $GREETING\nHello',
+            content: '$ export VILLE=Namur\n$ echo $VILLE\nNamur',
             contentByEnv: {
-              windows: 'PS> $env:GREETING = "Hello"\nPS> echo $env:GREETING\nHello',
+              windows: 'PS> $env:VILLE = "Namur"\nPS> echo $env:VILLE\nNamur',
             },
             label: 'Créer et lire une variable',
           },
@@ -2180,15 +2507,12 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Créez une variable `GREETING` avec la valeur `Hello` en utilisant `export GREETING=Hello`.',
-          instructionByEnv: {
-            windows: 'Créez une variable avec `$env:GREETING = "Hello"` (PowerShell).',
-          },
-          hint: 'Tapez: export GREETING=Hello',
-          hintByEnv: {
-            windows: 'Tapez: $env:GREETING = "Hello"',
-          },
+          instruction: 'Créez une variable d\'environnement nommée `GREETING`, qui contient `Hello`.',
+          hint: 'Un mot-clé rend la variable visible des programmes. Suivent le nom, le signe égal et la valeur, sans espace entre eux.',
+          hintByEnv: { windows: 'Le nom de la variable est précédé de `$env:`. La valeur vient après le signe égal, entre guillemets.' },
           validate: validateEnvVars,
+          // `envVars` holds the exported variables only: `GREETING=Hello` alone stays in this shell.
+          reached: ({ state }) => state.envVars.GREETING === 'Hello',
           successMessage: 'Parfait ! Vous avez créé votre première variable d\'environnement.',
         },
       },
@@ -2229,15 +2553,11 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Affichez la valeur de votre $PATH avec `echo $PATH`.',
-          instructionByEnv: {
-            windows: 'Affichez votre PATH avec `echo $env:PATH`.',
-          },
-          hint: 'Tapez: echo $PATH',
-          hintByEnv: {
-            windows: 'Tapez: echo $env:PATH',
-          },
+          instruction: 'Dans quels répertoires le shell cherche-t-il vos commandes ? Affichez la variable qui en contient la liste.',
+          hint: 'La commande qui affiche un texte affiche aussi une variable, à condition de mettre un `$` devant son nom.',
+          hintByEnv: { windows: 'La commande qui affiche un texte affiche aussi une variable, à condition de mettre `$env:` devant son nom.' },
           validate: validatePathVariable,
+          reached: showsPathVariable,
           successMessage: 'Excellent ! Vous voyez maintenant les répertoires où le shell cherche vos commandes.',
         },
       },
@@ -2259,33 +2579,173 @@ export const curriculum: Module[] = [
           {
             type: 'code',
             content: '# Dans ~/.bashrc ou ~/.zshrc :\nexport EDITOR=nano\nexport NODE_ENV=development\nalias ll="ls -la"\nalias gs="git status"',
+            contentByEnv: {
+              windows: '# Dans $PROFILE :\n$env:EDITOR = "code"\n$env:NODE_ENV = "development"\nSet-Alias ll Get-ChildItem\nfunction gs { git status }',
+            },
+            labelByEnv: { windows: 'Contenu typique de $PROFILE' },
             label: 'Contenu typique de .bashrc/.zshrc',
           },
           {
             type: 'code',
             content: '$ cat ~/.bashrc\n# Configuration Bash\nalias ll="ls -la"\nexport PATH=$PATH:/usr/local/bin\nexport EDITOR=nano',
+            contentByEnv: {
+              windows: '# Le chemin de votre profil\n$PROFILE\n\n# Son contenu (une erreur ici : il n\'existe pas encore)\nGet-Content $PROFILE',
+            },
+            labelByEnv: { windows: 'Afficher votre profil' },
             label: 'Afficher votre .bashrc',
           },
           {
             type: 'tip',
             content:
               'Après avoir modifié votre fichier de config, rechargez-le sans relancer le terminal : `source ~/.bashrc` (ou `. ~/.zshrc` sur macOS).',
+            contentByEnv: {
+              windows: 'Après avoir modifié votre profil, rechargez-le sans relancer le terminal : `. $PROFILE` (un point, une espace, puis le chemin). Pas encore de profil ? `New-Item $PROFILE -Force` le crée, avec son dossier. Attention : sur un profil existant, `-Force` le vide.',
+            },
           },
         ],
         exercise: {
-          instruction: 'Affichez le contenu de votre fichier `~/.bashrc` avec `cat ~/.bashrc`.',
+          instruction: 'Affichez le contenu du fichier de configuration de bash, votre shell.',
           instructionByEnv: {
-            macos: 'Affichez votre configuration zsh avec `cat ~/.zshrc`.',
-            windows: 'Affichez votre configuration PowerShell avec `cat $PROFILE` (ou notez que $PROFILE n\'existe peut-être pas encore).',
+            macos: 'Affichez le contenu du fichier de configuration de zsh, votre shell.',
+            windows: 'Affichez le contenu de votre profil, le fichier de configuration de PowerShell.',
           },
-          hint: 'Tapez: cat ~/.bashrc',
-          hintByEnv: {
-            macos: 'Tapez: cat ~/.zshrc',
-            windows: 'Tapez: cat $PROFILE',
-          },
+          hint: 'C\'est un fichier caché de votre répertoire personnel (`~`). La commande qui affiche un fichier, vous la connaissez déjà.',
+          hintByEnv: { windows: 'Une variable contient déjà le chemin de ce fichier : donnez-la à la commande qui lit un fichier.' },
           validate: validateShellConfig,
+          reached: showsShellConfig,
           setup: powershellProfile,
           successMessage: 'Bien joué ! Voici votre configuration shell actuelle.',
+        },
+      },
+      {
+        id: 'shell-history',
+        title: 'L\'historique du shell — Ce que vos commandes racontent',
+        description: 'Relisez vos commandes et protégez les secrets qui y traînent',
+        blocks: [
+          {
+            type: 'text',
+            content:
+              'Le shell garde la liste des commandes que vous tapez. La flèche ↑ rappelle la précédente, et `history` affiche toute la liste, numérotée. Bash la garde en mémoire pendant la session, puis l\'écrit dans le fichier `~/.bash_history` quand vous fermez le terminal.',
+            contentByEnv: {
+              macos:
+                'Le shell garde la liste des commandes que vous tapez. La flèche ↑ rappelle la précédente, et `history` affiche la liste, numérotée (zsh montre les 16 dernières). zsh l\'enregistre dans le fichier `~/.zsh_history`. Avec Oh My Zsh, chaque ligne y commence par son heure : `: 1766217600:0;commande`.',
+              windows:
+                'PowerShell garde deux listes. `Get-History` affiche les commandes de la session en cours. Le module PSReadLine (celui de la flèche ↑) écrit aussi chaque ligne dans un fichier, `ConsoleHost_history.txt`, qui survit à la fermeture de la fenêtre.',
+            },
+          },
+          {
+            type: 'code',
+            content: '$ echo bonjour\nbonjour\n$ whoami\nuser\n$ history\n    1  echo bonjour\n    2  whoami\n    3  history',
+            contentByEnv: {
+              macos: '$ echo bonjour\nbonjour\n$ whoami\nuser\n$ history\n    1  echo bonjour\n    2  whoami',
+              windows: '# Les commandes de la session en cours\nGet-History\n\n# Le fichier écrit par PSReadLine\nGet-Content (Get-PSReadLineOption).HistorySavePath',
+            },
+            label: 'Afficher l\'historique',
+          },
+          {
+            type: 'tip',
+            content: 'Retrouvez une ancienne commande avec `history | grep ssh`, ou n\'affichez que les 20 dernières avec `history 20`.',
+            contentByEnv: {
+              macos: 'Retrouvez une ancienne commande avec `history | grep ssh`, ou n\'affichez que les 20 dernières avec `history -20`.',
+              windows: 'Retrouvez une ancienne commande avec `Get-History | Select-String ssh`, ou n\'affichez que les 20 dernières avec `Get-History -Count 20`.',
+            },
+          },
+          {
+            type: 'warning',
+            content:
+              '**Côté attaquant.** Un mot de passe tapé dans une commande, comme `mysql -u admin -pSoleil2026`, reste écrit en clair dans l\'historique. Lire les fichiers d\'historique est un des premiers réflexes d\'un testeur d\'intrusion qui arrive sur une machine (technique T1552.003 du référentiel MITRE ATT&CK). Bash crée `~/.bash_history` en `-rw-------` : si une copie ou un script le rend lisible par tous, n\'importe quel compte du serveur peut le lire.',
+            contentByEnv: {
+              macos:
+                '**Côté attaquant.** Un mot de passe tapé dans une commande, comme `mysql -u admin -pSoleil2026`, reste écrit en clair dans l\'historique. Lire les fichiers d\'historique est un des premiers réflexes d\'un testeur d\'intrusion qui arrive sur une machine (technique T1552.003 du référentiel MITRE ATT&CK). zsh crée `~/.zsh_history` en `-rw-------` : si une copie ou un script le rend lisible par tous, n\'importe quel compte de la machine peut le lire.',
+              windows:
+                '**Côté attaquant.** Un mot de passe tapé dans une commande, comme `mysql -u admin -pSoleil2026`, reste écrit en clair dans l\'historique. Lire les fichiers d\'historique est un des premiers réflexes d\'un testeur d\'intrusion qui arrive sur une machine (technique T1552.003 du référentiel MITRE ATT&CK). PSReadLine n\'écrit pas dans son fichier les lignes qui contiennent `password`, `token`, `apikey`, `secret` ou `asplaintext`. Mais `-pSoleil2026` ne contient aucun de ces mots : la ligne reste.',
+            },
+          },
+          {
+            type: 'text',
+            content:
+              '**Côté défense.**\n• Ne mettez jamais un secret dans la commande. Avec `mysql -u admin -p` sans valeur, le programme demande le mot de passe sans l\'afficher.\n• Une commande qui commence par une espace n\'entre pas dans l\'historique : le `~/.bashrc` d\'Ubuntu règle `HISTCONTROL=ignoreboth`.\n• `history -d 12` efface la ligne 12, `history -c` vide la liste de la session. Le fichier garde ce qui y est déjà écrit : `history -w` le remplace par la liste de la session. Après un `history -c`, il devient donc vide.\n• Un secret qui a fuité se change. Effacer la ligne ne suffit pas.',
+            contentByEnv: {
+              macos:
+                '**Côté défense.**\n• Ne mettez jamais un secret dans la commande. Avec `mysql -u admin -p` sans valeur, le programme demande le mot de passe sans l\'afficher.\n• Une commande qui commence par une espace n\'entre pas dans l\'historique si l\'option `setopt hist_ignore_space` est active. Oh My Zsh l\'active ; le zsh d\'origine de macOS, non : ajoutez-la à votre `~/.zshrc`.\n• zsh n\'a pas d\'option pour effacer une ligne : supprimez-la dans `~/.zsh_history` avec un éditeur, puis ouvrez un nouveau terminal.\n• Un secret qui a fuité se change. Effacer la ligne ne suffit pas.',
+              windows:
+                '**Côté défense.**\n• Ne mettez jamais un secret dans la commande : laissez le programme vous le demander.\n• `Clear-History` vide la liste de la session, pas le fichier de PSReadLine.\n• Pour effacer ce fichier : `Remove-Item (Get-PSReadLineOption).HistorySavePath`.\n• Un secret qui a fuité se change. Effacer la ligne ne suffit pas.',
+            },
+          },
+          {
+            type: 'code',
+            content: '$  export JETON=abc123\n$ echo $JETON\nabc123\n$ history\n    1  echo $JETON\n    2  history',
+            contentByEnv: {
+              macos: '$  export JETON=abc123\n$ echo $JETON\nabc123\n$ history\n    1  echo $JETON',
+              windows: '# PowerShell garde aussi les lignes qui commencent par une espace\n# Vider la liste de la session\nClear-History',
+            },
+            label: 'Une espace devant : la commande n\'est pas gardée',
+          },
+        ],
+        exercise: {
+          instruction: 'Mettez-vous dans la peau d\'un testeur d\'intrusion : trouvez le mot de passe qui traîne dans l\'historique d\'alice, fermez ce fichier aux autres comptes, puis vérifiez ses nouveaux droits.',
+          instructionByEnv: { windows: 'Trouvez le mot de passe qui traîne dans votre propre historique PSReadLine, supprimez ce fichier, puis affichez la liste de la session.' },
+          hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande avec un autre exemple : à vous de l\'adapter.',
+          steps: [
+            {
+              instruction: 'Lisez le fichier d\'historique d\'alice, dans `/home/alice`. Une ligne contient un mot de passe.',
+              instructionByEnv: { windows: 'Lisez le fichier où PSReadLine garde votre historique : `AppData\\Roaming\\Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt`. Une ligne contient un mot de passe.' },
+              hint: 'Il porte le même nom que votre propre fichier d\'historique, donné dans la théorie. Le point du début compte.',
+              hintByEnv: { windows: 'La commande qui lit un fichier, puis ce chemin. La théorie montre aussi une forme plus courte, avec des parenthèses.' },
+              // Observation step: any command that shows the leaked line (cat, grep, tail…). Also done once the file is protected (or removed on Windows).
+              check: (ctx) => {
+                if (ctx.env === 'windows' && !historyFile(ctx.state, ctx.env)) return true;
+                if (ctx.env !== 'windows' && historyLocked(ctx.state, ctx.env)) return true;
+                return printed(ctx.lines).includes('-pSoleil2026');
+              },
+              warn: ({ env, state }) => {
+                if (env === 'windows') return undefined;
+                return historyFile(state, env) ? undefined : HISTORY_GONE(env);
+              },
+            },
+            {
+              instruction: 'Le fichier est lisible par tous (`-rw-r--r--`). Fermez-le aux autres comptes : seule alice doit pouvoir le lire et l\'écrire.',
+              instructionByEnv: { windows: 'Supprimez ce fichier. PSReadLine en recréera un propre.' },
+              hint: 'Le mode a trois chiffres : lire (4) et écrire (2) s\'additionnent pour alice, zéro pour les autres. Et ce fichier n\'est pas à vous : il faut les droits d\'administrateur.',
+              hintByEnv: { windows: 'La commande qui supprime, avec le même chemin. La flèche ↑ rappelle la commande précédente.' },
+              check: (ctx) => (ctx.env === 'windows' ? !historyFile(ctx.state, ctx.env) : historyLocked(ctx.state, ctx.env)),
+              warn: ({ command, env, state, lines }) => {
+                if (env === 'windows') {
+                  if (/^(remove-item|ri|rm|del|erase)\b/i.test(command.trim()) && printedError(lines)) return 'La suppression a échoué : vérifiez le chemin, il commence par `AppData\\Roaming`.';
+                  return undefined;
+                }
+                const broken = historyBroken(state, env);
+                if (broken) return broken;
+                if (!/\bchmod\b/.test(command)) return undefined;
+                if (/Operation not permitted/.test(printed(lines))) return 'Refusé : le fichier appartient à alice. Relancez la commande avec `sudo` devant.';
+                if (printedError(lines)) return `La commande a échoué : vérifiez le mode (\`600\`) et le chemin \`${HISTORY_PATH[env]}\`.`;
+                return 'Les autres comptes peuvent encore lire le fichier : le mode `600` ne laisse lire et écrire que sa propriétaire.';
+              },
+            },
+            {
+              instruction: 'Vérifiez les droits du fichier. Le mode doit être `-rw-------` : seule alice lit et écrit ce fichier. Relisez-le ensuite sans `sudo` : le shell répond `Permission denied`.',
+              instructionByEnv: { windows: 'Le fichier a disparu, mais la session garde sa propre liste jusqu\'à la fermeture de PowerShell : affichez-la.' },
+              hint: 'Le format long d\'une liste montre les droits. Donnez-lui le chemin du fichier.',
+              hintByEnv: { windows: 'Un verbe (Get) et un nom (History), reliés par un tiret.' },
+              // Observation step: the new mode, or the attacker's read now refused (`cat` without sudo).
+              check: (ctx) => {
+                if (ctx.env === 'windows') return /^(get-history|ghy|h|history)(\s.*)?$/i.test(ctx.command.trim()) && !historyFile(ctx.state, ctx.env);
+                if (!historyLocked(ctx.state, ctx.env)) return false;
+                const shown = printed(ctx.lines);
+                return /^-\S{9}.*_history$/m.test(shown) || (/_history/.test(ctx.command) && /Permission denied/i.test(shown));
+              },
+              warn: ({ command, env, state, lines }) => {
+                if (env === 'windows') return historyFile(state, env) ? 'Le fichier est revenu : supprimez-le à nouveau avec `Remove-Item`.' : undefined;
+                const broken = historyBroken(state, env);
+                if (broken) return broken;
+                if (!historyLocked(state, env)) return `Le fichier est de nouveau lisible par tous : refermez-le avec \`sudo chmod 600 ${HISTORY_PATH[env]}\`.`;
+                if (/^sudo\b/.test(command.trim()) && printed(lines).includes('-pSoleil2026')) return 'Avec `sudo`, vous lisez tout : un attaquant n\'a pas ce droit. Relancez la commande sans `sudo`.';
+                return undefined;
+              },
+            },
+          ],
+          setup: exposedShellHistory,
+          successMessage: 'Bravo ! Vous avez trouvé le secret comme un attaquant, puis vous l\'avez mis à l\'abri comme un administrateur. Dans la vraie vie, ce mot de passe se change aussi : il a fuité.'
         },
       },
       {
@@ -2320,28 +2780,18 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Dans le répertoire `projets`, il y a un fichier `.env`. Naviguez-y avec `cd projets` puis affichez son contenu avec `cat .env`.',
-          instructionByEnv: {
-            windows: 'Dans le répertoire `projets`, affichez le fichier `.env` avec `Get-Content .env` (ou `cat .env`).',
-          },
-          hint: 'Faites d\'abord "cd projets", puis "cat .env"',
-          hintByEnv: {
-            windows: 'Faites "cd projets" puis "Get-Content .env"',
-          },
+          instruction: 'Le répertoire `projets` contient un fichier caché, `.env`. Allez-y, puis affichez-le.',
+          hint: 'Deux commandes que vous connaissez : une du module Navigation, une du module Lecture de fichiers.',
           steps: [
             {
-              instruction: 'Entrez dans le dossier du projet avec `cd projets`.',
-              hint: 'Tapez : cd projets',
+              instruction: 'Entrez dans le dossier `projets`.',
+              hint: 'La commande du module Navigation qui change de répertoire, suivie du nom du dossier.',
               check: ({ state }) => inHomeDir(state, 'projets'),
             },
             {
-              instruction: 'Affichez le fichier caché `.env` avec `cat .env`.',
-              instructionByEnv: {
-                windows: 'Affichez le fichier caché `.env` avec `Get-Content .env` (ou `cat .env`).',
-              },
-              hint: 'Tapez : cat .env',
-              hintByEnv: { windows: 'Tapez : Get-Content .env' },
-              check: (ctx) => stepAccepts(validateDotenv, ctx),
+              instruction: 'Affichez le contenu du fichier caché `.env`.',
+              hint: 'La commande qui affiche un fichier entier. Le point fait partie du nom.',
+              check: (ctx) => stepAccepts(validateDotenv, ctx) || showsWholeFile('projets', '.env')(ctx),
             },
           ],
           successMessage: 'Parfait ! Vous voyez les variables d\'environnement du projet. Ne commitez jamais ce fichier !',
@@ -2364,46 +2814,73 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '# 1. Créer le script\n$ touch mon-script.sh\n\n# 2. Le rendre exécutable\n$ chmod +x mon-script.sh\n\n# 3. L\'exécuter\n$ ./mon-script.sh\nBonjour user !\nWed Apr  8 17:00:00 UTC 2026',
+            content: '# 1. Créer le script\n$ echo \'echo "Bonjour $USER !"\' > bonjour.sh\n\n# 2. Le rendre exécutable\n$ chmod +x bonjour.sh\n\n# 3. L\'exécuter\n$ ./bonjour.sh\nBonjour user !',
             label: 'Créer et exécuter un script',
+            contentByEnv: {
+              windows: '# PowerShell a ses propres scripts : des fichiers .ps1\n# 1. Créer le script\nPS> Set-Content bonjour.ps1 \'Write-Output "Bonjour"\'\n\n# 2. Lui ajouter une ligne\nPS> Add-Content bonjour.ps1 \'Get-Date\'\n\n# 3. L\'exécuter\nPS> .\\bonjour.ps1',
+            },
           },
           {
             type: 'info',
             content:
               'Le `./` est obligatoire pour exécuter un script dans le répertoire courant — le shell ne cherche pas dans `.` par sécurité. Le script doit avoir le bit exécutable (`chmod +x`).',
+            contentByEnv: {
+              windows:
+                'Le `.\\` est obligatoire pour exécuter un script du dossier courant. Sur un PC neuf, Windows refuse les scripts : autorisez les vôtres une fois pour toutes avec `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.',
+            },
           },
           {
             type: 'tip',
             content:
-              'Dans le répertoire `projets`, il y a déjà un `script.sh` exécutable. Essayez `./script.sh` pour le lancer !',
+              'Avant de lancer un script que vous n\'avez pas écrit, lisez-le avec `cat`. Un script exécute tout ce qu\'il contient, avec vos droits.',
+            contentByEnv: {
+              windows: 'PowerShell n\'exécute pas lui-même un script bash (`.sh`) : il faut donner le fichier à `bash`, celui de WSL ou de Git Bash. Exemple : `bash bonjour.sh`. Et avant de lancer un script que vous n\'avez pas écrit, lisez-le avec `Get-Content`.',
+            },
           },
         ],
         exercise: {
-          instruction: 'Dans le répertoire `projets`, exécutez le script existant avec `./script.sh`.',
-          instructionByEnv: {
-            windows: 'Dans le répertoire `projets`, exécutez le script avec `bash script.sh` : un script bash a besoin de bash (celui de WSL ou de Git Bash), PowerShell ne l\'exécute pas lui-même.',
-          },
-          hint: 'Faites d\'abord "cd projets" si ce n\'est pas déjà fait, puis "./script.sh"',
-          hintByEnv: {
-            windows: 'Faites d\'abord "cd projets", puis "bash script.sh"',
-          },
+          instruction: 'Dans le répertoire `projets`, lancez le script qui s\'y trouve déjà, puis écrivez et lancez le vôtre, `mon-script.sh`.',
+          instructionByEnv: { windows: 'Dans le répertoire `projets`, lancez le script bash qui s\'y trouve déjà, puis écrivez et lancez votre propre script PowerShell, `mon-script.ps1`.' },
+          hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande avec un autre exemple : à vous de l\'adapter.',
           steps: [
             {
-              instruction: 'Entrez dans le dossier du projet avec `cd projets`.',
-              hint: 'Tapez : cd projets',
+              instruction: 'Entrez dans le dossier `projets`.',
+              hint: 'La commande du module Navigation qui change de répertoire, suivie du nom du dossier.',
               check: ({ state }) => inHomeDir(state, 'projets'),
             },
             {
-              instruction: 'Exécutez le script avec `./script.sh`.',
-              instructionByEnv: {
-                windows: 'Exécutez le script avec `bash script.sh`.',
-              },
-              hint: 'Tapez : ./script.sh',
-              hintByEnv: { windows: 'Tapez : bash script.sh' },
+              instruction: 'Lancez le script `script.sh`. Il est déjà exécutable.',
+              instructionByEnv: { windows: 'Lancez `script.sh`. C\'est un script bash : PowerShell ne l\'exécute pas lui-même.' },
+              hint: 'Le shell ne cherche pas dans le répertoire courant. Dites-lui que le script est ici, avec le point et la barre oblique.',
+              hintByEnv: { windows: 'Le programme qui sait le lire d\'abord, le fichier ensuite.' },
               check: (ctx) => stepAccepts(validateScripts, ctx),
             },
+            {
+              instruction: 'À vous d\'écrire un script : créez `mon-script.sh`, qui contient une seule commande, `date`.',
+              instructionByEnv: { windows: 'À vous d\'écrire un script PowerShell : créez `mon-script.ps1`, qui contient une seule commande, `Get-Date`.' },
+              hint: 'Affichez le texte `date`, mais envoyez-le dans le fichier au lieu de l\'écran.',
+              hintByEnv: { windows: 'Un verbe (Set) et un nom (Content), reliés par un tiret, puis le fichier, puis le texte entre apostrophes.' },
+              check: ({ env, state }) => Boolean(homeFileContent(state, 'projets', OWN_SCRIPT[env])?.trim()),
+              warn: ({ state }) => (inHomeDir(state, 'projets') ? undefined : 'Le script doit être dans le dossier `projets` : revenez-y avec `cd ~/projets`.'),
+            },
+            {
+              instruction: 'Votre script n\'est pas encore exécutable : donnez-lui ce droit.',
+              instructionByEnv: { windows: 'Un PC neuf refuse les scripts. Autorisez les vôtres, pour votre compte seulement.' },
+              hint: 'La commande qui change les droits, un plus, la lettre du droit d\'exécuter, puis le fichier.',
+              hintByEnv: { windows: 'La théorie donne la commande : elle choisit la portée (votre compte), puis une politique qui n\'exige une signature que pour les scripts téléchargés.' },
+              check: ({ env, state }) =>
+                env === 'windows' ? state.executionPolicy === 'RemoteSigned' : homeFileMode(state, 'projets', OWN_SCRIPT[env])?.[3] === 'x',
+              warn: ownScriptMissing,
+            },
+            {
+              instruction: 'Lancez votre script : il doit afficher la date.',
+              hint: 'Comme pour `script.sh`, avec le nom du vôtre.',
+              hintByEnv: { windows: 'Le point, la barre inverse, puis le nom du fichier.' },
+              check: (ctx) => stepAccepts(validateOwnScript, ctx) && ctx.lines.length > 0,
+              warn: ownScriptMissing,
+            },
           ],
-          successMessage: 'Bravo ! Vous venez d\'exécuter votre premier script bash.',
+          successMessage: 'Bravo ! Vous venez d\'écrire et de lancer votre premier script.',
         },
       },
       {
@@ -2423,7 +2900,7 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '$ crontab -l       # Lister les tâches planifiées\n$ crontab -e       # Éditer (ouvre vi/nano)\n$ crontab -r       # Supprimer toutes les tâches',
+            content: '$ crontab -l       # Lister les tâches planifiées\n$ crontab -e       # Éditer (ouvre vi/nano)\n$ crontab -r       # Supprimer TOUTES les tâches, sans confirmation',
             contentByEnv: {
               windows: 'PS> Get-ScheduledTask       # Lister les tâches planifiées',
             },
@@ -2441,14 +2918,9 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Listez les tâches planifiées avec `crontab -l`.',
-          instructionByEnv: {
-            windows: 'Listez les tâches planifiées de Windows avec `Get-ScheduledTask`.',
-          },
-          hint: 'Tapez: crontab -l',
-          hintByEnv: {
-            windows: 'Tapez: Get-ScheduledTask',
-          },
+          instruction: 'Affichez la liste de vos tâches planifiées.',
+          hint: 'Une option par action, d\'une seule lettre. Prenez celle qui liste, surtout pas celle qui supprime tout.',
+          hintByEnv: { windows: 'Un verbe (Get) et un nom (ScheduledTask), reliés par un tiret.' },
           validate: validateCron,
           successMessage: 'Parfait ! Vous savez maintenant lister vos tâches planifiées.',
         },
@@ -2511,14 +2983,8 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Testez la connectivité vers `google.com` avec la commande `ping google.com`.',
-          instructionByEnv: {
-            windows: 'Testez la connectivité vers `google.com` avec `ping google.com` — commande identique sur Windows (où `ping` envoie 4 paquets puis s\'arrête automatiquement).',
-          },
-          hint: 'Tapez: ping google.com',
-          hintByEnv: {
-            windows: 'Tapez: ping google.com (sur Windows : `-n 4` limite le nombre de paquets, là où Linux/macOS utilisent `-c 4`)',
-          },
+          instruction: 'Le serveur `example.com` répond-il ? Vérifiez-le.',
+          hint: 'La commande de la leçon, puis le nom du serveur à tester.',
           validate: validatePing,
           successMessage: 'Excellent ! Vous savez maintenant tester la connectivité réseau.',
         },
@@ -2535,21 +3001,21 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '# Requête GET simple\n$ curl https://api.github.com\n\n# Afficher les headers HTTP\n$ curl -I https://example.com\n\n# Envoyer du JSON (POST)\n$ curl -X POST https://api.example.com/data \\\n  -H "Content-Type: application/json" \\\n  -d \'{"key": "value"}\'',
+            content: '# Requête GET simple\n$ curl https://example.com\n\n# Afficher les headers HTTP\n$ curl -I https://example.com\n\n# Envoyer du JSON (POST)\n$ curl -X POST https://api.example.com/data \\\n  -H "Content-Type: application/json" \\\n  -d \'{"key": "value"}\'',
             label: 'Usages courants (Linux/macOS)',
             labelByEnv: {
               windows: 'Usages courants (Windows)',
             },
             contentByEnv: {
-              windows: '# curl est disponible nativement sur Windows 10+\nPS> curl https://api.github.com\n\n# Afficher les headers HTTP\nPS> curl -I https://example.com\n\n# Alternative PowerShell native\nPS> Invoke-WebRequest -Uri https://api.github.com',
+              windows: '# curl.exe est livré avec Windows 10+ (curl.exe marche dans les deux PowerShell)\nPS> curl.exe https://example.com\n\n# Afficher les headers HTTP\nPS> curl.exe -I https://example.com\n\n# Alternative PowerShell native\nPS> Invoke-WebRequest -Uri https://example.com',
             },
           },
           {
             type: 'info',
             content:
-              '`curl` est disponible nativement sur Linux, macOS et Windows 10+. Sur Windows, `curl` est un alias de `Invoke-WebRequest` en PowerShell — utilisez `curl.exe` pour forcer le vrai curl.',
+              '`curl` est disponible nativement sur Linux, macOS et Windows 10+. Sur Windows PowerShell 5.1, `curl` est un alias de `Invoke-WebRequest` — utilisez `curl.exe` pour forcer le vrai curl.',
             contentByEnv: {
-              windows: 'En PowerShell, `curl` est un alias de `Invoke-WebRequest`. Pour utiliser le vrai curl, tapez `curl.exe`. Les deux fonctionnent pour des requêtes simples.',
+              windows: 'Dans Windows PowerShell 5.1 (celui livré avec Windows), `curl` est un alias de `Invoke-WebRequest`, qui ne connaît pas les options de curl : `curl -I` y échoue. PowerShell 7 a retiré cet alias. Tapez `curl.exe` : c’est le vrai curl dans les deux.',
             },
           },
           {
@@ -2559,18 +3025,12 @@ export const curriculum: Module[] = [
           },
           {
             type: 'tip',
-            content: 'Ajoutez `-s` (silent) pour supprimer la barre de progression, et `| jq .` pour formater le JSON : `curl -s https://api.github.com | jq .`',
+            content: 'Ajoutez `-s` (silent) pour supprimer la barre de progression, et `| jq .` pour formater le JSON : `curl -s https://api.example.com/data | jq .`',
           },
         ],
         exercise: {
-          instruction: 'Effectuez une requête GET vers l\'API GitHub avec `curl https://api.github.com`.',
-          instructionByEnv: {
-            windows: 'Effectuez une requête GET vers l\'API GitHub avec `curl https://api.github.com` ou `Invoke-WebRequest -Uri https://api.github.com`.',
-          },
-          hint: 'Tapez: curl https://api.github.com',
-          hintByEnv: {
-            windows: 'Tapez: curl https://api.github.com (ou Invoke-WebRequest -Uri https://api.github.com)',
-          },
+          instruction: 'Interrogez l\'API publique de GitHub, à l\'adresse `https://api.github.com`, et affichez sa réponse.',
+          hint: 'Une requête GET simple : la commande de la leçon, puis l\'adresse. Aucune option n\'est nécessaire.',
           validate: validateCurl,
           successMessage: 'Parfait ! Vous savez maintenant interroger des APIs depuis le terminal.',
         },
@@ -2587,13 +3047,13 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '# Télécharger un fichier\n$ wget https://example.com/fichier.zip\n\n# Nommer le fichier à la sortie\n$ wget -O mon-fichier.zip https://example.com/fichier.zip\n\n# Reprendre un téléchargement interrompu\n$ wget -c https://example.com/gros-fichier.iso',
+            content: '# Télécharger un fichier\n$ wget https://example.com/archive.zip\n\n# Nommer le fichier à la sortie\n$ wget -O mon-archive.zip https://example.com/archive.zip\n\n# Reprendre un téléchargement interrompu\n$ wget -c https://example.com/gros-fichier.iso',
             label: 'Usages courants (Linux/macOS)',
             labelByEnv: {
               windows: 'Usages courants (Windows)',
             },
             contentByEnv: {
-              windows: '# wget via winget (si installé)\nPS> wget https://example.com/fichier.zip\n\n# Alternative native PowerShell\nPS> Invoke-WebRequest -Uri https://example.com/fichier.zip -OutFile fichier.zip\n\n# Alias court\nPS> iwr https://example.com/fichier.zip -OutFile fichier.zip',
+              windows: '# La commande native de PowerShell\nPS> Invoke-WebRequest -Uri https://example.com/archive.zip -OutFile archive.zip\n\n# Alias court\nPS> iwr https://example.com/archive.zip -OutFile archive.zip',
             },
           },
           {
@@ -2601,7 +3061,7 @@ export const curriculum: Module[] = [
             content:
               '`wget` est préinstallé sur la plupart des distributions Linux et disponible via Homebrew sur macOS. Sur Windows, il faut l\'installer ou utiliser `Invoke-WebRequest` de PowerShell.',
             contentByEnv: {
-              windows: 'Sur Windows, l\'équivalent natif de `wget` est `Invoke-WebRequest` (alias `iwr`). La syntaxe est différente mais le résultat est identique : télécharger un fichier depuis une URL.',
+              windows: 'Sur Windows, l\'équivalent natif de `wget` est `Invoke-WebRequest` (alias `iwr`). Donnez toujours `-OutFile` : sans lui, la page s\'affiche et rien n\'est enregistré. Attention, dans Windows PowerShell 5.1, `wget` n\'est qu\'un alias d\'`Invoke-WebRequest`.',
             },
           },
           {
@@ -2615,15 +3075,12 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Téléchargez un fichier avec `wget https://example.com/fichier.zip`.',
-          instructionByEnv: {
-            windows: 'Téléchargez un fichier avec `Invoke-WebRequest -Uri https://example.com/fichier.zip -OutFile fichier.zip` ou `wget https://example.com/fichier.zip`.',
-          },
-          hint: 'Tapez: wget https://example.com/fichier.zip',
-          hintByEnv: {
-            windows: 'Tapez: Invoke-WebRequest -Uri https://example.com/fichier.zip -OutFile fichier.zip',
-          },
+          instruction: 'Téléchargez dans le répertoire courant le fichier qui se trouve à l\'adresse `https://example.com/fichier.zip`.',
+          instructionByEnv: { windows: 'Téléchargez le fichier qui se trouve à l\'adresse `https://example.com/fichier.zip`, et enregistrez-le sous le nom `fichier.zip`.' },
+          hint: 'La commande de la leçon, puis l\'adresse du fichier.',
+          hintByEnv: { windows: 'La commande native de PowerShell, l\'adresse, puis le paramètre `-OutFile` et le nom du fichier à créer.' },
           validate: validateWget,
+          reached: zipDownloaded,
           successMessage: 'Bien joué ! Vous savez maintenant télécharger des fichiers depuis le terminal.',
         },
       },
@@ -2667,14 +3124,8 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Résolvez le nom de domaine `google.com` avec `nslookup google.com`.',
-          instructionByEnv: {
-            windows: 'Résolvez le nom de domaine `google.com` avec `nslookup google.com` ou `Resolve-DnsName google.com`.',
-          },
-          hint: 'Tapez: nslookup google.com',
-          hintByEnv: {
-            windows: 'Tapez: nslookup google.com (ou Resolve-DnsName google.com)',
-          },
+          instruction: 'Quelle adresse IP se cache derrière le nom `example.com` ? Demandez-la au DNS.',
+          hint: 'Une commande qui marche sur tous les systèmes : ns (name server), suivi de lookup (chercher), en un seul mot. Puis le nom de domaine.',
           validate: validateDns,
           successMessage: 'Parfait ! Vous savez maintenant interroger le DNS depuis le terminal.',
         },
@@ -2719,14 +3170,8 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Générez une paire de clés SSH ED25519 avec `ssh-keygen -t ed25519`.',
-          instructionByEnv: {
-            windows: 'Générez une paire de clés SSH ED25519 avec `ssh-keygen -t ed25519` — OpenSSH est natif sur Windows 10+, la commande est identique (PowerShell ou CMD).',
-          },
-          hint: 'Tapez: ssh-keygen -t ed25519',
-          hintByEnv: {
-            windows: 'Tapez: ssh-keygen -t ed25519 (fonctionne nativement via OpenSSH sur Windows 10+)',
-          },
+          instruction: 'Créez votre paire de clés SSH, du type recommandé aujourd\'hui.',
+          hint: 'Le générateur de clés (keygen) de SSH, puis l\'option `-t` suivie du type de clé que la théorie conseille.',
           validate: validateSsh,
           successMessage: 'Bravo ! Vous venez de générer votre première paire de clés SSH.',
         },
@@ -2743,12 +3188,12 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '# Copier un fichier local vers un serveur\n$ scp fichier.txt user@serveur:/home/user/\n\n# Copier depuis un serveur vers local\n$ scp user@serveur:/home/user/fichier.txt ./\n\n# Copier un répertoire entier (-r)\n$ scp -r mon-projet/ user@serveur:/var/www/',
+            content: '# Copier un fichier local vers un serveur\n$ scp documents/rapport.md user@serveur:/home/user/\n\n# Copier depuis un serveur vers local\n$ scp user@serveur:/home/user/rapport.md ./\n\n# Copier un répertoire entier (-r)\n$ scp -r projets/ user@serveur:/var/www/',
             label: 'Syntaxe scp (Linux/macOS/Windows)',
           },
           {
             type: 'code',
-            content: '# Copier sur un port non-standard\n$ scp -P 2222 fichier.txt user@serveur:/home/user/\n\n# Copier avec compression (-C)\n$ scp -C gros-fichier.tar user@serveur:/backup/\n\n# Afficher la progression (-v verbose)\n$ scp -v fichier.txt user@serveur:/home/user/',
+            content: '# Copier sur un port non-standard\n$ scp -P 2222 documents/rapport.md user@serveur:/home/user/\n\n# Copier avec compression (-C)\n$ scp -C documents/rapport.md user@serveur:/backup/\n\n# Afficher la progression (-v verbose)\n$ scp -v documents/rapport.md user@serveur:/home/user/',
             label: 'Options utiles',
           },
           {
@@ -2765,15 +3210,10 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Copiez un fichier vers un serveur distant avec `scp fichier.txt user@serveur.example.com:/home/user/`.',
-          instructionByEnv: {
-            windows: 'Copiez un fichier vers un serveur distant avec `scp fichier.txt user@serveur.example.com:/home/user/` — `scp` est natif sur Windows 10+, la commande est identique.',
-          },
-          hint: 'Tapez: scp fichier.txt user@serveur.example.com:/home/user/',
-          hintByEnv: {
-            windows: 'Tapez: scp fichier.txt user@serveur.example.com:/home/user/ (identique sur Windows 10+ via OpenSSH natif)',
-          },
+          instruction: 'Envoyez votre fichier `documents/notes.txt` sur le serveur `serveur.example.com`, dans le dossier `/home/user/`. Votre compte là-bas s\'appelle `user`.',
+          hint: 'D\'abord le fichier à envoyer, ensuite la destination : le compte, une arobase, le serveur, deux points, puis le dossier.',
           validate: validateScp,
+          reached: notesSent,
           successMessage: 'Excellent ! Vous savez maintenant transférer des fichiers de manière sécurisée.',
         },
       },
@@ -2803,10 +3243,10 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '# Créer un dépôt dans un nouveau dossier\n$ git init mon-projet\nInitialized empty Git repository in /home/user/mon-projet/.git/\n$ cd mon-projet\n\n# Relancer git init dans un dépôt existant ne casse rien\n$ git init\nReinitialized existing Git repository in /home/user/mon-projet/.git/',
+            content: '# Créer un dépôt dans un nouveau dossier\n$ git init essai\nInitialized empty Git repository in /home/user/essai/.git/\n$ cd essai\n\n# Relancer git init dans un dépôt existant ne casse rien\n$ git init\nReinitialized existing Git repository in /home/user/essai/.git/',
             label: 'git init',
             contentByEnv: {
-              windows: '# Même commande sous PowerShell (Git écrit les chemins avec des /)\nPS> git init mon-projet\nInitialized empty Git repository in C:/Users/user/mon-projet/.git/\nPS> cd mon-projet\n\nPS> git init\nReinitialized existing Git repository in C:/Users/user/mon-projet/.git/',
+              windows: '# Même commande sous PowerShell (Git écrit les chemins avec des /)\nPS> git init essai\nInitialized empty Git repository in C:/Users/user/essai/.git/\nPS> cd essai\n\n# Sans nom, git init agit dans le dossier où vous êtes\nPS> git init\nReinitialized existing Git repository in C:/Users/user/essai/.git/',
             },
           },
           {
@@ -2823,28 +3263,30 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Démarrez un projet comme un développeur : créez son dossier, entrez-y, puis initialisez-y un dépôt Git.',
-          hint: 'Suivez les étapes une par une : chacune donne sa commande.',
+          instruction: 'Démarrez un projet comme un développeur : créez son dossier, entrez-y, puis faites-en un dépôt Git.',
+          hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande avec un autre exemple : à vous de l\'adapter.',
           steps: [
             {
-              instruction: 'Créez le dossier du projet avec `mkdir mon-projet`.',
-              hint: 'Tapez : mkdir mon-projet',
+              instruction: 'Créez un dossier nommé `mon-projet`.',
+              hint: 'La commande qui crée un dossier, vue dans le module Fichiers.',
               check: ({ state }) => homeDirExists(state, 'mon-projet'),
-              warn: ({ state }) => repoInHomeDir(state)
-                ? 'git init vient de créer un dépôt dans votre dossier personnel lui-même : Git suivrait tout ce qu\'il contient. Cliquez sur « Réinitialiser », puis créez d\'abord le dossier du projet.'
-                : undefined,
+              warn: ({ state }) => {
+                if (repoInHomeDir(state)) return 'git init vient de créer un dépôt dans votre dossier personnel lui-même : Git suivrait tout ce qu\'il contient. Cliquez sur « Réinitialiser », puis créez d\'abord le dossier du projet.';
+                if (madeElsewhere(state, 'mon-projet')) return 'mon-projet est bien créé, mais dans un autre dossier que votre dossier personnel. Revenez-y avec cd ~, puis créez mon-projet là.';
+                return undefined;
+              },
             },
             {
-              instruction: 'Entrez dans le dossier avec `cd mon-projet`.',
-              hint: 'Tapez : cd mon-projet',
+              instruction: 'Entrez dans ce dossier.',
+              hint: 'La commande qui change de dossier, vue dans le module Navigation.',
               check: ({ state }) => inHomeDir(state, 'mon-projet'),
               warn: ({ state }) => repoInHomeDir(state)
                 ? 'git init vient de créer un dépôt dans votre dossier personnel lui-même : Git suivrait tout ce qu\'il contient. Cliquez sur « Réinitialiser » et entrez d\'abord dans mon-projet.'
                 : undefined,
             },
             {
-              instruction: 'Initialisez le dépôt avec `git init`. Git crée le dossier caché `.git`, où il rangera tout l\'historique.',
-              hint: 'Tapez : git init',
+              instruction: 'Transformez ce dossier en dépôt : Git y créera le dossier caché `.git`, où il rangera tout l\'historique.',
+              hint: 'Dans la théorie, la commande est suivie d\'un nom de dossier. Ici, vous êtes déjà dedans : aucun nom n\'est nécessaire.',
               check: ({ state }) => repoInHomeDir(state, 'mon-projet'),
             },
           ],
@@ -2885,9 +3327,28 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Vérifiez votre configuration Git avec `git config --list`.',
-          hint: 'Tapez: git config --list',
-          validate: validateGitConfig,
+          instruction: 'Présentez-vous à Git : donnez-lui votre nom et votre email, puis vérifiez ce qu\'il a retenu.',
+          hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande avec un autre exemple : à vous de l\'adapter.',
+          steps: [
+            {
+              instruction: 'Donnez à Git le nom qui signera vos commits, pour tous vos projets.',
+              hint: 'La commande de la leçon, l\'option qui vaut pour tous les projets, le réglage `user.name`, puis votre nom entre guillemets.',
+              check: ({ state }) => Boolean(state.gitConfig?.['user.name']?.trim()),
+              warn: ({ command, lines }) => (/^git\s+config\b/.test(command.trim()) && printed(lines).includes('not in a git directory')
+                ? 'Sans l\'option qui vaut pour tous les projets, Git range le réglage dans le dépôt courant, et vous n\'êtes dans aucun dépôt.'
+                : undefined),
+            },
+            {
+              instruction: 'Donnez-lui aussi votre adresse email (une adresse inventée convient ici).',
+              hint: 'La même commande : seul le réglage change, avec `user.email`.',
+              check: ({ state }) => /^\S+@\S+$/.test(state.gitConfig?.['user.email'] ?? ''),
+            },
+            {
+              instruction: 'Vérifiez : affichez tous vos réglages.',
+              hint: 'La commande de la leçon, avec l\'option qui veut dire « liste ».',
+              check: ({ command, lines }) => /^git\s+config\b/.test(command.trim()) && /^user\.name=/m.test(printed(lines)),
+            },
+          ],
           successMessage: 'Votre configuration Git est visible. Nom et email sont les deux réglages essentiels avant le premier commit.',
         },
       },
@@ -2927,24 +3388,27 @@ export const curriculum: Module[] = [
         ],
         exercise: {
           instruction: 'Faites le premier commit du projet : regardez ce que Git voit, préparez les fichiers, puis enregistrez-les.',
-          hint: 'Suivez les étapes une par une : chacune donne sa commande.',
+          hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande avec un autre exemple : à vous de l\'adapter.',
           setup: gitRepoEmpty,
           steps: [
             {
-              instruction: 'Regardez ce que Git voit avec `git status` : des fichiers qu\'il ne suit pas encore (« Untracked files »).',
-              hint: 'Tapez : git status',
+              instruction: 'Demandez à Git l\'état du dépôt : il liste des fichiers qu\'il ne suit pas encore (« Untracked files »).',
+              hint: 'La première commande de la théorie. Son second mot veut dire « état » en anglais.',
               // Any git status counts: typed after `git add .`, it shows « Changes to be committed » instead.
               check: ({ lines }) => /^On branch /m.test(printed(lines)),
             },
             {
-              instruction: 'Ajoutez tous les fichiers à la zone de staging avec `git add .`.',
-              hint: 'Tapez : git add .',
+              instruction: 'Préparez tous les fichiers d\'un coup pour le prochain commit.',
+              hint: 'La théorie prépare un seul fichier, puis tout le répertoire. Le répertoire courant s\'écrit avec un point.',
               check: ({ state }) => ['README.md', 'index.html', 'script.sh', '.gitignore']
-                .every((f) => state.git?.stagedFiles.includes(f) || state.git?.head?.[f] !== undefined),
+                .every((f) => state.git?.index?.[f] !== undefined),
+              warn: ({ state }) => (state.git?.index?.['README.md'] !== undefined && state.git.index['script.sh'] !== undefined && state.git.index['.gitignore'] === undefined
+                ? 'Il manque .gitignore : son nom commence par un point, et l\'étoile * ne prend pas les fichiers cachés. Préparez-le aussi.'
+                : undefined),
             },
             {
-              instruction: 'Enregistrez-les dans un commit avec `git commit -m "feat: premier commit"`.',
-              hint: 'Tapez : git commit -m "feat: premier commit"',
+              instruction: 'Enregistrez-les dans un premier commit, avec un message de votre choix.',
+              hint: 'La commande qui enregistre, l\'option `-m`, puis votre message entre guillemets.',
               check: ({ state }) => (state.git?.commits.length ?? 0) > 0 && state.git?.stagedFiles.length === 0,
             },
           ],
@@ -2964,6 +3428,9 @@ export const curriculum: Module[] = [
           {
             type: 'code',
             content: '# Modifier un fichier suivi, puis en créer un nouveau\n$ echo "<p>Bienvenue</p>" >> index.html\n$ touch style.css\n\n# État du répertoire de travail\n$ git status\nOn branch main\nChanges not staged for commit:\n  (use "git add <file>..." to update what will be committed)\n  (use "git restore <file>..." to discard changes in working directory)\n\tmodified:   index.html\n\nUntracked files:\n  (use "git add <file>..." to include in what will be committed)\n\tstyle.css\n\nno changes added to commit (use "git add" and/or "git commit -a")\n\n# Version courte : une ligne par fichier (M modifié, ?? pas suivi)\n$ git status -s\n M index.html\n?? style.css',
+            contentByEnv: {
+              windows: '# Modifier un fichier suivi, puis en créer un nouveau\n$ echo "<p>Bienvenue</p>" >> index.html\n$ New-Item style.css\n\n# État du répertoire de travail\n$ git status\nOn branch main\nChanges not staged for commit:\n  (use "git add <file>..." to update what will be committed)\n  (use "git restore <file>..." to discard changes in working directory)\n\tmodified:   index.html\n\nUntracked files:\n  (use "git add <file>..." to include in what will be committed)\n\tstyle.css\n\nno changes added to commit (use "git add" and/or "git commit -a")\n\n# Version courte : une ligne par fichier (M modifié, ?? pas suivi)\n$ git status -s\n M index.html\n?? style.css',
+            },
             label: 'git status',
           },
           {
@@ -2982,9 +3449,20 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Affichez le statut de votre dépôt avec `git status`.',
-          hint: 'Tapez: git status',
-          validate: validateGitStatusLog,
+          instruction: 'Vous reprenez un projet après quelques jours. Faites le point : où en est le dépôt, et que raconte son histoire ?',
+          hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande avec un autre exemple : à vous de l\'adapter.',
+          steps: [
+            {
+              instruction: 'Demandez à Git l\'état du dépôt : la branche actuelle, et s\'il reste des modifications à enregistrer.',
+              hint: 'La première des deux commandes de la leçon : son nom veut dire « état » en anglais.',
+              check: ({ command, lines }) => /^git\s+status\b/.test(command.trim()) && !printedError(lines),
+            },
+            {
+              instruction: 'Affichez l\'historique en version courte : une seule ligne par commit.',
+              hint: 'La seconde commande de la leçon, avec l\'option qui veut dire « une ligne ».',
+              check: ({ command, lines }) => /^git\s+log\b/.test(command.trim()) && /^(\* )?[0-9a-f]{7,40} /m.test(printed(lines)),
+            },
+          ],
           setup: gitRepoWithCommit,
           successMessage: 'Vous savez lire l\'état de votre dépôt. git status sera votre commande la plus utilisée au quotidien.',
         },
@@ -3025,12 +3503,12 @@ export const curriculum: Module[] = [
         ],
         exercise: {
           instruction: 'Suivez une modification de `README.md` jusqu\'au commit, en regardant le diff à chaque étape.',
-          hint: 'Suivez les étapes une par une : chacune donne sa commande.',
+          hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande avec un autre exemple : à vous de l\'adapter.',
           setup: gitRepoWithChange,
           steps: [
             {
-              instruction: 'Voyez ce qui a changé avec `git diff` : en rouge (-) la ligne retirée, en vert (+) la ligne ajoutée.',
-              hint: 'Tapez : git diff',
+              instruction: 'Un fichier a changé depuis le dernier commit. Affichez ce qui a changé : en rouge (-) la ligne retirée, en vert (+) la ligne ajoutée.',
+              hint: 'La commande de la leçon, seule : elle compare vos fichiers au dernier commit.',
               check: ({ lines }) => printed(lines).includes('diff --git a/README.md b/README.md'),
               warn: ({ state }) => {
                 if ((state.git?.commits.length ?? 0) >= 2) return 'La modification est déjà commitée : git diff n\'a plus rien à montrer. git show affiche le diff du dernier commit.';
@@ -3040,19 +3518,22 @@ export const curriculum: Module[] = [
               },
             },
             {
-              instruction: 'Préparez la modification avec `git add README.md`. Tapez `git diff` ensuite si vous voulez : il n\'affiche plus rien.',
-              hint: 'Tapez : git add README.md',
+              instruction: 'Préparez ce fichier pour le prochain commit.',
+              hint: 'La commande qui prépare un fichier, vue dans la leçon sur le premier commit, puis son nom.',
               check: ({ state }) => Boolean(state.git?.stagedFiles.includes('README.md')) || (state.git?.commits.length ?? 0) >= 2,
+              warn: ({ state }) => (repoFile(state, 'README.md') === state.git?.head?.['README.md']
+                ? 'La modification de README.md a déjà été jetée : il n\'y a plus rien à préparer. Cliquez sur « Réinitialiser » pour la retrouver.'
+                : undefined),
             },
             {
-              instruction: 'Voyez ce que le prochain commit enregistrera avec `git diff --staged`.',
-              hint: 'Tapez : git diff --staged',
+              instruction: 'La comparaison simple n\'affiche plus rien. Affichez ce que le prochain commit va enregistrer.',
+              hint: 'La même comparaison, avec l\'option qui regarde la zone de staging.',
               // Already committed (git commit -a): git show printed the same diff.
               check: ({ lines, state }) => printed(lines).includes('diff --git a/README.md b/README.md') || (state.git?.commits.length ?? 0) >= 2,
             },
             {
-              instruction: 'Enregistrez la modification avec `git commit -m "docs: précise le README"`.',
-              hint: 'Tapez : git commit -m "docs: précise le README"',
+              instruction: 'Enregistrez la modification, avec un message de votre choix.',
+              hint: 'La commande qui enregistre, l\'option `-m`, puis votre message entre guillemets.',
               check: ({ state }) => (state.git?.commits.length ?? 0) >= 2 && state.git?.stagedFiles.length === 0,
             },
           ],
@@ -3071,10 +3552,10 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '# README.md est modifié, et vous l\'avez préparé par erreur\n$ git add README.md\n$ git status -s\nM  README.md\n\n# Le retirer de la zone de staging : le fichier garde sa modification\n$ git restore --staged README.md\n$ git status -s\n M README.md\n\n# Jeter la modification : le fichier revient à son état du dernier commit\n$ git restore README.md\n$ git status\nOn branch main\nnothing to commit, working tree clean',
+            content: '# Vous modifiez index.html, et vous le préparez par erreur\n$ echo "<p>Oups</p>" >> index.html\n$ git add index.html\n$ git status -s\n M README.md\nM  index.html\n\n# Le retirer de la zone de staging : le fichier garde sa modification\n$ git restore --staged index.html\n$ git status -s\n M README.md\n M index.html\n\n# Jeter la modification : le fichier revient à son état du dernier commit\n$ git restore index.html\n$ git status -s\n M README.md',
             label: 'git restore — annuler sur les fichiers',
             contentByEnv: {
-              windows: '# README.md est modifié, et vous l\'avez préparé par erreur\nPS> git add README.md\nPS> git status -s\nM  README.md\n\n# Le retirer de la zone de staging : le fichier garde sa modification\nPS> git restore --staged README.md\nPS> git status -s\n M README.md\n\n# Jeter la modification : le fichier revient à son état du dernier commit\nPS> git restore README.md\nPS> git status\nOn branch main\nnothing to commit, working tree clean',
+              windows: '# Vous modifiez index.html, et vous le préparez par erreur\nPS> echo "<p>Oups</p>" >> index.html\nPS> git add index.html\nPS> git status -s\n M README.md\nM  index.html\n\n# Le retirer de la zone de staging : le fichier garde sa modification\nPS> git restore --staged index.html\nPS> git status -s\n M README.md\n M index.html\n\n# Jeter la modification : le fichier revient à son état du dernier commit\nPS> git restore index.html\nPS> git status -s\n M README.md',
             },
           },
           {
@@ -3102,13 +3583,13 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'README.md a été modifié par erreur. Préparez-le, puis défaites tout, étape par étape, jusqu\'à retrouver un dépôt propre.',
-          hint: 'Suivez les étapes une par une : chacune donne sa commande.',
+          instruction: '`README.md` a été modifié par erreur. Préparez-le, puis défaites tout, étape par étape, jusqu\'à retrouver un dépôt propre.',
+          hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande avec un autre exemple : à vous de l\'adapter.',
           setup: gitRepoWithChange,
           steps: [
             {
-              instruction: 'Préparez la modification avec `git add README.md` (c\'est l\'erreur que vous allez réparer).',
-              hint: 'Tapez : git add README.md',
+              instruction: 'Préparez `README.md` pour le prochain commit : c\'est l\'erreur que vous allez réparer.',
+              hint: 'La commande qui met un fichier dans la zone de staging, puis son nom.',
               check: ({ state }) => Boolean(state.git?.stagedFiles.includes('README.md')) && (state.git?.commits.length ?? 0) < 2,
               warn: ({ state }) => {
                 if ((state.git?.commits.length ?? 0) >= 2) return 'La modification est commitée. Annulez ce commit avec git reset --soft HEAD~1 : la modification redevient préparée.';
@@ -3117,16 +3598,16 @@ export const curriculum: Module[] = [
               },
             },
             {
-              instruction: 'Retirez README.md de la zone de staging avec `git restore --staged README.md`. Le fichier garde sa modification : `git status -s` affiche ` M`.',
-              hint: 'Tapez : git restore --staged README.md',
+              instruction: 'Retirez-le de la zone de staging, sans perdre sa modification.',
+              hint: 'La théorie le fait pour `index.html`, avec une option qui nomme la zone de staging.',
               check: ({ state }) => !state.git?.stagedFiles.includes('README.md') && (state.git?.commits.length ?? 0) < 2,
               warn: ({ state }) => (state.git?.commits.length ?? 0) >= 2
                 ? 'La modification est commitée. Annulez ce commit avec git reset --soft HEAD~1, puis reprenez cette étape.'
                 : undefined,
             },
             {
-              instruction: 'Jetez la modification avec `git restore README.md`. Le fichier revient à son état du dernier commit.',
-              hint: 'Tapez : git restore README.md',
+              instruction: 'Jetez maintenant la modification : le fichier doit revenir à son état du dernier commit.',
+              hint: 'La même commande, sans l\'option.',
               check: ({ state }) => !state.git?.stagedFiles.length && (state.git?.commits.length ?? 0) < 2
                 && repoFile(state, 'README.md') === state.git?.head?.['README.md'],
               warn: ({ state }) => (state.git?.commits.length ?? 0) >= 2
@@ -3172,34 +3653,34 @@ export const curriculum: Module[] = [
         ],
         exercise: {
           instruction: 'Voyez une branche isoler votre travail : créez-la, commitez-y un fichier, puis revenez sur `main`.',
-          hint: 'Suivez les étapes une par une : chacune donne sa commande.',
+          hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande avec un autre exemple : à vous de l\'adapter.',
           setup: gitRepoWithCommit,
           steps: [
             {
-              instruction: 'Créez la branche `feature/ma-feature` et basculez dessus avec `git checkout -b feature/ma-feature`.',
-              hint: 'Tapez : git checkout -b feature/ma-feature',
+              instruction: 'Créez une branche nommée `feature/ma-feature` et basculez dessus.',
+              hint: 'La théorie montre deux façons de créer et de basculer d\'un coup : l\'ancienne avec `-b`, la moderne avec `-c`.',
               check: ({ state }) => state.git?.branch === 'feature/ma-feature',
-              warn: ({ state }) => state.git?.branch === 'main' && state.git.head?.['feature.txt'] !== undefined
-                ? 'feature.txt vient d\'être commité sur main, avant la création de la branche. Cliquez sur « Réinitialiser » pour recommencer.'
-                : undefined,
+              warn: ({ state }) => {
+                const git = state.git;
+                if (git?.branch === 'main' && git.head?.['feature.txt'] !== undefined) return 'feature.txt vient d\'être commité sur main, avant la création de la branche. Cliquez sur « Réinitialiser » pour recommencer.';
+                if (git?.refs?.['feature/ma-feature']) return 'La branche feature/ma-feature existe, mais vous n\'êtes pas dessus. Il reste à basculer.';
+                if (git && git.branch !== 'main') return `Votre branche s'appelle ${git.branch}. L'exercice en attend une autre : feature/ma-feature. Créez-la de la même façon.`;
+                return undefined;
+              },
             },
             {
-              instruction: 'Créez un fichier sur cette branche avec `echo "Nouvelle fonctionnalité" > feature.txt`.',
-              instructionByEnv: {
-                windows: 'Créez un fichier sur cette branche avec `Set-Content feature.txt "Nouvelle fonctionnalité"`.',
-              },
-              hint: 'Tapez : echo "Nouvelle fonctionnalité" > feature.txt',
-              hintByEnv: { windows: 'Tapez : Set-Content feature.txt "Nouvelle fonctionnalité"' },
+              instruction: 'Créez sur cette branche un fichier `feature.txt`, avec le texte de votre choix.',
+              hint: 'La commande qui affiche un texte, le texte, le symbole de redirection, puis le nom du fichier. Tout vient du module Redirection.',
               check: ({ state }) => repoFile(state, 'feature.txt') !== null,
             },
             {
-              instruction: 'Préparez-le avec `git add feature.txt`.',
-              hint: 'Tapez : git add feature.txt',
+              instruction: 'Préparez `feature.txt` pour le prochain commit.',
+              hint: 'La commande qui met un fichier dans la zone de staging, puis son nom.',
               check: ({ state }) => Boolean(state.git?.stagedFiles.includes('feature.txt')),
             },
             {
-              instruction: 'Enregistrez-le sur la branche avec `git commit -m "feat: ajoute feature.txt"`.',
-              hint: 'Tapez : git commit -m "feat: ajoute feature.txt"',
+              instruction: 'Enregistrez-le sur la branche, avec un message de votre choix.',
+              hint: 'La commande qui enregistre, l\'option `-m`, puis votre message entre guillemets.',
               check: ({ state }) => state.git?.branch === 'feature/ma-feature' && state.git.head?.['feature.txt'] !== undefined,
               warn: ({ state }) => {
                 const git = state.git;
@@ -3210,8 +3691,8 @@ export const curriculum: Module[] = [
               },
             },
             {
-              instruction: 'Revenez sur la branche principale avec `git switch main`, puis regardez les fichiers : `feature.txt` n\'y est pas.',
-              hint: 'Tapez : git switch main',
+              instruction: 'Revenez sur la branche principale, `main`, puis regardez les fichiers : `feature.txt` n\'y est pas.',
+              hint: 'La commande qui bascule, sans l\'option qui crée, puis le nom de la branche.',
               check: ({ state }) => state.git?.branch === 'main' && repoFile(state, 'feature.txt') === null && Boolean(state.git.refs?.['feature/ma-feature']),
             },
           ],
@@ -3250,20 +3731,20 @@ export const curriculum: Module[] = [
         ],
         exercise: {
           instruction: 'Intégrez le travail de la branche `feature/ma-feature` dans `main`, puis rangez la branche devenue inutile.',
-          hint: 'Suivez les étapes une par une : chacune donne sa commande.',
+          hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande avec un autre exemple : à vous de l\'adapter.',
           setup: gitRepoWithBranch('feature/ma-feature'),
           steps: [
             {
-              instruction: 'Fusionnez la branche dans `main` avec `git merge feature/ma-feature`. Comme `main` n\'a pas bougé entre-temps, Git avance simplement (« Fast-forward »).',
-              hint: 'Tapez : git merge feature/ma-feature',
+              instruction: 'Vous êtes sur `main`. Faites-y entrer le travail de `feature/ma-feature`. Comme `main` n\'a pas bougé entre-temps, Git avance simplement (« Fast-forward »).',
+              hint: 'La commande de la leçon, puis le nom de la branche à faire entrer.',
               check: ({ state }) => state.git?.branch === 'main' && state.git.head?.['ma-feature.html'] !== undefined,
               warn: ({ state }) => !state.git?.refs?.['feature/ma-feature'] && state.git?.head?.['ma-feature.html'] === undefined
                 ? 'La branche feature/ma-feature n\'existe plus (supprimée avec -D, ou renommée) et son travail n\'a pas été fusionné. C\'est pour éviter cela que git branch -d refuse. Cliquez sur « Réinitialiser » pour recommencer.'
                 : undefined,
             },
             {
-              instruction: 'Supprimez la branche fusionnée avec `git branch -d feature/ma-feature`. Son travail est déjà dans `main`, rien n\'est perdu.',
-              hint: 'Tapez : git branch -d feature/ma-feature',
+              instruction: 'Supprimez la branche fusionnée. Son travail est déjà dans `main`, rien n\'est perdu.',
+              hint: 'La commande des branches, avec l\'option qui supprime (la minuscule, la prudente), puis le nom.',
               check: ({ state }) => !state.git?.refs?.['feature/ma-feature'] && state.git?.head?.['ma-feature.html'] !== undefined,
             },
           ],
@@ -3313,13 +3794,13 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Une urgence tombe pendant que vous modifiez README.md. Mettez votre travail de côté, vérifiez qu\'il est bien rangé, puis reprenez-le.',
-          hint: 'Suivez les étapes une par une : chacune donne sa commande.',
+          instruction: 'Une urgence tombe pendant que vous modifiez `README.md`. Mettez votre travail de côté, vérifiez qu\'il est bien rangé, puis reprenez-le.',
+          hint: 'Chaque étape dit le résultat à obtenir. La théorie montre les commandes, et `git status` vous dit où vous en êtes.',
           setup: gitRepoWithChange,
           steps: [
             {
-              instruction: 'Mettez la modification de côté avec `git stash`. Le dépôt redevient propre.',
-              hint: 'Tapez : git stash',
+              instruction: 'Rangez la modification dans la réserve de Git : le dépôt doit redevenir propre.',
+              hint: 'La commande de la leçon, sans rien ajouter.',
               check: ({ state }) => (state.git?.stash?.length ?? 0) > 0 && repoFile(state, 'README.md') === state.git?.head?.['README.md'],
               warn: ({ state }) => {
                 if ((state.git?.commits.length ?? 0) >= 2) return 'La modification a été commitée : il n\'y a plus rien à mettre de côté. Cliquez sur « Réinitialiser » pour recommencer.';
@@ -3328,15 +3809,15 @@ export const curriculum: Module[] = [
               },
             },
             {
-              instruction: 'Vérifiez que votre travail est dans la réserve avec `git stash list`.',
-              hint: 'Tapez : git stash list',
+              instruction: 'Vérifiez que votre travail est bien dans la réserve.',
+              hint: 'La commande de la leçon, suivie du mot anglais pour « liste ».',
               // Already taken back (git stash pop): the work is there again, nothing left to list.
               check: ({ lines, state }) => printed(lines).includes('stash@{0}')
                 || (!state.git?.stash?.length && repoFile(state, 'README.md') !== state.git?.head?.['README.md']),
             },
             {
-              instruction: 'Reprenez votre travail avec `git stash pop` : la modification revient et la sauvegarde est supprimée.',
-              hint: 'Tapez : git stash pop',
+              instruction: 'Reprenez votre travail : la modification revient et la réserve se vide.',
+              hint: 'La commande de la leçon, suivie d\'un mot de trois lettres. `apply`, lui, garderait la sauvegarde.',
               check: ({ state }) => !state.git?.stash?.length && repoFile(state, 'README.md') !== state.git?.head?.['README.md'],
               warn: ({ state }) => {
                 if (state.git?.stash?.length && repoFile(state, 'README.md') !== state.git?.head?.['README.md']) return 'Le travail est revenu, mais la sauvegarde est restée dans la réserve (git stash apply la garde). Supprimez-la avec git stash drop.';
@@ -3360,10 +3841,10 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '# Toutes les branches, une ligne par commit, avec le dessin des branches\n$ git log --oneline --graph --all\n* b7e2d45 (feature/contact) feat(contact): ajoute la page contact.html\n* a3f8c12 (HEAD -> main) feat: premier commit du projet\n\n# Ouvrir un commit : son auteur, sa date, son message et son diff\n$ git show b7e2d45\ncommit b7e2d451c8f3a90e6d2b47c5f18a3e9d0b6c742e (feature/contact)\nAuthor: user <user@terminal-lab.local>\nDate:   Fri Jan 16 14:30:00 2026 +0100\n\n    feat(contact): ajoute la page contact.html\n\ndiff --git a/contact.html b/contact.html\nnew file mode 100644\nindex 0000000..713ac35\n--- /dev/null\n+++ b/contact.html\n@@ -0,0 +1 @@\n+<h2>contact</h2>',
+            content: '# Toutes les branches, une ligne par commit, avec le dessin des branches\n$ git log --oneline --graph --all\n* b7e2d45 (feature/contact) feat(contact): ajoute la page contact.html\n* a3f8c12 (HEAD -> main) feat: premier commit du projet\n\n# Ouvrir un commit par son numéro : son auteur, sa date, son message, puis les lignes ajoutées et retirées\n$ git show a3f8c12\ncommit a3f8c129e4b7d60c1f25a8e3b9d47f0c6a1e582d (HEAD -> main)\nAuthor: user <user@terminal-lab.local>\nDate:   Thu Jan 15 10:00:00 2026 +0100\n\n    feat: premier commit du projet\n# (puis les lignes de chaque fichier)',
             label: 'git log --graph et git show',
             contentByEnv: {
-              windows: '# Toutes les branches, une ligne par commit, avec le dessin des branches\nPS> git log --oneline --graph --all\n* b7e2d45 (feature/contact) feat(contact): ajoute la page contact.html\n* a3f8c12 (HEAD -> main) feat: premier commit du projet\n\n# Ouvrir un commit : son auteur, sa date, son message et son diff\nPS> git show b7e2d45\ncommit b7e2d451c8f3a90e6d2b47c5f18a3e9d0b6c742e (feature/contact)\nAuthor: user <user@terminal-lab.local>\nDate:   Fri Jan 16 14:30:00 2026 +0100\n\n    feat(contact): ajoute la page contact.html\n\ndiff --git a/contact.html b/contact.html\nnew file mode 100644\nindex 0000000..713ac35\n--- /dev/null\n+++ b/contact.html\n@@ -0,0 +1 @@\n+<h2>contact</h2>',
+              windows: '# Toutes les branches, une ligne par commit, avec le dessin des branches\nPS> git log --oneline --graph --all\n* b7e2d45 (feature/contact) feat(contact): ajoute la page contact.html\n* a3f8c12 (HEAD -> main) feat: premier commit du projet\n\n# Ouvrir un commit par son numéro : son auteur, sa date, son message, puis les lignes ajoutées et retirées\nPS> git show a3f8c12\ncommit a3f8c129e4b7d60c1f25a8e3b9d47f0c6a1e582d (HEAD -> main)\nAuthor: user <user@terminal-lab.local>\nDate:   Thu Jan 15 10:00:00 2026 +0100\n\n    feat: premier commit du projet\n# (puis les lignes de chaque fichier)',
             },
           },
           {
@@ -3376,10 +3857,10 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '# Marquer le commit actuel comme version 1.0\n$ git tag v1.0\n$ git tag\nv1.0\n$ git log --oneline -1\na3f8c12 (HEAD -> main, tag: v1.0) feat: premier commit du projet\n\n# Un tag annoté garde un message, un auteur et une date\n$ git tag -a v1.1 -m "Version 1.1"',
+            content: '# Marquer le commit actuel comme version 0.9\n$ git tag v0.9\n$ git tag\nv0.9\n$ git log --oneline -1\na3f8c12 (HEAD -> main, tag: v0.9) feat: premier commit du projet\n\n# Un tag annoté garde un message, un auteur et une date\n$ git tag -a v0.9.1 -m "Version 0.9.1"',
             label: 'git tag — marquer une version',
             contentByEnv: {
-              windows: '# Marquer le commit actuel comme version 1.0\nPS> git tag v1.0\nPS> git tag\nv1.0\nPS> git log --oneline -1\na3f8c12 (HEAD -> main, tag: v1.0) feat: premier commit du projet\n\n# Un tag annoté garde un message, un auteur et une date\nPS> git tag -a v1.1 -m "Version 1.1"',
+              windows: '# Marquer le commit actuel comme version 0.9\nPS> git tag v0.9\nPS> git tag\nv0.9\nPS> git log --oneline -1\na3f8c12 (HEAD -> main, tag: v0.9) feat: premier commit du projet\n\n# Un tag annoté garde un message, un auteur et une date\nPS> git tag -a v0.9.1 -m "Version 0.9.1"',
             },
           },
           {
@@ -3400,28 +3881,35 @@ export const curriculum: Module[] = [
         ],
         exercise: {
           instruction: 'Explorez l\'historique du dépôt : dessinez les branches, ouvrez le commit de la page contact, puis marquez la version actuelle de `main`.',
-          hint: 'Suivez les étapes une par une : chacune donne sa commande.',
+          hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande avec un autre exemple : à vous de l\'adapter.',
           setup: gitRepoWithBranch('feature/contact'),
           steps: [
             {
-              instruction: 'Affichez toutes les branches avec `git log --oneline --graph --all`.',
-              hint: 'Tapez : git log --oneline --graph --all',
+              instruction: 'Affichez la carte du dépôt : les commits de toutes les branches, un par ligne, avec le dessin des branches.',
+              hint: 'La commande de l\'historique et trois options : une ligne par commit, le dessin, toutes les branches.',
               check: ({ lines }) => printed(lines).includes('b7e2d45') && printed(lines).includes('a3f8c12'),
             },
             {
-              instruction: 'Ouvrez le commit de la page contact avec `git show b7e2d45` : vous voyez qui l\'a fait, quand, et la ligne ajoutée.',
-              hint: 'Tapez : git show b7e2d45',
+              instruction: 'Ouvrez le commit qui ajoute la page contact, pour voir qui l\'a fait, quand, et la ligne ajoutée.',
+              hint: 'La commande qui ouvre un commit, puis son numéro : lisez-le sur la carte de l\'étape 1.',
               check: ({ lines }) => printed(lines).includes('diff --git a/contact.html b/contact.html'),
             },
             {
-              instruction: 'Marquez le commit actuel de `main` comme version 1.0 avec `git tag v1.0`.',
-              hint: 'Tapez : git tag v1.0',
-              check: ({ state }) => Boolean(state.git?.tags?.['v1.0']),
+              instruction: 'Marquez le commit actuel de `main` comme version `v1.0`.',
+              hint: 'La commande qui pose une étiquette, vue dans la théorie, puis le nom de la version.',
+              check: ({ state }) => Boolean(state.git?.tags?.['v1.0']) && state.git?.tags?.['v1.0'] === state.git?.refs?.main,
+              warn: ({ state }) => (state.git?.tags?.['v1.0']
+                ? 'L\'étiquette v1.0 est posée sur un autre commit que celui de main. Retirez-la avec git tag -d v1.0, revenez sur main si besoin, puis recommencez.'
+                : undefined),
             },
             {
-              instruction: 'Vérifiez le tag avec `git log --oneline -1` : il apparaît à côté du commit.',
-              hint: 'Tapez : git log --oneline -1',
-              check: ({ lines }) => printed(lines).includes('v1.0'),
+              instruction: 'Vérifiez : affichez l\'historique, où la version apparaît à côté de son commit.',
+              hint: 'La commande de l\'historique. La version courte, limitée à un seul commit, suffit.',
+              check: ({ command, lines, state }) => /^git\s+(log|show)\b/.test(command.trim()) && !printedError(lines)
+                && Boolean(state.git?.tags?.['v1.0']) && printed(lines).includes('v1.0'),
+              warn: ({ state }) => (state.git?.tags?.['v1.0']
+                ? undefined
+                : 'L\'étiquette v1.0 n\'existe plus : l\'historique ne peut pas la montrer. Posez-la à nouveau sur main, puis affichez l\'historique.'),
             },
           ],
           successMessage: 'Vous savez lire un dépôt : la carte (`git log --oneline --graph --all`), le détail d\'un commit (`git show`) et les versions (`git tag`). C\'est aussi comme cela qu\'on retrouve un secret oublié dans l\'historique, avant qu\'un autre le trouve.',
@@ -3453,7 +3941,7 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '# Ajouter un remote (étape après git init)\n$ git remote add origin https://github.com/user/mon-projet.git\n\n# Lister les remotes configurés\n$ git remote -v\norigin\thttps://github.com/user/mon-projet.git (fetch)\norigin\thttps://github.com/user/mon-projet.git (push)\n\n# Renommer un remote (origin devient upstream)\n$ git remote rename origin upstream\n$ git remote -v\nupstream\thttps://github.com/user/mon-projet.git (fetch)\nupstream\thttps://github.com/user/mon-projet.git (push)\n\n# Supprimer un remote : git remote -v n\'affiche plus rien\n$ git remote remove upstream\n$ git remote -v',
+            content: '# Ajouter un remote (étape après git init)\n$ git remote add origin https://github.com/user/repo.git\n\n# Lister les remotes configurés\n$ git remote -v\norigin	https://github.com/user/repo.git (fetch)\norigin	https://github.com/user/repo.git (push)\n\n# Renommer un remote (origin devient upstream)\n$ git remote rename origin upstream\n$ git remote -v\nupstream	https://github.com/user/repo.git (fetch)\nupstream	https://github.com/user/repo.git (push)\n\n# Supprimer un remote : git remote -v n\'affiche plus rien\n$ git remote remove upstream\n$ git remote -v',
             label: 'Gérer les remotes (Linux/macOS/Windows)',
           },
           {
@@ -3476,28 +3964,29 @@ export const curriculum: Module[] = [
         ],
         exercise: {
           instruction: 'Reliez votre dépôt à GitHub, vérifiez le lien, puis passez-le en SSH.',
-          hint: 'Suivez les étapes une par une : chacune donne sa commande.',
+          hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande avec un autre exemple : à vous de l\'adapter.',
           setup: gitRepoWithCommit,
           steps: [
             {
-              instruction: 'Ajoutez le remote `origin` avec `git remote add origin https://github.com/user/mon-projet.git`.',
-              hint: 'Tapez : git remote add origin https://github.com/user/mon-projet.git',
-              check: ({ state }) => Boolean(state.git?.remotes.origin),
+              instruction: 'Ajoutez un remote nommé `origin`, à l\'adresse `https://github.com/user/mon-projet.git`.',
+              hint: 'La commande des remotes, le mot qui ajoute, le nom, puis l\'adresse.',
+              check: ({ state }) => originIsProject(state),
               warn: ({ state }) => {
+                if (state.git?.remotes.origin) return 'origin existe, mais son adresse n\'est pas celle de l\'exercice. Corrigez-la avec git remote set-url origin, suivi de la bonne adresse.';
                 const [other] = Object.keys(state.git?.remotes ?? {});
-                return other && !state.git?.remotes.origin
+                return other
                   ? `Ce remote s'appelle ${other}, pas origin. Renommez-le avec git remote rename ${other} origin`
                   : undefined;
               },
             },
             {
-              instruction: 'Vérifiez le lien avec `git remote -v` : une ligne pour récupérer (fetch), une pour envoyer (push).',
-              hint: 'Tapez : git remote -v',
+              instruction: 'Vérifiez le lien avec ses adresses : une ligne pour récupérer (fetch), une pour envoyer (push).',
+              hint: 'La commande des remotes, avec l\'option d\'une lettre qui montre les détails.',
               check: ({ lines }) => !printedError(lines) && /^origin\t\S+ \(fetch\)$/m.test(printed(lines)),
             },
             {
-              instruction: 'Passez le remote en SSH avec `git remote set-url origin git@github.com:user/mon-projet.git`. `git remote -v` montre ensuite la nouvelle adresse.',
-              hint: 'Tapez : git remote set-url origin git@github.com:user/mon-projet.git',
+              instruction: 'Remplacez l\'adresse de `origin` par sa version SSH : `git@github.com:user/mon-projet.git`.',
+              hint: 'Le deuxième exemple de la théorie : le mot qui change l\'URL, le nom du remote, puis la nouvelle adresse.',
               check: ({ state }) => state.git?.remotes.origin === 'git@github.com:user/mon-projet.git',
             },
           ],
@@ -3551,14 +4040,16 @@ export const curriculum: Module[] = [
         ],
         exercise: {
           instruction: 'Une collègue a poussé un commit sur GitHub. Récupérez-le, ajoutez votre page, puis envoyez votre travail.',
-          hint: 'Suivez les étapes une par une : chacune donne sa commande.',
+          hint: 'Chaque étape dit le résultat à obtenir. La théorie montre les commandes, et `git status` vous dit où vous en êtes.',
           setup: gitRepoBehindRemote,
           steps: [
             {
-              instruction: 'Partez du travail de l\'équipe : récupérez le commit de la collègue avec `git pull`.',
-              hint: 'Tapez : git pull',
-              check: ({ state }) => branchContains(state, 'main', onServer(state, 'origin/main')),
+              instruction: 'Partez du travail de l\'équipe : récupérez le commit de la collègue et intégrez-le.',
+              hint: 'Une seule commande fait les deux. En anglais, c\'est « tirer » ; envoyer, c\'est « pousser ».',
+              check: ({ state }) => hasColleagueCommit(state),
               warn: ({ state, lines }) => {
+                if (!inTeamRepo(state)) return OTHER_REPO;
+                if (colleagueErased(state)) return 'Ce push forcé a effacé le commit de la collègue sur GitHub : c\'est le danger de --force. Cliquez sur « Réinitialiser » pour recommencer.';
                 if (!/\[rejected\]|divergent branches|Diverging branches/.test(printed(lines))) return undefined;
                 return (state.git?.commits.length ?? 0) > 1
                   ? 'Vous avez committé avant de récupérer le commit de la collègue : les deux historiques ont divergé. Fusionnez-les avec git pull --no-rebase --no-edit (un commit de fusion).'
@@ -3566,26 +4057,25 @@ export const curriculum: Module[] = [
               },
             },
             {
-              instruction: 'Créez votre page avec `echo "Contact" > contact.html`.',
-              instructionByEnv: { windows: 'Créez votre page avec `Set-Content contact.html "Contact"`.' },
-              hint: 'Tapez : echo "Contact" > contact.html',
-              hintByEnv: { windows: 'Tapez : Set-Content contact.html "Contact"' },
-              check: ({ state }) => repoFile(state, 'contact.html') !== null || state.git?.head?.['contact.html'] !== undefined,
+              instruction: 'Créez la page `horaires.html`, qui contient le mot `Horaires`.',
+              hint: 'La commande qui affiche un texte, le texte, le symbole de redirection, puis le nom du fichier. Tout vient du module Redirection.',
+              check: ({ state }) => pageWritten(state, 'horaires.html', 'Horaires'),
+              warn: ({ state }) => pageWithout(state, 'horaires.html', 'Horaires'),
             },
             {
-              instruction: 'Préparez-la avec `git add contact.html`.',
-              hint: 'Tapez : git add contact.html',
-              check: ({ state }) => Boolean(state.git?.stagedFiles.includes('contact.html')) || state.git?.head?.['contact.html'] !== undefined,
+              instruction: 'Préparez `horaires.html` pour le prochain commit.',
+              hint: 'La commande qui met un fichier dans la zone de staging, puis son nom.',
+              check: ({ state }) => pageStaged(state, 'horaires.html', 'Horaires'),
             },
             {
-              instruction: 'Enregistrez-la avec `git commit -m "feat: ajoute la page contact"`.',
-              hint: 'Tapez : git commit -m "feat: ajoute la page contact"',
-              check: ({ state }) => state.git?.head?.['contact.html'] !== undefined,
+              instruction: 'Enregistrez-la, avec un message de votre choix.',
+              hint: 'La commande qui enregistre, l\'option `-m`, puis votre message entre guillemets.',
+              check: ({ state }) => pageCommitted(state, 'horaires.html', 'Horaires'),
             },
             {
-              instruction: 'Envoyez votre travail avec `git push` : `main` suit déjà `origin/main`, pas besoin de `-u`.',
-              hint: 'Tapez : git push',
-              check: ({ state }) => state.git?.branch === 'main' && pushed(state, 'main') && state.git.head?.['contact.html'] !== undefined,
+              instruction: 'Envoyez votre travail sur GitHub. `main` suit déjà `origin/main` : rien à préciser.',
+              hint: 'La commande qui « pousse », sans option.',
+              check: ({ state }) => state.git?.branch === 'main' && pushed(state, 'main') && pageCommitted(state, 'horaires.html', 'Horaires'),
             },
           ],
           successMessage: 'C\'est le rythme d\'une équipe : `git pull` pour partir du travail de tous, commit, puis `git push`. Quand GitHub refuse un push (« fetch first »), il contient un travail que vous n\'avez pas encore : `git pull`, puis `git push` à nouveau.',
@@ -3623,28 +4113,35 @@ export const curriculum: Module[] = [
         ],
         exercise: {
           instruction: 'Une collègue a poussé un commit. Téléchargez-le sans toucher à votre travail, regardez-le, puis intégrez-le.',
-          hint: 'Suivez les étapes une par une : chacune donne sa commande.',
+          hint: 'Chaque étape dit le résultat à obtenir. La théorie montre les commandes, et `git status` vous dit où vous en êtes.',
           setup: gitRepoBehindRemote,
           steps: [
             {
-              instruction: 'Téléchargez les nouveautés de GitHub avec `git fetch`. Vos fichiers ne bougent pas.',
-              hint: 'Tapez : git fetch',
+              instruction: 'Téléchargez les nouveautés de GitHub, sans que vos fichiers bougent.',
+              hint: 'La commande « safe » de la leçon. L\'autre, `pull`, toucherait à vos fichiers.',
               check: ({ state }) => {
                 const server = onServer(state, 'origin/main');
-                return Boolean(server) && state.git?.remoteRefs?.['origin/main'] === server;
+                return inTeamRepo(state) && Boolean(server) && state.git?.remoteRefs?.['origin/main'] === server;
+              },
+              warn: ({ state }) => (inTeamRepo(state) ? undefined : OTHER_REPO),
+            },
+            {
+              instruction: 'Affichez les commits arrivés sur `origin/main` que votre branche n\'a pas encore.',
+              hint: 'L\'historique entre deux endroits, séparés par `..` : votre position (`HEAD`) d\'abord, la branche de GitHub ensuite.',
+              // Already merged: there is nothing left to look at.
+              check: (ctx) => showsColleagueCommit(ctx) || hasColleagueCommit(ctx.state),
+              warn: ({ command, lines, state }) => {
+                if (!inTeamRepo(state)) return OTHER_REPO;
+                return /^git\s+(log|diff)\b.*\.\./.test(command.trim()) && !printed(lines).trim()
+                  ? 'Rien ne s\'affiche : dans ce sens, vous demandez vos commits que GitHub n\'a pas. Inversez les deux côtés des points.'
+                  : undefined;
               },
             },
             {
-              instruction: 'Voyez ce qui est arrivé avec `git log HEAD..origin/main --oneline` : les commits de `origin/main` que votre branche n\'a pas encore.',
-              hint: 'Tapez : git log HEAD..origin/main --oneline',
-              // Already merged: there is nothing left to look at.
-              check: ({ command, lines, state }) => (/^git\s+(log|diff|show)\b.*\borigin\/main\b/.test(command.trim()) && !printedError(lines))
-                || branchContains(state, 'main', onServer(state, 'origin/main')),
-            },
-            {
-              instruction: 'Intégrez-les dans votre branche avec `git merge origin/main`.',
-              hint: 'Tapez : git merge origin/main',
-              check: ({ state }) => branchContains(state, 'main', onServer(state, 'origin/main')),
+              instruction: 'Intégrez ces commits dans votre branche.',
+              hint: 'La commande qui fusionne une branche, avec le nom de celle de GitHub.',
+              check: ({ state }) => hasColleagueCommit(state),
+              warn: ({ state }) => (inTeamRepo(state) ? undefined : OTHER_REPO),
             },
           ],
           successMessage: '`git fetch` télécharge sans rien changer à votre travail ; vous regardez, puis vous intégrez avec `git merge`. `git pull` fait les deux d\'un coup. Pour démarrer sur un projet existant, `git clone` télécharge tout le dépôt.',
@@ -3652,7 +4149,7 @@ export const curriculum: Module[] = [
       },
       {
         id: 'pull-requests',
-        title: 'Pull Requests — Code Review & Collaboration',
+        title: 'Pull Requests — Revue de code et collaboration',
         description: 'Maîtrisez le workflow Pull Request, pilier de la collaboration professionnelle',
         blocks: [
           {
@@ -3685,49 +4182,52 @@ export const curriculum: Module[] = [
         ],
         exercise: {
           instruction: 'Préparez une Pull Request : votre travail sur une branche, envoyé sur GitHub.',
-          hint: 'Suivez les étapes une par une : chacune donne sa commande.',
+          hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande avec un autre exemple : à vous de l\'adapter.',
           setup: gitRepoPushed,
           steps: [
             {
-              instruction: 'Créez une branche pour votre sujet avec `git switch -c feature/contact`.',
-              hint: 'Tapez : git switch -c feature/contact',
-              check: ({ state }) => Boolean(state.git && state.git.branch !== 'main' && state.git.refs?.[state.git.branch]),
-              warn: ({ state }) => (state.git?.branch === 'main' && state.git.head?.['contact.html'] !== undefined
-                ? 'contact.html vient d\'être commité sur main, avant la création de la branche. Cliquez sur « Réinitialiser » pour recommencer.'
-                : undefined),
-            },
-            {
-              instruction: 'Créez la page avec `echo "Contact" > contact.html`.',
-              instructionByEnv: { windows: 'Créez la page avec `Set-Content contact.html "Contact"`.' },
-              hint: 'Tapez : echo "Contact" > contact.html',
-              hintByEnv: { windows: 'Tapez : Set-Content contact.html "Contact"' },
-              check: ({ state }) => repoFile(state, 'contact.html') !== null || state.git?.head?.['contact.html'] !== undefined,
-            },
-            {
-              instruction: 'Préparez-la avec `git add contact.html`.',
-              hint: 'Tapez : git add contact.html',
-              check: ({ state }) => Boolean(state.git?.stagedFiles.includes('contact.html')) || state.git?.head?.['contact.html'] !== undefined,
-            },
-            {
-              instruction: 'Enregistrez-la sur la branche avec `git commit -m "feat: ajoute la page contact"`.',
-              hint: 'Tapez : git commit -m "feat: ajoute la page contact"',
-              check: ({ state }) => state.git?.branch !== 'main' && state.git?.head?.['contact.html'] !== undefined,
+              instruction: 'Créez une branche nommée `feature/tarifs` pour votre sujet, et basculez dessus.',
+              hint: 'Une seule commande crée et bascule : la première du workflow de la théorie.',
+              check: ({ state }) => state.git?.branch === 'feature/tarifs',
               warn: ({ state }) => {
                 const git = state.git;
-                if (git?.branch !== 'main') return undefined;
-                if (git.head?.['contact.html'] !== undefined) return 'Ce commit est parti sur main, pas sur la branche. Cliquez sur « Réinitialiser » pour recommencer.';
-                const branch = Object.keys(git.refs ?? {}).find((b) => b !== 'main');
-                if (branch && git.stagedFiles.includes('contact.html')) return `contact.html est préparé, mais vous êtes revenu sur main. Revenez avec git switch ${branch} (Git emporte le fichier préparé avec vous), puis commitez.`;
+                if (git?.branch === 'main' && git.head?.['tarifs.html'] !== undefined) return 'tarifs.html vient d\'être commité sur main, avant la création de la branche. Cliquez sur « Réinitialiser » pour recommencer.';
+                if (git?.refs?.['feature/tarifs']) return 'La branche feature/tarifs existe, mais vous n\'êtes pas dessus. Il reste à basculer.';
+                if (git && git.branch !== 'main') return `Votre branche s'appelle ${git.branch}. L'exercice en attend une autre : feature/tarifs. Créez-la de la même façon.`;
                 return undefined;
               },
             },
             {
-              instruction: 'Envoyez la branche sur GitHub avec `git push -u origin feature/contact`. GitHub répond avec le lien pour ouvrir la Pull Request.',
-              hint: 'Tapez : git push -u origin feature/contact',
+              instruction: 'Créez la page `tarifs.html`, qui contient le mot `Tarifs`.',
+              hint: 'La commande qui affiche un texte, le texte, le symbole de redirection, puis le nom du fichier. Tout vient du module Redirection.',
+              check: ({ state }) => pageWritten(state, 'tarifs.html', 'Tarifs'),
+              warn: ({ state }) => pageWithout(state, 'tarifs.html', 'Tarifs'),
+            },
+            {
+              instruction: 'Préparez `tarifs.html` pour le prochain commit.',
+              hint: 'La commande qui met un fichier dans la zone de staging, puis son nom.',
+              check: ({ state }) => pageStaged(state, 'tarifs.html', 'Tarifs'),
+            },
+            {
+              instruction: 'Enregistrez-la sur la branche, avec un message de votre choix.',
+              hint: 'La commande qui enregistre, l\'option `-m`, puis votre message entre guillemets.',
+              check: ({ state }) => state.git?.branch !== 'main' && pageCommitted(state, 'tarifs.html', 'Tarifs'),
+              warn: ({ state }) => {
+                const git = state.git;
+                if (git?.branch !== 'main') return undefined;
+                if (git.head?.['tarifs.html'] !== undefined) return 'Ce commit est parti sur main, pas sur la branche. Cliquez sur « Réinitialiser » pour recommencer.';
+                const branch = Object.keys(git.refs ?? {}).find((b) => b !== 'main');
+                if (branch && git.stagedFiles.includes('tarifs.html')) return `tarifs.html est préparé, mais vous êtes revenu sur main. Revenez avec git switch ${branch} (Git emporte le fichier préparé avec vous), puis commitez.`;
+                return undefined;
+              },
+            },
+            {
+              instruction: 'Envoyez la branche sur GitHub, en la reliant à sa copie distante. GitHub répond avec le lien pour ouvrir la Pull Request.',
+              hint: 'Le premier envoi d\'une branche demande l\'option `-u`, le nom du remote, puis celui de la branche.',
               check: ({ state }) => {
                 const branch = state.git?.branch;
                 return Boolean(branch && branch !== 'main' && pushed(state, branch) && state.git?.upstream?.[branch] === `origin/${branch}`
-                  && state.git.head?.['contact.html'] !== undefined);
+                  && pageCommitted(state, 'tarifs.html', 'Tarifs'));
               },
               warn: ({ state }) => {
                 const branch = state.git?.branch;
@@ -3785,13 +4285,13 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Fusionnez `feature/ma-feature` en gardant la trace de la branche (un commit de fusion), puis rangez-la.',
-          hint: 'Suivez les étapes une par une : chacune donne sa commande.',
+          instruction: 'Votre équipe veut pouvoir retrouver chaque branche dans l\'historique. Fusionnez `feature/ma-feature` avec la stratégie qui convient, puis rangez la branche.',
+          hint: 'La théorie compare trois stratégies : une seule garde la branche visible dans l\'historique.',
           setup: gitRepoWithBranch('feature/ma-feature'),
           steps: [
             {
-              instruction: 'Fusionnez avec un commit de fusion : `git merge --no-ff --no-edit feature/ma-feature`. Sans `--no-ff`, Git avancerait simplement `main` (« Fast-forward »).',
-              hint: 'Tapez : git merge --no-ff --no-edit feature/ma-feature',
+              instruction: 'Fusionnez `feature/ma-feature` dans `main` en créant un commit de fusion, même si Git pourrait simplement avancer.',
+              hint: 'La stratégie 1 : une option interdit l\'avance rapide (« fast-forward », ff), une autre garde le message proposé.',
               check: ({ state }) => state.git?.branch === 'main' && (state.git.commits[0]?.parents?.length ?? 0) === 2
                 && state.git.head?.['ma-feature.html'] !== undefined,
               warn: ({ state }) => {
@@ -3806,8 +4306,8 @@ export const curriculum: Module[] = [
               },
             },
             {
-              instruction: 'Supprimez la branche fusionnée avec `git branch -d feature/ma-feature`. Le commit de fusion garde sa trace dans l\'historique.',
-              hint: 'Tapez : git branch -d feature/ma-feature',
+              instruction: 'Supprimez la branche fusionnée. Le commit de fusion garde sa trace dans l\'historique.',
+              hint: 'La commande des branches, avec l\'option qui supprime une branche déjà fusionnée.',
               check: ({ state }) => !state.git?.refs?.['feature/ma-feature'] && state.git?.head?.['ma-feature.html'] !== undefined,
             },
           ],
@@ -3839,7 +4339,7 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '# Outils graphiques pour les conflits\n\n# VS Code intégré (recommandé débutants)\n$ git mergetool\n\n# Voir les 3 versions (base, local, remote)\n$ git diff --conflict=diff3\n\n# Abandonner le merge\n$ git merge --abort\n\n# Prévenir les conflits : merge fréquemment\n$ git pull --rebase origin main  # au lieu de merge\n\n# Stratégie rebase pour historique linéaire\n$ git rebase main',
+            content: '# Outils graphiques pour les conflits\n\n# VS Code intégré (recommandé débutants)\n$ git mergetool\n\n# Garder une des deux versions en entier, sans éditeur :\n#   git checkout --ours style.css     la version de votre branche\n#   git checkout --theirs style.css   la version de la branche entrante\n# Puis marquer le conflit comme résolu, et finir avec le message proposé :\n#   git add style.css        résolu\n#   git commit --no-edit     garde le message\n\n# Réécrire le fichier en conflit avec les 3 versions (base, local, remote)\n$ git checkout --conflict=diff3 index.html\n\n# Abandonner le merge\n$ git merge --abort\n\n# Prévenir les conflits : merge fréquemment\n$ git pull --rebase origin main  # au lieu de merge\n\n# Stratégie rebase pour historique linéaire\n$ git rebase main',
             label: 'Outils et stratégies avancées',
           },
           {
@@ -3853,50 +4353,48 @@ export const curriculum: Module[] = [
         ],
         exercise: {
           instruction: 'Résolvez un vrai conflit, du début à la fin : fusionnez `feature/nouvelle-feature`, regardez le fichier en conflit, gardez la version de la branche, puis terminez la fusion.',
-          hint: 'Suivez les étapes une par une : chacune donne sa commande. `git status` vous dit à tout moment où en est la fusion.',
+          hint: 'Chaque étape dit le résultat à obtenir. La théorie montre les commandes, et `git status` vous dit où vous en êtes.',
           setup: gitRepoWithConflict('feature/nouvelle-feature'),
           steps: [
             {
-              instruction: 'Lancez la fusion avec `git merge feature/nouvelle-feature`. Git va s\'arrêter sur un conflit.',
-              hint: 'Tapez : git merge feature/nouvelle-feature',
+              instruction: 'Lancez la fusion de `feature/nouvelle-feature` dans `main`. Git va s\'arrêter sur un conflit : c\'est prévu.',
+              hint: 'La commande qui fusionne, puis le nom de la branche.',
               check: ({ state }) => Boolean(state.git?.merge?.conflicts['index.html']),
             },
             {
-              instruction: 'Regardez ce que Git a écrit dans le fichier avec `cat index.html` : les deux titres sont là, entre `<<<<<<<` et `>>>>>>>`.',
-              instructionByEnv: {
-                windows: 'Regardez ce que Git a écrit dans le fichier avec `Get-Content index.html` : les deux titres sont là, entre `<<<<<<<` et `>>>>>>>`.',
-              },
-              hint: 'Tapez : cat index.html',
-              hintByEnv: { windows: 'Tapez : Get-Content index.html' },
+              instruction: 'Affichez le contenu de `index.html` : les deux titres sont là, entre `<<<<<<<` et `>>>>>>>`.',
+              hint: 'La commande qui affiche un fichier, vue dans le module Lecture.',
               check: ({ lines }) => !printedError(lines) && lines.some((l) => l.text.includes('<title>')),
             },
             {
-              instruction: 'Gardez la version de la branche avec `git checkout --theirs index.html` (`--ours` garderait celle de main). Il ne doit plus rester aucun marqueur dans le fichier.',
-              hint: 'Tapez : git checkout --theirs index.html',
+              instruction: 'Gardez la version de la branche `feature/nouvelle-feature`, en entier. Il ne doit plus rester aucun marqueur dans le fichier.',
+              hint: 'Deux options existent, « la nôtre » et « la leur ». Vous êtes sur `main` : la branche entrante, c\'est la leur.',
               check: ({ state }) => {
                 const text = repoFile(state, 'index.html');
-                return text !== null && !hasConflictMarkers(text);
+                return text !== null && text === versionOf(state, 'feature/nouvelle-feature', 'index.html');
               },
               warn: ({ state }) => {
                 const git = state.git;
+                const text = repoFile(state, 'index.html');
+                if (git?.merge && text !== null && !hasConflictMarkers(text)) return 'Les marqueurs ont disparu, mais ce n\'est pas la version de la branche. « ours », c\'est main, où vous êtes ; « theirs », c\'est la branche qui arrive. Reprenez-la avec git checkout feature/nouvelle-feature -- index.html';
                 if (!git?.merge || git.merge.conflicts['index.html'] || !hasConflictMarkers(git.index?.['index.html'] ?? '')) return undefined;
                 return 'index.html contient encore les marqueurs <<<<<<< : Git a accepté le git add sans rien dire, et le prochain commit enregistrerait le conflit tel quel. Reprenez la version de la branche avec git checkout feature/nouvelle-feature -- index.html';
               },
             },
             {
-              instruction: 'Marquez le conflit comme résolu avec `git add index.html`.',
-              hint: 'Tapez : git add index.html',
+              instruction: 'Dites à Git que le conflit de `index.html` est résolu.',
+              hint: 'La même commande que pour préparer un fichier.',
               check: ({ state }) => {
                 const git = state.git;
-                return Boolean(git) && !git?.merge?.conflicts['index.html'] && !hasConflictMarkers(git?.index?.['index.html'] ?? '');
+                return Boolean(git) && !git?.merge?.conflicts['index.html'] && git?.index?.['index.html'] === versionOf(state, 'feature/nouvelle-feature', 'index.html');
               },
             },
             {
-              instruction: 'Terminez la fusion avec `git commit --no-edit`, qui garde le message proposé par Git : « Merge branch \'feature/nouvelle-feature\' ».',
-              hint: 'Tapez : git commit --no-edit',
+              instruction: 'Terminez la fusion, en gardant le message proposé par Git.',
+              hint: 'La commande qui enregistre, avec l\'option qui dit « sans modifier » (no edit).',
               check: ({ state }) => {
                 const git = state.git;
-                return Boolean(git) && !git?.merge && (git?.commits[0]?.parents?.length ?? 0) === 2 && !hasConflictMarkers(git?.head?.['index.html'] ?? '');
+                return Boolean(git) && !git?.merge && (git?.commits[0]?.parents?.length ?? 0) === 2 && git?.head?.['index.html'] === versionOf(state, 'feature/nouvelle-feature', 'index.html');
               },
             },
           ],
@@ -3906,6 +4404,9 @@ export const curriculum: Module[] = [
             if ((head?.parents?.length ?? 0) < 2) return 'La fusion a été annulée (git merge --abort) : tout est revenu comme avant. On reprend à l\'étape 1.';
             if (hasConflictMarkers(state.git?.head?.['index.html'] ?? '')) {
               return 'Ce commit de fusion a enregistré index.html avec ses marqueurs de conflit. En vrai, on corrigerait le fichier dans un nouveau commit ; ici, cliquez sur « Réinitialiser » pour recommencer proprement.';
+            }
+            if (state.git?.head?.['index.html'] !== versionOf(state, 'feature/nouvelle-feature', 'index.html')) {
+              return 'La fusion est terminée, mais index.html ne contient pas la version de la branche. Cliquez sur « Réinitialiser » pour recommencer.';
             }
             return undefined;
           },
@@ -3939,9 +4440,9 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '# GitHub ne lit les workflows que dans .github/workflows/\n$ mkdir -p .github/workflows\n$ mv ci.yml .github/workflows/\n$ git add .github\n$ git commit -q -m "ci: ajoute le workflow de vérification"\n$ git push\nTo https://github.com/user/mon-projet.git\n# (suivi de a3f8c12..<hash de votre commit>  main -> main)\n# Sur GitHub, ce push lance le workflow : onglet Actions du dépôt',
+            content: '# GitHub ne lit les workflows que dans .github/workflows/\n$ mkdir -p .github/workflows\n$ echo "name: Deploy" > .github/workflows/deploy.yml\n$ git add .github\n$ git commit -q -m "ci: ajoute le déploiement"\n$ git push\nTo https://github.com/user/mon-projet.git\n# (suivi de a3f8c12..<hash de votre commit>  main -> main)\n# Sur GitHub, ce push lance le workflow : onglet Actions du dépôt\n# Un fichier qui existe déjà se déplace dans ce dossier, comme n\'importe quel fichier',
             contentByEnv: {
-              windows: '# GitHub ne lit les workflows que dans .github/workflows/\nPS> New-Item -ItemType Directory .github/workflows\n# (PowerShell affiche le dossier créé)\nPS> Move-Item ci.yml .github/workflows/\nPS> git add .github\nPS> git commit -q -m "ci: ajoute le workflow de vérification"\nPS> git push\nTo https://github.com/user/mon-projet.git\n# (suivi de a3f8c12..<hash de votre commit>  main -> main)\n# Sur GitHub, ce push lance le workflow : onglet Actions du dépôt',
+              windows: '# GitHub ne lit les workflows que dans .github/workflows/\nPS> New-Item -ItemType Directory .github/workflows\n# (PowerShell affiche le dossier créé)\nPS> Set-Content .github/workflows/deploy.yml "name: Deploy"\nPS> git add .github\nPS> git commit -q -m "ci: ajoute le déploiement"\nPS> git push\nTo https://github.com/user/mon-projet.git\n# (suivi de a3f8c12..<hash de votre commit>  main -> main)\n# Sur GitHub, ce push lance le workflow : onglet Actions du dépôt\n# Un fichier qui existe déjà se déplace dans ce dossier, comme n\'importe quel fichier',
             },
             label: 'Ajouter le workflow au dépôt',
           },
@@ -3960,40 +4461,37 @@ export const curriculum: Module[] = [
         ],
         exercise: {
           instruction: 'Un workflow `ci.yml` attend à la racine du dépôt. Placez-le là où GitHub le cherche, puis envoyez-le.',
-          hint: 'Suivez les étapes une par une : chacune donne sa commande.',
+          hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande avec un autre exemple : à vous de l\'adapter.',
           setup: gitRepoWithWorkflow,
           steps: [
             {
-              instruction: 'Créez le dossier des workflows avec `mkdir -p .github/workflows` (`-p` crée aussi `.github`).',
-              instructionByEnv: {
-                windows: 'Créez le dossier des workflows avec `New-Item -ItemType Directory .github/workflows` (PowerShell crée aussi `.github`).',
-              },
-              hint: 'Tapez : mkdir -p .github/workflows',
-              hintByEnv: { windows: 'Tapez : New-Item -ItemType Directory .github/workflows' },
+              instruction: 'Créez le dossier où GitHub cherche les workflows : `workflows`, dans `.github`.',
+              hint: '`.github` n\'existe pas encore : l\'option `-p` crée les deux dossiers d\'un coup.',
+              hintByEnv: { windows: 'La commande qui crée un élément, avec le type `Directory`. PowerShell crée aussi `.github`.' },
               check: ({ state }) => homeDirExists(state, 'projets', '.github', 'workflows'),
               warn: ({ state }) => workflowLost(state),
             },
             {
-              instruction: 'Déplacez le workflow dedans avec `mv ci.yml .github/workflows/`.',
-              instructionByEnv: { windows: 'Déplacez le workflow dedans avec `Move-Item ci.yml .github/workflows/`.' },
-              hint: 'Tapez : mv ci.yml .github/workflows/',
-              hintByEnv: { windows: 'Tapez : Move-Item ci.yml .github/workflows/' },
-              check: ({ state }) => repoFile(state, '.github/workflows/ci.yml') !== null || state.git?.head?.['.github/workflows/ci.yml'] !== undefined,
-              warn: ({ state }) => workflowLost(state),
+              instruction: 'Déplacez `ci.yml` dans ce dossier.',
+              hint: 'La commande qui déplace, vue dans le module Fichiers : la source, puis la destination.',
+              check: ({ state }) => /^jobs:/m.test(repoFile(state, '.github/workflows/ci.yml') ?? '') && repoFile(state, 'ci.yml') === null,
+              warn: ({ state }) => (/^jobs:/m.test(repoFile(state, '.github/workflows/ci.yml') ?? '')
+                ? 'ci.yml est au bon endroit, mais il en reste une copie à la racine. Déplacer, ce n\'est pas copier : supprimez celle de la racine.'
+                : workflowLost(state)),
             },
             {
-              instruction: 'Faites-le suivre par Git avec `git add .github`.',
-              hint: 'Tapez : git add .github',
+              instruction: 'Préparez le dossier `.github` pour le prochain commit.',
+              hint: 'La commande qui prépare, avec le nom du dossier au lieu d\'un fichier.',
               check: ({ state }) => Boolean(state.git?.stagedFiles.includes('.github/workflows/ci.yml')) || state.git?.head?.['.github/workflows/ci.yml'] !== undefined,
             },
             {
-              instruction: 'Enregistrez-le avec `git commit -m "ci: ajoute le workflow de vérification"`.',
-              hint: 'Tapez : git commit -m "ci: ajoute le workflow de vérification"',
+              instruction: 'Enregistrez-le, avec un message de votre choix.',
+              hint: 'La commande qui enregistre, l\'option `-m`, puis votre message entre guillemets.',
               check: ({ state }) => state.git?.head?.['.github/workflows/ci.yml'] !== undefined,
             },
             {
-              instruction: 'Envoyez-le avec `git push` : sur GitHub, c\'est ce push qui lance le workflow.',
-              hint: 'Tapez : git push',
+              instruction: 'Envoyez-le sur GitHub : c\'est cet envoi qui lance le workflow.',
+              hint: 'La commande qui « pousse », sans option.',
               check: ({ state }) => state.git?.branch === 'main' && pushed(state, 'main') && state.git.head?.['.github/workflows/ci.yml'] !== undefined,
             },
           ],
@@ -4022,14 +4520,9 @@ export const curriculum: Module[] = [
           { type: 'text', content: "En 2026, l'IA fait partie du quotidien du développeur. Elle génère du code, explique des erreurs, rédige de la documentation. Mais elle n'est pas infaillible — et surtout, elle n'est pas un remplacement. C'est un amplificateur : elle décuple ce que vous savez déjà faire." },
           { type: 'text', content: "Ce module vous apprend à utiliser l'IA avec discernement. Pas à copier-coller aveuglément, mais à collaborer intelligemment. La différence entre un développeur junior et un senior qui utilisent l'IA, c'est la maîtrise des fondamentaux — exactement ce que vous venez d'acquérir dans les 10 modules précédents." },
           { type: 'info', content: "Terminal Learning a lui-même été construit avec l'IA (Claude Sonnet/Opus). Pas en demandant à l'IA de tout faire — en collaborant : l'humain pose les questions, comprend les réponses, prend les décisions. C'est la posture que vous allez apprendre ici." },
-          { type: 'tip', content: "La commande `ai-help` vous accompagne tout au long de ce module. Tapez `ai-help` pour voir la liste complète des sous-commandes disponibles." },
+          { type: 'tip', content: "La commande `ai-help` vous accompagne tout au long de ce module. Tapez `ai-help` pour voir la liste des guides. Pour en ouvrir un, ajoutez son nom après un espace, par exemple `ai-help prompts`." },
         ],
-        exercise: {
-          instruction: "Découvrez le guide de ce module en tapant `ai-help`",
-          hint: 'Tapez: ai-help',
-          validate: validateAiHelp,
-          successMessage: "Vous avez accès à 11 guides pratiques. Ce module est votre référence permanente — revenez consulter ces guides dans votre vie professionnelle.",
-        },
+        exercise: iaVerifier.intro,
       },
       {
         id: 'ia-dev-capacites',
@@ -4040,13 +4533,9 @@ export const curriculum: Module[] = [
           { type: 'code', content: '# Tâches où l\'IA excelle\n# Génération de code depuis une description\n"Crée une fonction TypeScript qui valide un email avec regex"\n# Explication de code existant\n"Explique ce que fait cette fonction ligne par ligne"\n# Débogage avec contexte fourni\n"TypeError: Cannot read properties of null — voici mon code"\n# Écriture de tests unitaires\n"Génère les tests Vitest pour cette fonction validateUser"\n# Refactoring guidé\n"Refactorise pour suivre le pattern Strategy"', label: "Cas d'usage à haute valeur ajoutée" },
           { type: 'info', content: "L'IA est aussi très forte pour les tâches répétitives : traduire du code d'un langage à un autre, générer de la documentation, adapter du contenu pour différents niveaux. Pour un enseignant, c'est un gain de temps considérable.", contentByEnv: { windows: "Sur Windows, GitHub Copilot s'intègre nativement à VS Code. Claude Code CLI fonctionne dans PowerShell et Windows Terminal. Les capacités sont identiques sur toutes les plateformes." } },
           { type: 'tip', content: "Règle pratique : si une tâche est mécanique, répétitive ou bien définie, l'IA peut l'accélérer. Si elle demande du jugement ou de l'expérience — c'est votre rôle." },
+          { type: 'code', content: '# Compter les lignes qui contiennent un mot\ngrep -c Lina equipe.csv\n\n# Noter le vrai résultat dans un fichier\necho "Lina: 7" > note.txt', contentByEnv: { windows: '# Compter les lignes qui contiennent un mot\nSelect-String -Path equipe.csv -Pattern Lina | Measure-Object -Line\n\n# Noter le vrai résultat dans un fichier\necho "Lina: 7" > note.txt' }, label: 'Vérifier un chiffre' },
         ],
-        exercise: {
-          instruction: "Explorez les capacités détaillées avec `ai-help capabilities`",
-          hint: 'Tapez: ai-help capabilities',
-          validate: validateAiHelpCapabilities,
-          successMessage: "Bonne maîtrise des capacités. L'étape suivante est aussi importante : connaître les limites.",
-        },
+        exercise: iaVerifier.capacites,
       },
       {
         id: 'ia-dev-limites',
@@ -4057,13 +4546,9 @@ export const curriculum: Module[] = [
           { type: 'warning', content: "Hallucinations : les IA inventent des fonctions, des API, des arguments qui n'existent pas. Exemple courant : proposer une méthode avec des options qui n'ont jamais existé dans la version que vous utilisez." },
           { type: 'code', content: '# Exemples de sorties problématiques\n# 1. API inventée\nconst result = await db.findAndModify({ ... })  # peut ne pas exister\n# 2. Version obsolète\nnpm install react-scripts@3.x  # vulnérabilités connues\n# 3. Dépendance manquante\nimport { toast } from \'sonner\'  # pas dans votre projet\n# 4. Race condition ignorée\nasync function saveUser(id) {\n  const user = await getUser(id)  # user peut être null\n  user.updatedAt = new Date()     # TypeError en prod\n}', label: 'Pièges typiques générés par IA' },
           { type: 'info', content: "La date de coupure de connaissance est critique : un modèle entraîné en 2024 ne connaît pas les breaking changes d'une librairie publiée en 2025. Vérifiez toujours la compatibilité de version avec la documentation officielle." },
+          { type: 'code', content: '# Le manuel de la commande liste ses vraies options\nsort --help\n\n# Trier à l\'envers : de Z à A, ou de la date récente à l\'ancienne\nsort -r prenoms.txt', contentByEnv: { windows: '# Trier à l\'envers : de Z à A, ou de la date récente à l\'ancienne\nGet-Content prenoms.txt | Sort-Object -Descending' }, label: 'Une option se vérifie' },
         ],
-        exercise: {
-          instruction: "Consultez les limites détaillées avec `ai-help limits`",
-          hint: 'Tapez: ai-help limits',
-          validate: validateAiHelpLimits,
-          successMessage: "Parfait. Connaître les limites, c'est la moitié de la maîtrise. Passons maintenant à comment bien formuler vos demandes.",
-        },
+        exercise: iaVerifier.limites,
       },
       {
         id: 'ia-dev-prompts-basics',
@@ -4074,13 +4559,9 @@ export const curriculum: Module[] = [
           { type: 'code', content: '# Mauvais prompt (réponse trop générique)\n"Fix my code"\n\n# Bon prompt (réponse ciblée)\n"J\'ai une TypeError: Cannot read properties of undefined\n(reading \'id\') à la ligne 42 de fetchUser().\nL\'objet user peut être null quand l\'utilisateur est\ndéconnecté. Corrige avec un guard approprié.\nStack : TypeScript 5, React 18, Supabase."', label: 'Comparaison prompt vague vs précis' },
           { type: 'code', content: '# Structure d\'un prompt efficace\n[CONTEXTE]   Stack, version, environnement\n[PROBLÈME]   Erreur exacte ou comportement attendu vs observé\n[CODE]       Uniquement le snippet concerné\n[CONTRAINTE] Ce que vous ne voulez pas changer\n[FORMAT]     Type de réponse : explication / code / liste', label: 'Template universel' },
           { type: 'tip', content: "Si l'IA donne une réponse à côté, ce n'est pas forcément sa faute — c'est souvent un manque de contexte dans le prompt. Avant de relancer, demandez-vous : qu'est-ce que j'ai oublié de dire ?" },
+          { type: 'code', content: '# La première ligne crée le fichier\necho "Python 3.12, Django 5" > question.txt\n\n# Ajouter un autre fichier à la suite, sans rien effacer\ncat message.txt >> question.txt', contentByEnv: { windows: '# La première ligne crée le fichier\necho "Python 3.12, Django 5" > question.txt\n\n# Ajouter un autre fichier à la suite, sans rien effacer\nGet-Content message.txt >> question.txt' }, label: 'Écrire la demande dans un fichier' },
         ],
-        exercise: {
-          instruction: "Consultez le guide prompts avec `ai-help prompts`",
-          hint: 'Tapez: ai-help prompts',
-          validate: validateAiHelpPrompts,
-          successMessage: "Les bases sont là. Passons aux prompts avancés avec contexte technique complet.",
-        },
+        exercise: iaVerifier.promptsBasics,
       },
       {
         id: 'ia-dev-prompts-avances',
@@ -4091,13 +4572,9 @@ export const curriculum: Module[] = [
           { type: 'code', content: '# Prompt d\'architecture complet\n"Je travaille sur une app React 18 + TypeScript strict\n+ Supabase (PostgreSQL + RLS). Je dois implémenter\nun système RBAC avec 4 rôles : student, teacher,\ninstitution_admin, super_admin.\nContrainte : les policies RLS doivent éviter la\nrécursion sur la table profiles.\nPropose l\'architecture SQL + les policies RLS."', label: "Prompt d'architecture (exemple réel)" },
           { type: 'code', content: '# Prompt pédagogique pour enseignants\n"Génère 5 exercices progressifs sur grep\npour des débutants en terminal Linux.\nNiveau 1 : recherche simple dans un fichier\nNiveau 2 : options -i, -r, -n\nNiveau 3 : regex basiques\nChaque exercice inclut : consigne, exemple, corrigé\net les 2 erreurs les plus fréquentes des débutants."', label: "Prompt de génération de contenu pédagogique" },
           { type: 'info', content: "Pour les enseignants qui construisent des parcours : l'IA peut adapter automatiquement le même exercice pour Linux, macOS et Windows. Précisez toujours les 3 environnements dans votre prompt si vous ciblez une plateforme multi-OS." },
+          { type: 'code', content: '# Tous les fichiers d\'un projet, sous-dossiers compris, dans un fichier\nfind blog > resume.txt\n\n# Ajouter le contenu d\'un fichier utile, jamais celui de .env\ncat blog/tsconfig.json >> resume.txt', contentByEnv: { windows: '# Tous les fichiers d\'un projet, sous-dossiers compris, dans un fichier\nGet-ChildItem -Recurse blog > resume.txt\n\n# Ajouter le contenu d\'un fichier utile, jamais celui de .env\nGet-Content blog\\tsconfig.json >> resume.txt' }, label: 'Rassembler le contexte d\'un projet' },
         ],
-        exercise: {
-          instruction: "Explorez les prompts avec contexte via `ai-help context`",
-          hint: 'Tapez: ai-help context',
-          validate: validateAiHelpContext,
-          successMessage: "Vous maîtrisez les prompts avancés. Étape suivante critique : savoir valider ce que l'IA produit.",
-        },
+        exercise: iaVerifier.promptsAvances,
       },
       {
         id: 'ia-dev-valider',
@@ -4108,13 +4585,9 @@ export const curriculum: Module[] = [
           { type: 'warning', content: "Cas réel : un développeur colle du code IA en production. Le code fonctionne. Six mois plus tard, une dépendance a une CVE critique. L'audit révèle que le code n'a jamais été relu. Résultat : incident de sécurité, données exposées." },
           { type: 'code', content: '# Checklist avant tout commit de code IA\n□ Lu entièrement — chaque ligne, pas juste le résultat\n□ Compris — si une ligne est floue, demandez l\'explication\n□ Testé en isolation — pas directement en production\n□ Dépendances vérifiées — version, licence, CVE connues\n□ Hallucinations chassées — fonctions qui n\'existent pas\n□ Tests lancés — le code IA peut casser l\'existant\n□ Edge cases ajoutés — l\'IA oublie souvent null/undefined', label: 'Checklist validation code IA' },
           { type: 'tip', content: "Astuce : demandez à l'IA de critiquer son propre code. \"Quels sont les problèmes potentiels dans le code que tu viens de générer ?\" La réponse est souvent révélatrice." },
+          { type: 'code', content: '# Trouver un mot, avec le numéro de chaque ligne\ngrep -n curl installer.sh\n\n# Tout garder, sauf les lignes qui contiennent ce mot\ngrep -v curl installer.sh > installer-sur.sh', contentByEnv: { windows: '# Trouver un mot : le numéro de la ligne suit le nom du fichier\nSelect-String -Path installer.ps1 -Pattern Invoke\n\n# Tout garder, sauf les lignes qui contiennent ce mot\nGet-Content installer.ps1 | Where-Object { $_ -notmatch "Invoke" } > installer-sur.ps1' }, label: 'Relire un script, puis retirer une ligne' },
         ],
-        exercise: {
-          instruction: "Consultez la checklist complète avec `ai-help validate`",
-          hint: 'Tapez: ai-help validate',
-          validate: validateAiHelpValidate,
-          successMessage: "Excellente posture. Cette checklist doit devenir un réflexe. Passons au workflow de debug assisté.",
-        },
+        exercise: iaVerifier.valider,
       },
       {
         id: 'ia-dev-debug',
@@ -4125,13 +4598,9 @@ export const curriculum: Module[] = [
           { type: 'code', content: '# Workflow de debug assisté\n# 1. Isolez le problème\ngit stash          # revenez à un état stable\ngit bisect start   # trouvez quel commit a introduit le bug\n# 2. Reproduisez de façon minimale\n# Créez le plus petit exemple qui reproduit le bug\n# 3. Collectez le contexte\ncat package.json | grep -E "react|typescript|vite"\n# 4. Collez à l\'IA\n"Stack trace complète + code minimal + versions + contexte"', label: 'Préparation du contexte de debug', contentByEnv: { windows: '# Workflow de debug — PowerShell\ngit stash\ngit bisect start\nGet-Content package.json | Select-String "react|typescript|vite"' } },
           { type: 'code', content: '# Anti-pattern vs pattern efficace\n# ✗ Prompt inutile :\n"Mon app plante"\n# ✓ Prompt efficace :\n"TypeError: Cannot read properties of null (reading \'data\')\nà la ligne 89 de useAuth.tsx. Reproductible quand :\n- l\'utilisateur se déconnecte pendant une requête en cours\nStack : React 18.3, Supabase 2.x, TypeScript 5.4\nVoici le hook complet : [code]"', label: 'Anti-pattern vs pattern efficace' },
           { type: 'info', content: "Si l'IA ne résout pas en 2 itérations, changez d'angle : demandez-lui d'expliquer pourquoi le bug existe plutôt que de donner un correctif. La compréhension mène souvent à la solution." },
+          { type: 'code', content: '# Seulement les lignes qui contiennent un mot, dans un fichier\ngrep WARN serveur.log > alerte.txt\n\n# Ajouter la version d\'un outil, lue dans les dépendances\ngrep vite package.json >> alerte.txt', contentByEnv: { windows: '# Seulement les lignes qui contiennent un mot, dans un fichier\nSelect-String -Path serveur.log -Pattern WARN > alerte.txt\n\n# Ajouter la version d\'un outil, lue dans les dépendances\nSelect-String -Path package.json -Pattern vite >> alerte.txt' }, label: 'Garder l\'utile d\'un journal' },
         ],
-        exercise: {
-          instruction: "Consultez le workflow de debug avec `ai-help debug`",
-          hint: 'Tapez: ai-help debug',
-          validate: validateAiHelpDebug,
-          successMessage: "Workflow de debug maîtrisé. Avant de continuer : une leçon critique sur la sécurité.",
-        },
+        exercise: iaPratiquer.debug,
       },
       {
         id: 'ia-dev-securite',
@@ -4142,13 +4611,9 @@ export const curriculum: Module[] = [
           { type: 'warning', content: "Données interdites à envoyer à une IA cloud : clés API, tokens, mots de passe, fichiers .env, données personnelles clients (RGPD), code source propriétaire sous NDA, données de production (logs avec IPs, exports DB)." },
           { type: 'code', content: '# Anonymisation avant d\'envoyer\n# ✗ Ne jamais envoyer :\nconst supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."\nconst dbUrl = "postgresql://user:password@host:5432/db"\n# ✓ Anonymisez toujours :\nconst supabaseKey = "YOUR_SUPABASE_ANON_KEY"\nconst dbUrl = "YOUR_DATABASE_URL"\n# ✗ Données personnelles :\n{ "email": "jean.dupont@client.com" }\n# ✓ Anonymisées :\n{ "email": "user@example.com" }', label: "Règles d'anonymisation" },
           { type: 'info', content: "Pour les entreprises et données très sensibles : des IA locales existent (Ollama + Llama, LM Studio). Elles tournent entièrement sur votre machine, sans envoi de données vers l'extérieur.", contentByEnv: { windows: "Sur Windows, Ollama s'installe via winget : `winget install Ollama.Ollama`. LM Studio propose une interface graphique complète. Les deux fonctionnent sans connexion internet une fois les modèles téléchargés." } },
+          { type: 'code', content: '# Chercher deux mots à la fois : -E, et une barre entre les mots\ngrep -E "iban|phone" clients.txt\n\n# Garder toutes les autres lignes, dans une copie\ngrep -vE "iban|phone" clients.txt > clients-propre.txt', contentByEnv: { windows: '# Chercher deux mots à la fois : une barre entre les mots\nSelect-String -Path clients.txt -Pattern "iban|phone"\n\n# Garder toutes les autres lignes, dans une copie\nGet-Content clients.txt | Where-Object { $_ -notmatch "iban|phone" } > clients-propre.txt' }, label: 'Nettoyer un fichier avant de l\'envoyer' },
         ],
-        exercise: {
-          instruction: "Révisez les règles de sécurité avec `ai-help security`",
-          hint: 'Tapez: ai-help security',
-          validate: validateAiHelpSecurity,
-          successMessage: "Règles de sécurité acquises. Maintenant : l'outil qui incarne ce module — Claude Code CLI.",
-        },
+        exercise: iaPratiquer.securite,
       },
       {
         id: 'ia-dev-claude-cli',
@@ -4156,16 +4621,12 @@ export const curriculum: Module[] = [
         description: "Découvrez le workflow terminal-first avec un agent IA agentique",
         blocks: [
           { type: 'text', content: "Claude Code est un agent IA qui vit dans votre terminal. Contrairement aux chatbots web, il peut lire vos fichiers, exécuter des commandes, analyser votre git history et modifier votre code — tout en expliquant chaque action. C'est l'incarnation du workflow terminal-first." },
-          { type: 'code', content: '# Installation\nnpm install -g @anthropic-ai/claude-code\n\n# Session interactive\nclaude\n\n# Question directe\nclaude "Qu\'est-ce que fait ce fichier ?"\n\n# Mode non-interactif (scripts, CI)\nclaude --print "Génère un README pour ce projet"\n\n# Combiner avec Unix\ngit diff HEAD~1 | claude "Revue de code"\ncat error.log | claude "Analyse ces erreurs"', label: 'Commandes Claude Code essentielles', contentByEnv: { windows: '# Installation (PowerShell)\nnpm install -g @anthropic-ai/claude-code\nclaude\ngit diff HEAD~1 | claude "Revue de code"\nGet-Content error.log | claude "Analyse ces erreurs"' } },
-          { type: 'code', content: '# Workflows puissants\ngrep -r "TypeError" src/ | claude "Identifie les patterns"\nclaude "Génère les tests Vitest pour src/auth.ts"\nclaude "Explique l\'architecture de ce projet"\nclaude "Migre ce composant de class à function component"', label: 'Workflows avancés' },
-          { type: 'tip', content: "Claude Code a accès à votre système de fichiers et peut exécuter des commandes. Pour les opérations destructives (suppression, réécriture), il demande toujours une confirmation. Ne désactivez jamais cette confirmation en production." },
+          { type: 'code', content: '# Installation\nnpm install -g @anthropic-ai/claude-code\n\n# Session interactive\nclaude\n\n# Question directe\nclaude "Qu\'est-ce que fait ce fichier ?"\n\n# Mode non-interactif (scripts, CI)\nclaude --print "Génère un README pour ce projet"\n\n# Combiner avec Unix\ngit diff HEAD~1 | claude -p "Revue de code"\ncat error.log | claude -p "Analyse ces erreurs"', label: 'Commandes Claude Code essentielles', contentByEnv: { windows: '# Installation (PowerShell)\nnpm install -g @anthropic-ai/claude-code\nclaude\ngit diff HEAD~1 | claude -p "Revue de code"\nGet-Content error.log | claude -p "Analyse ces erreurs"' } },
+          { type: 'code', content: '# Workflows puissants\ngrep -r "TypeError" src/ | claude -p "Identifie les patterns"\nclaude "Génère les tests Vitest pour src/auth.ts"\nclaude "Explique l\'architecture de ce projet"\nclaude "Migre ce composant de class à function component"', label: 'Workflows avancés', contentByEnv: { windows: '# Workflows puissants\nGet-ChildItem src -Recurse -File | Select-String "TypeError" | claude -p "Identifie les patterns"\nclaude "Génère les tests Vitest pour src/auth.ts"\nclaude "Explique l\'architecture de ce projet"\nclaude "Migre ce composant de class à function component"' } },
+          { type: 'tip', content: "Claude Code a accès à votre système de fichiers et peut exécuter des commandes. Selon le mode choisi, il vous demande votre accord avant de modifier un fichier ou de lancer une commande, ou bien un contrôle automatique bloque les actions risquées. Dans tous les cas, relisez ce qu'il propose, et ne coupez jamais ces protections (mode `bypassPermissions`) hors d'une machine jetable." },
+          { type: 'code', content: '# Quels fichiers ont changé, puis quelles lignes\ngit status\ngit diff\n\n# Remettre un seul fichier comme avant\ngit restore style.css\n\n# Enregistrer le reste : -a prépare les fichiers déjà suivis\ngit commit -am "feat: menu"', label: 'Contrôler le travail d\'un agent' },
         ],
-        exercise: {
-          instruction: "Explorez le workflow Claude Code avec `ai-help claude-cli`",
-          hint: 'Tapez: ai-help claude-cli',
-          validate: validateAiHelpClaudeCli,
-          successMessage: "Vous connaissez maintenant l'outil qui a contribué à construire cette plateforme. Passons aux parcours métier.",
-        },
+        exercise: iaPratiquer.claudeCli,
       },
       {
         id: 'ia-dev-metiers',
@@ -4173,17 +4634,13 @@ export const curriculum: Module[] = [
         description: "Applications concrètes selon votre métier : développeur, DevOps, data, cybersécurité, support, créatifs, enseignants",
         blocks: [
           { type: 'text', content: "L'IA n'est pas utilisée de la même façon selon le métier. Un DevOps l'utilise pour de l'infrastructure as code. Un enseignant pour générer des exercices. Un développeur fullstack pour accélérer les PR. Voici les cas d'usage concrets par rôle." },
-          { type: 'code', content: '# DevOps / SRE\nclaude "Génère un Dockerfile optimisé pour Node.js 20 + non-root user"\ncat alert.log | claude "Identifie la cause racine et propose un runbook"\nclaude "Écris un script bash pour nettoyer les images Docker orphelines"\nclaude "Identifie les vulnérabilités dans ce workflow GitHub Actions"', label: "DevOps — cas d'usage", contentByEnv: { windows: '# DevOps / SRE — PowerShell\nclaude "Génère un Dockerfile optimisé pour Node.js 20"\nGet-Content alert.log | claude "Identifie la cause racine"\nclaude "Écris un script PowerShell pour nettoyer les images Docker"' } },
-          { type: 'code', content: '# Développeur Fullstack\nclaude "Génère l\'endpoint REST POST /users avec validation Zod,\ngestion d\'erreur et tests Vitest"\ngit diff main...feature/auth | claude "Revue de code + sécurité"\n\n# Enseignant / Formateur\nclaude "Crée 5 exercices progressifs sur grep pour débutants Linux,\navec corrigés et erreurs fréquentes"\n\n# Étudiant en reconversion\n# Demandez l\'explication du POURQUOI, pas juste la solution', label: 'Fullstack + Enseignant + Étudiant' },
+          { type: 'code', content: '# DevOps / SRE\nclaude "Génère un Dockerfile optimisé pour Node.js 20 + non-root user"\ncat alert.log | claude -p "Identifie la cause racine et propose un runbook"\nclaude "Écris un script bash pour nettoyer les images Docker orphelines"\nclaude "Identifie les vulnérabilités dans ce workflow GitHub Actions"', label: "DevOps — cas d'usage", contentByEnv: { windows: '# DevOps / SRE — PowerShell\nclaude "Génère un Dockerfile optimisé pour Node.js 20"\nGet-Content alert.log | claude -p "Identifie la cause racine"\nclaude "Écris un script PowerShell pour nettoyer les images Docker"' } },
+          { type: 'code', content: '# Développeur Fullstack\nclaude "Génère l\'endpoint REST POST /users avec validation Zod,\ngestion d\'erreur et tests Vitest"\ngit diff main...feature/auth | claude -p "Revue de code + sécurité"\n\n# Enseignant / Formateur\nclaude "Crée 5 exercices progressifs sur grep pour débutants Linux,\navec corrigés et erreurs fréquentes"\n\n# Étudiant en reconversion\n# Demandez l\'explication du POURQUOI, pas juste la solution', label: 'Fullstack + Enseignant + Étudiant' },
           { type: 'info', content: "Pour les étudiants en reconversion : demandez à l'IA d'expliquer pourquoi une solution est préférable à une autre. C'est la différence entre apprendre et copier." },
-          { type: 'tip', content: "Data, cybersécurité défensive, support informatique, créatifs : `ai-help careers` couvre aussi ces métiers. Et chaque métier a son parcours dans Terminal Learning, sur la page Parcours (lien en bas de l'accueil) : l'ordre des modules qui comptent pour lui, avec un lien direct vers chaque leçon clé." },
+          { type: 'tip', content: "Data, cybersécurité défensive, support informatique, créatifs : le guide des métiers, dans le terminal, les couvre aussi. Et chaque métier a son parcours dans Terminal Learning, sur la page Parcours (lien en bas de l'accueil) : l'ordre des modules qui comptent pour lui, avec un lien direct vers chaque leçon clé." },
+          { type: 'code', content: '# Copier un modèle sous un autre nom, puis le compléter\ncp modeles/lettre.txt ma-lettre.txt\necho "Signature: Nora" >> ma-lettre.txt', contentByEnv: { windows: '# Copier un modèle sous un autre nom, puis le compléter\nCopy-Item modeles\\lettre.txt ma-lettre.txt\necho "Signature: Nora" >> ma-lettre.txt' }, label: 'Partir d\'un modèle' },
         ],
-        exercise: {
-          instruction: "Explorez les parcours métier avec `ai-help careers`",
-          hint: 'Tapez: ai-help careers',
-          validate: validateAiHelpCareers,
-          successMessage: "Vision métier de l'IA acquise. Avant la synthèse finale, la leçon la plus importante : la posture senior.",
-        },
+        exercise: iaPratiquer.metiers,
       },
       {
         id: 'ia-dev-posture',
@@ -4194,13 +4651,9 @@ export const curriculum: Module[] = [
           { type: 'code', content: '# La différence n\'est pas dans l\'outil\n# Junior avec IA :\n"Génère-moi un système d\'auth"\n→ Colle sans lire → fonctionne en dev → CVE en prod\n\n# Senior avec IA :\n"Génère l\'auth avec PKCE, JWT rotation 15min,\nblacklist Redis, rate limiting 5 tentatives/min.\nExplique chaque choix de sécurité."\n→ Relit chaque ligne → comprend les trade-offs\n→ Adapte au contexte → revue de pair avant merge', label: 'Junior vs Senior avec IA' },
           { type: 'code', content: '# Ce que l\'IA n\'apprend pas à votre place\n✗ Lire et comprendre un codebase inconnu de 50k lignes\n✗ Anticiper les problèmes de scalabilité à 1M d\'utilisateurs\n✗ Arbitrer les trade-offs techniques sous contrainte\n✗ Communiquer une décision technique à un client non-tech\n✗ Faire des revues de code qui forment les juniors\n✗ Prendre la responsabilité d\'une architecture sur 5 ans\n# Ces compétences viennent de la pratique et des erreurs\n# — et des 10 modules que vous venez de terminer.', label: "Compétences non-délégables à l'IA" },
           { type: 'info', content: "Terminal Learning a été construit par un autodidacte avec l'IA — pas par l'IA toute seule. Chaque décision d'architecture, chaque choix de sécurité : humain. L'IA a implémenté, suggéré, accéléré. L'humain a décidé, validé, corrigé. C'est la posture." },
+          { type: 'code', content: '# Ce que la branche ia/menu change par rapport à main\ngit diff main ia/menu\n\n# -d refuse d\'effacer un travail jamais fusionné, -D insiste\ngit branch -D ia/menu', label: 'Relire une branche, puis la refuser' },
         ],
-        exercise: {
-          instruction: "Intériorisez la posture senior avec `ai-help senior`",
-          hint: 'Tapez: ai-help senior',
-          validate: validateAiHelpSenior,
-          successMessage: "Posture acquise. Dernière leçon : le workflow complet du brief au déploiement.",
-        },
+        exercise: iaPratiquer.posture,
       },
       {
         id: 'ia-dev-workflow',
@@ -4208,19 +4661,17 @@ export const curriculum: Module[] = [
         description: "Synthèse : le cycle de vie complet d'un projet avec l'IA comme partenaire",
         blocks: [
           { type: 'text', content: "Vous avez maintenant toutes les pièces. Cette leçon les assemble dans un workflow complet — de la première conversation client jusqu'au monitoring en production. C'est le workflow que les développeurs seniors utilisent avec l'IA en 2026." },
-          { type: 'code', content: '# Cycle complet d\'un projet avec IA\n# 1. BRIEF\nclaude "Pose-moi les questions pour clarifier les specs."\n# 2. ARCHITECTURE\nclaude "Propose une architecture pour [description]. Stack : [stack]."\n# 3. IMPLÉMENTATION\n# IA génère → vous relisez → vous testez → vous committez\ngit add -p  # toujours réviser avant de stager\n# 4. REVUE\ngit diff main | claude "Revue : sécurité, perf, lisibilité"\n# 5. TESTS\nclaude "Génère les tests pour [fichier] avec edge cases."', label: 'Étapes 1–5 : brief à tests', contentByEnv: { windows: '# Même workflow sous PowerShell\ngit diff main | claude "Revue : sécurité, perf, lisibilité"\ngit add -p  # fonctionne identiquement dans Git Bash ou PowerShell' } },
-          { type: 'code', content: '# 6. CI/CD\n# Si le pipeline échoue :\ngh run view --log-failed | claude "Explique et corrige"\n# 7. DÉPLOIEMENT\nclaude "Checklist de déploiement pour [type de projet]"\n# 8. MONITORING\n# Si une alerte Sentry arrive :\nclaude "Analyse cette stack trace : [trace anonymisée]"\n\n# Votre IA ne remplace pas votre expertise.\n# Elle la rend 5× plus rapide.', label: 'Étapes 6–8 : CI/CD à monitoring' },
-          { type: 'tip', content: "Vous venez de terminer les 11 modules de Terminal Learning. Du terminal de base à l'IA professionnelle. Vous avez le profil d'un développeur autonome en 2026." },
+          { type: 'code', content: '# Cycle complet d\'un projet avec IA\n# 1. BRIEF\nclaude "Pose-moi les questions pour clarifier les specs."\n# 2. ARCHITECTURE\nclaude "Propose une architecture pour [description]. Stack : [stack]."\n# 3. IMPLÉMENTATION\n# IA génère → vous relisez → vous testez → vous committez\ngit add -p  # toujours réviser avant de stager\n# 4. REVUE\ngit diff main | claude -p "Revue : sécurité, perf, lisibilité"\n# 5. TESTS\nclaude "Génère les tests pour [fichier] avec edge cases."', label: 'Étapes 1–5 : brief à tests', contentByEnv: { windows: '# Même workflow sous PowerShell\ngit diff main | claude -p "Revue : sécurité, perf, lisibilité"\ngit add -p  # fonctionne identiquement dans Git Bash ou PowerShell' } },
+          { type: 'code', content: '# 6. CI/CD\n# Si le pipeline échoue :\ngh run view --log-failed | claude -p "Explique et corrige"\n# 7. DÉPLOIEMENT\nclaude "Checklist de déploiement pour [type de projet]"\n# 8. MONITORING\n# Si une alerte Sentry arrive :\nclaude "Analyse cette stack trace : [trace anonymisée]"\n\n# Votre IA ne remplace pas votre expertise.\n# Elle la rend 5× plus rapide.', label: 'Étapes 6–8 : CI/CD à monitoring' },
+          { type: 'tip', content: "Vous venez de terminer les modules du développeur de Terminal Learning, du terminal de base à l'IA professionnelle. Vous avez le profil d'un développeur autonome en 2026. Pour voir vos commandes avec les yeux d'un attaquant, le module « Sécurité offensive » vous attend." },
+          { type: 'code', content: '# Une branche pour ce travail\ngit switch -c feature/menu\n\n# Le brouillon est dans le dossier voisin : garder tout, sauf une ligne\ngrep -v TODO ../brouillons/menu.html > menu.html\ngit add menu.html\ngit commit -m "feat: menu"\n\n# Fusionner, depuis main\ngit switch main\ngit merge feature/menu', contentByEnv: { windows: '# Une branche pour ce travail\ngit switch -c feature/menu\n\n# Le brouillon est dans le dossier voisin : garder tout, sauf une ligne\nGet-Content ..\\brouillons\\menu.html | Where-Object { $_ -notmatch "TODO" } > menu.html\ngit add menu.html\ngit commit -m "feat: menu"\n\n# Fusionner, depuis main\ngit switch main\ngit merge feature/menu' }, label: 'Du brouillon de l\'IA à main' },
         ],
-        exercise: {
-          instruction: "Consultez le workflow complet avec `ai-help workflow`",
-          hint: 'Tapez: ai-help workflow',
-          validate: validateAiHelpWorkflow,
-          successMessage: "Félicitations — vous avez terminé l'intégralité du curriculum Terminal Learning. 11 modules, du terminal de base à l'IA professionnelle. Vous êtes prêt.",
-        },
+        exercise: iaPratiquer.workflow,
       },
     ],
   },
+  securiteOffensive,
+  journaux,
 ];
 
 export function getModuleById(id: string): Module | undefined {

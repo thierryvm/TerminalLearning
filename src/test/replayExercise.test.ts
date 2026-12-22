@@ -8,7 +8,8 @@ import { describe, expect, it } from 'vitest';
 import { curriculum, type EnvId } from '@/app/data/curriculum';
 import { exerciseSteps } from '@/app/data/exerciseSteps';
 import { REPLAY_LIMITS, findExercise, replayLesson } from '@/lib/verify/replayExercise';
-import { LESSON_SOLUTIONS } from './lessonSolutions';
+import { createInitialState, processCommand } from '@/app/data/terminalEngine';
+import { LESSON_SOLUTIONS } from '../app/data/lessonSolutions';
 
 const ENVS: EnvId[] = ['linux', 'macos', 'windows'];
 const solutionOf = (key: string, env: EnvId) => LESSON_SOLUTIONS[key][env] ?? LESSON_SOLUTIONS[key].all ?? [];
@@ -112,8 +113,33 @@ describe('replayLesson — bounded work', () => {
     const commands = ['echo ' + 'x'.repeat(400) + ' > big', ...Array.from({ length: 20 }, () => grow)];
     const started = performance.now();
     const result = replayLesson({ lessonKey: 'navigation/pwd', env: 'linux', commands });
-    expect(result).toMatchObject({ ok: false, reason: 'too-large' });
+    expect(result.ok).toBe(false);
     expect(performance.now() - started).toBeLessThan(5000);
+  });
+
+  it('stops when many files add up past the state budget', () => {
+    const commands = [
+      'echo ' + 'x'.repeat(400) + ' > a',
+      'cat a a a a a a a a a a > b',
+      'cat b b b b b b b b b b > c',
+      ...Array.from({ length: 20 }, (_, i) => `cat c > f${i}`),
+    ];
+    expect(replayLesson({ lessonKey: 'navigation/pwd', env: 'linux', commands })).toMatchObject({ ok: false, reason: 'too-large' });
+  });
+
+  // 21 December 2026 audit: one 477-character line took about 1 GB in the replay worker.
+  it.each(['cat', 'sort', 'grep a', 'tail -n +1'])('stops INSIDE a line that multiplies files with %s', (tool) => {
+    const parts = [`echo ${'a'.repeat(60)}>a`];
+    for (let i = 0; i < 15; i++) {
+      const [from, to] = i % 2 ? ['b', 'a'] : ['a', 'b'];
+      parts.push(`${tool} ${Array(8).fill(from).join(' ')}>${to}`);
+    }
+    const start = createInitialState();
+    const out = processCommand(start, parts.join(';'));
+    expect(out.lines).toEqual([expect.objectContaining({ type: 'error', text: expect.stringContaining('trop de texte') })]);
+    // The whole line is undone, and the next one starts with a fresh budget.
+    expect(out.newState.root).toBe(start.root);
+    expect(processCommand(out.newState, 'cat documents/notes.txt').lines.length).toBeGreaterThan(1);
   });
 
   it('replays the longest allowed transcript quickly', () => {

@@ -16,35 +16,46 @@ export const PERMISSIONS_EN: ModuleBody = {
         {
           content:
             'Every Unix file and directory has permissions that define who can read it, write to it or execute it. You can see them with `ls -l`.',
+          contentByEnv: {
+            windows: 'On Windows, each file carries an access control list (ACL): it says who can read it, change it or run it. You read it with `icacls`.',
+          },
         },
         {
           content:
             '$ ls -l\ntotal 3\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 documents\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 downloads\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 projets\n\n$ ls -l documents/notes.txt\n-rw-r--r-- 1 user user    143 Mar 30 10:00 documents/notes.txt',
+          contentByEnv: {
+            windows: 'PS> icacls projets/script.sh\nprojets/script.sh NT AUTHORITY\\SYSTEM:(I)(F)\n                  BUILTIN\\Administrators:(I)(F)\n                  user:(I)(M)\n                  BUILTIN\\Users:(I)(RX)\n\nSuccessfully processed 1 files; Failed processing 0 files',
+          },
           label: 'Displaying permissions',
         },
         {
           content:
             'The first character: `-` = file, `d` = directory. Then: 3 groups of 3 characters for the owner, the group, and the others. r=read, w=write, x=execute.',
+          contentByEnv: {
+            windows: 'Each line gives an account or a group, then its rights: `(F)` full control, `(M)` modify, `(RX)` read and execute, `(R)` read only. `(I)` marks a right inherited from the parent folder.',
+          },
         },
         {
           content:
             '-  rw-  r--  r--\n│   │    │    └── Others: read only\n│   │    └─────── Group: read only  \n│   └──────────── Owner: read + write\n└──────────────── Type: file',
+          contentByEnv: {
+            windows: 'user:(I)(M)\n│     │  └── Right: modify (M)\n│     └───── Inherited (I) from the parent folder\n└─────────── Account concerned: user',
+          },
           label: 'Breakdown',
         },
         {
           content:
             'Permissions are also written in octal: r=4, w=2, x=1. So `rwxr-xr-x` = 755 and `rw-r--r--` = 644.',
+          contentByEnv: {
+            windows: 'Linux and macOS write rights differently, with three groups of letters: `rwxr-xr-x`. You will meet this notation on servers.',
+          },
         },
       ],
       exercise: {
-        instruction: 'Use `ls -l` to see the permissions of all the files.',
-        instructionByEnv: {
-          windows: 'Use `Get-Acl documents/notes.txt` to see the permissions of the file.',
-        },
-        hint: 'Type "ls -l" to see the permissions',
-        hintByEnv: {
-          windows: 'Type "Get-Acl documents/notes.txt" to display the access rights',
-        },
+        instruction: 'Who may read and change what is here? Display the permissions of everything in the current directory.',
+        instructionByEnv: { windows: 'Who has access to the file `documents/notes.txt`? Display the list of its rights.' },
+        hint: 'The command that lists a directory, with the option for the long format.',
+        hintByEnv: { windows: 'The command of the theory, followed by the path of another file.' },
         successMessage: 'You can now see the permissions of each file!',
       },
     },
@@ -60,11 +71,11 @@ export const PERMISSIONS_EN: ModuleBody = {
           },
         },
         {
-          content: '$ chmod 755 projets/script.sh\n$ ls -l projets/script.sh\n-rwxr-xr-x 1 user user     68 Mar 30 10:00 projets/script.sh',
+          content: '$ chmod 600 documents/notes.txt\n$ ls -l documents/notes.txt\n-rw------- 1 user user    143 Mar 30 10:00 documents/notes.txt',
           label: 'Octal notation (Linux/macOS)',
           contentByEnv: {
             windows:
-              'PS> icacls documents\\notes.txt\nnotes.txt BUILTIN\\Administrators:(I)(F)\n          NT AUTHORITY\\SYSTEM:(I)(F)\n          user:(I)(M)\n\nPS> Set-ExecutionPolicy RemoteSigned\n# Allows local scripts that are not signed',
+              'PS> icacls documents\\notes.txt\nnotes.txt BUILTIN\\Administrators:(I)(F)\n          NT AUTHORITY\\SYSTEM:(I)(F)\n          user:(I)(M)\n\nPS> Set-ExecutionPolicy -Scope Process RemoteSigned\n# Allows local scripts that are not signed, in this window only\n# Scopes: Process (this window), CurrentUser (your account), LocalMachine (the whole PC)',
           },
           labelByEnv: {
             windows: 'Display and change permissions (Windows)',
@@ -72,11 +83,11 @@ export const PERMISSIONS_EN: ModuleBody = {
         },
         {
           content:
-            '$ chmod +x script.sh   # add execute for everyone\n$ chmod u+x script.sh  # add execute for the owner\n$ chmod o-r fichier.txt # remove read from the others\n$ chmod 644 fichier.txt # rw-r--r--',
+            '$ chmod +x outil.sh    # add execute for everyone\n$ chmod u+x outil.sh   # add execute for the owner\n$ chmod o-r documents/notes.txt # remove read from the others\n$ chmod 644 documents/notes.txt # rw-r--r--',
           label: 'Symbolic notation (Linux/macOS)',
           contentByEnv: {
             windows:
-              'PS> icacls documents\\notes.txt /grant user:(R)\n# Grant read to a user\nPS> icacls documents\\notes.txt /deny Invitds:(W)\n# Deny write to guests\nPS> icacls documents\\notes.txt /reset\n# Reset to the inherited permissions',
+              'PS> icacls documents\\notes.txt /grant "user:(R)"\n# Grant read to a user\nPS> icacls documents\\notes.txt /deny "bob:(W)"\n# Deny write to the account bob\nPS> icacls documents\\notes.txt /reset\n# Reset to the inherited permissions',
           },
           labelByEnv: {
             windows: 'icacls — change the access rights',
@@ -100,14 +111,10 @@ export const PERMISSIONS_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction: 'Make the script `projets/script.sh` executable with `chmod +x`.',
-        instructionByEnv: {
-          windows: 'On Windows, set the execution policy with `Set-ExecutionPolicy RemoteSigned`.',
-        },
-        hint: 'Type "chmod +x projets/script.sh"',
-        hintByEnv: {
-          windows: 'Type "Set-ExecutionPolicy RemoteSigned" (required to run PS1 scripts)',
-        },
+        instruction: 'The script `projets/script.sh` refuses to start: it lacks the right to execute. Give it that right.',
+        instructionByEnv: { windows: 'A new PC refuses every PowerShell script. Allow your own, for your account only, without opening the door to downloaded scripts that are not signed.' },
+        hint: 'The command of the lesson, a plus sign followed by the letter of the right to execute, then the path of the script.',
+        hintByEnv: { windows: 'The theory does it for a single window. Keep the same policy, and change the scope.' },
         successMessage: 'Great! You have mastered execute permissions.',
       },
     },
@@ -139,7 +146,7 @@ export const PERMISSIONS_EN: ModuleBody = {
           label: 'Recursive chown',
           contentByEnv: {
             windows:
-              'PS> takeown /f C:\\projets /r /d y\n# /r: recursive, /d y: answer yes\nPS> icacls C:\\projets /grant user:(OI)(CI)F /t\n# (OI)(CI): inherit, F: Full Control, /t: recursive',
+              'PS> takeown /f projets /r /d y\n# /r: recursive, /d y: answer yes\nPS> icacls projets /grant "user:(OI)(CI)F" /t\n# (OI)(CI): inherit, F: Full Control, /t: recursive\n# The quotes are required: without them, PowerShell runs what is between the parentheses',
           },
           labelByEnv: {
             windows: 'Taking ownership recursively',
@@ -159,29 +166,21 @@ export const PERMISSIONS_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction:
-          'The file `documents/rapport.txt` was created with `sudo`: it belongs to root and you can no longer modify it (try: `echo test >> documents/rapport.txt`). Find its owner with `ls -l documents`, then take it back with `sudo chown`.',
-        instructionByEnv: {
-          windows:
-            'List the folder with `Get-ChildItem documents`, then display the owner of a file with `Get-Acl documents/notes.txt`.',
-        },
-        hint: 'Type "ls -l documents", then "sudo chown user documents/rapport.txt"',
-        hintByEnv: {
-          windows: 'Type "Get-ChildItem documents", then "Get-Acl documents/notes.txt"',
-        },
+        instruction: 'The file `documents/rapport.txt` was created with `sudo`: it belongs to root and you can no longer change it. Find its owner, then take it back.',
+        instructionByEnv: { windows: 'List the `documents` folder, then display the rights and the accounts of the file `documents/rapport.md`.' },
+        hint: 'Each step says the result to reach. The theory shows the command with another example: adapt it.',
         steps: [
           {
-            instruction: 'Display the owner of each file with `ls -l documents`.',
-            instructionByEnv: { windows: 'List the folder with `Get-ChildItem documents`.' },
-            hint: 'Type: ls -l documents',
-            hintByEnv: { windows: 'Type: Get-ChildItem documents' },
+            instruction: 'Who owns each file of the `documents` folder? Display it.',
+            instructionByEnv: { windows: 'List the contents of the `documents` folder.' },
+            hint: 'The long format of the command that lists: the owner is in the third column.',
+            hintByEnv: { windows: 'The verb Get, a hyphen, ChildItem, then the name of the folder.' },
           },
           {
-            instruction:
-              '`rapport.txt` belongs to `root`. Give it back to your account with `sudo chown user documents/rapport.txt`.',
-            instructionByEnv: { windows: 'Display the owner of a file with `Get-Acl documents/notes.txt`.' },
-            hint: 'Type: sudo chown user documents/rapport.txt',
-            hintByEnv: { windows: 'Type: Get-Acl documents/notes.txt' },
+            instruction: '`rapport.txt` belongs to `root`. Give it back to your account, `user`.',
+            instructionByEnv: { windows: 'Now display the list of the rights of the file `documents/rapport.md`.' },
+            hint: 'Only the administrator can do it: put `sudo` in front. Then the command of the lesson, the new owner, and the path of the file.',
+            hintByEnv: { windows: 'The command of the theory that reads an ACL, without the part after the pipe.' },
           },
         ],
         successMessage:
@@ -193,10 +192,10 @@ export const PERMISSIONS_EN: ModuleBody = {
       blocks: [
         {
           content:
-            '`sudo` (Super User Do) lets you run a command with root rights (the system administrator). It is how the principle of least privilege works in practice: you normally work as an ordinary user, and only raise your rights when it is necessary.',
+            '`sudo` (Super User Do) lets you run a command with root rights (the system administrator). It is how the principle of least privilege works in practice: you normally work as an ordinary user, and only raise your rights when it is necessary. To know which account runs your commands, ask `whoami` (“who am I?”).',
           contentByEnv: {
             windows:
-              'On Windows, the equivalent is "Run as administrator". In PowerShell, you use `Start-Process` with `-Verb RunAs`, or you open an administrator terminal directly.',
+              'On Windows, the equivalent is "Run as administrator". In PowerShell, you use `Start-Process` with `-Verb RunAs`, or you open an administrator terminal directly. To know which account runs your commands, ask `whoami` (“who am I?”).',
           },
         },
         {
@@ -224,20 +223,142 @@ export const PERMISSIONS_EN: ModuleBody = {
         },
         {
           content:
+            '$ sudo -l\n[sudo] password for user: ****\nMatching Defaults entries for user on terminal-lab:\n    env_reset, mail_badpass,\n    secure_path=/usr/local/sbin\\:/usr/local/bin\\:/usr/sbin\\:/usr/bin\\:/sbin\\:/bin\\:/snap/bin,\n    use_pty\n\nUser user may run the following commands on terminal-lab:\n    (ALL : ALL) ALL',
+          label: 'sudo -l — what your account is allowed to do',
+          contentByEnv: {
+            macos:
+              '$ sudo -l\n[sudo] password for user: ****\n# A Mac shows other "Defaults"; the end reads the same way:\nUser user may run the following commands on terminal-lab:\n    (ALL : ALL) ALL',
+            windows:
+              '# Windows has no sudo -l. To see what your account can do:\n#   whoami /groups   shows whether you are a member of Administrators\n#   whoami /priv     lists the privileges of your session',
+          },
+          labelByEnv: {
+            windows: 'The rights of your account (Windows)',
+          },
+        },
+        {
+          content:
+            'Read the last line of `sudo -l` from left to right: `(ALL : ALL)` means "as any user and any group", and the final `ALL` means "any command". Your account is therefore a full administrator. On a well-configured server, a service account has only one or two precise commands, for example `(root) /usr/bin/systemctl restart nginx`.',
+          contentByEnv: {
+            windows:
+              'On Windows, an account that belongs to the `Administrators` group can do everything once UAC confirms it. A well-configured service account has only the privileges it needs.',
+          },
+        },
+        {
+          content:
+            '**The attacker\'s view.** `sudo -l` is one of the first commands a penetration tester runs on an account they have just obtained. A line such as `(root) NOPASSWD: /usr/bin/find` is a vulnerability: `find` can start other commands, so this account can run anything as root, without a password. On the defence side, only allow in `sudo` commands that can neither open a shell, nor start another program, nor write a file the user chooses.',
+          contentByEnv: {
+            windows:
+              '**The attacker\'s view.** On an account they have just obtained, a penetration tester first looks at `whoami /priv`: some privileges, such as `SeImpersonatePrivilege`, are often enough to become `SYSTEM`. On the defence side, a service account gets only the privileges it needs.',
+          },
+        },
+        {
+          content:
             'A fundamental security principle: **Least privilege**. Grant only the rights that are strictly necessary. A compromised process with root rights can destroy everything, whereas a user process is limited to your files.',
         },
       ],
       exercise: {
-        instruction:
-          'Display your current user with `whoami`, then run the same command again with `sudo` in front: `sudo whoami`. The answer changes: it is the command with `sudo` that completes the exercise.',
-        instructionByEnv: {
-          windows: 'Display your identity with `whoami` in a normal PowerShell window.',
-        },
-        hint: 'Type "whoami" first, then "sudo whoami" and compare the two answers',
-        hintByEnv: {
-          windows: 'Just type "whoami"',
-        },
+        instruction: 'Which account runs your commands? Display it, then do it again with administrator rights. The answer changes: it is the second command that completes the exercise.',
+        instructionByEnv: { windows: 'Which account runs your commands in this window? Display its name.' },
+        hint: 'The command that answers “who am I?”. The second time, put the one of the lesson in front of it.',
+        hintByEnv: { windows: 'Three English words stuck together, without a space: “who am I?”.' },
         successMessage: 'Good! You now understand the principle of privilege elevation.',
+      },
+    },
+    'suid-sgid-sticky': {
+      description: 'Spot the programs that run with root rights',
+      blocks: [
+        {
+          content:
+            'Besides `rwx`, Unix has three **special bits**. The most important one for security is **SUID** (set user ID): a SUID program runs with the rights of its **owner**, not with those of the person who starts it. That is how `passwd`, which belongs to root, can modify the password file when you change yours.',
+          contentByEnv: {
+            windows:
+              'Windows has no special bits: a program always runs with the account that starts it, or with the account of a service. The equivalent risk exists all the same: a **service** started by `SYSTEM` whose `.exe` file can be modified by users. Whoever replaces that file gets `SYSTEM` to run their own program. You spot it by reading the rights of the file with `icacls`.',
+          },
+        },
+        {
+          content:
+            '$ ls -l /usr/bin/passwd\n-rwsr-xr-x 1 root root     11 Mar 30 10:00 /usr/bin/passwd\n#  ↑ s instead of x: passwd runs with root rights',
+          label: 'A SUID program: an s instead of the x',
+          contentByEnv: {
+            macos:
+              '$ ls -l /usr/bin/passwd\n-rwsr-xr-x 1 root wheel     11 Mar 30 10:00 /usr/bin/passwd\n#  ↑ s instead of x: passwd runs with root rights',
+            windows:
+              'PS> icacls projets/script.sh\nprojets/script.sh NT AUTHORITY\\SYSTEM:(I)(F)\n                  BUILTIN\\Administrators:(I)(F)\n                  user:(I)(M)\n                  BUILTIN\\Users:(I)(RX)\n\nSuccessfully processed 1 files; Failed processing 0 files\n# (F) full control · (M) modify · (RX) read and execute · (I) inherited',
+          },
+          labelByEnv: {
+            windows: 'Reading the rights of a file with icacls',
+          },
+        },
+        {
+          content:
+            'The three special bits:\n• **SUID** (`4000`, `u+s`): an `s` instead of the owner\'s `x`. The program runs with the owner\'s rights.\n• **SGID** (`2000`, `g+s`): an `s` instead of the group\'s `x`. A program runs with the group\'s rights (`chage`, group `shadow`); in a folder, new files take the folder\'s group.\n• **Sticky bit** (`1000`, `+t`): a `t` instead of the last `x`. In a shared folder such as `/tmp`, everyone can delete only their own files.\nAn upper case letter (`S`, `T`) marks the special bit without the execute right: it is almost always a mistake.',
+          contentByEnv: {
+            windows:
+              'Reading an `icacls` list:\n• `(F)` full control, `(M)` modify, `(RX)` read and execute, `(R)` read only.\n• `(I)`: a right inherited from the parent folder.\n• A program run by `SYSTEM` must give only `(RX)` to `BUILTIN\\Users`. An `(F)` or an `(M)` for `Users` or `Everyone` lets anyone replace it.',
+          },
+        },
+        {
+          content:
+            '$ ls -ld /tmp\ndrwxrwxrwt 2 root root   4096 Mar 30 10:00 /tmp\n$ touch outil\n$ chmod 4755 outil\n$ ls -l outil\n-rwsr-xr-x 1 user user      0 Mar 30 10:00 outil\n$ chmod u-s outil\n$ ls -l outil\n-rwxr-xr-x 1 user user      0 Mar 30 10:00 outil',
+          label: 'Setting and removing a special bit',
+          contentByEnv: {
+            windows:
+              '# Windows has no special bits: nothing to set or remove.\n# To fix a vulnerable service, an administrator removes the extra right,\n# then gives users back read and execute only:\n#   icacls outil.exe /remove:g Users       (removes the granted right)\n#   icacls outil.exe /grant "Users:(RX)"   (read and execute)',
+          },
+          labelByEnv: {
+            windows: 'Fixing the rights of a program (Windows)',
+          },
+        },
+        {
+          content:
+            '`find` searches by rights with `-perm`: `-perm -4000` keeps the files that have **all** the requested bits (here SUID), `-perm /6000` those that have **at least one** (SUID or SGID), and `-perm 4755` those that have **exactly** this mode. `-user root` keeps only the files owned by root.',
+          contentByEnv: {
+            windows:
+              'PowerShell reads the same rights with `Get-Acl projets/script.sh`. A Windows audit goes through the services (`Get-Service`) and the rights of their files; that part is not simulated in this training terminal.',
+          },
+        },
+        {
+          content:
+            '**The attacker\'s view.** On a server, an unusual SUID root program is a classic way in: if that program can start a command, read or write a file, it does so with root rights. The GTFOBins site lists the programs that can be misused this way. That is why an audit starts with `find / -perm -4000 2>/dev/null`: the list must contain the system programs only (`passwd`, `su`, `sudo`, `mount`…).',
+          contentByEnv: {
+            windows:
+              '**The attacker\'s view.** On Windows, you look for services whose file an ordinary account can modify. Replacing that file means getting `SYSTEM` to run your code the next time the service starts.',
+          },
+        },
+        {
+          content:
+            '**Fixing it.** Removing the bit (`sudo chmod u-s /opt/mon-outil`) is enough when the program does not need it. Do not touch the one on `passwd` or `sudo`: without it, nobody could change their password or raise their rights any more. And never add `+s` to a script: Linux ignores the SUID bit of scripts.',
+          contentByEnv: {
+            windows:
+              '**Fixing it.** Only an administrator account changes the rights of a system file. The rule: ordinary accounts read and execute `(RX)`, never more.',
+          },
+        },
+      ],
+      exercise: {
+        instruction: 'Audit this server like a penetration tester: list the SUID programs, find the one that has no business there, remove that bit from it, then check.',
+        instructionByEnv: { windows: 'Read the rights of `documents/notes.txt` with the two Windows tools, find what the `BUILTIN\\Users` group may do, then display your account.' },
+        hint: 'Each step says the result to reach. The theory shows the command with another example: adapt it.',
+        steps: [
+          {
+            instruction: 'List all the SUID programs stored under `/usr`.',
+            instructionByEnv: { windows: 'Read the rights of the file `documents/notes.txt` with the classic Windows tool, the one that also works outside PowerShell.' },
+            hint: 'The command that searches for files, the place to search, then the criterion on rights. SUID is worth `4000`, and a hyphen in front of that number means “all these bits”.',
+            hintByEnv: { windows: 'Its name ends in “acls”. Just give it the path of the file.' },
+          },
+          {
+            instruction: '`passwd`, `su`, `sudo`, `mount` and `umount` are system programs. `/usr/local/bin/sauvegarde`, a home-made tool, has no reason to run as root: remove its SUID bit.',
+            instructionByEnv: { windows: 'Read the rights of the same file again, this time with the PowerShell command.' },
+            hint: 'The command that changes rights, run as administrator. The mode is written: u for the owner, a minus sign to remove, s for the bit.',
+            hintByEnv: { windows: 'A verb (Get) and the three initials of Access Control List, then the path of the file.' },
+          },
+          {
+            instruction: 'Check your fix: `sauvegarde` must no longer appear in the list of SUID programs.',
+            instructionByEnv: { windows: 'The rights of `BUILTIN\\Users` also apply to your account: display its name.' },
+            hint: 'The same search as in the first step.',
+            hintByEnv: { windows: 'The command from the lesson on raising privileges, the one that answers “who am I?”.' },
+          },
+        ],
+        successMessage: 'Well done! You found the hole like an attacker, then closed it like an administrator.',
       },
     },
     'security-permissions': {
@@ -269,7 +390,7 @@ export const PERMISSIONS_EN: ModuleBody = {
         },
         {
           content:
-            'Useful commands for an audit:\n• `find / -perm -4000 2>/dev/null` — find SUID files (run as root)\n• `ls -la ~/.ssh/` — check the SSH permissions (they must be 600/700)\n• `umask` — display the default mask for new files',
+            'Useful commands for an audit:\n• `find / -perm -4000 2>/dev/null` — find SUID files (run as root)\n• `ls -la /etc` — check a whole folder, hidden files included\n• `umask` — display the default mask for new files',
           contentByEnv: {
             windows:
               'Windows security audit:\n• `icacls C:\\Users\\user\\.ssh` — check the SSH rights\n• `Get-Acl C:\\path | Format-List` — detailed audit of the permissions\n• `auditpol /get /category:*` — see the active audit policy',
@@ -277,7 +398,7 @@ export const PERMISSIONS_EN: ModuleBody = {
         },
         {
           content:
-            'Check your `.ssh/` files regularly: `ls -la ~/.ssh/` — the private key `id_rsa` must be set to `600`, the `.ssh` directory to `700`. GitHub and most servers will refuse connections if the permissions are too open.',
+            'Check your `.ssh` folder regularly: the private key `id_rsa` must be set to `600`, the `.ssh` directory to `700`. If other accounts can read the key, it is your own `ssh` client that refuses to use it (`UNPROTECTED PRIVATE KEY FILE`).',
           contentByEnv: {
             windows:
               'On Windows, check that your private SSH key is accessible to your account only: right-click → Properties → Security → Advanced. Remove every access except your own.',
@@ -285,31 +406,21 @@ export const PERMISSIONS_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction:
-          'Your `~/.ssh` folder (simulated) contains a badly protected private key. Inspect it with `ls -la ~/.ssh`, find the file that is too open, then restrict it to yourself alone with `chmod 600`.',
-        instructionByEnv: {
-          windows:
-            'Your `.ssh` folder (simulated) contains a private key. List it with `Get-ChildItem $HOME/.ssh`, then read who can access the key with `Get-Acl $HOME/.ssh/id_ed25519`.',
-        },
-        hint: 'Type "ls -la ~/.ssh", then "chmod 600 ~/.ssh/id_ed25519"',
-        hintByEnv: {
-          windows: 'Type "Get-ChildItem $HOME/.ssh", then "Get-Acl $HOME/.ssh/id_ed25519"',
-        },
+        instruction: 'Your `~/.ssh` folder (simulated) contains a badly protected private key. Inspect it, find the file that is too open, then keep it for yourself alone.',
+        instructionByEnv: { windows: 'Your `$HOME/.ssh` folder (simulated) contains a private key. List it, then read who can access the key.' },
+        hint: 'Each step says the result to reach. The theory shows the command with another example: adapt it.',
         steps: [
           {
-            instruction: 'Display the detailed contents of the folder with `ls -la ~/.ssh`.',
-            instructionByEnv: { windows: 'List the folder with `Get-ChildItem $HOME/.ssh`.' },
-            hint: 'Type: ls -la ~/.ssh',
-            hintByEnv: { windows: 'Type: Get-ChildItem $HOME/.ssh' },
+            instruction: 'Display all the contents of your `~/.ssh` folder, with the permissions and the hidden files.',
+            instructionByEnv: { windows: 'List the contents of your `$HOME/.ssh` folder.' },
+            hint: 'One option for the long format, another for the hidden files, then the path of the folder.',
+            hintByEnv: { windows: 'The verb Get, a hyphen, ChildItem, then the path of the folder.' },
           },
           {
-            instruction:
-              'The private key `id_ed25519` can be read by everyone (`-rw-r--r--`). Lock it down with `chmod 600 ~/.ssh/id_ed25519`.',
-            instructionByEnv: {
-              windows: 'Read who can access the private key with `Get-Acl $HOME/.ssh/id_ed25519`.',
-            },
-            hint: 'Type: chmod 600 ~/.ssh/id_ed25519',
-            hintByEnv: { windows: 'Type: Get-Acl $HOME/.ssh/id_ed25519' },
+            instruction: 'The private key `id_ed25519` can be read by everyone (`-rw-r--r--`). Keep it for yourself alone: you can read and write it, the others have no right at all.',
+            instructionByEnv: { windows: 'Who can access the private key `id_ed25519`? Display the list of its rights.' },
+            hint: 'The command that changes rights, a number of three digits (read 4 + write 2 for you, 0 for the group, 0 for the others), then the path of the key.',
+            hintByEnv: { windows: 'The PowerShell command that reads an ACL, then the full path of the key.' },
           },
         ],
         successMessage:

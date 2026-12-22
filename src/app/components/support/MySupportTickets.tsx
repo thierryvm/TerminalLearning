@@ -11,6 +11,7 @@
  * only), and rendering uploaded content is supabase-backend-auditor's gate;
  * we show a "capture jointe" marker instead. No status mutation (read-only).
  */
+import { useNoIndex } from '@/app/hooks/useNoIndex';
 import { Helmet } from 'react-helmet-async';
 import { CheckCircle2, ImageIcon, Inbox } from 'lucide-react';
 
@@ -34,6 +35,7 @@ export function MySupportTickets() {
 }
 
 function MySupportTicketsContent() {
+  useNoIndex();
   const { tickets, loading, error } = useMySupportTickets();
   const locale = useLocale();
   const t = ACCOUNT_COPY[locale].tickets;
@@ -43,7 +45,6 @@ function MySupportTicketsContent() {
       <Helmet>
         <title>{t.pageTitle}</title>
         {/* Private user page — never index. */}
-        <meta name="robots" content="noindex" />
       </Helmet>
 
       <header className="mb-6">

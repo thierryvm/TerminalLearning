@@ -103,6 +103,8 @@ export interface ModuleUnlockStatus {
   iconName: string;
   unlocked: boolean;
   completed: boolean;
+  /** Finished at least once, even if the learner restarted the lessons since. */
+  earned: boolean;
   missingPrerequisites: string[];
   /** Human-readable names of missing prerequisites */
   missingPrerequisiteLabels: string[];
@@ -127,6 +129,7 @@ export function getModuleUnlockTree(
       iconName: mod.iconName,
       unlocked,
       completed: completedModuleIds.has(mod.id),
+      earned: completedModuleIds.has(mod.id),
       missingPrerequisites: missing,
       missingPrerequisiteLabels: missing.map(
         (id) => curriculum.find((m) => m.id === id)?.title ?? id,

@@ -3,7 +3,7 @@ import { useState, useCallback, useLayoutEffect, useMemo, useRef, type CSSProper
 import { useParams, useNavigate } from 'react-router';
 import {
   ChevronLeft, ChevronRight, CheckCircle2, Terminal,
-  Lightbulb, RotateCcw, BookOpen, Lock,
+  RotateCcw, BookOpen, Lock,
 } from 'lucide-react';
 import {
   curriculum, getModuleById, getLessonById, getNextLesson, getPrevLesson,
@@ -18,10 +18,14 @@ import { toUnixUsername } from '../../lib/username';
 import { renderInlineMarkdown, stripInlineMarkdown } from '../../lib/renderInlineMarkdown';
 import { TerminalState, OutputLine, createInitialState } from '../data/terminalEngine';
 import { exerciseSteps, progressExercise, stepHint, stepInstruction } from '../data/exerciseSteps';
+import { HELP_AFTER, isTry, unlockedBy } from '../data/exerciseHelp';
+import { recoveryFor } from '../data/exerciseRecovery';
+import { stepAnswer } from '../data/lessonSolutions';
+import { ExerciseHelp } from './lesson/ExerciseHelp';
 import { TerminalEmulator, type CommandDetail } from './TerminalEmulator';
 import { Button } from './ui/button';
 import { AiTutorPanel, isAiTutorEnabled } from './ai/AiTutorPanel';
-import { useUserRole } from '@/lib/hooks/useUserRole';
+import { buildLessonContent } from '../data/lessonContext';
 import { CareerPathLessonNote } from './paths/CareerPathLessonNote';
 import { BlockRenderer } from './lesson/LessonBlocks';
 import { requestVerifiedPass } from '@/lib/verify/requestVerifiedPass';
@@ -189,9 +193,10 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
 
   useLessonSEO(mod, lesson, moduleId, lessonId);
   const terminalUsername = toUnixUsername(user);
-  // Derived from context on every render — no local state needed
-  const exerciseCompleted = isLessonCompleted(moduleId, lessonId);
-  const [showHint, setShowHint] = useState(false);
+  const alreadyCompleted = isLessonCompleted(moduleId, lessonId);
+  // « Réinitialiser » shows the exercise as never done. The lesson keeps its
+  // place in the progress: the button also serves to get out of a dead end.
+  const [startedOver, setStartedOver] = useState(false);
   // A phone opens on the theory: read first, then the exercise in the terminal.
   const [showTerminal, setShowTerminal] = useState(false);
   const terminalPane = useRef<HTMLDivElement>(null);
@@ -210,6 +215,9 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
   // The exercise starts over with each session: progress belongs to the one it was made in.
   const [progress, setProgress] = useState({ session, step: 0 });
   const step = progress.session === session ? progress.step : 0;
+  // Failed tries at the current step: they unlock its hint, then its answer.
+  const [failed, setFailed] = useState({ session, step: 0, count: 0 });
+  const tries = failed.session === session && failed.step === step ? failed.count : 0;
   // Commands typed in this terminal session, as typed: the server replays them
   // to certify the pass (ADR-010). A new session starts a new transcript.
   const transcript = useRef<{ session: number; commands: string[] }>({ session, commands: [] });
@@ -225,6 +233,7 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
   // Done in this terminal session. No auto-advance: the learner reads the
   // result, then moves on with « Suivant » when ready.
   const finished = steps.length > 0 && step >= steps.length;
+  const exerciseCompleted = finished || (alreadyCompleted && !startedOver);
 
   // Every command the terminal ran, `clear` included: the replay needs them all.
   const handleTyped = useCallback(
@@ -244,8 +253,22 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
       if (result.index !== step) setProgress({ session, step: result.index });
       // Translated before the inline markdown goes: a warning is recognised with its `code` marks.
       const messages = result.messages.map((l) => ({ ...l, text: stripInlineMarkdown(say(l.text)) }));
+      if (result.index === step && !result.completed && step < exerciseSteps(exercise).length && isTry(ran)) {
+        setFailed({ session, step, count: tries + 1 });
+        const unlocked = unlockedBy(tries + 1);
+        const answer = stepAnswer(`${moduleId}/${lessonId}`, selectedEnv, step);
+        // A warning already says what went wrong: the hint would only repeat it.
+        if (unlocked === 'hint' && messages.length === 0) {
+          messages.push({ type: 'info', text: t.hintLine(stripInlineMarkdown(stepHint(exerciseSteps(exercise)[step], selectedEnv))) });
+        }
+        if (unlocked === 'answer' && answer) messages.push({ type: 'info', text: t.answerLine });
+        // Lost in another directory, or a file gone: the answer itself would fail.
+        const recovery = answer && tries + 1 >= HELP_AFTER.hint ? recoveryFor(exercise, step, answer, selectedEnv, state) : null;
+        if (recovery) messages.push({ type: 'info', text: recovery === 'reset' ? t.startOver : t.goBack(recovery.cd) });
+      }
       if (!result.completed) return messages;
-      if (!exerciseCompleted) completeLesson(moduleId, lessonId);
+      setStartedOver(false);
+      if (!alreadyCompleted) completeLesson(moduleId, lessonId);
       const token = authSession?.access_token;
       if (token) {
         const commands = [...transcript.current.commands];
@@ -256,8 +279,13 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
       }
       return [...messages, { type: 'info', text: nextLesson ? t.thenNext : t.thenDashboard }];
     },
-    [exercise, step, session, selectedEnv, exerciseCompleted, completeLesson, moduleId, lessonId, nextLesson, authSession, say, t]
+    [exercise, step, tries, session, selectedEnv, alreadyCompleted, completeLesson, moduleId, lessonId, nextLesson, authSession, say, t]
   );
+
+  const startOver = () => {
+    setTerminal((t) => ({ ...t, session: t.session + 1 }));
+    setStartedOver(true);
+  };
 
   const lessonIndex = mod.lessons.findIndex((l) => l.id === lessonId);
 
@@ -303,15 +331,16 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
         {/* Mobile toggle */}
         <Button
           type="button"
-          variant="ghost-gh"
-          size="tl-nav-inline"
+          // The way between theory and terminal on a phone: as visible as "Suivant" below.
+          variant="emerald-soft"
+          size="tl-nav-cta"
           onClick={() => setShowTerminal((v) => !v)}
           aria-pressed={showTerminal}
           aria-label={showTerminal ? t.showContent : t.showTerminal}
-          className="lg:hidden px-3"
+          className="lg:hidden shrink-0 font-medium border-emerald-500/50"
         >
-          <Terminal className="size-3.5" aria-hidden="true" />
-          <span className="text-xs">{showTerminal ? t.content : t.terminal}</span>
+          {showTerminal ? <BookOpen className="size-4" aria-hidden="true" /> : <Terminal className="size-4" aria-hidden="true" />}
+          <span>{showTerminal ? t.content : t.terminal}</span>
         </Button>
       </LessonTopBar>
 
@@ -422,30 +451,13 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
                 </div>
 
                 {currentStep && (
-                  <div className="mt-3">
-                    <Button
-                      type="button"
-                      variant="nav-link"
-                      size="tl-nav-inline-xs"
-                      onClick={() => setShowHint((v) => !v)}
-                      aria-expanded={showHint}
-                      aria-controls={`lesson-hint-panel-${moduleId}-${lessonId}`}
-                      className="-ml-2"
-                    >
-                      <Lightbulb className="size-3" aria-hidden="true" />
-                      {showHint ? t.hideHint : t.showHint}
-                    </Button>
-                    {showHint && (
-                      <p
-                        id={`lesson-hint-panel-${moduleId}-${lessonId}`}
-                        role="region"
-                        aria-label={t.hint}
-                        className="mt-2 text-amber-400 text-xs font-mono bg-amber-500/5 border border-amber-500/20 rounded px-3 py-2"
-                      >
-                        💡 {renderInlineMarkdown(stepHint(currentStep, selectedEnv))}
-                      </p>
-                    )}
-                  </div>
+                  <ExerciseHelp
+                    // Each step starts with its help closed.
+                    key={`${session}-${step}`}
+                    hint={stepHint(currentStep, selectedEnv)}
+                    answer={stepAnswer(`${moduleId}/${lessonId}`, selectedEnv, step)}
+                    unlocked={tries >= HELP_AFTER.answer}
+                  />
                 )}
               </div>
             )}
@@ -476,7 +488,7 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
               type="button"
               variant="nav-link"
               size="tl-nav-inline-xs"
-              onClick={() => setTerminal((t) => ({ ...t, session: t.session + 1 }))}
+              onClick={startOver}
               aria-label={t.resetAria}
               className="gap-1.5 -mr-2"
             >
@@ -530,7 +542,7 @@ function LockedLessonPreview({ mod, lesson, moduleId, lessonId }: {
   useLessonSEO(mod, lesson, moduleId, lessonId);
   const navigate = useNavigate();
   const { selectedEnv } = useEnvironment();
-  const { unlockTree, isModuleUnlocked, isLessonCompleted } = useProgress();
+  const { unlockTree, isModuleUnlocked, isLessonEarned } = useProgress();
   const locale = useLocale();
   const t = APP_COPY[locale].lesson;
   const to = useLocalizePath();
@@ -540,11 +552,12 @@ function LockedLessonPreview({ mod, lesson, moduleId, lessonId }: {
     return required ? moduleTitle(required, locale) : id;
   });
 
-  // Where the guided path resumes: the first lesson not done in an open module.
+  // Where the guided path resumes: the first lesson never done in an open
+  // module. After a restart, that is the one that still opens something.
   const resume = curriculum
     .filter((m) => isModuleUnlocked(m.id))
     .flatMap((m) => m.lessons.map((l) => ({ moduleId: m.id, lessonId: l.id })))
-    .find((t) => !isLessonCompleted(t.moduleId, t.lessonId));
+    .find((t) => !isLessonEarned(t.moduleId, t.lessonId));
 
   const lessonIndex = mod.lessons.findIndex((l) => l.id === lessonId);
   const prevLesson = getPrevLesson(moduleId, lessonId);
@@ -570,7 +583,7 @@ function LockedLessonPreview({ mod, lesson, moduleId, lessonId }: {
             <div className="space-y-1">
               <p className="text-sm text-[var(--github-text-primary)]">{t.previewTitle}</p>
               <p className="text-sm text-[var(--github-text-secondary)] leading-relaxed">
-                {missing.length > 0 ? t.previewAfter(missing.join(t.and)) : t.previewGuided}
+                {missing.length > 0 ? t.previewAfter([missing.slice(0, -1).join(', '), ...missing.slice(-1)].filter(Boolean).join(t.and)) : t.previewGuided}
                 {' '}{t.previewKnown}
               </p>
             </div>
@@ -623,8 +636,6 @@ export function LessonPage() {
   const navigate = useNavigate();
   const { isModuleUnlocked } = useProgress();
   const { selectedEnv } = useEnvironment();
-  // THI-275 Stage B2 — RBAC role forwarded to AiTutorPanel for per-role prompt
-  const { role } = useUserRole();
 
   const locale = useLocale();
   const t = APP_COPY[locale].lesson;
@@ -681,7 +692,8 @@ export function LessonPage() {
       />
       <AiTutorPanel
         lang={locale}
-        role={role}
+        // No role on purpose: in a lesson everyone, teachers included, gets the
+        // tutor of the lesson (staff prompts do not know the lesson).
         // Raise the FAB above the lesson nav footer; on touch it then sits at the
         // end of the terminal key bar, which keeps that end free (reserveKeyBarEnd).
         liftAboveMobileBar
@@ -692,6 +704,8 @@ export function LessonPage() {
           // Lesson titles are the closest to a "goal" the curriculum exposes
           // today. If a richer `objective` field is added later, swap here.
           goal: lesson.title,
+          content: buildLessonContent(lesson, selectedEnv),
+          hasExercise: lesson.exercise !== undefined,
         }}
       />
     </>

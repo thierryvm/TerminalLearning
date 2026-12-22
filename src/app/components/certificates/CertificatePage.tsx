@@ -6,6 +6,7 @@
  * and its print stylesheet turns it into the PDF. Not indexed: a certificate
  * is shared by its link, never found by a search engine.
  */
+import { useNoIndex } from '@/app/hooks/useNoIndex';
 import { Helmet } from 'react-helmet-async';
 import { Link, useParams } from 'react-router';
 import { Printer, ShieldCheck, Terminal } from 'lucide-react';
@@ -26,6 +27,7 @@ const linkFocus =
   'rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--github-bg)]';
 
 export function CertificatePage() {
+  useNoIndex();
   const { certificateId } = useParams();
   const locale = useLocale();
   const t = CERTIFICATES_COPY[locale];
@@ -36,7 +38,6 @@ export function CertificatePage() {
     <div lang={locale} className="min-h-dvh bg-[var(--github-bg)] text-[var(--github-text-primary)] print:bg-white print:text-black">
       <Helmet>
         <title>{p.metaTitle}</title>
-        <meta name="robots" content="noindex,nofollow" />
       </Helmet>
       <nav
         aria-label={p.navAria}

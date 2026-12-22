@@ -22,6 +22,7 @@
  * uses the lighter `keyManager` + `readConsentRecord` helpers directly
  * because we only need read-only state plus two local mutations.
  */
+import { useNoIndex } from '@/app/hooks/useNoIndex';
 import {
   useCallback,
   useEffect,
@@ -103,6 +104,7 @@ function daysRemaining(expiresAt: number): number {
 }
 
 export function AiSettings() {
+  useNoIndex();
   const locale = useLocale();
   const t = AI_SETTINGS_COPY[locale];
   const [statuses, setStatuses] = useState<readonly ProviderStatus[]>([]);
@@ -190,7 +192,7 @@ export function AiSettings() {
       <Helmet>
         <title>{`${t.title} — Terminal Learning`}</title>
       </Helmet>
-      <main className="mx-auto max-w-4xl px-6 py-8">
+      <div className="mx-auto max-w-4xl px-6 py-8">
         <div className="mb-6 flex items-center gap-3">
           <Link
             to={localizePath('/app', locale)}
@@ -395,7 +397,7 @@ export function AiSettings() {
             </div>
           )}
         </section>
-      </main>
+      </div>
     </div>
   );
 }

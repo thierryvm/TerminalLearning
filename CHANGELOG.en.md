@@ -5,6 +5,258 @@
 
 ---
 
+## 📦 22 December 2026 — Free up a disk, make an archive
+
+*Files module · 95 lessons · four career paths*
+
+**The challenge:** a full disk stops a website without warning, and a backup that was never opened is worth nothing. The System administration path announced these lessons as “coming soon”, and the practice terminal could not simulate them.
+
+**The decision:** three more lessons in the Files module. You look for what fills a disk and delete it, you archive a folder with `tar` then prove that the backup can be restored, you open a `.zip` you received without scattering its files everywhere. The big files are made up: they only have a size, and the room really comes back when you delete them. On Windows, you learn `Get-PSDrive`, `Compress-Archive` and `Expand-Archive`.
+
+**The impact:** the outputs of Linux and PowerShell 7.7 were captured from real tools, and those of `tar` on macOS from the same program, libarchive. Four competencies announced as “coming soon” can now be learned, in four paths: System administration, Data, Support and Creative work. The Reference page reaches 93 commands.
+
+---
+
+## 🤖 22 December 2026 — AI and offensive security, to solve for real
+
+*Exercises · AI as a dev tool, Offensive security · fourth and last batch*
+
+**The challenge:** the exercises of the AI module asked to open a guide and read it. Those of offensive security still gave the command. In both cases, students succeeded without searching.
+
+**The decision:** twelve practical cases replace the guides. Students check a figure given by an AI, expose a made-up option, remove a password from a log before sending it, control the work of an agent, refuse a branch. In offensive security, the instruction says what to find or prove, never how. Each batch was reviewed by replaying right and wrong answers.
+
+**The impact:** the rule now applies to every lesson: the instruction says the result, the theory shows the command with another example. An automatic test refuses any lesson that would give the command again.
+
+---
+
+## 🖱️ 22 December 2026 — A scrollbar that matches
+
+*Design · the whole app · screens with a mouse*
+
+**The challenge:** the browser's grey bar, with its arrows, cut the screen between the content and the AI tutor.
+
+**The decision:** a thin, rounded bar, lighter on hover, the same everywhere in the app. It keeps a contrast above 3 to 1 with the background: quiet, but always easy to find. Phones and high-contrast mode keep the system's bar.
+
+**The impact:** the menu, the lessons, the terminal and the tutor share the same design.
+
+---
+
+## 🕵️ 22 December 2026 — Logs and detection, the defender's side
+
+*New module · 5 lessons · 92 lessons in total*
+
+**The challenge:** the Ethical hacking path taught how to find a flaw and fix it. It lacked the question every client asks in the morning: “did someone get in last night?” The answer is in the logs, and nobody was learning to read them.
+
+**The decision:** a thirteenth module, on made-up machines. You read a system log, find out who logged in, count a brute-force attack, follow a visitor through the log of a site. The fifth lesson is a complete investigation: the noisiest address is not the guilty one. No instructions give the command. On Windows, everything is done with `Get-WinEvent`, `ForEach-Object` and `Group-Object`.
+
+**The impact:** 13 modules and 92 lessons, in French and English, on Linux, macOS and Windows. Three career paths lead there: cybersecurity, system administration and ethical hacking. Two competencies that were waiting for this module are now covered, and a new one joins ethical hacking.
+
+---
+
+## 🌿 22 December 2026 — Git and GitHub, without the command in front of you
+
+*Exercises · Git, GitHub & Collaboration · third batch out of four*
+
+**The challenge:** with Git, a command that "passes" proves nothing. By replaying about 250 series of commands, right and wrong, the review found exercises completed with the wrong result: a conflict solved with the wrong version, a tag on the wrong commit, a repository cloned next to the one of the exercise.
+
+**The decision:** each step checks the real state of the repository: the content of the file, the branch, the colleague's commit. When students make a mistake, the terminal says what is wrong and how to go on, for example if the branch has another name. `git config` becomes an exercise in three steps, and the history in its short version is really asked for.
+
+**The impact:** 17 more lessons, in French and English. The terminal moves forward too: `git merge` alone merges the tracked branch, `git config` without `--global` refuses to write outside a repository, and PowerShell displays a text in quotes. AI and Offensive security remain.
+
+---
+
+## 🧮 22 December 2026 — Sorting, counting, cutting, comparing
+
+*Reading module · 87 lessons · seven career paths*
+
+**The challenge:** the check of the eight paths showed it: no lesson taught how to sort a list, count what comes up the most, take a column out of a table or compare two files. Yet these are the daily moves of the analyst, the administrator and the support technician.
+
+**The decision:** the Reading module goes from 4 to 9 lessons: `sort`, `uniq`, `cut`, `diff`, then a mission with no command given, make a sales file talk. Each exercise asks a question, for example which city sells most often. On Windows, the practice terminal learns `ForEach-Object { $_.Split(',')[0] }` to keep a column and `Sort-Object { [int]$_ }` to sort numbers.
+
+**The impact:** the outputs shown come from a real Ubuntu and a real PowerShell 7.7. Three skills of the Data path, announced as “soon”, can now be learnt for good, and seven paths point to the new lessons, in French and in English.
+
+---
+
+## 🧭 22 December 2026 — The result first, in four more modules
+
+*Exercises · Permissions, Processes, Redirection, Network · second batch out of four*
+
+**The challenge:** asking for a result means recognising it in all its forms. Before going live, about 450 answers, right and wrong, were replayed in the terminal. Right answers were refused, such as `ls . -l`, and a `scp` copy of a missing file announced a success.
+
+**The decision:** the exercise looks at what the command produced: the file created, the list displayed, the process stopped. The theory shows another example than the one of the exercise, on each system. For `kill`, the student must read the number of the forgotten server: it is no longer the one of the lesson.
+
+**The impact:** 20 more lessons, in French and English, on Linux, macOS and Windows. The terminal moves forward too: `ps aux --sort=-%mem` really sorts, `scp` refuses a file that does not exist, and `nslookup` gives the same address as `ping`. Nine gaps between the theory and the terminal disappear. Git, GitHub, AI and Offensive security remain.
+
+---
+
+## 💬 22 December 2026 — The AI tutor reads the lesson with you
+
+*AI tutor · design · Claude 5.6 · Gemini 3.8*
+
+**The challenge:** opening the tutor blurred the whole page, so you asked a question about a lesson you could no longer see. It only knew the title of that lesson, refused to talk about the Offensive security module and could give the command of the exercise to anyone who insisted.
+
+**The decision:** the panel sits next to the lesson, with no blur; on a wide screen, the page makes room for it. The tutor reads the theory and the statement, in the chosen system and language, and never gives the command that solves the exercise nor the solution of an exam. It offers ready-made questions, hands back the text of a question left without an answer and can be stopped in the middle of a sentence.
+
+**The impact:** the 82 lessons are known to the tutor, in two languages and three systems. Claude Sonnet 5.6 becomes the default model, and Claude Haiku 5.5 arrives, about 20 times cheaper. The student is asked to agree again, because the text of the lesson now travels with the question.
+
+---
+
+## 🔄 22 December 2026 — Starting over, without locking again
+
+*Dashboard · lessons · account*
+
+**The challenge:** doing the course again from the start was impossible. The “Reset” button of a lesson gave a fresh terminal, but still said “Exercise already done”. And putting everything back to zero would have closed the modules already earned.
+
+**The decision:** “Reset” now shows the exercise as on the first day. The dashboard gains “Start over”, with a confirmation: the lessons are to do again, and are archived instead of erased. What was passed once therefore keeps its modules open, on every device of the account.
+
+**The impact:** the progress shown goes back to 0, nothing closes. Homework, path exams and certificates do not move. 19 new tests, including a restart made offline and another one started in the middle of a sync.
+
+---
+
+## 🔎 22 December 2026 — Seeing what happens on a machine
+
+*Practice terminal · 91 commands · Ethical hacking path*
+
+**The challenge:** to defend a machine, you must know who logs in, which ports are open and what the logs tell. The terminal knew nothing of all this: `ss`, `last` or `journalctl` answered “command not found”.
+
+**The decision:** seven commands arrive, with their equivalent on Windows: `ss`, `lsof -i`, `who`, `last`, `journalctl`, `strings` and `xxd`. All of them read the same simulated machine: stopping a program really closes its port, and without `sudo`, the log and the programs of others stay hidden. In PowerShell: `Get-NetTCPConnection`, `netstat -ano`, `Get-WinEvent`, `query user` and `Format-Hex`.
+
+**The impact:** the Linux formats are those of the real tools of Ubuntu 24.04, recorded one by one; those of Windows and macOS follow the official documentation. These commands prepare the next modules: reading logs, then understanding the network. 23 new tests.
+
+---
+
+## 🎯 22 December 2026 — Search, don't copy
+
+*Exercises · Navigation, Files, Reading, Variables · first batch out of four*
+
+**The challenge:** 80 exercises out of 82 wrote the command in their instructions, for at least one system. Copying and pasting it was enough to pass, without learning anything.
+
+**The decision:** the instructions now say the result to reach, never the command. The theory shows everything you need, with another example. The hint gives a lead, and the terminal repeats it after 2 failed tries. After 3 tries, the answer unlocks: nobody stays stuck. Another correct way is accepted too, for example `cd documents` then `cp notes.txt notes-copy.txt`. And if the student has strayed into another folder, the terminal tells them how to get back.
+
+**The impact:** the 25 lessons of these four modules are ready, in French and English, on Linux, macOS and Windows. A test now refuses instructions or a hint that give the command, and a command that the theory has not shown. The other modules follow, batch by batch.
+
+---
+
+## 🧭 21 December 2026 — Every job says what it asks for
+
+*Career paths · 8 competency frameworks out of 8*
+
+**The challenge:** the 82 lessons were read again job by job, with a simple question: are they enough for this work? The content was often there, but the path did not lead to it. The Cybersecurity path ignored the lesson on hardening a machine, the one for teachers skipped `pwd`, `ls` and `cd`. And five jobs out of eight did not have their list of competencies yet.
+
+**The decision:** 40 lesson links join six paths, and the five missing lists are written: system administration, cybersecurity, support, creatives and teachers. A competency already taught points to its lessons, and to the public LPI objective that recognises it when there is one. What is not taught yet (logs, disk, archives, bulk renaming) says so clearly instead of pretending.
+
+**The impact:** 53 new competencies for these five jobs, 39 of them already covered by lessons and 14 waiting for content to come. A test now refuses a path without a framework. An assignment already given to a class follows its path: it also counts the added lessons.
+
+---
+
+## 🪟 21 December 2026 — PowerShell is not bash
+
+*Practice terminal · Windows · mobile · end of the audit from A to Z*
+
+**The challenge:** in the Windows terminal, `grep`, `touch` or `chmod` worked. On a real Windows, PowerShell answers that it does not know them: the student would have found out alone, and at the wrong moment. On a phone, the cards of the Reference page cut their descriptions, and the button that goes from the theory to the terminal could hardly be seen.
+
+**The decision:** the commands that belong to Unix are not found on Windows, and the terminal gives the equivalent straight away. `Remove-Item -WhatIf` announces what it would delete, `Write-Output a b` writes two lines, `'it''s'` is displayed properly and `<` is refused, as in PowerShell 7.6. The Reference shows its descriptions in full on a small screen, and the Terminal / Theory button takes the green of “Next”.
+
+**The impact:** 14 commands no longer give false habits, each with its test and its message in French and English. Eight lessons now show Windows students their own commands (`Get-Content -Tail`, `Select-String`, `Measure-Object`) instead of those of bash.
+
+---
+
+## 🧾 21 December 2026 — From mandate to report: the module is complete
+
+*Offensive security · 82 lessons · Ethical hacking path*
+
+**The challenge:** finding a weakness is not enough. You must know how to question a site like a visitor, fix a machine without locking yourself out, then write a report that leaks nothing. These three lessons were missing, and the simulator answered “200 OK” to every web address, even after a file was deleted.
+
+**The decision:** a made-up site, `http://boulangerie.example`, now answers with the files of the simulated server: deleting a published backup really gives a 404 error. “Hardening a machine” has you read the setting in force with `sshd -T`, fix it with `sudo tee`, then read it again; on Windows, the student turns on the firewall and its log. “The report” turns raw notes into a clean document, without the password found, with its SHA-256 fingerprint.
+
+**The impact:** the module has 8 lessons, the curriculum 82, in French and English, on Linux, macOS and Windows. Along the way, `Select-String -NotMatch` finally keeps the right lines. 25 new tests.
+
+---
+
+## 🐚 21 December 2026 — A terminal that no longer pretends
+
+*Practice terminal · bash · zsh · follow-up of the audit from A to Z*
+
+**The challenge:** the audit typed 622 commands in the simulator and in real shells. The worst was not the errors, it was the silence: `echo $?` printed `$?`, `echo $(pwd)` stayed as typed, `grep -o` ignored its option and `grep "a|b"` found lines that the real `grep` does not find. A beginner learned a wrong reflex without any signal.
+
+**The decision:** the terminal now works out what bash and zsh work out: `X=5`, `$?`, `$(commande)`, `$((1+2))`, `{a,b}`, `[ -f fichier ]`, `printf`, `echo -e`, `alias`, the arguments of a script and `source`. `grep`, `head`, `tail`, `cat` and `ls` know their options, and refuse the ones that do not exist. On macOS, the errors are those of zsh. What is not simulated (loops, `${VAR%fin}`) says so clearly.
+
+**The impact:** 234 commands compared with a real bash 5.2 and 147 with a real zsh 5.9, then more than 130 cases kept as tests. A hostile review also made the terminal sturdier: it cleanly refuses what could freeze the page. The known gaps between lessons and terminal go from 81 to 80.
+
+---
+
+## 🗝️ 21 December 2026 — Encrypting is not encoding, and the road to root
+
+*Offensive security · 79 lessons · Ethical hacking path*
+
+**The challenge:** a password “encrypted” in base64 can be read with one command, and a backup run by `root` can give the whole machine away if its script is open to everyone. These two common mistakes had no lesson. On Windows, the simulator could neither compute a fingerprint nor decode base64, and `icacls` always showed the same rights.
+
+**The decision:** two more lessons. “Encode, hash, encrypt” has you decode a secret, then spot a changed program by comparing two SHA-256 fingerprints. “Privilege escalation” has you read `/etc/crontab`, find the script everyone can change, prove the weakness without touching it, then close it. The engine learns `shasum -a 256`, `Get-FileHash`, the `[Convert]` expressions of PowerShell, and `icacls /remove:g Users` really takes the right away.
+
+**The impact:** the module grows to 5 lessons, the curriculum to 79, in French and English, on Linux, macOS and Windows. 24 new tests; 4,741 tests green.
+
+---
+
+## 🎓 21 December 2026 — Exercises that judge fairly
+
+*Lessons · exercises · follow-up of the audit from A to Z*
+
+**The challenge:** by replaying the lessons against a real shell, the audit found wrong answers accepted and right answers refused. `Remove-Item -WhatIf` deletes nothing and yet got a well done; `head -3`, which everyone types, was refused. A Windows lesson showed `icacls` without quotes: in PowerShell, `(R)` then runs another command.
+
+**The decision:** the exercises judge the whole command, and accept equivalent spellings: grouped options, absolute path, named parameters. The `icacls`, `ssh`, `history`, `crontab -r` and Claude Code examples are corrected from the real tools and their documentation. The Scripts lesson keeps its promise to the end: the student writes their own script, allows it and runs it, in bash or in PowerShell.
+
+**The impact:** 32 answers checked by tests, both ways. `Get-Acl` and `icacls` finally refuse a file that does not exist.
+
+---
+
+## 🧭 21 December 2026 — A complete class, even when it works hard
+
+*Teaching space · server check · audit from A to Z*
+
+**The challenge:** a new full audit found a quiet defect: the database only returns 1,000 rows at a time, and the class page asked for a single batch. With 77 lessons, thirteen students who finish everything are enough to pass the limit, and the last ones enrolled vanished from the tracking and the CSV without a word. The server's terminal, for its part, accepted commands that make files swell without end.
+
+**The decision:** the class page reads every page of results and shows an error rather than a truncated class. The engine bounds the text a command line can produce, inside the line itself. Migration `048` limits what a school administrator can change for the other members (their role, nothing else), the number of lessons recorded per account and the unreadable names on certificates.
+
+**The impact:** the memory of the replay goes from 918 MB to 64 MB in the worst case measured. Every fix has its test, SQL included.
+
+---
+
+## 🎯 21 December 2026 — Offensive security: attack to defend better
+
+*New module · 12 modules · 77 lessons · Ethical hacking path*
+
+**The challenge:** the audit of the Ethical hacking path said it bluntly: the lessons taught the commands, not the job. Nothing on the legal frame of a penetration test, nothing on the reconnaissance of a machine, and the simulator did not know `id`. It also let you delete a file in a folder that is not yours.
+
+**The decision:** a twelfth module, “Offensive security”, delivered in three PRs. This first PR brings three lessons: the method and the charter (written permission, article 323-1 in France, the NIS2 law in Belgium, a `test.log` log kept with `>>`), reconnaissance (`id`, `/etc/os-release`, `/etc/passwd`) and the hunt for secrets (`find -name "*.bak"`, `grep -ri pass`, then `sudo rm` and `chmod 640`). Every flaw found is fixed too. The engine learns `id` (matched against GNU coreutils 9.4, accounts read from `/etc/passwd`) and `rm`, `mv`, `cp`, `touch`, `mkdir`, `>` and `find -delete` answer `Permission denied` in a folder you are not allowed to write to.
+
+**The impact:** 12 modules and 77 lessons, in French and English, on Linux, macOS and Windows. 6 new engine tests whose expected values come from the real shell; 4,639 tests green.
+
+---
+
+## 🕵️ 20 December 2026 — Shell history, what your commands give away
+
+*Variables & Scripts · 74 lessons · Ethical hacking path*
+
+**The challenge:** a password typed in a command (`mysql -u admin -pSoleil2026`) stays in clear text in `~/.bash_history`, and reading that file is one of the first moves of a penetration tester. The simulator knew neither `history 20`, nor `history -d`, nor `history -c`, kept the lines typed with a space in front, and let anyone read a file closed to the other accounts.
+
+**The decision:** the engine learns `history N`, `-c` and `-d` like bash 5.2, and `history -N` like zsh 5.9; a line that starts with a space, or repeats the one before, no longer goes into the history; `cat`, `grep -r`, `head`, `sort` and the other readers answer `Permission denied` without the read permission. The new lesson has you read alice's history, left readable by everyone, then close it with `sudo chmod 600`. On Windows, it has you read then delete PSReadLine's file.
+
+**The impact:** the Variables module grows to 7 lessons, the curriculum to 74, in French and English. 18 new tests whose expected values come from the real shell; 4,585 tests green.
+
+---
+
+## 🔓 20 December 2026 — Special permissions: SUID, SGID and sticky bit
+
+*Permissions · 73 lessons · Ethical hacking path*
+
+**The challenge:** a penetration tester starts by looking for the programs that run with root rights (`find / -perm -4000`) and by reading `sudo -l`. The simulator knew neither the special bits nor `find -perm`, and its `sudo -l` did not look like Ubuntu's.
+
+**The decision:** the engine learns `s`, `S`, `t` and `T` in `ls -l`, the `4755`, `u+s`, `+t` modes of `chmod` with the umask and GNU's warning, and `find -perm`, `-user`, `-group`, matched against GNU coreutils 9.4 and findutils 4.9.0 in a real shell. A new lesson has the learner audit a server: find the home-made tool made SUID root by mistake, remove that bit, check. The sudo lesson explains `sudo -l` and the `NOPASSWD` hole. Under Windows, the same idea is read in the `icacls` rights.
+
+**The impact:** the Permissions module grows to 6 lessons, the curriculum to 73, in French and English. 11 new tests whose expected values come from the real shell; 4,496 tests green.
+
+---
+
 ## 🗂️ 20 December 2026 — Files: organise, find, and a first mission
 
 *Files & Folders module · 3 lessons · 72 lessons in total*
@@ -13,7 +265,7 @@
 
 **The decision:** "Organise your folders" (`mkdir -p`, `cp -r`, `rmdir`), "Find a file" (`find -name`, `-iname`, `-type`, `Get-ChildItem -Recurse -Filter`) and a first mission with no command given: tidying up a messy `downloads` folder. The engine now accepts the wildcards of `Move-Item`, `Copy-Item` and `Remove-Item` and the `mkdir a, b` lists, like a real `pwsh` 7, and `rmdir` speaks like macOS on macOS.
 
-**The impact:** 72 lessons instead of 69, 8 in the Files module instead of 5. Five career paths cite the new lessons. 4,465 tests green.
+**The impact:** 72 lessons instead of 69, 8 in the Files module instead of 5. Six career paths cite the new lessons. 4,465 tests green.
 
 ---
 
@@ -4505,8 +4757,6 @@ UI tests passed via Chrome DevTools MCP:
 | `security-auditor` | OWASP/CSP/RLS black-hat audit | Before a release or after dependency updates |
 
 **Impact:** Regressions are detected before reaching `main`. Vigilance is no longer a matter of human memory — it is automated.
-
----
 
 ---
 

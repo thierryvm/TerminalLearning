@@ -20,15 +20,6 @@ export const KNOWN_THEORY_GAPS = new Set<string>([
   "navigation/orientation b2 [linux] help",
   "navigation/orientation b2 [macos] help",
   "navigation/orientation b2 [windows] help",
-  // permissions/chmod
-  "permissions/chmod b2 [linux] chmod +x script.sh",
-  "permissions/chmod b2 [linux] chmod u+x script.sh",
-  "permissions/chmod b2 [linux] chmod o-r fichier.txt",
-  "permissions/chmod b2 [linux] chmod 644 fichier.txt",
-  "permissions/chmod b2 [macos] chmod +x script.sh",
-  "permissions/chmod b2 [macos] chmod u+x script.sh",
-  "permissions/chmod b2 [macos] chmod o-r fichier.txt",
-  "permissions/chmod b2 [macos] chmod 644 fichier.txt",
   // permissions/chown
   "permissions/chown b1 [windows] Get-Acl documents\\notes.txt | Select-Object Owner",
   // permissions/sudo
@@ -54,22 +45,16 @@ export const KNOWN_THEORY_GAPS = new Set<string>([
   "processus/background b2 [macos] npm run dev &",
   "processus/background b2 [macos] # Vous pouvez continuer à travailler ici",
   "processus/background b2 [macos] jobs",
-  "processus/background b2 [windows] $devServer = Start-Job -ScriptBlock { npm run dev }",
   // redirection/redirection-sortie
   "redirection/redirection-sortie b4 [linux] cat liste-fichiers.txt",
   "redirection/redirection-sortie b4 [macos] cat liste-fichiers.txt",
   // redirection/pipes
   "redirection/pipes b3 [linux] ls -la | grep \"^d\"",
   "redirection/pipes b3 [macos] ls -la | grep \"^d\"",
-  // redirection/stderr
-  "redirection/stderr b1 [windows] Get-Item fichier-inexistant",
   // redirection/tee
   "redirection/tee b1 [linux] ls -la | tee liste.txt",
   "redirection/tee b1 [macos] ls -la | tee liste.txt",
   "redirection/tee b1 [windows] Get-ChildItem | Tee-Object -FilePath liste.txt",
-  // variables/scripts
-  "variables/scripts b2 [linux] ./mon-script.sh",
-  "variables/scripts b2 [macos] ./mon-script.sh",
   // reseau/curl
   "reseau/curl b1 [linux] curl -X POST https://api.example.com/data \\",
   "reseau/curl b1 [macos] curl -X POST https://api.example.com/data \\",
@@ -118,4 +103,4 @@ export const KNOWN_THEORY_GAPS = new Set<string>([
 ]);
 
 /** Lessons whose code blocks show bash to a Windows learner (no Windows variant). */
-export const BASH_SHOWN_ON_WINDOWS_MAX = 32;
+export const BASH_SHOWN_ON_WINDOWS_MAX = 17;

@@ -22,6 +22,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
+import { exerciseTexts } from '../app/data/exerciseSteps';
 import { curriculum } from '../app/data/curriculum';
 import type { EnvId, Exercise } from '../app/data/curriculum';
 import { createInitialState, processCommand, type TerminalState } from '../app/data/terminalEngine';
@@ -138,25 +139,14 @@ describe('curriculum — structural env consistency', () => {
     }
   });
 
-  it('if instructionByEnv[env] exists then hintByEnv[env] must also exist', () => {
+  // An instruction gives a goal, often the same on every system, while its hint
+  // points at the command of one shell: the two no longer have to vary together.
+  // What matters is that no learner reads the name of another shell's command.
+  it('never names a PowerShell cmdlet to a Linux or macOS learner', () => {
+    const cmdlet = /\b(?:Get|Set|New|Copy|Move|Remove|Select|Add|Invoke|Stop|Start|Write|Tee|Measure|Sort)-[A-Z][A-Za-z]+\b/;
     for (const { moduleId, lessonId, exercise } of ALL_EXERCISES) {
-      for (const env of Object.keys(exercise.instructionByEnv ?? {}) as EnvId[]) {
-        expect(
-          exercise.hintByEnv?.[env],
-          `${moduleId}/${lessonId} — instructionByEnv.${env} defined but hintByEnv.${env} is missing`
-        ).toBeDefined();
-      }
-    }
-  });
-
-  it('if hintByEnv[env] exists then instructionByEnv[env] must also exist', () => {
-    // Reverse check: orphan hintByEnv without matching instruction is a data smell.
-    for (const { moduleId, lessonId, exercise } of ALL_EXERCISES) {
-      for (const env of Object.keys(exercise.hintByEnv ?? {}) as EnvId[]) {
-        expect(
-          exercise.instructionByEnv?.[env],
-          `${moduleId}/${lessonId} — hintByEnv.${env} defined but instructionByEnv.${env} is missing`
-        ).toBeDefined();
+      for (const env of ['linux', 'macos'] as const) {
+        for (const text of exerciseTexts(exercise, env)) expect(text, `${moduleId}/${lessonId} [${env}]`).not.toMatch(cmdlet);
       }
     }
   });
@@ -416,9 +406,9 @@ describe('curriculum — spot-checks per lesson × env', () => {
   });
 
   describe('navigation/ls', () => {
-    it('linux + macos: ls passes, ls with path also passes', () => {
+    it('linux + macos: ls passes, another directory does not (the instruction asks for the current one)', () => {
       expect(ex('navigation', 'ls').validate('ls', 'linux')).toBe(true);
-      expect(ex('navigation', 'ls').validate('ls documents', 'linux')).toBe(true);
+      expect(ex('navigation', 'ls').validate('ls documents', 'linux')).toBe(false);
       expect(ex('navigation', 'ls').validate('ls', 'macos')).toBe(true);
     });
     it('windows: Get-ChildItem, gci, dir all pass', () => {
@@ -676,7 +666,7 @@ describe('curriculum — spot-checks per lesson × env', () => {
     });
     it('windows: only RemoteSigned passes — Unrestricted and Bypass switch the protection off', () => {
       const v = ex('permissions', 'chmod').validate;
-      expect(v('Set-ExecutionPolicy RemoteSigned', 'windows')).toBe(true);
+      expect(v('Set-ExecutionPolicy RemoteSigned', 'windows'), 'without a scope: the whole PC').toBe(false);
       expect(v('Set-ExecutionPolicy RemoteSigned -Scope CurrentUser', 'windows')).toBe(true);
       expect(v('Set-ExecutionPolicy Unrestricted', 'windows')).toBe(false);
       expect(v('Set-ExecutionPolicy Bypass', 'windows')).toBe(false);
@@ -744,8 +734,8 @@ describe('curriculum — spot-checks per lesson × env', () => {
     });
     it('windows: Get-ChildItem then Get-Acl', () => {
       expect(play(e, 'windows', ['Get-ChildItem documents'])).toBe(1);
-      expect(play(e, 'windows', ['Get-ChildItem documents', 'Get-Acl documents/notes.txt'])).toBe(2);
-      expect(play(e, 'windows', ['Get-Acl documents/notes.txt'])).toBe(2);
+      expect(play(e, 'windows', ['Get-ChildItem documents', 'Get-Acl documents/rapport.md'])).toBe(2);
+      expect(play(e, 'windows', ['Get-Acl documents/rapport.md'])).toBe(2);
       expect(play(e, 'windows', ['Get-ChildItem documents', 'whoami'])).toBe(1);
     });
   });
@@ -833,31 +823,31 @@ describe('curriculum — spot-checks per lesson × env', () => {
 
   describe('processus/kill (two steps: find the process, stop it)', () => {
     const e = exercise('processus', 'kill');
-    it('linux + macos: ps then kill 2048', () => {
+    it('linux + macos: ps then kill 3107', () => {
       for (const env of ['linux', 'macos'] as const) {
         expect(play(e, env, ['ps'])).toBe(1);
-        expect(play(e, env, ['ps', 'kill 2048'])).toBe(2);
-        expect(play(e, env, ['ps aux', 'kill -9 2048'])).toBe(2);
-        expect(play(e, env, ['ps', 'kill -TERM 2048'])).toBe(2);
+        expect(play(e, env, ['ps', 'kill 3107'])).toBe(2);
+        expect(play(e, env, ['ps aux', 'kill -9 3107'])).toBe(2);
+        expect(play(e, env, ['ps', 'kill -TERM 3107'])).toBe(2);
       }
     });
     it('no dead end: stopping the process first completes both steps', () => {
-      expect(play(e, 'linux', ['kill 2048'])).toBe(2);
-      expect(play(e, 'windows', ['Stop-Process -Id 2048'])).toBe(2);
+      expect(play(e, 'linux', ['kill 3107'])).toBe(2);
+      expect(play(e, 'windows', ['Stop-Process -Id 3107'])).toBe(2);
     });
     it('accepts the other forms the lesson teaches', () => {
-      expect(play(e, 'linux', ['ps', 'killall node'])).toBe(2);
-      expect(play(e, 'linux', ['ps', 'sudo kill 2048'])).toBe(2);
-      expect(play(e, 'linux', ['ps', 'kill -s 15 2048'])).toBe(2);
-      expect(play(e, 'linux', ['ps', 'kill -SIGTERM 2048'])).toBe(2);
-      expect(play(e, 'windows', ['Get-Process', 'Get-Process node | Stop-Process'])).toBe(2);
-      expect(play(e, 'windows', ['Get-Process', 'Stop-Process -Force -Name node'])).toBe(2);
-      expect(play(e, 'windows', ['Get-Process', 'Stop-Process -Id 2048 -Confirm:$false'])).toBe(2);
-      expect(play(e, 'windows', ['Get-Process', 'taskkill /IM node.exe /F /T'])).toBe(2);
+      expect(play(e, 'linux', ['ps', 'killall python3'])).toBe(2);
+      expect(play(e, 'linux', ['ps', 'sudo kill 3107'])).toBe(2);
+      expect(play(e, 'linux', ['ps', 'kill -s 15 3107'])).toBe(2);
+      expect(play(e, 'linux', ['ps', 'kill -SIGTERM 3107'])).toBe(2);
+      expect(play(e, 'windows', ['Get-Process', 'Get-Process python3 | Stop-Process'])).toBe(2);
+      expect(play(e, 'windows', ['Get-Process', 'Stop-Process -Force -Name python3'])).toBe(2);
+      expect(play(e, 'windows', ['Get-Process', 'Stop-Process -Id 3107 -Confirm:$false'])).toBe(2);
+      expect(play(e, 'windows', ['Get-Process', 'taskkill /IM python3.exe /F /T'])).toBe(2);
     });
     it('a signal that stops nothing does not pass, and the advice names the real problem', () => {
       const last = (env: EnvId, commands: string[]) => trace(e, env, commands).slice(-1)[0];
-      for (const cmd of ['kill -0 2048', 'kill -l 2048', 'kill -STOP 2048']) {
+      for (const cmd of ['kill -0 3107', 'kill -l 3107', 'kill -STOP 3107']) {
         expect(play(e, 'linux', ['ps', cmd])).toBe(1);
         expect(last('linux', ['ps', cmd]).text).toMatch(/Vous visez bien/);
       }
@@ -870,12 +860,12 @@ describe('curriculum — spot-checks per lesson × env', () => {
       expect(play(e, 'linux', ['ps', 'kill'])).toBe(1);
       expect(play(e, 'windows', ['Get-Process', 'Stop-Process -Id 1234'])).toBe(1);
     });
-    it('windows: Get-Process then Stop-Process or taskkill on node', () => {
-      expect(play(e, 'windows', ['Get-Process', 'Stop-Process -Id 2048'])).toBe(2);
-      expect(play(e, 'windows', ['Get-Process', 'Stop-Process -Id 2048 -Force'])).toBe(2);
-      expect(play(e, 'windows', ['Get-Process', 'Stop-Process -Name node'])).toBe(2);
-      expect(play(e, 'windows', ['Get-Process', 'taskkill /PID 2048 /F'])).toBe(2);
-      expect(play(e, 'windows', ['Get-Process', 'taskkill /IM node.exe /F'])).toBe(2);
+    it('windows: Get-Process then Stop-Process or taskkill on python3', () => {
+      expect(play(e, 'windows', ['Get-Process', 'Stop-Process -Id 3107'])).toBe(2);
+      expect(play(e, 'windows', ['Get-Process', 'Stop-Process -Id 3107 -Force'])).toBe(2);
+      expect(play(e, 'windows', ['Get-Process', 'Stop-Process -Name python3'])).toBe(2);
+      expect(play(e, 'windows', ['Get-Process', 'taskkill /PID 3107 /F'])).toBe(2);
+      expect(play(e, 'windows', ['Get-Process', 'taskkill /IM python3.exe /F'])).toBe(2);
     });
   });
 
@@ -1047,11 +1037,15 @@ describe('curriculum — spot-checks per lesson × env', () => {
     const scripts = exercise('variables', 'scripts');
     it('linux + macos: ./script.sh and bash script.sh pass', () => {
       expect(play(scripts, 'linux', ['cd projets', './script.sh'])).toBe(2);
+      expect(play(scripts, 'linux', ['cd projets', './script.sh', "echo 'date' > mon-script.sh", './mon-script.sh'])).toBe(3);
+      expect(play(scripts, 'linux', ['cd projets', './script.sh', "echo 'date' > mon-script.sh", 'chmod +x mon-script.sh', './mon-script.sh'])).toBe(5);
+      expect(play(scripts, 'linux', ['cd projets', './script.sh', 'touch mon-script.sh'])).toBe(2);
       expect(play(scripts, 'linux', ['cd projets', 'bash script.sh'])).toBe(2);
       expect(play(scripts, 'macos', ['cd projets', './script.sh'])).toBe(2);
     });
     it('windows: bash script.sh passes', () => {
       expect(play(scripts, 'windows', ['cd projets', 'bash script.sh'])).toBe(2);
+      expect(play(scripts, 'windows', ['cd projets', 'bash script.sh', "Set-Content mon-script.ps1 'Get-Date'", 'Set-ExecutionPolicy RemoteSigned -Scope CurrentUser', '.\\mon-script.ps1'])).toBe(5);
     });
   });
 
@@ -1071,15 +1065,15 @@ describe('curriculum — spot-checks per lesson × env', () => {
   // ── MODULE: reseau (THI-316 — was missing from section 4) ─────────────────
 
   describe('reseau/ping', () => {
-    it('all 3 envs: ping google.com passes', () => {
-      expect(ex('reseau', 'ping').validate('ping google.com', 'linux')).toBe(true);
-      expect(ex('reseau', 'ping').validate('ping google.com', 'macos')).toBe(true);
-      expect(ex('reseau', 'ping').validate('ping google.com', 'windows')).toBe(true);
+    it('all 3 envs: ping example.com passes', () => {
+      expect(ex('reseau', 'ping').validate('ping example.com', 'linux')).toBe(true);
+      expect(ex('reseau', 'ping').validate('ping example.com', 'macos')).toBe(true);
+      expect(ex('reseau', 'ping').validate('ping example.com', 'windows')).toBe(true);
     });
     it('THI-316: taught options pass (-c Linux/macOS, -n / -t Windows)', () => {
-      expect(ex('reseau', 'ping').validate('ping -c 4 google.com', 'linux')).toBe(true);
-      expect(ex('reseau', 'ping').validate('ping -n 4 google.com', 'windows')).toBe(true);
-      expect(ex('reseau', 'ping').validate('ping -t google.com', 'windows')).toBe(true);
+      expect(ex('reseau', 'ping').validate('ping -c 4 example.com', 'linux')).toBe(true);
+      expect(ex('reseau', 'ping').validate('ping -n 4 example.com', 'windows')).toBe(true);
+      expect(ex('reseau', 'ping').validate('ping -t example.com', 'windows')).toBe(true);
     });
     it('bare ping (no host) does not pass', () => {
       expect(ex('reseau', 'ping').validate('ping', 'linux')).toBe(false);
@@ -1103,24 +1097,24 @@ describe('curriculum — spot-checks per lesson × env', () => {
 
   describe('reseau/wget', () => {
     it('all 3 envs: wget <url> passes', () => {
-      expect(ex('reseau', 'wget').validate('wget https://example.com/f.zip', 'linux')).toBe(true);
-      expect(ex('reseau', 'wget').validate('wget https://example.com/f.zip', 'macos')).toBe(true);
-      expect(ex('reseau', 'wget').validate('wget https://example.com/f.zip', 'windows')).toBe(true);
+      expect(ex('reseau', 'wget').validate('wget https://example.com/fichier.zip', 'linux')).toBe(true);
+      expect(ex('reseau', 'wget').validate('wget https://example.com/fichier.zip', 'macos')).toBe(true);
+      expect(ex('reseau', 'wget').validate('wget https://example.com/fichier.zip', 'windows')).toBe(true);
     });
     it('windows: iwr / Invoke-WebRequest also pass', () => {
-      expect(ex('reseau', 'wget').validate('iwr https://example.com/f.zip', 'windows')).toBe(true);
+      expect(ex('reseau', 'wget').validate('iwr https://example.com/fichier.zip -OutFile fichier.zip', 'windows')).toBe(true);
     });
   });
 
   describe('reseau/dns', () => {
-    it('all 3 envs: nslookup google.com passes', () => {
-      expect(ex('reseau', 'dns').validate('nslookup google.com', 'linux')).toBe(true);
-      expect(ex('reseau', 'dns').validate('nslookup google.com', 'macos')).toBe(true);
-      expect(ex('reseau', 'dns').validate('nslookup google.com', 'windows')).toBe(true);
+    it('all 3 envs: nslookup example.com passes', () => {
+      expect(ex('reseau', 'dns').validate('nslookup example.com', 'linux')).toBe(true);
+      expect(ex('reseau', 'dns').validate('nslookup example.com', 'macos')).toBe(true);
+      expect(ex('reseau', 'dns').validate('nslookup example.com', 'windows')).toBe(true);
     });
     it('dig passes (native Linux/macOS, also accepted on Windows branch)', () => {
-      expect(ex('reseau', 'dns').validate('dig google.com', 'linux')).toBe(true);
-      expect(ex('reseau', 'dns').validate('dig google.com', 'windows')).toBe(true);
+      expect(ex('reseau', 'dns').validate('dig example.com', 'linux')).toBe(true);
+      expect(ex('reseau', 'dns').validate('dig example.com', 'windows')).toBe(true);
     });
   });
 
@@ -1134,7 +1128,7 @@ describe('curriculum — spot-checks per lesson × env', () => {
 
   describe('reseau/scp', () => {
     it('all 3 envs: scp file to remote passes (scp native cross-OS)', () => {
-      const cmd = 'scp fichier.txt user@serveur.example.com:/home/user/';
+      const cmd = 'scp documents/notes.txt user@serveur.example.com:/home/user/';
       expect(ex('reseau', 'scp').validate(cmd, 'linux')).toBe(true);
       expect(ex('reseau', 'scp').validate(cmd, 'macos')).toBe(true);
       expect(ex('reseau', 'scp').validate(cmd, 'windows')).toBe(true);

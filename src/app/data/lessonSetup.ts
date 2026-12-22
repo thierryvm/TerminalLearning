@@ -15,7 +15,9 @@
  */
 import type { DirectoryNode, FSNode, GitCommit, GitState, TerminalEnv, TerminalState } from './commands/types';
 import { dotGit, syncGit } from './commands/git';
-import { fileMode, nodeAt, readTree, type Tree } from './commands/gitTree';
+import { processesOf } from './commands/processes';
+import { SITE_DIR, SITE_OWNER } from './commands/localSite';
+import { fileMode, nodeAt, readTree, type Tree, withNode } from './commands/gitTree';
 
 export interface LessonSetup {
   /** Pure: returns a new state, never mutates the one it receives. */
@@ -30,13 +32,13 @@ export interface LessonSetup {
 // the same screen for every learner). The lessons quote these hashes
 // (`git show a3f8c12`, `Updating a3f8c12..b7e2d45`).
 const INITIAL_HASH = 'a3f8c129e4b7d60c1f25a8e3b9d47f0c6a1e582d';
-const BRANCH_HASH = 'b7e2d451c8f3a90e6d2b47c5f18a3e9d0b6c742e';
+export const BRANCH_HASH = 'b7e2d451c8f3a90e6d2b47c5f18a3e9d0b6c742e';
 const MAIN_HASH = 'c9f1e347a2d5b8e0f3c6a91d4e7b2c5f8a0d3e6b';
 const INITIAL_MESSAGE = 'feat: premier commit du projet';
 
 /** 15 January 2026, 10:00 in Brussels (UTC+1): the first commit of every prepared repository. */
-const T0 = 1768467600;
-const DAY = 86400;
+export const T0 = 1768467600;
+export const DAY = 86400;
 const BRUSSELS_WINTER = 60;
 
 const PROJECT_DIR = ['home', 'user', 'projets'];
@@ -51,7 +53,7 @@ const INDEX_HTML = '<!DOCTYPE html>\n<html lang="fr">\n<head>\n  <title>Mon App<
  * ~/projets as a repository: `.git/` and a `.gitignore`, and, when `committed`,
  * a first commit that holds every file (so `git status` starts clean).
  */
-function withGit(state: TerminalState, env: TerminalEnv, git: Partial<GitState>, committed: boolean): TerminalState {
+export function withGit(state: TerminalState, env: TerminalEnv, git: Partial<GitState>, committed: boolean): TerminalState {
   let root = withNode(state.root, [...PROJECT_DIR, '.gitignore'], file(GITIGNORE, '-rw-r--r--'));
   root = withNode(root, [...PROJECT_DIR, 'index.html'], file(INDEX_HTML, '-rw-r--r--'));
   root = withNode(root, [...PROJECT_DIR, '.git'], dotGit(env));
@@ -88,16 +90,7 @@ function withGit(state: TerminalState, env: TerminalEnv, git: Partial<GitState>,
   };
 }
 
-/** Returns a copy of `root` with `node` placed at `path` (parents must exist). */
-function withNode(root: DirectoryNode, path: string[], node: FSNode): DirectoryNode {
-  const [head, ...rest] = path;
-  if (rest.length === 0) return { ...root, children: { ...root.children, [head]: node } };
-  const child = root.children[head];
-  if (!child || child.type !== 'directory') return root;
-  return { ...root, children: { ...root.children, [head]: withNode(child, rest, node) } };
-}
-
-function file(content: string, permissions: string): FSNode {
+export function file(content: string, permissions: string): FSNode {
   return { type: 'file', content, permissions, owner: 'user', group: 'user', size: content.length };
 }
 
@@ -106,7 +99,7 @@ function file(content: string, permissions: string): FSNode {
  * changes `files` (content as git sees it, final newline included). When the
  * branch is checked out, its files are written to ~/projets too.
  */
-function commitOn(state: TerminalState, branch: string, c: { hash: string; message: string; time: number; files: Tree }): TerminalState {
+export function commitOn(state: TerminalState, branch: string, c: { hash: string; message: string; time: number; files: Tree }): TerminalState {
   const g = state.git!;
   const parent = g.refs![branch] ?? g.refs![g.branch];
   const tree = { ...g.objects![parent].tree, ...c.files };
@@ -199,7 +192,8 @@ export function gitRepoWithConflict(branch: string): LessonSetup {
 }
 
 const REMOTE_URL = 'https://github.com/user/mon-projet.git';
-const COLLEAGUE_HASH = 'e5d1a8c3f7b29e04d6a3c81f5b7e2d90c4a6f13b';
+/** The commit a colleague pushed, on GitHub from the start of the exercise. */
+export const COLLEAGUE_HASH = 'e5d1a8c3f7b29e04d6a3c81f5b7e2d90c4a6f13b';
 
 /** `main` pushed with `git push -u origin main`: on GitHub, tracked, nothing new on either side. */
 export const gitRepoPushed: LessonSetup = {
@@ -324,6 +318,27 @@ export const sshDirectoryOpenKey: LessonSetup = {
   note: 'Un dossier ~/.ssh (simulé) contient une paire de clés. La clé privée y est lisible par tout le monde.',
 };
 
+/** `projets/script.sh` without its execute right: the chmod exercise gives it back. `outil.sh` is there to practise the theory. */
+export const scriptNotExecutable: LessonSetup = {
+  apply: (s) => {
+    const script = nodeAt(s.root, ['home', 'user', 'projets', 'script.sh']);
+    if (script?.type !== 'file') return s;
+    const root = withNode(s.root, ['home', 'user', 'projets', 'script.sh'], { ...script, permissions: '-rw-r--r--' });
+    return { ...s, root: withNode(root, ['home', 'user', 'outil.sh'], file('#!/bin/bash\necho "Outil prêt"\n', '-rw-r--r--')) };
+  },
+  note: 'Le script projets/script.sh a perdu son droit d\'exécution.',
+  noteByEnv: { windows: '' },
+};
+
+/** PID of the server the kill exercise is about: the theory stops another one, `node`. */
+export const STUCK_SERVER = { pid: 3107, name: 'python3' } as const;
+
+/** A forgotten `python3` server runs next to the usual processes. */
+export const stuckServer: LessonSetup = {
+  apply: (s) => ({ ...s, processes: [...processesOf(s), { ...STUCK_SERVER, owner: 'user' }] }),
+  note: 'Un serveur python3 oublié tourne dans ce terminal.',
+};
+
 /**
  * `~/documents/rapport.txt` was created with sudo: it belongs to root, the
  * learner can read it but no longer owns it. The chown exercise is to see it
@@ -339,6 +354,42 @@ export const rootOwnedReport: LessonSetup = {
     }),
   }),
   note: 'Le fichier documents/rapport.txt appartient à root.',
+  noteByEnv: { windows: '' },
+};
+
+/** A program of the simulated system, owned by root (`ELF <name>` stands for the binary, in any language). */
+function program(name: string, permissions: string, group: string): FSNode {
+  return { ...file(`ELF ${name}`, permissions), owner: 'root', group };
+}
+
+/**
+ * A system with the usual setuid programs of Ubuntu 24.04 (passwd, su, sudo,
+ * mount, umount), a setgid one (chage, group shadow), and one an
+ * administrator should never have made setuid root: /usr/local/bin/sauvegarde.
+ * The exercise is the auditor's routine: find it, then remove its setuid bit.
+ */
+export const suidAudit: LessonSetup = {
+  apply: (s, env) => {
+    // root's group is `wheel` on macOS (the Mac's own list of setuid programs differs: not checked).
+    const wheel = env === 'macos' ? 'wheel' : 'root';
+    const dir = (children: Record<string, FSNode>): FSNode =>
+      ({ type: 'directory', children, permissions: 'drwxr-xr-x', owner: 'root', group: wheel });
+    const root = (name: string, permissions: string) => program(name, permissions, wheel);
+    const usr = dir({
+      bin: dir({
+        chage: program('chage', '-rwxr-sr-x', 'shadow'),
+        ls: root('ls', '-rwxr-xr-x'),
+        mount: root('mount', '-rwsr-xr-x'),
+        passwd: root('passwd', '-rwsr-xr-x'),
+        su: root('su', '-rwsr-xr-x'),
+        sudo: root('sudo', '-rwsr-xr-x'),
+        umount: root('umount', '-rwsr-xr-x'),
+      }),
+      local: dir({ bin: dir({ sauvegarde: root('sauvegarde', '-rwsr-xr-x') }) }),
+    });
+    return { ...s, root: { ...s.root, children: { ...s.root.children, usr } } };
+  },
+  note: 'Le dossier /usr contient les programmes du système : à auditer.',
   noteByEnv: { windows: '' },
 };
 
@@ -364,4 +415,121 @@ export const messyDownloads: LessonSetup = {
     return { ...s, root };
   },
   note: 'Le dossier downloads est en désordre : factures, photos et notes mélangées.',
+};
+
+/** shell-history: where each shell keeps the history it saved on disk. */
+export const SHELL_HISTORY_FILE: Record<TerminalEnv, string[]> = {
+  linux: ['home', 'alice', '.bash_history'],
+  // Oh My Zsh writes the extended format (`: start:duration;command`).
+  macos: ['home', 'alice', '.zsh_history'],
+  windows: ['home', 'user', 'AppData', 'Roaming', 'Microsoft', 'Windows', 'PowerShell', 'PSReadLine', 'ConsoleHost_history.txt'],
+};
+const HISTORY_LINES = ['cd /var/www/site', 'git pull', 'mysql -u admin -pSoleil2026', 'exit'];
+
+/**
+ * A history file that gives away a password typed on the command line (fake).
+ * Linux and macOS: the one of `alice`, another account of the server, left
+ * readable by everyone (bash creates it `-rw-------`). Windows: the learner's
+ * own PSReadLine history, which keeps the line (no keyword it filters out).
+ */
+export const exposedShellHistory: LessonSetup = {
+  apply: (s, env = 'linux') => {
+    const path = SHELL_HISTORY_FILE[env];
+    if (env === 'windows') {
+      let root = s.root;
+      for (let i = 3; i < path.length; i++) {
+        root = withNode(root, path.slice(0, i), { type: 'directory', permissions: 'drwxr-xr-x', owner: 'user', group: 'user', children: {} });
+      }
+      return { ...s, root: withNode(root, path, file(HISTORY_LINES.join('\n').replace('/var/www/site', 'projets'), '-rw-r--r--')) };
+    }
+    const lines = env === 'macos' ? HISTORY_LINES.map((line, i) => `: ${1766217600 + i * 15}:0;${line}`) : HISTORY_LINES;
+    const alice = (node: FSNode): FSNode => ({ ...node, owner: 'alice', group: env === 'macos' ? 'staff' : 'alice' });
+    const home: FSNode = alice({
+      type: 'directory',
+      permissions: 'drwxr-xr-x',
+      owner: 'alice',
+      group: 'alice',
+      children: { [path[2]]: alice(file(lines.join('\n'), '-rw-r--r--')) },
+    });
+    return { ...s, root: withNode(s.root, ['home', 'alice'], home) };
+  },
+  note: 'Le compte alice partage ce serveur avec vous.',
+  noteByEnv: { windows: '' },
+};
+
+/** A root-owned folder of the simulated system (`/etc`, `/var`…), created if missing. */
+export function systemDir(root: DirectoryNode, path: string[], owner = 'root', group = 'root'): DirectoryNode {
+  let result = root;
+  for (let i = 1; i <= path.length; i++) {
+    if (nodeAt(result, path.slice(0, i))) continue;
+    result = withNode(result, path.slice(0, i), { type: 'directory', permissions: 'drwxr-xr-x', owner, group, children: {} });
+  }
+  return result;
+}
+
+/** reconnaissance: the files a tester reads first on a Linux server (Ubuntu 24.04, accounts abridged). */
+export const PASSWD_LINES = [
+  'root:x:0:0:root:/root:/bin/bash',
+  'daemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin',
+  'www-data:x:33:33:www-data:/var/www:/usr/sbin/nologin',
+  'nobody:x:65534:65534:nobody:/nonexistent:/usr/sbin/nologin',
+  'user:x:1000:1000:user:/home/user:/bin/bash',
+  'alice:x:1001:1001:Alice:/home/alice:/bin/bash',
+  'deploy:x:1002:1002::/home/deploy:/bin/bash',
+];
+const OS_RELEASE = [
+  'PRETTY_NAME="Ubuntu 24.04.5 LTS"',
+  'NAME="Ubuntu"',
+  'VERSION_ID="24.04"',
+  'VERSION="24.04.5 LTS (Noble Numbat)"',
+  'VERSION_CODENAME=noble',
+  'ID=ubuntu',
+  'ID_LIKE=debian',
+  'HOME_URL="https://www.ubuntu.com/"',
+  'SUPPORT_URL="https://help.ubuntu.com/"',
+  'BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"',
+  'PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"',
+  'UBUNTU_CODENAME=noble',
+  'LOGO=ubuntu-logo',
+];
+
+/** reconnaissance: /etc/passwd and /etc/os-release of the server (Linux only: a Mac keeps its accounts elsewhere). */
+export const reconTarget: LessonSetup = {
+  apply: (s, env = 'linux') => {
+    if (env !== 'linux') return s;
+    const owned = (content: string): FSNode => ({ ...file(content, '-rw-r--r--'), owner: 'root', group: 'root' });
+    let root = systemDir(s.root, ['etc']);
+    root = withNode(root, ['etc', 'passwd'], owned(PASSWD_LINES.join('\n')));
+    root = withNode(root, ['etc', 'os-release'], owned(OS_RELEASE.join('\n')));
+    return { ...s, root };
+  },
+  note: 'Vous êtes connecté à la machine à auditer, avec l\'autorisation écrite de son propriétaire.',
+};
+
+/**
+ * chasse-aux-secrets: a web site left with a backup of its .env and a config
+ * readable by every account. Linux/macOS: /var/www/site, owned by the web
+ * server's account. Windows: ~/site. Secrets are fake.
+ */
+export const forgottenSecrets: LessonSetup = {
+  apply: (s, env = 'linux') => {
+    const dir = SITE_DIR[env];
+    const [owner, group] = [SITE_OWNER[env], SITE_OWNER[env]];
+    const own = (node: FSNode): FSNode => ({ ...node, owner, group });
+    let root = env === 'windows' ? s.root : systemDir(s.root, dir.slice(0, -1));
+    root = withNode(root, dir, own({ type: 'directory', permissions: 'drwxr-xr-x', owner, group, children: {} }));
+    const put = (name: string, content: string) => { root = withNode(root, [...dir, name], own(file(content, '-rw-r--r--'))); };
+    put('index.html', '<h1>Bienvenue sur le site de la boulangerie</h1>');
+    put('config.php', "<?php\n$db_host = 'localhost';\n$db_user = 'site';\n$db_pass = 'Soleil2026';");
+    put('.env.bak', 'DB_USER=site\nDB_PASS=Soleil2026\nMAIL_API_KEY=EXAMPLE_KEY_NOT_REAL');
+    // The other site, the one of the theory: the learner can replay its examples.
+    const other = env === 'windows' ? [...dir.slice(0, -1), 'exemple'] : ['srv', 'exemple'];
+    if (env !== 'windows') root = systemDir(root, ['srv']);
+    root = withNode(root, other, own({ type: 'directory', permissions: 'drwxr-xr-x', owner, group, children: {} }));
+    root = withNode(root, [...other, 'ancien.sql'], own(file('CREATE USER boutique;', '-rw-r--r--')));
+    root = withNode(root, [...other, 'reglages.php'], own(file("<?php\n$db_host = 'localhost';\n$db_user = 'boutique';", '-rw-r--r--')));
+    return { ...s, root };
+  },
+  note: 'Le site web du client est dans /var/www/site : à auditer.',
+  noteByEnv: { windows: 'Le site web du client est dans le dossier site : à auditer.' },
 };

@@ -23,6 +23,7 @@ import { MemoryRouter } from 'react-router';
 
 import { AiTutorPanel } from '@/app/components/ai/AiTutorPanel';
 import { saveKey as kmSaveKey } from '@/lib/ai/keyManager';
+import { seedConsent } from './consentRecord';
 
 /**
  * Wrap any subtree under a MemoryRouter so child components that use
@@ -52,6 +53,11 @@ function streamResponse(parts: readonly string[]): Response {
   return new Response(stream, { status: 200, headers: { 'Content-Type': 'text/event-stream' } });
 }
 
+/** Under 768 px the panel is a full-screen modal. */
+function onPhone(): void {
+  vi.stubGlobal('innerWidth', 390);
+}
+
 let fetchSpy: ReturnType<typeof vi.spyOn>;
 
 beforeEach(() => {
@@ -67,6 +73,7 @@ beforeEach(() => {
 afterEach(() => {
   fetchSpy.mockRestore();
   vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
 });
 
 describe('AiTutorPanel — feature flag', () => {
@@ -94,6 +101,49 @@ describe('AiTutorPanel — onboarding flow', () => {
     await user.click(await screen.findByText(/J'ai lu et compris/i));
     await user.click(screen.getByRole('button', { name: /Accepter et utiliser/i }));
   }
+
+  it('on a phone: a modal dialog that keeps Tab inside', async () => {
+    onPhone();
+    const user = userEvent.setup();
+    render(<AiTutorPanel />);
+    await user.click(screen.getByLabelText(/Ouvrir le tuteur IA/));
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+    expect(dialog.contains(document.activeElement)).toBe(true);
+    for (let i = 0; i < 12; i += 1) {
+      await user.tab();
+      expect(dialog.contains(document.activeElement)).toBe(true);
+    }
+  });
+
+  it('on a computer: takes the focus but leaves the page readable and usable', async () => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <>
+        <button type="button">Dans la page</button>
+        <AiTutorPanel />
+      </>,
+    );
+    const fab = screen.getByLabelText(/Ouvrir le tuteur IA/);
+    await user.click(fab);
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog).not.toHaveAttribute('aria-modal');
+    expect(document.activeElement).toBe(dialog);
+    // Nothing darkens or blurs the lesson, and a wide page makes room.
+    expect(container.querySelector('[class*="backdrop-blur"], [class*="bg-black/40"]')).toBeNull();
+    expect(document.documentElement).toHaveAttribute('data-tutor-open');
+
+    // Escape pressed elsewhere in the page is not for the panel…
+    await user.click(screen.getByRole('button', { name: 'Dans la page' }));
+    await user.keyboard('{Escape}');
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    // …pressed inside, it closes it and gives the focus back.
+    act(() => dialog.focus());
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).toBe(fab);
+    expect(document.documentElement).not.toHaveAttribute('data-tutor-open');
+  });
 
   it('opens the dialog when the trigger is clicked and shows the consent block first', async () => {
     const user = userEvent.setup();
@@ -154,7 +204,7 @@ describe('AiTutorPanel — onboarding flow', () => {
 describe('AiTutorPanel — conversation', () => {
   beforeEach(() => {
     vi.stubEnv('VITE_AI_TUTOR_ENABLED', 'true');
-    localStorage.setItem('ai_consent_v1', 'true');
+    seedConsent();
     localStorage.setItem('ai_key_openrouter', FAKE_OPENROUTER);
   });
 
@@ -231,10 +281,83 @@ describe('AiTutorPanel — conversation', () => {
     await user.click(screen.getByLabelText(/Ouvrir le tuteur IA/));
 
     await screen.findByLabelText(/Question pour le tuteur IA/i);
+    await user.click(screen.getByRole('button', { name: 'Réglages du tuteur' }));
     await user.click(screen.getByRole('button', { name: /Oublier ma clé/i }));
 
     expect(await screen.findByLabelText(/Clé API/i)).toBeInTheDocument();
     expect(localStorage.getItem('ai_key_openrouter')).toBeNull();
+  });
+});
+
+describe('AiTutorPanel — asking', () => {
+  beforeEach(() => {
+    vi.stubEnv('VITE_AI_TUTOR_ENABLED', 'true');
+    seedConsent();
+    localStorage.setItem('ai_key_openrouter', FAKE_OPENROUTER);
+  });
+  const LESSON = { moduleSlug: 'navigation', lessonSlug: 'pwd', env: 'linux', goal: 'pwd', content: 'Theory: pwd' } as const;
+
+  it('suggests questions about the lesson, and sends the one tapped', async () => {
+    const user = userEvent.setup();
+    fetchSpy.mockResolvedValue(streamResponse([ssePayload('Relis la théorie.'), 'data: [DONE]\n\n']));
+    render(<AiTutorPanel lessonContext={{ ...LESSON, hasExercise: true }} />);
+    await user.click(screen.getByLabelText(/Ouvrir le tuteur IA/));
+    await user.click(await screen.findByRole('button', { name: /Je bloque sur l'exercice/ }));
+    expect(await screen.findByText('Relis la théorie.')).toBeInTheDocument();
+    expect(String((fetchSpy.mock.calls[0]![1] as RequestInit).body)).toContain('Theory: pwd');
+  });
+
+  it('does not suggest an exercise question on a lesson without one', async () => {
+    const user = userEvent.setup();
+    render(<AiTutorPanel lessonContext={LESSON} />);
+    await user.click(screen.getByLabelText(/Ouvrir le tuteur IA/));
+    expect(await screen.findByRole('button', { name: /Explique-moi cette leçon/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /exercice/ })).toBeNull();
+  });
+
+  it('gives the question back when it got no answer', async () => {
+    const user = userEvent.setup();
+    fetchSpy.mockResolvedValue(new Response('{}', { status: 401 }));
+    render(<AiTutorPanel />);
+    await user.click(screen.getByLabelText(/Ouvrir le tuteur IA/));
+    const textarea = await screen.findByLabelText(/Question pour le tuteur IA/i);
+    await user.type(textarea, 'Que fait ls ?{Enter}');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Le fournisseur a refusé ta clé.');
+    await waitFor(() => expect(textarea).toHaveValue('Que fait ls ?'));
+  });
+
+  it('turns Send into Stop while the answer arrives', async () => {
+    const user = userEvent.setup();
+    fetchSpy.mockImplementation(
+      (_url: unknown, init: RequestInit) =>
+        new Promise((_resolve, reject) => {
+          init.signal!.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')));
+        }),
+    );
+    render(<AiTutorPanel />);
+    await user.click(screen.getByLabelText(/Ouvrir le tuteur IA/));
+    const textarea = await screen.findByLabelText(/Question pour le tuteur IA/i);
+    await user.type(textarea, 'Que fait ls ?{Enter}');
+    // Right after the swap, a tap was meant for Send (double tap): ignored.
+    await user.click(await screen.findByRole('button', { name: 'Arrêter la réponse' }));
+    expect(screen.getByRole('button', { name: 'Arrêter la réponse' })).toBeInTheDocument();
+    await new Promise((resolve) => setTimeout(resolve, 450));
+    await user.click(screen.getByRole('button', { name: 'Arrêter la réponse' }));
+    expect(await screen.findByRole('button', { name: 'Envoyer' })).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).toBeNull();
+    await waitFor(() => expect(textarea).toHaveValue('Que fait ls ?'));
+  });
+
+  it('ends the answer in progress when the provider changes', async () => {
+    const user = userEvent.setup();
+    fetchSpy.mockImplementation(() => new Promise(() => undefined));
+    render(<AiTutorPanel />);
+    await user.click(screen.getByLabelText(/Ouvrir le tuteur IA/));
+    await user.type(await screen.findByLabelText(/Question pour le tuteur IA/i), 'Que fait ls ?{Enter}');
+    await waitFor(() => expect(fetchSpy).toHaveBeenCalled());
+    await user.click(screen.getByRole('button', { name: 'Réglages du tuteur' }));
+    await user.click(screen.getByRole('radio', { name: 'Gemini' }));
+    expect((fetchSpy.mock.calls[0]?.[1] as RequestInit).signal?.aborted).toBe(true);
   });
 });
 
@@ -244,7 +367,7 @@ describe('AiTutorPanel — conversation', () => {
 describe('AiTutorPanel — header displays the active model (transparency)', () => {
   it('header includes the model label when an env override is set', async () => {
     vi.stubEnv('VITE_AI_TUTOR_ENABLED', 'true');
-    vi.stubEnv('VITE_AI_TUTOR_OPENROUTER_MODEL', 'anthropic/claude-opus-5.5');
+    vi.stubEnv('VITE_AI_TUTOR_OPENROUTER_MODEL', 'anthropic/claude-opus-5.6');
 
     const user = userEvent.setup();
     render(<AiTutorPanel />);
@@ -252,7 +375,7 @@ describe('AiTutorPanel — header displays the active model (transparency)', () 
 
     const heading = await screen.findByRole('heading', { level: 2 });
     expect(heading.textContent).toContain('OpenRouter');
-    expect(heading.textContent).toContain('Opus 5.5');
+    expect(heading.textContent).toContain('Opus 5.6');
   });
 
   it('header falls back to the default model label when no env override is set', async () => {
@@ -264,14 +387,14 @@ describe('AiTutorPanel — header displays the active model (transparency)', () 
 
     const heading = await screen.findByRole('heading', { level: 2 });
     expect(heading.textContent).toContain('OpenRouter');
-    // The OpenRouter default moved to Sonnet 5.5 on 2026-11-09 (decision @thierry);
+    // The OpenRouter default moved to Sonnet 5.6 on 2026-12-21;
     // before: Sonnet 4.6 (THI-260, 2026-05-24), Llama 3.3 70B free before that.
-    expect(heading.textContent).toContain('Sonnet 5.5');
+    expect(heading.textContent).toContain('Sonnet 5.6');
   });
 
   it('header `title` attribute exposes the full string for truncated viewports', async () => {
     vi.stubEnv('VITE_AI_TUTOR_ENABLED', 'true');
-    vi.stubEnv('VITE_AI_TUTOR_OPENROUTER_MODEL', 'anthropic/claude-opus-5.5');
+    vi.stubEnv('VITE_AI_TUTOR_OPENROUTER_MODEL', 'anthropic/claude-opus-5.6');
 
     const user = userEvent.setup();
     render(<AiTutorPanel />);
@@ -281,7 +404,7 @@ describe('AiTutorPanel — header displays the active model (transparency)', () 
     // Tooltip mirrors the visible text so hover/long-press reveals the full
     // model name when the title is clipped by `truncate`.
     expect(heading.getAttribute('title')).toBe(
-      'Tuteur IA — OpenRouter • Opus 5.5',
+      'Tuteur IA — OpenRouter • Opus 5.6',
     );
   });
 
@@ -291,11 +414,11 @@ describe('AiTutorPanel — header displays the active model (transparency)', () 
     const user = userEvent.setup();
     render(<AiTutorPanel />);
     // Picked while the panel is already mounted (Settings page in the same tab).
-    localStorage.setItem('ai_tutor_model_openrouter', 'anthropic/claude-opus-5.5');
+    localStorage.setItem('ai_tutor_model_openrouter', 'anthropic/claude-opus-5.6');
     await user.click(screen.getByLabelText(/Ouvrir le tuteur IA/));
 
     const heading = await screen.findByRole('heading', { level: 2 });
-    expect(heading.textContent).toContain('Opus 5.5');
+    expect(heading.textContent).toContain('Opus 5.6');
   });
 
   it('header follows a model picked in another tab while the panel stays open', async () => {
@@ -305,15 +428,15 @@ describe('AiTutorPanel — header displays the active model (transparency)', () 
     render(<AiTutorPanel />);
     await user.click(screen.getByLabelText(/Ouvrir le tuteur IA/));
     const heading = await screen.findByRole('heading', { level: 2 });
-    expect(heading.textContent).toContain('Sonnet 5.5');
+    expect(heading.textContent).toContain('Sonnet 5.6');
 
     // Another tab writes the choice; this tab only receives a `storage` event.
-    localStorage.setItem('ai_tutor_model_openrouter', 'anthropic/claude-opus-5.5');
+    localStorage.setItem('ai_tutor_model_openrouter', 'anthropic/claude-opus-5.6');
     act(() => {
       window.dispatchEvent(new StorageEvent('storage', { key: 'ai_tutor_model_openrouter' }));
     });
 
-    await waitFor(() => expect(heading.textContent).toContain('Opus 5.5'));
+    await waitFor(() => expect(heading.textContent).toContain('Opus 5.6'));
   });
 });
 
@@ -326,7 +449,7 @@ describe('AiTutorPanel — header displays the active model (transparency)', () 
 describe('AiTutorPanel — encrypted mode passphrase prompt (THI-263)', () => {
   beforeEach(() => {
     vi.stubEnv('VITE_AI_TUTOR_ENABLED', 'true');
-    localStorage.setItem('ai_consent_v1', 'true');
+    seedConsent();
   });
 
   it('shows the passphrase prompt when the stored key is encrypted', async () => {
@@ -374,6 +497,22 @@ describe('AiTutorPanel — encrypted mode passphrase prompt (THI-263)', () => {
     expect(screen.queryByLabelText(/^Passphrase$/i)).toBeNull();
   });
 
+  it('asks again, and says why, when the passphrase does not open the key', async () => {
+    await kmSaveKey('openrouter', FAKE_OPENROUTER, { encrypt: true, passphrase: 'correct horse battery staple' });
+    const user = userEvent.setup();
+    render(<AiTutorPanel />);
+    await user.click(screen.getByLabelText(/Ouvrir le tuteur IA/));
+    await user.type(await screen.findByLabelText(/^Passphrase$/i), 'not the right one');
+    await user.click(screen.getByRole('button', { name: /Déverrouiller/i }));
+    await user.type(await screen.findByLabelText(/Question pour le tuteur IA/i), 'Que fait ls ?{Enter}');
+
+    expect(await screen.findByText(/n’ouvre pas ta clé/)).toBeInTheDocument();
+    await user.type(screen.getByLabelText(/^Passphrase$/i), 'correct horse battery staple');
+    await user.click(screen.getByRole('button', { name: /Déverrouiller/i }));
+    expect(await screen.findByLabelText(/Question pour le tuteur IA/i)).toBeInTheDocument();
+    expect(screen.queryByText(/n’ouvre pas ta clé/)).toBeNull();
+  });
+
   it('clears the passphrase when the user closes the panel', async () => {
     await kmSaveKey('openrouter', FAKE_OPENROUTER, {
       encrypt: true,
@@ -402,17 +541,28 @@ describe('AiTutorPanel — encrypted mode passphrase prompt (THI-263)', () => {
     ).toBeNull();
   });
 
-  // THI-263 W2 fix (prompt-guardrail-auditor 2026-05-24): symetric coverage of
-  // the close-via-overlay-click path. Future refactor that drops
-  // `onClick={closePanel}` on the overlay would silently regress A1.
-  it('clears the passphrase when the user closes via overlay click', async () => {
+  it('keeps the autofocus on the passphrase field when the panel opens (focus trap)', async () => {
+    await kmSaveKey('openrouter', FAKE_OPENROUTER, {
+      encrypt: true,
+      passphrase: 'correct horse battery staple',
+    });
+    const user = userEvent.setup();
+    render(<AiTutorPanel />);
+    await user.click(screen.getByLabelText(/Ouvrir le tuteur IA/));
+    const passphraseInput = await screen.findByLabelText(/^Passphrase$/i);
+    expect(document.activeElement).toBe(passphraseInput);
+  });
+
+  // Audit 20/12/2026 (QR-05): Ctrl+I toggled the panel shut without going
+  // through closePanel, so the unlocked passphrase survived the close.
+  it('clears the passphrase when the user closes with Ctrl+I', async () => {
     await kmSaveKey('openrouter', FAKE_OPENROUTER, {
       encrypt: true,
       passphrase: 'correct horse battery staple',
     });
 
     const user = userEvent.setup();
-    const { container } = render(<AiTutorPanel />);
+    render(<AiTutorPanel />);
     await user.click(screen.getByLabelText(/Ouvrir le tuteur IA/));
 
     const passphraseInput = await screen.findByLabelText(/^Passphrase$/i);
@@ -420,16 +570,35 @@ describe('AiTutorPanel — encrypted mode passphrase prompt (THI-263)', () => {
     await user.click(screen.getByRole('button', { name: /Déverrouiller/i }));
     await screen.findByLabelText(/Question pour le tuteur IA/i);
 
-    // Close via overlay click. The overlay is the only `aria-hidden="true"`
-    // div with `z-[60]` in the rendered tree — match unambiguously.
-    const overlay = container.querySelector(
-      'div[aria-hidden="true"].fixed.inset-0',
-    );
-    if (!overlay) throw new Error('Overlay not found in rendered tree');
-    await user.click(overlay);
+    await user.keyboard('{Control>}i{/Control}');
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
 
-    // Re-open: passphrase prompt must be back (state cleared).
+    await user.keyboard('{Control>}i{/Control}');
+    expect(await screen.findByLabelText(/^Passphrase$/i)).toBeInTheDocument();
+    expect(
+      screen.queryByLabelText(/Question pour le tuteur IA/i),
+    ).toBeNull();
+  });
+
+  // Symmetric coverage of the close button: every close path drops the passphrase.
+  it('clears the passphrase when the user closes with the close button', async () => {
+    await kmSaveKey('openrouter', FAKE_OPENROUTER, {
+      encrypt: true,
+      passphrase: 'correct horse battery staple',
+    });
+
+    const user = userEvent.setup();
+    render(<AiTutorPanel />);
+    await user.click(screen.getByLabelText(/Ouvrir le tuteur IA/));
+
+    const passphraseInput = await screen.findByLabelText(/^Passphrase$/i);
+    await user.type(passphraseInput, 'correct horse battery staple');
+    await user.click(screen.getByRole('button', { name: /Déverrouiller/i }));
+    await screen.findByLabelText(/Question pour le tuteur IA/i);
+
+    await user.click(screen.getByRole('button', { name: 'Fermer le tuteur IA' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+
     await user.click(screen.getByLabelText(/Ouvrir le tuteur IA/));
     expect(await screen.findByLabelText(/^Passphrase$/i)).toBeInTheDocument();
     expect(
@@ -458,6 +627,7 @@ describe('AiTutorPanel — encrypted mode passphrase prompt (THI-263)', () => {
 
     // Switch to Anthropic — different storage state (no key configured),
     // passphrase must be dropped so it cannot be reused on another provider.
+    await user.click(screen.getByRole('button', { name: 'Réglages du tuteur' }));
     await user.click(screen.getByRole('radio', { name: /Anthropic/i }));
 
     // Anthropic has no stored key → setup form returns; importantly the
@@ -519,6 +689,7 @@ describe('AiTutorPanel — encrypted mode passphrase prompt (THI-263)', () => {
     // Click "Oublier ma clé" — both the encrypted IDB record AND the
     // in-memory passphrase must be cleared, routing back to AiKeySetup
     // (no_key state). Passphrase prompt must NOT reappear — the key is gone.
+    await user.click(screen.getByRole('button', { name: 'Réglages du tuteur' }));
     await user.click(screen.getByRole('button', { name: /Oublier ma clé/i }));
     expect(await screen.findByLabelText(/Clé API/i)).toBeInTheDocument();
     expect(screen.queryByLabelText(/^Passphrase$/i)).toBeNull();

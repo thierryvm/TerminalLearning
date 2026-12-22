@@ -19,7 +19,7 @@ import { curriculum, type EnvId } from '../../app/data/curriculum';
 import { LESSONS_EN } from '../../app/i18n/lessons';
 import { TERMINAL_EN, localizeTerminalLine, localizeTerminalOutput } from '../../app/i18n/terminal';
 import { APP_COPY } from '../../app/i18n/app';
-import { LESSON_SOLUTIONS } from '../lessonSolutions';
+import { LESSON_SOLUTIONS } from '../../app/data/lessonSolutions';
 import { auditPairs, frenchLeftovers, type Pair } from './toolkit';
 
 const ENVS: EnvId[] = ['linux', 'macos', 'windows'];
@@ -30,7 +30,7 @@ const NAMES = ['projets', 'rapport', 'documents', 'ma-feature', 'nouvelle-featur
 
 /** French words that carry no accent and are not in the toolkit's list. */
 const PLAIN_FRENCH =
-  /(?<![\p{L}\p{N}_.-])(?:pas|est|pour|aucune?|indiquez|utilisez|tapez|sans|ligne|lignes|mots|chemin|paquets?|motif|contenu|du|au|ne|un|par|ici|sa|ses|son|votre|vos|ton|ta|mon|ma|mes|en vrai|quelle|avant|puis|bonjour|texte|erreur|nom|ou|configurer|lister|lancer|ouvrir|copier|afficher|supprimer|changer|comparer|annuler|fusionner|envoyer|cloner|initialiser|ajouter|retirer|voir|taper|aide|manuel|historique|suivi)(?![\p{L}\p{N}_.-])/iu;
+  /(?<![\p{L}\p{N}_.-])(?:pas|est|pour|aucune?|indiquez|utilisez|tapez|sans|ligne|lignes|mots|chemin|paquets?|motif|contenu|du(?! [-[]|:)|au|ne|un|par|ici|sa|ses|son|votre|vos|ton|ta|mon|ma|mes|en vrai|quelle|avant|puis|bonjour|texte|erreur|nom|ou|configurer|lister|lancer|ouvrir|copier|afficher|supprimer|changer|comparer|annuler|fusionner|envoyer|cloner|initialiser|ajouter|retirer|voir|taper|aide|manuel|historique|suivi)(?![\p{L}\p{N}_.-])/iu;
 
 /** French words left in a line. Punctuation is not read here: `ps` prints " ? " and PowerShell "Count : 6". */
 const french = (text: string): string[] => [
@@ -73,8 +73,10 @@ const NOT_A_MESSAGE: RegExp[] = [
   /^(feat|docs|chore|fix)(\(.*\))?: /, // commit messages of the example project
   /Mon App/, // its page titles
   /^(ne|le|en|aux|DU|Mon)$/, // PowerShell operators (-ne, -le), ps aux, `du`, a day of `git log`
+  /^(Try ')?du(:| -| [\w']*$)/, // the `du` tool, its options and its errors
   /^ps aux/,
   /^%Cpu/,
+  /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) [A-Z][a-z]{2} [ \d]\d \d\d:\d\d:\d\d /, // what `date` prints (Mon = Monday)
   /^# (Configuration|~\/\.profile|Profil PowerShell|Secrets|Variables d'environnement)/, // comments inside practice files
 ];
 
@@ -164,7 +166,11 @@ describe('the terminal in English: every French message of the source has its En
   });
 
   it('translates every warning and restart of the exercises in steps', () => {
-    const feedback = stringsOf(join(DATA, 'curriculum.ts'), LESSON_TEXT).flatMap(frenchLines);
+    const lessonFiles = [
+      join(DATA, 'curriculum.ts'),
+      ...readdirSync(join(DATA, 'modules')).filter((f) => f.endsWith('.ts')).map((f) => join(DATA, 'modules', f)),
+    ];
+    const feedback = lessonFiles.flatMap((f) => stringsOf(f, LESSON_TEXT)).flatMap(frenchLines);
     expect(feedback.length).toBeGreaterThan(30);
     const left = feedback.flatMap(({ where, line }) => {
       const en = localizeTerminalLine(line);
@@ -198,6 +204,9 @@ const SPOKEN = [
   ...AI_TOPICS.map((t) => `ai-help ${t}`.trim()),
 ];
 
+/** The date header of a web server (`Date: Mon, 21 Dec 2026`): « Mon » is Monday, not French. */
+const HTTP_DATE = /^Date: \w{3}, .* GMT$/;
+
 interface Printed {
   where: string;
   fr: string;
@@ -208,13 +217,15 @@ interface Printed {
 function run(where: string, state: TerminalState, commands: string[], env: EnvId): Printed[] {
   const printed: Printed[] = [];
   let current = state;
-  for (const command of commands) {
+  commands.forEach((command, i) => {
     const result = processCommand(current, command, env);
     current = result.newState;
+    // Earlier commands stay in `where`: `cat journal.txt` prints back what an `echo` wrote before it.
+    const typed = commands.slice(0, i + 1).join(' $ ');
     for (const { text } of result.lines) {
-      for (const fr of text.split('\n')) printed.push({ where: `${where} $ ${command}`, fr, en: localizeTerminalLine(fr) });
+      for (const fr of text.split('\n')) printed.push({ where: `${where} $ ${typed}`, fr, en: localizeTerminalLine(fr) });
     }
-  }
+  });
   return printed;
 }
 
@@ -239,7 +250,7 @@ describe('the terminal in English: what the commands print', () => {
   });
 
   it('leaves no French in what the simulator says', () => {
-    const left = PRINTED.filter((p) => !isPractice(p.fr)).flatMap((p) => {
+    const left = PRINTED.filter((p) => !isPractice(p.fr) && !HTTP_DATE.test(p.fr)).flatMap((p) => {
       // A tool repeats what was typed (a file name, a commit message): that is the learner's text.
       const typed = p.where.slice(p.where.indexOf('$'));
       const hits = french(p.en).filter((hit) => !typed.includes(hit.replace(/"/g, '')));

@@ -12,7 +12,7 @@ import { SupportTicketModal } from './support/SupportTicketModal';
 import { curriculum } from '../data/curriculum';
 import { useProgress } from '../context/ProgressContext';
 import { useEnvironment, ENV_META, type SelectedEnvironment } from '../context/EnvironmentContext';
-import { iconMap } from '../data/moduleIcons';
+import { MODULE_ICONS } from '../data/moduleIcons';
 import { Button, buttonVariants } from './ui/button';
 import { cn } from './ui/utils';
 import { SidebarRowButton } from './ui/sidebar-row-button';
@@ -81,7 +81,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
   // The modules under the name the reader sees: a locked module lists them.
   const named = useMemo(() => curriculum.map((m) => ({ id: m.id, prerequisites: m.prerequisites, title: moduleTitle(m, locale) })), [locale]);
   const { isLessonCompleted, getModuleProgress, overallProgress, syncStatus, unlockTree } = useProgress();
-  const isModuleDone = (id: string) => unlockTree.find((u) => u.moduleId === id)?.completed ?? false;
+  const isModuleEarned = (id: string) => unlockTree.find((u) => u.moduleId === id)?.earned ?? false;
   const { selectedEnv, setEnvironment } = useEnvironment();
   const { role } = useUserRole();
   const { user } = useAuth();
@@ -173,9 +173,17 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
         // clipped by the notch. Pattern matches the brick 7bis Landing
         // nav `max(...,env())` baseline-preservation idiom. The top
         // padding is --inset-top (theme.css), below iOS 26's edge blur.
+        // Closed drawer (< lg): `invisible` takes its links out of the Tab
+        // order and of screen readers; it only slid off-screen before. The
+        // visibility transition keeps the slide-out animation visible.
         style={{ '--env-glow': ENV_GLOW[selectedEnv] } as Lit}
-        className={`tl-side fixed lg:relative inset-y-0 left-0 z-[46] w-72 bg-[var(--github-bg)] border-r border-[var(--github-border-primary)] flex flex-col transition-transform duration-300 pt-[var(--inset-top)] pb-[env(safe-area-inset-bottom)] pl-[max(0px,env(safe-area-inset-left))] focus:outline-none ${
-          isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+        className={`tl-side fixed lg:relative inset-y-0 left-0 z-[46] w-72 bg-[var(--github-bg)] border-r border-[var(--github-border-primary)] flex flex-col duration-300 pt-[var(--inset-top)] pb-[env(safe-area-inset-bottom)] pl-[max(0px,env(safe-area-inset-left))] focus:outline-none ${
+          // Visibility is transitioned on close only (it stays visible during
+          // the slide-out); on open it must flip at once, or the focus trap
+          // cannot focus the first link of a still-hidden drawer.
+          isOpen
+            ? 'translate-x-0 visible transition-transform'
+            : '-translate-x-full lg:translate-x-0 max-lg:invisible transition-[transform,visibility]'
         }`}
       >
         {/* Logo */}
@@ -284,12 +292,12 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
         <div className="flex-1 overflow-y-auto p-2 space-y-1">
           <SidebarSectionLabel className="py-2">{t.modules}</SidebarSectionLabel>
           {curriculum.map((mod) => {
-            const Icon = iconMap[mod.iconName] ?? BookOpen;
+            const Icon = MODULE_ICONS[mod.iconName] ?? BookOpen;
             const { completed, total } = getModuleProgress(mod.id);
             const isExpanded = isModuleExpanded(expandedModules, mod.id, activeModuleId);
             const unlockStatus = unlockTree.find((u) => u.moduleId === mod.id);
             const locked = unlockStatus ? !unlockStatus.unlocked : false;
-            const before = locked ? modulesBefore(mod.id, named, isModuleDone) : [];
+            const before = locked ? modulesBefore(mod.id, named, isModuleEarned) : [];
             const missingCount = before.length;
 
             return (

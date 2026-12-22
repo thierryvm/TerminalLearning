@@ -5,6 +5,258 @@
 
 ---
 
+## 📦 22 décembre 2026 — Libérer un disque, faire une archive
+
+*Module Fichiers · 95 leçons · quatre parcours métier*
+
+**Le défi :** un disque plein arrête un site sans prévenir, et une sauvegarde jamais ouverte ne vaut rien. Le parcours Administration système annonçait ces leçons « bientôt », et le terminal d'entraînement ne savait pas les simuler.
+
+**La décision :** trois leçons de plus dans le module Fichiers. On cherche ce qui remplit un disque et on le supprime, on archive un dossier avec `tar` puis on prouve que la sauvegarde se restaure, on ouvre un `.zip` reçu sans répandre ses fichiers partout. Les gros fichiers sont fictifs : ils n'ont qu'une taille, et la place revient vraiment quand on les supprime. Sous Windows, on apprend `Get-PSDrive`, `Compress-Archive` et `Expand-Archive`.
+
+**L'impact :** les sorties de Linux et de PowerShell 7.7 ont été relevées sur de vrais outils, et celles de `tar` sous macOS sur le même programme, libarchive. Quatre compétences annoncées « bientôt » s'apprennent maintenant, dans quatre parcours : Administration système, Data, Support et Créatifs. La page Référence passe à 93 commandes.
+
+---
+
+## 🤖 22 décembre 2026 — L'IA et la sécurité offensive, à résoudre pour de vrai
+
+*Exercices · L'IA comme outil dev, Sécurité offensive · quatrième et dernier lot*
+
+**Le défi :** les exercices du module sur l'IA demandaient d'ouvrir un guide et de le lire. Ceux de la sécurité offensive donnaient encore la commande. Dans les deux cas, on réussissait sans chercher.
+
+**La décision :** douze cas pratiques remplacent les guides. On vérifie un chiffre donné par une IA, on démasque une option inventée, on retire un mot de passe d'un journal avant de l'envoyer, on contrôle le travail d'un agent, on refuse une branche. En sécurité offensive, la consigne dit ce qu'il faut trouver ou prouver, plus jamais comment. Chaque lot a été relu en rejouant de bonnes et de fausses réponses.
+
+**L'impact :** la règle vaut maintenant pour toutes les leçons : la consigne dit le résultat, la théorie montre la commande avec un autre exemple. Un test automatique refuse toute leçon qui redonnerait la commande.
+
+---
+
+## 🖱️ 22 décembre 2026 — Une barre de défilement assortie
+
+*Design · toute l'application · écrans avec souris*
+
+**Le défi :** la barre grise du navigateur, avec ses flèches, coupait l'écran entre le contenu et le tuteur IA.
+
+**La décision :** une barre fine et arrondie, plus claire au survol, la même partout dans l'application. Elle garde un contraste de plus de 3 pour 1 avec le fond : discrète, mais toujours facile à trouver. Les téléphones et le mode contraste élevé gardent la barre du système.
+
+**L'impact :** le menu, les leçons, le terminal et le tuteur partagent le même dessin.
+
+---
+
+## 🕵️ 22 décembre 2026 — Journaux et détection, le côté du défenseur
+
+*Nouveau module · 5 leçons · 92 leçons en tout*
+
+**Le défi :** le parcours Hacking éthique apprenait à trouver une faille et à la corriger. Il manquait la question que pose chaque client le matin : « quelqu'un est-il entré cette nuit ? » La réponse est dans les journaux, et personne n'apprenait à les lire.
+
+**La décision :** un treizième module, sur des machines fictives. On y lit un journal système, on retrouve qui s'est connecté, on compte une attaque par force brute, on suit un visiteur dans le journal d'un site. La cinquième leçon est une enquête complète : l'adresse la plus bruyante n'est pas la coupable. Aucune consigne ne donne la commande. Sous Windows, tout se fait avec `Get-WinEvent`, `ForEach-Object` et `Group-Object`.
+
+**L'impact :** 13 modules et 92 leçons, en français et en anglais, sur Linux, macOS et Windows. Trois parcours métier y mènent : cybersécurité, administration système et hacking éthique. Deux compétences qui attendaient ce module sont maintenant couvertes, et une nouvelle s'ajoute au hacking éthique.
+
+---
+
+## 🌿 22 décembre 2026 — Git et GitHub, sans la commande sous les yeux
+
+*Exercices · Git, GitHub & Collaboration · troisième lot sur quatre*
+
+**Le défi :** avec Git, une commande qui « passe » ne prouve rien. En rejouant environ 250 suites de commandes, justes et fausses, la relecture a trouvé des exercices réussis avec le mauvais résultat : un conflit résolu avec la mauvaise version, une étiquette posée sur le mauvais commit, un dépôt cloné à côté de celui de l'exercice.
+
+**La décision :** chaque étape vérifie l'état réel du dépôt : le contenu du fichier, la branche, le commit de la collègue. Quand l'élève se trompe, le terminal dit ce qui ne va pas et comment repartir, par exemple si la branche porte un autre nom. `git config` devient un exercice en trois étapes, et l'historique en version courte se demande vraiment.
+
+**L'impact :** 17 leçons de plus, en français et en anglais. Le terminal progresse aussi : `git merge` seul fusionne la branche suivie, `git config` sans `--global` refuse d'écrire hors d'un dépôt, et PowerShell affiche un texte entre guillemets. Restent l'IA et la Sécurité offensive.
+
+---
+
+## 🧮 22 décembre 2026 — Trier, compter, découper, comparer
+
+*Module Lecture · 87 leçons · sept parcours métier*
+
+**Le défi :** la vérification des huit parcours l'a montré : aucune leçon n'apprenait à trier une liste, à compter ce qui revient le plus, à sortir une colonne d'un tableau ou à comparer deux fichiers. Ce sont pourtant les gestes quotidiens de l'analyste, de l'administrateur et du support.
+
+**La décision :** le module Lecture passe de 4 à 9 leçons : `sort`, `uniq`, `cut`, `diff`, puis une mission sans commande donnée, faire parler un fichier de ventes. Chaque exercice pose une question, par exemple quelle ville vend le plus souvent. Sous Windows, le terminal d'entraînement apprend `ForEach-Object { $_.Split(',')[0] }` pour garder une colonne et `Sort-Object { [int]$_ }` pour trier des nombres.
+
+**L'impact :** les sorties montrées viennent d'un vrai Ubuntu et d'un vrai PowerShell 7.7. Trois compétences du parcours Data, annoncées « bientôt », s'apprennent maintenant pour de bon, et sept parcours citent les nouvelles leçons, en français et en anglais.
+
+---
+
+## 🧭 22 décembre 2026 — Le résultat d'abord, dans quatre modules de plus
+
+*Exercices · Permissions, Processus, Redirection, Réseau · deuxième lot sur quatre*
+
+**Le défi :** demander un résultat oblige à le reconnaître sous toutes ses formes. Avant la mise en ligne, environ 450 réponses, justes et fausses, ont été rejouées dans le terminal. Des réponses justes étaient refusées, comme `ls . -l`, et une copie `scp` d'un fichier absent annonçait un succès.
+
+**La décision :** l'exercice regarde ce que la commande a produit : le fichier créé, la liste affichée, le processus arrêté. La théorie montre un autre exemple que celui de l'exercice, sur chaque système. Pour `kill`, l'élève doit lire lui-même le numéro du serveur oublié : ce n'est plus celui de la leçon.
+
+**L'impact :** 20 leçons de plus, en français et en anglais, sur Linux, macOS et Windows. Le terminal progresse aussi : `ps aux --sort=-%mem` trie vraiment, `scp` refuse un fichier qui n'existe pas, et `nslookup` donne la même adresse que `ping`. Neuf écarts entre la théorie et le terminal disparaissent. Restent Git, GitHub, l'IA et la Sécurité offensive.
+
+---
+
+## 💬 22 décembre 2026 — Le tuteur IA lit la leçon avec toi
+
+*Tuteur IA · design · Claude 5.6 · Gemini 3.8*
+
+**Le défi :** ouvrir le tuteur floutait toute la page, donc on posait une question sur une leçon qu'on ne voyait plus. Il ne connaissait que le titre de cette leçon, refusait de parler du module Sécurité offensive et pouvait donner la commande de l'exercice à celui qui insistait.
+
+**La décision :** le panneau se place à côté de la leçon, sans flou ; sur grand écran, la page lui fait de la place. Le tuteur lit la théorie et l'énoncé, dans le système et la langue choisis, et ne donne jamais la commande qui résout l'exercice ni la solution d'une épreuve. Il propose des questions toutes prêtes, rend le texte d'une question restée sans réponse et peut être arrêté en pleine phrase.
+
+**L'impact :** les 82 leçons sont connues du tuteur, dans deux langues et trois systèmes. Claude Sonnet 5.6 devient le modèle par défaut, et Claude Haiku 5.5 arrive, environ 20 fois moins cher. L'accord de l'élève est redemandé, car le texte de la leçon part désormais avec la question.
+
+---
+
+## 🔄 22 décembre 2026 — Recommencer à zéro, sans se reverrouiller
+
+*Tableau de bord · leçons · compte*
+
+**Le défi :** refaire le cours depuis le début était impossible. Le bouton « Réinitialiser » d'une leçon rendait un terminal neuf, mais affichait toujours « Exercice déjà réussi ». Et tout remettre à zéro aurait refermé les modules déjà gagnés.
+
+**La décision :** « Réinitialiser » montre maintenant l'exercice comme au premier jour. Le tableau de bord gagne « Recommencer à zéro », avec une confirmation : les leçons redeviennent à faire, et sont archivées au lieu d'être effacées. Ce qui a été réussi une fois garde donc ses modules ouverts, sur tous les appareils du compte.
+
+**L'impact :** la progression affichée repart de 0, rien ne se referme. Les devoirs, les épreuves de parcours et les attestations ne bougent pas. 19 nouveaux tests, dont une remise à zéro faite hors ligne et une autre lancée en pleine synchronisation.
+
+---
+
+## 🔎 22 décembre 2026 — Voir ce qui se passe sur une machine
+
+*Terminal d'entraînement · 91 commandes · parcours Hacking éthique*
+
+**Le défi :** pour défendre une machine, il faut savoir qui s'y connecte, quels ports sont ouverts et ce que racontent les journaux. Le terminal ne savait rien de tout cela : `ss`, `last` ou `journalctl` répondaient « commande introuvable ».
+
+**La décision :** sept commandes arrivent, avec leur équivalent sous Windows : `ss`, `lsof -i`, `who`, `last`, `journalctl`, `strings` et `xxd`. Toutes lisent la même machine simulée : arrêter un programme ferme vraiment son port, et sans `sudo`, le journal et les programmes des autres restent cachés. Sous PowerShell : `Get-NetTCPConnection`, `netstat -ano`, `Get-WinEvent`, `query user` et `Format-Hex`.
+
+**L'impact :** les formats Linux sont ceux des vrais outils d'Ubuntu 24.04, relevés un par un ; ceux de Windows et de macOS suivent la documentation officielle. Ces commandes préparent les prochains modules : lire les journaux, puis comprendre le réseau. 23 nouveaux tests.
+
+---
+
+## 🎯 22 décembre 2026 — Chercher, pas recopier
+
+*Exercices · Navigation, Fichiers, Lecture, Variables · premier lot sur quatre*
+
+**Le défi :** 80 exercices sur 82 écrivaient la commande dans leur consigne, pour au moins un système. Il suffisait de la copier et de la coller pour réussir, sans rien apprendre.
+
+**La décision :** la consigne dit maintenant le résultat à atteindre, jamais la commande. La théorie montre tout ce qu'il faut, avec un autre exemple. L'indice donne une piste, et le terminal le rappelle après 2 essais ratés. Après 3 essais, la réponse se débloque : personne ne reste coincé. Un autre chemin juste est accepté aussi, par exemple `cd documents` puis `cp notes.txt notes-copy.txt`. Et si l'élève s'est égaré dans un autre dossier, le terminal lui dit comment revenir.
+
+**L'impact :** les 25 leçons de ces quatre modules sont prêtes, en français et en anglais, sur Linux, macOS et Windows. Un test refuse désormais une consigne ou un indice qui donne la commande, et une commande que la théorie n'a pas montrée. Les autres modules suivent, lot par lot.
+
+---
+
+## 🧭 21 décembre 2026 — Chaque métier dit ce qu'il demande
+
+*Parcours par métier · 8 référentiels de compétences sur 8*
+
+**Le défi :** les 82 leçons ont été relues métier par métier, avec une question simple : suffisent-elles pour ce travail ? Le contenu était souvent là, mais le parcours n'y menait pas. Le parcours Cybersécurité ignorait la leçon sur le durcissement d'une machine, celui des enseignants sautait `pwd`, `ls` et `cd`. Et cinq métiers sur huit n'avaient pas encore leur liste de compétences.
+
+**La décision :** 40 liens de leçons rejoignent six parcours, et les cinq listes manquantes sont écrites : administration système, cybersécurité, support, créatifs et enseignants. Une compétence déjà enseignée renvoie à ses leçons, et à l'objectif public du LPI qui la reconnaît quand il existe. Ce qui n'est pas encore enseigné (journaux, disque, archives, renommage en série) le dit clairement au lieu de faire semblant.
+
+**L'impact :** 53 compétences nouvelles pour ces cinq métiers, dont 39 déjà couvertes par des leçons et 14 qui attendent un contenu à venir. Un test refuse désormais un parcours sans référentiel. Un devoir déjà donné à une classe suit son parcours : il compte lui aussi les leçons ajoutées.
+
+---
+
+## 🪟 21 décembre 2026 — PowerShell n'est pas bash
+
+*Terminal d'entraînement · Windows · mobile · fin de l'audit de A à Z*
+
+**Le défi :** dans le terminal Windows, `grep`, `touch` ou `chmod` marchaient. Sur un vrai Windows, PowerShell répond qu'il ne les connaît pas : l'élève l'aurait découvert tout seul, et au mauvais moment. Sur téléphone, les cartes de la page Référence coupaient leurs descriptions, et le bouton qui passe de la théorie au terminal se voyait à peine.
+
+**La décision :** les commandes propres à Unix sont introuvables sous Windows, et le terminal donne tout de suite l'équivalent. `Remove-Item -WhatIf` annonce ce qu'il supprimerait, `Write-Output a b` écrit deux lignes, `'it''s'` s'affiche bien et `<` est refusé, comme dans PowerShell 7.6. La Référence montre ses descriptions en entier sur petit écran, et le bouton Terminal / Théorie prend le vert de « Suivant ».
+
+**L'impact :** 14 commandes ne donnent plus de fausses habitudes, chacune avec son test et son message en français et en anglais. Huit leçons montrent désormais à l'élève Windows ses propres commandes (`Get-Content -Tail`, `Select-String`, `Measure-Object`) au lieu de celles de bash.
+
+---
+
+## 🧾 21 décembre 2026 — Du mandat au rapport : le module est complet
+
+*Sécurité offensive · 82 leçons · parcours Hacking éthique*
+
+**Le défi :** trouver une faille ne suffit pas. Il faut savoir interroger un site comme un visiteur, corriger une machine sans s'enfermer dehors, puis écrire un rapport qui ne fuit pas. Il manquait ces trois leçons, et le simulateur répondait « 200 OK » à toutes les adresses web, même après la suppression d'un fichier.
+
+**La décision :** un site fictif, `http://boulangerie.example`, répond désormais avec les fichiers du serveur simulé : supprimer une sauvegarde publiée donne vraiment une erreur 404. « Durcir une machine » fait lire le réglage en vigueur avec `sshd -T`, le corriger avec `sudo tee`, puis le relire ; sous Windows, l'élève active le pare-feu et son journal. « Le rapport » transforme des notes brutes en document propre, sans le mot de passe trouvé, avec son empreinte SHA-256.
+
+**L'impact :** le module compte 8 leçons, le curriculum 82, en français et en anglais, sur Linux, macOS et Windows. Au passage, `Select-String -NotMatch` garde enfin les bonnes lignes. 25 nouveaux tests.
+
+---
+
+## 🐚 21 décembre 2026 — Un terminal qui ne fait plus semblant
+
+*Terminal d'entraînement · bash · zsh · suite de l'audit de A à Z*
+
+**Le défi :** l'audit a tapé 622 commandes dans le simulateur et dans de vrais shells. Le pire n'était pas les erreurs, c'était le silence : `echo $?` affichait `$?`, `echo $(pwd)` restait tel quel, `grep -o` ignorait son option et `grep "a|b"` trouvait des lignes que le vrai `grep` ne trouve pas. Un débutant apprenait un faux réflexe sans aucun signal.
+
+**La décision :** le terminal calcule maintenant ce que bash et zsh calculent : `X=5`, `$?`, `$(commande)`, `$((1+2))`, `{a,b}`, `[ -f fichier ]`, `printf`, `echo -e`, `alias`, les arguments d'un script et `source`. `grep`, `head`, `tail`, `cat` et `ls` connaissent leurs options, et refusent celles qui n'existent pas. Sur macOS, les erreurs sont celles de zsh. Ce qui n'est pas simulé (les boucles, `${VAR%fin}`) le dit clairement.
+
+**L'impact :** 234 commandes comparées à un vrai bash 5.2 et 147 à un vrai zsh 5.9, puis plus de 130 cas gardés en tests. Une relecture hostile a aussi rendu le terminal plus solide : il refuse proprement ce qui pouvait figer la page. Les écarts connus entre leçons et terminal passent de 81 à 80.
+
+---
+
+## 🗝️ 21 décembre 2026 — Chiffrer n'est pas encoder, et la route vers root
+
+*Sécurité offensive · 79 leçons · parcours Hacking éthique*
+
+**Le défi :** un mot de passe « chiffré » en base64 se lit en une commande, et une sauvegarde lancée par `root` peut donner toute la machine si son script est ouvert à tous. Ces deux erreurs courantes n'avaient pas de leçon. Sous Windows, le simulateur ne savait ni calculer une empreinte, ni décoder du base64, et `icacls` affichait toujours les mêmes droits.
+
+**La décision :** deux leçons de plus. « Encoder, hacher, chiffrer » fait décoder un secret, puis repérer un programme modifié en comparant deux empreintes SHA-256. « L'élévation de privilèges » fait lire `/etc/crontab`, trouver le script que tout le monde peut modifier, prouver la faille sans y toucher, puis la fermer. Le moteur apprend `shasum -a 256`, `Get-FileHash`, les expressions `[Convert]` de PowerShell, et `icacls /remove:g Users` retire vraiment le droit.
+
+**L'impact :** le module passe à 5 leçons, le curriculum à 79, en français et en anglais, sur Linux, macOS et Windows. 24 nouveaux tests ; 4 741 tests verts.
+
+---
+
+## 🎓 21 décembre 2026 — Des exercices qui jugent juste
+
+*Leçons · exercices · suite de l'audit de A à Z*
+
+**Le défi :** en rejouant les leçons face à un vrai shell, l'audit a trouvé des réponses fausses acceptées et des réponses justes refusées. `Remove-Item -WhatIf` ne supprime rien et recevait pourtant un bravo ; `head -3`, que tout le monde tape, était refusé. Une leçon Windows montrait `icacls` sans guillemets : dans PowerShell, `(R)` lance alors une autre commande.
+
+**La décision :** les exercices jugent la commande entière, et acceptent les écritures équivalentes : options groupées, chemin absolu, paramètres nommés. Les exemples `icacls`, `ssh`, `history`, `crontab -r` et Claude Code sont corrigés d'après les outils réels et leur documentation. La leçon Scripts va au bout de sa promesse : l'élève écrit son propre script, l'autorise et le lance, en bash ou en PowerShell.
+
+**L'impact :** 32 cas de réponses vérifiés par des tests, dans les deux sens. `Get-Acl` et `icacls` refusent enfin un fichier qui n'existe pas.
+
+---
+
+## 🧭 21 décembre 2026 — Une classe complète, même quand elle travaille bien
+
+*Espace enseignement · vérification serveur · audit de A à Z*
+
+**Le défi :** un nouvel audit complet a trouvé un défaut discret : la base de données ne renvoie que 1 000 lignes à la fois, et la page de classe n'en demandait qu'une fournée. Avec 77 leçons, treize élèves qui terminent tout suffisent à dépasser la limite, et les derniers inscrits disparaissaient du suivi et du CSV sans un mot. Le terminal du serveur, lui, acceptait des commandes qui font enfler les fichiers sans fin.
+
+**La décision :** la page de classe lit toutes les pages de résultats et affiche une erreur plutôt qu'une classe tronquée. Le moteur borne le texte qu'une ligne de commande peut produire, à l'intérieur même de la ligne. La migration `048` limite ce qu'un responsable d'établissement peut changer chez les autres membres (leur rôle, rien d'autre), le nombre de leçons enregistrées par compte et les noms illisibles sur les attestations.
+
+**L'impact :** la mémoire du rejeu passe de 918 Mo à 64 Mo sur le pire cas mesuré. Chaque correctif a son test, SQL compris.
+
+---
+
+## 🎯 21 décembre 2026 — Sécurité offensive : attaquer pour mieux défendre
+
+*Nouveau module · 12 modules · 77 leçons · parcours Hacking éthique*
+
+**Le défi :** l'audit du parcours Hacking éthique l'a dit sans détour : les leçons apprenaient les commandes, pas le métier. Rien sur le cadre légal d'un test d'intrusion, rien sur la reconnaissance d'une machine, et le simulateur ne connaissait pas `id`. Il laissait aussi supprimer un fichier dans un dossier qui ne vous appartient pas.
+
+**La décision :** un douzième module, « Sécurité offensive », livré en trois PR. Cette première PR apporte trois leçons : la méthode et la charte (autorisation écrite, article 323-1 en France, loi NIS2 en Belgique, journal `test.log` tenu avec `>>`), la reconnaissance (`id`, `/etc/os-release`, `/etc/passwd`) et la chasse aux secrets (`find -name "*.bak"`, `grep -ri pass`, puis `sudo rm` et `chmod 640`). Chaque faille trouvée est aussi corrigée. Le moteur apprend `id` (calé sur GNU coreutils 9.4, comptes lus dans `/etc/passwd`) et `rm`, `mv`, `cp`, `touch`, `mkdir`, `>` et `find -delete` répondent `Permission denied` dans un dossier où vous n'avez pas le droit d'écrire.
+
+**L'impact :** 12 modules et 77 leçons, en français et en anglais, sur Linux, macOS et Windows. 6 nouveaux tests du moteur dont les attendus viennent du vrai shell ; 4 639 tests verts.
+
+---
+
+## 🕵️ 20 décembre 2026 — L'historique du shell, ce que vos commandes racontent
+
+*Variables & Scripts · 74 leçons · parcours Hacking éthique*
+
+**Le défi :** un mot de passe tapé dans une commande (`mysql -u admin -pSoleil2026`) reste en clair dans `~/.bash_history`, et lire ce fichier est un des premiers gestes d'un testeur d'intrusion. Le simulateur ne savait ni `history 20`, ni `history -d`, ni `history -c`, gardait les lignes tapées avec une espace devant, et laissait lire un fichier fermé aux autres comptes.
+
+**La décision :** le moteur apprend `history N`, `-c` et `-d` comme bash 5.2, et `history -N` comme zsh 5.9 ; une ligne qui commence par une espace, ou qui répète la précédente, n'entre plus dans l'historique ; `cat`, `grep -r`, `head`, `sort` et les autres lecteurs répondent `Permission denied` sans droit de lecture. La nouvelle leçon fait lire l'historique d'alice, laissé lisible par tous, puis le refermer avec `sudo chmod 600`. Sous Windows, elle fait lire puis supprimer le fichier de PSReadLine.
+
+**L'impact :** le module Variables passe à 7 leçons, le curriculum à 74, en français et en anglais. 18 nouveaux tests dont les attendus viennent du vrai shell ; 4 585 tests verts.
+
+---
+
+## 🔓 20 décembre 2026 — Les droits spéciaux : SUID, SGID et sticky bit
+
+*Permissions · 73 leçons · parcours Hacking éthique*
+
+**Le défi :** un testeur d'intrusion commence par chercher les programmes qui tournent avec les droits de root (`find / -perm -4000`) et par lire `sudo -l`. Le simulateur ne connaissait ni les bits spéciaux, ni `find -perm`, et `sudo -l` ne ressemblait pas à celui d'Ubuntu.
+
+**La décision :** le moteur apprend `s`, `S`, `t` et `T` dans `ls -l`, les modes `4755`, `u+s`, `+t` de `chmod` avec le umask et l'avertissement de GNU, et `find -perm`, `-user`, `-group`, calés sur GNU coreutils 9.4 et findutils 4.9.0 dans un vrai shell. Une nouvelle leçon fait auditer un serveur : trouver l'outil maison passé en SUID root par erreur, lui retirer ce bit, vérifier. La leçon sudo explique `sudo -l` et la faille `NOPASSWD`. Sous Windows, la même idée se lit dans les droits `icacls`.
+
+**L'impact :** le module Permissions passe à 6 leçons, le curriculum à 73, en français et en anglais. 11 nouveaux tests dont les attendus viennent du vrai shell ; 4 496 tests verts.
+
+---
+
 ## 🗂️ 20 décembre 2026 — Fichiers : organiser, retrouver, et une première mission
 
 *Module Fichiers & Dossiers · 3 leçons · 72 leçons au total*
@@ -13,7 +265,7 @@
 
 **La décision :** « Organiser ses dossiers » (`mkdir -p`, `cp -r`, `rmdir`), « Retrouver un fichier » (`find -name`, `-iname`, `-type`, `Get-ChildItem -Recurse -Filter`) et une première mission sans commande donnée : ranger un dossier `downloads` en désordre. Le moteur accepte désormais les jokers de `Move-Item`, `Copy-Item` et `Remove-Item` et les listes `mkdir a, b`, comme un vrai `pwsh` 7, et `rmdir` parle comme macOS sur macOS.
 
-**L'impact :** 72 leçons au lieu de 69, 8 dans le module Fichiers au lieu de 5. Cinq parcours métier citent les nouvelles leçons. 4 465 tests verts.
+**L'impact :** 72 leçons au lieu de 69, 8 dans le module Fichiers au lieu de 5. Six parcours métier citent les nouvelles leçons. 4 465 tests verts.
 
 ---
 
@@ -4505,8 +4757,6 @@ Tests UI passés via Chrome DevTools MCP :
 | `security-auditor` | Audit black-hat OWASP/CSP/RLS | Avant release ou après dépendances |
 
 **Impact :** Les régressions sont détectées avant d'atteindre `main`. La vigilance n'est plus une question de mémoire humaine — elle est automatisée.
-
----
 
 ---
 

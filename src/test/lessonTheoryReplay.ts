@@ -11,7 +11,7 @@ import { createInitialState, processCommand, type TerminalState } from '../app/d
 
 export const ENVS: EnvId[] = ['linux', 'macos', 'windows'];
 /** `user@host:~$ cmd`, `$ cmd`, `% cmd`, `PS> cmd`, `PS C:\…> cmd`. */
-export const PROMPT = /^(?:[\w.-]+@[\w.-]+:[^$]*\$|\$|%|PS(?:\s[^>]*)?>)\s+(.+)$/;
+export const PROMPT = /^(?:[\w.-]+@[\w.-]+:[^$]*\$|\$|%|PS(?:\s[^>]*)?>)\s(\s*\S.*)$/;
 /** The lesson shows an error on purpose (and so should the terminal). */
 const SHOWS_ERROR = /error|erreur|introuvable|not found|No such|cannot|denied|not permitted|not empty|refus|fatal|are ignored by/i;
 const norm = (s: string) => s.replace(/\s+/g, ' ').trim();
@@ -39,7 +39,8 @@ export function replayTheory(): TheoryRow[] {
           for (let i = 0; i < lines.length; i++) {
             const match = lines[i].match(PROMPT);
             if (!match) continue;
-            const cmd = match[1].replace(/\s+#.*$/, '').trim();
+            // One space follows the prompt; a second one is typed (bash then keeps the line out of its history).
+            const cmd = match[1].replace(/\s+#.*$/, '').trimEnd();
             const expected: string[] = [];
             for (let j = i + 1; j < lines.length && !PROMPT.test(lines[j]); j++) {
               const t = lines[j].trim();

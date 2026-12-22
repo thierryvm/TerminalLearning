@@ -108,7 +108,8 @@ export function replayExercise(
   for (let i = 0; i < commands.length; i++) {
     const typed = sanitise(commands[i].trim());
     if (!typed) continue;
-    const out = processCommand(state, typed, env);
+    // A leading space keeps the line out of the shell history, as in the page.
+    const out = processCommand(state, /^\s/.test(commands[i]) ? ` ${typed}` : typed, env);
     if (JSON.stringify(out.newState).length > REPLAY_LIMITS.maxStateChars) {
       return fail('too-large', i + 1);
     }

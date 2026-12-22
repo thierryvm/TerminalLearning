@@ -34,6 +34,7 @@ import { AI_TUTOR_COPY } from '../../i18n/aiTutor';
 import { useLocale } from '../../i18n/locale';
 import { localizePath } from '../../i18n/paths';
 import { Rich } from '../../i18n/Rich';
+import { Button } from '../ui/button';
 
 export interface AiConsentModalProps {
   /** Called when the learner ticks the checkbox and confirms. */
@@ -91,7 +92,7 @@ export function AiConsentModal({ onAccept, className, onDismiss, showKeySteps = 
         {t.detailsBefore}
         <Link
           to={`${localizePath('/privacy', locale)}#ai-processing`}
-          className="text-[var(--github-accent)] underline hover:text-[var(--github-accent-hover)]"
+          className="text-emerald-400 underline hover:text-emerald-300"
         >
           {t.privacyLink}
         </Link>
@@ -100,35 +101,36 @@ export function AiConsentModal({ onAccept, className, onDismiss, showKeySteps = 
           href={AI_TUTOR_GUIDE_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-[var(--github-accent)] underline hover:text-[var(--github-accent-hover)]"
+          className="text-emerald-400 underline hover:text-emerald-300"
         >
           {t.guideLink}
         </a>
       </p>
       <label
         htmlFor={checkboxId}
-        className="mt-2 flex cursor-pointer items-start gap-2 rounded-md border border-[var(--github-border-primary)] bg-[var(--github-bg-secondary)] p-3"
+        className="mt-2 flex cursor-pointer items-start gap-2 rounded-md border border-[var(--github-border-primary)] bg-[var(--github-bg-secondary)] p-3 text-sm"
       >
         <input
           id={checkboxId}
           type="checkbox"
           checked={checked}
           onChange={handleCheckboxChange}
-          className="mt-0.5 h-4 w-4 cursor-pointer accent-[var(--github-accent)]"
+          className="mt-0.5 h-4 w-4 cursor-pointer accent-emerald-500"
           aria-describedby="ai-consent-summary"
         />
         <span id="ai-consent-summary" className="text-[var(--github-text-primary)]">
           <Rich text={t.read} />
         </span>
       </label>
-      <button
+      <Button
         type="button"
         onClick={handleAccept}
         disabled={!checked}
-        className="mt-2 self-start rounded-md bg-[var(--github-accent)] px-4 py-2 text-sm font-medium text-white outline-none transition hover:bg-[var(--github-accent-hover)] focus-visible:ring-2 focus-visible:ring-emerald-500/60 focus-visible:ring-offset-0 disabled:cursor-not-allowed disabled:opacity-50"
+        variant="emerald-nav"
+        className="mt-1 min-h-11 self-start md:min-h-9"
       >
         {t.accept}
-      </button>
+      </Button>
       <p className="text-xs text-[var(--github-text-secondary)]">
         <Rich text={t.validityBefore} />
         <code className="rounded bg-[var(--github-bg-tertiary)] px-1 py-0.5">

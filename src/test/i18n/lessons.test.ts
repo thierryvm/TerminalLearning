@@ -154,6 +154,8 @@ const VALIDATOR_TEXT = ['"Bonjour le monde!"'];
 const SAID_ALOUD: Record<string, string> = {
   '$ echo "Serveur lancé !"': '$ echo "Server started!"',
   'PS> $job = Start-Job -ScriptBlock { Start-Sleep 30; "Terminé!" }': 'PS> $job = Start-Job -ScriptBlock { Start-Sleep 30; "Done!" }',
+  '$ echo \'echo "Bonjour $USER !"\' > bonjour.sh': '$ echo \'echo "Hello $USER!"\' > bonjour.sh',
+  'PS> Set-Content bonjour.ps1 \'Write-Output "Bonjour"\'': 'PS> Set-Content bonjour.ps1 \'Write-Output "Hello"\'',
 };
 
 /**
@@ -411,7 +413,6 @@ describe('lessons in English: the same lesson', () => {
 /** Texts that are rightly the same in both languages: a syntax, a name. */
 const SAME_IN_BOTH: readonly string[] = [
   // Titles the French lesson already writes in English.
-  'Pull Requests — Code Review & Collaboration',
   'GitHub CLI — PR management',
   '1️⃣ Merge commit (--no-ff)',
   '2️⃣ Squash merge (--squash)',

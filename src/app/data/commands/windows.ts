@@ -1,3 +1,12 @@
+import { nodeAt } from './gitTree';
+import { aclEntries, runIcacls } from './icacls';
+import { runGetPsDrive } from './diskUsage';
+import { runFirewallProfile } from './firewall';
+import { runFormatHex } from './hexdump';
+import { runGetWinEvent } from './journal';
+import { runQueryUser } from './logins';
+import { runNetTcp, runNetstat } from './sockets';
+import { runGetFileHash, type HashFiles } from './psCrypto';
 import type { TerminalState, TerminalEnv, CommandOutput, OutputLine, DirectoryNode } from './types';
 import { dotnetDateFormat, psDefaultDate, strftime } from './dateFormat';
 import { COPY_ITEM, MOVE_ITEM, REMOVE_ITEM, parsePsArgs, psList, psNotSimulated } from './psParams';
@@ -5,6 +14,8 @@ import type { PsArgs } from './psParams';
 import { getProcessRows, processSelector, stopProcesses, tasklistRows } from './processes';
 
 export interface WindowsCmdDeps {
+  /** Compress-Archive and Expand-Archive, with the files they leave on disk. */
+  archive: (state: TerminalState, cmdlet: 'compress-archive' | 'expand-archive', args: string[]) => CommandOutput;
   cmdPwd: (state: TerminalState, env: TerminalEnv) => OutputLine[];
   cmdCd: (state: TerminalState, args: string[], env?: TerminalEnv) => { lines: OutputLine[]; newCwd?: string[] };
   cmdLs: (state: TerminalState, args: string[]) => OutputLine[];
@@ -31,6 +42,8 @@ export interface WindowsCmdDeps {
    * wildcard comes back as it is.
    */
   expandPath: (state: TerminalState, path: string) => string[];
+  /** A typed path, as the list of folders of the simulated tree. */
+  resolve: (state: TerminalState, path: string) => string[];
   /** Absolute Windows form of a path, as PowerShell messages show it (`C:\Users\user\documents\x.txt`). */
   winPath: (state: TerminalState, path: string) => string;
 }
@@ -50,7 +63,8 @@ function getContent(state: TerminalState, args: string[], deps: WindowsCmdDeps):
   for (let i = 0; i < args.length; i++) {
     const name = args[i].toLowerCase();
     if (!name.startsWith('-')) {
-      file ??= args[i];
+      // `a.txt, b.txt` is one value, a list: the comma glues the words together.
+      if (file === undefined || file.endsWith(',') || name.startsWith(',')) file = (file ?? '') + args[i];
       continue;
     }
     if (!(name in GET_CONTENT_PARAMS)) {
@@ -63,6 +77,13 @@ function getContent(state: TerminalState, args: string[], deps: WindowsCmdDeps):
     else if (name === '-tail' || name === '-last') tail = parseInt(value ?? '', 10);
   }
   if (!file) return fail('Get-Content: Cannot process command because of one or more missing mandatory parameters: Path.');
+  // Each file of the list in turn: a missing one prints its error, the others are still read.
+  return file.split(',').filter(Boolean).flatMap((path) => contentOf(state, path, head, tail, deps));
+}
+
+/** The lines of one file, or the message of PowerShell 7. */
+function contentOf(state: TerminalState, file: string, head: number | undefined, tail: number | undefined, deps: WindowsCmdDeps): OutputLine[] {
+  const fail = (text: string): OutputLine[] => [{ text, type: 'error' }];
   const read = deps.readFile(state, file);
   if ('error' in read) {
     return fail(read.error === 'missing'
@@ -97,16 +118,20 @@ function setContent(state: TerminalState, cmdlet: string, args: string[], append
 }
 
 /** Get-History: the same Id / Duration / CommandLine table as PowerShell 7. */
-function getHistory(state: TerminalState): OutputLine[] {
+function getHistory(state: TerminalState, args: string[]): OutputLine[] {
   // The command being run is not in PowerShell's history yet; our history already holds it.
-  const past = state.commandHistory.slice(0, -1);
+  const all = state.commandHistory.slice(0, -1);
+  // -Count N: the N most recent entries.
+  const count = Number(psParam(args, '-count'));
+  const first = Number.isInteger(count) && count >= 0 ? Math.max(0, all.length - count) : 0;
+  const past = all.slice(first);
   if (!past.length) return [];
   const row = (id: string, duration: string, line: string) => `${id.padStart(4)} ${duration.padStart(12)} ${line}`;
   return [
     '',
     row('Id', 'Duration', 'CommandLine'),
     row('--', '--------', '-----------'),
-    ...past.map((c, i) => row(String(i + 1), '0.010', c)),
+    ...past.map((c, i) => row(String(first + i + 1), '0.010', c)),
     '',
   ].map((text) => ({ text, type: 'output' as const }));
 }
@@ -115,6 +140,18 @@ function getHistory(state: TerminalState): OutputLine[] {
 const FORCE_PARAM = /^-f(o(r(ce?)?)?)?$/i;
 
 const EXECUTION_POLICIES = ['Restricted', 'AllSigned', 'RemoteSigned', 'Unrestricted', 'Bypass', 'Undefined', 'Default'];
+
+/** A cmdlet's lines, failed when one of them is an error. */
+const psResult = (lines: OutputLine[], newState: TerminalState): CommandOutput => ({
+  lines, newState, status: lines.some((l) => l.type === 'error') ? 1 : 0,
+});
+
+/** What Get-FileHash needs to read files (also used by `(Get-FileHash file).Hash`). */
+export const fileAccess = (state: TerminalState, deps: Pick<WindowsCmdDeps, 'readFile' | 'winPath' | 'expandPath'>): HashFiles => ({
+  read: (p) => deps.readFile(state, p),
+  winPath: (p) => deps.winPath(state, p),
+  expand: (p) => deps.expandPath(state, p),
+});
 
 /** Value that follows a PowerShell parameter (`-Verb RunAs`), case-insensitive. */
 function psParam(args: string[], name: string): string | undefined {
@@ -260,8 +297,16 @@ export function handleWindows(
 
     case 'get-history':
     case 'ghy':
+    case 'h':
       if (env !== 'windows') return null;
-      return { lines: getHistory(newState), newState };
+      return { lines: getHistory(newState, args), newState };
+
+    case 'clear-history':
+    case 'clhy':
+      if (env !== 'windows') return null;
+      // Empties the session's list (not PSReadLine's file). PowerShell adds a line to its history
+      // once it has run, so Clear-History itself stays (SUPPOSED: pwsh not runnable interactively here).
+      return { lines: [], newState: { ...newState, commandHistory: newState.commandHistory.slice(-1) } };
 
     case 'get-scheduledtask': {
       if (env !== 'windows') return null;
@@ -338,6 +383,12 @@ export function handleWindows(
           lines.push({ text: `New-Item: The file '${deps.winPath(newState, name)}' already exists.`, type: 'error' });
           continue;
         }
+        // -Force also creates the folders missing on the way (`New-Item $PROFILE -Force`).
+        const folder = name.replace(/[\\/]?[^\\/]*$/, '');
+        if (env === 'windows' && force && folder) {
+          const made = deps.cmdMkdir(newState, ['-p', folder]);
+          if (made.newRoot) newState = { ...newState, root: made.newRoot };
+        }
         const touched = deps.cmdTouch(newState, [name]);
         if (touched.newRoot) newState = { ...newState, root: touched.newRoot };
         lines.push(...psErrors('New-Item', touched.lines, newState, env, deps));
@@ -409,10 +460,20 @@ export function handleWindows(
     case 'erase': {
       const parsed = parsePsArgs(REMOVE_ITEM, args);
       if (!('switches' in parsed)) return { lines: [parsed], newState };
-      const skipped = psNotSimulated(REMOVE_ITEM, parsed, ['Filter', 'Include', 'Exclude', 'Credential', 'WhatIf', 'Confirm', 'Stream']);
+      const skipped = psNotSimulated(REMOVE_ITEM, parsed, ['Filter', 'Include', 'Exclude', 'Credential', 'Confirm', 'Stream']);
       if (skipped) return { lines: skipped, newState };
       const rmArgs = psPaths(parsed, newState, deps);
       if (rmArgs === 'none') return { lines: [], newState };
+      // `-WhatIf` says what would be removed, and removes nothing.
+      if (parsed.switches.has('WhatIf')) {
+        const lines = rmArgs.map((a): OutputLine => {
+          const node = nodeAt(newState.root, deps.resolve(newState, a));
+          const target = deps.winPath(newState, a);
+          if (!node) return { text: `Remove-Item: Cannot find path '${target}' because it does not exist.`, type: 'error' };
+          return { text: `What if: Performing the operation "Remove ${node.type === 'directory' ? 'Directory' : 'File'}" on target "${target}".`, type: 'info' };
+        });
+        return { lines, newState, status: lines.some((l) => l.type === 'error') ? 1 : 0 };
+      }
       // -Recurse removes a folder with its content, like `rm -r`. An empty
       // folder goes without it; for one with content, PowerShell asks first.
       const recurse = parsed.switches.has('Recurse');
@@ -427,8 +488,10 @@ export function handleWindows(
 
     // ── echo equivalents ──────────────────────────────────────────────────────
     case 'write-host':
+      return { lines: deps.cmdEcho(args.filter((a) => !a.startsWith('-'))), newState, toHost: true };
     case 'write-output':
-      return { lines: deps.cmdEcho(args.filter((a) => !a.startsWith('-'))), newState };
+      // One object per argument, so one line each (`Write-Host` puts them side by side).
+      return { lines: args.filter((a) => !a.startsWith('-')).flatMap((a) => deps.cmdEcho([a])), newState };
 
     // ── ps equivalents ────────────────────────────────────────────────────────
     case 'get-process':
@@ -477,7 +540,8 @@ export function handleWindows(
       }
       // Case-insensitive unless -CaseSensitive; each match reads `<file>:<line>:<text>`, like PowerShell.
       const caseSensitive = args.some((a) => a.toLowerCase() === '-casesensitive');
-      const found = deps.cmdGrep(newState, [caseSensitive ? '-n' : '-in', pattern, filePath]);
+      const invert = args.some((a) => /^-notm(a(t(ch?)?)?)?$/i.test(a));
+      const found = deps.cmdGrep(newState, [caseSensitive ? '-n' : '-in', ...(invert ? ['-v'] : []), pattern, filePath]);
       const shown = filePath.replace(/\//g, '\\');
       return {
         lines: found.map((l) => (l.type === 'output' ? { ...l, text: `${shown}:${l.text}` } : l)),
@@ -537,18 +601,60 @@ export function handleWindows(
     // ── permissions ───────────────────────────────────────────────────────────
     case 'get-acl':
     case 'icacls': {
+      if (env !== 'windows') return null;
       if (args.length === 0) return { lines: [{ text: `Usage: ${cmd} fichier`, type: 'error' }], newState };
-      const target = args[0];
-      return {
-        lines: [
-          { text: `${target}  NT AUTHORITY\\SYSTEM:(I)(F)`, type: 'output' },
-          { text: '      BUILTIN\\Administrators:(I)(F)', type: 'output' },
-          { text: `      ${newState.user}:(I)(M)`, type: 'output' },
-          { text: '      BUILTIN\\Users:(I)(RX)', type: 'output' },
-        ],
-        newState,
-      };
+      if (cmd === 'icacls') {
+        const { lines, root, status } = runIcacls(newState, args, {
+          resolve: (p) => deps.resolve(newState, p),
+          node: (p) => nodeAt(newState.root, deps.resolve(newState, p)),
+        });
+        return { lines, newState: root ? { ...newState, root } : newState, status };
+      }
+      const target = psPath(args) ?? args[0];
+      const node = nodeAt(newState.root, deps.resolve(newState, target));
+      // An ACL belongs to something that exists: a wrong path is refused.
+      if (!node) {
+        return { lines: [{ text: `Get-Acl: Cannot find path '${deps.winPath(newState, target)}' because it does not exist.`, type: 'error' }], newState, status: 1 };
+      }
+      return { lines: aclEntries(newState, node).map((e, i) => ({ text: i ? `      ${e}` : `${target}  ${e}`, type: 'output' })), newState };
     }
+
+    // ── Get-FileHash: the PowerShell sha256sum → psCrypto.ts ──────────────────
+    case 'get-filehash':
+      if (env !== 'windows') return null;
+      return psResult(runGetFileHash(args, fileAccess(newState, deps)), newState);
+
+    // ── Windows firewall → firewall.ts ────────────────────────────────────────
+    case 'get-netfirewallprofile':
+    case 'set-netfirewallprofile': {
+      if (env !== 'windows') return null;
+      const { lines, state: after } = runFirewallProfile(newState, cmd, args);
+      return psResult(lines, after);
+    }
+
+    // ── Ports, sessions, logs, bytes → sockets.ts, logins.ts, journal.ts, hexdump.ts
+    case 'get-nettcpconnection':
+      return env === 'windows' ? psResult(runNetTcp(newState, args).lines, newState) : null;
+    case 'get-winevent':
+      return env === 'windows' ? psResult(runGetWinEvent(newState, args).lines, newState) : null;
+    case 'format-hex':
+    case 'fhx':
+      return env === 'windows' ? psResult(runFormatHex(args, undefined, fileAccess(newState, deps).read, (p) => deps.winPath(newState, p)).lines, newState) : null;
+    // ── Disk and archives → diskUsage.ts, psArchive.ts ────────────────────────
+    case 'get-psdrive':
+    case 'gdr':
+      return env === 'windows' ? { ...runGetPsDrive(newState.root, args), newState } : null;
+    case 'compress-archive':
+    case 'expand-archive':
+      return env === 'windows' ? deps.archive(newState, cmd, args) : null;
+    case 'netstat':
+      return env === 'windows' ? { ...runNetstat(newState, args), newState } : null;
+    case 'quser':
+    case 'query':
+      if (env !== 'windows') return null;
+      if (cmd === 'query' && !/^(user|session)$/i.test(args[0] ?? '')) return { lines: [{ text: 'Invalid parameter(s)', type: 'error' }, { text: 'QUERY { PROCESS | SESSION | TERMSERVER | USER }', type: 'error' }], newState, status: 1 };
+      if (/^session$/i.test(args[0] ?? '')) return { lines: [{ text: "query session n'est pas simulé ici. Essayez query user.", type: 'info' }], newState, status: 0 };
+      return { ...runQueryUser(newState), newState };
 
     case 'takeown': {
       const fileArg = args.find((a) => !a.startsWith('/'));
@@ -645,7 +751,9 @@ export const WINDOWS_COMMANDS = new Set([
   'select-string', 'sls',
   'clear-host', 'cls',
   'md',
-  'get-acl', 'icacls', 'takeown',
+  'get-acl', 'icacls', 'takeown', 'get-filehash', 'get-netfirewallprofile', 'set-netfirewallprofile',
+  'get-psdrive', 'gdr', 'compress-archive', 'expand-archive',
+  'get-nettcpconnection', 'get-winevent', 'format-hex', 'fhx', 'netstat', 'quser', 'query',
   'get-job', 'receive-job', 'stop-job', 'start-job',
   'open', 'pbcopy', 'pbpaste', 'brew', 'winget',
 ]);

@@ -12,11 +12,18 @@ import { parsePsArgs, psNotSimulated } from './psParams';
  * the macOS terminal shows the GNU behaviour.
  */
 
-export type ReadText = (path: string) => { content: string } | { error: 'missing' | 'directory' };
+export type ReadError = 'missing' | 'directory' | 'denied';
+export type ReadText = (path: string) => { content: string } | { error: ReadError };
+
+/** How GNU tools word a failed read (`cut: f: Permission denied`). */
+export const readFailure = (why: ReadError): string =>
+  why === 'missing' ? 'No such file or directory' : why === 'directory' ? 'Is a directory' : 'Permission denied';
 
 export interface TextToolResult {
   lines: OutputLine[];
   status: number;
+  /** The output does not end with a newline (`base64 -d` of `aGk=`): what reads it next must not add one. */
+  openEnded?: boolean;
   /** `sort -o file` and `uniq in out` write their result to a file instead of the screen. */
   writeTo?: { path: string; lines: string[] };
 }
@@ -25,7 +32,7 @@ const out = (texts: string[]): OutputLine[] => texts.map((text) => ({ text, type
 const err = (...texts: string[]): OutputLine[] => texts.map((text) => ({ text, type: 'error' }));
 // GNU diff prefixes this hint with its name; coreutils tools do not.
 const tryHelp = (cmd: string) => `${cmd === 'diff' ? 'diff: ' : ''}Try '${cmd} --help' for more information.`;
-const notSimulated = (cmd: string, option: string): TextToolResult => ({
+export const notSimulated = (cmd: string, option: string): TextToolResult => ({
   lines: [{ text: `L'option ${option} de ${cmd} n'est pas simulée dans ce terminal d'entraînement.`, type: 'info' }],
   status: 0,
 });
@@ -34,7 +41,7 @@ const notSimulated = (cmd: string, option: string): TextToolResult => ({
 export function helpNote(cmd: string, option: 'help' | 'version'): TextToolResult {
   const text = option === 'help'
     ? `Sur un vrai système, ${cmd} --help affiche le mode d'emploi complet de ${cmd}. Ici, la page Référence en donne l'essentiel, avec des exemples à essayer.`
-    : `Sur un vrai système, ${cmd} --version affiche sa version et sa licence. Ce terminal d'entraînement imite GNU ${cmd === 'find' || cmd === 'xargs' ? 'findutils 4.9' : cmd === 'diff' ? 'diffutils 3.10' : 'coreutils 9.4'}.`;
+    : `Sur un vrai système, ${cmd} --version affiche sa version et sa licence. Ce terminal d'entraînement imite GNU ${cmd === 'find' || cmd === 'xargs' ? 'findutils 4.9' : cmd === 'grep' ? 'grep 3.11' : cmd === 'diff' ? 'diffutils 3.10' : cmd === 'strings' ? 'binutils 2.42' : 'coreutils 9.4'}.`;
   return { lines: [{ text, type: 'info' }], status: 0 };
 }
 
@@ -55,6 +62,11 @@ export function waitsForKeyboard(cmd: string, operands: string[], stdin: string 
  * joined by "\n" with no final newline, so a trailing "\n" is an empty last line
  * (the convention `cat` and `wc` follow).
  */
+/** `push(...items)` hands every item as an argument: past about 100,000 the JavaScript stack overflows. */
+export function pushAll<T>(target: T[], items: readonly T[]): void {
+  for (const item of items) target.push(item);
+}
+
 export function textLines(text: string): string[] {
   return text === '' ? [] : text.split('\n');
 }
@@ -101,7 +113,7 @@ type Parsed = { options: Array<{ key: string; value?: string }>; operands: strin
 
 /** getopt_long as GNU tools use it: grouped flags (`-rn`), values attached or not, options after operands, `--`. */
 export function getopt(cmd: string, args: string[], spec: OptionSpec): Parsed | TextToolResult {
-  const status = cmd === 'sort' || cmd === 'diff' ? 2 : 1;
+  const status = ['sort', 'diff', 'ls', 'grep'].includes(cmd) ? 2 : 1;
   const fail = (...texts: string[]): TextToolResult => ({ lines: err(...texts), status });
   const options: Parsed['options'] = [];
   const operands: string[] = [];
@@ -148,15 +160,15 @@ function readInputs(
   operands: string[],
   stdin: string | undefined,
   read: ReadText,
-  failure: (path: string, why: 'missing' | 'directory') => string,
+  failure: (path: string, why: ReadError) => string,
 ): { lines: string[] } | { error: string; path: string } {
   const names = operands.length ? operands : ['-'];
   const lines: string[] = [];
   for (const name of names) {
-    if (name === '-') { lines.push(...textLines(stdin ?? '')); continue; }
+    if (name === '-') { pushAll(lines, textLines(stdin ?? '')); continue; }
     const file = read(name);
     if ('error' in file) return { error: failure(name, file.error), path: name };
-    lines.push(...textLines(file.content));
+    pushAll(lines, textLines(file.content));
   }
   return { lines };
 }
@@ -341,9 +353,9 @@ export function runSort(args: string[], stdin: string | undefined, read: ReadTex
   const waiting = waitsForKeyboard('sort', parsed.operands, stdin);
   if (waiting) return waiting;
 
-  const input = readInputs(parsed.operands, stdin, read, (p, why) => why === 'missing'
-    ? `sort: cannot read: ${p}: No such file or directory`
-    : `sort: read failed: ${p}: Is a directory`);
+  const input = readInputs(parsed.operands, stdin, read, (p, why) => why === 'directory'
+    ? `sort: read failed: ${p}: Is a directory`
+    : `sort: cannot read: ${p}: ${readFailure(why)}`);
   if ('error' in input) return { lines: err(input.error), status: 2 };
 
   const compareKeys = (a: string, b: string) => {
@@ -398,9 +410,9 @@ export function runUniq(args: string[], stdin: string | undefined, read: ReadTex
   const has = (k: string) => parsed.options.some((o) => o.key === k);
   if (parsed.operands.length > 2) return { lines: err(`uniq: extra operand ‘${parsed.operands[2]}’`, tryHelp('uniq')), status: 1 };
   const [inputName, outputName] = parsed.operands;
-  const input = readInputs(inputName ? [inputName] : [], stdin, read, (p, why) => why === 'missing'
-    ? `uniq: ${p}: No such file or directory`
-    : `uniq: error reading '${p}': Is a directory`);
+  const input = readInputs(inputName ? [inputName] : [], stdin, read, (p, why) => why === 'directory'
+    ? `uniq: error reading '${p}': Is a directory`
+    : `uniq: ${p}: ${readFailure(why)}`);
   if ('error' in input) return { lines: err(input.error), status: 1 };
 
   const fold = (s: string) => (has('i') ? s.replace(/[A-Z]/g, (c) => c.toLowerCase()) : s);
@@ -415,7 +427,7 @@ export function runUniq(args: string[], stdin: string | undefined, read: ReadTex
   for (const g of groups) {
     if (repeated && g.lines.length < 2) continue;
     if (has('u') && g.lines.length > 1) continue;
-    if (has('D')) { result.push(...g.lines); continue; }
+    if (has('D')) { pushAll(result, g.lines); continue; }
     result.push(has('c') ? `${String(g.lines.length).padStart(7)} ${g.lines[0]}` : g.lines[0]);
   }
   if (outputName !== undefined && outputName !== '-') {
@@ -513,7 +525,7 @@ export function runCut(args: string[], stdin: string | undefined, read: ReadText
     else {
       const file = read(name);
       if ('error' in file) {
-        lines.push(...err(`cut: ${name}: ${file.error === 'missing' ? 'No such file or directory' : 'Is a directory'}`));
+        lines.push(...err(`cut: ${name}: ${readFailure(file.error)}`));
         status = 1;
         continue;
       }
@@ -545,16 +557,18 @@ const WC_SPEC: OptionSpec = {
  * final newline here, but stands for a file that ends with one (what an
  * editor writes): `wc` counts that newline, as it did on the captured files.
  */
-function wcCounts(text: string) {
+function wcCounts(text: string, openEnded = false) {
   if (text === '') return { l: 0, w: 0, m: 0, c: 0, L: 0 };
+  // `echo -n hi | wc`: no newline to count.
+  const newline = openEnded ? 0 : 1;
   const lines = text.split('\n');
   const width = (line: string) => [...line].reduce((col, ch) => (ch === '\t' ? col + 8 - (col % 8) : col + 1), 0);
   return {
-    l: lines.length,
+    l: lines.length - 1 + newline,
     w: text.split(/\s+/).filter(Boolean).length,
-    m: [...text].length + 1,
-    c: utf8.encode(text).length + 1,
-    L: Math.max(...lines.map(width)),
+    m: [...text].length + newline,
+    c: utf8.encode(text).length + newline,
+    L: lines.reduce((max, line) => Math.max(max, width(line)), 0),
   };
 }
 
@@ -563,7 +577,7 @@ function wcCounts(text: string) {
  * not padded; otherwise every count is as wide as the total size of the files
  * in digits, at least 7 when an input is not a regular file (a pipe, a folder).
  */
-export function runWc(args: string[], stdin: string | undefined, read: ReadText): TextToolResult {
+export function runWc(args: string[], stdin: string | undefined, read: ReadText, openEnded = false): TextToolResult {
   const parsed = getopt('wc', args, WC_SPEC);
   if ('status' in parsed) return parsed;
   const waiting = waitsForKeyboard('wc', parsed.operands, stdin);
@@ -575,12 +589,12 @@ export function runWc(args: string[], stdin: string | undefined, read: ReadText)
 
   type Input = { name?: string; counts?: ReturnType<typeof wcCounts>; error?: string; regular: boolean };
   const inputs: Input[] = (parsed.operands.length ? parsed.operands : ['-']).map((name) => {
-    if (name === '-') return { counts: wcCounts(stdin ?? ''), regular: false, name: parsed.operands.length ? '-' : undefined };
+    if (name === '-') return { counts: wcCounts(stdin ?? '', openEnded), regular: false, name: parsed.operands.length ? '-' : undefined };
     const file = read(name);
     if ('content' in file) return { name, counts: wcCounts(file.content), regular: true };
     return file.error === 'directory'
       ? { name, error: `wc: ${name}: Is a directory`, counts: wcCounts(''), regular: false }
-      : { name, error: `wc: ${name}: No such file or directory`, regular: false };
+      : { name, error: `wc: ${name}: ${readFailure(file.error)}`, regular: false };
   });
 
   // wc.c's compute_number_width: skipped when the first input could not be opened.
@@ -704,7 +718,7 @@ export function psGroupLines(args: string[], lines: string[]): TextToolResult {
   const rows = parsed.switches.has('NoElement')
     ? ['Count Name', '----- ----', ...groups.map((g) => `${String(g.length).padStart(5)} ${name(g[0])}`)]
     : ['Count Name                      Group', '----- ----                      -----',
-      ...groups.map((g) => `${String(g.length).padStart(5)} ${name(g[0]).padEnd(25)} {${g.join(', ')}}`)];
+      ...groups.map((g) => `${String(g.length).padStart(5)} ${name(g[0]).padEnd(25)} {${g.slice(0, 4).join(', ')}${g.length > 4 ? '…' : ''}}`)]; // $FormatEnumerationLimit is 4
   return { lines: out(['', ...rows, '']), status: 0 };
 }
 
@@ -963,7 +977,7 @@ export function runDiff(args: string[], stdin: string | undefined, read: ReadTex
   for (const name of names) {
     if (name === '-') { contents.push(textLines(stdin ?? '')); continue; }
     const file = read(name);
-    if ('error' in file) return { lines: err(`diff: ${name}: ${file.error === 'missing' ? 'No such file or directory' : 'Is a directory'}`), status: 2 };
+    if ('error' in file) return { lines: err(`diff: ${name}: ${readFailure(file.error)}`), status: 2 };
     contents.push(textLines(file.content));
   }
   const key = (line: string) => {

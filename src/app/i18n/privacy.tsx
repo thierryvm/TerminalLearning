@@ -20,7 +20,7 @@ const A = ({ href, spaced, children }: { href: string; spaced?: boolean; childre
     href={href}
     target="_blank"
     rel="noopener noreferrer"
-    className={spaced ? 'text-emerald-400 hover:text-emerald-300 ml-1 underline' : 'text-emerald-400 hover:text-emerald-300 underline'}
+    className={spaced ? 'text-emerald-400 hover:text-emerald-300 ml-1 underline break-words [overflow-wrap:anywhere]' : 'text-emerald-400 hover:text-emerald-300 underline'}
   >
     {children}
   </a>
@@ -42,7 +42,6 @@ const LINKS = {
   thi114: 'https://linear.app/thierryvm/issue/THI-114',
   openrouter: 'https://openrouter.ai/privacy',
   anthropic: 'https://www.anthropic.com/legal/privacy',
-  openai: 'https://openai.com/policies/privacy-policy/',
   google: 'https://policies.google.com/privacy',
   resend: 'https://resend.com/security/gdpr',
   issues: 'https://github.com/thierryvm/TerminalLearning/issues',
@@ -52,7 +51,7 @@ const LINKS = {
 const fr = {
   back: 'Retour',
   title: 'Politique de confidentialité',
-  updated: 'Dernière mise à jour : 20 décembre 2026',
+  updated: 'Dernière mise à jour : 21 décembre 2026',
   s1: {
     title: '1. Responsable du traitement',
     body: (
@@ -90,7 +89,7 @@ const fr = {
     ) as ReactNode,
     account: [
       <>Ton <B>adresse email</B> et, en cas de connexion OAuth, les informations de profil transmises par GitHub ou Google (identifiant, nom d'affichage, avatar). Tu peux changer ton nom d'affichage sur ta page Profil.</>,
-      <>Ta <B>progression synchronisée</B> (leçons complétées, scores), stockée sur les serveurs Supabase.</>,
+      <>Ta <B>progression synchronisée</B> (leçons complétées, scores), stockée sur les serveurs Supabase. « Recommencer à zéro » remet tes leçons à faire sans effacer la trace de tes réussites, pour que rien ne se reverrouille ; pour les effacer vraiment, voir « Tes droits ».</>,
       <>Le <B>parcours métier que tu suis</B>, si tu en choisis un, pour l'afficher sur tous tes appareils. Il est retiré de l'appareil quand tu te déconnectes.</>,
       <>La <B>date de validation de l'écran d'âge</B> — un simple horodatage, jamais ta date de naissance (voir « Mineurs » ci-dessous).</>,
       <>Les <B>commandes que tu tapes</B> dans le terminal d'une leçon que tu réussis : elles sont envoyées à notre serveur (hébergé par Vercel) qui les rejoue pour confirmer la réussite. Elles ne sont ni enregistrées ni journalisées ; seuls la <B>date de vérification</B> et l'environnement (Linux, macOS ou Windows) s'ajoutent à ta progression.</>,
@@ -183,7 +182,7 @@ const fr = {
         <B>Aucun serveur Terminal Learning ne voit ta clé ni tes questions.</B>{' '}
         Quand tu poses une question au tuteur, ton navigateur appelle
         directement l'API du provider que tu as choisi (OpenRouter,
-        Anthropic, OpenAI ou Gemini). Terminal Learning n'a pas
+        Anthropic ou Gemini). Terminal Learning n'a pas
         d'intermédiaire dans la chaîne — ce choix est figé dans
         l'architecture (cf.{' '}
         <A href={LINKS.adr002}>ADR-002</A>
@@ -193,9 +192,9 @@ const fr = {
     sentTitle: 'Données envoyées au provider à chaque question',
     sent: [
       <>Une consigne système expliquant que l'IA est ton tuteur shell, adaptée à ta langue, au mode choisi et à ton rôle (élève, enseignant…).</>,
-      <>Un contexte statique de la plateforme (nombre de modules, environnements supportés — pas de progression personnelle).</>,
-      <>Le contexte de la leçon en cours si tu poses la question depuis une leçon (module, leçon, environnement choisi et titre de la leçon, des données publiques du programme).</>,
-      <>La question que tu tapes.</>,
+      <>Un contexte statique de la plateforme (modules, leçons, parcours métier, fonctionnement du terminal simulé — pas de progression personnelle).</>,
+      <>Le contexte de la leçon en cours si tu poses la question depuis une leçon (environnement choisi, titre, théorie et énoncé de l'exercice, des données publiques du programme ; ni tes commandes, ni tes essais).</>,
+      <>La question que tu tapes, et les derniers messages de la conversation en cours (questions et réponses), pour garder le fil.</>,
     ] as ReactNode[],
     notSentTitle: (<>Données <em>non</em> envoyées</>) as ReactNode,
     notSent: [
@@ -240,7 +239,6 @@ const fr = {
     providers: [
       <><A href={LINKS.openrouter}>OpenRouter</A> (un seul compte pour plusieurs modèles ; le modèle proposé par défaut est payant)</>,
       <><A href={LINKS.anthropic}>Anthropic (Claude)</A></>,
-      <><A href={LINKS.openai}>OpenAI</A></>,
       <><A href={LINKS.google}>Google (Gemini)</A></>,
     ] as ReactNode[],
     tip: (
@@ -343,7 +341,7 @@ const en: PrivacyCopy = {
   back: 'Back',
   title: 'Privacy policy',
   // The French page is the reference text: say so where a reader looks for the date.
-  updated: 'Last updated: 20 December 2026. Translated from the French version, which prevails.',
+  updated: 'Last updated: 21 December 2026. Translated from the French version, which prevails.',
   s1: {
     title: '1. Data controller',
     body: (
@@ -381,7 +379,7 @@ const en: PrivacyCopy = {
     ),
     account: [
       <>Your <B>email address</B> and, when you sign in with OAuth, the profile information passed on by GitHub or Google (identifier, display name, avatar). You can change your display name on your Profile page.</>,
-      <>Your <B>synced progress</B> (completed lessons, scores), stored on Supabase servers.</>,
+      <>Your <B>synced progress</B> (completed lessons, scores), stored on Supabase servers. “Start over” marks your lessons as to do without erasing the record of what you passed, so that nothing locks again; to really erase it, see “Your rights”.</>,
       <>The <B>career path you follow</B>, if you choose one, so that every device shows it. It is removed from the device when you sign out.</>,
       <>The <B>date the age screen was validated</B> — a simple timestamp, never your date of birth (see “Minors” below).</>,
       <>The <B>commands you type</B> in the terminal of a lesson you pass: they are sent to our server (hosted by Vercel), which replays them to confirm the pass. They are neither recorded nor logged; only the <B>verification date</B> and the environment (Linux, macOS or Windows) are added to your progress.</>,
@@ -474,7 +472,7 @@ const en: PrivacyCopy = {
         <B>No Terminal Learning server sees your key or your questions.</B>{' '}
         When you ask the tutor a question, your browser calls
         the API of the provider you chose directly (OpenRouter,
-        Anthropic, OpenAI or Gemini). Terminal Learning has no
+        Anthropic or Gemini). Terminal Learning has no
         intermediary in the chain — this choice is built into
         the architecture (see{' '}
         <A href={LINKS.adr002}>ADR-002</A>
@@ -484,9 +482,9 @@ const en: PrivacyCopy = {
     sentTitle: 'Data sent to the provider with each question',
     sent: [
       <>A system instruction explaining that the AI is your shell tutor, adapted to your language, the chosen mode and your role (student, teacher…).</>,
-      <>Static context about the platform (number of modules, supported environments — no personal progress).</>,
-      <>The context of the current lesson if you ask the question from a lesson (module, lesson, chosen environment and lesson title, public curriculum data).</>,
-      <>The question you type.</>,
+      <>Static context about the platform (modules, lessons, career paths, how the simulated terminal works — no personal progress).</>,
+      <>The context of the current lesson if you ask the question from a lesson (chosen environment, title, theory and exercise statement, public curriculum data; neither your commands nor your attempts).</>,
+      <>The question you type, and the latest messages of the current conversation (questions and answers), to keep the thread.</>,
     ],
     notSentTitle: <>Data <em>not</em> sent</>,
     notSent: [
@@ -531,7 +529,6 @@ const en: PrivacyCopy = {
     providers: [
       <><A href={LINKS.openrouter}>OpenRouter</A> (one account for several models; the model offered by default is paid)</>,
       <><A href={LINKS.anthropic}>Anthropic (Claude)</A></>,
-      <><A href={LINKS.openai}>OpenAI</A></>,
       <><A href={LINKS.google}>Google (Gemini)</A></>,
     ],
     tip: (

@@ -144,13 +144,13 @@ describe('THI-186 progress isolation — write contamination (cross-account)', (
     handleSignIn('user-b-id');
 
     // Now simulate the syncWithRemote merge step :
-    const localAfterSwitch = loadRaw().completedLessons;
+    const localAfterSwitch = loadRaw();
     const remoteForB: Array<{ lesson_id: string; completed: boolean }> = [];
 
     const merged = mergeProgress(localAfterSwitch, remoteForB);
     const delta = getDelta(localAfterSwitch, remoteForB);
 
-    expect(merged).toEqual({}); // No A's lessons in B's merged state.
+    expect(merged.completedLessons).toEqual({}); // No A's lessons in B's merged state.
     expect(delta).toEqual([]); // Nothing to upsert into B's remote table.
     expect(getOwner()).toBe('user-b-id');
   });
@@ -188,7 +188,7 @@ describe('THI-186 progress isolation — write contamination (cross-account)', (
     });
     expect(getOwner()).toBe('user-new-id');
 
-    const delta = getDelta(loadRaw().completedLessons, []);
+    const delta = getDelta(loadRaw(), []);
     expect(delta.sort()).toEqual(['mod1/lesson1', 'mod1/lesson2']);
   });
 

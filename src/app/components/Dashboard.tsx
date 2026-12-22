@@ -4,7 +4,7 @@ import {
 } from 'lucide-react';
 import { curriculum } from '../data/curriculum';
 import { useProgress } from '../context/ProgressContext';
-import { iconMap } from '../data/moduleIcons';
+import { MODULE_ICONS } from '../data/moduleIcons';
 import { usePageSEO } from '../hooks/useLessonSEO';
 import { setFreeAccess, useFreeAccess } from '../lib/freeAccess';
 import { Button } from './ui/button';
@@ -13,6 +13,7 @@ import { Progress } from './ui/progress';
 import { AiTutorPanel } from './ai/AiTutorPanel';
 import { StaffQuickActions } from './dashboard/StaffQuickActions';
 import { ResumeCard } from './dashboard/ResumeCard';
+import { RestartCard } from './dashboard/RestartCard';
 import { CareerPathDashboardCard } from './paths/CareerPathDashboardCard';
 import { useUserRole } from '@/lib/hooks/useUserRole';
 import { useLocale } from '../i18n/locale';
@@ -65,8 +66,8 @@ export function Dashboard() {
   // The modules under the name the reader sees: a locked module lists them.
   const named = curriculum.map((m) => ({ id: m.id, prerequisites: m.prerequisites, title: moduleTitle(m, locale) }));
   const nextSteps = NEXT_STEPS_COPY[locale].dashboardLink;
-  const { totalCompleted, getModuleProgress, isLessonCompleted, isModuleUnlocked, unlockTree } = useProgress();
-  const isModuleDone = (id: string) => unlockTree.find((u) => u.moduleId === id)?.completed ?? false;
+  const { totalCompleted, getModuleProgress, isLessonCompleted, isModuleUnlocked, unlockTree, resetProgress } = useProgress();
+  const isModuleEarned = (id: string) => unlockTree.find((u) => u.moduleId === id)?.earned ?? false;
   // THI-275 Stage B2 — forward the authenticated user's RBAC role so the
   // AI tutor picks the right per-role system prompt. `null` for anonymous
   // (the dispatcher falls back to the student prompt).
@@ -176,7 +177,7 @@ export function Dashboard() {
         </Card>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {curriculum.map((mod) => {
-            const Icon = iconMap[mod.iconName] ?? BookOpen;
+            const Icon = MODULE_ICONS[mod.iconName] ?? BookOpen;
             const { completed, total } = getModuleProgress(mod.id);
             const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
             const unlockStatus = unlockTree.find((u) => u.moduleId === mod.id);
@@ -188,7 +189,7 @@ export function Dashboard() {
               ? 'border-[var(--github-border-primary)]'
               : (MODULE_BORDER[mod.id] ?? 'border-gray-500/30 hover:border-gray-500/60');
 
-            const missing = locked ? modulesBefore(mod.id, named, isModuleDone) : [];
+            const missing = locked ? modulesBefore(mod.id, named, isModuleEarned) : [];
             const title = moduleTitle(mod, locale);
             // Extra words for screen readers, read right after the visible
             // title so the button's name contains what is shown (WCAG 2.5.3).
@@ -290,6 +291,8 @@ export function Dashboard() {
         </div>
       </div>
 
+      <RestartCard totalCompleted={totalCompleted} onRestart={resetProgress} />
+
       {/* What next: the bridge to the real terminal (/et-apres). */}
       <Link
         to={localizePath('/et-apres', locale)}
@@ -317,7 +320,7 @@ export function Dashboard() {
               .slice(-5)
               .reverse()
               .map(({ mod, lesson }) => {
-                const Icon = iconMap[mod.iconName] ?? BookOpen;
+                const Icon = MODULE_ICONS[mod.iconName] ?? BookOpen;
                 return (
                   <Button
                     key={`${mod.id}/${lesson.id}`}

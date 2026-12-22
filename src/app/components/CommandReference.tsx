@@ -119,7 +119,7 @@ export function CommandReference() {
           window squeezed by the sidebar), wrapped rows once it is 48rem wide. A
           container query, not a viewport breakpoint: the sidebar eats the width.
           The thin scrollbar tells mouse users the row scrolls. */}
-      <div className="flex gap-2 mb-6 pb-1 overflow-x-auto snap-x scroll-px-6 [scrollbar-width:thin] -mx-6 px-6 @3xl:flex-wrap @3xl:overflow-visible @3xl:mx-0 @3xl:px-0 @3xl:pb-0">
+      <div className="flex gap-2 mb-6 pb-1 overflow-x-auto snap-x scroll-px-6 -mx-6 px-6 @3xl:flex-wrap @3xl:overflow-visible @3xl:mx-0 @3xl:px-0 @3xl:pb-0">
         {[{ id: ALL, label: t.all }, ...categories.map((cat) => ({ id: cat.id, label: localizeCategoryLabel(cat, locale) }))].map((cat) => (
           <Button
             key={cat.id}
@@ -171,14 +171,17 @@ export function CommandReference() {
                     onClick={() => setExpanded(isOpen ? null : key)}
                   >
                     {/* Phrasing content only inside a <button>: spans, not divs or ps. */}
-                    <code className="text-emerald-400 font-mono text-sm shrink-0 w-28 truncate">{envCmd.command}</code>
-                    <span className="block flex-1 min-w-0">
-                      <span className="block text-[var(--github-text-primary)] text-sm truncate">{cmd.summary}</span>
-                      {!isOpen && (
-                        <span className="block text-[var(--github-text-secondary)] text-xs font-mono truncate mt-0.5">
-                          {cmd.syntax}
-                        </span>
-                      )}
+                    {/* On a phone the name stands above its description: side by side, both were cut. */}
+                    <span className="flex flex-col sm:flex-row sm:items-center gap-x-3 gap-y-0.5 flex-1 min-w-0">
+                      <code className="text-emerald-400 font-mono text-sm sm:shrink-0 sm:w-28 truncate">{envCmd.command}</code>
+                      <span className="block sm:flex-1 min-w-0">
+                        <span className="block text-[var(--github-text-primary)] text-sm whitespace-normal sm:truncate">{cmd.summary}</span>
+                        {!isOpen && (
+                          <span className="block text-[var(--github-text-secondary)] text-xs font-mono truncate mt-0.5">
+                            {cmd.syntax}
+                          </span>
+                        )}
+                      </span>
                     </span>
                     {/* OS compatibility badges — at a glance, which OS supports this */}
                     <span className="hidden sm:flex items-center gap-1 shrink-0">
@@ -187,7 +190,7 @@ export function CommandReference() {
                         return (
                           <span
                             key={os}
-                            className={`text-[10px] px-1.5 py-0.5 rounded border font-medium ${supported ? OS_META[os].lit : OS_DIM}`}
+                            className={`text-[11px] px-1.5 py-0.5 rounded border font-medium ${supported ? OS_META[os].lit : OS_DIM}`}
                             title={supported ? t.available(OS_META[os].label) : t.unavailable(OS_META[os].short)}
                           >
                             {OS_META[os].short}

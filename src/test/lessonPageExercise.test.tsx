@@ -126,6 +126,20 @@ describe('LessonPage — a multi-step exercise', () => {
     expect(screen.queryByText('✓ Étape 1/5 réussie.')).toBeNull();
   });
 
+  it('« Réinitialiser » shows a lesson already done as never done, then done again', () => {
+    completed = true;
+    open('/app/learn/navigation/pwd');
+    expect(screen.getByText('Exercice complété !')).toBeInTheDocument();
+    expect(screen.getByText(/^✓ Exercice déjà réussi/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Réinitialiser le terminal' }));
+    expect(screen.queryByText('Exercice complété !')).toBeNull();
+    expect(screen.queryByText(/^✓ Exercice déjà réussi/)).toBeNull();
+    expect(screen.getByText('Exercice pratique')).toBeInTheDocument();
+    type('pwd');
+    expect(screen.getByText('Exercice complété !')).toBeInTheDocument();
+    expect(completeLesson).not.toHaveBeenCalled();
+  });
+
   it('starts over after Linux → Windows → Linux, like the new terminal it shows', () => {
     const { rerender } = open('/app/learn/github-collaboration/conflicts');
     type('git merge feature/nouvelle-feature');

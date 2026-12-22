@@ -61,3 +61,6 @@ docs/sessions/
 # Replay worker bundle for api/verify-lesson (scripts/build-verify-worker.mjs)
 api/_verify/
 api/_lti/
+
+# TypeScript incremental build
+*.tsbuildinfo

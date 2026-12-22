@@ -1,13 +1,8 @@
 /** Module « Git Fondamentaux » in English. Guarded by src/test/i18n/lessons.test.ts. */
 import type { ModuleBody } from './types';
 
-const FOLLOW_THE_STEPS = 'Follow the steps one by one: each gives its command.';
-
 /** PowerShell variant of a Git session: same commands and output, PS> prompt. */
 const ps = (session: string): string => session.replace(/^\$ /gm, 'PS> ');
-
-const UNDO_RESTORE =
-  '# README.md is changed, and you staged it by mistake\n$ git add README.md\n$ git status -s\nM  README.md\n\n# Take it out of the staging area: the file keeps its change\n$ git restore --staged README.md\n$ git status -s\n M README.md\n\n# Throw the change away: the file goes back to the last commit\n$ git restore README.md\n$ git status\nOn branch main\nnothing to commit, working tree clean';
 
 const UNDO_RESET =
   '# A commit made too fast (-q: without the summary)\n$ git commit -q -am "docs: précise le README"\n\n# --soft: undoes the commit, the change stays staged\n$ git reset --soft HEAD~1\n$ git status -s\nM  README.md\n\n# --mixed (the default): unstages it too\n$ git reset\nUnstaged changes after reset:\nM\tREADME.md\n\n# --hard: puts everything back as in the last commit, changes included\n$ git reset --hard\nHEAD is now at a3f8c12 feat: premier commit du projet';
@@ -18,14 +13,8 @@ const STASH_BASICS =
 const STASH_MORE =
   '# Name the entry: useful when the stash holds several\n$ git stash -m "wip: section contact"\nSaved working directory and index state On main: wip: section contact\n$ git stash list\nstash@{0}: On main: wip: section contact\n\n# apply: reapply and KEEP the entry\n$ git stash apply\nOn branch main\n\tmodified:   README.md\n\n# drop: delete the entry you no longer need\n$ git stash drop\nDropped refs/stash@{0}';
 
-const HISTORY_GRAPH =
-  '# Every branch, one line per commit, with the branches drawn\n$ git log --oneline --graph --all\n* b7e2d45 (feature/contact) feat(contact): ajoute la page contact.html\n* a3f8c12 (HEAD -> main) feat: premier commit du projet\n\n# Open a commit: its author, date, message and diff\n$ git show b7e2d45\ncommit b7e2d451c8f3a90e6d2b47c5f18a3e9d0b6c742e (feature/contact)\nAuthor: user <user@terminal-lab.local>\nDate:   Fri Jan 16 14:30:00 2026 +0100\n\n    feat(contact): ajoute la page contact.html\n\ndiff --git a/contact.html b/contact.html\nnew file mode 100644\nindex 0000000..713ac35\n--- /dev/null\n+++ b/contact.html\n@@ -0,0 +1 @@\n+<h2>contact</h2>';
-
 const HISTORY_SEARCH =
   '# Find a commit by a word of its message, on every branch\n$ git log --oneline --all --grep contact\nb7e2d45 (feature/contact) feat(contact): ajoute la page contact.html\n\n# The files touched and the number of lines, without the full diff\n$ git log --stat -1 feature/contact\ncommit b7e2d451c8f3a90e6d2b47c5f18a3e9d0b6c742e (feature/contact)\n contact.html | 1 +\n 1 file changed, 1 insertion(+)\n\n# -p: each commit with its diff (here, the last one of feature/contact)\n$ git log -p -1 feature/contact\ncommit b7e2d451c8f3a90e6d2b47c5f18a3e9d0b6c742e (feature/contact)\n+<h2>contact</h2>';
-
-const HISTORY_TAG =
-  '# Mark the current commit as version 1.0\n$ git tag v1.0\n$ git tag\nv1.0\n$ git log --oneline -1\na3f8c12 (HEAD -> main, tag: v1.0) feat: premier commit du projet\n\n# An annotated tag keeps a message, an author and a date\n$ git tag -a v1.1 -m "Version 1.1"';
 
 export const GIT_EN: ModuleBody = {
   description: 'Master version control with Git — the essential tool of every professional developer',
@@ -39,11 +28,11 @@ export const GIT_EN: ModuleBody = {
         },
         {
           content:
-            '# Create a repository in a new folder\n$ git init mon-projet\nInitialized empty Git repository in /home/user/mon-projet/.git/\n$ cd mon-projet\n\n# Running git init again in an existing repository breaks nothing\n$ git init\nReinitialized existing Git repository in /home/user/mon-projet/.git/',
+            '# Create a repository in a new folder\n$ git init essai\nInitialized empty Git repository in /home/user/essai/.git/\n$ cd essai\n\n# Running git init again in an existing repository breaks nothing\n$ git init\nReinitialized existing Git repository in /home/user/essai/.git/',
           label: 'git init',
           contentByEnv: {
             windows:
-              '# Same command in PowerShell (Git writes paths with /)\nPS> git init mon-projet\nInitialized empty Git repository in C:/Users/user/mon-projet/.git/\nPS> cd mon-projet\n\nPS> git init\nReinitialized existing Git repository in C:/Users/user/mon-projet/.git/',
+              '# Same command in PowerShell (Git writes paths with /)\nPS> git init essai\nInitialized empty Git repository in C:/Users/user/essai/.git/\nPS> cd essai\n\n# Without a name, git init acts in the folder where you are\nPS> git init\nReinitialized existing Git repository in C:/Users/user/essai/.git/',
           },
         },
         {
@@ -60,24 +49,22 @@ export const GIT_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction:
-          'Start a project the way a developer does: create its folder, go into it, then initialise a Git repository there.',
-        hint: FOLLOW_THE_STEPS,
+        instruction: 'Start a project like a developer: create its folder, go into it, then turn it into a Git repository.',
+        hint: 'Each step says the result to reach. The theory shows the command with another example: adapt it.',
         successMessage:
           'Your first Git repository is ready, in its own folder. Git created the hidden folder `.git` there: it is the repository itself. Deleting it would erase the whole history, never your files.',
         steps: [
           {
-            instruction: 'Create the project folder with `mkdir mon-projet`.',
-            hint: 'Type: mkdir mon-projet',
+            instruction: 'Create a folder named `mon-projet`.',
+            hint: 'The command that creates a folder, seen in the Files module.',
           },
           {
-            instruction: 'Go into the folder with `cd mon-projet`.',
-            hint: 'Type: cd mon-projet',
+            instruction: 'Go into this folder.',
+            hint: 'The command that changes folder, seen in the Navigation module.',
           },
           {
-            instruction:
-              'Initialise the repository with `git init`. Git creates the hidden folder `.git`, where it will keep the whole history.',
-            hint: 'Type: git init',
+            instruction: 'Turn this folder into a repository: Git will create the hidden folder `.git` in it, where it will keep all the history.',
+            hint: 'In the theory, the command is followed by the name of a folder. Here, you are already in it: no name is needed.',
           },
         ],
       },
@@ -113,8 +100,22 @@ export const GIT_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction: 'Check your Git configuration with `git config --list`.',
-        hint: 'Type: git config --list',
+        instruction: 'Introduce yourself to Git: give it your name and your email, then check what it has kept.',
+        hint: 'Each step says the result to reach. The theory shows the command with another example: adapt it.',
+        steps: [
+          {
+            instruction: 'Give Git the name that will sign your commits, for all your projects.',
+            hint: 'The command of the lesson, the option that applies to all projects, the `user.name` setting, then your name in quotes.',
+          },
+          {
+            instruction: 'Give it your email address too (a made-up address is fine here).',
+            hint: 'The same command: only the setting changes, with `user.email`.',
+          },
+          {
+            instruction: 'Check: display all your settings.',
+            hint: 'The command of the lesson, with the option that asks for a list.',
+          },
+        ],
         successMessage:
           'Your Git configuration is visible. Name and email are the two essential settings before the first commit.',
       },
@@ -151,21 +152,21 @@ export const GIT_EN: ModuleBody = {
       ],
       exercise: {
         instruction: 'Make the first commit of the project: look at what Git sees, stage the files, then record them.',
-        hint: FOLLOW_THE_STEPS,
+        hint: 'Each step says the result to reach. The theory shows the command with another example: adapt it.',
         successMessage:
           'First commit recorded! Notice that `.env` is not part of it: the `.gitignore` set it aside as soon as you ran `git add .`. `git log --oneline` now shows your commit.',
         steps: [
           {
-            instruction: 'Look at what Git sees with `git status`: files it does not track yet ("Untracked files").',
-            hint: 'Type: git status',
+            instruction: 'Ask Git for the state of the repository: it lists files that it does not track yet (“Untracked files”).',
+            hint: 'The first command of the theory. Its second word is the English for the state of something.',
           },
           {
-            instruction: 'Add all the files to the staging area with `git add .`.',
-            hint: 'Type: git add .',
+            instruction: 'Stage all the files at once for the next commit.',
+            hint: 'The theory stages a single file, then the whole directory. The current directory is written with a dot.',
           },
           {
-            instruction: 'Record them in a commit with `git commit -m "feat: premier commit"`.',
-            hint: 'Type: git commit -m "feat: premier commit"',
+            instruction: 'Record them in a first commit, with a message of your choice.',
+            hint: 'The command that records, the `-m` option, then your message in quotes.',
           },
         ],
       },
@@ -180,6 +181,9 @@ export const GIT_EN: ModuleBody = {
         {
           content:
             '# Modify a tracked file, then create a new one\n$ echo "<p>Bienvenue</p>" >> index.html\n$ touch style.css\n\n# State of the working directory\n$ git status\nOn branch main\nChanges not staged for commit:\n  (use "git add <file>..." to update what will be committed)\n  (use "git restore <file>..." to discard changes in working directory)\n\tmodified:   index.html\n\nUntracked files:\n  (use "git add <file>..." to include in what will be committed)\n\tstyle.css\n\nno changes added to commit (use "git add" and/or "git commit -a")\n\n# Short version: one line per file (M modified, ?? untracked)\n$ git status -s\n M index.html\n?? style.css',
+          contentByEnv: {
+            windows: '# Modify a tracked file, then create a new one\n$ echo "<p>Bienvenue</p>" >> index.html\n$ New-Item style.css\n\n# State of the working directory\n$ git status\nOn branch main\nChanges not staged for commit:\n  (use "git add <file>..." to update what will be committed)\n  (use "git restore <file>..." to discard changes in working directory)\n\tmodified:   index.html\n\nUntracked files:\n  (use "git add <file>..." to include in what will be committed)\n\tstyle.css\n\nno changes added to commit (use "git add" and/or "git commit -a")\n\n# Short version: one line per file (M modified, ?? untracked)\n$ git status -s\n M index.html\n?? style.css',
+          },
           label: 'git status',
         },
         {
@@ -198,8 +202,18 @@ export const GIT_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction: 'Display the status of your repository with `git status`.',
-        hint: 'Type: git status',
+        instruction: 'You come back to a project after a few days. Take stock: where does the repository stand, and what does its history tell?',
+        hint: 'Each step says the result to reach. The theory shows the command with another example: adapt it.',
+        steps: [
+          {
+            instruction: 'Ask Git for the state of the repository: the current branch, and whether changes are left to record.',
+            hint: 'The first of the two commands of the lesson: its name is about the state of things.',
+          },
+          {
+            instruction: 'Display the history in its short version: a single line per commit.',
+            hint: 'The second command of the lesson, with the option that says one line.',
+          },
+        ],
         successMessage:
           'You can read the state of your repository. git status will be the command you use most, day to day.',
       },
@@ -236,27 +250,26 @@ export const GIT_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction: 'Follow a change to `README.md` all the way to the commit, looking at the diff at each step.',
-        hint: FOLLOW_THE_STEPS,
+        instruction: 'Follow a change to `README.md` up to the commit, looking at the diff at each step.',
+        hint: 'Each step says the result to reach. The theory shows the command with another example: adapt it.',
         successMessage:
           'You can read a diff, and you know where it looks: `git diff` compares your files with the staging area, `git diff --staged` compares the staging area with the last commit. After the commit, both are empty.',
         steps: [
           {
-            instruction: 'See what has changed with `git diff`: in red (-) the line removed, in green (+) the line added.',
-            hint: 'Type: git diff',
+            instruction: 'A file has changed since the last commit. Display what changed: in red (-) the line removed, in green (+) the line added.',
+            hint: 'The command of the lesson, on its own: it compares your files with the last commit.',
           },
           {
-            instruction:
-              'Stage the change with `git add README.md`. Type `git diff` afterwards if you like: it no longer displays anything.',
-            hint: 'Type: git add README.md',
+            instruction: 'Stage this file for the next commit.',
+            hint: 'The command that stages a file, seen in the lesson on the first commit, then its name.',
           },
           {
-            instruction: 'See what the next commit will record with `git diff --staged`.',
-            hint: 'Type: git diff --staged',
+            instruction: 'The simple comparison displays nothing any more. Display what the next commit is going to record.',
+            hint: 'The same comparison, with the option that looks at the staging area.',
           },
           {
-            instruction: 'Record the change with `git commit -m "docs: précise le README"`.',
-            hint: 'Type: git commit -m "docs: précise le README"',
+            instruction: 'Record the change, with a message of your choice.',
+            hint: 'The command that records, the `-m` option, then your message in quotes.',
           },
         ],
       },
@@ -269,9 +282,9 @@ export const GIT_EN: ModuleBody = {
             'Everyone makes mistakes: a file staged by accident, a botched change, a commit made too fast. Git can undo almost anything, as long as you pick the right tool. `git restore` works on **files**, `git reset` moves the **branch** back to an earlier commit.',
         },
         {
-          content: UNDO_RESTORE,
+          content: '# You change index.html, and you stage it by mistake\n$ echo "<p>Oups</p>" >> index.html\n$ git add index.html\n$ git status -s\n M README.md\nM  index.html\n\n# Take it out of the staging area: the file keeps its change\n$ git restore --staged index.html\n$ git status -s\n M README.md\n M index.html\n\n# Throw the change away: the file goes back to the last commit\n$ git restore index.html\n$ git status -s\n M README.md',
           label: 'git restore — undo on files',
-          contentByEnv: { windows: ps(UNDO_RESTORE) },
+          contentByEnv: { windows: '# You change index.html, and you stage it by mistake\nPS> echo "<p>Oups</p>" >> index.html\nPS> git add index.html\nPS> git status -s\n M README.md\nM  index.html\n\n# Take it out of the staging area: the file keeps its change\nPS> git restore --staged index.html\nPS> git status -s\n M README.md\n M index.html\n\n# Throw the change away: the file goes back to the last commit\nPS> git restore index.html\nPS> git status -s\n M README.md' },
         },
         {
           content: UNDO_RESET,
@@ -292,24 +305,22 @@ export const GIT_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction:
-          'README.md was changed by mistake. Stage it, then undo everything, step by step, until the repository is clean again.',
-        hint: FOLLOW_THE_STEPS,
+        instruction: '`README.md` was changed by mistake. Stage it, then undo everything, step by step, until the repository is clean again.',
+        hint: 'Each step says the result to reach. The theory shows the command with another example: adapt it.',
         successMessage:
           'Clean repository! `git restore --staged` undoes a `git add`, `git restore` undoes a change, and `git reset` undoes commits. Before erasing anything, always ask yourself: is this work saved somewhere?',
         steps: [
           {
-            instruction: 'Stage the change with `git add README.md` (this is the mistake you are about to fix).',
-            hint: 'Type: git add README.md',
+            instruction: 'Stage `README.md` for the next commit: it is the mistake you are going to fix.',
+            hint: 'The command that puts a file in the staging area, then its name.',
           },
           {
-            instruction:
-              'Take README.md out of the staging area with `git restore --staged README.md`. The file keeps its change: `git status -s` shows ` M`.',
-            hint: 'Type: git restore --staged README.md',
+            instruction: 'Take it out of the staging area, without losing its change.',
+            hint: 'The theory does it for `index.html`, with an option that names the staging area.',
           },
           {
-            instruction: 'Throw the change away with `git restore README.md`. The file goes back to how it was in the last commit.',
-            hint: 'Type: git restore README.md',
+            instruction: 'Now throw the change away: the file must go back to the last commit.',
+            hint: 'The same command, without the option.',
           },
         ],
       },
@@ -345,36 +356,30 @@ export const GIT_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction: 'Watch a branch isolate your work: create it, commit a file on it, then switch back to `main`.',
-        hint: FOLLOW_THE_STEPS,
+        instruction: 'See a branch isolate your work: create it, commit a file in it, then go back to `main`.',
+        hint: 'Each step says the result to reach. The theory shows the command with another example: adapt it.',
         successMessage:
           'feature.txt has disappeared from your folder: it exists only on the `feature/ma-feature` branch. `git switch feature/ma-feature` brings it back. That is the whole point of a branch: working without touching `main`.',
         steps: [
           {
-            instruction:
-              'Create the branch `feature/ma-feature` and switch to it with `git checkout -b feature/ma-feature`.',
-            hint: 'Type: git checkout -b feature/ma-feature',
+            instruction: 'Create a branch named `feature/ma-feature` and switch to it.',
+            hint: 'The theory shows two ways to create and switch at once: the old one with `-b`, the modern one with `-c`.',
           },
           {
-            instruction: 'Create a file on this branch with `echo "Nouvelle fonctionnalité" > feature.txt`.',
-            instructionByEnv: {
-              windows: 'Create a file on this branch with `Set-Content feature.txt "Nouvelle fonctionnalité"`.',
-            },
-            hint: 'Type: echo "Nouvelle fonctionnalité" > feature.txt',
-            hintByEnv: { windows: 'Type: Set-Content feature.txt "Nouvelle fonctionnalité"' },
+            instruction: 'Create a file `feature.txt` on this branch, with the text of your choice.',
+            hint: 'The command that displays a text, the text, the redirection symbol, then the name of the file. It all comes from the Redirection module.',
           },
           {
-            instruction: 'Stage it with `git add feature.txt`.',
-            hint: 'Type: git add feature.txt',
+            instruction: 'Stage `feature.txt` for the next commit.',
+            hint: 'The command that puts a file in the staging area, then its name.',
           },
           {
-            instruction: 'Record it on the branch with `git commit -m "feat: ajoute feature.txt"`.',
-            hint: 'Type: git commit -m "feat: ajoute feature.txt"',
+            instruction: 'Record it on the branch, with a message of your choice.',
+            hint: 'The command that records, the `-m` option, then your message in quotes.',
           },
           {
-            instruction:
-              'Switch back to the main branch with `git switch main`, then look at the files: `feature.txt` is not there.',
-            hint: 'Type: git switch main',
+            instruction: 'Go back to the main branch, `main`, then look at the files: `feature.txt` is not there.',
+            hint: 'The command that switches, without the option that creates, then the name of the branch.',
           },
         ],
       },
@@ -406,21 +411,18 @@ export const GIT_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction:
-          'Bring the work of the `feature/ma-feature` branch into `main`, then tidy away the branch that is no longer needed.',
-        hint: FOLLOW_THE_STEPS,
+        instruction: 'Bring the work of the `feature/ma-feature` branch into `main`, then tidy up the branch that is no longer useful.',
+        hint: 'Each step says the result to reach. The theory shows the command with another example: adapt it.',
         successMessage:
           'Merge successful and branch tidied away! `git branch -d` refuses to delete a branch whose work has not been merged yet: it is a safeguard. This is the heart of a professional Git workflow.',
         steps: [
           {
-            instruction:
-              'Merge the branch into `main` with `git merge feature/ma-feature`. As `main` has not moved in the meantime, Git simply moves it forward ("Fast-forward").',
-            hint: 'Type: git merge feature/ma-feature',
+            instruction: 'You are on `main`. Bring the work of `feature/ma-feature` into it. As `main` has not moved in the meantime, Git simply moves forward (“Fast-forward”).',
+            hint: 'The command of the lesson, then the name of the branch to bring in.',
           },
           {
-            instruction:
-              'Delete the merged branch with `git branch -d feature/ma-feature`. Its work is already in `main`, nothing is lost.',
-            hint: 'Type: git branch -d feature/ma-feature',
+            instruction: 'Delete the merged branch. Its work is already in `main`, nothing is lost.',
+            hint: 'The branch command, with the option that deletes (the lowercase one, the careful one), then the name.',
           },
         ],
       },
@@ -456,23 +458,22 @@ export const GIT_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction:
-          'An emergency comes up while you are changing README.md. Put your work aside, check it is safely stored, then take it back.',
-        hint: FOLLOW_THE_STEPS,
+        instruction: 'An emergency comes up while you are changing `README.md`. Put your work aside, check that it is safely stored, then take it back.',
+        hint: 'Each step says the result to reach. The theory shows the commands, and `git status` tells you where you are.',
         successMessage:
           'Work put aside, then taken back! `git stash` lets you switch topics without committing a draft. Remember the difference: `pop` reapplies and deletes the entry, `apply` keeps it.',
         steps: [
           {
-            instruction: 'Put the change aside with `git stash`. The repository is clean again.',
-            hint: 'Type: git stash',
+            instruction: 'Store the change in Git\'s reserve: the repository must become clean again.',
+            hint: 'The command of the lesson, with nothing added.',
           },
           {
-            instruction: 'Check that your work is in the stash with `git stash list`.',
-            hint: 'Type: git stash list',
+            instruction: 'Check that your work is really in the reserve.',
+            hint: 'The command of the lesson, followed by the word that asks for a list.',
           },
           {
-            instruction: 'Take your work back with `git stash pop`: the change comes back and the entry is deleted.',
-            hint: 'Type: git stash pop',
+            instruction: 'Take your work back: the change returns and the reserve empties.',
+            hint: 'The command of the lesson, followed by a word of three letters. `apply` would keep the backup.',
           },
         ],
       },
@@ -485,9 +486,9 @@ export const GIT_EN: ModuleBody = {
             'Git\'s history answers three questions: what changed, when, and why. `git log` lists the commits, `git show` opens one, and `git tag` puts a lasting label on a version (`v1.0`). Knowing how to read the history also means knowing how to find what you thought was lost.',
         },
         {
-          content: HISTORY_GRAPH,
+          content: '# Every branch, one line per commit, with the branches drawn\n$ git log --oneline --graph --all\n* b7e2d45 (feature/contact) feat(contact): ajoute la page contact.html\n* a3f8c12 (HEAD -> main) feat: premier commit du projet\n\n# Open a commit by its number: its author, date, message, then the lines added and removed\n$ git show a3f8c12\ncommit a3f8c129e4b7d60c1f25a8e3b9d47f0c6a1e582d (HEAD -> main)\nAuthor: user <user@terminal-lab.local>\nDate:   Thu Jan 15 10:00:00 2026 +0100\n\n    feat: premier commit du projet\n# (then the lines of each file)',
           label: 'git log --graph and git show',
-          contentByEnv: { windows: ps(HISTORY_GRAPH) },
+          contentByEnv: { windows: '# Every branch, one line per commit, with the branches drawn\nPS> git log --oneline --graph --all\n* b7e2d45 (feature/contact) feat(contact): ajoute la page contact.html\n* a3f8c12 (HEAD -> main) feat: premier commit du projet\n\n# Open a commit by its number: its author, date, message, then the lines added and removed\nPS> git show a3f8c12\ncommit a3f8c129e4b7d60c1f25a8e3b9d47f0c6a1e582d (HEAD -> main)\nAuthor: user <user@terminal-lab.local>\nDate:   Thu Jan 15 10:00:00 2026 +0100\n\n    feat: premier commit du projet\n# (then the lines of each file)' },
         },
         {
           content: HISTORY_SEARCH,
@@ -495,9 +496,9 @@ export const GIT_EN: ModuleBody = {
           contentByEnv: { windows: ps(HISTORY_SEARCH) },
         },
         {
-          content: HISTORY_TAG,
+          content: '# Mark the current commit as version 0.9\n$ git tag v0.9\n$ git tag\nv0.9\n$ git log --oneline -1\na3f8c12 (HEAD -> main, tag: v0.9) feat: premier commit du projet\n\n# An annotated tag keeps a message, an author and a date\n$ git tag -a v0.9.1 -m "Version 0.9.1"',
           label: 'git tag — mark a version',
-          contentByEnv: { windows: ps(HISTORY_TAG) },
+          contentByEnv: { windows: '# Mark the current commit as version 0.9\nPS> git tag v0.9\nPS> git tag\nv0.9\nPS> git log --oneline -1\na3f8c12 (HEAD -> main, tag: v0.9) feat: premier commit du projet\n\n# An annotated tag keeps a message, an author and a date\nPS> git tag -a v0.9.1 -m "Version 0.9.1"' },
         },
         {
           content:
@@ -513,28 +514,26 @@ export const GIT_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction:
-          'Explore the repository\'s history: draw the branches, open the commit of the contact page, then mark the current version of `main`.',
-        hint: FOLLOW_THE_STEPS,
+        instruction: 'Explore the history of the repository: draw the branches, open the commit of the contact page, then mark the current version of `main`.',
+        hint: 'Each step says the result to reach. The theory shows the command with another example: adapt it.',
         successMessage:
           'You can read a repository: the map (`git log --oneline --graph --all`), the detail of a commit (`git show`) and the versions (`git tag`). It is also how you find a secret forgotten in the history, before someone else does.',
         steps: [
           {
-            instruction: 'Show every branch with `git log --oneline --graph --all`.',
-            hint: 'Type: git log --oneline --graph --all',
+            instruction: 'Display the map of the repository: the commits of every branch, one per line, with the branches drawn.',
+            hint: 'The history command and three options: one line per commit, the drawing, every branch.',
           },
           {
-            instruction:
-              'Open the commit of the contact page with `git show b7e2d45`: you see who made it, when, and the line added.',
-            hint: 'Type: git show b7e2d45',
+            instruction: 'Open the commit that adds the contact page, to see who made it, when, and the line added.',
+            hint: 'The command that opens a commit, then its number: read it on the map from step 1.',
           },
           {
-            instruction: 'Mark the current commit of `main` as version 1.0 with `git tag v1.0`.',
-            hint: 'Type: git tag v1.0',
+            instruction: 'Mark the current commit of `main` as version `v1.0`.',
+            hint: 'The command that adds a tag, seen in the theory, then the name of the version.',
           },
           {
-            instruction: 'Check the tag with `git log --oneline -1`: it appears next to the commit.',
-            hint: 'Type: git log --oneline -1',
+            instruction: 'Check: display the history, where the version appears next to its commit.',
+            hint: 'The history command. The short version, limited to a single commit, is enough.',
           },
         ],
       },

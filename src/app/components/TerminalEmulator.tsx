@@ -252,8 +252,11 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
         return;
       }
 
-      onTyped?.(trimmed);
-      const result = processCommand(activeState, trimmed, environment);
+      // A leading space keeps the line out of the shell history (HISTCONTROL=ignorespace):
+      // the engine and the transcript replayed by the server both get it.
+      const typed = /^\s/.test(input) ? ` ${trimmed}` : trimmed;
+      onTyped?.(typed);
+      const result = processCommand(activeState, typed, environment);
       const shown = (text: string) => (localize ? localize(text, trimmed) : text);
 
       if (result.clear) {
@@ -412,8 +415,14 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
         </span>
       </div>
 
-      {/* Output area */}
-      <div ref={outputRef} className="flex-1 overflow-y-auto p-4 space-y-0.5 font-mono text-sm min-h-0">
+      {/* Output area. role="log" + polite live region: a screen reader
+          announces each new output line without moving the focus. */}
+      <div
+        ref={outputRef}
+        role="log"
+        aria-live="polite"
+        aria-label={termCopy.output}
+        className="flex-1 overflow-y-auto p-4 space-y-0.5 font-mono text-sm min-h-0">
         {segments.map((segment) =>
           segment.kind === 'columns' ? (
             // Columns stay aligned: no wrapping, the block scrolls sideways when narrow.

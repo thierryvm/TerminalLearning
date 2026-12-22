@@ -1,4 +1,5 @@
-import type { TerminalState, TerminalEnv, CommandOutput } from './types';
+import type { TerminalState, TerminalEnv, CommandOutput, OutputLine } from './types';
+import { askSite, refusesHttps, SITE_HOST, type SiteAnswer } from './localSite';
 
 const IPV4 = /^\d{1,3}(?:\.\d{1,3}){3}$/;
 
@@ -34,6 +35,23 @@ function operands(cmd: string, args: string[]): string[] {
   return out;
 }
 
+/** `-sSLo fichier` is `-s -S -L -o fichier`, `-XPOST` is `-X POST`. */
+function splitShortOptions(cmd: string, args: string[]): string[] {
+  const withValue = VALUE_OPTIONS[cmd] ?? new Set<string>();
+  return args.flatMap((a, at) => {
+    if (!/^-[a-zA-Z]{2,}/.test(a) || withValue.has(args[at - 1])) return [a];
+    const out: string[] = [];
+    for (let i = 1; i < a.length; i++) {
+      out.push(`-${a[i]}`);
+      if (withValue.has(`-${a[i]}`)) {
+        if (i + 1 < a.length) out.push(a.slice(i + 1));
+        break;
+      }
+    }
+    return out;
+  });
+}
+
 /** The value of an option (`-o fichier.json`, `--output fichier.json`, `--output=fichier.json`). */
 function optionValue(args: string[], ...names: string[]): string | undefined {
   for (let i = 0; i < args.length; i++) {
@@ -52,11 +70,49 @@ export interface NetworkIO {
   save: SaveDownload;
   /** The text of a file, or null when it cannot be read. */
   read: (state: TerminalState, file: string) => string | null;
+  /** A file or a folder is there. */
+  exists: (state: TerminalState, path: string) => boolean;
+  /** Counts text read by the line, and stops the line past the engine's limit. */
+  charge: (text: string) => string;
 }
 
 /** What a downloaded file holds in the simulator: the server answer, readable with cat. */
 function downloadedContent(url: string): string {
   return `{"url":"${url}","status":"ok"}`;
+}
+
+const textLines = (text: string): OutputLine[] => (text ? text.split('\n').map((t) => ({ text: t, type: 'output' as const })) : []);
+
+/** curl's progress meter, shown when the body goes to a file. */
+function progressMeter(length: number): OutputLine[] {
+  const size = String(length).padStart(5);
+  return textLines([
+    '  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current',
+    '                                 Dload  Upload   Total   Spent    Left  Speed',
+    `100 ${size}  100 ${size}    0     0    450      0 --:--:-- --:--:-- --:--:--   450`,
+  ].join('\n'));
+}
+
+/** curl on the client's site (`-I`, `-i`, `-s`, `-f`, `-o`, `-w "%{http_code}"`), as curl 8.5 prints it. */
+function curlSite(args: string[], answer: SiteAnswer, state: TerminalState, save?: SaveDownload, before: string[] = []): CommandOutput {
+  const has = (letter: string, long: string) => args.includes(`-${letter}`) || args.includes(long);
+  const silent = has('s', '--silent');
+  const format = optionValue(args, '-w', '--write-out');
+  const written = format ? textLines(format.replace(/%\{http_code\}/g, String(answer.status)).replace(/(\\n)+$/, '')) : [];
+  const head = has('I', '--head');
+  if (has('f', '--fail') && answer.status >= 400) {
+    return {
+      lines: [...(head ? textLines([...answer.headers, ''].join('\n')) : []), ...(silent ? [] : [{ text: `curl: (22) The requested URL returned error: ${answer.status}`, type: 'error' as const }]), ...written],
+      newState: state, status: 22,
+    };
+  }
+  const text = [...before, ...(head || has('i', '--include') ? [...answer.headers, ''] : []), ...(head || !answer.body ? [] : [answer.body])].join('\n');
+  const outFile = optionValue(args, '-o', '--output') ?? (has('O', '--remote-name') ? args.find((a) => a.includes('/'))?.split('/').pop() : undefined);
+  if (outFile === undefined) return { lines: [...textLines(text), ...written], newState: state, status: 0 };
+  if (outFile === '/dev/null' || /^(\$null|nul)$/i.test(outFile)) return { lines: written, newState: state, status: 0 };
+  const saved = outFile && save ? save(state, outFile, text) : { error: 'no name' };
+  if ('error' in saved) return { lines: [{ text: 'curl: (23) Failure writing output to destination', type: 'error' }], newState: state, status: 23 };
+  return { lines: [...(silent ? [] : progressMeter(text.length + 1)), ...written], newState: saved.state, status: 0 };
 }
 
 export function handleNetwork(cmd: string, args: string[], newState: TerminalState, env: TerminalEnv = 'linux', io?: NetworkIO): CommandOutput {
@@ -93,8 +149,21 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
     }
 
     case 'curl': {
+      args = splitShortOptions('curl', args);
       const url = operands('curl', args)[0] ?? '';
       if (!url) return { lines: [{ text: 'Usage: curl [options] <url>', type: 'error' }], newState };
+      if (refusesHttps(newState, env, url)) {
+        return { lines: [{ text: `curl: (7) Failed to connect to ${SITE_HOST} port 443 after 1 ms: Couldn't connect to server`, type: 'error' }], newState, status: 7 };
+      }
+      const method = optionValue(args, '-X', '--request')?.toUpperCase() ?? (optionValue(args, '-d', '--data', '--data-raw', '-F', '--form') !== undefined ? 'POST' : 'GET');
+      const first = askSite(newState, env, url, method);
+      if (first) {
+        // -L goes where a 301 points; the only one here adds the final `/` of a folder.
+        const next = first.status === 301 && (args.includes('-L') || args.includes('--location')) ? askSite(newState, env, `${url}/`) : undefined;
+        const site = next ?? first;
+        const before = next && args.some((a) => ['-I', '--head', '-i', '--include'].includes(a)) ? [...first.headers, ''] : [];
+        return curlSite(args, { ...site, body: io ? io.charge(site.body) : site.body }, newState, save, before);
+      }
       const urlHost = url.replace(/^https?:\/\//, '').split('/')[0] ?? 'server';
       if (args.includes('-I') || args.includes('--head')) {
         return {
@@ -120,20 +189,14 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
         if (!outFile) return { lines: [{ text: 'curl: (23) Remote file name has no length', type: 'error' }], newState, status: 23 };
         const saved = save(newState, outFile, body);
         if ('error' in saved) return { lines: [{ text: `curl: (23) Failure writing output to destination, passed ${body.length} returned 0`, type: 'error' }], newState, status: 23 };
-        const size = String(body.length).padStart(5);
-        return {
-          lines: [
-            { text: '  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current', type: 'output' },
-            { text: '                                 Dload  Upload   Total   Spent    Left  Speed', type: 'output' },
-            { text: `100 ${size}  100 ${size}    0     0    450      0 --:--:-- --:--:-- --:--:--   450`, type: 'output' },
-          ],
-          newState: saved.state,
-        };
+        return { lines: progressMeter(body.length), newState: saved.state };
       }
       return { lines: [{ text: body, type: 'output' }], newState };
     }
 
     case 'wget': {
+      // In Windows PowerShell, `wget` is Invoke-WebRequest: it takes the same parameters.
+      if (env === 'windows' && args.some((a) => /^-(outfile|uri)$/i.test(a))) return handleNetwork('iwr', args, newState, env, io);
       // `-qO-` is `-q -O -`: split clustered short options, the value of -O may be glued on.
       args = args.flatMap((a) => {
         const m = /^-([a-zA-Z]*)O(.*)$/.exec(a);
@@ -167,17 +230,33 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
       }
       const url = operands('wget', args)[0] ?? '';
       if (!url) return { lines: [{ text: 'Usage: wget <url>', type: 'error' }], newState };
+      if (refusesHttps(newState, env, url)) {
+        return { lines: [{ text: `Connecting to ${SITE_HOST}:443... failed: Connection refused.`, type: 'error' }], newState, status: 4 };
+      }
+      const site = askSite(newState, env, url);
+      if (site && site.status >= 400) {
+        const quiet = args.includes('-q') || args.includes('--quiet');
+        const stamp = new Date().toISOString().slice(0, 19).replace('T', ' ');
+        return {
+          lines: quiet ? [] : [
+            { text: `HTTP request sent, awaiting response... ${site.status} ${site.reason}`, type: 'output' },
+            { text: `${stamp} ERROR ${site.status}: ${site.reason}.`, type: 'error' },
+          ],
+          newState, status: 8,
+        };
+      }
+      const content = site ? (io ? io.charge(site.body) : site.body) : downloadedContent(url);
       const named = optionValue(args, '-O', '--output-document');
       if (named === '-') {
         // `wget -qO- url`: the page goes to the screen (or the pipe), no file.
-        return { lines: [{ text: downloadedContent(url), type: 'output' }], newState };
+        return { lines: textLines(content), newState };
       }
       const folder = optionValue(args, '-P', '--directory-prefix');
       const base = named ?? (url.split('?')[0].split('/').pop() || 'index.html');
       const filename = folder && !named ? `${folder.replace(/\/+$/, '')}/${base}` : base;
       let state = newState;
       if (save) {
-        const saved = save(newState, filename, downloadedContent(url));
+        const saved = save(newState, filename, content);
         if ('error' in saved) return { lines: [{ text: `${filename}: ${saved.error}`, type: 'error' }], newState, status: 1 };
         state = saved.state;
       }
@@ -208,10 +287,20 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
       const outFile = at('-outfile');
       const url = at('-uri') ?? args.find((a, i) => !a.startsWith('-') && !lower[i - 1]?.startsWith('-')) ?? '';
       if (!url) return { lines: [{ text: 'Usage: Invoke-WebRequest -Uri <url>', type: 'error' }], newState };
+      if (refusesHttps(newState, env, url)) {
+        return { lines: [{ text: `Invoke-WebRequest: Connection refused (${SITE_HOST}:443)`, type: 'error' }], newState, status: 1 };
+      }
+      const site = askSite(newState, env, url);
+      if (site && site.status >= 400) {
+        // PowerShell 7.6 shows the text of the error page, without its tags.
+        const page = `${site.status} ${site.reason}`;
+        return { lines: ['Invoke-WebRequest: ', page, '', page, site.headers[1].replace('Server: ', '')].map((text) => ({ text, type: 'error' as const })), newState, status: 1 };
+      }
+      const content = site ? (io ? io.charge(site.body) : site.body) : downloadedContent(url);
       if (outFile) {
         let state = newState;
         if (save) {
-          const saved = save(newState, outFile, downloadedContent(url));
+          const saved = save(newState, outFile, content);
           if ('error' in saved) return { lines: [{ text: `Invoke-WebRequest: ${saved.error}`, type: 'error' }], newState, status: 1 };
           state = saved.state;
         }
@@ -227,7 +316,7 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
         lines: [
           { text: 'StatusCode        : 200', type: 'output' },
           { text: 'StatusDescription : OK', type: 'output' },
-          { text: `Content           : {"url":"${url}","status":"ok"}`, type: 'output' },
+          ...textLines(`Content           : ${content}`),
         ],
         newState,
       };
@@ -242,7 +331,7 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
           { text: 'Address: 8.8.8.8#53', type: 'output' },
           { text: 'Non-authoritative answer:', type: 'output' },
           { text: `Name: ${host}`, type: 'output' },
-          { text: 'Address: 142.250.74.46', type: 'output' },
+          { text: `Address: ${fakeIp(host)}`, type: 'output' },
         ],
         newState,
       };
@@ -271,7 +360,7 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
         lines: [
           { text: 'Name                           Type TTL  Section IPAddress', type: 'output' },
           { text: '----                           ---- ---  ------- ---------', type: 'output' },
-          { text: `${host.padEnd(31)}A    299  Answer  142.250.74.46`, type: 'output' },
+          { text: `${host.padEnd(31)}A    299  Answer  ${fakeIp(host)}`, type: 'output' },
         ],
         newState,
       };
@@ -316,6 +405,10 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
       if (args.length < 2) return { lines: [{ text: 'Usage: scp <source> user@host:<dest>', type: 'error' }], newState };
       const files = operands('scp', args);
       if (files.length < 2) return { lines: [{ text: 'usage: scp [-346ABCOpqRrsTv] [-c cipher] [-D sftp_server_path] [-F ssh_config] [-i identity_file] [-J destination] [-l limit] [-o ssh_option] [-P port] [-S program] [-X sftp_option] source ... target', type: 'error' }], newState, status: 1 };
+      const missing = files.slice(0, -1).filter((f) => !f.includes(':') && io && !io.exists(newState, f));
+      if (missing.length) {
+        return { lines: missing.map((f) => ({ text: `scp: stat local "${f}": No such file or directory`, type: 'error' as const })), newState, status: 255 };
+      }
       // The progress line shows the file name, without its folder.
       const src = (files[0].split(':').pop() ?? files[0]).replace(/\/+$/, '').split('/').pop() || files[0];
       return { lines: [{ text: `${src}      100%  1024   512.0KB/s   00:00`, type: 'success' }], newState };

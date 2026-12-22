@@ -1,4 +1,5 @@
 /** Module « Fichiers & Dossiers » in English. Guarded by src/test/i18n/lessons.test.ts. */
+import { FICHIERS_DISQUE_EN } from './fichiers-disque';
 import type { ModuleBody } from './types';
 
 export const FICHIERS_EN: ModuleBody = {
@@ -10,18 +11,33 @@ export const FICHIERS_EN: ModuleBody = {
         {
           content:
             'The `mkdir` command (Make Directory) creates a new directory. You can create one or several directories at once.',
+          contentByEnv: {
+            windows: 'The `mkdir` command (Make Directory) creates a new directory. You can create one or several directories at a time. In PowerShell, `mkdir` is a short form of `New-Item -ItemType Directory`.',
+          },
         },
         {
           content: '$ mkdir mon-dossier\n$ ls\ndocuments  downloads  mon-dossier  projets',
+          contentByEnv: {
+            windows: 'PS> mkdir mon-dossier\n# PowerShell shows the details of the folder it created\nPS> Get-ChildItem -Directory -Name\ndocuments\ndownloads\nmon-dossier\nprojets',
+          },
           label: 'Create a directory',
         },
         {
           content: '$ mkdir -p projets/web/css\n$ ls projets/web\ncss',
+          contentByEnv: {
+            windows: 'PS> mkdir projets\\web\\css\n# PowerShell shows the details of the folder it created\nPS> Get-ChildItem projets\\web -Name\ncss',
+          },
           label: 'Create nested directories (-p)',
+          labelByEnv: {
+            windows: 'Create nested directories',
+          },
         },
         {
           content:
             'The `-p` option (parents) automatically creates all the intermediate directories if they do not exist yet.',
+          contentByEnv: {
+            windows: 'In PowerShell, `mkdir` creates all the intermediate directories by itself if they do not exist yet: no option to add.',
+          },
         },
         {
           content:
@@ -29,14 +45,8 @@ export const FICHIERS_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction: 'Create a new directory called `test` with `mkdir test`.',
-        instructionByEnv: {
-          windows: 'Create a `test` directory with `New-Item -ItemType Directory -Name test` or simply `mkdir test`.',
-        },
-        hint: 'Type "mkdir test" and press Enter',
-        hintByEnv: {
-          windows: 'Type "mkdir test" (it also works in PowerShell) or "New-Item -ItemType Directory -Name test"',
-        },
+        instruction: 'Create a new directory named `test`.',
+        hint: 'The short form of “Make Directory”, then the name to give it.',
         successMessage: 'Great! You have created your first directory.',
       },
     },
@@ -46,13 +56,22 @@ export const FICHIERS_EN: ModuleBody = {
         {
           content:
             'The `touch` command creates an empty file if it does not exist. If the file already exists, the command updates the modification date of that file.',
+          contentByEnv: {
+            windows: 'In PowerShell, `New-Item` (alias `ni`) creates an empty file. If the file already exists, the command displays an error instead of overwriting it. It is the equivalent of `touch` on Linux and macOS.',
+          },
         },
         {
           content: '$ touch fichier.txt\n$ ls\ndocuments  downloads  fichier.txt  projets',
+          contentByEnv: {
+            windows: 'PS> New-Item fichier.txt\nPS> Get-ChildItem -Name -Filter *.txt\nfichier.txt',
+          },
           label: 'Create a file',
         },
         {
           content: '$ touch a.txt b.txt c.txt\n$ ls\na.txt  b.txt  c.txt  documents  downloads  projets',
+          contentByEnv: {
+            windows: 'PS> New-Item a.txt, b.txt, c.txt\nPS> Get-ChildItem -Name -Filter *.txt\na.txt\nb.txt\nc.txt',
+          },
           label: 'Create several files',
         },
         {
@@ -61,14 +80,9 @@ export const FICHIERS_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction: 'Create a file named `memo.txt` with `touch memo.txt`.',
-        instructionByEnv: {
-          windows: 'Create a `memo.txt` file with `New-Item -ItemType File -Name memo.txt`.',
-        },
-        hint: 'Type "touch memo.txt" and press Enter',
-        hintByEnv: {
-          windows: 'Type "New-Item -ItemType File -Name memo.txt" or its alias "ni memo.txt"',
-        },
+        instruction: 'Create an empty file named `memo.txt`.',
+        hint: 'The command of the lesson, then the name of the file to create.',
+        hintByEnv: { windows: 'A verb (New) and a noun (Item), joined by a hyphen, then the name of the file to create.' },
         successMessage: 'Perfect! You know how to create files from the terminal.',
       },
     },
@@ -78,33 +92,45 @@ export const FICHIERS_EN: ModuleBody = {
         {
           content:
             'The `cp` command (copy) copies a file to a new destination. The source file is not modified.',
+          contentByEnv: {
+            windows: 'The `Copy-Item` command (shortcuts: `cp`, `copy`) copies a file to a new destination. The source file is not modified.',
+          },
         },
         {
-          content: '$ cp documents/notes.txt documents/notes-backup.txt\n$ ls documents\nnotes-backup.txt  notes.txt  rapport.md',
+          content: '$ cp documents/rapport.md documents/rapport-backup.md\n$ ls documents\nnotes.txt  rapport-backup.md  rapport.md',
+          contentByEnv: {
+            windows: 'PS> Copy-Item documents\\rapport.md documents\\rapport-backup.md\nPS> Get-ChildItem documents -Name\nnotes.txt\nrapport-backup.md\nrapport.md',
+          },
           label: 'Copy a file',
         },
         {
           content: '$ cp -r documents documents-backup\n$ ls\ndocuments  documents-backup  downloads  projets',
+          contentByEnv: {
+            windows: 'PS> Copy-Item -Recurse documents documents-backup\nPS> Get-ChildItem -Directory -Name\ndocuments\ndocuments-backup\ndownloads\nprojets',
+          },
           label: 'Copy a directory (-r)',
+          labelByEnv: {
+            windows: 'Copy a directory (-Recurse)',
+          },
         },
         {
           content:
             'To copy a directory, you must use the `-r` option (recursive). Without it, `cp` will fail with an error message.',
+          contentByEnv: {
+            windows: 'To copy a directory with its contents, add `-Recurse`. Without it, `Copy-Item` creates an empty directory, without a word.',
+          },
         },
         {
           content:
             'You can also copy a file into a directory: `cp fichier.txt dossier/` will copy the file into that folder and keep its name.',
+          contentByEnv: {
+            windows: 'You can also copy a file to a directory: `Copy-Item fichier.txt dossier` will copy the file into that folder, keeping its name.',
+          },
         },
       ],
       exercise: {
-        instruction: 'Copy the file `documents/notes.txt` to `documents/notes-copy.txt`.',
-        instructionByEnv: {
-          windows: 'Copy `documents/notes.txt` to `documents/notes-copy.txt` with `Copy-Item`.',
-        },
-        hint: 'Use "cp documents/notes.txt documents/notes-copy.txt"',
-        hintByEnv: {
-          windows: 'Type "Copy-Item documents/notes.txt documents/notes-copy.txt"',
-        },
+        instruction: 'Make a copy of `documents/notes.txt`. It must be called `notes-copy.txt` and stay in `documents`.',
+        hint: 'Two paths to give: first the file to copy, then the path of the copy, directory and name included.',
         successMessage: 'Excellent! You have mastered copying files.',
       },
     },
@@ -114,6 +140,9 @@ export const FICHIERS_EN: ModuleBody = {
         {
           content:
             'The `mv` command (move) moves a file or a directory. It is also used to rename files.',
+          contentByEnv: {
+            windows: 'The `Move-Item` command (shortcuts: `mv`, `move`) moves a file or a directory. It is also used to rename files.',
+          },
         },
         {
           content: '$ mv documents/notes.txt .\n$ ls\ndocuments  downloads  notes.txt  projets',
@@ -139,14 +168,8 @@ export const FICHIERS_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction: 'Rename `documents/rapport.md` to `documents/rapport-final.md`.',
-        instructionByEnv: {
-          windows: 'Rename the file with `Move-Item documents/rapport.md documents/rapport-final.md`.',
-        },
-        hint: 'Use "mv documents/rapport.md documents/rapport-final.md"',
-        hintByEnv: {
-          windows: 'Type "Move-Item documents/rapport.md documents/rapport-final.md"',
-        },
+        instruction: 'Rename `documents/rapport.md`: it must be called `rapport-final.md` and stay in `documents`.',
+        hint: 'Renaming is moving to a new name. Give the old path, then the new one, directory included.',
         successMessage: 'Well done! You now know how to move and rename files.',
       },
     },
@@ -156,6 +179,9 @@ export const FICHIERS_EN: ModuleBody = {
         {
           content:
             'The `rm` command (remove) deletes files. Careful: the deletion is permanent, there is no Trash or Recycle Bin to get the file back from!',
+          contentByEnv: {
+            windows: 'The `Remove-Item` command (shortcuts: `rm`, `del`) deletes files. Careful: the deletion is permanent, there is no Trash or Recycle Bin to get the file back from!',
+          },
         },
         {
           content: '$ touch brouillon.txt\n$ rm brouillon.txt\n$ ls\ndocuments  downloads  projets',
@@ -194,14 +220,9 @@ export const FICHIERS_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction: 'Delete the file `documents/notes.txt` with `rm`.',
-        instructionByEnv: {
-          windows: 'Delete `documents/notes.txt` with `Remove-Item documents/notes.txt`.',
-        },
-        hint: 'Type "rm documents/notes.txt"',
-        hintByEnv: {
-          windows: 'Type "Remove-Item documents/notes.txt" or its alias "del documents/notes.txt"',
-        },
+        instruction: 'Delete `documents/notes.txt`, and nothing else.',
+        hint: 'The command that deletes, then the path of the file. No option: it is for directories.',
+        hintByEnv: { windows: 'A verb (Remove) and a noun (Item), joined by a hyphen, then the path of the file.' },
         successMessage: 'Perfect! You know how to delete files. Use this command with care!',
       },
     },
@@ -217,27 +238,27 @@ export const FICHIERS_EN: ModuleBody = {
           },
         },
         {
-          content: '$ mkdir -p archives/2025 archives/2026\n$ ls archives\n2025  2026',
+          content: '$ mkdir -p photos/2024 photos/2025\n$ ls photos\n2024  2025',
           label: 'Create several nested folders (-p)',
           contentByEnv: {
-            windows: '# mkdir also creates the missing parent folders; a comma separates several paths\nPS> mkdir archives\\2025, archives\\2026\n# PowerShell shows the details of the folders created\nPS> Get-ChildItem archives -Name\n2025\n2026',
+            windows: '# mkdir also creates the missing parent folders; the comma separates several paths\nPS> mkdir photos\\2024, photos\\2025\n# PowerShell shows the details of the folders it created\nPS> Get-ChildItem photos -Name\n2024\n2025',
           },
         },
         {
-          content: '$ mkdir -p archives/2026\n$ cp -r documents archives/2026\n$ ls archives/2026/documents\nnotes.txt  rapport.md',
+          content: '$ mkdir sauvegarde\n$ cp -r projets sauvegarde\n$ ls sauvegarde/projets\nREADME.md  script.sh',
           label: 'Copy a folder with everything in it (-r)',
           labelByEnv: { windows: 'Copy a folder with everything in it (-Recurse)' },
           contentByEnv: {
-            windows: 'PS> mkdir archives\\2026\n# PowerShell shows the details of the folder created\nPS> Copy-Item -Recurse documents archives\\2026\nPS> Get-ChildItem archives\\2026\\documents -Name\nnotes.txt\nrapport.md',
+            windows: 'PS> mkdir sauvegarde\n# PowerShell shows the details of the folder it created\nPS> Copy-Item -Recurse projets sauvegarde\nPS> Get-ChildItem sauvegarde\\projets -Name\n.env\nREADME.md\nscript.sh',
           },
         },
         {
-          content: '$ rmdir downloads\n$ rmdir documents\nrmdir: failed to remove \'documents\': Directory not empty',
+          content: '$ mkdir brouillons\n$ rmdir brouillons\n$ rmdir documents\nrmdir: failed to remove \'documents\': Directory not empty',
           label: 'rmdir: delete an empty folder, and only an empty one',
           labelByEnv: { windows: 'Remove-Item: an empty folder goes without a question' },
           contentByEnv: {
-            macos: '$ rmdir downloads\n$ rmdir documents\nrmdir: documents: Directory not empty',
-            windows: 'PS> Remove-Item downloads\n# downloads was empty: deleted without a question\nPS> Remove-Item documents\n# documents holds files: PowerShell asks for a confirmation first',
+            macos: '$ mkdir brouillons\n$ rmdir brouillons\n$ rmdir documents\nrmdir: documents: Directory not empty',
+            windows: 'PS> mkdir brouillons\nPS> Remove-Item brouillons\n# brouillons was empty: deleted without a question\nPS> Remove-Item documents\n# documents contains files: PowerShell asks for a confirmation first',
           },
         },
         {
@@ -267,30 +288,25 @@ export const FICHIERS_EN: ModuleBody = {
       ],
       exercise: {
         instruction: 'Prepare a backup: create `archives/2026`, copy the whole `documents` folder into it, then delete the empty `downloads` folder.',
-        instructionByEnv: {
-          windows: 'Prepare a backup: create `archives\\2026`, copy the whole `documents` folder into it, then delete the empty `downloads` folder.',
-        },
-        hint: 'Follow the steps one by one: each one gives its command.',
-        hintByEnv: { windows: 'Follow the steps one by one: each one gives its PowerShell command.' },
+        instructionByEnv: { windows: 'Prepare a backup: create `archives\\2026`, copy the whole `documents` folder into it, then delete the empty `downloads` folder.' },
+        hint: 'Each step says the result to reach. The theory shows the command with another example: adapt it.',
         successMessage: 'You know how to organise a tree: create in one go, copy a whole folder and carefully delete the empty folders.',
         steps: [
           {
-            instruction: 'Create `archives/2026` in a single command with `mkdir -p archives/2026`.',
-            instructionByEnv: { windows: 'Create `archives\\2026` in a single command with `mkdir archives\\2026`.' },
-            hint: 'Type: mkdir -p archives/2026',
-            hintByEnv: { windows: 'Type: mkdir archives\\2026' },
+            instruction: 'Create `archives/2026` in a single command. Careful: `archives` does not exist yet.',
+            instructionByEnv: { windows: 'Create `archives\\2026` in a single command. Careful: `archives` does not exist yet.' },
+            hint: 'One option of `mkdir` also creates the missing parents.',
+            hintByEnv: { windows: 'In PowerShell, `mkdir` creates the missing parents by itself: give it the full path.' },
           },
           {
-            instruction: 'Copy the whole `documents` folder into `archives/2026` with `cp -r documents archives/2026`.',
-            instructionByEnv: { windows: 'Copy the whole `documents` folder into `archives\\2026` with `Copy-Item -Recurse documents archives\\2026`.' },
-            hint: 'Type: cp -r documents archives/2026',
-            hintByEnv: { windows: 'Type: Copy-Item -Recurse documents archives\\2026' },
+            instruction: 'Copy the whole `documents` folder into `archives/2026`, with its files.',
+            instructionByEnv: { windows: 'Copy the whole `documents` folder into `archives\\2026`, with its files.' },
+            hint: 'For a folder, the copy needs an option. Then what you copy, then where to put it.',
           },
           {
-            instruction: 'The `downloads` folder is empty: delete it with `rmdir downloads`.',
-            instructionByEnv: { windows: 'The `downloads` folder is empty: delete it with `Remove-Item downloads`.' },
-            hint: 'Type: rmdir downloads',
-            hintByEnv: { windows: 'Type: Remove-Item downloads' },
+            instruction: 'The `downloads` folder is empty: delete it.',
+            hint: 'One command only deletes empty folders: it is the safest one here.',
+            hintByEnv: { windows: 'The command that deletes a file also deletes an empty folder, without an option.' },
           },
         ],
       },
@@ -307,19 +323,19 @@ export const FICHIERS_EN: ModuleBody = {
           },
         },
         {
-          content: '$ find . -name \'*.md\' | sort\n./documents/rapport.md\n./projets/README.md\n$ find . -iname \'readme*\'\n./projets/README.md',
+          content: '$ find . -name \'*.txt\' | sort\n./documents/notes.txt\n$ find . -iname \'readme*\'\n./projets/README.md',
           label: 'Search by name (-name, -iname)',
           labelByEnv: { windows: 'Search by name (-Filter)' },
           contentByEnv: {
-            windows: 'PS> Get-ChildItem -Recurse -Filter *.md -Name\ndocuments\\rapport.md\nprojets\\README.md\n# On Windows, upper and lower case do not matter\nPS> Get-ChildItem -Recurse -Filter readme* -Name\nprojets\\README.md',
+            windows: 'PS> Get-ChildItem -Recurse -Filter *.txt -Name\ndocuments\\notes.txt\n# On Windows, capital letters do not matter\nPS> Get-ChildItem -Recurse -Filter readme* -Name\nprojets\\README.md',
           },
         },
         {
-          content: '$ find . -type d | sort\n.\n./documents\n./downloads\n./projets\n$ find projets -type f | sort\nprojets/.env\nprojets/README.md\nprojets/script.sh',
+          content: '$ find projets -type d\nprojets\n$ find projets -type f | sort\nprojets/.env\nprojets/README.md\nprojets/script.sh',
           label: 'Search by type: d = folder, f = file',
           labelByEnv: { windows: 'Only the folders (-Directory) or the files (-File)' },
           contentByEnv: {
-            windows: 'PS> Get-ChildItem -Recurse -Directory -Name\ndocuments\ndownloads\nprojets\nPS> Get-ChildItem projets -Recurse -File -Name\n.env\nREADME.md\nscript.sh',
+            windows: 'PS> mkdir projets\\web\\css\nPS> Get-ChildItem projets -Recurse -Directory -Name\nweb\nweb\\css\nPS> Get-ChildItem projets -Recurse -File -Name\n.env\nREADME.md\nscript.sh',
           },
         },
         {
@@ -332,7 +348,7 @@ export const FICHIERS_EN: ModuleBody = {
         },
         {
           content:
-            'Put the pattern in single quotes: `find . -name \'*.md\'`. Without them, the shell replaces `*.md` with the `.md` files of the current folder BEFORE running `find`, and the search no longer uses the right pattern.',
+            'Put the pattern between single quotes: `find . -name \'*.txt\'`. Without them, the shell replaces `*.txt` with the `.txt` files of the current folder BEFORE running `find`, and the search no longer uses the right pattern.',
           contentByEnv: {
             windows:
               'PowerShell does not replace `*.md` before running the command: `-Filter` reads it. Quotes are still useful as soon as a name holds a space: `-Filter \'mes notes*\'`.',
@@ -349,26 +365,22 @@ export const FICHIERS_EN: ModuleBody = {
       ],
       exercise: {
         instruction: 'Search your home folder: find the Markdown files, list the folders, then track down a forgotten `.env` file.',
-        hint: 'Follow the steps one by one: each one gives its command.',
+        hint: 'Each step says the result to reach. The theory shows the command with another example: adapt it.',
         successMessage: 'You can find any file, even buried three folders down. Keep the reflex: a stray `.env` is the first thing an attacker looks for.',
         steps: [
           {
-            instruction: 'Find every `.md` file with `find . -name \'*.md\'`.',
-            instructionByEnv: { windows: 'Find every `.md` file with `Get-ChildItem -Recurse -Filter *.md -Name`.' },
-            hint: 'Type: find . -name \'*.md\'',
-            hintByEnv: { windows: 'Type: Get-ChildItem -Recurse -Filter *.md -Name' },
+            instruction: 'Find all the `.md` files, here and in every folder below.',
+            hint: 'First the place to search (the dot), then the name criterion. The star replaces the start of the name.',
+            hintByEnv: { windows: 'Three parameters: one to go down into the folders, one to filter the names, one to display only the paths.' },
           },
           {
-            instruction: 'List only the folders with `find . -type d`.',
-            instructionByEnv: { windows: 'List only the folders with `Get-ChildItem -Recurse -Directory -Name`.' },
-            hint: 'Type: find . -type d',
-            hintByEnv: { windows: 'Type: Get-ChildItem -Recurse -Directory -Name' },
+            instruction: 'Now list all the folders, and only the folders.',
+            hint: 'Search by type instead of name: one letter stands for folders.',
+            hintByEnv: { windows: 'One parameter only keeps the folders. Keep going down everywhere.' },
           },
           {
-            instruction: 'A `.env` file (passwords, in real life) is lying around somewhere: find it with `find . -name \'.env\'`.',
-            instructionByEnv: { windows: 'A `.env` file (passwords, in real life) is lying around somewhere: find it with `Get-ChildItem -Recurse -Filter .env -Name`.' },
-            hint: 'Type: find . -name \'.env\'',
-            hintByEnv: { windows: 'Type: Get-ChildItem -Recurse -Filter .env -Name' },
+            instruction: 'A `.env` file (passwords, in real life) is lying around somewhere: find it.',
+            hint: 'As in the first step, with the exact name of the file.',
           },
         ],
       },
@@ -436,5 +448,6 @@ export const FICHIERS_EN: ModuleBody = {
         ],
       },
     },
+    ...FICHIERS_DISQUE_EN,
   },
 };

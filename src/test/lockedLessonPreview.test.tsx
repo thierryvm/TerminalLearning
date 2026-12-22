@@ -15,6 +15,7 @@ let unlocked = (id: string) => id === 'navigation';
 vi.mock('../app/context/ProgressContext', () => ({
   useProgress: () => ({
     completeLesson: vi.fn(),
+    isLessonEarned: () => false,
     isLessonCompleted: () => false,
     isModuleUnlocked: (id: string) => unlocked(id),
     unlockTree: [
@@ -51,7 +52,7 @@ beforeEach(() => {
 describe('locked lesson preview', () => {
   it('is never a dead end: the way back and Précédent / Suivant, as in an open lesson', () => {
     open('/app/learn/lecture/head-tail');
-    fireEvent.click(screen.getByRole('button', { name: 'Passer à la leçon suivante' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Suivant : passer à la leçon suivante' }));
     const next = screen.getByTestId('where').textContent;
     expect(next).toMatch(/^\/app\/learn\//);
     expect(next).not.toBe('/app/learn/lecture/head-tail');

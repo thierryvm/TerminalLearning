@@ -41,6 +41,26 @@ export const systeme: CategoryEn = {
         'All the information: system, machine name, kernel version, architecture.',
       ],
     },
+    df: {
+      syntax: 'df [-h] [folder]',
+      summary: 'Show the free room on the disk',
+      errors: ['Forgetting -h: sizes are then shown in blocks, hard to read'],
+      examples: [
+        'The room taken and the room left on the disk you are on. -h writes sizes in M and G.',
+        'All the disks and volumes of the system.',
+        'The room taken and the room left on disk C, in gigabytes.',
+      ],
+    },
+    du: {
+      syntax: 'du [-h] [-s] [folder]',
+      summary: 'Measure the room a folder takes',
+      errors: ['Forgetting -s: du then shows one line per inner folder'],
+      examples: [
+        'The total size of the folder, on a single line (-s) and easy to read (-h).',
+        'The size of each item of the current folder, the heaviest last.',
+        'Adds up the size of all the files of the folder, in bytes. Add / 1MB for megabytes.',
+      ],
+    },
     getcomputerinfo: {
       summary: 'Show detailed information about the Windows system',
       errors: [],
@@ -120,6 +140,21 @@ export const systeme: CategoryEn = {
         'Lists the software installed on the machine.',
       ],
     },
+    journalctl: {
+      syntax: 'journalctl [-u service] [-p level] [--since moment] [-n lines]',
+      summary: 'Read the logs of the system',
+      errors: [
+        'Forgetting sudo: without it, you only see the lines of your own programs.',
+        'Reading the whole log at once: filter by service (-u), by severity (-p err) or by date (--since "1 hour ago").',
+        'macOS has no journalctl: its log is read with log show.',
+      ],
+      examples: [
+        'The last 5 lines of the log: the date, the machine, the program and its message.',
+        '-u keeps only the lines of one service.',
+        '--since chooses the starting date, -g looks for a word in the messages.',
+        'The last 10 events of the Windows System log. The other logs: Application and Security.',
+      ],
+    },
   },
 };
 
@@ -193,6 +228,31 @@ export const permissions: CategoryEn = {
       examples: [
         'Shows the owner and the access permissions of the file.',
         'Format-List shows each property on its own line: easier to read.',
+      ],
+    },
+    who: {
+      summary: 'See who is logged in on the machine right now',
+      errors: [
+        'Mixing up who and whoami: whoami gives your account, who lists every open session.',
+        'Windows: query user exists on the Pro and Server editions, not on the Home edition.',
+      ],
+      examples: [
+        'One line per session: the account, the terminal, the time of arrival and, in brackets, the machine it came from (or the terminal, for a session opened on the spot).',
+        '-b gives the time of the last start of the machine.',
+        'The list of Windows sessions. The > sign marks yours.',
+      ],
+    },
+    last: {
+      syntax: 'last [-n number] [account]',
+      summary: 'Read the history of logins again',
+      errors: [
+        'Believing that no trace proves there was no intrusion: an attacker who became root can erase this file (/var/log/wtmp).',
+        'Windows: the Security log needs a terminal opened as administrator.',
+      ],
+      examples: [
+        'The logins, from the most recent to the oldest: account, terminal, origin, start, end and duration.',
+        'Only the last 3 lines.',
+        'Windows records each successful login under the number 4624, and each failure under 4625.',
       ],
     },
   },

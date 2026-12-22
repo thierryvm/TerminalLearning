@@ -109,6 +109,12 @@ export interface GitState {
   stash?: GitStashEntry[];
 }
 
+/** The two settings of a Windows firewall profile the simulator acts on. */
+export interface FirewallProfile {
+  enabled: boolean;
+  logBlocked: boolean;
+}
+
 export interface TerminalState {
   root: DirectoryNode;
   cwd: string[];
@@ -120,11 +126,21 @@ export interface TerminalState {
   user: string;
   hostname: string;
   envVars: Record<string, string>;
+  /** Variables set without `export` (`X=5`, PowerShell's `$x = 5`): this shell sees them, not the programs it starts. */
+  shellVars?: Record<string, string>;
+  /** Exit status of the last command, what `$?` shows (absent = 0). */
+  lastStatus?: number;
+  /** `alias ll='ls -la'`: the short names this shell knows. */
+  aliases?: Record<string, string>;
   git?: GitState;
   /** Running processes, once one was stopped (absent = the default table of `commands/processes.ts`). */
   processes?: import('./processes').SimProcess[];
   /** PowerShell execution policy set by Set-ExecutionPolicy (absent = Windows default, Restricted). */
   executionPolicy?: string;
+  /** Windows firewall profiles that differ from the default (`commands/firewall.ts`). */
+  firewall?: Record<string, FirewallProfile>;
+  /** Logins, open ports and logs of the machine (absent = the default ones of `commands/activity.ts`). */
+  activity?: import('./activity').MachineActivity;
   /** `git config` values the learner set (`user.name`, `core.editor`…), on top of the simulator's defaults. */
   gitConfig?: Record<string, string>;
 }
@@ -139,6 +155,14 @@ export interface CommandOutput {
    * printed an error line.
    */
   status?: number;
+  /**
+   * PowerShell `Write-Host` writes to the host (information stream), never to
+   * the success stream: `>` and `|` do not capture it, it always reaches the
+   * screen (PowerShell 7: the file is created empty, the text is shown).
+   */
+  toHost?: boolean;
+  /** The output does not end with a newline (`echo -n`, `printf "hi"`): the next command of the pipe must not see one. */
+  openEnded?: boolean;
 }
 
 /**
@@ -157,4 +181,6 @@ export interface OutputLine {
   type: 'output' | 'error' | 'success' | 'info' | 'removed';
   /** Coloured pieces of `text`, only for output that reaches the screen (never into a pipe or a file). */
   parts?: OutputPart[];
+  /** A note the real program writes to its error stream: `2>` moves it like an error, without the red. */
+  stderr?: true;
 }
