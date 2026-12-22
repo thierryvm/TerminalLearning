@@ -47,7 +47,7 @@ const buttonVariants = cva(
         "emerald-soft":
           "bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/20 transition-colors focus-visible:border-emerald-500/20 focus-visible:ring-emerald-500/60 focus-visible:ring-2 focus-visible:ring-offset-0",
         // Terminal Learning — title of a clickable card (Dashboard modules).
-        // No own ring: the parent card shows it via has-[button:focus-visible].
+        // No own ring: the parent card shows it via `data-card-title`.
         "tl-card-title":
           "justify-start text-left whitespace-normal font-normal rounded-sm focus-visible:ring-0",
         // Terminal Learning — list row (Dashboard recent lessons, THI-95)

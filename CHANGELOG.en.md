@@ -107,9 +107,9 @@
 
 **The challenge:** doing the course again from the start was impossible. The “Reset” button of a lesson gave a fresh terminal, but still said “Exercise already done”. And putting everything back to zero would have closed the modules already earned.
 
-**The decision:** “Reset” now shows the exercise as on the first day. The dashboard gains “Start over”, with a confirmation: the lessons are to do again, and are archived instead of erased. What was passed once therefore keeps its modules open, on every device of the account.
+**The decision:** “Reset” now shows the exercise as on the first day. The dashboard gains “Start over”, with a confirmation: the lessons are to do again, and are archived instead of erased. What was passed once therefore keeps its modules open, on every device of the account. Each module already started also has its own “Start this module over” button, which leaves the others as they are.
 
-**The impact:** the progress shown goes back to 0, nothing closes. Homework, path exams and certificates do not move. 19 new tests, including a restart made offline and another one started in the middle of a sync.
+**The impact:** the progress shown goes back to 0, nothing closes. Homework, path exams and certificates do not move. 29 new tests, including a restart made offline and another one started in the middle of a sync.
 
 ---
 

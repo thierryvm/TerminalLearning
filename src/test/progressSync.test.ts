@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  completeState, getDelta, mergeProgress, restartState, settleLessons,
+  completeState, getDelta, mergeProgress, restartState, settleLessons, settleRestarts,
   type ProgressState, type RemoteLesson,
 } from '../app/lib/progressSync';
 
@@ -85,10 +85,10 @@ describe('restart (« Recommencer à zéro »)', () => {
   const before = done({ 'nav/pwd': true, 'nav/ls': true });
 
   it('archives everything done, and a second restart loses nothing', () => {
-    const again = completeState(restartState(before, false), 'nav/pwd');
+    const again = completeState(restartState(before, false, { scope: '*', id: 1 }), 'nav/pwd');
     expect(again.completedLessons).toEqual({ 'nav/pwd': true });
     expect(again.archivedLessons).toEqual({ 'nav/ls': true });
-    expect(restartState(again, false)).toEqual({
+    expect(restartState(again, false, { scope: '*', id: 1 })).toEqual({
       completedLessons: {},
       archivedLessons: { 'nav/pwd': true, 'nav/ls': true },
     });
@@ -104,13 +104,13 @@ describe('restart (« Recommencer à zéro »)', () => {
   });
 
   it('a lesson done again on another device is done here too', () => {
-    const merged = mergeProgress(restartState(before, false), remote([{ id: 'nav/pwd', completed: true }]));
+    const merged = mergeProgress(restartState(before, false, { scope: '*', id: 1 }), remote([{ id: 'nav/pwd', completed: true }]));
     expect(merged.completedLessons).toEqual({ 'nav/pwd': true });
     expect(merged.archivedLessons).toEqual({ 'nav/ls': true });
   });
 
   it('a lesson done again here and not sent yet wins over the archive, and is sent', () => {
-    const state = completeState(restartState(before, false), 'nav/pwd');
+    const state = completeState(restartState(before, false, { scope: '*', id: 1 }), 'nav/pwd');
     const rows = remote([
       { id: 'nav/pwd', completed: true, archived: true },
       { id: 'nav/ls', completed: true, archived: true },
@@ -121,11 +121,19 @@ describe('restart (« Recommencer à zéro »)', () => {
   });
 
   it('a restart not sent yet is not undone by the rows from before it', () => {
-    const merged = mergeProgress(restartState(before, true), remote([
+    const merged = mergeProgress(restartState(before, true, { scope: '*', id: 1 }), remote([
       { id: 'nav/pwd', completed: true },
       { id: 'nav/cd', completed: true },
     ]));
     expect(merged.completedLessons).toEqual({});
     expect(merged.archivedLessons).toEqual({ 'nav/pwd': true, 'nav/ls': true, 'nav/cd': true });
+  });
+
+  it('an answer settles its restart and the earlier ones it covers, never a later one', () => {
+    const state = { completedLessons: {}, restartPending: [
+      { scope: 'nav', id: 1 }, { scope: 'git', id: 2 }, { scope: 'nav', id: 3 }, { scope: 'nav', id: 5 },
+    ] };
+    expect(settleRestarts(state, [{ scope: 'nav', id: 3 }]).restartPending).toEqual([{ scope: 'git', id: 2 }, { scope: 'nav', id: 5 }]);
+    expect(settleRestarts(state, [{ scope: '*', id: 4 }]).restartPending).toEqual([{ scope: 'nav', id: 5 }]);
   });
 });

@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 import { APP_COPY } from '../../i18n/app';
 import { useLocale } from '../../i18n/locale';
+import { useRestartSteps } from './useRestartSteps';
 
 /**
  * « Recommencer à zéro »: every lesson to do again, nothing locked again.
@@ -11,22 +11,7 @@ import { useLocale } from '../../i18n/locale';
  */
 export function RestartCard({ totalCompleted, onRestart }: { totalCompleted: number; onRestart: () => void }) {
   const t = APP_COPY[useLocale()].dashboard.restart;
-  const [step, setStep] = useState<'idle' | 'confirm' | 'done'>('idle');
-  const cancel = useRef<HTMLButtonElement>(null);
-  const start = useRef<HTMLButtonElement>(null);
-  const message = useRef<HTMLParagraphElement>(null);
-
-  // The clicked button leaves the page at each step: the focus follows.
-  const move = useRef(false);
-  const go = (next: typeof step) => {
-    move.current = true;
-    setStep(next);
-  };
-  useEffect(() => {
-    if (!move.current) return;
-    move.current = false;
-    ({ idle: start, confirm: cancel, done: message })[step].current?.focus();
-  }, [step]);
+  const { step, go, start, cancel, message } = useRestartSteps();
 
   if (totalCompleted === 0) {
     if (step !== 'done') return null;
