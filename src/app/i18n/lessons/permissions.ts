@@ -363,6 +363,7 @@ export const PERMISSIONS_EN: ModuleBody = {
           },
         ],
         successMessage: 'Well done! You found the hole like an attacker, then closed it like an administrator.',
+        successMessageByEnv: { windows: 'Well done! You read who has rights on the file, then which account you are acting as: the first two questions of a rights audit.' },
       },
     },
     'security-permissions': {

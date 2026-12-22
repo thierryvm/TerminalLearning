@@ -97,7 +97,10 @@ export function handleEnv(cmd: string, args: string[], newState: TerminalState, 
       return { lines: cmdSource(args), newState };
 
     case 'crontab':
-      return { lines: cmdCrontab(args, env), newState };
+      if (newState.crontabRemoved && (args.includes('-l') || args.includes('-r'))) {
+        return { lines: [{ text: `no crontab for ${newState.user}`, type: 'error' }], newState, status: 1 };
+      }
+      return { lines: cmdCrontab(args, env), newState: args.includes('-r') && !args.includes('-l') ? { ...newState, crontabRemoved: true } : newState };
 
     default:
       return { lines: [{ text: `${cmd}: commande introuvable.`, type: 'error' }], newState };

@@ -51,8 +51,10 @@ export function helpNote(cmd: string, option: 'help' | 'version'): TextToolResul
  */
 export function waitsForKeyboard(cmd: string, operands: string[], stdin: string | undefined): TextToolResult | null {
   if (stdin !== undefined || (operands.length && !operands.includes('-'))) return null;
+  // grep also needs what to look for.
+  const usage = cmd === 'grep' ? 'grep motif' : cmd;
   return {
-    lines: [{ text: `${cmd} attend du texte tapé au clavier quand il n'a ni fichier ni pipe. Donnez-lui un fichier (${cmd} fichier.txt) ou la sortie d'une autre commande (cat fichier.txt | ${cmd}).`, type: 'info' }],
+    lines: [{ text: `${cmd} attend du texte tapé au clavier quand il n'a ni fichier ni pipe. Donnez-lui un fichier (${usage} fichier.txt) ou la sortie d'une autre commande (cat fichier.txt | ${usage}).`, type: 'info' }],
     status: 0,
   };
 }

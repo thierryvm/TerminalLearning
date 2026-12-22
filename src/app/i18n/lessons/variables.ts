@@ -98,7 +98,7 @@ export const VARIABLES_EN: ModuleBody = {
           content:
             '$ cat ~/.bashrc\n# Configuration Bash\nalias ll="ls -la"\nexport PATH=$PATH:/usr/local/bin\nexport EDITOR=nano',
           contentByEnv: {
-            windows: '# The path of your profile\n$PROFILE\n\n# Its contents (an error here: it does not exist yet)\nGet-Content $PROFILE',
+            windows: '# The path of your profile\n$PROFILE\n\n# Its contents (on a new PC, an error: this file does not exist yet)\nGet-Content $PROFILE',
           },
           labelByEnv: { windows: 'Display your profile' },
           label: 'Display your .bashrc',

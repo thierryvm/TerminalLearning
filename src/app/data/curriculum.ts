@@ -388,7 +388,7 @@ export const curriculum: Module[] = [
             },
             contentByEnv: {
               windows:
-                'PS> help\nCommandes disponibles — PowerShell / Windows:\n  Get-Location   Set-Location   Get-ChildItem ...\n\nPS> help Get-ChildItem\nLS — ls [-la] [chemin]\nListe le contenu d\'un répertoire.',
+                'PS> help\nCommandes disponibles — PowerShell / Windows:\n  Get-Location   Set-Location   Get-ChildItem ...\n\nPS> help Get-ChildItem\nGet-ChildItem\nListe le contenu d\'un répertoire.',
               macos:
                 '% help\nCommandes disponibles — macOS / zsh:\n  pwd   ls   cd   mkdir ...\n\n% help ls\nLS — ls [-la] [chemin]\nListe le contenu d\'un répertoire.',
             },
@@ -1452,7 +1452,7 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '$ grep -i "rapport" Documents/rapport.md\n# Rapport Mensuel',
+            content: '$ grep -i "rapport" Documents/rapport.md\n# Rapport Mensuel\nCe rapport résume les activités du mois.',
             contentByEnv: {
               windows: 'PS> Select-String "mensuel" Documents/rapport.md\nDocuments\\rapport.md:1:# Rapport Mensuel\n\nPS> Select-String "Mensuel" Documents/rapport.md -CaseSensitive\nDocuments\\rapport.md:1:# Rapport Mensuel',
             },
@@ -1991,6 +1991,7 @@ export const curriculum: Module[] = [
           ],
           setup: suidAudit,
           successMessage: 'Bravo ! Vous avez trouvé la faille comme un attaquant, puis vous l\'avez refermée comme un administrateur.',
+          successMessageByEnv: { windows: 'Bravo ! Vous avez lu qui a des droits sur le fichier, puis sous quel compte vous agissez : les deux premières questions d\'un audit de droits.' },
         },
       },
       {
@@ -2726,7 +2727,7 @@ export const curriculum: Module[] = [
             type: 'code',
             content: '$ cat ~/.bashrc\n# Configuration Bash\nalias ll="ls -la"\nexport PATH=$PATH:/usr/local/bin\nexport EDITOR=nano',
             contentByEnv: {
-              windows: '# Le chemin de votre profil\n$PROFILE\n\n# Son contenu (une erreur ici : il n\'existe pas encore)\nGet-Content $PROFILE',
+              windows: '# Le chemin de votre profil\n$PROFILE\n\n# Son contenu (sur un PC neuf, une erreur : ce fichier n\'existe pas encore)\nGet-Content $PROFILE',
             },
             labelByEnv: { windows: 'Afficher votre profil' },
             label: 'Afficher votre .bashrc',
