@@ -5,6 +5,18 @@
 
 ---
 
+## 🧮 22 December 2026 — Sorting, counting, cutting, comparing
+
+*Reading module · 87 lessons · seven career paths*
+
+**The challenge:** the check of the eight paths showed it: no lesson taught how to sort a list, count what comes up the most, take a column out of a table or compare two files. Yet these are the daily moves of the analyst, the administrator and the support technician.
+
+**The decision:** the Reading module goes from 4 to 9 lessons: `sort`, `uniq`, `cut`, `diff`, then a mission with no command given, make a sales file talk. Each exercise asks a question, for example which city sells most often. On Windows, the practice terminal learns `ForEach-Object { $_.Split(',')[0] }` to keep a column and `Sort-Object { [int]$_ }` to sort numbers.
+
+**The impact:** the outputs shown come from a real Ubuntu and a real PowerShell 7.7. Three skills of the Data path, announced as “soon”, can now be learnt for good, and seven paths point to the new lessons, in French and in English.
+
+---
+
 ## 💬 22 December 2026 — The AI tutor reads the lesson with you
 
 *AI tutor · design · Claude 5.6 · Gemini 3.8*

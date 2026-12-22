@@ -41,8 +41,8 @@ export const CYBERSECURITE: CareerReferential = {
       id: 'filtrer-un-journal',
       level: 'operationnel',
       statement: 'Isoler les lignes suspectes d’un long journal, les compter et les garder dans un fichier.',
-      lessons: ['lecture/grep', 'lecture/head-tail', 'redirection/pipes', 'redirection/stderr'],
-      commands: ['grep', 'head_tail', 'pipes'],
+      lessons: ['lecture/grep', 'lecture/head-tail', 'lecture/sort', 'lecture/uniq', 'redirection/pipes', 'redirection/stderr'],
+      commands: ['grep', 'head_tail', 'sort', 'uniq', 'pipes'],
       objectives: [{ framework: 'lpi-010', id: '013.2' }],
     },
     {

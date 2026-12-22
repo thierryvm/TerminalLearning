@@ -139,7 +139,7 @@ export const CAREER_PATHS_EN: Record<string, CareerPathText> = {
     why: [
       'Find your way around a server you cannot see.',
       'Handle files and folders with no safety net.',
-      'Read configuration files and logs.',
+      'Read logs, count what comes up again and see what changed in a configuration.',
       'Who is allowed to do what: the foundation of server security.',
       'Monitor what is running and stop what goes off the rails.',
       'Filter output and keep a record in a file.',
@@ -161,11 +161,11 @@ export const CAREER_PATHS_EN: Record<string, CareerPathText> = {
     why: [
       'Find your datasets.',
       'Organise raw data and results.',
-      'Take a look at a huge file without opening it in full.',
+      'Explore a huge file, take a column out of it, sort it, count it, and summarise a first CSV.',
       'Chain filtering, sorting and counting with pipes.',
       'Prepare your first scripts that replay an analysis.',
     ],
-    upcoming: ['Searching and sorting text: sort, uniq, cut, sed, awk', 'CSV data in the terminal', 'Bash scripts'],
+    upcoming: ['Transforming text: sed, awk', 'CSV data: going further', 'Bash scripts'],
     mission: {
       title: 'The Monday report',
       pitch: 'Summarise a CSV file of fictional sales in a few commands.',
@@ -179,7 +179,7 @@ export const CAREER_PATHS_EN: Record<string, CareerPathText> = {
     why: [
       'Move fast around an unfamiliar system.',
       'Find a forgotten backup or an unusually large file.',
-      'Read and search log files.',
+      'Search logs and count what comes up the most.',
       'Spot a file that is too open and know who can become administrator.',
       "Identify a process that shouldn't be there.",
       'Isolate the suspicious lines of a long log.',
@@ -201,7 +201,7 @@ export const CAREER_PATHS_EN: Record<string, CareerPathText> = {
     why: [
       'See hidden files, the first reflex of any reconnaissance.',
       'Find in one command what is lying around: a .env, a key, a backup.',
-      'Search files and logs for a clue.',
+      'Search files and logs for a clue, then sort what comes out.',
       'A permission that is too wide is the classic way in, a SUID root program the shortcut to the top, and sudo the key to the safe.',
       'See what is running, and under which account.',
       'Sort a large amount of data and keep your loot in a file.',
@@ -257,7 +257,7 @@ export const CAREER_PATHS_EN: Record<string, CareerPathText> = {
     why: [
       'Move around your folders without the file explorer.',
       'Copy, rename, find and tidy your files properly.',
-      'Check the contents of a text file or a list.',
+      'Check the contents of a text file, then sort a list and its duplicates.',
       'Create a list of files and keep it.',
     ],
     upcoming: ['Automating your files', 'Bash scripts'],
@@ -274,7 +274,7 @@ export const CAREER_PATHS_EN: Record<string, CareerPathText> = {
     why: [
       'First contact, with no fear of breaking something.',
       'The basic moves, repeated until they become reflexes.',
-      'Read and search inside a file.',
+      'Read a file, search for a word in it and sort a list.',
       'Understand permissions, a notion that comes back in every course.',
       'See what a computer is really doing.',
       'The idea of pipes, at the heart of the Unix philosophy.',

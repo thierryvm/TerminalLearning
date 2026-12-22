@@ -16,6 +16,7 @@ import { GET_CHILD_ITEM, parsePsArgs, psNotSimulated } from './commands/psParams
 import type { PsCmdlet } from './commands/psParams';
 import { GET_UNIQUE, GROUP_OBJECT, SORT_OBJECT, helpNote, psGetUnique, psGroupLines, psSortLines, runCut, runDiff, runSort, runUniq, runWc } from './commands/textTools';
 import { compareLines, compareTable, psWhereObject } from './commands/psFilters';
+import { psForEachObject, psSortByBlock } from './commands/psExpression';
 import { getopt, pushAll } from './commands/textTools';
 import type { OptionSpec, ReadText } from './commands/textTools';
 import { runSshd } from './commands/sshd';
@@ -2261,8 +2262,6 @@ function scriptBlockNote(cmdlet: string, args: string[]): OutputLine[] | null {
  * Sort-Object CPU -Descending`). Ties keep their order, as in PowerShell.
  */
 function psSortObject(args: string[], input: string[]): { lines: OutputLine[]; status?: number } {
-  const scriptBlock = scriptBlockNote('Sort-Object', args);
-  if (scriptBlock) return { lines: scriptBlock };
   const table = framedTable(input);
   // Nothing came down the pipe (the command before it failed): nothing to sort, nothing to say.
   if (input.every((l) => l === '')) {
@@ -2284,7 +2283,9 @@ function psSortObject(args: string[], input: string[]): { lines: OutputLine[]; s
   const rows = table.rows.filter(Boolean);
   const numeric = rows.length > 0 && rows.every((r) => !Number.isNaN(parseFloat(cell(r))));
   const direction = parsed.switches.has('Descending') ? -1 : 1;
-  let sorted = [...rows].sort((a, b) => direction * compareValues(cell(a), cell(b), numeric));
+  // Groups cannot be compared with each other: without a column, Group-Object's rows keep their order.
+  const groups = columns[0] === 'count' && columns[1] === 'name';
+  let sorted = groups && !prop ? rows : [...rows].sort((a, b) => direction * compareValues(cell(a), cell(b), numeric));
   if (parsed.values.Top !== undefined) sorted = sorted.slice(0, parseInt(parsed.values.Top, 10) || 0);
   else if (parsed.values.Bottom !== undefined) sorted = sorted.slice(Math.max(0, sorted.length - (parseInt(parsed.values.Bottom, 10) || 0)));
   return { lines: outLines([...(table.lead ? [''] : []), ...table.header, ...sorted, ...(table.trail ? [''] : [])]) };
@@ -2305,6 +2306,10 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
   const operands = args.filter((a) => !a.startsWith('-'));
   const input = stdin === '' ? [] : stdin.split('\n');
   const same = (lines: OutputLine[], s: TerminalState = state): CommandOutput => ({ lines, newState: s });
+  // What PowerShell's object cmdlets read: their script block as typed, and whether rows or plain text come in.
+  const afterName = text.trim().replace(/^\S+/, '');
+  const isTable = stdinIsObjects || framedTable(input).header.length > 0;
+  const sortObject = () => psSortByBlock(afterName, input, isTable) ?? psSortObject(args, input);
 
   switch (cmd) {
     case 'wc': {
@@ -2348,10 +2353,18 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
       // Under PowerShell, sort is Sort-Object; uniq and cut do not exist there.
       if (env !== 'windows') return runTextTool(state, cmd, args, stdin, env);
       if (cmd !== 'sort') return runSimple(state, text, env);
-      return { ...psSortObject(args, input), newState: state };
+      return { ...sortObject(), newState: state };
 
     case 'sort-object':
-      return { ...psSortObject(args, input), newState: state };
+      return { ...sortObject(), newState: state };
+
+    case 'foreach-object':
+    case 'foreach':
+    case '%': {
+      if (env !== 'windows') return runSimple(state, text, env);
+      const result = psForEachObject(afterName, input, isTable);
+      return { lines: result.lines, newState: state, status: result.status };
+    }
 
     case 'get-unique':
     case 'gu': {
@@ -2501,8 +2514,7 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
     case 'where':
     case '?': {
       if (env !== 'windows' && cmd !== 'where-object') return runSimple(state, text, env);
-      const rest = text.trim().replace(/^\S+/, '');
-      const result = psWhereObject(rest, input, stdinIsObjects || framedTable(input).header.length > 0);
+      const result = psWhereObject(afterName, input, isTable);
       return { lines: result.lines, newState: state, status: result.status };
     }
 

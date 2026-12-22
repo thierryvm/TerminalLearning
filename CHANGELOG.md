@@ -5,6 +5,18 @@
 
 ---
 
+## 🧮 22 décembre 2026 — Trier, compter, découper, comparer
+
+*Module Lecture · 87 leçons · sept parcours métier*
+
+**Le défi :** la vérification des huit parcours l'a montré : aucune leçon n'apprenait à trier une liste, à compter ce qui revient le plus, à sortir une colonne d'un tableau ou à comparer deux fichiers. Ce sont pourtant les gestes quotidiens de l'analyste, de l'administrateur et du support.
+
+**La décision :** le module Lecture passe de 4 à 9 leçons : `sort`, `uniq`, `cut`, `diff`, puis une mission sans commande donnée, faire parler un fichier de ventes. Chaque exercice pose une question, par exemple quelle ville vend le plus souvent. Sous Windows, le terminal d'entraînement apprend `ForEach-Object { $_.Split(',')[0] }` pour garder une colonne et `Sort-Object { [int]$_ }` pour trier des nombres.
+
+**L'impact :** les sorties montrées viennent d'un vrai Ubuntu et d'un vrai PowerShell 7.7. Trois compétences du parcours Data, annoncées « bientôt », s'apprennent maintenant pour de bon, et sept parcours citent les nouvelles leçons, en français et en anglais.
+
+---
+
 ## 💬 22 décembre 2026 — Le tuteur IA lit la leçon avec toi
 
 *Tuteur IA · design · Claude 5.6 · Gemini 3.8*

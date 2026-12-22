@@ -63,6 +63,11 @@ const SITEMAP_URLS = [
   { path: '/app/learn/lecture/head-tail', changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/lecture/grep',     changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/lecture/wc',       changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/lecture/sort',       changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/lecture/uniq',       changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/lecture/cut',       changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/lecture/diff',       changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/lecture/mission-lecture',       changefreq: 'monthly', priority: '0.8' },
 
   // Module: Permissions
   { path: '/app/learn/permissions/comprendre-permissions', changefreq: 'monthly', priority: '0.8' },

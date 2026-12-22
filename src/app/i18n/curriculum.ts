@@ -48,6 +48,11 @@ export const CURRICULUM_EN: Record<string, ModuleText> = {
       'head-tail': { title: 'head & tail — Start and end' },
       grep: { title: 'grep — Search inside files' },
       wc: { title: 'wc — Count contents' },
+      sort: { title: 'sort — Sort lines' },
+      uniq: { title: 'uniq — Count repetitions' },
+      cut: { title: 'cut — Keep one column' },
+      diff: { title: 'diff — Compare two files' },
+      'mission-lecture': { title: 'Mission — Make a sales file talk' },
     },
   },
   permissions: {

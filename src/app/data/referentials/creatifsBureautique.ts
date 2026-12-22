@@ -40,9 +40,9 @@ export const CREATIFS_BUREAUTIQUE: CareerReferential = {
     {
       id: 'dresser-une-liste',
       level: 'operationnel',
-      statement: 'Créer la liste des fichiers livrés à un client, la relire et compter ses lignes.',
-      lessons: ['redirection/redirection-sortie', 'lecture/cat', 'lecture/wc'],
-      commands: ['redirect_output', 'cat', 'wc'],
+      statement: 'Créer la liste des fichiers livrés à un client, la relire, la trier et compter ses lignes.',
+      lessons: ['redirection/redirection-sortie', 'lecture/cat', 'lecture/sort', 'lecture/wc'],
+      commands: ['sort', 'redirect_output', 'cat', 'wc'],
       objectives: [{ framework: 'lpi-010', id: '013.2' }],
     },
     {

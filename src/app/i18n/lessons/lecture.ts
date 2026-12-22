@@ -3,6 +3,7 @@
  * The practice files (notes.txt, rapport.md) hold French text in every language:
  * what `cat` or `grep` prints from them is shown as it is.
  */
+import { LECTURE_TEXTE_EN } from './lecture-texte';
 import type { ModuleBody } from './types';
 
 export const LECTURE_EN: ModuleBody = {
@@ -184,5 +185,6 @@ export const LECTURE_EN: ModuleBody = {
         successMessage: 'Perfect! You know how to analyse the size of a file.',
       },
     },
+    ...LECTURE_TEXTE_EN,
   },
 };
