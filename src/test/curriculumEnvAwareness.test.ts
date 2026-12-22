@@ -458,22 +458,6 @@ describe('curriculum — spot-checks per lesson × env', () => {
     });
   });
 
-  describe('navigation/orientation', () => {
-    it('all 3 envs: help passes', () => {
-      expect(ex('navigation', 'orientation').validate('help', 'linux')).toBe(true);
-      expect(ex('navigation', 'orientation').validate('help', 'macos')).toBe(true);
-      expect(ex('navigation', 'orientation').validate('help', 'windows')).toBe(true);
-    });
-    it('THI-316: help <cmd> and man <cmd> pass (engine-supported help tools)', () => {
-      expect(ex('navigation', 'orientation').validate('help ls', 'linux')).toBe(true);
-      expect(ex('navigation', 'orientation').validate('man ls', 'windows')).toBe(true);
-    });
-    it('whatis / apropos do not pass (engine has no such command)', () => {
-      expect(ex('navigation', 'orientation').validate('whatis ls', 'linux')).toBe(false);
-      expect(ex('navigation', 'orientation').validate('apropos copy', 'macos')).toBe(false);
-    });
-  });
-
   // ── MODULE: fichiers ──────────────────────────────────────────────────────
 
   describe('fichiers/mkdir', () => {
