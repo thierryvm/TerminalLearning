@@ -1,7 +1,10 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { TerminalKeyBar, INSERT_KEYS } from '../app/components/TerminalKeyBar';
+import { LESSON_SOLUTIONS } from '../app/data/lessonSolutions';
 import { APP_COPY } from '../app/i18n/app';
+
+const ENVS = ['linux', 'macos', 'windows'] as const;
 
 function setup() {
   const onInsert = vi.fn();
@@ -27,16 +30,30 @@ describe('TerminalKeyBar (THI-307)', () => {
     expect(toolbar).toHaveAttribute('aria-orientation', 'horizontal');
   });
 
-  it('renders every insert key with a non-empty value and label', () => {
-    expect(INSERT_KEYS.length).toBeGreaterThanOrEqual(10);
-    for (const key of INSERT_KEYS) {
-      expect(key.value.length).toBeGreaterThan(0);
-      expect(key.display.length).toBeGreaterThan(0);
-      expect(APP_COPY.fr.terminal.key[key.value]?.trim().length).toBeGreaterThan(0);
-      expect(APP_COPY.en.terminal.key[key.value]?.trim().length).toBeGreaterThan(0);
+  it.each(ENVS)('labels every key and keeps the pipe first on %s', (env) => {
+    const keys = INSERT_KEYS[env];
+    expect(new Set(keys).size).toBe(keys.length);
+    for (const key of keys) {
+      expect(APP_COPY.fr.terminal.key[key]?.trim().length, key).toBeGreaterThan(0);
+      expect(APP_COPY.en.terminal.key[key]?.trim().length, key).toBeGreaterThan(0);
     }
-    // The pipe is the headline key — it must be present and first.
-    expect(INSERT_KEYS[0].value).toBe('|');
+    expect(keys[0]).toBe('|');
+  });
+
+  // Letters, digits, spaces, `.` and `,` are one tap away on every phone keyboard.
+  it.each(ENVS)('has a key for every special character the %s exercises need', (env) => {
+    const missing = Object.entries(LESSON_SOLUTIONS).flatMap(([lesson, solution]) =>
+      [...new Set((solution[env] ?? solution.all ?? []).join(''))]
+        .filter((char) => !/[\p{L}\d .,]/u.test(char) && !INSERT_KEYS[env].includes(char))
+        .map((char) => `${lesson}: ${char}`),
+    );
+    expect(missing).toEqual([]);
+  });
+
+  it('puts the backslash within reach on Windows', () => {
+    render(<TerminalKeyBar onInsert={vi.fn()} onTab={vi.fn()} onHistoryPrev={vi.fn()} onHistoryNext={vi.fn()} environment="windows" />);
+    // After ↑, ↓ and Tab: the pipe, then the backslash.
+    expect(screen.getAllByRole('button')[4]).toHaveTextContent('\\');
   });
 
   it('inserts the pipe character on tap', () => {
