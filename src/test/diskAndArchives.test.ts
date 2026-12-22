@@ -96,6 +96,19 @@ describe('tar, zip and unzip', () => {
     expect(lines).toEqual(['documents/', 'documents/rapport.md']);
   });
 
+  it('packs a very deep tree and stops at too many patterns', () => {
+    let state = createInitialState();
+    for (let i = 0; i < 25; i++) state = run('linux', [`mkdir -p ${Array(100).fill('d').join('/')}`, `cd ${Array(100).fill('d').join('/')}`], state).state;
+    expect(run('linux', ['cd', 'tar -czf /tmp/deep.tgz d', 'zip -qr /tmp/deep.zip d', 'du -sh d'], state).status).toBe(0);
+    expect(run('linux', ["tar -cf r.tar --exclude='*'{0..99}'*x' *"]).lines[0]).toContain('--exclude');
+  });
+
+  it('warns that a late --exclude has no effect', () => {
+    const { lines, status } = run('linux', ["tar -czf h.tgz documents --exclude='*.md'"]);
+    expect(lines.slice(1)).toEqual(["tar: --exclude '*.md' has no effect", 'tar: Exiting with failure status due to previous errors']);
+    expect(status).toBe(2);
+  });
+
   it('keeps names such as constructor or __proto__ as plain files', () => {
     const { state } = run('linux', ['mkdir d', 'echo a > d/constructor', 'echo b > d/__proto__', 'tar -czf d.tgz d', 'rm -r d', 'tar -xzf d.tgz']);
     expect(run('linux', ['cat d/constructor'], state).lines).toEqual(['a']);
@@ -111,6 +124,9 @@ describe('the exercises', () => {
     ['tar', 'windows', ['tar -cvzf documents.tar.gz documents', 'tar -tf documents.tar.gz', 'mkdir restauration', 'tar -xf documents.tar.gz -C restauration']],
     ['zip', 'linux', ['zip -r affiches affiches', 'unzip -l downloads/voyage', 'mkdir voyage', 'cd voyage', 'unzip ../downloads/voyage.zip']],
     ['zip', 'windows', ['Compress-Archive -Path affiches -DestinationPath affiches.zip', 'tar -tvf downloads/voyage.zip', 'Expand-Archive downloads/voyage.zip']],
+    ['espace-disque', 'linux', ['df -h', 'ls -lh downloads/installateurs', 'rm downloads/installateurs/jeu-demo.iso', 'df -h']],
+    ['tar', 'macos', ['tar -czf documents.tar.gz documents', 'tar -tzf *.gz', 'mkdir restauration', 'tar -x -v -f documents.tar.gz -C restauration']],
+    ['zip', 'macos', ['zip -r affiches.zip affiches', 'unzip -l downloads/*.zip', 'unzip downloads/voyage.zip -d voyage']],
   ])('%s [%s]: another right way passes', (lesson, env, cmds) => {
     expect(play(lesson, env, cmds)).toMatchObject({ done: true });
   });
@@ -126,10 +142,30 @@ describe('the exercises', () => {
     ['zip', 'linux', ['zip affiches.zip affiches'], 0, 'vide'],
     ['zip', 'windows', ['Compress-Archive affiches\\* affiches.zip'], 0, 'sans leur dossier'],
     ['zip', 'linux', ['zip -r affiches.zip affiches', 'unzip -l downloads/voyage.zip', 'unzip downloads/voyage.zip'], 2, 'répandus'],
+    ['espace-disque', 'linux', ['df -h .', 'du -sh downloads/musique'], 1, 'pas le plus lourd'],
+    ['espace-disque', 'linux', ['df -h .', 'du -sh downloads/*', 'zip -r x.zip downloads', 'rm downloads/installateurs/jeu-demo.iso'], 2, 'dans une archive'],
+    ['tar', 'linux', ['tar -czf documents.tgz documents'], 0, 'pas sous ce nom'],
+    ['tar', 'linux', ['tar -czf documents.tar.gz documents', 'tar -v -x -f documents.tar.gz'], 1, 'a ouvert l\'archive'],
+    ['tar', 'linux', ['tar -czf documents.tar.gz documents', 'rm documents.tar.gz'], 1, 'Recréez-la'],
+    ['tar', 'linux', ['tar -czf documents.tar.gz documents', 'rm -r documents documents.tar.gz'], 1, 'Réinitialiser'],
+    ['tar', 'linux', ['tar -czf documents.tar.gz documents', 'tar -tzf documents.tar.gz', 'touch restauration'], 2, 'c\'est un fichier'],
+    ['tar', 'linux', ['tar -czf documents.tar.gz documents', 'tar -tzf documents.tar.gz', 'mkdir restaurations'], 2, 'exactement `restauration`'],
+    ['tar', 'linux', ['tar -czf documents.tar.gz documents', 'tar -tzf documents.tar.gz', 'mkdir restauration', 'tar -xzf documents.tar.gz -C restauration documents/notes.txt'], 3, 'en partie'],
+    ['zip', 'linux', ['tar -cf affiches.zip affiches'], 0, 'son propre format'],
+    ['zip', 'windows', ['Compress-Archive photos affiches.zip'], 0, 'il y manque des images'],
+    ['zip', 'linux', ['zip -r affiches.zip affiches', 'unzip -l downloads/voyage.zip', 'unzip downloads/voyage.zip -d photos'], 2, 'pas dans `voyage`'],
   ])('%s [%s] %j: explained, not accepted', (lesson, env, cmds, index, advice) => {
     const r = play(lesson, env, cmds);
     expect(r.index).toBe(index);
     expect(r.warn).toContain(advice);
+  });
+
+  it('does not take another command for the answer', () => {
+    const upTo3 = ['tar -czf documents.tar.gz documents', 'tar -tzf documents.tar.gz', 'mkdir restauration', 'cp -r documents restauration'];
+    for (const cmd of ['tar --help', 'tar -czf autre.tgz documents']) expect(play('tar', 'linux', [...upTo3, cmd]).done).toBe(false);
+    expect(play('espace-disque', 'linux', ['df -h .', 'ls -l downloads']).index).toBe(1);
+    // Listing in detail extracts nothing: no reproach.
+    expect(play('zip', 'windows', ['Compress-Archive affiches affiches.zip', 'Expand-Archive downloads/voyage.zip -WhatIf']).warn).toBeUndefined();
   });
 
   it('starts from the prepared folders', () => {

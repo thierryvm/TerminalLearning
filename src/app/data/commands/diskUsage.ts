@@ -78,7 +78,7 @@ export function runDu(args: string[], deps: DiskDeps): TextToolResult {
     return String(Math.ceil(bytes / (unit === 'm' ? 1024 ** 2 : unit === 'k' || env === 'linux' ? 1024 : 512)));
   };
   // -b counts the bytes of the files rather than the blocks they take.
-  const own = (node: FSNode) => (unit === 'b' && node.type === 'file' ? fileBytes(node.content) : blocksOf(node, env));
+  const own = (node: FSNode) => (unit === 'b' ? (node.type === 'file' ? fileBytes(node.content) : 0) : blocksOf(node, env));
 
   const lines: OutputLine[] = [];
   const seen = new Set<string>();

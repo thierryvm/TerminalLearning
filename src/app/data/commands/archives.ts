@@ -40,7 +40,7 @@ const wanted = (name: string, members: string[]) => !members.length || members.s
 
 // ─── tar ─────────────────────────────────────────────────────────────────────
 
-interface TarRequest { mode?: 'c' | 'x' | 't'; file?: string; dir?: string; gzip: boolean; verbose: boolean; keep: boolean; exclude: string[]; operands: string[] }
+interface TarRequest { mode?: 'c' | 'x' | 't'; file?: string; dir?: string; gzip: boolean; verbose: boolean; keep: boolean; exclude: string[]; lateExclude: string[]; operands: string[] }
 
 const TAR_LONG: Record<string, string> = {
   create: 'c', extract: 'x', get: 'x', list: 't', gzip: 'z', gunzip: 'z', verbose: 'v', file: 'f', directory: 'C', 'keep-old-files': 'k', exclude: 'exclude',
@@ -48,8 +48,8 @@ const TAR_LONG: Record<string, string> = {
 const TAR_VALUED = new Set(['f', 'C', 'exclude']);
 
 /** `-czf a.tgz docs`, `czf a.tgz docs`, `-c -z -f a.tgz docs`, `--create --file=a.tgz docs`. */
-function tarOptions(typed: string[], fail: (...texts: string[]) => TextToolResult): TarRequest | TextToolResult {
-  const request: TarRequest = { gzip: false, verbose: false, keep: false, exclude: [], operands: [] };
+function tarOptions(typed: string[], gnu: boolean, fail: (...texts: string[]) => TextToolResult): TarRequest | TextToolResult {
+  const request: TarRequest = { gzip: false, verbose: false, keep: false, exclude: [], lateExclude: [], operands: [] };
   const args = [...typed];
   const set = (key: string, value?: string): TextToolResult | undefined => {
     if (key === 'c' || key === 'x' || key === 't') {
@@ -60,7 +60,7 @@ function tarOptions(typed: string[], fail: (...texts: string[]) => TextToolResul
     else if (key === 'k') request.keep = true;
     else if (key === 'f') request.file = value;
     else if (key === 'C') request.dir = request.dir && value && !/^([\\/]|[a-z]:)/i.test(value) ? under(request.dir, value) : value;
-    else if (key === 'exclude' && value) request.exclude.push(value);
+    else if (key === 'exclude' && value) (request.operands.length ? request.lateExclude : request.exclude).push(value);
     else if (key !== 'p') return /^[jJaArudWhPSOmoUw]$/.test(key) ? notSimulated('tar', `-${key}`) : fail(`invalid option -- '${key}'`);
     return undefined;
   };
@@ -75,6 +75,8 @@ function tarOptions(typed: string[], fail: (...texts: string[]) => TextToolResul
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
     if (arg === '--') { request.operands.push(...args.slice(i + 1)); break; }
+    // Behind the files, bsdtar takes `--exclude=…` for one more file.
+    if (!gnu && request.operands.length && arg.startsWith('--')) { request.operands.push(arg); continue; }
     if (arg.startsWith('--')) {
       const [name, inline] = arg.slice(2).split(/=(.*)/s, 2) as [string, string | undefined];
       const key = Object.prototype.hasOwnProperty.call(TAR_LONG, name) ? TAR_LONG[name] : undefined;
@@ -123,6 +125,8 @@ function matchesGlob(pattern: string, name: string): boolean {
   return p === pattern.length;
 }
 
+const MAX_PATTERNS = 20;
+
 /** `--exclude` patterns: against the name, or its last part. */
 const excluder = (patterns: string[]) => (name: string): boolean =>
   patterns.some((p) => [name, name.slice(name.lastIndexOf('/') + 1)].some((n) => matchesGlob(p.replace(/(.)\/$/, '$1'), n)));
@@ -137,7 +141,7 @@ export function runTar(args: string[], deps: ArchiveDeps): ArchiveResult {
   const STOP = 'Error is not recoverable: exiting now';
   const LATE = gnu ? 'Exiting with failure status due to previous errors' : 'Error exit delayed from previous errors.';
 
-  const asked = tarOptions(args, usage);
+  const asked = tarOptions(args, gnu, usage);
   if ('status' in asked) return asked;
   const { mode, file, dir } = asked;
   if (!mode) return gnu ? usage("You must specify one of the '-Acdtrux', '--delete' or '--test-label' options") : fatal('Must specify one of -c, -r, -t, -u, -x');
@@ -147,6 +151,8 @@ export function runTar(args: string[], deps: ArchiveDeps): ArchiveResult {
     const why = deps.node(dir) ? 'Not a directory' : 'No such file or directory';
     return gnu ? fatal(`${dir}: Cannot open: ${why}`, STOP) : fatal(`could not chdir to '${dir}'`);
   }
+  // Each pattern is tried on each name: a handful is enough here, and keeps the terminal quick.
+  if (asked.exclude.length > MAX_PATTERNS) return notSimulated('tar', '--exclude');
   // `C:\…` or `documents\a.txt`: tar writes its names with `/`.
   const clean = (typed: string) => (env === 'windows' ? typed.replace(/\\/g, '/') : typed).replace(/(.)\/+$/, '$1');
   const lines: OutputLine[] = [];
@@ -181,6 +187,14 @@ export function runTar(args: string[], deps: ArchiveDeps): ArchiveResult {
         return false;
       }));
     }
+    // GNU tar packs all the same, then fails: a pattern only counts for the files that follow it.
+    if (asked.lateExclude.length) {
+      lines.push(
+        err('tar: The following options were used after non-option arguments.  These options are positional and affect only arguments that follow them.  Please, rearrange them properly.'),
+        ...asked.lateExclude.map((p) => err(`tar: --exclude '${p}' has no effect`)),
+      );
+      failed = true;
+    }
     // `-v` names each entry, after the messages about names.
     if (asked.verbose) lines.push(...entries.map((e) => (gnu ? out(shownName(e)) : aside(`a ${e.name}`))));
     if (failed) lines.push(err(`${me}: ${LATE}`));
@@ -207,8 +221,11 @@ export function runTar(args: string[], deps: ArchiveDeps): ArchiveResult {
   }
   const members = asked.operands.map(clean);
   const excluded = excluder(asked.exclude);
-  const picked = opened.entries.filter((e) => wanted(e.name, members) && !excluded(e.name));
-  const absent = members.filter((m) => !opened.entries.some((e) => wanted(e.name, [m])));
+  // libarchive also reads `*.txt` as a pattern, GNU tar only with --wildcards.
+  const patterns = gnu ? [] : members.filter((m) => /[*?]/.test(m)).slice(0, MAX_PATTERNS);
+  const isWanted = (name: string, among: string[]) => wanted(name, among) || patterns.some((p) => among.includes(p) && matchesGlob(p, name));
+  const picked = opened.entries.filter((e) => isWanted(e.name, members) && !excluded(e.name));
+  const absent = members.filter((m) => !opened.entries.some((e) => isWanted(e.name, [m])));
   const late = absent.length ? [...absent.map((m) => err(`${me}: ${m}: Not found in archive`)), err(`${me}: ${LATE}`)] : [];
   const status = absent.length ? (gnu ? 2 : 1) : 0;
   if (mode === 't') return { lines: [...picked.map((e) => out(asked.verbose ? tarRow(e, env) : shownName(e))), ...late], status };
@@ -333,6 +350,7 @@ export function runUnzip(args: string[], deps: ArchiveDeps): ArchiveResult {
       status: 9,
     };
   }
+  if (members.length > MAX_PATTERNS) return { lines: [info(`Ce terminal d'entraînement s'arrête à ${MAX_PATTERNS} noms pour unzip.`)], status: 1 };
   const picked = members.length ? opened.entries.filter((e) => members.some((m) => matchesGlob(m, shownName(e)))) : opened.entries;
   if (list) {
     const rows = picked.map((e) => out(`${String(entryBytes(e, true)).padStart(9)}  2026-03-30 10:00   ${shownName(e)}`));

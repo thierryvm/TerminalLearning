@@ -1315,7 +1315,6 @@ function cmdGrep(state: TerminalState, args: string[], env: TerminalEnv, stdin?:
   return runGrep({ args, stdin, files: grepFiles(state, env), env, dialect });
 }
 
-const utf8 = new TextEncoder();
 
 /**
  * What `wc` counts. The simulator stores text without its final newline; a real
@@ -1326,7 +1325,7 @@ function textCounts(text: string): { lines: number; words: number; bytes: number
   return {
     lines: text.split('\n').length,
     words: text.split(/\s+/).filter(Boolean).length,
-    bytes: utf8.encode(text).length + 1,
+    bytes: fileBytes(text),
   };
 }
 
@@ -2520,7 +2519,10 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
       // `Get-ChildItem … | Measure-Object Length -Sum`: the sizes arrive one per line, `-` for a folder.
       if (stdinIsObjects && measuresLength(text)) {
         const sizes = input.filter((l) => /^\d+$/.test(l)).map(Number);
-        const rows = [['Count', sizes.length], ['Average', ''], ['Sum', sizes.reduce((a, b) => a + b, 0)], ['Maximum', ''], ['Minimum', ''], ['StandardDeviation', ''], ['Property', 'Length']];
+        const sum = sizes.reduce((a, b) => a + b, 0);
+        // `-Average`, `-Max`…: the other results asked for in the same command.
+        const also = (name: string, value: number) => (text.split(/\s+/).some((w) => w.length > 2 && `-${name}`.startsWith(w.toLowerCase())) ? psNumber(value) : '');
+        const rows = [['Count', sizes.length], ['Average', also('average', sum / sizes.length)], ['Sum', sum], ['Maximum', also('maximum', sizes.reduce((a, b) => Math.max(a, b), 0))], ['Minimum', also('minimum', sizes.reduce((a, b) => Math.min(a, b), Infinity))], ['StandardDeviation', ''], ['Property', 'Length']];
         return same(sizes.length ? outLines(['', ...rows.map(([k, v]) => `${String(k).padEnd(17)} : ${v}`), '']) : []);
       }
       // PowerShell 7.6's list (1 October 2026): a blank line, then every property, empty ones included.

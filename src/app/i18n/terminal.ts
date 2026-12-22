@@ -848,8 +848,44 @@ const EXERCISE: Entry[] = [
     'This command opened the archive. For this step, only look at its content.',
   ],
   [
-    'L\'archive a été ouverte dans le dossier où vous êtes. Il faut lui dire d\'aller dans `restauration`.',
-    'The archive was opened in the folder you are in. You have to tell it to go into `restauration`.',
+    'L\'archive a été ouverte ailleurs que dans `restauration`. Il faut lui dire d\'aller dans ce dossier.',
+    'The archive was opened somewhere other than `restauration`. You have to tell it to go into that folder.',
+  ],
+  [
+    'La sauvegarde n\'est restaurée qu\'en partie. Extrayez toute l\'archive, sans citer de fichier.',
+    'The backup is only partly restored. Extract the whole archive, without naming a file.',
+  ],
+  [
+    'Une archive a été créée, mais pas sous ce nom ou pas à cet endroit. Elle doit s\'appeler `documents.tar.gz`, dans votre dossier personnel.',
+    'An archive was created, but not with this name or not in this place. It must be called `documents.tar.gz`, in your home folder.',
+  ],
+  [
+    'L\'archive `documents.tar.gz` n\'est plus là. Recréez-la comme à la première étape, puis continuez.',
+    'The archive `documents.tar.gz` is gone. Create it again as in the first step, then go on.',
+  ],
+  [
+    '`{0}` existe déjà, mais c\'est un fichier. Supprimez-le, puis recommencez.',
+    '`{0}` already exists, but it is a file. Delete it, then try again.',
+  ],
+  [
+    'Le dossier doit s\'appeler exactement `restauration`, et se trouver dans votre dossier personnel.',
+    'The folder must be called exactly `restauration`, and sit in your home folder.',
+  ],
+  [
+    'Ce fichier porte un nom de zip, mais `tar` l\'a créé dans son propre format : votre client ne pourra pas l\'ouvrir. Utilisez l\'outil des zip.',
+    'This file has a zip name, but `tar` created it in its own format: your client will not be able to open it. Use the tool for zip files.',
+  ],
+  [
+    'L\'archive `affiches.zip` existe, mais il y manque des images du dossier `affiches`. Refaites-la avec le dossier entier.',
+    'The archive `affiches.zip` exists, but images of the `affiches` folder are missing from it. Make it again with the whole folder.',
+  ],
+  [
+    'Les fichiers sont sortis de l\'archive, mais pas dans `voyage`. Recommencez en donnant ce nom de dossier.',
+    'The files came out of the archive, but not into `voyage`. Try again, giving this folder name.',
+  ],
+  [
+    'Ce terminal d\'entraînement s\'arrête à {0} noms pour unzip.',
+    'This practice terminal stops at {0} names for unzip.',
   ],
   [
     'L\'archive `downloads/voyage.zip` n\'est plus là. Cliquez sur « Réinitialiser » pour la retrouver.',
@@ -873,7 +909,7 @@ const EXERCISE: Entry[] = [
   ],
   [
     'Un fichier à garder a disparu de `downloads`, et il n\'y a pas de corbeille ici. Cliquez sur « Réinitialiser » pour repartir du début.',
-    'A file to keep has disappeared from `downloads`, and there is no Recycle Bin here. Click "Reset" to start again.',
+    'A file to keep has disappeared from `downloads`, and there is no Trash or Recycle Bin here. Click "Reset" to start again.',
   ],
   [
     'C\'est le total de `downloads`. Pour trouver le coupable, il faut la taille de chacun de ses dossiers.',
@@ -884,8 +920,8 @@ const EXERCISE: Entry[] = [
     'That is the size of one folder, but not the heaviest one. Measure the others too.',
   ],
   [
-    'Le fichier a changé de place, mais il est toujours sur le disque : il prend autant de place qu\'avant.',
-    'The file moved, but it is still on the disk: it takes as much room as before.',
+    'Le fichier n\'est plus dans son dossier, mais il est toujours sur le disque, ailleurs ou dans une archive : il prend autant de place qu\'avant.',
+    'The file is no longer in its folder, but it is still on the disk, elsewhere or in an archive: it takes as much room as before.',
   ],
   [
     'zip attend le nom de l\'archive à créer, puis ce qu\'elle doit contenir.',

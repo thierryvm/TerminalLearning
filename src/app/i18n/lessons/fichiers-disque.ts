@@ -55,7 +55,7 @@ export const FICHIERS_DISQUE_EN: ModuleBody['lessons'] = {
       },
       {
         content:
-          'Measure before you delete, and only delete what you recognise. `rm` skips the Recycle Bin, and a big file with an unknown name may belong to the system or to an application.',
+          'Measure before you delete, and only delete what you recognise. `rm` skips the Trash or Recycle Bin, and a big file with an unknown name may belong to the system or to an application.',
         contentByEnv: {
           windows:
             'Measure before you delete, and only delete what you recognise. `Remove-Item` skips the Recycle Bin, and a big file with an unknown name may belong to the system or to an application.',

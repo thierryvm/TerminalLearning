@@ -101,11 +101,17 @@ export function unpack(content: string): { kind: ArchiveKind; entries: Entry[] }
   }
 }
 
-/** A node and, when `deep`, all it contains, named from `name`; `skip` leaves some out. */
-export function entriesOf(node: FSNode, name: string, deep: boolean, visit: (node: FSNode, name: string) => boolean): Entry[] {
-  if (!visit(node, name)) return [];
-  const { permissions, owner, group } = node;
-  if (node.type === 'file') return [{ name, content: node.content, permissions, owner, group }];
-  const self: Entry = { name, permissions, owner, group };
-  return deep ? [self, ...Object.entries(node.children).flatMap(([child, n]) => entriesOf(n, `${name}/${child}`, true, visit))] : [self];
+/** A node and, when `deep`, all it contains, named from `name`; `visit` leaves some out. No recursion: a tree can be very deep. */
+export function entriesOf(root: FSNode, name: string, deep: boolean, visit: (node: FSNode, name: string) => boolean): Entry[] {
+  const entries: Entry[] = [];
+  const todo: Array<[FSNode, string]> = [[root, name]];
+  for (let next = todo.pop(); next; next = todo.pop()) {
+    const [node, at] = next;
+    if (!visit(node, at)) continue;
+    const { permissions, owner, group } = node;
+    if (node.type === 'file') { entries.push({ name: at, content: node.content, permissions, owner, group }); continue; }
+    entries.push({ name: at, permissions, owner, group });
+    if (deep) for (const [child, n] of Object.entries(node.children).reverse()) todo.push([n, `${at}/${child}`]);
+  }
+  return entries;
 }

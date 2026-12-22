@@ -18,8 +18,16 @@ const downloads = (ctx: Ctx, ...path: readonly string[]) => homeFileContent(ctx.
 const showsFreeSpace = (ctx: Ctx): boolean =>
   !printedError(ctx.lines) && screenLines(ctx).some((l) => (ctx.env === 'windows' ? /^C\s+[\d.]+\s+[\d.]+\s+FileSystem/.test(l) : /^\/dev\/\S+\s.*\d+%/.test(l)));
 
-const windowsBytes = (node: FSNode | null): number =>
-  !node ? 0 : node.type === 'file' ? fileBytes(node.content, false) : Object.values(node.children).reduce((sum, n) => sum + windowsBytes(n), 0);
+/** All the bytes below a node. */
+function windowsBytes(root: FSNode | null): number {
+  let sum = 0;
+  const todo: FSNode[] = root ? [root] : [];
+  for (let node = todo.pop(); node; node = todo.pop()) {
+    if (node.type === 'file') sum += fileBytes(node.content, false);
+    else for (const child of Object.values(node.children)) todo.push(child);
+  }
+  return sum;
+}
 const folderBytes = (ctx: Ctx, ...path: string[]): number => windowsBytes(nodeAt(ctx.state.root, ['home', 'user', 'downloads', ...path]));
 /** A `… -Sum` whose total is that of this folder, in bytes, KB, MB or GB. */
 const measured = (ctx: Ctx, ...path: string[]): boolean => {
@@ -34,19 +42,23 @@ const measured = (ctx: Ctx, ...path: string[]): boolean => {
 function showsHeavyFolder(ctx: Ctx): boolean {
   if (printedError(ctx.lines)) return false;
   if (ctx.env === 'windows' && measured(ctx, 'installateurs')) return true;
-  const sized = ctx.env === 'windows' ? /\b(?:get-childitem|gci|ls|dir)\b/i : /\bdu\b|\bls\s.*-\w*l|\bfind\b.*-size/;
-  const seen = ctx.env === 'windows' ? /\s\d{9,}\s+jeu-demo\.iso/ : /(?:^|[\s/])installateurs(?:[/:]|$)/;
-  return sized.test(ctx.command) && screenLines(ctx).some((l) => seen.test(l));
+  const shows = (seen: RegExp) => screenLines(ctx).some((l) => seen.test(l));
+  // The big file with its size also names the folder. A folder in `ls -l` does not: it always shows 4096.
+  if (ctx.env === 'windows') return shows(/\s\d{9,}\s+jeu-demo\.iso/);
+  if (/\bdu\b/.test(ctx.command)) return shows(/(?:^|[\s/])installateurs(?:\/|$)/);
+  return /\bls\s.*-\w*l|\bfind\b.*-size/.test(ctx.command) && shows(/jeu-demo\.iso$/);
 }
 
 const kept = (ctx: Ctx): boolean => DOWNLOADS_TO_KEEP.every((path) => downloads(ctx, ...path) !== undefined);
-const big = (node: FSNode): boolean => (node.type === 'file' ? node.content === fullDiskMarker : Object.values(node.children).some(big));
-const fullDiskMarker = `<<${16_000 * 1024 ** 2} bytes>>`;
+/** The disk still holds the big file, under any name, or an archive of it. */
+const big = (root: FSNode): boolean => windowsBytes(root) > 8 * 1024 ** 3;
+/** `du` measured something else: the whole of `downloads`, or a light folder. */
+const duShows = (ctx: Ctx, seen: RegExp): boolean => ctx.env !== 'windows' && /\bdu\b/.test(ctx.command) && screenLines(ctx).some((l) => seen.test(l));
 
 const LOST = 'Un fichier à garder a disparu de `downloads`, et il n\'y a pas de corbeille ici. Cliquez sur « Réinitialiser » pour repartir du début.';
 const ONLY_TOTAL = 'C\'est le total de `downloads`. Pour trouver le coupable, il faut la taille de chacun de ses dossiers.';
 const ANOTHER_ONE = 'Voilà la taille d\'un dossier, mais ce n\'est pas le plus lourd. Mesurez aussi les autres.';
-const MOVED = 'Le fichier a changé de place, mais il est toujours sur le disque : il prend autant de place qu\'avant.';
+const MOVED = 'Le fichier n\'est plus dans son dossier, mais il est toujours sur le disque, ailleurs ou dans une archive : il prend autant de place qu\'avant.';
 const lost = (ctx: Ctx): string | undefined => (kept(ctx) ? undefined : LOST);
 
 export const espaceDisque: Lesson = {
@@ -149,8 +161,8 @@ export const espaceDisque: Lesson = {
         hintByEnv: { windows: 'Listez d\'abord les dossiers de `downloads`, puis mesurez-les un par un, jusqu\'à tomber sur le plus lourd.' },
         check: showsHeavyFolder,
         warn: (ctx) => lost(ctx)
-          ?? ((ctx.env === 'windows' ? measured(ctx) : /\bdu\b/.test(ctx.command) && screenLines(ctx).some((l) => /\sdownloads\/?$/.test(l))) ? ONLY_TOTAL
-            : measured(ctx, 'factures') || measured(ctx, 'musique') ? ANOTHER_ONE : undefined),
+          ?? (measured(ctx) || duShows(ctx, /\s(?:downloads\/?|\.)$/) ? ONLY_TOTAL
+            : measured(ctx, 'factures') || measured(ctx, 'musique') || duShows(ctx, /(?:factures|musique)\/?$/) ? ANOTHER_ONE : undefined),
       },
       {
         instruction: 'Dans ce dossier, un seul fichier prend presque toute la place, et on peut le retélécharger. Trouvez-le et supprimez-le, lui seul.',

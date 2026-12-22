@@ -47,7 +47,7 @@ export function TerminalColumns({ label, children }: { label: string; children: 
         tabIndex={overflows ? 0 : undefined}
         role={overflows ? 'region' : undefined}
         aria-label={overflows ? tableName(label) : undefined}
-        className="overflow-x-auto overscroll-x-contain pb-1.5 [scrollbar-width:thin] rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+        className="overflow-x-auto overscroll-x-contain pb-1.5 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
       >
         <div ref={contentRef} className="w-max min-w-full space-y-0.5">{children}</div>
       </div>
