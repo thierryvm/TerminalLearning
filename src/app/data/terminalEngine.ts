@@ -1943,6 +1943,8 @@ function runScript(state: TerminalState, call: ScriptCall, env: TerminalEnv): Co
   // zsh words it "permission denied" for a folder too.
   if (node.type === 'directory') return fail(env === 'macos' && !call.shell ? 'Permission denied' : 'Is a directory');
   if (call.requireExec && !ownerCanExecute(node.permissions)) return fail('Permission denied');
+  const refused = env === 'windows' ? scriptPolicyRefusal(state, call.file, call.invoked) : null;
+  if (refused) return refused;
   if (scriptDepth >= MAX_SCRIPT_DEPTH) return fail('trop de scripts imbriqués (limite du simulateur)');
 
   // A script runs in a child shell: it gets the exported variables and its arguments,
@@ -1960,6 +1962,22 @@ function runScript(state: TerminalState, call: ScriptCall, env: TerminalEnv): Co
   return { ...result, newState: { ...state, root: result.newState.root, ...keptOf(result.newState) } };
 }
 
+/**
+ * A new Windows PC refuses every `.ps1` (policy Restricted, which `Get-ExecutionPolicy`
+ * answers here); AllSigned refuses the unsigned ones. Null when the script may run.
+ * Wording from about_Execution_Policies, PowerShell 7.
+ */
+function scriptPolicyRefusal(state: TerminalState, file: string, invoked: string): CommandOutput | null {
+  const policy = (state.executionPolicy ?? 'Restricted').toLowerCase();
+  if (!/\.ps1$/i.test(file) || !['restricted', 'allsigned', 'undefined'].includes(policy)) return null;
+  const full = displayPathForEnv(resolvePath(state, file), 'windows');
+  const why = policy === 'allsigned'
+    ? `The file ${full} is not digitally signed. You cannot run this script on the current system.`
+    : 'running scripts is disabled on this system.';
+  const text = `${invoked}: File ${full} cannot be loaded${policy === 'allsigned' ? '. ' : ' because '}${why} For more information, see about_Execution_Policies at https://go.microsoft.com/fwlink/?LinkID=135170.`;
+  return { lines: [{ text, type: 'error' }], newState: state, status: 1 };
+}
+
 /** `. fichier.ps1`: the file runs in this very session, its aliases, functions and variables stay. */
 function runPsDot(args: string[], state: TerminalState, env: TerminalEnv): CommandOutput {
   const file = (args[0] ?? '').replace(/\\/g, '/');
@@ -1969,6 +1987,8 @@ function runPsDot(args: string[], state: TerminalState, env: TerminalEnv): Comma
     const shown = isProfile ? psProfileDisplay() : args[0] ?? '';
     return { lines: [{ text: `.: The term '${shown}' is not recognized as a name of a cmdlet, function, script file, or executable program.`, type: 'error' }], newState: state, status: 1 };
   }
+  const refused = scriptPolicyRefusal(state, file, '.');
+  if (refused) return refused;
   if (scriptDepth >= MAX_SCRIPT_DEPTH) return { lines: [shellError(env, file, 'trop de scripts imbriqués (limite du simulateur)')], newState: state, status: 1 };
   const result = runFileLines(state, joinPsBlocks(node.content), file, env);
   const newState = { ...result.newState, commandHistory: state.commandHistory };

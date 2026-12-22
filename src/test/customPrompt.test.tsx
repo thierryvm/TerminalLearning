@@ -92,7 +92,7 @@ describe('PowerShell: aliases and functions', () => {
   });
   it('reads every function of the profile', () => {
     const add = (line: string) => `Add-Content notes.ps1 '${line}'`;
-    const { state } = run('windows', add('function a { cd projets }'), add('function b { cd ~ }'), '. ./notes.ps1');
+    const { state } = run('windows', 'Set-ExecutionPolicy -Scope CurrentUser RemoteSigned', add('function a { cd projets }'), add('function b { cd ~ }'), '. ./notes.ps1');
     expect(Object.keys(state.psFunctions ?? {})).toEqual(['a', 'b']);
   });
   it('stops functions that multiply commands or text, typed or in the prompt', () => {

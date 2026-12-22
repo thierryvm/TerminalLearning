@@ -3714,7 +3714,10 @@ describe('reference replay gaps — engine matches the real shells', () => {
   });
 
   it('Set-Content writes a script that .\\script.ps1 then runs', () => {
-    const r = run(['Set-Content bonjour.ps1 \'Write-Output "Bonjour"\'', '.\\bonjour.ps1'], 'windows');
+    // A new PC refuses scripts until the learner allows their own.
+    const refused = run(['Set-Content bonjour.ps1 \'Write-Output "Bonjour"\'', '.\\bonjour.ps1'], 'windows');
+    expect(text(refused)).toContain('cannot be loaded because running scripts is disabled on this system');
+    const r = run(['Set-ExecutionPolicy -Scope CurrentUser RemoteSigned', 'Set-Content bonjour.ps1 \'Write-Output "Bonjour"\'', '.\\bonjour.ps1'], 'windows');
     expect(text(r)).toBe('Bonjour');
     expect(text(run(['Set-Content bonjour.ps1 \'Write-Output "Bonjour"\'', 'Get-Content bonjour.ps1'], 'windows'))).toBe('Write-Output "Bonjour"');
   });
