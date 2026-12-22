@@ -11,7 +11,7 @@
     <image:image>
       <image:loc>https://terminallearning.dev/og-image.png</image:loc>
       <image:title>Terminal Learning — Apprends le terminal pas à pas</image:title>
-      <image:caption>Interface de l'application avec émulateur terminal interactif</image:caption>
+      <image:caption>Maîtrise le terminal pas à pas, avec un terminal qui répond à pwd et ls</image:caption>
     </image:image>
   </url>
 
@@ -408,27 +408,6 @@
   </url>
 
   <url>
-    <loc>https://terminallearning.dev/app/learn/variables/raccourcis</loc>
-    <lastmod>2026-12-22</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-
-  <url>
-    <loc>https://terminallearning.dev/app/learn/variables/invite</loc>
-    <lastmod>2026-12-22</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-
-  <url>
-    <loc>https://terminallearning.dev/app/learn/variables/themes</loc>
-    <lastmod>2026-12-22</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-
-  <url>
     <loc>https://terminallearning.dev/app/learn/variables/shell-history</loc>
     <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
@@ -451,6 +430,34 @@
 
   <url>
     <loc>https://terminallearning.dev/app/learn/variables/cron</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://terminallearning.dev/app/learn/personnaliser/raccourcis</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://terminallearning.dev/app/learn/personnaliser/invite</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://terminallearning.dev/app/learn/personnaliser/themes</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://terminallearning.dev/app/learn/personnaliser/theme-perso</loc>
     <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>

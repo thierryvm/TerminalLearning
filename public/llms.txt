@@ -11,7 +11,7 @@ Terminal Learning is a beginner-friendly educational web app built with React an
 - **License**: Open source (MIT)
 - **Stack**: Vite 8, React 19, TypeScript strict, Tailwind CSS v4, Supabase, Vercel
 
-## Curriculum (14 modules, 104 lessons)
+## Curriculum (15 modules, 105 lessons)
 
 ### Module 1 — Navigation
 `pwd`, `ls`, `ls -la`, `cd`, command anatomy (`-l`/`--long`, `--`, `man ls`) — moving through the file system and reading any command
@@ -76,15 +76,19 @@ Environment variables, `$PATH`, `.env`, shell config, bash scripts, `cron`
 - https://terminallearning.dev/app/learn/variables/env-vars
 - https://terminallearning.dev/app/learn/variables/path-variable
 - https://terminallearning.dev/app/learn/variables/shell-config
-- https://terminallearning.dev/app/learn/variables/raccourcis
-- https://terminallearning.dev/app/learn/variables/invite
-- https://terminallearning.dev/app/learn/variables/themes
 - https://terminallearning.dev/app/learn/variables/shell-history
 - https://terminallearning.dev/app/learn/variables/dotenv
 - https://terminallearning.dev/app/learn/variables/scripts
 - https://terminallearning.dev/app/learn/variables/cron
 
-### Module 8 — Réseau & SSH
+### Module 8 — Personnaliser son terminal
+Make the terminal your own, open to everyone from the start: aliases, the prompt (`PS1`, `PROMPT`, `function prompt`), ready-made themes and plugins (Starship, Oh My Zsh, Oh My Posh), then a theme with one's own colours, on Linux, macOS and Windows
+- https://terminallearning.dev/app/learn/personnaliser/raccourcis
+- https://terminallearning.dev/app/learn/personnaliser/invite
+- https://terminallearning.dev/app/learn/personnaliser/themes
+- https://terminallearning.dev/app/learn/personnaliser/theme-perso
+
+### Module 9 — Réseau & SSH
 `ping`, `curl`, `wget`, DNS (`nslookup`, `dig`), `ssh`, `ssh-keygen`, `scp`
 - https://terminallearning.dev/app/learn/reseau/ping
 - https://terminallearning.dev/app/learn/reseau/curl
@@ -93,7 +97,7 @@ Environment variables, `$PATH`, `.env`, shell config, bash scripts, `cron`
 - https://terminallearning.dev/app/learn/reseau/ssh
 - https://terminallearning.dev/app/learn/reseau/scp
 
-### Module 9 — Git Fondamentaux
+### Module 10 — Git Fondamentaux
 `git init`, `git config`, `git add`, `git commit`, `git status`, `git log`, `git diff`, `.gitignore`, `git restore`, `git reset`, branches, merge, `git stash`, `git show`, `git tag`
 - https://terminallearning.dev/app/learn/git/git-init
 - https://terminallearning.dev/app/learn/git/git-config
@@ -106,7 +110,7 @@ Environment variables, `$PATH`, `.env`, shell config, bash scripts, `cron`
 - https://terminallearning.dev/app/learn/git/git-stash
 - https://terminallearning.dev/app/learn/git/git-history
 
-### Module 10 — GitHub & Collaboration
+### Module 11 — GitHub & Collaboration
 `git remote`, `git push`, `git pull`, `git fetch`, `git clone`, pull requests, merge strategies, merge conflicts, GitHub Actions
 - https://terminallearning.dev/app/learn/github-collaboration/git-remote
 - https://terminallearning.dev/app/learn/github-collaboration/git-push-pull
@@ -116,7 +120,7 @@ Environment variables, `$PATH`, `.env`, shell config, bash scripts, `cron`
 - https://terminallearning.dev/app/learn/github-collaboration/conflicts
 - https://terminallearning.dev/app/learn/github-collaboration/github-actions
 
-### Module 11 — L'IA comme outil dev
+### Module 12 — L'IA comme outil dev
 `ai-help` and 11 sub-commands: capabilities, limits, prompts, context, validate, debug, security, Claude CLI, professions, posture, workflow — how to use AI as an amplifier (not a crutch), write better prompts, validate generated code, avoid common pitfalls
 - https://terminallearning.dev/app/learn/ia-dev/ia-dev-intro
 - https://terminallearning.dev/app/learn/ia-dev/ia-dev-capacites
@@ -131,7 +135,7 @@ Environment variables, `$PATH`, `.env`, shell config, bash scripts, `cron`
 - https://terminallearning.dev/app/learn/ia-dev/ia-dev-posture
 - https://terminallearning.dev/app/learn/ia-dev/ia-dev-workflow
 
-### Module 12 — Sécurité offensive
+### Module 13 — Sécurité offensive
 Attack to defend better, on simulated machines only: the legal frame and the method of a penetration test (written permission, scope, test log), reconnaissance (`id`, `/etc/passwd`, `/etc/os-release`, `whoami`, `Get-Process`), the hunt for forgotten secrets (`find -name "*.bak"`, `grep -ri`, `Select-String`), encoding, hashing and encryption (`base64`, `sha256sum`), privilege escalation, the web on the command line (`curl -I`), hardening and the final report, each finding followed by its fix
 - https://terminallearning.dev/app/learn/securite-offensive/methode-pentest
 - https://terminallearning.dev/app/learn/securite-offensive/reconnaissance
@@ -142,7 +146,7 @@ Attack to defend better, on simulated machines only: the legal frame and the met
 - https://terminallearning.dev/app/learn/securite-offensive/durcir-une-machine
 - https://terminallearning.dev/app/learn/securite-offensive/rapport-pentest
 
-### Module 13 — Journaux et détection
+### Module 14 — Journaux et détection
 The defender's side, on simulated machines only: read a system log (`journalctl`, `Get-WinEvent`), find who logged in (`who`, `last`), count and rank a brute-force attack (`grep -oE`, `sort`, `uniq -c`), follow a visitor through a web access log, then lead a complete investigation and seal the evidence (`sha256sum`)
 - https://terminallearning.dev/app/learn/journaux/lire-un-journal
 - https://terminallearning.dev/app/learn/journaux/connexions
@@ -150,7 +154,7 @@ The defender's side, on simulated machines only: read a system log (`journalctl`
 - https://terminallearning.dev/app/learn/journaux/journal-web
 - https://terminallearning.dev/app/learn/journaux/mission-enquete
 
-### Module 14 — Sécurité réseau
+### Module 15 — Sécurité réseau
 What a machine shows to the network, on simulated machines only: read its addresses and gateway (`ip`, `ifconfig`, `ipconfig`), tell an exposed port from a private one (`ss`, `lsof`, `Get-NetTCPConnection`), check an SPF record and spot a lookalike domain (`dig`, `Resolve-DnsName`), compare server fingerprints (`ssh-keyscan`, `ssh-keygen -lf`), set a firewall (`ufw`, `New-NetFirewallRule`), then lead a small audit
 - https://terminallearning.dev/app/learn/securite-reseau/adresses-reseau
 - https://terminallearning.dev/app/learn/securite-reseau/ports-exposes

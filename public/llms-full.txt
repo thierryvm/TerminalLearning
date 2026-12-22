@@ -19,7 +19,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ## Curriculum Structure
 
-14 modules, 104 lessons total. Modules unlock progressively as the learner completes prerequisites.
+15 modules, 105 lessons total. Modules unlock progressively as the learner completes prerequisites.
 
 ---
 
@@ -117,7 +117,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ---
 
-### Module 7 — Variables & Scripts (10 lessons)
+### Module 7 — Variables & Scripts (7 lessons)
 
 **Goal**: Use environment variables, configure the shell, and write basic automation scripts.
 
@@ -126,9 +126,6 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 | Variables d'environnement | `export`, `echo $VAR`, `env` | /app/learn/variables/env-vars |
 | $PATH — Le chemin des commandes | `$PATH`, `which`, `type` | /app/learn/variables/path-variable |
 | Fichiers de configuration shell | `.bashrc`, `.zshrc`, `source` | /app/learn/variables/shell-config |
-| Alias — Vos propres raccourcis | `alias`, `source`, `Set-Alias` | /app/learn/variables/raccourcis |
-| L'invite — Un terminal à votre goût | `PS1`, `PROMPT`, `function prompt` | /app/learn/variables/invite |
-| Thèmes et plugins — Un terminal prêt à l'emploi | Starship, Oh My Zsh, Oh My Posh | /app/learn/variables/themes |
 | L'historique du shell — Ce que vos commandes racontent | `history`, `.bash_history`, `chmod 600` | /app/learn/variables/shell-history |
 | Fichiers .env — Secrets et configuration | `.env`, `dotenv`, security best practices | /app/learn/variables/dotenv |
 | Scripts bash — Automatisez vos tâches | `#!/bin/bash`, variables, conditionals, loops | /app/learn/variables/scripts |
@@ -136,7 +133,20 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ---
 
-### Module 8 — Réseau & SSH (6 lessons)
+### Module 8 — Personnaliser son terminal (4 lessons)
+
+**Goal**: Make the terminal your own on Linux, macOS and Windows: shortcuts, prompt, themes, colours. No prerequisites.
+
+| Lesson | Commands | URL |
+|--------|----------|-----|
+| Alias — Vos propres raccourcis | `alias`, `source`, `Set-Alias` | /app/learn/personnaliser/raccourcis |
+| L'invite — Un terminal à votre goût | `PS1`, `PROMPT`, `function prompt` | /app/learn/personnaliser/invite |
+| Thèmes et plugins — Un terminal prêt à l'emploi | Starship, Oh My Zsh, Oh My Posh | /app/learn/personnaliser/themes |
+| Votre propre thème — Vos couleurs, vos segments | `starship config`, `.zsh-theme`, `oh-my-posh config export` | /app/learn/personnaliser/theme-perso |
+
+---
+
+### Module 9 — Réseau & SSH (6 lessons)
 
 **Goal**: Test connectivity, make HTTP requests, and connect to remote servers securely.
 
@@ -151,7 +161,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ---
 
-### Module 9 — Git Fondamentaux (10 lessons)
+### Module 10 — Git Fondamentaux (10 lessons)
 
 **Goal**: Master the core Git workflow for version control from scratch.
 
@@ -170,7 +180,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ---
 
-### Module 10 — GitHub & Collaboration (7 lessons)
+### Module 11 — GitHub & Collaboration (7 lessons)
 
 **Goal**: Work with remote repositories and collaborate effectively using GitHub.
 
@@ -186,7 +196,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ---
 
-### Module 11 — L'IA comme outil dev (12 lessons)
+### Module 12 — L'IA comme outil dev (12 lessons)
 
 **Goal**: Use AI as an amplifier, not a crutch. Write better prompts, validate generated code, avoid hallucinations and technical debt.
 
@@ -207,7 +217,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ---
 
-### Module 12 — Sécurité offensive (8 lessons)
+### Module 13 — Sécurité offensive (8 lessons)
 
 **Goal**: Attack to defend better, on simulated machines only. Learn the legal frame and the method of a penetration test, reconnaissance, forgotten secrets, privilege escalation and the web, then fix each weakness found, harden the machine and write the report.
 
@@ -224,7 +234,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ---
 
-### Module 13 — Journaux et détection (5 lessons)
+### Module 14 — Journaux et détection (5 lessons)
 
 **Goal**: Take the defender's side, on simulated machines only. Read the logs of a machine, spot an unusual login, count a brute-force attack and find out whether it succeeded, follow an attacker through a web access log, then lead an investigation alone and seal the evidence.
 
@@ -238,7 +248,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ---
 
-### Module 14 — Sécurité réseau (6 lessons)
+### Module 15 — Sécurité réseau (6 lessons)
 
 **Goal**: Know what a machine shows to the network, on simulated machines only. Read its addresses, find a port open to everyone, unmask a forged sender and a lookalike domain, check the fingerprint of a server, set a firewall without locking yourself out, then lead a small audit alone.
 

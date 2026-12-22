@@ -96,13 +96,16 @@ const SITEMAP_URLS = [
   { path: '/app/learn/variables/env-vars',      changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/variables/path-variable', changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/variables/shell-config',  changefreq: 'monthly', priority: '0.8' },
-  { path: '/app/learn/variables/raccourcis',    changefreq: 'monthly', priority: '0.8' },
-  { path: '/app/learn/variables/invite',        changefreq: 'monthly', priority: '0.8' },
-  { path: '/app/learn/variables/themes',        changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/variables/shell-history', changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/variables/dotenv',        changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/variables/scripts',       changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/variables/cron',          changefreq: 'monthly', priority: '0.8' },
+
+  // Module: Personnaliser son terminal
+  { path: '/app/learn/personnaliser/raccourcis',         changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/personnaliser/invite',             changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/personnaliser/themes',             changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/personnaliser/theme-perso',        changefreq: 'monthly', priority: '0.8' },
 
   // Module: Réseau & SSH
   { path: '/app/learn/reseau/ping', changefreq: 'monthly', priority: '0.8' },
@@ -174,7 +177,7 @@ function renderUrl({ path, changefreq, priority, isLanding }) {
     <image:image>
       <image:loc>${BASE}/og-image.png</image:loc>
       <image:title>Terminal Learning — Apprends le terminal pas à pas</image:title>
-      <image:caption>Interface de l'application avec émulateur terminal interactif</image:caption>
+      <image:caption>Maîtrise le terminal pas à pas, avec un terminal qui répond à pwd et ls</image:caption>
     </image:image>`
     : '';
   return `  <url>

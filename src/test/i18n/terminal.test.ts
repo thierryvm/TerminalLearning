@@ -75,6 +75,7 @@ const NOT_A_MESSAGE: RegExp[] = [
   /^(ne|le|en|aux|DU|Mon)$/, // PowerShell operators (-ne, -le), ps aux, `du`, a day of `git log`
   /^(Try ')?du(:| -| [\w']*$)/, // the `du` tool, its options and its errors
   /^ps aux/,
+  /"template": /, // a theme file exported by Oh My Posh
   /^%Cpu/,
   /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) [A-Z][a-z]{2} [ \d]\d \d\d:\d\d:\d\d /, // what `date` prints (Mon = Monday)
   /^# (Configuration|~\/\.profile|Profil PowerShell|Secrets|Variables d'environnement)/, // comments inside practice files

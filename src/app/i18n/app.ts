@@ -51,7 +51,7 @@ const fr = {
   dashboard: {
     seoTitle: 'Tableau de bord — Terminal Learning',
     seoDescription:
-      "Suis ta progression dans l'apprentissage du terminal. 14 modules progressifs, exercices interactifs, Linux / macOS / Windows.",
+      "Suis ta progression dans l'apprentissage du terminal. 15 modules progressifs, exercices interactifs, Linux / macOS / Windows.",
     title: 'Tableau de bord',
     subtitle: "Ton parcours d'apprentissage du terminal",
     overallAria: (percent: number) => `Progression globale : ${percent}%`,
@@ -158,6 +158,8 @@ const fr = {
     pathNotValidated: (done: number, total: number) =>
       `Réussir cette leçon compte pour le module, pas pour ton parcours. Parcours : ${done}/${total} niveaux, validés uniquement par leurs épreuves.`,
     previewOnly: ' (en aperçu, module pas encore débloqué)',
+    /** Follows the lesson's own description, too short alone for a search result or a link preview. */
+    seoContext: (module: string) => `Leçon gratuite du module ${module}, avec un exercice dans un terminal en ligne.`,
     seoFallback: (lesson: string, module: string) =>
       `Apprends ${lesson} dans le module ${module}. Exercice interactif avec émulateur terminal. Gratuit, open source.`,
   },
@@ -204,6 +206,22 @@ const fr = {
       '"': 'guillemet double',
       "'": 'apostrophe',
       '`': 'accent grave (backtick)',
+      _: 'tiret bas',
+      '+': 'plus',
+      '=': 'égal',
+      ':': 'deux-points',
+      '[': 'crochet ouvrant',
+      ']': 'crochet fermant',
+      '{': 'accolade ouvrante',
+      '}': 'accolade fermante',
+      '(': 'parenthèse ouvrante',
+      ')': 'parenthèse fermante',
+      '@': 'arobase',
+      '\\': 'antislash (chemins Windows)',
+      '%': 'pourcentage',
+      '!': 'point d’exclamation',
+      '#': 'dièse (commentaire)',
+      '^': 'accent circonflexe',
     } as Record<string, string>,
   },
 };
@@ -252,7 +270,7 @@ const en: AppCopy = {
   dashboard: {
     seoTitle: 'Dashboard — Terminal Learning',
     seoDescription:
-      'Follow your progress in learning the terminal. 14 progressive modules, interactive exercises, Linux / macOS / Windows.',
+      'Follow your progress in learning the terminal. 15 progressive modules, interactive exercises, Linux / macOS / Windows.',
     title: 'Dashboard',
     subtitle: 'Your path to learning the terminal',
     overallAria: (percent) => `Overall progress: ${percent}%`,
@@ -359,6 +377,7 @@ const en: AppCopy = {
     pathNotValidated: (done, total) =>
       `Passing this lesson counts for the module, not for your path. Path: ${done}/${total} levels, validated only by their exams.`,
     previewOnly: ' (as a preview, module not unlocked yet)',
+    seoContext: (module) => `Free lesson from the ${module} module, with an exercise in an online terminal.`,
     seoFallback: (lesson, module) =>
       `Learn ${lesson} in the ${module} module. Interactive exercise with a terminal emulator. Free, open source.`,
   },
@@ -405,6 +424,22 @@ const en: AppCopy = {
       '"': 'double quote',
       "'": 'apostrophe',
       '`': 'backtick',
+      _: 'underscore',
+      '+': 'plus',
+      '=': 'equals',
+      ':': 'colon',
+      '[': 'opening bracket',
+      ']': 'closing bracket',
+      '{': 'opening brace',
+      '}': 'closing brace',
+      '(': 'opening parenthesis',
+      ')': 'closing parenthesis',
+      '@': 'at sign',
+      '\\': 'backslash (Windows paths)',
+      '%': 'percent',
+      '!': 'exclamation mark',
+      '#': 'hash (comment)',
+      '^': 'caret',
     },
   },
 };

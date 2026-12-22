@@ -52,7 +52,7 @@ Si un champ attendu manque (schéma API modifié), lister les clés de premier n
 Vérifier :
 
 - `active.firewallEnabled` → doit être `true`. CRITICAL sinon.
-- `active.managedRules.bot_protection.active` → doit être `true`
+- `active.managedRules.bot_protection` → attendu actif en `log` (choix expliqué dans `docs/vercel-firewall.md`)
 - `active.rules[]` → doit contenir au minimum les 2 rules documentées (voir ci-dessous)
 
 ## Étape 2 — Rules custom attendues
@@ -63,7 +63,7 @@ Comparer `active.rules[]` avec `docs/vercel-firewall.md`. Rules attendues :
 
 - ID attendu : `rule_block_common_attack_paths_vdZOUZ`
 - `active: true`, `valid: true`
-- Condition : `type=path, op=re, value` contient `wp-admin`, `xmlrpc`, `.env`, `.git`, `phpmyadmin`
+- Condition : `type=path, op=re, value` contient `wp-admin`, `xmlrpc`, `.env`, `.git`, `phpmyadmin`, `media/system`, `\.php(/|$)`
 
 ### Rule 2 — Block Scanner User Agents
 
@@ -88,6 +88,7 @@ curl -sS -o /dev/null -w "%{http_code} /xmlrpc.php\n" https://terminallearning.d
 curl -sS -o /dev/null -w "%{http_code} /.env\n" https://terminallearning.dev/.env
 curl -sS -o /dev/null -w "%{http_code} /phpmyadmin\n" https://terminallearning.dev/phpmyadmin
 curl -sS -o /dev/null -w "%{http_code} /administrator\n" https://terminallearning.dev/administrator
+curl -sS -o /dev/null -w "%{http_code} /index.php\n" https://terminallearning.dev/index.php
 
 # Scanner UAs
 curl -sS -o /dev/null -w "%{http_code} UA=sqlmap\n" -A "sqlmap/1.7" https://terminallearning.dev/
@@ -127,7 +128,7 @@ Lire `docs/vercel-firewall.md` et comparer :
 
 Lire la section "Évolutions futures" de `docs/vercel-firewall.md` et vérifier :
 
-- Le plan est-il passé Pro depuis la dernière exécution ? (`managedRules.bot_protection.action` passe de `log` à autre chose)
+- `managedRules.bot_protection.action` a-t-il quitté `log` ? Vérifier alors les aperçus WhatsApp, Discord, Slack, Telegram et `security-sentinel.yml`
 - De nouvelles rules non documentées apparaissent-elles ? → WARNING (doc à mettre à jour)
 - Des rules documentées ont-elles disparu ? → CRITICAL
 
@@ -142,7 +143,7 @@ Token      : [PRESENT | ABSENT]
 
 ÉTAT GLOBAL :
   firewallEnabled : [✅ true | ❌ false]
-  managedRules    : bot_protection=[action] · owasp=[X/11 actifs]
+  managedRules    : bot_protection=[action]
   custom rules    : N/N attendues
 
 RULES CUSTOM :

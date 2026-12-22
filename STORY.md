@@ -283,6 +283,8 @@ La réaction naturelle aurait été : "c'est logged, pas bloqué, donc c'est pas
 
 Le plan Hobby impose une contrainte honnête : Bot Protection reste bloqué en mode `log` only, impossible de basculer en `challenge` ou `block` sans passer Pro. Pas de rate-limiting au niveau firewall, pas de BotID avancé. On a fait avec. **Deux custom rules**, créées directement via l'API REST Vercel — pas via `vercel.json`, parce que les rules firewall vivent dans une config WAF séparée. La première bloque les chemins d'attaque connus : `wp-admin`, `xmlrpc`, `.env`, `.git`, `phpmyadmin`, `administrator`, `wordpress`, `adminer`. La seconde bloque une liste d'user-agents de scanners offensifs : `sqlmap`, `nikto`, `nuclei`, `masscan`, `gobuster`, `wpscan`, `acunetix`, `nessus`. `curl`, `wget`, `python-requests` et les vrais navigateurs passent sans problème. Les devs ne sont pas gênés, les bots le sont.
 
+*Mise à jour de décembre 2026 : le mode `challenge` est aujourd'hui ouvert au plan gratuit. On a gardé `log` : il risquait de casser les aperçus de liens de WhatsApp ou Discord et de gêner des élèves derrière le filtre web d'une école, pour très peu de robots en moins dans nos statistiques.*
+
 Le débat qu'on a eu — et qu'on a tranché sans hésiter : **pas de geo-blocking**. Bloquer la Chine ou la Russie aurait été un gain facile sur les métriques, mais Terminal Learning vise une audience internationale, et un jour un développeur en déplacement, un étudiant expat ou quelqu'un derrière un VPN aurait été bloqué pour la mauvaise raison. Le firewall filtre des comportements, pas des origines.
 
 Les tests en prod ont confirmé le comportement attendu : `/wp-admin` retourne 403 avec le header `x-vercel-mitigated: deny`, `sqlmap` comme user-agent retourne 403, la homepage reste à 200, un navigateur normal reste à 200. Zéro faux positif identifié.
@@ -813,6 +815,18 @@ Restait à lui trouver sa place. Un module à part aurait eu l'air d'un bonus. L
 Thierry a demandé un passage complet avec une consigne simple : faire comme quelqu'un qui n'y connaît rien. Cliquer partout, taper de travers, essayer ce qui est interdit. Et profiter de l'occasion pour juger les nouveaux modèles d'IA.
 
 Le plus gênant n'était pas un plantage. C'étaient les « bravo » donnés à une commande dangereuse, comme `chmod -R 777 .`. Un site qui enseigne et qui applaudit une mauvaise habitude fait pire que de se taire. La correction a commencé par là, avant les commandes manquantes.
+
+### Le règlement qu'on ne lisait plus (22 décembre 2026)
+
+À chaque incident, on ajoutait une règle au fichier que l'IA relit au début de chaque session. Personne n'en enlevait. Thierry a demandé un audit : le fichier affirmait des choses fausses, et la même consigne y revenait trois fois.
+
+On a appliqué à l'IA ce qu'on demande à nos leçons : dire peu, au bon moment. Une règle sur les exercices n'apparaît plus que devant un exercice.
+
+### Le bonus qui méritait sa porte (22 décembre 2026)
+
+Le matin, on avait décidé qu'un module à part pour personnaliser son terminal aurait l'air d'un bonus. Le soir, Thierry a posé la bonne question : et celui qui ne vient que pour ça, il cherche où ?
+
+On avait rangé ces leçons selon notre logique, celle du programme, pas selon la sienne. Elles ont donc déménagé dans leur propre module, ouvert sans condition. Thierry trouvait aussi les couleurs d'origine trop vives : la dernière leçon apprend à choisir les siennes, et le terminal ne juge qu'une chose, si le texte se lit.
 
 ---
 

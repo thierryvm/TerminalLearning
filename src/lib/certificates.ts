@@ -4,6 +4,7 @@
  * covered by src/test/certificates.test.ts.
  */
 import type { Module } from '@/app/data/curriculum';
+import { currentLessonKey } from '@/app/data/movedLessons';
 
 export type VerifiedEnv = 'linux' | 'macos' | 'windows';
 
@@ -44,7 +45,7 @@ export function groupCertificateLessons(
   curriculum: readonly Module[],
   title: (mod: Module, lessonId: string) => string,
 ): CertificateModule[] {
-  const byId = new Map(lessons.map((l) => [l.lesson, l]));
+  const byId = new Map(lessons.map((l) => [currentLessonKey(l.lesson), l]));
   return curriculum.flatMap((mod) => {
     const found = mod.lessons.flatMap((lesson) => {
       const hit = byId.get(`${mod.id}/${lesson.id}`);

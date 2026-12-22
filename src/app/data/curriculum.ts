@@ -27,6 +27,7 @@ import { processRunning } from './commands/processes';
 import { tar, zip } from './modules/archives';
 import { invite, raccourcis } from './modules/personnaliser';
 import { themes } from './modules/themes';
+import { themePerso } from './modules/themePerso';
 import { espaceDisque } from './modules/espaceDisque';
 import { journaux } from './modules/journaux';
 import { securiteReseau } from './modules/securiteReseau';
@@ -2756,9 +2757,6 @@ export const curriculum: Module[] = [
           successMessage: 'Bien joué ! Voici votre configuration shell actuelle.',
         },
       },
-      raccourcis,
-      invite,
-      themes,
       {
         id: 'shell-history',
         title: 'L\'historique du shell — Ce que vos commandes racontent',
@@ -3078,6 +3076,22 @@ export const curriculum: Module[] = [
       },
     ],
   },
+  // ========================
+  // MODULE: PERSONNALISER SON TERMINAL
+  // ========================
+  {
+    id: 'personnaliser',
+    title: 'Personnaliser son terminal',
+    description: 'Raccourcis, invite, thèmes, couleurs : un terminal à ton goût, sur Linux, macOS et Windows',
+    iconName: 'Palette',
+    color: '#818cf8',
+    level: 3,
+    // Open to everyone: some come for this module only, and its lessons explain the file they change.
+    prerequisites: [],
+    unlocks: [],
+    lessons: [raccourcis, invite, themes, themePerso],
+  },
+
   {
     id: 'reseau',
     title: 'Réseau & SSH',

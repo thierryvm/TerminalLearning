@@ -5,6 +5,54 @@
 
 ---
 
+## 🎨 22 décembre 2026 — Un module pour un terminal à son goût
+
+*Personnaliser son terminal · 1 module · 1 leçon · 15 modules et 105 leçons en tout*
+
+**Le défi :** les leçons sur les raccourcis, l'invite et les thèmes étaient rangées au milieu de Variables & Scripts. Qui venait seulement pour décorer son terminal ne les trouvait pas. Et un thème tout fait impose ses couleurs, parfois trop vives.
+
+**La décision :** elles ont maintenant leur module, « Personnaliser son terminal », ouvert à tous sans prérequis. Une quatrième leçon va plus loin : choisir ses segments, trouver ses couleurs, écrire son propre thème avec Starship, Oh My Zsh ou Oh My Posh. Le terminal dessine le thème de l'élève, comparé aux vrais outils, et prévient quand un texte devient illisible.
+
+**L'impact :** un module qu'on trouve du premier coup d'œil. Les leçons déjà réussies le restent, et les anciens liens mènent à la bonne page.
+
+---
+
+## 🧹 22 décembre 2026 — Des consignes plus courtes pour l'IA qui code le projet
+
+*Coulisses · `CLAUDE.md` · 318 lignes devenues une centaine*
+
+**Le défi :** le fichier de règles lu par Claude à chaque session avait gonflé jusqu'à 318 lignes, alors que la documentation officielle conseille d'en rester sous 200. Quelques phrases n'étaient plus vraies.
+
+**La décision :** le fichier garde ce qui sert à chaque fois. Le reste se charge quand Claude ouvre les fichiers concernés (leçons, interface, sécurité, textes publics) ou se lit à la demande dans `docs/processes`. Le tri n'a assoupli aucune règle. Une seule a changé ensuite, sur décision de Thierry : Claude met en ligne seul ce qui a passé tous les contrôles, et demande toujours son accord pour la sécurité, la base de données et les dépenses.
+
+**L'impact :** un test refuse désormais un fichier trop long ou une règle qui vise un fichier disparu.
+
+---
+
+## 🔗 22 décembre 2026 — Un lien partagé dit enfin ce qu'il contient
+
+*Partage · toutes les pages · français et anglais*
+
+**Le défi :** partagée sur WhatsApp, LinkedIn ou Discord, chaque page montrait la même image, en français même pour les pages anglaises. Une invitation à rejoindre une classe ou une attestation s'affichait comme la page d'accueil.
+
+**La décision :** chaque page a maintenant sa propre image, avec son titre, sa couleur et son icône. Ces images sont dessinées à chaque mise en ligne à partir des textes du site, et le terminal de l'accueil montre les réponses du vrai simulateur.
+
+**L'impact :** on sait ce qu'on ouvre avant de cliquer. Le nom du titulaire d'une attestation n'apparaît jamais dans l'aperçu.
+
+---
+
+## 📱 22 décembre 2026 — Toutes les touches des exercices sur téléphone
+
+*Terminal · mobile · PowerShell*
+
+**Le défi :** sur téléphone, la barre de touches au-dessus du clavier avait été pensée pour Linux. `\`, `{ }`, `( )`, `[ ]`, `_`, `=` ou `:` n'y étaient pas, alors que plus de la moitié des exercices Windows en demandent au moins un.
+
+**La décision :** la barre contient maintenant tous les caractères spéciaux des exercices, et leur ordre suit le système choisi : sous Windows, `\` vient juste après `|`. Un test compare la barre aux réponses de toutes les leçons.
+
+**L'impact :** plus besoin de fouiller le clavier du téléphone pour taper un chemin Windows ou un bloc PowerShell.
+
+---
+
 ## ✨ 22 décembre 2026 — Des thèmes, et la branche Git sous les yeux
 
 *Variables & Scripts · 1 leçon · 104 leçons en tout*

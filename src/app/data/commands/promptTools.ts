@@ -5,6 +5,8 @@
  * a lesson installed them; promptThemes.ts draws their prompts.
  */
 import { OMZ_PROMPTS } from './omzPrompts';
+import { poshFile, readPoshFile } from './poshConfig';
+import { readToml, setToml, starshipNotDrawn, starshipWarning } from './starshipConfig';
 import type { CommandOutput, OutputLine, TerminalState } from './types';
 
 /** What these tools need from the engine. */
@@ -12,6 +14,8 @@ export interface PromptToolDeps {
   read: (path: string) => string | undefined;
   /** Null when the folder does not exist. */
   write: (state: TerminalState, path: string, content: string) => TerminalState | null;
+  /** The names in a folder; none when it does not exist. */
+  list: (path: string) => string[];
   /** False when a pipe or a file receives the answer: Oh My Zsh then prints names only. */
   toScreen: boolean;
   /** Runs a line in the session. */
@@ -54,6 +58,7 @@ export const starshipRuns = (state: TerminalState): boolean => own(state.shellVa
 export function runStarship(args: string[], state: TerminalState, deps: PromptToolDeps): CommandOutput {
   const say = (lines: OutputLine[], status = 0, newState = state): CommandOutput => ({ lines, newState, status });
   const [sub, ...rest] = args;
+  const help = ['', "For more information, try '--help'.", '', 'NOTE:', `    passed arguments: ${JSON.stringify(args).replace(/","/g, '", "')}`].map(error);
   if (sub === '-V') return say([out('starship 1.28.1')]);
   if (sub === '--version') {
     return say(['starship 1.28.1', 'tag:v1.28.1', 'commit_hash:0403b33', 'build_time:2026-12-19 17:30:44 +00:00', 'build_env:rustc 1.100.1 (20ddd0171 2026-11-25),'].map(out));
@@ -62,16 +67,17 @@ export function runStarship(args: string[], state: TerminalState, deps: PromptTo
     if (rest[0] === 'bash') return say([out(`eval -- "$(${STARSHIP_PROGRAM} init bash --print-full-init)"`)]);
     return say([info('Ce terminal est en bash : ici, seul starship init bash est simulé.')], 1);
   }
-  if (sub !== 'preset') return say([info('Ici, starship connaît init bash, preset et --version.')], sub === undefined ? 0 : 1);
+  const usage = (missing: string[], line: string) => say([error('error: the following required arguments were not provided:'), ...missing.map((m) => error(`  ${m}`)), error(''), error(`Usage: ${line}`), ...help], 2);
+  if (sub === 'config') return rest.length ? configureStarship(rest, state, deps, usage) : say([info('Sans rien après lui, starship config ouvre le fichier dans un éditeur, que ce terminal n\'a pas. Donnez-lui une option et sa valeur.')], 1);
+  if (sub !== 'preset') return say([info('Ici, starship connaît init bash, preset, config et --version.')], sub === undefined ? 0 : 1);
   if (rest.includes('-l') || rest.includes('--list')) return say(STARSHIP_PRESETS.map(out));
-  const help = ['', "For more information, try '--help'.", '', 'NOTE:', `    passed arguments: ${JSON.stringify(args).replace(/","/g, '", "')}`].map(error);
   const at = rest.findIndex((a) => /^(?:-o|--output)(?:=|$)/.test(a));
   const inline = at >= 0 ? /=(.*)$/.exec(rest[at])?.[1] : undefined;
   const target = at < 0 ? undefined : inline ?? rest[at + 1];
   const name = rest.find((a, i) => !a.startsWith('-') && !(at >= 0 && inline === undefined && i === at + 1));
   if (at >= 0 && !target) return say([error("error: a value is required for '--output <OUTPUT>' but none was supplied"), ...help], 2);
   if (name === undefined) {
-    return say([error('error: the following required arguments were not provided:'), error('  <NAME>'), error(''), error('Usage: starship preset <NAME>'), ...help], 2);
+    return usage(['<NAME>'], 'starship preset <NAME>');
   }
   if (!STARSHIP_PRESETS.includes(name)) {
     return say([error(`error: invalid value '${name}' for '[NAME]'`), error(`  [possible values: ${STARSHIP_PRESETS.join(', ')}]`), ...help], 2);
@@ -83,6 +89,30 @@ export function runStarship(args: string[], state: TerminalState, deps: PromptTo
   const written = deps.write(state, target ?? '', `${presetFile(name)}\n`);
   if (!written) return say([error(`Error writing preset to "${target}": No such file or directory (os error 2)`)], 1);
   return say([], 0, written);
+}
+
+/** `starship config directory.style 'bold blue'`: one setting in starship.toml, silent like the real one. */
+function configureStarship(rest: string[], state: TerminalState, deps: PromptToolDeps, usage: (missing: string[], line: string) => CommandOutput): CommandOutput {
+  const say = (lines: OutputLine[], status = 0, newState = state): CommandOutput => ({ lines, newState, status });
+  const [name, value, ...more] = rest;
+  if (value === undefined) return usage(['<VALUE>'], 'starship config <NAME> <VALUE>');
+  if (more.length) {
+    return say([error(`error: unexpected argument '${more[0]}' found`), error(''), error('Usage: starship config [NAME] [VALUE]'), error(''), error("For more information, try '--help'.")], 2);
+  }
+  if (!/^[$\w-]+(?:\.[\w-]+)*$/.test(name)) return say([info('Le nom d\'une option s\'écrit module.option, par exemple directory.style.')], 1);
+  const file = deps.read(STARSHIP_CONFIG) ?? '';
+  if (starshipPreset(file) !== 'default') return say([info('Ce terminal ne sait pas retoucher un préréglage. Effacez ~/.config/starship.toml pour partir de vos propres réglages.')], 1);
+  const read = readToml(file);
+  if (!read.ok) return say([error(`[ERROR] - (starship::config): Unable to parse the config file: TOML parse error at line ${read.line}`)], 101);
+  const text = setToml(file, name, value);
+  if (text === null) return say([error('This command can only index into TOML tables')], 1);
+  const written = deps.write(state, STARSHIP_CONFIG, text);
+  if (!written) return say([error('Unable to write configuration: Error creating temporary file: No such file or directory (os error 2)')], 1);
+  const now = readToml(text);
+  // The real one says it above the next prompt, and at each one after.
+  const warning = now.ok ? starshipWarning(name, now.values) : undefined;
+  const lines = warning ? [error(warning)] : starshipNotDrawn(name) ? [info('C\'est écrit, mais ce terminal ne dessine pas ce module.')] : [];
+  return say(lines, 0, written);
 }
 
 // ── Oh My Zsh ───────────────────────────────────────────────────────────────
@@ -121,11 +151,32 @@ export const omzLoaded = (state: TerminalState): boolean => own(state.shellVars,
 /** The theme whose text `PROMPT` still holds: a prompt written by hand replaces it. */
 export const omzTheme = (prompt: string | undefined): string | undefined => OMZ_THEMES.find((name) => OMZ_PROMPTS[name] === prompt);
 
-const themeNote = (name: string): OutputLine => info(`Ici, Oh My Zsh ne sait dessiner que ${OMZ_THEMES.join(', ')} : ${name} n'est pas simulé.`);
+const themeNote = (name: string): OutputLine => info(`Ici, Oh My Zsh ne connaît que ${OMZ_THEMES.join(', ')} et les thèmes de ~/.oh-my-zsh/custom/themes : ${name} n'y est pas.`);
 const pluginNote = (name: string): OutputLine => info(`Ici, Oh My Zsh ne connaît que les plugins ${Object.keys(OMZ_PLUGINS).join(', ')} : ${name} n'est pas simulé.`);
 
+/** The learner's own themes, where Oh My Zsh looks first. */
+const CUSTOM = '~/.oh-my-zsh/custom';
+function ownTheme(name: string, deps: PromptToolDeps): string | undefined {
+  if (!/^[\w][\w.-]*$/.test(name)) return undefined;
+  return [`${CUSTOM}/${name}.zsh-theme`, `${CUSTOM}/themes/${name}.zsh-theme`].find((path) => deps.read(path) !== undefined);
+}
+/** Runs a theme file: it sets PROMPT and the variables of the Git part. */
+function runTheme(state: TerminalState, path: string, deps: PromptToolDeps): CommandOutput {
+  const result = deps.run(state, `source ${path}`);
+  return { ...result, newState: { ...result.newState, commandHistory: state.commandHistory } };
+}
+/** What lib/theme-and-appearance.zsh sets before the theme. */
+const GIT_PART = { ZSH_THEME_GIT_PROMPT_PREFIX: 'git:(', ZSH_THEME_GIT_PROMPT_SUFFIX: ')', ZSH_THEME_GIT_PROMPT_DIRTY: '*', ZSH_THEME_GIT_PROMPT_CLEAN: '' };
+
+/** `$(git_prompt_info)`, as lib/git.zsh builds it; empty outside a repository. */
+export function gitPromptInfo(vars: Record<string, string> | undefined, repo: { branch: string; dirty: boolean } | undefined): string {
+  if (!repo) return '';
+  const part = (name: keyof typeof GIT_PART) => own(vars, name) ?? GIT_PART[name];
+  return `${part('ZSH_THEME_GIT_PROMPT_PREFIX')}${repo.branch.replace(/%/g, '%%')}${part(repo.dirty ? 'ZSH_THEME_GIT_PROMPT_DIRTY' : 'ZSH_THEME_GIT_PROMPT_CLEAN')}${part('ZSH_THEME_GIT_PROMPT_SUFFIX')}`;
+}
+
 /** `source $ZSH/oh-my-zsh.sh`: its shortcuts, those of the plugins, then the theme. */
-export function loadOmz(state: TerminalState, folder: string): CommandOutput {
+export function loadOmz(state: TerminalState, folder: string, deps: PromptToolDeps): CommandOutput {
   const theme = own(state.shellVars, 'ZSH_THEME') ?? '';
   const lines: OutputLine[] = [];
   let aliases: Record<string, string> = { ...state.aliases, ...OMZ_ALIASES };
@@ -134,9 +185,15 @@ export function loadOmz(state: TerminalState, folder: string): CommandOutput {
     if (plugin) aliases = { ...aliases, ...plugin };
     else lines.push(pluginNote(name));
   }
+  const loaded = withVars({ ...state, aliases }, { ZSH_CUSTOM: `${folder}/custom`, ...GIT_PART });
+  const mine = ownTheme(theme, deps);
+  if (mine) {
+    const themed = runTheme(loaded, mine, deps);
+    return { lines: [...lines, ...themed.lines], newState: themed.newState, status: 0 };
+  }
   const prompt = own(OMZ_PROMPTS, theme);
   if (theme && prompt === undefined) lines.push(themeNote(theme));
-  return { lines, newState: withVars({ ...state, aliases }, { ZSH_CUSTOM: `${folder}/custom`, ...(prompt === undefined ? {} : { PROMPT: prompt }) }), status: 0 };
+  return { lines, newState: prompt === undefined ? loaded : withVars(loaded, { PROMPT: prompt }), status: 0 };
 }
 
 /** Real names of the functions: `omz::theme::set: 'agnoster' theme set correctly.` */
@@ -156,13 +213,16 @@ export function runOmz(args: string[], state: TerminalState, deps: PromptToolDep
   const [group, action, ...names] = args;
   if (group === 'reload') { const again = restart(state, deps); return say(again.lines, 0, again.newState); }
   if (group === 'theme' && action === 'list') {
-    if (!deps.toScreen) return say([...OMZ_THEMES].sort().map(out));
-    return say([out(`Current theme: ${own(state.shellVars, 'ZSH_THEME') ?? ''}`), out(''), out('Built-in themes:'), out([...OMZ_THEMES].sort().join('  ')), info('Le vrai Oh My Zsh en propose plus de 140.')]);
+    const mine = deps.list(`${CUSTOM}/themes`).filter((f) => f.endsWith('.zsh-theme')).map((f) => f.slice(0, -'.zsh-theme'.length)).sort();
+    if (!deps.toScreen) return say([...mine, ...[...OMZ_THEMES].sort()].map(out));
+    return say([out(`Current theme: ${own(state.shellVars, 'ZSH_THEME') ?? ''}`), out(''), ...(mine.length ? [out('Custom themes:'), out(mine.join('  ')), out('')] : []), out('Built-in themes:'), out([...OMZ_THEMES].sort().join('  ')), info('Le vrai Oh My Zsh en propose plus de 140.')]);
   }
   if (group === 'theme' && (action === 'set' || action === 'use')) {
     const name = names[0];
     if (!name) return say([error(`Usage: omz theme ${action} <theme>`)], 1);
-    if (own(OMZ_PROMPTS, name) === undefined) return say([themeNote(name)], 1);
+    const mine = ownTheme(name, deps);
+    if (!mine && own(OMZ_PROMPTS, name) === undefined) return say([themeNote(name)], 1);
+    if (action === 'use' && mine) { const used = runTheme(withVars(state, { ZSH_THEME: name }), mine, deps); return say(used.lines, 0, used.newState); }
     if (action === 'use') return say([], 0, withVars(state, { ZSH_THEME: name, PROMPT: OMZ_PROMPTS[name] }));
     const line = `ZSH_THEME="${name}" # set by \`omz\``;
     return save((text) => (/^[ \t]*ZSH_THEME=[^#\n]+.*$/m.test(text) ? text.replace(/^[ \t]*ZSH_THEME=[^#\n]+.*$/m, () => line) : `${line}\n${text}`), log('theme::set', `'${name}' theme set correctly.`));
@@ -204,27 +264,68 @@ const POSH_COMMAND = String.raw`oh-my-posh(?:\.exe)?\s+init\s+pwsh(?:\s+(?:--con
 const POSH_INIT = new RegExp(String.raw`^(?:&\s*)?${POSH_COMMAND}\s*\|\s*(?:invoke-expression|iex)$|^(?:invoke-expression|iex)\s+\(\s*&?\s*${POSH_COMMAND}\s*\)$`, 'i');
 /** The installer sets this variable. */
 export const poshInstalled = (state: TerminalState): boolean => own(state.envVars, 'POSH_INSTALLER') !== undefined;
-const POSH_PROMPT = /^<# oh-my-posh ([\w-]+) #>$/;
+const POSH_PROMPT = /^<# oh-my-posh ([\w-]+)((?: #?[\w-]+)*) #>$/;
 /** The theme behind the `prompt` function Oh My Posh wrote; undefined for the learner's own function. */
 export const poshTheme = (body: string | undefined): string | undefined => POSH_PROMPT.exec(body ?? '')?.[1];
+/** The colours of the learner's own file, read once: Oh My Posh looks at it again when the profile runs. */
+export function poshColors(body: string | undefined): string[] | undefined {
+  const list = POSH_PROMPT.exec(body ?? '')?.[2].trim();
+  return list ? list.split(' ') : undefined;
+}
+const poshBody = (name: string, colors: string[] = []): string => `<# oh-my-posh ${[name, ...colors.map((c) => (/^#?[\w-]+$/.test(c) ? c : 'none'))].join(' ')} #>`;
 
 /** Null for any other line. */
-export function startPosh(line: string, state: TerminalState): CommandOutput | null {
+export function startPosh(line: string, state: TerminalState, deps: PromptToolDeps): CommandOutput | null {
   const found = poshInstalled(state) ? POSH_INIT.exec(line.trim()) : null;
   if (!found) return null;
   const config = (found[1] ?? found[2] ?? '').replace(/^["']|["']$/g, '');
   const name = config.replace(/^.*[\\/]/, '').replace(/\.omp\.json$/i, '').toLowerCase();
   const known = POSH_THEMES.includes(name);
+  const file = /[\\/]|\.json$/i.test(config) ? deps.read(config) : undefined;
+  if (file !== undefined) {
+    const read = readPoshFile(file);
+    const drawn = read.kind === 'theme' ? poshBody(read.name, read.colors) : poshBody('default');
+    const note = read.kind === 'broken' ? [info('CONFIG PARSE ERROR : ce fichier n\'est plus un thème valide. Oh My Posh dessine son thème de base.')]
+      : read.kind === 'other' ? [info('Ce terminal ne sait dessiner que les thèmes exportés par oh-my-posh config export, avec d\'autres couleurs.')] : [];
+    return { lines: note, newState: { ...state, psFunctions: { ...state.psFunctions, prompt: drawn } }, status: 0 };
+  }
   const lines = name && !known ? [info(`Ici, Oh My Posh ne sait dessiner que ${POSH_THEMES.join(', ')} : vous voyez son thème de base.`)] : [];
-  return { lines, newState: { ...state, psFunctions: { ...state.psFunctions, prompt: `<# oh-my-posh ${known ? name : 'default'} #>` } }, status: 0 };
+  return { lines, newState: { ...state, psFunctions: { ...state.psFunctions, prompt: poshBody(known ? name : 'default') } }, status: 0 };
 }
 
-export function runPosh(args: string[], state: TerminalState): CommandOutput {
-  const say = (lines: OutputLine[], status = 0): CommandOutput => ({ lines, newState: state, status });
+export function runPosh(args: string[], state: TerminalState, deps: PromptToolDeps): CommandOutput {
+  const say = (lines: OutputLine[], status = 0, newState = state): CommandOutput => ({ lines, newState, status });
   if (args[0] === 'version' || args[0] === '--version') return say([out('33.4.4')]);
   if (args[0] === 'init') {
     return say([info('Cette commande écrit le programme qui dessine l\'invite. Pour le lancer, ajoutez à la fin : | Invoke-Expression')]);
   }
   if (args[0] === 'font') return say([info('Ici, les icônes sont déjà dessinées : pas de police à installer.')]);
-  return say([info('Ici, oh-my-posh connaît init pwsh, font install et version.')], args.length ? 1 : 0);
+  if (args[0] === 'config' && args[1] === 'export') return exportPosh(args.slice(2), state, deps);
+  return say([info('Ici, oh-my-posh connaît init pwsh, config export, font install et version.')], args.length ? 1 : 0);
+}
+
+/** `oh-my-posh config export --config pure --output ~/x.omp.json`: a theme as a file, the current one without `--config`. */
+function exportPosh(args: string[], state: TerminalState, deps: PromptToolDeps): CommandOutput {
+  const say = (lines: OutputLine[], status = 0, newState = state): CommandOutput => ({ lines, newState, status });
+  const given: Record<string, string> = {};
+  for (let i = 0; i < args.length; i++) {
+    const [, flag, inline] = /^(--config|-c|--output|-o|--format|-f)(?:=(.*))?$/.exec(args[i]) ?? [];
+    if (!flag) return say([error(args[i].startsWith('-') ? `Error: unknown flag: ${args[i]}` : `Error: unknown command "${args[i]}" for "oh-my-posh config export"`)], 1);
+    const value = inline ?? args[++i];
+    if (value === undefined) return say([error(`Error: flag needs an argument: ${flag.startsWith('--') ? flag : `'${flag.slice(1)}' in ${flag}`}`)], 1);
+    given[flag.replace(/^-+/, '')[0]] = value;
+  }
+  if (given.f !== undefined && given.f !== 'json') return say([info('Ici, oh-my-posh n\'écrit ses thèmes qu\'en JSON.')], 1);
+  const prompt = own(state.psFunctions, 'prompt');
+  let text: string | undefined;
+  if (given.c === undefined) text = poshFile(poshTheme(prompt) ?? '', poshColors(prompt));
+  else {
+    const file = /[\\/]|\.json$/i.test(given.c) ? deps.read(given.c) : undefined;
+    const read = file === undefined ? undefined : readPoshFile(file);
+    text = read ? (read.kind === 'theme' ? poshFile(read.name, read.colors) : undefined) : poshFile(given.c.replace(/^.*[\\/]/, '').replace(/\.omp\.json$/i, '').toLowerCase());
+  }
+  if (text === undefined) return say([info(`Ici, oh-my-posh ne sait exporter que ${POSH_THEMES.join(', ')}.`)], 1);
+  if (given.o === undefined) return say(text.split('\n').map(out));
+  const written = deps.write(state, given.o, `${text}\n`);
+  return written ? say([], 0, written) : say([error(`Error: open ${given.o}: The system cannot find the path specified.`)], 1);
 }

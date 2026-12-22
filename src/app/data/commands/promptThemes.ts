@@ -5,6 +5,8 @@
  * (src/test/promptThemes.test.ts holds the captures). The text only holds
  * colour codes, read by `ansiPieces`.
  */
+import { poshCode } from './poshConfig';
+
 export interface ThemeRepo {
   branch: string;
   /** Files changed, deleted or new since the last `git add`. */
@@ -30,9 +32,11 @@ export interface ThemeContext {
   ok: boolean;
   /** `22:09`. */
   time: string;
+  /** For a format of the learner's own (`%H:%M:%S`). */
+  now?: Date;
 }
 
-type Theme = (c: ThemeContext) => string;
+type Theme = (c: ThemeContext, colors?: readonly string[]) => string;
 
 /** An own key: `constructor` is not a theme. */
 const has = (of: object, key: string): boolean => Object.prototype.hasOwnProperty.call(of, key);
@@ -143,6 +147,20 @@ const poshChanges = (r: ThemeRepo): string =>
 
 /** A segment of its own: a notch on the left, a point on the right. */
 const notch = (color: string): string => `${ESC}38;2;${color};49m${ESC}7m${ARROW}${OFF}`;
+/** The colours of a theme by their place in its file (poshFiles.ts), the learner's own when the file holds others. */
+const painter = (colors: readonly string[] | undefined, usual: Record<number, string>) => {
+  const code = (i: number, behind: boolean): string => {
+    const found = poshCode(colors?.[i] ?? usual[i], behind);
+    return found === null ? '' : `${ESC}${found}m`;
+  };
+  return {
+    fg: (i: number) => code(i, false),
+    bg: (i: number) => code(i, true),
+    /** The point after a segment, in its colour; white after a segment whose colour does not exist. */
+    edge: (i: number) => `${code(i, false) || `${ESC}37m`}${ARROW}`,
+    notch: (i: number) => (code(i, false) ? `${code(i, false)}${ESC}49m${ESC}7m${ARROW}${OFF}` : ARROW),
+  };
+};
 /** The colour of the git segment says how the branch is: changed, apart, ahead, behind, or fine. */
 const poshState = <T,>(r: ThemeRepo, [changed, apart, ahead, behind, fine]: [T, T, T, T, T]): T =>
   changedFiles(r) ? changed : r.remote?.ahead && r.remote.behind ? apart : r.remote?.ahead ? ahead : r.remote?.behind ? behind : fine;
@@ -161,32 +179,36 @@ const POSH: Record<string, Theme> = {
     return `${fg(gold)}${ROUND_LEFT}${bg(gold)}${fg(dark)} ${c.user} ${OFF}${fg(gold)}${ARROW}${notch(orange)}${bg(orange)}${fg(light)} \uea83 ${lastPart(c.dir)} `
       + `${git}${OFF}${fg(end)}${ARROW}${notch(result)}${bg(result)}${fg(light)} ${c.ok ? '\uf00c' : '\uf00d'} ${OFF}${fg(result)}${ROUND_RIGHT}${OFF} `;
   },
-  pure: (c) => {
+  pure: (c, colors) => {
+    const { fg } = painter(colors, { 0: '#B48EAD', 1: '#BF616A', 2: '#BF616A', 3: '#81A1C1', 4: '#88C0D0', 5: '#88C0D0', 6: '#FFAFD7', 7: '#6C6C6C' });
     const r = c.repo;
     const remote = r?.remote && (r.remote.ahead || r.remote.behind)
-      ? ([['⇡', r.remote.ahead], ['⇣', r.remote.behind]] as const).filter(([, n]) => n).map(([sign, n]) => `${fg('136;192;208')}${sign} ${fg('108;108;108')}${n}`).join(' ')
+      ? ([['⇡', r.remote.ahead, 4], ['⇣', r.remote.behind, 5]] as const).filter(([, n]) => n).map(([sign, n, color]) => `${fg(color)}${sign} ${fg(7)}${n}`).join(' ')
       : r?.remote ? '≡' : '≢';
-    const changes = r ? `${working(r) ? `${fg('255;175;215')}*${fg('108;108;108')}${working(r)}` : ''}${working(r) && staging(r) ? ' |' : ''}${staging(r) ? ` \uf046 ${staging(r)}` : ''}` : '';
-    const git = r ? `${fg('108;108;108')}\ue5fb ${r.branch} ${remote}${changes} ${OFF}` : '';
-    return `${fg('191;97;106')}${c.user} ${OFF}${fg('129;161;193')}${c.dir} ${OFF}${git}\n${fg(c.ok ? '180;142;173' : '191;97;106')}❯ ${OFF}`;
+    const changes = r ? `${working(r) ? `${fg(6)}*${fg(7)}${working(r)}` : ''}${working(r) && staging(r) ? ' |' : ''}${staging(r) ? ` \uf046 ${staging(r)}` : ''}` : '';
+    const git = r ? `${fg(7)}\ue5fb ${r.branch} ${remote}${changes} ${OFF}` : '';
+    return `${fg(2)}${c.user} ${OFF}${fg(3)}${c.dir} ${OFF}${git}\n${fg(c.ok ? 0 : 1)}❯ ${OFF}`;
   },
-  robbyrussell: (c) => {
-    const [red, blue, yellow] = ['208;102;111', '95;170;232', '255;235;59'];
+  robbyrussell: (c, colors) => {
+    const { fg } = painter(colors, { 0: '#98C379', 1: '#E06C75', 2: '#56B6C2', 3: '#5FAAE8', 4: '#FFEB3B', 5: '#5FAAE8', 6: '#FFEB3B', 7: '#D0666F' });
     const git = c.repo
-      ? `${fg(blue)} git:(${fg(red)}${c.repo.branch}${working(c.repo) ? ` ${fg(yellow)}${working(c.repo)}` : ''}${fg(blue)})${changedFiles(c.repo) ? ` ${fg(yellow)}✗` : ''}${OFF}` : '';
-    return `${fg(c.ok ? '152;195;121' : '224;108;117')}➜${fg('86;182;194')}  ${lastPart(c.dir)}${OFF}${git} `;
+      ? `${fg(3)} git:(${fg(7)}${c.repo.branch}${working(c.repo) ? ` ${fg(4)}${working(c.repo)}` : ''}${fg(5)})${changedFiles(c.repo) ? ` ${fg(6)}✗` : ''}${OFF}` : '';
+    return `${fg(c.ok ? 0 : 1)}➜${fg(2)}  ${lastPart(c.dir)}${OFF}${git} `;
   },
-  jandedobbeleer: (c) => {
-    const [violet, pink, grey, white] = ['195;134;241', '255;71;156', '131;118;156', '255;255;255'];
+  jandedobbeleer: (c, colors) => {
+    const { fg, bg, notch, edge } = painter(colors, {
+      0: '#ffffff', 1: '#c386f1', 2: '#ffffff', 3: '#ff479c', 4: '#193549', 5: '#fffb38', 6: '#FF9248', 7: '#ff4500', 8: '#B388FF', 9: '#B388FF',
+      27: '#ffffff', 28: '#83769c', 29: '#ffffff', 30: '#00897b', 31: '#e91e63',
+    });
     let git = '';
-    let end = pink;
+    let end = 3;
     if (c.repo) {
-      end = poshState(c.repo, ['255;146;72', '255;69;0', '179;136;255', '179;136;255', '255;251;56']);
-      git = `${bg(end)}${fg(pink)}${ARROW}${fg('25;53;73')} \ue5fb \ue0a0${c.repo.branch} ${poshRemote(c.repo)}${poshChanges(c.repo)} `;
+      end = poshState(c.repo, [6, 7, 8, 9, 5]);
+      git = `${bg(end)}${edge(3)}${fg(4)} \ue5fb \ue0a0${c.repo.branch} ${poshRemote(c.repo)}${poshChanges(c.repo)} `;
     }
-    const result = c.ok ? '0;137;123' : '233;30;99';
-    return `${fg(violet)}${ROUND_LEFT}${bg(violet)}${fg(white)} ${c.user} ${OFF}${fg(violet)}${ARROW}${notch(pink)}${bg(pink)}${fg(white)} \uea83  ${lastPart(c.dir)} `
-      + `${git}${OFF}${fg(end)}${ARROW}${notch(grey)}${bg(grey)}${fg(white)} \ueba2 0ms\u2800${bg(result)}${fg(grey)}${ARROW}${fg(white)} \ue23a ${OFF}${fg(result)}${ROUND_RIGHT}${OFF} `;
+    const result = c.ok ? 30 : 31;
+    return `${fg(1)}${ROUND_LEFT}${bg(1)}${fg(0)} ${c.user} ${OFF}${fg(1)}${ARROW}${OFF}${notch(3)}${bg(3)}${fg(2)} \uea83  ${lastPart(c.dir)} `
+      + `${git}${OFF}${edge(end)}${OFF}${notch(28)}${bg(28)}${fg(27)} \ueba2 0ms\u2800${bg(result)}${fg(28)}${ARROW}${fg(29)} \ue23a ${OFF}${fg(result)}${ROUND_RIGHT}${OFF} `;
   },
 };
 
@@ -194,8 +216,8 @@ export type PromptTool = 'starship' | 'omz' | 'posh';
 export const THEMES: Record<PromptTool, Record<string, Theme>> = { starship: STARSHIP, omz: OMZ, posh: POSH };
 
 /** Draws a theme; a name the tool does not know gives its default one. */
-export const drawTheme = (tool: PromptTool, name: string, c: ThemeContext): string =>
-  (has(THEMES[tool], name) ? THEMES[tool][name] : THEMES[tool].default ?? THEMES[tool].robbyrussell)(c);
+export const drawTheme = (tool: PromptTool, name: string, c: ThemeContext, colors?: readonly string[]): string =>
+  (has(THEMES[tool], name) ? THEMES[tool][name] : THEMES[tool].default ?? THEMES[tool].robbyrussell)(c, colors);
 
 /** `git status --porcelain --branch` as the themes count it; undefined outside a repository. */
 export function readRepo(lines: string[]): ThemeRepo | undefined {

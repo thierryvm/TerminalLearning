@@ -5,6 +5,54 @@
 
 ---
 
+## 🎨 22 December 2026 — A module for a terminal you like
+
+*Make your terminal your own · 1 module · 1 lesson · 15 modules and 105 lessons in total*
+
+**The challenge:** the lessons on shortcuts, the prompt and themes sat in the middle of Variables & Scripts. Anyone who came only to decorate their terminal could not find them. And a ready-made theme imposes its colours, sometimes too bright.
+
+**The decision:** they now have their module, “Make your terminal your own”, open to everyone without prerequisites. A fourth lesson goes further: choose your segments, find your colours, write your own theme with Starship, Oh My Zsh or Oh My Posh. The terminal draws the learner's theme, compared with the real tools, and warns when a text becomes unreadable.
+
+**The impact:** a module you find at first glance. Lessons already passed stay passed, and the old links lead to the right page.
+
+---
+
+## 🧹 22 December 2026 — Shorter instructions for the AI that codes the project
+
+*Behind the scenes · `CLAUDE.md` · 318 lines down to about a hundred*
+
+**The challenge:** the rules file Claude reads in every session had swollen to 318 lines, while the official documentation advises staying under 200. A few sentences were no longer true.
+
+**The decision:** the file keeps what is useful every time. The rest loads when Claude opens the files concerned (lessons, interface, security, public texts) or is read on demand in `docs/processes`. The clean-up loosened no rule. Only one changed afterwards, by Thierry's decision: Claude publishes on its own what has passed every check, and still asks for his approval on security, the database and spending.
+
+**The impact:** a test now refuses a file that is too long, or a rule that targets a file that no longer exists.
+
+---
+
+## 🔗 22 December 2026 — A shared link finally says what it holds
+
+*Sharing · every page · French and English*
+
+**The challenge:** shared on WhatsApp, LinkedIn or Discord, every page showed the same picture, in French even for the English pages. An invitation to join a class or a certificate looked like the home page.
+
+**The decision:** every page now has its own picture, with its title, its colour and its icon. These pictures are drawn at each release from the texts of the site, and the terminal of the home page shows the answers of the real simulator.
+
+**The impact:** you know what you are opening before you click. The name of a certificate holder never appears in the preview.
+
+---
+
+## 📱 22 December 2026 — Every key the exercises need, on a phone
+
+*Terminal · mobile · PowerShell*
+
+**The challenge:** on a phone, the key bar above the keyboard had been designed for Linux. `\`, `{ }`, `( )`, `[ ]`, `_`, `=` or `:` were not on it, although more than half of the Windows exercises need at least one.
+
+**The decision:** the bar now holds every special character the exercises use, and their order follows the chosen system: on Windows, `\` comes right after `|`. A test compares the bar with the answers of every lesson.
+
+**The impact:** no more digging through the phone keyboard to type a Windows path or a PowerShell block.
+
+---
+
 ## ✨ 22 December 2026 — Themes, and the Git branch in plain sight
 
 *Variables & Scripts · 1 lesson · 104 lessons in all*

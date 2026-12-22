@@ -1,6 +1,6 @@
 import { stripComment } from '@/app/data/commands/shellSyntax';
 import { useState, useCallback, useLayoutEffect, useMemo, useRef, type CSSProperties, type ReactNode } from 'react';
-import { useParams, useNavigate } from 'react-router';
+import { Navigate, useParams, useNavigate } from 'react-router';
 import {
   ChevronLeft, ChevronRight, CheckCircle2, Terminal,
   RotateCcw, BookOpen, Lock,
@@ -19,6 +19,7 @@ import { showAccount, withAccount } from '../data/commands/account';
 import { renderInlineMarkdown, stripInlineMarkdown } from '../../lib/renderInlineMarkdown';
 import { TerminalState, OutputLine, createInitialState } from '../data/terminalEngine';
 import { exerciseSteps, progressExercise, stepHint, stepInstruction, successMessage } from '../data/exerciseSteps';
+import { currentLessonKey } from '../data/movedLessons';
 import { HELP_AFTER, isTry, unlockedBy } from '../data/exerciseHelp';
 import { recoveryFor } from '../data/exerciseRecovery';
 import { stepAnswer } from '../data/lessonSolutions';
@@ -652,6 +653,9 @@ export function LessonPage() {
     () => (frenchLesson && language.ready ? language.lesson(moduleId, frenchLesson) : undefined),
     [frenchLesson, language, moduleId],
   );
+
+  const movedTo = currentLessonKey(`${moduleId}/${lessonId}`);
+  if (movedTo !== `${moduleId}/${lessonId}`) return <Navigate to={to(`/app/learn/${movedTo}`)} replace />;
 
   if (!frenchModule || !frenchLesson) {
     return (

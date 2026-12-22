@@ -17,6 +17,7 @@ import { ModuleRestart } from './dashboard/ModuleRestart';
 import { RestartCard } from './dashboard/RestartCard';
 import { CareerPathDashboardCard } from './paths/CareerPathDashboardCard';
 import { useUserRole } from '@/lib/hooks/useUserRole';
+import { appSeo } from '../data/pageSeo';
 import { useLocale } from '../i18n/locale';
 import { LOCKED_MODULE_COPY, modulesBefore } from '../i18n/lockedModules';
 import { NEXT_STEPS_COPY } from '../i18n/nextSteps';
@@ -35,6 +36,7 @@ const MODULE_GRADIENTS: Record<string, string> = {
   processus: 'from-red-500/20 to-red-500/5',
   redirection: 'from-cyan-500/20 to-cyan-500/5',
   variables: 'from-yellow-500/20 to-yellow-500/5',
+  personnaliser: 'from-indigo-400/20 to-indigo-400/5',
   reseau: 'from-cyan-400/20 to-cyan-400/5',
   git: 'from-orange-500/20 to-orange-500/5',
   'github-collaboration': 'from-violet-500/20 to-violet-500/5',
@@ -48,6 +50,7 @@ const MODULE_BORDER: Record<string, string> = {
   processus: 'border-red-500/30 hover:border-red-500/60',
   redirection: 'border-cyan-500/30 hover:border-cyan-500/60',
   variables: 'border-yellow-500/30 hover:border-yellow-500/60',
+  personnaliser: 'border-indigo-400/30 hover:border-indigo-400/60',
   reseau: 'border-cyan-400/30 hover:border-cyan-400/60',
   git: 'border-orange-500/30 hover:border-orange-500/60',
   'github-collaboration': 'border-violet-500/30 hover:border-violet-500/60',
@@ -75,11 +78,7 @@ export function Dashboard() {
   const { role } = useUserRole();
 
   const freeAccess = useFreeAccess();
-  usePageSEO({
-    title: t.seoTitle,
-    description: t.seoDescription,
-    path: to('/app'),
-  });
+  usePageSEO(appSeo(locale));
   useAlternates('/app');
 
   const firstIncompleteLesson = () => {

@@ -23,7 +23,9 @@ export function useNoIndex(): void {
     if (holders === 0) {
       let tag = document.head.querySelector<HTMLMetaElement>('meta[name="robots"]');
       const created = !tag;
-      const previous = tag?.getAttribute('content') ?? null;
+      // A page served noindex (certificate, invitation, exam) hands over to an indexable one.
+      const served = tag?.getAttribute('content') ?? null;
+      const previous = served?.startsWith('noindex') ? 'index, follow' : served;
       if (!tag) {
         tag = document.createElement('meta');
         tag.setAttribute('name', 'robots');

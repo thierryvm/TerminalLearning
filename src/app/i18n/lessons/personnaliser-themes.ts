@@ -1,11 +1,11 @@
 /**
- * Lesson « themes » of « Variables & Scripts » in English (modules/themes.ts).
+ * Lesson « themes » of « Personnaliser son terminal » in English (modules/themes.ts).
  * The names the learner types (`menu`, `notes`, `memo.txt`) stay the same in
  * every language.
  */
 import type { ModuleBody } from './types';
 
-export const VARIABLES_THEMES_EN: ModuleBody['lessons'] = {
+export const PERSONNALISER_THEMES_EN: ModuleBody['lessons'] = {
   themes: {
     description: 'Dress your terminal with a theme, and see your Git branch at every command',
     blocks: [
