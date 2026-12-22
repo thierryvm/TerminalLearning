@@ -11,7 +11,7 @@
 
 **The challenge:** the rules file Claude reads in every session had swollen to 318 lines, while the official documentation advises staying under 200. A few sentences were no longer true.
 
-**The decision:** the file keeps what is useful every time. The rest loads when Claude opens the files concerned (lessons, interface, security, public texts) or is read on demand in `docs/processes`. No security or validation rule was loosened.
+**The decision:** the file keeps what is useful every time. The rest loads when Claude opens the files concerned (lessons, interface, security, public texts) or is read on demand in `docs/processes`. The clean-up loosened no rule. Only one changed afterwards, by Thierry's decision: Claude publishes on its own what has passed every check, and still asks for his approval on security, the database and spending.
 
 **The impact:** a test now refuses a file that is too long, or a rule that targets a file that no longer exists.
 

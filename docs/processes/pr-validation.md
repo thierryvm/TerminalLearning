@@ -1,8 +1,14 @@
 # Valider une PR avant merge
 
-> Détail des règles résumées dans `CLAUDE.md`. Créé le 22 décembre 2026 à partir de l'ancien `CLAUDE.md`, sans changer les règles.
+> Détail des règles résumées dans `CLAUDE.md`. Créé le 22 décembre 2026 à partir de l'ancien `CLAUDE.md`. Règle de merge modifiée le soir même (voir ci-dessous).
 
-Toute PR attend la validation visuelle explicite de Thierry (Chrome et mobile), sauf voie C. La voie A est la vérification préalable de Claude : elle présente une preview déjà contrôlée, elle ne merge jamais à la place de Thierry.
+Règle du 22 décembre 2026, décidée par Thierry : Claude merge seul quand tous les tests passent et que la voie A ou C est entièrement vérifiée. Il demande l'accord explicite de Thierry avant de merger ce qui touche :
+
+- à la sécurité : tout ce qui demande `security-auditor` dans le tableau de `CLAUDE.md` ;
+- à la base de données : `supabase/migrations/`, RLS, données de production ;
+- à ce qui coûte de l'argent.
+
+Un doute sur la catégorie, ou une vérification impossible : demander. Les autres accords restent dus, comme celui sur tout changement de design system.
 
 Obtenir une preview : [`vercel-deployments.md`](vercel-deployments.md). Les branches `claude/*` n'en créent pas toutes seules.
 
@@ -25,7 +31,7 @@ Quand la PR touche `src/`, `api/`, `vercel.json` ou tout fichier qui change ce q
 2. Tester la page modifiée, et `/` si possible, sur ordinateur **et** en 390 × 844.
 3. Contrôler : console sans erreur, réseau sans 4xx ni 5xx, `document.documentElement.scrollWidth - clientWidth === 0`, captures regardées.
 4. Mise en page sensible (navigation, tiroir, grille, cartes, formulaires) : lancer aussi `mobile-responsive-auditor`.
-5. Présenter à Thierry les captures et les résultats, puis attendre sa validation.
+5. PR qui demande l'accord de Thierry : lui présenter les captures et les résultats, puis attendre. Sinon, merger et lui donner le résultat.
 
 ## Voie B — validation directe par Thierry
 
