@@ -69,18 +69,18 @@ github-collaboration,GitHub & Collaboration,pull-requests,Pull Requests — Revu
 github-collaboration,GitHub & Collaboration,merge-strategies,"Stratégies de merge — Merge commit, Squash, Rebase","Choisissez la bonne stratégie de merge selon le contexte (feature, hotfix, historique propre)",yes,steps
 github-collaboration,GitHub & Collaboration,conflicts,Conflits de merge — Les résoudre comme un pro,Comprenez pourquoi les conflits apparaissent et apprenez à les résoudre avec méthode,yes,steps
 github-collaboration,GitHub & Collaboration,github-actions,GitHub Actions — CI/CD automatisé,"Automatisez vos tests, builds et déploiements avec GitHub Actions",yes,steps
-ia-dev,L'IA comme outil dev,ia-dev-intro,"L'IA en 2026 : un outil, pas un oracle",Comprendre ce que l'IA change réellement pour un développeur,yes,custom
-ia-dev,L'IA comme outil dev,ia-dev-capacites,Ce que l'IA sait vraiment faire,Inventaire honnête des capacités réelles des IA de code en 2026,yes,custom
-ia-dev,L'IA comme outil dev,ia-dev-limites,Ce que l'IA ne sait pas faire,Les limites réelles et les pièges à éviter pour ne pas accumuler de la dette technique,yes,custom
-ia-dev,L'IA comme outil dev,ia-dev-prompts-basics,Écrire un bon prompt — les bases,La qualité de la réponse dépend directement de la qualité de la question,yes,custom
-ia-dev,L'IA comme outil dev,ia-dev-prompts-avances,Prompts avancés — donner du contexte technique,Maîtrisez les prompts complexes pour des tâches d'architecture et de formation,yes,custom
-ia-dev,L'IA comme outil dev,ia-dev-valider,Valider la sortie — ne jamais copier-coller aveuglément,La checklist critique pour évaluer tout code généré par une IA,yes,custom
-ia-dev,L'IA comme outil dev,ia-dev-debug,Déboguer avec l'IA — workflow pratique,Transformez l'IA en partenaire de debug efficace avec la bonne méthode,yes,custom
-ia-dev,L'IA comme outil dev,ia-dev-securite,Sécurité & IA — ce qu'il ne faut jamais partager,Les règles absolues pour utiliser l'IA sans compromettre votre sécurité,yes,custom
-ia-dev,L'IA comme outil dev,ia-dev-claude-cli,Claude Code CLI — l'IA dans le terminal,Découvrez le workflow terminal-first avec un agent IA agentique,yes,custom
-ia-dev,L'IA comme outil dev,ia-dev-metiers,L'IA par parcours métier,"Applications concrètes selon votre métier : développeur, DevOps, data, cybersécurité, support, créat",yes,custom
-ia-dev,L'IA comme outil dev,ia-dev-posture,Posture senior : l'IA comme amplificateur,Ce que l'IA n'apprend pas à votre place — et pourquoi les fondamentaux restent essentiels,yes,custom
-ia-dev,L'IA comme outil dev,ia-dev-workflow,Workflow complet — du brief au déploiement avec l'IA,Synthèse : le cycle de vie complet d'un projet avec l'IA comme partenaire,yes,custom
+ia-dev,L'IA comme outil dev,ia-dev-intro,"L'IA en 2026 : un outil, pas un oracle",Comprendre ce que l'IA change réellement pour un développeur,yes,steps
+ia-dev,L'IA comme outil dev,ia-dev-capacites,Ce que l'IA sait vraiment faire,Inventaire honnête des capacités réelles des IA de code en 2026,yes,steps
+ia-dev,L'IA comme outil dev,ia-dev-limites,Ce que l'IA ne sait pas faire,Les limites réelles et les pièges à éviter pour ne pas accumuler de la dette technique,yes,steps
+ia-dev,L'IA comme outil dev,ia-dev-prompts-basics,Écrire un bon prompt — les bases,La qualité de la réponse dépend directement de la qualité de la question,yes,steps
+ia-dev,L'IA comme outil dev,ia-dev-prompts-avances,Prompts avancés — donner du contexte technique,Maîtrisez les prompts complexes pour des tâches d'architecture et de formation,yes,steps
+ia-dev,L'IA comme outil dev,ia-dev-valider,Valider la sortie — ne jamais copier-coller aveuglément,La checklist critique pour évaluer tout code généré par une IA,yes,steps
+ia-dev,L'IA comme outil dev,ia-dev-debug,Déboguer avec l'IA — workflow pratique,Transformez l'IA en partenaire de debug efficace avec la bonne méthode,yes,steps
+ia-dev,L'IA comme outil dev,ia-dev-securite,Sécurité & IA — ce qu'il ne faut jamais partager,Les règles absolues pour utiliser l'IA sans compromettre votre sécurité,yes,steps
+ia-dev,L'IA comme outil dev,ia-dev-claude-cli,Claude Code CLI — l'IA dans le terminal,Découvrez le workflow terminal-first avec un agent IA agentique,yes,steps
+ia-dev,L'IA comme outil dev,ia-dev-metiers,L'IA par parcours métier,"Applications concrètes selon votre métier : développeur, DevOps, data, cybersécurité, support, créat",yes,steps
+ia-dev,L'IA comme outil dev,ia-dev-posture,Posture senior : l'IA comme amplificateur,Ce que l'IA n'apprend pas à votre place — et pourquoi les fondamentaux restent essentiels,yes,steps
+ia-dev,L'IA comme outil dev,ia-dev-workflow,Workflow complet — du brief au déploiement avec l'IA,Synthèse : le cycle de vie complet d'un projet avec l'IA comme partenaire,yes,steps
 securite-offensive,Sécurité offensive,methode-pentest,"La méthode — Un test d'intrusion, du mandat au rapport","Le cadre légal, les étapes d'un test et le journal qui prouve chaque geste",yes,steps
 securite-offensive,Sécurité offensive,reconnaissance,"La reconnaissance — Qui suis-je, où suis-je ?","Les premières commandes d'un testeur sur une machine : identité, système, comptes et programmes",yes,steps
 securite-offensive,Sécurité offensive,chasse-aux-secrets,La chasse aux secrets — Mots de passe oubliés,"Trouvez les copies de sauvegarde et les fichiers de configuration qui trahissent un mot de passe, pu",yes,steps

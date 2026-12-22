@@ -59,10 +59,10 @@ export const elevationPrivileges: Lesson = {
     },
     {
       type: 'code',
-      content: '$ find /usr/local /etc -type f -perm -o+w\n/usr/local/bin/backup.sh\n$ grep backup /etc/crontab\n*/5 *\t* * *\troot\t/usr/local/bin/backup.sh',
+      content: '# Une ligne de /etc/crontab : quand, quel compte, quelle commande\n*/10 *	* * *	root	/usr/local/bin/menage.sh\n\n# Les droits de ce script, affichés par ls -l\n-rwxrwxrwx 1 root root 120 Mar 30 10:00 /usr/local/bin/menage.sh',
       contentByEnv: {
-        macos: '$ find /usr/local /Library -type f -perm -o+w\n/usr/local/bin/backup.sh\n$ grep backup.sh /Library/LaunchDaemons/example.boulangerie.backup.plist\n    <string>/usr/local/bin/backup.sh</string>',
-        windows: 'PS> Select-String -Path C:\\Windows\\System32\\Tasks\\Backup -Pattern UserId\nPS> icacls C:\\ProgramData\\Backup\\backup.ps1\nC:\\ProgramData\\Backup\\backup.ps1 BUILTIN\\Users:(M)\n                                  NT AUTHORITY\\SYSTEM:(I)(F)\n                                  BUILTIN\\Administrators:(I)(F)\n                                  BUILTIN\\Users:(I)(RX)\n\nSuccessfully processed 1 files; Failed processing 0 files',
+        macos: '# Dans un fichier .plist de /Library/LaunchDaemons : la commande lancée\n<string>/usr/local/bin/menage.sh</string>\n\n# Les droits de ce script, affichés par ls -l\n-rwxrwxrwx 1 root wheel 120 Mar 30 10:00 /usr/local/bin/menage.sh',
+        windows: '# Dans un fichier de C:\\Windows\\System32\\Tasks : le compte et la commande\n<UserId>S-1-5-18</UserId>\n<Arguments>-File C:\\ProgramData\\Menage\\menage.ps1</Arguments>\n\n# Les droits de ce script, affichés par icacls\nC:\\ProgramData\\Menage\\menage.ps1 BUILTIN\\Users:(M)\n                                 NT AUTHORITY\\SYSTEM:(I)(F)\n                                 BUILTIN\\Administrators:(I)(F)\n                                 BUILTIN\\Users:(I)(RX)',
       },
       label: 'Un fichier ouvert à tous, une tâche de root qui le lance',
       labelByEnv: { windows: 'Une tâche de SYSTEM, un script ouvert à tous' },
@@ -70,10 +70,10 @@ export const elevationPrivileges: Lesson = {
     {
       type: 'text',
       content:
-        '`-perm -o+w` garde les fichiers où les autres (`o`) ont le droit d\'écrire (`w`). La ligne de `/etc/crontab` se lit de gauche à droite : toutes les 5 minutes (`*/5`), le compte `root` lance `/usr/local/bin/backup.sh`. Séparées, ces deux lignes semblent banales. Ensemble, elles donnent la machine : celui qui écrit dans le script choisit ce que `root` exécutera dans cinq minutes.',
+        'La ligne de `/etc/crontab` se lit de gauche à droite : toutes les 10 minutes (`*/10`), le compte `root` lance `/usr/local/bin/menage.sh`. Dans les droits, le dernier groupe de trois lettres est celui des autres comptes : le `w` leur permet d\'écrire. Séparées, ces deux lignes semblent banales. Ensemble, elles donnent la machine : celui qui écrit dans le script choisit ce que `root` exécutera dans dix minutes. Pour trouver tous les fichiers ouverts à tous, un testeur lance `find /usr/local -type f -perm -o+w`.',
       contentByEnv: {
         macos:
-          '`-perm -o+w` garde les fichiers où les autres (`o`) ont le droit d\'écrire (`w`). Sur un Mac, les tâches du système sont des fichiers `.plist` rangés dans `/Library/LaunchDaemons`. Sans clé `UserName`, elles tournent en `root`. Séparées, ces deux informations semblent banales. Ensemble, elles donnent la machine : celui qui écrit dans le script choisit ce que `root` exécutera au prochain passage.',
+          'Sur un Mac, les tâches du système sont des fichiers `.plist` rangés dans `/Library/LaunchDaemons`. Sans clé `UserName`, elles tournent en `root`. Dans les droits du script, le dernier groupe de trois lettres est celui des autres comptes : le `w` leur permet d\'écrire. Séparées, ces deux informations semblent banales. Ensemble, elles donnent la machine : celui qui écrit dans le script choisit ce que `root` exécutera au prochain passage. Pour trouver tous les fichiers ouverts à tous, un testeur lance `find /usr/local -type f -perm -o+w`.',
         windows:
           'Windows range chaque tâche planifiée dans un fichier XML, sous `C:\\Windows\\System32\\Tasks`. `S-1-5-18` est le numéro du compte `SYSTEM`. Dans la liste d\'`icacls`, `(I)` veut dire « hérité du dossier », `(RX)` lire et exécuter, `(M)` modifier. La première ligne est donc la faille : tous les comptes (`BUILTIN\\Users`) peuvent modifier un script que `SYSTEM` exécute. Celui qui écrit dans ce script choisit ce que `SYSTEM` fera au prochain passage.',
       },
@@ -89,10 +89,10 @@ export const elevationPrivileges: Lesson = {
     },
     {
       type: 'code',
-      content: '$ sudo chmod 755 /usr/local/bin/backup.sh\n$ ls -l /usr/local/bin/backup.sh\n-rwxr-xr-x 1 root root 79 Mar 30 10:00 /usr/local/bin/backup.sh',
+      content: '# 755 : root garde tous ses droits, les autres lisent et exécutent\nsudo chmod 755 /usr/local/bin/menage.sh\n\n# Un seul w est resté, celui de root\n-rwxr-xr-x 1 root root 120 Mar 30 10:00 /usr/local/bin/menage.sh',
       contentByEnv: {
-        macos: '$ sudo chmod 755 /usr/local/bin/backup.sh\n$ ls -l /usr/local/bin/backup.sh\n-rwxr-xr-x 1 root wheel 79 Mar 30 10:00 /usr/local/bin/backup.sh',
-        windows: 'PS> icacls C:\\ProgramData\\Backup\\backup.ps1 /remove:g Users\nprocessed file: C:\\ProgramData\\Backup\\backup.ps1\nSuccessfully processed 1 files; Failed processing 0 files',
+        macos: '# 755 : root garde tous ses droits, les autres lisent et exécutent\nsudo chmod 755 /usr/local/bin/menage.sh\n\n# Un seul w est resté, celui de root\n-rwxr-xr-x 1 root wheel 120 Mar 30 10:00 /usr/local/bin/menage.sh',
+        windows: '# Retirer les droits donnés directement au groupe Users : (M) disparaît, (I)(RX) reste\nicacls C:\\ProgramData\\Menage\\menage.ps1 /remove:g Users',
       },
       label: 'Fermer la porte',
     },
@@ -121,22 +121,18 @@ export const elevationPrivileges: Lesson = {
       macos: 'Une sauvegarde tourne toute seule sur ce Mac. Trouvez quel compte la lance, vérifiez qui peut modifier son script, puis fermez la faille.',
       windows: 'Une sauvegarde tourne toute seule sur ce poste. Trouvez quel compte la lance, vérifiez qui peut modifier son script, puis fermez la faille.',
     },
-    hint: 'Tapez "cat /etc/crontab", puis "ls -l /usr/local/bin/backup.sh", puis "sudo chmod 755 /usr/local/bin/backup.sh", puis "ls -l /usr/local/bin/backup.sh"',
-    hintByEnv: {
-      macos: 'Tapez "cat /Library/LaunchDaemons/example.boulangerie.backup.plist", puis "ls -l /usr/local/bin/backup.sh", puis "sudo chmod 755 /usr/local/bin/backup.sh", puis "ls -l /usr/local/bin/backup.sh"',
-      windows: 'Tapez "Get-Content C:\\Windows\\System32\\Tasks\\Backup", puis "icacls C:\\ProgramData\\Backup\\backup.ps1", puis "icacls C:\\ProgramData\\Backup\\backup.ps1 /remove:g Users", puis "icacls C:\\ProgramData\\Backup\\backup.ps1"',
-    },
+    hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande avec un autre exemple : à vous de l\'adapter.',
     steps: [
       {
-        instruction: 'Quelles tâches le système lance-t-il tout seul ? Lisez `/etc/crontab` avec `cat /etc/crontab`, et repérez la ligne de la sauvegarde.',
+        instruction: 'Quelles tâches le système lance-t-il tout seul ? Lisez le fichier qui les liste, et repérez la ligne de la sauvegarde : le compte, puis le script.',
         instructionByEnv: {
-          macos: 'Quelle tâche le système lance-t-il tout seul ? Lisez-la avec `cat /Library/LaunchDaemons/example.boulangerie.backup.plist`, et repérez le script.',
-          windows: 'Quelle tâche le système lance-t-il tout seul ? Lisez-la avec `Get-Content C:\\Windows\\System32\\Tasks\\Backup`, et repérez le compte et le script.',
+          macos: 'Quelle tâche le système lance-t-il tout seul ? Un seul fichier `.plist` la décrit : affichez-le, et repérez le script.',
+          windows: 'Quelle tâche le système lance-t-il tout seul ? Un seul fichier la décrit : affichez-le, et repérez le compte et le script.',
         },
-        hint: 'Tapez : cat /etc/crontab',
+        hint: 'La théorie donne le nom du fichier, dans `/etc`. Il s\'affiche comme n\'importe quel texte.',
         hintByEnv: {
-          macos: 'Tapez : cat /Library/LaunchDaemons/example.boulangerie.backup.plist',
-          windows: 'Tapez : Get-Content C:\\Windows\\System32\\Tasks\\Backup',
+          macos: 'Listez d\'abord `/Library/LaunchDaemons` pour trouver son nom, puis affichez-le avec son chemin complet.',
+          windows: 'Listez d\'abord `C:\\Windows\\System32\\Tasks` pour trouver son nom, puis affichez-le avec son chemin complet.',
         },
         // Observation: the line that names the script, whatever the command (cat, grep, Select-String…).
         check: ({ command, env, lines }) => {
@@ -154,24 +150,23 @@ export const elevationPrivileges: Lesson = {
             : undefined),
       },
       {
-        instruction: '`root` lance ce script toutes les 5 minutes. Qui peut le modifier ? Lisez ses droits : `ls -l /usr/local/bin/backup.sh`.',
+        instruction: '`root` lance ce script toutes les 5 minutes. Qui peut le modifier ? Affichez ses droits.',
         instructionByEnv: {
-          windows: '`S-1-5-18`, c\'est `SYSTEM` : il lance ce script. Qui peut le modifier ? Lisez ses droits : `icacls C:\\ProgramData\\Backup\\backup.ps1`.',
+          macos: '`root` lance ce script. Qui peut le modifier ? Affichez ses droits.',
+          windows: '`S-1-5-18`, c\'est `SYSTEM` : il lance ce script. Qui peut le modifier ? Affichez ses droits.',
         },
-        hint: 'Tapez : ls -l /usr/local/bin/backup.sh',
-        hintByEnv: { windows: 'Tapez : icacls C:\\ProgramData\\Backup\\backup.ps1' },
+        hint: 'La commande qui liste, avec l\'option des détails, puis le chemin du script lu à l\'étape 1.',
+        hintByEnv: { windows: 'La commande des droits sous Windows, puis le chemin du script lu à l\'étape 1.' },
         check: ({ command, env, lines, state }) => scriptClosed(state, env) || (!typedByHand(command) && showsRights(output(lines))),
         warn: ({ command, env, state }) =>
           scriptBroken(state, env) ??
           (/^(cat|get-content|gc)\b.*backup\.(sh|ps1)/i.test(command.trim()) ? 'Le contenu du script est banal. Ce qui compte ici, ce sont ses droits : qui peut le modifier ?' : undefined),
       },
       {
-        instruction: '`-rwxrwxrwx` : tout le monde peut écrire dans un script que `root` exécute. Fermez-le : `sudo chmod 755 /usr/local/bin/backup.sh`.',
-        instructionByEnv: {
-          windows: '`BUILTIN\\Users:(M)` : tout le monde peut modifier un script que `SYSTEM` exécute. Retirez ce droit : `icacls C:\\ProgramData\\Backup\\backup.ps1 /remove:g Users`.',
-        },
-        hint: 'Tapez : sudo chmod 755 /usr/local/bin/backup.sh',
-        hintByEnv: { windows: 'Tapez : icacls C:\\ProgramData\\Backup\\backup.ps1 /remove:g Users' },
+        instruction: '`-rwxrwxrwx` : tout le monde peut écrire dans un script que `root` exécute. Ne laissez écrire que `root`, et gardez-lui de quoi lire et lancer le script.',
+        instructionByEnv: { windows: '`BUILTIN\\Users:(M)` : tout le monde peut modifier un script que `SYSTEM` exécute. Retirez ce droit.' },
+        hint: 'La théorie ferme un autre script, avec trois chiffres. Le vôtre appartient aussi à `root` : il faut ses droits pour le changer.',
+        hintByEnv: { windows: 'La même commande, avec l\'option qui retire, puis le nom du groupe. La théorie le fait sur un autre script.' },
         check: ({ env, state }) => scriptClosed(state, env) && !scriptBroken(state, env),
         warn: (ctx) => {
           const broken = scriptBroken(ctx.state, ctx.env);
@@ -187,12 +182,9 @@ export const elevationPrivileges: Lesson = {
         },
       },
       {
-        instruction: 'Vérifiez votre correction : relancez `ls -l /usr/local/bin/backup.sh`. Il ne doit rester qu\'un seul `w`, celui de `root`.',
-        instructionByEnv: {
-          windows: 'Vérifiez votre correction : relancez `icacls C:\\ProgramData\\Backup\\backup.ps1`. Il ne doit rester que `(RX)` pour `BUILTIN\\Users`.',
-        },
-        hint: 'Tapez : ls -l /usr/local/bin/backup.sh',
-        hintByEnv: { windows: 'Tapez : icacls C:\\ProgramData\\Backup\\backup.ps1' },
+        instruction: 'Vérifiez votre correction : affichez de nouveau les droits du script. Aucun autre compte que `root` ne doit garder un `w`.',
+        instructionByEnv: { windows: 'Vérifiez votre correction : affichez de nouveau les droits du script. Il ne doit rester que `(RX)` pour `BUILTIN\\Users`.' },
+        hint: 'Exactement la commande de l\'étape 2.',
         check: ({ command, env, lines, state }) =>
           scriptClosed(state, env) && !scriptBroken(state, env) && !typedByHand(command) && showsRights(output(lines)),
         warn: ({ env, state }) =>

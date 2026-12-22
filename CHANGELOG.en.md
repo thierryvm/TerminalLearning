@@ -17,6 +17,18 @@
 
 ---
 
+## 🤖 22 December 2026 — AI and offensive security, to solve for real
+
+*Exercises · AI as a dev tool, Offensive security · fourth and last batch*
+
+**The challenge:** the exercises of the AI module asked to open a guide and read it. Those of offensive security still gave the command. In both cases, students succeeded without searching.
+
+**The decision:** twelve practical cases replace the guides. Students check a figure given by an AI, expose a made-up option, remove a password from a log before sending it, control the work of an agent, refuse a branch. In offensive security, the instruction says what to find or prove, never how. Each batch was reviewed by replaying right and wrong answers.
+
+**The impact:** the rule now applies to every lesson: the instruction says the result, the theory shows the command with another example. An automatic test refuses any lesson that would give the command again.
+
+---
+
 ## 🖱️ 22 December 2026 — A scrollbar that matches
 
 *Design · the whole app · screens with a mouse*

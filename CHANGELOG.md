@@ -17,6 +17,18 @@
 
 ---
 
+## 🤖 22 décembre 2026 — L'IA et la sécurité offensive, à résoudre pour de vrai
+
+*Exercices · L'IA comme outil dev, Sécurité offensive · quatrième et dernier lot*
+
+**Le défi :** les exercices du module sur l'IA demandaient d'ouvrir un guide et de le lire. Ceux de la sécurité offensive donnaient encore la commande. Dans les deux cas, on réussissait sans chercher.
+
+**La décision :** douze cas pratiques remplacent les guides. On vérifie un chiffre donné par une IA, on démasque une option inventée, on retire un mot de passe d'un journal avant de l'envoyer, on contrôle le travail d'un agent, on refuse une branche. En sécurité offensive, la consigne dit ce qu'il faut trouver ou prouver, plus jamais comment. Chaque lot a été relu en rejouant de bonnes et de fausses réponses.
+
+**L'impact :** la règle vaut maintenant pour toutes les leçons : la consigne dit le résultat, la théorie montre la commande avec un autre exemple. Un test automatique refuse toute leçon qui redonnerait la commande.
+
+---
+
 ## 🖱️ 22 décembre 2026 — Une barre de défilement assortie
 
 *Design · toute l'application · écrans avec souris*

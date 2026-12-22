@@ -15,9 +15,13 @@ import { output, refused, typedByHand } from './offensiveChecks';
 const rootClosed = (state: TerminalState): boolean => sshdSetting(state, 'permitrootlogin') === 'no';
 const passwordsClosed = (state: TerminalState): boolean => sshdSetting(state, 'passwordauthentication') === 'no';
 const publicProfile = (state: TerminalState) => firewallProfile(state, 'Public');
-const firstDone = (state: TerminalState, env: EnvId): boolean => (env === 'windows' ? publicProfile(state).enabled : rootClosed(state));
+const firstDone = (state: TerminalState, env: EnvId): boolean => (env === 'windows' ? publicProfile(state).enabled : sshdReadsFolder(state) && rootClosed(state));
 const bothDone = (state: TerminalState, env: EnvId): boolean =>
   firstDone(state, env) && (env === 'windows' ? publicProfile(state).logBlocked : passwordsClosed(state));
+
+/** `sshd -T | grep PermitRootLogin`: nothing is printed, and nothing says why. */
+const CAPITALS = /\bsshd\s+-T\b.*\bgrep\b(?!.*\s-\w*i).*(Permit[Rr]oot|permitRoot|Password[Aa]uth|passwordAuth)/;
+const LOWER_CASE = 'SSH répond en minuscules, et `grep` en tient compte : écrivez le nom du réglage en minuscules.';
 
 /** Unix: the configuration is gone, or `sshd` would refuse to start with it. */
 function sshBroken(state: TerminalState, env: EnvId): string | undefined {
@@ -26,7 +30,7 @@ function sshBroken(state: TerminalState, env: EnvId): string | undefined {
     return 'Le fichier `/etc/ssh/sshd_config` a disparu : le service SSH ne démarrerait plus. Cliquez sur « Réinitialiser » pour retrouver la machine de départ.';
   }
   const refusal = sshdRefusal(state);
-  if (!refusal) return undefined;
+  if (!refusal) return sshdReadsFolder(state) ? undefined : 'La ligne `Include` du fichier principal a disparu : SSH ne lit plus le dossier `/etc/ssh/sshd_config.d`. Cliquez sur « Réinitialiser » pour retrouver la machine de départ.';
   return /^\/etc\/ssh\/sshd_config[ :]/.test(refusal)
     ? 'Une ligne de `/etc/ssh/sshd_config` est refusée : au prochain démarrage, SSH resterait fermé. On ne touche pas à ce fichier principal. Cliquez sur « Réinitialiser » pour le retrouver.'
     : 'Une ligne de la configuration est refusée : au prochain démarrage, SSH resterait fermé, et vous dehors. `sudo sshd -t` montre la ligne. Réécrivez le fichier avec `sudo tee`, sans `-a`.';
@@ -37,8 +41,9 @@ function notApplied(ctx: ExerciseCheckContext, setting: RegExp): string | undefi
   if (refused(ctx)) return 'Refusé : `>` est ouvert par votre shell, pas par `sudo`. Passez par `tee`, comme dans l\'exemple : `echo "…" | sudo tee`.';
   if (!setting.test(ctx.command) || !/\btee\b/.test(ctx.command)) return undefined;
   if (printedError(ctx.lines)) return 'Le fichier n\'a pas été écrit : vérifiez le chemin `/etc/ssh/sshd_config.d/10-durcir.conf`.';
-  if (!sshdReadsFolder(ctx.state)) {
-    return 'La ligne `Include` du fichier principal a disparu : SSH ne lit plus le dossier `/etc/ssh/sshd_config.d`. Cliquez sur « Réinitialiser » pour retrouver la machine de départ.';
+  // `sshd_config(?!\.d)`: the line went to the main file, where the first value wins.
+  if (!/sshd_config(?!\.d)/.test(ctx.command) && !systemFile(ctx.state, 'etc', 'ssh', 'sshd_config.d', '10-durcir.conf')) {
+    return 'SSH ne voit pas ce réglage : vérifiez le dossier et le nom du fichier, `/etc/ssh/sshd_config.d/10-durcir.conf`.';
   }
   return 'SSH applique toujours l\'ancienne valeur : la première lue gagne. Réécrivez `/etc/ssh/sshd_config.d/10-durcir.conf` sans `-a`, avec `no` dès la première ligne.';
 }
@@ -55,9 +60,9 @@ export const durcirUneMachine: Lesson = {
     },
     {
       type: 'code',
-      content: '$ sudo sshd -T | grep permitrootlogin\npermitrootlogin yes\n$ echo "PermitRootLogin no" | sudo tee /etc/ssh/sshd_config.d/10-durcir.conf\nPermitRootLogin no\n$ sudo sshd -t\n$ sudo sshd -T | grep permitrootlogin\npermitrootlogin no',
+      content: '# Un autre réglage : combien d\'essais de mot de passe par connexion ?\n$ sudo sshd -T | grep maxauthtries\nmaxauthtries 6\n\n# tee crée le fichier, tee -a ajoute une ligne à la fin\n$ echo "MaxAuthTries 3" | sudo tee /etc/ssh/sshd_config.d/10-durcir.conf\nMaxAuthTries 3\n$ echo "X11Forwarding no" | sudo tee -a /etc/ssh/sshd_config.d/10-durcir.conf\nX11Forwarding no\n\n# Relire deux réglages d\'un coup\n$ sudo sshd -T | grep -E "maxauthtries|x11forwarding"\nmaxauthtries 3\nx11forwarding no',
       contentByEnv: {
-        windows: 'PS> Get-NetFirewallProfile -Name Public\nPS> Set-NetFirewallProfile -Name Public -Enabled True\nPS> Set-NetFirewallProfile -Name Public -LogBlocked True',
+        windows: '# Lire un profil : ici, celui de la maison\nPS> Get-NetFirewallProfile -Name Private\n\n# Changer deux de ses réglages\nPS> Set-NetFirewallProfile -Name Private -Enabled True\nPS> Set-NetFirewallProfile -Name Private -LogBlocked True',
       },
       label: 'Lire, corriger, vérifier',
       labelByEnv: { windows: 'Lire, puis corriger' },
@@ -107,29 +112,27 @@ export const durcirUneMachine: Lesson = {
       macos: 'Ce Mac laisse `root` se connecter à distance avec un simple mot de passe. Constatez-le, fermez les deux portes, puis vérifiez les réglages en vigueur.',
       windows: 'Ce portable se connecte dans les gares et les cafés. Contrôlez son pare-feu, activez-le, gardez une trace de ce qu\'il bloque, puis vérifiez les réglages en vigueur.',
     },
-    hint: 'Tapez "sudo sshd -T | grep permitrootlogin", puis "echo "PermitRootLogin no" | sudo tee /etc/ssh/sshd_config.d/10-durcir.conf", puis "echo "PasswordAuthentication no" | sudo tee -a /etc/ssh/sshd_config.d/10-durcir.conf", puis "sudo sshd -T | grep -E "permitrootlogin|passwordauthentication""',
-    hintByEnv: {
-      macos: 'Tapez "sudo sshd -T | grep permitrootlogin", puis "echo "PermitRootLogin no" | sudo tee /etc/ssh/sshd_config.d/10-durcir.conf", puis "echo "PasswordAuthentication no" | sudo tee -a /etc/ssh/sshd_config.d/10-durcir.conf", puis "sudo sshd -T | grep -E "permitrootlogin|passwordauthentication""',
-      windows: 'Tapez "Get-NetFirewallProfile -Name Public", puis "Set-NetFirewallProfile -Name Public -Enabled True", puis "Set-NetFirewallProfile -Name Public -LogBlocked True", puis "Get-NetFirewallProfile -Name Public"',
-    },
+    hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande avec un autre exemple : à vous de l\'adapter.',
     steps: [
       {
-        instruction: '`root` peut-il se connecter à distance ? Lisez le réglage en vigueur : `sudo sshd -T | grep permitrootlogin`.',
-        instructionByEnv: { windows: 'Le pare-feu protège-t-il ce portable sur un réseau public ? Lisez `Get-NetFirewallProfile -Name Public`, ligne `Enabled`.' },
-        hint: 'Tapez : sudo sshd -T | grep permitrootlogin',
-        hintByEnv: { windows: 'Tapez : Get-NetFirewallProfile -Name Public' },
+        instruction: '`root` peut-il se connecter à distance ? Affichez la valeur en vigueur du réglage `PermitRootLogin`.',
+        instructionByEnv: { windows: 'Le pare-feu protège-t-il ce portable sur un réseau public ? Affichez le profil concerné, et cherchez la ligne `Enabled`.' },
+        hint: 'La théorie le fait pour un autre réglage. SSH répond en minuscules : écrivez son nom de la même façon.',
+        hintByEnv: { windows: 'La théorie lit le profil de la maison. Celui du café ou de la gare porte un autre nom.' },
         check: ({ command, env, lines }) =>
           !typedByHand(command) &&
-          (env === 'windows' ? /^Name\s+: Public\nEnabled\s+: /m.test(output(lines)) : /^\s*permitrootlogin \S+/im.test(output(lines))),
-        warn: ({ command, env, state }) =>
+          (env === 'windows' ? /^Name\s+: Public\nEnabled\s+: /m.test(output(lines)) : /^permitrootlogin \S+/m.test(output(lines))),
+        warn: ({ command, env, lines, state }) =>
           sshBroken(state, env) ??
-          (env !== 'windows' && /^sshd\b/.test(command.trim()) ? 'Les clés du serveur ne sont lisibles que par `root` : ajoutez `sudo` devant.' : undefined),
+          (env !== 'windows' && /^sshd\b/.test(command.trim()) ? 'Les clés du serveur ne sont lisibles que par `root` : ajoutez `sudo` devant.' : undefined) ??
+          (env !== 'windows' && /^\s*PermitRootLogin \S+/m.test(output(lines)) ? 'C\'est ce qui est écrit dans un fichier, pas forcément ce que SSH applique. Demandez-le à SSH lui-même, comme dans la théorie.' : undefined) ??
+          (CAPITALS.test(command) ? LOWER_CASE : undefined),
       },
       {
-        instruction: '`yes` : un attaquant connaît déjà le nom du compte, il ne lui manque que le mot de passe. Fermez : `echo "PermitRootLogin no" | sudo tee /etc/ssh/sshd_config.d/10-durcir.conf`.',
-        instructionByEnv: { windows: '`Enabled : False` : sur ce profil, rien n\'est filtré. Activez le pare-feu : `Set-NetFirewallProfile -Name Public -Enabled True`.' },
-        hint: 'Tapez : echo "PermitRootLogin no" | sudo tee /etc/ssh/sshd_config.d/10-durcir.conf',
-        hintByEnv: { windows: 'Tapez : Set-NetFirewallProfile -Name Public -Enabled True' },
+        instruction: '`yes` : un attaquant connaît déjà le nom du compte, il ne lui manque que le mot de passe. Interdisez-le : écrivez la ligne `PermitRootLogin no` dans un nouveau fichier `/etc/ssh/sshd_config.d/10-durcir.conf`.',
+        instructionByEnv: { windows: '`Enabled : False` : sur ce profil, rien n\'est filtré. Activez le pare-feu.' },
+        hint: 'Un simple `>` serait refusé. Envoyez le texte par un tube à la commande qui écrit avec les droits de `root`.',
+        hintByEnv: { windows: 'L\'applet qui change un profil commence par `Set-`. Gardez le nom du profil, et donnez la valeur `True` au bon réglage.' },
         check: ({ env, state }) => firstDone(state, env),
         warn: (ctx) => {
           const broken = sshBroken(ctx.state, ctx.env);
@@ -144,10 +147,10 @@ export const durcirUneMachine: Lesson = {
         },
       },
       {
-        instruction: 'Deuxième porte : les mots de passe, que des robots devinent jour et nuit. Votre clé est installée, vous pouvez les couper. Ajoutez la ligne avec `-a` : `echo "PasswordAuthentication no" | sudo tee -a /etc/ssh/sshd_config.d/10-durcir.conf`.',
-        instructionByEnv: { windows: 'Le pare-feu filtre, mais sans rien noter. Gardez une trace des connexions refusées : `Set-NetFirewallProfile -Name Public -LogBlocked True`.' },
-        hint: 'Tapez : echo "PasswordAuthentication no" | sudo tee -a /etc/ssh/sshd_config.d/10-durcir.conf',
-        hintByEnv: { windows: 'Tapez : Set-NetFirewallProfile -Name Public -LogBlocked True' },
+        instruction: 'Deuxième porte : les mots de passe, que des robots devinent jour et nuit. Votre clé est installée, vous pouvez les couper. Ajoutez la ligne `PasswordAuthentication no` à ce fichier, sans effacer la première.',
+        instructionByEnv: { windows: 'Le pare-feu filtre, mais sans rien noter. Gardez une trace des connexions refusées.' },
+        hint: 'La même commande, avec l\'option d\'une lettre qui ajoute à la fin au lieu de remplacer.',
+        hintByEnv: { windows: 'Le même applet, avec le réglage que la théorie appelle `LogBlocked`.' },
         check: ({ env, state }) => bothDone(state, env),
         warn: (ctx) => {
           const broken = sshBroken(ctx.state, ctx.env);
@@ -157,22 +160,29 @@ export const durcirUneMachine: Lesson = {
               ? 'Le pare-feu du profil `Public` est de nouveau éteint : rallumez-le avec `-Enabled True`.'
               : '`root` peut de nouveau se connecter : sans `-a`, `tee` remplace tout le fichier. Remettez la ligne `PermitRootLogin no`, puis ajoutez l\'autre avec `-a`.';
           }
-          return ctx.env === 'windows' ? undefined : notApplied(ctx, /passwordauthentication/i);
+          if (ctx.env === 'windows') {
+            return /^set-netfirewallprofile\b/i.test(ctx.command.trim()) ? 'Le profil `Public` ne note toujours rien : vérifiez le nom du profil, `-Name`, et le réglage `-LogBlocked`.' : undefined;
+          }
+          return notApplied(ctx, /passwordauthentication/i);
         },
       },
       {
-        instruction: 'Écrire un réglage n\'est pas l\'appliquer. Relisez ce que SSH retient : `sudo sshd -T | grep -E "permitrootlogin|passwordauthentication"`. Les deux lignes doivent finir par `no`.',
-        instructionByEnv: { windows: 'Écrire un réglage n\'est pas l\'appliquer. Relisez `Get-NetFirewallProfile -Name Public` : `Enabled` et `LogBlocked` doivent valoir `True`.' },
-        hint: 'Tapez : sudo sshd -T | grep -E "permitrootlogin|passwordauthentication"',
-        hintByEnv: { windows: 'Tapez : Get-NetFirewallProfile -Name Public' },
+        instruction: 'Écrire un réglage n\'est pas l\'appliquer. Affichez ce que SSH retient pour ces deux réglages : les deux lignes doivent finir par `no`.',
+        instructionByEnv: { windows: 'Écrire un réglage n\'est pas l\'appliquer. Relisez le profil : `Enabled` et `LogBlocked` doivent valoir `True`.' },
+        hint: 'La commande de l\'étape 1. La théorie montre comment chercher deux mots à la fois, séparés par une barre verticale.',
+        hintByEnv: { windows: 'Exactement la commande de l\'étape 1.' },
         check: ({ command, env, lines, state }) =>
           bothDone(state, env) &&
           !typedByHand(command) &&
-          (env === 'windows' ? /^Name\s+: Public$/m.test(output(lines)) : /\bsshd\s+-T\b/.test(command) && /^(permitrootlogin|passwordauthentication) no$/m.test(output(lines))),
-        warn: ({ env, state }) =>
+          (env === 'windows' ? /^Name\s+: Public$/m.test(output(lines)) : /\bsshd\s+-T\b/.test(command) && /^permitrootlogin no$/m.test(output(lines)) && /^passwordauthentication no$/m.test(output(lines))),
+        warn: ({ command, env, state }) =>
           sshBroken(state, env) ??
           (bothDone(state, env)
-            ? undefined
+            ? env !== 'windows' && /\bsshd\s+-T\b/.test(command)
+              ? CAPITALS.test(command)
+                ? LOWER_CASE
+                : 'Il faut voir les deux lignes. Pour chercher deux mots à la fois, `grep` a besoin de `-E`, et la barre se colle aux mots, sans espace.'
+              : undefined
             : env === 'windows'
               ? 'Un réglage a encore changé : `-Enabled True` et `-LogBlocked True` sont tous les deux nécessaires.'
               : 'Un réglage a encore changé : remettez `PermitRootLogin no` et `PasswordAuthentication no` dans `/etc/ssh/sshd_config.d/10-durcir.conf`.'),

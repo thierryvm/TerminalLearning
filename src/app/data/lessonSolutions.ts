@@ -281,18 +281,120 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
     windows: ['New-Item -ItemType Directory .github/workflows', 'Move-Item ci.yml .github/workflows/', 'git add .github', 'git commit -m "ci: ajoute le workflow de vérification"', 'git push'],
   },
   // ── ia-dev ──
-  'ia-dev/ia-dev-intro': { all: ['ai-help'] },
-  'ia-dev/ia-dev-capacites': { all: ['ai-help capabilities'] },
-  'ia-dev/ia-dev-limites': { all: ['ai-help limits'] },
-  'ia-dev/ia-dev-prompts-basics': { all: ['ai-help prompts'] },
-  'ia-dev/ia-dev-prompts-avances': { all: ['ai-help context'] },
-  'ia-dev/ia-dev-valider': { all: ['ai-help validate'] },
-  'ia-dev/ia-dev-debug': { all: ['ai-help debug'] },
-  'ia-dev/ia-dev-securite': { all: ['ai-help security'] },
-  'ia-dev/ia-dev-claude-cli': { all: ['ai-help claude-cli'] },
-  'ia-dev/ia-dev-metiers': { all: ['ai-help careers'] },
-  'ia-dev/ia-dev-posture': { all: ['ai-help senior'] },
-  'ia-dev/ia-dev-workflow': { all: ['ai-help workflow'] },
+  'ia-dev/ia-dev-intro': {
+    all: ['ai-help', 'ai-help limits'],
+  },
+  'ia-dev/ia-dev-capacites': {
+    all: ['cat ia/reponse-ia.txt', 'grep -c Mons ia/ventes.csv', 'echo "Mons: 4" > ia/verdict.txt'],
+    windows: [
+      'Get-Content ia\\reponse-ia.txt',
+      'Select-String -Path ia\\ventes.csv -Pattern Mons | Measure-Object -Line',
+      'echo "Mons: 4" > ia\\verdict.txt',
+    ],
+  },
+  'ia-dev/ia-dev-limites': {
+    all: ['cat ia/reponse-ia.txt', 'sort -r ia/versions.txt'],
+    windows: [
+      'Get-Content ia\\reponse-ia.txt',
+      'Get-Content ia\\versions.txt | Sort-Object -Descending',
+    ],
+  },
+  'ia-dev/ia-dev-prompts-basics': {
+    all: [
+      'cat ia/erreur.txt',
+      'echo "Contexte : TypeScript 5, React 18" > ia/demande.txt',
+      'cat ia/erreur.txt >> ia/demande.txt',
+      'echo "Contrainte : ne change pas la fonction fetchUser" >> ia/demande.txt',
+    ],
+    windows: [
+      'Get-Content ia\\erreur.txt',
+      'echo "Contexte : TypeScript 5, React 18" > ia\\demande.txt',
+      'Get-Content ia\\erreur.txt >> ia\\demande.txt',
+      'echo "Contrainte : ne change pas la fonction fetchUser" >> ia\\demande.txt',
+    ],
+  },
+  'ia-dev/ia-dev-prompts-avances': {
+    all: [
+      'find ia/boutique',
+      'find ia/boutique > ia/contexte.txt',
+      'cat ia/boutique/package.json >> ia/contexte.txt',
+      'cat ia/contexte.txt',
+    ],
+    windows: [
+      'Get-ChildItem -Recurse ia\\boutique',
+      'Get-ChildItem -Recurse ia\\boutique > ia\\contexte.txt',
+      'Get-Content ia\\boutique\\package.json >> ia\\contexte.txt',
+      'Get-Content ia\\contexte.txt',
+    ],
+  },
+  'ia-dev/ia-dev-valider': {
+    all: ['cat ia/nettoyer.sh', 'grep -n documents ia/nettoyer.sh', 'grep -v documents ia/nettoyer.sh > ia/nettoyer-relu.sh'],
+    windows: [
+      'Get-Content ia\\nettoyer.ps1',
+      'Select-String -Path ia\\nettoyer.ps1 -Pattern documents',
+      'Get-Content ia\\nettoyer.ps1 | Where-Object { $_ -notmatch "documents" } > ia\\nettoyer-relu.ps1',
+    ],
+  },
+  'ia-dev/ia-dev-debug': {
+    all: ['grep ERROR ia/app.log', 'grep ERROR ia/app.log > ia/bug.txt', 'grep react ia/package.json >> ia/bug.txt'],
+    windows: [
+      'Select-String -Path ia\\app.log -Pattern ERROR',
+      'Select-String -Path ia\\app.log -Pattern ERROR > ia\\bug.txt',
+      'Select-String -Path ia\\package.json -Pattern react >> ia\\bug.txt',
+    ],
+  },
+  'ia-dev/ia-dev-securite': {
+    all: ['grep -E "email|password" ia/app.log', 'grep -vE "email|password" ia/app.log > ia/app-propre.log', 'cat ia/app-propre.log'],
+    windows: [
+      'Select-String -Path ia\\app.log -Pattern "email|password"',
+      'Get-Content ia\\app.log | Where-Object { $_ -notmatch "email|password" } > ia\\app-propre.log',
+      'Get-Content ia\\app-propre.log',
+    ],
+  },
+  'ia-dev/ia-dev-claude-cli': {
+    all: ['git status', 'git diff', 'git restore index.html', 'git commit -am "docs: installation"'],
+  },
+  'ia-dev/ia-dev-metiers': {
+    all: [
+      'ai-help careers',
+      'cat ia/prompts/support.txt',
+      'cp ia/prompts/support.txt ia/ma-demande.txt',
+      'echo "Vérification : tester chaque étape sur un poste" >> ia/ma-demande.txt',
+    ],
+    windows: [
+      'ai-help careers',
+      'Get-Content ia\\prompts\\support.txt',
+      'Copy-Item ia\\prompts\\support.txt ia\\ma-demande.txt',
+      'echo "Vérification : tester chaque étape sur un poste" >> ia\\ma-demande.txt',
+    ],
+  },
+  'ia-dev/ia-dev-posture': {
+    all: [
+      'git diff main ia/connexion',
+      'echo "Refus : un mot de passe est écrit dans le code" > avis.txt',
+      'git branch -D ia/connexion',
+    ],
+  },
+  'ia-dev/ia-dev-workflow': {
+    all: [
+      'git switch -c feature/contact',
+      'cat ../ia/contact.html',
+      'grep -v api-key ../ia/contact.html > contact.html',
+      'git add contact.html',
+      'git commit -m "feat: page contact"',
+      'git switch main',
+      'git merge feature/contact',
+    ],
+    windows: [
+      'git switch -c feature/contact',
+      'Get-Content ..\\ia\\contact.html',
+      'Get-Content ..\\ia\\contact.html | Where-Object { $_ -notmatch "api-key" } > contact.html',
+      'git add contact.html',
+      'git commit -m "feat: page contact"',
+      'git switch main',
+      'git merge feature/contact',
+    ],
+  },
 };
 
 /** The command of step `index` of a lesson, as the theory teaches it. */

@@ -7,9 +7,6 @@ import {
   validateRedirectionSortie, validatePipes, validateStderr, validateTee,
   validateEnvVars, validatePathVariable, validateShellConfig, validateDotenv, validateScripts, validateOwnScript, validateCron,
   validatePing, validateCurl, validateWget, validateDns, validateSsh, validateScp,
-  validateAiHelp, validateAiHelpCapabilities, validateAiHelpLimits, validateAiHelpPrompts,
-  validateAiHelpContext, validateAiHelpValidate, validateAiHelpDebug, validateAiHelpSecurity,
-  validateAiHelpClaudeCli, validateAiHelpCareers, validateAiHelpSenior, validateAiHelpWorkflow,
 } from './validators';
 import {
   gitRepoEmpty, gitRepoWithChange, gitRepoWithCommit, gitRepoWithBranch, gitRepoWithConflict, gitRepoBehindRemote, gitRepoPushed, gitRepoWithWorkflow, powershellProfile, sshDirectoryOpenKey, rootOwnedReport, messyDownloads, suidAudit, scriptNotExecutable, stuckServer, STUCK_SERVER, exposedShellHistory, SHELL_HISTORY_FILE,
@@ -31,6 +28,8 @@ import { tar, zip } from './modules/archives';
 import { espaceDisque } from './modules/espaceDisque';
 import { journaux } from './modules/journaux';
 import { missionLecture } from './modules/missionLecture';
+import { iaPratiquer } from './modules/iaPratiquer';
+import { iaVerifier } from './modules/iaVerifier';
 import { securiteOffensive } from './modules/securiteOffensive';
 import { comparer, decouper } from './modules/texteDecouper';
 import { compter, trier } from './modules/texteTrier';
@@ -4521,14 +4520,9 @@ export const curriculum: Module[] = [
           { type: 'text', content: "En 2026, l'IA fait partie du quotidien du développeur. Elle génère du code, explique des erreurs, rédige de la documentation. Mais elle n'est pas infaillible — et surtout, elle n'est pas un remplacement. C'est un amplificateur : elle décuple ce que vous savez déjà faire." },
           { type: 'text', content: "Ce module vous apprend à utiliser l'IA avec discernement. Pas à copier-coller aveuglément, mais à collaborer intelligemment. La différence entre un développeur junior et un senior qui utilisent l'IA, c'est la maîtrise des fondamentaux — exactement ce que vous venez d'acquérir dans les 10 modules précédents." },
           { type: 'info', content: "Terminal Learning a lui-même été construit avec l'IA (Claude Sonnet/Opus). Pas en demandant à l'IA de tout faire — en collaborant : l'humain pose les questions, comprend les réponses, prend les décisions. C'est la posture que vous allez apprendre ici." },
-          { type: 'tip', content: "La commande `ai-help` vous accompagne tout au long de ce module. Tapez `ai-help` pour voir la liste complète des sous-commandes disponibles." },
+          { type: 'tip', content: "La commande `ai-help` vous accompagne tout au long de ce module. Tapez `ai-help` pour voir la liste des guides. Pour en ouvrir un, ajoutez son nom après un espace, par exemple `ai-help prompts`." },
         ],
-        exercise: {
-          instruction: "Découvrez le guide de ce module en tapant `ai-help`",
-          hint: 'Tapez: ai-help',
-          validate: validateAiHelp,
-          successMessage: "Vous avez accès à 11 guides pratiques. Ce module est votre référence permanente — revenez consulter ces guides dans votre vie professionnelle.",
-        },
+        exercise: iaVerifier.intro,
       },
       {
         id: 'ia-dev-capacites',
@@ -4539,13 +4533,9 @@ export const curriculum: Module[] = [
           { type: 'code', content: '# Tâches où l\'IA excelle\n# Génération de code depuis une description\n"Crée une fonction TypeScript qui valide un email avec regex"\n# Explication de code existant\n"Explique ce que fait cette fonction ligne par ligne"\n# Débogage avec contexte fourni\n"TypeError: Cannot read properties of null — voici mon code"\n# Écriture de tests unitaires\n"Génère les tests Vitest pour cette fonction validateUser"\n# Refactoring guidé\n"Refactorise pour suivre le pattern Strategy"', label: "Cas d'usage à haute valeur ajoutée" },
           { type: 'info', content: "L'IA est aussi très forte pour les tâches répétitives : traduire du code d'un langage à un autre, générer de la documentation, adapter du contenu pour différents niveaux. Pour un enseignant, c'est un gain de temps considérable.", contentByEnv: { windows: "Sur Windows, GitHub Copilot s'intègre nativement à VS Code. Claude Code CLI fonctionne dans PowerShell et Windows Terminal. Les capacités sont identiques sur toutes les plateformes." } },
           { type: 'tip', content: "Règle pratique : si une tâche est mécanique, répétitive ou bien définie, l'IA peut l'accélérer. Si elle demande du jugement ou de l'expérience — c'est votre rôle." },
+          { type: 'code', content: '# Compter les lignes qui contiennent un mot\ngrep -c Lina equipe.csv\n\n# Noter le vrai résultat dans un fichier\necho "Lina: 7" > note.txt', contentByEnv: { windows: '# Compter les lignes qui contiennent un mot\nSelect-String -Path equipe.csv -Pattern Lina | Measure-Object -Line\n\n# Noter le vrai résultat dans un fichier\necho "Lina: 7" > note.txt' }, label: 'Vérifier un chiffre' },
         ],
-        exercise: {
-          instruction: "Explorez les capacités détaillées avec `ai-help capabilities`",
-          hint: 'Tapez: ai-help capabilities',
-          validate: validateAiHelpCapabilities,
-          successMessage: "Bonne maîtrise des capacités. L'étape suivante est aussi importante : connaître les limites.",
-        },
+        exercise: iaVerifier.capacites,
       },
       {
         id: 'ia-dev-limites',
@@ -4556,13 +4546,9 @@ export const curriculum: Module[] = [
           { type: 'warning', content: "Hallucinations : les IA inventent des fonctions, des API, des arguments qui n'existent pas. Exemple courant : proposer une méthode avec des options qui n'ont jamais existé dans la version que vous utilisez." },
           { type: 'code', content: '# Exemples de sorties problématiques\n# 1. API inventée\nconst result = await db.findAndModify({ ... })  # peut ne pas exister\n# 2. Version obsolète\nnpm install react-scripts@3.x  # vulnérabilités connues\n# 3. Dépendance manquante\nimport { toast } from \'sonner\'  # pas dans votre projet\n# 4. Race condition ignorée\nasync function saveUser(id) {\n  const user = await getUser(id)  # user peut être null\n  user.updatedAt = new Date()     # TypeError en prod\n}', label: 'Pièges typiques générés par IA' },
           { type: 'info', content: "La date de coupure de connaissance est critique : un modèle entraîné en 2024 ne connaît pas les breaking changes d'une librairie publiée en 2025. Vérifiez toujours la compatibilité de version avec la documentation officielle." },
+          { type: 'code', content: '# Le manuel de la commande liste ses vraies options\nsort --help\n\n# Trier à l\'envers : de Z à A, ou de la date récente à l\'ancienne\nsort -r prenoms.txt', contentByEnv: { windows: '# Trier à l\'envers : de Z à A, ou de la date récente à l\'ancienne\nGet-Content prenoms.txt | Sort-Object -Descending' }, label: 'Une option se vérifie' },
         ],
-        exercise: {
-          instruction: "Consultez les limites détaillées avec `ai-help limits`",
-          hint: 'Tapez: ai-help limits',
-          validate: validateAiHelpLimits,
-          successMessage: "Parfait. Connaître les limites, c'est la moitié de la maîtrise. Passons maintenant à comment bien formuler vos demandes.",
-        },
+        exercise: iaVerifier.limites,
       },
       {
         id: 'ia-dev-prompts-basics',
@@ -4573,13 +4559,9 @@ export const curriculum: Module[] = [
           { type: 'code', content: '# Mauvais prompt (réponse trop générique)\n"Fix my code"\n\n# Bon prompt (réponse ciblée)\n"J\'ai une TypeError: Cannot read properties of undefined\n(reading \'id\') à la ligne 42 de fetchUser().\nL\'objet user peut être null quand l\'utilisateur est\ndéconnecté. Corrige avec un guard approprié.\nStack : TypeScript 5, React 18, Supabase."', label: 'Comparaison prompt vague vs précis' },
           { type: 'code', content: '# Structure d\'un prompt efficace\n[CONTEXTE]   Stack, version, environnement\n[PROBLÈME]   Erreur exacte ou comportement attendu vs observé\n[CODE]       Uniquement le snippet concerné\n[CONTRAINTE] Ce que vous ne voulez pas changer\n[FORMAT]     Type de réponse : explication / code / liste', label: 'Template universel' },
           { type: 'tip', content: "Si l'IA donne une réponse à côté, ce n'est pas forcément sa faute — c'est souvent un manque de contexte dans le prompt. Avant de relancer, demandez-vous : qu'est-ce que j'ai oublié de dire ?" },
+          { type: 'code', content: '# La première ligne crée le fichier\necho "Python 3.12, Django 5" > question.txt\n\n# Ajouter un autre fichier à la suite, sans rien effacer\ncat message.txt >> question.txt', contentByEnv: { windows: '# La première ligne crée le fichier\necho "Python 3.12, Django 5" > question.txt\n\n# Ajouter un autre fichier à la suite, sans rien effacer\nGet-Content message.txt >> question.txt' }, label: 'Écrire la demande dans un fichier' },
         ],
-        exercise: {
-          instruction: "Consultez le guide prompts avec `ai-help prompts`",
-          hint: 'Tapez: ai-help prompts',
-          validate: validateAiHelpPrompts,
-          successMessage: "Les bases sont là. Passons aux prompts avancés avec contexte technique complet.",
-        },
+        exercise: iaVerifier.promptsBasics,
       },
       {
         id: 'ia-dev-prompts-avances',
@@ -4590,13 +4572,9 @@ export const curriculum: Module[] = [
           { type: 'code', content: '# Prompt d\'architecture complet\n"Je travaille sur une app React 18 + TypeScript strict\n+ Supabase (PostgreSQL + RLS). Je dois implémenter\nun système RBAC avec 4 rôles : student, teacher,\ninstitution_admin, super_admin.\nContrainte : les policies RLS doivent éviter la\nrécursion sur la table profiles.\nPropose l\'architecture SQL + les policies RLS."', label: "Prompt d'architecture (exemple réel)" },
           { type: 'code', content: '# Prompt pédagogique pour enseignants\n"Génère 5 exercices progressifs sur grep\npour des débutants en terminal Linux.\nNiveau 1 : recherche simple dans un fichier\nNiveau 2 : options -i, -r, -n\nNiveau 3 : regex basiques\nChaque exercice inclut : consigne, exemple, corrigé\net les 2 erreurs les plus fréquentes des débutants."', label: "Prompt de génération de contenu pédagogique" },
           { type: 'info', content: "Pour les enseignants qui construisent des parcours : l'IA peut adapter automatiquement le même exercice pour Linux, macOS et Windows. Précisez toujours les 3 environnements dans votre prompt si vous ciblez une plateforme multi-OS." },
+          { type: 'code', content: '# Tous les fichiers d\'un projet, sous-dossiers compris, dans un fichier\nfind blog > resume.txt\n\n# Ajouter le contenu d\'un fichier utile, jamais celui de .env\ncat blog/tsconfig.json >> resume.txt', contentByEnv: { windows: '# Tous les fichiers d\'un projet, sous-dossiers compris, dans un fichier\nGet-ChildItem -Recurse blog > resume.txt\n\n# Ajouter le contenu d\'un fichier utile, jamais celui de .env\nGet-Content blog\\tsconfig.json >> resume.txt' }, label: 'Rassembler le contexte d\'un projet' },
         ],
-        exercise: {
-          instruction: "Explorez les prompts avec contexte via `ai-help context`",
-          hint: 'Tapez: ai-help context',
-          validate: validateAiHelpContext,
-          successMessage: "Vous maîtrisez les prompts avancés. Étape suivante critique : savoir valider ce que l'IA produit.",
-        },
+        exercise: iaVerifier.promptsAvances,
       },
       {
         id: 'ia-dev-valider',
@@ -4607,13 +4585,9 @@ export const curriculum: Module[] = [
           { type: 'warning', content: "Cas réel : un développeur colle du code IA en production. Le code fonctionne. Six mois plus tard, une dépendance a une CVE critique. L'audit révèle que le code n'a jamais été relu. Résultat : incident de sécurité, données exposées." },
           { type: 'code', content: '# Checklist avant tout commit de code IA\n□ Lu entièrement — chaque ligne, pas juste le résultat\n□ Compris — si une ligne est floue, demandez l\'explication\n□ Testé en isolation — pas directement en production\n□ Dépendances vérifiées — version, licence, CVE connues\n□ Hallucinations chassées — fonctions qui n\'existent pas\n□ Tests lancés — le code IA peut casser l\'existant\n□ Edge cases ajoutés — l\'IA oublie souvent null/undefined', label: 'Checklist validation code IA' },
           { type: 'tip', content: "Astuce : demandez à l'IA de critiquer son propre code. \"Quels sont les problèmes potentiels dans le code que tu viens de générer ?\" La réponse est souvent révélatrice." },
+          { type: 'code', content: '# Trouver un mot, avec le numéro de chaque ligne\ngrep -n curl installer.sh\n\n# Tout garder, sauf les lignes qui contiennent ce mot\ngrep -v curl installer.sh > installer-sur.sh', contentByEnv: { windows: '# Trouver un mot : le numéro de la ligne suit le nom du fichier\nSelect-String -Path installer.ps1 -Pattern Invoke\n\n# Tout garder, sauf les lignes qui contiennent ce mot\nGet-Content installer.ps1 | Where-Object { $_ -notmatch "Invoke" } > installer-sur.ps1' }, label: 'Relire un script, puis retirer une ligne' },
         ],
-        exercise: {
-          instruction: "Consultez la checklist complète avec `ai-help validate`",
-          hint: 'Tapez: ai-help validate',
-          validate: validateAiHelpValidate,
-          successMessage: "Excellente posture. Cette checklist doit devenir un réflexe. Passons au workflow de debug assisté.",
-        },
+        exercise: iaVerifier.valider,
       },
       {
         id: 'ia-dev-debug',
@@ -4624,13 +4598,9 @@ export const curriculum: Module[] = [
           { type: 'code', content: '# Workflow de debug assisté\n# 1. Isolez le problème\ngit stash          # revenez à un état stable\ngit bisect start   # trouvez quel commit a introduit le bug\n# 2. Reproduisez de façon minimale\n# Créez le plus petit exemple qui reproduit le bug\n# 3. Collectez le contexte\ncat package.json | grep -E "react|typescript|vite"\n# 4. Collez à l\'IA\n"Stack trace complète + code minimal + versions + contexte"', label: 'Préparation du contexte de debug', contentByEnv: { windows: '# Workflow de debug — PowerShell\ngit stash\ngit bisect start\nGet-Content package.json | Select-String "react|typescript|vite"' } },
           { type: 'code', content: '# Anti-pattern vs pattern efficace\n# ✗ Prompt inutile :\n"Mon app plante"\n# ✓ Prompt efficace :\n"TypeError: Cannot read properties of null (reading \'data\')\nà la ligne 89 de useAuth.tsx. Reproductible quand :\n- l\'utilisateur se déconnecte pendant une requête en cours\nStack : React 18.3, Supabase 2.x, TypeScript 5.4\nVoici le hook complet : [code]"', label: 'Anti-pattern vs pattern efficace' },
           { type: 'info', content: "Si l'IA ne résout pas en 2 itérations, changez d'angle : demandez-lui d'expliquer pourquoi le bug existe plutôt que de donner un correctif. La compréhension mène souvent à la solution." },
+          { type: 'code', content: '# Seulement les lignes qui contiennent un mot, dans un fichier\ngrep WARN serveur.log > alerte.txt\n\n# Ajouter la version d\'un outil, lue dans les dépendances\ngrep vite package.json >> alerte.txt', contentByEnv: { windows: '# Seulement les lignes qui contiennent un mot, dans un fichier\nSelect-String -Path serveur.log -Pattern WARN > alerte.txt\n\n# Ajouter la version d\'un outil, lue dans les dépendances\nSelect-String -Path package.json -Pattern vite >> alerte.txt' }, label: 'Garder l\'utile d\'un journal' },
         ],
-        exercise: {
-          instruction: "Consultez le workflow de debug avec `ai-help debug`",
-          hint: 'Tapez: ai-help debug',
-          validate: validateAiHelpDebug,
-          successMessage: "Workflow de debug maîtrisé. Avant de continuer : une leçon critique sur la sécurité.",
-        },
+        exercise: iaPratiquer.debug,
       },
       {
         id: 'ia-dev-securite',
@@ -4641,13 +4611,9 @@ export const curriculum: Module[] = [
           { type: 'warning', content: "Données interdites à envoyer à une IA cloud : clés API, tokens, mots de passe, fichiers .env, données personnelles clients (RGPD), code source propriétaire sous NDA, données de production (logs avec IPs, exports DB)." },
           { type: 'code', content: '# Anonymisation avant d\'envoyer\n# ✗ Ne jamais envoyer :\nconst supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."\nconst dbUrl = "postgresql://user:password@host:5432/db"\n# ✓ Anonymisez toujours :\nconst supabaseKey = "YOUR_SUPABASE_ANON_KEY"\nconst dbUrl = "YOUR_DATABASE_URL"\n# ✗ Données personnelles :\n{ "email": "jean.dupont@client.com" }\n# ✓ Anonymisées :\n{ "email": "user@example.com" }', label: "Règles d'anonymisation" },
           { type: 'info', content: "Pour les entreprises et données très sensibles : des IA locales existent (Ollama + Llama, LM Studio). Elles tournent entièrement sur votre machine, sans envoi de données vers l'extérieur.", contentByEnv: { windows: "Sur Windows, Ollama s'installe via winget : `winget install Ollama.Ollama`. LM Studio propose une interface graphique complète. Les deux fonctionnent sans connexion internet une fois les modèles téléchargés." } },
+          { type: 'code', content: '# Chercher deux mots à la fois : -E, et une barre entre les mots\ngrep -E "iban|phone" clients.txt\n\n# Garder toutes les autres lignes, dans une copie\ngrep -vE "iban|phone" clients.txt > clients-propre.txt', contentByEnv: { windows: '# Chercher deux mots à la fois : une barre entre les mots\nSelect-String -Path clients.txt -Pattern "iban|phone"\n\n# Garder toutes les autres lignes, dans une copie\nGet-Content clients.txt | Where-Object { $_ -notmatch "iban|phone" } > clients-propre.txt' }, label: 'Nettoyer un fichier avant de l\'envoyer' },
         ],
-        exercise: {
-          instruction: "Révisez les règles de sécurité avec `ai-help security`",
-          hint: 'Tapez: ai-help security',
-          validate: validateAiHelpSecurity,
-          successMessage: "Règles de sécurité acquises. Maintenant : l'outil qui incarne ce module — Claude Code CLI.",
-        },
+        exercise: iaPratiquer.securite,
       },
       {
         id: 'ia-dev-claude-cli',
@@ -4658,13 +4624,9 @@ export const curriculum: Module[] = [
           { type: 'code', content: '# Installation\nnpm install -g @anthropic-ai/claude-code\n\n# Session interactive\nclaude\n\n# Question directe\nclaude "Qu\'est-ce que fait ce fichier ?"\n\n# Mode non-interactif (scripts, CI)\nclaude --print "Génère un README pour ce projet"\n\n# Combiner avec Unix\ngit diff HEAD~1 | claude -p "Revue de code"\ncat error.log | claude -p "Analyse ces erreurs"', label: 'Commandes Claude Code essentielles', contentByEnv: { windows: '# Installation (PowerShell)\nnpm install -g @anthropic-ai/claude-code\nclaude\ngit diff HEAD~1 | claude -p "Revue de code"\nGet-Content error.log | claude -p "Analyse ces erreurs"' } },
           { type: 'code', content: '# Workflows puissants\ngrep -r "TypeError" src/ | claude -p "Identifie les patterns"\nclaude "Génère les tests Vitest pour src/auth.ts"\nclaude "Explique l\'architecture de ce projet"\nclaude "Migre ce composant de class à function component"', label: 'Workflows avancés', contentByEnv: { windows: '# Workflows puissants\nGet-ChildItem src -Recurse -File | Select-String "TypeError" | claude -p "Identifie les patterns"\nclaude "Génère les tests Vitest pour src/auth.ts"\nclaude "Explique l\'architecture de ce projet"\nclaude "Migre ce composant de class à function component"' } },
           { type: 'tip', content: "Claude Code a accès à votre système de fichiers et peut exécuter des commandes. Selon le mode choisi, il vous demande votre accord avant de modifier un fichier ou de lancer une commande, ou bien un contrôle automatique bloque les actions risquées. Dans tous les cas, relisez ce qu'il propose, et ne coupez jamais ces protections (mode `bypassPermissions`) hors d'une machine jetable." },
+          { type: 'code', content: '# Quels fichiers ont changé, puis quelles lignes\ngit status\ngit diff\n\n# Remettre un seul fichier comme avant\ngit restore style.css\n\n# Enregistrer le reste : -a prépare les fichiers déjà suivis\ngit commit -am "feat: menu"', label: 'Contrôler le travail d\'un agent' },
         ],
-        exercise: {
-          instruction: "Explorez le workflow Claude Code avec `ai-help claude-cli`",
-          hint: 'Tapez: ai-help claude-cli',
-          validate: validateAiHelpClaudeCli,
-          successMessage: "Vous connaissez maintenant l'outil qui a contribué à construire cette plateforme. Passons aux parcours métier.",
-        },
+        exercise: iaPratiquer.claudeCli,
       },
       {
         id: 'ia-dev-metiers',
@@ -4675,14 +4637,10 @@ export const curriculum: Module[] = [
           { type: 'code', content: '# DevOps / SRE\nclaude "Génère un Dockerfile optimisé pour Node.js 20 + non-root user"\ncat alert.log | claude -p "Identifie la cause racine et propose un runbook"\nclaude "Écris un script bash pour nettoyer les images Docker orphelines"\nclaude "Identifie les vulnérabilités dans ce workflow GitHub Actions"', label: "DevOps — cas d'usage", contentByEnv: { windows: '# DevOps / SRE — PowerShell\nclaude "Génère un Dockerfile optimisé pour Node.js 20"\nGet-Content alert.log | claude -p "Identifie la cause racine"\nclaude "Écris un script PowerShell pour nettoyer les images Docker"' } },
           { type: 'code', content: '# Développeur Fullstack\nclaude "Génère l\'endpoint REST POST /users avec validation Zod,\ngestion d\'erreur et tests Vitest"\ngit diff main...feature/auth | claude -p "Revue de code + sécurité"\n\n# Enseignant / Formateur\nclaude "Crée 5 exercices progressifs sur grep pour débutants Linux,\navec corrigés et erreurs fréquentes"\n\n# Étudiant en reconversion\n# Demandez l\'explication du POURQUOI, pas juste la solution', label: 'Fullstack + Enseignant + Étudiant' },
           { type: 'info', content: "Pour les étudiants en reconversion : demandez à l'IA d'expliquer pourquoi une solution est préférable à une autre. C'est la différence entre apprendre et copier." },
-          { type: 'tip', content: "Data, cybersécurité défensive, support informatique, créatifs : `ai-help careers` couvre aussi ces métiers. Et chaque métier a son parcours dans Terminal Learning, sur la page Parcours (lien en bas de l'accueil) : l'ordre des modules qui comptent pour lui, avec un lien direct vers chaque leçon clé." },
+          { type: 'tip', content: "Data, cybersécurité défensive, support informatique, créatifs : le guide des métiers, dans le terminal, les couvre aussi. Et chaque métier a son parcours dans Terminal Learning, sur la page Parcours (lien en bas de l'accueil) : l'ordre des modules qui comptent pour lui, avec un lien direct vers chaque leçon clé." },
+          { type: 'code', content: '# Copier un modèle sous un autre nom, puis le compléter\ncp modeles/lettre.txt ma-lettre.txt\necho "Signature: Nora" >> ma-lettre.txt', contentByEnv: { windows: '# Copier un modèle sous un autre nom, puis le compléter\nCopy-Item modeles\\lettre.txt ma-lettre.txt\necho "Signature: Nora" >> ma-lettre.txt' }, label: 'Partir d\'un modèle' },
         ],
-        exercise: {
-          instruction: "Explorez les parcours métier avec `ai-help careers`",
-          hint: 'Tapez: ai-help careers',
-          validate: validateAiHelpCareers,
-          successMessage: "Vision métier de l'IA acquise. Avant la synthèse finale, la leçon la plus importante : la posture senior.",
-        },
+        exercise: iaPratiquer.metiers,
       },
       {
         id: 'ia-dev-posture',
@@ -4693,13 +4651,9 @@ export const curriculum: Module[] = [
           { type: 'code', content: '# La différence n\'est pas dans l\'outil\n# Junior avec IA :\n"Génère-moi un système d\'auth"\n→ Colle sans lire → fonctionne en dev → CVE en prod\n\n# Senior avec IA :\n"Génère l\'auth avec PKCE, JWT rotation 15min,\nblacklist Redis, rate limiting 5 tentatives/min.\nExplique chaque choix de sécurité."\n→ Relit chaque ligne → comprend les trade-offs\n→ Adapte au contexte → revue de pair avant merge', label: 'Junior vs Senior avec IA' },
           { type: 'code', content: '# Ce que l\'IA n\'apprend pas à votre place\n✗ Lire et comprendre un codebase inconnu de 50k lignes\n✗ Anticiper les problèmes de scalabilité à 1M d\'utilisateurs\n✗ Arbitrer les trade-offs techniques sous contrainte\n✗ Communiquer une décision technique à un client non-tech\n✗ Faire des revues de code qui forment les juniors\n✗ Prendre la responsabilité d\'une architecture sur 5 ans\n# Ces compétences viennent de la pratique et des erreurs\n# — et des 10 modules que vous venez de terminer.', label: "Compétences non-délégables à l'IA" },
           { type: 'info', content: "Terminal Learning a été construit par un autodidacte avec l'IA — pas par l'IA toute seule. Chaque décision d'architecture, chaque choix de sécurité : humain. L'IA a implémenté, suggéré, accéléré. L'humain a décidé, validé, corrigé. C'est la posture." },
+          { type: 'code', content: '# Ce que la branche ia/menu change par rapport à main\ngit diff main ia/menu\n\n# -d refuse d\'effacer un travail jamais fusionné, -D insiste\ngit branch -D ia/menu', label: 'Relire une branche, puis la refuser' },
         ],
-        exercise: {
-          instruction: "Intériorisez la posture senior avec `ai-help senior`",
-          hint: 'Tapez: ai-help senior',
-          validate: validateAiHelpSenior,
-          successMessage: "Posture acquise. Dernière leçon : le workflow complet du brief au déploiement.",
-        },
+        exercise: iaPratiquer.posture,
       },
       {
         id: 'ia-dev-workflow',
@@ -4710,13 +4664,9 @@ export const curriculum: Module[] = [
           { type: 'code', content: '# Cycle complet d\'un projet avec IA\n# 1. BRIEF\nclaude "Pose-moi les questions pour clarifier les specs."\n# 2. ARCHITECTURE\nclaude "Propose une architecture pour [description]. Stack : [stack]."\n# 3. IMPLÉMENTATION\n# IA génère → vous relisez → vous testez → vous committez\ngit add -p  # toujours réviser avant de stager\n# 4. REVUE\ngit diff main | claude -p "Revue : sécurité, perf, lisibilité"\n# 5. TESTS\nclaude "Génère les tests pour [fichier] avec edge cases."', label: 'Étapes 1–5 : brief à tests', contentByEnv: { windows: '# Même workflow sous PowerShell\ngit diff main | claude -p "Revue : sécurité, perf, lisibilité"\ngit add -p  # fonctionne identiquement dans Git Bash ou PowerShell' } },
           { type: 'code', content: '# 6. CI/CD\n# Si le pipeline échoue :\ngh run view --log-failed | claude -p "Explique et corrige"\n# 7. DÉPLOIEMENT\nclaude "Checklist de déploiement pour [type de projet]"\n# 8. MONITORING\n# Si une alerte Sentry arrive :\nclaude "Analyse cette stack trace : [trace anonymisée]"\n\n# Votre IA ne remplace pas votre expertise.\n# Elle la rend 5× plus rapide.', label: 'Étapes 6–8 : CI/CD à monitoring' },
           { type: 'tip', content: "Vous venez de terminer les modules du développeur de Terminal Learning, du terminal de base à l'IA professionnelle. Vous avez le profil d'un développeur autonome en 2026. Pour voir vos commandes avec les yeux d'un attaquant, le module « Sécurité offensive » vous attend." },
+          { type: 'code', content: '# Une branche pour ce travail\ngit switch -c feature/menu\n\n# Le brouillon est dans le dossier voisin : garder tout, sauf une ligne\ngrep -v TODO ../brouillons/menu.html > menu.html\ngit add menu.html\ngit commit -m "feat: menu"\n\n# Fusionner, depuis main\ngit switch main\ngit merge feature/menu', contentByEnv: { windows: '# Une branche pour ce travail\ngit switch -c feature/menu\n\n# Le brouillon est dans le dossier voisin : garder tout, sauf une ligne\nGet-Content ..\\brouillons\\menu.html | Where-Object { $_ -notmatch "TODO" } > menu.html\ngit add menu.html\ngit commit -m "feat: menu"\n\n# Fusionner, depuis main\ngit switch main\ngit merge feature/menu' }, label: 'Du brouillon de l\'IA à main' },
         ],
-        exercise: {
-          instruction: "Consultez le workflow complet avec `ai-help workflow`",
-          hint: 'Tapez: ai-help workflow',
-          validate: validateAiHelpWorkflow,
-          successMessage: "Félicitations — vous avez terminé les modules du développeur de Terminal Learning, du terminal de base à l'IA professionnelle. Vous êtes prêt.",
-        },
+        exercise: iaPratiquer.workflow,
       },
     ],
   },
