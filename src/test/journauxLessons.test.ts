@@ -59,7 +59,7 @@ describe('lire-un-journal', () => {
     expect(play(ID, 'windows', ['Get-WinEvent -LogName Security -MaxEvents 5']).index).toBe(0);
   });
   it('lives on the day of the lesson, and reads another date format', () => {
-    expect(show(ID, 'linux', 'sudo journalctl --since "1 hour ago"').texts.at(-1)).toContain('New session 42');
+    expect(show(ID, 'linux', 'sudo journalctl --since "1 hour ago"').texts.slice(-1)[0]).toContain('New session 42');
     expect(play(ID, 'linux', ['sudo journalctl -n 5 -o short-iso']).index).toBe(1);
     expect(play(ID, 'linux', ['sudo journalctl -n 5 > a.txt']).warn).toBeUndefined();
   });
@@ -175,8 +175,8 @@ describe('every exercise ends on every system, and not before its last command',
 describe('the PowerShell pieces the module needs', () => {
   it('takes one word of each line, from the start or from the end', () => {
     const first = show('force-brute', 'windows', "Get-Content journaux/ssh.log -Tail 1 | ForEach-Object { ($_ -split ' ')[8] }");
-    expect(first.texts).toEqual([SSH_LOG.trim().split('\n').at(-1)?.split(' ')[8]]);
-    expect(show('force-brute', 'windows', "Get-Content journaux/ssh.log -Tail 1 | % { $_.Split(' ')[-1] }").texts).toEqual([SSH_LOG.trim().split('\n').at(-1)?.split(' ').at(-1)]);
+    expect(first.texts).toEqual([SSH_LOG.trim().split('\n').slice(-1)[0].split(' ')[8]]);
+    expect(show('force-brute', 'windows', "Get-Content journaux/ssh.log -Tail 1 | % { $_.Split(' ')[-1] }").texts).toEqual([SSH_LOG.trim().split('\n').slice(-1)[0].split(' ').slice(-1)[0]]);
   });
   it('still shows a page through less, everywhere', () => {
     expect(show('force-brute', 'linux', 'cat journaux/ssh.log | less').texts).toHaveLength(24);
