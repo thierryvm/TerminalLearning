@@ -50,9 +50,9 @@ reseau,Réseau & SSH,dns,DNS — Résoudre les noms de domaine,Comprenez le DNS 
 reseau,Réseau & SSH,ssh,SSH — Connexion distante sécurisée,Connectez-vous à des serveurs distants et gérez vos clés SSH,yes,custom
 reseau,Réseau & SSH,scp,scp — Copier des fichiers via SSH,Transférez des fichiers entre machines de manière sécurisée,yes,custom
 git,Git Fondamentaux,git-init,git init — Initialiser un dépôt,Créez votre premier dépôt Git et comprenez la structure interne,yes,steps
-git,Git Fondamentaux,git-config,git config — Configurer votre identité,Configurez votre nom et email avant votre premier commit,yes,custom
+git,Git Fondamentaux,git-config,git config — Configurer votre identité,Configurez votre nom et email avant votre premier commit,yes,steps
 git,Git Fondamentaux,git-add-commit,git add & commit — Enregistrer vos modifications,Comprenez la zone de staging et créez vos premiers commits,yes,steps
-git,Git Fondamentaux,git-status-log,git status & log — Surveiller votre dépôt,Inspectez l'état courant et consultez l'historique des commits,yes,custom
+git,Git Fondamentaux,git-status-log,git status & log — Surveiller votre dépôt,Inspectez l'état courant et consultez l'historique des commits,yes,steps
 git,Git Fondamentaux,git-diff-gitignore,git diff & .gitignore — Comparer et filtrer,Visualisez les différences et excluez les fichiers non pertinents,yes,steps
 git,Git Fondamentaux,git-undo,git restore & reset — Annuler sans paniquer,"Retirez un fichier de la zone de staging, jetez une modification ou annulez un commit local",yes,steps
 git,Git Fondamentaux,git-branch,git branch — Travailler avec les branches,"Créez, listez et gérez les branches pour isoler vos développements",yes,steps

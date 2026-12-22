@@ -17,6 +17,18 @@
 
 ---
 
+## 🌿 22 December 2026 — Git and GitHub, without the command in front of you
+
+*Exercises · Git, GitHub & Collaboration · third batch out of four*
+
+**The challenge:** with Git, a command that "passes" proves nothing. By replaying about 250 series of commands, right and wrong, the review found exercises completed with the wrong result: a conflict solved with the wrong version, a tag on the wrong commit, a repository cloned next to the one of the exercise.
+
+**The decision:** each step checks the real state of the repository: the content of the file, the branch, the colleague's commit. When students make a mistake, the terminal says what is wrong and how to go on, for example if the branch has another name. `git config` becomes an exercise in three steps, and the history in its short version is really asked for.
+
+**The impact:** 17 more lessons, in French and English. The terminal moves forward too: `git merge` alone merges the tracked branch, `git config` without `--global` refuses to write outside a repository, and PowerShell displays a text in quotes. AI and Offensive security remain.
+
+---
+
 ## 🧮 22 December 2026 — Sorting, counting, cutting, comparing
 
 *Reading module · 87 lessons · seven career paths*
