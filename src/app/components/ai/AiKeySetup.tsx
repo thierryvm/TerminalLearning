@@ -33,6 +33,7 @@ import { Link } from 'react-router';
 
 import {
   detectProvider,
+  KeyStorageError,
   saveKey as kmSaveKey,
   type Provider,
 } from '@/lib/ai/keyManager';
@@ -139,7 +140,8 @@ export function AiKeySetup({ provider, onSaved, className }: AiKeySetupProps) {
       setPassphraseConfirm('');
       onSaved();
     } catch (err) {
-      setError(err instanceof Error ? err.message : t.saveFailed);
+      if (err instanceof KeyStorageError) setError(t.storageBlocked);
+      else setError(err instanceof Error ? err.message : t.saveFailed);
     } finally {
       setSaving(false);
     }

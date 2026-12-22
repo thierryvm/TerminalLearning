@@ -53,12 +53,42 @@ function assertProvider(p: Provider): void {
   }
 }
 
-function getLocalStorage(): Storage {
-  const ls = (globalThis as { localStorage?: Storage }).localStorage;
-  if (!ls) {
-    throw new Error('localStorage unavailable');
+/** `saveKey` could not store the key: the browser blocks storage, or it is full. */
+export class KeyStorageError extends Error {
+  constructor() {
+    super('Browser storage unavailable');
+    this.name = 'KeyStorageError';
   }
-  return ls;
+}
+
+/**
+ * `null` when the browser blocks storage. With site data blocked, Chrome throws
+ * a SecurityError on the mere read of `window.localStorage`, so the property
+ * access itself must sit inside the try.
+ */
+function getStorage(name: 'localStorage' | 'sessionStorage'): Storage | null {
+  try {
+    return (globalThis as Partial<Record<typeof name, Storage>>)[name] ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function readPlainKey(provider: Provider): string | null {
+  try {
+    return getStorage('localStorage')?.getItem(LS_PREFIX + provider) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** Best effort: what the browser will not let us reach cannot be read back either. */
+function removeStored(name: 'localStorage' | 'sessionStorage', key: string): void {
+  try {
+    getStorage(name)?.removeItem(key);
+  } catch {
+    /* storage blocked */
+  }
 }
 
 function getIndexedDB(): IDBFactory {
@@ -213,6 +243,7 @@ export function detectProvider(key: string): Provider | null {
  * - Encrypted when `opts.encrypt === true` (IndexedDB + AES-GCM + PBKDF2).
  *   Requires a non-empty `opts.passphrase`.
  * Migration: switching mode for a provider removes the previous store entry.
+ * Throws `KeyStorageError` when the browser refuses the write.
  *
  * Called by: THI-112 AiKeySetup (design should default to encrypted, session-only fallback if passphrase refused).
  */
@@ -231,13 +262,21 @@ export async function saveKey(
       throw new Error('Passphrase required for encrypted mode');
     }
     const { ciphertext, salt, iv } = await encryptKey(key, opts.passphrase);
-    await dbPut({ provider, ciphertext, salt, iv });
+    try {
+      await dbPut({ provider, ciphertext, salt, iv });
+    } catch {
+      throw new KeyStorageError();
+    }
     // Migration: erase any pre-existing plain entry.
-    getLocalStorage().removeItem(LS_PREFIX + provider);
+    removeStored('localStorage', LS_PREFIX + provider);
     return;
   }
 
-  getLocalStorage().setItem(LS_PREFIX + provider, key);
+  try {
+    globalThis.localStorage.setItem(LS_PREFIX + provider, key);
+  } catch {
+    throw new KeyStorageError();
+  }
   // Migration: erase any pre-existing encrypted entry.
   try {
     await dbDelete(provider);
@@ -256,7 +295,7 @@ export async function saveKey(
 export async function getKey(provider: Provider, passphrase?: string): Promise<string | null> {
   assertProvider(provider);
 
-  const plain = getLocalStorage().getItem(LS_PREFIX + provider);
+  const plain = readPlainKey(provider);
   if (plain !== null) return plain;
 
   try {
@@ -272,7 +311,7 @@ export async function getKey(provider: Provider, passphrase?: string): Promise<s
 /** Removes both plain and encrypted entries for the given provider. */
 export async function forgetKey(provider: Provider): Promise<void> {
   assertProvider(provider);
-  getLocalStorage().removeItem(LS_PREFIX + provider);
+  removeStored('localStorage', LS_PREFIX + provider);
   try {
     await dbDelete(provider);
   } catch {
@@ -306,22 +345,16 @@ export const AI_SESSION_CLEARED_EVENT = 'tl:ai-session-cleared';
  * AI data on this device" UX (THI-208) — never used at automatic signout.
  */
 export async function clearAiSessionData(opts?: { includeEncrypted?: boolean }): Promise<void> {
-  const ls = getLocalStorage();
-  const ss = (globalThis as { sessionStorage?: Storage }).sessionStorage;
-
+  // Each removal is best effort: with storage blocked, the event below must
+  // still fire so a mounted tutor drops what it holds in memory.
   for (const p of PROVIDERS) {
-    ls.removeItem(LS_PREFIX + p);
-    ls.removeItem(MODEL_KEY_PREFIX + p);
+    removeStored('localStorage', LS_PREFIX + p);
+    removeStored('localStorage', MODEL_KEY_PREFIX + p);
   }
-  ls.removeItem(PROVIDER_KEY);
-  ls.removeItem(CONSENT_KEY);
-
-  try {
-    ss?.removeItem(RATE_KEY);
-    ss?.removeItem(MODE_KEY);
-  } catch {
-    // Best effort — sessionStorage may be disabled (privacy mode, embedded WebView).
-  }
+  removeStored('localStorage', PROVIDER_KEY);
+  removeStored('localStorage', CONSENT_KEY);
+  removeStored('sessionStorage', RATE_KEY);
+  removeStored('sessionStorage', MODE_KEY);
 
   if (opts?.includeEncrypted) {
     for (const p of PROVIDERS) await forgetKey(p);
@@ -335,7 +368,7 @@ export async function clearAiSessionData(opts?: { includeEncrypted?: boolean }):
 /** True iff an encrypted entry exists for the provider and no plain entry shadows it. */
 export async function isEncrypted(provider: Provider): Promise<boolean> {
   assertProvider(provider);
-  if (getLocalStorage().getItem(LS_PREFIX + provider) !== null) return false;
+  if (readPlainKey(provider) !== null) return false;
   try {
     const record = await dbGet(provider);
     return !!record;
@@ -347,7 +380,7 @@ export async function isEncrypted(provider: Provider): Promise<boolean> {
 /** True iff any entry (plain or encrypted) exists for the provider. */
 export async function hasKey(provider: Provider): Promise<boolean> {
   assertProvider(provider);
-  if (getLocalStorage().getItem(LS_PREFIX + provider) !== null) return true;
+  if (readPlainKey(provider) !== null) return true;
   try {
     const record = await dbGet(provider);
     return !!record;

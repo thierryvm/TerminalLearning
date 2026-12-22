@@ -16,6 +16,7 @@ const makeLocalStorage = () => {
 Object.defineProperty(globalThis, 'localStorage', {
   value: makeLocalStorage(),
   writable: true,
+  configurable: true,
 });
 
 // IntersectionObserver polyfill — jsdom does not implement it.

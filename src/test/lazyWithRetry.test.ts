@@ -53,6 +53,15 @@ describe('reloadOnceForStaleChunk — cooldown guard', () => {
     vi.useRealTimers();
   });
 
+  it('does not reload when storage is blocked: nothing could stop a loop', () => {
+    const blocked = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new DOMException('denied', 'SecurityError');
+    });
+    expect(reloadOnceForStaleChunk()).toBe(false);
+    expect(reloadSpy).not.toHaveBeenCalled();
+    blocked.mockRestore();
+  });
+
   it('reloads and stores the time of the reload', () => {
     vi.useFakeTimers();
     vi.setSystemTime(1_000_000);
