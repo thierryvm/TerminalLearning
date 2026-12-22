@@ -17,6 +17,18 @@
 
 ---
 
+## 🪟 22 décembre 2026 — Le dossier personnel d'un vrai Windows
+
+*Terminal · leçons · mode Windows*
+
+**Le défi :** en mode Windows, `Get-ChildItem` montrait `.bashrc`, `.profile` et `.zshrc`. Ce sont les fichiers de configuration de Linux et de macOS : un PC neuf ne les a pas. Il manquait aussi les dossiers que Windows crée pour chaque compte.
+
+**La décision :** ces trois fichiers disparaissent du mode Windows. Le dossier personnel contient maintenant `Contacts`, `Desktop`, `Documents`, `Downloads`, `Favorites`, `Links`, `Music`, `Pictures`, `Saved Games`, `Searches` et `Videos`, avec le mode `d-r--` que PowerShell affiche pour eux. Les leçons et l'accueil suivent, en français et en anglais.
+
+**L'impact :** l'élève sous Windows retrouve dans la leçon les dossiers de son propre ordinateur. Les leçons déjà réussies le restent.
+
+---
+
 ## 🎨 22 décembre 2026 — Un terminal à votre goût
 
 *Variables & Scripts · 2 leçons · 103 leçons en tout*

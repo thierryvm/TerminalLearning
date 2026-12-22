@@ -56,8 +56,9 @@ export const SEQUENCES: Record<SelectedEnvironment, Step[]> = {
   ],
   windows: [
     {
-      command: 'Get-ChildItem -Name',
-      output: ['Documents', 'Downloads', 'projets', '.bashrc', '.profile', '.zshrc'].map((text) => ({ text })),
+      // The whole list (12 lines) is taller than the demo window.
+      command: 'Get-ChildItem -Name D*',
+      output: ['Desktop', 'Documents', 'Downloads'].map((text) => ({ text })),
     },
     { command: 'Set-Location projets', output: [], into: 'projets' },
     { command: 'New-Item -ItemType Directory site | Out-Null', output: [] },

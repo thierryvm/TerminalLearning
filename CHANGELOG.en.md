@@ -17,6 +17,18 @@
 
 ---
 
+## 🪟 22 December 2026 — The home folder of a real Windows PC
+
+*Terminal · lessons · Windows mode*
+
+**The challenge:** in Windows mode, `Get-ChildItem` showed `.bashrc`, `.profile` and `.zshrc`. Those are the configuration files of Linux and macOS: a new PC does not have them. The folders Windows creates for every account were missing too.
+
+**The decision:** these three files are gone from Windows mode. The home folder now holds `Contacts`, `Desktop`, `Documents`, `Downloads`, `Favorites`, `Links`, `Music`, `Pictures`, `Saved Games`, `Searches` and `Videos`, with the `d-r--` mode PowerShell shows for them. The lessons and the home page follow, in French and in English.
+
+**The impact:** learners on Windows find the folders of their own computer in the lesson. Lessons already passed stay passed.
+
+---
+
 ## 🎨 22 December 2026 — A terminal you like
 
 *Variables & Scripts · 2 lessons · 103 lessons in all*

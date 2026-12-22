@@ -19,7 +19,7 @@ export const FICHIERS_EN: ModuleBody = {
           content: '$ mkdir mon-dossier\n$ ls\nDocuments  Downloads  mon-dossier  projets',
           contentByEnv: {
             macos: '$ mkdir mon-dossier\n$ ls\nDesktop  Documents  Downloads  Library  Movies  Music  Pictures  Public  mon-dossier  projets',
-            windows: 'PS> mkdir mon-dossier\n# PowerShell shows the details of the folder it created\nPS> Get-ChildItem -Directory -Name\nDocuments\nDownloads\nmon-dossier\nprojets',
+            windows: 'PS> mkdir mon-dossier\n# PowerShell shows the details of the folder it created\nPS> Get-ChildItem -Directory -Name\nContacts\nDesktop\nDocuments\nDownloads\nFavorites\nLinks\nmon-dossier\nMusic\nPictures\nprojets\nSaved Games\nSearches\nVideos',
           },
           label: 'Create a directory',
         },
@@ -110,7 +110,7 @@ export const FICHIERS_EN: ModuleBody = {
           content: '$ cp -r Documents documents-backup\n$ ls\nDocuments  documents-backup  Downloads  projets',
           contentByEnv: {
             macos: '$ cp -r Documents documents-backup\n$ ls\nDesktop  Documents  Downloads  Library  Movies  Music  Pictures  Public  documents-backup  projets',
-            windows: 'PS> Copy-Item -Recurse Documents documents-backup\nPS> Get-ChildItem -Directory -Name\nDocuments\ndocuments-backup\nDownloads\nprojets',
+            windows: 'PS> Copy-Item -Recurse Documents documents-backup\nPS> Get-ChildItem -Directory -Name\nContacts\nDesktop\nDocuments\ndocuments-backup\nDownloads\nFavorites\nLinks\nMusic\nPictures\nprojets\nSaved Games\nSearches\nVideos',
           },
           label: 'Copy a directory (-r)',
           labelByEnv: {
