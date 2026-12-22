@@ -9,7 +9,7 @@
  *
  * Protocol: one message in, either `{ lessonKey, env, commands }` (a lesson)
  * or `{ kind: 'exam', examId, userId, attempt, env, commands }` (an épreuve);
- * one message out, `{ ok }`. Anything that throws answers `{ ok: false }`.
+ * `account`, optional, is the learner's name in the terminal. One message out, `{ ok }`. Anything that throws answers `{ ok: false }`.
  */
 import { parentPort } from 'node:worker_threads';
 import { replayLesson } from './replayExercise';
@@ -24,6 +24,7 @@ interface WorkerInput {
   attempt?: unknown;
   env: unknown;
   commands: unknown;
+  account?: unknown;
 }
 
 parentPort?.once('message', (input: WorkerInput) => {
@@ -36,6 +37,7 @@ parentPort?.once('message', (input: WorkerInput) => {
           attempt: input.attempt as number,
           env: input.env as EnvId,
           commands: input.commands as string[],
+          account: input.account as string | undefined,
         }),
       );
       return;
@@ -45,6 +47,7 @@ parentPort?.once('message', (input: WorkerInput) => {
         lessonKey: input.lessonKey as string,
         env: input.env as EnvId,
         commands: input.commands as string[],
+        account: input.account as string | undefined,
       }),
     );
   } catch {
