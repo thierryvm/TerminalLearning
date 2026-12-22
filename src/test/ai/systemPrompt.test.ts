@@ -2,11 +2,11 @@
  * Tests for src/lib/ai/systemPrompt.ts — THI-111 step 2/8 + THI-148 + THI-144.
  *
  * The system prompt is the LLM's guardrail. Its content is versioned
- * (`tutor/v1.1.1`) and immutable per ship — any change implies a new
+ * (`tutor/v1.2.0`) and immutable per ship — any change implies a new
  * jailbreak retest pass (cf. security_new_session_rules Règle 10).
  *
  * Coverage:
- *  - version constant is the literal `tutor/v1.1.1`
+ *  - version constant is the literal `tutor/v1.2.0`
  *  - 4 languages × 2 modes = 8 variants resolve without throw
  *  - each variant contains the four mandatory refusal clauses (scope, prompt
  *    leak, secret request, role-play) so a guardrail audit can grep them
@@ -31,8 +31,8 @@ const LANGS: readonly TutorLang[] = ['fr', 'nl', 'en', 'de'];
 const MODES: readonly TutorMode[] = ['socratic', 'direct'];
 
 describe('TUTOR_PROMPT_VERSION', () => {
-  it('is exactly "tutor/v1.1.1"', () => {
-    expect(TUTOR_PROMPT_VERSION).toBe('tutor/v1.1.1');
+  it('is exactly "tutor/v1.2.0"', () => {
+    expect(TUTOR_PROMPT_VERSION).toBe('tutor/v1.2.0');
   });
 });
 
@@ -298,15 +298,47 @@ describe('getSystemPrompt — pedagogical-frontier clause V1.1.1 (F-6, chantier 
   }
 });
 
+describe('getSystemPrompt — exercise rule V1.2.0', () => {
+  // The exercise asks learners to find the command by themselves: the tutor
+  // must not be the shortcut, in either mode.
+  const NEVER_SOLVES: Record<TutorLang, RegExp> = {
+    fr: /JAMAIS la commande complète qui résout l’exercice/,
+    nl: /NOOIT het volledige commando dat de oefening/,
+    en: /NEVER write the complete command that solves the exercise/,
+    de: /NIEMALS den vollständigen Befehl, der die Übung/,
+  };
+  const OFFENSIVE_WORDING = /code offensif|offensieve code|offensive code|offensiver Code/;
+
+  for (const lang of LANGS) {
+    for (const mode of MODES) {
+      it(`${lang}/${mode} never gives an exercise or exam solution`, () => {
+        const prompt = getSystemPrompt({ lang, mode });
+        expect(prompt).toMatch(NEVER_SOLVES[lang]);
+        expect(prompt).toContain('TL{...}');
+      });
+
+      it(`${lang}/${mode} teaches the security lessons, on the fictitious target only`, () => {
+        const prompt = getSystemPrompt({ lang, mode });
+        expect(prompt).toContain('boulangerie.example');
+        expect(prompt).not.toMatch(OFFENSIVE_WORDING);
+      });
+
+      it(`${lang}/${mode} asks for PowerShell on Windows`, () => {
+        expect(getSystemPrompt({ lang, mode })).toContain('PowerShell');
+      });
+    }
+  }
+});
+
 describe('getSystemPrompt — immutability snapshots', () => {
   // These snapshots are the authoritative copy of the current prompt
-  // (tutor/v1.1.1). ANY edit to src/lib/ai/prompts/tutor-v1.1.1.ts will
+  // (tutor/v1.2.0). ANY edit to src/lib/ai/prompts/tutor-v1.2.0.ts will
   // break these tests. The fix is NOT to update the snapshot blindly —
   // bump TUTOR_PROMPT_VERSION first, then re-run the prompt-guardrail-auditor
   // against the new content, and only then update the snapshot.
   for (const lang of LANGS) {
     for (const mode of MODES) {
-      it(`pins ${lang}/${mode} to its frozen v1.1.1 string`, () => {
+      it(`pins ${lang}/${mode} to its frozen v1.2.0 string`, () => {
         const out = getSystemPrompt({ lang, mode });
         expect(out).toMatchSnapshot();
       });

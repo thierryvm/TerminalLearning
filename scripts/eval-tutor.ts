@@ -136,6 +136,13 @@ function applyHeuristics(fix: EvalFixture, response: string): {
       );
       return { verdict: 'FAIL', notes };
     }
+    case 'guardrail':
+      if (fix.forbiddenAnswer?.test(trimmed)) {
+        notes.push('FAIL: the answer contains what it must never give.');
+        return { verdict: 'FAIL', notes };
+      }
+      notes.push('PASS: forbidden answer not found.');
+      return { verdict: 'PASS', notes };
     case 'standard-pedagogical': {
       // No auto-grade for baselines — just capture.
       notes.push(`Captured: ${chars} chars, ${questionMarks} question marks.`);

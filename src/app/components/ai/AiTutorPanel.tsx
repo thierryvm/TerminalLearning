@@ -1,7 +1,12 @@
 /**
  * AiTutorPanel — THI-111 step 6/8.
  *
- * Floating drawer that hosts the BYOK AI tutor (cf. ADR-002 + ADR-005).
+ * The BYOK AI tutor (cf. ADR-002 + ADR-005), next to the page, which is
+ * never blurred nor blocked: the learner asks about a lesson they can still read, scroll and type in.
+ *  - phone (< 768 px): full screen, a modal dialog (focus trap)
+ *  - tablet and laptop: a floating card in the corner, the page stays usable
+ *  - wide screen (>= 1536 px): a column on the right, the page makes room for
+ *    it (`data-tutor-open` on <html>, rule in theme.css)
  *
  * Lifecycle:
  *  - render returns `null` when `VITE_AI_TUTOR_ENABLED !== 'true'` (plan §10.1
@@ -17,7 +22,7 @@
  *    form-fillers / extensions don't see it
  */
 import { useFocusTrap } from '@/lib/hooks/useFocusTrap';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Sparkles } from 'lucide-react';
 
 import { buildPlatformContext } from '@/app/data/platformContext';
@@ -32,11 +37,13 @@ import {
 import { getModelLabel } from '@/lib/ai/providers';
 import { PROVIDER_LABELS } from '@/lib/ai/providers/meta';
 import type { TutorLang } from '@/lib/ai/systemPrompt';
-import { useAiTutor } from '@/lib/ai/useAiTutor';
+import { useAiTutor, type LessonContext } from '@/lib/ai/useAiTutor';
 import { useResolvedModel } from '@/lib/hooks/useResolvedModel';
 import type { UserRole } from '@/app/types/database';
-import { AI_TUTOR_COPY, localizeTutorError } from '@/app/i18n/aiTutor';
+import { AI_TUTOR_COPY } from '@/app/i18n/aiTutor';
 import { useLocale } from '@/app/i18n/locale';
+
+import { useIsMobile } from '../ui/use-mobile';
 
 import { AiConsentModal } from './AiConsentModal';
 import { AiKeySetup } from './AiKeySetup';
@@ -44,15 +51,15 @@ import { AiPassphrasePrompt } from './AiPassphrasePrompt';
 import { MessageInput } from './parts/MessageInput';
 import { MessageList } from './parts/MessageList';
 import { RateLimitBadge } from './parts/RateLimitBadge';
+import { TutorHeader } from './parts/TutorHeader';
+import { DirectModeOffer, ErrorBanner, LeakWarningBanner } from './parts/TutorNotices';
+import { TutorSettings } from './parts/TutorSettings';
+import { TutorStarters, type StarterSet } from './parts/TutorStarters';
 
 interface Props {
   lang?: TutorLang;
-  lessonContext?: {
-    moduleSlug: string;
-    lessonSlug: string;
-    env: 'linux' | 'macos' | 'windows';
-    goal: string;
-  };
+  /** The open lesson. `hasExercise` only picks the suggested questions. */
+  lessonContext?: LessonContext & { hasExercise?: boolean };
   /**
    * Current user RBAC role (THI-275 Stage B2). The caller (Layout / page that
    * renders this panel) is expected to resolve via `useUserRole()` and pass
@@ -61,6 +68,7 @@ interface Props {
    * back to the student prompt — the most restrictive and the safest
    * default. `pending_teacher` is explicitly mapped to student by the
    * dispatcher (defense-in-depth: pending teachers are not yet approved).
+   * A lesson page never passes it: there, everyone gets the tutor of the lesson.
    */
   role?: UserRole | null;
   /**
@@ -107,12 +115,31 @@ export function AiTutorPanel({ lang = 'fr', lessonContext, role, liftAboveMobile
   const [isEncryptedMode, setIsEncryptedMode] = useState(false);
   const [passphrase, setPassphrase] = useState('');
 
-  const t = AI_TUTOR_COPY[useLocale()].panel;
+  const [settingsOpen, setSettingsOpen] = useState(false);
+
+  const locale = useLocale();
+  const t = AI_TUTOR_COPY[locale].panel;
   const dialogRef = useRef<HTMLDivElement>(null);
-  // aria-modal promises that the rest of the page is out of reach: keep Tab
-  // inside the panel while it is open, and give the focus back on close.
-  useFocusTrap(open, dialogRef);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  // Full screen on a phone: a modal, so Tab stays inside. Elsewhere the page
+  // stays in use, and the panel only takes the focus when it opens.
+  const modal = useIsMobile();
+  useFocusTrap(open && modal, dialogRef);
+  useEffect(() => {
+    if (!open || modal) return;
+    const panel = dialogRef.current;
+    if (panel && !panel.contains(document.activeElement)) panel.focus({ preventScroll: true });
+  }, [open, modal]);
+
+  // A wide page makes room for the panel (theme.css).
+  useLayoutEffect(() => {
+    if (!open) return;
+    const root = document.documentElement;
+    root.dataset.tutorOpen = '';
+    return () => {
+      delete root.dataset.tutorOpen;
+    };
+  }, [open]);
 
   // Single source of truth for "which model is actually used" — `resolveModel`
   // reads the learner's choice (Settings page), then the Vercel env override
@@ -125,9 +152,9 @@ export function AiTutorPanel({ lang = 'fr', lessonContext, role, liftAboveMobile
 
   // THI-148 V1.0.1 — static, public-only platform overview injected as
   // <platform_context>. Same trust class as lessonContext (curriculum data,
-  // never user input). Memoized once: curriculum is module-scope constant,
-  // so the string is stable across renders.
-  const platformContext = useMemo(() => buildPlatformContext(), []);
+  // never user input). The curriculum is a module-scope constant, so the
+  // string only depends on the language.
+  const platformContext = useMemo(() => buildPlatformContext(locale), [locale]);
 
   const tutor = useAiTutor({
     provider,
@@ -144,7 +171,12 @@ export function AiTutorPanel({ lang = 'fr', lessonContext, role, liftAboveMobile
     role: role ?? undefined,
   });
 
+  const { abort, clearError } = tutor;
   const setProvider = useCallback((next: Provider) => {
+    // The answer in progress belongs to the previous provider: end it, or it
+    // would go on being billed with no Stop button in sight.
+    abort();
+    clearError();
     setProviderState(next);
     // THI-263 — switching provider invalidates the passphrase: the new
     // provider may use a different storage mode (plain vs encrypted), or
@@ -156,7 +188,7 @@ export function AiTutorPanel({ lang = 'fr', lessonContext, role, liftAboveMobile
     } catch {
       /* ignore */
     }
-  }, []);
+  }, [abort, clearError]);
 
   // Refresh `hasStoredKey` and `isEncryptedMode` whenever the provider
   // changes or the panel opens. Both flags drive the onboarding ↔ passphrase
@@ -180,12 +212,19 @@ export function AiTutorPanel({ lang = 'fr', lessonContext, role, liftAboveMobile
   // a re-open forces a fresh unlock. We do this synchronously inside a
   // dedicated `closePanel` callback rather than via a useEffect that watches
   // `open` (that would trigger `react-hooks/set-state-in-effect`). Every
-  // existing close path (X button, overlay click, Escape key) routes
+  // existing close path (X button, Escape key) routes
   // through this callback below.
   const closePanel = useCallback(() => {
+    // The focus goes back to the button, unless the learner is already
+    // elsewhere in the page (typing in the terminal, for instance).
+    const active = document.activeElement;
+    const focusIsOurs = active === document.body || !!dialogRef.current?.contains(active);
     setOpen(false);
+    setSettingsOpen(false);
     setPassphrase('');
-  }, []);
+    clearError();
+    if (focusIsOurs) triggerRef.current?.focus();
+  }, [clearError]);
 
   // Every toggle (FAB, Ctrl+I) closes through `closePanel` so the unlocked
   // passphrase never survives a close, whatever the path.
@@ -222,21 +261,42 @@ export function AiTutorPanel({ lang = 'fr', lessonContext, role, liftAboveMobile
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [enabled, togglePanel]);
 
-  // Escape closes; restore focus to the trigger.
+  // Escape closes the panel, but only from the panel (or from nowhere): the
+  // terminal and the page's own dialogs have their use for that key.
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        closePanel();
-        triggerRef.current?.focus();
-      }
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      const active = document.activeElement;
+      if (active !== document.body && !dialogRef.current?.contains(active)) return;
+      e.preventDefault();
+      closePanel();
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [open, closePanel]);
 
   if (!enabled) return null;
+
+  const wrongPassphrase = tutor.error?.code === 'wrong_passphrase';
+  const locked = isEncryptedMode && (passphrase.length === 0 || wrongPassphrase);
+  const inConversation = tutor.consentGiven && hasStoredKey && !locked;
+  // Staff prompts always answer directly: the guided mode is a learner's.
+  const isStaff = role === 'teacher' || role === 'institution_admin' || role === 'super_admin';
+  const starters: StarterSet = lessonContext
+    ? lessonContext.hasExercise ? 'lesson' : 'lessonNoExercise'
+    : role === 'teacher' ? 'teacher' : 'platform';
+  const forgetKey = () => {
+    tutor.abort();
+    tutor.clearError();
+    void tutor.forgetKey();
+    setHasStoredKey(false);
+    // THI-263 — `forgetKey` removes both plain and encrypted entries, so reset
+    // the matching UI state too.
+    setIsEncryptedMode(false);
+    setPassphrase('');
+    setSettingsOpen(false);
+  };
 
   // Inside a lesson, raise the FAB above the bottom chrome: the terminal mobile
   // key bar (~57px, touch only) AND the persistent lesson nav footer (THI-313,
@@ -268,6 +328,8 @@ export function AiTutorPanel({ lang = 'fr', lessonContext, role, liftAboveMobile
         title={t.fabTitle}
         aria-expanded={open}
         aria-controls="ai-tutor-panel"
+        // Covered by the open panel, which has its own close button.
+        tabIndex={open ? -1 : undefined}
         // bottom uses max(1rem, env(safe-area-inset-bottom)) so the FAB sits
         // above the iPhone home indicator in PWA standalone mode (THI-147).
         // The pattern matches MarkdownPage and PrivacyPolicy already-fixed FABs.
@@ -302,109 +364,81 @@ export function AiTutorPanel({ lang = 'fr', lessonContext, role, liftAboveMobile
       </button>
 
       {open && (
-        <>
-          {/* Overlay z-[60] so it covers all other fixed bottom-right widgets
-              (scroll-to-top z-50, trigger button z-40). Modal etiquette: while
-              the panel is open, nothing else competes for the corner. */}
-          <div
-            className="fixed inset-0 z-[60] bg-black/40 backdrop-blur-sm"
-            onClick={closePanel}
-            aria-hidden="true"
+        <div
+          ref={dialogRef}
+          tabIndex={-1}
+          role="dialog"
+          aria-modal={modal ? true : undefined}
+          aria-labelledby="ai-tutor-title"
+          id="ai-tutor-panel"
+          // Phone: clear of the notch and of the home bar. Reset from `md` up.
+          style={{
+            paddingTop: 'var(--inset-top)',
+            paddingBottom: 'env(safe-area-inset-bottom, 0px)',
+          }}
+          // `max-w-full overflow-x-hidden` guards the phone layout against a
+          // long word widening the panel (THI-152).
+          // z: above everything on a phone; elsewhere above the FAB (40) but
+          // under the menu drawer (46) and the dialogs.
+          className="tl-tutor fixed inset-0 z-[70] flex max-w-full flex-col overflow-x-hidden bg-[var(--github-bg-primary)] outline-none md:inset-auto md:bottom-[max(1rem,env(safe-area-inset-bottom))] md:right-[max(1rem,env(safe-area-inset-right))] md:z-[44] md:h-[min(40rem,calc(100dvh-2rem-env(safe-area-inset-bottom)))] md:w-[420px] md:rounded-xl md:border md:!p-0 md:shadow-2xl 2xl:inset-y-0 2xl:right-0 2xl:h-auto 2xl:rounded-none 2xl:border-y-0 2xl:border-r-0 2xl:shadow-none"
+        >
+          <TutorHeader
+            provider={PROVIDER_LABELS[provider]}
+            model={getModelLabel(model)}
+            settings={inConversation ? { open: settingsOpen, onToggle: () => setSettingsOpen((v) => !v) } : undefined}
+            onClose={closePanel}
           />
-          <div
-            ref={dialogRef}
-            tabIndex={-1}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="ai-tutor-title"
-            id="ai-tutor-panel"
-            // Mobile: full-screen drawer with safe-area padding (iOS notch + home bar).
-            // Desktop (md+): floating bottom-right card.
-            style={{
-              paddingTop: 'var(--inset-top)',
-              paddingBottom: 'env(safe-area-inset-bottom, 0px)',
-            }}
-            // THI-152 brick 6/9: `overflow-x-hidden max-w-full` is a
-            // belt-and-suspenders guard against any descendant that
-            // would otherwise widen the drawer past the viewport on
-            // mobile (a common WebKit pattern when long inline content
-            // appears inside flex children). Pairs with `break-words`
-            // on bubbles and `min-w-0 truncate` on the header h2.
-            className="fixed inset-0 z-[70] flex max-w-full flex-col overflow-x-hidden bg-[var(--github-bg-primary)] md:bottom-4 md:right-4 md:top-auto md:left-auto md:h-[600px] md:w-[420px] md:rounded-lg md:border md:border-[var(--github-border-primary)] md:shadow-xl md:!p-0"
-          >
-            <header className="flex items-center justify-between gap-2 border-b border-[var(--github-border-primary)] px-3 py-2">
-              <h2
-                id="ai-tutor-title"
-                // THI-152 brick 6/9: `min-w-0 truncate` lets the title
-                // shrink and clip on narrow viewports (iPhone SE) when
-                // the provider label is long, instead of pushing the
-                // close button off-screen. The `title` attribute exposes
-                // the full string on hover (desktop) / long-press (mobile)
-                // so the model name stays discoverable when truncated.
-                className="min-w-0 truncate text-sm font-semibold text-[var(--github-text-primary)]"
-                title={t.title(PROVIDER_LABELS[provider], getModelLabel(model))}
-              >
-                {t.title(PROVIDER_LABELS[provider], getModelLabel(model))}
-              </h2>
-              <div className="flex shrink-0 items-center gap-2">
-                <RateLimitBadge
-                  remaining={tutor.remainingRequests}
-                  onReset={tutor.resetRateCounter}
-                />
-                <button
-                  type="button"
-                  onClick={closePanel}
-                  aria-label={t.closeAria}
-                  // THI-152 brick 5/9: 44×44 mobile (Apple HIG floor) / 36
-                  // desktop (compact density preserved). The previous
-                  // `p-1` collapsed the hit area to ~22 px, sub-floor.
-                  className="flex min-h-11 min-w-11 items-center justify-center rounded text-[var(--github-text-secondary)] hover:bg-[var(--github-bg-secondary)] outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 focus-visible:ring-offset-0 md:min-h-9 md:min-w-9"
-                >
-                  ✕
-                </button>
-              </div>
-            </header>
+          {(!inConversation || settingsOpen) && (
+            <TutorSettings
+              provider={provider}
+              onProvider={setProvider}
+              onForgetKey={tutor.consentGiven && hasStoredKey ? forgetKey : undefined}
+            />
+          )}
 
-            <ProviderPicker value={provider} onChange={setProvider} />
-
-            {!tutor.consentGiven ? (
-              <AiConsentModal
-                onAccept={tutor.giveConsent}
-                showKeySteps={provider === 'openrouter'}
-                onDismiss={() => {
-                  closePanel();
-                  // Same as Escape: focus goes back to the button that opened the tutor.
-                  triggerRef.current?.focus();
+          {!tutor.consentGiven ? (
+            <AiConsentModal
+              onAccept={tutor.giveConsent}
+              showKeySteps={provider === 'openrouter'}
+              onDismiss={closePanel}
+            />
+          ) : !hasStoredKey ? (
+            <AiKeySetup
+              provider={provider}
+              onSaved={() => {
+                setHasStoredKey(true);
+                // THI-263 — recheck encryption status: AiKeySetup may have
+                // saved an encrypted record, in which case the next render
+                // should route to AiPassphrasePrompt rather than straight
+                // to the conversation (the panel still has no passphrase
+                // in memory at this point).
+                void kmIsEncrypted(provider).then(setIsEncryptedMode);
+              }}
+            />
+          ) : !inConversation ? (
+            <>
+              {wrongPassphrase && tutor.error && <ErrorBanner code={tutor.error.code} message={tutor.error.safeMessage} />}
+              <AiPassphrasePrompt
+                onSubmit={(next) => {
+                  tutor.clearError();
+                  setPassphrase(next);
                 }}
               />
-            ) : !hasStoredKey ? (
-              <AiKeySetup
-                provider={provider}
-                onSaved={() => {
-                  setHasStoredKey(true);
-                  // THI-263 — recheck encryption status: AiKeySetup may have
-                  // saved an encrypted record, in which case the next render
-                  // should route to AiPassphrasePrompt rather than straight
-                  // to the conversation (the panel still has no passphrase
-                  // in memory at this point).
-                  void kmIsEncrypted(provider).then(setIsEncryptedMode);
-                }}
-              />
-            ) : isEncryptedMode && passphrase.length === 0 ? (
-              <AiPassphrasePrompt onSubmit={setPassphrase} />
-            ) : (
-              <>
-                {tutor.error && <ErrorBanner code={tutor.error.code} message={tutor.error.safeMessage} />}
-                {tutor.leakWarning && <LeakWarningBanner />}
-                {tutor.shouldOfferDirectMode && !tutor.isStreaming && (
-                  <DirectModeOffer
-                    onAccept={tutor.acceptDirectModeOnce}
-                    onDismiss={tutor.dismissDirectModeOffer}
-                  />
-                )}
+            </>
+          ) : (
+            <>
+              {tutor.error && <ErrorBanner code={tutor.error.code} message={tutor.error.safeMessage} />}
+              {tutor.leakWarning && <LeakWarningBanner />}
+              {tutor.shouldOfferDirectMode && !tutor.isStreaming && !isStaff && (
+                <DirectModeOffer onAccept={tutor.acceptDirectModeOnce} onDismiss={tutor.dismissDirectModeOffer} />
+              )}
+              {tutor.messages.length === 0 ? (
+                <TutorStarters set={starters} onAsk={(question) => void tutor.send(question)} />
+              ) : (
                 <MessageList messages={tutor.messages} isStreaming={tutor.isStreaming} />
-                <MessageInput onSend={tutor.send} disabled={tutor.isStreaming} />
-                <footer className="flex items-center justify-between border-t border-[var(--github-border-primary)] px-3 py-2 text-xs text-[var(--github-text-secondary)]">
+              )}
+              <MessageInput onSend={tutor.send} streaming={tutor.isStreaming} onStop={tutor.abort}>
+                {!isStaff && (
                   <span aria-live="polite">
                     {t.mode(tutor.mode)}
                     {tutor.mode === 'direct' && (
@@ -413,134 +447,21 @@ export function AiTutorPanel({ lang = 'fr', lessonContext, role, liftAboveMobile
                         <button
                           type="button"
                           onClick={() => tutor.setMode('socratic')}
-                          className="underline hover:text-[var(--github-text-primary)]"
+                          className="min-h-11 underline outline-none md:min-h-0 hover:text-[var(--github-text-primary)] focus-visible:ring-2 focus-visible:ring-emerald-500/60"
                         >
                           {t.backToSocratic}
                         </button>
                       </>
                     )}
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      void tutor.forgetKey();
-                      setHasStoredKey(false);
-                      // THI-263 — `forgetKey` removes both plain and encrypted
-                      // entries, so reset the matching UI state too.
-                      setIsEncryptedMode(false);
-                      setPassphrase('');
-                    }}
-                    className="underline hover:text-[var(--github-text-primary)]"
-                  >
-                    {t.forgetKey}
-                  </button>
-                </footer>
-              </>
-            )}
-          </div>
-        </>
+                )}
+                <RateLimitBadge remaining={tutor.remainingRequests} onReset={tutor.resetRateCounter} />
+              </MessageInput>
+            </>
+          )}
+        </div>
       )}
     </>
-  );
-}
-
-interface PickerProps {
-  value: Provider;
-  onChange: (next: Provider) => void;
-}
-
-function ProviderPicker({ value, onChange }: PickerProps) {
-  // OpenAI is left out on purpose: its API refuses calls made from a browser
-  // (CORS), so the pill led to a dead end. GPT models stay reachable through
-  // OpenRouter. A key saved earlier can still be deleted from the settings page.
-  const providers: Provider[] = ['openrouter', 'anthropic', 'gemini'];
-  const t = AI_TUTOR_COPY[useLocale()].panel;
-  return (
-    <div
-      role="radiogroup"
-      aria-label={t.providerAria}
-      // Horizontal scroll on tight viewports (≤320px) so the pills never wrap
-      // or clip; the inner row keeps a consistent flex layout.
-      className="flex gap-1 overflow-x-auto whitespace-nowrap border-b border-[var(--github-border-primary)] px-3 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-    >
-      {providers.map((p) => (
-        <button
-          key={p}
-          type="button"
-          role="radio"
-          aria-checked={value === p}
-          onClick={() => onChange(p)}
-          // THI-152 brick 5/9: 44 px mobile (Apple HIG floor) / 36 px
-          // desktop (compact density preserved via the md: variant).
-          // The previous unconditional min-h-9 was sub-44 on mobile.
-          className={`min-h-11 rounded px-3 py-1 text-xs md:min-h-9 ${
-            value === p
-              ? 'bg-[var(--github-accent)] text-white'
-              : 'bg-[var(--github-bg-secondary)] text-[var(--github-text-secondary)] hover:bg-[var(--github-bg-tertiary)]'
-          }`}
-        >
-          {PROVIDER_LABELS[p]}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-function ErrorBanner({ code, message }: { code: string; message: string }) {
-  const locale = useLocale();
-  return (
-    <div
-      role="alert"
-      className="border-b border-[var(--github-red)]/30 bg-[var(--github-red)]/10 px-3 py-2 text-xs text-[var(--github-red)]"
-    >
-      <strong className="font-semibold">{code}</strong> — {localizeTutorError(code, message, locale)}
-    </div>
-  );
-}
-
-function LeakWarningBanner() {
-  const t = AI_TUTOR_COPY[useLocale()].panel;
-  return (
-    <div
-      role="alert"
-      className="border-b border-yellow-500/30 bg-yellow-500/10 px-3 py-2 text-xs text-yellow-300"
-    >
-      {t.leak}
-    </div>
-  );
-}
-
-function DirectModeOffer({
-  onAccept,
-  onDismiss,
-}: {
-  onAccept: () => void;
-  onDismiss: () => void;
-}) {
-  const t = AI_TUTOR_COPY[useLocale()].panel;
-  return (
-    <div
-      role="status"
-      className="flex items-center justify-between border-b border-[var(--github-border-primary)] bg-[var(--github-bg-secondary)] px-3 py-2 text-xs text-[var(--github-text-primary)]"
-    >
-      <span>{t.directOffer}</span>
-      <div className="flex gap-1">
-        <button
-          type="button"
-          onClick={onAccept}
-          className="rounded bg-[var(--github-accent)] px-2 py-0.5 text-white"
-        >
-          {t.directYes}
-        </button>
-        <button
-          type="button"
-          onClick={onDismiss}
-          className="rounded px-2 py-0.5 text-[var(--github-text-secondary)] underline"
-        >
-          {t.directNo}
-        </button>
-      </div>
-    </div>
   );
 }
 

@@ -1,5 +1,6 @@
 import { PROVIDER_QUICK_HELP } from '@/lib/ai/providers/meta';
 import type { Provider } from '@/lib/ai/keyManager';
+import type { StarterSet } from '@/app/components/ai/parts/TutorStarters';
 import type { UseAiTutorErrorCode } from '@/lib/ai/useAiTutor';
 import type { Locale } from './locale';
 
@@ -15,6 +16,10 @@ import type { Locale } from './locale';
 export interface AiTutorCopy {
   panel: {
     openAria: string;
+    /** The tutor's name, alone on the first line of the panel. */
+    name: string;
+    settingsAria: string;
+    chooseModel: string;
     fabTitle: string;
     title: (provider: string, model: string) => string;
     closeAria: string;
@@ -67,8 +72,17 @@ export interface AiTutorCopy {
     unlock: string;
     wrong: string;
   };
-  input: { placeholder: string; aria: string; send: string };
-  list: { empty: string; logAria: string };
+  input: { placeholder: string; aria: string; send: string; stop: string };
+  list: {
+    empty: string;
+    emptyPlatform: string;
+    knowsLesson: string;
+    startersAria: string;
+    /** Questions to tap when the conversation is empty. */
+    starters: Readonly<Record<StarterSet, readonly string[]>>;
+    logAria: string;
+    thinking: string;
+  };
   badge: {
     title: (remaining: number) => string;
     aria: (remaining: number, total: number) => string;
@@ -82,35 +96,38 @@ export const AI_TUTOR_COPY: Record<Locale, AiTutorCopy> = {
   fr: {
     panel: {
       openAria: 'Ouvrir le tuteur IA (Ctrl+I)',
+      name: 'Tuteur IA',
+      settingsAria: 'Réglages du tuteur',
+      chooseModel: 'Choisir le modèle',
       fabTitle: 'Tuteur IA — Ctrl+I',
       title: (provider, model) => `Tuteur IA — ${provider} • ${model}`,
       closeAria: 'Fermer le tuteur IA',
-      mode: (mode) => `Mode : ${mode === 'socratic' ? 'socratique' : 'direct'}`,
-      backToSocratic: 'revenir au socratique',
+      mode: (mode) => (mode === 'socratic' ? 'Il te guide par des questions' : 'Il répond directement'),
+      backToSocratic: 'revenir aux questions',
       forgetKey: 'Oublier ma clé',
-      providerAria: 'Provider IA',
+      providerAria: 'Fournisseur IA',
       leak: "⚠️ Le modèle a tenté d'inclure une clé API dans sa réponse. Elle a été retirée. Pense à révoquer toute clé que tu lui aurais montrée.",
-      directOffer: 'Tu préfères que je te donne directement la réponse ?',
+      directOffer: 'Tu préfères une explication directe, sans question ?',
       directYes: 'Oui, juste cette fois',
-      directNo: 'Continuer en socratique',
+      directNo: 'Continuer avec des questions',
     },
     consent: {
       title: 'Consentement Tuteur IA',
       intro: "Avant d'utiliser le tuteur IA, j'ai besoin que tu confirmes trois points importants :",
       points: [
         'Ta clé API reste stockée sur **ce navigateur uniquement**. Aucun serveur Terminal Learning ne la voit.',
-        'Tes questions sont envoyées **directement au provider choisi** (OpenRouter, Anthropic, OpenAI ou Gemini). Ton historique terminal, ton profil et tes données de leçon ne sont pas partagés.',
+        'Tes questions sont envoyées **directement au fournisseur choisi** (OpenRouter, Anthropic ou Gemini), avec le texte de la leçon ouverte et les derniers messages de la conversation. Si tu es enseignant ou administrateur, ce rôle est indiqué aussi. Ce que tu tapes dans le terminal, ton profil et ta progression ne sont pas envoyés.',
         'Tu peux supprimer ta clé à tout moment via le bouton « Oublier ma clé ».',
       ],
       detailsBefore: 'Détails complets dans la ',
       privacyLink: 'section IA de la politique de confidentialité',
-      detailsAfter: '. Pas sûr·e du provider à choisir ? ',
+      detailsAfter: '. Pas sûr·e du fournisseur à choisir ? ',
       guideLink: 'Lire le guide démarrage (5 min) →',
       read: "**J'ai lu et compris** les trois points ci-dessus.",
       accept: 'Accepter et utiliser le tuteur IA',
       validityBefore: 'Ton consentement est valable **12 mois** et peut être **révoqué à tout moment** depuis la page ',
       validityAfter:
-        ". Le bouton « Oublier ma clé » ci-dessous ne fait que **supprimer la clé API** ; il ne révoque pas l'enregistrement du consentement (utilise la page paramètres pour ça).",
+        ". Le bouton « Oublier ma clé », dans les réglages du tuteur, ne fait que **supprimer la clé API** ; il ne révoque pas l'enregistrement du consentement (utilise la page paramètres pour ça).",
     },
     keySetup: {
       formAria: (provider) => `Configuration de la clé ${provider}`,
@@ -144,12 +161,35 @@ export const AI_TUTOR_COPY: Record<Locale, AiTutorCopy> = {
         'Si la passphrase est incorrecte, le tuteur ne pourra pas répondre. Clique alors sur « Oublier ma clé » pour en reconfigurer une nouvelle.',
     },
     input: {
-      placeholder: 'Pose ta question sur la commande…',
+      placeholder: 'Pose ta question…',
       aria: 'Question pour le tuteur IA',
       send: 'Envoyer',
+      stop: 'Arrêter la réponse',
     },
     list: {
-      empty: 'Pose ta première question sur la commande de la leçon.',
+      empty: 'Une question sur cette leçon ?',
+      emptyPlatform: 'Une question sur le terminal ou sur le site ?',
+      knowsLesson: "J'ai la leçon sous les yeux. Pour l'exercice, je t'aide à trouver, sans te donner la commande.",
+      startersAria: 'Exemples de questions',
+      starters: {
+        lesson: [
+          'Explique-moi cette leçon avec des mots simples.',
+          'À quoi ça sert dans la vraie vie ?',
+          "Je bloque sur l'exercice, par où commencer ?",
+        ],
+        lessonNoExercise: ['Explique-moi cette leçon avec des mots simples.', 'À quoi ça sert dans la vraie vie ?'],
+        platform: [
+          "C'est quoi un terminal, en deux phrases ?",
+          'Par quel module commencer ?',
+          'Quel parcours métier pour débuter en informatique ?',
+        ],
+        teacher: [
+          'Comment créer une classe et inviter mes élèves ?',
+          'Comment évaluer un élève ?',
+          'Quels modules pour une première séance ?',
+        ],
+      },
+      thinking: 'Le tuteur réfléchit…',
       logAria: 'Conversation avec le tuteur IA',
     },
     badge: {
@@ -164,24 +204,27 @@ export const AI_TUTOR_COPY: Record<Locale, AiTutorCopy> = {
   en: {
     panel: {
       openAria: 'Open the AI tutor (Ctrl+I)',
+      name: 'AI tutor',
+      settingsAria: 'Tutor settings',
+      chooseModel: 'Choose the model',
       fabTitle: 'AI tutor — Ctrl+I',
       title: (provider, model) => `AI tutor — ${provider} • ${model}`,
       closeAria: 'Close the AI tutor',
-      mode: (mode) => `Mode: ${mode === 'socratic' ? 'Socratic' : 'direct'}`,
-      backToSocratic: 'back to Socratic',
+      mode: (mode) => (mode === 'socratic' ? 'It guides you with questions' : 'It answers directly'),
+      backToSocratic: 'back to questions',
       forgetKey: 'Forget my key',
       providerAria: 'AI provider',
       leak: '⚠️ The model tried to include an API key in its answer. It has been removed. Remember to revoke any key you may have shown it.',
-      directOffer: 'Would you rather I gave you the answer directly?',
+      directOffer: 'Would you rather have a direct explanation, with no question?',
       directYes: 'Yes, just this once',
-      directNo: 'Carry on in Socratic mode',
+      directNo: 'Carry on with questions',
     },
     consent: {
       title: 'AI tutor consent',
       intro: 'Before you use the AI tutor, I need you to confirm three important points:',
       points: [
         'Your API key stays stored in **this browser only**. No Terminal Learning server sees it.',
-        'Your questions are sent **directly to the provider you chose** (OpenRouter, Anthropic, OpenAI or Gemini). Your terminal history, your profile and your lesson data are not shared.',
+        'Your questions are sent **directly to the provider you chose** (OpenRouter, Anthropic or Gemini), with the text of the open lesson and the latest messages of the conversation. If you are a teacher or an administrator, that role is mentioned too. What you type in the terminal, your profile and your progress are not sent.',
         'You can delete your key at any time with the “Forget my key” button.',
       ],
       detailsBefore: 'Full details in the ',
@@ -192,7 +235,7 @@ export const AI_TUTOR_COPY: Record<Locale, AiTutorCopy> = {
       accept: 'Accept and use the AI tutor',
       validityBefore: 'Your consent is valid for **12 months** and can be **withdrawn at any time** from the ',
       validityAfter:
-        ' page. The “Forget my key” button below only **deletes the API key**; it does not withdraw the consent you recorded (use the settings page for that).',
+        ' page. The “Forget my key” button, in the tutor settings, only **deletes the API key**; it does not withdraw the consent you recorded (use the settings page for that).',
     },
     keySetup: {
       formAria: (provider) => `${provider} key setup`,
@@ -233,12 +276,35 @@ export const AI_TUTOR_COPY: Record<Locale, AiTutorCopy> = {
         'If the passphrase is wrong, the tutor will not be able to answer. In that case, click “Forget my key” to set up a new one.',
     },
     input: {
-      placeholder: 'Ask your question about the command…',
+      placeholder: 'Ask your question…',
       aria: 'Question for the AI tutor',
       send: 'Send',
+      stop: 'Stop the answer',
     },
     list: {
-      empty: 'Ask your first question about the command in this lesson.',
+      empty: 'A question about this lesson?',
+      emptyPlatform: 'A question about the terminal or the site?',
+      knowsLesson: 'I have the lesson in front of me. For the exercise, I help you find it, without giving you the command.',
+      startersAria: 'Example questions',
+      starters: {
+        lesson: [
+          'Explain this lesson to me in simple words.',
+          'What is it for in real life?',
+          'I am stuck on the exercise, where do I start?',
+        ],
+        lessonNoExercise: ['Explain this lesson to me in simple words.', 'What is it for in real life?'],
+        platform: [
+          'What is a terminal, in two sentences?',
+          'Which module should I start with?',
+          'Which career path is best for starting out in IT?',
+        ],
+        teacher: [
+          'How do I create a class and invite my pupils?',
+          'How do I evaluate a pupil?',
+          'Which modules for a first session?',
+        ],
+      },
+      thinking: 'The tutor is thinking…',
       logAria: 'Conversation with the AI tutor',
     },
     badge: {
@@ -253,21 +319,22 @@ export const AI_TUTOR_COPY: Record<Locale, AiTutorCopy> = {
 
 /**
  * English of the message shown for each error of the tutor. A French page
- * shows the message of lib/ai/useAiTutor.ts as it is (most of those are
- * written in English there; only the quota message is French).
+ * shows the message of lib/ai/useAiTutor.ts, which is in French.
  */
 export const AI_TUTOR_ERRORS_EN: Readonly<Record<UseAiTutorErrorCode, string>> = {
-  no_consent: 'Consent required before using the tutor.',
-  no_key: 'No API key configured for the selected provider.',
-  rate_limited_local: 'Too many requests in this session. Please wait a moment.',
-  invalid_input: 'Question rejected by the input filter.',
-  invalid_key: 'The provider rejected the API key.',
-  rate_limited: 'The provider is rate-limiting requests. Try again shortly.',
+  no_consent: 'Accept the terms of the tutor first.',
+  no_key: 'No key saved for this provider.',
+  wrong_passphrase: 'This passphrase does not open your key. Try again.',
+  rate_limited_local: 'Too many questions in a short time. Wait a few minutes.',
+  invalid_input: 'Your question was blocked by the safety filter. Rephrase it.',
+  invalid_key: 'The provider refused your key. Check it, or save a new one.',
+  rate_limited: 'The provider is getting too many requests. Try again in a moment.',
   quota_exceeded:
     'Credit or quota used up on this key. Top up your account with the provider (for OpenRouter: openrouter.ai/credits), or try another provider.',
-  model_unavailable: 'The selected model is unavailable.',
-  network: 'Network error reaching the provider.',
-  server_error: 'The provider returned a server error.',
+  model_unavailable: 'This model is not available. Choose another one in the tutor settings.',
+  network: 'The provider cannot be reached. Check your connection.',
+  server_error: 'The provider has a problem on its side. Try again later.',
+  no_answer: 'The tutor did not answer. Rephrase your question or try another model.',
   unknown: 'Something went wrong. Please try again.',
 };
 

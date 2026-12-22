@@ -45,14 +45,14 @@ export function RateLimitBadge({ remaining, total = 30, onReset }: Props) {
     <button
       type="button"
       onClick={onReset}
-      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium transition outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 focus-visible:ring-offset-0 ${colour}`}
+      className="inline-flex min-h-11 items-center rounded-full text-xs font-medium outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 focus-visible:ring-offset-0 md:min-h-0"
       title={t.resetTitle}
       aria-label={t.ariaReset(remaining, total)}
     >
-      <span>
+      <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 transition ${colour}`}>
         {t.label(remaining, total)}
+        <span aria-hidden="true">↻</span>
       </span>
-      <span aria-hidden="true">↻</span>
     </button>
   );
 }

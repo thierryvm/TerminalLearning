@@ -12,7 +12,7 @@ import { chat as openrouterChat } from './openrouter';
 import { chat as anthropicChat } from './anthropic';
 import { chat as openaiChat } from './openai';
 import { chat as geminiChat } from './gemini';
-import { getModelChoices, isOfferedModel, readStoredModel } from './modelChoices';
+import { currentModelId, getModelChoices, isOfferedModel, readStoredModel } from './modelChoices';
 
 export {
   MODEL_CHOICES,
@@ -69,7 +69,7 @@ export function resolveModel(provider: Provider): string {
     gemini: 'VITE_AI_TUTOR_GEMINI_MODEL',
   };
   const raw = import.meta.env[envKeys[provider]] as string | undefined;
-  const override = raw && raw.length > 0 ? raw : null;
+  const override = raw && raw.length > 0 ? currentModelId(raw) : null;
 
   if (getModelChoices(provider).length === 0) {
     return override ?? DEFAULT_MODELS[provider];
@@ -102,6 +102,9 @@ export function resolveModel(provider: Provider): string {
  */
 const MODEL_LABELS: ReadonlyArray<readonly [string, string]> = [
   // Claude family
+  ['opus-5.6', 'Opus 5.6'],
+  ['sonnet-5.6', 'Sonnet 5.6'],
+  ['haiku-5.5', 'Haiku 5.5'],
   ['opus-5.5', 'Opus 5.5'],
   ['sonnet-5.5', 'Sonnet 5.5'],
   ['opus-4.7', 'Opus 4.7'],
@@ -114,6 +117,7 @@ const MODEL_LABELS: ReadonlyArray<readonly [string, string]> = [
   ['gpt-5-nano', 'GPT-5 nano'],
   ['gpt-5', 'GPT-5'],
   // Gemini frontier 2025-2026 (more specific first)
+  ['gemini-3.8-flash', 'Gemini 3.8 Flash'],
   ['gemini-3.6-flash', 'Gemini 3.6 Flash'],
   ['gemini-3.5-flash-lite', 'Gemini 3.5 Flash-Lite'],
   ['gemini-3.5-flash', 'Gemini 3.5 Flash'],
