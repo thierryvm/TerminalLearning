@@ -1383,6 +1383,74 @@ const STEP_FEEDBACK: Entry[] = [
     'This remote is called {0}, not origin. Rename it with git remote rename {1} origin',
   ],
   [
+    'Vous avez ouvert un autre dépôt que celui de l\'exercice, où attend le commit de la collègue. Cliquez sur « Réinitialiser » pour le retrouver.',
+    'You opened another repository than the one of the exercise, where your colleague\'s commit is waiting. Click "Reset" to get it back.',
+  ],
+  [
+    '{0} existe, mais le mot {1} n\'y est pas. Recommencez la redirection avec la commande qui affiche un texte : le fichier sera remplacé.',
+    '{0} exists, but the word {1} is not in it. Do the redirection again with the command that displays a text: the file will be replaced.',
+  ],
+  [
+    'mon-projet est bien créé, mais dans un autre dossier que votre dossier personnel. Revenez-y avec cd ~, puis créez mon-projet là.',
+    'mon-projet is created, but in another folder than your home folder. Go back there with cd ~, then create mon-projet there.',
+  ],
+  [
+    'Sans l\'option qui vaut pour tous les projets, Git range le réglage dans le dépôt courant, et vous n\'êtes dans aucun dépôt.',
+    'Without the option that covers every project, Git stores the setting in the current repository, and you are not in any repository.',
+  ],
+  [
+    'Il manque .gitignore : son nom commence par un point, et l\'étoile * ne prend pas les fichiers cachés. Préparez-le aussi.',
+    '.gitignore is missing: its name starts with a dot, and the star * does not take hidden files. Stage it too.',
+  ],
+  [
+    'La branche feature/ma-feature existe, mais vous n\'êtes pas dessus. Il reste à basculer.',
+    'The branch feature/ma-feature exists, but you are not on it. You still have to switch.',
+  ],
+  [
+    'La branche feature/tarifs existe, mais vous n\'êtes pas dessus. Il reste à basculer.',
+    'The branch feature/tarifs exists, but you are not on it. You still have to switch.',
+  ],
+  [
+    'Votre branche s\'appelle {0}. L\'exercice en attend une autre : feature/ma-feature. Créez-la de la même façon.',
+    'Your branch is called {0}. The exercise expects another one: feature/ma-feature. Create it the same way.',
+  ],
+  [
+    'Votre branche s\'appelle {0}. L\'exercice en attend une autre : feature/tarifs. Créez-la de la même façon.',
+    'Your branch is called {0}. The exercise expects another one: feature/tarifs. Create it the same way.',
+  ],
+  [
+    'L\'étiquette v1.0 est posée sur un autre commit que celui de main. Retirez-la avec git tag -d v1.0, revenez sur main si besoin, puis recommencez.',
+    'The tag v1.0 is on another commit than the one of main. Remove it with git tag -d v1.0, go back to main if needed, then try again.',
+  ],
+  [
+    'L\'étiquette v1.0 n\'existe plus : l\'historique ne peut pas la montrer. Posez-la à nouveau sur main, puis affichez l\'historique.',
+    'The tag v1.0 no longer exists: the history cannot show it. Add it to main again, then display the history.',
+  ],
+  [
+    'origin existe, mais son adresse n\'est pas celle de l\'exercice. Corrigez-la avec git remote set-url origin, suivi de la bonne adresse.',
+    'origin exists, but its address is not the one of the exercise. Correct it with git remote set-url origin, followed by the right address.',
+  ],
+  [
+    'Ce push forcé a effacé le commit de la collègue sur GitHub : c\'est le danger de --force. Cliquez sur « Réinitialiser » pour recommencer.',
+    'This forced push erased your colleague\'s commit on GitHub: this is the danger of --force. Click "Reset" to start again.',
+  ],
+  [
+    'Rien ne s\'affiche : dans ce sens, vous demandez vos commits que GitHub n\'a pas. Inversez les deux côtés des points.',
+    'Nothing is displayed: this way round, you ask for your commits that GitHub does not have. Swap the two sides of the dots.',
+  ],
+  [
+    'Les marqueurs ont disparu, mais ce n\'est pas la version de la branche. « ours », c\'est main, où vous êtes ; « theirs », c\'est la branche qui arrive. Reprenez-la avec git checkout feature/nouvelle-feature -- index.html',
+    'The markers are gone, but this is not the version of the branch. "ours" is main, where you are; "theirs" is the incoming branch. Take it with git checkout feature/nouvelle-feature -- index.html',
+  ],
+  [
+    'La fusion est terminée, mais index.html ne contient pas la version de la branche. Cliquez sur « Réinitialiser » pour recommencer.',
+    'The merge is finished, but index.html does not hold the version of the branch. Click "Reset" to start again.',
+  ],
+  [
+    'ci.yml est au bon endroit, mais il en reste une copie à la racine. Déplacer, ce n\'est pas copier : supprimez celle de la racine.',
+    'ci.yml is in the right place, but a copy is left at the root. Moving is not copying: delete the one at the root.',
+  ],
+  [
     'Le remote origin n\'existe plus (supprimé ou renommé). On reprend à l\'étape 1.',
     'The remote origin no longer exists (deleted or renamed). Back to step 1.',
   ],
@@ -1395,16 +1463,16 @@ const STEP_FEEDBACK: Entry[] = [
     'GitHub rejects your push: it holds your colleague\'s commit, which you do not have yet. Get it first with git pull.',
   ],
   [
-    'contact.html vient d\'être commité sur main, avant la création de la branche. Cliquez sur « Réinitialiser » pour recommencer.',
-    'contact.html has just been committed on main, before the branch was created. Click "Reset" to start again.',
+    'tarifs.html vient d\'être commité sur main, avant la création de la branche. Cliquez sur « Réinitialiser » pour recommencer.',
+    'tarifs.html has just been committed on main, before the branch was created. Click "Reset" to start again.',
   ],
   [
     'Ce commit est parti sur main, pas sur la branche. Cliquez sur « Réinitialiser » pour recommencer.',
     'This commit went onto main, not onto the branch. Click "Reset" to start again.',
   ],
   [
-    'contact.html est préparé, mais vous êtes revenu sur main. Revenez avec git switch {0} (Git emporte le fichier préparé avec vous), puis commitez.',
-    'contact.html is staged, but you went back to main. Go back with git switch {0} (Git takes the staged file along with you), then commit.',
+    'tarifs.html est préparé, mais vous êtes revenu sur main. Revenez avec git switch {0} (Git emporte le fichier préparé avec vous), puis commitez.',
+    'tarifs.html is staged, but you went back to main. Go back with git switch {0} (Git takes the staged file along with you), then commit.',
   ],
   [
     'La branche est sur GitHub, mais votre copie ne la suit pas : sans -u, git push et git pull ne savent pas où aller. Tapez git push -u origin {0}',

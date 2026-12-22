@@ -7,7 +7,6 @@ import {
   validateRedirectionSortie, validatePipes, validateStderr, validateTee,
   validateEnvVars, validatePathVariable, validateShellConfig, validateDotenv, validateScripts, validateOwnScript, validateCron,
   validatePing, validateCurl, validateWget, validateDns, validateSsh, validateScp,
-  validateGitConfig, validateGitStatusLog,
   validateAiHelp, validateAiHelpCapabilities, validateAiHelpLimits, validateAiHelpPrompts,
   validateAiHelpContext, validateAiHelpValidate, validateAiHelpDebug, validateAiHelpSecurity,
   validateAiHelpClaudeCli, validateAiHelpCareers, validateAiHelpSenior, validateAiHelpWorkflow,
@@ -24,8 +23,19 @@ import {
 import {
   countsReportLines, notesCopied, onlyNotesDeleted, reportRenamed, showsFirstLines, showsImportantLines, showsPathVariable, countsCurrentDirectory, listShownAndSaved, listsHereInFull, notesSent, readsRights, showsErrorFile, zipDownloaded, showsShellConfig, showsWholeFile,
 } from './exerciseResults';
+import {
+  colleagueErased, hasColleagueCommit, inTeamRepo, madeElsewhere, originIsProject, pageCommitted, pageStaged, pageWritten, showsColleagueCommit, versionOf,
+} from './gitChecks';
 import { processRunning } from './commands/processes';
 import { securiteOffensive } from './modules/securiteOffensive';
+
+/** push-pull and fetch: the learner cloned or created another repository, the simulator no longer holds the first one. */
+const OTHER_REPO = 'Vous avez ouvert un autre dépôt que celui de l\'exercice, où attend le commit de la collègue. Cliquez sur « Réinitialiser » pour le retrouver.';
+
+/** A page created without its word: a redirection from a mistyped command leaves an empty file. */
+const pageWithout = (state: TerminalState, file: string, word: string): string | undefined =>
+  (repoFile(state, file) === null ? undefined : `${file} existe, mais le mot ${word} n'y est pas. Recommencez la redirection avec la commande qui affiche un texte : le fichier sera remplacé.`);
+
 /** chown: who owns ~/documents/rapport.txt (undefined once the file is gone). */
 const reportOwner = (state: TerminalState): string | undefined => homeFileOwner(state, 'documents', 'rapport.txt');
 
@@ -3220,10 +3230,10 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '# Créer un dépôt dans un nouveau dossier\n$ git init mon-projet\nInitialized empty Git repository in /home/user/mon-projet/.git/\n$ cd mon-projet\n\n# Relancer git init dans un dépôt existant ne casse rien\n$ git init\nReinitialized existing Git repository in /home/user/mon-projet/.git/',
+            content: '# Créer un dépôt dans un nouveau dossier\n$ git init essai\nInitialized empty Git repository in /home/user/essai/.git/\n$ cd essai\n\n# Relancer git init dans un dépôt existant ne casse rien\n$ git init\nReinitialized existing Git repository in /home/user/essai/.git/',
             label: 'git init',
             contentByEnv: {
-              windows: '# Même commande sous PowerShell (Git écrit les chemins avec des /)\nPS> git init mon-projet\nInitialized empty Git repository in C:/Users/user/mon-projet/.git/\nPS> cd mon-projet\n\nPS> git init\nReinitialized existing Git repository in C:/Users/user/mon-projet/.git/',
+              windows: '# Même commande sous PowerShell (Git écrit les chemins avec des /)\nPS> git init essai\nInitialized empty Git repository in C:/Users/user/essai/.git/\nPS> cd essai\n\n# Sans nom, git init agit dans le dossier où vous êtes\nPS> git init\nReinitialized existing Git repository in C:/Users/user/essai/.git/',
             },
           },
           {
@@ -3240,28 +3250,30 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Démarrez un projet comme un développeur : créez son dossier, entrez-y, puis initialisez-y un dépôt Git.',
-          hint: 'Suivez les étapes une par une : chacune donne sa commande.',
+          instruction: 'Démarrez un projet comme un développeur : créez son dossier, entrez-y, puis faites-en un dépôt Git.',
+          hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande avec un autre exemple : à vous de l\'adapter.',
           steps: [
             {
-              instruction: 'Créez le dossier du projet avec `mkdir mon-projet`.',
-              hint: 'Tapez : mkdir mon-projet',
+              instruction: 'Créez un dossier nommé `mon-projet`.',
+              hint: 'La commande qui crée un dossier, vue dans le module Fichiers.',
               check: ({ state }) => homeDirExists(state, 'mon-projet'),
-              warn: ({ state }) => repoInHomeDir(state)
-                ? 'git init vient de créer un dépôt dans votre dossier personnel lui-même : Git suivrait tout ce qu\'il contient. Cliquez sur « Réinitialiser », puis créez d\'abord le dossier du projet.'
-                : undefined,
+              warn: ({ state }) => {
+                if (repoInHomeDir(state)) return 'git init vient de créer un dépôt dans votre dossier personnel lui-même : Git suivrait tout ce qu\'il contient. Cliquez sur « Réinitialiser », puis créez d\'abord le dossier du projet.';
+                if (madeElsewhere(state, 'mon-projet')) return 'mon-projet est bien créé, mais dans un autre dossier que votre dossier personnel. Revenez-y avec cd ~, puis créez mon-projet là.';
+                return undefined;
+              },
             },
             {
-              instruction: 'Entrez dans le dossier avec `cd mon-projet`.',
-              hint: 'Tapez : cd mon-projet',
+              instruction: 'Entrez dans ce dossier.',
+              hint: 'La commande qui change de dossier, vue dans le module Navigation.',
               check: ({ state }) => inHomeDir(state, 'mon-projet'),
               warn: ({ state }) => repoInHomeDir(state)
                 ? 'git init vient de créer un dépôt dans votre dossier personnel lui-même : Git suivrait tout ce qu\'il contient. Cliquez sur « Réinitialiser » et entrez d\'abord dans mon-projet.'
                 : undefined,
             },
             {
-              instruction: 'Initialisez le dépôt avec `git init`. Git crée le dossier caché `.git`, où il rangera tout l\'historique.',
-              hint: 'Tapez : git init',
+              instruction: 'Transformez ce dossier en dépôt : Git y créera le dossier caché `.git`, où il rangera tout l\'historique.',
+              hint: 'Dans la théorie, la commande est suivie d\'un nom de dossier. Ici, vous êtes déjà dedans : aucun nom n\'est nécessaire.',
               check: ({ state }) => repoInHomeDir(state, 'mon-projet'),
             },
           ],
@@ -3302,9 +3314,28 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Vérifiez votre configuration Git avec `git config --list`.',
-          hint: 'Tapez: git config --list',
-          validate: validateGitConfig,
+          instruction: 'Présentez-vous à Git : donnez-lui votre nom et votre email, puis vérifiez ce qu\'il a retenu.',
+          hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande avec un autre exemple : à vous de l\'adapter.',
+          steps: [
+            {
+              instruction: 'Donnez à Git le nom qui signera vos commits, pour tous vos projets.',
+              hint: 'La commande de la leçon, l\'option qui vaut pour tous les projets, le réglage `user.name`, puis votre nom entre guillemets.',
+              check: ({ state }) => Boolean(state.gitConfig?.['user.name']?.trim()),
+              warn: ({ command, lines }) => (/^git\s+config\b/.test(command.trim()) && printed(lines).includes('not in a git directory')
+                ? 'Sans l\'option qui vaut pour tous les projets, Git range le réglage dans le dépôt courant, et vous n\'êtes dans aucun dépôt.'
+                : undefined),
+            },
+            {
+              instruction: 'Donnez-lui aussi votre adresse email (une adresse inventée convient ici).',
+              hint: 'La même commande : seul le réglage change, avec `user.email`.',
+              check: ({ state }) => /^\S+@\S+$/.test(state.gitConfig?.['user.email'] ?? ''),
+            },
+            {
+              instruction: 'Vérifiez : affichez tous vos réglages.',
+              hint: 'La commande de la leçon, avec l\'option qui veut dire « liste ».',
+              check: ({ command, lines }) => /^git\s+config\b/.test(command.trim()) && /^user\.name=/m.test(printed(lines)),
+            },
+          ],
           successMessage: 'Votre configuration Git est visible. Nom et email sont les deux réglages essentiels avant le premier commit.',
         },
       },
@@ -3344,24 +3375,27 @@ export const curriculum: Module[] = [
         ],
         exercise: {
           instruction: 'Faites le premier commit du projet : regardez ce que Git voit, préparez les fichiers, puis enregistrez-les.',
-          hint: 'Suivez les étapes une par une : chacune donne sa commande.',
+          hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande avec un autre exemple : à vous de l\'adapter.',
           setup: gitRepoEmpty,
           steps: [
             {
-              instruction: 'Regardez ce que Git voit avec `git status` : des fichiers qu\'il ne suit pas encore (« Untracked files »).',
-              hint: 'Tapez : git status',
+              instruction: 'Demandez à Git l\'état du dépôt : il liste des fichiers qu\'il ne suit pas encore (« Untracked files »).',
+              hint: 'La première commande de la théorie. Son second mot veut dire « état » en anglais.',
               // Any git status counts: typed after `git add .`, it shows « Changes to be committed » instead.
               check: ({ lines }) => /^On branch /m.test(printed(lines)),
             },
             {
-              instruction: 'Ajoutez tous les fichiers à la zone de staging avec `git add .`.',
-              hint: 'Tapez : git add .',
+              instruction: 'Préparez tous les fichiers d\'un coup pour le prochain commit.',
+              hint: 'La théorie prépare un seul fichier, puis tout le répertoire. Le répertoire courant s\'écrit avec un point.',
               check: ({ state }) => ['README.md', 'index.html', 'script.sh', '.gitignore']
-                .every((f) => state.git?.stagedFiles.includes(f) || state.git?.head?.[f] !== undefined),
+                .every((f) => state.git?.index?.[f] !== undefined),
+              warn: ({ state }) => (state.git?.index?.['README.md'] !== undefined && state.git.index['script.sh'] !== undefined && state.git.index['.gitignore'] === undefined
+                ? 'Il manque .gitignore : son nom commence par un point, et l\'étoile * ne prend pas les fichiers cachés. Préparez-le aussi.'
+                : undefined),
             },
             {
-              instruction: 'Enregistrez-les dans un commit avec `git commit -m "feat: premier commit"`.',
-              hint: 'Tapez : git commit -m "feat: premier commit"',
+              instruction: 'Enregistrez-les dans un premier commit, avec un message de votre choix.',
+              hint: 'La commande qui enregistre, l\'option `-m`, puis votre message entre guillemets.',
               check: ({ state }) => (state.git?.commits.length ?? 0) > 0 && state.git?.stagedFiles.length === 0,
             },
           ],
@@ -3402,9 +3436,20 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Affichez le statut de votre dépôt avec `git status`.',
-          hint: 'Tapez: git status',
-          validate: validateGitStatusLog,
+          instruction: 'Vous reprenez un projet après quelques jours. Faites le point : où en est le dépôt, et que raconte son histoire ?',
+          hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande avec un autre exemple : à vous de l\'adapter.',
+          steps: [
+            {
+              instruction: 'Demandez à Git l\'état du dépôt : la branche actuelle, et s\'il reste des modifications à enregistrer.',
+              hint: 'La première des deux commandes de la leçon : son nom veut dire « état » en anglais.',
+              check: ({ command, lines }) => /^git\s+status\b/.test(command.trim()) && !printedError(lines),
+            },
+            {
+              instruction: 'Affichez l\'historique en version courte : une seule ligne par commit.',
+              hint: 'La seconde commande de la leçon, avec l\'option qui veut dire « une ligne ».',
+              check: ({ command, lines }) => /^git\s+log\b/.test(command.trim()) && /^(\* )?[0-9a-f]{7,40} /m.test(printed(lines)),
+            },
+          ],
           setup: gitRepoWithCommit,
           successMessage: 'Vous savez lire l\'état de votre dépôt. git status sera votre commande la plus utilisée au quotidien.',
         },
@@ -3445,12 +3490,12 @@ export const curriculum: Module[] = [
         ],
         exercise: {
           instruction: 'Suivez une modification de `README.md` jusqu\'au commit, en regardant le diff à chaque étape.',
-          hint: 'Suivez les étapes une par une : chacune donne sa commande.',
+          hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande avec un autre exemple : à vous de l\'adapter.',
           setup: gitRepoWithChange,
           steps: [
             {
-              instruction: 'Voyez ce qui a changé avec `git diff` : en rouge (-) la ligne retirée, en vert (+) la ligne ajoutée.',
-              hint: 'Tapez : git diff',
+              instruction: 'Un fichier a changé depuis le dernier commit. Affichez ce qui a changé : en rouge (-) la ligne retirée, en vert (+) la ligne ajoutée.',
+              hint: 'La commande de la leçon, seule : elle compare vos fichiers au dernier commit.',
               check: ({ lines }) => printed(lines).includes('diff --git a/README.md b/README.md'),
               warn: ({ state }) => {
                 if ((state.git?.commits.length ?? 0) >= 2) return 'La modification est déjà commitée : git diff n\'a plus rien à montrer. git show affiche le diff du dernier commit.';
@@ -3460,19 +3505,22 @@ export const curriculum: Module[] = [
               },
             },
             {
-              instruction: 'Préparez la modification avec `git add README.md`. Tapez `git diff` ensuite si vous voulez : il n\'affiche plus rien.',
-              hint: 'Tapez : git add README.md',
+              instruction: 'Préparez ce fichier pour le prochain commit.',
+              hint: 'La commande qui prépare un fichier, vue dans la leçon sur le premier commit, puis son nom.',
               check: ({ state }) => Boolean(state.git?.stagedFiles.includes('README.md')) || (state.git?.commits.length ?? 0) >= 2,
+              warn: ({ state }) => (repoFile(state, 'README.md') === state.git?.head?.['README.md']
+                ? 'La modification de README.md a déjà été jetée : il n\'y a plus rien à préparer. Cliquez sur « Réinitialiser » pour la retrouver.'
+                : undefined),
             },
             {
-              instruction: 'Voyez ce que le prochain commit enregistrera avec `git diff --staged`.',
-              hint: 'Tapez : git diff --staged',
+              instruction: 'La comparaison simple n\'affiche plus rien. Affichez ce que le prochain commit va enregistrer.',
+              hint: 'La même comparaison, avec l\'option qui regarde la zone de staging.',
               // Already committed (git commit -a): git show printed the same diff.
               check: ({ lines, state }) => printed(lines).includes('diff --git a/README.md b/README.md') || (state.git?.commits.length ?? 0) >= 2,
             },
             {
-              instruction: 'Enregistrez la modification avec `git commit -m "docs: précise le README"`.',
-              hint: 'Tapez : git commit -m "docs: précise le README"',
+              instruction: 'Enregistrez la modification, avec un message de votre choix.',
+              hint: 'La commande qui enregistre, l\'option `-m`, puis votre message entre guillemets.',
               check: ({ state }) => (state.git?.commits.length ?? 0) >= 2 && state.git?.stagedFiles.length === 0,
             },
           ],
@@ -3491,10 +3539,10 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '# README.md est modifié, et vous l\'avez préparé par erreur\n$ git add README.md\n$ git status -s\nM  README.md\n\n# Le retirer de la zone de staging : le fichier garde sa modification\n$ git restore --staged README.md\n$ git status -s\n M README.md\n\n# Jeter la modification : le fichier revient à son état du dernier commit\n$ git restore README.md\n$ git status\nOn branch main\nnothing to commit, working tree clean',
+            content: '# Vous modifiez index.html, et vous le préparez par erreur\n$ echo "<p>Oups</p>" >> index.html\n$ git add index.html\n$ git status -s\n M README.md\nM  index.html\n\n# Le retirer de la zone de staging : le fichier garde sa modification\n$ git restore --staged index.html\n$ git status -s\n M README.md\n M index.html\n\n# Jeter la modification : le fichier revient à son état du dernier commit\n$ git restore index.html\n$ git status -s\n M README.md',
             label: 'git restore — annuler sur les fichiers',
             contentByEnv: {
-              windows: '# README.md est modifié, et vous l\'avez préparé par erreur\nPS> git add README.md\nPS> git status -s\nM  README.md\n\n# Le retirer de la zone de staging : le fichier garde sa modification\nPS> git restore --staged README.md\nPS> git status -s\n M README.md\n\n# Jeter la modification : le fichier revient à son état du dernier commit\nPS> git restore README.md\nPS> git status\nOn branch main\nnothing to commit, working tree clean',
+              windows: '# Vous modifiez index.html, et vous le préparez par erreur\nPS> echo "<p>Oups</p>" >> index.html\nPS> git add index.html\nPS> git status -s\n M README.md\nM  index.html\n\n# Le retirer de la zone de staging : le fichier garde sa modification\nPS> git restore --staged index.html\nPS> git status -s\n M README.md\n M index.html\n\n# Jeter la modification : le fichier revient à son état du dernier commit\nPS> git restore index.html\nPS> git status -s\n M README.md',
             },
           },
           {
@@ -3522,13 +3570,13 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'README.md a été modifié par erreur. Préparez-le, puis défaites tout, étape par étape, jusqu\'à retrouver un dépôt propre.',
-          hint: 'Suivez les étapes une par une : chacune donne sa commande.',
+          instruction: '`README.md` a été modifié par erreur. Préparez-le, puis défaites tout, étape par étape, jusqu\'à retrouver un dépôt propre.',
+          hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande avec un autre exemple : à vous de l\'adapter.',
           setup: gitRepoWithChange,
           steps: [
             {
-              instruction: 'Préparez la modification avec `git add README.md` (c\'est l\'erreur que vous allez réparer).',
-              hint: 'Tapez : git add README.md',
+              instruction: 'Préparez `README.md` pour le prochain commit : c\'est l\'erreur que vous allez réparer.',
+              hint: 'La commande qui met un fichier dans la zone de staging, puis son nom.',
               check: ({ state }) => Boolean(state.git?.stagedFiles.includes('README.md')) && (state.git?.commits.length ?? 0) < 2,
               warn: ({ state }) => {
                 if ((state.git?.commits.length ?? 0) >= 2) return 'La modification est commitée. Annulez ce commit avec git reset --soft HEAD~1 : la modification redevient préparée.';
@@ -3537,16 +3585,16 @@ export const curriculum: Module[] = [
               },
             },
             {
-              instruction: 'Retirez README.md de la zone de staging avec `git restore --staged README.md`. Le fichier garde sa modification : `git status -s` affiche ` M`.',
-              hint: 'Tapez : git restore --staged README.md',
+              instruction: 'Retirez-le de la zone de staging, sans perdre sa modification.',
+              hint: 'La théorie le fait pour `index.html`, avec une option qui nomme la zone de staging.',
               check: ({ state }) => !state.git?.stagedFiles.includes('README.md') && (state.git?.commits.length ?? 0) < 2,
               warn: ({ state }) => (state.git?.commits.length ?? 0) >= 2
                 ? 'La modification est commitée. Annulez ce commit avec git reset --soft HEAD~1, puis reprenez cette étape.'
                 : undefined,
             },
             {
-              instruction: 'Jetez la modification avec `git restore README.md`. Le fichier revient à son état du dernier commit.',
-              hint: 'Tapez : git restore README.md',
+              instruction: 'Jetez maintenant la modification : le fichier doit revenir à son état du dernier commit.',
+              hint: 'La même commande, sans l\'option.',
               check: ({ state }) => !state.git?.stagedFiles.length && (state.git?.commits.length ?? 0) < 2
                 && repoFile(state, 'README.md') === state.git?.head?.['README.md'],
               warn: ({ state }) => (state.git?.commits.length ?? 0) >= 2
@@ -3592,34 +3640,34 @@ export const curriculum: Module[] = [
         ],
         exercise: {
           instruction: 'Voyez une branche isoler votre travail : créez-la, commitez-y un fichier, puis revenez sur `main`.',
-          hint: 'Suivez les étapes une par une : chacune donne sa commande.',
+          hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande avec un autre exemple : à vous de l\'adapter.',
           setup: gitRepoWithCommit,
           steps: [
             {
-              instruction: 'Créez la branche `feature/ma-feature` et basculez dessus avec `git checkout -b feature/ma-feature`.',
-              hint: 'Tapez : git checkout -b feature/ma-feature',
+              instruction: 'Créez une branche nommée `feature/ma-feature` et basculez dessus.',
+              hint: 'La théorie montre deux façons de créer et de basculer d\'un coup : l\'ancienne avec `-b`, la moderne avec `-c`.',
               check: ({ state }) => state.git?.branch === 'feature/ma-feature',
-              warn: ({ state }) => state.git?.branch === 'main' && state.git.head?.['feature.txt'] !== undefined
-                ? 'feature.txt vient d\'être commité sur main, avant la création de la branche. Cliquez sur « Réinitialiser » pour recommencer.'
-                : undefined,
+              warn: ({ state }) => {
+                const git = state.git;
+                if (git?.branch === 'main' && git.head?.['feature.txt'] !== undefined) return 'feature.txt vient d\'être commité sur main, avant la création de la branche. Cliquez sur « Réinitialiser » pour recommencer.';
+                if (git?.refs?.['feature/ma-feature']) return 'La branche feature/ma-feature existe, mais vous n\'êtes pas dessus. Il reste à basculer.';
+                if (git && git.branch !== 'main') return `Votre branche s'appelle ${git.branch}. L'exercice en attend une autre : feature/ma-feature. Créez-la de la même façon.`;
+                return undefined;
+              },
             },
             {
-              instruction: 'Créez un fichier sur cette branche avec `echo "Nouvelle fonctionnalité" > feature.txt`.',
-              instructionByEnv: {
-                windows: 'Créez un fichier sur cette branche avec `Set-Content feature.txt "Nouvelle fonctionnalité"`.',
-              },
-              hint: 'Tapez : echo "Nouvelle fonctionnalité" > feature.txt',
-              hintByEnv: { windows: 'Tapez : Set-Content feature.txt "Nouvelle fonctionnalité"' },
+              instruction: 'Créez sur cette branche un fichier `feature.txt`, avec le texte de votre choix.',
+              hint: 'La commande qui affiche un texte, le texte, le symbole de redirection, puis le nom du fichier. Tout vient du module Redirection.',
               check: ({ state }) => repoFile(state, 'feature.txt') !== null,
             },
             {
-              instruction: 'Préparez-le avec `git add feature.txt`.',
-              hint: 'Tapez : git add feature.txt',
+              instruction: 'Préparez `feature.txt` pour le prochain commit.',
+              hint: 'La commande qui met un fichier dans la zone de staging, puis son nom.',
               check: ({ state }) => Boolean(state.git?.stagedFiles.includes('feature.txt')),
             },
             {
-              instruction: 'Enregistrez-le sur la branche avec `git commit -m "feat: ajoute feature.txt"`.',
-              hint: 'Tapez : git commit -m "feat: ajoute feature.txt"',
+              instruction: 'Enregistrez-le sur la branche, avec un message de votre choix.',
+              hint: 'La commande qui enregistre, l\'option `-m`, puis votre message entre guillemets.',
               check: ({ state }) => state.git?.branch === 'feature/ma-feature' && state.git.head?.['feature.txt'] !== undefined,
               warn: ({ state }) => {
                 const git = state.git;
@@ -3630,8 +3678,8 @@ export const curriculum: Module[] = [
               },
             },
             {
-              instruction: 'Revenez sur la branche principale avec `git switch main`, puis regardez les fichiers : `feature.txt` n\'y est pas.',
-              hint: 'Tapez : git switch main',
+              instruction: 'Revenez sur la branche principale, `main`, puis regardez les fichiers : `feature.txt` n\'y est pas.',
+              hint: 'La commande qui bascule, sans l\'option qui crée, puis le nom de la branche.',
               check: ({ state }) => state.git?.branch === 'main' && repoFile(state, 'feature.txt') === null && Boolean(state.git.refs?.['feature/ma-feature']),
             },
           ],
@@ -3670,20 +3718,20 @@ export const curriculum: Module[] = [
         ],
         exercise: {
           instruction: 'Intégrez le travail de la branche `feature/ma-feature` dans `main`, puis rangez la branche devenue inutile.',
-          hint: 'Suivez les étapes une par une : chacune donne sa commande.',
+          hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande avec un autre exemple : à vous de l\'adapter.',
           setup: gitRepoWithBranch('feature/ma-feature'),
           steps: [
             {
-              instruction: 'Fusionnez la branche dans `main` avec `git merge feature/ma-feature`. Comme `main` n\'a pas bougé entre-temps, Git avance simplement (« Fast-forward »).',
-              hint: 'Tapez : git merge feature/ma-feature',
+              instruction: 'Vous êtes sur `main`. Faites-y entrer le travail de `feature/ma-feature`. Comme `main` n\'a pas bougé entre-temps, Git avance simplement (« Fast-forward »).',
+              hint: 'La commande de la leçon, puis le nom de la branche à faire entrer.',
               check: ({ state }) => state.git?.branch === 'main' && state.git.head?.['ma-feature.html'] !== undefined,
               warn: ({ state }) => !state.git?.refs?.['feature/ma-feature'] && state.git?.head?.['ma-feature.html'] === undefined
                 ? 'La branche feature/ma-feature n\'existe plus (supprimée avec -D, ou renommée) et son travail n\'a pas été fusionné. C\'est pour éviter cela que git branch -d refuse. Cliquez sur « Réinitialiser » pour recommencer.'
                 : undefined,
             },
             {
-              instruction: 'Supprimez la branche fusionnée avec `git branch -d feature/ma-feature`. Son travail est déjà dans `main`, rien n\'est perdu.',
-              hint: 'Tapez : git branch -d feature/ma-feature',
+              instruction: 'Supprimez la branche fusionnée. Son travail est déjà dans `main`, rien n\'est perdu.',
+              hint: 'La commande des branches, avec l\'option qui supprime (la minuscule, la prudente), puis le nom.',
               check: ({ state }) => !state.git?.refs?.['feature/ma-feature'] && state.git?.head?.['ma-feature.html'] !== undefined,
             },
           ],
@@ -3733,13 +3781,13 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Une urgence tombe pendant que vous modifiez README.md. Mettez votre travail de côté, vérifiez qu\'il est bien rangé, puis reprenez-le.',
-          hint: 'Suivez les étapes une par une : chacune donne sa commande.',
+          instruction: 'Une urgence tombe pendant que vous modifiez `README.md`. Mettez votre travail de côté, vérifiez qu\'il est bien rangé, puis reprenez-le.',
+          hint: 'Chaque étape dit le résultat à obtenir. La théorie montre les commandes, et `git status` vous dit où vous en êtes.',
           setup: gitRepoWithChange,
           steps: [
             {
-              instruction: 'Mettez la modification de côté avec `git stash`. Le dépôt redevient propre.',
-              hint: 'Tapez : git stash',
+              instruction: 'Rangez la modification dans la réserve de Git : le dépôt doit redevenir propre.',
+              hint: 'La commande de la leçon, sans rien ajouter.',
               check: ({ state }) => (state.git?.stash?.length ?? 0) > 0 && repoFile(state, 'README.md') === state.git?.head?.['README.md'],
               warn: ({ state }) => {
                 if ((state.git?.commits.length ?? 0) >= 2) return 'La modification a été commitée : il n\'y a plus rien à mettre de côté. Cliquez sur « Réinitialiser » pour recommencer.';
@@ -3748,15 +3796,15 @@ export const curriculum: Module[] = [
               },
             },
             {
-              instruction: 'Vérifiez que votre travail est dans la réserve avec `git stash list`.',
-              hint: 'Tapez : git stash list',
+              instruction: 'Vérifiez que votre travail est bien dans la réserve.',
+              hint: 'La commande de la leçon, suivie du mot anglais pour « liste ».',
               // Already taken back (git stash pop): the work is there again, nothing left to list.
               check: ({ lines, state }) => printed(lines).includes('stash@{0}')
                 || (!state.git?.stash?.length && repoFile(state, 'README.md') !== state.git?.head?.['README.md']),
             },
             {
-              instruction: 'Reprenez votre travail avec `git stash pop` : la modification revient et la sauvegarde est supprimée.',
-              hint: 'Tapez : git stash pop',
+              instruction: 'Reprenez votre travail : la modification revient et la réserve se vide.',
+              hint: 'La commande de la leçon, suivie d\'un mot de trois lettres. `apply`, lui, garderait la sauvegarde.',
               check: ({ state }) => !state.git?.stash?.length && repoFile(state, 'README.md') !== state.git?.head?.['README.md'],
               warn: ({ state }) => {
                 if (state.git?.stash?.length && repoFile(state, 'README.md') !== state.git?.head?.['README.md']) return 'Le travail est revenu, mais la sauvegarde est restée dans la réserve (git stash apply la garde). Supprimez-la avec git stash drop.';
@@ -3780,10 +3828,10 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '# Toutes les branches, une ligne par commit, avec le dessin des branches\n$ git log --oneline --graph --all\n* b7e2d45 (feature/contact) feat(contact): ajoute la page contact.html\n* a3f8c12 (HEAD -> main) feat: premier commit du projet\n\n# Ouvrir un commit : son auteur, sa date, son message et son diff\n$ git show b7e2d45\ncommit b7e2d451c8f3a90e6d2b47c5f18a3e9d0b6c742e (feature/contact)\nAuthor: user <user@terminal-lab.local>\nDate:   Fri Jan 16 14:30:00 2026 +0100\n\n    feat(contact): ajoute la page contact.html\n\ndiff --git a/contact.html b/contact.html\nnew file mode 100644\nindex 0000000..713ac35\n--- /dev/null\n+++ b/contact.html\n@@ -0,0 +1 @@\n+<h2>contact</h2>',
+            content: '# Toutes les branches, une ligne par commit, avec le dessin des branches\n$ git log --oneline --graph --all\n* b7e2d45 (feature/contact) feat(contact): ajoute la page contact.html\n* a3f8c12 (HEAD -> main) feat: premier commit du projet\n\n# Ouvrir un commit par son numéro : son auteur, sa date, son message, puis les lignes ajoutées et retirées\n$ git show a3f8c12\ncommit a3f8c129e4b7d60c1f25a8e3b9d47f0c6a1e582d (HEAD -> main)\nAuthor: user <user@terminal-lab.local>\nDate:   Thu Jan 15 10:00:00 2026 +0100\n\n    feat: premier commit du projet\n# (puis les lignes de chaque fichier)',
             label: 'git log --graph et git show',
             contentByEnv: {
-              windows: '# Toutes les branches, une ligne par commit, avec le dessin des branches\nPS> git log --oneline --graph --all\n* b7e2d45 (feature/contact) feat(contact): ajoute la page contact.html\n* a3f8c12 (HEAD -> main) feat: premier commit du projet\n\n# Ouvrir un commit : son auteur, sa date, son message et son diff\nPS> git show b7e2d45\ncommit b7e2d451c8f3a90e6d2b47c5f18a3e9d0b6c742e (feature/contact)\nAuthor: user <user@terminal-lab.local>\nDate:   Fri Jan 16 14:30:00 2026 +0100\n\n    feat(contact): ajoute la page contact.html\n\ndiff --git a/contact.html b/contact.html\nnew file mode 100644\nindex 0000000..713ac35\n--- /dev/null\n+++ b/contact.html\n@@ -0,0 +1 @@\n+<h2>contact</h2>',
+              windows: '# Toutes les branches, une ligne par commit, avec le dessin des branches\nPS> git log --oneline --graph --all\n* b7e2d45 (feature/contact) feat(contact): ajoute la page contact.html\n* a3f8c12 (HEAD -> main) feat: premier commit du projet\n\n# Ouvrir un commit par son numéro : son auteur, sa date, son message, puis les lignes ajoutées et retirées\nPS> git show a3f8c12\ncommit a3f8c129e4b7d60c1f25a8e3b9d47f0c6a1e582d (HEAD -> main)\nAuthor: user <user@terminal-lab.local>\nDate:   Thu Jan 15 10:00:00 2026 +0100\n\n    feat: premier commit du projet\n# (puis les lignes de chaque fichier)',
             },
           },
           {
@@ -3796,10 +3844,10 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '# Marquer le commit actuel comme version 1.0\n$ git tag v1.0\n$ git tag\nv1.0\n$ git log --oneline -1\na3f8c12 (HEAD -> main, tag: v1.0) feat: premier commit du projet\n\n# Un tag annoté garde un message, un auteur et une date\n$ git tag -a v1.1 -m "Version 1.1"',
+            content: '# Marquer le commit actuel comme version 0.9\n$ git tag v0.9\n$ git tag\nv0.9\n$ git log --oneline -1\na3f8c12 (HEAD -> main, tag: v0.9) feat: premier commit du projet\n\n# Un tag annoté garde un message, un auteur et une date\n$ git tag -a v0.9.1 -m "Version 0.9.1"',
             label: 'git tag — marquer une version',
             contentByEnv: {
-              windows: '# Marquer le commit actuel comme version 1.0\nPS> git tag v1.0\nPS> git tag\nv1.0\nPS> git log --oneline -1\na3f8c12 (HEAD -> main, tag: v1.0) feat: premier commit du projet\n\n# Un tag annoté garde un message, un auteur et une date\nPS> git tag -a v1.1 -m "Version 1.1"',
+              windows: '# Marquer le commit actuel comme version 0.9\nPS> git tag v0.9\nPS> git tag\nv0.9\nPS> git log --oneline -1\na3f8c12 (HEAD -> main, tag: v0.9) feat: premier commit du projet\n\n# Un tag annoté garde un message, un auteur et une date\nPS> git tag -a v0.9.1 -m "Version 0.9.1"',
             },
           },
           {
@@ -3820,28 +3868,35 @@ export const curriculum: Module[] = [
         ],
         exercise: {
           instruction: 'Explorez l\'historique du dépôt : dessinez les branches, ouvrez le commit de la page contact, puis marquez la version actuelle de `main`.',
-          hint: 'Suivez les étapes une par une : chacune donne sa commande.',
+          hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande avec un autre exemple : à vous de l\'adapter.',
           setup: gitRepoWithBranch('feature/contact'),
           steps: [
             {
-              instruction: 'Affichez toutes les branches avec `git log --oneline --graph --all`.',
-              hint: 'Tapez : git log --oneline --graph --all',
+              instruction: 'Affichez la carte du dépôt : les commits de toutes les branches, un par ligne, avec le dessin des branches.',
+              hint: 'La commande de l\'historique et trois options : une ligne par commit, le dessin, toutes les branches.',
               check: ({ lines }) => printed(lines).includes('b7e2d45') && printed(lines).includes('a3f8c12'),
             },
             {
-              instruction: 'Ouvrez le commit de la page contact avec `git show b7e2d45` : vous voyez qui l\'a fait, quand, et la ligne ajoutée.',
-              hint: 'Tapez : git show b7e2d45',
+              instruction: 'Ouvrez le commit qui ajoute la page contact, pour voir qui l\'a fait, quand, et la ligne ajoutée.',
+              hint: 'La commande qui ouvre un commit, puis son numéro : lisez-le sur la carte de l\'étape 1.',
               check: ({ lines }) => printed(lines).includes('diff --git a/contact.html b/contact.html'),
             },
             {
-              instruction: 'Marquez le commit actuel de `main` comme version 1.0 avec `git tag v1.0`.',
-              hint: 'Tapez : git tag v1.0',
-              check: ({ state }) => Boolean(state.git?.tags?.['v1.0']),
+              instruction: 'Marquez le commit actuel de `main` comme version `v1.0`.',
+              hint: 'La commande qui pose une étiquette, vue dans la théorie, puis le nom de la version.',
+              check: ({ state }) => Boolean(state.git?.tags?.['v1.0']) && state.git?.tags?.['v1.0'] === state.git?.refs?.main,
+              warn: ({ state }) => (state.git?.tags?.['v1.0']
+                ? 'L\'étiquette v1.0 est posée sur un autre commit que celui de main. Retirez-la avec git tag -d v1.0, revenez sur main si besoin, puis recommencez.'
+                : undefined),
             },
             {
-              instruction: 'Vérifiez le tag avec `git log --oneline -1` : il apparaît à côté du commit.',
-              hint: 'Tapez : git log --oneline -1',
-              check: ({ lines }) => printed(lines).includes('v1.0'),
+              instruction: 'Vérifiez : affichez l\'historique, où la version apparaît à côté de son commit.',
+              hint: 'La commande de l\'historique. La version courte, limitée à un seul commit, suffit.',
+              check: ({ command, lines, state }) => /^git\s+(log|show)\b/.test(command.trim()) && !printedError(lines)
+                && Boolean(state.git?.tags?.['v1.0']) && printed(lines).includes('v1.0'),
+              warn: ({ state }) => (state.git?.tags?.['v1.0']
+                ? undefined
+                : 'L\'étiquette v1.0 n\'existe plus : l\'historique ne peut pas la montrer. Posez-la à nouveau sur main, puis affichez l\'historique.'),
             },
           ],
           successMessage: 'Vous savez lire un dépôt : la carte (`git log --oneline --graph --all`), le détail d\'un commit (`git show`) et les versions (`git tag`). C\'est aussi comme cela qu\'on retrouve un secret oublié dans l\'historique, avant qu\'un autre le trouve.',
@@ -3873,7 +3928,7 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '# Ajouter un remote (étape après git init)\n$ git remote add origin https://github.com/user/mon-projet.git\n\n# Lister les remotes configurés\n$ git remote -v\norigin\thttps://github.com/user/mon-projet.git (fetch)\norigin\thttps://github.com/user/mon-projet.git (push)\n\n# Renommer un remote (origin devient upstream)\n$ git remote rename origin upstream\n$ git remote -v\nupstream\thttps://github.com/user/mon-projet.git (fetch)\nupstream\thttps://github.com/user/mon-projet.git (push)\n\n# Supprimer un remote : git remote -v n\'affiche plus rien\n$ git remote remove upstream\n$ git remote -v',
+            content: '# Ajouter un remote (étape après git init)\n$ git remote add origin https://github.com/user/repo.git\n\n# Lister les remotes configurés\n$ git remote -v\norigin	https://github.com/user/repo.git (fetch)\norigin	https://github.com/user/repo.git (push)\n\n# Renommer un remote (origin devient upstream)\n$ git remote rename origin upstream\n$ git remote -v\nupstream	https://github.com/user/repo.git (fetch)\nupstream	https://github.com/user/repo.git (push)\n\n# Supprimer un remote : git remote -v n\'affiche plus rien\n$ git remote remove upstream\n$ git remote -v',
             label: 'Gérer les remotes (Linux/macOS/Windows)',
           },
           {
@@ -3896,28 +3951,29 @@ export const curriculum: Module[] = [
         ],
         exercise: {
           instruction: 'Reliez votre dépôt à GitHub, vérifiez le lien, puis passez-le en SSH.',
-          hint: 'Suivez les étapes une par une : chacune donne sa commande.',
+          hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande avec un autre exemple : à vous de l\'adapter.',
           setup: gitRepoWithCommit,
           steps: [
             {
-              instruction: 'Ajoutez le remote `origin` avec `git remote add origin https://github.com/user/mon-projet.git`.',
-              hint: 'Tapez : git remote add origin https://github.com/user/mon-projet.git',
-              check: ({ state }) => Boolean(state.git?.remotes.origin),
+              instruction: 'Ajoutez un remote nommé `origin`, à l\'adresse `https://github.com/user/mon-projet.git`.',
+              hint: 'La commande des remotes, le mot qui ajoute, le nom, puis l\'adresse.',
+              check: ({ state }) => originIsProject(state),
               warn: ({ state }) => {
+                if (state.git?.remotes.origin) return 'origin existe, mais son adresse n\'est pas celle de l\'exercice. Corrigez-la avec git remote set-url origin, suivi de la bonne adresse.';
                 const [other] = Object.keys(state.git?.remotes ?? {});
-                return other && !state.git?.remotes.origin
+                return other
                   ? `Ce remote s'appelle ${other}, pas origin. Renommez-le avec git remote rename ${other} origin`
                   : undefined;
               },
             },
             {
-              instruction: 'Vérifiez le lien avec `git remote -v` : une ligne pour récupérer (fetch), une pour envoyer (push).',
-              hint: 'Tapez : git remote -v',
+              instruction: 'Vérifiez le lien avec ses adresses : une ligne pour récupérer (fetch), une pour envoyer (push).',
+              hint: 'La commande des remotes, avec l\'option d\'une lettre qui montre les détails.',
               check: ({ lines }) => !printedError(lines) && /^origin\t\S+ \(fetch\)$/m.test(printed(lines)),
             },
             {
-              instruction: 'Passez le remote en SSH avec `git remote set-url origin git@github.com:user/mon-projet.git`. `git remote -v` montre ensuite la nouvelle adresse.',
-              hint: 'Tapez : git remote set-url origin git@github.com:user/mon-projet.git',
+              instruction: 'Remplacez l\'adresse de `origin` par sa version SSH : `git@github.com:user/mon-projet.git`.',
+              hint: 'Le deuxième exemple de la théorie : le mot qui change l\'URL, le nom du remote, puis la nouvelle adresse.',
               check: ({ state }) => state.git?.remotes.origin === 'git@github.com:user/mon-projet.git',
             },
           ],
@@ -3971,14 +4027,16 @@ export const curriculum: Module[] = [
         ],
         exercise: {
           instruction: 'Une collègue a poussé un commit sur GitHub. Récupérez-le, ajoutez votre page, puis envoyez votre travail.',
-          hint: 'Suivez les étapes une par une : chacune donne sa commande.',
+          hint: 'Chaque étape dit le résultat à obtenir. La théorie montre les commandes, et `git status` vous dit où vous en êtes.',
           setup: gitRepoBehindRemote,
           steps: [
             {
-              instruction: 'Partez du travail de l\'équipe : récupérez le commit de la collègue avec `git pull`.',
-              hint: 'Tapez : git pull',
-              check: ({ state }) => branchContains(state, 'main', onServer(state, 'origin/main')),
+              instruction: 'Partez du travail de l\'équipe : récupérez le commit de la collègue et intégrez-le.',
+              hint: 'Une seule commande fait les deux. En anglais, c\'est « tirer » ; envoyer, c\'est « pousser ».',
+              check: ({ state }) => hasColleagueCommit(state),
               warn: ({ state, lines }) => {
+                if (!inTeamRepo(state)) return OTHER_REPO;
+                if (colleagueErased(state)) return 'Ce push forcé a effacé le commit de la collègue sur GitHub : c\'est le danger de --force. Cliquez sur « Réinitialiser » pour recommencer.';
                 if (!/\[rejected\]|divergent branches|Diverging branches/.test(printed(lines))) return undefined;
                 return (state.git?.commits.length ?? 0) > 1
                   ? 'Vous avez committé avant de récupérer le commit de la collègue : les deux historiques ont divergé. Fusionnez-les avec git pull --no-rebase --no-edit (un commit de fusion).'
@@ -3986,26 +4044,25 @@ export const curriculum: Module[] = [
               },
             },
             {
-              instruction: 'Créez votre page avec `echo "Contact" > contact.html`.',
-              instructionByEnv: { windows: 'Créez votre page avec `Set-Content contact.html "Contact"`.' },
-              hint: 'Tapez : echo "Contact" > contact.html',
-              hintByEnv: { windows: 'Tapez : Set-Content contact.html "Contact"' },
-              check: ({ state }) => repoFile(state, 'contact.html') !== null || state.git?.head?.['contact.html'] !== undefined,
+              instruction: 'Créez la page `horaires.html`, qui contient le mot `Horaires`.',
+              hint: 'La commande qui affiche un texte, le texte, le symbole de redirection, puis le nom du fichier. Tout vient du module Redirection.',
+              check: ({ state }) => pageWritten(state, 'horaires.html', 'Horaires'),
+              warn: ({ state }) => pageWithout(state, 'horaires.html', 'Horaires'),
             },
             {
-              instruction: 'Préparez-la avec `git add contact.html`.',
-              hint: 'Tapez : git add contact.html',
-              check: ({ state }) => Boolean(state.git?.stagedFiles.includes('contact.html')) || state.git?.head?.['contact.html'] !== undefined,
+              instruction: 'Préparez `horaires.html` pour le prochain commit.',
+              hint: 'La commande qui met un fichier dans la zone de staging, puis son nom.',
+              check: ({ state }) => pageStaged(state, 'horaires.html', 'Horaires'),
             },
             {
-              instruction: 'Enregistrez-la avec `git commit -m "feat: ajoute la page contact"`.',
-              hint: 'Tapez : git commit -m "feat: ajoute la page contact"',
-              check: ({ state }) => state.git?.head?.['contact.html'] !== undefined,
+              instruction: 'Enregistrez-la, avec un message de votre choix.',
+              hint: 'La commande qui enregistre, l\'option `-m`, puis votre message entre guillemets.',
+              check: ({ state }) => pageCommitted(state, 'horaires.html', 'Horaires'),
             },
             {
-              instruction: 'Envoyez votre travail avec `git push` : `main` suit déjà `origin/main`, pas besoin de `-u`.',
-              hint: 'Tapez : git push',
-              check: ({ state }) => state.git?.branch === 'main' && pushed(state, 'main') && state.git.head?.['contact.html'] !== undefined,
+              instruction: 'Envoyez votre travail sur GitHub. `main` suit déjà `origin/main` : rien à préciser.',
+              hint: 'La commande qui « pousse », sans option.',
+              check: ({ state }) => state.git?.branch === 'main' && pushed(state, 'main') && pageCommitted(state, 'horaires.html', 'Horaires'),
             },
           ],
           successMessage: 'C\'est le rythme d\'une équipe : `git pull` pour partir du travail de tous, commit, puis `git push`. Quand GitHub refuse un push (« fetch first »), il contient un travail que vous n\'avez pas encore : `git pull`, puis `git push` à nouveau.',
@@ -4043,28 +4100,35 @@ export const curriculum: Module[] = [
         ],
         exercise: {
           instruction: 'Une collègue a poussé un commit. Téléchargez-le sans toucher à votre travail, regardez-le, puis intégrez-le.',
-          hint: 'Suivez les étapes une par une : chacune donne sa commande.',
+          hint: 'Chaque étape dit le résultat à obtenir. La théorie montre les commandes, et `git status` vous dit où vous en êtes.',
           setup: gitRepoBehindRemote,
           steps: [
             {
-              instruction: 'Téléchargez les nouveautés de GitHub avec `git fetch`. Vos fichiers ne bougent pas.',
-              hint: 'Tapez : git fetch',
+              instruction: 'Téléchargez les nouveautés de GitHub, sans que vos fichiers bougent.',
+              hint: 'La commande « safe » de la leçon. L\'autre, `pull`, toucherait à vos fichiers.',
               check: ({ state }) => {
                 const server = onServer(state, 'origin/main');
-                return Boolean(server) && state.git?.remoteRefs?.['origin/main'] === server;
+                return inTeamRepo(state) && Boolean(server) && state.git?.remoteRefs?.['origin/main'] === server;
+              },
+              warn: ({ state }) => (inTeamRepo(state) ? undefined : OTHER_REPO),
+            },
+            {
+              instruction: 'Affichez les commits arrivés sur `origin/main` que votre branche n\'a pas encore.',
+              hint: 'L\'historique entre deux endroits, séparés par `..` : votre position (`HEAD`) d\'abord, la branche de GitHub ensuite.',
+              // Already merged: there is nothing left to look at.
+              check: (ctx) => showsColleagueCommit(ctx) || hasColleagueCommit(ctx.state),
+              warn: ({ command, lines, state }) => {
+                if (!inTeamRepo(state)) return OTHER_REPO;
+                return /^git\s+(log|diff)\b.*\.\./.test(command.trim()) && !printed(lines).trim()
+                  ? 'Rien ne s\'affiche : dans ce sens, vous demandez vos commits que GitHub n\'a pas. Inversez les deux côtés des points.'
+                  : undefined;
               },
             },
             {
-              instruction: 'Voyez ce qui est arrivé avec `git log HEAD..origin/main --oneline` : les commits de `origin/main` que votre branche n\'a pas encore.',
-              hint: 'Tapez : git log HEAD..origin/main --oneline',
-              // Already merged: there is nothing left to look at.
-              check: ({ command, lines, state }) => (/^git\s+(log|diff|show)\b.*\borigin\/main\b/.test(command.trim()) && !printedError(lines))
-                || branchContains(state, 'main', onServer(state, 'origin/main')),
-            },
-            {
-              instruction: 'Intégrez-les dans votre branche avec `git merge origin/main`.',
-              hint: 'Tapez : git merge origin/main',
-              check: ({ state }) => branchContains(state, 'main', onServer(state, 'origin/main')),
+              instruction: 'Intégrez ces commits dans votre branche.',
+              hint: 'La commande qui fusionne une branche, avec le nom de celle de GitHub.',
+              check: ({ state }) => hasColleagueCommit(state),
+              warn: ({ state }) => (inTeamRepo(state) ? undefined : OTHER_REPO),
             },
           ],
           successMessage: '`git fetch` télécharge sans rien changer à votre travail ; vous regardez, puis vous intégrez avec `git merge`. `git pull` fait les deux d\'un coup. Pour démarrer sur un projet existant, `git clone` télécharge tout le dépôt.',
@@ -4105,49 +4169,52 @@ export const curriculum: Module[] = [
         ],
         exercise: {
           instruction: 'Préparez une Pull Request : votre travail sur une branche, envoyé sur GitHub.',
-          hint: 'Suivez les étapes une par une : chacune donne sa commande.',
+          hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande avec un autre exemple : à vous de l\'adapter.',
           setup: gitRepoPushed,
           steps: [
             {
-              instruction: 'Créez une branche pour votre sujet avec `git switch -c feature/contact`.',
-              hint: 'Tapez : git switch -c feature/contact',
-              check: ({ state }) => Boolean(state.git && state.git.branch !== 'main' && state.git.refs?.[state.git.branch]),
-              warn: ({ state }) => (state.git?.branch === 'main' && state.git.head?.['contact.html'] !== undefined
-                ? 'contact.html vient d\'être commité sur main, avant la création de la branche. Cliquez sur « Réinitialiser » pour recommencer.'
-                : undefined),
-            },
-            {
-              instruction: 'Créez la page avec `echo "Contact" > contact.html`.',
-              instructionByEnv: { windows: 'Créez la page avec `Set-Content contact.html "Contact"`.' },
-              hint: 'Tapez : echo "Contact" > contact.html',
-              hintByEnv: { windows: 'Tapez : Set-Content contact.html "Contact"' },
-              check: ({ state }) => repoFile(state, 'contact.html') !== null || state.git?.head?.['contact.html'] !== undefined,
-            },
-            {
-              instruction: 'Préparez-la avec `git add contact.html`.',
-              hint: 'Tapez : git add contact.html',
-              check: ({ state }) => Boolean(state.git?.stagedFiles.includes('contact.html')) || state.git?.head?.['contact.html'] !== undefined,
-            },
-            {
-              instruction: 'Enregistrez-la sur la branche avec `git commit -m "feat: ajoute la page contact"`.',
-              hint: 'Tapez : git commit -m "feat: ajoute la page contact"',
-              check: ({ state }) => state.git?.branch !== 'main' && state.git?.head?.['contact.html'] !== undefined,
+              instruction: 'Créez une branche nommée `feature/tarifs` pour votre sujet, et basculez dessus.',
+              hint: 'Une seule commande crée et bascule : la première du workflow de la théorie.',
+              check: ({ state }) => state.git?.branch === 'feature/tarifs',
               warn: ({ state }) => {
                 const git = state.git;
-                if (git?.branch !== 'main') return undefined;
-                if (git.head?.['contact.html'] !== undefined) return 'Ce commit est parti sur main, pas sur la branche. Cliquez sur « Réinitialiser » pour recommencer.';
-                const branch = Object.keys(git.refs ?? {}).find((b) => b !== 'main');
-                if (branch && git.stagedFiles.includes('contact.html')) return `contact.html est préparé, mais vous êtes revenu sur main. Revenez avec git switch ${branch} (Git emporte le fichier préparé avec vous), puis commitez.`;
+                if (git?.branch === 'main' && git.head?.['tarifs.html'] !== undefined) return 'tarifs.html vient d\'être commité sur main, avant la création de la branche. Cliquez sur « Réinitialiser » pour recommencer.';
+                if (git?.refs?.['feature/tarifs']) return 'La branche feature/tarifs existe, mais vous n\'êtes pas dessus. Il reste à basculer.';
+                if (git && git.branch !== 'main') return `Votre branche s'appelle ${git.branch}. L'exercice en attend une autre : feature/tarifs. Créez-la de la même façon.`;
                 return undefined;
               },
             },
             {
-              instruction: 'Envoyez la branche sur GitHub avec `git push -u origin feature/contact`. GitHub répond avec le lien pour ouvrir la Pull Request.',
-              hint: 'Tapez : git push -u origin feature/contact',
+              instruction: 'Créez la page `tarifs.html`, qui contient le mot `Tarifs`.',
+              hint: 'La commande qui affiche un texte, le texte, le symbole de redirection, puis le nom du fichier. Tout vient du module Redirection.',
+              check: ({ state }) => pageWritten(state, 'tarifs.html', 'Tarifs'),
+              warn: ({ state }) => pageWithout(state, 'tarifs.html', 'Tarifs'),
+            },
+            {
+              instruction: 'Préparez `tarifs.html` pour le prochain commit.',
+              hint: 'La commande qui met un fichier dans la zone de staging, puis son nom.',
+              check: ({ state }) => pageStaged(state, 'tarifs.html', 'Tarifs'),
+            },
+            {
+              instruction: 'Enregistrez-la sur la branche, avec un message de votre choix.',
+              hint: 'La commande qui enregistre, l\'option `-m`, puis votre message entre guillemets.',
+              check: ({ state }) => state.git?.branch !== 'main' && pageCommitted(state, 'tarifs.html', 'Tarifs'),
+              warn: ({ state }) => {
+                const git = state.git;
+                if (git?.branch !== 'main') return undefined;
+                if (git.head?.['tarifs.html'] !== undefined) return 'Ce commit est parti sur main, pas sur la branche. Cliquez sur « Réinitialiser » pour recommencer.';
+                const branch = Object.keys(git.refs ?? {}).find((b) => b !== 'main');
+                if (branch && git.stagedFiles.includes('tarifs.html')) return `tarifs.html est préparé, mais vous êtes revenu sur main. Revenez avec git switch ${branch} (Git emporte le fichier préparé avec vous), puis commitez.`;
+                return undefined;
+              },
+            },
+            {
+              instruction: 'Envoyez la branche sur GitHub, en la reliant à sa copie distante. GitHub répond avec le lien pour ouvrir la Pull Request.',
+              hint: 'Le premier envoi d\'une branche demande l\'option `-u`, le nom du remote, puis celui de la branche.',
               check: ({ state }) => {
                 const branch = state.git?.branch;
                 return Boolean(branch && branch !== 'main' && pushed(state, branch) && state.git?.upstream?.[branch] === `origin/${branch}`
-                  && state.git.head?.['contact.html'] !== undefined);
+                  && pageCommitted(state, 'tarifs.html', 'Tarifs'));
               },
               warn: ({ state }) => {
                 const branch = state.git?.branch;
@@ -4205,13 +4272,13 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Fusionnez `feature/ma-feature` en gardant la trace de la branche (un commit de fusion), puis rangez-la.',
-          hint: 'Suivez les étapes une par une : chacune donne sa commande.',
+          instruction: 'Votre équipe veut pouvoir retrouver chaque branche dans l\'historique. Fusionnez `feature/ma-feature` avec la stratégie qui convient, puis rangez la branche.',
+          hint: 'La théorie compare trois stratégies : une seule garde la branche visible dans l\'historique.',
           setup: gitRepoWithBranch('feature/ma-feature'),
           steps: [
             {
-              instruction: 'Fusionnez avec un commit de fusion : `git merge --no-ff --no-edit feature/ma-feature`. Sans `--no-ff`, Git avancerait simplement `main` (« Fast-forward »).',
-              hint: 'Tapez : git merge --no-ff --no-edit feature/ma-feature',
+              instruction: 'Fusionnez `feature/ma-feature` dans `main` en créant un commit de fusion, même si Git pourrait simplement avancer.',
+              hint: 'La stratégie 1 : une option interdit l\'avance rapide (« fast-forward », ff), une autre garde le message proposé.',
               check: ({ state }) => state.git?.branch === 'main' && (state.git.commits[0]?.parents?.length ?? 0) === 2
                 && state.git.head?.['ma-feature.html'] !== undefined,
               warn: ({ state }) => {
@@ -4226,8 +4293,8 @@ export const curriculum: Module[] = [
               },
             },
             {
-              instruction: 'Supprimez la branche fusionnée avec `git branch -d feature/ma-feature`. Le commit de fusion garde sa trace dans l\'historique.',
-              hint: 'Tapez : git branch -d feature/ma-feature',
+              instruction: 'Supprimez la branche fusionnée. Le commit de fusion garde sa trace dans l\'historique.',
+              hint: 'La commande des branches, avec l\'option qui supprime une branche déjà fusionnée.',
               check: ({ state }) => !state.git?.refs?.['feature/ma-feature'] && state.git?.head?.['ma-feature.html'] !== undefined,
             },
           ],
@@ -4259,7 +4326,7 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '# Outils graphiques pour les conflits\n\n# VS Code intégré (recommandé débutants)\n$ git mergetool\n\n# Réécrire le fichier en conflit avec les 3 versions (base, local, remote)\n$ git checkout --conflict=diff3 index.html\n\n# Abandonner le merge\n$ git merge --abort\n\n# Prévenir les conflits : merge fréquemment\n$ git pull --rebase origin main  # au lieu de merge\n\n# Stratégie rebase pour historique linéaire\n$ git rebase main',
+            content: '# Outils graphiques pour les conflits\n\n# VS Code intégré (recommandé débutants)\n$ git mergetool\n\n# Garder une des deux versions en entier, sans éditeur :\n#   git checkout --ours style.css     la version de votre branche\n#   git checkout --theirs style.css   la version de la branche entrante\n# Puis marquer le conflit comme résolu, et finir avec le message proposé :\n#   git add style.css        résolu\n#   git commit --no-edit     garde le message\n\n# Réécrire le fichier en conflit avec les 3 versions (base, local, remote)\n$ git checkout --conflict=diff3 index.html\n\n# Abandonner le merge\n$ git merge --abort\n\n# Prévenir les conflits : merge fréquemment\n$ git pull --rebase origin main  # au lieu de merge\n\n# Stratégie rebase pour historique linéaire\n$ git rebase main',
             label: 'Outils et stratégies avancées',
           },
           {
@@ -4273,50 +4340,48 @@ export const curriculum: Module[] = [
         ],
         exercise: {
           instruction: 'Résolvez un vrai conflit, du début à la fin : fusionnez `feature/nouvelle-feature`, regardez le fichier en conflit, gardez la version de la branche, puis terminez la fusion.',
-          hint: 'Suivez les étapes une par une : chacune donne sa commande. `git status` vous dit à tout moment où en est la fusion.',
+          hint: 'Chaque étape dit le résultat à obtenir. La théorie montre les commandes, et `git status` vous dit où vous en êtes.',
           setup: gitRepoWithConflict('feature/nouvelle-feature'),
           steps: [
             {
-              instruction: 'Lancez la fusion avec `git merge feature/nouvelle-feature`. Git va s\'arrêter sur un conflit.',
-              hint: 'Tapez : git merge feature/nouvelle-feature',
+              instruction: 'Lancez la fusion de `feature/nouvelle-feature` dans `main`. Git va s\'arrêter sur un conflit : c\'est prévu.',
+              hint: 'La commande qui fusionne, puis le nom de la branche.',
               check: ({ state }) => Boolean(state.git?.merge?.conflicts['index.html']),
             },
             {
-              instruction: 'Regardez ce que Git a écrit dans le fichier avec `cat index.html` : les deux titres sont là, entre `<<<<<<<` et `>>>>>>>`.',
-              instructionByEnv: {
-                windows: 'Regardez ce que Git a écrit dans le fichier avec `Get-Content index.html` : les deux titres sont là, entre `<<<<<<<` et `>>>>>>>`.',
-              },
-              hint: 'Tapez : cat index.html',
-              hintByEnv: { windows: 'Tapez : Get-Content index.html' },
+              instruction: 'Affichez le contenu de `index.html` : les deux titres sont là, entre `<<<<<<<` et `>>>>>>>`.',
+              hint: 'La commande qui affiche un fichier, vue dans le module Lecture.',
               check: ({ lines }) => !printedError(lines) && lines.some((l) => l.text.includes('<title>')),
             },
             {
-              instruction: 'Gardez la version de la branche avec `git checkout --theirs index.html` (`--ours` garderait celle de main). Il ne doit plus rester aucun marqueur dans le fichier.',
-              hint: 'Tapez : git checkout --theirs index.html',
+              instruction: 'Gardez la version de la branche `feature/nouvelle-feature`, en entier. Il ne doit plus rester aucun marqueur dans le fichier.',
+              hint: 'Deux options existent, « la nôtre » et « la leur ». Vous êtes sur `main` : la branche entrante, c\'est la leur.',
               check: ({ state }) => {
                 const text = repoFile(state, 'index.html');
-                return text !== null && !hasConflictMarkers(text);
+                return text !== null && text === versionOf(state, 'feature/nouvelle-feature', 'index.html');
               },
               warn: ({ state }) => {
                 const git = state.git;
+                const text = repoFile(state, 'index.html');
+                if (git?.merge && text !== null && !hasConflictMarkers(text)) return 'Les marqueurs ont disparu, mais ce n\'est pas la version de la branche. « ours », c\'est main, où vous êtes ; « theirs », c\'est la branche qui arrive. Reprenez-la avec git checkout feature/nouvelle-feature -- index.html';
                 if (!git?.merge || git.merge.conflicts['index.html'] || !hasConflictMarkers(git.index?.['index.html'] ?? '')) return undefined;
                 return 'index.html contient encore les marqueurs <<<<<<< : Git a accepté le git add sans rien dire, et le prochain commit enregistrerait le conflit tel quel. Reprenez la version de la branche avec git checkout feature/nouvelle-feature -- index.html';
               },
             },
             {
-              instruction: 'Marquez le conflit comme résolu avec `git add index.html`.',
-              hint: 'Tapez : git add index.html',
+              instruction: 'Dites à Git que le conflit de `index.html` est résolu.',
+              hint: 'La même commande que pour préparer un fichier.',
               check: ({ state }) => {
                 const git = state.git;
-                return Boolean(git) && !git?.merge?.conflicts['index.html'] && !hasConflictMarkers(git?.index?.['index.html'] ?? '');
+                return Boolean(git) && !git?.merge?.conflicts['index.html'] && git?.index?.['index.html'] === versionOf(state, 'feature/nouvelle-feature', 'index.html');
               },
             },
             {
-              instruction: 'Terminez la fusion avec `git commit --no-edit`, qui garde le message proposé par Git : « Merge branch \'feature/nouvelle-feature\' ».',
-              hint: 'Tapez : git commit --no-edit',
+              instruction: 'Terminez la fusion, en gardant le message proposé par Git.',
+              hint: 'La commande qui enregistre, avec l\'option qui dit « sans modifier » (no edit).',
               check: ({ state }) => {
                 const git = state.git;
-                return Boolean(git) && !git?.merge && (git?.commits[0]?.parents?.length ?? 0) === 2 && !hasConflictMarkers(git?.head?.['index.html'] ?? '');
+                return Boolean(git) && !git?.merge && (git?.commits[0]?.parents?.length ?? 0) === 2 && git?.head?.['index.html'] === versionOf(state, 'feature/nouvelle-feature', 'index.html');
               },
             },
           ],
@@ -4326,6 +4391,9 @@ export const curriculum: Module[] = [
             if ((head?.parents?.length ?? 0) < 2) return 'La fusion a été annulée (git merge --abort) : tout est revenu comme avant. On reprend à l\'étape 1.';
             if (hasConflictMarkers(state.git?.head?.['index.html'] ?? '')) {
               return 'Ce commit de fusion a enregistré index.html avec ses marqueurs de conflit. En vrai, on corrigerait le fichier dans un nouveau commit ; ici, cliquez sur « Réinitialiser » pour recommencer proprement.';
+            }
+            if (state.git?.head?.['index.html'] !== versionOf(state, 'feature/nouvelle-feature', 'index.html')) {
+              return 'La fusion est terminée, mais index.html ne contient pas la version de la branche. Cliquez sur « Réinitialiser » pour recommencer.';
             }
             return undefined;
           },
@@ -4359,9 +4427,9 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '# GitHub ne lit les workflows que dans .github/workflows/\n$ mkdir -p .github/workflows\n$ mv ci.yml .github/workflows/\n$ git add .github\n$ git commit -q -m "ci: ajoute le workflow de vérification"\n$ git push\nTo https://github.com/user/mon-projet.git\n# (suivi de a3f8c12..<hash de votre commit>  main -> main)\n# Sur GitHub, ce push lance le workflow : onglet Actions du dépôt',
+            content: '# GitHub ne lit les workflows que dans .github/workflows/\n$ mkdir -p .github/workflows\n$ echo "name: Deploy" > .github/workflows/deploy.yml\n$ git add .github\n$ git commit -q -m "ci: ajoute le déploiement"\n$ git push\nTo https://github.com/user/mon-projet.git\n# (suivi de a3f8c12..<hash de votre commit>  main -> main)\n# Sur GitHub, ce push lance le workflow : onglet Actions du dépôt\n# Un fichier qui existe déjà se déplace dans ce dossier, comme n\'importe quel fichier',
             contentByEnv: {
-              windows: '# GitHub ne lit les workflows que dans .github/workflows/\nPS> New-Item -ItemType Directory .github/workflows\n# (PowerShell affiche le dossier créé)\nPS> Move-Item ci.yml .github/workflows/\nPS> git add .github\nPS> git commit -q -m "ci: ajoute le workflow de vérification"\nPS> git push\nTo https://github.com/user/mon-projet.git\n# (suivi de a3f8c12..<hash de votre commit>  main -> main)\n# Sur GitHub, ce push lance le workflow : onglet Actions du dépôt',
+              windows: '# GitHub ne lit les workflows que dans .github/workflows/\nPS> New-Item -ItemType Directory .github/workflows\n# (PowerShell affiche le dossier créé)\nPS> Set-Content .github/workflows/deploy.yml "name: Deploy"\nPS> git add .github\nPS> git commit -q -m "ci: ajoute le déploiement"\nPS> git push\nTo https://github.com/user/mon-projet.git\n# (suivi de a3f8c12..<hash de votre commit>  main -> main)\n# Sur GitHub, ce push lance le workflow : onglet Actions du dépôt\n# Un fichier qui existe déjà se déplace dans ce dossier, comme n\'importe quel fichier',
             },
             label: 'Ajouter le workflow au dépôt',
           },
@@ -4380,40 +4448,37 @@ export const curriculum: Module[] = [
         ],
         exercise: {
           instruction: 'Un workflow `ci.yml` attend à la racine du dépôt. Placez-le là où GitHub le cherche, puis envoyez-le.',
-          hint: 'Suivez les étapes une par une : chacune donne sa commande.',
+          hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande avec un autre exemple : à vous de l\'adapter.',
           setup: gitRepoWithWorkflow,
           steps: [
             {
-              instruction: 'Créez le dossier des workflows avec `mkdir -p .github/workflows` (`-p` crée aussi `.github`).',
-              instructionByEnv: {
-                windows: 'Créez le dossier des workflows avec `New-Item -ItemType Directory .github/workflows` (PowerShell crée aussi `.github`).',
-              },
-              hint: 'Tapez : mkdir -p .github/workflows',
-              hintByEnv: { windows: 'Tapez : New-Item -ItemType Directory .github/workflows' },
+              instruction: 'Créez le dossier où GitHub cherche les workflows : `workflows`, dans `.github`.',
+              hint: '`.github` n\'existe pas encore : l\'option `-p` crée les deux dossiers d\'un coup.',
+              hintByEnv: { windows: 'La commande qui crée un élément, avec le type `Directory`. PowerShell crée aussi `.github`.' },
               check: ({ state }) => homeDirExists(state, 'projets', '.github', 'workflows'),
               warn: ({ state }) => workflowLost(state),
             },
             {
-              instruction: 'Déplacez le workflow dedans avec `mv ci.yml .github/workflows/`.',
-              instructionByEnv: { windows: 'Déplacez le workflow dedans avec `Move-Item ci.yml .github/workflows/`.' },
-              hint: 'Tapez : mv ci.yml .github/workflows/',
-              hintByEnv: { windows: 'Tapez : Move-Item ci.yml .github/workflows/' },
-              check: ({ state }) => repoFile(state, '.github/workflows/ci.yml') !== null || state.git?.head?.['.github/workflows/ci.yml'] !== undefined,
-              warn: ({ state }) => workflowLost(state),
+              instruction: 'Déplacez `ci.yml` dans ce dossier.',
+              hint: 'La commande qui déplace, vue dans le module Fichiers : la source, puis la destination.',
+              check: ({ state }) => /^jobs:/m.test(repoFile(state, '.github/workflows/ci.yml') ?? '') && repoFile(state, 'ci.yml') === null,
+              warn: ({ state }) => (/^jobs:/m.test(repoFile(state, '.github/workflows/ci.yml') ?? '')
+                ? 'ci.yml est au bon endroit, mais il en reste une copie à la racine. Déplacer, ce n\'est pas copier : supprimez celle de la racine.'
+                : workflowLost(state)),
             },
             {
-              instruction: 'Faites-le suivre par Git avec `git add .github`.',
-              hint: 'Tapez : git add .github',
+              instruction: 'Préparez le dossier `.github` pour le prochain commit.',
+              hint: 'La commande qui prépare, avec le nom du dossier au lieu d\'un fichier.',
               check: ({ state }) => Boolean(state.git?.stagedFiles.includes('.github/workflows/ci.yml')) || state.git?.head?.['.github/workflows/ci.yml'] !== undefined,
             },
             {
-              instruction: 'Enregistrez-le avec `git commit -m "ci: ajoute le workflow de vérification"`.',
-              hint: 'Tapez : git commit -m "ci: ajoute le workflow de vérification"',
+              instruction: 'Enregistrez-le, avec un message de votre choix.',
+              hint: 'La commande qui enregistre, l\'option `-m`, puis votre message entre guillemets.',
               check: ({ state }) => state.git?.head?.['.github/workflows/ci.yml'] !== undefined,
             },
             {
-              instruction: 'Envoyez-le avec `git push` : sur GitHub, c\'est ce push qui lance le workflow.',
-              hint: 'Tapez : git push',
+              instruction: 'Envoyez-le sur GitHub : c\'est cet envoi qui lance le workflow.',
+              hint: 'La commande qui « pousse », sans option.',
               check: ({ state }) => state.git?.branch === 'main' && pushed(state, 'main') && state.git.head?.['.github/workflows/ci.yml'] !== undefined,
             },
           ],

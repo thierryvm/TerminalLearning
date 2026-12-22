@@ -12,7 +12,7 @@
 import { describe, it, expect } from 'vitest';
 import { curriculum, type EnvId, type Exercise } from '../app/data/curriculum';
 import { createInitialState, processCommand, type TerminalState } from '../app/data/terminalEngine';
-import { exerciseSteps, exerciseTexts, hasConflictMarkers, progressExercise, type StepProgress } from '../app/data/exerciseSteps';
+import { exerciseSteps, hasConflictMarkers, progressExercise, type StepProgress } from '../app/data/exerciseSteps';
 
 const find = (moduleId: string, lessonId: string): Exercise =>
   curriculum.find((m) => m.id === moduleId)!.lessons.find((l) => l.id === lessonId)!.exercise!;
@@ -45,7 +45,7 @@ describe('the conflict lesson, step by step', () => {
     expect(merge.output).toContain('CONFLICT (content): Merge conflict in index.html');
     expect(merge.messages.map((m) => m.text)).toEqual([
       '✓ Étape 1/5 réussie.',
-      expect.stringMatching(/^Étape 2\/5 : Regardez ce que Git a écrit/),
+      expect.stringMatching(/^Étape 2\/5 : Affichez le contenu de/),
     ]);
     expect(t.type('cat index.html').index).toBe(2);
     expect(t.type('git checkout --theirs index.html').index).toBe(3);
@@ -111,7 +111,6 @@ describe('the conflict lesson, step by step', () => {
     const t = session(conflicts, 'windows');
     for (const cmd of ['git merge feature/nouvelle-feature', 'Get-Content index.html', 'git checkout --theirs index.html', 'git add index.html']) t.type(cmd);
     expect(t.type('git commit --no-edit').completed).toBe(true);
-    expect(exerciseTexts(conflicts, 'windows').join(' ')).toContain('Get-Content index.html');
   });
 });
 
@@ -319,8 +318,8 @@ describe('the GitHub module, out of order', () => {
 
   it('push & pull: committing before pulling diverges, and the advice (--no-rebase --no-edit) gets the learner out', () => {
     const t = pushPull();
-    t.type('echo "Contact" > contact.html');
-    t.type('git add contact.html');
+    t.type('echo "Horaires" > horaires.html');
+    t.type('git add horaires.html');
     expect(t.type('git commit -m "feat: ajoute la page contact"').index).toBe(0);
     expect(t.type('git push').messages[0].text).toMatch(/divergé\. Fusionnez-les avec git pull --no-rebase --no-edit/);
     const pull = t.type('git pull');
@@ -342,25 +341,25 @@ describe('the GitHub module, out of order', () => {
 
   it('pull requests: a push without -u is flagged, and pushing again with -u completes it', () => {
     const t = session(find('github-collaboration', 'pull-requests'));
-    t.type('git checkout -b feature/contact');
-    t.type('echo "Contact" > contact.html');
-    t.type('git add contact.html');
+    t.type('git checkout -b feature/tarifs');
+    t.type('echo "Tarifs" > tarifs.html');
+    t.type('git add tarifs.html');
     expect(t.type('git commit -m "feat: ajoute la page contact"').index).toBe(4);
-    const bare = t.type('git push origin feature/contact');
+    const bare = t.type('git push origin feature/tarifs');
     expect(bare.index).toBe(4);
-    expect(bare.messages[0].text).toMatch(/^⚠ La branche est sur GitHub, mais votre copie ne la suit pas .* git push -u origin feature\/contact$/);
-    const again = t.type('git push -u origin feature/contact');
-    expect(again.output).toEqual(['Everything up-to-date', "branch 'feature/contact' set up to track 'origin/feature/contact'."]);
+    expect(bare.messages[0].text).toMatch(/^⚠ La branche est sur GitHub, mais votre copie ne la suit pas .* git push -u origin feature\/tarifs$/);
+    const again = t.type('git push -u origin feature/tarifs');
+    expect(again.output).toEqual(['Everything up-to-date', "branch 'feature/tarifs' set up to track 'origin/feature/tarifs'."]);
     expect(again.completed).toBe(true);
   });
 
   it('pull requests: the page committed on main before the branch is flagged', () => {
     const t = session(find('github-collaboration', 'pull-requests'));
-    t.type('echo "Contact" > contact.html');
-    t.type('git add contact.html');
+    t.type('echo "Contact" > tarifs.html');
+    t.type('git add tarifs.html');
     const early = t.type('git commit -m "feat: ajoute la page contact"');
     expect(early.index).toBe(0);
-    expect(early.messages[0].text).toMatch(/^⚠ contact\.html vient d'être commité sur main/);
+    expect(early.messages[0].text).toMatch(/^⚠ tarifs\.html vient d'être commité sur main/);
   });
 
   it('merge strategies: a fast-forward is flagged, since nothing is left to merge', () => {
