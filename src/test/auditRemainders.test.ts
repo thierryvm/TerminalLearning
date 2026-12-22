@@ -73,6 +73,16 @@ describe('honest reports still pass', () => {
   });
 });
 
+describe('the PowerShell script step', () => {
+  it('asks for bash, and says why', () => {
+    const direct = play('variables/scripts', 'windows', ['cd projets', './script.sh']);
+    expect(direct.step).toBe(1);
+    expect(direct.said).toContain('bash');
+    expect(play('variables/scripts', 'windows', ['cd projets', 'bash script.sh']).step).toBe(2);
+    expect(play('variables/scripts', 'linux', ['cd projets', './script.sh']).step).toBe(2);
+  });
+});
+
 describe('the terminal matches what the lessons say', () => {
   it('sends as many pings as asked', () => {
     expect(run('linux', ['ping -c 4 example.com']).text).toContain('4 packets transmitted');

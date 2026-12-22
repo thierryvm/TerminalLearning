@@ -2995,7 +2995,11 @@ export const curriculum: Module[] = [
               instructionByEnv: { windows: 'Lancez `script.sh`. C\'est un script bash : PowerShell ne l\'exécute pas lui-même.' },
               hint: 'Le shell ne cherche pas dans le répertoire courant. Dites-lui que le script est ici, avec le point et la barre oblique.',
               hintByEnv: { windows: 'Le programme qui sait le lire d\'abord, le fichier ensuite.' },
-              check: (ctx) => stepAccepts(validateScripts, ctx),
+              // The step says PowerShell does not run a .sh itself: only `bash script.sh` counts there.
+              check: (ctx) => stepAccepts(validateScripts, ctx) && (ctx.env !== 'windows' || /^bash\s/i.test(ctx.command.trim())),
+              warn: (ctx) => (ctx.env === 'windows' && /^\.[\\/]script\.sh$/i.test(ctx.command.trim())
+                ? 'Sur un vrai PC, PowerShell ne lit pas ce fichier lui-même : donnez-le au programme qui comprend bash, avant son nom.'
+                : undefined),
             },
             {
               instruction: 'À vous d\'écrire un script : créez `mon-script.sh`, qui contient une seule commande, `date`.',
