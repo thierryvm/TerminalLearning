@@ -19,7 +19,7 @@ Puis `linear-sync`, et corriger les statuts signalés.
 2. quatre pages de production en HTTP 200 et les trois derniers runs de CI sur `main` ;
 3. lignes 1 à 5 de `docs/plan.md` et de `docs/ROADMAP.md` ;
 4. l'issue Linear active, avant d'écrire la première ligne ;
-5. si le coffre est accessible : la note du jour et le dossier du projet.
+5. le coffre Athenaeum, s'il est accessible (voir plus bas) ; sinon, la mémoire du projet.
 
 Dans le cloud, `gh pr` est refusé : `gh api "repos/thierryvm/TerminalLearning/pulls?state=open"`.
 
@@ -33,7 +33,16 @@ Dans le cloud, `gh pr` est refusé : `gh api "repos/thierryvm/TerminalLearning/p
 2. lister **toutes** les PR ouvertes du dépôt, pas seulement celles de la session ;
 3. pour chaque PR de plus de 7 jours : date, état de la CI, de Sourcery et de Vercel, action attendue ;
 4. séparer dans le récapitulatif : PR livrées, PR externes en attente, branches orphelines ;
-5. ne pas écrire « rien d'orphelin » sans l'étape 2.
+5. ne pas écrire « rien d'orphelin » sans l'étape 2 ;
+6. coffre Athenaeum à jour, ou liste écrite de ce qui reste à y reporter.
+
+## Coffre Athenaeum (second cerveau)
+
+- **Avant de travailler** : `90_Meta/conventions.md`, puis `10_Projects/terminal-learning/_index.md` et la fiche du sujet. Lectures courtes et ciblées.
+- **Après chaque chantier terminé**, sans attendre la fin de session : une fiche par sujet, avec un statut (`to-verify`, `confirmed`…), et une ligne datée dans `_index.md`. Ne jamais mélanger deux versions dans une fiche.
+- **Accès** : seulement par une session liée au PC de Thierry. Si un autre fil tient déjà le coffre à jour, lui transmettre les faits plutôt que d'écrire en même temps que lui.
+- **PC éteint ou coffre inaccessible** : noter dans la mémoire du projet (à défaut, dans la description de la PR) ce qui reste à reporter, le signaler à Thierry, et le reporter quand le PC répond. Ne jamais annoncer le coffre à jour sans l'avoir écrit.
+- Le coffre « Jarvis » est vierge : ne rien y écrire.
 
 ## Statuts Linear à corriger dès qu'on les voit
 

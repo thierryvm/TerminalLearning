@@ -155,16 +155,16 @@ Slack -> Notifie et permet d'en discuter
 
 ---
 
-## Validation visuelle obligatoire (projet vitrine)
+## Vérification visuelle obligatoire (projet vitrine)
 
 **Toute PR sur `main` doit passer par cette checklist avant merge :**
 
 1. CI passe (type-check + lint + test + build) — automatique
 2. Vercel génère une **preview URL** automatiquement pour chaque PR (visible dans les commentaires GitHub)
-3. **Thierry valide visuellement** sur la preview Vercel (Chrome + mobile)
-4. Merge seulement après validation explicite
+3. **Claude vérifie la preview** Vercel (ordinateur + mobile)
+4. Merge par Claude, sauf sécurité, base de données ou dépense : accord explicite de Thierry d'abord
 
-> Ne jamais merger sur `main` sans avoir validé la preview Vercel.
+> Ne jamais merger sur `main` sans avoir vérifié la preview Vercel. Détail : [`processes/pr-validation.md`](processes/pr-validation.md).
 
 ---
 
