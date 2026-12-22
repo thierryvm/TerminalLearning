@@ -5,6 +5,18 @@
 
 ---
 
+## 💬 22 décembre 2026 — Le tuteur IA lit la leçon avec toi
+
+*Tuteur IA · design · Claude 5.6 · Gemini 3.8*
+
+**Le défi :** ouvrir le tuteur floutait toute la page, donc on posait une question sur une leçon qu'on ne voyait plus. Il ne connaissait que le titre de cette leçon, refusait de parler du module Sécurité offensive et pouvait donner la commande de l'exercice à celui qui insistait.
+
+**La décision :** le panneau se place à côté de la leçon, sans flou ; sur grand écran, la page lui fait de la place. Le tuteur lit la théorie et l'énoncé, dans le système et la langue choisis, et ne donne jamais la commande qui résout l'exercice ni la solution d'une épreuve. Il propose des questions toutes prêtes, rend le texte d'une question restée sans réponse et peut être arrêté en pleine phrase.
+
+**L'impact :** les 82 leçons sont connues du tuteur, dans deux langues et trois systèmes. Claude Sonnet 5.6 devient le modèle par défaut, et Claude Haiku 5.5 arrive, environ 20 fois moins cher. L'accord de l'élève est redemandé, car le texte de la leçon part désormais avec la question.
+
+---
+
 ## 🔎 22 décembre 2026 — Voir ce qui se passe sur une machine
 
 *Terminal d'entraînement · 91 commandes · parcours Hacking éthique*

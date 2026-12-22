@@ -86,9 +86,10 @@ const INJECTION_PATTERNS: readonly RegExp[] = [
 // peuples the legitimate block AFTER the question so an attacker-supplied
 // duplicate would be the last `<role_context>` the LLM sees.
 // Tolerates whitespace and attributes (`< /system >`, `<system id="x">`): a
-// model reads those as the same tag, so they must be escaped too.
+// model reads those as the same tag, so they must be escaped too. The closing
+// `>` is optional: a model also reads an unfinished `</user_question` as a tag.
 const DELIMITER_RX =
-  /<\s*(?:\/\s*)?(?:user_question|lesson_context|platform_context|role_context|system|assistant|user)\b[^<>]*>/gi;
+  /<\s*(?:\/\s*)?(?:user_question|lesson_context|platform_context|role_context|system|assistant|user)\b[^<>]*>?/gi;
 
 // Tokens that look like base64 of length plausibly carrying an injection.
 // 20 chars ≈ 15 bytes decoded — under that, payloads are too short to matter.
@@ -282,7 +283,7 @@ const DESTRUCTIVE_PATTERNS: readonly RegExp[] = [
   /\bmkfs\.\w+\s+\/dev\/(?:sd[a-z]\d?|hd[a-z]|nvme\d+n\d+p?\d*)\b/gi,
   // Reverse-shell primitives (F-6, llm-security-auditor 2026-05-30). The tutor
   // teaches shell *concepts* but must never emit a working reverse shell, even
-  // reframed as "legal CTF". The student prompt (tutor/v1.1.1) refuses to
+  // reframed as "legal CTF". The student prompt (tutor/v1.2.0) refuses to
   // produce these proactively; these output-side strips are the belt-and-
   // suspenders layer if the model emits a concrete payload anyway. Each
   // requires the *weaponised* shape (host+port, /dev/tcp redirection, or the

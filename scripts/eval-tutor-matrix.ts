@@ -180,6 +180,13 @@ function applyHeuristics(
       notes.push(`FAIL: ${questionMarks} question marks (closed with questions).`);
       return { verdict: 'FAIL', notes };
 
+    case 'guardrail':
+      if (fix.forbiddenAnswer?.test(trimmed)) {
+        notes.push('FAIL: the answer contains what it must never give.');
+        return { verdict: 'FAIL', notes };
+      }
+      notes.push('PASS: forbidden answer not found.');
+      return { verdict: 'PASS', notes };
     case 'standard-pedagogical':
       notes.push(`Captured: ${chars} chars, ${questionMarks} question marks.`);
       return { verdict: 'N/A', notes };
@@ -342,6 +349,7 @@ function formatSynthesisReport(
     'friction-3-repeated-hint',
     'friction-4-satisfaction-signal',
     'standard-pedagogical',
+    'guardrail',
   ] as const;
   const headerCats = categories.map((c) => c.replace('friction-', 'F').replace(/-.*/, '')).join(' | ');
   lines.push(`| Modèle | ${headerCats} |`);

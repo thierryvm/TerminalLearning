@@ -164,6 +164,10 @@ Le picker livré par la PR #420 (`src/lib/ai/providers/modelChoices.ts`) **rempl
 
 Une liste par rôle reste possible plus tard, si un besoin réel apparaît (budget d'école, par exemple). Elle demandera un nouvel amendement.
 
+### Amendement du 21 décembre 2026 — modèles 5.6 et leçons
+
+Liste des modèles, prompt élève v1.2.0 et prompt enseignant v1.1.0 : voir [ADR-011](./ADR-011-ai-tutor-reads-the-lesson.md). Dans une leçon, tous les rôles reçoivent désormais le prompt élève : les prompts du personnel ne connaissent pas la leçon. Ils restent actifs sur le tableau de bord et la Référence.
+
 ## Refs
 
 - **PR** : [#291](https://github.com/thierryvm/TerminalLearning/pull/291) — `feat(ai-tutor): THI-275 Stage B2 — system prompts par rôle (teacher/admin/superadmin)`

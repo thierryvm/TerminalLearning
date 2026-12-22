@@ -50,6 +50,7 @@ import { AI_TUTOR_COPY, localizePassphraseError } from '../../i18n/aiTutor';
 import { useLocale } from '../../i18n/locale';
 import { localizePath } from '../../i18n/paths';
 import { Rich } from '../../i18n/Rich';
+import { Button } from '../ui/button';
 
 export interface AiKeySetupProps {
   provider: Provider;
@@ -198,7 +199,7 @@ export function AiKeySetup({ provider, onSaved, className }: AiKeySetupProps) {
             type="checkbox"
             checked={encryptOpt}
             onChange={handleEncryptChange}
-            className="mt-0.5 h-4 w-4 cursor-pointer accent-[var(--github-accent)]"
+            className="mt-0.5 h-4 w-4 cursor-pointer accent-emerald-500"
           />
           <span>
             <strong>{t.encrypt}</strong>{' '}
@@ -219,7 +220,7 @@ export function AiKeySetup({ provider, onSaved, className }: AiKeySetupProps) {
               spellCheck={false}
               value={passphrase}
               onChange={(e: ChangeEvent<HTMLInputElement>) => setPassphrase(e.target.value)}
-              className="w-full rounded-md border border-[var(--github-border-primary)] bg-[var(--github-bg-tertiary)] p-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+              className="w-full rounded-md border border-[var(--github-border-primary)] bg-[var(--github-bg-tertiary)] p-2 text-base md:text-sm outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
             />
             <label
               htmlFor={passphraseConfirmId}
@@ -234,7 +235,7 @@ export function AiKeySetup({ provider, onSaved, className }: AiKeySetupProps) {
               spellCheck={false}
               value={passphraseConfirm}
               onChange={(e: ChangeEvent<HTMLInputElement>) => setPassphraseConfirm(e.target.value)}
-              className="w-full rounded-md border border-[var(--github-border-primary)] bg-[var(--github-bg-tertiary)] p-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+              className="w-full rounded-md border border-[var(--github-border-primary)] bg-[var(--github-bg-tertiary)] p-2 text-base md:text-sm outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
             />
             <p className="text-xs text-[var(--github-text-secondary)]">
               <Rich text={t.lostWarning} />
@@ -254,19 +255,20 @@ export function AiKeySetup({ provider, onSaved, className }: AiKeySetupProps) {
         </p>
       )}
 
-      <button
+      <Button
         type="submit"
         disabled={saving}
-        className="self-start rounded-md bg-[var(--github-accent)] px-4 py-2 text-sm font-medium text-white outline-none hover:bg-[var(--github-accent-hover)] focus-visible:ring-2 focus-visible:ring-emerald-500/60 focus-visible:ring-offset-0 disabled:opacity-50"
+        variant="emerald-nav"
+        className="mt-1 min-h-11 self-start md:min-h-9"
       >
         {saving ? t.saving : t.save}
-      </button>
+      </Button>
 
       <p className="text-xs text-[var(--github-text-secondary)]">
         <Rich text={t.footBefore} />
         <Link
           to={`${localizePath('/privacy', locale)}#ai-processing`}
-          className="text-[var(--github-accent)] underline hover:text-[var(--github-accent-hover)]"
+          className="text-emerald-400 underline hover:text-emerald-300"
         >
           {t.privacyLink}
         </Link>
