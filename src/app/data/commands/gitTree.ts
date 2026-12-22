@@ -221,7 +221,9 @@ export function decidingRule(rules: IgnoreRule[], path: string, isDir: boolean):
  * (`l3`) differs from the same text followed by a newline (`l3\n`), as in git.
  */
 export function splitLines(content: string): string[] {
-  if (!content) return [];
+  // Trees are plain objects: a file called `constructor` that one side lacks
+  // reads there as an inherited function, which is an absent file.
+  if (typeof content !== 'string' || !content) return [];
   const lines = content.split('\n').map((l) => `${l}\n`);
   if (content.endsWith('\n')) lines.pop();
   else lines[lines.length - 1] = lines[lines.length - 1].slice(0, -1);

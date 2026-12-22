@@ -116,8 +116,13 @@ export function dotGit(env: TerminalEnv, branch = 'main'): DirectoryNode {
   });
 }
 
+/** A copy of a map keyed by names the learner types (branches, tags, files), with no inherited key. */
+const noProto = <T extends object | undefined>(map: T): T => (map && Object.assign(Object.create(null), map)) as T;
+
 /** Paths whose content differs between two trees, sorted as git lists them. */
-function changes(from: Tree, to: Tree): Array<{ path: string; kind: 'new file' | 'modified' | 'deleted' }> {
+function changes(before: Tree, after: Tree): Array<{ path: string; kind: 'new file' | 'modified' | 'deleted' }> {
+  // A file may be called `constructor`: no inherited key stands for a version of it.
+  const [from, to] = [noProto(before), noProto(after)];
   const paths = [...new Set([...Object.keys(from), ...Object.keys(to)])].sort();
   return paths
     .filter((p) => from[p] !== to[p])
@@ -352,8 +357,9 @@ function statusLines(state: TerminalState, repo: Repo, forCommit = false, untrac
 }
 
 /** The unified diff of every path that differs between two trees (`git diff`). */
-function diffLines(from: Tree, to: Tree, paths: string[] | null, state: TerminalState, repo: Repo, env: TerminalEnv, context = 3): OutputLine[] {
+function diffLines(older: Tree, newer: Tree, paths: string[] | null, state: TerminalState, repo: Repo, env: TerminalEnv, context = 3): OutputLine[] {
   const out: OutputLine[] = [];
+  const [from, to] = [noProto(older), noProto(newer)];
   for (const c of changes(from, to)) {
     if (paths && !paths.some((p) => !p || c.path === p || c.path.startsWith(`${p}/`))) continue;
     const mode = repo.g.modes?.[c.path] ?? fileMode(nodeAt(state.root, [...repo.path, ...c.path.split('/')]), env);
@@ -1030,8 +1036,6 @@ function notSimulated(what: string, newState: TerminalState): CommandOutput {
   return { lines: [{ text: `${what} n'est pas simulé dans ce terminal d'entraînement.`, type: 'info' }], newState, status: 1 };
 }
 
-/** A copy of a map keyed by names the learner types, with no inherited key. */
-const noProto = <T extends object | undefined>(map: T): T => (map && Object.assign(Object.create(null), map)) as T;
 
 /**
  * Branch, tag and remote names come from the learner: without a prototype,

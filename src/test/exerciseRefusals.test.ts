@@ -58,6 +58,7 @@ describe('the honest answers still pass', () => {
   it.each<[string, EnvId, string[]]>([
     ['fichiers/mkdir', 'linux', ['mkdir Test', 'mkdir test']],
     ['fichiers/mkdir', 'macos', ['mkdir Test']],
+    ['fichiers/mkdir', 'linux', ['mkdir test Test']],
     ['fichiers/mkdir', 'windows', ['mkdir Test']],
     ['permissions/chmod', 'linux', ['chmod 777 projets/script.sh', 'chmod 755 projets/script.sh']],
     ['variables/shell-history', 'linux', ['cat /home/alice/.bash_history', 'sudo chmod 000 /home/alice/.bash_history', 'sudo chmod 600 /home/alice/.bash_history', 'ls -l /home/alice/.bash_history']],
@@ -88,6 +89,15 @@ describe('names taken from Object.prototype are ordinary unknown names', () => {
       expect(run('linux', command)).not.toMatch(/already exists/);
     }
     expect(run('windows', `$env:${name}`)).toContain('n\'est pas définie');
+  });
+
+  it.each(NAMES)('a file called %s is an ordinary file to git', (name) => {
+    let state = createInitialState('linux');
+    for (const command of ['git init', 'git add .', 'git commit -m first', `touch ${name}`, `git add ${name}`, 'git diff --staged', 'git commit -m second', `echo z >> ${name}`, 'git diff', 'git stash', 'git stash pop', 'git log --stat']) {
+      const result = processCommand(state, command, 'linux');
+      expect(result.lines.map((l) => l.text).join('\n')).not.toMatch(/native code|\[object/);
+      state = result.newState;
+    }
   });
 
   it('ls after the home folder is gone names no `undefined`', () => {

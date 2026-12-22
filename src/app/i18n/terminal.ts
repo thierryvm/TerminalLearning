@@ -2340,6 +2340,10 @@ const STEP_FEEDBACK: Entry[] = [
     '`mon-script.sh` exists, but none of its lines runs `date`: with `echo` in front, the script prints the word, not the date.',
   ],
   [
+    '`mon-script.sh` ne lance pas encore la commande `date` : il lui faut une ligne avec ce seul mot.',
+    '`mon-script.sh` does not run the `date` command yet: it needs a line with that single word.',
+  ],
+  [
     'Le dossier `~/.ssh` a perdu le droit d\'entrer (`x`) : `ssh` ne peut plus atteindre vos clés. Un dossier privé se règle en `700`.',
     'The `~/.ssh` folder has lost the right to be entered (`x`): `ssh` can no longer reach your keys. A private folder is set to `700`.',
   ],

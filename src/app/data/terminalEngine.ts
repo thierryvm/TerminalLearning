@@ -3998,6 +3998,9 @@ function psVariable(state: TerminalState, line: string, env: TerminalEnv): Comma
 }
 
 /** One command, without list, pipe or redirection — the shell layer handles those. */
+/** Bare words PowerShell really runs: never told they are unknown. */
+const PS_BARE_COMMANDS = /^(whoami|hostname|pwd|date|ls|dir|gl|gci|gc|cat|type|ps|gps|h|history|ghy|gcm|cd|sl|tree|more|sort|ipconfig|notepad|help|man)$/i;
+
 function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): CommandOutput {
   if (++commandsRun > commandLimit) throw new TooManyCommands();
   let newState = state;
@@ -4014,7 +4017,7 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
   if (psEnvSet) {
     const [, varName, operator, rawValue] = psEnvSet;
     // A bare word is a command to PowerShell, not a text: `$env:X = Hello` fails.
-    if (/^[A-Za-z_]\w*$/.test(rawValue) && !/^(whoami|hostname|pwd|date|ls|dir|gl)$/i.test(rawValue)) {
+    if (/^[A-Za-z_]\w*$/.test(rawValue) && !PS_BARE_COMMANDS.test(rawValue)) {
       return {
         lines: [
           { text: `${rawValue}: The term '${rawValue}' is not recognized as a name of a cmdlet, function, script file, or executable program.`, type: 'error' },

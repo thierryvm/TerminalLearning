@@ -45,6 +45,7 @@ const OTHER_REPO = 'Vous avez ouvert un autre dépôt que celui de l\'exercice, 
  */
 const wrongCase = (name: string) => ({ command, env }: ExerciseCheckContext): string | undefined => {
   if (env !== 'linux' || !/^(mkdir|touch|cp|mv)\s/.test(command.trim())) return undefined;
+  if (command.split(/[\s/"']+/).includes(name)) return undefined;
   const at = command.toLowerCase().lastIndexOf(name.toLowerCase());
   if (at < 0) return undefined;
   const typed = command.slice(at, at + name.length);
@@ -158,6 +159,9 @@ const runsDate = ({ env, state }: ExerciseCheckContext): boolean => {
 };
 const notADate = (ctx: ExerciseCheckContext): string | undefined => {
   if (!homeFileContent(ctx.state, 'projets', OWN_SCRIPT[ctx.env])?.trim() || runsDate(ctx)) return undefined;
+  if (ctx.env !== 'windows' && !/\b(echo|printf)\s+["']?date\b/.test(homeFileContent(ctx.state, 'projets', OWN_SCRIPT[ctx.env]) ?? '')) {
+    return '`mon-script.sh` ne lance pas encore la commande `date` : il lui faut une ligne avec ce seul mot.';
+  }
   return ctx.env === 'windows'
     ? '`mon-script.ps1` existe, mais aucune de ses lignes ne demande la date : un texte affiché n\'est pas une date. La ligne doit lancer `Get-Date`.'
     : '`mon-script.sh` existe, mais aucune de ses lignes ne lance `date` : avec `echo` devant, le script affiche le mot, pas la date.';
@@ -3949,7 +3953,12 @@ export const curriculum: Module[] = [
               // Already taken back (git stash pop): the work is there again, nothing left to list.
               check: ({ lines, state }) => (printed(lines).includes('stash@{0}') && Boolean(state.git?.stash?.length))
                 || (!state.git?.stash?.length && repoFile(state, 'README.md') !== state.git?.head?.['README.md']),
-              warn: ({ state }) => (!state.git?.stash?.length && repoFile(state, 'README.md') === state.git?.head?.['README.md'] ? STASH_LOST : undefined),
+              warn: ({ state }) => {
+                if (state.git?.stash?.length || repoFile(state, 'README.md') !== state.git?.head?.['README.md']) return undefined;
+                return (state.git?.commits.length ?? 0) >= 2
+                  ? 'La modification a été commitée : il n\'y a plus rien à mettre de côté. Cliquez sur « Réinitialiser » pour recommencer.'
+                  : STASH_LOST;
+              },
             },
             {
               instruction: 'Reprenez votre travail : la modification revient et la réserve se vide.',
