@@ -5,6 +5,7 @@ export type { TerminalEnv, FileNode, DirectoryNode, FSNode, GitCommit, GitState,
 
 // ─── Command module handlers ──────────────────────────────────────────────────
 import { handleGit } from './commands/git';
+import { activateRepo, reposOf } from './commands/gitRepos';
 import { handleNetwork } from './commands/network';
 import type { NetworkIO, SaveDownload } from './commands/network';
 import { pipedFirewallRule } from './commands/firewallRules';
@@ -1912,7 +1913,7 @@ function runScript(state: TerminalState, call: ScriptCall, env: TerminalEnv): Co
   } finally {
     inBashScript = outerBash;
   }
-  return { ...result, newState: { ...state, root: result.newState.root, git: result.newState.git } };
+  return { ...result, newState: { ...state, root: result.newState.root, ...reposOf(result.newState) } };
 }
 
 /** `. fichier.ps1`: the file runs in this very session, its aliases, functions and variables stay. */
@@ -2856,7 +2857,7 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
       if (env === 'windows') return runSimple(state, text, env);
       const runner = commandRunner(state, env);
       const result = runXargs(args, stdin, runner.deps);
-      return { lines: result.lines, newState: { ...state, root: runner.state().root, git: runner.state().git }, status: result.status };
+      return { lines: result.lines, newState: { ...state, root: runner.state().root, ...reposOf(runner.state()) }, status: result.status };
     }
 
     case 'sed':
@@ -2880,7 +2881,7 @@ interface Substitutions {
   errors: OutputLine[];
   status?: number;
   /** What they changed outside their subshell (files, processes), not yet handed to the command. */
-  changed?: Pick<TerminalState, 'root' | 'git' | 'processes'>;
+  changed?: Pick<TerminalState, 'root' | 'git' | 'otherRepos' | 'processes'>;
 }
 const newSubstitutions = (): Substitutions => ({ done: new Map(), errors: [] });
 let substitutions = newSubstitutions();
@@ -2922,7 +2923,9 @@ function runSubstitution(state: TerminalState, command: string, env: TerminalEnv
   substitutions.errors.push(...inner, ...result.lines.filter(toScreen));
   substitutions.status = statusOf(result);
   const { root, git, processes } = result.newState;
-  if (root !== state.root || git !== state.git || processes !== state.processes) substitutions.changed = { root, git, ...(processes ? { processes } : {}) };
+  if (root !== state.root || git !== state.git || processes !== state.processes) {
+    substitutions.changed = { root, ...reposOf(result.newState), ...(processes ? { processes } : {}) };
+  }
   return text;
 }
 
@@ -2948,7 +2951,7 @@ function runPipeline(state: TerminalState, stages: Stage[], env: TerminalEnv): P
     const isLast = i === stages.length - 1;
     // Every command of a pipeline starts in the caller's directory and variables;
     // only the files written by earlier commands are shared.
-    const base: TerminalState = i === 0 ? state : { ...state, root: s.root, git: s.git, ...(s.processes ? { processes: s.processes } : {}) };
+    const base: TerminalState = i === 0 ? state : { ...state, root: s.root, ...reposOf(s), ...(s.processes ? { processes: s.processes } : {}) };
     const fds: Record<Fd, Sink> = { 1: isLast ? { kind: 'screen' } : { kind: 'pipe' }, 2: { kind: 'screen' } };
     const files = new Map<string, OpenFile>();
     let openError: OutputLine | undefined;
@@ -3050,7 +3053,7 @@ function runPipeline(state: TerminalState, stages: Stage[], env: TerminalEnv): P
 
   // Each command of a real pipeline runs in a subshell: only what it changes outside
   // the shell stays, files on disk and processes of the machine (`… | Stop-Process`).
-  const newState = stages.length > 1 ? { ...state, root: s.root, git: s.git, ...(s.processes ? { processes: s.processes } : {}), ...(s.firewallRules ? { firewallRules: s.firewallRules } : {}), ...(s.sudoAuthenticated ? { sudoAuthenticated: true } : {}) } : s;
+  const newState = stages.length > 1 ? { ...state, root: s.root, ...reposOf(s), ...(s.processes ? { processes: s.processes } : {}), ...(s.firewallRules ? { firewallRules: s.firewallRules } : {}), ...(s.sudoAuthenticated ? { sudoAuthenticated: true } : {}) } : s;
   return { lines: screen, newState, status, clear, openEnded: screenOpen };
 }
 
@@ -3746,7 +3749,13 @@ function getCmdHelp(cmdName: string, env: TerminalEnv = 'linux'): OutputLine[] |
 
 export function processCommand(state: TerminalState, input: string, env: TerminalEnv = 'linux'): CommandOutput {
   // A line run by another one (a script) is already in the session's view.
-  if ((env !== 'macos' && !state.account) || lineDepth > 0) return processLine(state, input, env);
+  // After the line: the repository around the directory it ends in is the current one.
+  const settle = (result: CommandOutput): CommandOutput => {
+    const newState = activateRepo(result.newState);
+    return newState === result.newState ? result : { ...result, newState };
+  };
+  if (lineDepth > 0) return processLine(state, input, env);
+  if (env !== 'macos' && !state.account) return settle(processLine(state, input, env));
   const view = toSession(state, env);
   // `/home/user`, copied from a lesson or a hint, is the learner's own folder.
   const line = state.account ? renameInCommand(input, LESSON_ACCOUNT, state.account) : input;
@@ -3754,7 +3763,7 @@ export function processCommand(state: TerminalState, input: string, env: Termina
   const newState = fromSession(result.newState, state, view, env);
   // `history` lists what was typed, not the path it stands for.
   if (line !== input) newState.commandHistory = newState.commandHistory.map((c, i, all) => (i === all.length - 1 && c === line.trim() ? input.trim() : c));
-  return { ...result, newState };
+  return settle({ ...result, newState });
 }
 
 /** Where the accounts live: `/Users` on a Mac. */
@@ -4266,7 +4275,7 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
     const runner = commandRunner(newState, env);
     const result = cmd === 'find' ? runFind(args, runner.deps) : runXargs(args, undefined, runner.deps);
     // The commands they start are other processes: only the files they change come back.
-    return { lines: result.lines, newState: { ...newState, root: runner.state().root, git: runner.state().git }, status: result.status };
+    return { lines: result.lines, newState: { ...newState, root: runner.state().root, ...reposOf(runner.state()) }, status: result.status };
   }
   if (cmd === 'rmdir' && env !== 'windows') return cmdRmdir(newState, args, env);
   if (cmd === 'find' && env === 'windows') {

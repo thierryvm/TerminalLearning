@@ -137,6 +137,8 @@ export interface TerminalState {
   /** PowerShell functions (`function gs { git status }`): lower-case name → body. `prompt` draws the prompt. */
   psFunctions?: Record<string, string>;
   git?: GitState;
+  /** The repositories of other folders (see gitRepos.ts). */
+  otherRepos?: GitState[];
   /** Running processes, once one was stopped (absent = the default table of `commands/processes.ts`). */
   processes?: import('./processes').SimProcess[];
   /** PowerShell execution policy set by Set-ExecutionPolicy (absent = Windows default, Restricted). */

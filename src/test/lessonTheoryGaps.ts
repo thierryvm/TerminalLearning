@@ -65,11 +65,7 @@ export const KNOWN_THEORY_GAPS = new Set<string>([
   "git/git-status-log b2 [macos] git log --oneline",
   // git/git-branch
   "git/git-branch b1 [linux] git branch",
-  "git/git-branch b1 [linux] git checkout -b feature/panier",
-  "git/git-branch b1 [linux] git switch -c feature/panier",
   "git/git-branch b1 [macos] git branch",
-  "git/git-branch b1 [macos] git checkout -b feature/panier",
-  "git/git-branch b1 [macos] git switch -c feature/panier",
   "git/git-branch b2 [linux] git branch -d feature/login",
   "git/git-branch b2 [linux] git branch -D feature/experimental",
   "git/git-branch b2 [linux] git branch -a",
@@ -91,10 +87,8 @@ export const KNOWN_THEORY_GAPS = new Set<string>([
   "github-collaboration/conflicts b1 [macos] git status",
   "github-collaboration/conflicts b2 [linux] code index.html",
   "github-collaboration/conflicts b2 [macos] code index.html",
-  "github-collaboration/conflicts b3 [linux] git mergetool",
   "github-collaboration/conflicts b3 [linux] git merge --abort",
   "github-collaboration/conflicts b3 [linux] git pull --rebase origin main",
-  "github-collaboration/conflicts b3 [macos] git mergetool",
   "github-collaboration/conflicts b3 [macos] git merge --abort",
   "github-collaboration/conflicts b3 [macos] git pull --rebase origin main",
 ]);

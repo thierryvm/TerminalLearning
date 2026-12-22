@@ -5,6 +5,18 @@
 
 ---
 
+## 🌿 22 December 2026 — Each folder keeps its Git repository
+
+*Terminal · Git module · three systems*
+
+**The challenge:** the terminal only knew one repository at a time. Creating or cloning a second project made the first one “disappear”, and commands named by the lessons answered “not a git command”.
+
+**The decision:** each folder keeps its repository. `git revert` and aliases (`git config alias.lg`) work, and a real command not played here, such as `git reflog`, is reported as “not simulated”.
+
+**The impact:** a beginner can follow the theory from end to end without losing their exercise.
+
+---
+
 ## 🧪 22 December 2026 — A “well done” has to be earned
 
 *Exercises · terminal · three systems*
