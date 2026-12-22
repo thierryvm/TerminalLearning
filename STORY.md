@@ -808,6 +808,12 @@ Thierry était presque sûr qu'une leçon sur la personnalisation du terminal ex
 
 Restait à lui trouver sa place. Un module à part aurait eu l'air d'un bonus. Les deux leçons suivent donc celle du fichier de configuration : l'élève vient d'apprendre où écrire, on lui montre pourquoi c'est agréable. Et quand il change son invite, elle change vraiment sous ses yeux.
 
+### Le débutant qui casse tout (22 décembre 2026)
+
+Thierry a demandé un passage complet avec une consigne simple : faire comme quelqu'un qui n'y connaît rien. Cliquer partout, taper de travers, essayer ce qui est interdit. Et profiter de l'occasion pour juger les nouveaux modèles d'IA.
+
+Le plus gênant n'était pas un plantage. C'étaient les « bravo » donnés à une commande dangereuse, comme `chmod -R 777 .`. Un site qui enseigne et qui applaudit une mauvaise habitude fait pire que de se taire. La correction a commencé par là, avant les commandes manquantes.
+
 ---
 
 ## Épilogue ouvert

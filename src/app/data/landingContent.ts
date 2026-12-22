@@ -113,7 +113,7 @@ export const ROADMAP_IN_PROGRESS: readonly RoadmapGroup[] = [
     items: [
       'sed, awk, et les éditeurs nano et vim',
       'Écrire ses premiers scripts',
-      'Une mission sans indice à la fin de chaque module (Fichiers et Lecture sont en ligne)',
+      'Une mission sans indice à la fin de chaque module (déjà là : Fichiers, Lecture, Journaux, Sécurité réseau)',
     ],
   },
   {

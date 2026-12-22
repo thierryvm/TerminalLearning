@@ -34,6 +34,8 @@ No account required. No setup. Just open it and start learning.
 - 🔒 **Progressive curriculum** — 14 modules, 103 lessons, 96 documented commands, 4,000+ unit tests
 - 🧭 **Career paths** — 8 job-oriented paths ([`/parcours`](https://terminallearning.dev/parcours)): developer, sysadmin/DevOps, data, cybersecurity, ethical hacking, IT support, creatives, teachers & students — each one links the lessons it needs and the skills it validates
 - 🇫🇷 🇬🇧 **French / English** — French first; the whole site, app and lessons included, also exists in English ([`/en`](https://terminallearning.dev/en))
+- 🪪 **Feels like your own computer** — the real home folders of each system (`/home`, `/Users`, `C:\Users`), a signed-in learner sees their own name instead of `user`, and two lessons make the terminal their own (aliases, prompt and colours)
+- 🛡️ **The defender's side** — read logs and find the intruder, check what a machine shows to the network, each module ending with a mission where no command is given
 - 🤖 **AI as a dev tool** — dedicated module on using AI professionally (prompts, validation, limits)
 - 🎯 **Offensive security** — attack to defend better, on simulated machines only: the legal frame of a penetration test, reconnaissance, the hunt for forgotten secrets, encoding vs encryption, privilege escalation, the web on the command line, hardening and the final report, each flaw fixed after it is found
 - 💾 **Progress saved automatically** — locally, or synced to the cloud with a free account
