@@ -11,7 +11,7 @@
 
 **The challenge:** a ranking full of times and numbers, an investigation that listed every answer or a backwards comparison all passed. `ping -c 4` sent 3 packets, and `chmod 000` did not stop you reading your own file.
 
-**The decision:** these answers no longer pass, and the learner is told why. `ping` follows the number asked, `help` covers the network commands and `git`, permissions apply to the owner too, and `sort f > f` empties `f`, as in a real shell.
+**The decision:** these answers no longer pass, and the learner is told why. `ping` follows the number asked, `help` covers the network commands and `git`, permissions apply to the owner too, and `sort f > f` empties `f`, as in a real shell. On Windows, the lesson's `.sh` script is run with `bash`, as the instruction says.
 
 **The impact:** what the learner picks up here also holds on a real machine.
 

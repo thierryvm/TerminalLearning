@@ -593,6 +593,7 @@ const HELP: Entry[] = [
   ['Calcule l\'empreinte d\'un fichier : elle change dès qu\'un caractère change.', 'Computes the fingerprint of a file: it changes as soon as one character changes.'],
   ['Ce terminal n\'ouvre pas de session root. Sur une vraie machine, l\'invite deviendrait root@{0}:~# ; ici, tapez sudo devant chaque commande qui en a besoin.', 'This terminal does not open a root session. On a real machine the prompt would become root@{0}:~#; here, type sudo before each command that needs it.'],
   ['grep motif', 'grep pattern'],
+  ['Sur un vrai PC, PowerShell ne lit pas ce fichier lui-même : donnez-le au programme qui comprend bash, avant son nom.', 'On a real PC, PowerShell does not read this file itself: hand it to the program that understands bash, before its name.'],
   ['Teste si une machine répond sur le réseau.', 'Tests whether a machine answers on the network.'],
   ['Envoie une requête à une adresse web et affiche la réponse.', 'Sends a request to a web address and shows the answer.'],
   ['Télécharge le fichier d\'une adresse web.', 'Downloads the file at a web address.'],
