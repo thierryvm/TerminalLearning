@@ -37,7 +37,14 @@ import { comparer, decouper } from './modules/texteDecouper';
 import { compter, trier } from './modules/texteTrier';
 
 /** push-pull and fetch: the learner cloned or created another repository, the simulator no longer holds the first one. */
-const OTHER_REPO = 'Vous avez ouvert un autre dépôt que celui de l\'exercice, où attend le commit de la collègue. Cliquez sur « Réinitialiser » pour le retrouver.';
+/** The file was committed on main: a branch created from there already has it. */
+const mainHasFile = (state: TerminalState, path: string): boolean => {
+  const git = state.git;
+  const tip = git?.refs?.main;
+  return tip !== undefined && git?.objects?.[tip]?.tree?.[path] !== undefined;
+};
+
+const OTHER_REPO = 'Vous travaillez dans un autre dépôt que celui de l\'exercice, où attend le commit de la collègue. Revenez dans son dossier avec `cd`.';
 
 /**
  * Linux tells `Test` from `test`: a creating command that used the name in
@@ -3551,7 +3558,7 @@ export const curriculum: Module[] = [
               check: ({ state }) => (state.git?.commits.length ?? 0) > 0 && state.git?.stagedFiles.length === 0,
             },
           ],
-          successMessage: 'Premier commit enregistré ! Remarquez que `.env` n\'en fait pas partie : le `.gitignore` l\'a écarté dès le `git add .`. `git log --oneline` montre maintenant votre commit.',
+          successMessage: 'Premier commit enregistré ! Remarquez que `.env` n\'en fait pas partie : le `.gitignore` l\'a écarté au moment de `git add .` : `git log --oneline` montre maintenant votre commit.',
         },
       },
       {
@@ -3769,12 +3776,12 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '# Lister les branches locales (* = branche active)\n$ git branch\n* main\n  feature/login\n  fix/typo-header\n\n# Créer une nouvelle branche\n$ git branch feature/panier\n\n# Créer et basculer immédiatement (méthode classique)\n$ git checkout -b feature/panier\n\n# Méthode moderne (Git 2.23+)\n$ git switch -c feature/panier\nSwitched to a new branch \'feature/panier\'',
+            content: '# Lister les branches locales (* = branche active)\n$ git branch\n* main\n  feature/login\n  fix/typo-header\n\n# Créer une nouvelle branche\n$ git branch feature/panier\n\n# Créer et basculer immédiatement (méthode classique)\n$ git checkout -b feature/paiement\n\n# Méthode moderne (Git 2.23+)\n$ git switch -c feature/recherche\nSwitched to a new branch \'feature/recherche\'',
             label: 'Créer et lister des branches (Linux/macOS/Windows)',
           },
           {
             type: 'code',
-            content: '# Renommer une branche (ancien nom, puis nouveau nom)\n$ git branch feature/panier\n$ git branch -m feature/panier feature/cart\n\n# Supprimer une branche mergée\n$ git branch -d feature/login\n\n# Supprimer une branche non-mergée (force)\n$ git branch -D feature/experimental\n\n# Lister toutes les branches (locales + distantes)\n$ git branch -a\n* main\n  feature/login\n  remotes/origin/main\n  remotes/origin/develop',
+            content: '# Renommer une branche (ancien nom, puis nouveau nom)\n$ git branch feature/brouillon\n$ git branch -m feature/brouillon feature/cart\n\n# Supprimer une branche mergée\n$ git branch -d feature/login\n\n# Supprimer une branche non-mergée (force)\n$ git branch -D feature/experimental\n\n# Lister toutes les branches (locales + distantes)\n$ git branch -a\n* main\n  feature/login\n  remotes/origin/main\n  remotes/origin/develop',
             label: 'Gérer les branches',
           },
           {
@@ -3798,10 +3805,10 @@ export const curriculum: Module[] = [
             {
               instruction: 'Créez une branche nommée `feature/ma-feature` et basculez dessus.',
               hint: 'La théorie montre deux façons de créer et de basculer d\'un coup : l\'ancienne avec `-b`, la moderne avec `-c`.',
-              check: ({ state }) => state.git?.branch === 'feature/ma-feature',
+              check: ({ state }) => state.git?.branch === 'feature/ma-feature' && !mainHasFile(state, 'feature.txt'),
               warn: ({ state }) => {
                 const git = state.git;
-                if (git?.branch === 'main' && git.head?.['feature.txt'] !== undefined) return 'feature.txt vient d\'être commité sur main, avant la création de la branche. Cliquez sur « Réinitialiser » pour recommencer.';
+                if (mainHasFile(state, 'feature.txt')) return 'feature.txt vient d\'être commité sur main, avant la création de la branche. Cliquez sur « Réinitialiser » pour recommencer.';
                 if (git?.refs?.['feature/ma-feature']) return 'La branche feature/ma-feature existe, mais vous n\'êtes pas dessus. Il reste à basculer.';
                 if (git && git.branch !== 'main') return `Votre branche s'appelle ${git.branch}. L'exercice en attend une autre : feature/ma-feature. Créez-la de la même façon.`;
                 return undefined;
@@ -4493,7 +4500,7 @@ export const curriculum: Module[] = [
           },
           {
             type: 'tip',
-            content: 'La meilleure façon d\'éviter les conflits : merger/rebaser souvent depuis main. Un branche qui diverge pendant 2 semaines aura beaucoup plus de conflits qu\'une branche quotidiennement synchronisée.',
+            content: 'La meilleure façon d\'éviter les conflits : merger/rebaser souvent depuis main. Une branche qui diverge pendant 2 semaines aura beaucoup plus de conflits qu\'une branche quotidiennement synchronisée.',
           },
         ],
         exercise: {

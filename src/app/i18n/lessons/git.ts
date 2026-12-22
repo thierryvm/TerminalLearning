@@ -335,12 +335,12 @@ export const GIT_EN: ModuleBody = {
         },
         {
           content:
-            "# List the local branches (* = active branch)\n$ git branch\n* main\n  feature/login\n  fix/typo-header\n\n# Create a new branch\n$ git branch feature/panier\n\n# Create it and switch to it straight away (classic method)\n$ git checkout -b feature/panier\n\n# Modern method (Git 2.23+)\n$ git switch -c feature/panier\nSwitched to a new branch 'feature/panier'",
+            "# List the local branches (* = active branch)\n$ git branch\n* main\n  feature/login\n  fix/typo-header\n\n# Create a new branch\n$ git branch feature/panier\n\n# Create it and switch to it straight away (classic method)\n$ git checkout -b feature/paiement\n\n# Modern method (Git 2.23+)\n$ git switch -c feature/recherche\nSwitched to a new branch 'feature/recherche'",
           label: 'Create and list branches (Linux/macOS/Windows)',
         },
         {
           content:
-            '# Rename a branch (old name, then new name)\n$ git branch feature/panier\n$ git branch -m feature/panier feature/cart\n\n# Delete a merged branch\n$ git branch -d feature/login\n\n# Delete an unmerged branch (force)\n$ git branch -D feature/experimental\n\n# List all the branches (local + remote)\n$ git branch -a\n* main\n  feature/login\n  remotes/origin/main\n  remotes/origin/develop',
+            '# Rename a branch (old name, then new name)\n$ git branch feature/brouillon\n$ git branch -m feature/brouillon feature/cart\n\n# Delete a merged branch\n$ git branch -d feature/login\n\n# Delete an unmerged branch (force)\n$ git branch -D feature/experimental\n\n# List all the branches (local + remote)\n$ git branch -a\n* main\n  feature/login\n  remotes/origin/main\n  remotes/origin/develop',
           label: 'Manage branches',
         },
         {

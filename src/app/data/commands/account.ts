@@ -191,7 +191,7 @@ function renameState(state: TerminalState, base: string, from: string, to: strin
     if (name !== base || renamed.type !== 'directory') return renamed;
     return { ...renamed, children: renameChildren(renamed.children, (child) => child, other) };
   });
-  const { previousCwd, git, activity, gitConfig, shellVars, envVars } = state;
+  const { previousCwd, git, otherRepos, activity, gitConfig, shellVars, envVars } = state;
   return {
     ...state,
     user: state.user === from ? to : state.user,
@@ -202,6 +202,7 @@ function renameState(state: TerminalState, base: string, from: string, to: strin
     ...(shellVars && { shellVars: text(shellVars) }),
     ...(gitConfig && { gitConfig: text(gitConfig) }),
     ...(git && { git: { ...renameDeep(git, from, to), ...(git.repoPath && { repoPath: path(git.repoPath) }) } }),
+    ...(otherRepos && { otherRepos: otherRepos.map((g) => ({ ...renameDeep(g, from, to), ...(g.repoPath && { repoPath: path(g.repoPath) }) })) }),
     ...(activity && { activity: renameDeep(activity, from, to, renameLogins) }),
   };
 }
@@ -216,6 +217,7 @@ export function fromAccountView(view: TerminalState, before: TerminalState, view
   const after = renameState(view, base, before.account, LESSON_ACCOUNT);
   if (view.root === viewBefore.root) after.root = before.root;
   if (view.git && view.git === viewBefore.git) after.git = before.git;
+  if (view.otherRepos === viewBefore.otherRepos) after.otherRepos = before.otherRepos;
   if (view.envVars === viewBefore.envVars) after.envVars = before.envVars;
   if (view.activity && view.activity === viewBefore.activity) after.activity = before.activity;
   return after;

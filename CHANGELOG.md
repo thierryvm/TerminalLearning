@@ -5,6 +5,18 @@
 
 ---
 
+## 🌿 22 décembre 2026 — Chaque dossier garde son dépôt Git
+
+*Terminal · module Git · trois systèmes*
+
+**Le défi :** le terminal ne connaissait qu'un dépôt à la fois. Créer ou cloner un second projet faisait « disparaître » le premier, et des commandes citées par les leçons répondaient « not a git command ».
+
+**La décision :** chaque dossier garde son dépôt. `git revert` et les alias (`git config alias.lg`) fonctionnent, et une vraie commande non jouée ici, comme `git reflog`, se dit « non simulée ».
+
+**L'impact :** un débutant peut suivre la théorie de bout en bout sans perdre son exercice.
+
+---
+
 ## 🧪 22 décembre 2026 — Un « bravo » doit se mériter
 
 *Exercices · terminal · trois systèmes*

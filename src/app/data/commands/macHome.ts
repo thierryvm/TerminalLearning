@@ -33,13 +33,14 @@ function exchangeState(state: TerminalState): TerminalState {
   // No prototype, like every folder of the engine: `constructor` is an ordinary file name.
   const children: TerminalState['root']['children'] = Object.create(null);
   for (const [name, node] of Object.entries(state.root.children)) children[exchangeHome([name])[0]] = node;
-  const { previousCwd, git, envVars } = state;
+  const { previousCwd, git, otherRepos, envVars } = state;
   return {
     ...state,
     root: { ...state.root, children },
     cwd: exchangeHome(state.cwd),
     ...(previousCwd && { previousCwd: exchangeHome(previousCwd) }),
     ...(git?.repoPath && { git: { ...git, repoPath: exchangeHome(git.repoPath) } }),
+    ...(otherRepos && { otherRepos: otherRepos.map((g) => (g.repoPath ? { ...g, repoPath: exchangeHome(g.repoPath) } : g)) }),
     ...(envVars.HOME !== undefined && { envVars: { ...envVars, HOME: exchangeHomeVar(envVars.HOME) } }),
   };
 }
@@ -52,6 +53,7 @@ export function fromMacView(view: TerminalState, before: TerminalState, viewBefo
   const after = exchangeState(view);
   if (view.root === viewBefore.root) after.root = before.root;
   if (view.git && view.git === viewBefore.git) after.git = before.git;
+  if (view.otherRepos === viewBefore.otherRepos) after.otherRepos = before.otherRepos;
   if (view.envVars === viewBefore.envVars) after.envVars = before.envVars;
   return after;
 }
