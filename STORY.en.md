@@ -790,6 +790,12 @@ We counted before fixing: 80 exercises out of 82 gave their answer. The new rule
 
 Asking for a result has a price. You must accept every honest way, and not only the one you had in mind. So the exercise looks at what the command produced, and no longer only at what was typed.
 
+### The noise and the proof (22 December 2026)
+
+After eight lessons spent looking for flaws, it was time to change chairs. A defender does not see the attacker, they see lines: times, addresses, failures. The module on logs teaches how to make them talk.
+
+The last lesson sets a deliberate trap. One address fails eighteen times and draws all the attention. Another fails six times, then gets in. Many failed investigations come down to this gap: people looked at the noise instead of searching for the proof.
+
 ---
 
 ## Open epilogue

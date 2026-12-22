@@ -119,7 +119,7 @@ describe('in a lesson', () => {
     act(() => setCareerPath('admin-systeme-devops'));
     renderAt('/', <CareerPathLessonNote moduleId="reseau" lessonId="ssh" />);
     const note = screen.getByRole('complementary', { name: /Ton parcours : Administration système et DevOps/ });
-    expect(note).toHaveTextContent('étape 8/9, leçon à connaître');
+    expect(note).toHaveTextContent('étape 8/10, leçon à connaître');
     // Passing the lesson is module theory: the note says it does not validate the path.
     expect(note).toHaveTextContent('compte pour le module, pas pour ton parcours. Parcours : 0/3 niveaux');
     expect(note).toHaveTextContent('Tester une connexion et travailler à distance en SSH.');

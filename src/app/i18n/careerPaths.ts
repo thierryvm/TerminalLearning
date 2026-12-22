@@ -146,8 +146,9 @@ export const CAREER_PATHS_EN: Record<string, CareerPathText> = {
       'Configure the environment and automate your first tasks.',
       'Test a connection and work remotely over SSH.',
       'Close what is not needed, without cutting off your own access to the server.',
+      'Find the service that stopped last night, and who logged in.',
     ],
-    upcoming: ['Archives and disk', 'Investigating logs', 'Bash scripts', 'Linux system: apt, systemctl, journalctl'],
+    upcoming: ['Archives and disk', 'Bash scripts', 'Linux system: apt, systemctl'],
     mission: {
       title: 'The server is overloaded',
       pitch: 'Find out what is filling the disk and which service stopped last night.',
@@ -186,8 +187,9 @@ export const CAREER_PATHS_EN: Record<string, CareerPathText> = {
       'Read back what commands left behind, passwords included.',
       'Understand connections and SSH keys.',
       'See a machine through the eyes of an attacker, then close what they would have found.',
+      'The heart of the job: read the logs, spot the intrusion, piece the facts together and seal the evidence.',
     ],
-    upcoming: ['Investigating logs', 'Workstation hygiene and security', 'Bash scripts'],
+    upcoming: ['Understanding networks for security', 'Workstation hygiene and security', 'Bash scripts'],
     mission: {
       title: 'Who logged in last night?',
       pitch: 'Spot suspicious login attempts in a fictional log.',
@@ -209,9 +211,10 @@ export const CAREER_PATHS_EN: Record<string, CareerPathText> = {
       'Understand SSH keys and query a web server.',
       'Find a password forgotten in the history of a repository.',
       'A complete test, from mandate to report: reconnaissance, forgotten passwords, privilege escalation, web site, hardening. Every flaw found is fixed too.',
+      'See the attack from the other side: the traces you leave, and how a defender finds you.',
     ],
     upcoming: [
-      'Two modules to come: reading the logs of a server, understanding the network',
+      'One module to come: understanding the network, in attack and in defence',
       'Reconnaissance exam: 8 flags to capture, then 3 flaws to fix',
       'Privilege escalation and report exam, then the certificate',
     ],

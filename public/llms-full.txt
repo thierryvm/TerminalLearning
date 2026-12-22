@@ -19,7 +19,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ## Curriculum Structure
 
-12 modules, 87 lessons total. Modules unlock progressively as the learner completes prerequisites.
+13 modules, 92 lessons total. Modules unlock progressively as the learner completes prerequisites.
 
 ---
 
@@ -215,6 +215,20 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 | Le web en ligne de commande — Ce qu'un site montre sans le vouloir | `curl -I`, `curl`, `robots.txt`, `rm` | /app/learn/securite-offensive/web-ligne-de-commande |
 | Durcir une machine — Fermer ce qui ne sert pas | `sshd -T`, `sudo tee`, `Set-NetFirewallProfile` | /app/learn/securite-offensive/durcir-une-machine |
 | Le rapport — Ce que le client achète vraiment | `grep -v`, `>>`, `sha256sum`, `rm` | /app/learn/securite-offensive/rapport-pentest |
+
+---
+
+### Module 13 — Journaux et détection (5 lessons)
+
+**Goal**: Take the defender's side, on simulated machines only. Read the logs of a machine, spot an unusual login, count a brute-force attack and find out whether it succeeded, follow an attacker through a web access log, then lead an investigation alone and seal the evidence.
+
+| Lesson | Commands | URL |
+|--------|----------|-----|
+| Lire un journal — La mémoire de la machine | `journalctl -n -u -p`, `Get-WinEvent -LogName` | /app/learn/journaux/lire-un-journal |
+| Qui est entré ? — Lire les connexions | `who`, `last`, `query user`, `Format-List` | /app/learn/journaux/connexions |
+| La force brute — Compter pour comprendre | `grep -c`, `grep -oE`, `sort`, `uniq -c`, `Group-Object` | /app/learn/journaux/force-brute |
+| Le journal d'un site — Suivre un visiteur | `cut -d -f`, `grep`, `ForEach-Object` | /app/learn/journaux/journal-web |
+| Mission — La nuit du magasin de vélos | `echo`, `>>`, `sha256sum`, `Get-FileHash` | /app/learn/journaux/mission-enquete |
 
 ---
 
