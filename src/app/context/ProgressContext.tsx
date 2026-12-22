@@ -11,7 +11,7 @@ import {
 // loads in parallel with initial render, never blocking FCP.
 const supabaseLoader = import('../../lib/supabase');
 import type { ModuleUnlockStatus } from '../lib/unlocking';
-import { currentLessonKey, currentRows, oldKeysOf } from '../data/movedLessons';
+import { currentLessonKey, currentRows, leftFrom, oldKeysOf } from '../data/movedLessons';
 import { isStaleChunkError, reloadOnceForStaleChunk } from '../lib/lazyWithRetry';
 import { useFreeAccess } from '../lib/freeAccess';
 
@@ -229,8 +229,12 @@ function archiveRemoteProgress(client: SupabaseClient<Database>, userId: string,
     .is('archived_at', null);
   const scopes = new Set(restarts.map((r) => r.scope));
   if (scopes.has(EVERY_MODULE)) return request;
-  // Lessons that joined the module may still have their row under the old key.
-  return request.or([...scopes].flatMap((id) => [`lesson_id.like.${id}/*`, ...oldKeysOf(id).map((key) => `lesson_id.eq.${key}`)]).join(','));
+  // Lessons that joined or left the module may still have their row under the old key.
+  const ofModule = (id: string): string => {
+    const left = leftFrom(id).map((key) => `lesson_id.neq.${key}`);
+    return left.length ? `and(${[`lesson_id.like.${id}/*`, ...left].join(',')})` : `lesson_id.like.${id}/*`;
+  };
+  return request.or([...scopes].flatMap((id) => [ofModule(id), ...oldKeysOf(id).map((key) => `lesson_id.eq.${key}`)]).join(','));
 }
 
 /** Keeps `request` in `inFlight` until it settles. */
@@ -406,7 +410,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
 
           const { data, error } = await client
             .from('progress')
-            .select('lesson_id, completed, archived_at')
+            .select('lesson_id, completed, completed_at, archived_at')
             .eq('user_id', userId)
             .abortSignal(controller.signal);
 
@@ -418,13 +422,14 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
 
           // Server constraint (migration 036): `<module-id>/<lesson-id>`. One
           // malformed local key would reject the whole batch, so it is skipped.
-          const delta = [...new Set([...getDelta(local, remote), ...toMove])].filter((id) => LESSON_KEY_RX.test(id));
+          const delta = [...new Set([...getDelta(local, remote), ...toMove.keys()])].filter((id) => LESSON_KEY_RX.test(id));
           if (delta.length > 0) {
             const upserts = delta.map((lesson_id) => ({
               user_id: userId,
               lesson_id,
               completed: true as const,
-              completed_at: new Date().toISOString(),
+              // A lesson that changed module keeps its day: the teacher sees no activity that did not happen.
+              completed_at: toMove.get(lesson_id) ?? new Date().toISOString(),
               archived_at: null,
             }));
             const { error: upsertError } = await tracked(writes.current, client

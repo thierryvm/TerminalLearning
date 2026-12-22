@@ -1197,9 +1197,13 @@ class TooManyCommands extends Error {}
 
 /** Counts text read from or written to a file by the current line; stops the line past the limit. */
 function charge(text: string): string {
-  charged += text.length;
-  if (charged > MAX_LINE_CHARS) throw new LineTooLarge();
+  chargeSize(text.length);
   return text;
+}
+/** The same for text about to be made: `a` replaced by `aaaa`, again and again. */
+function chargeSize(size: number): void {
+  charged += size;
+  if (charged > MAX_LINE_CHARS) throw new LineTooLarge();
 }
 
 function readRefused(state: TerminalState, node: FSNode, env?: TerminalEnv): boolean {
@@ -4424,7 +4428,7 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
     // `(Get-Content file) -replace 'old', 'new'` → commands/psReplace.ts.
     const replaced = readPsReplace(trimmed);
     if (replaced && 'refused' in replaced) {
-      return { lines: [{ text: replaced.refused === 'quotes' ? 'Entourez de guillemets simples le texte cherché et son remplaçant : -replace \'ancien\', \'nouveau\'.' : 'Ce terminal d\'entraînement ne remplace que des textes simples, sans répétition ni groupe.', type: 'info' }], newState, status: 1 };
+      return { lines: [{ text: replaced.refused === 'method' ? 'Cette écriture marcherait dans un vrai PowerShell. Ce terminal-ci ne connaît que -replace \'ancien\', \'nouveau\'.' : replaced.refused === 'quotes' ? 'Entourez de guillemets simples le texte cherché et son remplaçant : -replace \'ancien\', \'nouveau\'.' : 'Ce terminal d\'entraînement ne remplace que des textes simples, sans répétition ni groupe.', type: 'info' }], newState, status: 1 };
     }
     if (replaced) {
       const path = /^\$profile$/i.test(replaced.path) ? PS_PROFILE_PATH : replaced.path;
@@ -4432,7 +4436,7 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
         return { lines: [{ text: `Get-Content: Cannot find path '${displayPathForEnv(resolvePath(newState, path), 'windows')}' because it does not exist.`, type: 'error' }], newState, status: 1 };
       }
       const read = cmdCat(newState, [path]);
-      return { lines: read.map((l) => (l.type === 'output' ? { ...l, text: charge(replaced.apply(l.text)) } : l)), newState, status: read.some((l) => l.type === 'error') ? 1 : 0 };
+      return { lines: read.map((l) => (l.type === 'output' ? { ...l, text: charge(replaced.apply(l.text, chargeSize)) } : l)), newState, status: read.some((l) => l.type === 'error') ? 1 : 0 };
     }
     // `(Get-Content file).Count` — number of lines, the PowerShell `wc -l`.
     const psCount = trimmed.match(/^\(\s*(?:get-content|gc|cat)\s+([^|]+?)\s*\)\.count$/i);

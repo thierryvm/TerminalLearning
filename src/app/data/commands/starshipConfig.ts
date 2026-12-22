@@ -174,7 +174,8 @@ type Node = { text: string } | { name: string } | { inside: Node[]; style: strin
 /** Null for a format Starship refuses: an unclosed `[`, a lone `)`… */
 function parseFormat(format: string): Node[] | null {
   let i = 0;
-  const until = (end: string): Node[] | null => {
+  const until = (end: string, depth = 0): Node[] | null => {
+    if (depth > 50) return null;
     const nodes: Node[] = [];
     let text = '';
     const flush = () => { if (text) nodes.push({ text }); text = ''; };
@@ -192,7 +193,7 @@ function parseFormat(format: string): Node[] | null {
       if (c === '[' || c === '(') {
         flush();
         i++;
-        const inside = until(c === '[' ? ']' : ')');
+        const inside = until(c === '[' ? ']' : ')', depth + 1);
         if (!inside) return null;
         if (c === '(') { nodes.push({ onlyIf: inside }); continue; }
         const style = /^\(([^)]*)\)/.exec(format.slice(i));

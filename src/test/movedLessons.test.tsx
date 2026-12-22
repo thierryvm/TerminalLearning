@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { act, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const sent = vi.hoisted(() => ({ rows: [] as { lesson_id: string }[] }));
+const sent = vi.hoisted(() => ({ rows: [] as { lesson_id: string; completed_at?: string }[] }));
 
 vi.mock('../lib/supabase', () => {
   const row = (lesson_id: string, archived_at: string | null = null) =>
@@ -19,7 +19,7 @@ vi.mock('../lib/supabase', () => {
     supabase: {
       from: () => ({
         select: () => selectBuilder,
-        upsert: (rows: { lesson_id: string }[]) => {
+        upsert: (rows: { lesson_id: string; completed_at?: string }[]) => {
           sent.rows.push(...rows);
           return { abortSignal: () => Promise.resolve({ error: null }) };
         },
@@ -37,7 +37,7 @@ vi.mock('../lib/supabase', () => {
 
 import { ProgressProvider, useProgress } from '@/app/context/ProgressContext';
 import { curriculum } from '@/app/data/curriculum';
-import { currentLessonKey, currentRows, MOVED_LESSONS, oldKeysOf } from '@/app/data/movedLessons';
+import { currentLessonKey, currentRows, leftFrom, MOVED_LESSONS, oldKeysOf } from '@/app/data/movedLessons';
 import { summarizeClassProgress } from '@/lib/teacher/classProgress';
 
 const exists = (key: string): boolean => curriculum.some((m) => m.lessons.some((l) => `${m.id}/${l.id}` === key));
@@ -52,6 +52,8 @@ describe('the list', () => {
     expect(currentLessonKey('navigation/pwd')).toBe('navigation/pwd');
     expect(currentLessonKey('constructor')).toBe('constructor');
     expect(oldKeysOf('personnaliser')).toHaveLength(3);
+    expect(leftFrom('variables')).toHaveLength(3);
+    expect(leftFrom('navigation')).toEqual([]);
   });
   it('has its redirects on the site, in both languages', () => {
     const { redirects } = JSON.parse(readFileSync('vercel.json', 'utf8')) as { redirects: { source: string; destination: string }[] };
@@ -67,14 +69,14 @@ describe('the rows of an account', () => {
   it('come back under today\'s keys, and are written again only when passed', () => {
     const { rows, toMove } = currentRows([row('variables/themes'), row('variables/invite', false), row('variables/cron')]);
     expect(rows.map((r) => r.lesson_id)).toEqual(['personnaliser/themes', 'personnaliser/invite', 'variables/cron']);
-    expect(toMove).toEqual(['personnaliser/themes']);
+    expect([...toMove.keys()]).toEqual(['personnaliser/themes']);
   });
   it('a lesson started again after the move is not brought back by its old row', () => {
     const { rows, toMove } = currentRows([row('variables/themes'), row('personnaliser/themes', true, '2026-12-23')]);
     expect(rows).toHaveLength(1);
     expect(rows[0].archived_at).toBe('2026-12-23');
-    expect(toMove).toEqual([]);
-    expect(currentRows([row('variables/themes', true, '2026-12-20')]).toMove).toEqual([]);
+    expect(toMove.size).toBe(0);
+    expect(currentRows([row('variables/themes', true, '2026-12-20')]).toMove.size).toBe(0);
   });
   it('count once for the teacher', () => {
     const base = { student_id: 's', display_name: 'A', enrolled_at: '2026-12-01', completed: true, completed_at: '2026-12-22' };
@@ -98,5 +100,7 @@ describe('a learner who passed them before the move', () => {
     await act(async () => { await new Promise((r) => setTimeout(r, 50)); });
     expect(screen.getByText(/:raccourcis,themes$/)).toBeTruthy();
     expect(sent.rows.map((r) => r.lesson_id).sort()).toEqual(['personnaliser/raccourcis', 'personnaliser/themes']);
+    // The day it was passed, not the day it moved.
+    expect(sent.rows.find((r) => r.lesson_id === 'personnaliser/themes')?.completed_at).toBe('2026-12-22T10:00:00Z');
   });
 });

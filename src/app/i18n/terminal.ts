@@ -1218,6 +1218,14 @@ const EXERCISE: Entry[] = [
   ],
   // Lesson « theme-perso »
   [
+    'Cette écriture marcherait dans un vrai PowerShell. Ce terminal-ci ne connaît que -replace \'ancien\', \'nouveau\'.',
+    'This would work in a real PowerShell. This terminal only knows -replace \'old\', \'new\'.',
+  ],
+  [
+    'Votre format écrit le signe à la main. Pour lui donner une couleur ici, remplacez-le par le module `$character`.',
+    'Your format writes the sign by hand. To give it a colour here, replace it with the `$character` module.',
+  ],
+  [
     'Les guillemets simples autour de l\'invite se sont perdus en route. Entourez toute la ligne de guillemets doubles, et le contenu de `PROMPT=` de guillemets simples, sans espace autour du `=`.',
     'The single quotes around the prompt got lost on the way. Put double quotes around the whole line, and single quotes around the content of `PROMPT=`, without a space around the `=`.',
   ],
@@ -1262,8 +1270,8 @@ const EXERCISE: Entry[] = [
     'There are still two lines. Write the format yourself, with only the three pieces.',
   ],
   [
-    'Le signe n\'a pas pris de couleur. Il s\'écrit entre crochets, et sa couleur juste après, entre parenthèses.',
-    'The sign took no colour. It is written in square brackets, and its colour right after, in round ones.',
+    'Le signe a disparu, ou n\'a pas de couleur. Il s\'écrit entre crochets, et sa couleur juste après, entre parenthèses.',
+    'The sign is gone, or has no colour. It is written in square brackets, and its colour right after, in round ones.',
   ],
   [
     'Le thème doit s\'appeler `moi` : un fichier `moi.zsh-theme`, dans `~/.oh-my-zsh/custom/themes`.',

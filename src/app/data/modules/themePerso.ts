@@ -40,14 +40,22 @@ const themeOn: LessonSetup = {
 // ── What the learner sees in ~/projets ──────────────────────────────────────
 
 const PROJECT = ['home', 'user', 'projets'];
-const pieces = (state: State, env: EnvId): PromptPiece[] => promptIn(state, PROJECT, env) ?? [];
+const pieces = (state: State, env: EnvId): PromptPiece[] => promptIn({ ...state, lastStatus: 0 }, PROJECT, env) ?? [];
 /** Told apart from the folder `projets` by its own piece: the branch is drawn after it. */
 const folderPiece = (state: State, env: EnvId): PromptPiece | undefined => pieces(state, env).find((p) => p.text.includes('projets'));
 const branchPiece = (state: State, env: EnvId): PromptPiece | undefined => {
   const all = pieces(state, env);
   return all.slice(all.findIndex((p) => p.text.includes('projets')) + 1).find((p) => p.text.includes(state.git?.branch ?? 'main'));
 };
-const signPiece = (state: State, env: EnvId): PromptPiece | undefined => pieces(state, env).filter((p) => p.text.trim()).pop();
+/** The last thing drawn, behind the branch. */
+const signPiece = (state: State, env: EnvId): PromptPiece | undefined => {
+  const all = pieces(state, env);
+  const branch = branchPiece(state, env);
+  return all.slice(branch ? all.findIndex((p) => sameLook(p, branch)) + 1 : 0).filter((p) => p.text.trim()).pop();
+};
+/** A branch shown outside a repository is a word, not the branch. */
+const frozen = (state: State, env: EnvId): boolean =>
+  (promptIn({ ...state, lastStatus: 0 }, ['home', 'user'], env) ?? []).some((p) => p.text.includes(state.git?.branch ?? 'main'));
 
 /** The background of this terminal, behind a text that has none of its own. */
 const SCREEN = [13, 17, 23];
@@ -93,11 +101,13 @@ const NO_BOX = 'Le dossier n\'a pas encore de fond. Un fond s\'écrit `bg:`, pui
 const NOT_A_COLOR = 'Cette couleur n\'existe pas pour Starship : il l\'a ignorée sans rien dire. Un code s\'écrit `#`, puis six signes de 0 à 9 ou de a à f.';
 const PART_MISSING = 'Il manque un morceau : il faut le dossier, la branche Git et le signe, dans cet ordre.';
 const TWO_LINES = 'Il reste deux lignes. Écrivez le format vous-même, avec seulement les trois morceaux.';
-const SIGN_FORMAT = 'Le signe n\'a pas pris de couleur. Il s\'écrit entre crochets, et sa couleur juste après, entre parenthèses.';
+const SIGN_FORMAT = 'Le signe a disparu, ou n\'a pas de couleur. Il s\'écrit entre crochets, et sa couleur juste après, entre parenthèses.';
+
+const SIGN_BY_HAND = 'Votre format écrit le signe à la main. Pour lui donner une couleur ici, remplacez-le par le module `$character`.';
 
 const oneLine = (state: State): boolean => {
   const text = pieces(state, 'linux').map((p) => p.text).join('');
-  return folderPiece(state, 'linux') !== undefined && branchPiece(state, 'linux') !== undefined && !text.trim().includes('\n') && !signPiece(state, 'linux')?.text.includes('main');
+  return folderPiece(state, 'linux') !== undefined && branchPiece(state, 'linux') !== undefined && !frozen(state, 'linux') && !text.trim().includes('\n') && signPiece(state, 'linux') !== undefined;
 };
 const linuxOn = (ctx: Ctx): string | undefined => (!kept(config(ctx)) ? LOST : starshipRuns(ctx.state) ? undefined : NO_THEME);
 const linuxChanged = (ctx: Ctx, look: (state: State, env: EnvId) => PromptPiece | undefined): boolean => !sameLook(look(ctx.state, 'linux'), look(ctx.prevState, 'linux'));
@@ -113,7 +123,7 @@ const keptMine = (ctx: Ctx): boolean => kept(config(ctx)) && themeFile(ctx.state
 const wornMine = (ctx: Ctx): boolean => ctx.state.shellVars?.ZSH_THEME === MINE;
 /** The branch is there now, and in the next window too. */
 const macShows = (ctx: Ctx, good: (piece: PromptPiece | undefined) => boolean): boolean =>
-  keptMine(ctx) && boxed(folderPiece(ctx.state, 'macos')) && [ctx.state, reopened(ctx)].every((s) => good(branchPiece(s, 'macos')));
+  keptMine(ctx) && boxed(folderPiece(ctx.state, 'macos')) && [ctx.state, reopened(ctx)].every((s) => good(branchPiece(s, 'macos')) && !frozen(s, 'macos'));
 
 const WRONG_FILE = 'Le thème doit s\'appeler `moi` : un fichier `moi.zsh-theme`, dans `~/.oh-my-zsh/custom/themes`.';
 const NO_FOLDER = 'Le fichier est là, mais l\'invite qu\'il dessine ne montre pas le dossier. Son code est `%1~`, et tout s\'écrit dans `PROMPT=`.';
@@ -129,6 +139,7 @@ function macAdvice(ctx: Ctx, good: (piece: PromptPiece | undefined) => boolean):
   if (!kept(config(ctx))) return LOST;
   if (themeFile(ctx.state) === undefined) return WRONG_FILE;
   if (!boxed(folderPiece(wearing(ctx.state), 'macos'))) return FOLDER_GONE;
+  if (frozen(wearing(ctx.state), 'macos')) return FROZEN;
   if (keptMine(ctx) && good(branchPiece(reopened(ctx), 'macos'))) return NOT_RELOADED;
   return keptMine(ctx) ? undefined : ONLY_TRIED;
 }
@@ -302,7 +313,7 @@ export const themePerso: Lesson = {
           if (ctx.env === 'linux') {
             const off = linuxOn(ctx);
             if (off || ctx.state.root === ctx.prevState.root) return off;
-            return folderPiece(ctx.state, 'linux') && branchPiece(ctx.state, 'linux') && !signPiece(ctx.state, 'linux')?.text.includes('main') ? TWO_LINES : PART_MISSING;
+            return folderPiece(ctx.state, 'linux') && branchPiece(ctx.state, 'linux') && !frozen(ctx.state, 'linux') && signPiece(ctx.state, 'linux') ? TWO_LINES : PART_MISSING;
           }
           if (ctx.env === 'macos') {
             if (themeFile(ctx.state) === undefined) return /zsh-theme/.test(ctx.command) && ctx.state.root !== ctx.prevState.root ? WRONG_FILE : undefined;
@@ -403,6 +414,7 @@ export const themePerso: Lesson = {
           if (ctx.env === 'linux') {
             const off = linuxOn(ctx);
             const piece = signPiece(ctx.state, 'linux');
+            if (!off && /^\s*format\s*=(?!.*\$(?:character|all)\b)/m.test((homeFileContent(ctx.state, '.config', 'starship.toml') ?? '').split(/^\s*\[/m)[0])) return SIGN_BY_HAND;
             if (off || !linuxChanged(ctx, signPiece)) return off;
             return piece?.color === undefined ? SIGN_FORMAT : piece.color === STARSHIP_SIGN ? undefined : TOO_DARK;
           }

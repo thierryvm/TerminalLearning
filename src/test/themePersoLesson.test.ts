@@ -87,6 +87,12 @@ describe('wrong answers get an explanation', () => {
     ['linux', 'a code without its sign', [L1, L2, "starship config git_branch.style '7dd3fc'"], 2, 'n\'existe pas'],
     ['linux', 'a branch too dark', [L1, L2, "starship config git_branch.style '#1e293b'"], 2, 'plus claire'],
     ['linux', 'a sign without its brackets', [L1, L2, L3, "starship config character.success_symbol '>'"], 3, 'entre crochets'],
+    ['linux', 'a sign that disappears', [L1, L2, L3, "starship config character.success_symbol '[>]'"], 3, 'disparu'],
+    ['linux', 'the sign turned off', [L1, L2, L3, 'starship config character.disabled true'], 3, 'disparu'],
+    ['linux', 'the sign after an error only', [L1, L2, L3, "starship config character.error_symbol '[x](#94a3b8)'", 'cat rien'], 3, ''],
+    ['linux', 'a sign written in the format', ["starship config format '$directory$git_branch> '", L2, L3, L4], 3, 'module `\\$character`'],
+    ['linux', 'the word main instead of the branch', ["starship config format '$directory main $character'"], 0, 'Il manque un morceau'],
+    ['macos', 'a branch frozen from inside the repository', [M1, M2, 'cd projets', `echo "PROMPT+='%F{#7dd3fc}$(git_prompt_info)%f> '" >> ${THEME}`, 'omz reload'], 2, 'trop tôt'],
     ['macos', 'another name', [`echo "PROMPT='%K{#334155} %1~ %k '" > ~/.oh-my-zsh/custom/themes/gris.zsh-theme`], 0, 'moi.zsh-theme'],
     ['macos', 'no background', [`echo "PROMPT='%F{#e2e8f0}%1~%f '" > ${THEME}`], 0, 'sans fond'],
     ['macos', 'no folder', [`echo "PROMPT='%K{#334155}%n%k '" > ${THEME}`], 0, 'ne montre pas le dossier'],
@@ -127,6 +133,8 @@ describe('mistakes the real shells refuse', () => {
       expect(said('windows', [W1, `${line} | Set-Content ~/moi.omp.json`])).toContain(message);
       expect(said('windows', [W1, `${line} | Set-Content ~/moi.omp.json`, 'Get-Content ~/moi.omp.json'])).toBe(kept);
     }
+    expect(said('windows', [W1, `(Get-Content ~/moi.omp.json).Replace("#ff479c","#334155") | Set-Content ~/moi.omp.json`, 'Get-Content ~/moi.omp.json'])).toBe(kept);
+    expect(said('windows', [W1, "(Get-Content -Raw ~/moi.omp.json) -replace 'a', 'b'"])).not.toContain('guillemets');
     expect(said('windows', ["(Get-Content ~/rien.json) -replace 'a', 'b'"])).toMatch(/^Get-Content: Cannot find path 'C:.*rien\.json' because it does not exist\.$/);
     expect(said('windows', ['Get-Content ~/memo.txt -Tail 1 -Encoding utf8'])).not.toContain('parameter');
   });
@@ -136,6 +144,24 @@ describe('mistakes the real shells refuse', () => {
   it('git_prompt_info answers in a repository of Oh My Zsh', () => {
     expect(said('macos', ['cd projets', 'git_prompt_info'])).toBe('git:(main)');
     expect(said('macos', ['git_prompt_info'])).toBe('');
+  });
+});
+
+describe('nothing keeps the engine busy', () => {
+  it('replacements that grow stop at the limit, before the text is made', () => {
+    const step = (n: number) => ` -replace 'a','${'a'.repeat(n)}'`;
+    const began = performance.now();
+    play('windows', ['echo a > ~/a.txt', `(gc ~/a.txt)${step(60).repeat(6)} | sc ~/b.txt`]);
+    expect(play('windows', ['echo a > ~/a.txt', `(gc ~/a.txt)${step(60).repeat(6)}`]).out.length).toBeLessThan(1000);
+    expect(performance.now() - began).toBeLessThan(2000);
+  });
+  it('a long line that is almost right is read at once', () => {
+    const began = performance.now();
+    play('windows', [`(gc a)${" -replace 'a'  ".repeat(300)}!`, `(gc a) ${" -replace 'a' , 'b'  ".repeat(300)}!`]);
+    expect(performance.now() - began).toBeLessThan(2000);
+  });
+  it('a format nested without end is no format', () => {
+    expect(() => play('linux', [`starship config format '${'('.repeat(9000)}'`])).not.toThrow();
   });
 });
 

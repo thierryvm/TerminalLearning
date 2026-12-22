@@ -5,14 +5,19 @@
  * Checked against PowerShell 7.7 on 22 December 2026.
  */
 const TEXT = String.raw`(?:'(?:[^']|'')*'|"[^"]*")`;
-const STEP = String.raw`\s*-([ci]?)replace\s*(${TEXT})\s*(?:,\s*(${TEXT})\s*)?`;
-const LINE = new RegExp(String.raw`^\(\s*(?:get-content|gc|cat|type)\s+(?:-path\s+)?('[^']*'|"[^"]*"|[^\s()|;]+)\s*\)((?:${STEP})+)$`, 'i');
+// Each piece takes the spaces after it, never before: one way to read a line, however long.
+const STEP = String.raw`-([ci]?)replace\s*(${TEXT})\s*(?:,\s*(${TEXT})\s*)?`;
+const LINE = new RegExp(String.raw`^\(\s*(?:get-content|gc|cat|type)\s+(?:-raw\s+)?(?:-path\s+)?('[^']*'|"[^"]*"|[^\s()|;]+)(?:\s+-raw)?\s*\)\s*((?:${STEP})+)$`, 'i');
 /** `(Get-Content file) -replace …` that LINE does not read: a text without quotes. */
 const ATTEMPT = /^\(\s*(?:get-content|gc|cat|type)\s+[^()|;]+\)\s*-[ci]?replace\b/i;
 
+/** `(Get-Content file).Replace('old', 'new')`: right in PowerShell, not read here. */
+const METHOD = /^\(\s*(?:get-content|gc|cat|type)\s+[^()|;]+\)\s*\.\s*replace\s*\(/i;
+
 export type PsReplace =
-  | { path: string; apply: (line: string) => string }
-  | { refused: 'quotes' | 'pattern' };
+  /** `grow` hears how many characters each step is about to add, and stops the line when it is too much. */
+  | { path: string; apply: (line: string, grow: (size: number) => void) => string }
+  | { refused: 'quotes' | 'pattern' | 'method' };
 
 const plain = (quoted: string): string => (quoted[0] === "'" ? quoted.slice(1, -1).replace(/''/g, "'") : quoted.slice(1, -1));
 
@@ -33,6 +38,7 @@ export function psReadMistake(text: string): string | undefined {
 /** Null for any other command. */
 export function readPsReplace(text: string): PsReplace | null {
   const found = LINE.exec(text.trim());
+  if (METHOD.test(text.trim())) return { refused: 'method' };
   if (!found) return ATTEMPT.test(text.trim()) ? { refused: 'quotes' } : null;
   const steps: { pattern: RegExp; by: string }[] = [];
   for (const [, mode, pattern, by] of found[2].matchAll(new RegExp(STEP, 'gi'))) {
@@ -42,5 +48,8 @@ export function readPsReplace(text: string): PsReplace | null {
     if (/[*+?{}()|]/.test(old.replace(/\\./g, '')) || /\\[^\W_]/.test(old) || fresh.includes('$') || (pattern[0] === '"' && /[$`]/.test(old))) return { refused: 'pattern' };
     try { steps.push({ pattern: new RegExp(old, mode.toLowerCase() === 'c' ? 'g' : 'gi'), by: fresh }); } catch { return { refused: 'pattern' }; }
   }
-  return { path: found[1].replace(/^(['"])(.*)\1$/, '$2'), apply: (line) => steps.reduce((l, { pattern, by }) => l.replace(pattern, () => by), line) };
+  return { path: found[1].replace(/^(['"])(.*)\1$/, '$2'), apply: (line, grow) => steps.reduce((l, { pattern, by }) => {
+    grow((l.match(pattern)?.length ?? 0) * by.length);
+    return l.replace(pattern, () => by);
+  }, line) };
 }

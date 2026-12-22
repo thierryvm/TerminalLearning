@@ -43,7 +43,6 @@
  * names); such a pass stays « declared », never « verified ».
  */
 import { curriculum, type EnvId, type Exercise } from '@/app/data/curriculum';
-import { currentLessonKey } from '@/app/data/movedLessons';
 import { progressExercise } from '@/app/data/exerciseSteps';
 import { withAccount } from '@/app/data/commands/account';
 import { stripComment } from '@/app/data/commands/shellSyntax';
@@ -141,7 +140,7 @@ export function replayExercise(
 
 /** The exercise of `module/lesson`, or why there is none. */
 export function findExercise(lessonKey: string): Exercise | 'unknown-lesson' | 'no-exercise' {
-  const [moduleId, lessonId, extra] = currentLessonKey(lessonKey).split('/');
+  const [moduleId, lessonId, extra] = lessonKey.split('/');
   if (!moduleId || !lessonId || extra !== undefined) return 'unknown-lesson';
   const lesson = curriculum.find((m) => m.id === moduleId)?.lessons.find((l) => l.id === lessonId);
   if (!lesson) return 'unknown-lesson';
