@@ -1,6 +1,6 @@
 /**
- * Lessons « raccourcis » and « invite » (module « Variables & Scripts »): make
- * the terminal your own. English in i18n/lessons/variables-perso.ts (same
+ * Lessons « raccourcis » and « invite » (module « Personnaliser son terminal »): make
+ * the terminal your own. English in i18n/lessons/personnaliser-invite.ts (same
  * blocks, same order). Behaviour checked in bash 5.2, zsh 5.9 and PowerShell 7.7.
  */
 import type { EnvId, ExerciseCheckContext, Lesson } from '../curriculum';
@@ -88,10 +88,10 @@ export const raccourcis: Lesson = {
     {
       type: 'text',
       content:
-        'Un alias est un raccourci : un nom court qui remplace une commande longue. Votre fichier `~/.bashrc` en contient déjà : `ll` y remplace `ls -la`. À vous de créer les vôtres, pour les commandes que vous tapez dix fois par jour.',
+        'Un alias est un raccourci : un nom court qui remplace une commande longue. Votre fichier `~/.bashrc`, que le terminal lit à chaque ouverture, en contient déjà : `ll` y remplace `ls -la`. À vous de créer les vôtres, pour les commandes que vous tapez dix fois par jour.',
       contentByEnv: {
         macos:
-          'Un alias est un raccourci : un nom court qui remplace une commande longue. Votre fichier `~/.zshrc` en contient déjà : `ll` y remplace `ls -la`. À vous de créer les vôtres, pour les commandes que vous tapez dix fois par jour.',
+          'Un alias est un raccourci : un nom court qui remplace une commande longue. Votre fichier `~/.zshrc`, que le terminal lit à chaque ouverture, en contient déjà : `ll` y remplace `ls -la`. À vous de créer les vôtres, pour les commandes que vous tapez dix fois par jour.',
         windows:
           'PowerShell connaît deux sortes de raccourcis. Un alias donne un deuxième nom à une commande, rien de plus : `ls` est un alias de `Get-ChildItem`. Une fonction garde une commande entière, avec son dossier et ses options. À vous de créer les vôtres, pour ce que vous tapez dix fois par jour.',
       },

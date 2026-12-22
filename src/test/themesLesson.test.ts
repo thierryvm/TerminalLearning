@@ -10,7 +10,7 @@ import { LESSON_SOLUTIONS } from '@/app/data/lessonSolutions';
 import { createInitialState, processCommand, type TerminalState } from '@/app/data/terminalEngine';
 import { promptIn } from '@/app/data/shellProbe';
 
-const exercise = curriculum.find((m) => m.id === 'variables')?.lessons.find((l) => l.id === 'themes')?.exercise as Exercise;
+const exercise = curriculum.find((m) => m.id === 'personnaliser')?.lessons.find((l) => l.id === 'themes')?.exercise as Exercise;
 const ALL: EnvId[] = ['linux', 'macos', 'windows'];
 const HOME = ['home', 'user'];
 
@@ -29,7 +29,7 @@ function play(env: EnvId, cmds: string[]) {
   }
   return { index, warn, out: out.join('\n'), prompt: (dir: string[] = HOME) => (promptIn(state, dir, env) ?? []).map((p) => p.text).join('') };
 }
-const solution = (env: EnvId): string[] => (LESSON_SOLUTIONS['variables/themes'] as Record<EnvId, string[]>)[env];
+const solution = (env: EnvId): string[] => (LESSON_SOLUTIONS['personnaliser/themes'] as Record<EnvId, string[]>)[env];
 
 const INIT = `echo 'eval "$(starship init bash)"' >> ~/.bashrc`;
 const GRUVBOX = 'starship preset gruvbox-rainbow -o ~/.config/starship.toml';

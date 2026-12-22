@@ -1,7 +1,7 @@
 /**
- * Lesson « themes » (module « Variables & Scripts »): Starship, Oh My Zsh and Oh
+ * Lesson « themes » (module « Personnaliser son terminal »): Starship, Oh My Zsh and Oh
  * My Posh, the Git branch in the prompt, and a help command of one's own.
- * English in i18n/lessons/variables-themes.ts (same blocks, same order).
+ * English in i18n/lessons/personnaliser-themes.ts (same blocks, same order).
  * Checked against the real tools on 22 December 2026 (commands/promptThemes.ts).
  */
 import type { EnvId, ExerciseCheckContext, Lesson } from '../curriculum';
@@ -27,10 +27,13 @@ const MEMO_FILE = 'memo.txt';
 /** What the installer of Oh My Zsh writes, followed by the lines the learner had. */
 const ZSHRC = 'export ZSH="$HOME/.oh-my-zsh"\nZSH_THEME="robbyrussell"\nplugins=(git)\nsource $ZSH/oh-my-zsh.sh\n\n# Mes lignes\nsetopt hist_ignore_space\nsetopt hist_ignore_dups\nalias ll="ls -la"\nalias la="ls -a"\nexport PATH=$PATH:/usr/local/bin';
 
+/** The example Oh My Zsh leaves in the learner's folder of themes. */
+const EXAMPLE_THEME = '# Put your custom themes in this folder.\n# See: https://github.com/ohmyzsh/ohmyzsh/wiki/Customization#overriding-and-adding-themes\n#\n# Example:\n\nPROMPT="%{$fg[red]%}%n%{$reset_color%}@%{$fg[blue]%}%m %{$fg[yellow]%}%~ %{$reset_color%}%% "';
+
 const folder = (children: Record<string, FSNode>, owner = 'user'): DirectoryNode => ({ type: 'directory', permissions: 'drwxr-xr-x', owner, group: owner, children });
 
 /** The tool is installed, ~/projets is a repository, and the memo waits in the home folder. */
-const readyForThemes: LessonSetup = {
+export const readyForThemes: LessonSetup = {
   apply: (s, env = 'linux'): State => {
     const base = withOwnFiles(withGit(openTerminal.apply(s, env), env, {}, true), env, { [MEMO_FILE]: MEMO[env] });
     const home = { ...base, cwd: ['home', 'user'] };
@@ -41,7 +44,7 @@ const readyForThemes: LessonSetup = {
       return { ...home, root: withNode(withNode(home.root, ['usr'], usr), ['home', 'user', '.config'], folder({})) };
     }
     const root = withNode(withNode(home.root, ['home', 'user', '.zshrc'], file(ZSHRC, '-rw-r--r--')), ['home', 'user', '.oh-my-zsh'],
-      folder({ 'oh-my-zsh.sh': file('# Oh My Zsh', '-rw-r--r--'), custom: folder({}), plugins: folder({}), themes: folder({}) }));
+      folder({ 'oh-my-zsh.sh': file('# Oh My Zsh', '-rw-r--r--'), custom: folder({ themes: folder({ 'example.zsh-theme': file(EXAMPLE_THEME, '-rw-r--r--') }) }), plugins: folder({}), themes: folder({}) }));
     return {
       ...home, root,
       envVars: { ...home.envVars, ZSH: '/Users/user/.oh-my-zsh' },

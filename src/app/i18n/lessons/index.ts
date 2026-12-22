@@ -15,6 +15,7 @@ import { JOURNAUX_EN } from './journaux';
 import { SECURITE_RESEAU_EN } from './securite-reseau';
 import { LECTURE_EN } from './lecture';
 import { NAVIGATION_EN } from './navigation';
+import { PERSONNALISER_EN } from './personnaliser';
 import { PERMISSIONS_EN } from './permissions';
 import { PROCESSUS_EN } from './processus';
 import { REDIRECTION_EN } from './redirection';
@@ -31,6 +32,7 @@ export const LESSONS_EN: Record<string, ModuleBody> = {
   processus: PROCESSUS_EN,
   redirection: REDIRECTION_EN,
   variables: VARIABLES_EN,
+  personnaliser: PERSONNALISER_EN,
   reseau: RESEAU_EN,
   git: GIT_EN,
   'github-collaboration': GITHUB_COLLABORATION_EN,
