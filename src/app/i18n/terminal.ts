@@ -293,6 +293,7 @@ const ENGINE: Entry[] = [
   ['{0}{1}: script interrompu après {2} lignes exécutées (limite du simulateur)', '{0}{1}: script stopped after {2} lines run (simulator limit)'],
   ['ssh-keygen -{0} n\'est pas simulé dans ce terminal : essayez-le dans le terminal de votre ordinateur.', 'ssh-keygen -{0} is not simulated in this terminal: try it in the terminal of your computer.'],
   ['{0}: commande introuvable.', '{0}: command not found.'],
+  ['{0} est une commande de Windows (PowerShell), absente de ce shell.', '{0} is a Windows (PowerShell) command; this shell does not have it.'],
   ['{0}: commande introuvable. Tapez \'help\' pour la liste des commandes.', '{0}: command not found. Type \'help\' for the list of commands.'],
   ['Le paramètre -{0} de Compare-Object n\'est pas simulé dans ce terminal d\'entraînement.', `The -{0} parameter of Compare-Object ${NOT_SIMULATED}`],
   [

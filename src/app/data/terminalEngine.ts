@@ -1,5 +1,6 @@
 // Types are defined in ./commands/types.ts and re-exported here for backward compatibility.
 import { UNIX_ONLY } from './unixOnly';
+import { isPowerShellName } from './commands/psOnly';
 import type { TerminalEnv, FileNode, DirectoryNode, FSNode, GitCommit, GitState, TerminalState, CommandOutput, OutputLine, OutputPart } from './commands/types';
 export type { TerminalEnv, FileNode, DirectoryNode, FSNode, GitCommit, GitState, TerminalState, CommandOutput, OutputLine };
 
@@ -2629,8 +2630,8 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
   const parts = parseArgs(text, expansionVars(state, env));
   state = withSubstituted(state);
   const cmd = (parts[0] ?? '').toLowerCase();
-  const unixOnly = env === 'windows' ? unixOnWindows(parts[0] ?? '', state) : null;
-  if (unixOnly) return unixOnly;
+  const otherSystem = env === 'windows' ? unixOnWindows(parts[0] ?? '', state) : powerShellOnUnix(parts[0] ?? '', state);
+  if (otherSystem) return otherSystem;
   const args = parts.slice(1);
   const flags = args.filter((a) => a.startsWith('-'));
   const operands = args.filter((a) => !a.startsWith('-'));
@@ -4112,6 +4113,13 @@ function unixOnWindows(typed: string, state: TerminalState): CommandOutput | nul
   return { ...missing, lines: [...missing.lines, unixHint(typed, instead)] };
 }
 
+/** `Get-ChildItem` typed in bash or zsh: not found, with a word on where it lives. Null for any other command. */
+function powerShellOnUnix(typed: string, state: TerminalState): CommandOutput | null {
+  if (!isPowerShellName(typed.toLowerCase())) return null;
+  const missing = commandNotFound(typed, state);
+  return { ...missing, lines: [...missing.lines, { text: `${typed} est une commande de Windows (PowerShell), absente de ce shell.`, type: 'info' }] };
+}
+
 /** Builtins of bash and zsh whose whole point is the shell itself: status, variables, exact text. */
 function unixBuiltin(cmd: string, args: string[], state: TerminalState, env: TerminalEnv): CommandOutput | null {
   switch (cmd) {
@@ -4391,7 +4399,7 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
     const aliased = runPsAlias(cmd, args, newState);
     if (aliased) return aliased;
   }
-  const special = env === 'windows' ? unixOnWindows(parts[0], newState) : unixBuiltin(cmd, args, newState, env);
+  const special = env === 'windows' ? unixOnWindows(parts[0], newState) : powerShellOnUnix(parts[0], newState) ?? unixBuiltin(cmd, args, newState, env);
   if (special) return special;
 
   // The macOS firewall has no short name: it is started by its path.
