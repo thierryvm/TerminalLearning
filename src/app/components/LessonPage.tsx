@@ -194,8 +194,7 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
 
   useLessonSEO(mod, lesson, moduleId, lessonId);
   // The learner's name in the terminal, and in the lesson texts that show the same machine.
-  const account = useMemo(() => terminalAccount(user), [user]);
-  const mine = (text: string) => showAccount(text, account);
+  const accountName = useMemo(() => terminalAccount(user), [user]);
   const alreadyCompleted = isLessonCompleted(moduleId, lessonId);
   // « Réinitialiser » shows the exercise as never done. The lesson keeps its
   // place in the progress: the button also serves to get out of a dead end.
@@ -210,11 +209,17 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
     requestAnimationFrame(() => terminalPane.current?.focus());
   };
   // One number per terminal mount: « Réinitialiser », every environment change
-  // and signing in or out (another account name) open a new session. Never reused, so going Linux → Windows → Linux
+  // and another account name before the first command open a new session. Never reused, so going Linux → Windows → Linux
   // cannot bring back the steps done in the first, discarded terminal.
-  const [terminal, setTerminal] = useState({ env: selectedEnv, account, session: 0 });
-  if (terminal.env !== selectedEnv || terminal.account !== account) setTerminal({ env: selectedEnv, account, session: terminal.session + 1 });
-  const session = terminal.session;
+  const [terminal, setTerminal] = useState({ env: selectedEnv, account: accountName, session: 0 });
+  // The last session a command was typed in. A new name (nickname saved in another
+  // tab, late sign-in) waits for the next session rather than erase work in progress.
+  const [typedIn, setTypedIn] = useState(-1);
+  if (terminal.env !== selectedEnv || (terminal.account !== accountName && typedIn !== terminal.session)) {
+    setTerminal({ env: selectedEnv, account: accountName, session: terminal.session + 1 });
+  }
+  const { session, account } = terminal;
+  const mine = (text: string) => showAccount(text, account);
   // The exercise starts over with each session: progress belongs to the one it was made in.
   const [progress, setProgress] = useState({ session, step: 0 });
   const step = progress.session === session ? progress.step : 0;
@@ -243,6 +248,7 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
     (command: string) => {
       if (transcript.current.session !== session) transcript.current = { session, commands: [] };
       transcript.current.commands.push(command);
+      setTypedIn(session);
     },
     [session]
   );
@@ -286,7 +292,7 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
   );
 
   const startOver = () => {
-    setTerminal((t) => ({ ...t, session: t.session + 1 }));
+    setTerminal((t) => ({ ...t, account: accountName, session: t.session + 1 }));
     setStartedOver(true);
   };
 

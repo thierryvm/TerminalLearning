@@ -10,6 +10,7 @@ import { curriculum, type EnvId } from '@/app/data/curriculum';
 import { drawFoundations, examSeed, gradeFoundations } from '@/app/data/exams/fondations';
 import { LESSON_SOLUTIONS } from '@/app/data/lessonSolutions';
 import { createInitialState, getPrompt, getTabCompletions, processCommand, type TerminalState } from '@/app/data/terminalEngine';
+import type { DirectoryNode, FSNode } from '@/app/data/commands/types';
 import { terminalAccount, toAccountName } from '@/lib/username';
 import { replayFoundations } from '@/lib/verify/replayExam';
 import { findExercise, replayLesson } from '@/lib/verify/replayExercise';
@@ -20,6 +21,8 @@ const ENVS: EnvId[] = ['linux', 'macos', 'windows'];
 const NAMES = ['thierry', 'jean-pierre', 'git', 'notes', 'log', 'abcdefghijklmnop', 'x'];
 const cases = curriculum.flatMap((m) => m.lessons.filter((l) => l.exercise).flatMap((l) => ENVS.map((env) => ({ key: `${m.id}/${l.id}`, env }))));
 const solutionOf = (key: string, env: EnvId) => LESSON_SOLUTIONS[key][env] ?? LESSON_SOLUTIONS[key].all ?? [];
+
+const fileTexts = (node: FSNode): string[] => (node.type === 'file' ? [node.content] : Object.values(node.children).flatMap(fileTexts));
 
 function run(env: EnvId, commands: string[], name?: string, start: TerminalState = createInitialState(env)) {
   let state = withAccount(start, name);
@@ -40,6 +43,23 @@ describe('exercises are judged the same whatever the name', () => {
       expect(replayLesson({ lessonKey: key, env, commands, account }), account).toEqual(passed);
       // The answer as the lesson page writes it for this learner.
       expect(replayLesson({ lessonKey: key, env, commands: commands.map((c) => showAccount(c, account)), account }), account).toEqual(passed);
+    }
+  });
+
+  it('no name taken from the words of an exercise makes it impossible', () => {
+    // `pain` could not pass the lesson that sorts a shopping list (found in review, 22 December 2026).
+    for (const { key, env } of cases) {
+      const exercise = findExercise(key);
+      if (typeof exercise === 'string') throw new Error(exercise);
+      const commands = solutionOf(key, env);
+      const start = exercise.setup ? exercise.setup.apply(createInitialState(env), env) : createInitialState(env);
+      const { out, state } = run(env, commands, undefined, start);
+      // Whole lines and whole fields are where a name could be mistaken for the account.
+      const texts = [...out, ...commands, ...Object.values((state.root.children.home as DirectoryNode).children).flatMap(fileTexts)];
+      const words = new Set(texts.flatMap((t) => t.split('\n')).flatMap((l) => [l, ...l.split(/[,;:]/)]).map((w) => w.trim()).filter(isAccountName));
+      for (const account of words) {
+        expect(replayLesson({ lessonKey: key, env, commands, account }).ok, `${key} ${env} ${account}`).toBe(true);
+      }
     }
   });
 
@@ -116,6 +136,20 @@ describe('the machine is the learner\'s', () => {
   });
 });
 
+describe('what the learner writes stays theirs', () => {
+  it('leaves a word equal to `user` or to the name alone in a file', () => {
+    expect(run('linux', ['printf "alice\\nuser\\nthierry\\n" > noms.txt', 'cat noms.txt', 'grep -c user noms.txt'], 'thierry').out).toEqual(['alice', 'user', 'thierry', '1']);
+  });
+
+  it('lists in history the command as typed', () => {
+    expect(run('linux', ['cd /home/user/Documents', 'cd ~'], 'thierry').state.commandHistory).toEqual(['cd /home/user/Documents', 'cd ~']);
+  });
+
+  it('understands a quoted account', () => {
+    expect(run('linux', ['find . -name notes.txt -user "user"', "find . -name notes.txt -user 'thierry'"], 'thierry').out).toEqual(['./Documents/notes.txt', './Documents/notes.txt']);
+  });
+});
+
 describe('texts', () => {
   it('leaves alone what is not the account of this machine', () => {
     for (const t of ['git config user.name', '1 user, load', 'scp a user@serveur.example.com:/home/user/', 'https://github.com/user/repo.git', 'postgresql://user:password@host', '/home/username', 'user-agent']) {
@@ -148,14 +182,14 @@ describe('the name', () => {
 
   it.each([
     ['Thierry', 'thierry'], ['Éloïse', 'eloise'], ['Jean Pierre', 'jean-pierre'], ['dark_hamster!', 'dark-hamster'], ['42max', 'max'],
-    ['--x--', 'x'], ['Maximilien-Alexandre', 'maximilien-alexa'], ['Alice', 'alice1'], ['ROOT', 'root1'], ['Projets', 'projets1'], ['constructor', 'constructor1'],
+    ['--x--', 'x'], ['Maximilien-Alexandre', 'maximilien-alexa'], ['Alice', 'alice1'], ['ROOT', 'root1'], ['constructor', 'constructor1'],
     ['../../etc', 'etc'], ['a$(whoami)', 'a-whoami'], ['<img src=x>', 'img-src-x'], ['Bjørn', 'bjorn'],
   ])('%s → %s', (raw, name) => {
     expect(toAccountName(raw)).toBe(name);
     expect(isAccountName(name)).toBe(true);
   });
 
-  it.each(['', '   ', '!!!', '123', '王', 'user', 'USER'])('%j gives none', (raw) => expect(toAccountName(raw)).toBeUndefined());
+  it.each(['', '   ', '!!!', '123', '王', 'user', 'USER', 'secret@example.com'])('%j gives none', (raw) => expect(toAccountName(raw)).toBeUndefined());
 
   it('takes the nickname, then the first name, then the GitHub login, never the email', () => {
     expect(terminalAccount(user({ terminal_name: 'Neo', full_name: 'Thierry V' }))).toBe('neo');

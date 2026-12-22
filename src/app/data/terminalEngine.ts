@@ -3637,7 +3637,10 @@ export function processCommand(state: TerminalState, input: string, env: Termina
   // `/home/user`, copied from a lesson or a hint, is the learner's own folder.
   const line = state.account ? renameInCommand(input, LESSON_ACCOUNT, state.account) : input;
   const result = inSession(state, env, () => processLine(view, line, env));
-  return { ...result, newState: fromSession(result.newState, state, view, env) };
+  const newState = fromSession(result.newState, state, view, env);
+  // `history` lists what was typed, not the path it stands for.
+  if (line !== input) newState.commandHistory = newState.commandHistory.map((c, i, all) => (i === all.length - 1 && c === line.trim() ? input.trim() : c));
+  return { ...result, newState };
 }
 
 /** Where the accounts live: `/Users` on a Mac. */

@@ -4,10 +4,12 @@
  * `C:\Users\thierry`, `whoami`, the owner in `ls -l`…
  *
  * As for the Mac's `/Users` (macHome.ts), the STORED state never changes: its
- * account is always `user`. The lessons, the exercise checks, the épreuves and
- * the server replay read it, so none of them can depend on a name. A command
- * works on a view of the state where `user` carries the learner's name, and the
- * result is brought back. Putting the name on `state.user` alone broke the
+ * account, home folder and file owners are always `user`. The lessons, the
+ * exercise checks, the épreuves and the server replay read it, so the verdict
+ * does not depend on the name. A command works on a view of the state where
+ * `user` carries the learner's name, and the result is brought back. What a
+ * command derives from the name stays as it is: a commit hash, an SSH key, an
+ * archive, the text `whoami > f` wrote (a check that reads it uses `accountOf`). Putting the name on `state.user` alone broke the
  * chmod and chown lessons (15 December): the files still belonged to `user`.
  *
  * The name comes from the learner: only `isAccountName` values are accepted,
@@ -24,8 +26,6 @@ export const LESSON_ACCOUNT = 'user';
 const TAKEN = new Set([
   'user', 'root', 'alice', 'claire', 'deploy', 'admin', 'www-data', 'nobody', 'nogroup', 'devs', 'staff', 'sudo',
   'wheel', 'shadow', 'daemon', 'public', 'shared', 'default', 'constructor',
-  // A line holding only one of these is a folder, a branch or a remote of the lessons, not a `whoami`.
-  'home', 'users', 'documents', 'downloads', 'desktop', 'projets', 'site', 'journaux', 'audit', 'ia', 'main', 'origin',
 ]);
 
 export const MAX_ACCOUNT_LENGTH = 16;
@@ -88,10 +88,6 @@ const renameLogins = (text: string, from: string, to: string): string =>
     .replace(new RegExp(`\\b(of user|(?:publickey|password) for) ${from}(?![\\w-])`, 'g'), `$1 ${to}`)
     .replace(new RegExp(`^([ >]?)${from}(?=\\s+(?:pts/|tty|console|rdp-))`, 'gm'), `$1${to}`);
 
-/** A file the learner filled with `whoami`: a line that is only the name. */
-const renameInFile = (text: string, from: string, to: string): string =>
-  text.includes(from) ? renameInText(text, from, to).replace(new RegExp(`^${from}$`, 'gm'), to) : text;
-
 /** The same, plus the places where a command line takes an account: `chown user f`, `id user`, `icacls f /grant "user:(R)"`. */
 export function renameInCommand(command: string, from: string, to: string): string {
   if (!command.toLowerCase().includes(from)) return command;
@@ -100,7 +96,7 @@ export function renameInCommand(command: string, from: string, to: string): stri
     .replace(new RegExp(`\\b(chown\\s+(?:-\\S+\\s+)*)(["']?)${from}(?=["':\\s]|$)`, 'gi'), `$1$2${to}`)
     .replace(new RegExp(`\\b(chown\\s+(?:-\\S+\\s+)*["']?[\\w-]*:|chgrp\\s+(?:-\\S+\\s+)*)${from}(?=["'\\s]|$)`, 'gi'), `$1${to}`)
     .replace(new RegExp(`\\b((?:id|groups|last|su|sudo\\s+-u)\\s+(?:-\\S*\\s+)*)${from}${end}`, 'gi'), `$1${to}`)
-    .replace(new RegExp(`(\\s-(?:user|group)\\s+)${from}${end}`, 'gi'), `$1${to}`)
+    .replace(new RegExp(`(\\s-(?:user|group)\\s+["']?)${from}${end}`, 'gi'), `$1${to}`)
     .replace(new RegExp(`(["'\\s\\\\])${from}(?=:\\(|:[rwf]\\b)`, 'gi'), `$1${to}`);
 }
 
@@ -142,7 +138,7 @@ function renameNode(node: FSNode, from: string, to: string): FSNode {
   const owner = node.owner === from ? to : node.owner;
   const group = node.group === from ? to : node.group;
   if (node.type === 'file') {
-    const content = renameInFile(node.content, from, to);
+    const content = renameInText(node.content, from, to);
     return owner === node.owner && group === node.group && content === node.content
       ? node
       : { ...node, owner, group, content, size: node.size + content.length - node.content.length };
@@ -165,7 +161,7 @@ function renameChildren(
 const NAME_FIELDS = new Set(['author', 'user', 'owner']);
 
 /** Every text of `value`, renamed. What does not change keeps its identity. */
-function renameDeep<T>(value: T, from: string, to: string, text = renameInFile, field = ''): T {
+function renameDeep<T>(value: T, from: string, to: string, text = renameInText, field = ''): T {
   if (typeof value === 'string') {
     return (NAME_FIELDS.has(field) && value === from ? to : text(value, from, to)) as T;
   }
@@ -228,9 +224,11 @@ export function fromAccountView(view: TerminalState, before: TerminalState, view
 export function asLessonAccount<T extends { command: string; lines: OutputLine[]; state: TerminalState }>(ctx: T): T {
   const name = ctx.state.account;
   if (!name) return ctx;
+  // A line that is only the name is the account when the command asks for it; elsewhere it is a word (`sort courses.txt`).
+  const asksName = /\b(whoami|id|user|username)\b/i.test(ctx.command);
   const back = (text: string) => {
     if (!text.includes(name)) return text;
-    if (text === name) return LESSON_ACCOUNT;
+    if (asksName && text === name) return LESSON_ACCOUNT;
     return renameLogins(text, name, LESSON_ACCOUNT);
   };
   return {

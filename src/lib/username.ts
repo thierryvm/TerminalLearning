@@ -11,6 +11,8 @@ export const TERMINAL_NAME_KEY = 'terminal_name';
  * (`alice`, `root`) gets a `1`, as an administrator would do.
  */
 export function toAccountName(raw: string): string | undefined {
+  // An email address, even typed by mistake, never becomes a name on screen.
+  if (raw.includes('@')) return undefined;
   const name = raw
     .slice(0, 200)
     .normalize('NFD')
@@ -45,7 +47,7 @@ export function chosenTerminalName(user: User | null): string {
 export function defaultTerminalName(user: User | null): string | undefined {
   const meta = user?.user_metadata ?? {};
   for (const value of [meta.full_name, meta.user_name, meta.preferred_username] as unknown[]) {
-    if (typeof value !== 'string' || value.includes('@')) continue;
+    if (typeof value !== 'string') continue;
     const name = toAccountName(value.trim().split(/\s+/)[0] ?? '');
     if (name) return name;
   }

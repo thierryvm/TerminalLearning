@@ -385,7 +385,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
         <span className={`ml-2 text-xs font-mono ${ENV_PROMPT_COLOR[environment]}`}>
           {ENV_TITLE_LABEL[environment]}
         </span>
-        <span className="text-[var(--github-text-secondary)] text-xs font-mono">
+        <span className="text-[var(--github-text-secondary)] text-xs font-mono truncate min-w-0">
           — {accountOf(activeState)}@{activeState.hostname}
         </span>
       </div>
