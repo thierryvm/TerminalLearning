@@ -61,6 +61,9 @@ export function initSentry() {
   Sentry.init({
     dsn,
     tunnel: '/api/sentry-tunnel',
+    // Since v11 the SDK asks Sentry to record the sender's IP by default. We do
+    // not want visitors' IPs, and behind the tunnel it is our server's anyway.
+    dataCollection: { userInfo: false },
     environment: import.meta.env.MODE,
     integrations: [Sentry.browserTracingIntegration()],
     // Capture 10% of transactions in production, 100% in dev
