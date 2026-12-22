@@ -68,8 +68,9 @@ function PromptSpan({ env, dir = '' }: { env: SelectedEnvironment; dir?: string 
   if (env === 'macos') {
     return (
       <>
-        <span className="text-violet-400">➜</span>
-        <span className="text-[var(--github-text-secondary)]">{`  ${dir ? `~/${dir}` : '~'} `}</span>
+        {/* zsh on a new Mac: PS1="%n@%m %1~ %# ", the last folder only. */}
+        <span className="text-violet-400">user@{DEMO_HOST}</span>
+        <span className="text-[var(--github-text-secondary)]">{` ${dir ? dir.split('/').pop() : '~'} % `}</span>
       </>
     );
   }

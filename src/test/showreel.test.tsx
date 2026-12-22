@@ -132,6 +132,8 @@ describe('Showreel — content stays true', () => {
     render(<Showreel />);
     const text = panel().textContent ?? '';
     expect(text.match(/documents {2}downloads {2}projets/g)).toHaveLength(2);
+    expect(text).toContain('user@terminal-lab:~$ ls');
+    expect(text).toContain('user@terminal-lab ~ % ls');
     expect(text).toContain('Get-ChildItem -Name');
   });
 

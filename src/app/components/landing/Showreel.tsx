@@ -85,7 +85,7 @@ const SYSTEMS = [
   },
   {
     id: 'macos', label: 'macOS', shell: 'zsh', accent: 'text-violet-400',
-    prompt: (<><span className="text-violet-400">➜</span><span className="text-[var(--github-text-secondary)]">{'  ~ '}</span></>),
+    prompt: (<><span className="text-violet-400">user@{DEMO_HOST}</span><span className="text-[var(--github-text-secondary)]">{' ~ % '}</span></>),
     demo: SYSTEM_DEMOS.macos,
   },
   {

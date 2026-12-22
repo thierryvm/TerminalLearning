@@ -115,6 +115,14 @@ describe('TerminalPreview — prompts and colours as in the practice terminal', 
     expect(container.querySelector('.text-left')!.textContent).toContain('PS C:\\Users\\user\\projets> ');
   });
 
+  it('macOS: the default zsh prompt of a new Mac, with the last folder only', () => {
+    localStorage.setItem('tl-environment', 'macos');
+    const { container } = renderPreview(true);
+    const text = container.querySelector('.text-left')!.textContent;
+    expect(text).toContain('user@terminal-lab ~ % ls');
+    expect(text).toContain('user@terminal-lab projets % mkdir site');
+  });
+
   it('colours folders like the practice terminal', () => {
     const { container } = renderPreview(true);
     const folders = [...container.querySelectorAll('[data-kind="directory"]')].map((el) => el.textContent);
