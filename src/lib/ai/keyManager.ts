@@ -53,7 +53,7 @@ function assertProvider(p: Provider): void {
   }
 }
 
-/** `saveKey` could not store the key: the browser blocks storage, or it is full. */
+/** The browser refused to write or clear storage: it is blocked, or full. */
 export class KeyStorageError extends Error {
   constructor() {
     super('Browser storage unavailable');
@@ -82,12 +82,16 @@ function readPlainKey(provider: Provider): string | null {
   }
 }
 
-/** Best effort: what the browser will not let us reach cannot be read back either. */
-function removeStored(name: 'localStorage' | 'sessionStorage', key: string): void {
+/**
+ * Never throws. Returns false when the browser blocks storage: an entry saved
+ * before the block may still be on disk, and come back once it is lifted.
+ */
+function removeStored(name: 'localStorage' | 'sessionStorage', key: string): boolean {
   try {
-    getStorage(name)?.removeItem(key);
+    globalThis[name].removeItem(key);
+    return true;
   } catch {
-    /* storage blocked */
+    return false;
   }
 }
 
@@ -343,16 +347,18 @@ export const AI_SESSION_CLEARED_EVENT = 'tl:ai-session-cleared';
  * their own keys instead of being pushed back to plain mode at every signout.
  * Opt-in `includeEncrypted: true` is reserved for the explicit "Forget all
  * AI data on this device" UX (THI-208) — never used at automatic signout.
+ *
+ * Throws `KeyStorageError`, after the event, when storage could not be cleared.
  */
 export async function clearAiSessionData(opts?: { includeEncrypted?: boolean }): Promise<void> {
-  // Each removal is best effort: with storage blocked, the event below must
-  // still fire so a mounted tutor drops what it holds in memory.
-  for (const p of PROVIDERS) {
-    removeStored('localStorage', LS_PREFIX + p);
-    removeStored('localStorage', MODEL_KEY_PREFIX + p);
-  }
-  removeStored('localStorage', PROVIDER_KEY);
-  removeStored('localStorage', CONSENT_KEY);
+  // With storage blocked, the event below must still fire so a mounted tutor
+  // drops what it holds in memory; the failure is reported after it.
+  const cleared = [
+    ...PROVIDERS.flatMap((p) => [LS_PREFIX + p, MODEL_KEY_PREFIX + p]),
+    PROVIDER_KEY,
+    CONSENT_KEY,
+  ].map((key) => removeStored('localStorage', key));
+  // Best effort: session data dies with the tab.
   removeStored('sessionStorage', RATE_KEY);
   removeStored('sessionStorage', MODE_KEY);
 
@@ -363,6 +369,7 @@ export async function clearAiSessionData(opts?: { includeEncrypted?: boolean }):
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new Event(AI_SESSION_CLEARED_EVENT));
   }
+  if (cleared.includes(false)) throw new KeyStorageError();
 }
 
 /** True iff an encrypted entry exists for the provider and no plain entry shadows it. */

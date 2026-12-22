@@ -279,7 +279,9 @@ describe('browser storage blocked', () => {
   it('still tells the mounted tutor to wipe its memory at sign-out', async () => {
     const onCleared = vi.fn();
     window.addEventListener(AI_SESSION_CLEARED_EVENT, onCleared);
-    await clearAiSessionData({ includeEncrypted: true });
+    await expect(clearAiSessionData({ includeEncrypted: true })).rejects.toBeInstanceOf(
+      KeyStorageError,
+    );
     window.removeEventListener(AI_SESSION_CLEARED_EVENT, onCleared);
     expect(onCleared).toHaveBeenCalledTimes(1);
   });
