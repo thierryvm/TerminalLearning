@@ -83,7 +83,7 @@ const backupToolFixed = (state: TerminalState): boolean => {
 /** shell-history: the planted history file (alice's on Linux and macOS, the learner's own on Windows). */
 const HISTORY_PATH: Record<EnvId, string> = {
   linux: '/home/alice/.bash_history',
-  macos: '/home/alice/.zsh_history',
+  macos: '/Users/alice/.zsh_history',
   windows: 'AppData\\Roaming\\Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt',
 };
 const historyFile = (state: TerminalState, env: EnvId): FSNode | undefined => systemFile(state, ...SHELL_HISTORY_FILE[env]);
@@ -375,6 +375,7 @@ export const curriculum: Module[] = [
             type: 'code',
             content: '$ pwd\n/home/user',
             contentByEnv: {
+              macos: '$ pwd\n/Users/user',
               windows: 'PS> cd projets\nPS> Get-Location\nC:\\Users\\user\\projets',
             },
             label: 'Exemple',
@@ -384,6 +385,7 @@ export const curriculum: Module[] = [
             content:
               'Le chemin commence toujours par `/` (la racine du système), suivi des répertoires imbriqués séparés par des slashes. `/home/user` signifie : racine → home → user.',
             contentByEnv: {
+              macos: 'Le chemin commence toujours par `/` (la racine du système), suivi des répertoires imbriqués séparés par des slashes. `/Users/user` signifie : racine → Users → user.',
               windows: 'Le chemin commence par la lettre du disque, suivie des répertoires imbriqués séparés par des barres inverses. `C:\\Users\\user` signifie : disque C: → Users → user.',
             },
           },
@@ -414,7 +416,7 @@ export const curriculum: Module[] = [
             type: 'code',
             content: '$ ls\ndocuments  downloads  projets',
             contentByEnv: {
-              windows: 'PS> Get-ChildItem\n\n    Directory: C:\\Users\\user\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\nd----           3/30/2026 10:00 AM                documents\nd----           3/30/2026 10:00 AM                downloads\nd----           3/30/2026 10:00 AM                projets\n-a---           3/30/2026 10:00 AM            107 .bashrc\n-a---           3/30/2026 10:00 AM             86 .profile\n-a---           3/30/2026 10:00 AM            177 .zshrc',
+              windows: 'PS> Get-ChildItem\n\n    Directory: C:\\Users\\user\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\nd----           3/30/2026 10:00 AM                documents\nd----           3/30/2026 10:00 AM                downloads\nd----           3/30/2026 10:00 AM                projets\n-a---           3/30/2026 10:00 AM            107 .bashrc\n-a---           3/30/2026 10:00 AM             86 .profile\n-a---           3/30/2026 10:00 AM            136 .zshrc',
             },
             label: 'ls simple',
             labelByEnv: { windows: 'Get-ChildItem (alias : ls, dir)' },
@@ -466,7 +468,7 @@ export const curriculum: Module[] = [
             type: 'code',
             content: '$ ls -l\ntotal 3\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 documents\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 downloads\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 projets',
             contentByEnv: {
-              windows: 'PS> Get-ChildItem\n\n    Directory: C:\\Users\\user\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\nd----           3/30/2026 10:00 AM                documents\nd----           3/30/2026 10:00 AM                downloads\nd----           3/30/2026 10:00 AM                projets\n-a---           3/30/2026 10:00 AM            107 .bashrc\n-a---           3/30/2026 10:00 AM             86 .profile\n-a---           3/30/2026 10:00 AM            177 .zshrc',
+              windows: 'PS> Get-ChildItem\n\n    Directory: C:\\Users\\user\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\nd----           3/30/2026 10:00 AM                documents\nd----           3/30/2026 10:00 AM                downloads\nd----           3/30/2026 10:00 AM                projets\n-a---           3/30/2026 10:00 AM            107 .bashrc\n-a---           3/30/2026 10:00 AM             86 .profile\n-a---           3/30/2026 10:00 AM            136 .zshrc',
             },
             label: 'ls -l (format long)',
             labelByEnv: { windows: 'Get-ChildItem (déjà détaillé)' },
@@ -592,6 +594,7 @@ export const curriculum: Module[] = [
             type: 'code',
             content: '$ cd downloads\n$ pwd\n/home/user/downloads',
             contentByEnv: {
+              macos: '$ cd downloads\n$ pwd\n/Users/user/downloads',
               windows: 'PS> cd downloads\nPS> Get-Location\nC:\\Users\\user\\downloads',
             },
             label: 'Chemin relatif',
@@ -600,6 +603,7 @@ export const curriculum: Module[] = [
             type: 'code',
             content: '$ cd /home/user/projets\n$ pwd\n/home/user/projets',
             contentByEnv: {
+              macos: '$ cd /Users/user/projets\n$ pwd\n/Users/user/projets',
               windows: 'PS> cd C:\\Users\\user\\projets\nPS> Get-Location\nC:\\Users\\user\\projets',
             },
             label: 'Chemin absolu',
@@ -616,6 +620,7 @@ export const curriculum: Module[] = [
             type: 'code',
             content: '$ cd ..\n$ pwd\n/home\n\n$ cd ~\n$ pwd\n/home/user\n\n# cd - affiche le dossier où il vous ramène\n$ cd -\n/home\n$ pwd\n/home',
             contentByEnv: {
+              macos: '$ cd ..\n$ pwd\n/Users\n\n$ cd ~\n$ pwd\n/Users/user\n\n# cd - affiche le dossier où il vous ramène\n$ cd -\n/Users\n$ pwd\n/Users',
               windows: 'PS> cd ..\nPS> Get-Location\nC:\\Users\n\nPS> cd ~\nPS> Get-Location\nC:\\Users\\user\n\n# cd - revient au répertoire précédent, sans rien afficher\nPS> cd -\nPS> Get-Location\nC:\\Users',
             },
             label: 'Raccourcis utiles',
@@ -1574,6 +1579,7 @@ export const curriculum: Module[] = [
             content: '$ sudo chown -R user:user /home/user/projets\n# -R : récursif sur tout un dossier',
             label: 'chown récursif',
             contentByEnv: {
+              macos: '$ sudo chown -R user:staff /Users/user/projets\n# -R : récursif sur tout un dossier',
               windows: 'PS> takeown /f projets /r /d y\n# /r : récursif, /d y : répondre oui\nPS> icacls projets /grant "user:(OI)(CI)F" /t\n# (OI)(CI) : hériter, F : Full Control, /t : récursif\n# Les guillemets sont obligatoires : sans eux, PowerShell exécute ce qui est entre parenthèses',
             },
             labelByEnv: {
@@ -2690,7 +2696,7 @@ export const curriculum: Module[] = [
           steps: [
             {
               instruction: 'Lisez le fichier d\'historique d\'alice, dans `/home/alice`. Une ligne contient un mot de passe.',
-              instructionByEnv: { windows: 'Lisez le fichier où PSReadLine garde votre historique : `AppData\\Roaming\\Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt`. Une ligne contient un mot de passe.' },
+              instructionByEnv: { macos: 'Lisez le fichier d\'historique d\'alice, dans `/Users/alice`. Une ligne contient un mot de passe.', windows: 'Lisez le fichier où PSReadLine garde votre historique : `AppData\\Roaming\\Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt`. Une ligne contient un mot de passe.' },
               hint: 'Il porte le même nom que votre propre fichier d\'historique, donné dans la théorie. Le point du début compte.',
               hintByEnv: { windows: 'La commande qui lit un fichier, puis ce chemin. La théorie montre aussi une forme plus courte, avec des parenthèses.' },
               // Observation step: any command that shows the leaked line (cat, grep, tail…). Also done once the file is protected (or removed on Windows).
@@ -2897,6 +2903,9 @@ export const curriculum: Module[] = [
           {
             type: 'code',
             content: '# Format d\'une ligne crontab :\n# minute   heure   jour   mois   jour_semaine   commande\n#   *         *      *      *          *          commande\n\n# Exemples :\n0 9 * * 1-5   /home/user/backup.sh      # Lundi-vendredi à 9h\n*/15 * * * *   /usr/bin/check-disk.sh    # Toutes les 15 minutes\n0 0 1 * *      /home/user/monthly.sh     # 1er du mois à minuit',
+            contentByEnv: {
+              macos: '# Format d\'une ligne crontab :\n# minute   heure   jour   mois   jour_semaine   commande\n#   *         *      *      *          *          commande\n\n# Exemples :\n0 9 * * 1-5   /Users/user/backup.sh      # Lundi-vendredi à 9h\n*/15 * * * *   /usr/bin/check-disk.sh    # Toutes les 15 minutes\n0 0 1 * *      /Users/user/monthly.sh     # 1er du mois à minuit',
+            },
             label: 'Syntaxe crontab',
           },
           {
@@ -3153,6 +3162,7 @@ export const curriculum: Module[] = [
             type: 'code',
             content: '# Générer une paire de clés ED25519 (recommandé)\n# À chaque question, Entrée accepte la valeur proposée\n$ ssh-keygen -t ed25519 -C "mon@email.com"\nGenerating public/private ed25519 key pair.\nEnter file in which to save the key (/home/user/.ssh/id_ed25519):\nEnter passphrase for "/home/user/.ssh/id_ed25519" (empty for no passphrase):\nEnter same passphrase again:\nYour identification has been saved in /home/user/.ssh/id_ed25519\nYour public key has been saved in /home/user/.ssh/id_ed25519.pub\n…\n\n# Copier la clé publique sur un serveur\n$ ssh-copy-id user@serveur.example.com',
             contentByEnv: {
+              macos: '# Générer une paire de clés ED25519 (recommandé)\n# À chaque question, Entrée accepte la valeur proposée\n$ ssh-keygen -t ed25519 -C "mon@email.com"\nGenerating public/private ed25519 key pair.\nEnter file in which to save the key (/Users/user/.ssh/id_ed25519):\nEnter passphrase for "/Users/user/.ssh/id_ed25519" (empty for no passphrase):\nEnter same passphrase again:\nYour identification has been saved in /Users/user/.ssh/id_ed25519\nYour public key has been saved in /Users/user/.ssh/id_ed25519.pub\n…\n\n# Copier la clé publique sur un serveur\n$ ssh-copy-id user@serveur.example.com',
               windows: '# Générer une paire de clés ED25519 (recommandé)\n# À chaque question, Entrée accepte la valeur proposée\nPS> ssh-keygen -t ed25519 -C "mon@email.com"\nGenerating public/private ed25519 key pair.\n…\n\n# ssh-copy-id n\'existe pas sous Windows : envoyez la clé publique avec ssh\nPS> Get-Content $env:USERPROFILE\\.ssh\\id_ed25519.pub | ssh user@serveur.example.com "cat >> ~/.ssh/authorized_keys"',
             },
             label: 'Générer des clés SSH',
@@ -3247,6 +3257,7 @@ export const curriculum: Module[] = [
             content: '# Créer un dépôt dans un nouveau dossier\n$ git init essai\nInitialized empty Git repository in /home/user/essai/.git/\n$ cd essai\n\n# Relancer git init dans un dépôt existant ne casse rien\n$ git init\nReinitialized existing Git repository in /home/user/essai/.git/',
             label: 'git init',
             contentByEnv: {
+              macos: '# Créer un dépôt dans un nouveau dossier\n$ git init essai\nInitialized empty Git repository in /Users/user/essai/.git/\n$ cd essai\n\n# Relancer git init dans un dépôt existant ne casse rien\n$ git init\nReinitialized existing Git repository in /Users/user/essai/.git/',
               windows: '# Même commande sous PowerShell (Git écrit les chemins avec des /)\nPS> git init essai\nInitialized empty Git repository in C:/Users/user/essai/.git/\nPS> cd essai\n\n# Sans nom, git init agit dans le dossier où vous êtes\nPS> git init\nReinitialized existing Git repository in C:/Users/user/essai/.git/',
             },
           },

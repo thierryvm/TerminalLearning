@@ -113,7 +113,7 @@ const fr: NextStepsCopy = {
       { cmd: 'Get-Content note.txt', why: 'Lis-le.' },
     ],
     outro:
-      'Tant que tes commandes visent des fichiers de ce dossier, le risque est faible. Attention : un chemin qui en sort (../, un chemin complet comme /home ou C:\\) ou une commande lancée en administrateur peut toucher le reste de l’ordinateur.',
+      'Tant que tes commandes visent des fichiers de ce dossier, le risque est faible. Attention : un chemin qui en sort (../, un chemin complet comme /etc ou C:\\) ou une commande lancée en administrateur peut toucher le reste de l’ordinateur.',
   },
   differences: {
     title: '3. Ce qui change pour de vrai',
@@ -242,7 +242,7 @@ const en: NextStepsCopy = {
       { cmd: 'Get-Content note.txt', why: 'Read it.' },
     ],
     outro:
-      'As long as your commands target files inside this folder, the risk is low. Careful: a path that leads out of it (../, a full path such as /home or C:\\) or a command run as administrator can still reach the rest of the computer.',
+      'As long as your commands target files inside this folder, the risk is low. Careful: a path that leads out of it (../, a full path such as /etc or C:\\) or a command run as administrator can still reach the rest of the computer.',
   },
   differences: {
     title: '3. What changes for real',

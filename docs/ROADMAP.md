@@ -69,7 +69,7 @@ professionals who leverage AI as a tool, not a replacement.
 - [x] Contextual help system: `help <cmd>` returns targeted help per env
 - [x] Terminal profiles per env: prompt style, path format, MOTD
   - Linux: `user@hostname:~$` — bash green
-  - macOS: `➜ ~` — zsh violet (Oh My Zsh style)
+  - macOS: `user@hostname ~ %` — zsh violet (the prompt of a new Mac)
   - Windows: `PS C:\Users\user>` — PowerShell cyan
 - [x] 192 unit tests
 

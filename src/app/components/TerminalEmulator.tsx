@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useCallback, useMemo, useId, startTransition, type CSSProperties } from 'react';
 import { ENV_GLOW } from './landing/envGlow';
-import { TerminalState, OutputLine, processCommand, displayPathForEnv, getTabCompletions, createInitialState } from '../data/terminalEngine';
+import { TerminalState, OutputLine, processCommand, getPrompt, getTabCompletions, createInitialState } from '../data/terminalEngine';
 import type { SelectedEnvironment } from '../context/EnvironmentContext';
 import { spliceAtSelection } from './terminalKeyInsert';
 import { TerminalKeyBar } from './TerminalKeyBar';
@@ -42,7 +42,7 @@ function sanitiseInput(raw: string): string {
 /** Environment-specific prompt styles */
 const ENV_PROMPT_COLOR: Record<SelectedEnvironment, string> = {
   linux: 'text-[#3fb950]',   // green — classic bash
-  macos: 'text-[#a78bfa]',   // violet — zsh / Oh My Zsh
+  macos: 'text-[#a78bfa]',   // violet — zsh
   windows: 'text-[#56b6c2]', // cyan — PowerShell blue
 };
 
@@ -71,28 +71,6 @@ const ENV_MOTD: Record<SelectedEnvironment, string[]> = {
     '',
   ],
 };
-
-/**
- * Build the visible prompt string for the current environment.
- * Linux  : user@hostname:~$
- * macOS  : ➜ ~ (zsh / Oh My Zsh style)
- * Windows: PS C:\Users\user>
- */
-function getEnvPrompt(state: TerminalState, env: SelectedEnvironment): string {
-  const path = displayPathForEnv(state.cwd, env);
-  switch (env) {
-    case 'macos': {
-      // Shorten path for zsh style: C shows just the last segment or ~
-      const short = path === '~' ? '~' : path.startsWith('~/') ? path : '~';
-      return `➜  ${short}`;
-    }
-    case 'windows':
-      return `PS ${path}>`;
-    case 'linux':
-    default:
-      return `${state.user}@${state.hostname}:${path}$`;
-  }
-}
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -245,7 +223,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
       e.preventDefault();
       // Sanitise before any processing — terminal is simulated, defence in depth
       const trimmed = sanitiseInput(input.trim());
-      const prompt = getEnvPrompt(activeState, environment);
+      const prompt = getPrompt(activeState, environment);
 
       if (!trimmed) {
         setLines((prev) => appendLines(prev, { id: nextId(), type: 'prompt', text: '', prompt }));
@@ -320,7 +298,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
     if (completions.length === 1) {
       setInput(completions[0]);
     } else if (completions.length > 1) {
-      const prompt = getEnvPrompt(activeState, environment);
+      const prompt = getPrompt(activeState, environment);
       setLines((prev) => appendLines(
         prev,
         { id: nextId(), type: 'prompt', text: input, prompt },
@@ -378,7 +356,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
       e.preventDefault();
       setLines((prev) => appendLines(
         prev,
-        { id: nextId(), type: 'prompt', text: input + '^C', prompt: getEnvPrompt(activeState, environment) },
+        { id: nextId(), type: 'prompt', text: input + '^C', prompt: getPrompt(activeState, environment) },
       ));
       setInput('');
       setHistoryIndex(-1);
@@ -389,7 +367,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
     }
   }, [historyPrev, historyNext, triggerTabCompletion, input, activeState, environment]);
 
-  const prompt = getEnvPrompt(activeState, environment);
+  const prompt = getPrompt(activeState, environment);
   const promptColor = ENV_PROMPT_COLOR[environment];
   const segments = useMemo(() => segmentOutput(lines), [lines]);
 

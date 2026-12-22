@@ -2,7 +2,7 @@
 import type { ModuleBody } from './types';
 
 const PS_HOME_LISTING =
-  'PS> Get-ChildItem\n\n    Directory: C:\\Users\\user\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\nd----           3/30/2026 10:00 AM                documents\nd----           3/30/2026 10:00 AM                downloads\nd----           3/30/2026 10:00 AM                projets\n-a---           3/30/2026 10:00 AM            107 .bashrc\n-a---           3/30/2026 10:00 AM             86 .profile\n-a---           3/30/2026 10:00 AM            177 .zshrc';
+  'PS> Get-ChildItem\n\n    Directory: C:\\Users\\user\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\nd----           3/30/2026 10:00 AM                documents\nd----           3/30/2026 10:00 AM                downloads\nd----           3/30/2026 10:00 AM                projets\n-a---           3/30/2026 10:00 AM            107 .bashrc\n-a---           3/30/2026 10:00 AM             86 .profile\n-a---           3/30/2026 10:00 AM            136 .zshrc';
 
 export const NAVIGATION_EN: ModuleBody = {
   description: 'Learn to move around the file system with confidence',
@@ -78,6 +78,7 @@ export const NAVIGATION_EN: ModuleBody = {
         {
           content: '$ pwd\n/home/user',
           contentByEnv: {
+            macos: '$ pwd\n/Users/user',
             windows: 'PS> cd projets\nPS> Get-Location\nC:\\Users\\user\\projets',
           },
           label: 'Example',
@@ -86,6 +87,7 @@ export const NAVIGATION_EN: ModuleBody = {
           content:
             'The path always starts with `/` (the root of the system), followed by the nested directories separated by slashes. `/home/user` means: root → home → user.',
           contentByEnv: {
+            macos: 'The path always starts with `/` (the root of the system), followed by the nested directories separated by slashes. `/Users/user` means: root → Users → user.',
             windows: 'The path starts with the letter of the drive, followed by the nested directories separated by backslashes. `C:\\Users\\user` means: drive C: → Users → user.',
           },
         },
@@ -270,6 +272,7 @@ export const NAVIGATION_EN: ModuleBody = {
         {
           content: '$ cd downloads\n$ pwd\n/home/user/downloads',
           contentByEnv: {
+            macos: '$ cd downloads\n$ pwd\n/Users/user/downloads',
             windows: 'PS> cd downloads\nPS> Get-Location\nC:\\Users\\user\\downloads',
           },
           label: 'Relative path',
@@ -277,6 +280,7 @@ export const NAVIGATION_EN: ModuleBody = {
         {
           content: '$ cd /home/user/projets\n$ pwd\n/home/user/projets',
           contentByEnv: {
+            macos: '$ cd /Users/user/projets\n$ pwd\n/Users/user/projets',
             windows: 'PS> cd C:\\Users\\user\\projets\nPS> Get-Location\nC:\\Users\\user\\projets',
           },
           label: 'Absolute path',
@@ -291,6 +295,7 @@ export const NAVIGATION_EN: ModuleBody = {
         {
           content: '$ cd ..\n$ pwd\n/home\n\n$ cd ~\n$ pwd\n/home/user\n\n# cd - prints the folder it takes you back to\n$ cd -\n/home\n$ pwd\n/home',
           contentByEnv: {
+            macos: '$ cd ..\n$ pwd\n/Users\n\n$ cd ~\n$ pwd\n/Users/user\n\n# cd - prints the folder it takes you back to\n$ cd -\n/Users\n$ pwd\n/Users',
             windows: 'PS> cd ..\nPS> Get-Location\nC:\\Users\n\nPS> cd ~\nPS> Get-Location\nC:\\Users\\user\n\n# cd - goes back to the previous directory, without printing anything\nPS> cd -\nPS> Get-Location\nC:\\Users',
           },
           label: 'Useful shortcuts',
