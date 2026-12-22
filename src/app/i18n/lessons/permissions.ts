@@ -145,6 +145,7 @@ export const PERMISSIONS_EN: ModuleBody = {
           content: '$ sudo chown -R user:user /home/user/projets\n# -R: recursive, on a whole folder',
           label: 'Recursive chown',
           contentByEnv: {
+            macos: '$ sudo chown -R user:staff /Users/user/projets\n# -R: recursive, on a whole folder',
             windows:
               'PS> takeown /f projets /r /d y\n# /r: recursive, /d y: answer yes\nPS> icacls projets /grant "user:(OI)(CI)F" /t\n# (OI)(CI): inherit, F: Full Control, /t: recursive\n# The quotes are required: without them, PowerShell runs what is between the parentheses',
           },

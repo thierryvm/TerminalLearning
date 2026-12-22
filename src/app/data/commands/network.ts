@@ -1,4 +1,5 @@
 import type { TerminalState, TerminalEnv, CommandOutput, OutputLine } from './types';
+import { homeOf } from './macHome';
 import { addressOf, runDig, runNslookup, runResolveDnsName } from './dns';
 import { firstContact, runSshKeyscan } from './remoteHosts';
 import { askSite, refusesHttps, SITE_HOST, type SiteAnswer } from './localSite';
@@ -355,7 +356,7 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
       if (!target) return { lines: [{ text: 'Usage: /usr/bin/ssh-copy-id [-i [identity_file]] [-p port] [user@]hostname', type: 'error' }], newState };
       return {
         lines: [
-          { text: '/usr/bin/ssh-copy-id: INFO: Source of key(s) to be installed: "/home/user/.ssh/id_ed25519.pub"', type: 'output' },
+          { text: `/usr/bin/ssh-copy-id: INFO: Source of key(s) to be installed: "${homeOf(env)}/.ssh/id_ed25519.pub"`, type: 'output' },
           { text: '/usr/bin/ssh-copy-id: INFO: attempting to log in with the new key(s), to filter out any that are already installed', type: 'output' },
           { text: '/usr/bin/ssh-copy-id: INFO: 1 key(s) remain to be installed -- if you are prompted now it is to install the new keys', type: 'output' },
           { text: `${target}'s password: (simulé)`, type: 'output' },

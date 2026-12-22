@@ -859,10 +859,10 @@ describe('pwd — env-aware path output', () => {
     expect(result.lines[0].text).toBe('/home/user');
   });
 
-  it('macos → /home/user for home directory (the simulator keeps one home for bash and zsh)', () => {
+  it('macos → /Users/user for home directory', () => {
     const state = createInitialState();
     const result = processCommand(state, 'pwd', 'macos');
-    expect(result.lines[0].text).toBe('/home/user');
+    expect(result.lines[0].text).toBe('/Users/user');
   });
 
   it('windows → C:\\Users\\user for home directory', () => {
@@ -3336,7 +3336,7 @@ describe('theory ↔ terminal: engine fidelity', () => {
   it('pwd prints the absolute path, never ~', () => {
     expect(out(createInitialState(), 'pwd')).toBe('/home/user');
     expect(out(build('linux', 'cd documents'), 'pwd')).toBe('/home/user/documents');
-    expect(out(build('macos', 'cd documents'), 'pwd', 'macos')).toBe('/home/user/documents');
+    expect(out(build('macos', 'cd documents'), 'pwd', 'macos')).toBe('/Users/user/documents');
     expect(out(createInitialState(), 'Get-Location', 'windows')).toBe('C:\\Users\\user');
   });
 
@@ -3767,8 +3767,8 @@ describe('sort, uniq, cut (Phase 5d, lot 1)', () => {
     ]);
     expect(sh('sort .bashrc .zshrc')).toEqual([
       'alias la="ls -a"', 'alias la="ls -a"', 'alias ll="ls -la"', 'alias ll="ls -la"', '# Configuration Bash',
-      '# Configuration Zsh (Oh My Zsh)', 'export EDITOR=nano', 'export PATH=$PATH:/usr/local/bin',
-      'export PATH=$PATH:/usr/local/bin', 'export ZSH="$HOME/.oh-my-zsh"', 'plugins=(git node npm)', 'ZSH_THEME="robbyrussell"',
+      '# Configuration Zsh', 'export EDITOR=nano', 'export PATH=$PATH:/usr/local/bin',
+      'export PATH=$PATH:/usr/local/bin', 'setopt hist_ignore_dups', 'setopt hist_ignore_space',
     ]);
     // Lines from the 69 sorted by glibc 2.39: punctuation and symbols count last, then accents, then case.
     const tricky = ['banane', 'Pomme', 'apple', '#commentaire', '_tiret', 'École', 'ecole', '10', '9', '2 mots', 'Zèbre', '.cache', '+7', '-5', 'a-b', 'ab', 'a b', 'AB'];

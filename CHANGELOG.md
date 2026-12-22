@@ -5,6 +5,18 @@
 
 ---
 
+## 🍎 22 décembre 2026 — Sur un Mac, le dossier personnel est dans /Users
+
+*Terminal · leçons · mode macOS*
+
+**Le défi :** en mode macOS, `pwd` répondait `/home/user`, comme sous Linux. Un vrai Mac range les comptes dans `/Users`. L'élève apprenait donc un chemin qui n'existe pas sur sa machine.
+
+**La décision :** le terminal macOS travaille maintenant dans `/Users/user`, et `/home/user` y répond « no such file or directory », comme sur un Mac. Le changement vaut pour toutes les commandes qui affichent un chemin complet, pour la touche Tab et pour les leçons, en français et en anglais. Les réponses attendues ont été relevées dans un vrai zsh, qui a révélé deux autres écarts, corrigés aussi : `cd -` abrège le dossier personnel en `~`, et l'invite devient celle d'un Mac neuf, `user@terminal-lab ~ %`, relevée dans le fichier d'Apple. L'ancienne flèche `➜` venait d'un thème à installer soi-même.
+
+**L'impact :** les trois systèmes affichent chacun leur vrai chemin : `/home/user`, `/Users/user` et `C:\Users\user`. La progression des élèves n'est pas touchée.
+
+---
+
 ## 🧭 22 décembre 2026 — La toute première leçon ne souffle plus
 
 *Exercices · Navigation*
