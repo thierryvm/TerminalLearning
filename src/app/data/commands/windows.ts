@@ -220,6 +220,7 @@ function psErrors(cmdlet: string, lines: OutputLine[], state: TerminalState, env
       return err(`${cmdlet}: Cannot find path '${win(m[1])}' because it does not exist.`);
     }
     if ((m = l.text.match(/^touch: cannot touch '(.+)': No such file or directory$/))) return err(`New-Item: Could not find a part of the path '${win(m[1])}'.`);
+    if ((m = l.text.match(/^cp: '(.+)' and '.+' are the same file$/))) return err(`Copy-Item: Cannot overwrite the item ${win(m[1])} with itself.`);
     if (l.text === 'mv: Source and destination path must be different.') return err('Move-Item: Source and destination path must be different.');
     if (/^mv: cannot move '.+' to '.+': No such file or directory$/.test(l.text)) return err('Move-Item: Could not find a part of the path.');
     if ((m = l.text.match(/^cd: (.+): No such file or directory$/))) return err(`Set-Location: Cannot find path '${win(m[1])}' because it does not exist.`);
@@ -418,6 +419,35 @@ export function handleWindows(
       return { lines, newState };
     }
 
+    // ── Rename-Item: a new name, in the same folder ───────────────────────────
+    case 'rename-item':
+    case 'ren':
+    case 'rni': {
+      if (env !== 'windows') return null;
+      const named = (flag: string) => { const i = args.findIndex((a) => a.toLowerCase() === flag); return i >= 0 ? args[i + 1] : undefined; };
+      const bare = args.filter((a, i) => !a.startsWith('-') && !/^-(?:path|literalpath|newname)$/i.test(args[i - 1] ?? ''));
+      const source = named('-path') ?? named('-literalpath') ?? bare.shift();
+      const newName = named('-newname') ?? bare.shift();
+      const fail = (text: string): CommandOutput => ({ lines: [{ text: `Rename-Item: ${text}`, type: 'error' }], newState, status: 1 });
+      if (!source || !newName) return fail('Cannot process command because of one or more missing mandatory parameters: Path, NewName. Exemple : Rename-Item ancien.txt nouveau.txt');
+      if (/[\\/]/.test(newName)) return fail('Cannot rename the specified target, because it represents a path or device name.');
+      const missing = (p: string) => { const read = deps.readFile(newState, p); return 'error' in read && read.error === 'missing'; };
+      if (missing(source)) return fail(`Cannot find path '${deps.winPath(newState, source)}' because it does not exist.`);
+      const target = `${source.replace(/[^\\/]*[\\/]?$/, '')}${newName}`;
+      const caseOnly = deps.winPath(newState, source).toLowerCase() === deps.winPath(newState, target).toLowerCase();
+      if (!caseOnly && !missing(target)) return fail('Cannot create a file when that file already exists.');
+      const { lines, newRoot, newCwd } = deps.cmdMv(newState, ['--', source, target]);
+      if (newRoot) newState = { ...newState, root: newRoot };
+      if (newCwd) newState = { ...newState, cwd: newCwd };
+      return { lines: psErrors('Rename-Item', lines, newState, env, deps), newState };
+    }
+
+    // ── `cd..` and `cd\`: functions PowerShell defines ─────────────────────────
+    case 'cd..':
+    case 'cd\\':
+      if (env !== 'windows') return null;
+      return handleWindows('set-location', [cmd === 'cd..' ? '..' : '/'], newState, env, deps);
+
     // ── cp equivalents ────────────────────────────────────────────────────────
     case 'copy-item':
     case 'cpi':
@@ -429,6 +459,8 @@ export function handleWindows(
       const cpSources = psPaths(parsed, newState, deps);
       if (cpSources === 'none') return { lines: [], newState };
       const cpArgs = psSourceAndDestination(cpSources, parsed);
+      // Without a destination, Copy-Item copies into the current folder.
+      if (cpArgs.length === 1) cpArgs.push('.');
       // -Recurse copies a folder with its content, like `cp -r`. Without it,
       // Copy-Item still copies the folder, empty.
       const [source, destination] = cpArgs;
@@ -792,6 +824,7 @@ export const WINDOWS_COMMANDS = new Set([
   'new-item', 'ni',
   'copy-item', 'cpi', 'copy',
   'move-item', 'mi', 'move',
+  'rename-item', 'ren', 'rni', 'cd..', 'cd\\',
   'remove-item', 'ri', 'del', 'erase',
   'write-host', 'write-output',
   'get-process', 'gps',

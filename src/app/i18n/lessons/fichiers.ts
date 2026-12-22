@@ -228,7 +228,7 @@ export const FICHIERS_EN: ModuleBody = {
       ],
       exercise: {
         instruction: 'Delete `Documents/notes.txt`, and nothing else.',
-        hint: 'The command that deletes, then the path of the file. No option: it is for directories.',
+        hint: 'The command that deletes, then the path of the file. No option: one is only needed to delete a folder.',
         hintByEnv: { windows: 'A verb (Remove) and a noun (Item), joined by a hyphen, then the path of the file.' },
         successMessage: 'Perfect! You know how to delete files. Use this command with care!',
       },

@@ -5,6 +5,18 @@
 
 ---
 
+## ✏️ 22 December 2026 — A beginner's first moves
+
+*Terminal · PowerShell and bash*
+
+**The challenge:** very simple commands failed: `Rename-Item`, `ren`, `cd..`, `pkill`, and `Copy-Item` without a destination answered with a Linux message.
+
+**The decision:** the terminal now understands them. Faced with `rm -rf / --no-preserve-root`, it explains why nothing is deleted, instead of staying silent.
+
+**The impact:** the commands shown in the lessons about processes and files answer.
+
+---
+
 ## 🔎 22 December 2026 — The terminal answers more truthfully
 
 *Terminal · help · PowerShell and bash*

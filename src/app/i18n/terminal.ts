@@ -593,6 +593,8 @@ const HELP: Entry[] = [
   ['Calcule l\'empreinte d\'un fichier : elle change dès qu\'un caractère change.', 'Computes the fingerprint of a file: it changes as soon as one character changes.'],
   ['Ce terminal n\'ouvre pas de session root. Sur une vraie machine, l\'invite deviendrait root@{0}:~# ; ici, tapez sudo devant chaque commande qui en a besoin.', 'This terminal does not open a root session. On a real machine the prompt would become root@{0}:~#; here, type sudo before each command that needs it.'],
   ['grep motif', 'grep pattern'],
+  ['Sur une vraie machine, cette commande effacerait tout le système, sans retour possible. Ici, rien n\'est supprimé.', 'On a real machine this command would erase the whole system, for good. Here, nothing is deleted.'],
+  ['Rename-Item: Cannot process command because of one or more missing mandatory parameters: Path, NewName. Exemple : Rename-Item ancien.txt nouveau.txt', 'Rename-Item: Cannot process command because of one or more missing mandatory parameters: Path, NewName. Example: Rename-Item old.txt new.txt'],
   ['sort [-nr] fichier', 'sort [-nr] file'],
   ['uniq [-c] fichier', 'uniq [-c] file'],
   ['sha256sum fichier', 'sha256sum file'],
