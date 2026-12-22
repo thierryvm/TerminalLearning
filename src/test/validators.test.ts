@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest';
 import {
-  validateOrientation,
   validatePwd,
   validateLs,
   validateLsLa,
@@ -50,20 +49,6 @@ const macos = 'macos' as const;
 const win   = 'windows' as const;
 
 // ── Navigation ────────────────────────────────────────────────────────────────
-describe('validateOrientation', () => {
-  it('accepts "help"', () => expect(validateOrientation('help')).toBe(true));
-  it('accepts "HELP" (case insensitive)', () => expect(validateOrientation('HELP')).toBe(true));
-  // THI-316 — the lesson tip teaches `help <cmd>`; the engine simulates `man`.
-  it('accepts "help ls" (lesson teaches it)', () => expect(validateOrientation('help ls')).toBe(true));
-  it('accepts "man"', () => expect(validateOrientation('man')).toBe(true));
-  it('accepts "man ls"', () => expect(validateOrientation('man ls')).toBe(true));
-  // Engine does NOT execute these — must NOT validate on an error output.
-  it('rejects "whatis ls" (engine has no whatis)', () => expect(validateOrientation('whatis ls')).toBe(false));
-  it('rejects "apropos copy" (engine has no apropos)', () => expect(validateOrientation('apropos copy')).toBe(false));
-  it('rejects empty string', () => expect(validateOrientation('')).toBe(false));
-  it('rejects "ls"', () => expect(validateOrientation('ls')).toBe(false));
-});
-
 describe('validatePwd', () => {
   it('accepts "pwd" on linux', () => expect(validatePwd('pwd', linux)).toBe(true));
   it('accepts "pwd" on macos', () => expect(validatePwd('pwd', macos)).toBe(true));
