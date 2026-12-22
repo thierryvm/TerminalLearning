@@ -283,6 +283,8 @@ The natural reaction would have been: "it's logged, not blocked, so it doesn't m
 
 The Hobby plan imposes an honest constraint: Bot Protection stays locked in `log` only mode, with no way to switch to `challenge` or `block` without going Pro. No rate limiting at firewall level, no advanced BotID. We made do. **Two custom rules**, created directly through the Vercel REST API — not through `vercel.json`, because firewall rules live in a separate WAF config. The first blocks known attack paths: `wp-admin`, `xmlrpc`, `.env`, `.git`, `phpmyadmin`, `administrator`, `wordpress`, `adminer`. The second blocks a list of user agents of offensive scanners: `sqlmap`, `nikto`, `nuclei`, `masscan`, `gobuster`, `wpscan`, `acunetix`, `nessus`. `curl`, `wget`, `python-requests` and real browsers get through without any problem. Developers are not hindered; bots are.
 
+*Update, December 2026: `challenge` mode is now open to the free plan. We kept `log`: it risked breaking link previews on WhatsApp or Discord and getting in the way of learners behind a school web filter, to remove only a handful of bots from our statistics.*
+
 The debate we had — and settled without hesitation: **no geo-blocking**. Blocking China or Russia would have been an easy win on the metrics, but Terminal Learning targets an international audience, and one day a developer on the move, an expat student or someone behind a VPN would have been blocked for the wrong reason. The firewall filters behaviours, not origins.
 
 The tests in production confirmed the expected behaviour: `/wp-admin` returns 403 with the `x-vercel-mitigated: deny` header, `sqlmap` as user agent returns 403, the homepage stays at 200, a normal browser stays at 200. Zero false positives identified.
