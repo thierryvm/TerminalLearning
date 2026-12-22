@@ -25,7 +25,11 @@ function names(...entries: OutputPart[]): StepOutput {
 const dir = (text: string): OutputPart => ({ text, style: 'directory' });
 const program = (text: string): OutputPart => ({ text, style: 'executable' });
 
-const LS_HOME = names(dir('documents'), dir('downloads'), dir('projets'));
+const LS_HOME = names(dir('Documents'), dir('Downloads'), dir('projets'));
+/** A Mac's home folder holds more folders, and `ls` puts capitals first. */
+const LS_HOME_MAC = names(
+  ...['Desktop', 'Documents', 'Downloads', 'Library', 'Movies', 'Music', 'Pictures', 'Public', 'projets'].map(dir),
+);
 const LS_PROJECT = names({ text: 'README.md' }, program('script.sh'), dir('site'));
 
 /**
@@ -45,7 +49,7 @@ export const SEQUENCES: Record<SelectedEnvironment, Step[]> = {
   ],
   macos: [
     { command: 'pwd', output: [{ text: '/Users/user' }] },
-    { command: 'ls', output: [LS_HOME] },
+    { command: 'ls', output: [LS_HOME_MAC] },
     { command: 'cd projets', output: [], into: 'projets' },
     { command: 'mkdir site', output: [] },
     { command: 'ls', output: [LS_PROJECT] },
@@ -53,7 +57,7 @@ export const SEQUENCES: Record<SelectedEnvironment, Step[]> = {
   windows: [
     {
       command: 'Get-ChildItem -Name',
-      output: ['documents', 'downloads', 'projets', '.bashrc', '.profile', '.zshrc'].map((text) => ({ text })),
+      output: ['Documents', 'Downloads', 'projets', '.bashrc', '.profile', '.zshrc'].map((text) => ({ text })),
     },
     { command: 'Set-Location projets', output: [], into: 'projets' },
     { command: 'New-Item -ItemType Directory site | Out-Null', output: [] },
