@@ -164,17 +164,14 @@ export const COMPETENCIES_EN: Record<string, CompetencyText> = {
     statement: 'Keep or discard the lines that match a pattern, and count them.',
   },
   'extraire-des-colonnes': {
-    statement: 'Extract one or more columns from a CSV file.',
-    availableWhen: 'the lessons on sorting and cutting text',
+    statement: 'Extract a column from a CSV file, without its title line.',
   },
   'trier-compter-frequences': {
     statement: 'Sort values (text or numbers), remove duplicates and bring out the most frequent values.',
-    availableWhen: 'the lessons on sorting and cutting text',
   },
   'comparer-deux-exports': {
     statement: 'Compare two exports of the same dataset and read what changed.',
     practice: 'Check that a processing step or a new extraction changed nothing unexpected before publishing a figure.',
-    availableWhen: 'the lesson on comparing files',
   },
   'trouver-ses-donnees': {
     statement: 'Find all the data files of a project and run a command on each one.',

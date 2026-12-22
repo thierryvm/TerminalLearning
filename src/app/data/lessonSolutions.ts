@@ -57,6 +57,26 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
     windows: ['Select-String "important" documents/notes.txt'],
   },
   'lecture/wc': { all: ['wc -l documents/rapport.md'], windows: ['(Get-Content documents/rapport.md).Count'] },
+  'lecture/sort': {
+    all: ['sort -u documents/courses.txt', 'sort -rn documents/depenses.txt'],
+    windows: ['Get-Content documents/courses.txt | Sort-Object -Unique', 'Get-Content documents/depenses.txt | Sort-Object { [int]$_ } -Descending'],
+  },
+  'lecture/uniq': {
+    all: ['sort documents/visites.txt | uniq', 'sort documents/visites.txt | uniq -c | sort -rn'],
+    windows: ['Get-Content documents/visites.txt | Sort-Object | Get-Unique', 'Get-Content documents/visites.txt | Group-Object -NoElement | Sort-Object Count -Descending'],
+  },
+  'lecture/cut': {
+    all: ["cut -d';' -f1 documents/stock.csv", "tail -n +2 documents/stock.csv | cut -d';' -f3"],
+    windows: ["Get-Content documents/stock.csv | ForEach-Object { $_.Split(';')[0] }", "Get-Content documents/stock.csv | Select-Object -Skip 1 | ForEach-Object { $_.Split(';')[2] }"],
+  },
+  'lecture/diff': {
+    all: ['diff documents/config-avant.txt documents/config-apres.txt', 'diff documents/config-avant.txt documents/config-copie.txt'],
+    windows: ['Compare-Object (Get-Content documents/config-avant.txt) (Get-Content documents/config-apres.txt)', 'Compare-Object (Get-Content documents/config-avant.txt) (Get-Content documents/config-copie.txt)'],
+  },
+  'lecture/mission-lecture': {
+    all: ['head -n 3 documents/ventes.csv', "tail -n +2 documents/ventes.csv | cut -d',' -f2", "tail -n +2 documents/ventes.csv | cut -d',' -f2 | sort | uniq -c | sort -rn", "tail -n +2 documents/ventes.csv | cut -d',' -f3 | sort -rn | head -n 3"],
+    windows: ['Get-Content documents/ventes.csv -TotalCount 3', "Get-Content documents/ventes.csv | Select-Object -Skip 1 | ForEach-Object { $_.Split(',')[1] }", "Get-Content documents/ventes.csv | Select-Object -Skip 1 | ForEach-Object { $_.Split(',')[1] } | Group-Object -NoElement | Sort-Object Count -Descending", "Get-Content documents/ventes.csv | Select-Object -Skip 1 | ForEach-Object { $_.Split(',')[2] } | Sort-Object { [int]$_ } -Descending | Select-Object -First 3"],
+  },
   // ── permissions ──
   'permissions/comprendre-permissions': { all: ['ls -l'], windows: ['icacls documents/notes.txt'] },
   'permissions/chmod': { all: ['chmod +x projets/script.sh'], windows: ['Set-ExecutionPolicy -Scope CurrentUser RemoteSigned'] },

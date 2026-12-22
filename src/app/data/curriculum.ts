@@ -25,7 +25,10 @@ import {
   countsReportLines, notesCopied, onlyNotesDeleted, reportRenamed, showsFirstLines, showsImportantLines, showsPathVariable, countsCurrentDirectory, listShownAndSaved, listsHereInFull, notesSent, readsRights, showsErrorFile, zipDownloaded, showsShellConfig, showsWholeFile,
 } from './exerciseResults';
 import { processRunning } from './commands/processes';
+import { missionLecture } from './modules/missionLecture';
 import { securiteOffensive } from './modules/securiteOffensive';
+import { comparer, decouper } from './modules/texteDecouper';
+import { compter, trier } from './modules/texteTrier';
 /** chown: who owns ~/documents/rapport.txt (undefined once the file is gone). */
 const reportOwner = (state: TerminalState): string | undefined => homeFileOwner(state, 'documents', 'rapport.txt');
 
@@ -1385,6 +1388,11 @@ export const curriculum: Module[] = [
           successMessage: 'Parfait ! Vous savez analyser la taille d\'un fichier.',
         },
       },
+      trier,
+      compter,
+      decouper,
+      comparer,
+      missionLecture,
     ],
   },
   {

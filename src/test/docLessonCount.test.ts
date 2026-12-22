@@ -2,8 +2,7 @@
 /**
  * Guard: anti-drift du compteur de leçons dans la doc markdown d'ÉTAT PRÉSENT.
  *
- * Contexte : le curriculum est passé à 82 leçons (module « Sécurité offensive » ajouté le 21 décembre 2026 :
- * méthode et charte, reconnaissance, chasse aux secrets), mais un compteur obsolète peut persister
+ * Contexte : le curriculum est passé à 87 leçons (tri, comptage, découpage et comparaison de texte ajoutés le 22 décembre 2026), mais un compteur obsolète peut persister
  * dans plusieurs docs. Le garde-fou `seo.test.ts` ne couvre que le HTML/SEO
  * public (numberOfLessons dérivé), pas la doc markdown.
  * Ce test étend la couverture aux fichiers de doc qui affirment un état présent.
@@ -35,10 +34,10 @@ const PRESENT_STATE_DOCS = [
 const STALE_LESSON_COUNT = /74[\s-]*(le[çc]on|lesson)/i;
 
 describe('doc lesson count — anti-drift guard', () => {
-  it('le curriculum compte bien 82 leçons (ancrage source de vérité)', () => {
+  it('le curriculum compte bien 87 leçons (ancrage source de vérité)', () => {
     // Si cette assertion casse, le curriculum a changé de taille : mettre à
     // jour la doc d'état présent ET le pattern de ce test ensemble.
-    expect(getTotalLessons()).toBe(82);
+    expect(getTotalLessons()).toBe(87);
   });
 
   it.each(PRESENT_STATE_DOCS)(
