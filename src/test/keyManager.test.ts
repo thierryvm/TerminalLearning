@@ -6,13 +6,16 @@
  * encrypt without passphrase, wrong passphrase → null).
  */
 import 'fake-indexeddb/auto';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  AI_SESSION_CLEARED_EVENT,
+  clearAiSessionData,
   detectProvider,
   forgetKey,
   getKey,
   hasKey,
   isEncrypted,
+  KeyStorageError,
   saveKey,
   type Provider,
 } from '@/lib/ai/keyManager';
@@ -224,5 +227,62 @@ describe('providers are isolated from one another', () => {
 
     expect(await hasKey('openrouter')).toBe(false);
     expect(await getKey('openai')).toBe('oa-key');
+  });
+});
+
+// Prod, 22/12/2026: with site data blocked, Chrome throws on the mere read of
+// `window.localStorage`, which surfaced as an unhandled rejection on /en/app.
+describe('browser storage blocked', () => {
+  const names = ['localStorage', 'sessionStorage'] as const;
+  const originals = names.map((n) => Object.getOwnPropertyDescriptor(globalThis, n));
+
+  beforeEach(() => {
+    for (const name of names) {
+      Object.defineProperty(globalThis, name, {
+        configurable: true,
+        get() {
+          throw new DOMException('Access is denied for this document.', 'SecurityError');
+        },
+      });
+    }
+    vi.spyOn(IDBFactory.prototype, 'open').mockImplementation(() => {
+      throw new DOMException('Access is denied for this document.', 'SecurityError');
+    });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    names.forEach((name, i) => {
+      const original = originals[i];
+      if (original) Object.defineProperty(globalThis, name, original);
+      else Reflect.deleteProperty(globalThis, name);
+    });
+  });
+
+  it('reads as "no key" instead of throwing', async () => {
+    expect(await hasKey('openrouter')).toBe(false);
+    expect(await isEncrypted('openrouter')).toBe(false);
+    expect(await getKey('openrouter', 'pw')).toBeNull();
+  });
+
+  it('refuses to save, in both modes, with an error the form can explain', async () => {
+    await expect(saveKey('openrouter', 'k')).rejects.toBeInstanceOf(KeyStorageError);
+    await expect(
+      saveKey('openrouter', 'k', { encrypt: true, passphrase: 'pw' }),
+    ).rejects.toBeInstanceOf(KeyStorageError);
+  });
+
+  it('forgets without throwing', async () => {
+    await expect(forgetKey('openrouter')).resolves.toBeUndefined();
+  });
+
+  it('still tells the mounted tutor to wipe its memory at sign-out', async () => {
+    const onCleared = vi.fn();
+    window.addEventListener(AI_SESSION_CLEARED_EVENT, onCleared);
+    await expect(clearAiSessionData({ includeEncrypted: true })).rejects.toBeInstanceOf(
+      KeyStorageError,
+    );
+    window.removeEventListener(AI_SESSION_CLEARED_EVENT, onCleared);
+    expect(onCleared).toHaveBeenCalledTimes(1);
   });
 });

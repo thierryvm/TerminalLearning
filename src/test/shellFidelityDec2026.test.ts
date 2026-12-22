@@ -53,8 +53,8 @@ describe('variables', () => {
     ["X=5; echo 'echo [$X]' > a.sh; bash a.sh", ['[]']],
     ["X=5; export X; echo 'echo [$X]' > a.sh; bash a.sh", ['[5]']],
   ]);
-  it('says that ${VAR%suffix} is missing instead of printing it', () => {
-    expect(bash('echo ${HOME%user}')[0]).toContain("n'est pas simulée");
+  it('says that ${VAR/old/new} is missing instead of printing it', () => {
+    expect(bash('echo ${HOME/user/x}')[0]).toContain("n'est pas simulée");
   });
   it('X=5 cmd leaves no variable behind', () => {
     const run = session();
@@ -319,7 +319,7 @@ describe('PowerShell is not bash (PowerShell 7.6)', () => {
 });
 
 it('every new note has its English version', () => {
-  const notes = ['echo ${HOME%x}', 'for i in 1; do ls; done', '[[ a == b && c == d ]]', 'echo $((i++))', 'echo {1..5000}', `tail -f ${NOTES}`, `rm -i ${NOTES}`, 'echo $((2**99))'];
+  const notes = ['echo ${HOME/user/x}', 'for i in 1; do ls; done', '[[ a == b && c == d ]]', 'echo $((i++))', 'echo {1..5000}', `tail -f ${NOTES}`, `rm -i ${NOTES}`, 'echo $((2**99))'];
   for (const line of notes) {
     const note = processCommand(createInitialState(), line).lines.find((l) => l.type === 'info');
     expect(note, line).toBeDefined();

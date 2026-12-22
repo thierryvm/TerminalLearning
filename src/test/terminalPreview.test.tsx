@@ -81,10 +81,10 @@ describe('TerminalPreview — env-aware title bar', () => {
     expect(getByText('terminal — bash')).toBeTruthy();
   });
 
-  it('shows "Windows PowerShell" when env is windows', () => {
+  it('shows "terminal — PowerShell" when env is windows', () => {
     localStorage.setItem('tl-environment', 'windows');
     const { getByText } = renderPreview(true);
-    expect(getByText('Windows PowerShell')).toBeTruthy();
+    expect(getByText('terminal — PowerShell')).toBeTruthy();
     localStorage.removeItem('tl-environment');
   });
 
@@ -98,26 +98,35 @@ describe('TerminalPreview — env-aware title bar', () => {
 
 // ── What a real shell shows ──────────────────────────────────────────────────
 
-describe('TerminalPreview — prompts and blank lines as in a real shell', () => {
+describe('TerminalPreview — prompts and colours as in the practice terminal', () => {
   afterEach(() => localStorage.removeItem('tl-environment'));
 
-  it('the prompt follows cd: home first, then the projects folder', () => {
+  it('the prompt follows cd: home first, then the projets folder', () => {
     localStorage.removeItem('tl-environment');
     const { container } = renderPreview(true);
     const prompts = [...container.querySelectorAll('.text-blue-400')].map((el) => el.textContent);
     expect(prompts[0]).toBe('~');
-    expect(prompts[prompts.length - 1]).toBe('~/projects');
+    expect(prompts[prompts.length - 1]).toBe('~/projets');
   });
 
-  it('PowerShell: the prompt shows the folder, and the blank lines around Get-Location stay visible', () => {
+  it('PowerShell: the prompt shows the folder', () => {
     localStorage.setItem('tl-environment', 'windows');
-    const { container, getByText } = renderPreview(true);
-    const content = container.querySelector('.text-left')!;
-    expect(content.textContent).toContain('PS C:\\Users\\user\\projects> ');
-    // PowerShell frames the Path table with blank lines: they render as a non-breaking space, not as nothing.
-    const blanks = [...content.querySelectorAll('.whitespace-pre-wrap')].filter((el) => el.textContent === '\u00a0');
-    expect(blanks.length).toBe(2);
-    expect(getByText('Path')).toBeTruthy();
+    const { container } = renderPreview(true);
+    expect(container.querySelector('.text-left')!.textContent).toContain('PS C:\\Users\\user\\projets> ');
+  });
+
+  it('macOS: the default zsh prompt of a new Mac, with the last folder only', () => {
+    localStorage.setItem('tl-environment', 'macos');
+    const { container } = renderPreview(true);
+    const text = container.querySelector('.text-left')!.textContent;
+    expect(text).toContain('user@terminal-lab ~ % ls');
+    expect(text).toContain('user@terminal-lab projets % mkdir site');
+  });
+
+  it('colours folders like the practice terminal', () => {
+    const { container } = renderPreview(true);
+    const folders = [...container.querySelectorAll('[data-kind="directory"]')].map((el) => el.textContent);
+    expect(folders).toEqual(['documents', 'downloads', 'projets', 'site']);
   });
 });
 
@@ -152,9 +161,9 @@ describe('TerminalPreview — switching systems mid-command', () => {
     );
     const terminal = getByTestId('terminal-preview');
     act(() => setEnv('windows'));
-    // Half-way through « Get-Location ».
+    // Half-way through « Get-ChildItem -Name ».
     await act(async () => { await vi.advanceTimersByTimeAsync(80 + 6 * 55); });
-    expect(terminal.textContent).toContain('Get-L');
+    expect(terminal.textContent).toContain('Get-C');
     act(() => setEnv('linux'));
     // Right after the switch, then at every step of the restart: no Windows command left.
     for (let t = 0; t < 12; t++) {

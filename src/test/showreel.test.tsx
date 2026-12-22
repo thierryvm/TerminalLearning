@@ -3,6 +3,9 @@ import { afterEach, describe, it, expect, vi } from 'vitest';
 import { Showreel, SCENES } from '../app/components/landing/Showreel';
 import { MODULE_PREVIEWS } from '../app/data/landingContent';
 import { CAREER_PATHS } from '../app/data/careerPaths';
+import { APP_COPY } from '../app/i18n/app';
+import { LANDING_COPY } from '../app/i18n/landing';
+import { TEACHER_GUIDE_COPY } from '../app/i18n/teacherGuide';
 
 const originalMatchMedia = window.matchMedia;
 
@@ -124,14 +127,26 @@ describe('Showreel — autoplay', () => {
 });
 
 describe('Showreel — content stays true', () => {
-  it('prints what the real shells print in the systems scene', () => {
+  // The answers themselves are replayed in the engine by terminalSequences.test.ts.
+  it('shows one listing per system in the systems scene', () => {
     render(<Showreel />);
     const text = panel().textContent ?? '';
-    // GNU bash / macOS zsh `pwd`, PowerShell 7 `Get-Location` (same captures as TerminalPreview).
-    expect(text).toContain('/home/user');
-    expect(text).toContain('/Users/user');
-    expect(text).toContain('Get-Location');
-    expect(text).toMatch(/Path----C:\\Users\\user/);
+    expect(text.match(/documents {2}downloads {2}projets/g)).toHaveLength(2);
+    expect(text).toContain('user@terminal-lab:~$ ls');
+    expect(text).toContain('user@terminal-lab ~ % ls');
+    expect(text).toContain('Get-ChildItem -Name');
+  });
+
+  it.each(['fr', 'en'] as const)('uses the words of the exercise panel and of the class page (%s)', (locale) => {
+    const { exercise, classroom } = LANDING_COPY[locale].reel;
+    expect(exercise.title).toBe(APP_COPY[locale].lesson.exercise);
+    expect(exercise.done).toBe(APP_COPY[locale].lesson.exerciseDone);
+    const card = TEACHER_GUIDE_COPY[locale];
+    const plain = (s: string) => s.replace(/’/g, "'");
+    expect([classroom.code, classroom.copied]).toEqual(
+      [card.cardCode, card.cardCopied].map(plain),
+    );
+    expect(card.cardStudents(24)).toBe(`24 ${classroom.enrolled}`);
   });
 
   it('counts modules from the landing data, not a hard-coded number', () => {

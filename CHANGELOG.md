@@ -29,6 +29,18 @@
 
 ---
 
+## 🧭 22 décembre 2026 — La toute première leçon ne souffle plus
+
+*Exercices · Navigation*
+
+**Le défi :** une exception avait survécu à la réécriture des exercices. La première leçon disait encore « Tapez `help` ». Le test automatique la laissait passer exprès, et une capture d'écran l'a rappelé.
+
+**La décision :** plus aucune exception. L'élève affiche la liste des commandes, y trouve celle qui crée un dossier, puis ouvre sa fiche d'aide. Le test est plus strict : une consigne ne peut plus nommer le programme à taper, et un indice ne peut plus commencer par lui.
+
+**L'impact :** dès la première minute, on apprend à chercher. Trois indices trop bavards ont été réécrits, sur les trois systèmes et dans les deux langues.
+
+---
+
 ## 🔍 22 décembre 2026 — Ce qui est écrit doit être vrai
 
 *README · accueil · FAQ · image de partage*

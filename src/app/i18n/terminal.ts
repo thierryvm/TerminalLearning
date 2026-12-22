@@ -2058,6 +2058,18 @@ const STEP_FEEDBACK: Entry[] = [
     'One line out of two. Look for both words in the same command.',
   ],
   [
+    'C\'est la fiche d\'une seule commande. Pour voir la liste, tapez le mot tout seul.',
+    'This is the page of a single command. To see the list, type the word on its own.',
+  ],
+  [
+    'C\'est la bonne commande, mais vous venez de l\'essayer. Ici, demandez d\'abord son aide.',
+    'This is the right command, but you have just tried it. Here, ask for its help first.',
+  ],
+  [
+    'Cette fiche parle d\'une autre commande. Relisez la liste : laquelle crée un répertoire ?',
+    'This page is about another command. Read the list again: which one creates a directory?',
+  ],
+  [
     'Tout `package.json` est entré dans `bug.txt` : refaites le fichier, avec la seule ligne de React.',
     'The whole of `package.json` went into `bug.txt`: make the file again, with the React line only.',
   ],
