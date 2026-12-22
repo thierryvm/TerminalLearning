@@ -182,16 +182,18 @@ export function cmdKillall(args: string[], state: TerminalState, asRoot: boolean
   return { lines, newState: without(state, gone) };
 }
 
-/** `pkill [-signal] [-f] pattern`: every process whose name holds the pattern; silent either way. */
+/** `pkill [-signal] [-f] [-x] pattern`: every process whose name holds the pattern; silent either way. */
 export function cmdPkill(args: string[], state: TerminalState, asRoot: boolean): Signalled & { status?: number } {
   const same = (text: string, type: OutputLine['type'], status: number) => ({ lines: [{ text, type }], newState: state, status });
-  const { signal, targets, invalid } = parseSignal(args.filter((a) => a !== '-f'));
+  const { signal, targets, invalid } = parseSignal(args.filter((a) => a !== '-f' && a !== '-x'));
   if (invalid !== undefined) return same(`pkill: unknown signal ${invalid}`, 'error', 2);
   if (!targets.length) return same('pkill: no matching criteria specified', 'error', 2);
   if (targets.length > 1) return same('pkill: only one pattern can be provided', 'error', 2);
-  const names = [...new Set(processesOf(state).filter((p) => p.name.includes(targets[0])).map((p) => p.name))];
-  if (!names.length) return { lines: [], newState: state, status: 1 };
-  return cmdKillall([`-${signal}`, ...names], state, asRoot);
+  const exact = args.includes('-x');
+  const pids = processesOf(state).filter((p) => (exact ? p.name === targets[0] : p.name.includes(targets[0]))).map((p) => String(p.pid));
+  if (!pids.length) return { lines: [], newState: state, status: 1 };
+  const { lines, newState } = cmdKill([`-${signal}`, ...pids], state, asRoot);
+  return { lines: lines.map((l) => ({ ...l, text: l.text.replace(/^bash: kill: \((\d+)\) - (.+)$/, 'pkill: killing pid $1 failed: $2') })), newState };
 }
 
 /** What `ps` and `ps aux` show for the processes every terminal starts with. */

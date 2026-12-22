@@ -36,6 +36,19 @@ describe('commands a beginner types in the first lessons', () => {
     expect(play('windows', ['cd Documents', 'Copy-Item notes.txt']).text).toContain('with itself');
   });
 
+  it('renames nothing with -WhatIf, and leaves a name that does not change', () => {
+    expect(play('windows', ['Rename-Item Documents\\notes.txt a.txt -WhatIf', 'Get-ChildItem Documents -Name']).text).toContain('notes.txt');
+    expect(play('windows', ['cd Documents', 'ren notes.txt notes.txt']).text).toBe('');
+    expect(play('windows', ['mkdir sub', 'ren sub Sub']).text).toBe('Rename-Item: Source and destination path must be different.');
+  });
+
+  it('never copies one source over another', () => {
+    const { state } = play('windows', ['Set-Content a.txt AAA', 'Set-Content b.txt BBB']);
+    const copied = processCommand(state, 'Copy-Item a.txt,b.txt', 'windows');
+    expect(processCommand(copied.newState, 'Get-Content b.txt', 'windows').lines.map((l) => l.text)).toEqual(['BBB']);
+    expect(play('windows', ['Copy-Item -Destination a.txt']).text).toContain('missing mandatory parameters');
+  });
+
   it('understands `cd..` and `cd\\` on Windows only', () => {
     expect(play('windows', ['cd Documents', 'cd..']).state.cwd).toEqual(createInitialState('windows').cwd);
     expect(play('windows', ['cd\\']).state.cwd).toEqual([]);
@@ -47,6 +60,8 @@ describe('commands a beginner types in the first lessons', () => {
     expect(stopped.text).not.toContain('node');
     expect(play('linux', ['pkill nothing']).text).toBe('');
     expect(play('linux', ['pkill']).text).toContain('no matching criteria');
+    expect(play('linux', ['pkill init']).text).toBe('pkill: killing pid 1 failed: Operation not permitted');
+    expect(play('linux', ['pkill -x nod', 'ps aux']).text).toContain('node');
     expect(play('windows', ['pkill node']).text).not.toBe('');
   });
 

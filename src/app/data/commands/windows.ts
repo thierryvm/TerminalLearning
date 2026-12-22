@@ -12,7 +12,7 @@ import { runNetTcp, runNetstat } from './sockets';
 import { runGetFileHash, type HashFiles } from './psCrypto';
 import type { TerminalState, TerminalEnv, CommandOutput, OutputLine, DirectoryNode } from './types';
 import { dotnetDateFormat, psDefaultDate, strftime } from './dateFormat';
-import { COPY_ITEM, MOVE_ITEM, REMOVE_ITEM, parsePsArgs, psList, psNotSimulated } from './psParams';
+import { COPY_ITEM, MOVE_ITEM, REMOVE_ITEM, RENAME_ITEM, parsePsArgs, psList, psNotSimulated } from './psParams';
 import type { PsArgs } from './psParams';
 import { getProcessRows, processSelector, stopProcesses, tasklistRows } from './processes';
 
@@ -424,17 +424,23 @@ export function handleWindows(
     case 'ren':
     case 'rni': {
       if (env !== 'windows') return null;
-      const named = (flag: string) => { const i = args.findIndex((a) => a.toLowerCase() === flag); return i >= 0 ? args[i + 1] : undefined; };
-      const bare = args.filter((a, i) => !a.startsWith('-') && !/^-(?:path|literalpath|newname)$/i.test(args[i - 1] ?? ''));
-      const source = named('-path') ?? named('-literalpath') ?? bare.shift();
-      const newName = named('-newname') ?? bare.shift();
+      const parsed = parsePsArgs(RENAME_ITEM, args);
+      if (!('switches' in parsed)) return { lines: [parsed], newState };
+      const skipped = psNotSimulated(RENAME_ITEM, parsed, ['PassThru', 'Credential', 'WhatIf', 'Confirm']);
+      if (skipped) return { lines: skipped, newState };
+      const source = parsed.values.LiteralPath ?? parsed.values.Path;
+      const newName = parsed.values.NewName;
       const fail = (text: string): CommandOutput => ({ lines: [{ text: `Rename-Item: ${text}`, type: 'error' }], newState, status: 1 });
       if (!source || !newName) return fail('Cannot process command because of one or more missing mandatory parameters: Path, NewName. Exemple : Rename-Item ancien.txt nouveau.txt');
       if (/[\\/]/.test(newName)) return fail('Cannot rename the specified target, because it represents a path or device name.');
       const missing = (p: string) => { const read = deps.readFile(newState, p); return 'error' in read && read.error === 'missing'; };
       if (missing(source)) return fail(`Cannot find path '${deps.winPath(newState, source)}' because it does not exist.`);
       const target = `${source.replace(/[^\\/]*[\\/]?$/, '')}${newName}`;
-      const caseOnly = deps.winPath(newState, source).toLowerCase() === deps.winPath(newState, target).toLowerCase();
+      const [from, to] = [deps.winPath(newState, source), deps.winPath(newState, target)];
+      const caseOnly = from.toLowerCase() === to.toLowerCase();
+      // A folder cannot take its own name, even in another case; a file that keeps its name is left alone.
+      if (caseOnly && deps.childCount(newState, source) !== undefined) return fail('Source and destination path must be different.');
+      if (caseOnly && from.split('\\').pop() === newName && source.split(/[\\/]/).pop() === newName) return { lines: [], newState };
       if (!caseOnly && !missing(target)) return fail('Cannot create a file when that file already exists.');
       const { lines, newRoot, newCwd } = deps.cmdMv(newState, ['--', source, target]);
       if (newRoot) newState = { ...newState, root: newRoot };
@@ -456,11 +462,14 @@ export function handleWindows(
       if (!('switches' in parsed)) return { lines: [parsed], newState };
       const skipped = psNotSimulated(COPY_ITEM, parsed, ['Container', 'Filter', 'Include', 'Exclude', 'PassThru', 'Credential', 'WhatIf', 'Confirm', 'FromSession', 'ToSession']);
       if (skipped) return { lines: skipped, newState };
+      if (parsed.values.Path === undefined && parsed.values.LiteralPath === undefined) {
+        return { lines: [{ text: 'Copy-Item: Cannot process command because of one or more missing mandatory parameters: Path.', type: 'error' }], newState };
+      }
       const cpSources = psPaths(parsed, newState, deps);
       if (cpSources === 'none') return { lines: [], newState };
       const cpArgs = psSourceAndDestination(cpSources, parsed);
       // Without a destination, Copy-Item copies into the current folder.
-      if (cpArgs.length === 1) cpArgs.push('.');
+      if (parsed.values.Destination === undefined) cpArgs.push('.');
       // -Recurse copies a folder with its content, like `cp -r`. Without it,
       // Copy-Item still copies the folder, empty.
       const [source, destination] = cpArgs;
