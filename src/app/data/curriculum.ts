@@ -27,7 +27,10 @@ import {
   colleagueErased, hasColleagueCommit, inTeamRepo, madeElsewhere, originIsProject, pageCommitted, pageStaged, pageWritten, showsColleagueCommit, versionOf,
 } from './gitChecks';
 import { processRunning } from './commands/processes';
+import { missionLecture } from './modules/missionLecture';
 import { securiteOffensive } from './modules/securiteOffensive';
+import { comparer, decouper } from './modules/texteDecouper';
+import { compter, trier } from './modules/texteTrier';
 
 /** push-pull and fetch: the learner cloned or created another repository, the simulator no longer holds the first one. */
 const OTHER_REPO = 'Vous avez ouvert un autre dépôt que celui de l\'exercice, où attend le commit de la collègue. Cliquez sur « Réinitialiser » pour le retrouver.';
@@ -1395,6 +1398,11 @@ export const curriculum: Module[] = [
           successMessage: 'Parfait ! Vous savez analyser la taille d\'un fichier.',
         },
       },
+      trier,
+      compter,
+      decouper,
+      comparer,
+      missionLecture,
     ],
   },
   {

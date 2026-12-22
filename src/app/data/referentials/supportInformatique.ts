@@ -31,9 +31,9 @@ export const SUPPORT_INFORMATIQUE: CareerReferential = {
     {
       id: 'lire-une-configuration',
       level: 'operationnel',
-      statement: 'Lire un fichier de configuration ou un journal et y trouver la ligne qui pose problème.',
-      lessons: ['lecture/cat', 'lecture/grep'],
-      commands: ['cat', 'grep'],
+      statement: 'Lire un fichier de configuration ou un journal, y trouver la ligne qui pose problème et voir ce qui a changé entre deux versions.',
+      lessons: ['lecture/cat', 'lecture/grep', 'lecture/diff'],
+      commands: ['diff', 'cat', 'grep'],
       objectives: [{ framework: 'lpi-010', id: '013.2' }],
     },
     {

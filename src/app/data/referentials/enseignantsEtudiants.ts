@@ -40,8 +40,8 @@ export const ENSEIGNANTS_ETUDIANTS: CareerReferential = {
       id: 'assembler-de-petites-commandes',
       level: 'operationnel',
       statement: 'Résoudre un problème en assemblant de petites commandes avec un pipe, et justifier chaque étape.',
-      lessons: ['lecture/cat', 'lecture/grep', 'redirection/pipes'],
-      commands: ['cat', 'grep', 'pipes'],
+      lessons: ['lecture/cat', 'lecture/grep', 'lecture/sort', 'redirection/pipes'],
+      commands: ['sort', 'cat', 'grep', 'pipes'],
       objectives: [{ framework: 'lpi-010', id: '013.2' }],
     },
     {

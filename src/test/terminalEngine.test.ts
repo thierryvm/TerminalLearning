@@ -3950,7 +3950,7 @@ describe('sort, uniq, cut (Phase 5d, lot 1)', () => {
       const out = processCommand(home(), cmd, 'linux').lines;
       expect(out.map((l) => l.type), cmd).toEqual(['info']);
     }
-    expect(processCommand(home(), 'Get-Content fruits.txt | Sort-Object { $_.Length }', 'windows').lines.map((l) => l.type)).toEqual(['info']);
+    expect(processCommand(home(), 'Get-Content fruits.txt | Sort-Object { $_.Length + 1 }', 'windows').lines.map((l) => l.type)).toEqual(['info']);
   });
 
   it('audit fixes: PowerShell tables keep their frame through Select-Object, Name is ProcessName', () => {

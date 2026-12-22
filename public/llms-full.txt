@@ -19,7 +19,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ## Curriculum Structure
 
-12 modules, 82 lessons total. Modules unlock progressively as the learner completes prerequisites.
+12 modules, 87 lessons total. Modules unlock progressively as the learner completes prerequisites.
 
 ---
 
@@ -55,7 +55,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ---
 
-### Module 3 — Lecture de fichiers (4 lessons)
+### Module 3 — Lecture de fichiers (9 lessons)
 
 **Goal**: View and search file contents without a text editor.
 
@@ -65,6 +65,11 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 | head & tail — Début et fin | `head`, `tail`, `tail -f` | /app/learn/lecture/head-tail |
 | grep — Rechercher dans les fichiers | `grep`, `grep -r`, `grep -i`, `grep -n` | /app/learn/lecture/grep |
 | wc — Compter le contenu | `wc`, `wc -l`, `wc -w` | /app/learn/lecture/wc |
+| sort — Trier des lignes | `sort`, `sort -r`, `sort -n`, `sort -u` | /app/learn/lecture/sort |
+| uniq — Compter les répétitions | `uniq`, `uniq -c`, `sort`, pipes | /app/learn/lecture/uniq |
+| cut — Garder une colonne | `cut -d -f`, `tail -n +2` | /app/learn/lecture/cut |
+| diff — Comparer deux fichiers | `diff`, `Compare-Object` | /app/learn/lecture/diff |
+| Mission — Faire parler un fichier de ventes | no command given: summarise a CSV file | /app/learn/lecture/mission-lecture |
 
 ---
 
