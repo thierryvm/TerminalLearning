@@ -101,6 +101,18 @@
 
 ---
 
+## 🛡️ 22 décembre 2026 — Trois retouches qu'on ne voit presque pas
+
+*Accueil · tuteur IA · vie privée*
+
+**Le défi :** les animations de l'accueil montraient des réponses que le terminal ne donne pas. Un navigateur qui bloque le stockage provoquait une erreur sur les pages avec le tuteur. Et les mesures de vitesse envoyées au suivi d'erreurs gardaient des identifiants dans les adresses.
+
+**La décision :** les animations ne montrent que ce que le terminal affiche, et un test rejoue leurs commandes. Le tuteur lit un stockage bloqué comme « aucune clé ». Les adresses sont nettoyées avant l'envoi, et l'adresse IP n'est plus demandée.
+
+**L'impact :** un accueil qui dit vrai, moins de données envoyées, et une erreur en moins.
+
+---
+
 ## 📁 22 décembre 2026 — Documents prend sa majuscule
 
 *Terminal · leçons · trois systèmes*

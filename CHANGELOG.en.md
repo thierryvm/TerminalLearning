@@ -101,6 +101,18 @@
 
 ---
 
+## 🛡️ 22 December 2026 — Three touches you hardly see
+
+*Home page · AI tutor · privacy*
+
+**The challenge:** the home page animations showed answers the terminal does not give. A browser that blocks storage raised an error on the pages with the tutor. And the speed measurements sent to error tracking kept identifiers in the addresses.
+
+**The decision:** the animations only show what the terminal displays, and a test replays their commands. The tutor reads blocked storage as “no key”. Addresses are cleaned before they are sent, and the IP address is no longer asked for.
+
+**The impact:** a home page that tells the truth, less data sent, and one error fewer.
+
+---
+
 ## 📁 22 December 2026 — Documents gets its capital letter
 
 *Terminal · lessons · three systems*

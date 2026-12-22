@@ -401,7 +401,7 @@ export const LANDING_CONTENT_EN = {
       items: [
         'sed, awk, and the nano and vim editors',
         'Write your first scripts',
-        'A mission with no hints at the end of each module (Files and Reading are live)',
+        'A mission with no hints at the end of each module (live: Files, Reading, Logs, Network security)',
       ],
     },
     {

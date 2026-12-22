@@ -808,6 +808,12 @@ Thierry was almost sure that a lesson on customising the terminal already existe
 
 It still needed a place. A separate module would have looked like a bonus. So the two lessons follow the one on the configuration file: learners have just learnt where to write, and we show them why it is pleasant. And when they change their prompt, it really changes before their eyes.
 
+### The beginner who breaks everything (22 December 2026)
+
+Thierry asked for a full pass with a simple brief: behave like someone who knows nothing about it. Click everywhere, type things wrong, try what is forbidden. And use the occasion to judge the new AI models.
+
+The most embarrassing part was not a crash. It was the “well done” given to a dangerous command, such as `chmod -R 777 .`. A site that teaches and applauds a bad habit does worse than saying nothing. The fixes started there, before the missing commands.
+
 ---
 
 ## Open epilogue
