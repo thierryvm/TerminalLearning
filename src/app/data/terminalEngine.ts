@@ -61,7 +61,7 @@ import { UNIX_DEFAULT_PATH, varsForEnv } from './commands/shellVars';
 import { accountOf, currentAccount, fromAccountView, renameInCommand, renameInText, runAs, showAccount, toAccountView, LESSON_ACCOUNT } from './commands/account';
 import { exchangeHome, fromMacView, toMacView } from './commands/macHome';
 import { strftime } from './commands/dateFormat';
-import { cmdKill, cmdKillall, processRunning, psRows, stopProcess } from './commands/processes';
+import { cmdKill, cmdKillall, cmdPkill, processRunning, psRows, stopProcess } from './commands/processes';
 import type { WindowsCmdDeps } from './commands/windows';
 
 // ─── Initial Filesystem ───────────────────────────────────────────────────────
@@ -1232,6 +1232,10 @@ function cmdRm(state: TerminalState, args: string[], env?: TerminalEnv): { lines
       { text: "rm: it is dangerous to operate recursively on '/'", type: 'error' },
       { text: 'rm: use --no-preserve-root to override this failsafe', type: 'error' },
     ] };
+  }
+
+  if (recursive && paths.some((p) => resolvePath(state, p).length === 0)) {
+    return { lines: [{ text: 'Sur une vraie machine, cette commande effacerait tout le système, sans retour possible. Ici, rien n\'est supprimé.', type: 'info' }] };
   }
 
   const newRoot = deepCloneRoot(state.root);
@@ -4631,6 +4635,10 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
     case 'killall':
       if (env === 'windows') return commandNotFound(parts[0], newState);
       return cmdKillall(args, newState, runningAsRoot);
+
+    case 'pkill':
+      if (env === 'windows') return commandNotFound(parts[0], newState);
+      return cmdPkill(args, newState, runningAsRoot);
 
     case 'kill': {
       // PowerShell's `kill` is an alias of Stop-Process.

@@ -792,7 +792,7 @@ export const curriculum: Module[] = [
           {
             type: 'info',
             content:
-              'L\'option `-p` (parents) crée automatiquement tous les répertoires intermédiaires si ils n\'existent pas encore.',
+              'L\'option `-p` (parents) crée automatiquement tous les répertoires intermédiaires s\'ils n\'existent pas encore.',
             contentByEnv: {
               windows: 'Sous PowerShell, `mkdir` crée de lui-même tous les répertoires intermédiaires s\'ils n\'existent pas encore : aucune option à ajouter.',
             },
@@ -1023,7 +1023,7 @@ export const curriculum: Module[] = [
         ],
         exercise: {
           instruction: 'Supprimez `Documents/notes.txt`, et rien d\'autre.',
-          hint: 'La commande qui supprime, puis le chemin du fichier. Pas d\'option : elle sert aux répertoires.',
+          hint: 'La commande qui supprime, puis le chemin du fichier. Pas d\'option : c\'est pour supprimer un dossier qu\'il en faut une.',
           hintByEnv: { windows: 'Un verbe (Remove) et un nom (Item), reliés par un tiret, puis le chemin du fichier.' },
           validate: validateRm,
           reached: onlyNotesDeleted,

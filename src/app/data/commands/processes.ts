@@ -182,6 +182,20 @@ export function cmdKillall(args: string[], state: TerminalState, asRoot: boolean
   return { lines, newState: without(state, gone) };
 }
 
+/** `pkill [-signal] [-f] [-x] pattern`: every process whose name holds the pattern; silent either way. */
+export function cmdPkill(args: string[], state: TerminalState, asRoot: boolean): Signalled & { status?: number } {
+  const same = (text: string, type: OutputLine['type'], status: number) => ({ lines: [{ text, type }], newState: state, status });
+  const { signal, targets, invalid } = parseSignal(args.filter((a) => a !== '-f' && a !== '-x'));
+  if (invalid !== undefined) return same(`pkill: unknown signal ${invalid}`, 'error', 2);
+  if (!targets.length) return same('pkill: no matching criteria specified', 'error', 2);
+  if (targets.length > 1) return same('pkill: only one pattern can be provided', 'error', 2);
+  const exact = args.includes('-x');
+  const pids = processesOf(state).filter((p) => (exact ? p.name === targets[0] : p.name.includes(targets[0]))).map((p) => String(p.pid));
+  if (!pids.length) return { lines: [], newState: state, status: 1 };
+  const { lines, newState } = cmdKill([`-${signal}`, ...pids], state, asRoot);
+  return { lines: lines.map((l) => ({ ...l, text: l.text.replace(/^bash: kill: \((\d+)\) - (.+)$/, 'pkill: killing pid $1 failed: $2') })), newState };
+}
+
 /** What `ps` and `ps aux` show for the processes every terminal starts with. */
 const PS_DETAILS: Record<number, { time: string; aux: string }> = {
   1: { time: '00:00:01', aux: ' 0.0  0.1  22544  1024 ?        Ss   10:00   0:01 /sbin/init' },

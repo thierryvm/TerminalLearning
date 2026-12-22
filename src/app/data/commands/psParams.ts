@@ -77,6 +77,16 @@ export const COPY_ITEM: PsCmdlet = {
   positions: ['Path', 'Destination'],
 };
 
+export const RENAME_ITEM: PsCmdlet = {
+  name: 'Rename-Item',
+  own: [
+    { name: 'Path', type: 'System.String' }, { name: 'LiteralPath', aliases: ['PSPath', 'LP'], type: 'System.String' },
+    { name: 'NewName', type: 'System.String' }, { name: 'Force' }, { name: 'PassThru' }, CREDENTIAL,
+  ],
+  shouldProcess: true,
+  positions: ['Path', 'NewName'],
+};
+
 export const MOVE_ITEM: PsCmdlet = {
   name: 'Move-Item',
   own: [...PATH_PARAMS, { name: 'Destination', type: 'System.String' }, { name: 'Force' }, ...FILTER_PARAMS, { name: 'PassThru' }, CREDENTIAL],
