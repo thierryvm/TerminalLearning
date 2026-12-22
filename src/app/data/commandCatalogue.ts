@@ -582,6 +582,38 @@ const baseCatalogue: BaseCategory[] = [
         ],
       },
       {
+        id: 'df',
+        name: 'df / Get-PSDrive',
+        category: 'systeme',
+        level: 1,
+        recommendedFor: ['linux', 'macos', 'windows'],
+        variants: [
+          { environment: 'linux', command: 'df -h .' },
+          { environment: 'macos', command: 'df -h .' },
+          { environment: 'windows', command: 'Get-PSDrive C', shell: 'PowerShell' },
+        ],
+        compatibility: ['linux', 'macos', 'windows'],
+        syntax: 'df [-h] [dossier]',
+        summary: 'Afficher la place libre sur le disque',
+        commonErrors: ['Oublier -h : les tailles s\'affichent alors en blocs, difficiles à lire'],
+      },
+      {
+        id: 'du',
+        name: 'du / Measure-Object',
+        category: 'systeme',
+        level: 2,
+        recommendedFor: ['linux', 'macos', 'windows'],
+        variants: [
+          { environment: 'linux', command: 'du -sh dossier' },
+          { environment: 'macos', command: 'du -sh dossier' },
+          { environment: 'windows', command: '(Get-ChildItem dossier -Recurse | Measure-Object Length -Sum).Sum / 1MB', shell: 'PowerShell' },
+        ],
+        compatibility: ['linux', 'macos', 'windows'],
+        syntax: 'du [-h] [-s] [dossier]',
+        summary: 'Mesurer la place que prend un dossier',
+        commonErrors: ['Oublier -s : du affiche alors une ligne par sous-dossier'],
+      },
+      {
         id: 'getcomputerinfo',
         name: 'Get-ComputerInfo',
         category: 'systeme',
@@ -1087,7 +1119,7 @@ const baseCatalogue: BaseCategory[] = [
         level: 2,
         recommendedFor: ['linux', 'macos'],
         variants: [
-          { environment: 'windows', command: 'Compress-Archive', shell: 'PowerShell' },
+          { environment: 'windows', command: 'tar -czf archive.tar.gz dossier', shell: 'PowerShell' },
         ],
         compatibility: ['linux', 'macos', 'windows'],
         syntax: 'tar [options] archive.tar.gz fichiers',
@@ -1684,6 +1716,14 @@ const OFFICIAL_DOCS: Record<string, OfficialDoc[]> = {
     { label: 'man7.org (Linux)', url: `${M1}date.1.html` },
     { label: 'Microsoft Learn — Get-Date (Windows)', url: `${PS}microsoft.powershell.utility/get-date` },
   ],
+  df: [
+    { label: 'man7.org (Linux)', url: `${M1}df.1.html` },
+    { label: 'Microsoft Learn — Get-PSDrive (Windows)', url: `${PS}microsoft.powershell.management/get-psdrive` },
+  ],
+  du: [
+    { label: 'man7.org (Linux)', url: `${M1}du.1.html` },
+    { label: 'Microsoft Learn — Measure-Object (Windows)', url: `${PS}microsoft.powershell.utility/measure-object` },
+  ],
   uname: [{ label: 'man7.org (Linux)', url: `${M1}uname.1.html` }],
   getcomputerinfo: [{ label: 'Microsoft Learn — Get-ComputerInfo (Windows)', url: `${PS}microsoft.powershell.management/get-computerinfo` }],
   history: [
@@ -1747,6 +1787,7 @@ const OFFICIAL_DOCS: Record<string, OfficialDoc[]> = {
   zip_unzip: [
     { label: 'manpages.debian.org — zip (Linux)', url: `${DEB}zip` },
     { label: 'manpages.debian.org — unzip (Linux)', url: `${DEB}unzip` },
+    { label: 'Microsoft Learn — Compress-Archive (Windows)', url: `${PS}microsoft.powershell.archive/compress-archive` },
   ],
   // variables
   export: [

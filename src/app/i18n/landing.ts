@@ -405,7 +405,7 @@ export const LANDING_CONTENT_EN = {
     {
       group: 'From the basics to intermediate',
       items: [
-        'Archives, disk, sed, awk, and the nano and vim editors',
+        'sed, awk, and the nano and vim editors',
         'Investigate logs, write your first scripts',
         'A mission with no hints at the end of each module (Files and Reading are live)',
       ],

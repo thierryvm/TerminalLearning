@@ -179,7 +179,6 @@ export const COMPETENCIES_EN: Record<string, CompetencyText> = {
   },
   'archiver-un-jeu': {
     statement: 'Compress and decompress a dataset (tar.gz, zip).',
-    availableWhen: 'the lessons on archives',
   },
   'transformer-des-champs': {
     statement: 'Replace text and compute on columns (sum, average) without opening a spreadsheet.',

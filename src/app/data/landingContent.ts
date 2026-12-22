@@ -117,7 +117,7 @@ export const ROADMAP_IN_PROGRESS: readonly RoadmapGroup[] = [
   {
     group: 'Des bases au niveau intermédiaire',
     items: [
-      'Archives, disque, sed, awk, et les éditeurs nano et vim',
+      'sed, awk, et les éditeurs nano et vim',
       'Enquêter dans des journaux, écrire ses premiers scripts',
       'Une mission sans indice à la fin de chaque module (Fichiers et Lecture sont en ligne)',
     ],
