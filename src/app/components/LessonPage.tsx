@@ -433,6 +433,7 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
                 )}
 
                 <div role="status" aria-live="polite">
+                  {/* No next button here: LessonNav (« Suivant » or « Tableau de bord ») lights up just below. */}
                   {finished && exercise && (
                     <div className="mt-3 space-y-3">
                       <p className="text-emerald-400 text-sm">{renderInlineMarkdown(mine(successMessage(exercise, selectedEnv)))}</p>
@@ -445,16 +446,6 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
                           {VERIFIED_PASS_COPY[locale][verificationStatus]}
                         </p>
                       )}
-                      <Button
-                        type="button"
-                        variant="emerald-soft"
-                        size="tl-nav-cta"
-                        className={NEXT_EMPHASIS}
-                        onClick={() => (nextLesson ? handleNavigate(nextLesson) : navigate(to('/app')))}
-                      >
-                        <span>{nextLesson ? t.next : t.dashboard}</span>
-                        <ChevronRight className="size-4" aria-hidden="true" />
-                      </Button>
                     </div>
                   )}
                 </div>

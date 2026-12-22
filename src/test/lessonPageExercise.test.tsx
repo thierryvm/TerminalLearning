@@ -52,6 +52,15 @@ function type(command: string) {
   fireEvent.submit(input.closest('form')!);
 }
 
+/**
+ * « Suivant » lives in the navigation bar only, never repeated in the exercise
+ * card. jsdom applies no media query, so it sees both bars: the desktop one and
+ * the mobile one. A real screen shows a single one.
+ */
+function nextButtons() {
+  return screen.getAllByRole('button', { name: /Suivant/ });
+}
+
 beforeEach(() => {
   completeLesson.mockClear();
   completed = false;
@@ -67,12 +76,11 @@ describe('LessonPage — a one-command exercise', () => {
     expect(completeLesson).toHaveBeenCalledWith('navigation', 'pwd');
     expect(screen.getByText(/^✓ Exercice réussi ! /)).toBeInTheDocument();
     expect(screen.getByText('→ « Suivant » pour passer à la leçon suivante.')).toBeInTheDocument();
-    const status = screen.getByRole('status');
-    expect(within(status).getByRole('button', { name: /Suivant/ })).toBeInTheDocument();
+    expect(nextButtons()).toHaveLength(2);
     // No auto-advance: the learner reads, then chooses.
     act(() => { vi.advanceTimersByTime(10_000); });
     expect(screen.getByTestId('where').textContent).toBe('/app/learn/navigation/pwd');
-    fireEvent.click(within(status).getByRole('button', { name: /Suivant/ }));
+    fireEvent.click(nextButtons()[0]);
     expect(screen.getByTestId('where').textContent).toBe('/app/learn/navigation/ls');
   });
 
@@ -113,7 +121,7 @@ describe('LessonPage — a multi-step exercise', () => {
     expect(completeLesson).not.toHaveBeenCalled();
     type('git commit --no-edit');
     expect(completeLesson).toHaveBeenCalledTimes(1);
-    expect(within(screen.getByRole('status')).getByRole('button', { name: /Suivant/ })).toBeInTheDocument();
+    expect(nextButtons()).toHaveLength(2);
     expect(screen.queryByRole('button', { name: 'Afficher un indice' })).toBeNull();
   });
 
