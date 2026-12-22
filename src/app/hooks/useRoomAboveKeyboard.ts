@@ -40,6 +40,7 @@ export function useRoomAboveKeyboard(): void {
         root.style.setProperty('--tl-room', room);
         // On the exam page the terminal sits in a longer page.
         terminal.scrollIntoView({ block: 'nearest' });
+        document.activeElement?.scrollIntoView({ block: 'nearest' });
       }
       // The app now fits above the keyboard: undo the slide.
       if (window.scrollY !== 0 || viewport.offsetTop > 0) window.scrollTo(0, 0);
