@@ -74,7 +74,7 @@ describe('buildPlatformContext — privacy guards', () => {
 
   it('does not contain user / email / id / userid / cookie tokens', () => {
     // `query user` is the PowerShell-side equivalent of `who`: a command, not a person.
-    expect(out.replace('(instead: query user)', '')).not.toMatch(/\buser\b/i);
+    expect(out.replace('→ query user', '')).not.toMatch(/\buser\b/i);
     expect(out).not.toMatch(/email/i);
     expect(out).not.toMatch(/cookie/i);
     expect(out).not.toMatch(/\buserId\b/i);

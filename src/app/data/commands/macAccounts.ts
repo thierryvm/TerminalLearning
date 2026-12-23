@@ -108,3 +108,12 @@ export function runDscl(state: TerminalState, args: string[]): TextToolResult {
   }
   return { lines: [says('Ici, dscl lit les comptes et les groupes : dscl . -list /Users, dscl . -read /Users/lea, dscl . -read /Groups/staff.')], status: 0 };
 }
+
+/** `passwd` on a Mac only changes a password: Apple's has no -l nor -S. */
+export function macPasswd(state: TerminalState, args: string[], asRoot: boolean): TextToolResult {
+  if (args.some((a) => a.startsWith('-'))) return { lines: [err('usage: passwd [-i infosystem] [-l location] [-u authname] [name]')], status: 1 };
+  const name = args[0] ?? (asRoot ? 'root' : state.user);
+  if (name !== 'root' && !macAccounts(state).users.some((u) => u.name === name)) return { lines: [err(`passwd: Unknown user name '${name}'.`)], status: 1 };
+  if (!asRoot && name !== state.user) return { lines: [err('passwd: Permission denied')], status: 1 };
+  return { lines: [`Changing password for ${name}.`, ...(asRoot ? [] : ['Old password:']), 'New password:', 'Retype new password:'].map(says), status: 0 };
+}

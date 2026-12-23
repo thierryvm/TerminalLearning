@@ -73,6 +73,7 @@ export const PLACEHOLDERS: Readonly<Record<string, string>> = {
   niveau: 'level',
   nombre: 'number',
   lignes: 'lines',
+  ligne: 'line',
   compte: 'account',
   groupe: 'group',
   hote: 'host',

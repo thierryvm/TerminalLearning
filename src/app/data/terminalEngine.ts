@@ -77,7 +77,7 @@ import { accountsOf, groupsOf, inGroup } from './commands/accountFiles';
 import { ACCOUNT_TOOLS, runAccounts } from './commands/accounts';
 import { runApt } from './commands/apt';
 import { runBrew } from './commands/softwareStores';
-import { macAccounts, runDscl, runDseditgroup, runSysadminctl } from './commands/macAccounts';
+import { macAccounts, macPasswd, runDscl, runDseditgroup, runSysadminctl } from './commands/macAccounts';
 import { runNginx } from './commands/nginxConfig';
 import { missingPackage, runCowsay, runSl, runTree, runWhich } from './commands/addedPrograms';
 import type { TextToolResult } from './commands/textTools';
@@ -468,11 +468,17 @@ const COMPLETION_COMMANDS = [
   'grep', 'head', 'tail', 'wc', 'chmod', 'whoami', 'id', 'groups', 'hostname', 'date',
   'uname', 'history', 'ps', 'kill', 'clear', 'help', 'man', 'exit', 'printf', 'base64', 'sha256sum', 'shasum',
   'ss', 'lsof', 'who', 'last', 'journalctl', 'systemctl', 'uptime', 'free', 'strings', 'xxd', 'du', 'df', 'tar', 'zip', 'unzip', 'ip', 'ufw', 'ssh-keyscan',
-  'sed', 'awk', 'about', 'hall-of-fame',
+  'sed', 'awk', 'about', 'hall-of-fame', 'nano', 'vim', 'passwd',
   'export', 'env', 'printenv', 'source', 'crontab',
   'chown', 'chgrp', 'sudo', 'top', 'htop', 'jobs', 'fg', 'bg', 'tee',
   'git',
 ];
+/** Programs only one system has. */
+const COMPLETION_BY_ENV: Record<TerminalEnv, readonly string[]> = {
+  linux: ['apt', 'adduser', 'usermod', 'addgroup', 'deluser', 'getent'],
+  macos: ['brew', 'sysadminctl', 'dseditgroup', 'dscl', 'launchctl'],
+  windows: ['winget', 'edit'],
+};
 
 /**
  * Returns possible completions for the current input.
@@ -488,7 +494,7 @@ function completionsFor(input: string, state: TerminalState, env: TerminalEnv): 
 
   // No space yet → complete the command name
   if (firstSpaceIdx === -1) {
-    return COMPLETION_COMMANDS.filter((c) => c.startsWith(input) && !(env === 'windows' && UNIX_ONLY.has(c)));
+    return [...COMPLETION_COMMANDS, ...COMPLETION_BY_ENV[env]].filter((c) => c.startsWith(input) && !(env === 'windows' && UNIX_ONLY.has(c)));
   }
 
   // Has space → complete a path argument (use last token as the partial path)
@@ -4590,6 +4596,57 @@ const CMD_HELP: Record<string, CmdHelp> = {
       linux: ['sudo journalctl -n 5', 'sudo journalctl -u cron', 'sudo journalctl --since today'],
     },
   },
+  apt: {
+    synopsis: 'apt update | install nom',
+    description: 'Installe, met à jour ou retire un logiciel (Ubuntu, Debian).',
+    examples: { linux: ['sudo apt update', 'sudo apt install tree', 'apt list --upgradable', 'sudo apt remove tree'] },
+  },
+  adduser: {
+    synopsis: 'adduser compte',
+    description: 'Crée un compte et son dossier personnel.',
+    examples: { linux: ['sudo adduser lea', 'getent passwd lea', 'sudo deluser lea'] },
+  },
+  sysadminctl: {
+    synopsis: 'sysadminctl -addUser nom',
+    description: 'Crée ou supprime un compte sur un Mac.',
+    examples: { macos: ['sudo sysadminctl -addUser lea -fullName "Lea Petit" -password -', 'dscl . -read /Users/lea', 'sudo sysadminctl -deleteUser lea'] },
+  },
+  usermod: {
+    synopsis: 'usermod -aG groupe compte',
+    description: 'Modifie un compte : ses groupes, son blocage.',
+    options: ['-aG  ajoute un groupe sans retirer les autres', '-L   bloque le mot de passe (-U le débloque)'],
+    examples: { linux: ['sudo addgroup compta', 'sudo usermod -aG compta lea', 'groups lea'] },
+  },
+  dseditgroup: {
+    synopsis: 'dseditgroup -o action nom',
+    description: 'Crée un groupe sur un Mac, y ajoute un compte.',
+    examples: { macos: ['sudo dseditgroup -o create compta', 'sudo dseditgroup -o edit -a lea -t user compta', 'dseditgroup -o checkmember -m lea compta'] },
+  },
+  passwd: {
+    synopsis: 'passwd [-l|-u] [compte]',
+    description: 'Change un mot de passe, bloque un compte.',
+    examples: { linux: ['passwd', 'sudo passwd -l lea', 'sudo passwd -S lea'], macos: ['passwd'] },
+  },
+  getent: {
+    synopsis: 'getent passwd|group [nom]',
+    description: 'Affiche la fiche d\'un compte ou d\'un groupe.',
+    examples: { linux: ['getent passwd lea', 'getent group sudo'] },
+  },
+  nano: {
+    synopsis: 'nano fichier',
+    description: 'Ouvre un fichier pour le modifier. Ctrl+O enregistre, Ctrl+X quitte.',
+    examples: { linux: ['nano Documents/notes.txt', 'nano +12 Documents/notes.txt'], macos: ['nano Documents/notes.txt'] },
+  },
+  vim: {
+    synopsis: 'vim fichier',
+    description: 'Ouvre un fichier : i pour écrire, Échap puis :wq pour enregistrer et quitter.',
+    examples: { linux: ['vim Documents/notes.txt', 'vim +12 Documents/notes.txt'], macos: ['vim Documents/notes.txt'] },
+  },
+  edit: {
+    synopsis: 'edit fichier',
+    description: 'Ouvre un fichier pour le modifier. Ctrl+S enregistre, Ctrl+Q quitte.',
+    examples: { windows: ['edit Documents\\notes.txt'] },
+  },
   systemctl: {
     synopsis: 'systemctl action [service]',
     description: 'Lit, démarre, arrête ou active un service (systemd).',
@@ -4755,6 +4812,8 @@ function getHelpText(env: TerminalEnv = 'linux'): string {
       `  ${'Get-Service'.padEnd(COL)}Lister les services (Start-Service, Stop-Service, Restart-Service)`,
       `  ${'Get-ComputerInfo'.padEnd(COL)}Afficher la fiche du poste : système, mémoire, durée`,
       `  ${'Test-NetConnection'.padEnd(COL)}Tester une machine, ou un port avec -Port`,
+      `  ${'Get-LocalUser'.padEnd(COL)}Lister les comptes (New-LocalUser, Disable-LocalUser, Remove-LocalUser)`,
+      `  ${'Add-LocalGroupMember'.padEnd(COL)}Mettre un compte dans un groupe (New-LocalGroup, Get-LocalGroupMember)`,
       `  ${'Compress-Archive'.padEnd(COL)}Créer une archive zip (Expand-Archive pour l'ouvrir)`,
       `  ${'icacls'.padEnd(COL)}Afficher ou modifier les droits d'un fichier`,
       `  ${'$env:VAR = "val"'.padEnd(COL)}Définir une variable d'environnement`,
@@ -5511,6 +5570,7 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
     const missing = commandNotFound(parts[0], newState);
     return { ...missing, lines: [...missing.lines, { text: `${cmd} n'existe que sous Linux. L'équivalent sur macOS : ${instead}`, type: 'info' }] };
   }
+  if (env === 'macos' && cmd === 'passwd') return withState({ ...macPasswd(newState, args, runningAsRoot), state: newState });
   if (ACCOUNT_TOOLS.has(cmd) && env === 'linux') return withState(runAccounts(newState, cmd, args, runningAsRoot));
 
   switch (cmd) {
