@@ -93,6 +93,10 @@ async function idToken(nonce: string, over: Record<string, unknown> = {}): Promi
     [`${C}roles`]: ['http://purl.imsglobal.org/vocab/lis/v2/membership#Learner'],
     [`${C}context`]: { id: 'course-3', title: 'Bash 101' },
     [`${C}resource_link`]: { id: 'link-7' },
+    'https://purl.imsglobal.org/spec/lti-ags/claim/endpoint': {
+      scope: ['https://purl.imsglobal.org/spec/lti-ags/scope/lineitem', 'https://purl.imsglobal.org/spec/lti-ags/scope/score'],
+      lineitem: 'https://moodle.ecole-a.be/mod/lti/services.php/3/lineitems/9/lineitem?type_id=1',
+    },
     name: 'Alice Martin',
     email: 'alice@ecole-a.be',
     ...over,
@@ -184,12 +188,30 @@ describe('launch', () => {
       role: 'learner',
       contextId: 'course-3',
       resourceLinkId: 'link-7',
+      agsLineitem: 'https://moodle.ecole-a.be/mod/lti/services.php/3/lineitems/9/lineitem?type_id=1',
     });
     // No personal data in the URL: no email, no name, no course title.
     const inside = Buffer.from(location.split('#ticket=')[1].split('.')[0], 'base64url').toString();
     expect(inside).not.toContain('@');
     expect(inside).not.toContain('Alice');
     expect(inside).not.toContain('Bash 101');
+  });
+
+  it('drops the gradebook line rather than make the ticket too long to link', async () => {
+    const { cookie, state, nonce } = await login();
+    const longLine = `https://moodle.ecole-a.be/${'l'.repeat(990)}`;
+    const token = await idToken(nonce, {
+      [`${C}context`]: { id: 'c'.repeat(1600) },
+      [`${C}resource_link`]: { id: 'r'.repeat(250) },
+      'https://purl.imsglobal.org/spec/lti-ags/claim/endpoint': { scope: ['https://purl.imsglobal.org/spec/lti-ags/scope/score'], lineitem: longLine },
+    });
+    const r = await handleLaunch({ id_token: token, state }, cookie, deps);
+    expect(r.status).toBe(303);
+    const raw = header(r, 'Location').split('#ticket=')[1];
+    expect(raw.length).toBeLessThanOrEqual(4096);
+    const ticket = readLaunchTicket(raw, SECRET, clock);
+    expect(ticket?.resourceLinkId).toBe('r'.repeat(250));
+    expect(ticket?.agsLineitem).toBeNull();
   });
 
   it('refuses an id_token replayed in another browser (no state cookie)', async () => {

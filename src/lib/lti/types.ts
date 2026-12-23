@@ -88,6 +88,8 @@ export interface LtiLaunchVerified {
   contextId: string | null;
   contextTitle: string | null;
   resourceLinkId: string | null;
+  /** AGS line item URL of this activity, when the platform grants the score scope (lot 3). */
+  agsLineitem: string | null;
   roles: string[];
   targetLinkUri: string;
   issuedAt: Date;

@@ -17,6 +17,10 @@
     "api/lti/link.ts": {
       "includeFiles": "api/_lti/lti-core.mjs",
       "maxDuration": 10
+    },
+    "api/lti/jwks.ts": {
+      "includeFiles": "api/_lti/lti-core.mjs",
+      "maxDuration": 10
     }
   },
   "git": {
