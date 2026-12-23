@@ -876,7 +876,7 @@ Thierry a ouvert le parcours « Enseignants et étudiants » et n'a pas compris 
 
 On avait mis deux publics dans un même titre, et aucun des deux ne s'y reconnaissait. Il en a tiré une règle simple : chacun doit savoir quoi faire, quand, et pourquoi. Le parcours est donc devenu celui des étudiants, et les enseignants ont reçu leur propre guide.
 
-### « Aucune donnée perdue » (23 décembre 2026)
+### « Aucune donnée perdue » (24 décembre 2026)
 
 La leçon se terminait par une phrase dont on était fiers : « aucune donnée perdue ». Un relecteur a pris le rôle du mauvais technicien. Il a réparé le poste, effacé tout le travail de la comptable, puis écrit un compte rendu poli. La leçon l'a félicité.
 

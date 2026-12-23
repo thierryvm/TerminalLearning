@@ -5,7 +5,7 @@
 
 ---
 
-## 🔧 23 décembre 2026 — « Mon ordinateur est lent »
+## 🔧 24 décembre 2026 — « Mon ordinateur est lent »
 
 *Module Dépanner un poste · 4 leçons · épreuve de niveau 3 du Support · services, réseau, fiche du poste · français et anglais · trois systèmes*
 

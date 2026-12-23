@@ -876,7 +876,7 @@ Thierry opened the “Teachers and students” path and could not work out what 
 
 We had put two audiences in one title, and neither recognised itself in it. He drew a simple rule from it: everyone must know what to do, when, and why. So the path became the students' own, and teachers got their own guide.
 
-### "No data lost" (23 December 2026)
+### "No data lost" (24 December 2026)
 
 The lesson ended with a sentence we were proud of: "no data lost". A reviewer played the part of the bad technician. They repaired the computer, erased all the accountant's work, then wrote a polite report. The lesson congratulated them.
 

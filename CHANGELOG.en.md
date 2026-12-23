@@ -5,7 +5,7 @@
 
 ---
 
-## 🔧 23 December 2026 — "My computer is slow"
+## 🔧 24 December 2026 — "My computer is slow"
 
 *Module Troubleshooting a computer · 4 lessons · level 3 exam of the Support path · services, network, sheet of a computer · French and English · three systems*
 
