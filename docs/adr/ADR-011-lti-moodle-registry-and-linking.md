@@ -110,13 +110,25 @@ inapplicable :
    PKCS#8, variable d'environnement Vercel, jamais dans le dépôt) et publie la clé publique sur
    `/api/lti/jwks` (URL du jeu de clés à donner à Moodle). `src/lib/lti/ags.ts` envoie un score et
    refuse toute URL hors de l'hôte du Moodle. Un lancement sans ce droit efface l'ancienne ligne ; si le
-   ticket dépasse 4096 caractères, la ligne est abandonnée plutôt que la liaison. 3b : l'envoi du score après
-   une leçon vérifiée, à trois conditions posées par les audits du lot 3a : score calculé côté serveur à partir
-   des leçons vérifiées (jamais une valeur envoyée par le navigateur) ; identité Moodle tirée de `auth.uid()`
-   par `lti_account_links`, jamais d'un paramètre ; refus d'un hôte Moodle qui se résout vers une adresse
-   privée (même trou que le registre, 046), puisque l'appel porte un jeton. Rotation de clé : publier
-   l'ancienne et la nouvelle côte à côte au moins 5 minutes (cache du jeu de clés).
+   ticket dépasse 4096 caractères, la ligne est abandonnée plutôt que la liaison. 3b (migration 056) : après
+   une leçon vérifiée, `api/verify-lesson` appelle `my_lti_grade_targets()` avec le JWT de l'élève (lignes de
+   ses comptes Moodle liés, par `auth.uid()`, et ses leçons vérifiées par le serveur), puis
+   `src/lib/lti/grade.ts` (paquet `api/_lti/lti-grade.mjs`) envoie à au plus deux lignes le score « leçons
+   vérifiées / toutes les leçons du cours », le même total que la page de classe de l'enseignant. Rien ne
+   vient du navigateur. Un hôte Moodle qui se résout vers une adresse privée, de bouclage ou link-local est
+   refusé ; risque résiduel : la résolution DNS peut changer entre ce contrôle et l'appel (rebinding), accepté
+   tant que seul un super admin inscrit un Moodle. L'envoi tient dans le temps restant de la fonction (5 s au
+   plus, chargement du paquet compris) ; à échéance, tout appel en cours est interrompu. Ses échecs ne changent
+   pas la réponse (la leçon reste vérifiée) et laissent une ligne de journal à mots fixes, sans URL ni identité.
+   La date du score est prise avant la lecture en base : de deux envois concurrents, Moodle garde le plus haut.
+   La réponse à l'élève attend l'envoi (5 s au plus) ; l'envoyer après la réponse demanderait `waitUntil`
+   (`@vercel/functions`), écarté pour ne pas ajouter de dépendance tant que seuls des élèves liés à Moodle
+   attendent. Limites assumées : chaque activité Moodle reçoit la note de tout le cours (une activité par cours) ;
+   le total suit le nombre de leçons du site ; seules les deux lignes les plus récentes sont notées ; un script
+   qui rejoue les solutions publiques peut atteindre 100 % (limite d'ADR-010, désormais visible dans un carnet).
+   Les épreuves métier n'envoient rien pour l'instant.
+   Rotation de clé : publier l'ancienne et la nouvelle côte à côte au moins 5 minutes (cache du jeu de clés).
 4. Écran d'inscription d'un Moodle, guide `docs/lti-install.md`, essai sur un vrai Moodle, mise en service.
-   À la mise en service : appliquer 046, 050, 052, 053 et 055 AVANT d'activer `LTI_ENABLED` (l'API appelle la
+   À la mise en service : appliquer 046, 050, 052, 053, 055 et 056 AVANT d'activer `LTI_ENABLED` (l'API appelle la
    fonction à trois arguments), et activer `VITE_LTI_ENABLED` en même temps, sinon la page promet un
    écran du profil qui reste caché. Créer aussi la paire de clés de l'outil (`LTI_TOOL_PRIVATE_KEY`).
