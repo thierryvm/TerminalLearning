@@ -334,6 +334,14 @@ function LevelExam({ exam }: { exam: Exam }) {
                     <span>{t.verified(level)}</span>
                   </p>
                 )}
+                {status === 'verified' && (
+                  <Link
+                    to={localizePath('/app/profile', locale)}
+                    className="inline-flex items-center min-h-11 text-emerald-400 underline underline-offset-4 hover:text-emerald-300 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+                  >
+                    {t.certificate}
+                  </Link>
+                )}
                 {status === 'not-verified' && <p className="text-amber-300">{t.notVerified}</p>}
                 {status === 'unavailable' && <p className="text-amber-300">{t.unavailable}</p>}
                 {status === 'too-long' && <p className="text-amber-300">{t.tooLong}</p>}

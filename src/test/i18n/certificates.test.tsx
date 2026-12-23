@@ -8,6 +8,7 @@ import { HelmetProvider } from 'react-helmet-async';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { findCareerPath } from '@/app/data/careerPaths';
 import { curriculum } from '@/app/data/curriculum';
 import { CERTIFICATES_COPY } from '@/app/i18n/certificates';
 import { LocaleProvider, type Locale } from '@/app/i18n/locale';
@@ -63,6 +64,7 @@ const ready: CertificateState = {
       { lesson: `${first.id}/${first.lessons[0].id}`, env: 'linux' },
       { lesson: `${first.id}/${first.lessons[1].id}`, env: 'windows' },
     ],
+    exams: [],
   },
 };
 
@@ -90,6 +92,29 @@ describe('certificates: same page, other words', () => {
     expect(frenchLeftovers(wordsOf(container), ['Alice', 'Martin'])).toEqual([]);
   });
 
+  const levels: CertificateState = {
+    status: 'ready',
+    certificate: { holderName: 'Alice Martin', issuedAt: '2026-12-24T10:00:00Z', lessonCount: 0, lessons: [], exams: [{ exam: 'fondations', env: 'windows', on: '2026-12-20' }, { exam: 'data-n2', env: 'linux', on: null }] },
+  };
+
+  it('shows the career path levels, without a list of lessons when there is none', () => {
+    renderPage('fr', levels);
+    expect(screen.getByText('Alice Martin a validé 2 niveaux de parcours métier de Terminal Learning, vérifiés par le serveur.')).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 3, name: 'Commun aux 8 parcours métier' })).toBeTruthy();
+    expect(screen.getByText('Niveau 1 : Fondations')).toBeTruthy();
+    expect(screen.getByText('Épreuve réussie le 20 décembre 2026 · Windows (PowerShell)')).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 3, name: findCareerPath('data')!.title })).toBeTruthy();
+    expect(screen.getByText('Niveau 2 : Opérationnel')).toBeTruthy();
+    expect(screen.queryByText('Leçons vérifiées, par module')).toBeNull();
+  });
+
+  it('shows the same levels in English', () => {
+    const { container } = renderPage('en', levels);
+    expect(screen.getByText('Level 2: Operational')).toBeTruthy();
+    expect(screen.getByText('Exam passed on 20 December 2026 · Windows (PowerShell)')).toBeTruthy();
+    expect(frenchLeftovers(wordsOf(container), ['Alice', 'Martin'])).toEqual([]);
+  });
+
   it('says plainly when a link matches nothing', () => {
     renderPage('fr', { status: 'not-found' });
     expect(screen.getByRole('heading', { name: 'Attestation introuvable' })).toBeTruthy();
@@ -97,7 +122,7 @@ describe('certificates: same page, other words', () => {
 
   it('lets the learner create, copy and delete a certificate', async () => {
     const issue = vi.fn(async () => ({ error: 'no-verified' as const }));
-    renderMine('fr', { issue, certificates: [{ id: ID, issuedAt: '2026-12-20T10:00:00Z', lessonCount: 2 }] });
+    renderMine('fr', { issue, certificates: [{ id: ID, issuedAt: '2026-12-20T10:00:00Z', lessonCount: 2, levelCount: 0 }] });
     const field = screen.getByLabelText('Nom sur l’attestation (public)') as HTMLInputElement;
     expect(field.value).toBe('Alice Martin');
     fireEvent.change(field, { target: { value: 'Alice M.' } });
@@ -105,7 +130,7 @@ describe('certificates: same page, other words', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Créer une attestation' }));
     });
     expect(issue).toHaveBeenCalledWith('Alice M.');
-    expect(screen.getByRole('alert').textContent).toContain('Aucune leçon vérifiée');
+    expect(screen.getByRole('alert').textContent).toContain('Rien n’est vérifié');
     expect(screen.getByRole('link', { name: 'Ouvrir' }).getAttribute('href')).toBe(`/attestation/${ID}`);
     fireEvent.click(screen.getByRole('button', { name: 'Supprimer l’attestation du 20/12/2026' }));
     await act(async () => {
@@ -115,9 +140,9 @@ describe('certificates: same page, other words', () => {
   });
 
   it('links to the English page from the English profile', () => {
-    const { container } = renderMine('en', { certificates: [{ id: ID, issuedAt: '2026-12-20T10:00:00Z', lessonCount: 1 }] });
+    const { container } = renderMine('en', { certificates: [{ id: ID, issuedAt: '2026-12-20T10:00:00Z', lessonCount: 1, levelCount: 2 }] });
     expect(screen.getByRole('link', { name: 'Open' }).getAttribute('href')).toBe(`/en/attestation/${ID}`);
-    expect(screen.getByText('Of 20/12/2026 · 1 verified lesson')).toBeTruthy();
+    expect(screen.getByText('Of 20/12/2026 · 2 levels validated · 1 verified lesson')).toBeTruthy();
     expect(frenchLeftovers(wordsOf(container))).toEqual([]);
   });
 });

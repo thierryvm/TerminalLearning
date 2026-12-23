@@ -111,7 +111,7 @@ export function MyCertificatesSection() {
               const date = certificateDate(c.issuedAt, t.dateLocale);
               return (
                 <li key={c.id} className="flex flex-wrap items-center gap-2 border-t border-[var(--github-border-primary)] pt-2">
-                  <span className="text-sm text-[var(--github-text-primary)] mr-auto">{m.item(date, c.lessonCount)}</span>
+                  <span className="text-sm text-[var(--github-text-primary)] mr-auto">{m.item(date, c.lessonCount, c.levelCount)}</span>
                   <Button asChild variant="ghost-gh" className="min-h-11 gap-2">
                     <Link to={pathOf(c.id)}>
                       <ExternalLink size={14} aria-hidden="true" />
