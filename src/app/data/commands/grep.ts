@@ -1,6 +1,7 @@
 import type { OutputLine, TerminalEnv } from './types';
 import { getopt, textLines, waitsForKeyboard, type OptionSpec, type TextToolResult } from './textTools';
 import { grepPattern, type GrepDialect } from './grepPattern';
+import { affordsPattern } from './patternWork';
 
 /**
  * `grep` as GNU grep 3.11 runs it (Ubuntu 24.04, captured on 21 December 2026),
@@ -138,6 +139,7 @@ export function runGrep({ args, stdin, files, env, dialect }: GrepRun): TextTool
   for (const { name, content } of targets) {
     const all = textLines(content);
     const hits: number[] = [];
+    if (!all.every((line) => affordsPattern(regex.source, line.length))) return { lines: [{ text: 'Ce motif peut demander un temps énorme sur ce texte : ce terminal d\'entraînement ne l\'essaie pas. Écrivez-le plus simplement.', type: 'info' }], status: 2 };
     for (let i = 0; i < all.length && hits.length < limit; i++) if (regex.test(all[i]) !== invert) hits.push(i);
     if (hits.length) selected = true;
     if (on('q')) continue;

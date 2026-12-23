@@ -11,9 +11,13 @@ export interface PsItem {
 }
 /** What `Measure-Object` gives. */
 export interface PsMeasure { property: string | null; count: number; sum: number | null; average: number | null; maximum: number | null; minimum: number | null }
+/** One line of a CSV file: its columns, in order. */
+export interface PsRecord { row: [string, PsValue][] }
+/** One group of `Group-Object`; `bare` with `-NoElement`. */
+export interface PsGroup { groupName: string; members: PsValue[]; bare: boolean }
 /** Any other object: what it prints, and nothing else is known of it. `one`: a single object, on one line. */
 export interface PsOpaque { shown: string[]; one: boolean }
-export type PsValue = null | string | number | boolean | PsItem | PsMeasure | PsOpaque | PsValue[];
+export type PsValue = null | string | number | boolean | PsItem | PsMeasure | PsRecord | PsGroup | PsOpaque | PsValue[];
 
 /** The learner used something the simulator does not know: a note says so, no made-up result. */
 export class PsNotSimulated extends Error {}
@@ -31,6 +35,9 @@ export const MAX_PS_TEXT = 100_000;
 export const isPsItem = (v: PsValue): v is PsItem => typeof v === 'object' && v !== null && 'path' in v;
 export const isPsMeasure = (v: PsValue): v is PsMeasure => typeof v === 'object' && v !== null && 'count' in v;
 
+export const isPsRecord = (v: PsValue): v is PsRecord => typeof v === 'object' && v !== null && 'row' in v;
+export const isPsGroup = (v: PsValue): v is PsGroup => typeof v === 'object' && v !== null && 'groupName' in v;
+
 /** 15 digits, as PowerShell shows them: 0.3, not 0.30000000000000004. */
 function numberText(n: number): string {
   if (Number.isInteger(n) && Math.abs(n) <= Number.MAX_SAFE_INTEGER) return String(n);
@@ -46,6 +53,8 @@ export function psText(v: PsValue): string {
     return v.shown[0];
   }
   if (typeof v === 'boolean') return v ? 'True' : 'False';
+  if (isPsRecord(v)) return `@{${v.row.map(([name, value]) => `${name}=${psText(value)}`).join('; ')}}`;
+  if (isPsGroup(v)) return 'Microsoft.PowerShell.Commands.GroupInfo';
   return isPsItem(v) ? v.path : isPsMeasure(v) ? 'Microsoft.PowerShell.Commands.GenericMeasureInfo' : String(v);
 }
 
@@ -69,6 +78,8 @@ export function psNumberOf(v: PsValue, type = 'System.Int32'): number {
   if (Array.isArray(v)) throw new PsNotSimulated();
   const text = psText(v).trim();
   if (/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(text)) return Number(text);
+  // `80,5` is 805: PowerShell takes the comma for the one of `1,234`.
+  if (/^[-+]?\d[\d,]*(?:\.\d*)?$/.test(text)) return Number(text.replace(/,/g, ''));
   throw new PsError(`Cannot convert value "${psText(v)}" to type "${type}". Error: "The input string '${psText(v)}' was not in a correct format."`, 'InvalidArgument');
 }
 
@@ -97,6 +108,16 @@ export function psProperty(v: PsValue, name: string): PsValue {
       case 'psiscontainer': return v.folder;
     }
   }
+  if (isPsRecord(v)) {
+    const cell = v.row.find(([n]) => n.toLowerCase() === key);
+    if (cell) return cell[1];
+  }
+  if (isPsGroup(v)) {
+    if (key === 'name') return v.groupName;
+    if (key === 'count') return v.members.length;
+    if (key === 'group') return v.bare ? [] : v.members;
+    throw new PsNotSimulated();
+  }
   if (key === 'length' && typeof v === 'string') return v.length;
   if (isPsMeasure(v)) { if (key in v && Object.prototype.hasOwnProperty.call(v, key)) return v[key as keyof PsMeasure]; throw new PsNotSimulated(); }
   if (key === 'count' || key === 'length') return v === null ? 0 : 1;
@@ -119,6 +140,8 @@ function strip(text: string, characters: PsValue, atStart: boolean): string {
 export function psMethod(v: PsValue, name: string, args: PsValue[]): PsValue {
   if (v === null) throw new PsError('You cannot call a method on a null-valued expression.');
   const key = name.toLowerCase();
+  // `(Get-Content f).Replace('a', 'b')`: each line in its turn.
+  if (Array.isArray(v) && /^(?:replace|toupper|tolower|trim|trimstart|trimend|substring|split|padleft|padright)$/.test(key)) return v.flatMap((one) => psMethod(one, name, args));
   if (key === 'tostring' && !args.length) return psText(v);
   if (typeof v !== 'string') throw new PsNotSimulated();
   switch (key) {

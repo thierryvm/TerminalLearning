@@ -25,6 +25,12 @@ export const REFERENTIALS_EN: Record<string, CompetencyText> = {
   'relire-un-fichier-de-serveur': {
     statement: 'Read back a long server file: count what comes up the most, and find what changed between two versions of a configuration.',
   },
+  'corriger-une-configuration': {
+    statement: 'Correct a value everywhere in a configuration file without opening it, keeping the old version.',
+  },
+  'chiffrer-un-long-rapport': {
+    statement: 'Keep the useful columns of a long report and get a total or an average out of it.',
+  },
   'configurer-son-shell': {
     statement: 'Set up your shell for good: PATH, variables and aliases in the right configuration file.',
   },
@@ -73,6 +79,9 @@ export const REFERENTIALS_EN: Record<string, CompetencyText> = {
   'filtrer-un-journal': {
     statement: 'Isolate the suspicious lines of a long log, count them and keep them in a file.',
   },
+  'compter-par-adresse': {
+    statement: 'Extract the useful columns of an export and count the lines by address or by account.',
+  },
   'retrouver-un-secret-expose': {
     statement: 'Find a password in plain text (backup, configuration, shell history), put it out of reach and ask for it to be replaced.',
     practice: 'A leaked secret never becomes secret again: close the access, then change it.',
@@ -118,6 +127,9 @@ export const REFERENTIALS_EN: Record<string, CompetencyText> = {
   },
   'lire-une-configuration': {
     statement: 'Read a configuration file or a log, find the line that causes the problem and see what changed between two versions.',
+  },
+  'lire-un-inventaire': {
+    statement: 'Read an inventory exported as CSV and keep only the useful lines and columns.',
   },
   'trouver-ce-qui-ralentit': {
     statement: 'Find the program that slows a computer down and stop it without taking the rest with it.',
@@ -165,6 +177,9 @@ export const REFERENTIALS_EN: Record<string, CompetencyText> = {
   },
   'dresser-une-liste': {
     statement: 'Create the list of files delivered to a client, read it back, sort it and count its lines.',
+  },
+  'tirer-un-total-d-un-export': {
+    statement: 'Correct a list exported from another program, keep its useful columns and add up one of them.',
   },
   'livrer-une-archive': {
     statement: 'Put a project into a single archive to send, open the ones you receive, and make room when the disk fills up.',

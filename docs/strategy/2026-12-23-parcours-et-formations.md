@@ -22,7 +22,7 @@ Comparaison faite sur les programmes publiés, lus le 23 décembre 2026, face au
 ## Ordre des ajouts
 
 1. ~~Module Scripts et renommage en série (lots 6 et 10b).~~ Livré le 23 décembre 2026 : 6 leçons, reliées aux 8 parcours.
-2. `sed`, `awk`, puis CSV (lots 3 et 10a).
+2. ~~`sed`, `awk`, puis CSV (lots 3 et 10a).~~ Livré le 23 décembre 2026 : module Données & calculs, 4 leçons, reliées à 6 parcours.
 3. Diagnostiquer un poste Windows (lot 10d).
 4. Système Linux et éditeurs (lots 7 et 5).
 5. Essai de Python : une leçon.

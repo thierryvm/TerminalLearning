@@ -109,6 +109,12 @@ const SITEMAP_URLS = [
   { path: '/app/learn/scripts/lire-une-liste',          changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/scripts/mission-scripts',         changefreq: 'monthly', priority: '0.8' },
 
+  // Module: Données & calculs
+  { path: '/app/learn/donnees/remplacer',               changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/donnees/colonnes',                changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/donnees/calculer',                changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/donnees/mission-donnees',         changefreq: 'monthly', priority: '0.8' },
+
   // Module: Personnaliser son terminal
   { path: '/app/learn/personnaliser/raccourcis',         changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/personnaliser/invite',             changefreq: 'monthly', priority: '0.8' },

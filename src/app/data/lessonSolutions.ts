@@ -196,6 +196,50 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
       '.\\controle.ps1 paie.csv; $LASTEXITCODE',
     ],
   },
+  'donnees/remplacer': {
+    all: ["sed 's/http:/https:/g' site.conf", "sed -i.bak 's/http:/https:/g' site.conf", "sed -i.v2 's/port=[0-9][0-9]*/port=443/' site.conf"],
+    windows: [
+      "(Get-Content site.conf) -replace 'http:', 'https:'",
+      "Copy-Item site.conf site.conf.bak; (Get-Content site.conf) -replace 'http:', 'https:' | Set-Content site.conf",
+      "(Get-Content site.conf) -replace 'port=\\d+', 'port=443' | Set-Content site.conf",
+    ],
+  },
+  'donnees/colonnes': {
+    all: ["awk -F';' '{ print $2, $4 }' factures.csv", "awk -F';' 'NR > 1 && $4 > 100' factures.csv", "awk -F';' 'NR == 1 || $3 == \"Liège\"' factures.csv > liege.csv"],
+    windows: [
+      "Import-Csv factures.csv -Delimiter ';' | Select-Object client, montant",
+      "Import-Csv factures.csv -Delimiter ';' | Where-Object { [int]$_.montant -gt 100 }",
+      "Import-Csv factures.csv -Delimiter ';' | Where-Object ville -eq 'Liège' | Export-Csv liege.csv -Delimiter ';'",
+    ],
+  },
+  'donnees/calculer': {
+    all: [
+      "awk -F';' '{ total += $4 } END { print total }' ventes.csv",
+      "awk -F';' 'NR > 1 { total += $4; n++ } END { print total / n }' ventes.csv",
+      "awk -F';' 'NR > 1 { t[$2] += $4 } END { for (nom in t) print nom, t[nom] }' ventes.csv | sort",
+    ],
+    windows: [
+      "$ventes = Import-Csv ventes.csv -Delimiter ';'; ($ventes | Measure-Object montant -Sum).Sum",
+      '($ventes | Measure-Object montant -Average).Average',
+      '$ventes | Group-Object vendeur | ForEach-Object { "$($_.Name) $(($_.Group | Measure-Object montant -Sum).Sum)" }',
+    ],
+  },
+  'donnees/mission-donnees': {
+    all: [
+      "cut -d';' -f3 ventes-s10.csv | sort | uniq -c",
+      "sed 's/Liege/Liège/' ventes-s10.csv > propre.csv",
+      "awk -F';' '$5 == \"payee\" { t[$3] += $4 } END { for (v in t) print v, t[v] }' propre.csv | sort > rapport.txt",
+      "grep payee propre.csv | sort -t';' -k 4 -rn | head -3",
+      "sed 's/Liege/Liège/' ventes-s11.csv | awk -F';' '$5 == \"payee\" { t[$3] += $4 } END { for (v in t) print v, t[v] }' | sort > rapport-s11.txt",
+    ],
+    windows: [
+      "Import-Csv ventes-s10.csv -Delimiter ';' | Group-Object ville -NoElement",
+      "(Get-Content ventes-s10.csv) -replace 'Liege', 'Liège' | Set-Content propre.csv",
+      "Import-Csv propre.csv -Delimiter ';' | Where-Object statut -eq 'payee' | Group-Object ville | ForEach-Object { \"$($_.Name) $(($_.Group | Measure-Object montant -Sum).Sum)\" } | Set-Content rapport.txt",
+      "Import-Csv propre.csv -Delimiter ';' | Where-Object statut -eq 'payee' | Sort-Object { [int]$_.montant } -Descending | Select-Object -First 3",
+      "(Get-Content ventes-s11.csv) -replace 'Liege', 'Liège' | ConvertFrom-Csv -Delimiter ';' | Where-Object statut -eq 'payee' | Group-Object ville | ForEach-Object { \"$($_.Name) $(($_.Group | Measure-Object montant -Sum).Sum)\" } | Set-Content rapport-s11.txt",
+    ],
+  },
   'personnaliser/raccourcis': {
     linux: ['cp ~/.bashrc ~/.bashrc.bak', `echo "alias pro='cd ~/projets'" >> ~/.bashrc`, 'source ~/.bashrc', 'pro'],
     macos: ['cp ~/.zshrc ~/.zshrc.bak', `echo "alias pro='cd ~/projets'" >> ~/.zshrc`, 'source ~/.zshrc', 'pro'],

@@ -17,6 +17,18 @@
 
 ---
 
+## 🧮 23 décembre 2026 — Un rapport sans tableur
+
+*Module Données & calculs · 4 leçons · `sed`, `awk` et CSV · français et anglais · trois systèmes*
+
+**Le défi :** compter et trier, l'élève savait faire. Corriger une valeur partout, choisir deux colonnes d'un export ou additionner des montants, non. C'était écrit « à venir » dans plusieurs parcours.
+
+**La décision :** le terminal apprend la partie de `sed` et d'`awk` qu'un débutant utilise, et les commandes CSV de PowerShell. Les réponses attendues viennent de vrais shells. Quatre leçons suivent : remplacer du texte en gardant l'ancien fichier, choisir des colonnes, calculer un total et une moyenne, puis préparer seul le rapport du lundi à partir d'un export mal rempli. Une fonction qui n'est pas simulée le dit clairement.
+
+**L'impact :** 17 modules, 115 leçons, 99 commandes. Six parcours passent par ces leçons, et les compétences qui les attendaient peuvent enfin s'apprendre.
+
+---
+
 ## 📜 23 décembre 2026 — Un module pour écrire de vrais scripts
 
 *Module Scripts & automatisation · 6 leçons · français et anglais · trois systèmes*

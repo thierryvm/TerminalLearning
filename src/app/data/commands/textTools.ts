@@ -41,7 +41,7 @@ export const notSimulated = (cmd: string, option: string): TextToolResult => ({
 export function helpNote(cmd: string, option: 'help' | 'version'): TextToolResult {
   const text = option === 'help'
     ? `Sur un vrai système, ${cmd} --help affiche le mode d'emploi complet de ${cmd}. Ici, la page Référence en donne l'essentiel, avec des exemples à essayer.`
-    : `Sur un vrai système, ${cmd} --version affiche sa version et sa licence. Ce terminal d'entraînement imite GNU ${cmd === 'find' || cmd === 'xargs' ? 'findutils 4.9' : cmd === 'grep' ? 'grep 3.11' : cmd === 'diff' ? 'diffutils 3.10' : cmd === 'strings' ? 'binutils 2.42' : 'coreutils 9.4'}.`;
+    : `Sur un vrai système, ${cmd} --version affiche sa version et sa licence. Ce terminal d'entraînement imite ${cmd === 'awk' ? 'mawk 1.3.4' : `GNU ${cmd === 'find' || cmd === 'xargs' ? 'findutils 4.9' : cmd === 'grep' ? 'grep 3.11' : cmd === 'diff' ? 'diffutils 3.10' : cmd === 'strings' ? 'binutils 2.42' : cmd === 'sed' ? 'sed 4.9' : 'coreutils 9.4'}`}.`;
   return { lines: [{ text, type: 'info' }], status: 0 };
 }
 
@@ -484,7 +484,7 @@ export function runCut(args: string[], stdin: string | undefined, read: ReadText
   if ('status' in parsed) return parsed;
   const fail = (...texts: string[]): TextToolResult => ({ lines: err(...texts), status: 1 });
   const lists = parsed.options.filter((o) => 'bcf'.includes(o.key) && o.key.length === 1);
-  if (lists.length > 1 && new Set(lists.map((l) => l.key)).size > 1) return fail('cut: only one list may be specified', tryHelp('cut'));
+  if (lists.length > 1) return fail('cut: only one list may be specified', tryHelp('cut'));
   if (!lists.length) return fail('cut: you must specify a list of bytes, characters, or fields', tryHelp('cut'));
   const mode = lists[lists.length - 1].key;
   const fields = mode === 'f';

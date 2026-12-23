@@ -31,6 +31,7 @@ afterEach(cleanup);
  * they appear on the site, words of a capture, names.
  */
 const KEPT_FRENCH: readonly string[] = [
+  'Liège', // the city spelled two ways in the sales file of a mission
   'Répertoire', // the header of a PowerShell capture on a French Windows
   'assisté', // « Debug assisté par IA », the former title of a lesson
   'Zèbre', 'Tâches', 'Tâch', // the lines sorted and cut by `sort` and `cut -c`

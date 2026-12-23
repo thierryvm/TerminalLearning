@@ -6,6 +6,8 @@ export const UNIX_ONLY: ReadonlyMap<string, string> = new Map([
   ['wc', 'Get-Content Documents\\notes.txt | Measure-Object -Line'],
   ['uniq', 'Get-Content Documents\\notes.txt | Get-Unique'],
   ['cut', 'Get-Content Documents\\notes.txt | ForEach-Object { ($_ -split " ")[0] }'],
+  ['sed', "(Get-Content Documents\\notes.txt) -replace 'ancien', 'nouveau'"],
+  ['awk', 'Get-Content Documents\\notes.txt | ForEach-Object { ($_ -split " ")[0] }'],
   ['touch', 'New-Item memo.txt'],
   ['chmod', 'icacls Documents\\notes.txt'],
   ['env', 'Get-ChildItem Env:'],

@@ -118,6 +118,10 @@ export const COMPETENCIES_EN: Record<string, CompetencyText> = {
     statement: 'Set work in progress aside to handle an emergency, then pick it up again.',
     practice: 'An urgent fix always lands in the middle of something else.',
   },
+  'corriger-partout': {
+    statement: 'Replace a value everywhere in a configuration file, check the result, and know how to go back.',
+    practice: 'An address or a version number often changes in ten places at once.',
+  },
   'regler-son-terminal': {
     statement: 'Create your own shortcuts and prompt, choose a theme, and keep them in the right configuration file.',
     practice: 'A terminal set up once saves time every day, and the prompt always says where you are.',
@@ -186,14 +190,12 @@ export const COMPETENCIES_EN: Record<string, CompetencyText> = {
   },
   'transformer-des-champs': {
     statement: 'Replace text and compute on columns (sum, average) without opening a spreadsheet.',
-    availableWhen: 'the sed and awk lessons',
   },
   'rejouer-une-analyse': {
     statement: 'Write a script that replays a complete analysis on a new file, with an argument and a return code.',
   },
   'mission-rapport-du-lundi': {
-    statement: 'Produce on your own the summary of a fictional sales file: totals, best products, anomalies, result saved to a file.',
-    availableWhen: 'the sed and awk lessons',
+    statement: 'Produce on your own the summary of a fictional sales file: totals, biggest sales, anomalies, result saved to a file.',
   },
   'cadrer-un-test': {
     statement: 'Frame a penetration test: written permission, scope, stages, and a timestamped log of every move.',

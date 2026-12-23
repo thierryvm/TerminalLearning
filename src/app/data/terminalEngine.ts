@@ -54,10 +54,12 @@ import { PsRun, PsTooDeep, type PsEngine } from './commands/psRun';
 import { PsProblem, psSplit, readPsScript, type PsStatement } from './commands/psSyntax';
 import { MAX_PS_TEXT, PsError, PsNotSimulated, psShown, type PsItem } from './commands/psValue';
 import { needsPsRun, startsValue, usesPsValues } from './commands/psDetect';
-import { resetPsWork } from './commands/psOperators';
+import { resetPatternWork } from './commands/patternWork';
 import { psArgsOf, type PsArg } from './commands/psArguments';
 import { blockProblem, readBlock, scriptUnits, startsBlock, type BlockProblem, type ScriptUnit } from './commands/shellBlocks';
 import { runGetFileHashValue, runPsBase64 } from './commands/psCrypto';
+import { runAwk } from './commands/awk';
+import { runSed } from './commands/sed';
 import { runFind, runXargs } from './commands/find';
 import { runHistory } from './commands/history';
 import { runId } from './commands/identity';
@@ -447,7 +449,7 @@ const COMPLETION_COMMANDS = [
   'grep', 'head', 'tail', 'wc', 'chmod', 'whoami', 'id', 'groups', 'hostname', 'date',
   'uname', 'history', 'ps', 'kill', 'clear', 'help', 'man', 'exit', 'printf', 'base64', 'sha256sum', 'shasum',
   'ss', 'lsof', 'who', 'last', 'journalctl', 'strings', 'xxd', 'du', 'df', 'tar', 'zip', 'unzip', 'ip', 'ufw', 'ssh-keyscan',
-  'about', 'hall-of-fame',
+  'sed', 'awk', 'about', 'hall-of-fame',
   'export', 'env', 'printenv', 'source', 'crontab',
   'chown', 'chgrp', 'sudo', 'top', 'htop', 'jobs', 'fg', 'bg', 'tee',
   'git',
@@ -2226,7 +2228,7 @@ function runPsFunction(name: string, body: string, args: string[], state: Termin
 /** Whether a script or a function needs values: parameters, blocks, `$args[0]`. */
 const hasPsBlocks = (content: string): boolean => /\$args\s*[.[]|^\s*exit\b/im.test(content) || content.split('\n').some((line) => needsPsRun(line.trim()));
 
-const PS_UNSUPPORTED_NOTE: OutputLine = { text: "Cette écriture de PowerShell n'est pas simulée dans ce terminal d'entraînement. Elle fonctionne dans un vrai terminal.", type: 'info' };
+const PS_UNSUPPORTED_NOTE: OutputLine = { text: "Cette écriture de PowerShell n'est pas simulée dans ce terminal d'entraînement. Vérifiez-la, ou reprenez celle de la leçon.", type: 'info' };
 const PS_UNFINISHED_NOTE: OutputLine = { text: "La commande n'est pas finie : il manque de quoi fermer une parenthèse, une accolade ou un guillemet. Un vrai terminal attendrait la suite ; ici, écrivez tout sur une seule ligne.", type: 'info' };
 
 /** A file as PowerShell's scripts hold it. */
@@ -2286,6 +2288,13 @@ function psEngine(env: TerminalEnv): PsEngine {
       }
       const found = childItems(s, args);
       return Array.isArray(found) ? found : found.groups.flatMap((g) => g.items.map((item) => psItemOf(g.path, item)));
+    },
+    read: (s, typed) => {
+      const path = resolvePath(s, typed);
+      const node = getNode(s.root, path);
+      const shown = displayPathForEnv(path, 'windows');
+      if (!node) return { error: getNode(s.root, path.slice(0, -1)) ? `Could not find file '${shown}'.` : `Could not find a part of the path '${shown}'.` };
+      return node.type === 'directory' ? { error: `Access to the path '${shown}' is denied.` } : { text: charge(node.content) };
     },
     table: (s, items) => {
       const groups: ChildItems['groups'] = [];
@@ -2353,7 +2362,7 @@ function runPsStatements(state: TerminalState, statements: PsStatement[], env: T
     if (call) run.body(statements, call.name, psArgsOf(call.args)); else run.all(statements);
     return done();
   } catch (e) {
-    if (e instanceof PsNotSimulated) return { ...done(PS_UNSUPPORTED_NOTE), unknown: true };
+    if (e instanceof PsNotSimulated) return { ...done(e.message ? { text: e.message, type: 'info' } : PS_UNSUPPORTED_NOTE), unknown: true };
     if (e instanceof PsTooDeep) return done(TOO_DEEP_NOTE);
     if (e instanceof PsError) return done({ text: `${e.category}: ${e.message}`, type: 'error' });
     throw e;
@@ -2379,7 +2388,7 @@ function runPsLine(state: TerminalState, line: string, env: TerminalEnv): Comman
   if (!Array.isArray(read)) return { lines: [read], newState: state, status: 1 };
   const { unknown, ...result } = runPsStatements(state, read, env);
   // `('a'..'c').Count` starts no command: the usual road would only say it finds none.
-  const known = !startsValue(line.trim()) && psSplit(line, '|').length === 1 && !callsPs(state, line);
+  const known = !startsValue(line.trim()) && !/^(?:\w+-|[ie]p)csv\b/i.test(line.trim()) && psSplit(line, '|').length === 1 && !callsPs(state, line);
   return unknown && known && read.length === 1 && read[0].kind === 'line' ? null : result;
 }
 
@@ -2722,6 +2731,36 @@ function runTextTool(state: TerminalState, cmd: 'sort' | 'uniq' | 'cut' | 'wc' |
     return { lines: [{ text, type: 'error' }], newState: state, status: cmd === 'sort' ? 2 : 1 };
   }
   return { lines: [], newState: { ...state, root: writeFileAt(state.root, path, result.writeTo.lines.join('\n'), false) }, status: 0 };
+}
+
+/** `sed` and `awk`: from their files or from what comes in. `sed -i` writes each file again. */
+function runLineEditor(state: TerminalState, cmd: 'sed' | 'awk', args: string[], stdin: string | undefined, env: TerminalEnv): CommandOutput {
+  const mac = env === 'macos';
+  if (cmd === 'awk') {
+    const { lines, status, openEnded } = runAwk(args, stdin, readerFor(state, env), mac);
+    for (const line of lines) charge(line.text);
+    return { lines, newState: state, status, openEnded };
+  }
+  const { lines, status, writes = [] } = runSed(args, stdin, readerFor(state, env), mac);
+  for (const line of lines) charge(line.text);
+  let root = state.root;
+  for (const { path: typed, content } of writes) {
+    const path = resolvePath(state, typed);
+    const folder = getNode(root, path.slice(0, -1));
+    // `sed -i.bak/x`, or a folder already named `f.bak`: the copy cannot take that name.
+    const why = folder?.type !== 'directory' ? 'No such file or directory' : getNode(root, path)?.type === 'directory' ? 'Is a directory' : null;
+    if (why) {
+      const from = writes[writes.findIndex((w) => w.path === typed) + 1]?.path ?? typed;
+      return { lines: [...lines, { text: mac ? `sed: ${from}: ${why}` : `sed: cannot rename ${from}: ${why}`, type: 'error' }], newState: { ...state, root }, status: mac ? 1 : 4 };
+    }
+    // sed writes a new file beside the old one, then swaps them: the folder must let it.
+    if (writeRefused(state, folder, env)) {
+      const text = mac ? `sed: ${typed}: Permission denied` : `sed: couldn't open temporary file ${typed.includes('/') ? typed.replace(/[^/]*$/, '') : './'}sedQ3xTfW: Permission denied`;
+      return { lines: [...lines, { text, type: 'error' }], newState: { ...state, root }, status: mac ? 1 : 4 };
+    }
+    root = writeFileAt(root, path, content, false);
+  }
+  return { lines, newState: root === state.root ? state : { ...state, root }, status };
 }
 
 /** Builtins of bash with no program of the same name on Ubuntu (`ls /usr/bin/cd` fails). */
@@ -3243,11 +3282,13 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
 
     case 'out-file':
     case 'set-content':
-    case 'add-content': {
+    case 'add-content':
+    // Its lines are made in psRecords.ts, and written here.
+    case 'export-csv': {
       const file = psParam(args, '-filepath', '-path', '-literalpath') ?? operands[0];
       if (!file) return same([{ text: `${parts[0]}: indiquez un fichier, par exemple ${parts[0]} sortie.txt`, type: 'error' }]);
       const append = cmd === 'add-content' || flags.some((f) => f.toLowerCase() === '-append');
-      const { root, errors } = writeFromPipe(state, [file], stdin, append, env);
+      const { root, errors } = writeFromPipe(state, [file], stdin, append, env, cmd === 'out-file' ? 'Out-File' : cmd === 'export-csv' ? 'Export-Csv' : cmd === 'add-content' ? 'Add-Content' : 'Set-Content');
       return same(errors, { ...state, root });
     }
 
@@ -3345,6 +3386,8 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
 
     case 'sed':
     case 'awk':
+      return env === 'windows' ? runSimple(state, text, env) : runLineEditor(state, cmd, args, stdin, env);
+
     case 'tr':
       // Not simulated yet: say so rather than pretend the text was transformed.
       return same([...outLines(input), { text: `(${cmd} n'est pas encore simulé : le texte passe tel quel.)`, type: 'info' }]);
@@ -4002,6 +4045,26 @@ const CMD_HELP: Record<string, CmdHelp> = {
       macos: ['cut -d , -f 1 clients.csv'],
     },
   },
+  sed: {
+    synopsis: "sed 's/ancien/nouveau/g' fichier",
+    description: 'Remplace du texte dans chaque ligne.',
+    options: ['-i.bak  modifie le fichier et garde l\'ancien', '-n      n\'affiche que les lignes demandées avec p', '-E      motifs étendus : +, ?, |, ( )'],
+    examples: {
+      linux: ["sed 's/euros/EUR/g' prix.txt", "sed -i.bak 's/euros/EUR/g' prix.txt"],
+      macos: ["sed 's/euros/EUR/g' prix.txt", "sed -i.bak 's/euros/EUR/g' prix.txt"],
+      windows: ["(Get-Content prix.txt) -replace 'euros', 'EUR'"],
+    },
+  },
+  awk: {
+    synopsis: "awk -F séparateur '{ print $1 }' fichier",
+    description: 'Choisit des colonnes, filtre des lignes et calcule.',
+    options: ['-F  le caractère qui sépare les colonnes', '$1  la première colonne ; NR le numéro de la ligne'],
+    examples: {
+      linux: ["awk -F, '{ print $1 }' clients.csv", "awk -F, '{ total += $2 } END { print total }' clients.csv"],
+      macos: ["awk -F, '{ print $1 }' clients.csv", "awk -F, '{ total += $2 } END { print total }' clients.csv"],
+      windows: ['Import-Csv clients.csv | Select-Object nom'],
+    },
+  },
   diff: {
     synopsis: 'diff ancien nouveau',
     description: 'Montre ce qui change entre deux fichiers.',
@@ -4499,6 +4562,7 @@ function getHelpText(env: TerminalEnv = 'linux'): string {
       `  ${'about'.padEnd(COL)}Informations sur le projet`,
     ],
     windows: [
+      `  ${'Import-Csv / Export-Csv'.padEnd(COL)}Lire ou écrire un tableau CSV`,
       `  ${'Measure-Object (measure)'.padEnd(COL)}Compter les lignes, les mots ou les caractères`,
       `  ${'Get-PSDrive C'.padEnd(COL)}Afficher la place libre sur le disque`,
       `  ${'Compress-Archive'.padEnd(COL)}Créer une archive zip (Expand-Archive pour l'ouvrir)`,
@@ -4653,7 +4717,7 @@ function processLine(state: TerminalState, input: string, env: TerminalEnv): Com
   windowsPaths = env === 'windows';
   let result: CommandOutput;
   // A line can run others (`sudo`, `xargs`, scripts): they share its budget.
-  if (lineDepth === 0) { charged = commandsRun = loopTurns = loopLines = 0; jump = null; resetPsWork(); }
+  if (lineDepth === 0) { charged = commandsRun = loopTurns = loopLines = 0; jump = null; resetPatternWork(); }
   lineDepth++;
   try {
     result = runLine(newState, code, env);
@@ -5175,6 +5239,7 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
   }
 
   if ((cmd === 'sort' || cmd === 'uniq' || cmd === 'cut') && env !== 'windows') return runTextTool(newState, cmd, args, undefined, env);
+  if ((cmd === 'sed' || cmd === 'awk') && env !== 'windows') return runLineEditor(newState, cmd, args, undefined, env);
   if ((cmd === 'base64' || cmd === 'sha256sum' || cmd === 'shasum' || cmd === 'strings' || cmd === 'xxd') && env !== 'windows') return runTextTool(newState, cmd, args, undefined, env);
   if (cmd === 'diff' && env !== 'windows') return runDiffTool(newState, args, undefined, env);
   if ((cmd === 'du' || cmd === 'df') && env !== 'windows') return { ...(cmd === 'du' ? runDu : runDf)(args, diskDeps(newState, env)), newState };

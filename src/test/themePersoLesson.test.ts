@@ -133,7 +133,7 @@ describe('mistakes the real shells refuse', () => {
       expect(said('windows', [W1, `${line} | Set-Content ~/moi.omp.json`])).toContain(message);
       expect(said('windows', [W1, `${line} | Set-Content ~/moi.omp.json`, 'Get-Content ~/moi.omp.json'])).toBe(kept);
     }
-    expect(said('windows', [W1, `(Get-Content ~/moi.omp.json).Replace("#ff479c","#334155") | Set-Content ~/moi.omp.json`, 'Get-Content ~/moi.omp.json'])).toBe(kept);
+    expect(said('windows', [W1, `(Get-Content ~/moi.omp.json).Replace("#ff479c","#334155") | Set-Content ~/moi.omp.json`, 'Get-Content ~/moi.omp.json'])).toBe(kept.replace(/#ff479c/g, '#334155'));
     expect(said('windows', [W1, "(Get-Content -Raw ~/moi.omp.json) -replace 'a', 'b'"])).not.toContain('guillemets');
     expect(said('windows', ["(Get-Content ~/rien.json) -replace 'a', 'b'"])).toMatch(/^Get-Content: Cannot find path 'C:.*rien\.json' because it does not exist\.$/);
     expect(said('windows', ['Get-Content ~/memo.txt -Tail 1 -Encoding utf8'])).not.toContain('parameter');

@@ -46,6 +46,14 @@ export const CREATIFS_BUREAUTIQUE: CareerReferential = {
       objectives: [{ framework: 'lpi-010', id: '013.2' }],
     },
     {
+      id: 'tirer-un-total-d-un-export',
+      level: 'operationnel',
+      statement: 'Corriger une liste exportée d’un logiciel, en garder les colonnes utiles et faire le total d’une colonne.',
+      lessons: ['donnees/remplacer', 'donnees/colonnes', 'donnees/calculer'],
+      commands: ['sed', 'awk', 'import_csv'],
+      objectives: [{ framework: 'lpi-010', id: '013.2' }],
+    },
+    {
       id: 'livrer-une-archive',
       level: 'operationnel',
       statement: 'Mettre un projet dans une seule archive à envoyer, ouvrir celles qu’on reçoit et faire de la place quand le disque se remplit.',

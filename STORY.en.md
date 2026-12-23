@@ -840,6 +840,12 @@ The robot pressed `|`. Nothing. The screenshot showed why: Safari's floating but
 
 The terminal had to come first, since it answered “not simulated” to the smallest loop. Then came the lessons, with one fixed idea: a loop does not only make you fast, it makes your mistakes fast too. So the lesson on renaming lets the learner lose made-up photos, if they all get the same name. After that, the dry run needs no recommending.
 
+### Liège and Liege (23 December 2026)
+
+That same night, we went straight on with data. The trap of lessons on `sed` and `awk` is well known: a page of symbols, and the learner copies. We chose to start from a small office annoyance. A sales export where the same city is spelled “Liège” and “Liege”, cancelled sales counted in the total, and a report expected at 9 o'clock.
+
+The terminal does not complain: it gives a total, neatly aligned, and wrong. That is what we wanted to show. The command takes ten minutes to learn; asking whether the figure is right is the job.
+
 ### "Will they be able to keep it?" (23 December 2026)
 
 Thierry's question fitted in one sentence: do learners who restyled their terminal find it again in the other lessons? No. We taught them to decorate their room, then moved them to another one.

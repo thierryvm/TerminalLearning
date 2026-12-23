@@ -840,6 +840,12 @@ Le robot a appuyé sur `|`. Rien. La capture montrait pourquoi : les boutons flo
 
 Il a fallu commencer par le terminal, qui répondait « non simulé » à la moindre boucle. Puis écrire les leçons, avec une idée fixe : une boucle ne rend pas seulement rapide, elle rend aussi les erreurs rapides. La leçon sur le renommage laisse donc l'élève perdre des photos fictives, si toutes reçoivent le même nom. Après cela, l'essai à blanc n'a plus besoin d'être recommandé.
 
+### Liège et Liege (23 décembre 2026)
+
+La nuit même, on a enchaîné avec les données. Le piège des formations sur `sed` et `awk` est connu : une page de symboles, et l'élève recopie. On a préféré partir d'un petit agacement de bureau. Un export de ventes où la même ville s'écrit « Liège » et « Liege », des ventes annulées comptées dans le total, et un rapport attendu à 9 heures.
+
+Le terminal ne se plaint pas : il donne un total, bien aligné, et faux. C'est ce qu'on voulait montrer. La commande s'apprend en dix minutes ; se demander si le chiffre est juste, c'est le métier.
+
 ### « Est-ce qu'il peut le garder ? » (23 décembre 2026)
 
 La question de Thierry tenait en une phrase : l'élève qui a relooké son terminal, est-ce qu'il le retrouve dans les autres leçons ? Non. On lui apprenait à décorer sa chambre, puis on le changeait de chambre.
