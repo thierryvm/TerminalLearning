@@ -104,24 +104,25 @@ jobs:
           npm run wda -- --outdir="$RUNNER_TEMP/wda"
           echo "WDA_PATH=$RUNNER_TEMP/wda/WebDriverAgentRunner-Runner.app" >> "$GITHUB_ENV"
 
+      # Before the simulator too: next to a booting iPhone, Appium once took over 3 minutes to start.
+      - name: Start the site and Appium
+        working-directory: e2e/ios
+        run: |
+          mkdir -p "$ARTIFACTS_DIR"
+          nohup npm run serve > "$ARTIFACTS_DIR/serveur.log" 2>&1 &
+          nohup npm run appium > "$ARTIFACTS_DIR/appium.log" 2>&1 &
+          for url in http://127.0.0.1:4723/status http://localhost:4173/; do
+            curl -sS -o /dev/null --retry 120 --retry-delay 2 --retry-all-errors "$url"
+          done
+
       - name: Boot the simulator
         env:
           DEVICE: ${{ matrix.device }}
         run: |
-          mkdir -p "$ARTIFACTS_DIR"
           udid=$(xcrun simctl create tl-test "$DEVICE")
           echo "SIMULATOR_UDID=$udid" >> "$GITHUB_ENV"
           xcrun simctl boot "$udid"
           xcrun simctl bootstatus "$udid"
-
-      - name: Start the site and Appium
-        working-directory: e2e/ios
-        run: |
-          nohup npm run serve > "$ARTIFACTS_DIR/serveur.log" 2>&1 &
-          nohup npm run appium > "$ARTIFACTS_DIR/appium.log" 2>&1 &
-          for url in http://127.0.0.1:4723/status http://localhost:4173/; do
-            curl -sS -o /dev/null --retry 60 --retry-delay 2 --retry-all-errors "$url"
-          done
 
       - name: Test in Safari
         working-directory: e2e/ios
