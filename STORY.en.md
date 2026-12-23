@@ -828,6 +828,12 @@ In the morning, we had decided that a separate module for customising the termin
 
 We had arranged these lessons by our own logic, the logic of the syllabus, not by theirs. So they moved to their own module, open without conditions. Thierry also found the original colours too bright: the last lesson teaches how to choose your own, and the terminal judges only one thing, whether the text can be read.
 
+### The iPhone that was not one (23 December 2026)
+
+The terminal's key bar had passed all its tests on an “iPhone”. Except that this iPhone was a Chrome with the dimensions of a phone. Thierry wanted a reliable solution, so we ran the site in the real Safari, on an iPhone simulated by a Mac lent by GitHub.
+
+The robot pressed `|`. Nothing. The screenshot showed why: Safari's floating buttons sat on top of our keys. Our test checked that the keyboard did not hide them, and it was right. It simply was not looking at the right culprit.
+
 ---
 
 ## Open epilogue
@@ -843,4 +849,4 @@ This journal will keep being written as long as the project keeps being built. T
 ---
 
 *Terminal Learning is an open source project, built by volunteers in Belgium.*
-*Last updated: 22 December 2026.*
+*Last updated: 23 December 2026.*

@@ -828,6 +828,12 @@ Le matin, on avait décidé qu'un module à part pour personnaliser son terminal
 
 On avait rangé ces leçons selon notre logique, celle du programme, pas selon la sienne. Elles ont donc déménagé dans leur propre module, ouvert sans condition. Thierry trouvait aussi les couleurs d'origine trop vives : la dernière leçon apprend à choisir les siennes, et le terminal ne juge qu'une chose, si le texte se lit.
 
+### L'iPhone qui n'en était pas un (23 décembre 2026)
+
+La barre de touches du terminal avait réussi tous ses tests sur « iPhone ». Sauf que cet iPhone était un Chrome aux dimensions d'un téléphone. Thierry voulait une solution fiable, alors on a lancé le site dans le vrai Safari, sur un iPhone simulé par un Mac prêté par GitHub.
+
+Le robot a appuyé sur `|`. Rien. La capture montrait pourquoi : les boutons flottants de Safari étaient posés sur nos touches. Notre test vérifiait que le clavier ne les cachait pas, et il avait raison. Il ne regardait simplement pas le bon coupable.
+
 ---
 
 ## Épilogue ouvert
@@ -843,4 +849,4 @@ Ce journal continuera d'être écrit tant que le projet continue d'être constru
 ---
 
 *Terminal Learning est un projet open source, construit bénévolement en Belgique.*
-*Dernière mise à jour : 22 décembre 2026.*
+*Dernière mise à jour : 23 décembre 2026.*

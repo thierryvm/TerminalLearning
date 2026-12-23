@@ -48,7 +48,7 @@ npm run test:e2e:chromium -- --trace off
 
 ### Avant de merger, dans cet ordre
 
-1. CI verte.
+1. CI verte, contrôles `Safari · iPhone` compris quand ils tournent (`docs/ios-simulator.md`).
 2. Commentaires de Sourcery lus et corrigés. « Skipped » ou quota atteint : acceptable.
 3. Preview vérifiée par Claude, sur ordinateur et en 390px : console sans erreur, réseau sans 4xx ni 5xx, aucun débordement horizontal, captures regardées.
 4. Accord explicite de Thierry si la PR touche à la sécurité (tout ce qui demande `security-auditor` dans le tableau ci-dessous), à la base de données ou à ce qui coûte de l'argent.
