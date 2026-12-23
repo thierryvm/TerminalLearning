@@ -83,7 +83,7 @@ export const ROADMAP_AVAILABLE: readonly RoadmapGroup[] = [
       '8 parcours, dont un pour débuter ses études : quoi faire, quand et pourquoi',
       'Tout le site et l\'application en français et en anglais',
       'Un espace enseignant sur demande : classes, code d\'invitation, devoirs, et un guide pour s\'en servir en classe',
-      'Des épreuves sans indice pour valider les niveaux 1 et 2 de chaque parcours métier, et le niveau 3 de sept d\'entre eux',
+      'Des épreuves sans indice pour valider les trois niveaux de chaque parcours métier',
       'Des leçons réussies vérifiées par le serveur, visibles par l\'enseignant',
       'Des évaluations de l\'enseignant et une attestation à partager',
     ],
@@ -103,7 +103,6 @@ export const ROADMAP_IN_PROGRESS: readonly RoadmapGroup[] = [
   {
     group: 'Des parcours métier qui valident',
     items: [
-      'Le niveau 3, le plus exigeant, pour l\'Administration système',
       'Un certificat quand un niveau est réussi',
     ],
   },

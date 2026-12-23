@@ -372,7 +372,7 @@ export const LANDING_CONTENT_EN = {
         '8 paths, one of them to start your computing studies: what to do, when and why',
         'The whole site and app in French and English',
         'A teacher space on request: classes, invitation code, assignments, and a guide to using it with a class',
-        'Hint-free tests to pass levels 1 and 2 of every career path, and level 3 of seven of them',
+        'Hint-free tests to pass the three levels of every career path',
         'Passed lessons verified by the server, visible to the teacher',
         'Teacher evaluations and a certificate to share',
       ],
@@ -391,7 +391,6 @@ export const LANDING_CONTENT_EN = {
     {
       group: 'Career paths that certify',
       items: [
-        'Level 3, the most demanding, for system administration',
         'A certificate when a level is passed',
       ],
     },
