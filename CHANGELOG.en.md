@@ -65,6 +65,18 @@
 
 ---
 
+## 📱 23 December 2026 — The real Safari shows what it hides
+
+*Terminal on a phone · lessons and exams · test on a simulated iPhone*
+
+**The challenge:** on a phone, a bar offers the keys that are hard to find, such as `|` or `~`. It had only been checked in an imitation of an iPhone. In the real Safari, with the keyboard open, the browser's floating buttons covered half of it: aiming at `|` touched Safari, not the terminal.
+
+**The decision:** when the keyboard opens for the terminal, the app settles in the room left above it. And every change to the app now goes through the Safari of a simulated iPhone before going online. The robot types there with a finger, on the iPhone's keyboard.
+
+**The impact:** the command line and the keys stay visible and usable. The test is free; it does not replace a real phone for speed or for the installed app.
+
+---
+
 ## 🚪 23 December 2026 — A more direct way in
 
 *Home page · privacy · French and English*

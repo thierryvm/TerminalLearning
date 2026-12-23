@@ -844,6 +844,30 @@
       padding-right: 420px;
     }
   }
+  /* The on-screen keyboard is open for the terminal (useRoomAboveKeyboard):
+     everything fits in the height left above it, --tl-room.
+     `!important`: the utilities on these elements win over this layer. */
+  :root[data-terminal-keyboard] .tl-shell {
+    height: var(--tl-room) !important;
+  }
+  :root[data-terminal-keyboard] .tl-app-terminal {
+    /* The exam page: the mobile top bar (3.5rem) and a small gap stay above it. */
+    max-height: calc(var(--tl-room) - var(--inset-top) - 4rem);
+  }
+  :root[data-terminal-keyboard] .tl-lesson-footer {
+    display: none !important;
+  }
+  /* A small phone keeps the lines of the terminal rather than its heading. */
+  @media (max-height: 700px) {
+    :root[data-terminal-keyboard] .tl-lesson-terminal-head {
+      display: none !important;
+    }
+  }
+  :root[data-terminal-keyboard] [aria-controls='ai-tutor-panel'] {
+    /* Level with the special keys, on the space they leave for it. */
+    top: calc(var(--tl-room) - 4.125rem) !important;
+    bottom: auto !important;
+  }
   /* A card whose top edge carries a hairline of its colour. */
   .tl-accent-top {
     position: relative;

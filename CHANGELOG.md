@@ -65,6 +65,18 @@
 
 ---
 
+## 📱 23 décembre 2026 — Le vrai Safari dit ce qu'il cache
+
+*Terminal sur téléphone · leçons et épreuves · test sur iPhone simulé*
+
+**Le défi :** sur téléphone, une barre propose les touches difficiles à trouver, comme `|` ou `~`. Elle n'avait été vérifiée que dans une imitation d'iPhone. Dans le vrai Safari, clavier ouvert, les boutons flottants du navigateur la recouvraient à moitié : viser `|` touchait Safari, pas le terminal.
+
+**La décision :** quand le clavier s'ouvre pour le terminal, l'application se loge dans la place qui reste au-dessus. Et chaque changement de l'application passe désormais dans le Safari d'un iPhone simulé avant d'être mis en ligne. Le robot y tape au doigt, sur le clavier de l'iPhone.
+
+**L'impact :** la ligne de commande et les touches restent visibles et utilisables. Le test est gratuit ; il ne remplace pas un vrai téléphone pour la vitesse ou l'application installée.
+
+---
+
 ## 🚪 23 décembre 2026 — Une porte d'entrée plus directe
 
 *Accueil · confidentialité · français et anglais*
