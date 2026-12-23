@@ -11,6 +11,7 @@ import { clearStashedTicket, readStashedTicket } from '@/lib/lti/ticketStash';
 export interface LtiLinked {
   platform: string;
   alreadyLinked: boolean;
+  takenOver: boolean;
 }
 
 export type LtiLinkState =
@@ -21,24 +22,28 @@ export type LtiLinkState =
 
 /** Codes after which retrying in this tab cannot help. */
 const FINAL: ReadonlySet<LtiLinkErrorCode> = new Set([
-  'invalid_ticket', 'expired', 'ticket_used', 'linked_elsewhere', 'platform_unavailable', 'browser_mismatch',
+  'invalid_ticket', 'expired', 'ticket_used', 'platform_unavailable', 'browser_mismatch',
 ]);
 
 export async function postLtiLink(
   ticket: string,
   accessToken: string,
+  takeOver = false,
   fetchImpl: typeof fetch = fetch,
 ): Promise<{ ok: true; result: LtiLinked } | { ok: false; code: LtiLinkErrorCode }> {
   try {
     const res = await fetchImpl('/api/lti/link', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
-      body: JSON.stringify({ ticket }),
+      body: JSON.stringify(takeOver ? { ticket, takeOver: true } : { ticket }),
       credentials: 'same-origin',
     });
     const body = (await res.json().catch(() => null)) as Record<string, unknown> | null;
     if (res.ok && body?.linked === true && typeof body.platform === 'string') {
-      return { ok: true, result: { platform: body.platform, alreadyLinked: body.alreadyLinked === true } };
+      return {
+        ok: true,
+        result: { platform: body.platform, alreadyLinked: body.alreadyLinked === true, takenOver: body.takenOver === true },
+      };
     }
     return { ok: false, code: isLtiLinkErrorCode(body?.error) ? body.error : 'unavailable' };
   } catch {
@@ -51,12 +56,12 @@ export function useLtiLink(accessToken: string | undefined) {
     readStashedTicket() ? { status: 'idle' } : { status: 'error', code: 'no_ticket' },
   );
 
-  const link = useCallback(async () => {
+  const link = useCallback(async (takeOver = false) => {
     const ticket = readStashedTicket();
     if (!ticket) return setState({ status: 'error', code: 'no_ticket' });
     if (!accessToken) return setState({ status: 'error', code: 'signed_out' });
     setState({ status: 'linking' });
-    const r = await postLtiLink(ticket, accessToken);
+    const r = await postLtiLink(ticket, accessToken, takeOver);
     if (r.ok) {
       clearStashedTicket();
       setState({ status: 'linked', result: r.result });
