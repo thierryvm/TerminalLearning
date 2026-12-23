@@ -179,6 +179,7 @@ professionals who leverage AI as a tool, not a replacement.
 
 - [x] Placed after Variables & Scripts, without prerequisites: aliases, prompt, themes and plugins, one's own theme
 - [x] The three lessons that were in Variables & Scripts keep their progress and their old links
+- [x] "Keep this look" (23 December 2026): the prompt made in the module shows in the other lessons of the same system, without the aliases, always readable; one button goes back to the original terminal
 
 ### Planned additions (next sprints)
 

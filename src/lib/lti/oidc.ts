@@ -5,7 +5,7 @@
  *          ◀─(2) 302 to the platform's auth URL, with state + nonce,
  *                and a signed, short-lived state cookie
  *   Moodle ──(3) form_post id_token + state──▶ /api/lti/launch
- *          ◀─(4) 303 to /lti/lancement#ticket=… (signed launch ticket)
+ *          ◀─(4) 303 to /app/lti#ticket=… (signed launch ticket)
  *
  * Everything here is pure (no env, no network): the endpoints pass the secret,
  * the platform lookup and the clock in, so the whole flow is tested against a
@@ -23,7 +23,7 @@
  *   stolen from one browser is refused in any other.
  * - Nothing from the request is echoed in an error; errors are fixed strings.
  * - The launch ticket goes in the URL fragment (never sent to a server, never
- *   in logs or Referer). It lives 2 minutes, carries no name, email or course
+ *   in logs or Referer). It lives 10 minutes (time to sign in), carries no name, email or course
  *   title, has a random id (single use is enforced by the linking RPC, lot 2)
  *   and is bound to this browser: the 303 sets an HttpOnly first-party cookie
  *   whose hash is in the ticket, so a ticket link sent to someone else cannot
@@ -39,10 +39,11 @@ type JwksResolver = NonNullable<Parameters<typeof verifyJwt>[1]['jwksResolver']>
 
 /** How long a login may take before its launch comes back (state cookie, ticket). */
 export const STATE_TTL_MS = 10 * 60_000;
-export const TICKET_TTL_MS = 2 * 60_000;
+/** Long enough to sign in to Terminal Learning before linking (single use in base). */
+export const TICKET_TTL_MS = 10 * 60_000;
 export const BIND_COOKIE = '__Host-tl_lti_bind';
 export const LAUNCH_PATH = '/api/lti/launch';
-export const TICKET_PAGE_PATH = '/lti/lancement';
+export const TICKET_PAGE_PATH = '/app/lti';
 const COOKIE_PREFIX = '__Secure-tl_lti_';
 const MIN_SECRET_LENGTH = 32;
 
@@ -130,7 +131,7 @@ function cookie(name: string, value: string, maxAgeSec: number): string {
   return `${name}=${value}; Path=${LAUNCH_PATH}; Max-Age=${maxAgeSec}; HttpOnly; Secure; SameSite=None; Partitioned`;
 }
 
-function readCookie(header: string | undefined, name: string): string | null {
+export function readCookie(header: string | undefined, name: string): string | null {
   if (!header) return null;
   for (const part of header.split(';')) {
     const eq = part.indexOf('=');

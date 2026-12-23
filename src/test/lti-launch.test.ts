@@ -9,7 +9,8 @@ import type { VercelRequest, VercelResponse } from '../../api/_vercel-types';
 
 import login from '../../api/lti/login';
 import launch from '../../api/lti/launch';
-import { serveLaunch, serveLogin } from '../lib/lti/http';
+import link from '../../api/lti/link';
+import { serveLaunch, serveLink, serveLogin } from '../lib/lti/http';
 
 interface MockRes {
   statusCode: number;
@@ -50,6 +51,7 @@ afterEach(() => {
 describe.each([
   ['login', login],
   ['launch', launch],
+  ['link', link],
 ])('api/lti/%s gate', (_name, handler) => {
   it.each([undefined, 'false', 'TRUE'])('answers 503 when LTI_ENABLED is %s', async (flag) => {
     if (flag === undefined) delete process.env.LTI_ENABLED;
@@ -72,6 +74,22 @@ describe('HTTP glue', () => {
     await serveLogin(req('DELETE'), r2 as unknown as VercelResponse);
     expect(r2.statusCode).toBe(405);
     expect(r2.headers.allow).toBe('GET, POST');
+    const r3 = createRes();
+    await serveLink(req('GET'), r3 as unknown as VercelResponse);
+    expect(r3.statusCode).toBe(405);
+  });
+
+  it('link: refuses a cross-site call with a fixed JSON code', async () => {
+    process.env.LTI_SECRET = 's'.repeat(40);
+    process.env.VITE_SUPABASE_URL = 'https://sb.example';
+    process.env.VITE_SUPABASE_ANON_KEY = 'anon';
+    const res = createRes();
+    await serveLink(
+      req('POST', { headers: { origin: 'https://evil.example', 'content-type': 'application/json' }, body: { ticket: 'a.b' } }),
+      res as unknown as VercelResponse,
+    );
+    expect(res.statusCode).toBe(400);
+    expect(res.body).toBe('{"error":"bad_request"}');
   });
 
   it('answers 503 when the secret or Supabase settings are missing', async () => {

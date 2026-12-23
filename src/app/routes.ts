@@ -99,6 +99,9 @@ const ChangelogEn = lazyWithRetry(() =>
 const Story = lazyWithRetry(() =>
   import('./components/Story').then(({ Story }) => ({ default: Story }))
 );
+const LtiLinkPage = lazyWithRetry(() =>
+  import('./components/lti/LtiLinkPage').then(({ LtiLinkPage }) => ({ default: LtiLinkPage }))
+);
 const NotFound = lazyWithRetry(() =>
   import('./components/NotFound').then(({ NotFound }) => ({ default: NotFound }))
 );
@@ -149,6 +152,7 @@ export const router = createBrowserRouter([
               { path: 'admin', Component: AdminPanel },
               { path: 'institution', Component: InstitutionAdminPanel },
               { path: 'join', Component: JoinClass },
+              { path: 'lti', Component: LtiLinkPage },
               { path: 'support', Component: MySupportTickets },
               { path: 'teacher', Component: TeacherDashboard },
               { path: 'teacher/classes/:classId', Component: TeacherClassPage },
@@ -176,6 +180,7 @@ export const router = createBrowserRouter([
           { path: 'teacher', Component: TeacherDashboard },
           { path: 'teacher/classes/:classId', Component: TeacherClassPage },
           { path: 'join', Component: JoinClass },
+          { path: 'lti', Component: LtiLinkPage },
           { path: 'support', Component: MySupportTickets },
         ],
       },

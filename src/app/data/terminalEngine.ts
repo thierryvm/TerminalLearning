@@ -76,6 +76,8 @@ import { strftime } from './commands/dateFormat';
 import { drawTheme, readRepo, type ThemeContext } from './commands/promptThemes';
 import { psReadMistake, readPsReplace } from './commands/psReplace';
 import { drawStarship } from './commands/starshipConfig';
+import { legible, readLook, wearing } from './commands/keptLook';
+import { parseLook, type TerminalLook } from './commands/lookShape';
 import { gitPromptInfo, isStarshipInit, loadOmz, omzLoaded, omzTheme, pluginList, poshColors, poshInstalled, poshTheme, runOmz, runPosh, runStarship, STARSHIP_CONFIG, STARSHIP_PROGRAM, starshipPreset, starshipRuns, startPosh, startStarship, type PromptToolDeps } from './commands/promptTools';
 import { cmdKill, cmdKillall, cmdPkill, processRunning, loadedTopRows, psFull, psRows, stopProcess } from './commands/processes';
 import type { WindowsCmdDeps } from './commands/windows';
@@ -316,6 +318,45 @@ export function customPrompt(state: TerminalState, env: TerminalEnv): PromptPiec
   return inSession(state, 'linux', () => drawPrompt(toAccountView(state, 'home'), env));
 }
 
+/**
+ * The look kept from « Personnaliser son terminal », drawn over this session.
+ * Null when it cannot be drawn or read here: the system's prompt then stands.
+ */
+export function keptPrompt(state: TerminalState, env: TerminalEnv, look: TerminalLook): PromptPiece[] | null {
+  try {
+    const dressed = wearing(state, look);
+    const pieces = look.starship === undefined
+      ? customPrompt(dressed, env)
+      : inSession(state, 'linux', () => starshipPrompt(toAccountView(state, 'home'), look.starship ?? ''));
+    return pieces && legible(pieces);
+  } catch {
+    // It comes from the browser's storage: whatever it holds, the lessons must open.
+    return null;
+  }
+}
+
+/**
+ * The look of this session, for the other lessons. Null without one, or when it
+ * needs what stays here (a file, a function of the learner's): it must draw the
+ * same prompt, colours included, on a machine that has nothing else.
+ */
+export function lookOf(state: TerminalState, env: TerminalEnv): TerminalLook | null {
+  const fresh = createInitialState(env);
+  const look = customPrompt(state, env) && readLook(state, env, fresh.envVars);
+  if (!look || !parseLook(look)) return null;
+  // Both in the home folder, outside any repository: only the look can make a difference.
+  const here = customPrompt({ ...state, cwd: fresh.cwd, git: undefined, lastStatus: 0 }, env);
+  const there = keptPrompt({ ...fresh, account: state.account, lastStatus: 0 }, env, look);
+  // Digits of the text aside: a clock or a counter may differ between the two drawings.
+  const seen = (pieces: PromptPiece[] | null) => JSON.stringify(pieces?.map((p) => ({ ...p, text: p.text.replace(/\d+/g, '0') })));
+  return there && here && seen(there) === seen(legible(here)) ? look : null;
+}
+
+const starshipPrompt = (state: TerminalState, file: string): PromptPiece[] => {
+  const preset = starshipPreset(file);
+  return themedPrompt(state, 'linux', (c) => (preset === 'default' ? drawStarship(file, c) : drawTheme('starship', preset, c)));
+};
+
 function drawPrompt(state: TerminalState, env: TerminalEnv): PromptPiece[] | null {
   const body = env === 'windows' ? own(state.psFunctions ?? {}, 'prompt') : undefined;
   if (env === 'windows') {
@@ -323,9 +364,7 @@ function drawPrompt(state: TerminalState, env: TerminalEnv): PromptPiece[] | nul
     if (theme) return themedPrompt(state, env, (c) => drawTheme('posh', theme, c, poshColors(body)));
   } else if (env === 'linux' && starshipRuns(state) && starshipInstalled(state)) {
     const config = getNode(state.root, resolvePath(state, STARSHIP_CONFIG));
-    const file = config?.type === 'file' ? config.content : '';
-    const preset = starshipPreset(file);
-    return themedPrompt(state, env, (c) => (preset === 'default' ? drawStarship(file, c) : drawTheme('starship', preset, c)));
+    return starshipPrompt(state, config?.type === 'file' ? config.content : '');
   }
   const chosen = env === 'windows' ? undefined : ['PROMPT', 'PS1'].slice(env === 'macos' ? 0 : 1).map((n) => own(state.shellVars ?? {}, n) ?? own(state.envVars, n)).find((v) => v !== undefined);
   if (body === undefined && chosen === undefined) return null;

@@ -1,7 +1,7 @@
 /**
  * HTTP glue of the LTI endpoints (phase 4, ADR-011), bundled with the OIDC
  * flow and jose into api/_lti/lti-core.mjs by scripts/build-verify-worker.mjs.
- * api/lti/login.ts and api/lti/launch.ts only gate on LTI_ENABLED and load
+ * api/lti/login.ts, launch.ts and link.ts only gate on LTI_ENABLED and load
  * this file (Vercel's Node bundler does not follow cross-file .ts imports).
  *
  * Environment (server only): LTI_SECRET (≥ 32 characters, never logged),
@@ -10,6 +10,7 @@
  */
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
+import { handleLink } from './link';
 import { handleLaunch, handleLogin, platformFinder, type LtiDeps, type LtiHttpResult } from './oidc';
 
 const ORIGIN = 'https://terminallearning.dev';
@@ -107,4 +108,30 @@ export async function serveLaunch(req: Req, res: Res): Promise<void> {
   if (!d) return send(res, UNAVAILABLE);
   const cookie = req.headers.cookie;
   send(res, await settle(() => handleLaunch(fields(req.body), typeof cookie === 'string' ? cookie : undefined, d)));
+}
+
+const header = (v: string | string[] | undefined): string | undefined => (typeof v === 'string' ? v : undefined);
+
+/** Account linking: the page /app/lti posts the ticket with the user's JWT. */
+export async function serveLink(req: Req, res: Res): Promise<void> {
+  if (!guard(req, res, ['POST'])) return;
+  const supabaseUrl = process.env.VITE_SUPABASE_URL;
+  const anonKey = process.env.VITE_SUPABASE_ANON_KEY;
+  const secret = process.env.LTI_SECRET;
+  if (!supabaseUrl || !anonKey || !secret) return send(res, UNAVAILABLE);
+  send(
+    res,
+    await settle(() =>
+      handleLink(
+        {
+          origin: header(req.headers.origin),
+          contentType: header(req.headers['content-type']),
+          authorization: header(req.headers.authorization),
+          cookie: header(req.headers.cookie),
+          body: req.body,
+        },
+        { origin: ORIGIN, secret, supabaseUrl, anonKey },
+      ),
+    ),
+  );
 }

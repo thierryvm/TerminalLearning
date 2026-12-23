@@ -16,6 +16,9 @@ import { useLessonSEO } from '../hooks/useLessonSEO';
 import { setFreeAccess } from '../lib/freeAccess';
 import { terminalAccount } from '../../lib/username';
 import { showAccount, withAccount } from '../data/commands/account';
+import { useLessonLook } from '../hooks/useLessonLook';
+import { KeepLook } from './lesson/KeepLook';
+import { LookSwitch } from './lesson/LookSwitch';
 import { renderInlineMarkdown, stripInlineMarkdown } from '../../lib/renderInlineMarkdown';
 import { TerminalState, OutputLine, createInitialState } from '../data/terminalEngine';
 import { exerciseSteps, progressExercise, stepHint, stepInstruction, successMessage } from '../data/exerciseSteps';
@@ -235,6 +238,9 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
   const [verification, setVerification] = useState<{ session: number; status: VerifiedPassStatus } | null>(null);
   const verificationStatus = verification?.session === session ? verification.status : null;
 
+  const looks = useLessonLook(moduleId, selectedEnv, session);
+  const { seeLook } = looks;
+
   const nextLesson = getNextLesson(moduleId, lessonId);
   const prevLesson = getPrevLesson(moduleId, lessonId);
 
@@ -257,6 +263,7 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
 
   const handleCommand = useCallback(
     (command: string, state: TerminalState, { lines, prevState }: CommandDetail): OutputLine[] => {
+      seeLook(state);
       if (!exercise) return [];
       // The exercise judges what ran: a comment (`ls # | tee f`) is not part of the command.
       const ran = stripComment(command.trim(), selectedEnv);
@@ -290,7 +297,7 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
       }
       return [...messages, { type: 'info', text: nextLesson ? t.thenNext : t.thenDashboard }];
     },
-    [exercise, step, tries, session, selectedEnv, alreadyCompleted, completeLesson, moduleId, lessonId, nextLesson, authSession, account, say, t]
+    [exercise, step, tries, session, selectedEnv, alreadyCompleted, completeLesson, moduleId, lessonId, nextLesson, authSession, account, say, seeLook, t]
   );
 
   const startOver = () => {
@@ -464,6 +471,8 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
               </div>
             )}
 
+            {exerciseCompleted && looks.current && <KeepLook look={looks.current} env={selectedEnv} />}
+
             <LessonCommands moduleId={moduleId} lessonId={lessonId} />
           </div>
 
@@ -486,19 +495,23 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
           <div className="tl-lesson-terminal-head flex items-center justify-between mb-3 shrink-0">
             <div className="flex items-center gap-2">
               <Terminal size={14} className="text-emerald-400" />
-              <span className="text-sm text-[var(--github-text-secondary)]">{t.interactiveTerminal}</span>
+              {/* Two buttons beside it leave no room for the title on a phone: the region keeps its name. */}
+              <span className={`text-sm text-[var(--github-text-secondary)] ${looks.offered ? 'max-sm:hidden' : ''}`}>{t.interactiveTerminal}</span>
             </div>
-            <Button
-              type="button"
-              variant="nav-link"
-              size="tl-nav-inline-xs"
-              onClick={startOver}
-              aria-label={t.resetAria}
-              className="gap-1.5 -mr-2"
-            >
-              <RotateCcw className="size-3" aria-hidden="true" />
-              <span>{t.reset}</span>
-            </Button>
+            <div className="flex items-center gap-1 -mr-2">
+              {looks.offered && <LookSwitch env={selectedEnv} worn={looks.worn !== null} />}
+              <Button
+                type="button"
+                variant="nav-link"
+                size="tl-nav-inline-xs"
+                onClick={startOver}
+                aria-label={t.resetAria}
+                className="gap-1.5"
+              >
+                <RotateCcw className="size-3" aria-hidden="true" />
+                <span>{t.reset}</span>
+              </Button>
+            </div>
           </div>
           <TerminalEmulator
             // A new environment is a new session: its prepared state (a Git repository
@@ -511,6 +524,7 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
             environment={selectedEnv}
             initialState={buildInitialState}
             localize={output}
+            look={looks.worn}
             reserveKeyBarEnd={isAiTutorEnabled()}
           />
         </div>

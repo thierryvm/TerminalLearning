@@ -8,7 +8,9 @@ import { AgeGateStep } from './AgeGateStep';
 import { getAgeBlockedUntil, isAgeVerified } from '../../../lib/auth/ageGate';
 import { AUTH_COPY } from '../../i18n/auth';
 import { useLocale } from '../../i18n/locale';
-import { rememberReturnLanguage } from '../../i18n/returnLanguage';
+import { consumeReturnLanguage, rememberReturnLanguage } from '../../i18n/returnLanguage';
+import { localizePath } from '../../i18n/paths';
+import { consumeReturnTo } from '../../../lib/auth/returnToStorage';
 
 const emailSchema = z.string().email();
 const passwordSchema = z.string().min(8);
@@ -142,7 +144,13 @@ export function LoginModal({ open, onClose }: LoginModalProps) {
     } else if (mode === 'signup') {
       setSuccess(true);
     } else {
+      // Same return as the OAuth path (AuthCallback): a page that asked for
+      // sign-in (/app/join?code=…, a Moodle launch on /app/lti) gets the user
+      // back. consumeReturnTo() only returns allowlisted same-site paths.
+      const back = consumeReturnTo();
+      const language = consumeReturnLanguage();
       handleClose();
+      if (back) window.location.assign(localizePath(back, language));
     }
   };
 
