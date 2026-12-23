@@ -22,7 +22,7 @@ function works(exercise: Exercise, step: number, answer: string, env: EnvId, pre
 
 /** Where the exercise starts, then, for a multi-step one, the directories it may have led to. */
 function placesToTry(exercise: Exercise, env: EnvId, state: TerminalState): string[] {
-  const initial = createInitialState();
+  const initial = createInitialState(env);
   const start = ['~', ...(exercise.setup?.apply(initial, env) ?? initial).cwd.slice(2)].join('/');
   const home = nodeAt(state.root, ['home', 'user']);
   if (!exercise.steps || home?.type !== 'directory') return [start];

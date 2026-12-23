@@ -42,7 +42,7 @@ export const variables: CategoryEn = {
         'Reads your configuration again in the current terminal: an alias or a variable you have just added applies straight away, without reopening the terminal.',
         'The dot followed by a space is a shortcut for source.',
         'The same for zsh, the default shell of macOS.',
-        'Reloads your PowerShell profile, the equivalent of ~/.bashrc.',
+        'Tells whether your PowerShell profile exists (True or False). If it does, . $PROFILE reads it again, like source ~/.bashrc.',
       ],
     },
     run_script: {
@@ -57,18 +57,22 @@ export const variables: CategoryEn = {
         'Runs the script in the current folder. The ./ is required: for safety, the shell does not look for commands in the current folder.',
         'Runs the script with bash, even without the execute permission.',
         'Creates a small PowerShell script: Windows scripts end with .ps1.',
-        'Runs the script. If Windows refuses, allow your scripts once and for all: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned.',
+        'A new PC refuses scripts. This command allows yours, once and for all.',
+        'Runs the script.',
       ],
     },
     crontab: {
-      summary: 'Schedule recurring jobs (Windows equivalent: Task Scheduler)',
+      syntax: 'crontab -l | crontab -e | crontab -r',
+      summary: 'Schedule recurring jobs with cron (Windows equivalent: Task Scheduler)',
       errors: [
         'crontab -r deletes ALL the jobs (no confirmation)',
         'Check the syntax on crontab.guru before production',
+        'cron does not read your .bashrc and knows only a short PATH: write the full path of the commands and of the files',
       ],
       examples: [
         'Lists your scheduled jobs.',
-        'Opens the editor to add a job. A line such as 0 9 * * 1-5 ~/sauvegarde.sh runs the script at 9 am, from Monday to Friday.',
+        'Opens the editor to add a job. A line such as 0 8 * * * ~/sauvegarde.sh runs the script every day at 8 am. The first five fields: minute, hour, day of the month, month, day of the week. */15 in the first one means every 15 minutes.',
+        'Copies your jobs into a file before you change them. To put them back: crontab cron-sauvegarde.txt.',
         'Lists the scheduled tasks of Windows, the equivalent of cron.',
       ],
     },
@@ -170,6 +174,42 @@ export const reseau: CategoryEn = {
         'The other way round: fetches a remote file into the current folder (.).',
       ],
     },
+    ip: {
+      summary: 'Read the addresses of the machine and its gateway',
+      errors: [
+        'Giving 127.0.0.1 to a colleague: this address always means the machine you are on.',
+        'Forgetting the VPN: a machine plugged into two networks has two addresses.',
+      ],
+      examples: [
+        'One line per interface: its name, its state and its address. Without -br, the full detail.',
+        'The known paths. The line that starts with default via gives the gateway, often your router.',
+        'The macOS equivalent: the address follows the word inet.',
+        'The Windows equivalent: address, mask and gateway of each interface.',
+      ],
+    },
+    ssh_keyscan: {
+      syntax: 'ssh-keyscan [-t type] server',
+      summary: 'Copy the public key that an SSH server shows',
+      errors: ['Trusting the key without comparing it: ssh-keyscan brings back what the server claims to be. Compare the fingerprint with one received another way.'],
+      examples: [
+        'Copies the key of the server into a file, without logging in. The line that starts with # stays on the screen.',
+        'Shows the fingerprint of this key, to compare with the one the administrator gave you.',
+      ],
+    },
+    ufw: {
+      summary: 'Set the firewall: which ports the outside can reach',
+      errors: [
+        'Turning on the firewall of a remote server without having allowed SSH: you end up outside.',
+        'Opening a port "just to test", then forgetting it.',
+        'macOS has no ufw: its firewall is set in System Settings > Network > Firewall.',
+      ],
+      examples: [
+        'Says whether the firewall is on, and with which rules.',
+        'Lets SSH in. Do it before turning on the firewall of a remote server.',
+        'Turns on the firewall: whatever is not allowed is refused on the way in.',
+        'Creates a Windows rule that blocks the inbound connections on port 8080.',
+      ],
+    },
     ss: {
       summary: 'See the open ports and the current connections',
       errors: [
@@ -227,12 +267,16 @@ export const git: CategoryEn = {
       ],
     },
     git_add: {
-      syntax: 'git add <files>',
+      syntax: 'git add <files> | git add -A | git add -u | git add -p',
       summary: 'Stage changes for the next commit',
       errors: ['git add . stages EVERYTHING — check git status first'],
       examples: [
         'Puts the file in the staging area: it will be part of the next commit.',
         'Stages all the changes in the current folder. Check with git status first to see what will be included.',
+        'Stages the whole repository: modified, new and deleted files, even outside the current folder.',
+        'Stages the files Git already tracks, modified or deleted. New files are left aside.',
+        'Shows each change and asks which ones to stage: y for yes, n for no, q to stop.',
+        'Undoes a git add: the file leaves the staging area, its changes stay.',
       ],
     },
     git_commit: {
@@ -281,7 +325,7 @@ export const git: CategoryEn = {
       ],
     },
     git_branch: {
-      syntax: 'git branch [name]',
+      syntax: 'git branch [-a] [-m] [-d] [name]',
       summary: 'List, create or delete branches',
       errors: ['git branch creates the branch but does not switch to it (git switch / checkout)'],
       examples: [
@@ -289,6 +333,9 @@ export const git: CategoryEn = {
         'Creates the branch, without moving you to it.',
         'Switches to the branch.',
         'Creates the branch and switches to it in a single command.',
+        '-a also lists the branches of the remote repository, shown as remotes/origin/…',
+        '-m renames a branch: the old name, then the new one. With a single name, the current branch is the one that changes.',
+        '-d deletes a branch that is already merged. Git refuses if work would be lost; -D forces the deletion.',
       ],
     },
     git_merge: {
@@ -331,12 +378,14 @@ export const githubCollaboration: CategoryEn = {
       ],
     },
     git_pull: {
-      syntax: 'git pull [remote] [branch]',
+      syntax: 'git pull [--rebase] [remote] [branch]',
       summary: 'Fetch AND merge the remote changes',
       errors: ['git pull = git fetch + git merge — can create conflicts'],
       examples: [
         'Fetches the new commits of the remote repository and merges them into your branch.',
         'Specifies the remote repository and the branch to fetch.',
+        'Puts your commits after those of the remote repository, instead of creating a merge commit.',
+        'Refuses to merge if the two histories have diverged: nothing changes unless you decide it.',
       ],
     },
     git_fetch: {
@@ -348,12 +397,15 @@ export const githubCollaboration: CategoryEn = {
       ],
     },
     git_clone: {
-      syntax: 'git clone <url> [folder]',
+      syntax: 'git clone [-b branch] <url> [folder]',
       summary: 'Clone a remote repository locally',
       errors: ['HTTPS vs SSH: cloning over SSH needs a configured key'],
       examples: [
         'Copies the whole repository, with all its history, into a new mon-projet folder.',
         'The same over SSH, here for the site repository: you need an SSH key added to your GitHub account.',
+        'The last word chooses the name of the folder that is created.',
+        '-b puts you straight on the develop branch.',
+        'Downloads the last commit only: much faster for a big repository, but without its history.',
       ],
     },
     git_rebase: {

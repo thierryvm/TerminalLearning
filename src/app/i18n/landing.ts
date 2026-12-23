@@ -152,9 +152,9 @@ const fr = {
       },
     },
     exercise: {
-      title: 'Exercice : prépare ton projet',
-      steps: ['Crée un dossier projet', 'Entre dans ce dossier', 'Crée un fichier README.md'],
-      done: 'Exercice réussi',
+      title: 'Exercice pratique',
+      steps: ['Créez un dossier nommé mon-projet', 'Entrez dans ce dossier', 'Transformez ce dossier en dépôt'],
+      done: 'Exercice complété !',
     },
     saved: (done: number, total: number) => `${done} / ${total} modules · sauvegardé`,
     career: { path: 'Parcours', mission: 'Mission', soon: 'en préparation' },
@@ -162,7 +162,7 @@ const fr = {
       name: 'Tuteur IA',
       key: 'optionnel · ta propre clé',
       question: "Pourquoi ça me refuse l'accès ?",
-      answerStart: "Le système t'interdit de lire ce fichier. Regarde ses droits avec",
+      answerStart: "Le système t'interdit d'exécuter ce fichier. Regarde ses droits avec",
       answerEnd: ' : que vois-tu au début de la ligne ?',
     },
     classroom: {
@@ -312,9 +312,9 @@ const en: LandingCopy = {
       },
     },
     exercise: {
-      title: 'Exercise: set up your project',
-      steps: ['Create a folder named projet', 'Go into that folder', 'Create a README.md file'],
-      done: 'Exercise complete',
+      title: 'Practical exercise',
+      steps: ['Create a folder named mon-projet', 'Go into this folder', 'Turn this folder into a repository'],
+      done: 'Exercise completed!',
     },
     saved: (done: number, total: number) => `${done} / ${total} modules · saved`,
     career: { path: 'Path', mission: 'Mission', soon: 'coming soon' },
@@ -322,7 +322,7 @@ const en: LandingCopy = {
       name: 'AI tutor',
       key: 'optional · your own key',
       question: 'Why is access denied?',
-      answerStart: "The system won't let you read this file. Check its permissions with",
+      answerStart: "The system won't let you run this file. Check its permissions with",
       answerEnd: ': what do you see at the start of the line?',
     },
     classroom: {
@@ -330,7 +330,7 @@ const en: LandingCopy = {
       name: 'Intro to the terminal · Class 8B',
       code: 'Invitation code',
       copied: 'Copied',
-      enrolled: 'students enrolled',
+      enrolled: 'enrolled students',
       isolation: 'Each school only sees its own classes.',
     },
   },
@@ -344,7 +344,7 @@ interface Text { title: string; description: string }
 
 export const LANDING_CONTENT_EN = {
   features: [
-    { title: 'A real terminal emulator', description: 'Practise commands in a real interactive terminal — not theory, practice.' },
+    { title: 'A terminal to practise in', description: 'Type real commands in a simulated terminal that answers like the one on your system. Nothing can break.' },
     { title: (commands: number) => `${commands}+ documented commands`, description: 'Every command with its syntax, examples, common mistakes and the variant for each environment.' },
     { title: 'Progress saved', description: 'Pick up exactly where you left off. Sign in only if you want to sync across devices.' },
     { title: '100% free & open source', description: 'No mandatory sign-up, no paywall, no aggressive tracking. Just learning.' },
@@ -353,9 +353,12 @@ export const LANDING_CONTENT_EN = {
     {
       group: 'Learn',
       items: [
-        '13 progressive modules, from navigation to cybersecurity',
+        '16 progressive modules, from navigation to cybersecurity',
         'A terminal to practise in: pipes, redirections, scripts, Git',
+        'Scripts that decide and repeat, in bash and PowerShell',
         'Sort, count, cut and compare text, with real questions',
+        'Your terminal your way: shortcuts, prompt, and a theme in your own colours',
+        'Security from both sides: attack, detect, protect a network',
         (commands: number) => `A reference of ${commands}+ commands, every example ready to try`,
         'Linux, macOS and Windows: every lesson adapts to your system',
       ],
@@ -367,6 +370,7 @@ export const LANDING_CONTENT_EN = {
         'The whole site and app in French and English',
         'A teacher space on request: classes, invitation code, assignments',
         'Passed lessons verified by the server, visible to the teacher',
+        'Teacher evaluations and a certificate to share',
       ],
     },
     {
@@ -383,32 +387,22 @@ export const LANDING_CONTENT_EN = {
     {
       group: 'Ethical hacking: attack to defend better',
       items: [
-        'Offensive security module complete: 8 lessons, from mandate to report',
-        'Logs and detection module: 5 lessons, including a complete investigation',
-        'Next: understanding the network, in attack and in defence',
         'Hint-free tests, then a certificate',
       ],
     },
     {
       group: 'Career paths that certify',
       items: [
-        'Hint-free tests on three levels, starting with Developer',
-        'A PDF certificate when a level is passed',
-      ],
-    },
-    {
-      group: 'The teacher space, next steps',
-      items: [
-        "Teacher marks and comments",
-        "A PDF record of what the student has passed",
+        'The level 1 test is live; levels 2 and 3 are coming',
+        'A certificate when a level is passed',
       ],
     },
     {
       group: 'From the basics to intermediate',
       items: [
         'sed, awk, and the nano and vim editors',
-        'Write your first scripts',
-        'A mission with no hints at the end of each module (Files and Reading are live)',
+        'CSV files, and troubleshooting a Windows computer',
+        'A mission with no hints at the end of each module (live: Files, Reading, Scripts, Logs, Network security)',
       ],
     },
     {
@@ -420,7 +414,6 @@ export const LANDING_CONTENT_EN = {
     },
   ],
   roadmapPlanned: [
-    { group: 'Customise your terminal', items: ['Aliases, prompt and colours to your taste'] },
     { group: 'Even more languages', items: ['Dutch and German'] },
     {
       group: 'For schools',
@@ -445,11 +438,14 @@ export const LANDING_CONTENT_EN = {
     processus: { title: 'Processes', description: 'Manage running programs' },
     redirection: { title: 'Redirection & Pipes', description: 'Chain commands and redirect data streams' },
     variables: { title: 'Variables & Scripts', description: 'Master environment variables, config files and automation' },
+    scripts: { title: 'Scripts & automation', description: 'Conditions, loops, arguments, bulk renaming: put the computer to work for you' },
+    personnaliser: { title: 'Make your terminal your own', description: 'Shortcuts, prompt, themes, colours: a terminal you like, on Linux, macOS and Windows' },
     reseau: { title: 'Network & SSH', description: 'Test connectivity, make HTTP requests and connect to remote servers' },
     git: { title: 'Git Fundamentals', description: "Master version control with Git — every professional developer's essential tool" },
     'github-collaboration': { title: 'GitHub & Collaboration', description: 'Sync with remote repositories, open pull requests and collaborate like a team at work' },
     'securite-offensive': { title: 'Offensive security', description: 'Attack to defend better: search, prove, fix, harden, write the report, on made-up machines' },
     journaux: { title: 'Logs and detection', description: 'The defender\'s side: read a log, spot an intrusion, follow the attacker and lead the investigation, on made-up machines' },
+    'securite-reseau': { title: 'Network security', description: 'What a machine shows to the network: addresses, open ports, deceptive domains, server fingerprints and firewall, on made-up machines' },
     'ia-dev': { title: 'AI as a dev tool', description: 'Use AI to amplify your skills — from prompt to deployment' },
   } as Record<string, Text>,
   envLevels: {
@@ -484,9 +480,11 @@ export const LANDING_CONTENT_EN = {
         "Identify a process that shouldn't be there.",
         'Isolate the suspicious lines of a long log.',
         'Read back what commands left behind, passwords included.',
+        'Automate a check, and understand what a script found on a machine does.',
         'Understand connections and SSH keys.',
         'See a machine through the eyes of an attacker, then close what they would have found.',
         'The heart of the job: read the logs, spot the intrusion, piece the facts together and seal the evidence.',
+        'Know what your machine shows to the network, check who you are talking to and close the rest.',
       ],
       mission: 'Who logged in last night?',
     },

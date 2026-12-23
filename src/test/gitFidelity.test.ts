@@ -269,7 +269,7 @@ describe('git restore, rm, reset, check-ignore', () => {
 describe('git init and clone', () => {
   it('git init creates .git/ as git does', () => {
     const r = run(createInitialState(), ['mkdir p', 'cd p', 'git init', 'ls -A .git']);
-    expect(texts(r).join(' ').split(/\s+/)).toEqual(['HEAD', 'config', 'description', 'hooks', 'info', 'objects', 'refs']);
+    expect(texts(r).join(' ').split(/\s+/)).toEqual(['config', 'description', 'HEAD', 'hooks', 'info', 'objects', 'refs']);
   });
 
   it('git clone creates the directory; git works inside it, not outside', () => {

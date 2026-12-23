@@ -116,16 +116,23 @@ export interface VerifyInput {
   lessonKey: string;
   env: string;
   commands: string[];
+  /** The learner's name in the simulated terminal, when it is not `user`. */
+  account?: string;
 }
+
+/** Same shape as isAccountName (src/app/data/commands/account.ts), which the replay checks again. */
+const ACCOUNT_RE = /^[a-z][a-z0-9-]{0,15}$/;
+const validAccount = (v: unknown): v is string | undefined => v === undefined || (typeof v === 'string' && ACCOUNT_RE.test(v));
 
 export function parseInput(body: unknown): VerifyInput | null {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
-  const { lessonKey, env, commands } = body as Record<string, unknown>;
+  const { lessonKey, env, commands, account } = body as Record<string, unknown>;
   if (typeof lessonKey !== 'string' || !LESSON_RE.test(lessonKey)) return null;
   if (typeof env !== 'string' || !ENVS.has(env)) return null;
   if (!Array.isArray(commands) || commands.length === 0 || commands.length > MAX_COMMANDS) return null;
   if (!commands.every((c) => typeof c === 'string' && c.length <= MAX_COMMAND_LENGTH)) return null;
-  return { lessonKey, env, commands: commands as string[] };
+  if (!validAccount(account)) return null;
+  return { lessonKey, env, commands: commands as string[], ...(account && { account }) };
 }
 
 /**
@@ -138,6 +145,7 @@ export interface ExamInput {
   attempt: number;
   env: string;
   commands: string[];
+  account?: string;
 }
 
 const EXAM_IDS = new Set(['fondations']);
@@ -145,13 +153,14 @@ const MAX_ATTEMPT = 9999;
 
 export function parseExamInput(body: unknown): ExamInput | null {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
-  const { examId, attempt, env, commands } = body as Record<string, unknown>;
+  const { examId, attempt, env, commands, account } = body as Record<string, unknown>;
   if (typeof examId !== 'string' || !EXAM_IDS.has(examId)) return null;
   if (typeof attempt !== 'number' || !Number.isInteger(attempt) || attempt < 0 || attempt > MAX_ATTEMPT) return null;
   if (typeof env !== 'string' || !ENVS.has(env)) return null;
   if (!Array.isArray(commands) || commands.length === 0 || commands.length > MAX_COMMANDS) return null;
   if (!commands.every((c) => typeof c === 'string' && c.length <= MAX_COMMAND_LENGTH)) return null;
-  return { examId, attempt, env, commands: commands as string[] };
+  if (!validAccount(account)) return null;
+  return { examId, attempt, env, commands: commands as string[], ...(account && { account }) };
 }
 
 /** What the worker receives for an épreuve: the input plus the verified caller id. */

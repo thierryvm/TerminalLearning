@@ -11,6 +11,8 @@
  * (a renamed lesson) are ignored rather than counted.
  */
 
+import { currentLessonKey } from '@/app/data/movedLessons';
+
 export interface ClassProgressRow {
   student_id: string;
   display_name: string;
@@ -104,9 +106,10 @@ export function summarizeClassProgress(
       acc = { displayName: row.display_name, enrolledAt: row.enrolled_at, done: new Set(), verified: new Set(), last: null };
       byStudent.set(row.student_id, acc);
     }
-    if (row.lesson_id && known.has(row.lesson_id)) {
-      acc.done.add(row.lesson_id);
-      if (row.verified_at) acc.verified.add(row.lesson_id);
+    const lessonKey = row.lesson_id && currentLessonKey(row.lesson_id);
+    if (lessonKey && known.has(lessonKey)) {
+      acc.done.add(lessonKey);
+      if (row.verified_at) acc.verified.add(lessonKey);
       const t = row.completed_at ? Date.parse(row.completed_at) : NaN;
       if (!Number.isNaN(t) && (acc.last === null || t > acc.last)) acc.last = t;
     }

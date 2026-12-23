@@ -44,6 +44,7 @@
  */
 import { curriculum, type EnvId, type Exercise } from '@/app/data/curriculum';
 import { progressExercise } from '@/app/data/exerciseSteps';
+import { withAccount } from '@/app/data/commands/account';
 import { stripComment } from '@/app/data/commands/shellSyntax';
 import { createInitialState, processCommand, type TerminalState } from '@/app/data/terminalEngine';
 
@@ -96,12 +97,15 @@ export function replayExercise(
   exercise: Exercise,
   env: EnvId,
   commands: readonly string[],
+  account?: string,
 ): ReplayResult {
   const invalid = checkInput(env, commands);
   if (invalid) return invalid;
 
-  let state: TerminalState = createInitialState();
+  let state: TerminalState = createInitialState(env);
   if (exercise.setup) state = exercise.setup.apply(state, env);
+  // Judged on the stored state, which never carries the name (commands/account.ts).
+  state = withAccount(state, account);
   let step = 0;
   let completedAt = -1;
 
@@ -148,9 +152,11 @@ export function replayLesson(input: {
   lessonKey: string;
   env: EnvId;
   commands: readonly string[];
+  /** The learner's name in the terminal; ignored when it is not a valid one. */
+  account?: string;
 }): ReplayResult {
   if (typeof input.lessonKey !== 'string') return fail('unknown-lesson');
   const exercise = findExercise(input.lessonKey);
   if (typeof exercise === 'string') return fail(exercise);
-  return replayExercise(exercise, input.env, input.commands);
+  return replayExercise(exercise, input.env, input.commands, input.account);
 }

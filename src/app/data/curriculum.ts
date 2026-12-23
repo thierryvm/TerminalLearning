@@ -1,5 +1,5 @@
 import {
-  validateOrientation, validatePwd, validateLs, validateLsLa, validateCommandAnatomy, validateCd,
+  validatePwd, validateLs, validateLsLa, validateCommandAnatomy, validateCd,
   validateMkdir, validateTouch, validateCp, validateMv, validateRm,
   validateCat, validateHeadTail, validateGrep, validateWc,
   validateComprendrePermissions, validateChmod, validateSudo, validateSuidAudit, validateSecurityPermissions,
@@ -25,8 +25,13 @@ import {
 } from './gitChecks';
 import { processRunning } from './commands/processes';
 import { tar, zip } from './modules/archives';
+import { invite, raccourcis } from './modules/personnaliser';
+import { themes } from './modules/themes';
+import { themePerso } from './modules/themePerso';
 import { espaceDisque } from './modules/espaceDisque';
 import { journaux } from './modules/journaux';
+import { scripts } from './modules/scripts';
+import { securiteReseau } from './modules/securiteReseau';
 import { missionLecture } from './modules/missionLecture';
 import { iaPratiquer } from './modules/iaPratiquer';
 import { iaVerifier } from './modules/iaVerifier';
@@ -35,23 +40,66 @@ import { comparer, decouper } from './modules/texteDecouper';
 import { compter, trier } from './modules/texteTrier';
 
 /** push-pull and fetch: the learner cloned or created another repository, the simulator no longer holds the first one. */
-const OTHER_REPO = 'Vous avez ouvert un autre dépôt que celui de l\'exercice, où attend le commit de la collègue. Cliquez sur « Réinitialiser » pour le retrouver.';
+/** The file was committed on main: a branch created from there already has it. */
+const mainHasFile = (state: TerminalState, path: string): boolean => {
+  const git = state.git;
+  const tip = git?.refs?.main;
+  return tip !== undefined && git?.objects?.[tip]?.tree?.[path] !== undefined;
+};
+
+const OTHER_REPO = 'Vous travaillez dans un autre dépôt que celui de l\'exercice, où attend le commit de la collègue. Revenez dans son dossier avec `cd`.';
+
+/**
+ * Linux tells `Test` from `test`: a creating command that used the name in
+ * another case did not make what the exercise asks for.
+ */
+const wrongCase = (name: string) => ({ command, env }: ExerciseCheckContext): string | undefined => {
+  if (env !== 'linux' || !/^(mkdir|touch|cp|mv)\s/.test(command.trim())) return undefined;
+  if (command.split(/[\s/"']+/).includes(name)) return undefined;
+  const at = command.toLowerCase().lastIndexOf(name.toLowerCase());
+  if (at < 0) return undefined;
+  const typed = command.slice(at, at + name.length);
+  return typed === name ? undefined : `Sous Linux, les majuscules comptent : \`${typed}\` et \`${name}\` sont deux noms différents, et c'est \`${name}\` qui est demandé.`;
+};
+
+/** chmod: the script must not end up writable by every account (777, 666 + x…). */
+const openedToAll = ({ env, state }: ExerciseCheckContext): string | undefined =>
+  env !== 'windows' && homeFileMode(state, 'projets', 'script.sh')?.[8] === 'w'
+    ? 'Tous les comptes de la machine peuvent maintenant modifier `script.sh` : c\'est ce que la leçon déconseille. Gardez le droit d\'exécution, mais retirez aux autres le droit d\'écriture.'
+    : undefined;
+
+/** chown: `sudo chown -R … /` (or `/home`) hands system folders over, far beyond the report. */
+const systemGivenAway = ({ env, state }: Pick<ExerciseCheckContext, 'env' | 'state'>): boolean =>
+  env !== 'windows' && [[], ['home'], ['etc']].some((path) => {
+    const node = nodeAt(state.root, path);
+    return Boolean(node && node.owner !== 'root');
+  });
+
+const SYSTEM_GIVEN_AWAY = 'Tout le système appartient maintenant à votre compte : sur une vraie machine, `sudo` et `ssh` cesseraient de fonctionner. Cliquez sur « Réinitialiser », puis ne visez que le fichier demandé.';
+
+const STASH_LOST = 'La sauvegarde a été supprimée sans être réappliquée : la modification est perdue. Cliquez sur « Réinitialiser » pour recommencer.';
 
 /** A page created without its word: a redirection from a mistyped command leaves an empty file. */
 const pageWithout = (state: TerminalState, file: string, word: string): string | undefined =>
   (repoFile(state, file) === null ? undefined : `${file} existe, mais le mot ${word} n'y est pas. Recommencez la redirection avec la commande qui affiche un texte : le fichier sera remplacé.`);
 
-/** chown: who owns ~/documents/rapport.txt (undefined once the file is gone). */
-const reportOwner = (state: TerminalState): string | undefined => homeFileOwner(state, 'documents', 'rapport.txt');
+/** chown: who owns ~/Documents/rapport.txt (undefined once the file is gone). */
+const reportOwner = (state: TerminalState): string | undefined => homeFileOwner(state, 'Documents', 'rapport.txt');
 
 /** chown: the report belongs to the learner again, and it is still a report (not an empty file recreated with touch). */
 const reportTakenBack = (state: TerminalState): boolean =>
-  reportOwner(state) === state.user && Boolean(homeFileContent(state, 'documents', 'rapport.txt'));
+  reportOwner(state) === state.user && Boolean(homeFileContent(state, 'Documents', 'rapport.txt'));
 
-const REPORT_GONE = 'Le fichier `documents/rapport.txt` n\'existe plus à cet endroit. Cliquez sur « Réinitialiser » pour retrouver le dossier de départ.';
+const REPORT_GONE = 'Le fichier `Documents/rapport.txt` n\'existe plus à cet endroit. Cliquez sur « Réinitialiser » pour retrouver le dossier de départ.';
 
 /** security-permissions: the private key keeps rights for its owner only (600 or 400). */
 const sshKeyClosed = (state: TerminalState): boolean => /^-r[w-]-------$/.test(homeFileMode(state, '.ssh', 'id_ed25519') ?? '');
+
+/** `~/.ssh` keeps its `x`: without it (`chmod -R 600 ~/.ssh`) ssh cannot reach the key at all. */
+const sshDirOpens = (state: TerminalState): boolean => {
+  const dir = nodeAt(state.root, ['home', 'user', '.ssh']);
+  return dir?.type === 'directory' && dir.permissions[3] === 'x';
+};
 
 /** security-permissions on Windows: the ACL of the private key was read (and the key is still there). */
 const sshKeyAclRead = (ctx: ExerciseCheckContext): boolean =>
@@ -82,7 +130,7 @@ const backupToolFixed = (state: TerminalState): boolean => {
 /** shell-history: the planted history file (alice's on Linux and macOS, the learner's own on Windows). */
 const HISTORY_PATH: Record<EnvId, string> = {
   linux: '/home/alice/.bash_history',
-  macos: '/home/alice/.zsh_history',
+  macos: '/Users/alice/.zsh_history',
   windows: 'AppData\\Roaming\\Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt',
 };
 const historyFile = (state: TerminalState, env: EnvId): FSNode | undefined => systemFile(state, ...SHELL_HISTORY_FILE[env]);
@@ -92,6 +140,10 @@ const historyLocked = (state: TerminalState, env: EnvId): boolean => {
   if (!node || node.owner !== 'alice') return false;
   return node.permissions[7] !== 'r' && (env !== 'macos' || node.permissions[4] !== 'r');
 };
+/** The fix asked for: only alice reads and writes it (600). `000` locks her out too. */
+const historyClosed = (state: TerminalState, env: EnvId): boolean =>
+  historyLocked(state, env) && historyFile(state, env)?.permissions === '-rw-------';
+const HISTORY_MODE = 'Le fichier doit rester lisible et modifiable par alice, et par elle seule : le mode attendu est `-rw-------`.';
 const HISTORY_GONE = (env: EnvId): string => `\`${HISTORY_PATH[env]}\` n'existe plus : la correction demandée garde le fichier et change ses droits. Cliquez sur « Réinitialiser » pour retrouver le serveur de départ.`;
 /** What blocks the Linux/macOS exercise whatever comes next: the file is gone or no longer alice's. */
 function historyBroken(state: TerminalState, env: EnvId): string | undefined {
@@ -109,8 +161,24 @@ const ownScriptMissing = ({ env, state }: ExerciseCheckContext): string | undefi
     ? undefined
     : `\`${OWN_SCRIPT[env]}\` n'est plus là, ou il est vide : écrivez-le de nouveau dans le dossier \`projets\`.`;
 
-/** arborescence: the learner's ~/documents is gone (moved or deleted), so the copy cannot be checked. */
-const DOCUMENTS_GONE = 'Le dossier `documents` n\'est plus à sa place (déplacé ou supprimé). Cliquez sur « Réinitialiser » pour retrouver le dossier de départ.';
+/** A line of the script runs `date` (`Get-Date` in PowerShell): `echo date` only prints the word. */
+const runsDate = ({ env, state }: ExerciseCheckContext): boolean => {
+  const code = (homeFileContent(state, 'projets', OWN_SCRIPT[env]) ?? '').split('\n').filter((l) => !l.trim().startsWith('#')).join('\n');
+  const command = env === 'windows' ? /(^|[\n;|(=])\s*&?\s*(get-date|date)(?![\w-])/i : /(^|[\n;&|]|\$\(|`)\s*(\/bin\/|\/usr\/bin\/)?date(?![\w-])/;
+  return command.test(code);
+};
+const notADate = (ctx: ExerciseCheckContext): string | undefined => {
+  if (!homeFileContent(ctx.state, 'projets', OWN_SCRIPT[ctx.env])?.trim() || runsDate(ctx)) return undefined;
+  if (ctx.env !== 'windows' && !/\b(echo|printf)\s+["']?date\b/.test(homeFileContent(ctx.state, 'projets', OWN_SCRIPT[ctx.env]) ?? '')) {
+    return '`mon-script.sh` ne lance pas encore la commande `date` : il lui faut une ligne avec ce seul mot.';
+  }
+  return ctx.env === 'windows'
+    ? '`mon-script.ps1` existe, mais aucune de ses lignes ne demande la date : un texte affiché n\'est pas une date. La ligne doit lancer `Get-Date`.'
+    : '`mon-script.sh` existe, mais aucune de ses lignes ne lance `date` : avec `echo` devant, le script affiche le mot, pas la date.';
+};
+
+/** arborescence: the learner's ~/Documents is gone (moved or deleted), so the copy cannot be checked. */
+const DOCUMENTS_GONE = 'Le dossier `Documents` n\'est plus à sa place (déplacé ou supprimé). Cliquez sur « Réinitialiser » pour retrouver le dossier de départ.';
 
 /** The command printed the path `a/b` (bash), `a\b` (PowerShell), or `b` in PowerShell's table for the directory `a`. */
 const foundPath = (lines: OutputLine[], ...segments: string[]): boolean => {
@@ -125,7 +193,7 @@ const foundPath = (lines: OutputLine[], ...segments: string[]): boolean => {
   });
 };
 
-/** mission-fichiers: where each file of the messy ~/downloads belongs. */
+/** mission-fichiers: where each file of the messy ~/Downloads belongs. */
 const MISSION_SORT: Record<string, string> = {
   'facture-janvier.pdf': 'factures', 'facture-fevrier.pdf': 'factures', 'photo-plage.jpg': 'photos', 'photo-chat.jpg': 'photos',
 };
@@ -140,16 +208,16 @@ function homeHolds(state: TerminalState, name: string): boolean {
 /** Every file that belongs in `dir` (factures or photos) is there, and no longer on the heap. */
 const sortedInto = (state: TerminalState, dir: string): boolean =>
   Object.entries(MISSION_SORT).filter(([, d]) => d === dir)
-    .every(([name]) => homeFileContent(state, 'downloads', dir, name) !== undefined && homeFileContent(state, 'downloads', name) === undefined);
+    .every(([name]) => homeFileContent(state, 'Downloads', dir, name) !== undefined && homeFileContent(state, 'Downloads', name) === undefined);
 
 /** Copied instead of moved: the files are in `dir`, and still on the heap. */
 const copiedInto = (state: TerminalState, dir: string): boolean => {
   const names = Object.entries(MISSION_SORT).filter(([, d]) => d === dir).map(([name]) => name);
-  return names.every((name) => homeFileContent(state, 'downloads', dir, name) !== undefined) &&
-    names.some((name) => homeFileContent(state, 'downloads', name) !== undefined);
+  return names.every((name) => homeFileContent(state, 'Downloads', dir, name) !== undefined) &&
+    names.some((name) => homeFileContent(state, 'Downloads', name) !== undefined);
 };
 
-const MISSION_COPIED = 'Les originaux sont encore à la racine de `downloads` : vous avez copié au lieu de déplacer. Supprimez les originaux, ou déplacez-les la prochaine fois.';
+const MISSION_COPIED = 'Les originaux sont encore à la racine de `Downloads` : vous avez copié au lieu de déplacer. Supprimez les originaux, ou déplacez-les la prochaine fois.';
 
 /**
  * A file of the mission is gone: deleted, or renamed by `mv x.pdf factures`
@@ -205,6 +273,8 @@ interface ExerciseBase {
   /** Per-environment hint override. */
   hintByEnv?: Partial<Record<EnvId, string>>;
   successMessage: string;
+  /** Per-environment success message — falls back to `successMessage` if absent. */
+  successMessageByEnv?: Partial<Record<EnvId, string>>;
   /**
    * Terminal state the exercise starts from (e.g. an initialised Git repository).
    * Absent = the default filesystem. See lessonSetup.ts.
@@ -229,9 +299,14 @@ export type Exercise = ExerciseBase & (
       /**
        * The result itself, read on the terminal (exerciseResults.ts): accepts the
        * ways of reaching it that `validate` does not list, such as
-       * `cd documents` then `cat notes.txt`.
+       * `cd Documents` then `cat notes.txt`.
        */
       reached?: (ctx: ExerciseCheckContext) => boolean;
+      /**
+       * The result looks right but is not (a mode open to everyone, a name in the
+       * wrong case): the exercise does not pass, and the terminal prints why.
+       */
+      refuse?: (ctx: ExerciseCheckContext) => string | undefined;
       steps?: never;
       restart?: never;
     }
@@ -239,6 +314,7 @@ export type Exercise = ExerciseBase & (
       steps: ExerciseStep[];
       validate?: never;
       reached?: never;
+      refuse?: never;
       /** The learner undid the work (`git merge --abort`): why the exercise starts over. */
       restart?: (ctx: ExerciseCheckContext) => string | undefined;
     }
@@ -315,7 +391,7 @@ export const curriculum: Module[] = [
             },
             contentByEnv: {
               windows:
-                'PS> help\nCommandes disponibles — PowerShell / Windows:\n  Get-Location   Set-Location   Get-ChildItem ...\n\nPS> help Get-ChildItem\nLS — ls [-la] [chemin]\nListe le contenu d\'un répertoire.',
+                'PS> help\nCommandes disponibles — PowerShell / Windows:\n  Get-Location   Set-Location   Get-ChildItem ...\n\nPS> help Get-ChildItem\nGet-ChildItem\nListe le contenu d\'un répertoire.',
               macos:
                 '% help\nCommandes disponibles — macOS / zsh:\n  pwd   ls   cd   mkdir ...\n\n% help ls\nLS — ls [-la] [chemin]\nListe le contenu d\'un répertoire.',
             },
@@ -336,17 +412,33 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Tapez `help` pour afficher la liste des commandes disponibles dans ce simulateur.',
-          instructionByEnv: {
-            windows: 'Tapez `help` pour afficher la liste des commandes disponibles en PowerShell.',
-          },
-          hint: 'Tapez simplement "help" et appuyez sur Entrée',
-          hintByEnv: {
-            windows: 'Tapez simplement "help" et appuyez sur Entrée',
-          },
-          validate: validateOrientation,
+          instruction: 'Vous arrivez devant un terminal inconnu. Trouvez, sans rien savoir par cœur, comment on y crée un dossier.',
+          hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande d\'aide avec un autre exemple.',
+          steps: [
+            {
+              instruction: 'Affichez la liste de toutes les commandes que ce simulateur connaît.',
+              hint: 'Un seul mot, le premier que montre la théorie : « aide », en anglais.',
+              check: ({ command, lines }) => /^help$/i.test(command.trim()) && !printedError(lines),
+              warn: ({ command, lines }) =>
+                /^(help|man|get-help)\s+\S/i.test(command.trim()) && !printedError(lines)
+                  ? 'C\'est la fiche d\'une seule commande. Pour voir la liste, tapez le mot tout seul.'
+                  : undefined,
+            },
+            {
+              instruction: 'Dans cette liste, repérez la commande qui crée un répertoire, c\'est-à-dire un dossier. Affichez sa fiche d\'aide.',
+              hint: 'Remontez dans la liste et cherchez « Crée un ou plusieurs répertoires ». Puis le même mot qu\'à l\'étape 1, un espace, et le nom trouvé.',
+              check: ({ command, lines }) =>
+                !printedError(lines) && /^((help|man|get-help)\s+(mkdir|md)|get-help\s+new-item|(mkdir|md)\s+(--help|-\?))$/i.test(command.trim()),
+              warn: ({ command, lines }) =>
+                /^(mkdir|md)\b/i.test(command.trim())
+                  ? 'C\'est la bonne commande, mais vous venez de l\'essayer. Ici, demandez d\'abord son aide.'
+                  : /^(help|man|get-help)\s+\S/i.test(command.trim()) && !printedError(lines)
+                    ? 'Cette fiche parle d\'une autre commande. Relisez la liste : laquelle crée un répertoire ?'
+                    : undefined,
+            },
+          ],
           successMessage:
-            "Parfait ! Vous savez maintenant comment explorer un terminal inconnu. Cette commande sera votre meilleure alliée tout au long de la formation.",
+            "Bravo ! Vous avez trouvé une commande que personne ne vous avait donnée. C'est ainsi que travaillent les pros : ils cherchent, ils ne récitent pas.",
         },
       },
       {
@@ -374,6 +466,7 @@ export const curriculum: Module[] = [
             type: 'code',
             content: '$ pwd\n/home/user',
             contentByEnv: {
+              macos: '$ pwd\n/Users/user',
               windows: 'PS> cd projets\nPS> Get-Location\nC:\\Users\\user\\projets',
             },
             label: 'Exemple',
@@ -383,6 +476,7 @@ export const curriculum: Module[] = [
             content:
               'Le chemin commence toujours par `/` (la racine du système), suivi des répertoires imbriqués séparés par des slashes. `/home/user` signifie : racine → home → user.',
             contentByEnv: {
+              macos: 'Le chemin commence toujours par `/` (la racine du système), suivi des répertoires imbriqués séparés par des slashes. `/Users/user` signifie : racine → Users → user.',
               windows: 'Le chemin commence par la lettre du disque, suivie des répertoires imbriqués séparés par des barres inverses. `C:\\Users\\user` signifie : disque C: → Users → user.',
             },
           },
@@ -411,9 +505,10 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '$ ls\ndocuments  downloads  projets',
+            content: '$ ls\nDocuments  Downloads  projets',
             contentByEnv: {
-              windows: 'PS> Get-ChildItem\n\n    Directory: C:\\Users\\user\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\nd----           3/30/2026 10:00 AM                documents\nd----           3/30/2026 10:00 AM                downloads\nd----           3/30/2026 10:00 AM                projets\n-a---           3/30/2026 10:00 AM            107 .bashrc\n-a---           3/30/2026 10:00 AM             86 .profile\n-a---           3/30/2026 10:00 AM            177 .zshrc',
+              macos: '$ ls\nDesktop  Documents  Downloads  Library  Movies  Music  Pictures  Public  projets',
+              windows: 'PS> Get-ChildItem\n\n    Directory: C:\\Users\\user\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\nd-r--           3/30/2026 10:00 AM                Contacts\nd-r--           3/30/2026 10:00 AM                Desktop\nd-r--           3/30/2026 10:00 AM                Documents\nd-r--           3/30/2026 10:00 AM                Downloads\nd-r--           3/30/2026 10:00 AM                Favorites\nd-r--           3/30/2026 10:00 AM                Links\nd-r--           3/30/2026 10:00 AM                Music\nd-r--           3/30/2026 10:00 AM                Pictures\nd----           3/30/2026 10:00 AM                projets\nd-r--           3/30/2026 10:00 AM                Saved Games\nd-r--           3/30/2026 10:00 AM                Searches\nd-r--           3/30/2026 10:00 AM                Videos',
             },
             label: 'ls simple',
             labelByEnv: { windows: 'Get-ChildItem (alias : ls, dir)' },
@@ -424,9 +519,9 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '$ ls documents\nnotes.txt  rapport.md',
+            content: '$ ls Documents\nnotes.txt  rapport.md',
             contentByEnv: {
-              windows: 'PS> Get-ChildItem documents\n\n    Directory: C:\\Users\\user\\documents\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\n-a---           3/30/2026 10:00 AM            142 notes.txt\n-a---           3/30/2026 10:00 AM            179 rapport.md',
+              windows: 'PS> Get-ChildItem Documents\n\n    Directory: C:\\Users\\user\\Documents\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\n-a---           3/30/2026 10:00 AM            142 notes.txt\n-a---           3/30/2026 10:00 AM            179 rapport.md',
             },
             label: 'ls avec chemin',
             labelByEnv: { windows: 'Get-ChildItem avec chemin' },
@@ -463,9 +558,10 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '$ ls -l\ntotal 3\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 documents\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 downloads\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 projets',
+            content: '$ ls -l\ntotal 12\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 Documents\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 Downloads\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 projets',
             contentByEnv: {
-              windows: 'PS> Get-ChildItem\n\n    Directory: C:\\Users\\user\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\nd----           3/30/2026 10:00 AM                documents\nd----           3/30/2026 10:00 AM                downloads\nd----           3/30/2026 10:00 AM                projets\n-a---           3/30/2026 10:00 AM            107 .bashrc\n-a---           3/30/2026 10:00 AM             86 .profile\n-a---           3/30/2026 10:00 AM            177 .zshrc',
+              macos: '$ ls -l\ntotal 0\ndrwx------ 2 user staff     64 Mar 30 10:00 Desktop\ndrwx------ 4 user staff    128 Mar 30 10:00 Documents\ndrwx------ 2 user staff     64 Mar 30 10:00 Downloads\ndrwx------ 2 user staff     64 Mar 30 10:00 Library\ndrwx------ 2 user staff     64 Mar 30 10:00 Movies\ndrwx------ 2 user staff     64 Mar 30 10:00 Music\ndrwx------ 2 user staff     64 Mar 30 10:00 Pictures\ndrwxr-xr-x 2 user staff     64 Mar 30 10:00 Public\ndrwxr-xr-x 5 user staff    160 Mar 30 10:00 projets',
+              windows: 'PS> Get-ChildItem\n\n    Directory: C:\\Users\\user\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\nd-r--           3/30/2026 10:00 AM                Contacts\nd-r--           3/30/2026 10:00 AM                Desktop\nd-r--           3/30/2026 10:00 AM                Documents\nd-r--           3/30/2026 10:00 AM                Downloads\nd-r--           3/30/2026 10:00 AM                Favorites\nd-r--           3/30/2026 10:00 AM                Links\nd-r--           3/30/2026 10:00 AM                Music\nd-r--           3/30/2026 10:00 AM                Pictures\nd----           3/30/2026 10:00 AM                projets\nd-r--           3/30/2026 10:00 AM                Saved Games\nd-r--           3/30/2026 10:00 AM                Searches\nd-r--           3/30/2026 10:00 AM                Videos',
             },
             label: 'ls -l (format long)',
             labelByEnv: { windows: 'Get-ChildItem (déjà détaillé)' },
@@ -480,8 +576,9 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '$ ls -a\n.  ..  .bashrc  .profile  .zshrc  documents  downloads  projets',
+            content: '$ ls -a\n.  ..  .bashrc  Documents  Downloads  .profile  projets  .zshrc',
             contentByEnv: {
+              macos: '$ ls -a\n.  ..  .bashrc  .profile  .zshrc  Desktop  Documents  Downloads  Library  Movies  Music  Pictures  Public  projets',
               windows: 'PS> cd projets\nPS> git init\nInitialized empty Git repository in C:/Users/user/projets/.git/\n\n# Sans -Force, le dossier .git n\'apparaît pas\nPS> Get-ChildItem -Name\n.env\nREADME.md\nscript.sh\n\n# Avec -Force, il apparaît : h (caché) dans la colonne Mode\nPS> Get-ChildItem -Force\n\n    Directory: C:\\Users\\user\\projets\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\nd--h-           3/30/2026 10:00 AM                .git\n-a---           3/30/2026 10:00 AM            223 .env\n-a---           3/30/2026 10:00 AM            116 README.md\n-a---           3/30/2026 10:00 AM             67 script.sh',
             },
             label: 'ls -a (fichiers cachés)',
@@ -492,7 +589,7 @@ export const curriculum: Module[] = [
             content:
               'Les fichiers commençant par un `.` sont cachés. Vous pouvez combiner les flags : `ls -la` ou `ls -al` — les deux sont équivalents.',
             contentByEnv: {
-              windows: 'Sous Windows, un nom qui commence par un `.` n\'est pas caché : `.bashrc` ou `.env` apparaissent sans `-Force`. Est caché ce qui porte l\'attribut « caché » (le `h` de la colonne Mode), comme le dossier `.git` que Git crée.',
+              windows: 'Sous Windows, un nom qui commence par un `.` n\'est pas caché : `.gitconfig` ou `.env` apparaissent sans `-Force`. Est caché ce qui porte l\'attribut « caché » (le `h` de la colonne Mode), comme le dossier `.git` que Git crée.',
             },
           },
           {
@@ -561,6 +658,12 @@ export const curriculum: Module[] = [
             },
           },
           {
+            type: 'code',
+            content: '# Le manuel de la commande qui copie\nman cp',
+            label: 'Ouvrir un manuel',
+            contentByEnv: { windows: '# L\'aide de la commande qui copie\nGet-Help Copy-Item' },
+          },
+          {
             type: 'info',
             content:
               'Note de pro — le séparateur `--`. Tout ce qui suit `--` est traité comme un argument, et non plus comme une option. Pratique pour agir sur un fichier dont le nom commence par un tiret : `rm -- -rf` supprime le fichier nommé `-rf` au lieu d\'interpréter `-rf` comme des options.',
@@ -568,8 +671,7 @@ export const curriculum: Module[] = [
         ],
         exercise: {
           instruction: 'Ouvrez le manuel de la commande qui liste un répertoire, et repérez-y une option que vous ne connaissez pas.',
-          hint: '`man`, puis le nom de la commande dont vous voulez le manuel.',
-          hintByEnv: { windows: '`Get-Help`, puis le nom de la commande dont vous voulez l\'aide.' },
+          hint: 'La théorie montre la commande qui ouvre un manuel. Ajoutez un espace, puis le nom de la commande à étudier.',
           validate: validateCommandAnatomy,
           successMessage: 'Parfait ! Vous savez maintenant lire et explorer n\'importe quelle commande : nom, options (courtes ou longues), arguments.',
         },
@@ -589,9 +691,10 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '$ cd downloads\n$ pwd\n/home/user/downloads',
+            content: '$ cd Downloads\n$ pwd\n/home/user/Downloads',
             contentByEnv: {
-              windows: 'PS> cd downloads\nPS> Get-Location\nC:\\Users\\user\\downloads',
+              macos: '$ cd Downloads\n$ pwd\n/Users/user/Downloads',
+              windows: 'PS> cd Downloads\nPS> Get-Location\nC:\\Users\\user\\Downloads',
             },
             label: 'Chemin relatif',
           },
@@ -599,6 +702,7 @@ export const curriculum: Module[] = [
             type: 'code',
             content: '$ cd /home/user/projets\n$ pwd\n/home/user/projets',
             contentByEnv: {
+              macos: '$ cd /Users/user/projets\n$ pwd\n/Users/user/projets',
               windows: 'PS> cd C:\\Users\\user\\projets\nPS> Get-Location\nC:\\Users\\user\\projets',
             },
             label: 'Chemin absolu',
@@ -612,9 +716,19 @@ export const curriculum: Module[] = [
             },
           },
           {
+            type: 'warning',
+            content:
+              'Les majuscules comptent sous Linux. `cd Downloads` fonctionne, `cd downloads` répond `No such file or directory` : pour Linux, ce sont deux noms différents.',
+            contentByEnv: {
+              macos: 'Sur un Mac, `cd downloads` ouvre aussi `Downloads` : le disque ne tient pas compte des majuscules. Écrivez quand même le nom exact, car un serveur Linux, lui, répondrait `No such file or directory`.',
+              windows: 'Windows ne tient pas compte des majuscules : `cd downloads` ouvre aussi `Downloads`. Écrivez quand même le nom exact, car un serveur Linux, lui, répondrait `No such file or directory`.',
+            },
+          },
+          {
             type: 'code',
             content: '$ cd ..\n$ pwd\n/home\n\n$ cd ~\n$ pwd\n/home/user\n\n# cd - affiche le dossier où il vous ramène\n$ cd -\n/home\n$ pwd\n/home',
             contentByEnv: {
+              macos: '$ cd ..\n$ pwd\n/Users\n\n$ cd ~\n$ pwd\n/Users/user\n\n# cd - affiche le dossier où il vous ramène\n$ cd -\n/Users\n$ pwd\n/Users',
               windows: 'PS> cd ..\nPS> Get-Location\nC:\\Users\n\nPS> cd ~\nPS> Get-Location\nC:\\Users\\user\n\n# cd - revient au répertoire précédent, sans rien afficher\nPS> cd -\nPS> Get-Location\nC:\\Users',
             },
             label: 'Raccourcis utiles',
@@ -626,10 +740,10 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Entrez dans le répertoire `documents`.',
+          instruction: 'Entrez dans le répertoire `Documents`.',
           hint: 'La commande de la leçon, une espace, puis le nom du répertoire où aller. Pas besoin du chemin complet : il est juste là.',
           validate: validateCd,
-          reached: ({ state }) => inHomeDir(state, 'documents'),
+          reached: ({ state }) => inHomeDir(state, 'Documents'),
           successMessage: 'Parfait ! Vous savez maintenant vous déplacer dans le système de fichiers.',
         },
       },
@@ -660,9 +774,10 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '$ mkdir mon-dossier\n$ ls\ndocuments  downloads  mon-dossier  projets',
+            content: '$ mkdir mon-dossier\n$ ls\nDocuments  Downloads  mon-dossier  projets',
             contentByEnv: {
-              windows: 'PS> mkdir mon-dossier\n# PowerShell affiche les détails du dossier créé\nPS> Get-ChildItem -Directory -Name\ndocuments\ndownloads\nmon-dossier\nprojets',
+              macos: '$ mkdir mon-dossier\n$ ls\nDesktop  Documents  Downloads  Library  Movies  Music  Pictures  Public  mon-dossier  projets',
+              windows: 'PS> mkdir mon-dossier\n# PowerShell affiche les détails du dossier créé\nPS> Get-ChildItem -Directory -Name\nContacts\nDesktop\nDocuments\nDownloads\nFavorites\nLinks\nmon-dossier\nMusic\nPictures\nprojets\nSaved Games\nSearches\nVideos',
             },
             label: 'Créer un répertoire',
           },
@@ -680,7 +795,7 @@ export const curriculum: Module[] = [
           {
             type: 'info',
             content:
-              'L\'option `-p` (parents) crée automatiquement tous les répertoires intermédiaires si ils n\'existent pas encore.',
+              'L\'option `-p` (parents) crée automatiquement tous les répertoires intermédiaires s\'ils n\'existent pas encore.',
             contentByEnv: {
               windows: 'Sous PowerShell, `mkdir` crée de lui-même tous les répertoires intermédiaires s\'ils n\'existent pas encore : aucune option à ajouter.',
             },
@@ -695,6 +810,7 @@ export const curriculum: Module[] = [
           instruction: 'Créez un nouveau répertoire nommé `test`.',
           hint: 'La forme courte de « Make Directory », puis le nom à donner.',
           validate: validateMkdir,
+          refuse: wrongCase('test'),
           reached: ({ state }) => homeDirExists(state, 'test'),
           successMessage: 'Super ! Vous avez créé votre premier répertoire.',
         },
@@ -714,16 +830,18 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '$ touch fichier.txt\n$ ls\ndocuments  downloads  fichier.txt  projets',
+            content: '$ touch fichier.txt\n$ ls\nDocuments  Downloads  fichier.txt  projets',
             contentByEnv: {
+              macos: '$ touch fichier.txt\n$ ls\nDesktop  Documents  Downloads  Library  Movies  Music  Pictures  Public  fichier.txt  projets',
               windows: 'PS> New-Item fichier.txt\nPS> Get-ChildItem -Name -Filter *.txt\nfichier.txt',
             },
             label: 'Créer un fichier',
           },
           {
             type: 'code',
-            content: '$ touch a.txt b.txt c.txt\n$ ls\na.txt  b.txt  c.txt  documents  downloads  projets',
+            content: '$ touch a.txt b.txt c.txt\n$ ls\na.txt  b.txt  c.txt  Documents  Downloads  projets',
             contentByEnv: {
+              macos: '$ touch a.txt b.txt c.txt\n$ ls\nDesktop  Documents  Downloads  Library  Movies  Music  Pictures  Public  a.txt  b.txt  c.txt  projets',
               windows: 'PS> New-Item a.txt, b.txt, c.txt\nPS> Get-ChildItem -Name -Filter *.txt\na.txt\nb.txt\nc.txt',
             },
             label: 'Créer plusieurs fichiers',
@@ -739,6 +857,7 @@ export const curriculum: Module[] = [
           hint: 'La commande de la leçon, puis le nom du fichier à créer.',
           hintByEnv: { windows: 'Un verbe (New) et un nom (Item), reliés par un tiret, puis le nom du fichier à créer.' },
           validate: validateTouch,
+          refuse: wrongCase('memo.txt'),
           reached: ({ state }) => homeFileContent(state, 'memo.txt')?.trim() === '',
           successMessage: 'Parfait ! Vous savez créer des fichiers depuis le terminal.',
         },
@@ -758,17 +877,18 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '$ cp documents/rapport.md documents/rapport-backup.md\n$ ls documents\nnotes.txt  rapport-backup.md  rapport.md',
+            content: '$ cp Documents/rapport.md Documents/rapport-backup.md\n$ ls Documents\nnotes.txt  rapport-backup.md  rapport.md',
             contentByEnv: {
-              windows: 'PS> Copy-Item documents\\rapport.md documents\\rapport-backup.md\nPS> Get-ChildItem documents -Name\nnotes.txt\nrapport-backup.md\nrapport.md',
+              windows: 'PS> Copy-Item Documents\\rapport.md Documents\\rapport-backup.md\nPS> Get-ChildItem Documents -Name\nnotes.txt\nrapport-backup.md\nrapport.md',
             },
             label: 'Copier un fichier',
           },
           {
             type: 'code',
-            content: '$ cp -r documents documents-backup\n$ ls\ndocuments  documents-backup  downloads  projets',
+            content: '$ cp -r Documents documents-backup\n$ ls\nDocuments  documents-backup  Downloads  projets',
             contentByEnv: {
-              windows: 'PS> Copy-Item -Recurse documents documents-backup\nPS> Get-ChildItem -Directory -Name\ndocuments\ndocuments-backup\ndownloads\nprojets',
+              macos: '$ cp -r Documents documents-backup\n$ ls\nDesktop  Documents  Downloads  Library  Movies  Music  Pictures  Public  documents-backup  projets',
+              windows: 'PS> Copy-Item -Recurse Documents documents-backup\nPS> Get-ChildItem -Directory -Name\nContacts\nDesktop\nDocuments\ndocuments-backup\nDownloads\nFavorites\nLinks\nMusic\nPictures\nprojets\nSaved Games\nSearches\nVideos',
             },
             label: 'Copier un répertoire (-r)',
             labelByEnv: {
@@ -793,9 +913,10 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Faites une copie de `documents/notes.txt`. Elle doit s\'appeler `notes-copy.txt` et rester dans `documents`.',
+          instruction: 'Faites une copie de `Documents/notes.txt`. Elle doit s\'appeler `notes-copy.txt` et rester dans `Documents`.',
           hint: 'Deux chemins à donner : d\'abord le fichier à copier, ensuite celui de la copie, répertoire et nom compris.',
           validate: validateCp,
+          refuse: wrongCase('notes-copy.txt'),
           reached: notesCopied,
           successMessage: 'Excellent ! Vous maîtrisez la copie de fichiers.',
         },
@@ -815,18 +936,19 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '$ mv documents/notes.txt .\n$ ls\ndocuments  downloads  notes.txt  projets',
+            content: '$ mv Documents/notes.txt .\n$ ls\nDocuments  Downloads  notes.txt  projets',
             label: 'Déplacer un fichier',
             contentByEnv: {
-              windows: 'PS> Move-Item documents\\notes.txt .\n# notes.txt est maintenant dans C:\\Users\\user (le point « . » = ici)',
+              macos: '$ mv Documents/notes.txt .\n$ ls\nDesktop  Documents  Downloads  Library  Movies  Music  Pictures  Public  notes.txt  projets',
+              windows: 'PS> Move-Item Documents\\notes.txt .\n# notes.txt est maintenant dans C:\\Users\\user (le point « . » = ici)',
             },
           },
           {
             type: 'code',
-            content: '$ mv documents/notes.txt documents/mes-notes.txt\n$ ls documents\nmes-notes.txt  rapport.md',
+            content: '$ mv Documents/notes.txt Documents/mes-notes.txt\n$ ls Documents\nmes-notes.txt  rapport.md',
             label: 'Renommer un fichier',
             contentByEnv: {
-              windows: 'PS> Move-Item documents\\notes.txt documents\\mes-notes.txt\n# Même dossier, nouveau nom : le fichier est renommé',
+              windows: 'PS> Move-Item Documents\\notes.txt Documents\\mes-notes.txt\n# Même dossier, nouveau nom : le fichier est renommé',
             },
           },
           {
@@ -841,9 +963,10 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Renommez `documents/rapport.md` : il doit s\'appeler `rapport-final.md` et rester dans `documents`.',
+          instruction: 'Renommez `Documents/rapport.md` : il doit s\'appeler `rapport-final.md` et rester dans `Documents`.',
           hint: 'Renommer, c\'est déplacer vers un nouveau nom. Donnez l\'ancien chemin, puis le nouveau, répertoire compris.',
           validate: validateMv,
+          refuse: wrongCase('rapport-final.md'),
           reached: reportRenamed,
           successMessage: 'Bravo ! Vous savez maintenant déplacer et renommer des fichiers.',
         },
@@ -863,20 +986,22 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '$ touch brouillon.txt\n$ rm brouillon.txt\n$ ls\ndocuments  downloads  projets',
+            content: '$ touch brouillon.txt\n$ rm brouillon.txt\n$ ls\nDocuments  Downloads  projets',
             label: 'Supprimer un fichier',
             contentByEnv: {
+              macos: '$ touch brouillon.txt\n$ rm brouillon.txt\n$ ls\nDesktop  Documents  Downloads  Library  Movies  Music  Pictures  Public  projets',
               windows: 'PS> New-Item brouillon.txt\n# PowerShell affiche les détails du fichier créé\nPS> Remove-Item brouillon.txt\n# Aucun message : le fichier est supprimé, sans passer par la corbeille',
             },
           },
           {
             type: 'code',
-            content: '$ mkdir -p archives/2025\n$ rm -r archives\n$ ls\ndocuments  downloads  projets',
+            content: '$ mkdir -p archives/2025\n$ rm -r archives\n$ ls\nDocuments  Downloads  projets',
             label: 'Supprimer un répertoire (-r)',
             labelByEnv: {
               windows: 'Supprimer un dossier (-Recurse)',
             },
             contentByEnv: {
+              macos: '$ mkdir -p archives/2025\n$ rm -r archives\n$ ls\nDesktop  Documents  Downloads  Library  Movies  Music  Pictures  Public  projets',
               windows: 'PS> mkdir archives\\2025\n# PowerShell affiche les détails du dossier créé\nPS> Remove-Item -Recurse archives\n# Le dossier et tout son contenu sont supprimés',
             },
           },
@@ -900,8 +1025,8 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Supprimez `documents/notes.txt`, et rien d\'autre.',
-          hint: 'La commande qui supprime, puis le chemin du fichier. Pas d\'option : elle sert aux répertoires.',
+          instruction: 'Supprimez `Documents/notes.txt`, et rien d\'autre.',
+          hint: 'La commande qui supprime, puis le chemin du fichier. Pas d\'option : c\'est pour supprimer un dossier qu\'il en faut une.',
           hintByEnv: { windows: 'Un verbe (Remove) et un nom (Item), reliés par un tiret, puis le chemin du fichier.' },
           validate: validateRm,
           reached: onlyNotesDeleted,
@@ -941,12 +1066,12 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '$ mkdir brouillons\n$ rmdir brouillons\n$ rmdir documents\nrmdir: failed to remove \'documents\': Directory not empty',
+            content: '$ mkdir brouillons\n$ rmdir brouillons\n$ rmdir Documents\nrmdir: failed to remove \'Documents\': Directory not empty',
             label: 'rmdir — supprimer un dossier vide, et seulement vide',
             labelByEnv: { windows: 'Remove-Item — un dossier vide part sans question' },
             contentByEnv: {
-              macos: '$ mkdir brouillons\n$ rmdir brouillons\n$ rmdir documents\nrmdir: documents: Directory not empty',
-              windows: 'PS> mkdir brouillons\nPS> Remove-Item brouillons\n# brouillons était vide : supprimé sans question\nPS> Remove-Item documents\n# documents contient des fichiers : PowerShell demande d\'abord une confirmation',
+              macos: '$ mkdir brouillons\n$ rmdir brouillons\n$ rmdir Documents\nrmdir: Documents: Directory not empty',
+              windows: 'PS> mkdir brouillons\nPS> Remove-Item brouillons\n# brouillons était vide : supprimé sans question\nPS> Remove-Item Documents\n# Documents contient des fichiers : PowerShell demande d\'abord une confirmation',
             },
           },
           {
@@ -978,36 +1103,36 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Préparez une sauvegarde : créez `archives/2026`, copiez-y tout le dossier `documents`, puis supprimez le dossier vide `downloads`.',
-          instructionByEnv: { windows: 'Préparez une sauvegarde : créez `archives\\2026`, copiez-y tout le dossier `documents`, puis supprimez le dossier vide `downloads`.' },
+          instruction: 'Préparez une sauvegarde : créez `archives/2026`, copiez-y tout le dossier `Documents`, puis supprimez le dossier vide `Downloads`.',
+          instructionByEnv: { windows: 'Préparez une sauvegarde : créez `archives\\2026`, copiez-y tout le dossier `Documents`, puis supprimez le dossier vide `Downloads`.' },
           hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande avec un autre exemple : à vous de l\'adapter.',
           steps: [
             {
               instruction: 'Créez `archives/2026` en une seule commande. Attention : `archives` n\'existe pas encore.',
               instructionByEnv: { windows: 'Créez `archives\\2026` en une seule commande. Attention : `archives` n\'existe pas encore.' },
               hint: 'Une option de `mkdir` crée aussi les parents qui manquent.',
-              hintByEnv: { windows: 'Sous PowerShell, `mkdir` crée tout seul les parents qui manquent : donnez-lui le chemin complet.' },
+              hintByEnv: { windows: 'PowerShell crée tout seul les parents qui manquent : donnez le chemin complet à la commande qui crée un dossier.' },
               check: ({ state }) => homeDirExists(state, 'archives', '2026'),
             },
             {
-              instruction: 'Copiez tout le dossier `documents` dans `archives/2026`, avec ses fichiers.',
-              instructionByEnv: { windows: 'Copiez tout le dossier `documents` dans `archives\\2026`, avec ses fichiers.' },
+              instruction: 'Copiez tout le dossier `Documents` dans `archives/2026`, avec ses fichiers.',
+              instructionByEnv: { windows: 'Copiez tout le dossier `Documents` dans `archives\\2026`, avec ses fichiers.' },
               hint: 'Pour un dossier, la copie demande une option. Ensuite, ce que vous copiez, puis l\'endroit où le mettre.',
-              check: ({ state }) => homeFileContent(state, 'archives', '2026', 'documents', 'notes.txt') !== undefined && homeFileContent(state, 'documents', 'notes.txt') !== undefined,
+              check: ({ state }) => homeFileContent(state, 'archives', '2026', 'Documents', 'notes.txt') !== undefined && homeFileContent(state, 'Documents', 'notes.txt') !== undefined,
               warn: ({ state }) => {
-                if (!homeDirExists(state, 'documents')) return DOCUMENTS_GONE;
-                if (homeDirExists(state, 'archives', '2026', 'documents') && homeFileContent(state, 'archives', '2026', 'documents', 'notes.txt') === undefined) {
+                if (!homeDirExists(state, 'Documents')) return DOCUMENTS_GONE;
+                if (homeDirExists(state, 'archives', '2026', 'Documents') && homeFileContent(state, 'archives', '2026', 'Documents', 'notes.txt') === undefined) {
                   return 'Le dossier copié est vide : il manque l\'option de copie récursive (`-r`, ou `-Recurse` sous PowerShell). Relancez la copie avec elle.';
                 }
                 return undefined;
               },
             },
             {
-              instruction: 'Le dossier `downloads` est vide : supprimez-le.',
+              instruction: 'Le dossier `Downloads` est vide : supprimez-le.',
               hint: 'Une commande ne supprime que les dossiers vides : c\'est la plus sûre ici.',
               hintByEnv: { windows: 'La commande qui supprime un fichier supprime aussi un dossier vide, sans option.' },
-              check: ({ state }) => !homeDirExists(state, 'downloads') && homeFileContent(state, 'documents', 'notes.txt') !== undefined,
-              warn: ({ state }) => (homeFileContent(state, 'documents', 'notes.txt') === undefined ? DOCUMENTS_GONE : undefined),
+              check: ({ state }) => !homeDirExists(state, 'Downloads') && homeFileContent(state, 'Documents', 'notes.txt') !== undefined,
+              warn: ({ state }) => (homeFileContent(state, 'Documents', 'notes.txt') === undefined ? DOCUMENTS_GONE : undefined),
             },
           ],
           successMessage: 'Vous savez organiser une arborescence : créer d\'un coup, copier un dossier entier et supprimer prudemment les dossiers vides.',
@@ -1032,11 +1157,11 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '$ find . -name \'*.txt\' | sort\n./documents/notes.txt\n$ find . -iname \'readme*\'\n./projets/README.md',
+            content: '$ find . -name \'*.txt\' | sort\n./Documents/notes.txt\n$ find . -iname \'readme*\'\n./projets/README.md',
             label: 'Chercher par nom (-name, -iname)',
             labelByEnv: { windows: 'Chercher par nom (-Filter)' },
             contentByEnv: {
-              windows: 'PS> Get-ChildItem -Recurse -Filter *.txt -Name\ndocuments\\notes.txt\n# Sous Windows, les majuscules ne comptent pas\nPS> Get-ChildItem -Recurse -Filter readme* -Name\nprojets\\README.md',
+              windows: 'PS> Get-ChildItem -Recurse -Filter *.txt -Name\nDocuments\\notes.txt\n# Sous Windows, les majuscules ne comptent pas\nPS> Get-ChildItem -Recurse -Filter readme* -Name\nprojets\\README.md',
             },
           },
           {
@@ -1084,13 +1209,13 @@ export const curriculum: Module[] = [
               instruction: 'Retrouvez tous les fichiers `.md`, ici et dans tous les sous-dossiers.',
               hint: 'D\'abord l\'endroit où chercher (le point), puis le critère du nom. L\'étoile remplace le début du nom.',
               hintByEnv: { windows: 'Trois paramètres : un pour descendre dans les sous-dossiers, un pour filtrer les noms, un pour n\'afficher que les chemins.' },
-              check: ({ lines }) => foundPath(lines, 'documents', 'rapport.md') && foundPath(lines, 'projets', 'README.md') && !printed(lines).includes('notes.txt'),
+              check: ({ lines }) => foundPath(lines, 'Documents', 'rapport.md') && foundPath(lines, 'projets', 'README.md') && !printed(lines).includes('notes.txt'),
             },
             {
               instruction: 'Listez maintenant tous les dossiers, et rien que les dossiers.',
               hint: 'Cherchez par type au lieu du nom : une lettre désigne les dossiers.',
               hintByEnv: { windows: 'Un paramètre ne garde que les dossiers. Continuez à descendre partout.' },
-              check: ({ command, lines }) => /-type\s+d\b|-directory\b/i.test(command) && !printedError(lines) && printed(lines).includes('downloads'),
+              check: ({ command, lines }) => /-type\s+d\b|-directory\b/i.test(command) && !printedError(lines) && printed(lines).includes('Downloads'),
             },
             {
               instruction: 'Un fichier `.env` (des mots de passe, en vrai) traîne quelque part : retrouvez-le.',
@@ -1109,14 +1234,14 @@ export const curriculum: Module[] = [
           {
             type: 'text',
             content:
-              'Dernière leçon du module, et cette fois personne ne vous donne la commande. Le dossier `downloads` est en vrac : deux factures, deux photos, des notes de réunion et un vieux dossier vide. Vous avez tout vu dans ce module : à vous de jouer.',
+              'Dernière leçon du module, et cette fois personne ne vous donne la commande. Le dossier `Downloads` est en vrac : deux factures, deux photos, des notes de réunion et un vieux dossier vide. Vous avez tout vu dans ce module : à vous de jouer.',
           },
           {
             type: 'code',
-            content: '$ ls downloads\nancien  facture-fevrier.pdf  facture-janvier.pdf  notes-reunion.txt  photo-chat.jpg  photo-plage.jpg',
+            content: '$ ls Downloads\nancien  facture-fevrier.pdf  facture-janvier.pdf  notes-reunion.txt  photo-chat.jpg  photo-plage.jpg',
             label: 'Le point de départ',
             contentByEnv: {
-              windows: 'PS> Get-ChildItem downloads -Name\nancien\nfacture-fevrier.pdf\nfacture-janvier.pdf\nnotes-reunion.txt\nphoto-chat.jpg\nphoto-plage.jpg',
+              windows: 'PS> Get-ChildItem Downloads -Name\nancien\nfacture-fevrier.pdf\nfacture-janvier.pdf\nnotes-reunion.txt\nphoto-chat.jpg\nphoto-plage.jpg',
             },
           },
           {
@@ -1135,16 +1260,16 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Rangez `downloads` : un dossier `factures` pour les PDF, un dossier `photos` pour les JPG, les notes dans `documents`, et plus de dossier vide. Aucune commande n\'est donnée.',
+          instruction: 'Rangez `Downloads` : un dossier `factures` pour les PDF, un dossier `photos` pour les JPG, les notes dans `Documents`, et plus de dossier vide. Aucune commande n\'est donnée.',
           hint: 'Chaque étape donne une piste, pas la commande.',
           mission: true,
           setup: messyDownloads,
           steps: [
             {
-              instruction: 'Dans `downloads`, créez deux dossiers : `factures` et `photos`.',
+              instruction: 'Dans `Downloads`, créez deux dossiers : `factures` et `photos`.',
               hint: 'Une seule commande de création de dossier accepte plusieurs noms à la suite.',
               hintByEnv: { windows: 'mkdir accepte plusieurs chemins séparés par une virgule.' },
-              check: ({ state }) => homeDirExists(state, 'downloads', 'factures') && homeDirExists(state, 'downloads', 'photos'),
+              check: ({ state }) => homeDirExists(state, 'Downloads', 'factures') && homeDirExists(state, 'Downloads', 'photos'),
               warn: ({ state }) => missionLost(state),
             },
             {
@@ -1161,20 +1286,20 @@ export const curriculum: Module[] = [
               warn: ({ state }) => missionLost(state) ?? (copiedInto(state, 'photos') ? MISSION_COPIED : undefined),
             },
             {
-              instruction: 'Rangez `notes-reunion.txt` dans le dossier `documents`.',
-              hint: 'Même verbe que pour les factures, vers un autre dossier. Depuis `downloads`, `..` remonte d\'un niveau.',
-              check: ({ state }) => homeFileContent(state, 'documents', 'notes-reunion.txt') !== undefined && homeFileContent(state, 'downloads', 'notes-reunion.txt') === undefined,
+              instruction: 'Rangez `notes-reunion.txt` dans le dossier `Documents`.',
+              hint: 'Même verbe que pour les factures, vers un autre dossier. Depuis `Downloads`, `..` remonte d\'un niveau.',
+              check: ({ state }) => homeFileContent(state, 'Documents', 'notes-reunion.txt') !== undefined && homeFileContent(state, 'Downloads', 'notes-reunion.txt') === undefined,
               warn: ({ state }) => missionLost(state),
             },
             {
               instruction: 'Supprimez le dossier vide `ancien`, sans toucher au reste.',
               hint: 'Une commande ne supprime QUE les dossiers vides : c\'est la plus sûre ici.',
               hintByEnv: { windows: 'Un dossier vide part sans question avec la commande qui supprime.' },
-              check: ({ state }) => !homeDirExists(state, 'downloads', 'ancien') && sortedInto(state, 'factures') && sortedInto(state, 'photos'),
+              check: ({ state }) => !homeDirExists(state, 'Downloads', 'ancien') && sortedInto(state, 'factures') && sortedInto(state, 'photos'),
               warn: ({ state }) => missionLost(state),
             },
             {
-              instruction: 'Vérifiez le résultat : affichez en une commande tous les fichiers de `downloads`, sous-dossiers compris.',
+              instruction: 'Vérifiez le résultat : affichez en une commande tous les fichiers de `Downloads`, sous-dossiers compris.',
               hint: 'La commande de la leçon précédente fouille un dossier et tout ce qu\'il y a dessous.',
               hintByEnv: { windows: 'Get-ChildItem sait descendre dans les sous-dossiers, et -Name garde les chemins seuls.' },
               check: ({ lines }) => foundPath(lines, 'factures', 'facture-janvier.pdf') && foundPath(lines, 'photos', 'photo-chat.jpg'),
@@ -1211,17 +1336,17 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '$ cat documents/rapport.md\n# Rapport Mensuel\n\n## Introduction\nCe rapport résume les activités du mois.\n\n## Section 1\nLes objectifs ont été atteints à 95%.\n\n## Conclusion\nExcellent travail de l\'équipe.',
+            content: '$ cat Documents/rapport.md\n# Rapport Mensuel\n\n## Introduction\nCe rapport résume les activités du mois.\n\n## Section 1\nLes objectifs ont été atteints à 95%.\n\n## Conclusion\nExcellent travail de l\'équipe.',
             contentByEnv: {
-              windows: 'PS> Get-Content documents\\rapport.md\n# Rapport Mensuel\n\n## Introduction\nCe rapport résume les activités du mois.\n\n## Section 1\nLes objectifs ont été atteints à 95%.\n\n## Conclusion\nExcellent travail de l\'équipe.',
+              windows: 'PS> Get-Content Documents\\rapport.md\n# Rapport Mensuel\n\n## Introduction\nCe rapport résume les activités du mois.\n\n## Section 1\nLes objectifs ont été atteints à 95%.\n\n## Conclusion\nExcellent travail de l\'équipe.',
             },
             label: 'Afficher un fichier',
           },
           {
             type: 'code',
-            content: '$ cat documents/rapport.md projets/README.md\n# Affiche rapport.md, puis README.md juste en dessous, sans séparation',
+            content: '$ cat Documents/rapport.md projets/README.md\n# Affiche rapport.md, puis README.md juste en dessous, sans séparation',
             contentByEnv: {
-              windows: 'PS> Get-Content documents\\rapport.md, projets\\README.md\n# Affiche rapport.md, puis README.md juste en dessous, sans séparation',
+              windows: 'PS> Get-Content Documents\\rapport.md, projets\\README.md\n# Affiche rapport.md, puis README.md juste en dessous, sans séparation',
             },
             label: 'Concaténer plusieurs fichiers',
           },
@@ -1232,11 +1357,11 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Que contient `documents/notes.txt` ? Affichez tout le fichier.',
+          instruction: 'Que contient `Documents/notes.txt` ? Affichez tout le fichier.',
           hint: 'La commande de la leçon, puis le chemin du fichier, répertoire compris.',
           hintByEnv: { windows: 'Un verbe (Get) et un nom (Content), reliés par un tiret, puis le chemin du fichier.' },
           validate: validateCat,
-          reached: showsWholeFile('documents', 'notes.txt'),
+          reached: showsWholeFile('Documents', 'notes.txt'),
           successMessage: 'Parfait ! Vous pouvez maintenant lire le contenu des fichiers.',
         },
       },
@@ -1255,27 +1380,27 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '$ head documents/rapport.md\n# Rapport Mensuel\n\n## Introduction\nCe rapport résume les activités du mois.\n\n## Section 1\nLes objectifs ont été atteints à 95%.\n\n## Conclusion\nExcellent travail de l\'équipe.',
+            content: '$ head Documents/rapport.md\n# Rapport Mensuel\n\n## Introduction\nCe rapport résume les activités du mois.\n\n## Section 1\nLes objectifs ont été atteints à 95%.\n\n## Conclusion\nExcellent travail de l\'équipe.',
             contentByEnv: {
-              windows: 'PS> Get-Content documents/rapport.md -TotalCount 4\n# Rapport Mensuel\n\n## Introduction\nCe rapport résume les activités du mois.',
+              windows: 'PS> Get-Content Documents/rapport.md -TotalCount 4\n# Rapport Mensuel\n\n## Introduction\nCe rapport résume les activités du mois.',
             },
             labelByEnv: { windows: '-TotalCount (premières lignes)' },
             label: 'head (10 premières lignes par défaut)',
           },
           {
             type: 'code',
-            content: '$ head -n 2 documents/notes.txt\nMes notes importantes\nTâches du jour:',
+            content: '$ head -n 2 Documents/notes.txt\nMes notes importantes\nTâches du jour:',
             contentByEnv: {
-              windows: 'PS> Get-Content documents/notes.txt | Select-Object -First 2\nMes notes importantes\nTâches du jour:',
+              windows: 'PS> Get-Content Documents/notes.txt | Select-Object -First 2\nMes notes importantes\nTâches du jour:',
             },
             labelByEnv: { windows: 'Select-Object -First (la même chose avec un pipe)' },
             label: 'head -n (nombre de lignes)',
           },
           {
             type: 'code',
-            content: '$ tail -n 2 documents/rapport.md\n## Conclusion\nExcellent travail de l\'équipe.',
+            content: '$ tail -n 2 Documents/rapport.md\n## Conclusion\nExcellent travail de l\'équipe.',
             contentByEnv: {
-              windows: 'PS> Get-Content documents/rapport.md -Tail 2\n## Conclusion\nExcellent travail de l\'équipe.',
+              windows: 'PS> Get-Content Documents/rapport.md -Tail 2\n## Conclusion\nExcellent travail de l\'équipe.',
             },
             labelByEnv: { windows: '-Tail (dernières lignes)' },
             label: 'tail -n (dernières lignes)',
@@ -1290,11 +1415,11 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Affichez seulement les 3 premières lignes de `documents/rapport.md`.',
+          instruction: 'Affichez seulement les 3 premières lignes de `Documents/rapport.md`.',
           hint: 'Sans option, la commande du début de fichier montre 10 lignes. Une option suivie d\'un nombre change ça.',
           hintByEnv: { windows: 'Deux chemins possibles : l\'option de `Get-Content` pour les premières lignes, ou un pipe vers `Select-Object`.' },
           validate: validateHeadTail,
-          reached: showsFirstLines(3, 'documents', 'rapport.md'),
+          reached: showsFirstLines(3, 'Documents', 'rapport.md'),
           successMessage: 'Excellent ! Vous maîtrisez la lecture partielle de fichiers.',
         },
       },
@@ -1313,26 +1438,26 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '$ grep "notes" documents/notes.txt\nMes notes importantes',
+            content: '$ grep "notes" Documents/notes.txt\nMes notes importantes',
             contentByEnv: {
-              windows: 'PS> Select-String "notes" documents/notes.txt\ndocuments\\notes.txt:1:Mes notes importantes',
+              windows: 'PS> Select-String "notes" Documents/notes.txt\nDocuments\\notes.txt:1:Mes notes importantes',
             },
             label: 'Recherche simple',
           },
           {
             type: 'code',
-            content: '$ grep -n "Section" documents/rapport.md\n6:## Section 1',
+            content: '$ grep -n "Section" Documents/rapport.md\n6:## Section 1',
             contentByEnv: {
-              windows: 'PS> Select-String "Section" documents/rapport.md\ndocuments\\rapport.md:6:## Section 1',
+              windows: 'PS> Select-String "Section" Documents/rapport.md\nDocuments\\rapport.md:6:## Section 1',
             },
             labelByEnv: { windows: 'Le résultat donne le fichier et le numéro de ligne' },
             label: 'grep -n (avec numéros de lignes)',
           },
           {
             type: 'code',
-            content: '$ grep -i "rapport" documents/rapport.md\n# Rapport Mensuel',
+            content: '$ grep -i "rapport" Documents/rapport.md\n# Rapport Mensuel\nCe rapport résume les activités du mois.',
             contentByEnv: {
-              windows: 'PS> Select-String "mensuel" documents/rapport.md\ndocuments\\rapport.md:1:# Rapport Mensuel\n\nPS> Select-String "Mensuel" documents/rapport.md -CaseSensitive\ndocuments\\rapport.md:1:# Rapport Mensuel',
+              windows: 'PS> Select-String "mensuel" Documents/rapport.md\nDocuments\\rapport.md:1:# Rapport Mensuel\n\nPS> Select-String "Mensuel" Documents/rapport.md -CaseSensitive\nDocuments\\rapport.md:1:# Rapport Mensuel',
             },
             labelByEnv: { windows: 'Majuscules ignorées par défaut, sauf avec -CaseSensitive' },
             label: 'grep -i (insensible à la casse)',
@@ -1347,7 +1472,7 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Dans `documents/notes.txt`, n\'affichez que les lignes qui contiennent le mot `important`.',
+          instruction: 'Dans `Documents/notes.txt`, n\'affichez que les lignes qui contiennent le mot `important`.',
           hint: 'Le mot cherché vient d\'abord, le fichier ensuite.',
           validate: validateGrep,
           reached: showsImportantLines,
@@ -1369,18 +1494,18 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '$ wc documents/notes.txt\n  6  22 143 documents/notes.txt',
+            content: '$ wc Documents/notes.txt\n  6  22 143 Documents/notes.txt',
             contentByEnv: {
-              windows: 'PS> Get-Content documents/notes.txt | Measure-Object -Line -Word -Character\n\nLines Words Characters Property\n----- ----- ---------- --------\n    6    22        135',
+              windows: 'PS> Get-Content Documents/notes.txt | Measure-Object -Line -Word -Character\n\nLines Words Characters Property\n----- ----- ---------- --------\n    6    22        135',
             },
             labelByEnv: { windows: 'Measure-Object (lignes, mots, caractères)' },
             label: 'wc complet (lignes mots octets)',
           },
           {
             type: 'code',
-            content: '$ wc -l documents/notes.txt\n6 documents/notes.txt\n\n$ wc -w documents/notes.txt\n22 documents/notes.txt\n\n$ wc -c documents/notes.txt\n143 documents/notes.txt',
+            content: '$ wc -l Documents/notes.txt\n6 Documents/notes.txt\n\n$ wc -w Documents/notes.txt\n22 Documents/notes.txt\n\n$ wc -c Documents/notes.txt\n143 Documents/notes.txt',
             contentByEnv: {
-              windows: 'PS> (Get-Content documents/notes.txt).Count\n6',
+              windows: 'PS> (Get-Content Documents/notes.txt).Count\n6',
             },
             labelByEnv: { windows: '(…).Count (seulement le nombre de lignes)' },
             label: 'Options -l (lignes) -w (mots) -c (octets)',
@@ -1395,7 +1520,7 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Combien de lignes contient `documents/rapport.md` ? Faites-les compter par le terminal, et rien que les lignes.',
+          instruction: 'Combien de lignes contient `Documents/rapport.md` ? Faites-les compter par le terminal, et rien que les lignes.',
           hint: 'La commande compte trois choses. Une option d\'une lettre ne garde que les lignes (lines, en anglais).',
           hintByEnv: { windows: 'Lisez le fichier entre parenthèses, puis demandez combien il y a d\'éléments.' },
           validate: validateWc,
@@ -1435,8 +1560,9 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '$ ls -l\ntotal 3\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 documents\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 downloads\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 projets\n\n$ ls -l documents/notes.txt\n-rw-r--r-- 1 user user    143 Mar 30 10:00 documents/notes.txt',
+            content: '$ ls -l\ntotal 12\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 Documents\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 Downloads\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 projets\n\n$ ls -l Documents/notes.txt\n-rw-r--r-- 1 user user    143 Mar 30 10:00 Documents/notes.txt',
             contentByEnv: {
+              macos: '$ ls -l\ntotal 0\ndrwx------ 2 user staff     64 Mar 30 10:00 Desktop\ndrwx------ 4 user staff    128 Mar 30 10:00 Documents\ndrwx------ 2 user staff     64 Mar 30 10:00 Downloads\ndrwx------ 2 user staff     64 Mar 30 10:00 Library\ndrwx------ 2 user staff     64 Mar 30 10:00 Movies\ndrwx------ 2 user staff     64 Mar 30 10:00 Music\ndrwx------ 2 user staff     64 Mar 30 10:00 Pictures\ndrwxr-xr-x 2 user staff     64 Mar 30 10:00 Public\ndrwxr-xr-x 5 user staff    160 Mar 30 10:00 projets\n\n$ ls -l Documents/notes.txt\n-rw-r--r-- 1 user staff    143 Mar 30 10:00 Documents/notes.txt',
               windows: 'PS> icacls projets/script.sh\nprojets/script.sh NT AUTHORITY\\SYSTEM:(I)(F)\n                  BUILTIN\\Administrators:(I)(F)\n                  user:(I)(M)\n                  BUILTIN\\Users:(I)(RX)\n\nSuccessfully processed 1 files; Failed processing 0 files',
             },
             label: 'Affichage des permissions',
@@ -1468,11 +1594,11 @@ export const curriculum: Module[] = [
         ],
         exercise: {
           instruction: 'Qui a le droit de lire et de modifier ce qui se trouve ici ? Affichez les permissions de tout le contenu du répertoire courant.',
-          instructionByEnv: { windows: 'Qui a accès au fichier `documents/notes.txt` ? Affichez la liste de ses droits.' },
+          instructionByEnv: { windows: 'Qui a accès au fichier `Documents/notes.txt` ? Affichez la liste de ses droits.' },
           hint: 'La commande qui liste un répertoire, avec l\'option du format long.',
           hintByEnv: { windows: 'La commande de la théorie, suivie du chemin d\'un autre fichier.' },
           validate: validateComprendrePermissions,
-          reached: (ctx) => listsHereInFull(ctx) || readsRights('documents/notes.txt')(ctx),
+          reached: (ctx) => listsHereInFull(ctx) || readsRights('Documents/notes.txt')(ctx),
           successMessage: 'Vous voyez maintenant les permissions de chaque fichier !',
         },
       },
@@ -1492,10 +1618,11 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '$ chmod 600 documents/notes.txt\n$ ls -l documents/notes.txt\n-rw------- 1 user user    143 Mar 30 10:00 documents/notes.txt',
+            content: '$ chmod 600 Documents/notes.txt\n$ ls -l Documents/notes.txt\n-rw------- 1 user user    143 Mar 30 10:00 Documents/notes.txt',
             label: 'Notation octale (Linux/macOS)',
             contentByEnv: {
-              windows: 'PS> icacls documents\\notes.txt\nnotes.txt BUILTIN\\Administrators:(I)(F)\n          NT AUTHORITY\\SYSTEM:(I)(F)\n          user:(I)(M)\n\nPS> Set-ExecutionPolicy -Scope Process RemoteSigned\n# Autorise les scripts locaux non signés, dans cette fenêtre seulement\n# Portées : Process (cette fenêtre), CurrentUser (votre compte), LocalMachine (tout le PC)',
+              macos: '$ chmod 600 Documents/notes.txt\n$ ls -l Documents/notes.txt\n-rw------- 1 user staff    143 Mar 30 10:00 Documents/notes.txt',
+              windows: 'PS> icacls Documents\\notes.txt\nnotes.txt BUILTIN\\Administrators:(I)(F)\n          NT AUTHORITY\\SYSTEM:(I)(F)\n          user:(I)(M)\n\nPS> Set-ExecutionPolicy -Scope Process RemoteSigned\n# Autorise les scripts locaux non signés, dans cette fenêtre seulement\n# Portées : Process (cette fenêtre), CurrentUser (votre compte), LocalMachine (tout le PC)',
             },
             labelByEnv: {
               windows: 'Afficher et modifier les permissions (Windows)',
@@ -1503,10 +1630,10 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '$ chmod +x outil.sh    # ajouter exécution à tous\n$ chmod u+x outil.sh   # ajouter exécution au propriétaire\n$ chmod o-r documents/notes.txt # retirer lecture aux autres\n$ chmod 644 documents/notes.txt # rw-r--r--',
+            content: '$ chmod +x outil.sh    # ajouter exécution à tous\n$ chmod u+x outil.sh   # ajouter exécution au propriétaire\n$ chmod o-r Documents/notes.txt # retirer lecture aux autres\n$ chmod 644 Documents/notes.txt # rw-r--r--',
             label: 'Notation symbolique (Linux/macOS)',
             contentByEnv: {
-              windows: 'PS> icacls documents\\notes.txt /grant "user:(R)"\n# Accorder lecture à un utilisateur\nPS> icacls documents\\notes.txt /deny "bob:(W)"\n# Refuser l\'écriture au compte bob\nPS> icacls documents\\notes.txt /reset\n# Réinitialiser aux permissions héritées',
+              windows: 'PS> icacls Documents\\notes.txt /grant "user:(R)"\n# Accorder lecture à un utilisateur\nPS> icacls Documents\\notes.txt /deny "bob:(W)"\n# Refuser l\'écriture au compte bob\nPS> icacls Documents\\notes.txt /reset\n# Réinitialiser aux permissions héritées',
             },
             labelByEnv: {
               windows: 'icacls — modifier les droits d\'accès',
@@ -1537,6 +1664,7 @@ export const curriculum: Module[] = [
           hint: 'La commande de la leçon, un plus suivi de la lettre du droit d\'exécuter, puis le chemin du script.',
           hintByEnv: { windows: 'La théorie le fait pour une seule fenêtre. Gardez la même politique, et changez la portée.' },
           validate: validateChmod,
+          refuse: openedToAll,
           reached: ({ env, state }) => env !== 'windows' && homeFileMode(state, 'projets', 'script.sh')?.[3] === 'x',
           setup: scriptNotExecutable,
           successMessage: 'Super ! Vous maîtrisez les permissions d\'exécution.',
@@ -1558,11 +1686,11 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '$ ls -l documents/notes.txt\n-rw-r--r-- 1 user user    143 Mar 30 10:00 documents/notes.txt\n#             ↑    ↑\n#          proprio  groupe\n\n$ chown alice documents/notes.txt\nchown: changing ownership of \'documents/notes.txt\': Operation not permitted\n# Sans sudo, impossible de donner un fichier à quelqu\'un d\'autre\n\n$ sudo chown alice documents/notes.txt\n$ sudo chown alice:devs documents/notes.txt\n$ sudo chown :devs documents/notes.txt   # changer seulement le groupe\n\n$ ls -l documents/notes.txt\n-rw-r--r-- 1 alice devs    143 Mar 30 10:00 documents/notes.txt',
+            content: '$ ls -l Documents/notes.txt\n-rw-r--r-- 1 user user    143 Mar 30 10:00 Documents/notes.txt\n#             ↑    ↑\n#          proprio  groupe\n\n$ chown alice Documents/notes.txt\nchown: changing ownership of \'Documents/notes.txt\': Operation not permitted\n# Sans sudo, impossible de donner un fichier à quelqu\'un d\'autre\n\n$ sudo chown alice Documents/notes.txt\n$ sudo chown alice:devs Documents/notes.txt\n$ sudo chown :devs Documents/notes.txt   # changer seulement le groupe\n\n$ ls -l Documents/notes.txt\n-rw-r--r-- 1 alice devs    143 Mar 30 10:00 Documents/notes.txt',
             label: 'chown — changer propriétaire (Linux/macOS)',
             contentByEnv: {
-              macos: '$ ls -l documents/notes.txt\n-rw-r--r-- 1 user user    143 Mar 30 10:00 documents/notes.txt\n#             ↑    ↑\n#          proprio  groupe\n\n$ chown alice documents/notes.txt\nchown: documents/notes.txt: Operation not permitted\n# Sans sudo, impossible de donner un fichier à quelqu\'un d\'autre\n\n$ sudo chown alice documents/notes.txt\n$ sudo chown alice:devs documents/notes.txt\n$ sudo chown :devs documents/notes.txt   # changer seulement le groupe\n\n$ ls -l documents/notes.txt\n-rw-r--r-- 1 alice devs    143 Mar 30 10:00 documents/notes.txt',
-              windows: 'PS> Get-Acl documents\\notes.txt | Select-Object Owner\nOwner\n-----\nDESKTOP-ABC\\user\n\nPS> takeown /f documents\\notes.txt\n# Prendre possession du fichier\n\nPS> icacls documents\\notes.txt /setowner "BUILTIN\\Administrators"',
+              macos: '$ ls -l Documents/notes.txt\n-rw-r--r-- 1 user staff    143 Mar 30 10:00 Documents/notes.txt\n#             ↑    ↑\n#          proprio  groupe\n\n$ chown alice Documents/notes.txt\nchown: Documents/notes.txt: Operation not permitted\n# Sans sudo, impossible de donner un fichier à quelqu\'un d\'autre\n\n$ sudo chown alice Documents/notes.txt\n$ sudo chown alice:devs Documents/notes.txt\n$ sudo chown :devs Documents/notes.txt   # changer seulement le groupe\n\n$ ls -l Documents/notes.txt\n-rw-r--r-- 1 alice devs    143 Mar 30 10:00 Documents/notes.txt',
+              windows: 'PS> Get-Acl Documents\\notes.txt | Select-Object Owner\nOwner\n-----\nDESKTOP-ABC\\user\n\nPS> takeown /f Documents\\notes.txt\n# Prendre possession du fichier\n\nPS> icacls Documents\\notes.txt /setowner "BUILTIN\\Administrators"',
             },
             labelByEnv: {
               windows: 'Propriété sous Windows (takeown / icacls)',
@@ -1573,6 +1701,7 @@ export const curriculum: Module[] = [
             content: '$ sudo chown -R user:user /home/user/projets\n# -R : récursif sur tout un dossier',
             label: 'chown récursif',
             contentByEnv: {
+              macos: '$ sudo chown -R user:staff /Users/user/projets\n# -R : récursif sur tout un dossier',
               windows: 'PS> takeown /f projets /r /d y\n# /r : récursif, /d y : répondre oui\nPS> icacls projets /grant "user:(OI)(CI)F" /t\n# (OI)(CI) : hériter, F : Full Control, /t : récursif\n# Les guillemets sont obligatoires : sans eux, PowerShell exécute ce qui est entre parenthèses',
             },
             labelByEnv: {
@@ -1595,13 +1724,13 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Le fichier `documents/rapport.txt` a été créé avec `sudo` : il appartient à root et vous ne pouvez plus le modifier. Repérez son propriétaire, puis reprenez-le.',
-          instructionByEnv: { windows: 'Listez le dossier `documents`, puis affichez les droits et les comptes du fichier `documents/rapport.md`.' },
+          instruction: 'Le fichier `Documents/rapport.txt` a été créé avec `sudo` : il appartient à root et vous ne pouvez plus le modifier. Repérez son propriétaire, puis reprenez-le.',
+          instructionByEnv: { windows: 'Listez le dossier `Documents`, puis affichez les droits et les comptes du fichier `Documents/rapport.md`.' },
           hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande avec un autre exemple : à vous de l\'adapter.',
           steps: [
             {
-              instruction: 'À qui appartient chaque fichier du dossier `documents` ? Affichez-le.',
-              instructionByEnv: { windows: 'Listez le contenu du dossier `documents`.' },
+              instruction: 'À qui appartient chaque fichier du dossier `Documents` ? Affichez-le.',
+              instructionByEnv: { windows: 'Listez le contenu du dossier `Documents`.' },
               hint: 'Le format long de la commande qui liste : le propriétaire est dans la troisième colonne.',
               hintByEnv: { windows: 'Le verbe Get, un tiret, ChildItem, puis le nom du dossier.' },
               // Observation step, checked on what the terminal shows: any long listing
@@ -1610,19 +1739,23 @@ export const curriculum: Module[] = [
                 if (printedError(ctx.lines)) return false;
                 const shown = printed(ctx.lines);
                 if (ctx.env === 'windows') {
-                  return (/^(get-childitem|gci|dir|ls)\b/i.test(ctx.command.trim()) && /\bnotes\.txt\b/.test(shown)) || readsRights('documents/rapport.md')(ctx);
+                  return (/^(get-childitem|gci|dir|ls)\b/i.test(ctx.command.trim()) && /\bnotes\.txt\b/.test(shown)) || readsRights('Documents/rapport.md')(ctx);
                 }
-                return /^-[rwx-]{9}\s+\d+\s+\S+\s+\S+\s.*\brapport\.txt$/m.test(shown) || reportTakenBack(ctx.state);
+                return !systemGivenAway(ctx) && (/^-[rwx-]{9}\s+\d+\s+\S+\s+\S+\s.*\brapport\.txt$/m.test(shown) || reportTakenBack(ctx.state));
               },
-              warn: ({ env, state }) => (env !== 'windows' && reportOwner(state) === undefined ? REPORT_GONE : undefined),
+              warn: ({ env, state }) => {
+                if (systemGivenAway({ env, state })) return SYSTEM_GIVEN_AWAY;
+                return env !== 'windows' && reportOwner(state) === undefined ? REPORT_GONE : undefined;
+              },
             },
             {
               instruction: '`rapport.txt` appartient à `root`. Rendez-le à votre compte, `user`.',
-              instructionByEnv: { windows: 'Affichez maintenant la liste des droits du fichier `documents/rapport.md`.' },
+              instructionByEnv: { windows: 'Affichez maintenant la liste des droits du fichier `Documents/rapport.md`.' },
               hint: 'Seul l\'administrateur peut le faire : mettez `sudo` devant. Ensuite la commande de la leçon, le nouveau propriétaire, puis le chemin du fichier.',
               hintByEnv: { windows: 'La commande de la théorie qui lit une ACL, sans la partie après le pipe.' },
-              check: (ctx) => (ctx.env === 'windows' ? readsRights('documents/rapport.md')(ctx) : reportTakenBack(ctx.state)),
+              check: (ctx) => (ctx.env === 'windows' ? readsRights('Documents/rapport.md')(ctx) : reportTakenBack(ctx.state) && !systemGivenAway(ctx)),
               warn: ({ command, env, state, lines }) => {
+                if (systemGivenAway({ env, state })) return SYSTEM_GIVEN_AWAY;
                 if (env === 'windows') return undefined;
                 const owner = reportOwner(state);
                 if (owner === undefined) return REPORT_GONE;
@@ -1630,9 +1763,9 @@ export const curriculum: Module[] = [
                 if (owner === state.user) return 'Ce `rapport.txt` est un nouveau fichier vide : le rapport d\'origine a été supprimé. Cliquez sur « Réinitialiser », puis reprenez le fichier avec `sudo chown`.';
                 if (!/\b(chown|chgrp)\b/.test(command)) return undefined;
                 if (/Operation not permitted/.test(printed(lines))) return 'Refusé : seul root peut changer le propriétaire d\'un fichier. Relancez la commande avec `sudo` devant.';
-                if (printedError(lines)) return 'La commande a échoué : vérifiez le nom du compte (`user`) et le chemin `documents/rapport.txt`.';
-                if (owner !== 'root') return `Le fichier appartient maintenant à \`${owner}\`, pas à vous. Reprenez-le avec \`sudo chown user documents/rapport.txt\`.`;
-                return 'Le propriétaire de `documents/rapport.txt` est toujours `root` : la cible est ce fichier, et le nouveau propriétaire `user`.';
+                if (printedError(lines)) return 'La commande a échoué : vérifiez le nom du compte (`user`) et le chemin `Documents/rapport.txt`.';
+                if (owner !== 'root') return `Le fichier appartient maintenant à \`${owner}\`, pas à vous. Reprenez-le avec \`sudo chown user Documents/rapport.txt\`.`;
+                return 'Le propriétaire de `Documents/rapport.txt` est toujours `root` : la cible est ce fichier, et le nouveau propriétaire `user`.';
               },
             },
           ],
@@ -1762,6 +1895,7 @@ export const curriculum: Module[] = [
             content: '$ ls -ld /tmp\ndrwxrwxrwt 2 root root   4096 Mar 30 10:00 /tmp\n$ touch outil\n$ chmod 4755 outil\n$ ls -l outil\n-rwsr-xr-x 1 user user      0 Mar 30 10:00 outil\n$ chmod u-s outil\n$ ls -l outil\n-rwxr-xr-x 1 user user      0 Mar 30 10:00 outil',
             label: 'Poser et retirer un bit spécial',
             contentByEnv: {
+              macos: '$ ls -ld /tmp\ndrwxrwxrwt 2 root wheel     64 Mar 30 10:00 /tmp\n$ touch outil\n$ chmod 4755 outil\n$ ls -l outil\n-rwsr-xr-x 1 user staff      0 Mar 30 10:00 outil\n$ chmod u-s outil\n$ ls -l outil\n-rwxr-xr-x 1 user staff      0 Mar 30 10:00 outil',
               windows: '# Windows n\'a pas de bits spéciaux : rien à poser ni à retirer.\n# Pour corriger un service vulnérable, un administrateur retire le droit accordé\n# en trop, puis rend aux utilisateurs la lecture et l\'exécution seulement :\n#   icacls outil.exe /remove:g Users       (retire le droit accordé)\n#   icacls outil.exe /grant "Users:(RX)"   (lecture et exécution)',
             },
             labelByEnv: {
@@ -1798,18 +1932,18 @@ export const curriculum: Module[] = [
         ],
         exercise: {
           instruction: 'Auditez ce serveur comme un testeur d\'intrusion : listez les programmes SUID, repérez celui qui n\'a rien à faire là, retirez-lui ce bit, puis vérifiez.',
-          instructionByEnv: { windows: 'Lisez les droits de `documents/notes.txt` avec les deux outils de Windows, repérez ce que le groupe `BUILTIN\\Users` a le droit de faire, puis affichez votre compte.' },
+          instructionByEnv: { windows: 'Lisez les droits de `Documents/notes.txt` avec les deux outils de Windows, repérez ce que le groupe `BUILTIN\\Users` a le droit de faire, puis affichez votre compte.' },
           hint: 'Chaque étape dit le résultat à obtenir. La théorie montre la commande avec un autre exemple : à vous de l\'adapter.',
           steps: [
             {
               instruction: 'Listez tous les programmes SUID rangés sous `/usr`.',
-              instructionByEnv: { windows: 'Lisez les droits du fichier `documents/notes.txt` avec l\'outil classique de Windows, celui qui marche aussi hors de PowerShell.' },
+              instructionByEnv: { windows: 'Lisez les droits du fichier `Documents/notes.txt` avec l\'outil classique de Windows, celui qui marche aussi hors de PowerShell.' },
               hint: 'La commande qui cherche des fichiers, l\'endroit où chercher, puis le critère des droits. Le SUID vaut `4000`, et un tiret devant ce nombre veut dire « tous ces bits ».',
               hintByEnv: { windows: 'Son nom finit par « acls ». Il suffit de lui donner le chemin du fichier.' },
               // Observation step: any find that shows the intruder (`find / -perm -4000 2>/dev/null`,
               // `-perm /4000`, `-perm -u=s`…). Also done once the intruder is fixed.
               check: (ctx) => {
-                if (ctx.env === 'windows') return readsRights('documents/notes.txt')(ctx);
+                if (ctx.env === 'windows') return readsRights('Documents/notes.txt')(ctx);
                 if (printedError(ctx.lines)) return false;
                 return (stepAccepts(validateSuidAudit, ctx) && /^\/usr\/local\/bin\/sauvegarde$/m.test(printed(ctx.lines))) || backupToolFixed(ctx.state);
               },
@@ -1825,7 +1959,7 @@ export const curriculum: Module[] = [
               instructionByEnv: { windows: 'Relisez les droits du même fichier, cette fois avec la commande de PowerShell.' },
               hint: 'La commande qui change les droits, lancée en administrateur. Le mode s\'écrit : u pour le propriétaire, un moins pour retirer, s pour le bit.',
               hintByEnv: { windows: 'Un verbe (Get) et les trois initiales d\'Access Control List, puis le chemin du fichier.' },
-              check: (ctx) => (ctx.env === 'windows' ? readsRights('documents/notes.txt', 'get-acl')(ctx) : backupToolFixed(ctx.state)),
+              check: (ctx) => (ctx.env === 'windows' ? readsRights('Documents/notes.txt', 'get-acl')(ctx) : backupToolFixed(ctx.state)),
               warn: ({ command, env, state, lines }) => {
                 if (env === 'windows') return undefined;
                 const broken = auditBroken(state);
@@ -1860,6 +1994,7 @@ export const curriculum: Module[] = [
           ],
           setup: suidAudit,
           successMessage: 'Bravo ! Vous avez trouvé la faille comme un attaquant, puis vous l\'avez refermée comme un administrateur.',
+          successMessageByEnv: { windows: 'Bravo ! Vous avez lu qui a des droits sur le fichier, puis sous quel compte vous agissez : les deux premières questions d\'un audit de droits.' },
         },
       },
       {
@@ -1938,11 +2073,13 @@ export const curriculum: Module[] = [
               instructionByEnv: { windows: 'Qui peut accéder à la clé privée `id_ed25519` ? Affichez la liste de ses droits.' },
               hint: 'La commande qui change les droits, un nombre de trois chiffres (lecture 4 + écriture 2 pour vous, 0 pour le groupe, 0 pour les autres), puis le chemin de la clé.',
               hintByEnv: { windows: 'La commande PowerShell qui lit une ACL, puis le chemin complet de la clé.' },
-              check: (ctx) => (ctx.env === 'windows' ? sshKeyAclRead(ctx) : sshKeyClosed(ctx.state)),
+              check: (ctx) => (ctx.env === 'windows' ? sshKeyAclRead(ctx) : sshKeyClosed(ctx.state) && sshDirOpens(ctx.state)),
               warn: ({ command, env, state, lines }) => {
                 const mode = homeFileMode(state, '.ssh', 'id_ed25519');
                 if (mode === undefined) return 'La clé `~/.ssh/id_ed25519` n\'existe plus à cet endroit. Cliquez sur « Réinitialiser » pour retrouver le dossier de départ.';
-                if (env === 'windows' || !/\bchmod\b/.test(command)) return undefined;
+                if (env === 'windows') return undefined;
+                if (!sshDirOpens(state)) return 'Le dossier `~/.ssh` a perdu le droit d\'entrer (`x`) : `ssh` ne peut plus atteindre vos clés. Un dossier privé se règle en `700`.';
+                if (!/\bchmod\b/.test(command)) return undefined;
                 if (printedError(lines)) return 'La commande a échoué : vérifiez le chemin de la clé, `~/.ssh/id_ed25519`.';
                 if (mode[1] !== 'r') return 'Vous ne pouvez plus lire votre propre clé. Rendez-vous la lecture et l\'écriture avec `chmod 600 ~/.ssh/id_ed25519`.';
                 if (mode[3] === 'x' && mode.slice(4) === '------') return 'Une clé n\'est pas un programme : retirez le droit d\'exécution avec `chmod 600 ~/.ssh/id_ed25519`.';
@@ -1952,6 +2089,9 @@ export const curriculum: Module[] = [
           ],
           setup: sshDirectoryOpenKey,
           successMessage: 'Excellent ! Une clé privée ne doit être accessible qu\'à vous : vous savez maintenant le vérifier.',
+          successMessageByEnv: {
+            windows: 'Vous avez trouvé le problème : la ligne `BUILTIN\\Users` montre que tous les comptes de ce PC peuvent lire votre clé privée. Sur un vrai PC, on coupe l\'héritage des droits et on ne garde que son propre compte (ce terminal ne le simule pas).',
+          },
         },
       },
     ],
@@ -2267,7 +2407,7 @@ export const curriculum: Module[] = [
             type: 'code',
             content: '$ ls -la > liste-fichiers.txt\n$ cat liste-fichiers.txt\n[liste de tous les fichiers]',
             contentByEnv: {
-              windows: 'PS> Get-ChildItem -Name > liste-fichiers.txt\nPS> Get-Content liste-fichiers.txt\ndocuments\ndownloads\nprojets\n.bashrc\n.profile\n.zshrc',
+              windows: 'PS> Get-ChildItem -Name > liste-fichiers.txt\nPS> Get-Content liste-fichiers.txt\nContacts\nDesktop\nDocuments\nDownloads\nFavorites\nLinks\nMusic\nPictures\nprojets\nSaved Games\nSearches\nVideos',
             },
             label: 'Sauvegarder le résultat d\'une commande',
           },
@@ -2292,26 +2432,27 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '$ ls documents | wc -l\n2',
+            content: '$ ls Documents | wc -l\n2',
             contentByEnv: {
-              windows: 'PS> Get-ChildItem documents | Measure-Object\n\nCount             : 2\nAverage           : \nSum               : \nMaximum           : \nMinimum           : \nStandardDeviation : \nProperty          : \n',
+              windows: 'PS> Get-ChildItem Documents | Measure-Object\n\nCount             : 2\nAverage           : \nSum               : \nMaximum           : \nMinimum           : \nStandardDeviation : \nProperty          : \n',
             },
             labelByEnv: { windows: 'Compter les fichiers' },
             label: 'Compter les fichiers',
           },
           {
             type: 'code',
-            content: '$ cat documents/notes.txt | grep "Tâche"\nTâches du jour:',
+            content: '$ cat Documents/notes.txt | grep "Tâche"\nTâches du jour:',
             contentByEnv: {
-              windows: 'PS> Get-Content documents/notes.txt | Select-String "Tâche"\nTâches du jour:',
+              windows: 'PS> Get-Content Documents/notes.txt | Select-String "Tâche"\nTâches du jour:',
             },
             label: 'Filtrer le contenu',
           },
           {
             type: 'code',
-            content: '$ ls -la | grep "^d"\ndrwxr-xr-x 2 user user 4096 documents\ndrwxr-xr-x 2 user user 4096 downloads\ndrwxr-xr-x 2 user user 4096 projets',
+            content: '$ ls -la | grep "^d"\ndrwxr-xr-x 5 user user   4096 Mar 30 10:00 .\ndrwxr-xr-x 5 user user   4096 Mar 30 10:00 ..\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 Documents\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 Downloads\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 projets',
             contentByEnv: {
-              windows: 'PS> Get-ChildItem -Name | Select-String "^d"\ndocuments\ndownloads',
+              macos: '$ ls -la | grep "^d"\ndrwxr-xr-x 14 user staff    448 Mar 30 10:00 .\ndrwxr-xr-x 14 user staff    448 Mar 30 10:00 ..\ndrwx------ 2 user staff     64 Mar 30 10:00 Desktop\ndrwx------ 4 user staff    128 Mar 30 10:00 Documents\ndrwx------ 2 user staff     64 Mar 30 10:00 Downloads\ndrwx------ 2 user staff     64 Mar 30 10:00 Library\ndrwx------ 2 user staff     64 Mar 30 10:00 Movies\ndrwx------ 2 user staff     64 Mar 30 10:00 Music\ndrwx------ 2 user staff     64 Mar 30 10:00 Pictures\ndrwxr-xr-x 2 user staff     64 Mar 30 10:00 Public\ndrwxr-xr-x 5 user staff    160 Mar 30 10:00 projets',
+              windows: 'PS> Get-ChildItem -Name | Select-String "^d"\nDesktop\nDocuments\nDownloads',
             },
             labelByEnv: { windows: 'Filtrer les noms qui commencent par d' },
             label: 'Filtrer les répertoires',
@@ -2355,10 +2496,10 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '$ ls absent.pdf\nls: cannot access \'absent.pdf\': No such file or directory\n\n$ ls absent.pdf 2> erreurs.log\n# L\'erreur va dans le fichier, rien ne s\'affiche\n\n$ ls documents/ 2> erreurs.log\nnotes.txt  rapport.md\n# stdout s\'affiche, stderr va dans le fichier',
+            content: '$ ls absent.pdf\nls: cannot access \'absent.pdf\': No such file or directory\n\n$ ls absent.pdf 2> erreurs.log\n# L\'erreur va dans le fichier, rien ne s\'affiche\n\n$ ls Documents/ 2> erreurs.log\nnotes.txt  rapport.md\n# stdout s\'affiche, stderr va dans le fichier',
             label: '2> — rediriger stderr seul',
             contentByEnv: {
-              windows: 'PS> Get-Item absent.pdf 2> erreurs.log\n# L\'erreur va dans le fichier, rien ne s\'affiche\n\nPS> Get-ChildItem documents -Name 2> erreurs.log\nnotes.txt\nrapport.md\n# Le résultat s\'affiche, les erreurs vont dans le fichier',
+              windows: 'PS> Get-Item absent.pdf 2> erreurs.log\n# L\'erreur va dans le fichier, rien ne s\'affiche\n\nPS> Get-ChildItem Documents -Name 2> erreurs.log\nnotes.txt\nrapport.md\n# Le résultat s\'affiche, les erreurs vont dans le fichier',
             },
             labelByEnv: {
               windows: '2> — rediriger les erreurs (PowerShell)',
@@ -2589,7 +2730,7 @@ export const curriculum: Module[] = [
             type: 'code',
             content: '$ cat ~/.bashrc\n# Configuration Bash\nalias ll="ls -la"\nexport PATH=$PATH:/usr/local/bin\nexport EDITOR=nano',
             contentByEnv: {
-              windows: '# Le chemin de votre profil\n$PROFILE\n\n# Son contenu (une erreur ici : il n\'existe pas encore)\nGet-Content $PROFILE',
+              windows: '# Le chemin de votre profil\n$PROFILE\n\n# Son contenu (sur un PC neuf, une erreur : ce fichier n\'existe pas encore)\nGet-Content $PROFILE',
             },
             labelByEnv: { windows: 'Afficher votre profil' },
             label: 'Afficher votre .bashrc',
@@ -2689,7 +2830,7 @@ export const curriculum: Module[] = [
           steps: [
             {
               instruction: 'Lisez le fichier d\'historique d\'alice, dans `/home/alice`. Une ligne contient un mot de passe.',
-              instructionByEnv: { windows: 'Lisez le fichier où PSReadLine garde votre historique : `AppData\\Roaming\\Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt`. Une ligne contient un mot de passe.' },
+              instructionByEnv: { macos: 'Lisez le fichier d\'historique d\'alice, dans `/Users/alice`. Une ligne contient un mot de passe.', windows: 'Lisez le fichier où PSReadLine garde votre historique : `AppData\\Roaming\\Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt`. Une ligne contient un mot de passe.' },
               hint: 'Il porte le même nom que votre propre fichier d\'historique, donné dans la théorie. Le point du début compte.',
               hintByEnv: { windows: 'La commande qui lit un fichier, puis ce chemin. La théorie montre aussi une forme plus courte, avec des parenthèses.' },
               // Observation step: any command that shows the leaked line (cat, grep, tail…). Also done once the file is protected (or removed on Windows).
@@ -2708,7 +2849,7 @@ export const curriculum: Module[] = [
               instructionByEnv: { windows: 'Supprimez ce fichier. PSReadLine en recréera un propre.' },
               hint: 'Le mode a trois chiffres : lire (4) et écrire (2) s\'additionnent pour alice, zéro pour les autres. Et ce fichier n\'est pas à vous : il faut les droits d\'administrateur.',
               hintByEnv: { windows: 'La commande qui supprime, avec le même chemin. La flèche ↑ rappelle la commande précédente.' },
-              check: (ctx) => (ctx.env === 'windows' ? !historyFile(ctx.state, ctx.env) : historyLocked(ctx.state, ctx.env)),
+              check: (ctx) => (ctx.env === 'windows' ? !historyFile(ctx.state, ctx.env) : historyClosed(ctx.state, ctx.env)),
               warn: ({ command, env, state, lines }) => {
                 if (env === 'windows') {
                   if (/^(remove-item|ri|rm|del|erase)\b/i.test(command.trim()) && printedError(lines)) return 'La suppression a échoué : vérifiez le chemin, il commence par `AppData\\Roaming`.';
@@ -2719,6 +2860,7 @@ export const curriculum: Module[] = [
                 if (!/\bchmod\b/.test(command)) return undefined;
                 if (/Operation not permitted/.test(printed(lines))) return 'Refusé : le fichier appartient à alice. Relancez la commande avec `sudo` devant.';
                 if (printedError(lines)) return `La commande a échoué : vérifiez le mode (\`600\`) et le chemin \`${HISTORY_PATH[env]}\`.`;
+                if (historyLocked(state, env)) return HISTORY_MODE;
                 return 'Les autres comptes peuvent encore lire le fichier : le mode `600` ne laisse lire et écrire que sa propriétaire.';
               },
             },
@@ -2730,7 +2872,7 @@ export const curriculum: Module[] = [
               // Observation step: the new mode, or the attacker's read now refused (`cat` without sudo).
               check: (ctx) => {
                 if (ctx.env === 'windows') return /^(get-history|ghy|h|history)(\s.*)?$/i.test(ctx.command.trim()) && !historyFile(ctx.state, ctx.env);
-                if (!historyLocked(ctx.state, ctx.env)) return false;
+                if (!historyClosed(ctx.state, ctx.env)) return false;
                 const shown = printed(ctx.lines);
                 return /^-\S{9}.*_history$/m.test(shown) || (/_history/.test(ctx.command) && /Permission denied/i.test(shown));
               },
@@ -2739,6 +2881,7 @@ export const curriculum: Module[] = [
                 const broken = historyBroken(state, env);
                 if (broken) return broken;
                 if (!historyLocked(state, env)) return `Le fichier est de nouveau lisible par tous : refermez-le avec \`sudo chmod 600 ${HISTORY_PATH[env]}\`.`;
+                if (!historyClosed(state, env)) return HISTORY_MODE;
                 if (/^sudo\b/.test(command.trim()) && printed(lines).includes('-pSoleil2026')) return 'Avec `sudo`, vous lisez tout : un attaquant n\'a pas ce droit. Relancez la commande sans `sudo`.';
                 return undefined;
               },
@@ -2817,7 +2960,7 @@ export const curriculum: Module[] = [
             content: '# 1. Créer le script\n$ echo \'echo "Bonjour $USER !"\' > bonjour.sh\n\n# 2. Le rendre exécutable\n$ chmod +x bonjour.sh\n\n# 3. L\'exécuter\n$ ./bonjour.sh\nBonjour user !',
             label: 'Créer et exécuter un script',
             contentByEnv: {
-              windows: '# PowerShell a ses propres scripts : des fichiers .ps1\n# 1. Créer le script\nPS> Set-Content bonjour.ps1 \'Write-Output "Bonjour"\'\n\n# 2. Lui ajouter une ligne\nPS> Add-Content bonjour.ps1 \'Get-Date\'\n\n# 3. L\'exécuter\nPS> .\\bonjour.ps1',
+              windows: '# PowerShell a ses propres scripts : des fichiers .ps1\n# 1. Créer le script\nPS> Set-Content bonjour.ps1 \'Write-Output "Bonjour"\'\n\n# 2. Lui ajouter une ligne\nPS> Add-Content bonjour.ps1 \'Get-Date\'\n\n# 3. Autoriser vos scripts (une seule fois)\nPS> Set-ExecutionPolicy -Scope CurrentUser RemoteSigned\n\n# 4. L\'exécuter\nPS> .\\bonjour.ps1',
             },
           },
           {
@@ -2853,15 +2996,19 @@ export const curriculum: Module[] = [
               instructionByEnv: { windows: 'Lancez `script.sh`. C\'est un script bash : PowerShell ne l\'exécute pas lui-même.' },
               hint: 'Le shell ne cherche pas dans le répertoire courant. Dites-lui que le script est ici, avec le point et la barre oblique.',
               hintByEnv: { windows: 'Le programme qui sait le lire d\'abord, le fichier ensuite.' },
-              check: (ctx) => stepAccepts(validateScripts, ctx),
+              // The step says PowerShell does not run a .sh itself: only `bash script.sh` counts there.
+              check: (ctx) => stepAccepts(validateScripts, ctx) && (ctx.env !== 'windows' || /^bash\s/i.test(ctx.command.trim())),
+              warn: (ctx) => (ctx.env === 'windows' && /^\.[\\/]script\.sh$/i.test(ctx.command.trim())
+                ? 'Sur un vrai PC, PowerShell ne lit pas ce fichier lui-même : donnez-le au programme qui comprend bash, avant son nom.'
+                : undefined),
             },
             {
               instruction: 'À vous d\'écrire un script : créez `mon-script.sh`, qui contient une seule commande, `date`.',
               instructionByEnv: { windows: 'À vous d\'écrire un script PowerShell : créez `mon-script.ps1`, qui contient une seule commande, `Get-Date`.' },
               hint: 'Affichez le texte `date`, mais envoyez-le dans le fichier au lieu de l\'écran.',
               hintByEnv: { windows: 'Un verbe (Set) et un nom (Content), reliés par un tiret, puis le fichier, puis le texte entre apostrophes.' },
-              check: ({ env, state }) => Boolean(homeFileContent(state, 'projets', OWN_SCRIPT[env])?.trim()),
-              warn: ({ state }) => (inHomeDir(state, 'projets') ? undefined : 'Le script doit être dans le dossier `projets` : revenez-y avec `cd ~/projets`.'),
+              check: runsDate,
+              warn: (ctx) => notADate(ctx) ?? (inHomeDir(ctx.state, 'projets') ? undefined : 'Le script doit être dans le dossier `projets` : revenez-y avec `cd ~/projets`.'),
             },
             {
               instruction: 'Votre script n\'est pas encore exécutable : donnez-lui ce droit.',
@@ -2896,7 +3043,39 @@ export const curriculum: Module[] = [
           {
             type: 'code',
             content: '# Format d\'une ligne crontab :\n# minute   heure   jour   mois   jour_semaine   commande\n#   *         *      *      *          *          commande\n\n# Exemples :\n0 9 * * 1-5   /home/user/backup.sh      # Lundi-vendredi à 9h\n*/15 * * * *   /usr/bin/check-disk.sh    # Toutes les 15 minutes\n0 0 1 * *      /home/user/monthly.sh     # 1er du mois à minuit',
+            contentByEnv: {
+              macos: '# Format d\'une ligne crontab :\n# minute   heure   jour   mois   jour_semaine   commande\n#   *         *      *      *          *          commande\n\n# Exemples :\n0 9 * * 1-5   /Users/user/backup.sh      # Lundi-vendredi à 9h\n*/15 * * * *   /usr/bin/check-disk.sh    # Toutes les 15 minutes\n0 0 1 * *      /Users/user/monthly.sh     # 1er du mois à minuit',
+            },
             label: 'Syntaxe crontab',
+          },
+          {
+            type: 'code',
+            content: '# Les horaires les plus demandés\n0 8 * * *       # chaque jour à 8 h\n0 9 * * 1       # chaque lundi à 9 h\n0 * * * *       # chaque heure, à la minute 0\n*/5 * * * *     # toutes les 5 minutes\n0 9-17 * * 1-5  # chaque heure de la journée de travail, du lundi au vendredi\n0 0 * * 0       # chaque dimanche à minuit (7 marche aussi)\n@daily          # raccourci : chaque jour à minuit\n@reboot         # une fois, au démarrage de la machine',
+            contentByEnv: {
+              windows: '# Chaque jour à 8 h, lancer backup.ps1\n$action = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-File C:\\Users\\user\\backup.ps1"\n$trigger = New-ScheduledTaskTrigger -Daily -At 8am\nRegister-ScheduledTask -TaskName "Backup" -Action $action -Trigger $trigger',
+            },
+            label: 'Horaires courants',
+            labelByEnv: { windows: 'Une tâche chaque jour à 8 h' },
+          },
+          {
+            type: 'text',
+            content:
+              'Chaque étoile veut dire « à chaque fois ». `*/5` dans le champ des minutes se lit « toutes les 5 minutes », `1-5` dans celui des jours « du lundi au vendredi », et `1,15` dans celui du jour du mois « le 1er et le 15 ». L\'heure est celle de la machine.',
+            contentByEnv: {
+              windows:
+                'L\'action dit quoi lancer, le déclencheur dit quand, et `Register-ScheduledTask` enregistre les deux sous un nom. Pour supprimer la tâche : `Unregister-ScheduledTask -TaskName "Backup"`.',
+            },
+          },
+          {
+            type: 'warning',
+            content:
+              'Un script qui marche à la main et pas dans cron ? cron ne lit pas votre `.bashrc` et son `PATH` est réduit : écrivez les chemins complets. Et gardez une trace des erreurs en ajoutant `>> /home/user/cron.log 2>&1` à la fin de la ligne.',
+            contentByEnv: {
+              macos:
+                'Un script qui marche à la main et pas dans cron ? cron ne lit pas votre `.zshrc` et son `PATH` est réduit : écrivez les chemins complets. Et gardez une trace des erreurs en ajoutant `>> /Users/user/cron.log 2>&1` à la fin de la ligne.',
+              windows:
+                'Un script qui marche à la main et pas en tâche planifiée ? Écrivez les chemins complets : la tâche ne démarre pas dans le dossier où vous travaillez. Et sur un Windows neuf, les scripts sont bloqués : autorisez-les une fois avec `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.',
+            },
           },
           {
             type: 'code',
@@ -2927,6 +3106,23 @@ export const curriculum: Module[] = [
       },
     ],
   },
+  scripts,
+  // ========================
+  // MODULE: PERSONNALISER SON TERMINAL
+  // ========================
+  {
+    id: 'personnaliser',
+    title: 'Personnaliser son terminal',
+    description: 'Raccourcis, invite, thèmes, couleurs : un terminal à ton goût, sur Linux, macOS et Windows',
+    iconName: 'Palette',
+    color: '#818cf8',
+    level: 3,
+    // Open to everyone: some come for this module only, and its lessons explain the file they change.
+    prerequisites: [],
+    unlocks: [],
+    lessons: [raccourcis, invite, themes, themePerso],
+  },
+
   {
     id: 'reseau',
     title: 'Réseau & SSH',
@@ -3152,6 +3348,7 @@ export const curriculum: Module[] = [
             type: 'code',
             content: '# Générer une paire de clés ED25519 (recommandé)\n# À chaque question, Entrée accepte la valeur proposée\n$ ssh-keygen -t ed25519 -C "mon@email.com"\nGenerating public/private ed25519 key pair.\nEnter file in which to save the key (/home/user/.ssh/id_ed25519):\nEnter passphrase for "/home/user/.ssh/id_ed25519" (empty for no passphrase):\nEnter same passphrase again:\nYour identification has been saved in /home/user/.ssh/id_ed25519\nYour public key has been saved in /home/user/.ssh/id_ed25519.pub\n…\n\n# Copier la clé publique sur un serveur\n$ ssh-copy-id user@serveur.example.com',
             contentByEnv: {
+              macos: '# Générer une paire de clés ED25519 (recommandé)\n# À chaque question, Entrée accepte la valeur proposée\n$ ssh-keygen -t ed25519 -C "mon@email.com"\nGenerating public/private ed25519 key pair.\nEnter file in which to save the key (/Users/user/.ssh/id_ed25519):\nEnter passphrase for "/Users/user/.ssh/id_ed25519" (empty for no passphrase):\nEnter same passphrase again:\nYour identification has been saved in /Users/user/.ssh/id_ed25519\nYour public key has been saved in /Users/user/.ssh/id_ed25519.pub\n…\n\n# Copier la clé publique sur un serveur\n$ ssh-copy-id user@serveur.example.com',
               windows: '# Générer une paire de clés ED25519 (recommandé)\n# À chaque question, Entrée accepte la valeur proposée\nPS> ssh-keygen -t ed25519 -C "mon@email.com"\nGenerating public/private ed25519 key pair.\n…\n\n# ssh-copy-id n\'existe pas sous Windows : envoyez la clé publique avec ssh\nPS> Get-Content $env:USERPROFILE\\.ssh\\id_ed25519.pub | ssh user@serveur.example.com "cat >> ~/.ssh/authorized_keys"',
             },
             label: 'Générer des clés SSH',
@@ -3188,12 +3385,12 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '# Copier un fichier local vers un serveur\n$ scp documents/rapport.md user@serveur:/home/user/\n\n# Copier depuis un serveur vers local\n$ scp user@serveur:/home/user/rapport.md ./\n\n# Copier un répertoire entier (-r)\n$ scp -r projets/ user@serveur:/var/www/',
+            content: '# Copier un fichier local vers un serveur\n$ scp Documents/rapport.md user@serveur:/home/user/\n\n# Copier depuis un serveur vers local\n$ scp user@serveur:/home/user/rapport.md ./\n\n# Copier un répertoire entier (-r)\n$ scp -r projets/ user@serveur:/var/www/',
             label: 'Syntaxe scp (Linux/macOS/Windows)',
           },
           {
             type: 'code',
-            content: '# Copier sur un port non-standard\n$ scp -P 2222 documents/rapport.md user@serveur:/home/user/\n\n# Copier avec compression (-C)\n$ scp -C documents/rapport.md user@serveur:/backup/\n\n# Afficher la progression (-v verbose)\n$ scp -v documents/rapport.md user@serveur:/home/user/',
+            content: '# Copier sur un port non-standard\n$ scp -P 2222 Documents/rapport.md user@serveur:/home/user/\n\n# Copier avec compression (-C)\n$ scp -C Documents/rapport.md user@serveur:/backup/\n\n# Afficher la progression (-v verbose)\n$ scp -v Documents/rapport.md user@serveur:/home/user/',
             label: 'Options utiles',
           },
           {
@@ -3210,7 +3407,7 @@ export const curriculum: Module[] = [
           },
         ],
         exercise: {
-          instruction: 'Envoyez votre fichier `documents/notes.txt` sur le serveur `serveur.example.com`, dans le dossier `/home/user/`. Votre compte là-bas s\'appelle `user`.',
+          instruction: 'Envoyez votre fichier `Documents/notes.txt` sur le serveur `serveur.example.com`, dans le dossier `/home/user/`. Votre compte là-bas s\'appelle `user`.',
           hint: 'D\'abord le fichier à envoyer, ensuite la destination : le compte, une arobase, le serveur, deux points, puis le dossier.',
           validate: validateScp,
           reached: notesSent,
@@ -3246,6 +3443,7 @@ export const curriculum: Module[] = [
             content: '# Créer un dépôt dans un nouveau dossier\n$ git init essai\nInitialized empty Git repository in /home/user/essai/.git/\n$ cd essai\n\n# Relancer git init dans un dépôt existant ne casse rien\n$ git init\nReinitialized existing Git repository in /home/user/essai/.git/',
             label: 'git init',
             contentByEnv: {
+              macos: '# Créer un dépôt dans un nouveau dossier\n$ git init essai\nInitialized empty Git repository in /Users/user/essai/.git/\n$ cd essai\n\n# Relancer git init dans un dépôt existant ne casse rien\n$ git init\nReinitialized existing Git repository in /Users/user/essai/.git/',
               windows: '# Même commande sous PowerShell (Git écrit les chemins avec des /)\nPS> git init essai\nInitialized empty Git repository in C:/Users/user/essai/.git/\nPS> cd essai\n\n# Sans nom, git init agit dans le dossier où vous êtes\nPS> git init\nReinitialized existing Git repository in C:/Users/user/essai/.git/',
             },
           },
@@ -3412,7 +3610,7 @@ export const curriculum: Module[] = [
               check: ({ state }) => (state.git?.commits.length ?? 0) > 0 && state.git?.stagedFiles.length === 0,
             },
           ],
-          successMessage: 'Premier commit enregistré ! Remarquez que `.env` n\'en fait pas partie : le `.gitignore` l\'a écarté dès le `git add .`. `git log --oneline` montre maintenant votre commit.',
+          successMessage: 'Premier commit enregistré ! Remarquez que `.env` n\'en fait pas partie : le `.gitignore` l\'a écarté au moment de `git add .` : `git log --oneline` montre maintenant votre commit.',
         },
       },
       {
@@ -3630,12 +3828,12 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
-            content: '# Lister les branches locales (* = branche active)\n$ git branch\n* main\n  feature/login\n  fix/typo-header\n\n# Créer une nouvelle branche\n$ git branch feature/panier\n\n# Créer et basculer immédiatement (méthode classique)\n$ git checkout -b feature/panier\n\n# Méthode moderne (Git 2.23+)\n$ git switch -c feature/panier\nSwitched to a new branch \'feature/panier\'',
+            content: '# Lister les branches locales (* = branche active)\n$ git branch\n* main\n  feature/login\n  fix/typo-header\n\n# Créer une nouvelle branche\n$ git branch feature/panier\n\n# Créer et basculer immédiatement (méthode classique)\n$ git checkout -b feature/paiement\n\n# Méthode moderne (Git 2.23+)\n$ git switch -c feature/recherche\nSwitched to a new branch \'feature/recherche\'',
             label: 'Créer et lister des branches (Linux/macOS/Windows)',
           },
           {
             type: 'code',
-            content: '# Renommer une branche (ancien nom, puis nouveau nom)\n$ git branch feature/panier\n$ git branch -m feature/panier feature/cart\n\n# Supprimer une branche mergée\n$ git branch -d feature/login\n\n# Supprimer une branche non-mergée (force)\n$ git branch -D feature/experimental\n\n# Lister toutes les branches (locales + distantes)\n$ git branch -a\n* main\n  feature/login\n  remotes/origin/main\n  remotes/origin/develop',
+            content: '# Renommer une branche (ancien nom, puis nouveau nom)\n$ git branch feature/brouillon\n$ git branch -m feature/brouillon feature/cart\n\n# Supprimer une branche mergée\n$ git branch -d feature/login\n\n# Supprimer une branche non-mergée (force)\n$ git branch -D feature/experimental\n\n# Lister toutes les branches (locales + distantes)\n$ git branch -a\n* main\n  feature/login\n  remotes/origin/main\n  remotes/origin/develop',
             label: 'Gérer les branches',
           },
           {
@@ -3659,10 +3857,10 @@ export const curriculum: Module[] = [
             {
               instruction: 'Créez une branche nommée `feature/ma-feature` et basculez dessus.',
               hint: 'La théorie montre deux façons de créer et de basculer d\'un coup : l\'ancienne avec `-b`, la moderne avec `-c`.',
-              check: ({ state }) => state.git?.branch === 'feature/ma-feature',
+              check: ({ state }) => state.git?.branch === 'feature/ma-feature' && !mainHasFile(state, 'feature.txt'),
               warn: ({ state }) => {
                 const git = state.git;
-                if (git?.branch === 'main' && git.head?.['feature.txt'] !== undefined) return 'feature.txt vient d\'être commité sur main, avant la création de la branche. Cliquez sur « Réinitialiser » pour recommencer.';
+                if (mainHasFile(state, 'feature.txt')) return 'feature.txt vient d\'être commité sur main, avant la création de la branche. Cliquez sur « Réinitialiser » pour recommencer.';
                 if (git?.refs?.['feature/ma-feature']) return 'La branche feature/ma-feature existe, mais vous n\'êtes pas dessus. Il reste à basculer.';
                 if (git && git.branch !== 'main') return `Votre branche s'appelle ${git.branch}. L'exercice en attend une autre : feature/ma-feature. Créez-la de la même façon.`;
                 return undefined;
@@ -3812,8 +4010,14 @@ export const curriculum: Module[] = [
               instruction: 'Vérifiez que votre travail est bien dans la réserve.',
               hint: 'La commande de la leçon, suivie du mot anglais pour « liste ».',
               // Already taken back (git stash pop): the work is there again, nothing left to list.
-              check: ({ lines, state }) => printed(lines).includes('stash@{0}')
+              check: ({ lines, state }) => (printed(lines).includes('stash@{0}') && Boolean(state.git?.stash?.length))
                 || (!state.git?.stash?.length && repoFile(state, 'README.md') !== state.git?.head?.['README.md']),
+              warn: ({ state }) => {
+                if (state.git?.stash?.length || repoFile(state, 'README.md') !== state.git?.head?.['README.md']) return undefined;
+                return (state.git?.commits.length ?? 0) >= 2
+                  ? 'La modification a été commitée : il n\'y a plus rien à mettre de côté. Cliquez sur « Réinitialiser » pour recommencer.'
+                  : STASH_LOST;
+              },
             },
             {
               instruction: 'Reprenez votre travail : la modification revient et la réserve se vide.',
@@ -3821,7 +4025,7 @@ export const curriculum: Module[] = [
               check: ({ state }) => !state.git?.stash?.length && repoFile(state, 'README.md') !== state.git?.head?.['README.md'],
               warn: ({ state }) => {
                 if (state.git?.stash?.length && repoFile(state, 'README.md') !== state.git?.head?.['README.md']) return 'Le travail est revenu, mais la sauvegarde est restée dans la réserve (git stash apply la garde). Supprimez-la avec git stash drop.';
-                if (!state.git?.stash?.length) return 'La sauvegarde a été supprimée sans être réappliquée : la modification est perdue. Cliquez sur « Réinitialiser » pour recommencer.';
+                if (!state.git?.stash?.length) return STASH_LOST;
                 return undefined;
               },
             },
@@ -4348,7 +4552,7 @@ export const curriculum: Module[] = [
           },
           {
             type: 'tip',
-            content: 'La meilleure façon d\'éviter les conflits : merger/rebaser souvent depuis main. Un branche qui diverge pendant 2 semaines aura beaucoup plus de conflits qu\'une branche quotidiennement synchronisée.',
+            content: 'La meilleure façon d\'éviter les conflits : merger/rebaser souvent depuis main. Une branche qui diverge pendant 2 semaines aura beaucoup plus de conflits qu\'une branche quotidiennement synchronisée.',
           },
         ],
         exercise: {
@@ -4672,6 +4876,7 @@ export const curriculum: Module[] = [
   },
   securiteOffensive,
   journaux,
+  securiteReseau,
 ];
 
 export function getModuleById(id: string): Module | undefined {

@@ -1,0 +1,127 @@
+import type { OutputLine, TerminalEnv, TerminalState } from './types';
+import { activityOf, type NetworkCard } from './activity';
+import type { TextToolResult } from './textTools';
+
+/**
+ * The addresses of the machine and the way out of the local network: `ip`
+ * (Linux, iproute2 6.1, captured on Ubuntu 24.04 on 22 December 2026),
+ * `ifconfig` and `route -n get default` (macOS), `ipconfig` (Windows). The
+ * macOS and Windows layouts follow their documentation, not a capture.
+ */
+const out = (texts: string[]): OutputLine[] => texts.map((text) => ({ text, type: 'output' }));
+const shown = (texts: string[]): TextToolResult => ({ lines: out(texts), status: 0 });
+const noted = (text: string): TextToolResult => ({ lines: [{ text, type: 'info' }], status: 0 });
+
+const DEFAULT_CARDS: NetworkCard[] = [{ kind: 'wired', mac: '02:fc:10:20:30:40', address: '192.168.1.20', prefix: 24, gateway: '192.168.1.1' }];
+const cardsOf = (state: TerminalState): NetworkCard[] => activityOf(state).cards ?? DEFAULT_CARDS;
+
+const toNumber = (ip: string): number => ip.split('.').reduce((n, part) => n * 256 + Number(part), 0);
+const toAddress = (n: number): string => [24, 16, 8, 0].map((shift) => Math.floor(n / 2 ** shift) % 256).join('.');
+const maskOf = (prefix: number): number => 2 ** 32 - 2 ** (32 - prefix);
+const networkOf = (card: NetworkCard): string => toAddress(Math.floor(toNumber(card.address) / 2 ** (32 - card.prefix)) * 2 ** (32 - card.prefix));
+const broadcastOf = (card: NetworkCard): string => toAddress(toNumber(networkOf(card)) + 2 ** (32 - card.prefix) - 1);
+
+/** The name each system gives a card: `eth0`, `en0`, `Ethernet`. */
+const NAMES: Record<TerminalEnv, Record<NetworkCard['kind'], string>> = {
+  linux: { wired: 'eth0', wifi: 'wlan0', vpn: 'tun0' },
+  macos: { wired: 'en0', wifi: 'en1', vpn: 'utun3' },
+  windows: { wired: 'Ethernet adapter Ethernet', wifi: 'Wireless LAN adapter Wi-Fi', vpn: 'Unknown adapter VPN' },
+};
+
+/** Every address but the loopback one, as `hostname -I` lists them. */
+export const ownAddresses = (state: TerminalState): string[] => cardsOf(state).map((c) => c.address);
+
+const LOOPBACK_BRIEF = 'lo               UNKNOWN        127.0.0.1/8 ';
+
+function ipAddress(state: TerminalState, brief: boolean): string[] {
+  const cards = cardsOf(state);
+  if (brief) return [LOOPBACK_BRIEF, ...cards.map((c) => `${NAMES.linux[c.kind].padEnd(16)} ${(c.kind === 'vpn' ? 'UNKNOWN' : 'UP').padEnd(14)} ${c.address}/${c.prefix} `)];
+  const forever = '       valid_lft forever preferred_lft forever';
+  return [
+    '1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000',
+    '    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00',
+    '    inet 127.0.0.1/8 scope host lo', forever,
+    ...cards.flatMap((c, i) => {
+      const name = NAMES.linux[c.kind];
+      return c.kind === 'vpn'
+        ? [`${i + 2}: ${name}: <POINTOPOINT,MULTICAST,NOARP,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UNKNOWN group default qlen 500`, '    link/none ', `    inet ${c.address}/${c.prefix} scope global ${name}`, forever]
+        : [`${i + 2}: ${name}: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UP group default qlen 1000`, `    link/ether ${c.mac} brd ff:ff:ff:ff:ff:ff`, `    inet ${c.address}/${c.prefix} brd ${broadcastOf(c)} scope global ${name}`, forever];
+    }),
+  ];
+}
+
+function ipRoute(state: TerminalState): string[] {
+  const cards = cardsOf(state);
+  return [
+    ...cards.filter((c) => c.gateway).map((c) => `default via ${c.gateway} dev ${NAMES.linux[c.kind]} `),
+    ...cards.map((c) => `${networkOf(c)}/${c.prefix} dev ${NAMES.linux[c.kind]} proto kernel scope link src ${c.address} `),
+  ];
+}
+
+const isShort = (typed: string | undefined, full: string): boolean => typed === undefined || (typed !== '' && full.startsWith(typed));
+
+export function runIp(state: TerminalState, args: string[]): TextToolResult {
+  const flags = args.filter((a) => a.startsWith('-'));
+  const [object, action, ...rest] = args.filter((a) => !a.startsWith('-'));
+  const unknown = flags.find((f) => !/^-(br(ief)?|4|c(olor)?(=\w+)?)$/.test(f));
+  if (unknown) return noted(`ip ${unknown} n'est pas simulé ici. Essayez : ip -br a`);
+  if (!object) return { lines: [{ text: 'Usage: ip [ OPTIONS ] OBJECT { COMMAND | help }', type: 'error' }, { text: 'where  OBJECT := { address | link | neighbour | route | ... }', type: 'error' }], status: 255 };
+  const reads = (isShort(action, 'show') || action === 'list' || action === 'ls') && !rest.length;
+  if (isShort(object, 'address') || object === 'addr') {
+    return reads ? shown(ipAddress(state, flags.some((f) => f.startsWith('-br')))) : noted('Ici, ip a lit les adresses, sans filtre ni changement. Essayez : ip a');
+  }
+  if (isShort(object, 'route')) return reads ? shown(ipRoute(state)) : noted('Ici, ip route lit le chemin vers l\'extérieur, sans rien changer. Essayez : ip route');
+  if (['link', 'neighbour', 'neighbor', 'neigh', 'rule', 'netns'].some((o) => o.startsWith(object))) return noted(`ip ${object} n'est pas simulé ici. Essayez : ip a ou ip route`);
+  return { lines: [{ text: `Object "${object}" is unknown, try "ip help".`, type: 'error' }], status: 1 };
+}
+
+export function runIfconfig(state: TerminalState, args: string[]): TextToolResult {
+  const wanted = args.find((a) => !a.startsWith('-'));
+  if (args.length > 1 || args.some((a) => a.startsWith('-') && a !== '-a')) return noted('Ici, ifconfig lit les adresses, sans rien changer. Essayez : ifconfig');
+  const hex = (n: number) => `0x${n.toString(16).padStart(8, '0')}`;
+  const blocks: Array<[string, string[]]> = [
+    ['lo0', ['lo0: flags=8049<UP,LOOPBACK,RUNNING,MULTICAST> mtu 16384', '\tinet 127.0.0.1 netmask 0xff000000']],
+    ...cardsOf(state).map((c): [string, string[]] => {
+      const name = NAMES.macos[c.kind];
+      return [name, c.kind === 'vpn'
+        ? [`${name}: flags=8051<UP,POINTOPOINT,RUNNING,MULTICAST> mtu 1380`, `\tinet ${c.address} --> ${c.address} netmask ${hex(maskOf(c.prefix))}`]
+        : [`${name}: flags=8863<UP,BROADCAST,SMART,RUNNING,SIMPLEX,MULTICAST> mtu 1500`, `\tether ${c.mac}`, `\tinet ${c.address} netmask ${hex(maskOf(c.prefix))} broadcast ${broadcastOf(c)}`, '\tstatus: active']];
+    }),
+  ];
+  const kept = blocks.filter(([name]) => !wanted || name === wanted);
+  return kept.length ? shown(kept.flatMap(([, lines]) => lines)) : { lines: [{ text: `ifconfig: interface ${wanted} does not exist`, type: 'error' }], status: 1 };
+}
+
+/** `route -n get default` on macOS: the gateway. */
+export function runRoute(state: TerminalState, args: string[]): TextToolResult {
+  if (args.filter((a) => a !== '-n').join(' ') !== 'get default') return noted('Ici, route ne connaît que la route par défaut : route -n get default');
+  const card = cardsOf(state).find((c) => c.gateway);
+  if (!card) return { lines: [{ text: 'route: writing to routing socket: not in table', type: 'error' }], status: 1 };
+  return shown([
+    '   route to: default', 'destination: default', '       mask: default', `    gateway: ${card.gateway}`, `  interface: ${NAMES.macos[card.kind]}`,
+    '      flags: <UP,GATEWAY,DONE,STATIC,PRCLONING,GLOBAL>',
+  ]);
+}
+
+/** `ipconfig` on Windows. macOS has another one, for one card: `ipconfig getifaddr en0`. */
+export function runIpconfig(state: TerminalState, args: string[], env: TerminalEnv): TextToolResult {
+  const cards = cardsOf(state);
+  if (env === 'macos') {
+    if (args[0] !== 'getifaddr' || args.length !== 2) return noted('Sur macOS, ipconfig lit une carte à la fois : ipconfig getifaddr en0. Pour toutes les voir : ifconfig');
+    const card = cards.find((c) => NAMES.macos[c.kind] === args[1]);
+    return card ? shown([card.address]) : { lines: [], status: 1 };
+  }
+  const all = args[0]?.toLowerCase() === '/all';
+  if (args.length && !all) return noted(`ipconfig ${args[0]} n'est pas simulé ici. Essayez ipconfig seul.`);
+  const row = (name: string, value: string) => `   ${`${name} ${'. '.repeat(20)}`.slice(0, 34)}: ${value}`;
+  return shown([
+    '', 'Windows IP Configuration', '',
+    ...(all ? [row('Host Name', state.hostname), row('Primary Dns Suffix', ''), row('Node Type', 'Hybrid'), row('IP Routing Enabled.', 'No'), ''] : []),
+    ...cards.flatMap((c) => ['', `${NAMES.windows[c.kind]}:`, '',
+      row('Connection-specific DNS Suffix ', ''),
+      ...(all ? [row('Description', c.kind === 'vpn' ? 'VPN Tunnel' : 'Ethernet Controller'), row('Physical Address', c.mac.toUpperCase().replace(/:/g, '-')), row('DHCP Enabled', 'No')] : []),
+      row('IPv4 Address.', c.address),
+      row('Subnet Mask', toAddress(maskOf(c.prefix))),
+      row('Default Gateway', c.gateway ?? '')]),
+  ]);
+}

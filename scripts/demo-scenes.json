@@ -1,0 +1,50 @@
+[
+  {
+    "output": "public/demo.gif",
+    "page": "/en/app/learn/navigation/ls",
+    "terminals": [
+      {
+        "env": "linux",
+        "tab": "Linux",
+        "commands": [
+          { "input": "cd Documents", "output": [] },
+          { "input": "ls", "output": ["notes.txt  rapport.md"] }
+        ]
+      },
+      {
+        "env": "macos",
+        "tab": "macOS",
+        "commands": [
+          { "input": "cd Documents", "output": [] },
+          { "input": "ls", "output": ["notes.txt  rapport.md"] }
+        ]
+      },
+      {
+        "env": "windows",
+        "tab": "Windows",
+        "commands": [
+          { "input": "Set-Location Documents", "output": [] },
+          { "input": "Get-ChildItem -Name", "output": ["notes.txt", "rapport.md"] }
+        ]
+      }
+    ]
+  },
+  {
+    "output": "public/demo-terminal.gif",
+    "page": "/en/app/learn/navigation/cd",
+    "terminals": [
+      {
+        "env": "linux",
+        "tab": "Linux",
+        "commands": [
+          { "input": "cd Documents", "output": [] },
+          { "input": "mkdir site", "output": [] },
+          { "input": "cd site", "output": [] },
+          { "input": "echo \"Hello\" > index.html", "output": [] },
+          { "input": "ls", "output": ["index.html"] },
+          { "input": "cat index.html", "output": ["Hello"] }
+        ]
+      }
+    ]
+  }
+]

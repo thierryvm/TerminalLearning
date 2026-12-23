@@ -14,7 +14,7 @@ const exerciseOf = (id: string): Exercise => {
   if (!found) throw new Error(id);
   return found;
 };
-const startOf = (id: string, env: EnvId): TerminalState => exerciseOf(id).setup?.apply(createInitialState(), env) ?? createInitialState();
+const startOf = (id: string, env: EnvId): TerminalState => exerciseOf(id).setup?.apply(createInitialState(env), env) ?? createInitialState(env);
 
 function show(id: string, env: EnvId, command: string) {
   const { lines, status } = processCommand(startOf(id, env), command, env);
@@ -186,10 +186,6 @@ describe('the PowerShell pieces the module needs', () => {
     const list = show('connexions', 'windows', "Get-WinEvent -FilterHashtable @{ LogName='Security'; Id=4625 } -MaxEvents 1 | Format-List Id, TimeCreated").texts;
     expect(list.filter(Boolean)).toEqual(['Id          : 4625', 'TimeCreated : 12/14/2026 2:30:28 AM']);
     expect(show('journal-web', 'windows', "cat journaux/access.log | % { ($_ -split ' ')[8] } | group").texts.join()).toContain('{200, 200, 200, 200…}');
-  });
-  it('says what it cannot do instead of running a script block', () => {
-    const { texts } = show('force-brute', 'windows', 'Get-Content journaux/ssh.log | ForEach-Object { Remove-Item $_ }');
-    expect(texts).toEqual([expect.stringContaining('simule ForEach-Object')]);
   });
   it('lays out events like PowerShell 7 does', () => {
     const { texts } = show('connexions', 'windows', "Get-WinEvent -FilterHashtable @{ LogName='Security'; Id=4625 } -MaxEvents 1 | Format-List");

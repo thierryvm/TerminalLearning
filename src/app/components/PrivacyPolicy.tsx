@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Terminal, ArrowLeft, Shield, ArrowUp } from 'lucide-react';
 import { Button } from './ui/button';
+import { AnalyticsOptOut } from './AnalyticsOptOut';
 import { usePageSEO } from '../hooks/useLessonSEO';
 import { useLocale } from '../i18n/locale';
 import { localizePath } from '../i18n/paths';
@@ -30,6 +31,12 @@ export function PrivacyPolicy() {
     const onScroll = () => setShowScrollTop(window.scrollY > 600);
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // The page is loaded on demand, after the browser looked for the anchor (/privacy#analytics).
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (id) document.getElementById(id)?.scrollIntoView();
   }, []);
 
   const items = (list: React.ReactNode[]) => list.map((item, i) => <li key={i}>{item}</li>);
@@ -107,9 +114,10 @@ export function PrivacyPolicy() {
                 <p className="text-sm">{t.s3.supabase}</p>
               </div>
 
-              <div className="p-4 rounded-lg border border-[var(--github-border-primary)] bg-[var(--github-border-secondary)]">
+              <div id="analytics" className="scroll-mt-24 p-4 rounded-lg border border-[var(--github-border-primary)] bg-[var(--github-border-secondary)]">
                 <h3 className="text-[var(--github-text-primary)] font-medium mb-2">{t.s3.analyticsTitle}</h3>
                 <p className="text-sm">{t.s3.analytics}</p>
+                <AnalyticsOptOut copy={t.s3.optOut} />
               </div>
 
             </div>

@@ -1,31 +1,55 @@
 import type { TerminalState, TerminalEnv, CommandOutput, OutputLine } from './types';
+import { homeOf } from './macHome';
+import { addressOf, runDig, runNslookup, runResolveDnsName } from './dns';
+import { hostOfUrl, isIPv4, publicAddress, schemeOfUrl } from './publicNames';
+import { firstContact, runSshKeyscan } from './remoteHosts';
 import { askSite, refusesHttps, SITE_HOST, type SiteAnswer } from './localSite';
 
-const IPV4 = /^\d{1,3}(?:\.\d{1,3}){3}$/;
-
-/** A stable address per host, so the output reads like the lessons. An address stays itself. */
-function fakeIp(host: string): string {
-  if (IPV4.test(host)) return host;
-  return host === 'google.com' ? '142.250.74.46' : '93.184.216.34';
-}
 
 /**
  * Options that take a value, per command: `ssh -p 2222 user@host` connects to
  * user@host, not to « 2222 ». A `--long=value` option carries its own value.
  */
+const words = (list: string): Set<string> => new Set(list.split(' '));
 const VALUE_OPTIONS: Record<string, Set<string>> = {
-  ssh: new Set(['-p', '-i', '-l', '-o', '-F', '-J', '-L', '-R', '-D', '-b', '-c', '-E', '-e', '-m', '-O', '-Q', '-S', '-W', '-w']),
-  scp: new Set(['-P', '-i', '-o', '-F', '-l', '-c', '-J', '-S']),
-  curl: new Set(['-w', '--write-out', '-o', '--output', '-u', '--user', '-X', '--request', '-H', '--header', '-d', '--data', '--data-raw', '-F', '--form', '-A', '--user-agent', '-e', '--referer', '-b', '--cookie', '-c', '--cookie-jar', '-m', '--max-time', '-x', '--proxy']),
-  wget: new Set(['-O', '--output-document', '-o', '--output-file', '-i', '--input-file', '-P', '--directory-prefix', '-t', '--tries', '-T', '--timeout', '--limit-rate', '-U', '--user-agent']),
+  ssh: words('-p -i -l -o -F -J -L -R -D -b -c -E -e -m -O -Q -S -W -w'),
+  scp: words('-P -i -o -F -l -c -J -S'),
+  curl: words(
+    '-w --write-out -o --output -u --user -X --request -H --header -d --data --data-raw --data-binary --data-urlencode --data-ascii --json ' +
+    '-F --form -A --user-agent -e --referer -b --cookie -c --cookie-jar -m --max-time --connect-timeout --retry --retry-delay --retry-max-time ' +
+    '-x --proxy -U --proxy-user -D --dump-header -T --upload-file -K --config -r --range -C --continue-at -E --cert --cacert --key ' +
+    '-z --time-cond -y --speed-time -Y --speed-limit --limit-rate --max-redirs --resolve --connect-to --oauth2-bearer',
+  ),
+  wget: words(
+    '-O --output-document -o --output-file -a --append-output -i --input-file -P --directory-prefix -t --tries -T --timeout --limit-rate ' +
+    '-U --user-agent -l --level -w --wait --header -A --accept -R --reject -D --domains -Q --quota -e --execute -B --base ' +
+    '--user --password --post-data --post-file --method --body-data --referer',
+  ),
 };
+
+/** The schemes this `curl` speaks, among those a learner may type. */
+const CURL_SCHEMES = new Set(['http', 'https', 'ftp', 'ftps', 'file', 'sftp', 'scp', 'ws', 'wss']);
+
+/** A lesson's own DNS does not cut the learner off: only a name that can never exist fails to connect. */
+const noSuchHost = (state: TerminalState, host: string): boolean =>
+  host !== '' && addressOf(state, host) === undefined && publicAddress(host, state.hostname) === undefined;
+
+/** What `ssh` says of a name that does not exist, as each system words it. */
+function unresolved(host: string, env: TerminalEnv): string {
+  const why = env === 'windows' ? 'No such host is known. ' : env === 'macos' ? 'nodename nor servname provided, or not known' : 'Name or service not known';
+  return `ssh: Could not resolve hostname ${host}: ${why}`;
+}
+
+/** The server an `scp` operand names (`bob@serveur:/tmp`); a Windows drive (`C:\`) is not one. */
+const scpHost = (operand: string): string | undefined => /^(?:[^/\\:@]+@)?([^/\\:@]{2,}):/.exec(operand)?.[1];
 
 /** The operands, without the options and their values. */
 function operands(cmd: string, args: string[]): string[] {
   const withValue = VALUE_OPTIONS[cmd] ?? new Set<string>();
+  const list = splitShortOptions(cmd, args);
   const out: string[] = [];
-  for (let i = 0; i < args.length; i++) {
-    const a = args[i];
+  for (let i = 0; i < list.length; i++) {
+    const a = list[i];
     if (a.startsWith('-') && a.length > 1) {
       if (withValue.has(a)) i++;
       continue;
@@ -115,22 +139,48 @@ function curlSite(args: string[], answer: SiteAnswer, state: TerminalState, save
   return { lines: [...(silent ? [] : progressMeter(text.length + 1)), ...written], newState: saved.state, status: 0 };
 }
 
+/** Replies a `ping` shows at most. */
+const PING_SHOWN = 10;
+const UNIX_TIMES = ['12.3', '11.8', '12.1', '12.6', '11.9'];
+
 export function handleNetwork(cmd: string, args: string[], newState: TerminalState, env: TerminalEnv = 'linux', io?: NetworkIO): CommandOutput {
   const save = io?.save;
   switch (cmd) {
     case 'ping': {
+      // The count option takes a number: `ping -c example.com` must not swallow the host.
+      const countFlag = env === 'windows' ? '-n' : '-c';
+      const at = args.indexOf(countFlag);
+      if (at >= 0 && !/^[1-9]\d*$/.test(args[at + 1] ?? '')) {
+        const given = args[at + 1];
+        const text = env === 'windows' ? `Bad value for option ${countFlag}, valid range is from 1 to 4294967295.`
+          : given === undefined ? `ping: option requires an argument -- 'c'`
+            : env === 'macos' ? `ping: invalid count of packets to transmit: \`${given}'` : `ping: invalid argument: '${given}'`;
+        return { lines: [{ text, type: 'error' }], newState, status: env === 'windows' ? 1 : env === 'macos' ? 64 : given === undefined ? 2 : 1 };
+      }
       const host = args.find((a) => !a.startsWith('-') && isNaN(Number(a))) ?? '';
       if (!host) return { lines: [{ text: 'Usage: ping <hostname>', type: 'error' }], newState };
+      const ip = addressOf(newState, host);
+      if (!ip) {
+        const text = env === 'windows' ? `Ping request could not find host ${host}. Please check the name and try again.` : env === 'macos' ? `ping: cannot resolve ${host}: Unknown host` : `ping: ${host}: Name or service not known`;
+        return { lines: [{ text, type: 'error' }], newState, status: 2 };
+      }
+      // `-c 4` (`-n 4` on Windows) sends that many; without it, a few replies stand for the real run.
+      const asked = at >= 0 ? Number(args[at + 1]) : undefined;
+      const count = Math.min(asked ?? (env === 'windows' ? 4 : 3), PING_SHOWN);
+      const note = (text: string) => ({ text, type: 'info' as const });
+      const notes = asked !== undefined && asked > PING_SHOWN ? [note(`(simulation : l'affichage s'arrête après ${PING_SHOWN} réponses)`)]
+        : env === 'windows' && args.includes('-t') ? [note('(simulation : sur un vrai PC, ping -t continue jusqu\'à Ctrl+C)')] : [];
+      const times = [12, 11, 12, 13];
       if (env === 'windows') {
-        // Windows ping: 4 echo requests, its own wording.
-        const ip = fakeIp(host);
+        // Windows ping: its own wording.
         return {
           lines: [
-            { text: IPV4.test(host) ? `Pinging ${host} with 32 bytes of data:` : `Pinging ${host} [${ip}] with 32 bytes of data:`, type: 'output' },
-            ...[12, 11, 12, 13].map((ms) => ({ text: `Reply from ${ip}: bytes=32 time=${ms}ms TTL=117`, type: 'output' as const })),
+            { text: isIPv4(host) ? `Pinging ${host} with 32 bytes of data:` : `Pinging ${host} [${ip}] with 32 bytes of data:`, type: 'output' },
+            ...Array.from({ length: count }, (_, i) => ({ text: `Reply from ${ip}: bytes=32 time=${times[i % times.length]}ms TTL=117`, type: 'output' as const })),
             { text: '', type: 'output' },
             { text: `Ping statistics for ${ip}:`, type: 'output' },
-            { text: '    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss),', type: 'success' },
+            { text: `    Packets: Sent = ${count}, Received = ${count}, Lost = 0 (0% loss),`, type: 'success' },
+            ...notes,
           ],
           newState,
         };
@@ -138,11 +188,10 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
       return {
         lines: [
           { text: `PING ${host}: 56 data bytes`, type: 'output' },
-          { text: `64 bytes from ${host}: icmp_seq=0 ttl=54 time=12.3 ms`, type: 'output' },
-          { text: `64 bytes from ${host}: icmp_seq=1 ttl=54 time=11.8 ms`, type: 'output' },
-          { text: `64 bytes from ${host}: icmp_seq=2 ttl=54 time=12.1 ms`, type: 'output' },
+          ...Array.from({ length: count }, (_, i) => ({ text: `64 bytes from ${host}: icmp_seq=${i} ttl=54 time=${UNIX_TIMES[i % UNIX_TIMES.length]} ms`, type: 'output' as const })),
           { text: `--- ${host} ping statistics ---`, type: 'output' },
-          { text: '3 packets transmitted, 3 received, 0% packet loss', type: 'success' },
+          { text: `${count} packets transmitted, ${count} received, 0% packet loss`, type: 'success' },
+          ...notes,
         ],
         newState,
       };
@@ -150,8 +199,20 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
 
     case 'curl': {
       args = splitShortOptions('curl', args);
+      const last = args[args.length - 1] ?? '';
+      if (VALUE_OPTIONS.curl.has(last)) {
+        return { lines: textLines(`curl: option ${last}: requires parameter\ncurl: try 'curl --help' or 'curl --manual' for more information`).map((l) => ({ ...l, type: 'error' as const })), newState, status: 2 };
+      }
       const url = operands('curl', args)[0] ?? '';
       if (!url) return { lines: [{ text: 'Usage: curl [options] <url>', type: 'error' }], newState };
+      // `-s` keeps quiet about errors, unless `-S` asks for them back.
+      const failed = (status: number, text: string): CommandOutput => ({
+        lines: (args.includes('-s') || args.includes('--silent')) && !args.includes('-S') && !args.includes('--show-error')
+          ? [] : [{ text: `curl: (${status}) ${text}`, type: 'error' }],
+        newState, status,
+      });
+      const scheme = schemeOfUrl(url);
+      if (scheme && !CURL_SCHEMES.has(scheme)) return failed(1, `Protocol "${scheme}" not supported`);
       if (refusesHttps(newState, env, url)) {
         return { lines: [{ text: `curl: (7) Failed to connect to ${SITE_HOST} port 443 after 1 ms: Couldn't connect to server`, type: 'error' }], newState, status: 7 };
       }
@@ -164,6 +225,7 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
         const before = next && args.some((a) => ['-I', '--head', '-i', '--include'].includes(a)) ? [...first.headers, ''] : [];
         return curlSite(args, { ...site, body: io ? io.charge(site.body) : site.body }, newState, save, before);
       }
+      if (scheme !== 'file' && noSuchHost(newState, hostOfUrl(url))) return failed(6, `Could not resolve host: ${hostOfUrl(url)}`);
       const urlHost = url.replace(/^https?:\/\//, '').split('/')[0] ?? 'server';
       if (args.includes('-I') || args.includes('--head')) {
         return {
@@ -245,6 +307,23 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
           newState, status: 8,
         };
       }
+      const scheme = schemeOfUrl(url);
+      if (scheme && !['http', 'https', 'ftp', 'ftps'].includes(scheme)) {
+        return { lines: [{ text: `${url}: Unsupported scheme.`, type: 'error' }], newState, status: 1 };
+      }
+      const host = hostOfUrl(url);
+      if (!site && noSuchHost(newState, host)) {
+        const quiet = args.includes('-q') || args.includes('--quiet');
+        const stamp = new Date().toISOString().slice(0, 19).replace('T', ' ');
+        return {
+          lines: quiet ? [] : [
+            { text: `--${stamp}--  ${scheme ? url : `http://${url}`}`, type: 'output' },
+            { text: `Resolving ${host} (${host})... failed: Name or service not known.`, type: 'output' },
+            { text: `wget: unable to resolve host address ‘${host}’`, type: 'error' },
+          ],
+          newState, status: 4,
+        };
+      }
       const content = site ? (io ? io.charge(site.body) : site.body) : downloadedContent(url);
       const named = optionValue(args, '-O', '--output-document');
       if (named === '-') {
@@ -296,6 +375,14 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
         const page = `${site.status} ${site.reason}`;
         return { lines: ['Invoke-WebRequest: ', page, '', page, site.headers[1].replace('Server: ', '')].map((text) => ({ text, type: 'error' as const })), newState, status: 1 };
       }
+      const scheme = schemeOfUrl(url);
+      if (scheme && !['http', 'https', 'file', 'ftp'].includes(scheme)) {
+        return { lines: [{ text: `Invoke-WebRequest: The '${scheme}' scheme is not supported.`, type: 'error' }], newState, status: 1 };
+      }
+      if (!site && noSuchHost(newState, hostOfUrl(url))) {
+        const port = /:(\d+)(?:[/?#]|$)/.exec(url.replace(/^[a-z]+:\/\//i, ''))?.[1] ?? (scheme === 'https' ? '443' : '80');
+        return { lines: [{ text: `Invoke-WebRequest: No such host is known. (${hostOfUrl(url)}:${port})`, type: 'error' }], newState, status: 1 };
+      }
       const content = site ? (io ? io.charge(site.body) : site.body) : downloadedContent(url);
       if (outFile) {
         let state = newState;
@@ -322,53 +409,23 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
       };
     }
 
-    case 'nslookup': {
-      const host = args[0] ?? '';
-      if (!host) return { lines: [{ text: 'Usage: nslookup <hostname>', type: 'error' }], newState };
-      return {
-        lines: [
-          { text: 'Server:  8.8.8.8', type: 'output' },
-          { text: 'Address: 8.8.8.8#53', type: 'output' },
-          { text: 'Non-authoritative answer:', type: 'output' },
-          { text: `Name: ${host}`, type: 'output' },
-          { text: `Address: ${fakeIp(host)}`, type: 'output' },
-        ],
-        newState,
-      };
-    }
+    case 'nslookup':
+      return { ...runNslookup(newState, args, env), newState };
+    case 'dig':
+      return { ...runDig(newState, args), newState };
+    case 'resolve-dnsname':
+      return { ...runResolveDnsName(newState, args), newState };
 
-    case 'dig': {
-      const host = args.find((a) => !a.startsWith('+') && !a.startsWith('@')) ?? '';
-      if (!host) return { lines: [{ text: 'Usage: dig <hostname>', type: 'error' }], newState };
-      if (args.includes('+short')) return { lines: [{ text: fakeIp(host), type: 'output' }], newState };
-      return {
-        lines: [
-          { text: `; <<>> DiG 9.18.1 <<>> ${host}`, type: 'output' },
-          { text: ';; ANSWER SECTION:', type: 'output' },
-          { text: `${host}. 299 IN A ${fakeIp(host)}`, type: 'output' },
-          { text: ';; Query time: 12 msec', type: 'output' },
-          { text: ';; SERVER: 8.8.8.8#53', type: 'output' },
-        ],
-        newState,
-      };
-    }
-
-    case 'resolve-dnsname': {
-      const host = args.find((a) => !a.startsWith('-')) ?? '';
-      if (!host) return { lines: [{ text: 'Usage: Resolve-DnsName <hostname>', type: 'error' }], newState };
-      return {
-        lines: [
-          { text: 'Name                           Type TTL  Section IPAddress', type: 'output' },
-          { text: '----                           ---- ---  ------- ---------', type: 'output' },
-          { text: `${host.padEnd(31)}A    299  Answer  ${fakeIp(host)}`, type: 'output' },
-        ],
-        newState,
-      };
-    }
+    case 'ssh-keyscan':
+      return { ...runSshKeyscan(newState, args), newState };
 
     case 'ssh': {
       const target = operands('ssh', args)[0] ?? '';
       if (!target) return { lines: [{ text: 'Usage: ssh user@hostname', type: 'error' }], newState };
+      const asked = firstContact(newState, target);
+      if (asked) return { ...asked, newState };
+      const host = target.slice(target.indexOf('@') + 1);
+      if (noSuchHost(newState, host)) return { lines: [{ text: unresolved(host, env), type: 'error' }], newState, status: 255 };
       return {
         lines: [
           { text: `ssh: connexion simulée vers ${target}`, type: 'info' },
@@ -385,9 +442,13 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
       }
       const target = args.find((a) => !a.startsWith('-') && a.includes('@')) ?? args.find((a) => !a.startsWith('-'));
       if (!target) return { lines: [{ text: 'Usage: /usr/bin/ssh-copy-id [-i [identity_file]] [-p port] [user@]hostname', type: 'error' }], newState };
+      const server = target.slice(target.indexOf('@') + 1);
+      if (noSuchHost(newState, server)) {
+        return { lines: [{ text: `/usr/bin/ssh-copy-id: ERROR: ${unresolved(server, env)}`, type: 'error' }], newState, status: 1 };
+      }
       return {
         lines: [
-          { text: '/usr/bin/ssh-copy-id: INFO: Source of key(s) to be installed: "/home/user/.ssh/id_ed25519.pub"', type: 'output' },
+          { text: `/usr/bin/ssh-copy-id: INFO: Source of key(s) to be installed: "${homeOf(env)}/.ssh/id_ed25519.pub"`, type: 'output' },
           { text: '/usr/bin/ssh-copy-id: INFO: attempting to log in with the new key(s), to filter out any that are already installed', type: 'output' },
           { text: '/usr/bin/ssh-copy-id: INFO: 1 key(s) remain to be installed -- if you are prompted now it is to install the new keys', type: 'output' },
           { text: `${target}'s password: (simulé)`, type: 'output' },
@@ -409,6 +470,10 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
       if (missing.length) {
         return { lines: missing.map((f) => ({ text: `scp: stat local "${f}": No such file or directory`, type: 'error' as const })), newState, status: 255 };
       }
+      const gone = files.map(scpHost).find((h) => h !== undefined && noSuchHost(newState, h));
+      if (gone !== undefined) {
+        return { lines: [{ text: unresolved(gone, env), type: 'error' }, { text: 'scp: Connection closed', type: 'error' }], newState, status: 255 };
+      }
       // The progress line shows the file name, without its folder.
       const src = (files[0].split(':').pop() ?? files[0]).replace(/\/+$/, '').split('/').pop() || files[0];
       return { lines: [{ text: `${src}      100%  1024   512.0KB/s   00:00`, type: 'success' }], newState };
@@ -421,5 +486,5 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
 
 export const NETWORK_COMMANDS = new Set([
   'ping', 'curl', 'wget', 'invoke-webrequest', 'iwr',
-  'nslookup', 'dig', 'resolve-dnsname', 'ssh', 'ssh-keygen', 'ssh-copy-id', 'scp',
+  'nslookup', 'dig', 'resolve-dnsname', 'ssh', 'ssh-keygen', 'ssh-copy-id', 'ssh-keyscan', 'scp',
 ]);

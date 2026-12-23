@@ -97,7 +97,7 @@ export const VARIABLES_EN: ModuleBody = {
           content:
             '$ cat ~/.bashrc\n# Configuration Bash\nalias ll="ls -la"\nexport PATH=$PATH:/usr/local/bin\nexport EDITOR=nano',
           contentByEnv: {
-            windows: '# The path of your profile\n$PROFILE\n\n# Its contents (an error here: it does not exist yet)\nGet-Content $PROFILE',
+            windows: '# The path of your profile\n$PROFILE\n\n# Its contents (on a new PC, an error: this file does not exist yet)\nGet-Content $PROFILE',
           },
           labelByEnv: { windows: 'Display your profile' },
           label: 'Display your .bashrc',
@@ -185,7 +185,7 @@ export const VARIABLES_EN: ModuleBody = {
         steps: [
           {
             instruction: 'Read alice\'s history file, in `/home/alice`. One line contains a password.',
-            instructionByEnv: { windows: 'Read the file where PSReadLine keeps your history: `AppData\\Roaming\\Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt`. One line contains a password.' },
+            instructionByEnv: { macos: 'Read alice\'s history file, in `/Users/alice`. One line contains a password.', windows: 'Read the file where PSReadLine keeps your history: `AppData\\Roaming\\Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt`. One line contains a password.' },
             hint: 'It has the same name as your own history file, given in the theory. The dot at the start counts.',
             hintByEnv: { windows: 'The command that reads a file, then this path. The theory also shows a shorter form, with parentheses.' },
           },
@@ -263,7 +263,7 @@ export const VARIABLES_EN: ModuleBody = {
           label: 'Create and run a script',
           contentByEnv: {
             windows:
-              '# PowerShell has its own scripts: .ps1 files\n# 1. Create the script\nPS> Set-Content bonjour.ps1 \'Write-Output "Hello"\'\n\n# 2. Add a line to it\nPS> Add-Content bonjour.ps1 \'Get-Date\'\n\n# 3. Run it\nPS> .\\bonjour.ps1',
+              '# PowerShell has its own scripts: .ps1 files\n# 1. Create the script\nPS> Set-Content bonjour.ps1 \'Write-Output "Hello"\'\n\n# 2. Add a line to it\nPS> Add-Content bonjour.ps1 \'Get-Date\'\n\n# 3. Allow your scripts (only once)\nPS> Set-ExecutionPolicy -Scope CurrentUser RemoteSigned\n\n# 4. Run it\nPS> .\\bonjour.ps1',
           },
         },
         {
@@ -328,7 +328,37 @@ export const VARIABLES_EN: ModuleBody = {
         {
           content:
             '# Format of a crontab line:\n# minute   hour    day    month  day_of_week    command\n#   *         *      *      *          *          command\n\n# Examples:\n0 9 * * 1-5   /home/user/backup.sh      # Monday to Friday at 9am\n*/15 * * * *   /usr/bin/check-disk.sh    # Every 15 minutes\n0 0 1 * *      /home/user/monthly.sh     # 1st of the month at midnight',
+          contentByEnv: {
+            macos: '# Format of a crontab line:\n# minute   hour    day    month  day_of_week    command\n#   *         *      *      *          *          command\n\n# Examples:\n0 9 * * 1-5   /Users/user/backup.sh      # Monday to Friday at 9am\n*/15 * * * *   /usr/bin/check-disk.sh    # Every 15 minutes\n0 0 1 * *      /Users/user/monthly.sh     # 1st of the month at midnight',
+          },
           label: 'crontab syntax',
+        },
+        {
+          content:
+            '# The schedules people ask for most\n0 8 * * *       # every day at 8 am\n0 9 * * 1       # every Monday at 9 am\n0 * * * *       # every hour, at minute 0\n*/5 * * * *     # every 5 minutes\n0 9-17 * * 1-5  # every hour of the working day, Monday to Friday\n0 0 * * 0       # every Sunday at midnight (7 works too)\n@daily          # shortcut: every day at midnight\n@reboot         # once, when the machine starts',
+          contentByEnv: {
+            windows: '# Every day at 8 am, run backup.ps1\n$action = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-File C:\\Users\\user\\backup.ps1"\n$trigger = New-ScheduledTaskTrigger -Daily -At 8am\nRegister-ScheduledTask -TaskName "Backup" -Action $action -Trigger $trigger',
+          },
+          label: 'Common schedules',
+          labelByEnv: { windows: 'A task every day at 8 am' },
+        },
+        {
+          content:
+            'Each star means "every time". `*/5` in the minutes field reads "every 5 minutes", `1-5` in the days field "Monday to Friday", and `1,15` in the day of the month field "the 1st and the 15th". The time is the one of the machine.',
+          contentByEnv: {
+            windows:
+              'The action says what to run, the trigger says when, and `Register-ScheduledTask` records both under a name. To delete the task: `Unregister-ScheduledTask -TaskName "Backup"`.',
+          },
+        },
+        {
+          content:
+            'A script that works by hand and not in cron? cron does not read your `.bashrc` and its `PATH` is short: write the full paths. And keep a trace of the errors by adding `>> /home/user/cron.log 2>&1` at the end of the line.',
+          contentByEnv: {
+            macos:
+              'A script that works by hand and not in cron? cron does not read your `.zshrc` and its `PATH` is short: write the full paths. And keep a trace of the errors by adding `>> /Users/user/cron.log 2>&1` at the end of the line.',
+            windows:
+              'A script that works by hand and not as a scheduled task? Write the full paths: the task does not start in the folder you work in. And on a new Windows, scripts are blocked: allow them once with `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.',
+          },
         },
         {
           content:

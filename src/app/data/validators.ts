@@ -19,22 +19,7 @@ export function exerciseAccepts(validate: ValidateFn, command: string, env: EnvI
  * prints an error, e.g. a relative path typed from another directory.)
  */
 const plainPaths = (c: string): string =>
-  c.replace(/([\s(])(["']?)(?:\.\/|~\/|\$home\/|\/home\/user\/|c:\/users\/user\/)(?=[\w.])/g, '$1$2').replace(/(["'])([\w./-]+)\1/g, '$2');
-
-export const validateOrientation: ValidateFn = (cmd) => {
-  const c = cmd.trim().toLowerCase();
-  // The lesson teaches "how to find help", not one exact command. Accept the
-  // help-seeking commands the SIMULATOR actually runs: `help` / `help <cmd>`
-  // (in-sim command list) and `man` / `man <cmd>` (simulated manual). A learner
-  // typing `help ls` (shown in the lesson tip) or `man ls` is doing exactly what
-  // the lesson asks — the previous `=== 'help'` rejected them.
-  // `whatis` / `apropos` / `<cmd> --help` are described as real-terminal tools
-  // but terminalEngine does NOT execute them (they hit "commande introuvable"),
-  // so they are intentionally NOT accepted — validating on an error output would
-  // be incoherent. Engine support verified: terminalEngine.ts `case 'help'` +
-  // `case 'man'` (env-agnostic in the sim).
-  return c === 'help' || /^help\s+\S/.test(c) || c === 'man' || /^man\s+\S/.test(c);
-};
+  c.replace(/([\s(])(["']?)(?:\.\/|~\/|\$home\/|\/home\/user\/|(?:c:)?\/users\/user\/)(?=[\w.])/g, '$1$2').replace(/(["'])([\w./-]+)\1/g, '$2');
 
 export const validatePwd: ValidateFn = (cmd, env) => {
     const c = cmd.trim().toLowerCase();

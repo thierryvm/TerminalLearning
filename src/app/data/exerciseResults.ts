@@ -1,7 +1,7 @@
 /**
  * Results of one-command exercises, read on the terminal rather than on the
  * command typed. The instruction gives a goal, so every honest way of reaching
- * it must count: `cd documents` then `cp notes.txt notes-copy.txt`, a file read
+ * it must count: `cd Documents` then `cp notes.txt notes-copy.txt`, a file read
  * with `tail`, lines counted with `cat … | wc -l`.
  */
 import type { ExerciseCheckContext } from './curriculum';
@@ -23,21 +23,21 @@ const same = (a: string[], b: string[]): boolean => a.join('\n').trim() === b.jo
 const typedItself = (command: string): boolean => /^(?:echo|printf|write-output|write-host)\b/i.test(command.trim());
 
 export const notesCopied: Reached = ({ state }) => {
-  const original = homeFileContent(state, 'documents', 'notes.txt');
-  return Boolean(original) && homeFileContent(state, 'documents', 'notes-copy.txt') === original;
+  const original = homeFileContent(state, 'Documents', 'notes.txt');
+  return Boolean(original) && homeFileContent(state, 'Documents', 'notes-copy.txt') === original;
 };
 
 export const reportRenamed: Reached = ({ state }) =>
-  Boolean(homeFileContent(state, 'documents', 'rapport-final.md')) && homeFileContent(state, 'documents', 'rapport.md') === undefined;
+  Boolean(homeFileContent(state, 'Documents', 'rapport-final.md')) && homeFileContent(state, 'Documents', 'rapport.md') === undefined;
 
 const files = (node: FSNode | null | undefined): number =>
   node?.type === 'directory' ? Object.values(node.children).reduce((sum, child) => sum + files(child), 0) : 1;
 
 /** One file fewer than before the command: a file moved elsewhere, or two deleted at once, is not the same. */
 export const onlyNotesDeleted: Reached = ({ state, prevState }) =>
-  homeDirExists(state, 'documents') &&
-  homeFileContent(state, 'documents', 'notes.txt') === undefined &&
-  homeFileContent(prevState, 'documents', 'notes.txt') !== undefined &&
+  homeDirExists(state, 'Documents') &&
+  homeFileContent(state, 'Documents', 'notes.txt') === undefined &&
+  homeFileContent(prevState, 'Documents', 'notes.txt') !== undefined &&
   files(state.root) === files(prevState.root) - 1;
 
 /** `cat -n` puts a number and a tab before each line. */
@@ -57,19 +57,21 @@ export const showsFirstLines = (count: number, ...path: string[]): Reached => (c
 };
 
 export const showsImportantLines: Reached = (ctx) => {
-  const wanted = linesOf(homeFileContent(ctx.state, 'documents', 'notes.txt') ?? '').filter((l) => l.includes('important'));
+  const wanted = linesOf(homeFileContent(ctx.state, 'Documents', 'notes.txt') ?? '').filter((l) => l.includes('important'));
   // grep -n and Select-String put the file and the line number before the text.
   const got = shown(ctx).filter(Boolean);
   return (
     wanted.length > 0 &&
     /\b(?:grep|egrep|select-string|sls)\b/i.test(ctx.command) &&
+    // The word asked for, or a part of it: `grep notes` happens to print the same line.
+    /import/i.test(ctx.command) &&
     got.length === wanted.length &&
     got.every((l, i) => l.endsWith(wanted[i]))
   );
 };
 
 export const countsReportLines: Reached = (ctx) => {
-  const content = homeFileContent(ctx.state, 'documents', 'rapport.md');
+  const content = homeFileContent(ctx.state, 'Documents', 'rapport.md');
   if (!content || typedItself(ctx.command) || !/\brapport\.md\b/i.test(ctx.command)) return false;
   if (!/\bwc\s+(?:-l|--lines)\b|\.(?:count|length|lines)\b|\|\s*measure(?:-object)?\b/i.test(ctx.command)) return false;
   const all = linesOf(content);
@@ -91,7 +93,7 @@ export const countsCurrentDirectory: Reached = (ctx) => {
 
 /** The path a learner typed (`~/x`, `$HOME\\x`, `../x`, quotes), as an absolute path without its first `/`. */
 const typedPath = (cwd: string[], typed: string): string => {
-  const path = typed.replace(/^(["'])(.*)\1$/, '$2').replace(/\\/g, '/').replace(/^(?:~|\$home)(?=\/|$)/i, '/home/user').replace(/^c:\/users(?=\/)/i, '/home');
+  const path = typed.replace(/^(["'])(.*)\1$/, '$2').replace(/\\/g, '/').replace(/^(?:~|\$home)(?=\/|$)/i, '/home/user').replace(/^(?:c:)?\/users(?=\/)/i, '/home');
   const out = path.startsWith('/') ? [] : [...cwd];
   for (const part of path.split('/')) {
     if (part === '..') out.pop();
@@ -104,7 +106,7 @@ const typedPath = (cwd: string[], typed: string): string => {
 export const readsRights = (path: string, tool = 'get-acl|icacls'): Reached => ({ command, env, state, lines }) => {
   if (env !== 'windows' || printedError(lines)) return false;
   const typed = new RegExp(`^(?:${tool})\\s+(?:-(?:literal)?path\\s+)?("[^"]+"|'[^']+'|[^\\s|"']+)\\s*(?:\\|.*)?$`, 'i').exec(command.trim())?.[1];
-  return typed !== undefined && typedPath(state.cwd, typed).toLowerCase() === `home/user/${path}`;
+  return typed !== undefined && typedPath(state.cwd, typed).toLowerCase() === `home/user/${path}`.toLowerCase();
 };
 
 /** A long listing of the current directory, named or not: `ls -l`, `ls . -l`, `ls -l "$HOME"` from home. */
@@ -138,7 +140,7 @@ export const zipDownloaded: Reached = ({ command, state }) =>
 export const notesSent: Reached = ({ command, env, state, lines }) => {
   const [, source, target] = /^scp\s+(?:-[a-zA-Z]+\s+)*("[^"]+"|'[^']+'|\S+)\s+(\S+)$/.exec(command.trim()) ?? [];
   if (!source || printedError(lines)) return false;
-  return typedPath(state.cwd, source).toLowerCase() === 'home/user/documents/notes.txt' && exerciseAccepts(validateScp, `scp documents/notes.txt ${target}`, env);
+  return typedPath(state.cwd, source).toLowerCase() === 'home/user/documents/notes.txt' && exerciseAccepts(validateScp, `scp Documents/notes.txt ${target}`, env);
 };
 
 /** The value of PATH, however it was printed: `echo "$PATH"`, `printenv PATH`, `Write-Output $env:PATH`. */

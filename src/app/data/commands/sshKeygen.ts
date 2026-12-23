@@ -1,6 +1,7 @@
 /**
  * `ssh-keygen` as OpenSSH 10 prints it when the learner presses Enter at each
- * prompt (default file, empty passphrase). The key material is pseudo-random
+ * prompt (default file, empty passphrase, and « n » before overwriting). The
+ * terminal on screen asks those questions one at a time (keygenDialog.ts). The key material is pseudo-random
  * but shaped like the real thing: the public key blob has the real header, the
  * fingerprint is the SHA-256 of that blob as OpenSSH computes it, and the
  * randomart is drawn from those bytes with the same "drunken bishop" walk.
@@ -192,7 +193,10 @@ export function keygenOptions(args: string[]): KeygenOptions {
  * or null when the text is not a public key.
  */
 export function fingerprintLine(publicKey: string): string | null {
-  const [algo, data, ...rest] = publicKey.trim().split(/\s+/);
+  const words = publicKey.trim().split(/\s+/);
+  // A line of known_hosts or of ssh-keyscan puts the server first: it is the name shown.
+  if (/^(?:ssh|ecdsa)-/.test(words[1] ?? '') && !/^(?:ssh|ecdsa)-/.test(words[0])) words.push(words.shift() ?? '');
+  const [algo, data, ...rest] = words;
   const labels: Record<string, string> = { 'ssh-ed25519': 'ED25519', 'ssh-rsa': 'RSA', 'ecdsa-sha2-nistp256': 'ECDSA' };
   const label = Object.prototype.hasOwnProperty.call(labels, algo) ? labels[algo] : undefined;
   const blob = data ? fromBase64(data) : null;
@@ -210,6 +214,18 @@ export function fingerprintLine(publicKey: string): string | null {
   return `${bits} SHA256:${base64(sha256(blob), false)} ${comment} (${label})`;
 }
 
+/** Fingerprints of a whole file, one per key; null when it holds none. */
+export function fingerprintLines(text: string): string[] | null {
+  const found = text.split('\n').filter((l) => l.trim() && !l.startsWith('#')).flatMap((l) => fingerprintLine(l) ?? []);
+  return found.length ? found : null;
+}
+
+/** The public key a made-up server shows: `ssh-ed25519 AAAA…`, always the same for one seed. */
+export function hostKey(seed: string): string {
+  const type = KEY_TYPES.ed25519;
+  return `${type.algo} ${base64([...str(type.algo), ...type.blobTail(256, seeded(`host|${seed}`))])}`;
+}
+
 export interface KeygenRequest {
   opts: Record<string, string | true>;
   /** Where the key goes by default, as the shell prints it (`/home/user/.ssh`, `C:\Users\user/.ssh`). */
@@ -217,7 +233,13 @@ export interface KeygenRequest {
   /** `user@hostname`, the default comment. */
   defaultComment: string;
   sshDirExists: boolean;
+  /** The key goes straight into `~/.ssh`, which is created when missing. */
+  inSshDir?: boolean;
   keyExists: boolean;
+  /** The learner answered « y » to « Overwrite (y/n)? ». */
+  overwrite?: boolean;
+  /** The public key being replaced: the new one must differ from it. */
+  previousKey?: string;
   /** The key path (or its `.pub`) is a directory: OpenSSH asks to overwrite, then cannot write. */
   keyIsDirectory?: boolean;
   /** The folder of `-f dir/key` does not exist: OpenSSH fails when it saves. */
@@ -254,7 +276,7 @@ export function sshKeygen(req: KeygenRequest): KeygenResult {
   const fileShown = value('f');
   const keyPath = fileShown ?? `${req.sshDirShown}/id_${typeName}`;
 
-  const random = seeded(`${typeName}|${bits}|${comment}|${keyPath}`);
+  const random = seeded(`${typeName}|${bits}|${comment}|${keyPath}${req.previousKey ? `|${req.previousKey}` : ''}`);
   const blob = [...str(type.algo), ...type.blobTail(bits, random)];
   const fingerprint = sha256(blob);
   const publicKey = `${type.algo} ${base64(blob)} ${comment}`;
@@ -265,9 +287,13 @@ export function sshKeygen(req: KeygenRequest): KeygenResult {
   const lines: OutputLine[] = [out(`Generating public/private ${typeName} key pair.`)];
   if (fileShown === undefined) {
     lines.push(out(`Enter file in which to save the key (${keyPath}): `));
-    if (!req.sshDirExists) lines.push(out(`Created directory '${req.sshDirShown}'.`));
   }
-  if (req.keyExists || req.keyIsDirectory) lines.push(out(`${keyPath} already exists.`), out('Overwrite (y/n)? y'));
+  if (!req.sshDirExists && (fileShown === undefined || req.inSshDir)) lines.push(out(`Created directory '${req.sshDirShown}'.`));
+  if (req.keyExists || req.keyIsDirectory) {
+    lines.push(out(`${keyPath} already exists.`), out(`Overwrite (y/n)? ${req.overwrite ? 'y' : ''}`));
+    // Enter alone means no: nothing is written.
+    if (!req.overwrite) return { error: lines, status: 1 };
+  }
   if (req.keyIsDirectory) {
     return { error: [...lines, { text: `Saving key "${keyPath}" failed: Is a directory`, type: 'error' }], status: 1 };
   }

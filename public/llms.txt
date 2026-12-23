@@ -9,9 +9,9 @@ Terminal Learning is a beginner-friendly educational web app built with React an
 - **Author**: Thierry Vanmeeteren (Belgium)
 - **Language**: French (the original) and English — every page has an English twin under `/en` (https://terminallearning.dev/en, lessons at `/en/app/learn/<module>/<lesson>`, command reference at `/en/app/reference`); commands are universal Linux/macOS/Windows
 - **License**: Open source (MIT)
-- **Stack**: Vite 6, React 18, TypeScript strict, Tailwind CSS v4, Supabase, Vercel
+- **Stack**: Vite 8, React 19, TypeScript strict, Tailwind CSS v4, Supabase, Vercel
 
-## Curriculum (13 modules, 95 lessons)
+## Curriculum (16 modules, 111 lessons)
 
 ### Module 1 — Navigation
 `pwd`, `ls`, `ls -la`, `cd`, command anatomy (`-l`/`--long`, `--`, `man ls`) — moving through the file system and reading any command
@@ -81,7 +81,23 @@ Environment variables, `$PATH`, `.env`, shell config, bash scripts, `cron`
 - https://terminallearning.dev/app/learn/variables/scripts
 - https://terminallearning.dev/app/learn/variables/cron
 
-### Module 8 — Réseau & SSH
+### Module 8 — Scripts & automatisation
+Scripts that decide and repeat, in bash, zsh and PowerShell: `if`, `for`/`foreach`, `while read`, arguments (`$1`, `$args`), exit codes, bulk renaming after a dry run, one action per line of a list
+- https://terminallearning.dev/app/learn/scripts/conditions
+- https://terminallearning.dev/app/learn/scripts/boucles
+- https://terminallearning.dev/app/learn/scripts/arguments
+- https://terminallearning.dev/app/learn/scripts/renommer
+- https://terminallearning.dev/app/learn/scripts/lire-une-liste
+- https://terminallearning.dev/app/learn/scripts/mission-scripts
+
+### Module 9 — Personnaliser son terminal
+Make the terminal your own, open to everyone from the start: aliases, the prompt (`PS1`, `PROMPT`, `function prompt`), ready-made themes and plugins (Starship, Oh My Zsh, Oh My Posh), then a theme with one's own colours, on Linux, macOS and Windows
+- https://terminallearning.dev/app/learn/personnaliser/raccourcis
+- https://terminallearning.dev/app/learn/personnaliser/invite
+- https://terminallearning.dev/app/learn/personnaliser/themes
+- https://terminallearning.dev/app/learn/personnaliser/theme-perso
+
+### Module 10 — Réseau & SSH
 `ping`, `curl`, `wget`, DNS (`nslookup`, `dig`), `ssh`, `ssh-keygen`, `scp`
 - https://terminallearning.dev/app/learn/reseau/ping
 - https://terminallearning.dev/app/learn/reseau/curl
@@ -90,7 +106,7 @@ Environment variables, `$PATH`, `.env`, shell config, bash scripts, `cron`
 - https://terminallearning.dev/app/learn/reseau/ssh
 - https://terminallearning.dev/app/learn/reseau/scp
 
-### Module 9 — Git Fondamentaux
+### Module 11 — Git Fondamentaux
 `git init`, `git config`, `git add`, `git commit`, `git status`, `git log`, `git diff`, `.gitignore`, `git restore`, `git reset`, branches, merge, `git stash`, `git show`, `git tag`
 - https://terminallearning.dev/app/learn/git/git-init
 - https://terminallearning.dev/app/learn/git/git-config
@@ -103,7 +119,7 @@ Environment variables, `$PATH`, `.env`, shell config, bash scripts, `cron`
 - https://terminallearning.dev/app/learn/git/git-stash
 - https://terminallearning.dev/app/learn/git/git-history
 
-### Module 10 — GitHub & Collaboration
+### Module 12 — GitHub & Collaboration
 `git remote`, `git push`, `git pull`, `git fetch`, `git clone`, pull requests, merge strategies, merge conflicts, GitHub Actions
 - https://terminallearning.dev/app/learn/github-collaboration/git-remote
 - https://terminallearning.dev/app/learn/github-collaboration/git-push-pull
@@ -113,7 +129,7 @@ Environment variables, `$PATH`, `.env`, shell config, bash scripts, `cron`
 - https://terminallearning.dev/app/learn/github-collaboration/conflicts
 - https://terminallearning.dev/app/learn/github-collaboration/github-actions
 
-### Module 11 — L'IA comme outil dev
+### Module 13 — L'IA comme outil dev
 `ai-help` and 11 sub-commands: capabilities, limits, prompts, context, validate, debug, security, Claude CLI, professions, posture, workflow — how to use AI as an amplifier (not a crutch), write better prompts, validate generated code, avoid common pitfalls
 - https://terminallearning.dev/app/learn/ia-dev/ia-dev-intro
 - https://terminallearning.dev/app/learn/ia-dev/ia-dev-capacites
@@ -128,8 +144,8 @@ Environment variables, `$PATH`, `.env`, shell config, bash scripts, `cron`
 - https://terminallearning.dev/app/learn/ia-dev/ia-dev-posture
 - https://terminallearning.dev/app/learn/ia-dev/ia-dev-workflow
 
-### Module 12 — Sécurité offensive
-Attack to defend better, on simulated machines only: the legal frame and the method of a penetration test (written permission, scope, test log), reconnaissance (`id`, `/etc/passwd`, `/etc/os-release`, `whoami`, `Get-Process`), and the hunt for forgotten secrets (`find -name "*.bak"`, `grep -ri`, `Select-String`), each finding followed by its fix
+### Module 14 — Sécurité offensive
+Attack to defend better, on simulated machines only: the legal frame and the method of a penetration test (written permission, scope, test log), reconnaissance (`id`, `/etc/passwd`, `/etc/os-release`, `whoami`, `Get-Process`), the hunt for forgotten secrets (`find -name "*.bak"`, `grep -ri`, `Select-String`), encoding, hashing and encryption (`base64`, `sha256sum`), privilege escalation, the web on the command line (`curl -I`), hardening and the final report, each finding followed by its fix
 - https://terminallearning.dev/app/learn/securite-offensive/methode-pentest
 - https://terminallearning.dev/app/learn/securite-offensive/reconnaissance
 - https://terminallearning.dev/app/learn/securite-offensive/chasse-aux-secrets
@@ -139,13 +155,22 @@ Attack to defend better, on simulated machines only: the legal frame and the met
 - https://terminallearning.dev/app/learn/securite-offensive/durcir-une-machine
 - https://terminallearning.dev/app/learn/securite-offensive/rapport-pentest
 
-### Module 13 — Journaux et détection
+### Module 15 — Journaux et détection
 The defender's side, on simulated machines only: read a system log (`journalctl`, `Get-WinEvent`), find who logged in (`who`, `last`), count and rank a brute-force attack (`grep -oE`, `sort`, `uniq -c`), follow a visitor through a web access log, then lead a complete investigation and seal the evidence (`sha256sum`)
 - https://terminallearning.dev/app/learn/journaux/lire-un-journal
 - https://terminallearning.dev/app/learn/journaux/connexions
 - https://terminallearning.dev/app/learn/journaux/force-brute
 - https://terminallearning.dev/app/learn/journaux/journal-web
 - https://terminallearning.dev/app/learn/journaux/mission-enquete
+
+### Module 16 — Sécurité réseau
+What a machine shows to the network, on simulated machines only: read its addresses and gateway (`ip`, `ifconfig`, `ipconfig`), tell an exposed port from a private one (`ss`, `lsof`, `Get-NetTCPConnection`), check an SPF record and spot a lookalike domain (`dig`, `Resolve-DnsName`), compare server fingerprints (`ssh-keyscan`, `ssh-keygen -lf`), set a firewall (`ufw`, `New-NetFirewallRule`), then lead a small audit
+- https://terminallearning.dev/app/learn/securite-reseau/adresses-reseau
+- https://terminallearning.dev/app/learn/securite-reseau/ports-exposes
+- https://terminallearning.dev/app/learn/securite-reseau/dns-domaines-trompeurs
+- https://terminallearning.dev/app/learn/securite-reseau/empreinte-serveur
+- https://terminallearning.dev/app/learn/securite-reseau/pare-feu
+- https://terminallearning.dev/app/learn/securite-reseau/mission-reseau
 
 ## Multi-environment support
 
@@ -157,10 +182,10 @@ Every lesson covers **Linux**, **macOS**, and **Windows** (PowerShell) with envi
 - Progressive curriculum designed for absolute beginners
 - Multi-OS support: Linux, macOS, Windows (PowerShell)
 - No account required to start — progress saved in localStorage
-- Optional cloud sync via GitHub or Google OAuth (Supabase Auth)
+- Optional cloud sync with a free account: email, GitHub or Google (Supabase Auth)
 - Multi-role classroom (RBAC): students, teachers (class management + invitation codes), institution administrators, super admin — Row Level Security enforced at the database layer
-- Optional AI tutor (BYOK — Bring Your Own Key): contextual help on the current lesson via OpenRouter, Anthropic or Google Gemini (OpenAI models through OpenRouter: OpenAI's API refuses direct browser calls). Keys are stored client-side only (encrypted IndexedDB or session-scoped localStorage), never relayed through any Terminal Learning server
-- GDPR/RGPD compliant, hosted on Vercel (EU region)
+- Optional AI tutor (BYOK — Bring Your Own Key): contextual help on the current lesson via OpenRouter, Anthropic or Google Gemini (OpenAI models through OpenRouter: OpenAI's API refuses direct browser calls). Keys are stored client-side only (localStorage by default, or encrypted in IndexedDB with a passphrase), never relayed through any Terminal Learning server
+- GDPR/RGPD: accounts and progress stored in the EU (Supabase, Ireland), site hosted on Vercel, no advertising cookie
 - Fully open source — contributions welcome
 
 ## Who is this for?
@@ -172,7 +197,7 @@ Beginners who want to learn the terminal for the first time: developers switchin
 - [Extended LLM context](https://terminallearning.dev/llms-full.txt): full curriculum reference with lesson-by-lesson commands, multi-role classroom details, AI tutor architecture, FAQ
 - [Full README](https://github.com/thierryvm/TerminalLearning/blob/main/README.md): complete project documentation, setup instructions, contributing guide
 - [Command reference](https://terminallearning.dev/app/reference): all commands covered, with syntax and examples per environment
-- [Career paths](https://terminallearning.dev/parcours): which modules to follow, in order, for each job (developer, sysadmin and DevOps, data, defensive cybersecurity, IT support, creatives, teachers), with direct links to the key lessons and free external resources
+- [Career paths](https://terminallearning.dev/parcours): which modules to follow, in order, for each job (developer, sysadmin and DevOps, data, defensive cybersecurity, ethical hacking, IT support, creatives, teachers), with direct links to the key lessons and free external resources
 - [What next?](https://terminallearning.dev/et-apres): leaving the simulator for the real terminal of your own computer (opening it on Windows, macOS and Linux, a safe first session, what changes for real, free resources to carry on)
 - [Changelog](https://terminallearning.dev/changelog): public release notes and metrics — what shipped and when
 - [Story](https://terminallearning.dev/story): narrative timeline of the project's decisions, debates, and human↔AI collaboration milestones

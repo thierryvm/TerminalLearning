@@ -1,3 +1,4 @@
+import { currentAccount } from './account';
 import type { TerminalState, TerminalEnv, CommandOutput, OutputLine, GitCommit, GitState, DirectoryNode, FSNode } from './types';
 import {
   ancestors,
@@ -31,6 +32,7 @@ import {
   type IgnoreRule,
   type Tree,
 } from './gitTree';
+import { activateRepo, keepBoth } from './gitRepos';
 
 // Local copy of a tiny helper — avoids circular import with terminalEngine.
 function displayPath(cwd: string[]): string {
@@ -99,9 +101,9 @@ function allValues(args: string[], name: string): string[] {
 /** What `git init` writes in `.git/` (Git 2.56); Git for Windows adds its own core settings. */
 export function dotGit(env: TerminalEnv, branch = 'main'): DirectoryNode {
   const dir = (children: Record<string, FSNode> = {}): DirectoryNode =>
-    ({ type: 'directory', children, permissions: 'drwxr-xr-x', owner: 'user', group: 'user' });
+    ({ type: 'directory', children, permissions: 'drwxr-xr-x', owner: currentAccount(), group: currentAccount() });
   const file = (content: string): FSNode =>
-    ({ type: 'file', content, permissions: '-rw-r--r--', owner: 'user', group: 'user', size: content.length });
+    ({ type: 'file', content, permissions: '-rw-r--r--', owner: currentAccount(), group: currentAccount(), size: content.length });
   const core = env === 'windows'
     ? '\tfilemode = false\n\tbare = false\n\tlogallrefupdates = true\n\tsymlinks = false\n\tignorecase = true\n'
     : `\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n${env === 'macos' ? '\tignorecase = true\n\tprecomposeunicode = true\n' : ''}`;
@@ -116,8 +118,13 @@ export function dotGit(env: TerminalEnv, branch = 'main'): DirectoryNode {
   });
 }
 
+/** A copy of a map keyed by names the learner types (branches, tags, files), with no inherited key. */
+const noProto = <T extends object | undefined>(map: T): T => (map && Object.assign(Object.create(null), map)) as T;
+
 /** Paths whose content differs between two trees, sorted as git lists them. */
-function changes(from: Tree, to: Tree): Array<{ path: string; kind: 'new file' | 'modified' | 'deleted' }> {
+function changes(before: Tree, after: Tree): Array<{ path: string; kind: 'new file' | 'modified' | 'deleted' }> {
+  // A file may be called `constructor`: no inherited key stands for a version of it.
+  const [from, to] = [noProto(before), noProto(after)];
   const paths = [...new Set([...Object.keys(from), ...Object.keys(to)])].sort();
   return paths
     .filter((p) => from[p] !== to[p])
@@ -352,8 +359,9 @@ function statusLines(state: TerminalState, repo: Repo, forCommit = false, untrac
 }
 
 /** The unified diff of every path that differs between two trees (`git diff`). */
-function diffLines(from: Tree, to: Tree, paths: string[] | null, state: TerminalState, repo: Repo, env: TerminalEnv, context = 3): OutputLine[] {
+function diffLines(older: Tree, newer: Tree, paths: string[] | null, state: TerminalState, repo: Repo, env: TerminalEnv, context = 3): OutputLine[] {
   const out: OutputLine[] = [];
+  const [from, to] = [noProto(older), noProto(newer)];
   for (const c of changes(from, to)) {
     if (paths && !paths.some((p) => !p || c.path === p || c.path.startsWith(`${p}/`))) continue;
     const mode = repo.g.modes?.[c.path] ?? fileMode(nodeAt(state.root, [...repo.path, ...c.path.split('/')]), env);
@@ -1030,6 +1038,27 @@ function notSimulated(what: string, newState: TerminalState): CommandOutput {
   return { lines: [{ text: `${what} n'est pas simulé dans ce terminal d'entraînement.`, type: 'info' }], newState, status: 1 };
 }
 
+
+/**
+ * Branch, tag and remote names come from the learner: without a prototype,
+ * `git switch constructor` finds no branch instead of `Object.prototype`.
+ */
+function ownNamesOnly(state: TerminalState): TerminalState {
+  const g = state.git;
+  if (!g) return state;
+  return {
+    ...state,
+    git: {
+      ...g, refs: noProto(g.refs), tags: noProto(g.tags), tagNotes: noProto(g.tagNotes), remotes: noProto(g.remotes),
+      remoteRefs: noProto(g.remoteRefs), remoteServer: noProto(g.remoteServer), upstream: noProto(g.upstream), objects: noProto(g.objects),
+    },
+  };
+}
+
+/** Commands of the real git that this terminal does not play: saying so beats « not a git command ». */
+const REAL_COMMANDS = new Set(['am', 'apply', 'archive', 'bisect', 'blame', 'bundle', 'clean', 'describe', 'filter-branch', 'filter-repo',
+  'format-patch', 'fsck', 'gc', 'grep', 'mergetool', 'difftool', 'mv', 'notes', 'reflog', 'shortlog', 'sparse-checkout', 'submodule', 'worktree']);
+
 export function handleGit(
   state: TerminalState,
   args: string[],
@@ -1037,8 +1066,8 @@ export function handleGit(
   /** Resolves a path typed by the learner to an absolute path (the engine's `resolvePath`). */
   resolve: (path: string) => string[] = (p) => (p.startsWith('/') ? p.split('/').filter(Boolean) : [...state.cwd, ...p.split('/').filter((s) => s && s !== '.')]),
 ): CommandOutput {
-  const sub = args[0]?.toLowerCase() ?? '';
-  let newState = withModel(state, env);
+  const sub = args[0] ?? '';
+  let newState = ownNamesOnly(withModel(activateRepo(state), env));
 
   /** The repository around the current directory, or null (git looks for `.git/` upwards). */
   const inRepo = (): boolean => {
@@ -1270,7 +1299,9 @@ export function handleGit(
         objects: {},
         refs: {},
       };
+      const before = newState.git;
       setGit(git, placeDir(newState.root, [...newState.cwd, '.git'], dotGit(env, initial)));
+      newState = keepBoth(newState, before, newState.git!, true);
       return { lines: quiet ? [] : [{ text: `Initialized empty Git repository in ${where}/.git/`, type: 'success' }], newState };
     }
 
@@ -1852,7 +1883,7 @@ export function handleGit(
 
       if (o.short.has('d') || o.short.has('D') || o.long.has('delete')) {
         if (!names.length) return fail(128, 'fatal: branch name required');
-        const next = { ...refs };
+        const next = noProto({ ...refs });
         const upstream = { ...g.upstream };
         const lines: OutputLine[] = [];
         let status = 0;
@@ -1889,7 +1920,7 @@ export function handleGit(
         const bad = badBranchName(to);
         if (bad && !(refs[to] && force && validRefName(to))) return bad;
         if (refs[to] && !force) return fail(128, `fatal: a branch named '${to}' already exists`);
-        const next = { ...refs };
+        const next = noProto({ ...refs });
         if (refs[from]) {
           next[to] = refs[from];
           if (moving && to !== from) delete next[from];
@@ -2508,7 +2539,7 @@ export function handleGit(
       // The simulated remote holds one commit with a README, placed in its own directory as git does.
       const readme = `# ${dirName}\n`;
       const tree: Tree = { 'README.md': readme };
-      let root = placeDir(newState.root, target, { type: 'directory', children: {}, permissions: 'drwxr-xr-x', owner: 'user', group: 'user' });
+      let root = placeDir(newState.root, target, { type: 'directory', children: {}, permissions: 'drwxr-xr-x', owner: currentAccount(), group: currentAccount() });
       root = placeDir(root, [...target, '.git'], dotGit(env));
       root = writeFile(root, [...target, 'README.md'], readme);
       const cloned: GitState = {
@@ -2527,12 +2558,14 @@ export function handleGit(
       };
       const first = makeCommit(cloned, committer(newState), tree, [], 'Initial commit');
       // The cloned branch tracks its remote one, and origin/HEAD names the remote's default branch.
+      const before = newState.git;
       setGit({
         ...advance(cloned, first),
         remoteRefs: { [`origin/${branch}`]: first.hash },
         upstream: { [branch]: `origin/${branch}` },
         remoteHead: { origin: branch },
       }, root);
+      newState = keepBoth(newState, before, newState.git!, isInside(newState.cwd, target));
       // Without a terminal git prints no progress: only this line.
       return { lines: [{ text: `Cloning into '${dirName}'...`, type: 'output' }], newState };
     }
@@ -2644,7 +2677,7 @@ export function handleGit(
       // Signing needs a GPG key: the simulator has none.
       if (o.short.has('s') || o.short.has('u') || o.long.has('sign') || o.long.has('local-user')) return notSimulated('git tag -s', newState);
       const usage = { lines: TAG_USAGE.map((line) => ({ text: line, type: 'error' as const })), newState, status: 129 };
-      const tags = g.tags ?? {};
+      const tags = noProto(g.tags ?? {});
       // -l and -d are two modes: git refuses both at once, naming the later one first.
       const modes: string[] = [];
       const words = args.slice(1);
@@ -2670,7 +2703,7 @@ export function handleGit(
       const force = o.short.has('f') || o.long.has('force');
       if (o.short.has('d') || o.long.has('delete')) {
         if (annotated || force) return usage;
-        const next = { ...tags };
+        const next = noProto({ ...tags });
         const notes = { ...g.tagNotes };
         const lines: OutputLine[] = [];
         let status = 0;
@@ -2961,7 +2994,8 @@ export function handleGit(
       if (!inRepo() && writes && !args.includes('--global') && !args.includes('--system')) return fail(128, 'fatal: not in a git directory');
       if (words.includes('--list') || words.includes('-l')) {
         const all = { ...defaults, ...set };
-        return { lines: Object.entries(all).map(([k, v]) => ({ text: `${k}=${v}`, type: 'output' as const })), newState };
+        const origin = args.includes('--show-origin') ? `file:${gitPath(resolve('~'), env)}/.gitconfig\t` : '';
+        return { lines: Object.entries(all).map(([k, v]) => ({ text: `${origin}${k}=${v}`, type: 'output' as const })), newState };
       }
       if (words[0] === '--unset') {
         const key = words[1];
@@ -3053,6 +3087,63 @@ export function handleGit(
       return { lines, newState };
     }
 
+    // ── git revert ────────────────────────────────────────────────────────────
+    case 'revert': {
+      if (!inRepo()) return notARepo();
+      const g = newState.git!;
+      const o = parseOptions(args.slice(1));
+      if (['abort', 'continue', 'skip', 'quit'].some((k) => o.long.has(k))) {
+        return fail(128, 'error: no cherry-pick or revert in progress', 'fatal: revert failed');
+      }
+      // The simulator has no editor: the proposed message is kept, as with --no-edit.
+      if (!o.positional.length) return fail(129, 'usage: git revert [--no-edit] <commit>...');
+      if (o.short.size || [...o.long.keys()].some((k) => !['no-edit', 'edit'].includes(k))) return notSimulated('Les options de git revert', newState);
+      if (o.positional.some((a) => a.includes('..'))) return notSimulated('git revert sur une plage de commits', newState);
+      const picks: string[] = [];
+      for (const arg of o.positional) {
+        const h = rev(arg);
+        if (!h) return fail(128, `fatal: bad revision '${arg}'`);
+        picks.push(h);
+      }
+      const merged = picks.find((h) => (commitOf(h).parents?.length ?? 0) > 1);
+      if (merged) return fail(128, `error: commit ${merged} is a merge but no -m option was given.`, 'fatal: revert failed');
+      const repo = openRepo(newState);
+      if (!g.refs![g.branch]) return notSimulated('git revert sur une branche sans commit', newState);
+      if (changes(repo.head, repo.index).length) {
+        return fail(128, 'error: your local changes would be overwritten by revert.', 'hint: commit your changes or stash them to proceed.', 'fatal: revert failed');
+      }
+      // The commit's change is merged backwards: from its own files to its parent's.
+      let state = g;
+      let current = repo.head;
+      const lines: OutputLine[] = [];
+      for (const h of picks) {
+        const c = commitOf(h);
+        const parent = c.parents?.[0] ? commitOf(c.parents[0]).tree ?? {} : {};
+        const result = threeWay(c.tree ?? {}, current, parent, `parent of ${short(h)} (${subject(c)})`);
+        if (Object.keys(result.conflicts).length) return notSimulated('Un conflit pendant git revert', newState);
+        if (!changes(current, result.tree).length) return notSimulated('Un revert qui ne change rien', newState);
+        const touched = changes(current, result.tree).map((x) => x.path);
+        const blocked = blockedBy({
+          local: touched.filter((p) => p in repo.index && repo.work[p] !== repo.index[p]),
+          inTheWay: touched.filter((p) => !(p in repo.index) && p in repo.work && repo.work[p] !== result.tree[p] && !ignoredBy(repo.rules, p, false)),
+        }, 'merge');
+        if (blocked.length) return { lines: [...blocked, err('fatal: revert failed')], newState, status: 128 };
+        const reverted = /^Revert "(.*)"$/.exec(subject(c));
+        const title = reverted ? `Reapply "${reverted[1]}"` : `Revert "${subject(c)}"`;
+        const commit = makeCommit(state, committer(newState), result.tree, [state.refs![state.branch]], `${title}\n\nThis reverts commit ${h}.`);
+        lines.push(
+          ...result.lines,
+          { text: `[${g.branch} ${short(commit.hash)}] ${title}`, type: 'success' },
+          ...statBlock(current, result.tree, g.modes ?? {}, true, false),
+        );
+        state = advance(state, commit);
+        current = result.tree;
+      }
+      const m = moveTo(repo, current);
+      setGit({ ...state, index: m.index }, m.root);
+      return { lines, newState };
+    }
+
     // ── git rebase ────────────────────────────────────────────────────────────
     case 'rebase': {
       if (!inRepo()) return notARepo();
@@ -3115,6 +3206,7 @@ export function handleGit(
     case '--version':
       return { lines: [{ text: 'git version 2.45.0 (simulated)', type: 'output' }], newState };
 
+    case '':
     case '--help':
     case 'help':
       return {
@@ -3138,6 +3230,7 @@ export function handleGit(
           { text: '  merge     Fusionner une branche dans la branche active', type: 'output' },
           { text: '  rebase    Rejouer des commits sur une autre base (historique linéaire)', type: 'output' },
           { text: '  cherry-pick  Ré-appliquer un commit précis sur la branche courante', type: 'output' },
+          { text: '  revert    Annuler un commit par un commit inverse', type: 'output' },
           { text: '  remote    Gérer les dépôts distants', type: 'output' },
           { text: '  push      Envoyer les commits vers le dépôt distant', type: 'output' },
           { text: '  pull      Récupérer et intégrer les commits distants', type: 'output' },
@@ -3151,11 +3244,20 @@ export function handleGit(
         newState,
       };
 
-    default:
+    default: {
+      // `git config alias.lg "log --oneline"`, then `git lg`. One level, and no `!shell` alias.
+      const alias = newState.gitConfig?.[`alias.${sub}`];
+      if (alias?.startsWith('!')) return notSimulated('Un alias qui lance une commande du shell', newState);
+      if (alias) {
+        const words = (alias.match(/"[^"]*"|'[^']*'|\S+/g) ?? []).map((w) => w.replace(/^(["'])(.*)\1$/, '$2'));
+        if (words.length && !newState.gitConfig?.[`alias.${words[0]}`]) return handleGit(newState, [...words, ...args.slice(1)], env, resolve);
+      }
+      if (REAL_COMMANDS.has(sub)) return notSimulated(`git ${sub}`, newState);
       return {
         lines: [{ text: `git: '${sub}' is not a git command. See 'git --help'.`, type: 'error' }],
         newState,
         status: 1,
       };
+    }
   }
 }

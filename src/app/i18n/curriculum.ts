@@ -99,6 +99,26 @@ export const CURRICULUM_EN: Record<string, ModuleText> = {
       cron: { title: 'cron — Schedule tasks' },
     },
   },
+  scripts: {
+    title: 'Scripts & automation',
+    lessons: {
+      conditions: { title: 'if — Let the script decide' },
+      boucles: { title: 'Loops — One command, a hundred files' },
+      arguments: { title: 'Arguments and exit codes — A script that works everywhere' },
+      renommer: { title: 'Batch renaming — Two hundred photos before noon' },
+      'lire-une-liste': { title: 'Reading a list — One file, one action per line' },
+      'mission-scripts': { title: 'Mission — The accountant\'s spreadsheets' },
+    },
+  },
+  personnaliser: {
+    title: 'Make your terminal your own',
+    lessons: {
+      raccourcis: { title: 'Aliases — Your own shortcuts' },
+      invite: { title: 'The prompt — A terminal you like' },
+      themes: { title: 'Themes and plugins — A terminal ready to use' },
+      'theme-perso': { title: 'Your own theme — Your colours, your segments' },
+    },
+  },
   reseau: {
     title: 'Network & SSH',
     lessons: {
@@ -175,6 +195,17 @@ export const CURRICULUM_EN: Record<string, ModuleText> = {
       'force-brute': { title: 'Brute force — Counting to understand' },
       'journal-web': { title: 'The log of a site — Following a visitor' },
       'mission-enquete': { title: 'Mission — The night of the bike shop' },
+    },
+  },
+  'securite-reseau': {
+    title: 'Network security',
+    lessons: {
+      'adresses-reseau': { title: 'Addresses and local network — Who can see me?' },
+      'ports-exposes': { title: 'Open ports — Which doors can be seen?' },
+      'dns-domaines-trompeurs': { title: 'DNS and deceptive domains — Who is writing to me?' },
+      'empreinte-serveur': { title: 'The fingerprint of a server — Is it really the one?' },
+      'pare-feu': { title: 'The firewall — Closed by default' },
+      'mission-reseau': { title: 'Mission — The audit of the bookshop' },
     },
   },
 };

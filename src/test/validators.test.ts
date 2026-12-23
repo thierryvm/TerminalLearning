@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest';
 import {
-  validateOrientation,
   validatePwd,
   validateLs,
   validateLsLa,
@@ -50,20 +49,6 @@ const macos = 'macos' as const;
 const win   = 'windows' as const;
 
 // ── Navigation ────────────────────────────────────────────────────────────────
-describe('validateOrientation', () => {
-  it('accepts "help"', () => expect(validateOrientation('help')).toBe(true));
-  it('accepts "HELP" (case insensitive)', () => expect(validateOrientation('HELP')).toBe(true));
-  // THI-316 — the lesson tip teaches `help <cmd>`; the engine simulates `man`.
-  it('accepts "help ls" (lesson teaches it)', () => expect(validateOrientation('help ls')).toBe(true));
-  it('accepts "man"', () => expect(validateOrientation('man')).toBe(true));
-  it('accepts "man ls"', () => expect(validateOrientation('man ls')).toBe(true));
-  // Engine does NOT execute these — must NOT validate on an error output.
-  it('rejects "whatis ls" (engine has no whatis)', () => expect(validateOrientation('whatis ls')).toBe(false));
-  it('rejects "apropos copy" (engine has no apropos)', () => expect(validateOrientation('apropos copy')).toBe(false));
-  it('rejects empty string', () => expect(validateOrientation('')).toBe(false));
-  it('rejects "ls"', () => expect(validateOrientation('ls')).toBe(false));
-});
-
 describe('validatePwd', () => {
   it('accepts "pwd" on linux', () => expect(validatePwd('pwd', linux)).toBe(true));
   it('accepts "pwd" on macos', () => expect(validatePwd('pwd', macos)).toBe(true));
@@ -77,7 +62,7 @@ describe('validatePwd', () => {
 describe('validateLs', () => {
   it('accepts "ls"', () => expect(validateLs('ls', linux)).toBe(true));
   it('accepts "ls -l"', () => expect(validateLs('ls -l', linux)).toBe(true));
-  it('rejects "ls documents" (another directory)', () => expect(validateLs('ls documents', linux)).toBe(false));
+  it('rejects "ls Documents" (another directory)', () => expect(validateLs('ls Documents', linux)).toBe(false));
   it('accepts "Get-ChildItem" on windows', () => expect(validateLs('Get-ChildItem', win)).toBe(true));
   it('accepts "dir" on windows', () => expect(validateLs('dir', win)).toBe(true));
   it('accepts "gci" on windows', () => expect(validateLs('gci', win)).toBe(true));
@@ -109,14 +94,14 @@ describe('validateCommandAnatomy', () => {
 });
 
 describe('validateCd', () => {
-  it('accepts "cd documents"', () => expect(validateCd('cd documents', linux)).toBe(true));
-  it('accepts "Set-Location documents" on windows', () => expect(validateCd('Set-Location documents', win)).toBe(true));
-  it('accepts "sl documents" on windows', () => expect(validateCd('sl documents', win)).toBe(true));
-  it('accepts "cd documents" on windows', () => expect(validateCd('cd documents', win)).toBe(true));
+  it('accepts "cd Documents"', () => expect(validateCd('cd Documents', linux)).toBe(true));
+  it('accepts "Set-Location Documents" on windows', () => expect(validateCd('Set-Location Documents', win)).toBe(true));
+  it('accepts "sl Documents" on windows', () => expect(validateCd('sl Documents', win)).toBe(true));
+  it('accepts "cd Documents" on windows', () => expect(validateCd('cd Documents', win)).toBe(true));
   // THI-316 — Tab-completion appends a trailing slash to a directory.
-  it('accepts "cd documents/" (tab-completion slash)', () => expect(validateCd('cd documents/', linux)).toBe(true));
-  it('accepts "cd documents/" on windows', () => expect(validateCd('cd documents/', win)).toBe(true));
-  it('rejects "cd downloads"', () => expect(validateCd('cd downloads', linux)).toBe(false));
+  it('accepts "cd Documents/" (tab-completion slash)', () => expect(validateCd('cd Documents/', linux)).toBe(true));
+  it('accepts "cd Documents/" on windows', () => expect(validateCd('cd Documents/', win)).toBe(true));
+  it('rejects "cd Downloads"', () => expect(validateCd('cd Downloads', linux)).toBe(false));
   it('rejects bare "cd"', () => expect(validateCd('cd', linux)).toBe(false));
 });
 
@@ -137,58 +122,58 @@ describe('validateTouch', () => {
 });
 
 describe('validateCp', () => {
-  it('accepts exact cp command', () => expect(validateCp('cp documents/notes.txt documents/notes-copy.txt', linux)).toBe(true));
-  it('accepts "copy-item ..." on windows', () => expect(validateCp('copy-item documents/notes.txt documents/notes-copy.txt', win)).toBe(true));
+  it('accepts exact cp command', () => expect(validateCp('cp Documents/notes.txt Documents/notes-copy.txt', linux)).toBe(true));
+  it('accepts "copy-item ..." on windows', () => expect(validateCp('copy-item Documents/notes.txt Documents/notes-copy.txt', win)).toBe(true));
   it('rejects "cp other.txt"', () => expect(validateCp('cp other.txt dest.txt', linux)).toBe(false));
 });
 
 describe('validateMv', () => {
-  it('accepts exact mv command', () => expect(validateMv('mv documents/rapport.md documents/rapport-final.md', linux)).toBe(true));
-  it('rejects wrong filename', () => expect(validateMv('mv documents/notes.txt documents/notes2.txt', linux)).toBe(false));
+  it('accepts exact mv command', () => expect(validateMv('mv Documents/rapport.md Documents/rapport-final.md', linux)).toBe(true));
+  it('rejects wrong filename', () => expect(validateMv('mv Documents/notes.txt Documents/notes2.txt', linux)).toBe(false));
 });
 
 describe('validateRm', () => {
-  it('accepts "rm documents/notes.txt"', () => expect(validateRm('rm documents/notes.txt', linux)).toBe(true));
-  it('accepts "del documents/notes.txt" on windows', () => expect(validateRm('del documents/notes.txt', win)).toBe(true));
+  it('accepts "rm Documents/notes.txt"', () => expect(validateRm('rm Documents/notes.txt', linux)).toBe(true));
+  it('accepts "del Documents/notes.txt" on windows', () => expect(validateRm('del Documents/notes.txt', win)).toBe(true));
   it('rejects "rm other.txt"', () => expect(validateRm('rm other.txt', linux)).toBe(false));
 });
 
 // ── Lecture ───────────────────────────────────────────────────────────────────
 describe('validateCat', () => {
-  it('accepts "cat documents/notes.txt"', () => expect(validateCat('cat documents/notes.txt', linux)).toBe(true));
-  it('accepts "Get-Content documents/notes.txt" on windows', () => expect(validateCat('Get-Content documents/notes.txt', win)).toBe(true));
-  it('accepts "type documents/notes.txt" on windows', () => expect(validateCat('type documents/notes.txt', win)).toBe(true));
+  it('accepts "cat Documents/notes.txt"', () => expect(validateCat('cat Documents/notes.txt', linux)).toBe(true));
+  it('accepts "Get-Content Documents/notes.txt" on windows', () => expect(validateCat('Get-Content Documents/notes.txt', win)).toBe(true));
+  it('accepts "type Documents/notes.txt" on windows', () => expect(validateCat('type Documents/notes.txt', win)).toBe(true));
   it('rejects "cat other.txt"', () => expect(validateCat('cat other.txt', linux)).toBe(false));
 });
 
 describe('validateHeadTail', () => {
-  it('accepts "head -n 3 documents/rapport.md"', () => expect(validateHeadTail('head -n 3 documents/rapport.md', linux)).toBe(true));
-  it('accepts "head -n 3 documents/rapport.md" on macos', () => expect(validateHeadTail('head -n 3 documents/rapport.md', macos)).toBe(true));
-  it('accepts windows pipeline with Get-Content + Select-Object', () => expect(validateHeadTail('Get-Content documents/rapport.md | Select-Object -First 3', win)).toBe(true));
-  it('rejects "head documents/rapport.md" (no -n)', () => expect(validateHeadTail('head documents/rapport.md', linux)).toBe(false));
+  it('accepts "head -n 3 Documents/rapport.md"', () => expect(validateHeadTail('head -n 3 Documents/rapport.md', linux)).toBe(true));
+  it('accepts "head -n 3 Documents/rapport.md" on macos', () => expect(validateHeadTail('head -n 3 Documents/rapport.md', macos)).toBe(true));
+  it('accepts windows pipeline with Get-Content + Select-Object', () => expect(validateHeadTail('Get-Content Documents/rapport.md | Select-Object -First 3', win)).toBe(true));
+  it('rejects "head Documents/rapport.md" (no -n)', () => expect(validateHeadTail('head Documents/rapport.md', linux)).toBe(false));
 });
 
 describe('validateGrep', () => {
-  it('accepts "grep important documents/notes.txt"', () => expect(validateGrep('grep important documents/notes.txt', linux)).toBe(true));
-  it('accepts "grep -i important documents/notes.txt"', () => expect(validateGrep('grep -i important documents/notes.txt', linux)).toBe(true));
-  it('accepts "Select-String important documents/notes.txt" on windows', () => expect(validateGrep('Select-String important documents/notes.txt', win)).toBe(true));
+  it('accepts "grep important Documents/notes.txt"', () => expect(validateGrep('grep important Documents/notes.txt', linux)).toBe(true));
+  it('accepts "grep -i important Documents/notes.txt"', () => expect(validateGrep('grep -i important Documents/notes.txt', linux)).toBe(true));
+  it('accepts "Select-String important Documents/notes.txt" on windows', () => expect(validateGrep('Select-String important Documents/notes.txt', win)).toBe(true));
   it('rejects "grep other file.txt"', () => expect(validateGrep('grep other file.txt', linux)).toBe(false));
 });
 
 describe('validateWc', () => {
-  it('accepts "wc -l documents/rapport.md"', () => expect(validateWc('wc -l documents/rapport.md', linux)).toBe(true));
-  it('accepts windows (.content).Count pattern', () => expect(validateWc('(Get-Content documents/rapport.md).Count', win)).toBe(true));
-  it('rejects "wc documents/rapport.md" (no -l)', () => expect(validateWc('wc documents/rapport.md', linux)).toBe(false));
+  it('accepts "wc -l Documents/rapport.md"', () => expect(validateWc('wc -l Documents/rapport.md', linux)).toBe(true));
+  it('accepts windows (.content).Count pattern', () => expect(validateWc('(Get-Content Documents/rapport.md).Count', win)).toBe(true));
+  it('rejects "wc Documents/rapport.md" (no -l)', () => expect(validateWc('wc Documents/rapport.md', linux)).toBe(false));
   it('rejects "wc -l other.txt"', () => expect(validateWc('wc -l other.txt', linux)).toBe(false));
 });
 
 // ── Permissions ───────────────────────────────────────────────────────────────
 describe('validateComprendrePermissions', () => {
   it('accepts "ls -l"', () => expect(validateComprendrePermissions('ls -l', linux)).toBe(true));
-  it('accepts "Get-Acl" on windows', () => expect(validateComprendrePermissions('Get-Acl documents/notes.txt', win)).toBe(true));
-  it('accepts "icacls" on windows', () => expect(validateComprendrePermissions('icacls documents/notes.txt', win)).toBe(true));
+  it('accepts "Get-Acl" on windows', () => expect(validateComprendrePermissions('Get-Acl Documents/notes.txt', win)).toBe(true));
+  it('accepts "icacls" on windows', () => expect(validateComprendrePermissions('icacls Documents/notes.txt', win)).toBe(true));
   it('rejects another file or folder', () => {
-    expect(validateComprendrePermissions('ls -l documents', linux)).toBe(false);
+    expect(validateComprendrePermissions('ls -l Documents', linux)).toBe(false);
     expect(validateComprendrePermissions('Get-Acl projets/script.sh', win)).toBe(false);
   });
   it('rejects "ls"', () => expect(validateComprendrePermissions('ls', linux)).toBe(false));
@@ -396,11 +381,11 @@ describe('validateSsh', () => {
 });
 
 describe('validateScp', () => {
-  it('accepts valid scp command', () => expect(validateScp('scp documents/notes.txt user@serveur.example.com:/home/user/')).toBe(true));
+  it('accepts valid scp command', () => expect(validateScp('scp Documents/notes.txt user@serveur.example.com:/home/user/')).toBe(true));
   it('rejects another file, account or server, and the copy the other way', () => {
     expect(validateScp('scp fichier.txt user@serveur.example.com:/home/user/')).toBe(false);
-    expect(validateScp('scp documents/notes.txt root@serveur.example.com:/home/user/')).toBe(false);
-    expect(validateScp('scp user@serveur.example.com:/home/user/notes.txt documents/')).toBe(false);
+    expect(validateScp('scp Documents/notes.txt root@serveur.example.com:/home/user/')).toBe(false);
+    expect(validateScp('scp user@serveur.example.com:/home/user/notes.txt Documents/')).toBe(false);
   });
   it('rejects "scp file.txt"', () => expect(validateScp('scp file.txt')).toBe(false));
 });
@@ -440,29 +425,29 @@ describe('security — injection attempts on validators', () => {
 // ── Audit du 14 décembre 2026, lot 4 : chemins équivalents et validateurs stricts ──
 describe('path validators accept ./ and ~/ from the home directory', () => {
   it('cat', () => {
-    expect(validateCat('cat ./documents/notes.txt', linux)).toBe(true);
-    expect(validateCat('cat ~/documents/notes.txt', linux)).toBe(true);
-    expect(validateCat('Get-Content ./documents/notes.txt', win)).toBe(true);
+    expect(validateCat('cat ./Documents/notes.txt', linux)).toBe(true);
+    expect(validateCat('cat ~/Documents/notes.txt', linux)).toBe(true);
+    expect(validateCat('Get-Content ./Documents/notes.txt', win)).toBe(true);
   });
   it('cp, mv, rm', () => {
-    expect(validateCp('cp ./documents/notes.txt ./documents/notes-copy.txt', linux)).toBe(true);
-    expect(validateMv('mv ~/documents/rapport.md ~/documents/rapport-final.md', macos)).toBe(true);
-    expect(validateRm('rm ./documents/notes.txt', linux)).toBe(true);
+    expect(validateCp('cp ./Documents/notes.txt ./Documents/notes-copy.txt', linux)).toBe(true);
+    expect(validateMv('mv ~/Documents/rapport.md ~/Documents/rapport-final.md', macos)).toBe(true);
+    expect(validateRm('rm ./Documents/notes.txt', linux)).toBe(true);
   });
   it('cd and mkdir', () => {
-    expect(validateCd('cd ./documents', linux)).toBe(true);
-    expect(validateCd('cd ~/documents/', linux)).toBe(true);
+    expect(validateCd('cd ./Documents', linux)).toBe(true);
+    expect(validateCd('cd ~/Documents/', linux)).toBe(true);
     expect(validateMkdir('mkdir ./test', linux)).toBe(true);
     expect(validateMkdir('mkdir test/', linux)).toBe(true);
   });
   it('grep: the prefix is accepted on the file, never on the pattern', () => {
-    expect(validateGrep('grep important ./documents/notes.txt', linux)).toBe(true);
-    expect(validateGrep('grep ~/important documents/notes.txt', linux)).toBe(false);
-    expect(validateGrep('grep ./important documents/notes.txt', linux)).toBe(false);
+    expect(validateGrep('grep important ./Documents/notes.txt', linux)).toBe(true);
+    expect(validateGrep('grep ~/important Documents/notes.txt', linux)).toBe(false);
+    expect(validateGrep('grep ./important Documents/notes.txt', linux)).toBe(false);
   });
   it('still rejects another file', () => {
-    expect(validateCat('cat ./documents/rapport.md', linux)).toBe(false);
-    expect(validateCat('cat ../documents/notes.txt', linux)).toBe(false);
+    expect(validateCat('cat ./Documents/rapport.md', linux)).toBe(false);
+    expect(validateCat('cat ../Documents/notes.txt', linux)).toBe(false);
   });
 });
 
@@ -500,37 +485,37 @@ describe('validateChmod on windows teaches RemoteSigned only', () => {
 // Audit of 21/12/2026: wrong answers that used to pass, right ones that were refused.
 describe('validators — audit of December 2026', () => {
   it.each([
-    ['another file name', validateCp, 'cp documents/notes.txt documents/notes-copy.txt-oops', win],
-    ['another file name', validateMv, 'mv documents/rapport.md documents/rapport-final.mdx', win],
-    ['-WhatIf removes nothing', validateRm, 'Remove-Item documents/notes.txt -WhatIf', win],
-    ['another file', validateCat, 'Get-Content documents/notes.txt.bak', win],
+    ['another file name', validateCp, 'cp Documents/notes.txt Documents/notes-copy.txt-oops', win],
+    ['another file name', validateMv, 'mv Documents/rapport.md Documents/rapport-final.mdx', win],
+    ['-WhatIf removes nothing', validateRm, 'Remove-Item Documents/notes.txt -WhatIf', win],
+    ['another file', validateCat, 'Get-Content Documents/notes.txt.bak', win],
     ['another file', validateTouch, 'New-Item memo.txt.bak', win],
     ['a folder, not a file', validateTouch, 'New-Item memo.txt -ItemType Directory', win],
-    ['another file', validateGrep, 'Select-String important documents/notes.txt.bak', win],
-    ['positional pattern and path swapped', validateGrep, 'Select-String documents/notes.txt important', win],
-    ['30 lines, not 3', validateHeadTail, 'Get-Content documents/rapport.md | Select-Object -First 30', win],
-    ['a grant, not a reading', validateComprendrePermissions, 'icacls documents/notes.txt /grant Everyone:F', win],
-    ['a reset, not a reading', validateComprendrePermissions, 'icacls documents/notes.txt /reset', win],
+    ['another file', validateGrep, 'Select-String important Documents/notes.txt.bak', win],
+    ['positional pattern and path swapped', validateGrep, 'Select-String Documents/notes.txt important', win],
+    ['30 lines, not 3', validateHeadTail, 'Get-Content Documents/rapport.md | Select-Object -First 30', win],
+    ['a grant, not a reading', validateComprendrePermissions, 'icacls Documents/notes.txt /grant Everyone:F', win],
+    ['a reset, not a reading', validateComprendrePermissions, 'icacls Documents/notes.txt /reset', win],
     ['no hidden files', validateLsLa, 'ls -lh', linux],
-    ['another number', validateHeadTail, 'head -30 documents/rapport.md', linux],
+    ['another number', validateHeadTail, 'head -30 Documents/rapport.md', linux],
   ] as const)('rejects %s', (_why, validate, command, env) => expect(validate(command, env)).toBe(false));
 
   it.each([
     [validateLsLa, 'ls -Force', win],
     [validateLsLa, 'Get-ChildItem -Path . -Force', win],
     [validateLsLa, 'ls -lha', linux],
-    [validateHeadTail, 'head -3 documents/rapport.md', linux],
-    [validateHeadTail, 'head -n3 documents/rapport.md', macos],
-    [validateHeadTail, 'Get-Content documents/rapport.md -TotalCount 3', win],
-    [validateGrep, 'Select-String -Pattern important -Path documents/notes.txt', win],
-    [validateGrep, 'Select-String -Path documents/notes.txt -Pattern "important"', win],
-    [validateCp, 'Copy-Item -Path documents/notes.txt -Destination documents/notes-copy.txt', win],
-    [validateCp, 'cp "documents/notes.txt" "documents/notes-copy.txt"', linux],
+    [validateHeadTail, 'head -3 Documents/rapport.md', linux],
+    [validateHeadTail, 'head -n3 Documents/rapport.md', macos],
+    [validateHeadTail, 'Get-Content Documents/rapport.md -TotalCount 3', win],
+    [validateGrep, 'Select-String -Pattern important -Path Documents/notes.txt', win],
+    [validateGrep, 'Select-String -Path Documents/notes.txt -Pattern "important"', win],
+    [validateCp, 'Copy-Item -Path Documents/notes.txt -Destination Documents/notes-copy.txt', win],
+    [validateCp, 'cp "Documents/notes.txt" "Documents/notes-copy.txt"', linux],
     [validateChmod, 'chmod a+x projets/script.sh', linux],
     [validateChmod, 'Set-ExecutionPolicy -Scope CurrentUser RemoteSigned', win],
     [validatePipes, 'ls|wc -l', linux],
-    [validateCd, 'cd /home/user/documents', linux],
-    [validateCd, 'cd C:/Users/user/documents', win],
+    [validateCd, 'cd /home/user/Documents', linux],
+    [validateCd, 'cd C:/Users/user/Documents', win],
     [validateComprendrePermissions, 'ls -la', linux],
     [validateOwnScript, './mon-script.sh', linux],
     [validateOwnScript, './mon-script.ps1', win],

@@ -5,18 +5,47 @@
  * repository would.
  */
 import type { DirectoryNode, FSNode, TerminalEnv } from './types';
+import { currentAccount } from './account';
 import { ownerCanExecute } from './modeBits';
 
 /** Files of a tree: path relative to the repository (`docs/n.txt`) → content. */
 export type Tree = Record<string, string>;
 
+/** Set while an answer is checked on a disk that ignores case (see onDiskOf). */
+let foldsCase = false;
+
+/**
+ * Runs a check as the disk of `env` sees names: on macOS and Windows, a folder
+ * made as `Archives` is the `archives` the exercise asked for. Linux tells them apart.
+ */
+export function onDiskOf<T>(env: TerminalEnv, check: () => T): T {
+  const before = foldsCase;
+  foldsCase = env !== 'linux';
+  try {
+    return check();
+  } finally {
+    foldsCase = before;
+  }
+}
+
+/** The entry called `name` in `dir`, if any. */
+export function childOf(dir: DirectoryNode, name: string): FSNode | undefined {
+  // Own names only: a file called `constructor` does not exist by itself.
+  if (Object.prototype.hasOwnProperty.call(dir.children, name)) return dir.children[name];
+  if (!foldsCase) return undefined;
+  const found = Object.keys(dir.children).find((n) => n.toLowerCase() === name.toLowerCase());
+  return found === undefined ? undefined : dir.children[found];
+}
+
+/** Two paths that lead to the same place on that disk. */
+export const samePath = (a: string, b: string): boolean => (foldsCase ? a.toLowerCase() === b.toLowerCase() : a === b);
+
 export function nodeAt(root: DirectoryNode, path: string[]): FSNode | null {
   let current: FSNode = root;
   for (const seg of path) {
     if (current.type !== 'directory') return null;
-    // Own names only: a file called `constructor` does not exist by itself.
-    if (!Object.prototype.hasOwnProperty.call(current.children, seg)) return null;
-    const child: FSNode = current.children[seg];
+    const child = childOf(current, seg);
+    if (!child) return null;
     current = child;
   }
   return current;
@@ -75,13 +104,13 @@ function place(root: DirectoryNode, path: string[], content: string | null): Dir
     if (content === null) delete children[head];
     else {
       const permissions = existing?.type === 'file' ? existing.permissions : '-rw-r--r--';
-      children[head] = { type: 'file', content, permissions, owner: 'user', group: 'user', size: content.length };
+      children[head] = { type: 'file', content, permissions, owner: currentAccount(), group: currentAccount(), size: content.length };
     }
     return { ...root, children };
   }
   const dir: DirectoryNode = existing?.type === 'directory'
     ? existing
-    : { type: 'directory', children: {}, permissions: 'drwxr-xr-x', owner: 'user', group: 'user' };
+    : { type: 'directory', children: {}, permissions: 'drwxr-xr-x', owner: currentAccount(), group: currentAccount() };
   if (content === null && existing?.type !== 'directory') return root;
   const child = place(dir, rest, content);
   // Git removes the directories a deletion leaves empty. The repository root
@@ -193,7 +222,9 @@ export function decidingRule(rules: IgnoreRule[], path: string, isDir: boolean):
  * (`l3`) differs from the same text followed by a newline (`l3\n`), as in git.
  */
 export function splitLines(content: string): string[] {
-  if (!content) return [];
+  // Trees are plain objects: a file called `constructor` that one side lacks
+  // reads there as an inherited function, which is an absent file.
+  if (typeof content !== 'string' || !content) return [];
   const lines = content.split('\n').map((l) => `${l}\n`);
   if (content.endsWith('\n')) lines.pop();
   else lines[lines.length - 1] = lines[lines.length - 1].slice(0, -1);

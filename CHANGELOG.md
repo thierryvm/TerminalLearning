@@ -5,6 +5,330 @@
 
 ---
 
+## 📜 23 décembre 2026 — Un module pour écrire de vrais scripts
+
+*Module Scripts & automatisation · 6 leçons · français et anglais · trois systèmes*
+
+**Le défi :** presque toutes les formations comparées aux 8 parcours enseignent les scripts. Ici, une seule leçon en parlait.
+
+**La décision :** six leçons, juste après Variables & Scripts : décider avec `if`, répéter avec une boucle, recevoir un argument et rendre un code, renommer en série après un essai à blanc, lire une liste ligne par ligne, puis une mission sans indice de commande. Chaque exercice se joue en bash, en zsh et en PowerShell, et refuse les réponses qui abîment les fichiers. Au passage, le terminal apprend `Rename-Item -WhatIf`, qui montre un renommage sans le faire.
+
+**L'impact :** 16 modules, 111 leçons. Les 8 parcours passent par ces leçons, et deux compétences qui attendaient ce module peuvent enfin s'apprendre : rejouer une analyse, renommer en série.
+
+---
+
+## 🪟 23 décembre 2026 — Les boucles arrivent sous Windows
+
+*Moteur · PowerShell · deuxième étape du module Scripts*
+
+**Le défi :** les boucles et les conditions marchaient sur Linux et macOS, pas dans PowerShell. Un élève sous Windows aurait suivi les leçons de scripts sans pouvoir les pratiquer.
+
+**La décision :** `foreach`, `if`, `for`, `while`, `do`, les fonctions et les scripts à paramètres (`param`) s'exécutent. Une variable garde un nombre, une liste ou des fichiers, avec leurs propriétés (`.Name`, `.Extension`…), ce qui permet de renommer en série avec `Rename-Item`. Les réponses attendues viennent d'un vrai PowerShell 7.7.1. Ce qui n'est pas simulé (`switch`, `try`) le dit clairement.
+
+**L'impact :** les trois systèmes sont prêts pour les leçons de scripts, qui arrivent ensuite.
+
+---
+
+## 🔁 23 décembre 2026 — Le terminal fait des boucles
+
+*Moteur · bash et zsh · première étape du module Scripts*
+
+**Le défi :** une boucle ou une condition recevait une excuse : « non simulé ». Impossible d'enseigner les scripts, le manque le plus fréquent des 8 parcours.
+
+**La décision :** `if`, `for`, `while`, `until`, les fonctions, `read` et `set -e` s'exécutent pour de bon, au clavier comme dans un script écrit sur plusieurs lignes. Les réponses attendues viennent de vrais bash 5.2 et zsh 5.9. Une boucle sans fin s'arrête avec une explication au lieu de figer la page. Ce qui n'est pas simulé (`case`, `((…))`, les boucles de PowerShell) le dit clairement.
+
+**L'impact :** le terminal est prêt, sur Linux et macOS, pour les leçons de scripts. PowerShell suit.
+
+---
+
+## 🧭 23 décembre 2026 — Les 8 parcours comparés aux formations du même métier
+
+*Parcours par métier · 8 parcours · 3 ressources gratuites ajoutées*
+
+**Le défi :** seul le parcours de hacking éthique avait été comparé aux formations de son domaine. Rien ne disait ce qui manquait aux autres pour préparer un vrai métier.
+
+**La décision :** chaque parcours a été mis face aux programmes publiés pour le même métier, sources à l'appui. Le verdict est écrit noir sur blanc : aucun ne suffit seul pour exercer. Le manque le plus fréquent, écrire des scripts, passe en tête du plan. Python pour la data commencera plus tard, par une seule leçon d'essai. En attendant, le parcours Data renvoie vers trois cours gratuits de Python et de SQL.
+
+**L'impact :** l'ordre des prochaines leçons suit ce que les métiers demandent. La comparaison devient une règle du projet, à refaire chaque année.
+
+---
+
+## 🔗 23 décembre 2026 — Des fiches et des leçons qui se répondent
+
+*Référence · leçon cron · français et anglais*
+
+**Le défi :** la fiche d'une commande ne menait à aucune leçon, et une leçon ne disait pas où trouver toutes ses options. Et les fiches les plus cherchées, comme `cron` ou `git pull`, montraient peu de cas réels.
+
+**La décision :** chaque leçon ouvre les fiches de ses commandes, et chaque fiche mène à la leçon où l'on s'exerce. Les fiches cron, git add, git pull, git clone, git branch, zip, tree, kill, chown et brew gagnent des exemples concrets. La leçon cron donne les horaires les plus demandés et explique pourquoi un script marche à la main mais pas dans cron.
+
+**L'impact :** on passe de « comment écrire ça ? » à « je m'exerce » en un clic, dans les deux sens.
+
+---
+
+## 📱 23 décembre 2026 — Le vrai Safari dit ce qu'il cache
+
+*Terminal sur téléphone · leçons et épreuves · test sur iPhone simulé*
+
+**Le défi :** sur téléphone, une barre propose les touches difficiles à trouver, comme `|` ou `~`. Elle n'avait été vérifiée que dans une imitation d'iPhone. Dans le vrai Safari, clavier ouvert, les boutons flottants du navigateur la recouvraient à moitié : viser `|` touchait Safari, pas le terminal.
+
+**La décision :** quand le clavier s'ouvre pour le terminal, l'application se loge dans la place qui reste au-dessus. Et chaque changement de l'application passe désormais dans le Safari d'un iPhone simulé avant d'être mis en ligne. Le robot y tape au doigt, sur le clavier de l'iPhone.
+
+**L'impact :** la ligne de commande et les touches restent visibles et utilisables. Le test est gratuit ; il ne remplace pas un vrai téléphone pour la vitesse ou l'application installée.
+
+---
+
+## 🚪 23 décembre 2026 — Une porte d'entrée plus directe
+
+*Accueil · confidentialité · français et anglais*
+
+**Le défi :** le texte de l'accueil n'apparaissait qu'une fois le code chargé : un robot qui n'exécute pas JavaScript recevait une page vide. Le bouton « Commencer » menait à un tableau de bord, alors qu'un débutant attend sa première leçon. Et nos propres visites se mêlaient à celles des élèves.
+
+**La décision :** l'accueil est servi avec tout son texte, dans les deux langues, sans rien changer à l'écran. « Commencer » ouvre la première leçon pour un nouveau venu, et le tableau de bord pour qui a déjà avancé, choisi un parcours ou créé un compte. La page Confidentialité a un bouton pour ne plus être compté dans la mesure d'audience.
+
+**L'impact :** l'accueil se lit avant même que l'application démarre, et chacun peut refuser d'être compté en un clic.
+
+---
+
+## 🎨 22 décembre 2026 — Un module pour un terminal à son goût
+
+*Personnaliser son terminal · 1 module · 1 leçon · 15 modules et 105 leçons en tout*
+
+**Le défi :** les leçons sur les raccourcis, l'invite et les thèmes étaient rangées au milieu de Variables & Scripts. Qui venait seulement pour décorer son terminal ne les trouvait pas. Et un thème tout fait impose ses couleurs, parfois trop vives.
+
+**La décision :** elles ont maintenant leur module, « Personnaliser son terminal », ouvert à tous sans prérequis. Une quatrième leçon va plus loin : choisir ses segments, trouver ses couleurs, écrire son propre thème avec Starship, Oh My Zsh ou Oh My Posh. Le terminal dessine le thème de l'élève, comparé aux vrais outils, et prévient quand un texte devient illisible.
+
+**L'impact :** un module qu'on trouve du premier coup d'œil. Les leçons déjà réussies le restent, et les anciens liens mènent à la bonne page.
+
+---
+
+## 🧹 22 décembre 2026 — Des consignes plus courtes pour l'IA qui code le projet
+
+*Coulisses · `CLAUDE.md` · 318 lignes devenues une centaine*
+
+**Le défi :** le fichier de règles lu par Claude à chaque session avait gonflé jusqu'à 318 lignes, alors que la documentation officielle conseille d'en rester sous 200. Quelques phrases n'étaient plus vraies.
+
+**La décision :** le fichier garde ce qui sert à chaque fois. Le reste se charge quand Claude ouvre les fichiers concernés (leçons, interface, sécurité, textes publics) ou se lit à la demande dans `docs/processes`. Le tri n'a assoupli aucune règle. Une seule a changé ensuite, sur décision de Thierry : Claude met en ligne seul ce qui a passé tous les contrôles, et demande toujours son accord pour la sécurité, la base de données et les dépenses.
+
+**L'impact :** un test refuse désormais un fichier trop long ou une règle qui vise un fichier disparu.
+
+---
+
+## 🔗 22 décembre 2026 — Un lien partagé dit enfin ce qu'il contient
+
+*Partage · toutes les pages · français et anglais*
+
+**Le défi :** partagée sur WhatsApp, LinkedIn ou Discord, chaque page montrait la même image, en français même pour les pages anglaises. Une invitation à rejoindre une classe ou une attestation s'affichait comme la page d'accueil.
+
+**La décision :** chaque page a maintenant sa propre image, avec son titre, sa couleur et son icône. Ces images sont dessinées à chaque mise en ligne à partir des textes du site, et le terminal de l'accueil montre les réponses du vrai simulateur.
+
+**L'impact :** on sait ce qu'on ouvre avant de cliquer. Le nom du titulaire d'une attestation n'apparaît jamais dans l'aperçu.
+
+---
+
+## 📱 22 décembre 2026 — Toutes les touches des exercices sur téléphone
+
+*Terminal · mobile · PowerShell*
+
+**Le défi :** sur téléphone, la barre de touches au-dessus du clavier avait été pensée pour Linux. `\`, `{ }`, `( )`, `[ ]`, `_`, `=` ou `:` n'y étaient pas, alors que plus de la moitié des exercices Windows en demandent au moins un.
+
+**La décision :** la barre contient maintenant tous les caractères spéciaux des exercices, et leur ordre suit le système choisi : sous Windows, `\` vient juste après `|`. Un test compare la barre aux réponses de toutes les leçons.
+
+**L'impact :** plus besoin de fouiller le clavier du téléphone pour taper un chemin Windows ou un bloc PowerShell.
+
+---
+
+## ✨ 22 décembre 2026 — Des thèmes, et la branche Git sous les yeux
+
+*Variables & Scripts · 1 leçon · 104 leçons en tout*
+
+**Le défi :** l'élève savait dessiner son invite, mais pas installer celle que tout le monde admire : des segments de couleur, des icônes, et la branche Git toujours visible. Les outils qui la dessinent étaient cités, jamais essayés.
+
+**La décision :** une troisième leçon suit l'invite. Chaque système a son outil : Starship sous Linux, Oh My Zsh sur Mac, Oh My Posh sous Windows. Le terminal de l'application affiche trois thèmes au choix par système, recopiés des vrais outils, sans police à installer. L'exercice finit par un menu secret : une commande `menu` qui montre son propre aide-mémoire.
+
+**L'impact :** un terminal qui donne envie d'y revenir, et une branche qu'on ne peut plus confondre. La leçon rappelle aussi qu'un thème est un programme, à prendre à la source.
+
+---
+
+## 🔒 22 décembre 2026 — Le terminal refuse ce qu'une vraie machine refuserait
+
+*Réseau · SSH · PowerShell · module IA*
+
+**Le défi :** une adresse inventée répondait toujours, `ssh-keygen` créait la clé sans rien demander, bash et zsh acceptaient les commandes PowerShell, un script `.ps1` se lançait sans autorisation, et le module IA validait des réponses à côté, comme un commit « maj ».
+
+**La décision :** un nom qui ne peut pas exister échoue avec le message de l'outil. `ssh-keygen` pose ses questions, et la phrase secrète reste invisible. Sous Windows, `.\bonjour.ps1` demande d'abord `Set-ExecutionPolicy`. Le module IA attend une réponse précise et dit ce qui manque. Une faute de frappe qui ressemble à une vraie adresse répond encore : le simulateur n'a pas d'annuaire du web.
+
+**L'impact :** les erreurs que l'élève apprend à lire ici sont celles qu'il rencontrera.
+
+---
+
+## 🧭 22 décembre 2026 — Des exercices et un terminal moins complaisants
+
+*Journaux · comparaison · réseau · droits*
+
+**Le défi :** un classement rempli d'heures et de numéros, une enquête qui listait toutes les réponses ou une comparaison à l'envers étaient validés. `ping -c 4` envoyait 3 paquets, et `chmod 000` n'empêchait pas de lire son propre fichier.
+
+**La décision :** ces réponses ne passent plus, avec une explication. `ping` suit le nombre demandé, `help` couvre les commandes réseau et `git`, les droits s'appliquent aussi au propriétaire, et `sort f > f` vide `f`, comme dans un vrai shell. Sous Windows, le script `.sh` de la leçon se lance avec `bash`, comme le dit la consigne.
+
+**L'impact :** ce que l'élève apprend ici tient aussi sur une vraie machine.
+
+---
+
+## ✏️ 22 décembre 2026 — Les premiers gestes d'un débutant
+
+*Terminal · PowerShell et bash*
+
+**Le défi :** des commandes toutes simples échouaient : `Rename-Item`, `ren`, `cd..`, `pkill`, et `Copy-Item` sans destination répondait avec un message de Linux.
+
+**La décision :** le terminal les comprend maintenant. Devant `rm -rf / --no-preserve-root`, il explique pourquoi rien n'est supprimé, au lieu de se taire.
+
+**L'impact :** les commandes présentées dans les leçons sur les processus et les fichiers répondent.
+
+---
+
+## 🔎 22 décembre 2026 — Le terminal répond plus juste
+
+*Terminal · aide · PowerShell et bash*
+
+**Le défi :** certaines réponses trompaient un débutant : `crontab -r` ne supprimait rien, `sudo -i` annonçait root sans le donner, PowerShell listait des variables Linux, et `help sort` ne savait rien.
+
+**La décision :** ces commandes disent maintenant ce qui se passe vraiment. `help` connaît `sort`, `uniq`, `cut`, `diff`, `find` et `sha256sum`, et deux exemples de leçon sont corrigés.
+
+**L'impact :** ce que la théorie montre et ce que le terminal répond se contredisent moins.
+
+---
+
+## 🌿 22 décembre 2026 — Chaque dossier garde son dépôt Git
+
+*Terminal · module Git · trois systèmes*
+
+**Le défi :** le terminal ne connaissait qu'un dépôt à la fois. Créer ou cloner un second projet faisait « disparaître » le premier, et des commandes citées par les leçons répondaient « not a git command ».
+
+**La décision :** chaque dossier garde son dépôt. `git revert` et les alias (`git config alias.lg`) fonctionnent, et une vraie commande non jouée ici, comme `git reflog`, se dit « non simulée ».
+
+**L'impact :** un débutant peut suivre la théorie de bout en bout sans perdre son exercice.
+
+---
+
+## 🧪 22 décembre 2026 — Un « bravo » doit se mériter
+
+*Exercices · terminal · trois systèmes*
+
+**Le défi :** un passage complet de l'application, avec les réflexes d'un débutant, a montré des « bravo » donnés à tort : `chmod -R 777 .`, `chown -R` sur tout le système, un dossier `Test` au lieu de `test` sous Linux, un script qui affiche le mot « date » au lieu de la date, ou un `git stash drop` qui détruit le travail. Il a aussi trouvé des noms comme `constructor` qui faisaient planter la page.
+
+**La décision :** ces réponses ne passent plus, et le terminal explique pourquoi. `ping -c` réclame son nombre, et `$env:PRENOM = Alice` sans guillemets échoue comme dans PowerShell. Les noms spéciaux sont traités comme des noms ordinaires.
+
+**L'impact :** les bonnes réponses passent comme avant, et les mauvaises habitudes ne sont plus récompensées.
+
+---
+
+## 👤 22 décembre 2026 — Le terminal porte ton prénom
+
+*Terminal · leçons · profil*
+
+**Le défi :** connecté ou non, l'élève s'appelait toujours `user`. Une première tentative, en décembre, avait cassé les leçons sur les droits : le terminal portait le nom de l'élève, mais les fichiers restaient à `user`.
+
+**La décision :** un élève connecté voit son prénom partout où un vrai système l'écrit : l'invite, le dossier personnel, `whoami`, `ls -l`, git, et les exemples des leçons à côté. Un pseudo se choisit sur la page Profil, avec un aperçu. Le nom est nettoyé (sans accent, 16 caractères au plus) et ne vient jamais de l'adresse e-mail. En coulisses, les exercices sont toujours jugés sur le compte `user` : le nom n'est qu'une vue.
+
+**L'impact :** `PS C:\Users\thierry>` au lieu de `PS C:\Users\user>`. Un test rejoue la réponse de chaque exercice sous sept noms, sur les trois systèmes. Les visiteurs gardent `user`.
+
+---
+
+## 🪟 22 décembre 2026 — Le dossier personnel d'un vrai Windows
+
+*Terminal · leçons · mode Windows*
+
+**Le défi :** en mode Windows, `Get-ChildItem` montrait `.bashrc`, `.profile` et `.zshrc`. Ce sont les fichiers de configuration de Linux et de macOS : un PC neuf ne les a pas. Il manquait aussi les dossiers que Windows crée pour chaque compte.
+
+**La décision :** ces trois fichiers disparaissent du mode Windows. Le dossier personnel contient maintenant `Contacts`, `Desktop`, `Documents`, `Downloads`, `Favorites`, `Links`, `Music`, `Pictures`, `Saved Games`, `Searches` et `Videos`, avec le mode `d-r--` que PowerShell affiche pour eux. Les leçons et l'accueil suivent, en français et en anglais.
+
+**L'impact :** l'élève sous Windows retrouve dans la leçon les dossiers de son propre ordinateur. Les leçons déjà réussies le restent.
+
+---
+
+## 🎨 22 décembre 2026 — Un terminal à votre goût
+
+*Variables & Scripts · 2 leçons · 103 leçons en tout*
+
+**Le défi :** la leçon sur `~/.bashrc` montrait le fichier de configuration, puis s'arrêtait là. Rien n'expliquait comment créer ses raccourcis ni changer ce que le terminal affiche avant chaque commande.
+
+**La décision :** deux leçons placées juste après elle, quand l'élève sait où écrire. « Alias — Vos propres raccourcis » fait garder un raccourci pour de bon, après une copie de sécurité. « L'invite — Un terminal à votre goût » fait dessiner sa propre invite, en couleur, et le terminal de l'application l'affiche pour de vrai. Chaque système a sa méthode : `PS1` sous Linux, `PROMPT` sur Mac, une fonction `prompt` dans PowerShell. Starship, Oh My Posh et Oh My Zsh sont présentés, pas simulés.
+
+**L'impact :** 103 leçons en français et en anglais, reliées aux parcours développement et administration système. Les réponses attendues ont été relevées dans de vrais bash, zsh et PowerShell. Au passage, les listes des encadrés de toutes les leçons s'affichent une ligne par point.
+
+---
+
+## 🛡️ 22 décembre 2026 — Trois retouches qu'on ne voit presque pas
+
+*Accueil · tuteur IA · vie privée*
+
+**Le défi :** les animations de l'accueil montraient des réponses que le terminal ne donne pas. Un navigateur qui bloque le stockage provoquait une erreur sur les pages avec le tuteur. Et les mesures de vitesse envoyées au suivi d'erreurs gardaient des identifiants dans les adresses.
+
+**La décision :** les animations ne montrent que ce que le terminal affiche, et un test rejoue leurs commandes. Le tuteur lit un stockage bloqué comme « aucune clé ». Les adresses sont nettoyées avant l'envoi, et l'adresse IP n'est plus demandée.
+
+**L'impact :** un accueil qui dit vrai, moins de données envoyées, et une erreur en moins.
+
+---
+
+## 📁 22 décembre 2026 — Documents prend sa majuscule
+
+*Terminal · leçons · trois systèmes*
+
+**Le défi :** le terminal rangeait les fichiers de l'élève dans `documents` et `downloads`. Ces noms n'existent sur aucun ordinateur neuf : Ubuntu, macOS et Windows écrivent `Documents` et `Downloads`. Et sur un Mac, `ls` montre aussi `Desktop`, `Library`, `Movies`, `Music`, `Pictures` et `Public`.
+
+**La décision :** les trois systèmes portent maintenant les vrais noms, dans le terminal, les leçons, les exercices et les épreuves, en français et en anglais. Les majuscules se comportent comme en vrai : `cd documents` échoue sous Linux, mais ouvre `Documents` sur un Mac et sous Windows. Une note de la leçon `cd` l'explique. `ls` suit aussi l'ordre de chaque système, et `ls -l` donne sur un Mac le groupe `staff`.
+
+**L'impact :** ce que l'élève voit dans la leçon ressemble à ce qu'il verra chez lui. Les leçons déjà réussies le restent.
+
+---
+
+## 🍎 22 décembre 2026 — Sur un Mac, le dossier personnel est dans /Users
+
+*Terminal · leçons · mode macOS*
+
+**Le défi :** en mode macOS, `pwd` répondait `/home/user`, comme sous Linux. Un vrai Mac range les comptes dans `/Users`. L'élève apprenait donc un chemin qui n'existe pas sur sa machine.
+
+**La décision :** le terminal macOS travaille maintenant dans `/Users/user`, et `/home/user` y répond « no such file or directory », comme sur un Mac. Le changement vaut pour toutes les commandes qui affichent un chemin complet, pour la touche Tab et pour les leçons, en français et en anglais. Les réponses attendues ont été relevées dans un vrai zsh, qui a révélé deux autres écarts, corrigés aussi : `cd -` abrège le dossier personnel en `~`, et l'invite devient celle d'un Mac neuf, `user@terminal-lab ~ %`, relevée dans le fichier d'Apple. L'ancienne flèche `➜` venait d'un thème à installer soi-même.
+
+**L'impact :** les trois systèmes affichent chacun leur vrai chemin : `/home/user`, `/Users/user` et `C:\Users\user`. La progression des élèves n'est pas touchée.
+
+---
+
+## 🧭 22 décembre 2026 — La toute première leçon ne souffle plus
+
+*Exercices · Navigation*
+
+**Le défi :** une exception avait survécu à la réécriture des exercices. La première leçon disait encore « Tapez `help` ». Le test automatique la laissait passer exprès, et une capture d'écran l'a rappelé.
+
+**La décision :** plus aucune exception. L'élève affiche la liste des commandes, y trouve celle qui crée un dossier, puis ouvre sa fiche d'aide. Le test est plus strict : une consigne ne peut plus nommer le programme à taper, et un indice ne peut plus commencer par lui.
+
+**L'impact :** dès la première minute, on apprend à chercher. Trois indices trop bavards ont été réécrits, sur les trois systèmes et dans les deux langues.
+
+---
+
+## 🔍 22 décembre 2026 — Ce qui est écrit doit être vrai
+
+*README · accueil · FAQ · image de partage*
+
+**Le défi :** l'application avance vite, et ce qui la décrit ne suivait pas toujours. Les GIF du README montraient 64 leçons au lieu de 101, l'image de partage annonçait 8 modules au lieu de 14, et la feuille de route rangeait encore l'attestation et les évaluations parmi les travaux en cours.
+
+**La décision :** tout relire contre le code, puis confier la surveillance aux tests. Les deux GIF sont maintenant filmés dans l'application elle-même, et un test rejoue leurs commandes. Les nombres et les versions du README sont comparés au code à chaque changement. Le README dit aussi ce qui n'est pas prêt : la connexion aux plateformes scolaires reste fermée.
+
+**L'impact :** un chiffre périmé bloque désormais la mise en ligne. L'accueil parle d'un terminal simulé, parce que c'en est un : il répond comme le vrai, sans rien risquer sur ton ordinateur.
+
+---
+
+## 🌐 22 décembre 2026 — Sécurité réseau, ce que la machine montre aux autres
+
+*Nouveau module · 6 leçons · 101 leçons en tout*
+
+**Le défi :** le parcours Hacking éthique savait fouiller une machine de l'intérieur. Il ne disait rien de ce qu'elle montre au réseau : un port oublié, un faux serveur, un courriel envoyé par quelqu'un d'autre.
+
+**La décision :** un quatorzième module, sur des machines fictives. On lit ses adresses, on repère un port ouvert à tous, on démasque un expéditeur et un domaine sosie, on compare l'empreinte d'un serveur, on règle un pare-feu sans se bloquer dehors. La sixième leçon est un audit complet. Aucun outil de scan n'est simulé, et la théorie rappelle qu'un accord écrit est nécessaire. Le terminal apprend `ip`, `ufw` et `ssh-keyscan`, avec leurs équivalents macOS et Windows.
+
+**L'impact :** 14 modules, 101 leçons et 96 commandes, en français et en anglais. Trois parcours métier y mènent : cybersécurité, administration système et hacking éthique. Une relecture a rejoué environ 150 suites de commandes, justes et fausses : deux blocages et une dizaine d'imprécisions ont été corrigés avant la mise en ligne.
+
+---
+
 ## 📦 22 décembre 2026 — Libérer un disque, faire une archive
 
 *Module Fichiers · 95 leçons · quatre parcours métier*
@@ -107,9 +431,9 @@
 
 **Le défi :** refaire le cours depuis le début était impossible. Le bouton « Réinitialiser » d'une leçon rendait un terminal neuf, mais affichait toujours « Exercice déjà réussi ». Et tout remettre à zéro aurait refermé les modules déjà gagnés.
 
-**La décision :** « Réinitialiser » montre maintenant l'exercice comme au premier jour. Le tableau de bord gagne « Recommencer à zéro », avec une confirmation : les leçons redeviennent à faire, et sont archivées au lieu d'être effacées. Ce qui a été réussi une fois garde donc ses modules ouverts, sur tous les appareils du compte.
+**La décision :** « Réinitialiser » montre maintenant l'exercice comme au premier jour. Le tableau de bord gagne « Recommencer à zéro », avec une confirmation : les leçons redeviennent à faire, et sont archivées au lieu d'être effacées. Ce qui a été réussi une fois garde donc ses modules ouverts, sur tous les appareils du compte. Chaque module entamé a aussi son bouton « Recommencer ce module », qui laisse les autres comme ils sont.
 
-**L'impact :** la progression affichée repart de 0, rien ne se referme. Les devoirs, les épreuves de parcours et les attestations ne bougent pas. 19 nouveaux tests, dont une remise à zéro faite hors ligne et une autre lancée en pleine synchronisation.
+**L'impact :** la progression affichée repart de 0, rien ne se referme. Les devoirs, les épreuves de parcours et les attestations ne bougent pas. 29 nouveaux tests, dont une remise à zéro faite hors ligne et une autre lancée en pleine synchronisation.
 
 ---
 

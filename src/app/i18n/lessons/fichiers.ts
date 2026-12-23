@@ -16,9 +16,10 @@ export const FICHIERS_EN: ModuleBody = {
           },
         },
         {
-          content: '$ mkdir mon-dossier\n$ ls\ndocuments  downloads  mon-dossier  projets',
+          content: '$ mkdir mon-dossier\n$ ls\nDocuments  Downloads  mon-dossier  projets',
           contentByEnv: {
-            windows: 'PS> mkdir mon-dossier\n# PowerShell shows the details of the folder it created\nPS> Get-ChildItem -Directory -Name\ndocuments\ndownloads\nmon-dossier\nprojets',
+            macos: '$ mkdir mon-dossier\n$ ls\nDesktop  Documents  Downloads  Library  Movies  Music  Pictures  Public  mon-dossier  projets',
+            windows: 'PS> mkdir mon-dossier\n# PowerShell shows the details of the folder it created\nPS> Get-ChildItem -Directory -Name\nContacts\nDesktop\nDocuments\nDownloads\nFavorites\nLinks\nmon-dossier\nMusic\nPictures\nprojets\nSaved Games\nSearches\nVideos',
           },
           label: 'Create a directory',
         },
@@ -61,15 +62,17 @@ export const FICHIERS_EN: ModuleBody = {
           },
         },
         {
-          content: '$ touch fichier.txt\n$ ls\ndocuments  downloads  fichier.txt  projets',
+          content: '$ touch fichier.txt\n$ ls\nDocuments  Downloads  fichier.txt  projets',
           contentByEnv: {
+            macos: '$ touch fichier.txt\n$ ls\nDesktop  Documents  Downloads  Library  Movies  Music  Pictures  Public  fichier.txt  projets',
             windows: 'PS> New-Item fichier.txt\nPS> Get-ChildItem -Name -Filter *.txt\nfichier.txt',
           },
           label: 'Create a file',
         },
         {
-          content: '$ touch a.txt b.txt c.txt\n$ ls\na.txt  b.txt  c.txt  documents  downloads  projets',
+          content: '$ touch a.txt b.txt c.txt\n$ ls\na.txt  b.txt  c.txt  Documents  Downloads  projets',
           contentByEnv: {
+            macos: '$ touch a.txt b.txt c.txt\n$ ls\nDesktop  Documents  Downloads  Library  Movies  Music  Pictures  Public  a.txt  b.txt  c.txt  projets',
             windows: 'PS> New-Item a.txt, b.txt, c.txt\nPS> Get-ChildItem -Name -Filter *.txt\na.txt\nb.txt\nc.txt',
           },
           label: 'Create several files',
@@ -97,16 +100,17 @@ export const FICHIERS_EN: ModuleBody = {
           },
         },
         {
-          content: '$ cp documents/rapport.md documents/rapport-backup.md\n$ ls documents\nnotes.txt  rapport-backup.md  rapport.md',
+          content: '$ cp Documents/rapport.md Documents/rapport-backup.md\n$ ls Documents\nnotes.txt  rapport-backup.md  rapport.md',
           contentByEnv: {
-            windows: 'PS> Copy-Item documents\\rapport.md documents\\rapport-backup.md\nPS> Get-ChildItem documents -Name\nnotes.txt\nrapport-backup.md\nrapport.md',
+            windows: 'PS> Copy-Item Documents\\rapport.md Documents\\rapport-backup.md\nPS> Get-ChildItem Documents -Name\nnotes.txt\nrapport-backup.md\nrapport.md',
           },
           label: 'Copy a file',
         },
         {
-          content: '$ cp -r documents documents-backup\n$ ls\ndocuments  documents-backup  downloads  projets',
+          content: '$ cp -r Documents documents-backup\n$ ls\nDocuments  documents-backup  Downloads  projets',
           contentByEnv: {
-            windows: 'PS> Copy-Item -Recurse documents documents-backup\nPS> Get-ChildItem -Directory -Name\ndocuments\ndocuments-backup\ndownloads\nprojets',
+            macos: '$ cp -r Documents documents-backup\n$ ls\nDesktop  Documents  Downloads  Library  Movies  Music  Pictures  Public  documents-backup  projets',
+            windows: 'PS> Copy-Item -Recurse Documents documents-backup\nPS> Get-ChildItem -Directory -Name\nContacts\nDesktop\nDocuments\ndocuments-backup\nDownloads\nFavorites\nLinks\nMusic\nPictures\nprojets\nSaved Games\nSearches\nVideos',
           },
           label: 'Copy a directory (-r)',
           labelByEnv: {
@@ -129,7 +133,7 @@ export const FICHIERS_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction: 'Make a copy of `documents/notes.txt`. It must be called `notes-copy.txt` and stay in `documents`.',
+        instruction: 'Make a copy of `Documents/notes.txt`. It must be called `notes-copy.txt` and stay in `Documents`.',
         hint: 'Two paths to give: first the file to copy, then the path of the copy, directory and name included.',
         successMessage: 'Excellent! You have mastered copying files.',
       },
@@ -145,17 +149,18 @@ export const FICHIERS_EN: ModuleBody = {
           },
         },
         {
-          content: '$ mv documents/notes.txt .\n$ ls\ndocuments  downloads  notes.txt  projets',
+          content: '$ mv Documents/notes.txt .\n$ ls\nDocuments  Downloads  notes.txt  projets',
           label: 'Move a file',
           contentByEnv: {
-            windows: 'PS> Move-Item documents\\notes.txt .\n# notes.txt is now in C:\\Users\\user (the dot "." = here)',
+            macos: '$ mv Documents/notes.txt .\n$ ls\nDesktop  Documents  Downloads  Library  Movies  Music  Pictures  Public  notes.txt  projets',
+            windows: 'PS> Move-Item Documents\\notes.txt .\n# notes.txt is now in C:\\Users\\user (the dot "." = here)',
           },
         },
         {
-          content: '$ mv documents/notes.txt documents/mes-notes.txt\n$ ls documents\nmes-notes.txt  rapport.md',
+          content: '$ mv Documents/notes.txt Documents/mes-notes.txt\n$ ls Documents\nmes-notes.txt  rapport.md',
           label: 'Rename a file',
           contentByEnv: {
-            windows: 'PS> Move-Item documents\\notes.txt documents\\mes-notes.txt\n# Same folder, new name: the file is renamed',
+            windows: 'PS> Move-Item Documents\\notes.txt Documents\\mes-notes.txt\n# Same folder, new name: the file is renamed',
           },
         },
         {
@@ -168,7 +173,7 @@ export const FICHIERS_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction: 'Rename `documents/rapport.md`: it must be called `rapport-final.md` and stay in `documents`.',
+        instruction: 'Rename `Documents/rapport.md`: it must be called `rapport-final.md` and stay in `Documents`.',
         hint: 'Renaming is moving to a new name. Give the old path, then the new one, directory included.',
         successMessage: 'Well done! You now know how to move and rename files.',
       },
@@ -184,20 +189,22 @@ export const FICHIERS_EN: ModuleBody = {
           },
         },
         {
-          content: '$ touch brouillon.txt\n$ rm brouillon.txt\n$ ls\ndocuments  downloads  projets',
+          content: '$ touch brouillon.txt\n$ rm brouillon.txt\n$ ls\nDocuments  Downloads  projets',
           label: 'Delete a file',
           contentByEnv: {
+            macos: '$ touch brouillon.txt\n$ rm brouillon.txt\n$ ls\nDesktop  Documents  Downloads  Library  Movies  Music  Pictures  Public  projets',
             windows:
               'PS> New-Item brouillon.txt\n# PowerShell shows the details of the file created\nPS> Remove-Item brouillon.txt\n# No message: the file is deleted, without going through the Recycle Bin',
           },
         },
         {
-          content: '$ mkdir -p archives/2025\n$ rm -r archives\n$ ls\ndocuments  downloads  projets',
+          content: '$ mkdir -p archives/2025\n$ rm -r archives\n$ ls\nDocuments  Downloads  projets',
           label: 'Delete a directory (-r)',
           labelByEnv: {
             windows: 'Delete a folder (-Recurse)',
           },
           contentByEnv: {
+            macos: '$ mkdir -p archives/2025\n$ rm -r archives\n$ ls\nDesktop  Documents  Downloads  Library  Movies  Music  Pictures  Public  projets',
             windows:
               'PS> mkdir archives\\2025\n# PowerShell shows the details of the folder created\nPS> Remove-Item -Recurse archives\n# The folder and everything in it are deleted',
           },
@@ -220,8 +227,8 @@ export const FICHIERS_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction: 'Delete `documents/notes.txt`, and nothing else.',
-        hint: 'The command that deletes, then the path of the file. No option: it is for directories.',
+        instruction: 'Delete `Documents/notes.txt`, and nothing else.',
+        hint: 'The command that deletes, then the path of the file. No option: one is only needed to delete a folder.',
         hintByEnv: { windows: 'A verb (Remove) and a noun (Item), joined by a hyphen, then the path of the file.' },
         successMessage: 'Perfect! You know how to delete files. Use this command with care!',
       },
@@ -253,12 +260,12 @@ export const FICHIERS_EN: ModuleBody = {
           },
         },
         {
-          content: '$ mkdir brouillons\n$ rmdir brouillons\n$ rmdir documents\nrmdir: failed to remove \'documents\': Directory not empty',
+          content: '$ mkdir brouillons\n$ rmdir brouillons\n$ rmdir Documents\nrmdir: failed to remove \'Documents\': Directory not empty',
           label: 'rmdir: delete an empty folder, and only an empty one',
           labelByEnv: { windows: 'Remove-Item: an empty folder goes without a question' },
           contentByEnv: {
-            macos: '$ mkdir brouillons\n$ rmdir brouillons\n$ rmdir documents\nrmdir: documents: Directory not empty',
-            windows: 'PS> mkdir brouillons\nPS> Remove-Item brouillons\n# brouillons was empty: deleted without a question\nPS> Remove-Item documents\n# documents contains files: PowerShell asks for a confirmation first',
+            macos: '$ mkdir brouillons\n$ rmdir brouillons\n$ rmdir Documents\nrmdir: Documents: Directory not empty',
+            windows: 'PS> mkdir brouillons\nPS> Remove-Item brouillons\n# brouillons was empty: deleted without a question\nPS> Remove-Item Documents\n# Documents contains files: PowerShell asks for a confirmation first',
           },
         },
         {
@@ -287,8 +294,8 @@ export const FICHIERS_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction: 'Prepare a backup: create `archives/2026`, copy the whole `documents` folder into it, then delete the empty `downloads` folder.',
-        instructionByEnv: { windows: 'Prepare a backup: create `archives\\2026`, copy the whole `documents` folder into it, then delete the empty `downloads` folder.' },
+        instruction: 'Prepare a backup: create `archives/2026`, copy the whole `Documents` folder into it, then delete the empty `Downloads` folder.',
+        instructionByEnv: { windows: 'Prepare a backup: create `archives\\2026`, copy the whole `Documents` folder into it, then delete the empty `Downloads` folder.' },
         hint: 'Each step says the result to reach. The theory shows the command with another example: adapt it.',
         successMessage: 'You know how to organise a tree: create in one go, copy a whole folder and carefully delete the empty folders.',
         steps: [
@@ -296,15 +303,15 @@ export const FICHIERS_EN: ModuleBody = {
             instruction: 'Create `archives/2026` in a single command. Careful: `archives` does not exist yet.',
             instructionByEnv: { windows: 'Create `archives\\2026` in a single command. Careful: `archives` does not exist yet.' },
             hint: 'One option of `mkdir` also creates the missing parents.',
-            hintByEnv: { windows: 'In PowerShell, `mkdir` creates the missing parents by itself: give it the full path.' },
+            hintByEnv: { windows: 'PowerShell creates the missing parents by itself: give the full path to the command that creates a folder.' },
           },
           {
-            instruction: 'Copy the whole `documents` folder into `archives/2026`, with its files.',
-            instructionByEnv: { windows: 'Copy the whole `documents` folder into `archives\\2026`, with its files.' },
+            instruction: 'Copy the whole `Documents` folder into `archives/2026`, with its files.',
+            instructionByEnv: { windows: 'Copy the whole `Documents` folder into `archives\\2026`, with its files.' },
             hint: 'For a folder, the copy needs an option. Then what you copy, then where to put it.',
           },
           {
-            instruction: 'The `downloads` folder is empty: delete it.',
+            instruction: 'The `Downloads` folder is empty: delete it.',
             hint: 'One command only deletes empty folders: it is the safest one here.',
             hintByEnv: { windows: 'The command that deletes a file also deletes an empty folder, without an option.' },
           },
@@ -323,11 +330,11 @@ export const FICHIERS_EN: ModuleBody = {
           },
         },
         {
-          content: '$ find . -name \'*.txt\' | sort\n./documents/notes.txt\n$ find . -iname \'readme*\'\n./projets/README.md',
+          content: '$ find . -name \'*.txt\' | sort\n./Documents/notes.txt\n$ find . -iname \'readme*\'\n./projets/README.md',
           label: 'Search by name (-name, -iname)',
           labelByEnv: { windows: 'Search by name (-Filter)' },
           contentByEnv: {
-            windows: 'PS> Get-ChildItem -Recurse -Filter *.txt -Name\ndocuments\\notes.txt\n# On Windows, capital letters do not matter\nPS> Get-ChildItem -Recurse -Filter readme* -Name\nprojets\\README.md',
+            windows: 'PS> Get-ChildItem -Recurse -Filter *.txt -Name\nDocuments\\notes.txt\n# On Windows, capital letters do not matter\nPS> Get-ChildItem -Recurse -Filter readme* -Name\nprojets\\README.md',
           },
         },
         {
@@ -390,13 +397,13 @@ export const FICHIERS_EN: ModuleBody = {
       blocks: [
         {
           content:
-            'Last lesson of the module, and this time nobody gives you the command. The `downloads` folder is a mess: two invoices, two photos, meeting notes and an old empty folder. You have seen everything in this module: your move.',
+            'Last lesson of the module, and this time nobody gives you the command. The `Downloads` folder is a mess: two invoices, two photos, meeting notes and an old empty folder. You have seen everything in this module: your move.',
         },
         {
-          content: '$ ls downloads\nancien  facture-fevrier.pdf  facture-janvier.pdf  notes-reunion.txt  photo-chat.jpg  photo-plage.jpg',
+          content: '$ ls Downloads\nancien  facture-fevrier.pdf  facture-janvier.pdf  notes-reunion.txt  photo-chat.jpg  photo-plage.jpg',
           label: 'The starting point',
           contentByEnv: {
-            windows: 'PS> Get-ChildItem downloads -Name\nancien\nfacture-fevrier.pdf\nfacture-janvier.pdf\nnotes-reunion.txt\nphoto-chat.jpg\nphoto-plage.jpg',
+            windows: 'PS> Get-ChildItem Downloads -Name\nancien\nfacture-fevrier.pdf\nfacture-janvier.pdf\nnotes-reunion.txt\nphoto-chat.jpg\nphoto-plage.jpg',
           },
         },
         {
@@ -413,12 +420,12 @@ export const FICHIERS_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction: 'Tidy up `downloads`: a `factures` folder for the PDFs, a `photos` folder for the JPGs, the notes in `documents`, and no more empty folder. No command is given.',
+        instruction: 'Tidy up `Downloads`: a `factures` folder for the PDFs, a `photos` folder for the JPGs, the notes in `Documents`, and no more empty folder. No command is given.',
         hint: 'Each step gives a lead, not the command.',
         successMessage: 'Mission accomplished: a tidy folder, nothing lost, and everything checked. That is exactly what you do at work with a messy server.',
         steps: [
           {
-            instruction: 'In `downloads`, create two folders: `factures` and `photos`.',
+            instruction: 'In `Downloads`, create two folders: `factures` and `photos`.',
             hint: 'A single command that creates a folder accepts several names in a row.',
             hintByEnv: { windows: 'mkdir accepts several paths separated by a comma.' },
           },
@@ -432,8 +439,8 @@ export const FICHIERS_EN: ModuleBody = {
             hint: 'Same command, another wildcard.',
           },
           {
-            instruction: 'Put `notes-reunion.txt` away in the `documents` folder.',
-            hint: 'Same verb as for the invoices, towards another folder. From `downloads`, `..` goes up one level.',
+            instruction: 'Put `notes-reunion.txt` away in the `Documents` folder.',
+            hint: 'Same verb as for the invoices, towards another folder. From `Downloads`, `..` goes up one level.',
           },
           {
             instruction: 'Delete the empty folder `ancien`, without touching anything else.',
@@ -441,7 +448,7 @@ export const FICHIERS_EN: ModuleBody = {
             hintByEnv: { windows: 'An empty folder goes without a question with the command that deletes.' },
           },
           {
-            instruction: 'Check the result: show every file of `downloads` in one command, inner folders included.',
+            instruction: 'Check the result: show every file of `Downloads` in one command, inner folders included.',
             hint: 'The command of the previous lesson searches a folder and everything below it.',
             hintByEnv: { windows: 'Get-ChildItem can go down into the folders below, and -Name keeps the paths alone.' },
           },

@@ -260,7 +260,7 @@ legal-compliance-auditor
    Aucune valeur non quotée ne doit contenir `": "` ni `" #"` : l'agent disparaîtrait du registre sans erreur (THI-326). `src/test/agentFrontmatter.test.ts` le vérifie, ainsi que `model` ∈ {`opus`, `sonnet`} et la présence de l'agent dans ce README.
 2. Ajouter une ligne dans la matrice et dans le tableau des modèles.
 3. Ajouter une fiche détaillée.
-4. Si auto-trigger : mettre à jour `CLAUDE.md` projet (« Protocole de session »).
+4. Si auto-trigger : mettre à jour le tableau des agents de `CLAUDE.md` et `docs/processes/session-protocol.md`.
 5. Si bloquant merge : mettre à jour `feedback_session_protocol.md` (mémoire).
 6. Bumper « Dernière mise à jour » en tête de ce README.
 

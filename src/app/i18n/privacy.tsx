@@ -51,7 +51,7 @@ const LINKS = {
 const fr = {
   back: 'Retour',
   title: 'Politique de confidentialité',
-  updated: 'Dernière mise à jour : 21 décembre 2026',
+  updated: 'Dernière mise à jour : 23 décembre 2026',
   s1: {
     title: '1. Responsable du traitement',
     body: (
@@ -90,6 +90,7 @@ const fr = {
     account: [
       <>Ton <B>adresse email</B> et, en cas de connexion OAuth, les informations de profil transmises par GitHub ou Google (identifiant, nom d'affichage, avatar). Tu peux changer ton nom d'affichage sur ta page Profil.</>,
       <>Ta <B>progression synchronisée</B> (leçons complétées, scores), stockée sur les serveurs Supabase. « Recommencer à zéro » remet tes leçons à faire sans effacer la trace de tes réussites, pour que rien ne se reverrouille ; pour les effacer vraiment, voir « Tes droits ».</>,
+      <>Ton <B>pseudo dans le terminal</B>, si tu en choisis un sur ta page Profil. Sans pseudo, le terminal affiche le premier mot de ton nom affiché. Quand tu réussis un exercice ou une épreuve, ce nom part avec tes commandes vers notre serveur, qui rejoue l'exercice sans l'enregistrer.</>,
       <>Le <B>parcours métier que tu suis</B>, si tu en choisis un, pour l'afficher sur tous tes appareils. Il est retiré de l'appareil quand tu te déconnectes.</>,
       <>La <B>date de validation de l'écran d'âge</B> — un simple horodatage, jamais ta date de naissance (voir « Mineurs » ci-dessous).</>,
       <>Les <B>commandes que tu tapes</B> dans le terminal d'une leçon que tu réussis : elles sont envoyées à notre serveur (hébergé par Vercel) qui les rejoue pour confirmer la réussite. Elles ne sont ni enregistrées ni journalisées ; seuls la <B>date de vérification</B> et l'environnement (Linux, macOS ou Windows) s'ajoutent à ta progression.</>,
@@ -155,6 +156,14 @@ const fr = {
         les adresses e-mail, les clés et les jetons).
       </>
     ) as ReactNode,
+    optOut: {
+      lead: "Tu peux sortir de la mesure d'audience et de vitesse sur cet appareil. Le suivi des erreurs, lui, reste actif.",
+      turnOff: 'Ne plus compter mes visites',
+      turnOn: 'Compter à nouveau mes visites',
+      off: 'Tes visites ne sont plus comptées sur ce navigateur.',
+      on: 'Tes visites sont comptées, sans cookie.',
+      failed: "Ton navigateur refuse d'enregistrer ce choix : le stockage du site y est bloqué.",
+    },
   },
   s4: {
     title: '4. Tuteur IA — traitement des données (BYOK)',
@@ -253,8 +262,8 @@ const fr = {
       <>
         Terminal Learning n'utilise pas de cookies de tracking ou publicitaires.
         Ton navigateur garde ce qui fait fonctionner le site. Dans le <C>localStorage</C> :
-        ta progression, tes réglages, ta session de connexion si tu es connecté, la date de fin
-        d'un refus à l'écran d'âge, l'épreuve de parcours en cours (tes commandes, gardées 30 jours
+        ta progression, tes réglages (dont le refus de la mesure d'audience), ta session de connexion si tu es connecté, la date de fin
+        d'un refus à l'écran d'âge, l'épreuve de parcours en cours (tes commandes et ton nom dans le terminal, gardés 30 jours
         pour la reprendre) et, si tu utilises le tuteur IA, ton consentement et ta clé
         en mode par défaut. Dans le <C>sessionStorage</C>, effacé à la fermeture de l'onglet :
         la validation de l'écran d'âge. Dans <C>IndexedDB</C> : ta clé, si tu as choisi le mode chiffré.
@@ -341,7 +350,7 @@ const en: PrivacyCopy = {
   back: 'Back',
   title: 'Privacy policy',
   // The French page is the reference text: say so where a reader looks for the date.
-  updated: 'Last updated: 21 December 2026. Translated from the French version, which prevails.',
+  updated: 'Last updated: 23 December 2026. Translated from the French version, which prevails.',
   s1: {
     title: '1. Data controller',
     body: (
@@ -380,6 +389,7 @@ const en: PrivacyCopy = {
     account: [
       <>Your <B>email address</B> and, when you sign in with OAuth, the profile information passed on by GitHub or Google (identifier, display name, avatar). You can change your display name on your Profile page.</>,
       <>Your <B>synced progress</B> (completed lessons, scores), stored on Supabase servers. “Start over” marks your lessons as to do without erasing the record of what you passed, so that nothing locks again; to really erase it, see “Your rights”.</>,
+      <>Your <B>terminal nickname</B>, if you choose one on your Profile page. Without a nickname, the terminal shows the first word of your display name. When you pass an exercise or an exam, this name goes with your commands to our server, which replays the exercise without storing it.</>,
       <>The <B>career path you follow</B>, if you choose one, so that every device shows it. It is removed from the device when you sign out.</>,
       <>The <B>date the age screen was validated</B> — a simple timestamp, never your date of birth (see “Minors” below).</>,
       <>The <B>commands you type</B> in the terminal of a lesson you pass: they are sent to our server (hosted by Vercel), which replays them to confirm the pass. They are neither recorded nor logged; only the <B>verification date</B> and the environment (Linux, macOS or Windows) are added to your progress.</>,
@@ -445,6 +455,14 @@ const en: PrivacyCopy = {
         email addresses, keys and tokens).
       </>
     ),
+    optOut: {
+      lead: 'You can leave the audience and speed measurement on this device. Error tracking stays on.',
+      turnOff: 'Stop counting my visits',
+      turnOn: 'Count my visits again',
+      off: 'Your visits are no longer counted in this browser.',
+      on: 'Your visits are counted, with no cookie.',
+      failed: 'Your browser refuses to save this choice: site storage is blocked there.',
+    },
   },
   s4: {
     title: '4. AI tutor — data processing (BYOK)',
@@ -543,8 +561,8 @@ const en: PrivacyCopy = {
       <>
         Terminal Learning does not use tracking or advertising cookies.
         Your browser keeps what makes the site work. In <C>localStorage</C>:
-        your progress, your settings, your sign-in session if you are signed in, the end date
-        of a refusal at the age screen, the path exam in progress (your commands, kept for 30 days
+        your progress, your settings (including opting out of the audience measurement), your sign-in session if you are signed in, the end date
+        of a refusal at the age screen, the path exam in progress (your commands and your name in the terminal, kept for 30 days
         so you can resume it) and, if you use the AI tutor, your consent and your key
         in the default mode. In <C>sessionStorage</C>, erased when the tab is closed:
         the validation of the age screen. In <C>IndexedDB</C>: your key, if you chose the encrypted mode.

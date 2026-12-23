@@ -92,7 +92,7 @@ describe('privacy policy in two languages', () => {
     const { container } = renderAt('/privacy');
     expect(container.firstElementChild?.getAttribute('lang')).toBe('fr');
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Politique de confidentialité');
-    expect(screen.getByText('Dernière mise à jour : 21 décembre 2026')).toBeTruthy();
+    expect(screen.getByText('Dernière mise à jour : 23 décembre 2026')).toBeTruthy();
     expect(PRIVACY_COPY.fr.seo).toEqual({ title: PAGE_SEO.privacy.title, description: PAGE_SEO.privacy.description });
   });
 
@@ -104,8 +104,8 @@ describe('privacy policy in two languages', () => {
   });
 
   it('carries the same update date in both languages', () => {
-    expect(PRIVACY_COPY.fr.updated).toContain('21 décembre 2026');
-    expect(PRIVACY_COPY.en.updated).toContain('21 December 2026');
+    expect(PRIVACY_COPY.fr.updated).toContain('23 décembre 2026');
+    expect(PRIVACY_COPY.en.updated).toContain('23 December 2026');
   });
 
   it('has its English address, prerendered and routed before the SPA catch-all', () => {
@@ -115,7 +115,7 @@ describe('privacy policy in two languages', () => {
     };
     const i = rewrites.findIndex((r) => r.source === '/en/privacy' && r.destination === '/en/privacy/index.html');
     expect(i).toBeGreaterThanOrEqual(0);
-    expect(i).toBeLessThan(rewrites.findIndex((r) => r.destination === '/index.html'));
+    expect(i).toBeLessThan(rewrites.findIndex((r) => r.destination === '/app-shell.html'));
     expect(frenchLeftovers(`${PRIVACY_COPY.en.seo.title} ${PRIVACY_COPY.en.seo.description}`)).toEqual([]);
   });
 });

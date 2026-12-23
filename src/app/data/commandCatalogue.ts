@@ -101,7 +101,7 @@ const baseCatalogue: BaseCategory[] = [
           { environment: 'windows', command: 'tree /F', shell: 'CMD' },
         ],
         compatibility: ['linux', 'macos', 'windows'],
-        syntax: 'tree [chemin]',
+        syntax: 'tree [-L niveau] [-a] [-d] [chemin]',
         summary: "Afficher l'arborescence des répertoires",
         commonErrors: [
           'tree non préinstallé sur certaines distributions Linux (apt install tree) ni sur macOS (brew install tree)',
@@ -1137,7 +1137,7 @@ const baseCatalogue: BaseCategory[] = [
           { environment: 'windows', command: 'Expand-Archive -Path src.zip -DestinationPath dest', shell: 'PowerShell' },
         ],
         compatibility: ['linux', 'macos', 'windows'],
-        syntax: 'zip archive.zip fichiers | unzip archive.zip',
+        syntax: 'zip archive.zip fichiers | zip -r archive.zip dossier | unzip archive.zip',
         summary: 'Créer ou extraire une archive zip',
         commonErrors: ['Oublier -r pour un dossier'],
       },
@@ -1243,11 +1243,12 @@ const baseCatalogue: BaseCategory[] = [
           { environment: 'windows', command: 'Get-ScheduledTask', shell: 'PowerShell' },
         ],
         compatibility: ['linux', 'macos', 'windows'],
-        syntax: 'crontab -l | crontab -e',
-        summary: 'Planifier des tâches récurrentes (équivalent Windows : Planificateur de tâches)',
+        syntax: 'crontab -l | crontab -e | crontab -r',
+        summary: 'Planifier des tâches récurrentes avec cron (équivalent Windows : Planificateur de tâches)',
         commonErrors: [
           'crontab -r supprime TOUTES les tâches (pas de confirmation)',
           'Vérifier la syntaxe sur crontab.guru avant la prod',
+          'cron ne lit pas ton .bashrc et ne connaît qu\'un PATH réduit : écrire le chemin complet des commandes et des fichiers',
         ],
       },
       {
@@ -1429,6 +1430,62 @@ const baseCatalogue: BaseCategory[] = [
           'Croire que rien n’écoute quand rien ne s’affiche : sans sudo, lsof ne montre que tes programmes.',
         ],
       },
+      {
+        id: 'ip',
+        name: 'ip / ifconfig / ipconfig',
+        category: 'reseau',
+        level: 5,
+        recommendedFor: ['linux', 'macos', 'windows'],
+        variants: [
+          { environment: 'linux', command: 'ip -br a' },
+          { environment: 'macos', command: 'ifconfig' },
+          { environment: 'windows', command: 'ipconfig', shell: 'PowerShell' },
+        ],
+        compatibility: ['linux', 'macos', 'windows'],
+        syntax: 'ip [-br] a  |  ip route',
+        summary: 'Lire les adresses de la machine et sa passerelle',
+        commonErrors: [
+          'Donner 127.0.0.1 à un collègue : cette adresse désigne toujours la machine sur laquelle on se trouve.',
+          'Oublier le VPN : une machine branchée à deux réseaux a deux adresses.',
+        ],
+      },
+      {
+        id: 'ssh_keyscan',
+        name: 'ssh-keyscan',
+        category: 'reseau',
+        level: 5,
+        recommendedFor: ['linux', 'macos', 'windows'],
+        variants: [
+          { environment: 'linux', command: 'ssh-keyscan -t ed25519 serveur.example.com' },
+          { environment: 'macos', command: 'ssh-keyscan -t ed25519 serveur.example.com' },
+          { environment: 'windows', command: 'ssh-keyscan -t ed25519 serveur.example.com', shell: 'PowerShell' },
+        ],
+        compatibility: ['linux', 'macos', 'windows'],
+        syntax: 'ssh-keyscan [-t type] serveur',
+        summary: 'Copier la clé publique que montre un serveur SSH',
+        commonErrors: [
+          'Faire confiance à la clé sans la comparer : ssh-keyscan rapporte ce que le serveur prétend être. Compare l’empreinte avec celle reçue par un autre chemin.',
+        ],
+      },
+      {
+        id: 'ufw',
+        name: 'ufw / New-NetFirewallRule',
+        category: 'reseau',
+        level: 5,
+        recommendedFor: ['linux', 'windows'],
+        variants: [
+          { environment: 'linux', command: 'sudo ufw allow 8080/tcp' },
+          { environment: 'windows', command: 'New-NetFirewallRule -DisplayName "Bloquer 8080" -Direction Inbound -Protocol TCP -LocalPort 8080 -Action Block', shell: 'PowerShell' },
+        ],
+        compatibility: ['linux', 'windows'],
+        syntax: 'ufw status | allow port | delete allow port | enable',
+        summary: 'Régler le pare-feu : quels ports l’extérieur peut atteindre',
+        commonErrors: [
+          'Allumer le pare-feu d’un serveur distant sans avoir autorisé SSH : tu te retrouves dehors.',
+          'Ouvrir un port « pour tester », puis l’oublier.',
+          'macOS n’a pas ufw : son pare-feu se règle dans Réglages Système > Réseau > Coupe-feu.',
+        ],
+      },
     ],
   },
 
@@ -1463,7 +1520,7 @@ const baseCatalogue: BaseCategory[] = [
       {
         id: 'git_add', name: 'git add', category: 'git', level: 4,
         recommendedFor: ['linux', 'macos', 'windows'], variants: [], compatibility: ['linux', 'macos', 'windows'],
-        syntax: 'git add <fichiers>', summary: 'Indexer des modifications pour le prochain commit',
+        syntax: 'git add <fichiers> | git add -A | git add -u | git add -p', summary: 'Indexer des modifications pour le prochain commit',
         commonErrors: ['git add . indexe TOUT — vérifier git status avant'],
       },
       {
@@ -1499,7 +1556,7 @@ const baseCatalogue: BaseCategory[] = [
       {
         id: 'git_branch', name: 'git branch', category: 'git', level: 4,
         recommendedFor: ['linux', 'macos', 'windows'], variants: [], compatibility: ['linux', 'macos', 'windows'],
-        syntax: 'git branch [nom]', summary: 'Lister, créer ou supprimer des branches',
+        syntax: 'git branch [-a] [-m] [-d] [nom]', summary: 'Lister, créer ou supprimer des branches',
         commonErrors: ['git branch crée la branche mais ne bascule pas dessus (git switch / checkout)'],
       },
       {
@@ -1539,7 +1596,7 @@ const baseCatalogue: BaseCategory[] = [
       {
         id: 'git_pull', name: 'git pull', category: 'github-collaboration', level: 4,
         recommendedFor: ['linux', 'macos', 'windows'], variants: [], compatibility: ['linux', 'macos', 'windows'],
-        syntax: 'git pull [remote] [branche]', summary: 'Récupérer ET fusionner les modifications distantes',
+        syntax: 'git pull [--rebase] [remote] [branche]', summary: 'Récupérer ET fusionner les modifications distantes',
         commonErrors: ['git pull = git fetch + git merge — peut créer des conflits'],
       },
       {
@@ -1551,7 +1608,7 @@ const baseCatalogue: BaseCategory[] = [
       {
         id: 'git_clone', name: 'git clone', category: 'github-collaboration', level: 4,
         recommendedFor: ['linux', 'macos', 'windows'], variants: [], compatibility: ['linux', 'macos', 'windows'],
-        syntax: 'git clone <url> [dossier]', summary: 'Cloner un dépôt distant en local',
+        syntax: 'git clone [-b branche] <url> [dossier]', summary: 'Cloner un dépôt distant en local',
         commonErrors: ['HTTPS vs SSH : le clone SSH nécessite une clé configurée'],
       },
       {
@@ -1603,6 +1660,17 @@ const GIT = 'https://git-scm.com/docs/';
 const OFFICIAL_DOCS: Record<string, OfficialDoc[]> = {
   lsof: [
     { label: 'man7.org — lsof (Linux)', url: `${M8}lsof.8.html` },
+  ],
+  ip: [
+    { label: 'man7.org — ip (Linux)', url: `${M8}ip.8.html` },
+    { label: 'Microsoft Learn — ipconfig (Windows)', url: 'https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ipconfig' },
+  ],
+  ssh_keyscan: [
+    { label: 'OpenBSD — ssh-keyscan', url: `${OBSD}ssh-keyscan.1` },
+  ],
+  ufw: [
+    { label: 'Debian — ufw (Linux)', url: `${DEB}ufw` },
+    { label: 'Microsoft Learn — New-NetFirewallRule (Windows)', url: `${PS}netsecurity/new-netfirewallrule` },
   ],
   ss: [
     { label: 'man7.org — ss (Linux)', url: `${M8}ss.8.html` },

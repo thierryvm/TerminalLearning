@@ -2,7 +2,7 @@
 import type { ModuleBody } from './types';
 
 const PS_HOME_LISTING =
-  'PS> Get-ChildItem\n\n    Directory: C:\\Users\\user\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\nd----           3/30/2026 10:00 AM                documents\nd----           3/30/2026 10:00 AM                downloads\nd----           3/30/2026 10:00 AM                projets\n-a---           3/30/2026 10:00 AM            107 .bashrc\n-a---           3/30/2026 10:00 AM             86 .profile\n-a---           3/30/2026 10:00 AM            177 .zshrc';
+  'PS> Get-ChildItem\n\n    Directory: C:\\Users\\user\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\nd-r--           3/30/2026 10:00 AM                Contacts\nd-r--           3/30/2026 10:00 AM                Desktop\nd-r--           3/30/2026 10:00 AM                Documents\nd-r--           3/30/2026 10:00 AM                Downloads\nd-r--           3/30/2026 10:00 AM                Favorites\nd-r--           3/30/2026 10:00 AM                Links\nd-r--           3/30/2026 10:00 AM                Music\nd-r--           3/30/2026 10:00 AM                Pictures\nd----           3/30/2026 10:00 AM                projets\nd-r--           3/30/2026 10:00 AM                Saved Games\nd-r--           3/30/2026 10:00 AM                Searches\nd-r--           3/30/2026 10:00 AM                Videos';
 
 export const NAVIGATION_EN: ModuleBody = {
   description: 'Learn to move around the file system with confidence',
@@ -27,7 +27,7 @@ export const NAVIGATION_EN: ModuleBody = {
           },
           contentByEnv: {
             windows:
-              'PS> help\nAvailable commands — PowerShell / Windows:\n  Get-Location   Set-Location   Get-ChildItem ...\n\nPS> help Get-ChildItem\nLS — ls [-la] [path]\nLists the contents of a directory.',
+              'PS> help\nAvailable commands — PowerShell / Windows:\n  Get-Location   Set-Location   Get-ChildItem ...\n\nPS> help Get-ChildItem\nGet-ChildItem\nLists the contents of a directory.',
             macos:
               '% help\nAvailable commands — macOS / zsh:\n  pwd   ls   cd   mkdir ...\n\n% help ls\nLS — ls [-la] [path]\nLists the contents of a directory.',
           },
@@ -46,16 +46,20 @@ export const NAVIGATION_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction: 'Type `help` to display the list of commands available in this simulator.',
-        instructionByEnv: {
-          windows: 'Type `help` to display the list of commands available in PowerShell.',
-        },
-        hint: 'Just type "help" and press Enter',
-        hintByEnv: {
-          windows: 'Just type "help" and press Enter',
-        },
+        instruction: 'You are in front of an unknown terminal. Find out, without knowing anything by heart, how to create a folder in it.',
+        hint: 'Each step says the result to reach. The theory shows the command with another example.',
+        steps: [
+          {
+            instruction: 'Display the list of all the commands this simulator knows.',
+            hint: 'A single word, the first one the theory shows. When you are stuck, that is what you ask for.',
+          },
+          {
+            instruction: 'In this list, spot the command that creates a directory, in other words a folder. Display its page of explanations.',
+            hint: 'Scroll up the list and look for the line about creating directories. Then the same word as in step 1, a space, and the name you found.',
+          },
+        ],
         successMessage:
-          'Perfect! You now know how to explore an unfamiliar terminal. This command will be your best ally throughout the course.',
+          'Well done! You found a command nobody had given you. That is how professionals work: they search, they do not recite.',
       },
     },
     pwd: {
@@ -78,6 +82,7 @@ export const NAVIGATION_EN: ModuleBody = {
         {
           content: '$ pwd\n/home/user',
           contentByEnv: {
+            macos: '$ pwd\n/Users/user',
             windows: 'PS> cd projets\nPS> Get-Location\nC:\\Users\\user\\projets',
           },
           label: 'Example',
@@ -86,6 +91,7 @@ export const NAVIGATION_EN: ModuleBody = {
           content:
             'The path always starts with `/` (the root of the system), followed by the nested directories separated by slashes. `/home/user` means: root → home → user.',
           contentByEnv: {
+            macos: 'The path always starts with `/` (the root of the system), followed by the nested directories separated by slashes. `/Users/user` means: root → Users → user.',
             windows: 'The path starts with the letter of the drive, followed by the nested directories separated by backslashes. `C:\\Users\\user` means: drive C: → Users → user.',
           },
         },
@@ -108,8 +114,11 @@ export const NAVIGATION_EN: ModuleBody = {
             'The `ls` command (list) displays the files and folders in the current directory. It is probably the command you will use most often.',
         },
         {
-          content: '$ ls\ndocuments  downloads  projets',
-          contentByEnv: { windows: PS_HOME_LISTING },
+          content: '$ ls\nDocuments  Downloads  projets',
+          contentByEnv: {
+            macos: '$ ls\nDesktop  Documents  Downloads  Library  Movies  Music  Pictures  Public  projets',
+            windows: PS_HOME_LISTING,
+          },
           label: 'Plain ls',
           labelByEnv: { windows: 'Get-ChildItem (aliases: ls, dir)' },
         },
@@ -117,10 +126,10 @@ export const NAVIGATION_EN: ModuleBody = {
           content: 'You can also list the contents of a directory by passing its path as an argument:',
         },
         {
-          content: '$ ls documents\nnotes.txt  rapport.md',
+          content: '$ ls Documents\nnotes.txt  rapport.md',
           contentByEnv: {
             windows:
-              'PS> Get-ChildItem documents\n\n    Directory: C:\\Users\\user\\documents\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\n-a---           3/30/2026 10:00 AM            142 notes.txt\n-a---           3/30/2026 10:00 AM            179 rapport.md',
+              'PS> Get-ChildItem Documents\n\n    Directory: C:\\Users\\user\\Documents\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\n-a---           3/30/2026 10:00 AM            142 notes.txt\n-a---           3/30/2026 10:00 AM            179 rapport.md',
           },
           label: 'ls with a path',
           labelByEnv: { windows: 'Get-ChildItem with a path' },
@@ -154,8 +163,11 @@ export const NAVIGATION_EN: ModuleBody = {
         },
         {
           content:
-            '$ ls -l\ntotal 3\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 documents\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 downloads\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 projets',
-          contentByEnv: { windows: PS_HOME_LISTING },
+            '$ ls -l\ntotal 12\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 Documents\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 Downloads\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 projets',
+          contentByEnv: {
+            macos: '$ ls -l\ntotal 0\ndrwx------ 2 user staff     64 Mar 30 10:00 Desktop\ndrwx------ 4 user staff    128 Mar 30 10:00 Documents\ndrwx------ 2 user staff     64 Mar 30 10:00 Downloads\ndrwx------ 2 user staff     64 Mar 30 10:00 Library\ndrwx------ 2 user staff     64 Mar 30 10:00 Movies\ndrwx------ 2 user staff     64 Mar 30 10:00 Music\ndrwx------ 2 user staff     64 Mar 30 10:00 Pictures\ndrwxr-xr-x 2 user staff     64 Mar 30 10:00 Public\ndrwxr-xr-x 5 user staff    160 Mar 30 10:00 projets',
+            windows: PS_HOME_LISTING,
+          },
           label: 'ls -l (long format)',
           labelByEnv: { windows: 'Get-ChildItem (already detailed)' },
         },
@@ -168,8 +180,9 @@ export const NAVIGATION_EN: ModuleBody = {
           },
         },
         {
-          content: '$ ls -a\n.  ..  .bashrc  .profile  .zshrc  documents  downloads  projets',
+          content: '$ ls -a\n.  ..  .bashrc  Documents  Downloads  .profile  projets  .zshrc',
           contentByEnv: {
+            macos: '$ ls -a\n.  ..  .bashrc  .profile  .zshrc  Desktop  Documents  Downloads  Library  Movies  Music  Pictures  Public  projets',
             windows:
               'PS> cd projets\nPS> git init\nInitialized empty Git repository in C:/Users/user/projets/.git/\n\n# Without -Force, the .git folder does not appear\nPS> Get-ChildItem -Name\n.env\nREADME.md\nscript.sh\n\n# With -Force, it appears: h (hidden) in the Mode column\nPS> Get-ChildItem -Force\n\n    Directory: C:\\Users\\user\\projets\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\nd--h-           3/30/2026 10:00 AM                .git\n-a---           3/30/2026 10:00 AM            223 .env\n-a---           3/30/2026 10:00 AM            116 README.md\n-a---           3/30/2026 10:00 AM             67 script.sh',
           },
@@ -181,7 +194,7 @@ export const NAVIGATION_EN: ModuleBody = {
             'Files whose name starts with a `.` are hidden. You can combine the flags: `ls -la` or `ls -al` — both are equivalent.',
           contentByEnv: {
             windows:
-              'On Windows, a name that starts with a `.` is not hidden: `.bashrc` or `.env` appear without `-Force`. What is hidden is whatever carries the "hidden" attribute (the `h` of the Mode column), like the `.git` folder that Git creates.',
+              'On Windows, a name that starts with a `.` is not hidden: `.gitconfig` or `.env` appear without `-Force`. What is hidden is whatever carries the "hidden" attribute (the `h` of the Mode column), like the `.git` folder that Git creates.',
           },
         },
         {
@@ -245,14 +258,18 @@ export const NAVIGATION_EN: ModuleBody = {
           },
         },
         {
+          content: '# The manual of the command that copies\nman cp',
+          label: 'Open a manual',
+          contentByEnv: { windows: '# The help of the command that copies\nGet-Help Copy-Item' },
+        },
+        {
           content:
             'Pro tip — the `--` separator. Everything after `--` is treated as an argument, no longer as an option. Handy for acting on a file whose name starts with a dash: `rm -- -rf` deletes the file named `-rf` instead of reading `-rf` as options.',
         },
       ],
       exercise: {
         instruction: 'Open the manual of the command that lists a directory, and spot an option you do not know.',
-        hint: '`man`, then the name of the command whose manual you want.',
-        hintByEnv: { windows: '`Get-Help`, then the name of the command you want help with.' },
+        hint: 'The theory shows the command that opens a manual. Add a space, then the name of the command to study.',
         successMessage:
           'Perfect! You now know how to read and explore any command: name, options (short or long), arguments.',
       },
@@ -268,15 +285,17 @@ export const NAVIGATION_EN: ModuleBody = {
           },
         },
         {
-          content: '$ cd downloads\n$ pwd\n/home/user/downloads',
+          content: '$ cd Downloads\n$ pwd\n/home/user/Downloads',
           contentByEnv: {
-            windows: 'PS> cd downloads\nPS> Get-Location\nC:\\Users\\user\\downloads',
+            macos: '$ cd Downloads\n$ pwd\n/Users/user/Downloads',
+            windows: 'PS> cd Downloads\nPS> Get-Location\nC:\\Users\\user\\Downloads',
           },
           label: 'Relative path',
         },
         {
           content: '$ cd /home/user/projets\n$ pwd\n/home/user/projets',
           contentByEnv: {
+            macos: '$ cd /Users/user/projets\n$ pwd\n/Users/user/projets',
             windows: 'PS> cd C:\\Users\\user\\projets\nPS> Get-Location\nC:\\Users\\user\\projets',
           },
           label: 'Absolute path',
@@ -289,8 +308,17 @@ export const NAVIGATION_EN: ModuleBody = {
           },
         },
         {
+          content:
+            'Capital letters matter on Linux. `cd Downloads` works, `cd downloads` answers `No such file or directory`: for Linux, these are two different names.',
+          contentByEnv: {
+            macos: 'On a Mac, `cd downloads` opens `Downloads` too: the disk ignores capital letters. Write the exact name all the same, because a Linux server would answer `No such file or directory`.',
+            windows: 'Windows ignores capital letters: `cd downloads` opens `Downloads` too. Write the exact name all the same, because a Linux server would answer `No such file or directory`.',
+          },
+        },
+        {
           content: '$ cd ..\n$ pwd\n/home\n\n$ cd ~\n$ pwd\n/home/user\n\n# cd - prints the folder it takes you back to\n$ cd -\n/home\n$ pwd\n/home',
           contentByEnv: {
+            macos: '$ cd ..\n$ pwd\n/Users\n\n$ cd ~\n$ pwd\n/Users/user\n\n# cd - prints the folder it takes you back to\n$ cd -\n/Users\n$ pwd\n/Users',
             windows: 'PS> cd ..\nPS> Get-Location\nC:\\Users\n\nPS> cd ~\nPS> Get-Location\nC:\\Users\\user\n\n# cd - goes back to the previous directory, without printing anything\nPS> cd -\nPS> Get-Location\nC:\\Users',
           },
           label: 'Useful shortcuts',
@@ -301,7 +329,7 @@ export const NAVIGATION_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction: 'Go into the `documents` directory.',
+        instruction: 'Go into the `Documents` directory.',
         hint: 'The command of the lesson, a space, then the name of the directory to go to. No need for the full path: it is right here.',
         successMessage: 'Perfect! You now know how to move around the file system.',
       },

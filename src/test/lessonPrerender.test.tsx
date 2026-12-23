@@ -15,7 +15,7 @@ import { LocaleProvider } from '../app/i18n/locale';
 import { lessonTitle, moduleTitle } from '../app/i18n/curriculum';
 import { localizeLesson } from '../app/i18n/lessons';
 import { LESSON_READING_COPY } from '../app/i18n/lessonReading';
-import { allCommands } from '../app/components/reference/CommandDetails';
+import { allCommands, commandSlug } from '../app/components/reference/CommandDetails';
 import { CommandIndexContent, CommandPageContent } from '../app/components/reference/CommandPage';
 import { commandPageSeo, referenceSeo } from '../app/data/pageSeo';
 import { localizeFlatCommand } from '../app/i18n/reference';
@@ -64,9 +64,9 @@ describe('lesson pages are prerendered', () => {
       const text = html.replace(/<[^>]+>/g, '').replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
       const firstWords = lesson.blocks[0].content.replace(/[`*]/g, '').split('\n')[0].slice(0, 30);
       expect(text.replace(/\s+/g, ' ')).toContain(firstWords.replace(/\s+/g, ' ').trim());
-      // Neighbour links stay inside the curriculum.
+      // Links go to a neighbour lesson, or to the page of a command of the lesson.
       for (const [, href] of html.matchAll(/href="([^"]+)"/g)) {
-        expect(href === '/app' || lessons.some(({ mod: m, lesson: l }) => href === `/app/learn/${m.id}/${l.id}`)).toBe(true);
+        expect(href === '/app' || allCommands.some((c) => href === `/app/reference/${commandSlug(c)}`) || lessons.some(({ mod: m, lesson: l }) => href === `/app/learn/${m.id}/${l.id}`)).toBe(true);
       }
     },
   );
@@ -86,6 +86,8 @@ describe('lesson and command pages are prerendered in English too', () => {
       exerciseHeading: 'Exercice dans le terminal',
       neighbours: 'Leçons voisines',
       allModules: '← Tous les modules',
+      commandPages: 'Options et exemples :',
+      commandPagesAria: 'Fiches des commandes de la leçon',
     });
     expect(read('src/app/components/lesson/LessonReading.tsx')).not.toMatch(/Exercice|Leçons voisines|Tous les modules/);
   });
@@ -107,16 +109,16 @@ describe('lesson and command pages are prerendered in English too', () => {
 
   it('the prerender entry renders each lesson, each command and the reference in both languages, linked to each other', () => {
     expect(entry).toContain("lessonPageSeo({ id: mod.id, title: moduleTitle(mod, 'en') }, inEnglish, 'en')");
-    expect(entry).toContain('english(<LessonReading mod={mod} lesson={lesson} />)), sitemap: true, alternates: seo.path');
-    expect(entry).toContain('<LessonReading mod={mod} lesson={lesson} />), listed: true, alternates: seo.path');
+    expect(entry).toContain('english(<LessonReading mod={mod} lesson={lesson} />)), card: cards.lessonCard(mod, lesson, \'en\'), sitemap: true, alternates: seo.path');
+    expect(entry).toContain('<LessonReading mod={mod} lesson={lesson} />), card: cards.lessonCard(mod, lesson, \'fr\'), listed: true, alternates: seo.path');
     expect(entry).toContain("commandPageSeo(localizeFlatCommand(cmd, 'en'), 'en')");
-    expect(entry).toContain('english(<CommandPageContent cmd={cmd} selectedEnv="linux" />)), sitemap: true, alternates: fr.path');
-    expect(entry).toContain('<CommandPageContent cmd={cmd} selectedEnv="linux" />), sitemap: true, alternates: fr.path');
-    expect(entry).toContain('english(<CommandIndexContent />)), sitemap: true, alternates: PAGE_SEO.reference.path');
+    expect(entry).toContain('english(<CommandPageContent cmd={cmd} selectedEnv="linux" />)), card: cards.commandCard(cmd, \'en\'), sitemap: true, alternates: fr.path');
+    expect(entry).toContain('<CommandPageContent cmd={cmd} selectedEnv="linux" />), card: cards.commandCard(cmd, \'fr\'), sitemap: true, alternates: fr.path');
+    expect(entry).toContain('english(<CommandIndexContent />)), card: cards.referenceCard(\'en\'), sitemap: true, alternates: PAGE_SEO.reference.path');
     const { rewrites } = JSON.parse(read('vercel.json')) as { rewrites: Array<{ source: string; destination: string }> };
     const i = rewrites.findIndex((r) => r.source === '/en/app/reference' && r.destination === '/en/app/reference/index.html');
     expect(i).toBeGreaterThanOrEqual(0);
-    expect(i).toBeLessThan(rewrites.findIndex((r) => r.destination === '/index.html'));
+    expect(i).toBeLessThan(rewrites.findIndex((r) => r.destination === '/app-shell.html'));
   });
 
   it('gives a French page and its English twin the same three hreflang links', () => {
@@ -151,7 +153,7 @@ describe('lesson and command pages are prerendered in English too', () => {
       const hrefs = [...en.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
       expect(hrefs.length).toBeGreaterThan(0);
       for (const href of hrefs) {
-        expect(href === '/en/app' || lessons.some(({ mod: m, lesson: l }) => href === `/en/app/learn/${m.id}/${l.id}`), href).toBe(true);
+        expect(href === '/en/app' || allCommands.some((c) => href === `/en/app/reference/${commandSlug(c)}`) || lessons.some(({ mod: m, lesson: l }) => href === `/en/app/learn/${m.id}/${l.id}`), href).toBe(true);
       }
     },
   );

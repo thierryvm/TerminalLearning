@@ -35,7 +35,7 @@ export function replayTheory(): TheoryRow[] {
           const lines = text.split('\n');
           if (!lines.some((x) => PROMPT.test(x))) continue; // a file, not a terminal session
           const bashShownOnWindows = env === 'windows' && !b.contentByEnv?.windows && /^\$\s/m.test(b.content);
-          let state: TerminalState = l.exercise?.setup ? l.exercise.setup.apply(createInitialState(), env) : createInitialState();
+          let state: TerminalState = l.exercise?.setup ? l.exercise.setup.apply(createInitialState(env), env) : createInitialState(env);
           for (let i = 0; i < lines.length; i++) {
             const match = lines[i].match(PROMPT);
             if (!match) continue;

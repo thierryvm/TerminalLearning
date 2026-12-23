@@ -1,5 +1,5 @@
 module_id,module_title,lesson_id,lesson_title,lesson_description,has_exercise,test_type
-navigation,Navigation,orientation,Comment demander de l'aide,Apprenez à vous repérer dans n'importe quel terminal inconnu,yes,custom
+navigation,Navigation,orientation,Comment demander de l'aide,Apprenez à vous repérer dans n'importe quel terminal inconnu,yes,steps
 navigation,Navigation,pwd,pwd — Où suis-je ?,Affichez votre position exacte dans le système de fichiers,yes,custom
 navigation,Navigation,ls,ls — Lister les fichiers,Affichez le contenu d'un répertoire,yes,custom
 navigation,Navigation,ls-la,ls -la — Détails et fichiers cachés,"Affichez tous les détails d'un répertoire, y compris les fichiers cachés",yes,custom
@@ -46,6 +46,16 @@ variables,Variables & Scripts,shell-history,L'historique du shell — Ce que vos
 variables,Variables & Scripts,dotenv,Fichiers .env — Secrets et configuration,Gérez les variables sensibles de vos projets sans les committer,yes,steps
 variables,Variables & Scripts,scripts,Scripts bash — Automatisez vos tâches,Créez vos premiers scripts exécutables,yes,steps
 variables,Variables & Scripts,cron,cron — Planifier des tâches,Automatisez l'exécution de scripts à intervalles réguliers,yes,custom
+scripts,Scripts & automatisation,conditions,if — Laisser le script décider,"Un fichier existe ou non, un texte est présent ou non : le script regarde, puis choisit quoi faire",yes,steps
+scripts,Scripts & automatisation,boucles,"Les boucles — Une commande, cent fichiers","Répéter la même action sur chaque fichier d'un dossier, sans la retaper",yes,steps
+scripts,Scripts & automatisation,arguments,Arguments et code de retour — Un script qui sert partout,"Donner un nom de fichier à son script, refuser les erreurs, et dire si tout s'est bien passé",yes,steps
+scripts,Scripts & automatisation,renommer,Renommer en série — Deux cents photos avant midi,"Ajouter un préfixe, changer une extension : tout un dossier renommé en une ligne, sans en perdre un",yes,steps
+scripts,Scripts & automatisation,lire-une-liste,"Lire une liste — Un fichier, une action par ligne","Des noms, des serveurs, des adresses dans un fichier : faire la même chose pour chaque ligne",yes,steps
+scripts,Scripts & automatisation,mission-scripts,Mission — Les tableaux de la comptable,"Sans commande donnée : trouver ce qui n'est pas sauvegardé, le sauvegarder, et écrire le contrôle qu",yes,steps
+personnaliser,Personnaliser son terminal,raccourcis,Alias — Vos propres raccourcis,"Donnez un nom court à vos commandes, et gardez-le pour de bon",yes,steps
+personnaliser,Personnaliser son terminal,invite,L'invite — Un terminal à votre goût,"Choisissez ce que votre terminal affiche avant chaque commande, et ses couleurs",yes,steps
+personnaliser,Personnaliser son terminal,themes,Thèmes et plugins — Un terminal prêt à l'emploi,"Habillez votre terminal avec un thème, et voyez votre branche Git à chaque commande",yes,steps
+personnaliser,Personnaliser son terminal,theme-perso,"Votre propre thème — Vos couleurs, vos segments","Modifiez un thème, choisissez vos couleurs et fabriquez une invite qui n'existe nulle part ailleurs",yes,steps
 reseau,Réseau & SSH,ping,ping — Tester la connectivité,Vérifiez si un hôte est accessible sur le réseau,yes,custom
 reseau,Réseau & SSH,curl,curl — Requêtes HTTP,Effectuez des requêtes HTTP/HTTPS directement depuis le terminal,yes,custom
 reseau,Réseau & SSH,wget,wget — Télécharger des fichiers,Téléchargez des fichiers depuis le web en ligne de commande,yes,custom
@@ -94,3 +104,9 @@ journaux,Journaux et détection,connexions,Qui est entré ? — Lire les connexi
 journaux,Journaux et détection,force-brute,La force brute — Compter pour comprendre,"Des centaines d'essais de mots de passe : combien, depuis où, et surtout, l'un d'eux a-t-il réussi ?",yes,steps
 journaux,Journaux et détection,journal-web,Le journal d'un site — Suivre un visiteur,"Chaque page demandée laisse une ligne : retrouvez ce que l'attaquant a cherché, et ce qu'il a vraime",yes,steps
 journaux,Journaux et détection,mission-enquete,Mission — La nuit du magasin de vélos,"Sans commande donnée : trouvez qui est entré, avec quel compte et à quelle heure, puis scellez les p",yes,steps
+securite-reseau,Sécurité réseau,adresses-reseau,Adresses et réseau local — Qui me voit ?,"Lire les adresses d'une machine, reconnaître une adresse privée, et trouver par où elle passe pour a",yes,steps
+securite-reseau,Sécurité réseau,ports-exposes,Ports ouverts — Quelles portes voit-on ?,"Distinguer un service réservé à la machine d'un service offert à tout le monde, et trouver le progra",yes,steps
+securite-reseau,Sécurité réseau,dns-domaines-trompeurs,DNS et domaines trompeurs — Qui m'écrit ?,"Interroger un domaine, savoir qui a le droit d'envoyer des courriels en son nom, et repérer un domai",yes,steps
+securite-reseau,Sécurité réseau,empreinte-serveur,L'empreinte d'un serveur — Est-ce bien lui ?,"Vérifier la clé d'un serveur avant de lui confier un mot de passe, et repérer celui qui se fait pass",yes,steps
+securite-reseau,Sécurité réseau,pare-feu,Le pare-feu — Fermer par défaut,"Choisir ce que l'extérieur peut atteindre, sans se couper soi-même l'accès",yes,steps
+securite-reseau,Sécurité réseau,mission-reseau,Mission — L'audit de la librairie,"Sans commande donnée : trois failles à trouver, une à réparer, et un rapport que le client peut lire",yes,steps

@@ -5,29 +5,50 @@
 
 const BASE = 'https://terminallearning.dev';
 
-const escapeAttr = (s) =>
-  s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const escapeText = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+// `$` is doubled: these values go into String.replace, where `$1` or `$&` in a command would be read as a group.
+const escapeText = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\$/g, '$$$$');
+const escapeAttr = (s) => escapeText(s).replace(/"/g, '&quot;');
 
-/** Swap the home page's head values for the page's own. Throws if a tag is missing. */
-export function withHead(html, { title, description, path, lang }) {
+/**
+ * Swap the home page's head values for the page's own. Throws if a tag is missing.
+ * `share`: title and image address of the link preview (the page title and the home image by default).
+ * `personal`: the page is opened by a link of its own (certificate number, invitation code). It gets no
+ * canonical nor og:url, because apps would send readers to that address and lose the end of the link.
+ */
+export function withHead(html, { title, description, path, lang }, { share, personal } = {}) {
   const url = `${BASE}${path}`;
+  const cardTitle = share?.title ?? title;
   const swaps = [
     [/<title>[^<]*<\/title>/, `<title>${escapeText(title)}</title>`],
     [/(<meta name="description" content=")[^"]*(")/, `$1${escapeAttr(description)}$2`],
     [/(<link rel="canonical" href=")[^"]*(")/, `$1${url}$2`],
     [/(<meta property="og:url" content=")[^"]*(")/, `$1${url}$2`],
-    [/(<meta property="og:title" content=")[^"]*(")/, `$1${escapeAttr(title)}$2`],
+    [/(<meta property="og:title" content=")[^"]*(")/, `$1${escapeAttr(cardTitle)}$2`],
     [/(<meta property="og:description" content=")[^"]*(")/, `$1${escapeAttr(description)}$2`],
-    [/(<meta name="twitter:title" content=")[^"]*(")/, `$1${escapeAttr(title)}$2`],
+    [/(<meta name="twitter:title" content=")[^"]*(")/, `$1${escapeAttr(cardTitle)}$2`],
     [/(<meta name="twitter:description" content=")[^"]*(")/, `$1${escapeAttr(description)}$2`],
   ];
   if (lang === 'en') {
     swaps.push(
       [/<html lang="fr">/, '<html lang="en">'],
       [/(<meta property="og:locale" content=")[^"]*(")/, '$1en_US$2'],
+      [/(<meta property="og:locale:alternate" content=")[^"]*(")/, '$1fr_BE$2'],
       [/(<meta name="language" content=")[^"]*(")/, '$1English$2'],
-      [/(<meta property="og:image:alt" content=")[^"]*(")/, '$1Terminal Learning — the app with its terminal emulator$2'],
+    );
+  }
+  if (share) {
+    const image = `${BASE}${share.image}`;
+    swaps.push(
+      [/(<meta property="og:image" content=")[^"]*(")/, `$1${image}$2`],
+      [/(<meta name="twitter:image" content=")[^"]*(")/, `$1${image}$2`],
+      [/(<meta property="og:image:alt" content=")[^"]*(")/, `$1${escapeAttr(share.alt)}$2`],
+    );
+  }
+  if (personal) {
+    swaps.push(
+      [/\s*<link rel="canonical"[^>]*>/, ''],
+      [/\s*<meta property="og:url"[^>]*>/, ''],
+      [/(<meta name="robots" content=")[^"]*(")/, '$1noindex, nofollow$2'],
     );
   }
   let out = html;
@@ -59,7 +80,12 @@ export function withBody(html, body) {
   if (!html.includes(shell)) throw new Error('prerender: empty #root not found in index.html');
   // Inline style attributes are blocked by the CSP (style-src has no
   // 'unsafe-inline'); React sets them through the DOM once it renders.
-  const clean = body.replace(/ style="[^"]*"/g, '');
+  const clean = body
+    .replace(/ style="[^"]*"/g, '')
+    // Sections that fade in on scroll wait for JavaScript: here they are readable at once.
+    .replace(/\banimate-hidden\b ?/g, '')
+    // A lazy part leaves a note for hydration, with the error and the paths of the build machine.
+    .replace(/<template data-[^>]*><\/template>/g, '');
   return html.replace(shell, `<div id="root">${clean}</div>`);
 }
 

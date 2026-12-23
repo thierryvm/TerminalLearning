@@ -180,7 +180,7 @@ describe('empty input', () => {
 
 // ─── getTabCompletions ────────────────────────────────────────────────────────
 // cwd in createInitialState() = ['home', 'user']
-// children: documents/, downloads/, projets/, .bashrc, .profile
+// children: Documents/, Downloads/, projets/, .bashrc, .profile
 
 describe('getTabCompletions — command name (no space)', () => {
   const state = createInitialState();
@@ -215,7 +215,7 @@ describe('getTabCompletions — path completion (with space)', () => {
   const state = createInitialState();
 
   it('completes a directory in cwd with trailing slash', () => {
-    expect(getTabCompletions('cd doc', state)).toContain('cd documents/');
+    expect(getTabCompletions('cd Doc', state)).toContain('cd Documents/');
   });
 
   it('completes a file in cwd without trailing slash', () => {
@@ -225,21 +225,21 @@ describe('getTabCompletions — path completion (with space)', () => {
   });
 
   it('returns multiple matches for ambiguous path prefix', () => {
-    // documents/ and downloads/ both start with 'd'
-    const completions = getTabCompletions('ls d', state);
-    expect(completions).toContain('ls documents/');
-    expect(completions).toContain('ls downloads/');
+    // Documents/ and Downloads/ both start with 'Do'
+    const completions = getTabCompletions('ls Do', state);
+    expect(completions).toContain('ls Documents/');
+    expect(completions).toContain('ls Downloads/');
     expect(completions.length).toBeGreaterThanOrEqual(2);
   });
 
   it('completes inside a subdirectory', () => {
-    expect(getTabCompletions('cat documents/n', state)).toContain('cat documents/notes.txt');
+    expect(getTabCompletions('cat Documents/n', state)).toContain('cat Documents/notes.txt');
   });
 
   it('lists all entries when path arg is empty', () => {
     const completions = getTabCompletions('ls ', state);
-    expect(completions).toContain('ls documents/');
-    expect(completions).toContain('ls downloads/');
+    expect(completions).toContain('ls Documents/');
+    expect(completions).toContain('ls Downloads/');
     expect(completions).toContain('ls .bashrc');
   });
 
@@ -254,7 +254,7 @@ describe('PowerShell aliases — navigation', () => {
   it('Get-Location returns current directory', () => {
     const state = createInitialState();
     // Without env param, uses linux default → displayPath returns '~'
-    const result = processCommand(state, 'Get-Location');
+    const result = processCommand(state, 'Get-Location', 'windows');
     expect(result.lines[0].text).toBeTruthy();
     // With windows env → Windows-style path
     const resultWin = processCommand(state, 'Get-Location', 'windows');
@@ -263,28 +263,28 @@ describe('PowerShell aliases — navigation', () => {
 
   it('gl is an alias for Get-Location', () => {
     const state = createInitialState();
-    const r1 = processCommand(state, 'Get-Location');
-    const r2 = processCommand(state, 'gl');
+    const r1 = processCommand(state, 'Get-Location', 'windows');
+    const r2 = processCommand(state, 'gl', 'windows');
     expect(r1.lines[0].text).toBe(r2.lines[0].text);
   });
 
   it('Set-Location changes directory', () => {
     const state = createInitialState();
-    const result = processCommand(state, 'Set-Location documents');
-    expect(result.newState.cwd).toContain('documents');
+    const result = processCommand(state, 'Set-Location Documents', 'windows');
+    expect(result.newState.cwd).toContain('Documents');
   });
 
   it('Get-ChildItem lists files', () => {
     const state = createInitialState();
-    const result = processCommand(state, 'Get-ChildItem');
+    const result = processCommand(state, 'Get-ChildItem', 'windows');
     const text = result.lines.map((l) => l.text).join(' ');
-    expect(text).toContain('documents');
+    expect(text).toContain('Documents');
   });
 
   it('dir is an alias for Get-ChildItem', () => {
     const state = createInitialState();
-    const r1 = processCommand(state, 'Get-ChildItem');
-    const r2 = processCommand(state, 'dir');
+    const r1 = processCommand(state, 'Get-ChildItem', 'windows');
+    const r2 = processCommand(state, 'dir', 'windows');
     expect(r1.lines).toEqual(r2.lines);
   });
 });
@@ -312,11 +312,31 @@ describe('Get-ChildItem — the table PowerShell prints', () => {
 
   it('lists a folder under its Directory heading, folders first, dot files visible', () => {
     const out = run('Get-ChildItem');
-    expect(out.slice(0, 8)).toEqual(['', '    Directory: C:\\Users\\user', '', ...HEADER, dirRow('documents'), dirRow('downloads'), dirRow('projets')]);
+    expect(out.slice(0, 8)).toEqual(['', '    Directory: C:\\Users\\user', '', ...HEADER, dirRow('Documents', 'd-r--'), dirRow('Downloads', 'd-r--'), dirRow('projets')]);
     ['.bashrc', '.profile', '.zshrc'].forEach((name, i) => expect(out[8 + i]).toMatch(fileRow(name)));
     expect(out.slice(-1)).toEqual(['']);
     // The name column starts where the header's Name does.
     expect(out[8].indexOf('.bashrc')).toBe(HEADER[0].indexOf('Name'));
+  });
+
+  it('the home folder of a new Windows account: its eleven folders, no Unix configuration file', () => {
+    // Folders and `d-r--` as in real listings of new accounts (the read-only mark comes from their desktop.ini).
+    const home = createInitialState('windows');
+    const out = (cmd: string) => processCommand(home, cmd, 'windows').lines.map((l) => l.text);
+    const own = ['Contacts', 'Desktop', 'Documents', 'Downloads', 'Favorites', 'Links', 'Music', 'Pictures'];
+    expect(out('Get-ChildItem -Name')).toEqual([...own, 'projets', 'Saved Games', 'Searches', 'Videos']);
+    expect(out('Get-ChildItem').slice(5, -1)).toEqual([
+      ...own.map((name) => dirRow(name, 'd-r--')), dirRow('projets'), ...['Saved Games', 'Searches', 'Videos'].map((name) => dirRow(name, 'd-r--')),
+    ]);
+    expect(out('Get-ChildItem Documents').join('\n')).not.toContain('d-r--');
+    expect(out('cat ~/.bashrc').join('\n')).toContain('does not exist');
+  });
+
+  it('Tab quotes a Windows folder whose name holds a space, and the line works', () => {
+    const home = createInitialState('windows');
+    expect(getTabCompletions('cd sa', home, 'windows')).toEqual(["cd 'Saved Games/'"]);
+    expect(processCommand(home, "cd 'Saved Games/'", 'windows').newState.cwd).toEqual(['home', 'user', 'Saved Games']);
+    expect(getTabCompletions('cd doc', home, 'windows')).toEqual(['cd Documents/']);
   });
 
   it('ls, dir and gci are the same cmdlet under PowerShell', () => {
@@ -332,19 +352,19 @@ describe('Get-ChildItem — the table PowerShell prints', () => {
   });
 
   it('-Name prints names; -Recurse goes into each folder after listing it', () => {
-    expect(run('Get-ChildItem -Name')).toEqual(['documents', 'downloads', 'projets', '.bashrc', '.profile', '.zshrc']);
-    expect(run('Get-ChildItem -Recurse -Name').slice(6)).toEqual(['documents\\notes.txt', 'documents\\rapport.md', 'projets\\.env', 'projets\\README.md', 'projets\\script.sh']);
+    expect(run('Get-ChildItem -Name')).toEqual(['Documents', 'Downloads', 'projets', '.bashrc', '.profile', '.zshrc']);
+    expect(run('Get-ChildItem -Recurse -Name').slice(6)).toEqual(['Documents\\notes.txt', 'Documents\\rapport.md', 'projets\\.env', 'projets\\README.md', 'projets\\script.sh']);
     const tables = run('Get-ChildItem -Recurse').filter((l) => l.startsWith('    Directory: '));
-    // downloads is empty: no table for it.
-    expect(tables).toEqual(['    Directory: C:\\Users\\user', '    Directory: C:\\Users\\user\\documents', '    Directory: C:\\Users\\user\\projets']);
+    // Downloads is empty: no table for it.
+    expect(tables).toEqual(['    Directory: C:\\Users\\user', '    Directory: C:\\Users\\user\\Documents', '    Directory: C:\\Users\\user\\projets']);
   });
 
   it('-Directory, -File, a file path and a wildcard filter the rows', () => {
-    expect(run('Get-ChildItem -Directory').slice(5, -1)).toEqual([dirRow('documents'), dirRow('downloads'), dirRow('projets')]);
+    expect(run('Get-ChildItem -Directory').slice(5, -1)).toEqual([dirRow('Documents', 'd-r--'), dirRow('Downloads', 'd-r--'), dirRow('projets')]);
     expect(run('Get-ChildItem -Name -File projets')).toEqual(['.env', 'README.md', 'script.sh']);
-    expect(run('Get-ChildItem documents/notes.txt')[1]).toBe('    Directory: C:\\Users\\user\\documents');
-    expect(run('Get-ChildItem -Name documents\\*.md')).toEqual(['rapport.md']);
-    expect(run('Get-ChildItem downloads')).toEqual([]);
+    expect(run('Get-ChildItem Documents/notes.txt')[1]).toBe('    Directory: C:\\Users\\user\\Documents');
+    expect(run('Get-ChildItem -Name Documents\\*.md')).toEqual(['rapport.md']);
+    expect(run('Get-ChildItem Downloads')).toEqual([]);
   });
 
   it('resolves shortened parameters as PowerShell does, and says why it cannot', () => {
@@ -381,57 +401,57 @@ describe('Get-ChildItem — the table PowerShell prints', () => {
   });
 
   it('-Path:value binds like -Path value', () => {
-    expect(run('Get-ChildItem -Path:documents -Name')).toEqual(['notes.txt', 'rapport.md']);
+    expect(run('Get-ChildItem -Path:Documents -Name')).toEqual(['notes.txt', 'rapport.md']);
   });
 
   it('rm, cp and mv are Remove-Item, Copy-Item and Move-Item, with their parameters and messages', () => {
-    expect(run('rm -rf documents')).toEqual(["Remove-Item: A parameter cannot be found that matches parameter name 'rf'."]);
-    expect(run('rm -f documents/notes.txt')).toEqual(["Remove-Item: Parameter cannot be processed because the parameter name 'f' is ambiguous. Possible matches include: -Filter -Force."]);
+    expect(run('rm -rf Documents')).toEqual(["Remove-Item: A parameter cannot be found that matches parameter name 'rf'."]);
+    expect(run('rm -f Documents/notes.txt')).toEqual(["Remove-Item: Parameter cannot be processed because the parameter name 'f' is ambiguous. Possible matches include: -Filter -Force."]);
     expect(run('cp -f a.txt c.txt')).toEqual(["Copy-Item: Parameter cannot be processed because the parameter name 'f' is ambiguous. Possible matches include: -Force -Filter."]);
     expect(run('mv -f a.txt d.txt')).toEqual(["Move-Item: Parameter cannot be processed because the parameter name 'f' is ambiguous. Possible matches include: -Force -Filter."]);
     expect(run('cp -p a.txt e.txt')).toEqual(["Copy-Item: Parameter cannot be processed because the parameter name 'p' is ambiguous. Possible matches include: -Path -PassThru -ProgressAction -PipelineVariable -LiteralPath."]);
-    expect(run('cp -a documents docs3')).toEqual(["Copy-Item: A parameter cannot be found that matches parameter name 'a'."]);
+    expect(run('cp -a Documents docs3')).toEqual(["Copy-Item: A parameter cannot be found that matches parameter name 'a'."]);
     expect(run('mv -n a.txt z.txt')).toEqual(["Move-Item: A parameter cannot be found that matches parameter name 'n'."]);
-    expect(run('mv nope.txt documents')).toEqual(["Move-Item: Cannot find path 'C:\\Users\\user\\nope.txt' because it does not exist."]);
+    expect(run('mv nope.txt Documents')).toEqual(["Move-Item: Cannot find path 'C:\\Users\\user\\nope.txt' because it does not exist."]);
     expect(run('cp nope.txt x.txt')).toEqual(["Copy-Item: Cannot find path 'C:\\Users\\user\\nope.txt' because it does not exist."]);
     expect(run('rm nope.txt')).toEqual(["Remove-Item: Cannot find path 'C:\\Users\\user\\nope.txt' because it does not exist."]);
     // One bare word per position: Path (and Destination); a list is written with commas.
     const two = ['Set-Content a.txt a', 'Set-Content b.txt b'];
-    expect(run(...two, 'mv a.txt b.txt documents')).toEqual(["Move-Item: A positional parameter cannot be found that accepts argument 'documents'."]);
-    expect(run(...two, 'cp a.txt b.txt documents')).toEqual(["Copy-Item: A positional parameter cannot be found that accepts argument 'documents'."]);
+    expect(run(...two, 'mv a.txt b.txt Documents')).toEqual(["Move-Item: A positional parameter cannot be found that accepts argument 'Documents'."]);
+    expect(run(...two, 'cp a.txt b.txt Documents')).toEqual(["Copy-Item: A positional parameter cannot be found that accepts argument 'Documents'."]);
     expect(run(...two, 'rm a.txt b.txt')).toEqual(["Remove-Item: A positional parameter cannot be found that accepts argument 'b.txt'."]);
-    expect(run(...two, 'mv -Path a.txt b.txt documents')).toEqual(["Move-Item: A positional parameter cannot be found that accepts argument 'documents'."]);
+    expect(run(...two, 'mv -Path a.txt b.txt Documents')).toEqual(["Move-Item: A positional parameter cannot be found that accepts argument 'Documents'."]);
     expect(run(...two, 'rm a.txt, b.txt', 'Get-ChildItem -Name -File')).toEqual(['.bashrc', '.profile', '.zshrc']);
     expect(run(...two, 'rm -- a.txt', 'Get-ChildItem -Name -File')).toEqual(['.bashrc', '.profile', '.zshrc', 'b.txt']);
-    expect(run('ls documents *.md extra')).toEqual(["Get-ChildItem: A positional parameter cannot be found that accepts argument 'extra'."]);
+    expect(run('ls Documents *.md extra')).toEqual(["Get-ChildItem: A positional parameter cannot be found that accepts argument 'extra'."]);
     // -r is -Recurse for all three.
-    expect(run('cp -r documents docs2', 'Get-ChildItem -Name docs2')).toEqual(['notes.txt', 'rapport.md']);
-    expect(run('rm -r documents', 'Get-ChildItem -Name -Directory')).toEqual(['downloads', 'projets']);
+    expect(run('cp -r Documents docs2', 'Get-ChildItem -Name docs2')).toEqual(['notes.txt', 'rapport.md']);
+    expect(run('rm -r Documents', 'Get-ChildItem -Name -Directory')).toEqual(['Downloads', 'projets']);
   });
 
   // pwsh 7 (20 December 2026): -Path takes wildcards, without regard to case;
   // no match = nothing done, no message; -LiteralPath keeps the `*` as a name.
   it('Move-Item, Copy-Item and Remove-Item expand the wildcards of -Path; New-Item and mkdir take a list', () => {
-    const files = ['Set-Content downloads/a.pdf a', 'Set-Content downloads/b.PDF b', 'Set-Content downloads/c.jpg c', 'mkdir downloads/factures'];
-    expect(run(...files, 'Move-Item downloads/*.pdf downloads/factures', 'Get-ChildItem -Name downloads/factures')).toEqual(['a.pdf', 'b.PDF']);
-    expect(run(...files, 'Move-Item downloads\\*.xyz downloads/factures')).toEqual([]);
-    expect(run(...files, 'Move-Item C:\\Users\\user\\downloads\\*.jpg documents', 'Get-ChildItem -Name documents')).toEqual(['c.jpg', 'notes.txt', 'rapport.md']);
-    expect(run(...files, 'Copy-Item documents/*.md downloads', 'Get-ChildItem -Name -File downloads')).toEqual(['a.pdf', 'b.PDF', 'c.jpg', 'rapport.md']);
-    expect(run(...files, 'Remove-Item downloads/?.jpg', 'Get-ChildItem -Name -File downloads')).toEqual(['a.pdf', 'b.PDF']);
-    expect(run('mkdir downloads\\a, downloads\\b', 'New-Item -ItemType File downloads\\x.pdf,downloads\\y.jpg', 'Get-ChildItem -Name downloads')).toEqual(['a', 'b', 'x.pdf', 'y.jpg']);
-    expect(run(...files, 'Move-Item -LiteralPath downloads/*.pdf documents')).toEqual(["Move-Item: Cannot find path 'C:\\Users\\user\\downloads\\*.pdf' because it does not exist."]);
+    const files = ['Set-Content Downloads/a.pdf a', 'Set-Content Downloads/b.PDF b', 'Set-Content Downloads/c.jpg c', 'mkdir Downloads/factures'];
+    expect(run(...files, 'Move-Item Downloads/*.pdf Downloads/factures', 'Get-ChildItem -Name Downloads/factures')).toEqual(['a.pdf', 'b.PDF']);
+    expect(run(...files, 'Move-Item Downloads\\*.xyz Downloads/factures')).toEqual([]);
+    expect(run(...files, 'Move-Item C:\\Users\\user\\Downloads\\*.jpg Documents', 'Get-ChildItem -Name Documents')).toEqual(['c.jpg', 'notes.txt', 'rapport.md']);
+    expect(run(...files, 'Copy-Item Documents/*.md Downloads', 'Get-ChildItem -Name -File Downloads')).toEqual(['a.pdf', 'b.PDF', 'c.jpg', 'rapport.md']);
+    expect(run(...files, 'Remove-Item Downloads/?.jpg', 'Get-ChildItem -Name -File Downloads')).toEqual(['a.pdf', 'b.PDF']);
+    expect(run('mkdir Downloads\\a, Downloads\\b', 'New-Item -ItemType File Downloads\\x.pdf,Downloads\\y.jpg', 'Get-ChildItem -Name Downloads')).toEqual(['a', 'b', 'x.pdf', 'y.jpg']);
+    expect(run(...files, 'Move-Item -LiteralPath Downloads/*.pdf Documents')).toEqual(["Move-Item: Cannot find path 'C:\\Users\\user\\Downloads\\*.pdf' because it does not exist."]);
   });
 
   it('Remove-Item deletes an empty folder without -Recurse, and does not pretend to ask for a full one', () => {
-    expect(run('mkdir vide', 'rm vide', 'Get-ChildItem -Name -Directory')).toEqual(['documents', 'downloads', 'projets']);
-    const full = processCommand(createInitialState(), 'Remove-Item documents', 'windows');
+    expect(run('mkdir vide', 'rm vide', 'Get-ChildItem -Name -Directory')).toEqual(['Documents', 'Downloads', 'projets']);
+    const full = processCommand(createInitialState(), 'Remove-Item Documents', 'windows');
     expect(full.lines.map((l) => l.type)).toEqual(['info']);
-    expect(processCommand(full.newState, 'Get-ChildItem -Name documents', 'windows').lines.map((l) => l.text)).toEqual(['notes.txt', 'rapport.md']);
+    expect(processCommand(full.newState, 'Get-ChildItem -Name Documents', 'windows').lines.map((l) => l.text)).toEqual(['notes.txt', 'rapport.md']);
   });
 
   it('Copy-Item copies a folder without -Recurse, empty', () => {
-    expect(run('Copy-Item documents vide', 'Get-ChildItem -Name vide')).toEqual([]);
-    expect(run('Copy-Item documents vide', 'Get-ChildItem -Name -Directory')).toEqual(['documents', 'downloads', 'projets', 'vide']);
+    expect(run('Copy-Item Documents vide', 'Get-ChildItem -Name vide')).toEqual([]);
+    expect(run('Copy-Item Documents vide', 'Get-ChildItem -Name -Directory')).toEqual(['Documents', 'Downloads', 'projets', 'vide']);
   });
 
   // New-Item also prints the item it made; that table is not simulated yet, so only the absence of an error is checked.
@@ -474,58 +494,58 @@ describe('Get-ChildItem — the table PowerShell prints', () => {
   });
 
   it('ls on Linux and macOS is still GNU / BSD ls', () => {
-    expect(processCommand(createInitialState(), 'ls', 'linux').lines.map((l) => l.text)).toEqual(['documents  downloads  projets']);
+    expect(processCommand(createInitialState(), 'ls', 'linux').lines.map((l) => l.text)).toEqual(['Documents  Downloads  projets']);
   });
 });
 
 describe('PowerShell aliases — file operations', () => {
   it('Get-Content reads a file', () => {
     const state = createInitialState();
-    const result = processCommand(state, 'Get-Content documents/notes.txt');
+    const result = processCommand(state, 'Get-Content Documents/notes.txt', 'windows');
     expect(result.lines.some((l) => l.text.includes('Mes notes'))).toBe(true);
   });
 
   it('gc is an alias for Get-Content', () => {
     const state = createInitialState();
-    const r1 = processCommand(state, 'Get-Content documents/notes.txt');
-    const r2 = processCommand(state, 'gc documents/notes.txt');
+    const r1 = processCommand(state, 'Get-Content Documents/notes.txt', 'windows');
+    const r2 = processCommand(state, 'gc Documents/notes.txt', 'windows');
     expect(r1.lines).toEqual(r2.lines);
   });
 
   it('New-Item creates a file', () => {
     const state = createInitialState();
-    const result = processCommand(state, 'New-Item -ItemType File -Name test.txt');
+    const result = processCommand(state, 'New-Item -ItemType File -Name test.txt', 'windows');
     expect(result.lines[0]?.type).not.toBe('error');
     // File should now exist
-    const check = processCommand(result.newState, 'Get-Content test.txt');
+    const check = processCommand(result.newState, 'Get-Content test.txt', 'windows');
     expect(check.lines[0]?.type).not.toBe('error');
   });
 
   it('New-Item creates a directory', () => {
     const state = createInitialState();
-    const result = processCommand(state, 'New-Item -ItemType Directory -Name newfolder');
+    const result = processCommand(state, 'New-Item -ItemType Directory -Name newfolder', 'windows');
     expect(result.lines[0]?.type).not.toBe('error');
-    const check = processCommand(result.newState, 'Get-ChildItem');
+    const check = processCommand(result.newState, 'Get-ChildItem', 'windows');
     expect(check.lines.map((l) => l.text).join(' ')).toContain('newfolder');
   });
 
   it('Copy-Item copies a file', () => {
     const state = createInitialState();
-    const result = processCommand(state, 'Copy-Item documents/notes.txt documents/notes-bak.txt');
+    const result = processCommand(state, 'Copy-Item Documents/notes.txt Documents/notes-bak.txt', 'windows');
     expect(result.lines[0]?.type).not.toBe('error');
   });
 
   it('Remove-Item deletes a file', () => {
     const state = createInitialState();
-    const after = processCommand(state, 'Remove-Item documents/notes.txt');
+    const after = processCommand(state, 'Remove-Item Documents/notes.txt', 'windows');
     expect(after.lines[0]?.type).not.toBe('error');
-    const check = processCommand(after.newState, 'Get-Content documents/notes.txt');
+    const check = processCommand(after.newState, 'Get-Content Documents/notes.txt', 'windows');
     expect(check.lines[0]?.type).toBe('error');
   });
 
   it('del is an alias for Remove-Item', () => {
     const state = createInitialState();
-    const result = processCommand(state, 'del documents/notes.txt');
+    const result = processCommand(state, 'del Documents/notes.txt', 'windows');
     expect(result.lines[0]?.type).not.toBe('error');
   });
 });
@@ -533,7 +553,7 @@ describe('PowerShell aliases — file operations', () => {
 describe('PowerShell aliases — processes & search', () => {
   it('Get-Process returns process list', () => {
     const state = createInitialState();
-    const result = processCommand(state, 'Get-Process');
+    const result = processCommand(state, 'Get-Process', 'windows');
     expect(result.lines.some((l) => l.text.includes('ProcessName') || l.text.includes('pwsh'))).toBe(true);
   });
 
@@ -589,13 +609,13 @@ describe('PowerShell aliases — processes & search', () => {
 
   it('Select-String searches in files', () => {
     const state = createInitialState();
-    const result = processCommand(state, 'Select-String "notes" documents/notes.txt');
+    const result = processCommand(state, 'Select-String "notes" Documents/notes.txt', 'windows');
     expect(result.lines.length).toBeGreaterThan(0);
   });
 
   it('cls clears the terminal', () => {
     const state = createInitialState();
-    const result = processCommand(state, 'cls');
+    const result = processCommand(state, 'cls', 'windows');
     expect(result.clear).toBe(true);
   });
 });
@@ -603,7 +623,7 @@ describe('PowerShell aliases — processes & search', () => {
 describe('macOS-specific commands', () => {
   it('open simulates opening a file', () => {
     const state = createInitialState();
-    const result = processCommand(state, 'open documents/notes.txt');
+    const result = processCommand(state, 'open Documents/notes.txt');
     expect(result.lines[0].type).toBe('success');
   });
 
@@ -621,17 +641,32 @@ describe('macOS-specific commands', () => {
   });
 });
 
+describe('PowerShell names in bash and zsh', () => {
+  it.each(['Get-ChildItem', 'Set-Location Documents', 'Get-Process', 'gci', 'sls a b', 'winget list', 'cls', 'ls | Where-Object { $_ }'])('%s is not found', (line) => {
+    for (const env of ['linux', 'macos'] as const) {
+      const result = processCommand(createInitialState(env), line, env);
+      expect(result.lines.map((l) => l.text).join('\n'), env).toContain('commande introuvable');
+    }
+  });
+
+  it('keeps apt-get, dir and ssh-keygen, which Unix knows', () => {
+    for (const line of ['apt-get update', 'dir', 'ssh-keygen -t ed25519']) {
+      expect(processCommand(createInitialState(), line, 'linux').lines.map((l) => l.text).join('\n')).not.toContain('commande introuvable');
+    }
+  });
+});
+
 describe('Windows package manager', () => {
   it('winget install simulates package install', () => {
     const state = createInitialState();
-    const result = processCommand(state, 'winget install git');
+    const result = processCommand(state, 'winget install git', 'windows');
     expect(result.lines.some((l) => l.text.toLowerCase().includes('git'))).toBe(true);
     expect(result.lines[result.lines.length - 1].type).toBe('success');
   });
 
   it('winget list shows installed packages', () => {
     const state = createInitialState();
-    const result = processCommand(state, 'winget list');
+    const result = processCommand(state, 'winget list', 'windows');
     expect(result.lines.some((l) => l.text.includes('Git'))).toBe(true);
   });
 });
@@ -815,15 +850,15 @@ describe('man — delegates to contextual help', () => {
 
 describe('displayPathForEnv — path formatting per env', () => {
   const home = ['home', 'user'];
-  const deep = ['home', 'user', 'documents'];
+  const deep = ['home', 'user', 'Documents'];
   const root = ['tmp'];
 
   it('linux home → ~', () => {
     expect(displayPathForEnv(home, 'linux')).toBe('~');
   });
 
-  it('linux subdir → ~/documents', () => {
-    expect(displayPathForEnv(deep, 'linux')).toBe('~/documents');
+  it('linux subdir → ~/Documents', () => {
+    expect(displayPathForEnv(deep, 'linux')).toBe('~/Documents');
   });
 
   it('linux non-home → /tmp', () => {
@@ -834,16 +869,16 @@ describe('displayPathForEnv — path formatting per env', () => {
     expect(displayPathForEnv(home, 'macos')).toBe('~');
   });
 
-  it('macos subdir → ~/documents', () => {
-    expect(displayPathForEnv(deep, 'macos')).toBe('~/documents');
+  it('macos subdir → ~/Documents', () => {
+    expect(displayPathForEnv(deep, 'macos')).toBe('~/Documents');
   });
 
   it('windows home → C:\\Users\\user', () => {
     expect(displayPathForEnv(home, 'windows')).toBe('C:\\Users\\user');
   });
 
-  it('windows subdir → C:\\Users\\user\\documents', () => {
-    expect(displayPathForEnv(deep, 'windows')).toBe('C:\\Users\\user\\documents');
+  it('windows subdir → C:\\Users\\user\\Documents', () => {
+    expect(displayPathForEnv(deep, 'windows')).toBe('C:\\Users\\user\\Documents');
   });
 
   it('windows non-home → C:\\tmp', () => {
@@ -859,10 +894,10 @@ describe('pwd — env-aware path output', () => {
     expect(result.lines[0].text).toBe('/home/user');
   });
 
-  it('macos → /home/user for home directory (the simulator keeps one home for bash and zsh)', () => {
+  it('macos → /Users/user for home directory', () => {
     const state = createInitialState();
     const result = processCommand(state, 'pwd', 'macos');
-    expect(result.lines[0].text).toBe('/home/user');
+    expect(result.lines[0].text).toBe('/Users/user');
   });
 
   it('windows → C:\\Users\\user for home directory', () => {
@@ -873,9 +908,9 @@ describe('pwd — env-aware path output', () => {
 
   it('windows after cd → shows Windows-style path', () => {
     const state = createInitialState();
-    const after = processCommand(state, 'cd documents', 'windows');
+    const after = processCommand(state, 'cd Documents', 'windows');
     const result = processCommand(after.newState, 'pwd', 'windows');
-    expect(result.lines[0].text).toBe('C:\\Users\\user\\documents');
+    expect(result.lines[0].text).toBe('C:\\Users\\user\\Documents');
   });
 
   it('Get-Location on windows → Windows-style path', () => {
@@ -1115,43 +1150,43 @@ describe('chown / chgrp — change file ownership', () => {
   const errorsOnly = (lines: OutputLine[]) => lines.filter((l) => l.type === 'error').map((l) => l.text);
 
   it('without sudo, giving a file to someone else is refused and nothing changes', () => {
-    const r = run(['chown alice documents/notes.txt']);
-    expect(errorsOnly(r.lines)).toEqual(["chown: changing ownership of 'documents/notes.txt': Operation not permitted"]);
-    expect(run(['chown alice documents/notes.txt', 'ls -l documents/notes.txt']).text).toMatch(/ user user /);
-    expect(errorsOnly(run(['chgrp devs documents/notes.txt']).lines)).toEqual(["chgrp: changing group of 'documents/notes.txt': Operation not permitted"]);
+    const r = run(['chown alice Documents/notes.txt']);
+    expect(errorsOnly(r.lines)).toEqual(["chown: changing ownership of 'Documents/notes.txt': Operation not permitted"]);
+    expect(run(['chown alice Documents/notes.txt', 'ls -l Documents/notes.txt']).text).toMatch(/ user user /);
+    expect(errorsOnly(run(['chgrp devs Documents/notes.txt']).lines)).toEqual(["chgrp: changing group of 'Documents/notes.txt': Operation not permitted"]);
   });
 
   it('with sudo the owner and the group really change, silently', () => {
-    expect(errorsOnly(run(['sudo chown alice:devs documents/notes.txt']).lines)).toEqual([]);
-    expect(run(['sudo chown alice:devs documents/notes.txt']).lines.filter((l) => l.type !== 'info')).toEqual([]);
-    expect(run(['sudo chown alice:devs documents/notes.txt', 'ls -l documents/notes.txt']).text).toMatch(/ alice devs /);
-    expect(run(['sudo chown alice documents/notes.txt', 'ls -l documents/notes.txt']).text).toMatch(/ alice user /);
-    expect(run(['sudo chown :devs documents/notes.txt', 'ls -l documents/notes.txt']).text).toMatch(/ user devs /);
-    expect(run(['sudo chgrp devs documents/notes.txt', 'ls -l documents/notes.txt']).text).toMatch(/ user devs /);
+    expect(errorsOnly(run(['sudo chown alice:devs Documents/notes.txt']).lines)).toEqual([]);
+    expect(run(['sudo chown alice:devs Documents/notes.txt']).lines.filter((l) => l.type !== 'info')).toEqual([]);
+    expect(run(['sudo chown alice:devs Documents/notes.txt', 'ls -l Documents/notes.txt']).text).toMatch(/ alice devs /);
+    expect(run(['sudo chown alice Documents/notes.txt', 'ls -l Documents/notes.txt']).text).toMatch(/ alice user /);
+    expect(run(['sudo chown :devs Documents/notes.txt', 'ls -l Documents/notes.txt']).text).toMatch(/ user devs /);
+    expect(run(['sudo chgrp devs Documents/notes.txt', 'ls -l Documents/notes.txt']).text).toMatch(/ user devs /);
   });
 
   it('-R reaches the files of a directory', () => {
-    expect(run(['sudo chown -R alice documents', 'ls -l documents/notes.txt']).text).toMatch(/ alice user /);
-    expect(run(['sudo chown alice documents', 'ls -l documents/notes.txt']).text).toMatch(/ user user /);
+    expect(run(['sudo chown -R alice Documents', 'ls -l Documents/notes.txt']).text).toMatch(/ alice user /);
+    expect(run(['sudo chown alice Documents', 'ls -l Documents/notes.txt']).text).toMatch(/ user user /);
   });
 
   it('a change that changes nothing is allowed without sudo', () => {
-    expect(run(['chown user documents/notes.txt']).lines).toEqual([]);
-    expect(run(['chown user:user documents/notes.txt']).lines).toEqual([]);
+    expect(run(['chown user Documents/notes.txt']).lines).toEqual([]);
+    expect(run(['chown user:user Documents/notes.txt']).lines).toEqual([]);
   });
 
   it('reports a missing file, an unknown account and a missing operand', () => {
     expect(run(['chown root nope.txt']).text).toBe("chown: cannot access 'nope.txt': No such file or directory");
-    expect(run(['chown bobxyz documents/notes.txt']).text).toBe("chown: invalid user: 'bobxyz'");
-    expect(run(['chgrp zzgrp documents/notes.txt']).text).toBe("chgrp: invalid group: 'zzgrp'");
+    expect(run(['chown bobxyz Documents/notes.txt']).text).toBe("chown: invalid user: 'bobxyz'");
+    expect(run(['chgrp zzgrp Documents/notes.txt']).text).toBe("chgrp: invalid group: 'zzgrp'");
     const help = (tool: string) => `\nTry '${tool} --help' for more information.`;
     expect(run(['chown']).text).toBe(`chown: missing operand${help('chown')}`);
     expect(run(['chown root']).text).toBe(`chown: missing operand after 'root'${help('chown')}`);
     expect(run(['chgrp root']).text).toBe(`chgrp: missing operand after 'root'${help('chgrp')}`);
-    expect(run(['chown -Z user documents/notes.txt']).text).toBe(`chown: invalid option -- 'Z'${help('chown')}`);
-    expect(run(['chown ghost:user documents/notes.txt']).text).toBe("chown: invalid user: 'ghost:user'");
-    expect(run(['chown user:ghost documents/notes.txt']).text).toBe("chown: invalid group: 'user:ghost'");
-    expect(run(['chown :devs documents/notes.txt']).text).toBe("chown: changing group of 'documents/notes.txt': Operation not permitted");
+    expect(run(['chown -Z user Documents/notes.txt']).text).toBe(`chown: invalid option -- 'Z'${help('chown')}`);
+    expect(run(['chown ghost:user Documents/notes.txt']).text).toBe("chown: invalid user: 'ghost:user'");
+    expect(run(['chown user:ghost Documents/notes.txt']).text).toBe("chown: invalid group: 'user:ghost'");
+    expect(run(['chown :devs Documents/notes.txt']).text).toBe("chown: changing group of 'Documents/notes.txt': Operation not permitted");
   });
 
   it('-R without sudo names every entry it could not change, content first', () => {
@@ -1164,17 +1199,17 @@ describe('chown / chgrp — change file ownership', () => {
   });
 
   it('what sudo creates belongs to root, a copy belongs to whoever copies', () => {
-    expect(run(['sudo touch documents/admin.txt', 'ls -l documents/admin.txt']).text).toMatch(/ root root /);
+    expect(run(['sudo touch Documents/admin.txt', 'ls -l Documents/admin.txt']).text).toMatch(/ root root /);
     expect(run(['sudo mkdir secret', 'ls -ld secret']).text).toMatch(/ root root /);
-    expect(run(['sudo chown root documents/notes.txt', 'cp documents/notes.txt copie.txt', 'ls -l copie.txt']).text).toMatch(/ user user /);
+    expect(run(['sudo chown root Documents/notes.txt', 'cp Documents/notes.txt copie.txt', 'ls -l copie.txt']).text).toMatch(/ user user /);
     // The redirection is opened by the learner's shell, not by root: the classic `sudo echo >` trap.
-    expect(run(['sudo chown root documents/notes.txt', 'sudo echo x > documents/notes.txt']).text).toBe('bash: documents/notes.txt: Permission denied');
-    expect(run(['sudo chown root documents/notes.txt', 'chmod 600 documents/notes.txt']).text).toBe("chmod: changing permissions of 'documents/notes.txt': Operation not permitted");
-    expect(run(['sudo chown root documents/notes.txt', 'sudo chmod 600 documents/notes.txt']).lines.filter((l) => l.type === 'error')).toEqual([]);
+    expect(run(['sudo chown root Documents/notes.txt', 'sudo echo x > Documents/notes.txt']).text).toBe('bash: Documents/notes.txt: Permission denied');
+    expect(run(['sudo chown root Documents/notes.txt', 'chmod 600 Documents/notes.txt']).text).toBe("chmod: changing permissions of 'Documents/notes.txt': Operation not permitted");
+    expect(run(['sudo chown root Documents/notes.txt', 'sudo chmod 600 Documents/notes.txt']).lines.filter((l) => l.type === 'error')).toEqual([]);
   });
 
   it('macOS words its refusals the BSD way', () => {
-    expect(run(['chown root documents/notes.txt'], 'macos').text).toBe('chown: documents/notes.txt: Operation not permitted');
+    expect(run(['chown root Documents/notes.txt'], 'macos').text).toBe('chown: Documents/notes.txt: Operation not permitted');
     expect(run(['chown root nope.txt'], 'macos').text).toBe('chown: nope.txt: No such file or directory');
   });
 
@@ -1642,7 +1677,7 @@ describe('ssh-keygen randomart', () => {
 
 describe('scp', () => {
   it('simulates file transfer success', () => {
-    const result = processCommand(createInitialState(), 'scp documents/notes.txt user@serveur.example.com:/home/user/', 'linux');
+    const result = processCommand(createInitialState(), 'scp Documents/notes.txt user@serveur.example.com:/home/user/', 'linux');
     expect(result.lines[0].type).toBe('success');
     expect(result.lines[0].text).toContain('100%');
   });
@@ -1653,12 +1688,12 @@ describe('scp', () => {
   });
 
   it('works on macos env', () => {
-    const result = processCommand(createInitialState(), 'scp documents/notes.txt user@host:/tmp/', 'macos');
+    const result = processCommand(createInitialState(), 'scp Documents/notes.txt user@host:/tmp/', 'macos');
     expect(result.lines[0].type).toBe('success');
   });
 
   it('works on windows env', () => {
-    const result = processCommand(createInitialState(), 'scp documents/notes.txt user@host:/tmp/', 'windows');
+    const result = processCommand(createInitialState(), 'scp Documents/notes.txt user@host:/tmp/', 'windows');
     expect(result.lines[0].type).toBe('success');
   });
 });
@@ -1925,14 +1960,14 @@ describe('Windows paths in PowerShell', () => {
   };
 
   it('accepts backslash separators and .\\', () => {
-    expect(run('windows', 'Get-Content documents\\notes.txt')[0]).toBe('Mes notes importantes');
-    expect(run('windows', 'cat .\\documents\\rapport.md')[0]).toBe('# Rapport Mensuel');
-    expect(run('windows', 'cd documents\\', 'pwd')).toEqual(['C:\\Users\\user\\documents']);
+    expect(run('windows', 'Get-Content Documents\\notes.txt')[0]).toBe('Mes notes importantes');
+    expect(run('windows', 'cat .\\Documents\\rapport.md')[0]).toBe('# Rapport Mensuel');
+    expect(run('windows', 'cd Documents\\', 'pwd')).toEqual(['C:\\Users\\user\\Documents']);
   });
 
   it('accepts drive paths, C:\\Users is the parent of the home', () => {
     expect(run('windows', 'ls -Name C:\\Users\\user\\projets')).toEqual(['.env', 'README.md', 'script.sh']);
-    expect(run('windows', 'cd C:\\Users\\user\\downloads', 'pwd')).toEqual(['C:\\Users\\user\\downloads']);
+    expect(run('windows', 'cd C:\\Users\\user\\Downloads', 'pwd')).toEqual(['C:\\Users\\user\\Downloads']);
     expect(run('windows', 'cd ..', 'pwd')).toEqual(['C:\\Users']);
     expect(run('windows', 'cd \\', 'pwd')).toEqual(['C:\\']);
   });
@@ -1951,9 +1986,9 @@ describe('Windows paths in PowerShell', () => {
 
   it('Tab completes after a backslash on Windows, keeping the backslash', () => {
     const state = createInitialState();
-    expect(getTabCompletions('cat documents\\n', state, 'windows')).toEqual(['cat documents\\notes.txt']);
-    expect(getTabCompletions('cd C:\\Users\\user\\doc', state, 'windows')).toEqual(['cd C:\\Users\\user\\documents\\']);
-    expect(getTabCompletions('cat documents\\n', state, 'linux')).toEqual([]);
+    expect(getTabCompletions('cat Documents\\n', state, 'windows')).toEqual(['cat Documents\\notes.txt']);
+    expect(getTabCompletions('cd C:\\Users\\user\\doc', state, 'windows')).toEqual(['cd C:\\Users\\user\\Documents\\']);
+    expect(getTabCompletions('cat Documents\\n', state, 'linux')).toEqual([]);
   });
 
   it('C:\\ shows Users (never the internal home) for ls, cd and Tab', () => {
@@ -1964,12 +1999,12 @@ describe('Windows paths in PowerShell', () => {
   });
 
   it('Copy-Item and Move-Item read -Path / -Destination in any order', () => {
-    expect(run('windows', 'Copy-Item -Destination downloads -Path documents/notes.txt', 'ls -Name downloads')).toEqual(['notes.txt']);
-    expect(run('windows', 'Move-Item -Destination projets documents/rapport.md', 'ls -Name projets')).toEqual(['.env', 'rapport.md', 'README.md', 'script.sh']);
+    expect(run('windows', 'Copy-Item -Destination Downloads -Path Documents/notes.txt', 'ls -Name Downloads')).toEqual(['notes.txt']);
+    expect(run('windows', 'Move-Item -Destination projets Documents/rapport.md', 'ls -Name projets')).toEqual(['.env', 'rapport.md', 'README.md', 'script.sh']);
   });
 
   it('bash does not treat a backslash as a separator', () => {
-    expect(run('linux', 'cat documents\\notes.txt')[0]).toContain('No such file or directory');
+    expect(run('linux', 'cat Documents\\notes.txt')[0]).toContain('No such file or directory');
   });
 });
 
@@ -1985,38 +2020,38 @@ describe('cp / mv — destination directory (GNU semantics)', () => {
   }
 
   it('mv file . moves it into the current directory — the home is not replaced', () => {
-    const { out } = session('linux', 'mv documents/notes.txt .');
-    expect(out('ls')).toEqual(['documents  downloads  notes.txt  projets']);
-    expect(out('ls documents')).toEqual(['rapport.md']);
+    const { out } = session('linux', 'mv Documents/notes.txt .');
+    expect(out('ls')).toEqual(['Documents  Downloads  notes.txt  projets']);
+    expect(out('ls Documents')).toEqual(['rapport.md']);
   });
 
   it('mv into an existing directory keeps the name', () => {
-    const { out } = session('linux', 'mv documents/notes.txt projets');
-    expect(out('ls projets')).toEqual(['README.md  notes.txt  script.sh']);
-    expect(out('ls -F')).toEqual(['documents/  downloads/  projets/']);
+    const { out } = session('linux', 'mv Documents/notes.txt projets');
+    expect(out('ls projets')).toEqual(['notes.txt  README.md  script.sh']);
+    expect(out('ls -F')).toEqual(['Documents/  Downloads/  projets/']);
   });
 
   it('a trailing slash names a directory: missing or a file, GNU says why (coreutils 8.32, 1 October 2026)', () => {
     const { out } = session('linux');
-    expect(out('mv documents/notes.txt manquant/')).toEqual(["mv: cannot move 'documents/notes.txt' to 'manquant/': Not a directory"]);
-    expect(out('cp documents/notes.txt manquant/')).toEqual(["cp: cannot create regular file 'manquant/': Not a directory"]);
-    expect(out('mv documents/notes.txt documents/rapport.md/')).toEqual(["mv: failed to access 'documents/rapport.md/': Not a directory"]);
-    expect(out('cp documents/notes.txt documents/rapport.md/')).toEqual(["cp: failed to access 'documents/rapport.md/': Not a directory"]);
+    expect(out('mv Documents/notes.txt manquant/')).toEqual(["mv: cannot move 'Documents/notes.txt' to 'manquant/': Not a directory"]);
+    expect(out('cp Documents/notes.txt manquant/')).toEqual(["cp: cannot create regular file 'manquant/': Not a directory"]);
+    expect(out('mv Documents/notes.txt Documents/rapport.md/')).toEqual(["mv: failed to access 'Documents/rapport.md/': Not a directory"]);
+    expect(out('cp Documents/notes.txt Documents/rapport.md/')).toEqual(["cp: failed to access 'Documents/rapport.md/': Not a directory"]);
   });
 
   it('mv several files needs a directory as last argument', () => {
-    const { out } = session('linux', 'mv documents/notes.txt documents/rapport.md downloads');
-    expect(out('ls downloads')).toEqual(['notes.txt  rapport.md']);
+    const { out } = session('linux', 'mv Documents/notes.txt Documents/rapport.md Downloads');
+    expect(out('ls Downloads')).toEqual(['notes.txt  rapport.md']);
     expect(out('mv projets/README.md projets/script.sh nouveau.txt')).toEqual(["mv: target 'nouveau.txt' is not a directory"]);
   });
 
   it('mv refuses to put a directory inside itself', () => {
     const { out } = session('linux');
-    expect(out('mv documents documents/archive')).toEqual(["mv: cannot move 'documents' to a subdirectory of itself, 'documents/archive'"]);
+    expect(out('mv Documents Documents/archive')).toEqual(["mv: cannot move 'Documents' to a subdirectory of itself, 'Documents/archive'"]);
   });
 
   it('mv of a directory you stand in takes you along', () => {
-    const { out } = session('linux', 'cd documents', 'mv ../documents ../docs');
+    const { out } = session('linux', 'cd Documents', 'mv ../Documents ../docs');
     expect(out('pwd')).toEqual(['/home/user/docs']);
     expect(out('ls')).toEqual(['notes.txt  rapport.md']);
   });
@@ -2028,67 +2063,67 @@ describe('cp / mv — destination directory (GNU semantics)', () => {
 
   it('mv -v reports the rename; unknown options are rejected', () => {
     const { out } = session('linux');
-    expect(out('mv -v documents/notes.txt documents/mes-notes.txt')).toEqual(["renamed 'documents/notes.txt' -> 'documents/mes-notes.txt'"]);
+    expect(out('mv -v Documents/notes.txt Documents/mes-notes.txt')).toEqual(["renamed 'Documents/notes.txt' -> 'Documents/mes-notes.txt'"]);
     expect(out('mv -z a b')).toEqual(["mv: invalid option -- 'z'", "Try 'mv --help' for more information."]);
   });
 
   it('mv onto the same place is "the same file"', () => {
     const { out } = session('linux');
-    expect(out('mv documents/notes.txt documents')).toEqual(["mv: 'documents/notes.txt' and 'documents/notes.txt' are the same file"]);
+    expect(out('mv Documents/notes.txt Documents')).toEqual(["mv: 'Documents/notes.txt' and 'Documents/notes.txt' are the same file"]);
   });
 
   it('cp file dir copies inside the directory, the directory survives', () => {
-    const { out } = session('linux', 'cp projets/script.sh downloads');
-    expect(out('ls -F')).toEqual(['documents/  downloads/  projets/']);
-    expect(out('ls downloads')).toEqual(['script.sh']);
+    const { out } = session('linux', 'cp projets/script.sh Downloads');
+    expect(out('ls -F')).toEqual(['Documents/  Downloads/  projets/']);
+    expect(out('ls Downloads')).toEqual(['script.sh']);
     expect(out('ls projets')).toEqual(['README.md  script.sh']);
   });
 
   it('cp -r dir existing-dir/ creates existing-dir/dir', () => {
-    const { out } = session('linux', 'cp -r documents projets/');
-    expect(out('ls projets')).toEqual(['README.md  documents  script.sh']);
-    expect(out('ls projets/documents')).toEqual(['notes.txt  rapport.md']);
+    const { out } = session('linux', 'cp -r Documents projets/');
+    expect(out('ls projets')).toEqual(['Documents  README.md  script.sh']);
+    expect(out('ls projets/Documents')).toEqual(['notes.txt  rapport.md']);
   });
 
   it('cp -r dir new-name creates a copy under the new name', () => {
-    const { out } = session('linux', 'cp -r documents sauvegarde');
+    const { out } = session('linux', 'cp -r Documents sauvegarde');
     expect(out('ls sauvegarde')).toEqual(['notes.txt  rapport.md']);
-    expect(out('ls documents')).toEqual(['notes.txt  rapport.md']);
+    expect(out('ls Documents')).toEqual(['notes.txt  rapport.md']);
   });
 
   it('cp refuses to copy a directory into itself', () => {
     const { out } = session('linux');
-    expect(out('cp -r documents documents/copie')).toEqual(["cp: cannot copy a directory, 'documents', into itself, 'documents/copie'"]);
+    expect(out('cp -r Documents Documents/copie')).toEqual(["cp: cannot copy a directory, 'Documents', into itself, 'Documents/copie'"]);
   });
 
   it('cp -i never overwrites in the simulator, and says so', () => {
-    const { out } = session('linux', 'cp projets/script.sh downloads');
-    const lines = out('cp -i documents/notes.txt downloads/script.sh');
-    expect(lines[0]).toBe("cp: overwrite 'downloads/script.sh'? n");
+    const { out } = session('linux', 'cp projets/script.sh Downloads');
+    const lines = out('cp -i Documents/notes.txt Downloads/script.sh');
+    expect(lines[0]).toBe("cp: overwrite 'Downloads/script.sh'? n");
   });
 
   it('cp -rn into an existing directory keeps files already there, at any depth', () => {
-    const setup = ['mkdir backup', 'cp -r documents backup', 'echo modifié > documents/notes.txt'];
-    const kept = session('linux', ...setup, 'cp -rn documents backup');
-    expect(kept.out('cat backup/documents/notes.txt')[0]).toBe('Mes notes importantes');
-    const replaced = session('linux', ...setup, 'cp -r documents backup');
-    expect(replaced.out('cat backup/documents/notes.txt')).toEqual(['modifié']);
+    const setup = ['mkdir backup', 'cp -r Documents backup', 'echo modifié > Documents/notes.txt'];
+    const kept = session('linux', ...setup, 'cp -rn Documents backup');
+    expect(kept.out('cat backup/Documents/notes.txt')[0]).toBe('Mes notes importantes');
+    const replaced = session('linux', ...setup, 'cp -r Documents backup');
+    expect(replaced.out('cat backup/Documents/notes.txt')).toEqual(['modifié']);
   });
 
   it('cp a file onto an existing directory name inside the target is refused', () => {
     const { out } = session('linux', 'mkdir -p boite/notes.txt');
-    expect(out('cp documents/notes.txt boite')).toEqual(["cp: cannot overwrite directory 'boite/notes.txt' with non-directory"]);
+    expect(out('cp Documents/notes.txt boite')).toEqual(["cp: cannot overwrite directory 'boite/notes.txt' with non-directory"]);
   });
 
   it('Remove-Item -Recurse removes a folder with its content', () => {
     const { out } = session('windows', 'mkdir archives', 'Remove-Item -Recurse archives');
-    expect(out('ls -Name -Directory')).toEqual(['documents', 'downloads', 'projets']);
+    expect(out('ls -Name -Directory')).toEqual(['Documents', 'Downloads', 'projets']);
   });
 
   it('Move-Item and Copy-Item -Recurse follow the same rules on Windows', () => {
-    const { out } = session('windows', 'Move-Item documents/notes.txt projets', 'Copy-Item -Recurse documents downloads');
+    const { out } = session('windows', 'Move-Item Documents/notes.txt projets', 'Copy-Item -Recurse Documents Downloads');
     expect(out('ls projets').join('\n')).toContain('notes.txt');
-    expect(out('ls downloads').join('\n')).toContain('documents');
+    expect(out('ls Downloads').join('\n')).toContain('Documents');
     expect(out('ls').join('\n')).toContain('projets');
   });
 });
@@ -2261,12 +2296,12 @@ describe('chmod', () => {
   });
 
   it('chmod -R reaches the content, and a four-digit mode is a mode', () => {
-    const dir = processCommand(createInitialState(), 'chmod -R 700 documents', 'linux');
+    const dir = processCommand(createInitialState(), 'chmod -R 700 Documents', 'linux');
     expect(dir.lines).toEqual([]);
-    expect(processCommand(dir.newState, 'ls -l documents/notes.txt', 'linux').lines[0].text).toMatch(/^-rwx------ /);
-    const four = processCommand(createInitialState(), 'chmod 0600 documents/notes.txt', 'linux');
+    expect(processCommand(dir.newState, 'ls -l Documents/notes.txt', 'linux').lines[0].text).toMatch(/^-rwx------ /);
+    const four = processCommand(createInitialState(), 'chmod 0600 Documents/notes.txt', 'linux');
     expect(four.lines).toEqual([]);
-    expect(processCommand(four.newState, 'ls -l documents/notes.txt', 'linux').lines[0].text).toMatch(/^-rw------- /);
+    expect(processCommand(four.newState, 'ls -l Documents/notes.txt', 'linux').lines[0].text).toMatch(/^-rw------- /);
   });
 
   it('returns error when fewer than 2 operands', () => {
@@ -3105,7 +3140,7 @@ describe('PowerShell: $PROFILE, (Get-Content).Count, execution policy', () => {
 
   it('$PROFILE prints the profile path on Windows', () => {
     expect(processCommand(s(), '$PROFILE', 'windows').lines[0].text).toBe(
-      'C:\\Users\\user\\documents\\PowerShell\\Microsoft.PowerShell_profile.ps1',
+      'C:\\Users\\user\\Documents\\PowerShell\\Microsoft.PowerShell_profile.ps1',
     );
     expect(processCommand(s(), 'echo $PROFILE', 'windows').lines[0].text).toMatch(/Microsoft\.PowerShell_profile\.ps1$/);
   });
@@ -3115,25 +3150,25 @@ describe('PowerShell: $PROFILE, (Get-Content).Count, execution policy', () => {
   });
 
   it('(Get-Content file).Count counts the lines', () => {
-    const lines = processCommand(s(), 'cat documents/rapport.md', 'linux').lines.length;
-    expect(processCommand(s(), '(Get-Content documents/rapport.md).Count', 'windows').lines).toEqual([
+    const lines = processCommand(s(), 'cat Documents/rapport.md', 'linux').lines.length;
+    expect(processCommand(s(), '(Get-Content Documents/rapport.md).Count', 'windows').lines).toEqual([
       { text: String(lines), type: 'output' },
     ]);
-    expect(processCommand(s(), '(gc documents/absent.md).Count', 'windows').lines[0].type).toBe('error');
+    expect(processCommand(s(), '(gc Documents/absent.md).Count', 'windows').lines[0].type).toBe('error');
   });
 
   // Expected values from PowerShell 7.7.1 on the same notes.txt (20/12/2026):
   // (Select-String "a" notes.txt).Count → 4 ; "zzz" → 0 ; (sls "import" …).Count → 1.
   it('(Select-String motif fichier).Count counts the matching lines', () => {
-    expect(processCommand(s(), '(Select-String "a" documents/notes.txt).Count', 'windows').lines).toEqual([{ text: '4', type: 'output' }]);
-    expect(processCommand(s(), '(Select-String "zzz" documents/notes.txt).Count', 'windows').lines).toEqual([{ text: '0', type: 'output' }]);
-    expect(processCommand(s(), '(sls "import" documents/notes.txt).Count', 'windows').lines).toEqual([{ text: '1', type: 'output' }]);
-    expect(processCommand(s(), '(Select-String "a" documents/absent.txt).Count', 'windows').lines[0].type).toBe('error');
+    expect(processCommand(s(), '(Select-String "a" Documents/notes.txt).Count', 'windows').lines).toEqual([{ text: '4', type: 'output' }]);
+    expect(processCommand(s(), '(Select-String "zzz" Documents/notes.txt).Count', 'windows').lines).toEqual([{ text: '0', type: 'output' }]);
+    expect(processCommand(s(), '(sls "import" Documents/notes.txt).Count', 'windows').lines).toEqual([{ text: '1', type: 'output' }]);
+    expect(processCommand(s(), '(Select-String "a" Documents/absent.txt).Count', 'windows').lines[0].type).toBe('error');
     // Same answer through a pipeline (PowerShell 7.7.1 gives 3 for each form on a 3-match file).
-    expect(processCommand(s(), '(Select-String "a" documents/notes.txt | Measure-Object).Count', 'windows').lines).toEqual([{ text: '4', type: 'output' }]);
-    expect(processCommand(s(), '(Get-Content documents/notes.txt | Select-String "a").Count', 'windows').lines).toEqual([{ text: '4', type: 'output' }]);
-    expect(processCommand(s(), '(sls "a" documents/notes.txt | measure).Count', 'windows').lines).toEqual([{ text: '4', type: 'output' }]);
-    const saved = processCommand(s(), '(Select-String "a" documents/notes.txt).Count > n.txt', 'windows').newState;
+    expect(processCommand(s(), '(Select-String "a" Documents/notes.txt | Measure-Object).Count', 'windows').lines).toEqual([{ text: '4', type: 'output' }]);
+    expect(processCommand(s(), '(Get-Content Documents/notes.txt | Select-String "a").Count', 'windows').lines).toEqual([{ text: '4', type: 'output' }]);
+    expect(processCommand(s(), '(sls "a" Documents/notes.txt | measure).Count', 'windows').lines).toEqual([{ text: '4', type: 'output' }]);
+    const saved = processCommand(s(), '(Select-String "a" Documents/notes.txt).Count > n.txt', 'windows').newState;
     expect(processCommand(saved, 'Get-Content n.txt', 'windows').lines[0].text).toBe('4');
   });
 
@@ -3187,8 +3222,8 @@ describe('chmod modes (THI-353)', () => {
   });
 
   it('keeps the directory marker', () => {
-    const s = processCommand(createInitialState(), 'chmod 700 documents', 'linux').newState;
-    const line = processCommand(s, 'ls -l', 'linux').lines.find((l) => l.text.endsWith(' documents'));
+    const s = processCommand(createInitialState(), 'chmod 700 Documents', 'linux').newState;
+    const line = processCommand(s, 'ls -l', 'linux').lines.find((l) => l.text.endsWith(' Documents'));
     expect(line?.text.slice(0, 10)).toBe('drwx------');
   });
 });
@@ -3208,7 +3243,7 @@ describe('scripts — review follow-ups (THI-353)', () => {
   });
 
   it('(Get-Content $PROFILE).Count counts the profile lines', () => {
-    const s = build('windows', 'mkdir -p documents/PowerShell', 'echo "ligne 1" > documents/PowerShell/Microsoft.PowerShell_profile.ps1', 'echo "ligne 2" >> documents/PowerShell/Microsoft.PowerShell_profile.ps1');
+    const s = build('windows', 'mkdir -p Documents/PowerShell', 'echo "ligne 1" > Documents/PowerShell/Microsoft.PowerShell_profile.ps1', 'echo "ligne 2" >> Documents/PowerShell/Microsoft.PowerShell_profile.ps1');
     expect(processCommand(s, '(Get-Content $PROFILE).Count', 'windows').lines).toEqual([{ text: '2', type: 'output' }]);
   });
 
@@ -3244,13 +3279,13 @@ describe('Get-Item and pipeline cmdlets', () => {
 
   it('Get-Item shows an existing item and names the full missing path', () => {
     const s = createInitialState();
-    expect(out(s, 'Get-Item documents')).toBe('documents');
+    expect(out(s, 'Get-Item Documents')).toBe('Documents');
     expect(out(s, 'Get-Item absent')).toBe("Get-Item: Cannot find path 'C:\\Users\\user\\absent' because it does not exist.");
-    expect(out(s, 'gi -Path documents')).toBe('documents');
+    expect(out(s, 'gi -Path Documents')).toBe('Documents');
   });
 
   it('Get-Item is PowerShell only', () => {
-    expect(processCommand(createInitialState(), 'Get-Item documents', 'linux').lines[0].type).toBe('error');
+    expect(processCommand(createInitialState(), 'Get-Item Documents', 'linux').lines[0].type).toBe('error');
   });
 
   it('Sort-Object sorts a table by a column, header kept', () => {
@@ -3270,7 +3305,7 @@ describe('Get-Item and pipeline cmdlets', () => {
     // Captured in PowerShell 7.6 on 21 December 2026.
     const table = (row: string) => `\nLines Words Characters Property\n----- ----- ---------- --------\n${row}\n`;
     expect(out(s, 'Get-Content f.txt | Measure-Object -Line -Word')).toBe(table('    2     3'));
-    expect(out(s, 'Get-Content documents/notes.txt | Measure-Object -Line -Word -Character')).toBe(table('    6    22        135'));
+    expect(out(s, 'Get-Content Documents/notes.txt | Measure-Object -Line -Word -Character')).toBe(table('    6    22        135'));
   });
 
   it('(Get-ChildItem).Count counts the items, folders alone with -Directory', () => {
@@ -3335,16 +3370,16 @@ describe('theory ↔ terminal: engine fidelity', () => {
 
   it('pwd prints the absolute path, never ~', () => {
     expect(out(createInitialState(), 'pwd')).toBe('/home/user');
-    expect(out(build('linux', 'cd documents'), 'pwd')).toBe('/home/user/documents');
-    expect(out(build('macos', 'cd documents'), 'pwd', 'macos')).toBe('/home/user/documents');
+    expect(out(build('linux', 'cd Documents'), 'pwd')).toBe('/home/user/Documents');
+    expect(out(build('macos', 'cd Documents'), 'pwd', 'macos')).toBe('/Users/user/Documents');
     expect(out(createInitialState(), 'Get-Location', 'windows')).toBe('C:\\Users\\user');
   });
 
   it('cd - goes back to the previous directory and prints it', () => {
-    const s = build('linux', 'cd documents', 'cd ..');
+    const s = build('linux', 'cd Documents', 'cd ..');
     const r = processCommand(s, 'cd -', 'linux');
-    expect(r.lines.map((l) => l.text)).toEqual(['/home/user/documents']);
-    expect(r.newState.cwd).toEqual(['home', 'user', 'documents']);
+    expect(r.lines.map((l) => l.text)).toEqual(['/home/user/Documents']);
+    expect(r.newState.cwd).toEqual(['home', 'user', 'Documents']);
     expect(processCommand(r.newState, 'cd -', 'linux').newState.cwd).toEqual(['home', 'user']);
     expect(out(createInitialState(), 'cd -')).toBe('bash: cd: OLDPWD not set');
   });
@@ -3387,8 +3422,8 @@ describe('theory ↔ terminal: engine fidelity', () => {
     // 2 October 2026 in Git Bash (coreutils 8.32) and Ubuntu (9.4) alike: the number of digits of the
     // file size (143 → 3); one count of one file is not padded; a pipe gets at least 7.
     const s = createInitialState();
-    expect(out(s, 'wc documents/notes.txt')).toBe('  6  22 143 documents/notes.txt');
-    expect(out(s, 'wc -c documents/notes.txt')).toBe('143 documents/notes.txt');
+    expect(out(s, 'wc Documents/notes.txt')).toBe('  6  22 143 Documents/notes.txt');
+    expect(out(s, 'wc -c Documents/notes.txt')).toBe('143 Documents/notes.txt');
     const e = build('linux', 'touch vide.txt', 'echo x > x.txt');
     expect(out(e, 'wc vide.txt')).toBe('0 0 0 vide.txt');
     expect(out(e, 'wc x.txt')).toBe('1 1 2 x.txt');
@@ -3399,9 +3434,9 @@ describe('theory ↔ terminal: engine fidelity', () => {
 
   it('ls sorts like ls (no directories-first) and marks nothing, -F adds the /', () => {
     const s = build('linux', 'touch fichier.txt');
-    expect(out(s, 'ls')).toBe('documents  downloads  fichier.txt  projets');
-    expect(out(s, 'ls -F')).toBe('documents/  downloads/  fichier.txt  projets/');
-    expect(out(createInitialState(), 'ls -a')).toBe('.  ..  .bashrc  .profile  .zshrc  documents  downloads  projets');
+    expect(out(s, 'ls')).toBe('Documents  Downloads  fichier.txt  projets');
+    expect(out(s, 'ls -F')).toBe('Documents/  Downloads/  fichier.txt  projets/');
+    expect(out(createInitialState(), 'ls -a')).toBe('.  ..  .bashrc  Documents  Downloads  .profile  projets  .zshrc');
   });
 
   it('!! repeats the previous command (sudo !!)', () => {
@@ -3443,7 +3478,7 @@ describe('theory ↔ terminal: engine fidelity', () => {
 
   it('ls -l shows the size in bytes, the same number as wc -c, and follows edits', () => {
     const s = createInitialState();
-    expect(out(s, 'ls -l documents/notes.txt')).toContain(' 143 ');
+    expect(out(s, 'ls -l Documents/notes.txt')).toContain(' 143 ');
     // Real: printf '#!/bin/bash\necho "Bonjour le monde !"\necho "Ce script fonctionne !"\n' | wc -c -> 68
     expect(out(s, 'ls -l projets/script.sh')).toContain(' 68 ');
     const e = build('linux', 'echo abc > f.txt');
@@ -3467,10 +3502,10 @@ describe('theory ↔ terminal: engine fidelity', () => {
   });
 
   it('PowerShell 7 goes back with cd - / Set-Location -, silently', () => {
-    const s = build('windows', 'Set-Location documents', 'Set-Location ..');
+    const s = build('windows', 'Set-Location Documents', 'Set-Location ..');
     const r = processCommand(s, 'Set-Location -', 'windows');
     expect(r.lines).toEqual([]);
-    expect(r.newState.cwd).toEqual(['home', 'user', 'documents']);
+    expect(r.newState.cwd).toEqual(['home', 'user', 'Documents']);
   });
 
   it('rm -rf / hits the GNU safeguard and deletes nothing', () => {
@@ -3480,7 +3515,7 @@ describe('theory ↔ terminal: engine fidelity', () => {
       "rm: it is dangerous to operate recursively on '/'",
       'rm: use --no-preserve-root to override this failsafe',
     ]);
-    expect(out(r.newState, 'ls')).toBe('documents  downloads  projets');
+    expect(out(r.newState, 'ls')).toBe('Documents  Downloads  projets');
   });
 
   it('ping answers in the Windows format under PowerShell', () => {
@@ -3509,23 +3544,23 @@ describe('reference replay gaps — engine matches the real shells', () => {
   const errors = (r: { lines: { type: string }[] }) => r.lines.filter((l) => l.type === 'error');
 
   it('cat -n numbers lines like GNU cat (width 6, then a tab)', () => {
-    const r = run(['cat -n documents/notes.txt']);
+    const r = run(['cat -n Documents/notes.txt']);
     expect(r.lines[0].text).toBe('     1\tMes notes importantes');
     expect(r.lines[5].text).toBe('     6\tFin du fichier');
     expect(errors(r)).toEqual([]);
   });
 
   it('cat rejects an unknown option with the GNU message', () => {
-    expect(text(run(['cat -z documents/notes.txt']))).toBe("cat: invalid option -- 'z'\nTry 'cat --help' for more information.");
+    expect(text(run(['cat -z Documents/notes.txt']))).toBe("cat: invalid option -- 'z'\nTry 'cat --help' for more information.");
   });
 
   it('grep -r searches a directory and prefixes each match with the file', () => {
-    expect(text(run(['grep -rn bash documents']))).toBe('documents/notes.txt:3:1. Apprendre les commandes bash');
-    expect(text(run(['grep -r notes documents']))).toBe('documents/notes.txt:Mes notes importantes');
+    expect(text(run(['grep -rn bash Documents']))).toBe('Documents/notes.txt:3:1. Apprendre les commandes bash');
+    expect(text(run(['grep -r notes Documents']))).toBe('Documents/notes.txt:Mes notes importantes');
   });
 
   it('grep without -r still refuses a directory', () => {
-    expect(text(run(['grep bash documents']))).toBe('grep: documents: Is a directory');
+    expect(text(run(['grep bash Documents']))).toBe('grep: Documents: Is a directory');
   });
 
   it('git commit reads the message of -am, -mMSG and --message=MSG', () => {
@@ -3561,8 +3596,8 @@ describe('reference replay gaps — engine matches the real shells', () => {
     expect(text(run(['export PATH=$PATH:/opt/bin', 'echo $PATH']))).toBe('/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:/opt/bin');
     expect(text(run(['echo $HOME | grep $USER']))).toBe('/home/user');
     expect(text(run(["echo '$env:USERNAME'"], 'windows'))).toBe('$env:USERNAME');
-    expect(run(['cd documents', 'cd $env:USERPROFILE'], 'windows').newState.cwd).toEqual(['home', 'user']);
-    expect(text(run(['Get-Content $env:USERPROFILE\\documents\\notes.txt'], 'windows'))).toBe(text(run(['cat documents/notes.txt'])));
+    expect(run(['cd Documents', 'cd $env:USERPROFILE'], 'windows').newState.cwd).toEqual(['home', 'user']);
+    expect(text(run(['Get-Content $env:USERPROFILE\\Documents\\notes.txt'], 'windows'))).toBe(text(run(['cat Documents/notes.txt'])));
   });
 
   // Values from OpenSSH 10.5, PowerShell 7 and GNU bash (29 September 2026).
@@ -3578,16 +3613,16 @@ describe('reference replay gaps — engine matches the real shells', () => {
   });
 
   it('ssh-keygen -f on a folder asks to overwrite and leaves the folder alone', () => {
-    const r = run(['ssh-keygen -f documents -N ""']);
-    // "documents already exists." + "Overwrite (y/n)?" are OpenSSH's; the failure follows its `Saving key "%s" failed: %s`.
+    const r = run(['ssh-keygen -f Documents -N ""']);
+    // "Documents already exists." + "Overwrite (y/n)?" are OpenSSH's; the failure follows its `Saving key "%s" failed: %s`.
     expect(r.lines.map((l) => l.text)).toEqual([
       'Generating public/private ed25519 key pair.',
-      'documents already exists.',
-      'Overwrite (y/n)? y',
-      'Saving key "documents" failed: Is a directory',
+      'Documents already exists.',
+      // Run in one go, Enter answers: nothing is overwritten (keygenDialog asks on screen).
+      'Overwrite (y/n)? ',
     ]);
     expect(r.status).toBe(1);
-    expect(text(processCommand(r.newState, 'ls documents'))).toContain('notes.txt');
+    expect(text(processCommand(r.newState, 'ls Documents'))).toContain('notes.txt');
   });
 
   it('$env:Path = "$env:Path;..." keeps the old PATH, whatever the case of the name', () => {
@@ -3609,7 +3644,7 @@ describe('reference replay gaps — engine matches the real shells', () => {
   it('Select-String -Path file pattern, and Set-Content -Force file text', () => {
     const r = run(['Set-Content -Force liste.txt bonjour', 'Get-Content liste.txt'], 'windows');
     expect(text(r)).toBe('bonjour');
-    expect(text(run(['Select-String -Path documents\\notes.txt apprendre'], 'windows'))).toBe('documents\\notes.txt:3:1. Apprendre les commandes bash');
+    expect(text(run(['Select-String -Path Documents\\notes.txt apprendre'], 'windows'))).toBe('Documents\\notes.txt:3:1. Apprendre les commandes bash');
   });
 
   it('Set-Content into a missing folder names the cmdlet and the full path', () => {
@@ -3619,15 +3654,15 @@ describe('reference replay gaps — engine matches the real shells', () => {
   // Values from GNU bash 5.3 and PowerShell 7.6 (terminal-fidelity-auditor, 29 September 2026).
   it('bash: \$ is a literal dollar, ~ starts a home path, $1 is empty, $PWD is the folder', () => {
     expect(text(run(['echo \\$HOME "\\$HOME"']))).toBe('$HOME $HOME');
-    expect(text(run(['echo ~ ~/documents "~" a~']))).toBe('/home/user /home/user/documents ~ a~');
+    expect(text(run(['echo ~ ~/Documents "~" a~']))).toBe('/home/user /home/user/Documents ~ a~');
     expect(text(run(['echo $1 fin']))).toBe('fin');
-    expect(text(run(['cd documents', 'echo $PWD']))).toBe('/home/user/documents');
+    expect(text(run(['cd Documents', 'echo $PWD']))).toBe('/home/user/Documents');
   });
 
   it('PowerShell: $HOME and $PWD are automatic variables', () => {
     expect(text(run(['echo $HOME'], 'windows'))).toBe('C:\\Users\\user');
-    expect(text(run(['cd documents', 'echo $PWD'], 'windows'))).toBe('C:\\Users\\user\\documents');
-    expect(run(['cd documents', 'cd $HOME'], 'windows').newState.cwd).toEqual(['home', 'user']);
+    expect(text(run(['cd Documents', 'echo $PWD'], 'windows'))).toBe('C:\\Users\\user\\Documents');
+    expect(run(['cd Documents', 'cd $HOME'], 'windows').newState.cwd).toEqual(['home', 'user']);
   });
 
   it('ssh-keygen -l prints the fingerprint the key was generated with', () => {
@@ -3641,7 +3676,7 @@ describe('reference replay gaps — engine matches the real shells', () => {
     const missing = run(['ssh-keygen -lf nope.pub']);
     expect(text(missing)).toBe('ssh-keygen: nope.pub: No such file or directory');
     expect(missing.status).toBe(255);
-    expect(text(run(['ssh-keygen -lf documents/notes.txt']))).toBe('documents/notes.txt is not a public key file.');
+    expect(text(run(['ssh-keygen -lf Documents/notes.txt']))).toBe('Documents/notes.txt is not a public key file.');
   });
 
   it('ssh-keygen modes that are not simulated say so instead of making a key', () => {
@@ -3663,23 +3698,26 @@ describe('reference replay gaps — engine matches the real shells', () => {
   });
 
   it('Get-Content -TotalCount / -Head and -Tail keep the first or last lines', () => {
-    expect(text(run(['Get-Content documents\\notes.txt -TotalCount 3'], 'windows'))).toBe('Mes notes importantes\nTâches du jour:\n1. Apprendre les commandes bash');
-    expect(text(run(['Get-Content documents\\notes.txt -Head 2'], 'windows'))).toBe('Mes notes importantes\nTâches du jour:');
-    expect(text(run(['Get-Content documents\\notes.txt -Tail 2'], 'windows'))).toBe('3. Maîtriser les permissions\nFin du fichier');
+    expect(text(run(['Get-Content Documents\\notes.txt -TotalCount 3'], 'windows'))).toBe('Mes notes importantes\nTâches du jour:\n1. Apprendre les commandes bash');
+    expect(text(run(['Get-Content Documents\\notes.txt -Head 2'], 'windows'))).toBe('Mes notes importantes\nTâches du jour:');
+    expect(text(run(['Get-Content Documents\\notes.txt -Tail 2'], 'windows'))).toBe('3. Maîtriser les permissions\nFin du fichier');
   });
 
   it('Get-Content (and cat under PowerShell) report a missing file like PowerShell', () => {
-    const expected = "Get-Content: Cannot find path 'C:\\Users\\user\\documents\\absent.txt' because it does not exist.";
-    expect(text(run(['Get-Content documents\\absent.txt'], 'windows'))).toBe(expected);
-    expect(text(run(['cat documents\\absent.txt'], 'windows'))).toBe(expected);
+    const expected = "Get-Content: Cannot find path 'C:\\Users\\user\\Documents\\absent.txt' because it does not exist.";
+    expect(text(run(['Get-Content Documents\\absent.txt'], 'windows'))).toBe(expected);
+    expect(text(run(['cat Documents\\absent.txt'], 'windows'))).toBe(expected);
   });
 
   it('Get-Content rejects an unknown parameter like PowerShell', () => {
-    expect(text(run(['Get-Content documents\\notes.txt -n'], 'windows'))).toBe("Get-Content: A parameter cannot be found that matches parameter name 'n'.");
+    expect(text(run(['Get-Content Documents\\notes.txt -n'], 'windows'))).toBe("Get-Content: A parameter cannot be found that matches parameter name 'n'.");
   });
 
   it('Set-Content writes a script that .\\script.ps1 then runs', () => {
-    const r = run(['Set-Content bonjour.ps1 \'Write-Output "Bonjour"\'', '.\\bonjour.ps1'], 'windows');
+    // A new PC refuses scripts until the learner allows their own.
+    const refused = run(['Set-Content bonjour.ps1 \'Write-Output "Bonjour"\'', '.\\bonjour.ps1'], 'windows');
+    expect(text(refused)).toContain('cannot be loaded because running scripts is disabled on this system');
+    const r = run(['Set-ExecutionPolicy -Scope CurrentUser RemoteSigned', 'Set-Content bonjour.ps1 \'Write-Output "Bonjour"\'', '.\\bonjour.ps1'], 'windows');
     expect(text(r)).toBe('Bonjour');
     expect(text(run(['Set-Content bonjour.ps1 \'Write-Output "Bonjour"\'', 'Get-Content bonjour.ps1'], 'windows'))).toBe('Write-Output "Bonjour"');
   });
@@ -3690,13 +3728,13 @@ describe('reference replay gaps — engine matches the real shells', () => {
   });
 
   it('Select-String ignores case and prefixes <file>:<line>:, like PowerShell', () => {
-    expect(text(run(['Select-String -Pattern apprendre -Path documents\\notes.txt'], 'windows'))).toBe('documents\\notes.txt:3:1. Apprendre les commandes bash');
-    expect(text(run(['Select-String -Pattern apprendre -Path documents\\notes.txt -CaseSensitive'], 'windows'))).toBe('');
+    expect(text(run(['Select-String -Pattern apprendre -Path Documents\\notes.txt'], 'windows'))).toBe('Documents\\notes.txt:3:1. Apprendre les commandes bash');
+    expect(text(run(['Select-String -Pattern apprendre -Path Documents\\notes.txt -CaseSensitive'], 'windows'))).toBe('');
   });
 
   it('Select-String without a match succeeds ($? stays True in PowerShell 7), unlike grep', () => {
-    expect(run(['Select-String -Pattern zzz -Path documents\\notes.txt'], 'windows').status ?? 0).toBe(0);
-    expect(run(['grep zzz documents/notes.txt']).status).toBe(1);
+    expect(run(['Select-String -Pattern zzz -Path Documents\\notes.txt'], 'windows').status ?? 0).toBe(0);
+    expect(run(['grep zzz Documents/notes.txt']).status).toBe(1);
   });
 
   it('$env:X += appends, names ignore case, and Windows session variables exist', () => {
@@ -3707,13 +3745,13 @@ describe('reference replay gaps — engine matches the real shells', () => {
   });
 
   it('Get-History lists earlier commands in the PowerShell 7 table, without itself', () => {
-    const r = run(['ls', 'cd documents', 'Get-History'], 'windows');
+    const r = run(['ls', 'cd Documents', 'Get-History'], 'windows');
     expect(r.lines.map((l) => l.text)).toEqual([
       '',
       '  Id     Duration CommandLine',
       '  --     -------- -----------',
       '   1        0.010 ls',
-      '   2        0.010 cd documents',
+      '   2        0.010 cd Documents',
       '',
     ]);
   });
@@ -3750,7 +3788,7 @@ describe('sort, uniq, cut (Phase 5d, lot 1)', () => {
   function home(extra: Record<string, string> = {}): TerminalState {
     const s = createInitialState();
     const user = (s.root.children.home as typeof s.root).children.user as typeof s.root;
-    const notes = (user.children.documents as typeof s.root).children['notes.txt'];
+    const notes = (user.children.Documents as typeof s.root).children['notes.txt'];
     for (const [name, content] of Object.entries({ 'fruits.txt': FRUITS, 'ages.csv': AGES, ...extra })) {
       user.children[name] = { ...notes, content } as typeof notes;
     }
@@ -3761,14 +3799,14 @@ describe('sort, uniq, cut (Phase 5d, lot 1)', () => {
 
   it('sort orders lines as glibc does in a UTF-8 locale: case and punctuation only break ties', () => {
     expect(sh('sort fruits.txt')).toEqual(['banane', 'banane', 'banane', 'cerise', 'pomme', 'pomme', 'Pomme']);
-    expect(sh('sort documents/notes.txt')).toEqual([
+    expect(sh('sort Documents/notes.txt')).toEqual([
       '1. Apprendre les commandes bash', '2. Pratiquer la navigation', '3. Maîtriser les permissions',
       'Fin du fichier', 'Mes notes importantes', 'Tâches du jour:',
     ]);
     expect(sh('sort .bashrc .zshrc')).toEqual([
       'alias la="ls -a"', 'alias la="ls -a"', 'alias ll="ls -la"', 'alias ll="ls -la"', '# Configuration Bash',
-      '# Configuration Zsh (Oh My Zsh)', 'export EDITOR=nano', 'export PATH=$PATH:/usr/local/bin',
-      'export PATH=$PATH:/usr/local/bin', 'export ZSH="$HOME/.oh-my-zsh"', 'plugins=(git node npm)', 'ZSH_THEME="robbyrussell"',
+      '# Configuration Zsh', 'export EDITOR=nano', 'export PATH=$PATH:/usr/local/bin',
+      'export PATH=$PATH:/usr/local/bin', 'setopt hist_ignore_dups', 'setopt hist_ignore_space',
     ]);
     // Lines from the 69 sorted by glibc 2.39: punctuation and symbols count last, then accents, then case.
     const tricky = ['banane', 'Pomme', 'apple', '#commentaire', '_tiret', 'École', 'ecole', '10', '9', '2 mots', 'Zèbre', '.cache', '+7', '-5', 'a-b', 'ab', 'a b', 'AB'];
@@ -3778,7 +3816,7 @@ describe('sort, uniq, cut (Phase 5d, lot 1)', () => {
   });
 
   it('sort options: -r, -u, -f, -n, -h, -d, long forms, options after the file', () => {
-    expect(sh('sort -r documents/notes.txt')[0]).toBe('Tâches du jour:');
+    expect(sh('sort -r Documents/notes.txt')[0]).toBe('Tâches du jour:');
     expect(sh('sort fruits.txt -r')).toEqual(['Pomme', 'pomme', 'pomme', 'cerise', 'banane', 'banane', 'banane']);
     expect(sh('sort --reverse fruits.txt')).toEqual(sh('sort -r fruits.txt'));
     expect(sh('sort -u fruits.txt')).toEqual(['banane', 'cerise', 'pomme', 'Pomme']);
@@ -3802,7 +3840,7 @@ describe('sort, uniq, cut (Phase 5d, lot 1)', () => {
     expect(sh('sort -t, -k2,2n -k1,1r ages.csv')).toEqual(['bob,7,Namur', 'david,32,Anvers', 'alice,32,Liège', 'charlie,120,Bruxelles']);
     expect(sh('sort -u -t, -k2,2n ages.csv')).toEqual(['bob,7,Namur', 'alice,32,Liège', 'charlie,120,Bruxelles']);
     expect(sh('sort -t, -k2.2 ages.csv')).toEqual(['charlie,120,Bruxelles', 'david,32,Anvers', 'alice,32,Liège', 'bob,7,Namur']);
-    expect(sh('sort -k2 documents/notes.txt')).toEqual([
+    expect(sh('sort -k2 Documents/notes.txt')).toEqual([
       '1. Apprendre les commandes bash', 'Fin du fichier', 'Tâches du jour:', '3. Maîtriser les permissions',
       'Mes notes importantes', '2. Pratiquer la navigation',
     ]);
@@ -3825,7 +3863,7 @@ describe('sort, uniq, cut (Phase 5d, lot 1)', () => {
     expect(sh('sort -c fruits.txt')).toEqual(['sort: fruits.txt:2: disorder: banane']);
     expect(sh('sort absent.txt')).toEqual(['sort: cannot read: absent.txt: No such file or directory']);
     expect(sh('sort fruits.txt absent.txt')).toEqual(['sort: cannot read: absent.txt: No such file or directory']);
-    expect(sh('sort documents')).toEqual(['sort: read failed: documents: Is a directory']);
+    expect(sh('sort Documents')).toEqual(['sort: read failed: Documents: Is a directory']);
     expect(sh('sort -o absent/x.txt fruits.txt')).toEqual(['sort: open failed: absent/x.txt: No such file or directory']);
     expect(sh('sort -x fruits.txt')).toEqual(["sort: invalid option -- 'x'", "Try 'sort --help' for more information."]);
     expect(sh('sort --foo fruits.txt')).toEqual(["sort: unrecognized option '--foo'", "Try 'sort --help' for more information."]);
@@ -3854,7 +3892,7 @@ describe('sort, uniq, cut (Phase 5d, lot 1)', () => {
     expect(sh('uniq -i e.txt', 'linux', home({ 'e.txt': 'Ecole\nécole\nÉcole' }))).toEqual(['Ecole', 'école', 'École']);
     expect(sh('uniq fruits.txt sortie.txt; cat sortie.txt')).toEqual(['pomme', 'banane', 'pomme', 'Pomme', 'cerise', 'banane']);
     expect(sh('uniq absent.txt')).toEqual(['uniq: absent.txt: No such file or directory']);
-    expect(sh('uniq documents')).toEqual(["uniq: error reading 'documents': Is a directory"]);
+    expect(sh('uniq Documents')).toEqual(["uniq: error reading 'Documents': Is a directory"]);
     expect(sh('uniq a b c')).toEqual(['uniq: extra operand ‘c’', "Try 'uniq --help' for more information."]);
     expect(sh('uniq fruits.txt absent/x.txt')).toEqual(['uniq: absent/x.txt: No such file or directory']);
   });
@@ -3869,7 +3907,7 @@ describe('sort, uniq, cut (Phase 5d, lot 1)', () => {
     expect(sh("cut -d, -f1,2 --output-delimiter=' | ' ages.csv")[0]).toBe('alice | 32');
     expect(sh('cut --delimiter=, --fields=1 ages.csv')).toEqual(['alice', 'bob', 'charlie', 'david']);
     expect(sh('cut -f1 ages.csv')).toEqual(AGES.split('\n'));
-    expect(sh('cut -c1-5 documents/notes.txt')).toEqual(['Mes n', 'Tâch', '1. Ap', '2. Pr', '3. Ma', 'Fin d']);
+    expect(sh('cut -c1-5 Documents/notes.txt')).toEqual(['Mes n', 'Tâch', '1. Ap', '2. Pr', '3. Ma', 'Fin d']);
     expect(sh('cut -c2-3,5 fruits.txt')[0]).toBe('ome');
     expect(sh('cut -d, -f2 ages.csv | sort -n | uniq -c')).toEqual(['      1 7', '      2 32', '      1 120']);
     const words = home({ 'w.txt': 'a b  c\nd' });
@@ -3891,7 +3929,7 @@ describe('sort, uniq, cut (Phase 5d, lot 1)', () => {
     expect(sh('cut -c1 -d, ages.csv')).toEqual(['cut: an input delimiter may be specified only when operating on fields', help]);
     expect(sh('cut -f')).toEqual(["cut: option requires an argument -- 'f'", help]);
     expect(sh('cut -d, -f1 absent.txt')).toEqual(['cut: absent.txt: No such file or directory']);
-    expect(sh('cut -d, -f1 documents')).toEqual(['cut: documents: Is a directory']);
+    expect(sh('cut -d, -f1 Documents')).toEqual(['cut: Documents: Is a directory']);
   });
 
   it('with neither a file nor a pipe, says what to give instead of waiting for the keyboard', () => {
@@ -3909,7 +3947,7 @@ describe('sort, uniq, cut (Phase 5d, lot 1)', () => {
     expect(ps('Get-Content fruits.txt | Sort-Object -Unique')).toEqual(['banane', 'cerise', 'pomme']);
     expect(ps('Get-Content fruits.txt | sort -u')).toEqual(['banane', 'cerise', 'pomme']);
     expect(ps('Get-Content fruits.txt | Sort-Object -CaseSensitive -Unique')).toEqual(['banane', 'cerise', 'pomme', 'Pomme']);
-    expect(ps('Get-Content documents\\notes.txt | Sort-Object')).toEqual(sh('sort documents/notes.txt'));
+    expect(ps('Get-Content Documents\\notes.txt | Sort-Object')).toEqual(sh('sort Documents/notes.txt'));
     // Without input, sort is Sort-Object -Property fruits.txt with nothing to sort.
     expect(ps('sort fruits.txt')).toEqual([]);
   });
@@ -3967,20 +4005,20 @@ describe('sort, uniq, cut (Phase 5d, lot 1)', () => {
   });
 
   it('wc: GNU widths, a total for several files, -m and -L, a folder', () => {
-    expect(sh('wc -l documents/notes.txt')).toEqual(['6 documents/notes.txt']);
-    expect(sh('wc -lw documents/notes.txt')).toEqual(['  6  22 documents/notes.txt']);
-    expect(sh('wc documents/notes.txt documents/rapport.md')).toEqual([
-      '  6  22 143 documents/notes.txt', ' 10  28 180 documents/rapport.md', ' 16  50 323 total',
+    expect(sh('wc -l Documents/notes.txt')).toEqual(['6 Documents/notes.txt']);
+    expect(sh('wc -lw Documents/notes.txt')).toEqual(['  6  22 Documents/notes.txt']);
+    expect(sh('wc Documents/notes.txt Documents/rapport.md')).toEqual([
+      '  6  22 143 Documents/notes.txt', ' 10  28 180 Documents/rapport.md', ' 16  50 323 total',
     ]);
     expect(sh('wc -c projets/.env .bashrc')).toEqual(['224 projets/.env', '108 .bashrc', '332 total']);
-    expect(sh('cat documents/notes.txt | wc')).toEqual(['      6      22     143']);
-    expect(sh('cat documents/notes.txt | wc -l')).toEqual(['6']);
-    expect(sh('cat documents/notes.txt | wc -lc')).toEqual(['      6     143']);
-    expect(sh('wc -m documents/notes.txt')).toEqual(['141 documents/notes.txt']);
-    expect(sh('wc -L documents/notes.txt')).toEqual(['31 documents/notes.txt']);
-    expect(sh('wc -l documents/notes.txt absent')).toEqual(['  6 documents/notes.txt', 'wc: absent: No such file or directory', '  6 total']);
-    expect(sh('wc documents')).toEqual(['wc: documents: Is a directory', '      0       0       0 documents']);
-    expect(sh('wc -x documents/notes.txt')).toEqual(["wc: invalid option -- 'x'", "Try 'wc --help' for more information."]);
+    expect(sh('cat Documents/notes.txt | wc')).toEqual(['      6      22     143']);
+    expect(sh('cat Documents/notes.txt | wc -l')).toEqual(['6']);
+    expect(sh('cat Documents/notes.txt | wc -lc')).toEqual(['      6     143']);
+    expect(sh('wc -m Documents/notes.txt')).toEqual(['141 Documents/notes.txt']);
+    expect(sh('wc -L Documents/notes.txt')).toEqual(['31 Documents/notes.txt']);
+    expect(sh('wc -l Documents/notes.txt absent')).toEqual(['  6 Documents/notes.txt', 'wc: absent: No such file or directory', '  6 total']);
+    expect(sh('wc Documents')).toEqual(['wc: Documents: Is a directory', '      0       0       0 Documents']);
+    expect(sh('wc -x Documents/notes.txt')).toEqual(["wc: invalid option -- 'x'", "Try 'wc --help' for more information."]);
   });
 
   it('macOS shows the GNU behaviour too (no Mac to check the BSD tools on)', () => {
@@ -4000,64 +4038,64 @@ describe('find, xargs, rmdir (Phase 5d, lot 1)', () => {
 
   it('find walks the tree depth first, folders by name (Git Bash on NTFS)', () => {
     expect(sh('find .')).toEqual([
-      '.', './.bashrc', './.profile', './.zshrc', './documents', './documents/notes.txt', './documents/rapport.md',
-      './downloads', './projets', './projets/.env', './projets/README.md', './projets/script.sh',
+      '.', './.bashrc', './.profile', './.zshrc', './Documents', './Documents/notes.txt', './Documents/rapport.md',
+      './Downloads', './projets', './projets/.env', './projets/README.md', './projets/script.sh',
     ]);
-    expect(sh('find documents projets')).toEqual([
-      'documents', 'documents/notes.txt', 'documents/rapport.md', 'projets', 'projets/.env', 'projets/README.md', 'projets/script.sh',
+    expect(sh('find Documents projets')).toEqual([
+      'Documents', 'Documents/notes.txt', 'Documents/rapport.md', 'projets', 'projets/.env', 'projets/README.md', 'projets/script.sh',
     ]);
-    expect(sh('find documents/ -type f')).toEqual(['documents/notes.txt', 'documents/rapport.md']);
-    expect(sh('find -name "*.md"')).toEqual(['./documents/rapport.md', './projets/README.md']);
+    expect(sh('find Documents/ -type f')).toEqual(['Documents/notes.txt', 'Documents/rapport.md']);
+    expect(sh('find -name "*.md"')).toEqual(['./Documents/rapport.md', './projets/README.md']);
   });
 
   it('find tests: -name, -iname, -path, -type, -maxdepth, -mindepth, -empty, -size, !, -o, parentheses', () => {
-    expect(sh('find . -name "*.txt"')).toEqual(['./documents/notes.txt']);
+    expect(sh('find . -name "*.txt"')).toEqual(['./Documents/notes.txt']);
     expect(sh("find . -iname 'readme*'")).toEqual(['./projets/README.md']);
     expect(sh('find . -name "*.TXT"')).toEqual([]);
-    expect(sh("find . -name 'not?s.txt'")).toEqual(['./documents/notes.txt']);
-    expect(sh("find . -name '[nr]*'")).toEqual(['./documents/notes.txt', './documents/rapport.md']);
+    expect(sh("find . -name 'not?s.txt'")).toEqual(['./Documents/notes.txt']);
+    expect(sh("find . -name '[nr]*'")).toEqual(['./Documents/notes.txt', './Documents/rapport.md']);
     expect(sh('find . -path "./projets/*"')).toEqual(['./projets/.env', './projets/README.md', './projets/script.sh']);
-    expect(sh('find . -type d')).toEqual(['.', './documents', './downloads', './projets']);
-    expect(sh('find . -maxdepth 1 -type d')).toEqual(['.', './documents', './downloads', './projets']);
+    expect(sh('find . -type d')).toEqual(['.', './Documents', './Downloads', './projets']);
+    expect(sh('find . -maxdepth 1 -type d')).toEqual(['.', './Documents', './Downloads', './projets']);
     expect(sh('find . -mindepth 1 -maxdepth 1 -type f')).toEqual(['./.bashrc', './.profile', './.zshrc']);
     // "." is named "." and matches .*
     expect(sh("find . -maxdepth 1 -name '.*'")).toEqual(['.', './.bashrc', './.profile', './.zshrc']);
     expect(sh('find . -maxdepth 0')).toEqual(['.']);
     expect(sh('find . -mindepth 2')).toEqual([
-      './documents/notes.txt', './documents/rapport.md', './projets/.env', './projets/README.md', './projets/script.sh',
+      './Documents/notes.txt', './Documents/rapport.md', './projets/.env', './projets/README.md', './projets/script.sh',
     ]);
-    expect(sh('find . -empty')).toEqual(['./downloads']);
+    expect(sh('find . -empty')).toEqual(['./Downloads']);
     expect(sh('find . -type f -empty')).toEqual([]);
-    expect(sh('find . -name "*.txt" -o -name "*.md"')).toEqual(['./documents/notes.txt', './documents/rapport.md', './projets/README.md']);
-    expect(sh('find . \\( -name "*.txt" -o -name "*.md" \\) -type f')).toEqual(['./documents/notes.txt', './documents/rapport.md', './projets/README.md']);
+    expect(sh('find . -name "*.txt" -o -name "*.md"')).toEqual(['./Documents/notes.txt', './Documents/rapport.md', './projets/README.md']);
+    expect(sh('find . \\( -name "*.txt" -o -name "*.md" \\) -type f')).toEqual(['./Documents/notes.txt', './Documents/rapport.md', './projets/README.md']);
     expect(sh('find . ! -name "*.txt" -type f')).toEqual(sh('find . -not -name "*.txt" -type f'));
     expect(sh('find . ! -name "*.txt" -type f')).toEqual([
-      './.bashrc', './.profile', './.zshrc', './documents/rapport.md', './projets/.env', './projets/README.md', './projets/script.sh',
+      './.bashrc', './.profile', './.zshrc', './Documents/rapport.md', './projets/.env', './projets/README.md', './projets/script.sh',
     ]);
-    expect(sh("find . -type f -name '*.sh' -o -type d -name 'doc*'")).toEqual(['./documents', './projets/script.sh']);
+    expect(sh("find . -type f -name '*.sh' -o -type d -name 'Doc*'")).toEqual(['./Documents', './projets/script.sh']);
     // Sizes round up to the unit: 512-byte blocks by default, -1k only matches empty files.
     expect(sh('find . -size +100c -type f')).toEqual([
-      './.bashrc', './.zshrc', './documents/notes.txt', './documents/rapport.md', './projets/.env', './projets/README.md',
+      './.bashrc', './.zshrc', './Documents/notes.txt', './Documents/rapport.md', './projets/.env', './projets/README.md',
     ]);
     expect(sh('find . -size -1k -type f')).toEqual([]);
     expect(sh('find . -size 1 -type f')).toHaveLength(8);
-    expect(sh("find . -regex '.*md'")).toEqual(['./documents/rapport.md', './projets/README.md']);
+    expect(sh("find . -regex '.*md'")).toEqual(['./Documents/rapport.md', './projets/README.md']);
     expect(sh('find . -type l')).toEqual([]);
   });
 
   it('find actions: -exec with \\; and +, -print, -delete', () => {
-    expect(sh('find documents -name notes.txt -exec cat {} \\;')).toEqual([
+    expect(sh('find Documents -name notes.txt -exec cat {} \\;')).toEqual([
       'Mes notes importantes', 'Tâches du jour:', '1. Apprendre les commandes bash', '2. Pratiquer la navigation',
       '3. Maîtriser les permissions', 'Fin du fichier',
     ]);
-    expect(sh('find . -name "*.md" -exec wc -l {} +')).toEqual([' 10 ./documents/rapport.md', '  6 ./projets/README.md', ' 16 total']);
+    expect(sh('find . -name "*.md" -exec wc -l {} +')).toEqual([' 10 ./Documents/rapport.md', '  6 ./projets/README.md', ' 16 total']);
     expect(sh("find . -name '*.md' -print -exec wc -l {} \\;")).toEqual([
-      './documents/rapport.md', '10 ./documents/rapport.md', './projets/README.md', '6 ./projets/README.md',
+      './Documents/rapport.md', '10 ./Documents/rapport.md', './projets/README.md', '6 ./projets/README.md',
     ]);
-    expect(sh("find . -name '*.txt' -exec grep -l Apprendre {} +")).toEqual(['./documents/notes.txt']);
+    expect(sh("find . -name '*.txt' -exec grep -l Apprendre {} +")).toEqual(['./Documents/notes.txt']);
     expect(sh('find . -name "*.txt" -delete; find . -name "*.txt" | wc -l')).toEqual(['0']);
-    expect(sh('find downloads -empty -delete; ls -d downloads')).toEqual(["ls: cannot access 'downloads': No such file or directory"]);
-    expect(sh('find documents -delete; ls')).toEqual(['downloads  projets']);
+    expect(sh('find Downloads -empty -delete; ls -d Downloads')).toEqual(["ls: cannot access 'Downloads': No such file or directory"]);
+    expect(sh('find Documents -delete; ls')).toEqual(['Downloads  projets']);
   });
 
   it('find fails like GNU find', () => {
@@ -4074,11 +4112,11 @@ describe('find, xargs, rmdir (Phase 5d, lot 1)', () => {
   });
 
   it('xargs turns piped lines into arguments', () => {
-    expect(sh('find . -name "*.txt" | xargs wc -l')).toEqual(['6 ./documents/notes.txt']);
+    expect(sh('find . -name "*.txt" | xargs wc -l')).toEqual(['6 ./Documents/notes.txt']);
     expect(sh('echo "a b c" | xargs echo')).toEqual(['a b c']);
     expect(sh('echo "a b c" | xargs -n 1 echo')).toEqual(['a', 'b', 'c']);
     expect(sh('echo "a b" | xargs -t -n 1 echo')).toEqual(['echo a', 'a', 'echo b', 'b']);
-    expect(sh("echo 'documents/notes.txt' | xargs -I {} cp {} copie.txt; ls copie.txt")).toEqual(['copie.txt']);
+    expect(sh("echo 'Documents/notes.txt' | xargs -I {} cp {} copie.txt; ls copie.txt")).toEqual(['copie.txt']);
     expect(sh('echo "x y" | xargs -I {} echo [{}]')).toEqual(['[x y]']);
     expect(sh('echo | xargs echo vide')).toEqual(['vide']);
     expect(sh('find . -name "*.md" | xargs rm; find . -name "*.md" | wc -l')).toEqual(['0']);
@@ -4090,16 +4128,16 @@ describe('find, xargs, rmdir (Phase 5d, lot 1)', () => {
   });
 
   it('rmdir removes empty folders only; grep -l, -L, -c on files', () => {
-    expect(sh('rmdir downloads; ls')).toEqual(['documents  projets']);
-    expect(sh('rmdir documents')).toEqual(["rmdir: failed to remove 'documents': Directory not empty"]);
-    expect(sh('rmdir documents/x')).toEqual(["rmdir: failed to remove 'documents/x': No such file or directory"]);
+    expect(sh('rmdir Downloads; ls')).toEqual(['Documents  projets']);
+    expect(sh('rmdir Documents')).toEqual(["rmdir: failed to remove 'Documents': Directory not empty"]);
+    expect(sh('rmdir Documents/x')).toEqual(["rmdir: failed to remove 'Documents/x': No such file or directory"]);
     // BSD rmdir (macOS) writes the folder without quotes.
-    expect(processCommand(createInitialState(), 'rmdir documents', 'macos').lines.map((l) => l.text)).toEqual(['rmdir: documents: Directory not empty']);
-    expect(sh('grep -l Apprendre documents/notes.txt documents/rapport.md')).toEqual(['documents/notes.txt']);
-    expect(sh('grep -L Apprendre documents/notes.txt documents/rapport.md')).toEqual(['documents/rapport.md']);
-    expect(sh('grep -c Apprendre documents/notes.txt documents/rapport.md')).toEqual(['documents/notes.txt:1', 'documents/rapport.md:0']);
-    expect(sh('grep -li apprendre documents/notes.txt')).toEqual(['documents/notes.txt']);
-    expect(processCommand(createInitialState(), 'grep -l Apprendre documents/rapport.md', 'linux').status).toBe(1);
+    expect(processCommand(createInitialState(), 'rmdir Documents', 'macos').lines.map((l) => l.text)).toEqual(['rmdir: Documents: Directory not empty']);
+    expect(sh('grep -l Apprendre Documents/notes.txt Documents/rapport.md')).toEqual(['Documents/notes.txt']);
+    expect(sh('grep -L Apprendre Documents/notes.txt Documents/rapport.md')).toEqual(['Documents/rapport.md']);
+    expect(sh('grep -c Apprendre Documents/notes.txt Documents/rapport.md')).toEqual(['Documents/notes.txt:1', 'Documents/rapport.md:0']);
+    expect(sh('grep -li apprendre Documents/notes.txt')).toEqual(['Documents/notes.txt']);
+    expect(processCommand(createInitialState(), 'grep -l Apprendre Documents/rapport.md', 'linux').status).toBe(1);
   });
 
   it('Windows: find is find.exe, a text search', () => {
@@ -4111,203 +4149,203 @@ describe('find, xargs, rmdir (Phase 5d, lot 1)', () => {
   });
 
   // Second audit (terminal-fidelity-auditor, 2 October 2026); expected values captured on Ubuntu the same evening.
-  it('audit fixes: -delete sees the tree as it is now, Emacs -regex, find errors, documents//', () => {
+  it('audit fixes: -delete sees the tree as it is now, Emacs -regex, find errors, Documents//', () => {
     expect(sh('mkdir -p x/y; find x -type d -empty -delete; ls -d x')).toEqual(["ls: cannot access 'x': No such file or directory"]);
     // "." is never reported; the folders that keep files are.
     expect(sh('find . -type d -delete')).toEqual([
-      'find: cannot delete ‘./documents’: Directory not empty', 'find: cannot delete ‘./projets’: Directory not empty',
+      'find: cannot delete ‘./Documents’: Directory not empty', 'find: cannot delete ‘./projets’: Directory not empty',
     ]);
-    expect(sh("find . -regex '.*\\.\\(md\\|sh\\)'")).toEqual(['./documents/rapport.md', './projets/README.md', './projets/script.sh']);
+    expect(sh("find . -regex '.*\\.\\(md\\|sh\\)'")).toEqual(['./Documents/rapport.md', './projets/README.md', './projets/script.sh']);
     expect(sh("find . -regex '.*\\.(md\\|sh)'")).toEqual([]);
     expect(sh('find . -size abc')).toEqual(["find: Invalid argument `abc' to -size"]);
     expect(sh('find . -name x -a')).toEqual(["find: expected an expression after '-a'"]);
     expect(sh('find . -name x -o')).toEqual(["find: expected an expression after '-o'"]);
     expect(sh('find . !')).toEqual(["find: expected an expression after '!'"]);
-    expect(sh('find documents// -type f')).toEqual(['documents//notes.txt', 'documents//rapport.md']);
+    expect(sh('find Documents// -type f')).toEqual(['Documents//notes.txt', 'Documents//rapport.md']);
     expect(sh('find . -name notes.txt -exec nosuchcmd {} \\;')).toEqual(['find: ‘nosuchcmd’: No such file or directory']);
   });
 
   // Code review, 2 October 2026; expected values captured on Ubuntu.
   it('review fixes: bad class, -type list, builtins under -exec/xargs, an error beats a note', () => {
     expect(sh("find . -name '[z-a]'")).toEqual([]);
-    expect(sh('find . -type f,d -maxdepth 1')).toEqual(['.', './.bashrc', './.profile', './.zshrc', './documents', './downloads', './projets']);
+    expect(sh('find . -type f,d -maxdepth 1')).toEqual(['.', './.bashrc', './.profile', './.zshrc', './Documents', './Downloads', './projets']);
     expect(sh('find . -type x,f')).toEqual(['find: Unknown argument to -type: x']);
     const s = createInitialState();
-    const cd = processCommand(s, 'find . -maxdepth 0 -exec cd documents \\;', 'linux');
+    const cd = processCommand(s, 'find . -maxdepth 0 -exec cd Documents \\;', 'linux');
     expect(cd.lines.map((l) => l.text)).toEqual(['find: ‘cd’: No such file or directory']);
     expect(cd.newState.cwd).toEqual(s.cwd);
     expect(sh('find . -maxdepth 0 -exec export X=1 \\;')).toEqual(['find: ‘export’: No such file or directory']);
-    expect(sh('echo documents | xargs cd || echo KO')).toEqual(['xargs: cd: No such file or directory', 'KO']);
+    expect(sh('echo Documents | xargs cd || echo KO')).toEqual(['xargs: cd: No such file or directory', 'KO']);
     expect(sh('find . -mtime 1 -bogus')).toEqual(["find: unknown predicate `-bogus'"]);
   });
 
   it('wildcards: bash 5.2 expands *, ? and [...] against the files (Linux and macOS)', () => {
-    expect(sh('echo *')).toEqual(['documents downloads projets']);
+    expect(sh('echo *')).toEqual(['Documents Downloads projets']);
     expect(sh('echo .*')).toEqual(['.bashrc .profile .zshrc']);
-    expect(sh('echo documents/*')).toEqual(['documents/notes.txt documents/rapport.md']);
-    expect(sh('echo documents/*.md')).toEqual(['documents/rapport.md']);
+    expect(sh('echo Documents/*')).toEqual(['Documents/notes.txt Documents/rapport.md']);
+    expect(sh('echo Documents/*.md')).toEqual(['Documents/rapport.md']);
     expect(sh('echo *.txt')).toEqual(['*.txt']);
     expect(sh('ls *.txt')).toEqual(["ls: cannot access '*.txt': No such file or directory"]);
-    expect(sh('echo [dp]*')).toEqual(['documents downloads projets']);
-    expect(sh('echo ?ownloads')).toEqual(['downloads']);
-    expect(sh('echo */')).toEqual(['documents/ downloads/ projets/']);
+    expect(sh('echo [Dp]*')).toEqual(['Documents Downloads projets']);
+    expect(sh('echo ?ownloads')).toEqual(['Downloads']);
+    expect(sh('echo */')).toEqual(['Documents/ Downloads/ projets/']);
     expect(sh('echo projets/*')).toEqual(['projets/README.md projets/script.sh']);
     expect(sh('echo projets/.*')).toEqual(['projets/.env']);
     expect(sh("echo '*'")).toEqual(['*']);
-    expect(sh('echo "documents/*"')).toEqual(['documents/*']);
+    expect(sh('echo "Documents/*"')).toEqual(['Documents/*']);
     expect(sh('echo \\*')).toEqual(['*']);
-    expect(sh('echo doc*/no*')).toEqual(['documents/notes.txt']);
-    expect(sh('echo */*.md')).toEqual(['documents/rapport.md projets/README.md']);
-    expect(sh('echo ~/doc*')).toEqual(['/home/user/documents']);
-    expect(sh('echo [!d]*')).toEqual(['projets']);
-    expect(sh('echo [^d]*')).toEqual(['projets']);
-    expect(sh('echo [a-e]*')).toEqual(['documents downloads']);
+    expect(sh('echo Doc*/no*')).toEqual(['Documents/notes.txt']);
+    expect(sh('echo */*.md')).toEqual(['Documents/rapport.md projets/README.md']);
+    expect(sh('echo ~/Doc*')).toEqual(['/home/user/Documents']);
+    expect(sh('echo [!D]*')).toEqual(['projets']);
+    expect(sh('echo [^D]*')).toEqual(['projets']);
+    expect(sh('echo [A-E]*')).toEqual(['Documents Downloads']);
     expect(sh('echo x*y')).toEqual(['x*y']);
     expect(sh('echo [z-a]*')).toEqual(['[z-a]*']);
-    expect(sh('echo documents/[')).toEqual(['documents/[']);
+    expect(sh('echo Documents/[')).toEqual(['Documents/[']);
     // Sorted in the locale's order, like sort: case and punctuation only break ties.
     expect(sh('touch B.txt a.txt c.txt; echo *.txt')).toEqual(['a.txt B.txt c.txt']);
-    expect(sh('touch Zed alpha .cache _under 10 9; echo *')).toEqual(['10 9 alpha documents downloads projets _under Zed']);
+    expect(sh('touch Zed alpha .cache _under 10 9; echo *')).toEqual(['10 9 alpha Documents Downloads projets _under Zed']);
     expect(sh("mkdir 'mon dossier'; touch 'mon dossier/f.txt'; echo mon*/*")).toEqual(['mon dossier/f.txt']);
   });
 
   it('wildcards reach every command: rm, wc, grep, cp, cat', () => {
-    expect(sh('rm documents/*.txt; ls documents')).toEqual(['rapport.md']);
-    expect(sh('wc -l documents/*')).toEqual(['  6 documents/notes.txt', ' 10 documents/rapport.md', ' 16 total']);
-    expect(sh('grep -l Rapport documents/*')).toEqual(['documents/rapport.md']);
-    expect(sh('cp documents/* downloads/; ls downloads')).toEqual(['notes.txt  rapport.md']);
-    expect(sh('cat documents/*.md | head -2')).toEqual(['# Rapport Mensuel', '']);
+    expect(sh('rm Documents/*.txt; ls Documents')).toEqual(['rapport.md']);
+    expect(sh('wc -l Documents/*')).toEqual(['  6 Documents/notes.txt', ' 10 Documents/rapport.md', ' 16 total']);
+    expect(sh('grep -l Rapport Documents/*')).toEqual(['Documents/rapport.md']);
+    expect(sh('cp Documents/* Downloads/; ls Downloads')).toEqual(['notes.txt  rapport.md']);
+    expect(sh('cat Documents/*.md | head -2')).toEqual(['# Rapport Mensuel', '']);
     // PowerShell leaves wildcards to each cmdlet: the word reaches it as typed.
-    expect(sh('echo documents\\*', 'windows')).toEqual(['documents\\*']);
+    expect(sh('echo Documents\\*', 'windows')).toEqual(['Documents\\*']);
   });
 
   it('ls with several operands: errors, then files, then each folder under a header (GNU ls)', () => {
-    expect(sh('ls documents/*')).toEqual(['documents/notes.txt  documents/rapport.md']);
-    expect(sh('ls documents/* | cat')).toEqual(['documents/notes.txt', 'documents/rapport.md']);
-    expect(sh('ls documents projets')).toEqual(['documents:', 'notes.txt  rapport.md', '', 'projets:', 'README.md  script.sh']);
-    expect(sh('ls documents projets | cat')).toEqual(['documents:', 'notes.txt', 'rapport.md', '', 'projets:', 'README.md', 'script.sh']);
-    expect(sh('ls documents .bashrc projets')).toEqual(['.bashrc', '', 'documents:', 'notes.txt  rapport.md', '', 'projets:', 'README.md  script.sh']);
-    expect(sh('ls nope documents .bashrc')).toEqual([
-      "ls: cannot access 'nope': No such file or directory", '.bashrc', '', 'documents:', 'notes.txt  rapport.md',
+    expect(sh('ls Documents/*')).toEqual(['Documents/notes.txt  Documents/rapport.md']);
+    expect(sh('ls Documents/* | cat')).toEqual(['Documents/notes.txt', 'Documents/rapport.md']);
+    expect(sh('ls Documents projets')).toEqual(['Documents:', 'notes.txt  rapport.md', '', 'projets:', 'README.md  script.sh']);
+    expect(sh('ls Documents projets | cat')).toEqual(['Documents:', 'notes.txt', 'rapport.md', '', 'projets:', 'README.md', 'script.sh']);
+    expect(sh('ls Documents .bashrc projets')).toEqual(['.bashrc', '', 'Documents:', 'notes.txt  rapport.md', '', 'projets:', 'README.md  script.sh']);
+    expect(sh('ls nope Documents .bashrc')).toEqual([
+      "ls: cannot access 'nope': No such file or directory", '.bashrc', '', 'Documents:', 'notes.txt  rapport.md',
     ]);
-    expect(sh('ls -a documents downloads')).toEqual(['documents:', '.  ..  notes.txt  rapport.md', '', 'downloads:', '.  ..']);
-    expect(sh('ls -d documents projets')).toEqual(['documents  projets']);
-    expect(sh('ls -1 documents/notes.txt projets')).toEqual(['documents/notes.txt', '', 'projets:', 'README.md', 'script.sh']);
-    expect(sh('ls downloads documents')).toEqual(['documents:', 'notes.txt  rapport.md', '', 'downloads:']);
-    expect(sh('ls -F projets documents/notes.txt')).toEqual(['documents/notes.txt', '', 'projets:', 'README.md  script.sh*']);
+    expect(sh('ls -a Documents Downloads')).toEqual(['Documents:', '.  ..  notes.txt  rapport.md', '', 'Downloads:', '.  ..']);
+    expect(sh('ls -d Documents projets')).toEqual(['Documents  projets']);
+    expect(sh('ls -1 Documents/notes.txt projets')).toEqual(['Documents/notes.txt', '', 'projets:', 'README.md', 'script.sh']);
+    expect(sh('ls Downloads Documents')).toEqual(['Documents:', 'notes.txt  rapport.md', '', 'Downloads:']);
+    expect(sh('ls -F projets Documents/notes.txt')).toEqual(['Documents/notes.txt', '', 'projets:', 'README.md  script.sh*']);
   });
 
   // Captured with bash 5.2 / coreutils 9.4 on Ubuntu (2 October 2026); bash run from a
   // script adds "line 1:" after "bash:", which an interactive shell does not print.
   it('audit fixes (#419): a wildcard in a redirection is expanded and must name one file', () => {
-    expect(sh('echo hi > documents/*.md; cat documents/rapport.md')).toEqual(['hi']);
-    expect(sh('echo hi >> documents/n*; tail -n 2 documents/notes.txt')).toEqual(['Fin du fichier', 'hi']);
-    expect(sh('echo hi > d*; ls | cat')).toEqual(['bash: d*: ambiguous redirect', 'documents', 'downloads', 'projets']);
+    expect(sh('echo hi > Documents/*.md; cat Documents/rapport.md')).toEqual(['hi']);
+    expect(sh('echo hi >> Documents/n*; tail -n 2 Documents/notes.txt')).toEqual(['Fin du fichier', 'hi']);
+    expect(sh('echo hi > D*; ls | cat')).toEqual(['bash: D*: ambiguous redirect', 'Documents', 'Downloads', 'projets']);
     expect(sh('echo hi > *')).toEqual(['bash: *: ambiguous redirect']);
-    expect(sh('echo hi > [dp]*')).toEqual(['bash: [dp]*: ambiguous redirect']);
-    expect(sh('echo hi > new*.txt; ls | cat')).toEqual(['documents', 'downloads', 'new*.txt', 'projets']);
+    expect(sh('echo hi > [Dp]*')).toEqual(['bash: [Dp]*: ambiguous redirect']);
+    expect(sh('echo hi > new*.txt; ls | cat')).toEqual(['Documents', 'Downloads', 'new*.txt', 'projets']);
     expect(sh('echo hi > $NOPE_UNSET')).toEqual(['bash: $NOPE_UNSET: ambiguous redirect']);
-    expect(sh('cat < documents/n* | head -1')).toEqual(['Mes notes importantes']);
-    expect(sh('cat < d*')).toEqual(['bash: d*: ambiguous redirect']);
+    expect(sh('cat < Documents/n* | head -1')).toEqual(['Mes notes importantes']);
+    expect(sh('cat < D*')).toEqual(['bash: D*: ambiguous redirect']);
     expect(sh('cat < *.md')).toEqual(['bash: *.md: No such file or directory']);
     expect(sh("echo hi > 'd*'; cat 'd*'")).toEqual(['hi']);
   });
 
   it('audit fixes (#419): cd, chmod, rm and mkdir with several operands', () => {
     const s = createInitialState();
-    const cd = processCommand(s, 'cd d*', 'linux');
+    const cd = processCommand(s, 'cd D*', 'linux');
     expect(cd.lines.map((l) => l.text)).toEqual(['bash: cd: too many arguments']);
     expect(cd.newState.cwd).toEqual(s.cwd);
-    expect(sh('cd documents projets')).toEqual(['bash: cd: too many arguments']);
+    expect(sh('cd Documents projets')).toEqual(['bash: cd: too many arguments']);
     expect(sh('cd p*; pwd')).toEqual(['/home/user/projets']);
     // chmod gives every file the mode (the confirmation line is the simulator's, see plan.md).
-    const modes = sh('chmod +x documents/*; ls -l documents').filter((l) => l.startsWith('-')).map((l) => l.slice(0, 10));
+    const modes = sh('chmod +x Documents/*; ls -l Documents').filter((l) => l.startsWith('-')).map((l) => l.slice(0, 10));
     expect(modes).toEqual(['-rwxr-xr-x', '-rwxr-xr-x']);
     expect(sh('chmod 644 nope1 nope2')).toEqual([
       "chmod: cannot access 'nope1': No such file or directory", "chmod: cannot access 'nope2': No such file or directory",
     ]);
-    expect(sh('chmod +x nope documents/notes.txt; ls -l documents').filter((l) => !l.startsWith('Mode')).map((l) => l.slice(0, 10)))
-      .toEqual(["chmod: can", 'total 2', '-rwxr-xr-x', '-rw-r--r--']);
+    expect(sh('chmod +x nope Documents/notes.txt; ls -l Documents').filter((l) => !l.startsWith('Mode')).map((l) => l.slice(0, 10)))
+      .toEqual(["chmod: can", 'total 8', '-rwxr-xr-x', '-rw-r--r--']);
     expect(sh('rm *')).toEqual([
-      "rm: cannot remove 'documents': Is a directory", "rm: cannot remove 'downloads': Is a directory", "rm: cannot remove 'projets': Is a directory",
+      "rm: cannot remove 'Documents': Is a directory", "rm: cannot remove 'Downloads': Is a directory", "rm: cannot remove 'projets': Is a directory",
     ]);
-    expect(sh('rm nope documents/notes.txt; ls documents')).toEqual(["rm: cannot remove 'nope': No such file or directory", 'rapport.md']);
-    expect(sh('rm -f nope documents/notes.txt; ls documents')).toEqual(['rapport.md']);
+    expect(sh('rm nope Documents/notes.txt; ls Documents')).toEqual(["rm: cannot remove 'nope': No such file or directory", 'rapport.md']);
+    expect(sh('rm -f nope Documents/notes.txt; ls Documents')).toEqual(['rapport.md']);
     expect(sh('rm -f')).toEqual([]);
     expect(sh('rm --force nope')).toEqual([]);
-    expect(sh('rm -r d*; ls | cat')).toEqual(['projets']);
-    expect(sh('mkdir new1 documents new2; ls | cat')).toEqual([
-      'mkdir: cannot create directory ‘documents’: File exists', 'documents', 'downloads', 'new1', 'new2', 'projets',
+    expect(sh('rm -r D*; ls | cat')).toEqual(['projets']);
+    expect(sh('mkdir new1 Documents new2; ls | cat')).toEqual([
+      'mkdir: cannot create directory ‘Documents’: File exists', 'Documents', 'Downloads', 'new1', 'new2', 'projets',
     ]);
-    expect(sh('mkdir d*')).toEqual([
-      'mkdir: cannot create directory ‘documents’: File exists', 'mkdir: cannot create directory ‘downloads’: File exists',
+    expect(sh('mkdir D*')).toEqual([
+      'mkdir: cannot create directory ‘Documents’: File exists', 'mkdir: cannot create directory ‘Downloads’: File exists',
     ]);
   });
 
   it('audit fixes (#419): head and tail with several files, and the -N form', () => {
-    expect(sh('head -n 1 documents/*')).toEqual(['==> documents/notes.txt <==', 'Mes notes importantes', '', '==> documents/rapport.md <==', '# Rapport Mensuel']);
-    expect(sh('tail -n 1 documents/*')).toEqual(['==> documents/notes.txt <==', 'Fin du fichier', '', '==> documents/rapport.md <==', "Excellent travail de l'équipe."]);
-    expect(sh('head -n2 documents/notes.txt projets/README.md')).toEqual([
-      '==> documents/notes.txt <==', 'Mes notes importantes', 'Tâches du jour:', '', '==> projets/README.md <==', '# Mes Projets', '',
+    expect(sh('head -n 1 Documents/*')).toEqual(['==> Documents/notes.txt <==', 'Mes notes importantes', '', '==> Documents/rapport.md <==', '# Rapport Mensuel']);
+    expect(sh('tail -n 1 Documents/*')).toEqual(['==> Documents/notes.txt <==', 'Fin du fichier', '', '==> Documents/rapport.md <==', "Excellent travail de l'équipe."]);
+    expect(sh('head -n2 Documents/notes.txt projets/README.md')).toEqual([
+      '==> Documents/notes.txt <==', 'Mes notes importantes', 'Tâches du jour:', '', '==> projets/README.md <==', '# Mes Projets', '',
     ]);
     expect(sh('head *')).toEqual([
-      '==> documents <==', "head: error reading 'documents': Is a directory", '',
-      '==> downloads <==', "head: error reading 'downloads': Is a directory", '',
+      '==> Documents <==', "head: error reading 'Documents': Is a directory", '',
+      '==> Downloads <==', "head: error reading 'Downloads': Is a directory", '',
       '==> projets <==', "head: error reading 'projets': Is a directory",
     ]);
-    expect(sh('head -n 1 nope documents/notes.txt')).toEqual([
-      "head: cannot open 'nope' for reading: No such file or directory", '==> documents/notes.txt <==', 'Mes notes importantes',
+    expect(sh('head -n 1 nope Documents/notes.txt')).toEqual([
+      "head: cannot open 'nope' for reading: No such file or directory", '==> Documents/notes.txt <==', 'Mes notes importantes',
     ]);
-    expect(sh('tail -n 1 documents/notes.txt nope')).toEqual([
-      '==> documents/notes.txt <==', 'Fin du fichier', "tail: cannot open 'nope' for reading: No such file or directory",
+    expect(sh('tail -n 1 Documents/notes.txt nope')).toEqual([
+      '==> Documents/notes.txt <==', 'Fin du fichier', "tail: cannot open 'nope' for reading: No such file or directory",
     ]);
     expect(sh('head nope')).toEqual(["head: cannot open 'nope' for reading: No such file or directory"]);
-    expect(sh('tail documents')).toEqual(["tail: error reading 'documents': Is a directory"]);
-    expect(sh('head -2 documents/notes.txt')).toEqual(['Mes notes importantes', 'Tâches du jour:']);
-    expect(sh('tail -2 documents/notes.txt')).toEqual(['3. Maîtriser les permissions', 'Fin du fichier']);
+    expect(sh('tail Documents')).toEqual(["tail: error reading 'Documents': Is a directory"]);
+    expect(sh('head -2 Documents/notes.txt')).toEqual(['Mes notes importantes', 'Tâches du jour:']);
+    expect(sh('tail -2 Documents/notes.txt')).toEqual(['3. Maîtriser les permissions', 'Fin du fichier']);
     // Review follow-ups: 0, +N and -N counts.
-    expect(sh('tail -n 0 documents/notes.txt')).toEqual([]);
-    expect(sh('tail -0 documents/notes.txt')).toEqual([]);
-    expect(sh('head -n 0 documents/notes.txt')).toEqual([]);
-    expect(sh('tail -n +5 documents/notes.txt')).toEqual(['3. Maîtriser les permissions', 'Fin du fichier']);
-    expect(sh('tail -n+5 documents/notes.txt')).toEqual(['3. Maîtriser les permissions', 'Fin du fichier']);
-    expect(sh('tail -n -2 documents/notes.txt')).toEqual(['3. Maîtriser les permissions', 'Fin du fichier']);
-    expect(sh('head -n -4 documents/notes.txt')).toEqual(['Mes notes importantes', 'Tâches du jour:']);
-    expect(sh('head -n +2 documents/notes.txt')).toEqual(['Mes notes importantes', 'Tâches du jour:']);
+    expect(sh('tail -n 0 Documents/notes.txt')).toEqual([]);
+    expect(sh('tail -0 Documents/notes.txt')).toEqual([]);
+    expect(sh('head -n 0 Documents/notes.txt')).toEqual([]);
+    expect(sh('tail -n +5 Documents/notes.txt')).toEqual(['3. Maîtriser les permissions', 'Fin du fichier']);
+    expect(sh('tail -n+5 Documents/notes.txt')).toEqual(['3. Maîtriser les permissions', 'Fin du fichier']);
+    expect(sh('tail -n -2 Documents/notes.txt')).toEqual(['3. Maîtriser les permissions', 'Fin du fichier']);
+    expect(sh('head -n -4 Documents/notes.txt')).toEqual(['Mes notes importantes', 'Tâches du jour:']);
+    expect(sh('head -n +2 Documents/notes.txt')).toEqual(['Mes notes importantes', 'Tâches du jour:']);
   });
 
   it('audit fixes (#419): ls options -A, -r, -F with -l, long names, -- and exit status 2', () => {
     expect(sh('ls -A projets | cat')).toEqual(['.env', 'README.md', 'script.sh']);
-    expect(sh('ls -r documents | cat')).toEqual(['rapport.md', 'notes.txt']);
+    expect(sh('ls -r Documents | cat')).toEqual(['rapport.md', 'notes.txt']);
     expect(sh('ls -ra projets | cat')).toEqual(['script.sh', 'README.md', '.env', '..', '.']);
     expect(sh('ls -1r projets')).toEqual(['script.sh', 'README.md']);
-    expect(sh('ls -rd documents projets | cat')).toEqual(['projets', 'documents']);
-    expect(sh('ls -r documents projets | cat')).toEqual(['projets:', 'script.sh', 'README.md', '', 'documents:', 'rapport.md', 'notes.txt']);
+    expect(sh('ls -rd Documents projets | cat')).toEqual(['projets', 'Documents']);
+    expect(sh('ls -r Documents projets | cat')).toEqual(['projets:', 'script.sh', 'README.md', '', 'Documents:', 'rapport.md', 'notes.txt']);
     expect(sh('ls -F projets | cat')).toEqual(['README.md', 'script.sh*']);
-    expect(sh('ls -lF projets').map((l) => l.split(' ').pop())).toEqual(['2', 'README.md', 'script.sh*']);
-    expect(sh('ls --all documents projets | cat')).toEqual([
-      'documents:', '.', '..', 'notes.txt', 'rapport.md', '', 'projets:', '.', '..', '.env', 'README.md', 'script.sh',
+    expect(sh('ls -lF projets').map((l) => l.split(' ').pop())).toEqual(['8', 'README.md', 'script.sh*']);
+    expect(sh('ls --all Documents projets | cat')).toEqual([
+      'Documents:', '.', '..', 'notes.txt', 'rapport.md', '', 'projets:', '.', '..', '.env', 'README.md', 'script.sh',
     ]);
-    expect(sh('ls --directory documents projets | cat')).toEqual(['documents', 'projets']);
+    expect(sh('ls --directory Documents projets | cat')).toEqual(['Documents', 'projets']);
     expect(sh('ls -- -x')).toEqual(["ls: cannot access '-x': No such file or directory"]);
-    expect(sh('ls -- documents projets | cat')).toEqual(['documents:', 'notes.txt', 'rapport.md', '', 'projets:', 'README.md', 'script.sh']);
+    expect(sh('ls -- Documents projets | cat')).toEqual(['Documents:', 'notes.txt', 'rapport.md', '', 'projets:', 'README.md', 'script.sh']);
     expect(processCommand(createInitialState(), 'ls nope', 'linux').status).toBe(2);
-    expect(processCommand(createInitialState(), 'ls nope documents', 'linux').status).toBe(2);
-    expect(processCommand(createInitialState(), 'ls documents', 'linux').status).toBe(0);
+    expect(processCommand(createInitialState(), 'ls nope Documents', 'linux').status).toBe(2);
+    expect(processCommand(createInitialState(), 'ls Documents', 'linux').status).toBe(0);
   });
 
   it('audit fixes (#419): bracket classes and a leading ] in a wildcard', () => {
-    expect(sh('echo [[:alpha:]]*')).toEqual(['documents downloads projets']);
-    expect(sh('echo [[:lower:]]*')).toEqual(['documents downloads projets']);
-    expect(sh('echo [[:upper:]]*')).toEqual(['[[:upper:]]*']);
+    expect(sh('echo [[:alpha:]]*')).toEqual(['Documents Downloads projets']);
+    expect(sh('echo [[:lower:]]*')).toEqual(['projets']);
+    expect(sh('echo [[:upper:]]*')).toEqual(['Documents Downloads']);
     expect(sh('echo [[:digit:]]*')).toEqual(['[[:digit:]]*']);
     expect(sh('echo [[:foo:]]*')).toEqual(['[[:foo:]]*']);
     expect(sh('echo [[:alpha:]')).toEqual(['[[:alpha:]']);
-    expect(sh('echo []d]*')).toEqual(['documents downloads']);
-    expect(sh('echo [!]d]*')).toEqual(['projets']);
+    expect(sh('echo []D]*')).toEqual(['Documents Downloads']);
+    expect(sh('echo [!]D]*')).toEqual(['projets']);
     expect(sh('echo []')).toEqual(['[]']);
     expect(sh('echo [!]')).toEqual(['[!]']);
-    expect(sh('touch ab Ab aB AB b B; echo [[:lower:]]*')).toEqual(['ab aB b documents downloads projets']);
+    expect(sh('touch ab Ab aB AB b B; echo [[:lower:]]*')).toEqual(['ab aB b projets']);
     expect(sh('touch 1 a; echo [[:digit:]-a]*')).toEqual(['1 a']);
     expect(sh('touch x; echo [[:graph:]]')).toEqual(['x']);
     expect(sh('touch x; echo [[:print:]]')).toEqual(['x']);
@@ -4321,10 +4359,10 @@ describe('find, xargs, rmdir (Phase 5d, lot 1)', () => {
     expect(sh('mkdir -p a/b/c; rmdir -pv a/b/c')).toEqual([
       "rmdir: removing directory, 'a/b/c'", "rmdir: removing directory, 'a/b'", "rmdir: removing directory, 'a'",
     ]);
-    expect(sh('rmdir -v downloads')).toEqual(["rmdir: removing directory, 'downloads'"]);
+    expect(sh('rmdir -v Downloads')).toEqual(["rmdir: removing directory, 'Downloads'"]);
     expect(sh('rmdir .')).toEqual(["rmdir: failed to remove '.': Invalid argument"]);
-    expect(sh('rmdir -z downloads')).toEqual(["rmdir: invalid option -- 'z'", "Try 'rmdir --help' for more information."]);
-    expect(sh('rmdir --ignore-fail-on-non-empty documents')).toEqual([]);
+    expect(sh('rmdir -z Downloads')).toEqual(["rmdir: invalid option -- 'z'", "Try 'rmdir --help' for more information."]);
+    expect(sh('rmdir --ignore-fail-on-non-empty Documents')).toEqual([]);
     expect(sh('rmdir')).toEqual(['rmdir: missing operand', "Try 'rmdir --help' for more information."]);
   });
 
@@ -4335,16 +4373,16 @@ describe('find, xargs, rmdir (Phase 5d, lot 1)', () => {
     expect(sh("echo 'a b' | xargs -t -I X echo X hello")).toEqual(["echo 'a b' hello", 'a b hello']);
     expect(sh('echo "say \\"hi\\""')).toEqual(['say "hi"']);
     // grep 3.11: -L exits 0 when a line matched, whether or not a name was listed.
-    expect(processCommand(createInitialState(), 'grep -L Fin documents/notes.txt', 'linux').status).toBe(0);
-    const listed = processCommand(createInitialState(), 'grep -L zzz documents/notes.txt', 'linux');
-    expect(listed.lines.map((l) => l.text)).toEqual(['documents/notes.txt']);
+    expect(processCommand(createInitialState(), 'grep -L Fin Documents/notes.txt', 'linux').status).toBe(0);
+    const listed = processCommand(createInitialState(), 'grep -L zzz Documents/notes.txt', 'linux');
+    expect(listed.lines.map((l) => l.text)).toEqual(['Documents/notes.txt']);
     expect(listed.status).toBe(1);
   });
 });
 
 // ─── Réseau : options à valeur et fichiers téléchargés (test apprenant, 14/12/2026) ──
 // A lesson tells the learner the file is downloaded: `ls` must then show it.
-describe('downloads land in the folder', () => {
+describe('Downloads land in the folder', () => {
   const run = (env: 'linux' | 'macos' | 'windows', ...cmds: string[]) => {
     let state = makeState();
     let lines: OutputLine[] = [];

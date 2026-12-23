@@ -33,7 +33,7 @@ export const REDIRECTION_EN: ModuleBody = {
         {
           content: '$ ls -la > liste-fichiers.txt\n$ cat liste-fichiers.txt\n[list of all the files]',
           contentByEnv: {
-            windows: 'PS> Get-ChildItem -Name > liste-fichiers.txt\nPS> Get-Content liste-fichiers.txt\ndocuments\ndownloads\nprojets\n.bashrc\n.profile\n.zshrc',
+            windows: 'PS> Get-ChildItem -Name > liste-fichiers.txt\nPS> Get-Content liste-fichiers.txt\nContacts\nDesktop\nDocuments\nDownloads\nFavorites\nLinks\nMusic\nPictures\nprojets\nSaved Games\nSearches\nVideos',
           },
           label: 'Save the result of a command',
         },
@@ -52,25 +52,26 @@ export const REDIRECTION_EN: ModuleBody = {
             'The pipe `|` connects the output of one command to the input of the next. It is one of the most powerful features of the Unix terminal.',
         },
         {
-          content: '$ ls documents | wc -l\n2',
+          content: '$ ls Documents | wc -l\n2',
           contentByEnv: {
-            windows: 'PS> Get-ChildItem documents | Measure-Object\n\nCount             : 2\nAverage           : \nSum               : \nMaximum           : \nMinimum           : \nStandardDeviation : \nProperty          : \n',
+            windows: 'PS> Get-ChildItem Documents | Measure-Object\n\nCount             : 2\nAverage           : \nSum               : \nMaximum           : \nMinimum           : \nStandardDeviation : \nProperty          : \n',
           },
           labelByEnv: { windows: 'Count the files' },
           label: 'Count the files',
         },
         {
-          content: '$ cat documents/notes.txt | grep "Tâche"\nTâches du jour:',
+          content: '$ cat Documents/notes.txt | grep "Tâche"\nTâches du jour:',
           contentByEnv: {
-            windows: 'PS> Get-Content documents/notes.txt | Select-String "Tâche"\nTâches du jour:',
+            windows: 'PS> Get-Content Documents/notes.txt | Select-String "Tâche"\nTâches du jour:',
           },
           label: 'Filter the contents',
         },
         {
           content:
-            '$ ls -la | grep "^d"\ndrwxr-xr-x 2 user user 4096 documents\ndrwxr-xr-x 2 user user 4096 downloads\ndrwxr-xr-x 2 user user 4096 projets',
+            '$ ls -la | grep "^d"\ndrwxr-xr-x 5 user user   4096 Mar 30 10:00 .\ndrwxr-xr-x 5 user user   4096 Mar 30 10:00 ..\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 Documents\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 Downloads\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 projets',
           contentByEnv: {
-            windows: 'PS> Get-ChildItem -Name | Select-String "^d"\ndocuments\ndownloads',
+            macos: '$ ls -la | grep "^d"\ndrwxr-xr-x 14 user staff    448 Mar 30 10:00 .\ndrwxr-xr-x 14 user staff    448 Mar 30 10:00 ..\ndrwx------ 2 user staff     64 Mar 30 10:00 Desktop\ndrwx------ 4 user staff    128 Mar 30 10:00 Documents\ndrwx------ 2 user staff     64 Mar 30 10:00 Downloads\ndrwx------ 2 user staff     64 Mar 30 10:00 Library\ndrwx------ 2 user staff     64 Mar 30 10:00 Movies\ndrwx------ 2 user staff     64 Mar 30 10:00 Music\ndrwx------ 2 user staff     64 Mar 30 10:00 Pictures\ndrwxr-xr-x 2 user staff     64 Mar 30 10:00 Public\ndrwxr-xr-x 5 user staff    160 Mar 30 10:00 projets',
+            windows: 'PS> Get-ChildItem -Name | Select-String "^d"\nDesktop\nDocuments\nDownloads',
           },
           labelByEnv: { windows: 'Filter the names that start with d' },
           label: 'Filter the directories',
@@ -107,11 +108,11 @@ export const REDIRECTION_EN: ModuleBody = {
         },
         {
           content:
-            '$ ls absent.pdf\nls: cannot access \'absent.pdf\': No such file or directory\n\n$ ls absent.pdf 2> erreurs.log\n# The error goes into the file, nothing is displayed\n\n$ ls documents/ 2> erreurs.log\nnotes.txt  rapport.md\n# stdout is displayed, stderr goes into the file',
+            '$ ls absent.pdf\nls: cannot access \'absent.pdf\': No such file or directory\n\n$ ls absent.pdf 2> erreurs.log\n# The error goes into the file, nothing is displayed\n\n$ ls Documents/ 2> erreurs.log\nnotes.txt  rapport.md\n# stdout is displayed, stderr goes into the file',
           label: '2> — redirect stderr alone',
           contentByEnv: {
             windows:
-              'PS> Get-Item absent.pdf 2> erreurs.log\n# The error goes into the file, nothing is displayed\n\nPS> Get-ChildItem documents -Name 2> erreurs.log\nnotes.txt\nrapport.md\n# The result is displayed, the errors go into the file',
+              'PS> Get-Item absent.pdf 2> erreurs.log\n# The error goes into the file, nothing is displayed\n\nPS> Get-ChildItem Documents -Name 2> erreurs.log\nnotes.txt\nrapport.md\n# The result is displayed, the errors go into the file',
           },
           labelByEnv: {
             windows: '2> — redirect errors (PowerShell)',

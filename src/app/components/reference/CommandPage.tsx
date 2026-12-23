@@ -9,6 +9,7 @@ import { useAlternates } from '../../i18n/useAlternates';
 import { localizeFlatCommand } from '../../i18n/reference';
 import { REFERENCE_COPY } from '../../i18n/reference/copy';
 import { allCommands, commandSlug, commandSlug as toSlug, CommandDetails, findCommandBySlug, OS_META, type FlatCommand, type SelectedEnv } from './CommandDetails';
+import { CommandLessons } from './CommandLessons';
 import { NotFound } from '../NotFound';
 
 /**
@@ -47,6 +48,8 @@ export function CommandPageContent({ cmd: source, selectedEnv }: { cmd: FlatComm
         <div className="bg-[var(--github-border-secondary)] border border-[var(--github-border-primary)] rounded-xl px-4 py-4">
           <CommandDetails cmd={cmd} selectedEnv={selectedEnv} />
         </div>
+
+        <CommandLessons commandId={source.id} />
 
         <p className="text-xs text-[var(--github-text-secondary)] mt-4">
           {t.shownFor(envMeta.label)}

@@ -21,7 +21,7 @@ const bash = (line: string) => session()(line);
 const zsh = (line: string) => session('macos')(line);
 const table = (run: (line: string) => string[], cases: [string, string[]][]) => it.each(cases)('%s', (line, expected) => expect(run(line)).toEqual(expected));
 
-const NOTES = 'documents/notes.txt';
+const NOTES = 'Documents/notes.txt';
 
 describe('exit status', () => {
   table(bash, [
@@ -53,8 +53,8 @@ describe('variables', () => {
     ["X=5; echo 'echo [$X]' > a.sh; bash a.sh", ['[]']],
     ["X=5; export X; echo 'echo [$X]' > a.sh; bash a.sh", ['[5]']],
   ]);
-  it('says that ${VAR%suffix} is missing instead of printing it', () => {
-    expect(bash('echo ${HOME%user}')[0]).toContain("n'est pas simulée");
+  it('says that ${VAR/old/new} is missing instead of printing it', () => {
+    expect(bash('echo ${HOME/user/x}')[0]).toContain("n'est pas simulée");
   });
   it('X=5 cmd leaves no variable behind', () => {
     const run = session();
@@ -66,10 +66,10 @@ describe('variables', () => {
 
 describe('$(…), $((…)) and braces', () => {
   table(bash, [
-    ['echo "Il y a $(ls documents | wc -l) fichiers"', ['Il y a 2 fichiers']],
+    ['echo "Il y a $(ls Documents | wc -l) fichiers"', ['Il y a 2 fichiers']],
     ['echo `pwd`', ['/home/user']],
     ['echo $(echo "a   b") "$(echo "a   b")"', ['a b a   b']],
-    ['echo "$(head -n 2 documents/notes.txt)"', ['Mes notes importantes', 'Tâches du jour:']],
+    ['echo "$(head -n 2 Documents/notes.txt)"', ['Mes notes importantes', 'Tâches du jour:']],
     ['echo $(echo $(echo deep))', ['deep']],
     ['D=$(ls nope); echo $?', ["ls: cannot access 'nope': No such file or directory", '2']],
     ['echo $((1+2*3)) $((7/2)) $((7%3)) $((2**10)) $((1<2)) $(( (1+2)*3 )) $((-7/2))', ['7 3 1 1024 1 9 -3']],
@@ -131,8 +131,8 @@ describe('grep', () => {
     [`grep -n -A1 "[13]\\." ${NOTES}`, ['3:1. Apprendre les commandes bash', '4-2. Pratiquer la navigation', '5:3. Maîtriser les permissions', '6-Fin du fichier']],
     [`grep -A0 "[13]\\." ${NOTES}`, ['1. Apprendre les commandes bash', '--', '3. Maîtriser les permissions']],
     [`grep -e Mes -e Fin ${NOTES}`, ['Mes notes importantes', 'Fin du fichier']],
-    [`grep -H Mes ${NOTES}`, ['documents/notes.txt:Mes notes importantes']],
-    ['grep -r Mes', ['documents/notes.txt:Mes notes importantes', 'projets/README.md:# Mes Projets']],
+    [`grep -H Mes ${NOTES}`, ['Documents/notes.txt:Mes notes importantes']],
+    ['grep -r Mes', ['Documents/notes.txt:Mes notes importantes', 'projets/README.md:# Mes Projets']],
     [`grep -q Mes ${NOTES}; echo $?`, ['0']],
     ['grep -s x nope; echo $?', ['2']],
     [`grep "a\\(" ${NOTES}`, ['grep: Unmatched ( or \\(']],
@@ -155,19 +155,19 @@ describe('options that used to be ignored', () => {
     [`cat ${NOTES} | tail -c 4`, ['ier']],
     ['ls -y', ["ls: invalid option -- 'y'", "Try 'ls --help' for more information."]],
     ['ls --foo', ["ls: unrecognized option '--foo'", "Try 'ls --help' for more information."]],
-    ['ls -R documents projets | head -n 3', ['documents:', 'notes.txt', 'rapport.md']],
-    ['ls -S documents | cat', ['rapport.md', 'notes.txt']],
+    ['ls -R Documents projets | head -n 3', ['Documents:', 'notes.txt', 'rapport.md']],
+    ['ls -S Documents | cat', ['rapport.md', 'notes.txt']],
     ['touch -c neuf; ls neuf', ["ls: cannot access 'neuf': No such file or directory"]],
     ['touch nope/x y; ls y', ["touch: cannot touch 'nope/x': No such file or directory", 'y']],
-    ['rm -d documents', ["rm: cannot remove 'documents': Directory not empty"]],
+    ['rm -d Documents', ["rm: cannot remove 'Documents': Directory not empty"]],
     ['mkdir -pv x/y', ["mkdir: created directory 'x'", "mkdir: created directory 'x/y'"]],
     ['mkdir -m 700 prive; ls -ld prive | cut -c1-10', ['drwx------']],
-    ['mv documents archives/; ls archives | cat', ['notes.txt', 'rapport.md']],
+    ['mv Documents archives/; ls archives | cat', ['notes.txt', 'rapport.md']],
     [`cat ${NOTES} | cat -n | tail -n 1`, ['     6\tFin du fichier']],
-    ['cd -P documents; pwd', ['/home/user/documents']],
+    ['cd -P Documents; pwd', ['/home/user/Documents']],
   ]);
   it('rm -v names what it removes, rm -i says it does not ask', () => {
-    expect(bash(`rm -v ${NOTES}`)).toEqual(["removed 'documents/notes.txt'"]);
+    expect(bash(`rm -v ${NOTES}`)).toEqual(["removed 'Documents/notes.txt'"]);
     expect(bash(`rm -i ${NOTES}`)[0]).toContain('ne pose pas la question');
   });
 });
@@ -180,23 +180,24 @@ describe('scripts, source, test, alias', () => {
     ["echo 'echo $1 $2 $# $0' > a.sh; bash a.sh un deux", ['un deux 2 a.sh']],
     ["echo 'exit 3' > a.sh; bash a.sh; echo $?", ['3']],
     ['projets/script.sh | head -n 1', ['Bonjour le monde !']],
-    [NOTES, ['bash: documents/notes.txt: Permission denied']],
+    [NOTES, ['bash: Documents/notes.txt: Permission denied']],
     [`[ -f ${NOTES} ] && echo oui`, ['oui']],
     ['[ 1 -eq x ]; echo $?', ['bash: [: x: integer expression expected', '2']],
     ['[ -f a', ["bash: [: missing `]'"]],
     ["alias ll='ls -l'; alias", ["alias ll='ls -l'"]],
-    ['sudo grep "a|b" documents/notes.txt; echo $?', ['[sudo] password for user: ****', '1']],
+    ['sudo grep "a|b" Documents/notes.txt; echo $?', ['[sudo] password for user: ****', '1']],
   ]);
   it('an alias replaces the command, once, and .bashrc brings its own', () => {
     const run = session();
     run("alias ls='ls -1'");
-    expect(run('ls documents')).toEqual(['notes.txt', 'rapport.md']);
+    expect(run('ls Documents')).toEqual(['notes.txt', 'rapport.md']);
     expect(run('source ~/.bashrc')).toEqual(['/home/user/.bashrc: loaded']);
-    expect(run('ll documents')[0]).toMatch(/^total/);
+    expect(run('ll Documents')[0]).toMatch(/^total/);
   });
-  it('a loop is said to be missing, once, never run by halves', () => {
-    expect(bash('for f in a b; do touch $f; done; ls')).toHaveLength(1);
-    expect(bash('for f in a b; do touch $f; done')[0]).toContain('ne sont pas simulées');
+  it('a form of PowerShell that is missing is said once, and never run by halves', () => {
+    const run = session('windows');
+    expect(run("New-Item a.txt; switch (1) { 1 { New-Item b.txt } }")).toEqual([expect.stringContaining("n'est pas simulée")]);
+    expect(run('Test-Path a.txt')).toEqual(['False']);
   });
 });
 
@@ -204,7 +205,7 @@ describe('zsh (macOS)', () => {
   table(zsh, [
     ['cd nope', ['cd: no such file or directory: nope']],
     ['echo x > nope/f', ['zsh: no such file or directory: nope/f']],
-    [`./${NOTES}`, ['zsh: permission denied: ./documents/notes.txt']],
+    [`./${NOTES}`, ['zsh: permission denied: ./Documents/notes.txt']],
     ['echo *.zip; echo suite', ['zsh: no matches found: *.zip']],
     ['ls *.zip; echo suite', ['zsh: no matches found: *.zip', 'suite']],
     ['X="a b"; printf "[%s]" $X', ['[a b]']],
@@ -225,8 +226,8 @@ describe('PowerShell variables', () => {
     run('Get-Item nope');
     expect(run('$?')).toEqual(['False']);
   });
-  it('says it does not keep the result of a command', () => {
-    expect(session('windows')('$x = Get-ChildItem')[0]).toContain('pas le résultat');
+  it('keeps the files a command lists', () => {
+    expect(session('windows')('$x = Get-ChildItem Documents; $x.Name')).toEqual(['notes.txt', 'rapport.md']);
   });
 });
 
@@ -249,14 +250,14 @@ describe('second review', () => {
     [`grep "[:upper:]" ${NOTES}; echo $?`, ['grep: character class syntax is [[:space:]], not [:space:]', '2']],
     ["printf 'echo a; exit 4; echo b\\n' > s.sh; bash s.sh; echo $?", ['a', '4']],
     ["printf 'echo \"$1 $#\"\\n' > s.sh; source s.sh hello you; echo \"[$1]\"", ['hello 2', '[]']],
-    ['mkdir __proto__; touch constructor; ls -d __proto__ constructor', ['__proto__  constructor']],
+    ['mkdir __proto__; touch constructor; ls -d __proto__ constructor', ['constructor  __proto__']],
     ['cat constructor', ['cat: constructor: No such file or directory']],
   ]);
-  it('never runs the body of a condition placed after another command', () => {
+  it('never runs the body of a false condition placed after another command', () => {
     const run = session();
-    expect(run('X=1; if [ $X -eq 2 ]; then rm -r documents; fi')[0]).toContain('ne sont pas simulées');
-    expect(run('echo $(if false; then rm -r documents; fi)')[0]).toContain('ne sont pas simulées');
-    expect(run('ls -d documents')).toEqual(['documents']);
+    expect(run('X=1; if [ $X -eq 2 ]; then rm -r Documents; fi')).toEqual([]);
+    expect(run('echo $(if false; then rm -r Documents; fi)')).toEqual(['']);
+    expect(run('ls -d Documents')).toEqual(['Documents']);
   });
   it('an alias may hold a pipeline or a redirection, and sudo ignores it', () => {
     const run = session();
@@ -302,7 +303,7 @@ describe('PowerShell is not bash (PowerShell 7.6)', () => {
     expect(localizeTerminalLine(r.lines[r.lines.length - 1].text)).toContain('is a Unix command');
   });
   it('also after a pipe', () => {
-    expect(ps('Get-Content documents\\notes.txt | grep a')[0]).toContain('grep: commande introuvable');
+    expect(ps('Get-Content Documents\\notes.txt | grep a')[0]).toContain('grep: commande introuvable');
   });
   it.each([
     ['Write-Output a b', ['a', 'b']],
@@ -313,13 +314,13 @@ describe('PowerShell is not bash (PowerShell 7.6)', () => {
   ])('%s', (line, expected) => expect(ps(line)).toEqual(expected));
   it('-WhatIf names the file and keeps it', () => {
     const run = session('windows');
-    expect(run('Remove-Item documents\\notes.txt -WhatIf')).toEqual(['What if: Performing the operation "Remove File" on target "C:\\Users\\user\\documents\\notes.txt".']);
-    expect(run('Get-ChildItem documents').join(' ')).toContain('notes.txt');
+    expect(run('Remove-Item Documents\\notes.txt -WhatIf')).toEqual(['What if: Performing the operation "Remove File" on target "C:\\Users\\user\\Documents\\notes.txt".']);
+    expect(run('Get-ChildItem Documents').join(' ')).toContain('notes.txt');
   });
 });
 
 it('every new note has its English version', () => {
-  const notes = ['echo ${HOME%x}', 'for i in 1; do ls; done', '[[ a == b && c == d ]]', 'echo $((i++))', 'echo {1..5000}', `tail -f ${NOTES}`, `rm -i ${NOTES}`, 'echo $((2**99))'];
+  const notes = ['echo ${HOME/user/x}', 'case a in a) ls;; esac', 'for i in 1; do ls', 'while true; do true; done', 'read nom', '[[ a < b ]]', 'echo $((i++))', 'echo {1..5000}', `tail -f ${NOTES}`, `rm -i ${NOTES}`, 'echo $((2**99))'];
   for (const line of notes) {
     const note = processCommand(createInitialState(), line).lines.find((l) => l.type === 'info');
     expect(note, line).toBeDefined();

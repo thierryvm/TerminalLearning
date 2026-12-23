@@ -2,10 +2,10 @@
 import type { ModuleBody } from './types';
 
 const CHOWN_AFTER_SUDO =
-  "# Without sudo, you cannot give a file to someone else\n\n$ sudo chown alice documents/notes.txt\n$ sudo chown alice:devs documents/notes.txt\n$ sudo chown :devs documents/notes.txt   # change the group only\n\n$ ls -l documents/notes.txt\n-rw-r--r-- 1 alice devs    143 Mar 30 10:00 documents/notes.txt";
+  "# Without sudo, you cannot give a file to someone else\n\n$ sudo chown alice Documents/notes.txt\n$ sudo chown alice:devs Documents/notes.txt\n$ sudo chown :devs Documents/notes.txt   # change the group only\n\n$ ls -l Documents/notes.txt\n-rw-r--r-- 1 alice devs    143 Mar 30 10:00 Documents/notes.txt";
 
 const CHOWN_BEFORE =
-  '$ ls -l documents/notes.txt\n-rw-r--r-- 1 user user    143 Mar 30 10:00 documents/notes.txt\n#             ↑    ↑\n#          owner    group\n\n$ chown alice documents/notes.txt\n';
+  '$ ls -l Documents/notes.txt\n-rw-r--r-- 1 user user    143 Mar 30 10:00 Documents/notes.txt\n#             ↑    ↑\n#          owner    group\n\n$ chown alice Documents/notes.txt\n';
 
 export const PERMISSIONS_EN: ModuleBody = {
   description: 'Control access to files and directories',
@@ -22,8 +22,9 @@ export const PERMISSIONS_EN: ModuleBody = {
         },
         {
           content:
-            '$ ls -l\ntotal 3\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 documents\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 downloads\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 projets\n\n$ ls -l documents/notes.txt\n-rw-r--r-- 1 user user    143 Mar 30 10:00 documents/notes.txt',
+            '$ ls -l\ntotal 12\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 Documents\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 Downloads\ndrwxr-xr-x 2 user user   4096 Mar 30 10:00 projets\n\n$ ls -l Documents/notes.txt\n-rw-r--r-- 1 user user    143 Mar 30 10:00 Documents/notes.txt',
           contentByEnv: {
+            macos: '$ ls -l\ntotal 0\ndrwx------ 2 user staff     64 Mar 30 10:00 Desktop\ndrwx------ 4 user staff    128 Mar 30 10:00 Documents\ndrwx------ 2 user staff     64 Mar 30 10:00 Downloads\ndrwx------ 2 user staff     64 Mar 30 10:00 Library\ndrwx------ 2 user staff     64 Mar 30 10:00 Movies\ndrwx------ 2 user staff     64 Mar 30 10:00 Music\ndrwx------ 2 user staff     64 Mar 30 10:00 Pictures\ndrwxr-xr-x 2 user staff     64 Mar 30 10:00 Public\ndrwxr-xr-x 5 user staff    160 Mar 30 10:00 projets\n\n$ ls -l Documents/notes.txt\n-rw-r--r-- 1 user staff    143 Mar 30 10:00 Documents/notes.txt',
             windows: 'PS> icacls projets/script.sh\nprojets/script.sh NT AUTHORITY\\SYSTEM:(I)(F)\n                  BUILTIN\\Administrators:(I)(F)\n                  user:(I)(M)\n                  BUILTIN\\Users:(I)(RX)\n\nSuccessfully processed 1 files; Failed processing 0 files',
           },
           label: 'Displaying permissions',
@@ -53,7 +54,7 @@ export const PERMISSIONS_EN: ModuleBody = {
       ],
       exercise: {
         instruction: 'Who may read and change what is here? Display the permissions of everything in the current directory.',
-        instructionByEnv: { windows: 'Who has access to the file `documents/notes.txt`? Display the list of its rights.' },
+        instructionByEnv: { windows: 'Who has access to the file `Documents/notes.txt`? Display the list of its rights.' },
         hint: 'The command that lists a directory, with the option for the long format.',
         hintByEnv: { windows: 'The command of the theory, followed by the path of another file.' },
         successMessage: 'You can now see the permissions of each file!',
@@ -71,11 +72,12 @@ export const PERMISSIONS_EN: ModuleBody = {
           },
         },
         {
-          content: '$ chmod 600 documents/notes.txt\n$ ls -l documents/notes.txt\n-rw------- 1 user user    143 Mar 30 10:00 documents/notes.txt',
+          content: '$ chmod 600 Documents/notes.txt\n$ ls -l Documents/notes.txt\n-rw------- 1 user user    143 Mar 30 10:00 Documents/notes.txt',
           label: 'Octal notation (Linux/macOS)',
           contentByEnv: {
+            macos: '$ chmod 600 Documents/notes.txt\n$ ls -l Documents/notes.txt\n-rw------- 1 user staff    143 Mar 30 10:00 Documents/notes.txt',
             windows:
-              'PS> icacls documents\\notes.txt\nnotes.txt BUILTIN\\Administrators:(I)(F)\n          NT AUTHORITY\\SYSTEM:(I)(F)\n          user:(I)(M)\n\nPS> Set-ExecutionPolicy -Scope Process RemoteSigned\n# Allows local scripts that are not signed, in this window only\n# Scopes: Process (this window), CurrentUser (your account), LocalMachine (the whole PC)',
+              'PS> icacls Documents\\notes.txt\nnotes.txt BUILTIN\\Administrators:(I)(F)\n          NT AUTHORITY\\SYSTEM:(I)(F)\n          user:(I)(M)\n\nPS> Set-ExecutionPolicy -Scope Process RemoteSigned\n# Allows local scripts that are not signed, in this window only\n# Scopes: Process (this window), CurrentUser (your account), LocalMachine (the whole PC)',
           },
           labelByEnv: {
             windows: 'Display and change permissions (Windows)',
@@ -83,11 +85,11 @@ export const PERMISSIONS_EN: ModuleBody = {
         },
         {
           content:
-            '$ chmod +x outil.sh    # add execute for everyone\n$ chmod u+x outil.sh   # add execute for the owner\n$ chmod o-r documents/notes.txt # remove read from the others\n$ chmod 644 documents/notes.txt # rw-r--r--',
+            '$ chmod +x outil.sh    # add execute for everyone\n$ chmod u+x outil.sh   # add execute for the owner\n$ chmod o-r Documents/notes.txt # remove read from the others\n$ chmod 644 Documents/notes.txt # rw-r--r--',
           label: 'Symbolic notation (Linux/macOS)',
           contentByEnv: {
             windows:
-              'PS> icacls documents\\notes.txt /grant "user:(R)"\n# Grant read to a user\nPS> icacls documents\\notes.txt /deny "bob:(W)"\n# Deny write to the account bob\nPS> icacls documents\\notes.txt /reset\n# Reset to the inherited permissions',
+              'PS> icacls Documents\\notes.txt /grant "user:(R)"\n# Grant read to a user\nPS> icacls Documents\\notes.txt /deny "bob:(W)"\n# Deny write to the account bob\nPS> icacls Documents\\notes.txt /reset\n# Reset to the inherited permissions',
           },
           labelByEnv: {
             windows: 'icacls — change the access rights',
@@ -130,12 +132,12 @@ export const PERMISSIONS_EN: ModuleBody = {
           },
         },
         {
-          content: `${CHOWN_BEFORE}chown: changing ownership of 'documents/notes.txt': Operation not permitted\n${CHOWN_AFTER_SUDO}`,
+          content: `${CHOWN_BEFORE}chown: changing ownership of 'Documents/notes.txt': Operation not permitted\n${CHOWN_AFTER_SUDO}`,
           label: 'chown — change the owner (Linux/macOS)',
           contentByEnv: {
-            macos: `${CHOWN_BEFORE}chown: documents/notes.txt: Operation not permitted\n${CHOWN_AFTER_SUDO}`,
+            macos: `${CHOWN_BEFORE.replace('user user', 'user staff')}chown: Documents/notes.txt: Operation not permitted\n${CHOWN_AFTER_SUDO}`,
             windows:
-              'PS> Get-Acl documents\\notes.txt | Select-Object Owner\nOwner\n-----\nDESKTOP-ABC\\user\n\nPS> takeown /f documents\\notes.txt\n# Take ownership of the file\n\nPS> icacls documents\\notes.txt /setowner "BUILTIN\\Administrators"',
+              'PS> Get-Acl Documents\\notes.txt | Select-Object Owner\nOwner\n-----\nDESKTOP-ABC\\user\n\nPS> takeown /f Documents\\notes.txt\n# Take ownership of the file\n\nPS> icacls Documents\\notes.txt /setowner "BUILTIN\\Administrators"',
           },
           labelByEnv: {
             windows: 'Ownership on Windows (takeown / icacls)',
@@ -145,6 +147,7 @@ export const PERMISSIONS_EN: ModuleBody = {
           content: '$ sudo chown -R user:user /home/user/projets\n# -R: recursive, on a whole folder',
           label: 'Recursive chown',
           contentByEnv: {
+            macos: '$ sudo chown -R user:staff /Users/user/projets\n# -R: recursive, on a whole folder',
             windows:
               'PS> takeown /f projets /r /d y\n# /r: recursive, /d y: answer yes\nPS> icacls projets /grant "user:(OI)(CI)F" /t\n# (OI)(CI): inherit, F: Full Control, /t: recursive\n# The quotes are required: without them, PowerShell runs what is between the parentheses',
           },
@@ -166,19 +169,19 @@ export const PERMISSIONS_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction: 'The file `documents/rapport.txt` was created with `sudo`: it belongs to root and you can no longer change it. Find its owner, then take it back.',
-        instructionByEnv: { windows: 'List the `documents` folder, then display the rights and the accounts of the file `documents/rapport.md`.' },
+        instruction: 'The file `Documents/rapport.txt` was created with `sudo`: it belongs to root and you can no longer change it. Find its owner, then take it back.',
+        instructionByEnv: { windows: 'List the `Documents` folder, then display the rights and the accounts of the file `Documents/rapport.md`.' },
         hint: 'Each step says the result to reach. The theory shows the command with another example: adapt it.',
         steps: [
           {
-            instruction: 'Who owns each file of the `documents` folder? Display it.',
-            instructionByEnv: { windows: 'List the contents of the `documents` folder.' },
+            instruction: 'Who owns each file of the `Documents` folder? Display it.',
+            instructionByEnv: { windows: 'List the contents of the `Documents` folder.' },
             hint: 'The long format of the command that lists: the owner is in the third column.',
             hintByEnv: { windows: 'The verb Get, a hyphen, ChildItem, then the name of the folder.' },
           },
           {
             instruction: '`rapport.txt` belongs to `root`. Give it back to your account, `user`.',
-            instructionByEnv: { windows: 'Now display the list of the rights of the file `documents/rapport.md`.' },
+            instructionByEnv: { windows: 'Now display the list of the rights of the file `Documents/rapport.md`.' },
             hint: 'Only the administrator can do it: put `sudo` in front. Then the command of the lesson, the new owner, and the path of the file.',
             hintByEnv: { windows: 'The command of the theory that reads an ACL, without the part after the pipe.' },
           },
@@ -302,6 +305,7 @@ export const PERMISSIONS_EN: ModuleBody = {
             '$ ls -ld /tmp\ndrwxrwxrwt 2 root root   4096 Mar 30 10:00 /tmp\n$ touch outil\n$ chmod 4755 outil\n$ ls -l outil\n-rwsr-xr-x 1 user user      0 Mar 30 10:00 outil\n$ chmod u-s outil\n$ ls -l outil\n-rwxr-xr-x 1 user user      0 Mar 30 10:00 outil',
           label: 'Setting and removing a special bit',
           contentByEnv: {
+            macos: '$ ls -ld /tmp\ndrwxrwxrwt 2 root wheel     64 Mar 30 10:00 /tmp\n$ touch outil\n$ chmod 4755 outil\n$ ls -l outil\n-rwsr-xr-x 1 user staff      0 Mar 30 10:00 outil\n$ chmod u-s outil\n$ ls -l outil\n-rwxr-xr-x 1 user staff      0 Mar 30 10:00 outil',
             windows:
               '# Windows has no special bits: nothing to set or remove.\n# To fix a vulnerable service, an administrator removes the extra right,\n# then gives users back read and execute only:\n#   icacls outil.exe /remove:g Users       (removes the granted right)\n#   icacls outil.exe /grant "Users:(RX)"   (read and execute)',
           },
@@ -336,12 +340,12 @@ export const PERMISSIONS_EN: ModuleBody = {
       ],
       exercise: {
         instruction: 'Audit this server like a penetration tester: list the SUID programs, find the one that has no business there, remove that bit from it, then check.',
-        instructionByEnv: { windows: 'Read the rights of `documents/notes.txt` with the two Windows tools, find what the `BUILTIN\\Users` group may do, then display your account.' },
+        instructionByEnv: { windows: 'Read the rights of `Documents/notes.txt` with the two Windows tools, find what the `BUILTIN\\Users` group may do, then display your account.' },
         hint: 'Each step says the result to reach. The theory shows the command with another example: adapt it.',
         steps: [
           {
             instruction: 'List all the SUID programs stored under `/usr`.',
-            instructionByEnv: { windows: 'Read the rights of the file `documents/notes.txt` with the classic Windows tool, the one that also works outside PowerShell.' },
+            instructionByEnv: { windows: 'Read the rights of the file `Documents/notes.txt` with the classic Windows tool, the one that also works outside PowerShell.' },
             hint: 'The command that searches for files, the place to search, then the criterion on rights. SUID is worth `4000`, and a hyphen in front of that number means “all these bits”.',
             hintByEnv: { windows: 'Its name ends in “acls”. Just give it the path of the file.' },
           },
@@ -359,6 +363,7 @@ export const PERMISSIONS_EN: ModuleBody = {
           },
         ],
         successMessage: 'Well done! You found the hole like an attacker, then closed it like an administrator.',
+        successMessageByEnv: { windows: 'Well done! You read who has rights on the file, then which account you are acting as: the first two questions of a rights audit.' },
       },
     },
     'security-permissions': {
@@ -425,6 +430,10 @@ export const PERMISSIONS_EN: ModuleBody = {
         ],
         successMessage:
           'Excellent! A private key must be accessible to you alone: you now know how to check it.',
+        successMessageByEnv: {
+          windows:
+            'You found the problem: the `BUILTIN\\Users` line shows that every account on this PC can read your private key. On a real PC, you stop the inheritance of rights and keep only your own account (this terminal does not simulate it).',
+        },
       },
     },
   },

@@ -8,6 +8,7 @@ import type { EnvId, Module } from '../curriculum';
 import type { FSNode, TerminalState } from '../commands/types';
 import { nodeAt } from '../commands/gitTree';
 import { homeFileContent, printedError, systemFile } from '../exerciseSteps';
+import { accountOf } from '../commands/account';
 import { SITE_DIR, SITE_OWNER } from '../commands/localSite';
 import { forgottenSecrets, reconTarget } from '../lessonSetup';
 import { durcirUneMachine } from './durcirUneMachine';
@@ -28,7 +29,7 @@ const scopeLine = (line: string): boolean => PERIMETER.test(line) && /\bboulange
 const journalScoped = (state: TerminalState): boolean => journalLines(state).some(scopeLine);
 /** `whoami` was added: a line is the account (`user`, or `poste\user` in a real PowerShell). */
 const journalSigned = (state: TerminalState): boolean =>
-  journalLines(state).some((l) => l.split(/[\s:\\]+/).pop() === state.user);
+  journalLines(state).some((l) => [state.user, accountOf(state)].includes(l.split(/[\s:\\]+/).pop() ?? ''));
 const TIME = /\b\d{1,2}:\d{2}\b/;
 /** `date` (or `Get-Date`) was added: a line holds a time. */
 const journalDated = (state: TerminalState): boolean => journalLines(state).some((l) => TIME.test(l));

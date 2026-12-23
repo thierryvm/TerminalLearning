@@ -1,4 +1,5 @@
 import type { TerminalState, TerminalEnv, CommandOutput, OutputLine } from './types';
+import { homeOf } from './macHome';
 
 /** Longest value a variable keeps (same bound as the terminal's anti-flooding cap). */
 const MAX_ENV_VAR_LENGTH = 1024;
@@ -57,12 +58,12 @@ export function cmdSource(args: string[]): OutputLine[] {
   return [{ text: `${display}: loaded`, type: 'success' }];
 }
 
-export function cmdCrontab(args: string[]): OutputLine[] {
+export function cmdCrontab(args: string[], env: TerminalEnv = 'linux'): OutputLine[] {
   if (args.includes('-l')) {
     return [
       { text: '# Crontab — tâches planifiées', type: 'output' },
       { text: '# Format: minute heure jour mois jour_semaine commande', type: 'output' },
-      { text: '0 9 * * 1-5 /home/user/projets/script.sh   # Tous les jours de semaine à 9h', type: 'output' },
+      { text: `0 9 * * 1-5 ${homeOf(env)}/projets/script.sh   # Tous les jours de semaine à 9h`, type: 'output' },
       { text: '*/30 * * * * /usr/local/bin/backup.sh       # Toutes les 30 minutes', type: 'output' },
     ];
   }
@@ -96,7 +97,10 @@ export function handleEnv(cmd: string, args: string[], newState: TerminalState, 
       return { lines: cmdSource(args), newState };
 
     case 'crontab':
-      return { lines: cmdCrontab(args), newState };
+      if (newState.crontabRemoved && (args.includes('-l') || args.includes('-r'))) {
+        return { lines: [{ text: `no crontab for ${newState.user}`, type: 'error' }], newState, status: 1 };
+      }
+      return { lines: cmdCrontab(args, env), newState: args.includes('-r') && !args.includes('-l') ? { ...newState, crontabRemoved: true } : newState };
 
     default:
       return { lines: [{ text: `${cmd}: commande introuvable.`, type: 'error' }], newState };

@@ -25,7 +25,7 @@
 **Leçons et exercices** (`curriculum.ts`, `lessonSetup.ts`, `exerciseSteps.ts`)
 
 - [ ] Chaque leçon a son exercice et sa solution pour chaque environnement (`src/app/data/lessonSolutions.ts`).
-- [ ] La consigne et l'indice ne donnent jamais la commande. La consigne dit le résultat, l'indice donne une piste, la théorie montre tout ce qu'il faut avec un autre exemple. Le test `lessonPedagogy` le vérifie ; sa liste `TO_REWRITE` ne peut que baisser.
+- [ ] La consigne et l'indice ne donnent jamais la commande. La consigne dit le résultat, l'indice donne une piste, la théorie montre tout ce qu'il faut avec un autre exemple. Le test `lessonPedagogy` le vérifie, sans exception.
 - [ ] Un autre chemin juste vers le résultat est accepté : champ `reached` (`src/app/data/exerciseResults.ts`) ou contrôle d'étape sur l'état du terminal.
 - [ ] Exercice en étapes : pas d'impasse. Une étape d'observation passe dès que l'élève observe, une étape d'action passe aussi quand son effet est déjà là, et chaque impasse restante a un `warn`. Essayer les étapes dans le désordre.
 - [ ] Les blocs de théorie se rejouent dans le moteur. Lancer `npm run theory:gaps` : les cliquets `KNOWN_THEORY_GAPS`, `BASH_SHOWN_ON_WINDOWS_MAX` et `KNOWN_DESYNCS` ne peuvent que baisser.
@@ -40,8 +40,9 @@
 - [ ] `src/app/data/landingContent.ts` : compteurs, liste des commandes, feuille de route publique.
 - [ ] `index.html` : métadonnées (description, Open Graph, Twitter) et FAQ en JSON-LD.
 - [ ] `public/llms.txt` et `public/llms-full.txt`.
-- [ ] `README.md`, `CLAUDE.md` (section Phases : le chantier en cours, avec ses compteurs), `docs/ARCHITECTURE.md`, `docs/exports/README.md`.
-- [ ] Les tests `docLessonCount`, `landingTotals`, `publicCounters` (`llms*.txt` et métadonnées d'`index.html`, depuis le 2 octobre 2026) et `seo` doivent passer. Un échec signale un compteur à corriger partout, pas un test à ajuster.
+- [ ] `README.md`, `docs/ARCHITECTURE.md`, `docs/exports/README.md`.
+- [ ] GIF du README : si une commande de `scripts/demo-scenes.json` répond autrement, `npm run generate-demo`.
+- [ ] Les tests `demoScenes`, `docLessonCount`, `landingTotals`, `publicCounters` (`llms*.txt` et métadonnées d'`index.html`, depuis le 2 octobre 2026) et `seo` doivent passer. Un échec signale un compteur à corriger partout, pas un test à ajuster.
 
 ## 3. Avant la PR
 

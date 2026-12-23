@@ -12,13 +12,16 @@ import { GIT_EN } from './git';
 import { GITHUB_COLLABORATION_EN } from './github-collaboration';
 import { IA_DEV_EN } from './ia-dev';
 import { JOURNAUX_EN } from './journaux';
+import { SECURITE_RESEAU_EN } from './securite-reseau';
 import { LECTURE_EN } from './lecture';
 import { NAVIGATION_EN } from './navigation';
+import { PERSONNALISER_EN } from './personnaliser';
 import { PERMISSIONS_EN } from './permissions';
 import { PROCESSUS_EN } from './processus';
 import { REDIRECTION_EN } from './redirection';
 import { RESEAU_EN } from './reseau';
 import { SECURITE_OFFENSIVE_EN } from './securite-offensive';
+import { SCRIPTS_EN } from './scripts';
 import { VARIABLES_EN } from './variables';
 
 /** The modules whose lessons are translated in full, by module id. */
@@ -30,11 +33,14 @@ export const LESSONS_EN: Record<string, ModuleBody> = {
   processus: PROCESSUS_EN,
   redirection: REDIRECTION_EN,
   variables: VARIABLES_EN,
+  scripts: SCRIPTS_EN,
+  personnaliser: PERSONNALISER_EN,
   reseau: RESEAU_EN,
   git: GIT_EN,
   'github-collaboration': GITHUB_COLLABORATION_EN,
   'securite-offensive': SECURITE_OFFENSIVE_EN,
   journaux: JOURNAUX_EN,
+  'securite-reseau': SECURITE_RESEAU_EN,
   'ia-dev': IA_DEV_EN,
 };
 
@@ -85,6 +91,9 @@ function localizeExercise(exercise: Exercise, text: ExerciseText | undefined): E
     instruction: text.instruction,
     hint: text.hint,
     successMessage: text.successMessage,
+    ...(exercise.successMessageByEnv
+      ? { successMessageByEnv: variantsOf(exercise.successMessageByEnv, text.successMessageByEnv) }
+      : {}),
     ...(exercise.instructionByEnv
       ? { instructionByEnv: variantsOf(exercise.instructionByEnv, text.instructionByEnv) }
       : {}),

@@ -10,20 +10,20 @@ const coloured = (line: OutputLine) => (line.parts ?? []).filter((p) => p.style)
 describe('ls colours folders as a real terminal does', () => {
   it('marks the folders of plain `ls`, and the text stays exactly what ls prints', () => {
     const [line] = processCommand(createInitialState(), 'ls', 'linux').lines;
-    expect(line.text).toBe('documents  downloads  projets');
-    expect(coloured(line)).toEqual(['directory:documents', 'directory:downloads', 'directory:projets']);
+    expect(line.text).toBe('Documents  Downloads  projets');
+    expect(coloured(line)).toEqual(['directory:Documents', 'directory:Downloads', 'directory:projets']);
   });
 
   it('leaves files uncoloured', () => {
-    const [line] = processCommand(createInitialState(), 'ls documents', 'linux').lines;
+    const [line] = processCommand(createInitialState(), 'ls Documents', 'linux').lines;
     expect(line.text).toBe('notes.txt  rapport.md');
     expect(line.parts).toBeUndefined();
   });
 
   it('colours the name only, not the `/` that `ls -F` adds', () => {
     const [line] = processCommand(createInitialState(), 'ls -F', 'linux').lines;
-    expect(line.text).toBe('documents/  downloads/  projets/');
-    expect(line.parts?.slice(0, 2)).toEqual([{ text: 'documents', style: 'directory' }, { text: '/' }]);
+    expect(line.text).toBe('Documents/  Downloads/  projets/');
+    expect(line.parts?.slice(0, 2)).toEqual([{ text: 'Documents', style: 'directory' }, { text: '/' }]);
   });
 
   it('colours the name at the end of each `ls -l` row', () => {
@@ -44,7 +44,7 @@ describe('ls colours folders as a real terminal does', () => {
 
   it('writes plain text into a pipe or a file, like ls --color=auto', () => {
     const piped = processCommand(createInitialState(), 'ls | cat', 'linux').lines;
-    expect(piped.map((l) => l.text)).toEqual(['documents', 'downloads', 'projets']);
+    expect(piped.map((l) => l.text)).toEqual(['Documents', 'Downloads', 'projets']);
     expect(piped.every((l) => l.parts === undefined)).toBe(true);
     const saved = processCommand(createInitialState(), 'ls > liste.txt', 'linux').newState;
     expect(processCommand(saved, 'cat liste.txt', 'linux').lines.every((l) => l.parts === undefined)).toBe(true);
@@ -52,8 +52,8 @@ describe('ls colours folders as a real terminal does', () => {
 
   it('marks the folder names of Get-ChildItem under PowerShell', () => {
     const rows = processCommand(createInitialState(), 'Get-ChildItem', 'windows').lines.filter((l) => l.parts);
-    expect(rows.flatMap(coloured)).toEqual(['directory:documents', 'directory:downloads', 'directory:projets']);
-    expect(rows[0].text).toMatch(/^d----\s.*\sdocuments$/);
+    expect(rows.flatMap(coloured)).toEqual(['directory:Documents', 'directory:Downloads', 'directory:projets']);
+    expect(rows[0].text).toMatch(/^d-r--\s.*\sDocuments$/);
   });
 });
 

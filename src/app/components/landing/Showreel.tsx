@@ -8,6 +8,8 @@ import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { MODULE_ICONS } from '../../data/moduleIcons';
 import { useLocale, type Locale } from '../../i18n/locale';
 import { LANDING_COPY, getCareerPaths, getLandingContent } from '../../i18n/landing';
+import { TerminalLineText } from '../TerminalLineText';
+import { DEMO_HOST, EXERCISE_DEMO, SYSTEM_DEMOS, TUTOR_DEMO } from './terminalSequences';
 import './showreel.css';
 
 /**
@@ -20,9 +22,11 @@ import './showreel.css';
  * a pause button (WCAG 2.2.2). With reduced motion it never moves: each scene
  * shows its final frame and the visitor picks scenes with the tabs.
  *
- * Every terminal line below is what the real shell prints (same captures as
- * TerminalPreview.tsx); the class and tutor scenes only show shipped features
- * (FOR_TEACHERS, ROADMAP_AVAILABLE in landingContent.ts).
+ * Every terminal line below is what the practice terminal answers: the commands
+ * live in terminalSequences.ts and are replayed in the engine by
+ * src/test/terminalSequences.test.ts. The exercise is a real lesson; the
+ * class and tutor scenes only show shipped features (FOR_TEACHERS,
+ * ROADMAP_AVAILABLE in landingContent.ts).
  */
 
 /** How long a scene stays on screen before the tour moves on. */
@@ -62,7 +66,7 @@ function Window({ title, children, className = '', style }: { title: ReactNode; 
 function BashPrompt({ dir = '~' }: { dir?: string }) {
   return (
     <>
-      <span className="text-emerald-400">user@terminal</span>
+      <span className="text-emerald-400">user@{DEMO_HOST}</span>
       <span className="text-[var(--github-text-secondary)]">:</span>
       <span className="text-blue-400">{dir}</span>
       <span className="text-[var(--github-text-secondary)]">$ </span>
@@ -77,18 +81,17 @@ const SLOT_MS = 2200;
 const SYSTEMS = [
   {
     id: 'linux', label: 'Linux', shell: 'bash', accent: 'text-emerald-400',
-    prompt: <BashPrompt />, command: 'pwd', output: ['/home/user'],
+    prompt: <BashPrompt />, demo: SYSTEM_DEMOS.linux,
   },
   {
     id: 'macos', label: 'macOS', shell: 'zsh', accent: 'text-violet-400',
-    prompt: (<><span className="text-violet-400">➜</span><span className="text-[var(--github-text-secondary)]">{'  ~ '}</span></>),
-    command: 'pwd', output: ['/Users/user'],
+    prompt: (<><span className="text-violet-400">user@{DEMO_HOST}</span><span className="text-[var(--github-text-secondary)]">{' ~ % '}</span></>),
+    demo: SYSTEM_DEMOS.macos,
   },
   {
     id: 'windows', label: 'Windows', shell: 'PowerShell', accent: 'text-sky-400',
     prompt: (<><span className="text-sky-400">PS </span><span>C:\Users\user</span><span className="text-sky-400">&gt; </span></>),
-    // PowerShell 7 frames Get-Location's table with blank lines.
-    command: 'Get-Location', output: ['', 'Path', '----', 'C:\\Users\\user', ''],
+    demo: SYSTEM_DEMOS.windows,
   },
 ] as const;
 
@@ -102,11 +105,11 @@ function SystemsScene() {
         ))}
       </div>
 
-      <div className="relative w-full max-w-lg h-[13.5rem]">
+      <div className="relative w-full max-w-lg h-[14.75rem]">
         {SYSTEMS.map((s, k) => {
           const start = k * SLOT_MS;
           const last = k === SYSTEMS.length - 1;
-          const outAt = typedEnd(s.command, start + 350) + 150;
+          const outAt = typedEnd(s.demo.command, start + 350) + 150;
           return (
             <Window
               key={s.id}
@@ -115,11 +118,11 @@ function SystemsScene() {
               style={v({ d: start, slot: SLOT_MS })}
             >
               <div className="p-3 sm:p-4 font-mono text-[11px] sm:text-xs leading-[1.6] text-left text-[var(--github-text-primary)]">
-                <div className="whitespace-nowrap">{s.prompt}<Typed text={s.command} at={start + 350} /></div>
-                {s.output.map((line, i) => (
-                  <div key={i} className="sr-in whitespace-pre text-[var(--github-text-secondary)]" style={v({ d: outAt + i * 60 })}>{line || '\u00a0'}</div>
+                <div>{s.prompt}<Typed text={s.demo.command} at={start + 350} /></div>
+                {s.demo.output.map((line, i) => (
+                  <div key={i} className="sr-in whitespace-pre-wrap text-[var(--github-text-secondary)]" style={v({ d: outAt })}><TerminalLineText text={line.text} parts={line.parts} environment={s.id} /></div>
                 ))}
-                <div className="sr-in whitespace-nowrap" style={v({ d: outAt + s.output.length * 60 + 150 })}>
+                <div className="sr-in whitespace-nowrap" style={v({ d: outAt + 150 })}>
                   {s.prompt}<span className="sr-cursor" />
                 </div>
               </div>
@@ -133,43 +136,43 @@ function SystemsScene() {
 
 // ── Scene 2 — you practise, the app checks ──────────────────────────────────
 
-// Each step's label is LANDING_COPY[locale].reel.exercise.steps[i].
-const EXERCISE = [
-  { command: 'mkdir projet', at: 300, dir: '~' },
-  { command: 'cd projet', at: 1350, dir: '~' },
-  { command: 'touch README.md', at: 2350, dir: '~/projet' },
-] as const;
-const EXERCISE_DONE = typedEnd(EXERCISE[2].command, EXERCISE[2].at) + 250;
-// One more lesson of the module these commands are taught in is done after the exercise.
-const FILES_DONE = 2;
+// The exercise of the lesson « git init ». Each step's label is LANDING_COPY[locale].reel.exercise.steps[i].
+const EXERCISE = EXERCISE_DEMO.map((step, i) => ({ ...step, at: [300, 1750, 3050][i] }));
+const LAST_STEP = EXERCISE[EXERCISE.length - 1];
+const EXERCISE_DONE = typedEnd(LAST_STEP.command, LAST_STEP.at) + 250;
+// It is the first lesson of its module.
+const LESSONS_DONE = 1;
 
 function ExerciseScene() {
   const locale = useLocale();
   const t = LANDING_COPY[locale].reel;
   const { MODULE_PREVIEWS } = getLandingContent(locale);
-  const FILES_MODULE = MODULE_PREVIEWS.find((m) => m.id === 'fichiers') ?? MODULE_PREVIEWS[0];
+  const GIT_MODULE = MODULE_PREVIEWS.find((m) => m.id === 'git') ?? MODULE_PREVIEWS[0];
   return (
     <div className="h-full grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-5 content-center px-4 md:px-8">
       <Window title="terminal — bash" className="sr-in">
-        {/* mkdir, cd and touch print nothing when they succeed. */}
-        <div className="p-3 sm:p-4 font-mono text-[11px] sm:text-xs leading-[1.7] text-left text-[var(--github-text-primary)]">
+        <div className="px-3 py-2 sm:p-4 font-mono text-[11px] sm:text-xs leading-[1.5] sm:leading-[1.7] text-left text-[var(--github-text-primary)]">
           {EXERCISE.map((e, i) => (
-            <div key={e.command} className="sr-in whitespace-nowrap" style={v({ d: i === 0 ? 0 : e.at - 200 })}>
-              <BashPrompt dir={e.dir} /><Typed text={e.command} at={e.at} />
+            <div key={e.command} className="sr-in" style={v({ d: i === 0 ? 0 : e.at - 200 })}>
+              <div><BashPrompt dir={e.dir} /><Typed text={e.command} at={e.at} /></div>
+              {/* mkdir and cd print nothing when they succeed; the terminal shows git's confirmation in green. */}
+              {e.output.map((line) => (
+                <div key={line.text} className="sr-in break-all text-emerald-400" style={v({ d: typedEnd(e.command, e.at) + 100 })}>{line.text}</div>
+              ))}
             </div>
           ))}
           <div className="sr-in whitespace-nowrap" style={v({ d: EXERCISE_DONE })}>
-            <BashPrompt dir="~/projet" /><span className="sr-cursor" />
+            <BashPrompt dir={LAST_STEP.dir} /><span className="sr-cursor" />
           </div>
         </div>
       </Window>
 
-      <div className="sr-in rounded-xl border border-[var(--github-border-primary)] bg-[var(--github-border-secondary)]/90 p-3 sm:p-4 text-left" style={v({ d: 150 })}>
-        <div className="flex items-center gap-2 text-xs font-semibold text-[var(--github-text-primary)] mb-2.5">
+      <div className="sr-in rounded-xl border border-[var(--github-border-primary)] bg-[var(--github-border-secondary)]/90 px-3 py-2.5 sm:p-4 text-left" style={v({ d: 150 })}>
+        <div className="flex items-center gap-2 text-xs font-semibold text-[var(--github-text-primary)] mb-1.5 sm:mb-2.5">
           <ListChecks size={14} className="text-emerald-400" aria-hidden="true" />
           {t.exercise.title}
         </div>
-        <ul className="space-y-1.5 mb-3">
+        <ul className="space-y-1 sm:space-y-1.5 mb-2 sm:mb-3">
           {EXERCISE.map((e, i) => (
             <li key={e.command} className="flex items-center gap-2 text-[11px] sm:text-xs text-[var(--github-text-secondary)]">
               <span className="relative w-4 h-4 shrink-0 rounded-full border border-[var(--github-border-primary)]">
@@ -181,18 +184,18 @@ function ExerciseScene() {
             </li>
           ))}
         </ul>
-        <div className="sr-pop relative overflow-hidden rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 flex items-center gap-2" style={v({ d: EXERCISE_DONE + 100 })}>
+        <div className="sr-pop relative overflow-hidden rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 sm:py-2 flex items-center gap-2" style={v({ d: EXERCISE_DONE + 100 })}>
           <span className="sr-sheen pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-emerald-300/25 to-transparent" style={v({ d: EXERCISE_DONE + 300 })} />
           <CheckCircle2 size={15} className="text-emerald-400 shrink-0" aria-hidden="true" />
           <span className="text-xs font-semibold text-emerald-300">{t.exercise.done}</span>
         </div>
-        <div className="mt-3">
+        <div className="mt-2 sm:mt-3">
           <div className="flex justify-between text-[10px] sm:text-[11px] font-mono text-[var(--github-text-secondary)] mb-1">
-            <span>{FILES_MODULE.title}</span>
-            <span className="sr-in" style={v({ d: EXERCISE_DONE + 400 })}>{FILES_DONE} / {FILES_MODULE.lessonCount}</span>
+            <span>{GIT_MODULE.title}</span>
+            <span className="sr-in" style={v({ d: EXERCISE_DONE + 400 })}>{LESSONS_DONE} / {GIT_MODULE.lessonCount}</span>
           </div>
           <div className="h-1.5 rounded-full bg-[var(--github-bg)] overflow-hidden">
-            <div className="sr-grow-x h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400" style={{ ...v({ d: EXERCISE_DONE + 400 }), width: `${(FILES_DONE / FILES_MODULE.lessonCount) * 100}%`, '--from': String((FILES_DONE - 1) / FILES_DONE) } as CSSProperties} />
+            <div className="sr-grow-x h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400" style={{ ...v({ d: EXERCISE_DONE + 400 }), width: `${(LESSONS_DONE / GIT_MODULE.lessonCount) * 100}%`, '--from': '0' } as CSSProperties} />
           </div>
         </div>
       </div>
@@ -216,14 +219,14 @@ function PathScene() {
       <div className="relative">
         <div className="absolute left-[0.4rem] top-2 bottom-2 w-px bg-[var(--github-border-primary)]" />
         <div className="sr-grow-y absolute left-[0.4rem] top-2 bottom-2 w-px bg-gradient-to-b from-emerald-400 via-blue-400 to-red-400" style={v({ d: 200 })} />
-        <ol className="space-y-2.5 sm:space-y-3 lg:space-y-4">
+        <ol className="space-y-1.5 sm:space-y-3 lg:space-y-4">
           {LEVELS.map((level) => {
             const badge = LEVEL_BADGE[level];
             const mods = MODULE_PREVIEWS.filter((m) => (m.level ?? 1) === level);
             return (
               <li key={level} className="relative pl-6">
                 <span className={`sr-pop absolute left-0 top-1.5 w-[0.85rem] h-[0.85rem] rounded-full border-2 ${badge.border} bg-[var(--github-bg)]`} style={v({ d: 200 + order * 140 })} />
-                <div className="flex flex-wrap items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-1 sm:gap-1.5">
                   <span className={`sr-in text-[10px] font-mono mr-1 ${badge.text}`} style={v({ d: 200 + order * 140 })}>{badge.label}</span>
                   {mods.map((m) => {
                     const Icon = MODULE_ICONS[m.iconName] ?? BookOpen;
@@ -231,7 +234,7 @@ function PathScene() {
                     return (
                       <span
                         key={m.id}
-                        className="sr-slide relative inline-flex items-center gap-1.5 px-2 py-1 lg:px-2.5 lg:py-1.5 rounded-md border border-[var(--github-border-primary)] bg-[var(--github-border-secondary)] text-[10px] sm:text-[11px] lg:text-xs text-[var(--github-text-primary)]"
+                        className="sr-slide relative inline-flex items-center gap-1.5 px-2 py-0.5 sm:py-1 lg:px-2.5 lg:py-1.5 rounded-md border border-[var(--github-border-primary)] bg-[var(--github-border-secondary)] text-[10px] sm:text-[11px] lg:text-xs text-[var(--github-text-primary)]"
                         style={v({ d: 220 + i * 140 })}
                       >
                         <Icon size={11} style={{ color: m.color }} aria-hidden="true" />
@@ -250,7 +253,7 @@ function PathScene() {
           })}
         </ol>
       </div>
-      <div className="sr-in mt-4 flex items-center gap-3" style={v({ d: doneAt + 300 })}>
+      <div className="sr-in mt-2.5 sm:mt-4 flex items-center gap-3" style={v({ d: doneAt + 300 })}>
         <div className="flex-1 h-1.5 rounded-full bg-[var(--github-border-secondary)] overflow-hidden">
           <div className="sr-grow-x h-full rounded-full bg-gradient-to-r from-emerald-500 to-blue-400" style={{ ...v({ d: doneAt + 400 }), width: `${Math.round((DONE / MODULE_PREVIEWS.length) * 100)}%` }} />
         </div>
@@ -276,9 +279,9 @@ function CareerScene() {
   const stepsAt = pickAt + 500;
   const missionAt = stepsAt + DEMO_PATH.steps.length * 220 + 200;
   return (
-    <div className="h-full flex flex-col justify-center gap-3 px-4 md:px-10 text-left">
-      {/* One line that fades out on a phone, wrapped on larger screens. */}
-      <div className="flex flex-nowrap sm:flex-wrap gap-1.5 overflow-hidden [mask-image:linear-gradient(to_right,black_80%,transparent)] sm:[mask-image:none]">
+    <div className="h-full flex flex-col justify-center gap-2 px-4 md:px-10 text-left">
+      {/* One line that fades out below the large layout, where the path needs the height. */}
+      <div className="shrink-0 flex flex-nowrap lg:flex-wrap gap-1.5 overflow-hidden sm:mr-12 lg:mr-3 [mask-image:linear-gradient(to_right,black_80%,transparent)] lg:[mask-image:none]">
         {PATH_CHIPS.map((p, i) => (
           <span
             key={p.slug}
@@ -295,12 +298,12 @@ function CareerScene() {
         ))}
       </div>
 
-      <div className="sr-in rounded-xl border border-[var(--github-border-primary)] bg-[var(--github-bg)]/90 p-3 sm:p-4 shadow-2xl shadow-black/40" style={v({ d: pickAt + 150 })}>
-        <div className="flex items-center gap-2 text-xs font-semibold text-[var(--github-text-primary)] mb-2.5">
+      <div className="sr-in rounded-xl border border-[var(--github-border-primary)] bg-[var(--github-bg)]/90 px-3 py-2.5 sm:p-3 shadow-2xl shadow-black/40" style={v({ d: pickAt + 150 })}>
+        <div className="flex items-center gap-2 text-xs font-semibold text-[var(--github-text-primary)] mb-1.5 sm:mb-2">
           <Briefcase size={14} className="text-emerald-400" aria-hidden="true" />
           {t.career.path} · {DEMO_PATH.title}
         </div>
-        <ol className="space-y-1.5">
+        <ol className="space-y-0.5 lg:space-y-1">
           {DEMO_PATH.steps.map((step, i) => {
             const mod = MODULE_PREVIEWS.find((m) => m.id === step.moduleId);
             const Icon = (mod && MODULE_ICONS[mod.iconName]) ?? BookOpen;
@@ -314,7 +317,7 @@ function CareerScene() {
             );
           })}
         </ol>
-        <div className="sr-in mt-3 flex items-center gap-2 rounded-lg border border-amber-500/25 bg-amber-500/5 px-2.5 py-1.5 text-[10px] sm:text-[11px]" style={v({ d: missionAt })}>
+        <div className="sr-in mt-2 flex items-center gap-2 rounded-lg border border-amber-500/25 bg-amber-500/5 px-2.5 py-1.5 text-[10px] sm:text-[11px]" style={v({ d: missionAt })}>
           <Flag size={12} className="text-amber-400 shrink-0" aria-hidden="true" />
           <span className="truncate text-[var(--github-text-primary)]">{t.career.mission}{locale === 'fr' ? ' : ' : ': '}{DEMO_PATH.mission.title}</span>
           <span className="ml-auto shrink-0 text-amber-300/90">{t.career.soon}</span>
@@ -328,7 +331,7 @@ function CareerScene() {
 
 function TutorScene() {
   const t = LANDING_COPY[useLocale()].reel.tutor;
-  const cmd = 'cat secret.txt';
+  const { command: cmd, output, check } = TUTOR_DEMO;
   const errAt = typedEnd(cmd, 300) + 150;
   const askAt = errAt + 500;
   const dotsAt = askAt + 450;
@@ -337,9 +340,8 @@ function TutorScene() {
     <div className="h-full flex flex-col justify-center gap-3 px-4 md:px-10 text-left">
       <Window title="terminal — bash" className="sr-in">
         <div className="p-3 font-mono text-[11px] sm:text-xs leading-[1.7] text-[var(--github-text-primary)]">
-          <div className="whitespace-nowrap"><BashPrompt /><Typed text={cmd} at={300} /></div>
-          {/* GNU cat on a file the user may not read. */}
-          <div className="sr-in text-red-400 whitespace-nowrap" style={v({ d: errAt })}>cat: secret.txt: Permission denied</div>
+          <div><BashPrompt /><Typed text={cmd} at={300} /></div>
+          <div className="sr-in text-red-400" style={v({ d: errAt })}>{output[0].text}</div>
         </div>
       </Window>
 
@@ -365,7 +367,7 @@ function TutorScene() {
           </div>
           <div className="sr-in w-fit max-w-[92%] rounded-lg rounded-bl-sm bg-violet-500/10 border border-violet-500/25 px-2.5 py-1.5 text-[11px] sm:text-xs leading-relaxed text-[var(--github-text-primary)]" style={v({ d: answerAt })}>
             {t.answerStart}{' '}
-            <code className="font-mono text-violet-300">ls -l secret.txt</code>{t.answerEnd}
+            <code className="font-mono text-violet-300">{check}</code>{t.answerEnd}
           </div>
           </div>
         </div>

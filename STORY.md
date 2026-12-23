@@ -283,6 +283,8 @@ La réaction naturelle aurait été : "c'est logged, pas bloqué, donc c'est pas
 
 Le plan Hobby impose une contrainte honnête : Bot Protection reste bloqué en mode `log` only, impossible de basculer en `challenge` ou `block` sans passer Pro. Pas de rate-limiting au niveau firewall, pas de BotID avancé. On a fait avec. **Deux custom rules**, créées directement via l'API REST Vercel — pas via `vercel.json`, parce que les rules firewall vivent dans une config WAF séparée. La première bloque les chemins d'attaque connus : `wp-admin`, `xmlrpc`, `.env`, `.git`, `phpmyadmin`, `administrator`, `wordpress`, `adminer`. La seconde bloque une liste d'user-agents de scanners offensifs : `sqlmap`, `nikto`, `nuclei`, `masscan`, `gobuster`, `wpscan`, `acunetix`, `nessus`. `curl`, `wget`, `python-requests` et les vrais navigateurs passent sans problème. Les devs ne sont pas gênés, les bots le sont.
 
+*Mise à jour de décembre 2026 : le mode `challenge` est aujourd'hui ouvert au plan gratuit. On a gardé `log` : il risquait de casser les aperçus de liens de WhatsApp ou Discord et de gêner des élèves derrière le filtre web d'une école, pour très peu de robots en moins dans nos statistiques.*
+
 Le débat qu'on a eu — et qu'on a tranché sans hésiter : **pas de geo-blocking**. Bloquer la Chine ou la Russie aurait été un gain facile sur les métriques, mais Terminal Learning vise une audience internationale, et un jour un développeur en déplacement, un étudiant expat ou quelqu'un derrière un VPN aurait été bloqué pour la mauvaise raison. Le firewall filtre des comportements, pas des origines.
 
 Les tests en prod ont confirmé le comportement attendu : `/wp-admin` retourne 403 avec le header `x-vercel-mitigated: deny`, `sqlmap` comme user-agent retourne 403, la homepage reste à 200, un navigateur normal reste à 200. Zéro faux positif identifié.
@@ -796,6 +798,48 @@ Après huit leçons à chercher des failles, il fallait changer de chaise. Un d�
 
 La dernière leçon tend un piège assumé. Une adresse échoue dix-huit fois et attire toute l'attention. Une autre échoue six fois, puis entre. Beaucoup d'enquêtes ratées tiennent dans cet écart : on a regardé le bruit au lieu de chercher la preuve.
 
+### Qui est à l'autre bout ? (22 décembre 2026)
+
+Le module sur le réseau tourne autour d'une seule question : à qui parle-t-on vraiment ? Un port ouvert, une clé de serveur, une adresse d'expéditeur : à chaque fois, la machine affirme quelque chose, et l'élève apprend à le vérifier par un autre chemin.
+
+La relecture nous a joué le même tour. Un exercice sous Windows passait tous ses tests, alors que la commande enseignée échouait : le test tapait la bonne réponse sans regarder l'écran. On avait cru la machine sur parole. Le test lit maintenant ce qui s'affiche.
+
+### Chez soi (22 décembre 2026)
+
+Thierry était presque sûr qu'une leçon sur la personnalisation du terminal existait déjà. Elle n'existait pas : elle attendait sur la feuille de route depuis septembre.
+
+Restait à lui trouver sa place. Un module à part aurait eu l'air d'un bonus. Les deux leçons suivent donc celle du fichier de configuration : l'élève vient d'apprendre où écrire, on lui montre pourquoi c'est agréable. Et quand il change son invite, elle change vraiment sous ses yeux.
+
+### Le débutant qui casse tout (22 décembre 2026)
+
+Thierry a demandé un passage complet avec une consigne simple : faire comme quelqu'un qui n'y connaît rien. Cliquer partout, taper de travers, essayer ce qui est interdit. Et profiter de l'occasion pour juger les nouveaux modèles d'IA.
+
+Le plus gênant n'était pas un plantage. C'étaient les « bravo » donnés à une commande dangereuse, comme `chmod -R 777 .`. Un site qui enseigne et qui applaudit une mauvaise habitude fait pire que de se taire. La correction a commencé par là, avant les commandes manquantes.
+
+### Le règlement qu'on ne lisait plus (22 décembre 2026)
+
+À chaque incident, on ajoutait une règle au fichier que l'IA relit au début de chaque session. Personne n'en enlevait. Thierry a demandé un audit : le fichier affirmait des choses fausses, et la même consigne y revenait trois fois.
+
+On a appliqué à l'IA ce qu'on demande à nos leçons : dire peu, au bon moment. Une règle sur les exercices n'apparaît plus que devant un exercice.
+
+### Le bonus qui méritait sa porte (22 décembre 2026)
+
+Le matin, on avait décidé qu'un module à part pour personnaliser son terminal aurait l'air d'un bonus. Le soir, Thierry a posé la bonne question : et celui qui ne vient que pour ça, il cherche où ?
+
+On avait rangé ces leçons selon notre logique, celle du programme, pas selon la sienne. Elles ont donc déménagé dans leur propre module, ouvert sans condition. Thierry trouvait aussi les couleurs d'origine trop vives : la dernière leçon apprend à choisir les siennes, et le terminal ne juge qu'une chose, si le texte se lit.
+
+### L'iPhone qui n'en était pas un (23 décembre 2026)
+
+La barre de touches du terminal avait réussi tous ses tests sur « iPhone ». Sauf que cet iPhone était un Chrome aux dimensions d'un téléphone. Thierry voulait une solution fiable, alors on a lancé le site dans le vrai Safari, sur un iPhone simulé par un Mac prêté par GitHub.
+
+Le robot a appuyé sur `|`. Rien. La capture montrait pourquoi : les boutons flottants de Safari étaient posés sur nos touches. Notre test vérifiait que le clavier ne les cachait pas, et il avait raison. Il ne regardait simplement pas le bon coupable.
+
+### Deux cents photos avant midi (23 décembre 2026)
+
+« Est-ce que tu as vraiment regardé ce que font les autres ? » Thierry a posé la question avant d'aller dormir. On a comparé les 8 parcours aux formations du même métier, et la même absence revenait presque partout : les scripts.
+
+Il a fallu commencer par le terminal, qui répondait « non simulé » à la moindre boucle. Puis écrire les leçons, avec une idée fixe : une boucle ne rend pas seulement rapide, elle rend aussi les erreurs rapides. La leçon sur le renommage laisse donc l'élève perdre des photos fictives, si toutes reçoivent le même nom. Après cela, l'essai à blanc n'a plus besoin d'être recommandé.
+
 ---
 
 ## Épilogue ouvert
@@ -811,4 +855,4 @@ Ce journal continuera d'être écrit tant que le projet continue d'être constru
 ---
 
 *Terminal Learning est un projet open source, construit bénévolement en Belgique.*
-*Dernière mise à jour : 22 décembre 2026.*
+*Dernière mise à jour : 23 décembre 2026.*

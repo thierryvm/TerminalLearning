@@ -118,6 +118,10 @@ export const COMPETENCIES_EN: Record<string, CompetencyText> = {
     statement: 'Set work in progress aside to handle an emergency, then pick it up again.',
     practice: 'An urgent fix always lands in the middle of something else.',
   },
+  'regler-son-terminal': {
+    statement: 'Create your own shortcuts and prompt, choose a theme, and keep them in the right configuration file.',
+    practice: 'A terminal set up once saves time every day, and the prompt always says where you are.',
+  },
   'proteger-ses-secrets': {
     statement: 'Keep secrets and generated files out of the repository with .gitignore and a .env file.',
     practice: 'An API key pushed to a public repository is exploited within minutes.',
@@ -186,11 +190,10 @@ export const COMPETENCIES_EN: Record<string, CompetencyText> = {
   },
   'rejouer-une-analyse': {
     statement: 'Write a script that replays a complete analysis on a new file, with an argument and a return code.',
-    availableWhen: 'the Scripts module',
   },
   'mission-rapport-du-lundi': {
     statement: 'Produce on your own the summary of a fictional sales file: totals, best products, anomalies, result saved to a file.',
-    availableWhen: 'the sed and awk lessons, then the Scripts module',
+    availableWhen: 'the sed and awk lessons',
   },
   'cadrer-un-test': {
     statement: 'Frame a penetration test: written permission, scope, stages, and a timestamped log of every move.',
@@ -226,9 +229,16 @@ export const COMPETENCIES_EN: Record<string, CompetencyText> = {
     statement: 'Spot and prove a privilege escalation (sudo too wide, writable scheduled task, forgotten SSH key), then fix it.',
     practice: 'Going from a plain account to administrator is the heart of a penetration test, and the first thing to prevent in defence.',
   },
+  'lire-un-script-inconnu': {
+    statement: 'Read a script written by someone else, spot the mistake that opens a door, and repeat a check over a whole list.',
+  },
   'durcir-une-machine': {
     statement: 'Harden a machine: read the setting in force, fix it, check it (SSH access, firewall), without cutting off your own access.',
     practice: 'A tester who can repair what they find is worth two testers: the client expects the fix, not only the finding.',
+  },
+  'auditer-le-reseau': {
+    statement: 'Lead a small network audit: exposed port, server that does not show the right fingerprint, sender that is not allowed, then close what can be closed.',
+    practice: 'This is the first morning of a real mission: look at what the machine shows before searching further.',
   },
   'suivre-les-traces': {
     statement: 'Find the traces of an attack in the logs: logins, brute force, pages visited, and seal the evidence.',

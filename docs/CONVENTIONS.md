@@ -1,6 +1,6 @@
 # Conventions de travail — Terminal Learning
 
-> Dernière mise à jour : 10 avril 2026  
+> Dernière mise à jour : 22 décembre 2026  
 > Issue Linear : [THI-8](https://linear.app/thierryvm/issue/THI-8/set-project-workflow-conventions)
 
 ---
@@ -9,7 +9,7 @@
 
 | Type | Pattern | Exemple |
 |------|---------|---------|
-| Feature | `feat/THI-XX-description` | `feat/THI-12-add-git-module` |
+| Feature | `feature/THI-XX-description` | `feature/THI-12-add-git-module` |
 | Fix | `fix/THI-XX-description` | `fix/THI-15-progress-reset-bug` |
 | Docs | `docs/THI-XX-description` | `docs/THI-8-add-conventions` |
 | Chore | `chore/THI-XX-description` | `chore/THI-3-update-deps` |
@@ -155,16 +155,16 @@ Slack -> Notifie et permet d'en discuter
 
 ---
 
-## Validation visuelle obligatoire (projet vitrine)
+## Vérification visuelle obligatoire (projet vitrine)
 
 **Toute PR sur `main` doit passer par cette checklist avant merge :**
 
 1. CI passe (type-check + lint + test + build) — automatique
 2. Vercel génère une **preview URL** automatiquement pour chaque PR (visible dans les commentaires GitHub)
-3. **Thierry valide visuellement** sur la preview Vercel (Chrome + mobile)
-4. Merge seulement après validation explicite
+3. **Claude vérifie la preview** Vercel (ordinateur + mobile)
+4. Merge par Claude, sauf sécurité, base de données ou dépense : accord explicite de Thierry d'abord
 
-> Ne jamais merger sur `main` sans avoir validé la preview Vercel.
+> Ne jamais merger sur `main` sans avoir vérifié la preview Vercel. Détail : [`processes/pr-validation.md`](processes/pr-validation.md).
 
 ---
 

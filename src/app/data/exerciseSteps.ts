@@ -9,7 +9,8 @@
  */
 import type { EnvId, Exercise, ExerciseCheckContext, ExerciseStep } from './curriculum';
 import type { FSNode, OutputLine, TerminalState } from './commands/types';
-import { nodeAt } from './commands/gitTree';
+import { nodeAt, onDiskOf, samePath } from './commands/gitTree';
+import { asLessonAccount } from './commands/account';
 import { isAncestor } from './commands/gitHistory';
 import { exerciseAccepts, type ValidateFn } from './validators';
 
@@ -23,7 +24,7 @@ export const stepAccepts = (validate: ValidateFn, { command, env, lines }: Exerc
 /** `path` is `~/<segments>` (the same path on every environment). */
 const isHomePath = (state: TerminalState, path: string[] | undefined, segments: string[]): boolean =>
   path !== undefined &&
-  (path.join('/') === ['home', state.user, ...segments].join('/') || path.join('/') === ['home', 'user', ...segments].join('/'));
+  (samePath(path.join('/'), ['home', state.user, ...segments].join('/')) || samePath(path.join('/'), ['home', 'user', ...segments].join('/')));
 
 /** The shell stands in `~/<segments>`. */
 export const inHomeDir = (state: TerminalState, ...segments: string[]): boolean => isHomePath(state, state.cwd, segments);
@@ -98,16 +99,18 @@ export const hasConflictMarkers = (text: string): boolean => /^(<{7}|={7}|>{7})(
 /** Every exercise as a list of steps: a one-command exercise is a single step. */
 export function exerciseSteps(exercise: Exercise): ExerciseStep[] {
   if (exercise.steps) return exercise.steps;
-  const { validate, reached } = exercise;
+  const { validate, reached, refuse } = exercise;
   return [{
     instruction: exercise.instruction,
     instructionByEnv: exercise.instructionByEnv,
     hint: exercise.hint,
     hintByEnv: exercise.hintByEnv,
-    check: (ctx) => stepAccepts(validate, ctx) || (!printedError(ctx.lines) && Boolean(reached?.(ctx))),
+    check: (ctx) => !refuse?.(ctx) && (stepAccepts(validate, ctx) || (!printedError(ctx.lines) && Boolean(reached?.(ctx)))),
+    warn: refuse,
   }];
 }
 
+export const successMessage = (exercise: Exercise, env: EnvId): string => exercise.successMessageByEnv?.[env] ?? exercise.successMessage;
 export const stepInstruction = (step: ExerciseStep, env: EnvId): string => step.instructionByEnv?.[env] ?? step.instruction;
 export const stepHint = (step: ExerciseStep, env: EnvId): string => step.hintByEnv?.[env] ?? step.hint;
 
@@ -133,6 +136,10 @@ export interface StepProgress {
  * stages and commits), but never skips a step whose result is missing.
  */
 export function progressExercise(exercise: Exercise, index: number, ctx: ExerciseCheckContext): StepProgress {
+  return onDiskOf(ctx.env, () => progress(exercise, index, asLessonAccount(ctx)));
+}
+
+function progress(exercise: Exercise, index: number, ctx: ExerciseCheckContext): StepProgress {
   const steps = exerciseSteps(exercise);
   const total = steps.length;
   if (index >= total) return { index, completed: false, messages: [] };
@@ -149,7 +156,7 @@ export function progressExercise(exercise: Exercise, index: number, ctx: Exercis
     return { index, completed: false, messages: warning ? [{ type: 'info', text: `⚠ ${warning}` }] : [] };
   }
   if (next === total) {
-    return { index: next, completed: true, messages: [{ type: 'success', text: `✓ Exercice réussi ! ${exercise.successMessage}` }] };
+    return { index: next, completed: true, messages: [{ type: 'success', text: `✓ Exercice réussi ! ${successMessage(exercise, ctx.env)}` }] };
   }
   const done = next - index === 1 ? `✓ Étape ${next}/${total} réussie.` : `✓ Étapes ${index + 1} à ${next} sur ${total} réussies.`;
   return { index: next, completed: false, messages: [{ type: 'success', text: done }, announce(next)] };

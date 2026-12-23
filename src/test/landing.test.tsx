@@ -53,8 +53,8 @@ describe('Landing — hero section', () => {
 
   it('has exactly one primary CTA (Commencer l\'apprentissage)', () => {
     renderLanding();
-    // aria-label set explicitly on the primary CTA button
-    const primaryCTA = screen.getByRole('button', {
+    // aria-label set explicitly on the primary CTA link
+    const primaryCTA = screen.getByRole('link', {
       name: /commencer l'apprentissage gratuitement/i,
     });
     expect(primaryCTA).toBeInTheDocument();
@@ -122,11 +122,11 @@ describe('Landing — teachers block', () => {
 // ── Module grid ───────────────────────────────────────────────────────────────
 
 describe('Landing — module grid', () => {
-  it('renders all 13 module cards with unique labels', () => {
+  it('renders all 16 module cards with unique labels', () => {
     renderLanding();
     // Each card has an aria-label "Accéder au module X : description"
     const moduleCards = screen.getAllByRole('link', { name: /accéder au module/i });
-    expect(moduleCards).toHaveLength(13);
+    expect(moduleCards).toHaveLength(16);
     const labels = moduleCards.map((card: HTMLElement) => card.getAttribute('aria-label'));
     expect(new Set(labels).size).toBe(labels.length);
   });

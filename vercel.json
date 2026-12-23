@@ -21,6 +21,12 @@
     }
   },
   "redirects": [
+    { "source": "/app/learn/variables/raccourcis", "destination": "/app/learn/personnaliser/raccourcis", "permanent": true },
+    { "source": "/app/learn/variables/invite", "destination": "/app/learn/personnaliser/invite", "permanent": true },
+    { "source": "/app/learn/variables/themes", "destination": "/app/learn/personnaliser/themes", "permanent": true },
+    { "source": "/en/app/learn/variables/raccourcis", "destination": "/en/app/learn/personnaliser/raccourcis", "permanent": true },
+    { "source": "/en/app/learn/variables/invite", "destination": "/en/app/learn/personnaliser/invite", "permanent": true },
+    { "source": "/en/app/learn/variables/themes", "destination": "/en/app/learn/personnaliser/themes", "permanent": true },
     { "source": "/app/reference/head_tail", "destination": "/app/reference/head-tail", "permanent": true },
     { "source": "/app/reference/redirect_output", "destination": "/app/reference/redirect-output", "permanent": true },
     { "source": "/app/reference/redirect_stderr", "destination": "/app/reference/redirect-stderr", "permanent": true },
@@ -41,7 +47,15 @@
     { "source": "/en/parcours", "destination": "/en/parcours/index.html" },
     { "source": "/et-apres", "destination": "/et-apres/index.html" },
     { "source": "/en/et-apres", "destination": "/en/et-apres/index.html" },
-    { "source": "/((?!api|assets|manifest|favicon).*)", "destination": "/index.html" }
+    { "source": "/app", "destination": "/app/index.html" },
+    { "source": "/en/app", "destination": "/en/app/index.html" },
+    { "source": "/app/join", "destination": "/app/join/index.html" },
+    { "source": "/en/app/join", "destination": "/en/app/join/index.html" },
+    { "source": "/app/epreuve/fondations", "destination": "/app/epreuve/fondations/index.html" },
+    { "source": "/en/app/epreuve/fondations", "destination": "/en/app/epreuve/fondations/index.html" },
+    { "source": "/attestation/:id", "destination": "/attestation/index.html" },
+    { "source": "/en/attestation/:id", "destination": "/en/attestation/index.html" },
+    { "source": "/((?!api|assets|manifest|favicon).*)", "destination": "/app-shell.html" }
   ],
   "headers": [
     {

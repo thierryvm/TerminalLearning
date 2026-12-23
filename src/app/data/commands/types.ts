@@ -124,6 +124,8 @@ export interface TerminalState {
   /** sudo already asked for the password in this session (its credential cache). */
   sudoAuthenticated?: boolean;
   user: string;
+  /** The name the learner's session shows instead of `user` (`commands/account.ts`); absent for a guest. */
+  account?: string;
   hostname: string;
   envVars: Record<string, string>;
   /** Variables set without `export` (`X=5`, PowerShell's `$x = 5`): this shell sees them, not the programs it starts. */
@@ -132,13 +134,31 @@ export interface TerminalState {
   lastStatus?: number;
   /** `alias ll='ls -la'`: the short names this shell knows. */
   aliases?: Record<string, string>;
+  /** PowerShell functions (`function gs { git status }`): lower-case name → body. `prompt` draws the prompt. */
+  psFunctions?: Record<string, string>;
+  /** What PowerShell's variables hold when it is more than a text: numbers, files, lists (`commands/psRun.ts`). */
+  psVars?: Record<string, import('./psValue').PsValue>;
+  /** Functions of bash and zsh (`f() { … }`): name → body, with its braces. */
+  shellFunctions?: Record<string, string>;
   git?: GitState;
+  /** `crontab -r` was run: `crontab -l` has nothing left to list. */
+  crontabRemoved?: boolean;
+  /** The repositories of other folders (see gitRepos.ts). */
+  otherRepos?: GitState[];
   /** Running processes, once one was stopped (absent = the default table of `commands/processes.ts`). */
   processes?: import('./processes').SimProcess[];
+  /** Set for one line by the on-screen `ssh-keygen` questions: the learner answered « y » to the overwrite. */
+  keygenOverwrite?: boolean;
   /** PowerShell execution policy set by Set-ExecutionPolicy (absent = Windows default, Restricted). */
   executionPolicy?: string;
   /** Windows firewall profiles that differ from the default (`commands/firewall.ts`). */
   firewall?: Record<string, FirewallProfile>;
+  /** Rules of the Windows firewall a lesson or the learner added (`commands/firewallRules.ts`). */
+  firewallRules?: import('./firewallRules').FirewallRule[];
+  /** `ufw` on Linux (absent = installed, switched off, no rule). */
+  ufw?: import('./ufw').UfwState;
+  /** The application firewall of macOS (absent = off). */
+  macFirewall?: import('./macFirewall').MacFirewall;
   /** Logins, open ports and logs of the machine (absent = the default ones of `commands/activity.ts`). */
   activity?: import('./activity').MachineActivity;
   /** `git config` values the learner set (`user.name`, `core.editor`…), on top of the simulator's defaults. */

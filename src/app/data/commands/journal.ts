@@ -297,5 +297,8 @@ export function runGetWinEvent(state: TerminalState, args: string[]): { lines: O
     }
     rows.push(eventRow(e));
   }
-  return { lines: out([...rows, '']) };
+  const lines = out([...rows, '']);
+  // Said when the log is asked for by name; a filtered query stays as short as asked.
+  if (args.some((a) => /^-logname$/i.test(a)) && events.some((e) => e.log === 'Security')) lines.push({ text: '(simulation : sur un vrai PC, le journal Security ne s\'ouvre que dans un PowerShell administrateur)', type: 'info' });
+  return { lines };
 }

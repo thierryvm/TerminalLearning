@@ -1,7 +1,7 @@
 # Vercel Firewall — Terminal Learning
 
 > Configuration du WAF Vercel pour terminallearning.dev.
-> Toute modification doit être appliquée **via l'API REST** (pas via `vercel.json`), documentée ici, et testée avec l'agent `vercel-firewall-auditor`.
+> Toute modification s'applique dans le tableau de bord Vercel ou via l'API REST (pas via `vercel.json`), est documentée ici, et testée avec l'agent `vercel-firewall-auditor`.
 
 ## Identifiants
 
@@ -10,7 +10,7 @@
 | Team          | `team_1OqGNo4IePhrMgU0nfCnuqyK`         |
 | Project       | `prj_mfBbwmor5DhN57SEasB1RtYAFE5m`      |
 | WAF config    | `waf_YU6q43MK7LUx`                      |
-| Plan          | Hobby (limite Bot Protection = log only) |
+| Plan          | Hobby (3 règles personnalisées au maximum, 2 utilisées) |
 
 ## Endpoints API utilisés
 
@@ -22,18 +22,31 @@ PATCH https://api.vercel.com/v1/security/firewall/config?projectId=...&teamId=..
 Header requis : `Authorization: Bearer <VERCEL_TOKEN>`.
 **Le token n'est jamais commité.** Utiliser une variable d'environnement en session uniquement et **révoquer** après usage via https://vercel.com/account/tokens.
 
-## Managed rules — état
+## Managed rules — état (relevé le 23 décembre 2026)
 
-| Ruleset           | Actif | Action |
-|-------------------|-------|--------|
-| bot_protection    | ✅    | log (Hobby = block/challenge indisponible) |
-| owasp.xss         | ✅    | log    |
-| owasp.sqli        | ✅    | log    |
-| owasp.rce         | ✅    | log    |
-| owasp.gen         | ✅    | log    |
-| owasp.lfi/rfi/php/ma/sd/sf/java | ❌ | log |
-| ai_bots           | ❌    | —      |
-| vercel_ruleset    | ❌    | —      |
+| Ruleset         | État | Remarque |
+|-----------------|------|----------|
+| bot_protection  | `log` | `challenge` est gratuit sur Hobby, non activé par choix (voir ci-dessous) |
+| ai_bots         | Allow | Les robots des IA peuvent lire et citer le site |
+| BotID           | non configuré | |
+| owasp           | indisponible | Réservé aux plans payants |
+| traffic_sources | indisponible | Réservé aux plans payants |
+
+### Pourquoi Bot Protection reste en `log`
+
+Relevé des 24 heures précédant le 23 décembre 2026 (tableau de bord, Firewall → Traffic) :
+
+- Environ 90 000 requêtes repérées, dont environ 89 500 viennent de nos propres tests automatiques (navigateurs Playwright lancés depuis le cloud). Il reste quelques centaines de requêtes de vrais robots.
+- Ces robots ne faussent presque pas les statistiques : sur environ 170 envois à `/_vercel/insights/view`, 4 viennent d'hébergeurs repérés comme robots et 8 du réseau de Facebook. Environ 150 viennent de Belgique.
+- Parmi les requêtes repérées figure un visiteur probablement humain : Safari sur Mac, en Suisse, derrière le filtre web Cisco OpenDNS. Écoles et entreprises utilisent ce genre de filtre ; ces visiteurs verraient un écran de vérification.
+- L'annuaire des robots vérifiés de Vercel contient Google, Bing, OpenAI, Anthropic, Perplexity, Facebook, LinkedIn et X, mais pas WhatsApp, Discord, Slack ni Telegram. En `challenge`, leurs aperçus de partage risquent de disparaître.
+- `security-sentinel.yml` lit les en-têtes de la production avec `curl` : il échouerait.
+
+À revoir si les robots faussent les statistiques ou consomment le quota. Il faudrait alors d'abord une règle `bypass` pour les aperçus de partage et pour nos contrôles.
+
+### Pourquoi aucune règle sur la Chine
+
+Une centaine de requêtes par jour, aucune dans les statistiques. Le projet vise un public international : pas de filtrage par pays (décision du 14 avril 2026, `STORY.md`).
 
 ## Custom rules — actives
 
@@ -43,6 +56,12 @@ Header requis : `Authorization: Bearer <VERCEL_TOKEN>`.
 - **Action** : `deny` (403 avec header `x-vercel-mitigated: deny`)
 - **Type** : `path` avec opérateur `re` (regex)
 - **Pattern** :
+
+  ```
+  ^/(wp-admin|wp-login\.php|wp-content|wp-includes|wp-config|wp-json|xmlrpc\.php|\.env|\.git|phpmyadmin|phpMyAdmin|pma|administrator|wordpress|adminer|cgi-bin|media/system)|\.php(/|$)
+  ```
+
+- **Élargie le 23 décembre 2026** : tout chemin en `.php`, `/wp-json` et `/media/system`. Motif précédent, pour revenir en arrière :
 
   ```
   ^/(wp-admin|wp-login\.php|wp-content|wp-includes|wp-config|xmlrpc\.php|\.env|\.git|phpmyadmin|phpMyAdmin|pma|administrator|wordpress|adminer|cgi-bin)
@@ -70,6 +89,13 @@ Header requis : `Authorization: Bearer <VERCEL_TOKEN>`.
 | `GET /` (navigateur)                 | 200     | 200 ✅         |
 | `GET / -A "sqlmap/1.7"`              | 403     | 403 ✅         |
 | `GET / -A "Mozilla/5.0 ..."`         | 200     | 200 ✅         |
+
+## Tests de validation (exécutés le 23 décembre 2026, après l'élargissement)
+
+- Bloqués (403, `x-vercel-mitigated: deny`) : `/index.php`, `/admin.php`, `/a/b.php`, `/media/system/js/core.js`, `/wp-json/`, `/wp-admin`, `/.env`, `/.git/config`, `/xmlrpc.php`, et l'agent `sqlmap/1.7`.
+- Servis (200) : les 119 adresses du sitemap, `robots.txt`, `llms.txt`, le script des statistiques.
+- Servis (200) sur `/` avec le nom de ces robots : Googlebot, bingbot, WhatsApp, facebookexternalhit, LinkedInBot, Twitterbot, Discordbot, Slackbot, TelegramBot, GPTBot, ClaudeBot, PerplexityBot, curl.
+- Les quatre routes `/api` répondent elles-mêmes, sans blocage du pare-feu.
 
 ## Procédure de rollback
 
@@ -106,14 +132,14 @@ L'UI Vercel (`/[team]/terminal-learning/firewall`) permet aussi ces actions en 1
 
 ## Limitations du plan Hobby
 
-- **Bot Protection** bloqué en mode `log` uniquement — impossible de passer en `challenge`/`block`
-- **Rate limiting firewall-level** indisponible → si besoin, passer par un middleware Vercel ou upgrade Pro
-- **BotID avancé** nécessite Pro
-- **Quota custom rules** : à ce jour 2/N utilisées (limite exacte non documentée publiquement)
+- **Règles personnalisées** : 3 au maximum, 2 utilisées
+- **Exceptions par IP** (bypass) : aucune sur Hobby
+- **OWASP, Traffic Sources, BotID Deep Analysis** : plans payants
+
+Source : [documentation Vercel](https://vercel.com/docs/vercel-firewall/vercel-waf/usage-and-pricing), lue le 23 décembre 2026.
 
 ## Évolutions futures
 
-- [ ] Si upgrade Pro : passer `bot_protection` en `challenge`, activer `ai_bots`, considérer `vercel_ruleset`
 - [ ] Après Phase 9 admin panel : afficher les métriques firewall dans le Security Center
 - [ ] Ajouter rule IP-based si des IPs récurrentes apparaissent dans les Denied IPs (scan hebdomadaire manuel ou via agent)
 - [ ] Considérer un middleware Vercel pour rate-limiter `/auth/*` une fois migré en API routes (actuellement Supabase gère côté serveur externe)

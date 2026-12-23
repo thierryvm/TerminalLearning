@@ -205,6 +205,7 @@ export const RESEAU_EN: ModuleBody = {
           content:
             '# Generate an ED25519 key pair (recommended)\n# At each prompt, pressing Enter accepts the suggested value\n$ ssh-keygen -t ed25519 -C "mon@email.com"\nGenerating public/private ed25519 key pair.\nEnter file in which to save the key (/home/user/.ssh/id_ed25519):\nEnter passphrase for "/home/user/.ssh/id_ed25519" (empty for no passphrase):\nEnter same passphrase again:\nYour identification has been saved in /home/user/.ssh/id_ed25519\nYour public key has been saved in /home/user/.ssh/id_ed25519.pub\n…\n\n# Copy the public key to a server\n$ ssh-copy-id user@serveur.example.com',
           contentByEnv: {
+            macos: '# Generate an ED25519 key pair (recommended)\n# At each prompt, pressing Enter accepts the suggested value\n$ ssh-keygen -t ed25519 -C "mon@email.com"\nGenerating public/private ed25519 key pair.\nEnter file in which to save the key (/Users/user/.ssh/id_ed25519):\nEnter passphrase for "/Users/user/.ssh/id_ed25519" (empty for no passphrase):\nEnter same passphrase again:\nYour identification has been saved in /Users/user/.ssh/id_ed25519\nYour public key has been saved in /Users/user/.ssh/id_ed25519.pub\n…\n\n# Copy the public key to a server\n$ ssh-copy-id user@serveur.example.com',
             windows:
               '# Generate an ED25519 key pair (recommended)\n# At each prompt, pressing Enter accepts the suggested value\nPS> ssh-keygen -t ed25519 -C "mon@email.com"\nGenerating public/private ed25519 key pair.\n…\n\n# ssh-copy-id does not exist on Windows: send the public key with ssh\nPS> Get-Content $env:USERPROFILE\\.ssh\\id_ed25519.pub | ssh user@serveur.example.com "cat >> ~/.ssh/authorized_keys"',
           },
@@ -238,12 +239,12 @@ export const RESEAU_EN: ModuleBody = {
         },
         {
           content:
-            '# Copy a local file to a server\n$ scp documents/rapport.md user@serveur:/home/user/\n\n# Copy from a server to the local machine\n$ scp user@serveur:/home/user/rapport.md ./\n\n# Copy a whole directory (-r)\n$ scp -r projets/ user@serveur:/var/www/',
+            '# Copy a local file to a server\n$ scp Documents/rapport.md user@serveur:/home/user/\n\n# Copy from a server to the local machine\n$ scp user@serveur:/home/user/rapport.md ./\n\n# Copy a whole directory (-r)\n$ scp -r projets/ user@serveur:/var/www/',
           label: 'scp syntax (Linux/macOS/Windows)',
         },
         {
           content:
-            '# Copy over a non-standard port\n$ scp -P 2222 documents/rapport.md user@serveur:/home/user/\n\n# Copy with compression (-C)\n$ scp -C documents/rapport.md user@serveur:/backup/\n\n# Display the progress (-v verbose)\n$ scp -v documents/rapport.md user@serveur:/home/user/',
+            '# Copy over a non-standard port\n$ scp -P 2222 Documents/rapport.md user@serveur:/home/user/\n\n# Copy with compression (-C)\n$ scp -C Documents/rapport.md user@serveur:/backup/\n\n# Display the progress (-v verbose)\n$ scp -v Documents/rapport.md user@serveur:/home/user/',
           label: 'Useful options',
         },
         {
@@ -260,7 +261,7 @@ export const RESEAU_EN: ModuleBody = {
         },
       ],
       exercise: {
-        instruction: 'Send your file `documents/notes.txt` to the server `serveur.example.com`, into the `/home/user/` folder. Your account there is called `user`.',
+        instruction: 'Send your file `Documents/notes.txt` to the server `serveur.example.com`, into the `/home/user/` folder. Your account there is called `user`.',
         hint: 'First the file to send, then the destination: the account, an at sign, the server, a colon, then the folder.',
         successMessage: 'Excellent! You can now transfer files securely.',
       },

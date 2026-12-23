@@ -9,6 +9,7 @@
  * the caller passes `today`, so every rule is covered by assignments.test.ts.
  */
 import type { CareerPath } from '@/app/data/careerPaths';
+import { currentLessonKey } from '@/app/data/movedLessons';
 import { ASSIGNMENTS_COPY, type AssignmentsCopy } from '@/app/i18n/assignments';
 import type { ClassProgressRow } from './classProgress';
 
@@ -59,7 +60,7 @@ export function classAssignmentProgress(rows: readonly ClassProgressRow[], path:
       s = { displayName: r.display_name, done: new Set() };
       byStudent.set(r.student_id, s);
     }
-    if (r.lesson_id) s.done.add(r.lesson_id);
+    if (r.lesson_id) s.done.add(currentLessonKey(r.lesson_id));
   }
   return [...byStudent.entries()].map(([studentId, s]) => {
     const done = lessons.filter((l) => s.done.has(l.key)).length;

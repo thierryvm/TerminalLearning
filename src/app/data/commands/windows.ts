@@ -1,7 +1,10 @@
+import { currentAccount } from './account';
 import { nodeAt } from './gitTree';
+import { UNIX_DEFAULT_PATH, varsForEnv } from './shellVars';
 import { aclEntries, runIcacls } from './icacls';
 import { runGetPsDrive } from './diskUsage';
 import { runFirewallProfile } from './firewall';
+import { runFirewallRule } from './firewallRules';
 import { runFormatHex } from './hexdump';
 import { runGetWinEvent } from './journal';
 import { runQueryUser } from './logins';
@@ -9,7 +12,7 @@ import { runNetTcp, runNetstat } from './sockets';
 import { runGetFileHash, type HashFiles } from './psCrypto';
 import type { TerminalState, TerminalEnv, CommandOutput, OutputLine, DirectoryNode } from './types';
 import { dotnetDateFormat, psDefaultDate, strftime } from './dateFormat';
-import { COPY_ITEM, MOVE_ITEM, REMOVE_ITEM, parsePsArgs, psList, psNotSimulated } from './psParams';
+import { COPY_ITEM, MOVE_ITEM, REMOVE_ITEM, RENAME_ITEM, parsePsArgs, psList, psNotSimulated } from './psParams';
 import type { PsArgs } from './psParams';
 import { getProcessRows, processSelector, stopProcesses, tasklistRows } from './processes';
 
@@ -44,7 +47,7 @@ export interface WindowsCmdDeps {
   expandPath: (state: TerminalState, path: string) => string[];
   /** A typed path, as the list of folders of the simulated tree. */
   resolve: (state: TerminalState, path: string) => string[];
-  /** Absolute Windows form of a path, as PowerShell messages show it (`C:\Users\user\documents\x.txt`). */
+  /** Absolute Windows form of a path, as PowerShell messages show it (`C:\Users\user\Documents\x.txt`). */
   winPath: (state: TerminalState, path: string) => string;
 }
 
@@ -72,6 +75,9 @@ function getContent(state: TerminalState, args: string[], deps: WindowsCmdDeps):
     }
     if (!GET_CONTENT_PARAMS[name]) continue;
     const value = args[++i];
+    if (value === undefined && ['-totalcount', '-head', '-first', '-tail', '-last'].includes(name)) {
+      return fail(`Get-Content: Missing an argument for parameter '${args[i - 1].slice(1)}'. Specify a parameter of type 'System.Int64' and try again.`);
+    }
     if (name === '-path' || name === '-literalpath') file = value;
     else if (['-totalcount', '-head', '-first'].includes(name)) head = parseInt(value ?? '', 10);
     else if (name === '-tail' || name === '-last') tail = parseInt(value ?? '', 10);
@@ -79,6 +85,21 @@ function getContent(state: TerminalState, args: string[], deps: WindowsCmdDeps):
   if (!file) return fail('Get-Content: Cannot process command because of one or more missing mandatory parameters: Path.');
   // Each file of the list in turn: a missing one prints its error, the others are still read.
   return file.split(',').filter(Boolean).flatMap((path) => contentOf(state, path, head, tail, deps));
+}
+
+/** What a Unix session starts with and a Windows one does not have, whatever the account is called. */
+const UNIX_DEFAULTS: Record<string, string> = { SHELL: '/bin/bash', TERM: 'xterm-256color', LANG: 'en_US.UTF-8', EDITOR: 'nano', PATH: UNIX_DEFAULT_PATH };
+const unixOnly = (name: string, value: string): boolean =>
+  (name === 'HOME' && /^\/(home|Users)\//.test(value)) || (name === 'USER' && value === currentAccount()) || UNIX_DEFAULTS[name] === value;
+
+/** `Get-ChildItem Env:`: the variables of a Windows session, not the Unix ones the session starts with. */
+function envTable(vars: Record<string, string>): OutputLine[] {
+  const shown = Object.entries(varsForEnv(vars, 'windows'))
+    .filter(([name, value]) => !unixOnly(name, value))
+    .sort(([a], [b]) => a.localeCompare(b));
+  const width = Math.max(30, ...shown.map(([name]) => name.length));
+  return ['', `${'Name'.padEnd(width)} Value`, `${'----'.padEnd(width)} -----`, ...shown.map(([name, value]) => `${name.padEnd(width)} ${value}`), '']
+    .map((text) => ({ text, type: 'output' as const }));
 }
 
 /** The lines of one file, or the message of PowerShell 7. */
@@ -199,6 +220,8 @@ function psErrors(cmdlet: string, lines: OutputLine[], state: TerminalState, env
       return err(`${cmdlet}: Cannot find path '${win(m[1])}' because it does not exist.`);
     }
     if ((m = l.text.match(/^touch: cannot touch '(.+)': No such file or directory$/))) return err(`New-Item: Could not find a part of the path '${win(m[1])}'.`);
+    if ((m = l.text.match(/^cp: '(.+)' and '.+' are the same file$/))) return err(`Copy-Item: Cannot overwrite the item ${win(m[1])} with itself.`);
+    if (l.text === 'mv: Source and destination path must be different.') return err('Move-Item: Source and destination path must be different.');
     if (/^mv: cannot move '.+' to '.+': No such file or directory$/.test(l.text)) return err('Move-Item: Could not find a part of the path.');
     if ((m = l.text.match(/^cd: (.+): No such file or directory$/))) return err(`Set-Location: Cannot find path '${win(m[1])}' because it does not exist.`);
     return l;
@@ -225,7 +248,7 @@ export function handleWindows(
     // ── cd equivalents ────────────────────────────────────────────────────────
     case 'set-location':
     case 'sl': {
-      const { lines, newCwd } = deps.cmdCd(newState, args, env);
+      const { lines, newCwd } = deps.cmdCd(newState, args.filter((a) => !/^-(?:p\w*|literalpath)$/i.test(a)), env);
       if (newCwd) newState = { ...newState, cwd: newCwd, previousCwd: newState.cwd };
       return { lines: psErrors('Set-Location', lines, newState, env, deps), newState };
     }
@@ -235,7 +258,7 @@ export function handleWindows(
     case 'gci':
     case 'dir':
       if (args[0]?.toLowerCase() === 'env:') {
-        return { lines: deps.cmdEnv(newState), newState };
+        return { lines: envTable(newState.envVars), newState };
       }
       return { lines: env === 'windows' ? deps.childItems(newState, args) : deps.cmdLs(newState, args), newState };
 
@@ -244,7 +267,7 @@ export function handleWindows(
     case 'gi': {
       if (env !== 'windows') return null;
       const target = psPath(args);
-      if (!target) return { lines: [{ text: 'Get-Item: indiquez un chemin, par exemple Get-Item documents', type: 'error' }], newState };
+      if (!target) return { lines: [{ text: 'Get-Item: indiquez un chemin, par exemple Get-Item Documents', type: 'error' }], newState };
       if (deps.cmdLs(newState, [target]).some((l) => l.type === 'error')) {
         const cwd = deps.cmdPwd(newState, env)[0]?.text ?? '';
         const full = /^([a-z]:|[\\/~])/i.test(target) ? target : `${cwd}\\${target.replace(/\//g, '\\')}`;
@@ -396,6 +419,46 @@ export function handleWindows(
       return { lines, newState };
     }
 
+    // ── Rename-Item: a new name, in the same folder ───────────────────────────
+    case 'rename-item':
+    case 'ren':
+    case 'rni': {
+      if (env !== 'windows') return null;
+      const parsed = parsePsArgs(RENAME_ITEM, args);
+      if (!('switches' in parsed)) return { lines: [parsed], newState };
+      const skipped = psNotSimulated(RENAME_ITEM, parsed, ['PassThru', 'Credential', 'Confirm']);
+      if (skipped) return { lines: skipped, newState };
+      const source = parsed.values.LiteralPath ?? parsed.values.Path;
+      const newName = parsed.values.NewName;
+      const fail = (text: string): CommandOutput => ({ lines: [{ text: `Rename-Item: ${text}`, type: 'error' }], newState, status: 1 });
+      if (!source || !newName) return fail('Cannot process command because of one or more missing mandatory parameters: Path, NewName. Exemple : Rename-Item ancien.txt nouveau.txt');
+      if (/[\\/]/.test(newName)) return fail('Cannot rename the specified target, because it represents a path or device name.');
+      const missing = (p: string) => { const read = deps.readFile(newState, p); return 'error' in read && read.error === 'missing'; };
+      if (missing(source)) return fail(`Cannot find path '${deps.winPath(newState, source)}' because it does not exist.`);
+      const target = `${source.replace(/[^\\/]*[\\/]?$/, '')}${newName}`;
+      const [from, to] = [deps.winPath(newState, source), deps.winPath(newState, target)];
+      const caseOnly = from.toLowerCase() === to.toLowerCase();
+      // `-WhatIf` says what would be renamed, and renames nothing: not even a name already taken stops it.
+      if (parsed.switches.has('WhatIf')) {
+        const what = deps.childCount(newState, source) === undefined ? 'File' : 'Directory';
+        return { lines: [{ text: `What if: Performing the operation "Rename ${what}" on target "Item: ${from} Destination: ${to}".`, type: 'info' }], newState };
+      }
+      // A folder cannot take its own name, even in another case; a file that keeps its name is left alone.
+      if (caseOnly && deps.childCount(newState, source) !== undefined) return fail('Source and destination path must be different.');
+      if (caseOnly && from.split('\\').pop() === newName && source.split(/[\\/]/).pop() === newName) return { lines: [], newState };
+      if (!caseOnly && !missing(target)) return fail('Cannot create a file when that file already exists.');
+      const { lines, newRoot, newCwd } = deps.cmdMv(newState, ['--', source, target]);
+      if (newRoot) newState = { ...newState, root: newRoot };
+      if (newCwd) newState = { ...newState, cwd: newCwd };
+      return { lines: psErrors('Rename-Item', lines, newState, env, deps), newState };
+    }
+
+    // ── `cd..` and `cd\`: functions PowerShell defines ─────────────────────────
+    case 'cd..':
+    case 'cd\\':
+      if (env !== 'windows') return null;
+      return handleWindows('set-location', [cmd === 'cd..' ? '..' : '/'], newState, env, deps);
+
     // ── cp equivalents ────────────────────────────────────────────────────────
     case 'copy-item':
     case 'cpi':
@@ -404,9 +467,14 @@ export function handleWindows(
       if (!('switches' in parsed)) return { lines: [parsed], newState };
       const skipped = psNotSimulated(COPY_ITEM, parsed, ['Container', 'Filter', 'Include', 'Exclude', 'PassThru', 'Credential', 'WhatIf', 'Confirm', 'FromSession', 'ToSession']);
       if (skipped) return { lines: skipped, newState };
+      if (parsed.values.Path === undefined && parsed.values.LiteralPath === undefined) {
+        return { lines: [{ text: 'Copy-Item: Cannot process command because of one or more missing mandatory parameters: Path.', type: 'error' }], newState };
+      }
       const cpSources = psPaths(parsed, newState, deps);
       if (cpSources === 'none') return { lines: [], newState };
       const cpArgs = psSourceAndDestination(cpSources, parsed);
+      // Without a destination, Copy-Item copies into the current folder.
+      if (parsed.values.Destination === undefined) cpArgs.push('.');
       // -Recurse copies a folder with its content, like `cp -r`. Without it,
       // Copy-Item still copies the folder, empty.
       const [source, destination] = cpArgs;
@@ -439,7 +507,10 @@ export function handleWindows(
         const isFile = (p: string) => 'content' in read(p);
         const is = (p: string, error: 'missing' | 'directory') => { const r = read(p); return 'error' in r && r.error === error; };
         // Move-Item does not overwrite a file without -Force.
-        if (isFile(source) && isFile(destination) && !parsed.switches.has('Force')) {
+        const onDisk = deps.winPath(newState, destination);
+        // `Move-Item notes.txt Notes.txt`: the same file, whose name changes case.
+        const caseOnly = deps.winPath(newState, source) === onDisk && !onDisk.endsWith(destination.split(/[\\/]/).pop() ?? '');
+        if (!caseOnly && isFile(source) && isFile(destination) && !parsed.switches.has('Force')) {
           return { lines: [{ text: 'Move-Item: Cannot create a file when that file already exists.', type: 'error' }], newState };
         }
         // A missing `dir/` in an existing folder is no folder to move into: PowerShell renames the file to `dir`.
@@ -488,7 +559,11 @@ export function handleWindows(
 
     // ── echo equivalents ──────────────────────────────────────────────────────
     case 'write-host':
-      return { lines: deps.cmdEcho(args.filter((a) => !a.startsWith('-'))), newState, toHost: true };
+    {
+      // `-ForegroundColor Green`: the colour is not part of the text.
+      const text = args.filter((a, i) => !a.startsWith('-') && !/^-(?:f\w*|b\w*|s\w*)$/i.test(args[i - 1] ?? ''));
+      return { lines: deps.cmdEcho(text), newState, toHost: true, ...(args.some((a) => /^-non\w*$/i.test(a)) ? { openEnded: true } : {}) };
+    }
     case 'write-output':
       // One object per argument, so one line each (`Write-Host` puts them side by side).
       return { lines: args.filter((a) => !a.startsWith('-')).flatMap((a) => deps.cmdEcho([a])), newState };
@@ -535,7 +610,10 @@ export function handleWindows(
         pattern = nonFlags[0] ?? '';
         filePath = nonFlags[1] ?? '';
       }
-      if (filePath && 'error' in deps.readFile(newState, filePath)) {
+      if (!pattern || !filePath) {
+        return { lines: [{ text: 'Select-String: Cannot process command because of one or more missing mandatory parameters: Path. Exemple : Select-String motif fichier.txt', type: 'error' }], newState, status: 1 };
+      }
+      if ('error' in deps.readFile(newState, filePath)) {
         return { lines: [{ text: `Select-String: Cannot find path '${deps.winPath(newState, filePath)}' because it does not exist.`, type: 'error' }], newState };
       }
       // Case-insensitive unless -CaseSensitive; each match reads `<file>:<line>:<text>`, like PowerShell.
@@ -544,7 +622,8 @@ export function handleWindows(
       const found = deps.cmdGrep(newState, [caseSensitive ? '-n' : '-in', ...(invert ? ['-v'] : []), pattern, filePath]);
       const shown = filePath.replace(/\//g, '\\');
       return {
-        lines: found.map((l) => (l.type === 'output' ? { ...l, text: `${shown}:${l.text}` } : l)),
+        // The search is grep's; the errors are Select-String's.
+        lines: found.map((l) => (l.type === 'output' ? { ...l, text: `${shown}:${l.text}` } : { ...l, text: l.text.replace(/^grep:/, 'Select-String:') })),
         newState,
         // No match is not a failure for a cmdlet ($? stays True); only grep returns 1.
         status: found.some((l) => l.type === 'error') ? 1 : 0,
@@ -629,6 +708,21 @@ export function handleWindows(
     case 'set-netfirewallprofile': {
       if (env !== 'windows') return null;
       const { lines, state: after } = runFirewallProfile(newState, cmd, args);
+      return psResult(lines, after);
+    }
+
+    case 'get-netipaddress':
+    case 'get-netipconfiguration':
+      return env === 'windows' ? psResult([{ text: `${cmd === 'get-netipaddress' ? 'Get-NetIPAddress' : 'Get-NetIPConfiguration'} n'est pas simulé ici. Essayez : ipconfig`, type: 'info' }], newState) : null;
+
+    case 'get-netfirewallrule':
+    case 'new-netfirewallrule':
+    case 'set-netfirewallrule':
+    case 'enable-netfirewallrule':
+    case 'disable-netfirewallrule':
+    case 'remove-netfirewallrule': {
+      if (env !== 'windows') return null;
+      const { lines, state: after } = runFirewallRule(newState, cmd, args);
       return psResult(lines, after);
     }
 
@@ -744,6 +838,7 @@ export const WINDOWS_COMMANDS = new Set([
   'new-item', 'ni',
   'copy-item', 'cpi', 'copy',
   'move-item', 'mi', 'move',
+  'rename-item', 'ren', 'rni', 'cd..', 'cd\\',
   'remove-item', 'ri', 'del', 'erase',
   'write-host', 'write-output',
   'get-process', 'gps',
@@ -752,6 +847,7 @@ export const WINDOWS_COMMANDS = new Set([
   'clear-host', 'cls',
   'md',
   'get-acl', 'icacls', 'takeown', 'get-filehash', 'get-netfirewallprofile', 'set-netfirewallprofile',
+  'get-netipaddress', 'get-netipconfiguration', 'get-netfirewallrule', 'new-netfirewallrule', 'set-netfirewallrule', 'enable-netfirewallrule', 'disable-netfirewallrule', 'remove-netfirewallrule',
   'get-psdrive', 'gdr', 'compress-archive', 'expand-archive',
   'get-nettcpconnection', 'get-winevent', 'format-hex', 'fhx', 'netstat', 'quser', 'query',
   'get-job', 'receive-job', 'stop-job', 'start-job',

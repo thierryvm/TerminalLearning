@@ -1,11 +1,15 @@
 import { Lightbulb, AlertTriangle, Info } from 'lucide-react';
 import type { ContentBlock, EnvId } from '@/app/data/curriculum';
+import { showAccount } from '@/app/data/commands/account';
 import { renderInlineMarkdown } from '@/lib/renderInlineMarkdown';
 
-/** One block of a lesson's theory. Shared by the lesson page and its prerendered reading view. */
-export function BlockRenderer({ block, env = 'linux' }: { block: ContentBlock; env?: EnvId }) {
+/**
+ * One block of a lesson's theory. Shared by the lesson page and its
+ * prerendered reading view. `account`: the learner's name in the terminal, shown instead of `user`.
+ */
+export function BlockRenderer({ block, env = 'linux', account }: { block: ContentBlock; env?: EnvId; account?: string }) {
   // Resolve env-specific content/label, falling back to defaults
-  const content = block.contentByEnv?.[env] ?? block.content;
+  const content = showAccount(block.contentByEnv?.[env] ?? block.content, account);
   const label = block.labelByEnv?.[env] ?? block.label;
 
   // Inline markdown (code + bold) shared with tests — see renderInlineMarkdown.
@@ -14,7 +18,7 @@ export function BlockRenderer({ block, env = 'linux' }: { block: ContentBlock; e
   switch (block.type) {
     case 'text':
       return (
-        <p className="text-[var(--github-text-primary)] leading-7 text-[0.9375rem]">{renderText(content)}</p>
+        <p className="text-[var(--github-text-primary)] leading-7 text-[0.9375rem] whitespace-pre-line">{renderText(content)}</p>
       );
 
     case 'code':
@@ -55,7 +59,7 @@ export function BlockRenderer({ block, env = 'linux' }: { block: ContentBlock; e
       return (
         <div className="tl-callout tl-callout-tip flex gap-3 rounded-lg py-3 pl-4 pr-3">
           <Lightbulb size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
-          <p className="text-[var(--github-text-primary)] text-sm leading-relaxed">{renderText(content)}</p>
+          <p className="text-[var(--github-text-primary)] text-sm leading-relaxed whitespace-pre-line">{renderText(content)}</p>
         </div>
       );
 
@@ -63,7 +67,7 @@ export function BlockRenderer({ block, env = 'linux' }: { block: ContentBlock; e
       return (
         <div className="tl-callout tl-callout-warning flex gap-3 rounded-lg py-3 pl-4 pr-3">
           <AlertTriangle size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
-          <p className="text-[var(--github-text-primary)] text-sm leading-relaxed">{renderText(content)}</p>
+          <p className="text-[var(--github-text-primary)] text-sm leading-relaxed whitespace-pre-line">{renderText(content)}</p>
         </div>
       );
 
@@ -71,7 +75,7 @@ export function BlockRenderer({ block, env = 'linux' }: { block: ContentBlock; e
       return (
         <div className="tl-callout tl-callout-info flex gap-3 rounded-lg py-3 pl-4 pr-3">
           <Info size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
-          <p className="text-[var(--github-text-primary)] text-sm leading-relaxed">{renderText(content)}</p>
+          <p className="text-[var(--github-text-primary)] text-sm leading-relaxed whitespace-pre-line">{renderText(content)}</p>
         </div>
       );
 

@@ -2,56 +2,24 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useEnvironment, ENV_META } from '../../context/EnvironmentContext';
 import type { SelectedEnvironment } from '../../context/EnvironmentContext';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { TerminalLineText } from '../TerminalLineText';
 import { ENV_GLOW } from './envGlow';
+import { DEMO_HOST, SEQUENCES, type StepOutput } from './terminalSequences';
 
 interface TerminalLine {
   type: 'prompt' | 'output';
   text: string;
+  parts?: StepOutput['parts'];
   /** Folder the command was typed in, below the home folder ('' = home): the prompt shows it. */
   dir?: string;
 }
-
-/** A step of the demo; `into` is the folder a `cd` step enters, so the next prompts show it. */
-interface Step {
-  command: string;
-  output: string[];
-  into?: string;
-}
-
-// ─── Per-environment sequences ────────────────────────────────────────────────
-// What a real shell prints (GNU bash, macOS zsh, PowerShell 7): `ls` sorts its
-// names and adds no `/` to folders; PowerShell answers Get-Location with a table.
-
-const SEQUENCES: Record<SelectedEnvironment, Step[]> = {
-  linux: [
-    { command: 'pwd', output: ['/home/user'] },
-    { command: 'ls', output: ['documents  downloads  notes.txt  projects'] },
-    { command: 'cd projects', output: [], into: 'projects' },
-    { command: 'mkdir my-app', output: [] },
-    { command: 'ls', output: ['my-app'] },
-  ],
-  macos: [
-    { command: 'pwd', output: ['/Users/user'] },
-    { command: 'ls', output: ['Desktop  Documents  Downloads  notes.txt  projects'] },
-    { command: 'cd projects', output: [], into: 'projects' },
-    { command: 'mkdir my-app', output: [] },
-    { command: 'ls', output: ['my-app'] },
-  ],
-  windows: [
-    { command: 'Get-Location', output: ['', 'Path', '----', 'C:\\Users\\user', ''] },
-    { command: 'Set-Location projects', output: [], into: 'projects' },
-    { command: 'New-Item -ItemType Directory my-app | Out-Null', output: [] },
-    { command: 'Test-Path my-app', output: ['True'] },
-    { command: 'Get-ChildItem -Name', output: ['my-app'] },
-  ],
-};
 
 // ─── Per-environment title bar label ─────────────────────────────────────────
 
 const TITLE_LABELS: Record<SelectedEnvironment, string> = {
   linux: 'terminal — bash',
   macos: 'terminal — zsh',
-  windows: 'Windows PowerShell',
+  windows: 'terminal — PowerShell',
 };
 
 const NO_LINES: TerminalLine[] = [];
@@ -73,7 +41,7 @@ function buildStaticLines(env: SelectedEnvironment): TerminalLine[] {
   const dirs = stepDirs(env);
   return SEQUENCES[env].flatMap((step, i) => [
     { type: 'prompt' as const, text: step.command, dir: dirs[i] },
-    ...step.output.map<TerminalLine>((text) => ({ type: 'output', text })),
+    ...step.output.map<TerminalLine>((line) => ({ type: 'output', ...line })),
   ]);
 }
 
@@ -90,7 +58,7 @@ function PromptSpan({ env, dir = '' }: { env: SelectedEnvironment; dir?: string 
   if (env === 'linux') {
     return (
       <>
-        <span className="text-emerald-400">user@terminal</span>
+        <span className="text-emerald-400">user@{DEMO_HOST}</span>
         <span className="text-[var(--github-text-secondary)]">:</span>
         <span className="text-blue-400">{dir ? `~/${dir}` : '~'}</span>
         <span className="text-[var(--github-text-secondary)]">$ </span>
@@ -100,8 +68,9 @@ function PromptSpan({ env, dir = '' }: { env: SelectedEnvironment; dir?: string 
   if (env === 'macos') {
     return (
       <>
-        <span className="text-violet-400">➜</span>
-        <span className="text-[var(--github-text-secondary)]">{`  ${dir ? `~/${dir}` : '~'} `}</span>
+        {/* zsh on a new Mac: PS1="%n@%m %1~ %# ", the last folder only. */}
+        <span className="text-violet-400">user@{DEMO_HOST}</span>
+        <span className="text-[var(--github-text-secondary)]">{` ${dir ? dir.split('/').pop() : '~'} % `}</span>
       </>
     );
   }
@@ -192,15 +161,10 @@ export function TerminalPreview() {
 
             await new Promise<void>((r) => { timeoutRef.current = setTimeout(r, 120); });
 
-            for (const out of step.output) {
-              if (run.cancelled) return;
-              setAnimatedLines((prev) => [...prev, { type: 'output', text: out }]);
-              await new Promise<void>((r) => { timeoutRef.current = setTimeout(r, PAUSE_AFTER_OUTPUT); });
-            }
-
-            if (step.output.length === 0) {
-              await new Promise<void>((r) => { timeoutRef.current = setTimeout(r, PAUSE_AFTER_OUTPUT); });
-            }
+            // A shell prints its whole answer at once, not line by line.
+            if (run.cancelled) return;
+            setAnimatedLines((prev) => [...prev, ...step.output.map<TerminalLine>((line) => ({ type: 'output', ...line }))]);
+            await new Promise<void>((r) => { timeoutRef.current = setTimeout(r, PAUSE_AFTER_OUTPUT); });
           }
 
           await new Promise<void>((r) => { timeoutRef.current = setTimeout(r, PAUSE_BEFORE_RESTART); });
@@ -250,7 +214,7 @@ export function TerminalPreview() {
               </div>
             ) : (
               // A blank line of output keeps its height (PowerShell frames its tables with them).
-              <div className="text-[var(--github-text-secondary)] pl-1 whitespace-pre-wrap">{line.text || '\u00a0'}</div>
+              <div className="text-[var(--github-text-secondary)] pl-1 whitespace-pre-wrap">{line.text ? <TerminalLineText text={line.text} parts={line.parts} environment={selectedEnv} /> : '\u00a0'}</div>
             )}
           </div>
         ))}

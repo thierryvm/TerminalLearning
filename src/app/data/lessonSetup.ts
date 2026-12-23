@@ -94,6 +94,16 @@ export function file(content: string, permissions: string): FSNode {
   return { type: 'file', content, permissions, owner: 'user', group: 'user', size: content.length };
 }
 
+/** Files the learner owns, in their home folder or in `folder` under it. */
+export function withOwnFiles(state: TerminalState, env: TerminalEnv, files: Record<string, string>, folder?: string): TerminalState {
+  const group = env === 'macos' ? 'staff' : 'user';
+  const own = (node: FSNode): FSNode => ({ ...node, group });
+  const dir = ['home', 'user', ...(folder ? folder.split('/') : [])];
+  let root = folder ? withNode(state.root, dir, own({ type: 'directory', permissions: 'drwxr-xr-x', owner: 'user', group, children: {} })) : state.root;
+  for (const [name, content] of Object.entries(files)) root = withNode(root, [...dir, name], own(file(content, '-rw-r--r--')));
+  return { ...state, root };
+}
+
 /**
  * A commit on `branch` (created from the current branch if needed) that
  * changes `files` (content as git sees it, final newline included). When the
@@ -258,13 +268,15 @@ export const gitRepoWithWorkflow: LessonSetup = {
 /**
  * The PowerShell profile that `$PROFILE` points to (see terminalEngine), so
  * `cat $PROFILE` shows a real profile instead of "file not found". It lives in
- * ~/documents, the simulated C:\Users\user\Documents; on Linux and macOS it is
+ * ~/Documents, the simulated C:\Users\user\Documents; on Linux and macOS it is
  * just a folder the lesson never mentions.
  */
 export const powershellProfile: LessonSetup = {
-  apply: (s) => ({
+  apply: (s, env) => ({
     ...s,
-    root: withNode(s.root, ['home', 'user', 'documents', 'PowerShell'], {
+    // A profile that exists has been read at startup: this account already allows its scripts.
+    ...(env === 'windows' ? { executionPolicy: 'RemoteSigned' } : {}),
+    root: withNode(s.root, ['home', 'user', 'Documents', 'PowerShell'], {
       type: 'directory',
       permissions: 'drwxr-xr-x',
       owner: 'user',
@@ -340,20 +352,20 @@ export const stuckServer: LessonSetup = {
 };
 
 /**
- * `~/documents/rapport.txt` was created with sudo: it belongs to root, the
+ * `~/Documents/rapport.txt` was created with sudo: it belongs to root, the
  * learner can read it but no longer owns it. The chown exercise is to see it
  * and take it back.
  */
 export const rootOwnedReport: LessonSetup = {
   apply: (s) => ({
     ...s,
-    root: withNode(s.root, ['home', 'user', 'documents', 'rapport.txt'], {
+    root: withNode(s.root, ['home', 'user', 'Documents', 'rapport.txt'], {
       ...file('Rapport du mois : à compléter', '-rw-r--r--'),
       owner: 'root',
       group: 'root',
     }),
   }),
-  note: 'Le fichier documents/rapport.txt appartient à root.',
+  note: 'Le fichier Documents/rapport.txt appartient à root.',
   noteByEnv: { windows: '' },
 };
 
@@ -394,7 +406,7 @@ export const suidAudit: LessonSetup = {
 };
 
 /**
- * The tidy-up mission of the Files module: ~/downloads as it often looks.
+ * The tidy-up mission of the Files module: ~/Downloads as it often looks.
  * Two invoices, two photos and meeting notes in a heap, plus an empty folder
  * `ancien` left behind. Fake files: a short line of text each.
  */
@@ -402,19 +414,19 @@ export const messyDownloads: LessonSetup = {
   apply: (s) => {
     let root = s.root;
     const put = (name: string, content: string) => {
-      root = withNode(root, ['home', 'user', 'downloads', name], file(content, '-rw-r--r--'));
+      root = withNode(root, ['home', 'user', 'Downloads', name], file(content, '-rw-r--r--'));
     };
     put('facture-janvier.pdf', 'Facture de janvier (simulée)');
     put('facture-fevrier.pdf', 'Facture de février (simulée)');
     put('photo-plage.jpg', 'Photo de plage (simulée)');
     put('photo-chat.jpg', 'Photo du chat (simulée)');
     put('notes-reunion.txt', 'Réunion du lundi : préparer le planning');
-    root = withNode(root, ['home', 'user', 'downloads', 'ancien'], {
+    root = withNode(root, ['home', 'user', 'Downloads', 'ancien'], {
       type: 'directory', permissions: 'drwxr-xr-x', owner: 'user', group: 'user', children: {},
     });
     return { ...s, root };
   },
-  note: 'Le dossier downloads est en désordre : factures, photos et notes mélangées.',
+  note: 'Le dossier Downloads est en désordre : factures, photos et notes mélangées.',
 };
 
 /** shell-history: where each shell keeps the history it saved on disk. */
@@ -501,6 +513,9 @@ export const reconTarget: LessonSetup = {
     let root = systemDir(s.root, ['etc']);
     root = withNode(root, ['etc', 'passwd'], owned(PASSWD_LINES.join('\n')));
     root = withNode(root, ['etc', 'os-release'], owned(OS_RELEASE.join('\n')));
+    // Only root reads the fingerprints of the passwords; none is real here (`*`).
+    const shadow = PASSWD_LINES.map((line) => `${line.split(':')[0]}:*:19800:0:99999:7:::`).join('\n');
+    root = withNode(root, ['etc', 'shadow'], { ...file(shadow, '-rw-r-----'), owner: 'root', group: 'shadow' });
     return { ...s, root };
   },
   note: 'Vous êtes connecté à la machine à auditer, avec l\'autorisation écrite de son propriétaire.',

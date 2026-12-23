@@ -19,19 +19,3 @@ export function cdError(env: TerminalEnv, what: string, reason: string): OutputL
     : `bash: cd: ${what}: ${reason}`;
   return { text, type: 'error' };
 }
-
-/** Words that open a loop, a condition or a function: several lines of shell the simulator does not run. */
-const UNIX_KEYWORDS = new Set(['if', 'then', 'elif', 'else', 'fi', 'for', 'while', 'until', 'do', 'done', 'case', 'esac', 'function', 'select']);
-const POWERSHELL_KEYWORDS = new Set(['if', 'elseif', 'else', 'for', 'foreach', 'while', 'do', 'switch', 'function', 'try', 'catch', 'finally', 'param']);
-
-/** The note shown for `for f in *.txt; do …`, or null when the line is an ordinary command. */
-export function controlKeywordNote(line: string, env: TerminalEnv): OutputLine | null {
-  const word = /^[a-z]+(?=$|[\s({;])/i.exec(line)?.[0];
-  const isFunction = env !== 'windows' && /^[A-Za-z_]\w*\s*\(\)/.test(line);
-  const known = word !== undefined && (env === 'windows' ? POWERSHELL_KEYWORDS.has(word.toLowerCase()) : UNIX_KEYWORDS.has(word));
-  if (!known && !isFunction) return null;
-  return {
-    text: "Les boucles, les conditions et les fonctions (for, while, if…) ne sont pas simulées dans ce terminal d'entraînement. Elles fonctionnent dans un vrai terminal.",
-    type: 'info',
-  };
-}

@@ -1,0 +1,544 @@
+{
+ "starship": {
+  "segments": {
+   "commands": [
+    [
+     "format",
+     "$directory$git_branch$character"
+    ]
+   ],
+   "file": "format = \"$directory$git_branch$character\"\n",
+   "prompts": {
+    "home": "\n\u001b[1;36m~\u001b[0m \u001b[1;32m\u276f\u001b[0m ",
+    "clean": "\n\u001b[1;36mprojets\u001b[0m on \u001b[1;35m\ue0a0 main\u001b[0m \u001b[1;32m\u276f\u001b[0m ",
+    "sub": "\n\u001b[1;36mprojets/src\u001b[0m on \u001b[1;35m\ue0a0 main\u001b[0m \u001b[1;32m\u276f\u001b[0m ",
+    "failed": "\n\u001b[1;36mprojets\u001b[0m on \u001b[1;35m\ue0a0 main\u001b[0m \u001b[1;31m\u276f\u001b[0m ",
+    "mod": "\n\u001b[1;36mprojets\u001b[0m on \u001b[1;35m\ue0a0 main\u001b[0m \u001b[1;32m\u276f\u001b[0m ",
+    "untracked+mod": "\n\u001b[1;36mprojets\u001b[0m on \u001b[1;35m\ue0a0 main\u001b[0m \u001b[1;32m\u276f\u001b[0m "
+   }
+  },
+  "sobre": {
+   "commands": [
+    [
+     "format",
+     "$directory$git_branch$git_status$character"
+    ],
+    [
+     "directory.style",
+     "bg:#334155 fg:#e2e8f0"
+    ],
+    [
+     "git_branch.style",
+     "#7dd3fc"
+    ],
+    [
+     "character.success_symbol",
+     "[\u276f](#94a3b8)"
+    ],
+    [
+     "add_newline",
+     "false"
+    ]
+   ],
+   "file": "format = \"$directory$git_branch$git_status$character\"\nadd_newline = false\n\n[directory]\nstyle = \"bg:#334155 fg:#e2e8f0\"\n\n[git_branch]\nstyle = \"#7dd3fc\"\n\n[character]\nsuccess_symbol = \"[\u276f](#94a3b8)\"\n",
+   "prompts": {
+    "home": "\u001b[48;2;51;65;85;38;2;226;232;240m~\u001b[0m \u001b[38;2;148;163;184m\u276f\u001b[0m ",
+    "clean": "\u001b[48;2;51;65;85;38;2;226;232;240mprojets\u001b[0m on \u001b[38;2;125;211;252m\ue0a0 main\u001b[0m \u001b[38;2;148;163;184m\u276f\u001b[0m ",
+    "sub": "\u001b[48;2;51;65;85;38;2;226;232;240mprojets/src\u001b[0m on \u001b[38;2;125;211;252m\ue0a0 main\u001b[0m \u001b[38;2;148;163;184m\u276f\u001b[0m ",
+    "failed": "\u001b[48;2;51;65;85;38;2;226;232;240mprojets\u001b[0m on \u001b[38;2;125;211;252m\ue0a0 main\u001b[0m \u001b[1;31m\u276f\u001b[0m ",
+    "mod": "\u001b[48;2;51;65;85;38;2;226;232;240mprojets\u001b[0m on \u001b[38;2;125;211;252m\ue0a0 main\u001b[0m \u001b[1;31m[!]\u001b[0m \u001b[38;2;148;163;184m\u276f\u001b[0m ",
+    "untracked+mod": "\u001b[48;2;51;65;85;38;2;226;232;240mprojets\u001b[0m on \u001b[38;2;125;211;252m\ue0a0 main\u001b[0m \u001b[1;31m[!?]\u001b[0m \u001b[38;2;148;163;184m\u276f\u001b[0m "
+   }
+  },
+  "encadre": {
+   "commands": [
+    [
+     "directory.format",
+     "[ $path ]($style) "
+    ],
+    [
+     "directory.style",
+     "bold bg:#334155 fg:#e2e8f0"
+    ],
+    [
+     "git_branch.format",
+     "[ $symbol$branch ]($style) "
+    ],
+    [
+     "git_branch.style",
+     "bg:#475569 fg:#e2e8f0"
+    ]
+   ],
+   "file": "[directory]\nformat = \"[ $path ]($style) \"\nstyle = \"bold bg:#334155 fg:#e2e8f0\"\n\n[git_branch]\nformat = \"[ $symbol$branch ]($style) \"\nstyle = \"bg:#475569 fg:#e2e8f0\"\n",
+   "prompts": {
+    "home": "\n\u001b[1;48;2;51;65;85;38;2;226;232;240m ~ \u001b[0m \n\u001b[1;32m\u276f\u001b[0m ",
+    "clean": "\n\u001b[1;48;2;51;65;85;38;2;226;232;240m projets \u001b[0m \u001b[48;2;71;85;105;38;2;226;232;240m \ue0a0 main \u001b[0m \n\u001b[1;32m\u276f\u001b[0m ",
+    "sub": "\n\u001b[1;48;2;51;65;85;38;2;226;232;240m projets/src \u001b[0m \u001b[48;2;71;85;105;38;2;226;232;240m \ue0a0 main \u001b[0m \n\u001b[1;32m\u276f\u001b[0m ",
+    "failed": "\n\u001b[1;48;2;51;65;85;38;2;226;232;240m projets \u001b[0m \u001b[48;2;71;85;105;38;2;226;232;240m \ue0a0 main \u001b[0m \n\u001b[1;31m\u276f\u001b[0m ",
+    "mod": "\n\u001b[1;48;2;51;65;85;38;2;226;232;240m projets \u001b[0m \u001b[48;2;71;85;105;38;2;226;232;240m \ue0a0 main \u001b[0m \u001b[1;31m[!]\u001b[0m \n\u001b[1;32m\u276f\u001b[0m ",
+    "untracked+mod": "\n\u001b[1;48;2;51;65;85;38;2;226;232;240m projets \u001b[0m \u001b[48;2;71;85;105;38;2;226;232;240m \ue0a0 main \u001b[0m \u001b[1;31m[!?]\u001b[0m \n\u001b[1;32m\u276f\u001b[0m "
+   }
+  },
+  "palette": {
+   "commands": [
+    [
+     "palette",
+     "sobre"
+    ],
+    [
+     "palettes.sobre.fond",
+     "#334155"
+    ],
+    [
+     "palettes.sobre.texte",
+     "#e2e8f0"
+    ],
+    [
+     "directory.style",
+     "bg:fond fg:texte"
+    ],
+    [
+     "git_branch.style",
+     "texte"
+    ]
+   ],
+   "file": "palette = \"sobre\"\n\n[palettes]\n\n[palettes.sobre]\nfond = \"#334155\"\ntexte = \"#e2e8f0\"\n\n[directory]\nstyle = \"bg:fond fg:texte\"\n\n[git_branch]\nstyle = \"texte\"\n",
+   "prompts": {
+    "home": "\n\u001b[48;2;51;65;85;38;2;226;232;240m~\u001b[0m \n\u001b[1;32m\u276f\u001b[0m ",
+    "clean": "\n\u001b[48;2;51;65;85;38;2;226;232;240mprojets\u001b[0m on \u001b[38;2;226;232;240m\ue0a0 main\u001b[0m \n\u001b[1;32m\u276f\u001b[0m ",
+    "sub": "\n\u001b[48;2;51;65;85;38;2;226;232;240mprojets/src\u001b[0m on \u001b[38;2;226;232;240m\ue0a0 main\u001b[0m \n\u001b[1;32m\u276f\u001b[0m ",
+    "failed": "\n\u001b[48;2;51;65;85;38;2;226;232;240mprojets\u001b[0m on \u001b[38;2;226;232;240m\ue0a0 main\u001b[0m \n\u001b[1;31m\u276f\u001b[0m ",
+    "mod": "\n\u001b[48;2;51;65;85;38;2;226;232;240mprojets\u001b[0m on \u001b[38;2;226;232;240m\ue0a0 main\u001b[0m \u001b[1;31m[!]\u001b[0m \n\u001b[1;32m\u276f\u001b[0m ",
+    "untracked+mod": "\n\u001b[48;2;51;65;85;38;2;226;232;240mprojets\u001b[0m on \u001b[38;2;226;232;240m\ue0a0 main\u001b[0m \u001b[1;31m[!?]\u001b[0m \n\u001b[1;32m\u276f\u001b[0m "
+   }
+  },
+  "inconnue": {
+   "commands": [
+    [
+     "directory.style",
+     "bg:nope"
+    ]
+   ],
+   "file": "[directory]\nstyle = \"bg:nope\"\n",
+   "prompts": {
+    "home": "\n~ \n\u001b[1;32m\u276f\u001b[0m ",
+    "clean": "\nprojets on \u001b[1;35m\ue0a0 main\u001b[0m \n\u001b[1;32m\u276f\u001b[0m ",
+    "sub": "\nprojets/src on \u001b[1;35m\ue0a0 main\u001b[0m \n\u001b[1;32m\u276f\u001b[0m ",
+    "failed": "\nprojets on \u001b[1;35m\ue0a0 main\u001b[0m \n\u001b[1;31m\u276f\u001b[0m ",
+    "mod": "\nprojets on \u001b[1;35m\ue0a0 main\u001b[0m \u001b[1;31m[!]\u001b[0m \n\u001b[1;32m\u276f\u001b[0m ",
+    "untracked+mod": "\nprojets on \u001b[1;35m\ue0a0 main\u001b[0m \u001b[1;31m[!?]\u001b[0m \n\u001b[1;32m\u276f\u001b[0m "
+   }
+  },
+  "noms": {
+   "commands": [
+    [
+     "directory.style",
+     "bright-blue"
+    ],
+    [
+     "git_branch.style",
+     "244 italic"
+    ],
+    [
+     "character.success_symbol",
+     ">"
+    ],
+    [
+     "git_branch.symbol",
+     "git "
+    ]
+   ],
+   "file": "[directory]\nstyle = \"bright-blue\"\n\n[git_branch]\nstyle = \"244 italic\"\nsymbol = \"git \"\n\n[character]\nsuccess_symbol = \">\"\n",
+   "prompts": {
+    "home": "\n\u001b[94m~\u001b[0m \n> ",
+    "clean": "\n\u001b[94mprojets\u001b[0m on \u001b[3;38;5;244mgit main\u001b[0m \n> ",
+    "sub": "\n\u001b[94mprojets/src\u001b[0m on \u001b[3;38;5;244mgit main\u001b[0m \n> ",
+    "failed": "\n\u001b[94mprojets\u001b[0m on \u001b[3;38;5;244mgit main\u001b[0m \n\u001b[1;31m\u276f\u001b[0m ",
+    "mod": "\n\u001b[94mprojets\u001b[0m on \u001b[3;38;5;244mgit main\u001b[0m \u001b[1;31m[!]\u001b[0m \n> ",
+    "untracked+mod": "\n\u001b[94mprojets\u001b[0m on \u001b[3;38;5;244mgit main\u001b[0m \u001b[1;31m[!?]\u001b[0m \n> "
+   }
+  },
+  "chemin": {
+   "commands": [
+    [
+     "directory.truncation_length",
+     "1"
+    ],
+    [
+     "directory.truncate_to_repo",
+     "false"
+    ],
+    [
+     "directory.style",
+     "blue"
+    ]
+   ],
+   "file": "[directory]\ntruncation_length = 1\ntruncate_to_repo = false\nstyle = \"blue\"\n",
+   "prompts": {
+    "home": "\n\u001b[34m~\u001b[0m \n\u001b[1;32m\u276f\u001b[0m ",
+    "clean": "\n\u001b[34mprojets\u001b[0m on \u001b[1;35m\ue0a0 main\u001b[0m \n\u001b[1;32m\u276f\u001b[0m ",
+    "sub": "\n\u001b[34msrc\u001b[0m on \u001b[1;35m\ue0a0 main\u001b[0m \n\u001b[1;32m\u276f\u001b[0m ",
+    "failed": "\n\u001b[34mprojets\u001b[0m on \u001b[1;35m\ue0a0 main\u001b[0m \n\u001b[1;31m\u276f\u001b[0m ",
+    "mod": "\n\u001b[34mprojets\u001b[0m on \u001b[1;35m\ue0a0 main\u001b[0m \u001b[1;31m[!]\u001b[0m \n\u001b[1;32m\u276f\u001b[0m ",
+    "untracked+mod": "\n\u001b[34mprojets\u001b[0m on \u001b[1;35m\ue0a0 main\u001b[0m \u001b[1;31m[!?]\u001b[0m \n\u001b[1;32m\u276f\u001b[0m "
+   }
+  },
+  "chemin2": {
+   "commands": [
+    [
+     "directory.truncation_length",
+     "1"
+    ],
+    [
+     "directory.truncation_symbol",
+     "\u2026/"
+    ]
+   ],
+   "file": "[directory]\ntruncation_length = 1\ntruncation_symbol = \"\u2026/\"\n",
+   "prompts": {
+    "home": "\n\u001b[1;36m~\u001b[0m \n\u001b[1;32m\u276f\u001b[0m ",
+    "clean": "\n\u001b[1;36m\u2026/projets\u001b[0m on \u001b[1;35m\ue0a0 main\u001b[0m \n\u001b[1;32m\u276f\u001b[0m ",
+    "sub": "\n\u001b[1;36m\u2026/src\u001b[0m on \u001b[1;35m\ue0a0 main\u001b[0m \n\u001b[1;32m\u276f\u001b[0m ",
+    "failed": "\n\u001b[1;36m\u2026/projets\u001b[0m on \u001b[1;35m\ue0a0 main\u001b[0m \n\u001b[1;31m\u276f\u001b[0m ",
+    "mod": "\n\u001b[1;36m\u2026/projets\u001b[0m on \u001b[1;35m\ue0a0 main\u001b[0m \u001b[1;31m[!]\u001b[0m \n\u001b[1;32m\u276f\u001b[0m ",
+    "untracked+mod": "\n\u001b[1;36m\u2026/projets\u001b[0m on \u001b[1;35m\ue0a0 main\u001b[0m \u001b[1;31m[!?]\u001b[0m \n\u001b[1;32m\u276f\u001b[0m "
+   }
+  },
+  "toutmais": {
+   "commands": [
+    [
+     "format",
+     "[>](blue) $all"
+    ],
+    [
+     "line_break.disabled",
+     "true"
+    ],
+    [
+     "git_status.disabled",
+     "true"
+    ]
+   ],
+   "file": "format = \"[>](blue) $all\"\n\n[line_break]\ndisabled = true\n\n[git_status]\ndisabled = true\n",
+   "prompts": {
+    "home": "\n\u001b[34m>\u001b[0m \u001b[1;36m~\u001b[0m \u001b[1;32m\u276f\u001b[0m ",
+    "clean": "\n\u001b[34m>\u001b[0m \u001b[1;36mprojets\u001b[0m on \u001b[1;35m\ue0a0 main\u001b[0m \u001b[1;32m\u276f\u001b[0m ",
+    "sub": "\n\u001b[34m>\u001b[0m \u001b[1;36mprojets/src\u001b[0m on \u001b[1;35m\ue0a0 main\u001b[0m \u001b[1;32m\u276f\u001b[0m ",
+    "failed": "\n\u001b[34m>\u001b[0m \u001b[1;36mprojets\u001b[0m on \u001b[1;35m\ue0a0 main\u001b[0m \u001b[1;31m\u276f\u001b[0m ",
+    "mod": "\n\u001b[34m>\u001b[0m \u001b[1;36mprojets\u001b[0m on \u001b[1;35m\ue0a0 main\u001b[0m \u001b[1;32m\u276f\u001b[0m ",
+    "untracked+mod": "\n\u001b[34m>\u001b[0m \u001b[1;36mprojets\u001b[0m on \u001b[1;35m\ue0a0 main\u001b[0m \u001b[1;32m\u276f\u001b[0m "
+   }
+  },
+  "signes": {
+   "commands": [
+    [
+     "git_status.modified",
+     "M$count "
+    ],
+    [
+     "git_status.untracked",
+     "[N](blue)"
+    ],
+    [
+     "git_status.format",
+     "[$all_status]($style)"
+    ],
+    [
+     "git_status.style",
+     "yellow"
+    ]
+   ],
+   "file": "[git_status]\nmodified = \"M$count \"\nuntracked = \"[N](blue)\"\nformat = \"[$all_status]($style)\"\nstyle = \"yellow\"\n",
+   "prompts": {
+    "home": "\n\u001b[1;36m~\u001b[0m \n\u001b[1;32m\u276f\u001b[0m ",
+    "clean": "\n\u001b[1;36mprojets\u001b[0m on \u001b[1;35m\ue0a0 main\u001b[0m \n\u001b[1;32m\u276f\u001b[0m ",
+    "sub": "\n\u001b[1;36mprojets/src\u001b[0m on \u001b[1;35m\ue0a0 main\u001b[0m \n\u001b[1;32m\u276f\u001b[0m ",
+    "failed": "\n\u001b[1;36mprojets\u001b[0m on \u001b[1;35m\ue0a0 main\u001b[0m \n\u001b[1;31m\u276f\u001b[0m ",
+    "mod": "\n\u001b[1;36mprojets\u001b[0m on \u001b[1;35m\ue0a0 main\u001b[0m \u001b[33mM1 \u001b[0m\n\u001b[1;32m\u276f\u001b[0m ",
+    "untracked+mod": "\n\u001b[1;36mprojets\u001b[0m on \u001b[1;35m\ue0a0 main\u001b[0m \u001b[33mM1 \u001b[34mN\u001b[0m\n\u001b[1;32m\u276f\u001b[0m "
+   }
+  },
+  "texte": {
+   "commands": [
+    [
+     "format",
+     "$directory(dans $git_branch)it's \\[ok\\] $character"
+    ]
+   ],
+   "file": "format = '''$directory(dans $git_branch)it's \\[ok\\] $character'''\n",
+   "prompts": {
+    "home": "\n\u001b[1;36m~\u001b[0m it's [ok] \u001b[1;32m\u276f\u001b[0m ",
+    "clean": "\n\u001b[1;36mprojets\u001b[0m dans on \u001b[1;35m\ue0a0 main\u001b[0m it's [ok] \u001b[1;32m\u276f\u001b[0m ",
+    "sub": "\n\u001b[1;36mprojets/src\u001b[0m dans on \u001b[1;35m\ue0a0 main\u001b[0m it's [ok] \u001b[1;32m\u276f\u001b[0m ",
+    "failed": "\n\u001b[1;36mprojets\u001b[0m dans on \u001b[1;35m\ue0a0 main\u001b[0m it's [ok] \u001b[1;31m\u276f\u001b[0m ",
+    "mod": "\n\u001b[1;36mprojets\u001b[0m dans on \u001b[1;35m\ue0a0 main\u001b[0m it's [ok] \u001b[1;32m\u276f\u001b[0m ",
+    "untracked+mod": "\n\u001b[1;36mprojets\u001b[0m dans on \u001b[1;35m\ue0a0 main\u001b[0m it's [ok] \u001b[1;32m\u276f\u001b[0m "
+   }
+  },
+  "casse": {
+   "commands": [
+    [
+     "directory.format",
+     "[$path"
+    ]
+   ],
+   "file": "[directory]\nformat = \"[$path\"\n",
+   "prompts": {
+    "home": "\n\n\u001b[1;32m\u276f\u001b[0m ",
+    "clean": "\non \u001b[1;35m\ue0a0 main\u001b[0m \n\u001b[1;32m\u276f\u001b[0m ",
+    "sub": "\non \u001b[1;35m\ue0a0 main\u001b[0m \n\u001b[1;32m\u276f\u001b[0m ",
+    "failed": "\non \u001b[1;35m\ue0a0 main\u001b[0m \n\u001b[1;31m\u276f\u001b[0m ",
+    "mod": "\non \u001b[1;35m\ue0a0 main\u001b[0m \u001b[1;31m[!]\u001b[0m \n\u001b[1;32m\u276f\u001b[0m ",
+    "untracked+mod": "\non \u001b[1;35m\ue0a0 main\u001b[0m \u001b[1;31m[!?]\u001b[0m \n\u001b[1;32m\u276f\u001b[0m "
+   }
+  },
+  "sans": {
+   "commands": [
+    [
+     "directory.style",
+     "334155"
+    ]
+   ],
+   "file": "[directory]\nstyle = 334155\n",
+   "prompts": {
+    "home": "\n\u001b[1;36m~\u001b[0m \n\u001b[1;32m\u276f\u001b[0m ",
+    "clean": "\n\u001b[1;36mprojets\u001b[0m on \u001b[1;35m\ue0a0 main\u001b[0m \n\u001b[1;32m\u276f\u001b[0m ",
+    "sub": "\n\u001b[1;36mprojets/src\u001b[0m on \u001b[1;35m\ue0a0 main\u001b[0m \n\u001b[1;32m\u276f\u001b[0m ",
+    "failed": "\n\u001b[1;36mprojets\u001b[0m on \u001b[1;35m\ue0a0 main\u001b[0m \n\u001b[1;31m\u276f\u001b[0m ",
+    "mod": "\n\u001b[1;36mprojets\u001b[0m on \u001b[1;35m\ue0a0 main\u001b[0m \u001b[1;31m[!]\u001b[0m \n\u001b[1;32m\u276f\u001b[0m ",
+    "untracked+mod": "\n\u001b[1;36mprojets\u001b[0m on \u001b[1;35m\ue0a0 main\u001b[0m \u001b[1;31m[!?]\u001b[0m \n\u001b[1;32m\u276f\u001b[0m "
+   }
+  },
+  "nom": {
+   "commands": [
+    [
+     "username.show_always",
+     "true"
+    ],
+    [
+     "username.style_user",
+     "#94a3b8"
+    ],
+    [
+     "format",
+     "$username$directory$character"
+    ]
+   ],
+   "file": "format = \"$username$directory$character\"\n[username]\nshow_always = true\nstyle_user = \"#94a3b8\"\n",
+   "prompts": {
+    "home": "\n\u001b[38;2;148;163;184muser\u001b[0m in \u001b[1;36m~\u001b[0m \u001b[1;32m\u276f\u001b[0m ",
+    "clean": "\n\u001b[38;2;148;163;184muser\u001b[0m in \u001b[1;36mprojets\u001b[0m \u001b[1;32m\u276f\u001b[0m ",
+    "sub": "\n\u001b[38;2;148;163;184muser\u001b[0m in \u001b[1;36mprojets/src\u001b[0m \u001b[1;32m\u276f\u001b[0m ",
+    "failed": "\n\u001b[38;2;148;163;184muser\u001b[0m in \u001b[1;36mprojets\u001b[0m \u001b[1;31m\u276f\u001b[0m "
+   }
+  },
+  "guillemets": {
+   "commands": [
+    [
+     "git_branch.symbol",
+     "\"x\""
+    ],
+    [
+     "directory.style",
+     "red"
+    ],
+    [
+     "directory.style",
+     "green"
+    ]
+   ],
+   "file": "[git_branch]\nsymbol = \"x\"\n\n[directory]\nstyle = \"green\"\n",
+   "prompts": {
+    "home": "\n\u001b[32m~\u001b[0m \n\u001b[1;32m\u276f\u001b[0m ",
+    "clean": "\n\u001b[32mprojets\u001b[0m on \u001b[1;35mxmain\u001b[0m \n\u001b[1;32m\u276f\u001b[0m ",
+    "sub": "\n\u001b[32mprojets/src\u001b[0m on \u001b[1;35mxmain\u001b[0m \n\u001b[1;32m\u276f\u001b[0m ",
+    "failed": "\n\u001b[32mprojets\u001b[0m on \u001b[1;35mxmain\u001b[0m \n\u001b[1;31m\u276f\u001b[0m ",
+    "mod": "\n\u001b[32mprojets\u001b[0m on \u001b[1;35mxmain\u001b[0m \u001b[1;31m[!]\u001b[0m \n\u001b[1;32m\u276f\u001b[0m ",
+    "untracked+mod": "\n\u001b[32mprojets\u001b[0m on \u001b[1;35mxmain\u001b[0m \u001b[1;31m[!?]\u001b[0m \n\u001b[1;32m\u276f\u001b[0m "
+   }
+  }
+ },
+ "posh": {
+  "sobre": {
+   "theme": "jandedobbeleer",
+   "subs": [
+    [
+     "#c386f1",
+     "#475569"
+    ],
+    [
+     "#ff479c",
+     "#334155"
+    ],
+    [
+     "#fffb38",
+     "#7dd3fc"
+    ]
+   ],
+   "prompts": {
+    "home": "\u001b]7777;0\u0007\u001b[38;2;71;85;105m\ue0b6\u001b[0m\u001b[48;2;71;85;105m\u001b[38;2;255;255;255m user \u001b[0m\u001b[38;2;71;85;105m\ue0b0\u001b[0m\u001b[0m\u001b[38;2;51;65;85;49m\u001b[7m\ue0b0\u001b[0m\u001b[48;2;51;65;85m\u001b[38;2;255;255;255m \uea83  ~ \u001b[0m\u001b[38;2;51;65;85m\ue0b0\u001b[0m\u001b[0m\u001b[38;2;131;118;156;49m\u001b[7m\ue0b0\u001b[27m\u001b[48;2;131;118;156m\u001b[38;2;255;255;255m \ueba2 0ms\u2800\u001b[0m\u001b[48;2;0;137;123m\u001b[38;2;131;118;156m\ue0b0\u001b[38;2;255;255;255m \ue23a \u001b[0m\u001b[38;2;0;137;123m\ue0b4\u001b[0m\u001b]0;pwsh in tmpgckw15gq\u0007 ",
+    "clean": "\u001b]7777;0\u0007\u001b[38;2;71;85;105m\ue0b6\u001b[0m\u001b[48;2;71;85;105m\u001b[38;2;255;255;255m user \u001b[0m\u001b[38;2;71;85;105m\ue0b0\u001b[0m\u001b[0m\u001b[38;2;51;65;85;49m\u001b[7m\ue0b0\u001b[0m\u001b[48;2;51;65;85m\u001b[38;2;255;255;255m \uea83  projets \u001b[0m\u001b[48;2;125;211;252m\u001b[38;2;51;65;85m\ue0b0\u001b[0m\u001b[48;2;125;211;252m\u001b[38;2;25;53;73m \ue5fb \ue0a0main \u2262 \u001b[0m\u001b[38;2;125;211;252m\ue0b0\u001b[0m\u001b[0m\u001b[38;2;131;118;156;49m\u001b[7m\ue0b0\u001b[27m\u001b[48;2;131;118;156m\u001b[38;2;255;255;255m \ueba2 0ms\u2800\u001b[0m\u001b[48;2;0;137;123m\u001b[38;2;131;118;156m\ue0b0\u001b[38;2;255;255;255m \ue23a \u001b[0m\u001b[38;2;0;137;123m\ue0b4\u001b[0m\u001b]0;pwsh in projets\u0007 ",
+    "failed": "\u001b]7777;0\u0007\u001b[38;2;71;85;105m\ue0b6\u001b[0m\u001b[48;2;71;85;105m\u001b[38;2;255;255;255m user \u001b[0m\u001b[38;2;71;85;105m\ue0b0\u001b[0m\u001b[0m\u001b[38;2;51;65;85;49m\u001b[7m\ue0b0\u001b[0m\u001b[48;2;51;65;85m\u001b[38;2;255;255;255m \uea83  projets \u001b[0m\u001b[48;2;125;211;252m\u001b[38;2;51;65;85m\ue0b0\u001b[0m\u001b[48;2;125;211;252m\u001b[38;2;25;53;73m \ue5fb \ue0a0main \u2262 \u001b[0m\u001b[38;2;125;211;252m\ue0b0\u001b[0m\u001b[0m\u001b[38;2;131;118;156;49m\u001b[7m\ue0b0\u001b[27m\u001b[48;2;131;118;156m\u001b[38;2;255;255;255m \ueba2 0ms\u2800\u001b[0m\u001b[48;2;233;30;99m\u001b[38;2;131;118;156m\ue0b0\u001b[38;2;255;255;255m \ue23a \u001b[0m\u001b[38;2;233;30;99m\ue0b4\u001b[0m\u001b]0;pwsh in projets\u0007 ",
+    "mod": "\u001b]7777;0\u0007\u001b[38;2;71;85;105m\ue0b6\u001b[0m\u001b[48;2;71;85;105m\u001b[38;2;255;255;255m user \u001b[0m\u001b[38;2;71;85;105m\ue0b0\u001b[0m\u001b[0m\u001b[38;2;51;65;85;49m\u001b[7m\ue0b0\u001b[0m\u001b[48;2;51;65;85m\u001b[38;2;255;255;255m \uea83  projets \u001b[0m\u001b[48;2;255;146;72m\u001b[38;2;51;65;85m\ue0b0\u001b[0m\u001b[48;2;255;146;72m\u001b[38;2;25;53;73m \ue5fb \ue0a0main \u2262 \uf044 ~1 \u001b[0m\u001b[38;2;255;146;72m\ue0b0\u001b[0m\u001b[0m\u001b[38;2;131;118;156;49m\u001b[7m\ue0b0\u001b[27m\u001b[48;2;131;118;156m\u001b[38;2;255;255;255m \ueba2 0ms\u2800\u001b[0m\u001b[48;2;0;137;123m\u001b[38;2;131;118;156m\ue0b0\u001b[38;2;255;255;255m \ue23a \u001b[0m\u001b[38;2;0;137;123m\ue0b4\u001b[0m\u001b]0;pwsh in projets\u0007 "
+   }
+  },
+  "nomme": {
+   "theme": "jandedobbeleer",
+   "subs": [
+    [
+     "#ff479c",
+     "blue"
+    ],
+    [
+     "#fffb38",
+     "lightBlue"
+    ]
+   ],
+   "prompts": {
+    "home": "\u001b]7777;0\u0007\u001b[38;2;195;134;241m\ue0b6\u001b[0m\u001b[48;2;195;134;241m\u001b[38;2;255;255;255m user \u001b[0m\u001b[38;2;195;134;241m\ue0b0\u001b[0m\u001b[0m\u001b[34;49m\u001b[7m\ue0b0\u001b[0m\u001b[44m\u001b[38;2;255;255;255m \uea83  ~ \u001b[0m\u001b[34m\ue0b0\u001b[0m\u001b[0m\u001b[38;2;131;118;156;49m\u001b[7m\ue0b0\u001b[27m\u001b[48;2;131;118;156m\u001b[38;2;255;255;255m \ueba2 0ms\u2800\u001b[0m\u001b[48;2;0;137;123m\u001b[38;2;131;118;156m\ue0b0\u001b[38;2;255;255;255m \ue23a \u001b[0m\u001b[38;2;0;137;123m\ue0b4\u001b[0m\u001b]0;pwsh in tmpc0rxzi85\u0007 ",
+    "clean": "\u001b]7777;0\u0007\u001b[38;2;195;134;241m\ue0b6\u001b[0m\u001b[48;2;195;134;241m\u001b[38;2;255;255;255m user \u001b[0m\u001b[38;2;195;134;241m\ue0b0\u001b[0m\u001b[0m\u001b[34;49m\u001b[7m\ue0b0\u001b[0m\u001b[44m\u001b[38;2;255;255;255m \uea83  projets \u001b[0m\u001b[104m\u001b[34m\ue0b0\u001b[0m\u001b[104m\u001b[38;2;25;53;73m \ue5fb \ue0a0main \u2262 \u001b[0m\u001b[94m\ue0b0\u001b[0m\u001b[0m\u001b[38;2;131;118;156;49m\u001b[7m\ue0b0\u001b[27m\u001b[48;2;131;118;156m\u001b[38;2;255;255;255m \ueba2 0ms\u2800\u001b[0m\u001b[48;2;0;137;123m\u001b[38;2;131;118;156m\ue0b0\u001b[38;2;255;255;255m \ue23a \u001b[0m\u001b[38;2;0;137;123m\ue0b4\u001b[0m\u001b]0;pwsh in projets\u0007 ",
+    "failed": "\u001b]7777;0\u0007\u001b[38;2;195;134;241m\ue0b6\u001b[0m\u001b[48;2;195;134;241m\u001b[38;2;255;255;255m user \u001b[0m\u001b[38;2;195;134;241m\ue0b0\u001b[0m\u001b[0m\u001b[34;49m\u001b[7m\ue0b0\u001b[0m\u001b[44m\u001b[38;2;255;255;255m \uea83  projets \u001b[0m\u001b[104m\u001b[34m\ue0b0\u001b[0m\u001b[104m\u001b[38;2;25;53;73m \ue5fb \ue0a0main \u2262 \u001b[0m\u001b[94m\ue0b0\u001b[0m\u001b[0m\u001b[38;2;131;118;156;49m\u001b[7m\ue0b0\u001b[27m\u001b[48;2;131;118;156m\u001b[38;2;255;255;255m \ueba2 0ms\u2800\u001b[0m\u001b[48;2;233;30;99m\u001b[38;2;131;118;156m\ue0b0\u001b[38;2;255;255;255m \ue23a \u001b[0m\u001b[38;2;233;30;99m\ue0b4\u001b[0m\u001b]0;pwsh in projets\u0007 ",
+    "mod": "\u001b]7777;0\u0007\u001b[38;2;195;134;241m\ue0b6\u001b[0m\u001b[48;2;195;134;241m\u001b[38;2;255;255;255m user \u001b[0m\u001b[38;2;195;134;241m\ue0b0\u001b[0m\u001b[0m\u001b[34;49m\u001b[7m\ue0b0\u001b[0m\u001b[44m\u001b[38;2;255;255;255m \uea83  projets \u001b[0m\u001b[48;2;255;146;72m\u001b[34m\ue0b0\u001b[0m\u001b[48;2;255;146;72m\u001b[38;2;25;53;73m \ue5fb \ue0a0main \u2262 \uf044 ~1 \u001b[0m\u001b[38;2;255;146;72m\ue0b0\u001b[0m\u001b[0m\u001b[38;2;131;118;156;49m\u001b[7m\ue0b0\u001b[27m\u001b[48;2;131;118;156m\u001b[38;2;255;255;255m \ueba2 0ms\u2800\u001b[0m\u001b[48;2;0;137;123m\u001b[38;2;131;118;156m\ue0b0\u001b[38;2;255;255;255m \ue23a \u001b[0m\u001b[38;2;0;137;123m\ue0b4\u001b[0m\u001b]0;pwsh in projets\u0007 "
+   }
+  },
+  "invalide": {
+   "theme": "jandedobbeleer",
+   "subs": [
+    [
+     "#ff479c",
+     "bleu"
+    ]
+   ],
+   "prompts": {
+    "home": "\u001b]7777;0\u0007\u001b[38;2;195;134;241m\ue0b6\u001b[0m\u001b[48;2;195;134;241m\u001b[38;2;255;255;255m user \u001b[0m\u001b[38;2;195;134;241m\ue0b0\u001b[0m\ue0b0\u001b[0m\u001b[38;2;255;255;255m \uea83  ~ \u001b[0m\u001b[37m\ue0b0\u001b[0m\u001b[0m\u001b[38;2;131;118;156;49m\u001b[7m\ue0b0\u001b[27m\u001b[48;2;131;118;156m\u001b[38;2;255;255;255m \ueba2 0ms\u2800\u001b[0m\u001b[48;2;0;137;123m\u001b[38;2;131;118;156m\ue0b0\u001b[38;2;255;255;255m \ue23a \u001b[0m\u001b[38;2;0;137;123m\ue0b4\u001b[0m\u001b]0;pwsh in tmpr7fhbx8j\u0007 ",
+    "clean": "\u001b]7777;0\u0007\u001b[38;2;195;134;241m\ue0b6\u001b[0m\u001b[48;2;195;134;241m\u001b[38;2;255;255;255m user \u001b[0m\u001b[38;2;195;134;241m\ue0b0\u001b[0m\ue0b0\u001b[0m\u001b[38;2;255;255;255m \uea83  projets \u001b[0m\u001b[48;2;255;251;56m\u001b[37m\ue0b0\u001b[0m\u001b[48;2;255;251;56m\u001b[38;2;25;53;73m \ue5fb \ue0a0main \u2262 \u001b[0m\u001b[38;2;255;251;56m\ue0b0\u001b[0m\u001b[0m\u001b[38;2;131;118;156;49m\u001b[7m\ue0b0\u001b[27m\u001b[48;2;131;118;156m\u001b[38;2;255;255;255m \ueba2 0ms\u2800\u001b[0m\u001b[48;2;0;137;123m\u001b[38;2;131;118;156m\ue0b0\u001b[38;2;255;255;255m \ue23a \u001b[0m\u001b[38;2;0;137;123m\ue0b4\u001b[0m\u001b]0;pwsh in projets\u0007 ",
+    "failed": "\u001b]7777;0\u0007\u001b[38;2;195;134;241m\ue0b6\u001b[0m\u001b[48;2;195;134;241m\u001b[38;2;255;255;255m user \u001b[0m\u001b[38;2;195;134;241m\ue0b0\u001b[0m\ue0b0\u001b[0m\u001b[38;2;255;255;255m \uea83  projets \u001b[0m\u001b[48;2;255;251;56m\u001b[37m\ue0b0\u001b[0m\u001b[48;2;255;251;56m\u001b[38;2;25;53;73m \ue5fb \ue0a0main \u2262 \u001b[0m\u001b[38;2;255;251;56m\ue0b0\u001b[0m\u001b[0m\u001b[38;2;131;118;156;49m\u001b[7m\ue0b0\u001b[27m\u001b[48;2;131;118;156m\u001b[38;2;255;255;255m \ueba2 0ms\u2800\u001b[0m\u001b[48;2;233;30;99m\u001b[38;2;131;118;156m\ue0b0\u001b[38;2;255;255;255m \ue23a \u001b[0m\u001b[38;2;233;30;99m\ue0b4\u001b[0m\u001b]0;pwsh in projets\u0007 ",
+    "mod": "\u001b]7777;0\u0007\u001b[38;2;195;134;241m\ue0b6\u001b[0m\u001b[48;2;195;134;241m\u001b[38;2;255;255;255m user \u001b[0m\u001b[38;2;195;134;241m\ue0b0\u001b[0m\ue0b0\u001b[0m\u001b[38;2;255;255;255m \uea83  projets \u001b[0m\u001b[48;2;255;146;72m\u001b[37m\ue0b0\u001b[0m\u001b[48;2;255;146;72m\u001b[38;2;25;53;73m \ue5fb \ue0a0main \u2262 \uf044 ~1 \u001b[0m\u001b[38;2;255;146;72m\ue0b0\u001b[0m\u001b[0m\u001b[38;2;131;118;156;49m\u001b[7m\ue0b0\u001b[27m\u001b[48;2;131;118;156m\u001b[38;2;255;255;255m \ueba2 0ms\u2800\u001b[0m\u001b[48;2;0;137;123m\u001b[38;2;131;118;156m\ue0b0\u001b[38;2;255;255;255m \ue23a \u001b[0m\u001b[38;2;0;137;123m\ue0b4\u001b[0m\u001b]0;pwsh in projets\u0007 "
+   }
+  },
+  "pure": {
+   "theme": "pure",
+   "subs": [
+    [
+     "#81A1C1",
+     "#94a3b8"
+    ],
+    [
+     "#6C6C6C",
+     "#e2e8f0"
+    ]
+   ],
+   "prompts": {
+    "home": "\u001b]7777;1\u0007\u001b[38;2;191;97;106muser \u001b[0m\u001b[38;2;148;163;184m~ \u001b[0m\n\u001b[38;2;180;142;173m\u276f \u001b[0m\u001b]0; ~\u0007",
+    "clean": "\u001b]7777;1\u0007\u001b[38;2;191;97;106muser \u001b[0m\u001b[38;2;148;163;184m~/projets \u001b[0m\u001b[38;2;226;232;240m\ue5fb main \u2262 \u001b[0m\n\u001b[38;2;180;142;173m\u276f \u001b[0m\u001b]0; ~/projets\u0007",
+    "failed": "\u001b]7777;1\u0007\u001b[38;2;191;97;106muser \u001b[0m\u001b[38;2;148;163;184m~/projets \u001b[0m\u001b[38;2;226;232;240m\ue5fb main \u2262 \u001b[0m\n\u001b[38;2;191;97;106m\u276f \u001b[0m\u001b]0; ~/projets\u0007",
+    "mod": "\u001b]7777;1\u0007\u001b[38;2;191;97;106muser \u001b[0m\u001b[38;2;148;163;184m~/projets \u001b[0m\u001b[38;2;226;232;240m\ue5fb main \u2262\u001b[38;2;255;175;215m*\u001b[38;2;226;232;240m~1 \u001b[0m\n\u001b[38;2;180;142;173m\u276f \u001b[0m\u001b]0; ~/projets\u0007"
+   }
+  },
+  "robby": {
+   "theme": "robbyrussell",
+   "subs": [
+    [
+     "#56B6C2",
+     "#7dd3fc"
+    ],
+    [
+     "#5FAAE8",
+     "#94a3b8"
+    ]
+   ],
+   "prompts": {
+    "home": "\u001b]7777;0\u0007\u001b[38;2;152;195;121m\u279c\u001b[0m\u001b[38;2;125;211;252m  ~\u001b[0m ",
+    "clean": "\u001b]7777;0\u0007\u001b[38;2;152;195;121m\u279c\u001b[0m\u001b[38;2;125;211;252m  projets\u001b[0m\u001b[38;2;208;102;111m \u001b[38;2;148;163;184mgit:(\u001b[38;2;208;102;111mmain\u001b[38;2;148;163;184m)\u001b[0m ",
+    "failed": "\u001b]7777;0\u0007\u001b[38;2;224;108;117m\u279c\u001b[0m\u001b[38;2;125;211;252m  projets\u001b[0m\u001b[38;2;208;102;111m \u001b[38;2;148;163;184mgit:(\u001b[38;2;208;102;111mmain\u001b[38;2;148;163;184m)\u001b[0m ",
+    "mod": "\u001b]7777;0\u0007\u001b[38;2;152;195;121m\u279c\u001b[0m\u001b[38;2;125;211;252m  projets\u001b[0m\u001b[38;2;208;102;111m \u001b[38;2;148;163;184mgit:(\u001b[38;2;208;102;111mmain \u001b[38;2;255;235;59m~1\u001b[38;2;208;102;111m\u001b[38;2;148;163;184m)\u001b[38;2;208;102;111m \u001b[38;2;255;235;59m\u2717\u001b[0m "
+   }
+  },
+  "orange": {
+   "theme": "jandedobbeleer",
+   "subs": [
+    [
+     "#FF9248",
+     "#64748b"
+    ],
+    [
+     "#00897b",
+     "#0f766e"
+    ],
+    [
+     "#e91e63",
+     "#9f1239"
+    ]
+   ],
+   "prompts": {
+    "home": "\u001b]7777;0\u0007\u001b[38;2;195;134;241m\ue0b6\u001b[0m\u001b[48;2;195;134;241m\u001b[38;2;255;255;255m user \u001b[0m\u001b[38;2;195;134;241m\ue0b0\u001b[0m\u001b[0m\u001b[38;2;255;71;156;49m\u001b[7m\ue0b0\u001b[0m\u001b[48;2;255;71;156m\u001b[38;2;255;255;255m \uea83  ~ \u001b[0m\u001b[38;2;255;71;156m\ue0b0\u001b[0m\u001b[0m\u001b[38;2;131;118;156;49m\u001b[7m\ue0b0\u001b[27m\u001b[48;2;131;118;156m\u001b[38;2;255;255;255m \ueba2 0ms\u2800\u001b[0m\u001b[48;2;15;118;110m\u001b[38;2;131;118;156m\ue0b0\u001b[38;2;255;255;255m \ue23a \u001b[0m\u001b[38;2;15;118;110m\ue0b4\u001b[0m\u001b]0;pwsh in tmpyaxk95v2\u0007 ",
+    "clean": "\u001b]7777;0\u0007\u001b[38;2;195;134;241m\ue0b6\u001b[0m\u001b[48;2;195;134;241m\u001b[38;2;255;255;255m user \u001b[0m\u001b[38;2;195;134;241m\ue0b0\u001b[0m\u001b[0m\u001b[38;2;255;71;156;49m\u001b[7m\ue0b0\u001b[0m\u001b[48;2;255;71;156m\u001b[38;2;255;255;255m \uea83  projets \u001b[0m\u001b[48;2;255;251;56m\u001b[38;2;255;71;156m\ue0b0\u001b[0m\u001b[48;2;255;251;56m\u001b[38;2;25;53;73m \ue5fb \ue0a0main \u2262 \u001b[0m\u001b[38;2;255;251;56m\ue0b0\u001b[0m\u001b[0m\u001b[38;2;131;118;156;49m\u001b[7m\ue0b0\u001b[27m\u001b[48;2;131;118;156m\u001b[38;2;255;255;255m \ueba2 0ms\u2800\u001b[0m\u001b[48;2;15;118;110m\u001b[38;2;131;118;156m\ue0b0\u001b[38;2;255;255;255m \ue23a \u001b[0m\u001b[38;2;15;118;110m\ue0b4\u001b[0m\u001b]0;pwsh in projets\u0007 ",
+    "failed": "\u001b]7777;0\u0007\u001b[38;2;195;134;241m\ue0b6\u001b[0m\u001b[48;2;195;134;241m\u001b[38;2;255;255;255m user \u001b[0m\u001b[38;2;195;134;241m\ue0b0\u001b[0m\u001b[0m\u001b[38;2;255;71;156;49m\u001b[7m\ue0b0\u001b[0m\u001b[48;2;255;71;156m\u001b[38;2;255;255;255m \uea83  projets \u001b[0m\u001b[48;2;255;251;56m\u001b[38;2;255;71;156m\ue0b0\u001b[0m\u001b[48;2;255;251;56m\u001b[38;2;25;53;73m \ue5fb \ue0a0main \u2262 \u001b[0m\u001b[38;2;255;251;56m\ue0b0\u001b[0m\u001b[0m\u001b[38;2;131;118;156;49m\u001b[7m\ue0b0\u001b[27m\u001b[48;2;131;118;156m\u001b[38;2;255;255;255m \ueba2 0ms\u2800\u001b[0m\u001b[48;2;159;18;57m\u001b[38;2;131;118;156m\ue0b0\u001b[38;2;255;255;255m \ue23a \u001b[0m\u001b[38;2;159;18;57m\ue0b4\u001b[0m\u001b]0;pwsh in projets\u0007 ",
+    "mod": "\u001b]7777;0\u0007\u001b[38;2;195;134;241m\ue0b6\u001b[0m\u001b[48;2;195;134;241m\u001b[38;2;255;255;255m user \u001b[0m\u001b[38;2;195;134;241m\ue0b0\u001b[0m\u001b[0m\u001b[38;2;255;71;156;49m\u001b[7m\ue0b0\u001b[0m\u001b[48;2;255;71;156m\u001b[38;2;255;255;255m \uea83  projets \u001b[0m\u001b[48;2;100;116;139m\u001b[38;2;255;71;156m\ue0b0\u001b[0m\u001b[48;2;100;116;139m\u001b[38;2;25;53;73m \ue5fb \ue0a0main \u2262 \uf044 ~1 \u001b[0m\u001b[38;2;100;116;139m\ue0b0\u001b[0m\u001b[0m\u001b[38;2;131;118;156;49m\u001b[7m\ue0b0\u001b[27m\u001b[48;2;131;118;156m\u001b[38;2;255;255;255m \ueba2 0ms\u2800\u001b[0m\u001b[48;2;15;118;110m\u001b[38;2;131;118;156m\ue0b0\u001b[38;2;255;255;255m \ue23a \u001b[0m\u001b[38;2;15;118;110m\ue0b4\u001b[0m\u001b]0;pwsh in projets\u0007 "
+   }
+  }
+ },
+ "omz": {
+  "sobre": {
+   "lines": [
+    "PROMPT='%K{#334155}%F{#e2e8f0} %1~ %f%k '",
+    "PROMPT+='$(git_prompt_info)\u276f '",
+    "ZSH_THEME_GIT_PROMPT_PREFIX='%F{#7dd3fc}'; ZSH_THEME_GIT_PROMPT_SUFFIX='%f '"
+   ],
+   "prompts": {
+    "home": "\u001b[48;2;51;65;85m\u001b[38;2;226;232;240m ~ \u001b[39m\u001b[49m \u276f ",
+    "clean": "\u001b[48;2;51;65;85m\u001b[38;2;226;232;240m projets \u001b[39m\u001b[49m \u001b[38;2;125;211;252mmain\u001b[39m \u276f ",
+    "failed": "\u001b[48;2;51;65;85m\u001b[38;2;226;232;240m projets \u001b[39m\u001b[49m \u001b[38;2;125;211;252mmain\u001b[39m \u276f ",
+    "mod": "\u001b[48;2;51;65;85m\u001b[38;2;226;232;240m projets \u001b[39m\u001b[49m \u001b[38;2;125;211;252mmain*\u001b[39m \u276f "
+   }
+  },
+  "defaut": {
+   "lines": [
+    "PROMPT='%1~ $(git_prompt_info)> '"
+   ],
+   "prompts": {
+    "home": "~ > ",
+    "clean": "projets git:(main)> ",
+    "failed": "projets git:(main)> ",
+    "mod": "projets git:(main*)> "
+   }
+  },
+  "nombres": {
+   "lines": [
+    "PROMPT='%K{238}%F{252} %~ %k%f%(?.%F{110}.%F{red})\u276f%f '",
+    "ZSH_THEME_GIT_PROMPT_DIRTY=' *'"
+   ],
+   "prompts": {
+    "home": "\u001b[48;5;238m\u001b[38;5;252m ~ \u001b[49m\u001b[39m\u001b[38;5;110m\u276f\u001b[39m ",
+    "clean": "\u001b[48;5;238m\u001b[38;5;252m ~/projets \u001b[49m\u001b[39m\u001b[38;5;110m\u276f\u001b[39m ",
+    "failed": "\u001b[48;5;238m\u001b[38;5;252m ~/projets \u001b[49m\u001b[39m\u001b[31m\u276f\u001b[39m ",
+    "mod": "\u001b[48;5;238m\u001b[38;5;252m ~/projets \u001b[49m\u001b[39m\u001b[38;5;110m\u276f\u001b[39m "
+   }
+  },
+  "noms": {
+   "lines": [
+    "PROMPT='%{$fg_bold[blue]%}%c%{$reset_color%} $(git_prompt_info)%K{blue}x%k '",
+    "ZSH_THEME_GIT_PROMPT_PREFIX='%{$fg[cyan]%}'",
+    "ZSH_THEME_GIT_PROMPT_SUFFIX='%{$reset_color%} '",
+    "ZSH_THEME_GIT_PROMPT_CLEAN=' ok'"
+   ],
+   "prompts": {
+    "home": "\u001b[01;34m~\u001b[00m \u001b[44mx\u001b[49m ",
+    "clean": "\u001b[01;34mprojets\u001b[00m $fg[cyan]main ok$reset_color \u001b[44mx\u001b[49m ",
+    "failed": "\u001b[01;34mprojets\u001b[00m $fg[cyan]main ok$reset_color \u001b[44mx\u001b[49m ",
+    "mod": "\u001b[01;34mprojets\u001b[00m $fg[cyan]main*$reset_color \u001b[44mx\u001b[49m "
+   }
+  },
+  "inconnue": {
+   "lines": [
+    "PROMPT='%F{bleu}%K{nope}%1~%f%k > '"
+   ],
+   "prompts": {
+    "home": "\u001b[39m\u001b[49m~\u001b[39m\u001b[49m > ",
+    "clean": "\u001b[39m\u001b[49mprojets\u001b[39m\u001b[49m > ",
+    "failed": "\u001b[39m\u001b[49mprojets\u001b[39m\u001b[49m > ",
+    "mod": "\u001b[39m\u001b[49mprojets\u001b[39m\u001b[49m > "
+   }
+  }
+ }
+}

@@ -537,7 +537,7 @@ describe('the CSV export speaks the language of the page', () => {
     expect(classProgressToCsv(summary('en'), TEACHER_COPY.en.csv)).toContain('"Everything completed"');
   });
 
-  it('downloads the export of the language read', async () => {
+  it('Downloads the export of the language read', async () => {
     Object.assign(progress, { status: 'ready', classInfo: info(), rows: threeStudents() });
     const blobs: Blob[] = [];
     const names: string[] = [];

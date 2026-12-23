@@ -13,11 +13,13 @@ export interface ExamPassRequest {
   attempt: number;
   env: string;
   commands: readonly string[];
+  /** The learner's name in the terminal: the commands may name `/home/<account>`. */
+  account?: string;
 }
 
 export async function requestExamPass(
   accessToken: string,
-  { examId, attempt, env, commands }: ExamPassRequest,
+  { examId, attempt, env, commands, account }: ExamPassRequest,
   fetchImpl: typeof fetch = fetch,
 ): Promise<ExamPassOutcome> {
   // Only the last commands fit: the grade reads the final state, so a
@@ -28,7 +30,7 @@ export async function requestExamPass(
     const res = await fetchImpl('/api/verify-lesson', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
-      body: JSON.stringify({ examId, attempt, env, commands }),
+      body: JSON.stringify({ examId, attempt, env, commands, account }),
     });
     // A refused body (400, 413) will be refused again: retrying is pointless.
     if (res.status === 400 || res.status === 413) return 'not-verified';

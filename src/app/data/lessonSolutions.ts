@@ -16,84 +16,84 @@ export type Solution = Partial<Record<EnvId | 'all', string[]>>;
 
 export const LESSON_SOLUTIONS: Record<string, Solution> = {
   // ── navigation ──
-  'navigation/orientation': { all: ['help'] },
+  'navigation/orientation': { all: ['help', 'help mkdir'] },
   'navigation/pwd': { all: ['pwd'], windows: ['Get-Location'] },
   'navigation/ls': { all: ['ls'], windows: ['Get-ChildItem'] },
   'navigation/ls-la': { all: ['ls -la'], windows: ['Get-ChildItem -Force'] },
   'navigation/command-anatomy': { all: ['man ls'], windows: ['Get-Help Get-ChildItem'] },
-  'navigation/cd': { all: ['cd documents'], windows: ['cd documents'] },
+  'navigation/cd': { all: ['cd Documents'], windows: ['cd Documents'] },
   // ── fichiers ──
   'fichiers/mkdir': { all: ['mkdir test'], windows: ['mkdir test'] },
   'fichiers/touch': { all: ['touch memo.txt'], windows: ['New-Item memo.txt'] },
   'fichiers/cp': {
-    all: ['cp documents/notes.txt documents/notes-copy.txt'],
-    windows: ['Copy-Item documents/notes.txt documents/notes-copy.txt'],
+    all: ['cp Documents/notes.txt Documents/notes-copy.txt'],
+    windows: ['Copy-Item Documents/notes.txt Documents/notes-copy.txt'],
   },
   'fichiers/mv': {
-    all: ['mv documents/rapport.md documents/rapport-final.md'],
-    windows: ['Move-Item documents/rapport.md documents/rapport-final.md'],
+    all: ['mv Documents/rapport.md Documents/rapport-final.md'],
+    windows: ['Move-Item Documents/rapport.md Documents/rapport-final.md'],
   },
-  'fichiers/rm': { all: ['rm documents/notes.txt'], windows: ['Remove-Item documents/notes.txt'] },
+  'fichiers/rm': { all: ['rm Documents/notes.txt'], windows: ['Remove-Item Documents/notes.txt'] },
   'fichiers/arborescence': {
-    all: ['mkdir -p archives/2026', 'cp -r documents archives/2026', 'rmdir downloads'],
-    windows: ['mkdir archives\\2026', 'Copy-Item -Recurse documents archives\\2026', 'Remove-Item downloads'],
+    all: ['mkdir -p archives/2026', 'cp -r Documents archives/2026', 'rmdir Downloads'],
+    windows: ['mkdir archives\\2026', 'Copy-Item -Recurse Documents archives\\2026', 'Remove-Item Downloads'],
   },
   'fichiers/espace-disque': {
-    all: ['df -h .', 'du -sh downloads/*', 'rm downloads/installateurs/jeu-demo.iso', 'df -h .'],
-    windows: ['Get-PSDrive C', '(Get-ChildItem downloads\\installateurs -Recurse | Measure-Object Length -Sum).Sum / 1MB', 'Remove-Item downloads\\installateurs\\jeu-demo.iso', 'Get-PSDrive C'],
+    all: ['df -h .', 'du -sh Downloads/*', 'rm Downloads/installateurs/jeu-demo.iso', 'df -h .'],
+    windows: ['Get-PSDrive C', '(Get-ChildItem Downloads\\installateurs -Recurse | Measure-Object Length -Sum).Sum / 1MB', 'Remove-Item Downloads\\installateurs\\jeu-demo.iso', 'Get-PSDrive C'],
   },
-  'fichiers/tar': { all: ['tar -czf documents.tar.gz documents', 'tar -tzf documents.tar.gz', 'mkdir restauration', 'tar -xzf documents.tar.gz -C restauration'] },
+  'fichiers/tar': { all: ['tar -czf documents.tar.gz Documents', 'tar -tzf documents.tar.gz', 'mkdir restauration', 'tar -xzf documents.tar.gz -C restauration'] },
   'fichiers/zip': {
-    all: ['zip -r affiches.zip affiches', 'unzip -l downloads/voyage.zip', 'unzip downloads/voyage.zip -d voyage'],
-    windows: ['Compress-Archive affiches affiches.zip', 'tar -tf downloads\\voyage.zip', 'Expand-Archive downloads\\voyage.zip voyage'],
+    all: ['zip -r affiches.zip affiches', 'unzip -l Downloads/voyage.zip', 'unzip Downloads/voyage.zip -d voyage'],
+    windows: ['Compress-Archive affiches affiches.zip', 'tar -tf Downloads\\voyage.zip', 'Expand-Archive Downloads\\voyage.zip voyage'],
   },
   'fichiers/find': {
     all: ["find . -name '*.md'", 'find . -type d', "find . -name '.env'"],
     windows: ['Get-ChildItem -Recurse -Filter *.md -Name', 'Get-ChildItem -Recurse -Directory -Name', 'Get-ChildItem -Recurse -Filter .env -Name'],
   },
   'fichiers/mission-fichiers': {
-    all: ['mkdir downloads/factures downloads/photos', 'mv downloads/*.pdf downloads/factures', 'mv downloads/*.jpg downloads/photos', 'mv downloads/notes-reunion.txt documents', 'rmdir downloads/ancien', 'find downloads -type f'],
-    windows: ['mkdir downloads\\factures, downloads\\photos', 'Move-Item downloads\\*.pdf downloads\\factures', 'Move-Item downloads\\*.jpg downloads\\photos', 'Move-Item downloads\\notes-reunion.txt documents', 'Remove-Item downloads\\ancien', 'Get-ChildItem downloads -Recurse -File -Name'],
+    all: ['mkdir Downloads/factures Downloads/photos', 'mv Downloads/*.pdf Downloads/factures', 'mv Downloads/*.jpg Downloads/photos', 'mv Downloads/notes-reunion.txt Documents', 'rmdir Downloads/ancien', 'find Downloads -type f'],
+    windows: ['mkdir Downloads\\factures, Downloads\\photos', 'Move-Item Downloads\\*.pdf Downloads\\factures', 'Move-Item Downloads\\*.jpg Downloads\\photos', 'Move-Item Downloads\\notes-reunion.txt Documents', 'Remove-Item Downloads\\ancien', 'Get-ChildItem Downloads -Recurse -File -Name'],
   },
   // ── lecture ──
-  'lecture/cat': { all: ['cat documents/notes.txt'], windows: ['Get-Content documents/notes.txt'] },
+  'lecture/cat': { all: ['cat Documents/notes.txt'], windows: ['Get-Content Documents/notes.txt'] },
   'lecture/head-tail': {
-    all: ['head -n 3 documents/rapport.md'],
-    windows: ['Get-Content documents/rapport.md | Select-Object -First 3'],
+    all: ['head -n 3 Documents/rapport.md'],
+    windows: ['Get-Content Documents/rapport.md | Select-Object -First 3'],
   },
   'lecture/grep': {
-    all: ['grep important documents/notes.txt'],
-    windows: ['Select-String "important" documents/notes.txt'],
+    all: ['grep important Documents/notes.txt'],
+    windows: ['Select-String "important" Documents/notes.txt'],
   },
-  'lecture/wc': { all: ['wc -l documents/rapport.md'], windows: ['(Get-Content documents/rapport.md).Count'] },
+  'lecture/wc': { all: ['wc -l Documents/rapport.md'], windows: ['(Get-Content Documents/rapport.md).Count'] },
   'lecture/sort': {
-    all: ['sort -u documents/courses.txt', 'sort -rn documents/depenses.txt'],
-    windows: ['Get-Content documents/courses.txt | Sort-Object -Unique', 'Get-Content documents/depenses.txt | Sort-Object { [int]$_ } -Descending'],
+    all: ['sort -u Documents/courses.txt', 'sort -rn Documents/depenses.txt'],
+    windows: ['Get-Content Documents/courses.txt | Sort-Object -Unique', 'Get-Content Documents/depenses.txt | Sort-Object { [int]$_ } -Descending'],
   },
   'lecture/uniq': {
-    all: ['sort documents/visites.txt | uniq', 'sort documents/visites.txt | uniq -c | sort -rn'],
-    windows: ['Get-Content documents/visites.txt | Sort-Object | Get-Unique', 'Get-Content documents/visites.txt | Group-Object -NoElement | Sort-Object Count -Descending'],
+    all: ['sort Documents/visites.txt | uniq', 'sort Documents/visites.txt | uniq -c | sort -rn'],
+    windows: ['Get-Content Documents/visites.txt | Sort-Object | Get-Unique', 'Get-Content Documents/visites.txt | Group-Object -NoElement | Sort-Object Count -Descending'],
   },
   'lecture/cut': {
-    all: ["cut -d';' -f1 documents/stock.csv", "tail -n +2 documents/stock.csv | cut -d';' -f3"],
-    windows: ["Get-Content documents/stock.csv | ForEach-Object { $_.Split(';')[0] }", "Get-Content documents/stock.csv | Select-Object -Skip 1 | ForEach-Object { $_.Split(';')[2] }"],
+    all: ["cut -d';' -f1 Documents/stock.csv", "tail -n +2 Documents/stock.csv | cut -d';' -f3"],
+    windows: ["Get-Content Documents/stock.csv | ForEach-Object { $_.Split(';')[0] }", "Get-Content Documents/stock.csv | Select-Object -Skip 1 | ForEach-Object { $_.Split(';')[2] }"],
   },
   'lecture/diff': {
-    all: ['diff documents/config-avant.txt documents/config-apres.txt', 'diff documents/config-avant.txt documents/config-copie.txt'],
-    windows: ['Compare-Object (Get-Content documents/config-avant.txt) (Get-Content documents/config-apres.txt)', 'Compare-Object (Get-Content documents/config-avant.txt) (Get-Content documents/config-copie.txt)'],
+    all: ['diff Documents/config-avant.txt Documents/config-apres.txt', 'diff Documents/config-avant.txt Documents/config-copie.txt'],
+    windows: ['Compare-Object (Get-Content Documents/config-avant.txt) (Get-Content Documents/config-apres.txt)', 'Compare-Object (Get-Content Documents/config-avant.txt) (Get-Content Documents/config-copie.txt)'],
   },
   'lecture/mission-lecture': {
-    all: ['head -n 3 documents/ventes.csv', "tail -n +2 documents/ventes.csv | cut -d',' -f2", "tail -n +2 documents/ventes.csv | cut -d',' -f2 | sort | uniq -c | sort -rn", "tail -n +2 documents/ventes.csv | cut -d',' -f3 | sort -rn | head -n 3"],
-    windows: ['Get-Content documents/ventes.csv -TotalCount 3', "Get-Content documents/ventes.csv | Select-Object -Skip 1 | ForEach-Object { $_.Split(',')[1] }", "Get-Content documents/ventes.csv | Select-Object -Skip 1 | ForEach-Object { $_.Split(',')[1] } | Group-Object -NoElement | Sort-Object Count -Descending", "Get-Content documents/ventes.csv | Select-Object -Skip 1 | ForEach-Object { $_.Split(',')[2] } | Sort-Object { [int]$_ } -Descending | Select-Object -First 3"],
+    all: ['head -n 3 Documents/ventes.csv', "tail -n +2 Documents/ventes.csv | cut -d',' -f2", "tail -n +2 Documents/ventes.csv | cut -d',' -f2 | sort | uniq -c | sort -rn", "tail -n +2 Documents/ventes.csv | cut -d',' -f3 | sort -rn | head -n 3"],
+    windows: ['Get-Content Documents/ventes.csv -TotalCount 3', "Get-Content Documents/ventes.csv | Select-Object -Skip 1 | ForEach-Object { $_.Split(',')[1] }", "Get-Content Documents/ventes.csv | Select-Object -Skip 1 | ForEach-Object { $_.Split(',')[1] } | Group-Object -NoElement | Sort-Object Count -Descending", "Get-Content Documents/ventes.csv | Select-Object -Skip 1 | ForEach-Object { $_.Split(',')[2] } | Sort-Object { [int]$_ } -Descending | Select-Object -First 3"],
   },
   // ── permissions ──
-  'permissions/comprendre-permissions': { all: ['ls -l'], windows: ['icacls documents/notes.txt'] },
+  'permissions/comprendre-permissions': { all: ['ls -l'], windows: ['icacls Documents/notes.txt'] },
   'permissions/chmod': { all: ['chmod +x projets/script.sh'], windows: ['Set-ExecutionPolicy -Scope CurrentUser RemoteSigned'] },
-  'permissions/chown': { all: ['ls -l documents', 'sudo chown user documents/rapport.txt'], windows: ['Get-ChildItem documents', 'Get-Acl documents/rapport.md'] },
+  'permissions/chown': { all: ['ls -l Documents', 'sudo chown user Documents/rapport.txt'], windows: ['Get-ChildItem Documents', 'Get-Acl Documents/rapport.md'] },
   'permissions/sudo': { all: ['sudo whoami'], windows: ['whoami'] },
   'permissions/suid-sgid-sticky': {
     all: ['find /usr -perm -4000', 'sudo chmod u-s /usr/local/bin/sauvegarde', 'find /usr -perm -4000'],
-    windows: ['icacls documents/notes.txt', 'Get-Acl documents/notes.txt', 'whoami'],
+    windows: ['icacls Documents/notes.txt', 'Get-Acl Documents/notes.txt', 'whoami'],
   },
   'permissions/security-permissions': {
     all: ['ls -la ~/.ssh', 'chmod 600 ~/.ssh/id_ed25519'],
@@ -126,6 +126,132 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
   'variables/env-vars': { all: ['export GREETING=Hello'], windows: ['$env:GREETING = "Hello"'] },
   'variables/path-variable': { all: ['echo $PATH'], windows: ['echo $env:PATH'] },
   'variables/shell-config': { linux: ['cat ~/.bashrc'], macos: ['cat ~/.zshrc'], windows: ['cat $PROFILE'] },
+  'scripts/conditions': {
+    all: ["echo 'if [ -f sauvegarde.zip ]; then echo \"OK\"; else echo \"ABSENT\"; fi' > verifier.sh", 'bash verifier.sh', 'touch sauvegarde.zip', 'bash verifier.sh'],
+    windows: ["Set-Content verifier.ps1 'if (Test-Path sauvegarde.zip) { \"OK\" } else { \"ABSENT\" }'", '.\\verifier.ps1', 'New-Item sauvegarde.zip', '.\\verifier.ps1'],
+  },
+  'scripts/boucles': {
+    all: ['for f in *.conf; do echo "Backup $f"; done', 'for f in *.conf; do cp "$f" "$f.bak"; done', 'for i in {1..4}; do mkdir "semaine-$i"; done'],
+    windows: [
+      'foreach ($f in Get-ChildItem *.conf) { "Backup $($f.Name)" }',
+      'foreach ($f in Get-ChildItem *.conf) { Copy-Item $f.Name "$($f.Name).bak" }',
+      'foreach ($i in 1..4) { mkdir "semaine-$i" }',
+    ],
+  },
+  'scripts/arguments': {
+    all: [
+      "echo 'if [ ! -f \"$1\" ]; then echo \"STOP\"; exit 1; fi' > archiver.sh",
+      "echo 'cp \"$1\" archives/' >> archiver.sh",
+      'bash archiver.sh contrat.txt',
+      'bash archiver.sh fantome.txt',
+      'echo $?',
+    ],
+    windows: [
+      "Set-Content archiver.ps1 'if (-not (Test-Path $args[0])) { \"STOP\"; exit 1 }'",
+      "Add-Content archiver.ps1 'Copy-Item $args[0] archives'",
+      '.\\archiver.ps1 contrat.txt',
+      '.\\archiver.ps1 fantome.txt',
+      '$LASTEXITCODE',
+    ],
+  },
+  'scripts/renommer': {
+    all: [
+      'for f in *.jpeg; do echo mv "$f" "mariage-$f"; done',
+      'for f in *.jpeg; do mv "$f" "mariage-$f"; done',
+      'for f in *.jpeg; do mv "$f" "${f%.jpeg}.jpg"; done',
+    ],
+    windows: [
+      'Get-ChildItem *.jpeg | Rename-Item -NewName { "mariage-$($_.Name)" } -WhatIf',
+      'Get-ChildItem *.jpeg | Rename-Item -NewName { "mariage-$($_.Name)" }',
+      "Get-ChildItem *.jpeg | Rename-Item -NewName { $_.Name -replace '\\.jpeg$', '.jpg' }",
+    ],
+  },
+  'scripts/lire-une-liste': {
+    all: [
+      'while read -r nom; do echo "Badge $nom"; done < eleves.txt',
+      'while read -r nom; do mkdir -p "classe/$nom"; done < eleves.txt',
+      "echo 'while read -r nom; do mkdir -p \"classe/$nom\"; done < \"$1\"' > rentree.sh",
+      'bash rentree.sh nouveaux.txt',
+    ],
+    windows: [
+      'foreach ($nom in Get-Content eleves.txt) { "Badge $nom" }',
+      'foreach ($nom in Get-Content eleves.txt) { mkdir "classe/$nom" }',
+      "Set-Content rentree.ps1 'foreach ($nom in Get-Content $args[0]) { mkdir \"classe/$nom\" }'",
+      '.\\rentree.ps1 nouveaux.txt',
+    ],
+  },
+  'scripts/mission-scripts': {
+    all: [
+      'for f in *.csv; do if [ ! -f "$f.bak" ]; then echo "$f"; fi; done',
+      'for f in *.csv; do if [ ! -f "$f.bak" ]; then cp "$f" "$f.bak"; fi; done',
+      "echo 'if [ -f \"$1.bak\" ]; then exit 0; else exit 1; fi' > controle.sh",
+      'bash controle.sh stock.csv; echo $?',
+      'bash controle.sh paie.csv; echo $?',
+    ],
+    windows: [
+      'foreach ($f in Get-ChildItem *.csv) { if (-not (Test-Path "$($f.Name).bak")) { $f.Name } }',
+      'foreach ($f in Get-ChildItem *.csv) { if (-not (Test-Path "$($f.Name).bak")) { Copy-Item $f.Name "$($f.Name).bak" } }',
+      "Set-Content controle.ps1 'if (Test-Path \"$($args[0]).bak\") { exit 0 } else { exit 1 }'",
+      '.\\controle.ps1 stock.csv; $LASTEXITCODE',
+      '.\\controle.ps1 paie.csv; $LASTEXITCODE',
+    ],
+  },
+  'personnaliser/raccourcis': {
+    linux: ['cp ~/.bashrc ~/.bashrc.bak', `echo "alias pro='cd ~/projets'" >> ~/.bashrc`, 'source ~/.bashrc', 'pro'],
+    macos: ['cp ~/.zshrc ~/.zshrc.bak', `echo "alias pro='cd ~/projets'" >> ~/.zshrc`, 'source ~/.zshrc', 'pro'],
+    windows: ['Copy-Item $PROFILE profil.bak', "Add-Content $PROFILE 'function pro { Set-Location ~/projets }'", '. $PROFILE', 'pro'],
+  },
+  'personnaliser/invite': {
+    linux: [
+      String.raw`PS1='\W > '`,
+      String.raw`PS1='\[\e[32m\]\W\[\e[0m\] > '`,
+      String.raw`echo "PS1='\[\e[32m\]\W\[\e[0m\] > '" >> ~/.bashrc`,
+      'source ~/.bashrc',
+    ],
+    macos: ["PROMPT='%1~ > '", "PROMPT='%F{green}%1~%f > '", `echo "PROMPT='%F{green}%1~%f > '" >> ~/.zshrc`, 'source ~/.zshrc'],
+    windows: [
+      'function prompt { "$(Split-Path -Leaf $PWD) > " }',
+      'function prompt { "$($PSStyle.Foreground.Green)$(Split-Path -Leaf $PWD)$($PSStyle.Reset) > " }',
+      `Add-Content $PROFILE 'function prompt { "$($PSStyle.Foreground.Green)$(Split-Path -Leaf $PWD)$($PSStyle.Reset) > " }'`,
+      '. $PROFILE',
+    ],
+  },
+  'personnaliser/themes': {
+    linux: [
+      `echo 'eval "$(starship init bash)"' >> ~/.bashrc && source ~/.bashrc`, 'starship preset gruvbox-rainbow -o ~/.config/starship.toml',
+      'cd ~/projets', `echo "alias menu='cat ~/memo.txt'" >> ~/.bashrc && source ~/.bashrc`, 'menu',
+    ],
+    macos: [
+      'omz theme set agnoster', 'omz plugin enable history',
+      'cd ~/projets', `echo "alias menu='cat ~/memo.txt'" >> ~/.zshrc && source ~/.zshrc`, 'menu',
+    ],
+    windows: [
+      `oh-my-posh init pwsh --config 'jandedobbeleer' | Invoke-Expression`,
+      `Add-Content $PROFILE "oh-my-posh init pwsh --config 'jandedobbeleer' | Invoke-Expression"; . $PROFILE`,
+      'cd ~/projets', "Add-Content $PROFILE 'function menu { Get-Content ~/memo.txt }'; . $PROFILE", 'menu',
+    ],
+  },
+
+  'personnaliser/theme-perso': {
+    linux: [
+      "starship config format '$directory$git_branch$character'", "starship config directory.style 'bg:#334155 fg:#e2e8f0'",
+      "starship config git_branch.style '#7dd3fc'", "starship config character.success_symbol '[>](#94a3b8)'", 'cd ~/projets',
+    ],
+    macos: [
+      `echo "PROMPT='%K{#334155}%F{#e2e8f0} %1~ %f%k '" > ~/.oh-my-zsh/custom/themes/moi.zsh-theme`, 'omz theme set moi',
+      String.raw`echo "PROMPT+='\$(git_prompt_info)> '" >> ~/.oh-my-zsh/custom/themes/moi.zsh-theme && omz reload`,
+      `echo "ZSH_THEME_GIT_PROMPT_PREFIX='%F{#7dd3fc}'; ZSH_THEME_GIT_PROMPT_SUFFIX='%f '" >> ~/.oh-my-zsh/custom/themes/moi.zsh-theme && omz reload`,
+      'cd ~/projets',
+    ],
+    windows: [
+      'oh-my-posh config export --config jandedobbeleer --output ~/moi.omp.json',
+      'Add-Content $PROFILE "oh-my-posh init pwsh --config ~/moi.omp.json | Invoke-Expression"; . $PROFILE',
+      "(Get-Content ~/moi.omp.json) -replace '#ff479c', '#334155' | Set-Content ~/moi.omp.json; . $PROFILE",
+      "(Get-Content ~/moi.omp.json) -replace '#c386f1', '#475569' -replace '#fffb38', '#7dd3fc' | Set-Content ~/moi.omp.json; . $PROFILE",
+      'cd ~/projets',
+    ],
+  },
+
   'securite-offensive/methode-pentest': {
     linux: ['echo "Scope: boulangerie.example" > test.log', 'whoami >> test.log', 'date >> test.log', 'cat test.log'],
     macos: ['echo "Scope: boulangerie.example" > test.log', 'whoami >> test.log', 'date >> test.log', 'cat test.log'],
@@ -219,9 +345,46 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
     macos: ['echo "Adresse : 198.51.100.140" > incident.md', 'echo "Compte : claire" >> incident.md', 'echo "Heure : 03:47" >> incident.md', 'shasum -a 256 journaux/ssh.log journaux/access.log > empreintes.txt'],
     windows: ['echo "Adresse : 198.51.100.140" > incident.md', 'echo "Compte : claire" >> incident.md', 'echo "Heure : 03:47" >> incident.md', 'Get-FileHash journaux/*.log > empreintes.txt'],
   },
+  'securite-reseau/adresses-reseau': {
+    linux: ['ip -br a', 'echo "Pour Claire : 192.168.1.20" > reseau.txt', 'echo "Passerelle : 192.168.1.1" >> reseau.txt'],
+    macos: ['ifconfig', 'echo "Pour Claire : 192.168.1.20" > reseau.txt', 'echo "Passerelle : 192.168.1.1" >> reseau.txt'],
+    windows: ['ipconfig', 'echo "Pour Claire : 192.168.1.20" > reseau.txt', 'echo "Passerelle : 192.168.1.1" >> reseau.txt'],
+  },
+  'securite-reseau/ports-exposes': {
+    linux: ['sudo ss -t -l -n -p', 'echo "Port ouvert à tous : 6379" > constat.md', 'echo "Programme : redis-server" >> constat.md'],
+    macos: ['sudo lsof -i -P -n', 'echo "Port ouvert à tous : 6379" > constat.md', 'echo "Programme : redis-ser" >> constat.md'],
+    windows: ['Get-NetTCPConnection -State Listen', 'echo "Port ouvert à tous : 6379" > constat.md', 'echo "Programme : redis-server" >> constat.md'],
+  },
+  'securite-reseau/dns-domaines-trompeurs': {
+    all: ['dig +short TXT fournil.example', 'echo "Serveur non autorisé : 198.51.100.77" > verdict.txt', 'echo "Domaine trompeur : fourni1.example" >> verdict.txt'],
+    windows: ['Resolve-DnsName fournil.example -Type TXT', 'echo "Serveur non autorisé : 198.51.100.77" > verdict.txt', 'echo "Domaine trompeur : fourni1.example" >> verdict.txt'],
+  },
+  'securite-reseau/empreinte-serveur': {
+    all: ['ssh-keyscan -t ed25519 web.fournil.example sauvegarde.fournil.example > cles.txt', 'ssh-keygen -lf cles.txt', 'echo "sauvegarde.fournil.example" > alerte.txt'],
+  },
+  'securite-reseau/pare-feu': {
+    linux: ['sudo ufw status', 'sudo ufw allow 22/tcp && sudo ufw allow 443/tcp', 'sudo ufw enable', 'sudo ufw status'],
+    macos: [
+      '/usr/libexec/ApplicationFirewall/socketfilterfw --getglobalstate',
+      'sudo /usr/libexec/ApplicationFirewall/socketfilterfw --setglobalstate on',
+      'sudo /usr/libexec/ApplicationFirewall/socketfilterfw --setstealthmode on',
+      '/usr/libexec/ApplicationFirewall/socketfilterfw --getstealthmode',
+    ],
+    windows: [
+      'Get-NetFirewallRule -DisplayName "PostgreSQL*"',
+      'Disable-NetFirewallRule -DisplayName "PostgreSQL 5432"',
+      'New-NetFirewallRule -DisplayName "Bloquer 5432" -Direction Inbound -Protocol TCP -LocalPort 5432 -Action Block',
+      'Get-NetFirewallRule -DisplayName "Bloquer 5432"',
+    ],
+  },
+  'securite-reseau/mission-reseau': {
+    linux: ['echo "Port ouvert à tous : 3306" > audit.md', 'echo "Mauvaise empreinte : stock.librairie.example" >> audit.md', 'echo "Expéditeur non autorisé : 198.51.100.9" >> audit.md', 'sudo ufw allow 22/tcp && sudo ufw allow 443/tcp && sudo ufw enable'],
+    macos: ['echo "Port ouvert à tous : 3306" > audit.md', 'echo "Mauvaise empreinte : stock.librairie.example" >> audit.md', 'echo "Expéditeur non autorisé : 198.51.100.9" >> audit.md', 'sudo /usr/libexec/ApplicationFirewall/socketfilterfw --setglobalstate on && sudo /usr/libexec/ApplicationFirewall/socketfilterfw --setstealthmode on'],
+    windows: ['echo "Port ouvert à tous : 3306" > audit.md', 'echo "Mauvaise empreinte : stock.librairie.example" >> audit.md', 'echo "Expéditeur non autorisé : 198.51.100.9" >> audit.md', 'New-NetFirewallRule -DisplayName "Bloquer 3306" -Direction Inbound -Protocol TCP -LocalPort 3306 -Action Block'],
+  },
   'variables/shell-history': {
     linux: ['cat /home/alice/.bash_history', 'sudo chmod 600 /home/alice/.bash_history', 'ls -l /home/alice/.bash_history'],
-    macos: ['cat /home/alice/.zsh_history', 'sudo chmod 600 /home/alice/.zsh_history', 'ls -l /home/alice/.zsh_history'],
+    macos: ['cat /Users/alice/.zsh_history', 'sudo chmod 600 /Users/alice/.zsh_history', 'ls -l /Users/alice/.zsh_history'],
     windows: [
       'Get-Content AppData\\Roaming\\Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt',
       'Remove-Item AppData\\Roaming\\Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt',
@@ -243,7 +406,7 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
   },
   'reseau/dns': { all: ['nslookup example.com'] },
   'reseau/ssh': { all: ['ssh-keygen -t ed25519'] },
-  'reseau/scp': { all: ['scp documents/notes.txt user@serveur.example.com:/home/user/'] },
+  'reseau/scp': { all: ['scp Documents/notes.txt user@serveur.example.com:/home/user/'] },
   // ── git ──
   'git/git-init': { all: ['mkdir mon-projet', 'cd mon-projet', 'git init'] },
   'git/git-config': { all: ['git config --global user.name "Ada Lovelace"', 'git config --global user.email "ada@example.com"', 'git config --list'] },
@@ -328,11 +491,11 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
     ],
   },
   'ia-dev/ia-dev-valider': {
-    all: ['cat ia/nettoyer.sh', 'grep -n documents ia/nettoyer.sh', 'grep -v documents ia/nettoyer.sh > ia/nettoyer-relu.sh'],
+    all: ['cat ia/nettoyer.sh', 'grep -n Documents ia/nettoyer.sh', 'grep -v Documents ia/nettoyer.sh > ia/nettoyer-relu.sh'],
     windows: [
       'Get-Content ia\\nettoyer.ps1',
-      'Select-String -Path ia\\nettoyer.ps1 -Pattern documents',
-      'Get-Content ia\\nettoyer.ps1 | Where-Object { $_ -notmatch "documents" } > ia\\nettoyer-relu.ps1',
+      'Select-String -Path ia\\nettoyer.ps1 -Pattern Documents',
+      'Get-Content ia\\nettoyer.ps1 | Where-Object { $_ -notmatch "Documents" } > ia\\nettoyer-relu.ps1',
     ],
   },
   'ia-dev/ia-dev-debug': {

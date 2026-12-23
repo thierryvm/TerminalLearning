@@ -56,6 +56,7 @@ exports[`AI tutor: every text has its English > leaves every French word as it w
     "save": "Enregistrer",
     "saveFailed": "Erreur lors de la sauvegarde.",
     "saving": "Sauvegarde…",
+    "storageBlocked": "Ton navigateur refuse d'enregistrer la clé : le stockage du site est bloqué ou plein. Autorise les données de ce site (cookies et stockage) dans les réglages du navigateur, puis réessaie.",
   },
   "list": {
     "empty": "Une question sur cette leçon ?",

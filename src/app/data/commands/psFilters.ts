@@ -51,6 +51,9 @@ function parseCondition(rest: string): Condition | null {
   return { length: Boolean(m[1]) || Boolean(short), op: op as Comparison, caseSensitive, value: text };
 }
 
+/** Whether one comparison is all `Where-Object { … }` holds; psRun.ts does the others. */
+export const knowsWhereBlock = (stage: string): boolean => parseCondition(stage.replace(/^\S+?(?=\s|\{)/, '')) !== null;
+
 /** PowerShell compares strings without case by default, in the invariant culture. */
 function compareText(a: string, b: string, caseSensitive: boolean): number {
   return caseSensitive ? a.localeCompare(b, 'en', { sensitivity: 'variant' }) : a.localeCompare(b, 'en', { sensitivity: 'accent' });
@@ -87,15 +90,35 @@ function test(line: string, c: Condition): boolean | { error: string } {
   }
 }
 
+/**
+ * `Get-NetTCPConnection | Where-Object State -eq Listen` (or `{ $_.State -eq 'Listen' }`):
+ * one comparison on one column; null for any other table or condition.
+ */
+function whereConnection(rest: string, input: string[]): string[] | null {
+  const header = input.findIndex((l) => l.startsWith('LocalAddress'));
+  const m = /^\s*(?:\{\s*\$_\.(\w+)|(\w+))\s+-(eq|ne|like)\s+(['"]?)([\w.:*]+)\4\s*\}?\s*$/i.exec(rest);
+  if (header < 0 || !m) return null;
+  const column = new RegExp(`(?<!\\S)${m[1] ?? m[2]}(?!\\S)`, 'i').exec(input[header]);
+  if (!column) return null;
+  const hit = (line: string) => {
+    const value = line.slice(column.index).split(/\s/)[0];
+    const equal = m[3].toLowerCase() === 'like' ? wildcardRegex(m[5], false).test(value) : value.toLowerCase() === m[5].toLowerCase();
+    return equal !== (m[3].toLowerCase() === 'ne');
+  };
+  return input.filter((line, i) => i <= header + 1 || line === '' || hit(line));
+}
+
 /** `… | Where-Object { $_ -match 'erreur' }`: `rest` is the text after the cmdlet's name. */
 export function psWhereObject(rest: string, input: string[], isTable: boolean): { lines: OutputLine[]; status: number } {
   if (input.every((l) => l === '')) return { lines: [], status: 0 };
   if (isTable) {
-    return { lines: note("Filtrer des objets par leurs propriétés (Name, Length…) avec Where-Object n'est pas simulé dans ce terminal d'entraînement. Ici, Where-Object filtre les lignes de texte : Get-Content fichier.txt | Where-Object { $_ -match 'mot' }."), status: 0 };
+    const rows = whereConnection(rest, input);
+    if (rows) return { lines: out(rows), status: 0 };
+    return { lines: note("Ce terminal d'entraînement simule Where-Object sur des textes, des nombres et des fichiers (Get-ChildItem), pas sur ces objets-là."), status: 0 };
   }
   const condition = parseCondition(rest);
   if (!condition) {
-    return { lines: note("Ce terminal d'entraînement simule Where-Object sur une seule comparaison : { $_ -match 'motif' }, -like, -eq, -ne, -gt, -lt, ou { $_.Length -gt 10 }. Les conditions combinées (-and, -or) ne sont pas simulées."), status: 0 };
+    return { lines: note("Ce terminal d'entraînement ne simule pas cette condition de Where-Object. Il connaît -match, -like, -eq, -ne, -gt, -lt, reliés par -and ou -or."), status: 0 };
   }
   const kept: string[] = [];
   for (const line of input) {

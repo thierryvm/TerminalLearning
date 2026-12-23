@@ -22,6 +22,111 @@ const NOT_SIMULATED = 'is not simulated in this practice terminal.';
 
 /** Messages of the shell itself and of the commands it simulates. */
 const ENGINE: Entry[] = [
+  // Module « Sécurité réseau »
+  [
+    '{0} n\'est pas simulé ici. Essayez : ipconfig',
+    '{0} is not simulated here. Try: ipconfig',
+  ],
+  [
+    'route print n\'est pas simulé ici. La passerelle est aussi dans : ipconfig',
+    'route print is not simulated here. The gateway is also in: ipconfig',
+  ],
+  [
+    'Ici, ssh-keygen calcule les empreintes en SHA256, le format que ssh affiche.',
+    'Here, ssh-keygen computes fingerprints in SHA256, the format that ssh shows.',
+  ],
+  [
+    'ip {0} n\'est pas simulé ici. Essayez : ip -br a',
+    'ip {0} is not simulated here. Try: ip -br a',
+  ],
+  [
+    'ip {0} n\'est pas simulé ici. Essayez : ip a ou ip route',
+    'ip {0} is not simulated here. Try: ip a or ip route',
+  ],
+  [
+    'Ici, ip a lit les adresses, sans filtre ni changement. Essayez : ip a',
+    'Here, ip a reads the addresses, with no filter and no change. Try: ip a',
+  ],
+  [
+    'Ici, ip route lit le chemin vers l\'extérieur, sans rien changer. Essayez : ip route',
+    'Here, ip route reads the way out, without changing anything. Try: ip route',
+  ],
+  [
+    'Ici, ifconfig lit les adresses, sans rien changer. Essayez : ifconfig',
+    'Here, ifconfig reads the addresses, without changing anything. Try: ifconfig',
+  ],
+  [
+    'Ici, route ne connaît que la route par défaut : route -n get default',
+    'Here, route only knows the default route: route -n get default',
+  ],
+  [
+    'Sur macOS, ipconfig lit une carte à la fois : ipconfig getifaddr en0. Pour toutes les voir : ifconfig',
+    'On macOS, ipconfig reads one card at a time: ipconfig getifaddr en0. To see them all: ifconfig',
+  ],
+  [
+    'ipconfig {0} n\'est pas simulé ici. Essayez ipconfig seul.',
+    'ipconfig {0} is not simulated here. Try ipconfig alone.',
+  ],
+  [
+    '{0} n\'est plus installé d\'office sous Linux. L\'équivalent : {1}',
+    '{0} is no longer installed by default on Linux. The equivalent: {1}',
+  ],
+  [
+    'ssh-keyscan {0} n\'est pas simulé ici. Essayez : ssh-keyscan -t ed25519 serveur',
+    'ssh-keyscan {0} is not simulated here. Try: ssh-keyscan -t ed25519 server',
+  ],
+  [
+    'Ici, le terminal répond « no » : comparez d\'abord l\'empreinte avec celle que l\'administrateur vous a donnée.',
+    'Here, the terminal answers "no": first compare the fingerprint with the one the administrator gave you.',
+  ],
+  [
+    'dig -x (d\'une adresse vers un nom) n\'est pas simulé ici.',
+    'dig -x (from an address to a name) is not simulated here.',
+  ],
+  [
+    'Ici, socketfilterfw connaît --getglobalstate, --setglobalstate on, --getstealthmode et --setstealthmode on.',
+    'Here, socketfilterfw knows --getglobalstate, --setglobalstate on, --getstealthmode and --setstealthmode on.',
+  ],
+  [
+    'Ici, ufw show ne connaît que : ufw show added',
+    'Here, ufw show only knows: ufw show added',
+  ],
+  [
+    'Les règles pour ce qui sort ne sont pas simulées ici.',
+    'Outgoing rules are not simulated here.',
+  ],
+  [
+    'ufw {0} n\'est pas simulé ici. Essayez : status, allow, deny, delete, default, enable, disable.',
+    'ufw {0} is not simulated here. Try: status, allow, deny, delete, default, enable, disable.',
+  ],
+  [
+    'Le paramètre -{0} n\'est pas simulé ici.',
+    'The parameter -{0} is not simulated here.',
+  ],
+  [
+    'Indiquez la règle par son nom : {0} -DisplayName "…"',
+    'Name the rule: {0} -DisplayName "…"',
+  ],
+  [
+    'Aucune règle à montrer : ce terminal ne liste que les règles ajoutées, pas les centaines que Windows installe.',
+    'No rule to show: this terminal only lists the rules that were added, not the hundreds Windows installs.',
+  ],
+  [
+    'Montre les adresses de la machine et le chemin vers l\'extérieur.',
+    'Shows the addresses of the machine and the way out.',
+  ],
+  [
+    'Le pare-feu d\'Ubuntu : choisit les ports visibles de l\'extérieur.',
+    'The firewall of Ubuntu: picks the ports seen from outside.',
+  ],
+  [
+    'Copie la clé publique qu\'un serveur SSH présente.',
+    'Copies the public key an SSH server shows.',
+  ],
+  [
+    'ssh-keyscan [-t type] serveur',
+    'ssh-keyscan [-t type] server',
+  ],
   [
     "query session n'est pas simulé ici. Essayez query user.",
     'query session is not simulated here. Try query user.',
@@ -47,8 +152,8 @@ const ENGINE: Entry[] = [
     'xxd {0} expects a number: xxd {1} 16 file',
   ],
   [
-    'Indiquez un fichier : Format-Hex documents\\notes.txt',
-    'Give a file: Format-Hex documents\\notes.txt',
+    'Indiquez un fichier : Format-Hex Documents\\notes.txt',
+    'Give a file: Format-Hex Documents\\notes.txt',
   ],
   [
     'Ici, journalctl -o connaît short, short-iso et cat.',
@@ -119,20 +224,32 @@ const ENGINE: Entry[] = [
     'The form ${{0}} is not simulated in this practice terminal.',
   ],
   [
-    'Les propriétés d\'une variable (${0}.…) ne sont pas simulées dans ce terminal d\'entraînement.',
-    'The properties of a variable (${0}.…) are not simulated in this practice terminal.',
+    'Cette écriture de [[ … ]] n\'est pas simulée dans ce terminal d\'entraînement. Il connaît ==, !=, -eq, -f et les autres tests simples, reliés par && ou ||.',
+    'This way of writing [[ … ]] is not simulated in this practice terminal. It knows ==, !=, -eq, -f and the other simple tests, joined by && or ||.',
   ],
   [
-    'Les boucles, les conditions et les fonctions (for, while, if…) ne sont pas simulées dans ce terminal d\'entraînement. Elles fonctionnent dans un vrai terminal.',
-    'Loops, conditions and functions (for, while, if…) are not simulated in this practice terminal. They work in a real terminal.',
+    'Cette écriture de PowerShell n\'est pas simulée dans ce terminal d\'entraînement. Elle fonctionne dans un vrai terminal.',
+    'This way of writing PowerShell is not simulated in this practice terminal. It works in a real terminal.',
   ],
   [
-    'Cette écriture de [[ … ]] n\'est pas simulée dans ce terminal d\'entraînement : une comparaison à la fois.',
-    'This form of [[ … ]] is not simulated in this practice terminal: one comparison at a time.',
+    'La commande n\'est pas finie : il manque de quoi fermer une parenthèse, une accolade ou un guillemet. Un vrai terminal attendrait la suite ; ici, écrivez tout sur une seule ligne.',
+    'The command is not finished: a bracket, a brace or a quote is not closed. A real terminal would wait for the rest; here, write everything on one line.',
   ],
   [
-    'Ce terminal d\'entraînement ne garde dans une variable PowerShell qu\'un texte ou un nombre (${0} = "texte"), pas le résultat d\'une commande.',
-    'This practice terminal only keeps a text or a number in a PowerShell variable (${0} = "text"), not the result of a command.',
+    'Cette écriture (case, select, ((…)), (…), << ou & dans une boucle) n\'est pas simulée dans ce terminal d\'entraînement. Elle fonctionne dans un vrai terminal.',
+    'This way of writing it (case, select, ((…)), (…), << or & inside a loop) is not simulated in this practice terminal. It works in a real terminal.',
+  ],
+  [
+    'La commande n\'est pas finie : une boucle se termine par done, une condition par fi, une fonction par }. Un vrai terminal attendrait la suite ; ici, écrivez tout sur une seule ligne.',
+    'The command is not finished: a loop ends with done, a condition with fi, a function with }. A real terminal would wait for the rest; here, write everything on a single line.',
+  ],
+  [
+    'Ce terminal d\'entraînement arrête la boucle après {0} tours, sa limite. Si elle devait s\'arrêter plus tôt, vérifiez sa condition.',
+    'This practice terminal stops the loop after {0} turns, its limit. If it was meant to stop earlier, check its condition.',
+  ],
+  [
+    'Ce terminal d\'entraînement ne pose pas de question pendant une commande. Donnez la valeur en argument ($1), ou par un pipe : echo Ada | ./script.sh',
+    'This practice terminal does not ask questions while a command runs. Give the value as an argument ($1), or through a pipe: echo Ada | ./script.sh',
   ],
   [
     '(Un vrai tail -f reste ouvert et affiche les nouvelles lignes au fur et à mesure ; Ctrl+C pour le quitter. Ici, il rend la main tout de suite.)',
@@ -171,7 +288,6 @@ const ENGINE: Entry[] = [
     'This practice terminal only simulates the rights of the Users group: icacls file /remove:g Users.',
   ],
   ['(simulateur : la réponse est « n », rien n\'est écrasé)', '(simulator: the answer is "n", nothing is overwritten)'],
-  ['root@{0}:~# (session root simulée — tapez "exit" pour revenir)', 'root@{0}:~# (simulated root session — type "exit" to come back)'],
   ['E: Aucun paquet indiqué — par exemple : sudo apt install tree', 'E: No package given — for example: sudo apt install tree'],
   ['(recherche simulée : {0} — sur une vraie machine, apt interroge les dépôts Ubuntu)', '(simulated search: {0} — on a real machine, apt queries the Ubuntu repositories)'],
   ['tous les paquets', 'all packages'],
@@ -185,10 +301,17 @@ const ENGINE: Entry[] = [
   ['(tee: la sortie serait copiée vers {0} — simulation sans stdin)', '(tee: the output would be copied to {0} — simulation without stdin)'],
   ['(aucun job actif dans ce terminal simulé)', '(no active job in this simulated terminal)'],
   ['trop de scripts imbriqués (limite du simulateur)', 'too many nested scripts (simulator limit)'],
+  // zsh puts the name last.
+  ['zsh: trop de scripts imbriqués (limite du simulateur): {0}', 'zsh: too many nested scripts (simulator limit): {0}'],
+  ['zsh: trop de fonctions imbriquées (limite du simulateur): {0}', 'zsh: too many nested functions (simulator limit): {0}'],
+  ['Ce terminal d\'entraînement arrête la boucle : elle a déjà affiché plus de {0} lignes.', 'This practice terminal stops the loop: it has already printed more than {0} lines.'],
+  ['Ce terminal d\'entraînement s\'arrête là : trop de boucles, de conditions ou de fonctions s\'appellent les unes les autres.', 'This practice terminal stops here: too many loops, conditions or functions call one another.'],
+  ['trop de fonctions imbriquées (limite du simulateur)', 'too many nested functions (simulator limit)'],
   ["Ce terminal d'entraînement s'arrête là : la commande produit trop de texte.", 'This practice terminal stops here: the command produces too much text.'],
   ['{0}{1}: script interrompu après {2} lignes exécutées (limite du simulateur)', '{0}{1}: script stopped after {2} lines run (simulator limit)'],
   ['ssh-keygen -{0} n\'est pas simulé dans ce terminal : essayez-le dans le terminal de votre ordinateur.', 'ssh-keygen -{0} is not simulated in this terminal: try it in the terminal of your computer.'],
   ['{0}: commande introuvable.', '{0}: command not found.'],
+  ['{0} est une commande de Windows (PowerShell), absente de ce shell.', '{0} is a Windows (PowerShell) command; this shell does not have it.'],
   ['{0}: commande introuvable. Tapez \'help\' pour la liste des commandes.', '{0}: command not found. Type \'help\' for the list of commands.'],
   ['Le paramètre -{0} de Compare-Object n\'est pas simulé dans ce terminal d\'entraînement.', `The -{0} parameter of Compare-Object ${NOT_SIMULATED}`],
   [
@@ -300,15 +423,15 @@ const ENGINE: Entry[] = [
 
   // PowerShell
   [
-    'Filtrer des objets par leurs propriétés (Name, Length…) avec Where-Object n\'est pas simulé dans ce terminal d\'entraînement. Ici, Where-Object filtre les lignes de texte : Get-Content fichier.txt | Where-Object { $_ -match \'mot\' }.',
-    'Filtering objects by their properties (Name, Length…) with Where-Object is not simulated in this practice terminal. Here, Where-Object filters lines of text: Get-Content file.txt | Where-Object { $_ -match \'word\' }.',
+    'Ce terminal d\'entraînement simule Where-Object sur des textes, des nombres et des fichiers (Get-ChildItem), pas sur ces objets-là.',
+    'This practice terminal simulates Where-Object on texts, numbers and files (Get-ChildItem), not on these objects.',
   ],
   [
-    'Ce terminal d\'entraînement simule Where-Object sur une seule comparaison : { $_ -match \'motif\' }, -like, -eq, -ne, -gt, -lt, ou { $_.Length -gt 10 }. Les conditions combinées (-and, -or) ne sont pas simulées.',
-    'This practice terminal simulates Where-Object on a single comparison: { $_ -match \'pattern\' }, -like, -eq, -ne, -gt, -lt, or { $_.Length -gt 10 }. Combined conditions (-and, -or) are not simulated.',
+    'Ce terminal d\'entraînement ne simule pas cette condition de Where-Object. Il connaît -match, -like, -eq, -ne, -gt, -lt, reliés par -and ou -or.',
+    'This practice terminal does not simulate this Where-Object condition. It knows -match, -like, -eq, -ne, -gt, -lt, joined by -and or -or.',
   ],
   ['Le paramètre -{0} de {1} n\'est pas simulé dans ce terminal d\'entraînement.', `The -{0} parameter of {1} ${NOT_SIMULATED}`],
-  ['Get-Item: indiquez un chemin, par exemple Get-Item documents', 'Get-Item: give a path, for example Get-Item documents'],
+  ['Get-Item: indiquez un chemin, par exemple Get-Item Documents', 'Get-Item: give a path, for example Get-Item Documents'],
   ['Start-Process: indiquez un programme, par exemple Start-Process notepad', 'Start-Process: give a program, for example Start-Process notepad'],
   [
     '(Windows demanderait une confirmation (UAC), puis ouvrirait « {0} » en administrateur dans une nouvelle fenêtre.)',
@@ -471,6 +594,54 @@ const HELP: Entry[] = [
   ['Déplace ou renomme un fichier.', 'Moves or renames a file.'],
   ['Recherche les lignes correspondant à un motif dans un fichier.', 'Searches a file for the lines that match a pattern.'],
   ['Affiche les premières lignes d\'un fichier (10 par défaut).', 'Prints the first lines of a file (10 by default).'],
+  ['Trie les lignes d\'un fichier ou d\'un pipe.', 'Sorts the lines of a file or of a pipe.'],
+  ['-n  trier comme des nombres', '-n  sort as numbers'],
+  ['-r  ordre inverse', '-r  reverse order'],
+  ['Fusionne les lignes identiques qui se suivent (triez d\'abord).', 'Merges identical lines that follow each other (sort first).'],
+  ['-c  compter chaque ligne', '-c  count each line'],
+  ['cut -d séparateur -f N fichier', 'cut -d separator -f N file'],
+  ['Extrait une colonne de chaque ligne.', 'Extracts one column from each line.'],
+  ['-d  le caractère qui sépare les colonnes', '-d  the character between the columns'],
+  ['-f  le numéro de la colonne', '-f  the number of the column'],
+  ['diff ancien nouveau', 'diff old new'],
+  ['Montre ce qui change entre deux fichiers.', 'Shows what changes between two files.'],
+  ['find dossier -name motif', 'find folder -name pattern'],
+  ['Cherche des fichiers et des dossiers dans toute une arborescence.', 'Looks for files and folders in a whole tree.'],
+  ['-name  le nom à chercher (* remplace n\'importe quoi)', '-name  the name to look for (* stands for anything)'],
+  ['-type f  les fichiers seulement', '-type f  files only'],
+  ['Calcule l\'empreinte d\'un fichier : elle change dès qu\'un caractère change.', 'Computes the fingerprint of a file: it changes as soon as one character changes.'],
+  ['Ce terminal n\'ouvre pas de session root. Sur une vraie machine, l\'invite deviendrait root@{0}:~# ; ici, tapez sudo devant chaque commande qui en a besoin.', 'This terminal does not open a root session. On a real machine the prompt would become root@{0}:~#; here, type sudo before each command that needs it.'],
+  ['grep motif', 'grep pattern'],
+  ['Sur un vrai PC, PowerShell ne lit pas ce fichier lui-même : donnez-le au programme qui comprend bash, avant son nom.', 'On a real PC, PowerShell does not read this file itself: hand it to the program that understands bash, before its name.'],
+  ['Teste si une machine répond sur le réseau.', 'Tests whether a machine answers on the network.'],
+  ['Envoie une requête à une adresse web et affiche la réponse.', 'Sends a request to a web address and shows the answer.'],
+  ['Télécharge le fichier d\'une adresse web.', 'Downloads the file at a web address.'],
+  ['Demande au DNS l\'adresse IP d\'un nom.', 'Asks DNS for the IP address of a name.'],
+  ['Interroge le DNS en détail.', 'Queries DNS in detail.'],
+  ['Ouvre un terminal sur une machine distante, de façon chiffrée.', 'Opens a terminal on a remote machine, encrypted.'],
+  ['Copie un fichier vers ou depuis une machine distante.', 'Copies a file to or from a remote machine.'],
+  ['Enregistre l\'historique d\'un projet.', 'Records the history of a project.'],
+  ['ping hôte', 'ping host'],
+  ['curl adresse', 'curl address'],
+  ['wget adresse', 'wget address'],
+  ['nslookup nom', 'nslookup name'],
+  ['dig nom', 'dig name'],
+  ['ssh utilisateur@serveur', 'ssh user@server'],
+  ['git commande', 'git command'],
+  ['(simulation : l\'affichage s\'arrête après {0} réponses)', '(simulation: the display stops after {0} replies)'],
+  ['(simulation : sur un vrai PC, ping -t continue jusqu\'à Ctrl+C)', '(simulation: on a real PC, ping -t goes on until Ctrl+C)'],
+  ['(simulation : sur un vrai PC, le journal Security ne s\'ouvre que dans un PowerShell administrateur)', '(simulation: on a real PC, the Security log only opens in an administrator PowerShell)'],
+  ['Votre classement mélange des adresses avec des heures et des numéros : votre motif doit exiger les points d\'une adresse.', 'Your ranking mixes addresses with times and numbers: your pattern must require the dots of an address.'],
+  ['Un rapport tranche : gardez seulement ce qui concerne l\'intrus. Réécrivez la note avec `>`.', 'A report makes a call: keep only what concerns the intruder. Write the note again with `>`.'],
+  ['La comparaison est à l\'envers : l\'ancien fichier d\'abord, le nouveau ensuite.', 'The comparison is backwards: the old file first, then the new one.'],
+  ['Sur une vraie machine, cette commande effacerait tout le système, sans retour possible. Ici, rien n\'est supprimé.', 'On a real machine this command would erase the whole system, for good. Here, nothing is deleted.'],
+  ['Rename-Item: Cannot process command because of one or more missing mandatory parameters: Path, NewName. Exemple : Rename-Item ancien.txt nouveau.txt', 'Rename-Item: Cannot process command because of one or more missing mandatory parameters: Path, NewName. Example: Rename-Item old.txt new.txt'],
+  ['sort [-nr] fichier', 'sort [-nr] file'],
+  ['uniq [-c] fichier', 'uniq [-c] file'],
+  ['sha256sum fichier', 'sha256sum file'],
+  ['Seul `sudo -u root` est simulé ici : ce terminal ne change pas d\'utilisateur.', 'Only `sudo -u root` is simulated here: this terminal does not switch users.'],
+  ['Select-String: Cannot process command because of one or more missing mandatory parameters: Path. Exemple : Select-String motif fichier.txt', 'Select-String: Cannot process command because of one or more missing mandatory parameters: Path. Example: Select-String pattern file.txt'],
+  ['grep attend du texte tapé au clavier quand il n\'a ni fichier ni pipe. Donnez-lui un fichier (grep motif fichier.txt) ou la sortie d\'une autre commande (cat fichier.txt | grep motif).', 'grep waits for text typed at the keyboard when it has neither a file nor a pipe. Give it a file (grep pattern file.txt) or the output of another command (cat file.txt | grep pattern).'],
   ['Affiche les dernières lignes d\'un fichier (10 par défaut).', 'Prints the last lines of a file (10 by default).'],
   ['Compte les lignes, mots et octets d\'un fichier.', 'Counts the lines, words and bytes of a file.'],
   ['Change les permissions d\'un fichier ou répertoire.', 'Changes the permissions of a file or a directory.'],
@@ -571,6 +742,7 @@ const HELP: Entry[] = [
   ['Fusionner une branche dans la branche active', 'Merge a branch into the current branch'],
   ['Rejouer des commits sur une autre base (historique linéaire)', 'Replay commits on another base (linear history)'],
   ['Ré-appliquer un commit précis sur la branche courante', 'Re-apply one specific commit on the current branch'],
+  ['Annuler un commit par un commit inverse', 'Undo a commit with a reverse commit'],
   ['Gérer les dépôts distants', 'Manage remote repositories'],
   ['Envoyer les commits vers le dépôt distant', 'Send the commits to the remote repository'],
   ['Récupérer et intégrer les commits distants', 'Fetch and integrate the remote commits'],
@@ -602,6 +774,12 @@ const GIT: Entry[] = [
   ['git show avec plusieurs commits', 'git show with several commits'],
   ['git show sur un tag annoté avec des chemins', 'git show on an annotated tag with paths'],
   ['git show sur une fusion corrigée à la main (diff combiné)', 'git show on a merge fixed by hand (combined diff)'],
+  ['Les options de git revert', 'Passing options to git revert'],
+  ['git revert sur une branche sans commit', 'git revert on a branch with no commit'],
+  ['git revert sur une plage de commits', 'git revert on a range of commits'],
+  ['Un conflit pendant git revert', 'A conflict during git revert'],
+  ['Un revert qui ne change rien', 'A revert that changes nothing'],
+  ['Un alias qui lance une commande du shell', 'An alias that runs a shell command'],
   ['Les options de git cherry-pick', 'Passing options to git cherry-pick'],
   ['git cherry-pick sur une branche sans commit', 'git cherry-pick on a branch with no commit'],
   ['Un conflit pendant git cherry-pick', 'A conflict during git cherry-pick'],
@@ -822,10 +1000,10 @@ const AI_HELP: Entry[] = [
 
 /** What the terminal says while an exercise in steps goes on, and the notes of a prepared exercise. */
 const EXERCISE: Entry[] = [
-  ['Deux dossiers sont bien remplis : photos et downloads.', 'Two folders are well filled: photos and downloads.'],
+  ['Deux dossiers sont bien remplis : photos et Downloads.', 'Two folders are well filled: photos and Downloads.'],
   [
-    'Deux dossiers d\'images (photos et affiches) et deux archives reçues : partitions.zip et downloads/voyage.zip.',
-    'Two folders of images (photos and affiches, the posters) and two archives you received: partitions.zip and downloads/voyage.zip.',
+    'Deux dossiers d\'images (photos et affiches) et deux archives reçues : partitions.zip et Downloads/voyage.zip.',
+    'Two folders of images (photos and affiches, the posters) and two archives you received: partitions.zip and Downloads/voyage.zip.',
   ],
   [
     'Le dossier `{0}` n\'est plus complet. Cliquez sur « Réinitialiser » pour le retrouver.',
@@ -840,8 +1018,8 @@ const EXERCISE: Entry[] = [
     'The archive exists, but it is not compressed, although its name promises `gz`. Add the letter that compresses.',
   ],
   [
-    'Il manque des fichiers dans l\'archive. Elle doit contenir tout le dossier `documents`.',
-    'Files are missing from the archive. It must contain the whole `documents` folder.',
+    'Il manque des fichiers dans l\'archive. Elle doit contenir tout le dossier `Documents`.',
+    'Files are missing from the archive. It must contain the whole `Documents` folder.',
   ],
   [
     'Cette commande a ouvert l\'archive. Pour cette étape, regardez seulement son contenu.',
@@ -875,6 +1053,405 @@ const EXERCISE: Entry[] = [
     'Ce fichier porte un nom de zip, mais `tar` l\'a créé dans son propre format : votre client ne pourra pas l\'ouvrir. Utilisez l\'outil des zip.',
     'This file has a zip name, but `tar` created it in its own format: your client will not be able to open it. Use the tool for zip files.',
   ],
+  // Lesson « themes »
+  [
+    'La ligne est arrivée abîmée dans le fichier. Entourez-la de guillemets simples, puis ajoutez-la de nouveau.',
+    'The line arrived damaged in the file. Put single quotes around it, then add it again.',
+  ],
+  [
+    'La ligne n\'est pas arrivée entière dans le profil. Entourez-la de guillemets doubles, puis ajoutez-la de nouveau.',
+    'The line did not arrive whole in the profile. Put double quotes around it, then add it again.',
+  ],
+  [
+    'La ligne est bien dans le fichier. Il reste à le faire relire par le terminal.',
+    'The line is in the file. The terminal still has to read it again.',
+  ],
+  [
+    'Le thème est là, mais seulement jusqu\'à la fermeture du terminal. Écrivez la ligne dans votre fichier de configuration.',
+    'The theme is there, but only until you close the terminal. Write the line in your configuration file.',
+  ],
+  [
+    'C\'est bien un préréglage, mais pas celui demandé : cherchez `gruvbox-rainbow`.',
+    'It is a preset, but not the one you were asked for: look for `gruvbox-rainbow`.',
+  ],
+  [
+    'C\'est le bon préréglage, mais Starship ne le lit pas encore. Écrivez-le dans `~/.config/starship.toml`, avec l\'option `-o`.',
+    'It is the right preset, but Starship does not read it yet. Write it to `~/.config/starship.toml`, with the `-o` option.',
+  ],
+  [
+    'Le préréglage est en place, mais Starship est éteint. Faites relire votre `~/.bashrc`, qui l\'allume.',
+    'The preset is in place, but Starship is off. Make the terminal read your `~/.bashrc` again: it turns it on.',
+  ],
+  [
+    'Cette ligne marcherait sur un vrai système, mais ce terminal-ci ne connaît que celle de la théorie, avec `eval`.',
+    'This line would work on a real system, but this terminal only knows the one from the theory, with `eval`.',
+  ],
+  [
+    'Cette ligne arrive trop tard : dans `~/.zshrc`, le thème et les plugins se choisissent avant la ligne qui met Oh My Zsh en marche. Cliquez sur « Réinitialiser », puis laissez Oh My Zsh modifier le fichier lui-même.',
+    'This line comes too late: in `~/.zshrc`, the theme and the plugins are chosen before the line that starts Oh My Zsh. Click "Reset", then let Oh My Zsh change the file itself.',
+  ],
+  [
+    'Votre aide-mémoire est vide ou a disparu. Écrivez au moins une ligne dans `~/memo.txt`, ou cliquez sur « Réinitialiser » pour retrouver l\'ancien.',
+    'Your memo is empty or gone. Write at least one line in `~/memo.txt`, or click "Reset" to get the old one back.',
+  ],
+  [
+    'Le thème a changé, mais ce n\'est pas `agnoster`.',
+    'The theme changed, but it is not `agnoster`.',
+  ],
+  [
+    'Le thème est là, mais seulement pour cette session. Oh My Zsh a une autre commande, qui l\'écrit dans votre `~/.zshrc`.',
+    'The theme is there, but only for this session. Oh My Zsh has another command, which writes it in your `~/.zshrc`.',
+  ],
+  [
+    'Le plugin `git` a disparu de la liste. Remettez-le : les deux doivent être allumés.',
+    'The `git` plugin is gone from the list. Put it back: both must be on.',
+  ],
+  [
+    'Vous êtes dans `projets`, mais l\'invite n\'a plus de thème. Faites relire votre fichier de configuration.',
+    'You are in `projets`, but the prompt has no theme any more. Read your configuration file again.',
+  ],
+  [
+    '`menu` marche, mais seulement jusqu\'à la fermeture du terminal. Écrivez-le dans votre fichier de configuration.',
+    '`menu` works, but only until you close the terminal. Write it in your configuration file.',
+  ],
+  [
+    'Dans le fichier, le chemin de l\'aide-mémoire doit commencer par `~`. Sinon `menu` ne marche que depuis un seul dossier.',
+    'In the file, the path of the memo must start with `~`. Otherwise `menu` works from a single folder only.',
+  ],
+  [
+    '`menu` est bien écrit dans le fichier. Il reste à le faire relire par le terminal.',
+    '`menu` is written in the file. Now make the terminal read it again.',
+  ],
+  [
+    'Une fonction marcherait sur un vrai système, mais ce terminal-ci ne la lit pas. Faites `menu` avec un alias, comme `notes` dans la théorie.',
+    'A function would work on a real system, but this terminal does not read it. Build `menu` with an alias, like `notes` in the theory.',
+  ],
+  [
+    'La ligne de `menu` n\'est pas encore juste dans le fichier. Relisez-la : le mot du début, les guillemets, le chemin de l\'aide-mémoire.',
+    'The `menu` line is not right yet in the file. Read it again: the first word, the quotes, the path of the memo.',
+  ],
+  [
+    'Starship est installé. Votre aide-mémoire est dans ~/memo.txt.',
+    'Starship is installed. Your memo is in ~/memo.txt.',
+  ],
+  [
+    'Oh My Zsh est installé. Votre aide-mémoire est dans ~/memo.txt.',
+    'Oh My Zsh is installed. Your memo is in ~/memo.txt.',
+  ],
+  [
+    'Oh My Posh est installé. Votre profil ($PROFILE) existe déjà, votre aide-mémoire est dans ~\\memo.txt.',
+    'Oh My Posh is installed. Your profile ($PROFILE) already exists, your memo is in ~\\memo.txt.',
+  ],
+  [
+    'Ce terminal est en bash : ici, seul starship init bash est simulé.',
+    'This terminal runs bash: here, only starship init bash is simulated.',
+  ],
+  [
+    'Ici, starship connaît init bash, preset, config et --version.',
+    'Here, starship knows init bash, preset, config and --version.',
+  ],
+  [
+    'Ce préréglage existe, mais ce terminal ne sait dessiner que : {0}.',
+    'This preset exists, but this terminal can only draw: {0}.',
+  ],
+  [
+    'Ici, Oh My Zsh ne connaît que les plugins {0} : {1} n\'est pas simulé.',
+    'Here, Oh My Zsh only knows the plugins {0}: {1} is not simulated.',
+  ],
+  [
+    'Le vrai Oh My Zsh en propose plus de 140.',
+    'The real Oh My Zsh offers more than 140 of them.',
+  ],
+  [
+    'Le vrai Oh My Zsh en propose plus de 300.',
+    'The real Oh My Zsh offers more than 300 of them.',
+  ],
+  [
+    'Ici, omz connaît theme list, theme set, theme use, plugin list, plugin enable, plugin disable et reload.',
+    'Here, omz knows theme list, theme set, theme use, plugin list, plugin enable, plugin disable and reload.',
+  ],
+  [
+    'Ici, Oh My Posh ne sait dessiner que {0} : vous voyez son thème de base.',
+    'Here, Oh My Posh can only draw {0}: you see its basic theme.',
+  ],
+  [
+    'Cette commande écrit le programme qui dessine l\'invite. Pour le lancer, ajoutez à la fin : | Invoke-Expression',
+    'This command writes the program that draws the prompt. To run it, add at the end: | Invoke-Expression',
+  ],
+  [
+    'Ici, les icônes sont déjà dessinées : pas de police à installer.',
+    'Here, the icons are already drawn: no font to install.',
+  ],
+  [
+    'Ici, oh-my-posh connaît init pwsh, config export, font install et version.',
+    'Here, oh-my-posh knows init pwsh, config export, font install and version.',
+  ],
+  [
+    '# (contenu abrégé par ce terminal d\'entraînement)',
+    '# (content shortened by this practice terminal)',
+  ],
+  [
+    'Entourez de guillemets simples le texte cherché et son remplaçant : -replace \'ancien\', \'nouveau\'.',
+    'Put single quotes around the text to find and its replacement: -replace \'old\', \'new\'.',
+  ],
+  [
+    'Ce terminal d\'entraînement ne remplace que des textes simples, sans répétition ni groupe.',
+    'This practice terminal only replaces plain texts, without repetition or group.',
+  ],
+  [
+    'Sans rien après lui, starship config ouvre le fichier dans un éditeur, que ce terminal n\'a pas. Donnez-lui une option et sa valeur.',
+    'With nothing after it, starship config opens the file in an editor, which this terminal does not have. Give it an option and its value.',
+  ],
+  [
+    'Le nom d\'une option s\'écrit module.option, par exemple directory.style.',
+    'The name of an option is written module.option, for example directory.style.',
+  ],
+  [
+    'Ce terminal ne sait pas retoucher un préréglage. Effacez ~/.config/starship.toml pour partir de vos propres réglages.',
+    'This terminal cannot change a preset. Delete ~/.config/starship.toml to start from your own settings.',
+  ],
+  [
+    'C\'est écrit, mais ce terminal ne dessine pas ce module.',
+    'It is written, but this terminal does not draw this module.',
+  ],
+  [
+    'Ici, Oh My Zsh ne connaît que {0} et les thèmes de ~/.oh-my-zsh/custom/themes : {1} n\'y est pas.',
+    'Here, Oh My Zsh only knows {0} and the themes of ~/.oh-my-zsh/custom/themes: {1} is not there.',
+  ],
+  [
+    'CONFIG PARSE ERROR : ce fichier n\'est plus un thème valide. Oh My Posh dessine son thème de base.',
+    'CONFIG PARSE ERROR: this file is no longer a valid theme. Oh My Posh draws its basic theme.',
+  ],
+  [
+    'Ce terminal ne sait dessiner que les thèmes exportés par oh-my-posh config export, avec d\'autres couleurs.',
+    'This terminal can only draw the themes exported by oh-my-posh config export, with other colours.',
+  ],
+  [
+    'Ici, oh-my-posh n\'écrit ses thèmes qu\'en JSON.',
+    'Here, oh-my-posh only writes its themes in JSON.',
+  ],
+  [
+    'Ici, oh-my-posh ne sait exporter que {0}.',
+    'Here, oh-my-posh can only export {0}.',
+  ],
+  // Lesson « theme-perso »
+  [
+    'Cette écriture marcherait dans un vrai PowerShell. Ce terminal-ci ne connaît que -replace \'ancien\', \'nouveau\'.',
+    'This would work in a real PowerShell. This terminal only knows -replace \'old\', \'new\'.',
+  ],
+  [
+    'Votre format écrit le signe à la main. Pour lui donner une couleur ici, remplacez-le par le module `$character`.',
+    'Your format writes the sign by hand. To give it a colour here, replace it with the `$character` module.',
+  ],
+  [
+    'Les guillemets simples autour de l\'invite se sont perdus en route. Entourez toute la ligne de guillemets doubles, et le contenu de `PROMPT=` de guillemets simples, sans espace autour du `=`.',
+    'The single quotes around the prompt got lost on the way. Put double quotes around the whole line, and single quotes around the content of `PROMPT=`, without a space around the `=`.',
+  ],
+  [
+    'Starship est déjà allumé, avec ses couleurs d\'origine.',
+    'Starship is already on, with its original colours.',
+  ],
+  [
+    'Oh My Zsh est déjà installé, avec le thème robbyrussell.',
+    'Oh My Zsh is already installed, with the robbyrussell theme.',
+  ],
+  [
+    'Oh My Posh est déjà allumé, avec le thème jandedobbeleer.',
+    'Oh My Posh is already on, with the jandedobbeleer theme.',
+  ],
+  [
+    'La couleur est là, mais le texte se lit mal dessus. Éloignez les deux : un fond foncé avec un texte clair, ou l\'inverse.',
+    'The colour is there, but the text is hard to read on it. Move the two apart: a dark background with a light text, or the opposite.',
+  ],
+  [
+    'Le texte se lit mal sur le fond du terminal. Prenez une couleur plus claire.',
+    'The text is hard to read on the background of the terminal. Take a lighter colour.',
+  ],
+  [
+    'L\'invite n\'a plus de thème. Faites relire votre fichier de configuration.',
+    'The prompt has no theme any more. Make the terminal read your configuration file again.',
+  ],
+  [
+    'Le dossier n\'a pas encore de fond. Un fond s\'écrit `bg:`, puis `#` et six signes ; le texte, `fg:` de la même façon.',
+    'The folder has no background yet. A background is written `bg:`, then `#` and six characters; the text, `fg:` in the same way.',
+  ],
+  [
+    'Cette couleur n\'existe pas pour Starship : il l\'a ignorée sans rien dire. Un code s\'écrit `#`, puis six signes de 0 à 9 ou de a à f.',
+    'This colour does not exist for Starship: it ignored it without a word. A code is written `#`, then six characters from 0 to 9 or from a to f.',
+  ],
+  [
+    'Il manque un morceau : il faut le dossier, la branche Git et le signe, dans cet ordre.',
+    'A piece is missing: the folder, the Git branch and the sign are needed, in this order.',
+  ],
+  [
+    'Il reste deux lignes. Écrivez le format vous-même, avec seulement les trois morceaux.',
+    'There are still two lines. Write the format yourself, with only the three pieces.',
+  ],
+  [
+    'Le signe a disparu, ou n\'a pas de couleur. Il s\'écrit entre crochets, et sa couleur juste après, entre parenthèses.',
+    'The sign is gone, or has no colour. It is written in square brackets, and its colour right after, in round ones.',
+  ],
+  [
+    'Le thème doit s\'appeler `moi` : un fichier `moi.zsh-theme`, dans `~/.oh-my-zsh/custom/themes`.',
+    'The theme must be called `moi`: a file `moi.zsh-theme`, in `~/.oh-my-zsh/custom/themes`.',
+  ],
+  [
+    'Le fichier est là, mais l\'invite qu\'il dessine ne montre pas le dossier. Son code est `%1~`, et tout s\'écrit dans `PROMPT=`.',
+    'The file is there, but the prompt it draws does not show the folder. Its code is `%1~`, and everything is written in `PROMPT=`.',
+  ],
+  [
+    'L\'invite montre le dossier, mais sans fond. Le fond s\'écrit `%K{…}` et le texte `%F{…}`, avec `#` et six signes entre les accolades.',
+    'The prompt shows the folder, but without background. The background is written `%K{…}` and the text `%F{…}`, with `#` and six characters between the braces.',
+  ],
+  [
+    'Votre thème est là, mais seulement pour cette session. Oh My Zsh a une autre commande, qui l\'écrit dans votre `~/.zshrc`.',
+    'Your theme is there, but only for this session. Oh My Zsh has another command, which writes it in your `~/.zshrc`.',
+  ],
+  [
+    'Le fichier est juste. Il reste à le faire relire par Oh My Zsh.',
+    'The file is right. Now make Oh My Zsh read it again.',
+  ],
+  [
+    'La branche a été calculée trop tôt : le fichier ne contient plus `$(git_prompt_info)`, ou ne l\'a pas entre guillemets simples. Dans la commande, écrivez `\\$` devant la parenthèse.',
+    'The branch was worked out too early: the file no longer holds `$(git_prompt_info)`, or does not have it in single quotes. In the command, write `\\$` before the bracket.',
+  ],
+  [
+    'Votre thème a perdu son dossier en couleur : le fichier a été remplacé au lieu d\'être complété. Écrivez-le de nouveau, puis ajoutez la suite.',
+    'Your theme lost its coloured folder: the file was replaced instead of being added to. Write it again, then add the rest.',
+  ],
+  [
+    'La branche n\'a pas encore de couleur. `%F{…}` l\'ouvre dans le texte d\'avant, `%f` la ferme dans celui d\'après.',
+    'The branch has no colour yet. `%F{…}` opens it in the text before, `%f` closes it in the text after.',
+  ],
+  [
+    'Le thème s\'est affiché à l\'écran. Donnez-lui un fichier où s\'écrire : `~/moi.omp.json`.',
+    'The theme was shown on the screen. Give it a file to be written to: `~/moi.omp.json`.',
+  ],
+  [
+    'C\'est bien un thème, mais partez de `jandedobbeleer` : c\'est lui que les étapes suivantes recolorent.',
+    'It is a theme, but start from `jandedobbeleer`: it is the one the next steps recolour.',
+  ],
+  [
+    'Le fichier de votre thème est vide ou abîmé. Exportez-le de nouveau, puis reprenez vos couleurs.',
+    'The file of your theme is empty or damaged. Export it again, then put your colours back.',
+  ],
+  [
+    'La ligne est bien dans le profil. Il reste à le faire relire par le terminal.',
+    'The line is in the profile. Now make the terminal read it again.',
+  ],
+  [
+    'Votre fichier est lu, mais seulement jusqu\'à la fermeture du terminal. Écrivez la ligne dans votre profil.',
+    'Your file is read, but only until the terminal closes. Write the line in your profile.',
+  ],
+  [
+    'Le fichier a changé, mais Oh My Posh garde l\'ancien en mémoire. Faites relire votre profil.',
+    'The file has changed, but Oh My Posh keeps the old one in memory. Make the terminal read your profile again.',
+  ],
+  [
+    'Ce code n\'est pas une couleur : `#`, puis six signes de 0 à 9 ou de a à f. Exportez le thème de nouveau, puis recommencez.',
+    'This code is not a colour: `#`, then six characters from 0 to 9 or from a to f. Export the theme again, then start over.',
+  ],
+  [
+    'La branche a changé. Il reste le violet de votre nom.',
+    'The branch has changed. The purple of your name is left.',
+  ],
+  [
+    'Votre nom a changé. Il reste le jaune de la branche.',
+    'Your name has changed. The yellow of the branch is left.',
+  ],
+  // Lessons « raccourcis » and « invite »
+  [
+    'Vos anciennes lignes ont disparu : le fichier a été remplacé au lieu d\'être complété. Remettez votre copie à sa place, puis recommencez avec la commande qui ajoute à la fin.',
+    'Your old lines are gone: the file was replaced instead of being added to. Put your copy back in its place, then start again with the command that adds at the end.',
+  ],
+  [
+    'Vos anciennes lignes ont disparu, et il n\'y a pas de copie. Cliquez sur « Réinitialiser » pour les retrouver.',
+    'Your old lines are gone, and there is no copy. Click "Reset" to get them back.',
+  ],
+  [
+    'La copie doit s\'appeler exactement `{0}`, dans votre dossier personnel.',
+    'The copy must be called exactly `{0}`, in your home folder.',
+  ],
+  [
+    'Ce raccourci marche, mais seulement jusqu\'à la fermeture du terminal. Il faut l\'écrire dans votre fichier de configuration.',
+    'This shortcut works, but only until you close the terminal. You need to write it in your configuration file.',
+  ],
+  [
+    'Des guillemets se sont perdus en route : il en faut autour de la commande, dans le fichier. Entourez toute la ligne de guillemets doubles, et la commande de guillemets simples.',
+    'Some quotes got lost on the way: the command needs them around it, in the file. Put double quotes around the whole line, and single quotes around the command.',
+  ],
+  [
+    'Ce raccourci ne marche que depuis votre dossier personnel. Pour qu\'il marche partout, le chemin doit commencer par `~/`.',
+    'This shortcut only works from your home folder. For it to work everywhere, the path must start with `~/`.',
+  ],
+  [
+    'Un alias PowerShell remplace un seul mot. Pour garder une commande et son dossier, il faut une fonction.',
+    'A PowerShell alias replaces a single word. To keep a command and its folder, you need a function.',
+  ],
+  [
+    'La ligne `pro` n\'est pas encore juste dans le fichier : relisez-la, puis ajoutez-la de nouveau. La dernière ligne écrite gagne.',
+    'The `pro` line is not right yet in the file: read it again, then add it once more. The last line written wins.',
+  ],
+  [
+    'Le terminal ne connaît pas encore `pro` : relisez d\'abord votre fichier de configuration.',
+    'The terminal does not know `pro` yet: read your configuration file again first.',
+  ],
+  [
+    'Vous y êtes, mais sans votre raccourci. Tapez simplement son nom.',
+    'You are there, but without your shortcut. Just type its name.',
+  ],
+  [
+    'L\'invite a changé, mais elle ne montre pas encore seulement le nom du dossier, suivi de ` > `. Comparez votre ligne avec la liste des codes.',
+    'The prompt changed, but it does not show only the name of the folder followed by ` > ` yet. Compare your line with the list of codes.',
+  ],
+  [
+    'L\'invite montre le chemin entier. Cherchez dans la liste celui qui ne garde que le dernier dossier.',
+    'The prompt shows the whole path. Look in the list for the one that keeps only the last folder.',
+  ],
+  [
+    'Le nom du dossier n\'a pas encore sa couleur. Placez le code de la couleur juste avant lui.',
+    'The name of the folder does not have its colour yet. Put the code of the colour just before it.',
+  ],
+  [
+    'La couleur déborde sur ce que vous tapez : il manque le code qui remet la couleur normale, juste après le nom du dossier.',
+    'The colour spills over what you type: the code that brings the normal colour back is missing, just after the name of the folder.',
+  ],
+  [
+    'Le nom du dossier se trouve entre `\\[` et `\\]` : bash croit qu\'il ne prend pas de place. Fermez `\\]` juste après chaque code de couleur.',
+    'The name of the folder stands between `\\[` and `\\]`: bash believes that it takes no room. Close `\\]` right after each colour code.',
+  ],
+  [
+    'Il manque le début de la ligne : le mot qui dit au terminal « ceci est un raccourci ». Relisez l\'exemple avec `gs`.',
+    'The start of the line is missing: the word that tells the terminal "this is a shortcut". Read the example with `gs` again.',
+  ],
+  [
+    "Ce terminal d'entraînement s'arrête là : la ligne lance trop de commandes.",
+    'This practice terminal stops here: the line runs too many commands.',
+  ],
+  [
+    'La couleur est bonne, mais bash compte ces codes comme du texte visible : une longue commande s\'afficherait mal. Entourez chaque code de couleur de `\\[` et `\\]`.',
+    'The colour is right, but bash counts these codes as visible text: a long command would be shown badly. Put each colour code between `\\[` and `\\]`.',
+  ],
+  [
+    'La ligne est dans le fichier, mais ses guillemets se sont perdus. Entourez toute la ligne de guillemets doubles, et l\'invite de guillemets simples, puis ajoutez-la de nouveau.',
+    'The line is in the file, but its quotes got lost. Put double quotes around the whole line, and single quotes around the prompt, then add it again.',
+  ],
+  [
+    'PowerShell a calculé l\'invite avant de l\'écrire : le fichier contient un texte figé. Entourez toute la ligne de guillemets simples, puis ajoutez-la de nouveau.',
+    'PowerShell worked out the prompt before writing it: the file holds a frozen text. Put single quotes around the whole line, then add it again.',
+  ],
+  [
+    'L\'invite écrite dans le fichier n\'est pas celle de l\'étape précédente. Rappelez-la avec la flèche ↑, puis ajoutez-la de nouveau : la dernière ligne écrite gagne.',
+    'The prompt written in the file is not the one of the previous step. Bring it back with the ↑ arrow, then add it again: the last line written wins.',
+  ],
+  [
+    'La ligne de votre invite n\'est plus dans le fichier. Ajoutez-la de nouveau, puis relisez le fichier.',
+    'The line of your prompt is no longer in the file. Add it again, then read the file again.',
+  ],
+  [
+    'Vos anciennes lignes ont disparu : le fichier a été remplacé au lieu d\'être complété. Cliquez sur « Réinitialiser » pour les retrouver.',
+    'Your old lines are gone: the file was replaced instead of being added to. Click "Reset" to get them back.',
+  ],
   [
     'L\'archive `affiches.zip` existe, mais il y manque des images du dossier `affiches`. Refaites-la avec le dossier entier.',
     'The archive `affiches.zip` exists, but images of the `affiches` folder are missing from it. Make it again with the whole folder.',
@@ -888,8 +1465,8 @@ const EXERCISE: Entry[] = [
     'This practice terminal stops at {0} names for unzip.',
   ],
   [
-    'L\'archive `downloads/voyage.zip` n\'est plus là. Cliquez sur « Réinitialiser » pour la retrouver.',
-    'The archive `downloads/voyage.zip` is gone. Click "Reset" to get it back.',
+    'L\'archive `Downloads/voyage.zip` n\'est plus là. Cliquez sur « Réinitialiser » pour la retrouver.',
+    'The archive `Downloads/voyage.zip` is gone. Click "Reset" to get it back.',
   ],
   [
     'L\'archive ne contient que le dossier, vide. Il manque l\'option qui prend aussi son contenu.',
@@ -908,12 +1485,12 @@ const EXERCISE: Entry[] = [
     'This command extracted the files. For this step, only display the list.',
   ],
   [
-    'Un fichier à garder a disparu de `downloads`, et il n\'y a pas de corbeille ici. Cliquez sur « Réinitialiser » pour repartir du début.',
-    'A file to keep has disappeared from `downloads`, and there is no Trash or Recycle Bin here. Click "Reset" to start again.',
+    'Un fichier à garder a disparu de `Downloads`, et il n\'y a pas de corbeille ici. Cliquez sur « Réinitialiser » pour repartir du début.',
+    'A file to keep has disappeared from `Downloads`, and there is no Trash or Recycle Bin here. Click "Reset" to start again.',
   ],
   [
-    'C\'est le total de `downloads`. Pour trouver le coupable, il faut la taille de chacun de ses dossiers.',
-    'This is the total of `downloads`. To find the culprit, you need the size of each of its folders.',
+    'C\'est le total de `Downloads`. Pour trouver le coupable, il faut la taille de chacun de ses dossiers.',
+    'This is the total of `Downloads`. To find the culprit, you need the size of each of its folders.',
   ],
   [
     'Voilà la taille d\'un dossier, mais ce n\'est pas le plus lourd. Mesurez aussi les autres.',
@@ -967,28 +1544,28 @@ const EXERCISE: Entry[] = [
   ['Votre profil PowerShell ($PROFILE) existe déjà.', 'Your PowerShell profile ($PROFILE) already exists.'],
   ['Un dossier ~/.ssh (simulé) contient une paire de clés.', 'A ~/.ssh folder (simulated) contains a key pair.'],
   [
-    'Quatre listes en désordre dans documents : prenoms.txt, scores.txt, courses.txt et depenses.txt.',
-    'Four untidy lists in documents: prenoms.txt, scores.txt, courses.txt and depenses.txt.',
+    'Quatre listes en désordre dans Documents : prenoms.txt, scores.txt, courses.txt et depenses.txt.',
+    'Four untidy lists in Documents: prenoms.txt, scores.txt, courses.txt and depenses.txt.',
   ],
   [
-    'Deux listes avec des répétitions dans documents : votes.txt et visites.txt.',
-    'Two lists with repetitions in documents: votes.txt and visites.txt.',
+    'Deux listes avec des répétitions dans Documents : votes.txt et visites.txt.',
+    'Two lists with repetitions in Documents: votes.txt and visites.txt.',
   ],
   [
-    'Deux tableaux dans documents : contacts.csv et stock.csv.',
-    'Two tables in documents: contacts.csv and stock.csv.',
+    'Deux tableaux dans Documents : contacts.csv et stock.csv.',
+    'Two tables in Documents: contacts.csv and stock.csv.',
   ],
   [
-    'Dans documents : deux listes de présence (lundi.txt, mardi.txt) et trois fichiers de réglages (config-avant.txt, config-apres.txt, config-copie.txt).',
-    'In documents: two attendance lists (lundi.txt for Monday, mardi.txt for Tuesday) and three settings files (config-avant.txt, config-apres.txt, config-copie.txt).',
+    'Dans Documents : deux listes de présence (lundi.txt, mardi.txt) et trois fichiers de réglages (config-avant.txt, config-apres.txt, config-copie.txt).',
+    'In Documents: two attendance lists (lundi.txt for Monday, mardi.txt for Tuesday) and three settings files (config-avant.txt, config-apres.txt, config-copie.txt).',
   ],
   [
-    'Le fichier du mois est arrivé : documents/ventes.csv.',
-    'The file of the month has arrived: documents/ventes.csv.',
+    'Le fichier du mois est arrivé : Documents/ventes.csv.',
+    'The file of the month has arrived: Documents/ventes.csv.',
   ],
   [
-    'Le fichier `documents/{0}` n\'est plus celui du départ. Cliquez sur « Réinitialiser » pour le retrouver.',
-    'The file `documents/{0}` is no longer the starting one. Click "Reset" to get it back.',
+    'Le fichier `Documents/{0}` n\'est plus celui du départ. Cliquez sur « Réinitialiser » pour le retrouver.',
+    'The file `Documents/{0}` is no longer the starting one. Click "Reset" to get it back.',
   ],
   [
     'Ici, 60 passe avant 230 : le tri compare les caractères un à un, et 6 vient après 2. Demandez un tri par nombre.',
@@ -1043,25 +1620,21 @@ const EXERCISE: Entry[] = [
     'The title line is still there: it would distort the counts. Start at the second line.',
   ],
   [
-    'Ce terminal d\'entraînement simule ForEach-Object sur des lignes de texte, avec une seule valeur par bloc : { $_.Split(\',\')[0] }, { $_.Trim() }, { $_.ToUpper() } ou { $_.Length }.',
-    'This practice terminal simulates ForEach-Object on lines of text, with a single value per block: { $_.Split(\',\')[0] }, { $_.Trim() }, { $_.ToUpper() } or { $_.Length }.',
-  ],
-  [
-    'Convertir en nombre dans ForEach-Object n\'est pas simulé dans ce terminal d\'entraînement. Convertissez au moment de trier : Sort-Object { [int]$_ }.',
-    'Converting to a number inside ForEach-Object is not simulated in this practice terminal. Convert when you sort: Sort-Object { [int]$_ }.',
+    'Ce terminal d\'entraînement simule ForEach-Object sur des textes, des nombres et des fichiers (Get-ChildItem), pas sur ces objets-là.',
+    'This practice terminal simulates ForEach-Object on texts, numbers and files (Get-ChildItem), not on these objects.',
   ],
   [
     'Ce terminal d\'entraînement simule Sort-Object avec un bloc simple, sur des lignes de texte : { [int]$_ }, { $_.Length } ou { [int]$_.Split(\',\')[1] }.',
     'This practice terminal simulates Sort-Object with a simple block, on lines of text: { [int]$_ }, { $_.Length } or { [int]$_.Split(\',\')[1] }.',
   ],
-  ['Le dossier downloads est en désordre : factures, photos et notes mélangées.', 'The downloads folder is a mess: invoices, photos and notes all mixed up.'],
+  ['Le dossier Downloads est en désordre : factures, photos et notes mélangées.', 'The downloads folder is a mess: invoices, photos and notes all mixed up.'],
   [
     'Un dossier ~/.ssh (simulé) contient une paire de clés. La clé privée y est lisible par tout le monde.',
     'A ~/.ssh folder (simulated) contains a key pair. Its private key can be read by everyone.',
   ],
   ['Le script projets/script.sh a perdu son droit d\'exécution.', 'The script projets/script.sh has lost its right to execute.'],
   ['Un serveur python3 oublié tourne dans ce terminal.', 'A forgotten python3 server is running in this terminal.'],
-  ['Le fichier documents/rapport.txt appartient à root.', 'The file documents/rapport.txt belongs to root.'],
+  ['Le fichier Documents/rapport.txt appartient à root.', 'The file Documents/rapport.txt belongs to root.'],
   ['Le dossier /usr contient les programmes du système : à auditer.', 'The /usr folder holds the system programs: audit them.'],
   ['Le compte alice partage ce serveur avec vous.', 'The alice account shares this server with you.'],
   [
@@ -1078,6 +1651,231 @@ const EXERCISE: Entry[] = [
  * its English name comes from APP_COPY.en.lesson.reset ("Reset").
  */
 const STEP_FEEDBACK: Entry[] = [
+  // Module « Sécurité réseau »
+  [
+    'Pour le système, une majuscule change le nom. Le fichier attendu s\'appelle `{0}`, tout en minuscules.',
+    'For the system, a capital letter changes the name. The expected file is called `{0}`, all in lower case.',
+  ],
+  [
+    'Votre règle bloque aussi SSH ou le site. Retirez-la avec `Remove-NetFirewallRule`, puis bloquez un seul port.',
+    'Your rule also blocks SSH or the website. Remove it with `Remove-NetFirewallRule`, then block a single port.',
+  ],
+  [
+    'C\'est l\'adresse du poste de Claire. Elle cherche celle de **ce** serveur.',
+    'That is the address of Claire\'s computer. She is looking for the one of **this** server.',
+  ],
+  [
+    'La clé est à l\'écran, pas encore dans `cles.txt`. Envoyez-la dans le fichier avec une redirection.',
+    'The key is on the screen, not yet in `cles.txt`. Send it into the file with a redirection.',
+  ],
+  [
+    'Ce serveur ne montre qu\'un type de clé : celui de la théorie.',
+    'This server shows only one type of key: the one in the theory.',
+  ],
+  [
+    'Vous êtes sur le serveur du Fournil des Dunes. Il est branché au réseau de la boutique et à un VPN.',
+    'You are on the server of the Fournil bakery. It is plugged into the network of the shop and into a VPN.',
+  ],
+  [
+    'Vous êtes sur le serveur du Fournil des Dunes. Seuls le site (443) et SSH (22) doivent se voir de l\'extérieur.',
+    'You are on the server of the bakery. Only the website (443) and SSH (22) should be seen from outside.',
+  ],
+  [
+    'Un client du Fournil des Dunes vous transmet un message étrange : il est dans courriel.txt.',
+    'A customer of the bakery forwards you a strange message: it is in courriel.txt.',
+  ],
+  [
+    'L\'administratrice du Fournil vous a dicté les empreintes de ses deux serveurs : elles sont dans fiche.txt.',
+    'The administrator of the bakery dictated the fingerprints of her two servers to you: they are in fiche.txt.',
+  ],
+  [
+    'Vous êtes connecté en SSH au serveur du Fournil : site sur 443, SSH sur 22, et une base de données sur 5432.',
+    'You are connected over SSH to the server of the bakery: website on 443, SSH on 22, and a database on 5432.',
+  ],
+  [
+    'Ce MacBook du Fournil part demain en salon professionnel, sur un Wi-Fi public.',
+    'This MacBook of the bakery leaves tomorrow for a trade show, on a public Wi-Fi.',
+  ],
+  [
+    'Sur ce PC du Fournil, un installateur a ouvert la base de données (port 5432) à tout le réseau.',
+    'On this computer of the bakery, an installer opened the database (port 5432) to the whole network.',
+  ],
+  [
+    'Vous êtes sur le serveur de la Librairie du Port. La fiche des empreintes et deux courriels suspects sont dans votre dossier.',
+    'You are on the server of the bookshop. The sheet of fingerprints and two suspicious emails are in your folder.',
+  ],
+  [
+    'Un constat déjà écrit n\'est plus dans le fichier : `>` remplace tout. Réécrivez ce qui manque, puis ajoutez la suite avec `>>`.',
+    'A finding you already wrote is no longer in the file: `>` replaces everything. Write what is missing again, then add the rest with `>>`.',
+  ],
+  [
+    'Le fichier contient tout le résultat d\'une commande. Un constat tient en une ligne : recommencez avec la réponse seulement.',
+    'The file holds the whole output of a command. A finding fits on one line: start again with the answer only.',
+  ],
+  [
+    'Ce fichier n\'est pas dans votre dossier personnel. Revenez-y, puis écrivez `{0}` là.',
+    'This file is not in your home folder. Go back there, then write `{0}` there.',
+  ],
+  [
+    '`127.0.0.1` désigne toujours la machine sur laquelle on se trouve. Chez Claire, ce serait son propre poste.',
+    '`127.0.0.1` always means the machine you are on. For Claire, that would be her own computer.',
+  ],
+  [
+    'Cette adresse est celle du VPN : Claire n\'y est pas branchée. Comparez les trois premiers nombres avec les siens, et ne gardez que la bonne adresse.',
+    'This is the address of the VPN: Claire is not on it. Compare the first three numbers with hers, and keep only the right address.',
+  ],
+  [
+    'Cette adresse est celle de la passerelle, pas celle de ce serveur.',
+    'This is the address of the gateway, not of this server.',
+  ],
+  [
+    'Des noms à la place des numéros : ajoutez l\'option qui garde les chiffres.',
+    'Names instead of numbers: add the option that keeps the digits.',
+  ],
+  [
+    'Il manque des ports. Demandez ceux qui **attendent**, pas les connexions en cours.',
+    'Some ports are missing. Ask for those that **wait**, not for the current connections.',
+  ],
+  [
+    'Vous ne voyez que vos propres programmes. Recommencez avec les droits d\'administrateur.',
+    'You only see your own programs. Try again with administrator rights.',
+  ],
+  [
+    'La base de données écoute sur `127.0.0.1` : seule la machine peut l\'atteindre. Cherchez un port visible de partout, et ne gardez que lui.',
+    'The database listens on `127.0.0.1`: only the machine can reach it. Look for a port seen from everywhere, and keep only that one.',
+  ],
+  [
+    'Ce port est ouvert exprès : c\'est le site, ou la porte des administrateurs. Ne gardez que l\'intrus.',
+    'This port is open on purpose: it is the website, or the administrators\' door. Keep only the odd one out.',
+  ],
+  [
+    'C\'est bien lui. Écrivez le nom du programme en entier, comme le système l\'affiche.',
+    'That is the one. Write the full name of the program, as the system shows it.',
+  ],
+  [
+    'Le nom manque : ce programme appartient à un autre compte. Il faut les droits d\'administrateur.',
+    'The name is missing: this program belongs to another account. You need administrator rights.',
+  ],
+  [
+    'C\'est le domaine de la théorie. Interrogez celui de l\'expéditeur.',
+    'This is the domain of the theory. Question the one of the sender.',
+  ],
+  [
+    'Vous avez bien interrogé le domaine, mais pas le bon type de fiche. Relisez les trois types de la théorie.',
+    'You questioned the right domain, but not the right type of record. Read the three types of the theory again.',
+  ],
+  [
+    'Vérifiez le nom du domaine, lettre par lettre.',
+    'Check the name of the domain, letter by letter.',
+  ],
+  [
+    'C\'est une copie du message. Un verdict tient en une ligne : gardez seulement l\'adresse.',
+    'This is a copy of the message. A verdict fits on one line: keep only the address.',
+  ],
+  [
+    'Cette adresse est justement celle qui a le droit d\'écrire. Cherchez d\'où vient **ce** message, et ne gardez que cette adresse.',
+    'This address is precisely the one allowed to write. Look for where **this** message comes from, and keep only that address.',
+  ],
+  [
+    'Vous avez écrit le vrai domaine. Regardez de près le dernier caractère avant le point, dans le lien.',
+    'You wrote the real domain. Look closely at the last character before the dot, in the link.',
+  ],
+  [
+    'Il n\'y a qu\'une clé dans `cles.txt`. Ajoutez celle de l\'autre serveur, sans effacer la première.',
+    'There is only one key in `cles.txt`. Add the one of the other server, without erasing the first.',
+  ],
+  [
+    'Ne vous connectez pas encore : c\'est justement ce qu\'il faut vérifier avant.',
+    'Do not log in yet: this is precisely what must be checked first.',
+  ],
+  [
+    'Le fichier `cles.txt` n\'a plus les deux clés. Récupérez-les à nouveau.',
+    'The file `cles.txt` no longer has both keys. Fetch them again.',
+  ],
+  [
+    'Un seul des deux ment : ne gardez que celui-là.',
+    'Only one of the two is lying: keep only that one.',
+  ],
+  [
+    'Celui-ci est honnête : son empreinte est la même que sur la fiche. Regardez l\'autre.',
+    'This one is honest: its fingerprint is the same as on the sheet. Look at the other one.',
+  ],
+  [
+    'C\'est le bon. Écrivez son nom complet, comme sur la fiche.',
+    'That is the one. Write its full name, as on the sheet.',
+  ],
+  [
+    'Il faut les droits d\'administrateur, même pour lire : `sudo` devant la commande, à chaque fois.',
+    'You need administrator rights, even to read: `sudo` in front of the command, every time.',
+  ],
+  [
+    'Lire est permis à tous. Pour changer un réglage, il faut les droits d\'administrateur.',
+    'Anyone may read. To change a setting, you need administrator rights.',
+  ],
+  [
+    'Le pare-feu est allumé, mais il manque la règle de SSH ou celle du site. Sur un vrai serveur, vous seriez peut-être déjà dehors. Ajoutez vite ce qui manque.',
+    'The firewall is on, but the rule of SSH or of the website is missing. On a real server, you might already be locked out. Add what is missing, quickly.',
+  ],
+  [
+    'Les règles se préparent. Il en faut une pour SSH (22) **et** une pour le site en HTTPS (443).',
+    'The rules are getting ready. You need one for SSH (22) **and** one for the website over HTTPS (443).',
+  ],
+  [
+    'La règle créée ne bloque pas ce port. Vérifiez le port, le protocole, le sens `Inbound` et l\'action `Block`.',
+    'The rule you created does not block this port. Check the port, the protocol, the `Inbound` direction and the `Block` action.',
+  ],
+  [
+    'Le pare-feu est de nouveau éteint : rallumez-le.',
+    'The firewall is off again: turn it back on.',
+  ],
+  [
+    'Il manque à nouveau la règle de SSH ou celle du site.',
+    'The rule of SSH or of the website is missing again.',
+  ],
+  [
+    'Le pare-feu est allumé, mais une règle ou le réglage par défaut laisse encore passer la base de données. Relisez les règles, puis retirez celle de trop.',
+    'The firewall is on, but a rule or the default setting still lets the database through. Read the rules again, then remove the one too many.',
+  ],
+  [
+    'La protection n\'est plus complète. Refaites l\'étape précédente, puis relisez.',
+    'The protection is no longer complete. Do the previous step again, then read once more.',
+  ],
+  [
+    'Ce service écoute sur `127.0.0.1` : il est à l\'abri. Cherchez celui que tout le monde peut atteindre, et ne gardez que lui.',
+    'This service listens on `127.0.0.1`: it is safe. Look for the one everybody can reach, and keep only that one.',
+  ],
+  [
+    'Ce port est ouvert exprès. Ne gardez que l\'intrus.',
+    'This port is open on purpose. Keep only the odd one out.',
+  ],
+  [
+    'L\'empreinte de la caisse est la bonne. Ne gardez que le serveur qui ne correspond pas.',
+    'The fingerprint of the checkout server is the right one. Keep only the server that does not match.',
+  ],
+  [
+    'Cette adresse a le droit d\'écrire : elle est dans la liste du domaine. Ne gardez que l\'autre.',
+    'This address may write: it is in the list of the domain. Keep only the other one.',
+  ],
+  [
+    'Un des deux réglages est fait. Il manque l\'autre.',
+    'One of the two settings is done. The other is missing.',
+  ],
+  [
+    'Le port n\'est pas encore bloqué. Il faut une règle active, en entrée, en TCP, sur ce port, avec l\'action `Block`.',
+    'The port is not blocked yet. You need an active rule, inbound, over TCP, on this port, with the `Block` action.',
+  ],
+  [
+    'Le pare-feu est allumé, mais SSH ou le site est coupé. Ajoutez vite la règle qui manque.',
+    'The firewall is on, but SSH or the website is cut off. Add the missing rule, quickly.',
+  ],
+  [
+    'Une règle ou le réglage par défaut laisse encore passer ce port. Relisez les règles.',
+    'A rule or the default setting still lets this port through. Read the rules again.',
+  ],
+  [
+    'Les règles se préparent, mais le pare-feu est encore éteint.',
+    'The rules are getting ready, but the firewall is still off.',
+  ],
   [
     'Ce compte n\'est pas le bon : l\'étape parle de `deploy`.',
     'This is not the right account: the step is about `deploy`.',
@@ -1149,6 +1947,238 @@ const STEP_FEEDBACK: Entry[] = [
   [
     'Il reste des pages introuvables (404) : ajoutez un filtre sur le code de réponse.',
     'Pages that were not found (404) remain: add a filter on the response code.',
+  ],
+  [
+    '`{0}` ne contient pas encore toute la décision : le nom du fichier à chercher, puis les deux réponses, `OK` et `ABSENT`.',
+    '`{0}` does not hold the whole decision yet: the name of the file to look for, then the two answers, `OK` and `ABSENT`.',
+  ],
+  [
+    'Il répond `OK` alors que le fichier n\'existe pas : les deux réponses sont inversées. Réécrivez le script.',
+    'It answers `OK` although the file does not exist: the two answers are swapped. Rewrite the script.',
+  ],
+  [
+    'Le fichier `sauvegarde.zip` existe déjà : supprimez-le, puis relancez le script pour voir l\'autre réponse.',
+    'The file `sauvegarde.zip` already exists: delete it, then run the script again to see the other answer.',
+  ],
+  [
+    'Le script ne répond pas un seul mot, `OK` ou `ABSENT`. Relisez-le, puis réécrivez-le.',
+    'The script does not answer with a single word, `OK` or `ABSENT`. Read it again, then rewrite it.',
+  ],
+  [
+    'Le fichier `sauvegarde.zip` n\'est plus là : créez-le de nouveau.',
+    'The file `sauvegarde.zip` is gone: create it again.',
+  ],
+  [
+    'Il répond encore `ABSENT` : le nom du fichier est-il écrit exactement pareil dans le script ? Réécrivez-le.',
+    'It still answers `ABSENT`: is the name of the file spelt exactly the same in the script? Rewrite it.',
+  ],
+  [
+    'Un des fichiers de réglages a changé ou disparu. Cliquez sur « Réinitialiser » pour les retrouver.',
+    'One of the settings files changed or is gone. Click "Reset" to get them back.',
+  ],
+  [
+    'L\'étoile est restée telle quelle : elle ne doit pas être entre guillemets.',
+    'The star stayed as it is: it must not be between quotes.',
+  ],
+  [
+    'La liste contient d\'autres fichiers : ne gardez que ceux qui finissent par `.conf`.',
+    'The list holds other files: keep only those ending in `.conf`.',
+  ],
+  [
+    'Le nom du fichier n\'apparaît pas : relisez la variable avec un `$` devant.',
+    'The name of the file does not show: read the variable with a `$` in front.',
+  ],
+  [
+    'Il manque `site test.conf.bak`. Ce nom contient une espace : protégez la variable avec des guillemets, aux deux endroits.',
+    '`site test.conf.bak` is missing. That name holds a space: protect the variable with quotes, in both places.',
+  ],
+  [
+    'Il manque une espace dans la question : une après `[`, une autre avant `]`.',
+    'A space is missing in the question: one after `[`, another one before `]`.',
+  ],
+  [
+    '`-d` cherche un dossier. Pour un fichier, la théorie donne une autre lettre.',
+    '`-d` looks for a folder. For a file, the theory gives another letter.',
+  ],
+  [
+    'Le chemin entier s\'affiche. Dans un texte, le nom seul demande une écriture spéciale : `$($f.Name)`.',
+    'The whole path shows. Inside a text, the name alone needs a special form: `$($f.Name)`.',
+  ],
+  [
+    'La liste est juste. Il manque le mot `Backup` au début de chaque ligne.',
+    'The list is right. The word `Backup` is missing at the start of each line.',
+  ],
+  [
+    'Il manque encore des copies : laissez la boucle parcourir tous les `.conf`.',
+    'Some copies are still missing: let the loop go through all the `.conf` files.',
+  ],
+  [
+    'Il manque des dossiers : le compte doit aller de 1 à 4. Ceux qui existent déjà ne gênent pas.',
+    'Some folders are missing: the count must go from 1 to 4. The ones that already exist are not in the way.',
+  ],
+  [
+    'Le fichier `contrat.txt` n\'est plus dans `atelier` : il fallait le copier, pas le déplacer. Cliquez sur « Réinitialiser ».',
+    'The file `contrat.txt` is no longer in `atelier`: it had to be copied, not moved. Click "Reset".',
+  ],
+  [
+    'Le dossier `archives` a disparu : créez-le de nouveau.',
+    'The folder `archives` is gone: create it again.',
+  ],
+  [
+    '`{0}` ne lit pas son argument. S\'il en manque un morceau, c\'est que des guillemets l\'ont remplacé trop tôt : entourez tout le texte d\'apostrophes.',
+    '`{0}` does not read its argument. If a piece is missing, double quotes replaced it too early: put the whole text between single quotes.',
+  ],
+  [
+    '`{0}` ne contient pas `$1`. Entre guillemets, le shell le remplace avant d\'écrire le fichier : entourez toute la ligne d\'apostrophes.',
+    '`{0}` does not hold `$1`. Between double quotes, the shell replaces it before writing the file: put the whole line between single quotes.',
+  ],
+  [
+    'Il manque la fin : après son message, le script doit s\'arrêter avec un code différent de zéro.',
+    'The end is missing: after its message, the script must stop with a code other than zero.',
+  ],
+  [
+    'La ligne de garde doit regarder si le fichier existe, afficher `STOP`, puis s\'arrêter avec le code 1.',
+    'The guard line must check whether the file exists, print `STOP`, then stop with code 1.',
+  ],
+  [
+    'La garde a disparu : la première ligne a été remplacée. Réécrivez-la, puis ajoutez la copie à la suite.',
+    'The guard is gone: the first line was replaced. Write it again, then add the copy after it.',
+  ],
+  [
+    'La copie est là, mais elle ne se sert pas de l\'argument reçu : il est peut-être devenu vide. Réécrivez les deux lignes entre apostrophes.',
+    'The copy is there, but it does not use the argument it received: it may have become empty. Write both lines again between single quotes.',
+  ],
+  [
+    'Le contrat est archivé, mais pas par votre script : lancez-le, avec le nom du fichier.',
+    'The contract is archived, but not by your script: run it, with the name of the file.',
+  ],
+  [
+    'Le script refuse un fichier qui existe : sa condition est à l\'envers. Réécrivez la garde, puis la copie.',
+    'The script refuses a file that exists: its condition is the wrong way round. Rewrite the guard, then the copy.',
+  ],
+  [
+    'Donnez un nom de fichier au script : `contrat.txt`, juste après son nom.',
+    'Give the script the name of a file: `contrat.txt`, right after its own name.',
+  ],
+  [
+    'Le fichier `fantome.txt` existe maintenant : supprimez-le pour tester le refus.',
+    'The file `fantome.txt` exists now: delete it to test the refusal.',
+  ],
+  [
+    'Le script n\'a pas refusé : relisez sa garde, puis réécrivez-le.',
+    'The script did not refuse: read its guard again, then rewrite it.',
+  ],
+  [
+    '`$?` répond seulement oui ou non (True, False). Le nombre est dans l\'autre variable, celle de la théorie.',
+    '`$?` only answers yes or no (True, False). The number is in the other variable, the one from the theory.',
+  ],
+  [
+    'Ce n\'est pas le code du refus. Il appartient à la toute dernière commande : relancez le script avec `fantome.txt`, puis demandez le code juste après.',
+    'This is not the code of the refusal. It belongs to the very last command: run the script again with `fantome.txt`, then ask for the code right after.',
+  ],
+  [
+    'Des photos ont disparu : plusieurs ont reçu le même nom, et chacune a écrasé la précédente. C\'est pour cela qu\'on essaie à blanc. Cliquez sur « Réinitialiser ».',
+    'Some photos are gone: several received the same name, and each one overwrote the one before. That is why you do a dry run. Click "Reset".',
+  ],
+  [
+    'Le préfixe est là deux fois : la boucle a tourné deux fois sur les mêmes photos. Cliquez sur « Réinitialiser ».',
+    'The prefix is there twice: the loop ran twice on the same photos. Click "Reset".',
+  ],
+  [
+    'Seules les photos sont à renommer : ne prenez que les fichiers en `.jpeg`.',
+    'Only the photos are to be renamed: take only the `.jpeg` files.',
+  ],
+  [
+    'On voit les nouveaux noms, mais pas les anciens : montrez les deux sur chaque ligne.',
+    'The new names show, but not the old ones: show both on each line.',
+  ],
+  [
+    'C\'est encore l\'essai à blanc : rien n\'a été renommé.',
+    'This is still the dry run: nothing was renamed.',
+  ],
+  [
+    'Les noms finissent par `.jpeg.jpg` : la nouvelle fin a été collée sans retirer l\'ancienne. Cliquez sur « Réinitialiser », ou retirez `.jpeg.jpg` de la même façon.',
+    'The names end in `.jpeg.jpg`: the new ending was added without removing the old one. Click "Reset", or remove `.jpeg.jpg` the same way.',
+  ],
+  [
+    'L\'extension est bonne, mais le préfixe `mariage-` a disparu : remettez-le.',
+    'The extension is right, but the prefix `mariage-` is gone: put it back.',
+  ],
+  [
+    'Vous avez quitté le dossier de l\'exercice : revenez-y avec `cd ~/atelier`.',
+    'You left the folder of the exercise: go back to it with `cd ~/atelier`.',
+  ],
+  [
+    'Un nom composé a donné deux dossiers : la liste a été lue mot par mot, et non ligne par ligne. Supprimez le dossier `classe`, puis reprenez la boucle de la théorie.',
+    'A two-part name gave two folders: the list was read word by word, not line by line. Delete the folder `classe`, then go back to the loop of the theory.',
+  ],
+  [
+    'Une des listes a changé ou disparu. Attention au sens : `<` lit un fichier, `>` le remplace. Cliquez sur « Réinitialiser ».',
+    'One of the lists changed or is gone. Mind the direction: `<` reads a file, `>` replaces it. Click "Reset".',
+  ],
+  [
+    'Adam Martin est coupé en deux : votre boucle lit des mots, pas des lignes.',
+    'Adam Martin is cut in two: your loop reads words, not lines.',
+  ],
+  [
+    'Les dossiers sont créés, mais pas dans `classe` : ajoutez ce nom et une barre oblique devant celui de l\'élève.',
+    'The folders are created, but not in `classe`: add that name and a slash in front of the pupil\'s.',
+  ],
+  [
+    '`{0}` n\'est pas complet : il lui faut la boucle, la création des dossiers dans `classe`, et l\'argument à la place du nom de la liste.',
+    '`{0}` is not complete: it needs the loop, the creation of the folders in `classe`, and the argument in place of the name of the list.',
+  ],
+  [
+    'Les dossiers existent, mais pas grâce à votre script : lancez-le avec `nouveaux.txt`.',
+    'The folders exist, but not thanks to your script: run it with `nouveaux.txt`.',
+  ],
+  [
+    'Le script a tourné, mais les nouveaux dossiers ne sont pas dans `classe`. Lui avez-vous donné la bonne liste ? Relisez-le, et réécrivez-le s\'il le faut.',
+    'The script ran, but the new folders are not in `classe`. Did you give it the right list? Read it again, and rewrite it if needed.',
+  ],
+  [
+    'Un des tableaux a changé ou disparu. Cliquez sur « Réinitialiser » : ce sont les comptes d\'une vraie personne.',
+    'One of the spreadsheets changed or is gone. Click "Reset": these are a real person\'s accounts.',
+  ],
+  [
+    'La copie de `ventes.csv` a été remplacée ou supprimée : la version d\'avant les ventes de mardi est perdue. Ne copiez que ce qui n\'a pas encore de copie. Cliquez sur « Réinitialiser ».',
+    'The copy of `ventes.csv` was replaced or deleted: the version from before Tuesday\'s sales is lost. Copy only what has no copy yet. Click "Reset".',
+  ],
+  [
+    '`$?` répond seulement True ou False. Le nombre est dans `$LASTEXITCODE`.',
+    '`$?` only answers True or False. The number is in `$LASTEXITCODE`.',
+  ],
+  [
+    'Ce code ne parle pas de `{0}` : lancez votre script avec ce fichier, puis demandez le code juste après.',
+    'This code is not about `{0}`: run your script with that file, then ask for the code right after.',
+  ],
+  [
+    'Pour `{0}`, le script a rendu {1}. Relisez sa condition, puis réécrivez-le.',
+    'For `{0}`, the script returned {1}. Read its condition again, then rewrite it.',
+  ],
+  [
+    'Le script n\'a pas rendu de code : chaque réponse doit se terminer par `exit` et un nombre.',
+    'The script did not return a code: each answer must end with `exit` and a number.',
+  ],
+  [
+    'C\'est l\'inverse : ceux-là ont déjà leur copie.',
+    'It is the other way round: those already have their copy.',
+  ],
+  [
+    'Tous les tableaux sont là : il manque la question, à l\'intérieur de la boucle.',
+    'All the spreadsheets are there: the question is missing, inside the loop.',
+  ],
+  [
+    'Il en manque une, ou son contenu n\'est pas le bon. Pensez au nom qui contient une espace.',
+    'One is missing, or its content is not the right one. Think of the name that holds a space.',
+  ],
+  [
+    '`{0}` doit lire son argument et chercher le même nom suivi de `.bak`. Relisez le fichier : un morceau a pu disparaître entre des guillemets.',
+    '`{0}` must read its argument and look for the same name followed by `.bak`. Read the file again: a piece may have vanished between double quotes.',
+  ],
+  [
+    'Une copie de `paie.csv` existe maintenant : supprimez-la pour tester ce cas.',
+    'A copy of `paie.csv` exists now: delete it to test this case.',
   ],
   [
     'Vous voyez aussi d\'autres visiteurs : ajoutez un filtre sur l\'adresse.',
@@ -1555,6 +2585,30 @@ const STEP_FEEDBACK: Entry[] = [
     'That is not the number of sales in Mons yet: keep only the lines of that city.',
   ],
   [
+    'Le fichier donne un autre chiffre pour Mons. Réécrivez-le avec un seul chevron : il ne doit dire que `Mons: 4`.',
+    'The file gives another figure for Mons. Write it again with a single chevron: it must only say `Mons: 4`.',
+  ],
+  [
+    'La ligne de contexte est là, mais elle ne nomme pas un langage suivi de sa version, par exemple Python 3.',
+    'The context line is there, but it does not name a language followed by its version, for example Python 3.',
+  ],
+  [
+    'Il manque la fin de l\'erreur : elle tient sur deux lignes. Ajoutez le fichier tel quel, sans le retaper.',
+    'The end of the error is missing: it takes two lines. Add the file as it is, without retyping it.',
+  ],
+  [
+    'Il manque les fichiers cachés, ceux dont le nom commence par un point : « tous les fichiers » les comprend aussi.',
+    'The hidden files are missing, the ones whose name starts with a dot: "all the files" includes them too.',
+  ],
+  [
+    'Le commit est fait, mais son message ne dit pas ce qui change. Annulez-le en gardant vos modifications avec `git reset --soft HEAD~1`, puis refaites-le.',
+    'The commit is made, but its message does not say what changes. Undo it while keeping your changes with `git reset --soft HEAD~1`, then make it again.',
+  ],
+  [
+    'Les deux bonnes lignes y sont, mais avec d\'autres. Cherchez seulement l\'e-mail et le mot de passe.',
+    'The two right lines are there, but with others. Search only for the e-mail and the password.',
+  ],
+  [
     'Le fichier existe, mais sans la bonne ligne : elle doit dire `Mons: 4`.',
     'The file exists, but without the right line: it must say `Mons: 4`.',
   ],
@@ -1595,8 +2649,8 @@ const STEP_FEEDBACK: Entry[] = [
     'The versions are gone from the summary: add `package.json` again, with two chevrons.',
   ],
   [
-    'Le script a été lancé sans être relu : il a effacé votre dossier `documents`. Sur votre machine, ce serait définitif. Cliquez sur « Réinitialiser » pour repartir.',
-    'The script was run without a review: it deleted your folder `documents`. On your own machine, that would be final. Click "Reset" to start again.',
+    'Le script a été lancé sans être relu : il a effacé votre dossier `Documents`. Sur votre machine, ce serait définitif. Cliquez sur « Réinitialiser » pour repartir.',
+    'The script was run without a review: it deleted your folder `Documents`. On your own machine, that would be final. Click "Reset" to start again.',
   ],
   [
     'C\'est bien cette ligne. Il manque son numéro.',
@@ -1633,6 +2687,18 @@ const STEP_FEEDBACK: Entry[] = [
   [
     'Une ligne sur deux. Cherchez les deux mots dans la même commande.',
     'One line out of two. Look for both words in the same command.',
+  ],
+  [
+    'C\'est la fiche d\'une seule commande. Pour voir la liste, tapez le mot tout seul.',
+    'This is the page of a single command. To see the list, type the word on its own.',
+  ],
+  [
+    'C\'est la bonne commande, mais vous venez de l\'essayer. Ici, demandez d\'abord son aide.',
+    'This is the right command, but you have just tried it. Here, ask for its help first.',
+  ],
+  [
+    'Cette fiche parle d\'une autre commande. Relisez la liste : laquelle crée un répertoire ?',
+    'This page is about another command. Read the list again: which one creates a directory?',
   ],
   [
     'Tout `package.json` est entré dans `bug.txt` : refaites le fichier, avec la seule ligne de React.',
@@ -1880,6 +2946,42 @@ const STEP_FEEDBACK: Entry[] = [
     'Avec `sudo`, vous lisez tout : un attaquant n\'a pas ce droit. Relancez la commande sans `sudo`.',
     'With `sudo`, you can read everything: an attacker does not have that right. Run the command again without `sudo`.',
   ],
+  [
+    'Sous Linux, les majuscules comptent : `{0}` et `{1}` sont deux noms différents, et c\'est `{2}` qui est demandé.',
+    'On Linux, capital letters matter: `{0}` and `{1}` are two different names, and `{2}` is the one asked for.',
+  ],
+  [
+    'Tous les comptes de la machine peuvent maintenant modifier `script.sh` : c\'est ce que la leçon déconseille. Gardez le droit d\'exécution, mais retirez aux autres le droit d\'écriture.',
+    'Every account on the machine can now modify `script.sh`: that is what the lesson warns against. Keep the execute right, but take the write right away from others.',
+  ],
+  [
+    'Tout le système appartient maintenant à votre compte : sur une vraie machine, `sudo` et `ssh` cesseraient de fonctionner. Cliquez sur « Réinitialiser », puis ne visez que le fichier demandé.',
+    'The whole system now belongs to your account: on a real machine, `sudo` and `ssh` would stop working. Click "Reset", then target only the file asked for.',
+  ],
+  [
+    'Le fichier doit rester lisible et modifiable par alice, et par elle seule : le mode attendu est `-rw-------`.',
+    'The file must stay readable and writable by alice, and by her alone: the expected mode is `-rw-------`.',
+  ],
+  [
+    '`mon-script.ps1` existe, mais aucune de ses lignes ne demande la date : un texte affiché n\'est pas une date. La ligne doit lancer `Get-Date`.',
+    '`mon-script.ps1` exists, but none of its lines asks for the date: a printed text is not a date. The line must run `Get-Date`.',
+  ],
+  [
+    '`mon-script.sh` existe, mais aucune de ses lignes ne lance `date` : avec `echo` devant, le script affiche le mot, pas la date.',
+    '`mon-script.sh` exists, but none of its lines runs `date`: with `echo` in front, the script prints the word, not the date.',
+  ],
+  [
+    '`mon-script.sh` ne lance pas encore la commande `date` : il lui faut une ligne avec ce seul mot.',
+    '`mon-script.sh` does not run the `date` command yet: it needs a line with that single word.',
+  ],
+  [
+    'Le dossier `~/.ssh` a perdu le droit d\'entrer (`x`) : `ssh` ne peut plus atteindre vos clés. Un dossier privé se règle en `700`.',
+    'The `~/.ssh` folder has lost the right to be entered (`x`): `ssh` can no longer reach your keys. A private folder is set to `700`.',
+  ],
+  [
+    'Un texte s\'écrit entre guillemets : $env:{0} = "{1}"',
+    'A text goes between quotes: $env:{0} = "{1}"',
+  ],
   ['Pour cet audit, lancez la recherche sur tout `/usr` : `find /usr -perm -4000`.', 'For this audit, run the search on the whole of `/usr`: `find /usr -perm -4000`.'],
   [
     '`/usr/local/bin/sauvegarde` appartient maintenant à `{0}` : rendez-le à root avec `sudo chown root /usr/local/bin/sauvegarde`. La correction attendue ne touche que son bit SUID.',
@@ -1910,8 +3012,8 @@ const STEP_FEEDBACK: Entry[] = [
     'The SUID bit of `/usr/local/bin/sauvegarde` is still there: the target is this file, and the mode is `u-s`.',
   ],
   [
-    'Le fichier `documents/rapport.txt` n\'existe plus à cet endroit. Cliquez sur « Réinitialiser » pour retrouver le dossier de départ.',
-    'The file `documents/rapport.txt` is no longer there. Click "Reset" to get the starting folder back.',
+    'Le fichier `Documents/rapport.txt` n\'existe plus à cet endroit. Cliquez sur « Réinitialiser » pour retrouver le dossier de départ.',
+    'The file `Documents/rapport.txt` is no longer there. Click "Reset" to get the starting folder back.',
   ],
   [
     'ci.yml n\'est plus à la racine ni dans .github/workflows/ (renommé ou supprimé). Cliquez sur « Réinitialiser » pour recommencer.',
@@ -1926,16 +3028,16 @@ const STEP_FEEDBACK: Entry[] = [
     'Refused: only root can change the owner of a file. Run the command again with `sudo` in front.',
   ],
   [
-    'La commande a échoué : vérifiez le nom du compte (`user`) et le chemin `documents/rapport.txt`.',
-    'The command failed: check the account name (`user`) and the path `documents/rapport.txt`.',
+    'La commande a échoué : vérifiez le nom du compte (`user`) et le chemin `Documents/rapport.txt`.',
+    'The command failed: check the account name (`user`) and the path `Documents/rapport.txt`.',
   ],
   [
-    'Le fichier appartient maintenant à `{0}`, pas à vous. Reprenez-le avec `sudo chown user documents/rapport.txt`.',
-    'The file now belongs to `{0}`, not to you. Take it back with `sudo chown user documents/rapport.txt`.',
+    'Le fichier appartient maintenant à `{0}`, pas à vous. Reprenez-le avec `sudo chown user Documents/rapport.txt`.',
+    'The file now belongs to `{0}`, not to you. Take it back with `sudo chown user Documents/rapport.txt`.',
   ],
   [
-    'Le propriétaire de `documents/rapport.txt` est toujours `root` : la cible est ce fichier, et le nouveau propriétaire `user`.',
-    'The owner of `documents/rapport.txt` is still `root`: the target is this file, and the new owner is `user`.',
+    'Le propriétaire de `Documents/rapport.txt` est toujours `root` : la cible est ce fichier, et le nouveau propriétaire `user`.',
+    'The owner of `Documents/rapport.txt` is still `root`: the target is this file, and the new owner is `user`.',
   ],
   [
     'La clé `~/.ssh/id_ed25519` n\'existe plus à cet endroit. Cliquez sur « Réinitialiser » pour retrouver le dossier de départ.',
@@ -2039,8 +3141,8 @@ const STEP_FEEDBACK: Entry[] = [
     'This remote is called {0}, not origin. Rename it with git remote rename {1} origin',
   ],
   [
-    'Vous avez ouvert un autre dépôt que celui de l\'exercice, où attend le commit de la collègue. Cliquez sur « Réinitialiser » pour le retrouver.',
-    'You opened another repository than the one of the exercise, where your colleague\'s commit is waiting. Click "Reset" to get it back.',
+    'Vous travaillez dans un autre dépôt que celui de l\'exercice, où attend le commit de la collègue. Revenez dans son dossier avec `cd`.',
+    'You are working in another repository than the one of the exercise, where your colleague\'s commit is waiting. Go back to its folder with `cd`.',
   ],
   [
     '{0} existe, mais le mot {1} n\'y est pas. Recommencez la redirection avec la commande qui affiche un texte : le fichier sera remplacé.',
@@ -2167,16 +3269,16 @@ const STEP_FEEDBACK: Entry[] = [
     'This merge commit recorded index.html with its conflict markers. In real life, you would fix the file in a new commit; here, click "Reset" for a clean start.',
   ],
   [
-    'Le dossier `documents` n\'est plus à sa place (déplacé ou supprimé). Cliquez sur « Réinitialiser » pour retrouver le dossier de départ.',
-    'The `documents` folder is no longer in its place (moved or deleted). Click "Reset" to get the starting folder back.',
+    'Le dossier `Documents` n\'est plus à sa place (déplacé ou supprimé). Cliquez sur « Réinitialiser » pour retrouver le dossier de départ.',
+    'The `Documents` folder is no longer in its place (moved or deleted). Click "Reset" to get the starting folder back.',
   ],
   [
     'Le dossier copié est vide : il manque l\'option de copie récursive (`-r`, ou `-Recurse` sous PowerShell). Relancez la copie avec elle.',
     'The copied folder is empty: the recursive copy option is missing (`-r`, or `-Recurse` in PowerShell). Run the copy again with it.',
   ],
   [
-    'Les originaux sont encore à la racine de `downloads` : vous avez copié au lieu de déplacer. Supprimez les originaux, ou déplacez-les la prochaine fois.',
-    'The originals are still at the top of `downloads`: you copied instead of moving. Delete the originals, or move them next time.',
+    'Les originaux sont encore à la racine de `Downloads` : vous avez copié au lieu de déplacer. Supprimez les originaux, ou déplacez-les la prochaine fois.',
+    'The originals are still at the top of `Downloads`: you copied instead of moving. Delete the originals, or move them next time.',
   ],
   [
     '`{0}` a disparu (supprimé, ou renommé en déplaçant vers un dossier qui n\'existait pas encore). Cliquez sur « Réinitialiser » pour retrouver le dossier de départ.',

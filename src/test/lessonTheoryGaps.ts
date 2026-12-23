@@ -21,7 +21,7 @@ export const KNOWN_THEORY_GAPS = new Set<string>([
   "navigation/orientation b2 [macos] help",
   "navigation/orientation b2 [windows] help",
   // permissions/chown
-  "permissions/chown b1 [windows] Get-Acl documents\\notes.txt | Select-Object Owner",
+  "permissions/chown b1 [windows] Get-Acl Documents\\notes.txt | Select-Object Owner",
   // permissions/sudo
   "permissions/sudo b1 [macos] sudo dscacheutil -flushcache",
   // processus/top
@@ -48,9 +48,6 @@ export const KNOWN_THEORY_GAPS = new Set<string>([
   // redirection/redirection-sortie
   "redirection/redirection-sortie b4 [linux] cat liste-fichiers.txt",
   "redirection/redirection-sortie b4 [macos] cat liste-fichiers.txt",
-  // redirection/pipes
-  "redirection/pipes b3 [linux] ls -la | grep \"^d\"",
-  "redirection/pipes b3 [macos] ls -la | grep \"^d\"",
   // redirection/tee
   "redirection/tee b1 [linux] ls -la | tee liste.txt",
   "redirection/tee b1 [macos] ls -la | tee liste.txt",
@@ -68,11 +65,7 @@ export const KNOWN_THEORY_GAPS = new Set<string>([
   "git/git-status-log b2 [macos] git log --oneline",
   // git/git-branch
   "git/git-branch b1 [linux] git branch",
-  "git/git-branch b1 [linux] git checkout -b feature/panier",
-  "git/git-branch b1 [linux] git switch -c feature/panier",
   "git/git-branch b1 [macos] git branch",
-  "git/git-branch b1 [macos] git checkout -b feature/panier",
-  "git/git-branch b1 [macos] git switch -c feature/panier",
   "git/git-branch b2 [linux] git branch -d feature/login",
   "git/git-branch b2 [linux] git branch -D feature/experimental",
   "git/git-branch b2 [linux] git branch -a",
@@ -94,10 +87,8 @@ export const KNOWN_THEORY_GAPS = new Set<string>([
   "github-collaboration/conflicts b1 [macos] git status",
   "github-collaboration/conflicts b2 [linux] code index.html",
   "github-collaboration/conflicts b2 [macos] code index.html",
-  "github-collaboration/conflicts b3 [linux] git mergetool",
   "github-collaboration/conflicts b3 [linux] git merge --abort",
   "github-collaboration/conflicts b3 [linux] git pull --rebase origin main",
-  "github-collaboration/conflicts b3 [macos] git mergetool",
   "github-collaboration/conflicts b3 [macos] git merge --abort",
   "github-collaboration/conflicts b3 [macos] git pull --rebase origin main",
 ]);

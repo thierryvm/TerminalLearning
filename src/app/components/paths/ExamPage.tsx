@@ -40,6 +40,8 @@ import { EXAM_COPY } from '@/app/i18n/exams';
 import { useLocale } from '@/app/i18n/locale';
 import { frenchPath, localizePath } from '@/app/i18n/paths';
 import { useAppLanguage } from '@/app/i18n/useAppLanguage';
+import { withAccount } from '../../data/commands/account';
+import { terminalAccount } from '@/lib/username';
 import { TerminalEmulator } from '../TerminalEmulator';
 import { NotFound } from '../NotFound';
 import { ExamTaskHelp } from './ExamTaskHelp';
@@ -103,18 +105,22 @@ function FoundationsExam() {
     if (saved) setStartedAt(saved.startedAt);
   }
   const scenario = useMemo(() => drawFoundations(examSeed(owner, attempt)), [owner, attempt]);
-  const terminalKey = `${owner}-${attempt}-${selectedEnv}`;
+  const accountName = terminalAccount(user);
+  const terminalKey = `${owner}-${attempt}-${selectedEnv}-${accountName ?? ''}`;
 
   // An exam in progress survives a reload (examSession.ts): the commands saved
   // for this very site and system are replayed, as the server would.
   const restored = useMemo(() => {
     const saved = readExamSession(FOUNDATIONS_EXAM_ID, owner);
     const commands = saved && saved.attempt === attempt && saved.env === selectedEnv ? saved.commands : [];
-    const state = commands.length > 0 ? replayFoundations(scenario, selectedEnv, commands) : null;
+    // A resumed exam keeps the name its commands were typed under, even if the profile changed.
+    const as = commands.length > 0 ? saved?.account : accountName;
+    const state = commands.length > 0 ? replayFoundations(scenario, selectedEnv, commands, as) : null;
     return state
-      ? { key: terminalKey, commands, state, met: gradeFoundations(state, scenario).met }
-      : { key: terminalKey, commands: [] as string[], state: null, met: [] as string[] };
-  }, [owner, attempt, selectedEnv, scenario, terminalKey]);
+      ? { key: terminalKey, account: as, commands, state, met: gradeFoundations(state, scenario, selectedEnv).met }
+      : { key: terminalKey, account: accountName, commands: [] as string[], state: null, met: [] as string[] };
+  }, [owner, attempt, selectedEnv, scenario, terminalKey, accountName]);
+  const account = restored.account;
 
   // The commands of THIS terminal session, and its latest state.
   const transcript = useRef<{ key: string; commands: string[] }>({ key: '', commands: [] });
@@ -139,8 +145,8 @@ function FoundationsExam() {
   }, [startedAt]);
   const persist = useCallback(
     (commands: string[], failed: number, at = attempt) =>
-      writeExamSession(FOUNDATIONS_EXAM_ID, owner, { attempt: at, env: selectedEnv, commands, failures: failed, startedAt }),
-    [attempt, owner, selectedEnv, startedAt],
+      writeExamSession(FOUNDATIONS_EXAM_ID, owner, { attempt: at, env: selectedEnv, commands, account, failures: failed, startedAt }),
+    [attempt, owner, selectedEnv, startedAt, account],
   );
   // Save the start of the visit at once: a reload before the first command keeps the help timers.
   useEffect(() => {
@@ -156,48 +162,48 @@ function FoundationsExam() {
   const taskOrder = useMemo(() => FOUNDATIONS_TASKS.map((task) => task.id), []);
   const handleCommand = useCallback(
     (_command: string, state: TerminalState) => {
-      const met = gradeFoundations(state, scenario).met;
+      const met = gradeFoundations(state, scenario, selectedEnv).met;
       const before =
         announced.current.key === terminalKey ? announced.current.met : restored.key === terminalKey ? restored.met : [];
       announced.current = { key: terminalKey, met };
       return progressFeedback(taskOrder, before, met, t.progress);
     },
-    [scenario, terminalKey, taskOrder, t, restored],
+    [scenario, terminalKey, taskOrder, t, restored, selectedEnv],
   );
 
   const grade = result?.key === terminalKey ? result.grade : null;
   const status = verification.key === terminalKey ? verification.status : 'idle';
 
   const initialState = useCallback(
-    () => (restored.key === terminalKey && restored.state) || foundationsState(createInitialState(), scenario),
-    [scenario, restored, terminalKey],
+    () => (restored.key === terminalKey && restored.state) || withAccount(foundationsState(createInitialState(selectedEnv), scenario), account),
+    [scenario, restored, terminalKey, selectedEnv, account],
   );
   const handleTyped = useCallback(
     (command: string) => {
       const session = current();
       session.commands.push(command);
       const state =
-        session.commands.length > REPLAY_LIMITS.maxCommands ? null : replayFoundations(scenario, selectedEnv, session.commands);
-      if (state) setLive({ key: terminalKey, met: gradeFoundations(state, scenario).met });
+        session.commands.length > REPLAY_LIMITS.maxCommands ? null : replayFoundations(scenario, selectedEnv, session.commands, account);
+      if (state) setLive({ key: terminalKey, met: gradeFoundations(state, scenario, selectedEnv).met });
       persist(session.commands, failures);
       // A grade or a server answer describes the work handed in, not what follows.
       setResult(null);
       setVerification((v) => (v.status === 'checking' ? v : { key: terminalKey, status: 'idle' }));
     },
-    [current, terminalKey, scenario, selectedEnv, persist, failures],
+    [current, terminalKey, scenario, selectedEnv, persist, failures, account],
   );
 
   const submit = () => {
     const session = current();
     // Graded by replaying the transcript, exactly as the server will.
     const tooLong = session.commands.length > REPLAY_LIMITS.maxCommands;
-    const state = tooLong ? null : replayFoundations(scenario, selectedEnv, session.commands);
+    const state = tooLong ? null : replayFoundations(scenario, selectedEnv, session.commands, account);
     if (!state) {
       setResult({ key: terminalKey, grade: { passed: false, met: [] } });
       setVerification({ key: terminalKey, status: 'too-long' });
       return;
     }
-    const g = gradeFoundations(state, scenario);
+    const g = gradeFoundations(state, scenario, selectedEnv);
     setResult({ key: terminalKey, grade: g });
     if (!g.passed) {
       setFailures(failures + 1);
@@ -211,6 +217,7 @@ function FoundationsExam() {
       attempt,
       env: selectedEnv,
       commands: [...session.commands],
+      account,
     }).then((outcome) => {
       setVerification((v) => (v.key === key ? { key, status: outcome } : v));
       if (outcome === 'verified') refresh();

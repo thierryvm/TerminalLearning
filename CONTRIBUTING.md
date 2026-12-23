@@ -27,6 +27,12 @@ npm run test         # all tests pass
 npm run build        # production build succeeds
 ```
 
+## Public Content
+
+A change that a visitor can see also updates what describes it: README, landing page, FAQ in
+`index.html`, `public/llms*.txt`. Tests compare the counters, the versions and the README GIFs with
+the code. If the terminal output shown in a GIF changes, film it again with `npm run generate-demo`.
+
 ## Development Workflow
 
 - Branch from `main` → `feature/THI-XX-description` or `fix/THI-XX-description`
@@ -60,9 +66,9 @@ Lessons live in `src/app/data/curriculum.ts`. Each lesson needs:
 Use `useAuth()` from `src/app/context/AuthContext.tsx` to access session/user.
 Use `useProgress()` from `src/app/context/ProgressContext.tsx` for synced progress.
 
-**Upcoming (Phase 7) — RBAC:** a `useRole()` hook will expose the user's role
-(`super_admin`, `institution_admin`, `teacher`, `student`). Do not implement role checks
-ad-hoc before this is in place — use `useAuth()` for now and leave a `// TODO(THI-37)` comment.
+**Roles:** `useUserRole()` (`src/lib/hooks/useUserRole.ts`) exposes the user's role
+(`super_admin`, `institution_admin`, `teacher`, `pending_teacher`, `student`). It only drives the
+interface: Row Level Security in the database is the real boundary.
 
 ## Architecture
 

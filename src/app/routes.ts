@@ -1,3 +1,4 @@
+import { createElement } from 'react';
 import { createBrowserRouter, redirect } from 'react-router';
 import { lazyWithRetry } from './lib/lazyWithRetry';
 import { RouteError } from './components/RouteError';
@@ -11,12 +12,25 @@ const Layout = lazyWithRetry(() =>
   import('./components/Layout').then(({ Layout }) => ({ default: Layout }))
 );
 
+/**
+ * Loads the home page's code ahead of the first render (main.tsx only: a later
+ * call would swap the component of a page on screen). A React.lazy component
+ * shows its fallback even when its module is already there, hence HomePage.
+ */
+let preloaded: typeof import('./components/Landing') | undefined;
+export const preloadLanding = async () => {
+  preloaded = await import('./components/Landing');
+};
+export const isHomePath = (pathname: string) => /^\/(en\/?)?$/.test(pathname);
+
 const Landing = lazyWithRetry(() =>
   import('./components/Landing').then(({ Landing }) => ({ default: Landing }))
 );
 const EnglishLanding = lazyWithRetry(() =>
   import('./components/Landing').then(({ EnglishLanding }) => ({ default: EnglishLanding }))
 );
+const HomePage = () => createElement(preloaded?.Landing ?? Landing);
+const EnglishHomePage = () => createElement(preloaded?.EnglishLanding ?? EnglishLanding);
 const PrivacyPolicy = lazyWithRetry(() =>
   import('./components/PrivacyPolicy').then(({ PrivacyPolicy }) => ({ default: PrivacyPolicy }))
 );
@@ -97,7 +111,7 @@ export const router = createBrowserRouter([
     ErrorBoundary: RouteError,
     children: [
       // Public pages
-      { path: '/', Component: Landing },
+      { path: '/', Component: HomePage },
       { path: '/privacy', Component: PrivacyPolicy },
       { path: '/changelog', Component: Changelog },
       { path: '/story', Component: Story },
@@ -110,7 +124,7 @@ export const router = createBrowserRouter([
         path: '/en',
         Component: EnglishRoutes,
         children: [
-          { index: true, Component: EnglishLanding },
+          { index: true, Component: EnglishHomePage },
           { path: 'parcours', Component: CareerPathIndex },
           { path: 'parcours/:pathSlug', Component: CareerPathPage },
           { path: 'et-apres', Component: NextSteps },

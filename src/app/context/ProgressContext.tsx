@@ -3,14 +3,15 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '../types/database';
 import type { Module } from '../data/curriculum';
 import {
-  completeState, earnedLessons, getDelta, mergeProgress, restartState, settleLessons,
-  type ProgressState,
+  completeState, earnedLessons, EVERY_MODULE, getDelta, isRestarted, mergeProgress, restartState, settleLessons, settleRestarts,
+  type ProgressState, type Restart,
 } from '../lib/progressSync';
 
 // Dynamic import — same chunk deferral as AuthContext. Supabase SDK (194 kB)
 // loads in parallel with initial render, never blocking FCP.
 const supabaseLoader = import('../../lib/supabase');
 import type { ModuleUnlockStatus } from '../lib/unlocking';
+import { currentLessonKey, currentRows, leftFrom, oldKeysOf } from '../data/movedLessons';
 import { isStaleChunkError, reloadOnceForStaleChunk } from '../lib/lazyWithRetry';
 import { useFreeAccess } from '../lib/freeAccess';
 
@@ -39,12 +40,17 @@ interface ProgressContextValue {
   overallProgress: number;
   /** Every lesson to do again; whatever was unlocked stays unlocked. */
   resetProgress: () => void;
+  /** Same for the lessons of one module. */
+  resetModule: (moduleId: string) => void;
 }
 
 // ─── Storage helpers ──────────────────────────────────────────────────────────
 
 /** Shape of a lesson key accepted by `progress.lesson_id` (migration 036). */
 const LESSON_KEY_RX = /^[a-z0-9-]{1,64}\/[a-z0-9-]{1,64}$/;
+
+/** A module id or `EVERY_MODULE`: it goes into the filter of a request. */
+const RESTART_SCOPE_RX = /^(\*|[a-z0-9-]{1,64})$/;
 
 // localStorage stores only lesson IDs (strings) and completion flags (0/1).
 
@@ -156,15 +162,26 @@ export function toProgressState(value: unknown): ProgressState {
   // Absent for a learner who never restarted: the stored value stays as it was.
   if (stored.archivedLessons) state.archivedLessons = toLessonFlags(stored.archivedLessons);
   if (stored.pendingLessons) state.pendingLessons = toLessonFlags(stored.pendingLessons);
-  if (stored.restartPending === true) state.restartPending = true;
+  // `true` before the restart by module (22/12/2026): everything.
+  if (stored.restartPending === true) state.restartPending = [{ scope: EVERY_MODULE, id: 0 }];
+  if (Array.isArray(stored.restartPending)) {
+    const restarts = stored.restartPending.filter(isRestart);
+    if (restarts.length > 0) state.restartPending = restarts;
+  }
   return state;
+}
+
+function isRestart(value: unknown): value is Restart {
+  if (typeof value !== 'object' || value === null) return false;
+  const { scope, id } = value as Record<keyof Restart, unknown>;
+  return typeof scope === 'string' && RESTART_SCOPE_RX.test(scope) && Number.isFinite(id);
 }
 
 function toLessonFlags(value: unknown): Record<string, boolean> {
   const flags: Record<string, boolean> = {};
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return flags;
   for (const [key, done] of Object.entries(value)) {
-    if (done === true) flags[key] = true;
+    if (done === true) flags[currentLessonKey(key)] = true;
   }
   return flags;
 }
@@ -203,13 +220,21 @@ function clearProgressLocalCache(): void {
   } catch {}
 }
 
-/** Puts every lesson of the account's current run in the archive (migration 049). */
-function archiveRemoteProgress(client: SupabaseClient<Database>, userId: string) {
-  return client
+/** Puts the lessons of these restarts in the account's archive (migration 049). */
+function archiveRemoteProgress(client: SupabaseClient<Database>, userId: string, restarts: Restart[]) {
+  const request = client
     .from('progress')
     .update({ archived_at: new Date().toISOString() })
     .eq('user_id', userId)
     .is('archived_at', null);
+  const scopes = new Set(restarts.map((r) => r.scope));
+  if (scopes.has(EVERY_MODULE)) return request;
+  // Lessons that joined or left the module may still have their row under the old key.
+  const ofModule = (id: string): string => {
+    const left = leftFrom(id).map((key) => `lesson_id.neq.${key}`);
+    return left.length ? `and(${[`lesson_id.like.${id}/*`, ...left].join(',')})` : `lesson_id.like.${id}/*`;
+  };
+  return request.or([...scopes].flatMap((id) => [ofModule(id), ...oldKeysOf(id).map((key) => `lesson_id.eq.${key}`)]).join(','));
 }
 
 /** Keeps `request` in `inFlight` until it settles. */
@@ -219,11 +244,6 @@ function tracked<T>(inFlight: Set<PromiseLike<unknown>>, request: PromiseLike<T>
   const forget = () => { inFlight.delete(promise); };
   promise.then(forget, forget);
   return promise;
-}
-
-/** The account has the restart. */
-function settleRestart(state: ProgressState): ProgressState {
-  return { ...state, restartPending: undefined };
 }
 
 // ─── Context ──────────────────────────────────────────────────────────────────
@@ -261,8 +281,8 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   // The restart being sent to the account: a lesson done right after it waits,
   // so the account never archives a lesson of the new run.
   const restartJob = useRef<Promise<void>>(Promise.resolve());
-  // Number of restarts since mount: a sync that started before one knows its rows are out of date.
-  const restarts = useRef(0);
+  // Restarts since mount, in order: a sync that started before one knows its rows are out of date.
+  const restarts = useRef<Restart[]>([]);
   // Lessons done since mount, in order: a sync that started before one read its row too early.
   const completions = useRef<string[]>([]);
   // Lesson writes on their way: a restart waits for them, or a late one would undo it.
@@ -360,7 +380,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
         // a newer sync — those paths already set the correct syncStatus.
         const superseded = () => cancelled || activeUserId !== userId;
 
-        const restartsAtStart = restarts.current;
+        const restartsAtStart = restarts.current.length;
         const completionsAtStart = completions.current.length;
         const pendingAtStart = loadProgress().pendingLessons;
 
@@ -377,38 +397,39 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
 
         try {
           // A restart made offline, or whose request failed, goes first.
-          if (loadProgress().restartPending) {
-            const { error: restartError } = await archiveRemoteProgress(client, userId)
+          const toRestart = loadProgress().restartPending;
+          if (toRestart) {
+            const { error: restartError } = await archiveRemoteProgress(client, userId, toRestart)
               .abortSignal(controller.signal);
             if (superseded()) return;
             if (restartError) throw restartError;
-            if (restarts.current === restartsAtStart) {
-              setProgress((prev) => settleRestart(prev));
-              // Read back from the cache just below, before React applies the update above.
-              saveProgress(settleRestart(loadProgress()));
-            }
+            setProgress((prev) => settleRestarts(prev, toRestart));
+            // Read back from the cache just below, before React applies the update above.
+            saveProgress(settleRestarts(loadProgress(), toRestart));
           }
 
-          const { data: remote, error } = await client
+          const { data, error } = await client
             .from('progress')
-            .select('lesson_id, completed, archived_at')
+            .select('lesson_id, completed, completed_at, archived_at')
             .eq('user_id', userId)
             .abortSignal(controller.signal);
 
           if (superseded()) return;
           if (error) throw error;
 
+          const { rows: remote, toMove } = currentRows(data ?? []);
           const local = loadProgress();
 
           // Server constraint (migration 036): `<module-id>/<lesson-id>`. One
           // malformed local key would reject the whole batch, so it is skipped.
-          const delta = getDelta(local, remote ?? []).filter((id) => LESSON_KEY_RX.test(id));
+          const delta = [...new Set([...getDelta(local, remote), ...toMove.keys()])].filter((id) => LESSON_KEY_RX.test(id));
           if (delta.length > 0) {
             const upserts = delta.map((lesson_id) => ({
               user_id: userId,
               lesson_id,
               completed: true as const,
-              completed_at: new Date().toISOString(),
+              // A lesson that changed module keeps its day: the teacher sees no activity that did not happen.
+              completed_at: toMove.get(lesson_id) ?? new Date().toISOString(),
               archived_at: null,
             }));
             const { error: upsertError } = await tracked(writes.current, client
@@ -424,15 +445,18 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
           // the snapshot taken before the request.
           const latest = loadProgress();
           // Same for a restart clicked meanwhile: the rows read above predate it.
-          const restarted = restarts.current !== restartsAtStart;
+          const restartedSince = restarts.current.slice(restartsAtStart);
           // And for a lesson done again meanwhile: its row was read as archived.
           const doneSince = Object.fromEntries(completions.current.slice(completionsAtStart).map((k) => [k, true]));
           const merged = mergeProgress({
             ...latest,
-            restartPending: restarted || latest.restartPending,
+            restartPending: [...restartedSince, ...(latest.restartPending ?? [])],
             pendingLessons: { ...pendingAtStart, ...doneSince, ...latest.pendingLessons },
-          }, remote ?? []);
-          const settled = restarted ? latest : settleLessons(latest, Object.keys(local.pendingLessons ?? {}));
+          }, remote);
+          const settled = settleLessons(
+            latest,
+            Object.keys(local.pendingLessons ?? {}).filter((k) => !isRestarted(restartedSince, k)),
+          );
           const mergedState: ProgressState = {
             ...settled,
             completedLessons: merged.completedLessons,
@@ -560,7 +584,9 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       // already persisted to localStorage above (saveProgress), so a remote
       // failure only downgrades the sync indicator — no data is lost, and the
       // next sync on auth change / reload reconciles.
-      restartJob.current
+      // Tracked from the click, not from the request: a restart clicked while
+      // this one waits for an earlier restart must wait for it too.
+      tracked(writes.current, restartJob.current
         .then(() => supabaseLoader)
         .then(({ supabase }) => {
           if (!supabase) return;
@@ -572,25 +598,25 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
             // Promote the owner marker now that we know who is authenticated —
             // any future sign-out / account switch will correctly clear.
             setStoredOwner(userId);
-            return tracked(writes.current, supabase
+            return supabase
               .from('progress')
               .upsert(
                 { user_id: userId, lesson_id: key, completed: true as const, completed_at: new Date().toISOString(), archived_at: null },
                 { onConflict: 'user_id,lesson_id' }
-              ))
+              )
               .then(({ error }) => {
                 setSyncStatus(error ? 'error' : 'synced');
                 if (error) return;
                 setProgress((latest) => {
                   // A restart still to send would archive this lesson: keep it pending, to send again after.
-                  if (latest.restartPending || !latest.pendingLessons?.[key]) return latest;
+                  if (isRestarted(latest.restartPending, key) || !latest.pendingLessons?.[key]) return latest;
                   const settled = settleLessons(latest, [key]);
                   saveProgress(settled);
                   return settled;
                 });
               });
           });
-        })
+        }))
         .catch(() => {
           setSyncStatus('error');
         });
@@ -632,25 +658,26 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     [progress]
   );
 
-  const resetProgress = useCallback(() => {
+  const startOver = useCallback((scope: string) => {
     // The owner marker stays: without it the next load would take the archive
     // for a legacy cache and drop it (applyLegacyOwnerMigrationIfNeeded), and
     // every module would lock again.
     const owner = getStoredOwner();
     if (!owner) setStoredOwner(GUEST_OWNER);
     const signedIn = !!owner && owner !== GUEST_OWNER;
-    const next = restartState(loadProgress(), signedIn);
-    restarts.current += 1;
-    saveProgress(next);
-    setProgress((prev) => restartState(prev, signedIn));
+    const restart: Restart = { scope, id: Math.max(Date.now(), (restarts.current[restarts.current.length - 1]?.id ?? 0) + 1) };
+    restarts.current.push(restart);
+    saveProgress(restartState(loadProgress(), signedIn, restart));
+    setProgress((prev) => restartState(prev, signedIn, restart));
     if (!signedIn) return;
 
-    const restart = restarts.current;
-    const settledWrites = Promise.race([
-      Promise.allSettled([...writes.current]),
-      new Promise((resolve) => { setTimeout(resolve, 5_000); }),
-    ]);
-    restartJob.current = settledWrites
+    const earlierWrites = [...writes.current];
+    // One restart at a time: the lessons done next wait for the last one only.
+    restartJob.current = restartJob.current
+      .then(() => Promise.race([
+        Promise.allSettled(earlierWrites),
+        new Promise((resolve) => { setTimeout(resolve, 5_000); }),
+      ]))
       .then(() => supabaseLoader)
       .then(async ({ supabase }) => {
         if (!supabase) return;
@@ -659,14 +686,12 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
         // Bounded: the lessons done after the restart wait for this request.
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 5_000);
-        const { error } = await archiveRemoteProgress(supabase, owner)
+        const { error } = await archiveRemoteProgress(supabase, owner, [restart])
           .abortSignal(controller.signal);
         clearTimeout(timer);
         if (error) throw error;
-        // A newer restart has its own request.
-        if (restarts.current !== restart) return;
         setProgress((latest) => {
-          const settled = settleRestart(latest);
+          const settled = settleRestarts(latest, [restart]);
           saveProgress(settled);
           return settled;
         });
@@ -675,6 +700,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       // Kept as `restartPending`: the next sync sends it again.
       .catch(() => setSyncStatus('error'));
   }, []);
+  const resetProgress = useCallback(() => startOver(EVERY_MODULE), [startOver]);
 
   const totalCompleted = Object.values(progress.completedLessons).filter(Boolean).length;
   const totalLessons = currBundle?.getTotalLessons() ?? 0;
@@ -739,6 +765,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
         totalLessons,
         overallProgress,
         resetProgress,
+        resetModule: startOver,
       }}
     >
       {children}

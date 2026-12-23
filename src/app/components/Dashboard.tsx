@@ -13,9 +13,11 @@ import { Progress } from './ui/progress';
 import { AiTutorPanel } from './ai/AiTutorPanel';
 import { StaffQuickActions } from './dashboard/StaffQuickActions';
 import { ResumeCard } from './dashboard/ResumeCard';
+import { ModuleRestart } from './dashboard/ModuleRestart';
 import { RestartCard } from './dashboard/RestartCard';
 import { CareerPathDashboardCard } from './paths/CareerPathDashboardCard';
 import { useUserRole } from '@/lib/hooks/useUserRole';
+import { appSeo } from '../data/pageSeo';
 import { useLocale } from '../i18n/locale';
 import { LOCKED_MODULE_COPY, modulesBefore } from '../i18n/lockedModules';
 import { NEXT_STEPS_COPY } from '../i18n/nextSteps';
@@ -34,6 +36,7 @@ const MODULE_GRADIENTS: Record<string, string> = {
   processus: 'from-red-500/20 to-red-500/5',
   redirection: 'from-cyan-500/20 to-cyan-500/5',
   variables: 'from-yellow-500/20 to-yellow-500/5',
+  personnaliser: 'from-indigo-400/20 to-indigo-400/5',
   reseau: 'from-cyan-400/20 to-cyan-400/5',
   git: 'from-orange-500/20 to-orange-500/5',
   'github-collaboration': 'from-violet-500/20 to-violet-500/5',
@@ -47,6 +50,7 @@ const MODULE_BORDER: Record<string, string> = {
   processus: 'border-red-500/30 hover:border-red-500/60',
   redirection: 'border-cyan-500/30 hover:border-cyan-500/60',
   variables: 'border-yellow-500/30 hover:border-yellow-500/60',
+  personnaliser: 'border-indigo-400/30 hover:border-indigo-400/60',
   reseau: 'border-cyan-400/30 hover:border-cyan-400/60',
   git: 'border-orange-500/30 hover:border-orange-500/60',
   'github-collaboration': 'border-violet-500/30 hover:border-violet-500/60',
@@ -66,7 +70,7 @@ export function Dashboard() {
   // The modules under the name the reader sees: a locked module lists them.
   const named = curriculum.map((m) => ({ id: m.id, prerequisites: m.prerequisites, title: moduleTitle(m, locale) }));
   const nextSteps = NEXT_STEPS_COPY[locale].dashboardLink;
-  const { totalCompleted, getModuleProgress, isLessonCompleted, isModuleUnlocked, unlockTree, resetProgress } = useProgress();
+  const { totalCompleted, getModuleProgress, isLessonCompleted, isModuleUnlocked, unlockTree, resetProgress, resetModule } = useProgress();
   const isModuleEarned = (id: string) => unlockTree.find((u) => u.moduleId === id)?.earned ?? false;
   // THI-275 Stage B2 — forward the authenticated user's RBAC role so the
   // AI tutor picks the right per-role system prompt. `null` for anonymous
@@ -74,11 +78,7 @@ export function Dashboard() {
   const { role } = useUserRole();
 
   const freeAccess = useFreeAccess();
-  usePageSEO({
-    title: t.seoTitle,
-    description: t.seoDescription,
-    path: to('/app'),
-  });
+  usePageSEO(appSeo(locale));
   useAlternates('/app');
 
   const firstIncompleteLesson = () => {
@@ -225,6 +225,7 @@ export function Dashboard() {
                       <Button
                         type="button"
                         variant="tl-card-title"
+                        data-card-title
                         size="card-title"
                         onClick={(e) => {
                           e.stopPropagation();
@@ -283,6 +284,8 @@ export function Dashboard() {
                         />
                       ))}
                     </div>
+
+                    <ModuleRestart title={title} completed={completed} onRestart={() => resetModule(mod.id)} />
                   </>
                 )}
               </Card>

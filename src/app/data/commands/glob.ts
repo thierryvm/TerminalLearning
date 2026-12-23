@@ -1,4 +1,4 @@
-import { compareLocale } from './textTools';
+import { compareBytes, compareLocale } from './textTools';
 
 /**
  * Pathname expansion (globbing) as bash 5.2 does it in the Linux and macOS
@@ -22,7 +22,11 @@ export type ListDir = (parts: string[]) => GlobEntry[] | null;
  * `powershell`: the wildcards of a PowerShell -Path (Move-Item *.pdf). They
  * ignore case and match dot files too (checked with pwsh 7 on 20 December 2026).
  */
-export interface GlobOptions { powershell?: boolean }
+export interface GlobOptions {
+  powershell?: boolean;
+  /** A Mac's disk ignores case (`documents/*` finds `Documents`, shown as typed) and capitals sort first. */
+  mac?: boolean;
+}
 
 /** Does this word hold a wildcard typed without quotes or backslash? */
 export const hasActiveWildcard = (meta: boolean[]) => meta.some(Boolean);
@@ -96,7 +100,7 @@ function segmentRegex(chars: string[], meta: boolean[], ignoreCase = false): Reg
  * relative to `cwd`. Returns the sorted matches, or [] when there is none.
  */
 export function expandGlob(word: string, meta: boolean[], cwd: string[], list: ListDir, options: GlobOptions = {}): string[] {
-  const { powershell = false } = options;
+  const { powershell = false, mac = false } = options;
   // UTF-16 units, like the flags parseArgs keeps for each character.
   const chars = word.split('');
   // Split into segments on "/", keeping each character's flag.
@@ -126,11 +130,11 @@ export function expandGlob(word: string, meta: boolean[], cwd: string[], list: L
       found = found.flatMap((f) => {
         const parts = text === '.' ? f.parts : text === '..' ? f.parts.slice(0, -1) : [...f.parts, text];
         const parent = list(f.parts);
-        const same = (name: string) => (powershell ? name.toLowerCase() === text.toLowerCase() : name === text);
+        const same = (name: string) => (powershell || mac ? name.toLowerCase() === text.toLowerCase() : name === text);
         const entry = text === '.' || text === '..' ? { name: text, isDir: true } : parent?.find((e) => same(e.name));
         if (!entry || (!last && !entry.isDir)) return [];
         const name = text === '.' || text === '..' ? text : entry.name;
-        return [{ parts: text === '.' || text === '..' ? parts : [...f.parts, name], shown: join(f.shown, name), isDir: entry.isDir }];
+        return [{ parts: text === '.' || text === '..' ? parts : [...f.parts, name], shown: join(f.shown, powershell ? name : text), isDir: entry.isDir }];
       });
       return;
     }
@@ -143,5 +147,5 @@ export function expandGlob(word: string, meta: boolean[], cwd: string[], list: L
       .filter((e) => last || e.isDir)
       .map((e) => ({ parts: [...f.parts, e.name], shown: join(f.shown, e.name), isDir: e.isDir })));
   });
-  return found.map((f) => f.shown).sort(compareLocale);
+  return found.map((f) => f.shown).sort(mac ? compareBytes : compareLocale);
 }

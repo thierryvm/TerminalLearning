@@ -1,13 +1,16 @@
 // Types are defined in ./commands/types.ts and re-exported here for backward compatibility.
 import { UNIX_ONLY } from './unixOnly';
+import { isPowerShellName } from './commands/psOnly';
 import type { TerminalEnv, FileNode, DirectoryNode, FSNode, GitCommit, GitState, TerminalState, CommandOutput, OutputLine, OutputPart } from './commands/types';
 export type { TerminalEnv, FileNode, DirectoryNode, FSNode, GitCommit, GitState, TerminalState, CommandOutput, OutputLine };
 
 // ─── Command module handlers ──────────────────────────────────────────────────
 import { handleGit } from './commands/git';
+import { activateRepo, keptOf } from './commands/gitRepos';
 import { handleNetwork } from './commands/network';
 import type { NetworkIO, SaveDownload } from './commands/network';
-import { fingerprintLine, keygenOptions, keygenType, sshKeygen } from './commands/sshKeygen';
+import { pipedFirewallRule } from './commands/firewallRules';
+import { fingerprintLines, keygenOptions, keygenType, sshKeygen } from './commands/sshKeygen';
 import { handleAiHelp } from './commands/ai';
 import { cmdEnv, handleEnv } from './commands/env';
 import { nodeAt } from './commands/gitTree';
@@ -17,10 +20,13 @@ import type { PsCmdlet } from './commands/psParams';
 import { GET_UNIQUE, GROUP_OBJECT, SORT_OBJECT, helpNote, psGetUnique, psGroupLines, psSortLines, runCut, runDiff, runSort, runUniq, runWc } from './commands/textTools';
 import { compareLines, compareTable, psWhereObject } from './commands/psFilters';
 import { psForEachObject, psSortByBlock } from './commands/psExpression';
-import { getopt, pushAll } from './commands/textTools';
+import { compareBytes, compareLocale, getopt, pushAll } from './commands/textTools';
 import type { OptionSpec, ReadText } from './commands/textTools';
 import { runSshd } from './commands/sshd';
 import { runLsof, runSs } from './commands/sockets';
+import { ownAddresses, runIfconfig, runIp, runIpconfig, runRoute } from './commands/interfaces';
+import { runMacFirewall, SOCKET_FILTER } from './commands/macFirewall';
+import { runUfw } from './commands/ufw';
 import { runLast, runWho } from './commands/logins';
 import { runTar, runUnzip, runZip, type ArchiveDeps, type ArchiveResult } from './commands/archives';
 import { psNumber, runDf, runDu, type DiskDeps } from './commands/diskUsage';
@@ -30,16 +36,27 @@ import { listEvents, runJournalctl } from './commands/journal';
 import { runFormatHex, runStrings, runXxd } from './commands/hexdump';
 import { runBase64, runSha256sum, runShasum } from './commands/encoding';
 import { expandAliases, runAlias } from './commands/aliases';
+import { definePsFunction, isDefaultAlias, joinPsBlocks, psFolderCommand, runPsAlias, wordAfterQuote } from './commands/psAliases';
+import { ansiPieces, decodeBashPrompt, decodeZshPrompt, expandZshPrompt, psColorCodes, type Expand, type PromptContext, type PromptPiece } from './commands/promptStyle';
+import { provideShell } from './shellProbe';
 import { runEcho, runPrintf } from './commands/echo';
 import { nameGlob, runGrep } from './commands/grep';
 import type { GrepFiles } from './commands/grep';
 import { grepPattern } from './commands/grepPattern';
 import type { GrepDialect } from './commands/grepPattern';
 import { runCat, runHeadTail } from './commands/readFiles';
-import { ExpansionError, NoMatchError, bracedVariable, evalArithmetic, expandBraces, rawWords, substitutionEnd } from './commands/shellExpand';
+import { ExpansionError, NoMatchError, ansiQuoted, bracedVariable, evalArithmetic, expandBraces, rawWords, substitutionEnd } from './commands/shellExpand';
 import { listOptions, humanSize } from './commands/lsOptions';
 import { runTest } from './commands/testCommand';
-import { cdError, controlKeywordNote, shellError } from './commands/shellErrors';
+import { cdError, shellError } from './commands/shellErrors';
+import { runBlock, type Jump } from './commands/runBlocks';
+import { PsRun, PsTooDeep, type PsEngine } from './commands/psRun';
+import { PsProblem, psSplit, readPsScript, type PsStatement } from './commands/psSyntax';
+import { MAX_PS_TEXT, PsError, PsNotSimulated, psShown, type PsItem } from './commands/psValue';
+import { needsPsRun, startsValue, usesPsValues } from './commands/psDetect';
+import { resetPsWork } from './commands/psOperators';
+import { psArgsOf, type PsArg } from './commands/psArguments';
+import { blockProblem, readBlock, scriptUnits, startsBlock, type BlockProblem, type ScriptUnit } from './commands/shellBlocks';
 import { runGetFileHashValue, runPsBase64 } from './commands/psCrypto';
 import { runFind, runXargs } from './commands/find';
 import { runHistory } from './commands/history';
@@ -50,13 +67,19 @@ import type { FindDeps } from './commands/find';
 import { parseCommandLine, isPlainCommand, isNullDevice, stripComment } from './commands/shellSyntax';
 import type { Stage, Fd } from './commands/shellSyntax';
 import { UNIX_DEFAULT_PATH, varsForEnv } from './commands/shellVars';
+import { accountOf, currentAccount, fromAccountView, renameInCommand, renameInText, runAs, showAccount, toAccountView, LESSON_ACCOUNT } from './commands/account';
+import { exchangeHome, fromMacView, toMacView } from './commands/macHome';
 import { strftime } from './commands/dateFormat';
-import { cmdKill, cmdKillall, processRunning, psRows, stopProcess } from './commands/processes';
+import { drawTheme, readRepo, type ThemeContext } from './commands/promptThemes';
+import { psReadMistake, readPsReplace } from './commands/psReplace';
+import { drawStarship } from './commands/starshipConfig';
+import { gitPromptInfo, isStarshipInit, loadOmz, omzLoaded, omzTheme, pluginList, poshColors, poshInstalled, poshTheme, runOmz, runPosh, runStarship, STARSHIP_CONFIG, STARSHIP_PROGRAM, starshipPreset, starshipRuns, startPosh, startStarship, type PromptToolDeps } from './commands/promptTools';
+import { cmdKill, cmdKillall, cmdPkill, processRunning, psRows, stopProcess } from './commands/processes';
 import type { WindowsCmdDeps } from './commands/windows';
 
 // ─── Initial Filesystem ───────────────────────────────────────────────────────
 
-function makeFile(content: string, permissions = '-rw-r--r--', owner = 'user'): FileNode {
+function makeFile(content: string, permissions = '-rw-r--r--', owner = currentAccount()): FileNode {
   return {
     type: 'file',
     content,
@@ -77,26 +100,51 @@ function childMap(entries: Iterable<[string, FSNode]>): Record<string, FSNode> {
 function makeDir(
   children: Record<string, FSNode>,
   permissions = 'drwxr-xr-x',
-  owner = 'user'
+  owner = currentAccount()
 ): DirectoryNode {
   return { type: 'directory', children: childMap(Object.entries(children)), permissions, owner, group: owner };
 }
 
-export function createInitialState(): TerminalState {
+/** The other folders macOS creates in every home folder. All are private (700), except `Public`. */
+const MAC_HOME_FOLDERS = ['Desktop', 'Library', 'Movies', 'Music', 'Pictures', 'Public'];
+
+/** The folders Windows creates for every account. It marks them read-only: `d-r--` in the Mode column. */
+const WINDOWS_HOME_FOLDERS = [
+  'Contacts', 'Desktop', 'Documents', 'Downloads', 'Favorites', 'Links', 'Music', 'Pictures', 'Saved Games', 'Searches', 'Videos',
+];
+
+/** The configuration files of bash and zsh. Windows has none: PowerShell reads `$PROFILE`. */
+const unixShellFiles = (): Record<string, FSNode> => ({
+  '.bashrc': makeFile(
+    '# Configuration Bash\nalias ll="ls -la"\nalias la="ls -a"\nexport PATH=$PATH:/usr/local/bin\nexport EDITOR=nano'
+  ),
+  '.zshrc': makeFile(
+    '# Configuration Zsh\nsetopt hist_ignore_space\nsetopt hist_ignore_dups\nalias ll="ls -la"\nalias la="ls -a"\nexport PATH=$PATH:/usr/local/bin'
+  ),
+  '.profile': makeFile(
+    '# ~/.profile\n# Chargé lors de la connexion\nif [ -f ~/.bashrc ]; then\n  . ~/.bashrc\nfi'
+  ),
+});
+
+/** The machine a lesson starts on. `env`: each system creates its own folders in a new home folder. */
+export function createInitialState(env: TerminalEnv = 'linux'): TerminalState {
+  const personal = env === 'macos' ? 'drwx------' : 'drwxr-xr-x';
+  const systemFolders = env === 'macos' ? MAC_HOME_FOLDERS : env === 'windows' ? WINDOWS_HOME_FOLDERS : [];
   const root: DirectoryNode = makeDir(
     {
       home: makeDir(
         {
           user: makeDir({
-            documents: makeDir({
+            ...Object.fromEntries(systemFolders.map((name) => [name, makeDir({}, name === 'Public' ? 'drwxr-xr-x' : personal)])),
+            Documents: makeDir({
               'notes.txt': makeFile(
                 'Mes notes importantes\nTâches du jour:\n1. Apprendre les commandes bash\n2. Pratiquer la navigation\n3. Maîtriser les permissions\nFin du fichier'
               ),
               'rapport.md': makeFile(
                 '# Rapport Mensuel\n\n## Introduction\nCe rapport résume les activités du mois.\n\n## Section 1\nLes objectifs ont été atteints à 95%.\n\n## Conclusion\nExcellent travail de l\'équipe.'
               ),
-            }),
-            downloads: makeDir({}),
+            }, personal),
+            Downloads: makeDir({}, personal),
             projets: makeDir({
               'script.sh': makeFile(
                 '#!/bin/bash\necho "Bonjour le monde !"\necho "Ce script fonctionne !"',
@@ -109,15 +157,7 @@ export function createInitialState(): TerminalState {
                 '# Variables d\'environnement du projet\n# NE JAMAIS committer ce fichier !\nDB_HOST=localhost\nDB_PORT=5432\nDB_NAME=myapp\nDB_USER=admin\nDB_PASSWORD=EXAMPLE_PASSWORD_NOT_REAL\nAPI_KEY=EXAMPLE_API_KEY_NOT_REAL\nNODE_ENV=development'
               ),
             }),
-            '.bashrc': makeFile(
-              '# Configuration Bash\nalias ll="ls -la"\nalias la="ls -a"\nexport PATH=$PATH:/usr/local/bin\nexport EDITOR=nano'
-            ),
-            '.zshrc': makeFile(
-              '# Configuration Zsh (Oh My Zsh)\nexport ZSH="$HOME/.oh-my-zsh"\nZSH_THEME="robbyrussell"\nplugins=(git node npm)\nalias ll="ls -la"\nalias la="ls -a"\nexport PATH=$PATH:/usr/local/bin'
-            ),
-            '.profile': makeFile(
-              '# ~/.profile\n# Chargé lors de la connexion\nif [ -f ~/.bashrc ]; then\n  . ~/.bashrc\nfi'
-            ),
+            ...(env === 'windows' ? {} : unixShellFiles()),
           }),
         },
         'drwxr-xr-x',
@@ -155,9 +195,13 @@ const getNode = nodeAt;
 /** True while a command runs in the Windows environment (see processCommand). */
 let windowsPaths = false;
 
+const HOME_PATH = ['home', LESSON_ACCOUNT];
+/** Where `~` leads in the tree a command works on: `/Users/user` in the macOS view (see commands/macHome.ts). */
+let homePath = HOME_PATH;
+
 /**
  * PowerShell accepts `\` as a separator and drive paths:
- * `documents\notes.txt`, `.\script.ps1`, `C:\Users\user\projets` (= /home/user/projets).
+ * `Documents\notes.txt`, `.\script.ps1`, `C:\Users\user\projets` (= /home/user/projets).
  */
 function fromWindowsPath(input: string): string {
   const path = input.replace(/\\/g, '/');
@@ -174,17 +218,35 @@ function resolvePath(state: TerminalState, rawInput: string): string[] {
   const path = resolveSegments(state, windowsPaths ? fromWindowsPath(rawInput) : rawInput);
   // `C:\Users`, `\Users` or `Users` from `C:\` all mean the simulated /home.
   if (windowsPaths && path[0]?.toLowerCase() === 'users') path[0] = 'home';
-  return path;
+  return ignoresCase() ? existingCase(state.root, path) : path;
+}
+
+/** The command runs in the macOS view of the files (see commands/macHome.ts). */
+const onMac = () => homePath[0] === 'Users';
+
+/** The disks of Windows and of a Mac ignore case: `cd documents` opens `Documents`. Linux does not. */
+const ignoresCase = () => windowsPaths || onMac();
+
+/** The path with each name written as it is on the disk; names that do not exist stay as typed. */
+function existingCase(root: DirectoryNode, path: string[]): string[] {
+  let node: FSNode | undefined = root;
+  return path.map((name) => {
+    if (node?.type !== 'directory') return name;
+    const names: string[] = Object.keys(node.children);
+    const found = names.includes(name) ? name : names.find((n) => n.toLowerCase() === name.toLowerCase());
+    node = found === undefined ? undefined : node.children[found];
+    return found ?? name;
+  });
 }
 
 function resolveSegments(state: TerminalState, input: string): string[] {
-  if (!input || input === '~') return ['home', 'user'];
+  if (!input || input === '~') return [...homePath];
   // `.` and `..` are resolved the same way whatever the start: `cd /home/user/..`
   // and `cd ~/../user` work in bash, not only relative paths.
   let base: string[];
   let rest: string;
   if (input.startsWith('~/')) {
-    base = ['home', 'user'];
+    base = [...homePath];
     rest = input.slice(2);
   } else if (input.startsWith('/')) {
     base = [];
@@ -204,18 +266,19 @@ function resolveSegments(state: TerminalState, input: string): string[] {
   return base;
 }
 
-function displayPath(cwd: string[]): string {
-  if (cwd.length >= 2 && cwd[0] === 'home' && cwd[1] === 'user') {
+/** The path of a stored state, `~` for the home folder. */
+function displayPath(cwd: string[], env: TerminalEnv = 'linux'): string {
+  if (cwd.length >= 2 && cwd[0] === 'home' && cwd[1] === homePath[1]) {
     const rest = cwd.slice(2);
     return rest.length === 0 ? '~' : '~/' + rest.join('/');
   }
-  return '/' + cwd.join('/');
+  return '/' + (env === 'macos' ? exchangeHome(cwd) : cwd).join('/');
 }
 
 /**
  * Returns the current path formatted for the target environment.
  * Windows: C:\Users\user\Documents style
- * Linux/macOS: ~/documents style
+ * Linux/macOS: ~/Documents style
  */
 export function displayPathForEnv(cwd: string[], env: TerminalEnv = 'linux'): string {
   if (env === 'windows') {
@@ -223,27 +286,128 @@ export function displayPathForEnv(cwd: string[], env: TerminalEnv = 'linux'): st
     const parts = cwd[0] === 'home' ? ['Users', ...cwd.slice(1)] : cwd;
     return 'C:\\' + parts.join('\\');
   }
-  return displayPath(cwd);
+  return displayPath(cwd, env);
 }
 
 export function getPrompt(state: TerminalState, env: TerminalEnv = 'linux'): string {
   if (env === 'windows') {
-    return `PS ${displayPathForEnv(state.cwd, 'windows')}>`;
+    return `PS ${renameInText(displayPathForEnv(state.cwd, 'windows'), LESSON_ACCOUNT, accountOf(state))}>`;
   }
   if (env === 'macos') {
-    const path = displayPath(state.cwd);
-    return `${state.user}@${state.hostname} ${path} %`;
+    // The prompt of a new Mac (`PS1="%n@%m %1~ %# "` in Apple's /etc/zshrc): the
+    // current folder only, `~`, `projets`, and `/Users` or `/` near the root.
+    const path = displayPath(state.cwd, env);
+    const folder = path.lastIndexOf('/') > 0 ? path.slice(path.lastIndexOf('/') + 1) : path;
+    return `${accountOf(state)}@${state.hostname} ${folder} %`;
   }
-  return `${state.user}@${state.hostname}:${displayPath(state.cwd)}$`;
+  return `${accountOf(state)}@${state.hostname}:${displayPath(state.cwd)}$`;
 }
+
+/**
+ * The prompt the learner gave this session, or null for the one of the system.
+ * PowerShell shows `PS>` when the `prompt` function fails or gives nothing.
+ */
+export function customPrompt(state: TerminalState, env: TerminalEnv): PromptPiece[] | null {
+  // Windows runs its `prompt` function as a command, which takes the learner's name by itself.
+  if (env === 'windows' || !state.account) return drawPrompt(state, env);
+  return inSession(state, 'linux', () => drawPrompt(toAccountView(state, 'home'), env));
+}
+
+function drawPrompt(state: TerminalState, env: TerminalEnv): PromptPiece[] | null {
+  const body = env === 'windows' ? own(state.psFunctions ?? {}, 'prompt') : undefined;
+  if (env === 'windows') {
+    const theme = poshTheme(body);
+    if (theme) return themedPrompt(state, env, (c) => drawTheme('posh', theme, c, poshColors(body)));
+  } else if (env === 'linux' && starshipRuns(state) && starshipInstalled(state)) {
+    const config = getNode(state.root, resolvePath(state, STARSHIP_CONFIG));
+    const file = config?.type === 'file' ? config.content : '';
+    const preset = starshipPreset(file);
+    return themedPrompt(state, env, (c) => (preset === 'default' ? drawStarship(file, c) : drawTheme('starship', preset, c)));
+  }
+  const chosen = env === 'windows' ? undefined : ['PROMPT', 'PS1'].slice(env === 'macos' ? 0 : 1).map((n) => own(state.shellVars ?? {}, n) ?? own(state.envVars, n)).find((v) => v !== undefined);
+  if (body === undefined && chosen === undefined) return null;
+  if (body !== undefined) {
+    const wasLimit = commandLimit;
+    commandLimit = MAX_PROMPT_COMMANDS;
+    try {
+      const { lines } = processCommand(state, psColorCodes(body), 'windows');
+      const text = lines.some((l) => l.type === 'error') ? '' : lines.filter((l) => l.type === 'output').map((l) => l.text).join('\n');
+      return ansiPieces(text || 'PS>');
+    } finally {
+      commandLimit = wasLimit;
+    }
+  }
+  const ctx: PromptContext = {
+    user: state.user, hostname: state.hostname, dir: displayPath(state.cwd, env), fullDir: `/${(env === 'macos' ? exchangeHome(state.cwd) : state.cwd).join('/')}`,
+    status: state.lastStatus ?? 0, historyNumber: state.commandHistory.length + 1, now: new Date(),
+  };
+  if (env === 'macos') {
+    const theme = omzTheme(chosen);
+    if (theme) return themedPrompt(state, env, (c) => drawTheme('omz', theme, c));
+    if (!omzLoaded(state)) return ansiPieces(decodeZshPrompt(chosen!, ctx));
+    // Oh My Zsh turns `prompt_subst` on: `$X` and `$(…)` are read again at each prompt.
+    const git = gitPart(state);
+    return expandedPrompt(chosen!, state, env, (expand) => decodeZshPrompt(expandZshPrompt(chosen!, git, expand), ctx));
+  }
+  return expandedPrompt(chosen!, state, env, (expand) => decodeBashPrompt(chosen!, ctx, expand));
+}
+
+/** A prompt that runs commands of its own: they count apart from the learner's. */
+function expandedPrompt(typed: string, state: TerminalState, env: TerminalEnv, decode: (expand: Expand) => string): PromptPiece[] {
+  const outer = { substitutions, charged };
+  substitutions = newSubstitutions();
+  charged = 0;
+  try {
+    const vars = expansionVars(state, env);
+    return ansiPieces(decode((input, i) => bashExpansion(input, i, vars)));
+  } catch (e) {
+    // `$((1/0))` or an unfinished `$(` in the prompt: shown as typed.
+    if (!(e instanceof ExpansionError) && !(e instanceof LineTooLarge)) throw e;
+    return [{ text: typed.slice(0, 200) }];
+  } finally {
+    ({ substitutions, charged } = outer);
+  }
+}
+
+/** What a tool looks at before each prompt: the folder and its Git repository. */
+/** What `git_prompt_info` of Oh My Zsh answers here. */
+function gitPart(state: TerminalState): string {
+  const { repo } = themeContext(state, 'macos');
+  return gitPromptInfo(state.shellVars, repo && { branch: repo.branch, dirty: Object.values({ ...repo, branch: 0, remote: 0 }).some(Boolean) });
+}
+
+function themeContext(state: TerminalState, env: TerminalEnv): ThemeContext {
+  const here = activateRepo(state);
+  const show = (path: string[]) => (env === 'windows' ? displayPathForEnv(path, env).replace(/^C:\\Users\\[^\\]+/, '~') : displayPath(path, env));
+  const inside = here.git?.initialized && here.git.repoPath?.every((p, i) => here.cwd[i] === p);
+  const repo = inside ? readRepo(handleGit(here, ['status', '--porcelain', '--branch'], env).lines.map((l) => l.text)) : undefined;
+  const now = new Date();
+  return {
+    user: accountOf(state), hostname: state.hostname, dir: show(here.cwd), ...(repo ? { repo, repoDir: show(here.git!.repoPath!) } : {}),
+    ok: (state.lastStatus ?? 0) === 0, time: strftime(now, '%H:%M'), now,
+  };
+}
+const themedPrompt = (state: TerminalState, env: TerminalEnv, draw: (c: ThemeContext) => string): PromptPiece[] => ansiPieces(draw(themeContext(state, env)));
+
+/** What Starship and Oh My Zsh need from the files and the session. */
+const promptToolDeps = (state: TerminalState, env: TerminalEnv): PromptToolDeps => ({
+  read: (path) => { const node = getNode(state.root, resolvePath(state, path)); return node?.type === 'file' ? node.content : undefined; },
+  write: (s, path, content) => {
+    const at = resolvePath(s, path);
+    return getNode(s.root, at.slice(0, -1))?.type === 'directory' && getNode(s.root, at)?.type !== 'directory' ? { ...s, root: writeFileAt(s.root, at, charge(content), false) } : null;
+  },
+  list: (path) => { const node = getNode(state.root, resolvePath(state, path)); return node?.type === 'directory' ? Object.keys(node.children) : []; },
+  toScreen: stdoutIsTerminal,
+  run: (s, line) => processCommand(s, line, env),
+});
 
 // ─── Tab Completion ───────────────────────────────────────────────────────────
 
 const COMPLETION_COMMANDS = [
   'pwd', 'ls', 'cd', 'mkdir', 'touch', 'cat', 'echo', 'rm', 'cp', 'mv',
-  'grep', 'head', 'tail', 'wc', 'chmod', 'whoami', 'id', 'hostname', 'date',
+  'grep', 'head', 'tail', 'wc', 'chmod', 'whoami', 'id', 'groups', 'hostname', 'date',
   'uname', 'history', 'ps', 'kill', 'clear', 'help', 'man', 'exit', 'printf', 'base64', 'sha256sum', 'shasum',
-  'ss', 'lsof', 'who', 'last', 'journalctl', 'strings', 'xxd', 'du', 'df', 'tar', 'zip', 'unzip',
+  'ss', 'lsof', 'who', 'last', 'journalctl', 'strings', 'xxd', 'du', 'df', 'tar', 'zip', 'unzip', 'ip', 'ufw', 'ssh-keyscan',
   'about', 'hall-of-fame',
   'export', 'env', 'printenv', 'source', 'crontab',
   'chown', 'chgrp', 'sudo', 'top', 'htop', 'jobs', 'fg', 'bg', 'tee',
@@ -256,6 +420,10 @@ const COMPLETION_COMMANDS = [
  * - With space: completes filesystem paths (relative or absolute)
  */
 export function getTabCompletions(input: string, state: TerminalState, env: TerminalEnv = 'linux'): string[] {
+  return inSession(state, env, () => completionsFor(input, toSession(state, env), env));
+}
+
+function completionsFor(input: string, state: TerminalState, env: TerminalEnv): string[] {
   const firstSpaceIdx = input.indexOf(' ');
 
   // No space yet → complete the command name
@@ -272,14 +440,14 @@ export function getTabCompletions(input: string, state: TerminalState, env: Term
   let namePrefix: string;
   let pathPrefix: string;
 
-  // PowerShell also separates with `\` (`documents\n` → `documents\notes.txt`).
+  // PowerShell also separates with `\` (`Documents\n` → `Documents\notes.txt`).
   const slashIdx = env === 'windows'
     ? Math.max(partial.lastIndexOf('/'), partial.lastIndexOf('\\'))
     : partial.lastIndexOf('/');
   const separator = slashIdx >= 0 ? partial[slashIdx] : '/';
 
   if (slashIdx >= 0) {
-    pathPrefix = partial.slice(0, slashIdx + 1); // e.g. "documents/"
+    pathPrefix = partial.slice(0, slashIdx + 1); // e.g. "Documents/"
     namePrefix = partial.slice(slashIdx + 1);    // e.g. "n"
     const dirPart = pathPrefix.length > 1 ? pathPrefix.slice(0, -1) : '/';
     const wasWindows = windowsPaths;
@@ -299,12 +467,16 @@ export function getTabCompletions(input: string, state: TerminalState, env: Term
   if (!parentNode || parentNode.type !== 'directory') return [];
 
   const shown = (name: string) => windowsName(parentPath, name, env === 'windows');
-  const matches = Object.keys(parentNode.children).filter((n) => shown(n).startsWith(namePrefix));
+  const matches = Object.keys(parentNode.children).filter((n) =>
+    // PowerShell completes whatever the case; bash and zsh want the right one.
+    env === 'windows' ? shown(n).toLowerCase().startsWith(namePrefix.toLowerCase()) : shown(n).startsWith(namePrefix));
 
   return matches.map((name) => {
     const node = (parentNode as DirectoryNode).children[name];
     const suffix = node.type === 'directory' ? separator : '';
-    return inputPrefix + pathPrefix + shown(name) + suffix;
+    const path = pathPrefix + shown(name) + suffix;
+    // PowerShell puts quotes around a path with a space (`cd 'Saved Games/'`): without them it reads two arguments.
+    return inputPrefix + (env === 'windows' && path.includes(' ') ? `'${path}'` : path);
   });
 }
 
@@ -337,13 +509,10 @@ function cloneFSNode(node: FSNode, counter: { n: number }): FSNode {
   if (node.type === 'file') {
     return { ...node };
   }
-  return {
-    type: 'directory',
-    permissions: node.permissions,
-    owner: node.owner,
-    group: node.group,
-    children: childMap(Object.entries(node.children).map(([k, v]): [string, FSNode] => [k, cloneFSNode(v, counter)])),
-  };
+  // A loop, not a callback: one stack frame per folder, so a very deep tree fits.
+  const children: Array<[string, FSNode]> = [];
+  for (const name of Object.keys(node.children)) children.push([name, cloneFSNode(node.children[name], counter)]);
+  return { type: 'directory', permissions: node.permissions, owner: node.owner, group: node.group, children: childMap(children) };
 }
 
 /**
@@ -370,6 +539,8 @@ type Expansion = {
   glob?: (word: string, meta: boolean[]) => string[];
   /** Runs what `$(…)` holds and gives its output. */
   run?: (command: string) => string;
+  /** The value of an assignment: one word, spaces and line ends kept (`X=$(ls)`). */
+  oneWord?: boolean;
 };
 
 /** PowerShell's own variables: left as typed, the simulator does not know their value. */
@@ -413,25 +584,32 @@ function powershellExpansion(input: string, i: number, expand: Expansion, inQuot
   if (rest.startsWith('$(')) {
     const end = substitutionEnd(input, i);
     if (end < 0) return null;
-    return { value: (expand.run?.(input.slice(i + 2, end)) ?? '').split('\n').join(' '), length: end - i + 1, command: true };
+    return { value: (expand.run?.(psFolderCommand(input.slice(i + 2, end))) ?? '').split('\n').join(' '), length: end - i + 1, command: true };
   }
   // `$HOME` and `$PWD` are PowerShell automatic variables: USERPROFILE and the current folder.
   const m = /^\$(?:env:([A-Za-z_][A-Za-z0-9_]*)|(home|pwd)(?![A-Za-z0-9_:]))/i.exec(rest);
   if (m) {
     const name = m[2] ? (m[2].toLowerCase() === 'home' ? 'USERPROFILE' : 'PWD') : m[1];
-    return { value: own(expand.vars, envKey(expand.vars, name)) ?? '', length: m[0].length };
+    // `$PWD.Path` outside quotes: the same text. In quotes, `.Path` stays as typed.
+    const property = !inQuote && name === 'PWD' ? /^\.path\b/i.exec(rest.slice(m[0].length))?.[0].length ?? 0 : 0;
+    return { value: own(expand.vars, envKey(expand.vars, name)) ?? '', length: m[0].length + property };
   }
   if (/^\$\?/.test(rest)) return { value: expand.vars['?'] === '0' ? 'True' : 'False', length: 2 };
+  const exitCode = /^\$(?:lastexitcode\b|\{lastexitcode\})(?!:)/i.exec(rest);
+  if (exitCode) return { value: own(expand.vars, '$lastexitcode') ?? '', length: exitCode[0].length };
   const v = /^\$(?:([A-Za-z_]\w*)|\{([A-Za-z_]\w*)\})(?!:)/.exec(rest);
   const name = v?.[1] ?? v?.[2];
   if (!v || !name || PS_AUTOMATIC.has(name.toLowerCase())) return null;
   const value = own(expand.vars, `$${name.toLowerCase()}`);
   // `$x.Length` reads a property of an object: only texts and numbers are kept here.
   if (value !== undefined && !inQuote && /^[.[]/.test(rest.slice(v[0].length))) {
-    throw new ExpansionError(`Les propriétés d'une variable ($${name}.…) ne sont pas simulées dans ce terminal d'entraînement.`, true);
+    throw new ExpansionError(PS_UNSUPPORTED_NOTE.text, true);
   }
   return { value: value ?? '', length: v[0].length };
 }
+
+/** The hidden variable that keeps the arguments of a script or a function apart, for `"$@"`. */
+const ARGUMENT_LIST = '@list';
 
 /** Words one command may receive: `echo *{,}{,}{,}…` multiplies the files of a folder. */
 const MAX_WORDS = 10_000;
@@ -490,9 +668,29 @@ function parseArgs(input: string, expand?: Expansion): string[] {
       i++;
       continue;
     }
-    // `~` at the start of an unquoted word is the home folder (`echo ~/documents`).
+    // `~` at the start of an unquoted word is the home folder (`echo ~/Documents`).
     if (expand && !windows && !inQuote && ch === '~' && !current && !quoted && /^(?:$|[/\s])/.test(input.slice(i + 1, i + 2))) {
-      add(capValue(own(expand.vars, 'HOME') ?? '/home/user'));
+      add(capValue(own(expand.vars, 'HOME') ?? `/${homePath.join('/')}`));
+      continue;
+    }
+    // `$'\e[32m'`: bash and zsh read the escapes themselves.
+    if (expand && !windows && !inQuote && ch === '$' && input[i + 1] === "'") {
+      const found = ansiQuoted(input, i);
+      if (found) {
+        add(found.value);
+        quoted = true;
+        i += found.length - 1;
+        continue;
+      }
+    }
+    // `"$@"`: one word per argument, spaces kept; no argument, no word.
+    const all = expand && !windows && inQuote && !literal ? /^\$(?:@|\{@\})/.exec(input.slice(i, i + 4)) : null;
+    const given = all && own(expand!.vars, ARGUMENT_LIST);
+    if (all && given !== undefined && given !== null) {
+      const list = given === '' ? [] : given.slice(1).split('\0');
+      list.forEach((arg, k) => { if (k) pushWord(); add(arg); });
+      i += all[0].length - 1;
+      if (!list.length && !current && input[i + 1] === '"') { quoted = false; inQuote = false; i++; }
       continue;
     }
     if (expand && !literal && (ch === '$' || (ch === '`' && !windows))) {
@@ -501,7 +699,7 @@ function parseArgs(input: string, expand?: Expansion): string[] {
         // The output of a command is counted, not cut: a cut text would look like a result.
         const value = found.command ? charge(found.value) : capValue(found.value);
         if (inQuote || windows) add(value);
-        else addValue(value, expand.env === 'linux' || Boolean(found.command));
+        else addValue(value, !expand.oneWord && (expand.env === 'linux' || Boolean(found.command)));
         i += found.length - 1;
         continue;
       }
@@ -530,20 +728,36 @@ const shellQuote = (word: string) => (/^[\w@%+=:,./-]+$/.test(word) ? word : `'$
 
 // ─── Format Helpers ───────────────────────────────────────────────────────────
 
+const macGroup = (group: string): string => (group === currentAccount() ? 'staff' : group === 'root' ? 'wheel' : group);
+
 function formatLongEntry(name: string, node: FSNode, human = false): string {
   const perm = node.permissions;
   const owner = node.owner;
-  const group = node.group;
+  // A Mac has no group named after each account: a file belongs to `staff`, root's to `wheel`.
+  const group = onMac() ? macGroup(node.group) : node.group;
   // Bytes on disk, computed from the content (the stored `size` is not kept up to date on edits).
   const bytes = nodeSize(node);
   const size = (human ? humanSize(bytes) : String(bytes)).padStart(6);
   const date = 'Mar 30 10:00';
-  const links = node.type === 'directory' ? ' 2' : ' 1';
-  return `${perm}${links} ${owner} ${group} ${size} ${date} ${name}`;
+  return `${perm} ${hardLinks(node)} ${owner} ${group} ${size} ${date} ${name}`;
 }
 
-/** Bytes on disk: a folder takes one 4096-byte block, like on ext4. */
-const nodeSize = (node: FSNode) => (node.type === 'file' ? fileBytes(node.content) : 4096);
+/** Bytes on disk. A folder takes one 4096-byte block on ext4 (Linux), 32 bytes per entry on APFS (macOS). */
+const nodeSize = (node: FSNode) =>
+  node.type === 'file' ? fileBytes(node.content) : onMac() ? 32 * hardLinks(node) : 4096;
+
+/** The number after the permissions: a folder counts `.`, `..` and its sub-folders; on APFS, everything in it. */
+function hardLinks(node: FSNode): number {
+  if (node.type === 'file') return 1;
+  const children = Object.values(node.children);
+  return 2 + (onMac() ? children : children.filter((c) => c.type === 'directory')).length;
+}
+
+/** The `total` of `ls -l`: 1 KB blocks on Linux, 512-byte blocks on macOS, where a folder takes none. */
+function diskBlocks(node: FSNode): number {
+  if (node.type === 'directory') return onMac() ? 0 : 4;
+  return Math.ceil(nodeSize(node) / 4096) * (onMac() ? 8 : 4);
+}
 
 // ─── Command Handlers ─────────────────────────────────────────────────────────
 
@@ -589,6 +803,12 @@ function partsLine(parts: OutputPart[]): OutputLine {
 const joinNames = (names: OutputPart[][]): OutputPart[] =>
   names.flatMap((n, i) => (i === 0 ? n : [{ text: '  ' }, ...n]));
 
+/**
+ * The order of `ls` and of wildcards. Linux follows the language (en_US.UTF-8, as $LANG says:
+ * `a.txt  Documents  .profile  projets`), a Mac puts capitals before small letters.
+ */
+const compareNames = (a: string, b: string): number => (onMac() ? compareBytes(a, b) : compareLocale(a, b));
+
 function cmdLs(state: TerminalState, args: string[]): OutputLine[] {
   const parsed = listOptions(args);
   if ('lines' in parsed) return parsed.lines;
@@ -600,12 +820,12 @@ function cmdLs(state: TerminalState, args: string[]): OutputLine[] {
     if (paths[0] === '') return [{ text: "ls: cannot access '': No such file or directory", type: 'error' }];
     const targetPath = paths[0] ? resolvePath(state, paths[0]) : state.cwd;
     const node = getNode(state.root, targetPath);
-    if (!node) return [{ text: `ls: cannot access '${paths[0]}': No such file or directory`, type: 'error' }];
+    if (!node) return [{ text: `ls: cannot access '${paths[0] ?? '.'}': No such file or directory`, type: 'error' }];
     if (node.type === 'file') return listFiles([[paths[0] || '', node]], opts);
     return listDirectory(node, targetPath, opts);
   }
 
-  // Several operands (often from a wildcard: `ls documents/*`), as GNU ls prints them
+  // Several operands (often from a wildcard: `ls Documents/*`), as GNU ls prints them
   // (captured on Ubuntu, 2 October 2026): errors first, then the files together,
   // then each folder under a "name:" header, separated by blank lines.
   const errors: OutputLine[] = [];
@@ -618,7 +838,7 @@ function cmdLs(state: TerminalState, args: string[]): OutputLine[] {
     else if (node.type === 'file' || dirsAsFiles) files.push([p, node]);
     else dirs.push([p, node, target]);
   }
-  const byName = <T,>(a: [string, ...T[]], b: [string, ...T[]]) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
+  const byName = <T,>(a: [string, ...T[]], b: [string, ...T[]]) => compareNames(a[0], b[0]);
   files.sort(byName);
   dirs.sort(byName);
   if (opts.has('r')) { files.reverse(); dirs.reverse(); }
@@ -634,7 +854,7 @@ function cmdLs(state: TerminalState, args: string[]): OutputLine[] {
     // `-R`: then each folder inside, depth first, hidden ones only with -a or -A.
     const inside = Object.entries(node.children)
       .filter(([child]) => opts.has('a') || opts.has('A') || !child.startsWith('.'))
-      .sort(([a], [b]) => (a < b ? -1 : 1) * (opts.has('r') ? -1 : 1));
+      .sort(([a], [b]) => compareNames(a, b) * (opts.has('r') ? -1 : 1));
     for (const [child, sub] of inside) {
       if (sub.type === 'directory') show(`${name.replace(/\/$/, '')}/${child}`, sub, [...target, child]);
     }
@@ -659,11 +879,11 @@ function listDirectory(node: DirectoryNode, targetPath: string[], opts: Set<stri
   const showHidden = showAll || opts.has('A');
   const longFormat = opts.has('l');
 
-  // Like `ls` in the C locale: one alphabetical list, hidden files first, no directories-first.
+  // One alphabetical list, no directories-first.
   const entries = Object.entries(node.children)
     .map(([name, child]): [string, FSNode] => [windowsName(targetPath, name, windowsPaths), child])
     .filter(([name]) => showHidden || !name.startsWith('.'))
-    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+    .sort(([a], [b]) => compareNames(a, b));
 
   if (showAll) {
     entries.unshift(['.', node], ['..', node]);
@@ -682,7 +902,8 @@ function listDirectory(node: DirectoryNode, targetPath: string[], opts: Set<stri
     return [partsLine(joinNames(names))];
   }
 
-  const lines: OutputLine[] = [{ text: `total ${entries.length}`, type: 'output' }];
+  const total = entries.reduce((sum, [, n]) => sum + diskBlocks(n), 0);
+  const lines: OutputLine[] = [{ text: `total ${opts.has('h') && !onMac() ? humanSize(total * 1024) : total}`, type: 'output' }];
   for (const [name, n] of entries) {
     lines.push(partsLine([{ text: formatLongEntry('', n, opts.has('h')) }, ...shown(name, n)]));
   }
@@ -694,8 +915,8 @@ const psWildcard = (pattern: string) =>
   new RegExp(`^${pattern.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.')}$`, 'i');
 
 /** One row of Get-ChildItem's table; every date is the one `ls -l` shows (30 March, 10:00). */
-function childItemRow(name: string, node: FSNode, hidden: boolean): string {
-  const mode = node.type === 'directory' ? `d--${hidden ? 'h' : '-'}-` : `-a-${hidden ? 'h' : '-'}-`;
+function childItemRow(name: string, node: FSNode, hidden: boolean, readOnly = false): string {
+  const mode = node.type === 'directory' ? `d-${readOnly ? 'r' : '-'}${hidden ? 'h' : '-'}-` : `-a-${hidden ? 'h' : '-'}-`;
   const length = node.type === 'file' ? String(fileBytes(node.content, false)) : '';
   return `${mode.padEnd(16)}${'3/30/2026 10:00 AM'.padStart(18)}${length.padStart(15)} ${name}`;
 }
@@ -709,7 +930,30 @@ function childItemRow(name: string, node: FSNode, hidden: boolean): string {
  * (see stdoutIsFormatted), one name per line, so `Get-ChildItem |
  * Measure-Object` counts the items as PowerShell does.
  */
+type ChildItem = { key: string; name: string; node: FSNode; hidden: boolean };
+interface ChildItems { groups: { path: string[]; items: ChildItem[] }[]; basePath: string[]; base: FSNode; set: Set<string> }
+
 function cmdChildItem(state: TerminalState, args: string[]): OutputLine[] {
+  const found = childItems(state, args);
+  if (Array.isArray(found)) return found;
+  const { groups, basePath, base, set } = found;
+
+  // One line per item, a folder's empty: it has no Length.
+  if (stdoutIsSizes) {
+    return groups.flatMap((g) => g.items.map(({ node }) => ({ text: node.type === 'file' ? `${fileBytes(node.content, false)}` : '-', type: 'output' as const })));
+  }
+  const relative = (path: string[], name: string) => [...path.slice(basePath.length), name].join('\\');
+  if (set.has('Name') || !stdoutIsFormatted) {
+    return groups.flatMap((g) => g.items.map(({ name }) => ({
+      text: set.has('Name') && base.type === 'directory' ? relative(g.path, name) : name,
+      type: 'output' as const,
+    })));
+  }
+  return childItemTable(groups);
+}
+
+/** What Get-ChildItem finds, folder by folder, or the error it prints. */
+function childItems(state: TerminalState, args: string[]): OutputLine[] | ChildItems {
   const fail = (text: string): OutputLine[] => [{ text: `Get-ChildItem: ${text}`, type: 'error' }];
   const parsed = parsePsArgs(GET_CHILD_ITEM, args);
   if (!('switches' in parsed)) return [parsed];
@@ -742,16 +986,15 @@ function cmdChildItem(state: TerminalState, args: string[]): OutputLine[] {
     && (!matchesFilter || matchesFilter.test(name));
 
   // Each folder listed: its items, then each sub-folder in turn.
-  type Item = { key: string; name: string; node: FSNode; hidden: boolean };
   const byName = (a: string, b: string) => {
     const x = a.toLowerCase();
     const y = b.toLowerCase();
     return x < y ? -1 : x > y ? 1 : 0;
   };
-  const groups: { path: string[]; items: Item[] }[] = [];
+  const groups: ChildItems['groups'] = [];
   const walk = (path: string[], dir: DirectoryNode, level: number) => {
     const children = Object.entries(dir.children)
-      .map(([key, node]): Item => ({ key, name: windowsName(path, key, true), node, hidden: key === '.git' }))
+      .map(([key, node]): ChildItem => ({ key, name: windowsName(path, key, true), node, hidden: key === '.git' }))
       .sort((a, b) => (a.node.type === b.node.type ? byName(a.name, b.name) : a.node.type === 'directory' ? -1 : 1));
     groups.push({ path, items: children.filter((c) => shown(c.name, c.node, c.hidden)) });
     if (!recurse || level >= depth) return;
@@ -766,17 +1009,11 @@ function cmdChildItem(state: TerminalState, args: string[]): OutputLine[] {
     walk(basePath, base, 0);
   }
 
-  // One line per item, a folder's empty: it has no Length.
-  if (stdoutIsSizes) {
-    return groups.flatMap((g) => g.items.map(({ node }) => ({ text: node.type === 'file' ? `${fileBytes(node.content, false)}` : '-', type: 'output' as const })));
-  }
-  const relative = (path: string[], name: string) => [...path.slice(basePath.length), name].join('\\');
-  if (set.has('Name') || !stdoutIsFormatted) {
-    return groups.flatMap((g) => g.items.map(({ name }) => ({
-      text: set.has('Name') && base.type === 'directory' ? relative(g.path, name) : name,
-      type: 'output' as const,
-    })));
-  }
+  return { groups, basePath, base, set };
+}
+
+/** The table of Get-ChildItem, one per folder. */
+function childItemTable(groups: ChildItems['groups']): OutputLine[] {
   const lines: OutputLine[] = [];
   for (const g of groups) {
     if (!g.items.length) continue;
@@ -788,7 +1025,7 @@ function cmdChildItem(state: TerminalState, args: string[]): OutputLine[] {
       { text: '----                 -------------         ------ ----', type: 'output' },
       // PowerShell 7 puts a folder's name on a blue background ($PSStyle.FileInfo.Directory).
       ...g.items.map(({ name, node, hidden }) => partsLine([
-        { text: childItemRow('', node, hidden) },
+        { text: childItemRow('', node, hidden, g.path.join('/') === HOME_PATH.join('/') && WINDOWS_HOME_FOLDERS.includes(name)) },
         { text: name, style: node.type === 'directory' ? 'directory' : undefined },
       ])),
     );
@@ -816,14 +1053,26 @@ function cmdCd(state: TerminalState, args: string[], env: TerminalEnv = 'linux')
   if (target === '-') {
     // `cd -` returns to $OLDPWD; bash prints where it lands. PowerShell 6.2+ (the
     // simulated 7.x) goes back in its location history silently; 5.1 did not have it.
-    if (!state.previousCwd) {
+    // zsh writes the home folder as `~`, and starts with $OLDPWD set to the current folder (checked with zsh 5.9).
+    const previous = state.previousCwd && ignoresCase() ? existingCase(state.root, state.previousCwd) : state.previousCwd;
+    const back = previous ?? (shellOf(env) === 'macos' ? state.cwd : undefined);
+    // The folder may be gone since (`cd projets`, `cd ..`, `rm -r projets`).
+    if (back && getNode(state.root, back)?.type !== 'directory') {
+      return { lines: [cdError(shellOf(env), absolutePath(back, env), 'No such file or directory')] };
+    }
+    if (back && shellOf(env) === 'macos') {
+      const inHome = homePath.every((name, i) => back[i] === name);
+      const shown = inHome ? ['~', ...back.slice(homePath.length)].join('/') : absolutePath(back, env);
+      return { lines: [{ text: shown, type: 'output' }], newCwd: back };
+    }
+    if (!back) {
       return { lines: env === 'windows' ? [] : [{ text: 'bash: cd: OLDPWD not set', type: 'error' }] };
     }
-    const lines: OutputLine[] = env === 'windows' ? [] : [{ text: absolutePath(state.previousCwd, env), type: 'output' }];
-    return { lines, newCwd: state.previousCwd };
+    const lines: OutputLine[] = env === 'windows' ? [] : [{ text: absolutePath(back, env), type: 'output' }];
+    return { lines, newCwd: back };
   }
   if (!target || target === '~') {
-    return { lines: [], newCwd: ['home', 'user'] };
+    return { lines: [], newCwd: [...homePath] };
   }
   const resolved = resolvePath(state, target);
   const node = getNode(state.root, resolved);
@@ -867,7 +1116,7 @@ function cmdMkdir(state: TerminalState, args: string[], env?: TerminalEnv): { li
   if (!paths.length) return { lines: [{ text: 'mkdir: missing operand', type: 'error' }] };
 
   const newRoot = deepCloneRoot(state.root);
-  // Like GNU mkdir, a folder that cannot be made does not stop the others (`mkdir new documents`).
+  // Like GNU mkdir, a folder that cannot be made does not stop the others (`mkdir new Documents`).
   const errors: OutputLine[] = [];
   const made = (shown: string): DirectoryNode => {
     if (verbose) errors.push({ text: `mkdir: created directory '${shown}'`, type: 'output' });
@@ -979,15 +1228,29 @@ let lineDepth = 0;
 
 class LineTooLarge extends Error {}
 
+/** Commands one typed line may run in all: PowerShell functions that call each other multiply them. */
+const MAX_COMMANDS = 5_000;
+/** The same for a prompt, drawn again after every line. */
+const MAX_PROMPT_COMMANDS = 50;
+let commandLimit = MAX_COMMANDS;
+let commandsRun = 0;
+class TooManyCommands extends Error {}
+
 /** Counts text read from or written to a file by the current line; stops the line past the limit. */
 function charge(text: string): string {
-  charged += text.length;
-  if (charged > MAX_LINE_CHARS) throw new LineTooLarge();
+  chargeSize(text.length);
   return text;
+}
+/** The same for text about to be made: `a` replaced by `aaaa`, again and again. */
+function chargeSize(size: number): void {
+  charged += size;
+  if (charged > MAX_LINE_CHARS) throw new LineTooLarge();
 }
 
 function readRefused(state: TerminalState, node: FSNode, env?: TerminalEnv): boolean {
-  if (!env || env === 'windows' || runningAsRoot || node.owner === state.user) return false;
+  if (!env || env === 'windows' || runningAsRoot) return false;
+  // The owner is judged on the owner's bit alone: `chmod 000` shuts them out too.
+  if (node.owner === state.user) return node.permissions[1] !== 'r';
   // Every macOS account is in `staff`.
   const inGroup = node.group === state.user || (env === 'macos' && node.group === 'staff');
   return (inGroup ? node.permissions[4] : node.permissions[7]) !== 'r';
@@ -1006,6 +1269,13 @@ let inBashScript = false;
 const shellOf = (env: TerminalEnv): TerminalEnv => (env === 'macos' && inBashScript ? 'linux' : env);
 
 /** Variables a command line expands: the session's, and PWD for the current folder. */
+/** What `echo $PS1` shows before the learner changes it: Ubuntu's `~/.bashrc`, and zsh as macOS sets it up. */
+const DEFAULT_PROMPTS: Record<TerminalEnv, Record<string, string>> = {
+  linux: { PS1: '\\[\\e]0;${debian_chroot:+($debian_chroot)}\\u@\\h: \\w\\a\\]${debian_chroot:+($debian_chroot)}\\[\\033[01;32m\\]\\u@\\h\\[\\033[00m\\]:\\[\\033[01;34m\\]\\w\\[\\033[00m\\]\\$ ' },
+  macos: { PS1: '%n@%m %1~ %# ', PROMPT: '%n@%m %1~ %# ' },
+  windows: {},
+};
+
 function expansionVars(state: TerminalState, terminal: TerminalEnv): Expansion {
   const env = shellOf(terminal);
   const shown = varsForEnv(state.envVars, env);
@@ -1017,14 +1287,17 @@ function expansionVars(state: TerminalState, terminal: TerminalEnv): Expansion {
       return node?.type === 'directory'
         ? Object.entries(node.children).map(([name, child]) => ({ name, isDir: child.type === 'directory' }))
         : null;
-    });
+    }, { mac: onMac() });
+    // `[-f a.txt]`, without its spaces: zsh reads a pattern that is never closed, and gives the line up.
+    if (env === 'macos' && !found.length && /^\[(?!\[?$)[^\]]*$/.test(word) && meta[0]) throw new NoMatchError(`bad pattern: ${word}`);
     // bash leaves a pattern that matches nothing as typed; zsh refuses the line (a lone `[` is the test command).
     if (!found.length && env === 'macos' && ([...word].some((c, i) => meta[i] && c !== '[') || /\[[^\]]+\]/.test(word))) {
       throw new NoMatchError(`no matches found: ${word}`);
     }
     return found;
   };
-  const vars = { PWD: pwd, ...shown, ...state.shellVars, '?': String(state.lastStatus ?? 0) };
+  const exitCode: Record<string, string> = env === 'windows' && state.psVars?.lastexitcode !== undefined ? { $lastexitcode: String(state.psVars.lastexitcode) } : {};
+  const vars = { PWD: pwd, ...DEFAULT_PROMPTS[env], ...shown, ...state.shellVars, ...exitCode, '?': String(state.lastStatus ?? 0) };
   return { vars, env, glob, run: (command) => runSubstitution(state, command, terminal) };
 }
 
@@ -1067,6 +1340,14 @@ function cmdRm(state: TerminalState, args: string[], env?: TerminalEnv): { lines
       { text: "rm: it is dangerous to operate recursively on '/'", type: 'error' },
       { text: 'rm: use --no-preserve-root to override this failsafe', type: 'error' },
     ] };
+  }
+
+  // `rm -rf /` forced, or `sudo rm -rf /*`, which names everything under it.
+  const targets = paths.map((p) => resolvePath(state, p));
+  const wholeSystem = targets.some((t) => t.length === 0)
+    || (runningAsRoot && Object.keys(state.root.children).every((name) => targets.some((t) => t.length === 1 && t[0] === name)));
+  if (recursive && wholeSystem) {
+    return { lines: [{ text: 'Sur une vraie machine, cette commande effacerait tout le système, sans retour possible. Ici, rien n\'est supprimé.', type: 'info' }] };
   }
 
   const newRoot = deepCloneRoot(state.root);
@@ -1132,7 +1413,8 @@ function isInside(inner: string[], outer: string[]): boolean {
  * does. With `noClobber` (`-n` / `-i`), files already there are kept, at any depth.
  */
 function mergeDirInto(dst: DirectoryNode, src: DirectoryNode, noClobber: boolean): void {
-  for (const [name, child] of Object.entries(src.children)) {
+  for (const [typed, child] of Object.entries(src.children)) {
+    const [name] = ignoresCase() ? existingCase(dst, [typed]) : [typed];
     const existing = dst.children[name];
     if (existing?.type === 'directory' && child.type === 'directory') mergeDirInto(existing, child, noClobber);
     else if (!existing || (existing.type === child.type && !noClobber)) dst.children[name] = cloneFSNode(child, { n: 0 });
@@ -1176,6 +1458,22 @@ function transfer(cmd: 'cp' | 'mv', state: TerminalState, args: string[], env?: 
   const sources = paths.slice(0, -1);
   const newRoot = deepCloneRoot(state.root);
   const dstPath = resolvePath(state, dst);
+  // `mv projets Projets` only changes the case of the name, where the disk ignores it (Apple's mv.c has a case for it).
+  const typedDst = resolveSegments(state, windowsPaths ? fromWindowsPath(dst) : dst);
+  if (cmd === 'mv' && ignoresCase() && sources.length === 1 && typedDst.length > 0
+    && typedDst[typedDst.length - 1] !== dstPath[dstPath.length - 1]
+    && resolvePath(state, sources[0]).join('/') === dstPath.join('/')) {
+    const folder = getNode(newRoot, dstPath.slice(0, -1));
+    if (folder?.type === 'directory' && !(env && writeRefused(state, folder, env))) {
+      const before = dstPath[dstPath.length - 1];
+      const after = typedDst[typedDst.length - 1];
+      // Move-Item renames a file this way, not a folder.
+      if (windowsPaths && folder.children[before].type === 'directory') return { lines: [err('Source and destination path must be different.')] };
+      folder.children = childMap(Object.entries(folder.children).map(([name, child]) => [name === before ? after : name, child]));
+      const inside = dstPath.every((seg, i) => state.cwd[i] === seg);
+      return { lines: [], newRoot, newCwd: inside ? [...dstPath.slice(0, -1), after, ...state.cwd.slice(dstPath.length)] : undefined };
+    }
+  }
   const intoDir = getNode(newRoot, dstPath)?.type === 'directory';
   if (sources.length > 1 && !intoDir) return { lines: [err(`target '${dst}' is not a directory`)] };
 
@@ -1192,7 +1490,9 @@ function transfer(cmd: 'cp' | 'mv', state: TerminalState, args: string[], env?: 
 
     // `cp -r . dir` copies the contents of `.` into `dir`; `mv .` is refused by the kernel.
     const name = srcPath[srcPath.length - 1];
-    const targetPath = intoDir && !isDotName ? [...dstPath, name] : dstPath;
+    const inDir = [...dstPath, name];
+    // Where the disk ignores case, `Notes.txt` moved next to `notes.txt` takes its place.
+    const targetPath = intoDir && !isDotName ? (ignoresCase() ? existingCase(newRoot, inDir) : inDir) : dstPath;
     const shown = intoDir && !isDotName ? `${dst.replace(/\/+$/, '')}/${name}` : dst;
     if (cmd === 'mv' && isDotName) { lines.push(err(`cannot move '${src}' to '${shown}': Device or resource busy`)); continue; }
     if (targetPath.join('/') === srcPath.join('/')) { lines.push(err(`'${src}' and '${shown}' are the same file`)); continue; }
@@ -1358,7 +1658,7 @@ function cmdChmod(state: TerminalState, rawArgs: string[], env: TerminalEnv): { 
   if (!applyChmod('-rw-r--r--', mode)) return { lines: usage(`chmod: invalid mode: '${mode}'`) };
   if (files.length === 0) return { lines: usage(`chmod: missing operand after '${mode}'`) };
   const newRoot = deepCloneRoot(state.root);
-  // Every file gets the mode (`chmod +x documents/*`); a missing one is reported and skipped.
+  // Every file gets the mode (`chmod +x Documents/*`); a missing one is reported and skipped.
   // A real chmod prints nothing when it succeeds.
   const lines: OutputLine[] = [];
   const apply = (node: FSNode, shown: string) => {
@@ -1478,8 +1778,14 @@ function cmdSudo(args: string[], state: TerminalState, env: TerminalEnv, piped?:
 }
 
 function cmdSudoRun(args: string[], state: TerminalState, env: TerminalEnv, piped?: { text: string; stdin: string }): CommandOutput {
-  if (args[0] === '-i' || args[0] === '-s') {
-    return { lines: [{ text: `root@${state.hostname}:~# (session root simulée — tapez "exit" pour revenir)`, type: 'success' }], newState: state };
+  if (args[0] === '-i' || args[0] === '-s' || args[0] === 'su') {
+    // No root session here: announcing one while the prompt stays the learner's misleads.
+    return { lines: [{ text: `Ce terminal n'ouvre pas de session root. Sur une vraie machine, l'invite deviendrait root@${state.hostname}:~# ; ici, tapez sudo devant chaque commande qui en a besoin.`, type: 'info' }], newState: state };
+  }
+  if (args[0] === '-u') {
+    // `sudo -u root cmd` is `sudo cmd`; other accounts are not played.
+    if (args[1] === 'root' && args.length > 2) return cmdSudoRun(args.slice(2), state, env, piped && { ...piped, text: piped.text.replace(/^-u\s+(["']?)root\1\s+/, '') });
+    return { lines: [{ text: 'Seul `sudo -u root` est simulé ici : ce terminal ne change pas d\'utilisateur.', type: 'info' }], newState: state };
   }
   if (args[0] === '-l') {
     // sudo 1.9.15p5 with Ubuntu 24.04's /etc/sudoers, for a member of the sudo group
@@ -1504,11 +1810,38 @@ function cmdSudoRun(args: string[], state: TerminalState, env: TerminalEnv, pipe
     const bare = { ...state, aliases: undefined };
     // `echo x | sudo tee f`: the command behind sudo reads the pipe.
     const result = piped ? runFilter(bare, piped.text, piped.stdin, env) : runLine(bare, args.map(shellQuote).join(' '), env);
-    result.newState = { ...result.newState, aliases: state.aliases };
+    // root's crontab is not the learner's: `sudo crontab -r` leaves theirs.
+    result.newState = { ...result.newState, aliases: state.aliases, crontabRemoved: state.crontabRemoved };
     return result.newState.root === state.root ? result : { ...result, newState: { ...result.newState, root: rootOwnsNew(state.root, result.newState.root) } };
   } finally {
     runningAsRoot = wasRoot;
   }
+}
+
+/** `whoami /priv`, `/groups`, `/all` for an account that is not elevated, as Windows lays them out. */
+function whoamiDetails(flag: string, user: string): string[] {
+  const account = ['', 'USER INFORMATION', '----------------', '', 'User Name              SID', '====================== ==============================================', `terminal-lab\\${user.toLowerCase().padEnd(10)} S-1-5-21-1004336348-1177238915-682003330-1001`];
+  const groups = [
+    '', 'GROUP INFORMATION', '-----------------', '',
+    'Group Name                             Type             Attributes',
+    '====================================== ================ ==================================================',
+    'Everyone                               Well-known group Mandatory group, Enabled by default, Enabled group',
+    'BUILTIN\\Users                          Alias            Mandatory group, Enabled by default, Enabled group',
+    'NT AUTHORITY\\INTERACTIVE               Well-known group Mandatory group, Enabled by default, Enabled group',
+    'NT AUTHORITY\\Authenticated Users       Well-known group Mandatory group, Enabled by default, Enabled group',
+    'Mandatory Label\\Medium Mandatory Level Label',
+  ];
+  const privileges = [
+    '', 'PRIVILEGES INFORMATION', '----------------------', '',
+    'Privilege Name                Description                          State',
+    '============================= ==================================== ========',
+    'SeShutdownPrivilege           Shut down the system                 Disabled',
+    'SeChangeNotifyPrivilege       Bypass traverse checking             Enabled',
+    'SeUndockPrivilege             Remove computer from docking station Disabled',
+    'SeIncreaseWorkingSetPrivilege Increase a process working set       Disabled',
+    'SeTimeZonePrivilege           Change the time zone                 Disabled',
+  ];
+  return flag === '/priv' ? privileges : flag === '/groups' ? groups : [...account, ...groups, ...privileges];
 }
 
 /** True while `sudo` runs a command (apt refuses to change the system otherwise). */
@@ -1609,9 +1942,9 @@ function cmdGetJob(): OutputLine[] {
 // ─── Scripts ──────────────────────────────────────────────────────────────────
 
 /** PowerShell's $PROFILE for the simulated user (C:\Users\user = ~ in this filesystem). */
-const PS_PROFILE_PATH = '~/documents/PowerShell/Microsoft.PowerShell_profile.ps1';
-const PS_PROFILE_DISPLAY = 'C:\\Users\\user\\documents\\PowerShell\\Microsoft.PowerShell_profile.ps1';
-const PSREADLINE_HISTORY = 'C:\\Users\\user\\AppData\\Roaming\\Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt';
+const PS_PROFILE_PATH = '~/Documents/PowerShell/Microsoft.PowerShell_profile.ps1';
+const psProfileDisplay = () => `C:\\Users\\${currentAccount()}\\Documents\\PowerShell\\Microsoft.PowerShell_profile.ps1`;
+const psReadLineHistory = () => `C:\\Users\\${currentAccount()}\\AppData\\Roaming\\Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt`;
 
 /**
  * A script that calls itself (or two that call each other) must not hang the
@@ -1638,7 +1971,14 @@ interface ScriptCall {
 
 function scriptCall(parts: string[], env: TerminalEnv): ScriptCall | null {
   const [first = '', second] = parts;
-  // Any path runs a file, `documents/script.sh` and `/home/user/script.sh` like `./script.sh`.
+  // PowerShell's call operator, `& .\script.ps1` or `&.\script.ps1`, and a script given to `pwsh`.
+  if (env === 'windows' && first === '&' && second) return scriptCall(parts.slice(1), env);
+  if (env === 'windows' && /^&\.[\\/]/.test(first)) return scriptCall([first.slice(1), ...parts.slice(1)], env);
+  if (env === 'windows' && /^pwsh$/i.test(first)) {
+    const [file = '', ...rest] = /^-f(?:ile)?$/i.test(second ?? '') ? parts.slice(2) : parts.slice(1);
+    return /\.ps1$/i.test(file) ? { invoked: file, file: file.replace(/\\/g, '/'), requireExec: false, args: rest } : null;
+  }
+  // Any path runs a file, `Documents/script.sh` and `/home/user/script.sh` like `./script.sh`.
   if (env === 'windows' ? /^\.[\\/]./.test(first) : first.includes('/') && !/^\/(usr\/)?s?bin\//.test(first)) {
     return { invoked: first, file: first.replace(/\\/g, '/'), requireExec: env !== 'windows', args: parts.slice(1) };
   }
@@ -1648,12 +1988,41 @@ function scriptCall(parts: string[], env: TerminalEnv): ScriptCall | null {
   return null;
 }
 
-/** True once an `exit` of the script being run was met: the lines after it do not run. */
-let scriptExited = false;
+/** What the last command asked to leave: a loop (`break`), a function (`return`), the script (`exit`). */
+let jump: Jump | null = null;
+/** Loops, and functions or sourced files, around the command being run. */
+let loopDepth = 0;
+let returnDepth = 0;
+/** True for the commands of a pipeline: each runs in a shell of its own, which its `exit` leaves. */
+let inPipeline = false;
+/** Turns made by all the loops of the typed line. */
+let loopTurns = 0;
+const MAX_LOOP_TURNS = 1000;
+const MAX_FUNCTION_DEPTH = 30;
+/** Loops, conditions and functions running inside one another, scripts included: the browser's own stack has an end. */
+const MAX_BLOCK_DEPTH = 100;
+let blockDepth = 0;
+/** Lines printed by the loops of the typed line. */
+let loopLines = 0;
+const MAX_LOOP_LINES = 20_000;
+let functionDepth = 0;
+/** `set -e` in the script being run; commands used as a condition are allowed to fail. */
+let stopOnError = false;
+let testDepth = 0;
+/** The last line failed where `set -e` lets it: `false && …`, `! true`. */
+let failureAllowed = false;
+/** What the lines read by `read` come from (`… | while read`), null without a pipe or a `<`. */
+let stdinQueue: string[] | null = null;
+/** Its last line has no line end (`printf 'a\nb'`): `read` gives it, and fails. */
+let stdinQueueOpen = false;
+/** The variables each running function declared `local`, as they were before. */
+let localVars: Array<Map<string, { shell?: string; env?: string }>> = [];
 
-/** `$1`…`$9`, `$#`, `$@` and `$*` for the arguments given to a script. */
+const stopsScript = (status: number): boolean => stopOnError && testDepth === 0 && status !== 0 && !failureAllowed;
+
+/** `$1`…`$9`, `$#`, `$@` and `$*` for the arguments given to a script or a function. */
 function positionalVars(args: string[]): Record<string, string> {
-  const vars: Record<string, string> = { '#': String(args.length), '@': args.join(' '), '*': args.join(' ') };
+  const vars: Record<string, string> = { '#': String(args.length), '@': args.join(' '), '*': args.join(' '), [ARGUMENT_LIST]: args.map((a) => `\0${a}`).join('') };
   args.slice(0, 9).forEach((a, i) => { vars[String(i + 1)] = a; });
   return vars;
 }
@@ -1665,15 +2034,22 @@ function runFileLines(start: TerminalState, content: string, shown: string, env:
     scriptBudgetHit = false;
   }
   scriptDepth++;
+  const outer = { stopOnError, testDepth, loopDepth };
+  stopOnError = false;
+  testDepth = loopDepth = 0;
   try {
     let s = start;
     let lines: OutputLine[] = [];
     let cleared = false;
     let status = 0;
-    let stopOnError = false;
     let open = false;
-    for (const raw of content.split('\n')) {
+    for (const { text: raw, problem } of env === 'windows' ? content.split('\n').map((text): ScriptUnit => ({ text })) : scriptUnits(content, shellOf(env))) {
       const line = raw.trim();
+      if (problem) {
+        lines = [...lines, ...scriptProblem(problem, shown, content, shellOf(env))];
+        status = 'unsupported' in problem || shellOf(env) === 'macos' ? 1 : 2;
+        break;
+      }
       if (!line || line.startsWith('#')) continue; // comments and the #! shebang
       if (scriptBudgetHit) break;
       if (++scriptLinesRun > MAX_SCRIPT_LINES) {
@@ -1694,13 +2070,25 @@ function runFileLines(start: TerminalState, content: string, shown: string, env:
       s = out.newState;
       status = s.lastStatus ?? 0;
       // A loop spans several lines: running its body once would show a wrong result.
-      if (scriptExited || unsupportedSyntax(line, env) || (stopOnError && status !== 0)) break;
+      if (jump || (!(env === 'windows' && definePsFunction(line, s)) && unsupportedSyntax(line, env)) || stopsScript(status)) break;
     }
     return { lines, clear: cleared || undefined, newState: s, status, openEnded: open || undefined };
   } finally {
     scriptDepth--;
-    scriptExited = false;
+    // `break` and `return` do not leave the file; past the limit of turns, everything stops.
+    if (loopTurns <= MAX_LOOP_TURNS) jump = null;
+    ({ stopOnError, testDepth, loopDepth } = outer);
   }
+}
+
+/** How a script says that a loop or a condition is badly written: the shell stops reading there. */
+function scriptProblem(problem: BlockProblem, shown: string, content: string, env: TerminalEnv): OutputLine[] {
+  if ('unsupported' in problem) return [UNSUPPORTED_BLOCK_NOTE];
+  const near = 'near' in problem ? problem.near : null;
+  const error = (text: string): OutputLine => ({ text, type: 'error' });
+  if (env === 'macos') return [error(`${shown}:${problem.line}: parse error near \`${near === null || near === 'newline' ? '\\n' : near}'`)];
+  if (near === null) return [error(`${shown}: line ${problem.line}: syntax error: unexpected end of file`)];
+  return [error(`${shown}: line ${problem.line}: syntax error near unexpected token \`${near}'`), error(`${shown}: line ${problem.line}: \`${content.split('\n')[problem.line - 1] ?? ''}'`)];
 }
 
 function runScript(state: TerminalState, call: ScriptCall, env: TerminalEnv): CommandOutput {
@@ -1715,6 +2103,8 @@ function runScript(state: TerminalState, call: ScriptCall, env: TerminalEnv): Co
   // zsh words it "permission denied" for a folder too.
   if (node.type === 'directory') return fail(env === 'macos' && !call.shell ? 'Permission denied' : 'Is a directory');
   if (call.requireExec && !ownerCanExecute(node.permissions)) return fail('Permission denied');
+  const refused = env === 'windows' ? scriptPolicyRefusal(state, call.file, call.invoked) : null;
+  if (refused) return refused;
   if (scriptDepth >= MAX_SCRIPT_DEPTH) return fail('trop de scripts imbriqués (limite du simulateur)');
 
   // A script runs in a child shell: it gets the exported variables and its arguments,
@@ -1722,17 +2112,252 @@ function runScript(state: TerminalState, call: ScriptCall, env: TerminalEnv): Co
   // difference with `source`), and its lines never enter the caller's history.
   const positional = { '0': call.invoked, ...positionalVars(call.args) };
   const outerBash = inBashScript;
+  const outer = { returnDepth, functionDepth, localVars };
+  returnDepth = functionDepth = 0;
+  localVars = [];
   inBashScript = call.shell ? call.shell !== 'zsh' : !/^#!.*\bzsh\b/.test(node.content);
   let result: CommandOutput;
   try {
-    result = runFileLines({ ...state, shellVars: positional, aliases: undefined, lastStatus: 0 }, node.content, call.invoked, env);
+    const start = { ...state, shellVars: positional, shellFunctions: undefined, psVars: undefined, aliases: env === 'windows' ? state.aliases : undefined, lastStatus: 0 };
+    result = env === 'windows' && hasPsBlocks(node.content) ? runPsBody(start, node.content, call.args, call.invoked, env)
+      : runFileLines(start, env === 'windows' ? joinPsBlocks(node.content) : node.content, call.invoked, env);
   } finally {
     inBashScript = outerBash;
+    ({ returnDepth, functionDepth, localVars } = outer);
   }
-  return { ...result, newState: { ...state, root: result.newState.root, git: result.newState.git } };
+  // `exit 3`: what `$LASTEXITCODE` shows.
+  const code = result.newState.psVars?.lastexitcode;
+  return { ...result, newState: { ...state, root: result.newState.root, ...keptOf(result.newState), ...(code === undefined ? {} : { psVars: { ...state.psVars, lastexitcode: code } }) } };
+}
+
+/**
+ * A new Windows PC refuses every `.ps1` (policy Restricted, which `Get-ExecutionPolicy`
+ * answers here); AllSigned refuses the unsigned ones. Null when the script may run.
+ * Wording from about_Execution_Policies, PowerShell 7.
+ */
+function scriptPolicyRefusal(state: TerminalState, file: string, invoked: string): CommandOutput | null {
+  const policy = (state.executionPolicy ?? 'Restricted').toLowerCase();
+  if (!/\.ps1$/i.test(file) || !['restricted', 'allsigned', 'undefined'].includes(policy)) return null;
+  const full = displayPathForEnv(resolvePath(state, file), 'windows');
+  const why = policy === 'allsigned'
+    ? `The file ${full} is not digitally signed. You cannot run this script on the current system.`
+    : 'running scripts is disabled on this system.';
+  const text = `${invoked}: File ${full} cannot be loaded${policy === 'allsigned' ? '. ' : ' because '}${why} For more information, see about_Execution_Policies at https://go.microsoft.com/fwlink/?LinkID=135170.`;
+  return { lines: [{ text, type: 'error' }], newState: state, status: 1 };
+}
+
+/** `. fichier.ps1`: the file runs in this very session, its aliases, functions and variables stay. */
+function runPsDot(args: string[], state: TerminalState, env: TerminalEnv): CommandOutput {
+  const file = (args[0] ?? '').replace(/\\/g, '/');
+  const node = file ? getNode(state.root, resolvePath(state, file)) : null;
+  const isProfile = file === PS_PROFILE_PATH;
+  if (node?.type !== 'file') {
+    const shown = isProfile ? psProfileDisplay() : args[0] ?? '';
+    return { lines: [{ text: `.: The term '${shown}' is not recognized as a name of a cmdlet, function, script file, or executable program.`, type: 'error' }], newState: state, status: 1 };
+  }
+  const refused = scriptPolicyRefusal(state, file, '.');
+  if (refused) return refused;
+  if (scriptDepth >= MAX_SCRIPT_DEPTH) return { lines: [shellError(env, file, 'trop de scripts imbriqués (limite du simulateur)')], newState: state, status: 1 };
+  const result = hasPsBlocks(node.content) ? runPsBody(state, node.content, args.slice(1), file, env) : runFileLines(state, joinPsBlocks(node.content), file, env);
+  const newState = { ...result.newState, commandHistory: state.commandHistory };
+  // A real terminal prints nothing here: the simulator says the profile was read.
+  return isProfile ? { ...result, lines: [...result.lines, ...handleEnv('.', args, state, env).lines], newState } : { ...result, newState };
+}
+
+/** A function the learner wrote: its body runs in this session. `$args` holds what follows its name. */
+function runPsFunction(name: string, body: string, args: string[], state: TerminalState, env: TerminalEnv): CommandOutput {
+  if (hasPsBlocks(body)) {
+    if (functionDepth >= MAX_FUNCTION_DEPTH) return { lines: [shellError(env, name, 'trop de fonctions imbriquées (limite du simulateur)')], newState: state, status: 1 };
+    functionDepth++;
+    try {
+      const { newState, ...result } = runPsBody(state, body, args, name, env);
+      // Its variables go away with it, like its parameters.
+      return { ...result, newState: { ...newState, shellVars: state.shellVars, psVars: state.psVars, commandHistory: state.commandHistory } };
+    } finally { functionDepth--; }
+  }
+  if (scriptDepth >= MAX_SCRIPT_DEPTH) return { lines: [shellError(env, name, 'trop de scripts imbriqués (limite du simulateur)')], newState: state, status: 1 };
+  const quoted = args.map((a) => (/^[\w.:~\\/-]+$/.test(a) ? a : `'${a.replace(/'/g, "''")}'`)).join(' ');
+  const uses = body.match(/\$args\b/gi)?.length ?? 0;
+  if (uses * quoted.length > MAX_LINE_CHARS) throw new LineTooLarge();
+  const result = runFileLines(state, charge(body.replace(/\$args\b/gi, () => quoted).replace(/^return\s+/i, '')), name, env);
+  for (const l of result.lines) charge(l.text);
+  return { ...result, newState: { ...result.newState, commandHistory: state.commandHistory } };
+}
+
+/** Whether a script or a function needs values: parameters, blocks, `$args[0]`. */
+const hasPsBlocks = (content: string): boolean => /\$args\s*[.[]|^\s*exit\b/im.test(content) || content.split('\n').some((line) => needsPsRun(line.trim()));
+
+const PS_UNSUPPORTED_NOTE: OutputLine = { text: "Cette écriture de PowerShell n'est pas simulée dans ce terminal d'entraînement. Elle fonctionne dans un vrai terminal.", type: 'info' };
+const PS_UNFINISHED_NOTE: OutputLine = { text: "La commande n'est pas finie : il manque de quoi fermer une parenthèse, une accolade ou un guillemet. Un vrai terminal attendrait la suite ; ici, écrivez tout sur une seule ligne.", type: 'info' };
+
+/** A file as PowerShell's scripts hold it. */
+function psItemOf(path: string[], item: ChildItem): PsItem {
+  const at = [...path, item.key];
+  return { path: displayPathForEnv(at, 'windows'), name: item.name, at, folder: item.node.type === 'directory', length: item.node.type === 'file' ? fileBytes(item.node.content, false) : 0 };
+}
+
+/** The function of the learner, or the `.ps1`, that a name runs. */
+function psCallable(state: TerminalState, name: string): { body: string; script: boolean } | null {
+  if (!isDefaultAlias(name)) {
+    const body = own(state.psFunctions ?? {}, name.toLowerCase());
+    if (body !== undefined) return { body, script: false };
+  }
+  if (!/^[^\s"'$]*[\\/][^\s"'$]*\.ps1$/i.test(name)) return null;
+  const file = name.replace(/\\/g, '/');
+  const node = getNode(state.root, resolvePath(state, file));
+  return node?.type === 'file' && !scriptPolicyRefusal(state, file, name) ? { body: node.content, script: true } : null;
+}
+
+/** Runs a function or a script inside `run`: what it sends out stays values. */
+function callPs(run: PsRun, name: string, args: PsArg[]): boolean {
+  const found = psCallable(run.state, name);
+  // Past the limits, the usual road says so.
+  if (!found || functionDepth >= MAX_FUNCTION_DEPTH || scriptDepth >= MAX_SCRIPT_DEPTH) return false;
+  const read = readPs(found.body, true);
+  if (!Array.isArray(read)) return false;
+  const before = run.state;
+  functionDepth++;
+  if (found.script) { scriptDepth++; run.state = { ...before, shellVars: undefined, psVars: undefined, psFunctions: before.psFunctions }; }
+  try { run.body(read, name.replace(/^.*[\\/]/, ''), args); } finally { functionDepth--; if (found.script) scriptDepth--; }
+  const after = run.state;
+  const code = after.psVars?.lastexitcode;
+  // Its variables go away with it; a script leaves its files only.
+  run.state = found.script
+    ? { ...before, root: after.root, ...keptOf(after), ...(code === undefined ? {} : { psVars: { ...before.psVars, lastexitcode: code } }) }
+    : { ...after, shellVars: before.shellVars, psVars: before.psVars };
+  // `return` leaves the function, `exit` the whole script; past the limit of turns, everything stops.
+  if (loopTurns <= MAX_LOOP_TURNS && (found.script || jump?.kind !== 'exit')) jump = null;
+  return true;
+}
+
+function psEngine(env: TerminalEnv): PsEngine {
+  return {
+    calls: (s, name) => psCallable(s, name) !== null,
+    call: callPs,
+    run: (s, text) => runLine(s, text, env, true),
+    filter: (s, text, input) => runFilter(s, text, charge(input.join('\n')), env),
+    items: (s, text) => {
+      const [cmd, ...args] = parseArgs(text, expansionVars(s, env));
+      if (/^(?:get-item|gi)$/i.test(cmd)) {
+        const at = resolvePath(s, args.filter((a) => !a.startsWith('-'))[0] ?? '');
+        const node = getNode(s.root, at);
+        if (!node) return [{ text: `Get-Item: Cannot find path '${displayPathForEnv(at, 'windows')}' because it does not exist.`, type: 'error' }];
+        const key = at[at.length - 1] ?? '';
+        return [psItemOf(at.slice(0, -1), { key, name: windowsName(at.slice(0, -1), key, true), node, hidden: false })];
+      }
+      const found = childItems(s, args);
+      return Array.isArray(found) ? found : found.groups.flatMap((g) => g.items.map((item) => psItemOf(g.path, item)));
+    },
+    table: (s, items) => {
+      const groups: ChildItems['groups'] = [];
+      for (const item of items) {
+        const node = getNode(s.root, item.at);
+        if (!node) continue;
+        const path = item.at.slice(0, -1);
+        const last = groups[groups.length - 1];
+        const row = { key: item.name, name: item.name, node, hidden: item.name === '.git' };
+        if (last && last.path.join('/') === path.join('/')) last.items.push(row); else groups.push({ path, items: [row] });
+      }
+      return childItemTable(groups);
+    },
+    get: (s, name) => {
+      if (name === 'pwd') return displayPathForEnv(s.cwd, env);
+      if (name === 'home') return own(varsForEnv(s.envVars, 'windows'), 'USERPROFILE');
+      if (name === 'lastexitcode') return s.psVars?.lastexitcode;
+      const text = own(s.shellVars ?? {}, `$${name}`);
+      const value = Object.prototype.hasOwnProperty.call(s.psVars ?? {}, name) ? s.psVars![name] : undefined;
+      // `$x = 'a'` typed the plain way since: that text wins.
+      if (value !== undefined && capValue(psShown(value)) === text) return value;
+      if (text === undefined && PS_AUTOMATIC.has(name) && !['_', 'psitem', 'args'].includes(name)) throw new PsNotSimulated();
+      return text;
+    },
+    env: (s, name) => { const shown = varsForEnv(s.envVars, env); return own(shown, envKey(shown, name)); },
+    set: (s, name, value) => {
+      if (/^(?:home|pwd)$/.test(name) || (PS_AUTOMATIC.has(name) && !['_', 'args'].includes(name))) throw new PsNotSimulated();
+      const text = psShown(value);
+      charge(text);
+      const next = withVariable(s, `$${name}`, text);
+      if (own(next.shellVars ?? {}, `$${name}`) === undefined) return s;
+      if (text.length > MAX_PS_TEXT) throw new PsNotSimulated();
+      return { ...next, psVars: { ...s.psVars, [name]: value } };
+    },
+    jump: () => jump,
+    setJump: (next) => { jump = next; },
+    turn: () => {
+      if (++loopTurns <= MAX_LOOP_TURNS && loopLines <= MAX_LOOP_LINES) return null;
+      const first = jump === null;
+      jump = { kind: 'exit' };
+      const tooManyLines = loopTurns <= MAX_LOOP_TURNS;
+      loopTurns = MAX_LOOP_TURNS + 1;
+      return first ? tooManyLines ? TOO_MANY_LINES_NOTE : TOO_MANY_TURNS_NOTE : null;
+    },
+    enter: () => { if (blockDepth >= MAX_BLOCK_DEPTH) return false; blockDepth++; return true; },
+    leave: () => { blockDepth--; },
+    append: (screen, open, lines) => { if (loopTurns) loopLines += lines.length; return appendOutput(screen, open, lines); },
+  };
+}
+
+/** Reads the statements of a script; the note or the error when PowerShell, or the simulator, stops at the reading. */
+function readPs(content: string, whole: boolean): PsStatement[] | OutputLine {
+  try { return readPsScript(content); } catch (e) {
+    if (!(e instanceof PsProblem)) throw e;
+    if (e.kind === 'unsupported') return PS_UNSUPPORTED_NOTE;
+    if (e.kind === 'unfinished' && !whole) return PS_UNFINISHED_NOTE;
+    return { text: `ParserError: ${e.message || "Missing closing '}' in statement block or type definition."}`, type: 'error' };
+  }
+}
+
+function runPsStatements(state: TerminalState, statements: PsStatement[], env: TerminalEnv, call?: { name: string; args: string[] }): CommandOutput & { unknown?: true } {
+  const run = new PsRun(state, psEngine(env));
+  const done = (note?: OutputLine): CommandOutput => ({ lines: note ? [...run.lines, note] : run.lines, newState: run.state, status: note ? 1 : run.status });
+  try {
+    if (call) run.body(statements, call.name, psArgsOf(call.args)); else run.all(statements);
+    return done();
+  } catch (e) {
+    if (e instanceof PsNotSimulated) return { ...done(PS_UNSUPPORTED_NOTE), unknown: true };
+    if (e instanceof PsTooDeep) return done(TOO_DEEP_NOTE);
+    if (e instanceof PsError) return done({ text: `${e.category}: ${e.message}`, type: 'error' });
+    throw e;
+  }
+}
+
+/** Whether the line gives values to a function or a script, or takes some from it: `F 1,2`, `F | Sort-Object`. */
+const callsPs = (state: TerminalState, line: string): boolean => psSplit(line, ';').some((part) => {
+  if ([...part.matchAll(/\(\s*([A-Za-z.][^\s)]*)/g)].some((m) => psCallable(state, m[1]) !== null)) return true;
+  const stages = psSplit(part.trim(), '|');
+  return (stages.length > 1 || /\s/.test(stages[0].trim())) && psCallable(state, stages[0].trim().split(/\s/)[0]) !== null;
+});
+
+const holdsPsValue = (state: TerminalState) => (name: string): boolean => {
+  const kept = state.psVars ?? {};
+  const value = Object.prototype.hasOwnProperty.call(kept, name) ? kept[name] : null;
+  return typeof value === 'object' && value !== null;
+};
+
+/** A typed line with blocks, values or calculations; null when the engine's usual road may know it better. */
+function runPsLine(state: TerminalState, line: string, env: TerminalEnv): CommandOutput | null {
+  const read = readPs(line, false);
+  if (!Array.isArray(read)) return { lines: [read], newState: state, status: 1 };
+  const { unknown, ...result } = runPsStatements(state, read, env);
+  // `('a'..'c').Count` starts no command: the usual road would only say it finds none.
+  const known = !startsValue(line.trim()) && psSplit(line, '|').length === 1 && !callsPs(state, line);
+  return unknown && known && read.length === 1 && read[0].kind === 'line' ? null : result;
+}
+
+/** Runs a script or the body of a function: its `param(…)` first. */
+function runPsBody(state: TerminalState, content: string, args: string[], called: string, env: TerminalEnv): CommandOutput {
+  const read = readPs(content, true);
+  if (!Array.isArray(read)) return { lines: [read], newState: state, status: 1 };
+  const result: CommandOutput = runPsStatements(state, read, env, { name: called, args });
+  // `return` and `exit` leave this script only; past the limit of turns, everything stops.
+  if (loopTurns <= MAX_LOOP_TURNS) jump = null;
+  return result;
 }
 
 const SHELL_RC = /(^|\/)\.(bashrc|zshrc|profile|bash_profile|zprofile|zshenv)$/;
+
+/** The line that starts Starship or Oh My Zsh. */
+const PROMPT_TOOL_LINE = /^\s*(?:eval\s.*\bstarship\s+init\b|(?:source|\.)\s+\S*\boh-my-zsh\.sh\s*$)/;
 
 /** `source file` (or `. file`): the file's lines run in this very shell, its variables and `cd` stay. */
 function runSource(cmd: string, args: string[], state: TerminalState, env: TerminalEnv): CommandOutput {
@@ -1746,19 +2371,30 @@ function runSource(cmd: string, args: string[], state: TerminalState, env: Termi
   // The shell's own settings file: its aliases and variables are set, its conditions are
   // skipped, and the terminal says it was read (a real one prints nothing).
   if (SHELL_RC.test(file) && node?.type !== 'directory') {
-    const settings = node ? node.content.split('\n').filter((l) => /^\s*(alias|export|[A-Za-z_]\w*=)/.test(l)).join('\n') : '';
+    const settings = node ? node.content.split('\n').filter((l) => /^\s*(alias|export|[A-Za-z_]\w*=)/.test(l) || PROMPT_TOOL_LINE.test(l) || /^\s*echo\s[^>]*$/.test(l))
+      // zsh keeps `#` for the commands typed by hand, not for its files.
+      .map((l) => stripComment(l, 'linux')).join('\n') : '';
     const after = runFileLines(state, settings, file, env);
-    return handleEnv(cmd, args, { ...after.newState, commandHistory: state.commandHistory }, env);
+    const read = handleEnv(cmd, args, { ...after.newState, commandHistory: state.commandHistory }, env);
+    // The greeting an `echo` prints, and a theme or a plugin this terminal does not have.
+    return { ...read, lines: [...after.lines.filter((l) => l.type === 'output' || /Oh My Zsh/.test(l.text)), ...read.lines] };
   }
   if (node?.type !== 'file') {
     const reason = node ? 'Is a directory' : 'No such file or directory';
     const text = env === 'macos' ? `${cmd}: ${reason[0].toLowerCase()}${reason.slice(1)}: ${file}` : `bash: ${node ? `${cmd}: ` : ''}${file}: ${reason}`;
     return { lines: [{ text, type: 'error' }], newState: state, status: env === 'macos' ? 127 : 1 };
   }
+  if (env === 'macos' && /(?:^|\/)\.oh-my-zsh\/oh-my-zsh\.sh$/.test(file)) return loadOmz(state, file.replace(/\/[^/]*$/, ''), promptToolDeps(state, env));
   if (scriptDepth >= MAX_SCRIPT_DEPTH) return { lines: [shellError(env, file, 'trop de scripts imbriqués (limite du simulateur)')], newState: state, status: 1 };
   // `source file a b`: `$1` and `$2` for the time of the file, then the caller's own again.
   const given = args.length > 1 ? positionalVars(args.slice(1)) : {};
-  const result = runFileLines({ ...state, shellVars: { ...state.shellVars, ...given } }, node.content, file, env);
+  returnDepth++;
+  let result: CommandOutput;
+  try {
+    result = runFileLines({ ...state, shellVars: { ...state.shellVars, ...given } }, node.content, file, env);
+  } finally {
+    returnDepth--;
+  }
   const shellVars = Object.fromEntries(Object.entries(result.newState.shellVars ?? {}).filter(([k]) => own(given, k) === undefined));
   for (const k of Object.keys(given)) {
     const before = own(state.shellVars ?? {}, k);
@@ -1787,7 +2423,7 @@ let stdoutIsFormatted = true;
 let stdoutIsSizes = false;
 
 /** Cmdlets whose output objects (files, processes) the simulator prints as text: filtering them by property is not simulated. */
-const OBJECT_CMDLETS = new Set(['get-childitem', 'gci', 'dir', 'ls', 'get-item', 'gi', 'get-process', 'gps', 'ps', 'get-service', 'gsv', 'get-winevent', 'format-hex', 'fhx']);
+const OBJECT_CMDLETS = new Set(['get-childitem', 'gci', 'dir', 'ls', 'get-item', 'gi', 'get-process', 'gps', 'ps', 'get-service', 'gsv', 'get-winevent', 'format-hex', 'fhx', 'get-nettcpconnection']);
 /** Cmdlets that pass the objects they receive along unchanged in kind. */
 const OBJECT_PASSING_CMDLETS = new Set(['sort-object', 'sort', 'select-object', 'select', 'where-object', 'where', '?', 'tee-object', 'tee']);
 /** True while the stage being run reads the output of one of OBJECT_CMDLETS. */
@@ -1799,7 +2435,8 @@ const FORMATTING_CMDLETS = new Set(['tee-object', 'tee', 'out-file', 'out-string
 let stdinOpenEnded = false;
 
 /** Where a stream goes: the screen, the next command, a file, or nowhere. */
-type Sink = { kind: 'screen' } | { kind: 'pipe' } | { kind: 'null' } | { kind: 'file'; key: string };
+/** `fd`: the stream the screen stands for, which a `2>` or a `|` put around a function still tells apart. */
+type Sink = { kind: 'screen'; fd?: Fd } | { kind: 'pipe' } | { kind: 'null' } | { kind: 'file'; key: string };
 
 interface OpenFile { path: string[]; typed: string; append: boolean; chunks: string[] }
 
@@ -1820,7 +2457,7 @@ function openFailure(typed: string, reason: string, env: TerminalEnv, cmdlet = '
  * PowerShell takes the path as typed.
  */
 function redirectTarget(state: TerminalState, raw: string, unquoted: string, env: TerminalEnv): { target: string } | { error: OutputLine } {
-  if (env === 'windows') return { target: unquoted };
+  if (env === 'windows') return { target: /^\$profile$/i.test(unquoted) ? PS_PROFILE_PATH : unquoted };
   const words = parseArgs(raw, expansionVars(state, env));
   if (words.length !== 1) return { error: shellError(shellOf(env), raw, 'ambiguous redirect') };
   if (words[0] === '') return { error: shellError(shellOf(env), '', 'No such file or directory') };
@@ -1898,6 +2535,11 @@ function writeFileAt(root: DirectoryNode, path: string[], content: string, appen
   return newRoot;
 }
 
+const publicKeyAt = (state: TerminalState, path: string[]): string | undefined => {
+  const node = getNode(state.root, path);
+  return node?.type === 'file' ? node.content : undefined;
+};
+
 /**
  * `ssh-keygen`: writes the key pair (private 600, public 644), creating
  * `~/.ssh` (700) when it is missing, like OpenSSH does for the default path.
@@ -1910,10 +2552,13 @@ function cmdSshKeygen(state: TerminalState, args: string[], env: TerminalEnv): C
   }
   const { opts } = parsed;
   const fileArg = typeof opts.f === 'string' ? opts.f : undefined;
-  const sshDir = ['home', 'user', '.ssh'];
-  const sshDirShown = env === 'windows' ? `${displayPathForEnv(['home', 'user'], env)}/.ssh` : '/' + sshDir.join('/');
+  const sshDir = [...homePath, '.ssh'];
+  const sshDirShown = env === 'windows' ? `${displayPathForEnv(homePath, env)}/.ssh` : '/' + sshDir.join('/');
 
   if (opts.l) {
+    if (opts.E !== undefined && !/^sha256$/i.test(String(opts.E))) {
+      return { lines: [{ text: 'Ici, ssh-keygen calcule les empreintes en SHA256, le format que ssh affiche.', type: 'info' }], newState: state };
+    }
     // A private key is read through its .pub, as OpenSSH finds the public half.
     const typed = fileArg ?? `${sshDirShown}/id_ed25519`;
     const path = fileArg !== undefined ? resolvePath(state, fileArg) : [...sshDir, 'id_ed25519'];
@@ -1922,9 +2567,9 @@ function cmdSshKeygen(state: TerminalState, args: string[], env: TerminalEnv): C
       node = getNode(state.root, [...path.slice(0, -1), `${path[path.length - 1]}.pub`]);
     }
     if (!node) return { lines: [{ text: `ssh-keygen: ${typed}: No such file or directory`, type: 'error' }], newState: state, status: 255 };
-    const line = node.type === 'file' ? fingerprintLine(node.content) : null;
-    return line
-      ? { lines: [{ text: line, type: 'output' }], newState: state }
+    const found = node.type === 'file' ? fingerprintLines(node.content) : null;
+    return found
+      ? { lines: found.map((text) => ({ text, type: 'output' as const })), newState: state }
       : { lines: [{ text: `${typed} is not a public key file.`, type: 'error' }], newState: state, status: 255 };
   }
   const otherMode = ['y', 'p', 'c', 'e', 'i', 'R', 'F', 'H', 'D', 'k', 'Q', 's', 'Y', 'A'].find((m) => opts[m] !== undefined);
@@ -1934,22 +2579,26 @@ function cmdSshKeygen(state: TerminalState, args: string[], env: TerminalEnv): C
 
   const wanted = fileArg !== undefined ? resolvePath(state, fileArg) : [...sshDir, `id_${keygenType(opts)}`];
   const wantedPub = [...wanted.slice(0, -1), `${wanted[wanted.length - 1] ?? ''}.pub`];
-  // The default folder is created on the way; a folder named with -f must exist.
-  const folder = fileArg !== undefined ? getNode(state.root, wanted.slice(0, -1)) : getNode(state.root, ['home', 'user']);
+  // `~/.ssh` is created on the way, as OpenSSH does; any other folder must exist.
+  const inSshDir = wanted.length === sshDir.length + 1 && sshDir.every((part, i) => wanted[i] === part);
+  const folder = getNode(state.root, inSshDir ? homePath : wanted.slice(0, -1));
   const result = sshKeygen({
     opts,
     sshDirShown,
     defaultComment: `${state.user}@${state.hostname}`,
     sshDirExists: getNode(state.root, sshDir)?.type === 'directory',
+    inSshDir,
     keyExists: getNode(state.root, wanted)?.type === 'file',
+    overwrite: state.keygenOverwrite,
+    previousKey: state.keygenOverwrite ? publicKeyAt(state, wantedPub) : undefined,
     keyIsDirectory: wanted.length === 0 || [wanted, wantedPub].some((p) => getNode(state.root, p)?.type === 'directory'),
     folderMissing: folder?.type !== 'directory',
   });
   if ('error' in result) return { lines: result.error, newState: state, status: result.status };
 
   const root = deepCloneRoot(state.root);
-  if (fileArg === undefined && getNode(root, sshDir)?.type !== 'directory') {
-    (getNode(root, ['home', 'user']) as DirectoryNode).children['.ssh'] = makeDir({}, 'drwx------');
+  if (inSshDir && getNode(root, sshDir)?.type !== 'directory') {
+    (getNode(root, homePath) as DirectoryNode).children['.ssh'] = makeDir({}, 'drwx------');
   }
   const parent = getNode(root, wanted.slice(0, -1)) as DirectoryNode;
   const name = wanted[wanted.length - 1];
@@ -2118,7 +2767,7 @@ function cmdRmdir(state: TerminalState, args: string[], env: TerminalEnv = 'linu
       : Object.keys(node.children).length ? 'Directory not empty' : undefined;
     if (why) {
       if (!(why === 'Directory not empty' && ignoreNonEmpty)) {
-        // BSD rmdir (macOS) names the folder without quotes: `rmdir: documents: Directory not empty`.
+        // BSD rmdir (macOS) names the folder without quotes: `rmdir: Documents: Directory not empty`.
         const text = env === 'macos' ? `rmdir: ${dir}: ${why}` : `rmdir: failed to remove ${parent ? 'directory ' : ''}'${dir}': ${why}`;
         lines.push({ text, type: 'error' });
         status = 1;
@@ -2361,12 +3010,21 @@ function psSortObject(args: string[], input: string[]): { lines: OutputLine[]; s
  * A command that reads standard input (the right side of `|`, or `< file`).
  * Commands that do not read it run as usual; unknown readers pass the text through.
  */
+function withStdin(input: string[], run: () => CommandOutput): CommandOutput {
+  const outer = { stdinQueue, stdinQueueOpen };
+  stdinQueue = [...input];
+  stdinQueueOpen = stdinOpenEnded;
+  try { return run(); } finally { ({ stdinQueue, stdinQueueOpen } = outer); }
+}
+
 function runFilter(state: TerminalState, text: string, stdin: string, env: TerminalEnv): CommandOutput {
+  // Its words are expanded when each command runs, not before.
+  if (env !== 'windows' && startsBlock(text)) return withStdin(stdin === '' ? [] : stdin.split('\n'), () => runSimple(state, text, env));
   const parts = parseArgs(text, expansionVars(state, env));
   state = withSubstituted(state);
   const cmd = (parts[0] ?? '').toLowerCase();
-  const unixOnly = env === 'windows' ? unixOnWindows(parts[0] ?? '', state) : null;
-  if (unixOnly) return unixOnly;
+  const otherSystem = env === 'windows' ? unixOnWindows(parts[0] ?? '', state) : powerShellOnUnix(parts[0] ?? '', state);
+  if (otherSystem) return otherSystem;
   const args = parts.slice(1);
   const flags = args.filter((a) => a.startsWith('-'));
   const operands = args.filter((a) => !a.startsWith('-'));
@@ -2540,7 +3198,7 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
     }
 
     case 'sudo':
-      if (env === 'windows' || !args.length || args[0].startsWith('-') || parts[0] !== cmd) return runSimple(state, text, env);
+      if (env === 'windows' || !args.length || (args[0].startsWith('-') && args[0] !== '-u') || parts[0] !== cmd) return runSimple(state, text, env);
       // The first word is `sudo`, however it is quoted (`"sudo"`, `\\sudo`).
       return cmdSudo(args, state, env, { text: text.trim().replace(/^\S+\s+/, ''), stdin });
 
@@ -2596,6 +3254,23 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
       return { lines: result.lines, newState: state, status: result.status };
     }
 
+    case 'set-netfirewallrule':
+    case 'enable-netfirewallrule':
+    case 'disable-netfirewallrule':
+    case 'remove-netfirewallrule': {
+      if (env !== 'windows') return runSimple(state, text, env);
+      const { lines, state: after } = pipedFirewallRule(state, cmd, args, input);
+      return same(lines, after);
+    }
+
+    case 'ssh-keygen': {
+      // `ssh-keyscan … | ssh-keygen -lf -`: the keys come through the pipe.
+      const parsed = keygenOptions(args);
+      if ('missing' in parsed || !parsed.opts.l || parsed.opts.f !== '-') return runSimple(state, text, env);
+      const found = fingerprintLines(stdin);
+      return found ? same(outLines(found)) : { ...same([{ text: '(stdin) is not a public key file.', type: 'error' }]), status: 255 };
+    }
+
     case 'diff':
       if (env === 'windows') return runSimple(state, text, env);
       return runDiffTool(state, args, stdin, env);
@@ -2626,7 +3301,7 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
       if (env === 'windows') return runSimple(state, text, env);
       const runner = commandRunner(state, env);
       const result = runXargs(args, stdin, runner.deps);
-      return { lines: result.lines, newState: { ...state, root: runner.state().root, git: runner.state().git }, status: result.status };
+      return { lines: result.lines, newState: { ...state, root: runner.state().root, ...keptOf(runner.state()) }, status: result.status };
     }
 
     case 'sed':
@@ -2636,8 +3311,9 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
       return same([...outLines(input), { text: `(${cmd} n'est pas encore simulé : le texte passe tel quel.)`, type: 'info' }]);
 
     default:
-      // A command that does not read standard input runs as usual (`echo x | mkdir d`).
-      return runSimple(state, text, env);
+      // A command that does not read standard input runs as usual (`echo x | mkdir d`);
+      // a script, a function or `read` finds the lines in the queue.
+      return withStdin(input, () => runSimple(state, text, env));
   }
 }
 
@@ -2650,7 +3326,7 @@ interface Substitutions {
   errors: OutputLine[];
   status?: number;
   /** What they changed outside their subshell (files, processes), not yet handed to the command. */
-  changed?: Pick<TerminalState, 'root' | 'git' | 'processes'>;
+  changed?: Pick<TerminalState, 'root' | 'git' | 'otherRepos' | 'crontabRemoved' | 'processes'>;
 }
 const newSubstitutions = (): Substitutions => ({ done: new Map(), errors: [] });
 let substitutions = newSubstitutions();
@@ -2670,12 +3346,13 @@ function runSubstitution(state: TerminalState, command: string, env: TerminalEnv
   const known = substitutions.done.get(command);
   if (known !== undefined) return known;
   if (substitutionDepth >= MAX_SUBSTITUTION_DEPTH) throw new ExpansionError('Trop de $(…) imbriqués pour ce terminal d\'entraînement.', true);
-  const outer = { substitutions, stdoutIsTerminal, stdoutIsFormatted, stdinOpenEnded, scriptExited };
+  const outer = { substitutions, stdoutIsTerminal, stdoutIsFormatted, stdinOpenEnded, jump, loopDepth };
   const start = { ...state, ...substitutions.changed };
   substitutions = newSubstitutions();
   stdoutIsTerminal = false;
   stdoutIsFormatted = false;
   stdinOpenEnded = false;
+  loopDepth = 0;
   substitutionDepth++;
   let result: CommandOutput;
   let inner: OutputLine[] = [];
@@ -2684,15 +3361,18 @@ function runSubstitution(state: TerminalState, command: string, env: TerminalEnv
     inner = substitutions.errors;
   } finally {
     substitutionDepth--;
-    ({ substitutions, stdoutIsTerminal, stdoutIsFormatted, stdinOpenEnded, scriptExited } = outer);
+    ({ substitutions, stdoutIsTerminal, stdoutIsFormatted, stdinOpenEnded, loopDepth } = outer);
+    if (loopTurns <= MAX_LOOP_TURNS) jump = outer.jump;
   }
-  const toScreen = (l: OutputLine) => l.type === 'error' || l.type === 'info';
+  const toScreen = (l: OutputLine) => l.type === 'error' || l.type === 'info' || Boolean(l.stderr);
   const text = charge(result.lines.filter((l) => !toScreen(l)).map((l) => l.text).join('\n').replace(/\n+$/, ''));
   substitutions.done.set(command, text);
   substitutions.errors.push(...inner, ...result.lines.filter(toScreen));
   substitutions.status = statusOf(result);
   const { root, git, processes } = result.newState;
-  if (root !== state.root || git !== state.git || processes !== state.processes) substitutions.changed = { root, git, ...(processes ? { processes } : {}) };
+  if (root !== state.root || git !== state.git || processes !== state.processes || result.newState.crontabRemoved !== state.crontabRemoved) {
+    substitutions.changed = { root, ...keptOf(result.newState), ...(processes ? { processes } : {}) };
+  }
   return text;
 }
 
@@ -2710,6 +3390,22 @@ function runPipeline(state: TerminalState, stages: Stage[], env: TerminalEnv): P
   let status = 0;
   let clear = false;
 
+  if (env === 'windows') {
+    // PowerShell reads the whole line first: a mistake in it, and nothing runs.
+    for (const { text } of stages) {
+      const mistake = psReadMistake(text);
+      if (mistake) return { lines: [{ text: mistake, type: 'error' }], newState: state, status: 1, clear, openEnded: false };
+      const replace = stages.length > 1 ? readPsReplace(text) : null;
+      if (replace && 'refused' in replace) return { lines: runSimple(state, text, env).lines, newState: state, status: 1, clear, openEnded: false };
+    }
+  }
+
+  // A `(` without quotes stops bash before Starship: `success_symbol [>](blue)`.
+  const styled = env === 'linux' && stages.find((stage) => /^starship\s/.test(stage.text));
+  if (styled && [styled.text, ...styled.redirects.map((r) => (r.kind === 'file' ? r.raw : ''))].some((text) => /\(/.test(text.replace(/\\.|'[^']*'|"[^"]*"|\$\([^)]*\)/g, '')))) {
+    return { lines: [syntaxError("syntax error near unexpected token `('", env)], newState: state, status: 2, clear, openEnded: false };
+  }
+
   // Objects from Get-ChildItem & co. stay objects through Sort-Object or
   // Select-Object, until a cmdlet turns them into text.
   let upstreamObjects = false;
@@ -2718,8 +3414,8 @@ function runPipeline(state: TerminalState, stages: Stage[], env: TerminalEnv): P
     const isLast = i === stages.length - 1;
     // Every command of a pipeline starts in the caller's directory and variables;
     // only the files written by earlier commands are shared.
-    const base: TerminalState = i === 0 ? state : { ...state, root: s.root, git: s.git, ...(s.processes ? { processes: s.processes } : {}) };
-    const fds: Record<Fd, Sink> = { 1: isLast ? { kind: 'screen' } : { kind: 'pipe' }, 2: { kind: 'screen' } };
+    const base: TerminalState = i === 0 ? state : { ...state, root: s.root, ...keptOf(s), ...(s.processes ? { processes: s.processes } : {}) };
+    const fds: Record<Fd, Sink> = { 1: isLast ? { kind: 'screen', fd: 1 } : { kind: 'pipe' }, 2: { kind: 'screen', fd: 2 } };
     const files = new Map<string, OpenFile>();
     let openError: OutputLine | undefined;
 
@@ -2743,6 +3439,15 @@ function runPipeline(state: TerminalState, stages: Stage[], env: TerminalEnv): P
       if (r.fd === 'both') { fds[1] = sink; fds[2] = sink; } else fds[r.fd] = sink;
     }
 
+    // The shell empties a file it redirects to before the command runs: `sort f > f` loses f.
+    let start = base;
+    // bash expands `$(…)` first, so `echo "$(cat f)" > f` keeps f: such a command is left as it is.
+    if (env !== 'windows' && !openError && !/\$\(|`/.test(stage.text)) {
+      for (const f of files.values()) {
+        if (!f.append && getNode(start.root, f.path)) start = { ...start, root: writeFileAt(start.root, f.path, '', false) };
+      }
+    }
+
     let stdin = piped;
     // Errors of the commands inside this stage's `$(…)` go to the screen, before its own output.
     const outerSubstitutions = substitutions;
@@ -2751,7 +3456,7 @@ function runPipeline(state: TerminalState, stages: Stage[], env: TerminalEnv): P
       const named = redirectTarget(base, stage.stdinRaw ?? stage.stdinFile, stage.stdinFile, env);
       if ('error' in named) openError = named.error;
       else {
-        const node = getNode(base.root, resolvePath(base, named.target));
+        const node = getNode(start.root, resolvePath(start, named.target));
         if (node?.type === 'file') stdin = charge(node.content);
         else openError = openFailure(named.target, node ? 'Is a directory' : 'No such file or directory', env);
       }
@@ -2780,13 +3485,15 @@ function runPipeline(state: TerminalState, stages: Stage[], env: TerminalEnv): P
     if (OBJECT_CMDLETS.has(stageCmd)) upstreamObjects = true;
     else if (!OBJECT_PASSING_CMDLETS.has(stageCmd)) upstreamObjects = false;
     const outerOpenEnded = stdinOpenEnded;
+    const outerPipeline = inPipeline;
+    inPipeline ||= stages.length > 1;
     stdinOpenEnded = openEnded;
     let result: CommandOutput;
     try {
-      result = stdin !== undefined && stage.text !== '' ? runFilter(base, stage.text, stdin, env) : runSimple(base, stage.text, env);
+      result = stdin !== undefined && stage.text !== '' ? runFilter(start, stage.text, stdin, env) : runSimple(start, stage.text, env);
     } catch (e) {
       // zsh prepares a program's words in a process of its own: only that command fails.
-      if (!(e instanceof NoMatchError) || SHELL_BUILTINS.has(stageCmd) || DOUBLE_BUILTINS.has(stageCmd)) throw e;
+      if (!(e instanceof NoMatchError) || (env !== 'windows' && startsBlock(stage.text)) || SHELL_BUILTINS.has(stageCmd) || DOUBLE_BUILTINS.has(stageCmd)) throw e;
       result = { lines: [syntaxError(e.message, env)], newState: base, status: 1 };
     } finally {
       stdoutIsTerminal = outerTerminal;
@@ -2794,19 +3501,24 @@ function runPipeline(state: TerminalState, stages: Stage[], env: TerminalEnv): P
       stdoutIsSizes = outerSizes;
       stdinIsObjects = false;
       stdinOpenEnded = outerOpenEnded;
+      inPipeline = outerPipeline;
       screen.push(...substitutions.errors);
       substitutions = outerSubstitutions;
     }
     if (result.clear) { screen = []; clear = true; }
     status = statusOf(result);
+    // A subshell: its `exit` or its `break` stays in it.
+    if (stages.length > 1 && loopTurns <= MAX_LOOP_TURNS) jump = null;
 
+    // What runs inside something else keeps its stream, for a `2>` or a `|` around it.
+    const nested = env !== 'windows' && scriptDepth + substitutionDepth + blockDepth > 0;
     const toPipe: string[] = [];
     for (const line of result.lines) {
       // Simulator notes are for the learner, never part of a stream.
       // Write-Host output goes to the host, past any `>` or `|`.
       const onError = line.type === 'error' || line.stderr;
-      const sink = (line.type === 'info' && !line.stderr) || (result.toHost && !onError) ? { kind: 'screen' as const } : fds[onError ? 2 : 1];
-      if (sink.kind === 'screen') screen.push(line);
+      const sink = (line.type === 'info' && !line.stderr) || (result.toHost && !onError) ? { kind: 'screen' as const, fd: undefined } : fds[onError ? 2 : 1];
+      if (sink.kind === 'screen') screen.push(!nested || !sink.fd || (sink.fd === 2) === Boolean(onError) ? line : sink.fd === 2 ? { ...line, stderr: true } : { text: line.text, type: 'output' });
       else if (sink.kind === 'pipe') toPipe.push(line.text);
       else if (sink.kind === 'file') files.get(sink.key)!.chunks.push(line.text);
     }
@@ -2820,7 +3532,8 @@ function runPipeline(state: TerminalState, stages: Stage[], env: TerminalEnv): P
 
   // Each command of a real pipeline runs in a subshell: only what it changes outside
   // the shell stays, files on disk and processes of the machine (`… | Stop-Process`).
-  const newState = stages.length > 1 ? { ...state, root: s.root, git: s.git, ...(s.processes ? { processes: s.processes } : {}), ...(s.sudoAuthenticated ? { sudoAuthenticated: true } : {}) } : s;
+  // zsh runs the last one in the shell itself: `… | read x` keeps `x`.
+  const newState = stages.length > 1 && shellOf(env) !== 'macos' ? { ...state, root: s.root, ...keptOf(s), ...(s.processes ? { processes: s.processes } : {}), ...(s.firewallRules ? { firewallRules: s.firewallRules } : {}), ...(s.sudoAuthenticated ? { sudoAuthenticated: true } : {}) } : s;
   return { lines: screen, newState, status, clear, openEnded: screenOpen };
 }
 
@@ -2847,34 +3560,196 @@ function appendOutput(screen: OutputLine[], open: boolean, lines: OutputLine[]):
  * the line: `X=1; if [ … ]; then rm -r d; fi` must not run its `rm`.
  */
 function unsupportedSyntax(line: string, env: TerminalEnv): OutputLine | null {
-  const first = controlKeywordNote(line, env);
-  if (first) return first;
+  if (env === 'windows') return null;
   const parsed = parseCommandLine(line, env);
   if (!parsed.ok) return null;
   for (const { stages } of parsed.list) {
-    // In PowerShell `… | foreach { }` is a cmdlet's alias, not the keyword.
-    for (const stage of env === 'windows' ? stages.slice(0, 1) : stages) {
-      const note = controlKeywordNote(stage.text, env);
-      if (note) return note;
-      // `[[ a < b ]]` and `[[ a && b ]]`: inside, those are not the shell's operators.
-      const cut = stage.redirects.length > 0 || stage.stdinFile !== undefined || !/\s\]\]$/.test(stage.text);
-      if (env !== 'windows' && /^\[\[(\s|$)/.test(stage.text) && cut) return DOUBLE_BRACKET_NOTE;
+    for (const stage of stages) {
+      // `[[ a` without its `]]`.
+      const cut = !/\s\]\]$/.test(stage.text);
+      if (/^\[\[(\s|$)/.test(stage.text) && cut) return DOUBLE_BRACKET_NOTE;
     }
   }
   return null;
 }
 
-/** The status `exit` gives inside a script or a `$(…)`; null when `text` is another command. */
-function exitStatus(state: TerminalState, text: string, env: TerminalEnv): number | null {
-  if ((scriptDepth === 0 && substitutionDepth === 0) || !/^exit(\s|$)/.test(text)) return null;
+/**
+ * `exit` inside a script or a `$(…)`, `return` inside a function, `break` and `continue`
+ * inside a loop: sets the jump and gives its status. Null when `text` is another command.
+ */
+function jumpStatus(state: TerminalState, text: string, env: TerminalEnv): number | null {
+  const word = /^(exit|return|break|continue)(?=\s|$)/.exec(text)?.[1];
+  if (!word) return null;
+  if (word === 'exit' ? scriptDepth === 0 && substitutionDepth === 0 && !(inPipeline && loopDepth + functionDepth > 0) : env === 'windows' || (word === 'return' ? returnDepth === 0 : loopDepth === 0)) return null;
   const asked = parseArgs(text, expansionVars(state, env))[1];
+  if (word === 'break' || word === 'continue') {
+    jump = { kind: word, levels: Math.min(Math.max(Number(asked) || 1, 1), loopDepth) };
+    return 0;
+  }
+  jump = { kind: word as 'exit' | 'return' };
   if (asked === undefined) return state.lastStatus ?? 0;
   return /^-?\d+$/.test(asked) ? ((Number(asked) % 256) + 256) % 256 : 2;
 }
 
+const UNSUPPORTED_BLOCK_NOTE: OutputLine = { text: "Cette écriture (case, select, ((…)), (…), << ou & dans une boucle) n'est pas simulée dans ce terminal d'entraînement. Elle fonctionne dans un vrai terminal.", type: 'info' };
+const UNFINISHED_BLOCK_NOTE: OutputLine = { text: 'La commande n\'est pas finie : une boucle se termine par done, une condition par fi, une fonction par }. Un vrai terminal attendrait la suite ; ici, écrivez tout sur une seule ligne.', type: 'info' };
+const TOO_MANY_TURNS_NOTE: OutputLine = { text: `Ce terminal d'entraînement arrête la boucle après ${MAX_LOOP_TURNS} tours, sa limite. Si elle devait s'arrêter plus tôt, vérifiez sa condition.`, type: 'info' };
+
+const TOO_MANY_LINES_NOTE: OutputLine = { text: `Ce terminal d'entraînement arrête la boucle : elle a déjà affiché plus de ${MAX_LOOP_LINES} lignes.`, type: 'info' };
+const TOO_DEEP_NOTE: OutputLine = { text: "Ce terminal d'entraînement s'arrête là : trop de boucles, de conditions ou de fonctions s'appellent les unes les autres.", type: 'info' };
+
+/** A mistake in the loops and conditions of a line, read before anything runs. */
+function blockMistake(line: string, env: TerminalEnv): { note: OutputLine; status: number } | null {
+  if (env === 'windows') return null;
+  const shell = shellOf(env);
+  const problem = blockProblem(line, shell);
+  if (!problem) return null;
+  if ('near' in problem) return { note: syntaxError(`syntax error near unexpected token \`${problem.near}'`, env), status: shell === 'macos' ? 1 : 2 };
+  return { note: 'unfinished' in problem ? UNFINISHED_BLOCK_NOTE : UNSUPPORTED_BLOCK_NOTE, status: 1 };
+}
+
+/** Runs `for … done`, `if … fi`, `{ …; }`, or learns a function. */
+function runCompound(state: TerminalState, text: string, env: TerminalEnv): CommandOutput {
+  const block = readBlock(text, shellOf(env));
+  if (!block) return { lines: [UNSUPPORTED_BLOCK_NOTE], newState: state, status: 1 };
+  if (blockDepth >= MAX_BLOCK_DEPTH) return { lines: [TOO_DEEP_NOTE], newState: state, status: 1 };
+  const isLoop = block.kind === 'for' || block.kind === 'while';
+  blockDepth++;
+  if (isLoop) loopDepth++;
+  try {
+    return runBlock(state, block, {
+      run: (s, command) => {
+        const out = runLine(s, command, env);
+        // Counted where they are printed, not again in each loop around.
+        if (loopDepth > 0 && !startsBlock(command)) loopLines += out.lines.length;
+        if (loopLines > MAX_LOOP_LINES && loopTurns <= MAX_LOOP_TURNS) {
+          loopTurns = MAX_LOOP_TURNS + 1;
+          jump = { kind: 'exit' };
+          return { ...out, lines: [...out.lines, TOO_MANY_LINES_NOTE] };
+        }
+        if (!jump && stopsScript(statusOf(out))) jump = { kind: 'exit' };
+        return out;
+      },
+      words: (s, raw) => parseArgs(raw ?? '"$@"', expansionVars(s, env)),
+      assign: withVariable,
+      define: (s, name, body) => {
+        const functions = s.shellFunctions ?? {};
+        if (own(functions, name) === undefined && Object.keys(functions).length >= MAX_SHELL_VARS) return s;
+        return { ...s, shellFunctions: { ...functions, [name]: charge(body) } };
+      },
+      jump: () => jump,
+      setJump: (next) => { jump = next; },
+      turn: () => {
+        if (++loopTurns <= MAX_LOOP_TURNS) return null;
+        const first = jump === null;
+        jump = { kind: 'exit' };
+        return first ? TOO_MANY_TURNS_NOTE : null;
+      },
+      asTest: (run) => {
+        testDepth++;
+        try { return run(); } finally { testDepth--; }
+      },
+      append: appendOutput,
+    });
+  } finally {
+    blockDepth--;
+    if (isLoop) loopDepth--;
+  }
+}
+
+const READS_STDIN = new Set(['cat', 'sort', 'uniq', 'wc', 'head', 'tail', 'cut']);
+/** Whether a command is given no file: it reads what comes in. */
+function readsStdin(cmd: string, args: string[]): boolean {
+  const operands = args.filter((a) => !a.startsWith('-') && !/^\d+$/.test(a));
+  return cmd === 'grep' ? operands.length === 1 && !args.some((a) => /^-\w*[rRef]|^--r/.test(a)) : READS_STDIN.has(cmd) && !operands.length;
+}
+const isPositional = (name: string): boolean => /^(?:[1-9#@*]|@list)$/.test(name);
+
+/** Calls a function of bash or zsh: its arguments and its `local` variables last as long as it does. */
+function runShellFunction(name: string, body: string, args: string[], state: TerminalState, env: TerminalEnv): CommandOutput {
+  if (functionDepth >= MAX_FUNCTION_DEPTH) return { lines: [shellError(shellOf(env), name, 'trop de fonctions imbriquées (limite du simulateur)')], newState: state, status: 1 };
+  const outer = { loopDepth };
+  const caller = Object.entries(state.shellVars ?? {});
+  loopDepth = 0;
+  functionDepth++;
+  returnDepth++;
+  localVars.push(new Map());
+  try {
+    const kept = Object.fromEntries(caller.filter(([k]) => !isPositional(k)));
+    const result = runCompound({ ...state, shellVars: { ...kept, ...positionalVars(args) } }, body, env);
+    if (jump?.kind === 'return') jump = null;
+    const shellVars = new Map(Object.entries(result.newState.shellVars ?? {}).filter(([k]) => !isPositional(k)));
+    for (const [k, v] of caller) if (isPositional(k)) shellVars.set(k, v);
+    const envVars = new Map(Object.entries(result.newState.envVars));
+    for (const [k, before] of localVars[localVars.length - 1]) {
+      if (before.shell === undefined) shellVars.delete(k); else shellVars.set(k, before.shell);
+      if (before.env === undefined) envVars.delete(k); else envVars.set(k, before.env);
+    }
+    return { ...result, newState: { ...result.newState, shellVars: Object.fromEntries(shellVars), envVars: Object.fromEntries(envVars) } };
+  } finally {
+    localVars.pop();
+    returnDepth--;
+    functionDepth--;
+    loopDepth = outer.loopDepth;
+  }
+}
+
+/** `local x=$1 y`: like an assignment, the value is one word, and the caller gets its own `x` back. */
+function runLocal(state: TerminalState, rest: string, env: TerminalEnv): CommandOutput {
+  const scope = localVars[localVars.length - 1];
+  if (!scope) return { lines: shellOf(env) === 'macos' ? [] : [{ text: 'bash: local: can only be used in a function', type: 'error' }], newState: state, status: shellOf(env) === 'macos' ? 0 : 1 };
+  let s = state;
+  for (const word of rawWords(rest)) {
+    const name = /^[A-Za-z_]\w*/.exec(word)?.[0];
+    if (!name) continue;
+    if (!scope.has(name)) scope.set(name, { shell: own(s.shellVars ?? {}, name), env: own(s.envVars, name) });
+    s = word.includes('=') ? unixAssignment(s, word, env)?.newState ?? s : withVariable(s, name, '');
+  }
+  return { lines: [], newState: s, status: 0 };
+}
+
+/** `read -r a b`: the next line of the pipe or of the `<` file, cut at the characters of `IFS`. */
+function runRead(state: TerminalState, args: string[]): CommandOutput {
+  if (!stdinQueue) return { lines: [{ text: "Ce terminal d'entraînement ne pose pas de question pendant une commande. Donnez la valeur en argument ($1), ou par un pipe : echo Ada | ./script.sh", type: 'info' }], newState: state, status: 1 };
+  const names: string[] = [];
+  for (let i = 0; i < args.length; i++) {
+    if (/^-\w*[pdntu]$/.test(args[i])) i++;
+    else if (!args[i].startsWith('-')) names.push(args[i]);
+  }
+  if (!names.length) names.push('REPLY');
+  const line = stdinQueue.shift();
+  const ifs = own(state.envVars, 'IFS') ?? own(state.shellVars ?? {}, 'IFS') ?? ' \t\n';
+  const isSpace = /^\s+$/.test(ifs);
+  let rest = isSpace ? (line ?? '').trim() : line ?? '';
+  let s = state;
+  names.forEach((name, i) => {
+    let value = rest;
+    if (i < names.length - 1) {
+      const at = [...rest].findIndex((c) => ifs.includes(c));
+      value = at < 0 ? rest : rest.slice(0, at);
+      rest = at < 0 ? '' : rest.slice(at + 1);
+      if (isSpace) rest = rest.trimStart();
+    }
+    s = withVariable(s, name, value);
+  });
+  return { lines: [], newState: s, status: line === undefined || (stdinQueueOpen && !stdinQueue.length) ? 1 : 0 };
+}
+
 /** A full command line: `a && b; c | d > f`. */
-function runLine(state: TerminalState, typed: string, env: TerminalEnv): CommandOutput {
-  const line = expandAliases(typed, state, env);
+/** `plain`: a line the PowerShell reader has already looked at. */
+function runLine(state: TerminalState, typed: string, env: TerminalEnv, plain = false): CommandOutput {
+  const defined = env === 'windows' && !plain ? definePsFunction(typed, state) : null;
+  if (defined) return defined.rest ? runLine(defined.state, defined.rest, env) : finished({ lines: [], newState: defined.state, status: 0 });
+  const posh = env === 'windows' ? startPosh(typed, state, promptToolDeps(state, env)) : null;
+  if (posh) return finished(posh);
+  if (env === 'windows' && !plain && (needsPsRun(typed) || usesPsValues(typed, holdsPsValue(state)) || callsPs(state, typed))) {
+    const result = runPsLine(state, typed, env);
+    if (result) return finished(result);
+  }
+  // The commands inside a loop or a condition expand their aliases when they run.
+  const line = env !== 'windows' && startsBlock(typed) ? typed : expandAliases(typed, state, env);
+  const mistake = blockMistake(line, env);
+  if (mistake) return finished({ lines: [mistake.note], newState: state, status: mistake.status });
   const unsupported = unsupportedSyntax(line, env);
   if (unsupported) return finished({ lines: [unsupported], newState: state, status: 1 });
   const parsed = parseCommandLine(line, env);
@@ -2884,28 +3759,50 @@ function runLine(state: TerminalState, typed: string, env: TerminalEnv): Command
   let status = 0;
   let clear = false;
   let open = false;
+  /** The last command to fail was followed by a `&&`, or its status was turned over by `!`. */
+  let allowed = false;
   const outer = { substitutions, stdoutIsTerminal, stdoutIsFormatted, stdinOpenEnded, stdinIsObjects };
   try {
     // Plain command: exactly the historical path, character for character.
-    if (isPlainCommand(parsed.list)) {
+    if (isPlainCommand(parsed.list) && !(env !== 'windows' && /^!\s/.test(line))) {
       substitutions = newSubstitutions();
-      const exit = exitStatus(state, line, env);
-      if (exit !== null) { scriptExited = true; return finished({ lines: [], newState: state, status: exit }); }
+      failureAllowed = false;
+      const left = jumpStatus(state, line, env);
+      if (left !== null) return finished({ lines: [], newState: state, status: left });
       const result = runSimple(state, line, env);
+      // `if …; then false && x; fi`: what was allowed inside a block still is after it, unlike a function.
+      if (!startsBlock(line)) failureAllowed = false;
       return finished(substitutions.errors.length ? { ...result, status: statusOf(result), lines: [...substitutions.errors, ...result.lines] } : result);
     }
-    for (const item of parsed.list) {
-      if (item.op === '&&' && status !== 0) continue;
+    for (const [index, item] of parsed.list.entries()) {
+      if (item.op === '&&' && status !== 0) { allowed = true; continue; }
       if (item.op === '||' && status === 0) continue;
-      const exit = item.stages.length === 1 ? exitStatus(s, item.stages[0].text, env) : null;
-      if (exit !== null) { scriptExited = true; status = exit; break; }
-      const r = runPipeline(s, item.stages, env);
+      allowed = false;
+      const poshHere = env === 'windows' && !item.stages.some((stage) => stage.redirects.length) ? startPosh(item.stages.map((stage) => stage.text).join(' | '), s, promptToolDeps(s, env)) : null;
+      if (poshHere) { screen = [...screen, ...poshHere.lines]; s = { ...poshHere.newState, lastStatus: 0 }; status = 0; open = false; continue; }
+      const left = item.stages.length === 1 ? jumpStatus(s, item.stages[0].text, env) : null;
+      if (left !== null) { status = left; break; }
+      const negated = env !== 'windows' && /^!\s/.test(item.stages[0].text);
+      // `f || …`, `! f`: a condition, inside the function as well.
+      const next = parsed.list[index + 1]?.op;
+      const isTest = negated || next === '&&' || next === '||';
+      if (isTest) testDepth++;
+      let r: PipelineResult;
+      try {
+        r = runPipeline(s, negated ? [{ ...item.stages[0], text: item.stages[0].text.slice(1).trim() }, ...item.stages.slice(1)] : item.stages, env);
+      } finally {
+        if (isTest) testDepth--;
+      }
+      if (item.stages.length === 1 && env !== 'windows' && startsBlock(item.stages[0].text)) allowed = failureAllowed;
+      if (negated) { r.status = r.status ? 0 : 1; allowed = true; }
       if (r.clear) { screen = []; clear = true; }
       screen = appendOutput(screen, open && !r.clear, r.lines);
       if (r.lines.length || r.clear) open = r.openEnded;
       status = r.status;
       s = { ...r.newState, lastStatus: status };
+      if (jump) break;
     }
+    failureAllowed = allowed;
     return finished({ lines: screen, newState: s, clear: clear || undefined, status, openEnded: open || undefined });
   } catch (e) {
     if (!(e instanceof ExpansionError)) throw e;
@@ -2937,8 +3834,8 @@ const CMD_HELP: Record<string, CmdHelp> = {
     synopsis: 'pwd',
     description: 'Affiche le chemin absolu du répertoire courant.',
     examples: {
-      linux: ['pwd  →  /home/user/documents'],
-      macos: ['pwd  →  /Users/user/documents'],
+      linux: ['pwd  →  /home/user/Documents'],
+      macos: ['pwd  →  /Users/user/Documents'],
       windows: ['Get-Location  →  C:\\Users\\user\\Documents', 'gl           (alias court)'],
     },
   },
@@ -2947,7 +3844,7 @@ const CMD_HELP: Record<string, CmdHelp> = {
     description: 'Liste le contenu d\'un répertoire.',
     options: ['-l  format long (permissions, taille, date)', '-a  inclure les fichiers cachés'],
     examples: {
-      linux: ['ls', 'ls -la', 'ls documents/'],
+      linux: ['ls', 'ls -la', 'ls Documents/'],
       macos: ['ls', 'ls -la', 'ls -G  (couleurs)'],
       windows: ['Get-ChildItem', 'dir', 'gci -Hidden  (fichiers cachés)'],
     },
@@ -2957,9 +3854,9 @@ const CMD_HELP: Record<string, CmdHelp> = {
     description: 'Change le répertoire courant. Sans argument, retourne dans ~.',
     options: ['..   répertoire parent', '~    répertoire home', '/    racine'],
     examples: {
-      linux: ['cd documents', 'cd ..', 'cd ~', 'cd /tmp'],
-      macos: ['cd documents', 'cd ..', 'cd ~', 'cd /private/tmp'],
-      windows: ['Set-Location documents', 'sl ..', 'cd ~'],
+      linux: ['cd Documents', 'cd ..', 'cd ~', 'cd /tmp'],
+      macos: ['cd Documents', 'cd ..', 'cd ~', 'cd /private/tmp'],
+      windows: ['Set-Location Documents', 'sl ..', 'cd ~'],
     },
   },
   mkdir: {
@@ -3036,6 +3933,62 @@ const CMD_HELP: Record<string, CmdHelp> = {
       linux: ['grep "erreur" log.txt', 'grep -ni "TODO" script.sh'],
       macos: ['grep "erreur" log.txt', 'grep -in "TODO" script.sh'],
       windows: ['Select-String "erreur" log.txt', 'sls -Pattern "TODO" -Path script.ps1'],
+    },
+  },
+  sort: {
+    synopsis: 'sort [-nr] fichier',
+    description: 'Trie les lignes d\'un fichier ou d\'un pipe.',
+    options: ['-n  trier comme des nombres', '-r  ordre inverse'],
+    examples: {
+      linux: ['sort noms.txt', 'sort -rn scores.txt'],
+      macos: ['sort noms.txt', 'sort -rn scores.txt'],
+      windows: ['Get-Content noms.txt | Sort-Object', 'gc scores.txt | Sort-Object { [int]$_ } -Descending'],
+    },
+  },
+  uniq: {
+    synopsis: 'uniq [-c] fichier',
+    description: 'Fusionne les lignes identiques qui se suivent (triez d\'abord).',
+    options: ['-c  compter chaque ligne'],
+    examples: {
+      linux: ['sort villes.txt | uniq', 'sort villes.txt | uniq -c'],
+      macos: ['sort villes.txt | uniq', 'sort villes.txt | uniq -c'],
+    },
+  },
+  cut: {
+    synopsis: 'cut -d séparateur -f N fichier',
+    description: 'Extrait une colonne de chaque ligne.',
+    options: ['-d  le caractère qui sépare les colonnes', '-f  le numéro de la colonne'],
+    examples: {
+      linux: ['cut -d , -f 1 clients.csv'],
+      macos: ['cut -d , -f 1 clients.csv'],
+    },
+  },
+  diff: {
+    synopsis: 'diff ancien nouveau',
+    description: 'Montre ce qui change entre deux fichiers.',
+    examples: {
+      linux: ['diff avant.txt apres.txt', 'diff -u avant.txt apres.txt'],
+      macos: ['diff avant.txt apres.txt', 'diff -u avant.txt apres.txt'],
+      windows: ['Compare-Object (Get-Content avant.txt) (Get-Content apres.txt)'],
+    },
+  },
+  find: {
+    synopsis: 'find dossier -name motif',
+    description: 'Cherche des fichiers et des dossiers dans toute une arborescence.',
+    options: ['-name  le nom à chercher (* remplace n\'importe quoi)', '-type f  les fichiers seulement'],
+    examples: {
+      linux: ['find . -name "*.txt"', 'find . -type f -name "*.md"'],
+      macos: ['find . -name "*.txt"', 'find . -type f -name "*.md"'],
+      windows: ['Get-ChildItem -Recurse -Filter *.txt'],
+    },
+  },
+  sha256sum: {
+    synopsis: 'sha256sum fichier',
+    description: 'Calcule l\'empreinte d\'un fichier : elle change dès qu\'un caractère change.',
+    examples: {
+      linux: ['sha256sum notes.txt'],
+      macos: ['shasum -a 256 notes.txt'],
+      windows: ['Get-FileHash notes.txt'],
     },
   },
   head: {
@@ -3158,8 +4111,8 @@ const CMD_HELP: Record<string, CmdHelp> = {
     synopsis: 'chown [user][:group] fichier...',
     description: 'Change le propriétaire et/ou le groupe d\'un fichier (requiert sudo).',
     examples: {
-      linux: ['sudo chown alice documents/notes.txt', 'sudo chown alice:devs documents/notes.txt', 'sudo chown -R user:user projets/'],
-      macos: ['sudo chown alice documents/notes.txt', 'sudo chown -R user:staff projets/'],
+      linux: ['sudo chown alice Documents/notes.txt', 'sudo chown alice:devs Documents/notes.txt', 'sudo chown -R user:user projets/'],
+      macos: ['sudo chown alice Documents/notes.txt', 'sudo chown -R user:staff projets/'],
     },
   },
   sudo: {
@@ -3250,6 +4203,98 @@ const CMD_HELP: Record<string, CmdHelp> = {
       linux: ['ss -tln', 'sudo ss -tlnp'],
     },
   },
+  ip: {
+    synopsis: 'ip [-br] a  |  ip route',
+    description: 'Montre les adresses de la machine et le chemin vers l\'extérieur.',
+    examples: {
+      linux: ['ip -br a', 'ip route'],
+    },
+  },
+  ufw: {
+    synopsis: 'ufw status | allow 8080',
+    description: 'Le pare-feu d\'Ubuntu : choisit les ports visibles de l\'extérieur.',
+    examples: {
+      linux: ['sudo ufw status', 'sudo ufw allow 8080/tcp'],
+    },
+  },
+  ping: {
+    synopsis: 'ping hôte',
+    description: 'Teste si une machine répond sur le réseau.',
+    examples: {
+      linux: ['ping -c 4 example.com'],
+      macos: ['ping -c 4 example.com'],
+      windows: ['ping -n 4 example.com'],
+    },
+  },
+  curl: {
+    synopsis: 'curl adresse',
+    description: 'Envoie une requête à une adresse web et affiche la réponse.',
+    examples: {
+      linux: ['curl https://api.github.com'],
+      macos: ['curl https://api.github.com'],
+      windows: ['curl https://api.github.com'],
+    },
+  },
+  wget: {
+    synopsis: 'wget adresse',
+    description: 'Télécharge le fichier d\'une adresse web.',
+    examples: {
+      linux: ['wget https://example.com/fichier.txt'],
+      macos: ['wget https://example.com/fichier.txt'],
+    },
+  },
+  nslookup: {
+    synopsis: 'nslookup nom',
+    description: 'Demande au DNS l\'adresse IP d\'un nom.',
+    examples: {
+      linux: ['nslookup example.com'],
+      macos: ['nslookup example.com'],
+      windows: ['nslookup example.com'],
+    },
+  },
+  dig: {
+    synopsis: 'dig nom',
+    description: 'Interroge le DNS en détail.',
+    examples: {
+      linux: ['dig example.com'],
+      macos: ['dig example.com'],
+    },
+  },
+  ssh: {
+    synopsis: 'ssh utilisateur@serveur',
+    description: 'Ouvre un terminal sur une machine distante, de façon chiffrée.',
+    examples: {
+      linux: ['ssh user@example.com'],
+      macos: ['ssh user@example.com'],
+      windows: ['ssh user@example.com'],
+    },
+  },
+  scp: {
+    synopsis: 'scp source destination',
+    description: 'Copie un fichier vers ou depuis une machine distante.',
+    examples: {
+      linux: ['scp notes.txt user@example.com:/tmp/'],
+      macos: ['scp notes.txt user@example.com:/tmp/'],
+      windows: ['scp notes.txt user@example.com:/tmp/'],
+    },
+  },
+  git: {
+    synopsis: 'git commande',
+    description: 'Enregistre l\'historique d\'un projet.',
+    examples: {
+      linux: ['git status', 'git log --oneline'],
+      macos: ['git status', 'git log --oneline'],
+      windows: ['git status', 'git log --oneline'],
+    },
+  },
+  'ssh-keyscan': {
+    synopsis: 'ssh-keyscan [-t type] serveur',
+    description: 'Copie la clé publique qu\'un serveur SSH présente.',
+    examples: {
+      linux: ['ssh-keyscan -t ed25519 serveur.example.com'],
+      macos: ['ssh-keyscan -t ed25519 serveur.example.com'],
+    },
+  },
   lsof: {
     synopsis: 'lsof -i [:port]',
     description: 'Montre quel programme occupe un port.',
@@ -3285,22 +4330,22 @@ const CMD_HELP: Record<string, CmdHelp> = {
     synopsis: 'strings [-n longueur] fichier',
     description: 'Affiche le texte lisible d\'un fichier binaire.',
     examples: {
-      linux: ['strings documents/notes.txt'],
-      macos: ['strings documents/notes.txt'],
+      linux: ['strings Documents/notes.txt'],
+      macos: ['strings Documents/notes.txt'],
     },
   },
   xxd: {
     synopsis: 'xxd [-l octets] [-p] [-r] fichier',
     description: 'Affiche les octets d\'un fichier en hexadécimal.',
     examples: {
-      linux: ['xxd documents/notes.txt', 'echo 73616c7574 | xxd -r -p'],
-      macos: ['xxd documents/notes.txt'],
+      linux: ['xxd Documents/notes.txt', 'echo 73616c7574 | xxd -r -p'],
+      macos: ['xxd Documents/notes.txt'],
     },
   },
   du: {
     synopsis: 'du [-h] [-s] [dossier]',
     description: 'Mesure la place que prend un dossier.',
-    examples: { linux: ['du -sh documents', 'du -h projets'], macos: ['du -sh documents', 'du -h projets'] },
+    examples: { linux: ['du -sh Documents', 'du -h projets'], macos: ['du -sh Documents', 'du -h projets'] },
   },
   df: {
     synopsis: 'df [-h] [dossier]',
@@ -3311,15 +4356,15 @@ const CMD_HELP: Record<string, CmdHelp> = {
     synopsis: 'tar -czf archive.tar.gz dossier',
     description: 'Crée, liste ou extrait une archive.',
     examples: {
-      linux: ['tar -czf docs.tar.gz documents', 'tar -tzf docs.tar.gz', 'tar -xzf docs.tar.gz'],
-      macos: ['tar -czf docs.tar.gz documents', 'tar -tzf docs.tar.gz', 'tar -xzf docs.tar.gz'],
-      windows: ['tar -czf docs.tar.gz documents', 'tar -tzf docs.tar.gz', 'tar -xzf docs.tar.gz'],
+      linux: ['tar -czf docs.tar.gz Documents', 'tar -tzf docs.tar.gz', 'tar -xzf docs.tar.gz'],
+      macos: ['tar -czf docs.tar.gz Documents', 'tar -tzf docs.tar.gz', 'tar -xzf docs.tar.gz'],
+      windows: ['tar -czf docs.tar.gz Documents', 'tar -tzf docs.tar.gz', 'tar -xzf docs.tar.gz'],
     },
   },
   zip: {
     synopsis: 'zip [-r] archive.zip fichiers',
     description: 'Crée une archive zip.',
-    examples: { linux: ['zip -r docs.zip documents'], macos: ['zip -r docs.zip documents'] },
+    examples: { linux: ['zip -r docs.zip Documents'], macos: ['zip -r docs.zip Documents'] },
   },
   unzip: {
     synopsis: 'unzip [-l] [-d dossier] archive.zip',
@@ -3364,6 +4409,7 @@ const CMD_HELP_ALIASES: Record<string, string> = {
   'get-process': 'ps', 'gps': 'ps',
   'stop-process': 'kill', 'spps': 'kill', 'taskkill': 'kill',
   'select-string': 'grep', 'sls': 'grep',
+  'sort-object': 'sort', 'compare-object': 'diff', 'get-filehash': 'sha256sum', 'shasum': 'sha256sum',
   'clear-host': 'clear', 'cls': 'clear', 'md': 'mkdir',
   'tee-object': 'tee',
 };
@@ -3457,13 +4503,15 @@ function getHelpText(env: TerminalEnv = 'linux'): string {
   return [HEADERS[env], ...cmdLines, ...specialByEnv[env], '', TIPS[env]].join('\n');
 }
 
-function getCmdHelp(cmdName: string, env: TerminalEnv = 'linux'): OutputLine[] | null {
+function getCmdHelp(cmdName: string, env: TerminalEnv = 'linux', typed = cmdName): OutputLine[] | null {
   const key = CMD_HELP_ALIASES[cmdName] ?? cmdName;
   const entry = CMD_HELP[key];
   if (!entry) return null;
 
+  // Under PowerShell, a cmdlet keeps its name: the bash syntax and options are another program's.
+  const cmdlet = env === 'windows' && key !== cmdName && (cmdName.includes('-') || cmdName === 'sls');
   const lines: OutputLine[] = [
-    { text: `${key.toUpperCase()} — ${entry.synopsis}`, type: 'info' },
+    { text: cmdlet ? typed : `${key.toUpperCase()} — ${entry.synopsis}`, type: 'info' },
     { text: '', type: 'output' },
     { text: entry.description, type: 'output' },
   ];
@@ -3472,7 +4520,7 @@ function getCmdHelp(cmdName: string, env: TerminalEnv = 'linux'): OutputLine[] |
   const instead = env === 'windows' ? UNIX_ONLY.get(cmdName) : undefined;
   if (instead !== undefined) lines.push({ text: '', type: 'output' }, unixHint(cmdName, instead));
 
-  if (entry.options?.length) {
+  if (entry.options?.length && !cmdlet) {
     lines.push({ text: '', type: 'output' });
     lines.push({ text: 'Options :', type: 'info' });
     entry.options.forEach((o) => lines.push({ text: `  ${o}`, type: 'output' }));
@@ -3482,7 +4530,7 @@ function getCmdHelp(cmdName: string, env: TerminalEnv = 'linux'): OutputLine[] |
   if (envExamples?.length) {
     lines.push({ text: '', type: 'output' });
     lines.push({ text: 'Exemples :', type: 'info' });
-    envExamples.forEach((e) => lines.push({ text: `  ${e}`, type: 'output' }));
+    envExamples.forEach((e) => lines.push({ text: `  ${showAccount(e, currentAccount())}`, type: 'output' }));
   }
 
   return lines;
@@ -3491,6 +4539,52 @@ function getCmdHelp(cmdName: string, env: TerminalEnv = 'linux'): OutputLine[] |
 // ─── Main Command Processor ───────────────────────────────────────────────────
 
 export function processCommand(state: TerminalState, input: string, env: TerminalEnv = 'linux'): CommandOutput {
+  // A line run by another one (a script) is already in the session's view.
+  // After the line: the repository around the directory it ends in is the current one.
+  const settle = (result: CommandOutput): CommandOutput => {
+    const newState = activateRepo(result.newState);
+    return newState === result.newState ? result : { ...result, newState };
+  };
+  if (lineDepth > 0) return processLine(state, input, env);
+  if (env !== 'macos' && !state.account) return settle(processLine(state, input, env));
+  const view = toSession(state, env);
+  // `/home/user`, copied from a lesson or a hint, is the learner's own folder.
+  const line = state.account ? renameInCommand(input, LESSON_ACCOUNT, state.account) : input;
+  const result = inSession(state, env, () => processLine(view, line, env));
+  const newState = fromSession(result.newState, state, view, env);
+  // `history` lists what was typed, not the path it stands for.
+  if (line !== input) newState.commandHistory = newState.commandHistory.map((c, i, all) => (i === all.length - 1 && c === line.trim() ? input.trim() : c));
+  return settle({ ...result, newState });
+}
+
+/** Where the accounts live: `/Users` on a Mac. */
+const accountsDir = (env: TerminalEnv) => (env === 'macos' ? 'Users' : 'home');
+
+/** The state as this session shows it: the Mac's `/Users`, then the learner's own name. */
+function toSession(state: TerminalState, env: TerminalEnv): TerminalState {
+  return toAccountView(env === 'macos' ? toMacView(state) : state, accountsDir(env));
+}
+
+function fromSession(result: TerminalState, before: TerminalState, view: TerminalState, env: TerminalEnv): TerminalState {
+  if (env !== 'macos') return fromAccountView(result, before, view, 'home');
+  const macBefore = toMacView(before);
+  const mac = fromAccountView(result, macBefore, view, 'Users');
+  // Without an account the view is the Mac view itself.
+  return fromMacView(mac, before, before.account ? macBefore : view);
+}
+
+function inSession<T>(state: TerminalState, env: TerminalEnv, run: () => T): T {
+  const wasHome = homePath;
+  const name = accountOf(state);
+  homePath = [accountsDir(env), name];
+  try {
+    return runAs(name, run);
+  } finally {
+    homePath = wasHome;
+  }
+}
+
+function processLine(state: TerminalState, input: string, env: TerminalEnv): CommandOutput {
   let trimmed = input.trim();
   let expandedFrom: OutputLine | null = null;
 
@@ -3503,7 +4597,7 @@ export function processCommand(state: TerminalState, input: string, env: Termina
     expandedFrom = { text: trimmed, type: 'info' };
   }
 
-  // Ubuntu's .bashrc sets HISTCONTROL=ignoreboth, Oh My Zsh hist_ignore_space and hist_ignore_dups:
+  // Ubuntu's .bashrc sets HISTCONTROL=ignoreboth, the simulator's .zshrc hist_ignore_space and hist_ignore_dups:
   // a line typed with a leading space, or the same as the one before, stays out of the history.
   // PowerShell keeps everything.
   const unrecorded = env !== 'windows' && (/^\s/.test(input) || state.commandHistory[state.commandHistory.length - 1] === trimmed);
@@ -3514,20 +4608,21 @@ export function processCommand(state: TerminalState, input: string, env: Termina
   // A trailing `;` ends the list with nothing after it (`echo c;`, `echo c;# note`); `\;` stays (find -exec).
   const stripped = stripComment(trimmed, env).replace(env === 'windows' ? /(?<!`);\s*$/ : /(?<!\\);\s*$/, '').trimEnd();
   // `(Get-PSReadLineOption).HistorySavePath`: where PSReadLine keeps its history file. `Get-Date -?` opens its help.
-  const code = env === 'windows' ? stripped.replace(/\(\s*get-psreadlineoption\s*\)\.historysavepath\b/gi, PSREADLINE_HISTORY).replace(/^([\w-]+)\s+-\?$/, 'Get-Help $1') : stripped;
+  const code = env === 'windows' ? stripped.replace(/\(\s*get-psreadlineoption\s*\)\.historysavepath\b/gi, psReadLineHistory()).replace(/^([\w-]+)\s+-\?$/, 'Get-Help $1') : stripped;
   if (!code) return { lines: expandedFrom ? [expandedFrom] : [], newState };
   const wasWindows = windowsPaths;
   windowsPaths = env === 'windows';
   let result: CommandOutput;
   // A line can run others (`sudo`, `xargs`, scripts): they share its budget.
-  if (lineDepth === 0) charged = 0;
+  if (lineDepth === 0) { charged = commandsRun = loopTurns = loopLines = 0; jump = null; resetPsWork(); }
   lineDepth++;
   try {
     result = runLine(newState, code, env);
     // Checked after the line too: past the limit, not even `rm` could copy the files any more.
     if (lineDepth === 1 && result.newState.root !== state.root && tooManyNodes(result.newState.root)) throw new FilesystemTooLarge();
   } catch (e) {
-    const text = e instanceof LineTooLarge ? "Ce terminal d'entraînement s'arrête là : la commande produit trop de texte."
+    const text = e instanceof TooManyCommands ? "Ce terminal d'entraînement s'arrête là : la ligne lance trop de commandes."
+      : e instanceof LineTooLarge ? "Ce terminal d'entraînement s'arrête là : la commande produit trop de texte."
       : e instanceof FilesystemTooLarge ? `Ce terminal d'entraînement s'arrête à ${MAX_FS_NODES} fichiers et dossiers : rien n'a été changé.` : null;
     if (text === null || lineDepth > 1) throw e;
     // Nothing the line did is kept: half-written files would be harder to explain.
@@ -3581,7 +4676,7 @@ function commandNotFound(typed: string, state: TerminalState): CommandOutput {
   return { lines: [{ text: `${typed}: commande introuvable. Tapez 'help' pour la liste des commandes.`, type: 'error' }], newState: state, status: 127 };
 }
 
-const DOUBLE_BRACKET_NOTE: OutputLine = { text: "Cette écriture de [[ … ]] n'est pas simulée dans ce terminal d'entraînement : une comparaison à la fois.", type: 'info' };
+const DOUBLE_BRACKET_NOTE: OutputLine = { text: "Cette écriture de [[ … ]] n'est pas simulée dans ce terminal d'entraînement. Il connaît ==, !=, -eq, -f et les autres tests simples, reliés par && ou ||.", type: 'info' };
 
 /** Runs `test` on words already expanded; `cmd` is the name shown in its errors. */
 function testResult(cmd: string, operands: string[], state: TerminalState, env: TerminalEnv): CommandOutput {
@@ -3596,7 +4691,30 @@ function testResult(cmd: string, operands: string[], state: TerminalState, env: 
 
 /** `[[ … ]]`: its words are neither split nor matched against files; the right side of `==` is a pattern. */
 function doubleBracket(state: TerminalState, line: string, env: TerminalEnv): CommandOutput {
-  const raw = rawWords(line).slice(1, -1);
+  const all = rawWords(line).slice(1, -1);
+  if (all.some((w) => /^[()<>]$/.test(w))) return { lines: [DOUBLE_BRACKET_NOTE], newState: state, status: 2 };
+  // `a && b || c`: `&&` holds tighter, and what is already settled is not looked at.
+  let result: CommandOutput = { lines: [], newState: state, status: 1 };
+  for (const either of splitWords(all, '||')) {
+    for (const both of splitWords(either, '&&')) {
+      result = oneComparison(state, both, env);
+      if (result.status !== 0) break;
+    }
+    if (result.status !== 1) break;
+  }
+  return result;
+}
+
+function splitWords(words: string[], separator: string): string[][] {
+  const parts: string[][] = [[]];
+  for (const w of words) {
+    if (w === separator) parts.push([]);
+    else parts[parts.length - 1].push(w);
+  }
+  return parts;
+}
+
+function oneComparison(state: TerminalState, raw: string[], env: TerminalEnv): CommandOutput {
   const expansion = { ...expansionVars(state, env), glob: undefined };
   const words = raw.map((w) => parseArgs(w, expansion).join(' '));
   const at = words[0] === '!' && words.length > 3 ? 1 : 0;
@@ -3618,6 +4736,13 @@ function unixOnWindows(typed: string, state: TerminalState): CommandOutput | nul
   if (instead === undefined) return null;
   const missing = commandNotFound(typed, state);
   return { ...missing, lines: [...missing.lines, unixHint(typed, instead)] };
+}
+
+/** `Get-ChildItem` typed in bash or zsh: not found, with a word on where it lives. Null for any other command. */
+function powerShellOnUnix(typed: string, state: TerminalState): CommandOutput | null {
+  if (!isPowerShellName(typed.toLowerCase())) return null;
+  const missing = commandNotFound(typed, state);
+  return { ...missing, lines: [...missing.lines, { text: `${typed} est une commande de Windows (PowerShell), absente de ce shell.`, type: 'info' }] };
 }
 
 /** Builtins of bash and zsh whose whole point is the shell itself: status, variables, exact text. */
@@ -3645,9 +4770,25 @@ function unixBuiltin(cmd: string, args: string[], state: TerminalState, env: Ter
       return runAlias(cmd, args, state, env);
     case 'unset': {
       const names = args.filter((a) => !a.startsWith('-'));
+      if (args[0] === '-f') return { lines: [], newState: { ...state, shellFunctions: Object.fromEntries(Object.entries(state.shellFunctions ?? {}).filter(([k]) => !names.includes(k))) } };
       const without = (vars: Record<string, string>) => Object.fromEntries(Object.entries(vars).filter(([k]) => !names.includes(k)));
       return { lines: [], newState: { ...state, envVars: without(state.envVars), shellVars: without(state.shellVars ?? {}) } };
     }
+    case 'read':
+      return runRead(state, args);
+    case 'shift': {
+      const list = (own(state.shellVars ?? {}, ARGUMENT_LIST) ?? '').split('\0').slice(1);
+      const count = args[0] === undefined ? 1 : Number(args[0]);
+      if (!(count >= 0 && count <= list.length)) return { lines: shellOf(env) === 'macos' ? [{ text: 'shift: shift count must be <= $#', type: 'error' }] : [], newState: state, status: 1 };
+      const others = Object.fromEntries(Object.entries(state.shellVars ?? {}).filter(([k]) => !isPositional(k)));
+      return { lines: [], newState: { ...state, shellVars: { ...others, ...positionalVars(list.slice(count)) } }, status: 0 };
+    }
+    // Reached outside a loop, a function or a sourced file: inside, `jumpStatus` answered.
+    case 'break':
+    case 'continue':
+      return { lines: [{ text: shellOf(env) === 'macos' ? `${cmd}: not in while, until, select, or repeat loop` : `bash: ${cmd}: only meaningful in a \`for', \`while', or \`until' loop`, type: 'error' }], newState: state, status: shellOf(env) === 'macos' ? 1 : 0 };
+    case 'return':
+      return shellOf(env) === 'macos' ? { lines: [], newState: state, status: state.lastStatus ?? 0 } : { lines: [{ text: "bash: return: can only `return' from a function or sourced script", type: 'error' }], newState: state, status: 2 };
     case 'export': {
       // `export X` hands an ordinary variable to the programs started from here.
       const shell = state.shellVars ?? {};
@@ -3655,7 +4796,7 @@ function unixBuiltin(cmd: string, args: string[], state: TerminalState, env: Ter
       const words = args.map((a) => (!a.includes('=') && own(shell, a) !== undefined ? `${a}=${shell[a]}` : a));
       const result = handleEnv('export', words, state, env);
       const shellVars = Object.fromEntries(Object.entries(shell).filter(([k]) => !names.includes(k) || own(result.newState.envVars, k) === undefined));
-      return { ...result, newState: { ...result.newState, shellVars } };
+      return { ...result, newState: samePrompt({ ...result.newState, shellVars }, args, env) };
     }
     case 'test':
     case '[': {
@@ -3682,6 +4823,13 @@ function withVariable(state: TerminalState, name: string, value: string): Termin
   return { ...state, shellVars: { ...vars, [name]: capValue(value) } };
 }
 
+/** In zsh, `PS1` and `PROMPT` are two names of one variable: setting either sets both. */
+function samePrompt(state: TerminalState, assigned: string[], env: TerminalEnv): TerminalState {
+  const name = env === 'macos' ? assigned.map((w) => /^(PS1|PROMPT)\+?=/.exec(w)?.[1]).filter(Boolean).pop() : undefined;
+  const value = name && (own(state.shellVars ?? {}, name) ?? own(state.envVars, name));
+  return value === undefined || value === '' || !name ? state : withVariable(state, name === 'PS1' ? 'PROMPT' : 'PS1', value);
+}
+
 /** `X=5`, `A=1 B=2`, or `X=5 command` (for that command only); null when the line does not start that way. */
 function unixAssignment(state: TerminalState, line: string, env: TerminalEnv): CommandOutput | null {
   const ASSIGN = /^([A-Za-z_]\w*)(\+?)=(.*)$/s;
@@ -3693,11 +4841,11 @@ function unixAssignment(state: TerminalState, line: string, env: TerminalEnv): C
     const m = ASSIGN.exec(words[count]);
     if (!m) break;
     // The value is one word: neither split nor matched against files.
-    const vars = { ...expansionVars(s, env), glob: undefined };
+    const vars = { ...expansionVars(s, env), glob: undefined, oneWord: true };
     const value = parseArgs(m[3], { ...vars, vars: vars.vars, env }).join(' ');
-    s = withVariable(withSubstituted(s), m[1], (m[2] ? vars.vars[m[1]] ?? '' : '') + value);
+    s = withVariable(withSubstituted(s), m[1], (m[2] ? own(vars.vars, m[1]) ?? '' : '') + value);
   }
-  if (count === words.length) return { lines: [], newState: s, status: substitutions.status ?? 0 };
+  if (count === words.length) return { lines: [], newState: samePrompt(s, words, env), status: substitutions.status ?? 0 };
   // `X=5 echo $X` prints the X from before: the words are expanded first.
   const command = parseArgs(words.slice(count).join(' '), expansionVars(state, env)).map(shellQuote).join(' ');
   const names = words.slice(0, count).map((w) => ASSIGN.exec(w)![1]);
@@ -3727,18 +4875,31 @@ function psVariable(state: TerminalState, line: string, env: TerminalEnv): Comma
   const raw = set[2].trim();
   // Texts and numbers only: a real variable can also hold objects (files, processes…).
   if (!/^(?:"[^"]*"|'[^']*'|-?\d+(?:\.\d+)?)$/.test(raw)) {
-    return { lines: [{ text: `Ce terminal d'entraînement ne garde dans une variable PowerShell qu'un texte ou un nombre ($${set[1]} = "texte"), pas le résultat d'une commande.`, type: 'info' }], newState: state, status: 1 };
+    return { lines: [PS_UNSUPPORTED_NOTE], newState: state, status: 1 };
   }
   const value = parseArgs(raw, expansionVars(state, env))[0] ?? '';
   return { lines: [], newState: withVariable(state, `$${set[1].toLowerCase()}`, value) };
 }
 
+const starshipInstalled = (state: TerminalState): boolean => getNode(state.root, STARSHIP_PROGRAM.split('/').filter(Boolean))?.type === 'file';
+
 /** One command, without list, pipe or redirection — the shell layer handles those. */
+/** Bare words PowerShell really runs: never told they are unknown. */
+const PS_BARE_COMMANDS = /^(whoami|hostname|pwd|date|ls|dir|gl|gci|gc|cat|type|ps|gps|h|history|ghy|gcm|cd|sl|tree|more|sort|ipconfig|notepad|help|man)$/i;
+
 function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): CommandOutput {
+  if (++commandsRun > commandLimit) throw new TooManyCommands();
   let newState = state;
   const trimmed = typedLine;
   // Only redirections (`> vide.txt`): the shell has done the work.
   if (!trimmed) return { lines: [], newState, status: 0 };
+  const extra = env === 'windows' && /^(?:add|set)-content\s/i.test(trimmed) ? wordAfterQuote(trimmed) : undefined;
+  if (extra !== undefined) return { lines: [{ text: `${/^add/i.test(trimmed) ? 'Add' : 'Set'}-Content: A positional parameter cannot be found that accepts argument '${extra}'.`, type: 'error' }], newState, status: 1 };
+  if (env === 'linux' && isStarshipInit(trimmed) && starshipInstalled(newState)) return { lines: [], newState: startStarship(newState), status: 0 };
+  const plugins = env === 'macos' ? pluginList(trimmed) : undefined;
+  if (plugins !== undefined) return { lines: [], newState: withVariable(newState, 'plugins', plugins), status: 0 };
+  if (env !== 'windows' && startsBlock(trimmed)) return runCompound(newState, trimmed, env);
+  if (env !== 'windows' && /^local(?:\s|$)/.test(trimmed)) return runLocal(newState, trimmed.slice(5), env);
   const assigned = env === 'windows' ? psVariable(newState, trimmed, env) : unixAssignment(newState, trimmed, env);
   if (assigned) return assigned;
   if (env !== 'windows' && /^\[\[\s/.test(trimmed)) return doubleBracket(newState, trimmed, env);
@@ -3748,6 +4909,17 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
   const psEnvSet = trimmed.match(/^\$env:([A-Za-z_][A-Za-z0-9_]*)\s*(\+?=)\s*(.*)$/);
   if (psEnvSet) {
     const [, varName, operator, rawValue] = psEnvSet;
+    // A bare word is a command to PowerShell, not a text: `$env:X = Hello` fails.
+    if (/^[A-Za-z_]\w*$/.test(rawValue) && !PS_BARE_COMMANDS.test(rawValue)) {
+      return {
+        lines: [
+          { text: `${rawValue}: The term '${rawValue}' is not recognized as a name of a cmdlet, function, script file, or executable program.`, type: 'error' },
+          { text: `Un texte s'écrit entre guillemets : $env:${varName} = "${rawValue}"`, type: 'info' },
+        ],
+        newState,
+        status: 1,
+      };
+    }
     // Double quotes expand `$env:X` (`"$env:PATH;C:\outils"`); single quotes keep it literal.
     const shown = varsForEnv(newState.envVars, env);
     const unquoted = rawValue.replace(/^["']|["']$/g, '');
@@ -3769,7 +4941,7 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
   if (psEnvGet) {
     const [, varName] = psEnvGet;
     const shown = varsForEnv(newState.envVars, env);
-    const value = shown[envKey(shown, varName)];
+    const value = own(shown, envKey(shown, varName));
     return {
       lines: value !== undefined
         ? [{ text: value, type: 'output' }]
@@ -3783,7 +4955,20 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
     if (/^(?:"[^"]*"|'[^']*')$/.test(trimmed)) return runSimple(newState, `Write-Output ${trimmed}`, env);
     // `$PROFILE` alone prints the path of the profile script, like PowerShell.
     if (/^\$profile$/i.test(trimmed)) {
-      return { lines: [{ text: PS_PROFILE_DISPLAY, type: 'output' }], newState };
+      return { lines: [{ text: psProfileDisplay(), type: 'output' }], newState };
+    }
+    // `(Get-Content file) -replace 'old', 'new'` → commands/psReplace.ts.
+    const replaced = readPsReplace(trimmed);
+    if (replaced && 'refused' in replaced) {
+      return { lines: [{ text: replaced.refused === 'method' ? 'Cette écriture marcherait dans un vrai PowerShell. Ce terminal-ci ne connaît que -replace \'ancien\', \'nouveau\'.' : replaced.refused === 'quotes' ? 'Entourez de guillemets simples le texte cherché et son remplaçant : -replace \'ancien\', \'nouveau\'.' : 'Ce terminal d\'entraînement ne remplace que des textes simples, sans répétition ni groupe.', type: 'info' }], newState, status: 1 };
+    }
+    if (replaced) {
+      const path = /^\$profile$/i.test(replaced.path) ? PS_PROFILE_PATH : replaced.path;
+      if (!getNode(newState.root, resolvePath(newState, path))) {
+        return { lines: [{ text: `Get-Content: Cannot find path '${displayPathForEnv(resolvePath(newState, path), 'windows')}' because it does not exist.`, type: 'error' }], newState, status: 1 };
+      }
+      const read = cmdCat(newState, [path]);
+      return { lines: read.map((l) => (l.type === 'output' ? { ...l, text: charge(replaced.apply(l.text, chargeSize)) } : l)), newState, status: read.some((l) => l.type === 'error') ? 1 : 0 };
     }
     // `(Get-Content file).Count` — number of lines, the PowerShell `wc -l`.
     const psCount = trimmed.match(/^\(\s*(?:get-content|gc|cat)\s+([^|]+?)\s*\)\.count$/i);
@@ -3844,19 +5029,59 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
   if (env === 'windows') {
     // `$PROFILE` as an argument: a readable path for echo, the file itself otherwise.
     const shown = ['echo', 'write-output', 'write-host'].includes(cmd ?? '');
-    parts = parts.map((p) => (/^\$profile$/i.test(p) ? (shown ? PS_PROFILE_DISPLAY : PS_PROFILE_PATH) : p));
+    parts = parts.map((p) => (/^\$profile$/i.test(p) ? (shown ? psProfileDisplay() : PS_PROFILE_PATH) : p));
   }
   const args = parts.slice(1);
+  const written = env === 'windows' ? undefined : own(newState.shellFunctions ?? {}, parts[0] ?? '');
+  if (written !== undefined) return runShellFunction(parts[0], written, args, newState, env);
 
   // Linux looks commands up case-sensitively: `LS` is not `ls`. (macOS disks and
   // PowerShell ignore case; names with a dash are PowerShell cmdlets.)
   // Only bare names: a path (`./README.md`) keeps its case and is a file, not a command.
   if (env === 'linux' && parts[0] !== cmd && !/[-/\\]/.test(parts[0])) return commandNotFound(parts[0], newState);
 
+  // A command without a file, inside `… | while read …` or a function that is piped to, takes the lines that are left.
+  if (stdinQueue && readsStdin(cmd ?? '', parts.slice(1))) {
+    const rest = stdinQueue.splice(0).join('\n');
+    return runFilter(newState, trimmed, rest, env);
+  }
   // The line held only an empty expansion (`$UNSET`): nothing to run.
   if (cmd === undefined) return { lines: [], newState, status: substitutions.status ?? 0 };
-  const special = env === 'windows' ? unixOnWindows(parts[0], newState) : unixBuiltin(cmd, args, newState, env);
+  if (env === 'windows') {
+    const own1 = own(newState.aliases ?? {}, cmd);
+    // `Set-Alias x 'Set-Location projets'` is accepted, but no command has that name: it fails here.
+    if (own1 !== undefined && /\s/.test(own1)) return commandNotFound(own1, newState);
+    const body = own1 === undefined && !isDefaultAlias(cmd) ? own(newState.psFunctions ?? {}, cmd) : undefined;
+    if (body !== undefined) return runPsFunction(parts[0], body, args, newState, env);
+    if (cmd === '.') return runPsDot(args, newState, env);
+    if (cmd === 'prompt') return { lines: outLines([getPrompt(newState, env)]), newState };
+    // `-PathType Leaf`: the value of a parameter is not the path. `(Get-Location)` is the current folder.
+    const paths = args.filter((a, i) => !/^-[A-Za-z]/.test(a) && !/^-pathtype$/i.test(args[i - 1] ?? ''))
+      .map((a) => (/^\((?:get-location|gl|pwd)\)(?:\.path)?$/i.test(a) ? displayPathForEnv(newState.cwd, env) : a));
+    if (cmd === 'test-path' && paths[0]) {
+      return { lines: outLines([getNode(newState.root, resolvePath(newState, paths[0].replace(/\\/g, '/'))) ? 'True' : 'False']), newState };
+    }
+    if (cmd === 'test-path' && args.length === 1 && args[0] === '') return { lines: outLines(['False']), newState };
+    // `Test-Path $name`, when nothing has that name.
+    if (cmd === 'test-path' && !args.length) {
+      return { lines: [{ text: "Test-Path: Value cannot be null. (Parameter 'The provided Path argument was null or an empty collection.')", type: 'error' }], newState, status: 1 };
+    }
+    if (cmd === 'split-path' && paths[0]) {
+      const at = paths[0].replace(/[\\/]+$/, '').search(/[\\/][^\\/]*$/);
+      const parent = paths[0].slice(0, Math.max(at, 0));
+      return { lines: outLines([args.some((a) => /^-l/i.test(a)) ? paths[0].slice(at + 1) : /^[A-Za-z]:$/.test(parent) ? `${parent}\\` : parent]), newState };
+    }
+    const aliased = runPsAlias(cmd, args, newState);
+    if (aliased) return aliased;
+  }
+  const special = env === 'windows' ? unixOnWindows(parts[0], newState) : powerShellOnUnix(parts[0], newState) ?? unixBuiltin(cmd, args, newState, env);
   if (special) return special;
+
+  // The macOS firewall has no short name: it is started by its path.
+  if (env === 'macos' && parts[0] === SOCKET_FILTER) {
+    const { state: after, ...result } = runMacFirewall(newState, args, runningAsRoot);
+    return { ...result, newState: after };
+  }
 
   const script = scriptCall(parts, env);
   if (script) return runScript(newState, script, env);
@@ -3877,7 +5102,7 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
     writeFile: (s, p, content, append, cmdlet) => writeFromPipe(s, [p], content, append, env, cmdlet),
     expandPath: (s, p) => {
       if (!/[*?[]/.test(p)) return [p];
-      // `C:\Users\user\downloads\*.pdf` = /home/user/downloads/*.pdf, like resolvePath.
+      // `C:\Users\user\Downloads\*.pdf` = /home/user/Downloads/*.pdf, like resolvePath.
       const word = fromWindowsPath(p).replace(/^\/users(?=\/|$)/i, '/home');
       const meta = word.split('').map((c) => c === '*' || c === '?' || c === '[');
       return expandGlob(word, meta, s.cwd, (parts) => {
@@ -3921,7 +5146,7 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
     const runner = commandRunner(newState, env);
     const result = cmd === 'find' ? runFind(args, runner.deps) : runXargs(args, undefined, runner.deps);
     // The commands they start are other processes: only the files they change come back.
-    return { lines: result.lines, newState: { ...newState, root: runner.state().root, git: runner.state().git }, status: result.status };
+    return { lines: result.lines, newState: { ...newState, root: runner.state().root, ...keptOf(runner.state()) }, status: result.status };
   }
   if (cmd === 'rmdir' && env !== 'windows') return cmdRmdir(newState, args, env);
   if (cmd === 'find' && env === 'windows') {
@@ -4013,6 +5238,27 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
       }
       return { ...(cmd === 'ss' ? runSs : runJournalctl)(newState, args, runningAsRoot), newState };
 
+    case 'ip':
+    case 'ufw': {
+      if (env !== 'linux') {
+        const missing = commandNotFound(parts[0], newState);
+        const instead = cmd === 'ip' ? 'ifconfig' : `${SOCKET_FILTER} --getglobalstate`;
+        return { ...missing, lines: [...missing.lines, { text: `${cmd} n'existe que sous Linux. L'équivalent sur macOS : ${instead}`, type: 'info' }] };
+      }
+      if (cmd === 'ip') return { ...runIp(newState, args), newState };
+      const { state: after, ...result } = runUfw(newState, args, runningAsRoot);
+      return { ...result, newState: after };
+    }
+
+    case 'ifconfig':
+    case 'route':
+      if (env === 'windows' && cmd === 'route') return { lines: [{ text: 'route print n\'est pas simulé ici. La passerelle est aussi dans : ipconfig', type: 'info' }], newState, status: 0 };
+      if (env === 'macos') return { ...(cmd === 'route' ? runRoute : runIfconfig)(newState, args), newState };
+      return { ...commandNotFound(parts[0], newState), lines: [...commandNotFound(parts[0], newState).lines, { text: `${cmd} n'est plus installé d'office sous Linux. L'équivalent : ${cmd === 'route' ? 'ip route' : 'ip a'}`, type: 'info' }] };
+
+    case 'ipconfig':
+      return env === 'linux' ? commandNotFound(parts[0], newState) : { ...runIpconfig(newState, args, env), newState };
+
     case 'log':
       if (env !== 'macos') return commandNotFound(parts[0], newState);
       return { lines: [{ text: "Le journal de macOS (log show) n'est pas simulé ici : il compte des millions de lignes. Pour apprendre à lire un journal, passez le terminal sous Linux.", type: 'info' }], newState, status: 0 };
@@ -4101,6 +5347,9 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
     }
 
     case 'whoami':
+      if (env === 'windows' && args.some((a) => /^\/(priv|groups|all)$/i.test(a))) {
+        return { lines: whoamiDetails(args[0].toLowerCase(), newState.user).map((text) => ({ text, type: 'output' as const })), newState };
+      }
       // Under sudo the command runs as root: that is what `sudo whoami` demonstrates.
       return { lines: [{ text: runningAsRoot ? 'root' : newState.user, type: 'output' }], newState };
 
@@ -4110,7 +5359,14 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
       return { ...runId(args, newState.user, env, runningAsRoot, passwd?.type === 'file' ? passwd.content : undefined), newState };
     }
 
+    case 'groups': {
+      if (env === 'windows') return commandNotFound(parts[0], newState);
+      const passwd = getNode(newState.root, ['etc', 'passwd']);
+      return { ...runId(['-Gn', ...args], newState.user, env, runningAsRoot, passwd?.type === 'file' ? passwd.content : undefined), newState };
+    }
+
     case 'hostname':
+      if (args[0] === '-I' && env === 'linux') return { lines: [{ text: `${ownAddresses(newState).join(' ')} `, type: 'output' }], newState };
       return { lines: [{ text: newState.hostname, type: 'output' }], newState };
 
     case 'date': {
@@ -4126,15 +5382,24 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
       if (env === 'windows') {
         return { lines: [{ text: `uname: commande non disponible. Utilisez 'Get-ComputerInfo' sous PowerShell.`, type: 'error' }], newState };
       }
-      if (args.includes('-a')) {
-        return { lines: [{ text: `Linux ${newState.hostname} 5.15.0 #1 SMP x86_64 GNU/Linux`, type: 'output' }], newState };
+      {
+        // Ubuntu 24.04's kernel, as /etc/os-release says which Ubuntu this is.
+        const release = '6.8.0-49-generic';
+        const flags = args.filter((a) => /^-[a-z]+$/.test(a)).join('');
+        if (flags.includes('a')) {
+          return { lines: [{ text: `Linux ${newState.hostname} ${release} #49-Ubuntu SMP x86_64 x86_64 x86_64 GNU/Linux`, type: 'output' }], newState };
+        }
+        // Whatever the order typed, uname prints: system, host, release, machine.
+        const parts: [string, string][] = [['s', 'Linux'], ['n', newState.hostname], ['r', release], ['m', 'x86_64']];
+        const text = parts.filter(([flag]) => flags.includes(flag)).map(([, part]) => part).join(' ') || 'Linux';
+        return { lines: [{ text, type: 'output' }], newState };
       }
-      return { lines: [{ text: 'Linux', type: 'output' }], newState };
 
     case 'history': {
       // In PowerShell, `history` is an alias of Get-History.
       if (env === 'windows') return handleWindows('get-history', args, newState, env, winDeps) ?? { lines: [], newState };
-      const result = runHistory(newState.commandHistory, args, env);
+      // Oh My Zsh shows the whole history, zsh alone the last 16 lines.
+      const result = runHistory(newState.commandHistory, args.length === 0 && env === 'macos' && omzLoaded(newState) ? ['1'] : args, env);
       if (result.history) newState = { ...newState, commandHistory: result.history };
       return { lines: result.lines, newState, status: result.status };
     }
@@ -4161,6 +5426,10 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
       if (env === 'windows') return commandNotFound(parts[0], newState);
       return cmdKillall(args, newState, runningAsRoot);
 
+    case 'pkill':
+      if (env === 'windows') return commandNotFound(parts[0], newState);
+      return cmdPkill(args, newState, runningAsRoot);
+
     case 'kill': {
       // PowerShell's `kill` is an alias of Stop-Process.
       if (env === 'windows') {
@@ -4176,7 +5445,7 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
     case 'help': {
       if (args.length) {
         const target = args[0].toLowerCase();
-        const helpLines = getCmdHelp(target, env);
+        const helpLines = getCmdHelp(target, env, args[0]);
         if (helpLines) return { lines: helpLines, newState };
         return { lines: [{ text: `help: pas d'aide disponible pour '${args[0]}'`, type: 'error' }], newState };
       }
@@ -4189,7 +5458,7 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
     case 'man': {
       if (!args.length) return { lines: [{ text: 'man: quelle commande voulez-vous ?', type: 'error' }], newState };
       const target = args[0].toLowerCase();
-      const manLines = getCmdHelp(target, env);
+      const manLines = getCmdHelp(target, env, args[0]);
       if (manLines) return { lines: manLines, newState };
       return { lines: [{ text: `man: pas de page de manuel pour '${args[0]}'`, type: 'error' }], newState };
     }
@@ -4274,6 +5543,7 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
     case 'resolve-dnsname':
     case 'ssh':
     case 'ssh-copy-id':
+    case 'ssh-keyscan':
     case 'scp':
       return handleNetwork(cmd, args, newState, env, networkIO(env));
 
@@ -4303,6 +5573,20 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
     case 'ai-help':
       return handleAiHelp(args, newState);
 
+    // ── Prompt tools a lesson installed → commands/promptTools.ts ─────────────
+    case 'starship':
+      if (env !== 'linux' || !starshipInstalled(newState)) return commandNotFound(parts[0], newState);
+      return runStarship(args, newState, promptToolDeps(newState, env));
+    case 'git_prompt_info':
+      if (env !== 'macos' || !omzLoaded(newState)) return commandNotFound(parts[0], newState);
+      return { lines: gitPart(newState) ? [{ text: gitPart(newState), type: 'output' }] : [], newState };
+    case 'omz':
+      if (env !== 'macos' || !omzLoaded(newState)) return commandNotFound(parts[0], newState);
+      return runOmz(args, newState, promptToolDeps(newState, env));
+    case 'oh-my-posh':
+      if (env !== 'windows' || !poshInstalled(newState)) return commandNotFound(parts[0], newState);
+      return runPosh(args, newState, promptToolDeps(newState, env));
+
     // ── Windows/macOS aliases & platform commands → commands/windows.ts ───────
     default: {
       const winResult = handleWindows(cmd, args, newState, env, winDeps);
@@ -4311,3 +5595,5 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
     }
   }
 }
+
+provideShell({ run: processCommand, prompt: customPrompt });

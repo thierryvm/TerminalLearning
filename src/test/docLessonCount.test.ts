@@ -1,57 +1,87 @@
 /// <reference types="node" />
 /**
- * Guard: anti-drift du compteur de leçons dans la doc markdown d'ÉTAT PRÉSENT.
+ * Guard: the README and the docs that describe the project as it is today
+ * state the real numbers and the real versions.
  *
- * Contexte : le curriculum est passé à 95 leçons (module « Journaux et détection » ajouté le 22 décembre 2026 :
- * cinq leçons, du premier journal à l'enquête complète), mais un compteur obsolète peut persister
- * dans plusieurs docs. Le garde-fou `seo.test.ts` ne couvre que le HTML/SEO
- * public (numberOfLessons dérivé), pas la doc markdown.
- * Ce test étend la couverture aux fichiers de doc qui affirment un état présent.
+ * Until 22 December 2026 this test only looked for two old lesson counts, so
+ * the README could announce React 18 and Vite 6 long after React 19 and
+ * Vite 8. Everything is now read from the code: curriculum, command
+ * catalogue, career paths, package.json, .nvmrc.
  *
- * Exclus volontairement (traces historiques datées — les "corriger" = falsifier
- * l'historique) : CHANGELOG.md, STORY.md, docs/audits/*, docs/reports/*.
- *
- * Source de vérité : getTotalLessons() (compte réel du curriculum). Si le
- * curriculum change de taille, l'assertion d'ancrage ci-dessous échoue et
- * rappelle de mettre à jour la doc + ce test ensemble.
+ * When it fails, correct the document, never the test. Dated history
+ * (CHANGELOG, STORY, docs/audits, docs/reports) is left out on purpose.
  */
-
-import { readFileSync } from 'fs';
-import { resolve } from 'path';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, it, expect } from 'vitest';
-import { getTotalLessons } from '../app/data/curriculum';
+import { curriculum, getTotalLessons } from '../app/data/curriculum';
+import { commandCatalogue } from '../app/data/commandCatalogue';
+import { CAREER_PATHS } from '../app/data/careerPaths';
 
-const ROOT = resolve(__dirname, '../../');
+const read = (relPath: string) => readFileSync(resolve(process.cwd(), relPath), 'utf-8');
 
-// Fichiers de doc affirmant un état présent du curriculum (≠ historique daté).
-const PRESENT_STATE_DOCS = [
-  'README.md',
-  'CLAUDE.md',
-  'docs/ARCHITECTURE.md',
-  'docs/exports/README.md',
-];
+/** Every number `pattern` captures in the file; fails when there is none, so a rewording can't switch a check off. */
+function numbers(relPath: string, pattern: RegExp): number[] {
+  const found = [...read(relPath).matchAll(pattern)].map((m) => Number(m[1]));
+  expect(found.length, `${relPath}: nothing matches ${pattern}`).toBeGreaterThan(0);
+  return found;
+}
 
-// Détecte un compteur de leçons obsolète "65 lessons" / "65 leçon(s)".
-const STALE_LESSON_COUNT = /8[27][\s-]*(le[çc]on|lesson)/i;
+const pkg = JSON.parse(read('package.json')) as {
+  dependencies: Record<string, string>;
+  devDependencies: Record<string, string>;
+};
+const major = (name: string) => {
+  const range = pkg.dependencies[name] ?? pkg.devDependencies[name];
+  expect(range, `${name} is not in package.json`).toBeDefined();
+  return Number(range.match(/\d+/)![0]);
+};
 
-describe('doc lesson count — anti-drift guard', () => {
-  it('le curriculum compte bien 95 leçons (ancrage source de vérité)', () => {
-    // Si cette assertion casse, le curriculum a changé de taille : mettre à
-    // jour la doc d'état présent ET le pattern de ce test ensemble.
-    expect(getTotalLessons()).toBe(95);
-  });
-
-  it.each(PRESENT_STATE_DOCS)(
-    '%s ne contient aucun compteur "69 leçons/lessons" obsolète',
-    (relPath) => {
-      const content = readFileSync(resolve(ROOT, relPath), 'utf-8');
-      const match = content.match(STALE_LESSON_COUNT);
-      expect(
-        match,
-        match
-          ? `"${match[0]}" trouvé dans ${relPath} — le curriculum compte 70 leçons, pas 69. Corriger l'assertion d'état présent (l'historique CHANGELOG/STORY/audits/reports reste inchangé).`
-          : undefined,
-      ).toBeNull();
+describe('docs of the present state — counters', () => {
+  it.each(['README.md', 'docs/ARCHITECTURE.md', 'docs/exports/README.md', 'public/manifest.webmanifest'])(
+    '%s states the real number of modules and lessons',
+    (file) => {
+      expect(new Set(numbers(file, /(\d+) modules/g))).toEqual(new Set([curriculum.length]));
+      // "12 lessons" of a single module is written "(12 lessons": not a total.
+      expect(new Set(numbers(file, /(?<!\()\b(\d+) (?:lessons|leçons)/g))).toEqual(new Set([getTotalLessons()]));
     },
   );
+
+  it('README: commands and career paths', () => {
+    const commands = commandCatalogue.reduce((sum, c) => sum + c.commands.length, 0);
+    expect(numbers('README.md', /(\d+)\+? documented commands/g)).toEqual([commands]);
+    expect(numbers('README.md', /(\d+) job-oriented paths/g)).toEqual([CAREER_PATHS.length]);
+  });
+});
+
+describe('docs of the present state — versions', () => {
+  const STACK: [string, RegExp, string][] = [
+    ['README.md', /Vite%20(\d+)/g, 'vite'],
+    ['README.md', /badge\/React-(\d+)/g, 'react'],
+    ['README.md', /badge\/Tailwind-v(\d+)/g, 'tailwindcss'],
+    ['README.md', /\| Vite \| (\d+)\.x/g, 'vite'],
+    ['README.md', /\| React \| (\d+)\.x/g, 'react'],
+    ['README.md', /\| React Router \| (\d+)\.x/g, 'react-router'],
+    ['README.md', /\| Tailwind CSS \| (\d+)\.x/g, 'tailwindcss'],
+    ['README.md', /\| Supabase [^|]*\| (\d+)\.x/g, '@supabase/supabase-js'],
+    ['README.md', /\| Sentry [^|]*\| (\d+)\.x/g, '@sentry/react'],
+    ...['CLAUDE.md', 'docs/ARCHITECTURE.md', 'public/llms.txt', 'public/llms-full.txt'].flatMap(
+      (file): [string, RegExp, string][] => [
+        [file, /Vite (\d+)/g, 'vite'],
+        [file, /React (\d+)/g, 'react'],
+        [file, /Tailwind CSS v(\d+)/g, 'tailwindcss'],
+      ],
+    ),
+    ...['CLAUDE.md', 'docs/ARCHITECTURE.md', 'public/llms-full.txt'].map(
+      (file): [string, RegExp, string] => [file, /React Router v(\d+)/g, 'react-router'],
+    ),
+  ];
+
+  it.each(STACK)('%s, %s: the version of %s in package.json', (file, pattern, name) => {
+    expect(new Set(numbers(file, pattern))).toEqual(new Set([major(name)]));
+  });
+
+  it('README asks for the Node.js version of .nvmrc', () => {
+    expect(numbers('README.md', /Node\.js (\d+)/g)).toEqual([Number(read('.nvmrc').trim())]);
+  });
 });

@@ -283,6 +283,8 @@ The natural reaction would have been: "it's logged, not blocked, so it doesn't m
 
 The Hobby plan imposes an honest constraint: Bot Protection stays locked in `log` only mode, with no way to switch to `challenge` or `block` without going Pro. No rate limiting at firewall level, no advanced BotID. We made do. **Two custom rules**, created directly through the Vercel REST API — not through `vercel.json`, because firewall rules live in a separate WAF config. The first blocks known attack paths: `wp-admin`, `xmlrpc`, `.env`, `.git`, `phpmyadmin`, `administrator`, `wordpress`, `adminer`. The second blocks a list of user agents of offensive scanners: `sqlmap`, `nikto`, `nuclei`, `masscan`, `gobuster`, `wpscan`, `acunetix`, `nessus`. `curl`, `wget`, `python-requests` and real browsers get through without any problem. Developers are not hindered; bots are.
 
+*Update, December 2026: `challenge` mode is now open to the free plan. We kept `log`: it risked breaking link previews on WhatsApp or Discord and getting in the way of learners behind a school web filter, to remove only a handful of bots from our statistics.*
+
 The debate we had — and settled without hesitation: **no geo-blocking**. Blocking China or Russia would have been an easy win on the metrics, but Terminal Learning targets an international audience, and one day a developer on the move, an expat student or someone behind a VPN would have been blocked for the wrong reason. The firewall filters behaviours, not origins.
 
 The tests in production confirmed the expected behaviour: `/wp-admin` returns 403 with the `x-vercel-mitigated: deny` header, `sqlmap` as user agent returns 403, the homepage stays at 200, a normal browser stays at 200. Zero false positives identified.
@@ -796,6 +798,48 @@ After eight lessons spent looking for flaws, it was time to change chairs. A def
 
 The last lesson sets a deliberate trap. One address fails eighteen times and draws all the attention. Another fails six times, then gets in. Many failed investigations come down to this gap: people looked at the noise instead of searching for the proof.
 
+### Who is at the other end? (22 December 2026)
+
+The module on networks turns around a single question: who are we really talking to? An open port, a server key, the address of a sender: each time, the machine claims something, and the learner finds out how to check it another way.
+
+The review played the same trick on us. A Windows exercise passed all its tests, while the command it taught was failing: the test typed the right answer without looking at the screen. We had taken the machine at its word. The test now reads what is displayed.
+
+### At home (22 December 2026)
+
+Thierry was almost sure that a lesson on customising the terminal already existed. It did not: it had been waiting on the roadmap since September.
+
+It still needed a place. A separate module would have looked like a bonus. So the two lessons follow the one on the configuration file: learners have just learnt where to write, and we show them why it is pleasant. And when they change their prompt, it really changes before their eyes.
+
+### The beginner who breaks everything (22 December 2026)
+
+Thierry asked for a full pass with a simple brief: behave like someone who knows nothing about it. Click everywhere, type things wrong, try what is forbidden. And use the occasion to judge the new AI models.
+
+The most embarrassing part was not a crash. It was the “well done” given to a dangerous command, such as `chmod -R 777 .`. A site that teaches and applauds a bad habit does worse than saying nothing. The fixes started there, before the missing commands.
+
+### The rulebook nobody read any more (22 December 2026)
+
+After each incident, we added a rule to the file the AI reads again at the start of every session. Nobody ever removed one. Thierry asked for an audit: the file stated things that were false, and the same instruction came up three times.
+
+We applied to the AI what we ask of our lessons: say little, at the right time. A rule about exercises now only shows up in front of an exercise.
+
+### The bonus that deserved its own door (22 December 2026)
+
+In the morning, we had decided that a separate module for customising the terminal would look like a bonus. In the evening, Thierry asked the right question: and someone who comes only for that, where do they look?
+
+We had arranged these lessons by our own logic, the logic of the syllabus, not by theirs. So they moved to their own module, open without conditions. Thierry also found the original colours too bright: the last lesson teaches how to choose your own, and the terminal judges only one thing, whether the text can be read.
+
+### The iPhone that was not one (23 December 2026)
+
+The terminal's key bar had passed all its tests on an “iPhone”. Except that this iPhone was a Chrome with the dimensions of a phone. Thierry wanted a reliable solution, so we ran the site in the real Safari, on an iPhone simulated by a Mac lent by GitHub.
+
+The robot pressed `|`. Nothing. The screenshot showed why: Safari's floating buttons sat on top of our keys. Our test checked that the keyboard did not hide them, and it was right. It simply was not looking at the right culprit.
+
+### Two hundred photos before noon (23 December 2026)
+
+“Did you really look at what the others do?” Thierry asked before going to bed. We compared the 8 career paths with the courses for the same jobs, and the same gap came up almost everywhere: scripts.
+
+The terminal had to come first, since it answered “not simulated” to the smallest loop. Then came the lessons, with one fixed idea: a loop does not only make you fast, it makes your mistakes fast too. So the lesson on renaming lets the learner lose made-up photos, if they all get the same name. After that, the dry run needs no recommending.
+
 ---
 
 ## Open epilogue
@@ -811,4 +855,4 @@ This journal will keep being written as long as the project keeps being built. T
 ---
 
 *Terminal Learning is an open source project, built by volunteers in Belgium.*
-*Last updated: 22 December 2026.*
+*Last updated: 23 December 2026.*

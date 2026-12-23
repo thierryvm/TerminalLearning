@@ -5,6 +5,330 @@
 
 ---
 
+## 📜 23 December 2026 — A module to write real scripts
+
+*Scripts & automation module · 6 lessons · French and English · three systems*
+
+**The challenge:** nearly every course compared with the 8 career paths teaches scripts. Here, a single lesson mentioned them.
+
+**The decision:** six lessons, right after Variables & Scripts: decide with `if`, repeat with a loop, take an argument and return a code, rename many files after a dry run, read a list line by line, then a mission that never names the command. Every exercise can be played in bash, zsh and PowerShell, and refuses the answers that damage files. Along the way, the terminal learns `Rename-Item -WhatIf`, which shows a renaming without doing it.
+
+**The impact:** 16 modules, 111 lessons. The 8 career paths go through these lessons, and two skills that were waiting for this module can now be learned: replaying an analysis, renaming in bulk.
+
+---
+
+## 🪟 23 December 2026 — Loops come to Windows
+
+*Engine · PowerShell · second step of the Scripts module*
+
+**The challenge:** loops and conditions worked on Linux and macOS, not in PowerShell. A learner on Windows would have followed the scripting lessons without being able to practise them.
+
+**The decision:** `foreach`, `if`, `for`, `while`, `do`, functions and scripts with parameters (`param`) really run. A variable keeps a number, a list or files, with their properties (`.Name`, `.Extension`…), which makes it possible to rename many files with `Rename-Item`. The expected answers come from a real PowerShell 7.7.1. What is not simulated (`switch`, `try`) says so clearly.
+
+**The impact:** the three systems are ready for the scripting lessons, which come next.
+
+---
+
+## 🔁 23 December 2026 — The terminal runs loops
+
+*Engine · bash and zsh · first step of the Scripts module*
+
+**The challenge:** a loop or a condition got an apology: “not simulated”. Scripts, the most common gap of the 8 career paths, could not be taught.
+
+**The decision:** `if`, `for`, `while`, `until`, functions, `read` and `set -e` now really run, typed at the prompt or in a script written over several lines. The expected answers come from real bash 5.2 and zsh 5.9. A loop without end stops with an explanation instead of freezing the page. What is not simulated (`case`, `((…))`, PowerShell loops) says so clearly.
+
+**The impact:** the terminal is ready, on Linux and macOS, for the lessons on scripts. PowerShell comes next.
+
+---
+
+## 🧭 23 December 2026 — The 8 career paths compared with courses for the same job
+
+*Career paths · 8 paths · 3 free resources added*
+
+**The challenge:** only the ethical hacking path had been compared with the courses in its field. Nothing said what the others lacked to prepare for a real job.
+
+**The decision:** every path was set against the published programmes for the same job, with sources. The verdict is written in plain words: none is enough on its own to do the job. The most common gap, writing scripts, moves to the top of the plan. Python for data will start later, with a single trial lesson. Until then, the Data path points to three free Python and SQL courses.
+
+**The impact:** the order of the next lessons follows what the jobs ask for. The comparison becomes a rule of the project, to be repeated every year.
+
+---
+
+## 🔗 23 December 2026 — Command pages and lessons that answer each other
+
+*Reference · cron lesson · French and English*
+
+**The challenge:** the page of a command led to no lesson, and a lesson did not say where to find all its options. And the most searched pages, such as `cron` or `git pull`, showed few real cases.
+
+**The decision:** each lesson opens the pages of its commands, and each page leads to the lesson where you practise. The cron, git add, git pull, git clone, git branch, zip, tree, kill, chown and brew pages gain concrete examples. The cron lesson gives the schedules people ask for most and explains why a script works by hand but not in cron.
+
+**The impact:** from “how do I write this?” to “I am practising” in one click, both ways.
+
+---
+
+## 📱 23 December 2026 — The real Safari shows what it hides
+
+*Terminal on a phone · lessons and exams · test on a simulated iPhone*
+
+**The challenge:** on a phone, a bar offers the keys that are hard to find, such as `|` or `~`. It had only been checked in an imitation of an iPhone. In the real Safari, with the keyboard open, the browser's floating buttons covered half of it: aiming at `|` touched Safari, not the terminal.
+
+**The decision:** when the keyboard opens for the terminal, the app settles in the room left above it. And every change to the app now goes through the Safari of a simulated iPhone before going online. The robot types there with a finger, on the iPhone's keyboard.
+
+**The impact:** the command line and the keys stay visible and usable. The test is free; it does not replace a real phone for speed or for the installed app.
+
+---
+
+## 🚪 23 December 2026 — A more direct way in
+
+*Home page · privacy · French and English*
+
+**The challenge:** the text of the home page only appeared once the code had loaded: a robot that does not run JavaScript received an empty page. The “Start” button led to a dashboard, while a beginner expects their first lesson. And our own visits were mixed with those of the learners.
+
+**The decision:** the home page is served with all its text, in both languages, with nothing changed on screen. “Start” opens the first lesson for a newcomer, and the dashboard for anyone who has already made progress, chosen a path or created an account. The Privacy page has a button to stop being counted in the audience measurement.
+
+**The impact:** the home page can be read before the application even starts, and anyone can refuse to be counted in one click.
+
+---
+
+## 🎨 22 December 2026 — A module for a terminal you like
+
+*Make your terminal your own · 1 module · 1 lesson · 15 modules and 105 lessons in total*
+
+**The challenge:** the lessons on shortcuts, the prompt and themes sat in the middle of Variables & Scripts. Anyone who came only to decorate their terminal could not find them. And a ready-made theme imposes its colours, sometimes too bright.
+
+**The decision:** they now have their module, “Make your terminal your own”, open to everyone without prerequisites. A fourth lesson goes further: choose your segments, find your colours, write your own theme with Starship, Oh My Zsh or Oh My Posh. The terminal draws the learner's theme, compared with the real tools, and warns when a text becomes unreadable.
+
+**The impact:** a module you find at first glance. Lessons already passed stay passed, and the old links lead to the right page.
+
+---
+
+## 🧹 22 December 2026 — Shorter instructions for the AI that codes the project
+
+*Behind the scenes · `CLAUDE.md` · 318 lines down to about a hundred*
+
+**The challenge:** the rules file Claude reads in every session had swollen to 318 lines, while the official documentation advises staying under 200. A few sentences were no longer true.
+
+**The decision:** the file keeps what is useful every time. The rest loads when Claude opens the files concerned (lessons, interface, security, public texts) or is read on demand in `docs/processes`. The clean-up loosened no rule. Only one changed afterwards, by Thierry's decision: Claude publishes on its own what has passed every check, and still asks for his approval on security, the database and spending.
+
+**The impact:** a test now refuses a file that is too long, or a rule that targets a file that no longer exists.
+
+---
+
+## 🔗 22 December 2026 — A shared link finally says what it holds
+
+*Sharing · every page · French and English*
+
+**The challenge:** shared on WhatsApp, LinkedIn or Discord, every page showed the same picture, in French even for the English pages. An invitation to join a class or a certificate looked like the home page.
+
+**The decision:** every page now has its own picture, with its title, its colour and its icon. These pictures are drawn at each release from the texts of the site, and the terminal of the home page shows the answers of the real simulator.
+
+**The impact:** you know what you are opening before you click. The name of a certificate holder never appears in the preview.
+
+---
+
+## 📱 22 December 2026 — Every key the exercises need, on a phone
+
+*Terminal · mobile · PowerShell*
+
+**The challenge:** on a phone, the key bar above the keyboard had been designed for Linux. `\`, `{ }`, `( )`, `[ ]`, `_`, `=` or `:` were not on it, although more than half of the Windows exercises need at least one.
+
+**The decision:** the bar now holds every special character the exercises use, and their order follows the chosen system: on Windows, `\` comes right after `|`. A test compares the bar with the answers of every lesson.
+
+**The impact:** no more digging through the phone keyboard to type a Windows path or a PowerShell block.
+
+---
+
+## ✨ 22 December 2026 — Themes, and the Git branch in plain sight
+
+*Variables & Scripts · 1 lesson · 104 lessons in all*
+
+**The challenge:** learners could draw their own prompt, but not install the one everybody admires: coloured segments, icons, and the Git branch always visible. The tools that draw it were named, never tried.
+
+**The decision:** a third lesson follows the prompt. Each system has its tool: Starship on Linux, Oh My Zsh on a Mac, Oh My Posh on Windows. The terminal of the application shows three themes to choose from on each system, copied from the real tools, with no font to install. The exercise ends with a secret menu: a `menu` command that shows your own memo.
+
+**The impact:** a terminal you want to come back to, and a branch you can no longer mix up. The lesson also recalls that a theme is a program, to be taken from its source.
+
+---
+
+## 🔒 22 December 2026 — The terminal refuses what a real machine would refuse
+
+*Network · SSH · PowerShell · AI module*
+
+**The challenge:** a made-up address always answered, `ssh-keygen` created the key without asking anything, bash and zsh accepted PowerShell commands, a `.ps1` script ran without permission, and the AI module passed answers that missed the point, such as a commit “maj”.
+
+**The decision:** a name that cannot exist fails with the tool's own message. `ssh-keygen` asks its questions, and the passphrase stays invisible. On Windows, `.\bonjour.ps1` first needs `Set-ExecutionPolicy`. The AI module expects a precise answer and says what is missing. A typo that looks like a real address still answers: the simulator has no directory of the web.
+
+**The impact:** the errors the learner reads here are the ones they will meet.
+
+---
+
+## 🧭 22 December 2026 — Exercises and a terminal that give less away
+
+*Logs · comparison · network · permissions*
+
+**The challenge:** a ranking full of times and numbers, an investigation that listed every answer or a backwards comparison all passed. `ping -c 4` sent 3 packets, and `chmod 000` did not stop you reading your own file.
+
+**The decision:** these answers no longer pass, and the learner is told why. `ping` follows the number asked, `help` covers the network commands and `git`, permissions apply to the owner too, and `sort f > f` empties `f`, as in a real shell. On Windows, the lesson's `.sh` script is run with `bash`, as the instruction says.
+
+**The impact:** what the learner picks up here also holds on a real machine.
+
+---
+
+## ✏️ 22 December 2026 — A beginner's first moves
+
+*Terminal · PowerShell and bash*
+
+**The challenge:** very simple commands failed: `Rename-Item`, `ren`, `cd..`, `pkill`, and `Copy-Item` without a destination answered with a Linux message.
+
+**The decision:** the terminal now understands them. Faced with `rm -rf / --no-preserve-root`, it explains why nothing is deleted, instead of staying silent.
+
+**The impact:** the commands shown in the lessons about processes and files answer.
+
+---
+
+## 🔎 22 December 2026 — The terminal answers more truthfully
+
+*Terminal · help · PowerShell and bash*
+
+**The challenge:** some answers misled a beginner: `crontab -r` removed nothing, `sudo -i` announced root without giving it, PowerShell listed Linux variables, and `help sort` knew nothing.
+
+**The decision:** these commands now say what really happens. `help` knows `sort`, `uniq`, `cut`, `diff`, `find` and `sha256sum`, and two lesson examples are corrected.
+
+**The impact:** what the theory shows and what the terminal answers contradict each other less.
+
+---
+
+## 🌿 22 December 2026 — Each folder keeps its Git repository
+
+*Terminal · Git module · three systems*
+
+**The challenge:** the terminal only knew one repository at a time. Creating or cloning a second project made the first one “disappear”, and commands named by the lessons answered “not a git command”.
+
+**The decision:** each folder keeps its repository. `git revert` and aliases (`git config alias.lg`) work, and a real command not played here, such as `git reflog`, is reported as “not simulated”.
+
+**The impact:** a beginner can follow the theory from end to end without losing their exercise.
+
+---
+
+## 🧪 22 December 2026 — A “well done” has to be earned
+
+*Exercises · terminal · three systems*
+
+**The challenge:** a full pass over the application, with a beginner's reflexes, showed praise given by mistake: `chmod -R 777 .`, `chown -R` on the whole system, a `Test` folder instead of `test` on Linux, a script that prints the word “date” instead of the date, or a `git stash drop` that destroys the work. It also found names such as `constructor` that crashed the page.
+
+**The decision:** these answers no longer pass, and the terminal explains why. `ping -c` asks for its number, and `$env:PRENOM = Alice` without quotes fails as it does in PowerShell. Special names are treated as ordinary names.
+
+**The impact:** right answers pass as before, and bad habits are no longer rewarded.
+
+---
+
+## 👤 22 December 2026 — The terminal carries your first name
+
+*Terminal · lessons · profile*
+
+**The challenge:** signed in or not, the student was always called `user`. A first attempt, in December, had broken the lessons on permissions: the terminal carried the student's name, but the files still belonged to `user`.
+
+**The decision:** signed-in students see their first name wherever a real system writes it: the prompt, the home folder, `whoami`, `ls -l`, git, and the lesson examples beside it. A nickname can be chosen on the Profile page, with a preview. The name is cleaned up (no accents, 16 characters at most) and never comes from the email address. Behind the scenes, exercises are still judged on the `user` account: the name is only a view.
+
+**The impact:** `PS C:\Users\thierry>` instead of `PS C:\Users\user>`. A test replays the answer to every exercise under seven names, on the three systems. Visitors keep `user`.
+
+---
+
+## 🪟 22 December 2026 — The home folder of a real Windows PC
+
+*Terminal · lessons · Windows mode*
+
+**The challenge:** in Windows mode, `Get-ChildItem` showed `.bashrc`, `.profile` and `.zshrc`. Those are the configuration files of Linux and macOS: a new PC does not have them. The folders Windows creates for every account were missing too.
+
+**The decision:** these three files are gone from Windows mode. The home folder now holds `Contacts`, `Desktop`, `Documents`, `Downloads`, `Favorites`, `Links`, `Music`, `Pictures`, `Saved Games`, `Searches` and `Videos`, with the `d-r--` mode PowerShell shows for them. The lessons and the home page follow, in French and in English.
+
+**The impact:** learners on Windows find the folders of their own computer in the lesson. Lessons already passed stay passed.
+
+---
+
+## 🎨 22 December 2026 — A terminal you like
+
+*Variables & Scripts · 2 lessons · 103 lessons in all*
+
+**The challenge:** the lesson on `~/.bashrc` showed the configuration file, then stopped there. Nothing explained how to create your own shortcuts, or how to change what the terminal shows before each command.
+
+**The decision:** two lessons placed right after it, once learners know where to write. “Aliases — Your own shortcuts” has them keep a shortcut for good, after a safety copy. “The prompt — A terminal you like” has them draw their own prompt, in colour, and the terminal of the application really shows it. Each system has its own way: `PS1` on Linux, `PROMPT` on a Mac, a `prompt` function in PowerShell. Starship, Oh My Posh and Oh My Zsh are introduced, not simulated.
+
+**The impact:** 103 lessons in French and in English, linked to the development and system administration paths. The expected answers were captured in real bash, zsh and PowerShell. Along the way, the lists inside the boxes of every lesson now show one line per item.
+
+---
+
+## 🛡️ 22 December 2026 — Three touches you hardly see
+
+*Home page · AI tutor · privacy*
+
+**The challenge:** the home page animations showed answers the terminal does not give. A browser that blocks storage raised an error on the pages with the tutor. And the speed measurements sent to error tracking kept identifiers in the addresses.
+
+**The decision:** the animations only show what the terminal displays, and a test replays their commands. The tutor reads blocked storage as “no key”. Addresses are cleaned before they are sent, and the IP address is no longer asked for.
+
+**The impact:** a home page that tells the truth, less data sent, and one error fewer.
+
+---
+
+## 📁 22 December 2026 — Documents gets its capital letter
+
+*Terminal · lessons · three systems*
+
+**The challenge:** the terminal kept the student's files in `documents` and `downloads`. No new computer has these names: Ubuntu, macOS and Windows write `Documents` and `Downloads`. And on a Mac, `ls` also shows `Desktop`, `Library`, `Movies`, `Music`, `Pictures` and `Public`.
+
+**The decision:** the three systems now carry the real names, in the terminal, the lessons, the exercises and the exams, in French and in English. Capital letters behave as in real life: `cd documents` fails on Linux, but opens `Documents` on a Mac and on Windows. A note in the `cd` lesson explains it. `ls` also follows the order of each system, and `ls -l` shows the `staff` group on a Mac.
+
+**The impact:** what students see in the lesson looks like what they will see at home. Lessons already passed stay passed.
+
+---
+
+## 🍎 22 December 2026 — On a Mac, the home folder is in /Users
+
+*Terminal · lessons · macOS mode*
+
+**The challenge:** in macOS mode, `pwd` answered `/home/user`, as on Linux. A real Mac keeps its accounts in `/Users`. Learners were therefore taught a path that does not exist on their machine.
+
+**The decision:** the macOS terminal now works in `/Users/user`, and `/home/user` answers “no such file or directory” there, as on a Mac. The change covers every command that prints a full path, the Tab key and the lessons, in French and in English. The expected answers were captured in a real zsh, which revealed two other gaps, fixed too: `cd -` shortens the home folder to `~`, and the prompt becomes that of a new Mac, `user@terminal-lab ~ %`, taken from Apple's own file. The former `➜` arrow came from a theme you have to install yourself.
+
+**The impact:** each of the three systems shows its real path: `/home/user`, `/Users/user` and `C:\Users\user`. Learners' progress is not affected.
+
+---
+
+## 🧭 22 December 2026 — The very first lesson no longer whispers the answer
+
+*Exercises · Navigation*
+
+**The challenge:** one exception had survived the rewriting of the exercises. The first lesson still said "Type `help`". The automatic test let it through on purpose, and a screenshot was the reminder.
+
+**The decision:** no more exceptions. Students display the list of commands, find the one that creates a folder in it, then open its help page. The test is stricter: an instruction can no longer name the program to type, and a hint can no longer start with it.
+
+**The impact:** from the first minute, students learn to search. Three hints that said too much were rewritten, on the three systems and in both languages.
+
+---
+
+## 🔍 22 December 2026 — What is written must be true
+
+*README · home page · FAQ · share image*
+
+**The challenge:** the application moves fast, and what describes it did not always keep up. The GIFs of the README showed 64 lessons instead of 101, the share image announced 8 modules instead of 14, and the roadmap still listed the certificate and the evaluations as work in progress.
+
+**The decision:** check everything against the code, then hand the watch over to the tests. The two GIFs are now filmed in the application itself, and a test replays their commands. The numbers and versions of the README are compared with the code on every change. The README also says what is not ready: the connection to school platforms stays closed.
+
+**The impact:** an outdated number now blocks the release. The home page speaks of a simulated terminal, because it is one: it answers like the real one, with no risk for your computer.
+
+---
+
+## 🌐 22 December 2026 — Network security, what the machine shows to others
+
+*New module · 6 lessons · 101 lessons in total*
+
+**The challenge:** the Ethical hacking path knew how to search a machine from the inside. It said nothing about what it shows to the network: a forgotten port, a fake server, an email sent by someone else.
+
+**The decision:** a fourteenth module, on made-up machines. You read your addresses, spot a port open to everyone, unmask a sender and a lookalike domain, compare the fingerprint of a server, set a firewall without locking yourself out. The sixth lesson is a complete audit. No scanning tool is simulated, and the theory recalls that a written agreement is required. The terminal learns `ip`, `ufw` and `ssh-keyscan`, with their macOS and Windows equivalents.
+
+**The impact:** 14 modules, 101 lessons and 96 commands, in French and in English. Three career paths lead to it: cybersecurity, system administration and ethical hacking. A review replayed about 150 series of commands, right and wrong: two dead ends and about ten inaccuracies were fixed before going live.
+
+---
+
 ## 📦 22 December 2026 — Free up a disk, make an archive
 
 *Files module · 95 lessons · four career paths*
@@ -107,9 +431,9 @@
 
 **The challenge:** doing the course again from the start was impossible. The “Reset” button of a lesson gave a fresh terminal, but still said “Exercise already done”. And putting everything back to zero would have closed the modules already earned.
 
-**The decision:** “Reset” now shows the exercise as on the first day. The dashboard gains “Start over”, with a confirmation: the lessons are to do again, and are archived instead of erased. What was passed once therefore keeps its modules open, on every device of the account.
+**The decision:** “Reset” now shows the exercise as on the first day. The dashboard gains “Start over”, with a confirmation: the lessons are to do again, and are archived instead of erased. What was passed once therefore keeps its modules open, on every device of the account. Each module already started also has its own “Start this module over” button, which leaves the others as they are.
 
-**The impact:** the progress shown goes back to 0, nothing closes. Homework, path exams and certificates do not move. 19 new tests, including a restart made offline and another one started in the middle of a sync.
+**The impact:** the progress shown goes back to 0, nothing closes. Homework, path exams and certificates do not move. 29 new tests, including a restart made offline and another one started in the middle of a sync.
 
 ---
 

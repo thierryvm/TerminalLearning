@@ -101,6 +101,20 @@ const SITEMAP_URLS = [
   { path: '/app/learn/variables/scripts',       changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/variables/cron',          changefreq: 'monthly', priority: '0.8' },
 
+  // Module: Scripts & automatisation
+  { path: '/app/learn/scripts/conditions',              changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/scripts/boucles',                 changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/scripts/arguments',               changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/scripts/renommer',                changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/scripts/lire-une-liste',          changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/scripts/mission-scripts',         changefreq: 'monthly', priority: '0.8' },
+
+  // Module: Personnaliser son terminal
+  { path: '/app/learn/personnaliser/raccourcis',         changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/personnaliser/invite',             changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/personnaliser/themes',             changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/personnaliser/theme-perso',        changefreq: 'monthly', priority: '0.8' },
+
   // Module: Réseau & SSH
   { path: '/app/learn/reseau/ping', changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/reseau/curl', changefreq: 'monthly', priority: '0.8' },
@@ -156,6 +170,12 @@ const SITEMAP_URLS = [
   { path: '/app/learn/journaux/force-brute',                        changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/journaux/journal-web',                        changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/journaux/mission-enquete',                    changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/securite-reseau/adresses-reseau',               changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/securite-reseau/ports-exposes',                 changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/securite-reseau/dns-domaines-trompeurs',        changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/securite-reseau/empreinte-serveur',             changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/securite-reseau/pare-feu',                      changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/securite-reseau/mission-reseau',                changefreq: 'monthly', priority: '0.8' },
 ];
 
 function renderUrl({ path, changefreq, priority, isLanding }) {
@@ -165,7 +185,7 @@ function renderUrl({ path, changefreq, priority, isLanding }) {
     <image:image>
       <image:loc>${BASE}/og-image.png</image:loc>
       <image:title>Terminal Learning — Apprends le terminal pas à pas</image:title>
-      <image:caption>Interface de l'application avec émulateur terminal interactif</image:caption>
+      <image:caption>Maîtrise le terminal pas à pas, avec un terminal qui répond à pwd et ls</image:caption>
     </image:image>`
     : '';
   return `  <url>

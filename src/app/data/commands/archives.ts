@@ -153,7 +153,7 @@ export function runTar(args: string[], deps: ArchiveDeps): ArchiveResult {
   }
   // Each pattern is tried on each name: a handful is enough here, and keeps the terminal quick.
   if (asked.exclude.length > MAX_PATTERNS) return notSimulated('tar', '--exclude');
-  // `C:\…` or `documents\a.txt`: tar writes its names with `/`.
+  // `C:\…` or `Documents\a.txt`: tar writes its names with `/`.
   const clean = (typed: string) => (env === 'windows' ? typed.replace(/\\/g, '/') : typed).replace(/(.)\/+$/, '$1');
   const lines: OutputLine[] = [];
 

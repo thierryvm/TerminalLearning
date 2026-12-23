@@ -1,12 +1,12 @@
 import type { CSSProperties } from 'react';
 import { Link, useParams } from 'react-router';
 import {
-  ArrowLeft, ArrowRight, BarChart3, BookOpen, Check, Code2, Compass, ExternalLink, Flag, GraduationCap, Hourglass,
-  LifeBuoy, Palette, Scale, Server, ShieldCheck, Terminal, Target, type LucideIcon,
+  ArrowLeft, ArrowRight, BookOpen, Check, Compass, ExternalLink, Hourglass, Scale, Terminal, Target,
 } from 'lucide-react';
 import { curriculum } from '../../data/curriculum';
 import { findCareerPath, type CareerPath } from '../../data/careerPaths';
 import { MODULE_ICONS } from '../../data/moduleIcons';
+import { PATH_ICONS } from '../../data/pathIcons';
 import { usePageSEO } from '../../hooks/useLessonSEO';
 import { setCareerPath, useCareerPath } from '../../lib/careerPathChoice';
 import { useLocale } from '../../i18n/locale';
@@ -26,18 +26,6 @@ const linkFocus =
   'rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--github-bg)]';
 
 type Lit = CSSProperties & { '--env-glow'?: string; '--tl-accent'?: string };
-
-/** One icon per job: a quick landmark in the list (Compass for a path added later). */
-const PATH_ICONS: Record<string, LucideIcon> = {
-  developpeur: Code2,
-  'admin-systeme-devops': Server,
-  data: BarChart3,
-  cybersecurite: ShieldCheck,
-  'hacking-ethique': Flag,
-  'support-informatique': LifeBuoy,
-  'creatifs-bureautique': Palette,
-  'enseignants-etudiants': GraduationCap,
-};
 
 function stepModules(path: CareerPath) {
   return path.steps.flatMap((step) => {

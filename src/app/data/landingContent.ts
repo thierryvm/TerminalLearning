@@ -12,8 +12,8 @@ import type { SelectedEnvironment } from '../context/EnvironmentContext';
 // landing page only needs the totals, not the full data. A drift test in
 // `src/test/landingTotals.test.ts` re-imports both and fails if these
 // constants get out of sync with the actual catalogue/curriculum.
-export const TOTAL_LESSONS = 95;
-export const TOTAL_COMMANDS = 93;
+export const TOTAL_LESSONS = 111;
+export const TOTAL_COMMANDS = 96;
 /** Count of environments with `status: 'active'` in `types/curriculum.ts`. */
 export const ACTIVE_ENVIRONMENTS_COUNT = 3;
 
@@ -22,8 +22,8 @@ export const ACTIVE_ENVIRONMENTS_COUNT = 3;
 export const FEATURES = [
   {
     icon: Terminal,
-    title: 'Émulateur terminal réel',
-    description: 'Pratique les commandes dans un vrai terminal interactif — pas de la théorie, de la pratique.',
+    title: 'Un terminal pour pratiquer',
+    description: 'Tape de vraies commandes dans un terminal simulé, qui répond comme celui de ton système. Rien ne risque de casser.',
   },
   {
     icon: BookOpen,
@@ -64,9 +64,12 @@ export const ROADMAP_AVAILABLE: readonly RoadmapGroup[] = [
   {
     group: 'Apprendre',
     items: [
-      '13 modules progressifs, de la navigation à la cybersécurité',
+      '16 modules progressifs, de la navigation à la cybersécurité',
       'Un terminal où pratiquer : pipes, redirections, scripts, Git',
+      'Des scripts qui décident et qui répètent, en bash et en PowerShell',
       'Trier, compter, découper et comparer du texte, avec de vraies questions',
+      'Ton terminal à ton goût : raccourcis, invite, et un thème à tes couleurs',
+      'La sécurité des deux côtés : attaquer, détecter, protéger un réseau',
       `Une référence de ${TOTAL_COMMANDS}+ commandes, chaque exemple essayable`,
       'Linux, macOS et Windows : chaque leçon s\'adapte à ton système',
     ],
@@ -78,6 +81,7 @@ export const ROADMAP_AVAILABLE: readonly RoadmapGroup[] = [
       'Tout le site et l\'application en français et en anglais',
       'Un espace enseignant sur demande : classes, code d\'invitation, devoirs',
       'Des leçons réussies vérifiées par le serveur, visibles par l\'enseignant',
+      'Des évaluations de l\'enseignant et une attestation à partager',
     ],
   },
   {
@@ -95,32 +99,22 @@ export const ROADMAP_IN_PROGRESS: readonly RoadmapGroup[] = [
   {
     group: 'Hacking éthique : attaquer pour mieux défendre',
     items: [
-      'Module Sécurité offensive complet : 8 leçons, du mandat au rapport',
-      'Module Journaux et détection : 5 leçons, dont une enquête complète',
-      'La suite : comprendre le réseau, côté attaque et côté défense',
       'Des épreuves sans indice, puis un certificat',
     ],
   },
   {
     group: 'Des parcours métier qui valident',
     items: [
-      'Des épreuves sans indice sur trois niveaux, en commençant par Développeur·se',
-      'Un certificat PDF quand un niveau est réussi',
-    ],
-  },
-  {
-    group: 'L\'espace enseignant, la suite',
-    items: [
-      'Des notes et des appréciations de l\'enseignant',
-      'Une attestation PDF de ce que l\'élève a réussi',
+      'L\'épreuve du niveau 1 est en ligne ; les niveaux 2 et 3 arrivent',
+      'Un certificat quand un niveau est réussi',
     ],
   },
   {
     group: 'Des bases au niveau intermédiaire',
     items: [
       'sed, awk, et les éditeurs nano et vim',
-      'Écrire ses premiers scripts',
-      'Une mission sans indice à la fin de chaque module (Fichiers et Lecture sont en ligne)',
+      'Les fichiers CSV, et le diagnostic d\'un poste Windows',
+      'Une mission sans indice à la fin de chaque module (déjà là : Fichiers, Lecture, Scripts, Journaux, Sécurité réseau)',
     ],
   },
   {
@@ -133,12 +127,6 @@ export const ROADMAP_IN_PROGRESS: readonly RoadmapGroup[] = [
 ];
 
 export const ROADMAP_PLANNED: readonly RoadmapGroup[] = [
-  {
-    group: 'Personnaliser son terminal',
-    items: [
-      'Alias, invite de commande et couleurs à ton goût',
-    ],
-  },
   {
     group: 'Encore plus de langues',
     items: [
@@ -227,12 +215,15 @@ export const MODULE_PREVIEWS: ModulePreview[] = [
   { id: 'processus', title: 'Processus', description: "Gère les programmes en cours d'exécution", iconName: 'Cpu', color: '#ef4444', level: 2, firstLessonId: 'ps', lessonCount: 4 },
   { id: 'redirection', title: 'Redirection & Pipes', description: 'Chaîne les commandes et redirige les flux de données', iconName: 'GitMerge', color: '#06b6d4', level: 2, firstLessonId: 'redirection-sortie', lessonCount: 4 },
   { id: 'variables', title: 'Variables & Scripts', description: "Maîtrise les variables d'environnement, les fichiers de config et l'automatisation", iconName: 'Code2', color: '#f59e0b', level: 3, firstLessonId: 'env-vars', lessonCount: 7 },
+  { id: 'scripts', title: 'Scripts & automatisation', description: "Conditions, boucles, arguments, renommage en série : fais travailler l'ordinateur à ta place", iconName: 'Repeat', color: '#facc15', level: 3, firstLessonId: 'conditions', lessonCount: 6 },
+  { id: 'personnaliser', title: 'Personnaliser son terminal', description: 'Raccourcis, invite, thèmes, couleurs : un terminal à ton goût, sur Linux, macOS et Windows', iconName: 'Palette', color: '#818cf8', level: 3, firstLessonId: 'raccourcis', lessonCount: 4 },
   { id: 'reseau', title: 'Réseau & SSH', description: 'Teste la connectivité, effectue des requêtes HTTP et connecte-toi à des serveurs distants', iconName: 'Globe', color: '#06b6d4', level: 3, firstLessonId: 'ping', lessonCount: 6 },
   { id: 'git', title: 'Git Fondamentaux', description: "Maîtrise le contrôle de version avec Git — l'outil indispensable de tout développeur professionnel", iconName: 'GitBranch', color: '#f97316', level: 4, firstLessonId: 'git-init', lessonCount: 10 },
   { id: 'github-collaboration', title: 'GitHub & Collaboration', description: 'Synchronise ton travail avec des dépôts distants, ouvre des Pull Requests et collabore comme en entreprise', iconName: 'GitFork', color: '#8b5cf6', level: 4, firstLessonId: 'git-remote', lessonCount: 7 },
   { id: 'ia-dev', title: "L'IA comme outil dev", description: "Maîtrise l'IA comme amplificateur de tes compétences — du prompt au déploiement", iconName: 'Bot', color: '#a78bfa', level: 5, firstLessonId: 'ia-dev-intro', lessonCount: 12 },
   { id: 'securite-offensive', title: 'Sécurité offensive', description: 'Attaquer pour mieux défendre : chercher, prouver, corriger, durcir, écrire le rapport, sur des machines fictives', iconName: 'Crosshair', color: '#f43f5e', level: 5, firstLessonId: 'methode-pentest', lessonCount: 8 },
   { id: 'journaux', title: 'Journaux et détection', description: "Le côté du défenseur : lire un journal, repérer une intrusion, suivre l'attaquant et mener l'enquête, sur des machines fictives", iconName: 'ScrollText', color: '#0ea5e9', level: 5, firstLessonId: 'lire-un-journal', lessonCount: 5 },
+  { id: 'securite-reseau', title: 'Sécurité réseau', description: "Ce qu'une machine montre au réseau : adresses, ports ouverts, domaines trompeurs, empreintes de serveurs et pare-feu, sur des machines fictives", iconName: 'Network', color: '#14b8a6', level: 5, firstLessonId: 'adresses-reseau', lessonCount: 6 },
 ];
 
 // ── Stats bar ─────────────────────────────────────────────────────────────────
