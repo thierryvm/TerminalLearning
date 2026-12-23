@@ -40,3 +40,20 @@ await build({
   logLevel: 'warning',
 });
 console.log('LTI core → api/_lti/lti-core.mjs');
+
+// LTI grade passback (lot 3b, ADR-011): api/verify-lesson.ts loads it after a
+// verified lesson, only when LTI is on. It counts the course's lessons, so it
+// carries the curriculum (same loader as the replay worker).
+await build({
+  entryPoints: [path.join(root, 'src/lib/lti/grade.ts')],
+  outfile: path.join(root, 'api/_lti/lti-grade.mjs'),
+  bundle: true,
+  platform: 'node',
+  format: 'esm',
+  target: 'node22',
+  alias: { '@': path.join(root, 'src'), '~': root },
+  loader: { '.md': 'text' },
+  legalComments: 'none',
+  logLevel: 'warning',
+});
+console.log('LTI grade → api/_lti/lti-grade.mjs');

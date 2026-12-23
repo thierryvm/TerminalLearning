@@ -7,11 +7,13 @@ import { generateKeyPairSync } from 'node:crypto';
 import { createLocalJWKSet, decodeProtectedHeader, jwtVerify } from 'jose';
 import { describe, expect, it, vi } from 'vitest';
 
-import { readToolKey, sameHostHttps, scoresUrl, sendScore, toolJwks, AGS_SCORE_SCOPE } from '@/lib/lti/ags';
+import { allPublic, readToolKey, sameHostHttps, scoresUrl, sendScore, toolJwks, AGS_SCORE_SCOPE } from '@/lib/lti/ags';
 
 const { privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
 const PEM = privateKey.export({ type: 'pkcs8', format: 'pem' }).toString();
 const NOW = Date.UTC(2026, 11, 23, 12, 0, 0);
+/** A documentation-free public address: the test never touches real DNS. */
+const PUBLIC = async (): Promise<string[]> => ['93.184.215.14'];
 
 const TARGET = {
   issuer: 'https://moodle.school.be',
@@ -42,7 +44,7 @@ describe('LTI AGS', () => {
 
   it('gets a token with a signed assertion the platform can verify, then posts the score', async () => {
     const fetchMock = fakeFetch();
-    const r = await sendScore(TARGET, { given: 12, maximum: 115, completed: false }, { privateKeyPem: PEM, fetchImpl: fetchMock, now: NOW });
+    const r = await sendScore(TARGET, { given: 12, maximum: 115, completed: false }, { privateKeyPem: PEM, resolveHost: PUBLIC, fetchImpl: fetchMock, now: NOW });
     expect(r).toEqual({ ok: true });
 
     const [tokenUrl, tokenInit] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
@@ -77,7 +79,7 @@ describe('LTI AGS', () => {
     ['a port', { lineitemUrl: 'https://moodle.school.be:8443/lineitem' }],
   ])('refuses %s without any request', async (_label, patch) => {
     const fetchMock = fakeFetch();
-    const r = await sendScore({ ...TARGET, ...patch }, { given: 1, maximum: 2, completed: false }, { privateKeyPem: PEM, fetchImpl: fetchMock });
+    const r = await sendScore({ ...TARGET, ...patch }, { given: 1, maximum: 2, completed: false }, { privateKeyPem: PEM, resolveHost: PUBLIC, fetchImpl: fetchMock });
     expect(r).toEqual({ ok: false, reason: 'bad_target' });
     expect(fetchMock).not.toHaveBeenCalled();
   });
@@ -85,15 +87,15 @@ describe('LTI AGS', () => {
   it('refuses an impossible score', async () => {
     const fetchMock = fakeFetch();
     for (const s of [{ given: 3, maximum: 2 }, { given: -1, maximum: 2 }, { given: 1, maximum: 0 }, { given: Number.NaN, maximum: 2 }]) {
-      expect(await sendScore(TARGET, { ...s, completed: false }, { privateKeyPem: PEM, fetchImpl: fetchMock })).toEqual({ ok: false, reason: 'bad_target' });
+      expect(await sendScore(TARGET, { ...s, completed: false }, { privateKeyPem: PEM, resolveHost: PUBLIC, fetchImpl: fetchMock })).toEqual({ ok: false, reason: 'bad_target' });
     }
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('reports a refused token, a refused score and a bad key in fixed words', async () => {
-    expect(await sendScore(TARGET, { given: 1, maximum: 2, completed: true }, { privateKeyPem: PEM, fetchImpl: fakeFetch(401) })).toEqual({ ok: false, reason: 'token_refused' });
-    expect(await sendScore(TARGET, { given: 1, maximum: 2, completed: true }, { privateKeyPem: PEM, fetchImpl: fakeFetch(200, 403) })).toEqual({ ok: false, reason: 'score_refused' });
-    expect(await sendScore(TARGET, { given: 1, maximum: 2, completed: true }, { privateKeyPem: 'nope', fetchImpl: fakeFetch() })).toEqual({ ok: false, reason: 'bad_key' });
+    expect(await sendScore(TARGET, { given: 1, maximum: 2, completed: true }, { privateKeyPem: PEM, resolveHost: PUBLIC, fetchImpl: fakeFetch(401) })).toEqual({ ok: false, reason: 'token_refused' });
+    expect(await sendScore(TARGET, { given: 1, maximum: 2, completed: true }, { privateKeyPem: PEM, resolveHost: PUBLIC, fetchImpl: fakeFetch(200, 403) })).toEqual({ ok: false, reason: 'score_refused' });
+    expect(await sendScore(TARGET, { given: 1, maximum: 2, completed: true }, { privateKeyPem: 'nope', resolveHost: PUBLIC, fetchImpl: fakeFetch() })).toEqual({ ok: false, reason: 'bad_key' });
   });
 
   it('checks hosts and builds the scores URL', () => {
@@ -107,7 +109,7 @@ describe('LTI AGS', () => {
     expect(oneLine).not.toContain('\n');
     expect(readToolKey(oneLine)).toBe(PEM);
     expect(readToolKey(undefined)).toBeNull();
-    expect(await sendScore(TARGET, { given: 1, maximum: 2, completed: true }, { privateKeyPem: oneLine, fetchImpl: fakeFetch() })).toEqual({ ok: true });
+    expect(await sendScore(TARGET, { given: 1, maximum: 2, completed: true }, { privateKeyPem: oneLine, resolveHost: PUBLIC, fetchImpl: fakeFetch() })).toEqual({ ok: true });
   });
 
   it('refuses a key it could publish but not sign with (PKCS#1, too short)', async () => {
@@ -119,15 +121,27 @@ describe('LTI AGS', () => {
 
   it('reports a network failure and a token response without a token', async () => {
     const throwing = vi.fn(async () => { throw new TypeError('fetch failed'); });
-    expect(await sendScore(TARGET, { given: 1, maximum: 2, completed: true }, { privateKeyPem: PEM, fetchImpl: throwing })).toEqual({ ok: false, reason: 'network' });
+    expect(await sendScore(TARGET, { given: 1, maximum: 2, completed: true }, { privateKeyPem: PEM, resolveHost: PUBLIC, fetchImpl: throwing })).toEqual({ ok: false, reason: 'network' });
     for (const body of ['{}', 'not json', JSON.stringify({ access_token: '' })]) {
       const f = vi.fn(async () => new Response(body, { status: 200 }));
-      expect(await sendScore(TARGET, { given: 1, maximum: 2, completed: true }, { privateKeyPem: PEM, fetchImpl: f })).toEqual({ ok: false, reason: 'token_refused' });
+      expect(await sendScore(TARGET, { given: 1, maximum: 2, completed: true }, { privateKeyPem: PEM, resolveHost: PUBLIC, fetchImpl: f })).toEqual({ ok: false, reason: 'token_refused' });
       expect(f).toHaveBeenCalledTimes(1);
     }
   });
 
   it('keeps the query string when the line item ends with a slash', () => {
     expect(scoresUrl('https://m.be/lineitems/7/lineitem/?type_id=3')).toBe('https://m.be/lineitems/7/lineitem/scores?type_id=3');
+  });
+
+  it('refuses a Moodle host that resolves to a private, loopback or link-local address', async () => {
+    for (const addrs of [['10.0.0.5'], ['127.0.0.1'], ['169.254.169.254'], ['93.184.215.14', '192.168.1.2'], ['::1'], ['fd00::1'], ['::ffff:10.0.0.1'], ['::ffff:a00:1'], []]) {
+      const fetchMock = fakeFetch();
+      const r = await sendScore(TARGET, { given: 1, maximum: 2, completed: false }, { privateKeyPem: PEM, resolveHost: async () => addrs, fetchImpl: fetchMock });
+      expect(r).toEqual({ ok: false, reason: 'private_host' });
+      expect(fetchMock).not.toHaveBeenCalled();
+    }
+    expect(allPublic(['93.184.215.14', '2606:4700::6810:84e5'])).toBe(true);
+    const failing = vi.fn(async (): Promise<string[]> => { throw new Error('ENOTFOUND'); });
+    expect(await sendScore(TARGET, { given: 1, maximum: 2, completed: false }, { privateKeyPem: PEM, resolveHost: failing, fetchImpl: fakeFetch() })).toEqual({ ok: false, reason: 'network' });
   });
 });
