@@ -32,6 +32,13 @@ describe('renderInlineMarkdown', () => {
     expect(container.textContent).not.toContain('**');
   });
 
+  it('renders the code written inside a bold span as a chip', () => {
+    const { container } = render(<>{renderInlineMarkdown('**Un seul outil : `systemctl`.** Il')}</>);
+    expect(container.querySelector('strong code')?.textContent).toBe('systemctl');
+    expect(container.textContent).toBe('Un seul outil : systemctl. Il');
+    expect(stripInlineMarkdown('**Un seul outil : `systemctl`.** Il')).toBe('Un seul outil : systemctl. Il');
+  });
+
   it('handles multiple separate bold spans without merging them', () => {
     const { container } = renderInline('**un** et **deux**');
     expect(container.querySelectorAll('strong')).toHaveLength(2);
