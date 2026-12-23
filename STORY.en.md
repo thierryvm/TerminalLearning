@@ -828,6 +828,12 @@ In the morning, we had decided that a separate module for customising the termin
 
 We had arranged these lessons by our own logic, the logic of the syllabus, not by theirs. So they moved to their own module, open without conditions. Thierry also found the original colours too bright: the last lesson teaches how to choose your own, and the terminal judges only one thing, whether the text can be read.
 
+### Two hundred photos before noon (23 December 2026)
+
+“Did you really look at what the others do?” Thierry asked before going to bed. We compared the 8 career paths with the courses for the same jobs, and the same gap came up almost everywhere: scripts.
+
+The terminal had to come first, since it answered “not simulated” to the smallest loop. Then came the lessons, with one fixed idea: a loop does not only make you fast, it makes your mistakes fast too. So the lesson on renaming lets the learner lose made-up photos, if they all get the same name. After that, the dry run needs no recommending.
+
 ---
 
 ## Open epilogue
@@ -843,4 +849,4 @@ This journal will keep being written as long as the project keeps being built. T
 ---
 
 *Terminal Learning is an open source project, built by volunteers in Belgium.*
-*Last updated: 22 December 2026.*
+*Last updated: 23 December 2026.*

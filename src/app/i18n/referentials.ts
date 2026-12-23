@@ -44,6 +44,9 @@ export const REFERENTIALS_EN: Record<string, CompetencyText> = {
   'securiser-un-serveur': {
     statement: 'Close what is not needed on a server: read the SSH or firewall setting in force, fix it, check it, without cutting off your own access.',
   },
+  'ecrire-un-script-fiable': {
+    statement: 'Write a script that refuses a bad request, handles a whole list and returns an exit code.',
+  },
   'gerer-services-et-paquets': {
     statement: 'Install and update a piece of software, then start, stop and check its service.',
     availableWhen: 'the lessons on the Linux system (apt, systemctl)',
@@ -89,6 +92,9 @@ export const REFERENTIALS_EN: Record<string, CompetencyText> = {
     statement: 'Check who is at the other end: compare the fingerprint of a server, recognise a sender that is not allowed and a lookalike domain.',
     practice: 'Most intrusions start with a message posing as someone else.',
   },
+  'automatiser-un-controle': {
+    statement: 'Read an unknown script and say what it does, then write one that repeats a check over a whole list.',
+  },
   'fermer-ce-qui-ne-sert-pas': {
     statement: 'Harden a machine and prove it: record the SSH or firewall setting, fix it, then show that it is in force.',
   },
@@ -130,6 +136,9 @@ export const REFERENTIALS_EN: Record<string, CompetencyText> = {
   'faire-de-la-place': {
     statement: 'Find what is filling a disk and put a folder into an archive.',
   },
+  'scripter-un-controle': {
+    statement: 'Write a script that runs the same check on several files and says what is missing.',
+  },
   'examiner-un-poste-windows': {
     statement: 'Examine a Windows computer in PowerShell: network address, stopped services, latest events.',
     practice: 'Most office computers run Windows: these commands are useful every day.',
@@ -163,12 +172,11 @@ export const REFERENTIALS_EN: Record<string, CompetencyText> = {
   'renommer-en-serie': {
     statement: 'Rename hundreds of files by a rule (date, client, number), after a dry run.',
     practice: 'It is the chore that takes an hour with the mouse and a minute in the terminal.',
-    availableWhen: 'the "Automating your files" module',
   },
   'mission-200-photos': {
     statement: 'Process a folder of fictional photos on your own: safety copy, renaming, tidying, delivery list.',
     practice: 'A clean delivery, repeated on every project without a second thought.',
-    availableWhen: 'the "Automating your files" module',
+    availableWhen: 'the exam at the end of the path',
   },
   // Teachers and students
   'aborder-un-terminal': {
@@ -191,7 +199,7 @@ export const REFERENTIALS_EN: Record<string, CompetencyText> = {
     practice: 'In a classroom, not everyone has the same computer.',
   },
   'ecrire-un-premier-script': {
-    statement: 'Write and run a first script of a few lines.',
+    statement: 'Write and run a first script of a few lines, with a choice (if) and a repetition (for).',
   },
   'resoudre-sans-indice': {
     statement: 'Solve an exercise where no command is given, checking each step.',

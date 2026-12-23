@@ -98,7 +98,7 @@ export function file(content: string, permissions: string): FSNode {
 export function withOwnFiles(state: TerminalState, env: TerminalEnv, files: Record<string, string>, folder?: string): TerminalState {
   const group = env === 'macos' ? 'staff' : 'user';
   const own = (node: FSNode): FSNode => ({ ...node, group });
-  const dir = ['home', 'user', ...(folder ? [folder] : [])];
+  const dir = ['home', 'user', ...(folder ? folder.split('/') : [])];
   let root = folder ? withNode(state.root, dir, own({ type: 'directory', permissions: 'drwxr-xr-x', owner: 'user', group, children: {} })) : state.root;
   for (const [name, content] of Object.entries(files)) root = withNode(root, [...dir, name], own(file(content, '-rw-r--r--')));
   return { ...state, root };

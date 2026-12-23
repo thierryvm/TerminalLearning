@@ -126,6 +126,76 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
   'variables/env-vars': { all: ['export GREETING=Hello'], windows: ['$env:GREETING = "Hello"'] },
   'variables/path-variable': { all: ['echo $PATH'], windows: ['echo $env:PATH'] },
   'variables/shell-config': { linux: ['cat ~/.bashrc'], macos: ['cat ~/.zshrc'], windows: ['cat $PROFILE'] },
+  'scripts/conditions': {
+    all: ["echo 'if [ -f sauvegarde.zip ]; then echo \"OK\"; else echo \"ABSENT\"; fi' > verifier.sh", 'bash verifier.sh', 'touch sauvegarde.zip', 'bash verifier.sh'],
+    windows: ["Set-Content verifier.ps1 'if (Test-Path sauvegarde.zip) { \"OK\" } else { \"ABSENT\" }'", '.\\verifier.ps1', 'New-Item sauvegarde.zip', '.\\verifier.ps1'],
+  },
+  'scripts/boucles': {
+    all: ['for f in *.conf; do echo "Backup $f"; done', 'for f in *.conf; do cp "$f" "$f.bak"; done', 'for i in {1..4}; do mkdir "semaine-$i"; done'],
+    windows: [
+      'foreach ($f in Get-ChildItem *.conf) { "Backup $($f.Name)" }',
+      'foreach ($f in Get-ChildItem *.conf) { Copy-Item $f.Name "$($f.Name).bak" }',
+      'foreach ($i in 1..4) { mkdir "semaine-$i" }',
+    ],
+  },
+  'scripts/arguments': {
+    all: [
+      "echo 'if [ ! -f \"$1\" ]; then echo \"STOP\"; exit 1; fi' > archiver.sh",
+      "echo 'cp \"$1\" archives/' >> archiver.sh",
+      'bash archiver.sh contrat.txt',
+      'bash archiver.sh fantome.txt',
+      'echo $?',
+    ],
+    windows: [
+      "Set-Content archiver.ps1 'if (-not (Test-Path $args[0])) { \"STOP\"; exit 1 }'",
+      "Add-Content archiver.ps1 'Copy-Item $args[0] archives'",
+      '.\\archiver.ps1 contrat.txt',
+      '.\\archiver.ps1 fantome.txt',
+      '$LASTEXITCODE',
+    ],
+  },
+  'scripts/renommer': {
+    all: [
+      'for f in *.jpeg; do echo mv "$f" "mariage-$f"; done',
+      'for f in *.jpeg; do mv "$f" "mariage-$f"; done',
+      'for f in *.jpeg; do mv "$f" "${f%.jpeg}.jpg"; done',
+    ],
+    windows: [
+      'Get-ChildItem *.jpeg | Rename-Item -NewName { "mariage-$($_.Name)" } -WhatIf',
+      'Get-ChildItem *.jpeg | Rename-Item -NewName { "mariage-$($_.Name)" }',
+      "Get-ChildItem *.jpeg | Rename-Item -NewName { $_.Name -replace '\\.jpeg$', '.jpg' }",
+    ],
+  },
+  'scripts/lire-une-liste': {
+    all: [
+      'while read -r nom; do echo "Badge $nom"; done < eleves.txt',
+      'while read -r nom; do mkdir -p "classe/$nom"; done < eleves.txt',
+      "echo 'while read -r nom; do mkdir -p \"classe/$nom\"; done < \"$1\"' > rentree.sh",
+      'bash rentree.sh nouveaux.txt',
+    ],
+    windows: [
+      'foreach ($nom in Get-Content eleves.txt) { "Badge $nom" }',
+      'foreach ($nom in Get-Content eleves.txt) { mkdir "classe/$nom" }',
+      "Set-Content rentree.ps1 'foreach ($nom in Get-Content $args[0]) { mkdir \"classe/$nom\" }'",
+      '.\\rentree.ps1 nouveaux.txt',
+    ],
+  },
+  'scripts/mission-scripts': {
+    all: [
+      'for f in *.csv; do if [ ! -f "$f.bak" ]; then echo "$f"; fi; done',
+      'for f in *.csv; do if [ ! -f "$f.bak" ]; then cp "$f" "$f.bak"; fi; done',
+      "echo 'if [ -f \"$1.bak\" ]; then exit 0; else exit 1; fi' > controle.sh",
+      'bash controle.sh stock.csv; echo $?',
+      'bash controle.sh paie.csv; echo $?',
+    ],
+    windows: [
+      'foreach ($f in Get-ChildItem *.csv) { if (-not (Test-Path "$($f.Name).bak")) { $f.Name } }',
+      'foreach ($f in Get-ChildItem *.csv) { if (-not (Test-Path "$($f.Name).bak")) { Copy-Item $f.Name "$($f.Name).bak" } }',
+      "Set-Content controle.ps1 'if (Test-Path \"$($args[0]).bak\") { exit 0 } else { exit 1 }'",
+      '.\\controle.ps1 stock.csv; $LASTEXITCODE',
+      '.\\controle.ps1 paie.csv; $LASTEXITCODE',
+    ],
+  },
   'personnaliser/raccourcis': {
     linux: ['cp ~/.bashrc ~/.bashrc.bak', `echo "alias pro='cd ~/projets'" >> ~/.bashrc`, 'source ~/.bashrc', 'pro'],
     macos: ['cp ~/.zshrc ~/.zshrc.bak', `echo "alias pro='cd ~/projets'" >> ~/.zshrc`, 'source ~/.zshrc', 'pro'],

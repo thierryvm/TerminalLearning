@@ -19,7 +19,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ## Curriculum Structure
 
-15 modules, 105 lessons total. Modules unlock progressively as the learner completes prerequisites.
+16 modules, 111 lessons total. Modules unlock progressively as the learner completes prerequisites.
 
 ---
 
@@ -133,7 +133,22 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ---
 
-### Module 8 — Personnaliser son terminal (4 lessons)
+### Module 8 — Scripts & automatisation (6 lessons)
+
+**Goal**: Write scripts that check before acting, repeat a command on many files, take an argument and return a code, on Linux, macOS and Windows.
+
+| Lesson | Commands | URL |
+|--------|----------|-----|
+| if — Laisser le script décider | `if`, `[ -f ]`, `Test-Path`, `grep -q` | /app/learn/scripts/conditions |
+| Les boucles — Une commande, cent fichiers | `for`, `foreach`, `{1..4}`, `1..4` | /app/learn/scripts/boucles |
+| Arguments et code de retour — Un script qui sert partout | `$1`, `$#`, `$?`, `exit`, `$args`, `$LASTEXITCODE` | /app/learn/scripts/arguments |
+| Renommer en série — Deux cents photos avant midi | `mv` in a loop, `${f%.jpeg}`, `Rename-Item -WhatIf` | /app/learn/scripts/renommer |
+| Lire une liste — Un fichier, une action par ligne | `while read -r`, `Get-Content` | /app/learn/scripts/lire-une-liste |
+| Mission — Les tableaux de la comptable | `if`, `for`, `cp`, `exit` | /app/learn/scripts/mission-scripts |
+
+---
+
+### Module 9 — Personnaliser son terminal (4 lessons)
 
 **Goal**: Make the terminal your own on Linux, macOS and Windows: shortcuts, prompt, themes, colours. No prerequisites.
 
@@ -146,7 +161,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ---
 
-### Module 9 — Réseau & SSH (6 lessons)
+### Module 10 — Réseau & SSH (6 lessons)
 
 **Goal**: Test connectivity, make HTTP requests, and connect to remote servers securely.
 
@@ -161,7 +176,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ---
 
-### Module 10 — Git Fondamentaux (10 lessons)
+### Module 11 — Git Fondamentaux (10 lessons)
 
 **Goal**: Master the core Git workflow for version control from scratch.
 
@@ -180,7 +195,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ---
 
-### Module 11 — GitHub & Collaboration (7 lessons)
+### Module 12 — GitHub & Collaboration (7 lessons)
 
 **Goal**: Work with remote repositories and collaborate effectively using GitHub.
 
@@ -196,7 +211,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ---
 
-### Module 12 — L'IA comme outil dev (12 lessons)
+### Module 13 — L'IA comme outil dev (12 lessons)
 
 **Goal**: Use AI as an amplifier, not a crutch. Write better prompts, validate generated code, avoid hallucinations and technical debt.
 
@@ -217,7 +232,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ---
 
-### Module 13 — Sécurité offensive (8 lessons)
+### Module 14 — Sécurité offensive (8 lessons)
 
 **Goal**: Attack to defend better, on simulated machines only. Learn the legal frame and the method of a penetration test, reconnaissance, forgotten secrets, privilege escalation and the web, then fix each weakness found, harden the machine and write the report.
 
@@ -234,7 +249,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ---
 
-### Module 14 — Journaux et détection (5 lessons)
+### Module 15 — Journaux et détection (5 lessons)
 
 **Goal**: Take the defender's side, on simulated machines only. Read the logs of a machine, spot an unusual login, count a brute-force attack and find out whether it succeeded, follow an attacker through a web access log, then lead an investigation alone and seal the evidence.
 
@@ -248,7 +263,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ---
 
-### Module 15 — Sécurité réseau (6 lessons)
+### Module 16 — Sécurité réseau (6 lessons)
 
 **Goal**: Know what a machine shows to the network, on simulated machines only. Read its addresses, find a port open to everyone, unmask a forged sender and a lookalike domain, check the fingerprint of a server, set a firewall without locking yourself out, then lead a small audit alone.
 

@@ -51,7 +51,7 @@ const fr = {
   dashboard: {
     seoTitle: 'Tableau de bord — Terminal Learning',
     seoDescription:
-      "Suis ta progression dans l'apprentissage du terminal. 15 modules progressifs, exercices interactifs, Linux / macOS / Windows.",
+      "Suis ta progression dans l'apprentissage du terminal. 16 modules progressifs, exercices interactifs, Linux / macOS / Windows.",
     title: 'Tableau de bord',
     subtitle: "Ton parcours d'apprentissage du terminal",
     overallAria: (percent: number) => `Progression globale : ${percent}%`,
@@ -220,6 +220,7 @@ const fr = {
       '\\': 'antislash (chemins Windows)',
       '%': 'pourcentage',
       '!': 'point d’exclamation',
+      '?': 'point d’interrogation',
       '#': 'dièse (commentaire)',
       '^': 'accent circonflexe',
     } as Record<string, string>,
@@ -270,7 +271,7 @@ const en: AppCopy = {
   dashboard: {
     seoTitle: 'Dashboard — Terminal Learning',
     seoDescription:
-      'Follow your progress in learning the terminal. 15 progressive modules, interactive exercises, Linux / macOS / Windows.',
+      'Follow your progress in learning the terminal. 16 progressive modules, interactive exercises, Linux / macOS / Windows.',
     title: 'Dashboard',
     subtitle: 'Your path to learning the terminal',
     overallAria: (percent) => `Overall progress: ${percent}%`,
@@ -438,6 +439,7 @@ const en: AppCopy = {
       '\\': 'backslash (Windows paths)',
       '%': 'percent',
       '!': 'exclamation mark',
+      '?': 'question mark',
       '#': 'hash (comment)',
       '^': 'caret',
     },

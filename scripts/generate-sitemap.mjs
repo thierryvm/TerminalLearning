@@ -101,6 +101,14 @@ const SITEMAP_URLS = [
   { path: '/app/learn/variables/scripts',       changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/variables/cron',          changefreq: 'monthly', priority: '0.8' },
 
+  // Module: Scripts & automatisation
+  { path: '/app/learn/scripts/conditions',              changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/scripts/boucles',                 changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/scripts/arguments',               changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/scripts/renommer',                changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/scripts/lire-une-liste',          changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/scripts/mission-scripts',         changefreq: 'monthly', priority: '0.8' },
+
   // Module: Personnaliser son terminal
   { path: '/app/learn/personnaliser/raccourcis',         changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/personnaliser/invite',             changefreq: 'monthly', priority: '0.8' },

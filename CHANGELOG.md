@@ -5,6 +5,18 @@
 
 ---
 
+## 📜 23 décembre 2026 — Un module pour écrire de vrais scripts
+
+*Module Scripts & automatisation · 6 leçons · français et anglais · trois systèmes*
+
+**Le défi :** presque toutes les formations comparées aux 8 parcours enseignent les scripts. Ici, une seule leçon en parlait.
+
+**La décision :** six leçons, juste après Variables & Scripts : décider avec `if`, répéter avec une boucle, recevoir un argument et rendre un code, renommer en série après un essai à blanc, lire une liste ligne par ligne, puis une mission sans indice de commande. Chaque exercice se joue en bash, en zsh et en PowerShell, et refuse les réponses qui abîment les fichiers. Au passage, le terminal apprend `Rename-Item -WhatIf`, qui montre un renommage sans le faire.
+
+**L'impact :** 16 modules, 111 leçons. Les 8 parcours passent par ces leçons, et deux compétences qui attendaient ce module peuvent enfin s'apprendre : rejouer une analyse, renommer en série.
+
+---
+
 ## 🪟 23 décembre 2026 — Les boucles arrivent sous Windows
 
 *Moteur · PowerShell · deuxième étape du module Scripts*
