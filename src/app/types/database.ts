@@ -560,6 +560,22 @@ export interface Database {
           updated_at: string;
         }[];
       };
+      /** Migration 053 — what the caller's last Moodle launch says about its course (30 min). */
+      get_my_lti_course: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          platform_label: string;
+          course_role: 'instructor' | 'learner';
+          state: 'linked' | 'unlinked' | 'not_a_teacher' | 'elsewhere' | 'not_linked_yet' | 'not_member';
+          class_id: string | null;
+          class_name: string | null;
+        }[];
+      };
+      /** Migration 053 — the teacher links the course of their last launch to one of their open classes. */
+      link_lti_course: {
+        Args: { p_class_id: string };
+        Returns: { class_id: string; class_name: string }[];
+      };
       /** Migration 052 — the caller's Moodle links, with the school's name. */
       get_my_lti_links: {
         Args: Record<PropertyKey, never>;
