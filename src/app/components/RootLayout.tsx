@@ -1,4 +1,13 @@
-import { Outlet, ScrollRestoration } from 'react-router';
+import { Outlet, ScrollRestoration, type Location } from 'react-router';
+
+/**
+ * The first page a tab loads always has the key « default »: two pages opened one
+ * after the other by address would share one saved position, and the second would
+ * open where the first was left, ignoring its #anchor.
+ */
+function positionKey(location: Location): string {
+  return location.key === 'default' ? location.pathname + location.hash : location.key;
+}
 
 /**
  * Root of every route. ScrollRestoration opens each new page at the top (or at
@@ -10,7 +19,7 @@ export function RootLayout() {
   return (
     <>
       <Outlet />
-      <ScrollRestoration />
+      <ScrollRestoration getKey={positionKey} />
     </>
   );
 }
