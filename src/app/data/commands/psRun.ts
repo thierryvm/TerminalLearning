@@ -5,6 +5,7 @@ import { psCmdlet } from './psAliases';
 import { bindPsArguments, psWord, type PsArg } from './psArguments';
 import { compareLines, compareTable } from './psFilters';
 import { comparedRows, psObjectsOf } from './psObjects';
+import { serviceRecords } from './services';
 import { startsValue, usesPsValues } from './psDetect';
 import { COUNTS_LINES, MEASURE, runPsPipeline, type PsPipelineHost } from './psPipeline';
 import { READS_CSV, importRecords } from './psRecords';
@@ -458,6 +459,10 @@ export class PsRun {
     // `(Get-Content f | Select-Object -Skip 1).Count`: lines of text from one end to the other.
     if (stages.length > 1 && TEXT_CMDLETS.test(psCmdlet(stages[0].split(/\s/)[0])) && /^(?:select|where|foreach)-object$/.test(cmdlet)) {
       this.gathered.push(...out.lines.filter((l) => l.type === 'output').map((l) => l.text));
+      return;
+    }
+    if (cmdlet === 'get-service') {
+      this.gathered.push(...serviceRecords(this.state, out.lines.map((l) => l.text)));
       return;
     }
     this.gathered.push(...sentBy(cmdlet, options, out.lines.filter((l) => l.type === 'output').map((l) => l.text), this.status));

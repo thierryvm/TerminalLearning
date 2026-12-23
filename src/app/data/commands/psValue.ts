@@ -14,7 +14,12 @@ export interface PsMeasure { property: string | null; count: number; sum: number
 /** How an object of a cmdlet shows itself: the heading of its table, its line, and the text it becomes. */
 export interface PsLook { head: string[]; line: string; text: string }
 /** One line of a CSV file: its columns, in order; or an object of psObjects.ts, which has a look of its own. */
-export interface PsRecord { row: [string, PsValue][]; look?: PsLook }
+export interface PsRecord {
+  row: [string, PsValue][];
+  look?: PsLook;
+  /** Columns that hold a .NET enumeration (`Status`), with the number behind the word: they sort by it, and stand on the right. */
+  rank?: Record<string, number>;
+}
 /** One group of `Group-Object`; `bare` with `-NoElement`. */
 export interface PsGroup { groupName: string; members: PsValue[]; bare: boolean }
 /** Any other object: what it prints, and nothing else is known of it. `one`: a single object, on one line. */

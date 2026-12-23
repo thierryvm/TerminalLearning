@@ -6,10 +6,10 @@ import { isPsGroup, isPsItem, isPsRecord, PsNotSimulated, psProperty, psText, ty
 const WIDTH = 119;
 const cut = (text: string, width: number): string => ([...text].length > width ? `${[...text].slice(0, width - 1).join('')}…` : text);
 
-function table(names: string[], rows: PsValue[][]): string[] {
+function table(names: string[], rows: PsValue[][], rank: Record<string, number> = {}): string[] {
   const texts = rows.map((row) => row.map((v) => psText(v)));
   // Numbers stand on the right; PowerShell looks at the first row alone.
-  const right = names.map((_, c) => typeof rows[0]?.[c] === 'number');
+  const right = names.map((name, c) => typeof rows[0]?.[c] === 'number' || rank[name] !== undefined);
   const widths = names.map((name, c) => texts.reduce((most, row) => Math.max(most, [...row[c]].length), [...name].length));
   const used = widths.slice(0, -1).reduce((a, b) => a + b + 1, 0);
   // Too wide: PowerShell drops or squeezes columns by rules this terminal does not follow; one long last column is cut.
@@ -55,7 +55,7 @@ export function showColumns(values: (PsRecord | PsGroup)[], asked?: { names: str
   if (!names?.length) throw new PsNotSimulated();
   const rows = values.map((v) => names.map((n) => psProperty(v, n)));
   if (rows.some((row) => row.some((v) => Array.isArray(v)))) throw new PsNotSimulated();
-  return (asked?.as ?? (names.length > 4 ? 'list' : 'table')) === 'list' ? list(names, rows) : table(names, rows);
+  return (asked?.as ?? (names.length > 4 ? 'list' : 'table')) === 'list' ? list(names, rows) : table(names, rows, isPsRecord(first) ? first.rank : undefined);
 }
 
 /** `CLIENT` is shown as the file writes it: `client`. */

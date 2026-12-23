@@ -22,6 +22,31 @@ const NOT_SIMULATED = 'is not simulated in this practice terminal.';
 
 /** Messages of the shell itself and of the commands it simulates. */
 const ENGINE: Entry[] = [
+  // Services Windows
+  [
+    'Ici, {0} connaît le nom du service, -StartupType et -Status.',
+    'Here, {0} knows the name of the service, -StartupType and -Status.',
+  ],
+  [
+    'Ici, {0} connaît le nom du service et -DisplayName.',
+    'Here, {0} knows the name of the service and -DisplayName.',
+  ],
+  [
+    'Ici, {0} connaît le nom du service, -DisplayName et -WhatIf.',
+    'Here, {0} knows the name of the service, -DisplayName and -WhatIf.',
+  ],
+  [
+    'Indiquez le service : {0} Spooler',
+    'Name the service: {0} Spooler',
+  ],
+  [
+    'Ici, -StartupType connaît Automatic, Manual et Disabled ; -Status connaît Running et Stopped.',
+    'Here, -StartupType knows Automatic, Manual and Disabled; -Status knows Running and Stopped.',
+  ],
+  [
+    'Ici, donnez les propriétés à lire : Get-Service Spooler | Format-List Name,Status,StartType',
+    'Here, name the properties to read: Get-Service Spooler | Format-List Name,Status,StartType',
+  ],
   // Module « Sécurité réseau »
   [
     '{0} n\'est pas simulé ici. Essayez : ipconfig',

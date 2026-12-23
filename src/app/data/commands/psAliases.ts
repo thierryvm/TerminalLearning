@@ -15,8 +15,8 @@ gsv!=Get-Service gu!=Get-Unique gv!=Get-Variable h=Get-History history=Get-Histo
 ii!=Invoke-Item ipcsv!=Import-Csv ipmo!=Import-Module irm!=Invoke-RestMethod iwr!=Invoke-WebRequest kill=Stop-Process ls=Get-ChildItem man=help
 md=mkdir measure!=Measure-Object mi!=Move-Item mount=New-PSDrive move=Move-Item mv=Move-Item nal!=New-Alias ni!=New-Item nv!=New-Variable oh!=Out-Host
 popd=Pop-Location ps=Get-Process pushd=Push-Location pwd=Get-Location r=Invoke-History rd=Remove-Item ren=Rename-Item ri!=Remove-Item rm=Remove-Item
-rmdir=Remove-Item rni!=Rename-Item rp!=Remove-ItemProperty rv!=Remove-Variable sajb=Start-Job sal!=Set-Alias saps!=Start-Process select!=Select-Object
-set=Set-Variable si!=Set-Item sl!=Set-Location sleep!=Start-Sleep sls=Select-String sort!=Sort-Object sp!=Set-ItemProperty spps!=Stop-Process
+rmdir=Remove-Item rni!=Rename-Item rp!=Remove-ItemProperty rv!=Remove-Variable sajb=Start-Job sasv!=Start-Service sal!=Set-Alias saps!=Start-Process select!=Select-Object
+set=Set-Variable si!=Set-Item sl!=Set-Location sleep!=Start-Sleep sls=Select-String sort!=Sort-Object sp!=Set-ItemProperty spps!=Stop-Process spsv!=Stop-Service
 start!=Start-Process sv!=Set-Variable tee!=Tee-Object type=Get-Content where!=Where-Object`;
 
 const DEFAULT_ALIASES = new Map(DEFAULTS.split(/\s+/).map((entry) => {

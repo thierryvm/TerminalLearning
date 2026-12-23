@@ -1,3 +1,4 @@
+import { runService, SERVICE_CMDLETS } from './services';
 import { currentAccount } from './account';
 import { nodeAt } from './gitTree';
 import { UNIX_DEFAULT_PATH, varsForEnv } from './shellVars';
@@ -744,6 +745,20 @@ export function handleWindows(
       return psResult(lines, after);
     }
 
+    // ── Services → services.ts ────────────────────────────────────────────────
+    case 'get-service':
+    case 'gsv':
+    case 'start-service':
+    case 'sasv':
+    case 'stop-service':
+    case 'spsv':
+    case 'restart-service':
+    case 'set-service': {
+      if (env !== 'windows') return null;
+      const { lines, state: after } = runService(newState, cmd, args);
+      return psResult(lines, after);
+    }
+
     case 'get-netipaddress':
     case 'get-netipconfiguration':
       return env === 'windows' ? psResult([{ text: `${cmd === 'get-netipaddress' ? 'Get-NetIPAddress' : 'Get-NetIPConfiguration'} n'est pas simulé ici. Essayez : ipconfig`, type: 'info' }], newState) : null;
@@ -881,6 +896,7 @@ export const WINDOWS_COMMANDS = new Set([
   'md',
   'get-acl', 'icacls', 'takeown', 'get-filehash', 'get-netfirewallprofile', 'set-netfirewallprofile',
   'get-netipaddress', 'get-netipconfiguration', 'get-netfirewallrule', 'new-netfirewallrule', 'set-netfirewallrule', 'enable-netfirewallrule', 'disable-netfirewallrule', 'remove-netfirewallrule',
+  ...SERVICE_CMDLETS,
   'get-psdrive', 'gdr', 'compress-archive', 'expand-archive',
   'get-nettcpconnection', 'get-winevent', 'format-hex', 'fhx', 'netstat', 'quser', 'query',
   'get-job', 'receive-job', 'stop-job', 'start-job',
