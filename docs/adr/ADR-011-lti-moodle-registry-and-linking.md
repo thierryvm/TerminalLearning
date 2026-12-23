@@ -28,7 +28,7 @@ inapplicable :
    d'après le `state` pour permettre deux onglets). `/api/lti/launch` exige ce cookie, vérifie le jeton
    (RS256 avec les clés de la plateforme enregistrée, `aud` = `client_id`, `nonce` du cookie,
    `LtiResourceLinkRequest` 1.3.0, déploiement enregistré, `target_link_uri` sur notre origine), efface
-   le cookie, puis redirige vers `/lti/lancement#ticket=…` : un ticket signé de 2 min, dans le fragment
+   le cookie, puis redirige vers `/app/lti#ticket=…` : un ticket signé de 10 min, dans le fragment
    (jamais envoyé à un serveur ni journalisé), sans nom, e-mail ni titre de cours, avec un identifiant
    aléatoire (usage unique imposé par la RPC de liaison, lot 2). Il est lié au navigateur : la réponse
    pose un cookie `__Host-tl_lti_bind` (HttpOnly, SameSite=Lax) dont l'empreinte est dans le ticket.
@@ -41,6 +41,14 @@ inapplicable :
    inscriptions ne peuvent pas se faire passer l'une pour l'autre. Le rôle enseignant d'un cours vient
    des seuls rôles `membership` du contexte, pas du rôle d'établissement. Les lancements suivants le
    reconnaissent. Pas de clé `service_role`, pas de compte fantôme, consentement explicite.
+   Mise en œuvre (lot 2a, migration 050) : `main.tsx` range le ticket dans `sessionStorage` et retire
+   le fragment AVANT le démarrage de Sentry ; la page `/app/lti` demande la connexion puis un clic
+   « Relier mon compte Moodle » ; `/api/lti/link` (même origine, JWT de l'utilisateur) lit le cookie
+   `__Host-tl_lti_bind`, que la page ne peut pas lire, et appelle `link_lti_account(ticket, bind)` en
+   tant qu'utilisateur. La fonction revérifie tout avec le secret Vault `lti_ticket_hmac` (= `LTI_SECRET`),
+   consomme l'identifiant du ticket (`lti_ticket_uses`) et refuse un compte Moodle déjà lié à un autre
+   compte. L'utilisateur voit et peut supprimer ses liens (RLS). 10 min de ticket : le temps de se
+   connecter ; l'usage unique est garanti par la base.
 4. **Nouvelle fenêtre conseillée dans Moodle** tant que `frame-ancestors` ne liste pas les Moodle
    enregistrés (en-tête statique) et que les cookies tiers sont bloqués.
 
@@ -71,6 +79,6 @@ inapplicable :
 ## Lots
 
 1. Registre, connexion OIDC, lancement vérifié (ce lot).
-2. Page `/lti/lancement`, liaison du compte, cours Moodle relié à une classe.
+2. Liaison du compte (2a, page `/app/lti`), puis cours Moodle relié à une classe (2b).
 3. Notes renvoyées au carnet de notes Moodle (AGS, clé privée de l'outil en variable d'environnement).
 4. Écran d'inscription d'un Moodle, guide `docs/lti-install.md`, essai sur un vrai Moodle, mise en service.

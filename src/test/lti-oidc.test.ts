@@ -164,12 +164,12 @@ describe('launch', () => {
     const r = await handleLaunch({ id_token: await idToken(nonce), state }, cookie, deps);
     expect(r.status).toBe(303);
     const location = header(r, 'Location');
-    expect(location.startsWith(`${ORIGIN}/lti/lancement#ticket=`)).toBe(true);
+    expect(location.startsWith(`${ORIGIN}/app/lti#ticket=`)).toBe(true);
     const cookies = r.headers['Set-Cookie'] as string[];
     expect(cookies[0]).toContain('Max-Age=0');
     expect(header(r, 'Referrer-Policy')).toBe('no-referrer');
     // Browser binding: a first-party HttpOnly cookie whose hash is in the ticket.
-    expect(cookies[1]).toMatch(/^__Host-tl_lti_bind=[A-Za-z0-9_-]{43}; Path=\/; Max-Age=120; HttpOnly; Secure; SameSite=Lax$/);
+    expect(cookies[1]).toMatch(/^__Host-tl_lti_bind=[A-Za-z0-9_-]{43}; Path=\/; Max-Age=600; HttpOnly; Secure; SameSite=Lax$/);
     const bind = cookies[1].split(';')[0].split('=')[1];
 
     const ticket = readLaunchTicket(location.split('#ticket=')[1], SECRET, clock);
@@ -262,7 +262,7 @@ describe('launch ticket', () => {
     const r = await handleLaunch({ id_token: await idToken(nonce), state }, cookie, deps);
     const ticket = header(r, 'Location').split('#ticket=')[1];
     expect(readLaunchTicket(ticket, 'y'.repeat(40), clock)).toBeNull();
-    expect(readLaunchTicket(ticket, SECRET, clock + 3 * 60_000)).toBeNull();
+    expect(readLaunchTicket(ticket, SECRET, clock + 11 * 60_000)).toBeNull();
     const [payload, mac] = ticket.split('.');
     const tampered = Buffer.from(payload, 'base64url').toString().replace('learner', 'instructor');
     expect(readLaunchTicket(`${Buffer.from(tampered).toString('base64url')}.${mac}`, SECRET, clock)).toBeNull();

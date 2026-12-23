@@ -28,6 +28,7 @@ vi.mock('../lib/supabase', () => ({
 
 import { LoginModal } from '../app/components/auth/LoginModal';
 import { markAgeBlocked, markAgeVerified } from '../lib/auth/ageGate';
+import { setReturnTo } from '../lib/auth/returnToStorage';
 
 /** Comfortably above 13 and below 13, relative to any plausible test clock. */
 const ADULT_DOB = '1990-05-20';
@@ -225,6 +226,21 @@ describe('email login — deliberately ungated', () => {
     fireEvent.click(screen.getByRole('button', { name: /^se connecter$/i }));
 
     await waitFor(() => expect(mockSignInWithPassword).toHaveBeenCalledOnce());
+  });
+
+  it('brings the user back to the page that asked for sign-in (Moodle launch)', async () => {
+    setReturnTo('/app/lti');
+    const assign = vi.fn();
+    vi.stubGlobal('location', { ...window.location, assign });
+    try {
+      renderModal();
+      fireEvent.change(screen.getByPlaceholderText(/email/i), { target: { value: 'user@test.com' } });
+      fireEvent.change(screen.getByPlaceholderText(/mot de passe/i), { target: { value: 'password123' } });
+      fireEvent.click(screen.getByRole('button', { name: /^se connecter$/i }));
+      await waitFor(() => expect(assign).toHaveBeenCalledWith('/app/lti'));
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('stays available to an adult on a device blocked for someone else', () => {
