@@ -110,17 +110,27 @@ describe('LtiLinkPage', () => {
     await waitFor(() => expect(screen.getByRole('alert').textContent).toBe(LTI_COPY.fr.errors.linked_elsewhere));
     expect(sessionStorage.getItem(LTI_TICKET_KEY)).toBe(TICKET);
     expect(JSON.parse(String((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body))).toEqual({ ticket: TICKET });
-    fireEvent.click(screen.getByRole('button', { name: LTI_COPY.fr.takeOver }));
+    fireEvent.click(screen.getByRole('button', { name: LTI_COPY.fr.takeOver.replace('{email}', () => 'eleve@example.org') }));
     await waitFor(() => expect(screen.getByText(LTI_COPY.fr.takenOverTitle)).toBeTruthy());
     expect(JSON.parse(String((fetchMock.mock.calls[1] as unknown as [string, RequestInit])[1].body))).toEqual({ ticket: TICKET, takeOver: true });
   });
 
-  it('offers to sign out when the account shown is not the right one, keeping the launch', () => {
+  it('offers to sign out when the account shown is not the right one, and drops the launch with it', () => {
     sessionStorage.setItem(LTI_TICKET_KEY, TICKET);
     renderPage();
     fireEvent.click(screen.getByRole('button', { name: LTI_COPY.fr.notYou }));
     expect(signOutMock).toHaveBeenCalled();
-    expect(sessionStorage.getItem(LTI_TICKET_KEY)).toBe(TICKET);
+    // The next person on this PC must relaunch from Moodle with their own account.
+    expect(sessionStorage.getItem(LTI_TICKET_KEY)).toBeNull();
+  });
+
+  it('shows the take-over only for a Moodle account linked elsewhere', async () => {
+    sessionStorage.setItem(LTI_TICKET_KEY, TICKET);
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ error: 'account_has_other_link' }), { status: 409 })));
+    renderPage();
+    fireEvent.click(screen.getByRole('button', { name: LTI_COPY.fr.link }));
+    await waitFor(() => expect(screen.getByRole('alert')).toBeTruthy());
+    expect(screen.queryByRole('button', { name: /eleve@example\.org/ })).toBeNull();
   });
 
   it('keeps the ticket after a temporary failure, and never shows a raw server text', async () => {

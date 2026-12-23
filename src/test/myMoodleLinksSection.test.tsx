@@ -46,16 +46,17 @@ describe('MyMoodleLinksSection', () => {
     const remove = renderSection(locale, true);
     expect(screen.getByText(t.heading)).toBeTruthy();
     expect(screen.getByText(/Moodle Athénée/)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: t.unlink }));
+    fireEvent.click(screen.getByRole('button', { name: t.unlinkAria.replace('{platform}', 'Moodle Athénée') }));
     expect(remove).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: t.confirm }));
+    expect(document.activeElement?.textContent).toBe(t.confirm);
+    fireEvent.click(screen.getByRole('button', { name: t.confirmAria.replace('{platform}', 'Moodle Athénée') }));
     await waitFor(() => expect(remove).toHaveBeenCalledWith('p1'));
   });
 
   it('says so when the link could not be undone', async () => {
     renderSection('fr', true, vi.fn(async () => false));
-    fireEvent.click(screen.getByRole('button', { name: LTI_PROFILE_COPY.fr.unlink }));
-    fireEvent.click(screen.getByRole('button', { name: LTI_PROFILE_COPY.fr.confirm }));
+    fireEvent.click(screen.getByRole('button', { name: LTI_PROFILE_COPY.fr.unlinkAria.replace('{platform}', 'Moodle Athénée') }));
+    fireEvent.click(screen.getByRole('button', { name: LTI_PROFILE_COPY.fr.confirmAria.replace('{platform}', 'Moodle Athénée') }));
     await waitFor(() => expect(screen.getByRole('alert').textContent).toBe(LTI_PROFILE_COPY.fr.failed));
   });
 });

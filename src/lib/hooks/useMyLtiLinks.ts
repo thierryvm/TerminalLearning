@@ -48,14 +48,17 @@ export function useMyLtiLinks(enabled: boolean) {
     async (platformId: string): Promise<boolean> => {
       if (!supabase || !userId) return false;
       setBusy(true);
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from('lti_account_links')
         .delete()
         .eq('platform_id', platformId)
-        .eq('user_id', userId);
+        .eq('user_id', userId)
+        .select('platform_id');
       setBusy(false);
-      if (!error) setVersion((v) => v + 1);
-      return !error;
+      // RLS turns a refused delete into "0 rows": only a deleted row is a success.
+      const ok = !error && (data?.length ?? 0) === 1;
+      if (ok) setVersion((v) => v + 1);
+      return ok;
     },
     [userId],
   );

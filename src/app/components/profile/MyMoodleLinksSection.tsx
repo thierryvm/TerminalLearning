@@ -4,7 +4,7 @@
  * 050/052, ADR-011). Rendered only when VITE_LTI_ENABLED is 'true', so
  * production makes no call before the go-live.
  */
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
@@ -23,6 +23,13 @@ export function MyMoodleLinksSection({ enabled = LTI_UI_ENABLED }: { enabled?: b
   const t = LTI_PROFILE_COPY[locale];
   const [confirm, setConfirm] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
+  const confirmRef = useRef<HTMLButtonElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+
+  // The confirm pair replaces the button: move focus with it.
+  useEffect(() => {
+    if (confirm) confirmRef.current?.focus();
+  }, [confirm]);
 
   if (!enabled || loading || links.length === 0) return null;
 
@@ -31,7 +38,7 @@ export function MyMoodleLinksSection({ enabled = LTI_UI_ENABLED }: { enabled?: b
 
   return (
     <section className="mb-8" aria-labelledby="profile-moodle-heading">
-      <h2 id="profile-moodle-heading" className={headingClass}>
+      <h2 id="profile-moodle-heading" ref={headingRef} tabIndex={-1} className={headingClass}>
         {t.heading}
       </h2>
       <Card variant="tl-surface" className="px-5 py-4 gap-3">
@@ -48,24 +55,44 @@ export function MyMoodleLinksSection({ enabled = LTI_UI_ENABLED }: { enabled?: b
               {confirm === l.platformId ? (
                 <span className="flex gap-2">
                   <Button
+                    ref={confirmRef}
                     type="button"
                     variant="destructive"
                     className="min-h-11"
                     disabled={busy}
+                    aria-label={t.confirmAria.replace('{platform}', () => l.platformLabel)}
                     onClick={async () => {
                       const ok = await remove(l.platformId);
                       setFailed(!ok);
                       setConfirm(null);
+                      headingRef.current?.focus();
                     }}
                   >
                     {t.confirm}
                   </Button>
-                  <Button type="button" variant="ghost-gh" className="min-h-11" onClick={() => setConfirm(null)}>
+                  <Button
+                    type="button"
+                    variant="ghost-gh"
+                    className="min-h-11"
+                    disabled={busy}
+                    onClick={() => {
+                      setConfirm(null);
+                      setFailed(false);
+                      headingRef.current?.focus();
+                    }}
+                  >
                     {t.cancel}
                   </Button>
                 </span>
               ) : (
-                <Button type="button" variant="ghost-gh" className="min-h-11" onClick={() => setConfirm(l.platformId)}>
+                <Button
+                  type="button"
+                  variant="ghost-gh"
+                  className="min-h-11"
+                  disabled={busy}
+                  aria-label={t.unlinkAria.replace('{platform}', () => l.platformLabel)}
+                  onClick={() => setConfirm(l.platformId)}
+                >
                   {t.unlink}
                 </Button>
               )}

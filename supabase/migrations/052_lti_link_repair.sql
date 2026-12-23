@@ -14,6 +14,19 @@
 
 alter table public.lti_account_links add column if not exists taken_over_at timestamptz;
 
+-- Every take-over leaves a trace: which Moodle account moved, from whom, to
+-- whom, when. No client reads it (RLS on, no grant); support and audits do.
+create table if not exists public.lti_link_takeovers (
+  id               bigint generated always as identity primary key,
+  platform_id      uuid not null references public.lti_platforms(id) on delete cascade,
+  lti_sub          text not null,
+  previous_user_id uuid references auth.users(id) on delete set null,
+  new_user_id      uuid references auth.users(id) on delete set null,
+  taken_over_at    timestamptz not null default now()
+);
+alter table public.lti_link_takeovers enable row level security;
+revoke all on public.lti_link_takeovers from public, anon, authenticated;
+
 drop function if exists public.link_lti_account(text, text);
 
 create or replace function public.link_lti_account(p_ticket text, p_bind text, p_take_over boolean default false)
@@ -114,7 +127,8 @@ begin
   end if;
 
   select l.user_id into existing from public.lti_account_links l
-   where l.platform_id = plat.id and l.lti_sub = sub;
+   where l.platform_id = plat.id and l.lti_sub = sub
+   for update;
   -- The launch proves this browser's user holds the Moodle account (platform
   -- signature + nonce + bind cookie). A Moodle account linked to the wrong
   -- Terminal Learning account (shared lab PC, someone else's session left
@@ -127,9 +141,16 @@ begin
                 where l.platform_id = plat.id and l.user_id = caller) then
       raise exception 'lti: account_has_other_link' using errcode = '42501';
     end if;
-    update public.lti_account_links l
-       set user_id = caller, linked_at = now(), last_launch_at = now(), taken_over_at = now()
-     where l.platform_id = plat.id and l.lti_sub = sub;
+    begin
+      update public.lti_account_links l
+         set user_id = caller, linked_at = now(), last_launch_at = now(), taken_over_at = now()
+       where l.platform_id = plat.id and l.lti_sub = sub;
+    exception when unique_violation then
+      -- A link of the caller's on this platform appeared meanwhile.
+      raise exception 'lti: account_has_other_link' using errcode = '42501';
+    end;
+    insert into public.lti_link_takeovers (platform_id, lti_sub, previous_user_id, new_user_id)
+      values (plat.id, sub, existing, caller);
     return query select plat.label, role, t ->> 'x', false, true;
     return;
   end if;
@@ -142,8 +163,12 @@ begin
                 where l.platform_id = plat.id and l.user_id = caller) then
       raise exception 'lti: account_has_other_link' using errcode = '42501';
     end if;
-    insert into public.lti_account_links (platform_id, lti_sub, user_id)
-      values (plat.id, sub, caller);
+    begin
+      insert into public.lti_account_links (platform_id, lti_sub, user_id)
+        values (plat.id, sub, caller);
+    exception when unique_violation then
+      raise exception 'lti: account_has_other_link' using errcode = '42501';
+    end;
   end if;
 
   return query select plat.label, role, t ->> 'x', existing is not null, false;

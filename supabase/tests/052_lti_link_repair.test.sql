@@ -64,6 +64,11 @@ select pg_temp.check((select taken_over and not already_linked and platform_labe
   from link_lti_account(pg_temp.ticket(pg_temp.claims('jjjjjjjjjjjjjjjjjjjj02', 'moodle-7', :'bindB')), :'bindB', true)),
   'the holder of the Moodle account takes the link back');
 select pg_temp.check(pg_temp.owner_of('moodle-7') = :'bob', 'the link now belongs to bob');
+reset role;
+select pg_temp.check((select taken_over_at is not null from public.lti_account_links where lti_sub = 'moodle-7'),
+  'the take-over is dated');
+select pg_temp.check((select count(*) = 1 and min(previous_user_id::text) = :'alice' and min(new_user_id::text) = :'bob'
+  from public.lti_link_takeovers where lti_sub = 'moodle-7'), 'the take-over is recorded with both accounts');
 
 -- Alice cannot take it back with a launch of a Moodle account that is not hers.
 select pg_temp.check(pg_temp.try_link(:'alice', pg_temp.ticket(pg_temp.claims('jjjjjjjjjjjjjjjjjjjj03', 'moodle-8', :'bindA')), :'bindA') = '',
@@ -83,7 +88,24 @@ select pg_temp.check((select count(*) from get_my_lti_links()) = 1, 'bob sees hi
 select pg_temp.as_user('');
 select pg_temp.check((select count(*) from get_my_lti_links()) = 0, 'nobody signed in sees nothing');
 
+-- Nobody signed in reads or deletes the take-over journal or another user's link.
+set role authenticated;
+select pg_temp.as_user(:'alice');
+do $$ begin
+  perform * from public.lti_link_takeovers;
+  raise exception 'FAIL: a user should not read lti_link_takeovers';
+exception when insufficient_privilege then null;
+end $$;
+delete from public.lti_account_links where lti_sub = 'moodle-7';
+reset role;
+select pg_temp.check(pg_temp.owner_of('moodle-7') = :'bob', 'alice cannot delete bob''s link');
+
 set role anon;
+do $$ begin
+  perform * from public.link_lti_account('x.y', 'z', true);
+  raise exception 'FAIL: anon should not execute link_lti_account';
+exception when insufficient_privilege then null;
+end $$;
 do $$ begin
   perform * from public.get_my_lti_links();
   raise exception 'FAIL: anon should not execute get_my_lti_links';

@@ -17,6 +17,7 @@ import { LTI_COPY, type LtiLinkErrorCode } from '@/app/i18n/lti';
 import { useLocale } from '@/app/i18n/locale';
 import { localizePath } from '@/app/i18n/paths';
 import { useLtiLink } from '@/lib/hooks/useLtiLink';
+import { clearStashedTicket } from '@/lib/lti/ticketStash';
 import { RequireAuth } from '../auth/RequireAuth';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
@@ -47,6 +48,12 @@ function LtiLinkContent() {
   }, [state.status]);
   const canLink = state.status === 'idle' || state.status === 'linking' || (state.status === 'error' && RETRY.has(state.code));
   const email = user?.email ?? '—';
+  // Signing out here drops the launch too: the next person on this PC must
+  // relaunch from Moodle with their own account.
+  const leave = () => {
+    clearStashedTicket();
+    void signOut();
+  };
 
   return (
     <div className="flex-1 px-6 py-8 max-w-3xl mx-auto w-full">
@@ -121,17 +128,6 @@ function LtiLinkContent() {
           )}
 
           <div className="flex flex-wrap gap-2 pt-1">
-            {state.status === 'error' && state.code === 'linked_elsewhere' && (
-              <Button
-                type="button"
-                variant="emerald-soft"
-                className="min-h-11 h-auto whitespace-normal text-left"
-                aria-describedby="lti-error"
-                onClick={() => void link(true)}
-              >
-                {t.takeOver}
-              </Button>
-            )}
             {canLink && (
               <Button
                 type="button"
@@ -145,8 +141,19 @@ function LtiLinkContent() {
               </Button>
             )}
             {(canLink || (state.status === 'error' && state.code === 'linked_elsewhere')) && (
-              <Button type="button" variant="ghost-gh" className="min-h-11" onClick={() => void signOut()}>
+              <Button type="button" variant="ghost-gh" className="min-h-11" onClick={leave}>
                 {t.notYou}
+              </Button>
+            )}
+            {state.status === 'error' && state.code === 'linked_elsewhere' && (
+              <Button
+                type="button"
+                variant="emerald-soft"
+                className="min-h-11 h-auto whitespace-normal text-left"
+                aria-describedby="lti-error"
+                onClick={() => void link(true)}
+              >
+                {t.takeOver.replace('{email}', () => email)}
               </Button>
             )}
             <Button asChild variant="ghost-gh" className="min-h-11">
