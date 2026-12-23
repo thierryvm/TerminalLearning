@@ -60,4 +60,4 @@ Remarque de Thierry : « Enseignants et étudiants » se lisait comme un mode d'
 
 - Le parcours devient « Débuter ses études en informatique ». Son slug `enseignants-etudiants` ne change pas : les devoirs, les parcours suivis et les résultats d'épreuves y sont rattachés.
 - Les enseignants ont leur page, `/guide-enseignant`, qui n'est pas un parcours : elle n'a ni leçon ni épreuve.
-- Règle de Thierry pour toute page : l'élève comme l'enseignant doit savoir quoi faire, quand et pourquoi. Le champ `brief` de `careerPaths.ts` le porte ; les sept autres parcours ne l'ont pas encore.
+- Règle de Thierry pour toute page : l'élève comme l'enseignant doit savoir quoi faire, quand et pourquoi. Le champ `brief` de `careerPaths.ts` le porte pour les huit parcours, et il est obligatoire pour un nouveau. Il dit aussi ce que le parcours n'apprend pas.

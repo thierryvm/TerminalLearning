@@ -108,7 +108,7 @@ export interface CareerPathText {
   title: string;
   audience: string;
   intro: string;
-  brief?: { what: string; when: string; why: string };
+  brief: { what: string; when: string; why: string };
   why: string[];
   upcoming: string[];
   mission: { title: string; pitch: string };
@@ -121,6 +121,11 @@ export const CAREER_PATHS_EN: Record<string, CareerPathText> = {
     audience: 'You code or want to code, and the terminal still slows you down.',
     intro:
       'A developer spends the day between the editor and the terminal: starting a project, searching through the code, versioning with Git, collaborating on GitHub. This path goes straight to those everyday moves.',
+    brief: {
+      what: 'Open the first lesson, read the theory, then do the exercise in the terminal on the page. Then repeat the same moves in a project of your own.',
+      when: 'Alongside learning to code, one lesson at a time and in order. When a step feels easy, move on to the next one, then try the exam of the level.',
+      why: 'Starting a project, tracking down an error, sharing your code: these moves come back every day. This path does not teach you to program: for that, also follow one of the courses suggested at the bottom of the page.',
+    },
     why: [
       'Find your way around a project without a mouse.',
       "Create, move and tidy up a project's files.",
@@ -146,6 +151,11 @@ export const CAREER_PATHS_EN: Record<string, CareerPathText> = {
     audience: 'You are aiming for servers, infrastructure or automation.',
     intro:
       'A system administrator lives in the terminal, often remotely, with no graphical interface. Permissions, processes, network, SSH: this path builds the reflexes of the job.',
+    brief: {
+      what: 'Do the lessons in order, on Linux if you can: it is the system most servers run, and the one used in the exams for this job.',
+      when: 'Before you touch a real server, then alongside it. Take the exam at the end of each level, before starting the next one.',
+      why: 'On a server there is often nothing but the terminal, and a mistake is expensive. Here you can get it wrong without breaking anything. To aim for a job, you will also need practice on real machines: the links at the bottom of the page take you there.',
+    },
     why: [
       'Find your way around a server you cannot see.',
       'Handle files and folders with no safety net.',
@@ -173,6 +183,11 @@ export const CAREER_PATHS_EN: Record<string, CareerPathText> = {
     audience: 'You analyse data, in a company or in research.',
     intro:
       'Before Python or a spreadsheet, the terminal can open a file of several million lines, filter it and summarise it in a single command. This path lays that groundwork.',
+    brief: {
+      what: 'Do the lessons in order, then replay the commands on a copy of one of your own files, a CSV export for example.',
+      when: 'Before learning Python or SQL, or as soon as a file gets too big for your spreadsheet. Take the exam when you can filter and count without rereading the lesson.',
+      why: 'You will be able to check, clean and summarise a file in a few commands, and do it again next month without starting over. Python, SQL and statistics are learned elsewhere: the links at the bottom of the page take you there.',
+    },
     why: [
       'Find your datasets.',
       'Organise raw data and results.',
@@ -193,6 +208,11 @@ export const CAREER_PATHS_EN: Record<string, CareerPathText> = {
     audience: 'You want to protect systems and understand what is happening on them.',
     intro:
       'Security starts with knowing how to read a system: who has access to what, what is running, who logged in. This path lays those foundations. Attack tools are not simulated here: we point you to platforms built for that.',
+    brief: {
+      what: 'Do the lessons in order, on Linux if you can: the exams for this job take place on Linux. With each command, ask yourself what it tells you about the machine.',
+      when: 'Before the challenge platforms, which assume you already know how to use the terminal. Take the exam at the end of each level.',
+      why: 'To spot an intrusion, you first need to know what a normal system looks like. This is a solid base in defence, not complete training: carry on with the labs listed at the bottom of the page.',
+    },
     why: [
       'Move fast around an unfamiliar system.',
       'Find a forgotten backup or an unusually large file.',
@@ -219,6 +239,11 @@ export const CAREER_PATHS_EN: Record<string, CareerPathText> = {
     audience: 'You want to learn how to attack a system so you can defend it better.',
     intro:
       'A penetration tester gets into a system with the written consent of its owner, finds the flaws before the criminals do, then explains how to close them. It all happens in the terminal: searching, finding what is hidden, spotting a permission that is too wide or a forgotten secret. Here, everything takes place on fictional servers, and every flaw you find must also be fixed.',
+    brief: {
+      what: 'Read the charter first, just below. Then do the lessons in order, on Linux if you can: the exams for this job take place on Linux.',
+      when: 'Before labs such as Root-Me or TryHackMe. Keep the penetration testing module for later: it uses everything you learn before it.',
+      why: 'Finding a flaw is not enough: you have to prove it, fix it and explain it. To make it your job, add the labs at the bottom of the page and a recognised certification.',
+    },
     why: [
       'See hidden files, the first reflex of any reconnaissance.',
       'Find in one command what is lying around: a .env, a key, a backup.',
@@ -256,6 +281,11 @@ export const CAREER_PATHS_EN: Record<string, CareerPathText> = {
     audience: 'You troubleshoot computers and help users day to day.',
     intro:
       'In support, the terminal is faster than ten settings windows: finding a file, seeing what is slowing a computer down, testing the connection. This path works just as well on Windows (PowerShell) as on Linux and macOS.',
+    brief: {
+      what: 'First choose the system of the computers you troubleshoot, Windows for example, then do the lessons in order.',
+      when: 'One lesson between two tickets, or before you start in support. When you can repeat a move without rereading the lesson, try it on your own computer, then take the exam of the level.',
+      why: 'You find the cause of the problem faster, and you keep a record to attach to the ticket. Dealing with users is something you learn on the job.',
+    },
     why: [
       'Get to grips with an unknown computer and find a misplaced file.',
       'Copy, restore and tidy up without breaking anything.',
@@ -279,6 +309,11 @@ export const CAREER_PATHS_EN: Record<string, CareerPathText> = {
     audience: 'Photographer, videographer, assistant: you handle a lot of files.',
     intro:
       'Renaming hundreds of photos, sorting folders, tidying by file type: the terminal does in one command what takes an hour with the mouse. We start with the basic moves, then let the computer repeat them. No need to be a developer.',
+    brief: {
+      what: 'Do the lessons in order, then try them on a copy of one of your folders, never on your only originals.',
+      when: 'When you catch yourself repeating the same mouse move twenty times. One lesson at a time is enough, and you have nothing to prepare.',
+      why: 'You save time on what repeats: renaming, sorting, tidying. It is not a new job, it is one more tool in yours.',
+    },
     why: [
       'Move around your folders without the file explorer.',
       'Copy, rename, find and tidy your files properly.',
@@ -358,7 +393,7 @@ export function localizeCareerPath(path: CareerPath, locale: Locale): CareerPath
     title: t.title,
     audience: t.audience,
     intro: t.intro,
-    ...(path.brief ? { brief: t.brief ?? path.brief } : {}),
+    brief: t.brief,
     steps: path.steps.map((step, i) => ({ ...step, why: t.why[i] ?? step.why })),
     upcoming: path.upcoming.map((title, i) => t.upcoming[i] ?? title),
     mission: t.mission,

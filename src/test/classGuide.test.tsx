@@ -80,10 +80,20 @@ describe('the path for people starting computing studies', () => {
     renderIn(locale, <CareerPathContent path={PATH} />, `/parcours/${PATH.slug}`);
     const { title, brief } = localizeCareerPath(PATH, locale);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(title);
-    for (const text of Object.values(brief!)) expect(screen.getByText(text)).toBeInTheDocument();
+    for (const text of Object.values(brief)) expect(screen.getByText(text)).toBeInTheDocument();
     const first = screen.getByRole('link', { name: locale === 'fr' ? 'Commencer la première leçon' : 'Start the first lesson' });
     expect(first.getAttribute('href')).toBe(localizePath('/app/learn/navigation/orientation', locale));
     expect(screen.getByRole('link', { name: CLASS_GUIDE_LINK[locale] }).getAttribute('href')).toBe(localizePath(CLASS_GUIDE_PATH, locale));
+  });
+
+  it.each(CAREER_PATHS.map((p) => p.slug))('%s says what to do, when and why, and only the student path talks to teachers', (slug) => {
+    for (const locale of LOCALES) {
+      const path = CAREER_PATHS.find((p) => p.slug === slug)!;
+      const { unmount } = renderIn(locale, <CareerPathContent path={path} />, `/parcours/${slug}`);
+      for (const text of Object.values(localizeCareerPath(path, locale).brief)) expect(screen.getByText(text)).toBeInTheDocument();
+      expect(screen.queryAllByRole('link', { name: CLASS_GUIDE_LINK[locale] })).toHaveLength(slug === PATH.slug ? 1 : 0);
+      unmount();
+    }
   });
 
   it('keeps its slug: assignments, followed paths and exam results are stored under it', () => {

@@ -195,6 +195,9 @@ function FollowPathButton({ path }: { path: CareerPath }) {
   );
 }
 
+/** The one path whose name used to mention teachers: it sends them to their own guide. */
+const STUDENT_PATH = 'enseignants-etudiants';
+
 /** One path, without page hooks: also rendered at build time (scripts/prerender-entry.tsx). */
 export function CareerPathContent({ path: source }: { path: CareerPath }) {
   const locale = useLocale();
@@ -222,20 +225,20 @@ export function CareerPathContent({ path: source }: { path: CareerPath }) {
         <FollowPathButton path={path} />
       </PathsHero>
 
-      {path.brief && (
-        <section aria-labelledby="mode-emploi-title" className="mb-14">
-          <h2 id="mode-emploi-title" className="tl-display text-2xl font-semibold mb-6">{t.briefTitle}</h2>
-          <div className="tl-card rounded-2xl p-5 max-w-3xl">
-            <WhatWhenWhy {...path.brief} locale={locale} />
-            {firstLesson && (
-              <Button asChild variant="emerald-nav" className="mt-5 min-h-11 whitespace-normal">
-                <Link to={localizePath(firstLesson, locale)}>
-                  {t.startFirst}
-                  <ArrowRight size={14} aria-hidden="true" />
-                </Link>
-              </Button>
-            )}
-          </div>
+      <section aria-labelledby="mode-emploi-title" className="mb-14">
+        <h2 id="mode-emploi-title" className="tl-display text-2xl font-semibold mb-6">{t.briefTitle}</h2>
+        <div className="tl-card rounded-2xl p-5 max-w-3xl">
+          <WhatWhenWhy {...path.brief} locale={locale} />
+          {firstLesson && (
+            <Button asChild variant="emerald-nav" className="mt-5 min-h-11 whitespace-normal">
+              <Link to={localizePath(firstLesson, locale)}>
+                {t.startFirst}
+                <ArrowRight size={14} aria-hidden="true" />
+              </Link>
+            </Button>
+          )}
+        </div>
+        {path.slug === STUDENT_PATH && (
           <p className="mt-4 text-sm text-[var(--github-text-secondary)]">
             {t.teachers}{' '}
             <Link
@@ -245,8 +248,8 @@ export function CareerPathContent({ path: source }: { path: CareerPath }) {
               {CLASS_GUIDE_LINK[locale]}
             </Link>
           </p>
-        </section>
-      )}
+        )}
+      </section>
 
       {path.charter && (
         <section aria-labelledby="charte-title" className="mb-14">
