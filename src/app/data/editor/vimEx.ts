@@ -13,7 +13,9 @@ export const sizes = (text: string) => `${text === '' ? 0 : text.split('\n').len
 const UNSAVED = 'E37: No write since last change (add ! to override)';
 
 export function pattern(source: string, ignoreCase = false): RegExp | null {
-  const compiled = grepPattern([source], { dialect: 'basic', ignoreCase });
+  // vim's own classes, in the words of grep.
+  const words = source.replace(/\\([\s\S])/g, (all, c: string) => ({ d: '[0-9]', D: '[^0-9]', a: '[A-Za-z]', l: '[a-z]', u: '[A-Z]', x: '[0-9A-Fa-f]' } as Record<string, string>)[c] ?? all);
+  const compiled = grepPattern([words], { dialect: 'basic', ignoreCase });
   if (!compiled.ok) return null;
   try { return new RegExp(compiled.source, compiled.flags.includes('g') ? compiled.flags : `${compiled.flags}g`); } catch { return null; }
 }
@@ -64,7 +66,17 @@ function range(s: Session, text: string): { from: number; to: number; given: boo
   return { from: Math.min(from, to), to: Math.max(from, to), given: true, rest: text.slice(m[0].length).trimStart() };
 }
 
+/** `:%s/a/b/|wq`: one order after the other, until one of them fails. */
 export function runEx(s: Session, line: string): Session {
+  let now = s;
+  for (const order of line.split(/(?<!\\)\|/)) {
+    now = runOrder(now, order.replace(/\\\|/g, '|'));
+    if (now.done || /^E\d+:/.test(now.message)) break;
+  }
+  return now;
+}
+
+function runOrder(s: Session, line: string): Session {
   const typed = line.trim();
   if (!typed) return tell(s, '');
   const area = range(s, typed)!;
@@ -84,6 +96,7 @@ export function runEx(s: Session, line: string): Session {
     case 'wq': return save(s, arg, force, true);
     case 'wqa': case 'wqall': case 'xa': case 'xall': return save(s, '', force, true);
     case 'x': case 'xit': case 'exi': case 'exit': return s.dirty || s.file.status === 'new' && textOf(s) !== '' ? save(s, arg, force, true) : leave(s);
+    case 'up': case 'update': return s.dirty || s.file.status === 'new' ? save(s, arg, force, false) : tell(s, `:${line}`);
     case 'wa': case 'wall': return save(s, '', force, false);
     case 'q': case 'quit': case 'qa': case 'qall': case 'quita': case 'quitall': case 'clo': case 'close':
       return s.dirty && !force ? tell(s, UNSAVED) : leave(s);
@@ -161,7 +174,7 @@ function splitOrder(text: string): string[] {
 }
 
 const replacement = (text: string, groups: string[]): string =>
-  text.replace(/\\([\s\S])|&/g, (all, c: string | undefined) => (c === undefined ? groups[0] : /\d/.test(c) ? groups[Number(c)] ?? '' : c === 'r' ? '\r' : c === 't' ? '\t' : c === 'n' ? '\0' : c));
+  text.replace(/\\([\s\S])|&/g, (_, c: string | undefined) => (c === undefined ? groups[0] : /\d/.test(c) ? groups[Number(c)] ?? '' : c === 'r' ? '\r' : c === 't' ? '\t' : c === 'n' ? '\0' : c));
 
 const undoWords = (from: Session, to: Session) => {
   const d = to.lines.length - from.lines.length;

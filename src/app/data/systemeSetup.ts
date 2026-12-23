@@ -115,7 +115,7 @@ export const SHARE_FILE = 'partage.conf';
 export const SHARE = `# Partage du service comptabilité\ndossier = ${GROUP}\nresponsable = ${LEFT}\nsauvegarde = oui`;
 export const newcomer: LessonSetup = {
   apply: (s, env = 'linux') => {
-    const people = [LEFT, STAYS].reduce((state, name) => person(state, env, name), { ...s, packages: env === 'linux' ? withPackages([]) : undefined });
+    const people = [LEFT, STAYS].reduce<TerminalState>((state, name) => person(state, env, name), { ...s, packages: env === 'linux' ? withPackages([]) : undefined });
     return { ...withOwnFiles(active(group(people, env, GROUP, [LEFT, STAYS]), LEFT, STAYS), env, { [SHARE_FILE]: SHARE }), hostname: 'compta-01' };
   },
   note: `Vous êtes sur le poste de la comptabilité. Le groupe ${GROUP} existe déjà, et les réglages du partage sont dans ${SHARE_FILE}.`,

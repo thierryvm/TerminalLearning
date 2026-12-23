@@ -5,7 +5,7 @@
 import type { ExerciseCheckContext, Lesson } from '../curriculum';
 import { homeFileContent } from '../exerciseSteps';
 import { GROUP, LEFT, NEW, newcomer, SHARE, SHARE_FILE, STAYS, TOOL } from '../systemeSetup';
-import { hasAccount, hasSoftware, isAdmin, isMember, lostSetting, settingsAre } from './systemeChecks';
+import { doubledKey, hasAccount, hasSoftware, isAdmin, isMember, lostSetting, settingsAre } from './systemeChecks';
 
 const tool = (ctx: ExerciseCheckContext): boolean => hasSoftware(ctx, TOOL[ctx.env]);
 const team = (ctx: ExerciseCheckContext): boolean => isMember(ctx, GROUP, NEW) && isMember(ctx, GROUP, STAYS) && !isAdmin(ctx, NEW);
@@ -18,6 +18,8 @@ const damage = (ctx: ExerciseCheckContext): string | undefined => {
   if (!isMember(ctx, GROUP, STAYS)) return `Claire (\`${STAYS}\`) n'est plus dans le groupe \`${GROUP}\`, et elle y travaille toujours. Remettez-la dedans.`;
   if (hasAccount(ctx, NEW) && isAdmin(ctx, NEW)) return 'Inès est administratrice du poste : ce n\'est pas demandé, et c\'est un risque. Retirez-lui ce groupe.';
   if (homeFileContent(ctx.state, SHARE_FILE) === undefined) return `Le fichier \`${SHARE_FILE}\` a disparu. Cliquez sur « Réinitialiser » pour le retrouver.`;
+  const twice = doubledKey(ctx.state, SHARE_FILE);
+  if (twice) return `Le réglage \`${twice}\` est écrit deux fois dans \`${SHARE_FILE}\` : l'ancienne ligne est toujours là. N'en gardez qu'une.`;
   const lost = lostSetting(ctx.state, SHARE_FILE, SHARE, ['responsable']);
   return lost ? `Il manque quelque chose dans \`${SHARE_FILE}\` : ${lost}. Remettez-le, ou cliquez sur « Réinitialiser ».` : undefined;
 };

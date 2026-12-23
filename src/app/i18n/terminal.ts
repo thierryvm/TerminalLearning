@@ -479,8 +479,8 @@ const ENGINE: Entry[] = [
     'Here, gpasswd adds an account to a group (-a) or removes it (-d): gpasswd -a account group',
   ],
   [
-    'Ici, usermod connaît -aG et -G (groupes), -s (shell), -c (nom complet), -L et -U (verrou).',
-    'Here, usermod knows -aG and -G (groups), -s (shell), -c (full name), -L and -U (lock).',
+    'Ici, usermod connaît -aG, -rG et -G (groupes), -g (groupe principal), -s (shell), -c (nom complet), -e (expiration), -L et -U (verrou).',
+    'Here, usermod knows -aG, -rG and -G (groups), -g (main group), -s (shell), -c (full name), -e (expiry), -L and -U (lock).',
   ],
   [
     'Ici, passwd change un mot de passe, le verrouille (-l), le déverrouille (-u) ou montre son état (-S).',
@@ -3993,6 +3993,18 @@ const STEP_FEEDBACK: Entry[] = [
   [
     'Le fichier `{0}` a disparu. Cliquez sur « Réinitialiser » pour le retrouver.',
     'The file `{0}` is gone. Click "Reset" to get it back.',
+  ],
+  [
+    'Le réglage `{0}` est écrit deux fois dans `{1}` : l\'ancienne ligne est toujours là. N\'en gardez qu\'une.',
+    'The setting `{0}` is written twice in `{1}`: the old line is still there. Keep only one.',
+  ],
+  [
+    '`essai.txt` est déjà là, et il est à `{0}`, pas à Inès. Supprimez-le, puis laissez-la le créer.',
+    '`essai.txt` is already there, and it belongs to `{0}`, not to Inès. Delete it, then let her create it.',
+  ],
+  [
+    'Ce terminal d\'entraînement ne cherche pas plus de {0} motifs à la fois.',
+    'This practice terminal does not search for more than {0} patterns at a time.',
   ],
   [
     'Une autre ligne a changé en route : `{0}` doit être là, telle quelle.',

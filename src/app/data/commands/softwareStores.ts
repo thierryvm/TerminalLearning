@@ -51,10 +51,10 @@ export function runBrew(state: TerminalState, args: string[], asRoot: boolean): 
   const jump = (n: string) => `${versionOf(state, n, '')} -> ${FORMULAE[n].version}`;
   switch (verb) {
     case 'update': {
-      if (!old.length || state.packages?.fresh) return only(0, out('Already up-to-date.'));
+      const fresh = state.packages ? { ...state, packages: { ...state.packages, fresh: true } } : state;
+      if (!old.length || state.packages?.fresh) return { ...only(0, out('Already up-to-date.')), state: fresh };
       const [many, them] = old.length > 1 ? ['formulae', 'them'] : ['formula', 'it'];
-      return { ...only(0, ...['==> Updated 1 tap (homebrew/core).', '==> Outdated Formulae', old.join('  '), '', `You have ${old.length} outdated ${many} installed.`, `You can upgrade ${them} with brew upgrade`, `or list ${them} with brew outdated.`].map(out)),
-        state: { ...state, packages: { ...state.packages!, fresh: true } } };
+      return { ...only(0, ...['==> Updated 1 tap (homebrew/core).', '==> Outdated Formulae', old.join('  '), '', `You have ${old.length} outdated ${many} installed.`, `You can upgrade ${them} with brew upgrade`, `or list ${them} with brew outdated.`].map(out)), state: fresh };
     }
     case 'outdated': return only(old.length ? 1 : 0, ...old.map((n) => out(n)));
     case 'upgrade': {

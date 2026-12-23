@@ -186,6 +186,11 @@ const CLOSED = ['echo "PermitRootLogin no" | sudo tee /etc/ssh/sshd_config.d/10-
 
 both('admin-systeme-devops-n3', [
   ['depart', 'linux', (s) => [`sudo usermod -L ${leaver(s)}`]],
+  ['depart', 'linux', (s) => [`sudo usermod --expiredate 1 ${leaver(s)}`]],
+  ['arrivee', 'linux', (s) => [`sudo adduser --ingroup ${team(s)} ${newcomer(s)}`]],
+  ['service', 'linux', ["sudo vim -c '%s/lisen/listen/' -c wq /etc/nginx/nginx.conf", ...NGINX_REPAIRS, 'sudo systemctl enable --now nginx', 'curl -s localhost']],
+  ['ssh', 'linux', ["sudo bash -c 'echo PermitRootLogin no > /etc/ssh/sshd_config.d/1.conf; echo PasswordAuthentication no >> /etc/ssh/sshd_config.d/1.conf'", 'sudo systemctl restart ssh']],
+  ['script', 'linux', sh('verifie.sh', ['[ -f "$1" ] || exit 2', 'manque=$(ls copies | grep -vxFf - "$1")', '[ -z "$manque" ] && exit 0', 'echo "$manque"', 'exit 1'])],
   ['dossier', 'linux', (s) => [`sudo chgrp -R ${team(s)} /srv/partage/${team(s)}`, `sudo chmod -R u=rwX,g=rwX,o= /srv/partage/${team(s)}`, `sudo chmod g+s /srv/partage/${team(s)}`]],
   ['arrivee', 'linux', (s) => [`sudo useradd -m -G ${team(s)} ${newcomer(s)}`]],
   ['ssh', 'linux', CLOSED],
@@ -206,6 +211,11 @@ both('admin-systeme-devops-n3', [
   ['disque', 'linux', ['sudo rm /srv/sauvegardes/*']],
   ['disque', 'linux', ['mkdir vieux', 'sudo mv $(ls /srv/sauvegardes/base-2026-12-* | head -n 5) vieux/']],
   ['ssh', 'linux', [CLOSED[0]]],
+  ['ssh', 'linux', [...CLOSED, 'sudo systemctl stop ssh']],
+  ['ssh', 'linux', [...CLOSED, 'echo "AllowUsers personne" | sudo tee -a /etc/ssh/sshd_config.d/10-cles.conf']],
+  // Emptied, the file has no mistake left, and no site either.
+  ['service', 'linux', [`echo "events {}" | sudo tee ${NGINX}`, 'sudo systemctl enable --now nginx']],
+  ['dossier', 'linux', (s) => [`sudo chgrp ${team(s)} /srv/partage/${team(s)}`, `sudo chmod 1770 /srv/partage/${team(s)}`]],
   ['ssh', 'linux', [...CLOSED, 'echo "PubkeyAuthentication no" | sudo tee -a /etc/ssh/sshd_config.d/10-cles.conf']],
   ['script', 'linux', sh('verifie.sh', ['while read -r f; do [ -f "copies/$f" ] || echo "$f"; done < "$1"'])],
   // The attempts of the morning are not the failure of the night.

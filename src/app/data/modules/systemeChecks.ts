@@ -28,7 +28,7 @@ export const isAdmin = (machine: Machine, name: string): boolean => isMember(mac
 /** Nobody can open a session with this account, and it is still there. */
 export const isBlocked = (machine: Machine, name: string): boolean =>
   hasAccount(machine, name) && (machine.env === 'linux'
-    ? lockOf(machine.state, name).locked
+    ? lockOf(machine.state, name).locked || Boolean(lockOf(machine.state, name).expired)
     : !windowsAccounts(machine.state).users.find((u) => same(u.name, name))?.enabled);
 
 export const hasSoftware = ({ state, env }: Machine, name: string): boolean =>
@@ -47,12 +47,17 @@ export function settings(state: TerminalState, file: string): Map<string, string
     return at < 0 ? [l, ''] : [l.slice(0, at).trim(), l.slice(at + 1).trim()];
   }));
 }
+/** A key written twice: which one counts depends on the program, and the old value is still there. */
+export function doubledKey(state: TerminalState, file: string): string | undefined {
+  const keys = (homeFileContent(state, file) ?? '').split('\n').map((l) => l.trim()).filter((l) => l.includes('=') && !l.startsWith('#')).map((l) => l.slice(0, l.indexOf('=')).trim());
+  return keys.find((k, i) => keys.indexOf(k) !== i);
+}
 /** The settings of `start` with `changes` applied (`undefined`: the line is gone), and nothing else. */
 export function settingsAre(state: TerminalState, file: string, start: string, changes: Record<string, string | undefined>): boolean {
   const now = settings(state, file);
   const wanted = new Map(start.split('\n').filter((l) => !l.startsWith('#')).map((l) => l.split(' = ') as [string, string]));
   for (const [key, value] of Object.entries(changes)) { if (value === undefined) wanted.delete(key); else wanted.set(key, value); }
-  return now?.size === wanted.size && [...wanted].every(([key, value]) => now.get(key) === value);
+  return doubledKey(state, file) === undefined && now?.size === wanted.size && [...wanted].every(([key, value]) => now.get(key) === value);
 }
 /** A line of the start that is neither changed on purpose nor still there. */
 export const lostSetting = (state: TerminalState, file: string, start: string, free: string[]): string | undefined => {

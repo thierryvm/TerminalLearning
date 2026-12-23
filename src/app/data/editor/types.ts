@@ -72,4 +72,7 @@ export interface VimState {
   /** An empty screen shows vim's greeting until the first key. */
   greeting: boolean;
   backwards: boolean;
+  /** `3ofoo`: what is typed until Esc comes that many times, from this key on. */
+  times: number;
+  from: number;
 }

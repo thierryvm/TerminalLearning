@@ -2,7 +2,7 @@
 import type { ExerciseCheckContext, Lesson } from '../curriculum';
 import { homeFileContent } from '../exerciseSteps';
 import { KIOSK, KIOSK_FILE, kioskFile, NOTICE, NOTICE_FILE, noticeFile } from '../systemeSetup';
-import { inEditor, lostSetting, settingsAre } from './systemeChecks';
+import { doubledKey, inEditor, lostSetting, settingsAre } from './systemeChecks';
 
 const WITH_EDITOR = 'Le fichier est juste, mais cette leçon est celle de l\'éditeur. Ouvrez-le avec, regardez le résultat, puis quittez.';
 const UNSAVED = 'Le fichier n\'a pas changé. Avez-vous enregistré avant de quitter ?';
@@ -18,6 +18,8 @@ const kiosk = (ctx: ExerciseCheckContext, changes: Record<string, string | undef
 const kioskAdvice = (ctx: ExerciseCheckContext, wanted: Record<string, string | undefined>, before: Record<string, string | undefined>): string | undefined => {
   if (homeFileContent(ctx.state, KIOSK_FILE) === undefined) return `Le fichier \`${KIOSK_FILE}\` a disparu. Cliquez sur « Réinitialiser » pour le retrouver.`;
   if (kiosk(ctx, wanted)) return WITH_EDITOR;
+  const twice = doubledKey(ctx.state, KIOSK_FILE);
+  if (twice) return `Le réglage \`${twice}\` est écrit deux fois dans \`${KIOSK_FILE}\` : l'ancienne ligne est toujours là. N'en gardez qu'une.`;
   if (!inEditor(ctx)) return undefined;
   const lost = lostSetting(ctx.state, KIOSK_FILE, KIOSK, ['ouverture', 'mode']);
   if (lost) return `Une autre ligne a changé en route : \`${lost}\` doit être là, telle quelle.`;

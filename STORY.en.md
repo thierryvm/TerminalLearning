@@ -882,6 +882,12 @@ The lesson ended with a sentence we were proud of: "no data lost". A reviewer pl
 
 We checked that each thing had been done, once. Not that it still was at the end. Now, before saying well done, we go back and look: the work is there, the printer runs, the disk breathes. Like a technician who does not hang up too fast.
 
+### How to get out of vim (23 December 2026)
+
+It is the oldest joke of the trade: millions of people have searched the Internet for how to quit `vim`. Many ended up closing the window, a little ashamed.
+
+We could have explained it in three lines. We chose to lock the learner in for real, in an editor that reacts like the real one, then to let them find the door. Whoever got out once is never afraid to go in again.
+
 ---
 
 ## Open epilogue

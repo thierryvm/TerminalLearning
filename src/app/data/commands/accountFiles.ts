@@ -66,8 +66,8 @@ export function freeId(accounts: Account[], groups: Group[], from = 1000): numbe
   return id;
 }
 
-/** A password was set or not, and the account locked or not; nothing about the password itself is kept. */
-export interface Lock { set: boolean; locked: boolean }
+/** A password was set or not, the account locked or not, or past its last day (`usermod -e 1`); nothing about the password itself is kept. */
+export interface Lock { set: boolean; locked: boolean; expired?: boolean }
 export const lockOf = (state: TerminalState, name: string): Lock =>
   state.passwords?.[name] ?? (name === state.user ? { set: true, locked: false } : { set: accountsOf(state).some((a) => a.name === name && a.uid >= 1000 && a.uid < 60000), locked: false });
 export const withLock = (state: TerminalState, name: string, lock: Lock): TerminalState => ({ ...state, passwords: { ...state.passwords, [name]: lock } });

@@ -882,6 +882,12 @@ La leçon se terminait par une phrase dont on était fiers : « aucune donnée p
 
 On vérifiait que chaque chose avait été faite, une fois. Pas qu'elle l'était encore à la fin. Désormais, avant de dire bravo, on repasse voir : le travail est là, l'imprimante tourne, le disque respire. Comme un technicien qui ne raccroche pas trop vite.
 
+### Comment on sort de vim (23 décembre 2026)
+
+C'est la plus vieille blague du métier : des millions de personnes ont cherché sur Internet comment quitter `vim`. Beaucoup ont fini par fermer la fenêtre, un peu honteuses.
+
+On aurait pu l'expliquer en trois lignes. On a préféré enfermer l'élève pour de vrai, dans un éditeur qui réagit comme le vrai, puis lui laisser trouver la porte. Celui qui en est sorti une fois n'a plus jamais peur d'y entrer.
+
 ---
 
 ## Épilogue ouvert

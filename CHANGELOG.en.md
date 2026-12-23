@@ -5,6 +5,20 @@
 
 ---
 
+## 🗝️ 24 December 2026 — The keys of the server
+
+*Module Managing a system · 6 lessons · nano and vim · level 3 exam of the System admin path · French and English · three systems*
+
+**The challenge:** the System admin path was missing its everyday gestures: installing software, opening and closing an account, sharing a folder with a team, correcting a setting on a server without a mouse. And every beginner ends up locked inside `vim` one day.
+
+**The decision:** six lessons, from a package manager to a full morning in the accounting department. `nano`, `vim` and `Edit` open full screen in the page, with their real keys, on a keyboard as on a phone. The terminal now knows `apt`, `brew`, `winget`, the accounts and groups of the three systems, and `nginx -t` names the faulty line. The Linux answers come from a real Ubuntu machine; those of macOS and Windows follow the documentation. A reviewer typed about 650 other answers: fourteen serious defects, including a step with no way out on macOS, became tests.
+
+**The exam:** “The server is overloaded”. A website that went down in the night, a disk full of backups that cannot all be deleted, an arrival, a departure, an SSH door to close, a script to write and a record to leave.
+
+**The impact:** 19 modules, 125 lessons, 108 commands, and the eight career paths can be validated up to level 3.
+
+---
+
 ## 🔧 24 December 2026 — "My computer is slow"
 
 *Module Troubleshooting a computer · 4 lessons · level 3 exam of the Support path · services, network, sheet of a computer · French and English · three systems*

@@ -20,7 +20,7 @@ const DIRECTIVES: Record<string, [number, number]> = {
   expires: [1, 2], deny: [1, 1], allow: [1, 1], ssl_certificate: [1, 1], ssl_certificate_key: [1, 1], ssl_protocols: [1, 9], ssl_prefer_server_ciphers: [1, 1], charset: [1, 1], log_format: [2, 99], fastcgi_pass: [1, 1], gzip_types: [1, 99],
 };
 const BLOCKS: Record<string, [number, number]> = { events: [0, 0], http: [0, 0], server: [0, 0], location: [1, 2], upstream: [1, 1], types: [0, 0], if: [1, 99], map: [2, 2] };
-const own = (table: Record<string, [number, number]>, name: string): [number, number] | undefined => (Object.prototype.hasOwnProperty.call(table, name) ? table[name] : undefined);
+const own = <T>(table: Record<string, T>, name: string): T | undefined => (Object.prototype.hasOwnProperty.call(table, name) ? table[name] : undefined);
 
 interface Token { text: string; line: number; quoted?: boolean }
 function tokens(text: string): Token[] {
@@ -49,7 +49,8 @@ function tokens(text: string): Token[] {
 /** What nginx refuses, without `nginx: [emerg]`; undefined when the file is right. */
 export function configError(text: string, isAccount: (name: string) => boolean): { message: string; syntaxOk?: boolean } | undefined {
   const at = (message: string, line: number) => ({ message: `${message} in ${SHOWN}:${line}` });
-  const open: string[] = [];
+  const main: Block = { name: 'main', seen: new Set() };
+  const open: Block[] = [];
   const seen = new Set<string>();
   let words: Token[] = [];
   const all = tokens(text);
@@ -63,22 +64,10 @@ export function configError(text: string, isAccount: (name: string) => boolean):
     }
     if (!words.length) return at(`unexpected "${mark}"`, t.line);
     const [first, ...rest] = words;
-    const inTypes = open[open.length - 1] === 'types';
-    const block = own(BLOCKS, first.text);
-    const limits = own(DIRECTIVES, first.text);
-    if (!inTypes) {
-      if (!block && !limits) return at(`unknown directive "${first.text}"`, first.line);
-      if (mark === ';' && block) return at(`directive "${first.text}" has no opening "{"`, t.line);
-      if (mark === '{' && !block) return at(`directive "${first.text}" is not terminated by ";"`, t.line);
-      const [least, most] = (block ?? limits)!;
-      if (rest.length < least || rest.length > most) return at(`invalid number of arguments in "${first.text}" directive`, first.line);
-      if (first.text === 'listen') { const wrong = wrongListen(rest.map((w) => w.text)); if (wrong) return at(wrong, t.line); }
-      if (first.text === 'user' && !isAccount(rest[0].text)) return at(`getpwnam("${rest[0].text}") failed`, first.line);
-      const place = open[open.length - 1] ?? 'main';
-      const where = PLACE[first.text];
-      if (where && !where.includes(place)) return at(`"${first.text}" directive is not allowed here`, first.line);
-    }
-    if (mark === '{') { open.push(first.text); seen.add(first.text); }
+    // nginx reads up to the `;` before it judges: a forgotten one is named a line too low.
+    const wrong = open[open.length - 1]?.name === 'types' ? undefined : refusal(first.text, rest.map((w) => w.text), mark, open[open.length - 1] ?? main, isAccount);
+    if (wrong) return at(wrong, t.line);
+    if (mark === '{') { open.push({ name: first.text, seen: new Set() }); seen.add(first.text); }
     words = [];
   }
   const last = text.split('\n').length;
@@ -86,7 +75,40 @@ export function configError(text: string, isAccount: (name: string) => boolean):
   if (open.length) return at('unexpected end of file, expecting "}"', last);
   return seen.has('events') ? undefined : { message: 'no "events" section in configuration', syntaxOk: true };
 }
-const PLACE: Record<string, string[]> = { listen: ['server'], server_name: ['server'], server: ['http', 'upstream'], location: ['server', 'location'], http: ['main'], events: ['main'], user: ['main'], worker_connections: ['events'], root: ['http', 'server', 'location', 'if'] };
+
+interface Block { name: string; seen: Set<string> }
+/** Where a directive may stand; the others belong to http, server and location. */
+const PLACE: Record<string, string[]> = {
+  listen: ['server'], server_name: ['server'], server: ['http', 'upstream'], location: ['server', 'location'], http: ['main'], events: ['main'], user: ['main'], pid: ['main'], worker_processes: ['main'],
+  worker_connections: ['events'], multi_accept: ['events'], error_log: ['main', 'http', 'server', 'location'], include: ['main', 'events', 'http', 'server', 'location', 'upstream', 'types', 'if', 'map'],
+  root: ['http', 'server', 'location', 'if'], try_files: ['server', 'location'], proxy_pass: ['location', 'if'], fastcgi_pass: ['location', 'if'], alias: ['location'], return: ['server', 'location', 'if'], rewrite: ['server', 'location', 'if'],
+  if: ['server', 'location'], upstream: ['http'], map: ['http'], log_format: ['http'],
+};
+const ANYWHERE = ['http', 'server', 'location', 'if'];
+const ONCE = new Set(['events', 'http', 'user', 'pid', 'worker_processes', 'worker_connections', 'multi_accept', 'client_max_body_size', 'keepalive_timeout', 'root', 'alias', 'sendfile', 'tcp_nopush', 'tcp_nodelay', 'server_tokens', 'default_type', 'gzip', 'autoindex', 'charset', 'types_hash_max_size', 'proxy_pass']);
+const SWITCHES = new Set(['sendfile', 'tcp_nopush', 'tcp_nodelay', 'gzip', 'autoindex', 'multi_accept', 'ssl_prefer_server_ciphers']);
+const TIME = /^(?:\d+(?:ms|[smhdwMy])?)+$/;
+
+/** Why nginx refuses one directive of a block, or undefined; it is noted as seen there. */
+function refusal(name: string, values: string[], mark: string, inside: Block, isAccount: (name: string) => boolean): string | undefined {
+  const block = own(BLOCKS, name);
+  const limits = own(DIRECTIVES, name);
+  if (!block && !limits) return `unknown directive "${name}"`;
+  if (!(own(PLACE, name) ?? ANYWHERE).includes(inside.name)) return `"${name}" directive is not allowed here`;
+  if (mark === ';' && block) return `directive "${name}" has no opening "{"`;
+  if (mark === '{' && !block) return `directive "${name}" is not terminated by ";"`;
+  const [least, most] = (block ?? limits)!;
+  if (values.length < least || values.length > most) return `invalid number of arguments in "${name}" directive`;
+  if (ONCE.has(name) && inside.seen.has(name)) return `"${name}" directive is duplicate`;
+  inside.seen.add(name);
+  const [value] = values;
+  if (name === 'listen') return wrongListen(values);
+  if (name === 'user' && !isAccount(value)) return `getpwnam("${value}") failed`;
+  if (SWITCHES.has(name) && !/^(?:on|off)$/i.test(value)) return `invalid value "${value}" in "${name}" directive, it must be "on" or "off"`;
+  if (name === 'worker_connections' && !/^\d+$/.test(value)) return `invalid number "${value}"`;
+  const badValue = (name === 'client_max_body_size' && !/^\d+[kKmMgG]?$/.test(value)) || (name === 'keepalive_timeout' && !values.every((v) => TIME.test(v))) || (name === 'worker_processes' && !/^(?:auto|\d+)$/.test(value));
+  return badValue ? `"${name}" directive invalid value` : undefined;
+}
 
 function wrongListen([address, ...more]: string[]): string | undefined {
   const port = /^(?:\[[0-9a-f:]*\]:|[\w.*-]+:)?(.+)$/i.exec(address)?.[1] ?? address;

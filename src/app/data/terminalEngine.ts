@@ -1321,7 +1321,10 @@ function cmdTouch(state: TerminalState, args: string[], env?: TerminalEnv): { li
     const parentPath = resolved.slice(0, -1);
     const name = resolved[resolved.length - 1];
     const parent = getNode(newRoot, parentPath) as DirectoryNode;
-    if (parent?.type === 'directory' && parent.children[name]) continue;
+    if (parent?.type === 'directory' && parent.children[name]) {
+      if (env && writeRefused(state, parent.children[name], env)) fail(`cannot touch '${p}': Permission denied`);
+      continue;
+    }
     if (noCreate) continue;
     if (!parent || parent.type !== 'directory') fail(`cannot touch '${p}': No such file or directory`);
     else if (p.endsWith('/')) fail(`setting times of '${p}': No such file or directory`);
@@ -2210,6 +2213,13 @@ function scriptProblem(problem: BlockProblem, shown: string, content: string, en
   return [error(`${shown}: line ${problem.line}: syntax error near unexpected token \`${near}'`), error(`${shown}: line ${problem.line}: \`${content.split('\n')[problem.line - 1] ?? ''}'`)];
 }
 
+/** `bash -c 'cd /srv; ls > /tmp/x'`: the text is the script, and what follows its name and arguments. */
+function runInline(state: TerminalState, args: string[], shell: string, env: TerminalEnv): CommandOutput {
+  if (args.length < 2) return { lines: [{ text: `${shell}: -c: option requires an argument`, type: 'error' }], newState: state, status: 2 };
+  if (scriptDepth >= MAX_SCRIPT_DEPTH) return { lines: [{ text: `${shell}: trop de scripts imbriqués (limite du simulateur)`, type: 'error' }], newState: state, status: 126 };
+  return runScriptText(state, args[1], { invoked: args[2] ?? shell, file: '', requireExec: false, args: args.slice(3), shell }, env);
+}
+
 function runScript(state: TerminalState, call: ScriptCall, env: TerminalEnv): CommandOutput {
   const fail = (reason: string, status = 126): CommandOutput => ({
     lines: [call.shell === 'zsh' && reason !== 'Is a directory' ? { text: `zsh: can't open input file: ${call.invoked}`, type: 'error' }
@@ -2225,7 +2235,10 @@ function runScript(state: TerminalState, call: ScriptCall, env: TerminalEnv): Co
   const refused = env === 'windows' ? scriptPolicyRefusal(state, call.file, call.invoked) : null;
   if (refused) return refused;
   if (scriptDepth >= MAX_SCRIPT_DEPTH) return fail('trop de scripts imbriqués (limite du simulateur)');
+  return runScriptText(state, node.content, call, env);
+}
 
+function runScriptText(state: TerminalState, content: string, call: ScriptCall, env: TerminalEnv): CommandOutput {
   // A script runs in a child shell: it gets the exported variables and its arguments,
   // the files it writes stay, but its `cd` and its variables vanish with it (the
   // difference with `source`), and its lines never enter the caller's history.
@@ -2234,12 +2247,12 @@ function runScript(state: TerminalState, call: ScriptCall, env: TerminalEnv): Co
   const outer = { returnDepth, functionDepth, localVars };
   returnDepth = functionDepth = 0;
   localVars = [];
-  inBashScript = call.shell ? call.shell !== 'zsh' : !/^#!.*\bzsh\b/.test(node.content);
+  inBashScript = call.shell ? call.shell !== 'zsh' : !/^#!.*\bzsh\b/.test(content);
   let result: CommandOutput;
   try {
     const start = { ...state, shellVars: positional, shellFunctions: undefined, psVars: undefined, aliases: env === 'windows' ? state.aliases : undefined, lastStatus: 0 };
-    result = env === 'windows' && hasPsBlocks(node.content) ? runPsBody(start, node.content, call.args, call.invoked, env)
-      : runFileLines(start, env === 'windows' ? joinPsBlocks(node.content) : node.content, call.invoked, env);
+    result = env === 'windows' && hasPsBlocks(content) ? runPsBody(start, content, call.args, call.invoked, env)
+      : runFileLines(start, env === 'windows' ? joinPsBlocks(content) : content, call.invoked, env);
   } finally {
     inBashScript = outerBash;
     ({ returnDepth, functionDepth, localVars } = outer);
@@ -2655,13 +2668,13 @@ function checkWritable(state: TerminalState, typed: string, env: TerminalEnv, cm
 }
 
 /** Writes (or appends) text to a file; the target was already checked. */
-function writeFileAt(root: DirectoryNode, path: string[], content: string, append: boolean): DirectoryNode {
+function writeFileAt(root: DirectoryNode, path: string[], content: string, append: boolean, blank = false): DirectoryNode {
   const newRoot = deepCloneRoot(root);
   const parent = getNode(newRoot, path.slice(0, -1)) as DirectoryNode;
   const name = path[path.length - 1];
   const existing = parent.children[name];
   const before = existing?.type === 'file' ? existing.content : '';
-  const text = charge(append ? before + (before && content ? '\n' : '') + content : content);
+  const text = charge(append ? before + (before && (content || blank) ? '\n' : '') + content : content);
   parent.children[name] = existing?.type === 'file' ? { ...existing, content: text } : makeFile(text);
   return newRoot;
 }
@@ -2671,6 +2684,7 @@ function cmdEditor(kind: EditorKind, args: string[], state: TerminalState, env: 
   const asked = editorArguments(kind, args);
   if ('print' in asked) return { lines: [{ text: asked.print, type: 'output' }], newState: state, status: asked.status };
   const session = openEditor(kind, asked.at, state, editorHost(env));
+  if (session.done) return { lines: [], newState: session.state, status: session.status };
   const keys = editorKeys.shift();
   if (!keys) {
     openedEditor ??= session;
@@ -3596,7 +3610,8 @@ function runSubstitution(state: TerminalState, command: string, env: TerminalEnv
   let result: CommandOutput;
   let inner: OutputLine[] = [];
   try {
-    result = command.trim() ? runLine(start, command.trim(), env) : { lines: [], newState: start };
+    // `$(<f)` is `$(cat f)`, said faster.
+    result = command.trim() ? runLine(start, command.trim().replace(/^<\s*(?=\S+$)/, 'cat '), env) : { lines: [], newState: start };
     inner = substitutions.errors;
   } finally {
     substitutionDepth--;
@@ -3775,7 +3790,7 @@ function runPipeline(state: TerminalState, stages: Stage[], env: TerminalEnv): P
     screenOpen = pipedOpen && isLast && fds[1].kind === 'screen';
 
     s = result.newState;
-    for (const f of files.values()) s = { ...s, root: writeFileAt(s.root, f.path, f.chunks.join('\n'), f.append) };
+    for (const f of files.values()) s = { ...s, root: writeFileAt(s.root, f.path, f.chunks.join('\n'), f.append, f.chunks.length > 0 && !result.openEnded) };
   }
 
   // Each command of a real pipeline runs in a subshell: only what it changes outside
@@ -5481,12 +5496,13 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
     return { ...result, newState: after };
   }
 
+  if (env !== 'windows' && args[0] === '-c' && ['bash', 'sh', 'zsh'].includes(parts[0])) return runInline(newState, args, parts[0], env);
   const script = scriptCall(parts, env);
   if (script) return runScript(newState, script, env);
 
   // Dependencies for Windows/macOS alias handler
   const winDeps: WindowsCmdDeps = {
-    cmdPwd, cmdCd, cmdLs, childItems: cmdChildItem, cmdCat, cmdMkdir, cmdTouch,
+    cmdPwd, cmdCd, cmdLs: (s, a) => cmdLs(s, a, env), childItems: cmdChildItem, cmdCat, cmdMkdir, cmdTouch,
     cmdCp, cmdMv, cmdRm, cmdEcho, cmdGrep: (s, a) => cmdGrep(s, a, env, undefined, 'js').lines, cmdEnv,
     childCount: (s, p) => {
       const node = getNode(s.root, resolvePath(s, p));

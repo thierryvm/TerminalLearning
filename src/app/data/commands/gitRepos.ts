@@ -7,10 +7,10 @@ import { nodeAt } from './gitTree';
 
 const samePlace = (a: GitState, b: GitState) => a.repoPath?.join('/') === b.repoPath?.join('/');
 
-/** What outlives a sub-shell or a pipe besides the files: the repositories and a removed crontab. */
-type Kept = Pick<TerminalState, 'git' | 'otherRepos' | 'crontabRemoved' | 'services' | 'activity'>;
-export const keptOf = ({ git, otherRepos, crontabRemoved, services, activity }: TerminalState): Kept =>
-  ({ git, ...(otherRepos ? { otherRepos } : {}), ...(crontabRemoved ? { crontabRemoved } : {}), ...(services ? { services } : {}), ...(activity ? { activity } : {}) });
+/** What outlives a sub-shell or a pipe besides the files: the repositories, a removed crontab, the services, the software and the accounts. */
+type Kept = Pick<TerminalState, 'git' | 'otherRepos' | 'crontabRemoved' | 'services' | 'activity' | 'packages' | 'passwords'>;
+export const keptOf = ({ git, otherRepos, crontabRemoved, services, activity, packages, passwords }: TerminalState): Kept =>
+  ({ git, ...(otherRepos ? { otherRepos } : {}), ...(crontabRemoved ? { crontabRemoved } : {}), ...(services ? { services } : {}), ...(activity ? { activity } : {}), ...(packages ? { packages } : {}), ...(passwords ? { passwords } : {}) });
 
 /** The innermost repository around the current directory becomes `state.git`. */
 export function activateRepo(state: TerminalState): TerminalState {

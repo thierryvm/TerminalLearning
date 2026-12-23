@@ -25,7 +25,7 @@ const OPTIONS: Record<string, [string, string]> = {
 };
 const LONG: Record<string, string> = {
   '--create-home': 'm', '--shell': 's', '--groups': 'G', '--gid': 'g', '--comment': 'c', '--home-dir': 'd', '--home': 'd', '--append': 'a', '--lock': 'L', '--unlock': 'U',
-  '--remove': 'r', '--add': 'a', '--delete': 'd', '--status': 'S', '--uid': 'u', '--system': 'r', '--login': 'l', '--expire': 'e', '--force': 'f',
+  '--expiredate': 'e', '--members': 'M', '--remove': 'r', '--add': 'a', '--delete': 'd', '--status': 'S', '--uid': 'u', '--system': 'r', '--login': 'l', '--expire': 'e', '--force': 'f',
 };
 interface Read { flags: Record<string, string>; words: string[]; wrong?: string }
 
@@ -78,7 +78,8 @@ export function runAccounts(state: TerminalState, tool: string, args: string[], 
   const group = groups.find((g) => g.name === name);
   const denied = (file: string, status: number) => only(status, err(`${tool}: Permission denied.`), err(`${tool}: cannot lock ${file}; try again later.`));
   const lists = (flags.G ?? '').split(',').filter(Boolean);
-  const noGroup = lists.find((g) => !groups.some((x) => x.name === g || String(x.gid) === g));
+  const main = flags.g === undefined ? undefined : groups.find((x) => x.name === flags.g || String(x.gid) === flags.g);
+  const noGroup = lists.find((g) => !groups.some((x) => x.name === g || String(x.gid) === g)) ?? (flags.g !== undefined && !main && !tool.startsWith('group') ? flags.g : undefined);
 
   switch (tool) {
     case 'groupadd': {
@@ -90,11 +91,19 @@ export function runAccounts(state: TerminalState, tool: string, args: string[], 
     case 'groupdel': {
       if (!group) return only(6, err(`groupdel: group '${name}' does not exist`));
       if (!asRoot) return denied('/etc/group', 10);
-      const main = accounts.find((a) => a.gid === group.gid);
-      if (main) return only(8, err(`groupdel: cannot remove the primary group of user '${main.name}'`));
+      const owner = accounts.find((a) => a.gid === group.gid);
+      if (owner) return only(8, err(`groupdel: cannot remove the primary group of user '${owner.name}'`));
       return { ...only(0), state: withAccounts(state, accounts, groups.filter((g) => g !== group)) };
     }
     case 'gpasswd': {
+      if (flags.M !== undefined) {
+        const wanted = flags.M.split(',').filter(Boolean);
+        const unknown = wanted.find((w) => !accounts.some((a) => a.name === w));
+        if (unknown !== undefined) return only(3, err(`gpasswd: user '${unknown}' does not exist`));
+        if (!group) return only(3, err(`gpasswd: group '${name}' does not exist in /etc/group`));
+        if (!asRoot) return only(1, err('gpasswd: Permission denied.'));
+        return { ...only(0), state: withAccounts(state, accounts, groups.map((g) => (g === group ? { ...g, members: wanted } : g))) };
+      }
       const who = flags.a ?? flags.d;
       if (!who) return only(0, says('Ici, gpasswd ajoute (-a) ou retire (-d) un compte d\'un groupe : gpasswd -a compte groupe'));
       if (!accounts.some((a) => a.name === who)) return only(3, err(`gpasswd: user '${who}' does not exist`));
@@ -107,12 +116,12 @@ export function runAccounts(state: TerminalState, tool: string, args: string[], 
     case 'useradd': {
       if (!asRoot) return denied('/etc/passwd', 1);
       if (account) return only(9, err(`useradd: user '${name}' already exists`));
-      if (group) return only(9, err(`useradd: group ${name} exists - if you want to add this user to that group, use -g.`));
+      if (group && !main) return only(9, err(`useradd: group ${name} exists - if you want to add this user to that group, use -g.`));
       if (!VALID.test(name)) return only(3, err(`useradd: invalid user name '${name}': use --badname to ignore`));
       if (noGroup) return only(6, err(`useradd: group '${noGroup}' does not exist`));
       const id = freeId(accounts, groups);
-      const made: Account = { name, uid: id, gid: id, about: flags.c ?? '', home: flags.d || `/home/${name}`, shell: flags.s || '/bin/sh' };
-      let next = withAccounts(state, [...accounts, made], [...groups.map((g) => (lists.includes(g.name) ? { ...g, members: [...g.members, name] } : g)), { name, gid: id, members: [] }]);
+      const made: Account = { name, uid: id, gid: main?.gid ?? id, about: flags.c ?? '', home: flags.d || `/home/${name}`, shell: flags.s || '/bin/sh' };
+      let next = withAccounts(state, [...accounts, made], [...groups.map((g) => (lists.includes(g.name) ? { ...g, members: [...g.members, name] } : g)), ...(main ? [] : [{ name, gid: id, members: [] }])]);
       next = withLock(next, name, { set: false, locked: true });
       return { ...only(0), state: 'm' in flags ? withHome(next, made) : next };
     }
@@ -128,19 +137,23 @@ export function runAccounts(state: TerminalState, tool: string, args: string[], 
       if (noGroup) return only(6, err(`usermod: group '${noGroup}' does not exist`));
       if (!Object.keys(flags).length) return only(2, err('Usage: usermod [options] LOGIN'));
       if (!asRoot) return denied('/etc/passwd', 1);
+      const expiry = flags.e === undefined ? undefined : expired(flags.e, nowOf(state));
+      if (expiry === null) return only(3, err(`usermod: invalid date '${flags.e}'`));
       if ('a' in flags && !lists.length) return only(2, err('usermod: -a flag is only allowed with the -G flag'));
-      if (flags.l !== undefined || flags.d !== undefined || flags.g !== undefined || flags.u !== undefined || flags.e !== undefined) {
-        return only(0, says('Ici, usermod connaît -aG et -G (groupes), -s (shell), -c (nom complet), -L et -U (verrou).'));
+      if (flags.l !== undefined || flags.d !== undefined || flags.u !== undefined) {
+        return only(1, says('Ici, usermod connaît -aG, -rG et -G (groupes), -g (groupe principal), -s (shell), -c (nom complet), -e (expiration), -L et -U (verrou).'));
       }
-      const changed = accounts.map((a) => (a === account ? { ...a, ...(flags.s !== undefined ? { shell: flags.s } : {}), ...(flags.c !== undefined ? { about: flags.c } : {}) } : a));
+      const changed = accounts.map((a) => (a === account ? { ...a, ...(flags.s !== undefined ? { shell: flags.s } : {}), ...(flags.c !== undefined ? { about: flags.c } : {}), ...(main ? { gid: main.gid } : {}) } : a));
       const after = flags.G === undefined ? groups : groups.map((g) => {
         const wanted = lists.includes(g.name) || lists.includes(String(g.gid));
+        if ('r' in flags) return wanted ? { ...g, members: g.members.filter((m) => m !== name) } : g;
         // Without -a, the list replaces every other group: the classic way to lose sudo.
         if (wanted) return g.members.includes(name) ? g : { ...g, members: [...g.members, name] };
         return 'a' in flags ? g : { ...g, members: g.members.filter((m) => m !== name) };
       });
-      const next = withAccounts(state, changed, after);
-      const lock = lockOf(state, name);
+      const lock = { ...lockOf(state, name), ...(expiry === undefined ? {} : { expired: expiry }) };
+      const written = withAccounts(state, changed, after);
+      const next = expiry === undefined ? written : withLock(written, name, lock);
       if ('L' in flags) return { ...only(0), state: withLock(next, name, { ...lock, locked: true }) };
       if ('U' in flags) {
         if (!lock.set) return { ...only(0, err("usermod: unlocking the user's password would result in a passwordless account."), err("You should set a password with usermod -p to unlock this user's password.")), state: next };
@@ -149,6 +162,14 @@ export function runAccounts(state: TerminalState, tool: string, args: string[], 
       return { ...only(0), state: next };
     }
   }
+}
+
+/** `usermod -e 1`, `-e 2020-01-01`: the last day is over; an empty date takes it away. Null when it is no date. */
+function expired(day: string, now: number): boolean | null {
+  if (day === '' || day === '-1') return false;
+  if (/^\d+$/.test(day)) return Number(day) * 86_400_000 <= now;
+  const at = /^\d{4}-\d{2}-\d{2}$/.test(day) ? Date.parse(day) : NaN;
+  return Number.isNaN(at) ? null : at <= now;
 }
 
 const member = (state: TerminalState, who: string, group: string, on: boolean): TerminalState =>
@@ -182,10 +203,13 @@ function friendly(state: TerminalState, tool: string, args: string[], asRoot: bo
   const only = (status: number, ...lines: OutputLine[]): Result => ({ lines, status, state });
   const words: string[] = [];
   let gecos: string | undefined;
+  let into: string | undefined;
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--gecos' || args[i] === '--comment') gecos = args[++i] ?? '';
     else if (args[i].startsWith('--gecos=')) gecos = args[i].slice(8);
-    else if (args[i] === '--shell' || args[i] === '--home' || args[i] === '--ingroup') i += 1;
+    else if (args[i] === '--ingroup') into = args[++i];
+    else if (args[i].startsWith('--ingroup=')) into = args[i].slice(10);
+    else if (['--shell', '--home', '--gid', '--uid'].includes(args[i])) i += 1;
     else if (!args[i].startsWith('-')) words.push(args[i]);
   }
   const [name, second] = words;
@@ -197,22 +221,22 @@ function friendly(state: TerminalState, tool: string, args: string[], asRoot: bo
   const account = accounts.find((a) => a.name === name);
 
   if (second) { // `adduser lea compta`, `deluser lea compta`
-    if (!account) return only(adding ? 13 : 12, err(`fatal: The user \`${name}' does not exist.`));
-    if (!groups.some((g) => g.name === second)) return only(adding ? 13 : 13, err(`fatal: The group \`${second}' does not exist.`));
+    if (!account) return only(12, err(`fatal: The user \`${name}' does not exist.`));
+    if (!groups.some((g) => g.name === second)) return only(13, err(`fatal: The group \`${second}' does not exist.`));
     const inside = inGroup(state, name, second);
     if (adding) return inside ? only(0, says(`info: The user \`${name}' is already a member of \`${second}'.`)) : { ...only(0, says(`info: Adding user \`${name}' to group \`${second}' ...`)), state: member(state, name, second, true) };
-    return inside ? { ...only(0, says(`info: Removing user \`${name}' from group \`${second}' ...`)), state: member(state, name, second, false) } : only(6, err(`fatal: The user \`${name}' is not a member of group \`${second}'.`));
+    return inside ? { ...only(0, says(`info: Removing user \`${name}' from group \`${second}' ...`)), state: member(state, name, second, false) } : only(42, err(`fatal: The user \`${name}' is not a member of group \`${second}'.`));
   }
   if (tool === 'addgroup' || args.includes('--group')) {
     if (adding) {
-      if (groups.some((g) => g.name === name)) return only(12, err(`fatal: The group \`${name}' already exists.`));
+      if (groups.some((g) => g.name === name)) return only(11, err(`fatal: The group \`${name}' already exists.`));
       if (!VALID.test(name)) return only(31, ...BAD_NAME);
       const gid = freeId(accounts, groups);
       return { ...only(0, says('info: Selecting GID from range 1000 to 59999 ...'), says(`info: Adding group \`${name}' (GID ${gid}) ...`)), state: withAccounts(state, accounts, [...groups, { name, gid, members: [] }]) };
     }
   }
   if (tool === 'delgroup' || (tool === 'deluser' && args.includes('--group'))) {
-    if (!groups.some((g) => g.name === name)) return only(3, err(`warn: The group \`${name}' does not exist.`));
+    if (!groups.some((g) => g.name === name)) return only(12, err(`warn: The group \`${name}' does not exist.`));
     return { ...only(0, says(`info: Removing group \`${name}' ...`)), state: withAccounts(state, accounts, groups.filter((g) => g.name !== name)) };
   }
   if (tool === 'deluser') {
@@ -222,13 +246,15 @@ function friendly(state: TerminalState, tool: string, args: string[], asRoot: bo
   }
   if (account) return only(11, err(`fatal: The user \`${name}' already exists.`));
   if (!VALID.test(name)) return only(31, ...BAD_NAME);
+  const main = into === undefined ? undefined : groups.find((g) => g.name === into);
+  if (into !== undefined && !main) return only(13, err(`fatal: The group \`${into}' does not exist.`));
   const id = freeId(accounts, groups);
-  const made: Account = { name, uid: id, gid: id, about: gecos === undefined || !gecos.includes(',') ? `${gecos ?? ''},,,` : gecos, home: `/home/${name}`, shell: '/bin/bash' };
+  const made: Account = { name, uid: id, gid: main?.gid ?? id, about: gecos === undefined || !gecos.includes(',') ? `${gecos ?? ''},,,` : gecos, home: `/home/${name}`, shell: '/bin/bash' };
   const joined = groups.map((g) => (g.name === 'users' ? { ...g, members: [...g.members, name] } : g));
   const noPassword = args.includes('--disabled-password') || args.includes('--disabled-login');
-  const next = withLock(withHome(withAccounts(state, [...accounts, made], [...joined, { name, gid: id, members: [] }]), made), name, { set: !noPassword, locked: noPassword });
+  const next = withLock(withHome(withAccounts(state, [...accounts, made], [...joined, ...(main ? [] : [{ name, gid: id, members: [] }])]), made), name, { set: !noPassword, locked: noPassword });
   return { state: next, status: 0, lines: [
-    ...[`Adding user \`${name}' ...`, 'Selecting UID/GID from range 1000 to 59999 ...', `Adding new group \`${name}' (${id}) ...`, `Adding new user \`${name}' (${id}) with group \`${name} (${id})' ...`, `Creating home directory \`/home/${name}' ...`, "Copying files from `/etc/skel' ..."].map((t) => says(`info: ${t}`)),
+    ...[`Adding user \`${name}' ...`, 'Selecting UID/GID from range 1000 to 59999 ...', ...(main ? [] : [`Adding new group \`${name}' (${id}) ...`]), `Adding new user \`${name}' (${id}) with group \`${main?.name ?? name} (${main?.gid ?? id})' ...`, `Creating home directory \`/home/${name}' ...`, "Copying files from `/etc/skel' ..."].map((t) => says(`info: ${t}`)),
     ...(noPassword ? [] : [out('passwd: password updated successfully')]),
     ...[`Adding new user \`${name}' to supplemental / extra groups \`users' ...`, `Adding user \`${name}' to group \`users' ...`].map((t) => says(`info: ${t}`)),
   ] };

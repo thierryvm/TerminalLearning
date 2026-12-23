@@ -1,3 +1,4 @@
+import { processesOf } from './processes';
 import type { TerminalState } from './types';
 
 /**
@@ -142,5 +143,7 @@ export const activityOf = (state: TerminalState): MachineActivity => state.activ
 export function openSockets(state: TerminalState): OpenSocket[] {
   const alive = state.processes && new Set(state.processes.map((p) => p.pid));
   // Programs the process table never listed (a lesson's own server) stay open.
-  return activityOf(state).sockets.filter((s) => !alive || alive.has(s.pid) || (s.pid !== NODE_PID && !s.closes));
+  const open = activityOf(state).sockets.filter((s) => !alive || alive.has(s.pid) || (s.pid !== NODE_PID && !s.closes));
+  const web = state.services ? processesOf(state).find((p) => p.name === 'nginx') : undefined;
+  return web && !open.some((s) => s.localPort === 80) ? [...open, { protocol: 'tcp', localAddress: '0.0.0.0', localPort: 80, pid: web.pid, program: 'nginx', owner: 'root' }] : open;
 }

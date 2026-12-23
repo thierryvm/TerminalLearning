@@ -122,6 +122,9 @@ export const groupes: Lesson = {
         check: (ctx) => joined(ctx) && given(ctx) && (ctx.env === 'windows' ? rightsShown(ctx) : closed(ctx) && proof(ctx)),
         warn: (ctx) => {
           if (lostGroup(ctx)) return lostGroup(ctx);
+          const folder = shared(ctx);
+          const there = folder?.type === 'directory' ? folder.children['essai.txt'] : undefined;
+          if (ctx.env !== 'windows' && there && there.owner !== NEW && new RegExp(`-u\\s*${NEW}`).test(ctx.command)) return `\`essai.txt\` est déjà là, et il est à \`${there.owner}\`, pas à Inès. Supprimez-le, puis laissez-la le créer.`;
           return ctx.env !== 'windows' && /touch|tee|>/.test(ctx.command) && !new RegExp(`-u\\s*${NEW}`).test(ctx.command) ? 'Ce n\'est pas Inès qui vient d\'essayer, c\'est vous. La preuve ne vaut que sous son compte à elle.' : undefined;
         },
       },

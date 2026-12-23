@@ -48,9 +48,11 @@ function typeLine(s: Session, key: string): Session {
 
 /** Insert and Replace modes: what is typed between the entry and Esc is one change. */
 function typing(s: Session, key: string): Session {
-  const t = vimWith(s, { keys: [...s.vim.keys, key] });
+  const typed = vimWith(s, { keys: [...s.vim.keys, key] });
+  let t = typed;
   if (key === 'Esc' || key === '^C' || key === '^[') {
-    return settle(tell(vimWith({ ...t, col: Math.max(0, t.col - 1), run: '' }, { mode: 'normal', last: t.vim.keys, keys: [] }), ''));
+    if (s.vim.times > 1) t = again(vimWith(typed, { times: 1 }), s.vim.keys);
+    return settle(tell(vimWith({ ...t, col: Math.max(0, t.col - 1), run: '' }, { mode: 'normal', last: typed.vim.keys, keys: [], times: 1 }), ''));
   }
   const over = s.vim.mode === 'replace' && s.col < s.lines[s.row].length;
   if (isText(key) || key === 'Tab') return insert(over ? { ...deleteChar(t, 'vim'), run: 'vim' } : t, key === 'Tab' ? '\t' : key, 'vim');
@@ -60,6 +62,21 @@ function typing(s: Session, key: string): Session {
   if (key === '^W') { const kept = s.vim.anchor.row === s.row && s.col > s.vim.anchor.col ? s.vim.anchor.col : 0; const head = s.lines[s.row].slice(0, kept) + s.lines[s.row].slice(kept, s.col).replace(/\S*\s*$/, ''); const lines = s.lines.slice(); lines[s.row] = head + s.lines[s.row].slice(s.col); return change(t, lines, s.row, head.length, 'vim'); }
   return arrow(t, key) ?? t;
 }
+
+/** `3ofoo`, `5i-`: the text typed since the order, as many times as asked. */
+function again(s: Session, keys: readonly string[]): Session {
+  const text = keys.slice(s.vim.from);
+  const own = /[oO]/.test(keys[s.vim.from - 1] ?? '');
+  // The text cannot grow past what a file may hold.
+  const times = Math.min(countOf(keys), Math.floor(60_000 / (text.length + 1)));
+  let next = s;
+  for (let i = 1; i < times; i++) {
+    if (own) next = { ...change(next, [...next.lines.slice(0, next.row + 1), '', ...next.lines.slice(next.row + 1)], next.row + 1, 0, 'vim') };
+    next = text.reduce(typing, next);
+  }
+  return next;
+}
+const countOf = (keys: readonly string[]): number => Number(/^\d+/.exec(keys.join(''))?.[0] ?? 1);
 
 const OPERATORS = new Set(['d', 'c', 'y', '>', '<']);
 const WANTS_CHAR = new Set(['f', 'F', 't', 'T', 'r']);
@@ -101,7 +118,7 @@ function normal(s: Session, key: string): Session {
   if (next === ready) return ready;
   // What changed the text can be done again with `.`.
   const started = next.vim.mode === 'insert' || next.vim.mode === 'replace';
-  if (started && !visual) return vimWith(next, { keys });
+  if (started && !visual) return vimWith(next, { keys, from: keys.length, times: !order.op && /^(?:[iIaAoO]|gI)$/.test(order.key) ? order.count ?? 1 : 1 });
   const changed = next.lines !== s.lines && !['u', '^R', '.', ':'].includes(order.key);
   return changed && !visual ? readonlyWarning(s, vimWith(next, { last: keys })) : next;
 }

@@ -23,13 +23,16 @@ const VERSION: Record<EditorKind, string> = { nano: ' GNU nano, version 7.2', pi
 export function editorArguments(kind: EditorKind, args: string[]): { at: OpenAt } | { print: string; status: number } {
   let row: number | undefined;
   const files: string[] = [];
+  const orders: string[] = [];
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
     if (/^(?:--version|-V)$/.test(arg) && kind !== 'edit') return { print: VERSION[kind], status: 0 };
     if (/^\+\d*$/.test(arg) && kind !== 'edit') row = arg === '+' ? Infinity : Number(arg.slice(1)) - 1;
+    else if (kind === 'vim' && arg === '-c') orders.push(args[++i] ?? '');
+    else if (kind === 'vim' && /^\+./.test(arg)) orders.push(arg.slice(1));
     else if (arg === '--') { files.push(...args.slice(i + 1)); break; }
     else if (/^-./.test(arg)) continue;
     else files.push(arg);
   }
-  return { at: { name: files[0] ?? '', row } };
+  return { at: { name: files[0] ?? '', row, ...(orders.length ? { orders } : {}) } };
 }

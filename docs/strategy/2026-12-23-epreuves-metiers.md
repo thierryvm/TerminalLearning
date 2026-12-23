@@ -21,7 +21,7 @@
 | 2 | Niveau 2 : Développeur, Admin système, Cybersécurité, Hacking éthique (47 tâches) | Trois systèmes pour Développeur ; Linux pour les autres, le métier se pratique sur un serveur |
 | 3 | Niveau 3 : Data, Créatifs, Enseignants, Développeur, Cybersécurité, Hacking éthique (50 tâches) | Trois systèmes, sauf Cybersécurité et Hacking éthique : Linux |
 | 4 | Niveau 3 : Support (7 tâches), avec le module « Dépanner un poste » | Trois systèmes |
-| 5 | Niveau 3 : Admin système, avec le module « système Linux » | À décider |
+| 5 | Niveau 3 : Admin système (11 tâches), avec le module « Administrer un système » | Linux : on y répare un serveur |
 
 ## Comment les épreuves ont été vérifiées
 
@@ -32,6 +32,8 @@
 Pour le lot 2, un relecteur a tapé environ 420 commandes. Il a trouvé une bonne réponse que Git simulé ignorait (`git commit -m "…" fichier`), un conseil de Git qui ne menait nulle part (`git config pull.rebase false`), un `PATH` corrigé qui ne lançait toujours pas le programme, et une sauvegarde simplement renommée que l'épreuve croyait dépubliée. Ses cas sont dans `src/test/examsServerAnswers.test.ts`. Le terminal connaît maintenant `sha256sum -c`, `git -C`, `git stash show`, `ps -u` et `Invoke-RestMethod`.
 
 Pour le lot 3, deux relecteurs ont tapé leurs propres réponses. Les défauts trouvés, puis corrigés : des bonnes réponses refusées (`chmod 744`, `pkill -u`, un `git push --force-with-lease` après une erreur), et des triches acceptées (une preuve écrite à la main, un pare-feu qui ouvrait d'autres ports, un workflow GitHub désactivé). Deux audits de sécurité ont ensuite chronométré la correction sur des fichiers fabriqués pour la ralentir ; chaque cas trouvé a une limite et un test de durée.
+
+Pour le lot 5, un relecteur a tapé environ 650 réponses. Trois exemples : un compte expiré (`usermod -e`) compte maintenant comme un compte fermé, `nginx -t` refuse un réglage en double ou mal écrit, et un service SSH arrêté ne passe plus pour un service sécurisé. Ses cas sont dans `src/test/systemeReviewed.test.ts` et `src/test/examsLevel3Answers.test.ts`.
 
 ## Décisions
 

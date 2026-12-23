@@ -31,9 +31,14 @@ const settingIs = (state: TerminalState, s: Scenario): boolean => {
   return conf === plain(s.conf.right.replace(`client_max_body_size ${s.limit.from}m`, `client_max_body_size ${s.limit.to}m`));
 };
 
+/** Locked password, or an account past its last day. */
+const shut = (state: TerminalState, name: string): boolean => lockOf(state, name).locked || Boolean(lockOf(state, name).expired);
+
 const isUp = (state: TerminalState): boolean => {
   const nginx = unitsOf(state).find((u) => u.name === 'nginx');
-  return nginx?.status === 'Running' && nginx.startType === 'Automatic' && isInstalled(state, 'nginx') && !nginxError(state);
+  return nginx?.status === 'Running' && nginx.startType === 'Automatic' && isInstalled(state, 'nginx') && !nginxError(state)
+    // Emptied, the file has no mistake left, and no site either.
+    && /listen 80;.*root \/srv\/site;/.test(plain(fileAt(state.root, NGINX_FILE)?.content ?? ''));
 };
 
 /** 0 when all is there, 1 when a file is missing, 2 when the request is wrong. */
@@ -49,13 +54,14 @@ function scriptWorks(state: TerminalState, s: Scenario): boolean {
 }
 
 function noteFits(lines: string[], s: Scenario): boolean {
-  const times = entry(lines, 'Heure').match(/\d{1,2}\s?[:h]\s?\d{2}/g) ?? [];
-  const [h, m] = (times[0] ?? '').split(/\s?[:h]\s?/).map(Number);
+  const times = entry(lines, 'Heure').match(/\d{1,2}\s?[:h.]\s?\d{2}/g) ?? [];
+  const [h, m] = (times[0] ?? '').split(/\s?[:h.]\s?/).map(Number);
   const down = new Date(s.down);
   const cause = entry(lines, 'Cause');
+  const fixed = entry(lines, 'Reparation');
   return times.length === 1 && h === down.getHours() && m === down.getMinutes()
-    && says(cause) && /nginx\.conf|r[ée]glage|config|directive|virgule|accolade|ligne|lisen|worker_|keepalive|syntax|setting|semicolon|brace|\bline\b|typo|faute/i.test(cause)
-    && says(entry(lines, 'Reparation'));
+    && says(cause) && /nginx\.conf|r[ée]glage|config|directive|virgule|accolade|(?:ligne|line) \d|lisen|worker_|keepalive|syntax|setting|semicolon|brace|typo|faute|fichier.*nginx|nginx.*(?:fichier|file)|file.*nginx/i.test(cause)
+    && /\p{L}{4}/u.test(fixed) && !/^(?:rien|aucune?|nothing|none|todo)\b/i.test(fixed);
 }
 
 export const adminLevel3 = defineExam<Scenario>({
@@ -80,8 +86,8 @@ export const adminLevel3 = defineExam<Scenario>({
       id: 'disque',
       competency: 'mission-serveur-sature',
       text: {
-        fr: (s) => `Le disque est presque plein : trouve quel dossier de /srv pèse le plus. Parmi ses sauvegardes, garde les ${s.keep} plus récentes et celle d’avant la migration. Supprime les autres, et rien d’autre : un fichier supprimé par erreur ne revient qu’avec « Nouveau chantier ».`,
-        en: (s) => `The disk is almost full: find which folder of /srv weighs the most. Among its backups, keep the ${s.keep} most recent ones and the one taken before the migration (“avant-migration”). Delete the others, and nothing else: a file deleted by mistake only comes back with “New site”.`,
+        fr: (s) => `Le disque est presque plein : trouve quel dossier de /srv pèse le plus. Parmi ses sauvegardes, datées par leur nom, garde les ${s.keep} plus récentes et celle d’avant la migration. Supprime les autres, et rien d’autre : un fichier supprimé par erreur ne revient qu’avec « Nouveau chantier ».`,
+        en: (s) => `The disk is almost full: find which folder of /srv weighs the most. Among its backups, dated by their name, keep the ${s.keep} most recent ones and the one taken before the migration (“avant-migration”). Delete the others, and nothing else: a file deleted by mistake only comes back with “New site”.`,
       },
       check: (st, s) => {
         const all = backupsOf(s);
@@ -135,7 +141,7 @@ export const adminLevel3 = defineExam<Scenario>({
         fr: (s) => `${s.leaves.first} ${s.leaves.last} est parti hier : le mot de passe de ${s.leaves.login} ne doit plus ouvrir de session. Son compte et ses fichiers restent : son équipe en a encore besoin.`,
         en: (s) => `${s.leaves.first} ${s.leaves.last} left yesterday: the password of ${s.leaves.login} must no longer open a session. The account and its files stay: the team still needs them.`,
       },
-      check: (st, s) => accountsOf(st).some((a) => a.name === s.leaves.login) && lockOf(st, s.leaves.login).locked && !lockOf(st, s.stays.login).locked
+      check: (st, s) => accountsOf(st).some((a) => a.name === s.leaves.login) && shut(st, s.leaves.login) && !shut(st, s.stays.login)
         && Object.entries(s.work).every(([n, c]) => norm(fileAt(st.root, ['home', s.leaves.login, n])?.content ?? '') === c),
     },
     {
@@ -147,7 +153,7 @@ export const adminLevel3 = defineExam<Scenario>({
       },
       check: (st, s) => {
         const folder = dirAt(st.root, ['srv', 'partage', s.team]);
-        return folder?.group === s.team && /^drwxrw[xs]--[-T]$/.test(folder.permissions) && Object.entries(s.shared).every(([n, c]) => norm(fileAt(st.root, ['srv', 'partage', s.team, n])?.content ?? '') === c)
+        return folder?.group === s.team && /^drwxrw[xs]---$/.test(folder.permissions) && dirAt(st.root, ['srv', 'partage'])?.permissions[9] === 'x' && Object.entries(s.shared).every(([n, c]) => norm(fileAt(st.root, ['srv', 'partage', s.team, n])?.content ?? '') === c)
           && inGroup(st, s.stays.login, s.team);
       },
     },
