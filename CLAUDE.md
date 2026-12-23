@@ -31,6 +31,11 @@ npm run test:e2e:chromium -- --trace off
 - Ne jamais maquiller un échec : pas de `.only`, de `.skip`, de mock ni de valeur en dur pour faire passer un test. Un résultat incomplet et honnête vaut mieux qu'un faux résultat complet.
 - Ces règles valent aussi pour les sous-agents.
 
+## Décider
+
+- Une idée de Thierry est une suggestion à examiner, sauf quand il donne un ordre clair. Avant de la réaliser, la soumettre à un agent au regard socratique (utilité pour l'élève, coût, entretien, cohérence avec le site), puis trancher et mettre en place ce qui est pertinent.
+- Lui dire en une phrase ce qui est écarté et pourquoi. Noter la décision dans `docs/strategy/`.
+
 ## Secrets
 
 - Aucun mot de passe, clé ou jeton en clair, nulle part : code, migration SQL, script, commentaire, documentation. Le dépôt est public et l'historique git est permanent.
