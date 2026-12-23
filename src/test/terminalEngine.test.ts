@@ -3451,7 +3451,8 @@ describe('theory ↔ terminal: engine fidelity', () => {
   it('apt needs root to change the system, sudo gives it', () => {
     const s = createInitialState();
     expect(types(s, 'apt update')).toContain('error');
-    expect(out(s, 'apt update')).toContain('are you root?');
+    expect(out(s, 'apt update')).toContain('Unable to lock directory /var/lib/apt/lists/');
+    expect(out(s, 'apt install tree')).toContain('are you root?');
     expect(types(s, 'sudo apt update')).not.toContain('error');
     expect(out(s, 'sudo apt install tree')).toContain('tree');
     expect(types(s, 'apt search tree')).not.toContain('error');

@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useCallback, useMemo, useId, startTransition, type CSSProperties } from 'react';
 import { ENV_GLOW } from './landing/envGlow';
-import { keygenDialog, type Question, type Turn } from '../data/keygenDialog';
+import type { Question, Turn } from '../data/keygenDialog';
+import { shellDialog } from '../data/shellDialog';
 import { TerminalState, OutputLine, type CommandOutput, processCommand, getPrompt, customPrompt, keptPrompt, getTabCompletions, createInitialState } from '../data/terminalEngine';
 import { accountOf } from '../data/commands/account';
 import { drawKept } from '../lib/terminalLook';
@@ -172,7 +173,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
   });
   const [input, setInput] = useState('');
   const [historyIndex, setHistoryIndex] = useState(-1);
-  // A command waiting on its questions (`ssh-keygen`): the next lines typed are answers.
+  // A command waiting on its questions (`ssh-keygen`, `sudo apt install`): the next lines typed are answers.
   const [dialog, setDialog] = useState<{ line: string; ask: Question } | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const outputRef = useRef<HTMLDivElement>(null);
@@ -280,7 +281,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
         ];
         if (turn.done) {
           setDialog(null);
-          onTyped?.(dialog.line);
+          onTyped?.(turn.typed ?? dialog.line);
           commit(dialog.line, turn.done, echo);
           return;
         }
@@ -302,7 +303,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
       // the engine and the transcript replayed by the server both get it.
       const typed = /^\s/.test(input) ? ` ${trimmed}` : trimmed;
       const echo: TerminalLine[] = [{ id: nextId(), type: 'prompt', text: trimmed, prompt }];
-      const turn = keygenDialog(activeState, typed, environment);
+      const turn = shellDialog(activeState, typed, environment);
       if (turn?.ask) {
         setLines((prev) => appendLines(prev, ...echo, ...said(turn, typed)));
         setDialog({ line: typed, ask: turn.ask });

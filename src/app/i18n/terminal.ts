@@ -430,12 +430,81 @@ const ENGINE: Entry[] = [
     'This practice terminal only simulates the rights of the Users group: icacls file /remove:g Users.',
   ],
   ['(simulateur : la réponse est « n », rien n\'est écrasé)', '(simulator: the answer is "n", nothing is overwritten)'],
-  ['E: Aucun paquet indiqué — par exemple : sudo apt install tree', 'E: No package given — for example: sudo apt install tree'],
-  ['(recherche simulée : {0} — sur une vraie machine, apt interroge les dépôts Ubuntu)', '(simulated search: {0} — on a real machine, apt queries the Ubuntu repositories)'],
-  ['tous les paquets', 'all packages'],
   [
-    'Usage: {0} update | upgrade | install <paquet> | remove <paquet> | search <mot>',
-    'Usage: {0} update | upgrade | install <package> | remove <package> | search <word>',
+    'Ce terminal d\'entraînement ne connaît que quelques paquets : {0}… Sur votre machine, apt en propose des dizaines de milliers.',
+    'This practice terminal only knows a few packages: {0}… On your machine, apt offers tens of thousands of them.',
+  ],
+  [
+    'Ce terminal d\'entraînement ne connaît que quelques logiciels. Sur votre machine, {0} en propose des milliers.',
+    'This practice terminal only knows a few programs. On your machine, {0} offers thousands of them.',
+  ],
+  [
+    'apt-get installe et retire. Pour chercher ou lire une fiche : apt {0}',
+    'apt-get installs and removes. To search or read a package\'s details: apt {0}',
+  ],
+  [
+    'Ici, gpasswd ajoute (-a) ou retire (-d) un compte d\'un groupe : gpasswd -a compte groupe',
+    'Here, gpasswd adds an account to a group (-a) or removes it (-d): gpasswd -a account group',
+  ],
+  [
+    'Ici, usermod connaît -aG et -G (groupes), -s (shell), -c (nom complet), -L et -U (verrou).',
+    'Here, usermod knows -aG and -G (groups), -s (shell), -c (full name), -L and -U (lock).',
+  ],
+  [
+    'Ici, passwd change un mot de passe, le verrouille (-l), le déverrouille (-u) ou montre son état (-S).',
+    'Here, passwd changes a password, locks it (-l), unlocks it (-u) or shows its state (-S).',
+  ],
+  [
+    'Ici, tree connaît -a, -d, -F, -L, --dirsfirst et --noreport.',
+    'Here, tree knows -a, -d, -F, -L, --dirsfirst and --noreport.',
+  ],
+  [
+    'Ici, getent lit deux listes : passwd (les comptes) et group (les groupes).',
+    'Here, getent reads two lists: passwd (the accounts) and group (the groups).',
+  ],
+  [
+    'Ici, {0} ne connaît pas -WhatIf, -Confirm et -SID.',
+    'Here, {0} does not know -WhatIf, -Confirm and -SID.',
+  ],
+  [
+    'Indiquez le groupe : {0} -Group Users',
+    'Give the group: {0} -Group Users',
+  ],
+  [
+    'Indiquez le compte : {0} -Group {1} -Member lea',
+    'Give the account: {0} -Group {1} -Member lea',
+  ],
+  [
+    'Indiquez le nom : {0} -Name lea',
+    'Give the name: {0} -Name lea',
+  ],
+  [
+    'Ici, sysadminctl crée un compte (-addUser nom -fullName "Nom complet" -password -) ou le supprime (-deleteUser nom).',
+    'Here, sysadminctl creates an account (-addUser name -fullName "Full name" -password -) or deletes it (-deleteUser name).',
+  ],
+  [
+    'Ici, dseditgroup connaît -o create, -o delete, -o edit -a compte -t user, -o edit -d compte -t user et -o checkmember -m compte.',
+    'Here, dseditgroup knows -o create, -o delete, -o edit -a account -t user, -o edit -d account -t user and -o checkmember -m account.',
+  ],
+  [
+    'Ici, dscl lit les comptes et les groupes : dscl . -list /Users, dscl . -read /Users/lea, dscl . -read /Groups/staff.',
+    'Here, dscl reads the accounts and the groups: dscl . -list /Users, dscl . -read /Users/lea, dscl . -read /Groups/staff.',
+  ],
+  [
+    'Ici, nginx sait vérifier ses réglages : sudo nginx -t. Pour le lancer ou l\'arrêter : systemctl.',
+    'Here, nginx can check its settings: sudo nginx -t. To start or stop it: systemctl.',
+  ],
+  [
+    'Ici, brew connaît update, search, info, install, list et uninstall.',
+    'Here, brew knows update, search, info, install, list and uninstall.',
+  ],
+  [
+    'Ici, winget connaît search, show, install, list et uninstall.',
+    'Here, winget knows search, show, install, list and uninstall.',
+  ],
+  [
+    'net user et net localgroup ne sont pas simulés ici. En PowerShell : Get-LocalUser, New-LocalUser, Get-LocalGroup et Add-LocalGroupMember.',
+    'net user and net localgroup are not simulated here. In PowerShell: Get-LocalUser, New-LocalUser, Get-LocalGroup and Add-LocalGroupMember.',
   ],
   ['[Simulation] top interactif non disponible — utilisez q pour quitter en vrai.', '[Simulation] interactive top is not available — on a real system, press q to quit.'],
   ['(aucun job en arrière-plan dans ce terminal simulé)', '(no background job in this simulated terminal)'],

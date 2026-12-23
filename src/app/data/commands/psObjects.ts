@@ -61,6 +61,9 @@ export const matchesOf = (lines: string[]): PsRecord[] => lines.map((line) => ({
 const PROCESSES = /^(?:get-process|gps|ps)(?=\s|$)/i;
 const MATCHES = /^(?:select-string|sls)(?=\s)/i;
 const SERVICES = /^(?:get-service|gsv)(?=\s|$)/i;
+const ACCOUNTS = /^(?:get-local(?:user|group|groupmember)|gl(?:u|g|gm))(?=\s|$)/i;
+/** A stage that acts on the accounts it receives. */
+export const ACCOUNT_STAGE = /^(?:(?:enable|disable|remove|set)-localuser|remove-localgroup|[der]lu|rlg)(?=\s|$)/i;
 const MACHINE = /^(?:get-computerinfo|get-uptime)(?=\s|$)/i;
 /** A stage that acts on the services it receives. */
 export const SERVICE_STAGE = /^(?:(?:start|stop|restart|set)-service|sasv|spsv)(?=\s|$)/i;
@@ -73,6 +76,7 @@ const READS_PROPERTY = /^(?:where-object|where|\?)\s+[a-z]\w*(?:\s|$)|^(?:foreac
 export function readsObjects(first: string, rest: string[]): boolean {
   if (MACHINE.test(first)) return rest.some((s) => STAGE.test(s));
   if (SERVICES.test(first)) return rest.some((s) => STAGE.test(s) || SERVICE_STAGE.test(s));
+  if (ACCOUNTS.test(first)) return rest.some((s) => STAGE.test(s) || ACCOUNT_STAGE.test(s));
   if (COMPARES.test(first)) return rest.some((s) => STAGE.test(s));
   if (PROCESSES.test(first) && rest.some((s) => /^(?:stop-process|spps|kill)\s[\s\S]*-w/i.test(s))) return true;
   if (PROCESSES.test(first)) return rest.some((s) => STAGE.test(s) && READS_PROPERTY.test(s));

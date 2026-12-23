@@ -3,7 +3,7 @@ import { knowsEachBlock } from './psExpression';
 import { knowsWhereBlock } from './psFilters';
 import { psClosing } from './psSyntax';
 import { NO_COLUMNS, READS_CSV, importRecords, recordStage, type PsRecordsHost } from './psRecords';
-import { matchesOf, readsObjects, SERVICE_STAGE } from './psObjects';
+import { matchesOf, readsObjects, ACCOUNT_STAGE, SERVICE_STAGE } from './psObjects';
 import { hasColumns } from './psTable';
 import { PsError, PsNotSimulated, isPsItem, isPsOpaque, isPsRecord, psNumberOf, psProperty, psText, psTruth, psUnlist, type PsItem, type PsValue } from './psValue';
 
@@ -156,6 +156,9 @@ function stage(text: string, input: PsValue[], host: PsPipelineHost): PsValue[] 
   // `Get-Service Spooler | Start-Service`: each one by its name.
   if (SERVICE_STAGE.test(text) && input.every((v) => isPsRecord(v) && psProperty(v, 'StartType') !== null)) {
     return input.flatMap((v) => host.command(`${text} -Name ${psText(psProperty(v, 'Name'))}`));
+  }
+  if (ACCOUNT_STAGE.test(text) && input.every((v) => isPsRecord(v) && psProperty(v, 'SID') !== null)) {
+    return input.flatMap((v) => host.command(`${text} -Name '${psText(psProperty(v, 'Name')).replace(/'/g, "''")}'`));
   }
   // Files, not texts: Select-String reads what they hold.
   if (SEARCHES.test(text) && input.length && input.every(isPsItem)) {

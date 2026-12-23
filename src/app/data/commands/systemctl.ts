@@ -1,6 +1,7 @@
 import { activityOf, type JournalEntry } from './activity';
 import { strftime } from './dateFormat';
 import { nowOf } from './machine';
+import { nginxError } from './nginxConfig';
 import type { SimService } from './services';
 import type { TextToolResult } from './textTools';
 import type { OutputLine, TerminalState } from './types';
@@ -174,7 +175,10 @@ export function runSystemctl(state: TerminalState, args: string[], asRoot: boole
     if (action !== 'start' && s.status === 'Running') journal(s, `Stopped ${full(s.name)} - ${s.display}.`);
     if (action === 'stop') { if (s.status === 'Running') after.set(s.name, { ...s, status: 'Stopped', since: now }); else if (s.failed) after.set(s.name, { ...s, failed: false }); return; }
     if (action === 'start' && s.status === 'Running') return;
-    if (s.broken) {
+    const wrong = s.name === 'nginx' ? nginxError(state) : undefined;
+    if (s.broken || wrong) {
+      if (wrong) for (const message of [`nginx: [emerg] ${wrong.message}`, 'nginx: configuration file /etc/nginx/nginx.conf test failed']) written.push({ time: now, unit: full(s.name), program: 'nginx', pid: 3099, priority: 3, message });
+      if (wrong) for (const message of ['Control process exited, code=exited, status=1/FAILURE', "Failed with result 'exit-code'."]) journal(s, `${full(s.name)}: ${message}`, 5);
       journal(s, `Failed to start ${full(s.name)} - ${s.display}.`, 3);
       after.set(s.name, { ...s, status: 'Stopped', failed: true, since: now });
       lines.push(err(`Job for ${full(s.name)} failed because the control process exited with error code.`), err(`See "systemctl status ${full(s.name)}" and "journalctl -xeu ${full(s.name)}" for details.`));
@@ -212,7 +216,9 @@ export function runSystemctl(state: TerminalState, args: string[], asRoot: boole
       continue;
     }
     if (verb === 'reload') {
-      if (!UNITS[s.name]?.reloads) { lines.push(err(`Failed to reload ${unit}: Job type reload is not applicable for unit ${unit}.`)); status = 3; }
+      const refused = s.name === 'nginx' && s.status === 'Running' ? nginxError(state) : undefined;
+      if (refused) { lines.push(err(`Job for ${unit} failed.`), err(`See "systemctl status ${unit}" and "journalctl -xeu ${unit}" for details.`)); status = 1; }
+      else if (!UNITS[s.name]?.reloads) { lines.push(err(`Failed to reload ${unit}: Job type reload is not applicable for unit ${unit}.`)); status = 3; }
       else if (s.status !== 'Running') { lines.push(err(`${unit} is not active, cannot reload.`)); status = 1; }
       continue;
     }

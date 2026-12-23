@@ -153,6 +153,12 @@ export interface TerminalState {
   executionPolicy?: string;
   /** Services of the machine, once one changed or a lesson set them (absent = the default ones of `commands/services.ts`). */
   services?: import('./services').SimService[];
+  /** Software installed or removed since the start (absent = the usual machine of `commands/packages.ts`). */
+  packages?: import('./packages').PackageState;
+  /** Accounts and groups of a Windows or a Mac, once one changed (`commands/localAccounts.ts`, `commands/macAccounts.ts`). */
+  localAccounts?: import('./localAccounts').LocalAccounts;
+  /** Accounts whose password was set or locked: never the password itself. */
+  passwords?: Record<string, import('./accountFiles').Lock>;
   /** Windows firewall profiles that differ from the default (`commands/firewall.ts`). */
   firewall?: Record<string, FirewallProfile>;
   /** Rules of the Windows firewall a lesson or the learner added (`commands/firewallRules.ts`). */
