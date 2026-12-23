@@ -79,7 +79,8 @@ const PRACTICE_FILE_LINES = (() => {
 const isPracticeFileLine = (line: string) => PRACTICE_FILE_LINES.has(line) || PRACTICE_FILE_LINES.has(line.replace(/^\d+:/, '')) || PRACTICE_FILE_LINES.has(line.replace(/^[ +-]/, '')); // or in a diff
 
 /** Names of the practice file system: they are what the learner types, in every language. */
-const FILE_NAMES = ['projets', 'rapport', 'Documents'];
+/** Names that are the same in both languages: files, and a city. */
+const FILE_NAMES = ['projets', 'rapport', 'Documents', 'Liège'];
 
 const ENVS = ['linux', 'macos', 'windows'] as const;
 const byEnvKeys = (map?: Partial<Record<string, string>>) => Object.keys(map ?? {}).sort();

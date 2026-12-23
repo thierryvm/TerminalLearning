@@ -606,6 +606,17 @@ const HELP: Entry[] = [
   ['Fusionne les lignes identiques qui se suivent (triez d\'abord).', 'Merges identical lines that follow each other (sort first).'],
   ['-c  compter chaque ligne', '-c  count each line'],
   ['cut -d séparateur -f N fichier', 'cut -d separator -f N file'],
+  ['sed \'s/ancien/nouveau/g\' fichier', 'sed \'s/old/new/g\' file'],
+  ['awk -F séparateur \'{ print $1 }\' fichier', 'awk -F separator \'{ print $1 }\' file'],
+  ['-F  le caractère qui sépare les colonnes', '-F  the character that separates the columns'],
+  ['Import-Csv clients.csv | Select-Object nom', 'Import-Csv clients.csv | Select-Object name'],
+  ['Remplace du texte dans chaque ligne.', 'Replaces text in each line.'],
+  ['-i.bak  modifie le fichier et garde l\'ancien', '-i.bak  changes the file and keeps the old one'],
+  ['-n      n\'affiche que les lignes demandées avec p', '-n      prints only the lines asked for with p'],
+  ['-E      motifs étendus : +, ?, |, ( )', '-E      extended patterns: +, ?, |, ( )'],
+  ['Choisit des colonnes, filtre des lignes et calcule.', 'Chooses columns, filters lines and calculates.'],
+  ['$1  la première colonne ; NR le numéro de la ligne', '$1  the first column; NR the number of the line'],
+  ['Lire ou écrire un tableau CSV', 'Read or write a CSV table'],
   ['Extrait une colonne de chaque ligne.', 'Extracts one column from each line.'],
   ['-d  le caractère qui sépare les colonnes', '-d  the character between the columns'],
   ['-f  le numéro de la colonne', '-f  the number of the column'],
@@ -2109,6 +2120,146 @@ const STEP_FEEDBACK: Entry[] = [
   [
     'L\'extension est bonne, mais le préfixe `mariage-` a disparu : remettez-le.',
     'The extension is right, but the prefix `mariage-` is gone: put it back.',
+  ],
+  [
+    'Vous avez quitté le dossier de l\'exercice : revenez-y avec `cd ~/boutique`.',
+    'You left the folder of the exercise: go back to it with `cd ~/boutique`.',
+  ],
+  [
+    '`{0}` a changé, alors qu\'il devait rester intact. Cliquez sur « Réinitialiser » pour le retrouver.',
+    '`{0}` changed, though it had to stay untouched. Click "Reset" to get it back.',
+  ],
+  [
+    '`{0}` est vide ou a disparu. Attention : `>` vers le fichier qu\'on lit le vide avant la lecture. Cliquez sur « Réinitialiser » pour le retrouver.',
+    '`{0}` is empty or gone. Careful: `>` to the file being read empties it before it is read. Click "Reset" to get it back.',
+  ],
+  [
+    '`site.conf` est vide ou a disparu : un `>` vers le fichier qu\'on lit le vide avant la lecture. Cliquez sur « Réinitialiser » pour le retrouver.',
+    '`site.conf` is empty or gone: a `>` to the file being read empties it before it is read. Click "Reset" to get it back.',
+  ],
+  [
+    'Le remplacement a été fait deux fois : `httpss` ne mène nulle part. Cliquez sur « Réinitialiser » pour le retrouver.',
+    'The replacement was done twice: `httpss` leads nowhere. Click "Reset" to get it back.',
+  ],
+  [
+    'La ligne `secours` contient deux adresses, et une seule a changé : par défaut, seul le premier de chaque ligne est remplacé. Cliquez sur « Réinitialiser » pour le retrouver.',
+    'The line `secours` holds two addresses, and only one changed: by default, only the first one of each line is replaced. Click "Reset" to get it back.',
+  ],
+  [
+    'La ligne `secours` contient deux adresses, et une seule a changé : par défaut, seul le premier de chaque ligne est remplacé.',
+    'The line `secours` holds two addresses, and only one changed: by default, only the first one of each line is replaced.',
+  ],
+  [
+    '`site.conf` a déjà changé, sans que vous ayez pu relire. Cliquez sur « Réinitialiser » pour le retrouver.',
+    '`site.conf` has already changed, before you could read the result. Click "Reset" to get it back.',
+  ],
+  [
+    '`site.conf` est à jour, mais il n\'y a pas de copie de l\'ancienne version. Cliquez sur « Réinitialiser » pour le retrouver.',
+    '`site.conf` is up to date, but there is no copy of the old version. Click "Reset" to get it back.',
+  ],
+  [
+    'La copie ne contient plus l\'ancienne version : elle a été faite trop tard. Cliquez sur « Réinitialiser » pour le retrouver.',
+    'The copy no longer holds the old version: it was made too late. Click "Reset" to get it back.',
+  ],
+  [
+    'Le port est juste, mais votre commande ne sert qu\'à ce fichier. Remettez `port=8080` de la même façon, puis cherchez un nombre quelconque.',
+    'The port is right, but your command works for this file only. Put `port=8080` back the same way, then look for any number.',
+  ],
+  [
+    'La ligne du port est devenue `{0}` : le motif a pris trop, ou pas assez. Corrigez-la avec un autre remplacement.',
+    'The line of the port became `{0}`: the pattern took too much, or not enough. Correct it with another replacement.',
+  ],
+  [
+    'C\'est le bon résultat, mais à l\'écran seulement : modifiez maintenant le fichier.',
+    'This is the right result, but on screen only: now change the file.',
+  ],
+  [
+    'Tout le monde est là, avec des colonnes en trop. Gardez le client et le montant.',
+    'Everyone is there, with too many columns. Keep the client and the amount.',
+  ],
+  [
+    'Les clients sont là : ajoutez le montant.',
+    'The clients are there: add the amount.',
+  ],
+  [
+    'Les bonnes factures, avec la ligne de titre en plus : dites à `awk` de sauter la ligne 1.',
+    'The right invoices, with the heading line as well: tell `awk` to skip line 1.',
+  ],
+  [
+    '80 et 45 sont passés : PowerShell a comparé des textes. Transformez le montant en nombre avant de comparer.',
+    '80 and 45 got through: PowerShell compared texts. Turn the amount into a number before comparing.',
+  ],
+  [
+    'Il manque des factures : quatre dépassent 100 euros.',
+    'Some invoices are missing: four are above 100 euros.',
+  ],
+  [
+    'C\'est le bon résultat, mais à l\'écran seulement : enregistrez-le dans `{0}`.',
+    'This is the right result, but on screen only: save it in `{0}`.',
+  ],
+  [
+    'Le fichier contient le dessin de l\'écran, pas un CSV. Utilisez la commande d\'export de la théorie.',
+    'The file holds the drawing on the screen, not a CSV. Use the export command of the theory.',
+  ],
+  [
+    'Le séparateur est devenu une virgule : indiquez le point-virgule à l\'export aussi.',
+    'The separator became a comma: give the semicolon to the export too.',
+  ],
+  [
+    'Les factures sont là, mais sans la ligne de titre : un tableur ne saurait plus nommer les colonnes.',
+    'The invoices are there, but without the heading line: a spreadsheet could no longer name the columns.',
+  ],
+  [
+    '`liege.csv` n\'est pas encore juste : une ligne de titre, puis trois factures, avec leurs quatre colonnes.',
+    '`liege.csv` is not right yet: a heading line, then three invoices, with their four columns.',
+  ],
+  [
+    'Les montants se sont collés au lieu de s\'additionner : ce sont des textes. Laissez faire la commande qui mesure, ou mettez `[int]` devant.',
+    'The amounts were stuck together instead of added up: they are texts. Let the measuring command do it, or put `[int]` in front.',
+  ],
+  [
+    'Vous avez divisé par 6 au lieu de 5 : la ligne de titre a été comptée comme une vente.',
+    'You divided by 6 instead of 5: the heading line was counted as a sale.',
+  ],
+  [
+    'Le mot `vendeur` a eu droit à son tiroir : sautez la ligne de titre.',
+    'The word `vendeur` got a drawer of its own: skip the heading line.',
+  ],
+  [
+    'C\'est le nombre de ventes de chacun. Additionnez les montants.',
+    'This is the number of sales of each person. Add up the amounts.',
+  ],
+  [
+    'Liège apparaît encore sous deux noms : il faut corriger l\'orthographe avant de compter.',
+    'Liège still shows under two names: correct the spelling before counting.',
+  ],
+  [
+    'Ces totaux comptent aussi les ventes annulées : cet argent n\'est jamais entré dans la caisse.',
+    'These totals count the cancelled sales too: that money never reached the till.',
+  ],
+  [
+    '`{0}` n\'est pas encore juste : une ligne par ville, avec le total des ventes payées.',
+    '`{0}` is not right yet: one line per city, with the total of the paid sales.',
+  ],
+  [
+    '`propre.csv` n\'est pas encore juste : toutes les lignes du fichier, titre compris, avec « Liège » partout et rien d\'autre de changé.',
+    '`propre.csv` is not right yet: all the lines of the file, heading included, with "Liège" everywhere and nothing else changed.',
+  ],
+  [
+    'La vente de 200 euros a été annulée : écartez-la avant de trier.',
+    'The sale of 200 euros was cancelled: leave it out before sorting.',
+  ],
+  [
+    'Les bonnes ventes, à l\'envers : la plus grosse d\'abord.',
+    'The right sales, the wrong way round: the biggest first.',
+  ],
+  [
+    'Le tri a comparé des mots : 95 passe devant 310. Demandez un tri de nombres.',
+    'The sort compared words: 95 comes before 310. Ask for a sort of numbers.',
+  ],
+  [
+    'Le bon ordre : ne gardez que les trois premières.',
+    'The right order: keep only the first three.',
   ],
   [
     'Vous avez quitté le dossier de l\'exercice : revenez-y avec `cd ~/atelier`.',

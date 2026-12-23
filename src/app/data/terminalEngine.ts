@@ -4000,6 +4000,26 @@ const CMD_HELP: Record<string, CmdHelp> = {
       macos: ['cut -d , -f 1 clients.csv'],
     },
   },
+  sed: {
+    synopsis: "sed 's/ancien/nouveau/g' fichier",
+    description: 'Remplace du texte dans chaque ligne.',
+    options: ['-i.bak  modifie le fichier et garde l\'ancien', '-n      n\'affiche que les lignes demandées avec p', '-E      motifs étendus : +, ?, |, ( )'],
+    examples: {
+      linux: ["sed 's/euros/EUR/g' prix.txt", "sed -i.bak 's/euros/EUR/g' prix.txt"],
+      macos: ["sed 's/euros/EUR/g' prix.txt", "sed -i.bak 's/euros/EUR/g' prix.txt"],
+      windows: ["(Get-Content prix.txt) -replace 'euros', 'EUR'"],
+    },
+  },
+  awk: {
+    synopsis: "awk -F séparateur '{ print $1 }' fichier",
+    description: 'Choisit des colonnes, filtre des lignes et calcule.',
+    options: ['-F  le caractère qui sépare les colonnes', '$1  la première colonne ; NR le numéro de la ligne'],
+    examples: {
+      linux: ["awk -F, '{ print $1 }' clients.csv", "awk -F, '{ total += $2 } END { print total }' clients.csv"],
+      macos: ["awk -F, '{ print $1 }' clients.csv", "awk -F, '{ total += $2 } END { print total }' clients.csv"],
+      windows: ['Import-Csv clients.csv | Select-Object nom'],
+    },
+  },
   diff: {
     synopsis: 'diff ancien nouveau',
     description: 'Montre ce qui change entre deux fichiers.',
@@ -4497,6 +4517,7 @@ function getHelpText(env: TerminalEnv = 'linux'): string {
       `  ${'about'.padEnd(COL)}Informations sur le projet`,
     ],
     windows: [
+      `  ${'Import-Csv / Export-Csv'.padEnd(COL)}Lire ou écrire un tableau CSV`,
       `  ${'Measure-Object (measure)'.padEnd(COL)}Compter les lignes, les mots ou les caractères`,
       `  ${'Get-PSDrive C'.padEnd(COL)}Afficher la place libre sur le disque`,
       `  ${'Compress-Archive'.padEnd(COL)}Créer une archive zip (Expand-Archive pour l'ouvrir)`,

@@ -359,5 +359,52 @@ export const search: CategoryEn = {
         'The PowerShell equivalent: for each line ($_), Split splits on the = and [0] keeps the first piece.',
       ],
     },
+    sed: {
+      syntax: 'sed \'s/old/new/g\' file',
+      summary: 'Replace or delete text in each line',
+      errors: [
+        'Forgetting the final g: only the first one of each line is replaced.',
+        'Writing the result to the file being read (sed … f > f): the shell empties it before it is read. Use -i.bak.',
+        'Typing sed -i without a suffix on macOS: it expects an ending for the copy\'s name, even an empty one (-i \'\').',
+      ],
+      examples: [
+        'Shows the file with one word replaced. The file does not change.',
+        'Lines 2 and 3 only: -n turns off the normal output, p prints the lines asked for.',
+        'Leaves out of the display the lines that start with #: the comments.',
+        'Changes the file and keeps the old one as notes.txt.bak. Written the same way on Linux and macOS.',
+        'The PowerShell equivalent: -replace replaces everywhere, ignoring capital letters.',
+      ],
+    },
+    awk: {
+      syntax: 'awk -F separator \'condition { action }\' file',
+      summary: 'Choose columns, filter lines and calculate',
+      errors: [
+        'Forgetting the heading line: NR > 1 skips it, otherwise it counts as a line of data.',
+        'Putting the program between double quotes: the shell replaces $1 before awk reads it.',
+        'Reading a CSV whose values are in quotes: awk cuts inside them too.',
+      ],
+      examples: [
+        'The first word of each line: without -F, awk cuts at the spaces.',
+        'Everything but the first line: NR is the number of the line.',
+        'The names of the settings that start with DB: -F= cuts at the = sign.',
+        'Adds up the fifth column of ls -l: the size, in bytes.',
+        'The PowerShell equivalent: read the table, then add up a column by its name.',
+      ],
+    },
+    import_csv: {
+      syntax: 'Import-Csv file.csv [-Delimiter separator]',
+      summary: 'Read a CSV file as a table, then write one',
+      errors: [
+        'Forgetting -Delimiter for a file with semicolons: everything ends up in one column.',
+        'Comparing an amount without [int] or [double]: in a CSV, everything is text.',
+        'Saving with >: the file holds the drawing on the screen, not a CSV.',
+      ],
+      examples: [
+        'Creates a small file, then reads it: the first line names the columns.',
+        'Keeps the lines whose price is above 1. [int] turns the text into a number.',
+        'Keeps one column and saves it in a new CSV. The quotes are normal.',
+        'The equivalent on Linux and macOS: awk chooses a column by its number.',
+      ],
+    },
   },
 };

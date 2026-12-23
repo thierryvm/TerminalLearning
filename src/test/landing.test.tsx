@@ -122,11 +122,11 @@ describe('Landing — teachers block', () => {
 // ── Module grid ───────────────────────────────────────────────────────────────
 
 describe('Landing — module grid', () => {
-  it('renders all 16 module cards with unique labels', () => {
+  it('renders all 17 module cards with unique labels', () => {
     renderLanding();
     // Each card has an aria-label "Accéder au module X : description"
     const moduleCards = screen.getAllByRole('link', { name: /accéder au module/i });
-    expect(moduleCards).toHaveLength(16);
+    expect(moduleCards).toHaveLength(17);
     const labels = moduleCards.map((card: HTMLElement) => card.getAttribute('aria-label'));
     expect(new Set(labels).size).toBe(labels.length);
   });

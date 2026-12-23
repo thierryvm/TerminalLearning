@@ -53,6 +53,22 @@ export const ADMIN_SYSTEME: CareerReferential = {
       objectives: [{ framework: 'lpi-101', id: '103.2' }],
     },
     {
+      id: 'corriger-une-configuration',
+      level: 'operationnel',
+      statement: 'Corriger une valeur partout dans un fichier de configuration sans l’ouvrir, en gardant l’ancienne version.',
+      lessons: ['donnees/remplacer'],
+      commands: ['sed'],
+      objectives: [{ framework: 'lpi-101', id: '103.2' }],
+    },
+    {
+      id: 'chiffrer-un-long-rapport',
+      level: 'autonome',
+      statement: 'Garder les colonnes utiles d’un long rapport et en tirer un total ou une moyenne.',
+      lessons: ['donnees/colonnes', 'donnees/calculer'],
+      commands: ['awk', 'import_csv'],
+      objectives: [{ framework: 'lpi-101', id: '103.2' }],
+    },
+    {
       id: 'configurer-son-shell',
       level: 'operationnel',
       statement: 'Régler son shell de façon durable : PATH, variables et alias dans le bon fichier de configuration.',

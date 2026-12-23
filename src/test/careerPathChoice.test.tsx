@@ -101,7 +101,7 @@ describe('the stored choice', () => {
     expect(nextKeyLesson(admin, (m, l) => done.has(`${m}/${l}`), last)).toEqual(all[1]);
     // On a lesson of the path that is not a key lesson, it looks forward from its module.
     const fromReseau = nextKeyLesson(admin, () => false, { moduleId: 'reseau', lessonId: 'wget' });
-    expect(fromReseau).toEqual({ moduleId: 'reseau', lessonId: 'ping', step: 10 });
+    expect(fromReseau).toEqual({ moduleId: 'reseau', lessonId: 'ping', step: 11 });
     // Everything done: nothing left.
     expect(nextKeyLesson(admin, () => true)).toBeUndefined();
   });
@@ -119,7 +119,7 @@ describe('in a lesson', () => {
     act(() => setCareerPath('admin-systeme-devops'));
     renderAt('/', <CareerPathLessonNote moduleId="reseau" lessonId="ssh" />);
     const note = screen.getByRole('complementary', { name: /Ton parcours : Administration système et DevOps/ });
-    expect(note).toHaveTextContent('étape 10/13, leçon à connaître');
+    expect(note).toHaveTextContent('étape 11/14, leçon à connaître');
     // Passing the lesson is module theory: the note says it does not validate the path.
     expect(note).toHaveTextContent('compte pour le module, pas pour ton parcours. Parcours : 0/3 niveaux');
     expect(note).toHaveTextContent('Tester une connexion et travailler à distance en SSH.');

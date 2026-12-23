@@ -37,6 +37,14 @@ export const SUPPORT_INFORMATIQUE: CareerReferential = {
       objectives: [{ framework: 'lpi-010', id: '013.2' }],
     },
     {
+      id: 'lire-un-inventaire',
+      level: 'operationnel',
+      statement: 'Lire un inventaire exporté en CSV et n’en garder que les lignes et les colonnes utiles.',
+      lessons: ['donnees/colonnes'],
+      commands: ['awk', 'import_csv'],
+      objectives: [{ framework: 'lpi-010', id: '013.2' }],
+    },
+    {
       id: 'trouver-ce-qui-ralentit',
       level: 'operationnel',
       statement: 'Trouver le programme qui ralentit un poste et l’arrêter sans emporter le reste.',

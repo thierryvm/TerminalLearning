@@ -46,6 +46,14 @@ export const CYBERSECURITE: CareerReferential = {
       objectives: [{ framework: 'lpi-010', id: '013.2' }],
     },
     {
+      id: 'compter-par-adresse',
+      level: 'operationnel',
+      statement: 'Extraire les colonnes utiles d’un export et compter les lignes par adresse ou par compte.',
+      lessons: ['donnees/colonnes', 'donnees/calculer'],
+      commands: ['awk', 'import_csv'],
+      objectives: [{ framework: 'lpi-101', id: '103.2' }],
+    },
+    {
       id: 'retrouver-un-secret-expose',
       level: 'operationnel',
       statement: 'Retrouver un mot de passe en clair (sauvegarde, configuration, historique du shell), le mettre à l’abri et demander son remplacement.',

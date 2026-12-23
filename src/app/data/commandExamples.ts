@@ -219,6 +219,27 @@ export const COMMAND_EXAMPLES: Record<string, CommandExample[]> = {
     { command: "Get-Content projets\\.env | ForEach-Object { $_.Split('=')[0] }", explanation: 'L\'équivalent PowerShell : pour chaque ligne ($_), Split coupe sur le = et [0] garde le premier morceau.', environments: WIN },
   ],
 
+  sed: [
+    { command: 'sed \'s/Pratiquer/Réviser/\' Documents/notes.txt', explanation: 'Affiche le fichier avec un mot remplacé. Le fichier ne change pas.', environments: UNIX },
+    { command: 'sed -n \'2,3p\' Documents/notes.txt', explanation: 'Les lignes 2 et 3 seulement : -n coupe l\'affichage normal, p imprime les lignes demandées.', environments: UNIX },
+    { command: 'sed \'/^#/d\' projets/.env', explanation: 'Supprime de l\'affichage les lignes qui commencent par # : les commentaires.', environments: UNIX },
+    { command: 'sed -i.bak \'s/bash/zsh/g\' Documents/notes.txt', explanation: 'Modifie le fichier et garde l\'ancien sous le nom notes.txt.bak. S\'écrit de la même façon sous Linux et macOS.', environments: UNIX },
+    { command: '(Get-Content Documents\\notes.txt) -replace \'Pratiquer\', \'Réviser\'', explanation: 'L\'équivalent PowerShell : -replace remplace partout, sans tenir compte des majuscules.', environments: WIN },
+  ],
+  awk: [
+    { command: 'awk \'{ print $1 }\' Documents/notes.txt', explanation: 'Le premier mot de chaque ligne : sans -F, awk coupe aux espaces.', environments: UNIX },
+    { command: 'awk \'NR > 1\' Documents/notes.txt', explanation: 'Tout sauf la première ligne : NR est le numéro de la ligne.', environments: UNIX },
+    { command: 'awk -F= \'/^DB/ { print $1 }\' projets/.env', explanation: 'Les noms des réglages qui commencent par DB : -F= coupe sur le signe =.', environments: UNIX },
+    { command: 'ls -l | awk \'{ total += $5 } END { print total }\'', explanation: 'Additionne la cinquième colonne de ls -l : la taille, en octets.', environments: UNIX },
+    { command: 'Set-Content prix.csv \'nom,prix\', \'pain,2\', \'lait,1\'; (Import-Csv prix.csv | Measure-Object prix -Sum).Sum', explanation: 'L\'équivalent PowerShell : lire le tableau, puis additionner une colonne par son nom.', environments: WIN },
+  ],
+  import_csv: [
+    { command: 'Set-Content prix.csv \'nom;prix\', \'pain;2\', \'lait;1\'; Import-Csv prix.csv -Delimiter \';\'', explanation: 'Crée un petit fichier, puis le lit : la première ligne donne le nom des colonnes.', environments: WIN },
+    { command: 'Set-Content prix.csv \'nom;prix\', \'pain;2\', \'lait;1\'; Import-Csv prix.csv -Delimiter \';\' | Where-Object { [int]$_.prix -gt 1 }', explanation: 'Garde les lignes dont le prix dépasse 1. [int] transforme le texte en nombre.', environments: WIN },
+    { command: 'Set-Content prix.csv \'nom;prix\', \'pain;2\', \'lait;1\'; Import-Csv prix.csv -Delimiter \';\' | Select-Object nom | Export-Csv noms.csv; Get-Content noms.csv', explanation: 'Garde une colonne et l\'enregistre dans un nouveau CSV. Les guillemets sont normaux.', environments: WIN },
+    { command: 'awk -F= \'{ print $1 }\' projets/.env', explanation: 'L\'équivalent sous Linux et macOS : awk choisit une colonne par son numéro.', environments: UNIX },
+  ],
+
   // ─── Système ──────────────────────────────────────────────
   echo: [
     { command: 'echo "Bonjour"', explanation: 'Affiche le texte. Les guillemets gardent les espaces tels quels.' },
@@ -565,6 +586,9 @@ export const NOT_SIMULATED: Record<string, EnvironmentId[]> = {
   tree: ['linux', 'macos', 'windows'],
   less_more: ['linux', 'macos', 'windows'],
   cut: ['windows'],
+  sed: ['windows'],
+  awk: ['windows'],
+  import_csv: ['linux', 'macos'],
   xargs: ['windows'],
   getcomputerinfo: ['windows'],
   alias: ['windows'],
