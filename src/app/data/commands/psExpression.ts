@@ -100,6 +100,12 @@ function blockIn(rest: string, parameter: 'Process' | 'Property'): { evaluate: E
   return { evaluate: parseExpression(m[1]), around: `${rest.slice(0, m.index).replace(new RegExp(`(^|\\s)-${parameter}\\s*$`, 'i'), ' ')} ${rest.slice(m.index + m[0].length)}`.trim() };
 }
 
+/** Whether these few forms are enough for `ForEach-Object { … }`; psRun.ts does the others. */
+export const knowsEachBlock = (stage: string): boolean => {
+  const block = blockIn(stage.replace(/^\S+?(?=\s|\{)/, ''), 'Process');
+  return block?.around === '' && block.evaluate !== null && !/\{\s*\[/.test(stage);
+};
+
 const note = (text: string): OutputLine[] => [{ text, type: 'info' }];
 
 /** `… | ForEach-Object { $_.Split(',')[0] }`: `rest` is the text after the cmdlet's name. */
@@ -110,11 +116,7 @@ export function psForEachObject(rest: string, input: string[], isTable: boolean)
   const block = blockIn(rest, 'Process');
   const evaluate = block?.around === '' ? block.evaluate : null;
   if (isTable || !evaluate) {
-    return { lines: note("Ce terminal d'entraînement simule ForEach-Object sur des lignes de texte, avec une seule valeur par bloc : { $_.Split(',')[0] }, { $_.Trim() }, { $_.ToUpper() } ou { $_.Length }."), status: 0 };
-  }
-  // A number would stay a number down the pipe; here only text travels, and `Sort-Object` would then sort it as text.
-  if (/\{\s*\[/.test(rest)) {
-    return { lines: note("Convertir en nombre dans ForEach-Object n'est pas simulé dans ce terminal d'entraînement. Convertissez au moment de trier : Sort-Object { [int]$_ }."), status: 0 };
+    return { lines: note("Ce terminal d'entraînement simule ForEach-Object sur des textes, des nombres et des fichiers (Get-ChildItem), pas sur ces objets-là."), status: 0 };
   }
   const lines: OutputLine[] = [];
   for (const line of input) {

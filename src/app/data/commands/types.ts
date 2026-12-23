@@ -136,6 +136,8 @@ export interface TerminalState {
   aliases?: Record<string, string>;
   /** PowerShell functions (`function gs { git status }`): lower-case name → body. `prompt` draws the prompt. */
   psFunctions?: Record<string, string>;
+  /** What PowerShell's variables hold when it is more than a text: numbers, files, lists (`commands/psRun.ts`). */
+  psVars?: Record<string, import('./psValue').PsValue>;
   /** Functions of bash and zsh (`f() { … }`): name → body, with its braces. */
   shellFunctions?: Record<string, string>;
   git?: GitState;

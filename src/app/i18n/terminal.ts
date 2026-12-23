@@ -224,16 +224,16 @@ const ENGINE: Entry[] = [
     'The form ${{0}} is not simulated in this practice terminal.',
   ],
   [
-    'Les propriétés d\'une variable (${0}.…) ne sont pas simulées dans ce terminal d\'entraînement.',
-    'The properties of a variable (${0}.…) are not simulated in this practice terminal.',
-  ],
-  [
-    'Les boucles et les conditions de PowerShell (foreach, while, if…) ne sont pas simulées dans ce terminal d\'entraînement. Elles fonctionnent dans un vrai terminal.',
-    'PowerShell loops and conditions (foreach, while, if…) are not simulated in this practice terminal. They work in a real terminal.',
-  ],
-  [
     'Cette écriture de [[ … ]] n\'est pas simulée dans ce terminal d\'entraînement. Il connaît ==, !=, -eq, -f et les autres tests simples, reliés par && ou ||.',
     'This way of writing [[ … ]] is not simulated in this practice terminal. It knows ==, !=, -eq, -f and the other simple tests, joined by && or ||.',
+  ],
+  [
+    'Cette écriture de PowerShell n\'est pas simulée dans ce terminal d\'entraînement. Elle fonctionne dans un vrai terminal.',
+    'This way of writing PowerShell is not simulated in this practice terminal. It works in a real terminal.',
+  ],
+  [
+    'La commande n\'est pas finie : il manque de quoi fermer une parenthèse, une accolade ou un guillemet. Un vrai terminal attendrait la suite ; ici, écrivez tout sur une seule ligne.',
+    'The command is not finished: a bracket, a brace or a quote is not closed. A real terminal would wait for the rest; here, write everything on one line.',
   ],
   [
     'Cette écriture (case, select, ((…)), (…), << ou & dans une boucle) n\'est pas simulée dans ce terminal d\'entraînement. Elle fonctionne dans un vrai terminal.',
@@ -250,10 +250,6 @@ const ENGINE: Entry[] = [
   [
     'Ce terminal d\'entraînement ne pose pas de question pendant une commande. Donnez la valeur en argument ($1), ou par un pipe : echo Ada | ./script.sh',
     'This practice terminal does not ask questions while a command runs. Give the value as an argument ($1), or through a pipe: echo Ada | ./script.sh',
-  ],
-  [
-    'Ce terminal d\'entraînement ne garde dans une variable PowerShell qu\'un texte ou un nombre (${0} = "texte"), pas le résultat d\'une commande.',
-    'This practice terminal only keeps a text or a number in a PowerShell variable (${0} = "text"), not the result of a command.',
   ],
   [
     '(Un vrai tail -f reste ouvert et affiche les nouvelles lignes au fur et à mesure ; Ctrl+C pour le quitter. Ici, il rend la main tout de suite.)',
@@ -427,12 +423,12 @@ const ENGINE: Entry[] = [
 
   // PowerShell
   [
-    'Filtrer des objets par leurs propriétés (Name, Length…) avec Where-Object n\'est pas simulé dans ce terminal d\'entraînement. Ici, Where-Object filtre les lignes de texte : Get-Content fichier.txt | Where-Object { $_ -match \'mot\' }.',
-    'Filtering objects by their properties (Name, Length…) with Where-Object is not simulated in this practice terminal. Here, Where-Object filters lines of text: Get-Content file.txt | Where-Object { $_ -match \'word\' }.',
+    'Ce terminal d\'entraînement simule Where-Object sur des textes, des nombres et des fichiers (Get-ChildItem), pas sur ces objets-là.',
+    'This practice terminal simulates Where-Object on texts, numbers and files (Get-ChildItem), not on these objects.',
   ],
   [
-    'Ce terminal d\'entraînement simule Where-Object sur une seule comparaison : { $_ -match \'motif\' }, -like, -eq, -ne, -gt, -lt, ou { $_.Length -gt 10 }. Les conditions combinées (-and, -or) ne sont pas simulées.',
-    'This practice terminal simulates Where-Object on a single comparison: { $_ -match \'pattern\' }, -like, -eq, -ne, -gt, -lt, or { $_.Length -gt 10 }. Combined conditions (-and, -or) are not simulated.',
+    'Ce terminal d\'entraînement ne simule pas cette condition de Where-Object. Il connaît -match, -like, -eq, -ne, -gt, -lt, reliés par -and ou -or.',
+    'This practice terminal does not simulate this Where-Object condition. It knows -match, -like, -eq, -ne, -gt, -lt, joined by -and or -or.',
   ],
   ['Le paramètre -{0} de {1} n\'est pas simulé dans ce terminal d\'entraînement.', `The -{0} parameter of {1} ${NOT_SIMULATED}`],
   ['Get-Item: indiquez un chemin, par exemple Get-Item Documents', 'Get-Item: give a path, for example Get-Item Documents'],
@@ -1624,12 +1620,8 @@ const EXERCISE: Entry[] = [
     'The title line is still there: it would distort the counts. Start at the second line.',
   ],
   [
-    'Ce terminal d\'entraînement simule ForEach-Object sur des lignes de texte, avec une seule valeur par bloc : { $_.Split(\',\')[0] }, { $_.Trim() }, { $_.ToUpper() } ou { $_.Length }.',
-    'This practice terminal simulates ForEach-Object on lines of text, with a single value per block: { $_.Split(\',\')[0] }, { $_.Trim() }, { $_.ToUpper() } or { $_.Length }.',
-  ],
-  [
-    'Convertir en nombre dans ForEach-Object n\'est pas simulé dans ce terminal d\'entraînement. Convertissez au moment de trier : Sort-Object { [int]$_ }.',
-    'Converting to a number inside ForEach-Object is not simulated in this practice terminal. Convert when you sort: Sort-Object { [int]$_ }.',
+    'Ce terminal d\'entraînement simule ForEach-Object sur des textes, des nombres et des fichiers (Get-ChildItem), pas sur ces objets-là.',
+    'This practice terminal simulates ForEach-Object on texts, numbers and files (Get-ChildItem), not on these objects.',
   ],
   [
     'Ce terminal d\'entraînement simule Sort-Object avec un bloc simple, sur des lignes de texte : { [int]$_ }, { $_.Length } ou { [int]$_.Split(\',\')[1] }.',

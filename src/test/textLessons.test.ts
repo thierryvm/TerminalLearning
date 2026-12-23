@@ -47,13 +47,21 @@ describe('ForEach-Object { … } on lines of text', () => {
   });
 
   it('says what it does not simulate instead of inventing a result', () => {
-    for (const block of ['{ [int]$_ }', '{ $_ + 1 }', '{ Remove-Item $_ }', '{ $_.constructor }', "{ ($_ -split '|')[0] }", '{ }']) {
+    for (const block of ["{ ($_ -split '|')[0] }", '{ [math]::Sqrt($_) }']) {
       const { out, other } = ps(`Get-Content Documents/scores.txt | ForEach-Object ${block}`);
       expect([out, other.map((l) => l.type)], block).toEqual([[], ['info']]);
     }
-    expect(ps('Get-ChildItem | ForEach-Object { $_.Length }').other.map((l) => l.type)).toEqual(['info']);
+    expect(ps('Get-Process | ForEach-Object { $_.Id }').other.map((l) => l.type)).toEqual(['info']);
     expect(ps('Get-Content Documents/scores.txt | ForEach-Object').other[0].text)
       .toBe('ForEach-Object: Cannot process command because of one or more missing mandatory parameters: Process.');
+  });
+
+  it('works out any value of a line, and nothing of the engine behind it', () => {
+    expect(ps("'12', '9' | ForEach-Object { $_ + 1 }").out).toEqual(['121', '91']);
+    expect(ps("'12', '9' | ForEach-Object { [int]$_ + 1 }").out).toEqual(['13', '10']);
+    for (const block of ['{ $_.constructor }', '{ }']) expect(ps(`'12' | ForEach-Object ${block}`), block).toEqual({ out: [], other: [], status: 0 });
+    expect(ps("'12' | ForEach-Object { Remove-Item $_ }").other.map((l) => l.text))
+      .toEqual(["Remove-Item: Cannot find path 'C:\\Users\\user\\12' because it does not exist."]);
   });
 
   it('reports a method called on nothing', () => {

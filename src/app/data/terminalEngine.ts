@@ -48,8 +48,13 @@ import { runCat, runHeadTail } from './commands/readFiles';
 import { ExpansionError, NoMatchError, ansiQuoted, bracedVariable, evalArithmetic, expandBraces, rawWords, substitutionEnd } from './commands/shellExpand';
 import { listOptions, humanSize } from './commands/lsOptions';
 import { runTest } from './commands/testCommand';
-import { cdError, controlKeywordNote, shellError } from './commands/shellErrors';
+import { cdError, shellError } from './commands/shellErrors';
 import { runBlock, type Jump } from './commands/runBlocks';
+import { PsRun, PsTooDeep, type PsEngine } from './commands/psRun';
+import { PsProblem, readPsScript, type PsStatement } from './commands/psSyntax';
+import { PsError, PsNotSimulated, psText, type PsItem } from './commands/psValue';
+import { needsPsRun } from './commands/psDetect';
+import { bindPsArguments } from './commands/psArguments';
 import { blockProblem, readBlock, scriptUnits, startsBlock, type BlockProblem, type ScriptUnit } from './commands/shellBlocks';
 import { runGetFileHashValue, runPsBase64 } from './commands/psCrypto';
 import { runFind, runXargs } from './commands/find';
@@ -595,7 +600,7 @@ function powershellExpansion(input: string, i: number, expand: Expansion, inQuot
   const value = own(expand.vars, `$${name.toLowerCase()}`);
   // `$x.Length` reads a property of an object: only texts and numbers are kept here.
   if (value !== undefined && !inQuote && /^[.[]/.test(rest.slice(v[0].length))) {
-    throw new ExpansionError(`Les propriétés d'une variable ($${name}.…) ne sont pas simulées dans ce terminal d'entraînement.`, true);
+    throw new ExpansionError(PS_UNSUPPORTED_NOTE.text, true);
   }
   return { value: value ?? '', length: v[0].length };
 }
@@ -922,7 +927,30 @@ function childItemRow(name: string, node: FSNode, hidden: boolean, readOnly = fa
  * (see stdoutIsFormatted), one name per line, so `Get-ChildItem |
  * Measure-Object` counts the items as PowerShell does.
  */
+type ChildItem = { key: string; name: string; node: FSNode; hidden: boolean };
+interface ChildItems { groups: { path: string[]; items: ChildItem[] }[]; basePath: string[]; base: FSNode; set: Set<string> }
+
 function cmdChildItem(state: TerminalState, args: string[]): OutputLine[] {
+  const found = childItems(state, args);
+  if (Array.isArray(found)) return found;
+  const { groups, basePath, base, set } = found;
+
+  // One line per item, a folder's empty: it has no Length.
+  if (stdoutIsSizes) {
+    return groups.flatMap((g) => g.items.map(({ node }) => ({ text: node.type === 'file' ? `${fileBytes(node.content, false)}` : '-', type: 'output' as const })));
+  }
+  const relative = (path: string[], name: string) => [...path.slice(basePath.length), name].join('\\');
+  if (set.has('Name') || !stdoutIsFormatted) {
+    return groups.flatMap((g) => g.items.map(({ name }) => ({
+      text: set.has('Name') && base.type === 'directory' ? relative(g.path, name) : name,
+      type: 'output' as const,
+    })));
+  }
+  return childItemTable(groups);
+}
+
+/** What Get-ChildItem finds, folder by folder, or the error it prints. */
+function childItems(state: TerminalState, args: string[]): OutputLine[] | ChildItems {
   const fail = (text: string): OutputLine[] => [{ text: `Get-ChildItem: ${text}`, type: 'error' }];
   const parsed = parsePsArgs(GET_CHILD_ITEM, args);
   if (!('switches' in parsed)) return [parsed];
@@ -955,16 +983,15 @@ function cmdChildItem(state: TerminalState, args: string[]): OutputLine[] {
     && (!matchesFilter || matchesFilter.test(name));
 
   // Each folder listed: its items, then each sub-folder in turn.
-  type Item = { key: string; name: string; node: FSNode; hidden: boolean };
   const byName = (a: string, b: string) => {
     const x = a.toLowerCase();
     const y = b.toLowerCase();
     return x < y ? -1 : x > y ? 1 : 0;
   };
-  const groups: { path: string[]; items: Item[] }[] = [];
+  const groups: ChildItems['groups'] = [];
   const walk = (path: string[], dir: DirectoryNode, level: number) => {
     const children = Object.entries(dir.children)
-      .map(([key, node]): Item => ({ key, name: windowsName(path, key, true), node, hidden: key === '.git' }))
+      .map(([key, node]): ChildItem => ({ key, name: windowsName(path, key, true), node, hidden: key === '.git' }))
       .sort((a, b) => (a.node.type === b.node.type ? byName(a.name, b.name) : a.node.type === 'directory' ? -1 : 1));
     groups.push({ path, items: children.filter((c) => shown(c.name, c.node, c.hidden)) });
     if (!recurse || level >= depth) return;
@@ -979,17 +1006,11 @@ function cmdChildItem(state: TerminalState, args: string[]): OutputLine[] {
     walk(basePath, base, 0);
   }
 
-  // One line per item, a folder's empty: it has no Length.
-  if (stdoutIsSizes) {
-    return groups.flatMap((g) => g.items.map(({ node }) => ({ text: node.type === 'file' ? `${fileBytes(node.content, false)}` : '-', type: 'output' as const })));
-  }
-  const relative = (path: string[], name: string) => [...path.slice(basePath.length), name].join('\\');
-  if (set.has('Name') || !stdoutIsFormatted) {
-    return groups.flatMap((g) => g.items.map(({ name }) => ({
-      text: set.has('Name') && base.type === 'directory' ? relative(g.path, name) : name,
-      type: 'output' as const,
-    })));
-  }
+  return { groups, basePath, base, set };
+}
+
+/** The table of Get-ChildItem, one per folder. */
+function childItemTable(groups: ChildItems['groups']): OutputLine[] {
   const lines: OutputLine[] = [];
   for (const g of groups) {
     if (!g.items.length) continue;
@@ -2084,12 +2105,16 @@ function runScript(state: TerminalState, call: ScriptCall, env: TerminalEnv): Co
   inBashScript = call.shell ? call.shell !== 'zsh' : !/^#!.*\bzsh\b/.test(node.content);
   let result: CommandOutput;
   try {
-    result = runFileLines({ ...state, shellVars: positional, shellFunctions: undefined, aliases: env === 'windows' ? state.aliases : undefined, lastStatus: 0 }, env === 'windows' ? joinPsBlocks(node.content) : node.content, call.invoked, env);
+    const start = { ...state, shellVars: positional, shellFunctions: undefined, psVars: undefined, aliases: env === 'windows' ? state.aliases : undefined, lastStatus: 0 };
+    result = env === 'windows' && hasPsBlocks(node.content) ? runPsBody(start, node.content, call.args, call.invoked, env)
+      : runFileLines(start, env === 'windows' ? joinPsBlocks(node.content) : node.content, call.invoked, env);
   } finally {
     inBashScript = outerBash;
     ({ returnDepth, functionDepth, localVars } = outer);
   }
-  return { ...result, newState: { ...state, root: result.newState.root, ...keptOf(result.newState) } };
+  // `exit 3`: what `$LASTEXITCODE` shows.
+  const code = result.newState.psVars?.lastexitcode;
+  return { ...result, newState: { ...state, root: result.newState.root, ...keptOf(result.newState), ...(code === undefined ? {} : { psVars: { ...state.psVars, lastexitcode: code } }) } };
 }
 
 /**
@@ -2120,7 +2145,7 @@ function runPsDot(args: string[], state: TerminalState, env: TerminalEnv): Comma
   const refused = scriptPolicyRefusal(state, file, '.');
   if (refused) return refused;
   if (scriptDepth >= MAX_SCRIPT_DEPTH) return { lines: [shellError(env, file, 'trop de scripts imbriqués (limite du simulateur)')], newState: state, status: 1 };
-  const result = runFileLines(state, joinPsBlocks(node.content), file, env);
+  const result = hasPsBlocks(node.content) ? runPsBody(state, node.content, args.slice(1), file, env) : runFileLines(state, joinPsBlocks(node.content), file, env);
   const newState = { ...result.newState, commandHistory: state.commandHistory };
   // A real terminal prints nothing here: the simulator says the profile was read.
   return isProfile ? { ...result, lines: [...result.lines, ...handleEnv('.', args, state, env).lines], newState } : { ...result, newState };
@@ -2128,6 +2153,15 @@ function runPsDot(args: string[], state: TerminalState, env: TerminalEnv): Comma
 
 /** A function the learner wrote: its body runs in this session. `$args` holds what follows its name. */
 function runPsFunction(name: string, body: string, args: string[], state: TerminalState, env: TerminalEnv): CommandOutput {
+  if (hasPsBlocks(body)) {
+    if (functionDepth >= MAX_FUNCTION_DEPTH) return { lines: [shellError(env, name, 'trop de fonctions imbriquées (limite du simulateur)')], newState: state, status: 1 };
+    functionDepth++;
+    try {
+      const { newState, ...result } = runPsBody(state, body, args, name, env);
+      // Its variables go away with it, like its parameters.
+      return { ...result, newState: { ...newState, shellVars: state.shellVars, psVars: state.psVars, commandHistory: state.commandHistory } };
+    } finally { functionDepth--; }
+  }
   if (scriptDepth >= MAX_SCRIPT_DEPTH) return { lines: [shellError(env, name, 'trop de scripts imbriqués (limite du simulateur)')], newState: state, status: 1 };
   const quoted = args.map((a) => (/^[\w.:~\\/-]+$/.test(a) ? a : `'${a.replace(/'/g, "''")}'`)).join(' ');
   const uses = body.match(/\$args\b/gi)?.length ?? 0;
@@ -2135,6 +2169,130 @@ function runPsFunction(name: string, body: string, args: string[], state: Termin
   const result = runFileLines(state, charge(body.replace(/\$args\b/gi, () => quoted).replace(/^return\s+/i, '')), name, env);
   for (const l of result.lines) charge(l.text);
   return { ...result, newState: { ...result.newState, commandHistory: state.commandHistory } };
+}
+
+/** Whether a script or a function needs values: parameters, blocks, `$args[0]`. */
+const hasPsBlocks = (content: string): boolean => /\$args\s*[.[]/i.test(content) || content.split('\n').some((line) => needsPsRun(line.trim()));
+
+const PS_UNSUPPORTED_NOTE: OutputLine = { text: "Cette écriture de PowerShell n'est pas simulée dans ce terminal d'entraînement. Elle fonctionne dans un vrai terminal.", type: 'info' };
+const PS_UNFINISHED_NOTE: OutputLine = { text: "La commande n'est pas finie : il manque de quoi fermer une parenthèse, une accolade ou un guillemet. Un vrai terminal attendrait la suite ; ici, écrivez tout sur une seule ligne.", type: 'info' };
+
+/** A file as PowerShell's scripts hold it. */
+function psItemOf(path: string[], item: ChildItem): PsItem {
+  const at = [...path, item.key];
+  return { path: displayPathForEnv(at, 'windows'), name: item.name, at, folder: item.node.type === 'directory', length: item.node.type === 'file' ? fileBytes(item.node.content, false) : 0 };
+}
+
+function psEngine(env: TerminalEnv): PsEngine {
+  return {
+    run: (s, text) => runLine(s, text, env, true),
+    filter: (s, text, input) => runFilter(s, text, charge(input.join('\n')), env),
+    items: (s, text) => {
+      const [cmd, ...args] = parseArgs(text, expansionVars(s, env));
+      if (/^(?:get-item|gi)$/i.test(cmd)) {
+        const at = resolvePath(s, args.filter((a) => !a.startsWith('-'))[0] ?? '');
+        const node = getNode(s.root, at);
+        if (!node) return [{ text: `Get-Item: Cannot find path '${displayPathForEnv(at, 'windows')}' because it does not exist.`, type: 'error' }];
+        const key = at[at.length - 1] ?? '';
+        return [psItemOf(at.slice(0, -1), { key, name: windowsName(at.slice(0, -1), key, true), node, hidden: false })];
+      }
+      const found = childItems(s, args);
+      return Array.isArray(found) ? found : found.groups.flatMap((g) => g.items.map((item) => psItemOf(g.path, item)));
+    },
+    table: (s, items) => {
+      const groups: ChildItems['groups'] = [];
+      for (const item of items) {
+        const node = getNode(s.root, item.at);
+        if (!node) continue;
+        const path = item.at.slice(0, -1);
+        const last = groups[groups.length - 1];
+        const row = { key: item.name, name: item.name, node, hidden: item.name === '.git' };
+        if (last && last.path.join('/') === path.join('/')) last.items.push(row); else groups.push({ path, items: [row] });
+      }
+      return childItemTable(groups);
+    },
+    get: (s, name) => {
+      if (name === 'pwd') return displayPathForEnv(s.cwd, env);
+      if (name === 'home') return own(varsForEnv(s.envVars, 'windows'), 'USERPROFILE');
+      if (name === 'lastexitcode') return s.psVars?.lastexitcode;
+      const text = own(s.shellVars ?? {}, `$${name}`);
+      const value = Object.prototype.hasOwnProperty.call(s.psVars ?? {}, name) ? s.psVars![name] : undefined;
+      // `$x = 'a'` typed the plain way since: that text wins.
+      if (value !== undefined && capValue(psText(value)) === text) return value;
+      if (text === undefined && PS_AUTOMATIC.has(name) && !['_', 'psitem', 'args'].includes(name)) throw new PsNotSimulated();
+      return text;
+    },
+    env: (s, name) => { const shown = varsForEnv(s.envVars, env); return own(shown, envKey(shown, name)); },
+    set: (s, name, value) => {
+      if (/^(?:home|pwd)$/.test(name) || (PS_AUTOMATIC.has(name) && !['_', 'args'].includes(name))) throw new PsNotSimulated();
+      const text = psText(value);
+      charge(text);
+      const next = withVariable(s, `$${name}`, text);
+      if (own(next.shellVars ?? {}, `$${name}`) === undefined) return s;
+      const kept = typeof value === 'string' ? capValue(value) : value;
+      return { ...next, psVars: { ...s.psVars, [name]: kept } };
+    },
+    jump: () => jump,
+    setJump: (next) => { jump = next; },
+    turn: () => {
+      if (++loopTurns <= MAX_LOOP_TURNS && loopLines <= MAX_LOOP_LINES) return null;
+      const first = jump === null;
+      jump = { kind: 'exit' };
+      const tooManyLines = loopTurns <= MAX_LOOP_TURNS;
+      loopTurns = MAX_LOOP_TURNS + 1;
+      return first ? tooManyLines ? TOO_MANY_LINES_NOTE : TOO_MANY_TURNS_NOTE : null;
+    },
+    enter: () => { if (blockDepth >= MAX_BLOCK_DEPTH) return false; blockDepth++; return true; },
+    leave: () => { blockDepth--; },
+    append: (screen, open, lines) => { if (loopTurns) loopLines += lines.length; return appendOutput(screen, open, lines); },
+  };
+}
+
+/** Reads the statements of a script; the note or the error when PowerShell, or the simulator, stops at the reading. */
+function readPs(content: string, whole: boolean): PsStatement[] | OutputLine {
+  try { return readPsScript(content); } catch (e) {
+    if (!(e instanceof PsProblem)) throw e;
+    if (e.kind === 'unsupported') return PS_UNSUPPORTED_NOTE;
+    if (e.kind === 'unfinished' && !whole) return PS_UNFINISHED_NOTE;
+    return { text: `ParserError: ${e.message || "Missing closing '}' in statement block or type definition."}`, type: 'error' };
+  }
+}
+
+function runPsStatements(state: TerminalState, statements: PsStatement[], env: TerminalEnv, prepare?: (run: PsRun) => void): CommandOutput & { unknown?: true } {
+  const run = new PsRun(state, psEngine(env));
+  const done = (note?: OutputLine): CommandOutput => ({ lines: note ? [...run.lines, note] : run.lines, newState: run.state, status: note ? 1 : run.status });
+  try {
+    prepare?.(run);
+    run.all(statements);
+    return done();
+  } catch (e) {
+    if (e instanceof PsNotSimulated) return { ...done(PS_UNSUPPORTED_NOTE), unknown: true };
+    if (e instanceof PsTooDeep) return done(TOO_DEEP_NOTE);
+    if (e instanceof PsError) return done({ text: `${e.category}: ${e.message}`, type: 'error' });
+    throw e;
+  }
+}
+
+/** A typed line with blocks, values or calculations; null when the engine's usual road may know it better. */
+function runPsLine(state: TerminalState, line: string, env: TerminalEnv): CommandOutput | null {
+  const read = readPs(line, false);
+  if (!Array.isArray(read)) return { lines: [read], newState: state, status: 1 };
+  const { unknown, ...result } = runPsStatements(state, read, env);
+  // `('a'..'c').Count` starts no command: the usual road would only say it finds none.
+  return unknown && read.length === 1 && read[0].kind === 'line' && !/^\s*[('"\d]/.test(line) ? null : result;
+}
+
+/** Runs a script or the body of a function: its `param(…)` first. */
+function runPsBody(state: TerminalState, content: string, args: string[], called: string, env: TerminalEnv): CommandOutput {
+  const read = readPs(content, true);
+  if (!Array.isArray(read)) return { lines: [read], newState: state, status: 1 };
+  const [first] = read;
+  const result: CommandOutput = runPsStatements(state, read, env, (run) => {
+    for (const [name, value] of bindPsArguments(called, first?.kind === 'param' ? first.params : '', args, run.host)) run.state = run.engine.set(run.state, name, value);
+  });
+  // `return` and `exit` leave this script only; past the limit of turns, everything stops.
+  if (loopTurns <= MAX_LOOP_TURNS) jump = null;
+  return result;
 }
 
 const SHELL_RC = /(^|\/)\.(bashrc|zshrc|profile|bash_profile|zprofile|zshenv)$/;
@@ -3343,18 +3501,14 @@ function appendOutput(screen: OutputLine[], open: boolean, lines: OutputLine[]):
  * the line: `X=1; if [ … ]; then rm -r d; fi` must not run its `rm`.
  */
 function unsupportedSyntax(line: string, env: TerminalEnv): OutputLine | null {
-  const first = controlKeywordNote(line, env);
-  if (first) return first;
+  if (env === 'windows') return null;
   const parsed = parseCommandLine(line, env);
   if (!parsed.ok) return null;
   for (const { stages } of parsed.list) {
-    // In PowerShell `… | foreach { }` is a cmdlet's alias, not the keyword.
-    for (const stage of env === 'windows' ? stages.slice(0, 1) : stages) {
-      const note = controlKeywordNote(stage.text, env);
-      if (note) return note;
+    for (const stage of stages) {
       // `[[ a` without its `]]`.
       const cut = !/\s\]\]$/.test(stage.text);
-      if (env !== 'windows' && /^\[\[(\s|$)/.test(stage.text) && cut) return DOUBLE_BRACKET_NOTE;
+      if (/^\[\[(\s|$)/.test(stage.text) && cut) return DOUBLE_BRACKET_NOTE;
     }
   }
   return null;
@@ -3523,11 +3677,16 @@ function runRead(state: TerminalState, args: string[]): CommandOutput {
 }
 
 /** A full command line: `a && b; c | d > f`. */
-function runLine(state: TerminalState, typed: string, env: TerminalEnv): CommandOutput {
-  const defined = env === 'windows' ? definePsFunction(typed, state) : null;
+/** `plain`: a line the PowerShell reader has already looked at. */
+function runLine(state: TerminalState, typed: string, env: TerminalEnv, plain = false): CommandOutput {
+  const defined = env === 'windows' && !plain ? definePsFunction(typed, state) : null;
   if (defined) return defined.rest ? runLine(defined.state, defined.rest, env) : finished({ lines: [], newState: defined.state, status: 0 });
   const posh = env === 'windows' ? startPosh(typed, state, promptToolDeps(state, env)) : null;
   if (posh) return finished(posh);
+  if (env === 'windows' && !plain && needsPsRun(typed)) {
+    const result = runPsLine(state, typed, env);
+    if (result) return finished(result);
+  }
   // The commands inside a loop or a condition expand their aliases when they run.
   const line = env !== 'windows' && startsBlock(typed) ? typed : expandAliases(typed, state, env);
   const mistake = blockMistake(line, env);
@@ -4657,7 +4816,7 @@ function psVariable(state: TerminalState, line: string, env: TerminalEnv): Comma
   const raw = set[2].trim();
   // Texts and numbers only: a real variable can also hold objects (files, processes…).
   if (!/^(?:"[^"]*"|'[^']*'|-?\d+(?:\.\d+)?)$/.test(raw)) {
-    return { lines: [{ text: `Ce terminal d'entraînement ne garde dans une variable PowerShell qu'un texte ou un nombre ($${set[1]} = "texte"), pas le résultat d'une commande.`, type: 'info' }], newState: state, status: 1 };
+    return { lines: [PS_UNSUPPORTED_NOTE], newState: state, status: 1 };
   }
   const value = parseArgs(raw, expansionVars(state, env))[0] ?? '';
   return { lines: [], newState: withVariable(state, `$${set[1].toLowerCase()}`, value) };
@@ -4834,7 +4993,7 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
     // `Set-Alias x 'Set-Location projets'` is accepted, but no command has that name: it fails here.
     if (own1 !== undefined && /\s/.test(own1)) return commandNotFound(own1, newState);
     const body = own1 === undefined && !isDefaultAlias(cmd) ? own(newState.psFunctions ?? {}, cmd) : undefined;
-    if (body !== undefined) return runPsFunction(cmd, body, args, newState, env);
+    if (body !== undefined) return runPsFunction(parts[0], body, args, newState, env);
     if (cmd === '.') return runPsDot(args, newState, env);
     if (cmd === 'prompt') return { lines: outLines([getPrompt(newState, env)]), newState };
     // `-PathType Leaf`: the value of a parameter is not the path. `(Get-Location)` is the current folder.

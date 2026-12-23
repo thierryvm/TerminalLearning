@@ -5,6 +5,18 @@
 
 ---
 
+## 🪟 23 décembre 2026 — Les boucles arrivent sous Windows
+
+*Moteur · PowerShell · deuxième étape du module Scripts*
+
+**Le défi :** les boucles et les conditions marchaient sur Linux et macOS, pas dans PowerShell. Un élève sous Windows aurait suivi les leçons de scripts sans pouvoir les pratiquer.
+
+**La décision :** `foreach`, `if`, `for`, `while`, `do`, les fonctions et les scripts à paramètres (`param`) s'exécutent. Une variable garde un nombre, une liste ou des fichiers, avec leurs propriétés (`.Name`, `.Extension`…), ce qui permet de renommer en série avec `Rename-Item`. Les réponses attendues viennent d'un vrai PowerShell 7.7.1. Ce qui n'est pas simulé (`switch`, `try`) le dit clairement.
+
+**L'impact :** les trois systèmes sont prêts pour les leçons de scripts, qui arrivent ensuite.
+
+---
+
 ## 🔁 23 décembre 2026 — Le terminal fait des boucles
 
 *Moteur · bash et zsh · première étape du module Scripts*
