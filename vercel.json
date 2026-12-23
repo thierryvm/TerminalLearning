@@ -3,7 +3,7 @@
   "buildCommand": "npm run build",
   "functions": {
     "api/verify-lesson.ts": {
-      "includeFiles": "api/_verify/replay-worker.mjs",
+      "includeFiles": "api/_*/*.mjs",
       "maxDuration": 15
     },
     "api/lti/login.ts": {
