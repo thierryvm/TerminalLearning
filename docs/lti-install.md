@@ -19,6 +19,7 @@ Terminal Learning est un **outil pédagogique spécialisé** (pas un LMS). Le bu
 | Connexion depuis Moodle (`/api/lti/login`, `/api/lti/launch`) | 🟡 Écrite et testée, désactivée | Connexion OIDC, signature RS256 vérifiée avec les clés du Moodle inscrit, anti-rejeu, ticket signé à usage unique. Répond `503` tant que `LTI_ENABLED` n'est pas activé. |
 | Liaison du compte et du cours (`/app/lti`) | 🟡 Écrite et testée, désactivée | L'élève relie une fois son compte Moodle à son compte Terminal Learning ; l'enseignant relie son cours Moodle à une de ses classes. |
 | Renvoi des notes (AGS) | 🟡 Écrit et testé, désactivé | Après chaque leçon vérifiée par le serveur, la note « leçons vérifiées / toutes les leçons du cours » part vers la colonne de l'activité dans le carnet de notes Moodle. |
+| Inscription d'un Moodle (panneau administrateur) | 🟡 Écrite et testée, désactivée | Le super administrateur inscrit le Moodle d'une école (adresse, identifiant client, identifiant de déploiement) et l'active ; le panneau donne les valeurs à coller dans Moodle. |
 | Liste des élèves (NRPS), Deep Linking | 🔴 Pas commencé | — |
 
 > **Pour l'enseignant, quand ce sera ouvert** : créez **une seule** activité Terminal Learning pour tout le cours. Chaque activité reçoit la note de tout le cours, pas celle d'un module. La note bouge au fil des leçons vérifiées : elle est provisoire tant que l'élève n'a pas tout fini, et le total suit le nombre de leçons du site.

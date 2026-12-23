@@ -1,0 +1,115 @@
+import type { Locale } from './locale';
+
+/** The words of the « Moodle » section of the admin panel (/app/admin), in each language. */
+export interface LtiAdminCopy {
+  heading: string;
+  intro: string;
+  settingsHeading: string;
+  settingsIntro: string;
+  settings: Record<'toolUrl' | 'loginUrl' | 'redirectUri' | 'keysetUrl', string>;
+  settingsOther: string;
+  copy: (what: string) => string;
+  copied: string;
+  listHeading: string;
+  loading: string;
+  empty: string;
+  readFailed: string;
+  on: string;
+  off: string;
+  turnOn: (label: string) => string;
+  turnOff: (label: string) => string;
+  toggleFailed: string;
+  formHeading: string;
+  formIntro: string;
+  fields: Record<'label' | 'moodleUrl' | 'clientId' | 'deploymentId', { label: string; hint: string }>;
+  submit: string;
+  added: (label: string) => string;
+  errors: Record<'label' | 'moodleUrl' | 'clientId' | 'deploymentId' | 'duplicate' | 'refused', string>;
+}
+
+export const LTI_ADMIN_COPY: Record<Locale, LtiAdminCopy> = {
+  fr: {
+    heading: 'Moodle des écoles (LTI 1.3)',
+    intro: 'Une école ne peut lancer Terminal Learning depuis son Moodle qu\'une fois inscrite ici et activée.',
+    settingsHeading: 'À donner à l\'école',
+    settingsIntro: 'L\'administrateur du Moodle ajoute un outil externe (Administration du site › Plugins › Outil externe › Gérer les outils) avec ces valeurs :',
+    settings: {
+      toolUrl: 'URL de l\'outil',
+      loginUrl: 'URL de connexion (Initiate login URL)',
+      redirectUri: 'URI de redirection',
+      keysetUrl: 'URL du jeu de clés publiques',
+    },
+    settingsOther: 'Version LTI 1.3, type de clé « URL du jeu de clés », services de notes « pour la synchronisation des notes seulement », partage du nom et de l\'adresse : jamais.',
+    copy: (what) => `Copier ${what}`,
+    copied: 'Copié',
+    listHeading: 'Moodle inscrits',
+    loading: 'Chargement…',
+    empty: 'Aucun Moodle inscrit pour l\'instant.',
+    readFailed: 'La liste n\'a pas pu être lue. Recharge la page.',
+    on: 'Activé',
+    off: 'Désactivé',
+    turnOn: (label) => `Activer ${label}`,
+    turnOff: (label) => `Désactiver ${label}`,
+    toggleFailed: 'Le changement a été refusé.',
+    formHeading: 'Inscrire un Moodle',
+    formIntro: 'Moodle donne l\'identifiant client et l\'identifiant de déploiement une fois l\'outil ajouté (bouton « Détails de configuration »). Le Moodle est inscrit désactivé.',
+    fields: {
+      label: { label: 'Nom de l\'école', hint: 'Montré aux élèves sur la page de liaison.' },
+      moodleUrl: { label: 'Adresse du Moodle', hint: 'Par exemple https://moodle.ecole.be' },
+      clientId: { label: 'Identifiant client (Client ID)', hint: '' },
+      deploymentId: { label: 'Identifiant de déploiement (Deployment ID)', hint: '' },
+    },
+    submit: 'Inscrire',
+    added: (label) => `${label} est inscrit, désactivé. Active-le quand l'école est prête.`,
+    errors: {
+      label: 'Donne un nom de 1 à 120 caractères.',
+      moodleUrl: 'Donne l\'adresse https du Moodle, sans port ni paramètres.',
+      clientId: 'Colle l\'identifiant client donné par Moodle.',
+      deploymentId: 'Colle l\'identifiant de déploiement donné par Moodle.',
+      duplicate: 'Ce Moodle est déjà inscrit avec cet identifiant client.',
+      refused: 'L\'inscription a été refusée par la base.',
+    },
+  },
+  en: {
+    heading: 'School Moodle sites (LTI 1.3)',
+    intro: 'A school can launch Terminal Learning from its Moodle only once its Moodle is registered here and turned on.',
+    settingsHeading: 'To give to the school',
+    settingsIntro: 'The Moodle administrator adds an external tool (Site administration › Plugins › External tool › Manage tools) with these values:',
+    settings: {
+      toolUrl: 'Tool URL',
+      loginUrl: 'Initiate login URL',
+      redirectUri: 'Redirection URI',
+      keysetUrl: 'Public keyset URL',
+    },
+    settingsOther: 'LTI version 1.3, public key type « Keyset URL », grade services « for grade sync only », share name and email: never.',
+    copy: (what) => `Copy ${what}`,
+    copied: 'Copied',
+    listHeading: 'Registered Moodle sites',
+    loading: 'Loading…',
+    empty: 'No Moodle registered yet.',
+    readFailed: 'The list could not be read. Reload the page.',
+    on: 'On',
+    off: 'Off',
+    turnOn: (label) => `Turn on ${label}`,
+    turnOff: (label) => `Turn off ${label}`,
+    toggleFailed: 'The change was refused.',
+    formHeading: 'Register a Moodle',
+    formIntro: 'Moodle gives the client ID and the deployment ID once the tool is added (« View configuration details » button). The Moodle is registered turned off.',
+    fields: {
+      label: { label: 'School name', hint: 'Shown to learners on the linking page.' },
+      moodleUrl: { label: 'Moodle address', hint: 'For example https://moodle.school.org' },
+      clientId: { label: 'Client ID', hint: '' },
+      deploymentId: { label: 'Deployment ID', hint: '' },
+    },
+    submit: 'Register',
+    added: (label) => `${label} is registered, turned off. Turn it on when the school is ready.`,
+    errors: {
+      label: 'Give a name of 1 to 120 characters.',
+      moodleUrl: 'Give the https address of the Moodle, with no port or parameters.',
+      clientId: 'Paste the client ID that Moodle gave.',
+      deploymentId: 'Paste the deployment ID that Moodle gave.',
+      duplicate: 'This Moodle is already registered with this client ID.',
+      refused: 'The database refused the registration.',
+    },
+  },
+};
