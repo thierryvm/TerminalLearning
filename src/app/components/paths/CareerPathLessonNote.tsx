@@ -2,6 +2,8 @@ import { Link } from 'react-router';
 import { ArrowRight, Compass, Lock } from 'lucide-react';
 import { COMPETENCY_LEVELS } from '../../data/competencies';
 import { curriculum } from '../../data/curriculum';
+import { levelsPassed } from '../../data/exams/examIndex';
+import { usePassedExams } from '../../lib/examResults';
 import { useProgress } from '../../context/ProgressContext';
 import { nextKeyLesson, useCareerPath } from '../../lib/careerPathChoice';
 import { APP_COPY } from '@/app/i18n/app';
@@ -25,6 +27,7 @@ export function CareerPathLessonNote({ moduleId, lessonId }: { moduleId: string;
   const to = useLocalizePath();
   const path = followed && localizeCareerPath(followed, locale);
   const { isLessonCompleted, isModuleUnlocked } = useProgress();
+  const { passed } = usePassedExams();
   if (!path) return null;
   const stepIndex = path.steps.findIndex((s) => s.moduleId === moduleId);
   if (stepIndex === -1) return null;
@@ -54,7 +57,7 @@ export function CareerPathLessonNote({ moduleId, lessonId }: { moduleId: string;
           reads as a step validated in the path (Thierry, 20/12/2026). */}
       <p className="flex items-start gap-2 mt-1 text-xs text-[var(--github-text-secondary)] leading-relaxed">
         <Lock size={12} className="shrink-0 mt-0.5" aria-hidden="true" />
-        <span>{t.pathNotValidated(0, COMPETENCY_LEVELS.length)}</span>
+        <span>{t.pathNotValidated(levelsPassed(path.slug, passed), COMPETENCY_LEVELS.length)}</span>
       </p>
       {nextMod && nextLesson && (
         <Link to={to(`/app/learn/${nextMod.id}/${nextLesson.id}`)} className={`${linkClass} ml-6`}>

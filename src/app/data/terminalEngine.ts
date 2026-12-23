@@ -50,6 +50,7 @@ import { listOptions, humanSize } from './commands/lsOptions';
 import { runTest } from './commands/testCommand';
 import { cdError, shellError } from './commands/shellErrors';
 import { runBlock, type Jump } from './commands/runBlocks';
+import { psColumns, runPathName, runPidSearch, runTr } from './commands/smallTools';
 import { PsRun, PsTooDeep, type PsEngine } from './commands/psRun';
 import { PsProblem, psSplit, readPsScript, type PsStatement } from './commands/psSyntax';
 import { MAX_PS_TEXT, PsError, PsNotSimulated, psShown, type PsItem } from './commands/psValue';
@@ -78,7 +79,7 @@ import { drawStarship } from './commands/starshipConfig';
 import { legible, readLook, wearing } from './commands/keptLook';
 import { parseLook, type TerminalLook } from './commands/lookShape';
 import { gitPromptInfo, isStarshipInit, loadOmz, omzLoaded, omzTheme, pluginList, poshColors, poshInstalled, poshTheme, runOmz, runPosh, runStarship, STARSHIP_CONFIG, STARSHIP_PROGRAM, starshipPreset, starshipRuns, startPosh, startStarship, type PromptToolDeps } from './commands/promptTools';
-import { cmdKill, cmdKillall, cmdPkill, processRunning, psRows, stopProcess } from './commands/processes';
+import { cmdKill, cmdKillall, cmdPkill, processRunning, loadedTopRows, psFull, psRows, stopProcess } from './commands/processes';
 import type { WindowsCmdDeps } from './commands/windows';
 
 // ─── Initial Filesystem ───────────────────────────────────────────────────────
@@ -1480,7 +1481,7 @@ function transfer(cmd: 'cp' | 'mv', state: TerminalState, args: string[], env?: 
     }
     if (!endOfOptions && a.startsWith('-') && a.length > 1) {
       for (const f of a.slice(1)) {
-        if (!(cmd === 'cp' ? 'rRavinf' : 'vinf').includes(f)) {
+        if (!(cmd === 'cp' ? 'rRavinfp' : 'vinf').includes(f)) {
           return { lines: [err(`invalid option -- '${f}'`), { text: `Try '${cmd} --help' for more information.`, type: 'error' }] };
         }
         flags.add(f);
@@ -1942,6 +1943,7 @@ function cmdTop(state: TerminalState): OutputLine[] {
     { text: 'MiB Mem :   7900.0 total,   4200.0 free,   2400.0 used,   1300.0 buff/cache', type: 'output' },
     { text: '', type: 'output' },
     { text: '  PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND', type: 'output' },
+    ...loadedTopRows(state).map((text) => ({ text, type: 'output' as const })),
     ...(processRunning(state, 'node') ? [{ text: ` 2048 ${state.user}      20   0  450000  25000  10000 S   2.3   0.3   0:05.23 node`, type: 'output' as const }] : []),
     { text: '    1 root      20   0   22000   1500   1000 S   0.0   0.0   0:01.00 systemd', type: 'output' },
     { text: '  100 root      20   0   15000   1000    800 S   0.0   0.0   0:00.50 sshd', type: 'output' },
@@ -2363,6 +2365,7 @@ function runPsStatements(state: TerminalState, statements: PsStatement[], env: T
     return done();
   } catch (e) {
     if (e instanceof PsNotSimulated) return { ...done(e.message ? { text: e.message, type: 'info' } : PS_UNSUPPORTED_NOTE), unknown: true };
+    if (e instanceof ExpansionError) return { ...done({ text: e.message, type: 'info' }), unknown: true };
     if (e instanceof PsTooDeep) return done(TOO_DEEP_NOTE);
     if (e instanceof PsError) return done({ text: `${e.category}: ${e.message}`, type: 'error' });
     throw e;
@@ -3049,6 +3052,11 @@ function scriptBlockNote(cmdlet: string, args: string[]): OutputLine[] | null {
     : null;
 }
 
+/** Properties of a process, and the column of Get-Process's table that shows each. */
+const PROCESS_COLUMNS: Record<string, string> = {
+  name: 'processname', cpu: 'cpu(s)', workingset: 'ws(k)', workingset64: 'ws(k)', ws: 'ws(k)', pm: 'pm(k)', npm: 'npm(k)', vm: 'vm(m)', handlecount: 'handles',
+};
+
 /**
  * `Sort-Object` (and `sort`, its alias in PowerShell): plain lines of text
  * through psSortLines; a table by one of its columns (`Get-Process |
@@ -3069,8 +3077,8 @@ function psSortObject(args: string[], input: string[]): { lines: OutputLine[]; s
   if (!('switches' in parsed)) return { lines: [parsed], status: 1 };
   const columns = table.header[0].trim().split(/\s+/).map((h) => h.toLowerCase());
   const prop = parsed.values.Property?.toLowerCase();
-  // Get-Process's Name is an alias of its ProcessName column.
-  const wanted = prop === 'name' && !columns.includes('name') && columns.includes('processname') ? 'processname' : prop;
+  // Get-Process heads its columns with a unit (`CPU(s)`, `WS(K)`): the property has its own name.
+  const wanted = prop !== undefined && !columns.includes(prop) && columns.includes('processname') ? PROCESS_COLUMNS[prop] ?? prop : prop;
   const column = wanted ? columns.indexOf(wanted) : -1;
   const cell = (row: string) => (column >= 0 ? tableCell(row, columns, column) : row);
   const rows = table.rows.filter(Boolean);
@@ -3283,12 +3291,13 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
     case 'out-file':
     case 'set-content':
     case 'add-content':
+    case 'ac':
     // Its lines are made in psRecords.ts, and written here.
     case 'export-csv': {
       const file = psParam(args, '-filepath', '-path', '-literalpath') ?? operands[0];
       if (!file) return same([{ text: `${parts[0]}: indiquez un fichier, par exemple ${parts[0]} sortie.txt`, type: 'error' }]);
-      const append = cmd === 'add-content' || flags.some((f) => f.toLowerCase() === '-append');
-      const { root, errors } = writeFromPipe(state, [file], stdin, append, env, cmd === 'out-file' ? 'Out-File' : cmd === 'export-csv' ? 'Export-Csv' : cmd === 'add-content' ? 'Add-Content' : 'Set-Content');
+      const append = cmd === 'add-content' || cmd === 'ac' || flags.some((f) => f.toLowerCase() === '-append');
+      const { root, errors } = writeFromPipe(state, [file], stdin, append, env, cmd === 'out-file' ? 'Out-File' : cmd === 'export-csv' ? 'Export-Csv' : append && cmd !== 'set-content' ? 'Add-Content' : 'Set-Content');
       return same(errors, { ...state, root });
     }
 
@@ -3381,7 +3390,7 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
       if (env === 'windows') return runSimple(state, text, env);
       const runner = commandRunner(state, env);
       const result = runXargs(args, stdin, runner.deps);
-      return { lines: result.lines, newState: { ...state, root: runner.state().root, ...keptOf(runner.state()) }, status: result.status };
+      return { lines: result.lines, newState: { ...state, root: runner.state().root, processes: runner.state().processes, ...keptOf(runner.state()) }, status: result.status };
     }
 
     case 'sed':
@@ -3389,8 +3398,8 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
       return env === 'windows' ? runSimple(state, text, env) : runLineEditor(state, cmd, args, stdin, env);
 
     case 'tr':
-      // Not simulated yet: say so rather than pretend the text was transformed.
-      return same([...outLines(input), { text: `(${cmd} n'est pas encore simulé : le texte passe tel quel.)`, type: 'info' }]);
+      if (env === 'windows') return runSimple(state, text, env);
+      return { ...runTr(args, stdin), newState: state };
 
     default:
       // A command that does not read standard input runs as usual (`echo x | mkdir d`);
@@ -5206,7 +5215,7 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
     expandPath: (s, p) => {
       if (!/[*?[]/.test(p)) return [p];
       // `C:\Users\user\Downloads\*.pdf` = /home/user/Downloads/*.pdf, like resolvePath.
-      const word = fromWindowsPath(p).replace(/^\/users(?=\/|$)/i, '/home');
+      const word = fromWindowsPath(p.replace(/^~(?=[\\/])/, () => displayPathForEnv(resolvePath(s, '~'), 'windows'))).replace(/^\/users(?=\/|$)/i, '/home');
       const meta = word.split('').map((c) => c === '*' || c === '?' || c === '[');
       return expandGlob(word, meta, s.cwd, (parts) => {
         const node = getNode(s.root, parts);
@@ -5513,6 +5522,9 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
       if (env === 'windows') return handleWindows('get-process', args, newState, env, winDeps) ?? { lines: [], newState };
       // `--sort` belongs to the ps of Linux (procps); macOS sorts with a pipe.
       if (env === 'macos' && args.some((a) => a.startsWith('--'))) return { lines: [{ text: 'ps: illegal option -- -', type: 'error' }], newState, status: 1 };
+      const picked = psColumns(args, newState);
+      if (picked) return picked;
+      if (args.length === 1 && /^-(?:ef|fe)$/.test(args[0])) return { lines: outLines(psFull(newState, `ps ${args[0]}`)), newState };
       // `ps aux`, `ps -aux`; on macOS `-r` sorts by processor.
       const letters = args.filter((a) => /^-?[a-z]+$/.test(a)).join('');
       const long = ['a', 'u', 'x'].every((letter) => letters.includes(letter));
@@ -5529,6 +5541,21 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
     case 'killall':
       if (env === 'windows') return commandNotFound(parts[0], newState);
       return cmdKillall(args, newState, runningAsRoot);
+
+    case 'pgrep':
+    case 'pidof':
+      // macOS has no pidof.
+      if (env === 'windows' || (cmd === 'pidof' && env === 'macos')) return commandNotFound(parts[0], newState);
+      return { ...runPidSearch(cmd, args, newState), newState };
+
+    case 'basename':
+    case 'dirname':
+      if (env === 'windows') return commandNotFound(parts[0], newState);
+      return { ...runPathName(cmd, args), newState };
+
+    case 'tr':
+      if (env === 'windows') return commandNotFound(parts[0], newState);
+      return { lines: [{ text: "tr attend du texte : donnez-lui la sortie d'une autre commande (cat notes.txt | tr ';' ',') ou un fichier (tr ';' ',' < notes.txt).", type: 'info' }], newState };
 
     case 'pkill':
       if (env === 'windows') return commandNotFound(parts[0], newState);

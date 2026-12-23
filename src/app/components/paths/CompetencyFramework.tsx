@@ -9,12 +9,9 @@ import { COMPETENCIES_COPY, foundationsIn, referentialIn } from '../../i18n/comp
 import { lessonTitle } from '../../i18n/curriculum';
 import { localizePath } from '../../i18n/paths';
 import type { Locale } from '../../i18n/locale';
-import { FOUNDATIONS_TASKS } from '../../data/exams/fondations';
+import { EXAMINED, examFor } from '../../data/exams/examIndex';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
-
-/** Competencies a task of the level 1 exam checks (lire-une-commande is not one). */
-const EXAMINED = new Set(FOUNDATIONS_TASKS.map((task) => task.competency));
 
 const linkFocus =
   'rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--github-bg)]';
@@ -26,7 +23,7 @@ const LEVEL_ACCENT: Record<CompetencyLevel, string> = {
   autonome: '#8b5cf6',
 };
 
-function CompetencyCard({ competency, locale }: { competency: Competency; locale: Locale }) {
+function CompetencyCard({ competency, locale, levelHasExam }: { competency: Competency; locale: Locale; levelHasExam: boolean }) {
   const t = COMPETENCIES_COPY[locale];
   const lessons = competency.lessons.flatMap((ref) => {
     const [moduleId, lessonId] = ref.split('/');
@@ -80,7 +77,7 @@ function CompetencyCard({ competency, locale }: { competency: Competency; locale
           ) : (
             <Badge variant="pill-amber" className="whitespace-normal text-left">
               <Hourglass size={12} aria-hidden="true" />
-              {competency.availableWhen ? t.waitsFor(competency.availableWhen) : t.examSoon}
+              {competency.availableWhen ? t.waitsFor(competency.availableWhen) : levelHasExam ? t.notInExam : t.examSoon}
             </Badge>
           )}
         </li>
@@ -138,24 +135,25 @@ export function CompetencyFramework({ pathSlug, locale }: { pathSlug: string; lo
         {COMPETENCY_LEVELS.map((level, i) => {
           const items = all.filter((c) => c.level === level);
           if (items.length === 0) return null;
+          const exam = examFor(pathSlug, level);
           return (
             <li key={level} className="tl-route-step" style={{ '--tl-accent': LEVEL_ACCENT[level] } as CSSProperties}>
               <span className="tl-route-node" aria-hidden="true">{i + 1}</span>
               <div className="min-w-0">
                 <h3 className="tl-display text-lg font-semibold pt-1">{t.levels[level]}</h3>
                 <p className="text-[var(--github-text-secondary)] text-sm mb-4">{t.levelNotes[level]}</p>
-                {level === 'fondations' && (
+                {exam && (
                   <Button asChild variant="emerald-nav" className="mb-4">
-                    <Link to={localizePath('/app/epreuve/fondations', locale)}>
+                    <Link to={localizePath(`/app/epreuve/${exam.id}`, locale)}>
                       <ClipboardCheck aria-hidden="true" />
-                      {t.takeExam}
+                      {t.takeExam(i + 1)}
                     </Link>
                   </Button>
                 )}
                 <ul className="grid grid-cols-1 lg:grid-cols-2 gap-3">
                   {items.map((c) => (
                     <li key={c.id} className="min-w-0">
-                      <CompetencyCard competency={c} locale={locale} />
+                      <CompetencyCard competency={c} locale={locale} levelHasExam={exam !== undefined} />
                     </li>
                   ))}
                 </ul>

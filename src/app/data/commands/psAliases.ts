@@ -6,7 +6,7 @@ const MAX_ALIASES = 100;
 const MAX_BODY_LENGTH = 1024;
 
 /** The aliases PowerShell is born with. A `!` marks those it refuses to change (ReadOnly). */
-const DEFAULTS = `?!=Where-Object %!=ForEach-Object cat=Get-Content cd=Set-Location chdir=Set-Location clc!=Clear-Content clear=Clear-Host
+const DEFAULTS = `?!=Where-Object %!=ForEach-Object ac!=Add-Content cat=Get-Content cd=Set-Location chdir=Set-Location clc!=Clear-Content clear=Clear-Host
 clhy!=Clear-History cli!=Clear-Item cls=Clear-Host compare!=Compare-Object copy=Copy-Item cp=Copy-Item cpi!=Copy-Item del=Remove-Item
 diff!=Compare-Object dir=Get-ChildItem echo=Write-Output epcsv!=Export-Csv erase=Remove-Item fc!=Format-Custom fhx=Format-Hex fl!=Format-List
 foreach!=ForEach-Object ft!=Format-Table fw!=Format-Wide gal!=Get-Alias gc!=Get-Content gci!=Get-ChildItem gcm!=Get-Command gdr!=Get-PSDrive

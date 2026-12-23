@@ -15,6 +15,7 @@ import { ogPng, ogSvg } from '../../scripts/og-image.mjs';
 import { renderHome, renderPages, shareOf } from '../../scripts/prerender-entry';
 import { homeTerminal } from '../../scripts/og-cards';
 import { PAGE_SEO, shareImagePath, shareTitle } from '../app/data/pageSeo';
+import { EXAM_INDEX } from '../app/data/exams/examIndex';
 import { usePageSEO } from '../app/hooks/useLessonSEO';
 import { curriculum, getTotalLessons } from '../app/data/curriculum';
 
@@ -120,7 +121,7 @@ describe('head written for a page', () => {
 
   it.each([
     ['/app', '/app'], ['/en/app', '/en/app'], ['/app/join', '/app/join'], ['/en/app/join', '/en/app/join'],
-    ['/app/epreuve/fondations', '/app/epreuve/fondations'], ['/en/app/epreuve/fondations', '/en/app/epreuve/fondations'],
+    ...EXAM_INDEX.flatMap(({ id }) => ['', '/en'].map((lang) => [`${lang}/app/epreuve/${id}`, `${lang}/app/epreuve/${id}`])),
     ['/attestation/:id', '/attestation'], ['/en/attestation/:id', '/en/attestation'],
   ])('%s is routed to its file before the SPA catch-all', (source, path) => {
     expect(at(path)).toBeDefined();

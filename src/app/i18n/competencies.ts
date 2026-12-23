@@ -14,8 +14,8 @@ import { REFERENTIALS_BEYOND_EN, REFERENTIALS_EN } from './referentials';
 const fr = {
   title: 'Ce que ce parcours valide',
   intro:
-    'Chaque parcours devient un référentiel de compétences en trois niveaux. Chaque niveau se validera par une épreuve pratique dans le simulateur : sans indice, sur des données fictives tirées au hasard, notée sur le résultat obtenu. Les compétences citent l’objectif public qui les reconnaît, quand il existe.',
-  promise: 'La promesse : ta maîtrise du terminal pour ce métier, vérifiée sans aide. Pas un diplôme, ni une garantie d’emploi.',
+    'Chaque parcours est un référentiel de compétences en trois niveaux. Chaque niveau se valide par une épreuve pratique dans le simulateur : sans qu’on te donne les commandes, sur des données fictives tirées au hasard, notée sur le résultat obtenu. Les compétences citent l’objectif public qui les reconnaît, quand il existe.',
+  promise: 'La promesse : ta maîtrise du terminal pour ce métier, vérifiée par des épreuves. Pas un diplôme, ni une garantie d’emploi.',
   levels: {
     fondations: 'Fondations',
     operationnel: 'Opérationnel',
@@ -28,7 +28,8 @@ const fr = {
   } satisfies Record<CompetencyLevel, string>,
   examSoon: 'Épreuve en préparation',
   examReady: 'Épreuve disponible',
-  takeExam: 'Passer l’épreuve du niveau 1',
+  notInExam: 'Enseignée, pas évaluée par l’épreuve',
+  takeExam: (level: number) => `Passer l’épreuve du niveau ${level}`,
   waitsFor: (what: string) => `Évaluable après : ${what}`,
   noObjective: 'Pratique du métier',
   lessonsLabel: 'Leçons',
@@ -44,8 +45,8 @@ export type CompetenciesCopy = typeof fr;
 const en: CompetenciesCopy = {
   title: 'What this path validates',
   intro:
-    'Each path is becoming a framework of competencies in three levels. Each level will be validated by a practical exam in the simulator: no hints, on fictional data drawn at random, marked on the result you obtain. The competencies cite the public objective that recognises them, when there is one.',
-  promise: 'The promise: your command of the terminal for this job, checked without help. Not a diploma, nor a job guarantee.',
+    'Each path is a framework of competencies in three levels. Each level is validated by a practical exam in the simulator: without being given the commands, on fictional data drawn at random, marked on the result you obtain. The competencies cite the public objective that recognises them, when there is one.',
+  promise: 'The promise: your command of the terminal for this job, checked by exams. Not a diploma, nor a job guarantee.',
   levels: {
     fondations: 'Foundations',
     operationnel: 'Operational',
@@ -58,7 +59,8 @@ const en: CompetenciesCopy = {
   },
   examSoon: 'Exam in preparation',
   examReady: 'Exam available',
-  takeExam: 'Take the level 1 exam',
+  notInExam: 'Taught, not checked by the exam',
+  takeExam: (level: number) => `Take the level ${level} exam`,
   waitsFor: (what: string) => `Can be assessed after: ${what}`,
   noObjective: 'Job practice',
   lessonsLabel: 'Lessons',

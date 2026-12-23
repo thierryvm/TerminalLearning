@@ -282,7 +282,7 @@ export const CAREER_PATHS_EN: Record<string, CareerPathText> = {
       'Copy or rename two hundred photos at once, after a dry run.',
       'Correct a client list, take two columns out of it and add them up, without opening a spreadsheet.',
     ],
-    upcoming: ['Exam at the end of the path'],
+    upcoming: ['Level 3 exam, on your own'],
     mission: {
       title: '200 photos to rename before noon',
       pitch: 'Rename and tidy a folder of fictional photos in a few commands.',

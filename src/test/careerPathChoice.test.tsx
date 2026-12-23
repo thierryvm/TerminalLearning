@@ -129,6 +129,14 @@ describe('in a lesson', () => {
     expect(next).toHaveTextContent('en aperçu, module pas encore débloqué');
     expect(screen.getByRole('link', { name: /Parcours Administration/ }).getAttribute('href')).toBe('/parcours/admin-systeme-devops');
   });
+
+  it('counts the levels the exams validated', () => {
+    passedExams = new Set(['fondations', 'data-n2']);
+    act(() => setCareerPath('admin-systeme-devops'));
+    renderAt('/', <CareerPathLessonNote moduleId="reseau" lessonId="ssh" />);
+    // The level 2 exam of another path does not count here.
+    expect(screen.getByRole('complementary')).toHaveTextContent('Parcours : 1/3 niveaux');
+  });
 });
 
 describe('on the dashboard and the path page', () => {
@@ -151,12 +159,19 @@ describe('on the dashboard and the path page', () => {
   it('shows level 1 validated only once the server recorded the exam', () => {
     act(() => setCareerPath('data'));
     renderAt('/', <CareerPathDashboardCard />);
-    expect(screen.getByText('épreuve disponible')).toBeInTheDocument();
+    expect(screen.queryByText('validé par l’épreuve')).toBeNull();
     passedExams = new Set(['fondations']);
-    act(() => setCareerPath('developpeur'));
+    act(() => setCareerPath('creatifs-bureautique'));
     expect(screen.getByText('Niveaux du parcours validés : 1/3')).toBeInTheDocument();
     expect(screen.getByText('validé par l’épreuve')).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: /Passer l’épreuve/ })).toBeNull();
+    // Level 1 counts for every path; level 2 is the exam of this one.
+    expect(screen.getByRole('link', { name: /Passer l’épreuve du niveau 2/ }).getAttribute('href')).toBe('/app/epreuve/creatifs-bureautique-n2');
+    act(() => setCareerPath('data'));
+    expect(screen.getByRole('link', { name: /Passer l’épreuve du niveau 2/ }).getAttribute('href')).toBe('/app/epreuve/data-n2');
+    passedExams = new Set(['fondations', 'data-n2']);
+    act(() => setCareerPath('creatifs-bureautique'));
+    act(() => setCareerPath('data'));
+    expect(screen.getByText('Niveaux du parcours validés : 2/3')).toBeInTheDocument();
   });
 
   it('never validates a level from the module lessons (Thierry, 19/12/2026)', () => {

@@ -9,13 +9,7 @@
  *
  * Guarded by src/test/examFoundationsHelp.test.ts.
  */
-import type { Locale } from '@/app/i18n/locale';
-
-export interface TaskHelp {
-  /** Lessons to review, as `module/lesson`. */
-  review: string[];
-  hint: Record<Locale, string>;
-}
+import type { TaskHelp } from './exam';
 
 export const FOUNDATIONS_HELP: Record<string, TaskHelp> = {
   livraison: {

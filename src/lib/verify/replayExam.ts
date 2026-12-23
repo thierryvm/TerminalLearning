@@ -1,5 +1,5 @@
 /**
- * Replay an épreuve of a career path (niveau 1 « Fondations ») from the
+ * Replay an épreuve of a career path (src/app/data/exams/registry.ts) from the
  * commands typed in its terminal, on the scenario drawn from its seed.
  *
  * Same contract as replayExercise (replayExercise.ts): pure, synchronous,
@@ -10,18 +10,10 @@
 import type { EnvId } from '@/app/data/curriculum';
 import { createInitialState, processCommand, type TerminalState } from '@/app/data/terminalEngine';
 import { withAccount } from '@/app/data/commands/account';
-import {
-  FOUNDATIONS_EXAM_ID,
-  drawFoundations,
-  examSeed,
-  foundationsState,
-  gradeFoundations,
-  type FoundationsScenario,
-} from '@/app/data/exams/fondations';
+import { seedOf, type ExamRun } from '@/app/data/exams/exam';
+import { findExam } from '@/app/data/exams/registry';
 import { REPLAY_ENVS, REPLAY_LIMITS } from './replayExercise';
 
-export const EXAM_IDS = [FOUNDATIONS_EXAM_ID] as const;
-export type ExamId = (typeof EXAM_IDS)[number];
 export const MAX_ATTEMPT = 9999;
 
 /** The terminal input sanitiser (TerminalEmulator): no control characters but tab. */
@@ -39,34 +31,38 @@ export interface ExamReplayInput {
 
 export function replayExam(input: ExamReplayInput): { ok: boolean } {
   const { examId, userId, attempt, env, commands, account } = input;
-  if (examId !== FOUNDATIONS_EXAM_ID) return { ok: false };
+  const exam = findExam(examId);
+  if (!exam) return { ok: false };
   if (typeof userId !== 'string' || !userId) return { ok: false };
   if (!Number.isInteger(attempt) || attempt < 0 || attempt > MAX_ATTEMPT) return { ok: false };
-  if (!REPLAY_ENVS.includes(env)) return { ok: false };
+  if (!REPLAY_ENVS.includes(env) || !exam.envs.includes(env)) return { ok: false };
   if (!Array.isArray(commands) || commands.length === 0 || commands.length > REPLAY_LIMITS.maxCommands) return { ok: false };
   if (!commands.every((c) => typeof c === 'string' && c.length <= REPLAY_LIMITS.maxCommandLength)) return { ok: false };
 
-  const scenario = drawFoundations(examSeed(userId, attempt));
-  const state = replayFoundations(scenario, env, commands, account);
-  return { ok: !!state && gradeFoundations(state, scenario, env).passed };
+  const run = exam.open(seedOf(exam.id, userId, attempt), env);
+  const state = replayRun(run, env, commands, account);
+  return { ok: !!state && run.grade(state).passed };
 }
+
+/** The terminal of an attempt before its first command. */
+export const startOf = (run: ExamRun, env: EnvId, account?: string): TerminalState => withAccount(run.start(createInitialState(env)), account);
 
 /**
  * The state the épreuve terminal reaches after `commands`, or null when it
  * grows past the replay budget. The page grades with it too, so its grade is
  * by construction the server's (a `… && clear` line still counts).
  */
-export function replayFoundations(
-  scenario: FoundationsScenario,
-  env: EnvId,
-  commands: readonly string[],
-  account?: string,
-): TerminalState | null {
-  let state: TerminalState = withAccount(foundationsState(createInitialState(env), scenario), account);
+export function replayRun(run: ExamRun, env: EnvId, commands: readonly string[], account?: string): TerminalState | null {
+  let state = startOf(run, env, account);
   for (const raw of commands) {
     const typed = sanitise(raw.trim());
     if (!typed) continue;
-    state = processCommand(state, typed, env).newState;
+    try {
+      state = processCommand(state, typed, env).newState;
+    } catch {
+      // A fault of the simulator refuses the attempt; it must not take the page or the server down.
+      return null;
+    }
     if (JSON.stringify(state).length > REPLAY_LIMITS.maxStateChars) return null;
   }
   return state;

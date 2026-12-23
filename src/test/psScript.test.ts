@@ -39,7 +39,7 @@ describe('what the simulator says of itself', () => {
     expect(last('New-Item z.txt; foreach ($i in 1..3) { $i')).toContain("n'est pas finie");
     expect(processCommand(state, 'New-Item z.txt; if ($true) {', 'windows').newState.root).toEqual(state.root);
   });
-  it.each(["switch (1) { 1 { 'a' } }", 'try { 1 } catch { 2 }', "('a'..'c').Count", '[math]::Sqrt(4)', 'foreach ($p in Get-Process) { $p.Id + $p.CPU }'])('never invents: %s', (cmd) => {
+  it.each(["switch (1) { 1 { 'a' } }", 'try { 1 } catch { 2 }', "('a'..'c').Count", '[math]::Sqrt(4)', 'foreach ($p in Get-Process) { $p.StartTime }'])('never invents: %s', (cmd) => {
     expect(processCommand(state, cmd, 'windows').lines.some((l) => l.type === 'output')).toBe(false);
   });
 });

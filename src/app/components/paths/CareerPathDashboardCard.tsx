@@ -6,8 +6,8 @@ import { keyLessons, nextKeyLesson, useCareerPath } from '../../lib/careerPathCh
 import { Card } from '../ui/card';
 import { Button } from '../ui/button';
 import { usePassedExams } from '../../lib/examResults';
-import { FOUNDATIONS_EXAM_ID } from '../../data/exams/fondations';
-import { COMPETENCY_LEVELS } from '../../data/competencies';
+import { examFor } from '../../data/exams/examIndex';
+import { COMPETENCY_LEVELS, type CompetencyLevel } from '../../data/competencies';
 import { APP_COPY } from '@/app/i18n/app';
 import { localizeCareerPath } from '@/app/i18n/careerPaths';
 import { COMPETENCIES_COPY } from '@/app/i18n/competencies';
@@ -49,10 +49,13 @@ export function CareerPathDashboardCard() {
   const next = nextKeyLesson(path, isLessonCompleted);
   const nextMod = next && curriculum.find((m) => m.id === next.moduleId);
   const nextLesson = nextMod?.lessons.find((l) => l.id === next?.lessonId);
-  // Only level 1 has its exam today; a level counts only once the server recorded it.
-  const levelPassed = (level: string) => level === 'fondations' && passed.has(FOUNDATIONS_EXAM_ID);
+  // A level counts only once the server recorded its exam.
+  const examOf = (level: CompetencyLevel) => examFor(path.slug, level);
+  const levelPassed = (level: CompetencyLevel) => passed.has(examOf(level)?.id ?? '');
   const validated = COMPETENCY_LEVELS.filter(levelPassed).length;
-  const examTo = to('/app/epreuve/fondations');
+  const nextLevel = COMPETENCY_LEVELS.find((level) => !levelPassed(level));
+  const nextExam = nextLevel && examOf(nextLevel);
+  const nextNumber = nextLevel ? COMPETENCY_LEVELS.indexOf(nextLevel) + 1 : 0;
 
   return (
     <Card variant="tl-surface" className="mb-8 p-4">
@@ -72,7 +75,7 @@ export function CareerPathDashboardCard() {
       <ol className="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-2" aria-label={t.levelsAria(validated, COMPETENCY_LEVELS.length)}>
         {COMPETENCY_LEVELS.map((level, i) => {
           const done = levelPassed(level);
-          const open = level === 'fondations';
+          const open = examOf(level) !== undefined;
           return (
             <li
               key={level}
@@ -107,7 +110,7 @@ export function CareerPathDashboardCard() {
           {!isModuleUnlocked(nextMod.id) && copy.lesson.previewOnly}
         </p>
       ) : (
-        !levelPassed('fondations') && <p className="text-sm text-[var(--github-text-secondary)]">{t.knownDone}</p>
+        nextExam && <p className="text-sm text-[var(--github-text-secondary)]">{t.knownDone}</p>
       )}
       {/* The way forward, as a real button (Thierry, 20/12/2026: a newcomer did
           not know where to click to start the path). */}
@@ -120,15 +123,15 @@ export function CareerPathDashboardCard() {
             </Link>
           </Button>
         )}
-        {!loading && !levelPassed('fondations') && (
+        {!loading && nextExam && (
           <Button asChild variant={nextMod && nextLesson ? 'ghost-gh' : 'emerald-nav'}>
-            <Link to={examTo}>
+            <Link to={to(`/app/epreuve/${nextExam.id}`)}>
               <ClipboardCheck aria-hidden="true" />
-              {t.takeExam}
+              {t.takeExam(nextNumber)}
             </Link>
           </Button>
         )}
-        {levelPassed('fondations') && <p className="text-sm text-emerald-400">{t.nextLevelSoon}</p>}
+        {!loading && !nextExam && <p className="text-sm text-emerald-400">{nextLevel ? t.nextLevelSoon(nextNumber) : t.allLevels}</p>}
       </div>
     </Card>
   );

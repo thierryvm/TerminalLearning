@@ -852,6 +852,12 @@ La question de Thierry tenait en une phrase : l'élève qui a relooké son termi
 
 Garder tout aurait été facile, et faux : un raccourci oublié peut faire réussir ou échouer un exercice sans que personne comprenne pourquoi. Le look suit donc comme un vêtement, posé sur le terminal. En dessous, l'exercice ne voit aucune différence.
 
+### La bonne réponse qu'on refusait (23 décembre 2026)
+
+Restait à prouver son niveau. On a écrit quatre épreuves, une par métier, avec leurs solutions, et tous nos tests étaient verts. Forcément : c'étaient nos solutions.
+
+Alors deux relecteurs ont passé les épreuves sans les connaître. L'un a trié des processus d'une façon que notre PowerShell ne comprenait pas. L'autre a caché les fichiers temporaires dans un dossier au lieu de les supprimer, et l'épreuve l'a félicité. Une correction injuste décourage, une correction naïve ne vaut rien. Chacune de leurs réponses est devenue un test.
+
 ---
 
 ## Épilogue ouvert

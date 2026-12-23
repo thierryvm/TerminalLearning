@@ -20,7 +20,6 @@ const NOTED = new Set([
   "Import-Csv v.csv | Where-Object { $_.ville -eq 'Liège' } | Measure-Object montant -Sum | Select-Object Sum",
   "$c = Import-Csv v.csv; $c[0].client = 'X'; $c[0].client",
   'Import-Csv v.csv | ForEach-Object -Begin { $t = 0 } -Process { $t += [double]$_.montant } -End { $t }',
-  'Import-Csv v.csv | Out-String',
   'Import-Csv v.csv | Where-Object { $_.montant -as [int] -gt 100 }',
   'Import-Csv v.csv | Get-Random -Count 0',
   'Import-Csv v.csv | Sort-Object client | Format-Table -GroupBy client',

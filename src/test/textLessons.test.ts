@@ -51,7 +51,7 @@ describe('ForEach-Object { … } on lines of text', () => {
       const { out, other } = ps(`Get-Content Documents/scores.txt | ForEach-Object ${block}`);
       expect([out, other.map((l) => l.type)], block).toEqual([[], ['info']]);
     }
-    expect(ps('Get-Process | ForEach-Object { $_.Id }').other.map((l) => l.type)).toEqual(['info']);
+    expect(ps('Get-Process | ForEach-Object { $_.StartTime }').other.map((l) => l.type)).toEqual(['info']);
     expect(ps('Get-Content Documents/scores.txt | ForEach-Object').other[0].text)
       .toBe('ForEach-Object: Cannot process command because of one or more missing mandatory parameters: Process.');
   });

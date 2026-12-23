@@ -13,7 +13,7 @@ const FRENCH = /\b(le|la|les|tu|ton|ta|tes|une|des|est|dans|épreuve|réussie?)\
 describe('épreuve copy', () => {
   it('has the same keys and rules in French and English', () => {
     expect(Object.keys(EXAM_COPY.en).sort()).toEqual(Object.keys(EXAM_COPY.fr).sort());
-    expect(EXAM_COPY.en.rules).toHaveLength(EXAM_COPY.fr.rules.length);
+    expect(EXAM_COPY.en.rules(2, 8)).toHaveLength(EXAM_COPY.fr.rules(2, 8).length);
   });
 
   it('has no French in the English texts', () => {
@@ -27,7 +27,7 @@ describe('épreuve copy', () => {
             ? [String((v as (...a: never[]) => unknown)(...([] as never[])))]
             : Object.values(v as Record<string, unknown>).filter((x): x is string => typeof x === 'string'),
     );
-    for (const text of [...texts, ...en.welcome('chantier-ab12'), en.score(3, 7), en.siteIs('chantier-ab12')]) {
+    for (const text of [...texts, ...en.welcome(2, 'chantier-ab12'), ...en.rules(2, 8), en.score(3, 7), en.siteIs('chantier-ab12')]) {
       expect(text, text).not.toMatch(FRENCH);
     }
   });
@@ -46,8 +46,8 @@ describe('épreuve copy', () => {
   it('gives every task a statement in both languages', () => {
     const s = drawFoundations('i18n');
     for (const task of FOUNDATIONS_TASKS) {
-      expect(task.text.fr(s).length).toBeGreaterThan(10);
-      const en = task.text.en(s);
+      expect(task.text.fr(s, 'linux').length).toBeGreaterThan(10);
+      const en = task.text.en(s, 'linux');
       expect(en, en).not.toMatch(/\b(le|la|tu|dans|crée|copie)\b/i);
     }
   });
