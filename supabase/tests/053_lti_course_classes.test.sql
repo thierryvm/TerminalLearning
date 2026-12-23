@@ -107,6 +107,27 @@ select pg_temp.check((select state = 'elsewhere' and class_name is null from get
 select pg_temp.check(pg_temp.try('select * from public.link_lti_course(''cccccccc-0000-0000-0000-000000000003''::uuid)') ~ 'course_linked_elsewhere',
   'course stays with teacher 1');
 
+-- A student removed from the class is not put back by the next launch.
+reset role;
+delete from class_enrollments where student_id = :'s1';
+set role authenticated;
+select pg_temp.check(pg_temp.try_link(:'s1', pg_temp.ticket(pg_temp.claims('jjjjjjjjjjjjjjjjjjjj07', 'm-s1', :'bind')), :'bind') = '', 's1 relaunches after removal');
+select pg_temp.check(not pg_temp.enrolled(:'s1', :bash::uuid), 'a removal sticks');
+select pg_temp.check((select state = 'not_member' and class_name is null from get_my_lti_course()), 'removed learner: not a member, no name');
+
+-- A teacher account launching as a Moodle learner is not enrolled as a student.
+select pg_temp.check(pg_temp.try_link(:'t2', pg_temp.ticket(pg_temp.claims('jjjjjjjjjjjjjjjjjjjj08', 'm-t2', :'bind')), :'bind') = '', 't2 as learner');
+select pg_temp.check(not pg_temp.enrolled(:'t2', :bash::uuid), 'teachers are not auto-enrolled');
+
+-- A Moodle instructor whose account is a student cannot link, and is told why.
+select pg_temp.check(pg_temp.try_link(:'s2', pg_temp.ticket(pg_temp.claims('jjjjjjjjjjjjjjjjjjjj09', 'm-s2', :'bind', role => 'instructor', ctx => 'course-9')), :'bind') = '', 's2 as instructor');
+select pg_temp.check((select state = 'not_a_teacher' from get_my_lti_course()), 'student account: not a teacher');
+select pg_temp.check(pg_temp.try('select * from public.link_lti_course(' || quote_literal(:bash) || '::uuid)') ~ 'not_a_teacher', 'student account cannot link');
+
+-- Unlinking the Moodle account drops what its launches proved.
+delete from lti_account_links where user_id = :'s2';
+select pg_temp.check((select count(*) from get_my_lti_course()) = 0, 'unlink drops the course grant');
+
 -- An expired grant proves nothing any more.
 reset role;
 update lti_course_grants set expires_at = now() - interval '1 second' where user_id = :'t1';
@@ -129,6 +150,7 @@ set role authenticated;
 select pg_temp.as_user(:'t1');
 select pg_temp.check(pg_temp.try('select * from public.lti_course_classes') ~ 'permission denied', 'lti_course_classes closed');
 select pg_temp.check(pg_temp.try('select * from public.lti_course_grants') ~ 'permission denied', 'lti_course_grants closed');
+select pg_temp.check(pg_temp.try('select * from public.lti_course_enrolments') ~ 'permission denied', 'lti_course_enrolments closed');
 select pg_temp.check(pg_temp.try('select * from public.lti_link_account_core(''a.b'', ''c'', false)') ~ 'permission denied', 'core closed');
 set role anon;
 select pg_temp.check(pg_temp.try('select * from public.get_my_lti_course()') ~ 'permission denied', 'anon: no course');

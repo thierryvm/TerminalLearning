@@ -4,7 +4,7 @@
  * teacher links the course to one of their open classes. Everything comes
  * from the verified launch, never from the page.
  */
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router';
 
 import { LTI_COURSE_COPY } from '@/app/i18n/lti';
@@ -25,8 +25,9 @@ function TeacherChoice({
 }) {
   const locale = useLocale();
   const t = LTI_COURSE_COPY[locale];
-  const { classes, loading } = useTeacherClasses();
+  const { classes, loading, error } = useTeacherClasses();
   if (loading) return null;
+  if (error) return <p className="text-sm text-[var(--github-red)]">{t.classesFailed}</p>;
   const open = classes.filter((c) => !c.archived_at && c.id !== currentId);
   if (open.length === 0) {
     return currentId ? null : (
@@ -63,14 +64,18 @@ function TeacherChoice({
 export function LtiCoursePanel() {
   const locale = useLocale();
   const t = LTI_COURSE_COPY[locale];
-  const { course, busy, linkCourse } = useLtiCourse(true);
+  const { course, busy, linkCourse } = useLtiCourse();
   const [error, setError] = useState<LinkCourseError | null>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
 
   if (!course) return null;
   const withClass = (s: string) => s.replace('{class}', () => course.className ?? '');
 
   let text: string;
-  if (course.role === 'learner') text = course.state === 'linked' ? withClass(t.learnerLinked) : t.learnerNotYet;
+  if (course.role === 'learner') {
+    text =
+      course.state === 'linked' ? withClass(t.learnerLinked) : course.state === 'not_member' ? t.learnerNotMember : t.learnerNotYet;
+  } else if (course.state === 'not_a_teacher') text = t.notATeacher;
   else if (course.state === 'linked') text = withClass(t.teacherLinked);
   else if (course.state === 'elsewhere') text = t.teacherElsewhere;
   else text = t.teacherUnlinked;
@@ -79,7 +84,12 @@ export function LtiCoursePanel() {
 
   return (
     <section aria-labelledby="lti-course-heading" className="flex flex-col gap-3 border-t border-[var(--github-border-primary)] pt-4">
-      <h3 id="lti-course-heading" className="text-sm font-medium text-[var(--github-text-primary)]">
+      <h3
+        id="lti-course-heading"
+        ref={heading}
+        tabIndex={-1}
+        className="text-sm font-medium text-[var(--github-text-primary)] focus:outline-none"
+      >
         {t.heading}
       </h3>
       <p className="text-sm text-[var(--github-text-secondary)] break-words" aria-live="polite">
@@ -89,7 +99,12 @@ export function LtiCoursePanel() {
         <TeacherChoice
           currentId={course.state === 'linked' ? course.classId : null}
           busy={busy}
-          onPick={async (id) => setError(await linkCourse(id))}
+          onPick={async (id) => {
+            const failed = await linkCourse(id);
+            setError(failed);
+            // The clicked button leaves the list: keep the keyboard on the panel.
+            if (!failed) heading.current?.focus();
+          }}
         />
       )}
       {error && (

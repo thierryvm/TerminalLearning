@@ -7,7 +7,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 
-export type LtiCourseState = 'linked' | 'unlinked' | 'elsewhere' | 'not_linked_yet';
+export type LtiCourseState = 'linked' | 'unlinked' | 'not_a_teacher' | 'elsewhere' | 'not_linked_yet' | 'not_member';
 
 export interface LtiCourse {
   role: 'instructor' | 'learner';
@@ -27,31 +27,33 @@ export function linkCourseErrorOf(message: string): LinkCourseError {
     : 'other';
 }
 
-export function useLtiCourse(active: boolean) {
+export function useLtiCourse() {
   const [course, setCourse] = useState<LtiCourse | null>(null);
   const [busy, setBusy] = useState(false);
-  const [version, setVersion] = useState(0);
 
   useEffect(() => {
-    if (!active || !supabase) return;
+    if (!supabase) return;
     let live = true;
     void supabase.rpc('get_my_lti_course').then(({ data, error }) => {
-      if (!live) return;
-      const row = !error && data ? data[0] : undefined;
+      // A failed read keeps what is shown; the page stays usable without it.
+      if (!live || error || !data) return;
+      const row = data[0];
       setCourse(row ? { role: row.course_role, state: row.state, className: row.class_name, classId: row.class_id } : null);
     });
     return () => {
       live = false;
     };
-  }, [active, version]);
+  }, []);
 
   const linkCourse = useCallback(async (classId: string): Promise<LinkCourseError | null> => {
     if (!supabase) return 'other';
     setBusy(true);
-    const { error } = await supabase.rpc('link_lti_course', { p_class_id: classId });
+    const { data, error } = await supabase.rpc('link_lti_course', { p_class_id: classId });
     setBusy(false);
     if (error) return linkCourseErrorOf(error.message);
-    setVersion((v) => v + 1);
+    const row = data?.[0];
+    if (!row) return 'other';
+    setCourse({ role: 'instructor', state: 'linked', className: row.class_name, classId: row.class_id });
     return null;
   }, []);
 

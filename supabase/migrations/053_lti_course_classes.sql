@@ -41,7 +41,38 @@ create table if not exists public.lti_course_grants (
 alter table public.lti_course_grants enable row level security;
 revoke all on public.lti_course_grants from public, anon, authenticated;
 
-alter function public.link_lti_account(text, text, boolean) rename to lti_link_account_core;
+-- Who the course already enrolled once. A student whom the teacher removed
+-- (or who left) is not put back by the next launch: they rejoin by code.
+create table if not exists public.lti_course_enrolments (
+  platform_id uuid        not null references public.lti_platforms(id) on delete cascade,
+  context_id  text        not null,
+  user_id     uuid        not null references auth.users(id) on delete cascade,
+  class_id    uuid        not null references public.classes(id) on delete cascade,
+  enrolled_at timestamptz not null default now(),
+  primary key (platform_id, context_id, user_id, class_id)
+);
+alter table public.lti_course_enrolments enable row level security;
+revoke all on public.lti_course_enrolments from public, anon, authenticated;
+
+-- Unlinking a Moodle account also drops what its launches proved.
+create or replace function public.lti_drop_course_grant() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  delete from public.lti_course_grants g where g.user_id = old.user_id and g.platform_id = old.platform_id;
+  return old;
+end $$;
+revoke execute on function public.lti_drop_course_grant() from public, anon, authenticated;
+drop trigger if exists lti_account_links_drop_grant on public.lti_account_links;
+create trigger lti_account_links_drop_grant after delete on public.lti_account_links
+  for each row execute function public.lti_drop_course_grant();
+
+do $$ begin
+  if to_regprocedure('public.lti_link_account_core(text, text, boolean)') is null then
+    alter function public.link_lti_account(text, text, boolean) rename to lti_link_account_core;
+  end if;
+end $$;
+comment on function public.lti_link_account_core(text, text, boolean) is
+  'ADR-011 — verifies a launch ticket and links the caller (052). Closed to clients: called by link_lti_account.';
 revoke execute on function public.lti_link_account_core(text, text, boolean) from public, anon, authenticated;
 
 create or replace function public.link_lti_account(p_ticket text, p_bind text, p_take_over boolean default false)
@@ -64,6 +95,7 @@ begin
     rpad(translate(payload, '-_', '+/'), ((char_length(payload) + 3) / 4) * 4, '='),
     'base64'), 'UTF8')::jsonb ->> 'p')::uuid;
 
+  delete from public.lti_course_grants g where g.expires_at < now();
   if r.context_id is not null and char_length(r.context_id) between 1 and 255 then
     insert into public.lti_course_grants (user_id, platform_id, context_id, course_role, expires_at)
       values (auth.uid(), plat_id, r.context_id, r.course_role, now() + interval '30 minutes')
@@ -72,17 +104,24 @@ begin
             course_role = excluded.course_role,
             expires_at = excluded.expires_at;
 
-    -- A learner of a linked course joins its class (if still open).
-    if r.course_role = 'learner' then
+    -- A student learner of a linked course joins its class (if still open),
+    -- once: a removal by the teacher sticks.
+    if r.course_role = 'learner'
+       and (select p.role from public.profiles p where p.id = auth.uid()) = 'student' then
       select cc.class_id into cls
         from public.lti_course_classes cc
         join public.classes c on c.id = cc.class_id
        where cc.platform_id = plat_id and cc.context_id = r.context_id
          and c.archived_at is null;
       if cls is not null then
-        insert into public.class_enrollments (class_id, student_id)
-          values (cls, auth.uid())
+        insert into public.lti_course_enrolments (platform_id, context_id, user_id, class_id)
+          values (plat_id, r.context_id, auth.uid(), cls)
           on conflict do nothing;
+        if found then
+          insert into public.class_enrollments (class_id, student_id)
+            values (cls, auth.uid())
+            on conflict do nothing;
+        end if;
       end if;
     end if;
   else
@@ -98,8 +137,10 @@ grant execute on function public.link_lti_account(text, text, boolean) to authen
 
 -- What the caller's last launch says about its course, for the /app/lti page.
 -- state: 'linked' (the course is linked to a class the caller owns or is enrolled in),
--- 'unlinked' (instructor: can pick a class), 'elsewhere' (linked to a class of another
--- teacher; its name is not shown), 'not_linked_yet' (learner: the teacher has not linked it).
+-- 'unlinked' (instructor with a teacher account: can pick a class), 'not_a_teacher'
+-- (instructor whose account is not an approved teacher), 'elsewhere' (instructor: linked
+-- to another teacher's class, name not shown), 'not_linked_yet' (learner: not linked
+-- yet), 'not_member' (learner: linked to a class they are not, or no longer, in).
 create or replace function public.get_my_lti_course()
 returns table (platform_label text, course_role text, state text, class_id uuid, class_name text)
 language plpgsql
@@ -124,12 +165,15 @@ begin
    where cc.platform_id = g.platform_id and cc.context_id = g.context_id;
   if not found or c.archived_at is not null then
     return query select label, g.course_role,
-      case when g.course_role = 'instructor' then 'unlinked' else 'not_linked_yet' end, null::uuid, null::text;
+      case when g.course_role = 'learner' then 'not_linked_yet'
+           when (select p.role from public.profiles p where p.id = auth.uid()) = 'teacher' then 'unlinked'
+           else 'not_a_teacher' end, null::uuid, null::text;
   elsif c.teacher_id = auth.uid()
      or exists (select 1 from public.class_enrollments e where e.class_id = c.id and e.student_id = auth.uid()) then
     return query select label, g.course_role, 'linked', c.id, c.name;
   else
-    return query select label, g.course_role, 'elsewhere', null::uuid, null::text;
+    return query select label, g.course_role,
+      case when g.course_role = 'learner' then 'not_member' else 'elsewhere' end, null::uuid, null::text;
   end if;
 end;
 $$;
@@ -170,12 +214,13 @@ begin
     raise exception 'lti: not_your_class' using errcode = '42501';
   end if;
 
+  -- One decision at a time per course (two instructors clicking together).
+  perform pg_advisory_xact_lock(hashtextextended(g.platform_id::text || '|' || g.context_id, 53));
   select cl.teacher_id into holder
     from public.lti_course_classes cc
     join public.classes cl on cl.id = cc.class_id
    where cc.platform_id = g.platform_id and cc.context_id = g.context_id
-     and cl.archived_at is null
-   for update of cc;
+     and cl.archived_at is null;
   if holder is not null and holder <> caller then
     raise exception 'lti: course_linked_elsewhere' using errcode = '42501';
   end if;

@@ -12,12 +12,12 @@ import { LocaleProvider, type Locale } from '@/app/i18n/locale';
 import { linkCourseErrorOf, type LinkCourseError } from '@/lib/hooks/useLtiCourse';
 
 const course = vi.hoisted(() => ({ state: null as unknown }));
-const teacher = vi.hoisted(() => ({ classes: [] as unknown[] }));
+const teacher = vi.hoisted(() => ({ classes: [] as unknown[], error: null as Error | null }));
 vi.mock('@/lib/hooks/useLtiCourse', async (orig) => ({
   ...(await orig<typeof import('@/lib/hooks/useLtiCourse')>()),
   useLtiCourse: () => course.state,
 }));
-vi.mock('@/lib/hooks/useTeacherClasses', () => ({ useTeacherClasses: () => ({ classes: teacher.classes, loading: false }) }));
+vi.mock('@/lib/hooks/useTeacherClasses', () => ({ useTeacherClasses: () => ({ classes: teacher.classes, loading: false, error: teacher.error }) }));
 
 const { LtiCoursePanel } = await import('../app/components/lti/LtiCoursePanel');
 
@@ -35,7 +35,10 @@ function renderPanel(locale: Locale, c: unknown, linkCourse = vi.fn(async (): Pr
   return linkCourse;
 }
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  teacher.error = null;
+});
 
 describe('LtiCoursePanel', () => {
   it('says nothing for a launch without a course', () => {
@@ -84,6 +87,33 @@ describe('LtiCoursePanel', () => {
     teacher.classes = [];
     renderPanel('fr', { role: 'instructor', state: 'unlinked', className: null, classId: null });
     expect(screen.getByRole('link', { name: LTI_COURSE_COPY.fr.createClass }).getAttribute('href')).toBe('/app/teacher');
+  });
+
+  it('tells a learner removed from the class how to rejoin, without naming it', () => {
+    renderPanel('fr', { role: 'learner', state: 'not_member', className: null, classId: null });
+    expect(screen.getByText(LTI_COURSE_COPY.fr.learnerNotMember)).toBeTruthy();
+  });
+
+  it('tells a Moodle instructor without a teacher account why there is no choice', () => {
+    teacher.classes = [CLASS('c1', 'Bash 101')];
+    renderPanel('en', { role: 'instructor', state: 'not_a_teacher', className: null, classId: null });
+    expect(screen.getByText(LTI_COURSE_COPY.en.notATeacher)).toBeTruthy();
+    expect(screen.queryAllByRole('button')).toHaveLength(0);
+  });
+
+  it('does not claim there is no class when the classes failed to load', () => {
+    teacher.classes = [];
+    teacher.error = new Error('network');
+    renderPanel('fr', { role: 'instructor', state: 'unlinked', className: null, classId: null });
+    expect(screen.getByText(LTI_COURSE_COPY.fr.classesFailed)).toBeTruthy();
+    expect(screen.queryByText(LTI_COURSE_COPY.fr.noClass, { exact: false })).toBeNull();
+  });
+
+  it('keeps the keyboard on the panel after linking', async () => {
+    teacher.classes = [CLASS('c1', 'Bash 101')];
+    renderPanel('fr', { role: 'instructor', state: 'unlinked', className: null, classId: null });
+    fireEvent.click(screen.getByRole('button', { name: LTI_COURSE_COPY.fr.linkTo.replace('{class}', 'Bash 101') }));
+    await waitFor(() => expect(document.activeElement?.id).toBe('lti-course-heading'));
   });
 
   it('reads only the fixed database codes', () => {

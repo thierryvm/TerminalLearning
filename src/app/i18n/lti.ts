@@ -45,6 +45,9 @@ export interface LtiCourseCopy {
   heading: string;
   learnerLinked: string;
   learnerNotYet: string;
+  learnerNotMember: string;
+  notATeacher: string;
+  classesFailed: string;
   teacherLinked: string;
   teacherUnlinked: string;
   teacherChange: string;
@@ -61,6 +64,11 @@ export const LTI_COURSE_COPY: Record<Locale, LtiCourseCopy> = {
     learnerLinked: 'Tu fais partie de la classe « {class} ». Ton enseignant suit ta progression.',
     learnerNotYet:
       'Ton enseignant n’a pas encore relié ce cours à une classe. Relance l’activité depuis Moodle plus tard : tu y seras ajouté·e automatiquement.',
+    learnerNotMember:
+      'Ce cours est relié à une classe dont tu ne fais pas partie (ou plus). Pour la rejoindre, demande le code d’invitation à ton enseignant.',
+    notATeacher:
+      'Pour relier ce cours à une classe, il faut un compte enseignant validé. Tu peux en faire la demande depuis ton profil.',
+    classesFailed: 'Tes classes n’ont pas pu être chargées. Recharge la page dans un instant.',
     teacherLinked:
       'Ce cours Moodle est relié à ta classe « {class} ». Les élèves qui lancent l’activité depuis ce cours y entrent automatiquement, sans code.',
     teacherUnlinked:
@@ -84,6 +92,10 @@ export const LTI_COURSE_COPY: Record<Locale, LtiCourseCopy> = {
     learnerLinked: 'You are in the class “{class}”. Your teacher follows your progress.',
     learnerNotYet:
       'Your teacher has not linked this course to a class yet. Launch the activity from Moodle again later: you will be added automatically.',
+    learnerNotMember:
+      'This course is linked to a class you are not (or no longer) in. To join it, ask your teacher for the invitation code.',
+    notATeacher: 'Linking this course to a class takes an approved teacher account. You can ask for one from your profile.',
+    classesFailed: 'Your classes could not be loaded. Reload the page in a moment.',
     teacherLinked:
       'This Moodle course is linked to your class “{class}”. Students who launch the activity from this course join it automatically, without a code.',
     teacherUnlinked:

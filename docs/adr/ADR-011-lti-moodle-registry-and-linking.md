@@ -64,6 +64,12 @@ inapplicable :
    (`link_lti_course`) ; un cours relié à la classe ouverte d'un autre enseignant est refusé, une
    classe archivée le libère. Un élève qui lance l'activité depuis un cours relié entre dans la classe,
    sans code. Le titre du cours n'est pas transporté : le ticket passe par l'URL, sans nom ni titre.
+   Seul un compte `student` est inscrit, une seule fois par cours et par classe
+   (`lti_course_enrolments`) : un élève retiré par l'enseignant n'est pas réinscrit au lancement
+   suivant. Limites assumées : la classe fait confiance aux inscriptions du cours Moodle (quiconque y
+   est inscrit y entre) ; tout rôle « Instructor » du cours (assistant, correcteur compris) peut relier
+   le cours en premier, et seul l'archivage de la classe ou le support le libère ; déplacer le cours
+   vers une autre classe laisse les élèves déjà inscrits dans l'ancienne.
    La vérification du ticket vit dans `lti_link_account_core` (fermée aux clients), que
    `link_lti_account` appelle avant de lire le cours.
 4. **Nouvelle fenêtre conseillée dans Moodle** tant que `frame-ancestors` ne liste pas les Moodle

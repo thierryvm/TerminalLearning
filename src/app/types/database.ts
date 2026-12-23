@@ -566,7 +566,7 @@ export interface Database {
         Returns: {
           platform_label: string;
           course_role: 'instructor' | 'learner';
-          state: 'linked' | 'unlinked' | 'elsewhere' | 'not_linked_yet';
+          state: 'linked' | 'unlinked' | 'not_a_teacher' | 'elsewhere' | 'not_linked_yet' | 'not_member';
           class_id: string | null;
           class_name: string | null;
         }[];
