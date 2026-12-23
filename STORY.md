@@ -858,6 +858,8 @@ Restait à prouver son niveau. On a écrit quatre épreuves, une par métier, av
 
 Alors deux relecteurs ont passé les épreuves sans les connaître. L'un a trié des processus d'une façon que notre PowerShell ne comprenait pas. L'autre a caché les fichiers temporaires dans un dossier au lieu de les supprimer, et l'épreuve l'a félicité. Une correction injuste décourage, une correction naïve ne vaut rien. Chacune de leurs réponses est devenue un test.
 
+Pour les quatre métiers techniques, la même méthode a donné la même leçon, en plus drôle. Notre Git répondait à un élève bloqué : « tape cette commande ». L'élève la tapait. Git répétait le même conseil, mot pour mot. Un terminal qui donne un conseil doit au moins l'écouter.
+
 ---
 
 ## Épilogue ouvert

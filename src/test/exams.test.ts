@@ -123,5 +123,7 @@ describe('an unknown épreuve', () => {
 /** Taught competencies an épreuve cannot see in a final state, and why. */
 const NOT_EXAMINED: Record<string, string[]> = {
   // Reading an option's help, and choosing NOT to be an administrator, leave no trace.
+  // The other machine is not simulated: a copy sent there cannot be read back.
+  'admin-systeme-devops-n2': ['administrer-a-distance'],
   'support-informatique-n2': ['se-debrouiller-sur-tout-poste', 'agir-en-administrateur'],
 };

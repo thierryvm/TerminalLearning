@@ -8,7 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { createHmac } from 'node:crypto';
 import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest';
 import type { VercelRequest, VercelResponse } from '../../api/_vercel-types';
-import handler, { EXAM_IDS, parseExamInput, parseInput, runReplay, signExamPass, signPass } from '~/api/verify-lesson';
+import handler, { EXAM_IDS, LINUX_ONLY_EXAMS, parseExamInput, parseInput, runReplay, signExamPass, signPass } from '~/api/verify-lesson';
 import { drawFoundations, examSeed } from '@/app/data/exams/fondations';
 import { seedOf } from '@/app/data/exams/exam';
 import { EXAM_INDEX } from '@/app/data/exams/examIndex';
@@ -181,6 +181,15 @@ describe('épreuves (migration 045)', () => {
 
   it('knows the same exams as the application', () => {
     expect([...EXAM_IDS].sort()).toEqual(EXAM_INDEX.map((e) => e.id).sort());
+  });
+
+  it('turns down a system the exam does not exist on, before any replay', () => {
+    const linuxOnly = [...EXAM_IDS].filter((id) => findExam(id)?.envs.join() === 'linux');
+    expect([...LINUX_ONLY_EXAMS].sort()).toEqual(linuxOnly.sort());
+    for (const examId of linuxOnly) {
+      expect(parseExamInput({ ...exam(alice), examId, env: 'linux' })).not.toBeNull();
+      expect(parseExamInput({ ...exam(alice), examId, env: 'windows' })).toBeNull();
+    }
   });
 
   it('replays the exam of a job, on the scenario of the caller only', async () => {

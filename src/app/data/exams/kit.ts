@@ -217,6 +217,10 @@ export const untitled = (lines: readonly string[]): string[] => (/^\s*-{2,}(?:\s
 export const quoted = (lines: readonly string[], source: readonly string[]): string[] =>
   lines.map((l) => source.find((s) => l.endsWith(s) && /^(?:[^\s:]+:)?(?:\d+:)?$/.test(l.slice(0, l.length - s.length))) ?? l);
 
+/** Lines of a settings file, runs of spaces made one: patterns read them in linear time. Longer lines are no setting of ours. */
+export const settingLines = (text: string): string[] =>
+  text.split('\n').filter((l) => l.length <= 1000).map((l) => l.replace(/[ \t]+/g, ' ').trim());
+
 /** Rows of a table of `;` columns, without its headings and whatever separator Export-Csv used. */
 export function rowsOf(lines: readonly string[], heading: string): string[] {
   const rows = lines.map((l) => (l.includes(';') ? l : l.replace(/,/g, ';')));

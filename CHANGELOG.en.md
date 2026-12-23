@@ -5,6 +5,18 @@
 
 ---
 
+## 🛠️ 23 December 2026 — Eight jobs, eight exams
+
+*Level 2 exams · Developer, Sysadmin, Cybersecurity, Ethical hacking · French and English*
+
+**The challenge:** the four most technical jobs did not have their exam yet. Here you do not tidy up files: you repair a repository, a server or a computer, and a mistake shows in the state of the machine.
+
+**The decision:** four work cases. A fix to deliver before noon with a conflicting branch, an on-call shift after a bad night, a suspicious computer to inspect, a reconnaissance mission with seven flags and three doors to close. Developer runs on the three systems, the others on Linux, where the job is done. A reviewer tried about 420 commands: the terminal can now record a single file with `git commit`, check a list of fingerprints with `sha256sum -c`, and run a program by its name when its folder is in the `PATH`.
+
+**The impact:** every career path can be validated up to level 2. Level 3 comes next.
+
+---
+
 ## 🎯 23 December 2026 — Prove your level, job by job
 
 *Level 2 exams · Data, Creatives, Support, Teachers · French and English · three systems*

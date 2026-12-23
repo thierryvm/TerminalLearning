@@ -228,7 +228,6 @@ export const CAREER_PATHS_EN: Record<string, CareerPathText> = {
       'Read a machine from the network, unmask a fake sender or a fake server, then close the doors.',
     ],
     upcoming: [
-      'Reconnaissance exam: 8 flags to capture, then 3 flaws to fix',
       'Privilege escalation and report exam, then the certificate',
     ],
     mission: {

@@ -18,7 +18,7 @@
 | Lot | Contenu | Systèmes |
 | --- | --- | --- |
 | 1 | Niveau 2 : Data, Créatifs, Support, Enseignants (33 tâches) | Linux, macOS, Windows |
-| 2 | Niveau 2 : Développeur, Admin système, Cybersécurité, Hacking éthique | Linux pour les trois derniers, le métier se pratique sur un serveur |
+| 2 | Niveau 2 : Développeur, Admin système, Cybersécurité, Hacking éthique (47 tâches) | Trois systèmes pour Développeur ; Linux pour les autres, le métier se pratique sur un serveur |
 | 3 | Niveau 3 des 8 parcours | Selon le parcours |
 
 ## Comment les épreuves ont été vérifiées
@@ -26,6 +26,8 @@
 1. Les solutions types ont été jouées dans de vrais shells (GNU bash, zsh, PowerShell 7 sous Linux), puis comparées au simulateur.
 2. Deux relecteurs ont tapé leurs propres réponses, sans connaître les solutions. Ils ont trouvé des bonnes réponses refusées, surtout en PowerShell, et de mauvaises réponses acceptées (une archive au mauvais format, des fichiers temporaires déplacés au lieu d'être supprimés). Chaque cas est devenu un test (`src/test/examsAnswers.test.ts`).
 3. Le terminal a gagné au passage `tr`, `basename`, `dirname`, `pgrep`, `pidof`, `ps -ef`, `ps -o` et les propriétés d'objets PowerShell courants (`(Get-Process x).Id`).
+
+Pour le lot 2, un relecteur a tapé environ 420 commandes. Il a trouvé une bonne réponse que Git simulé ignorait (`git commit -m "…" fichier`), un conseil de Git qui ne menait nulle part (`git config pull.rebase false`), un `PATH` corrigé qui ne lançait toujours pas le programme, et une sauvegarde simplement renommée que l'épreuve croyait dépubliée. Ses cas sont dans `src/test/examsServerAnswers.test.ts`. Le terminal connaît maintenant `sha256sum -c`, `git -C`, `git stash show`, `ps -u` et `Invoke-RestMethod`.
 
 ## Décisions
 
@@ -36,6 +38,7 @@
 
 | Écarté | Raison |
 | --- | --- |
+| Simuler tout ce que le relecteur a essayé (`openssl`, `nmap`, `perl`…) | Une autre voie existe à chaque fois, et le terminal dit clairement ce qu'il ne simule pas |
 | Une limite de temps | Elle mesure le stress, pas la compétence |
 | Exiger toutes les leçons avant l'épreuve | Celui qui sait déjà doit pouvoir le prouver tout de suite |
 

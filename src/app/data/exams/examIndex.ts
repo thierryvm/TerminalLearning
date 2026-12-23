@@ -34,6 +34,24 @@ export const EXAM_INDEX: readonly ExamEntry[] = [
     'expliquer-l-arborescence', 'expliquer-les-droits', 'expliquer-un-processus', 'assembler-de-petites-commandes',
     'passer-d-un-systeme-a-l-autre', 'aborder-un-terminal',
   ]),
+  level2('developpeur', [
+    'versionner-proprement', 'lire-l-historique', 'annuler-sans-perdre', 'proteger-ses-secrets', 'mettre-de-cote', 'brancher-fusionner',
+    'resoudre-un-conflit', 'synchroniser-avec-l-equipe', 'corriger-partout', 'liberer-un-port', 'regler-son-terminal', 'dialoguer-avec-un-serveur',
+  ]),
+  level2('admin-systeme-devops', [
+    'regler-droits-et-proprietaires', 'elever-ses-droits-avec-mesure', 'surveiller-les-processus', 'garder-une-trace', 'relire-un-fichier-de-serveur',
+    'corriger-une-configuration', 'configurer-son-shell', 'verifier-un-service-reseau', 'planifier-une-tache', 'lire-les-journaux-du-serveur',
+    'liberer-un-disque-plein',
+  ]),
+  level2('cybersecurite', [
+    'inventorier-une-machine', 'auditer-les-droits', 'controler-les-privileges', 'isoler-un-processus-suspect', 'filtrer-un-journal',
+    'compter-par-adresse', 'retrouver-un-secret-expose', 'verifier-une-empreinte', 'comprendre-une-connexion', 'surveiller-les-ports',
+    'verifier-a-qui-on-parle',
+  ]),
+  level2('hacking-ethique', [
+    'cadrer-un-test', 'reconnaitre-un-systeme', 'chasser-les-fichiers', 'traquer-les-secrets', 'trier-le-butin',
+    'encoder-n-est-pas-chiffrer', 'interroger-un-service-web', 'reperer-droits-dangereux',
+  ]),
 ];
 
 /** Every competency an exam checks today. */

@@ -6,9 +6,13 @@
 import { defineExam, type Exam } from './exam';
 import { FOUNDATIONS_EXAM_ID, FOUNDATIONS_TASKS, drawFoundations, foundationsState } from './fondations';
 import { FOUNDATIONS_HELP } from './fondationsHelp';
+import { adminLevel2 } from './level2/admin';
 import { creatifsLevel2 } from './level2/creatifs';
+import { cyberLevel2 } from './level2/cyber';
 import { dataLevel2 } from './level2/data';
+import { developpeurLevel2 } from './level2/developpeur';
 import { enseignantsLevel2 } from './level2/enseignants';
+import { hackingLevel2 } from './level2/hacking';
 import { supportLevel2 } from './level2/support';
 
 const foundations = defineExam({
@@ -27,6 +31,9 @@ const foundations = defineExam({
   help: FOUNDATIONS_HELP,
 });
 
-export const EXAMS: readonly Exam[] = [foundations, dataLevel2, supportLevel2, creatifsLevel2, enseignantsLevel2];
+export const EXAMS: readonly Exam[] = [
+  foundations, dataLevel2, supportLevel2, creatifsLevel2, enseignantsLevel2,
+  developpeurLevel2, adminLevel2, cyberLevel2, hackingLevel2,
+];
 
 export const findExam = (id: string | undefined): Exam | undefined => EXAMS.find((e) => e.id === id);
