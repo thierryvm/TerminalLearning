@@ -846,6 +846,12 @@ La nuit même, on a enchaîné avec les données. Le piège des formations sur `
 
 Le terminal ne se plaint pas : il donne un total, bien aligné, et faux. C'est ce qu'on voulait montrer. La commande s'apprend en dix minutes ; se demander si le chiffre est juste, c'est le métier.
 
+### La bonne réponse qu'on refusait (23 décembre 2026)
+
+Restait à prouver son niveau. On a écrit quatre épreuves, une par métier, avec leurs solutions, et tous nos tests étaient verts. Forcément : c'étaient nos solutions.
+
+Alors deux relecteurs ont passé les épreuves sans les connaître. L'un a trié des processus d'une façon que notre PowerShell ne comprenait pas. L'autre a caché les fichiers temporaires dans un dossier au lieu de les supprimer, et l'épreuve l'a félicité. Une correction injuste décourage, une correction naïve ne vaut rien. Chacune de leurs réponses est devenue un test.
+
 ---
 
 ## Épilogue ouvert

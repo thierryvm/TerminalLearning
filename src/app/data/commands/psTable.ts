@@ -1,4 +1,4 @@
-import { isPsGroup, isPsRecord, PsNotSimulated, psProperty, psText, type PsGroup, type PsRecord, type PsValue } from './psValue';
+import { isPsGroup, isPsItem, isPsRecord, PsNotSimulated, psProperty, psText, type PsGroup, type PsRecord, type PsValue } from './psValue';
 
 /** How PowerShell shows records and groups, checked against PowerShell 7.7 on a screen of 120 columns. */
 
@@ -47,6 +47,10 @@ export function showColumns(values: (PsRecord | PsGroup)[], asked?: { names: str
     return groupTable(values as PsGroup[]);
   }
   const [first] = values;
+  if (!asked && isPsRecord(first) && first.look) {
+    if (!values.every((v) => isPsRecord(v) && v.look)) throw new PsNotSimulated();
+    return [...first.look.head, ...values.flatMap((v) => (isPsRecord(v) && v.look ? [v.look.line] : []))];
+  }
   const names = asked?.names.length ? asked.names.map((n) => properName(first, n)) : isPsRecord(first) ? first.row.map(([name]) => name) : null;
   if (!names?.length) throw new PsNotSimulated();
   const rows = values.map((v) => names.map((n) => psProperty(v, n)));
@@ -56,6 +60,6 @@ export function showColumns(values: (PsRecord | PsGroup)[], asked?: { names: str
 
 /** `CLIENT` is shown as the file writes it: `client`. */
 export function properName(v: PsValue, name: string): string {
-  const known = isPsRecord(v) ? v.row.map(([n]) => n) : isPsGroup(v) ? ['Name', 'Count', 'Group'] : [];
+  const known = isPsRecord(v) ? v.row.map(([n]) => n) : isPsGroup(v) ? ['Name', 'Count', 'Group'] : isPsItem(v) ? ['Name', 'FullName', 'Length', 'Extension', 'BaseName', 'DirectoryName'] : [];
   return known.find((n) => n.toLowerCase() === name.toLowerCase()) ?? name;
 }

@@ -846,6 +846,12 @@ That same night, we went straight on with data. The trap of lessons on `sed` and
 
 The terminal does not complain: it gives a total, neatly aligned, and wrong. That is what we wanted to show. The command takes ten minutes to learn; asking whether the figure is right is the job.
 
+### The right answer we were refusing (23 December 2026)
+
+What remained was proving one's level. We wrote four exams, one per job, with their solutions, and all our tests were green. Of course they were: those were our solutions.
+
+So two reviewers sat the exams without knowing them. One sorted processes in a way our PowerShell did not understand. The other hid the temporary files in a folder instead of deleting them, and the exam congratulated them. Unfair marking discourages, naive marking is worth nothing. Each of their answers became a test.
+
 ---
 
 ## Open epilogue

@@ -1,12 +1,12 @@
 /**
- * The help under one exam task, once unlocked (src/app/data/exams/fondationsHelp.ts):
+ * The help under one exam task, once unlocked (helpLevel in src/app/data/exams/fondationsHelp.ts):
  * level 1 lists the lessons to review, level 2 adds a nudge the learner opens
  * on purpose. Lessons open in a new tab so the exam terminal keeps its state.
  */
 import { useId, useState } from 'react';
 import { BookOpen, Lightbulb } from 'lucide-react';
 import { curriculum } from '../../data/curriculum';
-import { FOUNDATIONS_HELP } from '../../data/exams/fondationsHelp';
+import type { TaskHelp } from '../../data/exams/exam';
 import { EXAM_COPY } from '../../i18n/exams';
 import { lessonTitle } from '../../i18n/curriculum';
 import { localizePath } from '../../i18n/paths';
@@ -14,15 +14,14 @@ import type { Locale } from '../../i18n/locale';
 import { Button } from '../ui/button';
 
 interface Props {
-  taskId: string;
+  help: TaskHelp | undefined;
   level: 0 | 1 | 2;
   locale: Locale;
 }
 
-export function ExamTaskHelp({ taskId, level, locale }: Props) {
+export function ExamTaskHelp({ help, level, locale }: Props) {
   const [open, setOpen] = useState(false);
   const hintId = useId();
-  const help = FOUNDATIONS_HELP[taskId];
   if (!help || level === 0) return null;
   const t = EXAM_COPY[locale];
 

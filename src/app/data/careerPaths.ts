@@ -302,7 +302,7 @@ export const CAREER_PATHS: readonly CareerPath[] = [
       { moduleId: 'scripts', lessons: ['conditions', 'boucles', 'renommer'], why: 'Copier ou renommer deux cents photos d’un coup, après un essai à blanc.' },
       { moduleId: 'donnees', lessons: ['remplacer', 'colonnes', 'calculer'], why: 'Corriger une liste de clients, en sortir deux colonnes et faire un total, sans ouvrir de tableur.' },
     ],
-    upcoming: ['Épreuve de fin de parcours'],
+    upcoming: ['Épreuve du niveau 3, en autonomie'],
     mission: {
       title: '200 photos à renommer avant midi',
       pitch: 'Renommer et ranger un dossier de photos fictives en quelques commandes.',

@@ -18,6 +18,16 @@ const OPERATION = new RegExp(String.raw`^(?:\$${NAMED}|\$(?:true|false|null)|-?\
 const LISTED = /^\(\s*(?:get-childitem|gci|ls|dir|get-item|gi)(?=[\s)])[^|]*\)(?:\.(?:name|basename|extension|fullname|length)|\[)/i;
 const BRACKET = /\s\(\s*(?:\$|"|\d)|^write-host\s[^(]*\(/i;
 
+/** `(Get-Process node).Id`, `(gc f).Count - 1`: what a command gives, then read or calculated. */
+const RESULT_OF = /^\((?!\s*get-filehash\b)\s*[A-Za-z][\w-]*(?=[\s)])[\s\S]*\)\s*(?:\.\w|\[|[-+*/%]\s*[\d($])/i;
+/** `Set-Content f (gc g).Count`: such a result among the words of a command. */
+const RESULT_WORD = /\s\(+\s*(?:[a-z]+-[a-z]+|gc|cat|type|gci|ls|dir|gi|gps|ps|sls|pwd|gl|rvpa|import-csv|ipcsv)(?=[\s)])/i;
+/** Comparing files read in brackets, and the brackets of `Where-Object`, are the engine's own affair. */
+const OWN_BRACKETS = /^(?:compare-object|compare|diff|get-filehash)(?=\s)|^\(\s*get-filehash\b|^(?:where|foreach)/i;
+/** A text that starts with a dash is not an option: `"-Confirm" >> f`. A list written to a file: one line each. */
+const DASHED = /^(?:"-|'-)|^(?:set-content|sc|add-content|ac|out-file|write-output|echo)\s[\s\S]*\s["']-/i;
+const LIST_WRITTEN = /^(?:set-content|sc|add-content|ac)\s[^|]*,|^(?:new-item|ni)\s[^|]*-value\s|^(?:echo|write-output)\s[^|]*,[^|]*>/i;
+
 /** Columns of a CSV file are values. */
 const CSV = /(?:^|[\s(|;{=])(?:import-csv|ipcsv|convertfrom-csv|convertto-csv|export-csv|epcsv)(?=\s|$)/i;
 
@@ -60,6 +70,8 @@ function needsValues(part: string): boolean {
   // A text or a variable of the engine alone is its own affair.
   // `[math]::Round(3.14)`, `-join $l`, `@(1, 2)`, `& { … }`: no command starts this way.
   if (!ENGINE_OWN.test(code) && /^(?:\[[\w.]+\]|-[A-Za-z]+\s|@[({]|&\s*\{)/.test(code)) return true;
+  if (DASHED.test(part) || LIST_WRITTEN.test(code) || (RESULT_WORD.test(code) && !OWN_BRACKETS.test(code))) return true;
+  if (RESULT_OF.test(psSplit(code, '|')[0].trim())) return true;
   if (code === '""' || /^\$(?:\?|env:|(?:profile|pwd|home)\b)/i.test(code)) return false;
   if (/^\$_?\w+$/.test(code) || /^\$_(?:\.|\[)/.test(code) || OPERATION.test(code) || LISTED.test(part)) return true;
   if (needsPsPipeline(psSplit(part, '|').map((s) => s.trim()))) return true;

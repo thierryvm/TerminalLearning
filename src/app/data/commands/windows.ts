@@ -14,7 +14,7 @@ import type { TerminalState, TerminalEnv, CommandOutput, OutputLine, DirectoryNo
 import { dotnetDateFormat, psDefaultDate, strftime } from './dateFormat';
 import { COPY_ITEM, MOVE_ITEM, REMOVE_ITEM, RENAME_ITEM, parsePsArgs, psList, psNotSimulated } from './psParams';
 import type { PsArgs } from './psParams';
-import { getProcessRows, processSelector, stopProcesses, tasklistRows } from './processes';
+import { getProcessRows, processSelector, stopProcesses, whatStops, tasklistRows } from './processes';
 
 export interface WindowsCmdDeps {
   /** Compress-Archive and Expand-Archive, with the files they leave on disk. */
@@ -302,9 +302,10 @@ export function handleWindows(
 
     // (No `sc` alias: in PowerShell 7 `sc` runs sc.exe, the service tool.)
     case 'set-content':
-    case 'add-content': {
+    case 'add-content':
+    case 'ac': {
       if (env !== 'windows') return null;
-      const append = cmd === 'add-content';
+      const append = cmd !== 'set-content';
       return setContent(newState, append ? 'Add-Content' : 'Set-Content', args, append, deps);
     }
 
@@ -584,10 +585,13 @@ export function handleWindows(
       if (!selector.ids.length && !selector.names.length) {
         return { lines: [{ text: cmd === 'taskkill' ? 'ERROR: Invalid syntax. Neither /FI nor /PID nor /IM were specified.' : 'Stop-Process: -Id ou -Name requis', type: 'error' }], newState };
       }
+      const whatIf = cmd !== 'taskkill' && args.some((a) => /^-(?:wi|what\w*)$/i.test(a));
       const notNumber = selector.ids.find((id) => !/^\d+$/.test(id));
       if (notNumber !== undefined) {
         return { lines: [{ text: `Stop-Process: Cannot bind parameter 'Id'. Cannot convert value "${notNumber}" to type "System.Int32". Pour un nom : Stop-Process -Name ${notNumber}`, type: 'error' }], newState };
       }
+      // `-WhatIf` says what would stop, and stops nothing.
+      if (whatIf) return { lines: whatStops(selector, newState), newState };
       return stopProcesses(selector, newState, cmd === 'taskkill' ? 'taskkill' : 'stop-process');
     }
 
@@ -683,6 +687,13 @@ export function handleWindows(
       if (env !== 'windows') return null;
       if (args.length === 0) return { lines: [{ text: `Usage: ${cmd} fichier`, type: 'error' }], newState };
       if (cmd === 'icacls') {
+        // `icacls copies\*`: each file in its turn, one total at the end.
+        const targets = /[*?]/.test(args[0]) ? deps.expandPath(newState, args[0]) : [args[0]];
+        if (targets.length > 1 && args.length === 1) {
+          const each = targets.map((t) => runIcacls(newState, [t], { resolve: (p) => deps.resolve(newState, p), node: (p) => nodeAt(newState.root, deps.resolve(newState, p)) }).lines.slice(0, -1));
+          return { lines: [...each.flat(), { text: `Successfully processed ${targets.length} files; Failed processing 0 files`, type: 'output' }], newState, status: 0 };
+        }
+        if (targets.length === 1) args = [targets[0], ...args.slice(1)];
         const { lines, root, status } = runIcacls(newState, args, {
           resolve: (p) => deps.resolve(newState, p),
           node: (p) => nodeAt(newState.root, deps.resolve(newState, p)),
@@ -832,7 +843,7 @@ export function handleWindows(
 export const WINDOWS_COMMANDS = new Set([
   'get-location', 'gl', 'set-location', 'sl',
   'get-childitem', 'gci', 'dir',
-  'get-content', 'gc',
+  'get-content', 'gc', 'ac',
   'get-item', 'gi',
   'start-process', 'saps', 'start',
   'new-item', 'ni',

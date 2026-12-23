@@ -8,9 +8,13 @@ import { execFileSync } from 'node:child_process';
 import { createHmac } from 'node:crypto';
 import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest';
 import type { VercelRequest, VercelResponse } from '../../api/_vercel-types';
-import handler, { parseExamInput, parseInput, runReplay, signExamPass, signPass } from '~/api/verify-lesson';
+import handler, { EXAM_IDS, parseExamInput, parseInput, runReplay, signExamPass, signPass } from '~/api/verify-lesson';
 import { drawFoundations, examSeed } from '@/app/data/exams/fondations';
+import { seedOf } from '@/app/data/exams/exam';
+import { EXAM_INDEX } from '@/app/data/exams/examIndex';
+import { findExam } from '@/app/data/exams/registry';
 import { foundationsSolution } from './examFoundations.fixtures';
+import { SOLUTIONS, look } from './examsLevel2.fixtures';
 
 beforeAll(() => {
   execFileSync(process.execPath, ['scripts/build-verify-worker.mjs'], { stdio: 'ignore' });
@@ -173,6 +177,19 @@ describe('épreuves (migration 045)', () => {
     attempt,
     env: 'linux',
     commands: foundationsSolution(drawFoundations(examSeed(userId, attempt)), 'linux'),
+  });
+
+  it('knows the same exams as the application', () => {
+    expect([...EXAM_IDS].sort()).toEqual(EXAM_INDEX.map((e) => e.id).sort());
+  });
+
+  it('replays the exam of a job, on the scenario of the caller only', async () => {
+    const run = findExam('data-n2')!.open(seedOf('data-n2', alice, 3), 'linux');
+    const commands = [`cd ${run.site}`, ...Object.values(SOLUTIONS['data-n2'](look(run, 'linux'), 'linux')).flat()];
+    const job = { ...exam(alice), examId: 'data-n2', commands };
+    expect(parseExamInput(job)).not.toBeNull();
+    expect(await runReplay({ ...job, kind: 'exam', userId: alice })).toBe('passed');
+    expect(await runReplay({ ...job, kind: 'exam', userId: bob })).toBe('failed');
   });
 
   it('parseExamInput accepts only a known exam, a whole attempt and a known env', () => {

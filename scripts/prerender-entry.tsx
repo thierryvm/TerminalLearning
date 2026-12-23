@@ -33,7 +33,8 @@ import { nextStepsSeo } from '../src/app/i18n/nextSteps';
 import { CERTIFICATES_COPY } from '../src/app/i18n/certificates';
 import { EXAM_COPY } from '../src/app/i18n/exams';
 import { JOIN_COPY } from '../src/app/i18n/joinClass';
-import { FOUNDATIONS_EXAM_ID } from '../src/app/data/exams/fondations';
+import { COMPETENCY_LEVELS } from '../src/app/data/competencies';
+import { EXAMS } from '../src/app/data/exams/registry';
 import * as cards from './og-cards';
 
 const PAGES: Record<string, { seo: PageSeo; Component: ComponentType; card: cards.OgCard }> = {
@@ -93,11 +94,15 @@ function personalPages(): RenderedPage[] {
     const prefix = locale === 'en' ? '/en' : '';
     const lang = locale === 'en' ? { lang: 'en' as const } : {};
     const certificate = cards.certificateCard(locale);
-    const exam = cards.examCard(locale);
     return [
       { seo: { title: CERTIFICATES_COPY[locale].page.metaTitle, description: certificate.subtitle, path: `${prefix}/attestation`, ...lang }, card: certificate },
       { seo: { title: JOIN_COPY[locale].metaTitle, description: JOIN_COPY[locale].metaDescription, path: `${prefix}/app/join`, ...lang }, card: cards.joinCard(locale) },
-      { seo: { title: `${EXAM_COPY[locale].seoTitle} · Terminal Learning`, description: exam.subtitle, path: `${prefix}/app/epreuve/${FOUNDATIONS_EXAM_ID}`, ...lang }, card: exam },
+      ...EXAMS.map((exam) => {
+        const card = cards.examCard(exam, locale);
+        const level = COMPETENCY_LEVELS.indexOf(exam.level) + 1;
+        const title = `${EXAM_COPY[locale].seoTitle(level, exam.title[locale])} · Terminal Learning`;
+        return { seo: { title, description: card.subtitle, path: `${prefix}/app/epreuve/${exam.id}`, ...lang }, card };
+      }),
     ].map((page) => ({ ...page, body: '', personal: true }));
   });
 }

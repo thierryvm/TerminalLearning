@@ -2,7 +2,7 @@ import { readCsv, writeCsv } from './psCsv';
 import { psCmdlet } from './psAliases';
 import { psSplit } from './psSyntax';
 import { hasColumns, properName, showColumns } from './psTable';
-import { isPsGroup, isPsRecord, PsError, PsNotSimulated, psList, psNumberOf, psProperty, psText, type PsGroup, type PsRecord, type PsValue } from './psValue';
+import { isPsGroup, isPsItem, isPsRecord, PsError, PsNotSimulated, psList, psNumberOf, psProperty, psText, type PsGroup, type PsRecord, type PsValue } from './psValue';
 
 /** The commands that work on the columns of a CSV file: `Import-Csv f | Sort-Object prix | Select-Object nom, prix`. */
 
@@ -131,8 +131,9 @@ function select(rest: string, input: PsValue[], host: PsRecordsHost): PsValue[] 
     });
   } else if (asked.length) {
     if (kept.length && kept.every((v) => typeof v === 'string')) throw new PsNotSimulated(NO_COLUMNS);
-    if (!kept.every(hasColumns)) throw new PsNotSimulated();
+    if (!kept.every((v) => hasColumns(v) || isPsItem(v))) throw new PsNotSimulated();
     kept = kept.map((v): PsRecord => {
+      if (isPsItem(v) && asked.includes('*')) throw new PsNotSimulated();
       const all = isPsRecord(v) ? v.row.map(([n]) => n) : ['Name', 'Count'];
       const wanted = asked.flatMap((n) => { if (n === '*' && isPsRecord(v)) return all; if (/[*?[]/.test(n)) throw new PsNotSimulated(); return [properName(v, n)]; });
       return { row: [...new Set(wanted)].filter((n) => !not.includes(n.toLowerCase())).map((n) => [n, psProperty(v, n)]) };
@@ -174,6 +175,8 @@ function sort(rest: string, input: PsValue[], host: PsRecordsHost): PsValue[] {
 function group(rest: string, input: PsValue[], host: PsRecordsHost): PsValue[] {
   const w = read('Group-Object', rest, ['Property'], ['NoElement'], ['AsHashTable', 'AHT', 'AsString', 'Culture', 'CaseSensitive', 'InputObject']);
   const by = columns(w).map((n) => reader(n, host));
+  // Lines of text are grouped by what they say.
+  if (!by.length && input.every((v) => typeof v === 'string')) by.push((v) => v);
   if (!by.length) throw new PsNotSimulated();
   const found = new Map<string, { group: PsGroup; keys: PsValue[] }>();
   for (const v of input) {
@@ -213,7 +216,8 @@ export function recordStage(text: string, input: PsValue[], host: PsRecordsHost)
     return readCsv(input.map(psText).join('\n'), delimiter(w, host, 'ConvertFrom-Csv', w.loose.shift()), w.options.has('Header') ? names(w.options.get('Header'), host) : null, 'ConvertFrom-Csv');
   }
   // Lines of text are picked the same way: `ConvertTo-Csv | Select-Object -Skip 1`.
-  if (cmdlet === 'select-object' && input.every((v) => typeof v === 'string')) return select(rest, input, host);
+  if (cmdlet === 'select-object' && input.every((v) => typeof v === 'string' || isPsItem(v))) return select(rest, input, host);
+  if (cmdlet === 'group-object' && input.every((v) => typeof v === 'string')) return group(rest, input, host);
   if (!input.every(hasColumns)) {
     // `Get-ChildItem | Export-Csv f`: files have more columns than this terminal knows.
     if (/-csv$/.test(cmdlet)) throw new PsNotSimulated();

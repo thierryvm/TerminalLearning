@@ -148,7 +148,14 @@ export interface ExamInput {
   account?: string;
 }
 
-const EXAM_IDS = new Set(['fondations']);
+/** Same list as src/app/data/exams/examIndex.ts, kept equal by verifyLessonApi.test.ts. */
+export const EXAM_IDS: ReadonlySet<string> = new Set([
+  'fondations',
+  'data-n2',
+  'support-informatique-n2',
+  'creatifs-bureautique-n2',
+  'enseignants-etudiants-n2',
+]);
 const MAX_ATTEMPT = 9999;
 
 export function parseExamInput(body: unknown): ExamInput | null {

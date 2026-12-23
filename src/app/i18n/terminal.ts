@@ -324,7 +324,10 @@ const ENGINE: Entry[] = [
     '(claude reçoit {0} ligne(s) par le pipe — Claude Code n\'est pas simulé dans ce terminal, essayez-le sur votre machine.)',
     '(claude receives {0} line(s) through the pipe — Claude Code is not simulated in this terminal, try it on your machine.)',
   ],
-  ['({0} n\'est pas encore simulé : le texte passe tel quel.)', '({0} is not simulated yet: the text passes through unchanged.)'],
+  ['tr travaille octet par octet : avec une lettre accentuée, il abîme le texte. Pour remplacer un accent, prenez sed.', 'tr works byte by byte: with an accented letter, it damages the text. To replace an accent, use sed.'],
+  ["tr attend du texte : donnez-lui la sortie d'une autre commande (cat notes.txt | tr ';' ',') ou un fichier (tr ';' ',' < notes.txt).", "tr waits for text: give it the output of another command (cat notes.txt | tr ';' ',') or a file (tr ';' ',' < notes.txt)."],
+  ["Cette option de {0} n'est pas simulée dans ce terminal d'entraînement.", 'This option of {0} is not simulated in this training terminal.'],
+  ["Cette colonne de ps n'est pas simulée dans ce terminal d'entraînement.", 'This column of ps is not simulated in this training terminal.'],
   ['La variable $env:{0} n\'est pas définie.', 'The variable $env:{0} is not set.'],
   [
     'Dans PowerShell, find est find.exe, l\'outil de recherche de texte de Windows. Pour chercher des fichiers : Get-ChildItem -Recurse -Filter *.txt',

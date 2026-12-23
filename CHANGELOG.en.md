@@ -5,6 +5,18 @@
 
 ---
 
+## 🎯 23 December 2026 — Prove your level, job by job
+
+*Level 2 exams · Data, Creatives, Support, Teachers · French and English · three systems*
+
+**The challenge:** a career path had three levels, but a single exam, the same for everyone. Beyond it, the learner could only tick lessons.
+
+**The decision:** four exams that look like a morning at work: a sales export to check, a studio to tidy up, a slow computer, a lab class to prepare. The statement gives the expected result, never the command. The data change at every attempt, and the server replays the commands before it certifies. Two reviewers then typed their own answers: wherever a right answer was refused, the terminal or the marking changed. The terminal now knows `tr`, `basename`, `dirname` and `pgrep`, and reads the properties of common PowerShell objects.
+
+**The impact:** four career paths can be validated up to level 2. The four others, then level 3, come next.
+
+---
+
 ## 🧮 23 December 2026 — A report without a spreadsheet
 
 *Data & calculations module · 4 lessons · `sed`, `awk` and CSV · French and English · three systems*

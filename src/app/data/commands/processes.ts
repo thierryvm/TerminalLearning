@@ -21,6 +21,8 @@ export interface SimProcess {
   owner: 'root' | 'user';
   /** A service of the machine and the account it runs under: every system lists it, Windows included. */
   account?: string;
+  /** What it consumes, when a scenario says so: share of the processor and of the memory, in %. */
+  load?: { cpu: number; mem: number };
   /** The shell the learner types in: it ignores SIGTERM and cannot be removed. */
   shell?: boolean;
 }
@@ -203,6 +205,48 @@ const PS_DETAILS: Record<number, { time: string; aux: string }> = {
   [NODE_PID]: { time: '00:00:02', aux: ' 0.1  1.2 450000 12288 pts/0    Sl   10:02   0:02 node' },
 };
 
+/** Memory of the simulated machine, as `top` states it. */
+const MACHINE_KB = 7900 * 1024;
+const residentKb = (p: SimProcess): number => Math.round(((p.load?.mem ?? 0) / 100) * MACHINE_KB);
+/** Processor time used so far: a program that takes the whole processor has been at it for hours. */
+const cpuSeconds = (p: SimProcess): number => Math.round((p.load?.cpu ?? 0) * 137);
+const minutesSeconds = (s: number): string => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+
+/** The end of a `ps aux` row, for a process whose consumption is set. */
+const loadedAux = (p: SimProcess, load: { cpu: number; mem: number }): string =>
+  `${load.cpu.toFixed(1).padStart(4)} ${load.mem.toFixed(1).padStart(4)} ${String(residentKb(p) * 3).padStart(6)} ${String(residentKb(p)).padStart(5)} pts/0    ${load.cpu > 50 ? 'R ' : 'Sl'}   10:03 ${minutesSeconds(cpuSeconds(p)).padStart(6)} ${p.name}`;
+
+/** Owner and consumption of a process, as `ps -o` shows them. */
+export const processFigures = (p: SimProcess, state: TerminalState): { user: string; pcpu: number; pmem: number; rss: number } => {
+  const [, cpu, mem, , rss] = /^\s*([\d.]+)\s+([\d.]+)\s+(\d+)\s+(\d+)/.exec(PS_DETAILS[p.pid]?.aux ?? '') ?? [];
+  return {
+    user: p.account ?? (p.owner === 'root' ? 'root' : state.user),
+    pcpu: p.load?.cpu ?? Number(cpu ?? 0), pmem: p.load?.mem ?? Number(mem ?? 0.1), rss: p.load ? residentKb(p) : Number(rss ?? 2048),
+  };
+};
+
+/** `ps -ef`: every process with its owner, its parent and its start. */
+export function psFull(state: TerminalState, command: string): string[] {
+  const row = (user: string, pid: number, parent: number, start: string, tty: string, time: string, cmd: string) =>
+    `${user.padEnd(8)} ${String(pid).padStart(5)} ${String(parent).padStart(5)} ${'0'.padStart(2)} ${start} ${tty.padEnd(8)} ${time} ${cmd}`;
+  return [
+    'UID        PID  PPID  C STIME TTY          TIME CMD',
+    ...processesOf(state).map((p) => {
+      const seconds = cpuSeconds(p);
+      const time = p.load ? [seconds / 3600, (seconds % 3600) / 60, seconds % 60].map((n) => String(Math.floor(n)).padStart(2, '0')).join(':') : PS_DETAILS[p.pid]?.time ?? '00:00:00';
+      return row(p.account ?? (p.owner === 'root' ? 'root' : state.user), p.pid, p.pid === 1 ? 0 : p.owner === 'root' || p.shell ? 1 : 1234, p.pid === 1 ? '10:00' : '10:03', p.owner === 'root' ? '?' : 'pts/0', time, p.name);
+    }),
+    row(state.user, 5678, 1234, '10:05', 'pts/0', '00:00:00', command),
+  ];
+}
+
+/** Rows of `top` for the processes whose consumption is set, the busiest first. */
+export const loadedTopRows = (state: TerminalState): string[] =>
+  processesOf(state)
+    .flatMap((p) => (p.load ? [{ p, load: p.load }] : []))
+    .sort((a, b) => b.load.cpu - a.load.cpu)
+    .map(({ p, load }) => `${String(p.pid).padStart(5)} ${state.user}      20   0 ${String(residentKb(p) * 3).padStart(7)} ${String(residentKb(p)).padStart(6)}  10000 ${load.cpu > 50 ? 'R' : 'S'} ${load.cpu.toFixed(1).padStart(5)} ${load.mem.toFixed(1).padStart(5)} ${(`${minutesSeconds(cpuSeconds(p))}.00`).padStart(9)} ${p.name}`);
+
 /** Columns `ps aux --sort=` knows here, by the names of procps. */
 const SORT_COLUMNS: Record<string, number> = { pid: 1, '%cpu': 2, pcpu: 2, '%mem': 3, pmem: 3, vsz: 4, vsize: 4, rss: 5, rssize: 5 };
 
@@ -221,7 +265,7 @@ export function psRows(state: TerminalState, long: boolean, command: string, sor
   if (long) {
     const row = (user: string, pid: number, rest: string) => `${user.padEnd(8)} ${String(pid).padStart(5)} ${rest}`;
     const rows = [
-      ...procs.map((p) => row(p.account ?? (p.owner === 'root' ? 'root' : state.user), p.pid, PS_DETAILS[p.pid]?.aux ?? (p.account ? ` 0.0  1.2  68420 24576 ?        Ssl  08:12   0:04 ${p.name}` : ` 0.0  0.1  15000  2048 pts/0    S    10:03   0:00 ${p.name}`))),
+      ...procs.map((p) => row(p.account ?? (p.owner === 'root' ? 'root' : state.user), p.pid, p.load ? loadedAux(p, p.load) : PS_DETAILS[p.pid]?.aux ?? (p.account ? ` 0.0  1.2  68420 24576 ?        Ssl  08:12   0:04 ${p.name}` : ` 0.0  0.1  15000  2048 pts/0    S    10:03   0:00 ${p.name}`))),
       row(state.user, 5678, ` 0.0  0.1   8000  1024 pts/0    R+   10:05   0:00 ${command}`),
     ];
     return ['USER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND', ...sortRows(rows, sort)];
@@ -236,12 +280,12 @@ export function psRows(state: TerminalState, long: boolean, command: string, sor
 
 // ─── Windows ─────────────────────────────────────────────────────────────────
 
-interface WinProcess { pid: number; name: string; session: boolean; service?: boolean }
+interface WinProcess { pid: number; name: string; session: boolean; service?: boolean; cpu?: number; kb?: number }
 
 /** The same table seen from Windows: the terminal window, the learner's processes, and the PowerShell that lists them. */
 function windowsProcesses(state: TerminalState): WinProcess[] {
   return [
-    ...processesOf(state).filter((p) => p.owner !== 'root' || p.account).map((p) => ({ pid: p.pid, name: p.shell ? 'WindowsTerminal' : p.name, session: Boolean(p.shell), service: Boolean(p.account) })),
+    ...processesOf(state).filter((p) => p.owner !== 'root' || p.account).map((p) => ({ pid: p.pid, name: p.shell ? 'WindowsTerminal' : p.name, session: Boolean(p.shell), service: Boolean(p.account), ...(p.load && { cpu: cpuSeconds(p), kb: residentKb(p) }) })),
     { pid: 5678, name: 'pwsh', session: true },
   ];
 }
@@ -292,7 +336,9 @@ export function getProcessRows(state: TerminalState, selector: ProcessSelector =
     }
   }
   if (!procs.length) return errors;
-  const figures = (p: WinProcess) => (p.name === 'WindowsTerminal' ? '    256      14   4560   8192   120    0.047' : p.name === 'pwsh' ? '     32       4   1024   2048    40    0.003' : '     64       8   2048   4096    80    0.016');
+  const figures = (p: WinProcess) => (p.cpu !== undefined && p.kb !== undefined
+    ? `    412      31 ${String(p.kb).padStart(6)} ${String(Math.round(p.kb * 1.2)).padStart(6)}   640 ${p.cpu.toFixed(3).padStart(8)}`
+    : p.name === 'WindowsTerminal' ? '    256      14   4560   8192   120    0.047' : p.name === 'pwsh' ? '     32       4   1024   2048    40    0.003' : '     64       8   2048   4096    80    0.016');
   return [
     ...errors,
     { text: 'Handles  NPM(K)  PM(K)  WS(K) VM(M)   CPU(s)   Id ProcessName', type: 'output' },
@@ -314,6 +360,15 @@ export function stopProcesses(selector: ProcessSelector, state: TerminalState, t
     lines.push(...result.lines);
   }
   return { lines, newState: next };
+}
+
+/** `Stop-Process -WhatIf`: one line for each process it would stop. */
+export function whatStops(selector: ProcessSelector, state: TerminalState): OutputLine[] {
+  return [...selector.ids, ...selector.names.map((n) => `name:${n}`)].flatMap((target) => {
+    const found = windowsProcesses(state).filter((p) => (target.startsWith('name:') ? nameMatches(p.name, target.slice(5)) : String(p.pid) === target));
+    if (!found.length) return stopProcess(target, state, 'stop-process').lines;
+    return found.map((p): OutputLine => ({ text: `What if: Performing the operation "Stop-Process" on target "${p.name} (${p.pid})".`, type: 'output' }));
+  });
 }
 
 /** One target: a PID, or `name:<name>`. */
