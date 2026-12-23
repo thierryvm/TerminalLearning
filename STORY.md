@@ -860,6 +860,10 @@ Alors deux relecteurs ont passé les épreuves sans les connaître. L'un a trié
 
 Pour les quatre métiers techniques, la même méthode a donné la même leçon, en plus drôle. Notre Git répondait à un élève bloqué : « tape cette commande ». L'élève la tapait. Git répétait le même conseil, mot pour mot. Un terminal qui donne un conseil doit au moins l'écouter.
 
+### Le messager qui traînait (23 décembre 2026)
+
+Pour allumer Moodle, il fallait toucher à la vraie base depuis le PC de Thierry, et il était dans son bus. Il a écrit sa phrase d'accord depuis son téléphone. La session de son PC s'est tue, puis a planté deux fois. On a cru que rien n'avait tourné. En vérifiant en lecture seule avant de relancer quoi que ce soit, on a découvert que le script avait tout fait dès la première fois : c'est le compte rendu qui n'était jamais arrivé. La leçon : quand une machine se tait, on regarde l'état réel avant de refaire, jamais l'inverse.
+
 ---
 
 ## Épilogue ouvert

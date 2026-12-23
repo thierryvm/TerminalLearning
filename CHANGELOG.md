@@ -5,6 +5,18 @@
 
 ---
 
+## 🏫 23 décembre 2026 — Moodle ouvert, en phase d'essai
+
+*Phase 4 de l'espace enseignement · LTI 1.3 · migrations 046 à 057 · PR 611 et 612*
+
+**Le défi :** une école qui travaille dans Moodle devait pouvoir lancer Terminal Learning depuis un cours, sans clé secrète de la base posée sur le serveur et sans compte créé dans le dos de l'élève.
+
+**La décision :** un registre des Moodle tenu par l'administrateur, inscrits désactivés, puis activés à la main. L'élève relie son compte une fois, la classe suit le cours, et le score calculé par le serveur repart au carnet de notes. La mise en service tient dans un script lancé sur le PC de Thierry, sans qu'aucun secret ne s'affiche.
+
+**L'impact :** Moodle est ouvert en production, en phase d'essai. Un contrôle d'attaque des adresses en ligne n'a trouvé aucun problème critique, élevé ou moyen ; les deux points faibles relevés sont corrigés. Prochaine étape : un essai sur un vrai Moodle de démonstration.
+
+---
+
 ## 🛠️ 23 décembre 2026 — Huit métiers, huit épreuves
 
 *Épreuves de niveau 2 · Développeur, Admin système, Cybersécurité, Hacking éthique · français et anglais*

@@ -5,6 +5,18 @@
 
 ---
 
+## 🏫 23 December 2026 — Moodle open, in its trial phase
+
+*Teaching space phase 4 · LTI 1.3 · migrations 046 to 057 · PRs 611 and 612*
+
+**The challenge:** a school that works in Moodle had to be able to launch Terminal Learning from a course, with no database master key on the server and no account created behind the learner's back.
+
+**The decision:** a registry of Moodle sites kept by the administrator, registered turned off, then switched on by hand. The learner links their account once, the class follows the course, and the score computed by the server goes back to the gradebook. Going live fits in one script run on Thierry's PC, with no secret ever shown.
+
+**The impact:** Moodle is open in production, in its trial phase. An attack check of the live addresses found no critical, high or medium issue; the two weak points it noted are fixed. Next step: a trial on a real demo Moodle.
+
+---
+
 ## 🛠️ 23 December 2026 — Eight jobs, eight exams
 
 *Level 2 exams · Developer, Sysadmin, Cybersecurity, Ethical hacking · French and English*

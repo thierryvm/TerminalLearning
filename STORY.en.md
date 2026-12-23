@@ -860,6 +860,10 @@ So two reviewers sat the exams without knowing them. One sorted processes in a w
 
 For the four technical jobs, the same method taught the same lesson, in a funnier way. Our Git told a stuck learner: "type this command". The learner typed it. Git repeated the same advice, word for word. A terminal that gives advice should at least listen to it.
 
+### The slow messenger (23 December 2026)
+
+Turning Moodle on meant touching the real database from Thierry's PC, while he was on his bus. He wrote his sentence of approval from his phone. The session on his PC went quiet, then crashed twice. We thought nothing had run. Checking in read-only mode before running anything again, we found the script had done everything the first time: only the report had never arrived. The lesson: when a machine goes quiet, look at the real state before doing it again, never the other way round.
+
 ---
 
 ## Open epilogue
