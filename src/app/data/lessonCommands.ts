@@ -46,6 +46,9 @@ export const LESSON_COMMANDS: Readonly<Record<string, readonly string[]>> = {
   'variables/shell-history': ['history'],
   'variables/scripts': ['run_script'],
   'variables/cron': ['crontab'],
+  'donnees/remplacer': ['sed'],
+  'donnees/colonnes': ['awk', 'import_csv'],
+  'donnees/calculer': ['awk', 'import_csv'],
   'personnaliser/raccourcis': ['alias'],
   'reseau/ping': ['ping'],
   'reseau/curl': ['curl'],
@@ -91,6 +94,7 @@ const LABELS: Readonly<Record<string, string>> = {
   gitignore: '.gitignore',
   lsof: 'lsof -i',
   ssh_keyscan: 'ssh-keyscan',
+  import_csv: 'Import-Csv / Export-Csv',
 };
 
 export interface CommandRef {
