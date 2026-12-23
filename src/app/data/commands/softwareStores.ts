@@ -32,6 +32,8 @@ const FORMULAE: Readonly<Record<string, Formula>> = {
   vlc: { version: '3.0.21', about: 'Multimedia player', size: '', app: 'VLC.app' },
 };
 const own = <T,>(table: Readonly<Record<string, T>>, key: string): T | undefined => (Object.prototype.hasOwnProperty.call(table, key) ? table[key] : undefined);
+/** The version on the machine; an older one than the shop's waits for an update. */
+const versionOf = (state: TerminalState, name: string, latest: string): string => state.packages?.installed[name]?.version ?? latest;
 const MAC_BASE = ['curl', 'git', 'node', 'python', 'wget'];
 const macHas = (state: TerminalState): string[] => (state.packages ? Object.keys(state.packages.installed) : MAC_BASE);
 
@@ -43,12 +45,31 @@ export function runBrew(state: TerminalState, args: string[], asRoot: boolean): 
   const [verb, ...rest] = args;
   const names = rest.filter((a) => !a.startsWith('-'));
   const here = macHas(state);
-  const save = (list: string[], ...lines: OutputLine[]): Result => ({ lines, status: 0, state: { ...state, packages: { installed: Object.fromEntries(list.map((n) => [n, { version: FORMULAE[n].version }])) } } });
-  const cellar = (n: string) => `/opt/homebrew/Cellar/${n}/${FORMULAE[n].version}`;
+  const save = (list: string[], ...lines: OutputLine[]): Result => ({ lines, status: 0, state: { ...state, packages: { ...state.packages, installed: Object.fromEntries(list.map((n) => [n, { version: versionOf(state, n, FORMULAE[n].version) }])) } } });
+  const cellar = (n: string, version = FORMULAE[n].version) => `/opt/homebrew/Cellar/${n}/${version}`;
+  const old = here.filter((n) => versionOf(state, n, FORMULAE[n].version) !== FORMULAE[n].version).sort();
+  const jump = (n: string) => `${versionOf(state, n, '')} -> ${FORMULAE[n].version}`;
   switch (verb) {
-    case 'update': return only(0, out('Already up-to-date.'));
-    case 'outdated': case 'upgrade': return only(0);
+    case 'update': {
+      if (!old.length || state.packages?.fresh) return only(0, out('Already up-to-date.'));
+      const [many, them] = old.length > 1 ? ['formulae', 'them'] : ['formula', 'it'];
+      return { ...only(0, ...['==> Updated 1 tap (homebrew/core).', '==> Outdated Formulae', old.join('  '), '', `You have ${old.length} outdated ${many} installed.`, `You can upgrade ${them} with brew upgrade`, `or list ${them} with brew outdated.`].map(out)),
+        state: { ...state, packages: { ...state.packages!, fresh: true } } };
+    }
+    case 'outdated': return only(old.length ? 1 : 0, ...old.map((n) => out(n)));
+    case 'upgrade': {
+      const missing = names.find((n) => !here.includes(n));
+      if (missing !== undefined) return only(1, err(`Error: ${missing} not installed`));
+      const wanted = names.length ? old.filter((n) => names.includes(n)) : old;
+      if (!wanted.length) return only(0, ...names.map((n) => says(`Warning: ${n} ${FORMULAE[n].version} already installed`)));
+      const installed = { ...state.packages!.installed, ...Object.fromEntries(wanted.map((n) => [n, { version: FORMULAE[n].version }])) };
+      return { status: 0, state: { ...state, packages: { ...state.packages!, installed } }, lines: [
+        out(`==> Upgrading ${wanted.length} outdated package${wanted.length > 1 ? 's' : ''}:`), ...wanted.map((n) => out(`${n} ${jump(n)}`)),
+        ...wanted.flatMap((n) => [`==> Upgrading ${n}`, `  ${jump(n)}`, `==> Pouring ${n}--${FORMULAE[n].version}.arm64_sequoia.bottle.tar.gz`, `🍺  ${cellar(n)}: ${FORMULAE[n].size}`].map(out)),
+      ] };
+    }
     case 'list': case 'ls': {
+      if (rest.includes('--versions')) return only(0, ...here.slice().sort().filter((n) => !names.length || names.includes(n)).map((n) => out(`${n} ${versionOf(state, n, FORMULAE[n].version)}`)));
       const formulae = here.filter((n) => !FORMULAE[n].app).sort();
       const apps = here.filter((n) => FORMULAE[n].app).sort();
       return only(0, ...(apps.length ? [out('==> Formulae')] : []), out(formulae.join('  ')), ...(apps.length ? [out(''), out('==> Casks'), out(apps.join('  '))] : []));
@@ -89,9 +110,9 @@ export function runBrew(state: TerminalState, args: string[], asRoot: boolean): 
     case 'uninstall': case 'remove': case 'rm': {
       const missing = names.find((n) => !here.includes(n));
       if (missing !== undefined || !names.length) return only(1, err(missing === undefined ? 'Error: Invalid usage: This command requires at least 1 installed formula or cask argument.' : `Error: No such keg: /opt/homebrew/Cellar/${missing}`));
-      return save(here.filter((n) => !names.includes(n)), ...names.map((n) => out(FORMULAE[n].app ? `==> Uninstalling Cask ${n}` : `Uninstalling ${cellar(n)}... (${FORMULAE[n].size})`)));
+      return save(here.filter((n) => !names.includes(n)), ...names.map((n) => out(FORMULAE[n].app ? `==> Uninstalling Cask ${n}` : `Uninstalling ${cellar(n, versionOf(state, n, FORMULAE[n].version))}... (${FORMULAE[n].size})`)));
     }
-    default: return only(verb ? 1 : 0, says('Ici, brew connaît update, search, info, install, list et uninstall.'));
+    default: return only(verb ? 1 : 0, says('Ici, brew connaît update, outdated, upgrade, search, info, install, list et uninstall.'));
   }
 }
 const LITTLE_SHOP = (tool: string): OutputLine => says(`Ce terminal d'entraînement ne connaît que quelques logiciels. Sur votre machine, ${tool} en propose des milliers.`);
@@ -110,8 +131,12 @@ const APPS: Readonly<Record<string, App>> = {
 };
 const WIN_BASE = ['Git.Git', 'OpenJS.NodeJS.LTS'];
 
-function appTable(ids: string[], source: boolean): OutputLine[] {
-  const rows = [['Name', 'Id', 'Version', ...(source ? ['Source'] : [])], ...ids.map((id) => [APPS[id].name, id, APPS[id].version, ...(source ? ['winget'] : [])])];
+/** `state`: the versions on the machine, with the update that waits when there is one. */
+function appTable(ids: string[], source: boolean, state?: TerminalState): OutputLine[] {
+  const here = (id: string) => (state ? versionOf(state, id, APPS[id].version) : APPS[id].version);
+  const waits = ids.some((id) => here(id) !== APPS[id].version);
+  const rows = [['Name', 'Id', 'Version', ...(waits ? ['Available'] : []), ...(source ? ['Source'] : [])],
+    ...ids.map((id) => [APPS[id].name, id, here(id), ...(waits ? [here(id) === APPS[id].version ? '' : APPS[id].version] : []), ...(source ? ['winget'] : [])])];
   const wide = rows[0].map((_, c) => Math.max(...rows.map((r) => r[c].length)));
   const lines = rows.map((r) => r.map((cell, c) => (c === r.length - 1 ? cell : cell.padEnd(wide[c]))).join(' '));
   return [lines[0], '-'.repeat(wide.reduce((a, b) => a + b + 1, -1)), ...lines.slice(1)].map(out);
@@ -131,7 +156,8 @@ export function runWinget(state: TerminalState, args: string[]): Result {
   }
   const query = (id ?? words.join(' ')).toLowerCase();
   const here = state.packages ? Object.keys(state.packages.installed) : WIN_BASE;
-  const save = (list: string[], ...lines: OutputLine[]): Result => ({ lines, status: 0, state: { ...state, packages: { installed: Object.fromEntries(list.map((n) => [n, { version: APPS[n].version }])) } } });
+  const save = (list: string[], ...lines: OutputLine[]): Result => ({ lines, status: 0, state: { ...state, packages: { ...state.packages, installed: Object.fromEntries(list.map((n) => [n, { version: versionOf(state, n, APPS[n].version) }])) } } });
+  const old = here.filter((n) => versionOf(state, n, APPS[n].version) !== APPS[n].version).sort();
   const like = (from: string[]) => from.filter((n) => (exact ? n.toLowerCase() === query : [n, APPS[n].name, APPS[n].moniker].some((t) => t.toLowerCase().includes(query))));
   const one = (from: string[]) => from.filter((n) => [n, APPS[n].name, APPS[n].moniker].some((t) => t.toLowerCase() === query));
   const pick = (from: string[]) => (one(from).length ? one(from) : like(from));
@@ -144,7 +170,7 @@ export function runWinget(state: TerminalState, args: string[]): Result {
     }
     case 'list': case 'ls': {
       const found = query ? like(here) : here;
-      return found.length ? only(0, ...appTable([...found].sort(), false)) : only(1, out('No installed package found matching input criteria.'));
+      return found.length ? only(0, ...appTable([...found].sort(), false, state)) : only(1, out('No installed package found matching input criteria.'));
     }
     case 'show': {
       const found = pick(Object.keys(APPS));
@@ -165,7 +191,20 @@ export function runWinget(state: TerminalState, args: string[]): Result {
       if (!query || found.length !== 1) return only(1, ...(query && found.length ? several(found) : [out('No installed package found matching input criteria.')]));
       return save(here.filter((n) => n !== found[0]), ...[`Found ${APPS[found[0]].name} [${found[0]}]`, 'Starting package uninstall...', 'Successfully uninstalled'].map(out));
     }
-    case 'upgrade': case 'update': return only(0, out('No installed package found matching input criteria.'));
-    default: return only(verb ? 1 : 0, says('Ici, winget connaît search, show, install, list et uninstall.'));
+    case 'upgrade': case 'update': {
+      const all = rest.some((a) => a === '--all' || a === '-r' || a === '--recurse');
+      if (!query && !all) return old.length ? only(0, ...appTable(old, true, state), out(`${old.length} upgrades available.`)) : only(0, out('No installed package found matching input criteria.'));
+      const found = all ? old : pick(here);
+      if (!found.length) return only(all ? 0 : 1, out('No installed package found matching input criteria.'));
+      if (found.length > 1 && !all) return only(1, ...several(found));
+      const wanted = found.filter((n) => old.includes(n));
+      if (!wanted.length) return only(1, ...['No available upgrade found.', 'No newer package versions are available from the configured sources.'].map(out));
+      const installed = { ...state.packages!.installed, ...Object.fromEntries(wanted.map((n) => [n, { version: APPS[n].version }])) };
+      return { status: 0, state: { ...state, packages: { ...state.packages!, installed } }, lines: wanted.flatMap((n, i) => [
+        ...(all ? [`(${i + 1}/${wanted.length}) Found ${APPS[n].name} [${n}] Version ${APPS[n].version}`] : [`Found ${APPS[n].name} [${n}] Version ${APPS[n].version}`]),
+        'This application is licensed to you by its owner.', 'Microsoft is not responsible for, nor does it grant any licenses to, third-party packages.', 'Successfully verified installer hash', 'Starting package install...', 'Successfully installed',
+      ].map(out)) };
+    }
+    default: return only(verb ? 1 : 0, says('Ici, winget connaît search, show, install, upgrade, list et uninstall.'));
   }
 }

@@ -499,12 +499,12 @@ const ENGINE: Entry[] = [
     'Here, nginx can check its settings: sudo nginx -t. To start or stop it: systemctl.',
   ],
   [
-    'Ici, brew connaît update, search, info, install, list et uninstall.',
-    'Here, brew knows update, search, info, install, list and uninstall.',
+    'Ici, brew connaît update, outdated, upgrade, search, info, install, list et uninstall.',
+    'Here, brew knows update, outdated, upgrade, search, info, install, list and uninstall.',
   ],
   [
-    'Ici, winget connaît search, show, install, list et uninstall.',
-    'Here, winget knows search, show, install, list and uninstall.',
+    'Ici, winget connaît search, show, install, upgrade, list et uninstall.',
+    'Here, winget knows search, show, install, upgrade, list and uninstall.',
   ],
   [
     'net user et net localgroup ne sont pas simulés ici. En PowerShell : Get-LocalUser, New-LocalUser, Get-LocalGroup et Add-LocalGroupMember.',

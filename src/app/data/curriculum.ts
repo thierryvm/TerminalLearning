@@ -32,6 +32,7 @@ import { espaceDisque } from './modules/espaceDisque';
 import { journaux } from './modules/journaux';
 import { scripts } from './modules/scripts';
 import { depannage } from './modules/depannage';
+import { systeme } from './modules/systeme';
 import { donnees } from './modules/donnees';
 import { securiteReseau } from './modules/securiteReseau';
 import { missionLecture } from './modules/missionLecture';
@@ -3422,6 +3423,7 @@ export const curriculum: Module[] = [
   },
 
   depannage,
+  systeme,
 
   // ── Module 9 — Git Fondamentaux ─────────────────────────────────────────────
   {
