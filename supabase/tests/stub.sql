@@ -17,6 +17,10 @@ create table storage.objects (id uuid default gen_random_uuid() primary key, buc
 alter table storage.objects enable row level security;
 create function storage.foldername(name text) returns text[] language sql as $$ select string_to_array(name,'/') $$;
 grant usage on schema public, auth, extensions, storage to anon, authenticated, service_role;
+-- Like the production project: every new public table starts with every
+-- privilege, so that a missing REVOKE in a migration shows up in the tests.
+alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
 -- Supabase Vault (migration 041): the secret lives in vault.decrypted_secrets.
 create schema vault;
 create table vault.secrets (name text primary key, secret text not null);
