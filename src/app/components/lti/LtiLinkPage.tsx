@@ -17,12 +17,14 @@ import { LTI_COPY, type LtiLinkErrorCode } from '@/app/i18n/lti';
 import { useLocale } from '@/app/i18n/locale';
 import { localizePath } from '@/app/i18n/paths';
 import { useLtiLink } from '@/lib/hooks/useLtiLink';
+import { clearStashedTicket } from '@/lib/lti/ticketStash';
 import { RequireAuth } from '../auth/RequireAuth';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 
 /** Refusals after which a second click in this tab can still work. */
 const RETRY: ReadonlySet<LtiLinkErrorCode> = new Set(['signed_out', 'unavailable', 'bad_request', 'account_has_other_link']);
+// linked_elsewhere: no plain retry, only the explicit take-over button below.
 
 export function LtiLinkPage() {
   return (
@@ -46,6 +48,12 @@ function LtiLinkContent() {
   }, [state.status]);
   const canLink = state.status === 'idle' || state.status === 'linking' || (state.status === 'error' && RETRY.has(state.code));
   const email = user?.email ?? '—';
+  // Signing out here drops the launch too: the next person on this PC must
+  // relaunch from Moodle with their own account.
+  const leave = () => {
+    clearStashedTicket();
+    void signOut();
+  };
 
   return (
     <div className="flex-1 px-6 py-8 max-w-3xl mx-auto w-full">
@@ -81,10 +89,13 @@ function LtiLinkContent() {
                 tabIndex={-1}
                 className="text-lg font-medium text-[var(--github-text-primary)] focus:outline-none"
               >
-                {state.result.alreadyLinked ? t.againTitle : t.linkedTitle}
+                {state.result.takenOver ? t.takenOverTitle : state.result.alreadyLinked ? t.againTitle : t.linkedTitle}
               </h2>
               <p className="mt-1 text-sm text-[var(--github-text-secondary)] break-words">
-                {(state.result.alreadyLinked ? t.againText : t.linkedText).replace('{platform}', () => state.result.platform)}
+                {(state.result.takenOver ? t.takenOverText : state.result.alreadyLinked ? t.againText : t.linkedText).replace(
+                  '{platform}',
+                  () => state.result.platform,
+                )}
               </p>
             </div>
           </header>
@@ -129,9 +140,20 @@ function LtiLinkContent() {
                 {state.status === 'linking' ? t.linking : t.link}
               </Button>
             )}
-            {canLink && (
-              <Button type="button" variant="ghost-gh" className="min-h-11" onClick={() => void signOut()}>
+            {(canLink || (state.status === 'error' && state.code === 'linked_elsewhere')) && (
+              <Button type="button" variant="ghost-gh" className="min-h-11" onClick={leave}>
                 {t.notYou}
+              </Button>
+            )}
+            {state.status === 'error' && state.code === 'linked_elsewhere' && (
+              <Button
+                type="button"
+                variant="emerald-soft"
+                className="min-h-11 h-auto whitespace-normal text-left"
+                aria-describedby="lti-error"
+                onClick={() => void link(true)}
+              >
+                {t.takeOver.replace('{email}', () => email)}
               </Button>
             )}
             <Button asChild variant="ghost-gh" className="min-h-11">

@@ -284,6 +284,20 @@ export interface Database {
         Update: never;
         Relationships: [];
       };
+      /** Migrations 050/052 — the caller's Moodle links (select and delete own; linking goes through link_lti_account). */
+      lti_account_links: {
+        Row: {
+          platform_id: string;
+          lti_sub: string;
+          user_id: string;
+          linked_at: string;
+          last_launch_at: string;
+          taken_over_at: string | null;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       class_enrollments: {
         Row: {
           class_id: string;
@@ -545,6 +559,11 @@ export interface Database {
           comment: string | null;
           updated_at: string;
         }[];
+      };
+      /** Migration 052 — the caller's Moodle links, with the school's name. */
+      get_my_lti_links: {
+        Args: Record<PropertyKey, never>;
+        Returns: { platform_id: string; platform_label: string; linked_at: string; last_launch_at: string }[];
       };
       /** Migration 044 — freezes the caller's server-verified lessons; returns the certificate id. */
       issue_certificate: {

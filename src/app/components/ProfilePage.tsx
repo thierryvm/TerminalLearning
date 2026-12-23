@@ -32,6 +32,7 @@ import { RequireAuth } from './auth/RequireAuth';
 import { TeachingSection } from './profile/TeachingSection';
 import { MyAssignmentsSection } from './profile/MyAssignmentsSection';
 import { MyEvaluationsSection } from './profile/MyEvaluationsSection';
+import { MyMoodleLinksSection } from './profile/MyMoodleLinksSection';
 import { MyCertificatesSection } from './profile/MyCertificatesSection';
 import { TerminalNameSection } from './profile/TerminalNameSection';
 import { UserAvatar } from './auth/UserAvatar';
@@ -291,6 +292,7 @@ function ProfilePageContent() {
       <MyAssignmentsSection />
       <MyEvaluationsSection />
       <MyCertificatesSection />
+      <MyMoodleLinksSection />
       <TeachingSection />
 
       {/* ── Paramètres ────────────────────────────────────────────────── */}

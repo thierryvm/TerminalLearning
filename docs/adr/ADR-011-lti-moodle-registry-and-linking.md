@@ -49,6 +49,15 @@ inapplicable :
    consomme l'identifiant du ticket (`lti_ticket_uses`) et refuse un compte Moodle déjà lié à un autre
    compte. L'utilisateur voit et peut supprimer ses liens (RLS). 10 min de ticket : le temps de se
    connecter ; l'usage unique est garanti par la base.
+   Réparation (migration 052) : un compte Moodle lié par erreur à un autre compte (session restée
+   ouverte sur un PC d'école) se reprend depuis un nouveau lancement, par un clic explicite
+   (`p_take_over`) : le ticket prouve la possession du compte Moodle, comme pour la première liaison.
+   La reprise est refusée si le compte connecté a déjà un autre lien sur ce Moodle, et datée
+   (`taken_over_at`) ; chaque reprise est journalisée (`lti_link_takeovers` : ancien et nouveau
+   compte, sans aucun accès client). Le bouton nomme le compte connecté (« Relier ce compte Moodle à
+   {email} ») et « Ce n'est pas mon compte » passe avant ; se déconnecter depuis la page jette le
+   ticket, pour que la personne suivante sur un PC partagé doive relancer depuis Moodle. Le profil liste les liens (`get_my_lti_links`) et permet de les défaire ; la
+   section reste cachée tant que `VITE_LTI_ENABLED` n'est pas `true`.
 4. **Nouvelle fenêtre conseillée dans Moodle** tant que `frame-ancestors` ne liste pas les Moodle
    enregistrés (en-tête statique) et que les cookies tiers sont bloqués.
 
@@ -82,3 +91,6 @@ inapplicable :
 2. Liaison du compte (2a, page `/app/lti`), puis cours Moodle relié à une classe (2b).
 3. Notes renvoyées au carnet de notes Moodle (AGS, clé privée de l'outil en variable d'environnement).
 4. Écran d'inscription d'un Moodle, guide `docs/lti-install.md`, essai sur un vrai Moodle, mise en service.
+   À la mise en service : appliquer 046, 050 et 052 AVANT d'activer `LTI_ENABLED` (l'API appelle la
+   fonction à trois arguments), et activer `VITE_LTI_ENABLED` en même temps, sinon la page promet un
+   écran du profil qui reste caché.
