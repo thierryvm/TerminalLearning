@@ -48,6 +48,7 @@ const decode = (text: string) => text.replace(/&(quot|apos|#39|lt|gt|amp);/g, (_
 export class Phone {
   readonly browser: Browser;
   private webContext = '';
+  private way = '';
 
   constructor(browser: Browser) {
     this.browser = browser;
@@ -156,7 +157,26 @@ export class Phone {
     const press = async (key: string) => {
       const r = keys.get(key);
       if (!r) throw new Error(`no « ${key} » key among: ${[...keys.keys()].join(' ')}`);
-      await this.onScreen(() => this.browser.execute('mobile: tap', { x: r.x + r.width / 2, y: r.y + r.height / 2 }));
+      const x = Math.round(r.x + r.width / 2);
+      const y = Math.round(r.y + r.height / 2);
+      const written = () => this.read(() => (document.activeElement as HTMLInputElement | null)?.value ?? '');
+      const element = () => this.browser.$(`-ios predicate string:type IN {'XCUIElementTypeKey', 'XCUIElementTypeButton'} AND name == '${key}'`);
+      const ways: Record<string, () => Promise<unknown>> = {
+        tap: () => this.browser.execute('mobile: tap', { x, y }),
+        click: () => element().click(),
+        hold: () => this.browser.execute('mobile: touchAndHold', { x, y, duration: 0.15 }),
+        pointer: () => this.browser.action('pointer', { parameters: { pointerType: 'touch' } }).move({ x, y }).down().pause(120).up().perform(),
+        key: () => element().addValue(key),
+      };
+      if (this.way) return void await this.onScreen(ways[this.way]);
+      for (const way of Object.keys(ways)) {
+        await this.onScreen(ways[way]).catch((e: unknown) => console.error(`TEMPORARY ${way}: ${String(e).slice(0, 200)}`));
+        await this.browser.pause(1500);
+        const now = await written();
+        console.error(`TEMPORARY typing « ${key} » by ${way}: « ${now} »`);
+        if (now) { this.way = way; return; }
+      }
+      throw new Error('no way to type on the keyboard');
     };
     await readKeys();
     for (const char of text) {

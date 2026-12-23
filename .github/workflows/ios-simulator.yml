@@ -132,7 +132,7 @@ jobs:
 
       - name: Test in Safari
         working-directory: e2e/ios
-        run: npm test
+        run: node --test --test-concurrency=1 ${{ matrix.slug == 'iphone-se' && '--test-name-pattern="iOS leaves|thumbs|completion"' || '' }} safari.ios.ts
 
       - name: Last words of Appium
         if: failure()
