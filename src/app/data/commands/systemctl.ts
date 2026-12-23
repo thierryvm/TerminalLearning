@@ -40,6 +40,8 @@ export const withUnits = (...changed: SimService[]): SimService[] =>
 export const unitsOf = (state: TerminalState): SimService[] => state.services ?? DEFAULTS;
 
 const out = (text: string): OutputLine => ({ text, type: 'output' });
+/** Written beside the output, but nothing went wrong. */
+const says = (text: string): OutputLine => ({ text, type: 'info' });
 const err = (text: string): OutputLine => ({ text, type: 'error' });
 const full = (name: string): string => (/\.[a-z]+$/.test(name) ? name : `${name}.service`);
 const bare = (name: string): string => name.replace(/\.service$/, '');
@@ -189,7 +191,7 @@ export function runSystemctl(state: TerminalState, args: string[], asRoot: boole
       if (!s) { lines.push(err(`Failed to ${verb} unit: Unit file ${unit} does not exist.`)); status = 1; continue; }
       const file = UNITS[s.name];
       if (file?.isStatic) { lines.push({ text: `${unit} n'a pas de réglage de démarrage : d'autres services le lancent quand il faut.`, type: 'info' }); continue; }
-      if (file?.script) lines.push(err(`Synchronizing state of ${unit} with SysV service script with /usr/lib/systemd/systemd-sysv-install.`), err(`Executing: /usr/lib/systemd/systemd-sysv-install ${verb} ${s.name}`));
+      if (file?.script) lines.push(says(`Synchronizing state of ${unit} with SysV service script with /usr/lib/systemd/systemd-sysv-install.`), says(`Executing: /usr/lib/systemd/systemd-sysv-install ${verb} ${s.name}`));
       if (!asRoot) {
         lines.push(...(file?.script ? [err('Reload daemon failed: Interactive authentication required.'), err('Reload daemon failed: Interactive authentication required.')] : []), err(`Failed to ${verb} unit: Interactive authentication required.`));
         status = 1;
@@ -197,8 +199,8 @@ export function runSystemctl(state: TerminalState, args: string[], asRoot: boole
       }
       const link = `/etc/systemd/system/multi-user.target.wants/${unit}`;
       const on = s.startType === 'Automatic';
-      if (verb === 'enable' && !on) lines.push(err(`Created symlink ${link} → ${fileOf(s.name)}.`));
-      if (verb === 'disable' && on) lines.push(err(`Removed "${link}".`));
+      if (verb === 'enable' && !on) lines.push(says(`Created symlink ${link} → ${fileOf(s.name)}.`));
+      if (verb === 'disable' && on) lines.push(says(`Removed "${link}".`));
       after.set(s.name, { ...s, startType: verb === 'enable' ? 'Automatic' : 'Disabled' });
       if (options.now) move(after.get(s.name)!, verb === 'enable' ? 'start' : 'stop');
       continue;

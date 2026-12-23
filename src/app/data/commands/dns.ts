@@ -69,7 +69,7 @@ export function runDig(state: TerminalState, args: string[]): TextToolResult {
   const asked = type ?? 'A';
   const from = server ?? resolverOf(state);
   if (namesAreCut(state, server)) {
-    return { lines: [...Array<string>(3).fill(`;; communications error to ${from}#53: timed out`), '', `; <<>> DiG 9.18.1 <<>> ${args.join(' ')}`, ';; global options: +cmd', ';; no servers could be reached'].map((text) => ({ text, type: 'error' })), status: 9 };
+    return { lines: [...Array<string>(3).fill(`;; communications error to ${from}#53: timed out`), '', `; <<>> DiG 9.18.1 <<>> ${args.join(' ')}`, ';; global options: +cmd', ';; no servers could be reached'].map((text) => ({ text, type: 'output' })), status: 9 };
   }
   const { exists, values } = ask(state, name, asked);
   const texts = values.map((v) => written(asked, v));
@@ -92,10 +92,11 @@ export function runNslookup(state: TerminalState, args: string[], env: TerminalE
   const name = cleanName(typed);
   const from = server ?? resolverOf(state);
   if (namesAreCut(state, server)) {
+    // Written on the normal output, by BIND's tools too: `> panne.txt` keeps the address of the silent server.
     const wait = ['DNS request timed out.', '    timeout was 2 seconds.'];
     const texts = env === 'windows' ? [...wait, 'Server:  UnKnown', `Address:  ${from}`, '', ...wait, ...wait, '*** Request to UnKnown timed-out']
       : [...Array<string>(3).fill(`;; communications error to ${from}#53: timed out`), ';; no servers could be reached'];
-    return { lines: texts.map((text) => ({ text, type: 'error' })), status: 1 };
+    return { lines: out(texts), status: 1 };
   }
   const head = [`Server:  ${from}`, `Address: ${from}#53`];
   const { exists, values } = ask(state, name, type);
