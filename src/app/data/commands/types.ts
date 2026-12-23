@@ -136,6 +136,8 @@ export interface TerminalState {
   aliases?: Record<string, string>;
   /** PowerShell functions (`function gs { git status }`): lower-case name → body. `prompt` draws the prompt. */
   psFunctions?: Record<string, string>;
+  /** Functions of bash and zsh (`f() { … }`): name → body, with its braces. */
+  shellFunctions?: Record<string, string>;
   git?: GitState;
   /** `crontab -r` was run: `crontab -l` has nothing left to list. */
   crontabRemoved?: boolean;

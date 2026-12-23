@@ -1,4 +1,5 @@
 import type { TerminalEnv } from './types';
+import { blockEnd } from './shellBlocks';
 import { substitutionEnd } from './shellExpand';
 
 /**
@@ -60,6 +61,17 @@ function tokenize(line: string, env: TerminalEnv): { tokens: Token[] } | { error
   for (let i = 0; i < line.length; i++) {
     const ch = line[i];
     const next = line[i + 1];
+
+    // `for … done`, `if … fi`, `f() { … }`: one piece, whatever it holds. So is `[[ a && b ]]`.
+    if (env !== 'windows' && !word && !quote && ch !== ' ' && ch !== '\t' && (!tokens.length || tokens[tokens.length - 1].t === 'op')) {
+      const close = /^\[\[\s/.test(line.slice(i, i + 3)) ? line.slice(i).search(/\s\]\](?=$|[\s;|&])/) : -1;
+      const end = close > 0 ? i + close + 3 : blockEnd(line, i, env);
+      if (end > i) {
+        tokens.push({ t: 'word', raw: line.slice(i, end) });
+        i = end - 1;
+        continue;
+      }
+    }
 
     // `$(…)` (and bash's backticks) is one piece of a word, its own quotes and pipes included.
     if (quote !== "'" && (ch === '$' || (ch === '`' && env !== 'windows'))) {
