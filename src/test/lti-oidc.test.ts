@@ -197,6 +197,23 @@ describe('launch', () => {
     expect(inside).not.toContain('Bash 101');
   });
 
+  it('drops the gradebook line rather than make the ticket too long to link', async () => {
+    const { cookie, state, nonce } = await login();
+    const longLine = `https://moodle.ecole-a.be/${'l'.repeat(990)}`;
+    const token = await idToken(nonce, {
+      [`${C}context`]: { id: 'c'.repeat(1600) },
+      [`${C}resource_link`]: { id: 'r'.repeat(250) },
+      'https://purl.imsglobal.org/spec/lti-ags/claim/endpoint': { scope: ['https://purl.imsglobal.org/spec/lti-ags/scope/score'], lineitem: longLine },
+    });
+    const r = await handleLaunch({ id_token: token, state }, cookie, deps);
+    expect(r.status).toBe(303);
+    const raw = header(r, 'Location').split('#ticket=')[1];
+    expect(raw.length).toBeLessThanOrEqual(4096);
+    const ticket = readLaunchTicket(raw, SECRET, clock);
+    expect(ticket?.resourceLinkId).toBe('r'.repeat(250));
+    expect(ticket?.agsLineitem).toBeNull();
+  });
+
   it('refuses an id_token replayed in another browser (no state cookie)', async () => {
     const { state, nonce } = await login();
     const r = await handleLaunch({ id_token: await idToken(nonce), state }, undefined, deps);

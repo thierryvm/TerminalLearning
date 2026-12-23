@@ -8,7 +8,12 @@
  * (token URL, client id, line item, Moodle user id) and the score.
  *
  * Every URL must be https on the platform's own host: a line item or token URL
- * pointing elsewhere is refused (no SSRF through a forged claim).
+ * pointing elsewhere is refused (no SSRF through a forged claim). Still open
+ * before lot 3b sends anything: a platform host name that resolves to a
+ * private address (same gap as the registry, migration 046).
+ *
+ * gradingProgress is FullyGraded even while the activity is InProgress: Moodle
+ * writes the grade only for FullyGraded, and the teacher should see progress.
  */
 import { createPrivateKey, createPublicKey, randomUUID } from 'node:crypto';
 import { SignJWT, calculateJwkThumbprint, exportJWK, importPKCS8, type JWK } from 'jose';
@@ -61,10 +66,20 @@ export function scoresUrl(lineitemUrl: string): string {
   return u.toString();
 }
 
-/** The tool's public key set, for /api/lti/jwks. Null when the key is missing or unusable. */
+/** The key as stored in an environment variable: one line with literal \n is accepted. */
+export function readToolKey(raw: string | undefined): string | null {
+  if (!raw) return null;
+  return raw.includes('\\n') ? raw.replace(/\\n/g, '\n') : raw;
+}
+
+/** The tool's public key set, for /api/lti/jwks. Null when the key is missing or unusable:
+ * an RSA key of at least 2048 bits in PKCS#8, the only form the signing step accepts. */
 export async function toolJwks(privateKeyPem: string): Promise<{ keys: JWK[] } | null> {
   try {
-    const jwk = await exportJWK(createPublicKey(createPrivateKey(privateKeyPem)));
+    const priv = createPrivateKey(privateKeyPem);
+    if (priv.asymmetricKeyType !== 'rsa' || (priv.asymmetricKeyDetails?.modulusLength ?? 0) < 2048) return null;
+    await importPKCS8(privateKeyPem, 'RS256');
+    const jwk = await exportJWK(createPublicKey(priv));
     if (jwk.kty !== 'RSA') return null;
     const kid = await calculateJwkThumbprint(jwk);
     return { keys: [{ kty: 'RSA', n: jwk.n, e: jwk.e, kid, alg: 'RS256', use: 'sig' }] };
@@ -103,7 +118,8 @@ export async function sendScore(target: AgsTarget, score: AgsScore, deps: AgsDep
     return { ok: false, reason: 'bad_target' };
   }
   const now = deps.now ?? Date.now();
-  const assertion = await clientAssertion(deps.privateKeyPem, target.clientId, target.tokenUrl, now);
+  const pem = readToolKey(deps.privateKeyPem);
+  const assertion = pem ? await clientAssertion(pem, target.clientId, target.tokenUrl, now) : null;
   if (!assertion) return { ok: false, reason: 'bad_key' };
   const fetchImpl = deps.fetchImpl ?? fetch;
 
@@ -112,7 +128,7 @@ export async function sendScore(target: AgsTarget, score: AgsScore, deps: AgsDep
       method: 'POST',
       redirect: 'error',
       signal: AbortSignal.timeout(TIMEOUT_MS),
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
       body: new URLSearchParams({
         grant_type: 'client_credentials',
         client_assertion_type: 'urn:ietf:params:oauth:client-assertion-type:jwt-bearer',
@@ -142,6 +158,8 @@ export async function sendScore(target: AgsTarget, score: AgsScore, deps: AgsDep
         timestamp: new Date(now).toISOString(),
       }),
     });
+    // Free the connection: the body says nothing we use.
+    await scoreRes.body?.cancel().catch(() => undefined);
     return scoreRes.ok ? { ok: true } : { ok: false, reason: 'score_refused' };
   } catch {
     return { ok: false, reason: 'network' };

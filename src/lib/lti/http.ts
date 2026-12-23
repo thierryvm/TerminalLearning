@@ -10,7 +10,7 @@
  */
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
-import { toolJwks } from './ags';
+import { readToolKey, toolJwks } from './ags';
 import { handleLink } from './link';
 import { handleLaunch, handleLogin, platformFinder, type LtiDeps, type LtiHttpResult } from './oidc';
 
@@ -140,8 +140,8 @@ export async function serveLink(req: Req, res: Res): Promise<void> {
 /** The tool's public key set (GET /api/lti/jwks): Moodle reads it to verify the grade-service assertion. */
 export async function serveJwks(req: Req, res: Res): Promise<void> {
   if (!guard(req, res, ['GET'])) return;
-  const pem = process.env.LTI_TOOL_PRIVATE_KEY;
-  const jwks = pem ? await toolJwks(pem.replace(/\\n/g, '\n')) : null;
+  const pem = readToolKey(process.env.LTI_TOOL_PRIVATE_KEY);
+  const jwks = pem ? await toolJwks(pem) : null;
   if (!jwks) return send(res, UNAVAILABLE);
   send(res, {
     status: 200,

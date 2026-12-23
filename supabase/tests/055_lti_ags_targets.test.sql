@@ -71,6 +71,10 @@ select pg_temp.check(pg_temp.line_of('m-alice') = :'line', 'line item kept');
 -- A later launch with a new line updates it.
 select pg_temp.check(pg_temp.try_link(:'alice', pg_temp.ticket(pg_temp.claims('jjjjjjjjjjjjjjjjjjjj02', 'm-alice', :'bind', g => :'line' || '&x=2')), :'bind') = '', 'alice relaunches');
 select pg_temp.check(pg_temp.line_of('m-alice') = :'line' || '&x=2', 'line item updated');
+-- A later launch without the grade service forgets the old line item.
+select pg_temp.check(pg_temp.try_link(:'alice', pg_temp.ticket(pg_temp.claims('jjjjjjjjjjjjjjjjjjjj06', 'm-alice', :'bind')), :'bind') = '', 'alice relaunches without grades');
+select pg_temp.check(pg_temp.line_of('m-alice') is null, 'stale line item removed');
+select pg_temp.check(pg_temp.try_link(:'alice', pg_temp.ticket(pg_temp.claims('jjjjjjjjjjjjjjjjjjjj07', 'm-alice', :'bind', g => :'line')), :'bind') = '', 'alice relaunches with grades');
 -- A line on another host is never kept.
 select pg_temp.check(pg_temp.try_link(:'bob', pg_temp.ticket(pg_temp.claims('jjjjjjjjjjjjjjjjjjjj03', 'm-bob', :'bind', g => 'https://evil.be/lineitem')), :'bind') = '', 'bob links');
 select pg_temp.check(pg_temp.line_of('m-bob') is null, 'foreign line item dropped');

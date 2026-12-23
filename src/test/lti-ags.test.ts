@@ -7,7 +7,7 @@ import { generateKeyPairSync } from 'node:crypto';
 import { createLocalJWKSet, decodeProtectedHeader, jwtVerify } from 'jose';
 import { describe, expect, it, vi } from 'vitest';
 
-import { sameHostHttps, scoresUrl, sendScore, toolJwks, AGS_SCORE_SCOPE } from '@/lib/lti/ags';
+import { readToolKey, sameHostHttps, scoresUrl, sendScore, toolJwks, AGS_SCORE_SCOPE } from '@/lib/lti/ags';
 
 const { privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
 const PEM = privateKey.export({ type: 'pkcs8', format: 'pem' }).toString();
@@ -24,7 +24,7 @@ const TARGET = {
 function fakeFetch(tokenStatus = 200, scoreStatus = 200) {
   return vi.fn(async (url: string | URL | Request) => {
     const u = String(url);
-    if (u.startsWith(TARGET.tokenUrl)) return new Response(JSON.stringify({ access_token: 'tok-1', token_type: 'Bearer' }), { status: tokenStatus });
+    if (u === TARGET.tokenUrl) return new Response(JSON.stringify({ access_token: 'tok-1', token_type: 'Bearer' }), { status: tokenStatus });
     return new Response('', { status: scoreStatus });
   });
 }
@@ -100,5 +100,34 @@ describe('LTI AGS', () => {
     expect(sameHostHttps('https://moodle.school.be/x', 'https://moodle.school.be')).toBe(true);
     expect(sameHostHttps('https://other.be/x', 'https://moodle.school.be')).toBe(false);
     expect(scoresUrl('https://m.be/lineitems/7/lineitem/')).toBe('https://m.be/lineitems/7/lineitem/scores');
+  });
+
+  it('accepts the key as a one-line environment value with literal \\n', async () => {
+    const oneLine = PEM.replace(/\n/g, '\\n');
+    expect(oneLine).not.toContain('\n');
+    expect(readToolKey(oneLine)).toBe(PEM);
+    expect(readToolKey(undefined)).toBeNull();
+    expect(await sendScore(TARGET, { given: 1, maximum: 2, completed: true }, { privateKeyPem: oneLine, fetchImpl: fakeFetch() })).toEqual({ ok: true });
+  });
+
+  it('refuses a key it could publish but not sign with (PKCS#1, too short)', async () => {
+    const pkcs1 = privateKey.export({ type: 'pkcs1', format: 'pem' }).toString();
+    expect(await toolJwks(pkcs1)).toBeNull();
+    const small = generateKeyPairSync('rsa', { modulusLength: 1024 }).privateKey.export({ type: 'pkcs8', format: 'pem' }).toString();
+    expect(await toolJwks(small)).toBeNull();
+  });
+
+  it('reports a network failure and a token response without a token', async () => {
+    const throwing = vi.fn(async () => { throw new TypeError('fetch failed'); });
+    expect(await sendScore(TARGET, { given: 1, maximum: 2, completed: true }, { privateKeyPem: PEM, fetchImpl: throwing })).toEqual({ ok: false, reason: 'network' });
+    for (const body of ['{}', 'not json', JSON.stringify({ access_token: '' })]) {
+      const f = vi.fn(async () => new Response(body, { status: 200 }));
+      expect(await sendScore(TARGET, { given: 1, maximum: 2, completed: true }, { privateKeyPem: PEM, fetchImpl: f })).toEqual({ ok: false, reason: 'token_refused' });
+      expect(f).toHaveBeenCalledTimes(1);
+    }
+  });
+
+  it('keeps the query string when the line item ends with a slash', () => {
+    expect(scoresUrl('https://m.be/lineitems/7/lineitem/?type_id=3')).toBe('https://m.be/lineitems/7/lineitem/scores?type_id=3');
   });
 });

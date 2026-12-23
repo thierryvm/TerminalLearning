@@ -1,5 +1,7 @@
 /**
- * LTI 1.3 — the tool's public key set (GET /api/lti/jwks), read by Moodle for the grade service.
+ * LTI 1.3 — the tool's public key set (GET /api/lti/jwks), read by Moodle to verify the
+ * grade-service assertion (phase 4, lot 3, ADR-011). The key comes from
+ * LTI_TOOL_PRIVATE_KEY; only its public half is served (src/lib/lti/ags.ts).
  * Espace enseignement, phase 4 (ADR-011).
  *
  * Gated by LTI_ENABLED === 'true' (503 otherwise, THI-133): stays off in

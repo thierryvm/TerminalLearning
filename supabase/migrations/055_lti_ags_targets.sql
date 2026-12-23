@@ -8,7 +8,7 @@
 --     only by link_lti_account from a verified launch, on the issuer's host.
 --     Nobody reads it directly; sending scores (lot 3b) goes through an RPC.
 --   * lti_same_host(url, issuer): https on exactly the issuer's host.
--- Migration 054 closed default privileges: every grant here is explicit.
+-- Migration 054 (another lot, PR 606) closes default privileges: every grant here is explicit.
 -- Not applied in production while LTI is off: goes with 046, 050, 052, 053 at go-live.
 
 create or replace function public.lti_same_host(u text, issuer text)
@@ -66,9 +66,13 @@ begin
   -- Lot 3: the gradebook line of the activity a learner launched, kept only
   -- on the platform's own host (the score is sent there, never elsewhere).
   if r.course_role = 'learner' and char_length(coalesce(t ->> 'l', '')) between 1 and 255
-     and char_length(coalesce(t ->> 'g', '')) between 1 and 1024 then
+     and char_length(coalesce(t ->> 'u', '')) between 1 and 255 then
     select p.issuer into issuer from public.lti_platforms p where p.id = plat_id;
-    if public.lti_same_host(t ->> 'g', issuer) then
+    if char_length(coalesce(t ->> 'g', '')) not between 1 and 1024 or not public.lti_same_host(t ->> 'g', issuer) then
+      -- No (usable) gradebook line on this launch any more: forget the old one.
+      delete from public.lti_ags_targets a
+       where a.platform_id = plat_id and a.lti_sub = t ->> 'u' and a.resource_link_id = t ->> 'l';
+    else
       insert into public.lti_ags_targets (platform_id, lti_sub, resource_link_id, lineitem_url)
         values (plat_id, t ->> 'u', t ->> 'l', t ->> 'g')
         on conflict (platform_id, lti_sub, resource_link_id) do update
