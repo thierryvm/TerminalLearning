@@ -97,6 +97,7 @@ interface TokenOverrides {
   aud?: string | string[];
   sub?: string;
   jti?: string;
+  azp?: string;
   iat?: number; // seconds, optional override
   exp?: number; // seconds, optional override
   expiresIn?: string; // jose syntax, default '5m'
@@ -121,6 +122,7 @@ async function makeToken(overrides: TokenOverrides = {}): Promise<string> {
     'https://purl.imsglobal.org/spec/lti/claim/message_type': overrides.messageType ?? 'LtiResourceLinkRequest',
     'https://purl.imsglobal.org/spec/lti/claim/version': overrides.version ?? '1.3.0',
   };
+  if (overrides.azp) payload.azp = overrides.azp;
   if (overrides.nonce !== null) payload.nonce = overrides.nonce ?? NONCE;
   if (overrides.resourceLinkId) {
     payload['https://purl.imsglobal.org/spec/lti/claim/resource_link'] = { id: overrides.resourceLinkId };
@@ -222,6 +224,12 @@ describe('verifyJwt — 10 critical LTI 1.3 checks', () => {
 
   it('[Check 3 bis] with several audiences, azp must be our client_id', async () => {
     await verifyAndExpectFailure(await makeToken({ aud: [TL_CLIENT_ID, 'other-tool'] }), 'invalid_audience');
+  });
+
+  it('[Check 3 ter] a present azp must be our client_id, even with a single audience', async () => {
+    await verifyAndExpectFailure(await makeToken({ azp: 'other-tool' }), 'invalid_audience');
+    const ok = await verify(await makeToken({ azp: TL_CLIENT_ID, jti: 'azp-ok' }));
+    expect(ok.jti).toBe('azp-ok');
   });
 
   it('[Check 4] rejects an expired JWT (exp claim in the past)', async () => {

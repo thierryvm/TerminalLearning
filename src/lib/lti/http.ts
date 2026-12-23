@@ -94,8 +94,10 @@ export async function serveLogin(req: Req, res: Res): Promise<void> {
   if (!guard(req, res, ['GET', 'POST'])) return;
   const d = deps();
   if (!d) return send(res, UNAVAILABLE);
-  const params = req.method === 'POST' ? fields(req.body) : fields(req.query);
-  send(res, await settle(() => handleLogin(params, d)));
+  send(
+    res,
+    await settle(() => handleLogin(req.method === 'POST' ? fields(req.body) : fields(req.query), d)),
+  );
 }
 
 /** Launch: the platform form-posts id_token + state. */

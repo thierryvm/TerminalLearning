@@ -256,6 +256,7 @@ export async function verifyJwt(
       algorithms: ['RS256'], // LTI 1.3 mandate — blocks HS256 and `alg=none`
       clockTolerance: CLOCK_TOLERANCE_SECONDS,
       requiredClaims: ['iat', 'exp', 'sub', 'nonce'],
+      currentDate: options.now === undefined ? undefined : new Date(options.now),
     });
     payload = verified.payload as JWTPayload & LtiLaunchClaims;
   } catch (err) {
@@ -275,11 +276,13 @@ export async function verifyJwt(
     });
   }
 
-  // ── azp: required to be our client_id when the token has several audiences.
-  if (Array.isArray(payload.aud) && payload.aud.length > 1 && payload.azp !== platform.clientId) {
+  // ── azp: required when the token has several audiences, and must be our
+  //    client_id whenever it is present (LTI Core §5.1.2).
+  const multiAud = Array.isArray(payload.aud) && payload.aud.length > 1;
+  if ((multiAud || payload.azp !== undefined) && payload.azp !== platform.clientId) {
     throw new LtiVerifyException({
       code: 'invalid_audience',
-      message: 'JWT with several audiences must carry azp = client_id.',
+      message: 'JWT azp must equal client_id.',
     });
   }
 

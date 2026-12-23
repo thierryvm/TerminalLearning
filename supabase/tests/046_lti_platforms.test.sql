@@ -51,7 +51,7 @@ select pg_temp.fails('00000000-0000-0000-0000-0000000000d1',
   $q$insert into lti_platforms(label, issuer, client_id, auth_login_url, jwks_url) values ('x','http://moodle.x.be','c','https://moodle.x.be/a','https://moodle.x.be/k')$q$,
   'lti_platforms_issuer_https', 'an http issuer');
 select pg_temp.fails('00000000-0000-0000-0000-0000000000d1',
-  $q$insert into lti_platforms(label, issuer, client_id, auth_login_url, jwks_url) values ('x','https://moodle.x.be','c','https://moodle.x.be/a','https://evil@169.254.169.254/k')$q$,
+  $q$insert into lti_platforms(label, issuer, client_id, auth_login_url, jwks_url) values ('x','https://moodle.x.be','c','https://moodle.x.be/a','https://u@moodle.x.be/k')$q$,
   'lti_platforms_jwks_url_https', 'a jwks URL with credentials');
 select pg_temp.fails('00000000-0000-0000-0000-0000000000d1',
   $q$insert into lti_platforms(label, issuer, client_id, auth_login_url, jwks_url) values ('x','https://moodle.x.be','c','javascript:alert(1)','https://moodle.x.be/k')$q$,

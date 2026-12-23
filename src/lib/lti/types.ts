@@ -57,7 +57,7 @@ export interface LtiCoreClaims {
     description?: string;
   };
 
-  /** Roles — array of role URIs, mapped to TL RBAC by mapLtiRoles() */
+  /** Roles — array of role URIs, reduced to a course role by courseRole() in oidc.ts */
   'https://purl.imsglobal.org/spec/lti/claim/roles'?: string[];
 
   /** Context — typically a class or course in the LMS */

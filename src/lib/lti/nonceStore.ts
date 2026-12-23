@@ -13,7 +13,8 @@
  * - Capacity bounded — opportunistic cleanup runs on insert (no setInterval to
  *   stay compatible with Vercel Fluid Compute graceful shutdown).
  * - Atomic check-and-set via Map (single-threaded JS — no race on a single
- *   function instance; cross-instance replay caught by the DB UNIQUE).
+ *   function instance). Best effort only: another instance does not see this
+ *   map, so cross-instance replay is not caught here (single-use ticket in DB, lot 2).
  */
 
 const DEFAULT_TTL_MS = 10 * 60 * 1000; // 10 minutes
@@ -27,7 +28,7 @@ export interface NonceStoreOptions {
 
 export interface NonceStore {
   /**
-   * Try to record a `jti`. Returns `true` if accepted (first time seen within TTL),
+   * Try to record a key (the launch uses `issuer|nonce`). Returns `true` if accepted (first time seen within TTL),
    * `false` if collision (replay detected).
    */
   remember(jti: string, now?: number): boolean;
