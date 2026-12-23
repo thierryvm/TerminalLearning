@@ -13,7 +13,7 @@
 
 **The decision:** each one now ends with a situation to untangle. A folder lost in archives, a password anyone can read, a machine that crawls, one script for every team, a site to put online, a conflict with a colleague. The goal is given, with leads, never the command. The site looks at the result, and warns when a move destroys someone's work.
 
-**The impact:** 19 modules, 134 lessons, and every module has its mission or its project. Along the way, `scp` refuses a folder without the `-r` option, like the real one.
+**The impact:** 19 modules, 134 lessons, and every module has its mission or its project. A reviewer typed about 2,000 other answers before release: some right answers were refused, some wrong ones passed. They are now tests. Along the way, `scp` refuses a folder without the `-r` option, like the real one.
 
 ---
 

@@ -12,6 +12,7 @@ export const MISSION_TERMINAL: readonly Entry[] = [
   ['Vous avez quitté le dossier `clients` de 2024 : c\'est là que la note est cachée.', 'You left the `clients` folder of 2024: that is where the note is hidden.'],
   ['Placez-vous d\'abord dans `archives/2024/clients` : la réponse dépend de l\'endroit où vous êtes.', 'Go into `archives/2024/clients` first: the answer depends on where you are.'],
   ['C\'est trop haut : votre dossier personnel est plus bas dans l\'arbre.', 'That is too high: your home folder is further down the tree.'],
+  ['La note ou son dossier n\'est plus à sa place. Cliquez sur « Réinitialiser » pour retrouver les archives.', 'The note or its folder is no longer in its place. Click "Reset" to get the archives back.'],
   // Permissions
   ['Vous êtes dans ~/partage, que toute l\'équipe peut ouvrir.', 'You are in ~/partage, which the whole team can open.'],
   ['`{0}` n\'est plus dans `partage`. Cliquez sur « Réinitialiser » pour retrouver le dossier de départ.', '`{0}` is no longer in `partage`. Click "Reset" to get the starting folder back.'],
@@ -19,12 +20,15 @@ export const MISSION_TERMINAL: readonly Entry[] = [
   ['Vous pouvez le lancer, mais d\'autres peuvent maintenant l\'écrire : ils décideraient de ce que vous exécutez.', 'You can run it, but others can now write to it: they would decide what you run.'],
   ['Refusé : le fichier est à `root`, et vous êtes un compte ordinaire. Demandez à passer administrateur, pour cette commande seulement.', 'Refused: the file belongs to `root`, and you are an ordinary account. Ask to act as administrator, for this command only.'],
   ['Le dossier a changé, mais relisez ses droits : vous gardez tout, le groupe et les autres peuvent lire et entrer, sans écrire.', 'The folder changed, but read its rights again: you keep everything, the group and the others can read and enter, without writing.'],
+  ['Les scripts sont autorisés, mais pas pour votre compte seulement : précisez la portée.', 'Scripts are allowed, but not for your account only: state the scope.'],
+  ['`acces.txt` s\'est rouvert : une commande lancée sur tout le dossier change aussi les fichiers déjà réglés. Refermez-le.', '`acces.txt` is open again: a command run on the whole folder also changes the files already set. Close it again.'],
   // Processus
   ['Cette machine rame. Le serveur `node` du site, lui, doit rester allumé.', 'This machine crawls. The `node` server of the site must stay on.'],
   ['Le serveur `node` est arrêté aussi : le site ne répond plus. Cliquez sur « Réinitialiser » pour repartir de la machine de départ.', 'The `node` server is stopped too: the site no longer answers. Click "Reset" to start again from the original machine.'],
   ['Les deux programmes sont là, mais le plus gourmand n\'est pas en tête : triez la liste par processeur.', 'Both programs are there, but the greediest is not on top: sort the list by processor.'],
-  ['Le logiciel de votre collègue est arrêté, et son travail avec. Cliquez sur « Réinitialiser » pour repartir de la machine de départ.', 'Your colleague\'s software is stopped, and their work with it. Click "Reset" to start again from the original machine.'],
   ['Il en reste. En vrai, on finirait à la main ; essayez de viser les autres d\'un coup.', 'Some are left. In real life, you would finish by hand; try to aim at the others all at once.'],
+  ['`catalogue` est arrêté aussi : c\'est le logiciel de votre collègue, et son travail en cours est perdu. Cliquez sur « Réinitialiser » pour repartir de la machine de départ.', '`catalogue` is stopped too: it is your colleague\'s software, and the work in progress is lost. Click "Reset" to start again from the original machine.'],
+  ['La liste est là, mais elle n\'est pas triée par mémoire : le programme qui en occupe le plus doit être en tête.', 'The list is there, but it is not sorted by memory: the program that takes the most must be on top.'],
   // Redirection
   ['Vous êtes dans ~/caisse, avec les journaux de la caisse : lundi.log et mardi.log.', 'You are in ~/caisse, with the logs of the till: lundi.log and mardi.log.'],
   ['Un journal de la caisse n\'est plus celui du départ : une redirection a pu l\'écraser. Cliquez sur « Réinitialiser » pour le retrouver.', 'A log of the till is no longer the original one: a redirection may have overwritten it. Click "Reset" to get it back.'],
@@ -35,6 +39,10 @@ export const MISSION_TERMINAL: readonly Entry[] = [
   ['Le message d\'erreur est parti dans `tout.txt`, avec le reste. Il lui faut son propre fichier.', 'The error message went into `tout.txt`, with the rest. It needs its own file.'],
   ['Le message d\'erreur s\'affiche encore : `>` ne détourne que la sortie normale.', 'The error message still shows: `>` only diverts the normal output.'],
   ['Les pannes sont dans le fichier, mais rien ne s\'est affiché : une redirection vide l\'écran. Une commande sait faire les deux.', 'The faults are in the file, but nothing was displayed: a redirection leaves the screen empty. One command can do both.'],
+  ['La commande a échoué, et `>` a quand même créé un fichier vide. Lisez le message d\'erreur.', 'The command failed, and `>` created an empty file all the same. Read the error message.'],
+  ['Le fichier est vide : rien n\'a été trouvé. Relisez le mot cherché et le nom des journaux.', 'The file is empty: nothing was found. Read the word searched for and the names of the logs again.'],
+  ['Vous avez créé `mercredi.log` : la caisse ne l\'a pas encore écrit. Supprimez-le.', 'You created `mercredi.log`: the till has not written it yet. Delete it.'],
+  ['Ce message-là est jeté. Le réparateur veut le lire : envoyez-le dans `manque.txt`.', 'That message is thrown away. The technician wants to read it: send it to `manque.txt`.'],
   // Variables
   ['Vous êtes dans ~/bilan, un dossier vide.', 'You are in ~/bilan, an empty folder.'],
   ['Le nom de l\'équipe est écrit en dur dans le script. Entre guillemets doubles, le terminal remplace la variable avant d\'écrire : entourez votre ligne d\'apostrophes.', 'The name of the team is written in the script itself. Between double quotes, the terminal replaces the variable before writing: put your line between single quotes.'],
@@ -44,6 +52,13 @@ export const MISSION_TERMINAL: readonly Entry[] = [
   ['Le script répond, mais sans nom : il ne reçoit pas la variable. Vérifiez comment vous l\'avez créée, et son nom exact.', 'The script answers, but without a name: it does not receive the variable. Check how you created it, and its exact name.'],
   ['Vos autres réglages ont disparu du fichier : un seul chevron remplace tout. Cliquez sur « Réinitialiser » pour les retrouver.', 'Your other settings are gone from the file: a single angle bracket replaces everything. Click "Reset" to get them back.'],
   ['La ligne est dans le fichier, mais elle ne fera pas ce que vous voulez. Relisez-la : elle doit être écrite comme celle que vous taperiez pour transmettre la variable.', 'The line is in the file, but it will not do what you want. Read it again: it must be written like the one you would type to pass the variable on.'],
+  ['La variable est transmise, mais elle ne vaut pas `compta`, en minuscules.', 'The variable is passed on, but its value is not `compta`, in lower case.'],
+  ['Le script est dans votre dossier personnel. Sa place est dans `~/bilan` : déplacez-le.', 'The script is in your home folder. Its place is in `~/bilan`: move it.'],
+  ['Rien, dans votre script, ne demande d\'afficher un texte : il manque la commande qui écrit à l\'écran.', 'Nothing in your script asks to display a text: the command that writes to the screen is missing.'],
+  ['Dans le script, la variable est entre apostrophes : elle s\'afficherait telle quelle. À cet endroit, il faut des guillemets doubles.', 'In the script, the variable is in single quotes: it would be displayed as it is. There, double quotes are needed.'],
+  ['Tout est là, mais sur des lignes séparées. Mettez le texte et la variable dans une seule paire de guillemets doubles.', 'Everything is there, but on separate lines. Put the text and the variable in a single pair of double quotes.'],
+  ['Le fichier que vous avez écrit est dans `bilan`. Celui que le terminal lit est dans votre dossier personnel.', 'The file you wrote is in `bilan`. The one the terminal reads is in your home folder.'],
+  ['La ligne est dans un fichier que votre terminal ne lit pas à chaque ouverture. Regardez lequel vous avez ouvert dans la leçon sur la configuration.', 'The line is in a file that your terminal does not read each time it opens. Look at the one you opened in the lesson on configuration.'],
   // Réseau
   ['Le dossier ~/site-club contient les pages du club, prêtes à partir.', 'The ~/site-club folder contains the pages of the club, ready to go.'],
   ['Le dossier `site-club` n\'est plus complet. Cliquez sur « Réinitialiser » pour le retrouver.', 'The `site-club` folder is no longer complete. Click "Reset" to get it back.'],
@@ -52,6 +67,8 @@ export const MISSION_TERMINAL: readonly Entry[] = [
   ['Le logo est téléchargé, mais dans votre dossier personnel. Déplacez-le dans `site-club`.', 'The logo is downloaded, but into your home folder. Move it into `site-club`.'],
   ['Un dossier ne part pas comme un fichier : demandez une copie de tout ce qu\'il contient.', 'A folder does not travel like a file: ask for a copy of everything it contains.'],
   ['Quelque chose est parti, mais pas ce qui était demandé. Relisez la source (`site-club`, en entier) et la destination (`/var/www` sur `serveur.example.com`).', 'Something was sent, but not what was asked. Read the source (`site-club`, as a whole) and the destination (`/var/www` on `serveur.example.com`) again.'],
+  ['Il y a bien un `logo.png`, mais ce n\'est pas celui du serveur. Relisez l\'adresse du téléchargement.', 'There is a `logo.png`, but it is not the one from the server. Read the download address again.'],
+  ['`rsync` ferait très bien ce travail, mais il n\'est pas simulé ici. L\'autre commande de copie de la leçon suffit.', '`rsync` would do this job very well, but it is not simulated here. The other copy command of the lesson is enough.'],
   // Git
   ['Vous êtes dans ~/projets, un dépôt Git (branche main, 1 commit). Quelqu\'un y a travaillé un peu vite.', 'You are in ~/projets, a Git repository (main branch, 1 commit). Someone worked there a little too fast.'],
   ['Le dépôt Git a disparu. Cliquez sur « Réinitialiser » pour le retrouver.', 'The Git repository is gone. Click "Reset" to get it back.'],
@@ -66,6 +83,8 @@ export const MISSION_TERMINAL: readonly Entry[] = [
   ['`.gitignore` est enregistré, mais pas la page. Ajoutez-la dans un commit.', '`.gitignore` is recorded, but not the page. Add it in a commit.'],
   ['La branche est supprimée, mais son travail n\'était pas dans `main`. Cliquez sur « Réinitialiser » pour repartir du dépôt de départ.', 'The branch is deleted, but its work was not in `main`. Click "Reset" to start again from the original repository.'],
   ['La page est dans `main`. Il reste à vous placer sur `main` et à supprimer la branche.', 'The page is in `main`. All that remains is to move to `main` and delete the branch.'],
+  ['La faute de frappe est maintenant dans un commit : revenir au dernier commit ne la retire plus. Cliquez sur « Réinitialiser » et réparez avant d\'enregistrer.', 'The typing mistake is now in a commit: going back to the last commit no longer removes it. Click "Reset" and repair before recording.'],
+  ['Cette règle cache aussi `equipe.html`, que l\'on veut enregistrer. Visez seulement le journal.', 'This rule also hides `equipe.html`, which we want to record. Aim only at the log.'],
   // GitHub
   ['Vous êtes dans ~/projets, relié à GitHub. Vous avez un commit pas encore envoyé, et Alice a publié le sien entre-temps.', 'You are in ~/projets, connected to GitHub. You have a commit not pushed yet, and Alice published hers in the meantime.'],
   ['Votre envoi forcé a effacé le commit d\'Alice sur GitHub. C\'est exactement ce qu\'il ne faut jamais faire sur une branche partagée. Cliquez sur « Réinitialiser » pour lui rendre son travail.', 'Your forced push erased Alice\'s commit on GitHub. That is exactly what you must never do on a shared branch. Click "Reset" to give her work back.'],

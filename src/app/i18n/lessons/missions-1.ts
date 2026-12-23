@@ -19,11 +19,11 @@ export const MISSION_NAVIGATION_EN: Lessons = {
         { instruction: 'Only one of the three years contains a `clients` folder. Find which one, and go into that folder.', hint: 'Look at what each year contains before you move. A command can list a folder without entering it.' },
         {
           instruction: 'The folder looks empty. It is not: display the name of what it hides.',
-          instructionByEnv: { windows: 'Display everything this folder contains, hidden files included.' },
+          instructionByEnv: { windows: 'Display what this folder contains. A name that starts with a dot is hidden on Linux and macOS, not on Windows.' },
           hint: 'A name that starts with a dot only shows when you ask for it: an option of the command that lists.',
-          hintByEnv: { windows: 'A parameter of the command that lists forces hidden files to be shown.' },
+          hintByEnv: { windows: 'The command that lists is enough, with nothing more.' },
         },
-        { instruction: 'Your manager asks where this folder is. Display its full path.', hint: 'The very first command of the module answers “where am I?”.' },
+        { instruction: 'Your manager asks where this folder is. Display its full path.', hint: 'Three letters, for “print working directory”, the folder you work in. It is the answer to “where am I?”.' },
         { instruction: 'Job done: go back to your home folder.', hint: 'The shortest move of all: the command finds its way home on its own. A sign also stands for that folder.' },
       ],
       successMessage: 'Mission accomplished: you found a folder in unknown archives, saw what it was hiding, and found your way back. This is what people do when they arrive on any server.',
@@ -38,7 +38,7 @@ export const MISSION_PERMISSIONS_EN: Lessons = {
       { content: 'Last lesson of the module, with no command given. The `partage` folder is used by the whole team. Someone “opened everything so that it works”: a password can be read by anyone, a whole folder can be changed by everyone. It is up to you to put the locks back.' },
       { content: 'The rule is always the same: everyone gets **the right they need, and not one more**. You look first, then you fix, one item at a time, and you check.' },
       {
-        content: 'To take a right away without touching the others, say who, then minus, then what: `chmod go-w fichier` removes writing for the group and the others. With digits, you set everything at once.',
+        content: 'To take a right away without touching the others, say who, then minus, then what: `chmod o-r fichier` removes reading for the others. With digits, you set everything at once.',
         contentByEnv: { windows: 'To remove an account or a group from the rights of a file: `icacls notes.txt /remove "bob"`. The group that stands for everybody is called `Everyone`.' },
       },
     ],

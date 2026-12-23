@@ -3,6 +3,7 @@
  * is its own: none of them is in a lesson of the module, so nothing can be copied.
  */
 import type { FSNode, GitCommit, TerminalEnv, TerminalState } from './commands/types';
+import { activityOf } from './commands/activity';
 import { syncGit } from './commands/git';
 import { nodeAt, withNode } from './commands/gitTree';
 import { processesOf } from './commands/processes';
@@ -47,12 +48,14 @@ export const openShare: LessonSetup = {
 
 // ── Processus ──
 export const GREEDY = { pid: 4410, name: 'convertir', owner: 'user', load: { cpu: 97.2, mem: 3.1 } } as const;
-export const HEAVY = { pid: 4502, name: 'catalogue', owner: 'user', load: { cpu: 1.4, mem: 58.6 } } as const;
+export const HEAVY = { pid: 4502, name: 'catalogue', owner: 'user', load: { cpu: 0.2, mem: 58.6 } } as const;
 export const TWINS = 'synchro';
 /** A slow machine: one program takes the processor, another the memory, a third runs three times. */
 export const slowMachine: LessonSetup = {
   apply: (s) => ({
     ...s,
+    // `free` and `top` agree with the list: `catalogue` holds more than half of the memory.
+    activity: { ...activityOf(s), memory: { total: 7900, free: 290, cache: 500, held: { pid: HEAVY.pid, mib: Math.round(79 * HEAVY.load.mem) } }, load: [1.24, 1.18, 0.97] },
     processes: [...processesOf(s), HEAVY, GREEDY, ...[4611, 4623, 4637].map((pid) => ({ pid, name: TWINS, owner: 'user' as const, load: { cpu: 0.3, mem: 0.8 } }))],
   }),
   note: 'Cette machine rame. Le serveur `node` du site, lui, doit rester allumé.',

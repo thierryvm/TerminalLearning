@@ -74,6 +74,7 @@ function getContent(state: TerminalState, args: string[], deps: WindowsCmdDeps):
     if (!name.startsWith('-')) {
       // `a.txt, b.txt` is one value, a list: the comma glues the words together.
       if (file === undefined || file.endsWith(',') || name.startsWith(',')) file = (file ?? '') + args[i];
+      else return fail(`Get-Content: A positional parameter cannot be found that accepts argument '${args[i]}'.`);
       continue;
     }
     if (!(name in GET_CONTENT_PARAMS)) {
@@ -705,7 +706,7 @@ export function handleWindows(
       // Real PowerShell prints nothing on success; the info line says what changed.
       return {
         lines: [{ text: `Politique d'exécution définie sur ${policy} (portée ${scope}). Vérifiez avec Get-ExecutionPolicy.`, type: 'info' }],
-        newState: { ...newState, executionPolicy: policy },
+        newState: { ...newState, executionPolicy: policy, executionPolicyScope: scope },
       };
     }
 
@@ -844,7 +845,10 @@ export function handleWindows(
       return { ...runQueryUser(newState), newState };
 
     case 'takeown': {
+      if (env !== 'windows') return null;
       const fileArg = args.find((a) => !a.startsWith('/'));
+      if (!fileArg) return { lines: [{ text: 'ERROR: Invalid syntax. Mandatory option /F missing.\nType "TAKEOWN /?" for usage.', type: 'error' }], newState, status: 1 };
+      if (!nodeAt(newState.root, deps.resolve(newState, fileArg))) return { lines: [{ text: 'ERROR: The system cannot find the file specified.', type: 'error' }], newState, status: 1 };
       return { lines: [{ text: `SUCCESS: The file (or folder): "${fileArg ?? '.'}" now owned by "${newState.user}".`, type: 'success' }], newState };
     }
 

@@ -14,6 +14,11 @@ import { output, typedByHand } from './offensiveChecks';
 /** The command printed `text` itself: nobody typed it. */
 const shows = ({ command, lines }: ExerciseCheckContext, text: string): boolean => !typedByHand(command) && !command.includes(text) && output(lines).includes(text);
 const CLIENTS = ['archives', '2024', 'clients'];
+const noteLost = ({ state }: ExerciseCheckContext): string | undefined => (homeFileContent(state, ...CLIENTS, '.a-lire.txt') === undefined
+  ? 'La note ou son dossier n\'est plus à sa place. Cliquez sur « Réinitialiser » pour retrouver les archives.' : undefined);
+/** The path stands alone on its line, printed by the machine: the header of a list (`Directory: …`) is not an answer. */
+const showsPath = ({ command, lines }: ExerciseCheckContext): boolean => (!typedByHand(command) || /\$\{?PWD\b/i.test(command))
+  && output(lines).split('\n').some((l) => /[\\/]archives[\\/]2024[\\/]clients$/.test(l.trim()) && !/^\s*Directory:/.test(l));
 
 export const missionNavigation: Lesson = {
   id: 'mission-navigation',
@@ -45,26 +50,27 @@ export const missionNavigation: Lesson = {
         instruction: 'Entrez dans le dossier `archives`.',
         hint: 'Le verbe est « changer de dossier », en anglais et en deux lettres.',
         check: ({ state }) => inHomeDir(state, 'archives') || state.cwd.includes('archives'),
+        warn: noteLost,
       },
       {
         instruction: 'Une seule des trois années contient un dossier `clients`. Trouvez laquelle, et entrez dans ce dossier.',
         hint: 'Regardez ce que contient chaque année avant de vous déplacer. Une commande peut lister un dossier sans y entrer.',
         check: ({ state }) => inHomeDir(state, ...CLIENTS),
-        warn: ({ state }) => (state.cwd.length <= 2 && !state.cwd.includes('archives') ? 'Vous avez quitté les archives : retournez-y, puis descendez dans la bonne année.' : undefined),
+        warn: (ctx) => noteLost(ctx) ?? (ctx.state.cwd.length <= 2 && !ctx.state.cwd.includes('archives') ? 'Vous avez quitté les archives : retournez-y, puis descendez dans la bonne année.' : undefined),
       },
       {
         instruction: 'Le dossier a l\'air vide. Il ne l\'est pas : affichez le nom de ce qu\'il cache.',
-        instructionByEnv: { windows: 'Affichez tout ce que ce dossier contient, fichiers cachés compris.' },
+        instructionByEnv: { windows: 'Affichez ce que ce dossier contient. Un nom qui commence par un point se cache sous Linux et macOS, pas sous Windows.' },
         hint: 'Un nom qui commence par un point ne se montre que si on le demande : une option de la commande qui liste.',
-        hintByEnv: { windows: 'Un paramètre de la commande qui liste force l\'affichage des fichiers cachés.' },
+        hintByEnv: { windows: 'La commande qui liste suffit, sans rien de plus.' },
         check: (ctx) => shows(ctx, '.a-lire.txt'),
-        warn: ({ state }) => (inHomeDir(state, ...CLIENTS) ? undefined : 'Vous avez quitté le dossier `clients` de 2024 : c\'est là que la note est cachée.'),
+        warn: (ctx) => noteLost(ctx) ?? (inHomeDir(ctx.state, ...CLIENTS) ? undefined : 'Vous avez quitté le dossier `clients` de 2024 : c\'est là que la note est cachée.'),
       },
       {
         instruction: 'Votre responsable demande où se trouve ce dossier. Affichez son chemin complet.',
-        hint: 'La toute première commande du module répond à « où suis-je ? ».',
-        check: (ctx) => inHomeDir(ctx.state, ...CLIENTS) && !typedByHand(ctx.command) && output(ctx.lines).split('\n').some((l) => /[\\/]archives[\\/]2024[\\/]clients$/.test(l.trim())),
-        warn: ({ state }) => (inHomeDir(state, ...CLIENTS) ? undefined : 'Placez-vous d\'abord dans `archives/2024/clients` : la réponse dépend de l\'endroit où vous êtes.'),
+        hint: 'Trois lettres, pour « afficher le dossier de travail » en anglais. C\'est la réponse à « où suis-je ? ».',
+        check: (ctx) => inHomeDir(ctx.state, ...CLIENTS) && showsPath(ctx),
+        warn: (ctx) => noteLost(ctx) ?? (inHomeDir(ctx.state, ...CLIENTS) ? undefined : 'Placez-vous d\'abord dans `archives/2024/clients` : la réponse dépend de l\'endroit où vous êtes.'),
       },
       {
         instruction: 'Mission remplie : revenez dans votre dossier personnel.',
@@ -87,7 +93,11 @@ const missing = (state: TerminalState): string | undefined => {
 };
 const lostShare = ({ state }: ExerciseCheckContext): string | undefined =>
   missing(state) && `\`${missing(state)}\` n'est plus dans \`partage\`. Cliquez sur « Réinitialiser » pour retrouver le dossier de départ.`;
+/** The password is out of reach of the others: checked again at the end, a command on the whole folder opens it back. */
+const passwordSafe = ({ state, env }: ExerciseCheckContext): boolean => (env === 'windows' ? !missing(state) && !everyone(state, 'acces.txt') : homeFileMode(state, SHARED, 'acces.txt') === '-rw-------');
 const folderMode = (state: TerminalState): string => nodeAt(state.root, ['home', 'user', SHARED, 'factures'])?.permissions ?? '';
+
+const scriptsAllowed = (state: TerminalState): boolean => /^(remotesigned|unrestricted|bypass)$/i.test(state.executionPolicy ?? '');
 
 export const missionPermissions: Lesson = {
   id: 'mission-permissions',
@@ -107,7 +117,7 @@ export const missionPermissions: Lesson = {
     {
       type: 'tip',
       content:
-        'Pour retirer un droit sans toucher aux autres, dites qui, puis moins, puis quoi : `chmod go-w fichier` retire l\'écriture au groupe et aux autres. Avec des chiffres, vous fixez tout d\'un coup.',
+        'Pour retirer un droit sans toucher aux autres, dites qui, puis moins, puis quoi : `chmod o-r fichier` retire la lecture aux autres. Avec des chiffres, vous fixez tout d\'un coup.',
       contentByEnv: {
         windows: 'Pour retirer un compte ou un groupe des droits d\'un fichier : `icacls notes.txt /remove "bob"`. Le groupe qui désigne tout le monde s\'appelle `Everyone`.',
       },
@@ -132,8 +142,8 @@ export const missionPermissions: Lesson = {
         instructionByEnv: { windows: '`acces.txt` contient un mot de passe, et le groupe `Everyone` peut le modifier. Retirez à ce groupe tous ses droits sur le fichier.' },
         hint: 'Trois chiffres : lire et écrire pour vous, rien pour le groupe, rien pour les autres. C\'est le réglage d\'une clé privée.',
         hintByEnv: { windows: 'Le même outil, avec l\'option qui veut dire « retirer » en anglais, puis le nom du groupe.' },
-        check: ({ state, env }) => (env === 'windows' ? !missing(state) && !everyone(state, 'acces.txt') : homeFileMode(state, SHARED, 'acces.txt') === '-rw-------'),
-        warn: (ctx) => lostShare(ctx) ?? (ctx.env !== 'windows' && /^-[r-][w-][x-](?=.*[rwx])/.test(homeFileMode(ctx.state, SHARED, 'acces.txt') ?? '') && homeFileMode(ctx.state, SHARED, 'acces.txt') !== '-rw-rw-rw-'
+        check: passwordSafe,
+        warn: (ctx) => lostShare(ctx) ?? (ctx.env !== 'windows' && homeFileMode(ctx.state, SHARED, 'acces.txt') !== '-rw-rw-rw-'
           ? 'Les droits ont changé, mais ce n\'est pas encore ça : relisez-les. Vous : lire et écrire. Les autres : rien.' : undefined),
       },
       {
@@ -141,16 +151,17 @@ export const missionPermissions: Lesson = {
         instructionByEnv: { windows: 'Les scripts sont bloqués sur ce poste. Autorisez les vôtres, pour votre compte seulement.' },
         hint: 'La lettre du droit d\'exécution, à ajouter pour le propriétaire du fichier.',
         hintByEnv: { windows: 'La politique d\'exécution se règle pour une portée : la vôtre s\'appelle CurrentUser. La valeur choisie accepte vos scripts locaux.' },
-        check: ({ state, env }) => (env === 'windows' ? /^(remotesigned|unrestricted|bypass)$/i.test(state.executionPolicy ?? '') : /^-rwx.(?!w)..(?!w)/.test(homeFileMode(state, SHARED, 'relance.sh') ?? '')),
+        check: ({ state, env }) => (env === 'windows' ? scriptsAllowed(state) && /^currentuser$/i.test(state.executionPolicyScope ?? '') : /^-rwx.(?!w)..(?!w)/.test(homeFileMode(state, SHARED, 'relance.sh') ?? '')),
         warn: (ctx) => lostShare(ctx) ?? (ctx.env !== 'windows' && /^-rwx(?:.w|....w)/.test(homeFileMode(ctx.state, SHARED, 'relance.sh') ?? '')
-          ? 'Vous pouvez le lancer, mais d\'autres peuvent maintenant l\'écrire : ils décideraient de ce que vous exécutez.' : undefined),
+          ? 'Vous pouvez le lancer, mais d\'autres peuvent maintenant l\'écrire : ils décideraient de ce que vous exécutez.'
+          : ctx.env === 'windows' && scriptsAllowed(ctx.state) ? 'Les scripts sont autorisés, mais pas pour votre compte seulement : précisez la portée.' : undefined),
       },
       {
         instruction: '`comptes.txt` appartient à `root` : vous ne pouvez plus le modifier. Redevenez son propriétaire.',
         instructionByEnv: { windows: 'Prenez possession de `comptes.txt` : son ancien propriétaire a quitté l\'équipe.' },
         hint: 'Le nom de la commande est « changer de propriétaire », en abrégé. Seul l\'administrateur a le droit de donner un fichier.',
         hintByEnv: { windows: 'Un outil dont le nom veut dire « prendre possession », avec une option pour désigner le fichier.' },
-        check: ({ state, env, lines }) => !missing(state) && (env === 'windows' ? !printedError(lines) && /^SUCCESS:.*comptes\.txt/m.test(printed(lines)) : homeFileOwner(state, SHARED, 'comptes.txt') === 'user'),
+        check: ({ command, state, env, lines }) => !missing(state) && (env === 'windows' ? !typedByHand(command) && !printedError(lines) && /^SUCCESS:.*comptes\.txt/m.test(printed(lines)) : homeFileOwner(state, SHARED, 'comptes.txt') === 'user'),
         warn: (ctx) => lostShare(ctx) ?? (/Operation not permitted/.test(printed(ctx.lines)) ? 'Refusé : le fichier est à `root`, et vous êtes un compte ordinaire. Demandez à passer administrateur, pour cette commande seulement.' : undefined),
       },
       {
@@ -158,8 +169,9 @@ export const missionPermissions: Lesson = {
         instructionByEnv: { windows: 'Dernière porte : le groupe `Everyone` peut tout effacer dans le dossier `factures`. Retirez-lui ses droits.' },
         hint: 'Un seul droit est en trop, chez le groupe et chez les autres. Retirez-le, ou écrivez les trois chiffres habituels d\'un dossier.',
         hintByEnv: { windows: 'Même geste que pour `acces.txt`, sur un dossier.' },
-        check: ({ state, env }) => !missing(state) && (env === 'windows' ? !everyone(state, 'factures') : folderMode(state) === 'drwxr-xr-x'),
-        warn: (ctx) => lostShare(ctx) ?? (ctx.env !== 'windows' && !['drwxrwxrwx', 'drwxr-xr-x'].includes(folderMode(ctx.state))
+        check: (ctx) => !missing(ctx.state) && passwordSafe(ctx) && (ctx.env === 'windows' ? !everyone(ctx.state, 'factures') : folderMode(ctx.state) === 'drwxr-xr-x'),
+        warn: (ctx) => lostShare(ctx) ?? (!passwordSafe(ctx) ? '`acces.txt` s\'est rouvert : une commande lancée sur tout le dossier change aussi les fichiers déjà réglés. Refermez-le.'
+          : ctx.env !== 'windows' && !['drwxrwxrwx', 'drwxr-xr-x'].includes(folderMode(ctx.state))
           ? 'Le dossier a changé, mais relisez ses droits : vous gardez tout, le groupe et les autres peuvent lire et entrer, sans écrire.' : undefined),
       },
     ],
@@ -168,15 +180,18 @@ export const missionPermissions: Lesson = {
 };
 
 const twins = (state: TerminalState): number => processesOf(state).filter((p) => p.name === TWINS).length;
-/** The web server or the learner's own work went with the rest: nothing here starts it again. */
+/** The web server or the colleague's work went with the rest: nothing here starts it again. */
 const tooMany = ({ state }: ExerciseCheckContext): string | undefined =>
-  processRunning(state, 'node') ? undefined : 'Le serveur `node` est arrêté aussi : le site ne répond plus. Cliquez sur « Réinitialiser » pour repartir de la machine de départ.';
+  (!processRunning(state, 'node') ? 'Le serveur `node` est arrêté aussi : le site ne répond plus. Cliquez sur « Réinitialiser » pour repartir de la machine de départ.'
+    : !processRunning(state, HEAVY.name) ? '`catalogue` est arrêté aussi : c\'est le logiciel de votre collègue, et son travail en cours est perdu. Cliquez sur « Réinitialiser » pour repartir de la machine de départ.' : undefined);
 /** The names of the two programs looked for, first on the list of what the command printed. */
 const listed = (ctx: ExerciseCheckContext, name: string, other: string): boolean => {
   const text = output(ctx.lines);
   const [at, after] = [text.indexOf(name), text.indexOf(other)];
   return !typedByHand(ctx.command) && !ctx.command.includes(name) && at >= 0 && (after < 0 || at < after);
 };
+/** Sorted by memory: by number `node` comes first, by processor `synchro` does. */
+const byMemory = (ctx: ExerciseCheckContext): boolean => listed(ctx, HEAVY.name, TWINS) && listed(ctx, HEAVY.name, 'node');
 
 export const missionProcessus: Lesson = {
   id: 'mission-processus',
@@ -215,14 +230,14 @@ export const missionProcessus: Lesson = {
         instruction: 'Arrêtez ce programme, et lui seul.',
         hint: 'Son numéro est dans la colonne PID. Une demande d\'arrêt simple suffit.',
         hintByEnv: { windows: 'Son numéro est dans la colonne Id. Le verbe est « Stop ».' },
-        check: ({ state }) => !processRunning(state, GREEDY.name) && processRunning(state, 'node'),
+        check: ({ state }) => !processRunning(state, GREEDY.name) && processRunning(state, 'node') && processRunning(state, HEAVY.name),
         warn: tooMany,
       },
       {
         instruction: 'C\'est mieux, mais la mémoire reste pleine. Trouvez le programme qui en occupe le plus : affichez-le en tête de liste.',
         hint: 'La même liste, triée sur une autre colonne.',
-        check: (ctx) => listed(ctx, HEAVY.name, TWINS) || !processRunning(ctx.state, HEAVY.name),
-        warn: tooMany,
+        check: byMemory,
+        warn: (ctx) => tooMany(ctx) ?? (output(ctx.lines).includes(HEAVY.name) && !byMemory(ctx) ? 'La liste est là, mais elle n\'est pas triée par mémoire : le programme qui en occupe le plus doit être en tête.' : undefined),
       },
       {
         instruction: 'Celui-là, c\'est le logiciel de votre collègue, en plein travail : on n\'y touche pas. Mais `synchro` tourne trois fois. Arrêtez les trois, en une seule commande.',
@@ -230,8 +245,7 @@ export const missionProcessus: Lesson = {
         hintByEnv: { windows: 'La commande d\'arrêt accepte un nom à la place d\'un numéro.' },
         check: ({ state }) => twins(state) === 0 && processRunning(state, HEAVY.name) && processRunning(state, 'node'),
         warn: (ctx) => tooMany(ctx)
-          ?? (!processRunning(ctx.state, HEAVY.name) ? 'Le logiciel de votre collègue est arrêté, et son travail avec. Cliquez sur « Réinitialiser » pour repartir de la machine de départ.'
-            : twins(ctx.state) < 3 ? 'Il en reste. En vrai, on finirait à la main ; essayez de viser les autres d\'un coup.' : undefined),
+          ?? (twins(ctx.state) < 3 ? 'Il en reste. En vrai, on finirait à la main ; essayez de viser les autres d\'un coup.' : undefined),
       },
       {
         instruction: 'Vérifiez avant de rappeler votre collègue : affichez ce qui tourne encore.',

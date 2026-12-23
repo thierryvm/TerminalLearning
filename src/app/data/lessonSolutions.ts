@@ -27,7 +27,7 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
   'navigation/cd': { all: ['cd Documents'], windows: ['cd Documents'] },
   'navigation/mission-navigation': {
     all: ['cd archives', 'cd 2024/clients', 'ls -a', 'pwd', 'cd ~'],
-    windows: ['cd archives', 'cd 2024\\clients', 'Get-ChildItem -Force', 'Get-Location', 'cd ~'],
+    windows: ['cd archives', 'cd 2024\\clients', 'Get-ChildItem', 'Get-Location', 'cd ~'],
   },
   // ── fichiers ──
   'fichiers/mkdir': { all: ['mkdir test'], windows: ['mkdir test'] },
@@ -140,7 +140,7 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
   },
   'redirection/mission-redirection': {
     all: ['grep -h ERREUR lundi.log mardi.log > erreurs.txt', 'grep -c ERREUR erreurs.txt >> erreurs.txt', 'cat lundi.log mardi.log mercredi.log > tout.txt 2> manque.txt', 'grep "lecteur de carte" tout.txt | tee lecteur.txt'],
-    windows: ['Get-Content lundi.log, mardi.log | Select-String ERREUR > erreurs.txt', '(Get-Content erreurs.txt).Count >> erreurs.txt', 'Get-Content lundi.log, mardi.log, mercredi.log > tout.txt 2> manque.txt', 'Get-Content tout.txt | Select-String "lecteur de carte" | Tee-Object lecteur.txt'],
+    windows: ['Get-Content lundi.log, mardi.log | Select-String ERREUR > erreurs.txt', '(Select-String ERREUR erreurs.txt).Count >> erreurs.txt', 'Get-Content lundi.log, mardi.log, mercredi.log > tout.txt 2> manque.txt', 'Get-Content tout.txt | Select-String "lecteur de carte" | Tee-Object lecteur.txt'],
   },
   // ── variables ──
   'variables/env-vars': { all: ['export GREETING=Hello'], windows: ['$env:GREETING = "Hello"'] },

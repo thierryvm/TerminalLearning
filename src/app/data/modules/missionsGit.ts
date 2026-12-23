@@ -4,6 +4,7 @@
  */
 import type { ExerciseCheckContext, Lesson } from '../curriculum';
 import type { TerminalState } from '../commands/types';
+import { ignoredBy, nodeAt, parseIgnore } from '../commands/gitTree';
 import { branchContains, hasConflictMarkers, onServer, printed, pushed, repoFile } from '../exerciseSteps';
 import { bothChanged, messyRepo, THEIR_TITLE, THEIRS, YOURS } from '../missionsSetup';
 import { output, typedByHand } from './offensiveChecks';
@@ -14,21 +15,28 @@ const recorded = (state: TerminalState, branch: string): Record<string, string> 
   const git = state.git;
   return git?.objects?.[git.refs?.[branch] ?? '']?.tree ?? {};
 };
-const repaired = (state: TerminalState): boolean => repoFile(state, 'README.md') === recorded(state, 'main')['README.md'];
+/** The README.md of the very first commit: a later one may have recorded the typing mistake. */
+const original = (state: TerminalState): string | undefined => Object.values(state.git?.objects ?? {}).find((c) => !c.parents?.length)?.tree?.['README.md'];
+const repaired = (state: TerminalState): boolean => repoFile(state, 'README.md') === original(state);
+const mistakeRecorded = (state: TerminalState): string | undefined => (recorded(state, 'main')['README.md'] !== original(state)
+  ? 'La faute de frappe est maintenant dans un commit : revenir au dernier commit ne la retire plus. Cliquez sur « Réinitialiser » et réparez avant d\'enregistrer.' : undefined);
+const noRepository = ({ state }: ExerciseCheckContext): string | undefined => (!state.git?.initialized || !nodeAt(state.root, ['home', 'user', 'projets', '.git']) ? 'Le dépôt Git a disparu. Cliquez sur « Réinitialiser » pour le retrouver.' : undefined);
 /** Nobody can bring these back: the page was never recorded, or the repository is gone. */
-const workLost = ({ state }: ExerciseCheckContext): string | undefined => (!state.git?.initialized ? 'Le dépôt Git a disparu. Cliquez sur « Réinitialiser » pour le retrouver.'
-  : repoFile(state, 'equipe.html') === null && !Object.values(state.git.objects ?? {}).some((c) => c.tree?.['equipe.html']) ? '`equipe.html` a disparu, et Git ne l\'avait jamais enregistré. Cliquez sur « Réinitialiser » pour le retrouver.' : undefined);
+const workLost = (ctx: ExerciseCheckContext): string | undefined => noRepository(ctx) ?? (repoFile(ctx.state, 'equipe.html') === null && !Object.values(ctx.state.git?.objects ?? {}).some((c) => c.tree?.['equipe.html']) ? '`equipe.html` a disparu, et Git ne l\'avait jamais enregistré. Cliquez sur « Réinitialiser » pour le retrouver.' : undefined);
 const logRecorded = (state: TerminalState): boolean => Object.values(state.git?.objects ?? {}).some((c) => c.tree?.['essai.log'] !== undefined);
 const LOG_RECORDED = '`essai.log` est entré dans un commit : l\'ignorer maintenant ne l\'en sort pas. Cliquez sur « Réinitialiser » et ignorez-le avant d\'enregistrer.';
+const hides = (rules: string, path: string): boolean => ignoredBy(parseIgnore(rules), path, false) !== null;
 /** `git status` no longer mentions the log, and the rule that was there still protects `.env`. */
 const logIgnored = (state: TerminalState): boolean => {
-  const rules = (repoFile(state, '.gitignore') ?? '').split('\n').map((l) => l.trim());
-  return rules.includes('.env') && rules.some((r) => /^\/?(\*\.log|essai\.log|essai\.\*|essai\*|\*\*\/\*\.log)$/.test(r)) && state.git?.index?.['essai.log'] === undefined;
+  const rules = repoFile(state, '.gitignore') ?? '';
+  return hides(rules, '.env') && hides(rules, 'essai.log') && !hides(rules, 'equipe.html') && state.git?.index?.['essai.log'] === undefined;
 };
 const teamPage = (state: TerminalState, branch: string): boolean => {
   const tree = recorded(state, branch);
-  return tree['equipe.html'] !== undefined && /\.log|essai/.test(tree['.gitignore'] ?? '') && tree['essai.log'] === undefined;
+  return tree['equipe.html'] !== undefined && hides(tree['.gitignore'] ?? '', 'essai.log') && tree['essai.log'] === undefined;
 };
+
+const ON_MAIN = 'Le commit est parti sur `main`, pas sur la branche. Cliquez sur « Réinitialiser » pour repartir du dépôt de départ.';
 
 export const missionGit: Lesson = {
   id: 'mission-git',
@@ -60,35 +68,37 @@ export const missionGit: Lesson = {
         instruction: '`README.md` a changé depuis le dernier commit. Affichez ce qui a changé, ligne par ligne.',
         hint: 'Git a une commande qui montre la différence, et son nom est l\'abréviation de ce mot en anglais.',
         check: (ctx) => /^\+azerty/m.test(printed(ctx.lines)) || (!typedByHand(ctx.command) && repaired(ctx.state)),
-        warn: workLost,
+        warn: (ctx) => workLost(ctx) ?? mistakeRecorded(ctx.state),
       },
       {
         instruction: 'Tout le texte a été remplacé par une faute de frappe. Remettez `README.md` comme au dernier commit.',
         hint: '« Restaurer », en anglais, puis le nom du fichier.',
-        check: ({ state }) => repaired(state),
-        warn: workLost,
+        check: ({ state }) => repaired(state) && !mistakeRecorded(state),
+        warn: (ctx) => workLost(ctx) ?? mistakeRecorded(ctx.state),
       },
       {
         instruction: '`essai.log` n\'a rien à faire dans Git. Faites que Git ne le propose plus, sans le supprimer et sans perdre les règles existantes.',
         hint: 'La liste des fichiers à ignorer est un fichier du dépôt. Lisez-le, puis ajoutez une ligne à la suite.',
         check: ({ state }) => logIgnored(state) && repoFile(state, 'essai.log') !== null,
         warn: (ctx) => workLost(ctx) ?? (logRecorded(ctx.state) ? LOG_RECORDED
-          : !(repoFile(ctx.state, '.gitignore') ?? '').includes('.env') ? 'La règle qui protégeait `.env` a disparu : ce fichier garde des secrets. Remettez-la, sur sa propre ligne.'
+          : !hides(repoFile(ctx.state, '.gitignore') ?? '', '.env') ? 'La règle qui protégeait `.env` a disparu : ce fichier garde des secrets. Remettez-la, sur sa propre ligne.'
             : repoFile(ctx.state, 'essai.log') === null ? 'Le journal est supprimé, alors qu\'on voulait seulement que Git l\'ignore. Cliquez sur « Réinitialiser » pour le retrouver.'
-              : ctx.state.git?.index?.['essai.log'] !== undefined ? '`essai.log` est déjà dans la zone de préparation : Git le suit. Retirez-l\'en d\'abord.' : undefined),
+              : ctx.state.git?.index?.['essai.log'] !== undefined ? '`essai.log` est déjà dans la zone de préparation : Git le suit. Retirez-l\'en d\'abord.'
+                : hides(repoFile(ctx.state, '.gitignore') ?? '', 'equipe.html') ? 'Cette règle cache aussi `equipe.html`, que l\'on veut enregistrer. Visez seulement le journal.' : undefined),
       },
       {
         instruction: 'On ne travaille pas directement sur `main`. Créez la branche `feature/equipe` et passez dessus.',
         hint: 'Une seule commande crée la branche et y bascule, avec une option.',
-        check: ({ state }) => state.git?.branch === TEAM,
-        warn: (ctx) => workLost(ctx) ?? (ctx.state.git?.branches.includes(TEAM) ? 'La branche existe, mais vous êtes encore sur `main`. Basculez dessus.' : undefined),
+        check: ({ state }) => state.git?.branch === TEAM && recorded(state, 'main')['equipe.html'] === undefined,
+        warn: (ctx) => workLost(ctx) ?? (recorded(ctx.state, 'main')['equipe.html'] !== undefined ? ON_MAIN
+          : ctx.state.git?.branches.includes(TEAM) ? 'La branche existe, mais vous êtes encore sur `main`. Basculez dessus.' : undefined),
       },
       {
         instruction: 'Enregistrez `equipe.html` et `.gitignore` dans un commit de cette branche.',
         hint: 'Deux temps : préparer les fichiers, puis enregistrer avec un message court.',
-        check: ({ state }) => teamPage(state, TEAM),
+        check: ({ state, command }) => teamPage(state, TEAM) && (recorded(state, 'main')['equipe.html'] === undefined || /\bmerge\b/.test(command)),
         warn: (ctx) => workLost(ctx) ?? (logRecorded(ctx.state) ? LOG_RECORDED
-          : teamPage(ctx.state, 'main') ? 'Le commit est parti sur `main`, pas sur la branche. Cliquez sur « Réinitialiser » pour repartir du dépôt de départ.'
+          : teamPage(ctx.state, 'main') ? ON_MAIN
             : recorded(ctx.state, TEAM)['equipe.html'] !== undefined ? 'La page est enregistrée, mais pas la nouvelle règle de `.gitignore`. Ajoutez-la dans un commit.'
               : recorded(ctx.state, TEAM)['.gitignore'] !== recorded(ctx.state, 'main')['.gitignore'] ? '`.gitignore` est enregistré, mais pas la page. Ajoutez-la dans un commit.' : undefined),
       },
@@ -109,9 +119,10 @@ const TITLE_KEPT = (state: TerminalState): boolean => {
   return page.includes(THEIR_TITLE) && !hasConflictMarkers(page) && (page.match(/<title>/g) ?? []).length === 1;
 };
 /** Alice's commit is no longer on the server: a forced push wiped it. */
-const overwritten = ({ state }: ExerciseCheckContext): string | undefined => (onServer(state, 'origin/main') !== THEIRS && !branchContains(state, 'main', THEIRS)
+const overwritten = (ctx: ExerciseCheckContext): string | undefined => noRepository(ctx) ?? forced(ctx);
+const forced = ({ state }: ExerciseCheckContext): string | undefined => (onServer(state, 'origin/main') !== THEIRS && !branchContains(state, 'main', THEIRS)
   ? 'Votre envoi forcé a effacé le commit d\'Alice sur GitHub. C\'est exactement ce qu\'il ne faut jamais faire sur une branche partagée. Cliquez sur « Réinitialiser » pour lui rendre son travail.' : undefined);
-const yoursLost = ({ state }: ExerciseCheckContext): string | undefined => (state.git?.refs?.main && !branchContains(state, 'main', YOURS) && !branchContains(state, 'main', THEIRS)
+const yoursLost = ({ state }: ExerciseCheckContext): string | undefined => (state.git?.refs?.main && !branchContains(state, 'main', YOURS)
   ? 'Votre commit n\'est plus dans `main`. Cliquez sur « Réinitialiser » pour repartir du dépôt de départ.' : undefined);
 
 export const missionGithub: Lesson = {
@@ -144,18 +155,18 @@ export const missionGithub: Lesson = {
         instruction: 'Récupérez ce qui a été publié sur GitHub, sans rien changer à vos fichiers.',
         hint: 'Il existe deux commandes pour recevoir : l\'une fusionne aussitôt, l\'autre non. Prenez la seconde.',
         check: ({ state }) => state.git?.remoteRefs?.['origin/main'] === THEIRS,
-        warn: (ctx) => overwritten(ctx) ?? (/\[rejected\]/.test(printed(ctx.lines)) ? 'GitHub refuse : il a un commit que vous n\'avez pas. Commencez par le recevoir.' : undefined),
+        warn: (ctx) => overwritten(ctx) ?? yoursLost(ctx) ?? (/\[rejected\]/.test(printed(ctx.lines)) ? 'GitHub refuse : il a un commit que vous n\'avez pas. Commencez par le recevoir.' : undefined),
       },
       {
         instruction: 'Avant d\'intégrer quoi que ce soit, lisez : affichez le message du commit d\'Alice.',
         hint: 'L\'historique peut s\'afficher pour une autre branche que la vôtre : celle du serveur s\'appelle `origin/main`.',
-        check: (ctx) => (!typedByHand(ctx.command) && output(ctx.lines).includes('ajoute la ville au titre')) || Boolean(ctx.state.git?.merge) || branchContains(ctx.state, 'main', THEIRS),
-        warn: overwritten,
+        check: (ctx) => (!typedByHand(ctx.command) && !yoursLost(ctx) && output(ctx.lines).includes('ajoute la ville au titre')) || Boolean(ctx.state.git?.merge) || (branchContains(ctx.state, 'main', THEIRS) && branchContains(ctx.state, 'main', YOURS)),
+        warn: (ctx) => overwritten(ctx) ?? yoursLost(ctx),
       },
       {
         instruction: 'Intégrez le travail d\'Alice dans votre branche `main`. Git va s\'arrêter sur un conflit : c\'est prévu.',
         hint: 'Le verbe est « fusionner », suivi du nom de la branche du serveur.',
-        check: ({ state }) => Boolean(state.git?.merge) || branchContains(state, 'main', THEIRS),
+        check: ({ state }) => Boolean(state.git?.merge) || (branchContains(state, 'main', THEIRS) && branchContains(state, 'main', YOURS)),
         warn: (ctx) => overwritten(ctx) ?? yoursLost(ctx),
       },
       {

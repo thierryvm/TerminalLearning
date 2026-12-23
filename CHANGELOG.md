@@ -13,7 +13,7 @@
 
 **La décision :** chacun finit par une situation à démêler. Un dossier perdu dans des archives, un mot de passe lisible par tous, une machine qui rame, un script pour toutes les équipes, un site à mettre en ligne, un conflit avec une collègue. Le but est donné, avec des pistes, jamais la commande. Le site regarde le résultat, et prévient quand un geste détruit le travail de quelqu'un.
 
-**L'impact :** 19 modules, 134 leçons, et chaque module a sa mission ou son projet. Au passage, `scp` refuse un dossier sans l'option `-r`, comme le vrai.
+**L'impact :** 19 modules, 134 leçons, et chaque module a sa mission ou son projet. Un relecteur a tapé environ 2 000 autres réponses avant la mise en ligne : des réponses justes étaient refusées, des fausses passaient. Elles sont devenues des tests. Au passage, `scp` refuse un dossier sans l'option `-r`, comme le vrai.
 
 ---
 
