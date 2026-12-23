@@ -99,7 +99,15 @@ export class Phone {
     return this.onScreen(async () => {
       const el = this.named(name, types);
       await el.waitForExist({ timeout: 15_000, timeoutMsg: `iOS does not show « ${name} »` });
-      return this.browser.getElementRect(await el.elementId);
+      // A person aims at something that stands still: wait until two readings agree.
+      let rect = await this.browser.getElementRect(await el.elementId);
+      for (let tries = 0; tries < 20; tries++) {
+        await this.browser.pause(250);
+        const next = await this.browser.getElementRect(await el.elementId);
+        if (next.x === rect.x && next.y === rect.y && next.width === rect.width && next.height === rect.height) return next;
+        rect = next;
+      }
+      throw new Error(`« ${name} » never stops moving`);
     });
   }
 

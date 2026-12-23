@@ -39,7 +39,10 @@ async function openTerminal(path = LESSON) {
   // On an iPhone SE the command line starts just below the fold: a person scrolls or taps the text.
   await phone.read(() => { const log = document.querySelector('[role="log"]'); if (log) log.scrollTop = log.scrollHeight; });
   await phone.tap(INPUT, ['TextField']);
-  await phone.until('the keyboard opens', async () => (await phone.keyboard()) !== null);
+  // Two separate steps, to know which one failed: the tap reaches the field, then iOS brings its
+  // keyboard, which takes a while the very first time on a brand new iPhone.
+  await phone.until('the tap puts the cursor in the command line', inputFocused);
+  await phone.until('the keyboard opens', async () => (await phone.keyboard()) !== null, 60_000);
   await phone.dismissTips();
 }
 
