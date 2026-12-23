@@ -29,6 +29,7 @@ vi.mock('../lib/supabase', () => ({
 
 import { AuthProvider } from '../app/context/AuthContext';
 import { CAREER_PATH_KEY } from '../app/lib/careerPathChoice';
+import { LOOK_KEY, keepLook } from '../app/lib/terminalLook';
 
 beforeEach(() => {
   clearAi.mockClear();
@@ -59,6 +60,13 @@ describe('AuthContext — SIGNED_OUT from the auth listener', () => {
     const listener = await mountAndGetListener();
     listener('SIGNED_OUT', null);
     await waitFor(() => expect(localStorage.getItem(CAREER_PATH_KEY)).toBeNull());
+  });
+
+  it('forgets the terminal look the previous learner kept', async () => {
+    const listener = await mountAndGetListener();
+    keepLook('linux', { vars: { PS1: 'moi > ' } });
+    listener('SIGNED_OUT', null);
+    await waitFor(() => expect(localStorage.getItem(LOOK_KEY)).toBeNull());
   });
 
   it('leaves the AI data alone on other events', async () => {

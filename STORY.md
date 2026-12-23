@@ -840,6 +840,12 @@ Le robot a appuyé sur `|`. Rien. La capture montrait pourquoi : les boutons flo
 
 Il a fallu commencer par le terminal, qui répondait « non simulé » à la moindre boucle. Puis écrire les leçons, avec une idée fixe : une boucle ne rend pas seulement rapide, elle rend aussi les erreurs rapides. La leçon sur le renommage laisse donc l'élève perdre des photos fictives, si toutes reçoivent le même nom. Après cela, l'essai à blanc n'a plus besoin d'être recommandé.
 
+### « Est-ce qu'il peut le garder ? » (23 décembre 2026)
+
+La question de Thierry tenait en une phrase : l'élève qui a relooké son terminal, est-ce qu'il le retrouve dans les autres leçons ? Non. On lui apprenait à décorer sa chambre, puis on le changeait de chambre.
+
+Garder tout aurait été facile, et faux : un raccourci oublié peut faire réussir ou échouer un exercice sans que personne comprenne pourquoi. Le look suit donc comme un vêtement, posé sur le terminal. En dessous, l'exercice ne voit aucune différence.
+
 ---
 
 ## Épilogue ouvert

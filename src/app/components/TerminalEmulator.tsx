@@ -1,8 +1,9 @@
 import { useState, useRef, useEffect, useCallback, useMemo, useId, startTransition, type CSSProperties } from 'react';
 import { ENV_GLOW } from './landing/envGlow';
 import { keygenDialog, type Question, type Turn } from '../data/keygenDialog';
-import { TerminalState, OutputLine, type CommandOutput, processCommand, getPrompt, customPrompt, getTabCompletions, createInitialState } from '../data/terminalEngine';
+import { TerminalState, OutputLine, type CommandOutput, processCommand, getPrompt, customPrompt, keptPrompt, getTabCompletions, createInitialState } from '../data/terminalEngine';
 import { accountOf } from '../data/commands/account';
+import type { TerminalLook } from '../data/commands/lookShape';
 import type { SelectedEnvironment } from '../context/EnvironmentContext';
 import { spliceAtSelection } from './terminalKeyInsert';
 import { TerminalKeyBar } from './TerminalKeyBar';
@@ -109,6 +110,8 @@ interface TerminalEmulatorProps {
    * `onCommand` still receives what the engine printed, which is what exercises check.
    */
   localize?: (text: string, typed: string) => string;
+  /** The look the learner kept. Drawn over the lesson, never written in its state; a prompt set in the lesson wins. */
+  look?: TerminalLook | null;
   /** Leave room at the end of the mobile key bar for the AI tutor button. */
   reserveKeyBarEnd?: boolean;
 }
@@ -160,7 +163,7 @@ function useCoarsePointer(): boolean {
   return coarse;
 }
 
-export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className = '', environment = 'linux', initialState, localize, reserveKeyBarEnd = false }: TerminalEmulatorProps) {
+export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className = '', environment = 'linux', initialState, localize, look, reserveKeyBarEnd = false }: TerminalEmulatorProps) {
   const [termState, setTermState] = useState<TerminalState>(initialState ?? (() => createInitialState(environment)));
   const [lines, setLines] = useState<TerminalLine[]>(() => {
     const welcome = welcomeMessage ?? ENV_MOTD[environment];
@@ -220,9 +223,9 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
   const activeState = termState;
   // Read once per new line, like a shell: a clock in the prompt does not tick while typing.
   const prompt = useMemo<Prompt>(
-    () => customPrompt(activeState, environment) ?? getPrompt(activeState, environment),
+    () => customPrompt(activeState, environment) ?? (look && keptPrompt(activeState, environment, look)) ?? getPrompt(activeState, environment),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `lines`: Enter on an empty line draws a new prompt
-    [activeState, environment, lines],
+    [activeState, environment, look, lines],
   );
 
   // Shows what a line printed, lets the exercise judge it and keeps the state it left.

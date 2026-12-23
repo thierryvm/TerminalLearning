@@ -840,6 +840,12 @@ The robot pressed `|`. Nothing. The screenshot showed why: Safari's floating but
 
 The terminal had to come first, since it answered “not simulated” to the smallest loop. Then came the lessons, with one fixed idea: a loop does not only make you fast, it makes your mistakes fast too. So the lesson on renaming lets the learner lose made-up photos, if they all get the same name. After that, the dry run needs no recommending.
 
+### "Will they be able to keep it?" (23 December 2026)
+
+Thierry's question fitted in one sentence: do learners who restyled their terminal find it again in the other lessons? No. We taught them to decorate their room, then moved them to another one.
+
+Keeping everything would have been easy, and wrong: a forgotten shortcut can make an exercise pass or fail without anyone understanding why. So the look follows like a piece of clothing, laid over the terminal. Underneath, the exercise sees no difference.
+
 ---
 
 ## Open epilogue
