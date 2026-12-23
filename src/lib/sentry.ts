@@ -24,6 +24,8 @@ export const SCRUB_PATTERNS = [
   { pattern: /eyJ[A-Za-z0-9_\-]{50,}/gi, label: 'jwt' },
   // A certificate id is a bearer link (migration 044): it never leaves for a third party.
   { pattern: /(?<=\/attestation\/)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, label: 'certificate_id' },
+  // A Moodle launch ticket (ADR-011) is moved out of the URL before Sentry starts; belt and braces.
+  { pattern: /(?<=ticket=)[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g, label: 'lti_ticket' },
   { pattern: /sk-[a-zA-Z0-9_\-]{20,}/gi, label: 'generic_api_key' },
 ];
 

@@ -5,7 +5,7 @@
  *          ◀─(2) 302 to the platform's auth URL, with state + nonce,
  *                and a signed, short-lived state cookie
  *   Moodle ──(3) form_post id_token + state──▶ /api/lti/launch
- *          ◀─(4) 303 to /lti/lancement#ticket=… (signed launch ticket)
+ *          ◀─(4) 303 to /app/lti#ticket=… (signed launch ticket)
  *
  * Everything here is pure (no env, no network): the endpoints pass the secret,
  * the platform lookup and the clock in, so the whole flow is tested against a
@@ -39,10 +39,11 @@ type JwksResolver = NonNullable<Parameters<typeof verifyJwt>[1]['jwksResolver']>
 
 /** How long a login may take before its launch comes back (state cookie, ticket). */
 export const STATE_TTL_MS = 10 * 60_000;
-export const TICKET_TTL_MS = 2 * 60_000;
+/** Long enough to sign in to Terminal Learning before linking (single use in base). */
+export const TICKET_TTL_MS = 10 * 60_000;
 export const BIND_COOKIE = '__Host-tl_lti_bind';
 export const LAUNCH_PATH = '/api/lti/launch';
-export const TICKET_PAGE_PATH = '/lti/lancement';
+export const TICKET_PAGE_PATH = '/app/lti';
 const COOKIE_PREFIX = '__Secure-tl_lti_';
 const MIN_SECRET_LENGTH = 32;
 
@@ -130,7 +131,7 @@ function cookie(name: string, value: string, maxAgeSec: number): string {
   return `${name}=${value}; Path=${LAUNCH_PATH}; Max-Age=${maxAgeSec}; HttpOnly; Secure; SameSite=None; Partitioned`;
 }
 
-function readCookie(header: string | undefined, name: string): string | null {
+export function readCookie(header: string | undefined, name: string): string | null {
   if (!header) return null;
   for (const part of header.split(';')) {
     const eq = part.indexOf('=');

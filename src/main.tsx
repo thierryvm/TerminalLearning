@@ -5,7 +5,10 @@ import './styles/index.css';
 import { initSentry } from './lib/sentry.ts';
 import { isStaleChunkError, reloadOnceForStaleChunk } from './app/lib/lazyWithRetry.ts';
 import { purgeExpiredAgeBlock } from './lib/auth/ageGate.ts';
+import { stashLtiTicket } from './lib/lti/ticketStash.ts';
 
+// Before Sentry: a Moodle launch ticket never stays in the address bar.
+stashLtiTicket();
 initSentry();
 
 // THI-340 — erase an expired age-gate block on the first visit on or after the
