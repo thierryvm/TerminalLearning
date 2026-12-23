@@ -81,6 +81,7 @@ export const ROADMAP_AVAILABLE: readonly RoadmapGroup[] = [
       '8 parcours métier, reliés aux leçons qui comptent pour chacun',
       'Tout le site et l\'application en français et en anglais',
       'Un espace enseignant sur demande : classes, code d\'invitation, devoirs',
+      'Des épreuves sans indice pour valider les niveaux 1 et 2 de chaque parcours métier',
       'Des leçons réussies vérifiées par le serveur, visibles par l\'enseignant',
       'Des évaluations de l\'enseignant et une attestation à partager',
     ],
@@ -98,16 +99,17 @@ export const ROADMAP_AVAILABLE: readonly RoadmapGroup[] = [
 
 export const ROADMAP_IN_PROGRESS: readonly RoadmapGroup[] = [
   {
-    group: 'Hacking éthique : attaquer pour mieux défendre',
+    group: 'Des parcours métier qui valident',
     items: [
-      'Des épreuves sans indice, puis un certificat',
+      'Le niveau 3 des épreuves, le plus exigeant, pour les 8 métiers',
+      'Un certificat quand un niveau est réussi',
     ],
   },
   {
-    group: 'Des parcours métier qui valident',
+    group: 'Moodle pour les écoles',
     items: [
-      'L\'épreuve du niveau 1 est en ligne ; les niveaux 2 et 3 arrivent',
-      'Un certificat quand un niveau est réussi',
+      'Lancer Terminal Learning depuis un cours Moodle, compte et classe reliés (prêt, pas encore ouvert)',
+      'Les résultats renvoyés au carnet de notes de Moodle',
     ],
   },
   {
@@ -115,6 +117,7 @@ export const ROADMAP_IN_PROGRESS: readonly RoadmapGroup[] = [
     items: [
       'Les éditeurs nano et vim',
       'Le diagnostic d\'un poste Windows',
+      'L\'administration d\'un système Linux',
       'Une mission sans indice à la fin de chaque module (déjà là : Fichiers, Lecture, Scripts, Données, Journaux, Sécurité réseau)',
     ],
   },
@@ -137,7 +140,7 @@ export const ROADMAP_PLANNED: readonly RoadmapGroup[] = [
   {
     group: 'Pour les écoles',
     items: [
-      'Intégration aux plateformes de cours (Moodle, Canvas…)',
+      'D\'autres plateformes de cours (Canvas…)',
       'Badges de compétences reconnus',
     ],
   },
