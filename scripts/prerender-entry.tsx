@@ -5,6 +5,10 @@
 import { renderToString } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
 import type { ComponentType, ReactNode } from 'react';
+import { Landing } from '../src/app/components/Landing';
+import { AuthProvider } from '../src/app/context/AuthContext';
+import { EnvironmentProvider } from '../src/app/context/EnvironmentContext';
+import { ProgressProvider } from '../src/app/context/ProgressContext';
 import { Story } from '../src/app/components/Story';
 import { Changelog } from '../src/app/components/Changelog';
 import { ChangelogEn } from '../src/app/components/ChangelogEn';
@@ -57,8 +61,26 @@ export interface RenderedPage {
   personal?: boolean;
 }
 
-/** The home page: index.html is served as is, only its image is drawn. */
-export const homeImage = { path: shareImagePath('/'), card: cards.homeCard('fr') };
+/**
+ * The home page, as a newcomer on Linux sees it. index.html already has the French head: only the
+ * body is taken for "/". Effects do not run here, so no session, storage or analytics is touched.
+ */
+export function renderHome(locale: Locale): RenderedPage {
+  const seo = locale === 'en' ? PAGE_SEO.en : PAGE_SEO.home;
+  return {
+    seo,
+    body: render(
+      seo.path,
+      <AuthProvider>
+        <EnvironmentProvider>
+          <ProgressProvider><Landing locale={locale} /></ProgressProvider>
+        </EnvironmentProvider>
+      </AuthProvider>,
+    ),
+    card: cards.homeCard(locale),
+    alternates: true,
+  };
+}
 
 /** What withHead writes about the share image of a page. */
 export function shareOf({ seo }: Pick<RenderedPage, 'seo'>) {
@@ -109,11 +131,9 @@ export function renderPages(): RenderedPage[] {
     card: cards.changelogCard('en'),
     alternates: '/changelog',
   });
-  // /en is the home page itself in English (Landing.tsx, locale "en"): like "/",
-  // it reads the browser (window, storage) as it renders, so only its head is
-  // prerendered and React fills the page.
-  pages.push({ seo: PAGE_SEO.en, body: '', card: cards.homeCard('en'), alternates: true });
-  // The application, for the same reason: its head only.
+  // /en is the home page itself in English ("/" is written apart, see prerender.mjs).
+  pages.push(renderHome('en'));
+  // The application depends on the learner (progress, system): its head only.
   for (const locale of ['fr', 'en'] as Locale[]) {
     const seo = appSeo(locale);
     pages.push({ seo, body: '', card: cards.appCard(locale, shareTitle(seo)), listed: locale === 'fr', sitemap: locale === 'en', alternates: '/app' });

@@ -39,7 +39,7 @@ const EMERALD_500_RGB = '16, 185, 129'; // Tailwind emerald-500 = #10b981
 test.describe('Focus rings emerald — desktop harmonization (THI-152 brick 8/9)', () => {
   test('Landing CTA "Commencer" exposes emerald focus-visible ring class', async ({ page }) => {
     await page.goto('/');
-    const cta = page.getByRole('button', { name: /^Commencer$/ }).first();
+    const cta = page.getByRole('link', { name: /^Commencer$/ }).first();
     await expect(cta).toBeVisible();
     const className = await cta.getAttribute('class');
     expect(className, 'CTA className present').not.toBeNull();

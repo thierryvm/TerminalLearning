@@ -80,7 +80,12 @@ export function withBody(html, body) {
   if (!html.includes(shell)) throw new Error('prerender: empty #root not found in index.html');
   // Inline style attributes are blocked by the CSP (style-src has no
   // 'unsafe-inline'); React sets them through the DOM once it renders.
-  const clean = body.replace(/ style="[^"]*"/g, '');
+  const clean = body
+    .replace(/ style="[^"]*"/g, '')
+    // Sections that fade in on scroll wait for JavaScript: here they are readable at once.
+    .replace(/\banimate-hidden\b ?/g, '')
+    // A lazy part leaves a note for hydration, with the error and the paths of the build machine.
+    .replace(/<template data-[^>]*><\/template>/g, '');
   return html.replace(shell, `<div id="root">${clean}</div>`);
 }
 

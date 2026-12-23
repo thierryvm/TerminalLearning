@@ -1,5 +1,6 @@
 import { createRoot } from 'react-dom/client';
 import App from './app/App.tsx';
+import { isHomePath, preloadLanding } from './app/routes.ts';
 import './styles/index.css';
 import { initSentry } from './lib/sentry.ts';
 import { isStaleChunkError, reloadOnceForStaleChunk } from './app/lib/lazyWithRetry.ts';
@@ -47,4 +48,16 @@ if (!window.location.hostname.endsWith('.vercel.app')) {
   document.head.appendChild(link);
 }
 
-createRoot(document.getElementById('root')!).render(<App />);
+const root = document.getElementById('root')!;
+
+// The home page is served with its content (scripts/prerender.mjs). React
+// replaces it on its first render, so the page's code is loaded first: the
+// visitor keeps reading instead of seeing the text give way to a loader.
+const start = () => createRoot(root).render(<App />);
+if (root.hasChildNodes() && isHomePath(window.location.pathname)) {
+  // The entrance animations of that first render are skipped, then work as usual on scroll.
+  root.classList.add('tl-served');
+  preloadLanding().then(start, start).then(() => setTimeout(() => root.classList.remove('tl-served'), 1500));
+} else {
+  start();
+}

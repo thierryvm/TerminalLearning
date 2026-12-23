@@ -171,7 +171,7 @@ describe('English home page: head and routing', () => {
     };
     const en = rewrites.findIndex((r) => r.source === '/en' && r.destination === '/en/index.html');
     expect(en).toBeGreaterThanOrEqual(0);
-    expect(en).toBeLessThan(rewrites.findIndex((r) => r.destination === '/index.html'));
+    expect(en).toBeLessThan(rewrites.findIndex((r) => r.destination === '/app-shell.html'));
   });
 
   it('keeps a single set of hreflang links and removes them on leaving', () => {

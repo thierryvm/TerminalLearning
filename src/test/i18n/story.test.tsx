@@ -225,7 +225,7 @@ describe('story: /story and /en/story are the same page', () => {
     const i = rewrites.findIndex((r) => r.source === '/en/story' && r.destination === '/en/story/index.html');
     expect(i).toBeGreaterThanOrEqual(0);
     // Before the catch-all, which would serve the home page instead.
-    expect(i).toBeLessThan(rewrites.findIndex((r) => r.destination === '/index.html'));
+    expect(i).toBeLessThan(rewrites.findIndex((r) => r.destination === '/app-shell.html'));
     expect(readFileSync(resolve(ROOT, 'scripts/generate-sitemap.mjs'), 'utf-8')).toContain("path: '/en/story'");
     expect(readFileSync(resolve(ROOT, 'scripts/prerender-entry.tsx'), 'utf-8')).toContain("render('/en/story'");
   });

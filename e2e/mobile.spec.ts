@@ -23,7 +23,7 @@ test.describe('Mobile layout — landing page', () => {
 
   test('nav: Commencer button visible and not clipped', async ({ page }) => {
     // Target the nav Commencer button specifically (exact label, inside nav)
-    const btn = page.locator('nav').getByRole('button', { name: 'Commencer' });
+    const btn = page.locator('nav').getByRole('link', { name: 'Commencer' });
     await expect(btn).toBeVisible();
     const box = await btn.boundingBox();
     expect(box).not.toBeNull();
