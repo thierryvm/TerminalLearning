@@ -153,7 +153,7 @@ export class Site {
   constructor(private readonly state: TerminalState, private readonly name: string) {}
 
   private at(path: string): string[] {
-    return [...HOME, this.name, ...path.split('/').filter(Boolean)];
+    return [...HOME, ...this.name.split('/'), ...path.split('/').filter(Boolean)];
   }
   hasDir(path: string): boolean {
     return dirAt(this.state.root, this.at(path)) !== null;
