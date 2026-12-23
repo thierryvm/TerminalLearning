@@ -114,6 +114,7 @@ interface TokenOverrides {
   version?: string;
   resourceLinkId?: string;
   contextTitle?: string;
+  ags?: unknown;
 }
 
 async function makeToken(overrides: TokenOverrides = {}): Promise<string> {
@@ -123,6 +124,7 @@ async function makeToken(overrides: TokenOverrides = {}): Promise<string> {
     'https://purl.imsglobal.org/spec/lti/claim/version': overrides.version ?? '1.3.0',
   };
   if (overrides.azp) payload.azp = overrides.azp;
+  if (overrides.ags !== undefined) payload['https://purl.imsglobal.org/spec/lti-ags/claim/endpoint'] = overrides.ags;
   if (overrides.nonce !== null) payload.nonce = overrides.nonce ?? NONCE;
   if (overrides.resourceLinkId) {
     payload['https://purl.imsglobal.org/spec/lti/claim/resource_link'] = { id: overrides.resourceLinkId };
@@ -358,6 +360,18 @@ describe('verifyJwt — OIDC nonce, message type, registered deployment', () => 
     );
     expect(result.resourceLinkId).toBe('link-7');
     expect(result.contextTitle).toBe('Bash 101');
+  });
+
+  const SCORE = 'https://purl.imsglobal.org/spec/lti-ags/scope/score';
+  const LINEITEM = 'https://moodle.ecole-a.be/mod/lti/services.php/3/lineitems/9/lineitem';
+  it.each([
+    ['the score scope is granted', { scope: [SCORE], lineitem: LINEITEM }, LINEITEM],
+    ['another scope only', { scope: ['other'], lineitem: LINEITEM }, null],
+    ['no line item', { scope: [SCORE] }, null],
+    ['a line item over 1024 characters', { scope: [SCORE], lineitem: `${LINEITEM}?${'x'.repeat(1100)}` }, null],
+    ['no grade claim', undefined, null],
+  ])('gradebook line with %s', async (_label, ags, expected) => {
+    expect((await verify(await makeToken({ ags }))).agsLineitem).toBe(expected);
   });
 });
 

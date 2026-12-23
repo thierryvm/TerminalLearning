@@ -247,6 +247,7 @@ export interface LtiLaunchTicket {
   role: LtiCourseRole;
   contextId: string | null;
   resourceLinkId: string | null;
+  agsLineitem: string | null;
   expiresAt: number;
 }
 
@@ -300,7 +301,7 @@ export async function handleLaunch(
 
   const random = deps.random ?? randomBytes;
   const bind = b64url(random(32));
-  const ticket = seal(
+  const fields = (withGrades: boolean) => seal(
     'lti-ticket',
     {
       v: 1,
@@ -314,10 +315,14 @@ export async function handleLaunch(
       r: courseRole(launch.roles),
       x: launch.contextId,
       l: launch.resourceLinkId,
+      g: withGrades ? launch.agsLineitem : null,
       e: now + TICKET_TTL_MS,
     },
     deps.secret,
   );
+  // The gradebook line is optional: drop it rather than make the ticket too long to link.
+  const full = fields(true);
+  const ticket = full.length <= 4096 ? full : fields(false);
 
   return {
     status: 303,
@@ -349,6 +354,7 @@ export function readLaunchTicket(ticket: string, secret: string, now: number = D
     role: t.r,
     contextId: s(t.x),
     resourceLinkId: s(t.l),
+    agsLineitem: s(t.g),
     expiresAt: t.e,
   };
 }

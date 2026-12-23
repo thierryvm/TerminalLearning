@@ -90,6 +90,8 @@ const CLAIM_CONTEXT = 'https://purl.imsglobal.org/spec/lti/claim/context';
 const CLAIM_MESSAGE_TYPE = 'https://purl.imsglobal.org/spec/lti/claim/message_type';
 const CLAIM_VERSION = 'https://purl.imsglobal.org/spec/lti/claim/version';
 const CLAIM_RESOURCE_LINK = 'https://purl.imsglobal.org/spec/lti/claim/resource_link';
+const CLAIM_AGS_ENDPOINT = 'https://purl.imsglobal.org/spec/lti-ags/claim/endpoint';
+const AGS_SCORE_SCOPE = 'https://purl.imsglobal.org/spec/lti-ags/scope/score';
 
 /**
  * SSRF guard for registry URLs: https, no credentials, no explicit port, a
@@ -361,6 +363,14 @@ export async function verifyJwt(
   const contextClaim = payload[CLAIM_CONTEXT];
   const rolesClaim = payload[CLAIM_ROLES];
   const linkClaim = payload[CLAIM_RESOURCE_LINK];
+  const agsClaim = payload[CLAIM_AGS_ENDPOINT];
+  // The gradebook line of this activity, only when the platform grants the score scope.
+  const agsLineitem =
+    agsClaim && typeof agsClaim === 'object' && typeof (agsClaim as { lineitem?: unknown }).lineitem === 'string' &&
+    Array.isArray((agsClaim as { scope?: unknown }).scope) &&
+    ((agsClaim as { scope: unknown[] }).scope).includes(AGS_SCORE_SCOPE)
+      ? (agsClaim as { lineitem: string }).lineitem
+      : null;
 
   return {
     jti,
@@ -378,6 +388,7 @@ export async function verifyJwt(
         : null,
     resourceLinkId:
       linkClaim && typeof linkClaim === 'object' && typeof linkClaim.id === 'string' ? linkClaim.id : null,
+    agsLineitem: agsLineitem !== null && agsLineitem.length <= 1024 ? agsLineitem : null,
     roles: Array.isArray(rolesClaim) ? rolesClaim.filter((r): r is string => typeof r === 'string') : [],
     targetLinkUri,
     issuedAt: new Date((payload.iat as number) * 1000),
