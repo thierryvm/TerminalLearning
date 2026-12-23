@@ -480,7 +480,7 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
 
         {/* Terminal */}
         <div ref={terminalPane} tabIndex={-1} aria-label={t.interactiveTerminal} role="region" className={`${showTerminal ? 'flex' : 'hidden'} lg:flex flex-col flex-1 min-w-0 min-h-0 p-4 focus:outline-none`}>
-          <div className="flex items-center justify-between mb-3 shrink-0">
+          <div className="tl-lesson-terminal-head flex items-center justify-between mb-3 shrink-0">
             <div className="flex items-center gap-2">
               <Terminal size={14} className="text-emerald-400" />
               <span className="text-sm text-[var(--github-text-secondary)]">{t.interactiveTerminal}</span>
@@ -517,7 +517,7 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
           inside the content pane, which is hidden when the terminal pane is
           active on mobile — without this footer, Précédent/Suivant would be
           unreachable from the terminal view. shrink-0 so it never scrolls away. */}
-      <div className="lg:hidden shrink-0 border-t border-[var(--github-border-primary)] px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex items-center justify-between bg-[var(--github-bg)]">
+      <div className="tl-lesson-footer lg:hidden shrink-0 border-t border-[var(--github-border-primary)] px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex items-center justify-between bg-[var(--github-bg)]">
         <LessonNav
           prevLesson={prevLesson}
           nextLesson={nextLesson}
