@@ -12,6 +12,9 @@
  * app's own components through Vite's SSR loader, so there is no second copy of the content to keep in sync.
  * vercel.json routes each path to its file before the SPA catch-all.
  *
+ * The home page takes dist/index.html, so the catch-all serves a copy of the empty shell (dist/app-shell.html):
+ * a page without a file of its own must not show the home page while it loads.
+ *
  * Each page also gets its share image (dist/og/<path>.png), drawn from the same
  * data: nothing to regenerate by hand when a lesson or a counter changes.
  */
@@ -28,6 +31,7 @@ const dist = resolve(root, 'dist');
 
 async function main() {
   const shell = readFileSync(resolve(dist, 'index.html'), 'utf-8');
+  writeFileSync(resolve(dist, 'app-shell.html'), shell);
   const vite = await createServer({
     root,
     logLevel: 'error',
@@ -41,9 +45,12 @@ async function main() {
     consoleError(...args);
   };
   try {
-    const { renderPages, homeImage, shareOf } = await vite.ssrLoadModule('/scripts/prerender-entry.tsx');
+    const { renderPages, renderHome, shareOf } = await vite.ssrLoadModule('/scripts/prerender-entry.tsx');
     const extraSitemap = [];
-    const images = [homeImage];
+    const home = renderHome('fr');
+    writeFileSync(resolve(dist, 'index.html'), withBody(shell, home.body));
+    console.log('prerender: / (home page)');
+    const images = [{ path: shareOf(home).image, card: home.card }];
     let lessons = 0;
     for (const page of renderPages()) {
       const { seo, body, sitemap, listed, alternates, personal } = page;

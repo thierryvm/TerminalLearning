@@ -116,7 +116,7 @@ describe('lesson and command pages are prerendered in English too', () => {
     const { rewrites } = JSON.parse(read('vercel.json')) as { rewrites: Array<{ source: string; destination: string }> };
     const i = rewrites.findIndex((r) => r.source === '/en/app/reference' && r.destination === '/en/app/reference/index.html');
     expect(i).toBeGreaterThanOrEqual(0);
-    expect(i).toBeLessThan(rewrites.findIndex((r) => r.destination === '/index.html'));
+    expect(i).toBeLessThan(rewrites.findIndex((r) => r.destination === '/app-shell.html'));
   });
 
   it('gives a French page and its English twin the same three hreflang links', () => {

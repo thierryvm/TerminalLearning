@@ -17,6 +17,8 @@ function detectPlatform(): Platform {
 }
 
 function isStandalone(): boolean {
+  // The home page is also rendered at build time (scripts/prerender-entry.tsx).
+  if (typeof window === 'undefined') return false;
   return (
     window.matchMedia('(display-mode: standalone)').matches ||
     ('standalone' in navigator && (navigator as { standalone?: boolean }).standalone === true)

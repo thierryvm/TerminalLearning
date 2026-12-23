@@ -196,6 +196,12 @@
 .animate-fade-in {
   animation: fade-in 0.4s ease-out both;
 }
+/* First render over a page served with its text (main.tsx): what is being read must not vanish and fade in again. */
+.tl-served .animate-hidden { opacity: 1; }
+.tl-served :is(.animate-fade-in-up, .animate-fade-in) {
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
+}
 /* Exam task just met: a short, quiet pop of its tick (reduced motion: none). */
 @keyframes tl-tick-pop {
   0%   { transform: scale(0.4); opacity: 0; }

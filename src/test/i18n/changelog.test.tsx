@@ -247,7 +247,7 @@ describe('changelog: /en/changelog is the same page, translated', () => {
     const i = rewrites.findIndex((r) => r.source === '/en/changelog' && r.destination === '/en/changelog/index.html');
     expect(i).toBeGreaterThanOrEqual(0);
     // Before the catch-all, which would serve the home page instead.
-    expect(i).toBeLessThan(rewrites.findIndex((r) => r.destination === '/index.html'));
+    expect(i).toBeLessThan(rewrites.findIndex((r) => r.destination === '/app-shell.html'));
     expect(read('scripts/generate-sitemap.mjs')).toContain("path: '/en/changelog'");
     expect(read('scripts/prerender-entry.tsx')).toContain("render('/en/changelog'");
     // One language per visit: each page brings its own file, the frame is shared.
