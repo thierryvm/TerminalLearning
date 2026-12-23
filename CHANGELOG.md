@@ -5,15 +5,15 @@
 
 ---
 
-## 🔗 23 décembre 2026 — Des fiches et des leçons qui se répondent
+## 🔁 23 décembre 2026 — Le terminal fait des boucles
 
-*Référence · leçon cron · français et anglais*
+*Moteur · bash et zsh · première étape du module Scripts*
 
-**Le défi :** la fiche d'une commande ne menait à aucune leçon, et une leçon ne disait pas où trouver toutes ses options. Et les fiches les plus cherchées, comme `cron` ou `git pull`, montraient peu de cas réels.
+**Le défi :** une boucle ou une condition recevait une excuse : « non simulé ». Impossible d'enseigner les scripts, le manque le plus fréquent des 8 parcours.
 
-**La décision :** chaque leçon ouvre les fiches de ses commandes, et chaque fiche mène à la leçon où l'on s'exerce. Les fiches cron, git add, git pull, git clone, git branch, zip, tree, kill, chown et brew gagnent des exemples concrets. La leçon cron donne les horaires les plus demandés et explique pourquoi un script marche à la main mais pas dans cron.
+**La décision :** `if`, `for`, `while`, `until`, les fonctions, `read` et `set -e` s'exécutent pour de bon, au clavier comme dans un script écrit sur plusieurs lignes. Les réponses attendues viennent de vrais bash 5.2 et zsh 5.9. Une boucle sans fin s'arrête avec une explication au lieu de figer la page. Ce qui n'est pas simulé (`case`, `((…))`, les boucles de PowerShell) le dit clairement.
 
-**L'impact :** on passe de « comment écrire ça ? » à « je m'exerce » en un clic, dans les deux sens.
+**L'impact :** le terminal est prêt, sur Linux et macOS, pour les leçons de scripts. PowerShell suit.
 
 ---
 
@@ -26,6 +26,18 @@
 **La décision :** chaque parcours a été mis face aux programmes publiés pour le même métier, sources à l'appui. Le verdict est écrit noir sur blanc : aucun ne suffit seul pour exercer. Le manque le plus fréquent, écrire des scripts, passe en tête du plan. Python pour la data commencera plus tard, par une seule leçon d'essai. En attendant, le parcours Data renvoie vers trois cours gratuits de Python et de SQL.
 
 **L'impact :** l'ordre des prochaines leçons suit ce que les métiers demandent. La comparaison devient une règle du projet, à refaire chaque année.
+
+---
+
+## 🔗 23 décembre 2026 — Des fiches et des leçons qui se répondent
+
+*Référence · leçon cron · français et anglais*
+
+**Le défi :** la fiche d'une commande ne menait à aucune leçon, et une leçon ne disait pas où trouver toutes ses options. Et les fiches les plus cherchées, comme `cron` ou `git pull`, montraient peu de cas réels.
+
+**La décision :** chaque leçon ouvre les fiches de ses commandes, et chaque fiche mène à la leçon où l'on s'exerce. Les fiches cron, git add, git pull, git clone, git branch, zip, tree, kill, chown et brew gagnent des exemples concrets. La leçon cron donne les horaires les plus demandés et explique pourquoi un script marche à la main mais pas dans cron.
+
+**L'impact :** on passe de « comment écrire ça ? » à « je m'exerce » en un clic, dans les deux sens.
 
 ---
 

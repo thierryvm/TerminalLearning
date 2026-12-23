@@ -5,15 +5,15 @@
 
 ---
 
-## 🔗 23 December 2026 — Command pages and lessons that answer each other
+## 🔁 23 December 2026 — The terminal runs loops
 
-*Reference · cron lesson · French and English*
+*Engine · bash and zsh · first step of the Scripts module*
 
-**The challenge:** the page of a command led to no lesson, and a lesson did not say where to find all its options. And the most searched pages, such as `cron` or `git pull`, showed few real cases.
+**The challenge:** a loop or a condition got an apology: “not simulated”. Scripts, the most common gap of the 8 career paths, could not be taught.
 
-**The decision:** each lesson opens the pages of its commands, and each page leads to the lesson where you practise. The cron, git add, git pull, git clone, git branch, zip, tree, kill, chown and brew pages gain concrete examples. The cron lesson gives the schedules people ask for most and explains why a script works by hand but not in cron.
+**The decision:** `if`, `for`, `while`, `until`, functions, `read` and `set -e` now really run, typed at the prompt or in a script written over several lines. The expected answers come from real bash 5.2 and zsh 5.9. A loop without end stops with an explanation instead of freezing the page. What is not simulated (`case`, `((…))`, PowerShell loops) says so clearly.
 
-**The impact:** from “how do I write this?” to “I am practising” in one click, both ways.
+**The impact:** the terminal is ready, on Linux and macOS, for the lessons on scripts. PowerShell comes next.
 
 ---
 
@@ -26,6 +26,18 @@
 **The decision:** every path was set against the published programmes for the same job, with sources. The verdict is written in plain words: none is enough on its own to do the job. The most common gap, writing scripts, moves to the top of the plan. Python for data will start later, with a single trial lesson. Until then, the Data path points to three free Python and SQL courses.
 
 **The impact:** the order of the next lessons follows what the jobs ask for. The comparison becomes a rule of the project, to be repeated every year.
+
+---
+
+## 🔗 23 December 2026 — Command pages and lessons that answer each other
+
+*Reference · cron lesson · French and English*
+
+**The challenge:** the page of a command led to no lesson, and a lesson did not say where to find all its options. And the most searched pages, such as `cron` or `git pull`, showed few real cases.
+
+**The decision:** each lesson opens the pages of its commands, and each page leads to the lesson where you practise. The cron, git add, git pull, git clone, git branch, zip, tree, kill, chown and brew pages gain concrete examples. The cron lesson gives the schedules people ask for most and explains why a script works by hand but not in cron.
+
+**The impact:** from “how do I write this?” to “I am practising” in one click, both ways.
 
 ---
 

@@ -194,9 +194,9 @@ describe('scripts, source, test, alias', () => {
     expect(run('source ~/.bashrc')).toEqual(['/home/user/.bashrc: loaded']);
     expect(run('ll Documents')[0]).toMatch(/^total/);
   });
-  it('a loop is said to be missing, once, never run by halves', () => {
-    expect(bash('for f in a b; do touch $f; done; ls')).toHaveLength(1);
-    expect(bash('for f in a b; do touch $f; done')[0]).toContain('ne sont pas simulées');
+  it('a PowerShell loop is said to be missing, once, never run by halves', () => {
+    expect(session('windows')('foreach ($f in 1, 2) { New-Item $f }')).toHaveLength(1);
+    expect(session('windows')('foreach ($f in 1, 2) { New-Item $f }')[0]).toContain('ne sont pas simulées');
   });
 });
 
@@ -252,10 +252,10 @@ describe('second review', () => {
     ['mkdir __proto__; touch constructor; ls -d __proto__ constructor', ['constructor  __proto__']],
     ['cat constructor', ['cat: constructor: No such file or directory']],
   ]);
-  it('never runs the body of a condition placed after another command', () => {
+  it('never runs the body of a false condition placed after another command', () => {
     const run = session();
-    expect(run('X=1; if [ $X -eq 2 ]; then rm -r Documents; fi')[0]).toContain('ne sont pas simulées');
-    expect(run('echo $(if false; then rm -r Documents; fi)')[0]).toContain('ne sont pas simulées');
+    expect(run('X=1; if [ $X -eq 2 ]; then rm -r Documents; fi')).toEqual([]);
+    expect(run('echo $(if false; then rm -r Documents; fi)')).toEqual(['']);
     expect(run('ls -d Documents')).toEqual(['Documents']);
   });
   it('an alias may hold a pipeline or a redirection, and sudo ignores it', () => {
@@ -319,7 +319,7 @@ describe('PowerShell is not bash (PowerShell 7.6)', () => {
 });
 
 it('every new note has its English version', () => {
-  const notes = ['echo ${HOME/user/x}', 'for i in 1; do ls; done', '[[ a == b && c == d ]]', 'echo $((i++))', 'echo {1..5000}', `tail -f ${NOTES}`, `rm -i ${NOTES}`, 'echo $((2**99))'];
+  const notes = ['echo ${HOME/user/x}', 'case a in a) ls;; esac', 'for i in 1; do ls', 'while true; do true; done', 'read nom', '[[ a < b ]]', 'echo $((i++))', 'echo {1..5000}', `tail -f ${NOTES}`, `rm -i ${NOTES}`, 'echo $((2**99))'];
   for (const line of notes) {
     const note = processCommand(createInitialState(), line).lines.find((l) => l.type === 'info');
     expect(note, line).toBeDefined();
