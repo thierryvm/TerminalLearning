@@ -119,14 +119,9 @@ jobs:
             udid=$(xcrun simctl create tl-test "$device")
             xcrun simctl boot "$udid"
             xcrun simctl bootstatus "$udid"
-            # A new iPhone keeps the machine busy for a while: let it calm down (3 minutes at most).
-            for _ in $(seq 18); do
-              load=$(sysctl -n vm.loadavg | awk '{print int($2)}')
-              [ "$load" -lt 10 ] && break
-              sleep 10
-            done
+            sleep 120 # a new iPhone keeps the machine busy with its first setup
             echo "::endgroup::"
-            echo "=== $device (load $load)"
+            echo "=== $device"
             folder=$(echo "$device" | cut -d'(' -f1 | tr ' ' '-' | sed 's/-$//')
             SIMULATOR_UDID="$udid" ARTIFACTS_DIR="$ARTIFACTS_DIR/$folder" npm test || failed=1
             xcrun simctl shutdown "$udid"
@@ -135,16 +130,7 @@ jobs:
 
       - name: Last words of Appium
         if: failure()
-        run: grep -iE 'error|warn' "$ARTIFACTS_DIR/appium.log" | tail -60 | cut -c1-400
-
-      - name: TEMPORARY screenshots in the log
-        if: always()
-        run: |
-          for f in "$ARTIFACTS_DIR"/*/*.png; do
-            sips -s format jpeg -s formatOptions 55 --resampleWidth 390 "$f" --out /tmp/i.jpg >/dev/null
-            echo "IMG $(basename "$(dirname "$f")")-$(basename "$f" .png) $(base64 -i /tmp/i.jpg | tr -d '\n')"
-          done
-          for f in "$ARTIFACTS_DIR"/*/*.xml; do echo "XML $(basename "$(dirname "$f")")-$(basename "$f" .xml) $(gzip -c "$f" | base64 | tr -d '\n')"; done
+        run: (grep -iE 'error|warn' "$ARTIFACTS_DIR/appium.log" || true) | tail -60 | cut -c1-400
 
       - name: Keep the screenshots
         if: always()

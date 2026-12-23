@@ -36,6 +36,8 @@ const output = () => phone.read(() => document.querySelector('[role="log"]')?.te
 async function openTerminal(path = LESSON) {
   await phone.open(path);
   await phone.tap(SHOW_TERMINAL);
+  // On an iPhone SE the command line starts just below the fold: a person scrolls or taps the text.
+  await phone.read(() => { const log = document.querySelector('[role="log"]'); if (log) log.scrollTop = log.scrollHeight; });
   await phone.tap(INPUT, ['TextField']);
   await phone.until('the keyboard opens', async () => (await phone.keyboard()) !== null);
   await phone.dismissTips();
@@ -52,6 +54,8 @@ const bringKeyIntoView = (name: string) => phone.read((label: string) => {
   const key = [...(bar?.querySelectorAll<HTMLElement>('button') ?? [])].find((b) => b.getAttribute('aria-label') === label);
   if (bar && key) bar.scrollLeft = key.offsetLeft - bar.clientWidth / 2;
 }, name);
+
+const pressKey = async (name: string) => { await bringKeyIntoView(name); await phone.tap(name); };
 
 /** Open Safari and get past the first-launch bubbles. */
 async function prepare() {
@@ -122,8 +126,7 @@ describe('Safari on the iPhone simulator', () => {
     assert.ok(keys.length > 10);
     let expected = '';
     for (const [name, text] of keys) {
-      await bringKeyIntoView(name);
-      await phone.tap(name);
+      await pressKey(name);
       expected += text;
       await phone.until(`« ${text} » is typed`, async () => (await value()) === expected, 5_000)
         .catch(async () => assert.equal(await value(), expected, `after tapping « ${text} »`));
@@ -156,20 +159,19 @@ describe('Safari on the iPhone simulator', () => {
     await phone.type('ls ');
     const dash = (await specialKeys()).find(([, text]) => text === '-');
     assert.ok(dash);
-    await bringKeyIntoView(dash[0]);
-    await phone.tap(dash[0]);
+    await pressKey(dash[0]);
     await phone.type('la\n');
     await phone.until('the exercise is passed', async () => (await output()).includes('Exercice réussi'));
     await phone.photo('terminal-exercice-reussi');
 
-    await phone.tap('commande précédente');
+    await pressKey('commande précédente');
     await phone.until('the previous command is back', async () => (await value()) === 'ls -la', 5_000);
   });
 
   check('the completion key finishes a folder name', 'completion', async () => {
     await openTerminal();
     await phone.type('cd Doc');
-    await phone.tap('autocomplétion (Tab)');
+    await pressKey('autocomplétion (Tab)');
     await phone.until('the name is completed', async () => /^cd Documents\/?$/.test(await value()), 5_000);
   });
 });
