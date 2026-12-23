@@ -193,7 +193,7 @@ alter table public.<nom_table> enable row level security;
 
 -- 2. GRANT minimal par défaut (SELECT only — principe de moindre privilège).
 --    ↳ Ajouter INSERT/UPDATE/DELETE uniquement si le client réel en a besoin.
-grant select on table public.<nom_table> to anon, authenticated;
+grant select on table public.<nom_table> to authenticated; -- `anon` seulement si la page se lit sans compte
 -- grant insert, update, delete on table public.<nom_table> to authenticated; -- si CRUD client
 
 -- 3. Pour les fonctions SECURITY DEFINER : REVOKE FROM PUBLIC (pas seulement anon/authenticated).

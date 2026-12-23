@@ -19,10 +19,8 @@ for f in "$here"/../migrations/*.sql; do
   esac
   $P -d $DB -v ON_ERROR_STOP=1 -f "$f" >/dev/null 2>/tmp/migration.err || { echo "migration failed: $(basename "$f")"; cat /tmp/migration.err; exit 1; }
 done
-# Supabase grants table and function privileges to anon/authenticated by
-# default; RLS does the filtering. Mirror only what these tests exercise, so
-# an explicit REVOKE in a migration (e.g. support_tickets from anon) stays visible.
-$P -d $DB -c "grant execute on function public.generate_invitation_code() to authenticated; grant select, insert, update, delete on public.institutions, public.profiles, public.classes, public.class_enrollments, public.progress to authenticated" >/dev/null
+# Table privileges come from stub.sql (Supabase's defaults) and the migrations.
+$P -d $DB -c "grant execute on function public.generate_invitation_code() to authenticated" >/dev/null
 status=0
 tests=("$@"); [ ${#tests[@]} -eq 0 ] && tests=("$here"/*.test.sql)
 for t in "${tests[@]}"; do
