@@ -150,7 +150,7 @@ export class Phone {
     let keys = new Map<string, Rect>();
     const readKeys = async () => {
       keys = new Map((await this.elements())
-        .filter((e) => (e.type === 'Key' || e.name === 'Return') && e.width > 0)
+        .filter((e) => (e.type === 'Key' || e.name === 'Return' || e.name === 'shift') && e.width > 0)
         .map((e) => [e.name, e]));
     };
     const press = async (key: string) => {
@@ -161,8 +161,11 @@ export class Phone {
     await readKeys();
     for (const char of text) {
       const key = { ' ': 'space', '\n': 'Return' }[char] ?? char;
-      if (!keys.has(key)) {
-        await press('more'); // letters <-> digits and punctuation
+      for (let tries = 0; !keys.has(key) && tries < 4; tries++) {
+        // Capitals are one shift away from the letters; `more` goes from letters to digits and signs, and back.
+        if (tries > 0) await press(/[A-Z]/.test(key) && keys.has(key.toLowerCase()) ? 'shift' : 'more');
+        // The keyboard takes a moment to redraw on a slow Mac.
+        await this.browser.pause(700);
         await readKeys();
       }
       await press(key);

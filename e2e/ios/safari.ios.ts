@@ -104,7 +104,7 @@ describe('Safari on the iPhone simulator', () => {
     const covers = await phone.covers();
     await phone.photo('terminal-clavier-ouvert');
     t.diagnostic(JSON.stringify({ covers, page: await phone.read(() => ({
-      innerHeight, scrollY, height: visualViewport?.height, offsetTop: visualViewport?.offsetTop, pageTop: visualViewport?.pageTop,
+      innerHeight, clientHeight: document.documentElement.clientHeight, room: document.documentElement.style.getPropertyValue('--tl-room'), scrollY, height: visualViewport?.height, offsetTop: visualViewport?.offsetTop, pageTop: visualViewport?.pageTop,
     })) }));
     assert.equal(await phone.read(() => window.visualViewport?.scale), 1, 'Safari zoomed on the input');
     const line = await phone.rectOf(INPUT, ['TextField']);
@@ -135,10 +135,9 @@ describe('Safari on the iPhone simulator', () => {
 
   check('a swipe scrolls the special keys without closing the keyboard', 'glisser', async () => {
     await openTerminal();
-    const [first, , , fourth] = await specialKeys();
-    const from = await phone.rectOf(fourth[0], ['Button']);
-    const to = await phone.rectOf(first[0], ['Button']);
-    await phone.swipe({ x: from.x + 20, y: from.y + 20 }, { x: Math.max(to.x - 80, 20), y: to.y + 20 });
+    const [, second] = await specialKeys(); // the last one that is whole before the bar scrolls
+    const from = await phone.rectOf(second[0], ['Button']);
+    await phone.swipe({ x: from.x + 20, y: from.y + 20 }, { x: 40, y: from.y + 20 });
     await phone.until('the bar scrolled', () => phone.read(() => (document.querySelector('[role="toolbar"]')?.scrollLeft ?? 0) > 20), 5_000);
     assert.equal(await value(), '', 'the swipe typed something');
     assert.ok(await phone.keyboard(), 'the keyboard closed');
@@ -155,8 +154,10 @@ describe('Safari on the iPhone simulator', () => {
   check('an exercise can be done with the thumbs', 'exercice', async () => {
     await openTerminal();
     await phone.type('ls ');
-    await phone.tap(await phone.read(() =>
-      [...document.querySelectorAll('[role="toolbar"] button')].find((b) => b.textContent === '-')?.getAttribute('aria-label') ?? ''));
+    const dash = (await specialKeys()).find(([, text]) => text === '-');
+    assert.ok(dash);
+    await bringKeyIntoView(dash[0]);
+    await phone.tap(dash[0]);
     await phone.type('la\n');
     await phone.until('the exercise is passed', async () => (await output()).includes('Exercice réussi'));
     await phone.photo('terminal-exercice-reussi');

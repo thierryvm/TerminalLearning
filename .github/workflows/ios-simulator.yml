@@ -60,11 +60,11 @@ jobs:
           retention-days: 1
 
   safari:
-    name: Safari · ${{ matrix.device }} ${{ matrix.runner }}
+    name: Safari · ${{ matrix.device }}
     needs: build
-    # Intel on purpose: the Apple silicon pool (`macos-26`) was out of machines, and
+    # Intel on purpose. Apple silicon (`macos-26`) is twice as fast, but short of machines:
     # GitHub gives up on a job after 15 minutes in the queue.
-    runs-on: ${{ matrix.runner || 'macos-26-intel' }}
+    runs-on: macos-26-intel
     timeout-minutes: 45
     strategy:
       fail-fast: false
@@ -72,8 +72,6 @@ jobs:
         include:
           - { device: 'iPhone 14', slug: iphone-14 }
           - { device: 'iPhone SE (3rd generation)', slug: iphone-se }
-          - { device: 'iPhone 14', slug: iphone-14-arm, runner: macos-26 }
-          - { device: 'iPhone SE (3rd generation)', slug: iphone-se-arm, runner: macos-26 }
     env:
       ARTIFACTS_DIR: ${{ github.workspace }}/ios-artifacts
     steps:
