@@ -866,6 +866,10 @@ At level 3, the learner writes a script. How do you know that it works? Looking 
 
 So the grading hands it a folder it has never seen, and watches. The parrot goes quiet. The real script works. It is the question a colleague would ask at work: “and tomorrow, with other files?”
 
+### The slow messenger (23 December 2026)
+
+Turning Moodle on meant touching the real database from Thierry's PC, while Thierry was away from home. The sentence of approval came from a phone. The session on the PC went quiet, then crashed twice. We thought nothing had run. Checking in read-only mode before running anything again, we found the script had done everything the first time: only the report had never arrived. The lesson: when a machine goes quiet, look at the real state before doing it again, never the other way round.
+
 ---
 
 ## Open epilogue

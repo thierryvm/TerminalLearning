@@ -81,7 +81,7 @@ export const ROADMAP_AVAILABLE: readonly RoadmapGroup[] = [
       '8 parcours métier, reliés aux leçons qui comptent pour chacun',
       'Tout le site et l\'application en français et en anglais',
       'Un espace enseignant sur demande : classes, code d\'invitation, devoirs',
-      'Des épreuves sans indice pour valider les niveaux 1 et 2 de chaque parcours métier',
+      'Des épreuves sans indice pour valider les niveaux 1 et 2 de chaque parcours métier, et le niveau 3 de six d\'entre eux',
       'Des leçons réussies vérifiées par le serveur, visibles par l\'enseignant',
       'Des évaluations de l\'enseignant et une attestation à partager',
     ],
@@ -101,15 +101,16 @@ export const ROADMAP_IN_PROGRESS: readonly RoadmapGroup[] = [
   {
     group: 'Des parcours métier qui valident',
     items: [
-      'Le niveau 3 des épreuves, le plus exigeant, pour les 8 métiers',
+      'Le niveau 3, le plus exigeant, pour le Support informatique et l\'Administration système',
       'Un certificat quand un niveau est réussi',
+      'Un parcours « Débuter ses études en informatique » et un guide pour les enseignants',
     ],
   },
   {
     group: 'Moodle pour les écoles',
     items: [
-      'Lancer Terminal Learning depuis un cours Moodle, compte et classe reliés (prêt, pas encore ouvert)',
-      'Les résultats renvoyés au carnet de notes de Moodle',
+      'Lancer Terminal Learning depuis un cours Moodle, compte et classe reliés : ouvert, en phase d\'essai',
+      'Les résultats renvoyés au carnet de notes de Moodle, en phase d\'essai aussi',
     ],
   },
   {
@@ -118,7 +119,15 @@ export const ROADMAP_IN_PROGRESS: readonly RoadmapGroup[] = [
       'Les éditeurs nano et vim',
       'Le diagnostic d\'un poste Windows',
       'L\'administration d\'un système Linux',
+      'Une première leçon de vrai Python, dans le module Données et calculs',
       'Une mission sans indice à la fin de chaque module (déjà là : Fichiers, Lecture, Scripts, Données, Journaux, Sécurité réseau)',
+    ],
+  },
+  {
+    group: 'À ton écoute',
+    items: [
+      'Une réponse écrite à chaque signalement, et un avis quand il est pris en compte',
+      'Le même design soigné sur toutes les pages de l\'application',
     ],
   },
   {
@@ -142,6 +151,12 @@ export const ROADMAP_PLANNED: readonly RoadmapGroup[] = [
     items: [
       'D\'autres plateformes de cours (Canvas…)',
       'Badges de compétences reconnus',
+    ],
+  },
+  {
+    group: 'À l\'étude',
+    items: [
+      'Une vraie machine Linux dans ton navigateur, pour t\'exercer sur un vrai système (sans date)',
     ],
   },
 ];

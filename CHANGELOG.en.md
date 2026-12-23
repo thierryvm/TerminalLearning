@@ -5,6 +5,16 @@
 
 ---
 
+## 🏫 23 December 2026 — Moodle open, in its trial phase
+
+*Teaching space phase 4 · LTI 1.3 · migrations 046 to 057 · PRs 611 and 612*
+
+**The challenge:** a school that works in Moodle had to be able to launch Terminal Learning from a course, with no database master key on the server and no account created behind the learner's back.
+
+**The decision:** a registry of Moodle sites kept by the administrator, registered turned off, then switched on by hand. The learner links their account once, the class follows the course, and the score computed by the server goes back to the gradebook. Going live fits in one script run on Thierry's PC, with no secret ever shown.
+
+**The impact:** Moodle is open in production, in its trial phase. An attack check of the live addresses found no critical, high or medium issue; the two weak points it noted are fixed. Next step: a trial on a real demo Moodle.
+
 ## 🧭 23 December 2026 — Working it out alone
 
 *Level 3 exams · Data, Creatives, Teachers, Developer, Cybersecurity, Ethical hacking · French and English*
@@ -890,6 +900,7 @@
 **The decision:** the same page opens at the address `/en/app/join`. The link shared by the teacher does not change; the code it carries now follows the reader when they change language and when they come back from sign-in. The sentence that says what the teacher will see (display name, lessons passed and dates, never the email address) promises the same thing in both languages. The “sign in first” guard is the same on both addresses.
 
 **The impact:** 18 tests guard the page in every state (empty form, prefilled code, submission, error, class joined, student already enrolled, signed-out visitor): same structure, no French word on the English side, an English sentence for each error message, and the code never lost. Nineteen planted faults out of twenty were caught straight away; a test was added for the twentieth. The security audit finds nothing blocking on the return from sign-in. Still in French: the teacher, institution and administration areas.
+
 ## 🎯 19 December 2026 — The dashboard says where to resume
 
 *Experience audit · batch C, application design*
@@ -911,6 +922,7 @@
 **The decision:** the same page opens at the address `/en/app/settings` and takes its words from the page's language: key status, model choice and its price indications, consent, dates. The French has not changed by a letter, and nothing touching the keys is modified: the page still only reads and writes in the browser. The tutor's consent step now quotes the English address.
 
 **The impact:** 16 tests guard the page in every state (no key, key saved, form open, model choice refused by the browser, consent active or withdrawn): same structure in both languages, no French word on the English side, an English indication for each model offered, and the key never displayed. Eighteen planted faults out of nineteen were caught; the last one was a space with no effect on screen. Still in French: joining a class and the teacher, institution and administration areas.
+
 ## 🧭 19 December 2026 — No more dead ends in the application
 
 *Experience audit · batch A · keyboard, menu, preview lessons*

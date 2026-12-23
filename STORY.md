@@ -866,6 +866,10 @@ Au niveau 3, l'élève écrit un script. Comment savoir s'il marche ? Regarder l
 
 Alors la correction lui tend un dossier qu'il n'a jamais vu, et regarde. Le perroquet se tait. Le vrai script travaille. C'est la question qu'un collègue poserait en entreprise : « et demain, avec d'autres fichiers ? »
 
+### Le messager qui traînait (23 décembre 2026)
+
+Pour allumer Moodle, il fallait toucher à la vraie base depuis le PC de Thierry, et il n'était pas chez lui. Il a écrit sa phrase d'accord depuis son téléphone. La session de son PC s'est tue, puis a planté deux fois. On a cru que rien n'avait tourné. En vérifiant en lecture seule avant de relancer quoi que ce soit, on a découvert que le script avait tout fait dès la première fois : c'est le compte rendu qui n'était jamais arrivé. La leçon : quand une machine se tait, on regarde l'état réel avant de refaire, jamais l'inverse.
+
 ---
 
 ## Épilogue ouvert
