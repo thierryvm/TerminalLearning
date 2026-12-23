@@ -187,7 +187,7 @@ Full rationale and scope: [`docs/strategy/2026-10-01-bases-vers-intermediaire.md
 - [ ] **Lot 3** — `sed` and `awk`, the subset a beginner uses, with an honest note beyond it (1–2 PRs)
 - [x] **Lot 4** — "Logs and detection" module (22 December 2026): fictional auth and web server logs, and a final mission without the commands
 - [ ] **Lot 5** — editors: `nano`, and surviving `vim` (1–2 PRs)
-- [ ] **Lot 6** — Scripts module: a small bash interpreter (`if`/`test`, loops, functions, arguments, exit codes), then lessons, then a PowerShell subset (4–6 PRs)
+- [ ] **Lot 6** — Scripts module: a small bash interpreter (`if`/`test`, loops, functions, arguments, exit codes), then lessons, then a PowerShell subset (4–6 PRs). The bash and zsh interpreter is done (23 December 2026); the PowerShell subset and the lessons are next
 - [ ] **Lot 7** — Linux system, only with outputs captured on WSL: `apt`, `systemctl status`, `journalctl`, `free` (1–2 PRs)
 - [ ] **Lot 8** — final mission: a no-hint scenario across modules that unlocks what follows; can be taken directly to test out (1–2 PRs)
 - [x] **Career paths (13 December 2026, addendum to the plan)** — `/parcours` and one page per job (7 paths), pointing at existing lessons and free external resources; part of Lot 9 brought forward
@@ -258,7 +258,7 @@ Full module track for senior fullstack + network/server expert + security fundam
 - [ ] Code editor with syntax highlighting — Bash, Python, JS/TS, HTML/CSS, JSON, YAML
   *(current preference: CodeMirror 6 — mobile-native, tree-sitter, lightweight; to be validated at implementation time)*
 - [ ] **Sandboxed execution** — 100% client-side, never server-side execution of student code
-  - Python: WASM interpreter *(current preference: Pyodide)*
+  - Python: WASM interpreter *(on hold since 23 December 2026: a one-lesson trial with Pyodide comes after scripts, `sed`/`awk` and CSV; see [`docs/strategy/2026-12-23-parcours-et-formations.md`](strategy/2026-12-23-parcours-et-formations.md))*
   - JavaScript: WASM sandbox with no DOM access *(current preference: QuickJS)*
   - Bash: existing terminal emulator (already sandboxed)
   - *Final library choices confirmed during IDE Agent analysis in Phase 6b*

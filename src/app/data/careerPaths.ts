@@ -147,6 +147,21 @@ export const CAREER_PATHS: readonly CareerPath[] = [
         url: 'https://datascienceatthecommandline.com/',
         note: 'Le livre de référence, lisible gratuitement en ligne (en anglais).',
       },
+      {
+        label: 'Cours de Python de Fuchs et Poulain',
+        url: 'https://python.sdv.u-pariscite.fr/',
+        note: 'Un cours complet en français, des premières lignes jusqu’à pandas.',
+      },
+      {
+        label: 'SQL.sh',
+        url: 'https://sql.sh/',
+        note: 'Les commandes SQL expliquées en français, avec des exercices.',
+      },
+      {
+        label: 'SQLBolt',
+        url: 'https://sqlbolt.com/',
+        note: 'Des exercices SQL à faire dans le navigateur (en anglais).',
+      },
     ],
   },
   {

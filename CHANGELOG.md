@@ -5,6 +5,30 @@
 
 ---
 
+## 🔁 23 décembre 2026 — Le terminal fait des boucles
+
+*Moteur · bash et zsh · première étape du module Scripts*
+
+**Le défi :** une boucle ou une condition recevait une excuse : « non simulé ». Impossible d'enseigner les scripts, le manque le plus fréquent des 8 parcours.
+
+**La décision :** `if`, `for`, `while`, `until`, les fonctions, `read` et `set -e` s'exécutent pour de bon, au clavier comme dans un script écrit sur plusieurs lignes. Les réponses attendues viennent de vrais bash 5.2 et zsh 5.9. Une boucle sans fin s'arrête avec une explication au lieu de figer la page. Ce qui n'est pas simulé (`case`, `((…))`, les boucles de PowerShell) le dit clairement.
+
+**L'impact :** le terminal est prêt, sur Linux et macOS, pour les leçons de scripts. PowerShell suit.
+
+---
+
+## 🧭 23 décembre 2026 — Les 8 parcours comparés aux formations du même métier
+
+*Parcours par métier · 8 parcours · 3 ressources gratuites ajoutées*
+
+**Le défi :** seul le parcours de hacking éthique avait été comparé aux formations de son domaine. Rien ne disait ce qui manquait aux autres pour préparer un vrai métier.
+
+**La décision :** chaque parcours a été mis face aux programmes publiés pour le même métier, sources à l'appui. Le verdict est écrit noir sur blanc : aucun ne suffit seul pour exercer. Le manque le plus fréquent, écrire des scripts, passe en tête du plan. Python pour la data commencera plus tard, par une seule leçon d'essai. En attendant, le parcours Data renvoie vers trois cours gratuits de Python et de SQL.
+
+**L'impact :** l'ordre des prochaines leçons suit ce que les métiers demandent. La comparaison devient une règle du projet, à refaire chaque année.
+
+---
+
 ## 📱 23 décembre 2026 — Le vrai Safari dit ce qu'il cache
 
 *Terminal sur téléphone · leçons et épreuves · test sur iPhone simulé*
@@ -16,6 +40,7 @@
 **L'impact :** la ligne de commande et les touches restent visibles et utilisables. Le test est gratuit ; il ne remplace pas un vrai téléphone pour la vitesse ou l'application installée.
 
 ---
+
 
 ## 🚪 23 décembre 2026 — Une porte d'entrée plus directe
 
