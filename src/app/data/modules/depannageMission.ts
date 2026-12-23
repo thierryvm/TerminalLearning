@@ -4,6 +4,7 @@
  * English in i18n/lessons/depannage-2.ts (same blocks, same order).
  */
 import type { ExerciseCheckContext, Lesson } from '../curriculum';
+import { treeBytes } from '../commands/diskUsage';
 import type { TerminalState } from '../commands/types';
 import { CASE, slowAccounts, TO_KEEP } from '../depannageSetup';
 import { homeFileContent } from '../exerciseSteps';
@@ -14,15 +15,17 @@ const FILE = 'compte-rendu.txt';
 const running = (state: TerminalState, name: string): boolean => Boolean(state.processes?.some((p) => p.name === name));
 const othersRun = (state: TerminalState): boolean => running(state, 'tableur') && running(state, 'navigateur');
 const calm = (state: TerminalState): boolean => !running(state, CASE.program) && othersRun(state);
-const safe = (state: TerminalState): boolean => TO_KEEP.every((path) => Boolean(homeFileContent(state, ...path)));
-const room = (state: TerminalState): boolean => homeFileContent(state, CASE.folder, CASE.file) === undefined && safe(state);
+const safe = (state: TerminalState): boolean => TO_KEEP.every(({ path, content }) => (homeFileContent(state, ...path) ?? '').startsWith(content));
+/** The big file is gone for good, not moved or packed elsewhere on the same disk. */
+const room = ({ state, env }: ExerciseCheckContext): boolean => treeBytes(state.root, env) < 1024 ** 3 && safe(state);
+const STILL_FULL = 'Le fichier a changé de place, mais il pèse toujours autant : le disque est encore plein.';
 const lasting = ({ state, env }: ExerciseCheckContext): boolean => printsAgain(state, env) && printService(state, env)?.startType === 'Automatic';
 
 const DUMP = /load average|^USER +PID|^Filesystem|^Handles|^PID\tStatus|^ +(?:Loaded|Active):|^\S+ +\d+ +\d+\.\d +\d+\.\d |^Name +Used/m;
 const note = (ctx: ExerciseCheckContext): string => noteOf(ctx.state, FILE);
 const FACTS: Array<[RegExp, string]> = [
   [/\bsynchro/i, 'Il manque le programme qui occupait le processeur : donnez son nom.'],
-  [/sauvegarde|archives|disque|\bdisk\b|\bbackup/i, 'Il manque ce qui remplissait le disque.'],
+  [/sauvegarde|archive|dis[qk]|\bbackup|stockage|storage|espace|\bspace|\bdrive/i, 'Il manque ce qui remplissait le disque.'],
   [/imprim|impression|print|spooler|\bcups/i, 'Il manque ce que vous avez fait pour l\'impression.'],
 ];
 
@@ -77,8 +80,8 @@ export const missionPoste: Lesson = {
       {
         instruction: 'Impossible d\'enregistrer : le disque est plein. Trouvez le fichier qui le remplit, vérifiez qu\'on peut s\'en passer, puis supprimez-le, lui seul.',
         hint: 'Mesurez les dossiers, puis regardez dans le plus lourd. Un petit fichier texte y explique tout.',
-        check: ({ state }) => room(state) && othersRun(state),
-        warn: damage,
+        check: (ctx) => room(ctx) && othersRun(ctx.state),
+        warn: (ctx) => damage(ctx) ?? (homeFileContent(ctx.state, CASE.folder, CASE.file) === undefined ? STILL_FULL : undefined),
       },
       {
         instruction: 'L\'imprimante ne fait rien. Remettez son service en marche, et faites en sorte qu\'il démarre tout seul demain matin.',
@@ -96,9 +99,11 @@ export const missionPoste: Lesson = {
       {
         instruction: 'Écrivez à Nadia, dans `compte-rendu.txt`, dans votre dossier personnel : les trois causes, et ce que vous avez fait. Nommez le programme arrêté.',
         hint: 'Le programme, le disque, l\'imprimante : une phrase courte pour chacun. `>` crée le fichier, `>>` ajoute une ligne.',
-        check: (ctx) => FACTS.every(([fact]) => fact.test(note(ctx))) && !DUMP.test(note(ctx)),
+        check: (ctx) => calm(ctx.state) && room(ctx) && lasting(ctx) && FACTS.every(([fact]) => fact.test(note(ctx))) && !DUMP.test(note(ctx)),
         warn: (ctx) => {
           if (damage(ctx)) return damage(ctx);
+          if (!lasting(ctx)) return 'L\'imprimante s\'est de nouveau arrêtée : relancez son service avant d\'écrire que tout marche.';
+          if (!room(ctx)) return STILL_FULL;
           if (!note(ctx)) return misplaced(ctx, FILE);
           if (DUMP.test(note(ctx))) return 'Nadia ne lira pas le résultat d\'une commande. Recommencez le fichier avec vos propres phrases.';
           return FACTS.find(([fact]) => !fact.test(note(ctx)))?.[1];

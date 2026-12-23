@@ -14,8 +14,12 @@ export const resolverOf = (state: TerminalState): string => activityOf(state).dn
 /** Nobody answers the questions about names. Another server (`nslookup nom 1.1.1.1`) helps when only the usual one is silent. */
 export const namesAreCut = (state: TerminalState, server?: string): boolean => {
   const { cut } = activityOf(state);
-  return cut !== undefined && !(cut === 'names' && server !== undefined && server !== resolverOf(state));
+  if (cut !== 'names') return cut !== undefined;
+  // On the local network, only the box may answer in place of the usual server.
+  return server === undefined || server === resolverOf(state) || (/^(?:10|192\.168|172\.(?:1[6-9]|2\d|3[01]))\./.test(server) && server !== '192.168.1.1');
 };
+/** The server is given by its name, and nobody can translate it. */
+const nameless = (state: TerminalState, server: string | undefined): boolean => server !== undefined && !isIPv4(server) && !isIPv6(server) && namesAreCut(state);
 const TYPES = ['A', 'AAAA', 'MX', 'TXT', 'NS', 'CNAME', 'SOA', 'PTR', 'ANY'];
 const out = (texts: string[]): OutputLine[] => texts.map((text) => ({ text, type: 'output' }));
 /** DNS ignores case and the final dot. */
@@ -68,6 +72,7 @@ export function runDig(state: TerminalState, args: string[]): TextToolResult {
   if (!name) return { lines: [{ text: 'Usage: dig <hostname>', type: 'error' }], status: 1 };
   const asked = type ?? 'A';
   const from = server ?? resolverOf(state);
+  if (nameless(state, server)) return { lines: [{ text: `dig: couldn't get address for '${server}': not found`, type: 'error' }], status: 10 };
   if (namesAreCut(state, server)) {
     return { lines: [...Array<string>(3).fill(`;; communications error to ${from}#53: timed out`), '', `; <<>> DiG 9.18.1 <<>> ${args.join(' ')}`, ';; global options: +cmd', ';; no servers could be reached'].map((text) => ({ text, type: 'output' })), status: 9 };
   }
@@ -91,14 +96,17 @@ export function runNslookup(state: TerminalState, args: string[], env: TerminalE
   if (!typed) return { lines: [{ text: 'Usage: nslookup <hostname>', type: 'error' }], status: 1 };
   const name = cleanName(typed);
   const from = server ?? resolverOf(state);
+  if (nameless(state, server)) return { lines: [{ text: env === 'windows' ? `*** Can't find server address for '${server}':` : `nslookup: couldn't get address for '${server}': not found`, type: 'error' }], status: 1 };
   if (namesAreCut(state, server)) {
     // Written on the normal output, by BIND's tools too: `> panne.txt` keeps the address of the silent server.
     const wait = ['DNS request timed out.', '    timeout was 2 seconds.'];
     const texts = env === 'windows' ? [...wait, 'Server:  UnKnown', `Address:  ${from}`, '', ...wait, ...wait, '*** Request to UnKnown timed-out']
+      // Apple ships an older nslookup, which does not name the server.
+      : env === 'macos' ? [';; connection timed out; no servers could be reached']
       : [...Array<string>(3).fill(`;; communications error to ${from}#53: timed out`), ';; no servers could be reached'];
     return { lines: out(texts), status: 1 };
   }
-  const head = [`Server:  ${from}`, `Address: ${from}#53`];
+  const head = [`Server:  ${from}`, env === 'windows' ? `Address:  ${from}` : `Address: ${from}#53`];
   const { exists, values } = ask(state, name, type);
   if (!exists) {
     return { lines: [...out(head), { text: env === 'windows' ? `*** ${from} can't find ${name}: Non-existent domain` : `** server can't find ${name}: NXDOMAIN`, type: 'error' }], status: 1 };

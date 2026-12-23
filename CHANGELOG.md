@@ -5,6 +5,18 @@
 
 ---
 
+## 🔧 23 décembre 2026 — « Mon ordinateur est lent »
+
+*Module Dépanner un poste · 4 leçons · services, réseau, fiche du poste · français et anglais · trois systèmes*
+
+**Le défi :** le parcours Support savait trouver un fichier et arrêter un programme. Il lui manquait le métier : regarder une machine inconnue, comprendre pourquoi elle va mal, la réparer, puis l'expliquer à quelqu'un.
+
+**La décision :** quatre leçons qui suivent une vraie journée. Dresser la fiche d'un poste, suivre une panne du plus proche au plus loin, relancer un service arrêté, puis dépanner seul l'ordinateur de la comptabilité et écrire à son utilisatrice. Le terminal connaît maintenant `systemctl`, `uptime`, `free` et `hostnamectl` sous Linux, `launchctl` sur macOS, `Get-Service`, `Get-ComputerInfo` et `Test-NetConnection` sous Windows. Les réponses de Linux ont été relevées sur un vrai systemd ; celles de macOS suivent la documentation. Un relecteur a tapé environ 330 autres réponses : détruire le travail de l'utilisatrice ne passe plus, déplacer un gros fichier ne vide plus le disque.
+
+**L'impact :** 18 modules, 119 leçons. Au passage, seize phrases d'autres leçons, restées en français sur le site anglais, sont traduites et surveillées par un test.
+
+---
+
 ## 🧭 24 décembre 2026 — Un parcours pour les élèves, un guide pour les profs
 
 *Débuter ses études en informatique · Guide pour les enseignants · français et anglais*

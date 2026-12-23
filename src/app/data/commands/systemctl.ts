@@ -128,7 +128,7 @@ function readOptions(args: string[]): Options | { wrong: string } {
 export function runSystemctl(state: TerminalState, args: string[], asRoot: boolean): TextToolResult & { state: TerminalState } {
   const only = (status: number, ...lines: OutputLine[]) => ({ lines, status, state });
   const options = readOptions(args);
-  if ('wrong' in options) return only(1, err(`systemctl: ${options.wrong.startsWith('--') ? `unrecognized option '${options.wrong}'` : `invalid option -- '${options.wrong[1]}'`}`));
+  if ('wrong' in options) return only(1, err(`systemctl: ${options.wrong.startsWith('--') ? `unrecognized option '${options.wrong}'` : `invalid option -- '${options.wrong[1] ?? ''}'`}`));
   const [verb = 'list-units', ...asked] = options.words;
   if (NOT_PLAYED.includes(verb)) return only(0, { text: 'Ici, systemctl connaît status, start, stop, restart, reload, enable, disable, is-active, is-enabled, is-failed et list-units.', type: 'info' });
   if (!VERBS.includes(verb)) return only(1, err(`Unknown command verb '${verb}'.`));

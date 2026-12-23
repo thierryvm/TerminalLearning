@@ -15,13 +15,14 @@ function reached({ command, lines }: ExerciseCheckContext): string[] {
   const found = [
     ...text.matchAll(new RegExp(`(?:bytes from|Reply from) (?:\\S+ \\()?${ADDRESS}`, 'g')),
     ...text.matchAll(new RegExp(`${ADDRESS}\\s+\\d+\\s+\\d+ Success`, 'g')),
-    ...(/PingSucceeded +: True/.test(text) ? text.matchAll(new RegExp(`RemoteAddress +: ${ADDRESS}`, 'g')) : []),
+    ...(/(?:PingSucceeded|TcpTestSucceeded) +: True/.test(text) ? text.matchAll(new RegExp(`RemoteAddress +: ${ADDRESS}`, 'g')) : []),
     ...(/^True$/m.test(text) ? command.matchAll(new RegExp(`(?<![\\d.])${ADDRESS}(?![\\d.])`, 'g')) : []),
   ].map((m) => m[1]);
   return [...new Set(found)];
 }
-const nameFailed = ({ lines }: ExerciseCheckContext): boolean =>
-  /name resolution|Name resolution of|no servers could be reached|could not find host|cannot resolve|Cannot resolve|Could not resolve|No such host|Request to UnKnown timed-out|timeout period expired|unable to resolve/i.test(printed(lines)) ;
+const nameFailed = ({ command, lines }: ExerciseCheckContext): boolean =>
+  (/^False$/m.test(output(lines)) && /test-connection\b.*\b[a-z][\w-]*\.[a-z]{2,}/i.test(command)) ||
+  /couldn't get address|find server address|connection timed out; no servers|name resolution|Name resolution of|no servers could be reached|could not find host|cannot resolve|Cannot resolve|Could not resolve|No such host|Request to UnKnown timed-out|timeout period expired|unable to resolve/i.test(printed(lines));
 const asksDns = (command: string): boolean => /\b(?:nslookup|dig|resolve-dnsname)\b/i.test(command);
 const ticket = ({ state }: ExerciseCheckContext): string => noteOf(state, FILE);
 const NEAR_FIRST = 'Le nom ne donne rien : c\'est bien le symptôme. Mais où est la coupure ? Commencez par la machine la plus proche, avec son adresse.';
@@ -58,8 +59,10 @@ export const panneReseau: Lesson = {
     {
       type: 'info',
       content:
-        '**La contre-épreuve fait la preuve.** Le serveur habituel se tait, un autre répond : ce n\'est ni le site, ni la connexion, c\'est ce serveur-là. Le message d\'erreur de `nslookup` donne d\'ailleurs l\'adresse du serveur qui n\'a pas répondu, avant `#53`, le numéro du port du DNS.',
+        '**La contre-épreuve fait la preuve.** Le serveur habituel se tait, un autre répond : ce n\'est ni le site, ni la connexion, c\'est ce serveur-là. Le message d\'erreur de `nslookup` donne l\'adresse du serveur qui n\'a pas répondu, avant `#53`, le numéro du port du DNS. S\'il dit `127.0.0.53`, c\'est un relais installé dans votre propre poste : `resolvectl status` donne alors le vrai serveur, à la ligne `DNS Servers`.',
       contentByEnv: {
+        macos:
+          '**La contre-épreuve fait la preuve.** Le serveur habituel se tait, un autre répond : ce n\'est ni le site, ni la connexion, c\'est ce serveur-là. Le message d\'erreur ne dit pas qui s\'est tu. `scutil --dns` le dit : lisez la première ligne `nameserver`.',
         windows:
           '**La contre-épreuve fait la preuve.** Le serveur habituel se tait, un autre répond : ce n\'est ni le site, ni la connexion, c\'est ce serveur-là. Quand `nslookup` échoue, sa ligne `Address` donne l\'adresse du serveur qui n\'a pas répondu.',
       },
@@ -99,17 +102,17 @@ export const panneReseau: Lesson = {
       {
         instruction: 'Le nom ne se traduit pas. Faites la contre-épreuve : posez la même question à un **autre** serveur DNS.',
         hint: 'La commande qui interroge le DNS accepte l\'adresse d\'un serveur après le nom.',
-        check: (ctx) => asksDns(ctx.command) && !nameFailed(ctx) && /\d{1,3}(?:\.\d{1,3}){3}/.test(output(ctx.lines).replace(/^(?:Server|Address):.*$/gm, (l) => (/#53/.test(l) || l.startsWith('Server') ? '' : l))),
+        check: (ctx) => asksDns(ctx.command) && !nameFailed(ctx) && /\d{1,3}(?:\.\d{1,3}){3}/.test(output(ctx.lines).replace(/^Server:.*\n^Address:.*$/m, '')),
         warn: (ctx) => (nameFailed(ctx) ? 'Vous interrogez toujours le serveur du poste, et il se tait. Ajoutez l\'adresse d\'un autre serveur à la fin de la commande.' : undefined),
       },
       {
         instruction: 'Un autre serveur répond : le coupable est celui du poste. Écrivez son adresse dans `panne.txt`, dans votre dossier personnel, pour l\'équipe réseau.',
         hint: 'Refaites la question qui échoue, et lisez l\'adresse dans le message d\'erreur.',
-        hintByEnv: { windows: 'Refaites la question qui échoue, ou affichez tous les réglages du réseau : une ligne nomme les serveurs DNS.' },
+        hintByEnv: { macos: 'La théorie donne la commande qui montre les serveurs DNS du poste. Son adresse suit le mot `nameserver`.', windows: 'Refaites la question qui échoue, ou affichez tous les réglages du réseau : une ligne nomme les serveurs DNS.' },
         check: (ctx) => mentions(ticket(ctx), DEAD_DNS),
         warn: (ctx) => {
           if (mentions(ticket(ctx), GATEWAY)) return 'Cette adresse est celle de la passerelle, et elle répond. Cherchez le serveur qui se tait.';
-          return ticket(ctx) ? 'Ce n\'est pas l\'adresse du serveur DNS de ce poste. Elle est dans le message d\'erreur de l\'étape 3.' : misplaced(ctx, FILE);
+          return ticket(ctx) ? 'Ce n\'est pas l\'adresse du serveur DNS de ce poste. La théorie dit où la lire.' : misplaced(ctx, FILE);
         },
       },
     ],

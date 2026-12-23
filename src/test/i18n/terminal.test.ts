@@ -246,6 +246,18 @@ const PRINTED: Printed[] = ENVS.flatMap((env) => [
   ),
 ]);
 
+describe('the terminal in English: the note of a prepared exercise', () => {
+  it('is translated for every lesson', () => {
+    const left = curriculum.flatMap((mod) =>
+      mod.lessons.flatMap((lesson) => {
+        const setup = lesson.exercise?.setup;
+        return [setup?.note, ...Object.values(setup?.noteByEnv ?? {})].filter((note) => note && localizeTerminalLine(note) === note).map((note) => `${mod.id}/${lesson.id}: ${note}`);
+      }),
+    );
+    expect(left).toEqual([]);
+  });
+});
+
 describe('the terminal in English: what the commands print', () => {
   it('runs enough commands to mean something', () => {
     expect(PRINTED.length).toBeGreaterThan(2000);

@@ -24,6 +24,38 @@ const NOT_SIMULATED = 'is not simulated in this practice terminal.';
 const ENGINE: Entry[] = [
   // Module « Dépanner un poste »
   [
+    '{0} n\'est pas simulé ici. Pour les services : Get-Service, Start-Service, Stop-Service et Set-Service.',
+    '{0} is not simulated here. For services: Get-Service, Start-Service, Stop-Service and Set-Service.',
+  ],
+  [
+    'Ici, systeminfo se tape seul.',
+    'Here, systeminfo is typed alone.',
+  ],
+  [
+    'Ici, resolvectl connaît status et dns.',
+    'Here, resolvectl knows status and dns.',
+  ],
+  [
+    'Ici, scutil connaît --dns, qui montre les serveurs DNS.',
+    'Here, scutil knows --dns, which shows the DNS servers.',
+  ],
+  [
+    'Vous êtes sur le poste de l\'accueil de la mairie, le lundi 14 décembre 2026, à 9 h 05.',
+    'You are on the computer of the town hall reception desk, on Monday 14 December 2026, at 9:05.',
+  ],
+  [
+    'Vous êtes sur le poste du service urbanisme. Son navigateur n\'ouvre plus aucun site.',
+    'You are on the computer of the planning department. Its browser no longer opens any site.',
+  ],
+  [
+    'Vous êtes sur le poste de l\'état civil. Plus rien ne sort de l\'imprimante depuis 8 h 41.',
+    'You are on the computer of the registry office. Nothing has come out of the printer since 8:41.',
+  ],
+  [
+    'Vous êtes sur le poste de la comptabilité. Deux dossiers : budget (son travail) et archives (de vieilles sauvegardes).',
+    'You are on the computer of the accounting department. Two folders: budget (her work) and archives (old backups).',
+  ],
+  [
     'Ici, launchctl list se tape seul, puis se filtre avec grep.',
     'Here, launchctl list is typed alone, then filtered with grep.',
   ],
@@ -1175,6 +1207,71 @@ const AI_HELP: Entry[] = [
 
 /** What the terminal says while an exercise in steps goes on, and the notes of a prepared exercise. */
 const EXERCISE: Entry[] = [
+  // Notes shown above a prepared terminal
+  [
+    'Le journal du serveur de la boulangerie est dans journaux/serveur.log (un extrait). Nous sommes le lundi 14 décembre 2026.',
+    'The log of the bakery\'s server is in journaux/serveur.log (an extract). Today is Monday 14 December 2026.',
+  ],
+  [
+    'Vous êtes dans le dossier ~/atelier.',
+    'You are in the ~/atelier folder.',
+  ],
+  [
+    'Vous êtes dans le dossier ~/atelier, avec trois fichiers de réglages.',
+    'You are in the ~/atelier folder, with three settings files.',
+  ],
+  [
+    'Vous êtes dans le dossier ~/atelier, avec un contrat, un dossier archives et le script salut de la théorie.',
+    'You are in the ~/atelier folder, with a contract, an archives folder and the salut script of the theory.',
+  ],
+  [
+    'Vous êtes dans le dossier ~/atelier, avec quatre photos à renommer.',
+    'You are in the ~/atelier folder, with four photos to rename.',
+  ],
+  [
+    'Vous êtes dans le dossier ~/atelier, avec deux listes de noms.',
+    'You are in the ~/atelier folder, with two lists of names.',
+  ],
+  [
+    'Vous êtes dans le dossier ~/atelier, avec les tableaux de la comptable.',
+    'You are in the ~/atelier folder, with the accountant\'s tables.',
+  ],
+  [
+    'Vous êtes dans le dossier ~/boutique, avec un menu et les réglages d\'un site.',
+    'You are in the ~/boutique folder, with a menu and the settings of a site.',
+  ],
+  [
+    'Vous êtes dans le dossier ~/boutique, avec un stock et des factures.',
+    'You are in the ~/boutique folder, with a stock list and invoices.',
+  ],
+  [
+    'Vous êtes dans le dossier ~/boutique, avec des trajets et des ventes.',
+    'You are in the ~/boutique folder, with trips and sales.',
+  ],
+  [
+    'Vous êtes dans le dossier ~/boutique, avec les ventes de deux semaines.',
+    'You are in the ~/boutique folder, with two weeks of sales.',
+  ],
+  [
+    'Vous êtes sur le serveur de la boulangerie, le lundi 14 décembre 2026 au matin. Ce journal est un extrait de la nuit.',
+    'You are on the bakery\'s server, on the morning of Monday 14 December 2026. This log is an extract of the night.',
+  ],
+  [
+    'Lundi 14 décembre 2026, 8 h 05. Vous venez de vous connecter au serveur de la boulangerie.',
+    'Monday 14 December 2026, 8:05. You have just logged in to the bakery\'s server.',
+  ],
+  [
+    'Le journal SSH de la nuit du 14 décembre est dans journaux/ssh.log.',
+    'The SSH log of the night of 14 December is in journaux/ssh.log.',
+  ],
+  [
+    'Le journal du site est dans journaux/access.log, à côté de ssh.log.',
+    'The log of the site is in journaux/access.log, next to ssh.log.',
+  ],
+  [
+    'Les journaux du magasin de vélos, nuit du 16 décembre, sont dans le dossier journaux.',
+    'The logs of the bike shop, night of 16 December, are in the journaux folder.',
+  ],
   ['Deux dossiers sont bien remplis : photos et Downloads.', 'Two folders are well filled: photos and Downloads.'],
   [
     'Deux dossiers d\'images (photos et affiches) et deux archives reçues : partitions.zip et Downloads/voyage.zip.',
@@ -1828,6 +1925,26 @@ const EXERCISE: Entry[] = [
 const STEP_FEEDBACK: Entry[] = [
   // Module « Dépanner un poste »
   [
+    'Il manque le début : le nom du service s\'écrit après `system/`.',
+    'The start is missing: the name of the service is written after `system/`.',
+  ],
+  [
+    'Le fichier a changé de place, mais il pèse toujours autant : le disque est encore plein.',
+    'The file changed places, but it weighs just as much: the disk is still full.',
+  ],
+  [
+    'L\'imprimante s\'est de nouveau arrêtée : relancez son service avant d\'écrire que tout marche.',
+    'The printer stopped again: start its service again before writing that everything works.',
+  ],
+  [
+    'Le nombre de jours n\'y est pas encore. Relisez la durée affichée : les jours viennent en premier.',
+    'The number of days is not there yet. Read the duration shown again: the days come first.',
+  ],
+  [
+    'La mémoire totale n\'y est pas encore : donnez-la en gigaoctets, arrondie.',
+    'The total memory is not there yet: give it in gigabytes, rounded.',
+  ],
+  [
     'Votre fiche compte en semaines. Donnez le total en jours : une semaine en vaut 7.',
     'Your sheet counts in weeks. Give the total in days: a week is worth 7 of them.',
   ],
@@ -1892,8 +2009,8 @@ const STEP_FEEDBACK: Entry[] = [
     'This address is that of the gateway, and it answers. Look for the server that stays silent.',
   ],
   [
-    'Ce n\'est pas l\'adresse du serveur DNS de ce poste. Elle est dans le message d\'erreur de l\'étape 3.',
-    'This is not the address of the DNS server of this computer. It is in the error message of step 3.',
+    'Ce n\'est pas l\'adresse du serveur DNS de ce poste. La théorie dit où la lire.',
+    'This is not the address of the DNS server of this computer. The theory says where to read it.',
   ],
   [
     'Sans les droits d\'administrateur, vous ne voyez que vos propres programmes. Recommencez avec `sudo` devant.',

@@ -287,7 +287,7 @@ export const COMMAND_EXAMPLES: Record<string, CommandExample[]> = {
     { command: 'sudo systemctl restart cron', explanation: 'Arrête puis redémarre le service. Aucun message : tout va bien.', environments: LINUX },
     { command: 'sudo systemctl enable --now cups', explanation: 'Le service démarrera avec la machine (enable), et il démarre aussi tout de suite (--now).', environments: LINUX },
     { command: 'sudo launchctl list', explanation: 'Les services de macOS : le numéro du processus, la dernière erreur, le nom.', environments: MACOS },
-    { command: 'sudo launchctl kickstart -k system/com.apple.timed', explanation: 'Relance un service de macOS, ici celui qui règle l\'heure.', environments: MACOS },
+    { command: 'sudo launchctl kickstart -k system/com.openssh.sshd', explanation: 'Relance un service de macOS, ici celui des connexions SSH.', environments: MACOS },
     { command: 'Get-Service Spooler', explanation: 'L\'état du service d\'impression de Windows : Running ou Stopped.', environments: WIN },
     { command: 'Restart-Service Spooler', explanation: 'Arrête puis redémarre le service, dans un PowerShell ouvert en administrateur.', environments: WIN },
     { command: 'Set-Service W32Time -StartupType Automatic', explanation: 'Le service démarrera tout seul avec Windows.', environments: WIN },

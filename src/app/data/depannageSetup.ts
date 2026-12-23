@@ -9,7 +9,7 @@ import { heavyContent } from './commands/fileBytes';
 import { withServices, type SimService } from './commands/services';
 import { linuxService, withUnits } from './commands/systemctl';
 import type { TerminalEnv, TerminalState } from './commands/types';
-import { withOwnFiles, type LessonSetup } from './lessonSetup';
+import { withOwnFiles, withRelease, type LessonSetup } from './lessonSetup';
 
 const at = (day: number, hour: number, minute: number, second = 0): number => new Date(2026, 11, day, hour, minute, second).getTime();
 const NOW = at(14, 9, 5);
@@ -29,7 +29,7 @@ const manager = (time: number, id: number, message: string, level: WindowsEvent[
 /** What the sheet must say. */
 export const SHEET = { days: 34, memory: 8 } as const;
 export const slowDesk: LessonSetup = {
-  apply: (s) => ({ ...s, hostname: 'accueil-02', activity: desk({ boot: LONG_AGO, memory: { total: 7900, free: 212, cache: 488 }, load: [1.92, 1.8, 1.71] }) }),
+  apply: (s, env) => ({ ...s, ...(env === 'linux' ? { root: withRelease(s.root) } : {}), hostname: 'accueil-02', activity: desk({ boot: LONG_AGO, memory: { total: 7900, free: 212, cache: 488 }, load: [1.92, 1.8, 1.71] }) }),
   note: 'Vous êtes sur le poste de l\'accueil de la mairie, le lundi 14 décembre 2026, à 9 h 05.',
 };
 
@@ -78,18 +78,24 @@ export const printerDown: LessonSetup = {
 
 /** The three things that slow the accountant's computer down. */
 export const CASE = { program: 'synchro', pid: 4127, file: 'sauvegarde-2019.bak', folder: 'archives' } as const;
-export const TO_KEEP = [['budget', 'budget-2026.csv'], ['budget', 'factures.csv'], ['archives', 'lisez-moi.txt']] as const;
+const BUDGET = 'poste;montant\nvoirie;184000\necoles;231500\nculture;42300';
+const INVOICES = 'fournisseur;montant\nPapeterie du Centre;312\nChauffage Leroy;1840';
+const README = 'Vieilles sauvegardes. Tout a été recopié sur le serveur en 2020, avec une vérification.';
+/** What must still be there at the end: a line may be added, none may be lost. */
+export const TO_KEEP: ReadonlyArray<{ path: string[]; content: string }> = [
+  { path: ['budget', 'budget-2026.csv'], content: BUDGET }, { path: ['budget', 'factures.csv'], content: INVOICES }, { path: ['archives', 'lisez-moi.txt'], content: README },
+];
 const GB = 1024 ** 3;
-/** Leaves about one gigabyte free on each system's disk. */
-const FILLS: Record<TerminalEnv, number> = { linux: 16, macos: 56, windows: 93 };
+/** Leaves some thirty megabytes free on each system's disk. */
+const FILLS: Record<TerminalEnv, number> = { linux: 17.81, macos: 57.04, windows: 94.67 };
 
 export const slowAccounts: LessonSetup = {
   apply: (s: TerminalState, env = 'linux') => {
     const files = withOwnFiles(withOwnFiles(s, env, {
-      'budget-2026.csv': 'poste;montant\nvoirie;184000\necoles;231500\nculture;42300',
-      'factures.csv': 'fournisseur;montant\nPapeterie du Centre;312\nChauffage Leroy;1840',
+      'budget-2026.csv': BUDGET,
+      'factures.csv': INVOICES,
     }, 'budget'), env, {
-      'lisez-moi.txt': 'Vieilles sauvegardes. Tout a été recopié sur le serveur en 2020, avec une vérification.',
+      'lisez-moi.txt': README,
       [CASE.file]: heavyContent(FILLS[env] * GB),
     }, 'archives');
     return {

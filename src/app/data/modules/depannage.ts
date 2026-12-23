@@ -14,10 +14,10 @@ import { misplaced, noteOf, WIPED } from './reseauChecks';
 
 const FILE = 'fiche.txt';
 const sheet = ({ state }: ExerciseCheckContext): string => noteOf(state, FILE);
-const hasDays = (ctx: ExerciseCheckContext): boolean => new RegExp(`(?<![\\d.,:])${SHEET.days}(?![\\d,:]|\\.\\d(?!\\d\\.))`).test(sheet(ctx));
+const hasDays = (ctx: ExerciseCheckContext): boolean => new RegExp(`(?<![\\d.,:])${SHEET.days}(?![\\d,:]|\\.\\d(?!\\d[.:])|\\s*(?:semaines?|weeks?|heures?|hours?|h\\b|min))`, 'i').test(sheet(ctx));
 /** `8 Go`, `7,7 Gi`, or the number of bytes: 8 h, 8:12 and 8 days say something else. */
 const hasMemory = (ctx: ExerciseCheckContext): boolean =>
-  /(?<![\d.,:])(?:8(?:[.,]0+)?|7[.,][6-9]\d*)(?!\s?(?:h|jours?|days?)\b|[\d.,:]\d)|8589934592/i.test(sheet(ctx));
+  /(?<![\d.,:])(?:8(?:[.,](?:0+|59))?|7[.,][6-9]\d*)(?!\s?(?:h|heures?|hours?|min\w*|jours?|days?|semaines?|weeks?|m[ob]|t[ob]|k[ob]|c(?:o|œ)eurs?|cœurs?|cores?|processeurs?|processors?|janv\w*|f[ée]v\w*|feb\w*|mars|march|avr\w*|apr\w*|mai|may|juin|june?|juil\w*|july?|ao[uû]t|aug\w*|sept\w*|oct\w*|nov\w*|d[ée]c\w*)(?![\wéû])|[\d.,:]\d)|\b7[ .]?9\d\d ?m|^Mem: +7900|8589934592/im.test(sheet(ctx));
 
 const ficheDuPoste: Lesson = {
   id: 'fiche-du-poste',
@@ -32,12 +32,12 @@ const ficheDuPoste: Lesson = {
     {
       type: 'text',
       content:
-        '**Le système et sa version.** `hostnamectl` affiche le nom de la machine, la version du système et celle du noyau.\n\n**Depuis quand il tourne.** `uptime` le dit après le mot `up`. `up 12 days, 3:05` se lit : 12 jours, 3 heures et 5 minutes. La fin de la ligne donne la charge du processeur sur 1, 5 et 15 minutes.\n\n**La mémoire.** `free -h` l\'affiche avec des unités lisibles. La colonne `total` dit ce que la machine possède, la colonne `available` ce qu\'un programme peut encore demander. Ne vous fiez pas à `free` : Linux remplit la mémoire libre avec des copies de fichiers, et la rend dès qu\'on en a besoin.',
+        '**Le système et sa version.** `hostnamectl` affiche le nom de la machine, la version du système et celle du noyau.\n\n**Depuis quand il tourne.** `uptime` le dit après le mot `up`. `up 12 days, 3:05` se lit : 12 jours, 3 heures et 5 minutes. La fin de la ligne donne la charge du processeur sur 1, 5 et 15 minutes.\n\n**La mémoire.** `free -h` l\'affiche avec des unités lisibles. La colonne `total` dit ce que la machine possède, un peu moins que la mémoire installée : le système s\'en réserve une part, arrondissez au-dessus, la colonne `available` ce qu\'un programme peut encore demander. Ne vous fiez pas à `free` : Linux remplit la mémoire libre avec des copies de fichiers, et la rend dès qu\'on en a besoin.',
       contentByEnv: {
         macos:
           '**Le système et sa version.** `sw_vers` affiche le nom et la version de macOS.\n\n**Depuis quand il tourne.** `uptime` le dit après le mot `up`. `up 12 days, 3:05` se lit : 12 jours, 3 heures et 5 minutes. La fin de la ligne donne la charge du processeur sur 1, 5 et 15 minutes.\n\n**La mémoire.** `sysctl -n` lit un réglage du système. `hw.memsize` donne la mémoire installée, en octets. Un gigaoctet de mémoire en compte 1 073 741 824 : divisez, ou retenez que 17 179 869 184 octets font 16 Go. Pour savoir ce qui reste, ouvrez le Moniteur d\'activité.',
         windows:
-          '**Le système et sa version.** `Get-ComputerInfo` sait tout, trop même : plus de 150 lignes. Donnez-lui les noms des lignes voulues, avec des virgules : `Get-ComputerInfo OsVersion, OsArchitecture`. Le nom du système est dans `OsName`.\n\n**Depuis quand il tourne.** `Get-Uptime` le détaille en jours, heures et minutes. Cette commande demande PowerShell 7. Sinon, la ligne `OsUptime` de `Get-ComputerInfo` dit la même chose : `12.03:05:00` se lit 12 jours, 3 heures et 5 minutes.\n\n**La mémoire.** La ligne `CsTotalPhysicalMemory` la donne en octets. PowerShell sait diviser : `17179869184 / 1GB` répond 16.',
+          '**Le système et sa version.** `Get-ComputerInfo` sait tout, trop même : plus de 150 lignes. Donnez-lui les noms des lignes voulues, avec des virgules : `Get-ComputerInfo OsVersion, OsArchitecture`. Le nom du système est dans `OsName`.\n\n**Depuis quand il tourne.** `Get-Uptime` le détaille en jours, heures et minutes. Cette commande demande PowerShell 7. Sinon, la ligne `OsUptime` de `Get-ComputerInfo` dit la même chose : `12.03:05:00` se lit 12 jours, 3 heures et 5 minutes.\n\n**La mémoire.** La ligne `CsTotalPhysicalMemory` la donne en octets. PowerShell sait diviser : `17179869184 / 1GB` répond 16. Sur un vrai poste, le résultat tombe souvent un peu en dessous, comme 15,8 : arrondissez.',
       },
     },
     {
@@ -78,14 +78,14 @@ const ficheDuPoste: Lesson = {
         instruction: 'Quel système tourne ici, et dans quelle version ? Affichez-le.',
         hint: 'La théorie donne une commande qui affiche la fiche du système.',
         hintByEnv: { windows: 'Demandez une seule ligne à `Get-ComputerInfo` : celle du nom du système.' },
-        check: (ctx) => shownLines(ctx).some((l) => /Ubuntu \d\d\.\d\d|^ProductVersion:|^14\.0$|Microsoft Windows 11/.test(l)),
+        check: (ctx) => [...shownLines(ctx), ...sheet(ctx).split('\n')].some((l) => /Ubuntu \d\d\.\d\d|^ProductVersion:|^14\.0$|Microsoft Windows 11/.test(l)),
       },
       {
         instruction: 'Depuis combien de **jours** le poste tourne-t-il sans redémarrer ? Écrivez ce nombre dans `fiche.txt`, dans votre dossier personnel.',
         hint: 'Le nombre suit le mot `up`. Écrivez-le ensuite dans le fichier avec `echo` et `>`.',
         hintByEnv: { windows: 'Une commande détaille la durée en jours, heures et minutes. Écrivez ensuite le nombre de jours avec `echo` et `>`.' },
         check: hasDays,
-        warn: (ctx) => (/weeks?/.test(sheet(ctx)) ? 'Votre fiche compte en semaines. Donnez le total en jours : une semaine en vaut 7.' : misplaced(ctx, FILE)),
+        warn: (ctx) => (/weeks?/.test(sheet(ctx)) ? 'Votre fiche compte en semaines. Donnez le total en jours : une semaine en vaut 7.' : sheet(ctx) ? 'Le nombre de jours n\'y est pas encore. Relisez la durée affichée : les jours viennent en premier.' : misplaced(ctx, FILE)),
       },
       {
         instruction: 'Combien de mémoire possède-t-il au total ? Ajoutez-la à `fiche.txt`, en gigaoctets, sans effacer la première ligne.',
@@ -95,7 +95,7 @@ const ficheDuPoste: Lesson = {
           windows: 'La ligne de `Get-ComputerInfo` est en octets : divisez par `1GB`. Pour ajouter une ligne : `>>`.',
         },
         check: (ctx) => hasDays(ctx) && hasMemory(ctx),
-        warn: (ctx) => (hasDays(ctx) ? misplaced(ctx, FILE) : WIPED),
+        warn: (ctx) => (hasDays(ctx) ? misplaced(ctx, FILE) ?? (sheet(ctx).includes('\n') ? 'La mémoire totale n\'y est pas encore : donnez-la en gigaoctets, arrondie.' : undefined) : WIPED),
       },
     ],
     setup: slowDesk,

@@ -14,12 +14,12 @@ export const DEPANNAGE_EN: ModuleBody = {
         },
         {
           content:
-            '**The system and its version.** `hostnamectl` shows the name of the machine, the version of the system and that of the kernel.\n\n**Since when it has been running.** `uptime` says it after the word `up`. `up 12 days, 3:05` reads: 12 days, 3 hours and 5 minutes. The end of the line gives the load of the processor over 1, 5 and 15 minutes.\n\n**The memory.** `free -h` shows it in readable units. The `total` column says what the machine has, the `available` column what a program can still ask for. Do not rely on `free`: Linux fills the free memory with copies of files, and gives it back as soon as it is needed.',
+            '**The system and its version.** `hostnamectl` shows the name of the machine, the version of the system and that of the kernel.\n\n**Since when it has been running.** `uptime` says it after the word `up`. `up 12 days, 3:05` reads: 12 days, 3 hours and 5 minutes. The end of the line gives the load of the processor over 1, 5 and 15 minutes.\n\n**The memory.** `free -h` shows it in readable units. The `total` column says what the machine has, a little less than the installed memory: the system keeps a part for itself, round up, the `available` column what a program can still ask for. Do not rely on `free`: Linux fills the free memory with copies of files, and gives it back as soon as it is needed.',
           contentByEnv: {
             macos:
               '**The system and its version.** `sw_vers` shows the name and the version of macOS.\n\n**Since when it has been running.** `uptime` says it after the word `up`. `up 12 days, 3:05` reads: 12 days, 3 hours and 5 minutes. The end of the line gives the load of the processor over 1, 5 and 15 minutes.\n\n**The memory.** `sysctl -n` reads a setting of the system. `hw.memsize` gives the installed memory, in bytes. One gigabyte of memory holds 1,073,741,824 of them: divide, or remember that 17,179,869,184 bytes make 16 GB. To know what is left, open Activity Monitor.',
             windows:
-              '**The system and its version.** `Get-ComputerInfo` knows everything, even too much: more than 150 lines. Give it the names of the lines you want, with commas: `Get-ComputerInfo OsVersion, OsArchitecture`. The name of the system is in `OsName`.\n\n**Since when it has been running.** `Get-Uptime` details it in days, hours and minutes. This command requires PowerShell 7. Otherwise, the `OsUptime` line of `Get-ComputerInfo` says the same thing: `12.03:05:00` reads 12 days, 3 hours and 5 minutes.\n\n**The memory.** The `CsTotalPhysicalMemory` line gives it in bytes. PowerShell can divide: `17179869184 / 1GB` answers 16.',
+              '**The system and its version.** `Get-ComputerInfo` knows everything, even too much: more than 150 lines. Give it the names of the lines you want, with commas: `Get-ComputerInfo OsVersion, OsArchitecture`. The name of the system is in `OsName`.\n\n**Since when it has been running.** `Get-Uptime` details it in days, hours and minutes. This command requires PowerShell 7. Otherwise, the `OsUptime` line of `Get-ComputerInfo` says the same thing: `12.03:05:00` reads 12 days, 3 hours and 5 minutes.\n\n**The memory.** The `CsTotalPhysicalMemory` line gives it in bytes. PowerShell can divide: `17179869184 / 1GB` answers 16. On a real computer, the result is often a little below, such as 15.8: round it.',
           },
         },
         {
@@ -101,8 +101,10 @@ export const DEPANNAGE_EN: ModuleBody = {
         },
         {
           content:
-            '**The cross-check is the proof.** The usual server stays silent, another one answers: it is neither the site nor the connection, it is that server. The error message of `nslookup` even gives the address of the server that did not answer, before `#53`, the port number of the DNS.',
+            '**The cross-check is the proof.** The usual server stays silent, another one answers: it is neither the site nor the connection, it is that server. The error message of `nslookup` gives the address of the server that did not answer, before `#53`, the port number of the DNS. If it says `127.0.0.53`, that is a relay installed in your own computer: `resolvectl status` then gives the real server, on the `DNS Servers` line.',
           contentByEnv: {
+            macos:
+              '**The cross-check is the proof.** The usual server stays silent, another one answers: it is neither the site nor the connection, it is that server. The error message does not say who stayed silent. `scutil --dns` does: read the first `nameserver` line.',
             windows:
               '**The cross-check is the proof.** The usual server stays silent, another one answers: it is neither the site nor the connection, it is that server. When `nslookup` fails, its `Address` line gives the address of the server that did not answer.',
           },
@@ -139,7 +141,7 @@ export const DEPANNAGE_EN: ModuleBody = {
           {
             instruction: 'Another server answers: the culprit is the one of the computer. Write its address into `panne.txt`, in your home folder, for the network team.',
             hint: 'Ask the failing question again, and read the address in the error message.',
-            hintByEnv: { windows: 'Ask the failing question again, or show all the network settings: one line names the DNS servers.' },
+            hintByEnv: { macos: 'The theory gives the command that shows the DNS servers of the computer. The address follows the word `nameserver`.', windows: 'Ask the failing question again, or show all the network settings: one line names the DNS servers.' },
           },
         ],
         successMessage: 'Full diagnosis: the gateway answers, the Internet too, only the DNS server 192.168.1.99 stays silent. The network team knows what to repair, and you did not unplug anything for nothing.',

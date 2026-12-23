@@ -14,7 +14,7 @@ export const DEPANNAGE_2_EN: Record<string, LessonBody> = {
           '**A single tool: `systemctl`.** You give it an action, then a service.\n• `systemctl status cron`: how is it, since when, and its last log lines.\n• `systemctl --failed`: all the services that ended in error.\n• `sudo systemctl start cron` starts it, `stop` stops it, `restart` stops it then starts it again.\n• `sudo systemctl enable cron`: it will start by itself with the machine. `enable --now` also starts it right away.\n\nReading is open to everyone. Acting requires `sudo`. Printing, on Linux, is called `cups`.',
         contentByEnv: {
           macos:
-            '**A single tool: `launchctl`.** The services of the system are read and started again as an administrator.\n• `sudo launchctl list`: one line per service. First its process number, or a dash `-` if it is stopped; then how it ended last time, `0` when all is well; finally its name. The list is long: filter it with `grep`.\n• `sudo launchctl kickstart -k system/com.apple.timed` starts a service again, here the one that keeps the time. `-k` stops the old one if it is still running, and the name is written after `system/`.\n\nPrinting is called `cups`, on a Mac as on Linux. Its full name is `org.cups.cupsd`.',
+            '**A single tool: `launchctl`.** The services of the system are read and started again as an administrator.\n• `sudo launchctl list`: one line per service. First its process number, or a dash `-` if it is not running; then how it ended last time, `0` when all is well; finally its name. The list is long: filter it with `grep`. A dash alone is not a failure: macOS starts some services on demand. A dash followed by a number other than `0` is.\n• `sudo launchctl kickstart -k system/com.openssh.sshd` starts a service again, here the one for SSH connections. `-k` stops the old one if it is still running, and the name is written after `system/`. macOS protects a few services and refuses to touch them.\n\nPrinting is called `cups`, on a Mac as on Linux. Its full name is `org.cups.cupsd`.',
           windows:
             '**A family of commands, `…-Service`.** You give them the name of the service.\n• `Get-Service W32Time`: is it running? `Running` means yes, `Stopped` no.\n• `Start-Service W32Time` starts it, `Stop-Service` stops it, `Restart-Service` does both.\n• `Set-Service W32Time -StartupType Automatic`: it will start by itself with Windows. With `-Status Running` added, it also starts right away. A `Disabled` service refuses to start.\n\nReading is open to everyone. Acting requires a PowerShell opened **as administrator**: that is the case here. Printing, on Windows, is called `Spooler`.',
         },
@@ -38,7 +38,7 @@ export const DEPANNAGE_2_EN: Record<string, LessonBody> = {
       },
       {
         content:
-          'A service that falls again is not repaired. Always read **why** it stopped: `systemctl status` shows its last lines, `journalctl -u cron` all the others. And never stop a service you do not know: others may depend on it.',
+          'A service that falls again is not repaired. Always read **why** it stopped: `systemctl status` shows its last lines, `sudo journalctl -u cron` all the others. And never stop a service you do not know: others may depend on it.',
         contentByEnv: {
           macos:
             'Never stop a service you do not know: others may depend on it. And warn the person before you start printing again: the documents being sent will sometimes have to be sent again.',

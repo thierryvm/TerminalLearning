@@ -342,7 +342,7 @@ export const processus: CategoryEn = {
         'Stops then starts the service again. No message: all is well.',
         'The service will start with the machine (enable), and it also starts right away (--now).',
         'The services of macOS: the process number, the last error, the name.',
-        'Starts a macOS service again, here the one that sets the time.',
+        'Starts a macOS service again, here the one for SSH connections.',
         'The state of the Windows printing service: Running or Stopped.',
         'Stops then starts the service again, in a PowerShell opened as administrator.',
         'The service will start by itself with Windows.',

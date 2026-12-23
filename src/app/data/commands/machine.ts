@@ -22,7 +22,8 @@ const noted = (text: string): TextToolResult => ({ lines: [{ text, type: 'info' 
 export const nowOf = (state: TerminalState): number => activityOf(state).now ?? Date.now();
 export const memoryOf = (state: TerminalState): { total: number; free: number; cache: number; used: number } => {
   const memory = activityOf(state).memory ?? MEMORY;
-  return { ...memory, used: memory.total - memory.free - memory.cache };
+  // procps 4: everything that is not available.
+  return { ...memory, used: memory.total - memory.free - Math.round(memory.cache * 0.9) };
 };
 /** What is fitted in the machine; `free` counts a little less, the part the system keeps for itself. */
 const fitted = (state: TerminalState): number => Math.ceil(memoryOf(state).total / 1024) * 1024 * MIB;
@@ -70,9 +71,9 @@ export function runFree(state: TerminalState, args: string[]): TextToolResult {
   const known: Record<string, (mib: number) => string> = {
     '-h': human, '--human': human, '-m': (n) => String(n), '--mebi': (n) => String(n), '-g': (n) => String(Math.floor(n / 1024)), '--gibi': (n) => String(Math.floor(n / 1024)), '-k': (n) => String(n * 1024),
   };
-  const unknown = args.find((a) => !Object.prototype.hasOwnProperty.call(known, a));
+  const unknown = args.some((a) => !Object.prototype.hasOwnProperty.call(known, a));
   if (unknown) return noted('Ici, free connaît -h (unités lisibles), -m (mébioctets) et -g (gibioctets).');
-  const size = known[args[args.length - 1] ?? '-k'];
+  const size = known[args[args.length - 1] || '-k'];
   const { total, free, cache, used } = memoryOf(state);
   const row = (name: string, ...cells: number[]) => name.padEnd(8) + cells.map((n) => size(n).padStart(12)).join('');
   return shown(
@@ -97,6 +98,13 @@ export function runHostnamectl(state: TerminalState, args: string[]): TextToolRe
   );
 }
 
+export function runLsbRelease(args: string[]): TextToolResult {
+  const rows: Array<[string, string, string]> = [['-i', 'Distributor ID:', 'Ubuntu'], ['-d', 'Description:', 'Ubuntu 24.04.5 LTS'], ['-r', 'Release:', '24.04'], ['-c', 'Codename:', 'noble']];
+  const asked = rows.filter(([option]) => args.includes(option));
+  const wanted = args.includes('-a') || args.includes('--all') ? rows : asked;
+  return shown(...wanted.map(([, title, value]) => `${title}\t${value}`));
+}
+
 const MAC: Array<[option: string, title: string, value: string]> = [['-productName', 'ProductName:', 'macOS'], ['-productVersion', 'ProductVersion:', '14.0'], ['-buildVersion', 'BuildVersion:', '23A344']];
 export function runSwVers(args: string[]): TextToolResult {
   if (!args.length) return shown(...MAC.map(([, title, value]) => `${title}\t\t${value}`));
@@ -109,7 +117,7 @@ export function runSysctl(state: TerminalState, args: string[]): TextToolResult 
   const names = args.filter((a) => !a.startsWith('-'));
   if (!names.length || args.some((a) => a.startsWith('-') && a !== '-n')) return noted('Ici, sysctl lit une valeur à la fois, par exemple : sysctl -n hw.ncpu');
   const wrong = names.find((n) => !Object.prototype.hasOwnProperty.call(values, n));
-  if (wrong) return noted(`Ici, sysctl connaît hw.memsize, hw.ncpu et kern.hostname, pas ${wrong}.`);
+  if (wrong !== undefined) return noted(`Ici, sysctl connaît hw.memsize, hw.ncpu et kern.hostname, pas ${wrong}.`);
   return shown(...names.map((n) => (args.includes('-n') ? values[n] : `${n}: ${values[n]}`)));
 }
 
@@ -143,6 +151,19 @@ function facts(state: TerminalState): [string, PsValue][] {
     ['OsLastBootUpTime', strftime(boot, '%m/%d/%Y %H:%M:%S')], ['OsUptime', timeSpan(secondsUp(state))],
     ['OsTotalVisibleMemorySize', total * 1024], ['OsFreePhysicalMemory', (free + cache) * 1024],
   ];
+}
+
+/** `systeminfo`: the lines a technician reads first, laid out like Windows (from its documentation). */
+export function runSystemInfo(state: TerminalState, args: string[]): TextToolResult {
+  if (args.length) return noted('Ici, systeminfo se tape seul.');
+  const mb = (mib: number) => `${mib.toLocaleString('en-US')} MB`;
+  const { total, free, cache } = memoryOf(state);
+  const rows: Array<[string, string]> = [
+    ['Host Name', state.hostname.toUpperCase()], ['OS Name', 'Microsoft Windows 11 Pro'], ['OS Version', '10.0.26100 N/A Build 26100'],
+    ['System Boot Time', strftime(new Date(activityOf(state).boot), '%m/%d/%Y, %H:%M:%S')], ['System Manufacturer', 'Simulab'], ['System Model', 'Bureau 14'],
+    ['System Type', 'x64-based PC'], ['Total Physical Memory', mb(total)], ['Available Physical Memory', mb(free + cache)],
+  ];
+  return shown('', ...rows.map(([title, value]) => `${`${title}:`.padEnd(27)}${value}`));
 }
 
 /** `Os*`: only a star, at one end or the other. */

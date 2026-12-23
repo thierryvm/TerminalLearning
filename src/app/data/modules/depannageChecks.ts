@@ -15,7 +15,8 @@ export function stateShown(ctx: ExerciseCheckContext): 'on' | 'off' | undefined 
   const text = lines.join('\n');
   const own = (l: string) => l.toLowerCase().includes(PRINTING[ctx.env].toLowerCase());
   const said = (on: RegExp, off: RegExp) => {
-    const line = lines.find((l) => own(l) && (on.test(l) || off.test(l)));
+    // Two answers on one line of commands: the last one counts.
+    const line = lines.filter((l) => own(l) && (on.test(l) || off.test(l))).pop();
     return line === undefined ? undefined : off.test(line) ? 'off' : 'on';
   };
   if (ctx.env === 'macos') return said(/^\d+\t/, /^-\t/);
@@ -25,7 +26,7 @@ export function stateShown(ctx: ExerciseCheckContext): 'on' | 'off' | undefined 
     return said(/\bRunning\b/, /\bStopped\b/) ?? (alone === 'Running' ? 'on' : alone ? 'off' : undefined);
   }
   if (/\bcups\b/.test(ctx.command)) {
-    const active = /^ +Active: (\w+)/m.exec(text)?.[1] ?? /^(active|failed|inactive)$/m.exec(text)?.[1];
+    const active = [...text.matchAll(/^ +Active: (\w+)/gm)].pop()?.[1] ?? /^(active|failed|inactive)$/m.exec(text)?.[1];
     if (active) return active === 'active' ? 'on' : 'off';
   }
   return said(/ active +running /, / (?:failed +failed|inactive +dead) /);
@@ -36,6 +37,7 @@ export function startTrouble(ctx: ExerciseCheckContext): string | undefined {
   const text = printed(ctx.lines);
   if (/Interactive authentication required|Operation not permitted/.test(text)) return 'Le système refuse : seul un administrateur relance un service. Recommencez avec `sudo` devant.';
   if (ctx.env === 'windows' && /cannot be started/.test(text)) return 'Windows refuse de démarrer un service **désactivé**. Changez d\'abord son type de démarrage, puis démarrez-le.';
-  if (/could not be found|not found|Cannot find any service|Could not find service|Unrecognized target/i.test(text)) return 'Ce nom n\'est pas celui du service. Retrouvez le nom exact dans la liste ou dans la théorie.';
+  if (/Unrecognized target/.test(text)) return 'Il manque le début : le nom du service s\'écrit après `system/`.';
+  if (/could not be found|not found|does not exist|Cannot find any service|Could not find service/i.test(text)) return 'Ce nom n\'est pas celui du service. Retrouvez le nom exact dans la liste ou dans la théorie.';
   return undefined;
 }

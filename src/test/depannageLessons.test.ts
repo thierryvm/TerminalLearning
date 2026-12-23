@@ -65,7 +65,7 @@ describe('panne-reseau', () => {
     expect(play(ID, 'linux', ['ping -c 1 192.168.1.1', 'ping -c 1 8.8.8.8', 'curl https://example.com', 'dig +short example.com @1.1.1.1', 'echo 192.168.1.99 > panne.txt']).index).toBe(5);
   });
   it('accepts the message of the silent server, kept in the ticket', () => {
-    expect(play(ID, 'macos', ['ping -c 1 192.168.1.1', 'ping -c 1 8.8.8.8', 'ping -c 1 example.com', 'nslookup example.com 1.1.1.1', 'nslookup example.com > panne.txt']).index).toBe(5);
+    expect(play(ID, 'linux', ['ping -c 1 192.168.1.1', 'ping -c 1 8.8.8.8', 'ping -c 1 example.com', 'nslookup example.com 1.1.1.1', 'nslookup example.com > panne.txt']).index).toBe(5);
   });
   it('brings back the learner who starts with the name', () => {
     for (const env of ENVS) expect(play(ID, env, ['ping example.com'])).toMatchObject({ index: 0, warn: expect.stringContaining('plus proche') });
@@ -116,5 +116,56 @@ describe('mission-poste', () => {
     const done = [...start, 'sudo systemctl enable --now cups'];
     expect(play(ID, 'linux', [...done, 'echo "synchro arrêté, disque vidé" > compte-rendu.txt'])).toMatchObject({ index: 3, warn: expect.stringContaining('impression') });
     expect(play(ID, 'linux', [...done, 'ps aux > compte-rendu.txt']).warn).toContain('propres phrases');
+  });
+});
+
+/** Found by a reviewer who typed about 330 other answers (23 December 2026). */
+describe('after the review', () => {
+  const m = (env: EnvId) => solution('mission-poste', env);
+  it('does not pass once the work was destroyed, or the printer stopped again', () => {
+    const three = m('linux').slice(0, 3);
+    expect(play('mission-poste', 'linux', [...three, 'rm -rf budget archives', m('linux')[3]]).index).toBe(3);
+    expect(play('mission-poste', 'linux', [...three, 'echo "test" > budget/budget-2026.csv', m('linux')[3]])).toMatchObject({ index: 3, warn: expect.stringContaining('Réinitialiser') });
+    expect(play('mission-poste', 'linux', [...three, 'sudo systemctl stop cups', m('linux')[3]])).toMatchObject({ index: 3, warn: expect.stringContaining('de nouveau arrêtée') });
+  });
+  it('sees that a moved file still fills the disk', () => {
+    const moves: Record<EnvId, string> = { linux: 'mv archives/sauvegarde-2019.bak vieux.bak', macos: 'mv archives/sauvegarde-2019.bak Documents/', windows: 'Move-Item archives/sauvegarde-2019.bak vieux.bak' };
+    for (const env of ENVS) expect(play('mission-poste', env, [m(env)[0], moves[env]])).toMatchObject({ index: 1, warn: expect.stringContaining('encore plein') });
+    expect(play('mission-poste', 'linux', [m('linux')[0], moves.linux, 'rm vieux.bak']).index).toBe(2);
+  });
+  it.each(['synchro arrêté, ancienne archive supprimée, imprimante relancée', 'synchro was stuck, hard drive full, printer restarted'])('accepts the report « %s »', (text) => {
+    expect(play('mission-poste', 'linux', [...m('linux').slice(0, 3), `echo "${text}" > compte-rendu.txt`]).index).toBe(4);
+  });
+  it('reads the sheet of the computer in other forms', () => {
+    const ID = 'fiche-du-poste';
+    expect(play(ID, 'windows', ['systeminfo', 'Get-ComputerInfo OsUptime > fiche.txt', 'Add-Content fiche.txt "8 Go"']).index).toBe(3);
+    expect(play(ID, 'linux', ['cat /etc/os-release', 'uptime > fiche.txt', 'free -m >> fiche.txt']).index).toBe(3);
+    expect(play(ID, 'linux', ['hostnamectl > fiche.txt', 'uptime >> fiche.txt', 'free -h >> fiche.txt']).index).toBe(3);
+    expect(play(ID, 'windows', ['Get-ComputerInfo OsName', 'echo "34 jours" > $HOME\\fiche.txt', 'echo "8 Go" >> "$env:USERPROFILE\\fiche.txt"']).index).toBe(3);
+  });
+  it.each(['8 heures', '8 Mo', '8 cœurs', 'depuis le 8 novembre'])('does not take « %s » for the memory', (text) => {
+    expect(play('fiche-du-poste', 'linux', ['hostnamectl', 'echo "34 jours" > fiche.txt', `echo "${text}" >> fiche.txt`])).toMatchObject({ index: 2, warn: expect.stringContaining('gigaoctets') });
+  });
+  it('does not take 34 weeks for 34 days', () => {
+    expect(play('fiche-du-poste', 'linux', ['hostnamectl', 'echo "34 semaines" > fiche.txt']).index).toBe(1);
+  });
+  it('cannot ask a DNS server by its name when names are cut', () => {
+    const three = solution('panne-reseau', 'linux').slice(0, 3);
+    expect(play('panne-reseau', 'linux', [...three, 'nslookup example.com dns.google']).index).toBe(3);
+    expect(play('panne-reseau', 'windows', ['ping 192.168.1.1', 'ping 9.9.9.9', 'Test-Connection example.com -Quiet']).index).toBe(3);
+  });
+  it('names the real DNS server on each system', () => {
+    const shows = (env: EnvId, command: string) => processCommand(exerciseOf('panne-reseau').setup!.apply(createInitialState(env), env), command, env).lines.map((l) => l.text).join('\n');
+    expect(shows('linux', 'resolvectl status')).toContain('192.168.1.99');
+    expect(shows('macos', 'scutil --dns')).toContain('nameserver[0] : 192.168.1.99');
+    expect(shows('windows', 'ipconfig /all')).toContain('192.168.1.99');
+  });
+  it('takes the old names of the tools', () => {
+    expect(play('services', 'linux', ['service cups status', 'sudo service cups start', 'service cups status']).index).toBe(3);
+    expect(play('services', 'linux', ['systemctl status cups; sudo systemctl start cups; systemctl status cups', 'systemctl status cups']).index).toBeGreaterThan(1);
+    expect(play('services', 'macos', ['sudo launchctl list | grep cups', 'sudo launchctl kickstart -k org.cups.cupsd']).warn).toContain('system/');
+  });
+  it('does not crash on an empty word', () => {
+    for (const command of ['free ""', 'uptime ""', 'systemctl ""', 'systemctl -', 'lsb_release -a']) expect(() => processCommand(createInitialState('linux'), command, 'linux')).not.toThrow();
   });
 });

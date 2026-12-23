@@ -414,6 +414,6 @@ export function stopProcess(target: string, state: TerminalState, tool: 'stop-pr
 }
 
 /** Rows of `tasklist` for the learner's session. */
-export function tasklistRows(state: TerminalState): Array<{ image: string; pid: string }> {
-  return windowsProcesses(state).map((p) => ({ image: `${p.name}.exe`, pid: String(p.pid) }));
+export function tasklistRows(state: TerminalState): Array<{ image: string; pid: string; kb?: number }> {
+  return windowsProcesses(state).map((p) => ({ image: `${p.name}.exe`, pid: String(p.pid), kb: processesOf(state).filter((s) => s.pid === p.pid && s.load).map(residentKb)[0] }));
 }

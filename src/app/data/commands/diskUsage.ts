@@ -31,7 +31,7 @@ export interface DiskDeps {
 const blocksOf = (node: FSNode, env: TerminalEnv): number =>
   node.type === 'directory' ? (env === 'linux' ? 4096 : 0) : Math.ceil(fileBytes(node.content) / 4096) * 4096;
 
-function treeBytes(node: FSNode, env: TerminalEnv): number {
+export function treeBytes(node: FSNode, env: TerminalEnv): number {
   let sum = 0;
   const todo: FSNode[] = [node];
   for (let n = todo.pop(); n; n = todo.pop()) {

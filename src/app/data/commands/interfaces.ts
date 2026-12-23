@@ -76,6 +76,25 @@ export function runIp(state: TerminalState, args: string[]): TextToolResult {
   return { lines: [{ text: `Object "${object}" is unknown, try "ip help".`, type: 'error' }], status: 1 };
 }
 
+/** `resolvectl status`: which DNS server the computer really asks (systemd 255, from its documentation). */
+export function runResolvectl(state: TerminalState, args: string[]): TextToolResult {
+  const [verb = 'status'] = args;
+  const links = cardsOf(state).map((c, i) => ({ link: `Link ${i + 2} (${NAMES.linux[c.kind]})` }));
+  if (verb === 'dns') return shown(['Global:', ...links.map(({ link }) => `${link}: ${resolverOf(state)}`)]);
+  if (verb !== 'status') return noted('Ici, resolvectl connaît status et dns.');
+  return shown([
+    'Global', '         Protocols: -LLMNR -mDNS -DNSOverTLS DNSSEC=no/unsupported', '  resolv.conf mode: stub',
+    ...links.flatMap(({ link }) => ['', link, '    Current Scopes: DNS', `Current DNS Server: ${resolverOf(state)}`, `       DNS Servers: ${resolverOf(state)}`]),
+  ]);
+}
+
+/** `scutil --dns` on a Mac: the first resolver only. */
+export function runScutil(state: TerminalState, args: string[]): TextToolResult {
+  if (args[0] !== '--dns') return noted('Ici, scutil connaît --dns, qui montre les serveurs DNS.');
+  const card = cardsOf(state)[0];
+  return shown(['DNS configuration', '', 'resolver #1', `  nameserver[0] : ${resolverOf(state)}`, `  if_index : 11 (${NAMES.macos[card?.kind ?? 'wired']})`, '  flags    : Request A records', '  reach    : 0x00020002 (Reachable,Directly Reachable Address)']);
+}
+
 export function runIfconfig(state: TerminalState, args: string[]): TextToolResult {
   const wanted = args.find((a) => !a.startsWith('-'));
   if (args.length > 1 || args.some((a) => a.startsWith('-') && a !== '-a')) return noted('Ici, ifconfig lit les adresses, sans rien changer. Essayez : ifconfig');
