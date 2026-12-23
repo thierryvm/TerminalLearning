@@ -595,6 +595,8 @@ function powershellExpansion(input: string, i: number, expand: Expansion, inQuot
     return { value: own(expand.vars, envKey(expand.vars, name)) ?? '', length: m[0].length + property };
   }
   if (/^\$\?/.test(rest)) return { value: expand.vars['?'] === '0' ? 'True' : 'False', length: 2 };
+  const exitCode = /^\$(?:lastexitcode\b|\{lastexitcode\})(?!:)/i.exec(rest);
+  if (exitCode) return { value: own(expand.vars, '$lastexitcode') ?? '', length: exitCode[0].length };
   const v = /^\$(?:([A-Za-z_]\w*)|\{([A-Za-z_]\w*)\})(?!:)/.exec(rest);
   const name = v?.[1] ?? v?.[2];
   if (!v || !name || PS_AUTOMATIC.has(name.toLowerCase())) return null;
@@ -1286,13 +1288,16 @@ function expansionVars(state: TerminalState, terminal: TerminalEnv): Expansion {
         ? Object.entries(node.children).map(([name, child]) => ({ name, isDir: child.type === 'directory' }))
         : null;
     }, { mac: onMac() });
+    // `[-f a.txt]`, without its spaces: zsh reads a pattern that is never closed, and gives the line up.
+    if (env === 'macos' && !found.length && /^\[(?!\[?$)[^\]]*$/.test(word) && meta[0]) throw new NoMatchError(`bad pattern: ${word}`);
     // bash leaves a pattern that matches nothing as typed; zsh refuses the line (a lone `[` is the test command).
     if (!found.length && env === 'macos' && ([...word].some((c, i) => meta[i] && c !== '[') || /\[[^\]]+\]/.test(word))) {
       throw new NoMatchError(`no matches found: ${word}`);
     }
     return found;
   };
-  const vars = { PWD: pwd, ...DEFAULT_PROMPTS[env], ...shown, ...state.shellVars, '?': String(state.lastStatus ?? 0) };
+  const exitCode: Record<string, string> = env === 'windows' && state.psVars?.lastexitcode !== undefined ? { $lastexitcode: String(state.psVars.lastexitcode) } : {};
+  const vars = { PWD: pwd, ...DEFAULT_PROMPTS[env], ...shown, ...state.shellVars, ...exitCode, '?': String(state.lastStatus ?? 0) };
   return { vars, env, glob, run: (command) => runSubstitution(state, command, terminal) };
 }
 
@@ -1966,6 +1971,13 @@ interface ScriptCall {
 
 function scriptCall(parts: string[], env: TerminalEnv): ScriptCall | null {
   const [first = '', second] = parts;
+  // PowerShell's call operator, `& .\script.ps1` or `&.\script.ps1`, and a script given to `pwsh`.
+  if (env === 'windows' && first === '&' && second) return scriptCall(parts.slice(1), env);
+  if (env === 'windows' && /^&\.[\\/]/.test(first)) return scriptCall([first.slice(1), ...parts.slice(1)], env);
+  if (env === 'windows' && /^pwsh$/i.test(first)) {
+    const [file = '', ...rest] = /^-f(?:ile)?$/i.test(second ?? '') ? parts.slice(2) : parts.slice(1);
+    return /\.ps1$/i.test(file) ? { invoked: file, file: file.replace(/\\/g, '/'), requireExec: false, args: rest } : null;
+  }
   // Any path runs a file, `Documents/script.sh` and `/home/user/script.sh` like `./script.sh`.
   if (env === 'windows' ? /^\.[\\/]./.test(first) : first.includes('/') && !/^\/(usr\/)?s?bin\//.test(first)) {
     return { invoked: first, file: first.replace(/\\/g, '/'), requireExec: env !== 'windows', args: parts.slice(1) };
@@ -2173,7 +2185,7 @@ function runPsFunction(name: string, body: string, args: string[], state: Termin
 }
 
 /** Whether a script or a function needs values: parameters, blocks, `$args[0]`. */
-const hasPsBlocks = (content: string): boolean => /\$args\s*[.[]/i.test(content) || content.split('\n').some((line) => needsPsRun(line.trim()));
+const hasPsBlocks = (content: string): boolean => /\$args\s*[.[]|^\s*exit\b/im.test(content) || content.split('\n').some((line) => needsPsRun(line.trim()));
 
 const PS_UNSUPPORTED_NOTE: OutputLine = { text: "Cette écriture de PowerShell n'est pas simulée dans ce terminal d'entraînement. Elle fonctionne dans un vrai terminal.", type: 'info' };
 const PS_UNFINISHED_NOTE: OutputLine = { text: "La commande n'est pas finie : il manque de quoi fermer une parenthèse, une accolade ou un guillemet. Un vrai terminal attendrait la suite ; ici, écrivez tout sur une seule ligne.", type: 'info' };
@@ -5048,6 +5060,11 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
       .map((a) => (/^\((?:get-location|gl|pwd)\)(?:\.path)?$/i.test(a) ? displayPathForEnv(newState.cwd, env) : a));
     if (cmd === 'test-path' && paths[0]) {
       return { lines: outLines([getNode(newState.root, resolvePath(newState, paths[0].replace(/\\/g, '/'))) ? 'True' : 'False']), newState };
+    }
+    if (cmd === 'test-path' && args.length === 1 && args[0] === '') return { lines: outLines(['False']), newState };
+    // `Test-Path $name`, when nothing has that name.
+    if (cmd === 'test-path' && !args.length) {
+      return { lines: [{ text: "Test-Path: Value cannot be null. (Parameter 'The provided Path argument was null or an empty collection.')", type: 'error' }], newState, status: 1 };
     }
     if (cmd === 'split-path' && paths[0]) {
       const at = paths[0].replace(/[\\/]+$/, '').search(/[\\/][^\\/]*$/);

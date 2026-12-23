@@ -190,11 +190,10 @@ export const COMPETENCIES_EN: Record<string, CompetencyText> = {
   },
   'rejouer-une-analyse': {
     statement: 'Write a script that replays a complete analysis on a new file, with an argument and a return code.',
-    availableWhen: 'the Scripts module',
   },
   'mission-rapport-du-lundi': {
     statement: 'Produce on your own the summary of a fictional sales file: totals, best products, anomalies, result saved to a file.',
-    availableWhen: 'the sed and awk lessons, then the Scripts module',
+    availableWhen: 'the sed and awk lessons',
   },
   'cadrer-un-test': {
     statement: 'Frame a penetration test: written permission, scope, stages, and a timestamped log of every move.',
@@ -229,6 +228,9 @@ export const COMPETENCIES_EN: Record<string, CompetencyText> = {
   'elever-ses-privileges': {
     statement: 'Spot and prove a privilege escalation (sudo too wide, writable scheduled task, forgotten SSH key), then fix it.',
     practice: 'Going from a plain account to administrator is the heart of a penetration test, and the first thing to prevent in defence.',
+  },
+  'lire-un-script-inconnu': {
+    statement: 'Read a script written by someone else, spot the mistake that opens a door, and repeat a check over a whole list.',
   },
   'durcir-une-machine': {
     statement: 'Harden a machine: read the setting in force, fix it, check it (SSH access, firewall), without cutting off your own access.',

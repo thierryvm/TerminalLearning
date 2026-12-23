@@ -99,6 +99,17 @@ export const CURRICULUM_EN: Record<string, ModuleText> = {
       cron: { title: 'cron — Schedule tasks' },
     },
   },
+  scripts: {
+    title: 'Scripts & automation',
+    lessons: {
+      conditions: { title: 'if — Let the script decide' },
+      boucles: { title: 'Loops — One command, a hundred files' },
+      arguments: { title: 'Arguments and exit codes — A script that works everywhere' },
+      renommer: { title: 'Batch renaming — Two hundred photos before noon' },
+      'lire-une-liste': { title: 'Reading a list — One file, one action per line' },
+      'mission-scripts': { title: 'Mission — The accountant\'s spreadsheets' },
+    },
+  },
   personnaliser: {
     title: 'Make your terminal your own',
     lessons: {

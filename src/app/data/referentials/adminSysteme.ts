@@ -102,6 +102,14 @@ export const ADMIN_SYSTEME: CareerReferential = {
       objectives: [{ framework: 'lpi-102', id: '110.2' }],
     },
     {
+      id: 'ecrire-un-script-fiable',
+      level: 'autonome',
+      statement: 'Écrire un script qui refuse une mauvaise demande, traite toute une liste et rend un code de retour.',
+      lessons: ['scripts/conditions', 'scripts/boucles', 'scripts/arguments', 'scripts/lire-une-liste', 'scripts/mission-scripts'],
+      commands: ['run_script'],
+      objectives: [{ framework: 'lpi-010', id: '013.3' }],
+    },
+    {
       id: 'gerer-services-et-paquets',
       level: 'autonome',
       statement: 'Installer et mettre à jour un logiciel, puis démarrer, arrêter et vérifier son service.',

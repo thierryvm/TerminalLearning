@@ -266,6 +266,8 @@ export class PsRun {
     const parts = psSplit(text, ' ');
     const between = psCmdlet(parts[0]) === 'write-host' ? ' ' : ',';
     return parts.map((word, i) => {
+      // `classe\\$_`, `semaine-$_`: a word without quotes is read like a text between double quotes.
+      if (i > 0 && !/^-\w+:/.test(word) && /^[^$"'(){}@`;|<>]+\$[A-Za-z_]\w*(?!:)/.test(word) && !/["`(){}]/.test(word)) return quoted(psText(psEvaluate(`"${word}"`, this.host)));
       // `> $null` stays what it is.
       if (i === 0 || (/>$/.test(parts[i - 1]) && /^\$null$/i.test(word)) || !(between === ' ' && word[0] === '(' ? /^\(/ : /^(?:\$[A-Za-z_][\s\S]*|"[\s\S]*"|\(\s*[$"'(\d][\s\S]*)$/).test(word) || /^\$env:/i.test(word)) return word;
       try {
@@ -313,6 +315,12 @@ export class PsRun {
     // `Test-Path a.txt -and Test-Path b.txt`, without brackets.
     const operator = /^(?!where|get-winevent)[a-z]+-[a-z]+$/.test(cmdlet) ? words.find((w) => /^-(?:and|or|eq|ne|gt|ge|lt|le|like|match)$/i.test(w)) : undefined;
     if (operator && stages.length === 1) throw new PsError(`A parameter cannot be found that matches parameter name '${operator.slice(1)}'.`, name);
+    // `Test-Path $args[0]` in a script started without an argument: an error is shown, and nothing comes out.
+    if (cmdlet === 'test-path' && stages.length === 1 && this.args(words).some(({ name: option, value }) => !option && value === null)) {
+      this.print([{ text: "Test-Path: Value cannot be null. (Parameter 'The provided Path argument was null or an empty collection.')", type: 'error' }]);
+      this.status = 1;
+      return;
+    }
     const redirects = words.some((w) => /^\d?>/.test(w));
     if (cmdlet === 'write-output' && stages.length === 1 && !redirects && words.length && !words.some((w) => /^-/.test(w))) {
       this.status = 0;

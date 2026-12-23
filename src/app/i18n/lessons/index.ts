@@ -21,6 +21,7 @@ import { PROCESSUS_EN } from './processus';
 import { REDIRECTION_EN } from './redirection';
 import { RESEAU_EN } from './reseau';
 import { SECURITE_OFFENSIVE_EN } from './securite-offensive';
+import { SCRIPTS_EN } from './scripts';
 import { VARIABLES_EN } from './variables';
 
 /** The modules whose lessons are translated in full, by module id. */
@@ -32,6 +33,7 @@ export const LESSONS_EN: Record<string, ModuleBody> = {
   processus: PROCESSUS_EN,
   redirection: REDIRECTION_EN,
   variables: VARIABLES_EN,
+  scripts: SCRIPTS_EN,
   personnaliser: PERSONNALISER_EN,
   reseau: RESEAU_EN,
   git: GIT_EN,

@@ -46,6 +46,12 @@ variables,Variables & Scripts,shell-history,L'historique du shell — Ce que vos
 variables,Variables & Scripts,dotenv,Fichiers .env — Secrets et configuration,Gérez les variables sensibles de vos projets sans les committer,yes,steps
 variables,Variables & Scripts,scripts,Scripts bash — Automatisez vos tâches,Créez vos premiers scripts exécutables,yes,steps
 variables,Variables & Scripts,cron,cron — Planifier des tâches,Automatisez l'exécution de scripts à intervalles réguliers,yes,custom
+scripts,Scripts & automatisation,conditions,if — Laisser le script décider,"Un fichier existe ou non, un texte est présent ou non : le script regarde, puis choisit quoi faire",yes,steps
+scripts,Scripts & automatisation,boucles,"Les boucles — Une commande, cent fichiers","Répéter la même action sur chaque fichier d'un dossier, sans la retaper",yes,steps
+scripts,Scripts & automatisation,arguments,Arguments et code de retour — Un script qui sert partout,"Donner un nom de fichier à son script, refuser les erreurs, et dire si tout s'est bien passé",yes,steps
+scripts,Scripts & automatisation,renommer,Renommer en série — Deux cents photos avant midi,"Ajouter un préfixe, changer une extension : tout un dossier renommé en une ligne, sans en perdre un",yes,steps
+scripts,Scripts & automatisation,lire-une-liste,"Lire une liste — Un fichier, une action par ligne","Des noms, des serveurs, des adresses dans un fichier : faire la même chose pour chaque ligne",yes,steps
+scripts,Scripts & automatisation,mission-scripts,Mission — Les tableaux de la comptable,"Sans commande donnée : trouver ce qui n'est pas sauvegardé, le sauvegarder, et écrire le contrôle qu",yes,steps
 personnaliser,Personnaliser son terminal,raccourcis,Alias — Vos propres raccourcis,"Donnez un nom court à vos commandes, et gardez-le pour de bon",yes,steps
 personnaliser,Personnaliser son terminal,invite,L'invite — Un terminal à votre goût,"Choisissez ce que votre terminal affiche avant chaque commande, et ses couleurs",yes,steps
 personnaliser,Personnaliser son terminal,themes,Thèmes et plugins — Un terminal prêt à l'emploi,"Habillez votre terminal avec un thème, et voyez votre branche Git à chaque commande",yes,steps

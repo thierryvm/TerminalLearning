@@ -5,6 +5,18 @@
 
 ---
 
+## 📜 23 December 2026 — A module to write real scripts
+
+*Scripts & automation module · 6 lessons · French and English · three systems*
+
+**The challenge:** nearly every course compared with the 8 career paths teaches scripts. Here, a single lesson mentioned them.
+
+**The decision:** six lessons, right after Variables & Scripts: decide with `if`, repeat with a loop, take an argument and return a code, rename many files after a dry run, read a list line by line, then a mission that never names the command. Every exercise can be played in bash, zsh and PowerShell, and refuses the answers that damage files. Along the way, the terminal learns `Rename-Item -WhatIf`, which shows a renaming without doing it.
+
+**The impact:** 16 modules, 111 lessons. The 8 career paths go through these lessons, and two skills that were waiting for this module can now be learned: replaying an analysis, renaming in bulk.
+
+---
+
 ## 🪟 23 December 2026 — Loops come to Windows
 
 *Engine · PowerShell · second step of the Scripts module*

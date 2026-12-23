@@ -12,7 +12,7 @@ import type { SelectedEnvironment } from '../context/EnvironmentContext';
 // landing page only needs the totals, not the full data. A drift test in
 // `src/test/landingTotals.test.ts` re-imports both and fails if these
 // constants get out of sync with the actual catalogue/curriculum.
-export const TOTAL_LESSONS = 105;
+export const TOTAL_LESSONS = 111;
 export const TOTAL_COMMANDS = 96;
 /** Count of environments with `status: 'active'` in `types/curriculum.ts`. */
 export const ACTIVE_ENVIRONMENTS_COUNT = 3;
@@ -64,8 +64,9 @@ export const ROADMAP_AVAILABLE: readonly RoadmapGroup[] = [
   {
     group: 'Apprendre',
     items: [
-      '15 modules progressifs, de la navigation à la cybersécurité',
+      '16 modules progressifs, de la navigation à la cybersécurité',
       'Un terminal où pratiquer : pipes, redirections, scripts, Git',
+      'Des scripts qui décident et qui répètent, en bash et en PowerShell',
       'Trier, compter, découper et comparer du texte, avec de vraies questions',
       'Ton terminal à ton goût : raccourcis, invite, et un thème à tes couleurs',
       'La sécurité des deux côtés : attaquer, détecter, protéger un réseau',
@@ -112,8 +113,8 @@ export const ROADMAP_IN_PROGRESS: readonly RoadmapGroup[] = [
     group: 'Des bases au niveau intermédiaire',
     items: [
       'sed, awk, et les éditeurs nano et vim',
-      'Écrire ses premiers scripts',
-      'Une mission sans indice à la fin de chaque module (déjà là : Fichiers, Lecture, Journaux, Sécurité réseau)',
+      'Les fichiers CSV, et le diagnostic d\'un poste Windows',
+      'Une mission sans indice à la fin de chaque module (déjà là : Fichiers, Lecture, Scripts, Journaux, Sécurité réseau)',
     ],
   },
   {
@@ -214,6 +215,7 @@ export const MODULE_PREVIEWS: ModulePreview[] = [
   { id: 'processus', title: 'Processus', description: "Gère les programmes en cours d'exécution", iconName: 'Cpu', color: '#ef4444', level: 2, firstLessonId: 'ps', lessonCount: 4 },
   { id: 'redirection', title: 'Redirection & Pipes', description: 'Chaîne les commandes et redirige les flux de données', iconName: 'GitMerge', color: '#06b6d4', level: 2, firstLessonId: 'redirection-sortie', lessonCount: 4 },
   { id: 'variables', title: 'Variables & Scripts', description: "Maîtrise les variables d'environnement, les fichiers de config et l'automatisation", iconName: 'Code2', color: '#f59e0b', level: 3, firstLessonId: 'env-vars', lessonCount: 7 },
+  { id: 'scripts', title: 'Scripts & automatisation', description: "Conditions, boucles, arguments, renommage en série : fais travailler l'ordinateur à ta place", iconName: 'Repeat', color: '#facc15', level: 3, firstLessonId: 'conditions', lessonCount: 6 },
   { id: 'personnaliser', title: 'Personnaliser son terminal', description: 'Raccourcis, invite, thèmes, couleurs : un terminal à ton goût, sur Linux, macOS et Windows', iconName: 'Palette', color: '#818cf8', level: 3, firstLessonId: 'raccourcis', lessonCount: 4 },
   { id: 'reseau', title: 'Réseau & SSH', description: 'Teste la connectivité, effectue des requêtes HTTP et connecte-toi à des serveurs distants', iconName: 'Globe', color: '#06b6d4', level: 3, firstLessonId: 'ping', lessonCount: 6 },
   { id: 'git', title: 'Git Fondamentaux', description: "Maîtrise le contrôle de version avec Git — l'outil indispensable de tout développeur professionnel", iconName: 'GitBranch', color: '#f97316', level: 4, firstLessonId: 'git-init', lessonCount: 10 },

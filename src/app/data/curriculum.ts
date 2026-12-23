@@ -30,6 +30,7 @@ import { themes } from './modules/themes';
 import { themePerso } from './modules/themePerso';
 import { espaceDisque } from './modules/espaceDisque';
 import { journaux } from './modules/journaux';
+import { scripts } from './modules/scripts';
 import { securiteReseau } from './modules/securiteReseau';
 import { missionLecture } from './modules/missionLecture';
 import { iaPratiquer } from './modules/iaPratiquer';
@@ -3076,6 +3077,7 @@ export const curriculum: Module[] = [
       },
     ],
   },
+  scripts,
   // ========================
   // MODULE: PERSONNALISER SON TERMINAL
   // ========================

@@ -156,6 +156,22 @@ const SAID_ALOUD: Record<string, string> = {
   'PS> $job = Start-Job -ScriptBlock { Start-Sleep 30; "Terminé!" }': 'PS> $job = Start-Job -ScriptBlock { Start-Sleep 30; "Done!" }',
   '$ echo \'echo "Bonjour $USER !"\' > bonjour.sh': '$ echo \'echo "Hello $USER!"\' > bonjour.sh',
   'PS> Set-Content bonjour.ps1 \'Write-Output "Bonjour"\'': 'PS> Set-Content bonjour.ps1 \'Write-Output "Hello"\'',
+  '$ if [ -f journal.txt ]; then echo "Trouvé"; else echo "Rien ici"; fi': '$ if [ -f journal.txt ]; then echo "Found"; else echo "Nothing here"; fi',
+  '$ if [ -f agenda.txt ]; then echo "Trouvé"; else echo "Rien ici"; fi': '$ if [ -f agenda.txt ]; then echo "Found"; else echo "Nothing here"; fi',
+  'PS> if (Test-Path journal.txt) { "Trouvé" } else { "Rien ici" }': 'PS> if (Test-Path journal.txt) { "Found" } else { "Nothing here" }',
+  'PS> if (Test-Path agenda.txt) { "Trouvé" } else { "Rien ici" }': 'PS> if (Test-Path agenda.txt) { "Found" } else { "Nothing here" }',
+  '$ if grep -q "erreur" journal.txt; then echo "À lire ce matin"; fi': '$ if grep -q "erreur" journal.txt; then echo "Read it this morning"; fi',
+  'PS> if (Select-String "erreur" journal.txt) { "À lire ce matin" }': 'PS> if (Select-String "erreur" journal.txt) { "Read it this morning" }',
+  '$ echo \'if [ -d photos ]; then echo "Dossier prêt"; else echo "Dossier à créer"; fi\' > dossier.sh': '$ echo \'if [ -d photos ]; then echo "Folder ready"; else echo "Folder to create"; fi\' > dossier.sh',
+  'PS> Set-Content dossier.ps1 \'if (Test-Path photos) { "Dossier prêt" } else { "Dossier à créer" }\'': 'PS> Set-Content dossier.ps1 \'if (Test-Path photos) { "Folder ready" } else { "Folder to create" }\'',
+  '$ for f in *.txt; do echo "Note : $f"; done': '$ for f in *.txt; do echo "Memo: $f"; done',
+  'PS> foreach ($f in Get-ChildItem *.txt) { "Note : $($f.Name)" }': 'PS> foreach ($f in Get-ChildItem *.txt) { "Memo: $($f.Name)" }',
+  '$ echo \'if [ -z "$1" ]; then echo "Il manque un nom"; exit 1; fi\' > salut.sh': '$ echo \'if [ -z "$1" ]; then echo "A name is missing"; exit 1; fi\' > salut.sh',
+  '$ echo \'echo "Bonjour $1"\' >> salut.sh': '$ echo \'echo "Hello $1"\' >> salut.sh',
+  'PS> Set-Content salut.ps1 \'if (-not $args[0]) { "Il manque un nom"; exit 1 }\'': 'PS> Set-Content salut.ps1 \'if (-not $args[0]) { "A name is missing"; exit 1 }\'',
+  'PS> Add-Content salut.ps1 \'"Bonjour $($args[0])"\'': 'PS> Add-Content salut.ps1 \'"Hello $($args[0])"\'',
+  '$ while read -r article; do echo "Acheter : $article"; done < courses.txt': '$ while read -r article; do echo "To buy: $article"; done < courses.txt',
+  'PS> foreach ($article in Get-Content courses.txt) { "Acheter : $article" }': 'PS> foreach ($article in Get-Content courses.txt) { "To buy: $article" }',
 };
 
 /**

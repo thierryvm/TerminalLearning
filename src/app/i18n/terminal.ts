@@ -1949,6 +1949,238 @@ const STEP_FEEDBACK: Entry[] = [
     'Pages that were not found (404) remain: add a filter on the response code.',
   ],
   [
+    '`{0}` ne contient pas encore toute la décision : le nom du fichier à chercher, puis les deux réponses, `OK` et `ABSENT`.',
+    '`{0}` does not hold the whole decision yet: the name of the file to look for, then the two answers, `OK` and `ABSENT`.',
+  ],
+  [
+    'Il répond `OK` alors que le fichier n\'existe pas : les deux réponses sont inversées. Réécrivez le script.',
+    'It answers `OK` although the file does not exist: the two answers are swapped. Rewrite the script.',
+  ],
+  [
+    'Le fichier `sauvegarde.zip` existe déjà : supprimez-le, puis relancez le script pour voir l\'autre réponse.',
+    'The file `sauvegarde.zip` already exists: delete it, then run the script again to see the other answer.',
+  ],
+  [
+    'Le script ne répond pas un seul mot, `OK` ou `ABSENT`. Relisez-le, puis réécrivez-le.',
+    'The script does not answer with a single word, `OK` or `ABSENT`. Read it again, then rewrite it.',
+  ],
+  [
+    'Le fichier `sauvegarde.zip` n\'est plus là : créez-le de nouveau.',
+    'The file `sauvegarde.zip` is gone: create it again.',
+  ],
+  [
+    'Il répond encore `ABSENT` : le nom du fichier est-il écrit exactement pareil dans le script ? Réécrivez-le.',
+    'It still answers `ABSENT`: is the name of the file spelt exactly the same in the script? Rewrite it.',
+  ],
+  [
+    'Un des fichiers de réglages a changé ou disparu. Cliquez sur « Réinitialiser » pour les retrouver.',
+    'One of the settings files changed or is gone. Click "Reset" to get them back.',
+  ],
+  [
+    'L\'étoile est restée telle quelle : elle ne doit pas être entre guillemets.',
+    'The star stayed as it is: it must not be between quotes.',
+  ],
+  [
+    'La liste contient d\'autres fichiers : ne gardez que ceux qui finissent par `.conf`.',
+    'The list holds other files: keep only those ending in `.conf`.',
+  ],
+  [
+    'Le nom du fichier n\'apparaît pas : relisez la variable avec un `$` devant.',
+    'The name of the file does not show: read the variable with a `$` in front.',
+  ],
+  [
+    'Il manque `site test.conf.bak`. Ce nom contient une espace : protégez la variable avec des guillemets, aux deux endroits.',
+    '`site test.conf.bak` is missing. That name holds a space: protect the variable with quotes, in both places.',
+  ],
+  [
+    'Il manque une espace dans la question : une après `[`, une autre avant `]`.',
+    'A space is missing in the question: one after `[`, another one before `]`.',
+  ],
+  [
+    '`-d` cherche un dossier. Pour un fichier, la théorie donne une autre lettre.',
+    '`-d` looks for a folder. For a file, the theory gives another letter.',
+  ],
+  [
+    'Le chemin entier s\'affiche. Dans un texte, le nom seul demande une écriture spéciale : `$($f.Name)`.',
+    'The whole path shows. Inside a text, the name alone needs a special form: `$($f.Name)`.',
+  ],
+  [
+    'La liste est juste. Il manque le mot `Backup` au début de chaque ligne.',
+    'The list is right. The word `Backup` is missing at the start of each line.',
+  ],
+  [
+    'Il manque encore des copies : laissez la boucle parcourir tous les `.conf`.',
+    'Some copies are still missing: let the loop go through all the `.conf` files.',
+  ],
+  [
+    'Il manque des dossiers : le compte doit aller de 1 à 4. Ceux qui existent déjà ne gênent pas.',
+    'Some folders are missing: the count must go from 1 to 4. The ones that already exist are not in the way.',
+  ],
+  [
+    'Le fichier `contrat.txt` n\'est plus dans `atelier` : il fallait le copier, pas le déplacer. Cliquez sur « Réinitialiser ».',
+    'The file `contrat.txt` is no longer in `atelier`: it had to be copied, not moved. Click "Reset".',
+  ],
+  [
+    'Le dossier `archives` a disparu : créez-le de nouveau.',
+    'The folder `archives` is gone: create it again.',
+  ],
+  [
+    '`{0}` ne lit pas son argument. S\'il en manque un morceau, c\'est que des guillemets l\'ont remplacé trop tôt : entourez tout le texte d\'apostrophes.',
+    '`{0}` does not read its argument. If a piece is missing, double quotes replaced it too early: put the whole text between single quotes.',
+  ],
+  [
+    '`{0}` ne contient pas `$1`. Entre guillemets, le shell le remplace avant d\'écrire le fichier : entourez toute la ligne d\'apostrophes.',
+    '`{0}` does not hold `$1`. Between double quotes, the shell replaces it before writing the file: put the whole line between single quotes.',
+  ],
+  [
+    'Il manque la fin : après son message, le script doit s\'arrêter avec un code différent de zéro.',
+    'The end is missing: after its message, the script must stop with a code other than zero.',
+  ],
+  [
+    'La ligne de garde doit regarder si le fichier existe, afficher `STOP`, puis s\'arrêter avec le code 1.',
+    'The guard line must check whether the file exists, print `STOP`, then stop with code 1.',
+  ],
+  [
+    'La garde a disparu : la première ligne a été remplacée. Réécrivez-la, puis ajoutez la copie à la suite.',
+    'The guard is gone: the first line was replaced. Write it again, then add the copy after it.',
+  ],
+  [
+    'La copie est là, mais elle ne se sert pas de l\'argument reçu : il est peut-être devenu vide. Réécrivez les deux lignes entre apostrophes.',
+    'The copy is there, but it does not use the argument it received: it may have become empty. Write both lines again between single quotes.',
+  ],
+  [
+    'Le contrat est archivé, mais pas par votre script : lancez-le, avec le nom du fichier.',
+    'The contract is archived, but not by your script: run it, with the name of the file.',
+  ],
+  [
+    'Le script refuse un fichier qui existe : sa condition est à l\'envers. Réécrivez la garde, puis la copie.',
+    'The script refuses a file that exists: its condition is the wrong way round. Rewrite the guard, then the copy.',
+  ],
+  [
+    'Donnez un nom de fichier au script : `contrat.txt`, juste après son nom.',
+    'Give the script the name of a file: `contrat.txt`, right after its own name.',
+  ],
+  [
+    'Le fichier `fantome.txt` existe maintenant : supprimez-le pour tester le refus.',
+    'The file `fantome.txt` exists now: delete it to test the refusal.',
+  ],
+  [
+    'Le script n\'a pas refusé : relisez sa garde, puis réécrivez-le.',
+    'The script did not refuse: read its guard again, then rewrite it.',
+  ],
+  [
+    '`$?` répond seulement oui ou non (True, False). Le nombre est dans l\'autre variable, celle de la théorie.',
+    '`$?` only answers yes or no (True, False). The number is in the other variable, the one from the theory.',
+  ],
+  [
+    'Ce n\'est pas le code du refus. Il appartient à la toute dernière commande : relancez le script avec `fantome.txt`, puis demandez le code juste après.',
+    'This is not the code of the refusal. It belongs to the very last command: run the script again with `fantome.txt`, then ask for the code right after.',
+  ],
+  [
+    'Des photos ont disparu : plusieurs ont reçu le même nom, et chacune a écrasé la précédente. C\'est pour cela qu\'on essaie à blanc. Cliquez sur « Réinitialiser ».',
+    'Some photos are gone: several received the same name, and each one overwrote the one before. That is why you do a dry run. Click "Reset".',
+  ],
+  [
+    'Le préfixe est là deux fois : la boucle a tourné deux fois sur les mêmes photos. Cliquez sur « Réinitialiser ».',
+    'The prefix is there twice: the loop ran twice on the same photos. Click "Reset".',
+  ],
+  [
+    'Seules les photos sont à renommer : ne prenez que les fichiers en `.jpeg`.',
+    'Only the photos are to be renamed: take only the `.jpeg` files.',
+  ],
+  [
+    'On voit les nouveaux noms, mais pas les anciens : montrez les deux sur chaque ligne.',
+    'The new names show, but not the old ones: show both on each line.',
+  ],
+  [
+    'C\'est encore l\'essai à blanc : rien n\'a été renommé.',
+    'This is still the dry run: nothing was renamed.',
+  ],
+  [
+    'Les noms finissent par `.jpeg.jpg` : la nouvelle fin a été collée sans retirer l\'ancienne. Cliquez sur « Réinitialiser », ou retirez `.jpeg.jpg` de la même façon.',
+    'The names end in `.jpeg.jpg`: the new ending was added without removing the old one. Click "Reset", or remove `.jpeg.jpg` the same way.',
+  ],
+  [
+    'L\'extension est bonne, mais le préfixe `mariage-` a disparu : remettez-le.',
+    'The extension is right, but the prefix `mariage-` is gone: put it back.',
+  ],
+  [
+    'Vous avez quitté le dossier de l\'exercice : revenez-y avec `cd ~/atelier`.',
+    'You left the folder of the exercise: go back to it with `cd ~/atelier`.',
+  ],
+  [
+    'Un nom composé a donné deux dossiers : la liste a été lue mot par mot, et non ligne par ligne. Supprimez le dossier `classe`, puis reprenez la boucle de la théorie.',
+    'A two-part name gave two folders: the list was read word by word, not line by line. Delete the folder `classe`, then go back to the loop of the theory.',
+  ],
+  [
+    'Une des listes a changé ou disparu. Attention au sens : `<` lit un fichier, `>` le remplace. Cliquez sur « Réinitialiser ».',
+    'One of the lists changed or is gone. Mind the direction: `<` reads a file, `>` replaces it. Click "Reset".',
+  ],
+  [
+    'Adam Martin est coupé en deux : votre boucle lit des mots, pas des lignes.',
+    'Adam Martin is cut in two: your loop reads words, not lines.',
+  ],
+  [
+    'Les dossiers sont créés, mais pas dans `classe` : ajoutez ce nom et une barre oblique devant celui de l\'élève.',
+    'The folders are created, but not in `classe`: add that name and a slash in front of the pupil\'s.',
+  ],
+  [
+    '`{0}` n\'est pas complet : il lui faut la boucle, la création des dossiers dans `classe`, et l\'argument à la place du nom de la liste.',
+    '`{0}` is not complete: it needs the loop, the creation of the folders in `classe`, and the argument in place of the name of the list.',
+  ],
+  [
+    'Les dossiers existent, mais pas grâce à votre script : lancez-le avec `nouveaux.txt`.',
+    'The folders exist, but not thanks to your script: run it with `nouveaux.txt`.',
+  ],
+  [
+    'Le script a tourné, mais les nouveaux dossiers ne sont pas dans `classe`. Lui avez-vous donné la bonne liste ? Relisez-le, et réécrivez-le s\'il le faut.',
+    'The script ran, but the new folders are not in `classe`. Did you give it the right list? Read it again, and rewrite it if needed.',
+  ],
+  [
+    'Un des tableaux a changé ou disparu. Cliquez sur « Réinitialiser » : ce sont les comptes d\'une vraie personne.',
+    'One of the spreadsheets changed or is gone. Click "Reset": these are a real person\'s accounts.',
+  ],
+  [
+    'La copie de `ventes.csv` a été remplacée ou supprimée : la version d\'avant les ventes de mardi est perdue. Ne copiez que ce qui n\'a pas encore de copie. Cliquez sur « Réinitialiser ».',
+    'The copy of `ventes.csv` was replaced or deleted: the version from before Tuesday\'s sales is lost. Copy only what has no copy yet. Click "Reset".',
+  ],
+  [
+    '`$?` répond seulement True ou False. Le nombre est dans `$LASTEXITCODE`.',
+    '`$?` only answers True or False. The number is in `$LASTEXITCODE`.',
+  ],
+  [
+    'Ce code ne parle pas de `{0}` : lancez votre script avec ce fichier, puis demandez le code juste après.',
+    'This code is not about `{0}`: run your script with that file, then ask for the code right after.',
+  ],
+  [
+    'Pour `{0}`, le script a rendu {1}. Relisez sa condition, puis réécrivez-le.',
+    'For `{0}`, the script returned {1}. Read its condition again, then rewrite it.',
+  ],
+  [
+    'Le script n\'a pas rendu de code : chaque réponse doit se terminer par `exit` et un nombre.',
+    'The script did not return a code: each answer must end with `exit` and a number.',
+  ],
+  [
+    'C\'est l\'inverse : ceux-là ont déjà leur copie.',
+    'It is the other way round: those already have their copy.',
+  ],
+  [
+    'Tous les tableaux sont là : il manque la question, à l\'intérieur de la boucle.',
+    'All the spreadsheets are there: the question is missing, inside the loop.',
+  ],
+  [
+    'Il en manque une, ou son contenu n\'est pas le bon. Pensez au nom qui contient une espace.',
+    'One is missing, or its content is not the right one. Think of the name that holds a space.',
+  ],
+  [
+    '`{0}` doit lire son argument et chercher le même nom suivi de `.bak`. Relisez le fichier : un morceau a pu disparaître entre des guillemets.',
+    '`{0}` must read its argument and look for the same name followed by `.bak`. Read the file again: a piece may have vanished between double quotes.',
+  ],
+  [
+    'Une copie de `paie.csv` existe maintenant : supprimez-la pour tester ce cas.',
+    'A copy of `paie.csv` exists now: delete it to test this case.',
+  ],
+  [
     'Vous voyez aussi d\'autres visiteurs : ajoutez un filtre sur l\'adresse.',
     'You also see other visitors: add a filter on the address.',
   ],
