@@ -98,6 +98,11 @@ export interface AccountCopy {
     emptyHint: string;
     attached: string;
     resolvedOn: (when: string) => string;
+    isNew: string;
+    /** One sentence on where the report stands. */
+    progress: Record<SupportTicketStatus, string>;
+    reply: string;
+    repliedOn: (when: string) => string;
     types: Record<SupportTicketType, string>;
     statuses: Record<SupportTicketStatus, string>;
   };
@@ -185,12 +190,21 @@ export const ACCOUNT_COPY: Record<Locale, AccountCopy> = {
       backHome: "Retour à l'accueil",
       pageTitle: 'Mes signalements — Terminal Learning',
       heading: 'Mes signalements',
-      intro: 'Les bugs, suggestions et questions que tu nous as envoyés, et leur statut.',
+      intro: 'Les bugs, suggestions et questions que tu nous as envoyés, leur statut et nos réponses.',
       loading: 'Chargement…',
       empty: "Aucun signalement pour l'instant.",
       emptyHint: 'Utilise « Aide & feedback » dans le menu pour nous signaler un bug ou une idée.',
       attached: 'Capture jointe',
       resolvedOn: (when) => `Résolu le ${when}`,
+      isNew: 'Nouveau',
+      progress: {
+        open: 'Bien reçu. Tu verras ici quand on le prend en compte.',
+        in_progress: "C'est pris en compte, on s'en occupe.",
+        resolved: "C'est réglé. Merci pour ton aide !",
+        closed: 'Ce signalement est clos.',
+      },
+      reply: 'Notre réponse',
+      repliedOn: (when) => `le ${when}`,
       types: { bug: 'Bug', suggestion: 'Suggestion', question: 'Question' },
       statuses: { open: 'En attente', in_progress: 'En cours', resolved: 'Résolu', closed: 'Fermé' },
     },
@@ -276,12 +290,21 @@ export const ACCOUNT_COPY: Record<Locale, AccountCopy> = {
       backHome: 'Back to the home page',
       pageTitle: 'My reports — Terminal Learning',
       heading: 'My reports',
-      intro: 'The bugs, suggestions and questions you sent us, and their status.',
+      intro: 'The bugs, suggestions and questions you sent us, their status and our replies.',
       loading: 'Loading…',
       empty: 'No reports yet.',
       emptyHint: 'Use “Help & feedback” in the menu to tell us about a bug or an idea.',
       attached: 'Screenshot attached',
       resolvedOn: (when) => `Resolved on ${when}`,
+      isNew: 'New',
+      progress: {
+        open: 'Received. You will see here when we take it on.',
+        in_progress: 'We have taken it on and are working on it.',
+        resolved: 'It is sorted. Thank you for your help!',
+        closed: 'This report is closed.',
+      },
+      reply: 'Our reply',
+      repliedOn: (when) => `on ${when}`,
       types: { bug: 'Bug', suggestion: 'Suggestion', question: 'Question' },
       statuses: { open: 'Pending', in_progress: 'In progress', resolved: 'Resolved', closed: 'Closed' },
     },

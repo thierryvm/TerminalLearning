@@ -84,6 +84,10 @@ const ticket = (over: Record<string, unknown> = {}) => ({
   screenshot_url: null,
   created_at: '2026-12-19T10:05:00Z',
   resolved_at: null,
+  admin_reply: null,
+  replied_at: null,
+  owner_update_at: null,
+  has_owner_update: false,
   ...over,
 });
 
@@ -144,7 +148,7 @@ describe('account pages: every text has its English', () => {
         yourNote: fr.teaching.yourNote('note'),
         noteHelp: fr.teaching.noteHelp(10, 300, 12),
       },
-      tickets: { ...fr.tickets, resolvedOn: fr.tickets.resolvedOn('3 mars 2026 à 10:05') },
+      tickets: { ...fr.tickets, resolvedOn: fr.tickets.resolvedOn('3 mars 2026 à 10:05'), repliedOn: fr.tickets.repliedOn('3 mars 2026 à 10:05') },
     }).toMatchSnapshot();
   });
 
@@ -347,15 +351,15 @@ describe('my reports: the same in both languages', () => {
         ticket(),
         ticket({ id: 't2', type: 'suggestion', status: 'in_progress', screenshot_url: 'https://example.com/x.png' }),
         ticket({ id: 't3', type: 'question', status: 'resolved', resolved_at: '2026-12-20T09:00:00Z' }),
-        ticket({ id: 't4', status: 'closed' }),
+        ticket({ id: 't4', status: 'closed', admin_reply: 'Try ls -a.', replied_at: '2026-12-21T09:00:00Z', has_owner_update: true }),
       ] as TicketsState['tickets'],
     });
     const { en, frWords } = await sameInBoth(reports);
-    for (const word of ['En attente', 'En cours', 'Résolu', 'Fermé', 'Capture jointe', 'Résolu le 20 décembre 2026']) {
+    for (const word of ['En attente', 'En cours', 'Résolu', 'Fermé', 'Capture jointe', 'Résolu le 20 décembre 2026', 'Nouveau', 'Notre réponse le 21 décembre 2026', "C'est pris en compte"]) {
       expect(frWords, word).toContain(word);
     }
     const text = en.container.textContent ?? '';
-    for (const word of ['Pending', 'In progress', 'Resolved', 'Closed', 'Screenshot attached', 'Resolved on 20 December 2026', '19 December 2026']) {
+    for (const word of ['Pending', 'In progress', 'Resolved', 'Closed', 'Screenshot attached', 'Resolved on 20 December 2026', '19 December 2026', 'New', 'Our reply on 21 December 2026', 'We have taken it on', 'Try ls -a.']) {
       expect(text, word).toContain(word);
     }
     // What the person wrote is shown as written.

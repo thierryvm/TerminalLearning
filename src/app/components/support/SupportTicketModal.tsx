@@ -73,7 +73,7 @@ export function SupportTicketModal({ userId, onClose }: SupportTicketModalProps)
   // confirmation, then the modal dismisses itself.
   useEffect(() => {
     if (!done) return;
-    const t = setTimeout(onClose, 2200);
+    const t = setTimeout(onClose, 4500);
     return () => clearTimeout(t);
   }, [done, onClose]);
 

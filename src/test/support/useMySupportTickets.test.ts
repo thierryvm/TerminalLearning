@@ -14,12 +14,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const h = vi.hoisted(() => ({
   fromMock: vi.fn(),
   selectMock: vi.fn(),
+  eqMock: vi.fn(),
   orderMock: vi.fn(),
+  rpcMock: vi.fn(),
   auth: { user: { id: 'u1' } as { id: string } | null, initialized: true },
 }));
 
 vi.mock('@/lib/supabase', () => ({
-  supabase: { from: h.fromMock },
+  supabase: { from: h.fromMock, rpc: h.rpcMock },
 }));
 
 vi.mock('@/app/context/AuthContext', () => ({
@@ -39,6 +41,10 @@ function ticket(overrides: Record<string, unknown> = {}) {
     created_at: '2026-06-01T10:00:00Z',
     resolved_at: null,
     resolved_by: null,
+    admin_reply: null,
+    replied_at: null,
+    owner_update_at: null,
+    has_owner_update: false,
     ...overrides,
   };
 }
@@ -48,7 +54,9 @@ beforeEach(() => {
   h.auth.user = { id: 'u1' };
   h.auth.initialized = true;
   h.fromMock.mockReturnValue({ select: h.selectMock });
-  h.selectMock.mockReturnValue({ order: h.orderMock });
+  h.selectMock.mockReturnValue({ eq: h.eqMock });
+  h.eqMock.mockReturnValue({ order: h.orderMock });
+  h.rpcMock.mockResolvedValue({ data: null, error: null });
   h.orderMock.mockResolvedValue({ data: [], error: null });
 });
 
@@ -83,5 +91,27 @@ describe('useMySupportTickets', () => {
     await waitFor(() => expect(result.current.loading).toBe(false));
     expect(typeof result.current.refresh).toBe('function');
     expect((result.current as unknown as Record<string, unknown>).updateStatus).toBeUndefined();
+  });
+
+  it('asks for the reports of the person only, even for a super_admin who can read them all', async () => {
+    const { result } = renderHook(() => useMySupportTickets());
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(h.eqMock).toHaveBeenCalledWith('user_id', 'u1');
+  });
+
+  it('marks what it shows as seen, with the date as received, and keeps « new » for this visit', async () => {
+    const seen = vi.fn();
+    window.addEventListener('tl:tickets-seen', seen);
+    const at = '2026-12-23T10:00:00.123456+00:00';
+    h.orderMock.mockResolvedValue({
+      data: [ticket({ id: 'new', has_owner_update: true, owner_update_at: at }), ticket({ id: 'old', owner_update_at: at })],
+      error: null,
+    });
+    const { result } = renderHook(() => useMySupportTickets());
+    await waitFor(() => expect(seen).toHaveBeenCalled());
+    expect(h.rpcMock).toHaveBeenCalledTimes(1);
+    expect(h.rpcMock).toHaveBeenCalledWith('mark_support_ticket_seen', { p_ticket_id: 'new', p_seen_until: at });
+    expect(result.current.tickets[0].has_owner_update).toBe(true);
+    window.removeEventListener('tl:tickets-seen', seen);
   });
 });

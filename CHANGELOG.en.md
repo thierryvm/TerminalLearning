@@ -5,6 +5,18 @@
 
 ---
 
+## 💬 23 December 2026 — A report gets its reply
+
+*Help & feedback · My reports · admin panel · French and English*
+
+**The challenge:** a person could report a bug or ask a question, but nobody could answer them. To know whether their message had been read, they had to come back and look.
+
+**The decision:** the administrator writes a reply under each report, and edits or removes it if needed. The person is told inside the application, by a line on their dashboard and a badge in their account menu, as soon as their report is taken on or gets a reply. No email: nothing more leaves the application. Only the owner of the report reads the reply, and the database refuses to let any other account write it.
+
+**The impact:** every report says where it stands, in one sentence, and a question finally gets an answer.
+
+---
+
 ## 🛠️ 23 December 2026 — Eight jobs, eight exams
 
 *Level 2 exams · Developer, Sysadmin, Cybersecurity, Ethical hacking · French and English*

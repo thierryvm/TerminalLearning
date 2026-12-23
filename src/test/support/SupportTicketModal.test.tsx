@@ -101,8 +101,8 @@ describe('SupportTicketModal — submit flow', () => {
     );
     expect(await screen.findByText(/ton signalement a bien été envoyé/i)).toBeInTheDocument();
     // Auto-close fires after the success delay.
-    await waitFor(() => expect(onClose).toHaveBeenCalled(), { timeout: 3000 });
-  });
+    await waitFor(() => expect(onClose).toHaveBeenCalled(), { timeout: 6000 });
+  }, 15_000);
 
   it('surfaces the helper error message and does NOT auto-close', async () => {
     submitMock.mockResolvedValue({ error: 'Impossible d’envoyer le signalement pour le moment.' });

@@ -12,6 +12,7 @@ import { Card } from './ui/card';
 import { Progress } from './ui/progress';
 import { AiTutorPanel } from './ai/AiTutorPanel';
 import { StaffQuickActions } from './dashboard/StaffQuickActions';
+import { TicketUpdateNotice } from './dashboard/TicketUpdateNotice';
 import { ResumeCard } from './dashboard/ResumeCard';
 import { ModuleRestart } from './dashboard/ModuleRestart';
 import { RestartCard } from './dashboard/RestartCard';
@@ -131,6 +132,8 @@ export function Dashboard() {
             and guests. */}
         <StaffQuickActions />
       </div>
+
+      <TicketUpdateNotice />
 
       <ResumeCard
         next={firstIncompleteLesson()}

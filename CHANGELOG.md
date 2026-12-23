@@ -5,6 +5,18 @@
 
 ---
 
+## 💬 23 décembre 2026 — Un signalement reçoit sa réponse
+
+*Aide & feedback · Mes signalements · panneau administrateur · français et anglais*
+
+**Le défi :** une personne pouvait signaler un bug ou poser une question, mais personne ne pouvait lui répondre. Pour savoir si son message avait été lu, elle devait revenir voir.
+
+**La décision :** l'administrateur écrit une réponse sous chaque signalement, et la modifie ou la retire s'il le faut. La personne est prévenue dans l'application, par une ligne sur son tableau de bord et une pastille dans le menu de son compte, dès que son signalement est pris en compte ou reçoit une réponse. Pas d'e-mail : rien de plus ne sort de l'application. Seul le propriétaire du signalement lit la réponse, et la base de données refuse à tout autre compte de l'écrire.
+
+**L'impact :** chaque signalement dit où il en est, en une phrase, et une question obtient enfin une réponse.
+
+---
+
 ## 🛠️ 23 décembre 2026 — Huit métiers, huit épreuves
 
 *Épreuves de niveau 2 · Développeur, Admin système, Cybersécurité, Hacking éthique · français et anglais*

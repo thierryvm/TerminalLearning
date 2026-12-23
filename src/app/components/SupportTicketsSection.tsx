@@ -20,6 +20,7 @@ import { CheckCircle2, ImageIcon, Inbox, Loader2, Trash2 } from 'lucide-react';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
 import { Card } from './ui/card';
+import { TicketReply } from './support/TicketReply';
 import {
   getFreshScreenshotUrl,
   useSupportTickets,
@@ -37,7 +38,7 @@ import { useLocale } from '../i18n/locale';
 type StatusFilter = 'all' | SupportTicketStatus;
 
 export function SupportTicketsSection() {
-  const { tickets, loading, error, updatingId, deletingId, updateStatus, deleteTicket } =
+  const { tickets, loading, error, updatingId, deletingId, updateStatus, deleteTicket, sendReply } =
     useSupportTickets();
   const [filter, setFilter] = useState<StatusFilter>('all');
   const locale = useLocale();
@@ -126,6 +127,7 @@ export function SupportTicketsSection() {
                   deleting={deletingId === ticket.id}
                   onStatusChange={(next) => updateStatus(ticket.id, next)}
                   onDelete={() => deleteTicket(ticket.id)}
+                  onReply={(reply) => sendReply(ticket.id, reply)}
                 />
               </li>
             ))}
@@ -163,9 +165,10 @@ interface TicketCardProps {
   deleting: boolean;
   onStatusChange: (next: SupportTicketStatus) => void;
   onDelete: () => void;
+  onReply: (reply: string) => Promise<boolean>;
 }
 
-function TicketCard({ ticket, updating, deleting, onStatusChange, onDelete }: TicketCardProps) {
+function TicketCard({ ticket, updating, deleting, onStatusChange, onDelete, onReply }: TicketCardProps) {
   const selectId = `ticket-status-${ticket.id}`;
   const [confirming, setConfirming] = useState(false);
   const locale = useLocale();
@@ -196,6 +199,8 @@ function TicketCard({ ticket, updating, deleting, onStatusChange, onDelete }: Ti
       </p>
 
       {ticket.screenshot_url && <ScreenshotViewer storedUrl={ticket.screenshot_url} />}
+
+      <TicketReply ticket={ticket} onSend={onReply} />
 
       <div className="flex flex-wrap items-center gap-2 pt-1">
         <label

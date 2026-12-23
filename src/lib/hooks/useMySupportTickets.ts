@@ -5,8 +5,12 @@
  * tickets visible to the current authenticated user; RLS does the scoping: the
  * `support_tickets: user select own` policy (migration 028) means the plain
  * PostgREST query returns ONLY the caller's own rows — never another user's.
- * (A super_admin would see all via their select-all policy, but this hook is
- * mounted on the user-facing /app/support page, gated by RequireAuth.)
+ * The query also filters on the owner: a super_admin reads every ticket through
+ * their select-all policy, and this page is about their own.
+ *
+ * Once loaded, the updates shown on the page are marked as seen (migration 058),
+ * which clears the badge of the menu. `has_owner_update` stays true in the
+ * loaded list, so « Nouveau » remains visible during this visit.
  *
  * No mutation surface: the user cannot change status (no update policy for own
  * rows) — this hook intentionally exposes no updateStatus.
@@ -19,6 +23,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { useAuth } from '@/app/context/AuthContext';
 import { supabase } from '@/lib/supabase';
+import { markTicketsSeen } from '@/lib/support/ticketUpdates';
 import { TICKET_COLUMNS, type SupportTicket } from '@/lib/hooks/useSupportTickets';
 
 export interface UseMySupportTicketsResult {
@@ -46,9 +51,12 @@ export function useMySupportTickets(): UseMySupportTicketsResult {
       const { data, error: fetchError } = await supabase
         .from('support_tickets')
         .select(TICKET_COLUMNS)
+        .eq('user_id', user.id)
         .order('created_at', { ascending: false });
       if (fetchError) throw new Error(fetchError.message);
-      setTickets((data ?? []) as SupportTicket[]);
+      const own = (data ?? []) as SupportTicket[];
+      setTickets(own);
+      void markTicketsSeen(own);
     } catch (err) {
       setError(err instanceof Error ? err : new Error('Chargement des signalements impossible'));
       setTickets([]);
