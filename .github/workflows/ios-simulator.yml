@@ -60,11 +60,11 @@ jobs:
           retention-days: 1
 
   safari:
-    name: Safari · ${{ matrix.device }}
+    name: Safari · ${{ matrix.device }} ${{ matrix.runner }}
     needs: build
     # Intel on purpose: the Apple silicon pool (`macos-26`) was out of machines, and
     # GitHub gives up on a job after 15 minutes in the queue.
-    runs-on: macos-26-intel
+    runs-on: ${{ matrix.runner || 'macos-26-intel' }}
     timeout-minutes: 45
     strategy:
       fail-fast: false
@@ -72,6 +72,8 @@ jobs:
         include:
           - { device: 'iPhone 14', slug: iphone-14 }
           - { device: 'iPhone SE (3rd generation)', slug: iphone-se }
+          - { device: 'iPhone 14', slug: iphone-14-arm, runner: macos-26 }
+          - { device: 'iPhone SE (3rd generation)', slug: iphone-se-arm, runner: macos-26 }
     env:
       ARTIFACTS_DIR: ${{ github.workspace }}/ios-artifacts
     steps:
@@ -123,6 +125,12 @@ jobs:
           echo "SIMULATOR_UDID=$udid" >> "$GITHUB_ENV"
           xcrun simctl boot "$udid"
           xcrun simctl bootstatus "$udid"
+          # A new iPhone keeps the machine busy for a while: let it calm down (4 minutes at most).
+          for _ in $(seq 24); do
+            load=$(sysctl -n vm.loadavg | awk '{print int($2)}'); echo "load $load"
+            [ "$load" -lt 12 ] && break
+            sleep 10
+          done
 
       - name: Test in Safari
         working-directory: e2e/ios

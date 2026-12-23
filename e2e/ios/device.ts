@@ -67,7 +67,7 @@ export class Phone {
   async open(path: string): Promise<void> {
     await this.browser.url(`${BASE_URL}${path}`);
     await this.until(`${path} is rendered`, () =>
-      this.read(() => document.readyState === 'complete' && (document.querySelector('#root')?.textContent ?? '').length > 200));
+      this.read(() => document.readyState === 'complete' && (document.querySelector('#root')?.textContent ?? '').length > 200), 60_000);
   }
 
   read<T>(script: (...args: never[]) => T, ...args: unknown[]): Promise<T> {

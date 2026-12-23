@@ -53,20 +53,28 @@ const bringKeyIntoView = (name: string) => phone.read((label: string) => {
   if (bar && key) bar.scrollLeft = key.offsetLeft - bar.clientWidth / 2;
 }, name);
 
-before(async () => {
-  // Opening the session is the slow and fragile part on a shared Mac: one more try, never silently.
-  const browser = await openSafari().catch((error: unknown) => {
-    console.error('Safari did not start, second try:', error);
-    return openSafari();
-  }).catch((error: unknown) => {
-    console.error('Safari did not start:', error);
+/** Open Safari and get past the first-launch bubbles. */
+async function prepare() {
+  const opened = new Phone(await openSafari());
+  try {
+    await opened.open('/');
+    // Every module open: the tests go straight to the lesson they need.
+    await opened.read(() => { localStorage.setItem('tl-free-access', '1'); localStorage.setItem('tl-environment', 'linux'); });
+    await opened.dismissTips();
+    return opened;
+  } catch (error) {
+    await opened.evidence('echec-ouverture').catch(() => undefined);
+    await opened.browser.deleteSession().catch(() => undefined);
     throw error;
-  });
-  phone = new Phone(browser);
-  // Every module open: the tests go straight to the lesson they need.
-  await phone.read(() => { localStorage.setItem('tl-free-access', '1'); localStorage.setItem('tl-environment', 'linux'); });
-  await phone.dismissTips();
-}, { timeout: 900_000 });
+  }
+}
+
+before(async () => {
+  // The first contact is the fragile part on a shared Mac: one more try. The runner
+  // keeps the error of a failed `before` to itself, so it is printed here.
+  const said = (what: string) => (error: unknown) => { console.error(`${what}:`, error); throw error; };
+  phone = await prepare().catch(said('Safari is not ready, second try')).catch(prepare).catch(said('Safari is not ready'));
+}, { timeout: 1_200_000 });
 
 after(async () => { await phone?.browser.deleteSession(); });
 
