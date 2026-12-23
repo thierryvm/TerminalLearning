@@ -87,7 +87,8 @@ export const ROADMAP_AVAILABLE: readonly RoadmapGroup[] = [
       'Un espace enseignant sur demande : classes, code d\'invitation, devoirs, et un guide pour s\'en servir en classe',
       'Des épreuves sans indice pour valider les trois niveaux de chaque parcours métier',
       'Des leçons réussies vérifiées par le serveur, visibles par l\'enseignant',
-      'Des évaluations de l\'enseignant et une attestation à partager',
+      'Des évaluations de l\'enseignant',
+      'Une attestation à partager, avec les niveaux de parcours et les leçons validés',
     ],
   },
   {
@@ -103,12 +104,6 @@ export const ROADMAP_AVAILABLE: readonly RoadmapGroup[] = [
 ];
 
 export const ROADMAP_IN_PROGRESS: readonly RoadmapGroup[] = [
-  {
-    group: 'Des parcours métier qui valident',
-    items: [
-      'Un certificat quand un niveau est réussi',
-    ],
-  },
   {
     group: 'Moodle pour les écoles',
     items: [

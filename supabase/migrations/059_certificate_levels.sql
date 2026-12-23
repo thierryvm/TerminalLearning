@@ -16,15 +16,18 @@
 -- day), the rules on the name (048). issue_certificate is the function of 048
 -- with the reading of career_exam_results added.
 --
--- The site published before this migration ignores the new column, and the one
--- published after reads an absent list as empty: any order works.
+-- Apply it just BEFORE the site that reads it goes online: the older site
+-- ignores the new list, while the newer one without it would issue
+-- certificates that miss the learner's levels.
 --
--- Rollback:
+-- Rollback (one transaction; lesson_count keeps accepting 0, so that no link
+-- already shared stops answering):
+--   begin;
 --   run again the `create or replace function` of issue_certificate in 048;
 --   drop function public.verify_certificate(uuid); then its block in 044;
 --   alter table public.certificates drop constraint certificates_not_empty;
 --   alter table public.certificates drop column exams;
---   (delete the certificates with lesson_count = 0, then put back `between 1 and 1000`).
+--   commit;
 
 begin;
 

@@ -5,6 +5,16 @@
 
 ---
 
+## 📜 24 December 2026 — A level, a proof
+
+*Certificate · career path levels · migration 059 · French and English*
+
+**The challenge:** passing the exam of a career path unlocked a level that only the learner could see. The certificate to share only spoke of lessons.
+
+**The decision:** the same certificate now carries both. It freezes the validated levels, with the career path, the system and the day, then the verified lessons. The site only displays it: the database itself reads the exams the server replayed, and nobody can add a level by hand. The page says what it proves, and what it does not.
+
+**The impact:** after a passed exam, a link leads to the profile to create the certificate. Older ones stay valid and do not change: create a new one to see your levels on it.
+
 ## 🎯 24 December 2026 — Your turn
 
 *8 missions without a given command · Navigation, Permissions, Processes, Redirection, Variables, Network, Git, GitHub · French and English · three systems*

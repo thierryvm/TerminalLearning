@@ -376,7 +376,8 @@ export const LANDING_CONTENT_EN = {
         'A teacher space on request: classes, invitation code, assignments, and a guide to using it with a class',
         'Hint-free tests to pass the three levels of every career path',
         'Passed lessons verified by the server, visible to the teacher',
-        'Teacher evaluations and a certificate to share',
+        'Teacher evaluations',
+        'A certificate to share, with the career path levels and lessons passed',
       ],
     },
     {
@@ -391,12 +392,6 @@ export const LANDING_CONTENT_EN = {
     },
   ],
   roadmapInProgress: [
-    {
-      group: 'Career paths that certify',
-      items: [
-        'A certificate when a level is passed',
-      ],
-    },
     {
       group: 'Moodle for schools',
       items: [

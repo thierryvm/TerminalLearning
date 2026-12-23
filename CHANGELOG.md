@@ -5,6 +5,16 @@
 
 ---
 
+## 📜 24 décembre 2026 — Un niveau, une preuve
+
+*Attestation · niveaux des parcours métier · migration 059 · français et anglais*
+
+**Le défi :** réussir l'épreuve d'un métier débloquait un niveau, visible de l'élève seul. L'attestation à partager, elle, ne parlait que des leçons.
+
+**La décision :** la même attestation porte maintenant les deux. Elle fige les niveaux validés, avec le métier, le système et le jour, puis les leçons vérifiées. Le site ne fait que l'afficher : la base lit elle-même les épreuves que le serveur a rejouées, et personne ne peut y ajouter un niveau à la main. La page dit ce qu'elle prouve, et ce qu'elle ne prouve pas.
+
+**L'impact :** après une épreuve réussie, un lien mène au profil pour créer l'attestation. Les anciennes restent valables et ne changent pas : il suffit d'en créer une nouvelle pour y voir ses niveaux.
+
 ## 🎯 24 décembre 2026 — À toi de jouer
 
 *8 missions sans commande donnée · Navigation, Permissions, Processus, Redirection, Variables, Réseau, Git, GitHub · français et anglais · trois systèmes*

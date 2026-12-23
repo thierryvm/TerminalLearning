@@ -42,7 +42,7 @@ No account required. No setup. Just open it and start learning.
 - 📖 **Contextual help** — `help <command>` returns usage and examples for your environment
 - 🧑‍🏫 **Optional AI tutor (BYOK)** — contextual help on the current lesson via your own key (OpenRouter, Anthropic or Google Gemini; OpenAI models through OpenRouter, because OpenAI refuses direct browser calls); keys stay in your browser, never relayed through our servers
 - 🏫 **Multi-role classroom** — teachers create classes & share invitation codes, give career paths as assignments, follow and evaluate each student; institution admins approve their teachers — Row Level Security enforced at the database
-- 📜 **Proof of work** — lessons are replayed and verified by the server, and a signed-in learner can create a public certificate of the verified ones
+- 📜 **Proof of work** — lessons are replayed and verified by the server, and a signed-in learner can create a public certificate of them, with the career path levels passed
 - 🎓 **Designed for everyone** — schools, universities, self-taught developers
 - 💸 **100% free, forever** — no paywall, no ads, no catch
 
