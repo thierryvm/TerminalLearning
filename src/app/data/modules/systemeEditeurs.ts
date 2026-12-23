@@ -148,7 +148,7 @@ export const editeurVim: Lesson = {
     {
       type: 'text',
       content:
-        '**Les commandes utiles, en mode normal.**\n• `dd` supprime la ligne, `x` un caractère.\n• `u` annule. Autant de fois qu\'il le faut.\n• `gg` va à la première ligne, `G` à la dernière.\n\n**Les commandes qui commencent par `:`** s\'écrivent en bas, puis `Entrée`.\n• `:w` enregistre, `:q` quitte, `:wq` fait les deux.\n• `:q!` quitte en **jetant** tous les changements. C\'est la sortie de secours.\n• `:%s/chat/chien/g` remplace chaque `chat` par `chien`, dans tout le fichier.',
+        '**Les commandes utiles, en mode normal.**\n• `dd` supprime la ligne, `x` un caractère.\n• `u` annule. Autant de fois qu\'il le faut.\n• `gg` va à la première ligne, `G` à la dernière.\n\n**Les commandes qui commencent par `:`** s\'écrivent en bas, puis `Entrée`.\n• `:w` enregistre, `:q` quitte, `:wq` fait les deux.\n• `:q!` quitte en **jetant** tous les changements. C\'est l\'issue de secours.\n• `:%s/chat/chien/g` remplace chaque `chat` par `chien`, dans tout le fichier.',
     },
     {
       type: 'code',
@@ -175,7 +175,7 @@ export const editeurVim: Lesson = {
     steps: [
       {
         instruction: 'Supprimez la première ligne, `BROUILLON`. Enregistrez, puis quittez.',
-        hint: 'À l\'ouverture, le curseur est déjà sur la bonne ligne. Une commande de deux lettres suffit, puis la sortie.',
+        hint: 'À l\'ouverture, le curseur est déjà sur la bonne ligne. Une commande de deux lettres suffit, puis il reste à quitter.',
         check: (ctx) => is(ctx, CLEAN) && inEditor(ctx),
         warn: (ctx) => noticeAdvice(ctx, CLEAN, START),
       },

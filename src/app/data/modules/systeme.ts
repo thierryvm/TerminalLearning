@@ -121,7 +121,7 @@ const paquets: Lesson = {
 };
 
 export const systeme: Module = {
-  id: 'systeme',
+  id: 'administrer',
   title: 'Administrer un système',
   description: 'Installer et mettre à jour des logiciels, gérer les comptes et les groupes, modifier un réglage avec nano ou vim : le quotidien de qui tient un serveur',
   iconName: 'Server',

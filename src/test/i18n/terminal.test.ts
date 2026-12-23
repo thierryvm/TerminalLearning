@@ -26,7 +26,7 @@ const ENVS: EnvId[] = ['linux', 'macos', 'windows'];
 const DATA = join(process.cwd(), 'src/app/data');
 
 /** Names of the practice file system and of the example project: what the learner types, in every language. */
-const NAMES = ['projets', 'rapport', 'Documents', 'ma-feature', 'nouvelle-feature', 'mon-projet', 'erreurs', 'parcours', 'liste', 'Liège'];
+const NAMES = ['projets', 'rapport', 'Documents', 'ma-feature', 'nouvelle-feature', 'mon-projet', 'erreurs', 'parcours', 'liste', 'Liège', 'Inès', 'Café'];
 
 /** French words that carry no accent and are not in the toolkit's list. */
 const PLAIN_FRENCH =

@@ -155,6 +155,10 @@ export const COMPETENCIES_EN: Record<string, CompetencyText> = {
     statement: 'Prepare a contribution that is easy to review: up-to-date branch, clean commits, Pull Request description.',
     practice: 'A clear Pull Request is reviewed quickly and merged even faster.',
   },
+  'corriger-un-fichier-sur-un-serveur': {
+    statement: 'Change a line of a file with nano or vim, without a graphical interface, and leave the editor without losing anything.',
+    practice: 'The day Git opens vim for a commit message, or when the server has nothing else.',
+  },
   'automatiser-une-tache': {
     statement: 'Write a small script that chains commands and make it executable.',
   },

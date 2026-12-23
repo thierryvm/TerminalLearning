@@ -128,4 +128,8 @@ const NOT_EXAMINED: Record<string, string[]> = {
   // The other machine is not simulated: a copy sent there cannot be read back.
   'admin-systeme-devops-n2': ['administrer-a-distance'],
   'support-informatique-n2': ['se-debrouiller-sur-tout-poste', 'agir-en-administrateur'],
+  // A corrected file says nothing about the program that corrected it.
+  'developpeur-n3': ['corriger-un-fichier-sur-un-serveur'],
+  // The case is a computer that breaks down. Preparing one is practised in the mission of its module.
+  'support-informatique-n3': ['preparer-un-poste'],
 };

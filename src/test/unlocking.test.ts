@@ -79,7 +79,7 @@ describe('unlocking logic', () => {
     });
 
     it('with all modules completed, should return null', () => {
-      // All 18 modules must be included (Modules 1–8 + Scripts + Données + Personnaliser + Dépanner + Git + GitHub Collaboration + IA dev + Sécurité offensive + Journaux + Sécurité réseau)
+      // All 19 modules must be included (Modules 1–8 + Scripts + Données + Personnaliser + Dépanner + Administrer + Git + GitHub Collaboration + IA dev + Sécurité offensive + Journaux + Sécurité réseau)
       const allModuleIds = new Set([
         'navigation',
         'fichiers',
@@ -93,6 +93,7 @@ describe('unlocking logic', () => {
         'personnaliser',
         'reseau',
         'depannage',
+        'administrer',
         'git',
         'github-collaboration',
         'ia-dev',

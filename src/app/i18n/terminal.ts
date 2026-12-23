@@ -48,6 +48,34 @@ const ENGINE: Entry[] = [
     'You are on the computer of the town hall reception desk, on Monday 14 December 2026, at 9:05.',
   ],
   [
+    'Vous êtes sur le poste de l\'accueil. Personne ne l\'a mis à jour depuis un moment.',
+    'You are on the computer of the reception desk. Nobody has updated it for a while.',
+  ],
+  [
+    'Vous êtes sur le poste de la comptabilité. Un compte y existe déjà : mdupont.',
+    'You are on the computer of the accounting department. One account already exists there: mdupont.',
+  ],
+  [
+    'Le compte ibernard existe déjà. Le dossier à partager est {0}.',
+    'The account ibernard already exists. The folder to share is {0}.',
+  ],
+  [
+    'Les réglages de la borne d\'accueil sont dans borne.conf.',
+    'The settings of the information kiosk are in borne.conf.',
+  ],
+  [
+    'Une annonce à corriger vous attend : annonce.txt.',
+    'A notice to correct is waiting for you: annonce.txt.',
+  ],
+  [
+    'Une annonce à corriger vous attend : annonce.txt. Vim est déjà installé.',
+    'A notice to correct is waiting for you: annonce.txt. Vim is already installed.',
+  ],
+  [
+    'Vous êtes sur le poste de la comptabilité. Le groupe compta existe déjà, et les réglages du partage sont dans partage.conf.',
+    'You are on the computer of the accounting department. The compta group already exists, and the settings of the share are in partage.conf.',
+  ],
+  [
     'Vous êtes sur le poste du service urbanisme. Son navigateur n\'ouvre plus aucun site.',
     'You are on the computer of the planning department. Its browser no longer opens any site.',
   ],
@@ -3921,6 +3949,94 @@ const STEP_FEEDBACK: Entry[] = [
   [
     'Le dossier `Documents` n\'est plus à sa place (déplacé ou supprimé). Cliquez sur « Réinitialiser » pour retrouver le dossier de départ.',
     'The `Documents` folder is no longer in its place (moved or deleted). Click "Reset" to get the starting folder back.',
+  ],
+  [
+    'Installer touche à tout le système : il faut les droits d\'administrateur. Mettez `sudo` devant.',
+    'Installing touches the whole system: it takes administrator rights. Put `sudo` in front.',
+  ],
+  [
+    'Homebrew refuse `sudo`, et il a raison : il range tout dans son propre dossier. Recommencez sans.',
+    'Homebrew refuses `sudo`, and it is right: it keeps everything in its own folder. Try again without it.',
+  ],
+  [
+    'La liste est à jour, les logiciels pas encore : un autre mot les installe.',
+    'The list is up to date, the software is not yet: another word installs it.',
+  ],
+  [
+    'Les comptes concernent toute la machine : il faut les droits d\'administrateur. Mettez `sudo` devant.',
+    'Accounts concern the whole machine: it takes administrator rights. Put `sudo` in front.',
+  ],
+  [
+    'Le compte {0} n\'existe plus : son travail est resté, mais plus personne ne pourra le lui rendre. Cliquez sur « Réinitialiser » et bloquez-le seulement.',
+    'The account {0} no longer exists: his work is still there, but nobody can give the account back to him. Click "Reset" and only lock it.',
+  ],
+  [
+    'Son dossier est parti avec le compte, et le budget 2027 avec lui. Cliquez sur « Réinitialiser » pour retrouver le poste.',
+    'His folder left with the account, and the 2027 budget with it. Click "Reset" to get the computer back.',
+  ],
+  [
+    'Inès est devenue administratrice : elle n\'en a pas besoin pour travailler. Retirez-lui ce groupe, ou cliquez sur « Réinitialiser ».',
+    'Inès has become an administrator: she does not need that to work. Take this group away from her, or click "Reset".',
+  ],
+  [
+    'Le compte existe, mais sans dossier personnel : `useradd` seul n\'en crée pas. Supprimez-le, puis utilisez la commande de la théorie.',
+    'The account exists, but without a home folder: `useradd` alone does not create one. Delete it, then use the command of the theory.',
+  ],
+  [
+    'Le fichier est juste, mais cette leçon est celle de l\'éditeur. Ouvrez-le avec, regardez le résultat, puis quittez.',
+    'The file is right, but this lesson is about the editor. Open the file with it, look at the result, then leave.',
+  ],
+  [
+    'Le fichier n\'a pas changé. Avez-vous enregistré avant de quitter ?',
+    'The file has not changed. Did you save before leaving?',
+  ],
+  [
+    'Le fichier `{0}` a disparu. Cliquez sur « Réinitialiser » pour le retrouver.',
+    'The file `{0}` is gone. Click "Reset" to get it back.',
+  ],
+  [
+    'Une autre ligne a changé en route : `{0}` doit être là, telle quelle.',
+    'Another line changed along the way: `{0}` must be there, exactly like that.',
+  ],
+  [
+    'Presque : comparez ce que vous avez écrit avec la consigne, à la lettre près.',
+    'Almost: compare what you wrote with the instruction, letter by letter.',
+  ],
+  [
+    'Le fichier a changé, mais pas comme demandé. Rouvrez-le : `u` annule dans la même séance ; sinon, corrigez la ligne à la main.',
+    'The file has changed, but not as asked. Open it again: `u` undoes within the same session; otherwise, correct the line by hand.',
+  ],
+  [
+    'Inès n\'est plus dans le groupe `{0}` : sans `-a`, l\'option `-G` remplace toute la liste. Remettez-la dans `{0}`, en gardant `{1}`.',
+    'Inès is no longer in the `{0}` group: without `-a`, the `-G` option replaces the whole list. Put her back in `{0}`, while keeping `{1}`.',
+  ],
+  [
+    'Le groupe a un droit, mais pas celui de modifier. Relisez les lettres de la théorie.',
+    'The group has a right, but not the right to modify. Read the letters of the theory again.',
+  ],
+  [
+    'Ce n\'est pas Inès qui vient d\'essayer, c\'est vous. La preuve ne vaut que sous son compte à elle.',
+    'It was not Inès who just tried, it was you. The proof only counts under her own account.',
+  ],
+  [
+    'Marc n\'est pas parti, il change de service : son compte doit rester. Cliquez sur « Réinitialiser » pour le retrouver.',
+    'Marc has not left, he is changing departments: his account must stay. Click "Reset" to get it back.',
+  ],
+  [
+    'Claire (`{0}`) n\'est plus dans le groupe `{1}`, et elle y travaille toujours. Remettez-la dedans.',
+    'Claire (`{0}`) is no longer in the `{1}` group, and she still works there. Put her back in it.',
+  ],
+  [
+    'Inès est administratrice du poste : ce n\'est pas demandé, et c\'est un risque. Retirez-lui ce groupe.',
+    'Inès is an administrator of the computer: nobody asked for that, and it is a risk. Take this group away from her.',
+  ],
+  [
+    'Il manque quelque chose dans `{0}` : {1}. Remettez-le, ou cliquez sur « Réinitialiser ».',
+    'Something is missing in `{0}`: {1}. Put it back, or click "Reset".',
+  ],
+  [
+    'Inès n\'est plus dans le groupe `{0}` : remettez-la dedans avant de finir.',
+    'Inès is no longer in the `{0}` group: put her back in it before you finish.',
   ],
   [
     'Le dossier copié est vide : il manque l\'option de copie récursive (`-r`, ou `-Recurse` sous PowerShell). Relancez la copie avec elle.',

@@ -353,11 +353,12 @@ export const LANDING_CONTENT_EN = {
     {
       group: 'Learn',
       items: [
-        '18 progressive modules, from navigation to cybersecurity',
+        '19 progressive modules, from navigation to cybersecurity',
         'A terminal to practise in: pipes, redirections, scripts, Git',
         'Scripts that decide and repeat, in bash and PowerShell',
         'Data files cleaned, filtered and added up, without a spreadsheet',
         'A broken computer to repair: network, services, disk, on Windows too',
+        'A system to manage: software, accounts, groups, the nano and vim editors',
         'Sort, count, cut and compare text, with real questions',
         'Your terminal your way: shortcuts, prompt, and a theme in your own colours',
         'Security from both sides: attack, detect, protect a network',
@@ -404,10 +405,8 @@ export const LANDING_CONTENT_EN = {
     {
       group: 'From the basics to intermediate',
       items: [
-        'The nano and vim editors',
-        'Administering a Linux system',
         'A first lesson in real Python, in the Data & calculations module',
-        'A mission with no hints at the end of each module (live: Files, Reading, Scripts, Data, Troubleshooting, Logs, Network security)',
+        'A mission with no hints at the end of each module (live: Files, Reading, Scripts, Data, Troubleshooting, System, Logs, Network security)',
       ],
     },
     {
@@ -459,6 +458,7 @@ export const LANDING_CONTENT_EN = {
     personnaliser: { title: 'Make your terminal your own', description: 'Shortcuts, prompt, themes, colours: a terminal you like, on Linux, macOS and Windows' },
     reseau: { title: 'Network & SSH', description: 'Test connectivity, make HTTP requests and connect to remote servers' },
     depannage: { title: 'Troubleshooting a computer', description: 'The sheet of a computer, a network failure, a stopped service: the moves of a technician, then a real investigation on a fictional machine' },
+    administrer: { title: 'Managing a system', description: 'Software, accounts, groups, settings with nano and vim: the daily life of whoever looks after a server' },
     git: { title: 'Git Fundamentals', description: "Master version control with Git — every professional developer's essential tool" },
     'github-collaboration': { title: 'GitHub & Collaboration', description: 'Sync with remote repositories, open pull requests and collaborate like a team at work' },
     'securite-offensive': { title: 'Offensive security', description: 'Attack to defend better: search, prove, fix, harden, write the report, on made-up machines' },

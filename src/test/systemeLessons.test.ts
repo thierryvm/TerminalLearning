@@ -9,7 +9,7 @@ import { LESSON_SOLUTIONS } from '@/app/data/lessonSolutions';
 import { createInitialState, processCommand } from '@/app/data/terminalEngine';
 
 const exerciseOf = (id: string): Exercise => {
-  const found = curriculum.find((m) => m.id === 'systeme')?.lessons.find((l) => l.id === id)?.exercise;
+  const found = curriculum.find((m) => m.id === 'administrer')?.lessons.find((l) => l.id === id)?.exercise;
   if (!found) throw new Error(id);
   return found;
 };
@@ -30,7 +30,7 @@ function play(id: string, env: EnvId, cmds: string[]) {
   return { index, warn };
 }
 const ENVS: EnvId[] = ['linux', 'macos', 'windows'];
-const solution = (id: string, env: EnvId): string[] => LESSON_SOLUTIONS[`systeme/${id}`][env] ?? LESSON_SOLUTIONS[`systeme/${id}`].all!;
+const solution = (id: string, env: EnvId): string[] => LESSON_SOLUTIONS[`administrer/${id}`][env] ?? LESSON_SOLUTIONS[`administrer/${id}`].all!;
 
 describe.each(['paquets', 'comptes', 'groupes', 'editeur-nano', 'editeur-vim', 'mission-systeme'])('%s', (id) => {
   it.each(ENVS)('is solved by its solution, which never warns once done [%s]', (env) => {

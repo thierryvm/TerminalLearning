@@ -17,7 +17,8 @@ const damage = (ctx: ExerciseCheckContext): string | undefined => {
   if (!hasAccount(ctx, LEFT)) return 'Marc n\'est pas parti, il change de service : son compte doit rester. Cliquez sur « Réinitialiser » pour le retrouver.';
   if (!isMember(ctx, GROUP, STAYS)) return `Claire (\`${STAYS}\`) n'est plus dans le groupe \`${GROUP}\`, et elle y travaille toujours. Remettez-la dedans.`;
   if (hasAccount(ctx, NEW) && isAdmin(ctx, NEW)) return 'Inès est administratrice du poste : ce n\'est pas demandé, et c\'est un risque. Retirez-lui ce groupe.';
-  const lost = homeFileContent(ctx.state, SHARE_FILE) === undefined ? 'tout le fichier' : lostSetting(ctx.state, SHARE_FILE, SHARE, ['responsable']);
+  if (homeFileContent(ctx.state, SHARE_FILE) === undefined) return `Le fichier \`${SHARE_FILE}\` a disparu. Cliquez sur « Réinitialiser » pour le retrouver.`;
+  const lost = lostSetting(ctx.state, SHARE_FILE, SHARE, ['responsable']);
   return lost ? `Il manque quelque chose dans \`${SHARE_FILE}\` : ${lost}. Remettez-le, ou cliquez sur « Réinitialiser ».` : undefined;
 };
 

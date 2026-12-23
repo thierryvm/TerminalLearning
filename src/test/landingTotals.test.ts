@@ -81,7 +81,7 @@ describe('landingContent — totals drift guard (THI-118)', () => {
   });
 
   // index.html carries hardcoded counts in the FAQ JSON-LD ("66 leçons",
-  // "102 commandes documentées") that are NOT generated from TOTAL_LESSONS /
+  // "108 commandes documentées") that are NOT generated from TOTAL_LESSONS /
   // TOTAL_COMMANDS — they would drift silently (Sourcery PR #340). Rather than
   // wire HTML templating into the build, this guard ties the static FAQ numbers
   // to the canonical constants so CI fails loudly if they diverge.
