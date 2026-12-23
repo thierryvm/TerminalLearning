@@ -56,13 +56,14 @@ const STATUS: Record<LinkError, number> = {
   unavailable: 503,
 };
 
-/** Codes the database raises as `lti: <code>` (migration 050). */
+/** Codes of migration 050 passed through as is (`lti: not_configured` becomes `unavailable`). */
 const DB_CODES = new Set<LinkError>([
   'signed_out', 'browser_mismatch', 'invalid_ticket', 'expired', 'ticket_used',
   'linked_elsewhere', 'account_has_other_link', 'platform_unavailable',
 ]);
 
-/** Errors after which the ticket can never work: the bind cookie goes too. */
+/** Errors after which the ticket can never work: the bind cookie goes too. The page also drops
+ * its copy on `browser_mismatch` (useLtiLink.ts): a relaunch is needed either way. */
 const FINAL = new Set<LinkError>(['invalid_ticket', 'expired', 'ticket_used', 'linked_elsewhere', 'platform_unavailable']);
 
 const clearBind = `${BIND_COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax`;

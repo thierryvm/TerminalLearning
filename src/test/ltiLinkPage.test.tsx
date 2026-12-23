@@ -41,21 +41,21 @@ afterEach(() => vi.unstubAllGlobals());
 describe('stashLtiTicket', () => {
   it('moves the ticket to sessionStorage and drops the fragment', () => {
     const replaceState = vi.fn();
-    stashLtiTicket({ pathname: '/app/lti', search: '', hash: `#ticket=${TICKET}` }, sessionStorage, { replaceState });
+    stashLtiTicket({ pathname: '/app/lti', search: '', hash: `#ticket=${TICKET}` }, sessionStorage, { replaceState, state: null });
     expect(sessionStorage.getItem(LTI_TICKET_KEY)).toBe(TICKET);
     expect(replaceState).toHaveBeenCalledWith(null, '', '/app/lti');
   });
 
   it('works on the English page and drops a malformed ticket without storing it', () => {
     const replaceState = vi.fn();
-    stashLtiTicket({ pathname: '/en/app/lti', search: '?x=1', hash: '#ticket=<script>' }, sessionStorage, { replaceState });
+    stashLtiTicket({ pathname: '/en/app/lti', search: '?x=1', hash: '#ticket=<script>' }, sessionStorage, { replaceState, state: null });
     expect(sessionStorage.getItem(LTI_TICKET_KEY)).toBeNull();
     expect(replaceState).toHaveBeenCalledWith(null, '', '/en/app/lti?x=1');
   });
 
   it('leaves every other page alone', () => {
     const replaceState = vi.fn();
-    stashLtiTicket({ pathname: '/app/learn/a/b', search: '', hash: `#ticket=${TICKET}` }, sessionStorage, { replaceState });
+    stashLtiTicket({ pathname: '/app/learn/a/b', search: '', hash: `#ticket=${TICKET}` }, sessionStorage, { replaceState, state: null });
     expect(replaceState).not.toHaveBeenCalled();
     expect(readStashedTicket()).toBeNull();
   });

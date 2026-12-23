@@ -78,9 +78,10 @@ select pg_temp.check(pg_temp.try_link(:'alice', pg_temp.ticket(pg_temp.claims('j
   'another browser (wrong bind cookie) is refused');
 select pg_temp.check(pg_temp.try_link(:'alice', pg_temp.ticket(pg_temp.claims('jjjjjjjjjjjjjjjjjjjj01', 'moodle-42', :'bindA'), repeat('x', 40)), :'bindA') ~ 'invalid_ticket',
   'a ticket signed with another secret is refused');
+-- Same signature, payload with one more character: the HMAC itself refuses it.
 select pg_temp.check(pg_temp.try_link(:'alice',
-  pg_temp.ticket(pg_temp.claims('jjjjjjjjjjjjjjjjjjjj01', 'moodle-42', :'bindA')) || 'x', :'bindA') ~ 'invalid_ticket',
-  'a tampered ticket is refused');
+  (select 'e' || t from pg_temp.ticket(pg_temp.claims('jjjjjjjjjjjjjjjjjjjj01', 'moodle-42', :'bindA')) t), :'bindA') ~ 'invalid_ticket',
+  'a tampered payload is refused');
 select pg_temp.check(pg_temp.try_link(:'alice',
   pg_temp.ticket(pg_temp.claims('jjjjjjjjjjjjjjjjjjjj01', 'moodle-42', :'bindA', exp_ms => pg_temp.now_ms() - 1)), :'bindA') ~ 'expired',
   'an expired ticket is refused');

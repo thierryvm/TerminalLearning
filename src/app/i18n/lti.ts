@@ -65,7 +65,7 @@ export const LTI_COPY: Record<Locale, LtiLinkCopy> = {
       expired: 'Ce lancement a expiré (10 minutes). Relance l’activité depuis Moodle.',
       ticket_used: 'Ce lancement a déjà servi. Relance l’activité depuis Moodle.',
       linked_elsewhere:
-        'Ce compte Moodle est déjà relié à un autre compte Terminal Learning. Connecte-toi avec cet autre compte, ou demande à ton enseignant.',
+        'Ce compte Moodle est déjà relié à un autre compte Terminal Learning. Connecte-toi avec cet autre compte puis relance l’activité depuis Moodle, ou demande à ton enseignant.',
       account_has_other_link:
         'Ce compte Terminal Learning est déjà relié à un autre compte Moodle de la même école. Écris-nous depuis la page d’aide pour défaire l’ancien lien.',
       platform_unavailable: 'Le Moodle de ton école n’est pas (ou plus) relié à Terminal Learning. Préviens ton enseignant.',
@@ -99,7 +99,7 @@ export const LTI_COPY: Record<Locale, LtiLinkCopy> = {
       expired: 'This launch has expired (10 minutes). Launch the activity again from Moodle.',
       ticket_used: 'This launch was already used. Launch the activity again from Moodle.',
       linked_elsewhere:
-        'This Moodle account is already linked to another Terminal Learning account. Sign in with that account, or ask your teacher.',
+        'This Moodle account is already linked to another Terminal Learning account. Sign in with that account, then launch the activity again from Moodle, or ask your teacher.',
       account_has_other_link:
         'This Terminal Learning account is already linked to another Moodle account of the same school. Write to us from the help page to undo the old link.',
       platform_unavailable: 'Your school’s Moodle is not (or no longer) connected to Terminal Learning. Tell your teacher.',
