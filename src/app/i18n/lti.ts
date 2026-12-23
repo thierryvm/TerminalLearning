@@ -40,6 +40,70 @@ export interface LtiLinkCopy {
   errors: Record<LtiLinkErrorCode, string>;
 }
 
+/** The course part of /app/lti (lot 2b): a Moodle course linked to a class. */
+export interface LtiCourseCopy {
+  heading: string;
+  learnerLinked: string;
+  learnerNotYet: string;
+  teacherLinked: string;
+  teacherUnlinked: string;
+  teacherChange: string;
+  teacherElsewhere: string;
+  noClass: string;
+  createClass: string;
+  linkTo: string;
+  errors: Record<'no_course_launch' | 'not_a_teacher' | 'not_your_class' | 'course_linked_elsewhere' | 'other', string>;
+}
+
+export const LTI_COURSE_COPY: Record<Locale, LtiCourseCopy> = {
+  fr: {
+    heading: 'Ton cours Moodle',
+    learnerLinked: 'Tu fais partie de la classe « {class} ». Ton enseignant suit ta progression.',
+    learnerNotYet:
+      'Ton enseignant n’a pas encore relié ce cours à une classe. Relance l’activité depuis Moodle plus tard : tu y seras ajouté·e automatiquement.',
+    teacherLinked:
+      'Ce cours Moodle est relié à ta classe « {class} ». Les élèves qui lancent l’activité depuis ce cours y entrent automatiquement, sans code.',
+    teacherUnlinked:
+      'Relie ce cours Moodle à une de tes classes : les élèves qui lancent l’activité depuis ce cours y entreront automatiquement, sans code.',
+    teacherChange: 'Le relier plutôt à une autre de tes classes :',
+    teacherElsewhere:
+      'Ce cours Moodle est déjà relié à la classe d’un autre enseignant. Demande-lui de l’archiver ou écris-nous depuis la page d’aide.',
+    noClass: 'Tu n’as encore aucune classe ouverte.',
+    createClass: 'Créer une classe',
+    linkTo: 'Relier à « {class} »',
+    errors: {
+      no_course_launch: 'Ce lancement a expiré (30 minutes). Relance l’activité depuis ton cours Moodle.',
+      not_a_teacher: 'Seul un compte enseignant validé peut relier un cours à une classe.',
+      not_your_class: 'Cette classe n’est pas une de tes classes ouvertes.',
+      course_linked_elsewhere: 'Ce cours vient d’être relié à la classe d’un autre enseignant.',
+      other: 'Le lien n’a pas pu être fait. Réessaie dans un instant.',
+    },
+  },
+  en: {
+    heading: 'Your Moodle course',
+    learnerLinked: 'You are in the class “{class}”. Your teacher follows your progress.',
+    learnerNotYet:
+      'Your teacher has not linked this course to a class yet. Launch the activity from Moodle again later: you will be added automatically.',
+    teacherLinked:
+      'This Moodle course is linked to your class “{class}”. Students who launch the activity from this course join it automatically, without a code.',
+    teacherUnlinked:
+      'Link this Moodle course to one of your classes: students who launch the activity from this course will join it automatically, without a code.',
+    teacherChange: 'Link it to another of your classes instead:',
+    teacherElsewhere:
+      'This Moodle course is already linked to another teacher’s class. Ask them to archive it, or write to us from the help page.',
+    noClass: 'You have no open class yet.',
+    createClass: 'Create a class',
+    linkTo: 'Link to “{class}”',
+    errors: {
+      no_course_launch: 'This launch has expired (30 minutes). Launch the activity again from your Moodle course.',
+      not_a_teacher: 'Only an approved teacher account can link a course to a class.',
+      not_your_class: 'This class is not one of your open classes.',
+      course_linked_elsewhere: 'This course has just been linked to another teacher’s class.',
+      other: 'The link could not be made. Try again in a moment.',
+    },
+  },
+};
+
 /** The profile section « Mes comptes Moodle ». */
 export interface LtiProfileCopy {
   heading: string;

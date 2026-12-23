@@ -19,6 +19,7 @@ import { localizePath } from '@/app/i18n/paths';
 import { useLtiLink } from '@/lib/hooks/useLtiLink';
 import { clearStashedTicket } from '@/lib/lti/ticketStash';
 import { RequireAuth } from '../auth/RequireAuth';
+import { LtiCoursePanel } from './LtiCoursePanel';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 
@@ -99,6 +100,7 @@ function LtiLinkContent() {
               </p>
             </div>
           </header>
+          <LtiCoursePanel />
           <div className="pt-1">
             <Button asChild variant="emerald-soft" className="min-h-11 gap-2">
               <Link to={dashboard}>

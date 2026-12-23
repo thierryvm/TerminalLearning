@@ -58,6 +58,14 @@ inapplicable :
    {email} ») et « Ce n'est pas mon compte » passe avant ; se déconnecter depuis la page jette le
    ticket, pour que la personne suivante sur un PC partagé doive relancer depuis Moodle. Le profil liste les liens (`get_my_lti_links`) et permet de les défaire ; la
    section reste cachée tant que `VITE_LTI_ENABLED` n'est pas `true`.
+   Cours relié à une classe (lot 2b, migration 053) : chaque liaison vérifiée note pour 30 min ce
+   que le lancement prouve sur le cours (`lti_course_grants` : rôle, identifiant du contexte Moodle).
+   L'enseignant, avec ce seul droit, relie le cours à une de ses classes ouvertes
+   (`link_lti_course`) ; un cours relié à la classe ouverte d'un autre enseignant est refusé, une
+   classe archivée le libère. Un élève qui lance l'activité depuis un cours relié entre dans la classe,
+   sans code. Le titre du cours n'est pas transporté : le ticket passe par l'URL, sans nom ni titre.
+   La vérification du ticket vit dans `lti_link_account_core` (fermée aux clients), que
+   `link_lti_account` appelle avant de lire le cours.
 4. **Nouvelle fenêtre conseillée dans Moodle** tant que `frame-ancestors` ne liste pas les Moodle
    enregistrés (en-tête statique) et que les cookies tiers sont bloqués.
 
@@ -91,6 +99,6 @@ inapplicable :
 2. Liaison du compte (2a, page `/app/lti`), puis cours Moodle relié à une classe (2b).
 3. Notes renvoyées au carnet de notes Moodle (AGS, clé privée de l'outil en variable d'environnement).
 4. Écran d'inscription d'un Moodle, guide `docs/lti-install.md`, essai sur un vrai Moodle, mise en service.
-   À la mise en service : appliquer 046, 050 et 052 AVANT d'activer `LTI_ENABLED` (l'API appelle la
+   À la mise en service : appliquer 046, 050, 052 et 053 AVANT d'activer `LTI_ENABLED` (l'API appelle la
    fonction à trois arguments), et activer `VITE_LTI_ENABLED` en même temps, sinon la page promet un
    écran du profil qui reste caché.
