@@ -5,6 +5,18 @@
 
 ---
 
+## 🧭 23 December 2026 — The 8 career paths compared with courses for the same job
+
+*Career paths · 8 paths · 3 free resources added*
+
+**The challenge:** only the ethical hacking path had been compared with the courses in its field. Nothing said what the others lacked to prepare for a real job.
+
+**The decision:** every path was set against the published programmes for the same job, with sources. The verdict is written in plain words: none is enough on its own to do the job. The most common gap, writing scripts, moves to the top of the plan. Python for data will start later, with a single trial lesson. Until then, the Data path points to three free Python and SQL courses.
+
+**The impact:** the order of the next lessons follows what the jobs ask for. The comparison becomes a rule of the project, to be repeated every year.
+
+---
+
 ## 🚪 23 December 2026 — A more direct way in
 
 *Home page · privacy · French and English*

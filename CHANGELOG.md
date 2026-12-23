@@ -5,6 +5,18 @@
 
 ---
 
+## 🧭 23 décembre 2026 — Les 8 parcours comparés aux formations du même métier
+
+*Parcours par métier · 8 parcours · 3 ressources gratuites ajoutées*
+
+**Le défi :** seul le parcours de hacking éthique avait été comparé aux formations de son domaine. Rien ne disait ce qui manquait aux autres pour préparer un vrai métier.
+
+**La décision :** chaque parcours a été mis face aux programmes publiés pour le même métier, sources à l'appui. Le verdict est écrit noir sur blanc : aucun ne suffit seul pour exercer. Le manque le plus fréquent, écrire des scripts, passe en tête du plan. Python pour la data commencera plus tard, par une seule leçon d'essai. En attendant, le parcours Data renvoie vers trois cours gratuits de Python et de SQL.
+
+**L'impact :** l'ordre des prochaines leçons suit ce que les métiers demandent. La comparaison devient une règle du projet, à refaire chaque année.
+
+---
+
 ## 🚪 23 décembre 2026 — Une porte d'entrée plus directe
 
 *Accueil · confidentialité · français et anglais*
