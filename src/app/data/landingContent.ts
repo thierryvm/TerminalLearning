@@ -68,6 +68,7 @@ export const ROADMAP_AVAILABLE: readonly RoadmapGroup[] = [
       'Un terminal où pratiquer : pipes, redirections, scripts, Git',
       'Des scripts qui décident et qui répètent, en bash et en PowerShell',
       'Des fichiers de données nettoyés, filtrés et additionnés, sans tableur',
+      'Une première leçon de vrai Python, exécuté dans ton navigateur',
       'Un poste en panne à réparer : réseau, services, disque, sous Windows aussi',
       'Un système à administrer : logiciels, comptes, groupes, éditeurs nano et vim',
       'Trier, compter, découper et comparer du texte, avec de vraies questions',
@@ -117,7 +118,6 @@ export const ROADMAP_IN_PROGRESS: readonly RoadmapGroup[] = [
   {
     group: 'Des bases au niveau intermédiaire',
     items: [
-      'Une première leçon de vrai Python, dans le module Données et calculs',
       'Une mission sans indice à la fin de chaque module (déjà là : Fichiers, Lecture, Scripts, Données, Dépannage, Système, Journaux, Sécurité réseau)',
     ],
   },
