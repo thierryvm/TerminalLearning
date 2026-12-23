@@ -62,14 +62,17 @@ export const variables: CategoryEn = {
       ],
     },
     crontab: {
-      summary: 'Schedule recurring jobs (Windows equivalent: Task Scheduler)',
+      syntax: 'crontab -l | crontab -e | crontab -r',
+      summary: 'Schedule recurring jobs with cron (Windows equivalent: Task Scheduler)',
       errors: [
         'crontab -r deletes ALL the jobs (no confirmation)',
         'Check the syntax on crontab.guru before production',
+        'cron does not read your .bashrc and knows only a short PATH: write the full path of the commands and of the files',
       ],
       examples: [
         'Lists your scheduled jobs.',
-        'Opens the editor to add a job. A line such as 0 9 * * 1-5 ~/sauvegarde.sh runs the script at 9 am, from Monday to Friday.',
+        'Opens the editor to add a job. A line such as 0 8 * * * ~/sauvegarde.sh runs the script every day at 8 am. The first five fields: minute, hour, day of the month, month, day of the week. */15 in the first one means every 15 minutes.',
+        'Copies your jobs into a file before you change them. To put them back: crontab cron-sauvegarde.txt.',
         'Lists the scheduled tasks of Windows, the equivalent of cron.',
       ],
     },
@@ -264,12 +267,16 @@ export const git: CategoryEn = {
       ],
     },
     git_add: {
-      syntax: 'git add <files>',
+      syntax: 'git add <files> | git add -A | git add -u | git add -p',
       summary: 'Stage changes for the next commit',
       errors: ['git add . stages EVERYTHING — check git status first'],
       examples: [
         'Puts the file in the staging area: it will be part of the next commit.',
         'Stages all the changes in the current folder. Check with git status first to see what will be included.',
+        'Stages the whole repository: modified, new and deleted files, even outside the current folder.',
+        'Stages the files Git already tracks, modified or deleted. New files are left aside.',
+        'Shows each change and asks which ones to stage: y for yes, n for no, q to stop.',
+        'Undoes a git add: the file leaves the staging area, its changes stay.',
       ],
     },
     git_commit: {
@@ -318,7 +325,7 @@ export const git: CategoryEn = {
       ],
     },
     git_branch: {
-      syntax: 'git branch [name]',
+      syntax: 'git branch [-a] [-m] [-d] [name]',
       summary: 'List, create or delete branches',
       errors: ['git branch creates the branch but does not switch to it (git switch / checkout)'],
       examples: [
@@ -326,6 +333,9 @@ export const git: CategoryEn = {
         'Creates the branch, without moving you to it.',
         'Switches to the branch.',
         'Creates the branch and switches to it in a single command.',
+        '-a also lists the branches of the remote repository, shown as remotes/origin/…',
+        '-m renames a branch: the old name, then the new one. With a single name, the current branch is the one that changes.',
+        '-d deletes a branch that is already merged. Git refuses if work would be lost; -D forces the deletion.',
       ],
     },
     git_merge: {
@@ -368,12 +378,14 @@ export const githubCollaboration: CategoryEn = {
       ],
     },
     git_pull: {
-      syntax: 'git pull [remote] [branch]',
+      syntax: 'git pull [--rebase] [remote] [branch]',
       summary: 'Fetch AND merge the remote changes',
       errors: ['git pull = git fetch + git merge — can create conflicts'],
       examples: [
         'Fetches the new commits of the remote repository and merges them into your branch.',
         'Specifies the remote repository and the branch to fetch.',
+        'Puts your commits after those of the remote repository, instead of creating a merge commit.',
+        'Refuses to merge if the two histories have diverged: nothing changes unless you decide it.',
       ],
     },
     git_fetch: {
@@ -385,12 +397,15 @@ export const githubCollaboration: CategoryEn = {
       ],
     },
     git_clone: {
-      syntax: 'git clone <url> [folder]',
+      syntax: 'git clone [-b branch] <url> [folder]',
       summary: 'Clone a remote repository locally',
       errors: ['HTTPS vs SSH: cloning over SSH needs a configured key'],
       examples: [
         'Copies the whole repository, with all its history, into a new mon-projet folder.',
         'The same over SSH, here for the site repository: you need an SSH key added to your GitHub account.',
+        'The last word chooses the name of the folder that is created.',
+        '-b puts you straight on the develop branch.',
+        'Downloads the last commit only: much faster for a big repository, but without its history.',
       ],
     },
     git_rebase: {

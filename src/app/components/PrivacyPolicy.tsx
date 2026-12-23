@@ -33,6 +33,12 @@ export function PrivacyPolicy() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  // The page is loaded on demand, after the browser looked for the anchor (/privacy#analytics).
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (id) document.getElementById(id)?.scrollIntoView();
+  }, []);
+
   const items = (list: React.ReactNode[]) => list.map((item, i) => <li key={i}>{item}</li>);
 
   return (

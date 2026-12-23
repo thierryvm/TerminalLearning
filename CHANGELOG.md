@@ -53,6 +53,18 @@
 
 ---
 
+## 🔗 23 décembre 2026 — Des fiches et des leçons qui se répondent
+
+*Référence · leçon cron · français et anglais*
+
+**Le défi :** la fiche d'une commande ne menait à aucune leçon, et une leçon ne disait pas où trouver toutes ses options. Et les fiches les plus cherchées, comme `cron` ou `git pull`, montraient peu de cas réels.
+
+**La décision :** chaque leçon ouvre les fiches de ses commandes, et chaque fiche mène à la leçon où l'on s'exerce. Les fiches cron, git add, git pull, git clone, git branch, zip, tree, kill, chown et brew gagnent des exemples concrets. La leçon cron donne les horaires les plus demandés et explique pourquoi un script marche à la main mais pas dans cron.
+
+**L'impact :** on passe de « comment écrire ça ? » à « je m'exerce » en un clic, dans les deux sens.
+
+---
+
 ## 📱 23 décembre 2026 — Le vrai Safari dit ce qu'il cache
 
 *Terminal sur téléphone · leçons et épreuves · test sur iPhone simulé*

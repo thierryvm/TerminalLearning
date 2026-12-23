@@ -125,9 +125,9 @@ export const systeme: CategoryEn = {
       summary: 'Homebrew — macOS package manager',
       errors: ['Linux: brew works too (brew.sh), but apt / dnf / pacman are the native managers'],
       examples: [
-        'Installs a program: Homebrew downloads it and makes it available in the terminal.',
-        'Updates the list of available programs. To update the ones that are installed: brew upgrade.',
-        'Lists the programs installed with Homebrew.',
+        'Installs a program: Homebrew downloads it and makes it available in the terminal. For an application with a window, add --cask: brew install --cask firefox.',
+        'Updates the list of available programs. Then brew upgrade updates the ones that are installed, or just one if you give its name.',
+        'Lists the programs installed with Homebrew. To look for one: brew search followed by a word. To remove one: brew uninstall followed by its name.',
       ],
     },
     winget: {
@@ -185,6 +185,9 @@ export const permissions: CategoryEn = {
       examples: [
         'Changes the owner and the group of the file (owner:group). sudo is almost always needed.',
         '-R applies the change to the folder and to all its contents.',
+        '$USER is replaced with the name of your account. Handy to take back a folder created with sudo by mistake.',
+        'With the colon in front, only the group changes.',
+        'Checks the result: the owner, then the group, are written after the permissions.',
         'Changes the owner of the file on Windows (in an administrator terminal).',
       ],
     },
@@ -283,6 +286,7 @@ export const processus: CategoryEn = {
       examples: [
         'Asks process no. 2048 to stop cleanly (TERM signal). Its number is found with ps. Nothing is shown once the signal has been sent.',
         'Lists the signals. Number 9 (KILL) forces an immediate stop, without letting the program save: kill -9 followed by the PID, as a last resort.',
+        'Stops all the programs called node, without looking for their number.',
         'Finds a program by its name, with its number (Id).',
         'Stops process no. 2048. By its name: Stop-Process -Name node.',
       ],
@@ -406,11 +410,14 @@ export const archives: CategoryEn = {
       ],
     },
     zip_unzip: {
-      syntax: 'zip archive.zip files | unzip archive.zip',
+      syntax: 'zip archive.zip files | zip -r archive.zip folder | unzip archive.zip',
       summary: 'Create or extract a zip archive',
       errors: ['Forgetting -r for a folder'],
       examples: [
         '-r includes the folder and all its contents in the archive.',
+        'For a single file, no need for -r.',
+        '-l shows what the archive contains, without extracting anything.',
+        '-d chooses the folder to extract into. It is created if it does not exist.',
         'Extracts the archive into the current folder.',
         'Creates a .zip archive with the Documents folder.',
         'Extracts the archive into the extrait folder.',
