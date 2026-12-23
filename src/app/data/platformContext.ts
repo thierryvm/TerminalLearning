@@ -41,6 +41,9 @@ const SUPPORTED_ENVS = ['linux', 'macos', 'windows'] as const;
  */
 export const NOT_SIMULATED_COMMANDS = ['less', 'jq', 'docker'] as const;
 
+/** The equivalent, without the sample file: this text travels with every question. */
+export const shortEquivalent = (powershell: string): string => powershell.replace(/ Documents\\notes\.txt/g, '');
+
 const FACTS: readonly string[] = [
   'How it works:',
   '  * Modules open in order: each one asks for its prerequisites. "Tout débloquer" (English: "Unlock everything") on the /app page opens them all.',
@@ -51,7 +54,7 @@ const FACTS: readonly string[] = [
   '  * Simulated in part, for a beginner: conditions, loops and functions in scripts, sed, awk, and the CSV commands of PowerShell (Import-Csv, Group-Object, Measure-Object).',
   '  * Editors open full screen: nano, vim, and edit on Windows. Also apt, brew, winget and local accounts.',
   '  * Services too: systemctl, launchctl (list, kickstart), the *-Service cmdlets.',
-  `  * Windows is PowerShell. Absent there, as on a real one: ${[...UNIX_ONLY].map(([unix, powershell]) => `${unix} (instead: ${powershell})`).join('; ')}.`,
+  `  * Windows is PowerShell. Absent there, as on a real one (→ what to type instead): ${[...UNIX_ONLY].map(([unix, powershell]) => `${unix} → ${shortEquivalent(powershell)}`).join('; ')}.`,
 ];
 
 /**

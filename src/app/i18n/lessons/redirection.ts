@@ -111,6 +111,7 @@ export const REDIRECTION_EN: ModuleBody = {
             '$ ls absent.pdf\nls: cannot access \'absent.pdf\': No such file or directory\n\n$ ls absent.pdf 2> erreurs.log\n# The error goes into the file, nothing is displayed\n\n$ ls Documents/ 2> erreurs.log\nnotes.txt  rapport.md\n# stdout is displayed, stderr goes into the file',
           label: '2> — redirect stderr alone',
           contentByEnv: {
+            macos: '$ ls absent.pdf\nls: absent.pdf: No such file or directory\n\n$ ls absent.pdf 2> erreurs.log\n# The error goes into the file, nothing is displayed\n\n$ ls Documents/ 2> erreurs.log\nnotes.txt  rapport.md\n# stdout is displayed, stderr goes into the file',
             windows:
               'PS> Get-Item absent.pdf 2> erreurs.log\n# The error goes into the file, nothing is displayed\n\nPS> Get-ChildItem Documents -Name 2> erreurs.log\nnotes.txt\nrapport.md\n# The result is displayed, the errors go into the file',
           },

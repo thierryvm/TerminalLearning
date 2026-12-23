@@ -11,7 +11,7 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import { buildPlatformContext, NOT_SIMULATED_COMMANDS } from '@/app/data/platformContext';
+import { buildPlatformContext, NOT_SIMULATED_COMMANDS, shortEquivalent } from '@/app/data/platformContext';
 import { createInitialState, processCommand } from '@/app/data/terminalEngine';
 import { UNIX_ONLY } from '@/app/data/unixOnly';
 import { lessonTitle } from '@/app/i18n/curriculum';
@@ -150,7 +150,7 @@ describe('buildPlatformContext — lessons and simulator facts', () => {
       expect(lines.map((l) => l.text).join('\n'), cmd).toMatch(/introuvable|not found|simul/i);
     }
     for (const [unix, powershell] of UNIX_ONLY) {
-      expect(out).toContain(`${unix} (instead: ${powershell})`);
+      expect(out).toContain(`${unix} → ${shortEquivalent(powershell)}`);
       const { lines } = processCommand(createInitialState(), unix, 'windows');
       expect(lines.map((l) => l.text).join('\n'), unix).toContain(powershell);
     }

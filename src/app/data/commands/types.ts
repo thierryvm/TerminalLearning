@@ -12,6 +12,8 @@ export interface FileNode {
   owner: string;
   group: string;
   size: number;
+  acl?: string[];
+  noInherit?: boolean;
 }
 
 export interface DirectoryNode {
@@ -20,6 +22,10 @@ export interface DirectoryNode {
   permissions: string;
   owner: string;
   group: string;
+  /** Windows: what `icacls /grant` added, such as `TERMINAL-LAB\\compta:(OI)(CI)(M)`. */
+  acl?: string[];
+  /** Windows: `icacls /inheritance:r` took away what the folder above gives. */
+  noInherit?: boolean;
 }
 
 export type FSNode = FileNode | DirectoryNode;

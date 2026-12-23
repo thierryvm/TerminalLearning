@@ -430,8 +430,8 @@ const ENGINE: Entry[] = [
     'This practice terminal only computes SHA-256: type shasum -a 256 file.',
   ],
   [
-    'Ce terminal d\'entraînement ne simule que les droits du groupe Users : icacls fichier /remove:g Users.',
-    'This practice terminal only simulates the rights of the Users group: icacls file /remove:g Users.',
+    'Ici, icacls donne un droit (/grant "groupe:(OI)(CI)M"), le retire (/remove groupe) ou coupe l\'héritage (/inheritance:r).',
+    'Here, icacls gives a right (/grant "group:(OI)(CI)M"), takes it back (/remove group) or cuts inheritance (/inheritance:r).',
   ],
   ['(simulateur : la réponse est « n », rien n\'est écrasé)', '(simulator: the answer is "n", nothing is overwritten)'],
   [

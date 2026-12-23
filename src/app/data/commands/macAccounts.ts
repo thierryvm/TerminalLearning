@@ -39,7 +39,7 @@ export function runSysadminctl(state: TerminalState, args: string[], asRoot: boo
     const children = users?.type === 'directory' ? { ...users.children } : {};
     if (!args.includes('-keepHome')) delete children[gone];
     const root = users?.type === 'directory' ? { ...state.root, children: { ...state.root.children, [base]: { ...users, children } } } : state.root;
-    return { ...only(0, log(`Killing all processes for UID ${user.id}`), log(`Removing ${gone}'s home at /Users/${gone}`), log(`Deleting record for ${gone}`)),
+    return { ...only(0, log(`Killing all processes for UID ${user.id}`), ...(args.includes('-keepHome') ? [] : [log(`Removing ${gone}'s home at /Users/${gone}`)]), log(`Deleting record for ${gone}`)),
       state: { ...state, root, localAccounts: { users: accounts.users.filter((u) => u !== user), groups: accounts.groups.map((g) => ({ ...g, members: g.members.filter((m) => m !== gone) })) } } };
   }
   if (accounts.users.some((u) => u.name === add) || SYSTEM.includes(add!)) return only(1, log(`User ${add} already exists.`));

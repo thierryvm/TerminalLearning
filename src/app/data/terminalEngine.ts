@@ -77,7 +77,7 @@ import { accountsOf, groupsOf, inGroup } from './commands/accountFiles';
 import { ACCOUNT_TOOLS, runAccounts } from './commands/accounts';
 import { runApt } from './commands/apt';
 import { runBrew } from './commands/softwareStores';
-import { runDscl, runDseditgroup, runSysadminctl } from './commands/macAccounts';
+import { macAccounts, runDscl, runDseditgroup, runSysadminctl } from './commands/macAccounts';
 import { runNginx } from './commands/nginxConfig';
 import { missingPackage, runCowsay, runSl, runTree, runWhich } from './commands/addedPrograms';
 import type { TextToolResult } from './commands/textTools';
@@ -875,6 +875,10 @@ const joinNames = (names: OutputPart[][]): OutputPart[] =>
  */
 const compareNames = (a: string, b: string): number => (onMac() ? compareBytes(a, b) : compareLocale(a, b));
 
+/** `ls` and `mkdir` of macOS name the path, then the reason: no « cannot access », no quotes. */
+const bsdWords = (lines: OutputLine[], env: TerminalEnv): OutputLine[] =>
+  env !== 'macos' ? lines : lines.map((l) => (l.type === 'error' ? { ...l, text: l.text.replace(/^(ls|mkdir): cannot (?:access|create directory|open directory) ['‘](.*)['’]: /, '$1: $2: ') } : l));
+
 function cmdLs(state: TerminalState, args: string[], env: TerminalEnv): OutputLine[] {
   const closed = (name: string): OutputLine => ({ text: `ls: cannot open directory '${name}': Permission denied`, type: 'error' });
   const parsed = listOptions(args);
@@ -1367,7 +1371,7 @@ function visit(count: number): void {
 
 /** The learner's account, or the one `sudo -u` plays, is in the group of this file. */
 const sharesGroup = (state: TerminalState, node: FSNode, env: TerminalEnv): boolean =>
-  node.group === state.user || (env === 'macos' ? node.group === 'staff' : inGroup(state, state.user, node.group));
+  node.group === state.user || (env === 'macos' ? node.group === 'staff' || macAccounts(state).groups.some((g) => g.name === node.group && g.members.includes(state.user)) : inGroup(state, state.user, node.group));
 
 function readRefused(state: TerminalState, node: FSNode, env?: TerminalEnv): boolean {
   if (!env || env === 'windows' || runningAsRoot) return false;
@@ -1856,10 +1860,10 @@ function cmdChown(tool: 'chown' | 'chgrp', rawArgs: string[], state: TerminalSta
   const user = tool === 'chgrp' ? '' : sep === -1 ? spec : spec.slice(0, sep);
   // `chown www-data: file`: a colon and nothing after it also gives the file to the main group of that account.
   const group = tool === 'chgrp' ? spec : sep === -1 ? '' : spec.slice(sep + 1) || user;
-  if (user && user !== state.user && !KNOWN_USERS.has(user) && !declaredUser(state.root, user)) {
+  if (user && user !== state.user && !KNOWN_USERS.has(user) && !declaredUser(state.root, user) && !(bsd && macAccounts(state).users.some((u) => u.name === user))) {
     return { lines: [fail(bsd ? `chown: ${user}: illegal user name` : `chown: invalid user: '${spec}'`)] };
   }
-  if (group && group !== state.user && !knownGroup(group, bsd ? 'macos' : 'linux') && !spec.endsWith(':') && !declaredUser(state.root, group) && !(env === 'linux' && declaredGroup(state, group))) {
+  if (group && group !== state.user && !knownGroup(group, bsd ? 'macos' : 'linux') && !spec.endsWith(':') && !declaredUser(state.root, group) && !(bsd ? macAccounts(state).groups.some((g) => g.name === group) : declaredGroup(state, group))) {
     return { lines: [fail(bsd ? `${tool}: ${group}: illegal group name` : `${tool}: invalid group: '${spec}'`)] };
   }
 
@@ -1907,13 +1911,15 @@ function cmdSudo(args: string[], state: TerminalState, env: TerminalEnv, piped?:
 
 /** `sudo -u lea cat f`: one command under the name of another account, with that account's rights only. */
 function runAsAccount(name: string, args: string[], state: TerminalState, env: TerminalEnv): CommandOutput {
-  if (!accountsOf(state).some((a) => a.name === name)) {
+  const home = env === 'macos'
+    ? macAccounts(state).users.some((u) => u.name === name) && `/Users/${name}`
+    : accountsOf(state).find((a) => a.name === name)?.home;
+  if (!home) {
     return { lines: [{ text: `sudo: unknown user ${name}`, type: 'error' }, { text: 'sudo: error initializing audit plugin sudoers_audit', type: 'error' }], newState: state, status: 1 };
   }
   const wasRoot = runningAsRoot;
   runningAsRoot = false;
   try {
-    const home = accountsOf(state).find((a) => a.name === name)!.home;
     const result = runAs(name, () => runLine({ ...state, user: name, aliases: undefined, envVars: { ...state.envVars, HOME: home, USER: name } }, args.map(shellQuote).join(' '), env));
     return { ...result, newState: { ...result.newState, user: state.user, aliases: state.aliases, envVars: state.envVars, cwd: state.cwd } };
   } finally {
@@ -1929,7 +1935,7 @@ function cmdSudoRun(args: string[], state: TerminalState, env: TerminalEnv, pipe
   if (args[0] === '-u') {
     // `sudo -u root cmd` is `sudo cmd`; other accounts are not played.
     if (args[1] === 'root' && args.length > 2) return cmdSudoRun(args.slice(2), state, env, piped && { ...piped, text: piped.text.replace(/^-u\s+(["']?)root\1\s+/, '') });
-    if (env === 'linux' && args.length > 2) return runAsAccount(args[1], args.slice(2), state, env);
+    if (env !== 'windows' && args.length > 2) return runAsAccount(args[1], args.slice(2), state, env);
     return { lines: [{ text: 'Seul `sudo -u root` est simulé ici : ce terminal ne change pas d\'utilisateur.', type: 'info' }], newState: state };
   }
   if (args[0] === '-l') {
@@ -5513,7 +5519,7 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
 
     case 'ls': {
       // GNU ls exits with 2 when an operand cannot be read.
-      const lines = cmdLs(newState, args, env);
+      const lines = bsdWords(cmdLs(newState, args, env), env);
       return { lines, newState, status: lines.some((l) => l.type === 'error') ? 2 : 0 };
     }
 
@@ -5524,7 +5530,8 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
     }
 
     case 'mkdir': {
-      const { lines, newRoot } = cmdMkdir(newState, args, env);
+      const { lines: said, newRoot } = cmdMkdir(newState, args, env);
+      const lines = bsdWords(said, env);
       if (newRoot) newState = { ...newState, root: newRoot };
       return { lines, newState };
     }
