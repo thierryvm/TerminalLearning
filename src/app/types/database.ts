@@ -284,6 +284,36 @@ export interface Database {
         Update: never;
         Relationships: [];
       };
+      /** Migrations 046/055 — the Moodle registry (RLS: super_admin all, institution_admin reads its own). */
+      lti_platforms: {
+        Row: {
+          id: string;
+          label: string;
+          institution_id: string | null;
+          issuer: string;
+          client_id: string;
+          auth_login_url: string;
+          jwks_url: string;
+          auth_token_url: string | null;
+          deployment_ids: string[];
+          enabled: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          label: string;
+          issuer: string;
+          client_id: string;
+          auth_login_url: string;
+          jwks_url: string;
+          auth_token_url?: string | null;
+          deployment_ids?: string[];
+          enabled?: boolean;
+          institution_id?: string | null;
+        };
+        Update: { enabled?: boolean; label?: string; deployment_ids?: string[] };
+        Relationships: [];
+      };
       /** Migrations 050/052 — the caller's Moodle links (select and delete own; linking goes through link_lti_account). */
       lti_account_links: {
         Row: {
