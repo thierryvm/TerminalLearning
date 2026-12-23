@@ -32,7 +32,7 @@ test.describe('Desktop regression — no mobile leak (THI-151)', () => {
       expect(box!.x + box!.width).toBeLessThanOrEqual(viewportWidth + 1);
     }
 
-    const commencerBtn = page.locator('nav').getByRole('button', { name: 'Commencer' });
+    const commencerBtn = page.locator('nav').getByRole('link', { name: 'Commencer' });
     await expect(commencerBtn).toBeVisible();
   });
 

@@ -59,7 +59,7 @@ describe('What next page', () => {
 
   it('is served prerendered and listed in the sitemap, in both languages', () => {
     const vercel = JSON.parse(readFileSync('vercel.json', 'utf-8')) as { rewrites: { source: string; destination: string }[] };
-    const catchAll = vercel.rewrites.findIndex((r) => r.destination === '/index.html');
+    const catchAll = vercel.rewrites.findIndex((r) => r.destination === '/app-shell.html');
     const sitemap = readFileSync('scripts/generate-sitemap.mjs', 'utf-8');
     for (const path of ['/et-apres', '/en/et-apres']) {
       const i = vercel.rewrites.findIndex((r) => r.source === path && r.destination === `${path}/index.html`);

@@ -17,6 +17,18 @@
 
 ---
 
+## 🚪 23 décembre 2026 — Une porte d'entrée plus directe
+
+*Accueil · confidentialité · français et anglais*
+
+**Le défi :** le texte de l'accueil n'apparaissait qu'une fois le code chargé : un robot qui n'exécute pas JavaScript recevait une page vide. Le bouton « Commencer » menait à un tableau de bord, alors qu'un débutant attend sa première leçon. Et nos propres visites se mêlaient à celles des élèves.
+
+**La décision :** l'accueil est servi avec tout son texte, dans les deux langues, sans rien changer à l'écran. « Commencer » ouvre la première leçon pour un nouveau venu, et le tableau de bord pour qui a déjà avancé, choisi un parcours ou créé un compte. La page Confidentialité a un bouton pour ne plus être compté dans la mesure d'audience.
+
+**L'impact :** l'accueil se lit avant même que l'application démarre, et chacun peut refuser d'être compté en un clic.
+
+---
+
 ## 🎨 22 décembre 2026 — Un module pour un terminal à son goût
 
 *Personnaliser son terminal · 1 module · 1 leçon · 15 modules et 105 leçons en tout*
