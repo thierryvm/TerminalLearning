@@ -14,6 +14,7 @@ import { developpeurLevel2 } from './level2/developpeur';
 import { enseignantsLevel2 } from './level2/enseignants';
 import { hackingLevel2 } from './level2/hacking';
 import { supportLevel2 } from './level2/support';
+import { adminLevel3 } from './level3/admin';
 import { cyberLevel3 } from './level3/cyber';
 import { hackingLevel3 } from './level3/hacking';
 import { developpeurLevel3 } from './level3/developpeur';
@@ -41,7 +42,7 @@ const foundations = defineExam({
 export const EXAMS: readonly Exam[] = [
   foundations, dataLevel2, supportLevel2, creatifsLevel2, enseignantsLevel2,
   developpeurLevel2, adminLevel2, cyberLevel2, hackingLevel2,
-  dataLevel3, supportLevel3, creatifsLevel3, enseignantsLevel3, developpeurLevel3, cyberLevel3, hackingLevel3,
+  dataLevel3, supportLevel3, creatifsLevel3, enseignantsLevel3, developpeurLevel3, adminLevel3, cyberLevel3, hackingLevel3,
 ];
 
 export const findExam = (id: string | undefined): Exam | undefined => EXAMS.find((e) => e.id === id);

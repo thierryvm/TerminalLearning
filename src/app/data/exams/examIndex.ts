@@ -61,6 +61,10 @@ export const EXAM_INDEX: readonly ExamEntry[] = [
   level3('developpeur', [
     'mission-livrer-une-fonctionnalite', 'automatiser-une-tache', 'faire-tourner-les-tests', 'relire-le-code-de-l-ia', 'proposer-une-pull-request',
   ]),
+  level3('admin-systeme-devops', [
+    'mission-serveur-sature', 'remettre-un-service-en-route', 'modifier-un-reglage-a-distance', 'gerer-services-et-paquets', 'gerer-comptes-et-groupes',
+    'securiser-un-serveur', 'ecrire-un-script-fiable', 'chiffrer-un-long-rapport',
+  ]),
   level3('cybersecurite', ['mission-connexions-de-la-nuit', 'reconstituer-une-intrusion', 'automatiser-un-controle', 'fermer-ce-qui-ne-sert-pas']),
   level3('hacking-ethique', [
     'elever-ses-privileges', 'lire-un-script-inconnu', 'auditer-le-reseau', 'durcir-une-machine', 'suivre-les-traces', 'mission-serveur-pme', 'rediger-le-rapport',

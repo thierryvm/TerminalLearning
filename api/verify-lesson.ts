@@ -214,6 +214,7 @@ export const EXAM_IDS: ReadonlySet<string> = new Set([
   'creatifs-bureautique-n3',
   'enseignants-etudiants-n3',
   'developpeur-n3',
+  'admin-systeme-devops-n3',
   'cybersecurite-n3',
   'hacking-ethique-n3',
 ]);
@@ -222,6 +223,7 @@ export const LINUX_ONLY_EXAMS: ReadonlySet<string> = new Set([
   'admin-systeme-devops-n2',
   'cybersecurite-n2',
   'hacking-ethique-n2',
+  'admin-systeme-devops-n3',
   'cybersecurite-n3',
   'hacking-ethique-n3',
 ]);
