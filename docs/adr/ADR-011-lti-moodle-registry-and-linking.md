@@ -142,3 +142,7 @@ inapplicable :
    À la mise en service : appliquer 046, 050, 052, 053, 055, 056 et 057 AVANT d'activer `LTI_ENABLED` (l'API appelle la
    fonction à trois arguments), et activer `VITE_LTI_ENABLED` en même temps, sinon la page promet un
    écran du profil qui reste caché. Créer aussi la paire de clés de l'outil (`LTI_TOOL_PRIVATE_KEY`).
+   Tout cela tient dans un script, `scripts/ops/enable-lti.ps1`, lancé sur le PC de Thierry : migrations
+   dans l'ordre (une migration déjà présente est sautée), secret Vault `lti_ticket_hmac` = `LTI_SECRET`, clé
+   RSA 2048 générée en mémoire, variables Vercel de production ; aucun secret affiché. Puis redéploiement de
+   la production, et `/api/lti/jwks` doit servir une clé.
