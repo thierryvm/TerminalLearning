@@ -4383,7 +4383,7 @@ const CMD_HELP: Record<string, CmdHelp> = {
     ],
     examples: {
       linux: ['sudo apt update', 'sudo chmod 600 ~/.ssh/id_rsa', 'sudo -i'],
-      macos: ['sudo brew install htop', 'sudo dscacheutil -flushcache', 'sudo -i'],
+      macos: ['sudo launchctl list', 'sudo dscacheutil -flushcache', 'sudo -i'],
     },
   },
   top: {
