@@ -8,12 +8,15 @@
  * Security guarantees (10 checks audited by `.claude/agents/lti-auditor.md`):
  *
  *   [C1]  RS256 signature verification ONLY (no HS256, no `alg=none`)
- *   [C2]  `iss` claim validated against hardcoded ALLOWED_ISSUERS allowlist
- *         BEFORE any network fetch — defends against SSRF via attacker iss
- *   [C3]  `aud` claim must match TL_CLIENT_ID (env-provided per environment)
+ *   [C2]  `iss` claim must equal the registered platform's issuer (migration
+ *         046) BEFORE any network fetch; the JWKS URL comes from the registry
+ *   [C3]  `aud` must contain the registered client_id; with several audiences,
+ *         `azp` must equal it (LTI Core §5.1.2)
  *   [H4]  Clock tolerance ≤ 30s (jose default validates exp/iat strictly)
- *   [C5]  Replay protection via `jti` nonce store (in-memory) + DB UNIQUE
- *         constraint on `lti_launches.jti` (canonical guarantee, see migration)
+ *   [C5]  Replay protection: the `nonce` must be the one of this browser's
+ *         signed state cookie (oidc.ts), and is remembered once accepted
+ *         (in-memory store, per instance). `jti` is optional in LTI 1.3 and
+ *         not required. A server-side single use comes with account linking.
  *   [H6]  Nonce TTL ≥ JWT exp window (10 min default, JWT exp typically 5 min)
  *   [H7]  JWKS resolver via `createRemoteJWKSet` — jose handles `kid` matching
  *         natively + cooldown/timeout caps re-fetch storms
@@ -22,10 +25,9 @@
  *   [C10] `target_link_uri` must be same-origin as ALLOWED_ORIGIN (no open redirect)
  *
  * For test isolation, the JWKS resolver can be injected via `options.jwksResolver`
- * (DI pattern). Production code path uses the hardcoded `JWKS_URIS_BY_ISS` map.
+ * (DI pattern). Production code path fetches the registered platform's `jwksUrl`.
  *
  * V2 backlog (Phase 7c PR #2+):
- *   - Discovery via `iss/.well-known/openid-configuration` for self-hosted LMS
  *   - AGS grade passback (POST lineitem.url with OAuth 2.0 Bearer token)
  *   - NRPS roster sync
  *   - Deep Linking 2.0
@@ -49,36 +51,25 @@ import {
   type LtiLaunchVerified,
 } from './types';
 
-// ─── Configuration (compile-time constants — change requires PR + audit) ────
+// ─── Configuration ──────────────────────────────────────────────────────────
 
 /**
- * Allowlist of LTI issuers Terminal Learning trusts. Each entry MUST be
- * exact-match (no wildcard, no regex). Self-hosted instances are NOT supported
- * in V1 (added in V1.1 via OIDC discovery).
- *
- * Audited by lti-auditor.md Check 2.
+ * The platform a launch is checked against. Since phase 4 (ADR-011) platforms
+ * live in the database (`lti_platforms`, migration 046): each school runs its
+ * own Moodle, so its issuer is its own URL and no list in the code can hold
+ * them. The caller reads ONE enabled platform (RPC `lti_platform_config`) from
+ * the issuer + client_id carried by its signed state cookie, then passes it
+ * here. `jwksUrl` therefore never comes from the token. [C2]
  */
-export const ALLOWED_ISSUERS: ReadonlySet<string> = new Set([
-  'https://canvas.instructure.com',
-  'https://moodlecloud.com',
-  'https://smartschool.be',
-]);
-
-/**
- * JWKS URI per known issuer. Hardcoded for V1 — avoids the OIDC discovery
- * round-trip (saves ~200ms cold-start) and minimizes attack surface (no
- * dependency on `.well-known/openid-configuration` integrity per launch).
- *
- * If an LMS rotates its JWKS URI, this map MUST be updated in a PR audited
- * by `lti-auditor.md`. Issuer rotation is rare (years between changes).
- *
- * V1.1 will add OIDC discovery for self-hosted LMS.
- */
-const JWKS_URIS_BY_ISS: Readonly<Record<string, string>> = {
-  'https://canvas.instructure.com': 'https://canvas.instructure.com/api/lti/security/jwks',
-  'https://moodlecloud.com': 'https://moodlecloud.com/.well-known/jwks.json',
-  'https://smartschool.be': 'https://smartschool.be/.well-known/jwks.json',
-};
+export interface LtiPlatform {
+  /** lti_platforms.id: what an account link is keyed on (with sub), never the issuer alone. */
+  id: string;
+  issuer: string;
+  clientId: string;
+  authLoginUrl: string;
+  jwksUrl: string;
+  deploymentIds: readonly string[];
+}
 
 /** Terminal Learning canonical origin — `target_link_uri` MUST match. */
 export const ALLOWED_ORIGIN = 'https://terminallearning.dev';
@@ -96,6 +87,37 @@ const CLAIM_DEPLOYMENT_ID = 'https://purl.imsglobal.org/spec/lti/claim/deploymen
 const CLAIM_TARGET_LINK_URI = 'https://purl.imsglobal.org/spec/lti/claim/target_link_uri';
 const CLAIM_ROLES = 'https://purl.imsglobal.org/spec/lti/claim/roles';
 const CLAIM_CONTEXT = 'https://purl.imsglobal.org/spec/lti/claim/context';
+const CLAIM_MESSAGE_TYPE = 'https://purl.imsglobal.org/spec/lti/claim/message_type';
+const CLAIM_VERSION = 'https://purl.imsglobal.org/spec/lti/claim/version';
+const CLAIM_RESOURCE_LINK = 'https://purl.imsglobal.org/spec/lti/claim/resource_link';
+
+/**
+ * SSRF guard for registry URLs: https, no credentials, no explicit port, a
+ * dotted host name that is not an IP literal nor localhost. (DNS that resolves
+ * to a private address is the remaining gap: only a super_admin writes the
+ * registry; to close before institution admins can write it, ADR-011.)
+ */
+export function isPublicHttpsUrl(url: URL): boolean {
+  const host = url.hostname.toLowerCase();
+  return (
+    url.protocol === 'https:' &&
+    !url.username && !url.password && url.port === '' &&
+    host.includes('.') &&
+    !host.endsWith('.') &&
+    !/^[0-9.]+$/.test(host) &&
+    !host.startsWith('[') &&
+    host !== 'localhost' && !host.endsWith('.localhost') &&
+    !host.endsWith('.internal') && !host.endsWith('.local')
+  );
+}
+
+/** Constant-time string comparison (nonce). */
+function sameString(a: string, b: string): boolean {
+  if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length || a.length === 0) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
 
 // ─── JWKS resolver factory (cached per issuer, jose handles re-fetch) ───────
 
@@ -110,27 +132,27 @@ type JwksResolver = Parameters<typeof jwtVerify>[1];
 
 const _resolverCache = new Map<string, JwksResolver>();
 
-function getJwksResolver(iss: string): JwksResolver {
-  let resolver = _resolverCache.get(iss);
+function getJwksResolver(jwksUrl: string): JwksResolver {
+  let resolver = _resolverCache.get(jwksUrl);
   if (resolver) return resolver;
 
-  const jwksUri = JWKS_URIS_BY_ISS[iss];
-  // Defensive: caller (verifyJwt) already validated iss in ALLOWED_ISSUERS, so
-  // a missing entry here is a configuration bug, not a runtime trust failure.
-  if (!jwksUri) {
-    throw new LtiVerifyException({
-      code: 'invalid_issuer',
-      message: `No JWKS URI configured for issuer "${iss}". Update JWKS_URIS_BY_ISS in src/lib/lti/verifyJwt.ts.`,
-      iss,
-    });
+  let url: URL;
+  try {
+    url = new URL(jwksUrl);
+  } catch {
+    throw new LtiVerifyException({ code: 'jwks_fetch_failed', message: 'Registered JWKS URL is not a URL.' });
+  }
+  // The database refuses anything else (migration 046); checked again here.
+  if (!isPublicHttpsUrl(url)) {
+    throw new LtiVerifyException({ code: 'jwks_fetch_failed', message: 'Registered JWKS URL must be a public https URL.' });
   }
 
-  resolver = createRemoteJWKSet(new URL(jwksUri), {
+  resolver = createRemoteJWKSet(url, {
     cooldownDuration: JWKS_COOLDOWN_MS,
     timeoutDuration: JWKS_TIMEOUT_MS,
     cacheMaxAge: JWKS_CACHE_MAX_AGE_MS,
   });
-  _resolverCache.set(iss, resolver);
+  _resolverCache.set(jwksUrl, resolver);
   return resolver;
 }
 
@@ -142,15 +164,18 @@ export function _resetJwksResolverCacheForTests(): void {
 // ─── Public API ──────────────────────────────────────────────────────────────
 
 export interface VerifyJwtOptions {
-  /** Terminal Learning's OAuth client_id provisioned in the LMS (claim `aud`). */
-  clientId: string;
+  /** The registered platform (issuer, client_id = expected `aud`, JWKS, deployments). */
+  platform: LtiPlatform;
+
+  /** The nonce Terminal Learning sent at login (kept in the signed state cookie). */
+  expectedNonce: string;
 
   /** Override the canonical origin (tests use ALLOWED_ORIGIN by default). */
   allowedOrigin?: string;
 
   /**
-   * Inject a custom JWKS resolver for tests. Production code path uses the
-   * hardcoded `JWKS_URIS_BY_ISS` map + jose's remote JWKS cache.
+   * Inject a custom JWKS resolver for tests. Production code path fetches
+   * `platform.jwksUrl` through jose's remote JWKS cache.
    */
   jwksResolver?: JwksResolver;
 
@@ -179,10 +204,8 @@ export async function verifyJwt(
   }
 
   // ── Pre-flight: decode payload WITHOUT verification to extract `iss`. We
-  //    must validate iss against the allowlist BEFORE fetching any JWKS —
-  //    otherwise an attacker iss could trigger an SSRF to an attacker-controlled
-  //    URL via JWKS_URIS_BY_ISS lookup (and even a missing entry would still
-  //    leak the iss into our process memory). [C2 + C8]
+  //    must check iss against the registered platform BEFORE fetching any
+  //    JWKS, so a forged token never makes us fetch anything. [C2 + C8]
   //
   //    Note: `decodeJwt` is signature-free; it ONLY parses base64url. The
   //    real signature verification happens in `jwtVerify()` below.
@@ -212,26 +235,28 @@ export async function verifyJwt(
     });
   }
 
-  if (!ALLOWED_ISSUERS.has(preflightIss)) {
+  const { platform } = options;
+  if (preflightIss !== platform.issuer) {
     throw new LtiVerifyException({
       code: 'invalid_issuer',
-      message: `Issuer "${preflightIss}" is not in the ALLOWED_ISSUERS allowlist.`,
+      message: 'Issuer does not match the registered platform.',
       iss: preflightIss,
     });
   }
 
-  // ── Resolve JWKS for this trusted issuer (cached). [H7]
-  const jwks = options.jwksResolver ?? getJwksResolver(preflightIss);
+  // ── Resolve JWKS for this registered platform (cached). [H7]
+  const jwks = options.jwksResolver ?? getJwksResolver(platform.jwksUrl);
 
   // ── Strict signature + claims verification via jose. [C1, C3, H4, C8]
   let payload: JWTPayload & LtiLaunchClaims;
   try {
     const verified = await jwtVerify(token, jwks, {
       issuer: preflightIss,
-      audience: options.clientId,
+      audience: platform.clientId,
       algorithms: ['RS256'], // LTI 1.3 mandate — blocks HS256 and `alg=none`
       clockTolerance: CLOCK_TOLERANCE_SECONDS,
-      requiredClaims: ['iat', 'exp', 'jti', 'sub'],
+      requiredClaims: ['iat', 'exp', 'sub', 'nonce'],
+      currentDate: options.now === undefined ? undefined : new Date(options.now),
     });
     payload = verified.payload as JWTPayload & LtiLaunchClaims;
   } catch (err) {
@@ -251,23 +276,30 @@ export async function verifyJwt(
     });
   }
 
-  // ── jti normalized (jose validates presence via requiredClaims). [C5]
-  const jti = payload.jti;
-  if (typeof jti !== 'string' || jti.length === 0) {
+  // ── azp: required when the token has several audiences, and must be our
+  //    client_id whenever it is present (LTI Core §5.1.2).
+  const multiAud = Array.isArray(payload.aud) && payload.aud.length > 1;
+  if ((multiAud || payload.azp !== undefined) && payload.azp !== platform.clientId) {
     throw new LtiVerifyException({
-      code: 'malformed_jwt',
-      message: 'JWT `jti` claim is missing or empty after verification.',
+      code: 'invalid_audience',
+      message: 'JWT azp must equal client_id.',
     });
   }
 
-  // ── Replay protection via nonce store (best-effort fast path).
-  //    The DB UNIQUE(jti) on lti_launches is the canonical guarantee. [C5]
-  const nonceStore = options.nonceStore ?? getDefaultNonceStore();
-  if (!nonceStore.remember(jti, options.now)) {
+  // ── OIDC nonce: must be the one sent at login (state cookie). An id_token
+  //    replayed into another browser carries a nonce that browser never got.
+  if (typeof payload.nonce !== 'string' || !sameString(payload.nonce, options.expectedNonce)) {
     throw new LtiVerifyException({
-      code: 'replay_detected',
-      message: 'JWT `jti` has already been observed within the nonce TTL window.',
-      jti,
+      code: 'invalid_nonce',
+      message: 'JWT `nonce` does not match the nonce sent at login.',
+    });
+  }
+
+  // ── A resource link launch, LTI 1.3.0 only (Deep Linking etc. come later).
+  if (payload[CLAIM_MESSAGE_TYPE] !== 'LtiResourceLinkRequest' || payload[CLAIM_VERSION] !== '1.3.0') {
+    throw new LtiVerifyException({
+      code: 'unsupported_message',
+      message: 'Only LtiResourceLinkRequest messages of LTI 1.3.0 are accepted.',
     });
   }
 
@@ -277,6 +309,12 @@ export async function verifyJwt(
     throw new LtiVerifyException({
       code: 'missing_deployment_id',
       message: 'LTI claim `deployment_id` is missing or empty.',
+    });
+  }
+  if (!platform.deploymentIds.includes(deploymentId)) {
+    throw new LtiVerifyException({
+      code: 'unknown_deployment',
+      message: 'LTI claim `deployment_id` is not registered for this platform.',
     });
   }
 
@@ -307,21 +345,39 @@ export async function verifyJwt(
     });
   }
 
-  // ── Normalize for downstream consumption (audit log + session creation).
+  // ── Replay: remember the nonce only now that everything else passed, so a
+  //    stolen token sent without the cookie cannot burn the real launch. [C5]
+  const nonceStore = options.nonceStore ?? getDefaultNonceStore();
+  if (!nonceStore.remember(`${platform.issuer}|${payload.nonce as string}`, options.now)) {
+    throw new LtiVerifyException({
+      code: 'replay_detected',
+      message: 'This launch nonce has already been used.',
+    });
+  }
+  const jti = typeof payload.jti === 'string' && payload.jti.length > 0 ? payload.jti : null;
+
+  // ── Normalize for downstream consumption.
   const audValue = Array.isArray(payload.aud) ? payload.aud[0] : payload.aud;
   const contextClaim = payload[CLAIM_CONTEXT];
   const rolesClaim = payload[CLAIM_ROLES];
+  const linkClaim = payload[CLAIM_RESOURCE_LINK];
 
   return {
     jti,
     iss: preflightIss,
     sub: payload.sub as string, // jose verified type-safety via requiredClaims
-    aud: typeof audValue === 'string' ? audValue : options.clientId,
+    aud: typeof audValue === 'string' ? audValue : platform.clientId,
     deploymentId,
     contextId:
       contextClaim && typeof contextClaim === 'object' && 'id' in contextClaim && typeof contextClaim.id === 'string'
         ? contextClaim.id
         : null,
+    contextTitle:
+      contextClaim && typeof contextClaim === 'object' && typeof contextClaim.title === 'string'
+        ? contextClaim.title
+        : null,
+    resourceLinkId:
+      linkClaim && typeof linkClaim === 'object' && typeof linkClaim.id === 'string' ? linkClaim.id : null,
     roles: Array.isArray(rolesClaim) ? rolesClaim.filter((r): r is string => typeof r === 'string') : [],
     targetLinkUri,
     issuedAt: new Date((payload.iat as number) * 1000),
@@ -353,6 +409,9 @@ function mapJoseError(err: unknown, iss: string): LtiVerifyException {
         code: 'invalid_audience',
         message: `JWT audience claim validation failed: ${err.message}`,
       });
+    }
+    if (claim === 'nonce') {
+      return new LtiVerifyException({ code: 'invalid_nonce', message: 'JWT `nonce` claim is missing.' });
     }
     if (claim === 'iat') {
       return new LtiVerifyException({

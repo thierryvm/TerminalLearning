@@ -1,0 +1,76 @@
+# ADR-011 — LTI 1.3 avec Moodle : registre des plateformes, aucun service_role, comptes liés
+
+**Date** : 20 décembre 2026
+**Statut** : Accepté (lot 1 livré, désactivé en production jusqu'au lot 4)
+**Décideurs** : Thierry (feu vert phase 4, 20/12/2026), Claude (conception déléguée)
+**Remplace en partie** : ADR-006 (création de comptes par l'API Admin, liste d'émetteurs figée)
+
+## Contexte
+
+ADR-006 prévoyait une liste d'émetteurs codée en dur (Canvas, MoodleCloud, Smartschool) et la création
+des comptes par l'API Admin de Supabase, donc une clé `service_role` sur Vercel. Deux faits l'ont rendu
+inapplicable :
+
+- Chaque école héberge **son propre Moodle** : l'émetteur (`iss`) est l'adresse de ce Moodle. Aucune liste
+  dans le code ne peut les contenir, et en ajouter une par PR ne passe pas à l'échelle.
+- Depuis le 15/12/2026 (ADR-010), la règle est **aucune clé `service_role` sur Vercel** : une fuite de
+  cette clé ouvre toute la base.
+
+## Décision
+
+1. **Registre en base** (`lti_platforms`, migration 046). Une ligne par Moodle : émetteur, `client_id`,
+   URL d'autorisation, URL des clés (JWKS), déploiements, établissement, `enabled` (faux à la création).
+   Seul un `super_admin` écrit (un écran pour l'`institution_admin` viendra au lot 4). Les URL sont
+   contraintes en base : `https`, sans identifiants, bornées. Les points d'entrée lisent UNE plateforme
+   activée par la RPC `lti_platform_config` (accordée à `anon`), jamais la table.
+2. **Flux OIDC sans base de session** : `/api/lti/login` choisit `state` et `nonce`, les range dans un
+   cookie signé HMAC (`LTI_SECRET`, 10 min, `HttpOnly; Secure; SameSite=None; Partitioned`, nommé
+   d'après le `state` pour permettre deux onglets). `/api/lti/launch` exige ce cookie, vérifie le jeton
+   (RS256 avec les clés de la plateforme enregistrée, `aud` = `client_id`, `nonce` du cookie,
+   `LtiResourceLinkRequest` 1.3.0, déploiement enregistré, `target_link_uri` sur notre origine), efface
+   le cookie, puis redirige vers `/lti/lancement#ticket=…` : un ticket signé de 2 min, dans le fragment
+   (jamais envoyé à un serveur ni journalisé), sans nom, e-mail ni titre de cours, avec un identifiant
+   aléatoire (usage unique imposé par la RPC de liaison, lot 2). Il est lié au navigateur : la réponse
+   pose un cookie `__Host-tl_lti_bind` (HttpOnly, SameSite=Lax) dont l'empreinte est dans le ticket.
+   Sans ce cookie, un lien de ticket envoyé à quelqu'un d'autre ne peut pas lier le compte Moodle de
+   l'expéditeur au compte de la victime (liaison forcée).
+   L'anti-rejeu repose sur le `nonce` lié au cookie ; `jti` est facultatif en LTI 1.3 et n'est pas exigé.
+3. **Aucune création de compte en douce** (lot 2) : au premier lancement, l'utilisateur se connecte une
+   fois à Terminal Learning ; une RPC qui vérifie la signature du ticket (secret partagé avec le Vault,
+   comme `record_verified_pass`) lie `(lti_platforms.id, sub)` à son compte, jamais `(iss, sub)` : deux
+   inscriptions ne peuvent pas se faire passer l'une pour l'autre. Le rôle enseignant d'un cours vient
+   des seuls rôles `membership` du contexte, pas du rôle d'établissement. Les lancements suivants le
+   reconnaissent. Pas de clé `service_role`, pas de compte fantôme, consentement explicite.
+4. **Nouvelle fenêtre conseillée dans Moodle** tant que `frame-ancestors` ne liste pas les Moodle
+   enregistrés (en-tête statique) et que les cookies tiers sont bloqués.
+
+## Conséquences
+
+- SSRF : les URL du registre doivent être en `https`, sur un nom d'hôte public à point, sans IP
+  littérale, `localhost`, `.local`, `.internal`, port ni identifiants (contrainte en base et
+  `isPublicHttpsUrl` dans le code). Reste ouvert : un nom DNS qui résout vers une adresse privée. Sans
+  gravité tant que seul `super_admin` écrit ; à fermer (résolution et refus des plages privées) avant
+  d'ouvrir l'écriture aux `institution_admin`.
+- Accepté : `lti_platform_config` est appelable avec la clé publique et confirme qu'un émetteur donné
+  est inscrit (données publiques par nature : client_id, URL, déploiements).
+- L'ancienne règle d'en-têtes `/(lti|api/lti)/(.*)` de `vercel.json` est retirée : écrasée par la règle
+  générale (vérifié en prod), elle aurait permis à n'importe quel tenant `*.moodlecloud.com` d'encadrer
+  ces pages si l'ordre avait changé. L'affichage dans un iframe Moodle se fera par un `frame-ancestors`
+  propre aux plateformes inscrites (lot 4).
+
+- Ajouter une école = une ligne en base, pas une PR.
+- Le code du flux (`src/lib/lti/oidc.ts`, `http.ts`, `verifyJwt.ts`) est empaqueté avec `jose` dans
+  `api/_lti/lti-core.mjs` (même raison que le worker de rejeu : le bundler Node de Vercel ne suit pas
+  les imports `.ts` entre fichiers). Les fonctions `api/lti/login.ts` et `launch.ts` ne font que la
+  porte `LTI_ENABLED` et le chargement.
+- La table `lti_launches` (migration 013) supposait `service_role` : elle n'est pas utilisée. Le rejeu
+  d'un jeton est bloqué par le `nonce` lié au cookie ; un journal signé viendra avec la liaison (lot 2).
+- Limite assumée : un Moodle compromis peut signer des lancements pour ses propres utilisateurs. Il ne
+  peut rien pour un autre Moodle, ni pour un compte Terminal Learning que personne n'a lié.
+
+## Lots
+
+1. Registre, connexion OIDC, lancement vérifié (ce lot).
+2. Page `/lti/lancement`, liaison du compte, cours Moodle relié à une classe.
+3. Notes renvoyées au carnet de notes Moodle (AGS, clé privée de l'outil en variable d'environnement).
+4. Écran d'inscription d'un Moodle, guide `docs/lti-install.md`, essai sur un vrai Moodle, mise en service.

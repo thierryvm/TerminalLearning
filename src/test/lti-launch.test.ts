@@ -1,42 +1,24 @@
-import { describe, it, expect, afterEach, vi } from 'vitest';
+// @vitest-environment node
+/**
+ * LTI endpoints: the LTI_ENABLED gate (THI-133) and the HTTP glue of
+ * src/lib/lti/http.ts (methods, missing configuration, rate limit, how a
+ * result is written). The OIDC flow itself: lti-oidc.test.ts.
+ */
+import { describe, it, expect, afterEach } from 'vitest';
 import type { VercelRequest, VercelResponse } from '../../api/_vercel-types';
 
-vi.mock('@sentry/node', () => ({
-  captureMessage: vi.fn(),
-  captureException: vi.fn(),
-}));
+import login from '../../api/lti/login';
+import launch from '../../api/lti/launch';
+import { serveLaunch, serveLogin } from '../lib/lti/http';
 
-import handler from '../../api/lti/launch';
-
-// Minimal mocks for VercelRequest / VercelResponse used by the handler.
-// Use `unknown` then cast at the call site rather than `any`, to keep ESLint happy.
-type MockReq = {
-  method: string;
-  body: unknown;
-  headers: Record<string, string>;
-  query: Record<string, string>;
-  cookies: Record<string, string>;
-};
-
-type MockRes = {
+interface MockRes {
   statusCode: number;
-  headers: Record<string, string>;
+  headers: Record<string, unknown>;
   body: unknown;
-  ended: boolean;
-  status: (code: number) => MockRes;
-  setHeader: (k: string, v: string) => MockRes;
+  status: (c: number) => MockRes;
+  setHeader: (k: string, v: unknown) => MockRes;
   send: (b: unknown) => MockRes;
-  end: () => MockRes;
-};
-
-function createReq(opts: { method?: string; body?: unknown; headers?: Record<string, string> } = {}): MockReq {
-  return {
-    method: opts.method ?? 'POST',
-    body: opts.body,
-    headers: opts.headers ?? {},
-    query: {},
-    cookies: {},
-  };
+  end: (b?: unknown) => MockRes;
 }
 
 function createRes(): MockRes {
@@ -44,92 +26,85 @@ function createRes(): MockRes {
     statusCode: 200,
     headers: {},
     body: undefined,
-    ended: false,
-    status: () => res,
-    setHeader: () => res,
-    send: () => res,
-    end: () => res,
+    status(c) { res.statusCode = c; return res; },
+    setHeader(k, v) { res.headers[k.toLowerCase()] = v; return res; },
+    send(b) { res.body = b; return res; },
+    end(b) { res.body = b; return res; },
   };
-  res.status = vi.fn((code: number): MockRes => {
-    res.statusCode = code;
-    return res;
-  });
-  res.setHeader = vi.fn((k: string, v: string): MockRes => {
-    res.headers[k.toLowerCase()] = v;
-    return res;
-  });
-  res.send = vi.fn((b: unknown): MockRes => {
-    res.body = b;
-    res.ended = true;
-    return res;
-  });
-  res.end = vi.fn((): MockRes => {
-    res.ended = true;
-    return res;
-  });
   return res;
 }
 
-describe('LTI launch endpoint — feature flag (THI-133) + Express-style handler (THI-134)', () => {
-  const originalEnv = process.env.LTI_ENABLED;
+function req(method: string, extra: Record<string, unknown> = {}): VercelRequest {
+  return { method, headers: {}, query: {}, cookies: {}, body: undefined, ...extra } as unknown as VercelRequest;
+}
 
-  afterEach(() => {
-    if (originalEnv === undefined) {
-      delete process.env.LTI_ENABLED;
-    } else {
-      process.env.LTI_ENABLED = originalEnv;
-    }
-  });
+const ENV_KEYS = ['LTI_ENABLED', 'LTI_SECRET', 'VITE_SUPABASE_URL', 'VITE_SUPABASE_ANON_KEY'] as const;
+const saved = Object.fromEntries(ENV_KEYS.map((k) => [k, process.env[k]]));
+afterEach(() => {
+  for (const k of ENV_KEYS) {
+    if (saved[k] === undefined) delete process.env[k];
+    else process.env[k] = saved[k];
+  }
+});
 
-  it('returns 503 when LTI_ENABLED is not set', async () => {
-    delete process.env.LTI_ENABLED;
-    const req = createReq();
+describe.each([
+  ['login', login],
+  ['launch', launch],
+])('api/lti/%s gate', (_name, handler) => {
+  it.each([undefined, 'false', 'TRUE'])('answers 503 when LTI_ENABLED is %s', async (flag) => {
+    if (flag === undefined) delete process.env.LTI_ENABLED;
+    else process.env.LTI_ENABLED = flag;
     const res = createRes();
-    await handler(req as unknown as VercelRequest, res as unknown as VercelResponse);
+    await handler(req('POST'), res as unknown as VercelResponse);
     expect(res.statusCode).toBe(503);
     expect(res.body).toBe('LTI endpoint not available');
-  });
-
-  it('returns 503 when LTI_ENABLED is "false"', async () => {
-    process.env.LTI_ENABLED = 'false';
-    const req = createReq();
-    const res = createRes();
-    await handler(req as unknown as VercelRequest, res as unknown as VercelResponse);
-    expect(res.statusCode).toBe(503);
-  });
-
-  it('returns 503 when LTI_ENABLED is "TRUE" (case-sensitive)', async () => {
-    process.env.LTI_ENABLED = 'TRUE';
-    const req = createReq();
-    const res = createRes();
-    await handler(req as unknown as VercelRequest, res as unknown as VercelResponse);
-    expect(res.statusCode).toBe(503);
-  });
-
-  it('does NOT return 503 when LTI_ENABLED="true" (CORS preflight reaches handler)', async () => {
-    process.env.LTI_ENABLED = 'true';
-    const req = createReq({ method: 'OPTIONS' });
-    const res = createRes();
-    await handler(req as unknown as VercelRequest, res as unknown as VercelResponse);
-    expect(res.statusCode).toBe(204);
-  });
-
-  it('503 response includes CORS + cache headers (LMS gets clear answer)', async () => {
-    delete process.env.LTI_ENABLED;
-    const req = createReq();
-    const res = createRes();
-    await handler(req as unknown as VercelRequest, res as unknown as VercelResponse);
-    expect(res.headers['access-control-allow-origin']).toBe('https://terminallearning.dev');
     expect(res.headers['cache-control']).toBe('no-store');
-    expect(res.headers['content-type']).toBe('text/plain; charset=utf-8');
+  });
+});
+
+describe('HTTP glue', () => {
+  it('refuses other methods', async () => {
+    const r1 = createRes();
+    await serveLaunch(req('GET'), r1 as unknown as VercelResponse);
+    expect(r1.statusCode).toBe(405);
+    expect(r1.headers.allow).toBe('POST');
+    const r2 = createRes();
+    await serveLogin(req('DELETE'), r2 as unknown as VercelResponse);
+    expect(r2.statusCode).toBe(405);
+    expect(r2.headers.allow).toBe('GET, POST');
   });
 
-  it('returns 405 on GET when LTI_ENABLED="true"', async () => {
-    process.env.LTI_ENABLED = 'true';
-    const req = createReq({ method: 'GET' });
+  it('answers 503 when the secret or Supabase settings are missing', async () => {
+    delete process.env.LTI_SECRET;
+    process.env.VITE_SUPABASE_URL = 'https://sb.example';
+    process.env.VITE_SUPABASE_ANON_KEY = 'anon';
     const res = createRes();
-    await handler(req as unknown as VercelRequest, res as unknown as VercelResponse);
-    expect(res.statusCode).toBe(405);
-    expect(res.headers['allow']).toBe('POST, OPTIONS');
+    await serveLogin(req('GET', { query: { iss: 'https://moodle.a.be' } }), res as unknown as VercelResponse);
+    expect(res.statusCode).toBe(503);
+    expect(res.headers['x-content-type-options']).toBe('nosniff');
+  });
+
+  it('refuses a bad login without calling anything, with a fixed message', async () => {
+    process.env.LTI_SECRET = 's'.repeat(40);
+    process.env.VITE_SUPABASE_URL = 'https://sb.example';
+    process.env.VITE_SUPABASE_ANON_KEY = 'anon';
+    const res = createRes();
+    await serveLogin(
+      req('GET', { query: { iss: 'https://moodle.a.be', login_hint: '1', target_link_uri: 'https://evil.example/<script>' } }),
+      res as unknown as VercelResponse,
+    );
+    expect(res.statusCode).toBe(400);
+    expect(String(res.body)).not.toContain('evil');
+  });
+
+  it('rate-limits one address at 50 requests a minute', async () => {
+    const ip = { 'x-vercel-forwarded-for': '203.0.113.9' };
+    let last = createRes();
+    for (let i = 0; i < 51; i++) {
+      last = createRes();
+      await serveLaunch(req('GET', { headers: ip }), last as unknown as VercelResponse);
+    }
+    expect(last.statusCode).toBe(429);
+    expect(last.headers['retry-after']).toBe('60');
   });
 });
