@@ -51,6 +51,9 @@ function parseCondition(rest: string): Condition | null {
   return { length: Boolean(m[1]) || Boolean(short), op: op as Comparison, caseSensitive, value: text };
 }
 
+/** Whether one comparison is all `Where-Object { … }` holds; psRun.ts does the others. */
+export const knowsWhereBlock = (stage: string): boolean => parseCondition(stage.replace(/^\S+?(?=\s|\{)/, '')) !== null;
+
 /** PowerShell compares strings without case by default, in the invariant culture. */
 function compareText(a: string, b: string, caseSensitive: boolean): number {
   return caseSensitive ? a.localeCompare(b, 'en', { sensitivity: 'variant' }) : a.localeCompare(b, 'en', { sensitivity: 'accent' });
@@ -111,11 +114,11 @@ export function psWhereObject(rest: string, input: string[], isTable: boolean): 
   if (isTable) {
     const rows = whereConnection(rest, input);
     if (rows) return { lines: out(rows), status: 0 };
-    return { lines: note("Filtrer des objets par leurs propriétés (Name, Length…) avec Where-Object n'est pas simulé dans ce terminal d'entraînement. Ici, Where-Object filtre les lignes de texte : Get-Content fichier.txt | Where-Object { $_ -match 'mot' }."), status: 0 };
+    return { lines: note("Ce terminal d'entraînement simule Where-Object sur des textes, des nombres et des fichiers (Get-ChildItem), pas sur ces objets-là."), status: 0 };
   }
   const condition = parseCondition(rest);
   if (!condition) {
-    return { lines: note("Ce terminal d'entraînement simule Where-Object sur une seule comparaison : { $_ -match 'motif' }, -like, -eq, -ne, -gt, -lt, ou { $_.Length -gt 10 }. Les conditions combinées (-and, -or) ne sont pas simulées."), status: 0 };
+    return { lines: note("Ce terminal d'entraînement ne simule pas cette condition de Where-Object. Il connaît -match, -like, -eq, -ne, -gt, -lt, reliés par -and ou -or."), status: 0 };
   }
   const kept: string[] = [];
   for (const line of input) {

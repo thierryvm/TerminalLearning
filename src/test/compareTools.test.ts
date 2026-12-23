@@ -161,14 +161,13 @@ describe('Where-Object on text lines (Windows)', () => {
     expect(lines[0].text).toMatch(/^OperationStopped: Invalid pattern '\('/);
   });
 
-  it('says plainly what is not simulated: combined conditions, objects from Get-ChildItem', () => {
-    for (const cmd of [
-      "Get-Content x.txt | Where-Object { $_ -match 'a' -or $_ -match 'b' }",
-      'Get-ChildItem | Where-Object { $_.Length -gt 1 }',
-      "Get-ChildItem | Sort-Object | Where-Object { $_ -match 'x' }",
-    ]) {
-      const lines = run(cmd, 'windows').lines;
-      expect(lines.map((l) => l.type), cmd).toEqual(['info']);
-    }
+  it('combines conditions', () => {
+    const lines = run("Set-Content l.txt \"un`ndeux`ntrois\"; Get-Content l.txt | Where-Object { $_ -eq 'un' -or $_ -match 'x$' }", 'windows').lines;
+    expect(lines.map((l) => l.text)).toEqual(['un', 'deux']);
+  });
+
+  it('says plainly what is not simulated: objects that are a table here', () => {
+    const lines = run('Get-Process | Where-Object { $_.Id -gt 1 }', 'windows').lines;
+    expect(lines.map((l) => l.type)).toEqual(['info']);
   });
 });
