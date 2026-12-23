@@ -1057,7 +1057,10 @@ function ownNamesOnly(state: TerminalState): TerminalState {
 
 /** Commands of the real git that this terminal does not play: saying so beats « not a git command ». */
 const REAL_COMMANDS = new Set(['am', 'apply', 'archive', 'bisect', 'blame', 'bundle', 'clean', 'describe', 'filter-branch', 'filter-repo',
-  'format-patch', 'fsck', 'gc', 'grep', 'mergetool', 'difftool', 'mv', 'notes', 'reflog', 'shortlog', 'sparse-checkout', 'submodule', 'worktree']);
+  'format-patch', 'fsck', 'gc', 'grep', 'ls-files', 'ls-tree', 'mergetool', 'difftool', 'mv', 'notes', 'reflog', 'rev-list', 'shortlog', 'sparse-checkout', 'submodule', 'update-index', 'worktree']);
+
+/** Folders `git -C a -C b …` follows on one line. */
+const MAX_FOLDERS = 10;
 
 export function handleGit(
   state: TerminalState,
@@ -1067,6 +1070,25 @@ export function handleGit(
   resolve: (path: string) => string[] = (p) => (p.startsWith('/') ? p.split('/').filter(Boolean) : [...state.cwd, ...p.split('/').filter((s) => s && s !== '.')]),
 ): CommandOutput {
   const sub = args[0] ?? '';
+  // `git -C folder status`: the command runs in that folder, and the learner stays where they are.
+  if (sub === '-C' && args.length > 1) {
+    const absolute = (path: string) => /^(?:[~/\\]|[A-Za-z]:)/.test(path);
+    let folder = '.';
+    let at = 0;
+    // `git -C a -C b`: each folder is read from the one before. One loop, no nesting: a line may hold hundreds.
+    for (; args[at] === '-C' && at + 1 < args.length; at += 2) {
+      if (at >= 2 * MAX_FOLDERS) return notSimulated('Autant de -C sur une ligne git', state);
+      const next = args[at + 1];
+      folder = absolute(next) ? next : `${folder.replace(/\/$/, '')}/${next}`;
+      const found = nodeAt(state.root, resolve(folder));
+      if (found?.type !== 'directory') {
+        return { lines: [{ text: `fatal: cannot change to '${next}': ${found ? 'Not a directory' : 'No such file or directory'}`, type: 'error' }], newState: state, status: 128 };
+      }
+    }
+    const from = (path: string) => resolve(absolute(path) ? path : `${folder.replace(/\/$/, '')}/${path}`);
+    const result = handleGit({ ...state, cwd: resolve(folder) }, args.slice(at), env, from);
+    return { ...result, newState: { ...result.newState, cwd: state.cwd } };
+  }
   let newState = ownNamesOnly(withModel(activateRepo(state), env));
 
   /** The repository around the current directory, or null (git looks for `.git/` upwards). */
@@ -1534,7 +1556,7 @@ export function handleGit(
     // ── git commit ────────────────────────────────────────────────────────────
     case 'commit': {
       if (!inRepo()) return notARepo();
-      const o = parseOptions(args.slice(1), 'm');
+      const o = parseOptions(args.slice(1), 'm', '', ['message']);
       if (o.missing === 'm') return { lines: [{ text: "error: switch `m' requires a value", type: 'error' }], newState, status: 129 };
       if (args[args.length - 1] === '--message') return fail(129, "error: option `message' requires a value");
       if (o.long.has('amend')) return notSimulated('git commit --amend', newState);
@@ -1551,6 +1573,26 @@ export function handleGit(
         }
         setGit({ ...repo.g, index, merge: repo.g.merge && { ...repo.g.merge, conflicts: {} } });
         repo = openRepo(newState);
+      }
+      // `git commit -m "…" file`: the current content of these files alone; what else is staged waits.
+      const named = [...o.positional, ...o.paths];
+      const staged = repo.index;
+      const only = new Set<string>();
+      if (named.length) {
+        if (o.short.has('a') || o.long.has('all')) return fail(128, `fatal: paths '${named[0]} ...' with -a does not make sense`);
+        const other = [...o.short].find((c) => !'qo'.includes(c));
+        if (other) return notSimulated(`L'option -${other} de git commit avec un nom de fichier`, newState);
+        const targets = named.map((arg) => ({ arg, rel: repoRel(arg) }));
+        const lost = targets.filter((t) => t.rel === null || (!under(staged, t.rel).length && !under(repo.head, t.rel).length));
+        if (lost.length) return fail(1, ...lost.map((t) => `error: pathspec '${t.arg}' did not match any file(s) known to git`));
+        if (repo.g.merge) return fail(128, 'fatal: cannot do a partial commit during a merge.');
+        const index = { ...repo.head };
+        for (const { rel } of targets) for (const p of new Set([...under(staged, rel!), ...under(repo.head, rel!)])) {
+          only.add(p);
+          if (p in repo.work) index[p] = repo.work[p];
+          else delete index[p];
+        }
+        repo = { ...repo, index };
       }
       const merging = repo.g.merge;
       const unmerged = Object.keys(merging?.conflicts ?? {}).sort();
@@ -1569,6 +1611,7 @@ export function handleGit(
       }
       const recorded = changes(repo.head, repo.index);
       if (!recorded.length && !allowEmpty && !merging) {
+        if (named.length) repo = openRepo(newState);
         // Git prints the status and fails (exit 1) when nothing is staged.
         return { lines: statusLines(newState, repo, true), newState, status: 1 };
       }
@@ -1614,7 +1657,15 @@ export function handleGit(
         const mode = g.modes?.[c.path] ?? fileMode(nodeAt(newState.root, [...repo.path, ...c.path.split('/')]), env);
         lines.push({ text: ` ${c.kind === 'new file' ? 'create' : 'delete'} mode ${mode} ${c.path}`, type: 'output' });
       }
-      setGit(advance(g, commit));
+      const after = advance(g, commit);
+      if (named.length) {
+        const index = { ...staged };
+        for (const p of only) {
+          if (p in repo.index) index[p] = repo.index[p];
+          else delete index[p];
+        }
+        setGit({ ...after, index });
+      } else setGit(after);
       return { lines: quiet ? [] : lines, newState };
     }
 
@@ -2436,10 +2487,13 @@ export function handleGit(
       const o = parseOptions(args.slice(1));
       // --rebase prints what a merge prints when the branch is up to date or can be
       // fast-forwarded; only replaying diverged commits differs (git 2.56, 1 October 2026).
-      const rebase = [o.short.delete('r'), o.long.delete('rebase')].some(Boolean);
-      // --no-rebase merges diverged branches; --ff-only refuses them.
-      const merge = o.long.delete('no-rebase');
-      const ffOnly = o.long.delete('ff-only');
+      const asked = [o.short.delete('r'), o.long.delete('rebase')].some(Boolean);
+      // --no-rebase merges diverged branches; --ff-only refuses them. Without them, pull.rebase and pull.ff decide.
+      const noRebase = o.long.delete('no-rebase');
+      const saved = noRebase || asked ? undefined : newState.gitConfig?.['pull.rebase']?.toLowerCase();
+      const rebase = asked || (saved !== undefined && /^(?:true|yes|on|1|merges|m|interactive|i)$/.test(saved));
+      const merge = noRebase || (saved !== undefined && !rebase);
+      const ffOnly = o.long.delete('ff-only') || (!noRebase && !asked && newState.gitConfig?.['pull.ff'] === 'only');
       // --no-edit keeps the merge message git proposes: this terminal never opens an editor anyway.
       o.long.delete('no-edit');
       if (o.short.size || o.long.size) return notSimulated(`L'option ${[...o.short].map((c) => `-${c}`).concat([...o.long.keys()].map((k) => `--${k}`))[0]} de git pull`, newState);
@@ -2660,6 +2714,14 @@ export function handleGit(
       }
       if (action === 'list') {
         return { lines: stash.map((s, i) => ({ text: `stash@{${i}}: ${s.message}`, type: 'output' as const })), newState };
+      }
+      if (action === 'show' && [...o.short].every((c) => c === 'p' || c === 'u') && [...o.long.keys()].every((k) => k === 'patch' || k === 'stat')) {
+        const at = pick();
+        if (typeof at !== 'number') return at;
+        const entry = stash[at];
+        const before = entry.base ?? repo.head;
+        const after = Object.fromEntries(Object.entries({ ...before, ...entry.work }).filter((e): e is [string, string] => e[1] !== null));
+        return { lines: o.short.has('p') || o.long.has('patch') ? diffLines(before, after, null, newState, repo, env) : statBlock(before, after, g.modes ?? {}, false), newState };
       }
       return notSimulated(`git stash ${action}`, newState);
     }

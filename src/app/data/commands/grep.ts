@@ -97,7 +97,7 @@ export function runGrep({ args, stdin, files, env, dialect }: GrepRun): TextTool
   const mode = parsed.options.map((o) => o.key).filter((k) => 'EFGP'.includes(k)).pop();
   const compiled = grepPattern(patterns, {
     dialect: dialect ?? (mode === 'E' ? 'extended' : mode === 'F' ? 'fixed' : mode === 'P' ? 'js' : 'basic'),
-    ignoreCase: on('i'), word: on('w'), line: on('x'), mac: env === 'macos',
+    ignoreCase: on('i'), word: on('w'), line: on('x'), mac: env === 'macos', pcre: mode === 'P',
   });
   if (!compiled.ok) return fail(`grep: ${compiled.error}`);
   const regex = new RegExp(compiled.source, compiled.flags);

@@ -50,12 +50,12 @@ import { listOptions, humanSize } from './commands/lsOptions';
 import { runTest } from './commands/testCommand';
 import { cdError, shellError } from './commands/shellErrors';
 import { runBlock, type Jump } from './commands/runBlocks';
-import { psColumns, runPathName, runPidSearch, runTr } from './commands/smallTools';
+import { psColumns, psOfAccount, runPathName, runPidSearch, runTr } from './commands/smallTools';
 import { PsRun, PsTooDeep, type PsEngine } from './commands/psRun';
 import { PsProblem, psSplit, readPsScript, type PsStatement } from './commands/psSyntax';
 import { MAX_PS_TEXT, PsError, PsNotSimulated, psShown, type PsItem } from './commands/psValue';
 import { needsPsRun, startsValue, usesPsValues } from './commands/psDetect';
-import { resetPatternWork } from './commands/patternWork';
+import { affordsPattern, resetPatternWork } from './commands/patternWork';
 import { psArgsOf, type PsArg } from './commands/psArguments';
 import { blockProblem, readBlock, scriptUnits, startsBlock, type BlockProblem, type ScriptUnit } from './commands/shellBlocks';
 import { runGetFileHashValue, runPsBase64 } from './commands/psCrypto';
@@ -79,6 +79,7 @@ import { drawStarship } from './commands/starshipConfig';
 import { legible, readLook, wearing } from './commands/keptLook';
 import { parseLook, type TerminalLook } from './commands/lookShape';
 import { gitPromptInfo, isStarshipInit, loadOmz, omzLoaded, omzTheme, pluginList, poshColors, poshInstalled, poshTheme, runOmz, runPosh, runStarship, STARSHIP_CONFIG, STARSHIP_PROGRAM, starshipPreset, starshipRuns, startPosh, startStarship, type PromptToolDeps } from './commands/promptTools';
+import { activityOf } from './commands/activity';
 import { cmdKill, cmdKillall, cmdPkill, processRunning, loadedTopRows, psFull, psRows, stopProcess } from './commands/processes';
 import type { WindowsCmdDeps } from './commands/windows';
 
@@ -698,6 +699,12 @@ function parseArgs(input: string, expand?: Expansion): string[] {
     // PowerShell's escape: "`$x" is the text $x.
     if (expand && windows && !literal && ch === '`' && input[i + 1] === '$') {
       add('$');
+      i++;
+      continue;
+    }
+    // "`n" and "`t": a line break and a tab.
+    if (expand && windows && inQuote && !literal && ch === '`' && (input[i + 1] === 'n' || input[i + 1] === 't')) {
+      add(input[i + 1] === 'n' ? '\n' : '\t');
       i++;
       continue;
     }
@@ -1737,6 +1744,11 @@ function cmdChmod(state: TerminalState, rawArgs: string[], env: TerminalEnv): { 
 
 /** Accounts and groups of the simulated machine (the lessons use alice and devs). */
 const KNOWN_USERS = new Set(['root', 'alice', 'www-data', 'nobody']);
+/** An account the machine of the lesson declares in /etc/passwd. */
+const declaredUser = (root: DirectoryNode, name: string): boolean => {
+  const passwd = getNode(root, ['etc', 'passwd']);
+  return passwd?.type === 'file' && passwd.content.split('\n').some((l) => l.split(':')[0] === name);
+};
 const KNOWN_GROUPS = new Set(['root', 'devs', 'www-data', 'staff', 'sudo', 'nogroup']);
 /** Groups only one system has: root's group is `wheel` on macOS, `shadow` guards the password file on Linux. */
 const systemGroups = (env: TerminalEnv) => (env === 'macos' ? ['wheel'] : ['shadow']);
@@ -1769,11 +1781,12 @@ function cmdChown(tool: 'chown' | 'chgrp', rawArgs: string[], state: TerminalSta
 
   const sep = spec.indexOf(':');
   const user = tool === 'chgrp' ? '' : sep === -1 ? spec : spec.slice(0, sep);
-  const group = tool === 'chgrp' ? spec : sep === -1 ? '' : spec.slice(sep + 1);
-  if (user && user !== state.user && !KNOWN_USERS.has(user)) {
+  // `chown www-data: file`: a colon and nothing after it also gives the file to the main group of that account.
+  const group = tool === 'chgrp' ? spec : sep === -1 ? '' : spec.slice(sep + 1) || user;
+  if (user && user !== state.user && !KNOWN_USERS.has(user) && !declaredUser(state.root, user)) {
     return { lines: [fail(bsd ? `chown: ${user}: illegal user name` : `chown: invalid user: '${spec}'`)] };
   }
-  if (group && group !== state.user && !knownGroup(group, bsd ? 'macos' : 'linux')) {
+  if (group && group !== state.user && !knownGroup(group, bsd ? 'macos' : 'linux') && !spec.endsWith(':') && !declaredUser(state.root, group)) {
     return { lines: [fail(bsd ? `${tool}: ${group}: illegal group name` : `${tool}: invalid group: '${spec}'`)] };
   }
 
@@ -2783,7 +2796,7 @@ function commandRunner(start: TerminalState, env: TerminalEnv): { deps: FindDeps
       account: (kind, name) => {
         // A number is a uid or gid: GNU find accepts any, 0 is root and 1000 the learner.
         if (/^\d+$/.test(name)) return name === '0' ? 'root' : name === '1000' ? s.user : name;
-        return name === s.user || (kind === 'user' ? KNOWN_USERS.has(name) : knownGroup(name, env)) ? name : undefined;
+        return name === s.user || (kind === 'user' ? KNOWN_USERS.has(name) || declaredUser(s.root, name) : knownGroup(name, env) || KNOWN_USERS.has(name) || declaredUser(s.root, name)) ? name : undefined;
       },
       run: (line) => {
         const name = parseArgs(line, expansionVars(s, env))[0] ?? '';
@@ -3143,6 +3156,7 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
       const compiled = grepPattern([pattern], { dialect: 'js', ignoreCase });
       if (!compiled.ok) return same([{ text: `${cmd === 'findstr' ? 'findstr' : 'Select-String'}: ${compiled.error}`, type: 'error' }]);
       const regex = new RegExp(compiled.source, compiled.flags);
+      if (!input.every((line) => affordsPattern(compiled.source, line.length))) return { ...same([{ text: 'Ce motif peut demander un temps énorme sur ce texte : ce terminal d\'entraînement ne l\'essaie pas. Écrivez-le plus simplement.', type: 'info' }]), status: 2 };
       const invert = cmd !== 'findstr' && args.some((a) => /^-notm(a(t(ch?)?)?)?$/i.test(a));
       const matches = input.filter((line) => regex.test(line) !== invert);
       return { ...same(outLines(matches)), status: matches.length ? 0 : 1 };
@@ -3207,6 +3221,11 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
     case 'select-object': {
       // `select` is its alias, in PowerShell only.
       if (cmd === 'select' && env !== 'windows') return runSimple(state, text, env);
+      // `iwr url | Select-Object -ExpandProperty Content`: the text of the page.
+      if (/^-exp\w*$/i.test(args[0] ?? '') && args[1]?.toLowerCase() === 'content' && /^StatusCode\s+: \d/.test(input[0] ?? '')) {
+        const page = input.slice(input.findIndex((l) => l.startsWith('Content ')));
+        return same(outLines(page.map((l, i) => (i ? l : l.replace(/^Content\s+: /, '')))));
+      }
       // A table keeps its title and the blank lines around it; only its rows are picked.
       const grouped = groupedRows(input);
       if (grouped && args.some((a) => /^-(u|e|p)/i.test(a) || !/^-|^\d+$/.test(a))) {
@@ -4783,6 +4802,16 @@ const INPUT_CMDLETS = new Map<string, PsCmdlet>([
   ['group-object', GROUP_OBJECT], ['group', GROUP_OBJECT],
 ]);
 
+/** A script of the learner in a folder of PATH: its name is enough to run it. System programs hold no `#!` here. */
+function programInPath(name: string, state: TerminalState, env: TerminalEnv): string | null {
+  for (const folder of (varsForEnv(state.envVars, env).PATH ?? '').split(':').filter((f) => f.startsWith('/'))) {
+    const path = `${folder.replace(/\/$/, '')}/${name}`;
+    const node = getNode(state.root, resolvePath(state, path));
+    if (node?.type === 'file' && node.content.startsWith('#!') && ownerCanExecute(node.permissions)) return path;
+  }
+  return null;
+}
+
 /** The command name as typed (not lower-cased): that is what a real shell repeats. */
 function commandNotFound(typed: string, state: TerminalState): CommandOutput {
   return { lines: [{ text: `${typed}: commande introuvable. Tapez 'help' pour la liste des commandes.`, type: 'error' }], newState: state, status: 127 };
@@ -5497,10 +5526,10 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
       }
       {
         // Ubuntu 24.04's kernel, as /etc/os-release says which Ubuntu this is.
-        const release = '6.8.0-49-generic';
+        const release = activityOf(newState).kernel;
         const flags = args.filter((a) => /^-[a-z]+$/.test(a)).join('');
         if (flags.includes('a')) {
-          return { lines: [{ text: `Linux ${newState.hostname} ${release} #49-Ubuntu SMP x86_64 x86_64 x86_64 GNU/Linux`, type: 'output' }], newState };
+          return { lines: [{ text: `Linux ${newState.hostname} ${release} #${/-(\d+)/.exec(release)?.[1] ?? '1'}-Ubuntu SMP x86_64 x86_64 x86_64 GNU/Linux`, type: 'output' }], newState };
         }
         // Whatever the order typed, uname prints: system, host, release, machine.
         const parts: [string, string][] = [['s', 'Linux'], ['n', newState.hostname], ['r', release], ['m', 'x86_64']];
@@ -5522,7 +5551,7 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
       if (env === 'windows') return handleWindows('get-process', args, newState, env, winDeps) ?? { lines: [], newState };
       // `--sort` belongs to the ps of Linux (procps); macOS sorts with a pipe.
       if (env === 'macos' && args.some((a) => a.startsWith('--'))) return { lines: [{ text: 'ps: illegal option -- -', type: 'error' }], newState, status: 1 };
-      const picked = psColumns(args, newState);
+      const picked = psOfAccount(args, newState) ?? psColumns(args, newState);
       if (picked) return picked;
       if (args.length === 1 && /^-(?:ef|fe)$/.test(args[0])) return { lines: outLines(psFull(newState, `ps ${args[0]}`)), newState };
       // `ps aux`, `ps -aux`; on macOS `-r` sorts by processor.
@@ -5669,6 +5698,8 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
     case 'wget':
     case 'invoke-webrequest':
     case 'iwr':
+    case 'invoke-restmethod':
+    case 'irm':
     case 'nslookup':
     case 'dig':
     case 'resolve-dnsname':
@@ -5722,6 +5753,8 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
     default: {
       const winResult = handleWindows(cmd, args, newState, env, winDeps);
       if (winResult !== null) return winResult;
+      const program = env === 'windows' ? null : programInPath(parts[0], newState, env);
+      if (program) return runScript(newState, { invoked: program, file: program, requireExec: true, args }, env);
       return commandNotFound(parts[0], newState);
     }
   }

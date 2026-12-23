@@ -55,6 +55,25 @@ describe('shasum -a 256', () => {
   });
 });
 
+describe('sha256sum -c, captured in coreutils 9.4', () => {
+  const list = ['echo a > a.txt', 'echo b > b.txt', 'sha256sum a.txt b.txt > list', 'echo c > b.txt'];
+  it('says which file still matches, and warns last', () => {
+    expect(run('linux', [...list, 'sha256sum -c list'])).toMatchObject({
+      texts: ['a.txt: OK', 'b.txt: FAILED', 'sha256sum: WARNING: 1 computed checksum did NOT match'], types: ['output', 'output', 'error'], status: 1,
+    });
+    expect(run('linux', [...list, 'sha256sum --check --quiet list']).texts).toEqual(['b.txt: FAILED', 'sha256sum: WARNING: 1 computed checksum did NOT match']);
+    expect(run('macos', ['echo a > a.txt', 'shasum -a 256 a.txt > list', 'shasum -a 256 -c list'])).toMatchObject({ texts: ['a.txt: OK'], status: 0 });
+  });
+  it('counts the lines it cannot read and the missing files', () => {
+    expect(run('linux', [...list, 'echo "deadbeef zz" >> list', 'rm a.txt', 'sha256sum -c list']).texts).toEqual([
+      'sha256sum: a.txt: No such file or directory', 'a.txt: FAILED open or read', 'b.txt: FAILED',
+      'sha256sum: WARNING: 1 line is improperly formatted', 'sha256sum: WARNING: 1 listed file could not be read', 'sha256sum: WARNING: 1 computed checksum did NOT match',
+    ]);
+    expect(run('linux', ['echo x > m', 'sha256sum -c m'])).toMatchObject({ texts: ['sha256sum: m: no properly formatted checksum lines found'], status: 1 });
+    expect(run('linux', ['echo hi | sha256sum -c']).texts).toEqual(["sha256sum: 'standard input': no properly formatted checksum lines found"]);
+  });
+});
+
 describe('PowerShell: Get-FileHash and base64', () => {
   it('prints the table, with the full path', () => {
     expect(run('windows', ['echo hello > note.txt', 'Get-FileHash note.txt']).texts).toEqual([

@@ -28,6 +28,8 @@ export interface OpenSocket {
   program: string;
   /** Account of the program: without root, only one's own programs are named. */
   owner: string;
+  /** The port closes with its program: set when the process table lists that program. */
+  closes?: boolean;
 }
 
 export interface JournalEntry {
@@ -133,5 +135,5 @@ export const activityOf = (state: TerminalState): MachineActivity => state.activ
 export function openSockets(state: TerminalState): OpenSocket[] {
   const alive = state.processes && new Set(state.processes.map((p) => p.pid));
   // Programs the process table never listed (a lesson's own server) stay open.
-  return activityOf(state).sockets.filter((s) => !alive || alive.has(s.pid) || s.pid !== NODE_PID);
+  return activityOf(state).sockets.filter((s) => !alive || alive.has(s.pid) || (s.pid !== NODE_PID && !s.closes));
 }
