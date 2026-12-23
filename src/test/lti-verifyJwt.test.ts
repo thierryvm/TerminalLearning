@@ -21,7 +21,11 @@
  * end-to-end in PR #2 (mock LMS harness Playwright).
  */
 
-import { describe, it, expect, beforeAll, beforeEach } from 'vitest';
+import { describe, it, expect, beforeAll, beforeEach, vi } from 'vitest';
+
+// The key fetch checks where the JWKS host resolves: no real DNS in tests.
+const dns = vi.hoisted(() => ({ addresses: ['10.0.0.7'] }));
+vi.mock('node:dns/promises', () => ({ lookup: vi.fn(async () => dns.addresses.map((address) => ({ address, family: 4 }))) }));
 import {
   SignJWT,
   exportJWK,
@@ -351,6 +355,14 @@ describe('verifyJwt — OIDC nonce, message type, registered deployment', () => 
     const token = await makeToken();
     await expect(
       verifyJwt(token, { platform: { ...PLATFORM, jwksUrl: 'http://moodle.ecole-a.be/k' }, expectedNonce: NONCE, nonceStore }),
+    ).rejects.toMatchObject({ detail: { code: 'jwks_fetch_failed' } });
+  });
+
+  it('refuses to fetch keys from a JWKS host that resolves to a private address', async () => {
+    _resetJwksResolverCacheForTests();
+    const token = await makeToken();
+    await expect(
+      verifyJwt(token, { platform: { ...PLATFORM, jwksUrl: 'https://moodle.ecole-a.be/mod/lti/certs.php' }, expectedNonce: NONCE, nonceStore }),
     ).rejects.toMatchObject({ detail: { code: 'jwks_fetch_failed' } });
   });
 

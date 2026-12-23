@@ -129,6 +129,20 @@ inapplicable :
    Les épreuves métier n'envoient rien pour l'instant.
    Rotation de clé : publier l'ancienne et la nouvelle côte à côte au moins 5 minutes (cache du jeu de clés).
 4. Écran d'inscription d'un Moodle, guide `docs/lti-install.md`, essai sur un vrai Moodle, mise en service.
-   À la mise en service : appliquer 046, 050, 052, 053, 055 et 056 AVANT d'activer `LTI_ENABLED` (l'API appelle la
+   4a : section « Moodle des écoles » du panneau administrateur (`/app/admin`, cachée tant que
+   `VITE_LTI_ENABLED` n'est pas `true`) : valeurs à coller dans Moodle, liste avec activation, formulaire qui
+   construit la ligne du registre à partir de l'adresse du Moodle (chemins fixes `/mod/lti/auth.php`,
+   `certs.php`, `token.php`), inscrite désactivée. Écriture directe dans `lti_platforms` : la RLS de 046 la
+   réserve au super_admin, les contraintes de 046 et 055 revérifient les URL. Pas de nouvelle migration.
+   `/privacy` décrit les données Moodle et les cookies techniques. Migration 057 : URL de connexion et de clés
+   sur l'hôte même du Moodle, identifiants de déploiement de 255 caractères au plus, colonnes du carnet de
+   notes effacées quand le lien Moodle est défait ou le compte supprimé. La récupération des clés du Moodle
+   refuse aussi un hôte qui se résout vers une adresse privée. Reste : pas de journal des écritures du
+   super_admin dans le registre (seulement `updated_at`).
+   À la mise en service : appliquer 046, 050, 052, 053, 055, 056 et 057 AVANT d'activer `LTI_ENABLED` (l'API appelle la
    fonction à trois arguments), et activer `VITE_LTI_ENABLED` en même temps, sinon la page promet un
    écran du profil qui reste caché. Créer aussi la paire de clés de l'outil (`LTI_TOOL_PRIVATE_KEY`).
+   Tout cela tient dans un script, `scripts/ops/enable-lti.ps1`, lancé sur le PC de Thierry : migrations
+   dans l'ordre (une migration déjà présente est sautée), secret Vault `lti_ticket_hmac` = `LTI_SECRET`, clé
+   RSA 2048 générée en mémoire, variables Vercel de production ; aucun secret affiché. Puis redéploiement de
+   la production, et `/api/lti/jwks` doit servir une clé.

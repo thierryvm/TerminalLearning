@@ -21,6 +21,7 @@ import { Activity, AlertCircle, BarChart3, ExternalLink, ShieldCheck, Users } fr
 
 import { RequireRole } from './auth/RequireRole';
 import { SupportTicketsSection } from './SupportTicketsSection';
+import { LtiPlatformsSection } from './admin/LtiPlatformsSection';
 import { Button } from './ui/button';
 import { Card } from './ui/card';
 import { useAdminAnalytics, type PlatformStats, type HeatmapDay } from '@/lib/hooks/useAdminAnalytics';
@@ -68,6 +69,8 @@ function AdminPanelContent() {
       </div>
 
       <SupportTicketsSection />
+
+      {import.meta.env.VITE_LTI_ENABLED === 'true' && <LtiPlatformsSection />}
 
       <footer className="mt-10 pt-6 border-t border-[var(--github-border-primary)]">
         <Button asChild variant="ghost-gh" className="min-h-11 gap-2 font-mono text-sm">
