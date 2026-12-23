@@ -134,7 +134,11 @@ inapplicable :
    construit la ligne du registre à partir de l'adresse du Moodle (chemins fixes `/mod/lti/auth.php`,
    `certs.php`, `token.php`), inscrite désactivée. Écriture directe dans `lti_platforms` : la RLS de 046 la
    réserve au super_admin, les contraintes de 046 et 055 revérifient les URL. Pas de nouvelle migration.
-   `/privacy` décrit les données Moodle et les deux cookies techniques.
-   À la mise en service : appliquer 046, 050, 052, 053, 055 et 056 AVANT d'activer `LTI_ENABLED` (l'API appelle la
+   `/privacy` décrit les données Moodle et les cookies techniques. Migration 057 : URL de connexion et de clés
+   sur l'hôte même du Moodle, identifiants de déploiement de 255 caractères au plus, colonnes du carnet de
+   notes effacées quand le lien Moodle est défait ou le compte supprimé. La récupération des clés du Moodle
+   refuse aussi un hôte qui se résout vers une adresse privée. Reste : pas de journal des écritures du
+   super_admin dans le registre (seulement `updated_at`).
+   À la mise en service : appliquer 046, 050, 052, 053, 055, 056 et 057 AVANT d'activer `LTI_ENABLED` (l'API appelle la
    fonction à trois arguments), et activer `VITE_LTI_ENABLED` en même temps, sinon la page promet un
    écran du profil qui reste caché. Créer aussi la paire de clés de l'outil (`LTI_TOOL_PRIVATE_KEY`).

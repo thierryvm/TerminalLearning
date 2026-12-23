@@ -17,6 +17,9 @@ export interface LtiAdminCopy {
   on: string;
   off: string;
   turnOn: (label: string) => string;
+  enable: string;
+  disable: string;
+  copyFailed: string;
   turnOff: (label: string) => string;
   toggleFailed: string;
   formHeading: string;
@@ -32,7 +35,7 @@ export const LTI_ADMIN_COPY: Record<Locale, LtiAdminCopy> = {
     heading: 'Moodle des écoles (LTI 1.3)',
     intro: 'Une école ne peut lancer Terminal Learning depuis son Moodle qu\'une fois inscrite ici et activée.',
     settingsHeading: 'À donner à l\'école',
-    settingsIntro: 'L\'administrateur du Moodle ajoute un outil externe (Administration du site › Plugins › Outil externe › Gérer les outils) avec ces valeurs :',
+    settingsIntro: 'L\'administrateur du Moodle ajoute un outil externe (Administration du site › Plugins › Modules d\'activité › Outil externe › Gérer les outils) avec ces valeurs :',
     settings: {
       toolUrl: 'URL de l\'outil',
       loginUrl: 'URL de connexion (Initiate login URL)',
@@ -49,13 +52,16 @@ export const LTI_ADMIN_COPY: Record<Locale, LtiAdminCopy> = {
     on: 'Activé',
     off: 'Désactivé',
     turnOn: (label) => `Activer ${label}`,
+    enable: 'Activer',
+    disable: 'Désactiver',
+    copyFailed: 'La copie a échoué : sélectionne la valeur à la main.',
     turnOff: (label) => `Désactiver ${label}`,
     toggleFailed: 'Le changement a été refusé.',
     formHeading: 'Inscrire un Moodle',
     formIntro: 'Moodle donne l\'identifiant client et l\'identifiant de déploiement une fois l\'outil ajouté (bouton « Détails de configuration »). Le Moodle est inscrit désactivé.',
     fields: {
       label: { label: 'Nom de l\'école', hint: 'Montré aux élèves sur la page de liaison.' },
-      moodleUrl: { label: 'Adresse du Moodle', hint: 'Par exemple https://moodle.ecole.be' },
+      moodleUrl: { label: 'Adresse du Moodle', hint: 'L\'adresse de la page d\'accueil du Moodle, par exemple https://moodle.ecole.be (pas celle d\'un cours).' },
       clientId: { label: 'Identifiant client (Client ID)', hint: '' },
       deploymentId: { label: 'Identifiant de déploiement (Deployment ID)', hint: '' },
     },
@@ -63,7 +69,7 @@ export const LTI_ADMIN_COPY: Record<Locale, LtiAdminCopy> = {
     added: (label) => `${label} est inscrit, désactivé. Active-le quand l'école est prête.`,
     errors: {
       label: 'Donne un nom de 1 à 120 caractères.',
-      moodleUrl: 'Donne l\'adresse https du Moodle, sans port ni paramètres.',
+      moodleUrl: 'Donne l\'adresse https de la page d\'accueil du Moodle, sans port, paramètres ni page en .php.',
       clientId: 'Colle l\'identifiant client donné par Moodle.',
       deploymentId: 'Colle l\'identifiant de déploiement donné par Moodle.',
       duplicate: 'Ce Moodle est déjà inscrit avec cet identifiant client.',
@@ -74,7 +80,7 @@ export const LTI_ADMIN_COPY: Record<Locale, LtiAdminCopy> = {
     heading: 'School Moodle sites (LTI 1.3)',
     intro: 'A school can launch Terminal Learning from its Moodle only once its Moodle is registered here and turned on.',
     settingsHeading: 'To give to the school',
-    settingsIntro: 'The Moodle administrator adds an external tool (Site administration › Plugins › External tool › Manage tools) with these values:',
+    settingsIntro: 'The Moodle administrator adds an external tool (Site administration › Plugins › Activity modules › External tool › Manage tools) with these values:',
     settings: {
       toolUrl: 'Tool URL',
       loginUrl: 'Initiate login URL',
@@ -91,13 +97,16 @@ export const LTI_ADMIN_COPY: Record<Locale, LtiAdminCopy> = {
     on: 'On',
     off: 'Off',
     turnOn: (label) => `Turn on ${label}`,
+    enable: 'Turn on',
+    disable: 'Turn off',
+    copyFailed: 'Copying failed: select the value by hand.',
     turnOff: (label) => `Turn off ${label}`,
     toggleFailed: 'The change was refused.',
     formHeading: 'Register a Moodle',
     formIntro: 'Moodle gives the client ID and the deployment ID once the tool is added (« View configuration details » button). The Moodle is registered turned off.',
     fields: {
       label: { label: 'School name', hint: 'Shown to learners on the linking page.' },
-      moodleUrl: { label: 'Moodle address', hint: 'For example https://moodle.school.org' },
+      moodleUrl: { label: 'Moodle address', hint: 'The address of the Moodle home page, for example https://moodle.school.org (not a course page).' },
       clientId: { label: 'Client ID', hint: '' },
       deploymentId: { label: 'Deployment ID', hint: '' },
     },
@@ -105,7 +114,7 @@ export const LTI_ADMIN_COPY: Record<Locale, LtiAdminCopy> = {
     added: (label) => `${label} is registered, turned off. Turn it on when the school is ready.`,
     errors: {
       label: 'Give a name of 1 to 120 characters.',
-      moodleUrl: 'Give the https address of the Moodle, with no port or parameters.',
+      moodleUrl: 'Give the https address of the Moodle home page, with no port, parameters or .php page.',
       clientId: 'Paste the client ID that Moodle gave.',
       deploymentId: 'Paste the deployment ID that Moodle gave.',
       duplicate: 'This Moodle is already registered with this client ID.',

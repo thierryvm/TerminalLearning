@@ -65,22 +65,32 @@ export function useLtiPlatforms(enabled: boolean) {
   const add = useCallback(async (row: PlatformRow): Promise<LtiPlatformError | null> => {
     if (!supabase) return 'refused';
     setBusy(true);
-    const { data, error } = await supabase.from('lti_platforms').insert(row).select('id');
-    setBusy(false);
-    if (error) return error.code === '23505' ? 'duplicate' : 'refused';
-    if ((data?.length ?? 0) !== 1) return 'refused';
-    setVersion((v) => v + 1);
-    return null;
+    try {
+      const { data, error } = await supabase.from('lti_platforms').insert(row).select('id');
+      if (error) return error.code === '23505' ? 'duplicate' : 'refused';
+      if ((data?.length ?? 0) !== 1) return 'refused';
+      setVersion((v) => v + 1);
+      return null;
+    } catch {
+      return 'refused';
+    } finally {
+      setBusy(false);
+    }
   }, []);
 
   const setPlatformEnabled = useCallback(async (id: string, on: boolean): Promise<boolean> => {
     if (!supabase) return false;
     setBusy(true);
-    const { data, error } = await supabase.from('lti_platforms').update({ enabled: on }).eq('id', id).select('id');
-    setBusy(false);
-    const ok = !error && (data?.length ?? 0) === 1;
-    if (ok) setVersion((v) => v + 1);
-    return ok;
+    try {
+      const { data, error } = await supabase.from('lti_platforms').update({ enabled: on }).eq('id', id).select('id');
+      const ok = !error && (data?.length ?? 0) === 1;
+      if (ok) setVersion((v) => v + 1);
+      return ok;
+    } catch {
+      return false;
+    } finally {
+      setBusy(false);
+    }
   }, []);
 
   return { ...state, busy, add, setPlatformEnabled };

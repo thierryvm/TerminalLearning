@@ -40,6 +40,9 @@ import {
   type JWTPayload,
 } from 'jose';
 
+import { allPublic } from './ags';
+import { lookup } from 'node:dns/promises';
+
 import {
   getDefaultNonceStore,
   type NonceStore,
@@ -149,11 +152,27 @@ function getJwksResolver(jwksUrl: string): JwksResolver {
     throw new LtiVerifyException({ code: 'jwks_fetch_failed', message: 'Registered JWKS URL must be a public https URL.' });
   }
 
-  resolver = createRemoteJWKSet(url, {
+  const remote = createRemoteJWKSet(url, {
     cooldownDuration: JWKS_COOLDOWN_MS,
     timeoutDuration: JWKS_TIMEOUT_MS,
     cacheMaxAge: JWKS_CACHE_MAX_AGE_MS,
   });
+  // The host name must not resolve to a private address (same rule as the
+  // grade calls, ags.ts). Residual risk: DNS may change between this check and
+  // jose's fetch (rebinding); only a super admin registers a platform.
+  const host = url.hostname;
+  resolver = async (header, token) => {
+    let addresses: string[];
+    try {
+      addresses = (await lookup(host, { all: true, verbatim: true })).map((r) => r.address);
+    } catch {
+      throw new LtiVerifyException({ code: 'jwks_fetch_failed', message: 'JWKS host does not resolve.' });
+    }
+    if (!allPublic(addresses)) {
+      throw new LtiVerifyException({ code: 'jwks_fetch_failed', message: 'JWKS host resolves to a non-public address.' });
+    }
+    return remote(header, token);
+  };
   _resolverCache.set(jwksUrl, resolver);
   return resolver;
 }
@@ -401,6 +420,8 @@ export async function verifyJwt(
 // ─── Error mapping (jose → LtiVerifyException) ──────────────────────────────
 
 function mapJoseError(err: unknown, iss: string): LtiVerifyException {
+  // Our own refusal from the key resolver (private JWKS host): keep its code.
+  if (err instanceof LtiVerifyException) return err;
   if (err instanceof joseErrors.JWTExpired) {
     return new LtiVerifyException({
       code: 'expired',

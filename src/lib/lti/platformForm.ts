@@ -40,7 +40,11 @@ export function moodleIssuer(raw: string): string | null {
   }
   if (u.protocol !== 'https:' || u.port || u.username || u.password || u.search || u.hash) return null;
   if (!HOST_RE.test(u.hostname) || /^[0-9.]+$/.test(u.hostname) || /(^|\.)(localhost|local|internal)$/i.test(u.hostname)) return null;
-  const issuer = `https://${u.hostname}${u.pathname.replace(/\/+$/, '')}`;
+  // The issuer is compared character for character with Moodle's wwwroot: a
+  // plain path only (a page address such as /course/view.php is refused).
+  const path = u.pathname.replace(/\/+$/, '');
+  if (!/^(\/[A-Za-z0-9_.~-]+)*$/.test(path) || /\.php$/i.test(path)) return null;
+  const issuer = `https://${u.hostname}${path}`;
   return issuer.length <= 255 ? issuer : null;
 }
 
