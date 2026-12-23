@@ -3,6 +3,7 @@ import { ENV_GLOW } from './landing/envGlow';
 import { keygenDialog, type Question, type Turn } from '../data/keygenDialog';
 import { TerminalState, OutputLine, type CommandOutput, processCommand, getPrompt, customPrompt, keptPrompt, getTabCompletions, createInitialState } from '../data/terminalEngine';
 import { accountOf } from '../data/commands/account';
+import { drawKept } from '../lib/terminalLook';
 import type { TerminalLook } from '../data/commands/lookShape';
 import type { SelectedEnvironment } from '../context/EnvironmentContext';
 import { spliceAtSelection } from './terminalKeyInsert';
@@ -223,7 +224,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
   const activeState = termState;
   // Read once per new line, like a shell: a clock in the prompt does not tick while typing.
   const prompt = useMemo<Prompt>(
-    () => customPrompt(activeState, environment) ?? (look && keptPrompt(activeState, environment, look)) ?? getPrompt(activeState, environment),
+    () => customPrompt(activeState, environment) ?? (look && drawKept(environment, () => keptPrompt(activeState, environment, look))) ?? getPrompt(activeState, environment),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `lines`: Enter on an empty line draws a new prompt
     [activeState, environment, look, lines],
   );

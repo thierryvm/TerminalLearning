@@ -11,7 +11,7 @@ import type { PromptPiece } from '@/app/data/commands/promptStyle';
 import { withAccount } from '@/app/data/commands/account';
 import { LESSON_SOLUTIONS } from '@/app/data/lessonSolutions';
 import { createInitialState, customPrompt, keptPrompt, lookOf, processCommand, type TerminalState } from '@/app/data/terminalEngine';
-import { LOOK_KEY, forgetLooks, keepLook, wearLook } from '@/app/lib/terminalLook';
+import { DRAWING_KEY, LOOK_KEY, drawKept, forgetLooks, keepLook, takeOffFrozenLook, wearLook } from '@/app/lib/terminalLook';
 
 const ALL: EnvId[] = ['linux', 'macos', 'windows'];
 const lessons = curriculum.flatMap((m) => m.lessons.map((l) => ({ key: `${m.id}/${l.id}`, module: m.id, setup: l.exercise?.setup })));
@@ -65,6 +65,17 @@ describe('a look made in the module', () => {
     expect(lookOf(createInitialState(), 'linux')).toBeNull();
   });
 
+  it('refuses a prompt that reads a file or a function made here, keeps exported variables and their colours', () => {
+    const look = (env: EnvId, ...cmds: string[]) => lookOf(type(createInitialState(env), env, ...cmds), env);
+    expect(look('linux', 'echo Salut > ~/b.txt', "PS1='$(cat ~/b.txt) > '")).toBeNull();
+    expect(look('linux', 'f() { echo hi; }', "PS1='$(f) > '")).toBeNull();
+    expect(look('windows', 'Set-Content ~/b.txt Salut', 'function prompt { "$(Get-Content ~/b.txt) > " }')).toBeNull();
+    const coloured = look('linux', "export C=$'\\e[31m'", "PS1='$C\\w > '");
+    expect(keptPrompt(createInitialState(), 'linux', coloured!)?.[0].color).toBe('#ff7b72');
+    // The usual variables of the session are not copied.
+    expect(look('linux', "PS1='$USER > '")).toEqual({ vars: { PS1: '$USER > ' } });
+  });
+
   it('never changes a lesson, even with a command in it', () => {
     const state = createInitialState();
     keptPrompt(state, 'linux', { vars: { PS1: '$(touch piege) > ' } });
@@ -84,6 +95,7 @@ describe('always readable', () => {
     expect(draw('')).toBeNull();
     expect(draw('   ')).toBeNull();
     expect(draw('\\n\\n\\n\\n\\n> ')).toBeNull();
+    expect(draw('\\e[38;5;16m\ue0b0 ')).toBeNull();
     expect(draw('\\n\\w\\n> ')).not.toBeNull();
   });
   it('drops the characters that turn the text around', () => {
@@ -104,6 +116,16 @@ describe('what the browser stored', () => {
       expect(() => keptPrompt(createInitialState(env), env, { vars: { PS1: body, PROMPT: body } }), body).not.toThrow();
       expect(() => keptPrompt(createInitialState(env), env, { starship: body }), body).not.toThrow();
     }
+  });
+  it('takes off a look that froze the page, and only that one', () => {
+    keepLook('linux', { vars: { PS1: 'a > ' } });
+    keepLook('macos', { vars: { PROMPT: 'b > ' } });
+    localStorage.setItem(DRAWING_KEY, 'linux');
+    takeOffFrozenLook();
+    const kept = JSON.parse(localStorage.getItem(LOOK_KEY)!);
+    expect([kept.linux.on, kept.macos.on]).toEqual([false, true]);
+    drawKept('macos', () => expect(localStorage.getItem(DRAWING_KEY)).toBe('macos'));
+    expect(localStorage.getItem(DRAWING_KEY)).toBeNull();
   });
   it('keeps one look per system, and takes it off without forgetting it', () => {
     keepLook('linux', { vars: { PS1: 'a > ' } });

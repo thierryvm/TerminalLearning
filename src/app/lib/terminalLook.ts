@@ -67,6 +67,39 @@ export function wearLook(env: TerminalEnv, on: boolean): void {
 }
 export const forgetLooks = (): void => save(null);
 
+/** Written while a look is being drawn: still there when the page opens, that look froze it. */
+export const DRAWING_KEY = 'tl-terminal-look-drawing';
+
+/** Draws a kept look. A prompt can run commands, and one slow enough to freeze the page would freeze it at each visit. */
+export function drawKept<T>(env: TerminalEnv, draw: () => T): T {
+  const mark = (on: boolean) => {
+    try {
+      if (on) window.localStorage.setItem(DRAWING_KEY, env);
+      else window.localStorage.removeItem(DRAWING_KEY);
+    } catch {
+      // storage blocked: a look then never outlives the page
+    }
+  };
+  mark(true);
+  try {
+    return draw();
+  } finally {
+    mark(false);
+  }
+}
+
+/** When the page opens: takes off the look the last page did not finish drawing. */
+export function takeOffFrozenLook(): void {
+  try {
+    const frozen = ENVS.find((env) => env === window.localStorage.getItem(DRAWING_KEY));
+    if (frozen) wearLook(frozen, false);
+    window.localStorage.removeItem(DRAWING_KEY);
+  } catch {
+    // storage blocked: no look to take off
+  }
+}
+takeOffFrozenLook();
+
 function subscribe(listener: () => void): () => void {
   listeners.add(listener);
   const onStorage = (e: StorageEvent) => {

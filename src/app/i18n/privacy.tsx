@@ -75,8 +75,8 @@ const fr = {
       <>Aucune donnée personnelle n'est collectée par Terminal Learning.</>,
       <>Ta progression est stockée <B>localement</B> dans ton navigateur
         (<C>localStorage</C>) — elle ne quitte pas ton appareil.</>,
-      <>Tes réglages restent eux aussi sur cet appareil, sans être envoyés : l'environnement choisi, l'accès libre
-        et le parcours par métier que tu suis. L'environnement et l'accès libre ne sont pas effacés à la déconnexion.
+      <>Tes réglages restent eux aussi sur cet appareil, sans être envoyés : l'environnement choisi, l'accès libre, le look gardé pour ton terminal
+        et le parcours par métier que tu suis. L'environnement et l'accès libre ne sont pas effacés à la déconnexion ; le look gardé pour ton terminal l'est.
         Le parcours, lui, est enregistré dans ton compte si tu es connecté (voir ci-dessous) et retiré de l'appareil
         quand tu te déconnectes ; « Ne plus suivre » sur la page du parcours le retire aussi.</>,
       <>Aucun cookie de tracking ou publicitaire n'est utilisé.</>,
@@ -374,8 +374,8 @@ const en: PrivacyCopy = {
       <>No personal data is collected by Terminal Learning.</>,
       <>Your progress is stored <B>locally</B> in your browser
         (<C>localStorage</C>) — it does not leave your device.</>,
-      <>Your settings also stay on this device and are not sent anywhere: the environment you chose, open access
-        and the career path you follow. The environment and open access are not erased when you sign out.
+      <>Your settings also stay on this device and are not sent anywhere: the environment you chose, open access, the look you kept for your terminal
+        and the career path you follow. The environment and open access are not erased when you sign out; the look you kept for your terminal is.
         The career path is saved in your account if you are signed in (see below) and removed from the device
         when you sign out; “Stop following” on the path's page removes it too.</>,
       <>No tracking or advertising cookie is used.</>,

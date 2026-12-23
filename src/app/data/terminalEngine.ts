@@ -334,18 +334,19 @@ export function keptPrompt(state: TerminalState, env: TerminalEnv, look: Termina
 
 /**
  * The look of this session, for the other lessons. Null without one, or when it
- * needs what stays here (an alias, a function of the learner's): it must draw
- * the same prompt in a session that has nothing else.
+ * needs what stays here (a file, a function of the learner's): it must draw the
+ * same prompt, colours included, on a machine that has nothing else.
  */
 export function lookOf(state: TerminalState, env: TerminalEnv): TerminalLook | null {
-  const drawn = customPrompt(state, env);
-  const look = drawn && readLook(state, env);
+  const fresh = createInitialState(env);
+  const look = customPrompt(state, env) && readLook(state, env, fresh.envVars);
   if (!look || !parseLook(look)) return null;
-  const bare: TerminalState = { ...state, envVars: createInitialState(env).envVars, shellVars: {}, psFunctions: {}, psVars: {}, aliases: {} };
-  const kept = keptPrompt(bare, env, look);
-  // Digits aside: the clock of a prompt may move between the two drawings.
-  const seen = (pieces: PromptPiece[]) => pieces.map((p) => p.text).join('').replace(/\d/g, '0');
-  return kept && seen(kept) === seen(legible(drawn) ?? []) ? look : null;
+  // Both in the home folder, outside any repository: only the look can make a difference.
+  const here = customPrompt({ ...state, cwd: fresh.cwd, git: undefined, lastStatus: 0 }, env);
+  const there = keptPrompt({ ...fresh, account: state.account, lastStatus: 0 }, env, look);
+  // Digits of the text aside: a clock or a counter may differ between the two drawings.
+  const seen = (pieces: PromptPiece[] | null) => JSON.stringify(pieces?.map((p) => ({ ...p, text: p.text.replace(/\d+/g, '0') })));
+  return there && here && seen(there) === seen(legible(here)) ? look : null;
 }
 
 const starshipPrompt = (state: TerminalState, file: string): PromptPiece[] => {

@@ -35,12 +35,12 @@ const supabaseLoader = import('../../lib/supabase');
  */
 async function teardownClientState(): Promise<void> {
   const steps: Array<readonly [string, () => void | Promise<void>]> = [
+    ['forgetLooks', forgetLooks],
     ['clearAiSessionData', clearAiSessionData],
     ['clearUserRoleCache', clearUserRoleCache],
     // The followed career path is copied to the account while signed in:
     // clear the device copy so the next learner neither sees nor inherits it.
     ['clearCareerPath', () => setCareerPath(null)],
-    ['forgetLooks', forgetLooks],
   ];
   for (const [name, fn] of steps) {
     try {

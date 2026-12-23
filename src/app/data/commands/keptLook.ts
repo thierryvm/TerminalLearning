@@ -14,14 +14,14 @@ import type { TerminalEnv, TerminalState } from './types';
 const own = (of: Record<string, string> | undefined, name: string): string | undefined =>
   of && Object.prototype.hasOwnProperty.call(of, name) ? of[name] : undefined;
 
-/** The variables `$X` and `${X}` name, then those their values name in turn. */
-function withVarsRead(vars: Record<string, string>, state: TerminalState): Record<string, string> {
+/** The variables `$X` and `${X}` name, then those their values name in turn. `usual`: the ones every session has. */
+function withVarsRead(vars: Record<string, string>, state: TerminalState, usual: Record<string, string>): Record<string, string> {
   const all = { ...vars };
   const toRead = Object.values(vars);
   while (toRead.length) {
     for (const [, name] of toRead.shift()!.matchAll(/\$\{?([A-Za-z_]\w*)/g)) {
-      const value = own(state.shellVars, name);
-      if (value === undefined || own(all, name) !== undefined || Object.keys(all).length >= MAX_VARS) continue;
+      const value = own(state.shellVars, name) ?? own(state.envVars, name);
+      if (value === undefined || value === own(usual, name) || own(all, name) !== undefined || Object.keys(all).length >= MAX_VARS) continue;
       all[name] = value;
       toRead.push(value);
     }
@@ -30,7 +30,7 @@ function withVarsRead(vars: Record<string, string>, state: TerminalState): Recor
 }
 
 /** What draws the prompt of this session; null when the learner has none of their own. */
-export function readLook(state: TerminalState, env: TerminalEnv): TerminalLook | null {
+export function readLook(state: TerminalState, env: TerminalEnv, usual: Record<string, string>): TerminalLook | null {
   if (env === 'windows') {
     const prompt = own(state.psFunctions, 'prompt');
     return prompt === undefined ? null : { prompt };
@@ -45,7 +45,7 @@ export function readLook(state: TerminalState, env: TerminalEnv): TerminalLook |
   const omz = env === 'macos' && omzLoaded(state)
     ? Object.fromEntries(Object.entries(state.shellVars ?? {}).filter(([n]) => n === 'ZSH_CUSTOM' || n.startsWith('ZSH_THEME_GIT_PROMPT_')))
     : {};
-  return { vars: withVarsRead({ [names[0]]: chosen, ...omz }, state) };
+  return { vars: withVarsRead({ [names[0]]: chosen, ...omz }, state, usual) };
 }
 
 /** The session, for the time of one drawing, with the look in it. */
@@ -109,6 +109,7 @@ const DIRECTION = /[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g;
 export function legible(pieces: PromptPiece[]): PromptPiece[] | null {
   const clean = pieces.map((p) => ({ ...p, text: p.text.replace(DIRECTION, '') }));
   const text = clean.map((p) => p.text).join('');
-  if (!/[\p{L}\p{N}\p{P}\p{S}\p{Co}]/u.test(text) || text.split('\n').length - 1 > MAX_LINE_BREAKS) return null;
+  const shown = clean.some((p) => !ONLY_SHAPES.test(p.text) && /[\p{L}\p{N}\p{P}\p{S}\p{Co}]/u.test(p.text));
+  if (!shown || text.split('\n').length - 1 > MAX_LINE_BREAKS) return null;
   return clean.map((p) => (ONLY_SHAPES.test(p.text) ? p : readable(p)));
 }
