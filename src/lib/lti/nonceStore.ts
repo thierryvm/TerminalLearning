@@ -1,20 +1,20 @@
 /**
  * LTI 1.3 Replay Protection — Nonce Store (THI-131 Phase 7c Auth MVP)
  *
- * In-memory store of recently-seen JWT IDs (`jti`). Rejects a `jti` that has
- * already been observed within the TTL window.
+ * In-memory store of recently-seen launch nonces (keyed `issuer|nonce` by
+ * verifyJwt since ADR-011). Rejects a key already observed within the TTL.
  *
- * **Best-effort fast path only.** The canonical guarantee against replay is the
- * `UNIQUE(jti)` constraint on the `lti_launches` table (Supabase). This store
- * is the first line of defense — it short-circuits before hitting the DB and
- * survives within a warm Vercel Function instance, but a cold-start loses it.
+ * **Best-effort only**: it lives in one warm Vercel Function instance. The
+ * main defence is the nonce bound to the browser's signed state cookie
+ * (src/lib/lti/oidc.ts); single use on the server comes with account linking.
  *
  * Design notes:
  * - TTL = 10 minutes (≥ JWT exp window for LTI 1.3, typically 5 min)
  * - Capacity bounded — opportunistic cleanup runs on insert (no setInterval to
  *   stay compatible with Vercel Fluid Compute graceful shutdown).
  * - Atomic check-and-set via Map (single-threaded JS — no race on a single
- *   function instance; cross-instance replay caught by the DB UNIQUE).
+ *   function instance). Best effort only: another instance does not see this
+ *   map, so cross-instance replay is not caught here (single-use ticket in DB, lot 2).
  */
 
 const DEFAULT_TTL_MS = 10 * 60 * 1000; // 10 minutes
@@ -28,7 +28,7 @@ export interface NonceStoreOptions {
 
 export interface NonceStore {
   /**
-   * Try to record a `jti`. Returns `true` if accepted (first time seen within TTL),
+   * Try to record a key (the launch uses `issuer|nonce`). Returns `true` if accepted (first time seen within TTL),
    * `false` if collision (replay detected).
    */
   remember(jti: string, now?: number): boolean;

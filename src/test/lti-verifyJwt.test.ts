@@ -9,7 +9,7 @@
  *
  * Covers the 10 critical checks from `.claude/agents/lti-auditor.md`:
  *   C1 RS256 signature verification    | C8 alg ≠ none
- *   C2 iss whitelist                   | H4 exp/iat strict
+ *   C2 iss = registered platform       | H4 exp/iat strict
  *   C3 aud match                       | H7 kid matches JWKS
  *   C5 nonce store collision           | H9 deployment_id present
  *   H6 jti uniqueness window           | C10 target_link_uri same-origin
@@ -35,8 +35,9 @@ import {
 
 import {
   verifyJwt,
-  ALLOWED_ISSUERS,
+  isPublicHttpsUrl,
   ALLOWED_ORIGIN,
+  type LtiPlatform,
   _resetJwksResolverCacheForTests,
 } from '../lib/lti/verifyJwt';
 import {
@@ -47,10 +48,19 @@ import {
 import { LtiVerifyException } from '../lib/lti/types';
 
 const TL_CLIENT_ID = 'tl-test-client-id';
-const VALID_ISS = 'https://canvas.instructure.com';
+const VALID_ISS = 'https://moodle.ecole-a.be';
+const NONCE = 'nonce-sent-at-login';
 const VALID_TARGET = `${ALLOWED_ORIGIN}/app`;
 const DEPLOYMENT_ID = 'deployment-test-1';
 const KID = 'test-kid-1';
+const PLATFORM: LtiPlatform = {
+  id: 'platform-uuid-a',
+  issuer: VALID_ISS,
+  clientId: TL_CLIENT_ID,
+  authLoginUrl: 'https://moodle.ecole-a.be/mod/lti/auth.php',
+  jwksUrl: 'https://moodle.ecole-a.be/mod/lti/certs.php',
+  deploymentIds: [DEPLOYMENT_ID],
+};
 
 const CLAIM_DEPLOYMENT_ID = 'https://purl.imsglobal.org/spec/lti/claim/deployment_id';
 const CLAIM_TARGET_LINK_URI = 'https://purl.imsglobal.org/spec/lti/claim/target_link_uri';
@@ -87,6 +97,7 @@ interface TokenOverrides {
   aud?: string | string[];
   sub?: string;
   jti?: string;
+  azp?: string;
   iat?: number; // seconds, optional override
   exp?: number; // seconds, optional override
   expiresIn?: string; // jose syntax, default '5m'
@@ -98,12 +109,24 @@ interface TokenOverrides {
   email?: string;
   name?: string;
   contextId?: string | null;
+  nonce?: string | null;
+  messageType?: string;
+  version?: string;
+  resourceLinkId?: string;
+  contextTitle?: string;
 }
 
 async function makeToken(overrides: TokenOverrides = {}): Promise<string> {
   const payload: Record<string, unknown> = {
     sub: overrides.sub ?? 'user-12345',
+    'https://purl.imsglobal.org/spec/lti/claim/message_type': overrides.messageType ?? 'LtiResourceLinkRequest',
+    'https://purl.imsglobal.org/spec/lti/claim/version': overrides.version ?? '1.3.0',
   };
+  if (overrides.azp) payload.azp = overrides.azp;
+  if (overrides.nonce !== null) payload.nonce = overrides.nonce ?? NONCE;
+  if (overrides.resourceLinkId) {
+    payload['https://purl.imsglobal.org/spec/lti/claim/resource_link'] = { id: overrides.resourceLinkId };
+  }
   if (overrides.deploymentId !== null) {
     payload[CLAIM_DEPLOYMENT_ID] = overrides.deploymentId ?? DEPLOYMENT_ID;
   }
@@ -112,7 +135,7 @@ async function makeToken(overrides: TokenOverrides = {}): Promise<string> {
   }
   if (overrides.roles) payload[CLAIM_ROLES] = overrides.roles;
   if (overrides.contextId !== null && overrides.contextId !== undefined) {
-    payload[CLAIM_CONTEXT] = { id: overrides.contextId };
+    payload[CLAIM_CONTEXT] = { id: overrides.contextId, title: overrides.contextTitle };
   }
   if (overrides.email) payload.email = overrides.email;
   if (overrides.name) payload.name = overrides.name;
@@ -135,7 +158,8 @@ async function makeToken(overrides: TokenOverrides = {}): Promise<string> {
 
 async function verify(token: string, opts: { clientId?: string; allowedOrigin?: string; now?: number } = {}) {
   return verifyJwt(token, {
-    clientId: opts.clientId ?? TL_CLIENT_ID,
+    platform: { ...PLATFORM, clientId: opts.clientId ?? TL_CLIENT_ID },
+    expectedNonce: NONCE,
     allowedOrigin: opts.allowedOrigin,
     jwksResolver: localJwks,
     nonceStore,
@@ -183,18 +207,29 @@ describe('verifyJwt — 10 critical LTI 1.3 checks', () => {
     await verifyAndExpectFailure(tampered, 'invalid_signature');
   });
 
-  it('[Check 2] rejects a JWT with `iss` not in ALLOWED_ISSUERS allowlist', async () => {
+  it('[Check 2] rejects a JWT whose `iss` is not the registered platform, before any key fetch', async () => {
     const token = await makeToken({ iss: 'https://attacker.example.com' });
     await verifyAndExpectFailure(token, 'invalid_issuer');
-
-    // Sanity — allowlist actually contains the production issuers.
-    expect(ALLOWED_ISSUERS.has(VALID_ISS)).toBe(true);
-    expect(ALLOWED_ISSUERS.has('https://attacker.example.com')).toBe(false);
+    // Without an injected resolver, a wrong iss must still fail before jose
+    // would fetch the platform's JWKS (no network in this test).
+    await expect(
+      verifyJwt(token, { platform: PLATFORM, expectedNonce: NONCE, nonceStore }),
+    ).rejects.toMatchObject({ detail: { code: 'invalid_issuer' } });
   });
 
   it('[Check 3] rejects a JWT with `aud` not matching client_id', async () => {
     const token = await makeToken({ aud: 'wrong-client-id' });
     await verifyAndExpectFailure(token, 'invalid_audience');
+  });
+
+  it('[Check 3 bis] with several audiences, azp must be our client_id', async () => {
+    await verifyAndExpectFailure(await makeToken({ aud: [TL_CLIENT_ID, 'other-tool'] }), 'invalid_audience');
+  });
+
+  it('[Check 3 ter] a present azp must be our client_id, even with a single audience', async () => {
+    await verifyAndExpectFailure(await makeToken({ azp: 'other-tool' }), 'invalid_audience');
+    const ok = await verify(await makeToken({ azp: TL_CLIENT_ID, jti: 'azp-ok' }));
+    expect(ok.jti).toBe('azp-ok');
   });
 
   it('[Check 4] rejects an expired JWT (exp claim in the past)', async () => {
@@ -204,16 +239,32 @@ describe('verifyJwt — 10 critical LTI 1.3 checks', () => {
     await verifyAndExpectFailure(token, 'expired');
   });
 
-  it('[Check 5] rejects a replayed `jti` within the nonce store TTL window', async () => {
-    // Stable jti so the second verify hits the in-memory collision path.
-    const token1 = await makeToken({ jti: 'replay-jti-fixed' });
-    const result1 = await verify(token1);
-    expect(result1.jti).toBe('replay-jti-fixed');
+  it('[Check 5] rejects a second launch with the same nonce, even with a fresh jti', async () => {
+    const result1 = await verify(await makeToken({ jti: 'first' }));
+    expect(result1.jti).toBe('first');
+    await verifyAndExpectFailure(await makeToken({ jti: 'second' }), 'replay_detected');
+  });
 
-    // Re-sign a fresh, valid JWT with the SAME jti — only the nonce store
-    // (in-memory) should reject. Signature is fresh + valid.
-    const token2 = await makeToken({ jti: 'replay-jti-fixed' });
-    await verifyAndExpectFailure(token2, 'replay_detected');
+  it('[Check 5 bis] accepts a token without jti (optional in LTI 1.3)', async () => {
+    const payload = {
+      sub: 'u', nonce: NONCE,
+      [CLAIM_DEPLOYMENT_ID]: DEPLOYMENT_ID,
+      [CLAIM_TARGET_LINK_URI]: VALID_TARGET,
+      'https://purl.imsglobal.org/spec/lti/claim/message_type': 'LtiResourceLinkRequest',
+      'https://purl.imsglobal.org/spec/lti/claim/version': '1.3.0',
+    };
+    const token = await new SignJWT(payload)
+      .setProtectedHeader({ alg: 'RS256', kid: KID })
+      .setIssuer(VALID_ISS).setAudience(TL_CLIENT_ID).setIssuedAt().setExpirationTime('1m')
+      .sign(privateKey);
+    expect((await verify(token)).jti).toBeNull();
+  });
+
+  it('[Check 5 ter] a token stolen and sent without its cookie (wrong nonce) does not burn the real launch', async () => {
+    await expect(
+      verifyJwt(await makeToken(), { platform: PLATFORM, expectedNonce: 'not-this-browser', jwksResolver: localJwks, nonceStore }),
+    ).rejects.toMatchObject({ detail: { code: 'invalid_nonce' } });
+    await expect(verify(await makeToken())).resolves.toBeTruthy();
   });
 
   it('[Check 6] nonce TTL is ≥ JWT exp window — stable across LTI 5-min launches', async () => {
@@ -278,6 +329,56 @@ describe('verifyJwt — 10 critical LTI 1.3 checks', () => {
 });
 
 // ─── Defense-in-depth: malformed inputs + clock skew ────────────────────────
+
+describe('verifyJwt — OIDC nonce, message type, registered deployment', () => {
+  it('rejects a token whose nonce is not the one sent at login', async () => {
+    await verifyAndExpectFailure(await makeToken({ nonce: 'another-browser-nonce' }), 'invalid_nonce');
+    await verifyAndExpectFailure(await makeToken({ nonce: null }), 'invalid_nonce');
+  });
+
+  it('rejects a deployment that is not registered for the platform', async () => {
+    await verifyAndExpectFailure(await makeToken({ deploymentId: 'deployment-unknown' }), 'unknown_deployment');
+  });
+
+  it('rejects other LTI messages and versions', async () => {
+    await verifyAndExpectFailure(await makeToken({ messageType: 'LtiDeepLinkingRequest' }), 'unsupported_message');
+    await verifyAndExpectFailure(await makeToken({ version: '1.1' }), 'unsupported_message');
+  });
+
+  it('rejects a registered JWKS URL that is not https', async () => {
+    const token = await makeToken();
+    await expect(
+      verifyJwt(token, { platform: { ...PLATFORM, jwksUrl: 'http://moodle.ecole-a.be/k' }, expectedNonce: NONCE, nonceStore }),
+    ).rejects.toMatchObject({ detail: { code: 'jwks_fetch_failed' } });
+  });
+
+  it('extracts the resource link and course title', async () => {
+    const result = await verify(
+      await makeToken({ resourceLinkId: 'link-7', contextId: 'course-3', contextTitle: 'Bash 101' }),
+    );
+    expect(result.resourceLinkId).toBe('link-7');
+    expect(result.contextTitle).toBe('Bash 101');
+  });
+});
+
+describe('isPublicHttpsUrl (registry SSRF guard)', () => {
+  it.each([
+    ['https://moodle.ecole-a.be/mod/lti/certs.php', true],
+    ['https://ecole-a.be/moodle/mod/lti/certs.php?x=1', true],
+    ['http://moodle.ecole-a.be/k', false],
+    ['https://user:pw@moodle.ecole-a.be/k', false],
+    ['https://moodle.ecole-a.be:8443/k', false],
+    ['https://169.254.169.254/latest', false],
+    ['https://[::1]/k', false],
+    ['https://localhost/k', false],
+    ['https://api.localhost/k', false],
+    ['https://intranet/k', false],
+    ['https://db.internal/k', false],
+    ['https://printer.local/k', false],
+  ])('%s → %s', (url, ok) => {
+    expect(isPublicHttpsUrl(new URL(url))).toBe(ok);
+  });
+});
 
 describe('verifyJwt — defense-in-depth', () => {
   it('rejects an empty token', async () => {
