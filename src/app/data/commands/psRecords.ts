@@ -16,6 +16,9 @@ export interface PsRecordsHost {
   warn: (text: string, type: 'error' | 'output') => void;
 }
 
+/** `Get-Content f.csv | Select-Object nom`: a real PowerShell answers with empty columns, or nothing. */
+export const NO_COLUMNS = 'Ce sont des lignes de texte, sans colonnes. `Import-Csv` lit un fichier CSV comme un tableau, avec ses colonnes.';
+
 interface Words { loose: string[]; options: Map<string, string | null> }
 
 /** `-First 2 client, ville`: the words after a cmdlet. `valued` and `flags` are its parameters, in full. */
@@ -88,11 +91,23 @@ function exportCsv(rest: string, input: PsValue[], host: PsRecordsHost): PsValue
   const path = w.options.get('Path') ?? w.options.get('LiteralPath') ?? w.loose.shift();
   if (!path) throw new PsError('You must specify either the -Path or -LiteralPath parameters, but not both.', 'Export-Csv');
   if (w.options.has('NoTypeInformation') || w.options.has('NTI')) host.warn(OBSOLETE, 'output');
-  const lines = writeCsv(input, delimiter(w, host, 'Export-Csv', w.loose.shift()), quotesOf(w, 'Export-Csv'));
+  const [by, quotes] = [delimiter(w, host, 'Export-Csv', w.loose.shift()), quotesOf(w, 'Export-Csv')];
+  let lines = writeCsv(input, by, quotes);
   const to = `'${wordValue(path, host).replace(/'/g, "''")}'`;
   let append = w.options.has('Append');
   // Added to a file that has its names already: the lines alone.
-  if (append && lines.length) try { if (host.readFile(wordValue(path, host), 'Export-Csv')) lines.shift(); } catch (e) { if (!(e instanceof PsError)) throw e; append = false; }
+  if (append && lines.length) {
+    const file = wordValue(path, host);
+    let before = '';
+    try { before = host.readFile(file, 'Export-Csv'); } catch (e) { if (!(e instanceof PsError)) throw e; append = false; }
+    const known = readCsv(before.split('\n').slice(0, 1).concat('x').join('\n'), by, null, 'Export-Csv')[0]?.row.map(([n]) => n) ?? [];
+    if (known.length) {
+      const missing = known.find((n) => !input.every((v) => isPsRecord(v) && v.row.some(([name]) => name.toLowerCase() === n.toLowerCase())));
+      if (missing) throw new PsError(`Cannot append CSV content to the following file: ${file}. The appended object does not have a property that corresponds to the following column: ${missing}. To continue with mismatched properties, add the -Force parameter, and then retry the command.`, 'Export-Csv');
+      // The columns go in the order of the file.
+      lines = writeCsv(input.map((v): PsRecord => ({ row: known.map((n) => [n, psProperty(v, n)]) })), by, quotes).slice(1);
+    }
+  }
   host.filter(`Export-Csv ${append ? '-Append ' : ''}${to}`, lines);
   return [];
 }
@@ -115,6 +130,7 @@ function select(rest: string, input: PsValue[], host: PsRecordsHost): PsValue[] 
       return psList(psProperty(v, name));
     });
   } else if (asked.length) {
+    if (kept.length && kept.every((v) => typeof v === 'string')) throw new PsNotSimulated(NO_COLUMNS);
     if (!kept.every(hasColumns)) throw new PsNotSimulated();
     kept = kept.map((v): PsRecord => {
       const all = isPsRecord(v) ? v.row.map(([n]) => n) : ['Name', 'Count'];
@@ -216,6 +232,7 @@ export function recordStage(text: string, input: PsValue[], host: PsRecordsHost)
     case 'format-list': return format('list', rest, input, host);
     // A file or a text made from what the screen would show.
     case 'out-file': return host.filter(text, input.length ? showColumns(input) : []);
+    case 'tee-object': host.filter(text, input.length ? showColumns(input) : []); return input;
     case 'out-host': case 'out-default': return input;
     default: return null;
   }

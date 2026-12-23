@@ -484,7 +484,7 @@ export function runCut(args: string[], stdin: string | undefined, read: ReadText
   if ('status' in parsed) return parsed;
   const fail = (...texts: string[]): TextToolResult => ({ lines: err(...texts), status: 1 });
   const lists = parsed.options.filter((o) => 'bcf'.includes(o.key) && o.key.length === 1);
-  if (lists.length > 1 && new Set(lists.map((l) => l.key)).size > 1) return fail('cut: only one list may be specified', tryHelp('cut'));
+  if (lists.length > 1) return fail('cut: only one list may be specified', tryHelp('cut'));
   if (!lists.length) return fail('cut: you must specify a list of bytes, characters, or fields', tryHelp('cut'));
   const mode = lists[lists.length - 1].key;
   const fields = mode === 'f';

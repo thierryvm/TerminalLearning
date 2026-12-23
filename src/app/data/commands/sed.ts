@@ -1,5 +1,5 @@
 import type { OutputLine } from './types';
-import { affordsPattern } from './patternWork';
+import { affordsPattern, longestFirst } from './patternWork';
 import { SedProblem, readSedScript, type SedAddress, type SedCommand } from './sedScript';
 import { getopt, helpNote, pushAll, textLines, waitsForKeyboard, type OptionSpec, type ReadText, type TextToolResult } from './textTools';
 
@@ -16,7 +16,7 @@ const SPEC: OptionSpec = {
   unsupportedLong: ['file', 'null-data', 'line-length', 'debug', 'posix', 'sandbox', 'follow-symlinks'],
 };
 
-const NOTE = 'Cette écriture de sed n\'est pas simulée dans ce terminal d\'entraînement. Elle fonctionne dans un vrai terminal.';
+const NOTE = 'Cette écriture de sed n\'est pas simulée dans ce terminal d\'entraînement. Vérifiez-la, ou reprenez celle de la leçon.';
 /** What one command may write, all files together. */
 const MAX_TEXT = 2_000_000;
 
@@ -67,10 +67,12 @@ class Sed {
   private substitute(c: SedCommand, line: string): string | null {
     const pattern = c.pattern!;
     if (!affordsPattern(pattern.source, line.length)) throw new SedProblem('unsupported');
+    const source = longestFirst(pattern.source);
+    if (source === null) throw new SedProblem('unsupported');
     let seen = 0;
     let end = -1;
     let changed = false;
-    const done = line.replace(pattern, (...m) => {
+    const done = line.replace(source === pattern.source ? pattern : new RegExp(source, pattern.flags), (...m) => {
       const match = m[0] as string;
       const at = m.findIndex((x, i) => i > 0 && typeof x === 'number');
       const offset = m[at] as number;
@@ -196,7 +198,9 @@ export function runSed(typed: string[], stdin: string | undefined, read: ReadTex
     }
     const sed = new Sed(commands, has('n'));
     let number = 0;
-    inputs.forEach(({ text }, i) => { number = sed.run(textLines(text), number, i === inputs.length - 1); });
+    // `-s`: each file has its own line 1 and its own last line.
+    const apart = has('s');
+    inputs.forEach(({ text }, i) => { number = sed.run(textLines(text), apart ? 0 : number, apart || i === inputs.length - 1); });
     return { lines: [...lines, ...sed.out.map((text): OutputLine => ({ text, type: 'output' }))], status };
   } catch (e) {
     if (!(e instanceof SedProblem)) throw e;

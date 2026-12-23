@@ -7,7 +7,7 @@ import { startsValue, usesPsValues } from './psDetect';
 import { MEASURE, runPsPipeline, type PsPipelineHost } from './psPipeline';
 import { READS_CSV, importRecords } from './psRecords';
 import { hasColumns, showColumns } from './psTable';
-import { psSplit, readPsScript, type PsStatement } from './psSyntax';
+import { PsProblem, psSplit, readPsScript, type PsStatement } from './psSyntax';
 import { PsError, PsNotSimulated, isPsItem, isPsMeasure, isPsOpaque, psList, psNumberOf, psText, psTruth, psUnlist, type PsItem, type PsMeasure, type PsValue } from './psValue';
 import { psCompute } from './psOperators';
 
@@ -59,6 +59,13 @@ const measureTable = (m: PsMeasure): OutputLine[] => [
     .map(([name, value]) => `${name.padEnd(17)} : ${psText(value)}`),
   '',
 ].map((text) => ({ text, type: 'output' }));
+
+/** What stands in `$( )` or in a block; when it cannot be read there, the whole line is not. */
+function readNested(text: string): PsStatement[] {
+  try { return readPsScript(text); } catch (e) { throw e instanceof PsProblem ? new PsNotSimulated() : e; }
+}
+
+const isPlain = (v: PsValue): boolean => !isPsItem(v) && !hasColumns(v) && !isPsMeasure(v) && !isPsOpaque(v) && !Array.isArray(v);
 
 /** Runs statements one after the other; what they send out is kept as values until it is shown. */
 export class PsRun {
@@ -120,7 +127,13 @@ export class PsRun {
       } else if (isPsMeasure(v)) this.print(measureTable(v));
       else if (isPsOpaque(v)) this.print(v.shown.map((text) => ({ text, type: 'output' })));
       else if (Array.isArray(v)) this.send(v);
-      else if (v !== null) this.print(psText(v).split('\n').map((text) => ({ text, type: 'output' })));
+      else {
+        // Texts in a row are added at once: one at a time, a long list would be copied at every line.
+        const texts: string[] = [];
+        for (; i < values.length && isPlain(values[i]); i++) if (values[i] !== null) texts.push(...psText(values[i]).split('\n'));
+        i--;
+        if (texts.length) this.print(texts.map((text) => ({ text, type: 'output' })));
+      }
     }
   }
 
@@ -129,7 +142,7 @@ export class PsRun {
     const outer = this.gathered;
     this.gathered = [];
     try {
-      this.all(readPsScript(text), false);
+      this.all(readNested(text), false);
       return this.gathered;
     } finally { this.gathered = outer; }
   }

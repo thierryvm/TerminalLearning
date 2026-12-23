@@ -1,7 +1,7 @@
 /** Second lesson of « Données & calculs »: columns of a table. English in i18n/lessons/donnees.ts. */
 import type { ExerciseCheckContext, Lesson } from '../curriculum';
 import { columns, ORDERS } from '../donneesSetup';
-import { linesOf, onScreen, rowsOf, same, trouble } from './donneesChecks';
+import { linesOf, noSeparator, onScreen, rowsOf, same, trouble } from './donneesChecks';
 
 const HEAD = ORDERS[0];
 const orders = ORDERS.slice(1).map((l) => l.split(';'));
@@ -13,7 +13,7 @@ const lost = (ctx: ExerciseCheckContext): string | undefined => trouble(ctx, 'fa
 const clients = (ctx: ExerciseCheckContext): string[] => onScreen(ctx).flatMap((l) => orders.map(([, c]) => c).filter((c) => new RegExp(`\\b${c}\\b`).test(l)));
 const extra = (ctx: ExerciseCheckContext): boolean => onScreen(ctx).some((l) => /Liège|Namur|Mons|ville|\b10[1-6]\b/.test(l));
 const twoColumns = (ctx: ExerciseCheckContext): boolean =>
-  same(clients(ctx), orders.map(([, c]) => c)) && !extra(ctx) && orders.every(([, client, , amount]) => onScreen(ctx).some((l) => l.includes(client) && new RegExp(`\\b${amount}\\b`).test(l)));
+  same([...clients(ctx)].sort(), orders.map(([, c]) => c).sort()) && !extra(ctx) && orders.every(([, client, , amount]) => onScreen(ctx).some((l) => l.includes(client) && new RegExp(`\\b${amount}\\b`).test(l)));
 const titled = (ctx: ExerciseCheckContext): boolean => ctx.env !== 'windows' && onScreen(ctx).some((l) => /client|montant|numero/.test(l));
 
 export const colonnes: Lesson = {
@@ -93,8 +93,10 @@ export const colonnes: Lesson = {
         check: twoColumns,
         warn: (ctx) => {
           if (lost(ctx)) return lost(ctx);
+          if (ctx.env === 'windows' && /^\s*(?:get-content|gc|cat|type)\b[^|]*\|/i.test(ctx.command)) return '`Get-Content` donne des lignes de texte, sans colonnes. Lisez le fichier avec la commande faite pour les CSV.';
+          if (noSeparator(ctx)) return noSeparator(ctx);
           if (clients(ctx).length < orders.length) return undefined;
-          return extra(ctx) ? 'Tout le monde est là, avec des colonnes en trop. Gardez le client et le montant.' : 'Les clients sont là : ajoutez le montant.';
+          return extra(ctx) ? 'Tout le monde est là, avec des colonnes en trop. Gardez le client et le montant.' : orders.every(([, , , amount]) => onScreen(ctx).some((l) => new RegExp(`\\b${amount}\\b`).test(l))) ? 'Le client et son montant doivent être sur la même ligne.' : 'Les clients sont là : ajoutez le montant.';
         },
       },
       {
@@ -105,7 +107,9 @@ export const colonnes: Lesson = {
         check: (ctx) => same([...clients(ctx)].sort(), [...BIG].sort()) && !titled(ctx),
         warn: (ctx) => {
           if (lost(ctx)) return lost(ctx);
+          if (noSeparator(ctx)) return noSeparator(ctx);
           const seen = clients(ctx);
+          if (!seen.length && ['101', '104', '105', '106'].every((n) => onScreen(ctx).some((l) => l.includes(n))) && !onScreen(ctx).some((l) => /\b10[23]\b/.test(l))) return 'Ce sont les bonnes factures : affichez aussi le client.';
           if (same([...seen].sort(), [...BIG].sort())) return 'Les bonnes factures, avec la ligne de titre en plus : dites à `awk` de sauter la ligne 1.';
           if (ctx.env === 'windows' && seen.length === orders.length && /-gt|-ge/i.test(ctx.command)) return '80 et 45 sont passés : PowerShell a comparé des textes. Transformez le montant en nombre avant de comparer.';
           return seen.length > 0 && seen.length < BIG.length ? 'Il manque des factures : quatre dépassent 100 euros.' : undefined;
@@ -119,7 +123,8 @@ export const colonnes: Lesson = {
         warn: (ctx) => {
           if (lost(ctx)) return lost(ctx);
           const rows = rowsOf(ctx.state, 'liege.csv');
-          if (!rows.length) return onScreen(ctx).length === LIEGE.length && clients(ctx).length === 3 ? 'C\'est le bon résultat, mais à l\'écran seulement : enregistrez-le dans `liege.csv`.' : undefined;
+          if (!rows.length) return same([...clients(ctx)].sort(), ['Adam', 'Durand', 'Lopez']) && (ctx.env === 'windows' || onScreen(ctx).length === LIEGE.length) ? 'C\'est le bon résultat, mais à l\'écran seulement : enregistrez-le dans `liege.csv`.' : undefined;
+          if (ctx.env !== 'windows' && !rows.some((l) => l.includes(';'))) return 'Les points-virgules ont disparu : dans `print`, la virgule met une espace. Sans `{ print … }`, `awk` garde la ligne entière.';
           if (linesOf(ctx.state, 'liege.csv').some((l) => /^-+ |^\s*numero\s+(?:client|:)/.test(l))) return 'Le fichier contient le dessin de l\'écran, pas un CSV. Utilisez la commande d\'export de la théorie.';
           if (rows[0].includes(',')) return 'Le séparateur est devenu une virgule : indiquez le point-virgule à l\'export aussi.';
           return same(rows, LIEGE.slice(1)) ? 'Les factures sont là, mais sans la ligne de titre : un tableur ne saurait plus nommer les colonnes.' : '`liege.csv` n\'est pas encore juste : une ligne de titre, puis trois factures, avec leurs quatre colonnes.';

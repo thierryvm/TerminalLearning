@@ -37,6 +37,7 @@ export interface SedDialect { extended: boolean; mac: boolean }
 
 class Reader {
   private i = 0;
+  private nested = 0;
   constructor(private readonly s: string, private readonly at: number, private readonly dialect: SedDialect) {}
 
   /** `gnu` with its place in the script; macOS names the script and the line. */
@@ -47,6 +48,7 @@ class Reader {
   private blanks(): void { while (this.s[this.i] === ' ' || this.s[this.i] === '\t') this.i++; }
 
   all(nested = false): SedCommand[] {
+    if (nested && ++this.nested > 200) throw new SedProblem('unsupported');
     const found: SedCommand[] = [];
     for (;;) {
       while (/[\s;]/.test(this.s[this.i] ?? '')) this.i++;

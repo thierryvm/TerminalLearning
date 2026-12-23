@@ -20,7 +20,7 @@ export function general(n: number, digits = 6): string {
 
 export function awkText(v: AwkValue): string {
   if (v === null) return '';
-  if (typeof v === 'number') return Number.isInteger(v) && Math.abs(v) < 1e16 ? String(v === 0 ? 0 : v) : general(v);
+  if (typeof v === 'number') return Number.isInteger(v) && Math.abs(v) <= 2 ** 63 ? String(BigInt(v)) : general(v);
   return typeof v === 'string' ? v : v.typed;
 }
 
@@ -55,11 +55,12 @@ export const BYTES: AwkUnits = {
 /** `printf`: `%s`, `%d`, `%.2f`, `%-10s`, `%05d`… */
 export function awkFormat(text: string, values: AwkValue[], units: AwkUnits, called: 'printf' | 'sprintf'): string {
   let next = 0;
-  return text.replace(/%([-+ 0#]*)(\d{0,4})(?:\.(\d{0,3}))?([a-zA-Z%]|$)/g, (_, flags: string, width: string, precision: string | undefined, kind: string) => {
+  return text.replace(/%([-+ 0#]*)(\d{0,4})(?:\.(\d{0,3}))?([\s\S]|$)/g, (_, flags: string, width: string, precision: string | undefined, kind: string) => {
     if (kind === '%') return '%';
-    if (!/[dicsfFgGeExXou]/.test(kind) || !kind) throw new AwkProblem('unsupported');
     if (next >= values.length) throw new AwkProblem('error', `not enough arguments passed to ${called}("${text}")`);
+    if (!/[dicsfFgGeExXou]/.test(kind) || !kind || flags.includes('#') || (precision !== undefined && /[dicxXou]/.test(kind))) throw new AwkProblem('unsupported');
     const v = values[next++];
+    if (/[dicxXou]/.test(kind) && typeof v === 'number' && !Number.isFinite(v)) throw new AwkProblem('unsupported');
     const digits = precision === undefined ? undefined : Number(precision || 0);
     if (digits !== undefined && digits > 60) throw new AwkProblem('unsupported');
     let shown: string;
@@ -68,10 +69,10 @@ export function awkFormat(text: string, values: AwkValue[], units: AwkUnits, cal
     else {
       const n = awkNumber(v);
       const whole = Math.trunc(n);
-      if (/[di]/.test(kind)) shown = String(whole === 0 ? 0 : whole);
+      if (/[di]/.test(kind)) { if (Math.abs(whole) > 2 ** 63) throw new AwkProblem('unsupported'); shown = String(BigInt(whole)); }
       else if (/[xXou]/.test(kind)) { if (whole < 0) throw new AwkProblem('unsupported'); shown = whole.toString(kind === 'o' ? 8 : kind === 'u' ? 10 : 16); if (kind === 'X') shown = shown.toUpperCase(); }
       else if (/f/i.test(kind)) shown = fixed(n, digits ?? 6);
-      else if (/g/i.test(kind)) shown = general(n, digits ?? 6);
+      else if (/g/i.test(kind)) { shown = general(n, digits ?? 6); if (kind === 'G') shown = shown.toUpperCase(); }
       else shown = n.toExponential(digits ?? 6).replace(/e([-+])(\d)$/, 'e$10$2');
       if (flags.includes('+') && n >= 0) shown = `+${shown}`; else if (flags.includes(' ') && n >= 0) shown = ` ${shown}`;
     }

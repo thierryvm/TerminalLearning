@@ -1,7 +1,7 @@
 /** Mission of « Données & calculs »: a weekly report, with no command given. English in i18n/lessons/donnees-2.ts. */
 import type { ExerciseCheckContext, Lesson } from '../curriculum';
 import { WEEK_10, WEEK_11, weeks } from '../donneesSetup';
-import { linesOf, onScreen, pairs, rowsOf, same, trouble } from './donneesChecks';
+import { fileOf, linesOf, onScreen, pairs, rowsOf, same, trouble } from './donneesChecks';
 
 const CLEAN = WEEK_10.map((l) => l.replace('Liege', 'Liège'));
 const COUNTS = { Liege: 2, 'Liège': 2, Namur: 3, Mons: 1 };
@@ -17,6 +17,7 @@ const amounts = (ctx: ExerciseCheckContext): string[] => onScreen(ctx).flatMap((
 
 function reportTrouble(ctx: ExerciseCheckContext, name: string, withCancelled: Record<string, number>, right: Record<string, number>): string | undefined {
   const lines = linesOf(ctx.state, name);
+  if (!lines.length && fileOf(ctx.state, name) !== undefined) return 'Le rapport est vide : aucune ligne n\'est passée. Dans ce fichier, le statut s\'écrit `payee`, sans accent.';
   if (!lines.length) return pairs(onScreen(ctx), right) ? `C'est le bon résultat, mais à l'écran seulement : enregistrez-le dans \`${name}\`.` : undefined;
   if (lines.some((l) => l.includes('Liege'))) return 'Liège apparaît encore sous deux noms : il faut corriger l\'orthographe avant de compter.';
   if (pairs(lines, withCancelled)) return 'Ces totaux comptent aussi les ventes annulées : cet argent n\'est jamais entré dans la caisse.';
@@ -99,7 +100,7 @@ export const missionDonnees: Lesson = {
         instruction: 'Lundi suivant. Même rapport pour `ventes-s11.csv`, dans `rapport-s11.txt`. La caisse n\'a pas été réparée.',
         hint: 'Rien de nouveau : corriger, garder les ventes payées, additionner par ville. Reprenez vos commandes avec la flèche du haut.',
         check: (ctx) => pairs(linesOf(ctx.state, 'rapport-s11.txt'), REPORT_11),
-        warn: (ctx) => lost(ctx) ?? reportTrouble(ctx, 'rapport-s11.txt', { 'Liège': 250, Namur: 130, Mons: 580 }, REPORT_11),
+        warn: (ctx) => lost(ctx) ?? (pairs(linesOf(ctx.state, 'rapport.txt'), REPORT_11) ? 'Ce rapport est allé dans `rapport.txt`, à la place de celui de la semaine 10. Écrivez-le dans `rapport-s11.txt`, puis refaites le premier.' : undefined) ?? reportTrouble(ctx, 'rapport-s11.txt', { 'Liège': 250, Namur: 130, Mons: 580 }, REPORT_11),
       },
     ],
     setup: weeks,

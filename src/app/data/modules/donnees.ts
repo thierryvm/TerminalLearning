@@ -7,7 +7,7 @@ import type { ExerciseCheckContext, Lesson, Module } from '../curriculum';
 import { replaceText, SHOP, SITE } from '../donneesSetup';
 import { inHomeDir } from '../exerciseSteps';
 import { calculer } from './donneesCalculer';
-import { fileOf, linesOf, onScreen, same } from './donneesChecks';
+import { copyOf, fileOf, linesOf, onScreen, same } from './donneesChecks';
 import { colonnes } from './donneesColonnes';
 import { missionDonnees } from './donneesMission';
 
@@ -18,9 +18,14 @@ const port = (ctx: ExerciseCheckContext): string | undefined => conf(ctx).find((
 /** Whatever the port: the addresses are all secure. */
 const secured = (lines: string[]): boolean => same(lines.filter((l) => !l.startsWith('port')), SECURE.slice(0, 4));
 
+/** The last command that wrote 443 looked for any number, not for 8080. */
+const anyNumber = (ctx: ExerciseCheckContext): boolean => !/8080/.test([...ctx.prevState.commandHistory, ctx.command].filter((c) => /443/.test(c)).pop() ?? '');
+
 const FIRST = 'La ligne `secours` contient deux adresses, et une seule a changé : par défaut, seul le premier de chaque ligne est remplacé.';
 function confTrouble(ctx: ExerciseCheckContext): string | undefined {
   if (!inHomeDir(ctx.state, SHOP)) return 'Vous avez quitté le dossier de l\'exercice : revenez-y avec `cd ~/boutique`.';
+  if (conf(ctx).length === 0 && copyOf(ctx.state, SITE, [])) return 'L\'ancienne version est à l\'abri dans une copie : recréez `site.conf` à partir d\'elle.';
+  if (fileOf(ctx.state, 'site.conf') === undefined) return '`site.conf` a disparu. Cliquez sur « Réinitialiser » pour le retrouver.';
   if (conf(ctx).length === 0) return `\`site.conf\` est vide ou a disparu : un \`>\` vers le fichier qu'on lit le vide avant la lecture. Cliquez sur « Réinitialiser » pour le retrouver.`;
   if (conf(ctx).some((l) => l.includes('httpss'))) return `Le remplacement a été fait deux fois : \`httpss\` ne mène nulle part. Cliquez sur « Réinitialiser » pour le retrouver.`;
   return undefined;
@@ -124,7 +129,8 @@ const remplacer: Lesson = {
         warn: (ctx) => {
           if (confTrouble(ctx)) return confTrouble(ctx);
           if (same(conf(ctx), FIRST_ONLY)) return `La ligne \`secours\` contient deux adresses, et une seule a changé : par défaut, seul le premier de chaque ligne est remplacé. Cliquez sur « Réinitialiser » pour le retrouver.`;
-          if (!secured(conf(ctx))) return undefined;
+          if (!secured(conf(ctx))) return same(conf(ctx), SITE) ? undefined : 'Les adresses ne sont pas justes : chacune doit commencer par `https://`. Reprenez l\'ancienne version, puis refaites le remplacement.';
+          if (copyOf(ctx.state, SITE, ['site.conf.bak'])) return '`site.conf` est à jour, et une copie de l\'ancienne version existe déjà sous un autre nom. Renommez-la en `site.conf.bak`.';
           return fileOf(ctx.state, 'site.conf.bak') === undefined
             ? `\`site.conf\` est à jour, mais il n'y a pas de copie de l'ancienne version. Cliquez sur « Réinitialiser » pour le retrouver.`
             : `La copie ne contient plus l'ancienne version : elle a été faite trop tard. Cliquez sur « Réinitialiser » pour le retrouver.`;
@@ -133,12 +139,13 @@ const remplacer: Lesson = {
       {
         instruction: 'Dans `site.conf`, le port doit maintenant valoir `443`. Cherchez un nombre quelconque après `port=`, pas `8080` : votre commande servira aussi aux autres sites.',
         hint: 'La théorie cherche un nombre, quel qu\'il soit, devant le mot euros. Ici, il est derrière `port=`.',
-        check: (ctx) => port(ctx) === 'port=443' && secured(conf(ctx)) && !/8080/.test(ctx.command),
+        check: (ctx) => port(ctx) === 'port=443' && secured(conf(ctx)) && anyNumber(ctx),
         warn: (ctx) => {
           if (confTrouble(ctx)) return confTrouble(ctx);
-          if (port(ctx) === 'port=443' && /8080/.test(ctx.command)) return 'Le port est juste, mais votre commande ne sert qu\'à ce fichier. Remettez `port=8080` de la même façon, puis cherchez un nombre quelconque.';
+          if (!secured(conf(ctx))) return 'D\'autres lignes que celle du port ont changé : le motif est trop large. Reprenez la version d\'avant, puis visez `port=` et son nombre.';
+          if (port(ctx) === 'port=443' && !anyNumber(ctx)) return 'Le port est juste, mais votre commande ne sert qu\'à ce fichier. Refaites le remplacement en cherchant un nombre quelconque.';
           if (port(ctx) !== 'port=8080' && port(ctx) !== 'port=443') return `La ligne du port est devenue \`${port(ctx) ?? 'introuvable'}\` : le motif a pris trop, ou pas assez. Corrigez-la avec un autre remplacement.`;
-          return onScreen(ctx).includes('port=443') ? 'C\'est le bon résultat, mais à l\'écran seulement : modifiez maintenant le fichier.' : undefined;
+          return port(ctx) !== 'port=443' && onScreen(ctx).includes('port=443') ? 'C\'est le bon résultat, mais à l\'écran seulement : modifiez maintenant le fichier.' : undefined;
         },
       },
     ],

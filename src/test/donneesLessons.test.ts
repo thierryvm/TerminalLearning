@@ -94,6 +94,55 @@ describe('calculer', () => {
   });
 });
 
+/** Found by a review that typed other answers (23 December 2026). */
+describe('right answers once refused, wrong ones once accepted, advice once missing', () => {
+  const [SHOW, APPLY] = ["sed 's/http:/https:/g' site.conf", "sed -i.bak 's/http:/https:/g' site.conf"];
+  it('a too precise pattern does not pass with the next command, nor a pattern too wide', () => {
+    const only = [SHOW, APPLY, "sed -i.v2 's/port=8080/port=443/' site.conf", 'ls'];
+    expect(play('remplacer', 'linux', only).index).toBe(2);
+    expect(play('remplacer', 'linux', only).warn).toContain('nombre quelconque');
+    expect(play('remplacer', 'linux', [...only, "sed -i.v3 's/port=[0-9]*/port=443/' site.conf"]).index).toBe(3);
+    for (const wide of ['s/=.*/=443/', 's/[0-9]*/443/']) expect(play('remplacer', 'linux', [SHOW, APPLY, `sed -i.v2 '${wide}' site.conf`, 'cat site.conf']).warn, wide).toContain('trop large');
+  });
+  it('PowerShell: $1443 is no group, ${1}443 is', () => {
+    const start = ["(Get-Content site.conf) -replace 'http:', 'https:'", "cp site.conf site.conf.bak; (Get-Content site.conf) -replace 'http:', 'https:' | Set-Content site.conf"];
+    expect(play('remplacer', 'windows', [...start, "(Get-Content site.conf) -replace '(port=)\\d+', '$1443' | Set-Content site.conf"]).index).toBe(2);
+    expect(play('remplacer', 'windows', [...start, "(Get-Content site.conf) -replace '(port=)\\d+', '${1}443' | Set-Content site.conf"]).index).toBe(3);
+  });
+  it('sees the old version under its other names', () => {
+    expect(play('remplacer', 'linux', [SHOW, 'mv site.conf site.conf.bak']).warn).toContain('à partir d');
+    expect(play('remplacer', 'linux', [SHOW, 'mv site.conf site.conf.bak', "sed 's/http:/https:/g' site.conf.bak > site.conf"]).index).toBe(2);
+    expect(play('remplacer', 'linux', [SHOW, "sed -i.old 's/http:/https:/g' site.conf"]).warn).toContain('Renommez-la');
+    expect(play('remplacer', 'linux', [SHOW, "sed -i.old 's/http:/https:/g' site.conf", 'mv site.conf.old site.conf.bak']).index).toBe(2);
+    expect(play('remplacer', 'linux', [SHOW, "sed -i.bak 's/http/https:/g' site.conf"]).warn).toContain('ne sont pas justes');
+  });
+  it('takes the two columns in any order of lines', () => {
+    expect(play('colonnes', 'linux', ["cut -d';' -f2,4 factures.csv | sort"]).index).toBe(1);
+    expect(play('colonnes', 'linux', ["awk -F';' '{ print $4, $2 }' factures.csv | sort -n"]).index).toBe(1);
+    expect(play('colonnes', 'windows', ["Import-Csv factures.csv -Delimiter ';' | Select-Object client, montant | Sort-Object client"]).index).toBe(1);
+    expect(play('colonnes', 'linux', ["awk -F';' '{ print $2; print $4 }' factures.csv"]).warn).toContain('même ligne');
+  });
+  it('names the separator nobody gave, and text without columns', () => {
+    for (const c of ["awk '{ print $2, $4 }' factures.csv", 'cut -f2,4 factures.csv']) expect(play('colonnes', 'linux', [c]).warn, c).toContain('séparateur');
+    for (const c of ["awk 'BEGIN { FS = \";\" } { print $2 }' factures.csv", "cut -d ';' -f2 factures.csv", "awk -F\\; '{ print $2 }' factures.csv", 'awk -F ";" "{ print }" factures.csv']) expect(play('colonnes', 'linux', [c]).warn ?? '', c).not.toContain('séparateur');
+    expect(play('colonnes', 'windows', ['Import-Csv factures.csv | Select-Object client, montant']).warn).toContain('séparateur');
+    expect(play('colonnes', 'windows', ['Get-Content factures.csv | Select-Object client, montant']).warn).toContain('sans colonnes');
+    expect(play('calculer', 'linux', ["awk '{ total += $4 } END { print total }' ventes.csv"]).warn).toContain('séparateur');
+  });
+  it('colonnes: the number of the invoice alone, the lost semicolons, the screen only', () => {
+    const two = "cut -d';' -f2,4 factures.csv";
+    expect(play('colonnes', 'linux', [two, "awk -F';' 'NR > 1 && $4 > 100 { print $1 }' factures.csv"]).warn).toContain('affichez aussi le client');
+    expect(play('colonnes', 'linux', [two, "awk -F';' 'NR > 1 && $4 > 100' factures.csv", "awk -F';' 'NR == 1 || $3 == \"Liège\" { print $1, $2, $3, $4 }' factures.csv > liege.csv"]).warn).toContain('points-virgules');
+    expect(play('colonnes', 'windows', ["$f = Import-Csv factures.csv -Delimiter ';'", '$f | Select-Object client, montant', '$f | Where-Object { [int]$_.montant -gt 100 }', "$f | Where-Object ville -eq 'Liège'"]).warn).toContain("à l'écran seulement");
+  });
+  it('mission: an empty report, and the first one overwritten', () => {
+    const start = ["cut -d';' -f3 ventes-s10.csv | sort | uniq -c", "sed 's/Liege/Liège/' ventes-s10.csv > propre.csv"];
+    const sums = (status: string, from: string, to: string) => `awk -F';' '$5 == "${status}" { t[$3] += $4 } END { for (v in t) print v, t[v] }' ${from} > ${to}`;
+    expect(play('mission-donnees', 'linux', [...start, sums('payée', 'propre.csv', 'rapport.txt')]).warn).toContain('sans accent');
+    expect(play('mission-donnees', 'linux', [...start, sums('payee', 'propre.csv', 'rapport.txt'), "grep payee propre.csv | sort -t';' -k4 -rn | head -3", "sed 's/Liege/Liège/' ventes-s11.csv > p11.csv", sums('payee', 'p11.csv', 'rapport.txt')]).warn).toContain('semaine 10');
+  });
+});
+
 describe('mission-donnees', () => {
   const ID = 'mission-donnees';
   const [COUNT, CLEAN] = ["cut -d';' -f3 ventes-s10.csv | sort | uniq -c", "sed 's/Liege/Liège/' ventes-s10.csv > propre.csv"];

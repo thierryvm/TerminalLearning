@@ -44,8 +44,21 @@ const LATER = new Set(['getline', 'function', 'func', 'return', 'nextfile', 'mat
 const OPS = /^(?:\*\*=|\*\*|&&|\|\||\+\+|--|[-+*/%^]=|[<>=!]=|!~|>>|[-+*/%^<>=!~?:,;(){}[\]$|])/;
 
 function escaped(text: string): string {
+  // `\x41`, `\303`: a letter by its number.
+  if (/(?<!\\)(?:\\\\)*\\[x0-7]/.test(text)) throw new AwkProblem('unsupported');
   return text.replace(/\\(.)/gs, (all, c: string) => ({ n: '\n', t: '\t', r: '\r', '"': '"', '\\': '\\', '/': '/' } as Record<string, string>)[c] ?? all);
 }
+
+/** `sum($4)`, `t($2) += 1`: awk has no such function, and a table takes square brackets. */
+function notAFunction(program: string, open: number, name: string, line: number, mac: boolean, before: Token[]): AwkProblem {
+  if (/\bfunc(?:tion)?\b/.test(program) || before.some((t) => t.k === 'name' && t.v === name)) return new AwkProblem('unsupported');
+  const after = /^\([^()]*\)\s*([-+*/%^]?=(?!=)|\+\+|--)/.exec(program.slice(open))?.[1];
+  if (after) return new AwkProblem('syntax', `syntax error at or near ${after}`, line);
+  return mac ? new AwkProblem('error', `calling undefined function ${name}`) : new AwkProblem('syntax', `function ${name} never defined`, program.split('\n').length + 1);
+}
+
+/** Past this, reading `1+1+1…` would fill the stack. */
+const MAX_TOKENS = 2000;
 
 function tokens(program: string, mac: boolean): Token[] {
   const found: Token[] = [];
@@ -79,7 +92,7 @@ function tokens(program: string, mac: boolean): Token[] {
     if (name) {
       if (LATER.has(name)) throw new AwkProblem('unsupported');
       const k = WORDS.has(name) ? 'word' : AWK_FUNCTIONS.has(name) ? 'call' : 'name';
-      if (k === 'name' && program[i + name.length] === '(') throw new AwkProblem('unsupported');
+      if (k === 'name' && program[i + name.length] === '(') throw notAFunction(program, i + name.length, name, line, mac, found);
       add(k, name, name.length);
       continue;
     }
@@ -90,6 +103,7 @@ function tokens(program: string, mac: boolean): Token[] {
     add('op', op === '**' ? '^' : op === '**=' ? '^=' : op, op.length);
   }
   found.push({ k: 'end', v: '', line });
+  if (found.length > MAX_TOKENS) throw new AwkProblem('unsupported');
   return found;
 }
 
@@ -270,7 +284,7 @@ class Parser {
       if (!op) return test;
       if (!['field', 'name', 'item'].includes(test.k)) {
         // `$2 == "x" && n = 1`, `!x = y`: rare, and read differently from one awk to the next.
-        if (test.k === 'binary' || test.k === 'unary') throw new AwkProblem('unsupported');
+        if (test.k === 'binary' || test.k === 'unary') throw new AwkProblem('unsupported', op === '=' ? 'equal' : '');
         this.fail();
       }
       this.i++;

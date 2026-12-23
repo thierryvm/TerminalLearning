@@ -1,7 +1,7 @@
 /** Third lesson of « Données & calculs »: sums, averages, totals by group. English in i18n/lessons/donnees-2.ts. */
 import type { ExerciseCheckContext, Lesson } from '../curriculum';
 import { compute, SALES } from '../donneesSetup';
-import { answers, onScreen, pairs, trouble } from './donneesChecks';
+import { answers, noSeparator, onScreen, pairs, trouble } from './donneesChecks';
 
 const TOTAL = 500;
 const AVERAGE = 100;
@@ -98,14 +98,14 @@ export const calculer: Lesson = {
         hint: 'Une addition ligne après ligne, affichée à la fin. Le montant est la quatrième colonne.',
         hintByEnv: { windows: 'La somme d\'une colonne. Gardez d\'abord le tableau dans une variable, avec le bon séparateur.' },
         check: (ctx) => answers(ctx, TOTAL),
-        warn: (ctx) => lost(ctx) ?? glued(ctx),
+        warn: (ctx) => lost(ctx) ?? noSeparator(ctx) ?? glued(ctx),
       },
       {
         instruction: 'Affichez le montant moyen d\'une vente.',
         hint: 'Il faut compter les ventes en plus d\'additionner. Le titre n\'est pas une vente.',
         hintByEnv: { windows: 'Le même outil que pour la somme, avec un autre calcul.' },
         check: (ctx) => answers(ctx, AVERAGE),
-        warn: (ctx) => lost(ctx) ?? (onScreen(ctx).some((l) => /\b83[.,]3/.test(l)) ? 'Vous avez divisé par 6 au lieu de 5 : la ligne de titre a été comptée comme une vente.' : undefined),
+        warn: (ctx) => lost(ctx) ?? noSeparator(ctx) ?? (onScreen(ctx).some((l) => /\b83[.,]3/.test(l)) ? 'Vous avez divisé par 6 au lieu de 5 : la ligne de titre a été comptée comme une vente.' : undefined),
       },
       {
         instruction: 'Affichez le total de chaque vendeur (`vendeur`) : son nom et son montant, une ligne par personne.',
@@ -113,7 +113,8 @@ export const calculer: Lesson = {
         hintByEnv: { windows: 'Un paquet par vendeur, puis une somme dans chaque paquet.' },
         check: (ctx) => pairs(onScreen(ctx), BY_SELLER) && !titleRow(ctx),
         warn: (ctx) => {
-          if (lost(ctx) ?? glued(ctx)) return lost(ctx) ?? glued(ctx);
+          const first = lost(ctx) ?? noSeparator(ctx) ?? glued(ctx);
+          if (first) return first;
           if (titleRow(ctx)) return 'Le mot `vendeur` a eu droit à son tiroir : sautez la ligne de titre.';
           return pairs(onScreen(ctx), { Lina: 2, Noah: 2, Sacha: 1 }) ? 'C\'est le nombre de ventes de chacun. Additionnez les montants.' : undefined;
         },

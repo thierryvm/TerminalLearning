@@ -11,6 +11,8 @@ function cells(text: string, by: string): (string | null)[][] {
   let i = 0;
   while (i <= text.length) {
     let value = '';
+    // `Pain, 2.50`: the space after the comma is not part of the value.
+    while (text[i] !== by && (text[i] === ' ' || text[i] === '\t')) i++;
     if (text[i] === '"') {
       for (i++; i < text.length; i++) {
         if (text[i] !== '"') { value += text[i]; continue; }

@@ -5,7 +5,8 @@ import { helpNote, textLines, waitsForKeyboard, type ReadText, type TextToolResu
 
 /** `awk`: a practical part of the language. The messages are those of mawk on Ubuntu, and of macOS's own awk. */
 
-const NOTE = 'Cette écriture de awk n\'est pas simulée dans ce terminal d\'entraînement. Elle fonctionne dans un vrai terminal.';
+const NOTE = 'Cette écriture de awk n\'est pas simulée dans ce terminal d\'entraînement. Vérifiez-la, ou reprenez celle de la leçon.';
+const EQUAL = 'Dans awk, `=` range une valeur et `==` compare deux valeurs. Pour une condition, écrivez `==`.';
 const LONG = 'Ce programme awk travaille trop longtemps pour ce terminal d\'entraînement : il s\'arrête ici. Une boucle ne se termine peut-être jamais.';
 
 const error = (text: string): OutputLine => ({ text, type: 'error' });
@@ -84,6 +85,6 @@ export function runAwk(args: string[], stdin: string | undefined, read: ReadText
     if (!(e instanceof AwkProblem)) throw e;
     status = e.kind === 'unsupported' ? 1 : 2;
     if (e.kind === 'syntax') return done(syntaxMessage(e, mac));
-    return done(e.kind === 'error' ? (mac ? `awk: ${e.message}\n source line number 1` : `awk: run time error: ${e.message}\n${run?.place() ?? ''}`).split('\n').map(error) : [{ text: e.message === 'long' ? LONG : NOTE, type: 'info' }]);
+    return done(e.kind === 'error' ? (mac ? `awk: ${e.message}\n source line number 1` : `awk: run time error: ${e.message}\n${run?.place() ?? ''}`).split('\n').map(error) : [{ text: e.message === 'long' ? LONG : e.message === 'equal' ? EQUAL : NOTE, type: 'info' }]);
   }
 }

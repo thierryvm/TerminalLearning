@@ -2189,7 +2189,7 @@ function runPsFunction(name: string, body: string, args: string[], state: Termin
 /** Whether a script or a function needs values: parameters, blocks, `$args[0]`. */
 const hasPsBlocks = (content: string): boolean => /\$args\s*[.[]|^\s*exit\b/im.test(content) || content.split('\n').some((line) => needsPsRun(line.trim()));
 
-const PS_UNSUPPORTED_NOTE: OutputLine = { text: "Cette écriture de PowerShell n'est pas simulée dans ce terminal d'entraînement. Elle fonctionne dans un vrai terminal.", type: 'info' };
+const PS_UNSUPPORTED_NOTE: OutputLine = { text: "Cette écriture de PowerShell n'est pas simulée dans ce terminal d'entraînement. Vérifiez-la, ou reprenez celle de la leçon.", type: 'info' };
 const PS_UNFINISHED_NOTE: OutputLine = { text: "La commande n'est pas finie : il manque de quoi fermer une parenthèse, une accolade ou un guillemet. Un vrai terminal attendrait la suite ; ici, écrivez tout sur une seule ligne.", type: 'info' };
 
 /** A file as PowerShell's scripts hold it. */
@@ -2323,7 +2323,7 @@ function runPsStatements(state: TerminalState, statements: PsStatement[], env: T
     if (call) run.body(statements, call.name, psArgsOf(call.args)); else run.all(statements);
     return done();
   } catch (e) {
-    if (e instanceof PsNotSimulated) return { ...done(PS_UNSUPPORTED_NOTE), unknown: true };
+    if (e instanceof PsNotSimulated) return { ...done(e.message ? { text: e.message, type: 'info' } : PS_UNSUPPORTED_NOTE), unknown: true };
     if (e instanceof PsTooDeep) return done(TOO_DEEP_NOTE);
     if (e instanceof PsError) return done({ text: `${e.category}: ${e.message}`, type: 'error' });
     throw e;
@@ -2708,6 +2708,12 @@ function runLineEditor(state: TerminalState, cmd: 'sed' | 'awk', args: string[],
   for (const { path: typed, content } of writes) {
     const path = resolvePath(state, typed);
     const folder = getNode(root, path.slice(0, -1));
+    // `sed -i.bak/x`, or a folder already named `f.bak`: the copy cannot take that name.
+    const why = folder?.type !== 'directory' ? 'No such file or directory' : getNode(root, path)?.type === 'directory' ? 'Is a directory' : null;
+    if (why) {
+      const from = writes[writes.findIndex((w) => w.path === typed) + 1]?.path ?? typed;
+      return { lines: [...lines, { text: mac ? `sed: ${from}: ${why}` : `sed: cannot rename ${from}: ${why}`, type: 'error' }], newState: { ...state, root }, status: mac ? 1 : 4 };
+    }
     // sed writes a new file beside the old one, then swaps them: the folder must let it.
     if (writeRefused(state, folder, env)) {
       const text = mac ? `sed: ${typed}: Permission denied` : `sed: couldn't open temporary file ${typed.includes('/') ? typed.replace(/[^/]*$/, '') : './'}sedQ3xTfW: Permission denied`;

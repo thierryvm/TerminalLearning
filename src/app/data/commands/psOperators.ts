@@ -107,10 +107,16 @@ export function psCompare(name: string, a: PsValue, b: PsValue): PsValue {
       return psText(v).split(by); });
     case 'replace': {
       const [from, to = ''] = psList(b).map(psText);
-      // `$1` is the first group in both languages; `$0`, the whole match, is `$&` here.
-      if (/\$[{`'+_&]/.test(to)) throw new PsNotSimulated();
-      const by = to.replace(/\$0(?!\d)/g, () => '$&');
+      if (/\$(?:[`'+_]|\{(?!\d+\}))/.test(to)) throw new PsNotSimulated();
       const pattern = compile(from ?? '', exact, 'g');
+      const groups = new RegExp(`${pattern.source}|`, pattern.flags).exec('')!.length - 1;
+      // .NET takes every digit after `$`: `$1443` is group 1443, and stays as it is when there is none. `${1}443` is group 1.
+      const by = to.replace(/\$(?:\$|&|(\d+)|\{(\d+)\})|\$/g, (all, plain?: string, bracketed?: string) => {
+        const n = plain ?? bracketed;
+        if (n === undefined) return all === '$$' || all === '$&' ? all : '$$';
+        if (Number(n) > groups) return all.replace(/\$/g, '$$$$');
+        return Number(n) === 0 ? '$&' : `$${n.replace(/^0+/, '').padStart(2, '0')}`;
+      });
       const change = (v: PsValue) => { afford(from ?? '', psText(v).length); return psText(v).replace(pattern, by); };
       return Array.isArray(a) ? a.map(change) : change(a);
     }

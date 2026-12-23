@@ -1,12 +1,14 @@
 import { AwkProblem, type AwkExpr, type AwkRule, type AwkStatement } from './awkSyntax';
 import { BYTES, CHARACTERS, awkCompare, awkFormat, awkNumber, awkText, awkTruth, type AwkUnits, type AwkValue } from './awkValue';
 import { grepPattern } from './grepPattern';
-import { affordsPattern } from './patternWork';
+import { affordsPattern, longestFirst } from './patternWork';
 
 /** Past these, the program is stopped: it runs in the learner's browser. */
 const MAX_STEPS = 2_000_000;
 const MAX_TEXT = 1_000_000;
 const MAX_WRITTEN = 20_000_000;
+/** Letters read again and again: `length(s)` in a loop, on a long text. */
+const MAX_READ = 20_000_000;
 
 type Jump = 'next' | 'exit' | 'break' | 'continue' | null;
 const MATHS: Record<string, (x: number) => number> = { int: Math.trunc, sqrt: Math.sqrt, exp: Math.exp, log: Math.log, sin: Math.sin, cos: Math.cos };
@@ -23,6 +25,7 @@ export class AwkRun {
   private fields: AwkValue[] = [];
   private steps = 0;
   private written = 0;
+  private readings = 0;
   ended = false;
 
   private readonly units: AwkUnits;
@@ -75,15 +78,17 @@ export class AwkRun {
   // ─── The line and its fields ───
 
   private setLine(line: string): void {
+    this.spend(line.length);
     this.line = line;
     this.fields = this.cut(line, awkText(this.vars.get('FS')!)).map((typed) => ({ typed }));
     this.vars.set('NF', this.fields.length);
   }
 
-  private join(): void { this.line = this.fields.map(awkText).join(awkText(this.vars.get('OFS')!)); this.vars.set('NF', this.fields.length); }
+  private join(): void { this.spend(this.fields.length); this.line = this.fields.map(awkText).join(awkText(this.vars.get('OFS')!)); this.vars.set('NF', this.fields.length); }
 
   private setCount(n: number): void {
     if (n < 0 || n > 10_000) throw new AwkProblem('unsupported');
+    this.spend(n);
     this.fields = Array.from({ length: Math.trunc(n) }, (_, i) => this.fields[i] ?? '');
     this.join();
   }
@@ -93,7 +98,7 @@ export class AwkRun {
     if (text === '') return [];
     if (by === '') return [...text];
     if ([...by].length === 1) return text.split(by === '\\' ? '\\' : by);
-    const pattern = this.pattern(by, text.length);
+    const pattern = this.pattern(by, text);
     const parts: string[] = [];
     let from = 0;
     for (const m of text.matchAll(new RegExp(pattern.source, `${pattern.flags}g`))) {
@@ -104,7 +109,11 @@ export class AwkRun {
     return [...parts, text.slice(from)];
   }
 
-  private pattern(source: string, length: number): RegExp {
+  private pattern(source: string, text: string): RegExp {
+    // mawk has no `\w`, `\s`, `\b` nor `\<`, refuses a lone `*`, and `.` is one byte there: `é` is two.
+    const bare = source.replace(/\[\^?\]?[^\]]*\]/g, 'a');
+    if (/\\[wWsSbB<>]|(?:^|[(|])[*+?]/.test(bare)) throw new AwkProblem('unsupported');
+    if (!this.mac && /[^\x00-\x7f]/.test(text) && /(?<!\\)\.(?![*+])/.test(bare)) throw new AwkProblem('unsupported');
     let known = this.patterns.get(source);
     if (!known) {
       // `/\t/`: awk reads the tab itself, `grep` does not.
@@ -113,13 +122,13 @@ export class AwkRun {
       known = new RegExp(made.source, made.flags);
       if (this.patterns.size < 200) this.patterns.set(source, known);
     }
-    if (!affordsPattern(known.source, length)) throw new AwkProblem('unsupported');
+    if (!affordsPattern(known.source, text.length)) throw new AwkProblem('unsupported');
     return known;
   }
 
   /** `/a/`, or a text used as a pattern. */
-  private patternOf(e: AwkExpr, length: number): RegExp {
-    return this.pattern(e.k === 'regex' ? e.source : awkText(this.value(e)), length);
+  private patternOf(e: AwkExpr, text: string): RegExp {
+    return this.pattern(e.k === 'regex' ? e.source : awkText(this.value(e)), text);
   }
 
   // ─── Statements ───
@@ -127,6 +136,17 @@ export class AwkRun {
   private count(size = 0): void {
     this.written += size;
     if (++this.steps > MAX_STEPS || size > MAX_TEXT || this.written > MAX_WRITTEN) throw new AwkProblem('unsupported', 'long');
+  }
+
+  /** What a step reads, when it is more than a few words. */
+  private spend(size: number): void {
+    if ((this.readings += size) > MAX_READ) throw new AwkProblem('unsupported', 'long');
+  }
+
+  private seen(v: AwkValue): AwkValue {
+    const text = typeof v === 'string' ? v : v !== null && typeof v === 'object' ? v.typed : '';
+    if (text.length > 100) this.spend(text.length);
+    return v;
   }
 
   private write(values: AwkValue[]): null {
@@ -168,6 +188,7 @@ export class AwkRun {
         }
         return null;
       case 'each':
+        this.spend(this.table(s.table).size);
         for (const key of [...this.table(s.table).keys()]) {
           this.setVariable(s.name, { typed: key });
           const jump = this.turn(s.body);
@@ -218,17 +239,18 @@ export class AwkRun {
   private value(e: AwkExpr): AwkValue {
     this.count();
     switch (e.k) {
-      case 'number': case 'text': return e.value;
-      case 'regex': return this.pattern(e.source, this.line.length).test(this.line) ? 1 : 0;
-      case 'field': return this.field(awkNumber(this.value(e.at)));
+      case 'number': return e.value;
+      case 'text': return this.seen(e.value);
+      case 'regex': return this.pattern(e.source, this.line).test(this.line) ? 1 : 0;
+      case 'field': return this.seen(this.field(awkNumber(this.value(e.at))));
       case 'name':
         if (this.tables.has(e.name)) throw new AwkProblem('unsupported');
-        return this.vars.get(e.name) ?? null;
+        return this.seen(this.vars.get(e.name) ?? null);
       case 'item': {
         const [table, key] = [this.table(e.name), this.key(e.keys)];
         // Reading an entry creates it: `for (k in t)` finds it afterwards.
         if (!table.has(key)) table.set(key, null);
-        return table.get(key)!;
+        return this.seen(table.get(key)!);
       }
       case 'in': return this.table(e.name).has(this.key(e.keys)) ? 1 : 0;
       case 'unary': {
@@ -264,7 +286,7 @@ export class AwkRun {
     const x = this.value(a);
     if (op === '~' || op === '!~') {
       const text = awkText(x);
-      return this.patternOf(b, text.length).test(text) === (op === '~') ? 1 : 0;
+      return this.patternOf(b, text).test(text) === (op === '~') ? 1 : 0;
     }
     const y = this.value(b);
     if (op === ' ') { const joined = awkText(x) + awkText(y); this.count(joined.length); return joined; }
@@ -329,11 +351,13 @@ export class AwkRun {
     const to: AwkExpr = args[2] ?? { k: 'field', at: { k: 'number', value: 0 } };
     const by = awkText(this.value(args[1]));
     const old = awkText(this.value(to));
-    const pattern = this.patternOf(args[0], old.length);
+    const pattern = this.patternOf(args[0], old);
+    const source = longestFirst(pattern.source);
+    if (source === null) throw new AwkProblem('unsupported');
     let times = 0;
     let end = -1;
     let size = 0;
-    const made = old.replace(new RegExp(pattern.source, `${pattern.flags}g`), (...m) => {
+    const made = old.replace(new RegExp(source, `${pattern.flags}g`), (...m) => {
       const match = m[0] as string;
       const offset = m[m.findIndex((x, i) => i > 0 && typeof x === 'number')] as number;
       if ((match === '' && offset === end) || (times && !all)) return match;
