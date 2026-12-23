@@ -46,10 +46,11 @@ describe('teacher guidance in two languages', () => {
     expect(frenchLeftovers(wordsOf(container))).toEqual([]);
   });
 
-  it('shows four steps, the last one marked as coming, and a labelled example', () => {
+  it('shows four steps, all available, and a labelled example', () => {
     renderIn('fr');
     expect(screen.getAllByRole('listitem')).toHaveLength(4);
-    expect(screen.getByText('Bientôt')).toBeInTheDocument();
+    // Every step works today, evaluation included.
+    expect(screen.queryByText('Bientôt')).toBeNull();
     expect(screen.getByText('Exemple')).toBeInTheDocument();
     expect(screen.getByText('Alex')).toBeInTheDocument();
   });
