@@ -30,6 +30,7 @@ import { AiTutorPanel, isAiTutorEnabled } from './ai/AiTutorPanel';
 import { buildLessonContent } from '../data/lessonContext';
 import { CareerPathLessonNote } from './paths/CareerPathLessonNote';
 import { BlockRenderer } from './lesson/LessonBlocks';
+import { LessonCommands } from './lesson/LessonCommands';
 import { requestVerifiedPass } from '@/lib/verify/requestVerifiedPass';
 import { VERIFIED_PASS_COPY, type VerifiedPassStatus } from '@/app/i18n/verifiedPass';
 import { useLocale } from '@/app/i18n/locale';
@@ -462,6 +463,8 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
                 )}
               </div>
             )}
+
+            <LessonCommands moduleId={moduleId} lessonId={lessonId} />
           </div>
 
           {/* Navigation — desktop only. On mobile the content pane is hidden
@@ -614,6 +617,7 @@ function LockedLessonPreview({ mod, lesson, moduleId, lessonId }: {
             <BlockRenderer key={i} block={block} env={selectedEnv} />
           ))}
         </div>
+        <LessonCommands moduleId={moduleId} lessonId={lessonId} />
       </div>
       </div>
       {/* The same Précédent / Suivant as an open lesson: a preview is never a dead end. */}

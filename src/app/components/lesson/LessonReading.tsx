@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import { getNextLesson, getPrevLesson, getLessonById, type Lesson, type Module } from '@/app/data/curriculum';
 import { stripInlineMarkdown } from '@/lib/renderInlineMarkdown';
 import { BlockRenderer } from './LessonBlocks';
+import { LessonCommands } from './LessonCommands';
 import { lessonTitle, moduleTitle } from '../../i18n/curriculum';
 import { localizeLesson } from '../../i18n/lessons';
 import { LESSON_READING_COPY } from '../../i18n/lessonReading';
@@ -53,6 +54,8 @@ export function LessonReading({ mod, lesson: source }: { mod: Module; lesson: Le
             </p>
           </section>
         )}
+
+        <LessonCommands moduleId={mod.id} lessonId={lesson.id} />
 
         <nav aria-label={t.neighbours} className="mt-8 flex flex-wrap justify-between gap-x-6 gap-y-1">
           {prev ? (
