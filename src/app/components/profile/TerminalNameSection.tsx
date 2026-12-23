@@ -5,10 +5,11 @@
  * apart from the name printed on certificates.
  */
 import { useId, useState, type FormEvent } from 'react';
-import { Check } from 'lucide-react';
+import { Check, Terminal } from 'lucide-react';
 
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
+import { TileHeading } from '../PageHeading';
 import { Input } from '../ui/input';
 import { useAuth } from '@/app/context/AuthContext';
 import { useEnvironment } from '@/app/context/EnvironmentContext';
@@ -50,9 +51,7 @@ export function TerminalNameSection() {
 
   return (
     <section className="mb-8" aria-labelledby={`${id}-heading`}>
-      <h2 id={`${id}-heading`} className="text-sm font-medium text-[var(--github-text-secondary)] font-mono uppercase tracking-wider mb-3">
-        {t.heading}
-      </h2>
+      <TileHeading id={`${id}-heading`} icon={Terminal} accent="emerald" title={t.heading} />
       <Card variant="tl-surface" className="px-5 py-4 gap-3">
         <form onSubmit={save} className="flex flex-col gap-3">
           <div className="flex flex-col gap-1.5">

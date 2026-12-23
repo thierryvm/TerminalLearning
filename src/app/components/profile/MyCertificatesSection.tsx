@@ -9,6 +9,7 @@ import { Award, Copy, ExternalLink, Trash2 } from 'lucide-react';
 
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
+import { TileHeading } from '../PageHeading';
 import { Input } from '../ui/input';
 import { useAuth } from '@/app/context/AuthContext';
 import { CERTIFICATES_COPY } from '@/app/i18n/certificates';
@@ -16,9 +17,6 @@ import { useLocale } from '@/app/i18n/locale';
 import { localizePath } from '@/app/i18n/paths';
 import { certificateDate } from '@/lib/certificates';
 import { useMyCertificates, type IssueError } from '@/lib/hooks/useMyCertificates';
-
-const headingClass =
-  'text-sm font-medium text-[var(--github-text-secondary)] font-mono uppercase tracking-wider mb-3';
 
 export function MyCertificatesSection() {
   const { loading, failed, certificates, busy, issue, remove } = useMyCertificates();
@@ -51,9 +49,7 @@ export function MyCertificatesSection() {
 
   return (
     <section className="mb-8" aria-labelledby="profile-certificates-heading">
-      <h2 id="profile-certificates-heading" className={headingClass}>
-        {m.heading}
-      </h2>
+      <TileHeading id="profile-certificates-heading" icon={Award} accent="amber" title={m.heading} />
       <Card variant="tl-surface" className="px-5 py-4 gap-3">
         <p className="text-sm text-[var(--github-text-secondary)]">{m.intro}</p>
         <div className="flex flex-col gap-1.5">

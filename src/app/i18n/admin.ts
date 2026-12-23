@@ -146,7 +146,7 @@ export const ADMIN_COPY: Record<Locale, AdminCopy> = {
       heading: 'Panneau administrateur',
       intro: 'Supervision et monitoring de la plateforme.',
       vercelLink: 'Voir analytics détaillées sur Vercel',
-      footnote: 'Drains custom analytics widget : Phase 9 v2 (post-deadline 10 juin).',
+      footnote: 'Drains custom analytics widget : Phase 9 v2.',
       liveData: 'Données live :',
       loading: 'Chargement…',
       loadFailed: 'Chargement impossible. Réessaie dans un instant.',
@@ -172,7 +172,7 @@ export const ADMIN_COPY: Record<Locale, AdminCopy> = {
       },
       heatmap: {
         title: 'Activité élèves',
-        description: (weeks) => `Leçons complétées par jour sur ${weeks} semaines (THI-77).`,
+        description: (weeks) => `Leçons complétées par jour sur ${weeks} semaines.`,
         ariaEmpty: (weeks) => `Aucune activité sur les ${weeks} dernières semaines.`,
         aria: (total, weeks, max) =>
           `Heatmap d'activité : ${total} leçons complétées sur les ${weeks} dernières semaines, jour le plus actif ${max}.`,
@@ -183,7 +183,7 @@ export const ADMIN_COPY: Record<Locale, AdminCopy> = {
     tickets: {
       heading: 'Signalements',
       intro:
-        'Bugs, suggestions et questions envoyés par les utilisateurs. Changez le statut pour suivre le traitement (chaque transition est journalisée).',
+        'Bugs, suggestions et questions envoyés par les utilisateurs. Change le statut pour suivre le traitement (chaque transition est journalisée).',
       filterAria: 'Filtrer par statut',
       all: (count) => `Tous (${count})`,
       loading: 'Chargement…',
@@ -246,7 +246,7 @@ export const ADMIN_COPY: Record<Locale, AdminCopy> = {
       heading: 'Administrator panel',
       intro: 'Supervision and monitoring of the platform.',
       vercelLink: 'See detailed analytics on Vercel',
-      footnote: 'Drains custom analytics widget: Phase 9 v2 (after the 10 June deadline).',
+      footnote: 'Drains custom analytics widget: Phase 9 v2.',
       liveData: 'Live data:',
       loading: 'Loading…',
       loadFailed: 'Loading failed. Try again in a moment.',
@@ -272,7 +272,7 @@ export const ADMIN_COPY: Record<Locale, AdminCopy> = {
       },
       heatmap: {
         title: 'Student activity',
-        description: (weeks) => `Lessons completed per day over ${weeks} weeks (THI-77).`,
+        description: (weeks) => `Lessons completed per day over ${weeks} weeks.`,
         ariaEmpty: (weeks) => `No activity over the last ${weeks} weeks.`,
         aria: (total, weeks, max) =>
           `Activity heatmap: ${total} lessons completed over the last ${weeks} weeks, busiest day ${max}.`,

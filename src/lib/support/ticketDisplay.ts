@@ -31,6 +31,14 @@ export const TICKET_STATUS_BADGE: Record<SupportTicketStatus, TicketBadgeVariant
   closed: 'pill-muted',
 };
 
+/** Colour of the lit top edge of a report card, matching its status badge. */
+export const TICKET_STATUS_ACCENT = {
+  open: 'amber',
+  in_progress: 'sky',
+  resolved: 'emerald',
+  closed: 'neutral',
+} as const satisfies Record<SupportTicketStatus, string>;
+
 export const TICKET_TYPE_LABELS: Record<SupportTicketType, string> = {
   bug: 'Bug',
   suggestion: 'Suggestion',

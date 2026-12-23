@@ -32,6 +32,7 @@ import { RequireRole } from './auth/RequireRole';
 import { Button } from './ui/button';
 import { Badge } from './ui/badge';
 import { Card } from './ui/card';
+import { PageHeading, TileHeading } from './PageHeading';
 import { isTestAccount } from '@/lib/testAccounts';
 import { usePendingTeachers } from '@/lib/hooks/usePendingTeachers';
 import { useUserRole } from '@/lib/hooks/useUserRole';
@@ -82,46 +83,34 @@ function InstitutionAdminPanelContent() {
         />
       </Helmet>
 
-      <header className="mb-8">
-        <div className="flex flex-wrap items-center gap-3 mb-2">
-          <span className="text-emerald-400" aria-hidden="true">
-            <ShieldUser size={24} />
-          </span>
-          <h1 className="tl-display tl-display-lit text-2xl sm:text-3xl font-semibold">
-            {t.heading}
-          </h1>
-          {/* Sprint 2.B.2 — badge scope visible (forensic clarity). */}
-          <span
-            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-mono border ${
-              isSuperAdmin
-                ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300'
-                : 'bg-[var(--github-bg)]/60 border-[var(--github-border-primary)] text-[var(--github-text-secondary)]'
-            }`}
+      <PageHeading
+        icon={ShieldUser}
+        title={t.heading}
+        intro={scopeDescription}
+        badge={
+          // Sprint 2.B.2 — the scope stays visible (forensic clarity).
+          <Badge
+            variant={isSuperAdmin ? 'pill-emerald' : 'pill-muted'}
+            className="px-2.5 py-0.5"
             aria-label={t.scopeAria(scopeLabel)}
           >
             {isSuperAdmin && <Globe size={11} aria-hidden="true" />}
             {scopeLabel}
-          </span>
-        </div>
-        <p className="text-sm text-[var(--github-text-secondary)]">
-          {scopeDescription}
-        </p>
-      </header>
+          </Badge>
+        }
+      />
 
       <section aria-labelledby="pending-teachers-heading">
-        <header className="mb-4 flex items-center justify-between">
-          <h2
-            id="pending-teachers-heading"
-            className="text-lg font-medium text-[var(--github-text-primary)]"
-          >
-            {t.pendingHeading}
-            {!loading && (
-              <span className="ml-2 text-sm text-[var(--github-text-secondary)] font-mono">
-                ({pendingTeachers.length})
-              </span>
-            )}
-          </h2>
-        </header>
+        <TileHeading
+          id="pending-teachers-heading"
+          icon={UserCheck}
+          accent="amber"
+          title={t.pendingHeading}
+          aside={!loading && (
+            <span className="text-sm text-[var(--github-text-secondary)] font-mono">({pendingTeachers.length})</span>
+          )}
+          className="mb-4"
+        />
 
         {/* aria-live scope limited to the dynamic block (list + error + states)
             so screen readers don't re-announce the static heading on each
@@ -148,7 +137,7 @@ function InstitutionAdminPanelContent() {
                   <span className="text-emerald-400 shrink-0" aria-hidden="true">
                     <CheckCircle2 size={16} />
                   </span>
-                  <p className="text-sm text-emerald-300 font-mono truncate">
+                  <p className="text-sm text-emerald-300 font-mono min-w-0 break-words">
                     <span className="font-semibold">{localizeProfileName(lastSuccess.displayName, locale)}</span>{' '}
                     {t.approvedAs}
                   </p>
@@ -246,7 +235,7 @@ function PendingTeacherCard({ profile, approving, declining, onApprove, onDeclin
 
   return (
     <Card variant="tl-surface" className="px-5 py-4 gap-1">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0 flex-1">
           <p className="text-sm font-medium text-[var(--github-text-primary)] truncate">
             {displayName}

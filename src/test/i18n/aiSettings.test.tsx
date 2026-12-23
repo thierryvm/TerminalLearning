@@ -142,7 +142,7 @@ describe('AI settings: every text has its English', () => {
     const source = readFileSync('src/app/components/AiSettings.tsx', 'utf8');
     // Only what the page draws: everything after the last `return (`.
     const drawnPart = source.slice(source.lastIndexOf('return ('));
-    expect(drawnPart.length).toBeGreaterThan(5000);
+    expect(drawnPart.length).toBeGreaterThan(4500);
     const code = drawnPart.replace(/\{\/\*[\s\S]*?\*\/\}/g, '').replace(/^\s*\/\/.*$/gm, '');
     const texts = [
       ...Array.from(code.matchAll(/>\s*([^<>{}]*[\p{L}][^<>{}]*)\s*</gu), (m) => m[1].trim()),

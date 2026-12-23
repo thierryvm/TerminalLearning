@@ -5,6 +5,18 @@
 
 ---
 
+## 🎛️ 23 December 2026 — The quiet pages step into the light
+
+*Administrator panel · Moodle · profile · AI settings · reports · French and English*
+
+**The challenge:** the dashboard and the lessons had their new look, but the pages people open less often kept the old one: grey cards, titles with no landmark, an administration screen in cramped blocks.
+
+**The decision:** reuse the existing style and invent nothing new. A single component now draws the title of these pages, with its lit icon. The administrator panel shows its figures in large type and its most followed lessons as bars. Connecting a Moodle reads as three numbered steps. In the report form, the buttons are larger under the finger.
+
+**The impact:** no feature was removed, and none of these pages overflows the screen, from 320 to 1440 pixels wide.
+
+---
+
 ## 🛠️ 23 December 2026 — Eight jobs, eight exams
 
 *Level 2 exams · Developer, Sysadmin, Cybersecurity, Ethical hacking · French and English*

@@ -33,7 +33,7 @@ export interface LtiAdminCopy {
 export const LTI_ADMIN_COPY: Record<Locale, LtiAdminCopy> = {
   fr: {
     heading: 'Moodle des écoles (LTI 1.3)',
-    intro: 'Une école ne peut lancer Terminal Learning depuis son Moodle qu\'une fois inscrite ici et activée.',
+    intro: 'Moodle est le site de cours en ligne utilisé par beaucoup d\'écoles. Une école ne peut lancer Terminal Learning depuis son Moodle qu\'une fois inscrite ici et activée.',
     settingsHeading: 'À donner à l\'école',
     settingsIntro: 'L\'administrateur du Moodle ajoute un outil externe (Administration du site › Plugins › Modules d\'activité › Outil externe › Gérer les outils) avec ces valeurs :',
     settings: {
@@ -78,7 +78,7 @@ export const LTI_ADMIN_COPY: Record<Locale, LtiAdminCopy> = {
   },
   en: {
     heading: 'School Moodle sites (LTI 1.3)',
-    intro: 'A school can launch Terminal Learning from its Moodle only once its Moodle is registered here and turned on.',
+    intro: 'Moodle is the online course site many schools use. A school can launch Terminal Learning from its Moodle only once its Moodle is registered here and turned on.',
     settingsHeading: 'To give to the school',
     settingsIntro: 'The Moodle administrator adds an external tool (Site administration › Plugins › Activity modules › External tool › Manage tools) with these values:',
     settings: {

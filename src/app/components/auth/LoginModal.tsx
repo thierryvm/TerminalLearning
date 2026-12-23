@@ -215,7 +215,7 @@ export function LoginModal({ open, onClose }: LoginModalProps) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="login-modal-title"
-        className="bg-[var(--github-border-secondary)] border border-[var(--github-border-primary)] rounded-xl p-6 w-full max-w-sm mx-4 my-auto shadow-2xl"
+        className="tl-accent-top bg-[var(--github-bg-tertiary)] border border-[var(--github-border-primary)] rounded-xl p-6 w-full max-w-sm mx-4 my-auto shadow-2xl"
       >
         <div className="flex justify-between items-center mb-6">
           <h2 id="login-modal-title" className="text-lg font-semibold text-[var(--github-text-primary)] font-mono">
@@ -316,7 +316,7 @@ export function LoginModal({ open, onClose }: LoginModalProps) {
                 <div className="w-full border-t border-[var(--github-border-primary)]" />
               </div>
               <div className="relative flex justify-center">
-                <span className="bg-[var(--github-border-secondary)] px-2 text-xs text-[var(--github-text-secondary)] font-mono">{t.orByEmail}</span>
+                <span className="bg-[var(--github-bg-tertiary)] px-2 text-xs text-[var(--github-text-secondary)] font-mono">{t.orByEmail}</span>
               </div>
             </div>
 
