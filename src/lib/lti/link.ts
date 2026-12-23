@@ -5,8 +5,10 @@
  * Supabase JWT. The ticket is only half of the proof: the other half is the
  * __Host-tl_lti_bind cookie set by the launch in the same browser, HttpOnly,
  * so only this endpoint can read it. Both go to link_lti_account(), called as
- * the user (no service_role), which checks the signature again with the Vault
- * copy of LTI_SECRET, the expiry, the registration and single use.
+ * the user (no service_role), which checks the signature again, with the Vault
+ * copy of LTI_SECRET, the expiry, the registration and single use. That
+ * function is safe on its own when called straight through PostgREST: keep
+ * every check there, the endpoint only adds the cookie it alone can read.
  *
  * Every answer is a fixed JSON code; nothing from the database is echoed.
  */

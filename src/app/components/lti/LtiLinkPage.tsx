@@ -7,18 +7,22 @@
  * will be used, and links it with one explicit click: no silent linking.
  */
 import { CheckCircle2, ChevronRight, Link2 } from 'lucide-react';
+import { useEffect, useRef } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router';
 
 import { useNoIndex } from '@/app/hooks/useNoIndex';
 import { useAuth } from '@/app/context/AuthContext';
-import { LTI_COPY } from '@/app/i18n/lti';
+import { LTI_COPY, type LtiLinkErrorCode } from '@/app/i18n/lti';
 import { useLocale } from '@/app/i18n/locale';
 import { localizePath } from '@/app/i18n/paths';
 import { useLtiLink } from '@/lib/hooks/useLtiLink';
 import { RequireAuth } from '../auth/RequireAuth';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
+
+/** Refusals after which a second click in this tab can still work. */
+const RETRY: ReadonlySet<LtiLinkErrorCode> = new Set(['signed_out', 'unavailable', 'bad_request', 'account_has_other_link']);
 
 export function LtiLinkPage() {
   return (
@@ -32,9 +36,16 @@ function LtiLinkContent() {
   useNoIndex();
   const locale = useLocale();
   const t = LTI_COPY[locale];
-  const { session, user } = useAuth();
+  const { session, user, signOut } = useAuth();
   const { state, link } = useLtiLink(session?.access_token);
   const dashboard = localizePath('/app', locale);
+  const linkedHeading = useRef<HTMLHeadingElement>(null);
+  // The clicked button disappears on success: move focus to the result.
+  useEffect(() => {
+    if (state.status === 'linked') linkedHeading.current?.focus();
+  }, [state.status]);
+  const canLink = state.status === 'idle' || state.status === 'linking' || (state.status === 'error' && RETRY.has(state.code));
+  const email = user?.email ?? '—';
 
   return (
     <div className="flex-1 px-6 py-8 max-w-3xl mx-auto w-full">
@@ -58,18 +69,22 @@ function LtiLinkContent() {
           className="px-6 py-6 gap-3 border-emerald-500/40 bg-emerald-500/5"
           role="region"
           aria-labelledby="lti-linked-heading"
-          aria-live="polite"
         >
           <header className="flex items-start gap-3">
             <span className="text-emerald-400 shrink-0 mt-1" aria-hidden="true">
               <CheckCircle2 size={24} />
             </span>
-            <div>
-              <h2 id="lti-linked-heading" className="text-lg font-medium text-[var(--github-text-primary)]">
+            <div className="min-w-0">
+              <h2
+                id="lti-linked-heading"
+                ref={linkedHeading}
+                tabIndex={-1}
+                className="text-lg font-medium text-[var(--github-text-primary)] focus:outline-none"
+              >
                 {state.result.alreadyLinked ? t.againTitle : t.linkedTitle}
               </h2>
               <p className="mt-1 text-sm text-[var(--github-text-secondary)] break-words">
-                {(state.result.alreadyLinked ? t.againText : t.linkedText).replace('{platform}', state.result.platform)}
+                {(state.result.alreadyLinked ? t.againText : t.linkedText).replace('{platform}', () => state.result.platform)}
               </p>
             </div>
           </header>
@@ -86,7 +101,7 @@ function LtiLinkContent() {
         <Card variant="tl-surface" className="px-5 py-5 gap-4">
           <p className="text-sm text-[var(--github-text-secondary)] break-words">
             {t.signedInAs}{' '}
-            <span className="font-mono text-[var(--github-text-primary)]">{user?.email ?? '—'}</span>
+            <span className="font-mono text-[var(--github-text-primary)]">{email}</span>
           </p>
           <p
             id="lti-privacy"
@@ -95,16 +110,14 @@ function LtiLinkContent() {
             {t.whatWeKeep}
           </p>
 
-          <div aria-live="polite">
-            {state.status === 'error' && (
-              <p id="lti-error" className="text-sm text-red-400" role="alert">
-                {t.errors[state.code]}
-              </p>
-            )}
-          </div>
+          {state.status === 'error' && (
+            <p id="lti-error" className="text-sm text-red-400" role="alert">
+              {t.errors[state.code]}
+            </p>
+          )}
 
           <div className="flex flex-wrap gap-2 pt-1">
-            {!(state.status === 'error' && state.code === 'no_ticket') && (
+            {canLink && (
               <Button
                 type="button"
                 variant="emerald-soft"
@@ -114,6 +127,11 @@ function LtiLinkContent() {
                 onClick={() => void link()}
               >
                 {state.status === 'linking' ? t.linking : t.link}
+              </Button>
+            )}
+            {canLink && (
+              <Button type="button" variant="ghost-gh" className="min-h-11" onClick={() => void signOut()}>
+                {t.notYou}
               </Button>
             )}
             <Button asChild variant="ghost-gh" className="min-h-11">

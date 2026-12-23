@@ -23,7 +23,7 @@
  *   stolen from one browser is refused in any other.
  * - Nothing from the request is echoed in an error; errors are fixed strings.
  * - The launch ticket goes in the URL fragment (never sent to a server, never
- *   in logs or Referer). It lives 2 minutes, carries no name, email or course
+ *   in logs or Referer). It lives 10 minutes (time to sign in), carries no name, email or course
  *   title, has a random id (single use is enforced by the linking RPC, lot 2)
  *   and is bound to this browser: the 303 sets an HttpOnly first-party cookie
  *   whose hash is in the ticket, so a ticket link sent to someone else cannot

@@ -10,8 +10,8 @@
 --   * the expiry, the browser binding, the registration (enabled, same issuer,
 --     client and deployment);
 --   * single use (lti_ticket_uses).
--- No service_role key: the function runs as the caller, auth.uid() is the
--- account being linked. Links are keyed on (lti_platforms.id, sub), never
+-- No service_role key: the function is SECURITY DEFINER (to read Vault and
+-- the closed tables) but links only auth.uid(), the caller's own account. Links are keyed on (lti_platforms.id, sub), never
 -- (iss, sub), so two registrations cannot stand in for each other.
 --
 -- Setup in production (with the lot 4 go-live): create the Vault secret

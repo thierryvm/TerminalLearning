@@ -11,6 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LTI_COPY } from '../app/i18n/lti';
 import { LTI_TICKET_KEY, readStashedTicket, stashLtiTicket } from '../lib/lti/ticketStash';
 
+const signOutMock = vi.fn(async () => undefined);
 const TICKET = `${'a'.repeat(40)}.${'m'.repeat(43)}`;
 
 vi.mock('../app/context/AuthContext', () => ({
@@ -18,6 +19,7 @@ vi.mock('../app/context/AuthContext', () => ({
     user: { id: 'u1', email: 'eleve@example.org' },
     session: { access_token: 'jwt.of.user' },
     initialized: true,
+    signOut: signOutMock,
   }),
 }));
 
@@ -91,6 +93,16 @@ describe('LtiLinkPage', () => {
     fireEvent.click(screen.getByRole('button', { name: LTI_COPY.fr.link }));
     await waitFor(() => expect(screen.getByRole('alert').textContent).toBe(LTI_COPY.fr.errors.linked_elsewhere));
     expect(sessionStorage.getItem(LTI_TICKET_KEY)).toBeNull();
+    // A final refusal: no button that would only say "no launch" on the next click.
+    expect(screen.queryByRole('button', { name: LTI_COPY.fr.link })).toBeNull();
+  });
+
+  it('offers to sign out when the account shown is not the right one, keeping the launch', () => {
+    sessionStorage.setItem(LTI_TICKET_KEY, TICKET);
+    renderPage();
+    fireEvent.click(screen.getByRole('button', { name: LTI_COPY.fr.notYou }));
+    expect(signOutMock).toHaveBeenCalled();
+    expect(sessionStorage.getItem(LTI_TICKET_KEY)).toBe(TICKET);
   });
 
   it('keeps the ticket after a temporary failure, and never shows a raw server text', async () => {
@@ -100,6 +112,16 @@ describe('LtiLinkPage', () => {
     fireEvent.click(screen.getByRole('button', { name: LTI_COPY.fr.link }));
     await waitFor(() => expect(screen.getByRole('alert').textContent).toBe(LTI_COPY.fr.errors.unavailable));
     expect(sessionStorage.getItem(LTI_TICKET_KEY)).toBe(TICKET);
+    expect(screen.getByRole('button', { name: LTI_COPY.fr.link })).toBeTruthy();
+  });
+
+  it('shows a platform label with $ patterns as plain text', async () => {
+    sessionStorage.setItem(LTI_TICKET_KEY, TICKET);
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(
+      JSON.stringify({ linked: true, platform: "École $' $&", role: 'learner', alreadyLinked: false }), { status: 200 })));
+    renderPage();
+    fireEvent.click(screen.getByRole('button', { name: LTI_COPY.fr.link }));
+    await waitFor(() => expect(screen.getByText(/École \$' \$&/)).toBeTruthy());
   });
 });
 
