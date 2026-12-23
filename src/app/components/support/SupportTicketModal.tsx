@@ -133,22 +133,23 @@ export function SupportTicketModal({ userId, onClose }: SupportTicketModalProps)
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="bg-[var(--github-border-secondary)] border border-[var(--github-border-primary)] rounded-xl w-full max-w-md my-auto shadow-2xl focus:outline-none"
+        className="tl-accent-top bg-[var(--github-bg-tertiary)] border border-[var(--github-border-primary)] rounded-xl w-full max-w-md my-auto shadow-2xl focus:outline-none"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--github-border-primary)]">
           <div className="flex items-center gap-2.5">
-            <div className="p-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
-              <LifeBuoy size={16} className="text-emerald-400" aria-hidden="true" />
-            </div>
-            <h2 id={titleId} className="text-sm font-semibold text-[var(--github-text-primary)]">
+            <span className="tl-icon-tile" aria-hidden="true">
+              <LifeBuoy size={18} />
+            </span>
+            <h2 id={titleId} className="text-base font-semibold text-[var(--github-text-primary)]">
               {t.title}
             </h2>
           </div>
           <Button
             variant="tl-icon-ghost"
             size="tl-icon-sm"
+            className="min-h-11 min-w-11 -my-2 -mr-2"
             onClick={onClose}
             disabled={submitting}
             aria-label={t.close}
@@ -180,10 +181,10 @@ export function SupportTicketModal({ userId, onClose }: SupportTicketModalProps)
                   return (
                     <label
                       key={value}
-                      className={`flex-1 cursor-pointer rounded-lg border px-3 py-2 text-center text-sm transition-colors ${
+                      className={`flex flex-1 min-h-11 cursor-pointer items-center justify-center rounded-lg border px-3 py-2 text-center has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-emerald-500/60 text-sm transition-colors ${
                         active
                           ? 'border-emerald-500/40 bg-emerald-500/10 text-[var(--github-text-primary)]'
-                          : 'border-[var(--github-border-primary)] bg-[var(--github-bg-secondary)] text-[var(--github-text-secondary)] hover:text-[var(--github-text-primary)]'
+                          : 'border-[var(--github-border-primary)] bg-[var(--github-bg)] text-[var(--github-text-secondary)] hover:text-[var(--github-text-primary)]'
                       }`}
                     >
                       <input
@@ -221,7 +222,7 @@ export function SupportTicketModal({ userId, onClose }: SupportTicketModalProps)
                 required
                 aria-describedby={descHintId}
                 placeholder={t.placeholder}
-                className="w-full rounded-lg border border-[var(--github-border-primary)] bg-[var(--github-bg-secondary)] px-3 py-2 text-base md:text-sm text-[var(--github-text-primary)] placeholder:text-[var(--github-text-secondary)] outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+                className="w-full rounded-lg border border-[var(--github-border-primary)] bg-[var(--github-bg)] px-3 py-2 text-base md:text-sm text-[var(--github-text-primary)] placeholder:text-[var(--github-text-secondary)] outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
               />
               <p id={descHintId} className="mt-1 text-xs text-[var(--github-text-secondary)]">
                 {trimmedLength < DESCRIPTION_MIN
@@ -238,7 +239,7 @@ export function SupportTicketModal({ userId, onClose }: SupportTicketModalProps)
               <span className="block text-xs font-medium text-[var(--github-text-secondary)] mb-1.5">
                 {t.screenshot}
               </span>
-              <label className="flex items-center gap-2 cursor-pointer rounded-lg border border-dashed border-[var(--github-border-primary)] bg-[var(--github-bg-secondary)] px-3 py-2 text-sm text-[var(--github-text-secondary)] hover:text-[var(--github-text-primary)]">
+              <label className="flex min-h-11 items-center gap-2 cursor-pointer has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-emerald-500/60 rounded-lg border border-dashed border-[var(--github-border-primary)] bg-[var(--github-bg)] px-3 py-2 text-sm text-[var(--github-text-secondary)] hover:text-[var(--github-text-primary)]">
                 <ImageUp size={16} aria-hidden="true" />
                 <span className="truncate">{screenshot ? screenshot.name : t.addImage}</span>
                 <input
@@ -279,13 +280,14 @@ export function SupportTicketModal({ userId, onClose }: SupportTicketModalProps)
             )}
 
             <div className="flex justify-end gap-2 pt-1">
-              <Button type="button" variant="tl-tab" size="cta-pill-sm" onClick={onClose} disabled={submitting}>
+              <Button type="button" variant="ghost-gh" size="cta-pill-sm" className="min-h-11" onClick={onClose} disabled={submitting}>
                 {t.cancel}
               </Button>
               <Button
                 type="submit"
                 variant="emerald"
                 size="cta-pill-sm"
+                className="min-h-11"
                 disabled={!descriptionValid || submitting}
               >
                 {submitting ? t.sending : t.send}

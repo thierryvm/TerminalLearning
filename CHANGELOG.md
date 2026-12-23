@@ -17,6 +17,18 @@
 
 ---
 
+## 🎛️ 23 décembre 2026 — Les pages de l'ombre passent à la lumière
+
+*Panneau administrateur · Moodle · profil · paramètres IA · signalements · français et anglais*
+
+**Le défi :** le tableau de bord et les leçons avaient leur nouvelle allure, mais les pages qu'on ouvre moins souvent gardaient l'ancienne : cartes grises, titres sans repère, écran d'administration en blocs serrés.
+
+**La décision :** reprendre le style existant sans en inventer un autre. Un seul composant dessine maintenant le titre de ces pages, avec son icône éclairée. Le panneau administrateur montre ses chiffres en grand et ses leçons les plus suivies en barres. Relier un Moodle se lit en trois étapes numérotées. Dans le formulaire de signalement, les boutons sont plus grands sous le doigt.
+
+**L'impact :** aucune fonction n'a été retirée, et aucune de ces pages ne déborde de l'écran, de 320 à 1440 pixels de large.
+
+---
+
 ## 🛠️ 23 décembre 2026 — Huit métiers, huit épreuves
 
 *Épreuves de niveau 2 · Développeur, Admin système, Cybersécurité, Hacking éthique · français et anglais*

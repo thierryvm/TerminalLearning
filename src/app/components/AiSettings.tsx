@@ -31,7 +31,7 @@ import {
 import { Link } from 'react-router';
 import { Helmet } from 'react-helmet-async';
 import { Button } from './ui/button';
-import { ArrowLeft, KeyRound, ShieldCheck, Trash2 } from 'lucide-react';
+import { ArrowLeft, Bot, KeyRound, ShieldCheck, Trash2 } from 'lucide-react';
 
 import {
   forgetKey as kmForgetKey,
@@ -55,6 +55,7 @@ import {
 } from '../i18n/aiSettings';
 import { useLocale } from '../i18n/locale';
 import { localizePath } from '../i18n/paths';
+import { PageHeading, TileHeading } from './PageHeading';
 import { AiKeySetup } from './ai/AiKeySetup';
 
 const PROVIDERS: readonly Provider[] = ['openrouter', 'anthropic', 'openai', 'gemini'];
@@ -90,7 +91,7 @@ function DestructiveActionButton({
   return (
     <button
       type="button"
-      className={`flex items-center gap-1 rounded-md border border-[var(--github-red)]/40 bg-[var(--github-red)]/10 px-3 py-1.5 text-xs text-[var(--github-red)] outline-none hover:bg-[var(--github-red)]/20 focus-visible:ring-2 focus-visible:ring-[var(--github-red)]/60 ${className}`.trim()}
+      className={`flex items-center gap-1 rounded-md border border-[var(--github-red)]/40 bg-[var(--github-red)]/10 px-3 py-1.5 min-h-11 sm:min-h-8 text-xs text-[var(--github-red)] outline-none hover:bg-[var(--github-red)]/20 focus-visible:ring-2 focus-visible:ring-[var(--github-red)]/60 ${className}`.trim()}
       {...rest}
     >
       {icon}
@@ -193,41 +194,38 @@ export function AiSettings() {
         <title>{`${t.title} — Terminal Learning`}</title>
       </Helmet>
       <div className="mx-auto max-w-4xl px-6 py-8">
-        <div className="mb-6 flex items-center gap-3">
-          <Link
-            to={localizePath('/app', locale)}
-            className="text-[var(--github-text-secondary)] hover:text-[var(--github-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 rounded p-1"
-            aria-label={t.backAria}
-          >
-            <ArrowLeft size={18} aria-hidden="true" />
-          </Link>
-          <h1 className="tl-display tl-display-lit text-2xl sm:text-3xl font-semibold">{t.title}</h1>
-        </div>
+        <Link
+          to={localizePath('/app', locale)}
+          className="inline-flex items-center gap-1.5 text-xs font-mono text-[var(--github-text-secondary)] hover:text-[var(--github-text-primary)] transition-colors mb-4 -mx-2 px-2 py-3 min-h-11 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+        >
+          <ArrowLeft size={12} aria-hidden="true" />
+          {t.backAria}
+        </Link>
 
-        <p className="mb-8 text-sm text-[var(--github-text-secondary)]">
-          {t.introBefore}
-          <Link
-            to={`${localizePath('/privacy', locale)}#ai-processing`}
-            className="text-emerald-400 underline hover:text-emerald-300"
-          >
-            {t.privacyLink}
-          </Link>
-          {t.introAfter}
-        </p>
+        <PageHeading
+          icon={Bot}
+          title={t.title}
+          intro={
+            <>
+              {t.introBefore}
+              <Link
+                to={`${localizePath('/privacy', locale)}#ai-processing`}
+                className="text-emerald-400 underline hover:text-emerald-300"
+              >
+                {t.privacyLink}
+              </Link>
+              {t.introAfter}
+            </>
+          }
+        />
 
         <section aria-labelledby="ai-settings-keys" className="mb-10">
-          <h2
-            id="ai-settings-keys"
-            className="mb-4 flex items-center gap-2 text-lg font-semibold"
-          >
-            <KeyRound size={18} className="text-emerald-400" aria-hidden="true" />
-            {t.keysTitle}
-          </h2>
+          <TileHeading id="ai-settings-keys" icon={KeyRound} accent="emerald" title={t.keysTitle} />
           <ul className="space-y-3">
             {statuses.map((s) => (
               <li
                 key={s.provider}
-                className="rounded-lg border border-[var(--github-border-primary)] bg-[var(--github-border-secondary)] p-4"
+                className="tl-card rounded-xl px-5 py-4"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
@@ -297,7 +295,7 @@ export function AiSettings() {
                           <label
                             key={c.id}
                             htmlFor={inputId}
-                            className={`flex min-w-0 cursor-pointer items-start gap-2 rounded-md border px-3 py-2 text-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-emerald-500/60 ${
+                            className={`flex min-w-0 cursor-pointer items-start gap-2 rounded-lg border px-3 py-2 text-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-emerald-500/60 ${
                               checked
                                 ? 'border-emerald-500/60 bg-emerald-500/10'
                                 : 'border-[var(--github-border-secondary)] bg-transparent hover:border-[var(--github-border-primary)]'
@@ -342,7 +340,7 @@ export function AiSettings() {
                 {editingProvider === s.provider && (
                   <div
                     id={`ai-settings-editor-${s.provider}`}
-                    className="mt-4 rounded-md border border-[var(--github-border-primary)] bg-[var(--github-bg-secondary)]"
+                    className="mt-4 rounded-lg border border-[var(--github-border-secondary)] bg-[var(--github-bg)]"
                   >
                     <AiKeySetup
                       provider={s.provider}
@@ -357,15 +355,9 @@ export function AiSettings() {
         </section>
 
         <section aria-labelledby="ai-settings-consent">
-          <h2
-            id="ai-settings-consent"
-            className="mb-4 flex items-center gap-2 text-lg font-semibold"
-          >
-            <ShieldCheck size={18} className="text-emerald-400" aria-hidden="true" />
-            {t.consentTitle}
-          </h2>
+          <TileHeading id="ai-settings-consent" icon={ShieldCheck} accent="sky" title={t.consentTitle} />
           {consent ? (
-            <div className="rounded-lg border border-[var(--github-border-primary)] bg-[var(--github-border-secondary)] p-4">
+            <div className="tl-card rounded-xl px-5 py-4">
               <p className="text-sm">
                 <span className="text-emerald-400">{t.consentActive}</span>{' '}
                 <span className="text-[var(--github-text-secondary)]">
@@ -392,7 +384,7 @@ export function AiSettings() {
               </DestructiveActionButton>
             </div>
           ) : (
-            <div className="rounded-lg border border-[var(--github-border-primary)] bg-[var(--github-border-secondary)] p-4 text-sm text-[var(--github-text-secondary)]">
+            <div className="tl-card rounded-xl px-5 py-4 text-sm text-[var(--github-text-secondary)]">
               {t.noConsent}
             </div>
           )}

@@ -302,7 +302,7 @@ export function Dashboard() {
       {/* What next: the bridge to the real terminal (/et-apres). */}
       <Link
         to={localizePath('/et-apres', locale)}
-        className="group mt-8 flex items-center gap-3 rounded-xl border border-[var(--github-border-primary)] bg-[var(--github-bg-secondary)] p-4 transition-colors hover:border-emerald-500/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+        className="group mt-8 flex items-center gap-3 tl-card tl-card-link rounded-xl p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
       >
         <Footprints size={18} className="text-emerald-400 shrink-0" aria-hidden="true" />
         <span className="flex-1 min-w-0">

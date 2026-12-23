@@ -4,15 +4,15 @@
  *
  * Nothing is shown when there is no evaluation (most learners have no class).
  */
+import { ClipboardCheck } from 'lucide-react';
+
 import { Badge } from '../ui/badge';
 import { Card } from '../ui/card';
+import { TileHeading } from '../PageHeading';
 import { MY_EVALUATIONS_COPY } from '@/app/i18n/evaluations';
 import { useLocale } from '@/app/i18n/locale';
 import { useMyEvaluations } from '@/lib/hooks/useMyEvaluations';
 import { EVALUATION_BADGE } from '@/lib/teacher/evaluations';
-
-const headingClass =
-  'text-sm font-medium text-[var(--github-text-secondary)] font-mono uppercase tracking-wider mb-3';
 
 export function MyEvaluationsSection() {
   const { loading, failed, evaluations } = useMyEvaluations();
@@ -22,9 +22,7 @@ export function MyEvaluationsSection() {
 
   return (
     <section className="mb-8" aria-labelledby="profile-evaluations-heading">
-      <h2 id="profile-evaluations-heading" className={headingClass}>
-        {t.heading}
-      </h2>
+      <TileHeading id="profile-evaluations-heading" icon={ClipboardCheck} accent="violet" title={t.heading} />
       {failed ? (
         <p role="alert" className="text-sm text-[var(--github-red)]">
           {t.loadError}
@@ -37,7 +35,7 @@ export function MyEvaluationsSection() {
               <li key={e.classId}>
                 <Card variant="tl-surface" className="px-5 py-4 gap-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="text-base font-medium text-[var(--github-text-primary)] break-words">{e.className}</h3>
+                    <h3 className="min-w-0 text-base font-medium text-[var(--github-text-primary)] break-words">{e.className}</h3>
                     <Badge variant={EVALUATION_BADGE[e.level]} className="px-2 py-0.5">
                       {t.levels[e.level]}
                     </Badge>

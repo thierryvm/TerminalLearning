@@ -62,7 +62,7 @@ export function TicketReply({ ticket, onSend }: TicketReplyProps) {
           type="button"
           variant="ghost-gh"
           size="sm"
-          className="min-h-11 gap-2 font-mono text-xs"
+          className="min-h-11 gap-2 text-xs"
           aria-label={sent ? t.editAria(shortId) : t.writeAria(shortId)}
           onClick={() => {
             setText(sent ?? '');
@@ -103,10 +103,10 @@ export function TicketReply({ ticket, onSend }: TicketReplyProps) {
       <p id={`${id}-hint`} className="text-xs text-[var(--github-text-secondary)]">{t.hint}</p>
       {failed && <p role="alert" className="text-xs text-[var(--github-red)]">{t.failed}</p>}
       <div className="flex flex-wrap gap-2">
-        <Button type="submit" variant="emerald-soft" size="sm" className="min-h-11 font-mono text-xs" disabled={sending || !trimmed || trimmed === sent}>
+        <Button type="submit" variant="emerald-soft" size="sm" className="min-h-11 text-xs" disabled={sending || !trimmed || trimmed === sent}>
           {sending ? t.sending : t.send}
         </Button>
-        <Button type="button" variant="ghost-gh" size="sm" className="min-h-11 font-mono text-xs" disabled={sending} onClick={() => setEditing(false)}>
+        <Button type="button" variant="ghost-gh" size="sm" className="min-h-11 text-xs" disabled={sending} onClick={() => setEditing(false)}>
           {t.cancel}
         </Button>
         {sent && (
@@ -114,7 +114,7 @@ export function TicketReply({ ticket, onSend }: TicketReplyProps) {
             type="button"
             variant="ghost-gh"
             size="sm"
-            className="ml-auto min-h-11 font-mono text-xs hover:text-[var(--github-red)]"
+            className="ml-auto min-h-11 text-xs hover:text-[var(--github-red)]"
             disabled={sending}
             onClick={() => void send('')}
           >

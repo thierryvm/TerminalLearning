@@ -15,12 +15,13 @@
  *     THI-297) so a huge image can't blow up the layout.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CheckCircle2, ImageIcon, Inbox, Loader2, Trash2 } from 'lucide-react';
+import { CheckCircle2, ImageIcon, Inbox, LifeBuoy, Loader2, Trash2 } from 'lucide-react';
 
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
 import { Card } from './ui/card';
 import { TicketReply } from './support/TicketReply';
+import { TileHeading, accentStyle } from './PageHeading';
 import {
   getFreshScreenshotUrl,
   useSupportTickets,
@@ -28,6 +29,7 @@ import {
 } from '@/lib/hooks/useSupportTickets';
 import type { SupportTicketStatus } from '@/app/types/database';
 import {
+  TICKET_STATUS_ACCENT,
   TICKET_STATUS_ORDER as STATUS_ORDER,
   TICKET_STATUS_BADGE as STATUS_BADGE,
 } from '@/lib/support/ticketDisplay';
@@ -63,23 +65,18 @@ export function SupportTicketsSection() {
   );
 
   return (
-    <section aria-labelledby="support-tickets-heading" className="mt-10">
-      <header className="mb-4">
-        <h2
-          id="support-tickets-heading"
-          className="text-lg font-medium text-[var(--github-text-primary)]"
-        >
-          {t.heading}
-          {!loading && (
-            <span className="ml-2 text-sm text-[var(--github-text-secondary)] font-mono">
-              ({tickets.length})
-            </span>
-          )}
-        </h2>
-        <p className="text-sm text-[var(--github-text-secondary)]">
-          {t.intro}
-        </p>
-      </header>
+    <section aria-labelledby="support-tickets-heading" className="mb-10">
+      <TileHeading
+        id="support-tickets-heading"
+        icon={LifeBuoy}
+        accent="amber"
+        title={t.heading}
+        intro={t.intro}
+        aside={!loading && (
+          <span className="text-sm text-[var(--github-text-secondary)] font-mono">({tickets.length})</span>
+        )}
+        className="mb-4"
+      />
 
       {/* Status filter */}
       <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label={t.filterAria}>
@@ -108,8 +105,8 @@ export function SupportTicketsSection() {
           <p className="text-sm text-[var(--github-text-secondary)] font-mono">{t.loading}</p>
         ) : visible.length === 0 ? (
           <Card variant="tl-surface" className="px-5 py-6 text-center gap-2">
-            <span className="text-emerald-400 mx-auto" aria-hidden="true">
-              <Inbox size={24} />
+            <span className="tl-icon-tile mx-auto size-11" aria-hidden="true">
+              <Inbox size={22} />
             </span>
             <p className="text-sm text-[var(--github-text-primary)]">
               {filter === 'all'
@@ -148,9 +145,8 @@ function FilterChip({ active, onClick, children }: FilterChipProps) {
   return (
     <Button
       type="button"
-      variant={active ? 'emerald-soft' : 'ghost-gh'}
-      size="sm"
-      className="min-h-11 font-mono text-xs"
+      variant={active ? 'tl-filter-pill-active' : 'tl-filter-pill'}
+      size="tl-filter-pill-size"
       aria-pressed={active}
       onClick={onClick}
     >
@@ -178,7 +174,7 @@ function TicketCard({ ticket, updating, deleting, onStatusChange, onDelete, onRe
   const formatDate = (iso: string) => formatTicketDate(iso, locale);
   const shortId = ticket.id.slice(0, 8);
   return (
-    <Card variant="tl-surface" className="px-5 py-4 gap-3">
+    <Card variant="tl-surface" className="tl-accent-top px-5 py-4 gap-3" style={accentStyle(TICKET_STATUS_ACCENT[ticket.status])}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2 min-w-0">
           <Badge variant="pill-muted">{TYPE_LABELS[ticket.type]}</Badge>
@@ -205,7 +201,7 @@ function TicketCard({ ticket, updating, deleting, onStatusChange, onDelete, onRe
       <div className="flex flex-wrap items-center gap-2 pt-1">
         <label
           htmlFor={selectId}
-          className="text-xs text-[var(--github-text-secondary)] font-mono"
+          className="text-xs text-[var(--github-text-secondary)]"
         >
           {t.status}
         </label>
@@ -218,7 +214,7 @@ function TicketCard({ ticket, updating, deleting, onStatusChange, onDelete, onRe
           value={ticket.status}
           disabled={updating}
           onChange={(e) => onStatusChange(e.target.value as SupportTicketStatus)}
-          className="min-h-11 rounded-md border border-[var(--github-border-primary)] bg-[var(--github-bg)] px-2 py-1 text-base text-[var(--github-text-primary)] font-mono [color-scheme:dark] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 disabled:opacity-50"
+          className="min-h-11 rounded-md border border-[var(--github-border-primary)] bg-[var(--github-bg)] px-2 py-1 text-base md:text-sm text-[var(--github-text-primary)] [color-scheme:dark] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 disabled:opacity-50"
         >
           {STATUS_ORDER.map((s) => (
             <option key={s} value={s}>
@@ -250,7 +246,7 @@ function TicketCard({ ticket, updating, deleting, onStatusChange, onDelete, onRe
                 type="button"
                 variant="ghost-gh"
                 size="sm"
-                className="min-h-11 font-mono text-xs text-[var(--github-red)] hover:text-[var(--github-red)] hover:bg-[var(--github-red)]/10"
+                className="min-h-11 text-xs text-[var(--github-red)] hover:text-[var(--github-red)] hover:bg-[var(--github-red)]/10"
                 onClick={onDelete}
                 disabled={deleting}
                 aria-label={t.confirmDeleteAria(shortId)}
@@ -261,7 +257,7 @@ function TicketCard({ ticket, updating, deleting, onStatusChange, onDelete, onRe
                 type="button"
                 variant="ghost-gh"
                 size="sm"
-                className="min-h-11 font-mono text-xs"
+                className="min-h-11 text-xs"
                 onClick={() => setConfirming(false)}
                 disabled={deleting}
                 aria-label={t.cancelDeleteAria(shortId)}
@@ -274,7 +270,7 @@ function TicketCard({ ticket, updating, deleting, onStatusChange, onDelete, onRe
               type="button"
               variant="ghost-gh"
               size="sm"
-              className="min-h-11 gap-1.5 font-mono text-xs text-[var(--github-text-secondary)] hover:text-[var(--github-red)]"
+              className="min-h-11 gap-1.5 text-xs text-[var(--github-text-secondary)] hover:text-[var(--github-red)]"
               onClick={() => setConfirming(true)}
               aria-label={t.deleteAria(shortId)}
             >
@@ -336,7 +332,7 @@ function ScreenshotViewer({ storedUrl }: ScreenshotViewerProps) {
         type="button"
         variant="ghost-gh"
         size="sm"
-        className="min-h-11 gap-2 font-mono text-xs"
+        className="min-h-11 gap-2 text-xs"
         onClick={reveal}
         disabled={state === 'loading'}
       >

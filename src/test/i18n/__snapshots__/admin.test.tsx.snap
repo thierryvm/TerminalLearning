@@ -35,7 +35,7 @@ exports[`supervision pages: every text has its English > leaves every French wor
     "unnamed": "Profil sans nom",
   },
   "panel": {
-    "footnote": "Drains custom analytics widget : Phase 9 v2 (post-deadline 10 juin).",
+    "footnote": "Drains custom analytics widget : Phase 9 v2.",
     "heading": "Panneau administrateur",
     "health": {
       "comingIn": "Phase 9 v2 — Supabase Admin queries",
@@ -87,7 +87,7 @@ exports[`supervision pages: every text has its English > leaves every French wor
     "emptyFiltered": [Function],
     "filterAria": "Filtrer par statut",
     "heading": "Signalements",
-    "intro": "Bugs, suggestions et questions envoyés par les utilisateurs. Changez le statut pour suivre le traitement (chaque transition est journalisée).",
+    "intro": "Bugs, suggestions et questions envoyés par les utilisateurs. Change le statut pour suivre le traitement (chaque transition est journalisée).",
     "loading": "Chargement…",
     "reply": {
       "cancel": "Annuler",
@@ -150,7 +150,7 @@ exports[`supervision pages: every text has its English > leaves every French wor
     "unnamed": "Profil sans nom",
   },
   "panel": {
-    "footnote": "Drains custom analytics widget : Phase 9 v2 (post-deadline 10 juin).",
+    "footnote": "Drains custom analytics widget : Phase 9 v2.",
     "heading": "Panneau administrateur",
     "health": {
       "comingIn": "Phase 9 v2 — Supabase Admin queries",
@@ -161,7 +161,7 @@ exports[`supervision pages: every text has its English > leaves every French wor
       "aria": "Heatmap d'activité : A leçons complétées sur les B dernières semaines, jour le plus actif C.",
       "ariaEmpty": "Aucune activité sur les A dernières semaines.",
       "cellTitle": "A : B leçon(s)",
-      "description": "Leçons complétées par jour sur A semaines (THI-77).",
+      "description": "Leçons complétées par jour sur A semaines.",
       "summary": "A complétions · pic B/jour",
       "title": "Activité élèves",
     },
@@ -202,7 +202,7 @@ exports[`supervision pages: every text has its English > leaves every French wor
     "emptyFiltered": "Aucun signalement « A ».",
     "filterAria": "Filtrer par statut",
     "heading": "Signalements",
-    "intro": "Bugs, suggestions et questions envoyés par les utilisateurs. Changez le statut pour suivre le traitement (chaque transition est journalisée).",
+    "intro": "Bugs, suggestions et questions envoyés par les utilisateurs. Change le statut pour suivre le traitement (chaque transition est journalisée).",
     "loading": "Chargement…",
     "reply": {
       "cancel": "Annuler",
