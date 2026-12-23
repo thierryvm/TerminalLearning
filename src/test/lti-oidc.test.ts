@@ -93,6 +93,10 @@ async function idToken(nonce: string, over: Record<string, unknown> = {}): Promi
     [`${C}roles`]: ['http://purl.imsglobal.org/vocab/lis/v2/membership#Learner'],
     [`${C}context`]: { id: 'course-3', title: 'Bash 101' },
     [`${C}resource_link`]: { id: 'link-7' },
+    'https://purl.imsglobal.org/spec/lti-ags/claim/endpoint': {
+      scope: ['https://purl.imsglobal.org/spec/lti-ags/scope/lineitem', 'https://purl.imsglobal.org/spec/lti-ags/scope/score'],
+      lineitem: 'https://moodle.ecole-a.be/mod/lti/services.php/3/lineitems/9/lineitem?type_id=1',
+    },
     name: 'Alice Martin',
     email: 'alice@ecole-a.be',
     ...over,
@@ -184,6 +188,7 @@ describe('launch', () => {
       role: 'learner',
       contextId: 'course-3',
       resourceLinkId: 'link-7',
+      agsLineitem: 'https://moodle.ecole-a.be/mod/lti/services.php/3/lineitems/9/lineitem?type_id=1',
     });
     // No personal data in the URL: no email, no name, no course title.
     const inside = Buffer.from(location.split('#ticket=')[1].split('.')[0], 'base64url').toString();

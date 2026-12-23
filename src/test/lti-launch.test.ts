@@ -9,8 +9,10 @@ import type { VercelRequest, VercelResponse } from '../../api/_vercel-types';
 
 import login from '../../api/lti/login';
 import launch from '../../api/lti/launch';
+import jwks from '../../api/lti/jwks';
 import link from '../../api/lti/link';
-import { serveLaunch, serveLink, serveLogin } from '../lib/lti/http';
+import { serveJwks, serveLaunch, serveLink, serveLogin } from '../lib/lti/http';
+import { generateKeyPairSync } from 'node:crypto';
 
 interface MockRes {
   statusCode: number;
@@ -39,7 +41,7 @@ function req(method: string, extra: Record<string, unknown> = {}): VercelRequest
   return { method, headers: {}, query: {}, cookies: {}, body: undefined, ...extra } as unknown as VercelRequest;
 }
 
-const ENV_KEYS = ['LTI_ENABLED', 'LTI_SECRET', 'VITE_SUPABASE_URL', 'VITE_SUPABASE_ANON_KEY'] as const;
+const ENV_KEYS = ['LTI_ENABLED', 'LTI_SECRET', 'VITE_SUPABASE_URL', 'VITE_SUPABASE_ANON_KEY', 'LTI_TOOL_PRIVATE_KEY'] as const;
 const saved = Object.fromEntries(ENV_KEYS.map((k) => [k, process.env[k]]));
 afterEach(() => {
   for (const k of ENV_KEYS) {
@@ -52,6 +54,7 @@ describe.each([
   ['login', login],
   ['launch', launch],
   ['link', link],
+  ['jwks', jwks],
 ])('api/lti/%s gate', (_name, handler) => {
   it.each([undefined, 'false', 'TRUE'])('answers 503 when LTI_ENABLED is %s', async (flag) => {
     if (flag === undefined) delete process.env.LTI_ENABLED;
@@ -65,6 +68,28 @@ describe.each([
 });
 
 describe('HTTP glue', () => {
+  it('jwks: publishes the public key only, GET only, 503 without a key', async () => {
+    const r0 = createRes();
+    delete process.env.LTI_TOOL_PRIVATE_KEY;
+    await serveJwks(req('GET'), r0 as unknown as VercelResponse);
+    expect(r0.statusCode).toBe(503);
+
+    const { privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
+    // As stored in an environment variable: one line, with literal \n.
+    process.env.LTI_TOOL_PRIVATE_KEY = privateKey.export({ type: 'pkcs8', format: 'pem' }).toString().replace(/\n/g, '\\n');
+    const r1 = createRes();
+    await serveJwks(req('GET'), r1 as unknown as VercelResponse);
+    expect(r1.statusCode).toBe(200);
+    const body = JSON.parse(String(r1.body)) as { keys: Array<Record<string, unknown>> };
+    expect(body.keys).toHaveLength(1);
+    expect(body.keys[0]).not.toHaveProperty('d');
+    expect(body.keys[0]).not.toHaveProperty('p');
+
+    const r2 = createRes();
+    await serveJwks(req('POST'), r2 as unknown as VercelResponse);
+    expect(r2.statusCode).toBe(405);
+  });
+
   it('refuses other methods', async () => {
     const r1 = createRes();
     await serveLaunch(req('GET'), r1 as unknown as VercelResponse);

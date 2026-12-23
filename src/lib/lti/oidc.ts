@@ -247,6 +247,7 @@ export interface LtiLaunchTicket {
   role: LtiCourseRole;
   contextId: string | null;
   resourceLinkId: string | null;
+  agsLineitem: string | null;
   expiresAt: number;
 }
 
@@ -314,6 +315,7 @@ export async function handleLaunch(
       r: courseRole(launch.roles),
       x: launch.contextId,
       l: launch.resourceLinkId,
+      g: launch.agsLineitem,
       e: now + TICKET_TTL_MS,
     },
     deps.secret,
@@ -349,6 +351,7 @@ export function readLaunchTicket(ticket: string, secret: string, now: number = D
     role: t.r,
     contextId: s(t.x),
     resourceLinkId: s(t.l),
+    agsLineitem: s(t.g),
     expiresAt: t.e,
   };
 }
