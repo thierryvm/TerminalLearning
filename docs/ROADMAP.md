@@ -258,7 +258,7 @@ Full module track for senior fullstack + network/server expert + security fundam
 - [ ] Code editor with syntax highlighting — Bash, Python, JS/TS, HTML/CSS, JSON, YAML
   *(current preference: CodeMirror 6 — mobile-native, tree-sitter, lightweight; to be validated at implementation time)*
 - [ ] **Sandboxed execution** — 100% client-side, never server-side execution of student code
-  - Python: WASM interpreter *(current preference: Pyodide)*
+  - Python: WASM interpreter *(on hold since 23 December 2026: a one-lesson trial with Pyodide comes after scripts, `sed`/`awk` and CSV; see [`docs/strategy/2026-12-23-parcours-et-formations.md`](strategy/2026-12-23-parcours-et-formations.md))*
   - JavaScript: WASM sandbox with no DOM access *(current preference: QuickJS)*
   - Bash: existing terminal emulator (already sandboxed)
   - *Final library choices confirmed during IDE Agent analysis in Phase 6b*
