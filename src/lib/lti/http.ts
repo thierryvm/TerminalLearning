@@ -80,15 +80,30 @@ async function settle(run: () => Promise<LtiHttpResult>): Promise<LtiHttpResult>
 
 function guard(req: Req, res: Res, methods: readonly string[]): boolean {
   if (rateLimited(clientIp(req), Date.now())) {
-    send(res, { status: 429, headers: { 'Retry-After': '60', 'Content-Type': 'text/plain; charset=utf-8' }, body: 'Too Many Requests' });
+    send(res, { status: 429, headers: { 'Retry-After': '60', 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }, body: 'Too Many Requests' });
     return false;
   }
   if (!methods.includes(req.method ?? '')) {
     res.setHeader('Allow', methods.join(', '));
-    send(res, { status: 405, headers: { 'Content-Type': 'text/plain; charset=utf-8' }, body: 'Method Not Allowed' });
+    send(res, { status: 405, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }, body: 'Method Not Allowed' });
     return false;
   }
   return true;
+}
+
+const BAD_BODY: LtiHttpResult = {
+  status: 400,
+  headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' },
+  body: 'Requête invalide. / Bad request.',
+};
+
+/** Vercel parses the body lazily and throws on malformed JSON: that is the caller's error (400), not an outage. */
+function readBody(req: Req): { ok: true; body: unknown } | { ok: false } {
+  try {
+    return { ok: true, body: req.body };
+  } catch {
+    return { ok: false };
+  }
 }
 
 /** OIDC login initiation: GET (query) or POST (form), per LTI 1.3. */
@@ -96,10 +111,13 @@ export async function serveLogin(req: Req, res: Res): Promise<void> {
   if (!guard(req, res, ['GET', 'POST'])) return;
   const d = deps();
   if (!d) return send(res, UNAVAILABLE);
-  send(
-    res,
-    await settle(() => handleLogin(req.method === 'POST' ? fields(req.body) : fields(req.query), d)),
-  );
+  let input: unknown = req.query;
+  if (req.method === 'POST') {
+    const read = readBody(req);
+    if (!read.ok) return send(res, BAD_BODY);
+    input = read.body;
+  }
+  send(res, await settle(() => handleLogin(fields(input), d)));
 }
 
 /** Launch: the platform form-posts id_token + state. */
@@ -107,8 +125,10 @@ export async function serveLaunch(req: Req, res: Res): Promise<void> {
   if (!guard(req, res, ['POST'])) return;
   const d = deps();
   if (!d) return send(res, UNAVAILABLE);
+  const read = readBody(req);
+  if (!read.ok) return send(res, BAD_BODY);
   const cookie = req.headers.cookie;
-  send(res, await settle(() => handleLaunch(fields(req.body), typeof cookie === 'string' ? cookie : undefined, d)));
+  send(res, await settle(() => handleLaunch(fields(read.body), typeof cookie === 'string' ? cookie : undefined, d)));
 }
 
 const header = (v: string | string[] | undefined): string | undefined => (typeof v === 'string' ? v : undefined);
@@ -120,6 +140,8 @@ export async function serveLink(req: Req, res: Res): Promise<void> {
   const anonKey = process.env.VITE_SUPABASE_ANON_KEY;
   const secret = process.env.LTI_SECRET;
   if (!supabaseUrl || !anonKey || !secret) return send(res, UNAVAILABLE);
+  const read = readBody(req);
+  if (!read.ok) return send(res, BAD_BODY);
   send(
     res,
     await settle(() =>
@@ -129,7 +151,7 @@ export async function serveLink(req: Req, res: Res): Promise<void> {
           contentType: header(req.headers['content-type']),
           authorization: header(req.headers.authorization),
           cookie: header(req.headers.cookie),
-          body: req.body,
+          body: read.body,
         },
         { origin: ORIGIN, secret, supabaseUrl, anonKey },
       ),

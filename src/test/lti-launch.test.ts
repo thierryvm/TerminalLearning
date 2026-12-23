@@ -95,6 +95,7 @@ describe('HTTP glue', () => {
     await serveLaunch(req('GET'), r1 as unknown as VercelResponse);
     expect(r1.statusCode).toBe(405);
     expect(r1.headers.allow).toBe('POST');
+    expect(r1.headers['cache-control']).toBe('no-store');
     const r2 = createRes();
     await serveLogin(req('DELETE'), r2 as unknown as VercelResponse);
     expect(r2.statusCode).toBe(405);
@@ -140,6 +141,24 @@ describe('HTTP glue', () => {
     expect(String(res.body)).not.toContain('evil');
   });
 
+  it('answers 400, not 503, when the body cannot be parsed', async () => {
+    process.env.LTI_SECRET = 's'.repeat(40);
+    process.env.VITE_SUPABASE_URL = 'https://sb.example';
+    process.env.VITE_SUPABASE_ANON_KEY = 'anon';
+    // Vercel parses the body lazily and throws on malformed JSON.
+    const broken = (): VercelRequest => {
+      const r = req('POST', { headers: { 'content-type': 'application/json' } });
+      Object.defineProperty(r, 'body', { get() { throw new SyntaxError('Unexpected token'); } });
+      return r;
+    };
+    for (const serve of [serveLaunch, serveLogin, serveLink]) {
+      const res = createRes();
+      await serve(broken(), res as unknown as VercelResponse);
+      expect(res.statusCode).toBe(400);
+      expect(res.headers['cache-control']).toBe('no-store');
+    }
+  });
+
   it('rate-limits one address at 50 requests a minute', async () => {
     const ip = { 'x-vercel-forwarded-for': '203.0.113.9' };
     let last = createRes();
@@ -149,5 +168,6 @@ describe('HTTP glue', () => {
     }
     expect(last.statusCode).toBe(429);
     expect(last.headers['retry-after']).toBe('60');
+    expect(last.headers['cache-control']).toBe('no-store');
   });
 });
