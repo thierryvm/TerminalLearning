@@ -41,7 +41,6 @@
 
 ---
 
-
 ## 🚪 23 December 2026 — A more direct way in
 
 *Home page · privacy · French and English*

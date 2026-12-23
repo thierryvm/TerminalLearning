@@ -41,7 +41,6 @@
 
 ---
 
-
 ## 🚪 23 décembre 2026 — Une porte d'entrée plus directe
 
 *Accueil · confidentialité · français et anglais*
