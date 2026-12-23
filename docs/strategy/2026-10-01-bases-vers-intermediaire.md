@@ -93,3 +93,5 @@ Décision de @thierry, 13 décembre 2026 : le site garde son tronc commun (les m
 Les 8 parcours ont été comparés aux formations du même métier : [`2026-12-23-parcours-et-formations.md`](2026-12-23-parcours-et-formations.md). Presque toutes enseignent l'écriture de scripts. Le lot 6 passe donc devant : 6 et 10b, puis 3 et 10a, puis 10d, puis 7 et 5, puis un essai de Python. Les épreuves du lot 8 avancent en parallèle.
 
 **Lots 6 et 10b livrés le 23 décembre 2026** : bash, zsh et PowerShell exécutent boucles et conditions, et le module Scripts & automatisation compte 6 leçons, dont le renommage en série. Les fonctions s'exécutent dans le terminal, mais n'ont pas encore leur leçon.
+
+**Lots 3 et 10a livrés le 23 décembre 2026** : `sed`, `awk`, `Import-Csv` et `Export-Csv` s'exécutent dans le terminal, et le module Données & calculs compte 4 leçons. Hors du sous-ensemble du débutant (fonctions et tableaux avancés d'`awk`, commandes rares de `sed`), le terminal dit qu'il ne simule pas.

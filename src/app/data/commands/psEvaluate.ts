@@ -1,4 +1,5 @@
-import { PS_COMPARISONS, psCompare, psCompute } from './psOperators';
+import { psSplit } from './psSyntax';
+import { PS_COMPARISONS, psCompare, psCompute, psMath } from './psOperators';
 import { psClosing } from './psSyntax';
 import { PsError, PsNotSimulated, isPsOpaque, psIndex, psList, psMethod, psNumberOf, psProperty, psText, psTruth, psUnlist, type PsValue } from './psValue';
 
@@ -174,6 +175,8 @@ class Evaluator {
       return c === "'" ? inner.replace(/''/g, "'") : quotedText(inner, this.host);
     }
     if (c === '(') return this.parenthesis();
+    const maths = this.take(/^\[(?:system\.)?math\]::([A-Za-z]\w*)(?=\()/i);
+    if (maths) return psMath(maths[1], new Evaluator(this.bracket(), this.host, this.depth + 1).args());
     if (this.take(/^[@$](?=\()/)) {
       const inner = this.bracket();
       const values = this.host.command(inner);
@@ -234,7 +237,7 @@ export function psEvaluate(text: string, host: PsHost): PsValue {
 
 /** The values `foreach` goes through. */
 export function psEach(text: string, host: PsHost): PsValue[] {
-  const values = psList(psEvaluate(text, host));
+  const values = psList(psEvaluate(psSplit(text, '|').length > 1 ? `(${text})` : text, host));
   if (values.some((v) => isPsOpaque(v) && !v.one)) throw new PsNotSimulated();
   return values;
 }

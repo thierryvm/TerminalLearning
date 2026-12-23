@@ -2,25 +2,35 @@ import type { PsHost } from './psEvaluate';
 import { knowsEachBlock } from './psExpression';
 import { knowsWhereBlock } from './psFilters';
 import { psClosing } from './psSyntax';
-import { PsNotSimulated, isPsItem, isPsOpaque, psNumberOf, psProperty, psText, psTruth, psUnlist, type PsItem, type PsValue } from './psValue';
+import { NO_COLUMNS, READS_CSV, importRecords, recordStage, type PsRecordsHost } from './psRecords';
+import { hasColumns } from './psTable';
+import { PsError, PsNotSimulated, isPsItem, isPsOpaque, psNumberOf, psProperty, psText, psTruth, psUnlist, type PsItem, type PsValue } from './psValue';
 
-export interface PsPipelineHost extends PsHost {
+export interface PsPipelineHost extends PsHost, PsRecordsHost {
   /** The files `Get-ChildItem` lists, or their names with `-Name`. */
   items: (text: string) => PsValue[];
-  /** Runs `run` with `$_` set. */
-  withItem: <T>(value: PsValue, run: () => T) => T;
-  evaluate: (text: string) => PsValue;
   /** Counts one turn; true when everything must stop. */
   turn: () => boolean;
   leaving: () => boolean;
-  /** Gives texts to a command of the engine, and takes back what it writes. */
-  filter: (text: string, input: string[]) => string[];
 }
 
 const LISTING = /^(?:get-childitem|gci|ls|dir|get-item|gi)(?=\s|$)/i;
 const TEXTS = /^(?:[$"'(@\d]|(?:get-content|gc|cat|type|select-string|sls|write-output|echo)(?=\s))/i;
+const CSV_STAGE = /^(?:convertfrom-csv|convertto-csv|export-csv|epcsv)(?=\s|$)/i;
 const BLOCK_STAGE = /^(foreach-object|foreach|%|where-object|where|\?)\s*(?:-process\s*|-filterscript\s*)?(?=\{)/i;
 const FILE_STAGE = /^(rename-item|rni|ren|move-item|mi|mv|move|copy-item|cpi|cp|copy|remove-item|ri|rm|del|erase|get-content|gc|cat|type)(?=\s|$)([\s\S]*)$/i;
+
+/** `Where-Object { $_.prix > 10 }`: `>` writes a file named 10, and `=` stores; neither compares. */
+const NOT_A_TEST = /\$_(?:\.\w+)?\s*(?:[<>]=?|={1,3}|!=)(?![<>=])/;
+const COMPARING = 'PowerShell compare avec `-gt` (plus grand), `-lt` (plus petit) et `-eq` (égal). `>` écrit dans un fichier, et `=` range une valeur.';
+const FROM_PIPE = '`Import-Csv` attend le nom d\'un fichier. Pour du texte qui arrive par `|`, prenez `ConvertFrom-Csv`.';
+/** Reads the file it is about to empty: `Import-Csv f | … | Export-Csv f`, `Get-Content f | … > f`. */
+function losesItsFile(stages: string[]): boolean {
+  const from = /^(?:get-content|gc|cat|type|import-csv|ipcsv)\s+(?:-path\s+)?(['"]?)([^\s'"]+)\1/i.exec(stages[0]);
+  const to = /^(?:out-file|export-csv|epcsv)\s+(?!.*-append)(?:-path\s+)?(['"]?)([^\s'"]+)\1/i.exec(stages[stages.length - 1]);
+  const bare = (name: string) => name.replace(/^\.[\\/]/, '').toLowerCase();
+  return Boolean(from && to && bare(from[2]) === bare(to[2]));
+}
 
 /** `{ … }` alone after the name of the stage; null when something else follows. */
 function blockOf(rest: string): string | null {
@@ -54,9 +64,16 @@ function sorted(values: PsValue[], rest: string): PsValue[] | null {
 
 export const MEASURE = /^measure(?:-object)?(?:\s+(?:-property\s+)?([A-Za-z]\w*))?((?:\s+-(?:sum|average|maximum|minimum))*)$/i;
 
-function measure(input: PsValue[], property: string | undefined, asked: string): PsValue {
+function measure(input: PsValue[], property: string | undefined, asked: string, host: PsPipelineHost): PsValue {
   const wants = (name: string) => new RegExp(`-${name}\\b`, 'i').test(asked);
-  const values = asked ? input.map((v) => psNumberOf(property ? psProperty(v, property) : v, 'System.Double')) : [];
+  const values = asked ? input.flatMap((v) => {
+    const cell = property ? psProperty(v, property) : v;
+    try { return [psNumberOf(cell, 'System.Double')]; } catch (e) {
+      if (!(e instanceof PsError)) throw e;
+      host.warn(`Measure-Object: Input object "${psText(cell)}" is not numeric.`, 'error');
+      return [];
+    }
+  }) : [];
   const sum = values.length ? values.reduce((a, b) => a + b, 0) : null;
   return {
     property: property ?? null, count: input.length, sum: wants('sum') ? sum : null, average: sum === null || !wants('average') ? null : sum / values.length,
@@ -71,6 +88,7 @@ function stage(text: string, input: PsValue[], host: PsPipelineHost): PsValue[] 
     const inner = blockOf(text.slice(block[0].length));
     if (inner === null) throw new PsNotSimulated();
     const filters = /^(?:w|\?)/i.test(block[1]);
+    if (filters && NOT_A_TEST.test(inner.replace(/'[^']*'|"[^"]*"/g, "''"))) throw new PsNotSimulated(COMPARING);
     const out: PsValue[] = [];
     for (const value of input) {
       if (host.turn()) break;
@@ -84,6 +102,9 @@ function stage(text: string, input: PsValue[], host: PsPipelineHost): PsValue[] 
   }
   const member = /^(?:foreach-object|foreach|%)\s+(?:-membername\s+)?([A-Za-z]\w*)$/i.exec(text);
   if (member) return input.map((v) => psProperty(v, member[1]));
+  // `Where-Object ville`: the lines that have something there.
+  const filled = /^(?:where-object|where|\?)\s+(\w+)$/i.exec(text);
+  if (filled) return input.filter((v) => psTruth(psProperty(v, filled[1])));
   // `Where-Object Length -gt 100`: the short form.
   const short = /^(?:where-object|where|\?)\s+(\w+)\s+(-\w+\s+[\s\S]+)$/i.exec(text);
   if (short) {
@@ -91,9 +112,17 @@ function stage(text: string, input: PsValue[], host: PsPipelineHost): PsValue[] 
     const test = `$_.${short[1]} ${value ? `${value[1]} '${value[2]}'` : short[2]}`;
     return input.filter((v) => host.withItem(v, () => psTruth(host.evaluate(test))));
   }
+  if (/^(?:where-object|where|\?)\s+\w+\s*(?:[<>]=?|={1,3}|!=)/i.test(text)) throw new PsNotSimulated(COMPARING);
+  if (/^(?:import-csv|ipcsv)(?=\s|$)/i.test(text)) throw new PsNotSimulated(FROM_PIPE);
+  // Nothing came in: nothing to sort, to group or to show.
+  if (!input.length && /^(?:select|sort|group|format)-object?(?=\s)|^(?:select|sort|group|ft|fl|format-table|format-list)(?=\s|$)/i.test(text)) return [];
   const file = FILE_STAGE.exec(text);
   if (file && input.every(isPsItem)) {
     return input.flatMap((item) => host.withItem(item, () => host.command(`${file[1]} ${forItem(file[2], item, host)}`)));
+  }
+  if (input.some(hasColumns) || CSV_STAGE.test(text) || (/^(?:select-object|select)\s/i.test(text) && input.every((v) => typeof v === 'string'))) {
+    const done = recordStage(text, input, host);
+    if (done) return done;
   }
   const select = /^(?:select-object|select)\s+-(first|last|expandproperty)\s+(\w+)$/i.exec(text);
   if (select) {
@@ -105,8 +134,16 @@ function stage(text: string, input: PsValue[], host: PsPipelineHost): PsValue[] 
   const sort = /^(?:sort-object|sort)(?=\s|$)([\s\S]*)$/i.exec(text);
   if (sort) return sorted(input, sort[1]);
   if (/^out-null$/i.test(text)) return [];
+  const wrong = /^measure(?:-object)?\s/i.test(text) && [...text.matchAll(/\s-([a-z]+)/gi)].map((m) => m[1]).find((n) => !['property', 'sum', 'average', 'maximum', 'minimum', 'line', 'word', 'character', 'allstats', 'standarddeviation', 'ignorewhitespace', 'inputobject'].some((k) => k.startsWith(n.toLowerCase())));
+  if (wrong) throw new PsError(`A parameter cannot be found that matches parameter name '${wrong}'.`, 'Measure-Object');
   const measured = MEASURE.exec(text);
-  if (measured) return [measure(input, measured[1], measured[2])];
+  if (measured) {
+    if (measured[1] && input.length && input.every((v) => typeof v === 'string')) throw new PsNotSimulated(NO_COLUMNS);
+    if (measured[1] && input.length && /-m/i.test(measured[2]) && input.some((v) => typeof psProperty(v, measured[1]) === 'string' && !/^\s*[-+]?[\d.,]+\s*$/.test(psText(psProperty(v, measured[1]))))) throw new PsNotSimulated();
+    // A column nobody has: PowerShell answers nothing at all.
+    if (measured[1] && input.every((v) => hasColumns(v) && psProperty(v, measured[1]) === null)) return [];
+    return [measure(input, measured[1], measured[2], host)];
+  }
   // `Set-Content f`, `Out-File f`, `Select-String x`: texts are all they need.
   return /^(?:set-content|sc|add-content|ac|out-file|select-string|sls|get-unique|gu|tee-object|tee)(?=\s)/i.test(text) ? host.filter(text, input.map(psText)) : null;
 }
@@ -115,7 +152,10 @@ function stage(text: string, input: PsValue[], host: PsPipelineHost): PsValue[] 
 export function needsPsPipeline(stages: string[]): boolean {
   const [first, ...rest] = stages;
   if (!rest.length) return false;
+  if (READS_CSV.test(first) || rest.some((s) => CSV_STAGE.test(s))) return true;
   if (rest.slice(0, -1).some((s) => MEASURE.test(s))) return true;
+  if (/^(?:get-content|gc|cat|type)\s/i.test(first) && rest.some((s) => MEASURE.exec(s)?.[1] || /^(?:select-object|select)\s+(?:-property\s+)?[a-z]\w*/i.test(s) || /^(?:import-csv|ipcsv)(?=\s|$)/i.test(s))) return true;
+  if (rest.some((s) => /^(?:select-object|select)\s+-in?d?e?x?\s/i.test(s)) && /^(?:get-content|gc|cat|type)\s/i.test(first)) return true;
   if (LISTING.test(first)) return rest.some((s) => /\{/.test(s) || /^(?:where-object|where|\?|foreach-object|foreach|%)\s/i.test(s)) || FILE_STAGE.test(rest[0]);
   // Tables (`Get-Process`) are texts here: their columns are not values.
   if (!TEXTS.test(first)) return false;
@@ -127,7 +167,8 @@ export function needsPsPipeline(stages: string[]): boolean {
 export function runPsPipeline(stages: string[], host: PsPipelineHost, forced: boolean): PsValue[] | null {
   if (!needsPsPipeline(stages) && !forced) return null;
   const [first, ...rest] = stages;
-  let values: PsValue[] = LISTING.test(first) ? host.items(first) : host.command(first);
+  if (losesItsFile(stages)) host.filter(`Out-File ${/^\S+\s+(?:-path\s+)?(\S+)/i.exec(stages[stages.length - 1])![1]}`, []);
+  let values: PsValue[] = LISTING.test(first) ? host.items(first) : READS_CSV.test(first) ? importRecords(first, host) : host.command(first);
   if (values.some((v) => isPsOpaque(v) && !v.one)) throw new PsNotSimulated();
   for (const text of rest) {
     const next = stage(text, values, host);

@@ -228,8 +228,8 @@ const ENGINE: Entry[] = [
     'This way of writing [[ … ]] is not simulated in this practice terminal. It knows ==, !=, -eq, -f and the other simple tests, joined by && or ||.',
   ],
   [
-    'Cette écriture de PowerShell n\'est pas simulée dans ce terminal d\'entraînement. Elle fonctionne dans un vrai terminal.',
-    'This way of writing PowerShell is not simulated in this practice terminal. It works in a real terminal.',
+    'Cette écriture de PowerShell n\'est pas simulée dans ce terminal d\'entraînement. Vérifiez-la, ou reprenez celle de la leçon.',
+    'This way of writing PowerShell is not simulated in this practice terminal. Check it, or go back to the one in the lesson.',
   ],
   [
     'La commande n\'est pas finie : il manque de quoi fermer une parenthèse, une accolade ou un guillemet. Un vrai terminal attendrait la suite ; ici, écrivez tout sur une seule ligne.',
@@ -387,9 +387,20 @@ const ENGINE: Entry[] = [
     'Sur un vrai système, {0} --help affiche le mode d\'emploi complet de {1}. Ici, la page Référence en donne l\'essentiel, avec des exemples à essayer.',
     'On a real system, {0} --help prints the full usage of {1}. Here, the Reference page gives the essentials, with examples to try.',
   ],
+  ['Dans awk, `=` range une valeur et `==` compare deux valeurs. Pour une condition, écrivez `==`.', 'In awk, `=` stores a value and `==` compares two values. For a condition, write `==`.'],
+  ['Ce motif peut demander un temps énorme sur ce texte : ce terminal d\'entraînement ne l\'essaie pas. Écrivez-le plus simplement.', 'This pattern may take a huge time on this text: this practice terminal does not try it. Write it more simply.'],
+  ['PowerShell compare avec `-gt` (plus grand), `-lt` (plus petit) et `-eq` (égal). `>` écrit dans un fichier, et `=` range une valeur.', 'PowerShell compares with `-gt` (greater), `-lt` (less) and `-eq` (equal). `>` writes to a file, and `=` stores a value.'],
+  ['`Import-Csv` attend le nom d\'un fichier. Pour du texte qui arrive par `|`, prenez `ConvertFrom-Csv`.', '`Import-Csv` expects the name of a file. For text that comes through `|`, use `ConvertFrom-Csv`.'],
+  ['Ce sont des lignes de texte, sans colonnes. `Import-Csv` lit un fichier CSV comme un tableau, avec ses colonnes.', 'These are lines of text, without columns. `Import-Csv` reads a CSV file as a table, with its columns.'],
+  ['Cette écriture de sed n\'est pas simulée dans ce terminal d\'entraînement. Vérifiez-la, ou reprenez celle de la leçon.', 'This way of writing sed is not simulated in this practice terminal. Check it, or go back to the one in the lesson.'],
+  ['Cette écriture de awk n\'est pas simulée dans ce terminal d\'entraînement. Vérifiez-la, ou reprenez celle de la leçon.', 'This way of writing awk is not simulated in this practice terminal. Check it, or go back to the one in the lesson.'],
   [
-    'Sur un vrai système, {0} --version affiche sa version et sa licence. Ce terminal d\'entraînement imite GNU {1}.',
-    'On a real system, {0} --version prints its version and licence. This practice terminal imitates GNU {1}.',
+    'Ce programme awk travaille trop longtemps pour ce terminal d\'entraînement : il s\'arrête ici. Une boucle ne se termine peut-être jamais.',
+    'This awk program works too long for this practice terminal, so it stops here. One of its loops may never end.',
+  ],
+  [
+    'Sur un vrai système, {0} --version affiche sa version et sa licence. Ce terminal d\'entraînement imite {1}.',
+    'On a real system, {0} --version prints its version and licence. This practice terminal imitates {1}.',
   ],
   [
     '{0} attend du texte tapé au clavier quand il n\'a ni fichier ni pipe. Donnez-lui un fichier ({1} fichier.txt) ou la sortie d\'une autre commande (cat fichier.txt | {2}).',
@@ -600,6 +611,17 @@ const HELP: Entry[] = [
   ['Fusionne les lignes identiques qui se suivent (triez d\'abord).', 'Merges identical lines that follow each other (sort first).'],
   ['-c  compter chaque ligne', '-c  count each line'],
   ['cut -d séparateur -f N fichier', 'cut -d separator -f N file'],
+  ['sed \'s/ancien/nouveau/g\' fichier', 'sed \'s/old/new/g\' file'],
+  ['awk -F séparateur \'{ print $1 }\' fichier', 'awk -F separator \'{ print $1 }\' file'],
+  ['-F  le caractère qui sépare les colonnes', '-F  the character that separates the columns'],
+  ['Import-Csv clients.csv | Select-Object nom', 'Import-Csv clients.csv | Select-Object name'],
+  ['Remplace du texte dans chaque ligne.', 'Replaces text in each line.'],
+  ['-i.bak  modifie le fichier et garde l\'ancien', '-i.bak  changes the file and keeps the old one'],
+  ['-n      n\'affiche que les lignes demandées avec p', '-n      prints only the lines asked for with p'],
+  ['-E      motifs étendus : +, ?, |, ( )', '-E      extended patterns: +, ?, |, ( )'],
+  ['Choisit des colonnes, filtre des lignes et calcule.', 'Chooses columns, filters lines and calculates.'],
+  ['$1  la première colonne ; NR le numéro de la ligne', '$1  the first column; NR the number of the line'],
+  ['Lire ou écrire un tableau CSV', 'Read or write a CSV table'],
   ['Extrait une colonne de chaque ligne.', 'Extracts one column from each line.'],
   ['-d  le caractère qui sépare les colonnes', '-d  the character between the columns'],
   ['-f  le numéro de la colonne', '-f  the number of the column'],
@@ -2103,6 +2125,194 @@ const STEP_FEEDBACK: Entry[] = [
   [
     'L\'extension est bonne, mais le préfixe `mariage-` a disparu : remettez-le.',
     'The extension is right, but the prefix `mariage-` is gone: put it back.',
+  ],
+  [
+    'Vous avez quitté le dossier de l\'exercice : revenez-y avec `cd ~/boutique`.',
+    'You left the folder of the exercise: go back to it with `cd ~/boutique`.',
+  ],
+  [
+    '`{0}` a changé, alors qu\'il devait rester intact. Cliquez sur « Réinitialiser » pour le retrouver.',
+    '`{0}` changed, though it had to stay untouched. Click "Reset" to get it back.',
+  ],
+  [
+    '`{0}` est vide ou a disparu. Attention : `>` vers le fichier qu\'on lit le vide avant la lecture. Cliquez sur « Réinitialiser » pour le retrouver.',
+    '`{0}` is empty or gone. Careful: `>` to the file being read empties it before it is read. Click "Reset" to get it back.',
+  ],
+  [
+    'L\'ancienne version est à l\'abri dans une copie : recréez `site.conf` à partir d\'elle.',
+    'The old version is safe in a copy: make `site.conf` again from it.',
+  ],
+  [
+    '`site.conf` a disparu. Cliquez sur « Réinitialiser » pour le retrouver.',
+    '`site.conf` is gone. Click "Reset" to get it back.',
+  ],
+  [
+    '`site.conf` est à jour, et une copie de l\'ancienne version existe déjà sous un autre nom. Renommez-la en `site.conf.bak`.',
+    '`site.conf` is up to date, and a copy of the old version already exists under another name. Rename it to `site.conf.bak`.',
+  ],
+  [
+    'Les adresses ne sont pas justes : chacune doit commencer par `https://`. Reprenez l\'ancienne version, puis refaites le remplacement.',
+    'The addresses are not right: each one must start with `https://`. Take the old version back, then do the replacement again.',
+  ],
+  [
+    'D\'autres lignes que celle du port ont changé : le motif est trop large. Reprenez la version d\'avant, puis visez `port=` et son nombre.',
+    'Lines other than the port have changed: the pattern is too wide. Take the previous version back, then aim at `port=` and its number.',
+  ],
+  [
+    'Le port est juste, mais votre commande ne sert qu\'à ce fichier. Refaites le remplacement en cherchant un nombre quelconque.',
+    'The port is right, but your command only works for this file. Do the replacement again, looking for any number.',
+  ],
+  [
+    'Le séparateur n\'est pas dit à la commande : regardez ce qui sépare les colonnes de ce fichier.',
+    'The command does not know the separator: look at what separates the columns of this file.',
+  ],
+  [
+    '`Get-Content` donne des lignes de texte, sans colonnes. Lisez le fichier avec la commande faite pour les CSV.',
+    '`Get-Content` gives lines of text, without columns. Read the file with the command made for CSV files.',
+  ],
+  [
+    'Le client et son montant doivent être sur la même ligne.',
+    'The client and their amount must be on the same line.',
+  ],
+  [
+    'Ce sont les bonnes factures : affichez aussi le client.',
+    'These are the right invoices: show the client too.',
+  ],
+  [
+    'Les points-virgules ont disparu : dans `print`, la virgule met une espace. Sans `{ print … }`, `awk` garde la ligne entière.',
+    'The semicolons are gone: in `print`, the comma puts a space. Without `{ print … }`, `awk` keeps the whole line.',
+  ],
+  [
+    'Le rapport est vide : aucune ligne n\'est passée. Dans ce fichier, le statut s\'écrit `payee`, sans accent.',
+    'The report is empty: no line got through. In this file, the status is written `payee`, without an accent.',
+  ],
+  [
+    'Ce rapport est allé dans `rapport.txt`, à la place de celui de la semaine 10. Écrivez-le dans `rapport-s11.txt`, puis refaites le premier.',
+    'This report went into `rapport.txt`, in place of the one for week 10. Write it to `rapport-s11.txt`, then make the first one again.',
+  ],
+  [
+    '`site.conf` est vide ou a disparu : un `>` vers le fichier qu\'on lit le vide avant la lecture. Cliquez sur « Réinitialiser » pour le retrouver.',
+    '`site.conf` is empty or gone: a `>` to the file being read empties it before it is read. Click "Reset" to get it back.',
+  ],
+  [
+    'Le remplacement a été fait deux fois : `httpss` ne mène nulle part. Cliquez sur « Réinitialiser » pour le retrouver.',
+    'The replacement was done twice: `httpss` leads nowhere. Click "Reset" to get it back.',
+  ],
+  [
+    'La ligne `secours` contient deux adresses, et une seule a changé : par défaut, seul le premier de chaque ligne est remplacé. Cliquez sur « Réinitialiser » pour le retrouver.',
+    'The line `secours` holds two addresses, and only one changed: by default, only the first one of each line is replaced. Click "Reset" to get it back.',
+  ],
+  [
+    'La ligne `secours` contient deux adresses, et une seule a changé : par défaut, seul le premier de chaque ligne est remplacé.',
+    'The line `secours` holds two addresses, and only one changed: by default, only the first one of each line is replaced.',
+  ],
+  [
+    '`site.conf` a déjà changé, sans que vous ayez pu relire. Cliquez sur « Réinitialiser » pour le retrouver.',
+    '`site.conf` has already changed, before you could read the result. Click "Reset" to get it back.',
+  ],
+  [
+    '`site.conf` est à jour, mais il n\'y a pas de copie de l\'ancienne version. Cliquez sur « Réinitialiser » pour le retrouver.',
+    '`site.conf` is up to date, but there is no copy of the old version. Click "Reset" to get it back.',
+  ],
+  [
+    'La copie ne contient plus l\'ancienne version : elle a été faite trop tard. Cliquez sur « Réinitialiser » pour le retrouver.',
+    'The copy no longer holds the old version: it was made too late. Click "Reset" to get it back.',
+  ],
+  [
+    'La ligne du port est devenue `{0}` : le motif a pris trop, ou pas assez. Corrigez-la avec un autre remplacement.',
+    'The line of the port became `{0}`: the pattern took too much, or not enough. Correct it with another replacement.',
+  ],
+  [
+    'C\'est le bon résultat, mais à l\'écran seulement : modifiez maintenant le fichier.',
+    'This is the right result, but on screen only: now change the file.',
+  ],
+  [
+    'Tout le monde est là, avec des colonnes en trop. Gardez le client et le montant.',
+    'Everyone is there, with too many columns. Keep the client and the amount.',
+  ],
+  [
+    'Les clients sont là : ajoutez le montant.',
+    'The clients are there: add the amount.',
+  ],
+  [
+    'Les bonnes factures, avec la ligne de titre en plus : dites à `awk` de sauter la ligne 1.',
+    'The right invoices, with the heading line as well: tell `awk` to skip line 1.',
+  ],
+  [
+    '80 et 45 sont passés : PowerShell a comparé des textes. Transformez le montant en nombre avant de comparer.',
+    '80 and 45 got through: PowerShell compared texts. Turn the amount into a number before comparing.',
+  ],
+  [
+    'Il manque des factures : quatre dépassent 100 euros.',
+    'Some invoices are missing: four are above 100 euros.',
+  ],
+  [
+    'C\'est le bon résultat, mais à l\'écran seulement : enregistrez-le dans `{0}`.',
+    'This is the right result, but on screen only: save it in `{0}`.',
+  ],
+  [
+    'Le fichier contient le dessin de l\'écran, pas un CSV. Utilisez la commande d\'export de la théorie.',
+    'The file holds the drawing on the screen, not a CSV. Use the export command of the theory.',
+  ],
+  [
+    'Le séparateur est devenu une virgule : indiquez le point-virgule à l\'export aussi.',
+    'The separator became a comma: give the semicolon to the export too.',
+  ],
+  [
+    'Les factures sont là, mais sans la ligne de titre : un tableur ne saurait plus nommer les colonnes.',
+    'The invoices are there, but without the heading line: a spreadsheet could no longer name the columns.',
+  ],
+  [
+    '`liege.csv` n\'est pas encore juste : une ligne de titre, puis trois factures, avec leurs quatre colonnes.',
+    '`liege.csv` is not right yet: a heading line, then three invoices, with their four columns.',
+  ],
+  [
+    'Les montants se sont collés au lieu de s\'additionner : ce sont des textes. Laissez faire la commande qui mesure, ou mettez `[int]` devant.',
+    'The amounts were stuck together instead of added up: they are texts. Let the measuring command do it, or put `[int]` in front.',
+  ],
+  [
+    'Vous avez divisé par 6 au lieu de 5 : la ligne de titre a été comptée comme une vente.',
+    'You divided by 6 instead of 5: the heading line was counted as a sale.',
+  ],
+  [
+    'Le mot `vendeur` a eu droit à son tiroir : sautez la ligne de titre.',
+    'The word `vendeur` got a drawer of its own: skip the heading line.',
+  ],
+  [
+    'C\'est le nombre de ventes de chacun. Additionnez les montants.',
+    'This is the number of sales of each person. Add up the amounts.',
+  ],
+  [
+    'Liège apparaît encore sous deux noms : il faut corriger l\'orthographe avant de compter.',
+    'Liège still shows under two names: correct the spelling before counting.',
+  ],
+  [
+    'Ces totaux comptent aussi les ventes annulées : cet argent n\'est jamais entré dans la caisse.',
+    'These totals count the cancelled sales too: that money never reached the till.',
+  ],
+  [
+    '`{0}` n\'est pas encore juste : une ligne par ville, avec le total des ventes payées.',
+    '`{0}` is not right yet: one line per city, with the total of the paid sales.',
+  ],
+  [
+    '`propre.csv` n\'est pas encore juste : toutes les lignes du fichier, titre compris, avec « Liège » partout et rien d\'autre de changé.',
+    '`propre.csv` is not right yet: all the lines of the file, heading included, with "Liège" everywhere and nothing else changed.',
+  ],
+  [
+    'La vente de 200 euros a été annulée : écartez-la avant de trier.',
+    'The sale of 200 euros was cancelled: leave it out before sorting.',
+  ],
+  [
+    'Les bonnes ventes, à l\'envers : la plus grosse d\'abord.',
+    'The right sales, the wrong way round: the biggest first.',
+  ],
+  [
+    'Le tri a comparé des mots : 95 passe devant 310. Demandez un tri de nombres.',
+    'The sort compared words: 95 comes before 310. Ask for a sort of numbers.',
+  ],
+  [
+    'Le bon ordre : ne gardez que les trois premières.',
+    'The right order: keep only the first three.',
   ],
   [
     'Vous avez quitté le dossier de l\'exercice : revenez-y avec `cd ~/atelier`.',

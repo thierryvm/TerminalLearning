@@ -5,7 +5,9 @@ import { psCmdlet } from './psAliases';
 import { bindPsArguments, psWord, type PsArg } from './psArguments';
 import { startsValue, usesPsValues } from './psDetect';
 import { MEASURE, runPsPipeline, type PsPipelineHost } from './psPipeline';
-import { psSplit, readPsScript, type PsStatement } from './psSyntax';
+import { READS_CSV, importRecords } from './psRecords';
+import { hasColumns, showColumns } from './psTable';
+import { PsProblem, psSplit, readPsScript, type PsStatement } from './psSyntax';
 import { PsError, PsNotSimulated, isPsItem, isPsMeasure, isPsOpaque, psList, psNumberOf, psText, psTruth, psUnlist, type PsItem, type PsMeasure, type PsValue } from './psValue';
 import { psCompute } from './psOperators';
 
@@ -22,6 +24,8 @@ export interface PsEngine {
   run: (state: TerminalState, text: string) => CommandOutput;
   /** The files `Get-ChildItem *.txt` lists, or the errors it prints. */
   items: (state: TerminalState, text: string) => PsItem[] | OutputLine[];
+  /** The text of a file, or the end of PowerShell's message. */
+  read: (state: TerminalState, path: string) => { text: string } | { error: string };
   /** Files as `Get-ChildItem` shows them. */
   table: (state: TerminalState, items: PsItem[]) => OutputLine[];
   get: (state: TerminalState, name: string) => PsValue | undefined;
@@ -56,6 +60,13 @@ const measureTable = (m: PsMeasure): OutputLine[] => [
   '',
 ].map((text) => ({ text, type: 'output' }));
 
+/** What stands in `$( )` or in a block; when it cannot be read there, the whole line is not. */
+function readNested(text: string): PsStatement[] {
+  try { return readPsScript(text); } catch (e) { throw e instanceof PsProblem ? new PsNotSimulated() : e; }
+}
+
+const isPlain = (v: PsValue): boolean => !isPsItem(v) && !hasColumns(v) && !isPsMeasure(v) && !isPsOpaque(v) && !Array.isArray(v);
+
 /** Runs statements one after the other; what they send out is kept as values until it is shown. */
 export class PsRun {
   lines: OutputLine[] = [];
@@ -88,6 +99,12 @@ export class PsRun {
       this.print(out.lines.filter((l) => l.type !== 'output'));
       return out.lines.filter((l) => l.type === 'output').map((l) => l.text);
     },
+    readFile: (path, cmdlet) => {
+      const file = this.engine.read(this.state, path);
+      if ('error' in file) throw new PsError(file.error, cmdlet);
+      return file.text;
+    },
+    warn: (text, type) => { this.print([{ text, type }]); if (type === 'error') this.status = 1; },
     turn: () => this.stopped(),
     leaving: () => this.engine.jump() !== null,
   };
@@ -103,10 +120,20 @@ export class PsRun {
         const from = i;
         while (i + 1 < values.length && isPsItem(values[i + 1])) i++;
         this.print(this.engine.table(this.state, values.slice(from, i + 1) as PsItem[]));
+      } else if (hasColumns(v)) {
+        const from = i;
+        while (i + 1 < values.length && hasColumns(values[i + 1])) i++;
+        this.print(showColumns(values.slice(from, i + 1).filter(hasColumns)).map((text) => ({ text, type: 'output' })));
       } else if (isPsMeasure(v)) this.print(measureTable(v));
       else if (isPsOpaque(v)) this.print(v.shown.map((text) => ({ text, type: 'output' })));
       else if (Array.isArray(v)) this.send(v);
-      else if (v !== null) this.print(psText(v).split('\n').map((text) => ({ text, type: 'output' })));
+      else {
+        // Texts in a row are added at once: one at a time, a long list would be copied at every line.
+        const texts: string[] = [];
+        for (; i < values.length && isPlain(values[i]); i++) if (values[i] !== null) texts.push(...psText(values[i]).split('\n'));
+        i--;
+        if (texts.length) this.print(texts.map((text) => ({ text, type: 'output' })));
+      }
     }
   }
 
@@ -115,7 +142,7 @@ export class PsRun {
     const outer = this.gathered;
     this.gathered = [];
     try {
-      this.all(readPsScript(text), false);
+      this.all(readNested(text), false);
       return this.gathered;
     } finally { this.gathered = outer; }
   }
@@ -223,7 +250,7 @@ export class PsRun {
     const known = { lines: this.lines, state: this.state };
     try { if (this.asValues(text)) return; } catch (e) {
       // `('a'..'c').Count`, `$l | Format-Wide`: nothing else knows them.
-      if (!(e instanceof PsNotSimulated) || startsValue(text) || psSplit(text, '|').length > 1) throw e;
+      if (!(e instanceof PsNotSimulated) || startsValue(text) || READS_CSV.test(text) || psSplit(text, '|').length > 1) throw e;
       Object.assign(this, known);
     }
     if (startsValue(text)) throw new PsNotSimulated();
@@ -246,6 +273,7 @@ export class PsRun {
       return values !== null;
     }
     if (/^(?:get-childitem|gci|ls|dir|get-item|gi)(?=\s|$)/i.test(text) && this.gathered) { this.send(this.host.items(text)); return true; }
+    if (READS_CSV.test(text)) { this.send(importRecords(text, this.host)); return true; }
     if (!EXPRESSION.test(text)) return false;
     this.send(psList(psEvaluate(text, this.host)));
     return true;
@@ -326,7 +354,7 @@ export class PsRun {
       this.status = 0;
       return this.send(this.args(words).flatMap(({ value }) => (Array.isArray(value) ? value : [value ?? null])));
     }
-    if (cmdlet === 'read-host') throw new PsNotSimulated();
+    if (cmdlet === 'read-host' || /-csv$/.test(cmdlet)) throw new PsNotSimulated();
     const out = this.engine.run(this.state, this.withWords(text));
     this.state = out.newState;
     this.status = out.status ?? (out.lines.some((l) => l.type === 'error') ? 1 : 0);

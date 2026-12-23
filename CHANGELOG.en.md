@@ -5,6 +5,18 @@
 
 ---
 
+## 🧮 23 December 2026 — A report without a spreadsheet
+
+*Data & calculations module · 4 lessons · `sed`, `awk` and CSV · French and English · three systems*
+
+**The challenge:** counting and sorting, the learner could do. Correcting a value everywhere, choosing two columns of an export or adding up amounts, no. Several career paths listed it as “coming”.
+
+**The decision:** the terminal learns the part of `sed` and `awk` that a beginner uses, and PowerShell's CSV commands. The expected answers come from real shells. Four lessons follow: replace text while keeping the old file, choose columns, calculate a total and an average, then prepare the Monday report alone from a badly filled export. A feature that is not simulated says so clearly.
+
+**The impact:** 17 modules, 115 lessons, 99 commands. Six career paths go through these lessons, and the skills that were waiting for them can now be learned.
+
+---
+
 ## 📜 23 December 2026 — A module to write real scripts
 
 *Scripts & automation module · 6 lessons · French and English · three systems*

@@ -513,6 +513,61 @@ const baseCatalogue: BaseCategory[] = [
           'Compter les lettres avec -c : GNU cut compte des octets, et une lettre accentuée en occupe deux.',
         ],
       },
+      {
+        id: 'sed',
+        name: 'sed',
+        category: 'search',
+        level: 1,
+        recommendedFor: ['linux', 'macos'],
+        variants: [
+          { environment: 'windows', command: "(Get-Content fichier.txt) -replace 'ancien', 'nouveau'", shell: 'PowerShell' },
+        ],
+        compatibility: ['linux', 'macos', 'windows'],
+        syntax: "sed 's/ancien/nouveau/g' fichier",
+        summary: 'Remplacer ou supprimer du texte dans chaque ligne',
+        commonErrors: [
+          'Oublier le g final : seul le premier de chaque ligne est remplacé.',
+          'Écrire le résultat dans le fichier lu (sed … f > f) : le shell le vide avant la lecture. Utiliser -i.bak.',
+          "Taper sed -i sans suffixe sur macOS : il attend une fin de nom pour la copie, même vide (-i '').",
+        ],
+      },
+      {
+        id: 'awk',
+        name: 'awk',
+        category: 'search',
+        level: 1,
+        recommendedFor: ['linux', 'macos'],
+        variants: [
+          { environment: 'windows', command: "Import-Csv fichier.csv | Select-Object nom, prix", shell: 'PowerShell' },
+        ],
+        compatibility: ['linux', 'macos', 'windows'],
+        syntax: "awk -F séparateur 'condition { action }' fichier",
+        summary: 'Choisir des colonnes, filtrer des lignes et calculer',
+        commonErrors: [
+          'Oublier la ligne de titre : NR > 1 la saute, sinon elle compte comme une ligne de données.',
+          "Mettre le programme entre guillemets doubles : le shell remplace $1 avant qu'awk ne le lise.",
+          'Lire un CSV dont les valeurs sont entre guillemets : awk coupe aussi à l’intérieur.',
+        ],
+      },
+      {
+        id: 'import_csv',
+        name: 'Import-Csv / Export-Csv',
+        category: 'search',
+        level: 1,
+        recommendedFor: ['windows'],
+        variants: [
+          { environment: 'linux', command: "awk -F, '{ print $1 }' fichier.csv" },
+          { environment: 'macos', command: "awk -F, '{ print $1 }' fichier.csv" },
+        ],
+        compatibility: ['linux', 'macos', 'windows'],
+        syntax: 'Import-Csv fichier.csv [-Delimiter séparateur]',
+        summary: 'Lire un fichier CSV comme un tableau, puis en écrire un',
+        commonErrors: [
+          'Oublier -Delimiter pour un fichier à points-virgules : tout tient dans une seule colonne.',
+          'Comparer un montant sans [int] ou [double] : dans un CSV, tout est du texte.',
+          'Enregistrer avec > : le fichier contient le dessin de l’écran, pas un CSV.',
+        ],
+      },
     ],
   },
 
@@ -1774,6 +1829,18 @@ const OFFICIAL_DOCS: Record<string, OfficialDoc[]> = {
   cut: [
     { label: 'man7.org (Linux)', url: `${M1}cut.1.html` },
     { label: 'Microsoft Learn — ForEach-Object (Windows)', url: `${PS}microsoft.powershell.core/foreach-object` },
+  ],
+  sed: [
+    { label: 'GNU sed — manuel', url: 'https://www.gnu.org/software/sed/manual/sed.html' },
+    { label: 'Microsoft Learn — -replace (Windows)', url: `${PS}microsoft.powershell.core/about/about_comparison_operators` },
+  ],
+  awk: [
+    { label: 'GNU awk — manuel', url: 'https://www.gnu.org/software/gawk/manual/gawk.html' },
+    { label: 'man7.org — awk (POSIX)', url: `${M1}awk.1p.html` },
+  ],
+  import_csv: [
+    { label: 'Microsoft Learn — Import-Csv (Windows)', url: `${PS}microsoft.powershell.utility/import-csv` },
+    { label: 'Microsoft Learn — Export-Csv (Windows)', url: `${PS}microsoft.powershell.utility/export-csv` },
   ],
   // systeme
   echo: [

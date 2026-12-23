@@ -110,6 +110,15 @@ export const CURRICULUM_EN: Record<string, ModuleText> = {
       'mission-scripts': { title: 'Mission — The accountant\'s spreadsheets' },
     },
   },
+  donnees: {
+    title: 'Data & calculations',
+    lessons: {
+      remplacer: { title: 'Replacing text — Change a word everywhere' },
+      colonnes: { title: 'Choosing columns — Reading a CSV file' },
+      calculer: { title: 'Calculating — Total, average, detail per person' },
+      'mission-donnees': { title: 'Mission — The Monday report' },
+    },
+  },
   personnaliser: {
     title: 'Make your terminal your own',
     lessons: {

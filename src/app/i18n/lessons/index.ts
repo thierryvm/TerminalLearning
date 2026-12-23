@@ -7,6 +7,7 @@ import type { ContentBlock, Exercise, ExerciseStep, Lesson, Module } from '../..
 import type { Locale } from '../locale';
 import { lessonTitle } from '../curriculum';
 import type { BlockText, ExerciseText, ModuleBody, StepText } from './types';
+import { DONNEES_EN } from './donnees';
 import { FICHIERS_EN } from './fichiers';
 import { GIT_EN } from './git';
 import { GITHUB_COLLABORATION_EN } from './github-collaboration';
@@ -34,6 +35,7 @@ export const LESSONS_EN: Record<string, ModuleBody> = {
   redirection: REDIRECTION_EN,
   variables: VARIABLES_EN,
   scripts: SCRIPTS_EN,
+  donnees: DONNEES_EN,
   personnaliser: PERSONNALISER_EN,
   reseau: RESEAU_EN,
   git: GIT_EN,

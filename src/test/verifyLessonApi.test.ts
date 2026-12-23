@@ -61,13 +61,14 @@ describe('runReplay (worker)', () => {
   it('fails an unknown lesson inside the worker too', async () => {
     expect(await runReplay({ ...ok, lessonKey: 'nope/nope' })).toBe('failed');
   });
-  it('kills a replay that outlives its deadline (catastrophic regex)', async () => {
+  it('kills a replay that outlives its deadline (loops the terminal allows, one after the other)', async () => {
     const started = Date.now();
     const outcome = await runReplay(
       {
         lessonKey: 'lecture/grep',
         env: 'linux',
-        commands: [`echo ${'a'.repeat(40)}b > lent.txt`, "grep -E '^(a+)+$' lent.txt"],
+        // The terminal itself refuses `(a+)+`: only slow work it accepts can last this long.
+        commands: Array.from({ length: 40 }, () => "awk 'BEGIN { while (i++ < 400000) x = i % 7 }'"),
       },
       300,
     );
