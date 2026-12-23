@@ -370,6 +370,7 @@ export const LANDING_CONTENT_EN = {
         '8 career paths, linked to the lessons that matter for each',
         'The whole site and app in French and English',
         'A teacher space on request: classes, invitation code, assignments',
+        'Hint-free tests to pass levels 1 and 2 of every career path',
         'Passed lessons verified by the server, visible to the teacher',
         'Teacher evaluations and a certificate to share',
       ],
@@ -386,16 +387,17 @@ export const LANDING_CONTENT_EN = {
   ],
   roadmapInProgress: [
     {
-      group: 'Ethical hacking: attack to defend better',
+      group: 'Career paths that certify',
       items: [
-        'Hint-free tests, then a certificate',
+        'Level 3 tests, the most demanding, for the 8 careers',
+        'A certificate when a level is passed',
       ],
     },
     {
-      group: 'Career paths that certify',
+      group: 'Moodle for schools',
       items: [
-        'The level 1 test is live; levels 2 and 3 are coming',
-        'A certificate when a level is passed',
+        'Launch Terminal Learning from a Moodle course, account and class linked (ready, not open yet)',
+        'Results sent back to the Moodle gradebook',
       ],
     },
     {
@@ -403,6 +405,7 @@ export const LANDING_CONTENT_EN = {
       items: [
         'The nano and vim editors',
         'Troubleshooting a Windows computer',
+        'Administering a Linux system',
         'A mission with no hints at the end of each module (live: Files, Reading, Scripts, Data, Logs, Network security)',
       ],
     },
@@ -419,7 +422,7 @@ export const LANDING_CONTENT_EN = {
     {
       group: 'For schools',
       items: [
-        'Integration with course platforms (Moodle, Canvas…)',
+        'Other course platforms (Canvas…)',
         'Recognised skill badges',
       ],
     },

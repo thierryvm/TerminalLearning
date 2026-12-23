@@ -101,7 +101,7 @@ Security is built in from day one. Scores given by the project's own AI audit ag
 - **Auth** — Supabase Auth with PKCE flow, JWT rotation, built-in rate limiting
 - **Database** — Row Level Security on all tables, anon key only client-side
 - **API** — sliding-window rate limiter (non-spoofable `x-vercel-forwarded-for`) on every `/api` endpoint: 50 requests/min per IP for `/api/sentry-tunnel` and `/api/lti/launch`, 20 for `/api/verify-lesson`, 10 for `/api/support/notify`
-- **LTI endpoint** — switched off (`LTI_ENABLED` flag, returns 503): the launch does not verify signatures yet, so it stays closed until it does
+- **LTI endpoints** — switched off (`LTI_ENABLED` flag, returns 503) until the go-live: the launch verifies the platform's signature, then a single-use ticket bound to the browser links the account; no `service_role` key on the server
 - **Sentry tunnel** — server-side scrubber redacts API keys / JWTs / PII from envelopes before forwarding (covers `event`, `transaction`, `profile`, `check_in` types)
 - **GDPR** — cookieless analytics, privacy page at `/privacy`, no PII in logs
 - **Weekly checks** — `npm audit`, secret scanning (gitleaks) and HTTP headers, every Monday (`security-sentinel.yml`)
@@ -124,7 +124,7 @@ Full security policy and vulnerability reporting: [SECURITY.md](SECURITY.md). In
 | **Phase 5.5** | ✅ Done | Terminal Sentinel — automated security & content audit agents |
 | **Phase 7** | ✅ Done | RBAC — student / teacher / institution_admin / super_admin roles |
 | **Phase 7b** | ✅ Done | AI Tutor V1 — optional BYOK contextual tutor (OpenRouter / Anthropic / Gemini), client-side keys, live in production |
-| **Phase 7c** | 🔄 In progress | LTI 1.3 (Moodle first) — the signature check is written and tested, not wired to the launch yet; closed in production |
+| **Phase 7c** | 🔄 In progress | LTI 1.3 (Moodle first) — verified launch, account and course-to-class linking done; grades back to Moodle next; closed in production until the go-live |
 | **B2B classroom** | ✅ Done | Teacher class management + invitation codes, student enrollment, career paths as assignments, progress and evaluations, institution-admin teacher approval, in-app support tickets |
 | **Verified progress** | ✅ Done | Lessons replayed by the server, public certificates, level 1 exam shared by the 8 career paths, a level 2 exam for each |
 | **Career path exams** | 🔄 In progress | Level 3 exams for the 8 career paths |
