@@ -93,7 +93,13 @@ export class PsRun {
     withItem: (value, run) => {
       const before = this.engine.get(this.state, '_') ?? null;
       this.state = this.engine.set(this.state, '_', value);
-      try { return run(); } finally { this.state = this.engine.set(this.state, '_', before); }
+      // A block has an `$args` of its own, always empty: the one of the script is not seen from inside.
+      const outer = psList(this.engine.get(this.state, 'args') ?? null);
+      if (outer.length) this.state = this.engine.set(this.state, 'args', []);
+      try { return run(); } finally {
+        this.state = this.engine.set(this.state, '_', before);
+        if (outer.length) this.state = this.engine.set(this.state, 'args', outer);
+      }
     },
     evaluate: (text) => psEvaluate(text, this.host),
     filter: (text, input) => {
@@ -361,6 +367,8 @@ export class PsRun {
     if (parts.length > 1) return parts.map((p) => this.word(p));
     if (/^[$("'@[!]/.test(text)) return psEvaluate(text, this.host);
     if (/[{}<>`&|]/.test(text)) throw new PsNotSimulated();
+    // `postes/$nom`, `postes/$($f.Name)`: read like a text between double quotes.
+    if (/\$[A-Za-z_(]/.test(text) && !text.includes('"')) return psEvaluate(`"${text}"`, this.host);
     return psWord(text);
   }
 

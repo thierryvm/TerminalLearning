@@ -49,6 +49,14 @@ describe('Windows services', () => {
     expect(run('Get-Service Spooler,wuauserv | Sort-Object Status').text).toBe(`${HEAD}Stopped  wuauserv           Windows Update\nRunning  Spooler            Print Spooler`);
   });
 
+  // PowerShell 7.6: a word with a variable is worked out; a block has an `$args` of its own, empty.
+  it('gives a script what a loop worked out, and hides its arguments from a block', () => {
+    const allowed = 'Set-ExecutionPolicy RemoteSigned -Scope CurrentUser';
+    expect(run(allowed, `Set-Content t.ps1 '"recu : $($args[0])"'`, "$d = 'b'", './t.ps1 postes/$d').text).toBe('recu : postes/b');
+    expect(run(allowed, `Set-Content t.ps1 '"recu : $($args[0])"'`, "foreach ($p in 'a','b') { ./t.ps1 postes/$($p) }").text).toBe('recu : postes/a\nrecu : postes/b');
+    expect(run(allowed, `Set-Content t.ps1 '1 | ForEach-Object { "bloc[$($args[0])]" }; "apres[$($args[0])]"'`, './t.ps1 zz').text).toBe('bloc[]\napres[zz]');
+  });
+
   it('does not exist outside PowerShell', () => {
     expect(processCommand(createInitialState('linux'), 'Get-Service', 'linux').lines[0].text).toMatch(/commande introuvable|not found/);
   });

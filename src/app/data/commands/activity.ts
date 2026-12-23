@@ -98,7 +98,7 @@ export interface MachineActivity {
   /** The server this machine asks for names (absent = 8.8.8.8). With `cut: 'names'`, nobody answers there. */
   dnsServer?: string;
   /** Memory in MiB and the load of the last 1, 5 and 15 minutes (absent = those of `commands/machine.ts`). */
-  memory?: { total: number; free: number; cache: number };
+  memory?: { total: number; free: number; cache: number; /** What one program holds, given back when it stops. */ held?: { pid: number; mib: number } };
   load?: [number, number, number];
 }
 

@@ -1,5 +1,6 @@
-import { activityOf } from './activity';
+import { activityOf, type MachineActivity } from './activity';
 import { strftime } from './dateFormat';
+import { processesOf } from './processes';
 import { parsePsArgs, psList, type PsCmdlet } from './psParams';
 import type { PsRecord, PsValue } from './psValue';
 import type { TextToolResult } from './textTools';
@@ -13,7 +14,7 @@ import type { OutputLine, TerminalEnv, TerminalState } from './types';
  */
 const MINUTE = 60_000;
 const MIB = 1024 * 1024;
-const MEMORY = { total: 7900, free: 4200, cache: 1300 };
+const MEMORY: NonNullable<MachineActivity['memory']> = { total: 7900, free: 4200, cache: 1300 };
 
 const shown = (...texts: string[]): TextToolResult => ({ lines: texts.map((text) => ({ text, type: 'output' })), status: 0 });
 const failed = (status: number, ...texts: string[]): TextToolResult => ({ lines: texts.map((text) => ({ text, type: 'error' })), status });
@@ -21,7 +22,9 @@ const noted = (text: string): TextToolResult => ({ lines: [{ text, type: 'info' 
 
 export const nowOf = (state: TerminalState): number => activityOf(state).now ?? Date.now();
 export const memoryOf = (state: TerminalState): { total: number; free: number; cache: number; used: number } => {
-  const memory = activityOf(state).memory ?? MEMORY;
+  const { held, ...set } = activityOf(state).memory ?? MEMORY;
+  const freed = held && !processesOf(state).some((p) => p.pid === held.pid) ? held.mib : 0;
+  const memory = { ...set, free: set.free + freed };
   // procps 4: everything that is not available.
   return { ...memory, used: memory.total - memory.free - Math.round(memory.cache * 0.9) };
 };
