@@ -216,11 +216,18 @@ const minutesSeconds = (s: number): string => `${Math.floor(s / 60)}:${String(s 
 const loadedAux = (p: SimProcess, load: { cpu: number; mem: number }): string =>
   `${load.cpu.toFixed(1).padStart(4)} ${load.mem.toFixed(1).padStart(4)} ${String(residentKb(p) * 3).padStart(6)} ${String(residentKb(p)).padStart(5)} pts/0    ${load.cpu > 50 ? 'R ' : 'Sl'}   10:03 ${minutesSeconds(cpuSeconds(p)).padStart(6)} ${p.name}`;
 
+/** `00:01:32`: the processor time a process has used. */
+function timeOf(p: SimProcess): string {
+  const seconds = cpuSeconds(p);
+  return p.load ? [seconds / 3600, (seconds % 3600) / 60, seconds % 60].map((n) => String(Math.floor(n)).padStart(2, '0')).join(':') : PS_DETAILS[p.pid]?.time ?? '00:00:00';
+}
+
 /** Owner and consumption of a process, as `ps -o` shows them. */
-export const processFigures = (p: SimProcess, state: TerminalState): { user: string; pcpu: number; pmem: number; rss: number } => {
+export const processFigures = (p: SimProcess, state: TerminalState): { user: string; pcpu: number; pmem: number; rss: number; tty: string; time: string } => {
   const [, cpu, mem, , rss] = /^\s*([\d.]+)\s+([\d.]+)\s+(\d+)\s+(\d+)/.exec(PS_DETAILS[p.pid]?.aux ?? '') ?? [];
   return {
     user: p.account ?? (p.owner === 'root' ? 'root' : state.user),
+    tty: p.owner === 'root' ? '?' : 'pts/0', time: timeOf(p),
     pcpu: p.load?.cpu ?? Number(cpu ?? 0), pmem: p.load?.mem ?? Number(mem ?? 0.1), rss: p.load ? residentKb(p) : Number(rss ?? 2048),
   };
 };
@@ -232,9 +239,7 @@ export function psFull(state: TerminalState, command: string): string[] {
   return [
     'UID        PID  PPID  C STIME TTY          TIME CMD',
     ...processesOf(state).map((p) => {
-      const seconds = cpuSeconds(p);
-      const time = p.load ? [seconds / 3600, (seconds % 3600) / 60, seconds % 60].map((n) => String(Math.floor(n)).padStart(2, '0')).join(':') : PS_DETAILS[p.pid]?.time ?? '00:00:00';
-      return row(p.account ?? (p.owner === 'root' ? 'root' : state.user), p.pid, p.pid === 1 ? 0 : p.owner === 'root' || p.shell ? 1 : 1234, p.pid === 1 ? '10:00' : '10:03', p.owner === 'root' ? '?' : 'pts/0', time, p.name);
+      return row(p.account ?? (p.owner === 'root' ? 'root' : state.user), p.pid, p.pid === 1 ? 0 : p.owner === 'root' || p.shell ? 1 : 1234, p.pid === 1 ? '10:00' : '10:03', p.owner === 'root' ? '?' : 'pts/0', timeOf(p), p.name);
     }),
     row(state.user, 5678, 1234, '10:05', 'pts/0', '00:00:00', command),
   ];

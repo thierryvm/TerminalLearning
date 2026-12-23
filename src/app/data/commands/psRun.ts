@@ -261,7 +261,7 @@ export class PsRun {
 
   /** Lines whose result is made of values: an expression, a list of files, a pipeline of them. */
   private asValues(text: string): boolean {
-    const to = /^([\s\S]*?[\w)}\]"'])\s*(?<!(?:^|\s)[\d*])(>>?)\s*(\S+)$/.exec(text);
+    const to = /^([\s\S]*?[\w)}\]"'])\s*(?<!(?:^|\s)[\d*])(>>?)\s*("[^"]*"|'[^']*'|\S+)$/.exec(text);
     const stages = psSplit(to && psSplit(text, '>').length === to[2].length + 1 ? to[1] : text, '|').map((p) => p.trim());
     if (to && stages.join('|').length < text.replace(/\s*\|\s*/g, '|').length) stages.push(to[3].toLowerCase() === '$null' ? 'Out-Null' : `Out-File ${to[2] === '>>' ? '-Append ' : ''}${to[3]}`);
     // `echo a, b > f`, `echo (gc f).Count > g`: one line for each value.
@@ -269,17 +269,19 @@ export class PsRun {
       this.host.filter(`Out-File ${to[2] === '>>' ? '-Append ' : ''}${to[3]}`, this.values(stages[0]).flatMap((v) => psList(v)).flatMap((v) => psText(v).split('\n')));
       return true;
     }
+    // `New-Item f -Value x | Out-Null`, `… > $null`: done, and shown nowhere.
+    if (stages.length === 2 && psCmdlet(stages[1]) === 'out-null') { this.values(stages[0]); return true; }
     if (stages.length > 1) {
       const [first] = stages;
       const forced = startsValue(first) && (!/^["'](?!-)/.test(first) || psSplit(first, ',').length > 1)
-        || this.usesValues(first) || this.engine.calls(this.state, first.split(/\s/)[0])
+        || /^(?:echo|write-output)\s[\s\S]*,/i.test(first) || this.usesValues(first) || this.engine.calls(this.state, first.split(/\s/)[0])
         // `$c = … | Measure-Object`: kept, it is a count, not the table it would show.
         || (this.gathered !== null && (MEASURE.test(stages[stages.length - 1]) || COUNTS_LINES.test(stages[stages.length - 1])));
       const values = runPsPipeline(stages, this.host, forced);
       if (values) this.send(values);
       return values !== null;
     }
-    if (/^(?:get-childitem|gci|ls|dir|get-item|gi)(?=\s|$)/i.test(text) && this.gathered) { this.send(this.host.items(text)); return true; }
+    if (/^(?:get-childitem|gci|ls|dir|get-item|gi)(?=\s|$)(?!\s+(?:-path\s+)?env:)/i.test(text) && this.gathered) { this.send(this.host.items(text)); return true; }
     if (READS_CSV.test(text)) { this.send(importRecords(text, this.host)); return true; }
     if (!EXPRESSION.test(text)) return false;
     this.send(psList(psEvaluate(text, this.host)));
@@ -307,7 +309,12 @@ export class PsRun {
       if (i === 0 || (/>$/.test(parts[i - 1]) && /^\$null$/i.test(word)) || !(between === ' ' && word[0] === '(' ? /^\(/ : /^(?:\$[A-Za-z_][\s\S]*|"[\s\S]*"|\(\s*[$"'(\dA-Za-z][\s\S]*)$/).test(word) || /^\$env:/i.test(word)) return word;
       try {
         const values = psList(psEvaluate(word, this.host));
-        return values.length ? values.map((v) => quoted(psText(v))).join(between) : "''";
+        if (values.length || word[0] !== '(') return values.length ? values.map((v) => quoted(psText(v))).join(between) : "''";
+        // Brackets that gave nothing, where a path is expected.
+        const cmdlet = psCmdlet(parts[0]);
+        if (cmdlet === 'get-childitem') return '';
+        if (/^(?:get-content|copy-item|move-item|remove-item|rename-item|get-item)$/.test(cmdlet)) throw new PsError("Cannot bind argument to parameter 'Path' because it is null.", cmdlet.replace(/(?:^|-)[a-z]/g, (c) => c.toUpperCase()));
+        return "''";
       } catch (e) {
         if (e instanceof PsNotSimulated) return word;
         throw e;
@@ -343,8 +350,11 @@ export class PsRun {
     const given = this.args(words);
     const named = (name: string): PsArg | undefined => given.find((a, i) => a.name === undefined && i > 0 && given[i - 1].name !== undefined && name.startsWith(given[i - 1].name!.toLowerCase()));
     const loose = given.filter((a, i) => a.name === undefined && (i === 0 || given[i - 1].name === undefined || /^(?:f(?:orce)?|non?e?w?l?i?n?e?)$/i.test(given[i - 1].name!)));
-    const known = given.every((a) => a.name === undefined || /^(?:path|literalpath|value|force)$/i.test(a.name));
-    const path = named('path') ?? named('literalpath') ?? loose.shift();
+    const known = given.every((a) => a.name === undefined || /^(?:path|literalpath|value|force|encoding|nonewline|itemtype|name)$/i.test(a.name));
+    const [type, name] = [named('itemtype')?.value, named('name')?.value];
+    if (type !== undefined && (typeof type !== 'string' || type.toLowerCase() !== 'file')) return false;
+    const folder = named('path') ?? named('literalpath') ?? (typeof name === 'string' ? undefined : loose.shift());
+    const path = typeof name !== 'string' ? folder : { value: typeof folder?.value === 'string' ? `${folder.value}/${name}` : name };
     const value = named('value') ?? (cmdlet === 'new-item' ? undefined : loose.shift());
     if (!known || !path || value?.value === undefined || loose.length || typeof path.value !== 'string') return false;
     if (cmdlet === 'new-item') {
@@ -354,7 +364,9 @@ export class PsRun {
       if (!this.gathered || made.lines.some((l) => l.type === 'error')) this.print(made.lines);
       if (this.lines.slice(before).some((l) => l.type === 'error')) { this.status = 1; return true; }
     }
-    const lines = psList(value.value).flatMap((v) => psText(v).split('\n'));
+    // New-Item takes a single text; a list is written by the name of its type.
+    const texts = cmdlet === 'new-item' && Array.isArray(value.value) ? ['System.Object[]'] : psList(value.value).map(psText);
+    const lines = (given.some((a) => /^nonewline$/i.test(a.name ?? '')) ? [texts.join('')] : texts).flatMap((t) => t.split('\n'));
     this.host.filter(`${cmdlet === 'add-content' ? 'Add-Content' : 'Set-Content'} ${quoted(path.value)}`, lines);
     return true;
   }

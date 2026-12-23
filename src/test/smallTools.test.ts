@@ -35,6 +35,10 @@ describe('tr', () => {
     ["echo 'a-b_c' | tr '_-' '  '", ['a b c']],
     ['echo aabbcc | tr -s a-c x-z', ['xyz']],
     ['echo aabb | tr -ds a b', ['b']],
+    ['echo hello | tr --delete l', ['heo']],
+    ['echo hello | tr --squeeze-repeats l', ['helo']],
+    ["echo 'a-b_c' | tr -d -- '-_'", ['abc']],
+    ["echo abc | tr '\\141-\\172' 'A-Z'", ['ABC']],
   ])('%s', (line, expected) => expect(run('linux', [...file, line]).shown).toEqual(expected));
 
   it.each([
@@ -42,6 +46,8 @@ describe('tr', () => {
     ['echo abc | tr a', ["tr: missing operand after 'a'", 'Two strings must be given when translating.', "Try 'tr --help' for more information."]],
     ['echo abc | tr z-a b', ["tr: range-endpoints of 'z-a' are in reverse collating sequence order"]],
     ["echo abc | tr abc ''", ['tr: when not truncating set1, string2 must be non-empty']],
+    ["echo abc | tr '[:foo:]' x", ["tr: invalid character class 'foo'"]],
+    ['echo abc | tr --foo a', ["tr: unrecognized option '--foo'", "Try 'tr --help' for more information."]],
     ['echo abc | tr -d a b', ["tr: extra operand 'b'", 'Only one string may be given when deleting without squeezing repeats.', "Try 'tr --help' for more information."]],
   ])('%s says what is wrong', (line, expected) => expect(run('linux', [line])).toMatchObject({ shown: expected, kinds: expected.map(() => 'error') }));
 
@@ -70,6 +76,13 @@ describe('finding a process', () => {
     expect(run('linux', ['ps -eo pid,comm']).shown[0]).toBe('  PID COMMAND');
     expect(run('linux', ["ps -ef | grep node | awk '{ print $2 }'"]).shown).toEqual(['2048']);
     expect(run('linux', ['pgrep absent']).shown).toEqual([]);
+    expect(run('linux', ["pgrep '^node$'"]).shown).toEqual(['2048']);
+    expect(run('linux', ["pgrep -f 'node|sshd'"]).shown).toEqual(['2048']);
+    expect(run('linux', ["pgrep '(a+)+$'"]).kinds).toEqual(['info']);
+    expect(run('linux', ['ps -p 1']).shown).toEqual(['  PID TTY          TIME CMD', '    1 ?        00:00:01 init']);
+    expect(run('linux', ['ps -eo comm= --sort=comm']).shown).toEqual(['bash', 'init', 'node']);
+    expect(run('linux', ['ps -eo pid --no-headers | wc -l']).shown).toEqual(['3']);
+    expect(run('linux', ['ps -fp 2048']).shown).toHaveLength(2);
   });
 
   it('macOS has no pidof, PowerShell has neither', () => {
@@ -97,6 +110,25 @@ describe('objects of PowerShell', () => {
     ['"-Confirm" > h.txt; ac h.txt "-Raw"; gc h.txt', ['-Confirm', '-Raw']],
     ['(Get-Location).Path', ['C:\\Users\\user']],
     ['Get-Process node | Stop-Process -WhatIf', ['What if: Performing the operation "Stop-Process" on target "node (2048)".']],
+  ])('%s', (line, expected) => expect(run('windows', [...files, line]).shown).toEqual(expected));
+
+  it.each([
+    ['(Get-ChildItem env:).Count', ['5']],
+    ['(gc f.txt) -join ";"', ['b x;a x;c']],
+    ["(gc f.txt) -match 'x'", ['b x', 'a x']],
+    ['(Test-Path f.txt)', ['True']],
+    ['New-Item n.txt -ItemType File -Value "salut" | Out-Null; gc n.txt', ['salut']],
+    ["New-Item n.txt -Value 'salut' > $null; gc n.txt", ['salut']],
+    ["foreach ($p in 'a','b') { New-Item \"$p.log\" -Value \"log $p\" | Out-Null }; gc b.log", ['log b']],
+    ['Set-Content f.txt "- a" -Encoding utf8; gc f.txt', ['- a']],
+    ['Set-Content f.txt "un","deux" -Encoding utf8; gc f.txt', ['un', 'deux']],
+    ['echo "a", "b" > "mon f.txt"; gc "mon f.txt"', ['a', 'b']],
+    ['Write-Output "a","b" | Set-Content k.txt; gc k.txt', ['a', 'b']],
+    ['gc f.txt | Measure-Object -Line | Select-Object -ExpandProperty Lines', ['3']],
+    ['Copy-Item (gci zzz*) Documents', ["Copy-Item: Cannot bind argument to parameter 'Path' because it is null."]],
+    ['Get-Process | Select-Object Name | findstr node', ['node']],
+    ['mkdir d | Out-Null; cd d; mkdir e | Out-Null; Set-Content a.txt abc -NoNewline; Get-ChildItem | Select-Object Name, Length',
+      ['', 'Name  Length', '----  ------', 'e     ', 'a.txt 3', '']],
   ])('%s', (line, expected) => expect(run('windows', [...files, line]).shown).toEqual(expected));
 
   it('Stop-Process takes what the pipe gives', () => {

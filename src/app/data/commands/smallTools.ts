@@ -1,4 +1,4 @@
-import { processesOf, processFigures } from './processes';
+import { processesOf, processFigures, psFull, type SimProcess } from './processes';
 import type { CommandOutput, OutputLine, TerminalState } from './types';
 
 /**
@@ -26,7 +26,7 @@ const ESCAPES: Record<string, string> = { n: '\n', t: '\t', r: '\r', '\\': '\\' 
 
 /** `a-z`, `[:upper:]`, `\n`: the characters a set stands for; null when a range goes backwards. */
 function characters(set: string): string | null {
-  const plain = set.replace(/\[:(\w+):\]/g, (all, name: string) => CLASSES[name] ?? all);
+  const plain = set.replace(/\[:(\w+):\]/g, (all, name: string) => CLASSES[name] ?? all).replace(/\\([0-7]{1,3})/g, (_, code: string) => String.fromCharCode(parseInt(code, 8) & 255));
   let found = '';
   for (let i = 0; i < plain.length; i++) {
     const one = plain[i] === '\\' && ESCAPES[plain[i + 1]] ? ESCAPES[plain[++i]] : plain[i];
@@ -39,12 +39,19 @@ function characters(set: string): string | null {
   return found;
 }
 
+const LONG: Record<string, string> = { '--delete': '-d', '--squeeze-repeats': '-s', '--complement': '-c' };
+
 /** `tr ';' ',' < f`, `tr -d ' '`, `tr -s ' '`, `tr a-z A-Z`. */
 export function runTr(args: string[], stdin: string): ToolResult {
   const asked = new Set<string>();
   const sets: string[] = [];
-  for (const a of args) {
-    if (/^-[a-zA-Z]+$/.test(a) && !sets.length) {
+  const end = args.indexOf('--');
+  for (const [i, typed] of args.entries()) {
+    if (i === end) continue;
+    const options = !sets.length && (end < 0 || i < end);
+    const a = options ? LONG[typed] ?? typed : typed;
+    if (options && a.startsWith('--')) return /^--(?:help|version|truncate-set1)$/.test(a) ? note(`L'option ${a} de tr n'est pas simulée dans ce terminal d'entraînement.`) : fail(`tr: unrecognized option '${a}'`, help('tr'));
+    if (options && /^-[a-zA-Z]+$/.test(a)) {
       for (const c of a.slice(1)) {
         if (!'dscC'.includes(c)) return fail(`tr: invalid option -- '${c}'`, help('tr'));
         asked.add(c.toLowerCase());
@@ -58,6 +65,9 @@ export function runTr(args: string[], stdin: string): ToolResult {
   if (extra !== undefined || (second !== undefined && removes && !squeezes)) return fail(`tr: extra operand '${extra ?? second}'`, ...(extra === undefined ? ['Only one string may be given when deleting without squeezing repeats.'] : []), help('tr'));
   // GNU tr works byte by byte: an accented letter is two bytes, and would come out broken.
   if (/[^\0-\x7f]/.test(sets.join(''))) return note('tr travaille octet par octet : avec une lettre accentuée, il abîme le texte. Pour remplacer un accent, prenez sed.');
+  const unknown = sets.map((set) => /\[:(\w+):\]/.exec(set)?.[1]).find((name) => name !== undefined && !Object.prototype.hasOwnProperty.call(CLASSES, name));
+  if (unknown !== undefined) return fail(`tr: invalid character class '${unknown}'`);
+  if (sets.some((set) => /\[.\*\d*\]|\[=.=\]/.test(set))) return note("Cette écriture de tr n'est pas simulée dans ce terminal d'entraînement.");
   const [from, to] = [characters(first), second === undefined ? '' : characters(second)];
   if (from === null || to === null) return fail(`tr: range-endpoints of '${from === null ? first : second}' are in reverse collating sequence order`);
   if (second === '' && !removes) return fail('tr: when not truncating set1, string2 must be non-empty');
@@ -97,8 +107,10 @@ export function runPidSearch(cmd: 'pgrep' | 'pidof', args: string[], state: Term
   const names = args.filter((a) => !/^-./.test(a));
   if (/[^-lafxi]/.test(flags) || (cmd === 'pidof' && flags)) return note(`Cette option de ${cmd} n'est pas simulée dans ce terminal d'entraînement.`);
   if (!names.length) return cmd === 'pidof' ? { lines: [], status: 1 } : { ...fail('pgrep: no matching criteria specified', "Try `pgrep --help' for more information."), status: 2 };
+  // Anchors, `|` and `.` only: a pattern that cannot run away.
+  if (names.some((n) => !/^[\w^$|.-]+$/.test(n))) return note(`Ce motif de ${cmd} n'est pas simulé dans ce terminal d'entraînement.`);
   const exact = cmd === 'pidof' || flags.includes('x');
-  const found = processesOf(state).filter((p) => names.some((n) => (exact ? p.name === n : p.name.includes(n))));
+  const found = processesOf(state).filter((p) => names.some((n) => (cmd === 'pidof' ? p.name === n : new RegExp(exact ? `^(?:${n})$` : n, flags.includes('i') ? 'i' : '').test(p.name))));
   if (!found.length) return { lines: [], status: 1 };
   if (cmd === 'pidof') return out([[...found].reverse().map((p) => p.pid).join(' ')]);
   return out(found.map((p) => (/[la]/.test(flags) ? `${p.pid} ${p.name}` : String(p.pid))));
@@ -106,7 +118,7 @@ export function runPidSearch(cmd: 'pgrep' | 'pidof', args: string[], state: Term
 
 const HEADS: Record<string, { head: string; width: number; left?: boolean }> = {
   pid: { head: 'PID', width: 5 }, user: { head: 'USER', width: 8, left: true }, pcpu: { head: '%CPU', width: 4 }, pmem: { head: '%MEM', width: 4 },
-  comm: { head: 'COMMAND', width: 0, left: true }, cmd: { head: 'CMD', width: 0, left: true }, args: { head: 'COMMAND', width: 0, left: true }, rss: { head: 'RSS', width: 5 },
+  tty: { head: 'TTY', width: 8, left: true }, time: { head: 'TIME', width: 8 }, comm: { head: 'COMMAND', width: 0, left: true }, cmd: { head: 'CMD', width: 0, left: true }, args: { head: 'COMMAND', width: 0, left: true }, rss: { head: 'RSS', width: 5 },
 };
 const NAMES: Record<string, string> = { '%cpu': 'pcpu', '%mem': 'pmem', command: 'args', cpu: 'pcpu', mem: 'pmem' };
 
@@ -114,21 +126,27 @@ const NAMES: Record<string, string> = { '%cpu': 'pcpu', '%mem': 'pmem', command:
 export function psColumns(args: string[], state: TerminalState): CommandOutput | null {
   const text = args.join(' ');
   const asked = /(?:^|\s)(?:-[A-Za-z]*|a?x)o\s*([\w%,=]+(?:\s*,\s*[\w%=]+)*)/.exec(text);
-  const by = /(?:^|\s)-(C|p)\s*([\w.,-]+)/.exec(text);
+  const by = /(?:^|\s)-([a-np-zA-BD-Z]*)(C|p)\s*([\w.,-]+)/.exec(text);
   if (!asked && !by) return null;
-  const columns = (asked?.[1] ?? 'pid,comm').split(',').map((c) => ({ key: NAMES[c.trim().replace(/=$/, '').toLowerCase()] ?? c.trim().replace(/=$/, '').toLowerCase(), bare: /=$/.test(c.trim()) }));
+  const wanted = by?.[3].split(',');
+  const isWanted = (p: SimProcess): boolean => !wanted || wanted.includes(by?.[2] === 'C' ? p.name : String(p.pid));
+  if (!asked && /f/.test(by?.[1] ?? '')) {
+    const [head, ...rows] = psFull(state, `ps ${text}`);
+    const pids = processesOf(state).filter(isWanted).map((p) => String(p.pid));
+    return { ...out([head, ...rows.filter((l) => pids.includes(l.trim().split(/\s+/)[1]))]), status: pids.length ? 0 : 1, newState: state };
+  }
+  const columns = (asked?.[1] ?? 'pid,tty,time,comm').split(',').map((c) => ({ key: NAMES[c.trim().replace(/=$/, '').toLowerCase()] ?? c.trim().replace(/=$/, '').toLowerCase(), bare: /=$/.test(c.trim()) }));
   if (columns.some((c) => !Object.prototype.hasOwnProperty.call(HEADS, c.key))) return { ...note("Cette colonne de ps n'est pas simulée dans ce terminal d'entraînement."), newState: state };
-  const wanted = by?.[2].split(',');
   const rows = processesOf(state)
-    .filter((p) => !wanted || wanted.includes(by?.[1] === 'C' ? p.name : String(p.pid)))
+    .filter(isWanted)
     .map((p) => ({ pid: p.pid, comm: p.name, cmd: p.name, args: p.name, ...processFigures(p, state) }) as Record<string, string | number>);
   const sort = /--sort[= ]([+-]?)([%\w]+)/.exec(text);
   const key = sort && (NAMES[sort[2].toLowerCase()] ?? sort[2].toLowerCase());
-  if (key) rows.sort((a, b) => (Number(a[key]) - Number(b[key])) * (sort[1] === '-' ? -1 : 1));
+  if (key) rows.sort((a, b) => (typeof a[key] === 'number' ? Number(a[key]) - Number(b[key]) : String(a[key]).localeCompare(String(b[key]))) * (sort[1] === '-' ? -1 : 1));
   const cell = (value: string, key: string): string => { const h = HEADS[key]; return h.left ? value.padEnd(h.width) : value.padStart(h.width); };
   const line = (values: string[]): string => values.map((v, i) => cell(v, columns[i].key)).join(' ').trimEnd();
   const shown = rows.map((r) => line(columns.map((c) => (typeof r[c.key] === 'number' && /^p(?:cpu|mem)$/.test(c.key) ? Number(r[c.key]).toFixed(1) : String(r[c.key])))));
-  const heads = columns.every((c) => c.bare) ? [] : [line(columns.map((c) => (c.bare ? '' : HEADS[c.key].head)))];
+  const heads = columns.every((c) => c.bare) || /--no-?headers?\b/.test(text) ? [] : [line(columns.map((c) => (c.bare ? '' : !asked && c.key === 'comm' ? 'CMD' : HEADS[c.key].head)))];
   const result = out([...heads, ...shown]);
   return { ...result, status: rows.length ? 0 : 1, newState: state };
 }

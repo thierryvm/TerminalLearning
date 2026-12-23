@@ -15,7 +15,8 @@ export interface PsPipelineHost extends PsHost, PsRecordsHost {
   leaving: () => boolean;
 }
 
-const LISTING = /^(?:get-childitem|gci|ls|dir|get-item|gi)(?=\s|$)/i;
+/** `Get-ChildItem env:` lists variables, not files: the engine's own affair. */
+const LISTING = /^(?:get-childitem|gci|ls|dir|get-item|gi)(?=\s|$)(?!\s+(?:-path\s+)?env:)/i;
 const TEXTS = /^(?:[$"'(@\d]|(?:get-content|gc|cat|type|select-string|sls|write-output|echo)(?=\s))/i;
 /** `Select-Object FullName`, `Sort-Object Length`: a property of files. */
 const ITEM_PROPERTY = /^(?:select-object|select)\s+(?:-(?:first|last|skip)\s+\d+\s+)*(?:-(?:prop\w*|exp\w*)\s+)?[a-z]\w*|^(?:sort-object|sort)\s+(?:-prop\w*\s+)?(?:length|extension|fullname|basename)\b/i;
@@ -170,7 +171,7 @@ export function needsPsPipeline(stages: string[]): boolean {
   const [first, ...rest] = stages;
   if (!rest.length) return false;
   if (READS_CSV.test(first) || rest.some((s) => CSV_STAGE.test(s))) return true;
-  if (rest.slice(0, -1).some((s) => MEASURE.test(s))) return true;
+  if (rest.slice(0, -1).some((s) => MEASURE.test(s) || COUNTS_LINES.test(s))) return true;
   if (/^(?:get-content|gc|cat|type)\s/i.test(first) && rest.some((s) => MEASURE.exec(s)?.[1] || /^(?:select-object|select)\s+(?:-property\s+)?[a-z]\w*/i.test(s) || /^(?:import-csv|ipcsv)(?=\s|$)/i.test(s))) return true;
   if (rest.some((s) => /^(?:select-object|select)\s+-in?d?e?x?\s/i.test(s)) && /^(?:get-content|gc|cat|type)\s/i.test(first)) return true;
   if (LISTING.test(first)) return rest.some((s) => ITEM_PROPERTY.test(s) || /\{/.test(s) || /^(?:where-object|where|\?|foreach-object|foreach|%)\s/i.test(s)) || FILE_STAGE.test(rest[0]) || /^compress-archive\s/i.test(rest[rest.length - 1]);

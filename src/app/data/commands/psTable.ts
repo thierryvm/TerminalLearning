@@ -8,8 +8,8 @@ const cut = (text: string, width: number): string => ([...text].length > width ?
 
 function table(names: string[], rows: PsValue[][]): string[] {
   const texts = rows.map((row) => row.map((v) => psText(v)));
-  // Numbers stand on the right.
-  const right = names.map((_, c) => typeof rows.find((row) => row[c] !== null)?.[c] === 'number');
+  // Numbers stand on the right; PowerShell looks at the first row alone.
+  const right = names.map((_, c) => typeof rows[0]?.[c] === 'number');
   const widths = names.map((name, c) => texts.reduce((most, row) => Math.max(most, [...row[c]].length), [...name].length));
   const used = widths.slice(0, -1).reduce((a, b) => a + b + 1, 0);
   // Too wide: PowerShell drops or squeezes columns by rules this terminal does not follow; one long last column is cut.
@@ -60,6 +60,6 @@ export function showColumns(values: (PsRecord | PsGroup)[], asked?: { names: str
 
 /** `CLIENT` is shown as the file writes it: `client`. */
 export function properName(v: PsValue, name: string): string {
-  const known = isPsRecord(v) ? v.row.map(([n]) => n) : isPsGroup(v) ? ['Name', 'Count', 'Group'] : isPsItem(v) ? ['Name', 'FullName', 'Length', 'Extension', 'BaseName', 'DirectoryName'] : [];
+  const known = isPsRecord(v) ? v.row.map(([n]) => n) : isPsGroup(v) ? ['Name', 'Count', 'Group'] : isPsItem(v) ? ['Name', 'FullName', 'Length', 'Extension', 'BaseName', 'DirectoryName', 'LastWriteTime', 'Mode'] : [];
   return known.find((n) => n.toLowerCase() === name.toLowerCase()) ?? name;
 }

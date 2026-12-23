@@ -2,7 +2,7 @@ import { readCsv, writeCsv } from './psCsv';
 import { psCmdlet } from './psAliases';
 import { psSplit } from './psSyntax';
 import { hasColumns, properName, showColumns } from './psTable';
-import { isPsGroup, isPsItem, isPsRecord, PsError, PsNotSimulated, psList, psNumberOf, psProperty, psText, type PsGroup, type PsRecord, type PsValue } from './psValue';
+import { isPsGroup, isPsItem, isPsRecord, PsError, PsNotSimulated, psList, psNumberOf, psProperty, psText, type PsGroup, type PsItem, type PsRecord, type PsValue } from './psValue';
 
 /** The commands that work on the columns of a CSV file: `Import-Csv f | Sort-Object prix | Select-Object nom, prix`. */
 
@@ -112,6 +112,16 @@ function exportCsv(rest: string, input: PsValue[], host: PsRecordsHost): PsValue
   return [];
 }
 
+/** What a column of files shows: a folder has no Length, and every date is the one of the listing. */
+function itemCell(item: PsItem, name: string): PsValue {
+  switch (name.toLowerCase()) {
+    case 'length': return item.folder ? null : item.length;
+    case 'lastwritetime': return '3/30/2026 10:00:00 AM';
+    case 'mode': return item.folder ? (item.name === '.git' ? 'd--h-' : 'd----') : '-a---';
+    default: return psProperty(item, name);
+  }
+}
+
 function select(rest: string, input: PsValue[], host: PsRecordsHost): PsValue[] {
   const w = read('Select-Object', rest, ['Property', 'First', 'Last', 'Skip', 'Index', 'ExpandProperty', 'ExcludeProperty'], ['Unique', 'Wait'], ['SkipLast', 'SkipIndex', 'InputObject', 'CaseInsensitive']);
   const size = (name: string) => (w.options.has(name) ? Math.max(0, Math.trunc(psNumberOf(wordValue(w.options.get(name)!, host)))) : undefined);
@@ -136,7 +146,7 @@ function select(rest: string, input: PsValue[], host: PsRecordsHost): PsValue[] 
       if (isPsItem(v) && asked.includes('*')) throw new PsNotSimulated();
       const all = isPsRecord(v) ? v.row.map(([n]) => n) : ['Name', 'Count'];
       const wanted = asked.flatMap((n) => { if (n === '*' && isPsRecord(v)) return all; if (/[*?[]/.test(n)) throw new PsNotSimulated(); return [properName(v, n)]; });
-      return { row: [...new Set(wanted)].filter((n) => !not.includes(n.toLowerCase())).map((n) => [n, psProperty(v, n)]) };
+      return { row: [...new Set(wanted)].filter((n) => !not.includes(n.toLowerCase())).map((n) => [n, isPsItem(v) ? itemCell(v, n) : psProperty(v, n)]) };
     });
   } else if (not.length) throw new PsNotSimulated();
   if (!w.options.has('Unique')) return kept;
@@ -237,6 +247,8 @@ export function recordStage(text: string, input: PsValue[], host: PsRecordsHost)
     // A file or a text made from what the screen would show.
     case 'out-file': return host.filter(text, input.length ? showColumns(input) : []);
     case 'tee-object': host.filter(text, input.length ? showColumns(input) : []); return input;
+    // `| findstr node`, `| more`: a program reads what the screen would show.
+    case 'findstr': case 'more': case 'out-string': return host.filter(text, input.length ? showColumns(input) : []);
     case 'out-host': case 'out-default': return input;
     default: return null;
   }
