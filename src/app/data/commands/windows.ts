@@ -1,3 +1,6 @@
+import { bootDate, computerInfo, uptimeRecord } from './machine';
+import { showColumns } from './psTable';
+import { runTestConnection, runTestNetConnection } from './reach';
 import { runService, SERVICE_CMDLETS } from './services';
 import { currentAccount } from './account';
 import { nodeAt } from './gitTree';
@@ -759,6 +762,28 @@ export function handleWindows(
       return psResult(lines, after);
     }
 
+    // ── The computer and its connection → machine.ts, reach.ts ────────────────
+    case 'get-computerinfo': {
+      if (env !== 'windows') return null;
+      const info = computerInfo(newState, args);
+      if (!('record' in info)) return psResult([info], newState);
+      const { record, whole } = info;
+      const lines = record.row.length ? showColumns([record]) : [];
+      return psResult([...lines.map((text): OutputLine => ({ text, type: 'output' })), ...(whole ? [{ text: '(simulation : un extrait, une vraie machine affiche plus de 150 lignes)', type: 'info' as const }] : [])], newState);
+    }
+    case 'get-uptime': {
+      if (env !== 'windows') return null;
+      const [option] = args;
+      if (option && !/^-s(?:i(?:n(?:c(?:e)?)?)?)?$/i.test(option)) return psResult([{ text: 'Ici, Get-Uptime se tape seul, ou avec -Since.', type: 'info' }], newState);
+      const { look } = uptimeRecord(newState);
+      const lines = option ? ['', dotnetDateFormat(bootDate(newState), 'dddd, MMMM d, yyyy h:mm:ss tt'), ''] : [...look!.head, look!.line, ''];
+      return psResult(lines.map((text): OutputLine => ({ text, type: 'output' })), newState);
+    }
+    case 'test-connection':
+    case 'test-netconnection':
+    case 'tnc':
+      return env === 'windows' ? psResult((cmd === 'test-connection' ? runTestConnection : runTestNetConnection)(newState, args).lines, newState) : null;
+
     case 'get-netipaddress':
     case 'get-netipconfiguration':
       return env === 'windows' ? psResult([{ text: `${cmd === 'get-netipaddress' ? 'Get-NetIPAddress' : 'Get-NetIPConfiguration'} n'est pas simulé ici. Essayez : ipconfig`, type: 'info' }], newState) : null;
@@ -897,6 +922,7 @@ export const WINDOWS_COMMANDS = new Set([
   'get-acl', 'icacls', 'takeown', 'get-filehash', 'get-netfirewallprofile', 'set-netfirewallprofile',
   'get-netipaddress', 'get-netipconfiguration', 'get-netfirewallrule', 'new-netfirewallrule', 'set-netfirewallrule', 'enable-netfirewallrule', 'disable-netfirewallrule', 'remove-netfirewallrule',
   ...SERVICE_CMDLETS,
+  'get-computerinfo', 'gin', 'get-uptime', 'test-connection', 'test-netconnection', 'tnc',
   'get-psdrive', 'gdr', 'compress-archive', 'expand-archive',
   'get-nettcpconnection', 'get-winevent', 'format-hex', 'fhx', 'netstat', 'quser', 'query',
   'get-job', 'receive-job', 'stop-job', 'start-job',

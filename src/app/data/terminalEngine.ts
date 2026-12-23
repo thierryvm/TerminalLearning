@@ -8,6 +8,9 @@ export type { TerminalEnv, FileNode, DirectoryNode, FSNode, GitCommit, GitState,
 import { handleGit } from './commands/git';
 import { activateRepo, keptOf } from './commands/gitRepos';
 import { handleNetwork } from './commands/network';
+import { loadOf, memoryOf, nowOf, runFree, runHostnamectl, runSwVers, runSysctl, runUptime, upFor } from './commands/machine';
+import { runSystemctl } from './commands/systemctl';
+import { runLaunchctl } from './commands/launchctl';
 import type { NetworkIO, SaveDownload } from './commands/network';
 import { pipedFirewallRule } from './commands/firewallRules';
 import { fingerprintLines, keygenOptions, keygenType, sshKeygen } from './commands/sshKeygen';
@@ -452,7 +455,7 @@ const COMPLETION_COMMANDS = [
   'pwd', 'ls', 'cd', 'mkdir', 'touch', 'cat', 'echo', 'rm', 'cp', 'mv',
   'grep', 'head', 'tail', 'wc', 'chmod', 'whoami', 'id', 'groups', 'hostname', 'date',
   'uname', 'history', 'ps', 'kill', 'clear', 'help', 'man', 'exit', 'printf', 'base64', 'sha256sum', 'shasum',
-  'ss', 'lsof', 'who', 'last', 'journalctl', 'strings', 'xxd', 'du', 'df', 'tar', 'zip', 'unzip', 'ip', 'ufw', 'ssh-keyscan',
+  'ss', 'lsof', 'who', 'last', 'journalctl', 'systemctl', 'uptime', 'free', 'strings', 'xxd', 'du', 'df', 'tar', 'zip', 'unzip', 'ip', 'ufw', 'ssh-keyscan',
   'sed', 'awk', 'about', 'hall-of-fame',
   'export', 'env', 'printenv', 'source', 'crontab',
   'chown', 'chgrp', 'sudo', 'top', 'htop', 'jobs', 'fg', 'bg', 'tee',
@@ -1998,11 +2001,13 @@ function cmdApt(cmd: string, args: string[]): OutputLine[] {
 }
 
 function cmdTop(state: TerminalState): OutputLine[] {
+  const { total, free, used, cache } = memoryOf(state);
+  const mib = (n: number) => n.toFixed(1).padStart(8);
   return [
-    { text: `top - ${new Date().toLocaleTimeString()} up 2 days, 1 user, load average: 0.12, 0.08, 0.05`, type: 'output' },
+    { text: `top - ${strftime(new Date(nowOf(state)), '%H:%M:%S')} up ${upFor(state)},  1 user,  load average: ${loadOf(state).join(', ')}`, type: 'output' },
     { text: 'Tasks:  95 total,   1 running,  94 sleeping,   0 stopped,   0 zombie', type: 'output' },
     { text: '%Cpu(s):  1.5 us,  0.5 sy,  0.0 ni, 97.8 id,  0.0 wa,  0.1 hi,  0.1 si', type: 'output' },
-    { text: 'MiB Mem :   7900.0 total,   4200.0 free,   2400.0 used,   1300.0 buff/cache', type: 'output' },
+    { text: `MiB Mem : ${mib(total)} total, ${mib(free)} free, ${mib(used)} used, ${mib(cache)} buff/cache`, type: 'output' },
     { text: '', type: 'output' },
     { text: '  PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND', type: 'output' },
     ...loadedTopRows(state).map((text) => ({ text, type: 'output' as const })),
@@ -5427,9 +5432,28 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
       return { lines, newState };
     }
 
+    // ── The machine and its services → machine.ts, systemctl.ts, launchctl.ts ──
     case 'systemctl':
-      if (env !== 'linux') return commandNotFound(parts[0], newState);
-      return { lines: [{ text: "systemctl n'est pas simulé : il pilote les services d'une vraie machine. Ici, vos réglages comptent dès qu'ils sont écrits.", type: 'info' }], newState, status: 0 };
+    case 'launchctl': {
+      const home = cmd === 'systemctl' ? 'linux' : 'macos';
+      if (env !== home) {
+        const missing = commandNotFound(parts[0], newState);
+        if (env === 'windows') return missing;
+        return { ...missing, lines: [...missing.lines, { text: cmd === 'systemctl' ? "systemctl n'existe que sous Linux. L'équivalent sur macOS : sudo launchctl list" : "launchctl n'existe que sur macOS. L'équivalent sous Linux : systemctl", type: 'info' }] };
+      }
+      const { state: after, ...result } = (cmd === 'systemctl' ? runSystemctl : runLaunchctl)(newState, args, runningAsRoot);
+      return { ...result, newState: after };
+    }
+
+    case 'uptime':
+      return env === 'windows' ? commandNotFound(parts[0], newState) : { ...runUptime(newState, args, env), newState };
+    case 'free':
+    case 'hostnamectl':
+      return env === 'linux' ? { ...(cmd === 'free' ? runFree : runHostnamectl)(newState, args), newState } : commandNotFound(parts[0], newState);
+    case 'sw_vers':
+      return env === 'macos' ? { ...runSwVers(args), newState } : commandNotFound(parts[0], newState);
+    case 'sysctl':
+      return env === 'macos' ? { ...runSysctl(newState, args), newState } : commandNotFound(parts[0], newState);
 
     case 'ss':
     case 'journalctl':

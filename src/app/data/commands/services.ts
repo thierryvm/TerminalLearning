@@ -15,6 +15,14 @@ export interface SimService {
   display: string;
   status: 'Running' | 'Stopped';
   startType: StartType;
+  /** It stopped by itself, on an error. */
+  failed?: boolean;
+  /** It cannot start: its settings are wrong. */
+  broken?: boolean;
+  /** When it last started or stopped; the start of the machine when absent. */
+  since?: number;
+  /** Times it was started again: each one gets another number. */
+  starts?: number;
 }
 
 const service = (name: string, display: string, status: SimService['status'] = 'Running', startType: StartType = 'Automatic'): SimService => ({ name, display, status, startType });

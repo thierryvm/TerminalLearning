@@ -5,6 +5,7 @@ import { psCmdlet } from './psAliases';
 import { bindPsArguments, psWord, type PsArg } from './psArguments';
 import { compareLines, compareTable } from './psFilters';
 import { comparedRows, psObjectsOf } from './psObjects';
+import { computerInfo, uptimeRecord } from './machine';
 import { serviceRecords } from './services';
 import { startsValue, usesPsValues } from './psDetect';
 import { COUNTS_LINES, MEASURE, runPsPipeline, type PsPipelineHost } from './psPipeline';
@@ -455,12 +456,19 @@ export class PsRun {
     this.status = out.status ?? (out.lines.some((l) => l.type === 'error') ? 1 : 0);
     if (out.clear) this.lines = [];
     if (!this.gathered || out.toHost) return this.print(out.lines);
-    this.print(out.lines.filter((l) => l.type !== 'output'));
+    // The note under `Get-ComputerInfo` is about its whole list, not about one property of it.
+    this.print(out.lines.filter((l) => l.type !== 'output' && !(cmdlet === 'get-computerinfo' && l.type === 'info')));
     // `(Get-Content f | Select-Object -Skip 1).Count`: lines of text from one end to the other.
     if (stages.length > 1 && TEXT_CMDLETS.test(psCmdlet(stages[0].split(/\s/)[0])) && /^(?:select|where|foreach)-object$/.test(cmdlet)) {
       this.gathered.push(...out.lines.filter((l) => l.type === 'output').map((l) => l.text));
       return;
     }
+    if (cmdlet === 'get-computerinfo' && stages.length === 1) {
+      const info = computerInfo(this.state, this.args(words).flatMap(({ name: option, value }) => [...(option ? [`-${option}`] : []), ...(value === undefined ? [] : [psList(value).map(psText).join(',')])]));
+      if ('record' in info && info.record.row.length) this.gathered.push(info.record);
+      return;
+    }
+    if (cmdlet === 'get-uptime' && !words.length) { this.gathered.push(uptimeRecord(this.state)); return; }
     if (cmdlet === 'get-service') {
       this.gathered.push(...serviceRecords(this.state, out.lines.map((l) => l.text)));
       return;

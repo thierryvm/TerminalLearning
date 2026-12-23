@@ -1,5 +1,6 @@
 import type { OutputLine, TerminalEnv, TerminalState } from './types';
 import { activityOf, type NetworkCard } from './activity';
+import { resolverOf } from './dns';
 import type { TextToolResult } from './textTools';
 
 /**
@@ -122,6 +123,7 @@ export function runIpconfig(state: TerminalState, args: string[], env: TerminalE
       ...(all ? [row('Description', c.kind === 'vpn' ? 'VPN Tunnel' : 'Ethernet Controller'), row('Physical Address', c.mac.toUpperCase().replace(/:/g, '-')), row('DHCP Enabled', 'No')] : []),
       row('IPv4 Address.', c.address),
       row('Subnet Mask', toAddress(maskOf(c.prefix))),
-      row('Default Gateway', c.gateway ?? '')]),
+      row('Default Gateway', c.gateway ?? ''),
+      ...(all && c.gateway ? [row('DNS Servers', resolverOf(state))] : [])]),
   ]);
 }
