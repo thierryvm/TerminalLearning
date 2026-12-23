@@ -228,11 +228,9 @@ describe('pipelines', () => {
     expect(text(last)).toContain('pas simulé');
   });
 
-  it('a text tool the simulator lacks says so and lets the text through', () => {
+  it('tr is simulated: letters are replaced, one for one', () => {
     const { last } = run('linux', 'echo abc | tr a b');
-    expect(errors(last)).toEqual([]);
-    expect(last[0]).toEqual({ text: 'abc', type: 'output' });
-    expect(last[1].type).toBe('info');
+    expect(last).toEqual([{ text: 'bbc', type: 'output' }]);
   });
 
   it('a cd inside a pipeline does not move the next command (subshell)', () => {

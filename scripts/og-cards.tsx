@@ -9,7 +9,9 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { BookOpen, ClipboardCheck, Compass, History, Lock, Milestone, School, ShieldCheck, Terminal, Users, type LucideIcon } from 'lucide-react';
 import { allCommands, type FlatCommand } from '../src/app/components/reference/CommandDetails';
 import { CAREER_PATHS, type CareerPath } from '../src/app/data/careerPaths';
+import { COMPETENCY_LEVELS } from '../src/app/data/competencies';
 import { curriculum, type Lesson, type Module } from '../src/app/data/curriculum';
+import type { Exam } from '../src/app/data/exams/exam';
 import { MODULE_ICONS } from '../src/app/data/moduleIcons';
 import { PATH_ICONS } from '../src/app/data/pathIcons';
 import { createInitialState, processCommand } from '../src/app/data/terminalEngine';
@@ -180,8 +182,12 @@ export const privacyCard = (locale: Locale) =>
 export const nextStepsCard = (locale: Locale) =>
   card(locale, Milestone, EMERALD, { eyebrow: NEXT_STEPS_COPY[locale].eyebrow, title: NEXT_STEPS_COPY[locale].title, subtitle: LABELS[locale].nextText });
 
-export const examCard = (locale: Locale) =>
-  card(locale, ClipboardCheck, AMBER, { eyebrow: EXAM_COPY[locale].kicker, title: EXAM_COPY[locale].title, subtitle: LABELS[locale].exam });
+export const examCard = (exam: Exam, locale: Locale) =>
+  card(locale, ClipboardCheck, AMBER, {
+    eyebrow: EXAM_COPY[locale].kicker(COMPETENCY_LEVELS.indexOf(exam.level) + 1),
+    title: exam.title[locale],
+    subtitle: LABELS[locale].exam,
+  });
 
 export const joinCard = (locale: Locale) =>
   card(locale, School, EMERALD, { eyebrow: LABELS[locale].join, title: JOIN_COPY[locale].title, subtitle: JOIN_COPY[locale].intro });

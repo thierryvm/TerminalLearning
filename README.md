@@ -126,8 +126,8 @@ Full security policy and vulnerability reporting: [SECURITY.md](SECURITY.md). In
 | **Phase 7b** | ✅ Done | AI Tutor V1 — optional BYOK contextual tutor (OpenRouter / Anthropic / Gemini), client-side keys, live in production |
 | **Phase 7c** | 🔄 In progress | LTI 1.3 (Moodle first) — the signature check is written and tested, not wired to the launch yet; closed in production |
 | **B2B classroom** | ✅ Done | Teacher class management + invitation codes, student enrollment, career paths as assignments, progress and evaluations, institution-admin teacher approval, in-app support tickets |
-| **Verified progress** | ✅ Done | Lessons replayed by the server, public certificates, level 1 exam of the career paths |
-| **Career path exams** | 🔄 In progress | Exams for levels 2 and 3, then a certificate for each level |
+| **Verified progress** | ✅ Done | Lessons replayed by the server, public certificates, level 1 exam shared by the 8 career paths, level 2 exams for 4 of them |
+| **Career path exams** | 🔄 In progress | Level 2 exams for the 4 other paths, then level 3 |
 | **Reference** | ✅ Done | Unified command reference (`/app/reference`) — single source of truth, per-OS variants + official documentation links |
 | **THI-29** | ✅ Done | Module 11 — AI as a dev tool (12 lessons, `ai-help` command) |
 | **THI-84** | ✅ Done | Public changelog ([terminallearning.dev/changelog](https://terminallearning.dev/changelog)) + project story ([terminallearning.dev/story](https://terminallearning.dev/story)) |

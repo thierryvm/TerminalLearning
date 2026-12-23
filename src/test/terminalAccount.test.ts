@@ -7,12 +7,14 @@ import { describe, expect, it } from 'vitest';
 import type { User } from '@supabase/supabase-js';
 import { homePrompt, isAccountName, renameInText, showAccount, withAccount } from '@/app/data/commands/account';
 import { curriculum, type EnvId } from '@/app/data/curriculum';
-import { drawFoundations, examSeed, gradeFoundations } from '@/app/data/exams/fondations';
+import { drawFoundations, examSeed } from '@/app/data/exams/fondations';
+import { findExam } from '@/app/data/exams/registry';
+import { seedOf } from '@/app/data/exams/exam';
 import { LESSON_SOLUTIONS } from '@/app/data/lessonSolutions';
 import { createInitialState, customPrompt, getPrompt, getTabCompletions, processCommand, type TerminalState } from '@/app/data/terminalEngine';
 import type { DirectoryNode, FSNode } from '@/app/data/commands/types';
 import { terminalAccount, toAccountName } from '@/lib/username';
-import { replayFoundations } from '@/lib/verify/replayExam';
+import { replayRun } from '@/lib/verify/replayExam';
 import { findExercise, replayLesson } from '@/lib/verify/replayExercise';
 import { foundationsSolution } from './examFoundations.fixtures';
 
@@ -77,11 +79,12 @@ describe('exercises are judged the same whatever the name', () => {
 
   it.each(ENVS)('an épreuve [%s]', (env) => {
     const scenario = drawFoundations(examSeed('learner', 0));
+    const exam = findExam('fondations')!.open(seedOf('fondations', 'learner', 0), env);
     const root = { linux: '/home/', macos: '/Users/', windows: 'C:\\Users\\' }[env];
     for (const account of NAMES) {
       const commands = [`cd ${root}${account}`, ...foundationsSolution(scenario, env)];
-      const state = replayFoundations(scenario, env, commands, account);
-      expect(state && gradeFoundations(state, scenario, env).passed, account).toBe(true);
+      const state = replayRun(exam, env, commands, account);
+      expect(state && exam.grade(state).passed, account).toBe(true);
     }
   });
 });

@@ -4,8 +4,9 @@
  * leçons des modules).
  *
  * Un dossier de chantier est tiré au hasard à partir d'une graine : noms,
- * contenus, nombre d'erreurs du journal, version. Une solution copiée chez un
- * autre élève ne marche donc pas chez soi. L'élève reçoit des objectifs, pas
+ * contenus, nombre d'erreurs du journal, version. Les mêmes lignes copiées
+ * chez un autre élève tombent donc sur d'autres données. Ce n'est pas un
+ * obstacle absolu : un script assez général réussit partout. L'élève reçoit des objectifs, pas
  * de commande ni d'indice. La note porte sur l'état final du terminal, dans
  * n'importe quel ordre : chaque tâche relit le système de fichiers.
  *
@@ -20,41 +21,18 @@
  * elle reste évaluée par les leçons et par l'élève qui cherche l'aide seul.
  */
 import { childOf, onDiskOf } from '../commands/gitTree';
-import type { DirectoryNode, FSNode, FileNode, TerminalEnv, TerminalState } from '../commands/types';
-import type { Locale } from '@/app/i18n/locale';
+import type { TerminalEnv, TerminalState } from '../commands/types';
+import { seedOf, type ExamGrade, type ExamTask } from './exam';
+import { HOME, dirAt, fileAt, hash32, mkDir, mkFile, norm, rng, withChild } from './kit';
 
 export const FOUNDATIONS_EXAM_ID = 'fondations';
 
 /** Number of tasks; all must be met to pass. */
 export const FOUNDATIONS_TASK_COUNT = 7;
 
-// ─── Seeded randomness ───────────────────────────────────────────────────────
-
-/** FNV-1a 32 bits: a seed string becomes a number. */
-function hash32(text: string): number {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < text.length; i++) {
-    h ^= text.charCodeAt(i);
-    h = Math.imul(h, 0x01000193);
-  }
-  return h >>> 0;
-}
-
-/** mulberry32: small, fast, and the same in every JavaScript engine. */
-function rng(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-/** The seed of one attempt: bound to the account, so a shared answer fails elsewhere. */
+/** The seed of one attempt, bound to the account: an answer written for one draw fails on another. A script general enough for every draw still passes. */
 export function examSeed(userId: string, attempt: number): string {
-  return `${FOUNDATIONS_EXAM_ID}:${userId}:${attempt}`;
+  return seedOf(FOUNDATIONS_EXAM_ID, userId, attempt);
 }
 
 // ─── The drawn scenario ──────────────────────────────────────────────────────
@@ -144,26 +122,6 @@ export function drawFoundations(seed: string): FoundationsScenario {
 
 // ─── The starting state ──────────────────────────────────────────────────────
 
-const HOME = ['home', 'user'];
-const FILE_MODE = '-rw-r--r--';
-const DIR_MODE = 'drwxr-xr-x';
-
-const mkFile = (content: string): FileNode => ({
-  type: 'file',
-  content,
-  permissions: FILE_MODE,
-  owner: 'user',
-  group: 'user',
-  size: new TextEncoder().encode(content).length,
-});
-const mkDir = (children: Record<string, FSNode>): DirectoryNode => ({
-  type: 'directory',
-  children,
-  permissions: DIR_MODE,
-  owner: 'user',
-  group: 'user',
-});
-
 /** The name of the environment variable to read (task 7). */
 export const VERSION_VAR = 'CHANTIER_VERSION';
 
@@ -186,52 +144,11 @@ export function foundationsState(base: TerminalState, s: FoundationsScenario): T
   return { ...base, root, cwd: [...HOME], envVars: { ...base.envVars, [VERSION_VAR]: s.version } };
 }
 
-function dirAt(root: DirectoryNode, path: readonly string[]): DirectoryNode | null {
-  let node: FSNode = root;
-  for (const part of path) {
-    if (node.type !== 'directory') return null;
-    const next = childOf(node, part);
-    if (!next) return null;
-    node = next;
-  }
-  return node.type === 'directory' ? node : null;
-}
-
-function withChild(root: DirectoryNode, path: readonly string[], name: string, child: FSNode): DirectoryNode {
-  if (path.length === 0) return { ...root, children: { ...root.children, [name]: child } };
-  const [head, ...rest] = path;
-  const next = root.children[head];
-  if (!next || next.type !== 'directory') throw new Error(`missing directory ${head}`);
-  return { ...root, children: { ...root.children, [head]: withChild(next, rest, name, child) } };
-}
-
-function fileAt(root: DirectoryNode, path: readonly string[]): FileNode | null {
-  const dir = dirAt(root, path.slice(0, -1));
-  const node = dir ? childOf(dir, path[path.length - 1]) : undefined;
-  return node?.type === 'file' ? node : null;
-}
-
 // ─── The tasks ───────────────────────────────────────────────────────────────
-
-/** Line endings and trailing spaces do not count: PowerShell and bash end lines differently. */
-const norm = (text: string) =>
-  text
-    .replace(/\r\n?/g, '\n')
-    .split('\n')
-    .map((l) => l.trimEnd())
-    .join('\n')
-    .trim();
-
-export interface ExamTask {
-  id: string;
-  competency: string;
-  text: Record<Locale, (s: FoundationsScenario) => string>;
-  check: (state: TerminalState, s: FoundationsScenario) => boolean;
-}
 
 const site = (s: FoundationsScenario, ...rest: string[]) => [...HOME, s.site, ...rest];
 
-export const FOUNDATIONS_TASKS: readonly ExamTask[] = [
+export const FOUNDATIONS_TASKS: readonly ExamTask<FoundationsScenario>[] = [
   {
     id: 'livraison',
     competency: 'gerer-ses-fichiers',
@@ -323,13 +240,7 @@ export const FOUNDATIONS_TASKS: readonly ExamTask[] = [
   },
 ];
 
-export interface ExamGrade {
-  passed: boolean;
-  /** Ids of the tasks met. */
-  met: string[];
-}
-
 export function gradeFoundations(state: TerminalState, s: FoundationsScenario, env: TerminalEnv): ExamGrade {
-  const met = onDiskOf(env, () => FOUNDATIONS_TASKS.filter((t) => t.check(state, s)).map((t) => t.id));
+  const met = onDiskOf(env, () => FOUNDATIONS_TASKS.filter((t) => t.check(state, s, env)).map((t) => t.id));
   return { passed: met.length === FOUNDATIONS_TASKS.length, met };
 }

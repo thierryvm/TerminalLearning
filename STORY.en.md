@@ -852,6 +852,12 @@ Thierry's question fitted in one sentence: do learners who restyled their termin
 
 Keeping everything would have been easy, and wrong: a forgotten shortcut can make an exercise pass or fail without anyone understanding why. So the look follows like a piece of clothing, laid over the terminal. Underneath, the exercise sees no difference.
 
+### The right answer we were refusing (23 December 2026)
+
+What remained was proving one's level. We wrote four exams, one per job, with their solutions, and all our tests were green. Of course they were: those were our solutions.
+
+So two reviewers sat the exams without knowing them. One sorted processes in a way our PowerShell did not understand. The other hid the temporary files in a folder instead of deleting them, and the exam congratulated them. Unfair marking discourages, naive marking is worth nothing. Each of their answers became a test.
+
 ---
 
 ## Open epilogue

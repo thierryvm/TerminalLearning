@@ -27,7 +27,7 @@ Comparaison faite sur les programmes publiés, lus le 23 décembre 2026, face au
 4. Système Linux et éditeurs (lots 7 et 5).
 5. Essai de Python : une leçon.
 
-Les épreuves par métier (lot 8) avancent en parallèle.
+Les épreuves par métier (lot 8) avancent en parallèle : [`2026-12-23-epreuves-metiers.md`](2026-12-23-epreuves-metiers.md).
 
 ## Python pour la data : retenu, mais en petit et plus tard
 

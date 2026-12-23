@@ -11,8 +11,10 @@ export interface PsItem {
 }
 /** What `Measure-Object` gives. */
 export interface PsMeasure { property: string | null; count: number; sum: number | null; average: number | null; maximum: number | null; minimum: number | null }
-/** One line of a CSV file: its columns, in order. */
-export interface PsRecord { row: [string, PsValue][] }
+/** How an object of a cmdlet shows itself: the heading of its table, its line, and the text it becomes. */
+export interface PsLook { head: string[]; line: string; text: string }
+/** One line of a CSV file: its columns, in order; or an object of psObjects.ts, which has a look of its own. */
+export interface PsRecord { row: [string, PsValue][]; look?: PsLook }
 /** One group of `Group-Object`; `bare` with `-NoElement`. */
 export interface PsGroup { groupName: string; members: PsValue[]; bare: boolean }
 /** Any other object: what it prints, and nothing else is known of it. `one`: a single object, on one line. */
@@ -53,7 +55,7 @@ export function psText(v: PsValue): string {
     return v.shown[0];
   }
   if (typeof v === 'boolean') return v ? 'True' : 'False';
-  if (isPsRecord(v)) return `@{${v.row.map(([name, value]) => `${name}=${psText(value)}`).join('; ')}}`;
+  if (isPsRecord(v)) return v.look ? v.look.text : `@{${v.row.map(([name, value]) => `${name}=${psText(value)}`).join('; ')}}`;
   if (isPsGroup(v)) return 'Microsoft.PowerShell.Commands.GroupInfo';
   return isPsItem(v) ? v.path : isPsMeasure(v) ? 'Microsoft.PowerShell.Commands.GenericMeasureInfo' : String(v);
 }
@@ -111,6 +113,8 @@ export function psProperty(v: PsValue, name: string): PsValue {
   if (isPsRecord(v)) {
     const cell = v.row.find(([n]) => n.toLowerCase() === key);
     if (cell) return cell[1];
+    // `$p.StartTime`: a real object has it, this terminal does not.
+    if (v.look && !/^(?:count|length)$/.test(key)) throw new PsNotSimulated();
   }
   if (isPsGroup(v)) {
     if (key === 'name') return v.groupName;

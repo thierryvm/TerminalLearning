@@ -1,22 +1,22 @@
 /**
  * Texts of the épreuve pages (/app/epreuve/<id>) and of the buttons that lead
- * there, in each language. The task statements live with the tasks
- * (src/app/data/exams/fondations.ts) so they cannot drift from the checks.
+ * there, in each language. The titles and the task statements live with each
+ * exam (src/app/data/exams/) so they cannot drift from the checks.
  * Guarded by src/test/i18n/exams.test.tsx.
  */
 import type { Locale } from './locale';
 
 export interface ExamCopy {
-  seoTitle: string;
-  kicker: string;
-  title: string;
-  intro: string;
-  rules: string[];
+  seoTitle: (level: number, title: string) => string;
+  kicker: (level: number) => string;
+  rules: (level: number, tasks: number) => string[];
+  /** The learner studies on another system than the one of the exam. */
+  onLinux: string;
   guest: string;
   signIn: string;
   tasksTitle: string;
   terminalLabel: string;
-  welcome: (site: string) => string[];
+  welcome: (level: number, site: string) => string[];
   resumed: (n: number) => string;
   submit: string;
   newSite: string;
@@ -27,7 +27,7 @@ export interface ExamCopy {
   failed: string;
   passedLocal: string;
   checking: string;
-  verified: string;
+  verified: (level: number) => string;
   notVerified: string;
   unavailable: string;
   tooLong: string;
@@ -61,22 +61,20 @@ const listEn = (n: number[]) => (n.length > 1 ? `${n.slice(0, -1).join(', ')} an
 
 export const EXAM_COPY: Record<Locale, ExamCopy> = {
   fr: {
-    seoTitle: 'Épreuve du niveau 1 · Fondations',
-    kicker: 'Épreuve du niveau 1',
-    title: 'Fondations : le chantier à livrer',
-    intro:
-      'Un chantier t’attend dans ton dossier personnel. Ses noms, ses fichiers et ses chiffres ont été tirés au hasard pour toi : personne n’a exactement le même.',
-    rules: [
+    seoTitle: (level, title) => `Épreuve du niveau ${level} · ${title}`,
+    kicker: (level) => `Épreuve du niveau ${level}`,
+    rules: (level, tasks) => [
       'Pas de tuteur, seulement les objectifs : retrouve les commandes toi-même, comme au travail. Si tu bloques, des aides se débloquent (après un essai raté ou quelques minutes) : les leçons à revoir, puis un coup de pouce. Jamais la commande toute faite.',
-      'Fais les 7 tâches dans l’ordre que tu veux : chacune se coche dès qu’elle est remplie. Puis rends ta copie. Seul le résultat compte.',
+      `Fais les ${tasks} tâches dans l’ordre que tu veux : chacune se coche dès qu’elle est remplie. Puis rends ta copie. Seul le résultat compte.`,
       'Raté ? Recommence autant de fois que tu veux. « Nouveau chantier » tire d’autres données.',
-      'Réussie, l’épreuve est rejouée par le serveur. C’est elle, et elle seule, qui valide le niveau 1 de ton parcours.',
+      `Réussie, l’épreuve est rejouée par le serveur. C’est elle, et elle seule, qui valide le niveau ${level} du parcours.`,
     ],
+    onLinux: 'Cette épreuve se passe sur un serveur Linux : son terminal est en bash, même si tu apprends d’habitude sous Windows ou macOS.',
     guest: 'Tu peux t’entraîner sans compte, mais seule une épreuve passée avec un compte valide ton niveau.',
     signIn: 'Se connecter',
     tasksTitle: 'Ce qu’on attend de toi',
     terminalLabel: 'Terminal de l’épreuve',
-    welcome: (site) => [`📋 Épreuve du niveau 1 : ton chantier est ~/${site}`, 'Quand tu as fini, clique sur « Rendre ma copie ».', ''],
+    welcome: (level, site) => [`📋 Épreuve du niveau ${level} : ton chantier est ~/${site}`, 'Quand tu as fini, clique sur « Rendre ma copie ».', ''],
     resumed: (n) => `↻ Épreuve reprise là où tu l’avais laissée : ${n} commande${n > 1 ? 's' : ''} rejouée${n > 1 ? 's' : ''}.`,
     submit: 'Rendre ma copie',
     newSite: 'Nouveau chantier',
@@ -87,7 +85,7 @@ export const EXAM_COPY: Record<Locale, ExamCopy> = {
     failed: 'Pas encore. Reprends les tâches qui manquent dans le même terminal, puis rends ta copie à nouveau.',
     passedLocal: 'Toutes les tâches sont faites.',
     checking: 'Le serveur rejoue tes commandes sur ton chantier…',
-    verified: 'Niveau 1 validé. Le serveur a rejoué tes commandes et obtenu le même résultat. Bravo, c’est mérité !',
+    verified: (level) => `Niveau ${level} validé. Le serveur a rejoué tes commandes et obtenu le même résultat. Bravo, c’est mérité !`,
     notVerified:
       'Le serveur n’a pas retrouvé ce résultat en rejouant tes commandes (session trop longue, ou commandes tapées dans un autre terminal). Clique sur « Nouveau chantier » et refais l’épreuve d’une traite.',
     unavailable: 'Le serveur ne répond pas pour l’instant. Ta copie est bonne : rends-la à nouveau dans quelques minutes.',
@@ -116,22 +114,20 @@ export const EXAM_COPY: Record<Locale, ExamCopy> = {
     },
   },
   en: {
-    seoTitle: 'Level 1 exam · Foundations',
-    kicker: 'Level 1 exam',
-    title: 'Foundations: the site to deliver',
-    intro:
-      'A work site is waiting in your home folder. Its names, files and numbers were drawn at random for you: nobody has exactly the same one.',
-    rules: [
+    seoTitle: (level, title) => `Level ${level} exam · ${title}`,
+    kicker: (level) => `Level ${level} exam`,
+    rules: (level, tasks) => [
       'No tutor, only the goals: find the commands yourself, as you would at work. If you get stuck, help unlocks (after a missed attempt or a few minutes): the lessons to review, then a nudge. Never the ready-made command.',
-      'Do the 7 tasks in any order: each one is ticked as soon as it is met. Then hand in your work. Only the result counts.',
+      `Do the ${tasks} tasks in any order: each one is ticked as soon as it is met. Then hand in your work. Only the result counts.`,
       'Missed it? Start again as often as you like. “New site” draws other data.',
-      'Once passed, the exam is replayed by the server. It, and it alone, validates level 1 of your path.',
+      `Once passed, the exam is replayed by the server. It, and it alone, validates level ${level} of the path.`,
     ],
+    onLinux: 'This exam takes place on a Linux server: its terminal is bash, even if you usually learn on Windows or macOS.',
     guest: 'You can practise without an account, but only an exam passed with an account validates your level.',
     signIn: 'Sign in',
     tasksTitle: 'What is expected of you',
     terminalLabel: 'Exam terminal',
-    welcome: (site) => [`📋 Level 1 exam: your site is ~/${site}`, 'When you are done, click “Hand in my work”.', ''],
+    welcome: (level, site) => [`📋 Level ${level} exam: your site is ~/${site}`, 'When you are done, click “Hand in my work”.', ''],
     resumed: (n) => `↻ Exam resumed where you left it: ${n} command${n > 1 ? 's' : ''} replayed.`,
     submit: 'Hand in my work',
     newSite: 'New site',
@@ -142,7 +138,7 @@ export const EXAM_COPY: Record<Locale, ExamCopy> = {
     failed: 'Not yet. Finish the missing tasks in the same terminal, then hand in your work again.',
     passedLocal: 'Every task is done.',
     checking: 'The server is replaying your commands on your site…',
-    verified: 'Level 1 validated. The server replayed your commands and got the same result. Well done, you earned it!',
+    verified: (level) => `Level ${level} validated. The server replayed your commands and got the same result. Well done, you earned it!`,
     notVerified:
       'The server could not reproduce this result by replaying your commands (session too long, or commands typed in another terminal). Click “New site” and take the exam again in one go.',
     unavailable: 'The server is not answering right now. Your work is right: hand it in again in a few minutes.',

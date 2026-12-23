@@ -1,0 +1,32 @@
+/**
+ * Every épreuve, with its scenarios and its checks. Loaded by the épreuve
+ * page and by the server's replay worker only; the other pages read the light
+ * list of examIndex.ts.
+ */
+import { defineExam, type Exam } from './exam';
+import { FOUNDATIONS_EXAM_ID, FOUNDATIONS_TASKS, drawFoundations, foundationsState } from './fondations';
+import { FOUNDATIONS_HELP } from './fondationsHelp';
+import { creatifsLevel2 } from './level2/creatifs';
+import { dataLevel2 } from './level2/data';
+import { enseignantsLevel2 } from './level2/enseignants';
+import { supportLevel2 } from './level2/support';
+
+const foundations = defineExam({
+  id: FOUNDATIONS_EXAM_ID,
+  pathSlug: null,
+  level: 'fondations',
+  envs: ['linux', 'macos', 'windows'],
+  title: { fr: 'Fondations : le chantier à livrer', en: 'Foundations: the site to deliver' },
+  intro: {
+    fr: 'Un chantier t’attend dans ton dossier personnel. Ses noms, ses fichiers et ses chiffres ont été tirés au hasard pour toi : personne n’a exactement le même.',
+    en: 'A work site is waiting in your home folder. Its names, files and numbers were drawn at random for you: nobody has exactly the same one.',
+  },
+  draw: drawFoundations,
+  start: foundationsState,
+  tasks: FOUNDATIONS_TASKS,
+  help: FOUNDATIONS_HELP,
+});
+
+export const EXAMS: readonly Exam[] = [foundations, dataLevel2, supportLevel2, creatifsLevel2, enseignantsLevel2];
+
+export const findExam = (id: string | undefined): Exam | undefined => EXAMS.find((e) => e.id === id);

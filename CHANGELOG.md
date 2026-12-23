@@ -5,6 +5,18 @@
 
 ---
 
+## 🎯 23 décembre 2026 — Prouver son niveau, métier par métier
+
+*Épreuves de niveau 2 · Data, Créatifs, Support, Enseignants · français et anglais · trois systèmes*
+
+**Le défi :** un parcours métier avait trois niveaux, mais une seule épreuve, la même pour tous. Au-delà, l'élève ne pouvait que cocher des leçons.
+
+**La décision :** quatre épreuves qui ressemblent à une matinée de travail : un export de ventes à vérifier, un studio à ranger, un poste qui rame, un TP à préparer. La consigne dit le résultat attendu, jamais la commande. Les données changent à chaque essai, et le serveur rejoue les commandes avant de certifier. Deux relecteurs ont ensuite tapé leurs propres réponses : là où une bonne réponse était refusée, le terminal ou la correction a changé. Il connaît maintenant `tr`, `basename`, `dirname` et `pgrep`, et lit les propriétés des objets PowerShell courants.
+
+**L'impact :** quatre parcours se valident jusqu'au niveau 2. Les quatre autres, puis le niveau 3, viennent ensuite.
+
+---
+
 ## 🎨 23 décembre 2026 — Votre terminal vous suit
 
 *Personnaliser son terminal · toutes les leçons · français et anglais · trois systèmes*

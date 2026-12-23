@@ -166,8 +166,9 @@ describe('Where-Object on text lines (Windows)', () => {
     expect(lines.map((l) => l.text)).toEqual(['un', 'deux']);
   });
 
-  it('says plainly what is not simulated: objects that are a table here', () => {
-    const lines = run('Get-Process | Where-Object { $_.Id -gt 1 }', 'windows').lines;
-    expect(lines.map((l) => l.type)).toEqual(['info']);
+  it('reads the properties of a process, and says plainly which one is not simulated', () => {
+    const lines = run('Get-Process | Where-Object { $_.Id -gt 2000 }', 'windows').lines;
+    expect(lines.slice(2).map((l) => l.text.trim().split(/\s+/).slice(6))).toEqual([['2048', 'node'], ['5678', 'pwsh']]);
+    expect(run('Get-Process | Where-Object { $_.StartTime }', 'windows').lines.map((l) => l.type)).toEqual(['info']);
   });
 });
