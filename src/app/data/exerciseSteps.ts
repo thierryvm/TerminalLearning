@@ -32,6 +32,12 @@ export const inHomeDir = (state: TerminalState, ...segments: string[]): boolean 
 export const homeDirExists = (state: TerminalState, ...segments: string[]): boolean =>
   nodeAt(state.root, ['home', 'user', ...segments])?.type === 'directory';
 
+/** The names in `~/<segments>`, or null when it is not a directory. */
+export const homeDirNames = (state: TerminalState, ...segments: string[]): string[] | null => {
+  const node = nodeAt(state.root, ['home', 'user', ...segments]);
+  return node?.type === 'directory' ? Object.keys(node.children) : null;
+};
+
 /** A Git repository was initialised in `~/<segments>` (no segment: in `~` itself). */
 export const repoInHomeDir = (state: TerminalState, ...segments: string[]): boolean =>
   Boolean(state.git?.initialized) && isHomePath(state, state.git?.repoPath, segments);

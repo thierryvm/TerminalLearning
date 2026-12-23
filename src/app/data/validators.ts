@@ -94,6 +94,29 @@ export const validateRm: ValidateFn = (cmd, env) => {
     return c === 'rm documents/notes.txt';
   };
 
+// Phase 5d, lot 1 — wildcards and find (lesson fichiers/jokers-find).
+const PS_LIST = '(get-childitem|gci|dir|ls)';
+
+/** `ls documents/*.txt`: what the wildcard selects, before using it with rm. */
+export const validateGlobList: ValidateFn = (cmd, env) => {
+  const c = cmd.trim().toLowerCase();
+  if (env === 'windows') return new RegExp(`^${PS_LIST}(\\s+-\\w+)*\\s+(\\./)?documents/\\*\\.txt(\\s+-\\w+)*$`).test(c);
+  return /^ls(\s+-[a-z1]+)*\s+(\.\/)?documents\/\*\.txt$/.test(c);
+};
+
+/** `find . -name "*.md"`: the pattern quoted, so the shell leaves it to find. */
+export const validateFindName: ValidateFn = (cmd, env) => {
+  const c = cmd.trim().toLowerCase();
+  if (env === 'windows') {
+    return new RegExp(`^${PS_LIST}\\b`).test(c) && /\s-r(ecurse)?\b/.test(c) && /\s-filter\s+["']?\*\.md["']?(\s|$)/.test(c);
+  }
+  const m = /^find\s+(\.|\.\/|~|\/home\/user)\s+(.+)$/.exec(c);
+  if (!m) return false;
+  // The name test, pattern quoted, plus the extras the lesson shows (`-type f`, `-print`), in any order.
+  const rest = m[2].replace(/(^|\s)-i?name\s+("\*\.md"|'\*\.md'|\\\*\.md)(?=\s|$)/, ' ');
+  return rest !== m[2] && /^((-type\s+[fd]|-print)(\s+|$))*$/.test(rest.trim());
+};
+
 export const validateCat: ValidateFn = (cmd, env) => {
     const c = cmd.trim().toLowerCase();
     if (env === 'windows') return /^(get-content|gc|cat|type)\s+documents\/notes\.txt/.test(c);
@@ -183,6 +206,47 @@ export const validatePipes: ValidateFn = (cmd, env) => {
     if (env === 'windows') return /^(get-childitem|dir|ls)\s*\|\s*(measure-object|measure)/.test(c) || c === 'ls | wc -l';
     return c === 'ls | wc -l';
   };
+
+// Phase 5d, lot 1 — sort, uniq, cut (lesson redirection/sort-uniq-cut).
+const FRUITS = '(sort\\s+documents/fruits\\.txt|cat\\s+documents/fruits\\.txt\\s*\\|\\s*sort)';
+const PS_FRUITS = '(get-content|gc|cat|type)\\s+documents/fruits\\.txt\\s*\\|\\s*';
+
+/** `sort documents/fruits.txt`: the lines in order. */
+export const validateSortFile: ValidateFn = (cmd, env) => {
+  const c = cmd.trim().toLowerCase();
+  if (env === 'windows') return new RegExp(`^${PS_FRUITS}(sort-object|sort)$`).test(c);
+  return new RegExp(`^${FRUITS}$`).test(c);
+};
+
+/** `sort documents/fruits.txt | uniq -c`: each fruit with its count (Group-Object under PowerShell). */
+export const validateUniqCount: ValidateFn = (cmd, env) => {
+  const c = cmd.trim().toLowerCase();
+  if (env === 'windows') return new RegExp(`^${PS_FRUITS}(group-object|group)(\\s+-noelement)?$`).test(c);
+  // The lesson goes on with `| sort -rn` (most frequent first): further sorting is fine.
+  return new RegExp(`^${FRUITS}\\s*\\|\\s*uniq\\s+-c(\\s*\\|\\s*(sort|head|tail)(\\s+-[\\w+-]+)*)*$`).test(c);
+};
+
+/**
+ * `cut -d, -f2 documents/eleves.csv`: the second column of the CSV. PowerShell
+ * has no cut (it reads a CSV with Import-Csv, not simulated): its step keeps
+ * each fruit once with `Sort-Object -Unique`.
+ */
+export const validateCutColumn: ValidateFn = (cmd, env) => {
+  const c = cmd.trim().toLowerCase();
+  if (env === 'windows') return new RegExp(`^${PS_FRUITS}((sort-object|sort)\\s+-unique|(sort-object|sort)\\s*\\|\\s*(get-unique|gu))$`).test(c);
+  // cut reads the CSV itself (`cut … documents/eleves.csv`, `cut … < documents/eleves.csv`) or from the
+  // command before it (`tail -n +2 documents/eleves.csv | cut -d, -f2`, as the lesson shows); sorting
+  // and counting after it are fine.
+  const stages = c.split('|').map((s) => s.trim());
+  const at = stages.findIndex((s) => /^cut\s/.test(s));
+  if (at < 0 || at > 1) return false;
+  const cutStage = stages[at];
+  const options = /\s(-d\s*,|-d\s*(["']),\2|--delimiter=,)(\s|$)/.test(cutStage) && /\s(-f\s*2|--fields=2)(\s|$)/.test(cutStage);
+  const ownFile = /\s(<\s*)?documents\/eleves\.csv$/.test(cutStage);
+  const fed = at === 1 && /^(cat|tail\s+-n\s*\+?\d+|head(\s+-n\s*\d+)?)\s+documents\/eleves\.csv$/.test(stages[0]);
+  const after = stages.slice(at + 1).every((s) => /^(sort|uniq|head|tail)(\s+-[\w+-]+)*$/.test(s));
+  return options && (at === 0 ? ownFile : fed || ownFile) && after;
+};
 
 export const validateStderr: ValidateFn = (cmd, env) => {
     const c = cmd.trim().toLowerCase();

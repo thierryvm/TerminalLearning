@@ -10,6 +10,7 @@ fichiers,Fichiers & Dossiers,touch,touch — Créer des fichiers,Créez de nouve
 fichiers,Fichiers & Dossiers,cp,cp — Copier,Copiez des fichiers et des répertoires,yes,custom
 fichiers,Fichiers & Dossiers,mv,mv — Déplacer & Renommer,Déplacez ou renommez des fichiers et répertoires,yes,custom
 fichiers,Fichiers & Dossiers,rm,rm — Supprimer,Supprimez des fichiers et des répertoires,yes,custom
+fichiers,Fichiers & Dossiers,jokers-find,Jokers et find — Retrouver des fichiers,Désignez plusieurs fichiers d'un coup et cherchez dans tous les sous-dossiers,yes,steps
 lecture,Lecture de fichiers,cat,cat — Afficher le contenu,Lisez et affichez le contenu d'un fichier,yes,custom
 lecture,Lecture de fichiers,head-tail,head & tail — Début et fin,Affichez le début ou la fin d'un fichier,yes,custom
 lecture,Lecture de fichiers,grep,grep — Rechercher dans les fichiers,Trouvez des mots et patterns dans vos fichiers,yes,custom
@@ -25,13 +26,14 @@ processus,Processus,top,top — Monitoring en temps réel,Surveillez la consomma
 processus,Processus,background,Processus en arrière-plan,"Gérez plusieurs tâches simultanément avec bg, fg et &",yes,custom
 redirection,Redirection & Pipes,redirection-sortie,> et >> — Redirection de sortie,Redirigez la sortie d'une commande vers un fichier,yes,custom
 redirection,Redirection & Pipes,pipes,| — Les pipes,Chaînez plusieurs commandes pour créer des pipelines puissants,yes,custom
+redirection,Redirection & Pipes,sort-uniq-cut,"sort, uniq, cut — Trier, compter, découper","Triez des lignes, comptez les doublons et extrayez une colonne",yes,steps
 redirection,Redirection & Pipes,stderr,Redirection des erreurs,Gérez stdout et stderr séparément pour des logs propres,yes,custom
 redirection,Redirection & Pipes,tee,tee — Afficher ET sauvegarder,Divisez la sortie pour l'afficher et la sauvegarder simultanément,yes,custom
 variables,Variables & Scripts,env-vars,Variables d'environnement,Stockez et accédez à des valeurs globales dans votre shell,yes,custom
 variables,Variables & Scripts,path-variable,$PATH — Le chemin des commandes,Comprenez comment le shell trouve vos commandes,yes,custom
 variables,Variables & Scripts,shell-config,Fichiers de configuration shell,Personnalisez votre shell au démarrage avec .bashrc et .zshrc,yes,custom
-variables,Variables & Scripts,dotenv,Fichiers .env — Secrets et configuration,Gérez les variables sensibles de vos projets sans les committer,yes,custom
-variables,Variables & Scripts,scripts,Scripts bash — Automatisez vos tâches,Créez vos premiers scripts exécutables,yes,custom
+variables,Variables & Scripts,dotenv,Fichiers .env — Secrets et configuration,Gérez les variables sensibles de vos projets sans les committer,yes,steps
+variables,Variables & Scripts,scripts,Scripts bash — Automatisez vos tâches,Créez vos premiers scripts exécutables,yes,steps
 variables,Variables & Scripts,cron,cron — Planifier des tâches,Automatisez l'exécution de scripts à intervalles réguliers,yes,custom
 reseau,Réseau & SSH,ping,ping — Tester la connectivité,Vérifiez si un hôte est accessible sur le réseau,yes,custom
 reseau,Réseau & SSH,curl,curl — Requêtes HTTP,Effectuez des requêtes HTTP/HTTPS directement depuis le terminal,yes,custom
@@ -39,20 +41,20 @@ reseau,Réseau & SSH,wget,wget — Télécharger des fichiers,Téléchargez des 
 reseau,Réseau & SSH,dns,DNS — Résoudre les noms de domaine,Comprenez le DNS et diagnostiquez les problèmes de résolution de noms,yes,custom
 reseau,Réseau & SSH,ssh,SSH — Connexion distante sécurisée,Connectez-vous à des serveurs distants et gérez vos clés SSH,yes,custom
 reseau,Réseau & SSH,scp,scp — Copier des fichiers via SSH,Transférez des fichiers entre machines de manière sécurisée,yes,custom
-git,Git Fondamentaux,git-init,git init — Initialiser un dépôt,Créez votre premier dépôt Git et comprenez la structure interne,yes,custom
+git,Git Fondamentaux,git-init,git init — Initialiser un dépôt,Créez votre premier dépôt Git et comprenez la structure interne,yes,steps
 git,Git Fondamentaux,git-config,git config — Configurer votre identité,Configurez votre nom et email avant votre premier commit,yes,custom
-git,Git Fondamentaux,git-add-commit,git add & commit — Enregistrer vos modifications,Comprenez la zone de staging et créez vos premiers commits,yes,custom
+git,Git Fondamentaux,git-add-commit,git add & commit — Enregistrer vos modifications,Comprenez la zone de staging et créez vos premiers commits,yes,steps
 git,Git Fondamentaux,git-status-log,git status & log — Surveiller votre dépôt,Inspectez l'état courant et consultez l'historique des commits,yes,custom
-git,Git Fondamentaux,git-diff-gitignore,git diff & .gitignore — Comparer et filtrer,Visualisez les différences et excluez les fichiers non pertinents,yes,custom
-git,Git Fondamentaux,git-branch,git branch — Travailler avec les branches,"Créez, listez et gérez les branches pour isoler vos développements",yes,custom
-git,Git Fondamentaux,git-merge,git merge — Fusionner des branches,Intégrez le travail d'une branche dans une autre et gérez les conflits,yes,custom
-github-collaboration,GitHub & Collaboration,git-remote,git remote — Connecter au dépôt distant,Liez votre dépôt local à GitHub et gérez vos remotes,yes,custom
-github-collaboration,GitHub & Collaboration,git-push-pull,git push & pull — Synchroniser avec GitHub,Envoyez vos commits vers GitHub et récupérez les modifications de votre équipe,yes,custom
-github-collaboration,GitHub & Collaboration,git-fetch-clone,git fetch & clone — Récupérer et cloner,Clonez un dépôt existant et récupérez les mises à jour sans intégration automatique,yes,custom
-github-collaboration,GitHub & Collaboration,pull-requests,Pull Requests — Code Review & Collaboration,"Maîtrisez le workflow Pull Request, pilier de la collaboration professionnelle",yes,custom
-github-collaboration,GitHub & Collaboration,merge-strategies,"Stratégies de merge — Merge commit, Squash, Rebase","Choisissez la bonne stratégie de merge selon le contexte (feature, hotfix, historique propre)",yes,custom
-github-collaboration,GitHub & Collaboration,conflicts,Conflits de merge — Les résoudre comme un pro,Comprenez pourquoi les conflits apparaissent et apprenez à les résoudre avec méthode,yes,custom
-github-collaboration,GitHub & Collaboration,github-actions,GitHub Actions — CI/CD automatisé,"Automatisez vos tests, builds et déploiements avec GitHub Actions",yes,custom
+git,Git Fondamentaux,git-diff-gitignore,git diff & .gitignore — Comparer et filtrer,Visualisez les différences et excluez les fichiers non pertinents,yes,steps
+git,Git Fondamentaux,git-branch,git branch — Travailler avec les branches,"Créez, listez et gérez les branches pour isoler vos développements",yes,steps
+git,Git Fondamentaux,git-merge,git merge — Fusionner des branches,Intégrez le travail d'une branche dans une autre et gérez les conflits,yes,steps
+github-collaboration,GitHub & Collaboration,git-remote,git remote — Connecter au dépôt distant,Liez votre dépôt local à GitHub et gérez vos remotes,yes,steps
+github-collaboration,GitHub & Collaboration,git-push-pull,git push & pull — Synchroniser avec GitHub,Envoyez vos commits vers GitHub et récupérez les modifications de votre équipe,yes,steps
+github-collaboration,GitHub & Collaboration,git-fetch-clone,git fetch & clone — Récupérer et cloner,Clonez un dépôt existant et récupérez les mises à jour sans intégration automatique,yes,steps
+github-collaboration,GitHub & Collaboration,pull-requests,Pull Requests — Code Review & Collaboration,"Maîtrisez le workflow Pull Request, pilier de la collaboration professionnelle",yes,steps
+github-collaboration,GitHub & Collaboration,merge-strategies,"Stratégies de merge — Merge commit, Squash, Rebase","Choisissez la bonne stratégie de merge selon le contexte (feature, hotfix, historique propre)",yes,steps
+github-collaboration,GitHub & Collaboration,conflicts,Conflits de merge — Les résoudre comme un pro,Comprenez pourquoi les conflits apparaissent et apprenez à les résoudre avec méthode,yes,steps
+github-collaboration,GitHub & Collaboration,github-actions,GitHub Actions — CI/CD automatisé,"Automatisez vos tests, builds et déploiements avec GitHub Actions",yes,steps
 ia-dev,L'IA comme outil dev,ia-dev-intro,"L'IA en 2026 : un outil, pas un oracle",Comprendre ce que l'IA change réellement pour un développeur,yes,custom
 ia-dev,L'IA comme outil dev,ia-dev-capacites,Ce que l'IA sait vraiment faire,Inventaire honnête des capacités réelles des IA de code en 2026,yes,custom
 ia-dev,L'IA comme outil dev,ia-dev-limites,Ce que l'IA ne sait pas faire,Les limites réelles et les pièges à éviter pour ne pas accumuler de la dette technique,yes,custom

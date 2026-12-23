@@ -5,6 +5,19 @@
 
 ---
 
+## 🧺 2 octobre 2026 — Deux leçons pour chercher, trier, compter et découper
+
+*Leçons 66 → 68 · Linux, macOS et Windows · chaque sortie vérifiée sur bash 5.2, zsh 5.9 et PowerShell 7.6*
+
+- **« Jokers et find — Retrouver des fichiers »** (module Fichiers & Dossiers) : `*`, `?` et `[...]`, ce qui se passe quand rien ne correspond, `find -name` et `-type`, et la bonne habitude avant un `rm` avec joker. Exercice en trois étapes : voir ce que sélectionne `ls documents/*.txt`, chercher les `.md` avec `find . -name "*.md"`, puis tout effacer d'un coup avec `rm documents/*.txt`. Sous Windows : `Get-ChildItem`, `-Recurse -Filter`, `Remove-Item`.
+- **« sort, uniq, cut — Trier, compter, découper »** (module Redirection & Pipes, après les pipes) : trier un fichier, compter les doublons avec `sort | uniq -c`, extraire une colonne d'un CSV avec `cut`, et passer des noms de fichiers à une commande avec `xargs`. Deux petits fichiers de données attendent l'élève dans `documents`. Sous Windows : `Sort-Object`, `Group-Object` et `Sort-Object -Unique`.
+- **Sur Mac, le terminal suit maintenant zsh** : un joker qui ne correspond à rien arrête la commande (`zsh: no matches found: *.txt`), là où bash laisse le mot tel quel. C'est exactement pourquoi la leçon insiste sur les guillemets de `find . -name "*.md"`. `cd ancien nouveau` remplace un morceau du chemin, comme zsh.
+- **Sous Windows, `Remove-Item documents/*.txt` comprend le joker**, sans distinguer majuscules et minuscules, et ne dit rien quand rien ne correspond, comme PowerShell.
+- Les exercices sont testés dans le désordre : effacer avant de regarder, taper le motif sans guillemets ou supprimer un fichier de données ne bloque jamais l'élève, le terminal lui dit quoi faire.
+- Les modules Fichiers & Dossiers et Redirection & Pipes gagnent chacun une leçon : un élève qui les avait terminés y retrouve une leçon à faire, et les modules qui en dépendent attendent qu'elle soit faite s'il ne les avait pas encore commencés.
+
+---
+
 ## ✳️ 2 octobre 2026 — Les jokers `*`, `?` et `[...]` fonctionnent
 
 *Terminal Linux et macOS · comportement vérifié sur bash 5.2 (Ubuntu 24.04)*

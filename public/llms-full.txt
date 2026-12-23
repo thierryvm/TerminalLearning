@@ -19,7 +19,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ## Curriculum Structure
 
-11 modules, 66 lessons total. Modules unlock progressively as the learner completes prerequisites.
+11 modules, 68 lessons total. Modules unlock progressively as the learner completes prerequisites.
 
 ---
 
@@ -38,9 +38,9 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ---
 
-### Module 2 — Fichiers & Dossiers (5 lessons)
+### Module 2 — Fichiers & Dossiers (6 lessons)
 
-**Goal**: Create, copy, move, and delete files and directories.
+**Goal**: Create, copy, move, and delete files and directories, and find them with wildcards and `find`.
 
 | Lesson | Commands | URL |
 |--------|----------|-----|
@@ -49,6 +49,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 | cp — Copier | `cp`, `cp -r` | /app/learn/fichiers/cp |
 | mv — Déplacer & Renommer | `mv` | /app/learn/fichiers/mv |
 | rm — Supprimer | `rm`, `rm -r`, `rm -rf` | /app/learn/fichiers/rm |
+| Jokers et find — Retrouver des fichiers | `*`, `?`, `[...]`, `find -name`, `find -type` | /app/learn/fichiers/jokers-find |
 
 ---
 
@@ -92,7 +93,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ---
 
-### Module 6 — Redirection & Pipes (4 lessons)
+### Module 6 — Redirection & Pipes (5 lessons)
 
 **Goal**: Chain commands and redirect input/output streams.
 
@@ -100,6 +101,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 |--------|----------|-----|
 | > et >> — Redirection de sortie | `>`, `>>` | /app/learn/redirection/redirection-sortie |
 | \| — Les pipes | `\|`, pipeline composition | /app/learn/redirection/pipes |
+| sort, uniq, cut — Trier, compter, découper | `sort`, `uniq -c`, `cut -d -f`, `xargs` | /app/learn/redirection/sort-uniq-cut |
 | Redirection des erreurs | `2>`, `2>&1`, `/dev/null` | /app/learn/redirection/stderr |
 | tee — Afficher ET sauvegarder | `tee`, `tee -a` | /app/learn/redirection/tee |
 

@@ -46,6 +46,7 @@ const SITEMAP_URLS = [
   { path: '/app/learn/fichiers/cp',    changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/fichiers/mv',    changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/fichiers/rm',    changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/fichiers/jokers-find', changefreq: 'monthly', priority: '0.8' },
 
   // Module: Lecture de fichiers
   { path: '/app/learn/lecture/cat',      changefreq: 'monthly', priority: '0.8' },
@@ -69,6 +70,7 @@ const SITEMAP_URLS = [
   // Module: Redirection & Pipes
   { path: '/app/learn/redirection/redirection-sortie', changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/redirection/pipes',               changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/redirection/sort-uniq-cut',       changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/redirection/stderr',              changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/redirection/tee',                 changefreq: 'monthly', priority: '0.8' },
 

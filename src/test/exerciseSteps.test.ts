@@ -442,6 +442,81 @@ describe('the GitHub module, out of order', () => {
   });
 });
 
+// Phase 5d, lot 1 (2 October 2026): every command below was run in bash 5.2,
+// zsh 5.9 and PowerShell 7.6 before the lessons quote it.
+describe('wildcards and find, sort/uniq/cut: in order and out of order', () => {
+  const jokers = find('fichiers', 'jokers-find');
+  const tools = find('redirection', 'sort-uniq-cut');
+  const solutions: Record<EnvId, [string[], string[]]> = {
+    linux: [['ls documents/*.txt', 'find . -name "*.md"', 'rm documents/*.txt'], ['sort documents/fruits.txt', 'sort documents/fruits.txt | uniq -c', 'cut -d, -f2 documents/eleves.csv']],
+    macos: [['ls documents/*.txt', 'find . -name "*.md"', 'rm documents/*.txt'], ['sort documents/fruits.txt', 'sort documents/fruits.txt | uniq -c', 'cut -d, -f2 documents/eleves.csv']],
+    windows: [
+      ['Get-ChildItem documents/*.txt', 'Get-ChildItem -Recurse -Filter *.md', 'Remove-Item documents/*.txt'],
+      ['Get-Content documents/fruits.txt | Sort-Object', 'Get-Content documents/fruits.txt | Group-Object', 'Get-Content documents/fruits.txt | Sort-Object -Unique'],
+    ],
+  };
+
+  for (const env of ['linux', 'macos', 'windows'] as EnvId[]) {
+    it(`${env}: both exercises complete in order, one step per command`, () => {
+      for (const [i, exercise] of [jokers, tools].entries()) {
+        const t = session(exercise, env);
+        const results = solutions[env][i].map((c) => t.type(c));
+        expect(results.map((r) => r.index)).toEqual([1, 2, 3]);
+        expect(results[2].completed).toBe(true);
+        expect(results.flatMap((r) => r.output).some((o) => /error|cannot|not found|introuvable/i.test(o))).toBe(false);
+      }
+    });
+  }
+
+  it('wildcards: deleting first leaves nothing to look at, find then completes the exercise', () => {
+    const t = session(jokers);
+    expect(t.type('rm documents/*.txt').index).toBe(1);
+    expect(t.type('find . -name "*.md"').completed).toBe(true);
+  });
+
+  it('wildcards: the unquoted pattern is not the step, and a learner in another folder is told to come back', () => {
+    const t = session(jokers);
+    t.type('ls documents/*.txt');
+    expect(t.type('find . -name *.md').index).toBe(1);
+    const away = t.type('cd documents');
+    expect(away.messages[0].text).toBe('⚠ Les chemins de l\'exercice partent de votre dossier personnel : revenez-y avec `cd ~`, puis recommencez la commande.');
+    t.type('cd ~');
+    expect(t.type('find . -name "*.md"').index).toBe(2);
+  });
+
+  it('wildcards on macOS: zsh stops find when the unquoted pattern matches nothing in ~', () => {
+    const t = session(jokers, 'macos');
+    t.type('ls documents/*.txt');
+    const unquoted = t.type('find . -name *.md');
+    expect(unquoted.output).toEqual(['zsh: no matches found: *.md']);
+    expect(unquoted.index).toBe(1);
+  });
+
+  it('the commands the lessons show pass their step too (review of 3 October 2026)', () => {
+    const j = session(jokers);
+    j.type('ls documents/*.txt');
+    expect(j.type('find . -type f -name "*.md"').index).toBe(2);
+    const t = session(tools);
+    // sort | uniq -c sorts and counts: steps 1 and 2 at once.
+    expect(t.type('sort documents/fruits.txt | uniq -c').index).toBe(2);
+    expect(t.type('tail -n +2 documents/eleves.csv | cut -d, -f2 | sort | uniq -c').completed).toBe(true);
+    const u = session(tools);
+    u.type('sort documents/fruits.txt');
+    expect(u.type('sort documents/fruits.txt | uniq -c | sort -rn').index).toBe(2);
+  });
+
+  it('sort/uniq/cut: uniq -c without sort is not the step; a deleted data file points to « Réinitialiser »', () => {
+    const t = session(tools);
+    t.type('sort documents/fruits.txt');
+    const unsorted = t.type('uniq -c documents/fruits.txt');
+    expect(unsorted.index).toBe(1);
+    // No two equal lines follow each other: every count is 1 (the reason to sort first).
+    expect(unsorted.output).toEqual(['      1 pomme', '      1 banane', '      1 pomme', '      1 cerise', '      1 banane', '      1 pomme']);
+    const gone = t.type('rm documents/fruits.txt');
+    expect(gone.messages[0].text).toBe('⚠ Un fichier de l\'exercice a disparu de documents. Cliquez sur « Réinitialiser » pour retrouver fruits.txt et eleves.csv.');
+  });
+});
+
 describe('one-command exercises', () => {
   it('are a single step, done by the command the lesson asks for', () => {
     const pwd = find('navigation', 'pwd');

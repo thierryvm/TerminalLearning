@@ -287,6 +287,23 @@ export const powershellProfile: LessonSetup = {
   noteByEnv: { windows: 'Votre profil PowerShell ($PROFILE) existe déjà.' },
 };
 
+/**
+ * Two small data files for `sort`, `uniq` and `cut`: a list with repeats and a
+ * CSV with a header. Captured outputs (Ubuntu and PowerShell 7.6, 2 October 2026)
+ * are quoted by the lesson.
+ */
+export const textData: LessonSetup = {
+  apply: (s) => ({
+    ...s,
+    root: withNode(
+      withNode(s.root, ['home', 'user', 'documents', 'fruits.txt'], file('pomme\nbanane\npomme\ncerise\nbanane\npomme', '-rw-r--r--')),
+      ['home', 'user', 'documents', 'eleves.csv'],
+      file('nom,ville,age\nAlice,Liège,17\nBruno,Namur,16\nChloé,Liège,17\nDavid,Mons,18', '-rw-r--r--'),
+    ),
+  }),
+  note: 'Deux fichiers de données vous attendent dans documents : fruits.txt et eleves.csv.',
+};
+
 /** A `~/.ssh` directory with the permissions a correct setup has (700 / 600 / 644). */
 export const sshDirectory: LessonSetup = {
   apply: (s) => ({

@@ -106,3 +106,15 @@ describe('index.html metadata follows the curriculum', () => {
     expect(counts.every((n) => n === getTotalLessons()), `found ${counts.join(', ')}`).toBe(true);
   });
 });
+
+// The sitemap is generated at build time from a list written by hand in
+// scripts/generate-sitemap.mjs. Two lessons almost shipped without being in it
+// (2 October 2026): every lesson must have its URL there.
+describe('the sitemap lists every lesson', () => {
+  const script = read('scripts/generate-sitemap.mjs');
+  it('has one entry per lesson of the curriculum', () => {
+    const missing = curriculum.flatMap((m) => m.lessons.map((l) => lessonPath(m.id, l.id)))
+      .filter((path) => !script.includes(`'${path}'`));
+    expect(missing).toEqual([]);
+  });
+});

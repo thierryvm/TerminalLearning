@@ -20,6 +20,8 @@ export interface WindowsCmdDeps {
   cmdEnv: (state: TerminalState) => OutputLine[];
   /** How many items a folder holds, or undefined when the path is not a folder. */
   childCount: (state: TerminalState, path: string) => number | undefined;
+  /** The paths a PowerShell wildcard in the last segment names (`documents/*.txt`), case ignored; the path itself without one. */
+  psExpand: (state: TerminalState, path: string) => string[];
   /** Content of a file, or why it cannot be read. */
   readFile: (state: TerminalState, path: string) => { content: string } | { error: 'missing' | 'directory' };
   /** Writes (or appends to) a file; `errors` explains a refusal. */
@@ -325,6 +327,14 @@ export function handleWindows(
       const skipped = psNotSimulated(COPY_ITEM, parsed, ['Container', 'Filter', 'Include', 'Exclude', 'PassThru', 'Credential', 'WhatIf', 'Confirm', 'FromSession', 'ToSession']);
       if (skipped) return { lines: skipped, newState };
       const cpArgs = psSourceAndDestination(parsed);
+      // Wildcards in the sources (`Copy-Item documents/*.txt downloads`), read by the cmdlet itself.
+      if (env === 'windows' && parsed.values.Path !== undefined) {
+        const sources = psList(parsed.values.Path).flatMap((a) => {
+          const matches = deps.psExpand(newState, a);
+          return matches.length ? matches : [a];
+        });
+        cpArgs.splice(0, psList(parsed.values.Path).length, ...sources);
+      }
       // -Recurse copies a folder with its content, like `cp -r`. Without it,
       // Copy-Item still copies the folder, empty.
       const [source, destination] = cpArgs;
@@ -378,7 +388,11 @@ export function handleWindows(
       if (!('switches' in parsed)) return { lines: [parsed], newState };
       const skipped = psNotSimulated(REMOVE_ITEM, parsed, ['Filter', 'Include', 'Exclude', 'Credential', 'WhatIf', 'Confirm', 'Stream']);
       if (skipped) return { lines: skipped, newState };
-      const rmArgs = psList(parsed.values.Path ?? parsed.values.LiteralPath);
+      const typed = psList(parsed.values.Path ?? parsed.values.LiteralPath);
+      // The cmdlet reads wildcards itself (-LiteralPath excepted); one that matches nothing
+      // removes nothing and says nothing (PowerShell 7.6, captured on 2 October 2026).
+      const rmArgs = env === 'windows' && parsed.values.Path !== undefined ? typed.flatMap((a) => deps.psExpand(newState, a)) : typed;
+      if (typed.length && !rmArgs.length) return { lines: [], newState };
       // -Recurse removes a folder with its content, like `rm -r`. An empty
       // folder goes without it; for one with content, PowerShell asks first.
       const recurse = parsed.switches.has('Recurse');

@@ -183,10 +183,10 @@ describe('SEO -- JSON-LD structured data (Schema.org)', () => {
     expect(answer).toContain(country);
   });
 
-  it('Aucune référence orpheline "64 leçons" (anti-drift documentaire)', () => {
+  it('Aucune référence orpheline "66 leçons" (anti-drift documentaire)', () => {
     const html = readHtml();
-    expect(html).not.toContain('64 leçons');
-    expect(html).not.toContain('64 lessons');
+    expect(html).not.toContain('66 leçons');
+    expect(html).not.toContain('66 lessons');
   });
 });
 

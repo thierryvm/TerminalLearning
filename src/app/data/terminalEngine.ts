@@ -632,8 +632,18 @@ function cmdChildItem(state: TerminalState, args: string[]): OutputLine[] {
 }
 
 function cmdCd(state: TerminalState, args: string[], env: TerminalEnv = 'linux'): { lines: OutputLine[]; newCwd?: string[] } {
-  // `cd d*` with two matches: bash refuses and stays where it is.
-  if (env !== 'windows' && args.length > 1) return { lines: [{ text: 'bash: cd: too many arguments', type: 'error' }] };
+  // `cd d*` with two matches: bash refuses and stays where it is. zsh (macOS) reads
+  // `cd old new` as "replace old with new in the current path" (zsh 5.9, 2 October 2026).
+  if (env === 'linux' && args.length > 1) return { lines: [{ text: 'bash: cd: too many arguments', type: 'error' }] };
+  if (env === 'macos' && args.length > 2) return { lines: [{ text: 'cd: too many arguments', type: 'error' }] };
+  if (env === 'macos' && args.length === 2) {
+    const pwd = absolutePath(state.cwd, env);
+    if (!pwd.includes(args[0])) return { lines: [{ text: `cd: string not in pwd: ${args[0]}`, type: 'error' }] };
+    const swapped = pwd.replace(args[0], () => args[1]);
+    const node = getNode(state.root, resolvePath(state, swapped));
+    if (node?.type !== 'directory') return { lines: [{ text: `cd: no such file or directory: ${swapped}`, type: 'error' }] };
+    return { lines: [{ text: swapped, type: 'output' }], newCwd: resolvePath(state, swapped) };
+  }
   const target = args[0];
   if (target === '-') {
     // `cd -` returns to $OLDPWD; bash prints where it lands. PowerShell 6.2+ (the
@@ -764,17 +774,38 @@ function cmdCat(state: TerminalState, args: string[]): OutputLine[] {
 
 const MAX_ENV_VAR_LENGTH = 1024;
 
+/**
+ * zsh, the macOS shell, refuses a word whose wildcard matches nothing (its NOMATCH
+ * option, on by default): that command does not run, the next one does (zsh 5.9,
+ * captured on 2 October 2026). bash leaves the word as typed instead.
+ */
+class NoMatch extends Error {
+  constructor(readonly pattern: string) {
+    super(`no matches found: ${pattern}`);
+  }
+}
+
+/** The error zsh prints for NoMatch; any other exception goes on. */
+function noMatchOutput(e: unknown, state: TerminalState): CommandOutput {
+  if (!(e instanceof NoMatch)) throw e;
+  return { lines: [{ text: `zsh: no matches found: ${e.pattern}`, type: 'error' }], newState: state, status: 1 };
+}
+
 /** Variables a command line expands: the session's, and PWD for the current folder. */
 function expansionVars(state: TerminalState, env: TerminalEnv): Expansion {
   const shown = varsForEnv(state.envVars, env);
   const pwd = env === 'windows' ? displayPathForEnv(state.cwd, env) : '/' + state.cwd.join('/');
   // bash expands wildcards against the files; PowerShell leaves them to each cmdlet.
-  const glob = env === 'windows' ? undefined : (word: string, meta: boolean[]) => expandGlob(word, meta, state.cwd, (parts) => {
-    const node = getNode(state.root, parts);
-    return node?.type === 'directory'
-      ? Object.entries(node.children).map(([name, child]) => ({ name, isDir: child.type === 'directory' }))
-      : null;
-  });
+  const glob = env === 'windows' ? undefined : (word: string, meta: boolean[]) => {
+    const matches = expandGlob(word, meta, state.cwd, (parts) => {
+      const node = getNode(state.root, parts);
+      return node?.type === 'directory'
+        ? Object.entries(node.children).map(([name, child]) => ({ name, isDir: child.type === 'directory' }))
+        : null;
+    });
+    if (!matches.length && env === 'macos') throw new NoMatch(word);
+    return matches;
+  };
   return { vars: { PWD: pwd, ...shown }, env, glob };
 }
 
@@ -1486,7 +1517,12 @@ function openFailure(typed: string, reason: string, env: TerminalEnv, cmdlet = '
  */
 function redirectTarget(state: TerminalState, raw: string, unquoted: string, env: TerminalEnv): { target: string } | { error: OutputLine } {
   if (env === 'windows') return { target: unquoted };
-  const words = parseArgs(raw, expansionVars(state, env));
+  let words: string[];
+  try {
+    words = parseArgs(raw, expansionVars(state, env));
+  } catch (e) {
+    return { error: noMatchOutput(e, state).lines[0] };
+  }
   if (words.length !== 1) return { error: { text: `bash: ${raw}: ambiguous redirect`, type: 'error' } };
   if (words[0] === '') return { error: { text: 'bash: : No such file or directory', type: 'error' } };
   return { target: words[0] };
@@ -2055,6 +2091,8 @@ function runPipeline(state: TerminalState, stages: Stage[], env: TerminalEnv): P
     let result: CommandOutput;
     try {
       result = stdin !== undefined ? runFilter(base, stage.text, stdin, env) : runSimple(base, stage.text, env);
+    } catch (e) {
+      result = noMatchOutput(e, base);
     } finally {
       stdoutIsTerminal = outerTerminal;
       stdoutIsFormatted = outerFormatted;
@@ -2090,7 +2128,13 @@ function runLine(state: TerminalState, line: string, env: TerminalEnv): CommandO
   const parsed = parseCommandLine(line, env);
   if (!parsed.ok) return { lines: [syntaxError(parsed.error, env)], newState: state };
   // Plain command: exactly the historical path, character for character.
-  if (isPlainCommand(parsed.list)) return runSimple(state, line, env);
+  if (isPlainCommand(parsed.list)) {
+    try {
+      return runSimple(state, line, env);
+    } catch (e) {
+      return noMatchOutput(e, state);
+    }
+  }
 
   let s = state;
   let screen: OutputLine[] = [];
@@ -2735,6 +2779,16 @@ function runSimple(state: TerminalState, trimmed: string, env: TerminalEnv): Com
     childCount: (s, p) => {
       const node = getNode(s.root, resolvePath(s, p));
       return node?.type === 'directory' ? Object.keys(node.children).length : undefined;
+    },
+    psExpand: (s, p) => {
+      const cut = Math.max(p.lastIndexOf('/'), p.lastIndexOf('\\'));
+      const leaf = p.slice(cut + 1);
+      if (!/[*?]/.test(leaf)) return [p];
+      const prefix = p.slice(0, cut + 1);
+      const dir = getNode(s.root, prefix ? resolvePath(s, prefix) : s.cwd);
+      if (dir?.type !== 'directory') return [];
+      const matches = psWildcard(leaf);
+      return Object.keys(dir.children).filter((name) => matches.test(name)).sort().map((name) => `${prefix}${name}`);
     },
     readFile: (s, p) => {
       const node = getNode(s.root, resolvePath(s, p));

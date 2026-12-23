@@ -1305,6 +1305,14 @@ Les quarante captures faites sur le vrai bash ont fixé le reste : l'ordre des r
 
 L'auditeur de fidélité a ensuite rejoué 573 commandes contre le vrai bash. Le cœur des jokers tenait bon, mais l'étoile a révélé une famille entière de défauts cachés : `chmod`, `rm`, `mkdir`, `head` et `tail` ne traitaient que leur premier fichier. Personne ne l'avait vu, parce qu'avant les jokers, presque personne ne leur en donnait plusieurs. Une seule nouveauté a suffi à rendre visibles des écarts anciens : c'est pour cela que chaque PR repasse devant un vrai shell.
 
+### Deux leçons, et un shell de plus (2 octobre 2026)
+
+Les commandes du lot 1 tournaient depuis le matin, mais aucune leçon ne les faisait pratiquer. Thierry a posé la question simplement : « les exercices sont prévus dans combien de temps ? » La réponse honnête était « deux sessions », parce que `diff` passait avant. On a inversé : les commandes étaient prêtes, les élèves n'avaient pas à attendre `diff`.
+
+En écrivant la leçon sur les jokers, une phrase ne tenait pas : « quand aucun fichier ne correspond, le shell laisse le mot tel quel ». C'est vrai pour bash, pas pour zsh, le shell de macOS, qui refuse la commande. Plutôt que d'écrire une demi-vérité, on a installé zsh 5.9 à côté de bash et rejoué les commandes. Il a confirmé, et il a réservé une surprise : `cd d*`, qui donne deux noms à `cd`, ne répond pas « trop d'arguments » comme bash, mais cherche à remplacer « documents » dans le chemin courant. Le terminal Mac fait maintenant les deux.
+
+Une dernière correction est venue de la discipline elle-même. Pour un test, j'avais écrit de tête ce que `uniq -c` affiche sur un fichier non trié, et je m'étais trompé. La capture du vrai shell a remis le bon résultat : une règle qu'on applique aussi à soi.
+
 ---
 
 ## Épilogue ouvert

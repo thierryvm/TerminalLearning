@@ -33,6 +33,10 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
     windows: ['Move-Item documents/rapport.md documents/rapport-final.md'],
   },
   'fichiers/rm': { all: ['rm documents/notes.txt'], windows: ['Remove-Item documents/notes.txt'] },
+  'fichiers/jokers-find': {
+    all: ['ls documents/*.txt', 'find . -name "*.md"', 'rm documents/*.txt'],
+    windows: ['Get-ChildItem documents/*.txt', 'Get-ChildItem -Recurse -Filter *.md', 'Remove-Item documents/*.txt'],
+  },
   // ── lecture ──
   'lecture/cat': { all: ['cat documents/notes.txt'], windows: ['Get-Content documents/notes.txt'] },
   'lecture/head-tail': {
@@ -68,6 +72,14 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
     windows: ['Write-Output "Bonjour le monde!" > bonjour.txt'],
   },
   'redirection/pipes': { all: ['ls | wc -l'], windows: ['Get-ChildItem | Measure-Object'] },
+  'redirection/sort-uniq-cut': {
+    all: ['sort documents/fruits.txt', 'sort documents/fruits.txt | uniq -c', 'cut -d, -f2 documents/eleves.csv'],
+    windows: [
+      'Get-Content documents/fruits.txt | Sort-Object',
+      'Get-Content documents/fruits.txt | Group-Object',
+      'Get-Content documents/fruits.txt | Sort-Object -Unique',
+    ],
+  },
   'redirection/stderr': {
     all: ['ls fichier-inexistant 2> erreurs.txt'],
     windows: ['Get-Item fichier-inexistant 2> erreurs.txt'],

@@ -11,14 +11,15 @@ import {
   validateAiHelp, validateAiHelpCapabilities, validateAiHelpLimits, validateAiHelpPrompts,
   validateAiHelpContext, validateAiHelpValidate, validateAiHelpDebug, validateAiHelpSecurity,
   validateAiHelpClaudeCli, validateAiHelpCareers, validateAiHelpSenior, validateAiHelpWorkflow,
+  validateGlobList, validateFindName, validateSortFile, validateUniqCount, validateCutColumn,
 } from './validators';
 import {
-  gitRepoEmpty, gitRepoWithChange, gitRepoWithCommit, gitRepoWithBranch, gitRepoWithConflict, gitRepoBehindRemote, gitRepoPushed, gitRepoWithWorkflow, powershellProfile, sshDirectory,
+  gitRepoEmpty, gitRepoWithChange, gitRepoWithCommit, gitRepoWithBranch, gitRepoWithConflict, gitRepoBehindRemote, gitRepoPushed, gitRepoWithWorkflow, powershellProfile, sshDirectory, textData,
   type LessonSetup,
 } from './lessonSetup';
 import type { OutputLine, TerminalState } from './commands/types';
 import {
-  branchContains, hasConflictMarkers, homeDirExists, inHomeDir, onServer, printed, printedError, pushed, repoFile, repoInHomeDir, stepAccepts,
+  branchContains, hasConflictMarkers, homeDirExists, homeDirNames, inHomeDir, onServer, printed, printedError, pushed, repoFile, repoInHomeDir, stepAccepts,
 } from './exerciseSteps';
 export type BlockType = 'text' | 'code' | 'tip' | 'warning' | 'info';
 
@@ -123,6 +124,25 @@ function workflowLost(state: TerminalState): string | undefined {
     ? undefined
     : 'ci.yml n\'est plus à la racine ni dans .github/workflows/ (renommé ou supprimé). Cliquez sur « Réinitialiser » pour recommencer.';
 }
+
+// ─── Phase 5d, lot 1: wildcards, find, sort, uniq, cut ─────────────────────────
+
+/** Some `.txt` file is still in ~/documents. */
+const textFilesInDocuments = (state: TerminalState): boolean =>
+  (homeDirNames(state, 'documents') ?? []).some((name) => name.toLowerCase().endsWith('.txt'));
+
+/** The exercise paths start from ~: a learner in another folder is told how to come back. */
+const awayFromHome = ({ state }: ExerciseCheckContext): string | undefined =>
+  inHomeDir(state) ? undefined : 'Les chemins de l\'exercice partent de votre dossier personnel : revenez-y avec `cd ~`, puis recommencez la commande.';
+
+/** fruits.txt and eleves.csv come from the lesson's setup: once deleted, only « Réinitialiser » brings them back. */
+const dataFileMissing = (ctx: ExerciseCheckContext): string | undefined => {
+  const names = homeDirNames(ctx.state, 'documents') ?? [];
+  if (!names.includes('fruits.txt') || !names.includes('eleves.csv')) {
+    return 'Un fichier de l\'exercice a disparu de documents. Cliquez sur « Réinitialiser » pour retrouver fruits.txt et eleves.csv.';
+  }
+  return awayFromHome(ctx);
+};
 
 export const curriculum: Module[] = [
   {
@@ -723,6 +743,128 @@ export const curriculum: Module[] = [
           },
           validate: validateRm,
           successMessage: 'Parfait ! Vous savez supprimer des fichiers. Utilisez cette commande avec précaution !',
+        },
+      },
+      {
+        id: 'jokers-find',
+        title: 'Jokers et find — Retrouver des fichiers',
+        description: 'Désignez plusieurs fichiers d\'un coup et cherchez dans tous les sous-dossiers',
+        blocks: [
+          {
+            type: 'text',
+            content:
+              'Un **joker** désigne plusieurs fichiers d\'un coup : `*` remplace n\'importe quelle suite de caractères, `?` exactement un caractère, et `[nr]` un caractère parmi ceux entre crochets. C\'est le shell qui remplace le joker par les noms des fichiers qui correspondent, avant même que la commande démarre : `ls` reçoit déjà la liste.',
+            contentByEnv: {
+              windows:
+                'Un **joker** désigne plusieurs fichiers d\'un coup : `*` remplace n\'importe quelle suite de caractères et `?` exactement un caractère. Sous PowerShell, c\'est chaque cmdlet qui lit le joker : `Get-ChildItem`, `Remove-Item` et `Copy-Item` le comprennent, sans distinguer majuscules et minuscules.',
+            },
+          },
+          {
+            type: 'code',
+            content: '$ ls documents/*.txt\ndocuments/fruits.txt  documents/notes.txt\n$ ls documents/?otes.txt\ndocuments/notes.txt\n$ echo */\ndocuments/ downloads/ projets/',
+            label: 'Les jokers *, ? et */',
+            labelByEnv: {
+              windows: 'Les jokers * et ?',
+            },
+            contentByEnv: {
+              windows: 'PS> Get-ChildItem documents/*.txt -Name\nfruits.txt\nnotes.txt\nPS> Get-ChildItem documents/?otes.txt -Name\nnotes.txt\nPS> Get-ChildItem -Directory -Name\ndocuments\ndownloads\nprojets',
+            },
+          },
+          {
+            type: 'info',
+            content:
+              'Quand aucun fichier ne correspond, bash laisse le joker tel quel et la commande cherche un fichier qui s\'appelle vraiment « *.txt » : dans le dossier personnel, `ls *.txt` répond `ls: cannot access \'*.txt\': No such file or directory`.',
+            contentByEnv: {
+              macos:
+                'Quand aucun fichier ne correspond, zsh, le shell de macOS, refuse la commande : dans le dossier personnel, `ls *.txt` répond `zsh: no matches found: *.txt`, et `ls` ne démarre même pas.',
+              windows:
+                'Quand aucun fichier ne correspond, `Get-ChildItem *.txt` n\'affiche simplement rien, sans message d\'erreur.',
+            },
+          },
+          {
+            type: 'code',
+            content: '$ find . -name "*.md"\n./documents/rapport.md\n./projets/README.md\n$ find documents -type f\ndocuments/eleves.csv\ndocuments/fruits.txt\ndocuments/notes.txt\ndocuments/rapport.md',
+            label: 'Chercher dans tous les sous-dossiers avec find',
+            labelByEnv: {
+              windows: 'Chercher dans tous les sous-dossiers avec -Recurse',
+            },
+            contentByEnv: {
+              windows: 'PS> Get-ChildItem -Recurse -Filter *.md -Name\ndocuments\\rapport.md\nprojets\\README.md\nPS> Get-ChildItem documents -File -Name\neleves.csv\nfruits.txt\nnotes.txt\nrapport.md',
+            },
+          },
+          {
+            type: 'tip',
+            content:
+              'Mettez le motif de `find` entre guillemets : `find . -name "*.md"`. Sans guillemets, le shell remplacerait `*.md` avant que `find` ne le voie, et le résultat dépendrait du dossier où vous êtes. `-type f` ne garde que les fichiers, `-type d` que les dossiers.',
+            contentByEnv: {
+              macos:
+                'Mettez le motif de `find` entre guillemets : `find . -name "*.md"`. Sans guillemets, zsh chercherait d\'abord des fichiers .md dans le dossier courant : il n\'y en a aucun dans le dossier personnel, donc `find . -name *.md` s\'arrête sur `zsh: no matches found: *.md`. `-type f` ne garde que les fichiers, `-type d` que les dossiers.',
+              windows:
+                '`-Recurse` descend dans tous les sous-dossiers, comme `find`, et `-Filter *.md` garde les noms qui finissent par .md. `-File` ne garde que les fichiers, `-Directory` que les dossiers.',
+            },
+          },
+          {
+            type: 'info',
+            content:
+              '`find` affiche les fichiers dans l\'ordre où le système de fichiers les donne : sur votre machine, l\'ordre peut différer de celui montré ici, mais les fichiers trouvés sont les mêmes.',
+            contentByEnv: {
+              windows: '`Get-ChildItem` range ses résultats par nom, dossier après dossier.',
+            },
+          },
+          {
+            type: 'warning',
+            content:
+              'Un joker avec `rm` supprime tout ce qui correspond, sans confirmation ni corbeille. Bonne habitude : tapez d\'abord `ls` avec le même joker pour voir la liste, puis remplacez `ls` par `rm`.',
+            contentByEnv: {
+              windows:
+                'Un joker avec `Remove-Item` supprime tout ce qui correspond, sans corbeille. Bonne habitude : tapez d\'abord `Get-ChildItem` avec le même joker pour voir la liste, puis remplacez-le par `Remove-Item`. Sur votre machine, `-WhatIf` montre ce qui serait supprimé sans rien toucher (ce terminal d\'entraînement ne le simule pas).',
+            },
+          },
+        ],
+        exercise: {
+          instruction: 'Voyez ce que sélectionne `ls documents/*.txt`, cherchez les fichiers .md avec `find . -name "*.md"`, puis supprimez d\'un coup les .txt de documents avec `rm documents/*.txt`.',
+          instructionByEnv: {
+            windows: 'Voyez ce que sélectionne `Get-ChildItem documents/*.txt`, cherchez les fichiers .md avec `Get-ChildItem -Recurse -Filter *.md`, puis supprimez d\'un coup les .txt de documents avec `Remove-Item documents/*.txt`.',
+          },
+          hint: 'Commencez par "ls documents/*.txt"',
+          hintByEnv: {
+            windows: 'Commencez par "Get-ChildItem documents/*.txt"',
+          },
+          setup: textData,
+          steps: [
+            {
+              instruction: 'Voyez quels fichiers le joker sélectionne : `ls documents/*.txt`.',
+              instructionByEnv: {
+                windows: 'Voyez quels fichiers le joker sélectionne : `Get-ChildItem documents/*.txt`.',
+              },
+              hint: 'Tapez : ls documents/*.txt',
+              hintByEnv: { windows: 'Tapez : Get-ChildItem documents/*.txt' },
+              // Already deleted (step 3 first): there is nothing left to look at.
+              check: (ctx) => stepAccepts(validateGlobList, ctx) || !textFilesInDocuments(ctx.state),
+              warn: awayFromHome,
+            },
+            {
+              instruction: 'Cherchez les fichiers .md dans tous les sous-dossiers : `find . -name "*.md"`.',
+              instructionByEnv: {
+                windows: 'Cherchez les fichiers .md dans tous les sous-dossiers : `Get-ChildItem -Recurse -Filter *.md`.',
+              },
+              hint: 'Tapez : find . -name "*.md"',
+              hintByEnv: { windows: 'Tapez : Get-ChildItem -Recurse -Filter *.md' },
+              check: (ctx) => stepAccepts(validateFindName, ctx),
+              warn: awayFromHome,
+            },
+            {
+              instruction: 'Supprimez d\'un coup les fichiers .txt de documents : `rm documents/*.txt`.',
+              instructionByEnv: {
+                windows: 'Supprimez d\'un coup les fichiers .txt de documents : `Remove-Item documents/*.txt`.',
+              },
+              hint: 'Tapez : rm documents/*.txt',
+              hintByEnv: { windows: 'Tapez : Remove-Item documents/*.txt' },
+              check: ({ state }) => !textFilesInDocuments(state),
+              warn: awayFromHome,
+            },
+          ],
+          successMessage: 'Bravo ! Vous savez désigner plusieurs fichiers avec un joker et chercher dans tous les sous-dossiers.',
         },
       },
     ],
@@ -1545,6 +1687,132 @@ export const curriculum: Module[] = [
           },
           validate: validatePipes,
           successMessage: 'Bravo ! Vous maîtrisez maintenant les pipes — l\'essence de la ligne de commande.',
+        },
+      },
+      {
+        id: 'sort-uniq-cut',
+        title: 'sort, uniq, cut — Trier, compter, découper',
+        description: 'Triez des lignes, comptez les doublons et extrayez une colonne',
+        blocks: [
+          {
+            type: 'text',
+            content:
+              'Trois outils travaillent ligne par ligne et se combinent avec des pipes : `sort` trie les lignes, `uniq` fusionne les lignes identiques qui se suivent, et `cut` découpe chaque ligne pour n\'en garder qu\'une partie.',
+            contentByEnv: {
+              windows:
+                'PowerShell trie et regroupe avec des cmdlets : `Sort-Object` trie, `Group-Object` regroupe les valeurs identiques et les compte, et `Sort-Object -Unique` garde chaque valeur une seule fois.',
+            },
+          },
+          {
+            type: 'code',
+            content: '$ sort documents/fruits.txt\nbanane\nbanane\ncerise\npomme\npomme\npomme',
+            label: 'Trier les lignes',
+            contentByEnv: {
+              windows: 'PS> Get-Content documents/fruits.txt | Sort-Object\nbanane\nbanane\ncerise\npomme\npomme\npomme',
+            },
+          },
+          {
+            type: 'code',
+            content: '$ sort documents/fruits.txt | uniq -c\n      2 banane\n      1 cerise\n      3 pomme\n$ sort documents/fruits.txt | uniq -c | sort -rn\n      3 pomme\n      2 banane\n      1 cerise',
+            label: 'Compter les doublons',
+            contentByEnv: {
+              windows: 'PS> Get-Content documents/fruits.txt | Group-Object\n\nCount Name                      Group\n----- ----                      -----\n    2 banane                    {banane, banane}\n    1 cerise                    {cerise}\n    3 pomme                     {pomme, pomme, pomme}',
+            },
+          },
+          {
+            type: 'info',
+            content:
+              'Pourquoi trier d\'abord ? `uniq` ne fusionne que les lignes identiques qui se suivent : sans `sort`, `uniq documents/fruits.txt` rend le fichier tel quel. `sort -rn` trie ensuite les nombres du plus grand au plus petit, et `sort -u` trie et dédoublonne en une seule commande.',
+            contentByEnv: {
+              windows:
+                '`Get-Unique` a la même limite que `uniq` sous Linux : il ne compare une ligne qu\'à la précédente. `Sort-Object -Unique` trie et dédoublonne en une seule commande.',
+            },
+          },
+          {
+            type: 'code',
+            content: '$ cut -d, -f2 documents/eleves.csv\nville\nLiège\nNamur\nLiège\nMons\n$ tail -n +2 documents/eleves.csv | cut -d, -f2 | sort | uniq -c\n      2 Liège\n      1 Mons\n      1 Namur',
+            label: 'Extraire une colonne avec cut',
+            labelByEnv: {
+              windows: 'Garder chaque valeur une seule fois',
+            },
+            contentByEnv: {
+              windows: 'PS> Get-Content documents/fruits.txt | Sort-Object -Unique\nbanane\ncerise\npomme',
+            },
+          },
+          {
+            type: 'tip',
+            content:
+              '`-d,` choisit le séparateur (la virgule d\'un fichier CSV) et `-f2` le deuxième champ ; `-f1,3` en garde deux. `tail -n +2` commence à la ligne 2, ce qui saute la ligne d\'en-tête.',
+            contentByEnv: {
+              windows:
+                'Pour un fichier CSV, PowerShell a `Import-Csv documents/eleves.csv` : chaque ligne devient un objet avec les colonnes nom, ville et age, que les cmdlets suivantes lisent par leur nom. Ce terminal d\'entraînement ne simule pas encore `Import-Csv` : essayez-le sur votre machine.',
+            },
+          },
+          {
+            type: 'code',
+            content: '$ find . -name "*.md" | xargs wc -l\n 10 ./documents/rapport.md\n  6 ./projets/README.md\n 16 total',
+            label: 'Passer des noms de fichiers à une commande : xargs',
+            labelByEnv: {
+              windows: 'Pas besoin de xargs dans PowerShell',
+            },
+            contentByEnv: {
+              windows: '# Get-ChildItem envoie des objets fichiers : la cmdlet suivante les reçoit\n# directement par le pipe, sans passer par une liste de noms à découper.',
+            },
+          },
+          {
+            type: 'info',
+            content:
+              '`xargs` lit les lignes que le pipe lui envoie et les ajoute comme arguments à la commande : ici, `wc -l` reçoit les deux fichiers trouvés par `find` et compte leurs lignes.',
+            contentByEnv: {
+              windows:
+                'Sous Linux et macOS, `xargs` transforme les lignes reçues par un pipe en arguments d\'une commande. PowerShell n\'en a pas besoin, parce que ses pipes transportent des objets.',
+            },
+          },
+        ],
+        exercise: {
+          instruction: 'Triez `documents/fruits.txt`, comptez ses doublons avec `uniq -c`, puis extrayez la colonne des villes de `documents/eleves.csv` avec `cut`.',
+          instructionByEnv: {
+            windows: 'Triez `documents/fruits.txt` avec `Sort-Object`, comptez ses doublons avec `Group-Object`, puis gardez chaque fruit une seule fois avec `Sort-Object -Unique`.',
+          },
+          hint: 'Commencez par "sort documents/fruits.txt"',
+          hintByEnv: {
+            windows: 'Commencez par "Get-Content documents/fruits.txt | Sort-Object"',
+          },
+          setup: textData,
+          steps: [
+            {
+              instruction: 'Triez les lignes du fichier : `sort documents/fruits.txt`.',
+              instructionByEnv: {
+                windows: 'Triez les lignes du fichier : `Get-Content documents/fruits.txt | Sort-Object`.',
+              },
+              hint: 'Tapez : sort documents/fruits.txt',
+              hintByEnv: { windows: 'Tapez : Get-Content documents/fruits.txt | Sort-Object' },
+              // `sort … | uniq -c` already sorts: it counts for this step and the next one.
+              check: (ctx) => stepAccepts(validateSortFile, ctx) || stepAccepts(validateUniqCount, ctx),
+              warn: dataFileMissing,
+            },
+            {
+              instruction: 'Comptez chaque fruit : `sort documents/fruits.txt | uniq -c`.',
+              instructionByEnv: {
+                windows: 'Comptez chaque fruit : `Get-Content documents/fruits.txt | Group-Object`.',
+              },
+              hint: 'Tapez : sort documents/fruits.txt | uniq -c',
+              hintByEnv: { windows: 'Tapez : Get-Content documents/fruits.txt | Group-Object' },
+              check: (ctx) => stepAccepts(validateUniqCount, ctx),
+              warn: dataFileMissing,
+            },
+            {
+              instruction: 'Gardez seulement la colonne des villes : `cut -d, -f2 documents/eleves.csv`.',
+              instructionByEnv: {
+                windows: 'Gardez chaque fruit une seule fois : `Get-Content documents/fruits.txt | Sort-Object -Unique`.',
+              },
+              hint: 'Tapez : cut -d, -f2 documents/eleves.csv',
+              hintByEnv: { windows: 'Tapez : Get-Content documents/fruits.txt | Sort-Object -Unique' },
+              check: (ctx) => stepAccepts(validateCutColumn, ctx),
+              warn: dataFileMissing,
+            },
+          ],
+          successMessage: 'Bravo ! Trier, compter et découper : vous savez résumer un fichier de données en une ligne de commande.',
         },
       },
       {

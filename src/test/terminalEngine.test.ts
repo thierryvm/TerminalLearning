@@ -4045,6 +4045,28 @@ describe('find, xargs, rmdir (Phase 5d, lot 1)', () => {
     expect(processCommand(createInitialState(), 'ls documents', 'linux').status).toBe(0);
   });
 
+  // zsh 5.9 (the macOS shell), captured on Ubuntu with `zsh -f -i` on 2 October 2026;
+  // run from -c, zsh adds "1:" (and "cd:1:") to its messages, which a prompt does not.
+  it('zsh (macOS): a wildcard that matches nothing stops that command; cd old new', () => {
+    expect(sh('ls *.txt', 'macos')).toEqual(['zsh: no matches found: *.txt']);
+    expect(sh('ls *.txt; echo ok', 'macos')).toEqual(['zsh: no matches found: *.txt', 'ok']);
+    expect(sh('echo *.txt', 'macos')).toEqual(['zsh: no matches found: *.txt']);
+    expect(sh('find . -name *.md', 'macos')).toEqual(['zsh: no matches found: *.md']);
+    expect(sh('cd documents; find . -name *.md', 'macos')).toEqual(['./rapport.md']);
+    expect(sh('ls documents/nope* documents/notes.txt', 'macos')).toEqual(['zsh: no matches found: documents/nope*']);
+    expect(sh('cat < *.txt', 'macos')).toEqual(['zsh: no matches found: *.txt']);
+    expect(sh('echo hi > *.txt', 'macos')).toEqual(['zsh: no matches found: *.txt']);
+    expect(sh('echo */', 'macos')).toEqual(['documents/ downloads/ projets/']);
+    expect(sh("echo '*'", 'macos')).toEqual(['*']);
+    expect(processCommand(createInitialState(), 'ls *.txt', 'macos').status).toBe(1);
+    expect(sh('cd d*', 'macos')).toEqual(['cd: string not in pwd: documents']);
+    expect(sh('cd *', 'macos')).toEqual(['cd: too many arguments']);
+    expect(sh('cd documents; cd documents projets; pwd', 'macos')).toEqual(['/home/user/projets', '/home/user/projets']);
+    expect(sh('cd documents; cd documents nope', 'macos')).toEqual(['cd: no such file or directory: /home/user/nope']);
+    // bash keeps the word: the command runs and reports the missing file itself.
+    expect(sh('ls *.txt', 'linux')).toEqual(["ls: cannot access '*.txt': No such file or directory"]);
+  });
+
   it('audit fixes (#419): bracket classes and a leading ] in a wildcard', () => {
     expect(sh('echo [[:alpha:]]*')).toEqual(['documents downloads projets']);
     expect(sh('echo [[:lower:]]*')).toEqual(['documents downloads projets']);

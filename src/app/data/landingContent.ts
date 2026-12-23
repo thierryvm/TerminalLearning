@@ -14,7 +14,7 @@ import type { SelectedEnvironment } from '../context/EnvironmentContext';
 // landing page only needs the totals, not the full data. A drift test in
 // `src/test/landingTotals.test.ts` re-imports both and fails if these
 // constants get out of sync with the actual catalogue/curriculum.
-export const TOTAL_LESSONS = 66;
+export const TOTAL_LESSONS = 68;
 export const TOTAL_COMMANDS = 81;
 /** Count of environments with `status: 'active'` in `types/curriculum.ts`. */
 export const ACTIVE_ENVIRONMENTS_COUNT = 3;
@@ -143,7 +143,7 @@ export const ROADMAP_IN_PROGRESS: readonly RoadmapGroup[] = [
   {
     group: 'Des bases au niveau intermédiaire',
     items: [
-      'Chercher, trier, compter et découper : sort, uniq, cut, find, xargs et les jokers (*, ?, [...]) sont là ; diff arrive',
+      'Chercher, trier, compter et découper : sort, uniq, cut, find, xargs et les jokers (*, ?, [...]) ont leurs leçons ; diff arrive',
       'Archives et disque, sed et awk, les éditeurs nano et vim',
       'Enquêter dans des journaux, écrire ses premiers scripts',
       'Une mission finale sans indice, puis une page « Et après ? » vers des labos gratuits pour chaque métier',
@@ -251,11 +251,11 @@ export interface ModulePreview {
 
 export const MODULE_PREVIEWS: ModulePreview[] = [
   { id: 'navigation', title: 'Navigation', description: 'Maîtrisez vos déplacements dans le système de fichiers', iconName: 'Compass', color: '#22c55e', level: 1, firstLessonId: 'orientation', lessonCount: 6 },
-  { id: 'fichiers', title: 'Fichiers & Dossiers', description: 'Créez, copiez, déplacez et supprimez fichiers et répertoires', iconName: 'FolderOpen', color: '#3b82f6', level: 1, firstLessonId: 'mkdir', lessonCount: 5 },
+  { id: 'fichiers', title: 'Fichiers & Dossiers', description: 'Créez, copiez, déplacez et supprimez fichiers et répertoires', iconName: 'FolderOpen', color: '#3b82f6', level: 1, firstLessonId: 'mkdir', lessonCount: 6 },
   { id: 'lecture', title: 'Lecture de fichiers', description: 'Affichez, recherchez et analysez le contenu des fichiers', iconName: 'FileText', color: '#a855f7', level: 1, firstLessonId: 'cat', lessonCount: 4 },
   { id: 'permissions', title: 'Permissions', description: "Contrôlez l'accès aux fichiers et répertoires", iconName: 'Shield', color: '#f59e0b', level: 2, firstLessonId: 'comprendre-permissions', lessonCount: 5 },
   { id: 'processus', title: 'Processus', description: "Gérez les programmes en cours d'exécution", iconName: 'Cpu', color: '#ef4444', level: 2, firstLessonId: 'ps', lessonCount: 4 },
-  { id: 'redirection', title: 'Redirection & Pipes', description: 'Chaînez les commandes et redirigez les flux de données', iconName: 'GitMerge', color: '#06b6d4', level: 2, firstLessonId: 'redirection-sortie', lessonCount: 4 },
+  { id: 'redirection', title: 'Redirection & Pipes', description: 'Chaînez les commandes et redirigez les flux de données', iconName: 'GitMerge', color: '#06b6d4', level: 2, firstLessonId: 'redirection-sortie', lessonCount: 5 },
   { id: 'variables', title: 'Variables & Scripts', description: "Maîtrisez les variables d'environnement, les fichiers de config et l'automatisation", iconName: 'Code2', color: '#f59e0b', level: 3, firstLessonId: 'env-vars', lessonCount: 6 },
   { id: 'reseau', title: 'Réseau & SSH', description: 'Testez la connectivité, effectuez des requêtes HTTP et connectez-vous à des serveurs distants', iconName: 'Globe', color: '#06b6d4', level: 3, firstLessonId: 'ping', lessonCount: 6 },
   { id: 'git', title: 'Git Fondamentaux', description: "Maîtrisez le contrôle de version avec Git — l'outil indispensable de tout développeur professionnel", iconName: 'GitBranch', color: '#f97316', level: 4, firstLessonId: 'git-init', lessonCount: 7 },
@@ -295,7 +295,7 @@ export const ENV_LEVELS: Record<SelectedEnvironment, {
       level: 2,
       label: 'Système & recherche',
       description: 'Tu surveilles les processus, filtres les contenus et chaînes les commandes — usage développeur quotidien.',
-      commands: ['chmod', 'chown', 'ps aux', 'grep', 'grep -r', 'top', 'kill', 'killall', '|', '>', '>>', 'wc -l'],
+      commands: ['chmod', 'chown', 'ps aux', 'grep', 'grep -r', 'find', 'sort', 'uniq', 'cut', 'top', 'kill', 'killall', '|', '>', '>>', 'wc -l'],
       color: 'text-blue-400', bg: 'bg-blue-500/5', border: 'border-blue-500/20',
     },
     {
@@ -318,7 +318,7 @@ export const ENV_LEVELS: Record<SelectedEnvironment, {
       level: 2,
       label: 'Système & recherche',
       description: 'Tu contrôles les processus, cherches dans les fichiers et chaînes les commandes.',
-      commands: ['chmod', 'chown', 'ps aux', 'top', 'kill', 'grep', 'grep -r', 'head', 'tail', 'wc -l', '|', '>'],
+      commands: ['chmod', 'chown', 'ps aux', 'top', 'kill', 'grep', 'grep -r', 'find', 'sort', 'uniq', 'cut', 'head', 'tail', 'wc -l', '|', '>'],
       color: 'text-violet-400', bg: 'bg-violet-500/5', border: 'border-violet-500/20',
     },
     {
@@ -341,7 +341,7 @@ export const ENV_LEVELS: Record<SelectedEnvironment, {
       level: 2,
       label: 'Système & recherche',
       description: "Tu gères les processus, cherches dans les fichiers et contrôles les droits d'accès.",
-      commands: ['Get-Process', 'Stop-Process', 'tasklist', 'Select-String', '|', 'Get-Item', 'Get-Acl', 'icacls', 'Set-ExecutionPolicy', 'whoami', 'ping'],
+      commands: ['Get-Process', 'Stop-Process', 'tasklist', 'Select-String', 'Sort-Object', 'Group-Object', '|', 'Get-Item', 'Get-Acl', 'icacls', 'Set-ExecutionPolicy', 'whoami', 'ping'],
       color: 'text-sky-400', bg: 'bg-sky-500/5', border: 'border-sky-500/20',
     },
     {

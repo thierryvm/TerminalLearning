@@ -11,6 +11,8 @@ import {
   validateCp,
   validateMv,
   validateRm,
+  validateGlobList,
+  validateFindName,
   validateCat,
   validateHeadTail,
   validateGrep,
@@ -26,6 +28,9 @@ import {
   validateBackground,
   validateRedirectionSortie,
   validatePipes,
+  validateSortFile,
+  validateUniqCount,
+  validateCutColumn,
   validateStderr,
   validateTee,
   validateEnvVars,
@@ -276,6 +281,63 @@ describe('validatePipes', () => {
   it('accepts "ls | wc -l"', () => expect(validatePipes('ls | wc -l', linux)).toBe(true));
   it('accepts "Get-ChildItem | Measure-Object" on windows', () => expect(validatePipes('Get-ChildItem | Measure-Object', win)).toBe(true));
   it('rejects "ls"', () => expect(validatePipes('ls', linux)).toBe(false));
+});
+
+describe('validateGlobList', () => {
+  it('accepts "ls documents/*.txt"', () => expect(validateGlobList('ls documents/*.txt', linux)).toBe(true));
+  it('accepts "ls -l documents/*.txt" on macos', () => expect(validateGlobList('ls -l documents/*.txt', macos)).toBe(true));
+  it('accepts "Get-ChildItem documents/*.txt" on windows', () => expect(validateGlobList('Get-ChildItem documents/*.txt', win)).toBe(true));
+  it('accepts "dir documents/*.txt -Name" on windows', () => expect(validateGlobList('dir documents/*.txt -Name', win)).toBe(true));
+  it('rejects "ls documents" (no wildcard)', () => expect(validateGlobList('ls documents', linux)).toBe(false));
+  it('rejects "rm documents/*.txt"', () => expect(validateGlobList('rm documents/*.txt', linux)).toBe(false));
+});
+
+describe('validateFindName', () => {
+  it('accepts find . -name "*.md"', () => expect(validateFindName('find . -name "*.md"', linux)).toBe(true));
+  it("accepts find ~ -name '*.md'", () => expect(validateFindName("find ~ -name '*.md'", macos)).toBe(true));
+  it('accepts find . -name \\*.md', () => expect(validateFindName('find . -name \\*.md', linux)).toBe(true));
+  it('rejects the unquoted pattern (the shell would expand it first)', () => expect(validateFindName('find . -name *.md', linux)).toBe(false));
+  it('accepts "Get-ChildItem -Recurse -Filter *.md" on windows', () => expect(validateFindName('Get-ChildItem -Recurse -Filter *.md', win)).toBe(true));
+  it('accepts "gci -Filter *.md -Recurse -Name" on windows', () => expect(validateFindName('gci -Filter *.md -Recurse -Name', win)).toBe(true));
+  it('rejects Get-ChildItem without -Recurse', () => expect(validateFindName('Get-ChildItem -Filter *.md', win)).toBe(false));
+  it('accepts the -type f the lesson suggests, before or after -name', () => {
+    expect(validateFindName('find . -name "*.md" -type f', linux)).toBe(true);
+    expect(validateFindName('find . -type f -name "*.md"', linux)).toBe(true);
+    expect(validateFindName("find . -name '*.md' -print", macos)).toBe(true);
+  });
+  it('rejects other tests or actions', () => expect(validateFindName('find . -name "*.md" -delete', linux)).toBe(false));
+});
+
+describe('validateSortFile', () => {
+  it('accepts "sort documents/fruits.txt"', () => expect(validateSortFile('sort documents/fruits.txt', linux)).toBe(true));
+  it('accepts "cat documents/fruits.txt | sort"', () => expect(validateSortFile('cat documents/fruits.txt | sort', macos)).toBe(true));
+  it('accepts "Get-Content documents/fruits.txt | Sort-Object" on windows', () => expect(validateSortFile('Get-Content documents/fruits.txt | Sort-Object', win)).toBe(true));
+  it('rejects "sort documents/notes.txt"', () => expect(validateSortFile('sort documents/notes.txt', linux)).toBe(false));
+});
+
+describe('validateUniqCount', () => {
+  it('accepts "sort documents/fruits.txt | uniq -c"', () => expect(validateUniqCount('sort documents/fruits.txt | uniq -c', linux)).toBe(true));
+  it('rejects "uniq -c documents/fruits.txt" (unsorted)', () => expect(validateUniqCount('uniq -c documents/fruits.txt', linux)).toBe(false));
+  it('accepts the "| sort -rn" follow-up the lesson shows', () => expect(validateUniqCount('sort documents/fruits.txt | uniq -c | sort -rn', linux)).toBe(true));
+  it('accepts "Get-Content documents/fruits.txt | Group-Object" on windows', () => expect(validateUniqCount('Get-Content documents/fruits.txt | Group-Object', win)).toBe(true));
+  it('accepts "gc documents/fruits.txt | group -NoElement" on windows', () => expect(validateUniqCount('gc documents/fruits.txt | group -NoElement', win)).toBe(true));
+});
+
+describe('validateCutColumn', () => {
+  it('accepts "cut -d, -f2 documents/eleves.csv"', () => expect(validateCutColumn('cut -d, -f2 documents/eleves.csv', linux)).toBe(true));
+  it('accepts "cut -f2 -d, documents/eleves.csv"', () => expect(validateCutColumn('cut -f2 -d, documents/eleves.csv', macos)).toBe(true));
+  it("accepts cut -d ',' -f 2 documents/eleves.csv", () => expect(validateCutColumn("cut -d ',' -f 2 documents/eleves.csv", linux)).toBe(true));
+  it('rejects the first column', () => expect(validateCutColumn('cut -d, -f1 documents/eleves.csv', linux)).toBe(false));
+  it('rejects "-f22"', () => expect(validateCutColumn('cut -d, -f22 documents/eleves.csv', linux)).toBe(false));
+  it('accepts the CSV fed by tail, cat or <, as the lesson shows', () => {
+    expect(validateCutColumn('tail -n +2 documents/eleves.csv | cut -d, -f2', linux)).toBe(true);
+    expect(validateCutColumn('tail -n +2 documents/eleves.csv | cut -d, -f2 | sort | uniq -c', linux)).toBe(true);
+    expect(validateCutColumn('cat documents/eleves.csv | cut -d, -f2', macos)).toBe(true);
+    expect(validateCutColumn('cut -d, -f2 < documents/eleves.csv', linux)).toBe(true);
+  });
+  it('rejects cut with no CSV', () => expect(validateCutColumn('echo a,b | cut -d, -f2', linux)).toBe(false));
+  it('accepts "Get-Content documents/fruits.txt | Sort-Object -Unique" on windows', () => expect(validateCutColumn('Get-Content documents/fruits.txt | Sort-Object -Unique', win)).toBe(true));
+  it('accepts "... | Sort-Object | Get-Unique" on windows', () => expect(validateCutColumn('Get-Content documents/fruits.txt | Sort-Object | Get-Unique', win)).toBe(true));
 });
 
 describe('validateStderr', () => {

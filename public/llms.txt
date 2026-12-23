@@ -11,7 +11,7 @@ Terminal Learning is a beginner-friendly educational web app built with React an
 - **License**: Open source (MIT)
 - **Stack**: Vite 6, React 18, TypeScript strict, Tailwind CSS v4, Supabase, Vercel
 
-## Curriculum (11 modules, 66 lessons)
+## Curriculum (11 modules, 68 lessons)
 
 ### Module 1 — Navigation
 `pwd`, `ls`, `ls -la`, `cd`, command anatomy (`-l`/`--long`, `--`, `man ls`) — moving through the file system and reading any command
@@ -23,12 +23,13 @@ Terminal Learning is a beginner-friendly educational web app built with React an
 - https://terminallearning.dev/app/learn/navigation/cd
 
 ### Module 2 — Fichiers & Dossiers
-`mkdir`, `touch`, `cp`, `mv`, `rm` — creating, copying, moving, deleting
+`mkdir`, `touch`, `cp`, `mv`, `rm`, wildcards, `find` — creating, copying, moving, deleting, finding
 - https://terminallearning.dev/app/learn/fichiers/mkdir
 - https://terminallearning.dev/app/learn/fichiers/touch
 - https://terminallearning.dev/app/learn/fichiers/cp
 - https://terminallearning.dev/app/learn/fichiers/mv
 - https://terminallearning.dev/app/learn/fichiers/rm
+- https://terminallearning.dev/app/learn/fichiers/jokers-find
 
 ### Module 3 — Lecture de fichiers
 `cat`, `head`, `tail`, `grep`, `wc` — viewing and searching file content
@@ -56,6 +57,7 @@ Unix permission model, `chmod`, `chown`, `sudo`, security best practices
 `>`, `>>`, `|`, `2>`, `tee` — chaining and redirecting command output
 - https://terminallearning.dev/app/learn/redirection/redirection-sortie
 - https://terminallearning.dev/app/learn/redirection/pipes
+- https://terminallearning.dev/app/learn/redirection/sort-uniq-cut
 - https://terminallearning.dev/app/learn/redirection/stderr
 - https://terminallearning.dev/app/learn/redirection/tee
 

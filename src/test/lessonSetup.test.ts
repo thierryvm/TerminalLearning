@@ -9,11 +9,12 @@ import {
   gitRepoWithWorkflow,
   powershellProfile,
   sshDirectory,
+  textData,
 } from '../app/data/lessonSetup';
 
 describe('lesson setups', () => {
   it('never mutate the state they receive', () => {
-    for (const setup of [gitRepoEmpty, gitRepoWithCommit, gitRepoWithBranch('feature/x'), gitRepoPushed, gitRepoBehindRemote, gitRepoWithWorkflow, sshDirectory, powershellProfile]) {
+    for (const setup of [gitRepoEmpty, gitRepoWithCommit, gitRepoWithBranch('feature/x'), gitRepoPushed, gitRepoBehindRemote, gitRepoWithWorkflow, sshDirectory, powershellProfile, textData]) {
       const base = createInitialState();
       const snapshot = JSON.stringify(base);
       setup.apply(base);
