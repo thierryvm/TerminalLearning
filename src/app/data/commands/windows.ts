@@ -763,6 +763,7 @@ export function handleWindows(
     }
 
     // ── The computer and its connection → machine.ts, reach.ts ────────────────
+    case 'gin':
     case 'get-computerinfo': {
       if (env !== 'windows') return null;
       const info = computerInfo(newState, args);

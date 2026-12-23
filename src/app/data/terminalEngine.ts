@@ -4523,6 +4523,31 @@ const CMD_HELP: Record<string, CmdHelp> = {
       linux: ['sudo journalctl -n 5', 'sudo journalctl -u cron', 'sudo journalctl --since today'],
     },
   },
+  systemctl: {
+    synopsis: 'systemctl action [service]',
+    description: 'Lit, démarre, arrête ou active un service (systemd).',
+    examples: { linux: ['systemctl status cron', 'systemctl --failed', 'sudo systemctl restart cron'] },
+  },
+  launchctl: {
+    synopsis: 'launchctl list | kickstart',
+    description: 'Liste les services de macOS, ou en relance un.',
+    examples: { macos: ['sudo launchctl list', 'sudo launchctl kickstart -k system/com.apple.timed'] },
+  },
+  uptime: {
+    synopsis: 'uptime',
+    description: 'Dit depuis quand la machine tourne, et sa charge.',
+    examples: { linux: ['uptime', 'uptime -p'], macos: ['uptime'] },
+  },
+  free: {
+    synopsis: 'free [-h]',
+    description: 'Affiche la mémoire installée, prise et disponible.',
+    examples: { linux: ['free -h'] },
+  },
+  sysctl: {
+    synopsis: 'sysctl -n réglage',
+    description: 'Lit un réglage du système, comme la mémoire installée.',
+    examples: { macos: ['sysctl -n hw.memsize', 'sysctl -n hw.ncpu'] },
+  },
   strings: {
     synopsis: 'strings [-n longueur] fichier',
     description: 'Affiche le texte lisible d\'un fichier binaire.',
@@ -4660,6 +4685,9 @@ function getHelpText(env: TerminalEnv = 'linux'): string {
       `  ${'Import-Csv / Export-Csv'.padEnd(COL)}Lire ou écrire un tableau CSV`,
       `  ${'Measure-Object (measure)'.padEnd(COL)}Compter les lignes, les mots ou les caractères`,
       `  ${'Get-PSDrive C'.padEnd(COL)}Afficher la place libre sur le disque`,
+      `  ${'Get-Service'.padEnd(COL)}Lister les services (Start-Service, Stop-Service, Restart-Service)`,
+      `  ${'Get-ComputerInfo'.padEnd(COL)}Afficher la fiche du poste : système, mémoire, durée`,
+      `  ${'Test-NetConnection'.padEnd(COL)}Tester une machine, ou un port avec -Port`,
       `  ${'Compress-Archive'.padEnd(COL)}Créer une archive zip (Expand-Archive pour l'ouvrir)`,
       `  ${'icacls'.padEnd(COL)}Afficher ou modifier les droits d'un fichier`,
       `  ${'$env:VAR = "val"'.padEnd(COL)}Définir une variable d'environnement`,

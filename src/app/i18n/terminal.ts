@@ -620,6 +620,42 @@ const HELP: Entry[] = [
     'Shows the logs of the system (systemd).',
   ],
   [
+    'Lit, démarre, arrête ou active un service (systemd).',
+    'Reads, starts, stops or enables a service (systemd).',
+  ],
+  [
+    'Liste les services de macOS, ou en relance un.',
+    'Lists the services of macOS, or starts one again.',
+  ],
+  [
+    'Dit depuis quand la machine tourne, et sa charge.',
+    'Says since when the machine has been running, and its load.',
+  ],
+  [
+    'Affiche la mémoire installée, prise et disponible.',
+    'Shows the memory installed, used and available.',
+  ],
+  [
+    'sysctl -n réglage',
+    'sysctl -n setting',
+  ],
+  [
+    'Lit un réglage du système, comme la mémoire installée.',
+    'Reads a setting of the system, such as the installed memory.',
+  ],
+  [
+    'Lister les services (Start-Service, Stop-Service, Restart-Service)',
+    'List the services (Start-Service, Stop-Service, Restart-Service)',
+  ],
+  [
+    'Afficher la fiche du poste : système, mémoire, durée',
+    'Show the sheet of the computer: system, memory, uptime',
+  ],
+  [
+    'Tester une machine, ou un port avec -Port',
+    'Test a machine, or a port with -Port',
+  ],
+  [
     'Affiche le texte lisible d\'un fichier binaire.',
     'Shows the readable text of a binary file.',
   ],

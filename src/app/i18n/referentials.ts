@@ -53,6 +53,10 @@ export const REFERENTIALS_EN: Record<string, CompetencyText> = {
   'ecrire-un-script-fiable': {
     statement: 'Write a script that refuses a bad request, handles a whole list and returns an exit code.',
   },
+  'remettre-un-service-en-route': {
+    statement: 'Take the state of a machine (system, time without a restart, memory), start a stopped service again and enable it at startup.',
+    practice: 'A service that was started but not enabled falls again at the next restart, often at night.',
+  },
   'gerer-services-et-paquets': {
     statement: 'Install and update a piece of software, then start, stop and check its service.',
     availableWhen: 'the lessons on the Linux system (apt, systemctl)',
@@ -138,7 +142,7 @@ export const REFERENTIALS_EN: Record<string, CompetencyText> = {
     practice: 'Working as administrator for convenience turns a typo into an outage.',
   },
   'tester-une-connexion': {
-    statement: 'Tell whether a fault comes from the network or the domain name, in two commands.',
+    statement: 'Say where a connection is cut: the computer, the gateway, the Internet or the translation of names.',
   },
   'joindre-un-diagnostic': {
     statement: 'Save the result of a diagnosis in a file to attach to the ticket.',
@@ -150,15 +154,17 @@ export const REFERENTIALS_EN: Record<string, CompetencyText> = {
   'scripter-un-controle': {
     statement: 'Write a script that runs the same check on several files and says what is missing.',
   },
+  'relancer-un-service': {
+    statement: 'Find the stopped service, start it again, prove that it runs and that it will come back at the next start.',
+    practice: 'Blocked printing is one of the most frequent calls in support.',
+  },
   'examiner-un-poste-windows': {
-    statement: 'Examine a Windows computer in PowerShell: network address, stopped services, latest events.',
+    statement: 'Write the sheet of a computer, Windows included: system, time without a restart, memory, stopped services, latest events.',
     practice: 'Most office computers run Windows: these commands are useful every day.',
-    availableWhen: 'the "Diagnosing a workstation" module',
   },
   'mission-pc-de-la-compta': {
-    statement: 'Fix a slow fictional computer on your own: disk, processes, network, then a clear report for the user.',
+    statement: 'Fix a slow fictional computer on your own: processes, disk, service, then a clear report for the user.',
     practice: 'A repair is finished when the user has understood what happened.',
-    availableWhen: 'the "Diagnosing a workstation" module and the lessons on disk',
   },
   // Creatives and office work
   'ranger-par-type': {

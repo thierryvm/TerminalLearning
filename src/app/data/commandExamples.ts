@@ -270,6 +270,28 @@ export const COMMAND_EXAMPLES: Record<string, CommandExample[]> = {
     { command: 'du -sh * | sort -h', explanation: 'La taille de chaque élément du dossier courant, le plus lourd en dernier.', environments: UNIX },
     { command: '(Get-ChildItem Documents -Recurse | Measure-Object Length -Sum).Sum', explanation: 'Additionne la taille de tous les fichiers du dossier, en octets. Ajoutez / 1MB pour des mégaoctets.', environments: WIN },
   ],
+  uptime: [
+    { command: 'uptime', explanation: 'La durée suit le mot up. La fin de la ligne donne la charge du processeur sur 1, 5 et 15 minutes.', environments: UNIX },
+    { command: 'uptime -p', explanation: 'La durée seule, en toutes lettres.', environments: LINUX },
+    { command: 'Get-Uptime', explanation: 'La durée détaillée en jours, heures et minutes. Demande PowerShell 7.', environments: WIN },
+    { command: 'Get-Uptime -Since', explanation: 'La date et l\'heure du dernier démarrage.', environments: WIN },
+  ],
+  free: [
+    { command: 'free -h', explanation: 'La mémoire en unités lisibles : total est installée, available peut encore servir.', environments: LINUX },
+    { command: 'sysctl -n hw.memsize', explanation: 'macOS n\'a pas free : ce réglage donne la mémoire installée, en octets.', environments: MACOS },
+    { command: 'Get-ComputerInfo CsTotalPhysicalMemory', explanation: 'La mémoire installée, en octets. Divise par 1GB pour des gigaoctets.', environments: WIN },
+  ],
+  systemctl: [
+    { command: 'systemctl status cron', explanation: 'L\'état du service, depuis quand, et ses dernières lignes de journal.', environments: LINUX },
+    { command: 'systemctl --failed', explanation: 'Les services qui se sont arrêtés sur une erreur.', environments: LINUX },
+    { command: 'sudo systemctl restart cron', explanation: 'Arrête puis redémarre le service. Aucun message : tout va bien.', environments: LINUX },
+    { command: 'sudo systemctl enable --now cups', explanation: 'Le service démarrera avec la machine (enable), et il démarre aussi tout de suite (--now).', environments: LINUX },
+    { command: 'sudo launchctl list', explanation: 'Les services de macOS : le numéro du processus, la dernière erreur, le nom.', environments: MACOS },
+    { command: 'sudo launchctl kickstart -k system/com.apple.timed', explanation: 'Relance un service de macOS, ici celui qui règle l\'heure.', environments: MACOS },
+    { command: 'Get-Service Spooler', explanation: 'L\'état du service d\'impression de Windows : Running ou Stopped.', environments: WIN },
+    { command: 'Restart-Service Spooler', explanation: 'Arrête puis redémarre le service, dans un PowerShell ouvert en administrateur.', environments: WIN },
+    { command: 'Set-Service W32Time -StartupType Automatic', explanation: 'Le service démarrera tout seul avec Windows.', environments: WIN },
+  ],
   getcomputerinfo: [
     { command: 'Get-ComputerInfo', explanation: 'Liste des centaines d\'informations sur Windows et la machine. Peut prendre quelques secondes.' },
     { command: '(Get-ComputerInfo).WindowsProductName', explanation: 'Les parenthèses exécutent d\'abord la commande, puis le point lit une seule propriété : ici, l\'édition de Windows.' },

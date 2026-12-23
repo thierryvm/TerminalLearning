@@ -56,7 +56,7 @@ export const DEPANNAGE_EN: ModuleBody = {
           {
             instruction: 'Which system runs here, and in which version? Show it.',
             hint: 'The theory gives a command that shows the sheet of the system.',
-            hintByEnv: { windows: 'Ask `Get-ComputerInfo` for a single line: the one with the name of the system.' },
+            hintByEnv: { windows: 'One line of the big sheet of Windows is enough: the one with the name of the system. Ask `Get-ComputerInfo` for it.' },
           },
           {
             instruction: 'For how many **days** has the computer been running without a restart? Write this number into `fiche.txt`, in your home folder.',

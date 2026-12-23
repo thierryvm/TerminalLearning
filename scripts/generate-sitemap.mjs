@@ -131,6 +131,12 @@ const SITEMAP_URLS = [
   { path: '/app/learn/reseau/ssh',  changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/reseau/scp',  changefreq: 'monthly', priority: '0.8' },
 
+  // Module: Dépanner un poste
+  { path: '/app/learn/depannage/fiche-du-poste',  changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/depannage/panne-reseau',    changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/depannage/services',        changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/depannage/mission-poste',   changefreq: 'monthly', priority: '0.8' },
+
   // Module: Git Fondamentaux
   { path: '/app/learn/git/git-init',             changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/git/git-config',           changefreq: 'monthly', priority: '0.8' },

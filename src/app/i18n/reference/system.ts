@@ -61,6 +61,33 @@ export const systeme: CategoryEn = {
         'Adds up the size of all the files of the folder, in bytes. Add / 1MB for megabytes.',
       ],
     },
+    uptime: {
+      summary: 'Know since when the machine has been running without a restart',
+      errors: [
+        'Reading the load as a percentage: 1.00 means that one core of the processor is busy all the time.',
+        'Thinking that "Shut down" resets the counter on Windows: with fast startup, only "Restart" does.',
+        'Get-Uptime only exists in PowerShell 7. In Windows PowerShell 5.1, read (Get-ComputerInfo).OsUptime.',
+      ],
+      examples: [
+        'The duration follows the word up. The end of the line gives the load of the processor over 1, 5 and 15 minutes.',
+        'The duration alone, in words.',
+        'The duration detailed in days, hours and minutes. Requires PowerShell 7.',
+        'The date and time of the last start.',
+      ],
+    },
+    free: {
+      summary: 'Know the memory of the machine and what is left of it',
+      errors: [
+        'Worrying about an almost empty free column: Linux fills the free memory with copies of files. Look at available.',
+        'Forgetting -h: the figures are then in kibibytes.',
+        'Reading hw.memsize as gigabytes: macOS and Windows give the memory in bytes.',
+      ],
+      examples: [
+        'The memory in readable units: total is installed, available can still be used.',
+        'macOS has no free: this setting gives the installed memory, in bytes.',
+        'The installed memory, in bytes. Divide by 1GB for gigabytes.',
+      ],
+    },
     getcomputerinfo: {
       summary: 'Show detailed information about the Windows system',
       errors: [],
@@ -298,6 +325,27 @@ export const processus: CategoryEn = {
         'Live dashboard of the processes, sorted by processor use. q to quit.',
         'A more readable and colourful version of top, which often has to be installed (apt install htop, brew install htop).',
         'Lists the processes. For a live view, open the Task Manager (Ctrl+Shift+Esc).',
+      ],
+    },
+    systemctl: {
+      syntax: 'systemctl action service',
+      summary: 'See the state of a service, start it again, enable it at startup',
+      errors: [
+        'Starting a service without enabling it: it will not come back the next time the machine starts.',
+        'Forgetting sudo, or a PowerShell opened as administrator: everyone may read, not act.',
+        'Starting it again without reading why it stopped: the same failure comes back the next day.',
+        'Trying to start a disabled Windows service: first change its startup type with Set-Service.',
+      ],
+      examples: [
+        'The state of the service, since when, and its last log lines.',
+        'The services that stopped on an error.',
+        'Stops then starts the service again. No message: all is well.',
+        'The service will start with the machine (enable), and it also starts right away (--now).',
+        'The services of macOS: the process number, the last error, the name.',
+        'Starts a macOS service again, here the one that sets the time.',
+        'The state of the Windows printing service: Running or Stopped.',
+        'Stops then starts the service again, in a PowerShell opened as administrator.',
+        'The service will start by itself with Windows.',
       ],
     },
     jobs: {
