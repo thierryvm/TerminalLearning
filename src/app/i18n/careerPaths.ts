@@ -306,6 +306,12 @@ export const RESOURCES_EN: Record<string, { label?: string; note: string }> = {
   'https://www.theodinproject.com/about': { note: 'A complete, free web development curriculum.' },
   'https://www.freecodecamp.org/learn/responsive-web-design-v9/': { note: 'Free certifications, starting with the web.' },
   'https://datascienceatthecommandline.com/': { note: 'The reference book, free to read online.' },
+  'https://python.sdv.u-pariscite.fr/': {
+    label: 'Python course by Fuchs and Poulain',
+    note: 'A complete course in French, from the first lines to pandas.',
+  },
+  'https://sql.sh/': { note: 'SQL commands explained in French, with exercises.' },
+  'https://sqlbolt.com/': { note: 'SQL exercises to do in the browser.' },
   'https://picoctf.org/resources.html': { note: 'Challenges from Carnegie Mellon University, designed for students.' },
   'https://www.root-me.org/': { note: 'Hundreds of challenges sorted by topic, free, in French and English.' },
   'https://tryhackme.com/': { note: 'Guided rooms and career paths, with real machines to attack.' },
