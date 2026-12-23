@@ -49,6 +49,12 @@ inapplicable :
    consomme l'identifiant du ticket (`lti_ticket_uses`) et refuse un compte Moodle déjà lié à un autre
    compte. L'utilisateur voit et peut supprimer ses liens (RLS). 10 min de ticket : le temps de se
    connecter ; l'usage unique est garanti par la base.
+   Réparation (migration 052) : un compte Moodle lié par erreur à un autre compte (session restée
+   ouverte sur un PC d'école) se reprend depuis un nouveau lancement, par un clic explicite
+   (`p_take_over`) : le ticket prouve la possession du compte Moodle, comme pour la première liaison.
+   La reprise est refusée si le compte connecté a déjà un autre lien sur ce Moodle, et datée
+   (`taken_over_at`). Le profil liste les liens (`get_my_lti_links`) et permet de les défaire ; la
+   section reste cachée tant que `VITE_LTI_ENABLED` n'est pas `true`.
 4. **Nouvelle fenêtre conseillée dans Moodle** tant que `frame-ancestors` ne liste pas les Moodle
    enregistrés (en-tête statique) et que les cookies tiers sont bloqués.
 

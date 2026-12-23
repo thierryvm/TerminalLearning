@@ -88,13 +88,31 @@ describe('LtiLinkPage', () => {
 
   it('shows the server refusal in words and drops a ticket that cannot work any more', async () => {
     sessionStorage.setItem(LTI_TICKET_KEY, TICKET);
-    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ error: 'linked_elsewhere' }), { status: 409 })));
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ error: 'ticket_used' }), { status: 409 })));
     renderPage();
     fireEvent.click(screen.getByRole('button', { name: LTI_COPY.fr.link }));
-    await waitFor(() => expect(screen.getByRole('alert').textContent).toBe(LTI_COPY.fr.errors.linked_elsewhere));
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toBe(LTI_COPY.fr.errors.ticket_used));
     expect(sessionStorage.getItem(LTI_TICKET_KEY)).toBeNull();
     // A final refusal: no button that would only say "no launch" on the next click.
     expect(screen.queryByRole('button', { name: LTI_COPY.fr.link })).toBeNull();
+  });
+
+  it('lets the owner of a Moodle account linked elsewhere take it back, on an explicit click', async () => {
+    sessionStorage.setItem(LTI_TICKET_KEY, TICKET);
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ error: 'linked_elsewhere' }), { status: 409 }))
+      .mockResolvedValueOnce(new Response(
+        JSON.stringify({ linked: true, platform: 'Moodle A', role: 'learner', alreadyLinked: false, takenOver: true }), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    renderPage();
+    fireEvent.click(screen.getByRole('button', { name: LTI_COPY.fr.link }));
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toBe(LTI_COPY.fr.errors.linked_elsewhere));
+    expect(sessionStorage.getItem(LTI_TICKET_KEY)).toBe(TICKET);
+    expect(JSON.parse(String((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body))).toEqual({ ticket: TICKET });
+    fireEvent.click(screen.getByRole('button', { name: LTI_COPY.fr.takeOver }));
+    await waitFor(() => expect(screen.getByText(LTI_COPY.fr.takenOverTitle)).toBeTruthy());
+    expect(JSON.parse(String((fetchMock.mock.calls[1] as unknown as [string, RequestInit])[1].body))).toEqual({ ticket: TICKET, takeOver: true });
   });
 
   it('offers to sign out when the account shown is not the right one, keeping the launch', () => {

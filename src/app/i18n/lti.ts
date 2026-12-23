@@ -32,9 +32,45 @@ export interface LtiLinkCopy {
   linkedText: string;
   againTitle: string;
   againText: string;
+  takenOverTitle: string;
+  takenOverText: string;
+  /** Shown with linked_elsewhere: the launch proves this Moodle account is the user's. */
+  takeOver: string;
   toDashboard: string;
   errors: Record<LtiLinkErrorCode, string>;
 }
+
+/** The profile section « Mes comptes Moodle ». */
+export interface LtiProfileCopy {
+  heading: string;
+  intro: string;
+  linkedOn: string;
+  unlink: string;
+  confirm: string;
+  cancel: string;
+  failed: string;
+}
+
+export const LTI_PROFILE_COPY: Record<Locale, LtiProfileCopy> = {
+  fr: {
+    heading: 'Mes comptes Moodle',
+    intro: 'Les comptes Moodle d’école reliés à ce compte. Défais un lien s’il n’est pas à toi : le vrai titulaire pourra le relier au sien.',
+    linkedOn: 'relié le',
+    unlink: 'Défaire le lien',
+    confirm: 'Oui, défaire',
+    cancel: 'Annuler',
+    failed: 'Le lien n’a pas pu être défait. Réessaie dans un instant.',
+  },
+  en: {
+    heading: 'My Moodle accounts',
+    intro: 'The school Moodle accounts linked to this account. Undo a link that is not yours: its real owner can then link it to theirs.',
+    linkedOn: 'linked on',
+    unlink: 'Undo the link',
+    confirm: 'Yes, undo',
+    cancel: 'Cancel',
+    failed: 'The link could not be undone. Try again in a moment.',
+  },
+};
 
 export const LTI_COPY: Record<Locale, LtiLinkCopy> = {
   fr: {
@@ -44,7 +80,7 @@ export const LTI_COPY: Record<Locale, LtiLinkCopy> = {
       'Tu arrives depuis une activité Moodle de ton école. Relie ton compte Moodle à ton compte Terminal Learning : la prochaine fois, ton école saura que c’est toi.',
     signedInAs: 'Compte Terminal Learning utilisé :',
     whatWeKeep:
-      'Nous gardons seulement l’identifiant technique que Moodle donne à ton compte et l’école d’où il vient, jamais ton nom ni ton adresse Moodle. Pour défaire ce lien, écris-nous depuis la page d’aide.',
+      'Nous gardons seulement l’identifiant technique que Moodle donne à ton compte et l’école d’où il vient, jamais ton nom ni ton adresse Moodle. Tu peux défaire ce lien depuis ton profil.',
     link: 'Relier mon compte Moodle',
     linking: 'Liaison…',
     cancel: 'Pas maintenant',
@@ -53,6 +89,9 @@ export const LTI_COPY: Record<Locale, LtiLinkCopy> = {
     linkedText: 'Ton compte Moodle de « {platform} » est maintenant relié à ce compte.',
     againTitle: 'Déjà relié',
     againText: 'Ton compte Moodle de « {platform} » était déjà relié à ce compte. Bon travail !',
+    takenOverTitle: 'Lien réparé',
+    takenOverText: 'Ton compte Moodle de « {platform} » était relié à un autre compte. Il est maintenant relié à celui-ci.',
+    takeOver: 'C’est bien mon compte Moodle : le relier à ce compte-ci',
     toDashboard: 'Aller à mon tableau de bord',
     errors: {
       no_ticket:
@@ -65,9 +104,9 @@ export const LTI_COPY: Record<Locale, LtiLinkCopy> = {
       expired: 'Ce lancement a expiré (10 minutes). Relance l’activité depuis Moodle.',
       ticket_used: 'Ce lancement a déjà servi. Relance l’activité depuis Moodle.',
       linked_elsewhere:
-        'Ce compte Moodle est déjà relié à un autre compte Terminal Learning. Connecte-toi avec cet autre compte puis relance l’activité depuis Moodle, ou demande à ton enseignant.',
+        'Ce compte Moodle est relié à un autre compte Terminal Learning. Si c’est une erreur (une session restée ouverte sur un PC de l’école, par exemple), tu peux le relier au compte affiché ci-dessus : ton lancement depuis Moodle prouve qu’il est à toi.',
       account_has_other_link:
-        'Ce compte Terminal Learning est déjà relié à un autre compte Moodle de la même école. Écris-nous depuis la page d’aide pour défaire l’ancien lien.',
+        'Ce compte Terminal Learning est déjà relié à un autre compte Moodle de la même école. Défais d’abord l’ancien lien depuis ton profil.',
       platform_unavailable: 'Le Moodle de ton école n’est pas (ou plus) relié à Terminal Learning. Préviens ton enseignant.',
       unavailable: 'Le service est indisponible pour l’instant. Réessaie dans quelques minutes.',
     },
@@ -79,7 +118,7 @@ export const LTI_COPY: Record<Locale, LtiLinkCopy> = {
       'You came from a Moodle activity of your school. Link your Moodle account to your Terminal Learning account: next time, your school will know it is you.',
     signedInAs: 'Terminal Learning account used:',
     whatWeKeep:
-      'We only keep the technical identifier Moodle gives your account and the school it comes from, never your Moodle name or address. To undo this link, write to us from the help page.',
+      'We only keep the technical identifier Moodle gives your account and the school it comes from, never your Moodle name or address. You can undo this link from your profile.',
     link: 'Link my Moodle account',
     linking: 'Linking…',
     cancel: 'Not now',
@@ -88,6 +127,9 @@ export const LTI_COPY: Record<Locale, LtiLinkCopy> = {
     linkedText: 'Your Moodle account from “{platform}” is now linked to this account.',
     againTitle: 'Already linked',
     againText: 'Your Moodle account from “{platform}” was already linked to this account. Good work!',
+    takenOverTitle: 'Link repaired',
+    takenOverText: 'Your Moodle account from “{platform}” was linked to another account. It is now linked to this one.',
+    takeOver: 'This is my Moodle account: link it to this account',
     toDashboard: 'Go to my dashboard',
     errors: {
       no_ticket: 'No Moodle launch is waiting in this tab. Open the Terminal Learning activity from your Moodle course.',
@@ -99,9 +141,9 @@ export const LTI_COPY: Record<Locale, LtiLinkCopy> = {
       expired: 'This launch has expired (10 minutes). Launch the activity again from Moodle.',
       ticket_used: 'This launch was already used. Launch the activity again from Moodle.',
       linked_elsewhere:
-        'This Moodle account is already linked to another Terminal Learning account. Sign in with that account, then launch the activity again from Moodle, or ask your teacher.',
+        'This Moodle account is linked to another Terminal Learning account. If that is a mistake (a session left open on a school PC, for example), you can link it to the account shown above: your launch from Moodle proves it is yours.',
       account_has_other_link:
-        'This Terminal Learning account is already linked to another Moodle account of the same school. Write to us from the help page to undo the old link.',
+        'This Terminal Learning account is already linked to another Moodle account of the same school. Undo the old link from your profile first.',
       platform_unavailable: 'Your school’s Moodle is not (or no longer) connected to Terminal Learning. Tell your teacher.',
       unavailable: 'The service is unavailable right now. Try again in a few minutes.',
     },

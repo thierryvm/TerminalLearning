@@ -23,6 +23,7 @@ import { Card } from '../ui/card';
 
 /** Refusals after which a second click in this tab can still work. */
 const RETRY: ReadonlySet<LtiLinkErrorCode> = new Set(['signed_out', 'unavailable', 'bad_request', 'account_has_other_link']);
+// linked_elsewhere: no plain retry, only the explicit take-over button below.
 
 export function LtiLinkPage() {
   return (
@@ -81,10 +82,13 @@ function LtiLinkContent() {
                 tabIndex={-1}
                 className="text-lg font-medium text-[var(--github-text-primary)] focus:outline-none"
               >
-                {state.result.alreadyLinked ? t.againTitle : t.linkedTitle}
+                {state.result.takenOver ? t.takenOverTitle : state.result.alreadyLinked ? t.againTitle : t.linkedTitle}
               </h2>
               <p className="mt-1 text-sm text-[var(--github-text-secondary)] break-words">
-                {(state.result.alreadyLinked ? t.againText : t.linkedText).replace('{platform}', () => state.result.platform)}
+                {(state.result.takenOver ? t.takenOverText : state.result.alreadyLinked ? t.againText : t.linkedText).replace(
+                  '{platform}',
+                  () => state.result.platform,
+                )}
               </p>
             </div>
           </header>
@@ -117,6 +121,17 @@ function LtiLinkContent() {
           )}
 
           <div className="flex flex-wrap gap-2 pt-1">
+            {state.status === 'error' && state.code === 'linked_elsewhere' && (
+              <Button
+                type="button"
+                variant="emerald-soft"
+                className="min-h-11 h-auto whitespace-normal text-left"
+                aria-describedby="lti-error"
+                onClick={() => void link(true)}
+              >
+                {t.takeOver}
+              </Button>
+            )}
             {canLink && (
               <Button
                 type="button"
@@ -129,7 +144,7 @@ function LtiLinkContent() {
                 {state.status === 'linking' ? t.linking : t.link}
               </Button>
             )}
-            {canLink && (
+            {(canLink || (state.status === 'error' && state.code === 'linked_elsewhere')) && (
               <Button type="button" variant="ghost-gh" className="min-h-11" onClick={() => void signOut()}>
                 {t.notYou}
               </Button>

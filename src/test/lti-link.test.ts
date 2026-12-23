@@ -45,21 +45,36 @@ function deps(fetchImpl: LinkDeps['fetchImpl']): LinkDeps {
 const reply = (status: number, body: unknown) =>
   vi.fn(async () => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } }));
 
-const ROW = [{ platform_label: 'Moodle A', course_role: 'learner', context_id: 'course-7', already_linked: false }];
+const ROW = [{ platform_label: 'Moodle A', course_role: 'learner', context_id: 'course-7', already_linked: false, taken_over: false }];
 
 describe('handleLink', () => {
   it('forwards ticket and bind value with the user JWT, and clears the bind cookie', async () => {
     const f = reply(200, ROW);
     const r = await handleLink(request(), deps(f));
     expect(r.status).toBe(200);
-    expect(JSON.parse(r.body ?? '')).toEqual({ linked: true, platform: 'Moodle A', role: 'learner', alreadyLinked: false });
+    expect(JSON.parse(r.body ?? '')).toEqual({ linked: true, platform: 'Moodle A', role: 'learner', alreadyLinked: false, takenOver: false });
     expect(r.headers['Set-Cookie']).toMatch(/^__Host-tl_lti_bind=; Path=\/; Max-Age=0;/);
     const [url, init] = f.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe('https://db.example/rest/v1/rpc/link_lti_account');
     const headers = init.headers as Record<string, string>;
     expect(headers.Authorization).toBe(`Bearer ${JWT}`);
     expect(headers.apikey).toBe('anon');
-    expect(JSON.parse(String(init.body))).toEqual({ p_ticket: ticket(), p_bind: BIND });
+    expect(JSON.parse(String(init.body))).toEqual({ p_ticket: ticket(), p_bind: BIND, p_take_over: false });
+  });
+
+  it('asks the database to move a link only when the page says so explicitly', async () => {
+    for (const [takeOver, expected] of [[true, true], ['true', false], [1, false]] as const) {
+      const f = reply(200, [{ ...ROW[0], taken_over: expected }]);
+      await handleLink(request({ body: { ticket: ticket(), takeOver } }), deps(f));
+      const [, init] = f.mock.calls[0] as unknown as [string, RequestInit];
+      expect(JSON.parse(String(init.body)).p_take_over).toBe(expected);
+    }
+  });
+
+  it('keeps the bind cookie after linked_elsewhere, so the owner can take the link back', async () => {
+    const r = await handleLink(request(), deps(reply(400, { message: 'lti: linked_elsewhere' })));
+    expect(r.status).toBe(409);
+    expect(r.headers['Set-Cookie']).toBeUndefined();
   });
 
   it('refuses before the database: other origin, no JSON, no JWT, no ticket', async () => {

@@ -64,7 +64,7 @@ const DB_CODES = new Set<LinkError>([
 
 /** Errors after which the ticket can never work: the bind cookie goes too. The page also drops
  * its copy on `browser_mismatch` (useLtiLink.ts): a relaunch is needed either way. */
-const FINAL = new Set<LinkError>(['invalid_ticket', 'expired', 'ticket_used', 'linked_elsewhere', 'platform_unavailable']);
+const FINAL = new Set<LinkError>(['invalid_ticket', 'expired', 'ticket_used', 'platform_unavailable']);
 
 const clearBind = `${BIND_COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax`;
 const BEARER = /^Bearer ([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/;
@@ -88,6 +88,7 @@ interface LinkRow {
   course_role: string;
   context_id: string | null;
   already_linked: boolean;
+  taken_over: boolean;
 }
 
 function isLinkRow(v: unknown): v is LinkRow {
@@ -97,7 +98,8 @@ function isLinkRow(v: unknown): v is LinkRow {
     typeof r.platform_label === 'string' &&
     (r.course_role === 'instructor' || r.course_role === 'learner') &&
     (r.context_id === null || typeof r.context_id === 'string') &&
-    typeof r.already_linked === 'boolean'
+    typeof r.already_linked === 'boolean' &&
+    typeof r.taken_over === 'boolean'
   );
 }
 
@@ -121,6 +123,8 @@ export async function handleLink(req: LinkRequest, deps: LinkDeps): Promise<LtiH
   const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? (req.body as Record<string, unknown>) : {};
   const ticket = typeof body.ticket === 'string' && body.ticket.length <= 4096 ? body.ticket : null;
   if (!ticket) return fail('bad_request');
+  // Explicit only: moves a link held by another account (migration 052).
+  const takeOver = body.takeOver === true;
 
   const bind = readCookie(req.cookie, BIND_COOKIE);
   if (!bind || !BIND_VALUE.test(bind)) return fail('browser_mismatch');
@@ -141,7 +145,7 @@ export async function handleLink(req: LinkRequest, deps: LinkDeps): Promise<LtiH
         Authorization: `Bearer ${bearer[1]}`,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ p_ticket: ticket, p_bind: bind }),
+      body: JSON.stringify({ p_ticket: ticket, p_bind: bind, p_take_over: takeOver }),
       signal: AbortSignal.timeout(4000),
     });
   } catch {
@@ -162,7 +166,7 @@ export async function handleLink(req: LinkRequest, deps: LinkDeps): Promise<LtiH
   if (!isLinkRow(row)) return fail('unavailable');
   return json(
     200,
-    { linked: true, platform: row.platform_label, role: row.course_role, alreadyLinked: row.already_linked },
+    { linked: true, platform: row.platform_label, role: row.course_role, alreadyLinked: row.already_linked, takenOver: row.taken_over },
     true,
   );
 }
