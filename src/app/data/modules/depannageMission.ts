@@ -55,7 +55,7 @@ export const missionPoste: Lesson = {
     {
       type: 'info',
       content:
-        '**Un bon compte rendu se lit sans vous.** Une ligne par problème : la cause, puis ce que vous avez fait. « Le dossier des photos remplissait le disque. Déplacé sur le serveur. » Pas de reproche, pas de jargon : la personne doit pouvoir le raconter à son chef.',
+        '**Un bon compte rendu se lit sans vous.** Une ligne par problème : la cause, puis ce que vous avez fait. « Les photos remplissaient le disque. Déplacées sur le serveur. » Pas de reproche, pas de jargon : la personne doit pouvoir le raconter à son chef.',
     },
     {
       type: 'tip',

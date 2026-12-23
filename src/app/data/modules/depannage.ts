@@ -27,7 +27,7 @@ const ficheDuPoste: Lesson = {
     {
       type: 'text',
       content:
-        '« Mon ordinateur est lent. » Avant de chercher, un technicien dresse la **fiche du poste** : quel système, quelle version, depuis combien de temps il tourne, combien de mémoire il a. Deux minutes de lecture évitent une heure d\'essais au hasard, et la personne qui reprendra le dossier vous remerciera.',
+        '« Mon ordinateur est lent. » Avant de chercher, un technicien dresse la **fiche du poste** : quel système, quelle version, depuis combien de temps il tourne, combien de mémoire il a. Deux minutes de lecture évitent une heure d\'essais au hasard, et la personne qui reprendra la demande vous remerciera.',
     },
     {
       type: 'text',

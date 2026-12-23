@@ -110,6 +110,15 @@ export const CURRICULUM_EN: Record<string, ModuleText> = {
       'mission-scripts': { title: 'Mission — The accountant\'s spreadsheets' },
     },
   },
+  depannage: {
+    title: 'Troubleshooting a computer',
+    lessons: {
+      'fiche-du-poste': { title: 'The sheet of a computer — Knowing where you put your hands' },
+      'panne-reseau': { title: '"The Internet is down" — From near to far' },
+      services: { title: 'Services — Starting again what stopped' },
+      'mission-poste': { title: 'Mission — The slow computer in accounting' },
+    },
+  },
   donnees: {
     title: 'Data & calculations',
     lessons: {
