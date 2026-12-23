@@ -76,9 +76,9 @@ function format(text: string, values: PsValue[]): string {
 /** `D3`, `000`, `N2`, `F1`: how a number is written; the value as it is without them. */
 function formatted(v: PsValue, how?: string): string {
   if (!how) return psText(v);
-  const decimals = /^([nf])(\d{0,2})$/i.exec(how);
+  const decimals = /^([nf])(\d{1,2})$/i.exec(how);
   if (decimals && typeof v === 'number') {
-    const text = v.toFixed(decimals[2] ? Number(decimals[2]) : 3);
+    const text = v.toFixed(Number(decimals[2]));
     return decimals[1].toLowerCase() === 'f' ? text : text.replace(/^-?\d+/, (whole) => whole.replace(/\B(?=(?:\d{3})+$)/g, ','));
   }
   const zeros = /^(?:d(\d{1,2})|(0+))$/i.exec(how);
