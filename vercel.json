@@ -47,7 +47,7 @@
     { "source": "/en/app/epreuve/fondations", "destination": "/en/app/epreuve/fondations/index.html" },
     { "source": "/attestation/:id", "destination": "/attestation/index.html" },
     { "source": "/en/attestation/:id", "destination": "/en/attestation/index.html" },
-    { "source": "/((?!api|assets|manifest|favicon).*)", "destination": "/index.html" }
+    { "source": "/((?!api|assets|manifest|favicon).*)", "destination": "/app-shell.html" }
   ],
   "headers": [
     {

@@ -5,6 +5,18 @@
 
 ---
 
+## 🚪 23 December 2026 — A more direct way in
+
+*Home page · privacy · French and English*
+
+**The challenge:** the text of the home page only appeared once the code had loaded: a robot that does not run JavaScript received an empty page. The “Start” button led to a dashboard, while a beginner expects their first lesson. And our own visits were mixed with those of the learners.
+
+**The decision:** the home page is served with all its text, in both languages, with nothing changed on screen. “Start” opens the first lesson for a newcomer, and the dashboard for anyone who has already made progress, chosen a path or created an account. The Privacy page has a button to stop being counted in the audience measurement.
+
+**The impact:** the home page can be read before the application even starts, and anyone can refuse to be counted in one click.
+
+---
+
 ## 🎨 22 December 2026 — A module for a terminal you like
 
 *Make your terminal your own · 1 module · 1 lesson · 15 modules and 105 lessons in total*

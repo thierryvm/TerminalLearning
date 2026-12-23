@@ -245,7 +245,7 @@ describe('career path pages: head, prerender and routing', () => {
     };
     const i = rewrites.findIndex((r) => r.source === '/en/parcours' && r.destination === '/en/parcours/index.html');
     expect(i).toBeGreaterThanOrEqual(0);
-    expect(i).toBeLessThan(rewrites.findIndex((r) => r.destination === '/index.html'));
+    expect(i).toBeLessThan(rewrites.findIndex((r) => r.destination === '/app-shell.html'));
     expect(readFileSync(join(ROOT, 'scripts/generate-sitemap.mjs'), 'utf-8')).toContain("path: '/en/parcours'");
   });
 });

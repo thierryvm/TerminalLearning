@@ -51,7 +51,7 @@ const LINKS = {
 const fr = {
   back: 'Retour',
   title: 'Politique de confidentialité',
-  updated: 'Dernière mise à jour : 22 décembre 2026',
+  updated: 'Dernière mise à jour : 23 décembre 2026',
   s1: {
     title: '1. Responsable du traitement',
     body: (
@@ -156,6 +156,14 @@ const fr = {
         les adresses e-mail, les clés et les jetons).
       </>
     ) as ReactNode,
+    optOut: {
+      lead: "Tu peux sortir de la mesure d'audience et de vitesse sur cet appareil. Le suivi des erreurs, lui, reste actif.",
+      turnOff: 'Ne plus compter mes visites',
+      turnOn: 'Compter à nouveau mes visites',
+      off: 'Tes visites ne sont plus comptées sur ce navigateur.',
+      on: 'Tes visites sont comptées, sans cookie.',
+      failed: "Ton navigateur refuse d'enregistrer ce choix : le stockage du site y est bloqué.",
+    },
   },
   s4: {
     title: '4. Tuteur IA — traitement des données (BYOK)',
@@ -254,7 +262,7 @@ const fr = {
       <>
         Terminal Learning n'utilise pas de cookies de tracking ou publicitaires.
         Ton navigateur garde ce qui fait fonctionner le site. Dans le <C>localStorage</C> :
-        ta progression, tes réglages, ta session de connexion si tu es connecté, la date de fin
+        ta progression, tes réglages (dont le refus de la mesure d'audience), ta session de connexion si tu es connecté, la date de fin
         d'un refus à l'écran d'âge, l'épreuve de parcours en cours (tes commandes et ton nom dans le terminal, gardés 30 jours
         pour la reprendre) et, si tu utilises le tuteur IA, ton consentement et ta clé
         en mode par défaut. Dans le <C>sessionStorage</C>, effacé à la fermeture de l'onglet :
@@ -342,7 +350,7 @@ const en: PrivacyCopy = {
   back: 'Back',
   title: 'Privacy policy',
   // The French page is the reference text: say so where a reader looks for the date.
-  updated: 'Last updated: 22 December 2026. Translated from the French version, which prevails.',
+  updated: 'Last updated: 23 December 2026. Translated from the French version, which prevails.',
   s1: {
     title: '1. Data controller',
     body: (
@@ -447,6 +455,14 @@ const en: PrivacyCopy = {
         email addresses, keys and tokens).
       </>
     ),
+    optOut: {
+      lead: 'You can leave the audience and speed measurement on this device. Error tracking stays on.',
+      turnOff: 'Stop counting my visits',
+      turnOn: 'Count my visits again',
+      off: 'Your visits are no longer counted in this browser.',
+      on: 'Your visits are counted, with no cookie.',
+      failed: 'Your browser refuses to save this choice: site storage is blocked there.',
+    },
   },
   s4: {
     title: '4. AI tutor — data processing (BYOK)',
@@ -545,7 +561,7 @@ const en: PrivacyCopy = {
       <>
         Terminal Learning does not use tracking or advertising cookies.
         Your browser keeps what makes the site work. In <C>localStorage</C>:
-        your progress, your settings, your sign-in session if you are signed in, the end date
+        your progress, your settings (including opting out of the audience measurement), your sign-in session if you are signed in, the end date
         of a refusal at the age screen, the path exam in progress (your commands and your name in the terminal, kept for 30 days
         so you can resume it) and, if you use the AI tutor, your consent and your key
         in the default mode. In <C>sessionStorage</C>, erased when the tab is closed:

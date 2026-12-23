@@ -53,8 +53,8 @@ describe('Landing — hero section', () => {
 
   it('has exactly one primary CTA (Commencer l\'apprentissage)', () => {
     renderLanding();
-    // aria-label set explicitly on the primary CTA button
-    const primaryCTA = screen.getByRole('button', {
+    // aria-label set explicitly on the primary CTA link
+    const primaryCTA = screen.getByRole('link', {
       name: /commencer l'apprentissage gratuitement/i,
     });
     expect(primaryCTA).toBeInTheDocument();

@@ -12,7 +12,7 @@ import { renderHook } from '@testing-library/react';
 import { withHead, withAlternates } from '../../scripts/prerender-html.mjs';
 // @ts-expect-error — plain ESM build script, no type declarations
 import { ogPng, ogSvg } from '../../scripts/og-image.mjs';
-import { homeImage, renderPages, shareOf } from '../../scripts/prerender-entry';
+import { renderHome, renderPages, shareOf } from '../../scripts/prerender-entry';
 import { homeTerminal } from '../../scripts/og-cards';
 import { PAGE_SEO, shareImagePath, shareTitle } from '../app/data/pageSeo';
 import { usePageSEO } from '../app/hooks/useLessonSEO';
@@ -21,6 +21,7 @@ import { curriculum, getTotalLessons } from '../app/data/curriculum';
 const ROOT = resolve(__dirname, '../../');
 const shell = readFileSync(join(ROOT, 'index.html'), 'utf-8');
 const vercel = JSON.parse(readFileSync(join(ROOT, 'vercel.json'), 'utf-8')) as { rewrites: Array<{ source: string; destination: string }> };
+const home = renderHome('fr');
 const pages = renderPages();
 const at = (path: string) => pages.find((p) => p.seo.path === path)!;
 const headOf = (path: string) => {
@@ -41,7 +42,7 @@ describe('text of the previews', () => {
   });
 
   it('no two pages share an image or a title', () => {
-    const images = [homeImage.path, ...pages.map((p) => shareOf(p).image)];
+    const images = [shareOf(home).image, ...pages.map((p) => shareOf(p).image)];
     expect(new Set(images).size).toBe(images.length);
     const inFrench = pages.filter((p) => !p.seo.lang).map((p) => shareTitle(p.seo));
     expect(new Set(inFrench).size).toBe(inFrench.length);
@@ -75,7 +76,7 @@ describe('home page (index.html, served as is)', () => {
   });
 
   it('shows the real numbers and what the simulator answers', () => {
-    expect(homeImage.card.subtitle).toContain(`${curriculum.length} modules, ${getTotalLessons()} `);
+    expect(home.card.subtitle).toContain(`${curriculum.length} modules, ${getTotalLessons()} `);
     const lines = homeTerminal().map((spans) => spans.map((s) => s.text).join(''));
     expect(lines).toEqual(['$ pwd', '/home/user', '$ ls', 'Documents  Downloads  projets', '$ ls projets', 'README.md  script.sh', '$ █']);
   });
@@ -125,23 +126,23 @@ describe('head written for a page', () => {
     expect(at(path)).toBeDefined();
     const i = vercel.rewrites.findIndex((r) => r.source === source && r.destination === `${path}/index.html`);
     expect(i).toBeGreaterThanOrEqual(0);
-    expect(i).toBeLessThan(vercel.rewrites.findIndex((r) => r.destination === '/index.html'));
+    expect(i).toBeLessThan(vercel.rewrites.findIndex((r) => r.destination === '/app-shell.html'));
   });
 });
 
 describe('images', () => {
   // ogSvg throws when a text does not hold on the card.
   it('every text fits on its card', () => {
-    for (const { card } of [homeImage, ...pages]) expect(ogSvg(card)).toContain('terminallearning.dev');
+    for (const { card } of [home, ...pages]) expect(ogSvg(card)).toContain('terminallearning.dev');
   }, 60_000);
 
   it('uses only characters the committed fonts have', () => {
-    const text = [homeImage, ...pages].map(({ card }) => [card.eyebrow, card.title, card.subtitle, card.code ?? '', card.footer].join('')).join('');
+    const text = [home, ...pages].map(({ card }) => [card.eyebrow, card.title, card.subtitle, card.code ?? '', card.footer].join('')).join('');
     expect([...new Set(text)].filter((c) => !/[\x20-\x7E\u00A0-\u017F—–·’‘“”…]/.test(c))).toEqual([]);
   });
 
   it('is a 1200×630 PNG under 300 kB (WhatsApp ignores a heavier one)', () => {
-    const png = ogPng(homeImage.card) as Buffer;
+    const png = ogPng(home.card) as Buffer;
     expect(png.subarray(1, 4).toString()).toBe('PNG');
     expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
     expect(png.length).toBeLessThan(300_000);

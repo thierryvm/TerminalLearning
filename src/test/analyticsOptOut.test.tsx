@@ -1,0 +1,31 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { AnalyticsOptOut } from '../app/components/AnalyticsOptOut';
+import { PRIVACY_COPY } from '../app/i18n/privacy';
+import { ANALYTICS_OFF_KEY, isAnalyticsOff } from '../app/lib/analyticsOptOut';
+
+const copy = PRIVACY_COPY.fr.s3.optOut;
+
+describe('opting out of the audience measurement (/privacy)', () => {
+  beforeEach(() => localStorage.clear());
+  afterEach(() => vi.restoreAllMocks());
+
+  it('is off by default, then follows the button both ways', () => {
+    render(<AnalyticsOptOut copy={copy} />);
+    expect(screen.getByRole('status')).toHaveTextContent(copy.on);
+    fireEvent.click(screen.getByRole('button', { name: copy.turnOff }));
+    expect(isAnalyticsOff()).toBe(true);
+    expect(localStorage.getItem(ANALYTICS_OFF_KEY)).toBe('1');
+    expect(screen.getByRole('status')).toHaveTextContent(copy.off);
+    fireEvent.click(screen.getByRole('button', { name: copy.turnOn }));
+    expect(isAnalyticsOff()).toBe(false);
+  });
+
+  it('says so when the browser refuses to store the choice', () => {
+    vi.spyOn(localStorage, 'setItem').mockImplementation(() => { throw new Error('blocked'); });
+    render(<AnalyticsOptOut copy={copy} />);
+    fireEvent.click(screen.getByRole('button', { name: copy.turnOff }));
+    expect(screen.getByRole('status')).toHaveTextContent(copy.failed);
+    expect(isAnalyticsOff()).toBe(false);
+  });
+});

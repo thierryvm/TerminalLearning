@@ -9,6 +9,8 @@ import { describe, it, expect } from 'vitest';
 // @ts-expect-error — plain ESM build script, no type declarations
 import { withHead, withBody, withSitemapUrls } from '../../scripts/prerender-html.mjs';
 import { PAGE_SEO, commandPageSeo } from '../app/data/pageSeo';
+import { LANDING_COPY } from '../app/i18n/landing';
+import { renderHome } from '../../scripts/prerender-entry';
 import { allCommands, commandSlug, findCommandBySlug } from '../app/components/reference/CommandDetails';
 
 const ROOT = resolve(__dirname, '../../');
@@ -48,7 +50,7 @@ describe('prerendered head', () => {
 });
 
 describe('every prerendered page is routed to its file', () => {
-  const catchAll = vercel.rewrites.findIndex((r) => r.destination === '/index.html');
+  const catchAll = vercel.rewrites.findIndex((r) => r.destination === '/app-shell.html');
   const keys = [...entry.matchAll(/^\s+(\w+): \{ seo: PAGE_SEO\.(\w+)/gm)].map((m) => m[2]);
 
   it('lists the pages', () => expect(keys.length).toBeGreaterThanOrEqual(3));
@@ -70,6 +72,27 @@ describe('the head has a single source', () => {
   });
 });
 
+describe('the home page is served with its text', () => {
+  it.each([
+    ['fr', LANDING_COPY.fr, '/app/learn/navigation/orientation'],
+    ['en', LANDING_COPY.en, '/en/app/learn/navigation/orientation'],
+  ] as const)('%s', (locale, copy, lesson) => {
+    const out = withBody(shell, renderHome(locale).body) as string;
+    const text = new DOMParser().parseFromString(out, 'text/html').getElementById('root')!;
+    expect(text.querySelector('h1')?.textContent).toContain(copy.hero.titleAccent);
+    expect(text.textContent!.split(/\s+/).length).toBeGreaterThan(900);
+    expect([...text.querySelectorAll('a')].find((a) => a.textContent === copy.hero.cta)?.getAttribute('href')).toBe(lesson);
+    // Readable without JavaScript, nothing the CSP blocks, nothing from the build machine.
+    expect(out).not.toMatch(/animate-hidden|<template| style="/);
+  });
+
+  it('other pages without a file of their own get the empty shell, not the home page', () => {
+    expect(vercel.rewrites[vercel.rewrites.length - 1]).toEqual({ source: '/((?!api|assets|manifest|favicon).*)', destination: '/app-shell.html' });
+    expect(vercel.rewrites.some((r) => r.destination === '/index.html')).toBe(false);
+    expect(readFileSync(join(ROOT, 'scripts/prerender.mjs'), 'utf-8')).toContain("writeFileSync(resolve(dist, 'app-shell.html'), shell)");
+  });
+});
+
 describe('command pages', () => {
   it('each command has a unique page path matching its slug', () => {
     const paths = allCommands.map((c) => commandPageSeo(c).path);
@@ -82,7 +105,7 @@ describe('command pages', () => {
   });
 
   it('the reference list is routed to its prerendered file', () => {
-    const catchAll = vercel.rewrites.findIndex((r) => r.destination === '/index.html');
+    const catchAll = vercel.rewrites.findIndex((r) => r.destination === '/app-shell.html');
     const i = vercel.rewrites.findIndex((r) => r.source === '/app/reference' && r.destination === '/app/reference/index.html');
     expect(i).toBeGreaterThanOrEqual(0);
     expect(i).toBeLessThan(catchAll);
@@ -99,7 +122,7 @@ describe('command pages', () => {
 
 describe('career path pages', () => {
   it('the path index is routed to its prerendered file, before the SPA catch-all', () => {
-    const catchAll = vercel.rewrites.findIndex((r) => r.destination === '/index.html');
+    const catchAll = vercel.rewrites.findIndex((r) => r.destination === '/app-shell.html');
     const i = vercel.rewrites.findIndex((r) => r.source === PAGE_SEO.paths.path && r.destination === `${PAGE_SEO.paths.path}/index.html`);
     expect(i).toBeGreaterThanOrEqual(0);
     expect(i).toBeLessThan(catchAll);

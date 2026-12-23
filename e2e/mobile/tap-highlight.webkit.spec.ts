@@ -30,7 +30,7 @@ test.describe('Tap highlight transparent — Safari iOS WebKit (THI-152 brick 9/
 
   test('Landing CTA has transparent -webkit-tap-highlight-color', async ({ page }) => {
     await page.goto('/');
-    const cta = page.getByRole('button', { name: /^Commencer$/ }).first();
+    const cta = page.getByRole('link', { name: /^Commencer$/ }).first();
     await expect(cta).toBeVisible();
     const tapHighlight = await cta.evaluate(
       (el) => getComputedStyle(el).getPropertyValue('-webkit-tap-highlight-color'),

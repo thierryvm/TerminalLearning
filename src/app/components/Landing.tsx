@@ -41,6 +41,7 @@ import { useCareerPath } from '../lib/careerPathChoice';
 import { LANDING_COPY, getLandingContent, getCareerPaths } from '../i18n/landing';
 import { usePageSEO } from '../hooks/useLessonSEO';
 import { PAGE_SEO } from '../data/pageSeo';
+import { FIRST_LESSON_PATH, hasAnyProgress } from '../lib/firstLesson';
 
 const ENVIRONMENTS: SelectedEnvironment[] = ['linux', 'macos', 'windows'];
 
@@ -100,7 +101,7 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
   } = getLandingContent(locale);
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { syncStatus } = useProgress();
+  const { progress, syncStatus } = useProgress();
   const [loginOpen, setLoginOpen] = useState(false);
   const { selectedEnv, setEnvironment } = useEnvironment();
   const [shared, setShared] = useState(false);
@@ -156,6 +157,10 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
       setTimeout(() => setShared(false), 2000);
     }
   };
+
+  // A newcomer opens the first lesson at once; anyone with progress, a career path or an account finds their dashboard.
+  const isNewcomer = !user && !followedPath && !hasAnyProgress(progress);
+  const startPath = localizePath(isNewcomer ? FIRST_LESSON_PATH : '/app', locale);
 
   const envMeta = ENV_META[selectedEnv];
   const envIndex = ENVIRONMENTS.indexOf(selectedEnv);
@@ -241,13 +246,11 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
               <span className="hidden sm:inline">{t.nav.login}</span>
             </Button>
           )}
-          <Button
-            variant="emerald-nav"
-            size="nav-pill"
-            onClick={() => navigate(localizePath('/app', locale))}
-            className="group gap-1 sm:gap-1.5 shrink-0"
-          >
-            {t.nav.start} <ChevronRight size={14} className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+          {/* A real link: it already works in the served HTML, before React starts. */}
+          <Button asChild variant="emerald-nav" size="nav-pill" className="group gap-1 sm:gap-1.5 shrink-0">
+            <Link to={startPath}>
+              {t.nav.start} <ChevronRight size={14} className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+            </Link>
           </Button>
         </div>
       </nav>
@@ -280,17 +283,13 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
 
           {/* CTAs — right under the promise, so the way in is on the first screen, phone included */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 mb-12 md:mb-14">
-            <Button
-              variant="emerald"
-              size="cta-hero"
-              onClick={() => navigate(localizePath('/app', locale))}
-              aria-label={t.hero.ctaAria}
-              className="group px-5 sm:px-8 shadow-lg shadow-emerald-500/20"
-            >
-              {/* Under 360 px the label alone fills the button: the two icons would be pushed against its edges. */}
-              <Terminal size={18} className="max-[359px]:hidden" aria-hidden="true" />
-              {t.hero.cta}
-              <ChevronRight size={16} className="max-[359px]:hidden transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+            <Button asChild variant="emerald" size="cta-hero" className="group px-5 sm:px-8 shadow-lg shadow-emerald-500/20">
+              <Link to={startPath} aria-label={t.hero.ctaAria}>
+                {/* Under 360 px the label alone fills the button: the two icons would be pushed against its edges. */}
+                <Terminal size={18} className="max-[359px]:hidden" aria-hidden="true" />
+                {t.hero.cta}
+                <ChevronRight size={16} className="max-[359px]:hidden transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              </Link>
             </Button>
             <Button asChild variant="ghost-gh" size="cta-hero" className="px-5 sm:px-8 font-medium">
               <Link to={localizePath('/parcours', locale)}>
