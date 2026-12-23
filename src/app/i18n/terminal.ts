@@ -387,9 +387,15 @@ const ENGINE: Entry[] = [
     'Sur un vrai système, {0} --help affiche le mode d\'emploi complet de {1}. Ici, la page Référence en donne l\'essentiel, avec des exemples à essayer.',
     'On a real system, {0} --help prints the full usage of {1}. Here, the Reference page gives the essentials, with examples to try.',
   ],
+  ['Cette écriture de sed n\'est pas simulée dans ce terminal d\'entraînement. Elle fonctionne dans un vrai terminal.', 'This way of writing sed is not simulated in this practice terminal. It works in a real terminal.'],
+  ['Cette écriture de awk n\'est pas simulée dans ce terminal d\'entraînement. Elle fonctionne dans un vrai terminal.', 'This way of writing awk is not simulated in this practice terminal. It works in a real terminal.'],
   [
-    'Sur un vrai système, {0} --version affiche sa version et sa licence. Ce terminal d\'entraînement imite GNU {1}.',
-    'On a real system, {0} --version prints its version and licence. This practice terminal imitates GNU {1}.',
+    'Ce programme awk travaille trop longtemps pour ce terminal d\'entraînement : il s\'arrête ici. Une boucle ne se termine peut-être jamais.',
+    'This awk program works too long for this practice terminal, so it stops here. One of its loops may never end.',
+  ],
+  [
+    'Sur un vrai système, {0} --version affiche sa version et sa licence. Ce terminal d\'entraînement imite {1}.',
+    'On a real system, {0} --version prints its version and licence. This practice terminal imitates {1}.',
   ],
   [
     '{0} attend du texte tapé au clavier quand il n\'a ni fichier ni pipe. Donnez-lui un fichier ({1} fichier.txt) ou la sortie d\'une autre commande (cat fichier.txt | {2}).',

@@ -41,7 +41,7 @@ export const notSimulated = (cmd: string, option: string): TextToolResult => ({
 export function helpNote(cmd: string, option: 'help' | 'version'): TextToolResult {
   const text = option === 'help'
     ? `Sur un vrai système, ${cmd} --help affiche le mode d'emploi complet de ${cmd}. Ici, la page Référence en donne l'essentiel, avec des exemples à essayer.`
-    : `Sur un vrai système, ${cmd} --version affiche sa version et sa licence. Ce terminal d'entraînement imite GNU ${cmd === 'find' || cmd === 'xargs' ? 'findutils 4.9' : cmd === 'grep' ? 'grep 3.11' : cmd === 'diff' ? 'diffutils 3.10' : cmd === 'strings' ? 'binutils 2.42' : 'coreutils 9.4'}.`;
+    : `Sur un vrai système, ${cmd} --version affiche sa version et sa licence. Ce terminal d'entraînement imite ${cmd === 'awk' ? 'mawk 1.3.4' : `GNU ${cmd === 'find' || cmd === 'xargs' ? 'findutils 4.9' : cmd === 'grep' ? 'grep 3.11' : cmd === 'diff' ? 'diffutils 3.10' : cmd === 'strings' ? 'binutils 2.42' : cmd === 'sed' ? 'sed 4.9' : 'coreutils 9.4'}`}.`;
   return { lines: [{ text, type: 'info' }], status: 0 };
 }
 

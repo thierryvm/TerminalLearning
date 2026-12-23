@@ -39,7 +39,7 @@ const SUPPORTED_ENVS = ['linux', 'macos', 'windows'] as const;
  * What the simulated terminal does and does not do. Replayed against the
  * engine in platformContext.test.ts, so this cannot drift from it.
  */
-export const NOT_SIMULATED_COMMANDS = ['less', 'awk', 'vim', 'nano', 'jq', 'docker'] as const;
+export const NOT_SIMULATED_COMMANDS = ['less', 'vim', 'nano', 'jq', 'docker'] as const;
 
 const FACTS: readonly string[] = [
   'How it works:',
@@ -47,7 +47,8 @@ const FACTS: readonly string[] = [
   '  * Free, no account needed; an account only saves the work across devices.',
   '  * Other pages: /app/reference (command reference), /parcours (career paths, each ending with an exam), /et-apres (what to do next, real labs), /app/settings (AI tutor key and model).',
   'Simulated terminal (runs in the page, never touches the real computer):',
-  `  * Not simulated: loops, conditions and functions in scripts, ${NOT_SIMULATED_COMMANDS.join(', ')}. They exist on a real machine.`,
+  `  * Not simulated: case and select in bash and zsh, switch and try in PowerShell, ${NOT_SIMULATED_COMMANDS.join(', ')}. They exist on a real machine.`,
+  '  * Simulated in part, for a beginner: conditions, loops and functions in scripts, sed, awk, and the CSV commands of PowerShell (Import-Csv, Group-Object, Measure-Object).',
   `  * Windows is PowerShell. Absent there, as on a real one: ${[...UNIX_ONLY].map(([unix, powershell]) => `${unix} (instead: ${powershell})`).join('; ')}.`,
 ];
 

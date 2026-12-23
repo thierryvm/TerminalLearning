@@ -1,4 +1,5 @@
 import { grepPattern } from './grepPattern';
+import { affordsPattern } from './patternWork';
 import { MAX_PS_LIST, PsError, PsNotSimulated, psList, psNumberOf, psText, psTruth, type PsValue } from './psValue';
 
 /** The operators of PowerShell on values: `+`, `-eq`, `-like`, `-replace`, `-f`… Texts are compared without case. */
@@ -13,7 +14,7 @@ const order = (a: PsValue, b: PsValue, exact: boolean): number => {
 const equal = (a: PsValue, b: PsValue, exact: boolean): boolean => {
   if (a === null || b === null) return a === b;
   if (typeof a === 'boolean') return a === psTruth(b);
-  if (typeof a === 'number' && typeof b === 'string' && !/^\s*[-+]?(?:\d+(?:\.\d*)?|\.\d+)?\s*$/.test(b)) return false;
+  if (typeof a === 'number' && typeof b === 'string' && !/^\s*[-+]?(?:\d[\d,]*(?:\.\d*)?|\.\d+)?\s*$/.test(b)) return false;
   return order(a, b, exact) === 0;
 };
 
@@ -37,19 +38,8 @@ export function psLike(text: string, pattern: string, exact = false): boolean {
   return k === p.length;
 }
 
-/**
- * A pattern such as `(a|a)*b` or `.*.*b` can take a browser minutes on a long text:
- * the worst number of steps is counted first, for the whole typed line.
- */
-const MAX_WORK = 100_000_000;
-let work = 0;
-export const resetPsWork = (): void => { work = 0; };
 function afford(source: string, length: number): void {
-  const s = source.replace(/\\./g, 'a').replace(/\[\^?\]?[^\]]*\]/g, 'a').replace(/\(\?[:=!]/g, '(');
-  const open = s.match(/[*+]|\{\d+,\d*\}/g)?.length ?? 0;
-  if (length > 15 && /[|*+?{][\s\S]*\)(?:[*+]|\{\d+,)/.test(s)) throw new PsNotSimulated();
-  work += (length + 1) ** (open + (s.startsWith('^') ? 0 : 1));
-  if (work > MAX_WORK) throw new PsNotSimulated();
+  if (!affordsPattern(source, length)) throw new PsNotSimulated();
 }
 
 function compile(pattern: string, exact: boolean, all: string): RegExp {
@@ -127,6 +117,34 @@ export function psCompare(name: string, a: PsValue, b: PsValue): PsValue {
     // On the left, a list is filtered: `1, 2, 3 -gt 1` gives 2 and 3.
     default: return Array.isArray(a) ? a.filter((v) => COMPARE[op](v, b, exact)) : COMPARE[op](a, b, exact);
   }
+}
+
+/** An exact half goes to the even digit, as .NET rounds it: 2.5 is 2, 111.375 is 111.38. */
+function rounded(n: number, digits: number): number {
+  const exact = n.toFixed(digits + 40);
+  const at = exact.length - 40;
+  if (!/^50*$/.test(exact.slice(at))) return Number(n.toFixed(digits));
+  const down = exact.slice(0, at).replace(/\.$/, '');
+  return Number(down[down.length - 1]) % 2 === 0 ? Number(down) : Number(n.toFixed(digits)) === Number(down) ? Number(down) + Math.sign(n) * 10 ** -digits : Number(n.toFixed(digits));
+}
+
+/** `[math]::Round(12.345, 2)` and its simplest neighbours. */
+export function psMath(name: string, args: PsValue[]): PsValue {
+  const [a, b] = args.map((v) => psNumberOf(v, 'System.Double'));
+  const one = args.length === 1;
+  switch (name.toLowerCase()) {
+    case 'round': {
+      if (a === undefined || args.length > 2 || (b !== undefined && !(Number.isInteger(b) && b >= 0 && b <= 15)) || Math.abs(a) >= 1e21) throw new PsNotSimulated();
+      return rounded(a, b ?? 0) || 0;
+    }
+    case 'floor': if (one) return Math.floor(a) || 0; break;
+    case 'ceiling': if (one) return Math.ceil(a) || 0; break;
+    case 'truncate': if (one) return Math.trunc(a) || 0; break;
+    case 'abs': if (one) return Math.abs(a); break;
+    case 'max': if (args.length === 2) return Math.max(a, b); break;
+    case 'min': if (args.length === 2) return Math.min(a, b); break;
+  }
+  throw new PsNotSimulated();
 }
 
 /** `+`, `-`, `*`, `/`, `%`, `..`, `f`: what stands on the left decides (a text is joined, a number added). */

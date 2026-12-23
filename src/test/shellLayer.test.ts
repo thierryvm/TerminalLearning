@@ -229,7 +229,7 @@ describe('pipelines', () => {
   });
 
   it('a text tool the simulator lacks says so and lets the text through', () => {
-    const { last } = run('linux', 'echo abc | sed s/a/b/');
+    const { last } = run('linux', 'echo abc | tr a b');
     expect(errors(last)).toEqual([]);
     expect(last[0]).toEqual({ text: 'abc', type: 'output' });
     expect(last[1].type).toBe('info');

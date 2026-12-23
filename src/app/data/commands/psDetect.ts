@@ -1,4 +1,5 @@
 import { needsPsPipeline } from './psPipeline';
+import { readPsReplace } from './psReplace';
 import { psSplit } from './psSyntax';
 
 /**
@@ -16,6 +17,12 @@ const MEMBER = new RegExp(String.raw`(?:^|[\s(,;=])\$${NAMED}(?:\.[A-Za-z]|\[)`,
 const OPERATION = new RegExp(String.raw`^(?:\$${NAMED}|\$(?:true|false|null)|-?\d+(?:\.\d+)?|""|\[(?:int|string|double|bool)\]\S+|\(\s*[$\d"(][^()]*\))\s*(?:$|[-+*/%,[]|\.\.|\.\w)`, 'i');
 const LISTED = /^\(\s*(?:get-childitem|gci|ls|dir|get-item|gi)(?=[\s)])[^|]*\)(?:\.(?:name|basename|extension|fullname|length)|\[)/i;
 const BRACKET = /\s\(\s*(?:\$|"|\d)|^write-host\s[^(]*\(/i;
+
+/** Columns of a CSV file are values. */
+const CSV = /(?:^|[\s(|;{=])(?:import-csv|ipcsv|convertfrom-csv|convertto-csv|export-csv|epcsv)(?=\s|$)/i;
+
+/** `(Get-Content f)[1]`: one line of a file. */
+const LINE_OF = /(?:^|[\s;=])\(\s*(?:get-content|gc|cat|type)\s[^()|]*\)\[/i;
 
 /** The line with its texts emptied: what they hold is not code. */
 function withoutTexts(line: string): string {
@@ -38,7 +45,11 @@ export function needsPsRun(line: string): boolean {
   if (!/^\$env:/i.test(line) && /"[^"]*`[nt"`]/.test(line)) return true;
   // `"$($f.Name)"`: the engine runs what a `$(…)` holds as a line of its own.
   const code = withoutTexts(line);
+  const replaced = /^\(\s*(?:get-content|gc|cat|type)\s/i.test(line) ? readPsReplace(psSplit(line, '|')[0]) : null;
+  // `-replace 'port=\d+', …` or `.Replace('a', 'b')`: more than plain texts.
+  if (replaced && 'refused' in replaced && replaced.refused !== 'quotes') return true;
   if (KEYWORD.test(code) || ASSIGNS.test(code)) return true;
+  if (CSV.test(line.replace(/'[^']*'/g, "''")) || LINE_OF.test(code)) return true;
   // Each command of the line: `$x; 3 -gt 2`.
   const parts = psSplit(line, ';').map((p) => p.trim());
   return parts.some(needsValues);
