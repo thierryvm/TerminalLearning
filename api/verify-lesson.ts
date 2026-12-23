@@ -155,6 +155,16 @@ export const EXAM_IDS: ReadonlySet<string> = new Set([
   'support-informatique-n2',
   'creatifs-bureautique-n2',
   'enseignants-etudiants-n2',
+  'developpeur-n2',
+  'admin-systeme-devops-n2',
+  'cybersecurite-n2',
+  'hacking-ethique-n2',
+]);
+/** The épreuves of the server paths exist on Linux only; the others on the three systems. */
+export const LINUX_ONLY_EXAMS: ReadonlySet<string> = new Set([
+  'admin-systeme-devops-n2',
+  'cybersecurite-n2',
+  'hacking-ethique-n2',
 ]);
 const MAX_ATTEMPT = 9999;
 
@@ -164,6 +174,7 @@ export function parseExamInput(body: unknown): ExamInput | null {
   if (typeof examId !== 'string' || !EXAM_IDS.has(examId)) return null;
   if (typeof attempt !== 'number' || !Number.isInteger(attempt) || attempt < 0 || attempt > MAX_ATTEMPT) return null;
   if (typeof env !== 'string' || !ENVS.has(env)) return null;
+  if (LINUX_ONLY_EXAMS.has(examId) && env !== 'linux') return null;
   if (!Array.isArray(commands) || commands.length === 0 || commands.length > MAX_COMMANDS) return null;
   if (!commands.every((c) => typeof c === 'string' && c.length <= MAX_COMMAND_LENGTH)) return null;
   if (!validAccount(account)) return null;

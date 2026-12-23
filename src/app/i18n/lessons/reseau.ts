@@ -13,7 +13,7 @@ export const RESEAU_EN: ModuleBody = {
         },
         {
           content:
-            '$ ping google.com\nPING google.com: 56 data bytes\n64 bytes from google.com: icmp_seq=0 ttl=54 time=12.3 ms\n64 bytes from google.com: icmp_seq=1 ttl=54 time=11.8 ms\n\n--- google.com ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss',
+            '$ ping google.com\nPING google.com (142.250.74.46): 56 data bytes\n64 bytes from google.com: icmp_seq=0 ttl=54 time=12.3 ms\n64 bytes from google.com: icmp_seq=1 ttl=54 time=11.8 ms\n\n--- google.com ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss',
           label: 'Example (Linux/macOS)',
           labelByEnv: {
             windows: 'Example (Windows)',

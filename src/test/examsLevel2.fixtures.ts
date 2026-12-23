@@ -7,7 +7,10 @@
 import type { ExamRun } from '@/app/data/exams/exam';
 import { createInitialState } from '@/app/data/terminalEngine';
 import { processesOf } from '@/app/data/commands/processes';
-import { readTree } from '@/app/data/commands/gitTree';
+import { fileBytes } from '@/app/data/commands/fileBytes';
+import { nodeAt, readTree } from '@/app/data/commands/gitTree';
+import { fingerprintLine, hostKey } from '@/app/data/commands/sshKeygen';
+import { SERVER_SOLUTIONS } from './examsServer.fixtures';
 
 type Env = 'linux' | 'macos' | 'windows';
 export interface Seen {
@@ -20,6 +23,18 @@ export interface Seen {
   hog: number;
   pidOf: (name: string) => number;
   writable: string;
+  /** Id of the commit of `repo` that carries this message. */
+  commitOf: (repo: string, message: string) => string;
+  /** The sub-folder whose files weigh the most. */
+  biggest: (folder: string) => string;
+  /** The running program that programmes-habituels.txt does not list. */
+  stranger: number;
+  /** The first file whose content matches. */
+  holding: (re: RegExp) => string;
+  /** The server whose key is not the one of serveurs.txt. */
+  impostor: string;
+  /** What robots.txt asks not to look at. */
+  hiddenPage: string;
 }
 
 export function look(run: ExamRun, env: Env): Seen {
@@ -32,12 +47,33 @@ export function look(run: ExamRun, env: Env): Seen {
     if (next?.type !== 'directory') break;
     dir = next;
   }
+  const robotsFile = nodeAt(state.root, ['var', 'www', 'site', 'robots.txt']);
+  const robots = robotsFile?.type === 'file' ? robotsFile.content : '';
   return {
     site: run.site,
     files,
     says: (task) => run.tasks.find((t) => t.id === task)?.text.fr ?? '',
     hog: [...procs].sort((a, b) => (b.load?.cpu ?? 0) - (a.load?.cpu ?? 0))[0].pid,
     pidOf: (name) => procs.find((p) => p.name === name)?.pid ?? 0,
+    commitOf: (repo, message) => {
+      const git = [state.git, ...(state.otherRepos ?? [])].find((g) => g?.repoPath?.[g.repoPath.length - 1] === repo);
+      return git?.commits.find((c) => c.message === message)?.hash.slice(0, 7) ?? '';
+    },
+    biggest: (folder) => {
+      const total = new Map<string, number>();
+      for (const [p, content] of Object.entries(files)) {
+        const [top, sub] = p.split('/');
+        if (top === folder && sub) total.set(sub, (total.get(sub) ?? 0) + fileBytes(content.trimEnd(), false));
+      }
+      return [...total].sort((a, b) => b[1] - a[1])[0]?.[0] ?? '';
+    },
+    stranger: procs.find((p) => !(files['programmes-habituels.txt'] ?? '').split('\n').includes(p.name))?.pid ?? 0,
+    holding: (re) => Object.keys(files).find((p) => re.test(files[p])) ?? '',
+    impostor: (files['serveurs.txt'] ?? '').split('\n').map((l) => l.split(/\s+/)).find(([name, print]) => {
+      const key = state.activity?.hosts?.[name]?.key;
+      return key !== undefined && !fingerprintLine(hostKey(key))?.includes(print);
+    })?.[0] ?? '',
+    hiddenPage: /Disallow: \/(\S+)/.exec(robots)?.[1] ?? '',
     writable: Object.keys(dir.children).find((n) => dir.children[n].permissions === '-rw-rw-rw-') ?? '',
   };
 }
@@ -48,6 +84,7 @@ const find = (s: Seen, re: RegExp) => Object.keys(s.files).find((p) => re.test(p
 export type Answer = Record<string, string[]>;
 
 export const SOLUTIONS: Record<string, (s: Seen, env: Env) => Answer> = {
+  ...SERVER_SOLUTIONS,
   'data-n2': (_s, env) => env === 'windows'
     ? {
         lignes: ['(Get-Content ventes.csv | Select-Object -Skip 1).Count > rendu/lignes.txt'],

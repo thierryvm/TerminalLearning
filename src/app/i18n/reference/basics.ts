@@ -203,7 +203,7 @@ export const lecture: CategoryEn = {
       ],
     },
     sha256sum: {
-      syntax: 'sha256sum file...',
+      syntax: 'sha256sum [-c] file...',
       summary: 'Compute the SHA-256 fingerprint of a file',
       errors: [
         'Mixing up fingerprint and encryption: a fingerprint cannot be "decrypted", it checks that a file has not changed.',

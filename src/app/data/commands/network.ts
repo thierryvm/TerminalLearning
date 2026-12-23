@@ -187,7 +187,7 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
       }
       return {
         lines: [
-          { text: `PING ${host}: 56 data bytes`, type: 'output' },
+          { text: `PING ${host} (${ip}): 56 data bytes`, type: 'output' },
           ...Array.from({ length: count }, (_, i) => ({ text: `64 bytes from ${host}: icmp_seq=${i} ttl=54 time=${UNIX_TIMES[i % UNIX_TIMES.length]} ms`, type: 'output' as const })),
           { text: `--- ${host} ping statistics ---`, type: 'output' },
           { text: `${count} packets transmitted, ${count} received, 0% packet loss`, type: 'success' },
@@ -359,6 +359,14 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
       };
     }
 
+    // The same request, but the answer alone comes out.
+    case 'invoke-restmethod':
+    case 'irm': {
+      const answer = handleNetwork('iwr', args, newState, env, io);
+      const text = (l: string) => l.replace(/^(?:Usage: )?Invoke-WebRequest\b/, (m) => m.replace('Invoke-WebRequest', 'Invoke-RestMethod')).replace(/^Content {11}: /, '');
+      return { ...answer, lines: answer.lines.map((l) => ({ ...l, text: text(l.text) })).filter((l) => !/^Status(?:Code {8}|Description ): /.test(l.text)) };
+    }
+
     case 'invoke-webrequest':
     case 'iwr': {
       const lower = args.map((a) => a.toLowerCase());
@@ -485,6 +493,6 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
 }
 
 export const NETWORK_COMMANDS = new Set([
-  'ping', 'curl', 'wget', 'invoke-webrequest', 'iwr',
+  'ping', 'curl', 'wget', 'invoke-webrequest', 'iwr', 'invoke-restmethod', 'irm',
   'nslookup', 'dig', 'resolve-dnsname', 'ssh', 'ssh-keygen', 'ssh-copy-id', 'ssh-keyscan', 'scp',
 ]);

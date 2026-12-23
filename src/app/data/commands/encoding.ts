@@ -127,18 +127,64 @@ export function sha256Hex(data: Uint8Array): string {
 }
 
 const SHA_SPEC: OptionSpec = {
-  flags: '',
+  flags: 'c',
   valued: '',
-  unsupported: 'cbt',
-  long: {},
-  unsupportedLong: ['check', 'binary', 'text', 'tag', 'quiet', 'status', 'strict', 'warn', 'zero', 'ignore-missing'],
+  unsupported: 'bt',
+  long: { check: { key: 'c', valued: false }, quiet: { key: 'quiet', valued: false } },
+  unsupportedLong: ['binary', 'text', 'tag', 'status', 'strict', 'warn', 'zero', 'ignore-missing'],
 };
+
+/**
+ * `sha256sum -c list`: compares each file of the list with its fingerprint, as
+ * coreutils 9.4 does. The verdicts go to the output, the warnings to the errors.
+ */
+function checkSums(cmd: 'sha256sum' | 'shasum', lists: string[], stdin: string | undefined, read: ReadText, quiet: boolean): TextToolResult {
+  const lines: OutputLine[] = [];
+  let status = 0;
+  for (const list of lists.length ? lists : ['-']) {
+    const sheet = list === '-' ? { content: stdin ?? '' } : read(list);
+    if ('error' in sheet) {
+      lines.push(...err(`${cmd}: ${list}: ${readFailure(sheet.error)}`));
+      status = 1;
+      continue;
+    }
+    const count = { bad: 0, unread: 0, wrong: 0, good: 0 };
+    for (const row of sheet.content.split('\n').filter((l) => l !== '' && !l.startsWith('#'))) {
+      const [, print, name] = /^\s*([0-9a-f]{64}) [ *](.+)$/i.exec(row) ?? [];
+      if (!print) { count.bad++; continue; }
+      const file = read(name);
+      if ('error' in file) {
+        count.unread++;
+        lines.push(...err(`${cmd}: ${name}: ${readFailure(file.error)}`), ...out([`${name}: FAILED open or read`]));
+        continue;
+      }
+      const same = sha256Hex(storedBytes(file.content)) === print.toLowerCase();
+      count[same ? 'good' : 'wrong']++;
+      if (!same || !quiet) lines.push(...out([`${name}: ${same ? 'OK' : 'FAILED'}`]));
+    }
+    if (count.good + count.wrong + count.unread === 0) {
+      const [source, kind] = cmd === 'shasum' ? ['standard input', 'SHA checksum'] : ["'standard input'", 'checksum'];
+      lines.push(...err(`${cmd}: ${list === '-' ? source : list}: no properly formatted ${kind} lines found`));
+      status = 1;
+      continue;
+    }
+    const warn = (n: number, one: string, many: string) => { if (n) lines.push(...err(`${cmd}: WARNING: ${n} ${n === 1 ? one : many}`)); };
+    warn(count.bad, 'line is improperly formatted', 'lines are improperly formatted');
+    warn(count.unread, 'listed file could not be read', 'listed files could not be read');
+    warn(count.wrong, 'computed checksum did NOT match', 'computed checksums did NOT match');
+    if (count.unread || count.wrong) status = 1;
+  }
+  return { lines, status };
+}
 
 export function runSha256sum(args: string[], stdin: string | undefined, read: ReadText, openEnded = false): TextToolResult {
   const parsed = getopt('sha256sum', args, SHA_SPEC);
   if ('status' in parsed) return parsed;
   const waiting = waitsForKeyboard('sha256sum', parsed.operands, stdin);
   if (waiting) return waiting;
+  const has = (key: string) => parsed.options.some((o) => o.key === key);
+  if (has('c')) return checkSums('sha256sum', parsed.operands, stdin, read, has('quiet'));
+  if (has('quiet')) return { lines: err('sha256sum: the --quiet option is meaningful only when verifying checksums', "Try 'sha256sum --help' for more information."), status: 1 };
   const lines: OutputLine[] = [];
   let status = 0;
   for (const name of parsed.operands.length ? parsed.operands : ['-']) {
@@ -157,11 +203,11 @@ export function runSha256sum(args: string[], stdin: string | undefined, read: Re
 // ─── shasum ──────────────────────────────────────────────────────────────────
 
 const SHASUM_SPEC: OptionSpec = {
-  flags: '',
+  flags: 'cq',
   valued: 'a',
-  unsupported: 'bctUqsw0',
-  long: { algorithm: { key: 'a', valued: true } },
-  unsupportedLong: ['binary', 'check', 'text', 'tag', 'UNIVERSAL', '01', 'quiet', 'status', 'strict', 'warn', 'ignore-missing'],
+  unsupported: 'btUsw0',
+  long: { algorithm: { key: 'a', valued: true }, check: { key: 'c', valued: false }, quiet: { key: 'q', valued: false } },
+  unsupportedLong: ['binary', 'text', 'tag', 'UNIVERSAL', '01', 'status', 'strict', 'warn', 'ignore-missing'],
 };
 const SHASUM_ALGORITHMS = ['1', '224', '256', '384', '512', '512224', '512256'];
 
@@ -177,10 +223,13 @@ export function runShasum(args: string[], stdin: string | undefined, read: ReadT
   if (!SHASUM_ALGORITHMS.includes(algorithm)) {
     return { lines: err('shasum: Unrecognized algorithm', 'Type shasum -h for help'), status: 1 };
   }
+  const waiting = waitsForKeyboard('shasum', parsed.operands, stdin);
+  // The length of each fingerprint names its algorithm: `-c` needs no `-a`.
+  if (parsed.options.some((o) => o.key === 'c')) return waiting ?? checkSums('shasum', parsed.operands, stdin, read, parsed.options.some((o) => o.key === 'q'));
+  if (parsed.options.some((o) => o.key === 'q')) return { lines: err('shasum: --quiet option used only when verifying checksums', 'Type shasum -h for help'), status: 1 };
   if (algorithm !== '256') {
     return { lines: [{ text: 'Ce terminal d\'entraînement ne calcule que SHA-256 : tapez shasum -a 256 fichier.', type: 'info' }], status: 0 };
   }
-  const waiting = waitsForKeyboard('shasum', parsed.operands, stdin);
   if (waiting) return waiting;
   const lines: OutputLine[] = [];
   let status = 0;

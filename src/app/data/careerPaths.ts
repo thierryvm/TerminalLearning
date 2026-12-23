@@ -227,7 +227,6 @@ export const CAREER_PATHS: readonly CareerPath[] = [
       { moduleId: 'securite-reseau', lessons: ['adresses-reseau', 'ports-exposes', 'dns-domaines-trompeurs', 'empreinte-serveur', 'pare-feu', 'mission-reseau'], why: 'Lire une machine depuis le réseau, démasquer un faux expéditeur ou un faux serveur, puis refermer les portes.' },
     ],
     upcoming: [
-      'Épreuve Reconnaissance : 8 drapeaux à capturer, puis 3 failles à réparer',
       'Épreuve Élévation et rapport, puis certificat',
     ],
     mission: {

@@ -5,6 +5,18 @@
 
 ---
 
+## 🛠️ 23 décembre 2026 — Huit métiers, huit épreuves
+
+*Épreuves de niveau 2 · Développeur, Admin système, Cybersécurité, Hacking éthique · français et anglais*
+
+**Le défi :** les quatre métiers les plus techniques n'avaient pas encore leur épreuve. On n'y range pas des fichiers : on répare un dépôt, un serveur ou un poste, et l'erreur se voit dans l'état de la machine.
+
+**La décision :** quatre cas de travail. Un correctif à livrer avant midi avec une branche en conflit, une astreinte après une mauvaise nuit, un poste suspect à inspecter, une mission de reconnaissance avec sept drapeaux et trois portes à refermer. Développeur se passe sur les trois systèmes, les autres sous Linux, là où le métier se pratique. Un relecteur a essayé environ 420 commandes : le terminal sait maintenant enregistrer un seul fichier avec `git commit`, vérifier une liste d'empreintes avec `sha256sum -c`, et lancer un programme par son nom quand son dossier est dans le `PATH`.
+
+**L'impact :** chaque parcours métier se valide jusqu'au niveau 2. Le niveau 3 vient ensuite.
+
+---
+
 ## 🎯 23 décembre 2026 — Prouver son niveau, métier par métier
 
 *Épreuves de niveau 2 · Data, Créatifs, Support, Enseignants · français et anglais · trois systèmes*

@@ -817,6 +817,8 @@ const GIT: Entry[] = [
   ['Un conflit pendant git rebase', 'A conflict during git rebase'],
   ['L\'option {0}{1} de git restore', 'The {0}{1} option of git restore'],
   ['L\'option {0}{1} de git log', 'The {0}{1} option of git log'],
+  ['Autant de -C sur une ligne git', 'That many -C on one git line'],
+  ['L\'option -{0} de git commit avec un nom de fichier', 'The -{0} option of git commit with a file name'],
   ['L\'option {0}{1} de git push', 'The {0}{1} option of git push'],
   ['L\'option {0}{1} de git show', 'The {0}{1} option of git show'],
   ['L\'option {0} de git remote set-url', 'The {0} option of git remote set-url'],

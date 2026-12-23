@@ -313,7 +313,7 @@ const baseCatalogue: BaseCategory[] = [
           { environment: 'linux', command: 'sha256sum fichier.txt' },
         ],
         compatibility: ['linux'],
-        syntax: 'sha256sum fichier...',
+        syntax: 'sha256sum [-c] fichier...',
         summary: 'Calculer l’empreinte SHA-256 d’un fichier',
         commonErrors: [
           'Confondre empreinte et chiffrement : une empreinte ne se « déchiffre » pas, elle sert à vérifier qu’un fichier n’a pas changé.',

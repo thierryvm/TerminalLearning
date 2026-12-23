@@ -858,6 +858,8 @@ What remained was proving one's level. We wrote four exams, one per job, with th
 
 So two reviewers sat the exams without knowing them. One sorted processes in a way our PowerShell did not understand. The other hid the temporary files in a folder instead of deleting them, and the exam congratulated them. Unfair marking discourages, naive marking is worth nothing. Each of their answers became a test.
 
+For the four technical jobs, the same method taught the same lesson, in a funnier way. Our Git told a stuck learner: "type this command". The learner typed it. Git repeated the same advice, word for word. A terminal that gives advice should at least listen to it.
+
 ---
 
 ## Open epilogue

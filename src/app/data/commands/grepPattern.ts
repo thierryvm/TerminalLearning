@@ -199,7 +199,7 @@ function groupStart(source: string): number {
   return escaped(i - 1) ? i - 2 : i - 1;
 }
 
-export interface PatternOptions { dialect: GrepDialect; ignoreCase?: boolean; word?: boolean; line?: boolean; mac?: boolean }
+export interface PatternOptions { dialect: GrepDialect; ignoreCase?: boolean; word?: boolean; line?: boolean; mac?: boolean; /** `grep -P`: `\\K` has a meaning. */ pcre?: boolean }
 
 /** One regular expression for all the patterns (`-e a -e b`), or grep's own error message. */
 /**
@@ -227,10 +227,16 @@ function repeatsInsideRepeat(source: string): boolean {
   return false;
 }
 
+/** PCRE's `\\K` (`grep -oP 'code=\\K\\d+'`): what comes before must be there, but is not part of the match. */
+function keptPart(pattern: string): string {
+  const cut = /^((?:[^\\]|\\[^K])*)\\K([\s\S]*)$/.exec(pattern);
+  return cut && !/[|()]/.test(cut[1]) ? `(?<=${cut[1]})(?:${cut[2]})` : pattern;
+}
+
 export function grepPattern(patterns: string[], o: PatternOptions): PatternResult {
   const parts: string[] = [];
   for (const pattern of patterns) {
-    if (o.dialect === 'js') parts.push(pattern);
+    if (o.dialect === 'js') parts.push(o.pcre ? keptPart(pattern) : pattern);
     else if (o.dialect === 'fixed') parts.push([...pattern].map(literal).join(''));
     else {
       const t = posix(pattern, o.dialect === 'extended', Boolean(o.mac));

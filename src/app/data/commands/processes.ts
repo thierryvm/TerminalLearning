@@ -250,7 +250,7 @@ export const loadedTopRows = (state: TerminalState): string[] =>
   processesOf(state)
     .flatMap((p) => (p.load ? [{ p, load: p.load }] : []))
     .sort((a, b) => b.load.cpu - a.load.cpu)
-    .map(({ p, load }) => `${String(p.pid).padStart(5)} ${state.user}      20   0 ${String(residentKb(p) * 3).padStart(7)} ${String(residentKb(p)).padStart(6)}  10000 ${load.cpu > 50 ? 'R' : 'S'} ${load.cpu.toFixed(1).padStart(5)} ${load.mem.toFixed(1).padStart(5)} ${(`${minutesSeconds(cpuSeconds(p))}.00`).padStart(9)} ${p.name}`);
+    .map(({ p, load }) => `${String(p.pid).padStart(5)} ${(p.account ?? (p.owner === 'root' ? 'root' : state.user)).padEnd(8)}  20   0 ${String(residentKb(p) * 3).padStart(7)} ${String(residentKb(p)).padStart(6)}  10000 ${load.cpu > 50 ? 'R' : 'S'} ${load.cpu.toFixed(1).padStart(5)} ${load.mem.toFixed(1).padStart(5)} ${(`${minutesSeconds(cpuSeconds(p))}.00`).padStart(9)} ${p.name}`);
 
 /** Columns `ps aux --sort=` knows here, by the names of procps. */
 const SORT_COLUMNS: Record<string, number> = { pid: 1, '%cpu': 2, pcpu: 2, '%mem': 3, pmem: 3, vsz: 4, vsize: 4, rss: 5, rssize: 5 };

@@ -7,25 +7,9 @@ import { describe, expect, it } from 'vitest';
 import { seedOf } from '@/app/data/exams/exam';
 import { ranked } from '@/app/data/exams/kit';
 import { findExam } from '@/app/data/exams/registry';
-import { startOf, replayRun } from '@/lib/verify/replayExam';
+import { startOf } from '@/lib/verify/replayExam';
 import { look, type Seen } from './examsLevel2.fixtures';
-
-type Env = 'linux' | 'macos' | 'windows';
-
-/** Whether `task` is met once these lines are typed in the work folder. */
-function meets(id: string, env: Env, task: string, lines: (s: Seen) => string[], attempt = 0): boolean {
-  const run = findExam(id)?.open(seedOf(id, 'reviewer', attempt), env);
-  if (!run) throw new Error(id);
-  const state = replayRun(run, env, [`cd ${run.site}`, ...lines(look(run, env))]);
-  return !!state && run.grade(state).met.includes(task);
-}
-
-type Case = [task: string, env: Env, lines: string[] | ((s: Seen) => string[])];
-const typed = (lines: Case[2]) => (typeof lines === 'function' ? lines : () => lines);
-const both = (id: string, right: Case[], wrong: Case[]) => describe(id, () => {
-  it.each(right)('%s on %s: %j is a right answer', (task, env, lines) => expect(meets(id, env, task, typed(lines))).toBe(true));
-  it.each(wrong)('%s on %s: %j is not', (task, env, lines) => expect(meets(id, env, task, typed(lines))).toBe(false));
-});
+import { both, meets } from './examsMeets.fixtures';
 
 const PODIUM = "tail -n +2 ventes.csv | cut -d ';' -f 3 | sort | uniq -c | sort -rn | head -n 3";
 

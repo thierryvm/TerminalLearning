@@ -1,4 +1,4 @@
-import { processesOf, processFigures, psFull, type SimProcess } from './processes';
+import { processesOf, processFigures, psFull, psRows, type SimProcess } from './processes';
 import type { CommandOutput, OutputLine, TerminalState } from './types';
 
 /**
@@ -121,6 +121,28 @@ const HEADS: Record<string, { head: string; width: number; left?: boolean }> = {
   tty: { head: 'TTY', width: 8, left: true }, time: { head: 'TIME', width: 8 }, comm: { head: 'COMMAND', width: 0, left: true }, cmd: { head: 'CMD', width: 0, left: true }, args: { head: 'COMMAND', width: 0, left: true }, rss: { head: 'RSS', width: 5 },
 };
 const NAMES: Record<string, string> = { '%cpu': 'pcpu', '%mem': 'pmem', command: 'args', cpu: 'pcpu', mem: 'pmem' };
+
+/** `ps -u www-data`, `ps -fu root`, `ps -U root -o pid,comm`: the programs of these accounts. */
+export function psOfAccount(args: string[], state: TerminalState): CommandOutput | null {
+  const at = args.findIndex((a) => /^-[A-Za-z]*[uU]$/.test(a));
+  const names = args[at + 1]?.split(',');
+  // `ps -aux`: no name after the letters, that is the BSD form.
+  if (at < 0 || !names || names[0].startsWith('-') || /x/.test(args[at])) return null;
+  const known = new Set(['root', 'www-data', 'nobody', state.user, ...processesOf(state).map((p) => String(processFigures(p, state).user))]);
+  const lost = names.find((n) => !known.has(n));
+  if (lost) return { ...fail('error: user name does not exist'), newState: state };
+  const own = { ...state, processes: processesOf(state).filter((p) => names.includes(String(processFigures(p, state).user))) };
+  const letters = args[at].slice(1, -1);
+  const rest = [...args.slice(0, at), ...args.slice(at + 2)];
+  if (letters && !/^[ef]+$/.test(letters)) return null;
+  const result = rest.some((a) => /^-?[A-Za-z]*o/.test(a)) ? psColumns(rest, own) : null;
+  if (result) return { ...result, newState: state };
+  const full = /f/.test(letters) || rest.includes('-f');
+  // The `ps` that asks belongs to the learner: it is in the list only for their own account.
+  const rows = full ? psFull(own, `ps ${args.join(' ')}`) : psRows(own, false, 'ps');
+  const lines = names.includes(state.user) ? rows : rows.filter((l) => !/ ps(?: .*)?$/.test(l));
+  return { ...out(lines), status: lines.length > 1 ? 0 : 1, newState: state };
+}
 
 /** `ps -eo pid,pcpu,comm --sort=-pcpu`, `ps -C node -o pid=`, `ps -p 2048`; null: another form of `ps`. */
 export function psColumns(args: string[], state: TerminalState): CommandOutput | null {
