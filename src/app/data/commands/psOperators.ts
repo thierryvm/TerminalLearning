@@ -1,12 +1,20 @@
 import { grepPattern } from './grepPattern';
-import { MAX_PS_LIST, PsError, PsNotSimulated, psList, psNumberOf, psText, type PsValue } from './psValue';
+import { MAX_PS_LIST, PsError, PsNotSimulated, psList, psNumberOf, psText, psTruth, type PsValue } from './psValue';
 
 /** The operators of PowerShell on values: `+`, `-eq`, `-like`, `-replace`, `-f`… Texts are compared without case. */
 
 const order = (a: PsValue, b: PsValue, exact: boolean): number => {
-  if (typeof a === 'number' || typeof a === 'boolean') return Math.sign(psNumberOf(a) - psNumberOf(b));
   if (a === null || b === null) return a === b ? 0 : a === null ? -1 : 1;
+  if (typeof a === 'number' || typeof a === 'boolean') return Math.sign(psNumberOf(a) - psNumberOf(b));
   return psText(a).localeCompare(psText(b), 'en', { sensitivity: exact ? 'variant' : 'accent' });
+};
+
+/** `-eq`: two values that cannot be compared are simply different. */
+const equal = (a: PsValue, b: PsValue, exact: boolean): boolean => {
+  if (a === null || b === null) return a === b;
+  if (typeof a === 'boolean') return a === psTruth(b);
+  if (typeof a === 'number' && typeof b === 'string' && !/^\s*[-+]?(?:\d+(?:\.\d*)?|\.\d+)?\s*$/.test(b)) return false;
+  return order(a, b, exact) === 0;
 };
 
 /** `-like`: `*` and `?` only. */
@@ -29,34 +37,58 @@ export function psLike(text: string, pattern: string, exact = false): boolean {
   return k === p.length;
 }
 
-/** The pattern of `-replace` and `-split`: plain text, `\d`, `.`, `^`, `$` and one `+`. */
-function simplePattern(source: string, exact: boolean): RegExp {
-  if (!/^\^?(?:[^\\()[\]{}*+?|^$]|\\[\\().[\]{}*+?|^$dswDSW-])*\+?(?:[^\\()[\]{}*+?|^$]|\\[\\().[\]{}*+?|^$dswDSW-])*\$?$/.test(source)) throw new PsNotSimulated();
-  return new RegExp(source, exact ? 'g' : 'gi');
+/**
+ * A pattern such as `(a|a)*b` or `.*.*b` can take a browser minutes on a long text:
+ * the worst number of steps is counted first, for the whole typed line.
+ */
+const MAX_WORK = 100_000_000;
+let work = 0;
+export const resetPsWork = (): void => { work = 0; };
+function afford(source: string, length: number): void {
+  const s = source.replace(/\\./g, 'a').replace(/\[\^?\]?[^\]]*\]/g, 'a').replace(/\(\?[:=!]/g, '(');
+  const open = s.match(/[*+]|\{\d+,\d*\}/g)?.length ?? 0;
+  if (length > 15 && /[|*+?{][\s\S]*\)(?:[*+]|\{\d+,)/.test(s)) throw new PsNotSimulated();
+  work += (length + 1) ** (open + (s.startsWith('^') ? 0 : 1));
+  if (work > MAX_WORK) throw new PsNotSimulated();
+}
+
+function compile(pattern: string, exact: boolean, all: string): RegExp {
+  const compiled = grepPattern([pattern], { dialect: 'js', ignoreCase: !exact });
+  if (!compiled.ok) throw new PsError(`parsing "${pattern}" - ${compiled.error}`);
+  return new RegExp(compiled.source, `${compiled.flags}${all}`);
 }
 
 function matches(text: string, pattern: string, exact: boolean): boolean {
-  const compiled = grepPattern([pattern], { dialect: 'js', ignoreCase: !exact });
-  if (!compiled.ok) throw new PsError(`parsing "${pattern}" - ${compiled.error}`);
-  return new RegExp(compiled.source, compiled.flags).test(text);
+  afford(pattern, text.length);
+  return compile(pattern, exact, '').test(text);
 }
 
 /** `'{0:D3}.txt' -f 7`: a number padded with zeros, or the value as it is. */
 function format(text: string, values: PsValue[]): string {
-  return text.replace(/\{\{|\}\}|\{(\d+)(?::([^{}]*))?\}/g, (all, at?: string, how?: string) => {
+  return text.replace(/\{\{|\}\}|\{(\d+)(?:,(-?\d{1,3}))?(?::([^{}]*))?\}/g, (all, at?: string, width?: string, how?: string) => {
     if (at === undefined) return all[0];
     if (Number(at) >= values.length) throw new PsError('Error formatting a string: Index (zero based) must be greater than or equal to zero and less than the size of the argument list..');
-    const v = values[Number(at)];
-    if (!how) return psText(v);
-    const zeros = /^(?:d(\d{1,2})|(0+))$/i.exec(how);
-    if (!zeros || typeof v !== 'number' || !Number.isInteger(v)) throw new PsNotSimulated();
-    return `${v < 0 ? '-' : ''}${String(Math.abs(v)).padStart(zeros[1] ? Number(zeros[1]) : zeros[2].length, '0')}`;
+    const shown = formatted(values[Number(at)], how);
+    return Number(width) < 0 ? shown.padEnd(-Number(width)) : shown.padStart(Number(width ?? 0));
   });
 }
 
+/** `D3`, `000`, `N2`, `F1`: how a number is written; the value as it is without them. */
+function formatted(v: PsValue, how?: string): string {
+  if (!how) return psText(v);
+  const decimals = /^([nf])(\d{0,2})$/i.exec(how);
+  if (decimals && typeof v === 'number') {
+    const text = v.toFixed(decimals[2] ? Number(decimals[2]) : 3);
+    return decimals[1].toLowerCase() === 'f' ? text : text.replace(/^-?\d+/, (whole) => whole.replace(/\B(?=(?:\d{3})+$)/g, ','));
+  }
+  const zeros = /^(?:d(\d{1,2})|(0+))$/i.exec(how);
+  if (!zeros || typeof v !== 'number' || !Number.isInteger(v)) throw new PsNotSimulated();
+  return `${v < 0 ? '-' : ''}${String(Math.abs(v)).padStart(zeros[1] ? Number(zeros[1]) : zeros[2].length, '0')}`;
+}
+
 const COMPARE: Record<string, (a: PsValue, b: PsValue, exact: boolean) => boolean> = {
-  eq: (a, b, x) => order(a, b, x) === 0,
-  ne: (a, b, x) => order(a, b, x) !== 0,
+  eq: equal,
+  ne: (a, b, x) => !equal(a, b, x),
   gt: (a, b, x) => order(a, b, x) > 0,
   ge: (a, b, x) => order(a, b, x) >= 0,
   lt: (a, b, x) => order(a, b, x) < 0,
@@ -74,17 +106,22 @@ export function psCompare(name: string, a: PsValue, b: PsValue): PsValue {
   const exact = !PS_COMPARISONS.has(name) && name[0] === 'c';
   const op = PS_COMPARISONS.has(name) ? name : name.slice(1);
   switch (op) {
-    case 'contains': return psList(a).some((v) => order(v, b, exact) === 0);
-    case 'notcontains': return !psList(a).some((v) => order(v, b, exact) === 0);
-    case 'in': return psList(b).some((v) => order(v, a, exact) === 0);
-    case 'notin': return !psList(b).some((v) => order(v, a, exact) === 0);
+    case 'contains': return psList(a).some((v) => equal(v, b, exact));
+    case 'notcontains': return !psList(a).some((v) => equal(v, b, exact));
+    case 'in': return psList(b).some((v) => equal(v, a, exact));
+    case 'notin': return !psList(b).some((v) => equal(v, a, exact));
     case 'join': return psList(a).map(psText).join(psText(b));
-    case 'split': return psList(a).flatMap((v) => psText(v).split(simplePattern(psText(b), exact)));
+    case 'split': return psList(a).flatMap((v) => { afford(psText(b), psText(v).length); const by = compile(psText(b), exact, '');
+      // `-split '|'` cuts between every letter: .NET adds an empty text at both ends, JavaScript does not.
+      if (by.test('')) throw new PsNotSimulated();
+      return psText(v).split(by); });
     case 'replace': {
       const [from, to = ''] = psList(b).map(psText);
-      if (/\$[\d{&]/.test(to)) throw new PsNotSimulated();
-      const pattern = simplePattern(from ?? '', exact);
-      const change = (v: PsValue) => psText(v).replace(pattern, () => to);
+      // `$1` is the first group in both languages; `$0`, the whole match, is `$&` here.
+      if (/\$[{`'+_&]/.test(to)) throw new PsNotSimulated();
+      const by = to.replace(/\$0(?!\d)/g, () => '$&');
+      const pattern = compile(from ?? '', exact, 'g');
+      const change = (v: PsValue) => { afford(from ?? '', psText(v).length); return psText(v).replace(pattern, by); };
       return Array.isArray(a) ? a.map(change) : change(a);
     }
     // On the left, a list is filtered: `1, 2, 3 -gt 1` gives 2 and 3.

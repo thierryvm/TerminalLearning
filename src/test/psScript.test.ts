@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createInitialState, processCommand, type TerminalState } from '@/app/data/terminalEngine';
 import captures from './fixtures/powershellScripts.json';
+import sessions from './fixtures/powershellSessions.json';
 
 /**
  * PowerShell's loops, conditions, functions and values. The captures come from
@@ -17,6 +18,17 @@ const SETUPS = { simple: files('y'), folder: files('bonjour', 'mkdir s'), files:
 describe.each(Object.keys(SETUPS) as (keyof typeof SETUPS)[])('like pwsh 7.7.1: %s', (kind) => {
   const state = start(SETUPS[kind]);
   it.each(captures[kind].map(({ cmd, out }) => [cmd, out] as const))('%s', (cmd, out) => expect(shown(state, cmd)).toEqual(out));
+});
+
+describe('like pwsh 7.7.1: lines typed one after the other', () => {
+  const state = start(['mkdir w', 'cd w', 'Set-ExecutionPolicy RemoteSigned', "Set-Content a.txt 'x'", "Set-Content b.txt 'bonjour'", "Set-Content n.txt 'un'", "Add-Content n.txt 'deux'", "Add-Content n.txt 'trois'", 'mkdir sous', "Set-Content sous/c.txt 'c'"]);
+  it.each(sessions.map((s) => [s.map((l) => l.cmd).join(' ⏎ ').slice(0, 90), s] as const))('%s', (_, session) => {
+    let s = state;
+    for (const { cmd, out } of session) {
+      expect(shown(s, cmd), cmd).toEqual(out);
+      s = processCommand(s, cmd, 'windows').newState;
+    }
+  });
 });
 
 describe('what the simulator says of itself', () => {
@@ -55,6 +67,10 @@ describe('limits', () => {
     `$x = ${'!'.repeat(5000)}$true`,
     `"${'a'.repeat(5000)}" -match "(a+)+$b"`,
     `"${'a'.repeat(5000)}" -like "${'*a'.repeat(200)}b"`,
+    `('a' * 40 + 'b') -match '(a|a)*$'`,
+    `('a' * 9999) -match '.*.*.*.*.*b'`,
+    `foreach ($i in 1..9999) { $z = ("a" * 9999) -replace "a+b", "c" }`,
+    '$x = 1..9999; foreach ($i in 1..1000) { $z = $x -contains 0 }',
   ])('%.60s stops quickly and leaves a working terminal', (cmd) => {
     const { ms, newState, lines } = timed(cmd);
     expect(ms).toBeLessThan(3000);

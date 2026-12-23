@@ -10,8 +10,10 @@ export interface PsItem {
   length: number;
 }
 /** What `Measure-Object` gives. */
-export interface PsMeasure { count: number; sum: number | null; average: number | null; maximum: number | null; minimum: number | null }
-export type PsValue = null | string | number | boolean | PsItem | PsMeasure | PsValue[];
+export interface PsMeasure { property: string | null; count: number; sum: number | null; average: number | null; maximum: number | null; minimum: number | null }
+/** Any other object: what it prints, and nothing else is known of it. `one`: a single object, on one line. */
+export interface PsOpaque { shown: string[]; one: boolean }
+export type PsValue = null | string | number | boolean | PsItem | PsMeasure | PsOpaque | PsValue[];
 
 /** The learner used something the simulator does not know: a note says so, no made-up result. */
 export class PsNotSimulated extends Error {}
@@ -20,17 +22,35 @@ export class PsError extends Error {
   constructor(message: string, readonly category = 'InvalidOperation') { super(message); }
 }
 
+export const isPsOpaque = (v: PsValue): v is PsOpaque => typeof v === 'object' && v !== null && 'shown' in v;
+
 export const MAX_PS_LIST = 10_000;
+/** The longest text a variable keeps. */
+export const MAX_PS_TEXT = 100_000;
 
 export const isPsItem = (v: PsValue): v is PsItem => typeof v === 'object' && v !== null && 'path' in v;
 export const isPsMeasure = (v: PsValue): v is PsMeasure => typeof v === 'object' && v !== null && 'count' in v;
 
+/** 15 digits, as PowerShell shows them: 0.3, not 0.30000000000000004. */
+function numberText(n: number): string {
+  if (Number.isInteger(n) && Math.abs(n) <= Number.MAX_SAFE_INTEGER) return String(n);
+  return String(Number(n.toPrecision(15))).replace(/e([+-])(\d+)$/, (_, sign: string, digits: string) => `E${sign}${digits.padStart(2, '0')}`);
+}
+
 export function psText(v: PsValue): string {
   if (v === null) return '';
-  if (Array.isArray(v)) return v.map(psText).join(' ');
+  if (Array.isArray(v)) return v.map((one) => (Array.isArray(one) ? 'System.Object[]' : psText(one))).join(' ');
+  if (typeof v === 'number') return numberText(v);
+  if (isPsOpaque(v)) {
+    if (v.shown.length !== 1) throw new PsNotSimulated();
+    return v.shown[0];
+  }
   if (typeof v === 'boolean') return v ? 'True' : 'False';
   return isPsItem(v) ? v.path : isPsMeasure(v) ? 'Microsoft.PowerShell.Commands.GenericMeasureInfo' : String(v);
 }
+
+/** The same, for what has no text of its own too. */
+export const psShown = (v: PsValue): string => (isPsOpaque(v) ? v.shown.join(' ') : Array.isArray(v) ? v.map(psShown).join(' ') : psText(v));
 
 /** What `if` makes of a value: 0, `$null`, an empty text and an empty list are false. */
 export function psTruth(v: PsValue): boolean {
@@ -46,8 +66,9 @@ export function psNumberOf(v: PsValue, type = 'System.Int32'): number {
   if (v === null || v === '') return 0;
   if (typeof v === 'number') return v;
   if (typeof v === 'boolean') return Number(v);
+  if (Array.isArray(v)) throw new PsNotSimulated();
   const text = psText(v).trim();
-  if (!Array.isArray(v) && /^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(text)) return Number(text);
+  if (/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(text)) return Number(text);
   throw new PsError(`Cannot convert value "${psText(v)}" to type "${type}". Error: "The input string '${psText(v)}' was not in a correct format."`, 'InvalidArgument');
 }
 
@@ -57,6 +78,7 @@ const nameParts = (name: string): [string, string] => {
 };
 
 export function psProperty(v: PsValue, name: string): PsValue {
+  if (isPsOpaque(v)) throw new PsNotSimulated();
   const key = name.toLowerCase();
   if (Array.isArray(v)) {
     if (key === 'count' || key === 'length') return v.length;
@@ -110,6 +132,8 @@ export function psMethod(v: PsValue, name: string, args: PsValue[]): PsValue {
       if (from === undefined || from < 0 || length < 0 || from + length > v.length) throw new PsNotSimulated();
       return v.slice(from, from + length);
     }
+    case 'padright': return v.padEnd(Math.min(psNumberOf(args[0] ?? 0), 1000), plainText(args[1]) || ' ');
+    case 'indexof': return v.indexOf(plainText(args[0]));
     case 'replace': return v.split(plainText(args[0])).join(plainText(args[1]));
     case 'split': return args.length === 1 && plainText(args[0]) ? v.split(plainText(args[0])) : v.split(/\s/);
     case 'startswith': return v.startsWith(plainText(args[0]));
@@ -122,6 +146,7 @@ export function psMethod(v: PsValue, name: string, args: PsValue[]): PsValue {
 
 export function psIndex(v: PsValue, at: PsValue): PsValue {
   if (v === null) throw new PsError('Cannot index into a null array.');
+  if (isPsOpaque(v)) throw new PsNotSimulated();
   const list = typeof v === 'string' ? [...v] : psList(v);
   if (Array.isArray(at)) return at.map((i) => psIndex(v, i));
   const i = psNumberOf(at);

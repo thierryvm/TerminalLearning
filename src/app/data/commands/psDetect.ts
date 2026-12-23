@@ -11,20 +11,31 @@ import { psSplit } from './psSyntax';
 const KEYWORD = /(?:^|[;{}\n]\s*)(?:if|elseif|else|foreach|for|while|do|switch|function|param|try|catch|finally|trap|class|break|continue|return)(?=[\s({;]|$)/i;
 /** PowerShell's own variables, and those the engine answers for itself. */
 const NAMED = String.raw`(?!(?:env|home|pwd|profile|host|psversiontable|psstyle|psscriptroot|error|input|matches|pid|true|false|null)\b)[A-Za-z_]\w*`;
-const ASSIGNS = new RegExp(String.raw`(?:^|[;{\n]\s*)(?:\$${NAMED}\s*(?:=|[-+*/%]=|\+\+|--)|(?:\+\+|--)\$)`, 'i');
+const ASSIGNS = new RegExp(String.raw`(?:^|[;{\n]\s*)(?:\$${NAMED}\s*(?:=|[-+*/%]=|\+\+|--)|\$null\s*=|(?:\+\+|--)\$)`, 'i');
 const MEMBER = new RegExp(String.raw`(?:^|[\s(,;=])\$${NAMED}(?:\.[A-Za-z]|\[)`, 'i');
 const OPERATION = new RegExp(String.raw`^(?:\$${NAMED}|\$(?:true|false|null)|-?\d+(?:\.\d+)?|""|\[(?:int|string|double|bool)\]\S+|\(\s*[$\d"(][^()]*\))\s*(?:$|[-+*/%,[]|\.\.|\.\w)`, 'i');
 const LISTED = /^\(\s*(?:get-childitem|gci|ls|dir|get-item|gi)(?=[\s)])[^|]*\)(?:\.(?:name|basename|extension|fullname|length)|\[)/i;
-const BRACKET = /\s\(\s*(?:\$|"|\d)/;
+const BRACKET = /\s\(\s*(?:\$|"|\d)|^write-host\s[^(]*\(/i;
 
 /** The line with its texts emptied: what they hold is not code. */
 function withoutTexts(line: string): string {
   return line.replace(/'(?:[^']|'')*'|"(?:[^"`]|`[\s\S]|"")*"/g, '""');
 }
 
+/** Variables and .NET calls the engine answers for itself. */
+const ENGINE_OWN = /^(?:\[(?:system\.)?(?:convert|text\.encoding)\]|\$(?:\?|\$|env:|(?:profile|pwd|home|host|pid|error|psversiontable|psscriptroot|psstyle|lastexitcode)\b))/i;
+
+/** Whether the text starts a calculation, not a command: when psRun.ts cannot do it, nobody can. */
+export const startsValue = (text: string): boolean => /^(?:[$('"\d[@!]|-[A-Za-z]|&\s*\{)/.test(text) && !ENGINE_OWN.test(text);
+
+/** Names of the line that hold something else than a text: `$l | Sort-Object`, `echo $l`. */
+export function usesPsValues(line: string, holds: (name: string) => boolean): boolean {
+  return [...withoutTexts(line).matchAll(/\$([A-Za-z_]\w*)/g)].some((m) => holds(m[1].toLowerCase()));
+}
+
 export function needsPsRun(line: string): boolean {
   // `"a`nb"`: a line end, a tab or a quote inside a text.
-  if (/"[^"]*`[nt"`]/.test(line)) return true;
+  if (!/^\$env:/i.test(line) && /"[^"]*`[nt"`]/.test(line)) return true;
   // `"$($f.Name)"`: the engine runs what a `$(…)` holds as a line of its own.
   const code = withoutTexts(line);
   if (KEYWORD.test(code) || ASSIGNS.test(code)) return true;
@@ -36,6 +47,8 @@ export function needsPsRun(line: string): boolean {
 function needsValues(part: string): boolean {
   const code = withoutTexts(part);
   // A text or a variable of the engine alone is its own affair.
+  // `[math]::Round(3.14)`, `-join $l`, `@(1, 2)`, `& { … }`: no command starts this way.
+  if (!ENGINE_OWN.test(code) && /^(?:\[[\w.]+\]|-[A-Za-z]+\s|@[({]|&\s*\{)/.test(code)) return true;
   if (code === '""' || /^\$(?:\?|env:|(?:profile|pwd|home)\b)/i.test(code)) return false;
   if (/^\$_?\w+$/.test(code) || /^\$_(?:\.|\[)/.test(code) || OPERATION.test(code) || LISTED.test(part)) return true;
   if (needsPsPipeline(psSplit(part, '|').map((s) => s.trim()))) return true;

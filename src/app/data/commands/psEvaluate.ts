@@ -1,6 +1,6 @@
 import { PS_COMPARISONS, psCompare, psCompute } from './psOperators';
 import { psClosing } from './psSyntax';
-import { PsError, PsNotSimulated, psIndex, psList, psMethod, psNumberOf, psProperty, psText, psTruth, psUnlist, type PsValue } from './psValue';
+import { PsError, PsNotSimulated, isPsOpaque, psIndex, psList, psMethod, psNumberOf, psProperty, psText, psTruth, psUnlist, type PsValue } from './psValue';
 
 /** What the engine lends to work out an expression. */
 export interface PsHost {
@@ -31,6 +31,11 @@ function quotedText(inner: string, host: PsHost): string {
       }
       const m = /^\$(?:env:([A-Za-z_]\w*)|([A-Za-z_]\w*)|\{([A-Za-z_]\w*)\})/i.exec(inner.slice(i));
       if (m) {
+        // `"$i: x"`: PowerShell reads `$i:` as the start of a name like `$env:PATH`.
+        if (m[2] && inner[i + m[0].length] === ':') {
+          if (/\w/.test(inner[i + m[0].length + 1] ?? '')) throw new PsNotSimulated();
+          throw new PsError("Variable reference is not valid. ':' was not followed by a valid variable name character. Consider using ${} to delimit the name.", 'ParserError');
+        }
         out += m[1] ? host.env(m[1]) ?? '' : psText(host.variable((m[2] ?? m[3]).toLowerCase()) ?? null);
         i += m[0].length - 1;
         continue;
@@ -72,9 +77,22 @@ class Evaluator {
       if (!m) return v;
       const op = m[1].toLowerCase();
       const left = psTruth(v);
-      // Both sides are read; the right one has no effect that could show.
+      // `$x -ne $null -and $x.StartsWith('a')`: the right side is left alone when the left one decides.
+      if (op !== 'xor' && left === (op === 'or')) { this.skipSide(); v = left; continue; }
       const right = psTruth(this.comparison());
       v = op === 'and' ? left && right : op === 'or' ? left || right : left !== right;
+    }
+  }
+
+  /** Goes past what stands before the next `-and`, `-or`, or the end, without working it out. */
+  private skipSide(): void {
+    for (; this.i < this.src.length; this.i++) {
+      const c = this.src[this.i];
+      if (/^\s-(?:and|or|xor)(?![\w-])/i.test(this.src.slice(this.i, this.i + 6)) || (c === ',' && !this.commas)) return;
+      if (!/["'([{]/.test(c)) continue;
+      const end = psClosing(this.src, this.i);
+      if (end < 0) throw new PsNotSimulated();
+      this.i = end;
     }
   }
 
@@ -163,7 +181,7 @@ class Evaluator {
     }
     const env = this.take(/^\$env:([A-Za-z_]\w*)/i);
     if (env) return this.host.env(env[1]) ?? null;
-    const name = this.take(/^\$(?:([A-Za-z_]\w*)|\{([A-Za-z_]\w*)\})(?!:)/);
+    const name = this.take(/^\$(?:([A-Za-z_]\w*)|\{([A-Za-z_]\w*)\})(?![\w:])/);
     if (!name) throw new PsNotSimulated();
     const key = (name[1] ?? name[2]).toLowerCase();
     if (key === 'true' || key === 'false') return key === 'true';
@@ -215,5 +233,9 @@ export function psEvaluate(text: string, host: PsHost): PsValue {
 }
 
 /** The values `foreach` goes through. */
-export const psEach = (text: string, host: PsHost): PsValue[] => psList(psEvaluate(text, host));
+export function psEach(text: string, host: PsHost): PsValue[] {
+  const values = psList(psEvaluate(text, host));
+  if (values.some((v) => isPsOpaque(v) && !v.one)) throw new PsNotSimulated();
+  return values;
+}
 export { PsError };

@@ -1,9 +1,12 @@
 import type { CommandOutput, OutputLine, TerminalState } from './types';
 import type { Jump } from './runBlocks';
 import { isPsCommand, psEach, psEvaluate, type PsHost } from './psEvaluate';
-import { runPsPipeline, type PsPipelineHost } from './psPipeline';
+import { psCmdlet } from './psAliases';
+import { bindPsArguments, psWord, type PsArg } from './psArguments';
+import { startsValue, usesPsValues } from './psDetect';
+import { MEASURE, runPsPipeline, type PsPipelineHost } from './psPipeline';
 import { psSplit, readPsScript, type PsStatement } from './psSyntax';
-import { PsError, PsNotSimulated, isPsItem, isPsMeasure, psList, psNumberOf, psText, psTruth, psUnlist, type PsItem, type PsValue } from './psValue';
+import { PsError, PsNotSimulated, isPsItem, isPsMeasure, isPsOpaque, psList, psNumberOf, psText, psTruth, psUnlist, type PsItem, type PsMeasure, type PsValue } from './psValue';
 import { psCompute } from './psOperators';
 
 /** Functions, loops and brackets one inside the other, past what the simulator follows. */
@@ -11,6 +14,10 @@ export class PsTooDeep extends Error {}
 
 /** What the engine lends to run a PowerShell script. */
 export interface PsEngine {
+  /** Runs a function of the learner or a `.ps1` in `run`, with values as arguments; false when the name is neither, or may not run. */
+  call: (run: PsRun, name: string, args: PsArg[]) => boolean;
+  /** Whether the name is such a function or script. */
+  calls: (state: TerminalState, name: string) => boolean;
   /** Runs one command the usual way. */
   run: (state: TerminalState, text: string) => CommandOutput;
   /** The files `Get-ChildItem *.txt` lists, or the errors it prints. */
@@ -32,11 +39,22 @@ export interface PsEngine {
   append: (screen: OutputLine[], open: boolean, lines: OutputLine[]) => OutputLine[];
 }
 
-const ASSIGNMENT = /^\$([A-Za-z_]\w*)\s*(=|\+=|-=|\*=|\/=|%=)(?!=)\s*([\s\S]+)$/;
+const ASSIGNMENT = /^(?:\[(int|string|double|bool)\]\s*)?\$([A-Za-z_]\w*)\s*(=|\+=|-=|\*=|\/=|%=)(?!=)\s*([\s\S]+)$/;
 const STEP = /^(?:\$([A-Za-z_]\w*)(\+\+|--)|(\+\+|--)\$([A-Za-z_]\w*))$/;
 /** Words that start an expression: a variable, a text, a number, a bracket, `-not`. */
+/** Cmdlets that send texts out, line by line; any other sends objects of which only the display is known here. */
+const TEXT_CMDLETS = /^(?:get-content|join-path|split-path|out-string|read-host|get-unique|sort-object|convertto-\w+)$/;
+/** Words that name what a command gives, though nothing is shown here. */
+const MAKERS = /^(?:new-item|mkdir)$/;
 const EXPRESSION = /^(?:[$"'(![]|@\(|-?\d|-not\b)/i;
 const quoted = (text: string): string => `'${text.replace(/'/g, "''")}'`;
+
+const measureTable = (m: PsMeasure): OutputLine[] => [
+  '',
+  ...([['Count', m.count], ['Average', m.average], ['Sum', m.sum], ['Maximum', m.maximum], ['Minimum', m.minimum], ['StandardDeviation', null], ['Property', m.property]] as [string, PsValue][])
+    .map(([name, value]) => `${name.padEnd(17)} : ${psText(value)}`),
+  '',
+].map((text) => ({ text, type: 'output' }));
 
 /** Runs statements one after the other; what they send out is kept as values until it is shown. */
 export class PsRun {
@@ -54,7 +72,8 @@ export class PsRun {
     items: (text) => {
       const found = this.engine.items(this.state, text);
       if (found.length && 'type' in found[0]) { this.print(found as OutputLine[]); this.status = 1; return []; }
-      return found as PsItem[];
+      const files = found as PsItem[];
+      return /\s-name(?=\s|$)/i.test(text) ? files.map((f) => f.name) : files;
     },
     withItem: (value, run) => {
       const before = this.engine.get(this.state, '_') ?? null;
@@ -84,7 +103,8 @@ export class PsRun {
         const from = i;
         while (i + 1 < values.length && isPsItem(values[i + 1])) i++;
         this.print(this.engine.table(this.state, values.slice(from, i + 1) as PsItem[]));
-      } else if (isPsMeasure(v)) throw new PsNotSimulated();
+      } else if (isPsMeasure(v)) this.print(measureTable(v));
+      else if (isPsOpaque(v)) this.print(v.shown.map((text) => ({ text, type: 'output' })));
       else if (Array.isArray(v)) this.send(v);
       else if (v !== null) this.print(psText(v).split('\n').map((text) => ({ text, type: 'output' })));
     }
@@ -109,6 +129,13 @@ export class PsRun {
         if (this.engine.jump()) return;
       }
     } finally { this.engine.leave(); }
+  }
+
+  /** The body of a function or a script, once its parameters are known. */
+  body(statements: PsStatement[], called: string, args: PsArg[]): void {
+    const [first] = statements;
+    for (const [name, value] of bindPsArguments(called, first?.kind === 'param' ? first.params : '', args, this.host)) this.state = this.engine.set(this.state, name, value);
+    this.all(statements);
   }
 
   /** Runs `run`; an error of PowerShell is printed and the next statement runs. */
@@ -184,24 +211,37 @@ export class PsRun {
     const step = STEP.exec(text);
     if (step) return this.assign(step[1] ?? step[4], '+=', (step[2] ?? step[3]) === '++' ? 1 : -1);
     const set = ASSIGNMENT.exec(text);
-    if (set) return this.assign(set[1], set[2], isPsCommand(set[3]) || psSplit(set[3], '|').length > 1 ? psUnlist(this.values(set[3])) : psEvaluate(set[3], this.host));
+    if (set) {
+      const [, cast, name, op, source] = set;
+      // `$null = mkdir a`: run, and shown nowhere.
+      if (name.toLowerCase() === 'null') { this.values(source); return; }
+      // `[int]$n = '5'`
+      if (cast) return this.assign(name, op, psEvaluate(`[${cast}](${source})`, this.host));
+      return this.assign(name, op, isPsCommand(source) || psSplit(source, '|').length > 1 ? psUnlist(this.values(source)) : psEvaluate(source, this.host));
+    }
     // An unknown form goes to the engine as it is: it may know it, or it says what it does not.
     const known = { lines: this.lines, state: this.state };
     try { if (this.asValues(text)) return; } catch (e) {
-      // `('a'..'c').Count`, `$_ -split '|'` start no command: nothing else knows them.
-      if (!(e instanceof PsNotSimulated) || /^(?:\$_|[('"\d[])/.test(text)) throw e;
+      // `('a'..'c').Count`, `$l | Format-Wide`: nothing else knows them.
+      if (!(e instanceof PsNotSimulated) || startsValue(text) || psSplit(text, '|').length > 1) throw e;
       Object.assign(this, known);
     }
+    if (startsValue(text)) throw new PsNotSimulated();
     this.command(text);
   }
 
   /** Lines whose result is made of values: an expression, a list of files, a pipeline of them. */
   private asValues(text: string): boolean {
-    const to = /^([\s\S]*[\w)}\]"'])\s*(>>?)\s*(\S+)$/.exec(text);
+    const to = /^([\s\S]*?[\w)}\]"'])\s*(?<!(?:^|\s)[\d*])(>>?)\s*(\S+)$/.exec(text);
     const stages = psSplit(to && psSplit(text, '>').length === to[2].length + 1 ? to[1] : text, '|').map((p) => p.trim());
-    if (to && stages.join('|').length < text.replace(/\s*\|\s*/g, '|').length) stages.push(`Out-File ${to[2] === '>>' ? '-Append ' : ''}${to[3]}`);
+    if (to && stages.join('|').length < text.replace(/\s*\|\s*/g, '|').length) stages.push(to[3].toLowerCase() === '$null' ? 'Out-Null' : `Out-File ${to[2] === '>>' ? '-Append ' : ''}${to[3]}`);
     if (stages.length > 1) {
-      const values = runPsPipeline(stages, this.host, this.gathered !== null);
+      const [first] = stages;
+      const forced = startsValue(first) && (!/^["']/.test(first) || psSplit(first, ',').length > 1)
+        || this.usesValues(first) || this.engine.calls(this.state, first.split(/\s/)[0])
+        // `$c = … | Measure-Object`: kept, it is a count, not the table it would show.
+        || (this.gathered !== null && MEASURE.test(stages[stages.length - 1]));
+      const values = runPsPipeline(stages, this.host, forced);
       if (values) this.send(values);
       return values !== null;
     }
@@ -209,6 +249,10 @@ export class PsRun {
     if (!EXPRESSION.test(text)) return false;
     this.send(psList(psEvaluate(text, this.host)));
     return true;
+  }
+
+  private usesValues(text: string): boolean {
+    return usesPsValues(text, (name) => { const v = this.engine.get(this.state, name) ?? null; return typeof v === 'object' && v !== null; });
   }
 
   private assign(name: string, op: string, value: PsValue): void {
@@ -220,11 +264,13 @@ export class PsRun {
   /** `Rename-Item $f ($f.BaseName + '.md')`: variables, texts and brackets among the words of a command are worked out first. */
   private withWords(text: string): string {
     const parts = psSplit(text, ' ');
+    const between = psCmdlet(parts[0]) === 'write-host' ? ' ' : ',';
     return parts.map((word, i) => {
-      if (i === 0 || !/^(?:\$[A-Za-z_][\s\S]*|"[\s\S]*"|\(\s*[$"'(\d][\s\S]*)$/.test(word) || /^\$env:/i.test(word)) return word;
+      // `> $null` stays what it is.
+      if (i === 0 || (/>$/.test(parts[i - 1]) && /^\$null$/i.test(word)) || !(between === ' ' && word[0] === '(' ? /^\(/ : /^(?:\$[A-Za-z_][\s\S]*|"[\s\S]*"|\(\s*[$"'(\d][\s\S]*)$/).test(word) || /^\$env:/i.test(word)) return word;
       try {
         const values = psList(psEvaluate(word, this.host));
-        return values.length ? values.map((v) => quoted(psText(v))).join(',') : "''";
+        return values.length ? values.map((v) => quoted(psText(v))).join(between) : "''";
       } catch (e) {
         if (e instanceof PsNotSimulated) return word;
         throw e;
@@ -232,17 +278,66 @@ export class PsRun {
     }).join(' ');
   }
 
+  /** The words after a name, as values: `F 1,2,3 (Get-Item a.txt) -fort`. */
+  private args(words: string[]): PsArg[] {
+    // `1, 2` is one word for PowerShell.
+    const whole: string[] = [];
+    for (const word of words) {
+      const last = whole.length - 1;
+      if (last >= 0 && (whole[last].endsWith(',') || word.startsWith(','))) whole[last] += word; else whole.push(word);
+    }
+    return whole.map((word) => {
+      const m = /^-([A-Za-z_]\w*)(?::([\s\S]+))?$/.exec(word);
+      return m ? { name: m[1], ...(m[2] ? { value: this.word(m[2]) } : {}) } : { value: this.word(word) };
+    });
+  }
+
+  private word(text: string): PsValue {
+    const parts = psSplit(text, ',');
+    if (parts.length > 1) return parts.map((p) => this.word(p));
+    if (/^[$("'@[!]/.test(text)) return psEvaluate(text, this.host);
+    if (/[{}<>`&|]/.test(text)) throw new PsNotSimulated();
+    return psWord(text);
+  }
+
   private command(text: string): void {
+    const [name, ...words] = psSplit(text, ' ').map((w) => w.trim()).filter(Boolean);
+    if (this.engine.calls(this.state, name)) {
+      const before = this.lines.length;
+      if (this.engine.call(this, name, this.args(words))) { this.status = this.lines.slice(before).some((l) => l.type === 'error') ? 1 : this.status; return; }
+    }
+    const stages = psSplit(text, '|').map((p) => p.trim());
+    // What comes out is what the last command of a pipeline sends.
+    const [last, ...options] = stages[stages.length - 1].split(/\s+/);
+    const cmdlet = psCmdlet(last);
+    // `Test-Path a.txt -and Test-Path b.txt`, without brackets.
+    const operator = /^(?!where|get-winevent)[a-z]+-[a-z]+$/.test(cmdlet) ? words.find((w) => /^-(?:and|or|eq|ne|gt|ge|lt|le|like|match)$/i.test(w)) : undefined;
+    if (operator && stages.length === 1) throw new PsError(`A parameter cannot be found that matches parameter name '${operator.slice(1)}'.`, name);
+    const redirects = words.some((w) => /^\d?>/.test(w));
+    if (cmdlet === 'write-output' && stages.length === 1 && !redirects && words.length && !words.some((w) => /^-/.test(w))) {
+      this.status = 0;
+      return this.send(this.args(words).flatMap(({ value }) => (Array.isArray(value) ? value : [value ?? null])));
+    }
+    if (cmdlet === 'read-host') throw new PsNotSimulated();
     const out = this.engine.run(this.state, this.withWords(text));
     this.state = out.newState;
     this.status = out.status ?? (out.lines.some((l) => l.type === 'error') ? 1 : 0);
     if (out.clear) this.lines = [];
     if (!this.gathered || out.toHost) return this.print(out.lines);
-    const isBoolean = /^test-path\s/i.test(text);
-    // A function that counts sends numbers out.
-    const isNumber = (l: string) => /^-?\d{1,15}(?:\.\d+)?$/.test(l) && Object.prototype.hasOwnProperty.call(this.state.psFunctions ?? {}, text.split(/\s/)[0].toLowerCase());
     this.print(out.lines.filter((l) => l.type !== 'output'));
-    if (/^(?:get-content|gc|cat|type)\s[\s\S]*\s-raw\b/i.test(text)) { this.gathered.push(out.lines.filter((l) => l.type === 'output').map((l) => `${l.text}\n`).join('')); return; }
-    this.gathered.push(...out.lines.filter((l) => l.type === 'output').map((l) => (isBoolean ? l.text === 'True' : isNumber(l.text) ? Number(l.text) : l.text)));
+    this.gathered.push(...sentBy(cmdlet, options, out.lines.filter((l) => l.type === 'output').map((l) => l.text), this.status));
   }
+}
+
+/** What a command of the engine sent out, as values. */
+function sentBy(cmdlet: string, words: string[], shown: string[], status: number): PsValue[] {
+  if (cmdlet === 'test-path') return shown.map((l) => l === 'True');
+  if (cmdlet === 'get-content' && words.some((w) => /^-raw$/i.test(w))) return [shown.map((l) => `${l}\n`).join('')];
+  if (cmdlet === 'get-random') return shown.map(psWord);
+  if (TEXT_CMDLETS.test(cmdlet) || (cmdlet === 'get-date' && words.some((w) => /^-(?:u?f)/i.test(w)))) return shown;
+  // Programs (`git`, `node`) write lines of text.
+  if (!/^[a-z]+-[a-z]+$/.test(cmdlet) && !MAKERS.test(cmdlet)) return shown;
+  if (cmdlet === 'select-string') return shown.map((line) => ({ shown: [line], one: true }));
+  if (!shown.length && !(MAKERS.test(cmdlet) && status === 0)) return [];
+  return [{ shown, one: false }];
 }

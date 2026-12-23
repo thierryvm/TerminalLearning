@@ -244,8 +244,8 @@ const ENGINE: Entry[] = [
     'The command is not finished: a loop ends with done, a condition with fi, a function with }. A real terminal would wait for the rest; here, write everything on a single line.',
   ],
   [
-    'Ce terminal d\'entraînement arrête la boucle après {0} tours. Si elle devait finir seule, vérifiez sa condition : elle reste toujours vraie.',
-    'This practice terminal stops the loop after {0} turns. If it was meant to end by itself, check its condition: it always stays true.',
+    'Ce terminal d\'entraînement arrête la boucle après {0} tours, sa limite. Si elle devait s\'arrêter plus tôt, vérifiez sa condition.',
+    'This practice terminal stops the loop after {0} turns, its limit. If it was meant to stop earlier, check its condition.',
   ],
   [
     'Ce terminal d\'entraînement ne pose pas de question pendant une commande. Donnez la valeur en argument ($1), ou par un pipe : echo Ada | ./script.sh',

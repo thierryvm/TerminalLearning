@@ -2,10 +2,11 @@ import type { PsHost } from './psEvaluate';
 import { knowsEachBlock } from './psExpression';
 import { knowsWhereBlock } from './psFilters';
 import { psClosing } from './psSyntax';
-import { PsNotSimulated, isPsItem, psNumberOf, psProperty, psText, psTruth, psUnlist, type PsItem, type PsValue } from './psValue';
+import { PsNotSimulated, isPsItem, isPsOpaque, psNumberOf, psProperty, psText, psTruth, psUnlist, type PsItem, type PsValue } from './psValue';
 
 export interface PsPipelineHost extends PsHost {
-  items: (text: string) => PsItem[];
+  /** The files `Get-ChildItem` lists, or their names with `-Name`. */
+  items: (text: string) => PsValue[];
   /** Runs `run` with `$_` set. */
   withItem: <T>(value: PsValue, run: () => T) => T;
   evaluate: (text: string) => PsValue;
@@ -19,7 +20,7 @@ export interface PsPipelineHost extends PsHost {
 const LISTING = /^(?:get-childitem|gci|ls|dir|get-item|gi)(?=\s|$)/i;
 const TEXTS = /^(?:[$"'(@\d]|(?:get-content|gc|cat|type|select-string|sls|write-output|echo)(?=\s))/i;
 const BLOCK_STAGE = /^(foreach-object|foreach|%|where-object|where|\?)\s*(?:-process\s*|-filterscript\s*)?(?=\{)/i;
-const FILE_STAGE = /^(rename-item|rni|ren|move-item|mi|mv|move|copy-item|cpi|cp|copy|remove-item|ri|rm|del|erase)(?=\s|$)([\s\S]*)$/i;
+const FILE_STAGE = /^(rename-item|rni|ren|move-item|mi|mv|move|copy-item|cpi|cp|copy|remove-item|ri|rm|del|erase|get-content|gc|cat|type)(?=\s|$)([\s\S]*)$/i;
 
 /** `{ … }` alone after the name of the stage; null when something else follows. */
 function blockOf(rest: string): string | null {
@@ -32,7 +33,7 @@ function forItem(rest: string, item: PsItem, host: PsPipelineHost): string {
   const at = rest.indexOf('{');
   const end = at < 0 ? -1 : psClosing(rest, at);
   const words = end < 0 ? rest : `${rest.slice(0, at)}'${psText(psUnlist(host.command(rest.slice(at + 1, end)))).replace(/'/g, "''")}'${rest.slice(end + 1)}`;
-  return `-LiteralPath '${item.path.replace(/'/g, "''")}' ${words.trim()}`;
+  return `'${item.path.replace(/'/g, "''")}' ${words.trim()}`;
 }
 
 /** `Name -Descending`, `First 3`: what follows the name of a stage, as words. */
@@ -41,22 +42,25 @@ const words = (rest: string): string[] => rest.trim().split(/\s+/).filter(Boolea
 function sorted(values: PsValue[], rest: string): PsValue[] | null {
   const given = words(rest);
   const down = given.some((w) => /^-des\w*$/i.test(w));
-  const names = given.filter((w) => !/^-(?:des\w*|property)$/i.test(w));
+  const names = given.filter((w) => !/^-(?:des\w*|property|unique)$/i.test(w));
   if (names.length > 1 || names.some((n) => !/^\w+$/.test(n))) return null;
   const key = (v: PsValue): PsValue => (names[0] ? psProperty(v, names[0]) : isPsItem(v) ? v.name : v);
   const rows = values.map((v) => ({ v, k: key(v) }));
   const compare = (a: PsValue, b: PsValue) => (typeof a === 'number' && typeof b === 'number' ? a - b : psText(a).localeCompare(psText(b), 'en', { sensitivity: 'accent' }));
-  return rows.sort((a, b) => (down ? compare(b.k, a.k) : compare(a.k, b.k))).map((r) => r.v);
+  rows.sort((a, b) => (down ? compare(b.k, a.k) : compare(a.k, b.k)));
+  const once = given.some((w) => /^-unique$/i.test(w));
+  return rows.filter((r, i) => !once || i === 0 || compare(rows[i - 1].k, r.k) !== 0).map((r) => r.v);
 }
 
-const MEASURE = /^measure(?:-object)?(?:\s+(?:-property\s+)?([A-Za-z]\w*))?((?:\s+-(?:sum|average|maximum|minimum))*)$/i;
+export const MEASURE = /^measure(?:-object)?(?:\s+(?:-property\s+)?([A-Za-z]\w*))?((?:\s+-(?:sum|average|maximum|minimum))*)$/i;
 
-function measure(input: PsValue[], property: string | undefined, numbers: boolean): PsValue {
-  const values = numbers ? input.map((v) => psNumberOf(property ? psProperty(v, property) : v, 'System.Double')) : [];
+function measure(input: PsValue[], property: string | undefined, asked: string): PsValue {
+  const wants = (name: string) => new RegExp(`-${name}\\b`, 'i').test(asked);
+  const values = asked ? input.map((v) => psNumberOf(property ? psProperty(v, property) : v, 'System.Double')) : [];
   const sum = values.length ? values.reduce((a, b) => a + b, 0) : null;
   return {
-    count: input.length, sum, average: sum === null ? null : sum / values.length,
-    maximum: values.length ? values.reduce((a, b) => Math.max(a, b)) : null, minimum: values.length ? values.reduce((a, b) => Math.min(a, b)) : null,
+    property: property ?? null, count: input.length, sum: wants('sum') ? sum : null, average: sum === null || !wants('average') ? null : sum / values.length,
+    maximum: values.length && wants('maximum') ? values.reduce((a, b) => Math.max(a, b)) : null, minimum: values.length && wants('minimum') ? values.reduce((a, b) => Math.min(a, b)) : null,
   };
 }
 
@@ -97,11 +101,12 @@ function stage(text: string, input: PsValue[], host: PsPipelineHost): PsValue[] 
     if (/^e/i.test(select[1])) return input.map((v) => psProperty(v, select[2]));
     return /^f/i.test(select[1]) ? input.slice(0, n) : n ? input.slice(-n) : [];
   }
+  if (/^(?:select-object|select)\s+-unique$/i.test(text) && !input.some(isPsItem)) return input.filter((v, i) => input.findIndex((o) => psText(o) === psText(v)) === i);
   const sort = /^(?:sort-object|sort)(?=\s|$)([\s\S]*)$/i.exec(text);
   if (sort) return sorted(input, sort[1]);
   if (/^out-null$/i.test(text)) return [];
   const measured = MEASURE.exec(text);
-  if (measured) return [measure(input, measured[1], measured[2] !== '')];
+  if (measured) return [measure(input, measured[1], measured[2])];
   // `Set-Content f`, `Out-File f`, `Select-String x`: texts are all they need.
   return /^(?:set-content|sc|add-content|ac|out-file|select-string|sls|get-unique|gu|tee-object|tee)(?=\s)/i.test(text) ? host.filter(text, input.map(psText)) : null;
 }
@@ -110,6 +115,7 @@ function stage(text: string, input: PsValue[], host: PsPipelineHost): PsValue[] 
 export function needsPsPipeline(stages: string[]): boolean {
   const [first, ...rest] = stages;
   if (!rest.length) return false;
+  if (rest.slice(0, -1).some((s) => MEASURE.test(s))) return true;
   if (LISTING.test(first)) return rest.some((s) => /\{/.test(s) || /^(?:where-object|where|\?|foreach-object|foreach|%)\s/i.test(s)) || FILE_STAGE.test(rest[0]);
   // Tables (`Get-Process`) are texts here: their columns are not values.
   if (!TEXTS.test(first)) return false;
@@ -118,11 +124,11 @@ export function needsPsPipeline(stages: string[]): boolean {
 }
 
 /** `Get-ChildItem *.txt | ForEach-Object { … } | …`; null: the engine's own pipeline does it. */
-export function runPsPipeline(stages: string[], host: PsPipelineHost, kept: boolean): PsValue[] | null {
-  // `$c = … | Measure-Object`: kept, it is a count, not the table it would show.
-  if (!needsPsPipeline(stages) && !(kept && MEASURE.test(stages[stages.length - 1]))) return null;
+export function runPsPipeline(stages: string[], host: PsPipelineHost, forced: boolean): PsValue[] | null {
+  if (!needsPsPipeline(stages) && !forced) return null;
   const [first, ...rest] = stages;
   let values: PsValue[] = LISTING.test(first) ? host.items(first) : host.command(first);
+  if (values.some((v) => isPsOpaque(v) && !v.one)) throw new PsNotSimulated();
   for (const text of rest) {
     const next = stage(text, values, host);
     if (!next) throw new PsNotSimulated();

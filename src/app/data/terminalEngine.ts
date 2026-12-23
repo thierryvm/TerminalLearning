@@ -51,10 +51,11 @@ import { runTest } from './commands/testCommand';
 import { cdError, shellError } from './commands/shellErrors';
 import { runBlock, type Jump } from './commands/runBlocks';
 import { PsRun, PsTooDeep, type PsEngine } from './commands/psRun';
-import { PsProblem, readPsScript, type PsStatement } from './commands/psSyntax';
-import { PsError, PsNotSimulated, psText, type PsItem } from './commands/psValue';
-import { needsPsRun } from './commands/psDetect';
-import { bindPsArguments } from './commands/psArguments';
+import { PsProblem, psSplit, readPsScript, type PsStatement } from './commands/psSyntax';
+import { MAX_PS_TEXT, PsError, PsNotSimulated, psShown, type PsItem } from './commands/psValue';
+import { needsPsRun, startsValue, usesPsValues } from './commands/psDetect';
+import { resetPsWork } from './commands/psOperators';
+import { psArgsOf, type PsArg } from './commands/psArguments';
 import { blockProblem, readBlock, scriptUnits, startsBlock, type BlockProblem, type ScriptUnit } from './commands/shellBlocks';
 import { runGetFileHashValue, runPsBase64 } from './commands/psCrypto';
 import { runFind, runXargs } from './commands/find';
@@ -2183,8 +2184,44 @@ function psItemOf(path: string[], item: ChildItem): PsItem {
   return { path: displayPathForEnv(at, 'windows'), name: item.name, at, folder: item.node.type === 'directory', length: item.node.type === 'file' ? fileBytes(item.node.content, false) : 0 };
 }
 
+/** The function of the learner, or the `.ps1`, that a name runs. */
+function psCallable(state: TerminalState, name: string): { body: string; script: boolean } | null {
+  if (!isDefaultAlias(name)) {
+    const body = own(state.psFunctions ?? {}, name.toLowerCase());
+    if (body !== undefined) return { body, script: false };
+  }
+  if (!/^[^\s"'$]*[\\/][^\s"'$]*\.ps1$/i.test(name)) return null;
+  const file = name.replace(/\\/g, '/');
+  const node = getNode(state.root, resolvePath(state, file));
+  return node?.type === 'file' && !scriptPolicyRefusal(state, file, name) ? { body: node.content, script: true } : null;
+}
+
+/** Runs a function or a script inside `run`: what it sends out stays values. */
+function callPs(run: PsRun, name: string, args: PsArg[]): boolean {
+  const found = psCallable(run.state, name);
+  // Past the limits, the usual road says so.
+  if (!found || functionDepth >= MAX_FUNCTION_DEPTH || scriptDepth >= MAX_SCRIPT_DEPTH) return false;
+  const read = readPs(found.body, true);
+  if (!Array.isArray(read)) return false;
+  const before = run.state;
+  functionDepth++;
+  if (found.script) { scriptDepth++; run.state = { ...before, shellVars: undefined, psVars: undefined, psFunctions: before.psFunctions }; }
+  try { run.body(read, name.replace(/^.*[\\/]/, ''), args); } finally { functionDepth--; if (found.script) scriptDepth--; }
+  const after = run.state;
+  const code = after.psVars?.lastexitcode;
+  // Its variables go away with it; a script leaves its files only.
+  run.state = found.script
+    ? { ...before, root: after.root, ...keptOf(after), ...(code === undefined ? {} : { psVars: { ...before.psVars, lastexitcode: code } }) }
+    : { ...after, shellVars: before.shellVars, psVars: before.psVars };
+  // `return` leaves the function, `exit` the whole script; past the limit of turns, everything stops.
+  if (loopTurns <= MAX_LOOP_TURNS && (found.script || jump?.kind !== 'exit')) jump = null;
+  return true;
+}
+
 function psEngine(env: TerminalEnv): PsEngine {
   return {
+    calls: (s, name) => psCallable(s, name) !== null,
+    call: callPs,
     run: (s, text) => runLine(s, text, env, true),
     filter: (s, text, input) => runFilter(s, text, charge(input.join('\n')), env),
     items: (s, text) => {
@@ -2218,19 +2255,19 @@ function psEngine(env: TerminalEnv): PsEngine {
       const text = own(s.shellVars ?? {}, `$${name}`);
       const value = Object.prototype.hasOwnProperty.call(s.psVars ?? {}, name) ? s.psVars![name] : undefined;
       // `$x = 'a'` typed the plain way since: that text wins.
-      if (value !== undefined && capValue(psText(value)) === text) return value;
+      if (value !== undefined && capValue(psShown(value)) === text) return value;
       if (text === undefined && PS_AUTOMATIC.has(name) && !['_', 'psitem', 'args'].includes(name)) throw new PsNotSimulated();
       return text;
     },
     env: (s, name) => { const shown = varsForEnv(s.envVars, env); return own(shown, envKey(shown, name)); },
     set: (s, name, value) => {
       if (/^(?:home|pwd)$/.test(name) || (PS_AUTOMATIC.has(name) && !['_', 'args'].includes(name))) throw new PsNotSimulated();
-      const text = psText(value);
+      const text = psShown(value);
       charge(text);
       const next = withVariable(s, `$${name}`, text);
       if (own(next.shellVars ?? {}, `$${name}`) === undefined) return s;
-      const kept = typeof value === 'string' ? capValue(value) : value;
-      return { ...next, psVars: { ...s.psVars, [name]: kept } };
+      if (text.length > MAX_PS_TEXT) throw new PsNotSimulated();
+      return { ...next, psVars: { ...s.psVars, [name]: value } };
     },
     jump: () => jump,
     setJump: (next) => { jump = next; },
@@ -2258,12 +2295,11 @@ function readPs(content: string, whole: boolean): PsStatement[] | OutputLine {
   }
 }
 
-function runPsStatements(state: TerminalState, statements: PsStatement[], env: TerminalEnv, prepare?: (run: PsRun) => void): CommandOutput & { unknown?: true } {
+function runPsStatements(state: TerminalState, statements: PsStatement[], env: TerminalEnv, call?: { name: string; args: string[] }): CommandOutput & { unknown?: true } {
   const run = new PsRun(state, psEngine(env));
   const done = (note?: OutputLine): CommandOutput => ({ lines: note ? [...run.lines, note] : run.lines, newState: run.state, status: note ? 1 : run.status });
   try {
-    prepare?.(run);
-    run.all(statements);
+    if (call) run.body(statements, call.name, psArgsOf(call.args)); else run.all(statements);
     return done();
   } catch (e) {
     if (e instanceof PsNotSimulated) return { ...done(PS_UNSUPPORTED_NOTE), unknown: true };
@@ -2273,23 +2309,34 @@ function runPsStatements(state: TerminalState, statements: PsStatement[], env: T
   }
 }
 
+/** Whether the line gives values to a function or a script, or takes some from it: `F 1,2`, `F | Sort-Object`. */
+const callsPs = (state: TerminalState, line: string): boolean => psSplit(line, ';').some((part) => {
+  if ([...part.matchAll(/\(\s*([A-Za-z.][^\s)]*)/g)].some((m) => psCallable(state, m[1]) !== null)) return true;
+  const stages = psSplit(part.trim(), '|');
+  return (stages.length > 1 || /\s/.test(stages[0].trim())) && psCallable(state, stages[0].trim().split(/\s/)[0]) !== null;
+});
+
+const holdsPsValue = (state: TerminalState) => (name: string): boolean => {
+  const kept = state.psVars ?? {};
+  const value = Object.prototype.hasOwnProperty.call(kept, name) ? kept[name] : null;
+  return typeof value === 'object' && value !== null;
+};
+
 /** A typed line with blocks, values or calculations; null when the engine's usual road may know it better. */
 function runPsLine(state: TerminalState, line: string, env: TerminalEnv): CommandOutput | null {
   const read = readPs(line, false);
   if (!Array.isArray(read)) return { lines: [read], newState: state, status: 1 };
   const { unknown, ...result } = runPsStatements(state, read, env);
   // `('a'..'c').Count` starts no command: the usual road would only say it finds none.
-  return unknown && read.length === 1 && read[0].kind === 'line' && !/^\s*[('"\d]/.test(line) ? null : result;
+  const known = !startsValue(line.trim()) && psSplit(line, '|').length === 1 && !callsPs(state, line);
+  return unknown && known && read.length === 1 && read[0].kind === 'line' ? null : result;
 }
 
 /** Runs a script or the body of a function: its `param(…)` first. */
 function runPsBody(state: TerminalState, content: string, args: string[], called: string, env: TerminalEnv): CommandOutput {
   const read = readPs(content, true);
   if (!Array.isArray(read)) return { lines: [read], newState: state, status: 1 };
-  const [first] = read;
-  const result: CommandOutput = runPsStatements(state, read, env, (run) => {
-    for (const [name, value] of bindPsArguments(called, first?.kind === 'param' ? first.params : '', args, run.host)) run.state = run.engine.set(run.state, name, value);
-  });
+  const result: CommandOutput = runPsStatements(state, read, env, { name: called, args });
   // `return` and `exit` leave this script only; past the limit of turns, everything stops.
   if (loopTurns <= MAX_LOOP_TURNS) jump = null;
   return result;
@@ -3534,7 +3581,7 @@ function jumpStatus(state: TerminalState, text: string, env: TerminalEnv): numbe
 
 const UNSUPPORTED_BLOCK_NOTE: OutputLine = { text: "Cette écriture (case, select, ((…)), (…), << ou & dans une boucle) n'est pas simulée dans ce terminal d'entraînement. Elle fonctionne dans un vrai terminal.", type: 'info' };
 const UNFINISHED_BLOCK_NOTE: OutputLine = { text: 'La commande n\'est pas finie : une boucle se termine par done, une condition par fi, une fonction par }. Un vrai terminal attendrait la suite ; ici, écrivez tout sur une seule ligne.', type: 'info' };
-const TOO_MANY_TURNS_NOTE: OutputLine = { text: `Ce terminal d'entraînement arrête la boucle après ${MAX_LOOP_TURNS} tours. Si elle devait finir seule, vérifiez sa condition : elle reste toujours vraie.`, type: 'info' };
+const TOO_MANY_TURNS_NOTE: OutputLine = { text: `Ce terminal d'entraînement arrête la boucle après ${MAX_LOOP_TURNS} tours, sa limite. Si elle devait s'arrêter plus tôt, vérifiez sa condition.`, type: 'info' };
 
 const TOO_MANY_LINES_NOTE: OutputLine = { text: `Ce terminal d'entraînement arrête la boucle : elle a déjà affiché plus de ${MAX_LOOP_LINES} lignes.`, type: 'info' };
 const TOO_DEEP_NOTE: OutputLine = { text: "Ce terminal d'entraînement s'arrête là : trop de boucles, de conditions ou de fonctions s'appellent les unes les autres.", type: 'info' };
@@ -3683,7 +3730,7 @@ function runLine(state: TerminalState, typed: string, env: TerminalEnv, plain = 
   if (defined) return defined.rest ? runLine(defined.state, defined.rest, env) : finished({ lines: [], newState: defined.state, status: 0 });
   const posh = env === 'windows' ? startPosh(typed, state, promptToolDeps(state, env)) : null;
   if (posh) return finished(posh);
-  if (env === 'windows' && !plain && needsPsRun(typed)) {
+  if (env === 'windows' && !plain && (needsPsRun(typed) || usesPsValues(typed, holdsPsValue(state)) || callsPs(state, typed))) {
     const result = runPsLine(state, typed, env);
     if (result) return finished(result);
   }
@@ -4555,7 +4602,7 @@ function processLine(state: TerminalState, input: string, env: TerminalEnv): Com
   windowsPaths = env === 'windows';
   let result: CommandOutput;
   // A line can run others (`sudo`, `xargs`, scripts): they share its budget.
-  if (lineDepth === 0) { charged = commandsRun = loopTurns = loopLines = 0; jump = null; }
+  if (lineDepth === 0) { charged = commandsRun = loopTurns = loopLines = 0; jump = null; resetPsWork(); }
   lineDepth++;
   try {
     result = runLine(newState, code, env);
