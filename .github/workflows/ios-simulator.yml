@@ -60,18 +60,13 @@ jobs:
           retention-days: 1
 
   safari:
-    name: Safari · ${{ matrix.device }}
+    name: Safari · iPhone 14 and SE
     needs: build
-    # Intel on purpose. Apple silicon (`macos-26`) is twice as fast, but short of machines:
-    # GitHub gives up on a job after 15 minutes in the queue.
-    runs-on: macos-26-intel
-    timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { device: 'iPhone 14', slug: iphone-14 }
-          - { device: 'iPhone SE (3rd generation)', slug: iphone-se }
+    # One machine for both iPhones: Macs are scarce, and GitHub gives up on a job after
+    # 15 minutes in the queue. The Intel ones (`macos-26-intel`) are easier to get but so
+    # slow that taps get lost.
+    runs-on: macos-26
+    timeout-minutes: 60
     env:
       ARTIFACTS_DIR: ${{ github.workspace }}/ios-artifacts
     steps:
@@ -99,7 +94,7 @@ jobs:
         working-directory: e2e/ios
         run: |
           npm ci --ignore-scripts
-          # The one install script we need: it compiles the bridge to the simulator.
+          # The one install script we need: the bridge to the simulator.
           npm run install --prefix node_modules/appium-xcuitest-driver/node_modules/@appium/coresim
           npm run wda -- --outdir="$RUNNER_TEMP/wda"
           echo "WDA_PATH=$RUNNER_TEMP/wda/WebDriverAgentRunner-Runner.app" >> "$GITHUB_ENV"
@@ -115,24 +110,28 @@ jobs:
             curl -sS -o /dev/null --retry 120 --retry-delay 2 --retry-all-errors "$url"
           done
 
-      - name: Boot the simulator
-        env:
-          DEVICE: ${{ matrix.device }}
-        run: |
-          udid=$(xcrun simctl create tl-test "$DEVICE")
-          echo "SIMULATOR_UDID=$udid" >> "$GITHUB_ENV"
-          xcrun simctl boot "$udid"
-          xcrun simctl bootstatus "$udid"
-          # A new iPhone keeps the machine busy for a while: let it calm down (4 minutes at most).
-          for _ in $(seq 24); do
-            load=$(sysctl -n vm.loadavg | awk '{print int($2)}'); echo "load $load"
-            [ "$load" -lt 12 ] && break
-            sleep 10
-          done
-
-      - name: Test in Safari
+      - name: Test in Safari on each iPhone
         working-directory: e2e/ios
-        run: node --test --test-concurrency=1 ${{ matrix.slug == 'iphone-se' && '--test-name-pattern="iOS leaves|thumbs|completion"' || '' }} safari.ios.ts
+        run: |
+          failed=0
+          for device in 'iPhone 14' 'iPhone SE (3rd generation)'; do
+            echo "::group::$device"
+            udid=$(xcrun simctl create tl-test "$device")
+            xcrun simctl boot "$udid"
+            xcrun simctl bootstatus "$udid"
+            # A new iPhone keeps the machine busy for a while: let it calm down (3 minutes at most).
+            for _ in $(seq 18); do
+              load=$(sysctl -n vm.loadavg | awk '{print int($2)}')
+              [ "$load" -lt 10 ] && break
+              sleep 10
+            done
+            echo "::endgroup::"
+            echo "=== $device (load $load)"
+            folder=$(echo "$device" | cut -d'(' -f1 | tr ' ' '-' | sed 's/-$//')
+            SIMULATOR_UDID="$udid" ARTIFACTS_DIR="$ARTIFACTS_DIR/$folder" npm test || failed=1
+            xcrun simctl shutdown "$udid"
+          done
+          exit $failed
 
       - name: Last words of Appium
         if: failure()
@@ -141,16 +140,16 @@ jobs:
       - name: TEMPORARY screenshots in the log
         if: always()
         run: |
-          for f in "$ARTIFACTS_DIR"/*.png; do
+          for f in "$ARTIFACTS_DIR"/*/*.png; do
             sips -s format jpeg -s formatOptions 55 --resampleWidth 390 "$f" --out /tmp/i.jpg >/dev/null
-            echo "IMG $(basename "$f" .png) $(base64 -i /tmp/i.jpg | tr -d '\n')"
+            echo "IMG $(basename "$(dirname "$f")")-$(basename "$f" .png) $(base64 -i /tmp/i.jpg | tr -d '\n')"
           done
-          for f in "$ARTIFACTS_DIR"/*.xml; do echo "XML $(basename "$f" .xml) $(gzip -c "$f" | base64 | tr -d '\n')"; done
+          for f in "$ARTIFACTS_DIR"/*/*.xml; do echo "XML $(basename "$(dirname "$f")")-$(basename "$f" .xml) $(gzip -c "$f" | base64 | tr -d '\n')"; done
 
       - name: Keep the screenshots
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ${{ matrix.slug }}
+          name: iphones
           path: ios-artifacts
           retention-days: 7

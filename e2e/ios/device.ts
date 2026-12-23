@@ -154,12 +154,12 @@ export class Phone {
         .filter((e) => (e.type === 'Key' || e.name === 'Return' || e.name === 'shift') && e.width > 0)
         .map((e) => [e.name, e]));
     };
+    const written = () => this.read(() => (document.activeElement as HTMLInputElement | null)?.value ?? '');
     const press = async (key: string) => {
       const r = keys.get(key);
       if (!r) throw new Error(`no « ${key} » key among: ${[...keys.keys()].join(' ')}`);
       const x = Math.round(r.x + r.width / 2);
       const y = Math.round(r.y + r.height / 2);
-      const written = () => this.read(() => (document.activeElement as HTMLInputElement | null)?.value ?? '');
       const element = () => this.browser.$(`-ios predicate string:type IN {'XCUIElementTypeKey', 'XCUIElementTypeButton'} AND name == '${key}'`);
       const ways: Record<string, () => Promise<unknown>> = {
         tap: () => this.browser.execute('mobile: tap', { x, y }),
@@ -188,7 +188,12 @@ export class Phone {
         await this.browser.pause(700);
         await readKeys();
       }
+      const before = await written();
       await press(key);
+      // Watch the text while typing, as a person does. Return empties the line.
+      if (char !== '\n') {
+        await this.until(`« ${char} » shows after « ${before} »`, async () => (await written()) !== before, 8_000);
+      }
       // iOS goes back to the letters by itself after some signs.
       if (!/[a-z]/.test(char)) await readKeys();
     }
