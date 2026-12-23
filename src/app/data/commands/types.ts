@@ -1,6 +1,8 @@
 // Shared types for the terminal engine and command modules.
 // terminalEngine.ts re-exports all of these for backward compatibility.
 
+import type { Session } from '../editor/types';
+
 export type TerminalEnv = 'linux' | 'macos' | 'windows';
 
 export interface FileNode {
@@ -191,6 +193,8 @@ export interface CommandOutput {
   toHost?: boolean;
   /** The output does not end with a newline (`echo -n`, `printf "hi"`): the next command of the pipe must not see one. */
   openEnded?: boolean;
+  /** A full-screen editor is open: the page shows it, then runs the line again with the keys pressed (editor/keys.ts). */
+  editor?: Session;
 }
 
 /**

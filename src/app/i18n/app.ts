@@ -195,6 +195,10 @@ const fr = {
     nextCommand: 'commande suivante',
     completion: 'autocomplétion (Tab)',
     insert: (key: string) => `insérer ${key}`,
+    editor: (program: string, file: string) => (file ? `Éditeur ${program}, fichier ${file}` : `Éditeur ${program}`),
+    editorLeave: 'Maj+Tab quitte l\'éditeur au clavier, sans fermer le fichier.',
+    editorKeys: 'Raccourcis de l\'éditeur',
+    arrow: { Esc: 'Échap', Left: 'curseur à gauche', Down: 'curseur en bas', Up: 'curseur en haut', Right: 'curseur à droite', Tab: 'tabulation' } as Record<string, string>,
     table: (label: string) => `Tableau : ${label}`,
     key: {
       '|': 'pipe (barre verticale)',
@@ -420,6 +424,10 @@ const en: AppCopy = {
     nextCommand: 'next command',
     completion: 'autocompletion (Tab)',
     insert: (key) => `insert ${key}`,
+    editor: (program, file) => (file ? `${program} editor, file ${file}` : `${program} editor`),
+    editorLeave: 'Shift+Tab leaves the editor with the keyboard, without closing the file.',
+    editorKeys: 'Editor shortcuts',
+    arrow: { Esc: 'Escape', Left: 'cursor left', Down: 'cursor down', Up: 'cursor up', Right: 'cursor right', Tab: 'tab' },
     table: (label) => `Table: ${label}`,
     key: {
       '|': 'pipe (vertical bar)',

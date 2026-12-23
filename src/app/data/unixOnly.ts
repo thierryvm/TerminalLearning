@@ -35,4 +35,9 @@ export const UNIX_ONLY: ReadonlyMap<string, string> = new Map([
   ['zip', 'Compress-Archive Documents docs.zip'],
   ['unzip', 'Expand-Archive docs.zip copie'],
   ['crontab', 'Get-ScheduledTask'],
+  ['nano', 'edit Documents\\notes.txt'],
+  ['apt', 'winget list'],
+  ['adduser', 'New-LocalUser lea -NoPassword'],
+  ['usermod', 'Add-LocalGroupMember Users lea'],
+  ['groups', 'whoami /groups'],
 ]);

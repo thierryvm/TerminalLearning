@@ -22,6 +22,10 @@ const NOT_SIMULATED = 'is not simulated in this practice terminal.';
 
 /** Messages of the shell itself and of the commands it simulates. */
 const ENGINE: Entry[] = [
+  // nano, vim
+  ['[ Ce raccourci n\'est pas simulé ici ]', '[ This shortcut is not simulated here ]'],
+  ['Cette commande de vim n\'est pas simulée ici', 'This vim command is not simulated here'],
+
   // Module « Dépanner un poste »
   [
     '{0} n\'est pas simulé ici. Pour les services : Get-Service, Start-Service, Stop-Service et Set-Service.',

@@ -628,16 +628,21 @@ describe('macOS-specific commands', () => {
   });
 
   it('brew install simulates package install', () => {
-    const state = createInitialState();
-    const result = processCommand(state, 'brew install wget');
-    expect(result.lines.some((l) => l.text.includes('wget'))).toBe(true);
-    expect(result.lines[result.lines.length - 1].type).toBe('success');
+    const state = createInitialState('macos');
+    const result = processCommand(state, 'brew install tree', 'macos');
+    expect(result.lines.some((l) => l.text.includes('tree'))).toBe(true);
+    expect(result.newState.lastStatus ?? 0).toBe(0);
+    expect(processCommand(result.newState, 'brew list', 'macos').lines[0].text).toContain('tree');
   });
 
   it('brew list shows installed packages', () => {
-    const state = createInitialState();
-    const result = processCommand(state, 'brew list');
+    const state = createInitialState('macos');
+    const result = processCommand(state, 'brew list', 'macos');
     expect(result.lines[0].text).toContain('git');
+  });
+
+  it('is a Mac program: Ubuntu does not have it', () => {
+    expect(processCommand(createInitialState(), 'brew list', 'linux').lines[0].text).toContain('commande introuvable');
   });
 });
 
@@ -658,10 +663,15 @@ describe('PowerShell names in bash and zsh', () => {
 
 describe('Windows package manager', () => {
   it('winget install simulates package install', () => {
-    const state = createInitialState();
-    const result = processCommand(state, 'winget install git', 'windows');
-    expect(result.lines.some((l) => l.text.toLowerCase().includes('git'))).toBe(true);
-    expect(result.lines[result.lines.length - 1].type).toBe('success');
+    const state = createInitialState('windows');
+    const result = processCommand(state, 'winget install vim.vim', 'windows');
+    expect(result.lines.some((l) => l.text.includes('Vim'))).toBe(true);
+    expect(processCommand(result.newState, 'winget list', 'windows').lines.some((l) => l.text.includes('vim.vim'))).toBe(true);
+  });
+
+  it('winget says when a program is already there', () => {
+    const result = processCommand(createInitialState('windows'), 'winget install git', 'windows');
+    expect(result.lines[0].text).toContain('already installed');
   });
 
   it('winget list shows installed packages', () => {

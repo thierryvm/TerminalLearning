@@ -35,7 +35,11 @@ import { runUfw } from './commands/ufw';
 import { runLast, runWho } from './commands/logins';
 import { runTar, runUnzip, runZip, type ArchiveDeps, type ArchiveResult } from './commands/archives';
 import { psNumber, runDf, runDu, type DiskDeps } from './commands/diskUsage';
-import { fileBytes } from './commands/fileBytes';
+import { editorArguments, editorKind } from './commands/editorCommand';
+import { fileBytes, markedBytes } from './commands/fileBytes';
+import { openEditor, play, type EditorKind, type Session } from './editor';
+import { splitKeys } from './editor/keys';
+import type { EditorHost } from './editor/types';
 import { runCompressArchive, runExpandArchive } from './commands/psArchive';
 import { listEvents, runJournalctl } from './commands/journal';
 import { runFormatHex, runStrings, runXxd } from './commands/hexdump';
@@ -2650,6 +2654,64 @@ function writeFileAt(root: DirectoryNode, path: string[], content: string, appen
   return newRoot;
 }
 
+/** nano, vim, Edit: opens the file, plays the keys that came with the line, or leaves the screen to the page. */
+function cmdEditor(kind: EditorKind, args: string[], state: TerminalState, env: TerminalEnv): CommandOutput {
+  const asked = editorArguments(kind, args);
+  if ('print' in asked) return { lines: [{ text: asked.print, type: 'output' }], newState: state, status: asked.status };
+  const session = openEditor(kind, asked.at, state, editorHost(env));
+  const keys = editorKeys.shift();
+  if (!keys) {
+    openedEditor ??= session;
+    return { lines: [], newState: state, status: 0 };
+  }
+  const played = play(session, keys);
+  // Keys that stop before the way out: the editor is still open.
+  if (!played.done) openedEditor ??= played;
+  return { lines: [], newState: played.state, status: played.status };
+}
+
+/**
+ * How an editor reaches the files. On the page it saves long after the line
+ * ran: it keeps the account, the rights and the home folder it was started with.
+ */
+function editorHost(env: TerminalEnv): EditorHost {
+  const [asRoot, home, windows, account] = [runningAsRoot, homePath, windowsPaths, currentAccount()];
+  const inside = <T>(run: () => T): T => {
+    const before = [runningAsRoot, homePath, windowsPaths] as const;
+    [runningAsRoot, homePath, windowsPaths] = [asRoot, home, windows];
+    try {
+      return runAs(account, run);
+    } finally {
+      [runningAsRoot, homePath, windowsPaths] = before;
+    }
+  };
+  const nothing = { text: '', writable: true, mine: true };
+  return {
+    open: (state, name) => inside(() => {
+      const path = resolvePath(state, name);
+      const node = getNode(state.root, path);
+      const fullPath = displayPathForEnv(path, env);
+      if (node?.type === 'directory') return { ...nothing, status: 'folder', fullPath };
+      if (!node) {
+        const parent = getNode(state.root, path.slice(0, -1));
+        return parent?.type === 'directory' ? { ...nothing, status: 'new', writable: !writeRefused(state, parent, env), fullPath } : { ...nothing, status: 'no-folder', fullPath };
+      }
+      if (readRefused(state, node, env) || markedBytes(node.content) !== undefined) return { ...nothing, status: 'refused', fullPath };
+      return { status: 'file', text: node.content, writable: !writeRefused(state, node, env), mine: node.owner === state.user, fullPath };
+    }),
+    save: (state, name, text, force) => inside(() => {
+      const path = resolvePath(state, name);
+      const node = getNode(state.root, path);
+      const target = checkWritable(state, name, env);
+      const passed = force && node?.type === 'file' && node.owner === state.user;
+      if ('error' in target && !passed) return { why: target.error.text.split(': ').pop() ?? target.error.text };
+      // Outside a line nothing counts the text: the editor has its own limit.
+      if (lineDepth === 0) charged = 0;
+      return { state: { ...state, root: writeFileAt(state.root, path, text, false) } };
+    }),
+  };
+}
+
 const publicKeyAt = (state: TerminalState, path: string[]): string | undefined => {
   const node = getNode(state.root, path);
   return node?.type === 'file' ? node.content : undefined;
@@ -4764,13 +4826,26 @@ function getCmdHelp(cmdName: string, env: TerminalEnv = 'linux', typed = cmdName
 // ─── Main Command Processor ───────────────────────────────────────────────────
 
 export function processCommand(state: TerminalState, input: string, env: TerminalEnv = 'linux'): CommandOutput {
+  if (lineDepth > 0) return processLine(state, input, env);
+  const { command, sessions } = splitKeys(input);
+  editorKeys = sessions;
+  openedEditor = null;
+  const result = processTyped(state, command, env);
+  return openedEditor ? { ...result, editor: openedEditor } : result;
+}
+
+/** What was pressed in the editors that the line opens, one list for each (editor/keys.ts). */
+let editorKeys: string[][] = [];
+/** The editor the line leaves open: no keys came with it. */
+let openedEditor: Session | null = null;
+
+function processTyped(state: TerminalState, input: string, env: TerminalEnv): CommandOutput {
   // A line run by another one (a script) is already in the session's view.
   // After the line: the repository around the directory it ends in is the current one.
   const settle = (result: CommandOutput): CommandOutput => {
     const newState = activateRepo(result.newState);
     return newState === result.newState ? result : { ...result, newState };
   };
-  if (lineDepth > 0) return processLine(state, input, env);
   if (env !== 'macos' && !state.account) return settle(processLine(state, input, env));
   const view = toSession(state, env);
   // `/home/user`, copied from a lesson or a hint, is the learner's own folder.
@@ -5421,8 +5496,10 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
     return { lines: 'switches' in parsed ? [] : [parsed], newState };
   }
 
+  const editor = editorKind(cmd, newState, env);
   const wanted = missingPackage(cmd, newState, env);
   if (wanted) return packageMissing(parts[0], wanted, newState, env);
+  if (editor) return cmdEditor(editor, args, newState, env);
   if (env === 'macos' && ((ACCOUNT_TOOLS.has(cmd) && cmd !== 'passwd') || cmd === 'getent' || cmd === 'apt' || cmd === 'apt-get')) {
     const instead = cmd.startsWith('apt') ? 'brew install tree' : cmd === 'getent' ? 'dscl . -read /Users/lea' : /group|gpasswd|usermod/.test(cmd) ? 'dseditgroup' : 'sysadminctl';
     const missing = commandNotFound(parts[0], newState);
