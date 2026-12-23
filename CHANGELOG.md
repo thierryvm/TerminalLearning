@@ -5,6 +5,18 @@
 
 ---
 
+## 🎨 23 décembre 2026 — Votre terminal vous suit
+
+*Personnaliser son terminal · toutes les leçons · français et anglais · trois systèmes*
+
+**Le défi :** l'élève passait une leçon à soigner son invite et ses couleurs, puis les perdait à la leçon suivante. Chacune repart d'un terminal neuf.
+
+**La décision :** un bouton « Garder ce look » à la fin des leçons qui changent l'invite. Le look s'affiche ensuite dans les autres leçons du même système, et « Terminal d'origine », au-dessus du terminal, l'enlève ou le remet. Seule l'apparence suit : pas les alias, pour que les exercices restent les mêmes pour tous. Une couleur illisible est éclaircie ou assombrie, et une invite vide laisse la place à celle du système. Les épreuves gardent le terminal d'origine.
+
+**L'impact :** chaque look des leçons a été dessiné dans toutes les autres leçons, sur les trois systèmes, avec un contraste d'au moins 4,5 pour 1. Il reste sur l'appareil et s'efface à la déconnexion.
+
+---
+
 ## 🧮 23 décembre 2026 — Un rapport sans tableur
 
 *Module Données & calculs · 4 leçons · `sed`, `awk` et CSV · français et anglais · trois systèmes*

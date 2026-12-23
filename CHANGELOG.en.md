@@ -5,6 +5,18 @@
 
 ---
 
+## 🎨 23 December 2026 — Your terminal follows you
+
+*Make the terminal your own · every lesson · French and English · three systems*
+
+**The challenge:** learners spent a lesson polishing their prompt and its colours, then lost them in the next one. Each lesson starts from a new terminal.
+
+**The decision:** a "Keep this look" button at the end of the lessons that change the prompt. The look then shows in the other lessons of the same system, and "Original terminal", above the terminal, takes it off or puts it back. Only the look follows: not the aliases, so that the exercises stay the same for everyone. A colour that cannot be read is made lighter or darker, and an empty prompt gives way to the system's own. The exams keep the original terminal.
+
+**The impact:** each look of the lessons was drawn in every other lesson, on the three systems, with a contrast of at least 4.5 to 1. It stays on the device and is erased at sign-out.
+
+---
+
 ## 🧮 23 December 2026 — A report without a spreadsheet
 
 *Data & calculations module · 4 lessons · `sed`, `awk` and CSV · French and English · three systems*

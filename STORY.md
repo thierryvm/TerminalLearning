@@ -846,6 +846,12 @@ La nuit même, on a enchaîné avec les données. Le piège des formations sur `
 
 Le terminal ne se plaint pas : il donne un total, bien aligné, et faux. C'est ce qu'on voulait montrer. La commande s'apprend en dix minutes ; se demander si le chiffre est juste, c'est le métier.
 
+### « Est-ce qu'il peut le garder ? » (23 décembre 2026)
+
+La question de Thierry tenait en une phrase : l'élève qui a relooké son terminal, est-ce qu'il le retrouve dans les autres leçons ? Non. On lui apprenait à décorer sa chambre, puis on le changeait de chambre.
+
+Garder tout aurait été facile, et faux : un raccourci oublié peut faire réussir ou échouer un exercice sans que personne comprenne pourquoi. Le look suit donc comme un vêtement, posé sur le terminal. En dessous, l'exercice ne voit aucune différence.
+
 ---
 
 ## Épilogue ouvert

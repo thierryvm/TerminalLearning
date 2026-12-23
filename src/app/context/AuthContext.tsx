@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import type { Session, User } from '@supabase/supabase-js';
 import { clearAiSessionData } from '@/lib/ai/keyManager';
 import { clearUserRoleCache } from '@/lib/hooks/useUserRole';
+import { forgetLooks } from '../lib/terminalLook';
 import { setCareerPath } from '../lib/careerPathChoice';
 
 // Dynamic import — defers the 194 kB Supabase SDK chunk from the FCP critical
@@ -29,9 +30,12 @@ const supabaseLoader = import('../../lib/supabase');
  *    cache to prevent cross-account leak via stale promise (THI-186 class).
  *  - clearCareerPath : 19/12/2026 — the followed career path (synced to the
  *    account's user_metadata) is removed from the device.
+ *  - forgetLooks : 23/12/2026 — the terminal look kept by the learner (text they
+ *    typed) does not follow the next learner on a shared computer.
  */
 async function teardownClientState(): Promise<void> {
   const steps: Array<readonly [string, () => void | Promise<void>]> = [
+    ['forgetLooks', forgetLooks],
     ['clearAiSessionData', clearAiSessionData],
     ['clearUserRoleCache', clearUserRoleCache],
     // The followed career path is copied to the account while signed in:

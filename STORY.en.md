@@ -846,6 +846,12 @@ That same night, we went straight on with data. The trap of lessons on `sed` and
 
 The terminal does not complain: it gives a total, neatly aligned, and wrong. That is what we wanted to show. The command takes ten minutes to learn; asking whether the figure is right is the job.
 
+### "Will they be able to keep it?" (23 December 2026)
+
+Thierry's question fitted in one sentence: do learners who restyled their terminal find it again in the other lessons? No. We taught them to decorate their room, then moved them to another one.
+
+Keeping everything would have been easy, and wrong: a forgotten shortcut can make an exercise pass or fail without anyone understanding why. So the look follows like a piece of clothing, laid over the terminal. Underneath, the exercise sees no difference.
+
 ---
 
 ## Open epilogue
