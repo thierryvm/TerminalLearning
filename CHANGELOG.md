@@ -5,6 +5,30 @@
 
 ---
 
+## 📜 23 décembre 2026 — Un module pour écrire de vrais scripts
+
+*Module Scripts & automatisation · 6 leçons · français et anglais · trois systèmes*
+
+**Le défi :** presque toutes les formations comparées aux 8 parcours enseignent les scripts. Ici, une seule leçon en parlait.
+
+**La décision :** six leçons, juste après Variables & Scripts : décider avec `if`, répéter avec une boucle, recevoir un argument et rendre un code, renommer en série après un essai à blanc, lire une liste ligne par ligne, puis une mission sans indice de commande. Chaque exercice se joue en bash, en zsh et en PowerShell, et refuse les réponses qui abîment les fichiers. Au passage, le terminal apprend `Rename-Item -WhatIf`, qui montre un renommage sans le faire.
+
+**L'impact :** 16 modules, 111 leçons. Les 8 parcours passent par ces leçons, et deux compétences qui attendaient ce module peuvent enfin s'apprendre : rejouer une analyse, renommer en série.
+
+---
+
+## 🪟 23 décembre 2026 — Les boucles arrivent sous Windows
+
+*Moteur · PowerShell · deuxième étape du module Scripts*
+
+**Le défi :** les boucles et les conditions marchaient sur Linux et macOS, pas dans PowerShell. Un élève sous Windows aurait suivi les leçons de scripts sans pouvoir les pratiquer.
+
+**La décision :** `foreach`, `if`, `for`, `while`, `do`, les fonctions et les scripts à paramètres (`param`) s'exécutent. Une variable garde un nombre, une liste ou des fichiers, avec leurs propriétés (`.Name`, `.Extension`…), ce qui permet de renommer en série avec `Rename-Item`. Les réponses attendues viennent d'un vrai PowerShell 7.7.1. Ce qui n'est pas simulé (`switch`, `try`) le dit clairement.
+
+**L'impact :** les trois systèmes sont prêts pour les leçons de scripts, qui arrivent ensuite.
+
+---
+
 ## 🔁 23 décembre 2026 — Le terminal fait des boucles
 
 *Moteur · bash et zsh · première étape du module Scripts*

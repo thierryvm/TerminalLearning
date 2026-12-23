@@ -187,10 +187,6 @@ describe('the PowerShell pieces the module needs', () => {
     expect(list.filter(Boolean)).toEqual(['Id          : 4625', 'TimeCreated : 12/14/2026 2:30:28 AM']);
     expect(show('journal-web', 'windows', "cat journaux/access.log | % { ($_ -split ' ')[8] } | group").texts.join()).toContain('{200, 200, 200, 200…}');
   });
-  it('says what it cannot do instead of running a script block', () => {
-    const { texts } = show('force-brute', 'windows', 'Get-Content journaux/ssh.log | ForEach-Object { Remove-Item $_ }');
-    expect(texts).toEqual([expect.stringContaining('simule ForEach-Object')]);
-  });
   it('lays out events like PowerShell 7 does', () => {
     const { texts } = show('connexions', 'windows', "Get-WinEvent -FilterHashtable @{ LogName='Security'; Id=4625 } -MaxEvents 1 | Format-List");
     expect(texts.join('\n')).toContain('Message      : An account failed to log on.\n\n               Logon Type:              10');

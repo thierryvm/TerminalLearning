@@ -828,6 +828,12 @@ Le matin, on avait décidé qu'un module à part pour personnaliser son terminal
 
 On avait rangé ces leçons selon notre logique, celle du programme, pas selon la sienne. Elles ont donc déménagé dans leur propre module, ouvert sans condition. Thierry trouvait aussi les couleurs d'origine trop vives : la dernière leçon apprend à choisir les siennes, et le terminal ne juge qu'une chose, si le texte se lit.
 
+### Deux cents photos avant midi (23 décembre 2026)
+
+« Est-ce que tu as vraiment regardé ce que font les autres ? » Thierry a posé la question avant d'aller dormir. On a comparé les 8 parcours aux formations du même métier, et la même absence revenait presque partout : les scripts.
+
+Il a fallu commencer par le terminal, qui répondait « non simulé » à la moindre boucle. Puis écrire les leçons, avec une idée fixe : une boucle ne rend pas seulement rapide, elle rend aussi les erreurs rapides. La leçon sur le renommage laisse donc l'élève perdre des photos fictives, si toutes reçoivent le même nom. Après cela, l'essai à blanc n'a plus besoin d'être recommandé.
+
 ---
 
 ## Épilogue ouvert
@@ -843,4 +849,4 @@ Ce journal continuera d'être écrit tant que le projet continue d'être constru
 ---
 
 *Terminal Learning est un projet open source, construit bénévolement en Belgique.*
-*Dernière mise à jour : 22 décembre 2026.*
+*Dernière mise à jour : 23 décembre 2026.*
