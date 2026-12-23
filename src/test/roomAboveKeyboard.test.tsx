@@ -31,7 +31,9 @@ function Page() {
 beforeEach(() => {
   viewport = new FakeViewport();
   vi.stubGlobal('visualViewport', viewport);
-  vi.stubGlobal('innerHeight', 800);
+  // On an iPhone SE, innerHeight follows the visible part: it must not hide the keyboard.
+  vi.stubGlobal('innerHeight', 430);
+  Object.defineProperty(root, 'clientHeight', { value: 800, configurable: true });
   vi.stubGlobal('scrollTo', vi.fn());
   Element.prototype.scrollIntoView = vi.fn();
   render(<Page />);
@@ -40,6 +42,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  Reflect.deleteProperty(root, 'clientHeight');
 });
 
 describe('useRoomAboveKeyboard', () => {

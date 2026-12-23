@@ -30,7 +30,8 @@ export function useRoomAboveKeyboard(): void {
       const keyboardOpen =
         !!terminal &&
         Math.abs(viewport.scale - 1) < 0.01 && // a pinch zoom shrinks the viewport too
-        window.innerHeight - viewport.height > KEYBOARD_MIN &&
+        // Not innerHeight: Safari shrinks it too once the page has slid up.
+        root.clientHeight - viewport.height > KEYBOARD_MIN &&
         viewport.height >= ROOM_MIN;
       if (!keyboardOpen) return close();
 
