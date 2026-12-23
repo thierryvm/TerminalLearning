@@ -24,3 +24,19 @@ await build({
   logLevel: 'warning',
 });
 console.log('verify worker → api/_verify/replay-worker.mjs');
+
+// LTI 1.3 (phase 4, ADR-011): same reason, the endpoints api/lti/login.ts and
+// api/lti/launch.ts load the OIDC flow (src/lib/lti/oidc.ts + jose) from this
+// one generated file (src/lib/lti/http.ts is the entry).
+await build({
+  entryPoints: [path.join(root, 'src/lib/lti/http.ts')],
+  outfile: path.join(root, 'api/_lti/lti-core.mjs'),
+  bundle: true,
+  platform: 'node',
+  format: 'esm',
+  target: 'node22',
+  alias: { '@': path.join(root, 'src'), '~': root },
+  legalComments: 'none',
+  logLevel: 'warning',
+});
+console.log('LTI core → api/_lti/lti-core.mjs');
