@@ -353,8 +353,9 @@ export const LANDING_CONTENT_EN = {
     {
       group: 'Learn',
       items: [
-        '15 progressive modules, from navigation to cybersecurity',
+        '16 progressive modules, from navigation to cybersecurity',
         'A terminal to practise in: pipes, redirections, scripts, Git',
+        'Scripts that decide and repeat, in bash and PowerShell',
         'Sort, count, cut and compare text, with real questions',
         'Your terminal your way: shortcuts, prompt, and a theme in your own colours',
         'Security from both sides: attack, detect, protect a network',
@@ -400,8 +401,8 @@ export const LANDING_CONTENT_EN = {
       group: 'From the basics to intermediate',
       items: [
         'sed, awk, and the nano and vim editors',
-        'Write your first scripts',
-        'A mission with no hints at the end of each module (live: Files, Reading, Logs, Network security)',
+        'CSV files, and troubleshooting a Windows computer',
+        'A mission with no hints at the end of each module (live: Files, Reading, Scripts, Logs, Network security)',
       ],
     },
     {
@@ -437,6 +438,7 @@ export const LANDING_CONTENT_EN = {
     processus: { title: 'Processes', description: 'Manage running programs' },
     redirection: { title: 'Redirection & Pipes', description: 'Chain commands and redirect data streams' },
     variables: { title: 'Variables & Scripts', description: 'Master environment variables, config files and automation' },
+    scripts: { title: 'Scripts & automation', description: 'Conditions, loops, arguments, bulk renaming: put the computer to work for you' },
     personnaliser: { title: 'Make your terminal your own', description: 'Shortcuts, prompt, themes, colours: a terminal you like, on Linux, macOS and Windows' },
     reseau: { title: 'Network & SSH', description: 'Test connectivity, make HTTP requests and connect to remote servers' },
     git: { title: 'Git Fundamentals', description: "Master version control with Git — every professional developer's essential tool" },
@@ -478,6 +480,7 @@ export const LANDING_CONTENT_EN = {
         "Identify a process that shouldn't be there.",
         'Isolate the suspicious lines of a long log.',
         'Read back what commands left behind, passwords included.',
+        'Automate a check, and understand what a script found on a machine does.',
         'Understand connections and SSH keys.',
         'See a machine through the eyes of an attacker, then close what they would have found.',
         'The heart of the job: read the logs, spot the intrusion, piece the facts together and seal the evidence.',

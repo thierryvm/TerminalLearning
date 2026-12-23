@@ -834,6 +834,12 @@ The terminal's key bar had passed all its tests on an “iPhone”. Except that 
 
 The robot pressed `|`. Nothing. The screenshot showed why: Safari's floating buttons sat on top of our keys. Our test checked that the keyboard did not hide them, and it was right. It simply was not looking at the right culprit.
 
+### Two hundred photos before noon (23 December 2026)
+
+“Did you really look at what the others do?” Thierry asked before going to bed. We compared the 8 career paths with the courses for the same jobs, and the same gap came up almost everywhere: scripts.
+
+The terminal had to come first, since it answered “not simulated” to the smallest loop. Then came the lessons, with one fixed idea: a loop does not only make you fast, it makes your mistakes fast too. So the lesson on renaming lets the learner lose made-up photos, if they all get the same name. After that, the dry run needs no recommending.
+
 ---
 
 ## Open epilogue

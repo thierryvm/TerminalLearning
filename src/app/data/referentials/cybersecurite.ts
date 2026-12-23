@@ -90,6 +90,14 @@ export const CYBERSECURITE: CareerReferential = {
       practice: 'La plupart des intrusions commencent par un message qui se fait passer pour quelqu’un d’autre.',
     },
     {
+      id: 'automatiser-un-controle',
+      level: 'autonome',
+      statement: 'Lire un script inconnu et dire ce qu’il fait, puis écrire celui qui répète un contrôle sur toute une liste.',
+      lessons: ['scripts/conditions', 'scripts/boucles', 'scripts/arguments', 'scripts/lire-une-liste'],
+      commands: ['run_script'],
+      objectives: [{ framework: 'lpi-010', id: '013.3' }],
+    },
+    {
       id: 'fermer-ce-qui-ne-sert-pas',
       level: 'autonome',
       statement: 'Durcir une machine et le prouver : relever le réglage SSH ou pare-feu, le corriger, puis montrer qu’il est en vigueur.',

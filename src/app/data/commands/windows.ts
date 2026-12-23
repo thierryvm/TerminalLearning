@@ -426,7 +426,7 @@ export function handleWindows(
       if (env !== 'windows') return null;
       const parsed = parsePsArgs(RENAME_ITEM, args);
       if (!('switches' in parsed)) return { lines: [parsed], newState };
-      const skipped = psNotSimulated(RENAME_ITEM, parsed, ['PassThru', 'Credential', 'WhatIf', 'Confirm']);
+      const skipped = psNotSimulated(RENAME_ITEM, parsed, ['PassThru', 'Credential', 'Confirm']);
       if (skipped) return { lines: skipped, newState };
       const source = parsed.values.LiteralPath ?? parsed.values.Path;
       const newName = parsed.values.NewName;
@@ -438,6 +438,11 @@ export function handleWindows(
       const target = `${source.replace(/[^\\/]*[\\/]?$/, '')}${newName}`;
       const [from, to] = [deps.winPath(newState, source), deps.winPath(newState, target)];
       const caseOnly = from.toLowerCase() === to.toLowerCase();
+      // `-WhatIf` says what would be renamed, and renames nothing: not even a name already taken stops it.
+      if (parsed.switches.has('WhatIf')) {
+        const what = deps.childCount(newState, source) === undefined ? 'File' : 'Directory';
+        return { lines: [{ text: `What if: Performing the operation "Rename ${what}" on target "Item: ${from} Destination: ${to}".`, type: 'info' }], newState };
+      }
       // A folder cannot take its own name, even in another case; a file that keeps its name is left alone.
       if (caseOnly && deps.childCount(newState, source) !== undefined) return fail('Source and destination path must be different.');
       if (caseOnly && from.split('\\').pop() === newName && source.split(/[\\/]/).pop() === newName) return { lines: [], newState };
