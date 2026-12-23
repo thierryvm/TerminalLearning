@@ -56,6 +56,11 @@ describe('where the start buttons of the home page lead', () => {
     expect(startLinks()).toEqual(['/app', '/app']);
   });
 
+  it('so does one whose session is still being read', () => {
+    localStorage.setItem('sb-projet-auth-token', '{}');
+    expect(startLinks()).toEqual(['/app', '/app']);
+  });
+
   it('lessons archived by a restart still count as progress', () => {
     expect(hasAnyProgress({ completedLessons: {}, archivedLessons: { 'navigation/pwd': true } })).toBe(true);
     expect(hasAnyProgress({ completedLessons: {} })).toBe(false);

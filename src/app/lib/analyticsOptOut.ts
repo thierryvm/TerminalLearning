@@ -29,6 +29,14 @@ export function setAnalyticsOff(off: boolean): boolean {
   return true;
 }
 
+/**
+ * What Vercel receives for a visit: nothing from a device whose owner opted out, and never the id of a
+ * certificate, which is a bearer link (migration 044).
+ */
+export function measured<E extends { url: string }>(event: E): E | null {
+  return isAnalyticsOff() ? null : { ...event, url: event.url.replace(/\/attestation\/[^/?#]+/, '/attestation/[id]') };
+}
+
 function subscribe(listener: () => void): () => void {
   listeners.add(listener);
   const onStorage = (e: StorageEvent) => {

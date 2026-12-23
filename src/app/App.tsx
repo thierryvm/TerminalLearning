@@ -8,7 +8,7 @@ import { useCspNonce } from '../lib/hooks/useCspNonce';
 import { router } from './routes';
 import { AuthProvider } from './context/AuthContext';
 import { ProgressProvider } from './context/ProgressContext';
-import { isAnalyticsOff } from './lib/analyticsOptOut';
+import { measured } from './lib/analyticsOptOut';
 import { CareerPathAccountSync } from './lib/careerPathAccountSync';
 import { EnvironmentProvider } from './context/EnvironmentContext';
 import { PageLoader } from './components/PageLoader';
@@ -53,10 +53,8 @@ export default function App() {
               absent on the landing, /changelog, /story and /admin
               because there is no learning context to ground it.
             */}
-            {/* A certificate id is a bearer link (migration 044): never sent to analytics. */}
-            {/* Nothing leaves a device whose owner opted out (/privacy, lib/analyticsOptOut). */}
-            <Analytics beforeSend={(event) => (isAnalyticsOff() ? null : { ...event, url: event.url.replace(/\/attestation\/[^/?#]+/, '/attestation/[id]') })} />
-            <SpeedInsights beforeSend={(event) => (isAnalyticsOff() ? null : event)} />
+            <Analytics beforeSend={(event) => measured(event)} />
+            <SpeedInsights beforeSend={(event) => measured(event)} />
           </ProgressProvider>
         </EnvironmentProvider>
       </AuthProvider>

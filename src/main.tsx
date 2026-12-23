@@ -55,7 +55,9 @@ const root = document.getElementById('root')!;
 // visitor keeps reading instead of seeing the text give way to a loader.
 const start = () => createRoot(root).render(<App />);
 if (root.hasChildNodes() && isHomePath(window.location.pathname)) {
-  preloadLanding().then(start, start);
+  // The entrance animations of that first render are skipped, then work as usual on scroll.
+  root.classList.add('tl-served');
+  preloadLanding().then(start, start).then(() => setTimeout(() => root.classList.remove('tl-served'), 1500));
 } else {
   start();
 }

@@ -41,7 +41,7 @@ import { useCareerPath } from '../lib/careerPathChoice';
 import { LANDING_COPY, getLandingContent, getCareerPaths } from '../i18n/landing';
 import { usePageSEO } from '../hooks/useLessonSEO';
 import { PAGE_SEO } from '../data/pageSeo';
-import { FIRST_LESSON_PATH, hasAnyProgress } from '../lib/firstLesson';
+import { FIRST_LESSON_PATH, hasAnyProgress, hasStoredSession } from '../lib/firstLesson';
 
 const ENVIRONMENTS: SelectedEnvironment[] = ['linux', 'macos', 'windows'];
 
@@ -159,7 +159,7 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
   };
 
   // A newcomer opens the first lesson at once; anyone with progress, a career path or an account finds their dashboard.
-  const isNewcomer = !user && !followedPath && !hasAnyProgress(progress);
+  const isNewcomer = !user && !hasStoredSession() && !followedPath && !hasAnyProgress(progress);
   const startPath = localizePath(isNewcomer ? FIRST_LESSON_PATH : '/app', locale);
 
   const envMeta = ENV_META[selectedEnv];

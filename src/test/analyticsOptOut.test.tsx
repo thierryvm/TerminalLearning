@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AnalyticsOptOut } from '../app/components/AnalyticsOptOut';
 import { PRIVACY_COPY } from '../app/i18n/privacy';
-import { ANALYTICS_OFF_KEY, isAnalyticsOff } from '../app/lib/analyticsOptOut';
+import { ANALYTICS_OFF_KEY, isAnalyticsOff, measured, setAnalyticsOff } from '../app/lib/analyticsOptOut';
 
 const copy = PRIVACY_COPY.fr.s3.optOut;
 
@@ -19,6 +19,13 @@ describe('opting out of the audience measurement (/privacy)', () => {
     expect(screen.getByRole('status')).toHaveTextContent(copy.off);
     fireEvent.click(screen.getByRole('button', { name: copy.turnOn }));
     expect(isAnalyticsOff()).toBe(false);
+  });
+
+  it('sends nothing once opted out, and never a certificate id', () => {
+    const event = { type: 'pageview', url: 'https://terminallearning.dev/en/attestation/abc-123?x=1' };
+    expect(measured(event)).toEqual({ type: 'pageview', url: 'https://terminallearning.dev/en/attestation/[id]?x=1' });
+    setAnalyticsOff(true);
+    expect(measured(event)).toBeNull();
   });
 
   it('says so when the browser refuses to store the choice', () => {
