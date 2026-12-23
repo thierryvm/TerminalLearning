@@ -2,7 +2,7 @@
 
 > **Audience** : décideurs pédagogiques, admins LMS (Smartschool / Moodle / Canvas), institutions publiques (AVIQ, Forem, Bruxelles Formation, CFA, EFP, hautes écoles, secondaires).
 
-> **Statut au 13 décembre 2026** : 🔴 **pas encore disponible**. L'intégration LTI 1.3 est un **prototype désactivé en production**. Aucune école ne peut encore connecter son LMS à Terminal Learning. Ce guide décrit ce qui existe, ce qui manque et l'ordre dans lequel ce sera construit. Il remplace une version antérieure qui annonçait une V1 pour le 10 juin 2026 : cette V1 n'a pas été livrée.
+> **Statut au 23 décembre 2026** : 🔴 **pas encore ouvert aux écoles**. L'intégration Moodle (LTI 1.3) est écrite et testée, mais **désactivée en production** jusqu'à un essai complet sur un vrai Moodle. Aucune école ne peut encore connecter son LMS à Terminal Learning. Ce guide décrit ce qui existe et ce qui manque. Il remplace une version antérieure qui annonçait une V1 pour le 10 juin 2026 : cette V1 n'a pas été livrée.
 
 ---
 
@@ -10,17 +10,18 @@
 
 Terminal Learning est un **outil pédagogique spécialisé** (pas un LMS). Le but de LTI 1.3 : que vos élèves ouvrent Terminal Learning depuis Smartschool, Moodle ou Canvas, sans second mot de passe, et que leurs résultats remontent dans votre carnet de notes.
 
-**Aujourd'hui, sans LTI**, un enseignant peut déjà créer une classe dans Terminal Learning et y inviter ses élèves avec un code. Le suivi de la progression par l'enseignant est en cours de construction (voir *Ordre de construction*).
+**Aujourd'hui, sans LTI**, un enseignant peut déjà créer une classe dans Terminal Learning, y inviter ses élèves avec un code, suivre leurs leçons (dont celles vérifiées par le serveur), leur donner des devoirs et noter leur travail.
 
 ## Ce qui existe vraiment
 
 | Brique | État | Détail |
 |---|---|---|
-| Point d'entrée `/api/lti/launch` | 🔴 Désactivé | Répond `503` tant que `LTI_ENABLED` n'est pas activé. Même activé, il ne fait aujourd'hui que lire le jeton et contrôler l'émetteur : **pas de vérification de signature, pas de compte créé, pas de session ouverte**. Il ne doit donc pas être activé dans cet état. |
-| Vérificateur de jeton `src/lib/lti/verifyJwt.ts` | 🟡 Écrit et testé, pas branché | RS256 strict via `jose`, clés publiques du LMS (JWKS), contrôle `iss`/`aud`/`exp`/`iat`, anti-rejeu `jti`. Le point d'entrée ne l'appelle pas encore. |
-| Anti-rejeu `src/lib/lti/nonceStore.ts` | 🟡 Écrit, pas branché | Mémoire + contrainte `UNIQUE` en base. |
-| Journal `lti_launches` (migration 013) | 🟡 Table créée | Aucune écriture tant que le point d'entrée n'est pas branché. |
-| Renvoi des notes (AGS), liste des élèves (NRPS), Deep Linking | 🔴 Pas commencé | — |
+| Connexion depuis Moodle (`/api/lti/login`, `/api/lti/launch`) | 🟡 Écrite et testée, désactivée | Connexion OIDC, signature RS256 vérifiée avec les clés du Moodle inscrit, anti-rejeu, ticket signé à usage unique. Répond `503` tant que `LTI_ENABLED` n'est pas activé. |
+| Liaison du compte et du cours (`/app/lti`) | 🟡 Écrite et testée, désactivée | L'élève relie une fois son compte Moodle à son compte Terminal Learning ; l'enseignant relie son cours Moodle à une de ses classes. |
+| Renvoi des notes (AGS) | 🟡 Écrit et testé, désactivé | Après chaque leçon vérifiée par le serveur, la note « leçons vérifiées / toutes les leçons du cours » part vers la colonne de l'activité dans le carnet de notes Moodle. |
+| Liste des élèves (NRPS), Deep Linking | 🔴 Pas commencé | — |
+
+> **Pour l'enseignant, quand ce sera ouvert** : créez **une seule** activité Terminal Learning pour tout le cours. Chaque activité reçoit la note de tout le cours, pas celle d'un module. La note bouge au fil des leçons vérifiées : elle est provisoire tant que l'élève n'a pas tout fini, et le total suit le nombre de leçons du site.
 
 ## Ordre de construction
 
@@ -49,12 +50,12 @@ Aucune date n'est promise : le projet est maintenu bénévolement par une seule 
 
 ---
 
-## Sécurité prévue (cible de l'étape 4)
+## Sécurité
 
-Ces contrôles sont écrits dans `src/lib/lti/verifyJwt.ts` et seront appliqués à chaque lancement **une fois le point d'entrée branché** :
+Ces contrôles sont écrits dans `src/lib/lti/verifyJwt.ts` et appliqués à chaque lancement dès que l'intégration est activée :
 
 1. **Signature RS256** — clé publique du LMS récupérée via son JWKS, jamais transmise par l'élève ; `alg=none` et HMAC rejetés
-2. **Émetteur (`iss`)** — liste blanche stricte, sans joker
+2. **Émetteur (`iss`)** — seuls les Moodle inscrits au registre (`lti_platforms`), sans joker
 3. **Audience (`aud`)** — doit correspondre au `client_id` provisionné
 4. **Expiration (`exp`) et émission (`iat`)** — tolérance d'horloge de 30 secondes
 5. **Anti-rejeu (`jti`)** — mémoire + contrainte `UNIQUE` en base
@@ -66,7 +67,7 @@ Audit : `.claude/agents/lti-auditor.md`, obligatoire avant toute PR LTI.
 
 - **Clés JWKS** : récupérées côté serveur (fonction Vercel), jamais par le navigateur. Pas d'extension CSP `connect-src` nécessaire.
 - **Hébergement** : Supabase en `eu-west-1` (Irlande), fonctions Vercel en région européenne.
-- **Données partagées avec le LMS** : aucune aujourd'hui. À l'étape 4, uniquement le score des activités que l'enseignant a reliées à son carnet de notes.
+- **Données partagées avec le LMS** : aucune aujourd'hui (intégration désactivée). Une fois ouverte : uniquement le score de l'élève (leçons vérifiées sur le total) et son identifiant Moodle, envoyés à la colonne du carnet de notes de l'activité, sur le serveur Moodle de l'école et nulle part ailleurs.
 - **Mineurs** : pas de compte sous 13 ans (âge du consentement numérique en Belgique).
 
 ---

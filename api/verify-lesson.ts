@@ -64,7 +64,7 @@ const GRADE_DEADLINE_MS = 13_500;
 const GRADE_MAX_MS = 5_000;
 
 interface LtiGrade {
-  sendLtiGrades: (deps: { supabaseUrl: string; anonKey: string; token: string; privateKeyPem: string }) => Promise<unknown>;
+  sendLtiGrades: (deps: { supabaseUrl: string; anonKey: string; token: string; privateKeyPem: string; signal: AbortSignal }) => Promise<unknown>;
 }
 
 /** Sends the Moodle grade when LTI is on; never throws, never waits past the budget. */
@@ -79,15 +79,24 @@ export async function maybeSendLtiGrade(
   if (process.env.LTI_ENABLED !== 'true' || !privateKeyPem) return;
   const budget = Math.min(GRADE_MAX_MS, GRADE_DEADLINE_MS - (Date.now() - startedAt));
   if (budget < 1_000) return;
+  // The clock starts before loading the bundle (a cold import counts), and
+  // when it runs out every call still running is aborted, not left behind.
+  const stop = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
+  const expired = new Promise<void>((resolve) => {
+    timer = setTimeout(() => { stop.abort(); resolve(); }, budget);
+  });
   try {
-    const grade = await load();
     await Promise.race([
-      grade.sendLtiGrades({ supabaseUrl, anonKey, token, privateKeyPem }),
-      new Promise<void>((resolve) => { timer = setTimeout(resolve, budget); }),
+      (async () => {
+        const grade = await load();
+        if (!stop.signal.aborted) await grade.sendLtiGrades({ supabaseUrl, anonKey, token, privateKeyPem, signal: stop.signal });
+      })(),
+      expired,
     ]);
   } catch {
     // The lesson stays verified; the Moodle grade waits for the next one.
+    console.warn('[verify-lesson] Moodle grade not sent');
   } finally {
     if (timer) clearTimeout(timer);
   }

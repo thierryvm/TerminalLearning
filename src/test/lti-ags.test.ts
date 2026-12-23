@@ -134,7 +134,7 @@ describe('LTI AGS', () => {
   });
 
   it('refuses a Moodle host that resolves to a private, loopback or link-local address', async () => {
-    for (const addrs of [['10.0.0.5'], ['127.0.0.1'], ['169.254.169.254'], ['93.184.215.14', '192.168.1.2'], ['::1'], ['fd00::1'], ['::ffff:10.0.0.1'], ['::ffff:a00:1'], []]) {
+    for (const addrs of [['10.0.0.5'], ['127.0.0.1'], ['169.254.169.254'], ['93.184.215.14', '192.168.1.2'], ['::1'], ['fd00::1'], ['::ffff:10.0.0.1'], ['::ffff:a00:1'], ['::127.0.0.1'], ['2002:a00:1::1'], ['2001:0:4136:e378::1'], ['64:ff9b:1::a00:1'], []]) {
       const fetchMock = fakeFetch();
       const r = await sendScore(TARGET, { given: 1, maximum: 2, completed: false }, { privateKeyPem: PEM, resolveHost: async () => addrs, fetchImpl: fetchMock });
       expect(r).toEqual({ ok: false, reason: 'private_host' });
@@ -143,5 +143,13 @@ describe('LTI AGS', () => {
     expect(allPublic(['93.184.215.14', '2606:4700::6810:84e5'])).toBe(true);
     const failing = vi.fn(async (): Promise<string[]> => { throw new Error('ENOTFOUND'); });
     expect(await sendScore(TARGET, { given: 1, maximum: 2, completed: false }, { privateKeyPem: PEM, resolveHost: failing, fetchImpl: fakeFetch() })).toEqual({ ok: false, reason: 'network' });
+  });
+
+  it('gives up at once when the caller budget is already spent', async () => {
+    const fetchMock = fakeFetch();
+    const slowDns = vi.fn(() => new Promise<string[]>(() => undefined));
+    const r = await sendScore(TARGET, { given: 1, maximum: 2, completed: false }, { privateKeyPem: PEM, resolveHost: slowDns, fetchImpl: fetchMock, signal: AbortSignal.abort() });
+    expect(r).toEqual({ ok: false, reason: 'network' });
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

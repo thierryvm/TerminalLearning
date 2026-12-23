@@ -33,6 +33,8 @@ export interface GradeDeps {
   fetchImpl?: typeof fetch;
   resolveHost?: ResolveHost;
   now?: number;
+  /** The caller's time budget: aborts every call still running. */
+  signal?: AbortSignal;
 }
 
 interface TargetRow {
@@ -58,12 +60,15 @@ export function scoreFrom(verified: readonly unknown[]): { given: number; maximu
 /** Sends the learner's score to each linked gradebook line. Returns one result per line tried. */
 export async function sendLtiGrades(deps: GradeDeps): Promise<AgsResult[]> {
   const fetchImpl = deps.fetchImpl ?? fetch;
+  // Taken before the read: of two sends racing, the one that read fewer verified
+  // lessons carries the earlier timestamp, so Moodle keeps the higher score.
+  const now = deps.now ?? Date.now();
   let body: unknown;
   try {
     const res = await fetchImpl(`${deps.supabaseUrl}/rest/v1/rpc/my_lti_grade_targets`, {
       method: 'POST',
       redirect: 'error',
-      signal: AbortSignal.timeout(RPC_TIMEOUT_MS),
+      signal: deps.signal ? AbortSignal.any([deps.signal, AbortSignal.timeout(RPC_TIMEOUT_MS)]) : AbortSignal.timeout(RPC_TIMEOUT_MS),
       headers: {
         apikey: deps.anonKey,
         Authorization: `Bearer ${deps.token}`,
@@ -91,9 +96,11 @@ export async function sendLtiGrades(deps: GradeDeps): Promise<AgsResult[]> {
       await sendScore(
         { issuer: row.issuer, clientId: row.client_id, tokenUrl: row.auth_token_url, lineitemUrl: row.lineitem_url, userId: row.lti_sub },
         score,
-        { privateKeyPem: deps.privateKeyPem, fetchImpl, resolveHost: deps.resolveHost, now: deps.now },
+        { privateKeyPem: deps.privateKeyPem, fetchImpl, resolveHost: deps.resolveHost, now, signal: deps.signal },
       ),
     );
   }
+  // Fixed words only: never a URL, a Moodle id or a token.
+  for (const r of results) if (!r.ok) console.warn(`[lti-grade] not sent: ${r.reason}`);
   return results;
 }

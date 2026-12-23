@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { curriculum } from '@/app/data/curriculum';
 import { LESSON_KEYS, scoreFrom, sendLtiGrades } from '@/lib/lti/grade';
+import { summarizeClassProgress } from '@/lib/teacher/classProgress';
 import { maybeSendLtiGrade } from '~/api/verify-lesson';
 
 const PEM = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({ type: 'pkcs8', format: 'pem' }).toString();
@@ -63,6 +64,16 @@ describe('LTI grade passback', () => {
     expect(p.scores[0].body).toMatchObject({ userId: 'moodle-7', scoreGiven: 2, scoreMaximum: LESSON_KEYS.size, activityProgress: 'InProgress' });
   });
 
+  it('dates the score from before the database read', async () => {
+    const p = platform({ targets: [target(7)], verified: [FIRST] });
+    await sendLtiGrades({ ...deps(p.fetchImpl), now: Date.UTC(2026, 11, 23, 17, 0, 0) });
+    expect(p.scores[0].body.timestamp).toBe('2026-12-23T17:00:00.000Z');
+  });
+
+  it('uses the same lesson total as the teacher class page', () => {
+    expect(summarizeClassProgress([], curriculum, new Date()).totalLessons).toBe(LESSON_KEYS.size);
+  });
+
   it('sends to two lines at most and skips malformed rows', async () => {
     const p = platform({ targets: [target(1), { issuer: 1 }, target(2), target(3)], verified: [] });
     expect(await sendLtiGrades(deps(p.fetchImpl))).toHaveLength(2);
@@ -79,7 +90,10 @@ describe('LTI grade passback', () => {
 });
 
 describe('verify-lesson → Moodle grade', () => {
-  afterEach(() => vi.unstubAllEnvs());
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllEnvs();
+  });
 
   it('does nothing while LTI is off or without the tool key', async () => {
     const load = vi.fn();
@@ -111,7 +125,28 @@ describe('verify-lesson → Moodle grade', () => {
     const p = maybeSendLtiGrade('u', 'a', 't', Date.now(), async () => ({ sendLtiGrades: () => never }));
     await vi.advanceTimersByTimeAsync(5_000);
     await expect(p).resolves.toBeUndefined();
-    vi.useRealTimers();
+  });
+
+  it('aborts the calls still running when the budget is spent, a slow bundle load included', async () => {
+    vi.useFakeTimers();
+    vi.stubEnv('LTI_ENABLED', 'true');
+    vi.stubEnv('LTI_TOOL_PRIVATE_KEY', PEM);
+    let seen: AbortSignal | undefined;
+    const sendLtiGrades = vi.fn(async (d: { signal: AbortSignal }) => { seen = d.signal; await new Promise(() => undefined); });
+    const p = maybeSendLtiGrade('u', 'a', 't', Date.now(), async () => ({ sendLtiGrades }));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(seen?.aborted).toBe(false);
+    await vi.advanceTimersByTimeAsync(5_000);
+    await p;
+    expect(seen?.aborted).toBe(true);
+
+    const slowLoad = vi.fn(() => new Promise<{ sendLtiGrades: typeof sendLtiGrades }>((resolve) => setTimeout(() => resolve({ sendLtiGrades }), 6_000)));
+    sendLtiGrades.mockClear();
+    const q = maybeSendLtiGrade('u', 'a', 't', Date.now(), slowLoad);
+    await vi.advanceTimersByTimeAsync(5_000);
+    await q;
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(sendLtiGrades).not.toHaveBeenCalled();
   });
 
   it('passes the learner token and the server URL to the grade module', async () => {
@@ -119,6 +154,6 @@ describe('verify-lesson → Moodle grade', () => {
     vi.stubEnv('LTI_TOOL_PRIVATE_KEY', PEM);
     const sendLtiGrades = vi.fn(async () => []);
     await maybeSendLtiGrade('https://db.example.co', 'anon', 'learner-jwt', Date.now(), async () => ({ sendLtiGrades }));
-    expect(sendLtiGrades).toHaveBeenCalledWith({ supabaseUrl: 'https://db.example.co', anonKey: 'anon', token: 'learner-jwt', privateKeyPem: PEM });
+    expect(sendLtiGrades).toHaveBeenCalledWith(expect.objectContaining({ supabaseUrl: 'https://db.example.co', anonKey: 'anon', token: 'learner-jwt', privateKeyPem: PEM }));
   });
 });

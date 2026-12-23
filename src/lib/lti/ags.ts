@@ -52,6 +52,8 @@ export interface AgsDeps {
   fetchImpl?: typeof fetch;
   resolveHost?: ResolveHost;
   now?: number;
+  /** Aborts DNS and both requests (the caller's time budget). */
+  signal?: AbortSignal;
 }
 
 const NOT_PUBLIC = new BlockList();
@@ -61,7 +63,7 @@ for (const [net, bits] of [
   ['198.51.100.0', 24], ['203.0.113.0', 24], ['224.0.0.0', 4], ['240.0.0.0', 4],
 ] as const) NOT_PUBLIC.addSubnet(net, bits, 'ipv4');
 for (const [net, bits] of [
-  ['::', 127], ['64:ff9b::', 96], ['100::', 64], ['2001:db8::', 32], ['fc00::', 7], ['fe80::', 10], ['ff00::', 8],
+  ['::', 96], ['64:ff9b::', 96], ['64:ff9b:1::', 48], ['2001::', 32], ['2002::', 16], ['100::', 64], ['2001:db8::', 32], ['fc00::', 7], ['fe80::', 10], ['ff00::', 8],
 ] as const) NOT_PUBLIC.addSubnet(net, bits, 'ipv6');
 
 /** True when every address is a public unicast one (IPv4-mapped IPv6 is judged as IPv4). */
@@ -69,7 +71,9 @@ export function allPublic(addresses: string[]): boolean {
   if (addresses.length === 0) return false;
   return addresses.every((a) => {
     const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(a);
-    if (!mapped && /^::ffff:/i.test(a)) return false; // mapped IPv4 in hex form: not worth decoding
+    // BlockList already judges mapped IPv4 against the IPv4 rules; refusing the
+    // hex form outright keeps this check obvious without relying on that.
+    if (!mapped && /^::ffff:/i.test(a)) return false;
     const ip = mapped ? mapped[1] : a;
     const family = isIP(ip);
     return family !== 0 && !NOT_PUBLIC.check(ip, family === 4 ? 'ipv4' : 'ipv6');
@@ -150,8 +154,18 @@ export async function sendScore(target: AgsTarget, score: AgsScore, deps: AgsDep
   ) {
     return { ok: false, reason: 'bad_target' };
   }
+  const signal = (ms: number) => (deps.signal ? AbortSignal.any([deps.signal, AbortSignal.timeout(ms)]) : AbortSignal.timeout(ms));
   try {
-    if (!allPublic(await (deps.resolveHost ?? resolveWithDns)(new URL(target.issuer).hostname))) {
+    const resolving = (deps.resolveHost ?? resolveWithDns)(new URL(target.issuer).hostname);
+    const dnsSignal = signal(TIMEOUT_MS);
+    const addresses = await Promise.race([
+      resolving,
+      new Promise<never>((_, reject) => {
+        if (dnsSignal.aborted) reject(new Error('aborted'));
+        dnsSignal.addEventListener('abort', () => reject(new Error('aborted')), { once: true });
+      }),
+    ]);
+    if (!allPublic(addresses)) {
       return { ok: false, reason: 'private_host' };
     }
   } catch {
@@ -167,7 +181,7 @@ export async function sendScore(target: AgsTarget, score: AgsScore, deps: AgsDep
     const tokenRes = await fetchImpl(target.tokenUrl, {
       method: 'POST',
       redirect: 'error',
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: signal(TIMEOUT_MS),
       headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
       body: new URLSearchParams({
         grant_type: 'client_credentials',
@@ -187,7 +201,7 @@ export async function sendScore(target: AgsTarget, score: AgsScore, deps: AgsDep
     const scoreRes = await fetchImpl(scoresUrl(target.lineitemUrl), {
       method: 'POST',
       redirect: 'error',
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: signal(TIMEOUT_MS),
       headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/vnd.ims.lis.v1.score+json' },
       body: JSON.stringify({
         userId: target.userId,

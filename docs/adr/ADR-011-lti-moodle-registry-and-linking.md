@@ -118,7 +118,15 @@ inapplicable :
    vient du navigateur. Un hôte Moodle qui se résout vers une adresse privée, de bouclage ou link-local est
    refusé ; risque résiduel : la résolution DNS peut changer entre ce contrôle et l'appel (rebinding), accepté
    tant que seul un super admin inscrit un Moodle. L'envoi tient dans le temps restant de la fonction (5 s au
-   plus) et ses échecs sont muets : la leçon reste vérifiée. Les épreuves métier n'envoient rien pour l'instant.
+   plus, chargement du paquet compris) ; à échéance, tout appel en cours est interrompu. Ses échecs ne changent
+   pas la réponse (la leçon reste vérifiée) et laissent une ligne de journal à mots fixes, sans URL ni identité.
+   La date du score est prise avant la lecture en base : de deux envois concurrents, Moodle garde le plus haut.
+   La réponse à l'élève attend l'envoi (5 s au plus) ; l'envoyer après la réponse demanderait `waitUntil`
+   (`@vercel/functions`), écarté pour ne pas ajouter de dépendance tant que seuls des élèves liés à Moodle
+   attendent. Limites assumées : chaque activité Moodle reçoit la note de tout le cours (une activité par cours) ;
+   le total suit le nombre de leçons du site ; seules les deux lignes les plus récentes sont notées ; un script
+   qui rejoue les solutions publiques peut atteindre 100 % (limite d'ADR-010, désormais visible dans un carnet).
+   Les épreuves métier n'envoient rien pour l'instant.
    Rotation de clé : publier l'ancienne et la nouvelle côte à côte au moins 5 minutes (cache du jeu de clés).
 4. Écran d'inscription d'un Moodle, guide `docs/lti-install.md`, essai sur un vrai Moodle, mise en service.
    À la mise en service : appliquer 046, 050, 052, 053, 055 et 056 AVANT d'activer `LTI_ENABLED` (l'API appelle la
