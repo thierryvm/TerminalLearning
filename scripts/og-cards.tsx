@@ -22,6 +22,7 @@ import { EXAM_COPY } from '../src/app/i18n/exams';
 import { JOIN_COPY } from '../src/app/i18n/joinClass';
 import { LANDING_COPY } from '../src/app/i18n/landing';
 import { localizeLesson } from '../src/app/i18n/lessons';
+import { CLASS_GUIDE_COPY } from '../src/app/i18n/classGuide';
 import type { Locale } from '../src/app/i18n/locale';
 import { NEXT_STEPS_COPY } from '../src/app/i18n/nextSteps';
 import { PRIVACY_COPY } from '../src/app/i18n/privacy';
@@ -68,6 +69,7 @@ const LABELS = {
     privacy: 'Tes données',
     privacyText: 'Ce que le site collecte, ce qu’il ne collecte pas, et tes droits.',
     nextText: 'Ouvrir le vrai terminal de ton ordinateur, et tes cinq premières minutes sans risque.',
+    guideText: 'Quoi faire, à quel moment et pourquoi, du premier cours à l’évaluation.',
     exam: 'Un terminal, une mission, à réussir sans qu’on te donne les commandes.',
     join: 'Classe',
     certificate: 'Attestation vérifiable',
@@ -91,6 +93,7 @@ const LABELS = {
     privacy: 'Your data',
     privacyText: 'What the site collects, what it does not collect, and your rights.',
     nextText: 'Open the real terminal of your computer, and your first five risk-free minutes.',
+    guideText: 'What to do, when and why, from the first lesson to the assessment.',
     exam: 'A terminal, a mission, to complete without being given the commands.',
     join: 'Class',
     certificate: 'Verifiable certificate',
@@ -181,6 +184,9 @@ export const privacyCard = (locale: Locale) =>
 
 export const nextStepsCard = (locale: Locale) =>
   card(locale, Milestone, EMERALD, { eyebrow: NEXT_STEPS_COPY[locale].eyebrow, title: NEXT_STEPS_COPY[locale].title, subtitle: LABELS[locale].nextText });
+
+export const classGuideCard = (locale: Locale) =>
+  card(locale, School, EMERALD, { eyebrow: CLASS_GUIDE_COPY[locale].eyebrow, title: CLASS_GUIDE_COPY[locale].title, subtitle: LABELS[locale].guideText });
 
 export const examCard = (exam: Exam, locale: Locale) =>
   card(locale, ClipboardCheck, AMBER, {

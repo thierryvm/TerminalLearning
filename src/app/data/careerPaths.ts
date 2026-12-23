@@ -31,6 +31,8 @@ export interface CareerPath {
   /** Pour qui, en une ligne. */
   audience: string;
   intro: string;
+  /** What to do, when and why, shown at the top of the page. */
+  brief?: { what: string; when: string; why: string };
   steps: CareerPathStep[];
   /** Modules en préparation (plan Phase 5d et suite), sans date promise. */
   upcoming: string[];
@@ -316,10 +318,15 @@ export const CAREER_PATHS: readonly CareerPath[] = [
   },
   {
     slug: 'enseignants-etudiants',
-    title: 'Enseignants et étudiants',
-    audience: 'Tu enseignes l’informatique, ou tu commences des études qui l’utilisent.',
+    title: 'Débuter ses études en informatique',
+    audience: 'Tu commences des études ou une formation en informatique, et le terminal est nouveau pour toi.',
     intro:
-      'Le parcours de découverte couvre ce qu’un premier cours de terminal demande, dans les trois environnements. Tes élèves pratiquent dès aujourd’hui sans compte ; l’espace enseignant (classes avec code d’invitation, devoirs, suivi) se demande depuis ton profil.',
+      'Tu apprends ici les gestes d’un premier cours de terminal, sous Linux, macOS ou Windows. À la fin, tu sais ranger et retrouver des fichiers au clavier, lire des droits d’accès, enchaîner des commandes et écrire un premier script.',
+    brief: {
+      what: 'Ouvre la première leçon, lis la théorie, puis fais l’exercice dans le terminal de la page. Rien ne peut abîmer ton ordinateur.',
+      when: 'Une leçon à la fois, dans l’ordre, avant la rentrée ou pendant tes cours. Quand les leçons te semblent faciles, passe l’épreuve du niveau.',
+      why: 'Le jour du TP, tu écoutes le cours au lieu de chercher où taper. Et l’épreuve te montre ce que tu sais faire sans qu’on te donne les commandes.',
+    },
     steps: [
       { moduleId: 'navigation', lessons: ['orientation', 'pwd', 'ls', 'command-anatomy', 'cd'], why: 'Le premier contact, sans peur de casser quelque chose.' },
       { moduleId: 'fichiers', lessons: ['mkdir', 'touch', 'cp', 'mv', 'rm', 'find', 'mission-fichiers'], why: 'Les gestes de base, répétés jusqu’à devenir des réflexes.' },

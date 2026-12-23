@@ -316,9 +316,9 @@ describe('profile page: the same in both languages', () => {
   it('links to the pages of the language being read', () => {
     classes.state = classesState({ request: { role: 'teacher', note: null, requestedAt: null } });
     const hrefs = (container: HTMLElement) => Array.from(container.querySelectorAll('a')).map((a) => a.getAttribute('href'));
-    expect(hrefs(profile('en').container)).toEqual(['/en/app', '/en/app/join', '/en/app/teacher', '/en/app/settings']);
+    expect(hrefs(profile('en').container)).toEqual(['/en/app', '/en/app/join', '/en/app/teacher', '/en/guide-enseignant', '/en/app/settings']);
     cleanup();
-    expect(hrefs(profile('fr').container)).toEqual(['/app', '/app/join', '/app/teacher', '/app/settings']);
+    expect(hrefs(profile('fr').container)).toEqual(['/app', '/app/join', '/app/teacher', '/guide-enseignant', '/app/settings']);
   });
 });
 

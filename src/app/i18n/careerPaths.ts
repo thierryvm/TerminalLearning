@@ -32,6 +32,9 @@ const fr = {
   replaces: (title: string) => `Remplace le parcours ${title}.`,
   savedLocally: 'Enregistré sur cet appareil, sans compte.',
   eyebrow: 'Parcours',
+  briefTitle: 'Comment t’en servir',
+  startFirst: 'Commencer la première leçon',
+  teachers: 'Tu enseignes ? Ce parcours est pour tes élèves. Pour l’utiliser avec eux :',
   stepsTitle: 'Les modules, dans l’ordre',
   stepsIntro: 'Chaque lien ouvre la leçon dans le simulateur. Les autres leçons du module restent à ta disposition.',
   soonTitle: 'Bientôt dans ce parcours',
@@ -43,7 +46,7 @@ const fr = {
   seo: {
     indexTitle: 'Parcours par métier — Terminal Learning | Apprendre le terminal pour ton métier',
     indexDescription:
-      'Développeur, admin système, data, cybersécurité, hacking éthique, support informatique, créatifs, enseignants : le chemin à suivre dans les modules du terminal pour ton métier, avec des liens directs vers les leçons. Gratuit, Linux, macOS et Windows.',
+      'Développeur, admin système, data, cybersécurité, hacking éthique, support informatique, créatifs, études en informatique : le chemin à suivre dans les modules du terminal pour ton métier, avec des liens directs vers les leçons. Gratuit, Linux, macOS et Windows.',
     pathTitle: (title: string) => `Parcours ${title} — apprendre le terminal | Terminal Learning`,
     pathDescription: (audience: string) =>
       `${audience} Les modules du terminal à suivre dans l'ordre, les leçons clés en lien direct et des ressources gratuites pour la suite. Gratuit, sans compte, Linux, macOS et Windows.`,
@@ -75,6 +78,9 @@ const en: PathsCopy = {
   replaces: (title: string) => `Replaces the ${title} path.`,
   savedLocally: 'Saved on this device, no account needed.',
   eyebrow: 'Career path',
+  briefTitle: 'How to use it',
+  startFirst: 'Start the first lesson',
+  teachers: 'Do you teach? This path is for your students. To use it with them:',
   stepsTitle: 'The modules, in order',
   stepsIntro:
     'Each link opens the lesson in the simulator. The other lessons of the module remain available to you.',
@@ -87,7 +93,7 @@ const en: PathsCopy = {
   seo: {
     indexTitle: 'Career paths — Terminal Learning | Learn the terminal for your job',
     indexDescription:
-      'Developer, sysadmin, data, cybersecurity, ethical hacking, IT support, creatives, teachers: the route to follow through the terminal modules for your job, with direct links to the lessons. Free, Linux, macOS and Windows.',
+      'Developer, sysadmin, data, cybersecurity, ethical hacking, IT support, creatives, computing studies: the route to follow through the terminal modules for your job, with direct links to the lessons. Free, Linux, macOS and Windows.',
     pathTitle: (title: string) => `${title} path — learn the terminal | Terminal Learning`,
     pathDescription: (audience: string) =>
       `${audience} The terminal modules to take in order, the key lessons one click away and free resources for what comes next. Free, no account needed, Linux, macOS and Windows.`,
@@ -102,6 +108,7 @@ export interface CareerPathText {
   title: string;
   audience: string;
   intro: string;
+  brief?: { what: string; when: string; why: string };
   why: string[];
   upcoming: string[];
   mission: { title: string; pitch: string };
@@ -288,10 +295,15 @@ export const CAREER_PATHS_EN: Record<string, CareerPathText> = {
     },
   },
   'enseignants-etudiants': {
-    title: 'Teachers and students',
-    audience: 'You teach computing, or you are starting studies that use it.',
+    title: 'Starting your computing studies',
+    audience: 'You are starting computing studies or training, and the terminal is new to you.',
     intro:
-      'The discovery path covers what a first terminal course requires, in all three environments. Your students can practise today without an account; the teacher space (classes with an invitation code, assignments, progress) can be requested from your profile.',
+      'Here you learn the basic moves of a first terminal course, on Linux, macOS or Windows. By the end, you can tidy and find files from the keyboard, read access permissions, chain commands and write a first script.',
+    brief: {
+      what: 'Open the first lesson, read the theory, then do the exercise in the terminal on the page. Nothing can damage your computer.',
+      when: 'One lesson at a time, in order, before term starts or alongside your classes. When the lessons feel easy, take the exam of the level.',
+      why: 'On the day of the lab class, you listen instead of wondering where to type. And the exam shows you what you can do without being given the commands.',
+    },
     why: [
       'First contact, with no fear of breaking something.',
       'The basic moves, repeated until they become reflexes.',
@@ -346,6 +358,7 @@ export function localizeCareerPath(path: CareerPath, locale: Locale): CareerPath
     title: t.title,
     audience: t.audience,
     intro: t.intro,
+    ...(path.brief ? { brief: t.brief ?? path.brief } : {}),
     steps: path.steps.map((step, i) => ({ ...step, why: t.why[i] ?? step.why })),
     upcoming: path.upcoming.map((title, i) => t.upcoming[i] ?? title),
     mission: t.mission,

@@ -5,6 +5,18 @@
 
 ---
 
+## 🧭 23 décembre 2026 — Un parcours pour les élèves, un guide pour les profs
+
+*Débuter ses études en informatique · Guide pour les enseignants · français et anglais*
+
+**Le défi :** le parcours « Enseignants et étudiants » apprenait le terminal, mais son titre laissait croire à un mode d'emploi pour les professeurs. Thierry l'a ouvert et ne savait pas à quoi il servait.
+
+**La décision :** deux publics, deux pages. Le parcours s'appelle maintenant « Débuter ses études en informatique » et dit dès le début quoi faire, quand et pourquoi. Une nouvelle page, [Utiliser Terminal Learning avec sa classe](https://terminallearning.dev/guide-enseignant), accompagne les enseignants de la préparation du premier cours à l'évaluation. L'adresse du parcours, ses leçons, ses épreuves et la progression des élèves ne changent pas. Au passage, l'étape « Évalue » du guide de démarrage d'une classe n'est plus annoncée « Bientôt » : elle fonctionne.
+
+**L'impact :** chacun trouve la page faite pour lui, et un test vérifie que les boutons cités dans le guide existent à l'écran.
+
+---
+
 ## 🛠️ 23 décembre 2026 — Huit métiers, huit épreuves
 
 *Épreuves de niveau 2 · Développeur, Admin système, Cybersécurité, Hacking éthique · français et anglais*

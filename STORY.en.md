@@ -860,6 +860,12 @@ So two reviewers sat the exams without knowing them. One sorted processes in a w
 
 For the four technical jobs, the same method taught the same lesson, in a funnier way. Our Git told a stuck learner: "type this command". The learner typed it. Git repeated the same advice, word for word. A terminal that gives advice should at least listen to it.
 
+### “Is this one for teachers?” (23 December 2026)
+
+Thierry opened the “Teachers and students” path and could not work out what it was for. From the title, he expected a page that teaches teachers how to use the site. He found lessons about folders and permissions.
+
+We had put two audiences in one title, and neither recognised itself in it. He drew a simple rule from it: everyone must know what to do, when, and why. So the path became the students' own, and teachers got their own guide.
+
 ---
 
 ## Open epilogue

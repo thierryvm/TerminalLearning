@@ -11,6 +11,7 @@ import { usePageSEO } from '../../hooks/useLessonSEO';
 import { setCareerPath, useCareerPath } from '../../lib/careerPathChoice';
 import { useLocale } from '../../i18n/locale';
 import { localizePath } from '../../i18n/paths';
+import { CLASS_GUIDE_LINK, CLASS_GUIDE_PATH } from '../../i18n/classGuideLink';
 import { PATHS_COPY, careerPathSeo, careerPathsIn, localizeCareerPath, pathsIndexSeo } from '../../i18n/careerPaths';
 import { lessonTitle, moduleTitle } from '../../i18n/curriculum';
 import { useAlternates } from '../../i18n/useAlternates';
@@ -21,6 +22,7 @@ import { useOptionalEnvironment } from '../../context/EnvironmentContext';
 import { ENV_GLOW } from '../landing/envGlow';
 import { NotFound } from '../NotFound';
 import { CompetencyFramework } from './CompetencyFramework';
+import { WhatWhenWhy } from './WhatWhenWhy';
 
 const linkFocus =
   'rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--github-bg)]';
@@ -38,7 +40,7 @@ function stepModules(path: CareerPath) {
  * Header shared by the index and each path, with a crawlable link back. The page
  * takes the colour of the chosen system, like the landing (absent at build time).
  */
-function PathsShell({ back, backLabel, children }: { back: string; backLabel: string; children: React.ReactNode }) {
+export function PathsShell({ back, backLabel, navAria, children }: { back: string; backLabel: string; navAria?: string; children: React.ReactNode }) {
   const locale = useLocale();
   const t = PATHS_COPY[locale];
   const env = useOptionalEnvironment();
@@ -46,7 +48,7 @@ function PathsShell({ back, backLabel, children }: { back: string; backLabel: st
   return (
     <div lang={locale} className="tl-page min-h-dvh bg-[var(--github-bg)] text-[var(--github-text-primary)]" style={style}>
       <nav
-        aria-label={t.navAria}
+        aria-label={navAria ?? t.navAria}
         className="border-b border-[var(--github-border-primary)]/50 px-6 pb-4 pt-[max(1rem,var(--inset-top))] flex items-center justify-between gap-4 max-w-5xl mx-auto"
       >
         <Link to={localizePath('/', locale)} className={`flex items-center gap-2.5 min-h-11 ${linkFocus}`}>
@@ -70,7 +72,7 @@ function PathsShell({ back, backLabel, children }: { back: string; backLabel: st
 }
 
 /** The top of each page: lit from its upper edge, like the sections of the landing. */
-function PathsHero({ eyebrow, title, children }: { eyebrow: string; title: string; children: React.ReactNode }) {
+export function PathsHero({ eyebrow, title, children }: { eyebrow: string; title: string; children: React.ReactNode }) {
   return (
     <header className="tl-lit -mx-6 px-6 pt-12 pb-10 md:pt-16 mb-4">
       <div className="tl-lit-glow" aria-hidden="true" />
@@ -201,6 +203,7 @@ export function CareerPathContent({ path: source }: { path: CareerPath }) {
   const Icon = PATH_ICONS[path.slug] ?? Compass;
   const mods = stepModules(path);
   const lessons = path.steps.reduce((n, s) => n + s.lessons.length, 0);
+  const firstLesson = path.steps[0] && `/app/learn/${path.steps[0].moduleId}/${path.steps[0].lessons[0]}`;
   return (
     <PathsShell back="/parcours" backLabel={t.allPaths}>
       <PathsHero eyebrow={t.eyebrow} title={path.title}>
@@ -218,6 +221,32 @@ export function CareerPathContent({ path: source }: { path: CareerPath }) {
         </p>
         <FollowPathButton path={path} />
       </PathsHero>
+
+      {path.brief && (
+        <section aria-labelledby="mode-emploi-title" className="mb-14">
+          <h2 id="mode-emploi-title" className="tl-display text-2xl font-semibold mb-6">{t.briefTitle}</h2>
+          <div className="tl-card rounded-2xl p-5 max-w-3xl">
+            <WhatWhenWhy {...path.brief} locale={locale} />
+            {firstLesson && (
+              <Button asChild variant="emerald-nav" className="mt-5 min-h-11 whitespace-normal">
+                <Link to={localizePath(firstLesson, locale)}>
+                  {t.startFirst}
+                  <ArrowRight size={14} aria-hidden="true" />
+                </Link>
+              </Button>
+            )}
+          </div>
+          <p className="mt-4 text-sm text-[var(--github-text-secondary)]">
+            {t.teachers}{' '}
+            <Link
+              to={localizePath(CLASS_GUIDE_PATH, locale)}
+              className={`inline-flex items-center min-h-11 font-medium text-emerald-400 hover:text-emerald-300 underline underline-offset-2 ${linkFocus}`}
+            >
+              {CLASS_GUIDE_LINK[locale]}
+            </Link>
+          </p>
+        </section>
+      )}
 
       {path.charter && (
         <section aria-labelledby="charte-title" className="mb-14">

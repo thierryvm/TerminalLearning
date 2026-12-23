@@ -5,6 +5,18 @@
 
 ---
 
+## 🧭 23 December 2026 — A path for students, a guide for teachers
+
+*Starting your computing studies · Guide for teachers · French and English*
+
+**The challenge:** the “Teachers and students” path taught the terminal, but its title suggested a user manual for teachers. Thierry opened it and could not tell what it was for.
+
+**The decision:** two audiences, two pages. The path is now called “Starting your computing studies” and says from the start what to do, when and why. A new page, [Using Terminal Learning with your class](https://terminallearning.dev/en/guide-enseignant), takes teachers from preparing the first lesson to the assessment. The address of the path, its lessons, its exams and the students' progress do not change. Along the way, the “Assess” step of a class's start-up guide is no longer announced as “Coming soon”: it works.
+
+**The impact:** everyone finds the page made for them, and a test checks that the buttons quoted in the guide exist on screen.
+
+---
+
 ## 🛠️ 23 December 2026 — Eight jobs, eight exams
 
 *Level 2 exams · Developer, Sysadmin, Cybersecurity, Ethical hacking · French and English*

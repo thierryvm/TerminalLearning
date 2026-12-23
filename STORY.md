@@ -860,6 +860,12 @@ Alors deux relecteurs ont passé les épreuves sans les connaître. L'un a trié
 
 Pour les quatre métiers techniques, la même méthode a donné la même leçon, en plus drôle. Notre Git répondait à un élève bloqué : « tape cette commande ». L'élève la tapait. Git répétait le même conseil, mot pour mot. Un terminal qui donne un conseil doit au moins l'écouter.
 
+### « C'est pour les profs, ça ? » (23 décembre 2026)
+
+Thierry a ouvert le parcours « Enseignants et étudiants » et n'a pas compris à quoi il servait. En lisant le titre, il s'attendait à une page qui apprend aux professeurs à se servir du site. Il y a trouvé des leçons sur les dossiers et les droits.
+
+On avait mis deux publics dans un même titre, et aucun des deux ne s'y reconnaissait. Il en a tiré une règle simple : chacun doit savoir quoi faire, quand, et pourquoi. Le parcours est donc devenu celui des étudiants, et les enseignants ont reçu leur propre guide.
+
 ---
 
 ## Épilogue ouvert

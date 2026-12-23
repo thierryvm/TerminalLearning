@@ -497,7 +497,7 @@ export const LANDING_CONTENT_EN = {
     'hacking-ethique': { title: 'Ethical hacking (penetration testing)', audience: 'You want to learn how to attack a system so you can defend it better.' },
     'support-informatique': { title: 'IT support', audience: 'You fix workstations and help users day to day.' },
     'creatifs-bureautique': { title: 'Creatives and office work', audience: 'Photographer, videographer, assistant: you handle a lot of files.' },
-    'enseignants-etudiants': { title: 'Teachers and students', audience: 'You teach computing, or you are starting studies that use it.' },
+    'enseignants-etudiants': { title: 'Starting your computing studies', audience: 'You are starting computing studies or training, and the terminal is new to you.' },
   } as Record<string, { title: string; audience: string; why?: string[]; mission?: string }>,
 };
 

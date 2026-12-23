@@ -12,6 +12,7 @@ import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 import { Textarea } from '../ui/textarea';
 import { ACCOUNT_COPY, localizeAccountError } from '@/app/i18n/account';
+import { CLASS_GUIDE_LINK, CLASS_GUIDE_PATH } from '@/app/i18n/classGuideLink';
 import { useLocale } from '@/app/i18n/locale';
 import { localizePath } from '@/app/i18n/paths';
 import {
@@ -252,6 +253,12 @@ export function TeachingSection() {
             </form>
           )}
 
+          <Link
+            to={localizePath(CLASS_GUIDE_PATH, locale)}
+            className="inline-flex items-center self-start min-h-11 text-sm text-emerald-400 hover:text-emerald-300 underline underline-offset-2"
+          >
+            {CLASS_GUIDE_LINK[locale]}
+          </Link>
         </Card>
       </section>
     </>

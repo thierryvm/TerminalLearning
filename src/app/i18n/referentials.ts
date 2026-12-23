@@ -193,7 +193,7 @@ export const REFERENTIALS_EN: Record<string, CompetencyText> = {
     practice: 'A clean delivery, repeated on every project without a second thought.',
     availableWhen: 'the exam at the end of the path',
   },
-  // Teachers and students
+  // Starting your computing studies
   'aborder-un-terminal': {
     statement: 'Explain the parts of a command and show how to find help without leaving the terminal.',
   },
