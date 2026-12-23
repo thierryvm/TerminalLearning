@@ -1,26 +1,5 @@
 {
- "0ee91138a26c96df": {
-  "chunks": [],
-  "status": 0,
-  "written": {},
-  "made": [],
-  "removed": [],
-  "binary": []
- },
- "14e55036bf7aa59e": {
-  "chunks": [
-   {
-    "fd": 1,
-    "text": "Total : 675\n"
-   }
-  ],
-  "status": 0,
-  "written": {},
-  "made": [],
-  "removed": [],
-  "binary": []
- },
- "1db804e8b77f03a3": {
+ "08d90487ab946152": {
   "chunks": [
    {
     "fd": 1,
@@ -33,163 +12,7 @@
   "removed": [],
   "binary": []
  },
- "20c9409b214c984a": {
-  "chunks": [
-   {
-    "fd": 2,
-    "text": "Traceback (most recent call last):\n  File \"/home/user/boutique/total.py\", line 6, in <module>\n    total = total + ligne[\"montant\"]\n                    ~~~~~^^^^^^^^^^^\nKeyError: 'montant'\n"
-   }
-  ],
-  "status": 1,
-  "written": {},
-  "made": [],
-  "removed": [],
-  "binary": []
- },
- "2261cea6f194d714": {
-  "chunks": [
-   {
-    "fd": 1,
-    "text": "vis; acier\nclous\nSomme : 52\n"
-   }
-  ],
-  "status": 0,
-  "written": {},
-  "made": [],
-  "removed": [],
-  "binary": []
- },
- "43b298e66e760c4c": {
-  "chunks": [
-   {
-    "fd": 2,
-    "text": "Traceback (most recent call last):\n  File \"C:\\Users\\user\\boutique\\total.py\", line 6, in <module>\n    total = total + ligne[\"montant\"]\n                    ~~~~~^^^^^^^^^^^\nKeyError: 'montant'\n"
-   }
-  ],
-  "status": 1,
-  "written": {},
-  "made": [],
-  "removed": [],
-  "binary": []
- },
- "47a1120d97caa8af": {
-  "chunks": [
-   {
-    "fd": 1,
-    "text": "Total : 675\n"
-   }
-  ],
-  "status": 0,
-  "written": {},
-  "made": [],
-  "removed": [],
-  "binary": []
- },
- "4c219ce5b1700866": {
-  "chunks": [
-   {
-    "fd": 1,
-    "text": "Total : 675\n"
-   }
-  ],
-  "status": 0,
-  "written": {},
-  "made": [],
-  "removed": [],
-  "binary": []
- },
- "5149827f7e68850f": {
-  "chunks": [
-   {
-    "fd": 2,
-    "text": "Traceback (most recent call last):\n  File \"C:\\Users\\user\\boutique\\total.py\", line 6, in <module>\n    total = total + ligne[\"montant\"]\n            ~~~~~~^~~~~~~~~~~~~~~~~~\nTypeError: unsupported operand type(s) for +: 'int' and 'str'\n"
-   }
-  ],
-  "status": 1,
-  "written": {},
-  "made": [],
-  "removed": [],
-  "binary": []
- },
- "51e98b1852f45097": {
-  "chunks": [
-   {
-    "fd": 1,
-    "text": "2.4\n"
-   }
-  ],
-  "status": 0,
-  "written": {},
-  "made": [],
-  "removed": [],
-  "binary": []
- },
- "548316042b18e54e": {
-  "chunks": [
-   {
-    "fd": 2,
-    "text": "Traceback (most recent call last):\n  File \"/home/user/boutique/total.py\", line 6, in <module>\n    total = total + ligne[\"montant\"]\n                    ~~~~~^^^^^^^^^^^\nKeyError: 'montant'\n"
-   }
-  ],
-  "status": 1,
-  "written": {},
-  "made": [],
-  "removed": [],
-  "binary": []
- },
- "5a6b04def6c7b7fc": {
-  "chunks": [
-   {
-    "fd": 2,
-    "text": "Traceback (most recent call last):\n  File \"C:\\Users\\user\\boutique\\total.py\", line 6, in <module>\n    total = total + ligne[\"montant\"]\n                    ~~~~~^^^^^^^^^^^\nKeyError: 'montant'\n"
-   }
-  ],
-  "status": 1,
-  "written": {},
-  "made": [],
-  "removed": [],
-  "binary": []
- },
- "5e3b162d13663bc9": {
-  "chunks": [
-   {
-    "fd": 1,
-    "text": "vis; acier\nclous\nSomme : 52\n"
-   }
-  ],
-  "status": 0,
-  "written": {},
-  "made": [],
-  "removed": [],
-  "binary": []
- },
- "6ecdde36e8d0a577": {
-  "chunks": [
-   {
-    "fd": 1,
-    "text": "42\n"
-   }
-  ],
-  "status": 0,
-  "written": {},
-  "made": [],
-  "removed": [],
-  "binary": []
- },
- "705eaf74d23d551d": {
-  "chunks": [
-   {
-    "fd": 2,
-    "text": "Traceback (most recent call last):\n  File \"/home/user/boutique/total.py\", line 6, in <module>\n    total = total + int(ligne[\"montant\"])\n                        ~~~~~^^^^^^^^^^^\nKeyError: 'montant'\n"
-   }
-  ],
-  "status": 1,
-  "written": {},
-  "made": [],
-  "removed": [],
-  "binary": []
- },
- "751e2ca2714a54e2": {
+ "0b8bfa115d12845c": {
   "chunks": [
    {
     "fd": 2,
@@ -202,72 +25,7 @@
   "removed": [],
   "binary": []
  },
- "995360a40197d901": {
-  "chunks": [
-   {
-    "fd": 2,
-    "text": "Traceback (most recent call last):\n  File \"/home/user/boutique/total.py\", line 6, in <module>\n    total = total + ligne[\"montant\"]\n                    ~~~~~^^^^^^^^^^^\nKeyError: 'montant'\n"
-   }
-  ],
-  "status": 1,
-  "written": {},
-  "made": [],
-  "removed": [],
-  "binary": []
- },
- "9b5d94a0d38536e8": {
-  "chunks": [
-   {
-    "fd": 2,
-    "text": "Traceback (most recent call last):\n  File \"/home/user/boutique/total.py\", line 6, in <module>\n    total = total + ligne[\"montant\"]\n            ~~~~~~^~~~~~~~~~~~~~~~~~\nTypeError: unsupported operand type(s) for +: 'int' and 'str'\n"
-   }
-  ],
-  "status": 1,
-  "written": {},
-  "made": [],
-  "removed": [],
-  "binary": []
- },
- "a232620ddfb38694": {
-  "chunks": [
-   {
-    "fd": 1,
-    "text": "vis; acier\nclous\nSomme : 52\n"
-   }
-  ],
-  "status": 0,
-  "written": {},
-  "made": [],
-  "removed": [],
-  "binary": []
- },
- "a3b67a9863456bfc": {
-  "chunks": [
-   {
-    "fd": 2,
-    "text": "Traceback (most recent call last):\n  File \"/home/user/boutique/total.py\", line 6, in <module>\n    total = total + ligne[\"montant\"]\n                    ~~~~~^^^^^^^^^^^\nKeyError: 'montant'\n"
-   }
-  ],
-  "status": 1,
-  "written": {},
-  "made": [],
-  "removed": [],
-  "binary": []
- },
- "a81f5f5001d14ff9": {
-  "chunks": [
-   {
-    "fd": 1,
-    "text": "2.4\n"
-   }
-  ],
-  "status": 0,
-  "written": {},
-  "made": [],
-  "removed": [],
-  "binary": []
- },
- "ab0d6dbf20d7a8b9": {
+ "1e7481f7c6654784": {
   "chunks": [
    {
     "fd": 1,
@@ -280,20 +38,7 @@
   "removed": [],
   "binary": []
  },
- "ac931974d6e492af": {
-  "chunks": [
-   {
-    "fd": 1,
-    "text": "Total : 675\n"
-   }
-  ],
-  "status": 0,
-  "written": {},
-  "made": [],
-  "removed": [],
-  "binary": []
- },
- "e0cf79f4d9b5b5bf": {
+ "25c8979f5dd73c21": {
   "chunks": [
    {
     "fd": 2,
@@ -306,7 +51,124 @@
   "removed": [],
   "binary": []
  },
- "e29e210713767c5f": {
+ "2be60e9267a1390d": {
+  "chunks": [
+   {
+    "fd": 2,
+    "text": "Traceback (most recent call last):\n  File \"/home/user/boutique/total.py\", line 6, in <module>\n    total = total + ligne[\"montant\"]\n                    ~~~~~^^^^^^^^^^^\nKeyError: 'montant'\n"
+   }
+  ],
+  "status": 1,
+  "written": {},
+  "made": [],
+  "removed": [],
+  "binary": []
+ },
+ "46addbe8674cc91b": {
+  "chunks": [
+   {
+    "fd": 2,
+    "text": "Traceback (most recent call last):\n  File \"C:\\Users\\user\\boutique\\total.py\", line 6, in <module>\n    total = total + ligne[\"montant\"]\n            ~~~~~~^~~~~~~~~~~~~~~~~~\nTypeError: unsupported operand type(s) for +: 'int' and 'str'\n"
+   }
+  ],
+  "status": 1,
+  "written": {},
+  "made": [],
+  "removed": [],
+  "binary": []
+ },
+ "553095a78edf54e7": {
+  "chunks": [
+   {
+    "fd": 2,
+    "text": "Traceback (most recent call last):\n  File \"/home/user/boutique/total.py\", line 6, in <module>\n    total = total + ligne[\"montant\"]\n                    ~~~~~^^^^^^^^^^^\nKeyError: 'montant'\n"
+   }
+  ],
+  "status": 1,
+  "written": {},
+  "made": [],
+  "removed": [],
+  "binary": []
+ },
+ "553543f02a7a0e46": {
+  "chunks": [
+   {
+    "fd": 1,
+    "text": "42\n"
+   }
+  ],
+  "status": 0,
+  "written": {},
+  "made": [],
+  "removed": [],
+  "binary": []
+ },
+ "57a8d1d80b290054": {
+  "chunks": [
+   {
+    "fd": 2,
+    "text": "Traceback (most recent call last):\n  File \"C:\\Users\\user\\boutique\\total.py\", line 6, in <module>\n    total = total + ligne[\"montant\"]\n                    ~~~~~^^^^^^^^^^^\nKeyError: 'montant'\n"
+   }
+  ],
+  "status": 1,
+  "written": {},
+  "made": [],
+  "removed": [],
+  "binary": []
+ },
+ "5c5677212bf9dc1b": {
+  "chunks": [
+   {
+    "fd": 1,
+    "text": "2.4\n"
+   }
+  ],
+  "status": 0,
+  "written": {},
+  "made": [],
+  "removed": [],
+  "binary": []
+ },
+ "5d507f17148cfbcd": {
+  "chunks": [
+   {
+    "fd": 1,
+    "text": "2.4\n"
+   }
+  ],
+  "status": 0,
+  "written": {},
+  "made": [],
+  "removed": [],
+  "binary": []
+ },
+ "71c0445c4f7e26d4": {
+  "chunks": [
+   {
+    "fd": 2,
+    "text": "Traceback (most recent call last):\n  File \"/home/user/boutique/total.py\", line 6, in <module>\n    total = total + ligne[\"montant\"]\n                    ~~~~~^^^^^^^^^^^\nKeyError: 'montant'\n"
+   }
+  ],
+  "status": 1,
+  "written": {},
+  "made": [],
+  "removed": [],
+  "binary": []
+ },
+ "885416e0a98219b3": {
+  "chunks": [
+   {
+    "fd": 2,
+    "text": "Traceback (most recent call last):\n  File \"/home/user/boutique/total.py\", line 6, in <module>\n    total = total + ligne[\"montant\"]\n                    ~~~~~^^^^^^^^^^^\nKeyError: 'montant'\n"
+   }
+  ],
+  "status": 1,
+  "written": {},
+  "made": [],
+  "removed": [],
+  "binary": []
+ },
+ "9313789e9f826eb3": {
   "chunks": [
    {
     "fd": 2,
@@ -319,7 +181,7 @@
   "removed": [],
   "binary": []
  },
- "e2bde6a85bd97623": {
+ "a5f248e8e504756b": {
   "chunks": [],
   "status": 0,
   "written": {},
@@ -327,7 +189,28 @@
   "removed": [],
   "binary": []
  },
- "e3233cd2e2acfac2": {
+ "a8be65ba6ee3df35": {
+  "chunks": [
+   {
+    "fd": 1,
+    "text": "vis; acier\nclous\nSomme : 52\n"
+   }
+  ],
+  "status": 0,
+  "written": {},
+  "made": [],
+  "removed": [],
+  "binary": []
+ },
+ "af9224849b83d975": {
+  "chunks": [],
+  "status": 0,
+  "written": {},
+  "made": [],
+  "removed": [],
+  "binary": []
+ },
+ "b4fad20a12e3d8a6": {
   "chunks": [
    {
     "fd": 1,
@@ -340,11 +223,141 @@
   "removed": [],
   "binary": []
  },
- "e7114dd9ec8e3a22": {
+ "b93e64660cebd774": {
+  "chunks": [
+   {
+    "fd": 1,
+    "text": "Total : 675\n"
+   }
+  ],
+  "status": 0,
+  "written": {},
+  "made": [],
+  "removed": [],
+  "binary": []
+ },
+ "bb902926a741b785": {
+  "chunks": [
+   {
+    "fd": 2,
+    "text": "Traceback (most recent call last):\n  File \"/home/user/boutique/total.py\", line 6, in <module>\n    total = total + ligne[\"montant\"]\n            ~~~~~~^~~~~~~~~~~~~~~~~~\nTypeError: unsupported operand type(s) for +: 'int' and 'str'\n"
+   }
+  ],
+  "status": 1,
+  "written": {},
+  "made": [],
+  "removed": [],
+  "binary": []
+ },
+ "bfc0a57b1fd74d9b": {
+  "chunks": [
+   {
+    "fd": 1,
+    "text": "Total : 675\n"
+   }
+  ],
+  "status": 0,
+  "written": {},
+  "made": [],
+  "removed": [],
+  "binary": []
+ },
+ "c7c362997c3802c6": {
   "chunks": [
    {
     "fd": 1,
     "text": "2.4\n"
+   }
+  ],
+  "status": 0,
+  "written": {},
+  "made": [],
+  "removed": [],
+  "binary": []
+ },
+ "c8ed69e1c6cec3cb": {
+  "chunks": [
+   {
+    "fd": 1,
+    "text": "vis; acier\nclous\nSomme : 52\n"
+   }
+  ],
+  "status": 0,
+  "written": {},
+  "made": [],
+  "removed": [],
+  "binary": []
+ },
+ "cd5e4fef08f432f3": {
+  "chunks": [
+   {
+    "fd": 2,
+    "text": "Traceback (most recent call last):\n  File \"/home/user/boutique/total.py\", line 6, in <module>\n    total = total + int(ligne[\"montant\"])\n                        ~~~~~^^^^^^^^^^^\nKeyError: 'montant'\n"
+   }
+  ],
+  "status": 1,
+  "written": {},
+  "made": [],
+  "removed": [],
+  "binary": []
+ },
+ "d5d65681378fdb5f": {
+  "chunks": [
+   {
+    "fd": 2,
+    "text": "Traceback (most recent call last):\n  File \"C:\\Users\\user\\boutique\\total.py\", line 6, in <module>\n    total = total + ligne[\"montant\"]\n                    ~~~~~^^^^^^^^^^^\nKeyError: 'montant'\n"
+   }
+  ],
+  "status": 1,
+  "written": {},
+  "made": [],
+  "removed": [],
+  "binary": []
+ },
+ "e235062d5df1eaba": {
+  "chunks": [
+   {
+    "fd": 1,
+    "text": "42\n"
+   }
+  ],
+  "status": 0,
+  "written": {},
+  "made": [],
+  "removed": [],
+  "binary": []
+ },
+ "e2e1b1a8dc7a259e": {
+  "chunks": [
+   {
+    "fd": 1,
+    "text": "Total : 675\n"
+   }
+  ],
+  "status": 0,
+  "written": {},
+  "made": [],
+  "removed": [],
+  "binary": []
+ },
+ "fafd74cadc033001": {
+  "chunks": [
+   {
+    "fd": 1,
+    "text": "Total : 675\n"
+   }
+  ],
+  "status": 0,
+  "written": {},
+  "made": [],
+  "removed": [],
+  "binary": []
+ },
+ "fe33ea8b9dedd8b2": {
+  "chunks": [
+   {
+    "fd": 1,
+    "text": "vis; acier\nclous\nSomme : 52\n"
    }
   ],
   "status": 0,

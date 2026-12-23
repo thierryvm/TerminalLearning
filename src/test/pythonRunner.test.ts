@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPythonRunner } from '@/lib/python/runner';
+import { lockDown } from '@/lib/python/lockDown';
 import { PYTHON_LIMITS, type PythonRequest, type PythonRun } from '@/lib/python/types';
 
 const request = { source: 'print(1)' } as unknown as PythonRequest;
-const answer = { status: 0 } as unknown as PythonRun;
+const answer: PythonRun = { chunks: [{ fd: 1, text: '1\n' }], status: 0, written: {}, made: [], removed: [], binary: [] };
 
 class FakeWorker {
   onmessage: Worker['onmessage'] = null;
@@ -72,5 +73,28 @@ describe('createPythonRunner', () => {
     python.stop();
     expect(await run).toEqual({ failed: 'stopped' });
     expect(workers[0].terminate).toHaveBeenCalled();
+  });
+
+  it('refuses an answer of another shape: the program could have written it', async () => {
+    const python = runner();
+    for (const run of [null, {}, { ...answer, chunks: [{ fd: 1, text: 2 }] }, { ...answer, written: { '/a': 1 } }, { ...answer, made: 'x' }]) {
+      const asked = python.run(request);
+      workers[workers.length - 1].say({ type: 'done', run });
+      expect(await asked).toEqual({ failed: 'load' });
+    }
+  });
+});
+
+describe('lockDown', () => {
+  it('takes a name away from the scope and from what is behind it, for good', () => {
+    class Global { fetch() { return 'page'; } }
+    class Scope extends Global {}
+    const scope = new Scope() as Global & Record<string, unknown>;
+    scope.indexedDB = {};
+    lockDown(scope, ['fetch', 'indexedDB', 'caches']);
+    expect([scope.fetch, scope.indexedDB, scope.caches]).toEqual([undefined, undefined, undefined]);
+    expect('fetch' in Global.prototype).toBe(false);
+    expect(() => { scope.indexedDB = {}; }).toThrow(TypeError);
+    expect(Reflect.deleteProperty(scope, 'fetch')).toBe(false);
   });
 });

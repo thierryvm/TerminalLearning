@@ -12,6 +12,7 @@ export interface Interpreter {
 export function prepare(python: Interpreter): void {
   python.runPython(PYTHON_DRIVER);
   for (const name of ['js', 'pyodide_js']) python.unregisterJsModule(name);
+  // The driver drops what is left of them in sys.modules with the first program.
 }
 
 export function execute(python: Interpreter, request: PythonRequest): PythonRun {

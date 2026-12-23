@@ -4,9 +4,39 @@
  * shows the learner's lines only, never this code.
  */
 export const PYTHON_DRIVER = String.raw`
-import io, json, linecache, os, shutil, sys, traceback
+import builtins, io, json, linecache, os, shutil, sys, traceback
 
 _known = None
+_loads, _dumps, _open = json.loads, json.dumps, io.open
+
+# This system numbers its errors in its own way: the learner sees those of Linux, as in the lesson.
+_ERRORS = {
+    f'[Errno {ours}] {text}': f'[Errno {linux}] {text}' for ours, linux, text in [
+        (44, 2, 'No such file or directory'), (2, 13, 'Permission denied'), (20, 17, 'File exists'),
+        (31, 21, 'Is a directory'), (54, 20, 'Not a directory'), (55, 39, 'Directory not empty'),
+        (63, 1, 'Operation not permitted')]
+}
+
+def _worded(text):
+    if '[Errno ' in text:
+        for ours, linux in _ERRORS.items():
+            text = text.replace(ours, linux)
+    return text
+
+def _windows_open():
+    """open() that knows C:\\Users\\name\\file and .\\file."""
+    def open(file, *args, **kwargs):
+        if not isinstance(file, str) or ('\\' not in file and file[1:2] != ':'):
+            return _open(file, *args, **kwargs)
+        path = file.replace('\\', '/')
+        if path[1:2] == ':':
+            path = '/home' + path[8:] if path[:9].lower() == 'c:/users/' else path
+        try:
+            return _open(path, *args, **kwargs)
+        except OSError as error:
+            error.filename = file
+            raise
+    return open
 
 class _Screen(io.TextIOBase):
     encoding = 'utf-8'
@@ -24,6 +54,7 @@ class _Screen(io.TextIOBase):
     def write(self, text):
         if not isinstance(text, str):
             raise TypeError(f"write() argument must be str, not {type(text).__name__}")
+        text, size = _worded(text), len(text)
         kept = text[:max(0, self._room[0])]
         self._room[0] -= len(text)
         if kept:
@@ -31,7 +62,7 @@ class _Screen(io.TextIOBase):
                 self._chunks[-1][1].append(kept)
             else:
                 self._chunks.append((self._fd, [kept]))
-        return len(text)
+        return size
 
 def _tree(tops):
     files, folders = {}, []
@@ -40,15 +71,26 @@ def _tree(tops):
             folders.append(here)
             for name in found:
                 path = os.path.join(here, name)
-                with open(path, 'rb') as f:
+                with _open(path, 'rb') as f:
                     files[path] = f.read()
     return files, folders
+
+def _hide(told, seen):
+    """Only the learner's lines: not the ones of this file."""
+    if told is None or id(told) in seen:
+        return
+    seen.add(id(told))
+    told.stack[:] = [f for f in told.stack if f.filename != _run.__code__.co_filename]
+    for other in [told.__cause__, told.__context__, *(told.exceptions or [])]:
+        _hide(other, seen)
 
 def _tell(error, shown):
     if isinstance(error, SyntaxError) and error.filename == shown and error.__traceback__.tb_next is None:
         text = ''.join(traceback.format_exception_only(error))
     else:
-        text = ''.join(traceback.format_exception(type(error), error, error.__traceback__.tb_next))
+        told = traceback.TracebackException.from_exception(error)
+        _hide(told, set())
+        text = ''.join(told.format())
     if isinstance(error, ModuleNotFoundError):
         # The interpreter of this page adds advice about its own packages.
         text = text.replace(str(error), str(error).split('\n')[0])
@@ -56,10 +98,11 @@ def _tell(error, shown):
 
 def _run(raw):
     global _known
-    asked = json.loads(raw)
+    asked = _loads(raw)
     if _known is None:
-        for name in ('js', 'pyodide_js'):
-            sys.modules.pop(name, None)
+        for name in list(sys.modules):
+            if name.split('.')[0] in ('js', 'pyodide_js'):
+                del sys.modules[name]
         _known = set(sys.modules)
     tops = sorted({'/' + p.split('/')[1] for p in [asked['cwd'], *asked['folders']] if p != '/'})
     os.chdir('/')
@@ -71,7 +114,7 @@ def _run(raw):
     for path, text in asked['files'].items():
         before[path] = text.encode('utf-8', 'surrogatepass')
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, 'wb') as f:
+        with _open(path, 'wb') as f:
             f.write(before[path])
     folders_before = _tree(tops)[1]
 
@@ -84,10 +127,14 @@ def _run(raw):
         main.__dict__['__file__'] = shown
     linecache.clearcache()
     # The program as it was read: a Windows path does not exist on this disk.
-    linecache.cache[shown] = (len(code), None, [l + '\n' for l in code.split('\n')], shown)
+    if shown != '<stdin>':
+        linecache.cache[shown] = (len(code), None, [l + '\n' for l in code.split('\n')], shown)
     status = 0
     try:
         os.chdir(asked['cwd'])
+        os.environ['HOME'] = asked['home']
+        if asked.get('windows'):
+            builtins.open = _windows_open()
         sys.modules['__main__'] = main
         sys.argv = asked['argv']
         sys.path.insert(0, asked['scriptDir'])
@@ -106,6 +153,7 @@ def _run(raw):
             out.write(_tell(error, shown))
             status = 1
     finally:
+        builtins.open = _open
         sys.stdin, sys.stdout, sys.stderr, sys.argv = kept[:4]
         sys.path[:] = kept[4]
         sys.modules['__main__'] = kept[5]
@@ -130,7 +178,7 @@ def _run(raw):
             binary.append(path)
     if sum(map(len, written.values())) > asked['filesLimit']:
         written, binary = {}, [*binary, *written]
-    return json.dumps({
+    return _dumps({
         'chunks': [{'fd': fd, 'text': ''.join(parts)} for fd, parts in chunks],
         'status': status,
         'written': written,

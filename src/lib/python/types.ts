@@ -8,6 +8,9 @@ export interface PythonRequest {
   /** Absolute POSIX path of the current folder, and of the script's one (`''` for `-c`). */
   cwd: string;
   scriptDir: string;
+  /** The home folder of the learner (POSIX), and whether they are on Windows, where `open` takes `C:\\Users\\…`. */
+  home: string;
+  windows?: true;
   /** The learner's files and folders, by absolute path. */
   files: Record<string, string>;
   folders: string[];

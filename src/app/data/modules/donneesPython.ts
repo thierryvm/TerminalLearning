@@ -7,25 +7,52 @@ import type { ExerciseCheckContext, Lesson } from '../curriculum';
 import { CLIENTS, PIECES_PY, programs } from '../donneesSetup';
 import { fileOf, holds, linesOf, onScreen, trouble } from './donneesChecks';
 
-const TOTAL = 675;
 const code = (ctx: ExerciseCheckContext): string => fileOf(ctx.state, 'total.py') ?? '';
-const says = (ctx: ExerciseCheckContext, what: string): boolean => ctx.lines.some((l) => l.text.startsWith(what));
-/** The total comes from the table: the program still reads the column, and nobody wrote 675 in it. */
-const computes = (ctx: ExerciseCheckContext): boolean => /commandes\.csv/.test(code(ctx)) && /montant/.test(code(ctx)) && !/675/.test(code(ctx) + ctx.command);
+/** The program without its comments: `# attendu : 675` is not a total written by hand. */
+const bare = (ctx: ExerciseCheckContext): string => code(ctx).replace(/#.*/g, '');
+/** The last run of total.py, by its name, through a pipe or in a script. */
+const last = (ctx: ExerciseCheckContext) => {
+  const ran = ctx.state.python;
+  return ran && (/total\.py$/.test(ran.shown) || sameText(ran.code, code(ctx))) ? ran : undefined;
+};
+const sameText = (a: string, b: string): boolean => a.trimEnd() === b.trimEnd();
+/** The same, when the program has not changed since. */
+const current = (ctx: ExerciseCheckContext) => {
+  const ran = last(ctx);
+  return ran && sameText(ran.code, code(ctx)) ? ran : undefined;
+};
+/** This line ran it: otherwise its last error says nothing about what was just typed. */
+const justNow = (ctx: ExerciseCheckContext) => (ctx.state.python !== ctx.prevState?.python ? current(ctx) : undefined);
+const says = (ctx: ExerciseCheckContext, what: string): boolean => !!last(ctx)?.error.startsWith(what);
+/** `Total : 675`, `675.0`, `Total-675`, not `1675`. */
+const total = (line: string): boolean => /(?<![\d.,])0*675(?:[.,]0+)?(?!\d|[.,]\d)/.test(line);
 /** The running total: `print` ended up inside the loop. */
-const tooEarly = (ctx: ExerciseCheckContext): boolean => onScreen(ctx).some((l) => holds(l, 330) || holds(l, 630));
-const ranRight = (ctx: ExerciseCheckContext): boolean => computes(ctx) && !tooEarly(ctx) && onScreen(ctx).some((l) => holds(l, TOTAL));
-const saved = (ctx: ExerciseCheckContext): boolean => computes(ctx) && linesOf(ctx.state, 'total.txt').some((l) => holds(l, TOTAL));
+const early = (lines: string[]): boolean => lines.some((l) => holds(l, 330) || holds(l, 630));
+/** The total or the amounts of the table, copied into the program. */
+const byHand = (ctx: ExerciseCheckContext): boolean => /(?<!\d)(?:675|250|300)(?!\d)/.test(bare(ctx));
+const printed = (ctx: ExerciseCheckContext): string[] => (current(ctx)?.out ?? '').split('\n');
+const intact = (ctx: ExerciseCheckContext): boolean => !trouble(ctx, 'commandes.csv', CLIENTS);
+/** total.py ran to its end, as it is now, on the table as it was given. */
+const finished = (ctx: ExerciseCheckContext): boolean => intact(ctx) && !byHand(ctx) && current(ctx)?.status === 0;
+const ranRight = (ctx: ExerciseCheckContext): boolean => finished(ctx) && printed(ctx).some(total) && !early(printed(ctx));
+/** The program can also write the file itself. */
+const saved = (ctx: ExerciseCheckContext): boolean => (ranRight(ctx) || (finished(ctx) && /total\.txt/.test(bare(ctx))))
+  && !total(ctx.command) && linesOf(ctx.state, 'total.txt').some(total) && !early(linesOf(ctx.state, 'total.txt'));
 
 function lost(ctx: ExerciseCheckContext): string | undefined {
   const table = trouble(ctx, 'commandes.csv', CLIENTS);
   if (table) return table;
   if (!code(ctx).trim()) return '`total.py` est vide ou a disparu. Cliquez sur « Réinitialiser » pour le retrouver.';
-  if (/675/.test(code(ctx))) return 'Le total est écrit à la main dans le programme : demain, avec un client de plus, il serait faux. Laissez Python le calculer.';
+  if (byHand(ctx)) return 'Le total est écrit à la main dans le programme : demain, avec un client de plus, il serait faux. Laissez Python le calculer.';
+  if (!justNow(ctx)) return undefined;
   if (says(ctx, 'IndentationError') || says(ctx, 'TabError')) return 'Les espaces du début de ligne ont bougé : ils disent à Python ce qui est dans la boucle. Le message donne le numéro de la ligne.';
   if (says(ctx, 'SyntaxError')) return 'Python ne sait plus lire le programme : souvent une parenthèse ou un guillemet en moins. Le message donne le numéro de la ligne.';
+  if (says(ctx, 'KeyError') && !says(ctx, 'KeyError: \'montant\'')) return 'Ce nom de colonne n\'existe pas : comparez-le, lettre par lettre, avec la première ligne du tableau.';
   return undefined;
 }
+/** Another command than the program: it says nothing about the repair. */
+const elsewhere = (ctx: ExerciseCheckContext): string | undefined =>
+  !justNow(ctx) && onScreen(ctx).some(total) ? 'Le total est juste, mais il ne vient pas de `total.py`. C\'est ce programme que votre collègue attend, réparé.' : undefined;
 
 export const python: Lesson = {
   id: 'python',
@@ -70,7 +97,7 @@ export const python: Lesson = {
     {
       type: 'warning',
       content:
-        '**Les espaces du début de ligne comptent.** Une ligne décalée de quatre espaces est *dans* la boucle, une ligne collée à gauche est après. Ailleurs, c\'est de la présentation. En Python, c\'est le sens du programme.',
+        '**Les espaces du début de ligne comptent.** Les lignes décalées sous le `for` sont *dans* la boucle : elles se répètent. Une ligne collée à gauche est après : elle ne sert qu\'une fois. Ailleurs, c\'est de la présentation. En Python, c\'est le sens du programme.',
     },
     {
       type: 'info',
@@ -95,28 +122,32 @@ export const python: Lesson = {
       {
         instruction: 'Lancez `total.py`, et lisez la dernière ligne de sa réponse.',
         hint: 'Le programme de la théorie se lance de la même façon, avec un autre nom de fichier.',
-        check: (ctx) => /total\.py/.test(ctx.command) && (says(ctx, 'KeyError') || says(ctx, 'TypeError') || ranRight(ctx)) || saved(ctx),
-        warn: lost,
+        check: (ctx) => intact(ctx) && (says(ctx, 'KeyError') || says(ctx, 'TypeError') || ranRight(ctx) || saved(ctx)),
+        warn: (ctx) => lost(ctx) ?? elsewhere(ctx),
       },
       {
         instruction: 'Python ne trouve pas la colonne `montant`, qui existe pourtant. Corrigez `total.py`, puis relancez-le : le message doit changer.',
         hint: 'Regardez ce qui sépare les colonnes dans `commandes.csv`, puis ce que le programme attend.',
-        check: (ctx) => (says(ctx, 'TypeError') && computes(ctx)) || ranRight(ctx) || saved(ctx),
+        check: (ctx) => intact(ctx) && !byHand(ctx) && !!current(ctx) && (says(ctx, 'TypeError') || early(printed(ctx)) || ranRight(ctx) || saved(ctx)),
         warn: (ctx) => lost(ctx)
-          ?? (says(ctx, 'KeyError') ? 'Toujours la même erreur : le programme coupe encore les colonnes au mauvais endroit.'
-            : /delimiter\s*=\s*["'];["']/.test(code(ctx)) ? 'Le séparateur est juste maintenant. Relancez le programme.' : undefined),
+          ?? elsewhere(ctx)
+          ?? (justNow(ctx) && says(ctx, 'KeyError') ? 'Toujours la même erreur : le programme coupe encore les colonnes au mauvais endroit.'
+            : !current(ctx) && /delimiter\s*=\s*["'];["']/.test(code(ctx)) ? 'Le séparateur est juste maintenant. Relancez le programme.' : undefined),
       },
       {
         instruction: 'Nouvelle erreur, donc vous avancez. Réparez l\'addition : le programme doit afficher le total des quatre lignes du tableau.',
         hint: 'Dans un CSV, tout est du texte. `pieces.py` transforme sa quantité avant de l\'ajouter.',
         check: (ctx) => ranRight(ctx) || saved(ctx),
         warn: (ctx) => {
-          if (lost(ctx)) return lost(ctx);
+          const said = lost(ctx) ?? elsewhere(ctx);
+          if (said) return said;
+          const ran = current(ctx);
+          if (!justNow(ctx)) return !ran && /int\(|float\(/.test(bare(ctx)) ? 'Le montant devient un nombre. Relancez le programme pour voir.' : undefined;
           if (says(ctx, 'TypeError')) return 'Python refuse encore d\'ajouter un texte à un nombre. C\'est la case du tableau qu\'il faut transformer, pas la somme.';
           if (says(ctx, 'KeyError')) return 'La colonne est de nouveau introuvable : vérifiez son nom et le séparateur.';
-          if (onScreen(ctx).some((l) => /80250|25080/.test(l))) return 'Python a collé les textes au lieu de les additionner : transformez chaque montant en nombre.';
-          if (tooEarly(ctx)) return 'Un total est affiché trop tôt, avant la dernière ligne du tableau : regardez les espaces devant `print`.';
-          return /int\(|float\(/.test(code(ctx)) && !/total\.py/.test(ctx.command) ? 'Le montant devient un nombre. Relancez le programme pour voir.' : undefined;
+          if (/80250|25080/.test(ran?.out ?? '')) return 'Python a collé les textes au lieu de les additionner : transformez chaque montant en nombre.';
+          if (early(printed(ctx))) return 'Un total est affiché trop tôt, avant la dernière ligne du tableau : regardez les espaces devant `print`.';
+          return ran?.status === 0 ? 'Le programme va jusqu\'au bout, mais ce qu\'il affiche n\'est pas le total des quatre lignes. Chaque montant doit s\'ajouter au total.' : undefined;
         },
       },
       {
@@ -125,8 +156,11 @@ export const python: Lesson = {
         check: saved,
         warn: (ctx) => {
           if (lost(ctx)) return lost(ctx);
-          if (fileOf(ctx.state, 'total.txt') === undefined) return undefined;
-          return linesOf(ctx.state, 'total.txt').length ? '`total.txt` ne contient pas encore le total affiché par le programme.' : '`total.txt` est vide : le programme s\'est arrêté sur une erreur, et `>` ne garde que la sortie normale.';
+          if (current(ctx) && early(printed(ctx))) return 'Un total est affiché trop tôt, avant la dernière ligne du tableau : regardez les espaces devant `print`.';
+          if (total(ctx.command)) return 'Ce total est écrit à la main. Laissez le programme remplir `total.txt`.';
+          if (fileOf(ctx.state, 'total.txt') === undefined) return ctx.command.includes('>') && ranRight(ctx) ? 'Le résultat est parti ailleurs : le fichier attendu s\'appelle `total.txt`.' : undefined;
+          if (!ranRight(ctx)) return 'Le programme ne donne plus le bon total : relancez-le sans `>` pour lire ce qu\'il dit.';
+          return linesOf(ctx.state, 'total.txt').length ? '`total.txt` ne contient pas encore le total affiché par le programme.' : '`total.txt` est vide : rien de ce que le programme affiche n\'y est arrivé.';
         },
       },
     ],

@@ -2238,7 +2238,10 @@ function runScript(state: TerminalState, call: ScriptCall, env: TerminalEnv): Co
   const refused = env === 'windows' ? scriptPolicyRefusal(state, call.file, call.invoked) : null;
   if (refused) return refused;
   if (scriptDepth >= MAX_SCRIPT_DEPTH) return fail('trop de scripts imbriqués (limite du simulateur)');
-  return runScriptText(state, node.content, call, env);
+  if (!call.shell && env !== 'windows' && /^#!.*\bpython3?\s*(?:\n|$)/.test(node.content)) return cmdPython('python3', [call.file, ...call.args], state, env);
+  const ran = runScriptText(state, node.content, call, env);
+  if (!/\.py$/i.test(call.file) || env === 'windows') return ran;
+  return { ...ran, lines: [...ran.lines, { text: 'Ce fichier contient du Python, et c\'est le shell qui l\'a lu. Lancez-le avec python3, ou donnez-lui `#!/usr/bin/env python3` comme première ligne.', type: 'info' }] };
 }
 
 function runScriptText(state: TerminalState, content: string, call: ScriptCall, env: TerminalEnv): CommandOutput {
@@ -2689,7 +2692,7 @@ function cmdPython(name: string, args: string[], state: TerminalState, env: Term
   if ('print' in asked) return { lines: asked.print, newState: state, status: asked.status };
   const posix = (path: string[]) => '/' + path.join('/');
   const request: PythonRequest = {
-    code: '', shown: '<string>', argv: asked.argv, cwd: posix(state.cwd), scriptDir: '',
+    code: '', shown: 'code' in asked && asked.argv[0] !== '-c' ? '<stdin>' : '<string>', argv: asked.argv, cwd: posix(state.cwd), scriptDir: '', home: posix(homePath), ...(env === 'windows' ? { windows: true as const } : {}),
     ...pythonFiles(state.root, [homePath, state.cwd], (node) => !readRefused(state, node, env) && !(node.type === 'file' && markedBytes(node.content) !== undefined)),
     ...(stdin !== undefined && !('code' in asked && asked.code === stdin) ? { stdin } : {}),
   };
@@ -2714,6 +2717,11 @@ function cmdPython(name: string, args: string[], state: TerminalState, env: Term
   const failure = pythonFailure(result);
   if (failure || 'failed' in result) return { lines: failure?.lines ?? [], newState: state, status: failure?.status ?? 1 };
   const { lines, openEnded } = pythonLines(result, request);
+  pythonRan = {
+    shown: request.shown, code: request.code, status: result.status,
+    out: result.chunks.filter((c) => c.fd === 1).map((c) => c.text).join(''),
+    error: result.chunks.filter((c) => c.fd === 2).map((c) => c.text).join('').trimEnd().split('\n').pop() ?? '',
+  };
   const { root, refused } = withPythonFiles(state, result, env);
   return { lines: [...lines, ...refused], newState: { ...state, root }, status: result.status, openEnded };
 }
@@ -2727,13 +2735,16 @@ function withPythonFiles(state: TerminalState, run: Exclude<PythonResult, { fail
   const at = (path: string) => path.split('/').filter(Boolean);
   const allowed = (path: string): boolean => {
     const node = getNode(root, at(path));
+    // Inside a folder the learner was just refused.
+    if (getNode(root, at(path).slice(0, -1))?.type !== 'directory') return false;
     if (!writeRefused({ ...state, root }, node ?? getNode(root, at(path).slice(0, -1)), env)) return true;
     refused.push({ text: `${path}: Permission denied`, type: 'error' });
     return false;
   };
+  // First what is gone: a file can leave its name to a folder.
+  for (const path of run.removed) if (allowed(path)) delete childrenOf(root, at(path))[at(path).pop()!];
   for (const path of run.made) if (allowed(path)) childrenOf(root, at(path))[at(path).pop()!] = makeDir({});
   for (const [path, text] of changed) if (allowed(path)) root = writeFileAt(root, at(path), keptText(text), false);
-  for (const path of run.removed) if (allowed(path)) delete childrenOf(root, at(path))[at(path).pop()!];
   if (run.binary.length) refused.push({ text: `Ce terminal ne garde que les fichiers de texte : ${run.binary.map((p) => p.split('/').pop()).join(', ')} n'est pas enregistré.`, type: 'info' });
   return { root, refused };
 }
@@ -4985,7 +4996,9 @@ export function processCommand(state: TerminalState, input: string, env: Termina
   openedEditor = null;
   pythonResults = [...programs];
   pythonAsked = null;
-  const result = processTyped(state, command, env);
+  pythonRan = undefined;
+  const typed = processTyped(state, command, env);
+  const result = pythonRan ? { ...typed, newState: { ...typed.newState, python: pythonRan } } : typed;
   // The first of the two the line stopped at: what follows it ran for nothing, and runs again.
   if (pythonAsked) return { ...result, python: pythonAsked };
   return openedEditor ? { ...result, editor: openedEditor } : result;
@@ -4995,6 +5008,8 @@ export function processCommand(state: TerminalState, input: string, env: Termina
 let pythonResults: PythonResult[] = [];
 /** The program the line stopped at: nobody ran it yet. */
 let pythonAsked: PythonRequest | null = null;
+/** The last program of the line, wherever it ran: behind a pipe, in a script. */
+let pythonRan: TerminalState['python'];
 
 /** What was pressed in the editors that the line opens, one list for each (editor/keys.ts). */
 let editorKeys: string[][] = [];
@@ -5152,6 +5167,7 @@ function packageMissing(typed: string, name: string, state: TerminalState, env: 
 
 /** What `which` can find. */
 const KNOWN_PROGRAMS = new Set([
+  'python3',
   ...COMPLETION_COMMANDS, ...ACCOUNT_TOOLS, 'apt', 'apt-get', 'apt-cache', 'getent', 'sort', 'uniq', 'cut', 'diff', 'find', 'xargs', 'curl', 'wget', 'ssh', 'ssh-keygen', 'scp', 'ping', 'dig', 'nslookup',
   'tree', 'cowsay', 'sl', 'nginx', 'nano', 'vim', 'vi', 'sh', 'bash', 'pgrep', 'pkill', 'killall', 'umask', 'less', 'which', 'test', '[', 'true', 'false', 'cron', 'sshd', 'rsync',
 ]);

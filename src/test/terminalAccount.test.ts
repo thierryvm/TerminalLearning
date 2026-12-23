@@ -15,7 +15,8 @@ import { createInitialState, customPrompt, getPrompt, getTabCompletions, process
 import type { DirectoryNode, FSNode } from '@/app/data/commands/types';
 import { terminalAccount, toAccountName } from '@/lib/username';
 import { replayRun } from '@/lib/verify/replayExam';
-import { findExercise, replayLesson } from '@/lib/verify/replayExercise';
+import { findExercise, } from '@/lib/verify/replayExercise';
+import { replayInBrowser } from './pythonRuns';
 import { foundationsSolution } from './examFoundations.fixtures';
 
 const ENVS: EnvId[] = ['linux', 'macos', 'windows'];
@@ -42,9 +43,9 @@ describe('exercises are judged the same whatever the name', () => {
     const commands = solutionOf(key, env);
     for (const account of NAMES) {
       const passed = { ok: true, completedAt: commands.length - 1, commandsRun: commands.length };
-      expect(replayLesson({ lessonKey: key, env, commands, account }), account).toEqual(passed);
+      expect(replayInBrowser({ lessonKey: key, env, commands, account }), account).toEqual(passed);
       // The answer as the lesson page writes it for this learner.
-      expect(replayLesson({ lessonKey: key, env, commands: commands.map((c) => showAccount(c, account)), account }), account).toEqual(passed);
+      expect(replayInBrowser({ lessonKey: key, env, commands: commands.map((c) => showAccount(c, account)), account }), account).toEqual(passed);
     }
   });
 
@@ -60,7 +61,7 @@ describe('exercises are judged the same whatever the name', () => {
       const texts = [...out, ...commands, ...Object.values((state.root.children.home as DirectoryNode).children).flatMap(fileTexts)];
       const words = new Set(texts.flatMap((t) => t.split('\n')).flatMap((l) => [l, ...l.split(/[,;:]/)]).map((w) => w.trim()).filter(isAccountName));
       for (const account of words) {
-        expect(replayLesson({ lessonKey: key, env, commands, account }).ok, `${key} ${env} ${account}`).toBe(true);
+        expect(replayInBrowser({ lessonKey: key, env, commands, account }).ok, `${key} ${env} ${account}`).toBe(true);
       }
     }
   });

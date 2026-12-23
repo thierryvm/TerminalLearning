@@ -29,4 +29,9 @@ test('a learner runs a Python program, then stops an endless one', async ({ page
   await line.fill('python3 -c "print(6 * 7)"');
   await line.press('Enter');
   await expect(log).toContainText('42', { timeout: 60_000 });
+
+  // What the worker shares with the site is out of its reach (src/lib/python/lockDown.ts).
+  await line.fill(`python3 -c "from pyodide.http import open_url; open_url('/llms.txt')"`);
+  await line.press('Enter');
+  await expect(log).toContainText("NameError: name 'XMLHttpRequest' is not defined");
 });

@@ -141,6 +141,43 @@ describe('python3 — as in a real shell', () => {
   });
 });
 
+// Found by a security review and by a reader who typed 814 other lines (23 December 2026).
+describe('python3 — what the reviews found', () => {
+  it('leaves no JavaScript module behind', () => {
+    expect(type([`python3 -c "import sys; print([m for m in sys.modules if m.split('.')[0] in ('js', 'pyodide_js')])"`]).last).toBe('[]');
+  });
+  it('numbers the errors as Linux does', () => {
+    expect(type(['cd ~', 'python3 boutique/total.py']).last).toBe("FileNotFoundError: [Errno 2] No such file or directory: 'commandes.csv'");
+    expect(type([`python3 -c "open('/home/user')"`]).last).toBe("IsADirectoryError: [Errno 21] Is a directory: '/home/user'");
+  });
+  it('finds ~ and the paths of Windows', () => {
+    expect(type([`python3 -c "import os; print(open(os.path.expanduser('~/boutique/stock.csv')).readline().strip())"`]).last).toBe('produit;quantite');
+    for (const path of ['C:/Users/user/boutique/stock.csv', String.raw`C:\Users\user\boutique\stock.csv`, String.raw`.\stock.csv`]) {
+      expect(type([`python -c "print(open(r'${path}').readline().strip())"`], 'windows').last, path).toBe('produit;quantite');
+    }
+    const lost = type([String.raw`python -c "open(r'C:\nope.txt')"`], 'windows');
+    expect(lost.last).toBe(String.raw`FileNotFoundError: [Errno 2] No such file or directory: 'C:\\nope.txt'`);
+    expect(lost.text.join('\n')).not.toMatch(/_open|<exec>/);
+  });
+  it('runs a program by its first line, and says why the shell cannot read it', () => {
+    expect(type([`sed -i '1i #!/usr/bin/env python3' pieces.py`, 'chmod +x pieces.py', './pieces.py']).last).toBe('Somme : 52');
+    expect(type(['chmod +x pieces.py', './pieces.py']).last).toContain('python3');
+    expect(type(['which python3']).last).toBe('/usr/bin/python3');
+    expect(type(['/usr/bin/python3 pieces.py']).last).toBe('Somme : 52');
+  });
+  it('names a program that came through <', () => {
+    expect(type(['python3 < total.py']).text).toContain('  File "<stdin>", line 6, in <module>');
+  });
+  it('gives its output to Set-Content', () => {
+    expect(type(['Set-Content s.txt (python pieces.py)', 'Get-Content s.txt'], 'windows').text).toEqual(['vis; acier', 'clous', 'Somme : 52']);
+  });
+  it('keeps a file that became a folder, and skips what a locked folder refuses', () => {
+    expect(type(['touch zz', `python3 -c "import os; os.remove('zz'); os.mkdir('zz'); open('zz/f', 'w').write('a')"`, 'cat zz/f']).last).toBe('a');
+    const refused = type(['sudo mkdir d', `python3 -c "import os; os.makedirs('d/a'); open('d/a/b', 'w').write('x')"`]);
+    expect(refused.text.join('\n')).toContain('Permission denied');
+  });
+});
+
 describe('the lesson — other answers', () => {
   const exercise = getLessonById('donnees', 'python')!.exercise!;
   function play(lines: string[], env: EnvId = 'linux') {
@@ -167,6 +204,29 @@ describe('the lesson — other answers', () => {
   it('refuses a total written by hand', () => {
     expect(play(['python3 total.py', `sed -i 's/^print.*/print("Total :", 675)/' total.py`, SEP, INT, 'python3 total.py']).step).toBeLessThan(2);
     expect(play(['python3 total.py', 'echo "Total : 675" > total.txt']).step).toBe(1);
+  });
+  it('wants the program repaired, not the figure found elsewhere', () => {
+    expect(play(['echo $((600+75)) > total.txt']).step).toBe(0);
+    const awk = `awk -F';' '{s+=$NF} END {print s}' commandes.csv`;
+    expect(play([`${awk} > total.txt`]).step).toBe(0);
+    expect(play(['python3 total.py', awk])).toMatchObject({ step: 1, said: expect.stringContaining('ne vient pas de `total.py`') });
+    expect(play(['python3 total.py', `python3 -c 'print(600+75)'`]).step).toBe(1);
+    expect(play(['python total.py', '(Import-Csv commandes.csv -Delimiter ";" | Measure-Object montant -Sum).Sum > total.txt'], 'windows').step).toBe(1);
+    expect(play(['python3 total.py', `sed -i 's/^total = 0/total = 80+250+300+45/' total.py`, SEP, 'python3 total.py'])).toMatchObject({ step: 1, said: expect.stringContaining('à la main') });
+  });
+  it('wants the table left alone', () => {
+    expect(play(['python3 total.py', `sed -i 's/;/,/g' commandes.csv`, 'python3 total.py', INT, 'python3 total.py', 'python3 total.py > total.txt'])).toMatchObject({ step: 1, said: expect.stringContaining('a changé') });
+  });
+  it('accepts another right program, a comment, a script', () => {
+    const other = `printf 'import csv, sys\\n# attendu : 675\\nr = csv.reader(open("commandes.csv"), delimiter=";")\\nnext(r)\\nprint(sum(int(l[-1]) for l in r))\\n' > total.py`;
+    expect(play(['python3 total.py', other, 'python3 total.py', 'python3 total.py', 'python3 total.py > total.txt']).step).toBe(4);
+    expect(play([`echo 'python3 total.py' > run.sh`, 'bash run.sh', SEP, 'bash run.sh', INT, 'cat total.py | python3', 'bash run.sh > total.txt']).step).toBe(4);
+  });
+  it('refuses a running total in the file too, and says where the result went', () => {
+    expect(play(['python3 total.py', SEP, 'python3 total.py', INT, `sed -i 's/^print/        print/' total.py`, 'python3 total.py > total.txt', 'python3 total.py > total.txt']).step).toBe(2);
+    expect(play(['python3 total.py', SEP, 'python3 total.py', INT, 'python3 total.py', 'python3 total.py > resultat.txt']).said).toContain('`total.txt`');
+    expect(play(['python3 total.py', `sed -i 's/montant/Montant/' total.py`, SEP, 'python3 total.py']).said).toContain('lettre par lettre');
+    expect(play(['python3 total.py', SEP, 'python3 total.py', `sed -i 's/total + ligne\\["montant"\\]/int(ligne["montant"])/' total.py`, 'python3 total.py']).said).toContain('quatre lignes');
   });
   it('explains glued texts, a total inside the loop, an empty file', () => {
     expect(play(['python3 total.py', SEP, 'python3 total.py', `sed -i 's/^total = 0/total = ""/' total.py`, 'python3 total.py']).said).toContain('collé les textes');

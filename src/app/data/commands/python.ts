@@ -9,7 +9,7 @@ import { PYTHON_LIMITS, PYTHON_VERSION, type PythonRequest, type PythonResult, t
 import type { DirectoryNode, FSNode, OutputLine, TerminalEnv } from './types';
 
 /** `python3` on Linux and macOS, `python` or `py` on Windows. */
-export const isPython = (cmd: string, env: TerminalEnv): boolean => (env === 'windows' ? /^(?:python|py)(?:\.exe)?$/ : /^python3(?:\.14)?$/).test(cmd);
+export const isPython = (cmd: string, env: TerminalEnv): boolean => (env === 'windows' ? /^(?:python|py)(?:\.exe)?$/ : /^(?:\/usr\/bin\/)?python3(?:\.14)?$/).test(cmd);
 /** The name of another system: worth a word. */
 export const otherPython = (cmd: string, env: TerminalEnv): string | undefined =>
   env === 'windows' ? (cmd === 'python3' ? 'Sous Windows, la commande s\'appelle python, sans le 3.' : undefined)
@@ -26,7 +26,7 @@ export type PythonLine =
 /** What the words after `python3` ask for. */
 export function pythonArguments(name: string, args: string[], stdin: string | undefined): PythonLine {
   let i = 0;
-  while (/^-[uBIsE]+$/.test(args[i] ?? '')) i++;
+  while (/^-[uBIsE]+$/.test(args[i] ?? '') || (name === 'py' && /^-3(?:\.14)?$/.test(args[i] ?? ''))) i++;
   const first = args[i];
   if (first === '--version' || first === '-V') return { print: [{ text: `Python ${PYTHON_VERSION}`, type: 'output' }], status: 0 };
   if (first === '-c') {

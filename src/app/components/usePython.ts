@@ -31,7 +31,13 @@ export function usePython(env: TerminalEnv, onDone: (line: string, result: Comma
       const given = await runner.current.run(result.python);
       if (current.current !== me) return;
       programs.push(given);
-      result = processCommand(state, line, env, programs);
+      try {
+        result = processCommand(state, line, env, programs);
+      } catch {
+        // Whatever the program left behind, the learner gets the prompt back.
+        result = { newState: state, status: 1, lines: [{ text: 'Ce que ce programme a laissé n\'a pas pu être repris dans le terminal : vos fichiers n\'ont pas changé.', type: 'info' }] };
+        break;
+      }
       // Ctrl+C stops the whole line, not only the program.
       if ('failed' in given) break;
     }

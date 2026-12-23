@@ -1,6 +1,7 @@
 /** Runs of the real Python that the lessons need, recorded by python.test.ts (`npx vitest run src/test/python.test.ts -u`). */
 import { createHash } from 'node:crypto';
 import type { PythonRequest, PythonRun } from '@/lib/python/types';
+import { findExercise, replayExercise, replayLesson, type ReplayResult } from '@/lib/verify/replayExercise';
 import runs from './fixtures/python-runs.json';
 
 /** The home folder of a signed-in learner has their name: same run, other path. */
@@ -16,4 +17,11 @@ export function recordedRun(request: PythonRequest): PythonRun {
   const run = found && renamed(found, 'user', nameIn(request));
   if (!run) throw new Error(`No recorded run of Python for ${request.shown} (${request.argv.join(' ')}): replay it in src/test/python.test.ts, then run that file with -u.`);
   return run as PythonRun;
+}
+
+/** replayLesson, with the recorded Python the server does not have: it refuses the lessons that need it. */
+export function replayInBrowser(input: Parameters<typeof replayLesson>[0]): ReplayResult {
+  const exercise = findExercise(input.lessonKey);
+  if (typeof exercise === 'string' || !exercise.browserOnly) return replayLesson(input);
+  return replayExercise({ ...exercise, browserOnly: undefined }, input.env, input.commands, input.account);
 }

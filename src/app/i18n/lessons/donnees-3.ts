@@ -38,7 +38,7 @@ export const DONNEES_3_EN: ModuleBody['lessons'] = {
       },
       {
         content:
-          '**The spaces at the start of a line count.** A line moved four spaces to the right is *inside* the loop, a line against the left edge comes after it. Elsewhere, that is layout. In Python, it is the meaning of the program.',
+          '**The spaces at the start of a line count.** The lines moved to the right under the `for` are *inside* the loop: they repeat. A line against the left edge comes after it: it runs once. Elsewhere, that is layout. In Python, it is the meaning of the program.',
       },
       {
         content:

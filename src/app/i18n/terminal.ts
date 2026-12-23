@@ -4067,6 +4067,42 @@ const STEP_FEEDBACK: Entry[] = [
 /** `python3` (commands/python.ts) and the lesson donnees/python. */
 const PYTHON: readonly Entry[] = [
   [
+    'Ce nom de colonne n\'existe pas : comparez-le, lettre par lettre, avec la première ligne du tableau.',
+    'This column name does not exist: compare it, letter by letter, with the first line of the table.',
+  ],
+  [
+    'Le total est juste, mais il ne vient pas de `total.py`. C\'est ce programme que votre collègue attend, réparé.',
+    'The total is right, but it does not come from `total.py`. That program is what your colleague expects, repaired.',
+  ],
+  [
+    'Le programme va jusqu\'au bout, mais ce qu\'il affiche n\'est pas le total des quatre lignes. Chaque montant doit s\'ajouter au total.',
+    'The program runs to its end, but what it shows is not the total of the four lines. Each amount must be added to the total.',
+  ],
+  [
+    'Ce total est écrit à la main. Laissez le programme remplir `total.txt`.',
+    'This total is written by hand. Let the program fill `total.txt`.',
+  ],
+  [
+    'Le résultat est parti ailleurs : le fichier attendu s\'appelle `total.txt`.',
+    'The result went somewhere else: the expected file is called `total.txt`.',
+  ],
+  [
+    'Le programme ne donne plus le bon total : relancez-le sans `>` pour lire ce qu\'il dit.',
+    'The program no longer gives the right total: run it without `>` to read what it says.',
+  ],
+  [
+    '`total.txt` est vide : rien de ce que le programme affiche n\'y est arrivé.',
+    '`total.txt` is empty: nothing the program shows reached it.',
+  ],
+  [
+    'Ce que ce programme a laissé n\'a pas pu être repris dans le terminal : vos fichiers n\'ont pas changé.',
+    'What this program left behind could not be brought into the terminal: your files have not changed.',
+  ],
+  [
+    'Ce fichier contient du Python, et c\'est le shell qui l\'a lu. Lancez-le avec python3, ou donnez-lui `#!/usr/bin/env python3` comme première ligne.',
+    'This file holds Python, and the shell is what read it. Run it with python3, or give it `#!/usr/bin/env python3` as its first line.',
+  ],
+  [
     'Sous Windows, la commande s\'appelle python, sans le 3.',
     'On Windows, the command is called python, without the 3.',
   ],
@@ -4152,7 +4188,7 @@ const PYTHON: readonly Entry[] = [
   ],
   [
     'Le séparateur est juste maintenant. Relancez le programme.',
-    'The separator is right now. Run the program again.',
+    'The separator is now correct. Run the program again.',
   ],
   [
     'Python refuse encore d\'ajouter un texte à un nombre. C\'est la case du tableau qu\'il faut transformer, pas la somme.',
@@ -4177,10 +4213,6 @@ const PYTHON: readonly Entry[] = [
   [
     '`total.txt` ne contient pas encore le total affiché par le programme.',
     '`total.txt` does not hold the total shown by the program yet.',
-  ],
-  [
-    '`total.txt` est vide : le programme s\'est arrêté sur une erreur, et `>` ne garde que la sortie normale.',
-    '`total.txt` is empty: the program stopped on an error, and `>` only keeps the normal output.',
   ],
   [
     'Vous êtes dans le dossier ~/boutique, avec deux tableaux et deux programmes Python.',

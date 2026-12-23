@@ -148,6 +148,8 @@ export interface TerminalState {
   psVars?: Record<string, import('./psValue').PsValue>;
   /** Functions of bash and zsh (`f() { … }`): name → body, with its braces. */
   shellFunctions?: Record<string, string>;
+  /** The last Python program that ran, for the checks of a lesson: its text, what it printed, the last line of its error. */
+  python?: { shown: string; code: string; status: number; out: string; error: string };
   git?: GitState;
   /** `crontab -r` was run: `crontab -l` has nothing left to list. */
   crontabRemoved?: boolean;

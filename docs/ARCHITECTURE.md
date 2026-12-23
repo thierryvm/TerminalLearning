@@ -156,7 +156,7 @@ RLS policies: users read and write their own rows; a teacher reads the progress 
 | Mechanism | Implementation |
 |-----------|---------------|
 | CSP / Security headers | `vercel.json` |
-| Python of the terminal | `src/lib/python/` (worker, driver), `src/app/data/commands/python.ts`, `scripts/build-python.mjs` |
+| Python of the terminal | `src/lib/python/` (worker, driver), `src/app/data/commands/python.ts`, `scripts/build-python.mjs`. Python itself is [Pyodide](https://github.com/pyodide/pyodide), MPL-2.0, served unmodified |
 | Auth | Supabase Auth — PKCE flow, no implicit flow |
 | JWT | Access 1h + refresh 7d + auto-rotation |
 | RLS | Enabled on all Supabase tables |

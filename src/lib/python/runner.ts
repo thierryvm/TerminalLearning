@@ -6,6 +6,16 @@ export const PYTHON_WORKER_URL = `/python/${__PYODIDE_VERSION__}/worker.mjs`;
 type Message = { type: 'ready' } | { type: 'failed' } | { type: 'done'; run: PythonRun };
 type MakeWorker = () => Pick<Worker, 'postMessage' | 'terminate' | 'onmessage' | 'onerror'>;
 
+/** The message comes from where the learner's program ran: its shape is not a promise. */
+const isRun = (run: unknown): run is PythonRun => {
+  const r = run as PythonRun | null;
+  const texts = (list: unknown) => Array.isArray(list) && list.every((t) => typeof t === 'string');
+  return !!r && typeof r === 'object' && typeof r.status === 'number'
+    && Array.isArray(r.chunks) && r.chunks.every((c) => !!c && (c.fd === 1 || c.fd === 2) && typeof c.text === 'string')
+    && !!r.written && typeof r.written === 'object' && texts(Object.values(r.written))
+    && texts(r.made) && texts(r.removed) && texts(r.binary);
+};
+
 /**
  * One Python at a time, loaded with the first program and kept for the next
  * ones. A program that lasts too long takes its worker with it.
@@ -40,7 +50,7 @@ export function createPythonRunner(make: MakeWorker = () => new Worker(PYTHON_WO
         ready = true;
         // The program was sent before Python was there: its time starts now.
         if (settle) watch();
-      } else if (data.type === 'done') finish(data.run, false);
+      } else if (data.type === 'done' && isRun(data.run)) finish(data.run, false);
       else finish({ failed: 'load' }, true);
     };
     worker.onerror = () => finish({ failed: 'load' }, true);
