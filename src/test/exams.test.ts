@@ -24,7 +24,8 @@ describe('the list of épreuves', () => {
     expect(examFor('data', 'fondations')?.id).toBe('fondations');
     expect(examFor('data', 'operationnel')?.id).toBe('data-n2');
     expect(examFor('data', 'autonome')?.id).toBe('data-n3');
-    expect(examFor('support-informatique', 'autonome')).toBeUndefined();
+    expect(examFor('support-informatique', 'autonome')?.id).toBe('support-informatique-n3');
+    expect(examFor('admin-systeme-devops', 'autonome')).toBeUndefined();
   });
 
   it('ids have the shape the database accepts (migration 051)', () => {

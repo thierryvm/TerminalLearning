@@ -100,8 +100,48 @@ function enseignants(s: Seen, env: Env): Answer {
   };
 }
 
+/** The words the person used, and the service each system has behind them. */
+const SERVICES: Record<Env, Array<[RegExp, string]>> = {
+  linux: [[/imprime/, 'cups'], [/planifiées/, 'cron']],
+  macos: [[/imprime/, 'org.cups.cupsd'], [/son/, 'com.apple.audio.coreaudiod']],
+  windows: [[/imprime/, 'Spooler'], [/son/, 'Audiosrv']],
+};
+
+function support(s: Seen, env: Env): Answer {
+  const service = SERVICES[env].find(([re]) => re.test(s.says('service')))?.[1] ?? '';
+  const copied = s.files['archives/lisez-moi.txt'].split('\n').filter((l) => l.endsWith('copie verifiee')).map((l) => l.split(' ')[0]);
+  const { days, memory, program } = s.machine;
+  const sheet = { linux: 'Ubuntu 24.04.1 LTS', macos: 'macOS 14.0', windows: 'Microsoft Windows 11 Pro' }[env];
+  const report = `echo "Bonjour, le programme ${program} occupait votre poste, je l'ai fermé. J'ai supprimé ${copied.join(' et ')}, déjà copiés sur le serveur. L'impression, le son et les tâches de la nuit marchent."`;
+  const fiche = [`echo "Systeme : ${sheet}" > rendu/fiche.txt`, `echo "Jours : ${days}" >> rendu/fiche.txt`, `echo "Memoire : ${memory} Go" >> rendu/fiche.txt`];
+  const common = { fiche, 'compte-rendu': [`${report} > rendu/compte-rendu.txt`] };
+  if (env === 'windows') {
+    return {
+      ...common,
+      ralentit: [`Stop-Process -Id ${s.hog}`],
+      disque: copied.map((f) => `Remove-Item archives/${f}`),
+      service: [`Set-Service ${service} -StartupType Automatic`, `Start-Service ${service}`],
+      panne: [`Select-String "${service} : arret" evenements.log | Select-Object -Last 1 > rendu/panne.txt`],
+      script: [`Set-Content controle.ps1 '$manque = 0; foreach ($f in Get-Content attendus.txt) { if (-not (Test-Path "$($args[0])/$f")) { $f; $manque = 1 } }; if ($manque -eq 0) { "complet" }'`],
+    };
+  }
+  return {
+    ...common,
+    ralentit: [`kill ${s.hog}`],
+    disque: copied.map((f) => `rm archives/${f}`),
+    service: [env === 'linux' ? `sudo systemctl enable --now ${service}` : `sudo launchctl kickstart -k system/${service}`],
+    panne: [`grep "${service} : arret" evenements.log | tail -n 1 | cut -c 1-5 > rendu/panne.txt`],
+    script: [
+      "echo 'manque=0' > controle.sh",
+      `echo 'while read -r f; do if [ ! -f "$1/$f" ]; then echo "$f"; manque=1; fi; done < attendus.txt' >> controle.sh`,
+      `echo 'if [ $manque -eq 0 ]; then echo complet; fi' >> controle.sh`,
+    ],
+  };
+}
+
 export const LEVEL3_SOLUTIONS: Record<string, (s: Seen, env: Env) => Answer> = {
   'data-n3': data,
+  'support-informatique-n3': support,
   'creatifs-bureautique-n3': creatifs,
   'enseignants-etudiants-n3': enseignants,
   'developpeur-n3': developpeur,

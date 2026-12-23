@@ -7,13 +7,15 @@
 
 ## 🔧 23 December 2026 — "My computer is slow"
 
-*Module Troubleshooting a computer · 4 lessons · services, network, sheet of a computer · French and English · three systems*
+*Module Troubleshooting a computer · 4 lessons · level 3 exam of the Support path · services, network, sheet of a computer · French and English · three systems*
 
 **The challenge:** the Support path could find a file and stop a program. The job itself was missing: looking at an unknown machine, understanding why it is unwell, repairing it, then explaining it to someone.
 
 **The decision:** four lessons that follow a real day. Write the sheet of a computer, follow a failure from near to far, start a stopped service again, then repair the accounting computer alone and write to its user. The terminal now knows `systemctl`, `uptime`, `free` and `hostnamectl` on Linux, `launchctl` on macOS, `Get-Service`, `Get-ComputerInfo` and `Test-NetConnection` on Windows. The Linux answers were captured on a real systemd; those of macOS follow the documentation. A reviewer typed about 330 other answers: destroying the user's work no longer passes, and moving a big file no longer empties the disk.
 
-**The impact:** 18 modules, 119 lessons. Along the way, sixteen sentences of other lessons, still in French on the English site, are translated and watched by a test.
+**The exam:** “A computer to give back before noon”. A greedy program, a full disk whose files cannot all go, a service that went down several times in the morning, a check to write and a report to the person who is waiting.
+
+**The impact:** 18 modules, 119 lessons, and seven career paths out of eight that can be validated up to level 3. Along the way, sixteen sentences of other lessons, still in French on the English site, are translated and watched by a test.
 
 ---
 
