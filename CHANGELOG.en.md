@@ -5,6 +5,18 @@
 
 ---
 
+## 🧭 23 December 2026 — Working it out alone
+
+*Level 3 exams · Data, Creatives, Teachers, Developer, Cybersecurity, Ethical hacking · French and English*
+
+**The challenge:** at level 2, a learner applies what they know. At level 3, nobody tells them where to start. And one script that was general enough passed every draw: the situation had to change, not only the figures.
+
+**The decision:** six complete cases, whose structure changes from one attempt to the next. A feature to deliver despite a conflict and an AI proposal full of traps, a night intrusion to rebuild hour by hour, the server of a small company to test, repair and describe in a report. Learners write their own scripts, and the grading runs them on files they have never seen. Data, Creatives, Teachers and Developer run on the three systems, the other two on Linux. Two reviewers typed their own answers, then two security audits tried to slow the grading down or fool it.
+
+**The impact:** six career paths can be validated up to level 3. Support and Sysadmin are waiting for their new module.
+
+---
+
 ## 🛠️ 23 December 2026 — Eight jobs, eight exams
 
 *Level 2 exams · Developer, Sysadmin, Cybersecurity, Ethical hacking · French and English*

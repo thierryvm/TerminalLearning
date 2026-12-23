@@ -860,6 +860,12 @@ Alors deux relecteurs ont passé les épreuves sans les connaître. L'un a trié
 
 Pour les quatre métiers techniques, la même méthode a donné la même leçon, en plus drôle. Notre Git répondait à un élève bloqué : « tape cette commande ». L'élève la tapait. Git répétait le même conseil, mot pour mot. Un terminal qui donne un conseil doit au moins l'écouter.
 
+### Le script qui avait appris par cœur (23 décembre 2026)
+
+Au niveau 3, l'élève écrit un script. Comment savoir s'il marche ? Regarder le résultat ne suffit pas : un script peut afficher la bonne réponse sans rien calculer, comme un perroquet qui récite une table de multiplication.
+
+Alors la correction lui tend un dossier qu'il n'a jamais vu, et regarde. Le perroquet se tait. Le vrai script travaille. C'est la question qu'un collègue poserait en entreprise : « et demain, avec d'autres fichiers ? »
+
 ---
 
 ## Épilogue ouvert

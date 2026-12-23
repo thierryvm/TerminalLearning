@@ -127,7 +127,7 @@ Full security policy and vulnerability reporting: [SECURITY.md](SECURITY.md). In
 | **Phase 7c** | 🔄 In progress | LTI 1.3 (Moodle first) — verified launch, account and course-to-class linking done; grades back to Moodle next; closed in production until the go-live |
 | **B2B classroom** | ✅ Done | Teacher class management + invitation codes, student enrollment, career paths as assignments, progress and evaluations, institution-admin teacher approval, in-app support tickets |
 | **Verified progress** | ✅ Done | Lessons replayed by the server, public certificates, level 1 exam shared by the 8 career paths, a level 2 exam for each |
-| **Career path exams** | 🔄 In progress | Level 3 exams for the 8 career paths |
+| **Career path exams** | 🔄 In progress | Level 3 exams: 6 career paths out of 8 (Support and Sysadmin come next) |
 | **Reference** | ✅ Done | Unified command reference (`/app/reference`) — single source of truth, per-OS variants + official documentation links |
 | **THI-29** | ✅ Done | Module 11 — AI as a dev tool (12 lessons, `ai-help` command) |
 | **THI-84** | ✅ Done | Public changelog ([terminallearning.dev/changelog](https://terminallearning.dev/changelog)) + project story ([terminallearning.dev/story](https://terminallearning.dev/story)) |

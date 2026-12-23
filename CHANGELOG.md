@@ -5,6 +5,18 @@
 
 ---
 
+## 🧭 23 décembre 2026 — Se débrouiller seul
+
+*Épreuves de niveau 3 · Data, Créatifs, Enseignants, Développeur, Cybersécurité, Hacking éthique · français et anglais*
+
+**Le défi :** au niveau 2, un élève applique ce qu'il sait. Au niveau 3, personne ne lui dit par où commencer. Et un même script assez général réussissait tous les tirages : il fallait changer la situation, pas seulement les chiffres.
+
+**La décision :** six cas complets, dont la structure change d'un essai à l'autre. Une fonctionnalité à livrer malgré un conflit et une proposition d'IA piégée, une intrusion nocturne à reconstituer heure par heure, le serveur d'une petite entreprise à tester, réparer et raconter dans un rapport. L'élève y écrit ses propres scripts, et la correction les lance sur des fichiers qu'il n'a jamais vus. Data, Créatifs, Enseignants et Développeur se passent sur les trois systèmes, les deux autres sous Linux. Deux relecteurs ont tapé leurs propres réponses, puis deux audits de sécurité ont cherché à ralentir ou à tromper la correction.
+
+**L'impact :** six parcours se valident jusqu'au niveau 3. Support et Admin système attendent leur nouveau module.
+
+---
+
 ## 🛠️ 23 décembre 2026 — Huit métiers, huit épreuves
 
 *Épreuves de niveau 2 · Développeur, Admin système, Cybersécurité, Hacking éthique · français et anglais*
