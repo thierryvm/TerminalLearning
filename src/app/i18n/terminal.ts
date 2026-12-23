@@ -228,12 +228,28 @@ const ENGINE: Entry[] = [
     'The properties of a variable (${0}.…) are not simulated in this practice terminal.',
   ],
   [
-    'Les boucles, les conditions et les fonctions (for, while, if…) ne sont pas simulées dans ce terminal d\'entraînement. Elles fonctionnent dans un vrai terminal.',
-    'Loops, conditions and functions (for, while, if…) are not simulated in this practice terminal. They work in a real terminal.',
+    'Les boucles et les conditions de PowerShell (foreach, while, if…) ne sont pas simulées dans ce terminal d\'entraînement. Elles fonctionnent dans un vrai terminal.',
+    'PowerShell loops and conditions (foreach, while, if…) are not simulated in this practice terminal. They work in a real terminal.',
   ],
   [
-    'Cette écriture de [[ … ]] n\'est pas simulée dans ce terminal d\'entraînement : une comparaison à la fois.',
-    'This form of [[ … ]] is not simulated in this practice terminal: one comparison at a time.',
+    'Cette écriture de [[ … ]] n\'est pas simulée dans ce terminal d\'entraînement. Il connaît ==, !=, -eq, -f et les autres tests simples, reliés par && ou ||.',
+    'This way of writing [[ … ]] is not simulated in this practice terminal. It knows ==, !=, -eq, -f and the other simple tests, joined by && or ||.',
+  ],
+  [
+    'Cette écriture (case, select, ((…)), (…), << ou & dans une boucle) n\'est pas simulée dans ce terminal d\'entraînement. Elle fonctionne dans un vrai terminal.',
+    'This way of writing it (case, select, ((…)), (…), << or & inside a loop) is not simulated in this practice terminal. It works in a real terminal.',
+  ],
+  [
+    'La commande n\'est pas finie : une boucle se termine par done, une condition par fi, une fonction par }. Un vrai terminal attendrait la suite ; ici, écrivez tout sur une seule ligne.',
+    'The command is not finished: a loop ends with done, a condition with fi, a function with }. A real terminal would wait for the rest; here, write everything on a single line.',
+  ],
+  [
+    'Ce terminal d\'entraînement arrête la boucle après {0} tours. Si elle devait finir seule, vérifiez sa condition : elle reste toujours vraie.',
+    'This practice terminal stops the loop after {0} turns. If it was meant to end by itself, check its condition: it always stays true.',
+  ],
+  [
+    'Ce terminal d\'entraînement ne pose pas de question pendant une commande. Donnez la valeur en argument ($1), ou par un pipe : echo Ada | ./script.sh',
+    'This practice terminal does not ask questions while a command runs. Give the value as an argument ($1), or through a pipe: echo Ada | ./script.sh',
   ],
   [
     'Ce terminal d\'entraînement ne garde dans une variable PowerShell qu\'un texte ou un nombre (${0} = "texte"), pas le résultat d\'une commande.',
@@ -289,6 +305,12 @@ const ENGINE: Entry[] = [
   ['(tee: la sortie serait copiée vers {0} — simulation sans stdin)', '(tee: the output would be copied to {0} — simulation without stdin)'],
   ['(aucun job actif dans ce terminal simulé)', '(no active job in this simulated terminal)'],
   ['trop de scripts imbriqués (limite du simulateur)', 'too many nested scripts (simulator limit)'],
+  // zsh puts the name last.
+  ['zsh: trop de scripts imbriqués (limite du simulateur): {0}', 'zsh: too many nested scripts (simulator limit): {0}'],
+  ['zsh: trop de fonctions imbriquées (limite du simulateur): {0}', 'zsh: too many nested functions (simulator limit): {0}'],
+  ['Ce terminal d\'entraînement arrête la boucle : elle a déjà affiché plus de {0} lignes.', 'This practice terminal stops the loop: it has already printed more than {0} lines.'],
+  ['Ce terminal d\'entraînement s\'arrête là : trop de boucles, de conditions ou de fonctions s\'appellent les unes les autres.', 'This practice terminal stops here: too many loops, conditions or functions call one another.'],
+  ['trop de fonctions imbriquées (limite du simulateur)', 'too many nested functions (simulator limit)'],
   ["Ce terminal d'entraînement s'arrête là : la commande produit trop de texte.", 'This practice terminal stops here: the command produces too much text.'],
   ['{0}{1}: script interrompu après {2} lignes exécutées (limite du simulateur)', '{0}{1}: script stopped after {2} lines run (simulator limit)'],
   ['ssh-keygen -{0} n\'est pas simulé dans ce terminal : essayez-le dans le terminal de votre ordinateur.', 'ssh-keygen -{0} is not simulated in this terminal: try it in the terminal of your computer.'],

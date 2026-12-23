@@ -5,6 +5,18 @@
 
 ---
 
+## 🔁 23 December 2026 — The terminal runs loops
+
+*Engine · bash and zsh · first step of the Scripts module*
+
+**The challenge:** a loop or a condition got an apology: “not simulated”. Scripts, the most common gap of the 8 career paths, could not be taught.
+
+**The decision:** `if`, `for`, `while`, `until`, functions, `read` and `set -e` now really run, typed at the prompt or in a script written over several lines. The expected answers come from real bash 5.2 and zsh 5.9. A loop without end stops with an explanation instead of freezing the page. What is not simulated (`case`, `((…))`, PowerShell loops) says so clearly.
+
+**The impact:** the terminal is ready, on Linux and macOS, for the lessons on scripts. PowerShell comes next.
+
+---
+
 ## 🧭 23 December 2026 — The 8 career paths compared with courses for the same job
 
 *Career paths · 8 paths · 3 free resources added*

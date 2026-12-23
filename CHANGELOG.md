@@ -5,6 +5,18 @@
 
 ---
 
+## 🔁 23 décembre 2026 — Le terminal fait des boucles
+
+*Moteur · bash et zsh · première étape du module Scripts*
+
+**Le défi :** une boucle ou une condition recevait une excuse : « non simulé ». Impossible d'enseigner les scripts, le manque le plus fréquent des 8 parcours.
+
+**La décision :** `if`, `for`, `while`, `until`, les fonctions, `read` et `set -e` s'exécutent pour de bon, au clavier comme dans un script écrit sur plusieurs lignes. Les réponses attendues viennent de vrais bash 5.2 et zsh 5.9. Une boucle sans fin s'arrête avec une explication au lieu de figer la page. Ce qui n'est pas simulé (`case`, `((…))`, les boucles de PowerShell) le dit clairement.
+
+**L'impact :** le terminal est prêt, sur Linux et macOS, pour les leçons de scripts. PowerShell suit.
+
+---
+
 ## 🧭 23 décembre 2026 — Les 8 parcours comparés aux formations du même métier
 
 *Parcours par métier · 8 parcours · 3 ressources gratuites ajoutées*
