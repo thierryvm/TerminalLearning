@@ -81,5 +81,5 @@ export function defineExam<S extends { site: string }>(spec: ExamSpec<S>): Exam 
   };
 }
 
-/** The seed of one attempt: bound to the account, so the same lines, copied from somebody else, meet another draw. */
+/** The seed of one attempt, bound to the account: an answer written for one draw fails on another. A script general enough for every draw still passes. */
 export const seedOf = (examId: string, userId: string, attempt: number): string => `${examId}:${userId}:${attempt}`;

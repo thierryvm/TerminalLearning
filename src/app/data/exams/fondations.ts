@@ -30,7 +30,7 @@ export const FOUNDATIONS_EXAM_ID = 'fondations';
 /** Number of tasks; all must be met to pass. */
 export const FOUNDATIONS_TASK_COUNT = 7;
 
-/** The seed of one attempt: bound to the account, so the same lines, copied from somebody else, meet another draw. */
+/** The seed of one attempt, bound to the account: an answer written for one draw fails on another. A script general enough for every draw still passes. */
 export function examSeed(userId: string, attempt: number): string {
   return seedOf(FOUNDATIONS_EXAM_ID, userId, attempt);
 }

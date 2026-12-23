@@ -8,7 +8,7 @@
 
 - **Un cas de travail, pas un quiz.** Un export à vérifier, un poste qui rame, un studio à ranger, un TP à préparer.
 - **La consigne dit le résultat, jamais la commande.** Toute façon correcte d'y arriver est acceptée, sur les trois systèmes.
-- **Des données tirées au hasard** pour chaque élève et chaque essai. Recopier la réponse d'un autre donne un autre résultat. Un script assez général réussirait partout : c'est une limite connue, et savoir l'écrire prouve déjà la compétence.
+- **Des données tirées au hasard** pour chaque élève et chaque essai. Recopier la réponse d'un autre donne un autre résultat. Un script assez général réussit partout, et peut alors être recopié : c'est une limite connue (voir « Risque résiduel »).
 - **La note porte sur l'état final**, dans n'importe quel ordre. Le serveur rejoue les commandes avant de certifier.
 - **Des aides progressives** : la leçon à revoir, puis une piste sans la commande.
 - **Seules des compétences déjà enseignées** sont évaluées. Une compétence qui ne laisse aucune trace (lire l'aide d'une commande, choisir de ne pas être administrateur) est signalée comme non évaluée.
@@ -41,4 +41,4 @@
 
 ## Risque résiduel
 
-L'élève peut se faire aider, ou écrire un script qui résout tous les tirages. L'attestation dit qu'un cas a été réussi avec ce compte ; elle ne prouve pas l'identité et ne garantit pas un emploi.
+L'élève peut se faire aider, ou recopier un script général qui résout tous les tirages (vérifié : une même liste de commandes a réussi trois épreuves sur 300 comptes fictifs). Les épreuves de niveau 3 devront tirer aussi la structure du cas, pas seulement ses valeurs. L'attestation dit qu'un cas a été réussi avec ce compte ; elle ne prouve pas l'identité et ne garantit pas un emploi.
