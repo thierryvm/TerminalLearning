@@ -36,6 +36,9 @@ import { systeme } from './modules/systeme';
 import { donnees } from './modules/donnees';
 import { securiteReseau } from './modules/securiteReseau';
 import { missionLecture } from './modules/missionLecture';
+import { missionNavigation, missionPermissions, missionProcessus } from './modules/missionsBase';
+import { missionGit, missionGithub } from './modules/missionsGit';
+import { missionRedirection, missionReseau, missionVariables } from './modules/missionsOutils';
 import { iaPratiquer } from './modules/iaPratiquer';
 import { iaVerifier } from './modules/iaVerifier';
 import { securiteOffensive } from './modules/securiteOffensive';
@@ -752,6 +755,7 @@ export const curriculum: Module[] = [
           successMessage: 'Parfait ! Vous savez maintenant vous déplacer dans le système de fichiers.',
         },
       },
+      missionNavigation,
     ],
   },
   {
@@ -2099,6 +2103,7 @@ export const curriculum: Module[] = [
           },
         },
       },
+      missionPermissions,
     ],
   },
   {
@@ -2365,6 +2370,7 @@ export const curriculum: Module[] = [
           successMessage: 'Bien ! Vous connaissez maintenant les mécanismes de gestion des processus en arrière-plan.',
         },
       },
+      missionProcessus,
     ],
   },
   {
@@ -2612,6 +2618,7 @@ export const curriculum: Module[] = [
           successMessage: 'Excellent ! tee est un outil indispensable pour les scripts de déploiement et les logs.',
         },
       },
+      missionRedirection,
     ],
   },
   {
@@ -3110,6 +3117,7 @@ export const curriculum: Module[] = [
           successMessage: 'Parfait ! Vous savez maintenant lister vos tâches planifiées.',
         },
       },
+      missionVariables,
     ],
   },
   scripts,
@@ -3421,6 +3429,7 @@ export const curriculum: Module[] = [
           successMessage: 'Excellent ! Vous savez maintenant transférer des fichiers de manière sécurisée.',
         },
       },
+      missionReseau,
     ],
   },
 
@@ -4129,6 +4138,7 @@ export const curriculum: Module[] = [
           successMessage: 'Vous savez lire un dépôt : la carte (`git log --oneline --graph --all`), le détail d\'un commit (`git show`) et les versions (`git tag`). C\'est aussi comme cela qu\'on retrouve un secret oublié dans l\'historique, avant qu\'un autre le trouve.',
         },
       },
+      missionGit,
     ],
   },
 
@@ -4712,6 +4722,7 @@ export const curriculum: Module[] = [
           successMessage: 'Sur GitHub, l\'onglet Actions du dépôt montrerait maintenant le workflow CI en route : il récupère le code (`actions/checkout`) puis lance `bash script.sh`, à chaque push sur main et à chaque Pull Request. Ce terminal ne simule pas GitHub : votre push s\'arrête ici.',
         },
       },
+      missionGithub,
     ],
   },
 

@@ -1,5 +1,6 @@
 /** Module « Processus » in English. Guarded by src/test/i18n/lessons.test.ts. */
 import type { ModuleBody } from './types';
+import { MISSION_PROCESSUS_EN } from './missions-1';
 
 export const PROCESSUS_EN: ModuleBody = {
   description: 'Manage the programs that are running',
@@ -232,5 +233,6 @@ export const PROCESSUS_EN: ModuleBody = {
         successMessage: 'Good! You now know the mechanisms for managing background processes.',
       },
     },
+    ...MISSION_PROCESSUS_EN,
   },
 };

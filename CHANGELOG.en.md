@@ -5,6 +5,18 @@
 
 ---
 
+## 🎯 24 December 2026 — Your turn
+
+*8 missions without a given command · Navigation, Permissions, Processes, Redirection, Variables, Network, Git, GitHub · French and English · three systems*
+
+**The challenge:** passing a lesson does not prove that you can do it again on your own. Eight core modules stopped at a lesson like any other, with the example right above the exercise.
+
+**The decision:** each one now ends with a situation to untangle. A folder lost in archives, a password anyone can read, a machine that crawls, one script for every team, a site to put online, a conflict with a colleague. The goal is given, with leads, never the command. The site looks at the result, and warns when a move destroys someone's work.
+
+**The impact:** 19 modules, 134 lessons, and every module has its mission or its project. Along the way, `scp` refuses a folder without the `-r` option, like the real one.
+
+---
+
 ## 🐍 24 December 2026 — A real Python in the page
 
 *Module Data & calculations · 1 trial lesson · Python 3.14 · French and English · three systems*

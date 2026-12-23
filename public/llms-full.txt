@@ -19,11 +19,11 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ## Curriculum Structure
 
-19 modules, 126 lessons total. Modules unlock progressively as the learner completes prerequisites.
+19 modules, 134 lessons total. Modules unlock progressively as the learner completes prerequisites.
 
 ---
 
-### Module 1 — Navigation (6 lessons)
+### Module 1 — Navigation (7 lessons)
 
 **Goal**: Understand where you are in the filesystem and how to move around.
 
@@ -35,6 +35,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 | ls -la — Détails et fichiers cachés | `ls -la`, `ls -lh` | /app/learn/navigation/ls-la |
 | Anatomie d'une commande | `commande [options] [arguments]`, `-l`/`--long`, `--`, `man ls` | /app/learn/navigation/command-anatomy |
 | cd — Se déplacer | `cd`, `cd ..`, `cd ~`, `cd -` | /app/learn/navigation/cd |
+| Mission — Retrouver le dossier Durand | no command given | /app/learn/navigation/mission-navigation |
 
 ---
 
@@ -76,7 +77,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ---
 
-### Module 4 — Permissions (6 lessons)
+### Module 4 — Permissions (7 lessons)
 
 **Goal**: Understand and manage Unix file permissions and user privileges.
 
@@ -88,10 +89,11 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 | sudo — Élévation de privilèges | `sudo`, `sudo -i`, `sudo -l`, `/etc/sudoers` | /app/learn/permissions/sudo |
 | SUID, SGID et sticky bit — Les droits spéciaux | `chmod u-s`, `chmod 4755`, `find -perm -4000`, `ls -l` | /app/learn/permissions/suid-sgid-sticky |
 | Sécurité — Bonnes pratiques | principle of least privilege, umask | /app/learn/permissions/security-permissions |
+| Mission — Remettre des serrures | no command given | /app/learn/permissions/mission-permissions |
 
 ---
 
-### Module 5 — Processus (4 lessons)
+### Module 5 — Processus (5 lessons)
 
 **Goal**: Monitor and control running processes.
 
@@ -101,10 +103,11 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 | kill — Arrêter un processus | `kill`, `kill -9`, `pkill` | /app/learn/processus/kill |
 | top — Monitoring en temps réel | `top`, `htop` | /app/learn/processus/top |
 | Processus en arrière-plan | `&`, `jobs`, `bg`, `fg`, `nohup` | /app/learn/processus/background |
+| Mission — La machine qui rame | no command given | /app/learn/processus/mission-processus |
 
 ---
 
-### Module 6 — Redirection & Pipes (4 lessons)
+### Module 6 — Redirection & Pipes (5 lessons)
 
 **Goal**: Chain commands and redirect input/output streams.
 
@@ -114,10 +117,11 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 | \| — Les pipes | `\|`, pipeline composition | /app/learn/redirection/pipes |
 | Redirection des erreurs | `2>`, `2>&1`, `/dev/null` | /app/learn/redirection/stderr |
 | tee — Afficher ET sauvegarder | `tee`, `tee -a` | /app/learn/redirection/tee |
+| Mission — Les pannes de la caisse | no command given | /app/learn/redirection/mission-redirection |
 
 ---
 
-### Module 7 — Variables & Scripts (7 lessons)
+### Module 7 — Variables & Scripts (8 lessons)
 
 **Goal**: Use environment variables, configure the shell, and write basic automation scripts.
 
@@ -130,6 +134,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 | Fichiers .env — Secrets et configuration | `.env`, `dotenv`, security best practices | /app/learn/variables/dotenv |
 | Scripts bash — Automatisez vos tâches | `#!/bin/bash`, variables, conditionals, loops | /app/learn/variables/scripts |
 | cron — Planifier des tâches | `crontab -e`, cron syntax, `@reboot` | /app/learn/variables/cron |
+| Mission — Un script pour toutes les équipes | no command given | /app/learn/variables/mission-variables |
 
 ---
 
@@ -175,7 +180,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ---
 
-### Module 11 — Réseau & SSH (6 lessons)
+### Module 11 — Réseau & SSH (7 lessons)
 
 **Goal**: Test connectivity, make HTTP requests, and connect to remote servers securely.
 
@@ -187,6 +192,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 | DNS — Résoudre les noms de domaine | `nslookup`, `dig`, `host` | /app/learn/reseau/dns |
 | SSH — Connexion distante sécurisée | `ssh`, `ssh-keygen`, `~/.ssh/config` | /app/learn/reseau/ssh |
 | scp — Copier des fichiers via SSH | `scp`, `scp -r` | /app/learn/reseau/scp |
+| Mission — Mettre un site en ligne | no command given | /app/learn/reseau/mission-mise-en-ligne |
 
 ---
 
@@ -218,7 +224,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ---
 
-### Module 14 — Git Fondamentaux (10 lessons)
+### Module 14 — Git Fondamentaux (11 lessons)
 
 **Goal**: Master the core Git workflow for version control from scratch.
 
@@ -234,10 +240,11 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 | git merge — Fusionner des branches | `git merge`, fast-forward vs merge commit | /app/learn/git/git-merge |
 | git stash — Mettre son travail de côté | `git stash`, `stash list`, `stash pop/apply/drop` | /app/learn/git/git-stash |
 | git log, show & tag — Lire l'historique | `git log --graph --all`, `git show`, `git log -p`, `git tag` | /app/learn/git/git-history |
+| Mission — Remettre un dépôt au propre | no command given | /app/learn/git/mission-git |
 
 ---
 
-### Module 15 — GitHub & Collaboration (7 lessons)
+### Module 15 — GitHub & Collaboration (8 lessons)
 
 **Goal**: Work with remote repositories and collaborate effectively using GitHub.
 
@@ -250,6 +257,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 | Stratégies de merge — Merge commit, Squash, Rebase | fast-forward, merge commits, `git rebase`, squash strategy | /app/learn/github-collaboration/merge-strategies |
 | Conflits de merge — Les résoudre comme un pro | conflict markers, `git mergetool`, resolution strategies | /app/learn/github-collaboration/conflicts |
 | GitHub Actions — CI/CD automatisé | `.github/workflows/`, YAML syntax, triggers, jobs | /app/learn/github-collaboration/github-actions |
+| Mission — Deux personnes, un même titre | no command given | /app/learn/github-collaboration/mission-github |
 
 ---
 

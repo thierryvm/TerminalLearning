@@ -361,6 +361,7 @@ export const LANDING_CONTENT_EN = {
         'A broken computer to repair: network, services, disk, on Windows too',
         'A system to manage: software, accounts, groups, the nano and vim editors',
         'Sort, count, cut and compare text, with real questions',
+        'In every module, a mission without a given command or a full project',
         'Your terminal your way: shortcuts, prompt, and a theme in your own colours',
         'Security from both sides: attack, detect, protect a network',
         (commands: number) => `A reference of ${commands}+ commands, every example ready to try`,
@@ -401,12 +402,6 @@ export const LANDING_CONTENT_EN = {
       items: [
         'Launch Terminal Learning from a Moodle course, account and class linked: open, in its trial phase',
         'Results sent back to the Moodle gradebook, also in its trial phase',
-      ],
-    },
-    {
-      group: 'From the basics to intermediate',
-      items: [
-        'A mission with no hints at the end of each module (live: Files, Reading, Scripts, Data, Troubleshooting, System, Logs, Network security)',
       ],
     },
     {

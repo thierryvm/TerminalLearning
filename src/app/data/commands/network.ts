@@ -97,6 +97,7 @@ export interface NetworkIO {
   read: (state: TerminalState, file: string) => string | null;
   /** A file or a folder is there. */
   exists: (state: TerminalState, path: string) => boolean;
+  isFolder: (state: TerminalState, path: string) => boolean;
   /** Counts text read by the line, and stops the line past the engine's limit. */
   charge: (text: string) => string;
 }
@@ -484,6 +485,12 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
       const gone = files.map(scpHost).find((h) => h !== undefined && noSuchHost(newState, h));
       if (gone !== undefined) {
         return { lines: [{ text: unresolved(gone, env), type: 'error' }, { text: 'scp: Connection closed', type: 'error' }], newState, status: 255 };
+      }
+      const recursive = args.some((a) => /^-[a-zA-Z0-9]*r/.test(a));
+      const folder = recursive ? undefined : files.slice(0, -1).find((f) => !f.includes(':') && io?.isFolder(newState, f));
+      if (folder !== undefined) {
+        const target = files[files.length - 1].replace(/^[^:]*:/, '');
+        return { lines: [`scp: local "${folder}" is not a regular file`, `scp: failed to upload file ${folder} to ${target || '.'}`].map((text) => ({ text, type: 'error' as const })), newState, status: 1 };
       }
       // The progress line shows the file name, without its folder.
       const src = (files[0].split(':').pop() ?? files[0]).replace(/\/+$/, '').split('/').pop() || files[0];

@@ -1,5 +1,6 @@
 /** Module « Réseau & SSH » in English. Guarded by src/test/i18n/lessons.test.ts. */
 import type { ModuleBody } from './types';
+import { MISSION_RESEAU_EN } from './missions-2';
 
 export const RESEAU_EN: ModuleBody = {
   description: 'Test connectivity, make HTTP requests and connect to remote servers',
@@ -266,5 +267,6 @@ export const RESEAU_EN: ModuleBody = {
         successMessage: 'Excellent! You can now transfer files securely.',
       },
     },
+    ...MISSION_RESEAU_EN,
   },
 };

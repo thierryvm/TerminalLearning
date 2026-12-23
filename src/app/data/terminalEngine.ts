@@ -2897,7 +2897,8 @@ function networkIO(env: TerminalEnv): NetworkIO {
     return node?.type === 'file' ? node.content : null;
   };
   const exists = (state: TerminalState, path: string): boolean => getNode(state.root, resolvePath(state, path)) !== null;
-  return { save, read, exists, charge };
+  const isFolder = (state: TerminalState, path: string): boolean => getNode(state.root, resolvePath(state, path))?.type === 'directory';
+  return { save, read, exists, isFolder, charge };
 }
 
 /** `tee`, `Tee-Object`, `Out-File`… : write the piped text to each file. */

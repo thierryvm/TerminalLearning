@@ -900,6 +900,12 @@ The first Python lesson, everywhere, prints “Hello”. Nobody is paid for that
 
 So ours starts with an error, then with a second one. The red message is not a punishment: it is the only one in the room that knows what is wrong. You just have to listen to it from the end.
 
+### Alice published first (23 December 2026)
+
+Two people change the title of the same page. One publishes, the other is refused. There is a command that settles the matter in a second: it forces its way through, and Alice's work disappears.
+
+In our mission, that command works. The learner can write it, and GitHub obeys. Then the terminal tells them what they have just done to Alice. We could have blocked the command. We preferred that they erase the work of an invented colleague, once, rather than that of a real one.
+
 ---
 
 ## Open epilogue

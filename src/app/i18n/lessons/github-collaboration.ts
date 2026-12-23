@@ -1,5 +1,6 @@
 /** Module « GitHub & Collaboration » in English. Guarded by src/test/i18n/lessons.test.ts. */
 import type { ModuleBody } from './types';
+import { MISSION_GITHUB_EN } from './missions-3';
 
 export const GITHUB_COLLABORATION_EN: ModuleBody = {
   description: 'Sync your work with remote repositories, open Pull Requests and collaborate the way companies do',
@@ -421,5 +422,6 @@ export const GITHUB_COLLABORATION_EN: ModuleBody = {
         ],
       },
     },
+    ...MISSION_GITHUB_EN,
   },
 };

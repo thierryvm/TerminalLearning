@@ -1,5 +1,6 @@
 /** Module « Redirection & Pipes » in English. Guarded by src/test/i18n/lessons.test.ts. */
 import type { ModuleBody } from './types';
+import { MISSION_REDIRECTION_EN } from './missions-2';
 
 export const REDIRECTION_EN: ModuleBody = {
   description: 'Chain commands together and redirect data streams',
@@ -204,5 +205,6 @@ export const REDIRECTION_EN: ModuleBody = {
         successMessage: 'Excellent! tee is an essential tool for deployment scripts and logs.',
       },
     },
+    ...MISSION_REDIRECTION_EN,
   },
 };
