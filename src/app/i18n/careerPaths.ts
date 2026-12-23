@@ -198,7 +198,7 @@ export const CAREER_PATHS_EN: Record<string, CareerPathText> = {
       'Chain filtering, sorting and counting with pipes.',
       'Prepare your first scripts that replay an analysis.',
       'Replay the same analysis on a new file, or on a hundred, without typing it again.',
-      'The heart of the job without a spreadsheet: clean, filter, add up, then deliver a report that is right.',
+      'The heart of the job without a spreadsheet: clean, filter, add up, deliver a report that is right, then repair a first Python program.',
     ],
     upcoming: ['CSV data: going further'],
     mission: {

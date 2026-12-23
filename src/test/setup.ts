@@ -1,4 +1,9 @@
 import '@testing-library/jest-dom/vitest';
+import { pythonNow } from '../lib/python/now';
+import { recordedRun } from './pythonRuns';
+
+// `python3` in a lesson: what the real one answered, recorded.
+pythonNow.run = recordedRun;
 
 // localStorage polyfill for jsdom environments where it is not fully available
 const makeLocalStorage = () => {

@@ -1,5 +1,6 @@
 /** « Données & calculs » in English: first two lessons, the others in donnees-2.ts. Guarded by src/test/i18n/lessons.test.ts. */
 import { DONNEES_2_EN } from './donnees-2';
+import { DONNEES_3_EN } from './donnees-3';
 import type { ModuleBody } from './types';
 
 export const DONNEES_EN: ModuleBody = {
@@ -174,5 +175,6 @@ export const DONNEES_EN: ModuleBody = {
       },
     },
     ...DONNEES_2_EN,
+    ...DONNEES_3_EN,
   },
 };

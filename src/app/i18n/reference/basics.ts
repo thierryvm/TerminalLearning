@@ -437,5 +437,21 @@ export const search: CategoryEn = {
         'The equivalent on Linux and macOS: awk chooses a column by its number.',
       ],
     },
+    python: {
+      syntax: 'python3 file.py [arguments]',
+      summary: 'Run a Python program',
+      errors: [
+        'Reading the error message from the start: the last line says what is wrong.',
+        'Adding up a cell of a CSV without int(): in a CSV, everything is text.',
+        'Moving a line without meaning to: the spaces at the start say what is inside the loop.',
+      ],
+      examples: [
+        'Runs the small program written between the quotes, without creating a file.',
+        'Creates a one-line program, then runs it.',
+        'Tells whether Python is installed, and which version.',
+        'On Windows, the command is called python, without the 3.',
+        'Creates a one-line program, then runs it.',
+      ],
+    },
   },
 };

@@ -223,6 +223,15 @@ export const REFERENTIALS: readonly CareerReferential[] = [
         objectives: [{ framework: 'lpi-101', id: '103.2' }],
       },
       {
+        id: 'relire-un-programme-python',
+        level: 'autonome',
+        statement: 'Lancer un petit programme Python, lire son message d’erreur et corriger la ligne fautive.',
+        lessons: ['donnees/python'],
+        commands: ['python'],
+        objectives: [],
+        practice: 'Beaucoup d’analyses arrivent sous la forme d’un programme écrit par quelqu’un d’autre : il faut savoir le lancer et comprendre pourquoi il s’arrête.',
+      },
+      {
         id: 'rejouer-une-analyse',
         level: 'autonome',
         statement: 'Écrire un script qui rejoue une analyse complète sur un nouveau fichier, avec un argument et un code de retour.',

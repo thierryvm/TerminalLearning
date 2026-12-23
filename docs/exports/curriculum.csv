@@ -56,6 +56,7 @@ donnees,Données & calculs,remplacer,Remplacer du texte — Changer un mot parto
 donnees,Données & calculs,colonnes,Choisir des colonnes — Lire un fichier CSV,"Un export de tableur dans le terminal : garder deux colonnes, puis seulement les lignes utiles",yes,steps
 donnees,Données & calculs,calculer,"Calculer — Total, moyenne, détail par personne","Le total d'une colonne, la moyenne, puis un total par personne",yes,steps
 donnees,Données & calculs,mission-donnees,Mission — Le rapport du lundi,"Sans commande donnée : un export mal rempli, des ventes annulées, et un rapport attendu à 9 heures",yes,steps
+donnees,Données & calculs,python,Python — Lancer et réparer un programme,"Un vrai programme, dans un vrai Python : lire ses messages d'erreur, le corriger, enregistrer son ré",yes,steps
 personnaliser,Personnaliser son terminal,raccourcis,Alias — Vos propres raccourcis,"Donnez un nom court à vos commandes, et gardez-le pour de bon",yes,steps
 personnaliser,Personnaliser son terminal,invite,L'invite — Un terminal à votre goût,"Choisissez ce que votre terminal affiche avant chaque commande, et ses couleurs",yes,steps
 personnaliser,Personnaliser son terminal,themes,Thèmes et plugins — Un terminal prêt à l'emploi,"Habillez votre terminal avec un thème, et voyez votre branche Git à chaque commande",yes,steps

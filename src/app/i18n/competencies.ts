@@ -196,6 +196,10 @@ export const COMPETENCIES_EN: Record<string, CompetencyText> = {
   'transformer-des-champs': {
     statement: 'Replace text and compute on columns (sum, average) without opening a spreadsheet.',
   },
+  'relire-un-programme-python': {
+    statement: 'Run a small Python program, read its error message and correct the faulty line.',
+    practice: 'Many analyses arrive as a program written by someone else: you have to know how to run it and understand why it stops.',
+  },
   'rejouer-une-analyse': {
     statement: 'Write a script that replays a complete analysis on a new file, with an argument and a return code.',
   },

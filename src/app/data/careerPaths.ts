@@ -160,7 +160,7 @@ export const CAREER_PATHS: readonly CareerPath[] = [
       { moduleId: 'redirection', lessons: ['redirection-sortie', 'pipes'], why: 'Enchaîner filtre, tri et comptage avec des pipes.' },
       { moduleId: 'variables', lessons: ['scripts'], why: 'Préparer les premiers scripts qui rejouent une analyse.' },
       { moduleId: 'scripts', lessons: ['conditions', 'boucles', 'arguments', 'lire-une-liste'], why: 'Rejouer la même analyse sur un nouveau fichier, ou sur cent, sans la retaper.' },
-      { moduleId: 'donnees', lessons: ['remplacer', 'colonnes', 'calculer', 'mission-donnees'], why: 'Le cœur du métier sans tableur : nettoyer, filtrer, additionner, puis livrer un rapport juste.' },
+      { moduleId: 'donnees', lessons: ['remplacer', 'colonnes', 'calculer', 'mission-donnees', 'python'], why: 'Le cœur du métier sans tableur : nettoyer, filtrer, additionner, livrer un rapport juste, puis réparer un premier programme Python.' },
     ],
     upcoming: ['Données en CSV : aller plus loin'],
     mission: {

@@ -201,6 +201,8 @@ export interface CommandOutput {
   openEnded?: boolean;
   /** A full-screen editor is open: the page shows it, then runs the line again with the keys pressed (editor/keys.ts). */
   editor?: Session;
+  /** The line stopped at a Python program: the page runs it, then runs the line again with the result (commands/python.ts). */
+  python?: import('@/lib/python/types').PythonRequest;
 }
 
 /**

@@ -604,6 +604,26 @@ const baseCatalogue: BaseCategory[] = [
           'Enregistrer avec > : le fichier contient le dessin de l’écran, pas un CSV.',
         ],
       },
+      {
+        id: 'python',
+        name: 'python',
+        category: 'search',
+        level: 1,
+        recommendedFor: ['linux', 'macos', 'windows'],
+        variants: [
+          { environment: 'linux', command: 'python3 fichier.py' },
+          { environment: 'macos', command: 'python3 fichier.py' },
+          { environment: 'windows', command: 'python fichier.py', shell: 'PowerShell' },
+        ],
+        compatibility: ['linux', 'macos', 'windows'],
+        syntax: 'python3 fichier.py [arguments]',
+        summary: 'Lancer un programme Python',
+        commonErrors: [
+          'Lire le message d’erreur par le début : la dernière ligne dit ce qui ne va pas.',
+          'Additionner une case de CSV sans int() : dans un CSV, tout est du texte.',
+          'Décaler une ligne sans le vouloir : les espaces du début disent ce qui est dans la boucle.',
+        ],
+      },
     ],
   },
 
@@ -2009,6 +2029,10 @@ const OFFICIAL_DOCS: Record<string, OfficialDoc[]> = {
   import_csv: [
     { label: 'Microsoft Learn — Import-Csv (Windows)', url: `${PS}microsoft.powershell.utility/import-csv` },
     { label: 'Microsoft Learn — Export-Csv (Windows)', url: `${PS}microsoft.powershell.utility/export-csv` },
+  ],
+  python: [
+    { label: 'Python — python3', url: 'https://docs.python.org/fr/3/using/cmdline.html' },
+    { label: 'Python — csv', url: 'https://docs.python.org/fr/3/library/csv.html' },
   ],
   // systeme
   echo: [

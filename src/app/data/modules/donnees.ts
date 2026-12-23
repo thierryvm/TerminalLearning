@@ -1,6 +1,6 @@
 /**
  * Module « Données & calculs », first lesson: search and replace.
- * The others are in donneesColonnes.ts, donneesCalculer.ts and donneesMission.ts.
+ * The others are in donneesColonnes.ts, donneesCalculer.ts, donneesMission.ts and donneesPython.ts.
  * English in i18n/lessons/donnees.ts (same blocks, same order).
  */
 import type { ExerciseCheckContext, Lesson, Module } from '../curriculum';
@@ -10,6 +10,7 @@ import { calculer } from './donneesCalculer';
 import { copyOf, fileOf, linesOf, onScreen, same } from './donneesChecks';
 import { colonnes } from './donneesColonnes';
 import { missionDonnees } from './donneesMission';
+import { python } from './donneesPython';
 
 const SECURE = SITE.map((l) => l.replace(/http:/g, 'https:'));
 const FIRST_ONLY = SITE.map((l) => l.replace('http:', 'https:'));
@@ -163,5 +164,5 @@ export const donnees: Module = {
   level: 3,
   prerequisites: ['redirection'],
   unlocks: [],
-  lessons: [remplacer, colonnes, calculer, missionDonnees],
+  lessons: [remplacer, colonnes, calculer, missionDonnees, python],
 };

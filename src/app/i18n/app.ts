@@ -193,6 +193,10 @@ const fr = {
     input: 'Commande terminal',
     output: 'Sortie du terminal',
     leaveHint: 'Tab complète la commande. Pour quitter le terminal au clavier : Échap puis Tab.',
+    python: {
+      loading: 'Python se charge (environ 6 Mo, la première fois seulement)…',
+      running: 'Python tourne… Ctrl+C pour l’arrêter.',
+    },
     keys: 'Touches spéciales du terminal',
     previousCommand: 'commande précédente',
     nextCommand: 'commande suivante',
@@ -424,6 +428,10 @@ const en: AppCopy = {
     input: 'Terminal command',
     output: 'Terminal output',
     leaveHint: 'Tab completes the command. To leave the terminal with the keyboard: Escape, then Tab.',
+    python: {
+      loading: 'Python is loading (about 6 MB, the first time only)…',
+      running: 'Python is running… Ctrl+C to stop it.',
+    },
     keys: 'Special terminal keys',
     previousCommand: 'previous command',
     nextCommand: 'next command',

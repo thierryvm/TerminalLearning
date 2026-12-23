@@ -4064,7 +4064,131 @@ const STEP_FEEDBACK: Entry[] = [
   ],
 ];
 
-export const TERMINAL_EN: readonly Entry[] = [...ENGINE, ...HELP, ...GIT, ...AI_HELP, ...EXERCISE, ...STEP_FEEDBACK];
+/** `python3` (commands/python.ts) and the lesson donnees/python. */
+const PYTHON: readonly Entry[] = [
+  [
+    'Sous Windows, la commande s\'appelle python, sans le 3.',
+    'On Windows, the command is called python, without the 3.',
+  ],
+  [
+    'Sous Linux et macOS, la commande s\'appelle python3.',
+    'On Linux and macOS, the command is called python3.',
+  ],
+  [
+    'Sans fichier, {0} ouvre un mode où l\'on tape du Python ligne par ligne. Il n\'est pas simulé ici : écrivez votre programme dans un fichier, puis donnez son nom.',
+    'Without a file, {0} opens a mode where you type Python line by line. It is not simulated here: write your program in a file, then give its name.',
+  ],
+  [
+    'L\'option {0} de {1} n\'est pas simulée dans ce terminal d\'entraînement. Il connaît : {2} fichier.py, -c et --version.',
+    'The {0} option of {1} is not simulated in this practice terminal. It knows: {2} file.py, -c and --version.',
+  ],
+  [
+    'Ce terminal d\'entraînement ne répond pas à input(). Donnez la réponse par un pipe, ou la valeur en argument : sys.argv la contient.',
+    'This practice terminal does not answer input(). Give the answer through a pipe, or the value as an argument: sys.argv holds it.',
+  ],
+  [
+    'Ici, Python vient avec sa bibliothèque standard seulement (csv, json, math…). Les autres modules s\'installent sur votre machine, avec pip.',
+    'Here, Python comes with its standard library only (csv, json, math…). The other modules are installed on your own machine, with pip.',
+  ],
+  [
+    'Ce programme a trop écrit : la fin n\'est pas affichée.',
+    'This program wrote too much: the end is not shown.',
+  ],
+  [
+    'Python n\'a pas pu se charger. Vérifiez votre connexion, puis relancez la commande.',
+    'Python could not load. Check your connection, then run the command again.',
+  ],
+  [
+    'Ce programme tournait encore après {0} secondes : il a été arrêté. Une boucle sans fin ?',
+    'This program was still running after {0} seconds: it was stopped. An endless loop?',
+  ],
+  [
+    'Plus de {0} programmes Python sur une ligne : ce terminal d\'entraînement s\'arrête là.',
+    'More than {0} Python programs on one line: this practice terminal stops there.',
+  ],
+  [
+    'Ce terminal ne garde que les fichiers de texte : {0} n\'est pas enregistré.',
+    'This terminal only keeps text files: {0} is not saved.',
+  ],
+  [
+    'Un programme Python, puis un éditeur sur la même ligne : ce terminal d\'entraînement ne sait pas les enchaîner. Ouvrez l\'éditeur à part.',
+    'A Python program, then an editor on the same line: this practice terminal cannot chain them. Open the editor separately.',
+  ],
+  [
+    'Lance un programme Python. Ici, c\'est le vrai Python : il se charge au premier programme.',
+    'Runs a Python program. Here it is the real Python: it loads with the first program.',
+  ],
+  [
+    '-c  lancer le texte qui suit',
+    '-c  run the text that follows',
+  ],
+  [
+    '--version  afficher la version',
+    '--version  show the version',
+  ],
+  [
+    'python3 fichier.py [arguments]',
+    'python3 file.py [arguments]',
+  ],
+  [
+    '`total.py` est vide ou a disparu. Cliquez sur « Réinitialiser » pour le retrouver.',
+    '`total.py` is empty or gone. Click "Reset" to get it back.',
+  ],
+  [
+    'Le total est écrit à la main dans le programme : demain, avec un client de plus, il serait faux. Laissez Python le calculer.',
+    'The total is written by hand in the program: tomorrow, with one more client, it would be wrong. Let Python calculate it.',
+  ],
+  [
+    'Les espaces du début de ligne ont bougé : ils disent à Python ce qui est dans la boucle. Le message donne le numéro de la ligne.',
+    'The spaces at the start of a line have moved: they tell Python what is inside the loop. The message gives the line number.',
+  ],
+  [
+    'Python ne sait plus lire le programme : souvent une parenthèse ou un guillemet en moins. Le message donne le numéro de la ligne.',
+    'Python can no longer read the program: often a missing bracket or quote. The message gives the line number.',
+  ],
+  [
+    'Toujours la même erreur : le programme coupe encore les colonnes au mauvais endroit.',
+    'Still the same error: the program still cuts the columns in the wrong place.',
+  ],
+  [
+    'Le séparateur est juste maintenant. Relancez le programme.',
+    'The separator is right now. Run the program again.',
+  ],
+  [
+    'Python refuse encore d\'ajouter un texte à un nombre. C\'est la case du tableau qu\'il faut transformer, pas la somme.',
+    'Python still refuses to add a text to a number. The cell of the table is what must be transformed, not the sum.',
+  ],
+  [
+    'La colonne est de nouveau introuvable : vérifiez son nom et le séparateur.',
+    'The column cannot be found again: check its name and the separator.',
+  ],
+  [
+    'Python a collé les textes au lieu de les additionner : transformez chaque montant en nombre.',
+    'Python glued the texts together instead of adding them up: turn each amount into a number.',
+  ],
+  [
+    'Un total est affiché trop tôt, avant la dernière ligne du tableau : regardez les espaces devant `print`.',
+    'A total is shown too early, before the last line of the table: look at the spaces in front of `print`.',
+  ],
+  [
+    'Le montant devient un nombre. Relancez le programme pour voir.',
+    'The amount becomes a number. Run the program again to see.',
+  ],
+  [
+    '`total.txt` ne contient pas encore le total affiché par le programme.',
+    '`total.txt` does not hold the total shown by the program yet.',
+  ],
+  [
+    '`total.txt` est vide : le programme s\'est arrêté sur une erreur, et `>` ne garde que la sortie normale.',
+    '`total.txt` is empty: the program stopped on an error, and `>` only keeps the normal output.',
+  ],
+  [
+    'Vous êtes dans le dossier ~/boutique, avec deux tableaux et deux programmes Python.',
+    'You are in the ~/boutique folder, with two tables and two Python programs.',
+  ],
+];
+
+export const TERMINAL_EN: readonly Entry[] = [...PYTHON, ...ENGINE, ...HELP, ...GIT, ...AI_HELP, ...EXERCISE, ...STEP_FEEDBACK];
 
 const PLACEHOLDER = /\{(\d+)\}/g;
 const HAS_PLACEHOLDER = /\{\d+\}/;

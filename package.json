@@ -9,7 +9,8 @@
     "node": "26.x"
   },
   "scripts": {
-    "prebuild": "node scripts/generate-sitemap.mjs",
+    "prebuild": "node scripts/generate-sitemap.mjs && node scripts/build-python.mjs",
+    "predev": "node scripts/build-python.mjs",
     "build": "vite build && node scripts/prerender.mjs && node scripts/build-verify-worker.mjs",
     "generate-demo": "node scripts/generate-demo-gifs.cjs",
     "icons:apple": "node scripts/generate-apple-touch-icon.mjs",
@@ -83,6 +84,7 @@
     "gitleaks": "^1.0.0",
     "jsdom": "^31.3.0",
     "pngjs": "^7.0.0",
+    "pyodide": "314.0.8",
     "tailwindcss": "4.3.5",
     "typescript": "^6.0.2",
     "vite": "^8.4.4",

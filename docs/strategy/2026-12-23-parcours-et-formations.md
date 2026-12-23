@@ -24,8 +24,8 @@ Comparaison faite sur les programmes publiés, lus le 23 décembre 2026, face au
 1. ~~Module Scripts et renommage en série (lots 6 et 10b).~~ Livré le 23 décembre 2026 : 6 leçons, reliées aux 8 parcours.
 2. ~~`sed`, `awk`, puis CSV (lots 3 et 10a).~~ Livré le 23 décembre 2026 : module Données & calculs, 4 leçons, reliées à 6 parcours.
 3. ~~Diagnostiquer un poste Windows (lot 10d)~~ : livré le 23 décembre 2026, module « Dépanner un poste », sur les trois systèmes.
-4. Système Linux et éditeurs (lots 7 et 5).
-5. Essai de Python : une leçon.
+4. ~~Système Linux et éditeurs (lots 7 et 5)~~ : livré le 23 décembre 2026, module « Administrer un système ».
+5. ~~Essai de Python : une leçon~~ : `donnees/python`, le 23 décembre 2026. Reliée au seul parcours Data.
 
 Les épreuves par métier (lot 8) avancent en parallèle : [`2026-12-23-epreuves-metiers.md`](2026-12-23-epreuves-metiers.md).
 
@@ -44,7 +44,15 @@ L'idée a été soumise à une relecture contradictoire.
 | Fausse commande `python3` à réponse figée | Elle ment dès que l'élève modifie son script |
 | Moteur SQL maison | Un second simulateur à entretenir ; des cours gratuits suffisent |
 
-L'essai demandera `'wasm-unsafe-eval'` dans la CSP. @thierry a donné son accord le 23 décembre 2026 ; `security-auditor` reste obligatoire.
+L'essai demande `'wasm-unsafe-eval'` dans la CSP. @thierry a donné son accord le 23 décembre 2026 ; `security-auditor` reste obligatoire.
+
+Ce qui a été retenu en la construisant :
+
+- **La permission ne touche pas les pages.** Un worker suit la politique de sa propre adresse : seule la règle `/python/` de `vercel.json` porte `'wasm-unsafe-eval'`, et Python n'y joint que ce site.
+- **La ligne tourne deux fois.** Le moteur s'arrête au programme, la page le lance, puis la ligne repart avec sa réponse. Tubes, `>` et `&&` marchent donc sans cas particulier.
+- **Le programme est en panne exprès.** Lire un message d'erreur sert dès le premier jour ; écrire du Python s'apprend mieux dans les cours déjà cités.
+- **Pas de réussite « vérifiée » pour cette leçon** : le serveur n'a pas Python, et la page le dit à l'élève (`browserOnly`).
+- **Limites :** `input()` ne reçoit qu'un tube, pas de mode interactif, pas de `pip`, pas d'option `-m`.
 
 ## Ce que le site ne remplacera pas
 

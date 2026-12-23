@@ -1,10 +1,15 @@
 import { defineConfig } from 'vite'
+import { readFileSync } from 'node:fs'
 import path from 'path'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { sentryVitePlugin } from '@sentry/vite-plugin'
 
+// The folder of public/python/ that scripts/build-python.mjs fills.
+const pyodide = JSON.parse(readFileSync(path.resolve(import.meta.dirname, 'node_modules/pyodide/package.json'), 'utf8')) as { version: string }
+
 export default defineConfig({
+  define: { __PYODIDE_VERSION__: JSON.stringify(pyodide.version) },
   plugins: [
     // The React and Tailwind plugins are both required for Make, even if
     // Tailwind is not being actively used – do not remove them

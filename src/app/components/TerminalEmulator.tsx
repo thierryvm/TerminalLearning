@@ -11,6 +11,8 @@ import { spliceAtSelection } from './terminalKeyInsert';
 import { TerminalEditor } from './TerminalEditor';
 import { TerminalKeyBar } from './TerminalKeyBar';
 import { useEditor } from './useEditor';
+import { usePython } from './usePython';
+import { splitKeys } from '../data/editor/keys';
 import { segmentOutput, tableLabel } from './terminalLayout';
 import { TerminalColumns } from './TerminalColumns';
 import { PromptText, type Prompt } from './PromptText';
@@ -264,11 +266,22 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
     [activeState, onCommand, localize]
   );
 
+  // python3: judged once the program is over. The line may carry the keys of an editor.
+  const { busy: pythonBusy, start: startPython, stop: stopPython } = usePython(environment, useCallback((line, result) => {
+    const { command } = splitKeys(line);
+    onTyped?.(command);
+    commit(command.trim(), result, []);
+  }, [commit, onTyped]));
+
   // nano, vim, Edit: once closed, the line is recorded and judged like any other.
-  const { editor, start: startEditor, onKeys: onEditorKeys, press: pressInEditor } = useEditor(environment, MAX_INPUT_LENGTH, useCallback(({ line, result, record }) => {
+  const { editor, start: startEditor, onKeys: onEditorKeys, press: pressInEditor } = useEditor(environment, MAX_INPUT_LENGTH, useCallback(({ line, result, record, played, state }) => {
+    if (result.python) {
+      void startPython(played, state, result);
+      return;
+    }
     for (const typed of record) onTyped?.(typed);
     commit(line.trim(), result, []);
-  }, [commit, onTyped]));
+  }, [commit, onTyped, startPython]));
 
   const said = useCallback(
     (turn: Turn, command: string): TerminalLine[] =>
@@ -279,6 +292,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
   const handleSubmit = useCallback(
     (e: React.FormEvent) => {
       e.preventDefault();
+      if (pythonBusy) return;
       if (dialog) {
         // An answer, empty included. A hidden one is never written on screen.
         const answer = sanitiseInput(input);
@@ -320,6 +334,13 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
         return;
       }
       const result = processCommand(activeState, typed, environment);
+      if (result.python) {
+        setLines((prev) => appendLines(prev, ...echo));
+        void startPython(typed, activeState, result);
+        setInput('');
+        setHistoryIndex(-1);
+        return;
+      }
       if (result.editor) {
         setLines((prev) => appendLines(prev, ...echo));
         startEditor(typed, activeState, result.editor);
@@ -330,7 +351,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
       onTyped?.(typed);
       commit(trimmed, result, echo);
     },
-    [input, dialog, activeState, prompt, commit, said, onTyped, environment, startEditor]
+    [input, dialog, activeState, prompt, commit, said, onTyped, environment, startEditor, startPython, pythonBusy]
   );
 
   // Recall the previous command (history ↑). Shared by the keyboard handler
@@ -414,6 +435,10 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
       return;
     } else if (e.key === 'c' && e.ctrlKey) {
       e.preventDefault();
+      if (pythonBusy) {
+        stopPython();
+        return;
+      }
       // Ctrl+C during a question gives the command up: nothing was written.
       setLines((prev) => appendLines(
         prev,
@@ -429,7 +454,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
       setLines([]);
       setHistoryIndex(-1);
     }
-  }, [historyPrev, historyNext, triggerTabCompletion, input, prompt, dialog]);
+  }, [historyPrev, historyNext, triggerTabCompletion, input, prompt, dialog, pythonBusy, stopPython]);
 
   // The editor took the focus with it: the command line gets it back.
   const editorOpen = editor !== null;
@@ -501,7 +526,9 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
 
         {/* Input line */}
         <form onSubmit={handleSubmit} className="flex flex-wrap items-end mt-1">
-          {dialog ? (
+          {pythonBusy ? (
+            <span role="status" className="basis-full font-mono text-sm text-[#58a6ff]">{termCopy.python[pythonBusy]}</span>
+          ) : dialog ? (
             <span className="font-mono text-base md:pointer-fine:text-sm whitespace-pre-wrap break-all mr-1">{dialog.ask.text}</span>
           ) : (
             <PromptText prompt={prompt} systemColor={promptColor} className="font-mono text-base md:pointer-fine:text-sm" />

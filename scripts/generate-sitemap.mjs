@@ -116,6 +116,7 @@ const SITEMAP_URLS = [
   { path: '/app/learn/donnees/colonnes',                changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/donnees/calculer',                changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/donnees/mission-donnees',         changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/donnees/python',                  changefreq: 'monthly', priority: '0.8' },
 
   // Module: Personnaliser son terminal
   { path: '/app/learn/personnaliser/raccourcis',         changefreq: 'monthly', priority: '0.8' },
