@@ -27,6 +27,9 @@ const DEFAULT_ALIASES = new Map(DEFAULTS.split(/\s+/).map((entry) => {
 /** PowerShell looks for an alias before a function: a function with one of these names never runs. */
 export const isDefaultAlias = (name: string): boolean => DEFAULT_ALIASES.has(name.toLowerCase());
 
+/** `gc` stands for `get-content`; any other name for itself. In lower case. */
+export const psCmdlet = (name: string): string => (DEFAULT_ALIASES.get(name.toLowerCase())?.target ?? name).toLowerCase();
+
 const error = (text: string): OutputLine => ({ text, type: 'error' });
 
 /** `-Name x -Value y`, or the same by position. Switches and other parameters are left out. */

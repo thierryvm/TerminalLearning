@@ -194,9 +194,10 @@ describe('scripts, source, test, alias', () => {
     expect(run('source ~/.bashrc')).toEqual(['/home/user/.bashrc: loaded']);
     expect(run('ll Documents')[0]).toMatch(/^total/);
   });
-  it('a PowerShell loop is said to be missing, once, never run by halves', () => {
-    expect(session('windows')('foreach ($f in 1, 2) { New-Item $f }')).toHaveLength(1);
-    expect(session('windows')('foreach ($f in 1, 2) { New-Item $f }')[0]).toContain('ne sont pas simulées');
+  it('a form of PowerShell that is missing is said once, and never run by halves', () => {
+    const run = session('windows');
+    expect(run("New-Item a.txt; switch (1) { 1 { New-Item b.txt } }")).toEqual([expect.stringContaining("n'est pas simulée")]);
+    expect(run('Test-Path a.txt')).toEqual(['False']);
   });
 });
 
@@ -225,8 +226,8 @@ describe('PowerShell variables', () => {
     run('Get-Item nope');
     expect(run('$?')).toEqual(['False']);
   });
-  it('says it does not keep the result of a command', () => {
-    expect(session('windows')('$x = Get-ChildItem')[0]).toContain('pas le résultat');
+  it('keeps the files a command lists', () => {
+    expect(session('windows')('$x = Get-ChildItem Documents; $x.Name')).toEqual(['notes.txt', 'rapport.md']);
   });
 });
 
