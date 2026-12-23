@@ -17,7 +17,7 @@ export function LessonCommands({ moduleId, lessonId }: { moduleId: string; lesso
         <Link
           key={cmd.id}
           to={localizePath(cmd.path, locale)}
-          className="inline-flex items-center min-h-11 px-1 font-mono text-emerald-400 hover:text-emerald-300 hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50"
+          className="inline-flex items-center justify-center min-h-11 min-w-11 px-1 font-mono text-emerald-400 hover:text-emerald-300 hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50"
         >
           {cmd.label}
         </Link>

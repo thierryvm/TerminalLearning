@@ -3073,7 +3073,7 @@ export const curriculum: Module[] = [
               macos:
                 'Un script qui marche à la main et pas dans cron ? cron ne lit pas votre `.zshrc` et son `PATH` est réduit : écrivez les chemins complets. Et gardez une trace des erreurs en ajoutant `>> /Users/user/cron.log 2>&1` à la fin de la ligne.',
               windows:
-                'Un script qui marche à la main et pas en tâche planifiée ? Écrivez les chemins complets : la tâche ne démarre pas dans le dossier où vous travaillez.',
+                'Un script qui marche à la main et pas en tâche planifiée ? Écrivez les chemins complets : la tâche ne démarre pas dans le dossier où vous travaillez. Et sur un Windows neuf, les scripts sont bloqués : autorisez-les une fois avec `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.',
             },
           },
           {

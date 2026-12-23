@@ -357,7 +357,7 @@ export const VARIABLES_EN: ModuleBody = {
             macos:
               'A script that works by hand and not in cron? cron does not read your `.zshrc` and its `PATH` is short: write the full paths. And keep a trace of the errors by adding `>> /Users/user/cron.log 2>&1` at the end of the line.',
             windows:
-              'A script that works by hand and not as a scheduled task? Write the full paths: the task does not start in the folder you work in.',
+              'A script that works by hand and not as a scheduled task? Write the full paths: the task does not start in the folder you work in. And on a new Windows, scripts are blocked: allow them once with `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.',
           },
         },
         {
