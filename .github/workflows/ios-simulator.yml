@@ -1,0 +1,141 @@
+name: iPhone Simulator
+
+# Real Safari in Apple's iOS Simulator (docs/ios-simulator.md). `macos-26` and
+# `macos-26-intel` are STANDARD runners: free on a public repository. Never use a
+# `-large` or `-xlarge` label here, those are always billed.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, ready_for_review]
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'index.html'
+      - 'package-lock.json'
+      - 'vite.config.ts'
+      - 'e2e/ios/**'
+      - '.github/workflows/ios-simulator.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Linux builds the site in a minute or two; the scarce Macs only drive Safari.
+  build:
+    name: Build
+    # Drafts wait: this runs on what is about to go online, not on every commit.
+    # The `test-iphone` label runs it on a draft too, from the next push.
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft || contains(github.event.pull_request.labels.*.name, 'test-iphone')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      - name: Build
+        env:
+          VITE_AI_TUTOR_ENABLED: 'true'
+        run: |
+          npm ci --legacy-peer-deps
+          npm run build
+
+      - name: Hand the site over
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: dist
+          retention-days: 1
+
+  safari:
+    name: Safari · iPhone 14 and SE
+    needs: build
+    # One machine for both iPhones: Macs are scarce, and GitHub gives up on a job after
+    # 15 minutes in the queue. The Intel ones (`macos-26-intel`) are easier to get but so
+    # slow that taps get lost.
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      ARTIFACTS_DIR: ${{ github.workspace }}/ios-artifacts
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+          cache-dependency-path: e2e/ios/package-lock.json
+
+      - name: Fetch the site
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: dist
+
+      # Before the simulator boots: a booting iPhone takes most of the machine.
+      - name: Install Appium
+        timeout-minutes: 12
+        working-directory: e2e/ios
+        run: |
+          npm ci --ignore-scripts
+          # The one install script we need: the bridge to the simulator.
+          npm run install --prefix node_modules/appium-xcuitest-driver/node_modules/@appium/coresim
+          npm run wda -- --outdir="$RUNNER_TEMP/wda"
+          echo "WDA_PATH=$RUNNER_TEMP/wda/WebDriverAgentRunner-Runner.app" >> "$GITHUB_ENV"
+
+      # Before the simulator too: next to a booting iPhone, Appium once took over 3 minutes to start.
+      - name: Start the site and Appium
+        working-directory: e2e/ios
+        run: |
+          mkdir -p "$ARTIFACTS_DIR"
+          nohup npm run serve > "$ARTIFACTS_DIR/serveur.log" 2>&1 &
+          nohup npm run appium > "$ARTIFACTS_DIR/appium.log" 2>&1 &
+          for url in http://127.0.0.1:4723/status http://localhost:4173/; do
+            curl -sS -o /dev/null --retry 120 --retry-delay 2 --retry-all-errors "$url"
+          done
+
+      - name: Test in Safari on each iPhone
+        working-directory: e2e/ios
+        run: |
+          failed=0
+          for device in 'iPhone 14' 'iPhone SE (3rd generation)'; do
+            echo "::group::$device"
+            udid=$(xcrun simctl create tl-test "$device")
+            xcrun simctl boot "$udid"
+            xcrun simctl bootstatus "$udid"
+            sleep 120 # a new iPhone keeps the machine busy with its first setup
+            echo "::endgroup::"
+            echo "=== $device"
+            folder=$(echo "$device" | cut -d'(' -f1 | tr ' ' '-' | sed 's/-$//')
+            SIMULATOR_UDID="$udid" ARTIFACTS_DIR="$ARTIFACTS_DIR/$folder" npm test || failed=1
+            xcrun simctl shutdown "$udid"
+          done
+          exit $failed
+
+      - name: Last words of Appium
+        if: failure()
+        run: (grep -iE 'error|warn' "$ARTIFACTS_DIR/appium.log" || true) | tail -60 | cut -c1-400
+
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: iphones
+          path: ios-artifacts
+          retention-days: 7
