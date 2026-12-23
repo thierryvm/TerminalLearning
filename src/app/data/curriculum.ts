@@ -3051,6 +3051,35 @@ export const curriculum: Module[] = [
           },
           {
             type: 'code',
+            content: '# Les horaires les plus demandés\n0 8 * * *       # chaque jour à 8 h\n0 9 * * 1       # chaque lundi à 9 h\n0 * * * *       # chaque heure, à la minute 0\n*/5 * * * *     # toutes les 5 minutes\n0 9-17 * * 1-5  # chaque heure de la journée de travail, du lundi au vendredi\n0 0 * * 0       # chaque dimanche à minuit (7 marche aussi)\n@daily          # raccourci : chaque jour à minuit\n@reboot         # une fois, au démarrage de la machine',
+            contentByEnv: {
+              windows: '# Chaque jour à 8 h, lancer backup.ps1\n$action = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-File C:\\Users\\user\\backup.ps1"\n$trigger = New-ScheduledTaskTrigger -Daily -At 8am\nRegister-ScheduledTask -TaskName "Backup" -Action $action -Trigger $trigger',
+            },
+            label: 'Horaires courants',
+            labelByEnv: { windows: 'Une tâche chaque jour à 8 h' },
+          },
+          {
+            type: 'text',
+            content:
+              'Chaque étoile veut dire « à chaque fois ». `*/5` dans le champ des minutes se lit « toutes les 5 minutes », `1-5` dans celui des jours « du lundi au vendredi », et `1,15` dans celui du jour du mois « le 1er et le 15 ». L\'heure est celle de la machine.',
+            contentByEnv: {
+              windows:
+                'L\'action dit quoi lancer, le déclencheur dit quand, et `Register-ScheduledTask` enregistre les deux sous un nom. Pour supprimer la tâche : `Unregister-ScheduledTask -TaskName "Backup"`.',
+            },
+          },
+          {
+            type: 'warning',
+            content:
+              'Un script qui marche à la main et pas dans cron ? cron ne lit pas votre `.bashrc` et son `PATH` est réduit : écrivez les chemins complets. Et gardez une trace des erreurs en ajoutant `>> /home/user/cron.log 2>&1` à la fin de la ligne.',
+            contentByEnv: {
+              macos:
+                'Un script qui marche à la main et pas dans cron ? cron ne lit pas votre `.zshrc` et son `PATH` est réduit : écrivez les chemins complets. Et gardez une trace des erreurs en ajoutant `>> /Users/user/cron.log 2>&1` à la fin de la ligne.',
+              windows:
+                'Un script qui marche à la main et pas en tâche planifiée ? Écrivez les chemins complets : la tâche ne démarre pas dans le dossier où vous travaillez. Et sur un Windows neuf, les scripts sont bloqués : autorisez-les une fois avec `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.',
+            },
+          },
+          {
+            type: 'code',
             content: '$ crontab -l       # Lister les tâches planifiées\n$ crontab -e       # Éditer (ouvre vi/nano)\n$ crontab -r       # Supprimer TOUTES les tâches, sans confirmation',
             contentByEnv: {
               windows: 'PS> Get-ScheduledTask       # Lister les tâches planifiées',

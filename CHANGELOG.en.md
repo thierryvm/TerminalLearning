@@ -65,6 +65,18 @@
 
 ---
 
+## 🔗 23 December 2026 — Command pages and lessons that answer each other
+
+*Reference · cron lesson · French and English*
+
+**The challenge:** the page of a command led to no lesson, and a lesson did not say where to find all its options. And the most searched pages, such as `cron` or `git pull`, showed few real cases.
+
+**The decision:** each lesson opens the pages of its commands, and each page leads to the lesson where you practise. The cron, git add, git pull, git clone, git branch, zip, tree, kill, chown and brew pages gain concrete examples. The cron lesson gives the schedules people ask for most and explains why a script works by hand but not in cron.
+
+**The impact:** from “how do I write this?” to “I am practising” in one click, both ways.
+
+---
+
 ## 📱 23 December 2026 — The real Safari shows what it hides
 
 *Terminal on a phone · lessons and exams · test on a simulated iPhone*

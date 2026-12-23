@@ -101,7 +101,7 @@ const baseCatalogue: BaseCategory[] = [
           { environment: 'windows', command: 'tree /F', shell: 'CMD' },
         ],
         compatibility: ['linux', 'macos', 'windows'],
-        syntax: 'tree [chemin]',
+        syntax: 'tree [-L niveau] [-a] [-d] [chemin]',
         summary: "Afficher l'arborescence des répertoires",
         commonErrors: [
           'tree non préinstallé sur certaines distributions Linux (apt install tree) ni sur macOS (brew install tree)',
@@ -1192,7 +1192,7 @@ const baseCatalogue: BaseCategory[] = [
           { environment: 'windows', command: 'Expand-Archive -Path src.zip -DestinationPath dest', shell: 'PowerShell' },
         ],
         compatibility: ['linux', 'macos', 'windows'],
-        syntax: 'zip archive.zip fichiers | unzip archive.zip',
+        syntax: 'zip archive.zip fichiers | zip -r archive.zip dossier | unzip archive.zip',
         summary: 'Créer ou extraire une archive zip',
         commonErrors: ['Oublier -r pour un dossier'],
       },
@@ -1298,11 +1298,12 @@ const baseCatalogue: BaseCategory[] = [
           { environment: 'windows', command: 'Get-ScheduledTask', shell: 'PowerShell' },
         ],
         compatibility: ['linux', 'macos', 'windows'],
-        syntax: 'crontab -l | crontab -e',
-        summary: 'Planifier des tâches récurrentes (équivalent Windows : Planificateur de tâches)',
+        syntax: 'crontab -l | crontab -e | crontab -r',
+        summary: 'Planifier des tâches récurrentes avec cron (équivalent Windows : Planificateur de tâches)',
         commonErrors: [
           'crontab -r supprime TOUTES les tâches (pas de confirmation)',
           'Vérifier la syntaxe sur crontab.guru avant la prod',
+          'cron ne lit pas ton .bashrc et ne connaît qu\'un PATH réduit : écrire le chemin complet des commandes et des fichiers',
         ],
       },
       {
@@ -1574,7 +1575,7 @@ const baseCatalogue: BaseCategory[] = [
       {
         id: 'git_add', name: 'git add', category: 'git', level: 4,
         recommendedFor: ['linux', 'macos', 'windows'], variants: [], compatibility: ['linux', 'macos', 'windows'],
-        syntax: 'git add <fichiers>', summary: 'Indexer des modifications pour le prochain commit',
+        syntax: 'git add <fichiers> | git add -A | git add -u | git add -p', summary: 'Indexer des modifications pour le prochain commit',
         commonErrors: ['git add . indexe TOUT — vérifier git status avant'],
       },
       {
@@ -1610,7 +1611,7 @@ const baseCatalogue: BaseCategory[] = [
       {
         id: 'git_branch', name: 'git branch', category: 'git', level: 4,
         recommendedFor: ['linux', 'macos', 'windows'], variants: [], compatibility: ['linux', 'macos', 'windows'],
-        syntax: 'git branch [nom]', summary: 'Lister, créer ou supprimer des branches',
+        syntax: 'git branch [-a] [-m] [-d] [nom]', summary: 'Lister, créer ou supprimer des branches',
         commonErrors: ['git branch crée la branche mais ne bascule pas dessus (git switch / checkout)'],
       },
       {
@@ -1650,7 +1651,7 @@ const baseCatalogue: BaseCategory[] = [
       {
         id: 'git_pull', name: 'git pull', category: 'github-collaboration', level: 4,
         recommendedFor: ['linux', 'macos', 'windows'], variants: [], compatibility: ['linux', 'macos', 'windows'],
-        syntax: 'git pull [remote] [branche]', summary: 'Récupérer ET fusionner les modifications distantes',
+        syntax: 'git pull [--rebase] [remote] [branche]', summary: 'Récupérer ET fusionner les modifications distantes',
         commonErrors: ['git pull = git fetch + git merge — peut créer des conflits'],
       },
       {
@@ -1662,7 +1663,7 @@ const baseCatalogue: BaseCategory[] = [
       {
         id: 'git_clone', name: 'git clone', category: 'github-collaboration', level: 4,
         recommendedFor: ['linux', 'macos', 'windows'], variants: [], compatibility: ['linux', 'macos', 'windows'],
-        syntax: 'git clone <url> [dossier]', summary: 'Cloner un dépôt distant en local',
+        syntax: 'git clone [-b branche] <url> [dossier]', summary: 'Cloner un dépôt distant en local',
         commonErrors: ['HTTPS vs SSH : le clone SSH nécessite une clé configurée'],
       },
       {

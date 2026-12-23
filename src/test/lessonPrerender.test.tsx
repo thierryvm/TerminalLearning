@@ -15,7 +15,7 @@ import { LocaleProvider } from '../app/i18n/locale';
 import { lessonTitle, moduleTitle } from '../app/i18n/curriculum';
 import { localizeLesson } from '../app/i18n/lessons';
 import { LESSON_READING_COPY } from '../app/i18n/lessonReading';
-import { allCommands } from '../app/components/reference/CommandDetails';
+import { allCommands, commandSlug } from '../app/components/reference/CommandDetails';
 import { CommandIndexContent, CommandPageContent } from '../app/components/reference/CommandPage';
 import { commandPageSeo, referenceSeo } from '../app/data/pageSeo';
 import { localizeFlatCommand } from '../app/i18n/reference';
@@ -64,9 +64,9 @@ describe('lesson pages are prerendered', () => {
       const text = html.replace(/<[^>]+>/g, '').replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
       const firstWords = lesson.blocks[0].content.replace(/[`*]/g, '').split('\n')[0].slice(0, 30);
       expect(text.replace(/\s+/g, ' ')).toContain(firstWords.replace(/\s+/g, ' ').trim());
-      // Neighbour links stay inside the curriculum.
+      // Links go to a neighbour lesson, or to the page of a command of the lesson.
       for (const [, href] of html.matchAll(/href="([^"]+)"/g)) {
-        expect(href === '/app' || lessons.some(({ mod: m, lesson: l }) => href === `/app/learn/${m.id}/${l.id}`)).toBe(true);
+        expect(href === '/app' || allCommands.some((c) => href === `/app/reference/${commandSlug(c)}`) || lessons.some(({ mod: m, lesson: l }) => href === `/app/learn/${m.id}/${l.id}`)).toBe(true);
       }
     },
   );
@@ -86,6 +86,8 @@ describe('lesson and command pages are prerendered in English too', () => {
       exerciseHeading: 'Exercice dans le terminal',
       neighbours: 'Leçons voisines',
       allModules: '← Tous les modules',
+      commandPages: 'Options et exemples :',
+      commandPagesAria: 'Fiches des commandes de la leçon',
     });
     expect(read('src/app/components/lesson/LessonReading.tsx')).not.toMatch(/Exercice|Leçons voisines|Tous les modules/);
   });
@@ -151,7 +153,7 @@ describe('lesson and command pages are prerendered in English too', () => {
       const hrefs = [...en.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
       expect(hrefs.length).toBeGreaterThan(0);
       for (const href of hrefs) {
-        expect(href === '/en/app' || lessons.some(({ mod: m, lesson: l }) => href === `/en/app/learn/${m.id}/${l.id}`), href).toBe(true);
+        expect(href === '/en/app' || allCommands.some((c) => href === `/en/app/reference/${commandSlug(c)}`) || lessons.some(({ mod: m, lesson: l }) => href === `/en/app/learn/${m.id}/${l.id}`), href).toBe(true);
       }
     },
   );

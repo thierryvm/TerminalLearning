@@ -57,12 +57,15 @@ export const navigation: CategoryEn = {
       ],
     },
     tree: {
-      syntax: 'tree [path]',
+      syntax: 'tree [-L level] [-a] [-d] [path]',
       summary: 'Show the directory tree',
       errors: ['tree is not preinstalled on some Linux distributions (apt install tree) nor on macOS (brew install tree)'],
       examples: [
         'Draws the tree of the current folder. It often has to be installed first: sudo apt install tree or brew install tree.',
         'Limits the drawing to two levels of depth, for big folders.',
+        '-a also shows the hidden files, the ones whose name starts with a dot.',
+        '-d draws the folders only.',
+        '-I ignores a folder, here node_modules, which otherwise buries all the rest.',
         'Draws the folder tree only.',
         '/F adds the files to the tree.',
       ],

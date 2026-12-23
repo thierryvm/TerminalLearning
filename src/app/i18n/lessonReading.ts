@@ -10,6 +10,8 @@ interface LessonReadingCopy {
   exerciseHeading: string;
   neighbours: string;
   allModules: string;
+  commandPages: string;
+  commandPagesAria: string;
 }
 
 export const LESSON_READING_COPY: Record<Locale, LessonReadingCopy> = {
@@ -18,11 +20,15 @@ export const LESSON_READING_COPY: Record<Locale, LessonReadingCopy> = {
     exerciseHeading: 'Exercice dans le terminal',
     neighbours: 'Leçons voisines',
     allModules: '← Tous les modules',
+    commandPages: 'Options et exemples :',
+    commandPagesAria: 'Fiches des commandes de la leçon',
   },
   en: {
     exerciseAria: 'Exercise',
     exerciseHeading: 'Exercise in the terminal',
     neighbours: 'Neighbouring lessons',
     allModules: '← All modules',
+    commandPages: 'Options and examples:',
+    commandPagesAria: 'Pages of the commands in this lesson',
   },
 };

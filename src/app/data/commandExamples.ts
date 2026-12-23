@@ -100,6 +100,9 @@ export const COMMAND_EXAMPLES: Record<string, CommandExample[]> = {
   tree: [
     { command: 'tree', explanation: 'Dessine l\'arborescence du dossier courant. Souvent à installer d\'abord : sudo apt install tree ou brew install tree.', environments: UNIX },
     { command: 'tree -L 2', explanation: 'Limite le dessin à deux niveaux de profondeur, pour les gros dossiers.', environments: UNIX },
+    { command: 'tree -a', explanation: '-a montre aussi les fichiers cachés, ceux dont le nom commence par un point.', environments: UNIX },
+    { command: 'tree -d', explanation: '-d ne dessine que les dossiers.', environments: UNIX },
+    { command: 'tree -I node_modules', explanation: '-I ignore un dossier, ici node_modules, qui noie sinon tout le reste.', environments: UNIX },
     { command: 'tree', explanation: 'Dessine l\'arborescence des dossiers seulement.', environments: WIN },
     { command: 'tree /F', explanation: '/F ajoute les fichiers dans l\'arborescence.', environments: WIN },
   ],
@@ -299,9 +302,9 @@ export const COMMAND_EXAMPLES: Record<string, CommandExample[]> = {
     { command: 'pbpaste > copie.txt', explanation: 'Colle le contenu du presse-papiers dans un nouveau fichier.' },
   ],
   brew: [
-    { command: 'brew install tree', explanation: 'Installe un programme : Homebrew le télécharge et le rend disponible dans le terminal.' },
-    { command: 'brew update', explanation: 'Met à jour la liste des programmes disponibles. Pour mettre à jour ceux qui sont installés : brew upgrade.' },
-    { command: 'brew list', explanation: 'Liste les programmes installés avec Homebrew.' },
+    { command: 'brew install tree', explanation: 'Installe un programme : Homebrew le télécharge et le rend disponible dans le terminal. Pour une application avec fenêtre, ajoute --cask : brew install --cask firefox.' },
+    { command: 'brew update', explanation: 'Met à jour la liste des programmes disponibles. Ensuite, brew upgrade met à jour ceux qui sont installés, ou un seul si tu donnes son nom.' },
+    { command: 'brew list', explanation: 'Liste les programmes installés avec Homebrew. Pour en chercher un : brew search suivi d\'un mot. Pour en retirer un : brew uninstall suivi de son nom.' },
   ],
   winget: [
     { command: 'winget search vscode', explanation: 'Cherche un logiciel dans le catalogue et affiche son identifiant.' },
@@ -319,6 +322,9 @@ export const COMMAND_EXAMPLES: Record<string, CommandExample[]> = {
   chown: [
     { command: 'sudo chown user:user Documents/notes.txt', explanation: 'Change le propriétaire et le groupe du fichier (propriétaire:groupe). Il faut presque toujours sudo.', environments: UNIX },
     { command: 'sudo chown -R user:user projets', explanation: '-R applique le changement au dossier et à tout son contenu.', environments: UNIX },
+    { command: 'sudo chown -R $USER projets', explanation: '$USER est remplacé par ton nom de compte. Pratique pour récupérer un dossier créé par erreur avec sudo.', environments: UNIX },
+    { command: 'sudo chown :user Documents/notes.txt', explanation: 'Avec les deux-points devant, seul le groupe change.', environments: UNIX },
+    { command: 'ls -l Documents', explanation: 'Vérifie le résultat : le propriétaire puis le groupe sont écrits après les droits.', environments: UNIX },
     { command: 'icacls Documents\\notes.txt /setowner user', explanation: 'Change le propriétaire du fichier sous Windows (dans un terminal administrateur).', environments: WIN },
   ],
   whoami: [
@@ -353,6 +359,7 @@ export const COMMAND_EXAMPLES: Record<string, CommandExample[]> = {
   kill: [
     { command: 'kill 2048', explanation: 'Demande au processus n° 2048 de s\'arrêter proprement (signal TERM). Son numéro se trouve avec ps. Rien ne s\'affiche quand le signal est parti.', environments: UNIX },
     { command: 'kill -l', explanation: 'Liste les signaux. Le 9 (KILL) force l\'arrêt immédiat, sans laisser le programme sauvegarder : kill -9 suivi du PID, en dernier recours.', environments: UNIX },
+    { command: 'pkill node', explanation: 'Arrête tous les programmes qui s\'appellent node, sans chercher leur numéro.', environments: UNIX },
     { command: 'Get-Process node', explanation: 'Retrouve un programme par son nom, avec son numéro (Id).', environments: WIN },
     { command: 'Stop-Process -Id 2048', explanation: 'Arrête le processus n° 2048. Par son nom : Stop-Process -Name node.', environments: WIN },
   ],
@@ -414,6 +421,9 @@ export const COMMAND_EXAMPLES: Record<string, CommandExample[]> = {
   ],
   zip_unzip: [
     { command: 'zip -r documents.zip Documents', explanation: '-r inclut le dossier et tout son contenu dans l\'archive.', environments: UNIX },
+    { command: 'zip notes.zip Documents/notes.txt', explanation: 'Pour un seul fichier, pas besoin de -r.', environments: UNIX },
+    { command: 'unzip -l documents.zip', explanation: '-l montre ce que contient l\'archive, sans rien extraire.', environments: UNIX },
+    { command: 'unzip documents.zip -d extrait', explanation: '-d choisit le dossier où extraire. Il est créé s\'il n\'existe pas.', environments: UNIX },
     { command: 'unzip documents.zip', explanation: 'Extrait l\'archive dans le dossier courant.', environments: UNIX },
     { command: 'Compress-Archive -Path Documents -DestinationPath documents.zip', explanation: 'Crée une archive .zip avec le dossier Documents.', environments: WIN },
     { command: 'Expand-Archive documents.zip -DestinationPath extrait', explanation: 'Extrait l\'archive dans le dossier extrait.', environments: WIN },
@@ -450,7 +460,8 @@ export const COMMAND_EXAMPLES: Record<string, CommandExample[]> = {
   ],
   crontab: [
     { command: 'crontab -l', explanation: 'Liste tes tâches planifiées.', environments: UNIX },
-    { command: 'crontab -e', explanation: 'Ouvre l\'éditeur pour ajouter une tâche. Une ligne comme 0 9 * * 1-5 ~/sauvegarde.sh lance le script à 9 h, du lundi au vendredi.', environments: UNIX },
+    { command: 'crontab -e', explanation: 'Ouvre l\'éditeur pour ajouter une tâche. Une ligne comme 0 8 * * * ~/sauvegarde.sh lance le script chaque jour à 8 h. Les cinq premiers champs : minute, heure, jour du mois, mois, jour de la semaine. */15 dans le premier veut dire toutes les 15 minutes.', environments: UNIX },
+    { command: 'crontab -l > cron-sauvegarde.txt', explanation: 'Copie tes tâches dans un fichier avant de les modifier. Pour les remettre : crontab cron-sauvegarde.txt.', environments: UNIX },
     { command: 'Get-ScheduledTask', explanation: 'Liste les tâches planifiées de Windows, l\'équivalent de cron.', environments: WIN },
   ],
   printenv: [
@@ -510,6 +521,10 @@ export const COMMAND_EXAMPLES: Record<string, CommandExample[]> = {
   git_add: [
     { command: 'git add README.md', explanation: 'Place le fichier dans la zone de préparation : il fera partie du prochain commit.' },
     { command: 'git add .', explanation: 'Prépare tous les changements du dossier courant. Vérifie d\'abord avec git status ce qui va partir.' },
+    { command: 'git add -A', explanation: 'Prépare tout le dépôt : fichiers modifiés, nouveaux et supprimés, même hors du dossier courant.' },
+    { command: 'git add -u', explanation: 'Prépare les fichiers que Git suit déjà, modifiés ou supprimés. Les nouveaux fichiers sont laissés de côté.' },
+    { command: 'git add -p', explanation: 'Montre chaque changement et demande lesquels préparer : y pour oui, n pour non, q pour arrêter.' },
+    { command: 'git restore --staged README.md', explanation: 'Annule un git add : le fichier sort de la zone de préparation, ses changements restent.' },
   ],
   git_commit: [
     { command: 'git commit -m "feat: ajoute la page contact"', explanation: 'Enregistre les changements préparés, avec un message qui dit ce qui change.' },
@@ -540,6 +555,9 @@ export const COMMAND_EXAMPLES: Record<string, CommandExample[]> = {
     { command: 'git branch feature/contact', explanation: 'Crée la branche, sans t\'y déplacer.' },
     { command: 'git switch feature/contact', explanation: 'Bascule sur la branche.' },
     { command: 'git switch -c feature/menu', explanation: 'Crée la branche et bascule dessus en une seule commande.' },
+    { command: 'git branch -a', explanation: '-a liste aussi les branches du dépôt distant, notées remotes/origin/…' },
+    { command: 'git branch -m feature/contact feature/formulaire', explanation: '-m renomme une branche : l\'ancien nom, puis le nouveau. Avec un seul nom, c\'est la branche courante qui change.' },
+    { command: 'git branch -d feature/formulaire', explanation: '-d supprime une branche déjà fusionnée. Git refuse si du travail serait perdu ; -D force la suppression.' },
   ],
   git_merge: [
     { command: 'git merge feature/login', explanation: 'Intègre dans ta branche actuelle les commits de feature/login.' },
@@ -558,6 +576,8 @@ export const COMMAND_EXAMPLES: Record<string, CommandExample[]> = {
   git_pull: [
     { command: 'git pull', explanation: 'Récupère les nouveaux commits du dépôt distant et les fusionne dans ta branche.' },
     { command: 'git pull origin main', explanation: 'Précise le dépôt distant et la branche à récupérer.' },
+    { command: 'git pull --rebase', explanation: 'Replace tes commits après ceux du dépôt distant, au lieu de créer un commit de fusion.' },
+    { command: 'git pull --ff-only', explanation: 'Refuse de fusionner si les deux historiques ont divergé : rien ne change sans que tu le décides.' },
   ],
   git_fetch: [
     { command: 'git fetch', explanation: 'Télécharge les nouveautés du dépôt distant sans toucher à tes fichiers : tu décides ensuite quoi fusionner.' },
@@ -566,6 +586,9 @@ export const COMMAND_EXAMPLES: Record<string, CommandExample[]> = {
   git_clone: [
     { command: 'git clone https://github.com/alice/mon-projet.git', explanation: 'Copie le dépôt complet, avec tout son historique, dans un nouveau dossier mon-projet.' },
     { command: 'git clone git@github.com:alice/site.git', explanation: 'Même chose par SSH, ici pour le dépôt site : il faut une clé SSH ajoutée à ton compte GitHub.' },
+    { command: 'git clone https://github.com/alice/mon-projet.git copie', explanation: 'Le dernier mot choisit le nom du dossier créé.' },
+    { command: 'git clone -b develop https://github.com/alice/app.git', explanation: '-b place directement sur la branche develop.' },
+    { command: 'git clone --depth 1 https://github.com/alice/blog.git', explanation: 'Ne télécharge que le dernier commit : bien plus rapide pour un gros dépôt, mais sans son historique.' },
   ],
   git_rebase: [
     { command: 'git rebase main', explanation: 'Rejoue tes commits par-dessus la dernière version de main, pour un historique en ligne droite.' },

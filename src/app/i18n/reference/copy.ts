@@ -27,6 +27,7 @@ export interface ReferenceCopy {
   allCommands: string;
   shownFor: (os: string) => string;
   notFoundTitle: string;
+  practise: string;
 }
 
 export const REFERENCE_COPY: Record<Locale, ReferenceCopy> = {
@@ -53,6 +54,7 @@ export const REFERENCE_COPY: Record<Locale, ReferenceCopy> = {
     allCommands: 'Toutes les commandes',
     shownFor: (os) => `Affiché pour ${os}. Change d'environnement dans le menu pour voir les autres variantes.`,
     notFoundTitle: 'Commande introuvable — Terminal Learning',
+    practise: 'Apprendre et s\'exercer dans le terminal',
   },
   en: {
     title: 'Command reference',
@@ -77,5 +79,6 @@ export const REFERENCE_COPY: Record<Locale, ReferenceCopy> = {
     allCommands: 'All commands',
     shownFor: (os) => `Shown for ${os}. Change environment in the menu to see the other variants.`,
     notFoundTitle: 'Command not found — Terminal Learning',
+    practise: 'Learn and practise in the terminal',
   },
 };

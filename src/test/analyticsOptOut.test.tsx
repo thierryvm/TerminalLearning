@@ -1,5 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { MemoryRouter } from 'react-router';
+import { PrivacyPolicy } from '../app/components/PrivacyPolicy';
 import { AnalyticsOptOut } from '../app/components/AnalyticsOptOut';
 import { PRIVACY_COPY } from '../app/i18n/privacy';
 import { ANALYTICS_OFF_KEY, isAnalyticsOff, measured, setAnalyticsOff } from '../app/lib/analyticsOptOut';
@@ -26,6 +28,15 @@ describe('opting out of the audience measurement (/privacy)', () => {
     expect(measured(event)).toEqual({ type: 'pageview', url: 'https://terminallearning.dev/en/attestation/[id]?x=1' });
     setAnalyticsOff(true);
     expect(measured(event)).toBeNull();
+  });
+
+  it('/privacy#analytics opens on the button, though the page loads late', () => {
+    const scrolled: string[] = [];
+    Element.prototype.scrollIntoView = function (this: Element) { scrolled.push(this.id); };
+    window.location.hash = '#analytics';
+    render(<MemoryRouter><PrivacyPolicy /></MemoryRouter>);
+    expect(scrolled).toEqual(['analytics']);
+    window.location.hash = '';
   });
 
   it('says so when the browser refuses to store the choice', () => {
