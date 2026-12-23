@@ -23,6 +23,8 @@ export type BlockProblem = { near: string; line: number } | { unfinished: true; 
 
 interface Token {
   k: 'word' | 'key' | 'op';
+  /** `((`, or `(` where a command starts, `<<`, `<(`: forms the simulator does not run. */
+  refused?: boolean;
   raw: string;
   start: number;
   end: number;
@@ -35,7 +37,7 @@ const CLOSERS = new Set(['fi', 'done', '}']);
 const UNSUPPORTED = new Set(['case', 'select', 'esac', 'coproc']);
 const FUNCTION_HEAD = /^(?:function[ \t]+([A-Za-z_][\w-]*)[ \t]*(?:\([ \t]*\))?|([A-Za-z_][\w-]*)[ \t]*\([ \t]*\))\s*(?=\{)/;
 /** Words that start a compound command, for a quick answer before any reading. */
-const MAYBE_BLOCK = /(?:^|[\s;|&{])(?:if|for|while|until|case|select|function|then|do|done|fi|elif|else|esac)(?=$|[\s;|&({])|\(\s*\)\s*\{|(?:^|[;|&]\s*)[{}](?=$|[\s;|&])/;
+const MAYBE_BLOCK = /(?:^|[\s;|&{])(?:if|for|while|until|case|select|function|then|do|done|fi|elif|else|esac)(?=$|[\s;|&({])|\(\s*\)\s*\{|(?:^|[;|&]\s*)\(|(?:^|[;|&]\s*)[{}](?=$|[\s;|&])/;
 
 /** Loops inside loops: past this, a line is a riddle, not a lesson. */
 const MAX_NESTED = 20;
@@ -63,8 +65,22 @@ function wordEnd(src: string, i: number): number {
   return src.length;
 }
 
-/** Words, keywords (only where a command may start) and operators; comments are left out. */
+/** The last texts read: a function called by a loop is read once, not at each turn. */
+const read = new Map<string, Token[]>();
+const MAX_KEPT = 100;
+
 function lex(src: string): Token[] {
+  let tokens = read.get(src);
+  if (!tokens) {
+    tokens = tokenize(src);
+    if (read.size >= MAX_KEPT) read.clear();
+    read.set(src, tokens);
+  }
+  return tokens;
+}
+
+/** Words, keywords (only where a command may start) and operators; comments are left out. */
+function tokenize(src: string): Token[] {
   const tokens: Token[] = [];
   let line = 1;
   let atCommand = true;
@@ -96,7 +112,9 @@ function lex(src: string): Token[] {
     const end = Math.max(wordEnd(src, i), i + 1);
     const word = src.slice(i, end);
     const key: boolean = atCommand && (OPENERS.has(word) || MIDDLE.has(word) || CLOSERS.has(word) || UNSUPPORTED.has(word));
+    const refused = (atCommand && word.startsWith('(')) || /^<[<(]/.test(word);
     add(key ? 'key' : 'word', end);
+    if (refused) tokens[tokens.length - 1].refused = true;
     // After `then` or `do` a command starts; after `for` or `done` it does not.
     atCommand = key && word !== 'for' && !CLOSERS.has(word);
   }
@@ -121,6 +139,11 @@ class Reader {
   private fail(t = this.peek()): never {
     if (!t) throw new Problem({ unfinished: true, line: this.src.replace(/\n$/, '').split('\n').length + 1 });
     throw new Problem({ near: t.raw === '\n' ? 'newline' : t.raw, line: t.line });
+  }
+
+  private word(): boolean {
+    if (this.peek()?.refused) throw new Problem({ unsupported: true });
+    return this.peek()?.k === 'word';
   }
 
   private skipNewlines(): void { while (this.peek()?.raw === '\n') this.pos++; }
@@ -159,13 +182,13 @@ class Reader {
       if (t.k === 'key') {
         this.block();
         // After `done`, only a redirection may follow.
-        while (this.peek()?.k === 'word') {
+        while (this.word()) {
           if (!/^(?:[012]?[<>]|&>)/.test(this.peek()!.raw)) this.fail();
           const alone = /[<>]$/.test(this.peek()!.raw);
           this.pos++;
-          if (alone && this.peek()?.k === 'word') this.pos++;
+          if (alone && this.word()) this.pos++;
         }
-      } else while (this.peek()?.k === 'word') this.pos++;
+      } else while (this.word()) this.pos++;
       const next = this.peek();
       if (!next || isEnd(next)) return this.text(from);
       if (next.k !== 'op') this.fail(next);
@@ -315,7 +338,8 @@ export function blockProblem(line: string, env: TerminalEnv): BlockProblem | nul
   if (!MAYBE_BLOCK.test(line)) return null;
   const tokens = lex(line);
   // Without a keyword where a command starts, the line is not a compound one: its mistakes are read elsewhere.
-  if (!tokens.some((t) => t.k === 'key' && t.raw !== '!')) return null;
+  if (!tokens.some((t) => t.k === 'key' && t.raw !== '!')) return tokens.some((t) => t.refused && t.raw.startsWith('(')) ? { unsupported: true } : null;
+  if (tokens.some((t) => t.refused)) return { unsupported: true };
   const reader = new Reader(line, isLoose(env));
   const read = attempt(() => { while (reader.peek()) reader.scriptLine(); return null; });
   return read && 'problem' in read ? read.problem : null;

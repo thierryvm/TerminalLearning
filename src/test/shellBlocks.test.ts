@@ -109,6 +109,27 @@ describe('scripts written over several lines', () => {
   });
 });
 
+describe('set -e, streams and pipes around blocks (bash 5.2, 23 December 2026)', () => {
+  it.each<[string, string, string[]]>([
+    ['a test that fails at the end of a loop', 'set -e\nfor i in 1 2; do\n  [ $i = 5 ] && echo cinq\ndone\necho fin', ['fin', '0']],
+    ['a test that fails at the end of an if', 'set -e\nif true; then [ -f zz ] && echo oui; fi\necho fin', ['fin', '0']],
+    ['the same test at the end of a function', 'set -e\nf() { [ -f zz ] && echo oui; }\nf\necho fin', ['1']],
+    ['a function before ||', 'set -e\nf() {\n false\n echo dans\n}\nf || echo rattrape\nf\necho non', ['dans', '1']],
+    ['a function after !', 'set -e\nf() {\n false\n echo dans\n}\n! f\necho fin', ['dans', 'fin', '0']],
+  ])('set -e: %s', (_, content, expected) => expect(script(content, 'bash s.sh; echo $?')).toEqual(expected));
+
+  it.each<[string, string[]]>([
+    ['f() { echo err >&2; }; f 2>/dev/null', []],
+    ['f() { echo err >&2; }; f | wc -l', ['err', '0']],
+    ['f() { echo err >&2; echo out; }; x=$(f 2>/dev/null); echo "[$x]"', ['[out]']],
+    ['f() { echo err >&2; echo out; }; f > o 2> e; cat e', ['err']],
+    ['f() { ls zz 2>&1; }; f | wc -l', ['1']],
+    ["printf 'a\\nb' | while read l; do echo $l; done", ['a']],
+    ['f() { grep a; }; ls | f', ['a.txt']],
+    ['f() { sort -r | head -n 1; }; ls | f', ['b.txt']],
+  ])('%s', (line, expected) => expect(run(line)).toEqual(expected));
+});
+
 describe('limits of the simulator', () => {
   it.each(['while true; do true; done', 'while true; do echo a; done', 'until false; do for i in 1 2; do touch f$i; done; done', 'f() { while true; do x=1; done; }; f'])('stops %s, and says why once', (line) => {
     const out = run(line);
@@ -122,6 +143,25 @@ describe('limits of the simulator', () => {
   });
   it('a function that calls itself without end is stopped', () => {
     expect(run('f() { f; }; f').join()).toContain('trop de fonctions imbriquées');
+  });
+  it.each<TerminalEnv>(['linux', 'macos'])('deep blocks in a recursive function do not exhaust the stack (%s)', (env) => {
+    for (const [open, close] of [['{ ', '; }'], ['if true; then ', '; fi']]) {
+      const line = `f() { ${open.repeat(18)}f${close.repeat(18)}; }; f`;
+      expect(run(line, env).join()).toContain("s'arrête là");
+      expect(script(`${line}\nbash s.sh`, 'bash s.sh', env).join()).toContain("s'arrête là");
+    }
+  });
+  it.each(['if (( 3 > 2 )); then echo grand; fi; ls', '(( 3 > 10 )); ls', 'for i in 1; do ((i++)); done', '(cd /; pwd)', 'while read a; do echo $a; done <<< "un"'])('says that %s is not simulated, and runs nothing', (line) => {
+    const { lines, newState } = processCommand(inFolder('linux'), line);
+    expect(lines.map((l) => l.type)).toEqual(['info']);
+    expect(run('ls', 'linux', newState)).toEqual(['a.txt  b.txt']);
+  });
+  it('stops a loop that prints without end', () => {
+    const start = Date.now();
+    const out = run('for i in {1..100}; do touch $i; done; for i in {1..800}; do find /; done');
+    expect(out.length).toBeLessThan(25_000);
+    expect(out[out.length - 1]).toContain('plus de 20000 lignes');
+    expect(Date.now() - start).toBeLessThan(4000);
   });
   it('a file cannot grow without end', () => {
     expect(run('echo aaaaaaaaaa > x; for i in {1..50}; do cat x x > y; mv y x; done').join()).toContain("s'arrête là");

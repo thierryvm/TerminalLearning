@@ -236,8 +236,8 @@ const ENGINE: Entry[] = [
     'This way of writing [[ … ]] is not simulated in this practice terminal. It knows ==, !=, -eq, -f and the other simple tests, joined by && or ||.',
   ],
   [
-    'Cette écriture (case, select, for ((…)), & dans une boucle) n\'est pas simulée dans ce terminal d\'entraînement. Elle fonctionne dans un vrai terminal.',
-    'This way of writing it (case, select, for ((…)), & inside a loop) is not simulated in this practice terminal. It works in a real terminal.',
+    'Cette écriture (case, select, ((…)), (…), << ou & dans une boucle) n\'est pas simulée dans ce terminal d\'entraînement. Elle fonctionne dans un vrai terminal.',
+    'This way of writing it (case, select, ((…)), (…), << or & inside a loop) is not simulated in this practice terminal. It works in a real terminal.',
   ],
   [
     'La commande n\'est pas finie : une boucle se termine par done, une condition par fi, une fonction par }. Un vrai terminal attendrait la suite ; ici, écrivez tout sur une seule ligne.',
@@ -305,6 +305,11 @@ const ENGINE: Entry[] = [
   ['(tee: la sortie serait copiée vers {0} — simulation sans stdin)', '(tee: the output would be copied to {0} — simulation without stdin)'],
   ['(aucun job actif dans ce terminal simulé)', '(no active job in this simulated terminal)'],
   ['trop de scripts imbriqués (limite du simulateur)', 'too many nested scripts (simulator limit)'],
+  // zsh puts the name last.
+  ['zsh: trop de scripts imbriqués (limite du simulateur): {0}', 'zsh: too many nested scripts (simulator limit): {0}'],
+  ['zsh: trop de fonctions imbriquées (limite du simulateur): {0}', 'zsh: too many nested functions (simulator limit): {0}'],
+  ['Ce terminal d\'entraînement arrête la boucle : elle a déjà affiché plus de {0} lignes.', 'This practice terminal stops the loop: it has already printed more than {0} lines.'],
+  ['Ce terminal d\'entraînement s\'arrête là : trop de boucles, de conditions ou de fonctions s\'appellent les unes les autres.', 'This practice terminal stops here: too many loops, conditions or functions call one another.'],
   ['trop de fonctions imbriquées (limite du simulateur)', 'too many nested functions (simulator limit)'],
   ["Ce terminal d'entraînement s'arrête là : la commande produit trop de texte.", 'This practice terminal stops here: the command produces too much text.'],
   ['{0}{1}: script interrompu après {2} lignes exécutées (limite du simulateur)', '{0}{1}: script stopped after {2} lines run (simulator limit)'],

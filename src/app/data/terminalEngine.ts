@@ -1965,6 +1965,12 @@ let inPipeline = false;
 let loopTurns = 0;
 const MAX_LOOP_TURNS = 1000;
 const MAX_FUNCTION_DEPTH = 30;
+/** Loops, conditions and functions running inside one another, scripts included: the browser's own stack has an end. */
+const MAX_BLOCK_DEPTH = 100;
+let blockDepth = 0;
+/** Lines printed by the loops of the typed line. */
+let loopLines = 0;
+const MAX_LOOP_LINES = 20_000;
 let functionDepth = 0;
 /** `set -e` in the script being run; commands used as a condition are allowed to fail. */
 let stopOnError = false;
@@ -1973,6 +1979,8 @@ let testDepth = 0;
 let failureAllowed = false;
 /** What the lines read by `read` come from (`… | while read`), null without a pipe or a `<`. */
 let stdinQueue: string[] | null = null;
+/** Its last line has no line end (`printf 'a\nb'`): `read` gives it, and fails. */
+let stdinQueueOpen = false;
 /** The variables each running function declared `local`, as they were before. */
 let localVars: Array<Map<string, { shell?: string; env?: string }>> = [];
 
@@ -2210,7 +2218,8 @@ const FORMATTING_CMDLETS = new Set(['tee-object', 'tee', 'out-file', 'out-string
 let stdinOpenEnded = false;
 
 /** Where a stream goes: the screen, the next command, a file, or nowhere. */
-type Sink = { kind: 'screen' } | { kind: 'pipe' } | { kind: 'null' } | { kind: 'file'; key: string };
+/** `fd`: the stream the screen stands for, which a `2>` or a `|` put around a function still tells apart. */
+type Sink = { kind: 'screen'; fd?: Fd } | { kind: 'pipe' } | { kind: 'null' } | { kind: 'file'; key: string };
 
 interface OpenFile { path: string[]; typed: string; append: boolean; chunks: string[] }
 
@@ -2785,9 +2794,10 @@ function psSortObject(args: string[], input: string[]): { lines: OutputLine[]; s
  * Commands that do not read it run as usual; unknown readers pass the text through.
  */
 function withStdin(input: string[], run: () => CommandOutput): CommandOutput {
-  const outer = stdinQueue;
+  const outer = { stdinQueue, stdinQueueOpen };
   stdinQueue = [...input];
-  try { return run(); } finally { stdinQueue = outer; }
+  stdinQueueOpen = stdinOpenEnded;
+  try { return run(); } finally { ({ stdinQueue, stdinQueueOpen } = outer); }
 }
 
 function runFilter(state: TerminalState, text: string, stdin: string, env: TerminalEnv): CommandOutput {
@@ -3137,7 +3147,7 @@ function runSubstitution(state: TerminalState, command: string, env: TerminalEnv
     ({ substitutions, stdoutIsTerminal, stdoutIsFormatted, stdinOpenEnded, loopDepth } = outer);
     if (loopTurns <= MAX_LOOP_TURNS) jump = outer.jump;
   }
-  const toScreen = (l: OutputLine) => l.type === 'error' || l.type === 'info';
+  const toScreen = (l: OutputLine) => l.type === 'error' || l.type === 'info' || Boolean(l.stderr);
   const text = charge(result.lines.filter((l) => !toScreen(l)).map((l) => l.text).join('\n').replace(/\n+$/, ''));
   substitutions.done.set(command, text);
   substitutions.errors.push(...inner, ...result.lines.filter(toScreen));
@@ -3188,7 +3198,7 @@ function runPipeline(state: TerminalState, stages: Stage[], env: TerminalEnv): P
     // Every command of a pipeline starts in the caller's directory and variables;
     // only the files written by earlier commands are shared.
     const base: TerminalState = i === 0 ? state : { ...state, root: s.root, ...keptOf(s), ...(s.processes ? { processes: s.processes } : {}) };
-    const fds: Record<Fd, Sink> = { 1: isLast ? { kind: 'screen' } : { kind: 'pipe' }, 2: { kind: 'screen' } };
+    const fds: Record<Fd, Sink> = { 1: isLast ? { kind: 'screen', fd: 1 } : { kind: 'pipe' }, 2: { kind: 'screen', fd: 2 } };
     const files = new Map<string, OpenFile>();
     let openError: OutputLine | undefined;
 
@@ -3283,13 +3293,15 @@ function runPipeline(state: TerminalState, stages: Stage[], env: TerminalEnv): P
     // A subshell: its `exit` or its `break` stays in it.
     if (stages.length > 1 && loopTurns <= MAX_LOOP_TURNS) jump = null;
 
+    // What runs inside something else keeps its stream, for a `2>` or a `|` around it.
+    const nested = env !== 'windows' && scriptDepth + substitutionDepth + blockDepth > 0;
     const toPipe: string[] = [];
     for (const line of result.lines) {
       // Simulator notes are for the learner, never part of a stream.
       // Write-Host output goes to the host, past any `>` or `|`.
       const onError = line.type === 'error' || line.stderr;
-      const sink = (line.type === 'info' && !line.stderr) || (result.toHost && !onError) ? { kind: 'screen' as const } : fds[onError ? 2 : 1];
-      if (sink.kind === 'screen') screen.push(line);
+      const sink = (line.type === 'info' && !line.stderr) || (result.toHost && !onError) ? { kind: 'screen' as const, fd: undefined } : fds[onError ? 2 : 1];
+      if (sink.kind === 'screen') screen.push(!nested || !sink.fd || (sink.fd === 2) === Boolean(onError) ? line : sink.fd === 2 ? { ...line, stderr: true } : { text: line.text, type: 'output' });
       else if (sink.kind === 'pipe') toPipe.push(line.text);
       else if (sink.kind === 'file') files.get(sink.key)!.chunks.push(line.text);
     }
@@ -3366,9 +3378,12 @@ function jumpStatus(state: TerminalState, text: string, env: TerminalEnv): numbe
   return /^-?\d+$/.test(asked) ? ((Number(asked) % 256) + 256) % 256 : 2;
 }
 
-const UNSUPPORTED_BLOCK_NOTE: OutputLine = { text: "Cette écriture (case, select, for ((…)), & dans une boucle) n'est pas simulée dans ce terminal d'entraînement. Elle fonctionne dans un vrai terminal.", type: 'info' };
+const UNSUPPORTED_BLOCK_NOTE: OutputLine = { text: "Cette écriture (case, select, ((…)), (…), << ou & dans une boucle) n'est pas simulée dans ce terminal d'entraînement. Elle fonctionne dans un vrai terminal.", type: 'info' };
 const UNFINISHED_BLOCK_NOTE: OutputLine = { text: 'La commande n\'est pas finie : une boucle se termine par done, une condition par fi, une fonction par }. Un vrai terminal attendrait la suite ; ici, écrivez tout sur une seule ligne.', type: 'info' };
 const TOO_MANY_TURNS_NOTE: OutputLine = { text: `Ce terminal d'entraînement arrête la boucle après ${MAX_LOOP_TURNS} tours. Si elle devait finir seule, vérifiez sa condition : elle reste toujours vraie.`, type: 'info' };
+
+const TOO_MANY_LINES_NOTE: OutputLine = { text: `Ce terminal d'entraînement arrête la boucle : elle a déjà affiché plus de ${MAX_LOOP_LINES} lignes.`, type: 'info' };
+const TOO_DEEP_NOTE: OutputLine = { text: "Ce terminal d'entraînement s'arrête là : trop de boucles, de conditions ou de fonctions s'appellent les unes les autres.", type: 'info' };
 
 /** A mistake in the loops and conditions of a line, read before anything runs. */
 function blockMistake(line: string, env: TerminalEnv): { note: OutputLine; status: number } | null {
@@ -3384,12 +3399,21 @@ function blockMistake(line: string, env: TerminalEnv): { note: OutputLine; statu
 function runCompound(state: TerminalState, text: string, env: TerminalEnv): CommandOutput {
   const block = readBlock(text, shellOf(env));
   if (!block) return { lines: [UNSUPPORTED_BLOCK_NOTE], newState: state, status: 1 };
+  if (blockDepth >= MAX_BLOCK_DEPTH) return { lines: [TOO_DEEP_NOTE], newState: state, status: 1 };
   const isLoop = block.kind === 'for' || block.kind === 'while';
+  blockDepth++;
   if (isLoop) loopDepth++;
   try {
     return runBlock(state, block, {
       run: (s, command) => {
         const out = runLine(s, command, env);
+        // Counted where they are printed, not again in each loop around.
+        if (loopDepth > 0 && !startsBlock(command)) loopLines += out.lines.length;
+        if (loopLines > MAX_LOOP_LINES && loopTurns <= MAX_LOOP_TURNS) {
+          loopTurns = MAX_LOOP_TURNS + 1;
+          jump = { kind: 'exit' };
+          return { ...out, lines: [...out.lines, TOO_MANY_LINES_NOTE] };
+        }
         if (!jump && stopsScript(statusOf(out))) jump = { kind: 'exit' };
         return out;
       },
@@ -3415,11 +3439,17 @@ function runCompound(state: TerminalState, text: string, env: TerminalEnv): Comm
       append: appendOutput,
     });
   } finally {
+    blockDepth--;
     if (isLoop) loopDepth--;
   }
 }
 
-const READS_STDIN = new Set(['cat', 'sort', 'uniq', 'wc', 'head', 'tail']);
+const READS_STDIN = new Set(['cat', 'sort', 'uniq', 'wc', 'head', 'tail', 'cut']);
+/** Whether a command is given no file: it reads what comes in. */
+function readsStdin(cmd: string, args: string[]): boolean {
+  const operands = args.filter((a) => !a.startsWith('-') && !/^\d+$/.test(a));
+  return cmd === 'grep' ? operands.length === 1 && !args.some((a) => /^-\w*[rRef]|^--r/.test(a)) : READS_STDIN.has(cmd) && !operands.length;
+}
 const isPositional = (name: string): boolean => /^(?:[1-9#@*]|@list)$/.test(name);
 
 /** Calls a function of bash or zsh: its arguments and its `local` variables last as long as it does. */
@@ -3489,7 +3519,7 @@ function runRead(state: TerminalState, args: string[]): CommandOutput {
     }
     s = withVariable(s, name, value);
   });
-  return { lines: [], newState: s, status: line === undefined ? 1 : 0 };
+  return { lines: [], newState: s, status: line === undefined || (stdinQueueOpen && !stdinQueue.length) ? 1 : 0 };
 }
 
 /** A full command line: `a && b; c | d > f`. */
@@ -3522,10 +3552,11 @@ function runLine(state: TerminalState, typed: string, env: TerminalEnv): Command
       const left = jumpStatus(state, line, env);
       if (left !== null) return finished({ lines: [], newState: state, status: left });
       const result = runSimple(state, line, env);
-      failureAllowed = false;
+      // `if …; then false && x; fi`: what was allowed inside a block still is after it, unlike a function.
+      if (!startsBlock(line)) failureAllowed = false;
       return finished(substitutions.errors.length ? { ...result, status: statusOf(result), lines: [...substitutions.errors, ...result.lines] } : result);
     }
-    for (const item of parsed.list) {
+    for (const [index, item] of parsed.list.entries()) {
       if (item.op === '&&' && status !== 0) { allowed = true; continue; }
       if (item.op === '||' && status === 0) continue;
       allowed = false;
@@ -3534,7 +3565,17 @@ function runLine(state: TerminalState, typed: string, env: TerminalEnv): Command
       const left = item.stages.length === 1 ? jumpStatus(s, item.stages[0].text, env) : null;
       if (left !== null) { status = left; break; }
       const negated = env !== 'windows' && /^!\s/.test(item.stages[0].text);
-      const r = runPipeline(s, negated ? [{ ...item.stages[0], text: item.stages[0].text.slice(1).trim() }, ...item.stages.slice(1)] : item.stages, env);
+      // `f || …`, `! f`: a condition, inside the function as well.
+      const next = parsed.list[index + 1]?.op;
+      const isTest = negated || next === '&&' || next === '||';
+      if (isTest) testDepth++;
+      let r: PipelineResult;
+      try {
+        r = runPipeline(s, negated ? [{ ...item.stages[0], text: item.stages[0].text.slice(1).trim() }, ...item.stages.slice(1)] : item.stages, env);
+      } finally {
+        if (isTest) testDepth--;
+      }
+      if (item.stages.length === 1 && env !== 'windows' && startsBlock(item.stages[0].text)) allowed = failureAllowed;
       if (negated) { r.status = r.status ? 0 : 1; allowed = true; }
       if (r.clear) { screen = []; clear = true; }
       screen = appendOutput(screen, open && !r.clear, r.lines);
@@ -4355,7 +4396,7 @@ function processLine(state: TerminalState, input: string, env: TerminalEnv): Com
   windowsPaths = env === 'windows';
   let result: CommandOutput;
   // A line can run others (`sudo`, `xargs`, scripts): they share its budget.
-  if (lineDepth === 0) { charged = commandsRun = loopTurns = 0; jump = null; }
+  if (lineDepth === 0) { charged = commandsRun = loopTurns = loopLines = 0; jump = null; }
   lineDepth++;
   try {
     result = runLine(newState, code, env);
@@ -4782,7 +4823,7 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
   if (env === 'linux' && parts[0] !== cmd && !/[-/\\]/.test(parts[0])) return commandNotFound(parts[0], newState);
 
   // A command without a file, inside `… | while read …` or a function that is piped to, takes the lines that are left.
-  if (stdinQueue && parts.length === 1 && READS_STDIN.has(cmd ?? '')) {
+  if (stdinQueue && readsStdin(cmd ?? '', parts.slice(1))) {
     const rest = stdinQueue.splice(0).join('\n');
     return runFilter(newState, trimmed, rest, env);
   }
