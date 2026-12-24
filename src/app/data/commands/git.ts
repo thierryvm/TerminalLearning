@@ -1,3 +1,4 @@
+import { STAR, starSource } from './starPattern';
 import { currentAccount } from './account';
 import type { TerminalState, TerminalEnv, CommandOutput, OutputLine, GitCommit, GitState, DirectoryNode, FSNode } from './types';
 import {
@@ -614,7 +615,7 @@ function globMatch(pattern: string, name: string): boolean {
   let re = '';
   for (let i = 0; i < pattern.length; i++) {
     const c = pattern[i];
-    if (c === '*') re += '.*';
+    if (c === '*') re += STAR;
     else if (c === '?') re += '.';
     else if (c === '\\' && i + 1 < pattern.length) re += quote(pattern[++i]);
     else if (c === '[') {
@@ -647,7 +648,7 @@ function globMatch(pattern: string, name: string): boolean {
       i = j;
     } else re += quote(c);
   }
-  return new RegExp(`^${re}$`).test(name);
+  return new RegExp(`^${starSource(re)}$`).test(name);
 }
 
 interface Options {
@@ -2402,8 +2403,8 @@ export function handleGit(
       if (!inRepo()) return notARepo();
       const g = newState.git!;
       const o = parseOptions(args.slice(1));
-      const known = new Set(['u', 'q']);
-      const knownLong = new Set(['set-upstream', 'quiet']);
+      const known = new Set(['u', 'q', 'f']);
+      const knownLong = new Set(['set-upstream', 'quiet', 'force', 'force-with-lease']);
       const other = [...o.short].find((c) => !known.has(c)) ?? [...o.long.keys()].find((k) => !knownLong.has(k));
       if (other) return notSimulated(`L'option ${other.length === 1 ? '-' : '--'}${other} de git push`, newState);
       const setUpstream = o.short.has('u') || o.long.has('set-upstream');
@@ -2435,11 +2436,12 @@ export function handleGit(
       const [srcTyped, dstTyped] = refspec.includes(':') ? refspec.split(':') : [refspec, refspec];
       const src = srcTyped === 'HEAD' ? g.branch : srcTyped;
       const dst = dstTyped === 'HEAD' ? g.branch : dstTyped;
-      const tip = g.refs?.[src];
+      const tip = Object.prototype.hasOwnProperty.call(g.refs ?? {}, src) ? g.refs?.[src] : undefined;
       if (!tip) return fail(1, `error: src refspec ${srcTyped} does not match any`, `error: failed to push some refs to '${url}'`);
       const key = `${remote}/${dst}`;
       // What the remote holds, which a colleague may have moved since our last fetch.
-      const old = serverBranches(remote)[dst];
+      const onServer = serverBranches(remote);
+      const old = Object.prototype.hasOwnProperty.call(onServer, dst) ? onServer[dst] : undefined;
       const tracking = setUpstream ? [{ text: `branch '${src}' set up to track '${key}'.`, type: 'output' as const }] : [];
       const upstream = setUpstream ? { ...g.upstream, [src]: key } : g.upstream;
       const pushed = {
@@ -2450,7 +2452,19 @@ export function handleGit(
         setGit({ ...g, ...pushed, upstream });
         return { lines: [{ text: 'Everything up-to-date', type: 'output' }, ...tracking], newState };
       }
-      if (old && !isAncestor(g.objects ?? {}, old, tip)) {
+      const lease = o.long.has('force-with-lease');
+      // The lease holds when the server is still where our last fetch saw it.
+      const stale = lease && !o.short.has('f') && !o.long.has('force') && old !== undefined && old !== g.remoteRefs?.[key];
+      const forced = !stale && (lease || o.short.has('f') || o.long.has('force'));
+      if (stale) {
+        return {
+          lines: [{ text: `To ${url}`, type: 'output' }, err(pushLine('!', '[rejected]', srcTyped, dst, ' (stale info)')), err(`error: failed to push some refs to '${url}'`)],
+          newState,
+          status: 1,
+        };
+      }
+      const rewrites = old !== undefined && !isAncestor(g.objects ?? {}, old, tip);
+      if (rewrites && !forced) {
         // A commit this repository never fetched: git asks to fetch first.
         const objects = g.objects ?? {};
         const known = [...Object.values(g.refs ?? {}), ...Object.values(g.remoteRefs ?? {})].some((h) => ancestors(objects, h).has(old));
@@ -2472,7 +2486,7 @@ export function handleGit(
         lines: [
           ...hint.map((text) => ({ text, type: 'output' as const })),
           { text: `To ${url}`, type: 'output' },
-          { text: old ? pushLine(' ', `${short(old)}..${short(tip)}`, srcTyped, dst) : pushLine('*', '[new branch]', srcTyped, dst), type: 'output' },
+          { text: rewrites ? pushLine('+', `${short(old)}...${short(tip)}`, srcTyped, dst, ' (forced update)') : old ? pushLine(' ', `${short(old)}..${short(tip)}`, srcTyped, dst) : pushLine('*', '[new branch]', srcTyped, dst), type: 'output' },
           ...tracking,
         ],
         newState,

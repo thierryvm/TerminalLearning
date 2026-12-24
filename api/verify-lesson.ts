@@ -209,12 +209,20 @@ export const EXAM_IDS: ReadonlySet<string> = new Set([
   'admin-systeme-devops-n2',
   'cybersecurite-n2',
   'hacking-ethique-n2',
+  'data-n3',
+  'creatifs-bureautique-n3',
+  'enseignants-etudiants-n3',
+  'developpeur-n3',
+  'cybersecurite-n3',
+  'hacking-ethique-n3',
 ]);
 /** The épreuves of the server paths exist on Linux only; the others on the three systems. */
 export const LINUX_ONLY_EXAMS: ReadonlySet<string> = new Set([
   'admin-systeme-devops-n2',
   'cybersecurite-n2',
   'hacking-ethique-n2',
+  'cybersecurite-n3',
+  'hacking-ethique-n3',
 ]);
 const MAX_ATTEMPT = 9999;
 

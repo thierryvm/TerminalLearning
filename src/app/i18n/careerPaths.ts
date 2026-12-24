@@ -259,9 +259,7 @@ export const CAREER_PATHS_EN: Record<string, CareerPathText> = {
       'See the attack from the other side: the traces you leave, and how a defender finds you.',
       'Read a machine from the network, unmask a fake sender or a fake server, then close the doors.',
     ],
-    upcoming: [
-      'Privilege escalation and report exam, then the certificate',
-    ],
+    upcoming: ['Certificate of the path'],
     mission: {
       title: 'The small business server',
       pitch: "With the client's written authorisation, capture the flags on their server, fix every flaw, then write the report.",
@@ -323,7 +321,7 @@ export const CAREER_PATHS_EN: Record<string, CareerPathText> = {
       'Copy or rename two hundred photos at once, after a dry run.',
       'Correct a client list, take two columns out of it and add them up, without opening a spreadsheet.',
     ],
-    upcoming: ['Level 3 exam, on your own'],
+    upcoming: [],
     mission: {
       title: '200 photos to rename before noon',
       pitch: 'Rename and tidy a folder of fictional photos in a few commands.',
@@ -349,7 +347,7 @@ export const CAREER_PATHS_EN: Record<string, CareerPathText> = {
       'Go from a typed command to a first program.',
       'Choice and repetition, the two ideas at the heart of any programming course.',
     ],
-    upcoming: ['Final mission, which opens the next stage', 'Challenge of the week for classes'],
+    upcoming: ['Challenge of the week for classes'],
     mission: {
       title: 'One mission a week',
       pitch: 'A short challenge, the same for the whole class, with no hints.',

@@ -125,11 +125,10 @@ export const CYBERSECURITE: CareerReferential = {
       id: 'mission-connexions-de-la-nuit',
       level: 'autonome',
       statement: 'Mener seul l’enquête « Qui s’est connecté cette nuit ? » : tentatives suspectes, compte touché, mesures prises, résumé écrit.',
-      lessons: [],
+      lessons: ['journaux/force-brute', 'journaux/mission-enquete', 'securite-offensive/durcir-une-machine'],
       commands: [],
       objectives: [],
       practice: 'Trier une alerte et l’expliquer clairement est le quotidien d’un analyste débutant.',
-      availableWhen: 'l’épreuve défensive',
     },
   ],
   beyond: [

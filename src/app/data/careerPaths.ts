@@ -253,9 +253,7 @@ export const CAREER_PATHS: readonly CareerPath[] = [
       { moduleId: 'journaux', lessons: ['lire-un-journal', 'connexions', 'force-brute', 'journal-web', 'mission-enquete'], why: 'Voir l’attaque depuis l’autre côté : les traces que tu laisses, et comment un défenseur te retrouve.' },
       { moduleId: 'securite-reseau', lessons: ['adresses-reseau', 'ports-exposes', 'dns-domaines-trompeurs', 'empreinte-serveur', 'pare-feu', 'mission-reseau'], why: 'Lire une machine depuis le réseau, démasquer un faux expéditeur ou un faux serveur, puis refermer les portes.' },
     ],
-    upcoming: [
-      'Épreuve Élévation et rapport, puis certificat',
-    ],
+    upcoming: ['Certificat du parcours'],
     mission: {
       title: 'Le serveur de la PME',
       pitch: 'Avec l’autorisation écrite du client, capturer les drapeaux de son serveur, réparer chaque faille, puis rédiger le rapport.',
@@ -335,10 +333,10 @@ export const CAREER_PATHS: readonly CareerPath[] = [
       { moduleId: 'lecture', lessons: ['cat', 'wc', 'sort'], why: 'Vérifier le contenu d’un fichier texte, puis trier une liste et ses doublons.' },
       { moduleId: 'redirection', lessons: ['redirection-sortie'], why: 'Créer une liste de fichiers et la garder.' },
       { moduleId: 'variables', lessons: ['scripts'], why: 'Écrire et lancer un premier script, avant de lui faire répéter des gestes.' },
-      { moduleId: 'scripts', lessons: ['conditions', 'boucles', 'renommer'], why: 'Copier ou renommer deux cents photos d’un coup, après un essai à blanc.' },
+      { moduleId: 'scripts', lessons: ['conditions', 'boucles', 'arguments', 'renommer'], why: 'Copier ou renommer deux cents photos d’un coup, après un essai à blanc.' },
       { moduleId: 'donnees', lessons: ['remplacer', 'colonnes', 'calculer'], why: 'Corriger une liste de clients, en sortir deux colonnes et faire un total, sans ouvrir de tableur.' },
     ],
-    upcoming: ['Épreuve du niveau 3, en autonomie'],
+    upcoming: [],
     mission: {
       title: '200 photos à renommer avant midi',
       pitch: 'Renommer et ranger un dossier de photos fictives en quelques commandes.',
@@ -372,7 +370,7 @@ export const CAREER_PATHS: readonly CareerPath[] = [
       { moduleId: 'variables', lessons: ['scripts'], why: 'Passer d’une commande tapée à un premier programme.' },
       { moduleId: 'scripts', lessons: ['conditions', 'boucles'], why: 'Le choix et la répétition, les deux idées au cœur de tout cours de programmation.' },
     ],
-    upcoming: ['Mission finale, qui ouvre la suite', 'Défi de la semaine pour les classes'],
+    upcoming: ['Défi de la semaine pour les classes'],
     mission: {
       title: 'Une mission par semaine',
       pitch: 'Un défi court, le même pour toute la classe, sans indice.',

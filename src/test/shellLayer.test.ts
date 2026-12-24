@@ -80,7 +80,8 @@ describe('shell syntax — parseCommandLine', () => {
 
 describe('redirections — standard output', () => {
   it('> sends any command output to the file, nothing on screen', () => {
-    const listing = entries('linux').join('\n');
+    // bash and zsh create the file before `ls` runs: it finds its own name.
+    const listing = [...entries('linux'), 'liste.txt'].sort((a, b) => a.localeCompare(b, 'en')).join('\n');
     const { state, last } = run('linux', 'ls > liste.txt');
     expect(last).toEqual([]);
     expect(cat(state, 'liste.txt')).toBe(listing);

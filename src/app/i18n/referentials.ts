@@ -113,7 +113,6 @@ export const REFERENTIALS_EN: Record<string, CompetencyText> = {
   'mission-connexions-de-la-nuit': {
     statement: 'Run the "Who logged in last night?" investigation on your own: suspicious attempts, account affected, measures taken, written summary.',
     practice: 'Triaging an alert and explaining it clearly is the daily work of a junior analyst.',
-    availableWhen: 'the defensive exam',
   },
   // IT support
   'se-debrouiller-sur-tout-poste': {
@@ -191,7 +190,6 @@ export const REFERENTIALS_EN: Record<string, CompetencyText> = {
   'mission-200-photos': {
     statement: 'Process a folder of fictional photos on your own: safety copy, renaming, tidying, delivery list.',
     practice: 'A clean delivery, repeated on every project without a second thought.',
-    availableWhen: 'the exam at the end of the path',
   },
   // Starting your computing studies
   'aborder-un-terminal': {

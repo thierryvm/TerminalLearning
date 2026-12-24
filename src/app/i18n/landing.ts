@@ -367,10 +367,10 @@ export const LANDING_CONTENT_EN = {
     {
       group: 'Paths and classes',
       items: [
-        '8 career paths, linked to the lessons that matter for each',
+        '8 paths, one of them to start your computing studies: what to do, when and why',
         'The whole site and app in French and English',
-        'A teacher space on request: classes, invitation code, assignments',
-        'Hint-free tests to pass levels 1 and 2 of every career path',
+        'A teacher space on request: classes, invitation code, assignments, and a guide to using it with a class',
+        'Hint-free tests to pass levels 1 and 2 of every career path, and level 3 of six of them',
         'Passed lessons verified by the server, visible to the teacher',
         'Teacher evaluations and a certificate to share',
       ],
@@ -389,15 +389,15 @@ export const LANDING_CONTENT_EN = {
     {
       group: 'Career paths that certify',
       items: [
-        'Level 3 tests, the most demanding, for the 8 careers',
+        'Level 3, the most demanding, for IT support and system administration',
         'A certificate when a level is passed',
       ],
     },
     {
       group: 'Moodle for schools',
       items: [
-        'Launch Terminal Learning from a Moodle course, account and class linked (ready, not open yet)',
-        'Results sent back to the Moodle gradebook',
+        'Launch Terminal Learning from a Moodle course, account and class linked: open, in its trial phase',
+        'Results sent back to the Moodle gradebook, also in its trial phase',
       ],
     },
     {
@@ -406,7 +406,15 @@ export const LANDING_CONTENT_EN = {
         'The nano and vim editors',
         'Troubleshooting a Windows computer',
         'Administering a Linux system',
+        'A first lesson in real Python, in the Data & calculations module',
         'A mission with no hints at the end of each module (live: Files, Reading, Scripts, Data, Logs, Network security)',
+      ],
+    },
+    {
+      group: 'Listening to you',
+      items: [
+        'A written reply to every report, and a notice when it is taken into account',
+        'The same careful design on every page of the app',
       ],
     },
     {
@@ -425,6 +433,10 @@ export const LANDING_CONTENT_EN = {
         'Other course platforms (Canvas…)',
         'Recognised skill badges',
       ],
+    },
+    {
+      group: 'Being studied',
+      items: ['A real Linux machine in your browser, to practise on a real system (no date yet)'],
     },
   ],
   forTeachers: [

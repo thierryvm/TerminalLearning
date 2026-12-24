@@ -9,7 +9,7 @@ import { psSplit } from './psSyntax';
  */
 
 /** A keyword where a command starts; after a `|`, `foreach` is a cmdlet's other name. */
-const KEYWORD = /(?:^|[;{}\n]\s*)(?:if|elseif|else|foreach|for|while|do|switch|function|param|try|catch|finally|trap|class|break|continue|return)(?=[\s({;]|$)/i;
+const KEYWORD = /(?:^|[;{}\n]\s*)(?:if|elseif|else|foreach|for|while|do|switch|function|param|try|catch|finally|trap|class|break|continue|return|throw|write-error)(?=[\s({;]|$)/i;
 /** PowerShell's own variables, and those the engine answers for itself. */
 const NAMED = String.raw`(?!(?:env|home|pwd|profile|host|psversiontable|psstyle|psscriptroot|error|input|matches|pid|true|false|null)\b)[A-Za-z_]\w*`;
 const ASSIGNS = new RegExp(String.raw`(?:^|[;{\n]\s*)(?:\$${NAMED}\s*(?:=|[-+*/%]=|\+\+|--)|\$null\s*=|(?:\+\+|--)\$)`, 'i');

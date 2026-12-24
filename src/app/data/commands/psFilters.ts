@@ -1,3 +1,4 @@
+import { STAR, starSource } from './starPattern';
 import type { OutputLine } from './types';
 
 /**
@@ -16,7 +17,7 @@ function wildcardRegex(pattern: string, caseSensitive: boolean): RegExp {
   for (let i = 0; i < pattern.length; i++) {
     const c = pattern[i];
     if (c === '`' && i + 1 < pattern.length) re += pattern[++i].replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
-    else if (c === '*') re += '.*';
+    else if (c === '*') re += STAR;
     else if (c === '?') re += '.';
     else if (c === '[') {
       const close = pattern.indexOf(']', i + 1);
@@ -24,7 +25,7 @@ function wildcardRegex(pattern: string, caseSensitive: boolean): RegExp {
       else { re += `[${pattern.slice(i + 1, close).replace(/\\/g, '\\\\')}]`; i = close; }
     } else re += c.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
   }
-  return new RegExp(`^${re}$`, caseSensitive ? 's' : 'is');
+  return new RegExp(`^${starSource(re)}$`, caseSensitive ? 's' : 'is');
 }
 
 const COMPARISONS = ['eq', 'ne', 'gt', 'ge', 'lt', 'le', 'like', 'notlike', 'match', 'notmatch'] as const;

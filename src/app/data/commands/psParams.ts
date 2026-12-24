@@ -55,6 +55,16 @@ export const GET_CHILD_ITEM: PsCmdlet = {
   positions: ['Path', 'Filter'],
 };
 
+export const JOIN_PATH: PsCmdlet = {
+  name: 'Join-Path',
+  own: [
+    { name: 'Path', aliases: ['PSPath'], type: STRING_ARRAY }, { name: 'ChildPath', type: 'System.String' }, { name: 'AdditionalChildPath', type: STRING_ARRAY },
+    { name: 'Resolve' }, CREDENTIAL,
+  ],
+  fileSystem: [],
+  positions: ['Path', 'ChildPath', 'AdditionalChildPath'],
+};
+
 export const REMOVE_ITEM: PsCmdlet = {
   name: 'Remove-Item',
   own: [...PATH_PARAMS, ...FILTER_PARAMS, { name: 'Recurse' }, { name: 'Force' }, CREDENTIAL],

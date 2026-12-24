@@ -165,7 +165,6 @@ export const COMPETENCIES_EN: Record<string, CompetencyText> = {
   'mission-livrer-une-fonctionnalite': {
     statement: 'Deliver a feature end to end on your own: branch, clean commits, protected secrets, resolved conflict, check script, contribution ready for review.',
     practice: "It is a junior developer's typical day in a team.",
-    availableWhen: 'the level 3 exam of the path',
   },
   'explorer-un-gros-fichier': {
     statement: 'Explore a data file too big for a spreadsheet: number of lines, header, first and last lines.',
@@ -255,7 +254,6 @@ export const COMPETENCIES_EN: Record<string, CompetencyText> = {
   'mission-serveur-pme': {
     statement: "Run on your own an authorised test on a small business's fictional server: capture the flags, fix every flaw, write the report (scope, findings, severity, fixes).",
     practice: 'A penetration test is only worth its report: what was found, how serious it is and how to fix it.',
-    availableWhen: 'the Reconnaissance and Escalation exams',
   },
 };
 
