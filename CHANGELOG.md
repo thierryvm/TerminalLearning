@@ -5,6 +5,16 @@
 
 ---
 
+## ⚡ 24 décembre 2026 — Des pages qui gardent leurs fichiers
+
+*Vitesse · classes · réglage du site*
+
+**Le défi :** à chaque page ouverte, le navigateur redemandait une cinquantaine de fichiers déjà reçus. Une règle générale écrasait celle qui devait les garder. En ouvrant beaucoup de pages très vite depuis une même adresse, comme une classe pourrait le faire, le site finissait par refuser des demandes.
+
+**La décision :** les fichiers dont le nom change à chaque version restent une semaine dans le navigateur. Les pages, elles, sont toujours redemandées : une nouveauté se voit tout de suite.
+
+**L'impact :** les pages suivantes s'ouvrent sans redemander ces fichiers, et un test empêche la règle de se perdre à nouveau.
+
 ## 📜 24 décembre 2026 — Un niveau, une preuve
 
 *Attestation · niveaux des parcours métier · migration 059 · français et anglais*
