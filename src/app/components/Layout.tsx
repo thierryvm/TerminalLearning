@@ -18,7 +18,7 @@ export function Layout() {
   const { selectedEnv } = useEnvironment();
   // A page with its own top bar (the lesson) takes the menu button into it on a phone.
   const [ownTopBar, setOwnTopBar] = useState(false);
-  const chrome = useMemo<LayoutChrome>(() => ({ openMenu: () => setSidebarOpen(true), setOwnTopBar }), []);
+  const chrome = useMemo<LayoutChrome>(() => ({ openMenu: () => setSidebarOpen(true), news, setOwnTopBar }), [news]);
 
   return (
     // The colour of the chosen system lights every page of the app (titles, cards).

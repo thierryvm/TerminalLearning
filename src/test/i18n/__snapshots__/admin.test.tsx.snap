@@ -91,6 +91,7 @@ exports[`supervision pages: every text has its English > leaves every French wor
     "loading": "Chargement…",
     "metaDescription": "Bugs, suggestions et questions des utilisateurs de Terminal Learning. Accès réservé super_admin.",
     "metaTitle": "Signalements — Terminal Learning",
+    "openPage": "Lire et répondre",
     "reply": {
       "cancel": "Annuler",
       "edit": "Modifier la réponse",
@@ -209,6 +210,7 @@ exports[`supervision pages: every text has its English > leaves every French wor
     "loading": "Chargement…",
     "metaDescription": "Bugs, suggestions et questions des utilisateurs de Terminal Learning. Accès réservé super_admin.",
     "metaTitle": "Signalements — Terminal Learning",
+    "openPage": "Lire et répondre",
     "reply": {
       "cancel": "Annuler",
       "edit": "Modifier la réponse",

@@ -136,7 +136,7 @@ function LessonTopBar({ mod, lesson, lessonIndex, children }: {
   }, [setOwnTopBar]);
   return (
     <div className="shrink-0 min-h-14 border-b border-[var(--github-border-primary)] bg-[var(--github-border-secondary)] px-3 sm:px-4 py-2 lg:py-3 flex items-center gap-2 sm:gap-3">
-      {chrome && <MenuButton onClick={chrome.openMenu} />}
+      {chrome && <MenuButton onClick={chrome.openMenu} news={chrome.news} />}
       <Button
         type="button"
         variant="nav-link"

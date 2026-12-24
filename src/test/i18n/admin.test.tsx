@@ -60,7 +60,7 @@ const analytics = vi.hoisted(() => ({
 }));
 vi.mock('@/lib/hooks/useAdminAnalytics', () => ({ useAdminAnalytics: () => analytics }));
 
-const waiting = vi.hoisted(() => ({ count: 0 }));
+const waiting = vi.hoisted(() => ({ count: 0 as number | null }));
 vi.mock('@/lib/hooks/useOpenTickets', () => ({ useOpenTickets: () => waiting.count }));
 
 vi.mock('@/lib/hooks/useTeacherClasses', () => ({
@@ -393,6 +393,12 @@ describe('« Panneau administrateur »: same page, other words', () => {
     const busy = await sameInBoth('admin');
     expect(busy.frWords).toContain('2 signalements à traiter');
     expect(busy.text).toContain('2 reports to handle');
+    cleanup();
+    // Not known yet, or not readable: never « nothing is waiting ».
+    waiting.count = null;
+    const unknown = await sameInBoth('admin');
+    expect(unknown.text).toContain('Read and reply');
+    expect(unknown.text).not.toContain('No report is waiting.');
   });
 
   it('draws the waiting, failed and empty states', async () => {

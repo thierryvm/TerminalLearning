@@ -39,18 +39,18 @@ describe('countOpenTickets', () => {
     expect(h.eq).toHaveBeenCalledWith('status', 'open');
   });
 
-  it('gives 0 when the database refuses or cannot be reached', async () => {
+  it('says it does not know when the database refuses or cannot be reached', async () => {
     h.eq.mockResolvedValueOnce({ count: null, error: { message: 'denied' } });
-    expect(await countOpenTickets()).toBe(0);
+    expect(await countOpenTickets()).toBeNull();
     h.eq.mockRejectedValueOnce(new Error('offline'));
-    expect(await countOpenTickets()).toBe(0);
+    expect(await countOpenTickets()).toBeNull();
   });
 });
 
 describe('useOpenTickets', () => {
   it('asks nothing for anyone but the super_admin', () => {
     const { result } = renderHook(() => useOpenTickets(false));
-    expect(result.current).toBe(0);
+    expect(result.current).toBeNull();
     expect(h.from).not.toHaveBeenCalled();
   });
 
@@ -66,7 +66,7 @@ describe('useOpenTickets', () => {
     const { result, rerender } = renderHook(({ admin }) => useOpenTickets(admin), { initialProps: { admin: true } });
     await waitFor(() => expect(result.current).toBe(2));
     rerender({ admin: false });
-    expect(result.current).toBe(0);
+    expect(result.current).toBeNull();
   });
 });
 

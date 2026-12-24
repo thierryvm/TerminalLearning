@@ -6,5 +6,5 @@ import { useSignedInCount } from '@/lib/hooks/useSignedInCount';
 import { countTicketUpdates, TICKETS_SEEN_EVENT } from '@/lib/support/ticketUpdates';
 
 export function useTicketUpdates(): number {
-  return useSignedInCount(countTicketUpdates, TICKETS_SEEN_EVENT);
+  return useSignedInCount(countTicketUpdates, TICKETS_SEEN_EVENT) ?? 0;
 }

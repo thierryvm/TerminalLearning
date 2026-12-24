@@ -143,6 +143,9 @@ export function useSupportTickets(): UseSupportTicketsResult {
   const ticketsRef = useRef<SupportTicket[]>([]);
   useEffect(() => { ticketsRef.current = tickets; }, [tickets]);
 
+  // Counts the starts and ends of changes: a list read around one of them may be older.
+  const changesRef = useRef(0);
+
   const refresh = useCallback(async () => {
     if (!userId || !supabase) {
       setTickets([]);
@@ -169,6 +172,27 @@ export function useSupportTickets(): UseSupportTicketsResult {
     /* eslint-enable react-hooks/set-state-in-effect */
   }, [initialized, refresh]);
 
+  // Back on the tab (often from the e-mail of a new report): the list is read again
+  // in place, without the loading state that would close a reply being written.
+  useEffect(() => {
+    if (!initialized || !userId) return;
+    const onVisible = async () => {
+      if (document.visibilityState !== 'visible') return;
+      const before = changesRef.current;
+      try {
+        const latest = await fetchTickets();
+        if (isMountedRef.current && changesRef.current === before) {
+          setTickets(latest);
+          setError(null);
+        }
+      } catch {
+        // The list already on screen stays.
+      }
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [initialized, userId]);
+
   const updateStatus = useCallback(
     async (id: string, next: SupportTicketStatus): Promise<boolean> => {
       if (!user || !supabase) {
@@ -180,6 +204,7 @@ export function useSupportTickets(): UseSupportTicketsResult {
       if (updatingIdRef.current || deletingIdRef.current) return false;
 
       updatingIdRef.current = id;
+      changesRef.current += 1;
       setUpdatingId(id);
       setError(null);
 
@@ -223,6 +248,7 @@ export function useSupportTickets(): UseSupportTicketsResult {
         return false;
       } finally {
         updatingIdRef.current = null;
+        changesRef.current += 1;
         if (isMountedRef.current) setUpdatingId(null);
       }
     },
@@ -238,6 +264,7 @@ export function useSupportTickets(): UseSupportTicketsResult {
       if (deletingIdRef.current || updatingIdRef.current) return false;
 
       deletingIdRef.current = id;
+      changesRef.current += 1;
       setDeletingId(id);
       setError(null);
 
@@ -265,6 +292,7 @@ export function useSupportTickets(): UseSupportTicketsResult {
         return false;
       } finally {
         deletingIdRef.current = null;
+        changesRef.current += 1;
         if (isMountedRef.current) setDeletingId(null);
       }
     },
@@ -276,6 +304,7 @@ export function useSupportTickets(): UseSupportTicketsResult {
       if (!user || !supabase) return false;
       const text = reply.trim();
       if (text.length > REPLY_MAX) return false;
+      changesRef.current += 1;
       const show = (saved: SupportTicket) => {
         if (isMountedRef.current) setTickets((prev) => prev.map((t) => (t.id === id ? saved : t)));
       };
@@ -306,6 +335,8 @@ export function useSupportTickets(): UseSupportTicketsResult {
         return true;
       } catch {
         return false;
+      } finally {
+        changesRef.current += 1;
       }
     },
     [user],

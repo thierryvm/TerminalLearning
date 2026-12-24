@@ -23,7 +23,7 @@ export function TicketsShortcut() {
       <span className="tl-icon-tile" style={accentStyle('amber')} aria-hidden="true"><LifeBuoy size={18} /></span>
       <span className="min-w-0 flex-1">
         <span className="block text-base font-semibold text-[var(--github-text-primary)]">{t.heading}</span>
-        <span className="block text-sm text-[var(--github-text-secondary)]">{t.waiting(open)}</span>
+        <span className="block text-sm text-[var(--github-text-secondary)]">{open === null ? t.openPage : t.waiting(open)}</span>
       </span>
       <ArrowRight size={16} className="shrink-0 text-[var(--github-text-secondary)]" aria-hidden="true" />
     </Link>
