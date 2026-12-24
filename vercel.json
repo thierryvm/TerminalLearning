@@ -81,6 +81,8 @@
     { "source": "/en/app/epreuve/hacking-ethique-n2", "destination": "/en/app/epreuve/hacking-ethique-n2/index.html" },
     { "source": "/app/epreuve/data-n3", "destination": "/app/epreuve/data-n3/index.html" },
     { "source": "/en/app/epreuve/data-n3", "destination": "/en/app/epreuve/data-n3/index.html" },
+    { "source": "/app/epreuve/support-informatique-n3", "destination": "/app/epreuve/support-informatique-n3/index.html" },
+    { "source": "/en/app/epreuve/support-informatique-n3", "destination": "/en/app/epreuve/support-informatique-n3/index.html" },
     { "source": "/app/epreuve/creatifs-bureautique-n3", "destination": "/app/epreuve/creatifs-bureautique-n3/index.html" },
     { "source": "/en/app/epreuve/creatifs-bureautique-n3", "destination": "/en/app/epreuve/creatifs-bureautique-n3/index.html" },
     { "source": "/app/epreuve/enseignants-etudiants-n3", "destination": "/app/epreuve/enseignants-etudiants-n3/index.html" },

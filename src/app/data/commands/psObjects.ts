@@ -60,6 +60,10 @@ export const matchesOf = (lines: string[]): PsRecord[] => lines.map((line) => ({
 /** Commands whose output this file knows. */
 const PROCESSES = /^(?:get-process|gps|ps)(?=\s|$)/i;
 const MATCHES = /^(?:select-string|sls)(?=\s)/i;
+const SERVICES = /^(?:get-service|gsv)(?=\s|$)/i;
+const MACHINE = /^(?:get-computerinfo|get-uptime)(?=\s|$)/i;
+/** A stage that acts on the services it receives. */
+export const SERVICE_STAGE = /^(?:(?:start|stop|restart|set)-service|sasv|spsv)(?=\s|$)/i;
 const COMPARES = /^(?:compare-object|compare|diff)(?=\s|$)/i;
 const STAGE = /^(?:where-object|where|\?|foreach-object|foreach|%|select-object|select|select-string|sls|sort-object|sort|group-object|group|format-table|ft|format-list|fl|stop-process|spps|kill)(?=[\s{]|$)/i;
 /** A stage that reads a property: `Select-Object Name, Id`, `? CPU -gt 100`, `% Line`, `{ $_.Id }`. */
@@ -67,6 +71,8 @@ const READS_PROPERTY = /^(?:where-object|where|\?)\s+[a-z]\w*(?:\s|$)|^(?:foreac
 
 /** Whether a pipeline reads the properties of such objects, which a text cannot carry. */
 export function readsObjects(first: string, rest: string[]): boolean {
+  if (MACHINE.test(first)) return rest.some((s) => STAGE.test(s));
+  if (SERVICES.test(first)) return rest.some((s) => STAGE.test(s) || SERVICE_STAGE.test(s));
   if (COMPARES.test(first)) return rest.some((s) => STAGE.test(s));
   if (PROCESSES.test(first) && rest.some((s) => /^(?:stop-process|spps|kill)\s[\s\S]*-w/i.test(s))) return true;
   if (PROCESSES.test(first)) return rest.some((s) => STAGE.test(s) && READS_PROPERTY.test(s));

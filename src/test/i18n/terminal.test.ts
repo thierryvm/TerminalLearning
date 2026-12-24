@@ -207,6 +207,8 @@ const SPOKEN = [
 
 /** The date header of a web server (`Date: Mon, 21 Dec 2026`): « Mon » is Monday, not French. */
 const HTTP_DATE = /^Date: \w{3}, .* GMT$/;
+/** systemctl writes the day too: « since Mon 2026-12-14 ». */
+const UNIT_DATE = /^ +Active: .* since \w{3} \d{4}-/;
 
 interface Printed {
   where: string;
@@ -244,6 +246,18 @@ const PRINTED: Printed[] = ENVS.flatMap((env) => [
   ),
 ]);
 
+describe('the terminal in English: the note of a prepared exercise', () => {
+  it('is translated for every lesson', () => {
+    const left = curriculum.flatMap((mod) =>
+      mod.lessons.flatMap((lesson) => {
+        const setup = lesson.exercise?.setup;
+        return [setup?.note, ...Object.values(setup?.noteByEnv ?? {})].filter((note) => note && localizeTerminalLine(note) === note).map((note) => `${mod.id}/${lesson.id}: ${note}`);
+      }),
+    );
+    expect(left).toEqual([]);
+  });
+});
+
 describe('the terminal in English: what the commands print', () => {
   it('runs enough commands to mean something', () => {
     expect(PRINTED.length).toBeGreaterThan(2000);
@@ -251,7 +265,7 @@ describe('the terminal in English: what the commands print', () => {
   });
 
   it('leaves no French in what the simulator says', () => {
-    const left = PRINTED.filter((p) => !isPractice(p.fr) && !HTTP_DATE.test(p.fr)).flatMap((p) => {
+    const left = PRINTED.filter((p) => !isPractice(p.fr) && !HTTP_DATE.test(p.fr) && !UNIT_DATE.test(p.fr)).flatMap((p) => {
       // A tool repeats what was typed (a file name, a commit message): that is the learner's text.
       const typed = p.where.slice(p.where.indexOf('$'));
       const hits = french(p.en).filter((hit) => !typed.includes(hit.replace(/"/g, '')));

@@ -10,6 +10,16 @@ import type { TextToolResult } from './textTools';
  * reads. Resolve-DnsName follows Microsoft's documentation.
  */
 const RESOLVER = '8.8.8.8';
+export const resolverOf = (state: TerminalState): string => activityOf(state).dnsServer ?? RESOLVER;
+/** Nobody answers the questions about names. Another server (`nslookup nom 1.1.1.1`) helps when only the usual one is silent. */
+export const namesAreCut = (state: TerminalState, server?: string): boolean => {
+  const { cut } = activityOf(state);
+  if (cut !== 'names') return cut !== undefined;
+  // On the local network, only the box may answer in place of the usual server.
+  return server === undefined || server === resolverOf(state) || (/^(?:10|192\.168|172\.(?:1[6-9]|2\d|3[01]))\./.test(server) && server !== '192.168.1.1');
+};
+/** The server is given by its name, and nobody can translate it. */
+const nameless = (state: TerminalState, server: string | undefined): boolean => server !== undefined && !isIPv4(server) && !isIPv6(server) && namesAreCut(state);
 const TYPES = ['A', 'AAAA', 'MX', 'TXT', 'NS', 'CNAME', 'SOA', 'PTR', 'ANY'];
 const out = (texts: string[]): OutputLine[] => texts.map((text) => ({ text, type: 'output' }));
 /** DNS ignores case and the final dot. */
@@ -31,7 +41,7 @@ export function addressOf(state: TerminalState, host: string): string | undefine
   if (isIPv4(host) || isIPv6(host)) return host;
   // The machine knows its own names without asking any DNS.
   if (name === 'localhost' || name === state.hostname.toLowerCase()) return publicAddress(name, state.hostname);
-  return recordsOf(state, name)?.A?.[0];
+  return namesAreCut(state) ? undefined : recordsOf(state, name)?.A?.[0];
 }
 
 type Answer = { exists: boolean; values: string[] };
@@ -48,10 +58,11 @@ export function runDig(state: TerminalState, args: string[]): TextToolResult {
   let type: string | undefined;
   let name: string | undefined;
   let answerOnly = false;
+  let server: string | undefined;
   for (let i = 0; i < args.length; i++) {
     const a = args[i];
     if (a.startsWith('+')) { answerOnly ||= a === '+answer'; continue; }
-    if (a.startsWith('@')) continue;
+    if (a.startsWith('@')) { server = a.slice(1); continue; }
     if (a === '-x') return notSimulated('dig -x (d\'une adresse vers un nom) n\'est pas simulé ici.');
     if (a === '-t') { type = args[++i]?.toUpperCase(); continue; }
     if (a.startsWith('-')) { if (a === '-p') i++; continue; }
@@ -60,6 +71,11 @@ export function runDig(state: TerminalState, args: string[]): TextToolResult {
   }
   if (!name) return { lines: [{ text: 'Usage: dig <hostname>', type: 'error' }], status: 1 };
   const asked = type ?? 'A';
+  const from = server ?? resolverOf(state);
+  if (nameless(state, server)) return { lines: [{ text: `dig: couldn't get address for '${server}': not found`, type: 'error' }], status: 10 };
+  if (namesAreCut(state, server)) {
+    return { lines: [...Array<string>(3).fill(`;; communications error to ${from}#53: timed out`), '', `; <<>> DiG 9.18.1 <<>> ${args.join(' ')}`, ';; global options: +cmd', ';; no servers could be reached'].map((text) => ({ text, type: 'output' })), status: 9 };
+  }
   const { exists, values } = ask(state, name, asked);
   const texts = values.map((v) => written(asked, v));
   if (args.includes('+short')) return { lines: out(texts), status: 0 };
@@ -68,7 +84,7 @@ export function runDig(state: TerminalState, args: string[]): TextToolResult {
   const lines = [
     `; <<>> DiG 9.18.1 <<>> ${args.join(' ')}`,
     ...(rows.length ? [';; ANSWER SECTION:', ...rows] : [`;; ->>HEADER<<- opcode: QUERY, status: ${exists ? 'NOERROR' : 'NXDOMAIN'}`, ';; QUERY: 1, ANSWER: 0']),
-    ';; Query time: 12 msec', `;; SERVER: ${RESOLVER}#53`,
+    ';; Query time: 12 msec', `;; SERVER: ${from}#53`,
   ];
   return { lines: out(lines), status: 0 };
 }
@@ -76,13 +92,24 @@ export function runDig(state: TerminalState, args: string[]): TextToolResult {
 export function runNslookup(state: TerminalState, args: string[], env: TerminalEnv): TextToolResult {
   const option = args.find((a) => /^-(?:type|query|querytype|q)=/i.test(a));
   const type = option?.split('=')[1].toUpperCase() ?? 'A';
-  const typed = args.find((a) => !a.startsWith('-'));
+  const [typed, server] = args.filter((a) => !a.startsWith('-'));
   if (!typed) return { lines: [{ text: 'Usage: nslookup <hostname>', type: 'error' }], status: 1 };
   const name = cleanName(typed);
-  const head = [`Server:  ${RESOLVER}`, `Address: ${RESOLVER}#53`];
+  const from = server ?? resolverOf(state);
+  if (nameless(state, server)) return { lines: [{ text: env === 'windows' ? `*** Can't find server address for '${server}':` : `nslookup: couldn't get address for '${server}': not found`, type: 'error' }], status: 1 };
+  if (namesAreCut(state, server)) {
+    // Written on the normal output, by BIND's tools too: `> panne.txt` keeps the address of the silent server.
+    const wait = ['DNS request timed out.', '    timeout was 2 seconds.'];
+    const texts = env === 'windows' ? [...wait, 'Server:  UnKnown', `Address:  ${from}`, '', ...wait, ...wait, '*** Request to UnKnown timed-out']
+      // Apple ships an older nslookup, which does not name the server.
+      : env === 'macos' ? [';; connection timed out; no servers could be reached']
+      : [...Array<string>(3).fill(`;; communications error to ${from}#53: timed out`), ';; no servers could be reached'];
+    return { lines: out(texts), status: 1 };
+  }
+  const head = [`Server:  ${from}`, env === 'windows' ? `Address:  ${from}` : `Address: ${from}#53`];
   const { exists, values } = ask(state, name, type);
   if (!exists) {
-    return { lines: [...out(head), { text: env === 'windows' ? `*** ${RESOLVER} can't find ${name}: Non-existent domain` : `** server can't find ${name}: NXDOMAIN`, type: 'error' }], status: 1 };
+    return { lines: [...out(head), { text: env === 'windows' ? `*** ${from} can't find ${name}: Non-existent domain` : `** server can't find ${name}: NXDOMAIN`, type: 'error' }], status: 1 };
   }
   if (!values.length) return { lines: out([...head, `*** Can't find ${name}: No answer`]), status: 0 };
   const rows = type === 'TXT' ? values.map((v) => `${name} text = "${v}"`)
@@ -99,6 +126,7 @@ export function runResolveDnsName(state: TerminalState, args: string[]): TextToo
   const type = (valued('-type') ?? (valued('-name') ? positional[0] : positional[1]) ?? 'A').toUpperCase();
   if (!typed) return { lines: [{ text: 'Usage: Resolve-DnsName <hostname>', type: 'error' }], status: 1 };
   const name = cleanName(typed);
+  if (namesAreCut(state, valued('-server'))) return { lines: [{ text: `Resolve-DnsName: ${name} : This operation returned because the timeout period expired`, type: 'error' }], status: 1 };
   const { exists, values } = ask(state, name, type);
   if (!exists) return { lines: [{ text: `Resolve-DnsName: ${name} : DNS name does not exist.`, type: 'error' }], status: 1 };
   if (!values.length) return { lines: [], status: 0 };

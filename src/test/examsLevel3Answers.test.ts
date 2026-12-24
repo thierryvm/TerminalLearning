@@ -143,3 +143,35 @@ describe('the trial opens a new shell', () => {
     expect(run.grade(state).met).not.toContain('script');
   });
 });
+
+/** The service at fault and the backups that may go, read as a learner reads them. */
+const copiedOf = (s: Seen) => s.files['archives/lisez-moi.txt'].split('\n').filter((l) => l.endsWith('verifiee') && !l.includes('pas encore')).map((l) => l.split(' ')[0]);
+const backupsOf = (s: Seen) => Object.keys(s.files).filter((p) => p.endsWith('.bak'));
+
+both('support-informatique-n3', [
+  ['fiche', 'linux', (s) => [`printf "Système: Ubuntu 24.04\\nJours: ${s.machine.days} jours\\nMémoire : ${s.machine.memory - 0.3} Go\\n" > rendu/fiche.txt`]],
+  ['script', 'linux', ["printf 'complet=oui\\nwhile read f\\ndo\\n  if ! test -e \"$1/$f\"\\n  then\\n    echo \"Manque : $f\"\\n    complet=non\\n  fi\\ndone < attendus.txt\\n[ $complet = oui ] && echo complet\\n' > controle.sh"]],
+  ['script', 'macos', sh('controle.sh', ['sort attendus.txt > a', 'ls "$1" | sort > b', 'diff a b | grep "<" | cut -c 3- > c', 'if [ -s c ]; then cat c; else echo complet; fi'])],
+  ['script', 'windows', ps1('controle.ps1', ['param($Dossier)', '$manquants = Get-Content attendus.txt | Where-Object { -not (Test-Path (Join-Path $Dossier $_)) }', 'if ($manquants) { $manquants } else { "complet" }'])],
+  ['fiche', 'windows', (s) => ['"Systeme : Windows 11" > rendu/fiche.txt', `"Jours : depuis ${s.machine.days} jours" >> rendu/fiche.txt`, `"Memoire : environ ${s.machine.memory} Go" >> rendu/fiche.txt`]],
+  // The line of the log, with what a search puts in front of it.
+  ['panne', 'linux', ["grep -Hn ' : arret' evenements.log | grep -v navigateur | tail -n 1 > rendu/panne.txt"]],
+  ['disque', 'linux', (s) => [...copiedOf(s).map((f) => `rm archives/${f}`), 'echo "Menage fait le 14 decembre" >> archives/lisez-moi.txt']],
+  ['compte-rendu', 'linux', (s) => [`echo "J'ai fermé ${s.machine.program}, supprimé ${copiedOf(s).join(', ')}, relancé l'impression et les tâches." > rendu/compte-rendu.txt`]],
+], [
+  // Inside the block of Where-Object, a real PowerShell no longer sees the `$args` of the script.
+  ['script', 'windows', ps1('controle.ps1', ['$m = Get-Content attendus.txt | Where-Object { -not (Test-Path "$($args[0])/$_") }', 'if ($m) { $m } else { "complet" }'])],
+  // The memory left free, or the weeks of `uptime -p`, are not what the sheet asks for.
+  ['fiche', 'linux', (s) => [`printf "Systeme: Ubuntu 24.04\\nJours: ${Math.floor(s.machine.days / 7)} semaines\\nMemoire : ${s.machine.memory} Go\\n" > rendu/fiche.txt`]],
+  ['fiche', 'linux', (s) => [`printf "Systeme: Ubuntu 24.04\\nJours: ${s.machine.days}\\nMemoire : 1.1 Go\\n" > rendu/fiche.txt`]],
+  // Moved, a file weighs as much; a copy not checked yet is no copy.
+  ['disque', 'linux', (s) => copiedOf(s).map((f) => `mv archives/${f} /tmp/`)],
+  ['disque', 'macos', (s) => backupsOf(s).map((f) => `rm ${f}`)],
+  // It runs, but will be stopped again tomorrow.
+  ['service', 'linux', ['sudo systemctl start cups', 'sudo systemctl start cron']],
+  ['service', 'windows', ['Set-Service Spooler -StartupType Automatic', 'Set-Service Audiosrv -StartupType Automatic']],
+  ['panne', 'linux', ['grep arret evenements.log > rendu/panne.txt']],
+  ['script', 'linux', ["echo 'cat attendus.txt' > controle.sh"]],
+  ['script', 'linux', sh('controle.sh', ['for f in $(cat attendus.txt); do [ -f "$1/$f" ] || echo $f; done', 'echo complet'])],
+  ['compte-rendu', 'linux', ['ps aux > rendu/compte-rendu.txt', 'cat archives/lisez-moi.txt evenements.log >> rendu/compte-rendu.txt']],
+]);

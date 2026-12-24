@@ -8,6 +8,9 @@ export type { TerminalEnv, FileNode, DirectoryNode, FSNode, GitCommit, GitState,
 import { handleGit } from './commands/git';
 import { activateRepo, keptOf } from './commands/gitRepos';
 import { handleNetwork } from './commands/network';
+import { loadOf, memoryOf, nowOf, runFree, runHostnamectl, runLsbRelease, runSwVers, runSysctl, runUptime, upFor } from './commands/machine';
+import { runSystemctl } from './commands/systemctl';
+import { runLaunchctl } from './commands/launchctl';
 import type { NetworkIO, SaveDownload } from './commands/network';
 import { pipedFirewallRule } from './commands/firewallRules';
 import { fingerprintLines, keygenOptions, keygenType, sshKeygen } from './commands/sshKeygen';
@@ -26,7 +29,7 @@ import { compareBytes, compareLocale, getopt, pushAll } from './commands/textToo
 import type { OptionSpec, ReadText } from './commands/textTools';
 import { runSshd } from './commands/sshd';
 import { runLsof, runSs } from './commands/sockets';
-import { ownAddresses, runIfconfig, runIp, runIpconfig, runRoute } from './commands/interfaces';
+import { ownAddresses, runIfconfig, runIp, runIpconfig, runResolvectl, runRoute, runScutil } from './commands/interfaces';
 import { runMacFirewall, SOCKET_FILTER } from './commands/macFirewall';
 import { runUfw } from './commands/ufw';
 import { runLast, runWho } from './commands/logins';
@@ -82,7 +85,7 @@ import { legible, readLook, wearing } from './commands/keptLook';
 import { parseLook, type TerminalLook } from './commands/lookShape';
 import { gitPromptInfo, isStarshipInit, loadOmz, omzLoaded, omzTheme, pluginList, poshColors, poshInstalled, poshTheme, runOmz, runPosh, runStarship, STARSHIP_CONFIG, STARSHIP_PROGRAM, starshipPreset, starshipRuns, startPosh, startStarship, type PromptToolDeps } from './commands/promptTools';
 import { activityOf } from './commands/activity';
-import { cmdKill, cmdKillall, cmdPkill, processRunning, loadedTopRows, psFull, psRows, stopProcess } from './commands/processes';
+import { cmdKill, cmdKillall, cmdPkill, processesOf, processRunning, loadedTopRows, psFull, psRows, stopProcess } from './commands/processes';
 import type { WindowsCmdDeps } from './commands/windows';
 
 // ─── Initial Filesystem ───────────────────────────────────────────────────────
@@ -452,7 +455,7 @@ const COMPLETION_COMMANDS = [
   'pwd', 'ls', 'cd', 'mkdir', 'touch', 'cat', 'echo', 'rm', 'cp', 'mv',
   'grep', 'head', 'tail', 'wc', 'chmod', 'whoami', 'id', 'groups', 'hostname', 'date',
   'uname', 'history', 'ps', 'kill', 'clear', 'help', 'man', 'exit', 'printf', 'base64', 'sha256sum', 'shasum',
-  'ss', 'lsof', 'who', 'last', 'journalctl', 'strings', 'xxd', 'du', 'df', 'tar', 'zip', 'unzip', 'ip', 'ufw', 'ssh-keyscan',
+  'ss', 'lsof', 'who', 'last', 'journalctl', 'systemctl', 'uptime', 'free', 'strings', 'xxd', 'du', 'df', 'tar', 'zip', 'unzip', 'ip', 'ufw', 'ssh-keyscan',
   'sed', 'awk', 'about', 'hall-of-fame',
   'export', 'env', 'printenv', 'source', 'crontab',
   'chown', 'chgrp', 'sudo', 'top', 'htop', 'jobs', 'fg', 'bg', 'tee',
@@ -1998,11 +2001,17 @@ function cmdApt(cmd: string, args: string[]): OutputLine[] {
 }
 
 function cmdTop(state: TerminalState): OutputLine[] {
+  const { total, free, used, cache } = memoryOf(state);
+  const mib = (n: number) => n.toFixed(1).padStart(8);
+  // The line counts the whole processor, a program's row one core: 8 cores here.
+  const loads = processesOf(state).reduce((sum, p) => sum + (p.load?.cpu ?? 0), 0);
+  const busy = loads ? Math.min(99.3, loads / 8) : 1.5;
+  const pct = (n: number) => n.toFixed(1).padStart(4);
   return [
-    { text: `top - ${new Date().toLocaleTimeString()} up 2 days, 1 user, load average: 0.12, 0.08, 0.05`, type: 'output' },
+    { text: `top - ${strftime(new Date(nowOf(state)), '%H:%M:%S')} up ${upFor(state)},  1 user,  load average: ${loadOf(state).join(', ')}`, type: 'output' },
     { text: 'Tasks:  95 total,   1 running,  94 sleeping,   0 stopped,   0 zombie', type: 'output' },
-    { text: '%Cpu(s):  1.5 us,  0.5 sy,  0.0 ni, 97.8 id,  0.0 wa,  0.1 hi,  0.1 si', type: 'output' },
-    { text: 'MiB Mem :   7900.0 total,   4200.0 free,   2400.0 used,   1300.0 buff/cache', type: 'output' },
+    { text: `%Cpu(s): ${pct(busy)} us,  0.5 sy,  0.0 ni, ${pct(99.3 - busy)} id,  0.0 wa,  0.1 hi,  0.1 si`, type: 'output' },
+    { text: `MiB Mem : ${mib(total)} total, ${mib(free)} free, ${mib(used)} used, ${mib(cache)} buff/cache`, type: 'output' },
     { text: '', type: 'output' },
     { text: '  PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND', type: 'output' },
     ...loadedTopRows(state).map((text) => ({ text, type: 'output' as const })),
@@ -2567,10 +2576,14 @@ function openFailure(typed: string, reason: string, env: TerminalEnv, cmdlet = '
  * The file a redirection names. bash expands the word like an argument (variables,
  * `~`, wildcards) and needs exactly one result: `> *` or `> $UNSET` is an
  * "ambiguous redirect" (bash 5.2, captured on Ubuntu, 2 October 2026).
- * PowerShell takes the path as typed.
+ * PowerShell takes the path as typed, but for the home folder.
  */
 function redirectTarget(state: TerminalState, raw: string, unquoted: string, env: TerminalEnv): { target: string } | { error: OutputLine } {
-  if (env === 'windows') return { target: /^\$profile$/i.test(unquoted) ? PS_PROFILE_PATH : unquoted };
+  if (env === 'windows') {
+    if (/^\$profile$/i.test(unquoted)) return { target: PS_PROFILE_PATH };
+    // `$HOME\x.txt`, `"$env:USERPROFILE\x.txt"`: the home folder, unless the quotes are single ones.
+    return { target: raw.startsWith("'") ? unquoted : unquoted.replace(/^\$(?:home|\{home\}|env:userprofile)(?=[\\/])/i, '~') };
+  }
   const words = parseArgs(raw, expansionVars(state, env));
   if (words.length !== 1) return { error: shellError(shellOf(env), raw, 'ambiguous redirect') };
   if (words[0] === '') return { error: shellError(shellOf(env), '', 'No such file or directory') };
@@ -4518,6 +4531,31 @@ const CMD_HELP: Record<string, CmdHelp> = {
       linux: ['sudo journalctl -n 5', 'sudo journalctl -u cron', 'sudo journalctl --since today'],
     },
   },
+  systemctl: {
+    synopsis: 'systemctl action [service]',
+    description: 'Lit, démarre, arrête ou active un service (systemd).',
+    examples: { linux: ['systemctl status cron', 'systemctl --failed', 'sudo systemctl restart cron'] },
+  },
+  launchctl: {
+    synopsis: 'launchctl list | kickstart',
+    description: 'Liste les services de macOS, ou en relance un.',
+    examples: { macos: ['sudo launchctl list', 'sudo launchctl kickstart -k system/com.openssh.sshd'] },
+  },
+  uptime: {
+    synopsis: 'uptime',
+    description: 'Dit depuis quand la machine tourne, et sa charge.',
+    examples: { linux: ['uptime', 'uptime -p'], macos: ['uptime'] },
+  },
+  free: {
+    synopsis: 'free [-h]',
+    description: 'Affiche la mémoire installée, prise et disponible.',
+    examples: { linux: ['free -h'] },
+  },
+  sysctl: {
+    synopsis: 'sysctl -n réglage',
+    description: 'Lit un réglage du système, comme la mémoire installée.',
+    examples: { macos: ['sysctl -n hw.memsize', 'sysctl -n hw.ncpu'] },
+  },
   strings: {
     synopsis: 'strings [-n longueur] fichier',
     description: 'Affiche le texte lisible d\'un fichier binaire.',
@@ -4655,6 +4693,9 @@ function getHelpText(env: TerminalEnv = 'linux'): string {
       `  ${'Import-Csv / Export-Csv'.padEnd(COL)}Lire ou écrire un tableau CSV`,
       `  ${'Measure-Object (measure)'.padEnd(COL)}Compter les lignes, les mots ou les caractères`,
       `  ${'Get-PSDrive C'.padEnd(COL)}Afficher la place libre sur le disque`,
+      `  ${'Get-Service'.padEnd(COL)}Lister les services (Start-Service, Stop-Service, Restart-Service)`,
+      `  ${'Get-ComputerInfo'.padEnd(COL)}Afficher la fiche du poste : système, mémoire, durée`,
+      `  ${'Test-NetConnection'.padEnd(COL)}Tester une machine, ou un port avec -Port`,
       `  ${'Compress-Archive'.padEnd(COL)}Créer une archive zip (Expand-Archive pour l'ouvrir)`,
       `  ${'icacls'.padEnd(COL)}Afficher ou modifier les droits d'un fichier`,
       `  ${'$env:VAR = "val"'.padEnd(COL)}Définir une variable d'environnement`,
@@ -5427,9 +5468,39 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
       return { lines, newState };
     }
 
+    // ── The machine and its services → machine.ts, systemctl.ts, launchctl.ts ──
     case 'systemctl':
+    case 'launchctl': {
+      const home = cmd === 'systemctl' ? 'linux' : 'macos';
+      if (env !== home) {
+        const missing = commandNotFound(parts[0], newState);
+        if (env === 'windows') return missing;
+        return { ...missing, lines: [...missing.lines, { text: cmd === 'systemctl' ? "systemctl n'existe que sous Linux. L'équivalent sur macOS : sudo launchctl list" : "launchctl n'existe que sur macOS. L'équivalent sous Linux : systemctl", type: 'info' }] };
+      }
+      const { state: after, ...result } = (cmd === 'systemctl' ? runSystemctl : runLaunchctl)(newState, args, runningAsRoot);
+      return { ...result, newState: after };
+    }
+
+    case 'uptime':
+      return env === 'windows' ? commandNotFound(parts[0], newState) : { ...runUptime(newState, args, env), newState };
+    case 'free':
+    case 'hostnamectl':
+      return env === 'linux' ? { ...(cmd === 'free' ? runFree : runHostnamectl)(newState, args), newState } : commandNotFound(parts[0], newState);
+    case 'lsb_release':
+    case 'resolvectl':
+      return env === 'linux' ? { ...(cmd === 'resolvectl' ? runResolvectl(newState, args) : runLsbRelease(args)), newState } : commandNotFound(parts[0], newState);
+    case 'scutil':
+      return env === 'macos' ? { ...runScutil(newState, args), newState } : commandNotFound(parts[0], newState);
+    case 'service': {
+      // The old name of the tool, still there on Ubuntu: `service cups start` hands over to systemctl.
       if (env !== 'linux') return commandNotFound(parts[0], newState);
-      return { lines: [{ text: "systemctl n'est pas simulé : il pilote les services d'une vraie machine. Ici, vos réglages comptent dès qu'ils sont écrits.", type: 'info' }], newState, status: 0 };
+      const { state: after, ...result } = runSystemctl(newState, args.length > 1 ? [args[1], args[0]] : ['list-units'], runningAsRoot);
+      return { ...result, newState: after };
+    }
+    case 'sw_vers':
+      return env === 'macos' ? { ...runSwVers(args), newState } : commandNotFound(parts[0], newState);
+    case 'sysctl':
+      return env === 'macos' ? { ...runSysctl(newState, args), newState } : commandNotFound(parts[0], newState);
 
     case 'ss':
     case 'journalctl':

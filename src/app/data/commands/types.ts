@@ -151,6 +151,8 @@ export interface TerminalState {
   keygenOverwrite?: boolean;
   /** PowerShell execution policy set by Set-ExecutionPolicy (absent = Windows default, Restricted). */
   executionPolicy?: string;
+  /** Services of the machine, once one changed or a lesson set them (absent = the default ones of `commands/services.ts`). */
+  services?: import('./services').SimService[];
   /** Windows firewall profiles that differ from the default (`commands/firewall.ts`). */
   firewall?: Record<string, FirewallProfile>;
   /** Rules of the Windows firewall a lesson or the learner added (`commands/firewallRules.ts`). */

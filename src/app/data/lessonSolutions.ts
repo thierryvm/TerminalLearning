@@ -14,6 +14,9 @@ import type { EnvId } from './curriculum';
 
 export type Solution = Partial<Record<EnvId | 'all', string[]>>;
 
+/** The note of « Le PC de la compta rame »: three causes, in plain words. */
+const NADIA = 'echo "Programme synchro arrêté. Disque plein : vieille sauvegarde supprimée, copie sur le serveur. Impression relancée." > compte-rendu.txt';
+
 export const LESSON_SOLUTIONS: Record<string, Solution> = {
   // ── navigation ──
   'navigation/orientation': { all: ['help', 'help mkdir'] },
@@ -451,6 +454,27 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
   'reseau/dns': { all: ['nslookup example.com'] },
   'reseau/ssh': { all: ['ssh-keygen -t ed25519'] },
   'reseau/scp': { all: ['scp Documents/notes.txt user@serveur.example.com:/home/user/'] },
+  // ── depannage ──
+  'depannage/fiche-du-poste': {
+    linux: ['hostnamectl', 'uptime > fiche.txt', 'free -h >> fiche.txt'],
+    macos: ['sw_vers', 'uptime > fiche.txt', 'echo "8 Go de mémoire" >> fiche.txt'],
+    windows: ['Get-ComputerInfo OsName', 'echo "34 jours sans redémarrer" > fiche.txt', 'echo "8 Go de mémoire" >> fiche.txt'],
+  },
+  'depannage/panne-reseau': {
+    linux: ['ping -c 2 192.168.1.1', 'ping -c 2 9.9.9.9', 'nslookup example.com', 'nslookup example.com 9.9.9.9', 'echo "Serveur DNS en panne : 192.168.1.99" > panne.txt'],
+    macos: ['ping -c 2 192.168.1.1', 'ping -c 2 9.9.9.9', 'nslookup example.com', 'nslookup example.com 9.9.9.9', 'echo "Serveur DNS en panne : 192.168.1.99" > panne.txt'],
+    windows: ['ping 192.168.1.1', 'ping 9.9.9.9', 'nslookup example.com', 'nslookup example.com 9.9.9.9', 'echo "Serveur DNS en panne : 192.168.1.99" > panne.txt'],
+  },
+  'depannage/services': {
+    linux: ['systemctl status cups', 'sudo systemctl start cups', 'systemctl status cups'],
+    macos: ['sudo launchctl list | grep cups', 'sudo launchctl kickstart -k system/org.cups.cupsd', 'sudo launchctl list | grep cups'],
+    windows: ['Get-Service Spooler', 'Start-Service Spooler', 'Get-Service Spooler'],
+  },
+  'depannage/mission-poste': {
+    linux: ['kill 4127', 'rm archives/sauvegarde-2019.bak', 'sudo systemctl enable --now cups', NADIA],
+    macos: ['kill 4127', 'rm archives/sauvegarde-2019.bak', 'sudo launchctl kickstart -k system/org.cups.cupsd', NADIA],
+    windows: ['Stop-Process -Id 4127', 'Remove-Item archives/sauvegarde-2019.bak', 'Set-Service Spooler -StartupType Automatic -Status Running', NADIA],
+  },
   // ── git ──
   'git/git-init': { all: ['mkdir mon-projet', 'cd mon-projet', 'git init'] },
   'git/git-config': { all: ['git config --global user.name "Ada Lovelace"', 'git config --global user.email "ada@example.com"', 'git config --list'] },

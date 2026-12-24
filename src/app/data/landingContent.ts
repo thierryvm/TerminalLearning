@@ -12,8 +12,8 @@ import type { SelectedEnvironment } from '../context/EnvironmentContext';
 // landing page only needs the totals, not the full data. A drift test in
 // `src/test/landingTotals.test.ts` re-imports both and fails if these
 // constants get out of sync with the actual catalogue/curriculum.
-export const TOTAL_LESSONS = 115;
-export const TOTAL_COMMANDS = 99;
+export const TOTAL_LESSONS = 119;
+export const TOTAL_COMMANDS = 102;
 /** Count of environments with `status: 'active'` in `types/curriculum.ts`. */
 export const ACTIVE_ENVIRONMENTS_COUNT = 3;
 
@@ -64,10 +64,11 @@ export const ROADMAP_AVAILABLE: readonly RoadmapGroup[] = [
   {
     group: 'Apprendre',
     items: [
-      '17 modules progressifs, de la navigation à la cybersécurité',
+      '18 modules progressifs, de la navigation à la cybersécurité',
       'Un terminal où pratiquer : pipes, redirections, scripts, Git',
       'Des scripts qui décident et qui répètent, en bash et en PowerShell',
       'Des fichiers de données nettoyés, filtrés et additionnés, sans tableur',
+      'Un poste en panne à réparer : réseau, services, disque, sous Windows aussi',
       'Trier, compter, découper et comparer du texte, avec de vraies questions',
       'Ton terminal à ton goût : raccourcis, invite, et un thème à tes couleurs',
       'La sécurité des deux côtés : attaquer, détecter, protéger un réseau',
@@ -81,7 +82,7 @@ export const ROADMAP_AVAILABLE: readonly RoadmapGroup[] = [
       '8 parcours, dont un pour débuter ses études : quoi faire, quand et pourquoi',
       'Tout le site et l\'application en français et en anglais',
       'Un espace enseignant sur demande : classes, code d\'invitation, devoirs, et un guide pour s\'en servir en classe',
-      'Des épreuves sans indice pour valider les niveaux 1 et 2 de chaque parcours métier, et le niveau 3 de six d\'entre eux',
+      'Des épreuves sans indice pour valider les niveaux 1 et 2 de chaque parcours métier, et le niveau 3 de sept d\'entre eux',
       'Des leçons réussies vérifiées par le serveur, visibles par l\'enseignant',
       'Des évaluations de l\'enseignant et une attestation à partager',
     ],
@@ -101,7 +102,7 @@ export const ROADMAP_IN_PROGRESS: readonly RoadmapGroup[] = [
   {
     group: 'Des parcours métier qui valident',
     items: [
-      'Le niveau 3, le plus exigeant, pour le Support informatique et l\'Administration système',
+      'Le niveau 3, le plus exigeant, pour l\'Administration système',
       'Un certificat quand un niveau est réussi',
     ],
   },
@@ -116,10 +117,9 @@ export const ROADMAP_IN_PROGRESS: readonly RoadmapGroup[] = [
     group: 'Des bases au niveau intermédiaire',
     items: [
       'Les éditeurs nano et vim',
-      'Le diagnostic d\'un poste Windows',
       'L\'administration d\'un système Linux',
       'Une première leçon de vrai Python, dans le module Données et calculs',
-      'Une mission sans indice à la fin de chaque module (déjà là : Fichiers, Lecture, Scripts, Données, Journaux, Sécurité réseau)',
+      'Une mission sans indice à la fin de chaque module (déjà là : Fichiers, Lecture, Scripts, Données, Dépannage, Journaux, Sécurité réseau)',
     ],
   },
   {
@@ -237,6 +237,7 @@ export const MODULE_PREVIEWS: ModulePreview[] = [
   { id: 'donnees', title: 'Données & calculs', description: "Remplacer, filtrer des colonnes, additionner : tire un rapport d'un fichier de données, sans tableur", iconName: 'Table', color: '#38bdf8', level: 3, firstLessonId: 'remplacer', lessonCount: 4 },
   { id: 'personnaliser', title: 'Personnaliser son terminal', description: 'Raccourcis, invite, thèmes, couleurs : un terminal à ton goût, sur Linux, macOS et Windows', iconName: 'Palette', color: '#818cf8', level: 3, firstLessonId: 'raccourcis', lessonCount: 4 },
   { id: 'reseau', title: 'Réseau & SSH', description: 'Teste la connectivité, effectue des requêtes HTTP et connecte-toi à des serveurs distants', iconName: 'Globe', color: '#06b6d4', level: 3, firstLessonId: 'ping', lessonCount: 6 },
+  { id: 'depannage', title: 'Dépanner un poste', description: "Fiche du poste, panne réseau, service arrêté : les gestes d'un technicien, puis une vraie enquête sur une machine fictive", iconName: 'Wrench', color: '#fb7185', level: 3, firstLessonId: 'fiche-du-poste', lessonCount: 4 },
   { id: 'git', title: 'Git Fondamentaux', description: "Maîtrise le contrôle de version avec Git — l'outil indispensable de tout développeur professionnel", iconName: 'GitBranch', color: '#f97316', level: 4, firstLessonId: 'git-init', lessonCount: 10 },
   { id: 'github-collaboration', title: 'GitHub & Collaboration', description: 'Synchronise ton travail avec des dépôts distants, ouvre des Pull Requests et collabore comme en entreprise', iconName: 'GitFork', color: '#8b5cf6', level: 4, firstLessonId: 'git-remote', lessonCount: 7 },
   { id: 'ia-dev', title: "L'IA comme outil dev", description: "Maîtrise l'IA comme amplificateur de tes compétences — du prompt au déploiement", iconName: 'Bot', color: '#a78bfa', level: 5, firstLessonId: 'ia-dev-intro', lessonCount: 12 },

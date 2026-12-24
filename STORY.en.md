@@ -876,6 +876,12 @@ Thierry opened the “Teachers and students” path and could not work out what 
 
 We had put two audiences in one title, and neither recognised itself in it. He drew a simple rule from it: everyone must know what to do, when, and why. So the path became the students' own, and teachers got their own guide.
 
+### "No data lost" (24 December 2026)
+
+The lesson ended with a sentence we were proud of: "no data lost". A reviewer played the part of the bad technician. They repaired the computer, erased all the accountant's work, then wrote a polite report. The lesson congratulated them.
+
+We checked that each thing had been done, once. Not that it still was at the end. Now, before saying well done, we go back and look: the work is there, the printer runs, the disk breathes. Like a technician who does not hang up too fast.
+
 ### A letterbox with no postman (24 December 2026)
 
 The “Help & feedback” button had been there for months. People could report a bug or ask a question, and the message did arrive. But there was no way to answer it. Thierry asked the simplest question: surely we should be able to tell people we have taken it on?

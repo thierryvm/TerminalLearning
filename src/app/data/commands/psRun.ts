@@ -5,6 +5,8 @@ import { psCmdlet } from './psAliases';
 import { bindPsArguments, psWord, type PsArg } from './psArguments';
 import { compareLines, compareTable } from './psFilters';
 import { comparedRows, psObjectsOf } from './psObjects';
+import { computerInfo, uptimeRecord } from './machine';
+import { serviceRecords } from './services';
 import { startsValue, usesPsValues } from './psDetect';
 import { COUNTS_LINES, MEASURE, runPsPipeline, type PsPipelineHost } from './psPipeline';
 import { READS_CSV, importRecords } from './psRecords';
@@ -91,7 +93,13 @@ export class PsRun {
     withItem: (value, run) => {
       const before = this.engine.get(this.state, '_') ?? null;
       this.state = this.engine.set(this.state, '_', value);
-      try { return run(); } finally { this.state = this.engine.set(this.state, '_', before); }
+      // A block has an `$args` of its own, always empty: the one of the script is not seen from inside.
+      const outer = psList(this.engine.get(this.state, 'args') ?? null);
+      if (outer.length) this.state = this.engine.set(this.state, 'args', []);
+      try { return run(); } finally {
+        this.state = this.engine.set(this.state, '_', before);
+        if (outer.length) this.state = this.engine.set(this.state, 'args', outer);
+      }
     },
     evaluate: (text) => psEvaluate(text, this.host),
     filter: (text, input) => {
@@ -359,6 +367,8 @@ export class PsRun {
     if (parts.length > 1) return parts.map((p) => this.word(p));
     if (/^[$("'@[!]/.test(text)) return psEvaluate(text, this.host);
     if (/[{}<>`&|]/.test(text)) throw new PsNotSimulated();
+    // `postes/$nom`, `postes/$($f.Name)`: read like a text between double quotes.
+    if (/\$[A-Za-z_(]/.test(text) && !text.includes('"')) return psEvaluate(`"${text}"`, this.host);
     return psWord(text);
   }
 
@@ -454,10 +464,21 @@ export class PsRun {
     this.status = out.status ?? (out.lines.some((l) => l.type === 'error') ? 1 : 0);
     if (out.clear) this.lines = [];
     if (!this.gathered || out.toHost) return this.print(out.lines);
-    this.print(out.lines.filter((l) => l.type !== 'output'));
+    // The note under `Get-ComputerInfo` is about its whole list, not about one property of it.
+    this.print(out.lines.filter((l) => l.type !== 'output' && !(cmdlet === 'get-computerinfo' && l.type === 'info')));
     // `(Get-Content f | Select-Object -Skip 1).Count`: lines of text from one end to the other.
     if (stages.length > 1 && TEXT_CMDLETS.test(psCmdlet(stages[0].split(/\s/)[0])) && /^(?:select|where|foreach)-object$/.test(cmdlet)) {
       this.gathered.push(...out.lines.filter((l) => l.type === 'output').map((l) => l.text));
+      return;
+    }
+    if (cmdlet === 'get-computerinfo' && stages.length === 1) {
+      const info = computerInfo(this.state, this.args(words).flatMap(({ name: option, value }) => [...(option ? [`-${option}`] : []), ...(value === undefined ? [] : [psList(value).map(psText).join(',')])]));
+      if ('record' in info && info.record.row.length) this.gathered.push(info.record);
+      return;
+    }
+    if (cmdlet === 'get-uptime' && !words.length) { this.gathered.push(uptimeRecord(this.state)); return; }
+    if (cmdlet === 'get-service') {
+      this.gathered.push(...serviceRecords(this.state, out.lines.map((l) => l.text)));
       return;
     }
     this.gathered.push(...sentBy(cmdlet, options, out.lines.filter((l) => l.type === 'output').map((l) => l.text), this.status));

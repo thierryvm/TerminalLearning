@@ -505,6 +505,10 @@ const OS_RELEASE = [
   'LOGO=ubuntu-logo',
 ];
 
+/** /etc/os-release, which says which Linux this is. */
+export const withRelease = (root: DirectoryNode): DirectoryNode =>
+  withNode(systemDir(root, ['etc']), ['etc', 'os-release'], { ...file(OS_RELEASE.join('\n'), '-rw-r--r--'), owner: 'root', group: 'root' });
+
 /** reconnaissance: /etc/passwd and /etc/os-release of the server (Linux only: a Mac keeps its accounts elsewhere). */
 export const reconTarget: LessonSetup = {
   apply: (s, env = 'linux') => {

@@ -17,6 +17,20 @@
 
 ---
 
+## 🔧 24 décembre 2026 — « Mon ordinateur est lent »
+
+*Module Dépanner un poste · 4 leçons · épreuve de niveau 3 du Support · services, réseau, fiche du poste · français et anglais · trois systèmes*
+
+**Le défi :** le parcours Support savait trouver un fichier et arrêter un programme. Il lui manquait le métier : regarder une machine inconnue, comprendre pourquoi elle va mal, la réparer, puis l'expliquer à quelqu'un.
+
+**La décision :** quatre leçons qui suivent une vraie journée. Dresser la fiche d'un poste, suivre une panne du plus proche au plus loin, relancer un service arrêté, puis dépanner seul l'ordinateur de la comptabilité et écrire à son utilisatrice. Le terminal connaît maintenant `systemctl`, `uptime`, `free` et `hostnamectl` sous Linux, `launchctl` sur macOS, `Get-Service`, `Get-ComputerInfo` et `Test-NetConnection` sous Windows. Les réponses de Linux ont été relevées sur un vrai systemd ; celles de macOS suivent la documentation. Un relecteur a tapé environ 330 autres réponses : détruire le travail de l'utilisatrice ne passe plus, déplacer un gros fichier ne vide plus le disque.
+
+**L'épreuve :** « Un poste à rendre avant midi ». Un programme trop gourmand, un disque plein dont tous les fichiers ne peuvent pas partir, un service tombé plusieurs fois dans la matinée, un contrôle à écrire et un compte rendu à la personne qui attend.
+
+**L'impact :** 18 modules, 119 leçons, et sept parcours sur huit qui se valident jusqu'au niveau 3. Au passage, seize phrases d'autres leçons, restées en français sur le site anglais, sont traduites et surveillées par un test.
+
+---
+
 ## 🎛️ 24 décembre 2026 — Les pages de l'ombre passent à la lumière
 
 *Panneau administrateur · Moodle · profil · paramètres IA · signalements · français et anglais*
