@@ -41,7 +41,6 @@ interface ClassStartGuideProps {
 
 export function ClassStartGuide({ archived, invitationCode }: ClassStartGuideProps) {
   const t = TEACHER_GUIDE_COPY[useLocale()];
-  const lastStep = t.steps.length - 1;
   const [copy, setCopy] = useState<'idle' | 'done' | 'failed'>('idle');
 
   useEffect(() => {
@@ -68,14 +67,13 @@ export function ClassStartGuide({ archived, invitationCode }: ClassStartGuidePro
         <p className="mt-1 mb-3 text-sm text-[var(--github-text-secondary)]">{archived ? t.guideIntroArchived : t.guideIntro}</p>
         <ol className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {t.steps.map((step, i) => {
-            const soon = i === lastStep;
             // A closed class cannot be joined: the invitation step is moot.
             const muted = archived && i === 0;
             return (
               <li key={step.title}>
                 <Card
                   variant="tl-surface"
-                  className={`h-full px-4 py-4 gap-2 ${soon ? 'border-dashed' : ''} ${muted ? 'opacity-60' : ''}`}
+                  className={`h-full px-4 py-4 gap-2 ${muted ? 'opacity-60' : ''}`}
                 >
                   <div className="flex items-center gap-2">
                     <span
@@ -85,11 +83,6 @@ export function ClassStartGuide({ archived, invitationCode }: ClassStartGuidePro
                       {i + 1}
                     </span>
                     <h3 className="text-sm font-medium text-[var(--github-text-primary)]">{step.title}</h3>
-                    {soon && (
-                      <Badge variant="pill-amber" className="ml-auto px-2 py-0.5">
-                        {t.soon}
-                      </Badge>
-                    )}
                   </div>
                   <p className="text-xs leading-relaxed text-[var(--github-text-secondary)]">{step.text}</p>
                   {i === 0 && !archived && (

@@ -32,7 +32,7 @@ No account required. No setup. Just open it and start learning.
 - 🖥️ **Interactive terminal** — type real commands in a simulated shell that answers like bash, zsh or PowerShell (nothing runs on your computer)
 - 🌍 **Multi-environment** — learn on Linux, macOS, or Windows — the interface adapts
 - 🔒 **Progressive curriculum** — 17 modules, 115 lessons, 99 documented commands, 4,000+ unit tests
-- 🧭 **Career paths** — 8 job-oriented paths ([`/parcours`](https://terminallearning.dev/parcours)): developer, sysadmin/DevOps, data, cybersecurity, ethical hacking, IT support, creatives, teachers & students — each one links the lessons it needs and the skills it validates
+- 🧭 **Career paths** — 8 job-oriented paths ([`/parcours`](https://terminallearning.dev/parcours)): developer, sysadmin/DevOps, data, cybersecurity, ethical hacking, IT support, creatives, starting computing studies — each one links the lessons it needs and the skills it validates
 - 🇫🇷 🇬🇧 **French / English** — French first; the whole site, app and lessons included, also exists in English ([`/en`](https://terminallearning.dev/en))
 - 🪪 **Feels like your own computer** — the real home folders of each system (`/home`, `/Users`, `C:\Users`), a signed-in learner sees their own name instead of `user`, and a whole module makes the terminal their own: aliases, prompt, themes, then a theme with their own colours (Starship, Oh My Zsh, Oh My Posh)
 - 🛡️ **The defender's side** — read logs and find the intruder, check what a machine shows to the network, each module ending with a mission where no command is given

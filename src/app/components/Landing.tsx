@@ -35,6 +35,7 @@ import { EnvIcon } from './EnvIcon';
 import { TOTAL_LESSONS, TOTAL_COMMANDS, SUPPORTERS } from '../data/landingContent';
 import { MODULE_ICONS } from '../data/moduleIcons';
 import { LocaleProvider, type Locale } from '../i18n/locale';
+import { CLASS_GUIDE_LINK, CLASS_GUIDE_PATH } from '../i18n/classGuideLink';
 import { localizePath } from '../i18n/paths';
 import { localizeCareerPath } from '../i18n/careerPaths';
 import { useCareerPath } from '../lib/careerPathChoice';
@@ -689,7 +690,8 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
                 {t.teachers.cta} <ChevronRight size={14} className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
               </Button>
               <p className="text-[var(--github-text-secondary)] text-sm">
-                {t.teachers.note}
+                {t.teachers.note}{' '}
+                <Link to={localizePath(CLASS_GUIDE_PATH, locale)} className={TEXT_LINK}>{CLASS_GUIDE_LINK[locale]}</Link>.
               </p>
             </div>
           </div>

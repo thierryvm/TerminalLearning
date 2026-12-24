@@ -3029,7 +3029,7 @@ describe('ai-help', () => {
     const text = processCommand(makeState(), 'ai-help careers').lines.map((l) => l.text).join('\n');
     for (const header of [
       'DÉVELOPPEUR·SE', 'ADMIN SYSTÈME ET DEVOPS', 'DATA ET SCIENCES', 'CYBERSÉCURITÉ (DÉFENSIVE)', 'HACKING ÉTHIQUE',
-      'SUPPORT INFORMATIQUE', 'CRÉATIFS ET BUREAUTIQUE', 'ENSEIGNANTS ET ÉTUDIANTS',
+      'SUPPORT INFORMATIQUE', 'CRÉATIFS ET BUREAUTIQUE', 'ÉTUDES EN INFORMATIQUE',
     ]) {
       expect(text).toContain(header);
     }

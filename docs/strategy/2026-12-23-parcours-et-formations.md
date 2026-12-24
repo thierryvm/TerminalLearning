@@ -17,7 +17,7 @@ Comparaison faite sur les programmes publiés, lus le 23 décembre 2026, face au
 | Hacking éthique | [eJPT](https://ine.com/security/certifications/ejpt-certification) | Scripts, épreuves des niveaux 2 et 3 | Metasploit, pivot, attaque d'applications web |
 | Support informatique | [CompTIA A+ 220-1202](https://lecbyo.files.cmp.optimizely.com/download/cefedfb2b8a511ef809306d06d323538), [titre pro Technicien informatique de proximité](https://www.francecompetences.fr/recherche/RNCP/40799) | `sfc`, `chkdsk`, `gpresult`, `robocopy`, `tracert`, `net user` | Active Directory, gestion de tickets, matériel |
 | Créatifs et bureautique | [Bibliothèque UNC](https://guides.lib.unc.edu/organizing-media/organize), [Linux Magazine](https://www.linux-magazine.com/Online/Blogs/Productivity-Sauce/Batch-Renaming-Photos-with-Command-Line-Tools) | Renommer en série, sauvegarder | `exiftool`, FFmpeg |
-| Enseignants et étudiants | TP de système de la spécialité NSI (nsijoliotcurie.fr), [Software Carpentry](https://carpentry.library.ucsb.edu/shell-novice/instructor/index.html) | Scripts, création d'un compte | — |
+| Débuter ses études en informatique (avant : Enseignants et étudiants) | TP de système de la spécialité NSI (nsijoliotcurie.fr), [Software Carpentry](https://carpentry.library.ucsb.edu/shell-novice/instructor/index.html) | Scripts, création d'un compte | — |
 
 ## Ordre des ajouts
 
@@ -53,3 +53,11 @@ Ni parc de machines réel, ni Active Directory, ni SIEM, ni expérience avec des
 ## Limites de cette comparaison
 
 Programmes publics seulement, pas le contenu payant des cours. Le programme officiel de NSI n'a pas été lu : la comparaison s'appuie sur un TP de lycée.
+
+## Un parcours, un public (23 décembre 2026)
+
+Remarque de Thierry : « Enseignants et étudiants » se lisait comme un mode d'emploi pour les professeurs.
+
+- Le parcours devient « Débuter ses études en informatique ». Son slug `enseignants-etudiants` ne change pas : les devoirs, les parcours suivis et les résultats d'épreuves y sont rattachés.
+- Les enseignants ont leur page, `/guide-enseignant`, qui n'est pas un parcours : elle n'a ni leçon ni épreuve.
+- Règle de Thierry pour toute page : l'élève comme l'enseignant doit savoir quoi faire, quand et pourquoi. Le champ `brief` de `careerPaths.ts` le porte pour les huit parcours, et il est obligatoire pour un nouveau. Il dit aussi ce que le parcours n'apprend pas.

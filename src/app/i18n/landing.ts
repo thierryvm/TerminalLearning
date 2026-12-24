@@ -367,9 +367,9 @@ export const LANDING_CONTENT_EN = {
     {
       group: 'Paths and classes',
       items: [
-        '8 career paths, linked to the lessons that matter for each',
+        '8 paths, one of them to start your computing studies: what to do, when and why',
         'The whole site and app in French and English',
-        'A teacher space on request: classes, invitation code, assignments',
+        'A teacher space on request: classes, invitation code, assignments, and a guide to using it with a class',
         'Hint-free tests to pass levels 1 and 2 of every career path, and level 3 of six of them',
         'Passed lessons verified by the server, visible to the teacher',
         'Teacher evaluations and a certificate to share',
@@ -391,7 +391,6 @@ export const LANDING_CONTENT_EN = {
       items: [
         'Level 3, the most demanding, for IT support and system administration',
         'A certificate when a level is passed',
-        'A "Starting IT studies" path and a guide for teachers',
       ],
     },
     {
@@ -510,7 +509,7 @@ export const LANDING_CONTENT_EN = {
     'hacking-ethique': { title: 'Ethical hacking (penetration testing)', audience: 'You want to learn how to attack a system so you can defend it better.' },
     'support-informatique': { title: 'IT support', audience: 'You fix workstations and help users day to day.' },
     'creatifs-bureautique': { title: 'Creatives and office work', audience: 'Photographer, videographer, assistant: you handle a lot of files.' },
-    'enseignants-etudiants': { title: 'Teachers and students', audience: 'You teach computing, or you are starting studies that use it.' },
+    'enseignants-etudiants': { title: 'Starting your computing studies', audience: 'You are starting computing studies or training, and the terminal is new to you.' },
   } as Record<string, { title: string; audience: string; why?: string[]; mission?: string }>,
 };
 

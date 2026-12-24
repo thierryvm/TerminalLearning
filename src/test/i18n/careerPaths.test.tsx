@@ -61,6 +61,7 @@ function careerPairs(): Pair[] {
       title: p.title,
       audience: p.audience,
       intro: p.intro,
+      brief: p.brief,
       why: p.steps.map((s) => s.why),
       upcoming: p.upcoming,
       mission: p.mission,

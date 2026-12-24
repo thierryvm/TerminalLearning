@@ -191,7 +191,7 @@ export const REFERENTIALS_EN: Record<string, CompetencyText> = {
     statement: 'Process a folder of fictional photos on your own: safety copy, renaming, tidying, delivery list.',
     practice: 'A clean delivery, repeated on every project without a second thought.',
   },
-  // Teachers and students
+  // Starting your computing studies
   'aborder-un-terminal': {
     statement: 'Explain the parts of a command and show how to find help without leaving the terminal.',
   },

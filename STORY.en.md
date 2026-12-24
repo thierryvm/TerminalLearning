@@ -870,6 +870,12 @@ So the grading hands it a folder it has never seen, and watches. The parrot goes
 
 Turning Moodle on meant touching the real database from Thierry's PC, while Thierry was away from home. The sentence of approval came from a phone. The session on the PC went quiet, then crashed twice. We thought nothing had run. Checking in read-only mode before running anything again, we found the script had done everything the first time: only the report had never arrived. The lesson: when a machine goes quiet, look at the real state before doing it again, never the other way round.
 
+### “Is this one for teachers?” (23 December 2026)
+
+Thierry opened the “Teachers and students” path and could not work out what it was for. From the title, he expected a page that teaches teachers how to use the site. He found lessons about folders and permissions.
+
+We had put two audiences in one title, and neither recognised itself in it. He drew a simple rule from it: everyone must know what to do, when, and why. So the path became the students' own, and teachers got their own guide.
+
 ---
 
 ## Open epilogue

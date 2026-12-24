@@ -990,7 +990,7 @@ const AI_HELP: Entry[] = [
   ['CRÉATIFS ET BUREAUTIQUE :', 'CREATIVES AND OFFICE WORK:'],
   ['→ Renommer ou convertir des fichiers en lot', '→ Rename or convert files in bulk'],
   ['→ Essayer sur une copie, jamais l\'original', '→ Try on a copy, never the original'],
-  ['ENSEIGNANTS ET ÉTUDIANTS :', 'TEACHERS AND STUDENTS:'],
+  ['ÉTUDES EN INFORMATIQUE :', 'COMPUTING STUDIES:'],
   ['→ Exercices progressifs avec corrigés', '→ Graded exercises with answers'],
   ['→ Demander le pourquoi, pas la solution', '→ Ask for the why, not the solution'],
   ['Ton parcours complet : page /parcours', 'Your full path: the /en/parcours page'],
