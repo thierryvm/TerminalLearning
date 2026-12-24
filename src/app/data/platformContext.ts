@@ -53,7 +53,7 @@ const FACTS: readonly string[] = [
   `  * Not simulated: case and select in bash and zsh, switch and try in PowerShell, ${NOT_SIMULATED_COMMANDS.join(', ')}. They exist on a real one.`,
   '  * Simulated in part: conditions, loops and functions in scripts, sed, awk, and the CSV commands of PowerShell.',
   '  * python3 (Windows: python) is real, without pip.',
-  '  * Editors: nano, vim, and edit on Windows. Also apt, brew, winget and local accounts.',
+  '  * Editors: nano and vim (Windows: edit; nano and vim once installed with winget). Also apt, brew, winget and local accounts.',
   '  * Services too: systemctl, launchctl (list, kickstart), the *-Service cmdlets.',
   `  * Windows is PowerShell. Absent there, as on a real one (→ what to type instead): ${[...UNIX_ONLY].map(([unix, powershell]) => `${unix} → ${shortEquivalent(powershell)}`).join('; ')}.`,
 ];

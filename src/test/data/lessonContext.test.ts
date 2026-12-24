@@ -5,12 +5,14 @@
 import { describe, expect, it } from 'vitest';
 
 import { curriculum, type EnvId } from '@/app/data/curriculum';
-import { exerciseSteps, stepHint } from '@/app/data/exerciseSteps';
+import { exerciseSteps, stepHint, stepInstruction } from '@/app/data/exerciseSteps';
 import { buildLessonContent, LESSON_THEORY_MAX_CHARS } from '@/app/data/lessonContext';
 import { localizeLesson } from '@/app/i18n/lessons';
 
 const ENVS: readonly EnvId[] = ['linux', 'macos', 'windows'];
-const LESSONS = curriculum.flatMap((mod) => mod.lessons.map((lesson) => ({ mod, lesson })));
+const FRENCH = curriculum.flatMap((mod) => mod.lessons.map((lesson) => ({ mod, lesson })));
+/** Both languages: the English lesson is another object, with its own texts. */
+const LESSONS = [...FRENCH, ...FRENCH.map(({ mod, lesson }) => ({ mod, lesson: localizeLesson(mod.id, lesson, 'en') }))];
 
 describe('buildLessonContent', () => {
   it('carries the theory and the statement of every lesson, uncut, in the chosen environment', () => {
@@ -20,6 +22,8 @@ describe('buildLessonContent', () => {
         for (const block of lesson.blocks) expect(out).toContain(block.contentByEnv?.[env] ?? block.content);
         if (lesson.exercise) {
           expect(out).toContain(lesson.exercise.instructionByEnv?.[env] ?? lesson.exercise.instruction);
+          if (lesson.exercise.steps) for (const step of exerciseSteps(lesson.exercise)) expect(out).toContain(stepInstruction(step, env));
+          expect(out.includes('(a mission:')).toBe(Boolean(lesson.exercise.mission));
         }
         expect(out).not.toContain('[…]');
       }
@@ -43,8 +47,8 @@ describe('buildLessonContent', () => {
   });
 
   it('follows the language of the lesson it is given', () => {
-    const { mod, lesson } = LESSONS[0];
-    const english = localizeLesson(mod.id, lesson, 'en');
+    const [french, english] = [LESSONS[0].lesson, LESSONS[FRENCH.length].lesson];
+    expect(english.blocks[0].content).not.toBe(french.blocks[0].content);
     expect(buildLessonContent(english, 'linux')).toContain(english.blocks[0].content);
   });
 

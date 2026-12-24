@@ -15,7 +15,7 @@
 import type { ContentBlock, EnvId, Lesson } from './curriculum';
 import { exerciseSteps, stepInstruction } from './exerciseSteps';
 
-/** Longest theory in December 2026: 3 722 characters. The cap is a ceiling on the learner's bill. */
+/** Longest theory in December 2026: about 3 950 characters. The cap is a ceiling on the learner's bill. */
 export const LESSON_THEORY_MAX_CHARS = 6000;
 
 function blockText(block: ContentBlock, env: EnvId): string {

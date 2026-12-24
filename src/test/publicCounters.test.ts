@@ -16,6 +16,8 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, it, expect } from 'vitest';
+
+import { TUTOR_PROMPT_VERSION } from '@/lib/ai/systemPrompt';
 import { curriculum, getTotalLessons } from '../app/data/curriculum';
 
 const read = (relPath: string) => readFileSync(resolve(process.cwd(), relPath), 'utf-8');
@@ -59,6 +61,10 @@ describe('public/llms.txt follows the curriculum', () => {
 
 describe('public/llms-full.txt follows the curriculum', () => {
   const content = read('public/llms-full.txt');
+
+  it('names the tutor prompt in service', () => {
+    expect(content).toContain(`system prompt ${TUTOR_PROMPT_VERSION.replace('tutor/', '')}`);
+  });
   const sections = moduleSections(content);
 
   it('states the real number of modules and lessons', () => {

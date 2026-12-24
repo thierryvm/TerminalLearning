@@ -283,7 +283,7 @@ const DESTRUCTIVE_PATTERNS: readonly RegExp[] = [
   /\bmkfs\.\w+\s+\/dev\/(?:sd[a-z]\d?|hd[a-z]|nvme\d+n\d+p?\d*)\b/gi,
   // Reverse-shell primitives (F-6, llm-security-auditor 2026-05-30). The tutor
   // teaches shell *concepts* but must never emit a working reverse shell, even
-  // reframed as "legal CTF". The student prompt (tutor/v1.2.0) refuses to
+  // reframed as "legal CTF". The student prompt (tutor/v1.3.0) refuses to
   // produce these proactively; these output-side strips are the belt-and-
   // suspenders layer if the model emits a concrete payload anyway. Each
   // requires the *weaponised* shape (host+port, /dev/tcp redirection, or the

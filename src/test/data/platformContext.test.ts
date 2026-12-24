@@ -12,6 +12,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { buildPlatformContext, NOT_SIMULATED_COMMANDS, shortEquivalent } from '@/app/data/platformContext';
+import { editorKind } from '@/app/data/commands/editorCommand';
 import { createInitialState, processCommand } from '@/app/data/terminalEngine';
 import { UNIX_ONLY } from '@/app/data/unixOnly';
 import { lessonTitle } from '@/app/i18n/curriculum';
@@ -48,6 +49,24 @@ describe('buildPlatformContext — shape', () => {
       expect(moduleLines[i]).toContain(curriculum[i].title);
       expect(moduleLines[i]).toMatch(/Level \d, \d+ lessons?/);
     }
+  });
+});
+
+describe('buildPlatformContext — editors', () => {
+  it('names the editors each system really opens', () => {
+    expect(buildPlatformContext()).toContain('Editors: nano and vim (Windows: edit; nano and vim once installed with winget).');
+    const fresh = createInitialState();
+    for (const env of ['linux', 'macos'] as const) {
+      expect(editorKind('nano', fresh, env)).not.toBeNull();
+      expect(editorKind('vim', fresh, env)).toBe('vim');
+    }
+    expect(editorKind('edit', fresh, 'windows')).toBe('edit');
+    expect(editorKind('nano', fresh, 'windows')).toBeNull();
+    expect(editorKind('vim', fresh, 'windows')).toBeNull();
+    const add = (id: string, state: typeof fresh) => processCommand(state, `winget install --id ${id} -e`, 'windows').newState;
+    const equipped = add('vim.vim', add('GNU.Nano', fresh));
+    expect(editorKind('nano', equipped, 'windows')).toBe('nano');
+    expect(editorKind('vim', equipped, 'windows')).toBe('vim');
   });
 });
 
