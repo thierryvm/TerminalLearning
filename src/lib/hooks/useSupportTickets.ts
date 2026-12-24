@@ -37,12 +37,13 @@ export interface SupportTicket {
   admin_reply: string | null;
   replied_at: string | null;
   owner_update_at: string | null;
+  owner_seen_at: string | null;
   /** True while the owner has not seen the last status change or reply. */
   has_owner_update: boolean;
 }
 
 export const TICKET_COLUMNS =
-  'id, user_id, type, description, screenshot_url, status, created_at, resolved_at, resolved_by, admin_reply, replied_at, owner_update_at, has_owner_update';
+  'id, user_id, type, description, screenshot_url, status, created_at, resolved_at, resolved_by, admin_reply, replied_at, owner_update_at, owner_seen_at, has_owner_update';
 
 /** Mirror of the CHECK of migration 058. */
 export const REPLY_MAX = 4000;
@@ -117,6 +118,9 @@ async function fetchTickets(): Promise<SupportTicket[]> {
 
 export function useSupportTickets(): UseSupportTicketsResult {
   const { user, initialized } = useAuth();
+  // The id, not the object: auth-js hands out a new `user` each time the tab comes
+  // back to the front, and a reload then would close a reply being written.
+  const userId = user?.id ?? null;
   const [tickets, setTickets] = useState<SupportTicket[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
@@ -139,7 +143,7 @@ export function useSupportTickets(): UseSupportTicketsResult {
   useEffect(() => { ticketsRef.current = tickets; }, [tickets]);
 
   const refresh = useCallback(async () => {
-    if (!user || !supabase) {
+    if (!userId || !supabase) {
       setTickets([]);
       setLoading(false);
       return;
@@ -154,7 +158,7 @@ export function useSupportTickets(): UseSupportTicketsResult {
     } finally {
       setLoading(false);
     }
-  }, [user]);
+  }, [userId]);
 
   useEffect(() => {
     if (!initialized) return;
@@ -268,22 +272,31 @@ export function useSupportTickets(): UseSupportTicketsResult {
       if (!user || !supabase) return false;
       const text = reply.trim();
       if (text.length > REPLY_MAX) return false;
-      // Answering a report nobody had picked up yet means it is being handled.
-      const isOpen = ticketsRef.current.find((t) => t.id === id)?.status === 'open';
-      const patch = {
-        admin_reply: text || null,
-        ...(text && isOpen ? { status: 'in_progress' as const } : {}),
+      const show = (saved: SupportTicket) => {
+        if (isMountedRef.current) setTickets((prev) => prev.map((t) => (t.id === id ? saved : t)));
       };
       try {
         const { data, error: replyError } = await supabase
           .from('support_tickets')
-          .update(patch)
+          .update({ admin_reply: text || null })
           .eq('id', id)
           .select(TICKET_COLUMNS)
           .single();
         if (replyError || !data) return false;
-        if (isMountedRef.current) {
-          setTickets((prev) => prev.map((t) => (t.id === id ? (data as SupportTicket) : t)));
+        const saved = data as SupportTicket;
+        show(saved);
+        // Answering a report nobody had picked up yet means it is being handled.
+        // A second write, still guarded on 'open': a status changed meanwhile in
+        // another tab wins, and the reply is sent whatever happens here.
+        if (text && saved.status === 'open') {
+          const { data: taken } = await supabase
+            .from('support_tickets')
+            .update({ status: 'in_progress' })
+            .eq('id', id)
+            .eq('status', 'open')
+            .select(TICKET_COLUMNS)
+            .maybeSingle();
+          if (taken) show(taken as SupportTicket);
         }
         return true;
       } catch {

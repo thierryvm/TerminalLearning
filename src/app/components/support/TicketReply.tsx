@@ -32,6 +32,9 @@ export function TicketReply({ ticket, onSend }: TicketReplyProps) {
   }, []);
 
   const sent = ticket.admin_reply;
+  // The reply itself, not has_owner_update: a later status change is new too.
+  const seen = !!ticket.owner_seen_at && !!ticket.replied_at
+    && Date.parse(ticket.owner_seen_at) >= Date.parse(ticket.replied_at);
   const shortId = ticket.id.slice(0, 8);
 
   async function send(reply: string) {
@@ -53,7 +56,7 @@ export function TicketReply({ ticket, onSend }: TicketReplyProps) {
             <p className="text-sm text-[var(--github-text-primary)] whitespace-pre-wrap break-words [word-break:break-word]">{sent}</p>
             {ticket.replied_at && (
               <p className="mt-1 text-xs text-[var(--github-text-secondary)] font-mono">
-                {t.sentOn(formatTicketDate(ticket.replied_at, locale))}, {ticket.has_owner_update ? t.unseen : t.seen}
+                {t.sentOn(formatTicketDate(ticket.replied_at, locale))}, {seen ? t.seen : t.unseen}
               </p>
             )}
           </div>

@@ -35,12 +35,15 @@ export interface UseMySupportTicketsResult {
 
 export function useMySupportTickets(): UseMySupportTicketsResult {
   const { user, initialized } = useAuth();
+  // The id, not the object: auth-js hands out a new `user` each time the tab comes
+  // back to the front, and a reload then would remove « Nouveau » during the visit.
+  const userId = user?.id ?? null;
   const [tickets, setTickets] = useState<SupportTicket[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
 
   const refresh = useCallback(async () => {
-    if (!user || !supabase) {
+    if (!userId || !supabase) {
       setTickets([]);
       setLoading(false);
       return;
@@ -51,7 +54,7 @@ export function useMySupportTickets(): UseMySupportTicketsResult {
       const { data, error: fetchError } = await supabase
         .from('support_tickets')
         .select(TICKET_COLUMNS)
-        .eq('user_id', user.id)
+        .eq('user_id', userId)
         .order('created_at', { ascending: false });
       if (fetchError) throw new Error(fetchError.message);
       const own = (data ?? []) as SupportTicket[];
@@ -63,7 +66,7 @@ export function useMySupportTickets(): UseMySupportTicketsResult {
     } finally {
       setLoading(false);
     }
-  }, [user]);
+  }, [userId]);
 
   useEffect(() => {
     if (!initialized) return;

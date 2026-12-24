@@ -43,6 +43,7 @@ const ticket = (over: Partial<SupportTicket> = {}): SupportTicket => ({
   admin_reply: null,
   replied_at: null,
   owner_update_at: null,
+  owner_seen_at: null,
   has_owner_update: false,
   ...over,
 });
@@ -73,6 +74,14 @@ describe('TicketReply', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Envoyer la réponse' }));
     expect(screen.getByRole('alert')).toHaveTextContent("La réponse n'est pas partie");
     expect(screen.getByLabelText('Ta réponse')).toHaveValue('Avec ls.');
+  });
+
+  it('says whether the reply was read, whatever happened to the status since', () => {
+    const replied = { admin_reply: 'Avec ls.', replied_at: '2026-12-23T10:00:00Z', has_owner_update: true };
+    const { rerender } = render(<TicketReply ticket={ticket(replied)} onSend={async () => true} />);
+    expect(screen.getByText(/pas encore vue$/)).toBeInTheDocument();
+    rerender(<TicketReply ticket={ticket({ ...replied, owner_seen_at: '2026-12-23T10:00:00Z' })} onSend={async () => true} />);
+    expect(screen.queryByText(/pas encore vue$/)).not.toBeInTheDocument();
   });
 
   it('shows a reply as text, never as HTML', () => {

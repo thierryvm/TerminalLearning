@@ -87,6 +87,7 @@ const ticket = (over: Record<string, unknown> = {}) => ({
   admin_reply: null,
   replied_at: null,
   owner_update_at: null,
+  owner_seen_at: null,
   has_owner_update: false,
   ...over,
 });
