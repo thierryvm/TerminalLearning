@@ -55,6 +55,9 @@ const ProfilePage = lazyWithRetry(() =>
 const AdminPanel = lazyWithRetry(() =>
   import('./components/AdminPanel').then(({ AdminPanel }) => ({ default: AdminPanel }))
 );
+const AdminTicketsPage = lazyWithRetry(() =>
+  import('./components/admin/AdminTicketsPage').then(({ AdminTicketsPage }) => ({ default: AdminTicketsPage }))
+);
 const InstitutionAdminPanel = lazyWithRetry(() =>
   import('./components/InstitutionAdminPanel').then(({ InstitutionAdminPanel }) => ({ default: InstitutionAdminPanel }))
 );
@@ -155,6 +158,7 @@ export const router = createBrowserRouter([
               { path: 'settings', Component: AiSettings },
               { path: 'profile', Component: ProfilePage },
               { path: 'admin', Component: AdminPanel },
+              { path: 'admin/signalements', Component: AdminTicketsPage },
               { path: 'institution', Component: InstitutionAdminPanel },
               { path: 'join', Component: JoinClass },
               { path: 'lti', Component: LtiLinkPage },
@@ -181,6 +185,7 @@ export const router = createBrowserRouter([
           { path: 'settings', Component: AiSettings },
           { path: 'profile', Component: ProfilePage },
           { path: 'admin', Component: AdminPanel },
+          { path: 'admin/signalements', Component: AdminTicketsPage },
           { path: 'institution', Component: InstitutionAdminPanel },
           { path: 'teacher', Component: TeacherDashboard },
           { path: 'teacher/classes/:classId', Component: TeacherClassPage },

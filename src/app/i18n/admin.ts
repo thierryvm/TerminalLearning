@@ -79,6 +79,10 @@ export interface AdminCopy {
     };
   };
   tickets: {
+    metaTitle: string;
+    metaDescription: string;
+    /** On the admin panel: how many reports nobody has picked up. */
+    waiting: (count: number) => string;
     heading: string;
     intro: string;
     filterAria: string;
@@ -197,6 +201,10 @@ export const ADMIN_COPY: Record<Locale, AdminCopy> = {
       },
     },
     tickets: {
+      metaTitle: 'Signalements — Terminal Learning',
+      metaDescription: 'Bugs, suggestions et questions des utilisateurs de Terminal Learning. Accès réservé super_admin.',
+      waiting: (count) =>
+        count === 0 ? "Aucun signalement n'attend." : count > 1 ? `${count} signalements à traiter` : '1 signalement à traiter',
       heading: 'Signalements',
       intro:
         'Bugs, suggestions et questions envoyés par les utilisateurs. Change le statut pour suivre le traitement (chaque transition est journalisée).',
@@ -313,6 +321,10 @@ export const ADMIN_COPY: Record<Locale, AdminCopy> = {
       },
     },
     tickets: {
+      metaTitle: 'Reports — Terminal Learning',
+      metaDescription: 'Bugs, suggestions and questions from the users of Terminal Learning. Access restricted to super_admin.',
+      waiting: (count) =>
+        count === 0 ? 'No report is waiting.' : count > 1 ? `${count} reports to handle` : '1 report to handle',
       heading: 'Reports',
       intro:
         'Bugs, suggestions and questions sent by users. Change the status to track how each one is handled (every change is logged).',

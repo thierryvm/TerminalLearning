@@ -5,6 +5,7 @@ import { useLocale } from '../i18n/locale';
 import { APP_COPY } from '../i18n/app';
 import { useEnvironment } from '../context/EnvironmentContext';
 import { ENV_GLOW } from './landing/envGlow';
+import { useMenuNews } from '../../lib/hooks/useMenuNews';
 import { useRoomAboveKeyboard } from '../hooks/useRoomAboveKeyboard';
 import type { LayoutChrome } from './layoutChrome';
 
@@ -12,6 +13,7 @@ export function Layout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const t = APP_COPY[useLocale()].sidebar;
   const main = useMainScrollRestoration();
+  const news = useMenuNews();
   useRoomAboveKeyboard();
   const { selectedEnv } = useEnvironment();
   // A page with its own top bar (the lesson) takes the menu button into it on a phone.
@@ -31,7 +33,7 @@ export function Layout() {
       >
         {t.skipToContent}
       </a>
-      <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+      <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} news={news} />
 
       {/* THI-152 brick 7/9: the top padding (--inset-top, theme.css: the
           safe-area inset, plus a clearance below iOS 26's edge blur in the
@@ -46,7 +48,7 @@ export function Layout() {
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden pt-[var(--inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
         {/* Mobile top bar */}
         <div className={`${ownTopBar ? 'hidden' : 'lg:hidden'} shrink-0 h-14 border-b border-[var(--github-border-primary)] bg-[var(--github-border-secondary)] flex items-center gap-3 px-3`}>
-          <MenuButton onClick={() => setSidebarOpen(true)} />
+          <MenuButton onClick={() => setSidebarOpen(true)} news={news} />
           <span className="text-sm text-[var(--github-text-primary)] font-mono">Terminal Learning</span>
         </div>
 

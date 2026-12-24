@@ -89,6 +89,8 @@ exports[`supervision pages: every text has its English > leaves every French wor
     "heading": "Signalements",
     "intro": "Bugs, suggestions et questions envoyés par les utilisateurs. Change le statut pour suivre le traitement (chaque transition est journalisée).",
     "loading": "Chargement…",
+    "metaDescription": "Bugs, suggestions et questions des utilisateurs de Terminal Learning. Accès réservé super_admin.",
+    "metaTitle": "Signalements — Terminal Learning",
     "reply": {
       "cancel": "Annuler",
       "edit": "Modifier la réponse",
@@ -111,6 +113,7 @@ exports[`supervision pages: every text has its English > leaves every French wor
     "screenshotUnavailable": "Capture indisponible (lien expiré ou supprimé).",
     "showScreenshot": "Voir la capture",
     "status": "Statut",
+    "waiting": [Function],
   },
 }
 `;
@@ -204,6 +207,8 @@ exports[`supervision pages: every text has its English > leaves every French wor
     "heading": "Signalements",
     "intro": "Bugs, suggestions et questions envoyés par les utilisateurs. Change le statut pour suivre le traitement (chaque transition est journalisée).",
     "loading": "Chargement…",
+    "metaDescription": "Bugs, suggestions et questions des utilisateurs de Terminal Learning. Accès réservé super_admin.",
+    "metaTitle": "Signalements — Terminal Learning",
     "reply": {
       "cancel": "Annuler",
       "edit": "Modifier la réponse",
@@ -226,6 +231,7 @@ exports[`supervision pages: every text has its English > leaves every French wor
     "screenshotUnavailable": "Capture indisponible (lien expiré ou supprimé).",
     "showScreenshot": "Voir la capture",
     "status": "Statut",
+    "waiting": "1 signalement à traiter",
   },
 }
 `;

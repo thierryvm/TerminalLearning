@@ -20,6 +20,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useAuth } from '@/app/context/AuthContext';
 import { supabase } from '@/lib/supabase';
+import { announceTriage } from '@/lib/support/openTickets';
 import { SUPPORT_BUCKET } from '@/lib/support/submitTicket';
 import type { SupportTicketStatus, SupportTicketType } from '@/app/types/database';
 
@@ -152,6 +153,7 @@ export function useSupportTickets(): UseSupportTicketsResult {
     setError(null);
     try {
       setTickets(await fetchTickets());
+      announceTriage();
     } catch (err) {
       setError(err instanceof Error ? err : new Error('Chargement des tickets impossible'));
       setTickets([]);
@@ -212,6 +214,7 @@ export function useSupportTickets(): UseSupportTicketsResult {
         if (isMountedRef.current) {
           setTickets((prev) => prev.map((t) => (t.id === id ? { ...t, ...patch } : t)));
         }
+        announceTriage();
         return true;
       } catch (err) {
         if (isMountedRef.current) {
@@ -253,6 +256,7 @@ export function useSupportTickets(): UseSupportTicketsResult {
           throw new Error('Suppression impossible. Réessaye dans un instant.');
         }
         if (isMountedRef.current) setTickets((prev) => prev.filter((t) => t.id !== id));
+        announceTriage();
         return true;
       } catch (err) {
         if (isMountedRef.current) {
@@ -297,6 +301,7 @@ export function useSupportTickets(): UseSupportTicketsResult {
             .select(TICKET_COLUMNS)
             .maybeSingle();
           if (taken) show(taken as SupportTicket);
+          announceTriage();
         }
         return true;
       } catch {

@@ -336,3 +336,25 @@ describe('useSupportTickets — sendReply', () => {
     expect(h.updateMock).not.toHaveBeenCalled();
   });
 });
+
+describe('useSupportTickets — badge of the admin menu', () => {
+  it('announces a loaded list, a status change and a deletion, but not a refused change', async () => {
+    const heard = vi.fn();
+    window.addEventListener('tl:tickets-triaged', heard);
+    try {
+      h.orderMock.mockResolvedValue({ data: [ticket()], error: null });
+      const { result } = renderHook(() => useSupportTickets());
+      await waitFor(() => expect(result.current.tickets).toHaveLength(1));
+      expect(heard).toHaveBeenCalledTimes(1);
+      h.eqMock.mockResolvedValueOnce({ error: { code: '42501', message: 'denied' } });
+      await act(async () => { await result.current.updateStatus('t1', 'in_progress'); });
+      expect(heard).toHaveBeenCalledTimes(1);
+      await act(async () => { await result.current.updateStatus('t1', 'in_progress'); });
+      expect(heard).toHaveBeenCalledTimes(2);
+      await act(async () => { await result.current.deleteTicket('t1'); });
+      expect(heard).toHaveBeenCalledTimes(3);
+    } finally {
+      window.removeEventListener('tl:tickets-triaged', heard);
+    }
+  });
+});

@@ -7,11 +7,11 @@
 
 ## 💬 24 décembre 2026 — Un signalement reçoit sa réponse
 
-*Aide & feedback · Mes signalements · panneau administrateur · français et anglais*
+*Aide & feedback · Mes signalements · page des signalements · français et anglais*
 
 **Le défi :** une personne pouvait signaler un bug ou poser une question, mais personne ne pouvait lui répondre. Pour savoir si son message avait été lu, elle devait revenir voir.
 
-**La décision :** l'administrateur écrit une réponse sous chaque signalement, et la modifie ou la retire s'il le faut. La personne est prévenue dans l'application, par une ligne sur son tableau de bord et une pastille dans le menu de son compte, dès que son signalement est pris en compte ou reçoit une réponse. Pas d'e-mail : rien de plus ne sort de l'application. Seul le propriétaire du signalement lit la réponse, et la base de données refuse à tout autre compte de l'écrire.
+**La décision :** l'administrateur écrit une réponse sous chaque signalement, et la modifie ou la retire s'il le faut. La personne est prévenue dans l'application, par une ligne sur son tableau de bord et une pastille dans le menu de son compte, dès que son signalement est pris en compte ou reçoit une réponse. Pas d'e-mail : rien de plus ne sort de l'application. Seul le propriétaire du signalement lit la réponse, et la base de données refuse à tout autre compte de l'écrire. Les signalements ont leur propre page, séparée du panneau administrateur. Une pastille dans le menu, et sur le bouton du menu au téléphone, compte ceux qui attendent encore ; elle s'en va quand ils sont pris en charge.
 
 **L'impact :** chaque signalement dit où il en est, en une phrase, et une question obtient enfin une réponse.
 

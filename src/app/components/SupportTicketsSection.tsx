@@ -1,7 +1,7 @@
 /**
  * SupportTicketsSection — THI-320 Sprint 2.C Étape 4.
  *
- * super_admin triage surface embedded in AdminPanel (/app/admin). Lists every
+ * super_admin triage surface of AdminTicketsPage (/app/admin/signalements). Lists every
  * support ticket (RLS auto-scopes to super_admin select-all), filters by status,
  * and lets the admin move a ticket through its lifecycle via a status <select>.
  *
@@ -15,13 +15,13 @@
  *     THI-297) so a huge image can't blow up the layout.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CheckCircle2, ImageIcon, Inbox, LifeBuoy, Loader2, Trash2 } from 'lucide-react';
+import { CheckCircle2, ImageIcon, Inbox, Loader2, Trash2 } from 'lucide-react';
 
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
 import { Card } from './ui/card';
 import { TicketReply } from './support/TicketReply';
-import { TileHeading, accentStyle } from './PageHeading';
+import { accentStyle } from './PageHeading';
 import {
   getFreshScreenshotUrl,
   useSupportTickets,
@@ -65,19 +65,7 @@ export function SupportTicketsSection() {
   );
 
   return (
-    <section aria-labelledby="support-tickets-heading" className="mb-10">
-      <TileHeading
-        id="support-tickets-heading"
-        icon={LifeBuoy}
-        accent="amber"
-        title={t.heading}
-        intro={t.intro}
-        aside={!loading && (
-          <span className="text-sm text-[var(--github-text-secondary)] font-mono">({tickets.length})</span>
-        )}
-        className="mb-4"
-      />
-
+    <section aria-label={t.heading}>
       {/* Status filter */}
       <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label={t.filterAria}>
         <FilterChip active={filter === 'all'} onClick={() => setFilter('all')}>

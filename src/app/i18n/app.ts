@@ -30,6 +30,8 @@ const fr = {
     help: 'Aide & feedback',
     tickets: 'Mes signalements',
     ticketNews: (count: number) => (count > 1 ? `${count} nouveautés` : '1 nouveauté'),
+    manageTickets: 'Signalements reçus',
+    openTickets: (count: number) => (count > 1 ? `${count} signalements à traiter` : '1 signalement à traiter'),
     skipToContent: 'Aller au contenu',
   },
   userMenu: {
@@ -259,6 +261,8 @@ const en: AppCopy = {
     help: 'Help & feedback',
     tickets: 'My reports',
     ticketNews: (count) => (count > 1 ? `${count} updates` : '1 update'),
+    manageTickets: 'Reports received',
+    openTickets: (count) => (count > 1 ? `${count} reports to handle` : '1 report to handle'),
     skipToContent: 'Skip to content',
   },
   userMenu: {
