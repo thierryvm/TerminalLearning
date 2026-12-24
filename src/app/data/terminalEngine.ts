@@ -15,7 +15,9 @@ import { handleAiHelp } from './commands/ai';
 import { cmdEnv, handleEnv } from './commands/env';
 import { nodeAt } from './commands/gitTree';
 import { fileAccess, handleWindows } from './commands/windows';
-import { GET_CHILD_ITEM, parsePsArgs, psNotSimulated } from './commands/psParams';
+import { STAR, starSource } from './commands/starPattern';
+import { LISTING, writtenBy } from './commands/psPipeline';
+import { GET_CHILD_ITEM, JOIN_PATH, parsePsArgs, psNotSimulated } from './commands/psParams';
 import type { PsCmdlet } from './commands/psParams';
 import { GET_UNIQUE, GROUP_OBJECT, SORT_OBJECT, helpNote, psGetUnique, psGroupLines, psSortLines, runCut, runDiff, runSort, runUniq, runWc } from './commands/textTools';
 import { compareLines, compareTable, psWhereObject } from './commands/psFilters';
@@ -613,7 +615,7 @@ function bashExpansion(input: string, i: number, expand: Expansion): { value: st
     const command = input[i] === '`' ? input.slice(i + 1, end).replace(/\\([`\\$])/g, '$1') : input.slice(i + 2, end);
     return { value: expand.run?.(command) ?? '', length, command: true };
   }
-  if (rest.startsWith('${')) return bracedVariable(rest, (name) => own(expand.vars, name), (raw) => expandText(raw, expand));
+  if (rest.startsWith('${')) return bracedVariable(rest, (name) => own(expand.vars, name), (raw) => expandText(raw, expand), chargeSize);
   // `$1`…`$9` are empty in an interactive shell; a script gets its arguments there.
   const m = /^\$([A-Za-z_][A-Za-z0-9_]*|[0-9?#@*])/.exec(rest);
   if (!m) return null;
@@ -961,7 +963,7 @@ function listDirectory(node: DirectoryNode, targetPath: string[], opts: Set<stri
 
 /** `*.md`, `?ote*` against a name, case-insensitive, as PowerShell wildcards. */
 const psWildcard = (pattern: string) =>
-  new RegExp(`^${pattern.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.')}$`, 'i');
+  new RegExp(`^${starSource(pattern.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, STAR).replace(/\?/g, '.'))}$`, 'i');
 
 /** One row of Get-ChildItem's table; every date is the one `ls -l` shows (30 March, 10:00). */
 function childItemRow(name: string, node: FSNode, hidden: boolean, readOnly = false): string {
@@ -1001,10 +1003,46 @@ function cmdChildItem(state: TerminalState, args: string[]): OutputLine[] {
   return childItemTable(groups);
 }
 
+/** The files a path with wildcards stands for under PowerShell; the path itself without any. */
+function expandWindowsPath(s: TerminalState, p: string): string[] {
+  if (!/[*?[]/.test(p)) return [p];
+  // `C:\Users\user\Downloads\*.pdf` = /home/user/Downloads/*.pdf, like resolvePath.
+  const word = fromWindowsPath(p.replace(/^~(?=[\\/])/, () => displayPathForEnv(resolvePath(s, '~'), 'windows'))).replace(/^\/users(?=\/|$)/i, '/home');
+  const meta = word.split('').map((c) => c === '*' || c === '?' || c === '[');
+  return expandGlob(word, meta, s.cwd, (parts) => {
+    const node = getNode(s.root, parts);
+    if (node?.type === 'directory') visit(Object.keys(node.children).length + parts.length);
+    return node?.type === 'directory'
+      ? Object.entries(node.children).map(([name, child]) => ({ name, isDir: child.type === 'directory' }))
+      : null;
+  }, { powershell: true });
+}
+
 /** What Get-ChildItem finds, folder by folder, or the error it prints. */
 function childItems(state: TerminalState, args: string[]): OutputLine[] | ChildItems {
-  const fail = (text: string): OutputLine[] => [{ text: `Get-ChildItem: ${text}`, type: 'error' }];
   const parsed = parsePsArgs(GET_CHILD_ITEM, args);
+  const typed = 'switches' in parsed ? parsed.values.Path : undefined;
+  // `photos, livraison` and `livraison/*/*.tif`: one listing for each folder, one after the other.
+  const inFolders = /[*?].*[\\/]./;
+  if (typed === undefined || !(typed.includes(',') || inFolders.test(typed))) return childItemsAt(state, parsed);
+  const each = typed.split(',').filter(Boolean).flatMap((one) => {
+    if (!inFolders.test(one)) return [one];
+    const cut = Math.max(one.lastIndexOf('/'), one.lastIndexOf('\\'));
+    return expandWindowsPath(state, one.slice(0, cut)).filter((p) => !/[*?]/.test(p) && getNode(state.root, resolvePath(state, p))?.type === 'directory').map((p) => `${p}/${one.slice(cut + 1)}`);
+  });
+  const all: ChildItems = { groups: [], basePath: state.cwd, base: state.root, set: 'switches' in parsed ? parsed.switches : new Set() };
+  for (const path of each) {
+    const found = childItemsAt(state, { ...parsed as Exclude<typeof parsed, OutputLine>, values: { ...(parsed as Exclude<typeof parsed, OutputLine>).values, Path: path } });
+    if (Array.isArray(found)) return found;
+    all.groups.push(...found.groups);
+    all.basePath = found.basePath;
+  }
+  return all;
+}
+
+/** The same for a single folder. */
+function childItemsAt(state: TerminalState, parsed: ReturnType<typeof parsePsArgs>): OutputLine[] | ChildItems {
+  const fail = (text: string): OutputLine[] => [{ text: `Get-ChildItem: ${text}`, type: 'error' }];
   if (!('switches' in parsed)) return [parsed];
   const { switches: set, values } = parsed;
   if (values.Depth !== undefined && !/^\d+$/.test(values.Depth)) {
@@ -1042,7 +1080,9 @@ function childItems(state: TerminalState, args: string[]): OutputLine[] | ChildI
   };
   const groups: ChildItems['groups'] = [];
   const walk = (path: string[], dir: DirectoryNode, level: number) => {
-    const children = Object.entries(dir.children)
+    const entries = Object.entries(dir.children);
+    visit(entries.length);
+    const children = entries
       .map(([key, node]): ChildItem => ({ key, name: windowsName(path, key, true), node, hidden: key === '.git' }))
       .sort((a, b) => (a.node.type === b.node.type ? byName(a.name, b.name) : a.node.type === 'directory' ? -1 : 1));
     groups.push({ path, items: children.filter((c) => shown(c.name, c.node, c.hidden)) });
@@ -1296,6 +1336,14 @@ function chargeSize(size: number): void {
   if (charged > MAX_LINE_CHARS) throw new LineTooLarge();
 }
 
+/** Files and folders looked at by the listings and wildcards of the typed line: folders and their parents can be gone through again and again. */
+const MAX_VISITS = 100_000;
+let visits = 0;
+function visit(count: number): void {
+  visits += count + 1;
+  if (visits > MAX_VISITS) throw new LineTooLarge();
+}
+
 function readRefused(state: TerminalState, node: FSNode, env?: TerminalEnv): boolean {
   if (!env || env === 'windows' || runningAsRoot) return false;
   // The owner is judged on the owner's bit alone: `chmod 000` shuts them out too.
@@ -1333,6 +1381,7 @@ function expansionVars(state: TerminalState, terminal: TerminalEnv): Expansion {
   const glob = env === 'windows' ? undefined : (word: string, meta: boolean[]) => {
     const found = expandGlob(word, meta, state.cwd, (parts) => {
       const node = getNode(state.root, parts);
+      if (node?.type === 'directory') visit(Object.keys(node.children).length + parts.length);
       return node?.type === 'directory'
         ? Object.entries(node.children).map(([name, child]) => ({ name, isDir: child.type === 'directory' }))
         : null;
@@ -3159,6 +3208,8 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
       if (!input.every((line) => affordsPattern(compiled.source, line.length))) return { ...same([{ text: 'Ce motif peut demander un temps énorme sur ce texte : ce terminal d\'entraînement ne l\'essaie pas. Écrivez-le plus simplement.', type: 'info' }]), status: 2 };
       const invert = cmd !== 'findstr' && args.some((a) => /^-notm(a(t(ch?)?)?)?$/i.test(a));
       const matches = input.filter((line) => regex.test(line) !== invert);
+      // `-Quiet`: True, and nothing at all when no line of the pipe matches.
+      if (cmd !== 'findstr' && args.some((a) => /^-q(u(i(et?)?)?)?$/i.test(a))) return same(outLines(matches.length ? ['True'] : []));
       return { ...same(outLines(matches)), status: matches.length ? 0 : 1 };
     }
 
@@ -3519,6 +3570,14 @@ function runPipeline(state: TerminalState, stages: Stage[], env: TerminalEnv): P
   // Objects from Get-ChildItem & co. stay objects through Sort-Object or
   // Select-Object, until a cmdlet turns them into text.
   let upstreamObjects = false;
+  // `Get-ChildItem -Name | Sort-Object > liste.txt`: PowerShell opens the last file before it lists.
+  if (env === 'windows' && stages.length > 1 && LISTING.test(stages[0].text.trim())) {
+    const last = stages[stages.length - 1];
+    const into = last.redirects.find((r) => r.kind === 'file' && r.fd !== 2);
+    const name = into?.kind === 'file' ? into.target : writtenBy(last.text.trim());
+    const target = name && !isNullDevice(name, env) ? checkWritable(state, name, env) : null;
+    if (target && 'path' in target && !getNode(state.root, target.path)) state = { ...state, root: writeFileAt(state.root, target.path, '', false) };
+  }
   for (let i = 0; i < stages.length; i++) {
     const stage = stages[i];
     const isLast = i === stages.length - 1;
@@ -3552,9 +3611,10 @@ function runPipeline(state: TerminalState, stages: Stage[], env: TerminalEnv): P
     // The shell empties a file it redirects to before the command runs: `sort f > f` loses f.
     let start = base;
     // bash expands `$(…)` first, so `echo "$(cat f)" > f` keeps f: such a command is left as it is.
-    if (env !== 'windows' && !openError && !/\$\(|`/.test(stage.text)) {
+    // A new file is there too: `ls > liste.txt` finds its own name in the list.
+    if (!openError && !/\$\(|`/.test(stage.text)) {
       for (const f of files.values()) {
-        if (!f.append && getNode(start.root, f.path)) start = { ...start, root: writeFileAt(start.root, f.path, '', false) };
+        if (getNode(start.root, f.path) ? !f.append && env !== 'windows' : true) start = { ...start, root: writeFileAt(start.root, f.path, '', false) };
       }
     }
 
@@ -3671,6 +3731,8 @@ function appendOutput(screen: OutputLine[], open: boolean, lines: OutputLine[]):
  */
 function unsupportedSyntax(line: string, env: TerminalEnv): OutputLine | null {
   if (env === 'windows') return null;
+  // A text typed over several lines (`<< EOF`), or a command read like a file (`<(sort a)`).
+  if (/<<|(?:^|\s)<\(/.test(line.replace(/\\.|'[^']*'|"[^"]*"|\$\(\(.*?\)\)|<<</g, ' '))) return UNSUPPORTED_BLOCK_NOTE;
   const parsed = parseCommandLine(line, env);
   if (!parsed.ok) return null;
   for (const { stages } of parsed.list) {
@@ -4745,7 +4807,7 @@ function processLine(state: TerminalState, input: string, env: TerminalEnv): Com
   windowsPaths = env === 'windows';
   let result: CommandOutput;
   // A line can run others (`sudo`, `xargs`, scripts): they share its budget.
-  if (lineDepth === 0) { charged = commandsRun = loopTurns = loopLines = 0; jump = null; resetPatternWork(); }
+  if (lineDepth === 0) { charged = visits = commandsRun = loopTurns = loopLines = 0; jump = null; resetPatternWork(); }
   lineDepth++;
   try {
     result = runLine(newState, code, env);
@@ -5207,6 +5269,15 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
     if (cmd === 'test-path' && !args.length) {
       return { lines: [{ text: "Test-Path: Value cannot be null. (Parameter 'The provided Path argument was null or an empty collection.')", type: 'error' }], newState, status: 1 };
     }
+    if (cmd === 'join-path') {
+      const parsed = parsePsArgs(JOIN_PATH, args);
+      if (!('switches' in parsed)) return { lines: [parsed], newState, status: 1 };
+      const { Path, ChildPath, AdditionalChildPath } = parsed.values;
+      const missing = Path === undefined ? 'Path' : ChildPath === undefined ? 'ChildPath' : null;
+      if (missing) return { lines: [{ text: `Join-Path: Cannot process command because of one or more missing mandatory parameters: ${missing}.`, type: 'error' }], newState, status: 1 };
+      const joined = [ChildPath, ...(AdditionalChildPath === undefined ? [] : [AdditionalChildPath])].reduce((left, right) => `${left.replace(/[\\/]$/, '')}\\${right.replace(/^[\\/]/, '')}`, Path);
+      return { lines: outLines([joined.replace(/\//g, '\\')]), newState };
+    }
     if (cmd === 'split-path' && paths[0]) {
       const at = paths[0].replace(/[\\/]+$/, '').search(/[\\/][^\\/]*$/);
       const parent = paths[0].slice(0, Math.max(at, 0));
@@ -5241,18 +5312,7 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
       return node.type === 'directory' ? { error: 'directory' } : { content: charge(node.content) };
     },
     writeFile: (s, p, content, append, cmdlet) => writeFromPipe(s, [p], content, append, env, cmdlet),
-    expandPath: (s, p) => {
-      if (!/[*?[]/.test(p)) return [p];
-      // `C:\Users\user\Downloads\*.pdf` = /home/user/Downloads/*.pdf, like resolvePath.
-      const word = fromWindowsPath(p.replace(/^~(?=[\\/])/, () => displayPathForEnv(resolvePath(s, '~'), 'windows'))).replace(/^\/users(?=\/|$)/i, '/home');
-      const meta = word.split('').map((c) => c === '*' || c === '?' || c === '[');
-      return expandGlob(word, meta, s.cwd, (parts) => {
-        const node = getNode(s.root, parts);
-        return node?.type === 'directory'
-          ? Object.entries(node.children).map(([name, child]) => ({ name, isDir: child.type === 'directory' }))
-          : null;
-      }, { powershell: true });
-    },
+    expandPath: expandWindowsPath,
     resolve: resolvePath,
     winPath: (s, p) => displayPathForEnv(resolvePath(s, p), 'windows'),
     archive: (s, cmdlet, words) => {

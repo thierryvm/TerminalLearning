@@ -1,3 +1,4 @@
+import { STAR, starSource } from './starPattern';
 import type { OutputLine, TerminalEnv } from './types';
 import { getopt, textLines, waitsForKeyboard, type OptionSpec, type TextToolResult } from './textTools';
 import { grepPattern, type GrepDialect } from './grepPattern';
@@ -39,7 +40,7 @@ const USAGE = ['Usage: grep [OPTION]... PATTERNS [FILE]...', "Try 'grep --help' 
 
 /** `*.md` of --include / --exclude, against a file name. */
 export const nameGlob = (glob: string) =>
-  new RegExp(`^${glob.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*+/g, '.*').replace(/\?/g, '.')}$`, 'u');
+  new RegExp(`^${starSource(glob.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, STAR).replace(/\?/g, '.'))}$`, 'u');
 
 /** `--color` changes nothing here (no colour); `-3` is the old spelling of `-C 3`. */
 function normalize(args: string[]): string[] {

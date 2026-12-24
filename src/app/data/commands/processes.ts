@@ -11,6 +11,7 @@
  *   killall nope  → nope: no process found
  * A successful kill prints nothing.
  */
+import { STAR, starSource } from './starPattern';
 import type { OutputLine, TerminalState } from './types';
 
 export interface SimProcess {
@@ -184,15 +185,23 @@ export function cmdKillall(args: string[], state: TerminalState, asRoot: boolean
   return { lines, newState: without(state, gone) };
 }
 
+/** The account a program runs under, as `ps` names it. */
+const accountOf = (p: SimProcess, state: TerminalState): string => p.account ?? (p.owner === 'root' ? 'root' : state.user);
+
 /** `pkill [-signal] [-f] [-x] pattern`: every process whose name holds the pattern; silent either way. */
 export function cmdPkill(args: string[], state: TerminalState, asRoot: boolean): Signalled & { status?: number } {
   const same = (text: string, type: OutputLine['type'], status: number) => ({ lines: [{ text, type }], newState: state, status });
-  const { signal, targets, invalid } = parseSignal(args.filter((a) => a !== '-f' && a !== '-x'));
+  // `-u lina`, `-ulina`: the programs of one account, all of them without a pattern.
+  const at = args.findIndex((a) => /^-u/.test(a));
+  const user = at < 0 ? undefined : args[at].slice(2) || args[at + 1];
+  const rest = at < 0 ? args : args.filter((_, i) => i !== at && !(i === at + 1 && args[at] === '-u'));
+  const { signal, targets, invalid } = parseSignal(rest.filter((a) => a !== '-f' && a !== '-x'));
   if (invalid !== undefined) return same(`pkill: unknown signal ${invalid}`, 'error', 2);
-  if (!targets.length) return same('pkill: no matching criteria specified', 'error', 2);
+  if (at >= 0 && !user) return same("pkill: option requires an argument -- 'u'", 'error', 2);
+  if (!targets.length && !user) return same('pkill: no matching criteria specified', 'error', 2);
   if (targets.length > 1) return same('pkill: only one pattern can be provided', 'error', 2);
   const exact = args.includes('-x');
-  const pids = processesOf(state).filter((p) => (exact ? p.name === targets[0] : p.name.includes(targets[0]))).map((p) => String(p.pid));
+  const pids = processesOf(state).filter((p) => (user === undefined || accountOf(p, state) === user) && (!targets.length || (exact ? p.name === targets[0] : p.name.includes(targets[0])))).map((p) => String(p.pid));
   if (!pids.length) return { lines: [], newState: state, status: 1 };
   const { lines, newState } = cmdKill([`-${signal}`, ...pids], state, asRoot);
   return { lines: lines.map((l) => ({ ...l, text: l.text.replace(/^bash: kill: \((\d+)\) - (.+)$/, 'pkill: killing pid $1 failed: $2') })), newState };
@@ -297,7 +306,7 @@ function windowsProcesses(state: TerminalState): WinProcess[] {
 
 /** `node`, `node.exe`, `n*`: PowerShell names accept wildcards. */
 const nameMatches = (name: string, pattern: string): boolean =>
-  new RegExp(`^${pattern.replace(/\.exe$/i, '').replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}$`, 'i').test(name);
+  new RegExp(`^${starSource(pattern.replace(/\.exe$/i, '').replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, STAR))}$`, 'i').test(name);
 
 /** What a process cmdlet targets: `-Id 2048,1234`, `-Name node,pwsh`, or names given without parameter. */
 export interface ProcessSelector { ids: string[]; names: string[] }

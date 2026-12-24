@@ -4,6 +4,7 @@
  * computes, so `git status`, `git diff` and `git commit` show what a real
  * repository would.
  */
+import { FOLDERS, SEGMENT_STAR, STAR, pathMatcher } from './starPattern';
 import type { DirectoryNode, FSNode, TerminalEnv } from './types';
 import { currentAccount } from './account';
 import { ownerCanExecute } from './modeBits';
@@ -138,18 +139,19 @@ export interface IgnoreRule {
   dirOnly: boolean;
   /** A pattern with a slash matches from the repository root, otherwise any name. */
   anchored: boolean;
-  regex: RegExp;
+  regex: { test: (path: string) => boolean };
 }
 
-function globToRegex(glob: string): RegExp {
+function globToRegex(glob: string): IgnoreRule['regex'] {
   let re = '';
   for (let i = 0; i < glob.length; i++) {
     const c = glob[i];
-    if (c === '*' && glob[i + 1] === '*') {
+    // Two stars mean folders between slashes only; anywhere else, git reads a plain star.
+    if (c === '*' && glob[i + 1] === '*' && (i === 0 || glob[i - 1] === '/') && (glob[i + 2] ?? '/') === '/') {
       const slashAfter = glob[i + 2] === '/';
-      re += slashAfter ? '(?:.*/)?' : '.*';
+      re += slashAfter ? FOLDERS : STAR;
       i += slashAfter ? 2 : 1;
-    } else if (c === '*') re += '[^/]*';
+    } else if (c === '*') re += SEGMENT_STAR;
     else if (c === '?') re += '[^/]';
     else if (c === '[') {
       const end = glob.indexOf(']', i + 1);
@@ -160,7 +162,7 @@ function globToRegex(glob: string): RegExp {
       }
     } else re += c.replace(/[.+^${}()|\\]/g, '\\$&');
   }
-  return new RegExp(`^${re}$`);
+  return pathMatcher(re);
 }
 
 /** The rules of a `.gitignore` file, in order. Comments and blank lines are skipped. */

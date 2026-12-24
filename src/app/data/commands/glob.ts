@@ -1,3 +1,4 @@
+import { STAR, starSource } from './starPattern';
 import { compareBytes, compareLocale } from './textTools';
 
 /**
@@ -14,6 +15,8 @@ import { compareBytes, compareLocale } from './textTools';
  */
 
 export interface GlobEntry { name: string; isDir: boolean }
+
+interface Found { parts: string[]; shown: string; isDir: boolean }
 
 /** The entries of the folder at these absolute path parts, or null when it is not a folder. */
 export type ListDir = (parts: string[]) => GlobEntry[] | null;
@@ -77,8 +80,8 @@ function segmentRegex(chars: string[], meta: boolean[], ignoreCase = false): Reg
   let re = '';
   for (let i = 0; i < chars.length; i++) {
     const c = chars[i];
-    // `**` is `*` (no globstar); one `.*` per run keeps backtracking low.
-    if (meta[i] && c === '*') { if (!re.endsWith('.*')) re += '.*'; }
+    // `**` is `*` (no globstar).
+    if (meta[i] && c === '*') re += STAR;
     else if (meta[i] && c === '?') re += '.';
     else if (meta[i] && c === '[') {
       const bracket = bracketExpression(chars, i);
@@ -89,7 +92,7 @@ function segmentRegex(chars: string[], meta: boolean[], ignoreCase = false): Reg
     } else re += c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   }
   try {
-    return new RegExp(`^${re}$`, ignoreCase ? 'siu' : 'su');
+    return new RegExp(`^${starSource(re)}$`, ignoreCase ? 'siu' : 'su');
   } catch {
     return null;
   }
@@ -112,8 +115,9 @@ export function expandGlob(word: string, meta: boolean[], cwd: string[], list: L
       segments[segments.length - 1].meta.push(meta[i] ?? false);
     }
   });
+  const isEverywhere = (seg: (typeof segments)[number]) => seg.chars.join('') === '**' && seg.meta.every(Boolean);
   const absolute = word.startsWith('/');
-  let found: { parts: string[]; shown: string; isDir: boolean }[] = [{ parts: absolute ? [] : [...cwd], shown: absolute ? '/' : '', isDir: true }];
+  let found: Found[] = [{ parts: absolute ? [] : [...cwd], shown: absolute ? '/' : '', isDir: true }];
 
   segments.forEach((seg, index) => {
     const last = index === segments.length - 1;
@@ -136,6 +140,20 @@ export function expandGlob(word: string, meta: boolean[], cwd: string[], list: L
         const name = text === '.' || text === '..' ? text : entry.name;
         return [{ parts: text === '.' || text === '..' ? parts : [...f.parts, name], shown: join(f.shown, powershell ? name : text), isDir: entry.isDir }];
       });
+      return;
+    }
+    // zsh reads `**` followed by a slash as "here and in every subfolder"; bash as `*`.
+    if (mac && !last && isEverywhere(seg)) {
+      // A second one in a row finds nothing more.
+      if (index > 0 && isEverywhere(segments[index - 1])) return;
+      const seen = new Set<string>();
+      const walk = (f: Found): Found[] => {
+        const id = f.parts.join('/');
+        if (seen.has(id)) return [];
+        seen.add(id);
+        return [f, ...(list(f.parts) ?? []).filter((e) => e.isDir && !e.name.startsWith('.')).flatMap((e) => walk({ parts: [...f.parts, e.name], shown: join(f.shown, e.name), isDir: true }))];
+      };
+      found = found.flatMap(walk);
       return;
     }
     const re = segmentRegex(seg.chars, seg.meta, powershell);

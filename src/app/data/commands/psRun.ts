@@ -83,7 +83,7 @@ export class PsRun {
     env: (name) => this.engine.env(this.state, name),
     command: (text) => this.values(text),
     items: (text) => {
-      const found = this.engine.items(this.state, /\$/.test(text) ? this.withWords(text) : text);
+      const found = this.engine.items(this.state, /[$(]/.test(text) ? this.withWords(text) : text);
       if (found.length && 'type' in found[0]) { this.print(found as OutputLine[]); this.status = 1; return []; }
       const files = found as PsItem[];
       return /\s-name(?=\s|$)/i.test(text) ? files.map((f) => f.name) : files;
@@ -107,6 +107,10 @@ export class PsRun {
       return file.text;
     },
     warn: (text, type) => { this.print([{ text, type }]); if (type === 'error') this.status = 1; },
+    near: ({ at, path }) => {
+      const here = this.state.cwd;
+      return at.length > here.length && here.every((part, i) => at[i] === part) ? at.slice(here.length).join('\\') : path;
+    },
     turn: () => this.stopped(),
     leaving: () => this.engine.jump() !== null,
   };
@@ -171,7 +175,7 @@ export class PsRun {
   private guarded(run: () => void): void {
     try { run(); } catch (e) {
       if (!(e instanceof PsError)) throw e;
-      this.print([{ text: `${e.category}: ${e.message}`, type: 'error' }]);
+      if (e.message) this.print([{ text: `${e.category}: ${e.message}`, type: 'error' }]);
       this.status = 1;
     }
   }
@@ -238,6 +242,14 @@ export class PsRun {
       return;
     }
     const step = STEP.exec(text);
+    // `throw 'non'`: the message, then the whole script stops there.
+    const thrown = /^throw(?:\s+([\s\S]+))?$/i.exec(text);
+    if (thrown) {
+      this.print([{ text: `Exception: ${thrown[1] ? psText(psEvaluate(thrown[1], this.host)) : 'ScriptHalted'}`, type: 'error' }]);
+      this.status = 1;
+      this.engine.setJump({ kind: 'exit' });
+      return;
+    }
     if (step) return this.assign(step[1] ?? step[4], '+=', (step[2] ?? step[3]) === '++' ? 1 : -1);
     const set = ASSIGNMENT.exec(text);
     if (set) {
@@ -246,7 +258,11 @@ export class PsRun {
       if (name.toLowerCase() === 'null') { this.values(source); return; }
       // `[int]$n = '5'`
       if (cast) return this.assign(name, op, psEvaluate(`[${cast}](${source})`, this.host));
-      return this.assign(name, op, isPsCommand(source) || psSplit(source, '|').length > 1 ? psUnlist(this.values(source)) : psEvaluate(source, this.host));
+      if (!isPsCommand(source) && psSplit(source, '|').length === 1) return this.assign(name, op, psEvaluate(source, this.host));
+      const values = this.values(source);
+      // `$x = Inconnue`: the message is there, and the variable keeps what it had.
+      if (!values.length && this.status === 127) return;
+      return this.assign(name, op, psUnlist(values));
     }
     // An unknown form goes to the engine as it is: it may know it, or it says what it does not.
     const known = { lines: this.lines, state: this.state };
@@ -310,6 +326,8 @@ export class PsRun {
       try {
         const values = psList(psEvaluate(word, this.host));
         if (values.length || word[0] !== '(') return values.length ? values.map((v) => quoted(psText(v))).join(between) : "''";
+        // `Get-ChildItem (Inconnue x)`: the message is there, and the whole line stops.
+        if (this.status === 127) throw new PsError('');
         // Brackets that gave nothing, where a path is expected.
         const cmdlet = psCmdlet(parts[0]);
         if (cmdlet === 'get-childitem') return '';
@@ -419,6 +437,12 @@ export class PsRun {
       return;
     }
     if (stages.length === 1 && (this.writesValues(cmdlet, words) || this.comparesValues(cmdlet, words))) return;
+    if (cmdlet === 'write-error' && stages.length === 1 && words.length) {
+      const said = this.args(words).filter(({ name: option }) => !option || /^m/i.test(option)).map(({ value }) => value).find((v) => v !== undefined);
+      this.print([{ text: `Write-Error: ${psText(said ?? null)}`, type: 'error' }]);
+      this.status = 1;
+      return;
+    }
     const redirects = words.some((w) => /^\d?>/.test(w));
     if (cmdlet === 'write-output' && stages.length === 1 && !redirects && words.length && !words.some((w) => /^-/.test(w))) {
       this.status = 0;
@@ -444,7 +468,7 @@ export class PsRun {
 function sentBy(cmdlet: string, words: string[], shown: string[], status: number): PsValue[] {
   const objects = psObjectsOf(cmdlet, shown, words);
   if (objects) return objects;
-  if (cmdlet === 'test-path') return shown.map((l) => l === 'True');
+  if (cmdlet === 'test-path' || (cmdlet === 'select-string' && words.some((w) => /^-q/i.test(w)))) return shown.map((l) => l === 'True');
   if (cmdlet === 'get-content' && words.some((w) => /^-raw$/i.test(w))) return [shown.map((l) => `${l}\n`).join('')];
   if (cmdlet === 'get-random') return shown.map(psWord);
   if (TEXT_CMDLETS.test(cmdlet) || (cmdlet === 'get-date' && words.some((w) => /^-(?:u?f)/i.test(w)))) return shown;

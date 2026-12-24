@@ -84,7 +84,23 @@ function getContent(state: TerminalState, args: string[], deps: WindowsCmdDeps):
   }
   if (!file) return fail('Get-Content: Cannot process command because of one or more missing mandatory parameters: Path.');
   // Each file of the list in turn: a missing one prints its error, the others are still read.
-  return file.split(',').filter(Boolean).flatMap((path) => contentOf(state, path, head, tail, deps));
+  // A wildcard reads the files it finds and passes over the folders; it finds nothing without an error.
+  return readPaths(state, file, deps).flatMap(({ path, found }) => (found && 'error' in deps.readFile(state, path) ? [] : contentOf(state, path, head, tail, deps)));
+}
+
+/** The files `a.txt,copies/*.txt` names; `found` by a wildcard, they do exist. */
+function readPaths(state: TerminalState, typed: string, deps: WindowsCmdDeps): { path: string; found: boolean }[] {
+  return typed.split(',').filter(Boolean).flatMap((one): { path: string; found: boolean }[] => (/[*?]/.test(one) ? deps.expandPath(state, one).filter((p) => !/[*?]/.test(p)).map((path) => ({ path, found: true })) : [{ path: one, found: false }]));
+}
+
+/** `a.txt, b.txt` is one value: the comma glues the words together. */
+function gluedList(args: string[]): string[] {
+  const whole: string[] = [];
+  for (const arg of args) {
+    const last = whole.length - 1;
+    if (last >= 0 && (whole[last].endsWith(',') || arg.startsWith(','))) whole[last] += arg; else whole.push(arg);
+  }
+  return whole;
 }
 
 /** What a Unix session starts with and a Windows one does not have, whatever the account is called. */
@@ -129,7 +145,9 @@ function setContent(state: TerminalState, cmdlet: string, args: string[], append
   const takesValue = ['-path', '-literalpath', '-value', '-encoding'];
   const positional = args.filter((a, i) => !a.startsWith('-') && !(i > 0 && takesValue.includes(args[i - 1].toLowerCase())));
   const file = named(['-path', '-literalpath']) ?? positional.shift();
-  const value = named(['-value']) ?? positional.shift() ?? '';
+  const typed = named(['-value']) ?? positional.shift() ?? '';
+  // `-NoNewline` adds nothing after a text that already ends its last line (Get-Content -Raw).
+  const value = args.some((a) => /^-nonewline$/i.test(a)) ? typed.replace(/\r?\n$/, '') : typed;
   if (!file) {
     return { lines: [{ text: `${cmdlet}: Cannot process command because of one or more missing mandatory parameters: Path.`, type: 'error' }], newState: state };
   }
@@ -598,39 +616,43 @@ export function handleWindows(
     // ── grep equivalents ──────────────────────────────────────────────────────
     case 'select-string':
     case 'sls': {
-      const patternIdx = args.findIndex((a) => a.toLowerCase() === '-pattern');
-      const pathIdx = args.findIndex((a) => a.toLowerCase() === '-path');
+      const words = gluedList(args);
+      const patternIdx = words.findIndex((a) => a.toLowerCase() === '-pattern');
+      const pathIdx = words.findIndex((a) => a.toLowerCase() === '-path');
       let pattern: string;
       let filePath: string;
       if (patternIdx >= 0) {
-        pattern = args[patternIdx + 1] ?? '';
-        filePath = pathIdx >= 0 ? args[pathIdx + 1] : (args.find((a, i) => !a.startsWith('-') && i !== patternIdx + 1) ?? '');
+        pattern = words[patternIdx + 1] ?? '';
+        filePath = pathIdx >= 0 ? words[pathIdx + 1] : (words.find((a, i) => !a.startsWith('-') && i !== patternIdx + 1) ?? '');
       } else if (pathIdx >= 0) {
         // `Select-String -Path f.txt motif`: the pattern is the first word that is not the path.
-        filePath = args[pathIdx + 1] ?? '';
-        pattern = args.find((a, i) => !a.startsWith('-') && i !== pathIdx + 1) ?? '';
+        filePath = words[pathIdx + 1] ?? '';
+        pattern = words.find((a, i) => !a.startsWith('-') && i !== pathIdx + 1) ?? '';
       } else {
-        const nonFlags = args.filter((a) => !a.startsWith('-'));
+        const nonFlags = words.filter((a) => !a.startsWith('-'));
         pattern = nonFlags[0] ?? '';
         filePath = nonFlags[1] ?? '';
       }
       if (!pattern || !filePath) {
         return { lines: [{ text: 'Select-String: Cannot process command because of one or more missing mandatory parameters: Path. Exemple : Select-String motif fichier.txt', type: 'error' }], newState, status: 1 };
       }
-      if ('error' in deps.readFile(newState, filePath)) {
-        return { lines: [{ text: `Select-String: Cannot find path '${deps.winPath(newState, filePath)}' because it does not exist.`, type: 'error' }], newState };
-      }
       // Case-insensitive unless -CaseSensitive; each match reads `<file>:<line>:<text>`, like PowerShell.
-      const caseSensitive = args.some((a) => a.toLowerCase() === '-casesensitive');
-      const invert = args.some((a) => /^-notm(a(t(ch?)?)?)?$/i.test(a));
-      const found = deps.cmdGrep(newState, [caseSensitive ? '-n' : '-in', ...(invert ? ['-v'] : []), pattern, filePath]);
-      const shown = filePath.replace(/\//g, '\\');
-      return {
+      const caseSensitive = words.some((a) => a.toLowerCase() === '-casesensitive');
+      const invert = words.some((a) => /^-notm(a(t(ch?)?)?)?$/i.test(a));
+      const firstOnly = words.some((a) => /^-li(st?)?$/i.test(a));
+      const lines = readPaths(newState, filePath, deps).flatMap(({ path, found }): OutputLine[] => {
+        if ('error' in deps.readFile(newState, path)) return found ? [] : [{ text: `Select-String: Cannot find path '${deps.winPath(newState, path)}' because it does not exist.`, type: 'error' }];
+        const shown = path.replace(/\//g, '\\');
+        const matched = deps.cmdGrep(newState, [caseSensitive ? '-n' : '-in', ...(invert ? ['-v'] : []), pattern, path]);
         // The search is grep's; the errors are Select-String's.
-        lines: found.map((l) => (l.type === 'output' ? { ...l, text: `${shown}:${l.text}` } : { ...l, text: l.text.replace(/^grep:/, 'Select-String:') })),
+        return (firstOnly ? matched.slice(0, 1) : matched).map((l) => (l.type === 'output' ? { ...l, text: `${shown}:${l.text}` } : { ...l, text: l.text.replace(/^grep:/, 'Select-String:') }));
+      });
+      const failed = lines.filter((l) => l.type === 'error');
+      return {
+        lines: words.some((a) => /^-q(u(i(et?)?)?)?$/i.test(a)) ? [...failed, ...(failed.length ? [] : [{ text: lines.length ? 'True' : 'False', type: 'output' as const }])] : lines,
         newState,
         // No match is not a failure for a cmdlet ($? stays True); only grep returns 1.
-        status: found.some((l) => l.type === 'error') ? 1 : 0,
+        status: failed.length ? 1 : 0,
       };
     }
 

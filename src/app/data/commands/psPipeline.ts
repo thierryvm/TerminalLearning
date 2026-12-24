@@ -10,16 +10,19 @@ import { PsError, PsNotSimulated, isPsItem, isPsOpaque, isPsRecord, psNumberOf, 
 export interface PsPipelineHost extends PsHost, PsRecordsHost {
   /** The files `Get-ChildItem` lists, or their names with `-Name`. */
   items: (text: string) => PsValue[];
+  /** The path of a file seen from the current folder: `copies\\adam.txt`. */
+  near: (item: PsItem) => string;
   /** Counts one turn; true when everything must stop. */
   turn: () => boolean;
   leaving: () => boolean;
 }
 
 /** `Get-ChildItem env:` lists variables, not files: the engine's own affair. */
-const LISTING = /^(?:get-childitem|gci|ls|dir|get-item|gi)(?=\s|$)(?!\s+(?:-path\s+)?env:)/i;
+export const LISTING = /^(?:get-childitem|gci|ls|dir|get-item|gi)(?=\s|$)(?!\s+(?:-path\s+)?env:)/i;
 const TEXTS = /^(?:[$"'(@\d]|(?:get-content|gc|cat|type|select-string|sls|write-output|echo)(?=\s))/i;
 /** `Select-Object FullName`, `Sort-Object Length`: a property of files. */
 const ITEM_PROPERTY = /^(?:select-object|select)\s+(?:-(?:first|last|skip)\s+\d+\s+)*(?:-(?:prop\w*|exp\w*)\s+)?[a-z]\w*|^(?:sort-object|sort)\s+(?:-prop\w*\s+)?(?:length|extension|fullname|basename)\b/i;
+const SEARCHES = /^(?:select-string|sls)\s/i;
 const CSV_STAGE = /^(?:convertfrom-csv|convertto-csv|export-csv|epcsv)(?=\s|$)/i;
 const BLOCK_STAGE = /^(foreach-object|foreach|%|where-object|where|\?)\s*(?:-process\s*|-filterscript\s*)?(?=\{)/i;
 const FILE_STAGE = /^(rename-item|rni|ren|move-item|mi|mv|move|copy-item|cpi|cp|copy|remove-item|ri|rm|del|erase|get-content|gc|cat|type)(?=\s|$)([\s\S]*)$/i;
@@ -34,6 +37,20 @@ function losesItsFile(stages: string[]): boolean {
   const to = /^(?:out-file|export-csv|epcsv)\s+(?!.*-append)(?:-path\s+)?(['"]?)([^\s'"]+)\1/i.exec(stages[stages.length - 1]);
   const bare = (name: string) => name.replace(/^\.[\\/]/, '').toLowerCase();
   return Boolean(from && to && bare(from[2]) === bare(to[2]));
+}
+
+/** `Get-ChildItem … | Out-File liste.txt`: the new file is there before the listing, which finds it too. */
+export function writtenBy(last: string): string | null {
+  const to = /^(?:out-file|set-content)\s+(?:-append\s+)?(?:-path\s+|-filepath\s+)?(?:'([^']+)'|"([^"$]+)"|([^\s'"$(-][^\s'"$(]*))$/i.exec(last);
+  return to ? to[1] ?? to[2] ?? to[3] : null;
+}
+
+function opensFirst(name: string | null, host: PsPipelineHost): void {
+  if (name === null) return;
+  try { host.readFile(name, 'Out-File'); } catch (e) {
+    if (!(e instanceof PsError)) throw e;
+    if (e.message.startsWith('Could not find file')) host.filter(`Out-File '${name.replace(/'/g, "''")}'`, []);
+  }
 }
 
 /** `{ … }` alone after the name of the stage; null when something else follows. */
@@ -136,7 +153,13 @@ function stage(text: string, input: PsValue[], host: PsPipelineHost): PsValue[] 
   if (/^(?:stop-process|spps|kill)(?=\s|$)/i.test(text) && input.every((v) => isPsRecord(v) && psProperty(v, 'Id') !== null)) {
     return input.flatMap((v) => host.command(`${text} -Id ${psText(psProperty(v, 'Id'))}`));
   }
-  if (/^(?:select-string|sls)\s/i.test(text)) return matchesOf(host.filter(text, input.map(psText)));
+  // Files, not texts: Select-String reads what they hold.
+  if (SEARCHES.test(text) && input.length && input.every(isPsItem)) {
+    const files = input.filter((v) => !v.folder).map((v) => `'${host.near(v).replace(/'/g, "''")}'`);
+    return files.length ? host.command(`${text} -Path ${files.join(',')}`) : [];
+  }
+  if (SEARCHES.test(text) && /\s-q\w*(?=\s|$)/i.test(text)) return host.filter(text, input.map(psText)).map((l) => l === 'True');
+  if (SEARCHES.test(text)) return matchesOf(host.filter(text, input.map(psText)));
   if (input.some(hasColumns) || CSV_STAGE.test(text) || (/^(?:select-object|select|group-object|group)(?=\s|$)/i.test(text) && input.every((v) => typeof v === 'string' || isPsItem(v)))) {
     const done = recordStage(text, input, host);
     if (done) return done;
@@ -174,6 +197,7 @@ export function needsPsPipeline(stages: string[]): boolean {
   if (rest.slice(0, -1).some((s) => MEASURE.test(s) || COUNTS_LINES.test(s))) return true;
   if (/^(?:get-content|gc|cat|type)\s/i.test(first) && rest.some((s) => MEASURE.exec(s)?.[1] || /^(?:select-object|select)\s+(?:-property\s+)?[a-z]\w*/i.test(s) || /^(?:import-csv|ipcsv)(?=\s|$)/i.test(s))) return true;
   if (rest.some((s) => /^(?:select-object|select)\s+-in?d?e?x?\s/i.test(s)) && /^(?:get-content|gc|cat|type)\s/i.test(first)) return true;
+  if (LISTING.test(first) && rest.some((s) => SEARCHES.test(s))) return true;
   if (LISTING.test(first)) return rest.some((s) => ITEM_PROPERTY.test(s) || /\{/.test(s) || /^(?:where-object|where|\?|foreach-object|foreach|%)\s/i.test(s)) || FILE_STAGE.test(rest[0]) || /^compress-archive\s/i.test(rest[rest.length - 1]);
   if (readsObjects(first, rest)) return true;
   if (!TEXTS.test(first)) return false;
@@ -186,6 +210,7 @@ export function runPsPipeline(stages: string[], host: PsPipelineHost, forced: bo
   if (!needsPsPipeline(stages) && !forced) return null;
   const [first, ...rest] = stages;
   if (losesItsFile(stages)) host.filter(`Out-File ${/^\S+\s+(?:-path\s+)?(\S+)/i.exec(stages[stages.length - 1])![1]}`, []);
+  if (LISTING.test(first)) opensFirst(writtenBy(stages[stages.length - 1]), host);
   let values: PsValue[] = LISTING.test(first) ? host.items(first) : READS_CSV.test(first) ? importRecords(first, host) : host.command(first);
   if (values.some((v) => isPsOpaque(v) && !v.one)) throw new PsNotSimulated();
   for (const text of rest) {

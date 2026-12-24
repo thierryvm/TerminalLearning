@@ -1,3 +1,4 @@
+import { STAR, starSource } from './starPattern';
 import { fileBytes } from './fileBytes';
 import type { FSNode, OutputLine } from './types';
 import { helpNote } from './textTools';
@@ -39,7 +40,7 @@ function globRegex(pattern: string, ignoreCase: boolean): RegExp {
   let re = '';
   for (let i = 0; i < pattern.length; i++) {
     const c = pattern[i];
-    if (c === '*') re += '.*';
+    if (c === '*') re += STAR;
     else if (c === '?') re += '.';
     else if (c === '[') {
       const end = pattern.indexOf(']', i + 2);
@@ -52,7 +53,7 @@ function globRegex(pattern: string, ignoreCase: boolean): RegExp {
     else re += c.replace(/[.+^${}()|\\]/g, '\\$&');
   }
   try {
-    return new RegExp(`^${re}$`, ignoreCase ? 'is' : 's');
+    return new RegExp(`^${starSource(re)}$`, ignoreCase ? 'is' : 's');
   } catch {
     // A pattern fnmatch cannot read (`[z-a]`) matches nothing, without an error.
     return /(?!)/;

@@ -13,6 +13,8 @@ A pull request in conflict with `main` runs no check at all: merge `main` first.
 
 Screenshots of every page and of the terminal are attached to each run, for 7 days. A failed check adds `echec-*.png` and the iOS view tree (`.xml`).
 
+The Macs are shared and sometimes lose a swipe or a keystroke. A failed check is therefore tried once more, on a freshly loaded page (Playwright does the same on CI, twice). The run then prints `FIRST TRY FAILED` with the reason, and keeps `essai-1-*.png`. Read those lines even when the run is green: a check that often needs its second try deserves a look. A real fault of the site fails both times.
+
 ## Cost
 
 Zero. [Standard GitHub-hosted runners are free on public repositories](https://docs.github.com/en/actions/concepts/billing-and-usage), macOS included. Two things would change that: a `-large` or `-xlarge` runner label (always billed), or making the repository private.
