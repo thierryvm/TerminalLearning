@@ -125,7 +125,7 @@ Full security policy and vulnerability reporting: [SECURITY.md](SECURITY.md). In
 | **Phase 7** | ✅ Done | RBAC — student / teacher / institution_admin / super_admin roles |
 | **Phase 7b** | ✅ Done | AI Tutor V1 — optional BYOK contextual tutor (OpenRouter / Anthropic / Gemini), client-side keys, live in production |
 | **Phase 7c** | 🔄 Trial phase | LTI 1.3 (Moodle first) — open in production since 23 December 2026: verified launch, account and course-to-class linking, grades back to the Moodle gradebook; a trial on a real Moodle comes next |
-| **B2B classroom** | ✅ Done | Teacher class management + invitation codes, student enrollment, career paths as assignments, progress and evaluations, institution-admin teacher approval, in-app support tickets |
+| **B2B classroom** | ✅ Done | Teacher class management + invitation codes, student enrollment, career paths as assignments, progress and evaluations, institution-admin teacher approval, in-app support tickets with written replies |
 | **Verified progress** | ✅ Done | Lessons replayed by the server, public certificates, level 1 exam shared by the 8 career paths, a level 2 exam for each |
 | **Career path exams** | ✅ Done | Three levels for each of the 8 career paths, on random data, replayed by the server |
 | **Reference** | ✅ Done | Unified command reference (`/app/reference`) — single source of truth, per-OS variants + official documentation links |

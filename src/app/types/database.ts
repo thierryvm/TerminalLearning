@@ -451,6 +451,12 @@ export interface Database {
           resolved_at: string | null;
           resolved_by: string | null;
           notified_at: string | null;
+          /** Reply of the super_admin, and what the owner has seen (migration 058). */
+          admin_reply: string | null;
+          replied_at: string | null;
+          owner_update_at: string | null;
+          owner_seen_at: string | null;
+          has_owner_update: boolean;
         };
         Insert: {
           id?: string;
@@ -475,6 +481,7 @@ export interface Database {
           created_at?: string;
           resolved_at?: string | null;
           resolved_by?: string | null;
+          admin_reply?: string | null;
         };
         Relationships: [
           {
@@ -500,6 +507,10 @@ export interface Database {
       claim_support_ticket_notification: {
         Args: { p_ticket_id: string };
         Returns: boolean;
+      };
+      mark_support_ticket_seen: {
+        Args: { p_ticket_id: string; p_seen_until: string };
+        Returns: undefined;
       };
       is_teacher_of_class: {
         Args: { p_class_id: string };

@@ -10,6 +10,9 @@
  * storage select policy on support_screenshots (migration 030 = super_admin
  * only), and rendering uploaded content is supabase-backend-auditor's gate;
  * we show a "capture jointe" marker instead. No status mutation (read-only).
+ *
+ * Since migration 058 each card also says where the report stands, shows the
+ * reply of the team, and marks what is new since the last visit.
  */
 import { useNoIndex } from '@/app/hooks/useNoIndex';
 import { Helmet } from 'react-helmet-async';
@@ -100,6 +103,7 @@ function MyTicketCard({ ticket }: { ticket: SupportTicket }) {
           <Badge variant={TICKET_STATUS_BADGE[ticket.status]}>
             {t.statuses[ticket.status]}
           </Badge>
+          {ticket.has_owner_update && <Badge variant="pill-emerald">{t.isNew}</Badge>}
         </div>
         <p className="text-xs text-[var(--github-text-secondary)] font-mono shrink-0">
           {formatTicketDate(ticket.created_at, locale)}
@@ -118,6 +122,21 @@ function MyTicketCard({ ticket }: { ticket: SupportTicket }) {
           <ImageIcon size={13} aria-hidden="true" />
           {t.attached}
         </p>
+      )}
+
+      <p className="text-xs text-[var(--github-text-secondary)]">{t.progress[ticket.status]}</p>
+
+      {ticket.admin_reply && (
+        <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/5 px-3 py-2">
+          <p className="text-xs text-emerald-400 font-mono">
+            {ticket.replied_at
+              ? `${t.reply} ${t.repliedOn(formatTicketDate(ticket.replied_at, locale))}`
+              : t.reply}
+          </p>
+          <p className="mt-1 text-sm text-[var(--github-text-primary)] whitespace-pre-wrap break-words [word-break:break-word]">
+            {ticket.admin_reply}
+          </p>
+        </div>
       )}
 
       {ticket.status === 'resolved' && ticket.resolved_at && (

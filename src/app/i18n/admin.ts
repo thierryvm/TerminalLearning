@@ -100,6 +100,22 @@ export interface AdminCopy {
     screenshotLoading: string;
     showScreenshot: string;
     screenshotUnavailable: string;
+    reply: {
+      write: string;
+      edit: string;
+      label: string;
+      writeAria: (id: string) => string;
+      editAria: (id: string) => string;
+      hint: string;
+      send: string;
+      sending: string;
+      remove: string;
+      cancel: string;
+      failed: string;
+      sentOn: (when: string) => string;
+      seen: string;
+      unseen: string;
+    };
   };
 }
 
@@ -203,6 +219,22 @@ export const ADMIN_COPY: Record<Locale, AdminCopy> = {
       screenshotLoading: 'Chargement…',
       showScreenshot: 'Voir la capture',
       screenshotUnavailable: 'Capture indisponible (lien expiré ou supprimé).',
+      reply: {
+        write: 'Répondre',
+        edit: 'Modifier la réponse',
+        label: 'Ta réponse',
+        writeAria: (id) => `Répondre au signalement #${id}`,
+        editAria: (id) => `Modifier la réponse au signalement #${id}`,
+        hint: "La personne la lira dans « Mes signalements ». Une pastille la prévient dans l'application, sans e-mail.",
+        send: 'Envoyer la réponse',
+        sending: 'Envoi…',
+        remove: 'Retirer la réponse',
+        cancel: 'Annuler',
+        failed: "La réponse n'est pas partie. Ton texte est toujours là, réessaie dans un instant.",
+        sentOn: (when) => `Réponse envoyée le ${when}`,
+        seen: 'vue par la personne',
+        unseen: 'pas encore vue',
+      },
     },
   },
   en: {
@@ -303,6 +335,22 @@ export const ADMIN_COPY: Record<Locale, AdminCopy> = {
       screenshotLoading: 'Loading…',
       showScreenshot: 'View screenshot',
       screenshotUnavailable: 'Screenshot unavailable (link expired or deleted).',
+      reply: {
+        write: 'Reply',
+        edit: 'Edit the reply',
+        label: 'Your reply',
+        writeAria: (id) => `Reply to report #${id}`,
+        editAria: (id) => `Edit the reply to report #${id}`,
+        hint: 'The person will read it in “My reports”. A badge tells them inside the application, without an email.',
+        send: 'Send the reply',
+        sending: 'Sending…',
+        remove: 'Remove the reply',
+        cancel: 'Cancel',
+        failed: 'The reply was not sent. Your text is still here, try again in a moment.',
+        sentOn: (when) => `Reply sent on ${when}`,
+        seen: 'seen by the person',
+        unseen: 'not seen yet',
+      },
     },
   },
 };

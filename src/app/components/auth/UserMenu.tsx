@@ -25,6 +25,8 @@ export interface UserMenuSecondaryItem {
   to?: string;
   /** Action instead of a link (e.g. open the support modal). */
   onClick?: () => void;
+  /** Something new behind this item: the number drawn, and what it means in words. */
+  badge?: { count: number; label: string };
 }
 
 interface UserMenuProps {
@@ -154,6 +156,7 @@ export function UserMenu({ syncStatus, variant = 'card', extraActions, secondary
 
   const syncStyle = SYNC_CONFIG[syncStatus];
   const sync = { ...syncStyle, label: t[syncStyle.label] };
+  const news = secondaryItems.find((item) => item.badge)?.badge;
   const initials = (displayName[0] ?? 'U').toUpperCase();
 
   // ── Items du dropdown (partagés card + compact) ───────────────────────────────
@@ -170,6 +173,14 @@ export function UserMenu({ syncStatus, variant = 'card', extraActions, secondary
           <Link key={item.label} to={item.to} role="menuitem" onClick={() => setOpen(false)} className={itemClass}>
             <span className="shrink-0 text-[var(--github-text-secondary)]" aria-hidden="true">{item.icon}</span>
             {item.label}
+            {item.badge && (
+              <>
+                <span aria-hidden="true" className="ml-auto min-w-5 rounded-full bg-emerald-500/20 px-1.5 text-center text-xs text-emerald-300">
+                  {item.badge.count}
+                </span>
+                <span className="sr-only">, {item.badge.label}</span>
+              </>
+            )}
           </Link>
         ) : (
           <button
@@ -271,7 +282,7 @@ export function UserMenu({ syncStatus, variant = 'card', extraActions, secondary
           variant="ghost"
           size="link-inline"
           onClick={() => setOpen((o) => !o)}
-          aria-label={t.accountMenu(displayName, sync.label)}
+          aria-label={news ? `${t.accountMenu(displayName, sync.label)}, ${news.label}` : t.accountMenu(displayName, sync.label)}
           aria-expanded={open}
           aria-haspopup="menu"
           className="flex-1 flex items-center justify-start gap-2.5 px-3 py-2.5 min-h-11 rounded-lg bg-[var(--github-border-secondary)] border border-[var(--github-border-primary)] hover:border-emerald-500/40 hover:bg-[var(--github-border-secondary)] transition-colors focus-visible:ring-emerald-500/60 focus-visible:ring-2 focus-visible:ring-offset-0"
@@ -287,6 +298,11 @@ export function UserMenu({ syncStatus, variant = 'card', extraActions, secondary
             <span className="block text-xs text-[var(--github-text-primary)] font-medium truncate">{displayName}</span>
             <span className={`block text-xs font-mono truncate ${sync.text}`}>{sync.label}</span>
           </span>
+          {news && (
+            <span aria-hidden="true" className="min-w-5 shrink-0 rounded-full bg-emerald-500/20 px-1.5 text-center text-xs font-mono text-emerald-300">
+              {news.count}
+            </span>
+          )}
           <ChevronUp
             size={14}
             aria-hidden="true"
