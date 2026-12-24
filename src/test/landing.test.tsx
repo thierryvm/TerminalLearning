@@ -196,24 +196,25 @@ describe('Landing — lights of the Modules and Career paths sections', () => {
     }
   });
 
-  it('lights the two sections and their titles, and no other', () => {
+  it('lights Modules, Career paths and Support with their titles, and no other', () => {
     const { container } = renderLanding();
     const lit = Array.from(container.querySelectorAll('section.tl-lit'));
-    expect(lit).toHaveLength(2);
+    expect(lit).toHaveLength(3);
     expect(lit[0].querySelector('.tl-modules')).not.toBeNull();
     expect(lit[1].id).toBe('parcours');
+    expect(lit[2].id).toBe('soutenir');
     for (const section of lit) {
       // The light is decoration, hidden from assistive tech.
       expect(section.querySelector('.tl-lit-glow')?.getAttribute('aria-hidden')).toBe('true');
       expect(section.querySelector('h2')?.className).toContain('tl-display-lit');
     }
-    expect(container.querySelectorAll('h2.tl-display-lit')).toHaveLength(2);
+    expect(container.querySelectorAll('h2.tl-display-lit')).toHaveLength(3);
   });
 
   it('gives every module card its own colour', async () => {
     const { getLandingContent: content } = await import('../app/i18n/landing');
     const { container } = renderLanding();
-    const cards = Array.from(container.querySelectorAll<HTMLElement>('.tl-module'));
+    const cards = Array.from(container.querySelectorAll<HTMLElement>('section:not(#soutenir) .tl-module'));
     const modules = content('fr').MODULE_PREVIEWS;
     expect(cards).toHaveLength(modules.length);
     cards.forEach((card, i) => expect(card.style.getPropertyValue('--tl-accent')).toBe(modules[i].color));

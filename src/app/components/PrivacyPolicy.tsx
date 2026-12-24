@@ -114,6 +114,11 @@ export function PrivacyPolicy() {
                 <p className="text-sm">{t.s3.supabase}</p>
               </div>
 
+              <div className="p-4 rounded-lg border border-[var(--github-border-primary)] bg-[var(--github-border-secondary)]">
+                <h3 className="text-[var(--github-text-primary)] font-medium mb-2">{t.s3.supportTitle}</h3>
+                <p className="text-sm">{t.s3.support}</p>
+              </div>
+
               <div id="analytics" className="scroll-mt-24 p-4 rounded-lg border border-[var(--github-border-primary)] bg-[var(--github-border-secondary)]">
                 <h3 className="text-[var(--github-text-primary)] font-medium mb-2">{t.s3.analyticsTitle}</h3>
                 <p className="text-sm">{t.s3.analytics}</p>

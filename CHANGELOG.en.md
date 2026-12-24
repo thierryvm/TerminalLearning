@@ -5,6 +5,16 @@
 
 ---
 
+## ☕ 24 December 2026 — Support, if you feel like it
+
+*Home page · Ko-fi · GitHub Sponsors · French and English*
+
+**The challenge:** some people want to help the project and could not find how. But a badly placed request for money makes people uneasy, above all on a site that promises to be free.
+
+**The decision:** a single invitation, at the very bottom of the home page. It first says that the lessons stay open to everyone, then what support is for: time, tools, what comes next. No pop-up, no counter, no request during a lesson.
+
+**The impact:** two links, to Ko-fi and GitHub Sponsors, and an equal place for those who help without money. The cup takes the colour of the chosen system, like the terminal. Nothing is loaded from these services before the click, and the privacy page explains it.
+
 ## ⚡ 24 December 2026 — Pages that keep their files
 
 *Speed · classes · site setting*

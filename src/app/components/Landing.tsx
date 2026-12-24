@@ -12,6 +12,7 @@ import { Github } from '@/app/components/icons/GithubIcon';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import { useLandingAlternates } from '../hooks/useLandingAlternates';
 import { TerminalPreview } from './landing/TerminalPreview';
+import { SupportSection } from './landing/SupportSection';
 import { ENV_GLOW } from './landing/envGlow';
 import { usePointerSpotlight } from './landing/usePointerSpotlight';
 import { useAuth } from '../context/AuthContext';
@@ -797,30 +798,9 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
             {t.about.badge}
           </div>
           <h2 className="tl-display text-3xl md:text-4xl font-bold leading-tight mb-5">{t.about.title}</h2>
-          <p className="text-[var(--github-text-secondary)] text-base md:text-lg leading-relaxed mb-4">
+          <p className="text-[var(--github-text-secondary)] text-base md:text-lg leading-relaxed">
             {t.about.p1Start}
             <strong className="text-[var(--github-text-heading)]">{t.about.p1Strong}</strong>{t.about.p1End}
-          </p>
-          <p className="text-[var(--github-text-secondary)] text-base md:text-lg leading-relaxed">
-            {t.about.p2Start}{' '}
-            <a
-              href="https://github.com/thierryvm/TerminalLearning"
-              target="_blank"
-              rel="noopener noreferrer"
-              className={TEXT_LINK}
-            >
-              {t.about.star}
-            </a>
-            ,{' '}
-            <a
-              href="https://github.com/thierryvm/TerminalLearning/issues"
-              target="_blank"
-              rel="noopener noreferrer"
-              className={TEXT_LINK}
-            >
-              {t.about.bug}
-            </a>
-            {' '}{t.about.p2End}
           </p>
         </FadeIn>
       </section>
@@ -838,6 +818,8 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
           </div>
         </section>
       )}
+
+      <SupportSection copy={t.support} />
 
       </main>
 
