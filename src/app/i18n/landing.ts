@@ -382,6 +382,7 @@ export const LANDING_CONTENT_EN = {
       items: [
         'Free, ad-free, no account required',
         'An optional AI tutor with your own key',
+        'A written reply to every report, read inside the app',
         'Keyboard and mobile accessible, data protected (GDPR)',
         'Every change checked by more than 4,000 tests',
       ],
@@ -406,13 +407,6 @@ export const LANDING_CONTENT_EN = {
       items: [
         'A first lesson in real Python, in the Data & calculations module',
         'A mission with no hints at the end of each module (live: Files, Reading, Scripts, Data, Troubleshooting, System, Logs, Network security)',
-      ],
-    },
-    {
-      group: 'Listening to you',
-      items: [
-        'A written reply to every report, and a notice when it is taken into account',
-        'The same careful design on every page of the app',
       ],
     },
     {

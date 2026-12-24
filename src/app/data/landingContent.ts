@@ -93,6 +93,7 @@ export const ROADMAP_AVAILABLE: readonly RoadmapGroup[] = [
     items: [
       'Gratuit, sans publicité, sans compte obligatoire',
       'Un tuteur IA optionnel avec ta propre clé',
+      'Une réponse écrite à chaque signalement, lue dans l\'application',
       'Accessible au clavier et sur mobile, données protégées (RGPD)',
       'Chaque changement vérifié par plus de 4\u00a0000 tests',
     ],
@@ -118,13 +119,6 @@ export const ROADMAP_IN_PROGRESS: readonly RoadmapGroup[] = [
     items: [
       'Une première leçon de vrai Python, dans le module Données et calculs',
       'Une mission sans indice à la fin de chaque module (déjà là : Fichiers, Lecture, Scripts, Données, Dépannage, Système, Journaux, Sécurité réseau)',
-    ],
-  },
-  {
-    group: 'À ton écoute',
-    items: [
-      'Une réponse écrite à chaque signalement, et un avis quand il est pris en compte',
-      'Le même design soigné sur toutes les pages de l\'application',
     ],
   },
   {
