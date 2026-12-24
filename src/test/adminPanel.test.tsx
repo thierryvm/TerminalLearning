@@ -43,10 +43,8 @@ vi.mock('@/lib/hooks/useAdminAnalytics', () => ({
   useAdminAnalytics: () => ({ ...analyticsState, refresh: vi.fn() }),
 }));
 
-// SupportTicketsSection fetches tickets on mount — stub it out (out of scope here).
-vi.mock('../app/components/SupportTicketsSection', () => ({
-  SupportTicketsSection: () => null,
-}));
+// The shortcut to the reports counts them on mount: out of scope here.
+vi.mock('../app/components/admin/TicketsShortcut', () => ({ TicketsShortcut: () => null }));
 
 import { AdminPanel } from '../app/components/AdminPanel';
 

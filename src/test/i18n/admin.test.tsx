@@ -60,11 +60,15 @@ const analytics = vi.hoisted(() => ({
 }));
 vi.mock('@/lib/hooks/useAdminAnalytics', () => ({ useAdminAnalytics: () => analytics }));
 
+const waiting = vi.hoisted(() => ({ count: 0 as number | null }));
+vi.mock('@/lib/hooks/useOpenTickets', () => ({ useOpenTickets: () => waiting.count }));
+
 vi.mock('@/lib/hooks/useTeacherClasses', () => ({
   useTeacherClasses: () => ({ classes: [], loading: false, error: null }),
 }));
 
 import { AdminPanel } from '../../app/components/AdminPanel';
+import { AdminTicketsPage } from '../../app/components/admin/AdminTicketsPage';
 import { StaffQuickActions } from '../../app/components/dashboard/StaffQuickActions';
 import { InstitutionAdminPanel } from '../../app/components/InstitutionAdminPanel';
 import { ACCOUNT_COPY } from '../../app/i18n/account';
@@ -112,6 +116,7 @@ const TYPED = ['Camille', 'Dupont', 'Informatique', 'Professeur', 'de', 'réseau
 beforeEach(() => {
   auth.user = { id: 'admin-1' };
   auth.initialized = true;
+  waiting.count = 0;
   role.role = 'super_admin';
   role.loading = false;
   Object.assign(pending, {
@@ -131,12 +136,14 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-type Page = 'institution' | 'admin';
+type Page = 'institution' | 'admin' | 'admin/signalements';
+const PAGES = { institution: InstitutionAdminPanel, admin: AdminPanel, 'admin/signalements': AdminTicketsPage };
 function draw(page: Page, locale: Locale) {
+  const Drawn = PAGES[page];
   return render(
     <HelmetProvider>
       <MemoryRouter initialEntries={[localizePath(`/app/${page}`, locale)]}>
-        <LocaleProvider locale={locale}>{page === 'admin' ? <AdminPanel /> : <InstitutionAdminPanel />}</LocaleProvider>
+        <LocaleProvider locale={locale}><Drawn /></LocaleProvider>
       </MemoryRouter>
     </HelmetProvider>,
   );
@@ -377,35 +384,56 @@ describe('« Panneau administrateur »: same page, other words', () => {
     expect(text).toContain('See detailed analytics on Vercel');
     expect(words).toMatch(/Activity heatmap: 7 lessons completed over the last \d+ weeks, busiest day 7\./);
     expect(words).toMatch(/\d{4}-\d\d-\d\d: 7 lesson\(s\)/);
-    // The reports section sits on the same page.
-    expect(text).toContain('Reports');
-    expect(text).toContain('No reports yet.');
+    // The reports have their own page; the panel only leads to it.
+    expect(text).toContain('No report is waiting.');
+    expect(text).not.toContain('No reports yet.');
+    expect(screen.getByRole('link', { name: /Reports/ }).getAttribute('href')).toBe('/en/app/admin/signalements');
+    cleanup();
+    waiting.count = 2;
+    const busy = await sameInBoth('admin');
+    expect(busy.frWords).toContain('2 signalements à traiter');
+    expect(busy.text).toContain('2 reports to handle');
+    cleanup();
+    // Not known yet, or not readable: never « nothing is waiting ».
+    waiting.count = null;
+    const unknown = await sameInBoth('admin');
+    expect(unknown.text).toContain('Read and reply');
+    expect(unknown.text).not.toContain('No report is waiting.');
   });
 
   it('draws the waiting, failed and empty states', async () => {
     analytics.loading = true;
-    tickets.loading = true;
     expect((await sameInBoth('admin')).text).toContain('Loading…');
     cleanup();
     Object.assign(analytics, { loading: false, error: new Error('boom') });
-    tickets.loading = false;
-    tickets.error = new Error('Chargement des tickets impossible');
     const failed = await sameInBoth('admin');
     expect(failed.frWords).toContain('Chargement impossible. Réessaie dans un instant.');
     expect(failed.text).toContain('Loading failed. Try again in a moment.');
-    expect(failed.text).toContain('The reports could not be loaded');
     expect(failed.text).not.toContain('boom');
     cleanup();
     Object.assign(analytics, { error: null, stats: null, heatmap: [] });
-    tickets.error = null;
     const empty = await sameInBoth('admin');
     expect(empty.text).toContain('No data yet.');
     expect(empty.words).toMatch(/No activity over the last \d+ weeks\./);
   });
 
+  it('draws the reports page while it waits, when it fails and when it is empty', async () => {
+    tickets.loading = true;
+    expect((await sameInBoth('admin/signalements')).text).toContain('Loading…');
+    cleanup();
+    tickets.loading = false;
+    tickets.error = new Error('Chargement des tickets impossible');
+    expect((await sameInBoth('admin/signalements')).text).toContain('The reports could not be loaded');
+    cleanup();
+    tickets.error = null;
+    const empty = await sameInBoth('admin/signalements');
+    expect(empty.text).toContain('No reports yet.');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Reports');
+  });
+
   it('draws a reply already sent, and the form to change it', async () => {
     tickets.tickets = [ticket({ admin_reply: 'ls -a', replied_at: '2026-12-19T09:00:00Z', has_owner_update: true })];
-    const { text, frWords } = await sameInBoth('admin', (locale) => {
+    const { text, frWords } = await sameInBoth('admin/signalements', (locale) => {
       expect(document.body.textContent).toContain(locale === 'en' ? 'Reply sent on 19 December 2026' : 'Réponse envoyée le 19 décembre 2026');
       expect(document.body.textContent).toContain(locale === 'en' ? 'not seen yet' : 'pas encore vue');
       fireEvent.click(
@@ -422,7 +450,7 @@ describe('« Panneau administrateur »: same page, other words', () => {
       ticket({ id: 'bbbbbbbb-0000-0000-0000-000000000000', type: 'suggestion', status: 'resolved', resolved_at: '2026-12-19T09:00:00Z' }),
       ticket({ id: 'cccccccc-0000-0000-0000-000000000000', type: 'question', status: 'in_progress' }),
     ];
-    const { text, words, frWords } = await sameInBoth('admin', (locale) => {
+    const { text, words, frWords } = await sameInBoth('admin/signalements', (locale) => {
       fireEvent.click(
         screen.getByRole('button', { name: locale === 'en' ? 'Delete report #abcdef12' : 'Supprimer le signalement #abcdef12' }),
       );
@@ -449,7 +477,7 @@ describe('« Panneau administrateur »: same page, other words', () => {
 
   it('names an empty filter in the language of the page', async () => {
     tickets.tickets = [ticket()];
-    const { text, frWords } = await sameInBoth('admin', (locale) => {
+    const { text, frWords } = await sameInBoth('admin/signalements', (locale) => {
       fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${locale === 'en' ? 'Closed' : 'Fermé'} \\(0\\)`) }));
     });
     expect(frWords).toContain('Aucun signalement « Fermé ».');
@@ -462,12 +490,12 @@ describe('« Panneau administrateur »: same page, other words', () => {
       fireEvent.click(screen.getByRole('button', { name: locale === 'en' ? 'View screenshot' : 'Voir la capture' }));
       await waitFor(() => expect(screen.queryByRole('button', { name: /capture|screenshot/i })).toBeNull());
     };
-    const gone = await sameInBoth('admin', open);
+    const gone = await sameInBoth('admin/signalements', open);
     expect(gone.frWords).toContain('Capture indisponible (lien expiré ou supprimé).');
     expect(gone.text).toContain('Screenshot unavailable (link expired or deleted).');
     cleanup();
     tickets.freshUrl = 'https://x.supabase.co/fresh.png';
-    const shown = await sameInBoth('admin', open);
+    const shown = await sameInBoth('admin/signalements', open);
     expect(shown.words).toContain('Screenshot attached to the report');
     expect(screen.getByAltText('Screenshot attached to the report').getAttribute('src')).toBe('https://x.supabase.co/fresh.png');
   });
@@ -476,7 +504,7 @@ describe('« Panneau administrateur »: same page, other words', () => {
     tickets.tickets = [ticket()];
     tickets.deletingId = 'abcdef12-0000-0000-0000-000000000000';
     tickets.error = new Error('Action non autorisée pour ce compte.');
-    const { text } = await sameInBoth('admin');
+    const { text } = await sameInBoth('admin/signalements');
     expect(text).toContain('This account is not allowed to do this.');
   });
 });
@@ -494,7 +522,7 @@ describe('supervision pages: guarded on both addresses', () => {
       [{ id: 'u' }, 'pending_teacher'],
       [{ id: 'u' }, null],
     ];
-    for (const page of ['institution', 'admin'] as const) {
+    for (const page of ['institution', 'admin', 'admin/signalements'] as const) {
       for (const [user, r] of cases) {
         for (const locale of ['fr', 'en'] as const) {
           auth.user = user;
@@ -513,8 +541,8 @@ describe('supervision pages: guarded on both addresses', () => {
   it('keeps the platform panel closed to a school administrator, in both languages', () => {
     role.role = 'institution_admin';
     tickets.tickets = [ticket()];
-    for (const locale of ['fr', 'en'] as const) {
-      const { container } = draw('admin', locale);
+    for (const [page, locale] of [['admin', 'fr'], ['admin', 'en'], ['admin/signalements', 'fr'], ['admin/signalements', 'en']] as const) {
+      const { container } = draw(page, locale);
       for (const word of HIDDEN) expect(container.textContent, word).not.toContain(word);
       expect(container.textContent).not.toContain('Le bouton ne répond plus');
       cleanup();
@@ -524,7 +552,7 @@ describe('supervision pages: guarded on both addresses', () => {
   it('shows nothing while the role is still loading', () => {
     role.loading = true;
     pending.pendingTeachers = [teacher()];
-    for (const page of ['institution', 'admin'] as const) {
+    for (const page of ['institution', 'admin', 'admin/signalements'] as const) {
       const { container } = draw(page, 'en');
       for (const word of HIDDEN) expect(container.textContent, word).not.toContain(word);
       cleanup();
@@ -556,12 +584,15 @@ describe('supervision pages: guarded on both addresses', () => {
     expect(institution).toMatch(
       /export function InstitutionAdminPanel\(\) \{\s*return \(\s*<RequireRole allowed=\{\['institution_admin', 'super_admin'\]\}>/,
     );
-    // The reports section is only ever drawn inside the guarded panel.
+    // The reports section is only ever drawn inside its guarded page.
     const users = (readdirSync('src/app', { recursive: true }) as string[])
       .filter((f) => /\.tsx?$/.test(f) && !f.endsWith('SupportTicketsSection.tsx'))
       .filter((f) => readFileSync(`src/app/${f}`, 'utf8').match(/import[^;]*SupportTicketsSection[^;]*;/) !== null);
-    expect(users).toEqual(['components/AdminPanel.tsx']);
-    expect(admin).toContain('<SupportTicketsSection />');
+    expect(users).toEqual(['components/admin/AdminTicketsPage.tsx']);
+    expect(routes.match(/\{ path: 'admin\/signalements', Component: AdminTicketsPage \}/g)).toHaveLength(2);
+    expect(readFileSync('src/app/components/admin/AdminTicketsPage.tsx', 'utf8')).toMatch(
+      /export function AdminTicketsPage\(\) \{\s*return \(\s*<RequireRole allowed=\{\['super_admin'\]\}>/,
+    );
     // Both new lines sit in the English subtree, after the French ones.
     const english = routes.slice(routes.indexOf("path: '/en'"), routes.indexOf("path: '/auth/callback'"));
     expect(english).toContain("{ path: 'admin', Component: AdminPanel }");
@@ -569,14 +600,14 @@ describe('supervision pages: guarded on both addresses', () => {
   });
 
   it('gives each page its twin and keeps both out of search engines', async () => {
-    for (const page of ['/app/admin', '/app/institution']) {
+    for (const page of ['/app/admin', '/app/admin/signalements', '/app/institution']) {
       expect(hasEnglish(page)).toBe(true);
       expect(localizePath(page, 'en')).toBe(`/en${page}`);
       expect(otherLanguage(page)).toEqual({ locale: 'en', to: `/en${page}` });
       expect(otherLanguage(`/en${page}`)).toEqual({ locale: 'fr', to: page });
       expect(hasEnglish(`${page}/x`)).toBe(false);
     }
-    for (const file of ['AdminPanel', 'InstitutionAdminPanel']) {
+    for (const file of ['AdminPanel', 'admin/AdminTicketsPage', 'InstitutionAdminPanel']) {
       expect(readFileSync(`src/app/components/${file}.tsx`, 'utf8')).toContain('useNoIndex()');
     }
     const robots = readFileSync('public/robots.txt', 'utf8');

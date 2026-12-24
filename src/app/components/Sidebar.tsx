@@ -2,10 +2,10 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNod
 import { NavLink, useNavigate, useMatch } from 'react-router';
 import { useFocusTrap } from '../../lib/hooks/useFocusTrap';
 import { useUserRole } from '../../lib/hooks/useUserRole';
-import { useTicketUpdates } from '../../lib/hooks/useTicketUpdates';
+import { NO_NEWS, type MenuNews } from '../../lib/hooks/useMenuNews';
 import {
   Terminal, LayoutDashboard, BookOpen, Settings,
-  ChevronDown, ChevronRight, CheckCircle2, Circle, X, Menu, Home, Lock, School, ShieldCheck, ShieldUser, LifeBuoy, Inbox,
+  ChevronDown, ChevronRight, CheckCircle2, Circle, X, Menu, Home, Lock, School, ShieldCheck, ShieldUser, LifeBuoy, Inbox, MessageSquareText,
 } from 'lucide-react';
 import { UserMenu, type UserMenuSecondaryItem } from './auth/UserMenu';
 import { useAuth } from '../context/AuthContext';
@@ -32,6 +32,7 @@ type Lit = CSSProperties & { '--env-glow'?: string; '--tl-accent'?: string };
 interface SidebarProps {
   isOpen: boolean;
   onClose: () => void;
+  news?: MenuNews;
 }
 
 // État d'expansion effectif d'un module : un override utilisateur explicite prime,
@@ -73,7 +74,7 @@ function SidebarSectionLabel({ children, className = '' }: { children: ReactNode
   );
 }
 
-export function Sidebar({ isOpen, onClose }: SidebarProps) {
+export function Sidebar({ isOpen, onClose, news = NO_NEWS }: SidebarProps) {
   const navigate = useNavigate();
   const locale = useLocale();
   const t = APP_COPY[locale].sidebar;
@@ -86,7 +87,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
   const { selectedEnv, setEnvironment } = useEnvironment();
   const { role } = useUserRole();
   const { user } = useAuth();
-  const ticketNews = useTicketUpdates();
+  const { ticketUpdates: ticketNews, openTickets } = news;
   // Support ticket modal (Sprint 2.C Étape 2) — gated by auth : the ticket RLS
   // requires auth.uid(), so an anonymous visitor never sees the trigger.
   const [supportOpen, setSupportOpen] = useState(false);
@@ -100,7 +101,17 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
   // pas une route). Désencombre la nav → les modules/leçons gagnent l'espace.
   const secondaryItems: UserMenuSecondaryItem[] = [
     ...(canSeeInstitutionEntry ? [{ label: t.institution, to: to('/app/institution'), icon: <ShieldUser size={14} /> }] : []),
-    ...(canSeeAdminEntry ? [{ label: t.admin, to: to('/app/admin'), icon: <ShieldCheck size={14} /> }] : []),
+    ...(canSeeAdminEntry
+      ? [
+          { label: t.admin, to: to('/app/admin'), icon: <ShieldCheck size={14} /> },
+          {
+            label: t.manageTickets,
+            to: to('/app/admin/signalements'),
+            icon: <MessageSquareText size={14} />,
+            badge: openTickets > 0 ? { count: openTickets, label: t.openTickets(openTickets) } : undefined,
+          },
+        ]
+      : []),
     { label: t.aiSettings, to: to('/app/settings'), icon: <Settings size={14} /> },
     ...(user ? [{ label: t.help, onClick: () => setSupportOpen(true), icon: <LifeBuoy size={14} /> }] : []),
     ...(user
@@ -463,18 +474,30 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
   );
 }
 
-export function MenuButton({ onClick }: { onClick: () => void }) {
+/** `news`: a number on the button, as the closed menu hides its own badges. */
+export function MenuButton({ onClick, news = NO_NEWS }: { onClick: () => void; news?: MenuNews }) {
   const t = APP_COPY[useLocale()].sidebar;
+  const { ticketUpdates, openTickets } = news;
+  const words = [
+    t.openMenu,
+    ...(openTickets > 0 ? [t.openTickets(openTickets)] : []),
+    ...(ticketUpdates > 0 ? [t.ticketNews(ticketUpdates)] : []),
+  ];
   return (
     <Button
       type="button"
       variant="tl-menu-fab"
       size="icon-lg"
       onClick={onClick}
-      className="lg:hidden shrink-0 rounded-lg"
-      aria-label={t.openMenu}
+      className="relative lg:hidden shrink-0 rounded-lg"
+      aria-label={words.join(', ')}
     >
       <Menu size={18} className="size-[18px]" aria-hidden="true" />
+      {words.length > 1 && (
+        <span aria-hidden="true" className="absolute -right-1.5 -top-1.5 min-w-5 rounded-full bg-emerald-400 px-1 text-center font-mono text-xs leading-5 text-[var(--github-bg)]">
+          {ticketUpdates + openTickets}
+        </span>
+      )}
     </Button>
   );
 }

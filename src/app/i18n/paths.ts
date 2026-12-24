@@ -33,6 +33,7 @@ const ENGLISH_READY: readonly RegExp[] = [
   // The supervision pages: a school's teacher requests, the platform panel.
   /^\/app\/institution$/,
   /^\/app\/admin$/,
+  /^\/app\/admin\/signalements$/,
   /^\/app\/support$/,
   // The teacher space: the list of classes and the page of one class.
   /^\/app\/teacher$/,

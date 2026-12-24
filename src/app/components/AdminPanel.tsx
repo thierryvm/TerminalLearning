@@ -20,8 +20,8 @@ import { Helmet } from 'react-helmet-async';
 import { Activity, AlertCircle, BarChart3, CalendarCheck, Database, ExternalLink, ShieldCheck, Trophy, Users, type LucideIcon } from 'lucide-react';
 
 import { RequireRole } from './auth/RequireRole';
-import { SupportTicketsSection } from './SupportTicketsSection';
 import { LtiPlatformsSection } from './admin/LtiPlatformsSection';
+import { TicketsShortcut } from './admin/TicketsShortcut';
 import { Button } from './ui/button';
 import { Card } from './ui/card';
 import { Progress } from './ui/progress';
@@ -56,14 +56,14 @@ function AdminPanelContent() {
 
       <PageHeading icon={ShieldCheck} title={t.heading} intro={t.intro} />
 
+      <TicketsShortcut />
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-10">
         <WidgetSupabaseHealth stats={stats} loading={loading} error={error} />
         <WidgetStudentHeatmap heatmap={heatmap} loading={loading} error={error} />
         <WidgetSentryEvents />
         <WidgetApplicationHealth />
       </div>
-
-      <SupportTicketsSection />
 
       {import.meta.env.VITE_LTI_ENABLED === 'true' && <LtiPlatformsSection />}
 

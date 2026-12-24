@@ -156,7 +156,11 @@ export function UserMenu({ syncStatus, variant = 'card', extraActions, secondary
 
   const syncStyle = SYNC_CONFIG[syncStatus];
   const sync = { ...syncStyle, label: t[syncStyle.label] };
-  const news = secondaryItems.find((item) => item.badge)?.badge;
+  // The closed menu sums what its items announce, and says each of them in words.
+  const badges = secondaryItems.flatMap((item) => (item.badge ? [item.badge] : []));
+  const news = badges.length > 0
+    ? { count: badges.reduce((sum, b) => sum + b.count, 0), label: badges.map((b) => b.label).join(', ') }
+    : undefined;
   const initials = (displayName[0] ?? 'U').toUpperCase();
 
   // ── Items du dropdown (partagés card + compact) ───────────────────────────────

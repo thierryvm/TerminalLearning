@@ -40,7 +40,7 @@ describe('useNoIndex with several holders', () => {
     const { readFileSync } = await import('node:fs');
     for (const f of [
       'auth/SignedOutState', 'auth/AuthCallback', 'AiSettings', 'ProfilePage', 'JoinClass',
-      'AdminPanel', 'InstitutionAdminPanel', 'TeacherDashboard', 'teacher/TeacherClassPage',
+      'AdminPanel', 'admin/AdminTicketsPage', 'InstitutionAdminPanel', 'TeacherDashboard', 'teacher/TeacherClassPage',
       'support/MySupportTickets', 'paths/ExamPage', 'certificates/CertificatePage',
     ]) {
       const src = readFileSync(`src/app/components/${f}.tsx`, 'utf8');

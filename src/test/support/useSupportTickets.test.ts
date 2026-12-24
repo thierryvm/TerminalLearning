@@ -336,3 +336,58 @@ describe('useSupportTickets — sendReply', () => {
     expect(h.updateMock).not.toHaveBeenCalled();
   });
 });
+
+describe('useSupportTickets — badge of the admin menu', () => {
+  it('announces a loaded list, a status change and a deletion, but not a refused change', async () => {
+    const heard = vi.fn();
+    window.addEventListener('tl:tickets-triaged', heard);
+    try {
+      h.orderMock.mockResolvedValue({ data: [ticket()], error: null });
+      const { result } = renderHook(() => useSupportTickets());
+      await waitFor(() => expect(result.current.tickets).toHaveLength(1));
+      expect(heard).toHaveBeenCalledTimes(1);
+      h.eqMock.mockResolvedValueOnce({ error: { code: '42501', message: 'denied' } });
+      await act(async () => { await result.current.updateStatus('t1', 'in_progress'); });
+      expect(heard).toHaveBeenCalledTimes(1);
+      await act(async () => { await result.current.updateStatus('t1', 'in_progress'); });
+      expect(heard).toHaveBeenCalledTimes(2);
+      await act(async () => { await result.current.deleteTicket('t1'); });
+      expect(heard).toHaveBeenCalledTimes(3);
+    } finally {
+      window.removeEventListener('tl:tickets-triaged', heard);
+    }
+  });
+});
+
+describe('useSupportTickets — back on the tab', () => {
+  const comeBack = () => act(async () => { document.dispatchEvent(new Event('visibilitychange')); });
+
+  it('shows a report that arrived meanwhile, without going through the loading state', async () => {
+    h.orderMock.mockResolvedValue({ data: [ticket()], error: null });
+    const seen: boolean[] = [];
+    const { result } = renderHook(() => { const r = useSupportTickets(); seen.push(r.loading); return r; });
+    await waitFor(() => expect(result.current.tickets).toHaveLength(1));
+    seen.length = 0;
+    h.orderMock.mockResolvedValue({ data: [ticket({ id: 't2' }), ticket()], error: null });
+    await comeBack();
+    await waitFor(() => expect(result.current.tickets).toHaveLength(2));
+    expect(seen).not.toContain(true);
+  });
+
+  it('keeps the list when the reading fails, and drops a list read before a change', async () => {
+    h.orderMock.mockResolvedValue({ data: [ticket()], error: null });
+    const { result } = renderHook(() => useSupportTickets());
+    await waitFor(() => expect(result.current.tickets).toHaveLength(1));
+    h.orderMock.mockResolvedValueOnce({ data: null, error: { message: 'offline' } });
+    await comeBack();
+    expect(result.current.tickets).toHaveLength(1);
+    expect(result.current.error).toBeNull();
+
+    let answer: (v: unknown) => void = () => {};
+    h.orderMock.mockReturnValueOnce(new Promise((resolve) => { answer = resolve; }));
+    await comeBack();
+    await act(async () => { await result.current.updateStatus('t1', 'in_progress'); });
+    await act(async () => { answer({ data: [ticket()], error: null }); });
+    expect(result.current.tickets[0].status).toBe('in_progress');
+  });
+});
