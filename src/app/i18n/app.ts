@@ -29,6 +29,7 @@ const fr = {
     aiSettings: 'Paramètres IA',
     help: 'Aide & feedback',
     tickets: 'Mes signalements',
+    ticketNews: (count: number) => (count > 1 ? `${count} nouveautés` : '1 nouveauté'),
     skipToContent: 'Aller au contenu',
   },
   userMenu: {
@@ -54,6 +55,8 @@ const fr = {
       "Suis ta progression dans l'apprentissage du terminal. 18 modules progressifs, exercices interactifs, Linux / macOS / Windows.",
     title: 'Tableau de bord',
     subtitle: "Ton parcours d'apprentissage du terminal",
+    ticketNews: (count: number) =>
+      count > 1 ? `Du nouveau sur ${count} de tes signalements.` : 'Du nouveau sur ton signalement.',
     overallAria: (percent: number) => `Progression globale : ${percent}%`,
     modules: 'Modules',
     start: "Commencer l'apprentissage",
@@ -255,6 +258,7 @@ const en: AppCopy = {
     aiSettings: 'AI settings',
     help: 'Help & feedback',
     tickets: 'My reports',
+    ticketNews: (count) => (count > 1 ? `${count} updates` : '1 update'),
     skipToContent: 'Skip to content',
   },
   userMenu: {
@@ -280,6 +284,7 @@ const en: AppCopy = {
       'Follow your progress in learning the terminal. 18 progressive modules, interactive exercises, Linux / macOS / Windows.',
     title: 'Dashboard',
     subtitle: 'Your path to learning the terminal',
+    ticketNews: (count) => (count > 1 ? `There is news on ${count} of your reports.` : 'There is news on your report.'),
     overallAria: (percent) => `Overall progress: ${percent}%`,
     modules: 'Modules',
     start: 'Start learning',

@@ -53,6 +53,11 @@ function ticket(overrides: Record<string, unknown> = {}) {
     created_at: '2026-06-01T10:00:00Z',
     resolved_at: null,
     resolved_by: null,
+    admin_reply: null,
+    replied_at: null,
+    owner_update_at: null,
+    owner_seen_at: null,
+    has_owner_update: false,
     ...overrides,
   };
 }
@@ -266,5 +271,68 @@ describe('useSupportTickets — deleteTicket', () => {
     expect(ok).toBe(false);
     expect(result.current.error?.message).toContain('autorisée');
     expect(result.current.tickets).toHaveLength(1);
+  });
+});
+
+describe('useSupportTickets — sendReply', () => {
+  const single = vi.fn();
+  const maybeSingle = vi.fn();
+  const statusGuard = vi.fn(() => ({ select: () => ({ maybeSingle }) }));
+  async function mount(rows: unknown[]) {
+    h.orderMock.mockResolvedValue({ data: rows, error: null });
+    h.eqMock.mockReturnValue({ select: () => ({ single }), eq: statusGuard });
+    const view = renderHook(() => useSupportTickets());
+    await waitFor(() => expect(view.result.current.loading).toBe(false));
+    return view.result;
+  }
+
+  it('sends the trimmed reply and takes on a report still waiting', async () => {
+    const result = await mount([ticket()]);
+    const replied = ticket({ admin_reply: 'Corrigé.', replied_at: '2026-12-23T10:00:00Z' });
+    const saved = { ...replied, status: 'in_progress' };
+    single.mockResolvedValue({ data: replied, error: null });
+    maybeSingle.mockResolvedValue({ data: saved, error: null });
+    await act(async () => expect(await result.current.sendReply('t1', '  Corrigé.\n')).toBe(true));
+    expect(h.updateMock.mock.calls).toEqual([[{ admin_reply: 'Corrigé.' }], [{ status: 'in_progress' }]]);
+    expect(statusGuard).toHaveBeenCalledWith('status', 'open');
+    expect(result.current.tickets[0]).toEqual(saved);
+  });
+
+  it('sends the reply even when the report was resolved in another tab', async () => {
+    const result = await mount([ticket()]);
+    const saved = ticket({ status: 'resolved', admin_reply: 'Corrigé.', resolved_at: '2026-12-23T10:00:00Z', resolved_by: 'admin-9' });
+    single.mockResolvedValue({ data: saved, error: null });
+    await act(async () => expect(await result.current.sendReply('t1', 'Corrigé.')).toBe(true));
+    expect(h.updateMock.mock.calls).toEqual([[{ admin_reply: 'Corrigé.' }]]);
+    expect(result.current.tickets[0]).toEqual(saved);
+  });
+
+  it('does not reload, and so keeps an open form, when the tab comes back to the front', async () => {
+    h.orderMock.mockResolvedValue({ data: [ticket()], error: null });
+    const view = renderHook(() => useSupportTickets());
+    await waitFor(() => expect(view.result.current.loading).toBe(false));
+    h.auth.user = { id: 'admin-1' };
+    view.rerender();
+    expect(view.result.current.loading).toBe(false);
+    expect(h.orderMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves the status alone otherwise, and an empty text removes the reply', async () => {
+    const result = await mount([ticket({ status: 'closed', admin_reply: 'x' })]);
+    single.mockResolvedValue({ data: ticket({ status: 'closed' }), error: null });
+    await act(async () => { await result.current.sendReply('t1', 'y'); });
+    expect(h.updateMock).toHaveBeenLastCalledWith({ admin_reply: 'y' });
+    await act(async () => { await result.current.sendReply('t1', '  '); });
+    expect(h.updateMock).toHaveBeenLastCalledWith({ admin_reply: null });
+  });
+
+  it('answers false on a refusal, and never sends a reply over the limit', async () => {
+    const result = await mount([ticket()]);
+    single.mockResolvedValue({ data: null, error: { code: '42501', message: 'denied' } });
+    await act(async () => expect(await result.current.sendReply('t1', 'x')).toBe(false));
+    expect(result.current.tickets[0].admin_reply).toBeNull();
+    h.updateMock.mockClear();
+    await act(async () => expect(await result.current.sendReply('t1', 'a'.repeat(4001))).toBe(false));
+    expect(h.updateMock).not.toHaveBeenCalled();
   });
 });

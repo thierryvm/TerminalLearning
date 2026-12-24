@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNod
 import { NavLink, useNavigate, useMatch } from 'react-router';
 import { useFocusTrap } from '../../lib/hooks/useFocusTrap';
 import { useUserRole } from '../../lib/hooks/useUserRole';
+import { useTicketUpdates } from '../../lib/hooks/useTicketUpdates';
 import {
   Terminal, LayoutDashboard, BookOpen, Settings,
   ChevronDown, ChevronRight, CheckCircle2, Circle, X, Menu, Home, Lock, School, ShieldCheck, ShieldUser, LifeBuoy, Inbox,
@@ -85,6 +86,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
   const { selectedEnv, setEnvironment } = useEnvironment();
   const { role } = useUserRole();
   const { user } = useAuth();
+  const ticketNews = useTicketUpdates();
   // Support ticket modal (Sprint 2.C Étape 2) — gated by auth : the ticket RLS
   // requires auth.uid(), so an anonymous visitor never sees the trigger.
   const [supportOpen, setSupportOpen] = useState(false);
@@ -101,7 +103,14 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
     ...(canSeeAdminEntry ? [{ label: t.admin, to: to('/app/admin'), icon: <ShieldCheck size={14} /> }] : []),
     { label: t.aiSettings, to: to('/app/settings'), icon: <Settings size={14} /> },
     ...(user ? [{ label: t.help, onClick: () => setSupportOpen(true), icon: <LifeBuoy size={14} /> }] : []),
-    ...(user ? [{ label: t.tickets, to: to('/app/support'), icon: <Inbox size={14} /> }] : []),
+    ...(user
+      ? [{
+          label: t.tickets,
+          to: to('/app/support'),
+          icon: <Inbox size={14} />,
+          badge: ticketNews > 0 ? { count: ticketNews, label: t.ticketNews(ticketNews) } : undefined,
+        }]
+      : []),
   ];
   // Module actif déduit de la route leçon (/app/learn/:moduleId/:lessonId) via le
   // matching natif du routeur (useMatch) plutôt qu'une regex sur pathname : reste

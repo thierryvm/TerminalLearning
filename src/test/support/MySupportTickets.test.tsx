@@ -50,6 +50,11 @@ function ticket(overrides: Partial<SupportTicket> = {}): SupportTicket {
     created_at: '2026-06-01T10:00:00Z',
     resolved_at: null,
     resolved_by: null,
+    admin_reply: null,
+    replied_at: null,
+    owner_update_at: null,
+    owner_seen_at: null,
+    has_owner_update: false,
     ...overrides,
   };
 }

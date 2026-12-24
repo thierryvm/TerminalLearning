@@ -41,10 +41,12 @@ const tickets = vi.hoisted(() => ({
   deletingId: null as string | null,
   updateStatus: vi.fn(async () => true),
   deleteTicket: vi.fn(async () => true),
+  sendReply: vi.fn(async () => true),
   refresh: vi.fn(async () => {}),
   freshUrl: null as string | null,
 }));
 vi.mock('@/lib/hooks/useSupportTickets', () => ({
+  REPLY_MAX: 4000,
   useSupportTickets: () => tickets,
   getFreshScreenshotUrl: async () => tickets.freshUrl,
 }));
@@ -96,6 +98,11 @@ const ticket = (over: Partial<SupportTicket> = {}): SupportTicket => ({
   created_at: '2026-12-18T10:00:00Z',
   resolved_at: null,
   resolved_by: null,
+  admin_reply: null,
+  replied_at: null,
+  owner_update_at: null,
+  owner_seen_at: null,
+  has_owner_update: false,
   ...over,
 });
 
@@ -394,6 +401,19 @@ describe('« Panneau administrateur »: same page, other words', () => {
     const empty = await sameInBoth('admin');
     expect(empty.text).toContain('No data yet.');
     expect(empty.words).toMatch(/No activity over the last \d+ weeks\./);
+  });
+
+  it('draws a reply already sent, and the form to change it', async () => {
+    tickets.tickets = [ticket({ admin_reply: 'ls -a', replied_at: '2026-12-19T09:00:00Z', has_owner_update: true })];
+    const { text, frWords } = await sameInBoth('admin', (locale) => {
+      expect(document.body.textContent).toContain(locale === 'en' ? 'Reply sent on 19 December 2026' : 'Réponse envoyée le 19 décembre 2026');
+      expect(document.body.textContent).toContain(locale === 'en' ? 'not seen yet' : 'pas encore vue');
+      fireEvent.click(
+        screen.getByRole('button', { name: locale === 'en' ? 'Edit the reply to report #abcdef12' : 'Modifier la réponse au signalement #abcdef12' }),
+      );
+    });
+    expect(frWords).toContain('Retirer la réponse');
+    for (const label of ['Your reply', 'Send the reply', 'Remove the reply', 'without an email']) expect(text, label).toContain(label);
   });
 
   it('draws the reports: filters, labels, dates, removal', async () => {
