@@ -5,6 +5,16 @@
 
 ---
 
+## ⚡ 24 December 2026 — Pages that keep their files
+
+*Speed · classes · site setting*
+
+**The challenge:** on every page, the browser asked again for some fifty files it already had. A general rule overrode the one meant to keep them. Opening many pages very fast from the same address, as a class could do, ended with the site refusing requests.
+
+**The decision:** the files whose name changes with each version stay in the browser for a week. Pages are still asked for each time: anything new shows at once.
+
+**The impact:** the next pages open without asking for these files again, and a test keeps the rule from getting lost once more.
+
 ## 📜 24 December 2026 — A level, a proof
 
 *Certificate · career path levels · migration 059 · French and English*
