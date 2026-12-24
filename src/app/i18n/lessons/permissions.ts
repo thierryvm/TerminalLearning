@@ -1,5 +1,6 @@
 /** Module « Permissions » in English. Guarded by src/test/i18n/lessons.test.ts. */
 import type { ModuleBody } from './types';
+import { MISSION_PERMISSIONS_EN } from './missions-1';
 
 const CHOWN_AFTER_SUDO =
   "# Without sudo, you cannot give a file to someone else\n\n$ sudo chown alice Documents/notes.txt\n$ sudo chown alice:devs Documents/notes.txt\n$ sudo chown :devs Documents/notes.txt   # change the group only\n\n$ ls -l Documents/notes.txt\n-rw-r--r-- 1 alice devs    143 Mar 30 10:00 Documents/notes.txt";
@@ -436,5 +437,6 @@ export const PERMISSIONS_EN: ModuleBody = {
         },
       },
     },
+    ...MISSION_PERMISSIONS_EN,
   },
 };

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { curriculum } from '@/app/data/curriculum';
-import { groupCertificateLessons, isCertificateId, parseCertificateLessons } from '@/lib/certificates';
+import { EXAM_INDEX } from '@/app/data/exams/examIndex';
+import { groupCertificateLessons, isCertificateId, parseCertificateExams, parseCertificateLessons } from '@/lib/certificates';
 import { issueErrorOf } from '@/lib/hooks/useMyCertificates';
 
 const first = curriculum[0];
@@ -21,6 +22,18 @@ describe('certificates (migration 044)', () => {
       { lesson: `${first.id}/${first.lessons[1].id}`, env: null },
     ]);
     expect(parseCertificateLessons({ lesson: 'x/y' })).toEqual([]);
+  });
+
+  it('keeps the levels the site knows, in the order of the levels', () => {
+    expect(parseCertificateExams([
+      { exam: 'data-n2', env: 'linux', on: '2026-12-22' },
+      { exam: 'fondations', env: 'amiga', on: '22/12/2026' },
+      { exam: 'metier-disparu-n2', env: 'linux', on: '2026-12-22' },
+      null,
+    ])).toEqual([{ exam: 'fondations', env: null, on: null }, { exam: 'data-n2', env: 'linux', on: '2026-12-22' }]);
+    expect(parseCertificateExams(undefined)).toEqual([]);
+    const all = EXAM_INDEX.map((e) => ({ exam: e.id, env: 'linux', on: '2026-12-22' }));
+    expect(parseCertificateExams(all)).toHaveLength(EXAM_INDEX.length);
   });
 
   it('groups by module in the order of the course and drops lessons the course no longer has', () => {

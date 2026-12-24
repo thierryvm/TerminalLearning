@@ -97,12 +97,13 @@ describe('lesson fidelity — the lesson command validates and prints no error',
  * `Documents/notes.txt` → `Documents\notes.txt`; URLs and options are left alone.
  * Git commands too: `feature/ma-feature` is a branch name, not a path, and real
  * Git on Windows does not accept `feature\ma-feature` for it either. The switches
- * of icacls (`/remove:g`, `/grant`) and a division (`/ 1MB`) are not paths.
+ * of icacls and takeown (`/remove:g`, `/grant`, `/f`) and a division (`/ 1MB`)
+ * are not paths, and `user@serveur:/var/www` is one on a Linux server.
  */
 const withBackslashes = (cmd: string) =>
   /^git\s/.test(cmd) || cmd.includes(' ⌨') // keys typed in an editor: `:%s/a/b/` is not a path
     ? cmd
-    : cmd.split(' ').map((t) => (t === '/' || t.includes('://') || t.startsWith('-') || /^\/(?:remove|grant|inheritance)\b/.test(t) ? t : t.replace(/\//g, '\\'))).join(' ');
+    : cmd.split(' ').map((t) => (t === '/' || t.includes('://') || t.startsWith('-') || t.includes('@') || /^\/(?:remove|grant|inheritance|f)\b/.test(t) ? t : t.replace(/\//g, '\\'))).join(' ');
 
 describe('lesson fidelity — Windows paths written with backslashes', () => {
   const windowsCases = cases.filter(({ key, env }) => {

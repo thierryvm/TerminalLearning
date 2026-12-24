@@ -262,7 +262,7 @@ export const CAREER_PATHS_EN: Record<string, CareerPathText> = {
       'See the attack from the other side: the traces you leave, and how a defender finds you.',
       'Read a machine from the network, unmask a fake sender or a fake server, then close the doors.',
     ],
-    upcoming: ['Certificate of the path'],
+    upcoming: [],
     mission: {
       title: 'The small business server',
       pitch: "With the client's written authorisation, capture the flags on their server, fix every flaw, then write the report.",

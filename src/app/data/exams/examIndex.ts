@@ -18,6 +18,7 @@ const level2 = (pathSlug: string, competencies: string[]): ExamEntry => ({ id: `
 
 const level3 = (pathSlug: string, competencies: string[]): ExamEntry => ({ id: `${pathSlug}-n3`, pathSlug, level: 'autonome', competencies });
 
+/** Never remove or rename an id: the results and the certificates already issued name it. */
 export const EXAM_INDEX: readonly ExamEntry[] = [
   {
     id: 'fondations', pathSlug: null, level: 'fondations',

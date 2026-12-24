@@ -25,6 +25,10 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
   'navigation/ls-la': { all: ['ls -la'], windows: ['Get-ChildItem -Force'] },
   'navigation/command-anatomy': { all: ['man ls'], windows: ['Get-Help Get-ChildItem'] },
   'navigation/cd': { all: ['cd Documents'], windows: ['cd Documents'] },
+  'navigation/mission-navigation': {
+    all: ['cd archives', 'cd 2024/clients', 'ls -a', 'pwd', 'cd ~'],
+    windows: ['cd archives', 'cd 2024\\clients', 'Get-ChildItem', 'Get-Location', 'cd ~'],
+  },
   // ── fichiers ──
   'fichiers/mkdir': { all: ['mkdir test'], windows: ['mkdir test'] },
   'fichiers/touch': { all: ['touch memo.txt'], windows: ['New-Item memo.txt'] },
@@ -102,6 +106,10 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
     all: ['ls -la ~/.ssh', 'chmod 600 ~/.ssh/id_ed25519'],
     windows: ['Get-ChildItem $HOME/.ssh', 'Get-Acl $HOME/.ssh/id_ed25519'],
   },
+  'permissions/mission-permissions': {
+    all: ['ls -l', 'chmod 600 acces.txt', 'chmod u+x relance.sh', 'sudo chown user comptes.txt', 'chmod go-w factures'],
+    windows: ['icacls acces.txt', 'icacls acces.txt /remove "Everyone"', 'Set-ExecutionPolicy RemoteSigned -Scope CurrentUser', 'takeown /f comptes.txt', 'icacls factures /remove "Everyone"'],
+  },
   // ── processus ──
   'processus/ps': { all: ['ps'], windows: ['Get-Process'] },
   'processus/kill': { all: ['ps', 'kill 3107'], windows: ['Get-Process', 'Stop-Process -Id 3107'] },
@@ -111,6 +119,11 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
     windows: ['Get-Process | Sort-Object WorkingSet -Descending | Select-Object -First 5'],
   },
   'processus/background': { all: ['jobs'], windows: ['Get-Job'] },
+  'processus/mission-processus': {
+    linux: ['ps aux --sort=-%cpu', 'kill 4410', 'ps aux --sort=-%mem', 'killall synchro', 'ps aux'],
+    macos: ['ps aux | sort -k3rn', 'kill 4410', 'ps aux | sort -k4rn', 'killall synchro', 'ps aux'],
+    windows: ['Get-Process | Sort-Object CPU -Descending', 'Stop-Process -Id 4410', 'Get-Process | Sort-Object WorkingSet -Descending', 'Stop-Process -Name synchro', 'Get-Process'],
+  },
   // ── redirection ──
   'redirection/redirection-sortie': {
     all: ['echo "Bonjour le monde!" > bonjour.txt'],
@@ -124,6 +137,10 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
   'redirection/tee': {
     all: ['ls | tee ma-liste.txt'],
     windows: ['Get-ChildItem | Tee-Object -FilePath ma-liste.txt'],
+  },
+  'redirection/mission-redirection': {
+    all: ['grep -h ERREUR lundi.log mardi.log > erreurs.txt', 'grep -c ERREUR erreurs.txt >> erreurs.txt', 'cat lundi.log mardi.log mercredi.log > tout.txt 2> manque.txt', 'grep "lecteur de carte" tout.txt | tee lecteur.txt'],
+    windows: ['Get-Content lundi.log, mardi.log | Select-String ERREUR > erreurs.txt', '(Select-String ERREUR erreurs.txt).Count >> erreurs.txt', 'Get-Content lundi.log, mardi.log, mercredi.log > tout.txt 2> manque.txt', 'Get-Content tout.txt | Select-String "lecteur de carte" | Tee-Object lecteur.txt'],
   },
   // ── variables ──
   'variables/env-vars': { all: ['export GREETING=Hello'], windows: ['$env:GREETING = "Hello"'] },
@@ -458,6 +475,11 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
     windows: ['cd projets', 'bash script.sh', "Set-Content mon-script.ps1 'Get-Date'", 'Set-ExecutionPolicy -Scope CurrentUser RemoteSigned', '.\\mon-script.ps1'],
   },
   'variables/cron': { all: ['crontab -l'], windows: ['Get-ScheduledTask'] },
+  'variables/mission-variables': {
+    linux: ['export EQUIPE=compta', `echo 'echo "Bilan de $EQUIPE"' > bilan.sh`, 'bash bilan.sh', 'export EQUIPE=ventes && bash bilan.sh', "echo 'export EQUIPE=ventes' >> ~/.bashrc"],
+    macos: ['export EQUIPE=compta', `echo 'echo "Bilan de $EQUIPE"' > bilan.sh`, 'bash bilan.sh', 'export EQUIPE=ventes && bash bilan.sh', "echo 'export EQUIPE=ventes' >> ~/.zshrc"],
+    windows: ['$env:EQUIPE = "compta"', `'Write-Output "Bilan de $env:EQUIPE"' > bilan.ps1`, 'Set-ExecutionPolicy RemoteSigned -Scope CurrentUser; .\\bilan.ps1', '$env:EQUIPE = "ventes"; .\\bilan.ps1', `'$env:EQUIPE = "ventes"' >> $PROFILE`],
+  },
   // ── réseau ──
   'reseau/ping': { all: ['ping example.com'] },
   'reseau/curl': { all: ['curl https://api.github.com'] },
@@ -468,6 +490,10 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
   'reseau/dns': { all: ['nslookup example.com'] },
   'reseau/ssh': { all: ['ssh-keygen -t ed25519'] },
   'reseau/scp': { all: ['scp Documents/notes.txt user@serveur.example.com:/home/user/'] },
+  'reseau/mission-mise-en-ligne': {
+    all: ['ping -c 4 serveur.example.com', 'nslookup serveur.example.com > adresse.txt', 'curl -I https://example.com', 'curl -o site-club/logo.png https://example.com/logo.png', 'scp -r site-club user@serveur.example.com:/var/www'],
+    windows: ['ping serveur.example.com', 'nslookup serveur.example.com > adresse.txt', 'curl.exe -I https://example.com', 'Invoke-WebRequest https://example.com/logo.png -OutFile site-club\\logo.png', 'scp -r site-club user@serveur.example.com:/var/www'],
+  },
   // ── depannage ──
   'depannage/fiche-du-poste': {
     linux: ['hostnamectl', 'uptime > fiche.txt', 'free -h >> fiche.txt'],
@@ -532,6 +558,9 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
   'git/git-merge': { all: ['git merge feature/ma-feature', 'git branch -d feature/ma-feature'] },
   'git/git-stash': { all: ['git stash', 'git stash list', 'git stash pop'] },
   'git/git-history': { all: ['git log --oneline --graph --all', 'git show b7e2d45', 'git tag v1.0', 'git log --oneline -1'] },
+  'git/mission-git': {
+    all: ['git diff', 'git restore README.md', "echo '*.log' >> .gitignore", 'git switch -c feature/equipe', 'git add equipe.html .gitignore && git commit -m "feat: ajoute la page équipe"', 'git switch main && git merge feature/equipe && git branch -d feature/equipe'],
+  },
   // ── github-collaboration ──
   'github-collaboration/git-remote': {
     all: ['git remote add origin https://github.com/user/mon-projet.git', 'git remote -v', 'git remote set-url origin git@github.com:user/mon-projet.git'],
@@ -553,6 +582,9 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
   'github-collaboration/github-actions': {
     all: ['mkdir -p .github/workflows', 'mv ci.yml .github/workflows/', 'git add .github', 'git commit -m "ci: ajoute le workflow de vérification"', 'git push'],
     windows: ['New-Item -ItemType Directory .github/workflows', 'Move-Item ci.yml .github/workflows/', 'git add .github', 'git commit -m "ci: ajoute le workflow de vérification"', 'git push'],
+  },
+  'github-collaboration/mission-github': {
+    all: ['git fetch', 'git log origin/main', 'git merge origin/main', 'git checkout --theirs index.html && git add index.html && git commit --no-edit', 'git push'],
   },
   // ── ia-dev ──
   'ia-dev/ia-dev-intro': {

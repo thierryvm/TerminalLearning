@@ -8,7 +8,7 @@ import { same, windowsAccounts } from './localAccounts';
  * "others" is an explicit `BUILTIN\\Users:(M)` entry, the flaw a tester looks
  * for on a program run by SYSTEM. The other entries are the ones a file
  * inherits. `/grant`, `/remove` and `/inheritance` on the accounts and groups
- * of the machine are kept beside the file; nothing else reads them. Any other
+ * of the machine are kept beside the file; nothing else reads them. `/reset` drops them. Any other
  * change prints a note instead of a false success.
  */
 
@@ -84,6 +84,8 @@ function entriesAfter(state: TerminalState, node: FSNode, options: string[]): Ch
   let noInherit = node.noInherit;
   for (let i = 0; i < options.length; i++) {
     const option = options[i].toLowerCase();
+    // Back to what the folder above gives, and nothing else.
+    if (option === '/reset') { acl = []; noInherit = undefined; continue; }
     if (option === '/inheritance:r') { noInherit = true; continue; }
     if (option === '/inheritance:e') { noInherit = undefined; continue; }
     // Recursion and silence change nothing here: only the named folder is shown.
@@ -131,7 +133,8 @@ export function runIcacls(state: TerminalState, args: string[], deps: IcaclsDeps
     if ('unknown' in after) {
       return { lines: [{ text: `${after.unknown}: No mapping between account names and security IDs was done.`, type: 'error' }, summary(0, 1)], status: 1332 };
     }
-    return { lines: [out(`processed file: ${target}`), summary(1, 0)], root: withNode(state.root, deps.resolve(target), { ...node, ...after }), status: 0 };
+    const base = args.some((a) => a.toLowerCase() === '/reset') ? withUsersWrite(node, false) : node;
+    return { lines: [out(`processed file: ${target}`), summary(1, 0)], root: withNode(state.root, deps.resolve(target), { ...base, ...after }), status: 0 };
   }
   return {
     lines: [out(`processed file: ${target}`), summary(1, 0)],

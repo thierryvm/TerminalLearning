@@ -2144,6 +2144,7 @@ export function handleGit(
       const index = { ...repo.index };
       let root = newState.root;
       let count = 0;
+      const restored = new Set<string>();
       for (const arg of specs) {
         const rel = repoRel(arg);
         const found = rel === null ? [] : under(source ?? { ...repo.index, ...conflicts }, rel);
@@ -2154,6 +2155,7 @@ export function handleGit(
             want = source[p];
             if (index[p] !== want || (repo.work[p] ?? null) !== want) count++;
             index[p] = source[p];
+            restored.add(p);
           } else if (conflicts[p]) {
             if (!ours && !theirs) return fail(1, `error: path '${p}' is unmerged`);
             want = ours ? conflicts[p].ours : conflicts[p].theirs;
@@ -2165,7 +2167,8 @@ export function handleGit(
           }
         }
       }
-      setGit({ ...g, index }, root);
+      // A version taken from a commit goes to the index too: that resolves the conflict, as git add would.
+      setGit({ ...g, index, merge: source ? resolving(g, restored) : g.merge }, root);
       // Git counts the paths it rewrote, unless `--` made the request explicit.
       if (dashDash || quiet) return { lines: [], newState };
       const from = source ? short(treeId(source, g.modes)) : 'the index';

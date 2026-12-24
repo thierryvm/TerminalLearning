@@ -16,6 +16,8 @@
  * a French message added there without an entry here fails the build.
  */
 
+import { MISSION_TERMINAL } from './terminalMissions';
+
 type Entry = readonly [fr: string, en: string];
 
 const NOT_SIMULATED = 'is not simulated in this practice terminal.';
@@ -2048,6 +2050,7 @@ const EXERCISE: Entry[] = [
  * its English name comes from APP_COPY.en.lesson.reset ("Reset").
  */
 const STEP_FEEDBACK: Entry[] = [
+  ...MISSION_TERMINAL,
   // Module « Dépanner un poste »
   [
     'Il manque le début : le nom du service s\'écrit après `system/`.',

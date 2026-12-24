@@ -256,7 +256,7 @@ export const CAREER_PATHS: readonly CareerPath[] = [
       { moduleId: 'journaux', lessons: ['lire-un-journal', 'connexions', 'force-brute', 'journal-web', 'mission-enquete'], why: 'Voir l’attaque depuis l’autre côté : les traces que tu laisses, et comment un défenseur te retrouve.' },
       { moduleId: 'securite-reseau', lessons: ['adresses-reseau', 'ports-exposes', 'dns-domaines-trompeurs', 'empreinte-serveur', 'pare-feu', 'mission-reseau'], why: 'Lire une machine depuis le réseau, démasquer un faux expéditeur ou un faux serveur, puis refermer les portes.' },
     ],
-    upcoming: ['Certificat du parcours'],
+    upcoming: [],
     mission: {
       title: 'Le serveur de la PME',
       pitch: 'Avec l’autorisation écrite du client, capturer les drapeaux de son serveur, réparer chaque faille, puis rédiger le rapport.',

@@ -2011,6 +2011,8 @@ function whoamiDetails(flag: string, user: string): string[] {
 /** True while `sudo` runs a command. */
 let runningAsRoot = false;
 
+/** The %CPU of a row of `top`, which sorts on it. */
+const cpuShown = (row: string): number => Number(row.trim().split(/\s+/)[8]);
 function cmdTop(state: TerminalState): OutputLine[] {
   const { total, free, used, cache } = memoryOf(state);
   const mib = (n: number) => n.toFixed(1).padStart(8);
@@ -2025,8 +2027,8 @@ function cmdTop(state: TerminalState): OutputLine[] {
     { text: `MiB Mem : ${mib(total)} total, ${mib(free)} free, ${mib(used)} used, ${mib(cache)} buff/cache`, type: 'output' },
     { text: '', type: 'output' },
     { text: '  PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND', type: 'output' },
-    ...loadedTopRows(state).map((text) => ({ text, type: 'output' as const })),
-    ...(processRunning(state, 'node') ? [{ text: ` 2048 ${state.user}      20   0  450000  25000  10000 S   2.3   0.3   0:05.23 node`, type: 'output' as const }] : []),
+    ...[...loadedTopRows(state), ...(processRunning(state, 'node') ? [` 2048 ${state.user}      20   0  450000  25000  10000 S   2.3   0.3   0:05.23 node`] : [])]
+      .sort((a, b) => cpuShown(b) - cpuShown(a)).map((text) => ({ text, type: 'output' as const })),
     { text: '    1 root      20   0   22000   1500   1000 S   0.0   0.0   0:01.00 systemd', type: 'output' },
     { text: '  100 root      20   0   15000   1000    800 S   0.0   0.0   0:00.50 sshd', type: 'output' },
     { text: '', type: 'info' },
@@ -2897,14 +2899,17 @@ function networkIO(env: TerminalEnv): NetworkIO {
     return node?.type === 'file' ? node.content : null;
   };
   const exists = (state: TerminalState, path: string): boolean => getNode(state.root, resolvePath(state, path)) !== null;
-  return { save, read, exists, charge };
+  const isFolder = (state: TerminalState, path: string): boolean => getNode(state.root, resolvePath(state, path))?.type === 'directory';
+  return { save, read, exists, isFolder, charge };
 }
 
 /** `tee`, `Tee-Object`, `Out-File`… : write the piped text to each file. */
 function writeFromPipe(state: TerminalState, files: string[], text: string, append: boolean, env: TerminalEnv, cmdlet?: string): { root: DirectoryNode; errors: OutputLine[] } {
   let root = state.root;
   const errors: OutputLine[] = [];
-  for (const f of files) {
+  for (const named of files) {
+    // `… | Out-File $PROFILE -Append`: the variable holds a path here too.
+    const f = env === 'windows' && /^\$profile$/i.test(named) ? PS_PROFILE_PATH : named;
     const target = checkWritable({ ...state, root }, f, env, cmdlet);
     if ('error' in target) errors.push(target.error);
     else root = writeFileAt(root, target.path, text, append);
@@ -3366,7 +3371,8 @@ function runFilter(state: TerminalState, text: string, stdin: string, env: Termi
     case 'sls':
     case 'findstr': {
       // Select-String ignores case by default; findstr only with /I.
-      const pattern = psParam(args, '-pattern') ?? args.find((a) => !a.startsWith('-') && !(cmd === 'findstr' && a.startsWith('/'))) ?? '';
+      const whole = cmd === 'findstr' ? args.find((a) => /^\/c:/i.test(a))?.slice(3) : undefined;
+      const pattern = whole ?? psParam(args, '-pattern') ?? args.find((a) => !a.startsWith('-') && !(cmd === 'findstr' && a.startsWith('/'))) ?? '';
       const ignoreCase = cmd !== 'findstr' || args.some((a) => a.toLowerCase() === '/i');
       const compiled = grepPattern([pattern], { dialect: 'js', ignoreCase });
       if (!compiled.ok) return same([{ text: `${cmd === 'findstr' ? 'findstr' : 'Select-String'}: ${compiled.error}`, type: 'error' }]);
@@ -5392,7 +5398,8 @@ const PS_BARE_COMMANDS = /^(whoami|hostname|pwd|date|ls|dir|gl|gci|gc|cat|type|p
 function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): CommandOutput {
   if (++commandsRun > commandLimit) throw new TooManyCommands();
   let newState = state;
-  const trimmed = typedLine;
+  // `env X=5 bash script.sh` runs the command with X set for it alone, as `X=5 bash script.sh` does.
+  const trimmed = env === 'windows' ? typedLine : typedLine.replace(/^env\s+(?=[A-Za-z_]\w*=(?:"[^"]*"|'[^']*'|[^\s"'])*\s+\S)/, '');
   // Only redirections (`> vide.txt`): the shell has done the work.
   if (!trimmed) return { lines: [], newState, status: 0 };
   const extra = env === 'windows' && /^(?:add|set)-content\s/i.test(trimmed) ? wordAfterQuote(trimmed) : undefined;
@@ -5455,6 +5462,8 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
   if (env === 'windows') {
     // A quoted text alone is an expression: PowerShell prints it (`"Bonjour" > note.txt`).
     if (/^(?:"[^"]*"|'[^']*')$/.test(trimmed)) return runSimple(newState, `Write-Output ${trimmed}`, env);
+    // `$PWD` alone prints what Get-Location does.
+    if (/^\$pwd$/i.test(trimmed)) return runSimple(newState, 'Get-Location', env);
     // `$PROFILE` alone prints the path of the profile script, like PowerShell.
     if (/^\$profile$/i.test(trimmed)) {
       return { lines: [{ text: psProfileDisplay(), type: 'output' }], newState };
@@ -5864,11 +5873,6 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
     case 'tee':
     case 'tee-object':
       return { lines: cmdTee(args), newState };
-
-    case 'takeown': {
-      const fileArg = args.find((a) => !a.startsWith('/'));
-      return { lines: [{ text: `SUCCESS: The file (or folder): "${fileArg ?? '.'}" now owned by "${newState.user}".`, type: 'success' }], newState };
-    }
 
     case 'get-job':
     case 'receive-job':

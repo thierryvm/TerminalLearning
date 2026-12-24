@@ -12,7 +12,7 @@ import type { SelectedEnvironment } from '../context/EnvironmentContext';
 // landing page only needs the totals, not the full data. A drift test in
 // `src/test/landingTotals.test.ts` re-imports both and fails if these
 // constants get out of sync with the actual catalogue/curriculum.
-export const TOTAL_LESSONS = 126;
+export const TOTAL_LESSONS = 134;
 export const TOTAL_COMMANDS = 109;
 /** Count of environments with `status: 'active'` in `types/curriculum.ts`. */
 export const ACTIVE_ENVIRONMENTS_COUNT = 3;
@@ -72,6 +72,7 @@ export const ROADMAP_AVAILABLE: readonly RoadmapGroup[] = [
       'Un poste en panne à réparer : réseau, services, disque, sous Windows aussi',
       'Un système à administrer : logiciels, comptes, groupes, éditeurs nano et vim',
       'Trier, compter, découper et comparer du texte, avec de vraies questions',
+      'Dans chaque module, une mission sans commande donnée ou un projet complet',
       'Ton terminal à ton goût : raccourcis, invite, et un thème à tes couleurs',
       'La sécurité des deux côtés : attaquer, détecter, protéger un réseau',
       `Une référence de ${TOTAL_COMMANDS}+ commandes, chaque exemple essayable`,
@@ -86,7 +87,8 @@ export const ROADMAP_AVAILABLE: readonly RoadmapGroup[] = [
       'Un espace enseignant sur demande : classes, code d\'invitation, devoirs, et un guide pour s\'en servir en classe',
       'Des épreuves sans indice pour valider les trois niveaux de chaque parcours métier',
       'Des leçons réussies vérifiées par le serveur, visibles par l\'enseignant',
-      'Des évaluations de l\'enseignant et une attestation à partager',
+      'Des évaluations de l\'enseignant',
+      'Une attestation à partager, avec les niveaux de parcours et les leçons validés',
     ],
   },
   {
@@ -103,22 +105,10 @@ export const ROADMAP_AVAILABLE: readonly RoadmapGroup[] = [
 
 export const ROADMAP_IN_PROGRESS: readonly RoadmapGroup[] = [
   {
-    group: 'Des parcours métier qui valident',
-    items: [
-      'Un certificat quand un niveau est réussi',
-    ],
-  },
-  {
     group: 'Moodle pour les écoles',
     items: [
       'Lancer Terminal Learning depuis un cours Moodle, compte et classe reliés : ouvert, en phase d\'essai',
       'Les résultats renvoyés au carnet de notes de Moodle, en phase d\'essai aussi',
-    ],
-  },
-  {
-    group: 'Des bases au niveau intermédiaire',
-    items: [
-      'Une mission sans indice à la fin de chaque module (déjà là : Fichiers, Lecture, Scripts, Données, Dépannage, Système, Journaux, Sécurité réseau)',
     ],
   },
   {
@@ -218,21 +208,21 @@ export interface ModulePreview {
 }
 
 export const MODULE_PREVIEWS: ModulePreview[] = [
-  { id: 'navigation', title: 'Navigation', description: 'Maîtrise tes déplacements dans le système de fichiers', iconName: 'Compass', color: '#22c55e', level: 1, firstLessonId: 'orientation', lessonCount: 6 },
+  { id: 'navigation', title: 'Navigation', description: 'Maîtrise tes déplacements dans le système de fichiers', iconName: 'Compass', color: '#22c55e', level: 1, firstLessonId: 'orientation', lessonCount: 7 },
   { id: 'fichiers', title: 'Fichiers & Dossiers', description: 'Crée, copie, déplace et supprime fichiers et répertoires', iconName: 'FolderOpen', color: '#3b82f6', level: 1, firstLessonId: 'mkdir', lessonCount: 11 },
   { id: 'lecture', title: 'Lecture de fichiers', description: 'Affiche, recherche et analyse le contenu des fichiers', iconName: 'FileText', color: '#a855f7', level: 1, firstLessonId: 'cat', lessonCount: 9 },
-  { id: 'permissions', title: 'Permissions', description: "Contrôle l'accès aux fichiers et répertoires", iconName: 'Shield', color: '#f59e0b', level: 2, firstLessonId: 'comprendre-permissions', lessonCount: 6 },
-  { id: 'processus', title: 'Processus', description: "Gère les programmes en cours d'exécution", iconName: 'Cpu', color: '#ef4444', level: 2, firstLessonId: 'ps', lessonCount: 4 },
-  { id: 'redirection', title: 'Redirection & Pipes', description: 'Chaîne les commandes et redirige les flux de données', iconName: 'GitMerge', color: '#06b6d4', level: 2, firstLessonId: 'redirection-sortie', lessonCount: 4 },
-  { id: 'variables', title: 'Variables & Scripts', description: "Maîtrise les variables d'environnement, les fichiers de config et l'automatisation", iconName: 'Code2', color: '#f59e0b', level: 3, firstLessonId: 'env-vars', lessonCount: 7 },
+  { id: 'permissions', title: 'Permissions', description: "Contrôle l'accès aux fichiers et répertoires", iconName: 'Shield', color: '#f59e0b', level: 2, firstLessonId: 'comprendre-permissions', lessonCount: 7 },
+  { id: 'processus', title: 'Processus', description: "Gère les programmes en cours d'exécution", iconName: 'Cpu', color: '#ef4444', level: 2, firstLessonId: 'ps', lessonCount: 5 },
+  { id: 'redirection', title: 'Redirection & Pipes', description: 'Chaîne les commandes et redirige les flux de données', iconName: 'GitMerge', color: '#06b6d4', level: 2, firstLessonId: 'redirection-sortie', lessonCount: 5 },
+  { id: 'variables', title: 'Variables & Scripts', description: "Maîtrise les variables d'environnement, les fichiers de config et l'automatisation", iconName: 'Code2', color: '#f59e0b', level: 3, firstLessonId: 'env-vars', lessonCount: 8 },
   { id: 'scripts', title: 'Scripts & automatisation', description: "Conditions, boucles, arguments, renommage en série : fais travailler l'ordinateur à ta place", iconName: 'Repeat', color: '#facc15', level: 3, firstLessonId: 'conditions', lessonCount: 6 },
   { id: 'donnees', title: 'Données & calculs', description: "Remplacer, filtrer des colonnes, additionner : tire un rapport d'un fichier de données, sans tableur", iconName: 'Table', color: '#38bdf8', level: 3, firstLessonId: 'remplacer', lessonCount: 5 },
   { id: 'personnaliser', title: 'Personnaliser son terminal', description: 'Raccourcis, invite, thèmes, couleurs : un terminal à ton goût, sur Linux, macOS et Windows', iconName: 'Palette', color: '#818cf8', level: 3, firstLessonId: 'raccourcis', lessonCount: 4 },
-  { id: 'reseau', title: 'Réseau & SSH', description: 'Teste la connectivité, effectue des requêtes HTTP et connecte-toi à des serveurs distants', iconName: 'Globe', color: '#06b6d4', level: 3, firstLessonId: 'ping', lessonCount: 6 },
+  { id: 'reseau', title: 'Réseau & SSH', description: 'Teste la connectivité, effectue des requêtes HTTP et connecte-toi à des serveurs distants', iconName: 'Globe', color: '#06b6d4', level: 3, firstLessonId: 'ping', lessonCount: 7 },
   { id: 'depannage', title: 'Dépanner un poste', description: "Fiche du poste, panne réseau, service arrêté : les gestes d'un technicien, puis une vraie enquête sur une machine fictive", iconName: 'Wrench', color: '#fb7185', level: 3, firstLessonId: 'fiche-du-poste', lessonCount: 4 },
   { id: 'administrer', title: 'Administrer un système', description: "Logiciels, comptes, groupes, réglages avec nano et vim : le quotidien de qui s'occupe d'un serveur", iconName: 'Server', color: '#38bdf8', level: 3, firstLessonId: 'paquets', lessonCount: 6 },
-  { id: 'git', title: 'Git Fondamentaux', description: "Maîtrise le contrôle de version avec Git — l'outil indispensable de tout développeur professionnel", iconName: 'GitBranch', color: '#f97316', level: 4, firstLessonId: 'git-init', lessonCount: 10 },
-  { id: 'github-collaboration', title: 'GitHub & Collaboration', description: 'Synchronise ton travail avec des dépôts distants, ouvre des Pull Requests et collabore comme en entreprise', iconName: 'GitFork', color: '#8b5cf6', level: 4, firstLessonId: 'git-remote', lessonCount: 7 },
+  { id: 'git', title: 'Git Fondamentaux', description: "Maîtrise le contrôle de version avec Git — l'outil indispensable de tout développeur professionnel", iconName: 'GitBranch', color: '#f97316', level: 4, firstLessonId: 'git-init', lessonCount: 11 },
+  { id: 'github-collaboration', title: 'GitHub & Collaboration', description: 'Synchronise ton travail avec des dépôts distants, ouvre des Pull Requests et collabore comme en entreprise', iconName: 'GitFork', color: '#8b5cf6', level: 4, firstLessonId: 'git-remote', lessonCount: 8 },
   { id: 'ia-dev', title: "L'IA comme outil dev", description: "Maîtrise l'IA comme amplificateur de tes compétences — du prompt au déploiement", iconName: 'Bot', color: '#a78bfa', level: 5, firstLessonId: 'ia-dev-intro', lessonCount: 12 },
   { id: 'securite-offensive', title: 'Sécurité offensive', description: 'Attaquer pour mieux défendre : chercher, prouver, corriger, durcir, écrire le rapport, sur des machines fictives', iconName: 'Crosshair', color: '#f43f5e', level: 5, firstLessonId: 'methode-pentest', lessonCount: 8 },
   { id: 'journaux', title: 'Journaux et détection', description: "Le côté du défenseur : lire un journal, repérer une intrusion, suivre l'attaquant et mener l'enquête, sur des machines fictives", iconName: 'ScrollText', color: '#0ea5e9', level: 5, firstLessonId: 'lire-un-journal', lessonCount: 5 },

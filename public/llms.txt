@@ -11,7 +11,7 @@ Terminal Learning is a beginner-friendly educational web app built with React an
 - **License**: Open source (MIT)
 - **Stack**: Vite 8, React 19, TypeScript strict, Tailwind CSS v4, Supabase, Vercel
 
-## Curriculum (19 modules, 126 lessons)
+## Curriculum (19 modules, 134 lessons)
 
 ### Module 1 — Navigation
 `pwd`, `ls`, `ls -la`, `cd`, command anatomy (`-l`/`--long`, `--`, `man ls`) — moving through the file system and reading any command
@@ -21,6 +21,7 @@ Terminal Learning is a beginner-friendly educational web app built with React an
 - https://terminallearning.dev/app/learn/navigation/ls-la
 - https://terminallearning.dev/app/learn/navigation/command-anatomy
 - https://terminallearning.dev/app/learn/navigation/cd
+- https://terminallearning.dev/app/learn/navigation/mission-navigation
 
 ### Module 2 — Fichiers & Dossiers
 `mkdir`, `touch`, `cp`, `mv`, `rm` — creating, copying, moving, deleting
@@ -56,6 +57,7 @@ Unix permission model, `chmod`, `chown`, `sudo` and `sudo -l`, SUID/SGID/sticky 
 - https://terminallearning.dev/app/learn/permissions/sudo
 - https://terminallearning.dev/app/learn/permissions/suid-sgid-sticky
 - https://terminallearning.dev/app/learn/permissions/security-permissions
+- https://terminallearning.dev/app/learn/permissions/mission-permissions
 
 ### Module 5 — Processus
 `ps`, `kill`, `top`, background jobs (`bg`, `fg`, `&`, `jobs`) — managing running processes
@@ -63,6 +65,7 @@ Unix permission model, `chmod`, `chown`, `sudo` and `sudo -l`, SUID/SGID/sticky 
 - https://terminallearning.dev/app/learn/processus/kill
 - https://terminallearning.dev/app/learn/processus/top
 - https://terminallearning.dev/app/learn/processus/background
+- https://terminallearning.dev/app/learn/processus/mission-processus
 
 ### Module 6 — Redirection & Pipes
 `>`, `>>`, `|`, `2>`, `tee` — chaining and redirecting command output
@@ -70,6 +73,7 @@ Unix permission model, `chmod`, `chown`, `sudo` and `sudo -l`, SUID/SGID/sticky 
 - https://terminallearning.dev/app/learn/redirection/pipes
 - https://terminallearning.dev/app/learn/redirection/stderr
 - https://terminallearning.dev/app/learn/redirection/tee
+- https://terminallearning.dev/app/learn/redirection/mission-redirection
 
 ### Module 7 — Variables & Scripts
 Environment variables, `$PATH`, `.env`, shell config, bash scripts, `cron`
@@ -80,6 +84,7 @@ Environment variables, `$PATH`, `.env`, shell config, bash scripts, `cron`
 - https://terminallearning.dev/app/learn/variables/dotenv
 - https://terminallearning.dev/app/learn/variables/scripts
 - https://terminallearning.dev/app/learn/variables/cron
+- https://terminallearning.dev/app/learn/variables/mission-variables
 
 ### Module 8 — Scripts & automatisation
 Scripts that decide and repeat, in bash, zsh and PowerShell: `if`, `for`/`foreach`, `while read`, arguments (`$1`, `$args`), exit codes, bulk renaming after a dry run, one action per line of a list
@@ -113,6 +118,7 @@ Make the terminal your own, open to everyone from the start: aliases, the prompt
 - https://terminallearning.dev/app/learn/reseau/dns
 - https://terminallearning.dev/app/learn/reseau/ssh
 - https://terminallearning.dev/app/learn/reseau/scp
+- https://terminallearning.dev/app/learn/reseau/mission-mise-en-ligne
 
 ### Module 12 — Dépanner un poste
 `hostnamectl`, `uptime`, `free`, `systemctl`, `launchctl`, `Get-ComputerInfo`, `Get-Service` — the sheet of a computer, a network failure, a stopped service, with a final mission
@@ -142,6 +148,7 @@ Make the terminal your own, open to everyone from the start: aliases, the prompt
 - https://terminallearning.dev/app/learn/git/git-merge
 - https://terminallearning.dev/app/learn/git/git-stash
 - https://terminallearning.dev/app/learn/git/git-history
+- https://terminallearning.dev/app/learn/git/mission-git
 
 ### Module 15 — GitHub & Collaboration
 `git remote`, `git push`, `git pull`, `git fetch`, `git clone`, pull requests, merge strategies, merge conflicts, GitHub Actions
@@ -152,6 +159,7 @@ Make the terminal your own, open to everyone from the start: aliases, the prompt
 - https://terminallearning.dev/app/learn/github-collaboration/merge-strategies
 - https://terminallearning.dev/app/learn/github-collaboration/conflicts
 - https://terminallearning.dev/app/learn/github-collaboration/github-actions
+- https://terminallearning.dev/app/learn/github-collaboration/mission-github
 
 ### Module 16 — L'IA comme outil dev
 `ai-help` and 11 sub-commands: capabilities, limits, prompts, context, validate, debug, security, Claude CLI, professions, posture, workflow — how to use AI as an amplifier (not a crutch), write better prompts, validate generated code, avoid common pitfalls

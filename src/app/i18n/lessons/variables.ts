@@ -1,5 +1,6 @@
 /** Module « Variables & Scripts » in English. Guarded by src/test/i18n/lessons.test.ts. */
 import type { ModuleBody } from './types';
+import { MISSION_VARIABLES_EN } from './missions-2';
 
 export const VARIABLES_EN: ModuleBody = {
   description: 'Master environment variables, config files and automation',
@@ -384,5 +385,6 @@ export const VARIABLES_EN: ModuleBody = {
         successMessage: 'Perfect! You can now list your scheduled jobs.',
       },
     },
+    ...MISSION_VARIABLES_EN,
   },
 };
