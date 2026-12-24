@@ -1,6 +1,6 @@
 /**
- * Épreuve du niveau 3, parcours Enseignants et étudiants : « Les copies du
- * soir ». Un paquet de copies à ranger, contrôler et comparer sans aucune
+ * Épreuve du niveau 3, parcours Débuter ses études en informatique :
+ * « Les copies du soir ». Un paquet de copies à ranger, contrôler et comparer sans aucune
  * commande donnée, puis un premier script essayé sur d'autres copies.
  */
 import { defineExam } from '../exam';
@@ -74,10 +74,10 @@ export const enseignantsLevel3 = defineExam<Scenario>({
   pathSlug: 'enseignants-etudiants',
   level: 'autonome',
   envs: ['linux', 'macos', 'windows'],
-  title: { fr: 'Enseignants et étudiants : les copies du soir', en: 'Teachers and students: the evening’s papers' },
+  title: { fr: 'Études en informatique : les copies du soir', en: 'Computing studies: the evening’s papers' },
   intro: {
-    fr: 'Les copies du TP sont arrivées en vrac. Range-les, repère ce qui manque, puis laisse un script faire le contrôle suivant. Les élèves, les groupes et les copies ont été tirés au hasard pour toi.',
-    en: 'The lab papers have arrived in a heap. Sort them, spot what is missing, then let a script make the next check. The pupils, groups and papers were drawn at random for you.',
+    fr: 'Tu aides ton enseignant : les copies du TP sont arrivées en vrac. Range-les, repère ce qui manque, puis laisse un script faire le contrôle suivant. Les élèves, les groupes et les copies ont été tirés au hasard pour toi.',
+    en: 'You are helping your teacher: the lab papers have arrived in a heap. Sort them, spot what is missing, then let a script make the next check. The pupils, groups and papers were drawn at random for you.',
   },
   draw,
   start: (base, s, env) => scriptsAllowed(withSite(base, env, s.site, {

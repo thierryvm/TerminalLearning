@@ -291,7 +291,7 @@ function aiCareers(newState: TerminalState): CommandOutput {
       '  → Renommer ou convertir des fichiers en lot',
       '  → Essayer sur une copie, jamais l\'original',
       '',
-      'ENSEIGNANTS ET ÉTUDIANTS :',
+      'ÉTUDES EN INFORMATIQUE :',
       '  → Exercices progressifs avec corrigés',
       '  → Demander le pourquoi, pas la solution',
       '',

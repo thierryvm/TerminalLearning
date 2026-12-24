@@ -1,5 +1,5 @@
 /**
- * Épreuve du niveau 2, parcours Enseignants et étudiants : « Le TP à
+ * Épreuve du niveau 2, parcours « Débuter ses études en informatique » : « Le TP à
  * préparer ». Arborescence, chemins, droits, processus, pipes, et le même
  * geste d'un système à l'autre. Notée sur les fichiers de `rendu/`.
  */
@@ -95,10 +95,10 @@ export const enseignantsLevel2 = defineExam<Scenario>({
   pathSlug: 'enseignants-etudiants',
   level: 'operationnel',
   envs: ['linux', 'macos', 'windows'],
-  title: { fr: 'Enseignants et étudiants : le TP à préparer', en: 'Teachers and students: the lab class to prepare' },
+  title: { fr: 'Études en informatique : le TP à préparer', en: 'Computing studies: the lab class to prepare' },
   intro: {
-    fr: 'Un TP de terminal commence demain : il faut préparer les dossiers, vérifier les droits et savoir répondre aux questions de la classe. Les noms et les fichiers ont été tirés au hasard pour toi.',
-    en: 'A terminal lab class starts tomorrow: prepare the folders, check the rights and be ready for the class’s questions. The names and files were drawn at random for you.',
+    fr: 'Tu aides ton enseignant à préparer un TP de terminal pour demain : il faut créer les dossiers, vérifier les droits et savoir répondre aux questions de la classe. Les noms et les fichiers ont été tirés au hasard pour toi.',
+    en: 'You are helping your teacher get a terminal lab class ready for tomorrow: create the folders, check the rights and be ready for the class’s questions. The names and files were drawn at random for you.',
   },
   draw,
   start: (base, s, env) => ({

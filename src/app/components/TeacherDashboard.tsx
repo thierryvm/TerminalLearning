@@ -27,6 +27,7 @@
  */
 import { useNoIndex } from '@/app/hooks/useNoIndex';
 import { useState, type CSSProperties } from 'react';
+import { Link } from 'react-router';
 import { Helmet } from 'react-helmet-async';
 import { Archive, BookCheck, LineChart, Plus, School, Send, Users } from 'lucide-react';
 
@@ -36,7 +37,9 @@ import { CreateClassForm } from './teacher/CreateClassForm';
 import { Button } from './ui/button';
 import { Card } from './ui/card';
 import { PageHeading } from './PageHeading';
+import { CLASS_GUIDE_LINK, CLASS_GUIDE_PATH } from '@/app/i18n/classGuideLink';
 import { useLocale } from '@/app/i18n/locale';
+import { localizePath } from '@/app/i18n/paths';
 import { TEACHER_COPY } from '@/app/i18n/teacher';
 import { TEACHER_GUIDE_COPY } from '@/app/i18n/teacherGuide';
 import { useTeacherClasses } from '@/lib/hooks/useTeacherClasses';
@@ -83,7 +86,17 @@ function TeacherDashboardContent() {
       <PageHeading
         icon={School}
         title={page.heading}
-        intro={page.intro}
+        intro={
+          <>
+            {page.intro}
+            <Link
+              to={localizePath(CLASS_GUIDE_PATH, locale)}
+              className="flex w-fit items-center min-h-11 text-emerald-400 hover:text-emerald-300 underline underline-offset-2"
+            >
+              {CLASS_GUIDE_LINK[locale]}
+            </Link>
+          </>
+        }
         action={!isCreating && (
           <Button
             type="button"

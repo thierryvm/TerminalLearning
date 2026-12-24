@@ -85,6 +85,9 @@ const CareerPathPage = lazyWithRetry(() =>
 const NextSteps = lazyWithRetry(() =>
   import('./components/NextSteps').then(({ NextSteps }) => ({ default: NextSteps }))
 );
+const ClassGuide = lazyWithRetry(() =>
+  import('./components/ClassGuide').then(({ ClassGuide }) => ({ default: ClassGuide }))
+);
 // The public check of a certificate (phase 3, brique 4): the link is the proof.
 const CertificatePage = lazyWithRetry(() =>
   import('./components/certificates/CertificatePage').then(({ CertificatePage }) => ({ default: CertificatePage }))
@@ -121,6 +124,7 @@ export const router = createBrowserRouter([
       { path: '/parcours', Component: CareerPathIndex },
       { path: '/parcours/:pathSlug', Component: CareerPathPage },
       { path: '/et-apres', Component: NextSteps },
+      { path: '/guide-enseignant', Component: ClassGuide },
       { path: '/attestation/:certificateId', Component: CertificatePage },
       // The same pages in English: one entry here and one in i18n/paths.ts per translated page.
       {
@@ -131,6 +135,7 @@ export const router = createBrowserRouter([
           { path: 'parcours', Component: CareerPathIndex },
           { path: 'parcours/:pathSlug', Component: CareerPathPage },
           { path: 'et-apres', Component: NextSteps },
+          { path: 'guide-enseignant', Component: ClassGuide },
           { path: 'privacy', Component: PrivacyPolicy },
           { path: 'story', Component: Story },
           { path: 'changelog', Component: ChangelogEn },

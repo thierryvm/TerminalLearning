@@ -870,6 +870,12 @@ Alors la correction lui tend un dossier qu'il n'a jamais vu, et regarde. Le perr
 
 Pour allumer Moodle, il fallait toucher à la vraie base depuis le PC de Thierry, et il n'était pas chez lui. Il a écrit sa phrase d'accord depuis son téléphone. La session de son PC s'est tue, puis a planté deux fois. On a cru que rien n'avait tourné. En vérifiant en lecture seule avant de relancer quoi que ce soit, on a découvert que le script avait tout fait dès la première fois : c'est le compte rendu qui n'était jamais arrivé. La leçon : quand une machine se tait, on regarde l'état réel avant de refaire, jamais l'inverse.
 
+### « C'est pour les profs, ça ? » (23 décembre 2026)
+
+Thierry a ouvert le parcours « Enseignants et étudiants » et n'a pas compris à quoi il servait. En lisant le titre, il s'attendait à une page qui apprend aux professeurs à se servir du site. Il y a trouvé des leçons sur les dossiers et les droits.
+
+On avait mis deux publics dans un même titre, et aucun des deux ne s'y reconnaissait. Il en a tiré une règle simple : chacun doit savoir quoi faire, quand, et pourquoi. Le parcours est donc devenu celui des étudiants, et les enseignants ont reçu leur propre guide.
+
 ---
 
 ## Épilogue ouvert
