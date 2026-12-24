@@ -10,6 +10,7 @@ import { GraduationCap, LogOut, School } from 'lucide-react';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
+import { TileHeading } from '../PageHeading';
 import { Textarea } from '../ui/textarea';
 import { ACCOUNT_COPY, localizeAccountError } from '@/app/i18n/account';
 import { CLASS_GUIDE_LINK, CLASS_GUIDE_PATH } from '@/app/i18n/classGuideLink';
@@ -20,9 +21,6 @@ import {
   TEACHER_NOTE_MIN,
   useMyClassesAndRequest,
 } from '@/lib/hooks/useMyClassesAndRequest';
-
-const headingClass =
-  'text-sm font-medium text-[var(--github-text-secondary)] font-mono uppercase tracking-wider mb-3';
 
 function formatDay(iso: string, dateLocale: string): string {
   try {
@@ -70,9 +68,7 @@ export function TeachingSection() {
         </p>
       )}
       <section className="mb-8" aria-labelledby="profile-classes-heading">
-        <h2 id="profile-classes-heading" className={headingClass}>
-          {t.myClasses}
-        </h2>
+        <TileHeading id="profile-classes-heading" icon={School} accent="sky" title={t.myClasses} />
         <Card variant="tl-surface" className="px-5 py-4 gap-3">
           {classes.length === 0 ? (
             <p className="text-sm text-[var(--github-text-secondary)]">
@@ -148,9 +144,7 @@ export function TeachingSection() {
       </section>
 
       <section className="mb-8" aria-labelledby="profile-teacher-heading">
-        <h2 id="profile-teacher-heading" className={headingClass}>
-          {t.teacherSpace}
-        </h2>
+        <TileHeading id="profile-teacher-heading" icon={GraduationCap} accent="emerald" title={t.teacherSpace} />
         <Card variant="tl-surface" className="px-5 py-4 gap-3">
           {(request.role === 'teacher' || request.role === 'super_admin') && (
             <div className="flex flex-wrap items-center justify-between gap-3">

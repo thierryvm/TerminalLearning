@@ -23,7 +23,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { Helmet } from 'react-helmet-async';
 import { z } from 'zod';
-import { ArrowLeft, Check, KeyRound, Mail, Monitor, Pencil, Sliders, X } from 'lucide-react';
+import { ArrowLeft, Check, ChevronRight, IdCard, KeyRound, Mail, Monitor, Pencil, Settings, Sliders, UserRound, X } from 'lucide-react';
 import { Github } from '@/app/components/icons/GithubIcon';
 
 import { useAuth } from '../context/AuthContext';
@@ -37,7 +37,9 @@ import { MyCertificatesSection } from './profile/MyCertificatesSection';
 import { TerminalNameSection } from './profile/TerminalNameSection';
 import { UserAvatar } from './auth/UserAvatar';
 import { Button } from './ui/button';
+import { Card } from './ui/card';
 import { Input } from './ui/input';
+import { PageHeading, TileHeading } from './PageHeading';
 import { LESSON_ACCOUNT, homePrompt } from '../data/commands/account';
 import { terminalAccount } from '../../lib/username';
 import { ACCOUNT_COPY } from '../i18n/account';
@@ -175,17 +177,12 @@ function ProfilePageContent() {
         {t.backDashboard}
       </Link>
 
-      <h1 className="tl-display tl-display-lit text-2xl sm:text-3xl font-semibold mb-2">{t.heading}</h1>
-      <p className="text-sm text-[var(--github-text-secondary)] mb-8">
-        {t.intro} <span className="text-[var(--github-text-secondary)]/70">{t.introSoon}</span>
-      </p>
+      <PageHeading icon={UserRound} title={t.heading} intro={`${t.intro} ${t.introSoon}`} />
 
       {/* ── Identité ──────────────────────────────────────────────────── */}
       <section className="mb-8" aria-labelledby="profile-identity-heading">
-        <h2 id="profile-identity-heading" className="text-sm font-medium text-[var(--github-text-secondary)] font-mono uppercase tracking-wider mb-3">
-          {t.identity}
-        </h2>
-        <div className="px-5 py-5 rounded-lg bg-[var(--github-border-secondary)] border border-[var(--github-border-primary)] flex items-center gap-5">
+        <TileHeading id="profile-identity-heading" icon={IdCard} accent="violet" title={t.identity} />
+        <Card variant="tl-surface" className="tl-resume flex-row items-center gap-5 px-5 py-5">
           <UserAvatar avatarUrl={avatarUrl} initials={initials} size="lg" />
           <div className="min-w-0 flex-1">
             {isEditing ? (
@@ -208,7 +205,7 @@ function ProfilePageContent() {
                   spellCheck={false}
                   aria-invalid={error ? true : undefined}
                   aria-describedby={error ? 'profile-display-name-error' : undefined}
-                  className="text-base bg-[var(--github-bg-secondary)] text-[var(--github-text-primary)] border-[var(--github-border-primary)] placeholder:text-[var(--github-text-secondary)] focus-visible:ring-2 focus-visible:ring-emerald-500/60 focus-visible:border-emerald-500/40"
+                  className="min-h-11 text-base bg-[var(--github-bg-secondary)] text-[var(--github-text-primary)] border-[var(--github-border-primary)] placeholder:text-[var(--github-text-secondary)] focus-visible:ring-2 focus-visible:ring-emerald-500/60 focus-visible:border-emerald-500/40"
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') handleSave();
                     if (e.key === 'Escape') setIsEditing(false);
@@ -262,20 +259,17 @@ function ProfilePageContent() {
               <ProviderBadge provider={typeof provider === 'string' ? provider : undefined} />
             </div>
           </div>
-        </div>
+        </Card>
       </section>
 
       <TerminalNameSection />
 
       {/* ── Environnement actif ──────────────────────────────────────────── */}
       <section className="mb-8" aria-labelledby="profile-env-heading">
-        <h2 id="profile-env-heading" className="text-sm font-medium text-[var(--github-text-secondary)] font-mono uppercase tracking-wider mb-3">
-          {t.envHeading}
-        </h2>
-        <div className="px-5 py-4 rounded-lg bg-[var(--github-border-secondary)] border border-[var(--github-border-primary)] flex items-start gap-4">
-          <Monitor size={20} className={`${envMeta.color} shrink-0 mt-0.5`} aria-hidden="true" />
-          <div className="flex-1 min-w-0">
-            <p className="text-sm text-[var(--github-text-primary)] font-medium">{envMeta.label}</p>
+        <TileHeading id="profile-env-heading" icon={Monitor} title={t.envHeading} />
+        <Card variant="tl-surface" className="px-5 py-4">
+          <div className="min-w-0">
+            <p className={`text-sm font-medium ${envMeta.color}`}>{envMeta.label}</p>
             {/* break-words so the shell + prompt preview wrap cleanly on mobile
                 instead of overflowing / colliding with the hint (was a right-aligned
                 shrink-0 <p> that overlapped the wrapped text at 390px). */}
@@ -286,7 +280,7 @@ function ProfilePageContent() {
               {t.envHint}
             </p>
           </div>
-        </div>
+        </Card>
       </section>
 
       <MyAssignmentsSection />
@@ -297,24 +291,23 @@ function ProfilePageContent() {
 
       {/* ── Paramètres ────────────────────────────────────────────────── */}
       <section aria-labelledby="profile-settings-heading">
-        <h2 id="profile-settings-heading" className="text-sm font-medium text-[var(--github-text-secondary)] font-mono uppercase tracking-wider mb-3">
-          {t.settings}
-        </h2>
+        <TileHeading id="profile-settings-heading" icon={Settings} accent="sky" title={t.settings} />
         <div className="space-y-2">
           <Link
             to={localizePath('/app/settings', locale)}
-            className="flex items-center gap-3 px-5 py-4 rounded-lg bg-[var(--github-border-secondary)] border border-[var(--github-border-primary)] hover:border-emerald-500/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+            className="tl-card tl-card-link group flex items-center gap-3 rounded-xl px-5 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
           >
-            <KeyRound size={20} className="text-[var(--github-text-secondary)]" aria-hidden="true" />
+            <KeyRound size={18} className="shrink-0 text-emerald-400" aria-hidden="true" />
             <div className="flex-1 min-w-0">
               <p className="text-sm text-[var(--github-text-primary)] font-medium">{t.aiSettings}</p>
               <p className="text-xs text-[var(--github-text-secondary)] font-mono">
                 {t.aiSettingsText}
               </p>
             </div>
+            <ChevronRight size={16} className="shrink-0 text-[var(--github-text-secondary)] transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
           </Link>
-          <div className="flex items-center gap-3 px-5 py-4 rounded-lg bg-[var(--github-border-secondary)] border border-[var(--github-border-primary)] opacity-60">
-            <Sliders size={20} className="text-[var(--github-text-secondary)]" aria-hidden="true" />
+          <div className="tl-card flex items-center gap-3 rounded-xl border-dashed px-5 py-4 opacity-60">
+            <Sliders size={18} className="shrink-0 text-[var(--github-text-secondary)]" aria-hidden="true" />
             <div className="flex-1 min-w-0">
               <p className="text-sm text-[var(--github-text-primary)] font-medium">{t.advanced}</p>
               <p className="text-xs text-[var(--github-text-secondary)] font-mono">

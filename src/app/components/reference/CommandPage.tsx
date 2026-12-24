@@ -45,7 +45,7 @@ export function CommandPageContent({ cmd: source, selectedEnv }: { cmd: FlatComm
           </div>
         </div>
 
-        <div className="bg-[var(--github-border-secondary)] border border-[var(--github-border-primary)] rounded-xl px-4 py-4">
+        <div className="tl-card rounded-xl px-4 py-4">
           <CommandDetails cmd={cmd} selectedEnv={selectedEnv} />
         </div>
 

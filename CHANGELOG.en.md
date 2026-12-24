@@ -5,6 +5,18 @@
 
 ---
 
+## 🎛️ 24 December 2026 — The quiet pages step into the light
+
+*Administrator panel · Moodle · profile · AI settings · reports · French and English*
+
+**The challenge:** the dashboard and the lessons had their new look, but the pages people open less often kept the old one: grey cards, titles with no landmark, an administration screen in cramped blocks.
+
+**The decision:** reuse the existing style and invent nothing new. A single component now draws the title of these pages, with its lit icon. The administrator panel shows its figures in large type and its most followed lessons as bars. Connecting a Moodle reads as three numbered steps. In the report form, the buttons are larger under the finger.
+
+**The impact:** no feature was removed, and none of these pages overflows the screen, from 320 to 1440 pixels wide.
+
+---
+
 ## 🧭 24 December 2026 — A path for students, a guide for teachers
 
 *Starting your computing studies · Guide for teachers · French and English*
@@ -14,6 +26,8 @@
 **The decision:** two audiences, two pages. The path is now called “Starting your computing studies” and says from the start what to do, when and why. The seven other paths get the same box, which also says what they do not teach. A new page, [Using Terminal Learning with your class](https://terminallearning.dev/guide-enseignant), takes teachers from preparing the first lesson to the assessment. The address of the path, its lessons, its exams and the students' progress do not change. Along the way, the “Assess” step of a class's start-up guide is no longer announced as “Coming soon”: it works.
 
 **The impact:** everyone finds the page made for them, and a test checks that the buttons quoted in the guide exist on screen.
+
+---
 
 ## 🏫 23 December 2026 — Moodle open, in its trial phase
 

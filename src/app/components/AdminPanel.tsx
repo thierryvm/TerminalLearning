@@ -17,13 +17,15 @@
  */
 import { useNoIndex } from '@/app/hooks/useNoIndex';
 import { Helmet } from 'react-helmet-async';
-import { Activity, AlertCircle, BarChart3, ExternalLink, ShieldCheck, Users } from 'lucide-react';
+import { Activity, AlertCircle, BarChart3, CalendarCheck, Database, ExternalLink, ShieldCheck, Trophy, Users, type LucideIcon } from 'lucide-react';
 
 import { RequireRole } from './auth/RequireRole';
 import { SupportTicketsSection } from './SupportTicketsSection';
 import { LtiPlatformsSection } from './admin/LtiPlatformsSection';
 import { Button } from './ui/button';
 import { Card } from './ui/card';
+import { Progress } from './ui/progress';
+import { PageHeading, TileHeading, accentStyle, type Accent } from './PageHeading';
 import { useAdminAnalytics, type PlatformStats, type HeatmapDay } from '@/lib/hooks/useAdminAnalytics';
 import { buildHeatmapGrid, heatmapLevel, heatmapMax, HEATMAP_WEEKS } from '@/lib/admin/heatmap';
 import { ADMIN_COPY } from '../i18n/admin';
@@ -52,20 +54,13 @@ function AdminPanelContent() {
         />
       </Helmet>
 
-      <header className="mb-8">
-        <h1 className="tl-display tl-display-lit text-2xl sm:text-3xl font-semibold mb-2">
-          {t.heading}
-        </h1>
-        <p className="text-sm text-[var(--github-text-secondary)]">
-          {t.intro}
-        </p>
-      </header>
+      <PageHeading icon={ShieldCheck} title={t.heading} intro={t.intro} />
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-10">
         <WidgetSupabaseHealth stats={stats} loading={loading} error={error} />
+        <WidgetStudentHeatmap heatmap={heatmap} loading={loading} error={error} />
         <WidgetSentryEvents />
         <WidgetApplicationHealth />
-        <WidgetStudentHeatmap heatmap={heatmap} loading={loading} error={error} />
       </div>
 
       <SupportTicketsSection />
@@ -73,7 +68,7 @@ function AdminPanelContent() {
       {import.meta.env.VITE_LTI_ENABLED === 'true' && <LtiPlatformsSection />}
 
       <footer className="mt-10 pt-6 border-t border-[var(--github-border-primary)]">
-        <Button asChild variant="ghost-gh" className="min-h-11 gap-2 font-mono text-sm">
+        <Button asChild variant="ghost-gh" className="h-auto min-h-11 max-w-full gap-2 whitespace-normal text-sm">
           <a
             href="https://vercel.com/thierry-vanmeeterens-projects/terminal-learning/analytics"
             target="_blank"
@@ -83,7 +78,7 @@ function AdminPanelContent() {
             <ExternalLink size={12} aria-hidden="true" />
           </a>
         </Button>
-        <p className="text-xs text-[var(--github-text-secondary)]/70 font-mono mt-2">
+        <p className="text-xs text-[var(--github-text-secondary)] mt-2">
           {t.footnote}
         </p>
       </footer>
@@ -92,7 +87,8 @@ function AdminPanelContent() {
 }
 
 interface WidgetCardProps {
-  icon: React.ReactNode;
+  icon: LucideIcon;
+  accent: Accent;
   /** The French title: the id of the heading comes from it, in every language. */
   idFrom: string;
   title: string;
@@ -101,31 +97,22 @@ interface WidgetCardProps {
   children?: React.ReactNode;
 }
 
-function WidgetCard({ icon, idFrom, title, description, comingIn, children }: WidgetCardProps) {
+function WidgetCard({ icon, accent, idFrom, title, description, comingIn, children }: WidgetCardProps) {
   const t = ADMIN_COPY[useLocale()].panel;
   const headingId = `widget-${idFrom.toLowerCase().replace(/\s+/g, '-')}`;
   return (
     <Card
       variant="tl-surface"
-      className="px-5 py-5 gap-3"
+      className={`px-5 py-5 gap-4 ${children ? 'tl-accent-top md:col-span-2' : 'border-dashed'}`}
+      style={accentStyle(accent)}
       role="region"
       aria-labelledby={headingId}
     >
-      <header className="flex items-center gap-3">
-        <span className="text-emerald-400" aria-hidden="true">
-          {icon}
-        </span>
-        <h2 id={headingId} className="text-base font-medium text-[var(--github-text-primary)]">
-          {title}
-        </h2>
-      </header>
-      <p className="text-sm text-[var(--github-text-secondary)]">{description}</p>
+      <TileHeading id={headingId} icon={icon} accent={accent} title={title} intro={description} className="" />
       {children ?? (
-        <div className="px-4 py-3 rounded-md bg-[var(--github-bg)]/40 border border-dashed border-[var(--github-border-primary)]">
-          <p className="text-xs text-[var(--github-text-secondary)]/70 font-mono">
-            {t.liveData} <span className="text-emerald-400">{comingIn}</span>
-          </p>
-        </div>
+        <p className="text-xs text-[var(--github-text-secondary)]">
+          {t.liveData} {comingIn}
+        </p>
       )}
     </Card>
   );
@@ -165,15 +152,14 @@ function WidgetBody({
   return <>{children}</>;
 }
 
-function Stat({ label, value }: { label: string; value: number }) {
+function Stat({ icon: Icon, accent, label, value }: { icon: LucideIcon; accent: Accent; label: string; value: number }) {
   const numberLocale = ADMIN_COPY[useLocale()].dateLocale;
   return (
-    <div className="px-3 py-2 rounded-md bg-[var(--github-bg)]/40 border border-[var(--github-border-primary)]">
-      <div className="text-xl font-semibold text-[var(--github-text-primary)] font-mono">
-        {value.toLocaleString(numberLocale)}
-      </div>
-      <div className="text-xs text-[var(--github-text-secondary)] leading-tight">{label}</div>
-    </div>
+    <Card variant="tl-stat" className="bg-[var(--github-bg)]/60">
+      <span className="tl-icon-tile mb-2" style={accentStyle(accent)} aria-hidden="true"><Icon size={18} /></span>
+      <div className="text-2xl text-[var(--github-text-heading)] font-mono">{value.toLocaleString(numberLocale)}</div>
+      <div className="text-xs text-[var(--github-text-secondary)] text-center break-words">{label}</div>
+    </Card>
   );
 }
 
@@ -187,38 +173,38 @@ function WidgetSupabaseHealth({
   error: Error | null;
 }) {
   const t = ADMIN_COPY[useLocale()].panel.supabase;
+  const topMax = Math.max(1, ...(stats?.top_lessons.map((l) => l.completions) ?? []));
   return (
     <WidgetCard
-      icon={<Users size={20} />}
+      icon={Database}
+      accent="sky"
       idFrom={ADMIN_COPY.fr.panel.supabase.title}
       title={t.title}
       description={t.description}
     >
       <WidgetBody loading={loading} error={error} empty={!stats}>
         {stats && (
-          <div className="space-y-3">
-            <div className="grid grid-cols-2 gap-2">
-              <Stat label={t.users} value={stats.total_users} />
-              <Stat label={t.active} value={stats.active_users_7d} />
-              <Stat label={t.completed30} value={stats.lessons_completed_30d} />
-              <Stat label={t.completedTotal} value={stats.lessons_completed_total} />
+          <div className="grid gap-6 lg:grid-cols-2">
+            <div className="grid grid-cols-2 gap-3">
+              <Stat icon={Users} accent="sky" label={t.users} value={stats.total_users} />
+              <Stat icon={Activity} accent="emerald" label={t.active} value={stats.active_users_7d} />
+              <Stat icon={CalendarCheck} accent="amber" label={t.completed30} value={stats.lessons_completed_30d} />
+              <Stat icon={Trophy} accent="violet" label={t.completedTotal} value={stats.lessons_completed_total} />
             </div>
             {stats.top_lessons.length > 0 && (
-              <div>
-                <p className="text-xs text-[var(--github-text-secondary)] uppercase tracking-wide font-mono mb-1.5">
-                  {t.topLessons}
-                </p>
-                <ul className="space-y-1">
+              <div className="min-w-0">
+                <h3 className="mb-3 text-sm font-medium text-[var(--github-text-primary)]">{t.topLessons}</h3>
+                <ol className="space-y-3">
                   {stats.top_lessons.map((l) => (
-                    <li
-                      key={l.lesson_id}
-                      className="flex items-center justify-between text-sm text-[var(--github-text-secondary)]"
-                    >
-                      <span className="font-mono truncate">{l.lesson_id}</span>
-                      <span className="text-emerald-400 font-mono shrink-0 ml-2">{l.completions}</span>
+                    <li key={l.lesson_id} className="text-sm">
+                      <div className="flex items-center justify-between gap-3 text-[var(--github-text-secondary)]">
+                        <span className="font-mono truncate">{l.lesson_id}</span>
+                        <span className="text-[var(--github-text-primary)] font-mono shrink-0">{l.completions}</span>
+                      </div>
+                      <Progress variant="tl" className="mt-1.5" value={(l.completions / topMax) * 100} aria-hidden="true" />
                     </li>
                   ))}
-                </ul>
+                </ol>
               </div>
             )}
           </div>
@@ -232,7 +218,8 @@ function WidgetSentryEvents() {
   const t = ADMIN_COPY[useLocale()].panel.sentry;
   return (
     <WidgetCard
-      icon={<AlertCircle size={20} />}
+      icon={AlertCircle}
+      accent="amber"
       idFrom={ADMIN_COPY.fr.panel.sentry.title}
       title={t.title}
       description={t.description}
@@ -245,7 +232,8 @@ function WidgetApplicationHealth() {
   const t = ADMIN_COPY[useLocale()].panel.health;
   return (
     <WidgetCard
-      icon={<ShieldCheck size={20} />}
+      icon={ShieldCheck}
+      accent="violet"
       idFrom={ADMIN_COPY.fr.panel.health.title}
       title={t.title}
       description={t.description}
@@ -280,7 +268,8 @@ function WidgetStudentHeatmap({
 
   return (
     <WidgetCard
-      icon={<BarChart3 size={20} />}
+      icon={BarChart3}
+      accent="emerald"
       idFrom={ADMIN_COPY.fr.panel.heatmap.title}
       title={t.title}
       description={t.description(HEATMAP_WEEKS)}
@@ -288,7 +277,7 @@ function WidgetStudentHeatmap({
       <WidgetBody loading={loading} error={error} empty={false}>
         <div className="overflow-x-auto">
           <div
-            className="grid grid-rows-[repeat(7,10px)] grid-flow-col gap-[2px] w-max"
+            className="grid grid-rows-7 grid-flow-col auto-cols-[minmax(10px,1fr)] gap-[2px] sm:gap-[3px]"
             role="img"
             aria-label={
               totalCompletions === 0
@@ -299,7 +288,7 @@ function WidgetStudentHeatmap({
             {cells.map((c) => (
               <span
                 key={c.date}
-                className={`size-2.5 rounded-[2px] ${HEATMAP_LEVEL_CLASS[heatmapLevel(c.completions, max)]}`}
+                className={`rounded-[2px] aspect-square ${HEATMAP_LEVEL_CLASS[heatmapLevel(c.completions, max)]}`}
                 title={t.cellTitle(c.date, c.completions)}
                 aria-hidden="true"
               />

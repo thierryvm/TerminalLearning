@@ -6,14 +6,14 @@
  */
 import { useEffect, useRef, useState } from 'react';
 
+import { Link2 } from 'lucide-react';
+
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
+import { TileHeading } from '../PageHeading';
 import { LTI_PROFILE_COPY } from '@/app/i18n/lti';
 import { useLocale } from '@/app/i18n/locale';
 import { useMyLtiLinks } from '@/lib/hooks/useMyLtiLinks';
-
-const headingClass =
-  'text-sm font-medium text-[var(--github-text-secondary)] font-mono uppercase tracking-wider mb-3';
 
 export const LTI_UI_ENABLED = import.meta.env.VITE_LTI_ENABLED === 'true';
 
@@ -38,15 +38,13 @@ export function MyMoodleLinksSection({ enabled = LTI_UI_ENABLED }: { enabled?: b
 
   return (
     <section className="mb-8" aria-labelledby="profile-moodle-heading">
-      <h2 id="profile-moodle-heading" ref={headingRef} tabIndex={-1} className={headingClass}>
-        {t.heading}
-      </h2>
+      <TileHeading id="profile-moodle-heading" ref={headingRef} tabIndex={-1} icon={Link2} accent="amber" title={t.heading} />
       <Card variant="tl-surface" className="px-5 py-4 gap-3">
         <p className="text-sm text-[var(--github-text-secondary)]">{t.intro}</p>
         <ul className="flex flex-col gap-3">
           {links.map((l) => (
             <li key={l.platformId} className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-sm text-[var(--github-text-primary)]">
+              <span className="min-w-0 break-words text-sm text-[var(--github-text-primary)]">
                 {l.platformLabel}{' '}
                 <span className="text-[var(--github-text-secondary)]">
                   · {t.linkedOn} {dateOf(l.linkedAt)}
