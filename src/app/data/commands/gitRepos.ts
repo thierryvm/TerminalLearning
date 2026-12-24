@@ -8,8 +8,9 @@ import { nodeAt } from './gitTree';
 const samePlace = (a: GitState, b: GitState) => a.repoPath?.join('/') === b.repoPath?.join('/');
 
 /** What outlives a sub-shell or a pipe besides the files: the repositories and a removed crontab. */
-export const keptOf = ({ git, otherRepos, crontabRemoved }: TerminalState): Pick<TerminalState, 'git' | 'otherRepos' | 'crontabRemoved'> =>
-  ({ git, ...(otherRepos ? { otherRepos } : {}), ...(crontabRemoved ? { crontabRemoved } : {}) });
+type Kept = Pick<TerminalState, 'git' | 'otherRepos' | 'crontabRemoved' | 'services' | 'activity'>;
+export const keptOf = ({ git, otherRepos, crontabRemoved, services, activity }: TerminalState): Kept =>
+  ({ git, ...(otherRepos ? { otherRepos } : {}), ...(crontabRemoved ? { crontabRemoved } : {}), ...(services ? { services } : {}), ...(activity ? { activity } : {}) });
 
 /** The innermost repository around the current directory becomes `state.git`. */
 export function activateRepo(state: TerminalState): TerminalState {

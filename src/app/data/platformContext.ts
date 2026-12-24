@@ -49,6 +49,7 @@ const FACTS: readonly string[] = [
   'Simulated terminal (runs in the page, never touches the real computer):',
   `  * Not simulated: case and select in bash and zsh, switch and try in PowerShell, ${NOT_SIMULATED_COMMANDS.join(', ')}. They exist on a real machine.`,
   '  * Simulated in part, for a beginner: conditions, loops and functions in scripts, sed, awk, and the CSV commands of PowerShell (Import-Csv, Group-Object, Measure-Object).',
+  '  * Services too: systemctl, launchctl (list, kickstart), the *-Service cmdlets.',
   `  * Windows is PowerShell. Absent there, as on a real one: ${[...UNIX_ONLY].map(([unix, powershell]) => `${unix} (instead: ${powershell})`).join('; ')}.`,
 ];
 

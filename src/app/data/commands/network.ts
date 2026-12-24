@@ -1,8 +1,9 @@
 import type { TerminalState, TerminalEnv, CommandOutput, OutputLine } from './types';
 import { homeOf } from './macHome';
-import { addressOf, runDig, runNslookup, runResolveDnsName } from './dns';
+import { addressOf, namesAreCut, runDig, runNslookup, runResolveDnsName } from './dns';
 import { hostOfUrl, isIPv4, publicAddress, schemeOfUrl } from './publicNames';
 import { firstContact, runSshKeyscan } from './remoteHosts';
+import { answers, silentPing } from './reach';
 import { askSite, refusesHttps, SITE_HOST, type SiteAnswer } from './localSite';
 
 
@@ -32,7 +33,7 @@ const CURL_SCHEMES = new Set(['http', 'https', 'ftp', 'ftps', 'file', 'sftp', 's
 
 /** A lesson's own DNS does not cut the learner off: only a name that can never exist fails to connect. */
 const noSuchHost = (state: TerminalState, host: string): boolean =>
-  host !== '' && addressOf(state, host) === undefined && publicAddress(host, state.hostname) === undefined;
+  host !== '' && addressOf(state, host) === undefined && (namesAreCut(state) || publicAddress(host, state.hostname) === undefined);
 
 /** What `ssh` says of a name that does not exist, as each system words it. */
 function unresolved(host: string, env: TerminalEnv): string {
@@ -161,12 +162,13 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
       if (!host) return { lines: [{ text: 'Usage: ping <hostname>', type: 'error' }], newState };
       const ip = addressOf(newState, host);
       if (!ip) {
-        const text = env === 'windows' ? `Ping request could not find host ${host}. Please check the name and try again.` : env === 'macos' ? `ping: cannot resolve ${host}: Unknown host` : `ping: ${host}: Name or service not known`;
+        const text = env === 'windows' ? `Ping request could not find host ${host}. Please check the name and try again.` : env === 'macos' ? `ping: cannot resolve ${host}: Unknown host` : `ping: ${host}: ${namesAreCut(newState) ? 'Temporary failure in name resolution' : 'Name or service not known'}`;
         return { lines: [{ text, type: 'error' }], newState, status: 2 };
       }
       // `-c 4` (`-n 4` on Windows) sends that many; without it, a few replies stand for the real run.
       const asked = at >= 0 ? Number(args[at + 1]) : undefined;
       const count = Math.min(asked ?? (env === 'windows' ? 4 : 3), PING_SHOWN);
+      if (!answers(newState, ip)) return { ...silentPing(host, ip, count, env), newState };
       const note = (text: string) => ({ text, type: 'info' as const });
       const notes = asked !== undefined && asked > PING_SHOWN ? [note(`(simulation : l'affichage s'arrête après ${PING_SHOWN} réponses)`)]
         : env === 'windows' && args.includes('-t') ? [note('(simulation : sur un vrai PC, ping -t continue jusqu\'à Ctrl+C)')] : [];

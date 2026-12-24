@@ -146,7 +146,7 @@ function select(rest: string, input: PsValue[], host: PsRecordsHost): PsValue[] 
       if (isPsItem(v) && asked.includes('*')) throw new PsNotSimulated();
       const all = isPsRecord(v) ? v.row.map(([n]) => n) : ['Name', 'Count'];
       const wanted = asked.flatMap((n) => { if (n === '*' && isPsRecord(v)) return all; if (/[*?[]/.test(n)) throw new PsNotSimulated(); return [properName(v, n)]; });
-      return { row: [...new Set(wanted)].filter((n) => !not.includes(n.toLowerCase())).map((n) => [n, isPsItem(v) ? itemCell(v, n) : psProperty(v, n)]) };
+      return { row: [...new Set(wanted)].filter((n) => !not.includes(n.toLowerCase())).map((n) => [n, isPsItem(v) ? itemCell(v, n) : psProperty(v, n)]), ...(isPsRecord(v) && v.rank ? { rank: v.rank } : {}) };
     });
   } else if (not.length) throw new PsNotSimulated();
   if (!w.options.has('Unique')) return kept;
@@ -171,7 +171,10 @@ const columns = (w: Words): string[] => psSplit(w.options.get('Property') ?? w.l
 
 function sort(rest: string, input: PsValue[], host: PsRecordsHost): PsValue[] {
   const w = read('Sort-Object', rest, ['Property', 'Top', 'Bottom'], ['Descending', 'Unique', 'Stable'], ['Culture', 'CaseSensitive', 'InputObject']);
-  const by = columns(w).map((n) => reader(n, host));
+  const by = columns(w).map((n) => {
+    const read = reader(n, host);
+    return (v: PsValue): PsValue => (isPsRecord(v) ? Object.entries(v.rank ?? {}).find(([name]) => name.toLowerCase() === n.toLowerCase())?.[1] : undefined) ?? read(v);
+  });
   if (!by.length) throw new PsNotSimulated();
   const rows = input.map((v) => ({ v, keys: by.map((key) => key(v)) }));
   const order = (a: PsValue[], b: PsValue[]) => a.reduce<number>((found, k, i) => found || compare(k, b[i]), 0);
@@ -203,6 +206,8 @@ function format(as: 'table' | 'list', rest: string, input: PsValue[], host: PsRe
   const w = read(as === 'table' ? 'Format-Table' : 'Format-List', rest, ['Property'], as === 'table' ? ['AutoSize', 'Wrap'] : [], ['GroupBy', 'View', 'HideTableHeaders', 'RepeatHeader', 'ShowError', 'DisplayError', 'Force', 'Expand', 'InputObject']);
   if (!input.every(hasColumns)) throw new PsNotSimulated();
   const asked = names(w.options.get('Property') ?? w.loose.shift(), host).filter((n) => n !== '*');
+  // The whole list of a service names other services this terminal does not follow.
+  if (as === 'list' && !asked.length && input.some((v) => isPsRecord(v) && v.look && v.rank)) throw new PsNotSimulated('Ici, donnez les propriétés à lire : Get-Service Spooler | Format-List Name,Status,StartType');
   if (as === 'table' && !asked.length && input.length && isPsGroup(input[0])) return [{ shown: showColumns(input), one: false }];
   return input.length ? [{ shown: showColumns(input, { names: asked, as }), one: false }] : [];
 }

@@ -2,7 +2,7 @@
 
 > Objectif : chaque parcours se valide de bout en bout, niveau par niveau, sur un résultat et non sur des leçons cochées.
 >
-> **Statut :** niveau 1 commun en ligne depuis le 20 décembre. Niveau 2 écrit pour les 8 parcours. Niveau 3 écrit pour 6 parcours ; Support et Admin suivent avec leurs modules.
+> **Statut :** niveau 1 commun en ligne depuis le 20 décembre. Niveau 2 écrit pour les 8 parcours. Niveau 3 écrit pour 7 parcours ; Admin suit avec son module.
 
 ## Ce qu'une épreuve doit respecter
 
@@ -20,7 +20,8 @@
 | 1 | Niveau 2 : Data, Créatifs, Support, Enseignants (33 tâches) | Linux, macOS, Windows |
 | 2 | Niveau 2 : Développeur, Admin système, Cybersécurité, Hacking éthique (47 tâches) | Trois systèmes pour Développeur ; Linux pour les autres, le métier se pratique sur un serveur |
 | 3 | Niveau 3 : Data, Créatifs, Enseignants, Développeur, Cybersécurité, Hacking éthique (50 tâches) | Trois systèmes, sauf Cybersécurité et Hacking éthique : Linux |
-| 4 | Niveau 3 : Support et Admin système, avec les modules « poste Windows » et « système Linux » | À décider |
+| 4 | Niveau 3 : Support (7 tâches), avec le module « Dépanner un poste » | Trois systèmes |
+| 5 | Niveau 3 : Admin système, avec le module « système Linux » | À décider |
 
 ## Comment les épreuves ont été vérifiées
 

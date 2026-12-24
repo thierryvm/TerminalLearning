@@ -22,6 +22,148 @@ const NOT_SIMULATED = 'is not simulated in this practice terminal.';
 
 /** Messages of the shell itself and of the commands it simulates. */
 const ENGINE: Entry[] = [
+  // Module « Dépanner un poste »
+  [
+    '{0} n\'est pas simulé ici. Pour les services : Get-Service, Start-Service, Stop-Service et Set-Service.',
+    '{0} is not simulated here. For services: Get-Service, Start-Service, Stop-Service and Set-Service.',
+  ],
+  [
+    'Ici, systeminfo se tape seul.',
+    'Here, systeminfo is typed alone.',
+  ],
+  [
+    'Ici, resolvectl connaît status et dns.',
+    'Here, resolvectl knows status and dns.',
+  ],
+  [
+    'Ici, scutil connaît --dns, qui montre les serveurs DNS.',
+    'Here, scutil knows --dns, which shows the DNS servers.',
+  ],
+  [
+    'Vous êtes sur le poste de l\'accueil de la mairie, le lundi 14 décembre 2026, à 9 h 05.',
+    'You are on the computer of the town hall reception desk, on Monday 14 December 2026, at 9:05.',
+  ],
+  [
+    'Vous êtes sur le poste du service urbanisme. Son navigateur n\'ouvre plus aucun site.',
+    'You are on the computer of the planning department. Its browser no longer opens any site.',
+  ],
+  [
+    'Vous êtes sur le poste de l\'état civil. Plus rien ne sort de l\'imprimante depuis 8 h 41.',
+    'You are on the computer of the registry office. Nothing has come out of the printer since 8:41.',
+  ],
+  [
+    'Vous êtes sur le poste de la comptabilité. Deux dossiers : budget (son travail) et archives (de vieilles sauvegardes).',
+    'You are on the computer of the accounting department. Two folders: budget (her work) and archives (old backups).',
+  ],
+  [
+    'Ici, launchctl list se tape seul, puis se filtre avec grep.',
+    'Here, launchctl list is typed alone, then filtered with grep.',
+  ],
+  [
+    'Le détail d\'un service n\'est pas simulé ici. Filtrez la liste avec grep.',
+    'The details of a service are not simulated here. Filter the list with grep.',
+  ],
+  [
+    'Ici, launchctl connaît list et kickstart, par exemple : sudo launchctl kickstart -k system/com.openssh.sshd',
+    'Here, launchctl knows list and kickstart, for example: sudo launchctl kickstart -k system/com.openssh.sshd',
+  ],
+  [
+    'systemctl n\'existe que sous Linux. L\'équivalent sur macOS : sudo launchctl list',
+    'systemctl only exists on Linux. The equivalent on macOS: sudo launchctl list',
+  ],
+  [
+    'launchctl n\'existe que sur macOS. L\'équivalent sous Linux : systemctl',
+    'launchctl only exists on macOS. The equivalent on Linux: systemctl',
+  ],
+  [
+    'Ici, uptime connaît -p (en toutes lettres) et -s (depuis quand).',
+    'Here, uptime knows -p (in words) and -s (since when).',
+  ],
+  [
+    'Ici, free connaît -h (unités lisibles), -m (mébioctets) et -g (gibioctets).',
+    'Here, free knows -h (readable units), -m (mebibytes) and -g (gibibytes).',
+  ],
+  [
+    'Ici, hostnamectl lit la fiche de la machine, sans rien changer. Tapez-le seul.',
+    'Here, hostnamectl reads the sheet of the machine, without changing anything. Type it alone.',
+  ],
+  [
+    'Ici, sw_vers connaît -productName, -productVersion et -buildVersion.',
+    'Here, sw_vers knows -productName, -productVersion and -buildVersion.',
+  ],
+  [
+    'Ici, sysctl lit une valeur à la fois, par exemple : sysctl -n hw.ncpu',
+    'Here, sysctl reads one value at a time, for example: sysctl -n hw.ncpu',
+  ],
+  [
+    'Ici, sysctl connaît hw.memsize, hw.ncpu et kern.hostname, pas {0}.',
+    'Here, sysctl knows hw.memsize, hw.ncpu and kern.hostname, not {0}.',
+  ],
+  [
+    'Ici, Test-Connection connaît le nom ou l\'adresse, -Count et -Quiet.',
+    'Here, Test-Connection knows the name or the address, -Count and -Quiet.',
+  ],
+  [
+    'Indiquez la machine : Test-Connection 127.0.0.1',
+    'Give the machine: Test-Connection 127.0.0.1',
+  ],
+  [
+    'Ici, Test-NetConnection connaît le nom ou l\'adresse, et -Port.',
+    'Here, Test-NetConnection knows the name or the address, and -Port.',
+  ],
+  [
+    'Ici, -Port attend un numéro, de 1 à 65535.',
+    'Here, -Port expects a number, from 1 to 65535.',
+  ],
+  [
+    'Ici, systemctl connaît status, start, stop, restart, reload, enable, disable, is-active, is-enabled, is-failed et list-units.',
+    'Here, systemctl knows status, start, stop, restart, reload, enable, disable, is-active, is-enabled, is-failed and list-units.',
+  ],
+  [
+    'Ici, systemctl list-units montre les services : --type=service',
+    'Here, systemctl list-units shows the services: --type=service',
+  ],
+  [
+    'Indiquez le service : systemctl status cron',
+    'Give the service: systemctl status cron',
+  ],
+  [
+    '{0} n\'a pas de réglage de démarrage : d\'autres services le lancent quand il faut.',
+    '{0} has no startup setting: other services start it when needed.',
+  ],
+  [
+    '(simulation : un extrait, une vraie machine affiche plus de 150 lignes)',
+    '(simulation: an extract, a real machine shows more than 150 lines)',
+  ],
+  [
+    'Ici, Get-Uptime se tape seul, ou avec -Since.',
+    'Here, Get-Uptime is typed alone, or with -Since.',
+  ],
+  // Services Windows
+  [
+    'Ici, {0} connaît le nom du service, -StartupType et -Status.',
+    'Here, {0} knows the name of the service, -StartupType and -Status.',
+  ],
+  [
+    'Ici, {0} connaît le nom du service et -DisplayName.',
+    'Here, {0} knows the name of the service and -DisplayName.',
+  ],
+  [
+    'Ici, {0} connaît le nom du service, -DisplayName et -WhatIf.',
+    'Here, {0} knows the name of the service, -DisplayName and -WhatIf.',
+  ],
+  [
+    'Indiquez le service : {0} Spooler',
+    'Name the service: {0} Spooler',
+  ],
+  [
+    'Ici, -StartupType connaît Automatic, Manual et Disabled ; -Status connaît Running et Stopped.',
+    'Here, -StartupType knows Automatic, Manual and Disabled; -Status knows Running and Stopped.',
+  ],
+  [
+    'Ici, donnez les propriétés à lire : Get-Service Spooler | Format-List Name,Status,StartType',
+    'Here, name the properties to read: Get-Service Spooler | Format-List Name,Status,StartType',
+  ],
   // Module « Sécurité réseau »
   [
     '{0} n\'est pas simulé ici. Essayez : ipconfig',
@@ -508,6 +650,42 @@ const HELP: Entry[] = [
   [
     'Affiche les journaux du système (systemd).',
     'Shows the logs of the system (systemd).',
+  ],
+  [
+    'Lit, démarre, arrête ou active un service (systemd).',
+    'Reads, starts, stops or enables a service (systemd).',
+  ],
+  [
+    'Liste les services de macOS, ou en relance un.',
+    'Lists the services of macOS, or starts one again.',
+  ],
+  [
+    'Dit depuis quand la machine tourne, et sa charge.',
+    'Says since when the machine has been running, and its load.',
+  ],
+  [
+    'Affiche la mémoire installée, prise et disponible.',
+    'Shows the memory installed, used and available.',
+  ],
+  [
+    'sysctl -n réglage',
+    'sysctl -n setting',
+  ],
+  [
+    'Lit un réglage du système, comme la mémoire installée.',
+    'Reads a setting of the system, such as the installed memory.',
+  ],
+  [
+    'Lister les services (Start-Service, Stop-Service, Restart-Service)',
+    'List the services (Start-Service, Stop-Service, Restart-Service)',
+  ],
+  [
+    'Afficher la fiche du poste : système, mémoire, durée',
+    'Show the sheet of the computer: system, memory, uptime',
+  ],
+  [
+    'Tester une machine, ou un port avec -Port',
+    'Test a machine, or a port with -Port',
   ],
   [
     'Affiche le texte lisible d\'un fichier binaire.',
@@ -1029,6 +1207,71 @@ const AI_HELP: Entry[] = [
 
 /** What the terminal says while an exercise in steps goes on, and the notes of a prepared exercise. */
 const EXERCISE: Entry[] = [
+  // Notes shown above a prepared terminal
+  [
+    'Le journal du serveur de la boulangerie est dans journaux/serveur.log (un extrait). Nous sommes le lundi 14 décembre 2026.',
+    'The log of the bakery\'s server is in journaux/serveur.log (an extract). Today is Monday 14 December 2026.',
+  ],
+  [
+    'Vous êtes dans le dossier ~/atelier.',
+    'You are in the ~/atelier folder.',
+  ],
+  [
+    'Vous êtes dans le dossier ~/atelier, avec trois fichiers de réglages.',
+    'You are in the ~/atelier folder, with three settings files.',
+  ],
+  [
+    'Vous êtes dans le dossier ~/atelier, avec un contrat, un dossier archives et le script salut de la théorie.',
+    'You are in the ~/atelier folder, with a contract, an archives folder and the salut script of the theory.',
+  ],
+  [
+    'Vous êtes dans le dossier ~/atelier, avec quatre photos à renommer.',
+    'You are in the ~/atelier folder, with four photos to rename.',
+  ],
+  [
+    'Vous êtes dans le dossier ~/atelier, avec deux listes de noms.',
+    'You are in the ~/atelier folder, with two lists of names.',
+  ],
+  [
+    'Vous êtes dans le dossier ~/atelier, avec les tableaux de la comptable.',
+    'You are in the ~/atelier folder, with the accountant\'s tables.',
+  ],
+  [
+    'Vous êtes dans le dossier ~/boutique, avec un menu et les réglages d\'un site.',
+    'You are in the ~/boutique folder, with a menu and the settings of a site.',
+  ],
+  [
+    'Vous êtes dans le dossier ~/boutique, avec un stock et des factures.',
+    'You are in the ~/boutique folder, with a stock list and invoices.',
+  ],
+  [
+    'Vous êtes dans le dossier ~/boutique, avec des trajets et des ventes.',
+    'You are in the ~/boutique folder, with trips and sales.',
+  ],
+  [
+    'Vous êtes dans le dossier ~/boutique, avec les ventes de deux semaines.',
+    'You are in the ~/boutique folder, with two weeks of sales.',
+  ],
+  [
+    'Vous êtes sur le serveur de la boulangerie, le lundi 14 décembre 2026 au matin. Ce journal est un extrait de la nuit.',
+    'You are on the bakery\'s server, on the morning of Monday 14 December 2026. This log is an extract of the night.',
+  ],
+  [
+    'Lundi 14 décembre 2026, 8 h 05. Vous venez de vous connecter au serveur de la boulangerie.',
+    'Monday 14 December 2026, 8:05. You have just logged in to the bakery\'s server.',
+  ],
+  [
+    'Le journal SSH de la nuit du 14 décembre est dans journaux/ssh.log.',
+    'The SSH log of the night of 14 December is in journaux/ssh.log.',
+  ],
+  [
+    'Le journal du site est dans journaux/access.log, à côté de ssh.log.',
+    'The log of the site is in journaux/access.log, next to ssh.log.',
+  ],
+  [
+    'Les journaux du magasin de vélos, nuit du 16 décembre, sont dans le dossier journaux.',
+    'The logs of the bike shop, night of 16 December, are in the journaux folder.',
+  ],
   ['Deux dossiers sont bien remplis : photos et Downloads.', 'Two folders are well filled: photos and Downloads.'],
   [
     'Deux dossiers d\'images (photos et affiches) et deux archives reçues : partitions.zip et Downloads/voyage.zip.',
@@ -1680,6 +1923,103 @@ const EXERCISE: Entry[] = [
  * its English name comes from APP_COPY.en.lesson.reset ("Reset").
  */
 const STEP_FEEDBACK: Entry[] = [
+  // Module « Dépanner un poste »
+  [
+    'Il manque le début : le nom du service s\'écrit après `system/`.',
+    'The start is missing: the name of the service is written after `system/`.',
+  ],
+  [
+    'Le fichier a changé de place, mais il pèse toujours autant : le disque est encore plein.',
+    'The file changed places, but it weighs just as much: the disk is still full.',
+  ],
+  [
+    'L\'imprimante s\'est de nouveau arrêtée : relancez son service avant d\'écrire que tout marche.',
+    'The printer stopped again: start its service again before writing that everything works.',
+  ],
+  [
+    'Le nombre de jours n\'y est pas encore. Relisez la durée affichée : les jours viennent en premier.',
+    'The number of days is not there yet. Read the duration shown again: the days come first.',
+  ],
+  [
+    'La mémoire totale n\'y est pas encore : donnez-la en gigaoctets, arrondie.',
+    'The total memory is not there yet: give it in gigabytes, rounded.',
+  ],
+  [
+    'Votre fiche compte en semaines. Donnez le total en jours : une semaine en vaut 7.',
+    'Your sheet counts in weeks. Give the total in days: a week is worth 7 of them.',
+  ],
+  [
+    'Le système refuse : seul un administrateur relance un service. Recommencez avec `sudo` devant.',
+    'The system refuses: only an administrator starts a service again. Try again with `sudo` in front.',
+  ],
+  [
+    'Windows refuse de démarrer un service **désactivé**. Changez d\'abord son type de démarrage, puis démarrez-le.',
+    'Windows refuses to start a **disabled** service. First change its startup type, then start it.',
+  ],
+  [
+    'Ce nom n\'est pas celui du service. Retrouvez le nom exact dans la liste ou dans la théorie.',
+    'This name is not that of the service. Find the exact name in the list or in the theory.',
+  ],
+  [
+    'Il manque le programme qui occupait le processeur : donnez son nom.',
+    'The program that kept the processor busy is missing: give its name.',
+  ],
+  [
+    'Il manque ce qui remplissait le disque.',
+    'What was filling the disk is missing.',
+  ],
+  [
+    'Il manque ce que vous avez fait pour l\'impression.',
+    'What you did for the printing is missing.',
+  ],
+  [
+    'Un fichier à garder a disparu : le travail de la comptabilité est dans `budget`, et `archives` contient un mot d\'explication. Cliquez sur « Réinitialiser » pour retrouver le poste.',
+    'A file to keep has disappeared: the work of the accounting department is in `budget`, and `archives` holds a note that explains. Click "Reset" to get the computer back.',
+  ],
+  [
+    'Vous avez aussi arrêté le tableur ou le navigateur : la personne y travaillait. Cliquez sur « Réinitialiser » pour retrouver le poste.',
+    'You also stopped the spreadsheet or the browser: the person was working in it. Click "Reset" to get the computer back.',
+  ],
+  [
+    'Il tourne, mais il ne reviendra pas au prochain démarrage : Nadia vous rappellera demain matin.',
+    'It is running, but it will not come back at the next start: Nadia will call you again tomorrow morning.',
+  ],
+  [
+    'Il démarrera tout seul demain, mais il est encore arrêté maintenant.',
+    'It will start by itself tomorrow, but it is still stopped now.',
+  ],
+  [
+    'Nadia ne lira pas le résultat d\'une commande. Recommencez le fichier avec vos propres phrases.',
+    'Nadia will not read the output of a command. Start the file again with your own sentences.',
+  ],
+  [
+    'Le nom ne donne rien : c\'est bien le symptôme. Mais où est la coupure ? Commencez par la machine la plus proche, avec son adresse.',
+    'The name gives nothing: that is indeed the symptom. But where is the cut? Start with the nearest machine, with its address.',
+  ],
+  [
+    'Vous avez testé un nom : il faut le DNS pour le traduire. Testez une adresse, écrite en chiffres.',
+    'You tested a name: the DNS is needed to translate it. Test an address, written in digits.',
+  ],
+  [
+    'Vous interrogez toujours le serveur du poste, et il se tait. Ajoutez l\'adresse d\'un autre serveur à la fin de la commande.',
+    'You are still asking the server of the computer, and it stays silent. Add the address of another server at the end of the command.',
+  ],
+  [
+    'Cette adresse est celle de la passerelle, et elle répond. Cherchez le serveur qui se tait.',
+    'This address is that of the gateway, and it answers. Look for the server that stays silent.',
+  ],
+  [
+    'Ce n\'est pas l\'adresse du serveur DNS de ce poste. La théorie dit où la lire.',
+    'This is not the address of the DNS server of this computer. The theory says where to read it.',
+  ],
+  [
+    'Sans les droits d\'administrateur, vous ne voyez que vos propres programmes. Recommencez avec `sudo` devant.',
+    'Without administrator rights, you only see your own programs. Try again with `sudo` in front.',
+  ],
+  [
+    'Le service est de nouveau arrêté. Relancez-le, puis affichez son état.',
+    'The service is stopped again. Start it again, then show its state.',
+  ],
   // Module « Sécurité réseau »
   [
     'Pour le système, une majuscule change le nom. Le fichier attendu s\'appelle `{0}`, tout en minuscules.',
@@ -2428,10 +2768,6 @@ const STEP_FEEDBACK: Entry[] = [
   [
     'Ce fichier ne contient pas l\'empreinte des deux journaux. Mesurez `ssh.log` et `access.log`, dans le dossier `journaux`.',
     'This file does not hold the fingerprint of both logs. Measure `ssh.log` and `access.log`, in the folder `journaux`.',
-  ],
-  [
-    'systemctl n\'est pas simulé : il pilote les services d\'une vraie machine. Ici, vos réglages comptent dès qu\'ils sont écrits.',
-    'systemctl is not simulated: it controls the services of a real machine. Here, your settings count as soon as they are written.',
   ],
   [
     'La ligne `Include` du fichier principal a disparu : SSH ne lit plus le dossier `/etc/ssh/sshd_config.d`. Cliquez sur « Réinitialiser » pour retrouver la machine de départ.',

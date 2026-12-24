@@ -55,6 +55,7 @@ export const EXAM_INDEX: readonly ExamEntry[] = [
     'encoder-n-est-pas-chiffrer', 'interroger-un-service-web', 'reperer-droits-dangereux',
   ]),
   level3('data', ['transformer-des-champs', 'mission-rapport-du-lundi', 'rejouer-une-analyse']),
+  level3('support-informatique', ['examiner-un-poste-windows', 'mission-pc-de-la-compta', 'relancer-un-service', 'scripter-un-controle']),
   level3('creatifs-bureautique', ['mission-200-photos', 'renommer-en-serie']),
   level3('enseignants-etudiants', ['resoudre-sans-indice', 'ecrire-un-premier-script']),
   level3('developpeur', [

@@ -93,6 +93,13 @@ export interface MachineActivity {
   dns?: Record<string, Partial<Record<DnsRecordType, string[]>>>;
   /** The servers `ssh-keyscan` and `ssh` reach in the lesson. */
   hosts?: Record<string, RemoteHost>;
+  /** What is cut on the way out: the router, the internet beyond it, or only the names. Absent: all works. */
+  cut?: 'gateway' | 'internet' | 'names';
+  /** The server this machine asks for names (absent = 8.8.8.8). With `cut: 'names'`, nobody answers there. */
+  dnsServer?: string;
+  /** Memory in MiB and the load of the last 1, 5 and 15 minutes (absent = those of `commands/machine.ts`). */
+  memory?: { total: number; free: number; cache: number; /** What one program holds, given back when it stops. */ held?: { pid: number; mib: number } };
+  load?: [number, number, number];
 }
 
 const MINUTE = 60_000;

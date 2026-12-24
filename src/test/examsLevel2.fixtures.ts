@@ -6,6 +6,7 @@
  */
 import type { ExamRun } from '@/app/data/exams/exam';
 import { createInitialState } from '@/app/data/terminalEngine';
+import { activityOf } from '@/app/data/commands/activity';
 import { processesOf } from '@/app/data/commands/processes';
 import { fileBytes } from '@/app/data/commands/fileBytes';
 import { nodeAt, readTree } from '@/app/data/commands/gitTree';
@@ -20,9 +21,11 @@ export interface Seen {
   files: Record<string, string>;
   /** The statement of a task, in French. */
   says: (task: string) => string;
-  /** The program that takes the processor, and a named one. */
+  /** The program that takes the processor or the memory, and a named one. */
   hog: number;
   pidOf: (name: string) => number;
+  /** What the sheet of the computer says: whole days since it started, memory in GB; and the greedy program. */
+  machine: { days: number; memory: number; program: string };
   writable: string;
   /** Id of the commit of `repo` that carries this message. */
   commitOf: (repo: string, message: string) => string;
@@ -50,11 +53,14 @@ export function look(run: ExamRun, env: Env): Seen {
   }
   const robotsFile = nodeAt(state.root, ['var', 'www', 'site', 'robots.txt']);
   const robots = robotsFile?.type === 'file' ? robotsFile.content : '';
+  const greedy = [...procs].sort((a, b) => Math.max(b.load?.cpu ?? 0, b.load?.mem ?? 0) - Math.max(a.load?.cpu ?? 0, a.load?.mem ?? 0))[0];
+  const { boot, now = 0, memory } = activityOf(state);
   return {
+    machine: { days: Math.floor((now - boot) / 86_400_000), memory: Math.ceil((memory?.total ?? 0) / 1024), program: greedy.name },
     site: run.site,
     files,
     says: (task) => run.tasks.find((t) => t.id === task)?.text.fr ?? '',
-    hog: [...procs].sort((a, b) => (b.load?.cpu ?? 0) - (a.load?.cpu ?? 0))[0].pid,
+    hog: greedy.pid,
     pidOf: (name) => procs.find((p) => p.name === name)?.pid ?? 0,
     commitOf: (repo, message) => {
       const git = [state.git, ...(state.otherRepos ?? [])].find((g) => g?.repoPath?.[g.repoPath.length - 1] === repo);

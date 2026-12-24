@@ -66,6 +66,10 @@ reseau,Réseau & SSH,wget,wget — Télécharger des fichiers,Téléchargez des 
 reseau,Réseau & SSH,dns,DNS — Résoudre les noms de domaine,Comprenez le DNS et diagnostiquez les problèmes de résolution de noms,yes,custom
 reseau,Réseau & SSH,ssh,SSH — Connexion distante sécurisée,Connectez-vous à des serveurs distants et gérez vos clés SSH,yes,custom
 reseau,Réseau & SSH,scp,scp — Copier des fichiers via SSH,Transférez des fichiers entre machines de manière sécurisée,yes,custom
+depannage,Dépanner un poste,fiche-du-poste,La fiche du poste — Savoir où l'on met les mains,"Quel système, quelle version, allumé depuis quand, avec combien de mémoire : quatre réponses avant d",yes,steps
+depannage,Dépanner un poste,panne-reseau,« Internet ne marche plus » — Du plus proche au plus loin,"Quatre questions, toujours dans le même ordre, pour savoir où la connexion est coupée",yes,steps
+depannage,Dépanner un poste,services,Les services — Relancer ce qui s'est arrêté,"L'imprimante ne sort plus rien : trouver le programme de fond qui s'est arrêté, le relancer, et prou",yes,steps
+depannage,Dépanner un poste,mission-poste,Mission — Le PC de la compta rame,"Sans commande donnée : trois causes à trouver et à réparer, puis un compte rendu que l'utilisatrice ",yes,steps
 git,Git Fondamentaux,git-init,git init — Initialiser un dépôt,Créez votre premier dépôt Git et comprenez la structure interne,yes,steps
 git,Git Fondamentaux,git-config,git config — Configurer votre identité,Configurez votre nom et email avant votre premier commit,yes,steps
 git,Git Fondamentaux,git-add-commit,git add & commit — Enregistrer vos modifications,Comprenez la zone de staging et créez vos premiers commits,yes,steps

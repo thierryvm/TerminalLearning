@@ -139,6 +139,15 @@ export const CURRICULUM_EN: Record<string, ModuleText> = {
       scp: { title: 'scp — Copy files over SSH' },
     },
   },
+  depannage: {
+    title: 'Troubleshooting a computer',
+    lessons: {
+      'fiche-du-poste': { title: 'The sheet of a computer — Knowing where you put your hands' },
+      'panne-reseau': { title: '"The Internet is down" — From near to far' },
+      services: { title: 'Services — Starting again what stopped' },
+      'mission-poste': { title: 'Mission — The slow computer in accounting' },
+    },
+  },
   git: {
     title: 'Git Fundamentals',
     lessons: {

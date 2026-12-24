@@ -56,6 +56,9 @@ export const LESSON_COMMANDS: Readonly<Record<string, readonly string[]>> = {
   'reseau/dns': ['dns'],
   'reseau/ssh': ['ssh'],
   'reseau/scp': ['scp'],
+  'depannage/fiche-du-poste': ['uptime', 'free', 'uname', 'getcomputerinfo'],
+  'depannage/panne-reseau': ['ping', 'dns', 'ip'],
+  'depannage/services': ['systemctl'],
   'git/git-init': ['git_init'],
   'git/git-config': ['git_config'],
   'git/git-add-commit': ['git_add', 'git_commit'],
@@ -95,6 +98,8 @@ const LABELS: Readonly<Record<string, string>> = {
   lsof: 'lsof -i',
   ssh_keyscan: 'ssh-keyscan',
   import_csv: 'Import-Csv / Export-Csv',
+  getcomputerinfo: 'Get-ComputerInfo',
+  systemctl: 'systemctl / Get-Service',
 };
 
 export interface CommandRef {

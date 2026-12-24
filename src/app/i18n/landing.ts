@@ -353,10 +353,11 @@ export const LANDING_CONTENT_EN = {
     {
       group: 'Learn',
       items: [
-        '17 progressive modules, from navigation to cybersecurity',
+        '18 progressive modules, from navigation to cybersecurity',
         'A terminal to practise in: pipes, redirections, scripts, Git',
         'Scripts that decide and repeat, in bash and PowerShell',
         'Data files cleaned, filtered and added up, without a spreadsheet',
+        'A broken computer to repair: network, services, disk, on Windows too',
         'Sort, count, cut and compare text, with real questions',
         'Your terminal your way: shortcuts, prompt, and a theme in your own colours',
         'Security from both sides: attack, detect, protect a network',
@@ -370,7 +371,7 @@ export const LANDING_CONTENT_EN = {
         '8 paths, one of them to start your computing studies: what to do, when and why',
         'The whole site and app in French and English',
         'A teacher space on request: classes, invitation code, assignments, and a guide to using it with a class',
-        'Hint-free tests to pass levels 1 and 2 of every career path, and level 3 of six of them',
+        'Hint-free tests to pass levels 1 and 2 of every career path, and level 3 of seven of them',
         'Passed lessons verified by the server, visible to the teacher',
         'Teacher evaluations and a certificate to share',
       ],
@@ -389,7 +390,7 @@ export const LANDING_CONTENT_EN = {
     {
       group: 'Career paths that certify',
       items: [
-        'Level 3, the most demanding, for IT support and system administration',
+        'Level 3, the most demanding, for system administration',
         'A certificate when a level is passed',
       ],
     },
@@ -404,10 +405,9 @@ export const LANDING_CONTENT_EN = {
       group: 'From the basics to intermediate',
       items: [
         'The nano and vim editors',
-        'Troubleshooting a Windows computer',
         'Administering a Linux system',
         'A first lesson in real Python, in the Data & calculations module',
-        'A mission with no hints at the end of each module (live: Files, Reading, Scripts, Data, Logs, Network security)',
+        'A mission with no hints at the end of each module (live: Files, Reading, Scripts, Data, Troubleshooting, Logs, Network security)',
       ],
     },
     {
@@ -458,6 +458,7 @@ export const LANDING_CONTENT_EN = {
     donnees: { title: 'Data & calculations', description: 'Replace, filter columns, add up: get a report out of a data file, without a spreadsheet' },
     personnaliser: { title: 'Make your terminal your own', description: 'Shortcuts, prompt, themes, colours: a terminal you like, on Linux, macOS and Windows' },
     reseau: { title: 'Network & SSH', description: 'Test connectivity, make HTTP requests and connect to remote servers' },
+    depannage: { title: 'Troubleshooting a computer', description: 'The sheet of a computer, a network failure, a stopped service: the moves of a technician, then a real investigation on a fictional machine' },
     git: { title: 'Git Fundamentals', description: "Master version control with Git — every professional developer's essential tool" },
     'github-collaboration': { title: 'GitHub & Collaboration', description: 'Sync with remote repositories, open pull requests and collaborate like a team at work' },
     'securite-offensive': { title: 'Offensive security', description: 'Attack to defend better: search, prove, fix, harden, write the report, on made-up machines' },

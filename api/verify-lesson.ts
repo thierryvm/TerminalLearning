@@ -210,6 +210,7 @@ export const EXAM_IDS: ReadonlySet<string> = new Set([
   'cybersecurite-n2',
   'hacking-ethique-n2',
   'data-n3',
+  'support-informatique-n3',
   'creatifs-bureautique-n3',
   'enseignants-etudiants-n3',
   'developpeur-n3',

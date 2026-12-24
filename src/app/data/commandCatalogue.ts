@@ -669,6 +669,43 @@ const baseCatalogue: BaseCategory[] = [
         commonErrors: ['Oublier -s : du affiche alors une ligne par sous-dossier'],
       },
       {
+        id: 'uptime',
+        name: 'uptime / Get-Uptime',
+        category: 'systeme',
+        level: 1,
+        recommendedFor: ['linux', 'macos', 'windows'],
+        variants: [
+          { environment: 'windows', command: 'Get-Uptime', shell: 'PowerShell 7' },
+        ],
+        compatibility: ['linux', 'macos', 'windows'],
+        syntax: 'uptime',
+        summary: 'Savoir depuis quand la machine tourne sans redémarrer',
+        commonErrors: [
+          'Lire la charge comme un pourcentage : 1.00 veut dire qu’un cœur du processeur est occupé en permanence.',
+          'Croire que « Arrêter » remet le compteur à zéro sous Windows : avec le démarrage rapide, seul « Redémarrer » le fait.',
+          'Get-Uptime n’existe que dans PowerShell 7. Dans Windows PowerShell 5.1, lis (Get-ComputerInfo).OsUptime.',
+        ],
+      },
+      {
+        id: 'free',
+        name: 'free',
+        category: 'systeme',
+        level: 1,
+        recommendedFor: ['linux'],
+        variants: [
+          { environment: 'macos', command: 'sysctl -n hw.memsize' },
+          { environment: 'windows', command: 'Get-ComputerInfo CsTotalPhysicalMemory', shell: 'PowerShell' },
+        ],
+        compatibility: ['linux', 'macos', 'windows'],
+        syntax: 'free [-h]',
+        summary: 'Connaître la mémoire de la machine et ce qu’il en reste',
+        commonErrors: [
+          'S’inquiéter d’une colonne free presque vide : Linux occupe la mémoire libre avec des copies de fichiers. Regarde available.',
+          'Oublier -h : les chiffres sont alors en kibioctets.',
+          'Lire hw.memsize comme des gigaoctets : macOS et Windows donnent la mémoire en octets.',
+        ],
+      },
+      {
         id: 'getcomputerinfo',
         name: 'Get-ComputerInfo',
         category: 'systeme',
@@ -1025,6 +1062,26 @@ const baseCatalogue: BaseCategory[] = [
         syntax: 'top | htop',
         summary: "Monitorer l'activité système en temps réel",
         commonErrors: [],
+      },
+      {
+        id: 'systemctl',
+        name: 'systemctl / launchctl / Get-Service',
+        category: 'processus',
+        level: 2,
+        recommendedFor: ['linux', 'windows'],
+        variants: [
+          { environment: 'macos', command: 'sudo launchctl list' },
+          { environment: 'windows', command: 'Get-Service Spooler', shell: 'PowerShell' },
+        ],
+        compatibility: ['linux', 'macos', 'windows'],
+        syntax: 'systemctl action service',
+        summary: 'Voir l’état d’un service, le relancer, l’activer au démarrage',
+        commonErrors: [
+          'Démarrer un service sans l’activer : il ne reviendra pas au prochain démarrage de la machine.',
+          'Oublier sudo, ou un PowerShell ouvert en administrateur : lire est permis à tous, agir non.',
+          'Relancer sans lire pourquoi il s’est arrêté : la même panne revient le lendemain.',
+          'Vouloir démarrer un service Windows désactivé : change d’abord son type de démarrage avec Set-Service.',
+        ],
       },
       {
         id: 'jobs',
@@ -1858,6 +1915,16 @@ const OFFICIAL_DOCS: Record<string, OfficialDoc[]> = {
   du: [
     { label: 'man7.org (Linux)', url: `${M1}du.1.html` },
     { label: 'Microsoft Learn — Measure-Object (Windows)', url: `${PS}microsoft.powershell.utility/measure-object` },
+  ],
+  uptime: [
+    { label: 'man7.org (Linux)', url: `${M1}uptime.1.html` },
+    { label: 'Microsoft Learn — Get-Uptime (Windows)', url: `${PS}microsoft.powershell.utility/get-uptime` },
+  ],
+  free: [{ label: 'man7.org (Linux)', url: `${M1}free.1.html` }],
+  systemctl: [
+    { label: 'man7.org (Linux)', url: `${M1}systemctl.1.html` },
+    { label: 'Microsoft Learn — Get-Service (Windows)', url: `${PS}microsoft.powershell.management/get-service` },
+    { label: 'Microsoft Learn — Set-Service (Windows)', url: `${PS}microsoft.powershell.management/set-service` },
   ],
   uname: [{ label: 'man7.org (Linux)', url: `${M1}uname.1.html` }],
   getcomputerinfo: [{ label: 'Microsoft Learn — Get-ComputerInfo (Windows)', url: `${PS}microsoft.powershell.management/get-computerinfo` }],

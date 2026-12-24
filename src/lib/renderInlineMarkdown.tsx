@@ -12,8 +12,8 @@ import type { ReactNode } from 'react';
  *
  * Scope is deliberately inline-only: no lists, headings, or links (lesson
  * structure uses dedicated `ContentBlock` types — tip/info/warning/code — for
- * those). Nested code inside bold (`` **`x`** ``) is rare; it falls back to
- * literal text inside the <strong> rather than nesting, which is acceptable.
+ * those). Nested code inside bold (`` **The tool: `x`.** ``) is a chip inside the
+ * <strong>, like anywhere else.
  *
  * Tokens that do not match either pattern render as plain <span> text, so a
  * stray single `*`, an unclosed `**`, or a lone backtick is shown verbatim
@@ -40,7 +40,7 @@ export function renderInlineMarkdown(text: string): ReactNode[] {
     if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
       return (
         <strong key={i} className="font-semibold text-[var(--github-text-primary)]">
-          {part.slice(2, -2)}
+          {renderInlineMarkdown(part.slice(2, -2))}
         </strong>
       );
     }
@@ -57,6 +57,6 @@ export function renderInlineMarkdown(text: string): ReactNode[] {
  */
 export function stripInlineMarkdown(text: string): string {
   return text.replace(INLINE_TOKEN_RX, (part) =>
-    part.startsWith('`') ? part.slice(1, -1) : part.slice(2, -2),
+    part.startsWith('`') ? part.slice(1, -1) : stripInlineMarkdown(part.slice(2, -2)),
   );
 }

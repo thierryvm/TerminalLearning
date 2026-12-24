@@ -1,3 +1,7 @@
+import { bootDate, computerInfo, runSystemInfo, uptimeRecord } from './machine';
+import { showColumns } from './psTable';
+import { runTestConnection, runTestNetConnection } from './reach';
+import { runService, SERVICE_CMDLETS } from './services';
 import { currentAccount } from './account';
 import { nodeAt } from './gitTree';
 import { UNIX_DEFAULT_PATH, varsForEnv } from './shellVars';
@@ -378,7 +382,7 @@ export function handleWindows(
           row('='.repeat(25), '='.repeat(8), '='.repeat(16), '='.repeat(11), '='.repeat(12)),
           row('System Idle Process', '0', 'Services', '0', '8 K'),
           row('System', '4', 'Services', '0', '7,484 K'),
-          ...tasklistRows(newState).map((p) => row(p.image, p.pid, 'Console', '1', p.image === 'node.exe' ? '4,096 K' : p.image === 'pwsh.exe' ? '2,048 K' : '8,192 K')),
+          ...tasklistRows(newState).map((p) => row(p.image, p.pid, 'Console', '1', p.kb ? `${p.kb.toLocaleString('en-US')} K` : p.image === 'node.exe' ? '4,096 K' : p.image === 'pwsh.exe' ? '2,048 K' : '8,192 K')),
         ].map((text) => ({ text, type: 'output' as const })),
         newState,
       };
@@ -744,6 +748,50 @@ export function handleWindows(
       return psResult(lines, after);
     }
 
+    // ── Services → services.ts ────────────────────────────────────────────────
+    case 'get-service':
+    case 'gsv':
+    case 'start-service':
+    case 'sasv':
+    case 'stop-service':
+    case 'spsv':
+    case 'restart-service':
+    case 'set-service': {
+      if (env !== 'windows') return null;
+      const { lines, state: after } = runService(newState, cmd, args);
+      return psResult(lines, after);
+    }
+
+    // ── The computer and its connection → machine.ts, reach.ts ────────────────
+    case 'systeminfo':
+      return env === 'windows' ? { ...runSystemInfo(newState, args), newState } : null;
+    case 'net':
+    case 'sc.exe':
+    case 'net.exe':
+      if (env !== 'windows') return null;
+      return psResult([{ text: `${cmd} n'est pas simulé ici. Pour les services : Get-Service, Start-Service, Stop-Service et Set-Service.`, type: 'info' }], newState);
+    case 'gin':
+    case 'get-computerinfo': {
+      if (env !== 'windows') return null;
+      const info = computerInfo(newState, args);
+      if (!('record' in info)) return psResult([info], newState);
+      const { record, whole } = info;
+      const lines = record.row.length ? showColumns([record]) : [];
+      return psResult([...lines.map((text): OutputLine => ({ text, type: 'output' })), ...(whole ? [{ text: '(simulation : un extrait, une vraie machine affiche plus de 150 lignes)', type: 'info' as const }] : [])], newState);
+    }
+    case 'get-uptime': {
+      if (env !== 'windows') return null;
+      const [option] = args;
+      if (option && !/^-s(?:i(?:n(?:c(?:e)?)?)?)?$/i.test(option)) return psResult([{ text: 'Ici, Get-Uptime se tape seul, ou avec -Since.', type: 'info' }], newState);
+      const { look } = uptimeRecord(newState);
+      const lines = option ? ['', dotnetDateFormat(bootDate(newState), 'dddd, MMMM d, yyyy h:mm:ss tt'), ''] : [...look!.head, look!.line, ''];
+      return psResult(lines.map((text): OutputLine => ({ text, type: 'output' })), newState);
+    }
+    case 'test-connection':
+    case 'test-netconnection':
+    case 'tnc':
+      return env === 'windows' ? psResult((cmd === 'test-connection' ? runTestConnection : runTestNetConnection)(newState, args).lines, newState) : null;
+
     case 'get-netipaddress':
     case 'get-netipconfiguration':
       return env === 'windows' ? psResult([{ text: `${cmd === 'get-netipaddress' ? 'Get-NetIPAddress' : 'Get-NetIPConfiguration'} n'est pas simulé ici. Essayez : ipconfig`, type: 'info' }], newState) : null;
@@ -881,6 +929,8 @@ export const WINDOWS_COMMANDS = new Set([
   'md',
   'get-acl', 'icacls', 'takeown', 'get-filehash', 'get-netfirewallprofile', 'set-netfirewallprofile',
   'get-netipaddress', 'get-netipconfiguration', 'get-netfirewallrule', 'new-netfirewallrule', 'set-netfirewallrule', 'enable-netfirewallrule', 'disable-netfirewallrule', 'remove-netfirewallrule',
+  ...SERVICE_CMDLETS,
+  'get-computerinfo', 'systeminfo', 'net', 'net.exe', 'sc.exe', 'gin', 'get-uptime', 'test-connection', 'test-netconnection', 'tnc',
   'get-psdrive', 'gdr', 'compress-archive', 'expand-archive',
   'get-nettcpconnection', 'get-winevent', 'format-hex', 'fhx', 'netstat', 'quser', 'query',
   'get-job', 'receive-job', 'stop-job', 'start-job',
