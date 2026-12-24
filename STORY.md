@@ -876,6 +876,12 @@ Thierry a ouvert le parcours « Enseignants et étudiants » et n'a pas compris 
 
 On avait mis deux publics dans un même titre, et aucun des deux ne s'y reconnaissait. Il en a tiré une règle simple : chacun doit savoir quoi faire, quand, et pourquoi. Le parcours est donc devenu celui des étudiants, et les enseignants ont reçu leur propre guide.
 
+### Une boîte aux lettres sans facteur (24 décembre 2026)
+
+Le bouton « Aide & feedback » existait depuis des mois. On pouvait y signaler un bug ou poser une question, et le message arrivait bien. Mais il n'y avait aucun moyen d'y répondre. Thierry a posé la question toute simple : on doit pouvoir prévenir que c'est pris en compte, non ?
+
+Il peut maintenant écrire sa réponse sous le signalement, et la personne la découvre en revenant sur le site, sans e-mail. En chemin, un détail est apparu : sur la page « Mes signalements », l'administrateur voyait ceux de tout le monde. C'est corrigé, « mes » veut de nouveau dire « les miens ».
+
 ---
 
 ## Épilogue ouvert

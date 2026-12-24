@@ -876,6 +876,12 @@ Thierry opened the “Teachers and students” path and could not work out what 
 
 We had put two audiences in one title, and neither recognised itself in it. He drew a simple rule from it: everyone must know what to do, when, and why. So the path became the students' own, and teachers got their own guide.
 
+### A letterbox with no postman (24 December 2026)
+
+The “Help & feedback” button had been there for months. People could report a bug or ask a question, and the message did arrive. But there was no way to answer it. Thierry asked the simplest question: surely we should be able to tell people we have taken it on?
+
+An administrator can now write a reply under the report, and the person finds it when they come back to the site, with no email. Along the way, a detail showed up: on the “My reports” page, the administrator saw everybody's. That is fixed, and “my” means “mine” again.
+
 ---
 
 ## Open epilogue
