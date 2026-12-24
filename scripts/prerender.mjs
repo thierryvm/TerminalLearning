@@ -23,7 +23,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'fs';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { createServer } from 'vite';
-import { ogPng } from './og-image.mjs';
+import { cardPng } from './og-hero.mjs';
 import { withHead, withBody, withSitemapUrls, withAlternates } from './prerender-html.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -45,12 +45,12 @@ async function main() {
     consoleError(...args);
   };
   try {
-    const { renderPages, renderHome, shareOf } = await vite.ssrLoadModule('/scripts/prerender-entry.tsx');
+    const { renderPages, renderHome, looseImages, shareOf } = await vite.ssrLoadModule('/scripts/prerender-entry.tsx');
     const extraSitemap = [];
     const home = renderHome('fr');
     writeFileSync(resolve(dist, 'index.html'), withBody(shell, home.body));
     console.log('prerender: / (home page)');
-    const images = [{ path: shareOf(home).image, card: home.card }];
+    const images = [{ path: shareOf(home).image, card: home.card }, ...looseImages()];
     let lessons = 0;
     for (const page of renderPages()) {
       const { seo, body, sitemap, listed, alternates, personal } = page;
@@ -71,7 +71,7 @@ async function main() {
     let bytes = 0;
     for (const { path, card } of images) {
       const file = resolve(dist, `.${path}`);
-      const png = ogPng(card);
+      const png = cardPng(card);
       bytes += png.length;
       mkdirSync(dirname(file), { recursive: true });
       writeFileSync(file, png);

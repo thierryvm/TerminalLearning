@@ -214,7 +214,7 @@ function renderUrl({ path, changefreq, priority, isLanding }) {
   const imageBlock = isLanding
     ? `
     <image:image>
-      <image:loc>${BASE}/og-image.png</image:loc>
+      <image:loc>${BASE}/og-image-v2.png</image:loc>
       <image:title>Terminal Learning — Apprends le terminal pas à pas</image:title>
       <image:caption>Maîtrise le terminal pas à pas, avec un terminal qui répond à pwd et ls</image:caption>
     </image:image>`

@@ -104,6 +104,7 @@ export function SupportSection({ copy }: { copy: (typeof LANDING_COPY)[Locale]['
 
         <p className="mt-12 text-center text-[var(--github-text-secondary)] text-sm md:text-base leading-relaxed text-pretty max-w-2xl mx-auto">
           {copy.freeStart}{' '}
+          <a href={copy.image} target="_blank" rel="noopener noreferrer" className={LINK}>{copy.imageLink}</a>,{' '}
           <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className={LINK}>{copy.star}</a>,{' '}
           <a href={`${REPO_URL}/issues`} target="_blank" rel="noopener noreferrer" className={LINK}>{copy.bug}</a>{' '}
           {copy.freeEnd}
