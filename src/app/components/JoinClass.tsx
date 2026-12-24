@@ -38,6 +38,7 @@ import { CheckCircle2, ChevronRight, School } from 'lucide-react';
 import { RequireAuth } from './auth/RequireAuth';
 import { Button } from './ui/button';
 import { Card } from './ui/card';
+import { PageHeading } from './PageHeading';
 import { Input } from './ui/input';
 import { useJoinClass } from '@/lib/hooks/useJoinClass';
 import { JOIN_COPY, localizeJoinError } from '../i18n/joinClass';
@@ -94,19 +95,7 @@ function JoinClassContent() {
         />
       </Helmet>
 
-      <header className="mb-6">
-        <div className="flex items-center gap-3 mb-3">
-          <span className="text-emerald-400" aria-hidden="true">
-            <School size={28} />
-          </span>
-          <h1 className="tl-display tl-display-lit text-2xl sm:text-3xl font-semibold">
-            {t.title}
-          </h1>
-        </div>
-        <p className="text-sm text-[var(--github-text-secondary)]">
-          {t.intro}
-        </p>
-      </header>
+      <PageHeading icon={School} title={t.title} intro={t.intro} />
 
       {result ? (
         <SuccessCard result={result} onReset={handleRetry} />
@@ -136,7 +125,7 @@ function JoinClassContent() {
               disabled={loading}
               autoFocus={queryCode.length === 0}
               aria-describedby={error ? 'join-error join-privacy' : 'join-helper join-privacy'}
-              className="font-mono"
+              className="min-h-11 font-mono"
             />
             <p
               id="join-helper"
@@ -231,7 +220,7 @@ function SuccessCard({ result, onReset }: SuccessCardProps) {
         <p className="text-xs text-[var(--github-text-secondary)]/70 font-mono mb-1">
           {t.joinedClass}
         </p>
-        <p className="text-base font-medium text-[var(--github-text-primary)]">
+        <p className="text-base font-medium text-[var(--github-text-primary)] break-words">
           {result.class_name}
         </p>
       </div>

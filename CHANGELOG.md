@@ -19,6 +19,18 @@
 
 ---
 
+## 🎛️ 24 décembre 2026 — Les pages de l'ombre passent à la lumière
+
+*Panneau administrateur · Moodle · profil · paramètres IA · signalements · français et anglais*
+
+**Le défi :** le tableau de bord et les leçons avaient leur nouvelle allure, mais les pages qu'on ouvre moins souvent gardaient l'ancienne : cartes grises, titres sans repère, écran d'administration en blocs serrés.
+
+**La décision :** reprendre le style existant sans en inventer un autre. Un seul composant dessine maintenant le titre de ces pages, avec son icône éclairée. Le panneau administrateur montre ses chiffres en grand et ses leçons les plus suivies en barres. Relier un Moodle se lit en trois étapes numérotées. Dans le formulaire de signalement, les boutons sont plus grands sous le doigt.
+
+**L'impact :** aucune fonction n'a été retirée, et aucune de ces pages ne déborde de l'écran, de 320 à 1440 pixels de large.
+
+---
+
 ## 🧭 24 décembre 2026 — Un parcours pour les élèves, un guide pour les profs
 
 *Débuter ses études en informatique · Guide pour les enseignants · français et anglais*
@@ -28,6 +40,8 @@
 **La décision :** deux publics, deux pages. Le parcours s'appelle maintenant « Débuter ses études en informatique » et dit dès le début quoi faire, quand et pourquoi. Les sept autres parcours reçoivent le même encart, qui dit aussi ce qu'ils n'apprennent pas. Une nouvelle page, [Utiliser Terminal Learning avec sa classe](https://terminallearning.dev/guide-enseignant), accompagne les enseignants de la préparation du premier cours à l'évaluation. L'adresse du parcours, ses leçons, ses épreuves et la progression des élèves ne changent pas. Au passage, l'étape « Évalue » du guide de démarrage d'une classe n'est plus annoncée « Bientôt » : elle fonctionne.
 
 **L'impact :** chacun trouve la page faite pour lui, et un test vérifie que les boutons cités dans le guide existent à l'écran.
+
+---
 
 ## 🏫 23 décembre 2026 — Moodle ouvert, en phase d'essai
 

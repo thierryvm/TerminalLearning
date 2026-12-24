@@ -13,14 +13,15 @@
  */
 import { useNoIndex } from '@/app/hooks/useNoIndex';
 import { Helmet } from 'react-helmet-async';
-import { CheckCircle2, ImageIcon, Inbox } from 'lucide-react';
+import { CheckCircle2, ImageIcon, Inbox, LifeBuoy } from 'lucide-react';
 
 import { RequireAuth } from '../auth/RequireAuth';
 import { Badge } from '../ui/badge';
 import { Card } from '../ui/card';
+import { PageHeading, accentStyle } from '../PageHeading';
 import { useMySupportTickets } from '@/lib/hooks/useMySupportTickets';
 import type { SupportTicket } from '@/lib/hooks/useSupportTickets';
-import { TICKET_STATUS_BADGE } from '@/lib/support/ticketDisplay';
+import { TICKET_STATUS_ACCENT, TICKET_STATUS_BADGE } from '@/lib/support/ticketDisplay';
 import { ACCOUNT_COPY, formatTicketDate, localizeAccountError } from '@/app/i18n/account';
 import { useLocale } from '@/app/i18n/locale';
 
@@ -41,18 +42,13 @@ function MySupportTicketsContent() {
   const t = ACCOUNT_COPY[locale].tickets;
 
   return (
-    <main className="flex-1 w-full px-6 py-10 max-w-3xl mx-auto">
+    <main className="flex-1 w-full px-6 py-8 max-w-4xl mx-auto">
       <Helmet>
         <title>{t.pageTitle}</title>
         {/* Private user page — never index. */}
       </Helmet>
 
-      <header className="mb-6">
-        <h1 className="text-xl font-semibold text-[var(--github-text-primary)]">{t.heading}</h1>
-        <p className="mt-1 text-sm text-[var(--github-text-secondary)]">
-          {t.intro}
-        </p>
-      </header>
+      <PageHeading icon={LifeBuoy} title={t.heading} intro={t.intro} />
 
       <div aria-live="polite" aria-busy={loading}>
         {error && (
@@ -69,8 +65,8 @@ function MySupportTicketsContent() {
           <p className="text-sm text-[var(--github-text-secondary)] font-mono">{t.loading}</p>
         ) : tickets.length === 0 ? (
           <Card variant="tl-surface" className="px-5 py-10 text-center gap-3">
-            <span className="text-emerald-400 mx-auto" aria-hidden="true">
-              <Inbox size={28} />
+            <span className="tl-icon-tile mx-auto size-11" aria-hidden="true">
+              <Inbox size={22} />
             </span>
             <p className="text-sm text-[var(--github-text-primary)]">
               {t.empty}
@@ -97,7 +93,7 @@ function MyTicketCard({ ticket }: { ticket: SupportTicket }) {
   const locale = useLocale();
   const t = ACCOUNT_COPY[locale].tickets;
   return (
-    <Card variant="tl-surface" className="px-5 py-4 gap-3">
+    <Card variant="tl-surface" className="tl-accent-top px-5 py-4 gap-3" style={accentStyle(TICKET_STATUS_ACCENT[ticket.status])}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2 min-w-0">
           <Badge variant="pill-muted">{t.types[ticket.type]}</Badge>

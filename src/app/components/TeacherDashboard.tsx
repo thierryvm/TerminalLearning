@@ -36,6 +36,7 @@ import { ClassCard } from './teacher/ClassCard';
 import { CreateClassForm } from './teacher/CreateClassForm';
 import { Button } from './ui/button';
 import { Card } from './ui/card';
+import { PageHeading } from './PageHeading';
 import { CLASS_GUIDE_LINK, CLASS_GUIDE_PATH } from '@/app/i18n/classGuideLink';
 import { useLocale } from '@/app/i18n/locale';
 import { localizePath } from '@/app/i18n/paths';
@@ -82,22 +83,21 @@ function TeacherDashboardContent() {
         />
       </Helmet>
 
-      <header className="mb-6 flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="tl-display tl-display-lit text-2xl sm:text-3xl font-semibold mb-2">
-            {page.heading}
-          </h1>
-          <p className="text-sm text-[var(--github-text-secondary)]">
+      <PageHeading
+        icon={School}
+        title={page.heading}
+        intro={
+          <>
             {page.intro}
-          </p>
-          <Link
-            to={localizePath(CLASS_GUIDE_PATH, locale)}
-            className="inline-flex items-center min-h-11 text-sm text-emerald-400 hover:text-emerald-300 underline underline-offset-2"
-          >
-            {CLASS_GUIDE_LINK[locale]}
-          </Link>
-        </div>
-        {!isCreating && (
+            <Link
+              to={localizePath(CLASS_GUIDE_PATH, locale)}
+              className="flex w-fit items-center min-h-11 text-emerald-400 hover:text-emerald-300 underline underline-offset-2"
+            >
+              {CLASS_GUIDE_LINK[locale]}
+            </Link>
+          </>
+        }
+        action={!isCreating && (
           <Button
             type="button"
             variant="emerald-soft"
@@ -108,7 +108,7 @@ function TeacherDashboardContent() {
             {page.create}
           </Button>
         )}
-      </header>
+      />
 
       <CreateClassForm
         isOpen={isCreating}
@@ -161,7 +161,7 @@ function TeacherDashboardContent() {
           )}
 
           <section aria-labelledby="how-heading" className="mb-8">
-            <h2 id="how-heading" className="text-xs text-[var(--github-text-secondary)] uppercase tracking-widest font-mono mb-3 px-1">
+            <h2 id="how-heading" className="text-lg font-semibold text-[var(--github-text-primary)] mb-3">
               {t.howHeading}
             </h2>
             <ul className="grid grid-cols-1 sm:grid-cols-3 gap-3">

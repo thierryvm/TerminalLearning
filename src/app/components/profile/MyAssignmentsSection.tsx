@@ -7,10 +7,11 @@
  */
 import { useMemo } from 'react';
 import { Link } from 'react-router';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ClipboardList } from 'lucide-react';
 
 import { Badge } from '../ui/badge';
 import { Card } from '../ui/card';
+import { TileHeading } from '../PageHeading';
 import { Progress } from '../ui/progress';
 import { findCareerPath } from '@/app/data/careerPaths';
 import { ASSIGNMENTS_COPY } from '@/app/i18n/assignments';
@@ -22,9 +23,6 @@ import { curriculum } from '@/app/data/curriculum';
 import { useProgress } from '@/app/context/ProgressContext';
 import { useMyAssignments, type MyAssignment } from '@/lib/hooks/useMyAssignments';
 import { daysUntil, dueLabel, formatDueDay, myAssignmentProgress } from '@/lib/teacher/assignments';
-
-const headingClass =
-  'text-sm font-medium text-[var(--github-text-secondary)] font-mono uppercase tracking-wider mb-3';
 
 export function MyAssignmentsSection() {
   const { loading, failed, assignments } = useMyAssignments();
@@ -50,9 +48,7 @@ function AssignmentList({ failed, assignments }: { failed: boolean; assignments:
 
   return (
     <section className="mb-8" aria-labelledby="profile-assignments-heading">
-      <h2 id="profile-assignments-heading" className={headingClass}>
-        {t.myHeading}
-      </h2>
+      <TileHeading id="profile-assignments-heading" icon={ClipboardList} accent="sky" title={t.myHeading} />
       {failed ? (
         <p role="alert" className="text-sm text-[var(--github-red)]">
           {t.myLoadError}
@@ -69,7 +65,7 @@ function AssignmentList({ failed, assignments }: { failed: boolean; assignments:
               <li key={a.id}>
                 <Card variant="tl-surface" className="px-5 py-4 gap-3">
                   <div className="min-w-0">
-                    <p className="text-xs text-[var(--github-text-secondary)]">{a.className}</p>
+                    <p className="text-xs text-[var(--github-text-secondary)] break-words">{a.className}</p>
                     <h3 className="text-base font-medium text-[var(--github-text-primary)] break-words">
                       <Link to={localizePath(`/parcours/${path.slug}`, locale)} className="hover:text-emerald-400 underline underline-offset-2">
                         {path.title}
