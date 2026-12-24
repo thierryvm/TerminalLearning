@@ -472,7 +472,8 @@
 
   /* Support section: two doors, a warm one for a coffee and a pink one for sponsors.
      The accent comes from a class, not an inline style, so the prerendered page has it too. */
-  .tl-support-coffee { --tl-accent: #fbbf24; }
+  /* The cup follows the chosen system, like the terminal; lightened so its text stays readable. */
+  .tl-support-coffee { --tl-accent: color-mix(in srgb, var(--env-glow) 66%, white); }
   .tl-support-heart { --tl-accent: #f472b6; }
   .tl-support-art {
     color: var(--tl-accent);

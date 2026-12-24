@@ -13,7 +13,7 @@
 
 **La décision :** une seule invitation, tout en bas de la page d'accueil. Elle dit d'abord que les leçons restent ouvertes à tous, puis à quoi sert un soutien : du temps, des outils, la suite. Pas de fenêtre qui surgit, pas de compteur, aucune demande pendant une leçon.
 
-**L'impact :** deux liens, vers Ko-fi et GitHub Sponsors, et une place égale pour ceux qui aident sans argent. Rien n'est chargé depuis ces services avant le clic, et la page de confidentialité l'explique.
+**L'impact :** deux liens, vers Ko-fi et GitHub Sponsors, et une place égale pour ceux qui aident sans argent. La tasse prend la couleur du système choisi, comme le terminal. Rien n'est chargé depuis ces services avant le clic, et la page de confidentialité l'explique.
 
 ## ⚡ 24 décembre 2026 — Des pages qui gardent leurs fichiers
 

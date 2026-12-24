@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import funding from '~/.github/FUNDING.yml?raw';
@@ -39,4 +41,9 @@ describe.each<Locale>(['fr', 'en'])('SupportSection (%s)', (locale) => {
 it('the Sponsor button of GitHub points to the same two accounts', () => {
   expect(funding).toMatch(/^github: \[thierryvm\]$/m);
   expect(funding).toMatch(/^ko_fi: thierryvm$/m);
+});
+
+it('the cup takes the colour of the chosen system', () => {
+  const css = readFileSync(resolve(__dirname, '../styles/theme.css'), 'utf8');
+  expect(css).toMatch(/\.tl-support-coffee \{ --tl-accent: [^}]*var\(--env-glow\)/);
 });
