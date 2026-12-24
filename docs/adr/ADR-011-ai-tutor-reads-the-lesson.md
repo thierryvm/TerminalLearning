@@ -16,6 +16,16 @@ Le tuteur ne recevait que le titre de la leçon. Il refusait le « code offensif
 4. **Modèles** : Sonnet 5.6 par défaut, Haiku 5.5 (économique), Opus 5.6 ; Gemini 3.8 Flash remplace 3.6. Un choix enregistré suit sa famille.
 5. **Panneau** : modal plein écran sur téléphone seulement. Ailleurs la page reste lisible et utilisable ; à partir de 1536 px, elle se resserre pour lui faire une colonne.
 
+## Suite : prompt `tutor/v1.3.0` (24 décembre 2026)
+
+Python, les éditeurs plein écran et la plupart des missions (aucune commande donnée) sont arrivés après la v1.2.0. Contrôle sur les 134 leçons, en français et en anglais, pour les trois systèmes : le tuteur reçoit bien chaque théorie et chaque énoncé, sans coupure. Ses consignes, elles, avaient trois trous :
+
+- Python et les éditeurs (nano, vim, edit) n'étaient cités nulle part, il pouvait donc refuser d'en parler. Ils sont maintenant dans son périmètre.
+- Seule « la commande complète » était interdite. La ligne corrigée d'un programme ou d'un réglage, et la suite de touches qui résout l'étape dans un éditeur, le sont aussi, même morceau par morceau. Enregistrer ou quitter un éditeur s'explique librement. L'interdiction des attaques prêtes à l'emploi nomme aussi les scripts et les programmes.
+- Dans une mission, il nomme la commande en dernier recours, après le but et la notion à relire.
+
+Les cibles fictives sont toutes les adresses en `.example` des leçons, pas seulement `boulangerie.example`.
+
 ## Risques résiduels
 
 - Un prompt n'est pas une barrière technique : un élève obstiné peut obtenir une commande d'un modèle. Les réussites qui comptent (épreuves) sont vérifiées par le serveur, pas par le tuteur.

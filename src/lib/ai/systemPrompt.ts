@@ -44,15 +44,17 @@
  * December 2026 (ADR-011):
  *  - student → tutor/v1.2.0: knows the Offensive security lessons, never gives
  *    the solution of the current exercise or of an exam.
+ *  - student → tutor/v1.3.0: knows the Python lesson, the editors and the
+ *    missions; a corrected program or file counts as a solution too.
  *  - teacher → teacher/v1.1.0: knows assignments, evaluations, certificates.
  */
 
-import { buildTutorPromptV1_2_0 } from './prompts/tutor-v1.2.0';
+import { buildTutorPromptV1_3_0 } from './prompts/tutor-v1.3.0';
 import { buildTeacherPromptV1_1_0 } from './prompts/teacher-v1.1.0';
 import { buildAdminPromptV1_0_0 } from './prompts/admin-v1.0.0';
 import { buildSuperadminPromptV1_0_1 } from './prompts/superadmin-v1.0.1';
 
-export const TUTOR_PROMPT_VERSION = 'tutor/v1.2.0';
+export const TUTOR_PROMPT_VERSION = 'tutor/v1.3.0';
 export const TEACHER_PROMPT_VERSION = 'teacher/v1.1.0';
 export const ADMIN_PROMPT_VERSION = 'admin/v1.0.0';
 export const SUPERADMIN_PROMPT_VERSION = 'superadmin/v1.0.1';
@@ -132,6 +134,6 @@ export function getSystemPrompt(opts: SystemPromptOpts): string {
       return buildSuperadminPromptV1_0_1(opts.lang);
     case 'student':
     default:
-      return buildTutorPromptV1_2_0(opts.lang, opts.mode);
+      return buildTutorPromptV1_3_0(opts.lang, opts.mode);
   }
 }

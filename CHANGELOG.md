@@ -5,6 +5,16 @@
 
 ---
 
+## 🤖 24 décembre 2026 — Le tuteur connaît les nouvelles leçons
+
+*Tuteur IA · Python, éditeurs, missions · français et anglais*
+
+**Le défi :** Python, les éditeurs de texte plein écran et la plupart des missions, où aucune commande n'est donnée, sont arrivés après la dernière mise à jour du tuteur. Il recevait bien le texte de ces leçons, mais ses consignes n'en parlaient pas : il pouvait refuser une question sur Python, ou réparer le programme à la place de l'élève.
+
+**La décision :** Python et les éditeurs font partie de ses sujets. La solution d'un exercice n'est plus seulement une commande : il ne doit pas donner non plus la ligne corrigée d'un programme, ni les touches qui résolvent l'étape dans un éditeur. Dans une mission, il donne d'abord le but et la notion à relire.
+
+**L'impact :** un test vérifie que le tuteur reçoit la théorie, l'énoncé et les étapes de chaque leçon, sans coupure ni indice, dans les deux langues et pour les trois systèmes. Une consigne n'est pas une barrière : les épreuves restent vérifiées par le serveur, pas par le tuteur.
+
 ## ☕ 24 décembre 2026 — Soutenir, si l'envie est là
 
 *Page d'accueil · Ko-fi · GitHub Sponsors · français et anglais*

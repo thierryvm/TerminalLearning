@@ -5,6 +5,16 @@
 
 ---
 
+## 🤖 24 December 2026 — The tutor knows the new lessons
+
+*AI tutor · Python, editors, missions · French and English*
+
+**The challenge:** Python, the full-screen text editors and most of the missions, where no command is given, came after the last update of the tutor. It did receive the text of these lessons, but its instructions said nothing about them: it could refuse a question about Python, or repair the program in the learner's place.
+
+**The decision:** Python and the editors are part of its topics. The solution of an exercise is no longer only a command: it must not give the corrected line of a program either, nor the keys that solve the step in an editor. In a mission, it first gives the goal and the notion to read again.
+
+**The impact:** a test checks that the tutor receives the theory, the statement and the steps of every lesson, with no cut and no hint, in both languages and for the three systems. An instruction is not a barrier: exams are still checked by the server, not by the tutor.
+
 ## ☕ 24 December 2026 — Support, if you feel like it
 
 *Home page · Ko-fi · GitHub Sponsors · French and English*
