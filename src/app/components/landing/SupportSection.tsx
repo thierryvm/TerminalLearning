@@ -10,7 +10,7 @@ const REPO_URL = 'https://github.com/thierryvm/TerminalLearning';
 
 const USE_ICONS = [Clock, Wrench, Sprout];
 
-const LINK = 'text-emerald-400 hover:text-emerald-300 underline underline-offset-2 decoration-emerald-400/40 hover:decoration-emerald-300 transition-colors rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60';
+const LINK = 'text-emerald-400 hover:text-emerald-300 underline underline-offset-2 decoration-emerald-400/40 hover:decoration-emerald-300 transition-colors rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--github-bg)]';
 
 /** A cup with three wisps of steam. */
 function CoffeeArt() {
@@ -48,8 +48,8 @@ function HeartArt() {
 export function SupportSection({ copy }: { copy: (typeof LANDING_COPY)[Locale]['support'] }) {
   const onPointerMove = usePointerSpotlight<HTMLDivElement>('.tl-module');
   const doors = [
-    { ...copy.kofi, href: KOFI_URL, accent: 'tl-support-coffee', art: <CoffeeArt /> },
-    { ...copy.sponsors, href: SPONSORS_URL, accent: 'tl-support-heart', art: <HeartArt /> },
+    { ...copy.kofi, id: 'soutenir-kofi', href: KOFI_URL, accent: 'tl-support-coffee', art: <CoffeeArt /> },
+    { ...copy.sponsors, id: 'soutenir-sponsors', href: SPONSORS_URL, accent: 'tl-support-heart', art: <HeartArt /> },
   ];
 
   return (
@@ -65,7 +65,7 @@ export function SupportSection({ copy }: { copy: (typeof LANDING_COPY)[Locale]['
         <div className="tl-modules grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5" onPointerMove={onPointerMove}>
           {doors.map((door) => (
             <a
-              key={door.href}
+              key={door.id}
               href={door.href}
               target="_blank"
               rel="noopener noreferrer"

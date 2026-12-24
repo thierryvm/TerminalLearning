@@ -476,7 +476,8 @@
   .tl-support-heart { --tl-accent: #f472b6; }
   .tl-support-art {
     color: var(--tl-accent);
-    filter: drop-shadow(0 0 18px color-mix(in srgb, var(--tl-accent) 45%, transparent));
+    /* A still light behind the drawing: a filter would be repainted at every frame of the animation. */
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--tl-accent) 22%, transparent), transparent);
   }
   .tl-support-cta {
     color: var(--tl-accent);
@@ -490,22 +491,29 @@
     }
   }
   @keyframes tl-steam {
-    0%   { transform: translateY(3px); opacity: 0; }
-    35%  { opacity: 0.9; }
-    100% { transform: translateY(-5px); opacity: 0; }
+    0%, 100% { transform: translateY(0); opacity: 0.7; }
+    55% { transform: translateY(-5px); opacity: 0; }
+    56% { transform: translateY(4px); opacity: 0; }
   }
   @keyframes tl-heartbeat {
     0%, 28%, 100% { transform: scale(1); }
     8%, 20% { transform: scale(1.09); }
     14% { transform: scale(1.02); }
   }
-  .tl-support-steam { opacity: 0.6; }
+  .tl-support-coffee:active .tl-support-cta,
+  .tl-support-heart:active .tl-support-cta {
+    background-color: color-mix(in srgb, var(--tl-accent) 26%, transparent);
+  }
+  .tl-support-steam { opacity: 0.7; }
   .tl-support-beat { transform-box: fill-box; transform-origin: center; }
   @media (prefers-reduced-motion: no-preference) {
-    .tl-support-steam { animation: tl-steam 3.6s ease-in-out infinite; }
-    .tl-support-steam:nth-of-type(2) { animation-delay: 0.7s; }
-    .tl-support-steam:nth-of-type(3) { animation-delay: 1.4s; }
-    .tl-support-beat { animation: tl-heartbeat 3.2s ease-in-out infinite; }
+    /* Twice when the section appears, under 5 seconds (WCAG 2.2.2), then only under the pointer or the focus. */
+    .animate-fade-in .tl-support-steam { animation: tl-steam 2s ease-in-out 2; }
+    .animate-fade-in .tl-support-beat { animation: tl-heartbeat 2.4s ease-in-out 2; }
+    .tl-module:is(:hover, :focus-visible) .tl-support-steam { animation: tl-steam 2.4s ease-in-out infinite; }
+    .tl-module:is(:hover, :focus-visible) .tl-support-beat { animation: tl-heartbeat 1.8s ease-in-out infinite; }
+    .tl-module .tl-support-art .tl-support-steam:nth-of-type(2) { animation-delay: 0.4s; }
+    .tl-module .tl-support-art .tl-support-steam:nth-of-type(3) { animation-delay: 0.8s; }
   }
 
   /* Career paths: a route with numbered stops, in a card lit from below like the hero terminal. */
