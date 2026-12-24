@@ -21,6 +21,7 @@
 - [ ] Tested in browser (Vercel preview or localhost)
 - [ ] No new `any` types introduced
 - [ ] No secrets in code
+- [ ] Public texts up to date (a `feat` PR: changelog, story, README or roadmap; CI checks it)
 
 ## Related issues
 

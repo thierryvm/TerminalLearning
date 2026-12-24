@@ -122,10 +122,10 @@ Full security policy and vulnerability reporting: [SECURITY.md](SECURITY.md). In
 | **Phase 4** | ✅ Done | Curriculum v2 + multi-environment selection + terminal profiles |
 | **Phase 5** | 🔄 In progress | Curriculum expansion: 19 modules, 134 lessons, 4,000+ unit tests, plus Playwright E2E on desktop, tablet and mobile |
 | **Phase 5.5** | ✅ Done | Terminal Sentinel — automated security & content audit agents |
-| **Phase 7** | ✅ Done | RBAC — student / teacher / institution_admin / super_admin roles |
+| **Phase 7** | 🔄 In progress | Roles and member space — student / teacher / institution_admin / super_admin roles, profile, certificates and evaluations are live; stats and badges are planned |
 | **Phase 7b** | ✅ Done | AI Tutor V1 — optional BYOK contextual tutor (OpenRouter / Anthropic / Gemini), client-side keys, live in production |
 | **Phase 7c** | 🔄 Trial phase | LTI 1.3 (Moodle first) — open in production since 23 December 2026: verified launch, account and course-to-class linking, grades back to the Moodle gradebook; a trial on a real Moodle comes next |
-| **B2B classroom** | ✅ Done | Teacher class management + invitation codes, student enrollment, career paths as assignments, progress and evaluations, institution-admin teacher approval, in-app support tickets with written replies |
+| **B2B classroom** | ✅ Done | Teacher class management + invitation codes, student enrollment, career paths as assignments, progress and evaluations, institution-admin teacher approval |
 | **Verified progress** | ✅ Done | Lessons replayed by the server, public certificates, with the career path levels passed |
 | **Career path exams** | ✅ Done | Three levels for each of the 8 career paths, on random data, replayed by the server |
 | **Reference** | ✅ Done | Unified command reference (`/app/reference`) — single source of truth, per-OS variants + official documentation links |
@@ -134,7 +134,7 @@ Full security policy and vulnerability reporting: [SECURITY.md](SECURITY.md). In
 | **Security** | ✅ Done | Post-Phase 7 hardening — CSP, SHA-pinned CI, credential rotation, audit agents |
 | **Maintenance** | 🔄 Ongoing | Security audits (OWASP/CSP/RLS), Sentry monitoring, dependency updates |
 | **Phase 6** | 🔮 Planned | Terminal multi-session (tabs) |
-| **Phase 8** | 🔄 In progress | Member space — profile, certificates and evaluations are live; stats and badges are planned |
+| **Phase 8** | ✅ Done | Ticket system — reports sent from the app, with written replies |
 | **Phase 9** | 🔄 In progress | Admin panel — usage figures, a year of activity, user reports and school Moodle registration are live for the maintainer; the security center is planned |
 | **Phase 10** | 🔮 Planned | Automated content — new commands unlocked every 2 weeks |
 

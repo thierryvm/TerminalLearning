@@ -246,7 +246,7 @@ security_reports (id, run_at, score int, findings jsonb, component text)
 | 5 | 🔄 | Curriculum expansion — 19 modules, 134 lessons |
 | 5.5 | ✅ | Terminal Sentinel — automated security audit (THI-36, PR #90) |
 | 6 | 🔮 | Terminal multi-session (tabs) |
-| 7 | ✅ | Full RBAC — student/teacher/institution/admin + RLS (THI-37, PR #92) |
+| 7 | 🔄 | Member space, full RBAC — student/teacher/institution/admin + RLS (THI-37, PR #92) |
 | 7c | 🔄 | LTI 1.3, Moodle first — open in production since 23 December 2026, trial on a real Moodle to come |
 | 8 | ✅ | Ticket system — in-app reports with written replies |
 | 9 | 🔄 | Admin Panel — usage, activity, reports and Moodle registration live; Security Center planned |
