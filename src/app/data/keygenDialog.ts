@@ -15,7 +15,12 @@ export interface Question {
 }
 
 /** What to print, then either the next question or the finished command. */
-export type Turn = { said: OutputLine[] } & ({ ask: Question; done?: undefined } | { done: CommandOutput; ask?: undefined });
+export type Turn = { said: OutputLine[] } & ({ ask: Question; done?: undefined } | {
+  done: CommandOutput;
+  ask?: undefined;
+  /** The line with the answers in it, for what replays it; the line as typed when absent. */
+  typed?: string;
+});
 
 const out = (text: string): OutputLine => ({ text, type: 'output' });
 /** `ssh-keygen` alone: in a longer line the questions are not asked. */

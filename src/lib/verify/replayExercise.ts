@@ -46,6 +46,7 @@ import { curriculum, type EnvId, type Exercise } from '@/app/data/curriculum';
 import { progressExercise } from '@/app/data/exerciseSteps';
 import { withAccount } from '@/app/data/commands/account';
 import { stripComment } from '@/app/data/commands/shellSyntax';
+import { splitKeys } from '@/app/data/editor/keys';
 import { createInitialState, processCommand, type TerminalState } from '@/app/data/terminalEngine';
 
 export const REPLAY_LIMITS = {
@@ -121,7 +122,8 @@ export function replayExercise(
     if (completedAt < 0 && !out.clear) {
       const progress = progressExercise(exercise, step, {
         // The exercise judges what ran: a comment is not part of the command.
-        command: stripComment(typed.trim(), env),
+        // Nor are the keys pressed in an editor, as on the page.
+        command: stripComment(splitKeys(typed).command.trim(), env),
         env,
         state: out.newState,
         prevState: state,

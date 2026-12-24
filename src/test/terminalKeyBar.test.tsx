@@ -40,10 +40,13 @@ describe('TerminalKeyBar (THI-307)', () => {
     expect(keys[0]).toBe('|');
   });
 
+  // What is typed in an editor follows ⌨, with its keys between angle brackets (<End>, <^X>): they have their own buttons.
+  const typed = (step: string) => step.replace(/ ⌨.*$/, (keys) => keys.slice(2).replace(/<[^>]+>/g, ''));
+
   // Letters, digits, spaces, `.` and `,` are one tap away on every phone keyboard.
   it.each(ENVS)('has a key for every special character the %s exercises need', (env) => {
     const missing = Object.entries(LESSON_SOLUTIONS).flatMap(([lesson, solution]) =>
-      [...new Set((solution[env] ?? solution.all ?? []).join(''))]
+      [...new Set((solution[env] ?? solution.all ?? []).map(typed).join(''))]
         .filter((char) => !/[\p{L}\d .,]/u.test(char) && !INSERT_KEYS[env].includes(char))
         .map((char) => `${lesson}: ${char}`),
     );

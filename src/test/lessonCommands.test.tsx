@@ -10,7 +10,7 @@ import { LocaleProvider } from '../app/i18n/locale';
 
 /** Commands no lesson teaches yet: a new command joins a lesson, or this list on purpose. */
 const WITHOUT_LESSON = [
-  'clear_cls', 'tree', 'strings', 'xxd', 'xargs', 'date', 'open', 'pbcopy_pbpaste', 'brew', 'winget',
+  'clear_cls', 'strings', 'xxd', 'xargs', 'date', 'open', 'pbcopy_pbpaste',
   'printenv', 'git_cherry_pick',
 ];
 

@@ -11,7 +11,7 @@ Terminal Learning is a beginner-friendly educational web app built with React an
 - **License**: Open source (MIT)
 - **Stack**: Vite 8, React 19, TypeScript strict, Tailwind CSS v4, Supabase, Vercel
 
-## Curriculum (18 modules, 119 lessons)
+## Curriculum (19 modules, 125 lessons)
 
 ### Module 1 — Navigation
 `pwd`, `ls`, `ls -la`, `cd`, command anatomy (`-l`/`--long`, `--`, `man ls`) — moving through the file system and reading any command
@@ -120,7 +120,16 @@ Make the terminal your own, open to everyone from the start: aliases, the prompt
 - https://terminallearning.dev/app/learn/depannage/services
 - https://terminallearning.dev/app/learn/depannage/mission-poste
 
-### Module 13 — Git Fondamentaux
+### Module 13 — Administrer un système
+`apt`, `brew`, `winget`, `adduser`, `passwd`, `usermod`, `icacls`, `nano`, `vim`, `edit` — install and update software, manage accounts and groups, share a folder, change a setting in a terminal editor, with a final mission
+- https://terminallearning.dev/app/learn/administrer/paquets
+- https://terminallearning.dev/app/learn/administrer/comptes
+- https://terminallearning.dev/app/learn/administrer/groupes
+- https://terminallearning.dev/app/learn/administrer/editeur-nano
+- https://terminallearning.dev/app/learn/administrer/editeur-vim
+- https://terminallearning.dev/app/learn/administrer/mission-systeme
+
+### Module 14 — Git Fondamentaux
 `git init`, `git config`, `git add`, `git commit`, `git status`, `git log`, `git diff`, `.gitignore`, `git restore`, `git reset`, branches, merge, `git stash`, `git show`, `git tag`
 - https://terminallearning.dev/app/learn/git/git-init
 - https://terminallearning.dev/app/learn/git/git-config
@@ -133,7 +142,7 @@ Make the terminal your own, open to everyone from the start: aliases, the prompt
 - https://terminallearning.dev/app/learn/git/git-stash
 - https://terminallearning.dev/app/learn/git/git-history
 
-### Module 14 — GitHub & Collaboration
+### Module 15 — GitHub & Collaboration
 `git remote`, `git push`, `git pull`, `git fetch`, `git clone`, pull requests, merge strategies, merge conflicts, GitHub Actions
 - https://terminallearning.dev/app/learn/github-collaboration/git-remote
 - https://terminallearning.dev/app/learn/github-collaboration/git-push-pull
@@ -143,7 +152,7 @@ Make the terminal your own, open to everyone from the start: aliases, the prompt
 - https://terminallearning.dev/app/learn/github-collaboration/conflicts
 - https://terminallearning.dev/app/learn/github-collaboration/github-actions
 
-### Module 15 — L'IA comme outil dev
+### Module 16 — L'IA comme outil dev
 `ai-help` and 11 sub-commands: capabilities, limits, prompts, context, validate, debug, security, Claude CLI, professions, posture, workflow — how to use AI as an amplifier (not a crutch), write better prompts, validate generated code, avoid common pitfalls
 - https://terminallearning.dev/app/learn/ia-dev/ia-dev-intro
 - https://terminallearning.dev/app/learn/ia-dev/ia-dev-capacites
@@ -158,7 +167,7 @@ Make the terminal your own, open to everyone from the start: aliases, the prompt
 - https://terminallearning.dev/app/learn/ia-dev/ia-dev-posture
 - https://terminallearning.dev/app/learn/ia-dev/ia-dev-workflow
 
-### Module 16 — Sécurité offensive
+### Module 17 — Sécurité offensive
 Attack to defend better, on simulated machines only: the legal frame and the method of a penetration test (written permission, scope, test log), reconnaissance (`id`, `/etc/passwd`, `/etc/os-release`, `whoami`, `Get-Process`), the hunt for forgotten secrets (`find -name "*.bak"`, `grep -ri`, `Select-String`), encoding, hashing and encryption (`base64`, `sha256sum`), privilege escalation, the web on the command line (`curl -I`), hardening and the final report, each finding followed by its fix
 - https://terminallearning.dev/app/learn/securite-offensive/methode-pentest
 - https://terminallearning.dev/app/learn/securite-offensive/reconnaissance
@@ -169,7 +178,7 @@ Attack to defend better, on simulated machines only: the legal frame and the met
 - https://terminallearning.dev/app/learn/securite-offensive/durcir-une-machine
 - https://terminallearning.dev/app/learn/securite-offensive/rapport-pentest
 
-### Module 17 — Journaux et détection
+### Module 18 — Journaux et détection
 The defender's side, on simulated machines only: read a system log (`journalctl`, `Get-WinEvent`), find who logged in (`who`, `last`), count and rank a brute-force attack (`grep -oE`, `sort`, `uniq -c`), follow a visitor through a web access log, then lead a complete investigation and seal the evidence (`sha256sum`)
 - https://terminallearning.dev/app/learn/journaux/lire-un-journal
 - https://terminallearning.dev/app/learn/journaux/connexions
@@ -177,7 +186,7 @@ The defender's side, on simulated machines only: read a system log (`journalctl`
 - https://terminallearning.dev/app/learn/journaux/journal-web
 - https://terminallearning.dev/app/learn/journaux/mission-enquete
 
-### Module 18 — Sécurité réseau
+### Module 19 — Sécurité réseau
 What a machine shows to the network, on simulated machines only: read its addresses and gateway (`ip`, `ifconfig`, `ipconfig`), tell an exposed port from a private one (`ss`, `lsof`, `Get-NetTCPConnection`), check an SPF record and spot a lookalike domain (`dig`, `Resolve-DnsName`), compare server fingerprints (`ssh-keyscan`, `ssh-keygen -lf`), set a firewall (`ufw`, `New-NetFirewallRule`), then lead a small audit
 - https://terminallearning.dev/app/learn/securite-reseau/adresses-reseau
 - https://terminallearning.dev/app/learn/securite-reseau/ports-exposes

@@ -8,6 +8,7 @@ import { sha256Hex, storedBytes } from '../../commands/encoding';
 import { withNode } from '../../commands/gitTree';
 import { processesOf, type SimProcess } from '../../commands/processes';
 import { sshdSetting } from '../../commands/sshd';
+import { unitsOf } from '../../commands/systemctl';
 import type { FSNode, TerminalState } from '../../commands/types';
 import { ufwLetsIn, ufwOf } from '../../commands/ufw';
 import { systemDir } from '../../lessonSetup';
@@ -64,7 +65,9 @@ export function onServer(state: TerminalState, machine: Machine): TerminalState 
 
 /** Keys only, root refused, and the owner of the machine can still come in. */
 export const sshClosed = (state: TerminalState): boolean =>
-  sshdSetting(state, 'passwordauthentication') === 'no' && sshdSetting(state, 'permitrootlogin') === 'no' && sshdSetting(state, 'pubkeyauthentication') === 'yes' && sshdSetting(state, 'port') === '22';
+  sshdSetting(state, 'passwordauthentication') === 'no' && sshdSetting(state, 'permitrootlogin') === 'no' && sshdSetting(state, 'pubkeyauthentication') === 'yes' && sshdSetting(state, 'port') === '22'
+  && !['allowusers', 'denyusers', 'allowgroups', 'denygroups'].some((rule) => sshdSetting(state, rule) !== undefined)
+  && unitsOf(state).some((u) => u.name === 'ssh' && u.status === 'Running' && u.startType === 'Automatic');
 
 /** The ports a firewall rule may open: SSH and the site, one by one or together. */
 const DOORS = new Set(['22', '22/tcp', 'OpenSSH', '443', '443/tcp', '22,443/tcp', '443,22/tcp']);

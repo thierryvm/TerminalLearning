@@ -1,6 +1,8 @@
 // Shared types for the terminal engine and command modules.
 // terminalEngine.ts re-exports all of these for backward compatibility.
 
+import type { Session } from '../editor/types';
+
 export type TerminalEnv = 'linux' | 'macos' | 'windows';
 
 export interface FileNode {
@@ -10,6 +12,8 @@ export interface FileNode {
   owner: string;
   group: string;
   size: number;
+  acl?: string[];
+  noInherit?: boolean;
 }
 
 export interface DirectoryNode {
@@ -18,6 +22,10 @@ export interface DirectoryNode {
   permissions: string;
   owner: string;
   group: string;
+  /** Windows: what `icacls /grant` added, such as `TERMINAL-LAB\\compta:(OI)(CI)(M)`. */
+  acl?: string[];
+  /** Windows: `icacls /inheritance:r` took away what the folder above gives. */
+  noInherit?: boolean;
 }
 
 export type FSNode = FileNode | DirectoryNode;
@@ -153,6 +161,12 @@ export interface TerminalState {
   executionPolicy?: string;
   /** Services of the machine, once one changed or a lesson set them (absent = the default ones of `commands/services.ts`). */
   services?: import('./services').SimService[];
+  /** Software installed or removed since the start (absent = the usual machine of `commands/packages.ts`). */
+  packages?: import('./packages').PackageState;
+  /** Accounts and groups of a Windows or a Mac, once one changed (`commands/localAccounts.ts`, `commands/macAccounts.ts`). */
+  localAccounts?: import('./localAccounts').LocalAccounts;
+  /** Accounts whose password was set or locked: never the password itself. */
+  passwords?: Record<string, import('./accountFiles').Lock>;
   /** Windows firewall profiles that differ from the default (`commands/firewall.ts`). */
   firewall?: Record<string, FirewallProfile>;
   /** Rules of the Windows firewall a lesson or the learner added (`commands/firewallRules.ts`). */
@@ -185,6 +199,8 @@ export interface CommandOutput {
   toHost?: boolean;
   /** The output does not end with a newline (`echo -n`, `printf "hi"`): the next command of the pipe must not see one. */
   openEnded?: boolean;
+  /** A full-screen editor is open: the page shows it, then runs the line again with the keys pressed (editor/keys.ts). */
+  editor?: Session;
 }
 
 /**

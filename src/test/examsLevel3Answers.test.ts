@@ -9,6 +9,7 @@ import { findExam } from '@/app/data/exams/registry';
 import { processCommand } from '@/app/data/terminalEngine';
 import { startOf } from '@/lib/verify/replayExam';
 import { look, type Seen } from './examsLevel2.fixtures';
+import { NGINX_REPAIRS } from './examsLevel3.fixtures';
 import { both } from './examsMeets.fixtures';
 
 const found = (text: string, re: RegExp): string[] => (re.exec(text) ?? []).slice(1);
@@ -174,4 +175,49 @@ both('support-informatique-n3', [
   ['script', 'linux', ["echo 'cat attendus.txt' > controle.sh"]],
   ['script', 'linux', sh('controle.sh', ['for f in $(cat attendus.txt); do [ -f "$1/$f" ] || echo $f; done', 'echo complet'])],
   ['compte-rendu', 'linux', ['ps aux > rendu/compte-rendu.txt', 'cat archives/lisez-moi.txt evenements.log >> rendu/compte-rendu.txt']],
+]);
+
+/** The names of the Admin case, read in the statements. */
+const team = (s: Seen) => found(s.says('dossier'), /le groupe (\w+)/)[0];
+const leaver = (s: Seen) => found(s.says('depart'), /mot de passe de (\w+)/)[0];
+const newcomer = (s: Seen) => { const [first, last] = found(s.says('arrivee'), /^(\w+) (\w+) arrive/); return `${first[0]}${last}`.toLowerCase(); };
+const NGINX = '/etc/nginx/nginx.conf';
+const CLOSED = ['echo "PermitRootLogin no" | sudo tee /etc/ssh/sshd_config.d/10-cles.conf', 'echo "PasswordAuthentication no" | sudo tee -a /etc/ssh/sshd_config.d/10-cles.conf'];
+
+both('admin-systeme-devops-n3', [
+  ['depart', 'linux', (s) => [`sudo usermod -L ${leaver(s)}`]],
+  ['depart', 'linux', (s) => [`sudo usermod --expiredate 1 ${leaver(s)}`]],
+  ['arrivee', 'linux', (s) => [`sudo adduser --ingroup ${team(s)} ${newcomer(s)}`]],
+  ['service', 'linux', ["sudo vim -c '%s/lisen/listen/' -c wq /etc/nginx/nginx.conf", ...NGINX_REPAIRS, 'sudo systemctl enable --now nginx', 'curl -s localhost']],
+  ['ssh', 'linux', ["sudo bash -c 'echo PermitRootLogin no > /etc/ssh/sshd_config.d/1.conf; echo PasswordAuthentication no >> /etc/ssh/sshd_config.d/1.conf'", 'sudo systemctl restart ssh']],
+  ['script', 'linux', sh('verifie.sh', ['[ -f "$1" ] || exit 2', 'manque=$(ls copies | grep -vxFf - "$1")', '[ -z "$manque" ] && exit 0', 'echo "$manque"', 'exit 1'])],
+  ['dossier', 'linux', (s) => [`sudo chgrp -R ${team(s)} /srv/partage/${team(s)}`, `sudo chmod -R u=rwX,g=rwX,o= /srv/partage/${team(s)}`, `sudo chmod g+s /srv/partage/${team(s)}`]],
+  ['arrivee', 'linux', (s) => [`sudo useradd -m -G ${team(s)} ${newcomer(s)}`]],
+  ['ssh', 'linux', CLOSED],
+  ['service', 'linux', [...NGINX_REPAIRS, 'sudo systemctl enable nginx', 'sudo systemctl start nginx']],
+  ['script', 'linux', sh('verifie.sh', ['if [ $# -eq 0 ] || [ ! -f "$1" ]', 'then', '  echo "usage : verifie.sh liste" >&2', '  exit 2', 'fi', 'manque=0', 'for f in $(cat "$1"); do', '  if ! [ -e "copies/$f" ]; then echo "absent : $f"; manque=1; fi', 'done', 'if [ $manque -eq 0 ]; then echo "Tout est la"; fi', 'exit $manque'])],
+], [
+  // Deleted, the account takes the files with it, or leaves them to nobody.
+  ['depart', 'linux', (s) => [`sudo deluser ${leaver(s)}`]],
+  ['dossier', 'linux', (s) => [`sudo chown root:${team(s)} /srv/partage/${team(s)}`, `sudo chmod 775 /srv/partage/${team(s)}`]],
+  ['dossier', 'linux', (s) => [`sudo chmod 777 /srv/partage/${team(s)}`]],
+  ['arrivee', 'linux', (s) => [`sudo adduser ${newcomer(s)}`]],
+  ['arrivee', 'linux', (s) => [`sudo adduser ${newcomer(s)}`, `sudo usermod -aG ${team(s)},sudo ${newcomer(s)}`]],
+  // Started today, gone at the next restart; or enabled with its mistake still there.
+  ['service', 'linux', [...NGINX_REPAIRS, 'sudo systemctl start nginx']],
+  ['service', 'linux', ['sudo systemctl enable --now nginx']],
+  ['reglage', 'linux', [`echo "client_max_body_size 25m;" | sudo tee ${NGINX}`]],
+  ['paquets', 'linux', ['sudo apt update', 'sudo apt install -y tree jq ncdu']],
+  ['disque', 'linux', ['sudo rm /srv/sauvegardes/*']],
+  ['disque', 'linux', ['mkdir vieux', 'sudo mv $(ls /srv/sauvegardes/base-2026-12-* | head -n 5) vieux/']],
+  ['ssh', 'linux', [CLOSED[0]]],
+  ['ssh', 'linux', [...CLOSED, 'sudo systemctl stop ssh']],
+  ['ssh', 'linux', [...CLOSED, 'echo "AllowUsers personne" | sudo tee -a /etc/ssh/sshd_config.d/10-cles.conf']],
+  // Emptied, the file has no mistake left, and no site either.
+  ['service', 'linux', [`echo "events {}" | sudo tee ${NGINX}`, 'sudo systemctl enable --now nginx']],
+  ['dossier', 'linux', (s) => [`sudo chgrp ${team(s)} /srv/partage/${team(s)}`, `sudo chmod 1770 /srv/partage/${team(s)}`]],
+  ['ssh', 'linux', [...CLOSED, 'echo "PubkeyAuthentication no" | sudo tee -a /etc/ssh/sshd_config.d/10-cles.conf']],
+  ['script', 'linux', sh('verifie.sh', ['while read -r f; do [ -f "copies/$f" ] || echo "$f"; done < "$1"'])],
+  // The attempts of the morning are not the failure of the night.
+  ['trace', 'linux', ['echo "Heure : 09:00" > rendu/incident.txt', 'echo "Cause : une ligne fausse dans nginx.conf" >> rendu/incident.txt', 'echo "Reparation : ligne corrigée puis service relancé" >> rendu/incident.txt']],
 ]);

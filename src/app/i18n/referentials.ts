@@ -58,13 +58,18 @@ export const REFERENTIALS_EN: Record<string, CompetencyText> = {
     practice: 'A service that was started but not enabled falls again at the next restart, often at night.',
   },
   'gerer-services-et-paquets': {
-    statement: 'Install and update a piece of software, then start, stop and check its service.',
-    availableWhen: 'the lessons on the Linux system (apt, systemctl)',
+    statement: 'Install and update a piece of software, then start, stop and check a service.',
+  },
+  'gerer-comptes-et-groupes': {
+    statement: 'Open an account for a new colleague, lock that of someone who leaves without losing their work, and keep a folder for one team.',
+    practice: 'An account forgotten after a departure is an open door that nobody watches.',
+  },
+  'modifier-un-reglage-a-distance': {
+    statement: 'Change one line of a configuration file with nano or vim, without touching the rest, and leave the editor.',
   },
   'mission-serveur-sature': {
     statement: 'Get an overloaded fictional server running again on your own: find what is filling the disk, the service that stopped last night and why, then note what was done.',
     practice: "It is an administrator's typical on-call shift: diagnose, repair, leave a record.",
-    availableWhen: 'the lessons on disk and the Linux system',
   },
   // Cybersecurity (defensive)
   'inventorier-une-machine': {
@@ -161,6 +166,10 @@ export const REFERENTIALS_EN: Record<string, CompetencyText> = {
   'examiner-un-poste-windows': {
     statement: 'Write the sheet of a computer, Windows included: system, time without a restart, memory, stopped services, latest events.',
     practice: 'Most office computers run Windows: these commands are useful every day.',
+  },
+  'preparer-un-poste': {
+    statement: 'Prepare a computer for a new colleague: install the software, update everything, create the account.',
+    practice: 'Ten computers to prepare take the same list of commands, with nothing forgotten.',
   },
   'mission-pc-de-la-compta': {
     statement: 'Fix a slow fictional computer on your own: processes, disk, service, then a clear report for the user.',

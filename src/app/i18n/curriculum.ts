@@ -148,6 +148,17 @@ export const CURRICULUM_EN: Record<string, ModuleText> = {
       'mission-poste': { title: 'Mission — The slow computer in accounting' },
     },
   },
+  administrer: {
+    title: 'Managing a system',
+    lessons: {
+      paquets: { title: 'Software — Installing and updating cleanly' },
+      comptes: { title: 'Accounts — An arrival, a departure' },
+      groupes: { title: 'Groups — One folder for the whole team' },
+      'editeur-nano': { title: 'nano — Changing a file without leaving the terminal' },
+      'editeur-vim': { title: 'vim — The editor you find everywhere' },
+      'mission-systeme': { title: 'Mission — A morning in accounting' },
+    },
+  },
   git: {
     title: 'Git Fundamentals',
     lessons: {

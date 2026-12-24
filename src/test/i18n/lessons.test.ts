@@ -33,6 +33,25 @@ const PLACEHOLDERS: Record<string, string> = {
   'nom-processus': 'process-name',
   jour_semaine: 'day_of_week',
   '<nom>': '<name>',
+  // « Administrer un système »: words that stand for a name, keys, sample words.
+  'apt search mot`': 'apt search word`',
+  'brew search mot`': 'brew search word`',
+  'winget search mot`': 'winget search word`',
+  'apt show nom`': 'apt show name`',
+  'brew info nom`': 'brew info name`',
+  'install nom`': 'install name`',
+  'remove nom`': 'remove name`',
+  'uninstall identifiant`': 'uninstall identifier`',
+  'install identifiant`': 'install identifier`',
+  '-u pmartin commande`': '-u pmartin command`',
+  'nano +47 fichier`': 'nano +47 file`',
+  '`bureau`': '`office`',
+  '`equipe-de-paul`': '`pauls-team`',
+  '`Entrée`': '`Enter`',
+  '`Échap`': '`Esc`',
+  's/chat/chien/g`': 's/cat/dog/g`',
+  '`chat`': '`cat`',
+  '`chien`': '`dog`',
 };
 const withEnglishPlaceholders = (text: string) =>
   Object.entries(PLACEHOLDERS).reduce((t, [fr, en]) => t.split(fr).join(en), text);
@@ -58,6 +77,7 @@ const PROJECT_LINES = [
   "a3f8c12 feat: ajouter la page d'accueil",
   'b2e9d01 chore: initialisation du projet',
   'Bienvenue dans mon répertoire de projets Git.',
+  'ibernard : ibernard users accueil photo', // `accueil` is the name of a group
   '<title>Mon App</title>',
   '<title>Login — Mon App</title>',
 ];
@@ -79,8 +99,8 @@ const PRACTICE_FILE_LINES = (() => {
 const isPracticeFileLine = (line: string) => PRACTICE_FILE_LINES.has(line) || PRACTICE_FILE_LINES.has(line.replace(/^\d+:/, '')) || PRACTICE_FILE_LINES.has(line.replace(/^[ +-]/, '')); // or in a diff
 
 /** Names of the practice file system: they are what the learner types, in every language. */
-/** Names that are the same in both languages: files, and a city. */
-const FILE_NAMES = ['projets', 'rapport', 'Documents', 'Liège'];
+/** Names that are the same in both languages: files, a city, and a colleague. */
+const FILE_NAMES = ['projets', 'rapport', 'Documents', 'Liège', 'Inès', "Inès's"];
 
 const ENVS = ['linux', 'macos', 'windows'] as const;
 const byEnvKeys = (map?: Partial<Record<string, string>>) => Object.keys(map ?? {}).sort();
@@ -438,7 +458,7 @@ const SAME_IN_BOTH: readonly string[] = [
 ];
 
 /** French words without an accent that the accent-based detector cannot see in an example. */
-const FRENCH_WITHOUT_ACCENT = /\b(?:commandes?|disponibles|chemin|liste le contenu|sans|avec|il|sur quoi|agir|apparaît|param[eè]tre|proprio|groupe|ouvrir|lister|relancer|vider|changer|retirer|ajouter|poubelle|affiche|sauvegarde|ne pas|mon premier|bonjour|entrante|votre|en prod|environnement|plante|revue|explique|identifie|tentatives|adapte)\b/i;
+const FRENCH_WITHOUT_ACCENT = /\b(?:commandes?|disponibles|chemin|liste le contenu|sans|avec|il|sur quoi|agir|apparaît|param[eè]tre|proprio|groupe|ouvrir|lister|relancer|vider|changer|retirer|ajouter|poubelle|affiche|sauvegarde|ne pas|mon premier|bonjour|entrante|votre|en prod|environnement|plante|revue|explique|identifie|tentatives|adapte|annuler|quitter|couper|coller)\b/i;
 
 describe('lessons in English: the same exercise', () => {
   it('keeps the validator, the steps and the setup of the French lesson', () => {

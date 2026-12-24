@@ -1,13 +1,16 @@
 import { useState, useRef, useEffect, useCallback, useMemo, useId, startTransition, type CSSProperties } from 'react';
 import { ENV_GLOW } from './landing/envGlow';
-import { keygenDialog, type Question, type Turn } from '../data/keygenDialog';
+import type { Question, Turn } from '../data/keygenDialog';
+import { shellDialog } from '../data/shellDialog';
 import { TerminalState, OutputLine, type CommandOutput, processCommand, getPrompt, customPrompt, keptPrompt, getTabCompletions, createInitialState } from '../data/terminalEngine';
 import { accountOf } from '../data/commands/account';
 import { drawKept } from '../lib/terminalLook';
 import type { TerminalLook } from '../data/commands/lookShape';
 import type { SelectedEnvironment } from '../context/EnvironmentContext';
 import { spliceAtSelection } from './terminalKeyInsert';
+import { TerminalEditor } from './TerminalEditor';
 import { TerminalKeyBar } from './TerminalKeyBar';
+import { useEditor } from './useEditor';
 import { segmentOutput, tableLabel } from './terminalLayout';
 import { TerminalColumns } from './TerminalColumns';
 import { PromptText, type Prompt } from './PromptText';
@@ -172,7 +175,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
   });
   const [input, setInput] = useState('');
   const [historyIndex, setHistoryIndex] = useState(-1);
-  // A command waiting on its questions (`ssh-keygen`): the next lines typed are answers.
+  // A command waiting on its questions (`ssh-keygen`, `sudo apt install`): the next lines typed are answers.
   const [dialog, setDialog] = useState<{ line: string; ask: Question } | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const outputRef = useRef<HTMLDivElement>(null);
@@ -261,6 +264,12 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
     [activeState, onCommand, localize]
   );
 
+  // nano, vim, Edit: once closed, the line is recorded and judged like any other.
+  const { editor, start: startEditor, onKeys: onEditorKeys, press: pressInEditor } = useEditor(environment, MAX_INPUT_LENGTH, useCallback(({ line, result, record }) => {
+    for (const typed of record) onTyped?.(typed);
+    commit(line.trim(), result, []);
+  }, [commit, onTyped]));
+
   const said = useCallback(
     (turn: Turn, command: string): TerminalLine[] =>
       turn.said.map((l) => ({ id: nextId(), type: l.type === 'error' ? l.type : 'output' as const, text: localize ? localize(l.text, command) : l.text })),
@@ -280,7 +289,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
         ];
         if (turn.done) {
           setDialog(null);
-          onTyped?.(dialog.line);
+          onTyped?.(turn.typed ?? dialog.line);
           commit(dialog.line, turn.done, echo);
           return;
         }
@@ -302,7 +311,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
       // the engine and the transcript replayed by the server both get it.
       const typed = /^\s/.test(input) ? ` ${trimmed}` : trimmed;
       const echo: TerminalLine[] = [{ id: nextId(), type: 'prompt', text: trimmed, prompt }];
-      const turn = keygenDialog(activeState, typed, environment);
+      const turn = shellDialog(activeState, typed, environment);
       if (turn?.ask) {
         setLines((prev) => appendLines(prev, ...echo, ...said(turn, typed)));
         setDialog({ line: typed, ask: turn.ask });
@@ -310,10 +319,18 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
         setHistoryIndex(-1);
         return;
       }
+      const result = processCommand(activeState, typed, environment);
+      if (result.editor) {
+        setLines((prev) => appendLines(prev, ...echo));
+        startEditor(typed, activeState, result.editor);
+        setInput('');
+        setHistoryIndex(-1);
+        return;
+      }
       onTyped?.(typed);
-      commit(trimmed, processCommand(activeState, typed, environment), echo);
+      commit(trimmed, result, echo);
     },
-    [input, dialog, activeState, prompt, commit, said, onTyped, environment]
+    [input, dialog, activeState, prompt, commit, said, onTyped, environment, startEditor]
   );
 
   // Recall the previous command (history ↑). Shared by the keyboard handler
@@ -414,6 +431,17 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
     }
   }, [historyPrev, historyNext, triggerTabCompletion, input, prompt, dialog]);
 
+  // The editor took the focus with it: the command line gets it back.
+  const editorOpen = editor !== null;
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (wasOpen.current && !editorOpen) {
+      inputRef.current?.focus();
+      if (outputRef.current) outputRef.current.scrollTop = outputRef.current.scrollHeight;
+    }
+    wasOpen.current = editorOpen;
+  }, [editorOpen]);
+
   const promptColor = ENV_PROMPT_COLOR[environment];
   const segments = useMemo(() => segmentOutput(lines), [lines]);
 
@@ -422,7 +450,7 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
       // tl-app-terminal: the edge takes the colour of the chosen system (theme.css).
       className={`tl-app-terminal flex flex-col bg-[var(--github-bg)] rounded-xl overflow-hidden border ${className}`}
       style={{ '--env-glow': ENV_GLOW[environment] } as CSSProperties}
-      onClick={focusInput}
+      onClick={editorOpen ? undefined : focusInput}
     >
       {/* Title bar */}
       <div className="flex items-center gap-2 px-4 py-3 bg-[var(--github-border-secondary)] border-b border-[var(--github-border-primary)] shrink-0">
@@ -439,6 +467,8 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
         </span>
       </div>
 
+      {editor && <TerminalEditor session={editor} onKeys={onEditorKeys} localize={localize} coarse={isCoarse} pressRef={pressInEditor} />}
+
       {/* Output area. role="log" + polite live region: a screen reader
           announces each new output line without moving the focus. */}
       <div
@@ -446,7 +476,8 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
         role="log"
         aria-live="polite"
         aria-label={termCopy.output}
-        className="flex-1 overflow-y-auto p-4 space-y-0.5 font-mono text-sm min-h-0">
+        // Kept while an editor covers it: what was on screen comes back, as in a real terminal.
+        className={`flex-1 overflow-y-auto p-4 space-y-0.5 font-mono text-sm min-h-0 ${editor ? 'hidden' : ''}`}>
         {segments.map((segment) =>
           segment.kind === 'columns' ? (
             // Columns stay aligned: no wrapping, the block scrolls sideways when narrow.
@@ -504,7 +535,8 @@ export function TerminalEmulator({ onCommand, onTyped, welcomeMessage, className
           Sits outside the scroll area so it stays pinned above the keyboard. */}
       {isCoarse && (
         <TerminalKeyBar
-          onInsert={insertAtCursor}
+          onInsert={editor ? (text) => { for (const key of text) pressInEditor.current?.(key); } : insertAtCursor}
+          onEditorKey={editor ? (key) => pressInEditor.current?.(key) : undefined}
           onTab={triggerTabCompletion}
           onHistoryPrev={historyPrev}
           onHistoryNext={historyNext}

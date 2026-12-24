@@ -139,12 +139,53 @@ function support(s: Seen, env: Env): Answer {
   };
 }
 
+/** Mistakes of nginx.conf, each put right by one line of sed; the others leave the file as it is. */
+export const NGINX_REPAIRS = [
+  "sudo sed -i 's/keepalive_timeout 65$/keepalive_timeout 65;/' /etc/nginx/nginx.conf",
+  "sudo sed -i 's/lisen/listen/' /etc/nginx/nginx.conf",
+  "sudo sed -i 's/worker_connection /worker_connections /' /etc/nginx/nginx.conf",
+  "sudo sed -i 's/worker_processes auto$/worker_processes auto;/' /etc/nginx/nginx.conf",
+  'if [ $(grep -c "}" /etc/nginx/nginx.conf) -lt 3 ]; then echo "}" | sudo tee -a /etc/nginx/nginx.conf; fi',
+];
+function admin(s: Seen): Answer {
+  const [, keep] = /garde les (\d+) plus/.exec(s.says('disque'))!;
+  const [, from, to] = /plus de (\d+) Mo.*à (\d+) Mo/.exec(s.says('reglage'))!;
+  const [, tool] = /l’outil (\w+)/.exec(s.says('paquets'))!;
+  const [, first, last, team] = /^(\w+) (\w+) arrive dans l’équipe (\w+)/.exec(s.says('arrivee'))!;
+  const [, leaves] = /mot de passe de (\w+)/.exec(s.says('depart'))!;
+  const login = `${first[0]}${last}`.toLowerCase();
+  const sshd = '/etc/ssh/sshd_config';
+  return {
+    disque: ['du -sh /srv/*', `sudo rm $(ls /srv/sauvegardes/base-2026-12-* | head -n ${7 - Number(keep)})`],
+    service: [...NGINX_REPAIRS, 'sudo nginx -t', 'sudo systemctl enable --now nginx'],
+    reglage: [...NGINX_REPAIRS, `sudo sed -i 's/client_max_body_size ${from}m/client_max_body_size ${to}m/' /etc/nginx/nginx.conf`],
+    paquets: ['sudo apt update', 'sudo apt upgrade -y', `sudo apt install -y ${tool}`],
+    arrivee: [`sudo adduser ${login}`, `sudo usermod -aG ${team} ${login}`],
+    depart: [`sudo passwd -l ${leaves}`],
+    dossier: [`sudo chown root:${team} /srv/partage/${team}`, `sudo chmod 770 /srv/partage/${team}`],
+    ssh: [`sudo sed -i 's/PermitRootLogin yes/PermitRootLogin no/' ${sshd}`, `sudo sed -i 's/PasswordAuthentication yes/PasswordAuthentication no/' ${sshd}`],
+    script: [
+      `echo 'if [ ! -f "$1" ]; then echo "Liste introuvable"; exit 2; fi' > verifie.sh`,
+      `echo 'code=0' >> verifie.sh`,
+      `echo 'while read -r f; do if [ ! -f "copies/$f" ]; then echo "$f"; code=1; fi; done < "$1"' >> verifie.sh`,
+      `echo 'exit $code' >> verifie.sh`,
+    ],
+    chiffre: [`awk '$2 == "${/la page (\S+) a-t-elle/.exec(s.says('chiffre'))![1]}" && $3 == 200 { t += $4 } END { print t }' trafic.log > rendu/total.txt`],
+    trace: [
+      `echo "Heure : $(sudo journalctl -u nginx | grep emerg | head -n 1 | cut -c 8-12)" > rendu/incident.txt`,
+      'echo "Cause : une faute de frappe dans nginx.conf" >> rendu/incident.txt',
+      'echo "Reparation : ligne corrigée, service relancé et activé" >> rendu/incident.txt',
+    ],
+  };
+}
+
 export const LEVEL3_SOLUTIONS: Record<string, (s: Seen, env: Env) => Answer> = {
   'data-n3': data,
   'support-informatique-n3': support,
   'creatifs-bureautique-n3': creatifs,
   'enseignants-etudiants-n3': enseignants,
   'developpeur-n3': developpeur,
+  'admin-systeme-devops-n3': admin,
   'cybersecurite-n3': cyber,
   'hacking-ethique-n3': hacking,
 };

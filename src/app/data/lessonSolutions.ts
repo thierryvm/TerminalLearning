@@ -475,6 +475,35 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
     macos: ['kill 4127', 'rm archives/sauvegarde-2019.bak', 'sudo launchctl kickstart -k system/org.cups.cupsd', NADIA],
     windows: ['Stop-Process -Id 4127', 'Remove-Item archives/sauvegarde-2019.bak', 'Set-Service Spooler -StartupType Automatic -Status Running', NADIA],
   },
+  // ── systeme ── (what follows ⌨ is typed in the editor)
+  'administrer/paquets': {
+    linux: ['sudo apt update', 'sudo apt install tree', 'sudo apt upgrade'],
+    macos: ['brew update', 'brew install tree', 'brew upgrade'],
+    windows: ['winget search 7zip', 'winget install 7zip.7zip', 'winget upgrade --all'],
+  },
+  'administrer/comptes': {
+    linux: ['sudo adduser ibernard', 'getent passwd ibernard', 'sudo passwd -l mdupont'],
+    macos: ['sudo sysadminctl -addUser ibernard -fullName "Ines Bernard" -password -', 'id ibernard', 'sudo sysadminctl -deleteUser mdupont -keepHome'],
+    windows: ['New-LocalUser ibernard -FullName "Ines Bernard"', 'Get-LocalUser ibernard', 'Disable-LocalUser mdupont'],
+  },
+  'administrer/groupes': {
+    linux: ['sudo addgroup compta', 'sudo usermod -aG compta ibernard', 'sudo chown root:compta /srv/compta', 'sudo chmod 770 /srv/compta', 'sudo -u ibernard touch /srv/compta/essai.txt'],
+    macos: ['sudo dseditgroup -o create compta', 'sudo dseditgroup -o edit -a ibernard -t user compta', 'sudo chown root:compta /Users/Shared/compta', 'sudo chmod 770 /Users/Shared/compta', 'sudo -u ibernard touch /Users/Shared/compta/essai.txt'],
+    windows: ['New-LocalGroup compta', 'Add-LocalGroupMember compta ibernard', 'icacls C:\\Compta /grant "compta:(OI)(CI)M"', 'Get-LocalGroupMember compta', 'icacls C:\\Compta'],
+  },
+  'administrer/editeur-nano': {
+    linux: ['nano borne.conf ⌨<Down*2><End><BS*5>08:30<^O><CR><^X>', 'nano borne.conf ⌨<Down*4><^K><^O><CR><^X>', 'nano borne.conf ⌨<Down*3><End><CR>affichage = grand<^O><CR><^X>'],
+    macos: ['nano borne.conf ⌨<Down*2><End><BS*5>08:30<^O><CR><^X>', 'nano borne.conf ⌨<Down*4><^K><^O><CR><^X>', 'nano borne.conf ⌨<Down*3><End><CR>affichage = grand<^O><CR><^X>'],
+    windows: ['edit borne.conf ⌨<Down*2><End><BS*5>08:30<^S><^Q>', 'edit borne.conf ⌨<Down*4><^X><^S><^Q>', 'edit borne.conf ⌨<Down*3><End><CR>affichage = grand<^S><^Q>'],
+  },
+  'administrer/editeur-vim': {
+    all: ['vim annonce.txt ⌨dd:wq<CR>', 'vim annonce.txt ⌨:%s/2025/2026/g<CR>:wq<CR>', 'vim annonce.txt ⌨GoCafé offert<Esc>:wq<CR>'],
+  },
+  'administrer/mission-systeme': {
+    linux: ['sudo apt install tree', 'sudo adduser ibernard', 'sudo usermod -aG compta ibernard', 'sudo gpasswd -d mdupont compta', 'nano partage.conf ⌨<Down*2><End><BS*7>ibernard<^O><CR><^X>'],
+    macos: ['brew install tree', 'sudo sysadminctl -addUser ibernard -fullName "Ines Bernard" -password -', 'sudo dseditgroup -o edit -a ibernard -t user compta', 'sudo dseditgroup -o edit -d mdupont -t user compta', 'nano partage.conf ⌨<Down*2><End><BS*7>ibernard<^O><CR><^X>'],
+    windows: ['winget install 7zip.7zip', 'New-LocalUser ibernard -FullName "Ines Bernard"', 'Add-LocalGroupMember compta ibernard', 'Remove-LocalGroupMember compta mdupont', 'edit partage.conf ⌨<Down*2><End><BS*7>ibernard<^S><^Q>'],
+  },
   // ── git ──
   'git/git-init': { all: ['mkdir mon-projet', 'cd mon-projet', 'git init'] },
   'git/git-config': { all: ['git config --global user.name "Ada Lovelace"', 'git config --global user.email "ada@example.com"', 'git config --list'] },

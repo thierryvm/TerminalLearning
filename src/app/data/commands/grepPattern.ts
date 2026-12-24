@@ -16,6 +16,8 @@ export type PatternResult = { ok: true; source: string; flags: string } | { ok: 
 
 const WORD = '[\\p{L}\\p{N}_]';
 const NOT_WORD = '[^\\p{L}\\p{N}_]';
+/** `\b`: neither inside a word nor inside a gap. Written without `|`, which sed reads as a choice to order. */
+const EDGE = `(?!(?<=${WORD})(?=${WORD}))(?!(?<!${WORD})(?!${WORD}))`;
 
 const CLASSES: Record<string, string> = {
   alpha: '\\p{L}', upper: '\\p{Lu}', lower: '\\p{Ll}', digit: '0-9', alnum: '\\p{L}\\p{N}', space: '\\s', blank: ' \\t',
@@ -99,8 +101,8 @@ function posix(pattern: string, extended: boolean, mac: boolean): { source: stri
         else if (next === 'W') atom(NOT_WORD);
         else if (next === 's') atom('\\s');
         else if (next === 'S') atom('\\S');
-        else if (next === 'b') source += `(?:(?<=${WORD})(?!${WORD})|(?<!${WORD})(?=${WORD}))`;
-        else if (next === 'B') source += `(?:(?<=${WORD})(?=${WORD})|(?<!${WORD})(?!${WORD}))`;
+        else if (next === 'b') source += EDGE;
+        else if (next === 'B') source += `(?!${EDGE})`;
         else if (next === '<') source += `(?<!${WORD})(?=${WORD})`;
         else if (next === '>') source += `(?<=${WORD})(?!${WORD})`;
         // macOS's regex library knows `\d`; GNU grep reads a plain "d" (that takes -P).

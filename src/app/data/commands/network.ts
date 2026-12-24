@@ -4,7 +4,7 @@ import { addressOf, namesAreCut, runDig, runNslookup, runResolveDnsName } from '
 import { hostOfUrl, isIPv4, publicAddress, schemeOfUrl } from './publicNames';
 import { firstContact, runSshKeyscan } from './remoteHosts';
 import { answers, silentPing } from './reach';
-import { askSite, refusesHttps, SITE_HOST, type SiteAnswer } from './localSite';
+import { askSite, ownServer, refusesHttps, SITE_HOST, type SiteAnswer } from './localSite';
 
 
 /**
@@ -219,6 +219,7 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
         return { lines: [{ text: `curl: (7) Failed to connect to ${SITE_HOST} port 443 after 1 ms: Couldn't connect to server`, type: 'error' }], newState, status: 7 };
       }
       const method = optionValue(args, '-X', '--request')?.toUpperCase() ?? (optionValue(args, '-d', '--data', '--data-raw', '-F', '--form') !== undefined ? 'POST' : 'GET');
+      if (ownServer(newState, env, url)?.up === false) return failed(7, `Failed to connect to ${hostOfUrl(url)} port 80 after 0 ms: Couldn't connect to server`);
       const first = askSite(newState, env, url, method);
       if (first) {
         // -L goes where a 301 points; the only one here adds the final `/` of a folder.

@@ -22,6 +22,10 @@ const NOT_SIMULATED = 'is not simulated in this practice terminal.';
 
 /** Messages of the shell itself and of the commands it simulates. */
 const ENGINE: Entry[] = [
+  // nano, vim
+  ['[ Ce raccourci n\'est pas simulé ici ]', '[ This shortcut is not simulated here ]'],
+  ['Cette commande de vim n\'est pas simulée ici', 'This vim command is not simulated here'],
+
   // Module « Dépanner un poste »
   [
     '{0} n\'est pas simulé ici. Pour les services : Get-Service, Start-Service, Stop-Service et Set-Service.',
@@ -42,6 +46,34 @@ const ENGINE: Entry[] = [
   [
     'Vous êtes sur le poste de l\'accueil de la mairie, le lundi 14 décembre 2026, à 9 h 05.',
     'You are on the computer of the town hall reception desk, on Monday 14 December 2026, at 9:05.',
+  ],
+  [
+    'Vous êtes sur le poste de l\'accueil. Personne ne l\'a mis à jour depuis un moment.',
+    'You are on the computer of the reception desk. Nobody has updated it for a while.',
+  ],
+  [
+    'Vous êtes sur le poste de la comptabilité. Un compte y existe déjà : mdupont.',
+    'You are on the computer of the accounting department. One account already exists there: mdupont.',
+  ],
+  [
+    'Le compte ibernard existe déjà. Le dossier à partager est {0}.',
+    'The account ibernard already exists. The folder to share is {0}.',
+  ],
+  [
+    'Les réglages de la borne d\'accueil sont dans borne.conf.',
+    'The settings of the information kiosk are in borne.conf.',
+  ],
+  [
+    'Une annonce à corriger vous attend : annonce.txt.',
+    'A notice to correct is waiting for you: annonce.txt.',
+  ],
+  [
+    'Une annonce à corriger vous attend : annonce.txt. Vim est déjà installé.',
+    'A notice to correct is waiting for you: annonce.txt. Vim is already installed.',
+  ],
+  [
+    'Vous êtes sur le poste de la comptabilité. Le groupe compta existe déjà, et les réglages du partage sont dans partage.conf.',
+    'You are on the computer of the accounting department. The compta group already exists, and the settings of the share are in partage.conf.',
   ],
   [
     'Vous êtes sur le poste du service urbanisme. Son navigateur n\'ouvre plus aucun site.',
@@ -426,16 +458,85 @@ const ENGINE: Entry[] = [
     'This practice terminal only computes SHA-256: type shasum -a 256 file.',
   ],
   [
-    'Ce terminal d\'entraînement ne simule que les droits du groupe Users : icacls fichier /remove:g Users.',
-    'This practice terminal only simulates the rights of the Users group: icacls file /remove:g Users.',
+    'Ici, icacls donne un droit (/grant "groupe:(OI)(CI)M"), le retire (/remove groupe) ou coupe l\'héritage (/inheritance:r).',
+    'Here, icacls gives a right (/grant "group:(OI)(CI)M"), takes it back (/remove group) or cuts inheritance (/inheritance:r).',
   ],
   ['(simulateur : la réponse est « n », rien n\'est écrasé)', '(simulator: the answer is "n", nothing is overwritten)'],
-  ['E: Aucun paquet indiqué — par exemple : sudo apt install tree', 'E: No package given — for example: sudo apt install tree'],
-  ['(recherche simulée : {0} — sur une vraie machine, apt interroge les dépôts Ubuntu)', '(simulated search: {0} — on a real machine, apt queries the Ubuntu repositories)'],
-  ['tous les paquets', 'all packages'],
   [
-    'Usage: {0} update | upgrade | install <paquet> | remove <paquet> | search <mot>',
-    'Usage: {0} update | upgrade | install <package> | remove <package> | search <word>',
+    'Ce terminal d\'entraînement ne connaît que quelques paquets : {0}… Sur votre machine, apt en propose des dizaines de milliers.',
+    'This practice terminal only knows a few packages: {0}… On your machine, apt offers tens of thousands of them.',
+  ],
+  [
+    'Ce terminal d\'entraînement ne connaît que quelques logiciels. Sur votre machine, {0} en propose des milliers.',
+    'This practice terminal only knows a few programs. On your machine, {0} offers thousands of them.',
+  ],
+  [
+    'apt-get installe et retire. Pour chercher ou lire une fiche : apt {0}',
+    'apt-get installs and removes. To search or read a package\'s details: apt {0}',
+  ],
+  [
+    'Ici, gpasswd ajoute (-a) ou retire (-d) un compte d\'un groupe : gpasswd -a compte groupe',
+    'Here, gpasswd adds an account to a group (-a) or removes it (-d): gpasswd -a account group',
+  ],
+  [
+    'Ici, usermod connaît -aG, -rG et -G (groupes), -g (groupe principal), -s (shell), -c (nom complet), -e (expiration), -L et -U (verrou).',
+    'Here, usermod knows -aG, -rG and -G (groups), -g (main group), -s (shell), -c (full name), -e (expiry), -L and -U (lock).',
+  ],
+  [
+    'Ici, passwd change un mot de passe, le verrouille (-l), le déverrouille (-u) ou montre son état (-S).',
+    'Here, passwd changes a password, locks it (-l), unlocks it (-u) or shows its state (-S).',
+  ],
+  [
+    'Ici, tree connaît -a, -d, -F, -L, --dirsfirst et --noreport.',
+    'Here, tree knows -a, -d, -F, -L, --dirsfirst and --noreport.',
+  ],
+  [
+    'Ici, getent lit deux listes : passwd (les comptes) et group (les groupes).',
+    'Here, getent reads two lists: passwd (the accounts) and group (the groups).',
+  ],
+  [
+    'Ici, {0} ne connaît pas -WhatIf, -Confirm et -SID.',
+    'Here, {0} does not know -WhatIf, -Confirm and -SID.',
+  ],
+  [
+    'Indiquez le groupe : {0} -Group Users',
+    'Give the group: {0} -Group Users',
+  ],
+  [
+    'Indiquez le compte : {0} -Group {1} -Member lea',
+    'Give the account: {0} -Group {1} -Member lea',
+  ],
+  [
+    'Indiquez le nom : {0} -Name lea',
+    'Give the name: {0} -Name lea',
+  ],
+  [
+    'Ici, sysadminctl crée un compte (-addUser nom -fullName "Nom complet" -password -) ou le supprime (-deleteUser nom).',
+    'Here, sysadminctl creates an account (-addUser name -fullName "Full name" -password -) or deletes it (-deleteUser name).',
+  ],
+  [
+    'Ici, dseditgroup connaît -o create, -o delete, -o edit -a compte -t user, -o edit -d compte -t user et -o checkmember -m compte.',
+    'Here, dseditgroup knows -o create, -o delete, -o edit -a account -t user, -o edit -d account -t user and -o checkmember -m account.',
+  ],
+  [
+    'Ici, dscl lit les comptes et les groupes : dscl . -list /Users, dscl . -read /Users/lea, dscl . -read /Groups/staff.',
+    'Here, dscl reads the accounts and the groups: dscl . -list /Users, dscl . -read /Users/lea, dscl . -read /Groups/staff.',
+  ],
+  [
+    'Ici, nginx sait vérifier ses réglages : sudo nginx -t. Pour le lancer ou l\'arrêter : systemctl.',
+    'Here, nginx can check its settings: sudo nginx -t. To start or stop it: systemctl.',
+  ],
+  [
+    'Ici, brew connaît update, outdated, upgrade, search, info, install, list et uninstall.',
+    'Here, brew knows update, outdated, upgrade, search, info, install, list and uninstall.',
+  ],
+  [
+    'Ici, winget connaît search, show, install, upgrade, list et uninstall.',
+    'Here, winget knows search, show, install, upgrade, list and uninstall.',
+  ],
+  [
+    'net user et net localgroup ne sont pas simulés ici. En PowerShell : Get-LocalUser, New-LocalUser, Get-LocalGroup et Add-LocalGroupMember.',
+    'net user and net localgroup are not simulated here. In PowerShell: Get-LocalUser, New-LocalUser, Get-LocalGroup and Add-LocalGroupMember.',
   ],
   ['[Simulation] top interactif non disponible — utilisez q pour quitter en vrai.', '[Simulation] interactive top is not available — on a real system, press q to quit.'],
   ['(aucun job en arrière-plan dans ce terminal simulé)', '(no background job in this simulated terminal)'],
@@ -651,6 +752,30 @@ const HELP: Entry[] = [
     'Affiche les journaux du système (systemd).',
     'Shows the logs of the system (systemd).',
   ],
+  ['apt update | install nom', 'apt update | install name'],
+  ['Installe, met à jour ou retire un logiciel (Ubuntu, Debian).', 'Installs, updates or removes a piece of software (Ubuntu, Debian).'],
+  ['adduser compte', 'adduser account'],
+  ['Crée un compte et son dossier personnel.', 'Creates an account and its home folder.'],
+  ['sysadminctl -addUser nom', 'sysadminctl -addUser name'],
+  ['Crée ou supprime un compte sur un Mac.', 'Creates or deletes an account on a Mac.'],
+  ['usermod -aG groupe compte', 'usermod -aG group account'],
+  ['Modifie un compte : ses groupes, son blocage.', 'Changes an account: its groups, whether it is locked.'],
+  ['-aG  ajoute un groupe sans retirer les autres', '-aG  adds a group without removing the others'],
+  ['-L   bloque le mot de passe (-U le débloque)', '-L   locks the password (-U unlocks it)'],
+  ['dseditgroup -o action nom', 'dseditgroup -o action name'],
+  ['Crée un groupe sur un Mac, y ajoute un compte.', 'Creates a group on a Mac, adds an account to it.'],
+  ['passwd [-l|-u] [compte]', 'passwd [-l|-u] [account]'],
+  ['Change un mot de passe, bloque un compte.', 'Changes a password, locks an account.'],
+  ['getent passwd|group [nom]', 'getent passwd|group [name]'],
+  ['Affiche la fiche d\'un compte ou d\'un groupe.', 'Shows the record of an account or a group.'],
+  ['nano fichier', 'nano file'],
+  ['Ouvre un fichier pour le modifier. Ctrl+O enregistre, Ctrl+X quitte.', 'Opens a file to change it. Ctrl+O saves, Ctrl+X leaves.'],
+  ['vim fichier', 'vim file'],
+  ['Ouvre un fichier : i pour écrire, Échap puis :wq pour enregistrer et quitter.', 'Opens a file: i to write, Esc then :wq to save and leave.'],
+  ['edit fichier', 'edit file'],
+  ['Ouvre un fichier pour le modifier. Ctrl+S enregistre, Ctrl+Q quitte.', 'Opens a file to change it. Ctrl+S saves, Ctrl+Q leaves.'],
+  ['Lister les comptes (New-LocalUser, Disable-LocalUser, Remove-LocalUser)', 'List the accounts (New-LocalUser, Disable-LocalUser, Remove-LocalUser)'],
+  ['Mettre un compte dans un groupe (New-LocalGroup, Get-LocalGroupMember)', 'Put an account in a group (New-LocalGroup, Get-LocalGroupMember)'],
   [
     'Lit, démarre, arrête ou active un service (systemd).',
     'Reads, starts, stops or enables a service (systemd).',
@@ -3824,6 +3949,106 @@ const STEP_FEEDBACK: Entry[] = [
   [
     'Le dossier `Documents` n\'est plus à sa place (déplacé ou supprimé). Cliquez sur « Réinitialiser » pour retrouver le dossier de départ.',
     'The `Documents` folder is no longer in its place (moved or deleted). Click "Reset" to get the starting folder back.',
+  ],
+  [
+    'Installer touche à tout le système : il faut les droits d\'administrateur. Mettez `sudo` devant.',
+    'Installing touches the whole system: it takes administrator rights. Put `sudo` in front.',
+  ],
+  [
+    'Homebrew refuse `sudo`, et il a raison : il range tout dans son propre dossier. Recommencez sans.',
+    'Homebrew refuses `sudo`, and it is right: it keeps everything in its own folder. Try again without it.',
+  ],
+  [
+    'La liste est à jour, les logiciels pas encore : un autre mot les installe.',
+    'The list is up to date, the software is not yet: another word installs it.',
+  ],
+  [
+    'Les comptes concernent toute la machine : il faut les droits d\'administrateur. Mettez `sudo` devant.',
+    'Accounts concern the whole machine: it takes administrator rights. Put `sudo` in front.',
+  ],
+  [
+    'Le compte {0} n\'existe plus : son travail est resté, mais plus personne ne pourra le lui rendre. Cliquez sur « Réinitialiser » et bloquez-le seulement.',
+    'The account {0} no longer exists: his work is still there, but nobody can give the account back to him. Click "Reset" and only lock it.',
+  ],
+  [
+    'Son dossier est parti avec le compte, et le budget 2027 avec lui. Cliquez sur « Réinitialiser » pour retrouver le poste.',
+    'His folder left with the account, and the 2027 budget with it. Click "Reset" to get the computer back.',
+  ],
+  [
+    'Inès est devenue administratrice : elle n\'en a pas besoin pour travailler. Retirez-lui ce groupe, ou cliquez sur « Réinitialiser ».',
+    'Inès has become an administrator: she does not need that to work. Take this group away from her, or click "Reset".',
+  ],
+  [
+    'Le compte existe, mais sans dossier personnel : `useradd` seul n\'en crée pas. Supprimez-le, puis utilisez la commande de la théorie.',
+    'The account exists, but without a home folder: `useradd` alone does not create one. Delete it, then use the command of the theory.',
+  ],
+  [
+    'Le fichier est juste, mais cette leçon est celle de l\'éditeur. Ouvrez-le avec, regardez le résultat, puis quittez.',
+    'The file is right, but this lesson is about the editor. Open the file with it, look at the result, then leave.',
+  ],
+  [
+    'Le fichier n\'a pas changé. Avez-vous enregistré avant de quitter ?',
+    'The file has not changed. Did you save before leaving?',
+  ],
+  [
+    'Le fichier `{0}` a disparu. Cliquez sur « Réinitialiser » pour le retrouver.',
+    'The file `{0}` is gone. Click "Reset" to get it back.',
+  ],
+  [
+    'Le réglage `{0}` est écrit deux fois dans `{1}` : l\'ancienne ligne est toujours là. N\'en gardez qu\'une.',
+    'The setting `{0}` is written twice in `{1}`: the old line is still there. Keep only one.',
+  ],
+  [
+    '`essai.txt` est déjà là, et il est à `{0}`, pas à Inès. Supprimez-le, puis laissez-la le créer.',
+    '`essai.txt` is already there, and it belongs to `{0}`, not to Inès. Delete it, then let her create it.',
+  ],
+  [
+    'Ce terminal d\'entraînement ne cherche pas plus de {0} motifs à la fois.',
+    'This practice terminal does not search for more than {0} patterns at a time.',
+  ],
+  [
+    'Une autre ligne a changé en route : `{0}` doit être là, telle quelle.',
+    'Another line changed along the way: `{0}` must be there, exactly like that.',
+  ],
+  [
+    'Presque : comparez ce que vous avez écrit avec la consigne, à la lettre près.',
+    'Almost: compare what you wrote with the instruction, letter by letter.',
+  ],
+  [
+    'Le fichier a changé, mais pas comme demandé. Rouvrez-le : `u` annule dans la même séance ; sinon, corrigez la ligne à la main.',
+    'The file has changed, but not as asked. Open it again: `u` undoes within the same session; otherwise, correct the line by hand.',
+  ],
+  [
+    'Inès n\'est plus dans le groupe `{0}` : sans `-a`, l\'option `-G` remplace toute la liste. Remettez-la dans `{0}`, en gardant `{1}`.',
+    'Inès is no longer in the `{0}` group: without `-a`, the `-G` option replaces the whole list. Put her back in `{0}`, while keeping `{1}`.',
+  ],
+  [
+    'Le groupe a un droit, mais pas celui de modifier. Relisez les lettres de la théorie.',
+    'The group has a right, but not the right to modify. Read the letters of the theory again.',
+  ],
+  [
+    'Ce n\'est pas Inès qui vient d\'essayer, c\'est vous. La preuve ne vaut que sous son compte à elle.',
+    'It was not Inès who just tried, it was you. The proof only counts under her own account.',
+  ],
+  [
+    'Marc n\'est pas parti, il change de service : son compte doit rester. Cliquez sur « Réinitialiser » pour le retrouver.',
+    'Marc has not left, he is changing departments: his account must stay. Click "Reset" to get it back.',
+  ],
+  [
+    'Claire (`{0}`) n\'est plus dans le groupe `{1}`, et elle y travaille toujours. Remettez-la dedans.',
+    'Claire (`{0}`) is no longer in the `{1}` group, and she still works there. Put her back in it.',
+  ],
+  [
+    'Inès est administratrice du poste : ce n\'est pas demandé, et c\'est un risque. Retirez-lui ce groupe.',
+    'Inès is an administrator of the computer: nobody asked for that, and it is a risk. Take this group away from her.',
+  ],
+  [
+    'Il manque quelque chose dans `{0}` : {1}. Remettez-le, ou cliquez sur « Réinitialiser ».',
+    'Something is missing in `{0}`: {1}. Put it back, or click "Reset".',
+  ],
+  [
+    'Inès n\'est plus dans le groupe `{0}` : remettez-la dedans avant de finir.',
+    'Inès is no longer in the `{0}` group: put her back in it before you finish.',
   ],
   [
     'Le dossier copié est vide : il manque l\'option de copie récursive (`-r`, ou `-Recurse` sous PowerShell). Relancez la copie avec elle.',

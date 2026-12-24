@@ -113,6 +113,15 @@ export const SUPPORT_INFORMATIQUE: CareerReferential = {
       practice: 'La plupart des postes de bureau tournent sous Windows : ces commandes servent chaque jour.',
     },
     {
+      id: 'preparer-un-poste',
+      level: 'autonome',
+      statement: 'Préparer un poste pour une arrivée : installer les logiciels, tout mettre à jour, créer le compte.',
+      lessons: ['administrer/paquets', 'administrer/comptes'],
+      commands: ['apt', 'brew', 'winget', 'adduser'],
+      objectives: [],
+      practice: 'Dix postes à préparer se font avec la même liste de commandes, sans rien oublier.',
+    },
+    {
       id: 'mission-pc-de-la-compta',
       level: 'autonome',
       statement: 'Dépanner seul un poste fictif qui rame : processus, disque, service, puis un compte rendu clair pour l’utilisateur.',
