@@ -288,7 +288,8 @@ function LessonContent({ mod, lesson, moduleId, lessonId }: {
       setStartedOver(false);
       if (!alreadyCompleted) completeLesson(moduleId, lessonId);
       const token = authSession?.access_token;
-      if (token) {
+      if (token && exercise.browserOnly) setVerification({ session, status: 'browser' });
+      else if (token) {
         const commands = [...transcript.current.commands];
         setVerification({ session, status: 'pending' });
         void requestVerifiedPass(token, { lessonKey: `${moduleId}/${lessonId}`, env: selectedEnv, commands, account }).then(

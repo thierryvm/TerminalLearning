@@ -49,6 +49,7 @@ export const LESSON_COMMANDS: Readonly<Record<string, readonly string[]>> = {
   'donnees/remplacer': ['sed'],
   'donnees/colonnes': ['awk', 'import_csv'],
   'donnees/calculer': ['awk', 'import_csv'],
+  'donnees/python': ['python'],
   'personnaliser/raccourcis': ['alias'],
   'reseau/ping': ['ping'],
   'reseau/curl': ['curl'],

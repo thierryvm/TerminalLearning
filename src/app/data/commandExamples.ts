@@ -242,6 +242,13 @@ export const COMMAND_EXAMPLES: Record<string, CommandExample[]> = {
     { command: 'Set-Content prix.csv \'nom;prix\', \'pain;2\', \'lait;1\'; Import-Csv prix.csv -Delimiter \';\' | Select-Object nom | Export-Csv noms.csv; Get-Content noms.csv', explanation: 'Garde une colonne et l\'enregistre dans un nouveau CSV. Les guillemets sont normaux.', environments: WIN },
     { command: 'awk -F= \'{ print $1 }\' projets/.env', explanation: 'L\'équivalent sous Linux et macOS : awk choisit une colonne par son numéro.', environments: UNIX },
   ],
+  python: [
+    { command: 'python3 -c "print(6 * 7)"', explanation: 'Lance le petit programme écrit entre les guillemets, sans créer de fichier.', environments: UNIX },
+    { command: 'echo "print(12 / 5)" > calcul.py; python3 calcul.py', explanation: 'Crée un programme d\'une ligne, puis le lance.', environments: UNIX },
+    { command: 'python3 --version', explanation: 'Dit si Python est installé, et dans quelle version.', environments: UNIX },
+    { command: 'python -c "print(6 * 7)"', explanation: 'Sous Windows, la commande s\'appelle python, sans le 3.', environments: WIN },
+    { command: 'Set-Content calcul.py \'print(12 / 5)\'; python calcul.py', explanation: 'Crée un programme d\'une ligne, puis le lance.', environments: WIN },
+  ],
 
   // ─── Système ──────────────────────────────────────────────
   echo: [

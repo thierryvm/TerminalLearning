@@ -64,3 +64,6 @@ api/_lti/
 
 # TypeScript incremental build
 *.tsbuildinfo
+
+# Python of the terminal: copied from node_modules by scripts/build-python.mjs
+public/python/

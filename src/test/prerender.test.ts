@@ -87,7 +87,7 @@ describe('the home page is served with its text', () => {
   });
 
   it('other pages without a file of their own get the empty shell, not the home page', () => {
-    expect(vercel.rewrites[vercel.rewrites.length - 1]).toEqual({ source: '/((?!api|assets|manifest|favicon).*)', destination: '/app-shell.html' });
+    expect(vercel.rewrites[vercel.rewrites.length - 1]).toEqual({ source: '/((?!api|assets|python|manifest|favicon).*)', destination: '/app-shell.html' });
     expect(vercel.rewrites.some((r) => r.destination === '/index.html')).toBe(false);
     expect(readFileSync(join(ROOT, 'scripts/prerender.mjs'), 'utf-8')).toContain("writeFileSync(resolve(dist, 'app-shell.html'), shell)");
   });

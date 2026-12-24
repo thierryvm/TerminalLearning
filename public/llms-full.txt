@@ -19,7 +19,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ## Curriculum Structure
 
-19 modules, 125 lessons total. Modules unlock progressively as the learner completes prerequisites.
+19 modules, 126 lessons total. Modules unlock progressively as the learner completes prerequisites.
 
 ---
 
@@ -148,9 +148,9 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ---
 
-### Module 9 — Données & calculs (4 lessons)
+### Module 9 — Données & calculs (5 lessons)
 
-**Goal**: Replace text in a whole file, keep the useful columns of a CSV export, and calculate totals and averages without a spreadsheet, on Linux, macOS and Windows.
+**Goal**: Replace text in a whole file, keep the useful columns of a CSV export, and calculate totals and averages without a spreadsheet, on Linux, macOS and Windows. The last lesson runs a real Python (Pyodide) in the browser.
 
 | Lesson | Commands | URL |
 |--------|----------|-----|
@@ -158,6 +158,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 | Choisir des colonnes — Lire un fichier CSV | `awk -F`, `NR > 1`, `Import-Csv`, `Select-Object` | /app/learn/donnees/colonnes |
 | Calculer — Total, moyenne, détail par personne | `awk`, `END`, `Measure-Object`, `Group-Object` | /app/learn/donnees/calculer |
 | Mission — Le rapport du lundi | `sed`, `awk`, `Import-Csv`, `>` | /app/learn/donnees/mission-donnees |
+| Python — Lancer et réparer un programme | `python3`, `python`, `csv`, `>` | /app/learn/donnees/python |
 
 ---
 

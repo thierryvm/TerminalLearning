@@ -183,6 +183,14 @@ describe('Safari on the iPhone simulator', () => {
     await phone.until('the previous command is back', async () => (await value()) === 'ls -la', 5_000);
   });
 
+  check('a real Python program runs in the page', 'python', async () => {
+    await openTerminal('/app/learn/donnees/python');
+    await phone.type('python3 pieces.py\n');
+    // The first program brings Python with it: about 6 MB.
+    await phone.until('the program answers', async () => (await output()).includes('Somme : 52'), 120_000);
+    await phone.photo('terminal-python');
+  });
+
   check('the completion key finishes a folder name', 'completion', async () => {
     await openTerminal();
     await phone.type('cd Doc');

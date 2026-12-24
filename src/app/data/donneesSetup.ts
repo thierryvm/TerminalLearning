@@ -80,3 +80,37 @@ export const weeks = lesson(
   { 'ventes-s10.csv': WEEK_10, 'ventes-s11.csv': WEEK_11 },
   'Vous êtes dans le dossier ~/boutique, avec les ventes de deux semaines.',
 );
+
+/** donnees/python: two clients have the separator inside their name, and the program has two mistakes. */
+export const CLIENTS = [
+  'client;ville;montant',
+  '"Petit; Anne";Namur;80',
+  'Durand;Liège;250',
+  '"Roy; Marc";Namur;300',
+  'Lopez;Liège;45',
+];
+export const TOTAL_PY = [
+  'import csv',
+  '',
+  'total = 0',
+  'with open("commandes.csv", encoding="utf-8") as source:',
+  '    for ligne in csv.DictReader(source, delimiter=","):',
+  '        total = total + ligne["montant"]',
+  '',
+  'print("Total :", total)',
+];
+export const PIECES_PY = [
+  'import csv',
+  '',
+  'somme = 0',
+  'with open("stock.csv", encoding="utf-8") as source:',
+  '    for ligne in csv.DictReader(source, delimiter=";"):',
+  '        print(ligne["produit"])',
+  '        somme = somme + int(ligne["quantite"])',
+  '',
+  'print("Somme :", somme)',
+];
+export const programs = lesson(
+  { 'stock.csv': ['produit;quantite', '"vis; acier";40', 'clous;12'], 'pieces.py': PIECES_PY, 'commandes.csv': CLIENTS, 'total.py': TOTAL_PY },
+  'Vous êtes dans le dossier ~/boutique, avec deux tableaux et deux programmes Python.',
+);

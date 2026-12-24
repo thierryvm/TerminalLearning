@@ -357,6 +357,7 @@ export const LANDING_CONTENT_EN = {
         'A terminal to practise in: pipes, redirections, scripts, Git',
         'Scripts that decide and repeat, in bash and PowerShell',
         'Data files cleaned, filtered and added up, without a spreadsheet',
+        'A first lesson in real Python, run in your browser',
         'A broken computer to repair: network, services, disk, on Windows too',
         'A system to manage: software, accounts, groups, the nano and vim editors',
         'Sort, count, cut and compare text, with real questions',
@@ -405,7 +406,6 @@ export const LANDING_CONTENT_EN = {
     {
       group: 'From the basics to intermediate',
       items: [
-        'A first lesson in real Python, in the Data & calculations module',
         'A mission with no hints at the end of each module (live: Files, Reading, Scripts, Data, Troubleshooting, System, Logs, Network security)',
       ],
     },

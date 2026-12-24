@@ -217,6 +217,7 @@ describe('commandCatalogue', () => {
       'learn.microsoft.com',
       'docs.brew.sh',
       'git-scm.com',
+      'docs.python.org',
     ]);
 
     it('every official doc URL is https and points to an allow-listed official host', () => {

@@ -894,6 +894,12 @@ C'est la plus vieille blague du métier : des millions de personnes ont cherché
 
 On aurait pu l'expliquer en trois lignes. On a préféré enfermer l'élève pour de vrai, dans un éditeur qui réagit comme le vrai, puis lui laisser trouver la porte. Celui qui en est sorti une fois n'a plus jamais peur d'y entrer.
 
+### Le programme en panne (23 décembre 2026)
+
+La première leçon de Python, partout, affiche « Bonjour ». Personne n'est payé pour ça. Le premier jour, on reçoit plutôt le programme d'un collègue parti en vacances, et il ne marche pas.
+
+Alors la nôtre commence par une erreur, puis par une deuxième. Le message rouge n'est pas une punition : c'est la seule personne dans la pièce qui sait ce qui ne va pas. Il suffit de l'écouter par la fin.
+
 ---
 
 ## Épilogue ouvert

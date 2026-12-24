@@ -1,0 +1,100 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createPythonRunner } from '@/lib/python/runner';
+import { lockDown } from '@/lib/python/lockDown';
+import { PYTHON_LIMITS, type PythonRequest, type PythonRun } from '@/lib/python/types';
+
+const request = { source: 'print(1)' } as unknown as PythonRequest;
+const answer: PythonRun = { chunks: [{ fd: 1, text: '1\n' }], status: 0, written: {}, made: [], removed: [], binary: [] };
+
+class FakeWorker {
+  onmessage: Worker['onmessage'] = null;
+  onerror: Worker['onerror'] = null;
+  sent: unknown[] = [];
+  terminate = vi.fn();
+  postMessage = (data: unknown) => { this.sent.push(data); };
+  say(data: unknown) { this.onmessage?.call(this as unknown as Worker, { data } as MessageEvent); }
+}
+
+let workers: FakeWorker[];
+const runner = () => createPythonRunner(() => {
+  const made = new FakeWorker();
+  workers.push(made);
+  return made;
+});
+beforeEach(() => { workers = []; vi.useFakeTimers(); });
+afterEach(() => { vi.useRealTimers(); });
+
+describe('createPythonRunner', () => {
+  it('loads nothing before the first program, and loads Python once', async () => {
+    const python = runner();
+    expect(workers).toHaveLength(0);
+    const first = python.run(request);
+    workers[0].say({ type: 'ready' });
+    workers[0].say({ type: 'done', run: answer });
+    expect(await first).toBe(answer);
+    const second = python.run(request);
+    workers[0].say({ type: 'done', run: answer });
+    expect(await second).toBe(answer);
+    expect(workers).toHaveLength(1);
+    expect(workers[0].sent).toHaveLength(2);
+  });
+
+  it('stops an endless program, counted from the moment Python is there', async () => {
+    const python = runner();
+    const run = python.run(request);
+    vi.advanceTimersByTime(PYTHON_LIMITS.loadMs - 1);
+    workers[0].say({ type: 'ready' });
+    vi.advanceTimersByTime(PYTHON_LIMITS.runMs - 1);
+    expect(workers[0].terminate).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(await run).toEqual({ failed: 'slow' });
+    expect(workers[0].terminate).toHaveBeenCalled();
+    // The next program gets a new Python.
+    void python.run(request);
+    expect(workers).toHaveLength(2);
+    expect(python.loaded()).toBe(false);
+  });
+
+  it('says that Python did not load: too long, refused, or no Worker at all', async () => {
+    const late = runner().run(request);
+    vi.advanceTimersByTime(PYTHON_LIMITS.loadMs);
+    expect(await late).toEqual({ failed: 'load' });
+    const refused = runner().run(request);
+    workers[1].onerror?.call(workers[1] as unknown as Worker, {} as ErrorEvent);
+    expect(await refused).toEqual({ failed: 'load' });
+    expect(await createPythonRunner(() => { throw new Error('blocked'); }).run(request)).toEqual({ failed: 'load' });
+  });
+
+  it('stops on Ctrl+C, and does nothing when nothing runs', async () => {
+    const python = runner();
+    python.stop();
+    const run = python.run(request);
+    workers[0].say({ type: 'ready' });
+    python.stop();
+    expect(await run).toEqual({ failed: 'stopped' });
+    expect(workers[0].terminate).toHaveBeenCalled();
+  });
+
+  it('refuses an answer of another shape: the program could have written it', async () => {
+    const python = runner();
+    for (const run of [null, {}, { ...answer, chunks: [{ fd: 1, text: 2 }] }, { ...answer, written: { '/a': 1 } }, { ...answer, made: 'x' }]) {
+      const asked = python.run(request);
+      workers[workers.length - 1].say({ type: 'done', run });
+      expect(await asked).toEqual({ failed: 'load' });
+    }
+  });
+});
+
+describe('lockDown', () => {
+  it('takes a name away from the scope and from what is behind it, for good', () => {
+    class Global { fetch() { return 'page'; } }
+    class Scope extends Global {}
+    const scope = new Scope() as Global & Record<string, unknown>;
+    scope.indexedDB = {};
+    lockDown(scope, ['fetch', 'indexedDB', 'caches']);
+    expect([scope.fetch, scope.indexedDB, scope.caches]).toEqual([undefined, undefined, undefined]);
+    expect('fetch' in Global.prototype).toBe(false);
+    expect(() => { scope.indexedDB = {}; }).toThrow(TypeError);
+    expect(Reflect.deleteProperty(scope, 'fetch')).toBe(false);
+  });
+});
