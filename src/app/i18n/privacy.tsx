@@ -44,6 +44,8 @@ const LINKS = {
   anthropic: 'https://www.anthropic.com/legal/privacy',
   google: 'https://policies.google.com/privacy',
   resend: 'https://resend.com/security/gdpr',
+  kofi: 'https://more.ko-fi.com/privacy',
+  github: 'https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement',
   issues: 'https://github.com/thierryvm/TerminalLearning/issues',
   apd: 'https://www.autoriteprotectiondonnees.be',
 };
@@ -51,7 +53,7 @@ const LINKS = {
 const fr = {
   back: 'Retour',
   title: 'Politique de confidentialité',
-  updated: 'Dernière mise à jour : 23 décembre 2026',
+  updated: 'Dernière mise à jour : 24 décembre 2026',
   s1: {
     title: '1. Responsable du traitement',
     body: (
@@ -144,6 +146,18 @@ const fr = {
         conformément à son{' '}
         <A href={LINKS.supabaseDpa}>accord de traitement des données</A>.
         Aucune donnée n'est transmise à Supabase tant que tu n'as pas créé de compte.
+      </>
+    ) as ReactNode,
+    supportTitle: 'Ko-fi et GitHub Sponsors (soutien) — uniquement si tu cliques',
+    support: (
+      <>
+        Les boutons de soutien de la page d'accueil sont de simples liens : rien n'est
+        chargé depuis ces services tant que tu ne les ouvres pas. Si tu fais un don, tes
+        données (nom, e-mail, paiement) sont traitées par{' '}
+        <A href={LINKS.kofi}>Ko-fi</A> ou par <A href={LINKS.github}>GitHub</A> et leurs
+        prestataires de paiement. Nous ne voyons jamais ton moyen de paiement ; nous
+        recevons seulement ce que le service nous montre d'un don, comme ton nom, ton
+        e-mail, ton message et le montant.
       </>
     ) as ReactNode,
     analyticsTitle: "Mesure d'audience & suivi d'erreurs",
@@ -352,7 +366,7 @@ const en: PrivacyCopy = {
   back: 'Back',
   title: 'Privacy policy',
   // The French page is the reference text: say so where a reader looks for the date.
-  updated: 'Last updated: 23 December 2026. Translated from the French version, which prevails.',
+  updated: 'Last updated: 24 December 2026. Translated from the French version, which prevails.',
   s1: {
     title: '1. Data controller',
     body: (
@@ -445,6 +459,18 @@ const en: PrivacyCopy = {
         in accordance with its{' '}
         <A href={LINKS.supabaseDpa}>data processing addendum</A>.
         No data is sent to Supabase until you have created an account.
+      </>
+    ),
+    supportTitle: 'Ko-fi and GitHub Sponsors (support) — only if you click',
+    support: (
+      <>
+        The support buttons on the home page are plain links: nothing is loaded
+        from these services until you open them. If you donate, your data
+        (name, email, payment) is processed by{' '}
+        <A href={LINKS.kofi}>Ko-fi</A> or by <A href={LINKS.github}>GitHub</A> and their
+        payment providers. We never see your payment method; we only
+        receive what the service shows us about a donation, such as your name, your
+        email, your message and the amount.
       </>
     ),
     analyticsTitle: 'Audience measurement & error tracking',

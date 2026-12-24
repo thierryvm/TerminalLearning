@@ -192,11 +192,15 @@ All PRs must pass CI (type-check → lint → tests → build) before merge.
 
 Terminal Learning is a volunteer project — free now, free forever.
 
-If it helped you or your students, the best way to support it is:
+If it helped you or your students, here is how you can support it, only if you feel like it:
 
 - ⭐ **Star the repo** — helps visibility on GitHub
 - 🐛 **Report bugs** — [open an issue](https://github.com/thierryvm/TerminalLearning/issues)
 - 🤝 **Contribute** — code, curriculum, translations, feedback
+- ☕ **[Ko-fi](https://ko-fi.com/thierryvm)** — a one-time coffee
+- 💜 **[GitHub Sponsors](https://github.com/sponsors/thierryvm)** — monthly or one-time
+
+Every lesson stays open to everyone, donation or not.
 
 ---
 

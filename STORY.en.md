@@ -906,13 +906,19 @@ Two people change the title of the same page. One publishes, the other is refuse
 
 In our mission, that command works. The learner can write it, and GitHub obeys. Then the terminal tells them what they have just done to Alice. We could have blocked the command. We preferred that they erase the work of an invented colleague, once, rather than that of a real one.
 
+### A single invitation (24 December 2026)
+
+Asking for support on a site that calls itself free is delicate. Too loud, and the reader looks for the catch. Too quiet, and those who would like to help never find the door.
+
+So we chose a single place, at the very bottom of the home page. The first sentence does not talk about money: it says that the lessons stay open to everyone. The last one says that giving nothing is perfectly fine too.
+
 ---
 
 ## Open epilogue
 
 There are questions to which we do not have an answer yet.
 
-Will Terminal Learning end up being used in formal schools? Is the BYOK model for the AI tutor agent viable, or will we have to rethink it? Will the platform stay free when infrastructure costs go up?
+Will Terminal Learning end up being used in formal schools? Is the BYOK model for the AI tutor agent viable, or will we have to rethink it? The lessons will stay free, that is settled: but how do we carry the costs if they go up?
 
 We do not know. And it is honest to say so.
 
@@ -921,4 +927,4 @@ This journal will keep being written as long as the project keeps being built. T
 ---
 
 *Terminal Learning is an open source project, built by volunteers in Belgium.*
-*Last updated: 23 December 2026.*
+*Last updated: 24 December 2026.*

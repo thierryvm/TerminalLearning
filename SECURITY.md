@@ -208,7 +208,7 @@ Test user password (`[mot de passe de test révoqué]`) was committed in clear i
 ## Out of Scope
 
 - Social engineering, physical attacks
-- Issues in third-party services (Supabase, Vercel, GitHub)
+- Issues in third-party services (Supabase, Vercel, GitHub, Ko-fi)
 - Denial of service against Vercel/Supabase infrastructure
 
 ## Disclosure Policy

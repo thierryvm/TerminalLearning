@@ -5,6 +5,16 @@
 
 ---
 
+## ☕ 24 décembre 2026 — Soutenir, si l'envie est là
+
+*Page d'accueil · Ko-fi · GitHub Sponsors · français et anglais*
+
+**Le défi :** certains veulent aider le projet et ne trouvaient pas comment. Mais une demande d'argent mal placée met mal à l'aise, surtout sur un site qui promet d'être gratuit.
+
+**La décision :** une seule invitation, tout en bas de la page d'accueil. Elle dit d'abord que les leçons restent ouvertes à tous, puis à quoi sert un soutien : du temps, des outils, la suite. Pas de fenêtre qui surgit, pas de compteur, aucune demande pendant une leçon.
+
+**L'impact :** deux liens, vers Ko-fi et GitHub Sponsors, et une place égale pour ceux qui aident sans argent. Rien n'est chargé depuis ces services avant le clic, et la page de confidentialité l'explique.
+
 ## ⚡ 24 décembre 2026 — Des pages qui gardent leurs fichiers
 
 *Vitesse · classes · réglage du site*

@@ -470,6 +470,44 @@
     }
   }
 
+  /* Support section: two doors, a warm one for a coffee and a pink one for sponsors.
+     The accent comes from a class, not an inline style, so the prerendered page has it too. */
+  .tl-support-coffee { --tl-accent: #fbbf24; }
+  .tl-support-heart { --tl-accent: #f472b6; }
+  .tl-support-art {
+    color: var(--tl-accent);
+    filter: drop-shadow(0 0 18px color-mix(in srgb, var(--tl-accent) 45%, transparent));
+  }
+  .tl-support-cta {
+    color: var(--tl-accent);
+    border: 1px solid color-mix(in srgb, var(--tl-accent) 38%, transparent);
+    background-color: color-mix(in srgb, var(--tl-accent) 10%, transparent);
+    transition: background-color 0.2s ease;
+  }
+  @media (hover: hover) {
+    .tl-module:hover .tl-support-cta {
+      background-color: color-mix(in srgb, var(--tl-accent) 20%, transparent);
+    }
+  }
+  @keyframes tl-steam {
+    0%   { transform: translateY(3px); opacity: 0; }
+    35%  { opacity: 0.9; }
+    100% { transform: translateY(-5px); opacity: 0; }
+  }
+  @keyframes tl-heartbeat {
+    0%, 28%, 100% { transform: scale(1); }
+    8%, 20% { transform: scale(1.09); }
+    14% { transform: scale(1.02); }
+  }
+  .tl-support-steam { opacity: 0.6; }
+  .tl-support-beat { transform-box: fill-box; transform-origin: center; }
+  @media (prefers-reduced-motion: no-preference) {
+    .tl-support-steam { animation: tl-steam 3.6s ease-in-out infinite; }
+    .tl-support-steam:nth-of-type(2) { animation-delay: 0.7s; }
+    .tl-support-steam:nth-of-type(3) { animation-delay: 1.4s; }
+    .tl-support-beat { animation: tl-heartbeat 3.2s ease-in-out infinite; }
+  }
+
   /* Career paths: a route with numbered stops, in a card lit from below like the hero terminal. */
   .tl-halo {
     box-shadow:

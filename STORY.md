@@ -906,13 +906,19 @@ Deux personnes changent le titre de la même page. L'une publie, l'autre se fait
 
 Dans notre mission, cette commande fonctionne. L'élève peut l'écrire, et GitHub obéit. Puis le terminal lui dit ce qu'il vient de faire à Alice. On aurait pu bloquer la commande. On a préféré qu'il efface le travail d'une collègue inventée, une fois, plutôt que celui d'une vraie.
 
+### Une seule invitation (24 décembre 2026)
+
+Demander un soutien sur un site qui se dit gratuit, c'est délicat. Trop fort, et le lecteur cherche ce qu'on lui cache. Trop bas, et ceux qui voudraient aider ne trouvent jamais la porte.
+
+Alors on a choisi un seul endroit, tout en bas de la page d'accueil. La première phrase ne parle pas d'argent : elle dit que les leçons restent ouvertes à tous. La dernière dit que ne rien donner, c'est très bien aussi.
+
 ---
 
 ## Épilogue ouvert
 
 Il y a des questions auxquelles on n'a pas encore de réponse.
 
-Est-ce que Terminal Learning finira par être utilisé dans des établissements scolaires formels ? Est-ce que le modèle BYOK pour l'agent IA tuteur est viable, ou est-ce qu'on devra le repenser ? Est-ce que la plateforme restera gratuite quand les coûts d'infrastructure augmenteront ?
+Est-ce que Terminal Learning finira par être utilisé dans des établissements scolaires formels ? Est-ce que le modèle BYOK pour l'agent IA tuteur est viable, ou est-ce qu'on devra le repenser ? Les leçons resteront gratuites, c'est décidé : mais comment porter les coûts s'ils augmentent ?
 
 On ne sait pas. Et c'est honnête de le dire.
 
@@ -921,4 +927,4 @@ Ce journal continuera d'être écrit tant que le projet continue d'être constru
 ---
 
 *Terminal Learning est un projet open source, construit bénévolement en Belgique.*
-*Dernière mise à jour : 23 décembre 2026.*
+*Dernière mise à jour : 24 décembre 2026.*
