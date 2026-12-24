@@ -860,6 +860,22 @@ So two reviewers sat the exams without knowing them. One sorted processes in a w
 
 For the four technical jobs, the same method taught the same lesson, in a funnier way. Our Git told a stuck learner: "type this command". The learner typed it. Git repeated the same advice, word for word. A terminal that gives advice should at least listen to it.
 
+### The script that had learned by heart (23 December 2026)
+
+At level 3, the learner writes a script. How do you know that it works? Looking at the result is not enough: a script can print the right answer without computing anything, like a parrot reciting a multiplication table.
+
+So the grading hands it a folder it has never seen, and watches. The parrot goes quiet. The real script works. It is the question a colleague would ask at work: “and tomorrow, with other files?”
+
+### The slow messenger (23 December 2026)
+
+Turning Moodle on meant touching the real database from Thierry's PC, while Thierry was away from home. The sentence of approval came from a phone. The session on the PC went quiet, then crashed twice. We thought nothing had run. Checking in read-only mode before running anything again, we found the script had done everything the first time: only the report had never arrived. The lesson: when a machine goes quiet, look at the real state before doing it again, never the other way round.
+
+### “Is this one for teachers?” (23 December 2026)
+
+Thierry opened the “Teachers and students” path and could not work out what it was for. From the title, he expected a page that teaches teachers how to use the site. He found lessons about folders and permissions.
+
+We had put two audiences in one title, and neither recognised itself in it. He drew a simple rule from it: everyone must know what to do, when, and why. So the path became the students' own, and teachers got their own guide.
+
 ---
 
 ## Open epilogue

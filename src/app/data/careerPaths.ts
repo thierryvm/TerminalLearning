@@ -31,6 +31,8 @@ export interface CareerPath {
   /** Pour qui, en une ligne. */
   audience: string;
   intro: string;
+  /** What to do, when and why, shown at the top of the page. */
+  brief: { what: string; when: string; why: string };
   steps: CareerPathStep[];
   /** Modules en préparation (plan Phase 5d et suite), sans date promise. */
   upcoming: string[];
@@ -66,6 +68,11 @@ export const CAREER_PATHS: readonly CareerPath[] = [
     audience: 'Tu codes ou tu veux coder, et le terminal te freine encore.',
     intro:
       'Un développeur passe ses journées entre son éditeur et le terminal : lancer un projet, chercher dans le code, versionner avec Git, collaborer sur GitHub. Ce parcours va droit à ces gestes.',
+    brief: {
+      what: 'Ouvre la première leçon, lis la théorie, puis fais l’exercice dans le terminal de la page. Refais ensuite les mêmes gestes dans un projet à toi.',
+      when: 'En parallèle de ton apprentissage du code, une leçon à la fois et dans l’ordre. Quand une étape te semble facile, passe à la suivante, puis tente l’épreuve du niveau.',
+      why: 'Lancer un projet, retrouver une erreur, partager ton code : ces gestes reviennent chaque jour. Ce parcours ne t’apprend pas à programmer : pour ça, suis en plus un des cours conseillés en bas de page.',
+    },
     steps: [
       { moduleId: 'navigation', lessons: ['pwd', 'ls', 'cd'], why: 'Se repérer dans un projet sans souris.' },
       { moduleId: 'fichiers', lessons: ['mkdir', 'cp', 'mv', 'find'], why: 'Créer, déplacer et ranger les fichiers d’un projet.' },
@@ -104,6 +111,11 @@ export const CAREER_PATHS: readonly CareerPath[] = [
     audience: 'Tu vises les serveurs, l’infrastructure ou l’automatisation.',
     intro:
       'Un administrateur système vit dans le terminal, souvent à distance, sans interface graphique. Droits, processus, réseau, SSH : ce parcours pose les réflexes du métier.',
+    brief: {
+      what: 'Fais les leçons dans l’ordre, sous Linux si tu peux : c’est le système de la plupart des serveurs, et celui des épreuves de ce métier.',
+      when: 'Avant de toucher à un vrai serveur, puis en parallèle. Passe l’épreuve à la fin de chaque niveau, avant d’attaquer le suivant.',
+      why: 'Sur un serveur, il n’y a souvent que le terminal, et une erreur se paie cher. Ici, tu peux te tromper sans rien casser. Pour viser un emploi, il te faudra aussi de la pratique sur de vraies machines : les liens en bas de page t’y mènent.',
+    },
     steps: [
       { moduleId: 'navigation', lessons: ['ls-la', 'cd'], why: 'Se repérer sur un serveur qu’on ne voit pas.' },
       { moduleId: 'fichiers', lessons: ['cp', 'rm', 'arborescence', 'espace-disque', 'tar', 'find'], why: 'Manipuler des dossiers entiers, libérer un disque plein et sauvegarder avant de toucher.' },
@@ -133,6 +145,11 @@ export const CAREER_PATHS: readonly CareerPath[] = [
     audience: 'Tu analyses des données, en entreprise ou en recherche.',
     intro:
       'Avant Python ou un tableur, le terminal permet d’ouvrir un fichier de plusieurs millions de lignes, de le filtrer et de le résumer en une commande. Ce parcours prépare ce terrain.',
+    brief: {
+      what: 'Fais les leçons dans l’ordre, puis rejoue les commandes sur une copie d’un de tes fichiers, un export CSV par exemple.',
+      when: 'Avant d’apprendre Python ou SQL, ou dès qu’un fichier devient trop gros pour ton tableur. Passe l’épreuve quand tu sais filtrer et compter sans relire la leçon.',
+      why: 'Tu sauras vérifier, nettoyer et résumer un fichier en quelques commandes, et recommencer le mois suivant sans tout refaire. Python, SQL et les statistiques s’apprennent ailleurs : les liens en bas de page t’y mènent.',
+    },
     steps: [
       { moduleId: 'navigation', lessons: ['ls', 'cd'], why: 'Retrouver ses jeux de données.' },
       { moduleId: 'fichiers', lessons: ['mkdir', 'cp', 'arborescence', 'tar', 'zip', 'find'], why: 'Organiser données brutes et résultats, ouvrir et créer des archives.' },
@@ -176,6 +193,11 @@ export const CAREER_PATHS: readonly CareerPath[] = [
     audience: 'Tu veux protéger des systèmes et comprendre ce qui s’y passe.',
     intro:
       'La sécurité commence par savoir lire un système : qui a accès à quoi, ce qui tourne, qui s’est connecté. Ce parcours pose ces bases. Les outils d’attaque ne sont pas simulés ici : on te renvoie vers des plateformes faites pour ça.',
+    brief: {
+      what: 'Fais les leçons dans l’ordre, sous Linux si tu peux : les épreuves de ce métier se passent sous Linux. À chaque commande, demande-toi ce qu’elle t’apprend sur la machine.',
+      when: 'Avant les plateformes de défis, qui supposent que tu sais déjà te servir du terminal. Passe l’épreuve à la fin de chaque niveau.',
+      why: 'Pour repérer une intrusion, il faut d’abord savoir à quoi ressemble un système normal. C’est une base solide en défense, pas une formation complète : continue ensuite sur les labos indiqués en bas de page.',
+    },
     steps: [
       { moduleId: 'navigation', lessons: ['ls-la', 'cd'], why: 'Se déplacer vite dans un système inconnu.' },
       { moduleId: 'fichiers', lessons: ['find'], why: 'Retrouver une sauvegarde oubliée ou un fichier anormalement gros.' },
@@ -211,6 +233,11 @@ export const CAREER_PATHS: readonly CareerPath[] = [
     audience: 'Tu veux apprendre à attaquer un système pour mieux le défendre.',
     intro:
       'Un testeur d’intrusion entre dans un système avec l’accord écrit de son propriétaire, trouve les failles avant les pirates, puis explique comment les fermer. Tout se joue dans le terminal : fouiller, trouver ce qui est caché, repérer un droit trop large ou un secret oublié. Ici, tout se passe sur des serveurs fictifs, et chaque faille trouvée doit aussi être réparée.',
+    brief: {
+      what: 'Lis d’abord la charte, juste en dessous. Fais ensuite les leçons dans l’ordre, sous Linux si tu peux : les épreuves de ce métier se passent sous Linux.',
+      when: 'Avant les labos comme Root-Me ou TryHackMe. Garde le module de test d’intrusion pour la suite : il se sert de tout ce que tu apprends avant lui.',
+      why: 'Trouver une faille ne suffit pas : il faut savoir la prouver, la corriger et l’expliquer. Pour en faire un métier, ajoute les labos en bas de page et une certification reconnue.',
+    },
     steps: [
       { moduleId: 'navigation', lessons: ['ls-la', 'cd'], why: 'Voir les fichiers cachés, premier réflexe de toute reconnaissance.' },
       { moduleId: 'fichiers', lessons: ['find'], why: 'Retrouver en une commande ce qui traîne : un .env, une clé, une sauvegarde.' },
@@ -226,9 +253,7 @@ export const CAREER_PATHS: readonly CareerPath[] = [
       { moduleId: 'journaux', lessons: ['lire-un-journal', 'connexions', 'force-brute', 'journal-web', 'mission-enquete'], why: 'Voir l’attaque depuis l’autre côté : les traces que tu laisses, et comment un défenseur te retrouve.' },
       { moduleId: 'securite-reseau', lessons: ['adresses-reseau', 'ports-exposes', 'dns-domaines-trompeurs', 'empreinte-serveur', 'pare-feu', 'mission-reseau'], why: 'Lire une machine depuis le réseau, démasquer un faux expéditeur ou un faux serveur, puis refermer les portes.' },
     ],
-    upcoming: [
-      'Épreuve Élévation et rapport, puis certificat',
-    ],
+    upcoming: ['Certificat du parcours'],
     mission: {
       title: 'Le serveur de la PME',
       pitch: 'Avec l’autorisation écrite du client, capturer les drapeaux de son serveur, réparer chaque faille, puis rédiger le rapport.',
@@ -267,6 +292,11 @@ export const CAREER_PATHS: readonly CareerPath[] = [
     audience: 'Tu dépannes des postes et tu aides les utilisateurs au quotidien.',
     intro:
       'Au support, le terminal va plus vite que dix fenêtres de paramètres : retrouver un fichier, voir ce qui ralentit un poste, tester la connexion. Ce parcours fonctionne aussi bien sous Windows (PowerShell) que sous Linux et macOS.',
+    brief: {
+      what: 'Choisis d’abord le système des postes que tu dépannes, Windows par exemple, puis fais les leçons dans l’ordre.',
+      when: 'Une leçon entre deux tickets, ou avant de commencer en support. Quand tu sais refaire un geste sans relire la leçon, essaie-le sur ton propre poste, puis passe l’épreuve du niveau.',
+      why: 'Tu trouves plus vite d’où vient la panne, et tu gardes une trace à joindre au ticket. Le contact avec les utilisateurs, lui, s’apprend sur le terrain.',
+    },
     steps: [
       { moduleId: 'navigation', lessons: ['orientation', 'pwd', 'ls', 'command-anatomy', 'cd'], why: 'Prendre en main un poste inconnu et retrouver un fichier égaré.' },
       { moduleId: 'fichiers', lessons: ['cp', 'mv', 'arborescence', 'espace-disque', 'zip', 'find'], why: 'Copier, restaurer, ranger et faire de la place sans casser.' },
@@ -292,16 +322,21 @@ export const CAREER_PATHS: readonly CareerPath[] = [
     audience: 'Photographe, vidéaste, assistant·e : tu manipules beaucoup de fichiers.',
     intro:
       'Renommer des centaines de photos, trier des dossiers, ranger par type de fichier : le terminal fait en une commande ce qui prend une heure à la souris. On commence par les gestes de base, puis on les fait répéter à l’ordinateur. Pas besoin d’être développeur.',
+    brief: {
+      what: 'Fais les leçons dans l’ordre, puis essaie sur une copie d’un de tes dossiers, jamais sur tes seuls originaux.',
+      when: 'Quand tu te surprends à refaire vingt fois le même geste à la souris. Une leçon à la fois suffit, tu n’as rien à préparer.',
+      why: 'Tu gagnes du temps sur ce qui se répète : renommer, trier, ranger. Ce n’est pas un nouveau métier, c’est un outil de plus dans le tien.',
+    },
     steps: [
       { moduleId: 'navigation', lessons: ['ls', 'cd'], why: 'Se déplacer dans ses dossiers sans l’explorateur.' },
       { moduleId: 'fichiers', lessons: ['mkdir', 'cp', 'mv', 'rm', 'arborescence', 'espace-disque', 'zip', 'find', 'mission-fichiers'], why: 'Copier, renommer, retrouver et ranger ses fichiers, puis les livrer dans une archive propre.' },
       { moduleId: 'lecture', lessons: ['cat', 'wc', 'sort'], why: 'Vérifier le contenu d’un fichier texte, puis trier une liste et ses doublons.' },
       { moduleId: 'redirection', lessons: ['redirection-sortie'], why: 'Créer une liste de fichiers et la garder.' },
       { moduleId: 'variables', lessons: ['scripts'], why: 'Écrire et lancer un premier script, avant de lui faire répéter des gestes.' },
-      { moduleId: 'scripts', lessons: ['conditions', 'boucles', 'renommer'], why: 'Copier ou renommer deux cents photos d’un coup, après un essai à blanc.' },
+      { moduleId: 'scripts', lessons: ['conditions', 'boucles', 'arguments', 'renommer'], why: 'Copier ou renommer deux cents photos d’un coup, après un essai à blanc.' },
       { moduleId: 'donnees', lessons: ['remplacer', 'colonnes', 'calculer'], why: 'Corriger une liste de clients, en sortir deux colonnes et faire un total, sans ouvrir de tableur.' },
     ],
-    upcoming: ['Épreuve du niveau 3, en autonomie'],
+    upcoming: [],
     mission: {
       title: '200 photos à renommer avant midi',
       pitch: 'Renommer et ranger un dossier de photos fictives en quelques commandes.',
@@ -316,10 +351,15 @@ export const CAREER_PATHS: readonly CareerPath[] = [
   },
   {
     slug: 'enseignants-etudiants',
-    title: 'Enseignants et étudiants',
-    audience: 'Tu enseignes l’informatique, ou tu commences des études qui l’utilisent.',
+    title: 'Débuter ses études en informatique',
+    audience: 'Tu commences des études ou une formation en informatique, et le terminal est nouveau pour toi.',
     intro:
-      'Le parcours de découverte couvre ce qu’un premier cours de terminal demande, dans les trois environnements. Tes élèves pratiquent dès aujourd’hui sans compte ; l’espace enseignant (classes avec code d’invitation, devoirs, suivi) se demande depuis ton profil.',
+      'Tu apprends ici les gestes d’un premier cours de terminal, sous Linux, macOS ou Windows. À la fin, tu sais ranger et retrouver des fichiers au clavier, lire des droits d’accès, enchaîner des commandes et écrire un premier script.',
+    brief: {
+      what: 'Ouvre la première leçon, lis la théorie, puis fais l’exercice dans le terminal de la page. Rien ne peut abîmer ton ordinateur.',
+      when: 'Une leçon à la fois, dans l’ordre, avant la rentrée ou pendant tes cours. Quand les leçons te semblent faciles, passe l’épreuve du niveau.',
+      why: 'Le jour du TP, tu écoutes le cours au lieu de chercher où taper. Et l’épreuve te montre ce que tu sais faire sans qu’on te donne les commandes.',
+    },
     steps: [
       { moduleId: 'navigation', lessons: ['orientation', 'pwd', 'ls', 'command-anatomy', 'cd'], why: 'Le premier contact, sans peur de casser quelque chose.' },
       { moduleId: 'fichiers', lessons: ['mkdir', 'touch', 'cp', 'mv', 'rm', 'find', 'mission-fichiers'], why: 'Les gestes de base, répétés jusqu’à devenir des réflexes.' },
@@ -330,7 +370,7 @@ export const CAREER_PATHS: readonly CareerPath[] = [
       { moduleId: 'variables', lessons: ['scripts'], why: 'Passer d’une commande tapée à un premier programme.' },
       { moduleId: 'scripts', lessons: ['conditions', 'boucles'], why: 'Le choix et la répétition, les deux idées au cœur de tout cours de programmation.' },
     ],
-    upcoming: ['Mission finale, qui ouvre la suite', 'Défi de la semaine pour les classes'],
+    upcoming: ['Défi de la semaine pour les classes'],
     mission: {
       title: 'Une mission par semaine',
       pitch: 'Un défi court, le même pour toute la classe, sans indice.',

@@ -23,7 +23,8 @@ describe('the list of épreuves', () => {
     expect(new Set(EXAMS.map((e) => e.id)).size).toBe(EXAMS.length);
     expect(examFor('data', 'fondations')?.id).toBe('fondations');
     expect(examFor('data', 'operationnel')?.id).toBe('data-n2');
-    expect(examFor('data', 'autonome')).toBeUndefined();
+    expect(examFor('data', 'autonome')?.id).toBe('data-n3');
+    expect(examFor('support-informatique', 'autonome')).toBeUndefined();
   });
 
   it('ids have the shape the database accepts (migration 051)', () => {

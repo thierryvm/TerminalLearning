@@ -2,7 +2,7 @@
 
 > Objectif : chaque parcours se valide de bout en bout, niveau par niveau, sur un résultat et non sur des leçons cochées.
 >
-> **Statut :** niveau 1 commun en ligne depuis le 20 décembre. Niveau 2 livré pour Data, Créatifs, Support et Enseignants. Les autres suivent.
+> **Statut :** niveau 1 commun en ligne depuis le 20 décembre. Niveau 2 écrit pour les 8 parcours. Niveau 3 écrit pour 6 parcours ; Support et Admin suivent avec leurs modules.
 
 ## Ce qu'une épreuve doit respecter
 
@@ -19,7 +19,8 @@
 | --- | --- | --- |
 | 1 | Niveau 2 : Data, Créatifs, Support, Enseignants (33 tâches) | Linux, macOS, Windows |
 | 2 | Niveau 2 : Développeur, Admin système, Cybersécurité, Hacking éthique (47 tâches) | Trois systèmes pour Développeur ; Linux pour les autres, le métier se pratique sur un serveur |
-| 3 | Niveau 3 des 8 parcours | Selon le parcours |
+| 3 | Niveau 3 : Data, Créatifs, Enseignants, Développeur, Cybersécurité, Hacking éthique (50 tâches) | Trois systèmes, sauf Cybersécurité et Hacking éthique : Linux |
+| 4 | Niveau 3 : Support et Admin système, avec les modules « poste Windows » et « système Linux » | À décider |
 
 ## Comment les épreuves ont été vérifiées
 
@@ -29,12 +30,16 @@
 
 Pour le lot 2, un relecteur a tapé environ 420 commandes. Il a trouvé une bonne réponse que Git simulé ignorait (`git commit -m "…" fichier`), un conseil de Git qui ne menait nulle part (`git config pull.rebase false`), un `PATH` corrigé qui ne lançait toujours pas le programme, et une sauvegarde simplement renommée que l'épreuve croyait dépubliée. Ses cas sont dans `src/test/examsServerAnswers.test.ts`. Le terminal connaît maintenant `sha256sum -c`, `git -C`, `git stash show`, `ps -u` et `Invoke-RestMethod`.
 
+Pour le lot 3, deux relecteurs ont tapé leurs propres réponses. Les défauts trouvés, puis corrigés : des bonnes réponses refusées (`chmod 744`, `pkill -u`, un `git push --force-with-lease` après une erreur), et des triches acceptées (une preuve écrite à la main, un pare-feu qui ouvrait d'autres ports, un workflow GitHub désactivé). Deux audits de sécurité ont ensuite chronométré la correction sur des fichiers fabriqués pour la ralentir ; chaque cas trouvé a une limite et un test de durée.
+
 ## Décisions
 
 | Retenu | Raison |
 | --- | --- |
 | Une seule migration (051) pour toutes les épreuves à venir | La base contrôle la forme du nom ; le serveur seul connaît la liste et signe |
 | Le choix du système forcé pour les métiers du serveur | Une épreuve d'administration Linux jouée en PowerShell ne prouverait rien |
+| Au niveau 3, le script de l'élève est lancé sur des fichiers inédits | Sinon, un script qui affiche la réponse du jour suffirait |
+| La structure du cas est tirée au hasard (sens du conflit, façon d'entrer, porte ouverte) | Une même liste de commandes ne passe plus tous les tirages |
 
 | Écarté | Raison |
 | --- | --- |
@@ -44,4 +49,4 @@ Pour le lot 2, un relecteur a tapé environ 420 commandes. Il a trouvé une bonn
 
 ## Risque résiduel
 
-L'élève peut se faire aider, ou recopier un script général qui résout tous les tirages (vérifié : une même liste de commandes a réussi trois épreuves sur 300 comptes fictifs). Les épreuves de niveau 3 devront tirer aussi la structure du cas, pas seulement ses valeurs. L'attestation dit qu'un cas a été réussi avec ce compte ; elle ne prouve pas l'identité et ne garantit pas un emploi.
+L'élève peut se faire aider, ou recopier un script général qui résout tous les tirages (vérifié : une même liste de commandes a réussi trois épreuves sur 300 comptes fictifs). Au niveau 3, la structure du cas change aussi, ce qui rend cette recopie plus difficile, pas impossible : le tirage dépend du compte et du numéro de l'essai, et le code est public. L'attestation dit qu'un cas a été réussi avec ce compte ; elle ne prouve pas l'identité et ne garantit pas un emploi.

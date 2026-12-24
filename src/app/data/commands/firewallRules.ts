@@ -1,3 +1,4 @@
+import { STAR, starSource } from './starPattern';
 import type { OutputLine, TerminalState } from './types';
 import { parsePsArgs, psList, type PsCmdlet, type PsParam } from './psParams';
 
@@ -28,7 +29,7 @@ const CMDLETS: Record<string, PsCmdlet> = {
   'remove-netfirewallrule': { name: 'Remove-NetFirewallRule', own: SELECT.slice(0, 2), shouldProcess: true, positions: ['Name'] },
 };
 
-const wildcard = (pattern: string) => new RegExp(`^${pattern.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*+/g, '.*').replace(/\?/g, '.')}$`, 'i');
+const wildcard = (pattern: string) => new RegExp(`^${starSource(pattern.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, STAR).replace(/\?/g, '.'))}$`, 'i');
 const describe = (r: FirewallRule): string[] => [
   '', ...([
     ['Name', r.name], ['DisplayName', r.displayName], ['Description', ''], ['DisplayGroup', ''], ['Group', ''], ['Enabled', r.enabled ? 'True' : 'False'],

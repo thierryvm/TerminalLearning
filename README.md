@@ -32,7 +32,7 @@ No account required. No setup. Just open it and start learning.
 - 🖥️ **Interactive terminal** — type real commands in a simulated shell that answers like bash, zsh or PowerShell (nothing runs on your computer)
 - 🌍 **Multi-environment** — learn on Linux, macOS, or Windows — the interface adapts
 - 🔒 **Progressive curriculum** — 17 modules, 115 lessons, 99 documented commands, 4,000+ unit tests
-- 🧭 **Career paths** — 8 job-oriented paths ([`/parcours`](https://terminallearning.dev/parcours)): developer, sysadmin/DevOps, data, cybersecurity, ethical hacking, IT support, creatives, teachers & students — each one links the lessons it needs and the skills it validates
+- 🧭 **Career paths** — 8 job-oriented paths ([`/parcours`](https://terminallearning.dev/parcours)): developer, sysadmin/DevOps, data, cybersecurity, ethical hacking, IT support, creatives, starting computing studies — each one links the lessons it needs and the skills it validates
 - 🇫🇷 🇬🇧 **French / English** — French first; the whole site, app and lessons included, also exists in English ([`/en`](https://terminallearning.dev/en))
 - 🪪 **Feels like your own computer** — the real home folders of each system (`/home`, `/Users`, `C:\Users`), a signed-in learner sees their own name instead of `user`, and a whole module makes the terminal their own: aliases, prompt, themes, then a theme with their own colours (Starship, Oh My Zsh, Oh My Posh)
 - 🛡️ **The defender's side** — read logs and find the intruder, check what a machine shows to the network, each module ending with a mission where no command is given
@@ -124,10 +124,10 @@ Full security policy and vulnerability reporting: [SECURITY.md](SECURITY.md). In
 | **Phase 5.5** | ✅ Done | Terminal Sentinel — automated security & content audit agents |
 | **Phase 7** | ✅ Done | RBAC — student / teacher / institution_admin / super_admin roles |
 | **Phase 7b** | ✅ Done | AI Tutor V1 — optional BYOK contextual tutor (OpenRouter / Anthropic / Gemini), client-side keys, live in production |
-| **Phase 7c** | 🔄 In progress | LTI 1.3 (Moodle first) — verified launch, account and course-to-class linking done; grades back to Moodle next; closed in production until the go-live |
+| **Phase 7c** | 🔄 Trial phase | LTI 1.3 (Moodle first) — open in production since 23 December 2026: verified launch, account and course-to-class linking, grades back to the Moodle gradebook; a trial on a real Moodle comes next |
 | **B2B classroom** | ✅ Done | Teacher class management + invitation codes, student enrollment, career paths as assignments, progress and evaluations, institution-admin teacher approval, in-app support tickets with written replies |
 | **Verified progress** | ✅ Done | Lessons replayed by the server, public certificates, level 1 exam shared by the 8 career paths, a level 2 exam for each |
-| **Career path exams** | 🔄 In progress | Level 3 exams for the 8 career paths |
+| **Career path exams** | 🔄 In progress | Level 3 exams: 6 career paths out of 8 (Support and Sysadmin come next) |
 | **Reference** | ✅ Done | Unified command reference (`/app/reference`) — single source of truth, per-OS variants + official documentation links |
 | **THI-29** | ✅ Done | Module 11 — AI as a dev tool (12 lessons, `ai-help` command) |
 | **THI-84** | ✅ Done | Public changelog ([terminallearning.dev/changelog](https://terminallearning.dev/changelog)) + project story ([terminallearning.dev/story](https://terminallearning.dev/story)) |

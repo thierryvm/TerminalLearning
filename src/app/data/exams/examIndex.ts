@@ -16,6 +16,8 @@ export interface ExamEntry {
 
 const level2 = (pathSlug: string, competencies: string[]): ExamEntry => ({ id: `${pathSlug}-n2`, pathSlug, level: 'operationnel', competencies });
 
+const level3 = (pathSlug: string, competencies: string[]): ExamEntry => ({ id: `${pathSlug}-n3`, pathSlug, level: 'autonome', competencies });
+
 export const EXAM_INDEX: readonly ExamEntry[] = [
   {
     id: 'fondations', pathSlug: null, level: 'fondations',
@@ -51,6 +53,16 @@ export const EXAM_INDEX: readonly ExamEntry[] = [
   level2('hacking-ethique', [
     'cadrer-un-test', 'reconnaitre-un-systeme', 'chasser-les-fichiers', 'traquer-les-secrets', 'trier-le-butin',
     'encoder-n-est-pas-chiffrer', 'interroger-un-service-web', 'reperer-droits-dangereux',
+  ]),
+  level3('data', ['transformer-des-champs', 'mission-rapport-du-lundi', 'rejouer-une-analyse']),
+  level3('creatifs-bureautique', ['mission-200-photos', 'renommer-en-serie']),
+  level3('enseignants-etudiants', ['resoudre-sans-indice', 'ecrire-un-premier-script']),
+  level3('developpeur', [
+    'mission-livrer-une-fonctionnalite', 'automatiser-une-tache', 'faire-tourner-les-tests', 'relire-le-code-de-l-ia', 'proposer-une-pull-request',
+  ]),
+  level3('cybersecurite', ['mission-connexions-de-la-nuit', 'reconstituer-une-intrusion', 'automatiser-un-controle', 'fermer-ce-qui-ne-sert-pas']),
+  level3('hacking-ethique', [
+    'elever-ses-privileges', 'lire-un-script-inconnu', 'auditer-le-reseau', 'durcir-une-machine', 'suivre-les-traces', 'mission-serveur-pme', 'rediger-le-rapport',
   ]),
 ];
 

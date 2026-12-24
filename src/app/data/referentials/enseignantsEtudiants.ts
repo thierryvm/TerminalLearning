@@ -1,6 +1,6 @@
 import type { CareerReferential } from '../competencies';
 
-/** Enseignants et étudiants. Texte anglais : src/app/i18n/referentials.ts. */
+/** Parcours « Débuter ses études en informatique » (slug d'origine conservé). Texte anglais : src/app/i18n/referentials.ts. */
 export const ENSEIGNANTS_ETUDIANTS: CareerReferential = {
   pathSlug: 'enseignants-etudiants',
   competencies: [

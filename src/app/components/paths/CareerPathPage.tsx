@@ -5,12 +5,14 @@ import {
 } from 'lucide-react';
 import { curriculum } from '../../data/curriculum';
 import { findCareerPath, type CareerPath } from '../../data/careerPaths';
+import { examFor } from '../../data/exams/examIndex';
 import { MODULE_ICONS } from '../../data/moduleIcons';
 import { PATH_ICONS } from '../../data/pathIcons';
 import { usePageSEO } from '../../hooks/useLessonSEO';
 import { setCareerPath, useCareerPath } from '../../lib/careerPathChoice';
 import { useLocale } from '../../i18n/locale';
 import { localizePath } from '../../i18n/paths';
+import { CLASS_GUIDE_LINK, CLASS_GUIDE_PATH } from '../../i18n/classGuideLink';
 import { PATHS_COPY, careerPathSeo, careerPathsIn, localizeCareerPath, pathsIndexSeo } from '../../i18n/careerPaths';
 import { lessonTitle, moduleTitle } from '../../i18n/curriculum';
 import { useAlternates } from '../../i18n/useAlternates';
@@ -21,6 +23,7 @@ import { useOptionalEnvironment } from '../../context/EnvironmentContext';
 import { ENV_GLOW } from '../landing/envGlow';
 import { NotFound } from '../NotFound';
 import { CompetencyFramework } from './CompetencyFramework';
+import { WhatWhenWhy } from './WhatWhenWhy';
 
 const linkFocus =
   'rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--github-bg)]';
@@ -38,7 +41,7 @@ function stepModules(path: CareerPath) {
  * Header shared by the index and each path, with a crawlable link back. The page
  * takes the colour of the chosen system, like the landing (absent at build time).
  */
-function PathsShell({ back, backLabel, children }: { back: string; backLabel: string; children: React.ReactNode }) {
+export function PathsShell({ back, backLabel, navAria, children }: { back: string; backLabel: string; navAria?: string; children: React.ReactNode }) {
   const locale = useLocale();
   const t = PATHS_COPY[locale];
   const env = useOptionalEnvironment();
@@ -46,7 +49,7 @@ function PathsShell({ back, backLabel, children }: { back: string; backLabel: st
   return (
     <div lang={locale} className="tl-page min-h-dvh bg-[var(--github-bg)] text-[var(--github-text-primary)]" style={style}>
       <nav
-        aria-label={t.navAria}
+        aria-label={navAria ?? t.navAria}
         className="border-b border-[var(--github-border-primary)]/50 px-6 pb-4 pt-[max(1rem,var(--inset-top))] flex items-center justify-between gap-4 max-w-5xl mx-auto"
       >
         <Link to={localizePath('/', locale)} className={`flex items-center gap-2.5 min-h-11 ${linkFocus}`}>
@@ -70,7 +73,7 @@ function PathsShell({ back, backLabel, children }: { back: string; backLabel: st
 }
 
 /** The top of each page: lit from its upper edge, like the sections of the landing. */
-function PathsHero({ eyebrow, title, children }: { eyebrow: string; title: string; children: React.ReactNode }) {
+export function PathsHero({ eyebrow, title, children }: { eyebrow: string; title: string; children: React.ReactNode }) {
   return (
     <header className="tl-lit -mx-6 px-6 pt-12 pb-10 md:pt-16 mb-4">
       <div className="tl-lit-glow" aria-hidden="true" />
@@ -193,14 +196,19 @@ function FollowPathButton({ path }: { path: CareerPath }) {
   );
 }
 
+/** The one path whose name used to mention teachers: it sends them to their own guide. */
+const STUDENT_PATH = 'enseignants-etudiants';
+
 /** One path, without page hooks: also rendered at build time (scripts/prerender-entry.tsx). */
 export function CareerPathContent({ path: source }: { path: CareerPath }) {
   const locale = useLocale();
   const t = PATHS_COPY[locale];
   const path = localizeCareerPath(source, locale);
+  const finalExam = examFor(path.slug, 'autonome');
   const Icon = PATH_ICONS[path.slug] ?? Compass;
   const mods = stepModules(path);
   const lessons = path.steps.reduce((n, s) => n + s.lessons.length, 0);
+  const firstLesson = path.steps[0] && `/app/learn/${path.steps[0].moduleId}/${path.steps[0].lessons[0]}`;
   return (
     <PathsShell back="/parcours" backLabel={t.allPaths}>
       <PathsHero eyebrow={t.eyebrow} title={path.title}>
@@ -218,6 +226,32 @@ export function CareerPathContent({ path: source }: { path: CareerPath }) {
         </p>
         <FollowPathButton path={path} />
       </PathsHero>
+
+      <section aria-labelledby="mode-emploi-title" className="mb-14">
+        <h2 id="mode-emploi-title" className="tl-display text-2xl font-semibold mb-6">{t.briefTitle}</h2>
+        <div className="tl-card rounded-2xl p-5 max-w-3xl">
+          <WhatWhenWhy {...path.brief} locale={locale} />
+          {firstLesson && (
+            <Button asChild variant="emerald-nav" className="mt-5 min-h-11 whitespace-normal">
+              <Link to={localizePath(firstLesson, locale)}>
+                {t.startFirst}
+                <ArrowRight size={14} aria-hidden="true" />
+              </Link>
+            </Button>
+          )}
+        </div>
+        {path.slug === STUDENT_PATH && (
+          <p className="mt-4 text-sm text-[var(--github-text-secondary)]">
+            {t.teachers}{' '}
+            <Link
+              to={localizePath(CLASS_GUIDE_PATH, locale)}
+              className={`inline-flex items-center min-h-11 font-medium text-emerald-400 hover:text-emerald-300 underline underline-offset-2 ${linkFocus}`}
+            >
+              {CLASS_GUIDE_LINK[locale]}
+            </Link>
+          </p>
+        )}
+      </section>
 
       {path.charter && (
         <section aria-labelledby="charte-title" className="mb-14">
@@ -283,32 +317,37 @@ export function CareerPathContent({ path: source }: { path: CareerPath }) {
 
       <CompetencyFramework pathSlug={path.slug} locale={locale} />
 
-      <section aria-labelledby="bientot-title" className="mb-14">
-        <h2 id="bientot-title" className="tl-display text-2xl font-semibold mb-4">
-          {t.soonTitle}
-        </h2>
-        <ul className="flex flex-wrap gap-2 mb-6">
-          {path.upcoming.map((title) => (
-            <li key={title}>
-              <Badge variant="pill-muted" className="whitespace-normal text-left">
-                <Hourglass size={12} aria-hidden="true" />
-                {title}
-              </Badge>
-            </li>
-          ))}
-        </ul>
-        <div className="tl-card rounded-2xl p-5 border-l-2 border-l-amber-400/70">
-          <div className="flex items-start gap-3">
-            <Target size={18} className="text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
-            <div>
-              <h3 className="tl-display font-semibold">{t.mission(path.mission.title)}</h3>
-              <p className="text-[var(--github-text-secondary)] text-sm leading-relaxed mt-1">
-                {path.mission.pitch} {t.missionNote}
-              </p>
+      {/* The level 3 épreuve is the mission: once it exists, nothing is left to announce. */}
+      {(path.upcoming.length > 0 || !finalExam) && (
+        <section aria-labelledby="bientot-title" className="mb-14">
+          <h2 id="bientot-title" className="tl-display text-2xl font-semibold mb-4">
+            {t.soonTitle}
+          </h2>
+          <ul className="flex flex-wrap gap-2 mb-6">
+            {path.upcoming.map((title) => (
+              <li key={title}>
+                <Badge variant="pill-muted" className="whitespace-normal text-left">
+                  <Hourglass size={12} aria-hidden="true" />
+                  {title}
+                </Badge>
+              </li>
+            ))}
+          </ul>
+          {!finalExam && (
+            <div className="tl-card rounded-2xl p-5 border-l-2 border-l-amber-400/70">
+              <div className="flex items-start gap-3">
+                <Target size={18} className="text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
+                <div>
+                  <h3 className="tl-display font-semibold">{t.mission(path.mission.title)}</h3>
+                  <p className="text-[var(--github-text-secondary)] text-sm leading-relaxed mt-1">
+                    {path.mission.pitch} {t.missionNote}
+                  </p>
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
-      </section>
+          )}
+        </section>
+      )}
 
       <section aria-labelledby="ensuite-title">
         <h2 id="ensuite-title" className="tl-display text-2xl font-semibold mb-1">{t.nextTitle}</h2>

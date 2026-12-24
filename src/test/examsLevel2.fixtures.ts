@@ -11,6 +11,7 @@ import { fileBytes } from '@/app/data/commands/fileBytes';
 import { nodeAt, readTree } from '@/app/data/commands/gitTree';
 import { fingerprintLine, hostKey } from '@/app/data/commands/sshKeygen';
 import { SERVER_SOLUTIONS } from './examsServer.fixtures';
+import { LEVEL3_SOLUTIONS } from './examsLevel3.fixtures';
 
 type Env = 'linux' | 'macos' | 'windows';
 export interface Seen {
@@ -85,6 +86,7 @@ export type Answer = Record<string, string[]>;
 
 export const SOLUTIONS: Record<string, (s: Seen, env: Env) => Answer> = {
   ...SERVER_SOLUTIONS,
+  ...LEVEL3_SOLUTIONS,
   'data-n2': (_s, env) => env === 'windows'
     ? {
         lignes: ['(Get-Content ventes.csv | Select-Object -Skip 1).Count > rendu/lignes.txt'],

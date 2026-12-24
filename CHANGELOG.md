@@ -5,7 +5,7 @@
 
 ---
 
-## 💬 23 décembre 2026 — Un signalement reçoit sa réponse
+## 💬 24 décembre 2026 — Un signalement reçoit sa réponse
 
 *Aide & feedback · Mes signalements · panneau administrateur · français et anglais*
 
@@ -17,7 +17,7 @@
 
 ---
 
-## 🎛️ 23 décembre 2026 — Les pages de l'ombre passent à la lumière
+## 🎛️ 24 décembre 2026 — Les pages de l'ombre passent à la lumière
 
 *Panneau administrateur · Moodle · profil · paramètres IA · signalements · français et anglais*
 
@@ -26,6 +26,40 @@
 **La décision :** reprendre le style existant sans en inventer un autre. Un seul composant dessine maintenant le titre de ces pages, avec son icône éclairée. Le panneau administrateur montre ses chiffres en grand et ses leçons les plus suivies en barres. Relier un Moodle se lit en trois étapes numérotées. Dans le formulaire de signalement, les boutons sont plus grands sous le doigt.
 
 **L'impact :** aucune fonction n'a été retirée, et aucune de ces pages ne déborde de l'écran, de 320 à 1440 pixels de large.
+
+---
+
+## 🧭 24 décembre 2026 — Un parcours pour les élèves, un guide pour les profs
+
+*Débuter ses études en informatique · Guide pour les enseignants · français et anglais*
+
+**Le défi :** le parcours « Enseignants et étudiants » apprenait le terminal, mais son titre laissait croire à un mode d'emploi pour les professeurs. Thierry l'a ouvert et ne savait pas à quoi il servait.
+
+**La décision :** deux publics, deux pages. Le parcours s'appelle maintenant « Débuter ses études en informatique » et dit dès le début quoi faire, quand et pourquoi. Les sept autres parcours reçoivent le même encart, qui dit aussi ce qu'ils n'apprennent pas. Une nouvelle page, [Utiliser Terminal Learning avec sa classe](https://terminallearning.dev/guide-enseignant), accompagne les enseignants de la préparation du premier cours à l'évaluation. L'adresse du parcours, ses leçons, ses épreuves et la progression des élèves ne changent pas. Au passage, l'étape « Évalue » du guide de démarrage d'une classe n'est plus annoncée « Bientôt » : elle fonctionne.
+
+**L'impact :** chacun trouve la page faite pour lui, et un test vérifie que les boutons cités dans le guide existent à l'écran.
+
+---
+
+## 🏫 23 décembre 2026 — Moodle ouvert, en phase d'essai
+
+*Phase 4 de l'espace enseignement · LTI 1.3 · migrations 046 à 057 · PR 611 et 612*
+
+**Le défi :** une école qui travaille dans Moodle devait pouvoir lancer Terminal Learning depuis un cours, sans clé secrète de la base posée sur le serveur et sans compte créé dans le dos de l'élève.
+
+**La décision :** un registre des Moodle tenu par l'administrateur, inscrits désactivés, puis activés à la main. L'élève relie son compte une fois, la classe suit le cours, et le score calculé par le serveur repart au carnet de notes. La mise en service tient dans un script lancé sur le PC de Thierry, sans qu'aucun secret ne s'affiche.
+
+**L'impact :** Moodle est ouvert en production, en phase d'essai. Un contrôle d'attaque des adresses en ligne n'a trouvé aucun problème critique, élevé ou moyen ; les deux points faibles relevés sont corrigés. Prochaine étape : un essai sur un vrai Moodle de démonstration.
+
+## 🧭 23 décembre 2026 — Se débrouiller seul
+
+*Épreuves de niveau 3 · Data, Créatifs, Enseignants, Développeur, Cybersécurité, Hacking éthique · français et anglais*
+
+**Le défi :** au niveau 2, un élève applique ce qu'il sait. Au niveau 3, personne ne lui dit par où commencer. Et un même script assez général réussissait tous les tirages : il fallait changer la situation, pas seulement les chiffres.
+
+**La décision :** six cas complets, dont la structure change d'un essai à l'autre. Une fonctionnalité à livrer malgré un conflit et une proposition d'IA piégée, une intrusion nocturne à reconstituer heure par heure, le serveur d'une petite entreprise à tester, réparer et raconter dans un rapport. L'élève y écrit ses propres scripts, et la correction les lance sur des fichiers qu'il n'a jamais vus. Data, Créatifs, Enseignants et Développeur se passent sur les trois systèmes, les deux autres sous Linux. Deux relecteurs ont tapé leurs propres réponses, puis deux audits de sécurité ont cherché à ralentir ou à tromper la correction.
+
+**L'impact :** six parcours se valident jusqu'au niveau 3. Support et Admin système attendent leur nouveau module.
 
 ---
 
@@ -902,6 +936,7 @@
 **La décision :** la même page s'ouvre à l'adresse `/en/app/join`. Le lien partagé par l'enseignant ne change pas ; le code qu'il porte suit maintenant le lecteur quand il change de langue et quand il revient de la connexion. La phrase qui dit ce que l'enseignant verra (nom d'affichage, leçons réussies et dates, jamais l'adresse e-mail) promet la même chose dans les deux langues. La garde « connecte-toi d'abord » est la même sur les deux adresses.
 
 **L'impact :** 18 tests gardent la page dans chaque état (formulaire vide, code prérempli, envoi, erreur, classe rejointe, élève déjà inscrit, visiteur non connecté) : même structure, aucun mot français côté anglais, une phrase anglaise pour chaque message d'erreur, et le code jamais perdu. Dix-neuf fautes plantées exprès sur vingt ont été attrapées d'emblée ; un test a été ajouté pour la vingtième. L'audit de sécurité ne relève rien de bloquant sur le retour de connexion. Restent en français : les espaces enseignant, établissement et administration.
+
 ## 🎯 19 décembre 2026 — Le tableau de bord dit où reprendre
 
 *Audit de l'expérience · lot C, design de l'application*
@@ -923,6 +958,7 @@
 **La décision :** la même page s'ouvre à l'adresse `/en/app/settings` et prend ses mots dans la langue de la page : état des clés, choix du modèle et ses indications de prix, consentement, dates. Le français n'a pas changé d'une lettre, et rien de ce qui touche aux clés n'est modifié : la page ne fait toujours que lire et écrire dans le navigateur. L'étape de consentement du tuteur cite maintenant l'adresse anglaise.
 
 **L'impact :** 16 tests gardent la page dans chaque état (sans clé, clé enregistrée, formulaire ouvert, choix de modèle refusé par le navigateur, consentement actif ou retiré) : même structure dans les deux langues, aucun mot français côté anglais, une indication anglaise pour chaque modèle proposé, et la clé jamais affichée. Dix-huit fautes plantées exprès sur dix-neuf ont été attrapées ; la dernière était une espace sans effet à l'écran. Restent en français : rejoindre une classe et les espaces enseignant, établissement et administration.
+
 ## 🧭 19 décembre 2026 — Plus d'impasse dans l'application
 
 *Audit de l'expérience · lot A · clavier, menu, leçons en aperçu*

@@ -4,7 +4,7 @@
  */
 import { dotGit, syncGit } from '../commands/git';
 import { commitId, isAncestor, treeId } from '../commands/gitHistory';
-import { ignoredBy, parseIgnore, type Tree } from '../commands/gitTree';
+import { ignoredBy, nodeAt, parseIgnore, readTree, type Tree } from '../commands/gitTree';
 import type { DirectoryNode, GitCommit, GitState, TerminalEnv, TerminalState } from '../commands/types';
 import { HOME, mkDir, mkTree } from './kit';
 
@@ -27,6 +27,8 @@ export interface DraftRepo {
   origin?: string;
   /** Files of the working tree that differ from the last commit of `main`, or that git does not know yet. */
   work?: Record<string, string>;
+  /** The branch the learner is on; `main` without it. */
+  checkout?: string;
   /** A change set aside: message and files. */
   stash?: { message: string; files: Record<string, string> };
 }
@@ -39,8 +41,8 @@ export interface BuiltRepo {
 
 const ended = (files: Record<string, string>): Tree => Object.fromEntries(Object.entries(files).map(([p, c]) => [p, `${c}\n`]));
 
-/** The repository of `~/<path>`, `main` checked out. */
-export function buildRepo(env: TerminalEnv, path: string, { commits, origin, work = {}, stash }: DraftRepo): BuiltRepo {
+/** The repository of `~/<path>`. */
+export function buildRepo(env: TerminalEnv, path: string, { commits, origin, work = {}, stash, checkout = 'main' }: DraftRepo): BuiltRepo {
   const objects: Record<string, GitCommit> = {};
   const refs: Record<string, string> = {};
   const ids: string[] = [];
@@ -59,10 +61,10 @@ export function buildRepo(env: TerminalEnv, path: string, { commits, origin, wor
     if (on === 'server') server = hash;
     else refs[on] = hash;
   });
-  const head = objects[refs.main].tree ?? {};
+  const head = objects[refs[checkout]].tree ?? {};
   const onDisk = Object.fromEntries(Object.entries(head).map(([p, c]) => [p, c.replace(/\n$/, '')]));
   const git = syncGit({
-    initialized: true, branch: 'main', branches: [], stagedFiles: [], commits: [], objects, refs,
+    initialized: true, branch: checkout, branches: [], stagedFiles: [], commits: [], objects, refs,
     index: { ...head },
     modes: Object.fromEntries(Object.keys({ ...head, ...work }).map((p) => [p, '100644'])),
     repoPath: [...HOME, ...path.split('/')],
@@ -74,33 +76,48 @@ export function buildRepo(env: TerminalEnv, path: string, { commits, origin, wor
   return { git, ids, folder: mkDir({ '.git': dotGit(env), ...mkTree({ ...onDisk, ...work }) }) };
 }
 
-/** What the checks read in one repository, whichever folder the learner ended in. */
+/** What the checks read in one repository, whichever folder the learner ended in; `branch` is the one they look at. */
 export class Repo {
   private readonly git: GitState | undefined;
-  constructor(state: TerminalState, path: string) {
+  constructor(private readonly state: TerminalState, private readonly path: string, private readonly branch = 'main') {
     const place = [...HOME, ...path.split('/')].join('/');
     this.git = [state.git, ...(state.otherRepos ?? [])].find((g) => g?.repoPath?.join('/') === place);
   }
   private get objects(): Record<string, GitCommit> {
     return this.git?.objects ?? {};
   }
-  get main(): string {
-    return this.git?.refs?.main ?? '';
+  /** The last commit of the branch. */
+  get tip(): string {
+    return this.git?.refs?.[this.branch] ?? '';
   }
-  /** `main` as the server holds it. */
+  /** The branch as the server holds it. */
   get published(): string {
-    return this.git?.remoteServer?.['origin/main'] ?? this.git?.remoteRefs?.['origin/main'] ?? '';
+    const key = `origin/${this.branch}`;
+    return this.git?.remoteServer?.[key] ?? this.git?.remoteRefs?.[key] ?? '';
   }
   get merging(): boolean {
     return Boolean(this.git?.merge);
   }
   /** `main`, or the server's `main`, contains this commit. */
-  contains(hash: string, tip = this.main): boolean {
+  contains(hash: string, tip = this.tip): boolean {
     return Boolean(tip) && isAncestor(this.objects, hash, tip);
   }
-  /** A file as the last commit of `main` holds it, without its final newline. */
+  /** Every file of the last commit, without its final newline. */
+  get tree(): Tree {
+    return Object.fromEntries(Object.entries(this.objects[this.tip]?.tree ?? {}).map(([p, c]) => [p, c.replace(/\r\n/g, '\n').trimEnd()]));
+  }
+  /** Every file git follows is on disk as the last commit holds it. */
+  get clean(): boolean {
+    const disk = readTree(this.state.root, [...HOME, ...this.path.split('/')]);
+    return Object.entries(this.tree).every(([p, c]) => disk[p]?.replace(/\r\n/g, '\n').trimEnd() === c);
+  }
+  /** The file can be started by its path alone. */
+  executable(path: string): boolean {
+    return nodeAt(this.state.root, [...HOME, ...this.path.split('/'), ...path.split('/')])?.permissions?.[3] === 'x';
+  }
+  /** A file as the last commit of the branch holds it, without its final newline. */
   file(path: string): string | undefined {
-    return this.objects[this.main]?.tree?.[path]?.replace(/\r\n/g, '\n').trimEnd();
+    return this.objects[this.tip]?.tree?.[path]?.replace(/\r\n/g, '\n').trimEnd();
   }
   /** The last commit of `main` ignores this path and does not hold it. */
   ignores(path: string): boolean {

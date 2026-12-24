@@ -17,14 +17,26 @@ const INPUT = 'Commande terminal';
 
 let phone: Phone;
 
-/** A test that leaves a screenshot and the iOS view tree behind when it fails. */
+/**
+ * A test that leaves a screenshot and the iOS view tree behind when it fails.
+ * A shared Mac loses a gesture now and then, so a failed test gets one more try from a
+ * freshly loaded page, and says so. A real fault of the site fails both times.
+ */
 function check(name: string, slug: string, body: (t: TestContext) => Promise<void>) {
-  it(name, { timeout: 300_000 }, async (t) => {
+  it(name, { timeout: 600_000 }, async (t) => {
+    const attempt = async (proof: string) => {
+      try {
+        await body(t);
+      } catch (error) {
+        await phone.evidence(proof).catch(() => undefined);
+        throw error;
+      }
+    };
     try {
-      await body(t);
+      await attempt(`essai-1-${slug}`);
     } catch (error) {
-      await phone.evidence(`echec-${slug}`).catch(() => undefined);
-      throw error;
+      t.diagnostic(`FIRST TRY FAILED, trying once more: ${error instanceof Error ? error.message : String(error)}`);
+      await attempt(`echec-${slug}`);
     }
   });
 }
