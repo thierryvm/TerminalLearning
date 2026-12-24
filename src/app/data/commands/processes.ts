@@ -37,14 +37,25 @@ const DEFAULT_PROCESSES: SimProcess[] = [
   { pid: NODE_PID, name: 'node', owner: 'user' },
 ];
 
-export const processesOf = (state: TerminalState): SimProcess[] => state.processes ?? DEFAULT_PROCESSES;
+/** The web server runs as long as its service does: `systemctl` starts it, not the list below. */
+function webServer(state: TerminalState): SimProcess[] {
+  const unit = state.services?.find((s) => s.name === 'nginx' && s.status === 'Running');
+  return unit ? [{ pid: 1204 + (unit.starts ?? 0) * 1211, name: 'nginx', owner: 'root' }] : [];
+}
+export const processesOf = (state: TerminalState): SimProcess[] => {
+  const listed = state.processes ?? DEFAULT_PROCESSES;
+  return state.services ? [...listed.filter((p) => p.name !== 'nginx'), ...webServer(state)] : listed;
+};
 
 /** A process with this name is running. */
 export const processRunning = (state: TerminalState, name: string): boolean =>
   processesOf(state).some((p) => p.name === name);
 
 const without = (state: TerminalState, pids: number[]): TerminalState =>
-  pids.length ? { ...state, processes: processesOf(state).filter((p) => !pids.includes(p.pid)) } : state;
+  pids.length ? {
+    ...state, processes: processesOf(state).filter((p) => !pids.includes(p.pid)),
+    ...(webServer(state).some((p) => pids.includes(p.pid)) ? { services: state.services!.map((s) => (s.name === 'nginx' ? { ...s, status: 'Stopped' as const } : s)) } : {}),
+  } : state;
 
 /**
  * Signal names bash knows, by number. A signal ends the process unless it only

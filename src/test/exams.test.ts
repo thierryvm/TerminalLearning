@@ -25,7 +25,7 @@ describe('the list of épreuves', () => {
     expect(examFor('data', 'operationnel')?.id).toBe('data-n2');
     expect(examFor('data', 'autonome')?.id).toBe('data-n3');
     expect(examFor('support-informatique', 'autonome')?.id).toBe('support-informatique-n3');
-    expect(examFor('admin-systeme-devops', 'autonome')).toBeUndefined();
+    expect(examFor('admin-systeme-devops', 'autonome')?.id).toBe('admin-systeme-devops-n3');
   });
 
   it('ids have the shape the database accepts (migration 051)', () => {
@@ -128,4 +128,8 @@ const NOT_EXAMINED: Record<string, string[]> = {
   // The other machine is not simulated: a copy sent there cannot be read back.
   'admin-systeme-devops-n2': ['administrer-a-distance'],
   'support-informatique-n2': ['se-debrouiller-sur-tout-poste', 'agir-en-administrateur'],
+  // A corrected file says nothing about the program that corrected it.
+  'developpeur-n3': ['corriger-un-fichier-sur-un-serveur'],
+  // The case is a computer that breaks down. Preparing one is practised in the mission of its module.
+  'support-informatique-n3': ['preparer-un-poste'],
 };

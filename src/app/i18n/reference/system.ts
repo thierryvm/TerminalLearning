@@ -147,6 +147,24 @@ export const systeme: CategoryEn = {
         'Pastes the contents of the clipboard into a new file.',
       ],
     },
+    apt: {
+      syntax: 'apt update|install|upgrade|remove|search [package]',
+      summary: 'Install, update or remove a piece of software',
+      errors: [
+        'Installing without running apt update first: the list is out of date, the package is not found or too old.',
+        'Mixing up update and upgrade: the first one refreshes the list, the second one installs the new versions.',
+        'Forgetting sudo: everyone may search and read, not install.',
+      ],
+      examples: [
+        'Refreshes the list of software and versions. Run it before any installation.',
+        'Searches for a piece of software by name or description.',
+        'Installs the software and everything it needs.',
+        'Installs the new versions of everything that is installed.',
+        'Removes the software but keeps its settings. purge deletes them too.',
+        'The manager of macOS is Homebrew: it does not ask for sudo.',
+        'On Windows, winget installs a piece of software by its exact identifier.',
+      ],
+    },
     brew: {
       syntax: 'brew install|update|list [package]',
       summary: 'Homebrew — macOS package manager',
@@ -216,6 +234,57 @@ export const permissions: CategoryEn = {
         'With the colon in front, only the group changes.',
         'Checks the result: the owner, then the group, are written after the permissions.',
         'Changes the owner of the file on Windows (in an administrator terminal).',
+      ],
+    },
+    adduser: {
+      syntax: 'adduser account',
+      summary: 'Create an account on the machine',
+      errors: [
+        'Mixing it up with useradd: without options, useradd creates neither a home folder nor a password.',
+        'Sharing one account between several people: the logs no longer say who did what.',
+        'Writing the password in the command: it stays readable in the history. Let the command ask for it.',
+      ],
+      examples: [
+        'Creates the account and its home folder, then asks for a password.',
+        'Shows the record of the account: number, home folder, shell. Nothing: the account does not exist.',
+        'Deletes the account. Its home folder stays, unless you add --remove-home.',
+        'Creates an account on a Mac. The dash after -password makes it ask for the password.',
+        'Creates the account and asks for a password, in a PowerShell opened as administrator.',
+        'Lists the accounts of the machine, with their state.',
+      ],
+    },
+    usermod: {
+      syntax: 'usermod -aG group account',
+      summary: 'Put an account in a group, or take it out',
+      errors: [
+        'Writing -G without -a: the account loses all its other groups, sudo included. Always -aG.',
+        'Being surprised that nothing changes: the new group counts from the next login of the person.',
+        'Adding someone to the sudo or Administrators group "so that it works": they become master of the machine.',
+      ],
+      examples: [
+        'Creates a group.',
+        'Adds the account to the group, without touching its other groups.',
+        'Lists the groups of the account.',
+        'Lists the members of the group, after the last colon.',
+        'Takes the account out of the group.',
+        'Adds the account to the group on a Mac. -d instead of -a takes it out.',
+        'Adds the account to the group. Remove-LocalGroupMember takes it out.',
+        'Lists the members of the group.',
+      ],
+    },
+    passwd: {
+      syntax: 'passwd [-l | -u] [account]',
+      summary: 'Change a password, lock an account',
+      errors: [
+        'Thinking that passwd -l closes everything: an SSH key still opens the door. Add sudo usermod -e 1 to make the account expire.',
+        'Worrying about seeing nothing while typing: the password never appears, not even as stars.',
+        'Deleting the account of someone who leaves on the same day: lock it first, their files may still be useful.',
+      ],
+      examples: [
+        'Changes your own password: the old one, then the new one twice.',
+        'Locks the password of the account. -u unlocks it.',
+        'Shows the state: P for active, L for locked.',
+        'Locks the whole account. Enable-LocalUser opens it again.',
       ],
     },
     whoami: {

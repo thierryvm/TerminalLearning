@@ -89,6 +89,8 @@
     { "source": "/en/app/epreuve/enseignants-etudiants-n3", "destination": "/en/app/epreuve/enseignants-etudiants-n3/index.html" },
     { "source": "/app/epreuve/developpeur-n3", "destination": "/app/epreuve/developpeur-n3/index.html" },
     { "source": "/en/app/epreuve/developpeur-n3", "destination": "/en/app/epreuve/developpeur-n3/index.html" },
+    { "source": "/app/epreuve/admin-systeme-devops-n3", "destination": "/app/epreuve/admin-systeme-devops-n3/index.html" },
+    { "source": "/en/app/epreuve/admin-systeme-devops-n3", "destination": "/en/app/epreuve/admin-systeme-devops-n3/index.html" },
     { "source": "/app/epreuve/cybersecurite-n3", "destination": "/app/epreuve/cybersecurite-n3/index.html" },
     { "source": "/en/app/epreuve/cybersecurite-n3", "destination": "/en/app/epreuve/cybersecurite-n3/index.html" },
     { "source": "/app/epreuve/hacking-ethique-n3", "destination": "/app/epreuve/hacking-ethique-n3/index.html" },

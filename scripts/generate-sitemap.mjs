@@ -137,6 +137,14 @@ const SITEMAP_URLS = [
   { path: '/app/learn/depannage/services',        changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/depannage/mission-poste',   changefreq: 'monthly', priority: '0.8' },
 
+  // Module: Administrer un système
+  { path: '/app/learn/administrer/paquets',           changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/administrer/comptes',           changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/administrer/groupes',           changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/administrer/editeur-nano',      changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/administrer/editeur-vim',       changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/administrer/mission-systeme',   changefreq: 'monthly', priority: '0.8' },
+
   // Module: Git Fondamentaux
   { path: '/app/learn/git/git-init',             changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/git/git-config',           changefreq: 'monthly', priority: '0.8' },

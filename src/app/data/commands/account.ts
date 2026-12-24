@@ -16,6 +16,7 @@
  * The name comes from the learner: only `isAccountName` values are accepted,
  * plain `[a-z0-9-]`, so it is inert in a path, a RegExp or a message.
  */
+import type { LocalAccounts } from './localAccounts';
 import type { DirectoryNode, FSNode, OutputLine, TerminalEnv, TerminalState } from './types';
 
 const HOST = 'terminal-lab';
@@ -26,7 +27,7 @@ export const LESSON_ACCOUNT = 'user';
 /** Names the simulated machines already use, or that JavaScript objects carry. */
 const TAKEN = new Set([
   'user', 'root', 'alice', 'claire', 'deploy', 'admin', 'www-data', 'nobody', 'nogroup', 'devs', 'staff', 'sudo',
-  'wheel', 'shadow', 'daemon', 'public', 'shared', 'default', 'constructor',
+  'wheel', 'shadow', 'daemon', 'public', 'shared', 'default', 'constructor', 'ibernard', 'mdupont', 'compta', 'users', 'administrator', 'guest',
 ]);
 
 export const MAX_ACCOUNT_LENGTH = 16;
@@ -80,7 +81,10 @@ export function renameInText(text: string, from: string, to: string, flags = 'g'
       remote && remote !== `@${HOST}:` ? whole : `${remote ?? ''}${root}${to}`)
     .replace(new RegExp(`(^|[^\\w.-])(?:${from} <)?${from}@${HOST}${end}`, flags), (whole, before: string) =>
       `${before}${whole.includes(' <') ? `${to} <` : ''}${to}@${HOST}`)
-    .replace(new RegExp(`^${from}:x:(\\d+):(\\d+):${from}:`, 'gm'), `${to}:x:$1:$2:${to}:`);
+    .replace(new RegExp(`^${from}:x:(\\d+):(\\d+):${from}:`, 'gm'), `${to}:x:$1:$2:${to}:`)
+    // A line of /etc/group: the account's own group, or one it is a member of.
+    .replace(/^([\w-]+):x:(\d+):([\w,-]*)$/gm, (whole, group: string, id: string, members: string) =>
+      group !== from && !members.includes(from) ? whole : `${group === from ? to : group}:x:${id}:${members.split(',').map((m) => (m === from ? to : m)).join(',')}`);
 }
 
 /** The logins of this machine: `last`, `who`, its journal. A log file of a client is evidence from another machine, left alone. */
@@ -180,6 +184,15 @@ function renameDeep<T>(value: T, from: string, to: string, text = renameInText, 
   return changed ? (out as T) : value;
 }
 
+/** The accounts Windows and macOS keep beside the files. */
+function renamePeople({ users, groups }: LocalAccounts, from: string, to: string): LocalAccounts {
+  const other = (name: string) => (name === from ? to : name);
+  return {
+    users: users.map((u) => (u.name === from ? { ...u, name: to, ...(u.full === from && { full: to }) } : u)),
+    groups: groups.map((g) => (g.members.includes(from) ? { ...g, members: g.members.map(other) } : g)),
+  };
+}
+
 /** `base` is the folder of the accounts: `home`, or `Users` in the macOS view. */
 function renameState(state: TerminalState, base: string, from: string, to: string): TerminalState {
   // An exchange: a folder the learner makes under the other name is not mixed up with the home.
@@ -191,7 +204,7 @@ function renameState(state: TerminalState, base: string, from: string, to: strin
     if (name !== base || renamed.type !== 'directory') return renamed;
     return { ...renamed, children: renameChildren(renamed.children, (child) => child, other) };
   });
-  const { previousCwd, git, otherRepos, activity, gitConfig, shellVars, envVars } = state;
+  const { previousCwd, git, otherRepos, activity, gitConfig, shellVars, envVars, localAccounts, passwords } = state;
   return {
     ...state,
     user: state.user === from ? to : state.user,
@@ -203,6 +216,8 @@ function renameState(state: TerminalState, base: string, from: string, to: strin
     ...(gitConfig && { gitConfig: text(gitConfig) }),
     ...(git && { git: { ...renameDeep(git, from, to), ...(git.repoPath && { repoPath: path(git.repoPath) }) } }),
     ...(otherRepos && { otherRepos: otherRepos.map((g) => ({ ...renameDeep(g, from, to), ...(g.repoPath && { repoPath: path(g.repoPath) }) })) }),
+    ...(localAccounts && { localAccounts: renamePeople(localAccounts, from, to) }),
+    ...(passwords?.[from] && { passwords: Object.fromEntries(Object.entries(passwords).map(([name, lock]) => [name === from ? to : name, lock])) }),
     ...(activity && { activity: renameDeep(activity, from, to, renameLogins) }),
   };
 }

@@ -19,7 +19,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ## Curriculum Structure
 
-18 modules, 119 lessons total. Modules unlock progressively as the learner completes prerequisites.
+19 modules, 125 lessons total. Modules unlock progressively as the learner completes prerequisites.
 
 ---
 
@@ -202,7 +202,22 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ---
 
-### Module 13 — Git Fondamentaux (10 lessons)
+### Module 13 — Administrer un système (6 lessons)
+
+**Goal**: Look after a machine: software, accounts, groups, shared folders, and settings changed in a terminal editor.
+
+| Lesson | Commands | URL |
+|--------|----------|-----|
+| Les logiciels — Installer et mettre à jour proprement | `apt`, `brew`, `winget` | /app/learn/administrer/paquets |
+| Les comptes — Une arrivée, un départ | `adduser`, `passwd -l`, `sysadminctl`, `New-LocalUser`, `Disable-LocalUser` | /app/learn/administrer/comptes |
+| Les groupes — Un dossier pour toute l'équipe | `addgroup`, `usermod -aG`, `dseditgroup`, `Add-LocalGroupMember`, `icacls` | /app/learn/administrer/groupes |
+| nano — Modifier un fichier sans quitter le terminal | `nano`, `edit` | /app/learn/administrer/editeur-nano |
+| vim — L'éditeur qu'on trouve partout | `vim`, `:wq`, `:q!` | /app/learn/administrer/editeur-vim |
+| Mission — Une matinée à la comptabilité | no command given | /app/learn/administrer/mission-systeme |
+
+---
+
+### Module 14 — Git Fondamentaux (10 lessons)
 
 **Goal**: Master the core Git workflow for version control from scratch.
 
@@ -221,7 +236,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ---
 
-### Module 14 — GitHub & Collaboration (7 lessons)
+### Module 15 — GitHub & Collaboration (7 lessons)
 
 **Goal**: Work with remote repositories and collaborate effectively using GitHub.
 
@@ -237,7 +252,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ---
 
-### Module 15 — L'IA comme outil dev (12 lessons)
+### Module 16 — L'IA comme outil dev (12 lessons)
 
 **Goal**: Use AI as an amplifier, not a crutch. Write better prompts, validate generated code, avoid hallucinations and technical debt.
 
@@ -258,7 +273,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ---
 
-### Module 16 — Sécurité offensive (8 lessons)
+### Module 17 — Sécurité offensive (8 lessons)
 
 **Goal**: Attack to defend better, on simulated machines only. Learn the legal frame and the method of a penetration test, reconnaissance, forgotten secrets, privilege escalation and the web, then fix each weakness found, harden the machine and write the report.
 
@@ -275,7 +290,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ---
 
-### Module 17 — Journaux et détection (5 lessons)
+### Module 18 — Journaux et détection (5 lessons)
 
 **Goal**: Take the defender's side, on simulated machines only. Read the logs of a machine, spot an unusual login, count a brute-force attack and find out whether it succeeded, follow an attacker through a web access log, then lead an investigation alone and seal the evidence.
 
@@ -289,7 +304,7 @@ Terminal Learning is a free, open-source, browser-based interactive platform to 
 
 ---
 
-### Module 18 — Sécurité réseau (6 lessons)
+### Module 19 — Sécurité réseau (6 lessons)
 
 **Goal**: Know what a machine shows to the network, on simulated machines only. Read its addresses, find a port open to everyone, unmask a forged sender and a lookalike domain, check the fingerprint of a server, set a firewall without locking yourself out, then lead a small audit alone.
 

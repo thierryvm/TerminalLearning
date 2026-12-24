@@ -8,7 +8,7 @@ const CMDLET = /^(?:add|clear|compare|compress|convertfrom|convertto|copy|disabl
 
 /** Short names only PowerShell or cmd answer to. `dir`, `select` and macOS's `ipconfig` exist on Unix. */
 const ALIASES = new Set(
-  'cls copy del fl ft gc gci gcm gm gps gsv gu iwr irm md measure move ni rd ren ri sal sasv sls spps spsv taskkill winget'.split(' '),
+  'cls copy del fl ft gc gci gcm gm gps glg glgm glu gsv gu iwr irm md measure move ni rd ren ri sal sasv sls spps spsv taskkill winget'.split(' '),
 );
 
 export const isPowerShellName = (cmd: string): boolean => CMDLET.test(cmd) || ALIASES.has(cmd);

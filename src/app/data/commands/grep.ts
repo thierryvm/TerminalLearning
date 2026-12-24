@@ -18,8 +18,8 @@ export type GrepFiles = (paths: string[], recursive: boolean) => { targets: Grep
 
 const SPEC: OptionSpec = {
   flags: 'ivnclLrRhHowxqsEFGPUI',
-  valued: 'emABC',
-  unsupported: 'abfTzZuyd',
+  valued: 'efmABC',
+  unsupported: 'abTzZuyd',
   long: {
     'ignore-case': { key: 'i', valued: false }, 'invert-match': { key: 'v', valued: false }, 'line-number': { key: 'n', valued: false },
     count: { key: 'c', valued: false }, 'files-with-matches': { key: 'l', valued: false }, 'files-without-match': { key: 'L', valued: false },
@@ -27,11 +27,11 @@ const SPEC: OptionSpec = {
     'no-filename': { key: 'h', valued: false }, 'with-filename': { key: 'H', valued: false }, 'only-matching': { key: 'o', valued: false },
     'word-regexp': { key: 'w', valued: false }, 'line-regexp': { key: 'x', valued: false }, quiet: { key: 'q', valued: false }, silent: { key: 'q', valued: false },
     'no-messages': { key: 's', valued: false }, 'extended-regexp': { key: 'E', valued: false }, 'fixed-strings': { key: 'F', valued: false },
-    'basic-regexp': { key: 'G', valued: false }, 'perl-regexp': { key: 'P', valued: false }, regexp: { key: 'e', valued: true },
+    'basic-regexp': { key: 'G', valued: false }, 'perl-regexp': { key: 'P', valued: false }, regexp: { key: 'e', valued: true }, file: { key: 'f', valued: true },
     'max-count': { key: 'm', valued: true }, 'after-context': { key: 'A', valued: true }, 'before-context': { key: 'B', valued: true }, context: { key: 'C', valued: true },
     include: { key: 'include', valued: true }, exclude: { key: 'exclude', valued: true }, 'exclude-dir': { key: 'exclude-dir', valued: true },
   },
-  unsupportedLong: ['file', 'byte-offset', 'null', 'null-data', 'binary-files', 'text', 'label', 'initial-tab', 'line-buffered', 'directories', 'devices', 'binary', 'group-separator', 'no-group-separator'],
+  unsupportedLong: ['byte-offset', 'null', 'null-data', 'binary-files', 'text', 'label', 'initial-tab', 'line-buffered', 'directories', 'devices', 'binary', 'group-separator', 'no-group-separator'],
 };
 
 const fail = (...texts: string[]): TextToolResult => ({ lines: texts.map((text) => ({ text, type: 'error' })), status: 2 });
@@ -48,8 +48,16 @@ function normalize(args: string[]): string[] {
   return args.flatMap((a, i) => {
     if (end >= 0 && i >= end) return [a];
     if (/^--colou?r(=(auto|always|never))?$/.test(a)) return [];
-    return /^-\d+$/.test(a) && !/^-[a-zA-Z]*[emABC]$/.test(args[i - 1] ?? '') ? ['-C', a.slice(1)] : [a];
+    return /^-\d+$/.test(a) && !/^-[a-zA-Z]*[efmABC]$/.test(args[i - 1] ?? '') ? ['-C', a.slice(1)] : [a];
   });
+}
+
+const MAX_PATTERNS = 200;
+/** No pattern at all: nothing is found, and `-v` keeps every line. */
+function nothingToFind(paths: string[], inverted: boolean, files: GrepFiles, stdin?: string): TextToolResult {
+  const { targets, errors } = paths.length ? files(paths, false) : { targets: [{ name: '-', content: stdin ?? '' }], errors: [] };
+  const kept = inverted ? targets.flatMap((t) => (t.content ? t.content.split('\n') : []).map((l) => (targets.length > 1 ? `${t.name}:${l}` : l))) : [];
+  return { lines: [...errors, ...kept.map((text) => ({ text, type: 'output' as const }))], status: errors.length ? 2 : kept.length ? 0 : 1 };
 }
 
 export interface GrepRun {
@@ -74,6 +82,15 @@ export function runGrep({ args, stdin, files, env, dialect }: GrepRun): TextTool
 
   const operands = [...parsed.operands];
   const patterns = values('e');
+  // `-f liste.txt`: one pattern per line of the file; an empty file matches nothing.
+  const lists = values('f');
+  for (const name of lists) {
+    const { targets: [list], errors: [wrong] } = name === '-' ? { targets: [{ name, content: stdin ?? '' }], errors: [] } : files([name], false);
+    if (!list) return fail(wrong?.text ?? `grep: ${name}: No such file or directory`);
+    if (list.content) patterns.push(...list.content.split('\n'));
+  }
+  if (patterns.length > MAX_PATTERNS) return { lines: [{ text: `Ce terminal d'entraînement ne cherche pas plus de ${MAX_PATTERNS} motifs à la fois.`, type: 'info' }], status: 2 };
+  if (!patterns.length && lists.length) return nothingToFind(operands, on('v'), files, stdin);
   if (!patterns.length) {
     const first = operands.shift();
     if (first === undefined) return fail(...USAGE);

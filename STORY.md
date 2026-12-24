@@ -888,6 +888,12 @@ Le bouton « Aide & feedback » existait depuis des mois. On pouvait y signaler 
 
 Il peut maintenant écrire sa réponse sous le signalement, et la personne la découvre en revenant sur le site, sans e-mail. En chemin, un détail est apparu : sur la page « Mes signalements », l'administrateur voyait ceux de tout le monde. C'est corrigé, « mes » veut de nouveau dire « les miens ».
 
+### Comment on sort de vim (24 décembre 2026)
+
+C'est la plus vieille blague du métier : des millions de personnes ont cherché sur Internet comment quitter `vim`. Beaucoup ont fini par fermer la fenêtre, un peu honteuses.
+
+On aurait pu l'expliquer en trois lignes. On a préféré enfermer l'élève pour de vrai, dans un éditeur qui réagit comme le vrai, puis lui laisser trouver la porte. Celui qui en est sorti une fois n'a plus jamais peur d'y entrer.
+
 ---
 
 ## Épilogue ouvert

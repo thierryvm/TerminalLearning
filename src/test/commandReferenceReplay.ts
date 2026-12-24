@@ -36,8 +36,16 @@ const HISTORY: Array<[string, string, string, Tree]> = [
   ['e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3', 'fix: corrige le formulaire de contact', 'b3c4d5e6f7a8091b2c3d4e5f6a7b8c9d0e1f2a3b', { 'contact.html': '<h1>Contact</h1>\n<form></form>\n' }],
 ];
 
-function startState(categoryId: string, commandId: string): TerminalState {
+/** The account and the group the examples of `usermod` and `passwd` talk about, made with the commands themselves. */
+const PEOPLE: Record<ReferenceEnv, string[]> = {
+  linux: ["sudo adduser lea --disabled-password --gecos ''"],
+  macos: ['sudo sysadminctl -addUser lea -password -', 'sudo dseditgroup -o create compta'],
+  windows: ['New-LocalUser lea -NoPassword', 'New-LocalGroup compta'],
+};
+
+function startState(categoryId: string, commandId: string, env: ReferenceEnv): TerminalState {
   const base = createInitialState();
+  if (commandId === 'usermod' || commandId === 'passwd') return PEOPLE[env].reduce((s, c) => processCommand(s, c, env).newState, base);
   if (!GIT_CATEGORIES.has(categoryId)) return base;
   const repo = (WITH_CHANGE.has(commandId) ? gitRepoWithChange : gitRepoWithCommit).apply(base);
   const g = repo.git;
@@ -87,7 +95,7 @@ export function replayReference(): ReplayedExample[] {
     for (const cmd of category.commands) {
       for (const env of REFERENCE_ENVS) {
         if (!cmd.compatibility.includes(env as EnvironmentId)) continue;
-        let state = startState(category.id, cmd.id);
+        let state = startState(category.id, cmd.id, env);
         for (const ex of cmd.examples) {
           if (ex.environments && !ex.environments.includes(env)) continue;
           const result = processCommand(state, ex.command, env);

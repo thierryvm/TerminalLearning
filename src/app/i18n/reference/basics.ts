@@ -148,6 +148,34 @@ export const fichiers: CategoryEn = {
         'In PowerShell, rmdir is an alias for Remove-Item: an empty folder is deleted; for a folder with contents, PowerShell asks for confirmation.',
       ],
     },
+    nano: {
+      syntax: 'nano [+line] file',
+      summary: 'Change a file without leaving the terminal',
+      errors: [
+        'Looking for the ^ key: in the bottom bar, ^X means Ctrl and X.',
+        'Forgetting sudo in front of a system file: nano opens it, but refuses to save.',
+        'macOS: there, nano starts pico, a very similar editor. brew install nano gives the real one.',
+      ],
+      examples: [
+        'Opens the file, or creates it. Ctrl+O saves, Ctrl+X leaves.',
+        'Opens the file at line 12, the one an error message often gives.',
+        'The terminal editor of Windows 11. Ctrl+S saves, Ctrl+Q leaves.',
+      ],
+    },
+    vim: {
+      syntax: 'vim [+line] file',
+      summary: 'The editor found on almost every server',
+      errors: [
+        'Typing text right after opening: vim waits for commands. Press i first to write.',
+        'Not knowing how to leave: Esc, then :wq to save and leave, or :q! to give everything up.',
+        'E45 readonly: the file belongs to the system. Leave with :q!, then open it again with sudo.',
+      ],
+      examples: [
+        'Opens the file. i to write, Esc to go back to the commands, :wq to save and leave.',
+        'Opens the file at line 12.',
+        'Windows has no vim: winget installs it. Git for Windows also brings one, for commit messages.',
+      ],
+    },
   },
 };
 

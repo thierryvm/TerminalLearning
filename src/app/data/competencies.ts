@@ -50,6 +50,7 @@ export const FRAMEWORKS: Record<FrameworkId, { name: string; short: string; url:
       '103.2': 'Process text streams using filters',
       '103.4': 'Use streams, pipes and redirects',
       '103.5': 'Create, monitor and kill processes',
+      '103.8': 'Basic file editing',
       '104.5': 'Manage file permissions and ownership',
     },
   },
@@ -59,6 +60,7 @@ export const FRAMEWORKS: Record<FrameworkId, { name: string; short: string; url:
     url: 'https://learning.lpi.org/en/learning-materials/102-500',
     objectives: {
       '105.1': 'Customize and use the shell environment',
+      '107.1': 'Manage user and group accounts and related system files',
       '107.2': 'Automate system administration tasks by scheduling jobs',
       '108.2': 'System logging',
       '109.3': 'Basic network troubleshooting',
@@ -361,6 +363,15 @@ export const REFERENTIALS: readonly CareerReferential[] = [
         commands: ['git_rebase', 'git_push'],
         objectives: [],
         practice: 'Une Pull Request claire se relit vite et se fusionne plus vite encore.',
+      },
+      {
+        id: 'corriger-un-fichier-sur-un-serveur',
+        level: 'autonome',
+        statement: 'Changer une ligne d’un fichier avec nano ou vim, sans interface graphique, et quitter l’éditeur sans rien perdre.',
+        lessons: ['administrer/editeur-nano', 'administrer/editeur-vim'],
+        commands: ['nano', 'vim'],
+        objectives: [{ framework: 'lpi-101', id: '103.8' }],
+        practice: 'Le jour où Git ouvre vim pour un message de commit, ou quand le serveur n’a rien d’autre.',
       },
       {
         id: 'automatiser-une-tache',

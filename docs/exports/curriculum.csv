@@ -70,6 +70,12 @@ depannage,Dépanner un poste,fiche-du-poste,La fiche du poste — Savoir où l'o
 depannage,Dépanner un poste,panne-reseau,« Internet ne marche plus » — Du plus proche au plus loin,"Quatre questions, toujours dans le même ordre, pour savoir où la connexion est coupée",yes,steps
 depannage,Dépanner un poste,services,Les services — Relancer ce qui s'est arrêté,"L'imprimante ne sort plus rien : trouver le programme de fond qui s'est arrêté, le relancer, et prou",yes,steps
 depannage,Dépanner un poste,mission-poste,Mission — Le PC de la compta rame,"Sans commande donnée : trois causes à trouver et à réparer, puis un compte rendu que l'utilisatrice ",yes,steps
+administrer,Administrer un système,paquets,Les logiciels — Installer et mettre à jour proprement,"Installer un logiciel sans passer par un site au hasard, puis mettre à jour tous les autres en une l",yes,steps
+administrer,Administrer un système,comptes,"Les comptes — Une arrivée, un départ","Créer un compte pour une nouvelle collègue, et fermer celui d'un collègue parti sans perdre son trav",yes,steps
+administrer,Administrer un système,groupes,Les groupes — Un dossier pour toute l'équipe,"Partager un dossier avec une équipe, et avec elle seule : le groupe, ses membres, ses droits, puis l",yes,steps
+administrer,Administrer un système,editeur-nano,nano — Modifier un fichier sans quitter le terminal,"Ouvrir un réglage, changer une ligne, enregistrer, sortir : l'éditeur que tout le monde comprend du ",yes,steps
+administrer,Administrer un système,editeur-vim,vim — L'éditeur qu'on trouve partout,"Comprendre ses modes, modifier un fichier, et surtout savoir en sortir : la question la plus posée d",yes,steps
+administrer,Administrer un système,mission-systeme,Mission — Une matinée à la comptabilité,"Sans commande donnée : une arrivée, un changement de service, un outil à installer et un réglage à c",yes,steps
 git,Git Fondamentaux,git-init,git init — Initialiser un dépôt,Créez votre premier dépôt Git et comprenez la structure interne,yes,steps
 git,Git Fondamentaux,git-config,git config — Configurer votre identité,Configurez votre nom et email avant votre premier commit,yes,steps
 git,Git Fondamentaux,git-add-commit,git add & commit — Enregistrer vos modifications,Comprenez la zone de staging et créez vos premiers commits,yes,steps

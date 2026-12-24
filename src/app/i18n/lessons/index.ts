@@ -8,6 +8,7 @@ import type { Locale } from '../locale';
 import { lessonTitle } from '../curriculum';
 import type { BlockText, ExerciseText, ModuleBody, StepText } from './types';
 import { DEPANNAGE_EN } from './depannage';
+import { SYSTEME_EN } from './systeme';
 import { DONNEES_EN } from './donnees';
 import { FICHIERS_EN } from './fichiers';
 import { GIT_EN } from './git';
@@ -38,6 +39,7 @@ export const LESSONS_EN: Record<string, ModuleBody> = {
   scripts: SCRIPTS_EN,
   donnees: DONNEES_EN,
   depannage: DEPANNAGE_EN,
+  administrer: SYSTEME_EN,
   personnaliser: PERSONNALISER_EN,
   reseau: RESEAU_EN,
   git: GIT_EN,

@@ -35,7 +35,11 @@ import { runUfw } from './commands/ufw';
 import { runLast, runWho } from './commands/logins';
 import { runTar, runUnzip, runZip, type ArchiveDeps, type ArchiveResult } from './commands/archives';
 import { psNumber, runDf, runDu, type DiskDeps } from './commands/diskUsage';
-import { fileBytes } from './commands/fileBytes';
+import { editorArguments, editorKind } from './commands/editorCommand';
+import { fileBytes, markedBytes } from './commands/fileBytes';
+import { openEditor, play, type EditorKind, type Session } from './editor';
+import { splitKeys } from './editor/keys';
+import type { EditorHost } from './editor/types';
 import { runCompressArchive, runExpandArchive } from './commands/psArchive';
 import { listEvents, runJournalctl } from './commands/journal';
 import { runFormatHex, runStrings, runXxd } from './commands/hexdump';
@@ -68,7 +72,15 @@ import { runAwk } from './commands/awk';
 import { runSed } from './commands/sed';
 import { runFind, runXargs } from './commands/find';
 import { runHistory } from './commands/history';
-import { runId } from './commands/identity';
+import { runGetent, runGroups, runId } from './commands/identity';
+import { accountsOf, groupsOf, inGroup } from './commands/accountFiles';
+import { ACCOUNT_TOOLS, runAccounts } from './commands/accounts';
+import { runApt } from './commands/apt';
+import { runBrew } from './commands/softwareStores';
+import { macAccounts, macPasswd, runDscl, runDseditgroup, runSysadminctl } from './commands/macAccounts';
+import { runNginx } from './commands/nginxConfig';
+import { missingPackage, runCowsay, runSl, runTree, runWhich } from './commands/addedPrograms';
+import type { TextToolResult } from './commands/textTools';
 import { applyChmod, ownerCanExecute } from './commands/modeBits';
 import { expandGlob } from './commands/glob';
 import type { FindDeps } from './commands/find';
@@ -456,11 +468,17 @@ const COMPLETION_COMMANDS = [
   'grep', 'head', 'tail', 'wc', 'chmod', 'whoami', 'id', 'groups', 'hostname', 'date',
   'uname', 'history', 'ps', 'kill', 'clear', 'help', 'man', 'exit', 'printf', 'base64', 'sha256sum', 'shasum',
   'ss', 'lsof', 'who', 'last', 'journalctl', 'systemctl', 'uptime', 'free', 'strings', 'xxd', 'du', 'df', 'tar', 'zip', 'unzip', 'ip', 'ufw', 'ssh-keyscan',
-  'sed', 'awk', 'about', 'hall-of-fame',
+  'sed', 'awk', 'about', 'hall-of-fame', 'nano', 'vim', 'passwd',
   'export', 'env', 'printenv', 'source', 'crontab',
   'chown', 'chgrp', 'sudo', 'top', 'htop', 'jobs', 'fg', 'bg', 'tee',
   'git',
 ];
+/** Programs only one system has. */
+const COMPLETION_BY_ENV: Record<TerminalEnv, readonly string[]> = {
+  linux: ['apt', 'adduser', 'usermod', 'addgroup', 'deluser', 'getent'],
+  macos: ['brew', 'sysadminctl', 'dseditgroup', 'dscl', 'launchctl'],
+  windows: ['winget', 'edit'],
+};
 
 /**
  * Returns possible completions for the current input.
@@ -476,7 +494,7 @@ function completionsFor(input: string, state: TerminalState, env: TerminalEnv): 
 
   // No space yet → complete the command name
   if (firstSpaceIdx === -1) {
-    return COMPLETION_COMMANDS.filter((c) => c.startsWith(input) && !(env === 'windows' && UNIX_ONLY.has(c)));
+    return [...COMPLETION_COMMANDS, ...COMPLETION_BY_ENV[env]].filter((c) => c.startsWith(input) && !(env === 'windows' && UNIX_ONLY.has(c)));
   }
 
   // Has space → complete a path argument (use last token as the partial path)
@@ -863,7 +881,12 @@ const joinNames = (names: OutputPart[][]): OutputPart[] =>
  */
 const compareNames = (a: string, b: string): number => (onMac() ? compareBytes(a, b) : compareLocale(a, b));
 
-function cmdLs(state: TerminalState, args: string[]): OutputLine[] {
+/** `ls` and `mkdir` of macOS name the path, then the reason: no « cannot access », no quotes. */
+const bsdWords = (lines: OutputLine[], env: TerminalEnv): OutputLine[] =>
+  env !== 'macos' ? lines : lines.map((l) => (l.type === 'error' ? { ...l, text: l.text.replace(/^(ls|mkdir): cannot (?:access|create directory|open directory) ['‘](.*)['’]: /, '$1: $2: ') } : l));
+
+function cmdLs(state: TerminalState, args: string[], env: TerminalEnv): OutputLine[] {
+  const closed = (name: string): OutputLine => ({ text: `ls: cannot open directory '${name}': Permission denied`, type: 'error' });
   const parsed = listOptions(args);
   if ('lines' in parsed) return parsed.lines;
   const { opts, paths } = parsed;
@@ -876,7 +899,7 @@ function cmdLs(state: TerminalState, args: string[]): OutputLine[] {
     const node = getNode(state.root, targetPath);
     if (!node) return [{ text: `ls: cannot access '${paths[0] ?? '.'}': No such file or directory`, type: 'error' }];
     if (node.type === 'file') return listFiles([[paths[0] || '', node]], opts);
-    return listDirectory(node, targetPath, opts);
+    return readRefused(state, node, env) ? [closed(paths[0] ?? '.')] : listDirectory(node, targetPath, opts);
   }
 
   // Several operands (often from a wildcard: `ls Documents/*`), as GNU ls prints them
@@ -900,6 +923,7 @@ function cmdLs(state: TerminalState, args: string[]): OutputLine[] {
   let printed = false;
   if (files.length) { pushAll(out, listFiles(files, opts)); printed = true; }
   const show = (name: string, node: DirectoryNode, target: string[]) => {
+    if (readRefused(state, node, env)) { out.push(closed(name)); return; }
     if (printed) out.push({ text: '', type: 'output' });
     out.push({ text: `${name}:`, type: 'output' });
     pushAll(out, listDirectory(node, target, opts).filter((l) => l.text !== '' || longFormat));
@@ -1176,6 +1200,10 @@ function cmdCd(state: TerminalState, args: string[], env: TerminalEnv = 'linux')
   if (node.type !== 'directory') {
     return { lines: [cdError(shellOf(env), target, 'Not a directory')] };
   }
+  // To go into a folder takes its `x`; only other people's folders are looked at (see `ownedByOther`).
+  if (ownedByOther(state, node, env) && node.permissions[sharesGroup(state, node, env) ? 6 : 9] === '-') {
+    return { lines: [cdError(shellOf(env), target, 'Permission denied')] };
+  }
   return { lines: [], newCwd: resolved };
 }
 
@@ -1293,7 +1321,10 @@ function cmdTouch(state: TerminalState, args: string[], env?: TerminalEnv): { li
     const parentPath = resolved.slice(0, -1);
     const name = resolved[resolved.length - 1];
     const parent = getNode(newRoot, parentPath) as DirectoryNode;
-    if (parent?.type === 'directory' && parent.children[name]) continue;
+    if (parent?.type === 'directory' && parent.children[name]) {
+      if (env && writeRefused(state, parent.children[name], env)) fail(`cannot touch '${p}': Permission denied`);
+      continue;
+    }
     if (noCreate) continue;
     if (!parent || parent.type !== 'directory') fail(`cannot touch '${p}': No such file or directory`);
     else if (p.endsWith('/')) fail(`setting times of '${p}': No such file or directory`);
@@ -1347,13 +1378,15 @@ function visit(count: number): void {
   if (visits > MAX_VISITS) throw new LineTooLarge();
 }
 
+/** The learner's account, or the one `sudo -u` plays, is in the group of this file. */
+const sharesGroup = (state: TerminalState, node: FSNode, env: TerminalEnv): boolean =>
+  node.group === state.user || (env === 'macos' ? node.group === 'staff' || macAccounts(state).groups.some((g) => g.name === node.group && g.members.includes(state.user)) : inGroup(state, state.user, node.group));
+
 function readRefused(state: TerminalState, node: FSNode, env?: TerminalEnv): boolean {
   if (!env || env === 'windows' || runningAsRoot) return false;
   // The owner is judged on the owner's bit alone: `chmod 000` shuts them out too.
   if (node.owner === state.user) return node.permissions[1] !== 'r';
-  // Every macOS account is in `staff`.
-  const inGroup = node.group === state.user || (env === 'macos' && node.group === 'staff');
-  return (inGroup ? node.permissions[4] : node.permissions[7]) !== 'r';
+  return (sharesGroup(state, node, env) ? node.permissions[4] : node.permissions[7]) !== 'r';
 }
 
 function cmdCat(state: TerminalState, args: string[], env?: TerminalEnv): OutputLine[] {
@@ -1801,6 +1834,7 @@ const declaredUser = (root: DirectoryNode, name: string): boolean => {
   const passwd = getNode(root, ['etc', 'passwd']);
   return passwd?.type === 'file' && passwd.content.split('\n').some((l) => l.split(':')[0] === name);
 };
+const declaredGroup = (state: TerminalState, name: string): boolean => groupsOf(state).some((g) => g.name === name);
 const KNOWN_GROUPS = new Set(['root', 'devs', 'www-data', 'staff', 'sudo', 'nogroup']);
 /** Groups only one system has: root's group is `wheel` on macOS, `shadow` guards the password file on Linux. */
 const systemGroups = (env: TerminalEnv) => (env === 'macos' ? ['wheel'] : ['shadow']);
@@ -1835,10 +1869,10 @@ function cmdChown(tool: 'chown' | 'chgrp', rawArgs: string[], state: TerminalSta
   const user = tool === 'chgrp' ? '' : sep === -1 ? spec : spec.slice(0, sep);
   // `chown www-data: file`: a colon and nothing after it also gives the file to the main group of that account.
   const group = tool === 'chgrp' ? spec : sep === -1 ? '' : spec.slice(sep + 1) || user;
-  if (user && user !== state.user && !KNOWN_USERS.has(user) && !declaredUser(state.root, user)) {
+  if (user && user !== state.user && !KNOWN_USERS.has(user) && !declaredUser(state.root, user) && !(bsd && macAccounts(state).users.some((u) => u.name === user))) {
     return { lines: [fail(bsd ? `chown: ${user}: illegal user name` : `chown: invalid user: '${spec}'`)] };
   }
-  if (group && group !== state.user && !knownGroup(group, bsd ? 'macos' : 'linux') && !spec.endsWith(':') && !declaredUser(state.root, group)) {
+  if (group && group !== state.user && !knownGroup(group, bsd ? 'macos' : 'linux') && !spec.endsWith(':') && !declaredUser(state.root, group) && !(bsd ? macAccounts(state).groups.some((g) => g.name === group) : declaredGroup(state, group))) {
     return { lines: [fail(bsd ? `${tool}: ${group}: illegal group name` : `${tool}: invalid group: '${spec}'`)] };
   }
 
@@ -1854,7 +1888,7 @@ function cmdChown(tool: 'chown' | 'chgrp', rawArgs: string[], state: TerminalSta
     const ownerChanges = Boolean(user) && node.owner !== user;
     const groupChanges = Boolean(group) && node.group !== group;
     // Without root: no gift of a file to someone else, and only the owner sets one of their own groups.
-    const allowed = runningAsRoot || (!ownerChanges && (!groupChanges || (node.owner === state.user && group === state.user)));
+    const allowed = runningAsRoot || (!ownerChanges && (!groupChanges || (node.owner === state.user && sharesGroup(state, { ...node, group }, env))));
     if (!allowed) {
       lines.push(fail(bsd ? `${tool}: ${shown}: Operation not permitted` : `${tool}: changing ${what} of '${shown}': Operation not permitted`));
       return;
@@ -1884,6 +1918,24 @@ function cmdSudo(args: string[], state: TerminalState, env: TerminalEnv, piped?:
   };
 }
 
+/** `sudo -u lea cat f`: one command under the name of another account, with that account's rights only. */
+function runAsAccount(name: string, args: string[], state: TerminalState, env: TerminalEnv): CommandOutput {
+  const home = env === 'macos'
+    ? macAccounts(state).users.some((u) => u.name === name) && `/Users/${name}`
+    : accountsOf(state).find((a) => a.name === name)?.home;
+  if (!home) {
+    return { lines: [{ text: `sudo: unknown user ${name}`, type: 'error' }, { text: 'sudo: error initializing audit plugin sudoers_audit', type: 'error' }], newState: state, status: 1 };
+  }
+  const wasRoot = runningAsRoot;
+  runningAsRoot = false;
+  try {
+    const result = runAs(name, () => runLine({ ...state, user: name, aliases: undefined, envVars: { ...state.envVars, HOME: home, USER: name } }, args.map(shellQuote).join(' '), env));
+    return { ...result, newState: { ...result.newState, user: state.user, aliases: state.aliases, envVars: state.envVars, cwd: state.cwd } };
+  } finally {
+    runningAsRoot = wasRoot;
+  }
+}
+
 function cmdSudoRun(args: string[], state: TerminalState, env: TerminalEnv, piped?: { text: string; stdin: string }): CommandOutput {
   if (args[0] === '-i' || args[0] === '-s' || args[0] === 'su') {
     // No root session here: announcing one while the prompt stays the learner's misleads.
@@ -1892,6 +1944,7 @@ function cmdSudoRun(args: string[], state: TerminalState, env: TerminalEnv, pipe
   if (args[0] === '-u') {
     // `sudo -u root cmd` is `sudo cmd`; other accounts are not played.
     if (args[1] === 'root' && args.length > 2) return cmdSudoRun(args.slice(2), state, env, piped && { ...piped, text: piped.text.replace(/^-u\s+(["']?)root\1\s+/, '') });
+    if (env !== 'windows' && args.length > 2) return runAsAccount(args[1], args.slice(2), state, env);
     return { lines: [{ text: 'Seul `sudo -u root` est simulé ici : ce terminal ne change pas d\'utilisateur.', type: 'info' }], newState: state };
   }
   if (args[0] === '-l') {
@@ -1919,7 +1972,8 @@ function cmdSudoRun(args: string[], state: TerminalState, env: TerminalEnv, pipe
     const result = piped ? runFilter(bare, piped.text, piped.stdin, env) : runLine(bare, args.map(shellQuote).join(' '), env);
     // root's crontab is not the learner's: `sudo crontab -r` leaves theirs.
     result.newState = { ...result.newState, aliases: state.aliases, crontabRemoved: state.crontabRemoved };
-    return result.newState.root === state.root ? result : { ...result, newState: { ...result.newState, root: rootOwnsNew(state.root, result.newState.root) } };
+    // The tools that make accounts say themselves who owns the new home folder.
+    return result.newState.root === state.root || ACCOUNT_TOOLS.has(args[0]) || args[0] === 'sysadminctl' ? result : { ...result, newState: { ...result.newState, root: rootOwnsNew(state.root, result.newState.root) } };
   } finally {
     runningAsRoot = wasRoot;
   }
@@ -1951,54 +2005,8 @@ function whoamiDetails(flag: string, user: string): string[] {
   return flag === '/priv' ? privileges : flag === '/groups' ? groups : [...account, ...groups, ...privileges];
 }
 
-/** True while `sudo` runs a command (apt refuses to change the system otherwise). */
+/** True while `sudo` runs a command. */
 let runningAsRoot = false;
-
-const APT_NEEDS_ROOT = new Set(['update', 'upgrade', 'install', 'remove', 'purge', 'autoremove', 'full-upgrade']);
-
-function cmdApt(cmd: string, args: string[]): OutputLine[] {
-  const sub = args[0] ?? '';
-  const pkgs = args.slice(1).filter((a) => !a.startsWith('-'));
-  if (!sub) return [{ text: `Usage: ${cmd} update | upgrade | install <paquet> | remove <paquet> | search <mot>`, type: 'error' }];
-  if (APT_NEEDS_ROOT.has(sub) && !runningAsRoot) {
-    return [
-      { text: 'E: Could not open lock file /var/lib/dpkg/lock-frontend - open (13: Permission denied)', type: 'error' },
-      { text: 'E: Unable to acquire the dpkg frontend lock (/var/lib/dpkg/lock-frontend), are you root?', type: 'error' },
-    ];
-  }
-  switch (sub) {
-    case 'update':
-      return [
-        { text: 'Hit:1 http://archive.ubuntu.com/ubuntu noble InRelease', type: 'output' },
-        { text: 'Get:2 http://security.ubuntu.com/ubuntu noble-security InRelease [126 kB]', type: 'output' },
-        { text: 'Reading package lists... Done', type: 'output' },
-        { text: 'All packages are up to date.', type: 'success' },
-      ];
-    case 'upgrade':
-    case 'full-upgrade':
-      return [
-        { text: 'Reading package lists... Done', type: 'output' },
-        { text: '0 upgraded, 0 newly installed, 0 to remove and 0 not upgraded.', type: 'success' },
-      ];
-    case 'install':
-      if (!pkgs.length) return [{ text: 'E: Aucun paquet indiqué — par exemple : sudo apt install tree', type: 'error' }];
-      return [
-        { text: 'Reading package lists... Done', type: 'output' },
-        { text: `The following NEW packages will be installed: ${pkgs.join(' ')}`, type: 'output' },
-        ...pkgs.map((p) => ({ text: `Setting up ${p} ...`, type: 'success' as const })),
-      ];
-    case 'remove':
-    case 'purge':
-    case 'autoremove':
-      return pkgs.map((p) => ({ text: `Removing ${p} ...`, type: 'success' as const }));
-    case 'search':
-    case 'show':
-    case 'list':
-      return [{ text: `(recherche simulée : ${pkgs.join(' ') || 'tous les paquets'} — sur une vraie machine, apt interroge les dépôts Ubuntu)`, type: 'info' }];
-    default:
-      return [{ text: `E: Invalid operation ${sub}`, type: 'error' }];
-  }
-}
 
 function cmdTop(state: TerminalState): OutputLine[] {
   const { total, free, used, cache } = memoryOf(state);
@@ -2205,6 +2213,13 @@ function scriptProblem(problem: BlockProblem, shown: string, content: string, en
   return [error(`${shown}: line ${problem.line}: syntax error near unexpected token \`${near}'`), error(`${shown}: line ${problem.line}: \`${content.split('\n')[problem.line - 1] ?? ''}'`)];
 }
 
+/** `bash -c 'cd /srv; ls > /tmp/x'`: the text is the script, and what follows its name and arguments. */
+function runInline(state: TerminalState, args: string[], shell: string, env: TerminalEnv): CommandOutput {
+  if (args.length < 2) return { lines: [{ text: `${shell}: -c: option requires an argument`, type: 'error' }], newState: state, status: 2 };
+  if (scriptDepth >= MAX_SCRIPT_DEPTH) return { lines: [{ text: `${shell}: trop de scripts imbriqués (limite du simulateur)`, type: 'error' }], newState: state, status: 126 };
+  return runScriptText(state, args[1], { invoked: args[2] ?? shell, file: '', requireExec: false, args: args.slice(3), shell }, env);
+}
+
 function runScript(state: TerminalState, call: ScriptCall, env: TerminalEnv): CommandOutput {
   const fail = (reason: string, status = 126): CommandOutput => ({
     lines: [call.shell === 'zsh' && reason !== 'Is a directory' ? { text: `zsh: can't open input file: ${call.invoked}`, type: 'error' }
@@ -2220,7 +2235,10 @@ function runScript(state: TerminalState, call: ScriptCall, env: TerminalEnv): Co
   const refused = env === 'windows' ? scriptPolicyRefusal(state, call.file, call.invoked) : null;
   if (refused) return refused;
   if (scriptDepth >= MAX_SCRIPT_DEPTH) return fail('trop de scripts imbriqués (limite du simulateur)');
+  return runScriptText(state, node.content, call, env);
+}
 
+function runScriptText(state: TerminalState, content: string, call: ScriptCall, env: TerminalEnv): CommandOutput {
   // A script runs in a child shell: it gets the exported variables and its arguments,
   // the files it writes stay, but its `cd` and its variables vanish with it (the
   // difference with `source`), and its lines never enter the caller's history.
@@ -2229,12 +2247,12 @@ function runScript(state: TerminalState, call: ScriptCall, env: TerminalEnv): Co
   const outer = { returnDepth, functionDepth, localVars };
   returnDepth = functionDepth = 0;
   localVars = [];
-  inBashScript = call.shell ? call.shell !== 'zsh' : !/^#!.*\bzsh\b/.test(node.content);
+  inBashScript = call.shell ? call.shell !== 'zsh' : !/^#!.*\bzsh\b/.test(content);
   let result: CommandOutput;
   try {
     const start = { ...state, shellVars: positional, shellFunctions: undefined, psVars: undefined, aliases: env === 'windows' ? state.aliases : undefined, lastStatus: 0 };
-    result = env === 'windows' && hasPsBlocks(node.content) ? runPsBody(start, node.content, call.args, call.invoked, env)
-      : runFileLines(start, env === 'windows' ? joinPsBlocks(node.content) : node.content, call.invoked, env);
+    result = env === 'windows' && hasPsBlocks(content) ? runPsBody(start, content, call.args, call.invoked, env)
+      : runFileLines(start, env === 'windows' ? joinPsBlocks(content) : content, call.invoked, env);
   } finally {
     inBashScript = outerBash;
     ({ returnDepth, functionDepth, localVars } = outer);
@@ -2545,7 +2563,7 @@ let stdoutIsFormatted = true;
 let stdoutIsSizes = false;
 
 /** Cmdlets whose output objects (files, processes) the simulator prints as text: filtering them by property is not simulated. */
-const OBJECT_CMDLETS = new Set(['get-childitem', 'gci', 'dir', 'ls', 'get-item', 'gi', 'get-process', 'gps', 'ps', 'get-service', 'gsv', 'get-winevent', 'format-hex', 'fhx', 'get-nettcpconnection']);
+const OBJECT_CMDLETS = new Set(['get-childitem', 'gci', 'dir', 'ls', 'get-item', 'gi', 'get-process', 'gps', 'ps', 'get-service', 'gsv', 'get-localuser', 'get-localgroup', 'get-localgroupmember', 'get-winevent', 'format-hex', 'fhx', 'get-nettcpconnection']);
 /** Cmdlets that pass the objects they receive along unchanged in kind. */
 const OBJECT_PASSING_CMDLETS = new Set(['sort-object', 'sort', 'select-object', 'select', 'where-object', 'where', '?', 'tee-object', 'tee']);
 /** True while the stage being run reads the output of one of OBJECT_CMDLETS. */
@@ -2600,7 +2618,7 @@ function ownedByOther(state: TerminalState, node: FSNode | null | undefined, env
   return Boolean(node) && env !== 'windows' && !runningAsRoot && node!.owner !== state.user;
 }
 const writeRefused = (state: TerminalState, node: FSNode | null | undefined, env: TerminalEnv): boolean =>
-  ownedByOther(state, node, env) && node!.permissions[8] !== 'w';
+  ownedByOther(state, node, env) && node!.permissions[sharesGroup(state, node!, env) ? 5 : 8] !== 'w';
 
 /** Gives a node (and what it contains) to `owner`: what a copy made by that account looks like. */
 function giveTo(node: FSNode, owner: string): FSNode {
@@ -2650,15 +2668,74 @@ function checkWritable(state: TerminalState, typed: string, env: TerminalEnv, cm
 }
 
 /** Writes (or appends) text to a file; the target was already checked. */
-function writeFileAt(root: DirectoryNode, path: string[], content: string, append: boolean): DirectoryNode {
+function writeFileAt(root: DirectoryNode, path: string[], content: string, append: boolean, blank = false): DirectoryNode {
   const newRoot = deepCloneRoot(root);
   const parent = getNode(newRoot, path.slice(0, -1)) as DirectoryNode;
   const name = path[path.length - 1];
   const existing = parent.children[name];
   const before = existing?.type === 'file' ? existing.content : '';
-  const text = charge(append ? before + (before && content ? '\n' : '') + content : content);
+  const text = charge(append ? before + (before && (content || blank) ? '\n' : '') + content : content);
   parent.children[name] = existing?.type === 'file' ? { ...existing, content: text } : makeFile(text);
   return newRoot;
+}
+
+/** nano, vim, Edit: opens the file, plays the keys that came with the line, or leaves the screen to the page. */
+function cmdEditor(kind: EditorKind, args: string[], state: TerminalState, env: TerminalEnv): CommandOutput {
+  const asked = editorArguments(kind, args);
+  if ('print' in asked) return { lines: [{ text: asked.print, type: 'output' }], newState: state, status: asked.status };
+  const session = openEditor(kind, asked.at, state, editorHost(env));
+  if (session.done) return { lines: [], newState: session.state, status: session.status };
+  const keys = editorKeys.shift();
+  if (!keys) {
+    openedEditor ??= session;
+    return { lines: [], newState: state, status: 0 };
+  }
+  const played = play(session, keys);
+  // Keys that stop before the way out: the editor is still open.
+  if (!played.done) openedEditor ??= played;
+  return { lines: [], newState: played.state, status: played.status };
+}
+
+/**
+ * How an editor reaches the files. On the page it saves long after the line
+ * ran: it keeps the account, the rights and the home folder it was started with.
+ */
+function editorHost(env: TerminalEnv): EditorHost {
+  const [asRoot, home, windows, account] = [runningAsRoot, homePath, windowsPaths, currentAccount()];
+  const inside = <T>(run: () => T): T => {
+    const before = [runningAsRoot, homePath, windowsPaths] as const;
+    [runningAsRoot, homePath, windowsPaths] = [asRoot, home, windows];
+    try {
+      return runAs(account, run);
+    } finally {
+      [runningAsRoot, homePath, windowsPaths] = before;
+    }
+  };
+  const nothing = { text: '', writable: true, mine: true };
+  return {
+    open: (state, name) => inside(() => {
+      const path = resolvePath(state, name);
+      const node = getNode(state.root, path);
+      const fullPath = displayPathForEnv(path, env);
+      if (node?.type === 'directory') return { ...nothing, status: 'folder', fullPath };
+      if (!node) {
+        const parent = getNode(state.root, path.slice(0, -1));
+        return parent?.type === 'directory' ? { ...nothing, status: 'new', writable: !writeRefused(state, parent, env), fullPath } : { ...nothing, status: 'no-folder', fullPath };
+      }
+      if (readRefused(state, node, env) || markedBytes(node.content) !== undefined) return { ...nothing, status: 'refused', fullPath };
+      return { status: 'file', text: node.content, writable: !writeRefused(state, node, env), mine: node.owner === state.user, fullPath };
+    }),
+    save: (state, name, text, force) => inside(() => {
+      const path = resolvePath(state, name);
+      const node = getNode(state.root, path);
+      const target = checkWritable(state, name, env);
+      const passed = force && node?.type === 'file' && node.owner === state.user;
+      if ('error' in target && !passed) return { why: target.error.text.split(': ').pop() ?? target.error.text };
+      // Outside a line nothing counts the text: the editor has its own limit.
+      if (lineDepth === 0) charged = 0;
+      return { state: { ...state, root: writeFileAt(state.root, path, text, false) } };
+    }),
+  };
 }
 
 const publicKeyAt = (state: TerminalState, path: string[]): string | undefined => {
@@ -2789,6 +2866,8 @@ function readerFor(state: TerminalState, env: TerminalEnv): ReadText {
     const node = getNode(state.root, resolvePath(state, p));
     if (!node) return { error: 'missing' };
     if (node.type === 'directory') return { error: 'directory' };
+    // A folder closed to this account hides what is in it.
+    if (resolvePath(state, p).some((_, i, path) => { const folder = getNode(state.root, path.slice(0, i)); return i > 0 && folder && ownedByOther(state, folder, env) && folder.permissions[sharesGroup(state, folder, env) ? 6 : 9] === '-'; })) return { error: 'denied' };
     return readRefused(state, node, env) ? { error: 'denied' } : { content: charge(node.content) };
   };
 }
@@ -3531,7 +3610,8 @@ function runSubstitution(state: TerminalState, command: string, env: TerminalEnv
   let result: CommandOutput;
   let inner: OutputLine[] = [];
   try {
-    result = command.trim() ? runLine(start, command.trim(), env) : { lines: [], newState: start };
+    // `$(<f)` is `$(cat f)`, said faster.
+    result = command.trim() ? runLine(start, command.trim().replace(/^<\s*(?=\S+$)/, 'cat '), env) : { lines: [], newState: start };
     inner = substitutions.errors;
   } finally {
     substitutionDepth--;
@@ -3710,7 +3790,7 @@ function runPipeline(state: TerminalState, stages: Stage[], env: TerminalEnv): P
     screenOpen = pipedOpen && isLast && fds[1].kind === 'screen';
 
     s = result.newState;
-    for (const f of files.values()) s = { ...s, root: writeFileAt(s.root, f.path, f.chunks.join('\n'), f.append) };
+    for (const f of files.values()) s = { ...s, root: writeFileAt(s.root, f.path, f.chunks.join('\n'), f.append, f.chunks.length > 0 && !result.openEnded) };
   }
 
   // Each command of a real pipeline runs in a subshell: only what it changes outside
@@ -4330,7 +4410,7 @@ const CMD_HELP: Record<string, CmdHelp> = {
     ],
     examples: {
       linux: ['sudo apt update', 'sudo chmod 600 ~/.ssh/id_rsa', 'sudo -i'],
-      macos: ['sudo brew install htop', 'sudo dscacheutil -flushcache', 'sudo -i'],
+      macos: ['sudo launchctl list', 'sudo dscacheutil -flushcache', 'sudo -i'],
     },
   },
   top: {
@@ -4531,6 +4611,57 @@ const CMD_HELP: Record<string, CmdHelp> = {
       linux: ['sudo journalctl -n 5', 'sudo journalctl -u cron', 'sudo journalctl --since today'],
     },
   },
+  apt: {
+    synopsis: 'apt update | install nom',
+    description: 'Installe, met à jour ou retire un logiciel (Ubuntu, Debian).',
+    examples: { linux: ['sudo apt update', 'sudo apt install tree', 'apt list --upgradable', 'sudo apt remove tree'] },
+  },
+  adduser: {
+    synopsis: 'adduser compte',
+    description: 'Crée un compte et son dossier personnel.',
+    examples: { linux: ['sudo adduser lea', 'getent passwd lea', 'sudo deluser lea'] },
+  },
+  sysadminctl: {
+    synopsis: 'sysadminctl -addUser nom',
+    description: 'Crée ou supprime un compte sur un Mac.',
+    examples: { macos: ['sudo sysadminctl -addUser lea -fullName "Lea Petit" -password -', 'dscl . -read /Users/lea', 'sudo sysadminctl -deleteUser lea'] },
+  },
+  usermod: {
+    synopsis: 'usermod -aG groupe compte',
+    description: 'Modifie un compte : ses groupes, son blocage.',
+    options: ['-aG  ajoute un groupe sans retirer les autres', '-L   bloque le mot de passe (-U le débloque)'],
+    examples: { linux: ['sudo addgroup compta', 'sudo usermod -aG compta lea', 'groups lea'] },
+  },
+  dseditgroup: {
+    synopsis: 'dseditgroup -o action nom',
+    description: 'Crée un groupe sur un Mac, y ajoute un compte.',
+    examples: { macos: ['sudo dseditgroup -o create compta', 'sudo dseditgroup -o edit -a lea -t user compta', 'dseditgroup -o checkmember -m lea compta'] },
+  },
+  passwd: {
+    synopsis: 'passwd [-l|-u] [compte]',
+    description: 'Change un mot de passe, bloque un compte.',
+    examples: { linux: ['passwd', 'sudo passwd -l lea', 'sudo passwd -S lea'], macos: ['passwd'] },
+  },
+  getent: {
+    synopsis: 'getent passwd|group [nom]',
+    description: 'Affiche la fiche d\'un compte ou d\'un groupe.',
+    examples: { linux: ['getent passwd lea', 'getent group sudo'] },
+  },
+  nano: {
+    synopsis: 'nano fichier',
+    description: 'Ouvre un fichier pour le modifier. Ctrl+O enregistre, Ctrl+X quitte.',
+    examples: { linux: ['nano Documents/notes.txt', 'nano +12 Documents/notes.txt'], macos: ['nano Documents/notes.txt'] },
+  },
+  vim: {
+    synopsis: 'vim fichier',
+    description: 'Ouvre un fichier : i pour écrire, Échap puis :wq pour enregistrer et quitter.',
+    examples: { linux: ['vim Documents/notes.txt', 'vim +12 Documents/notes.txt'], macos: ['vim Documents/notes.txt'] },
+  },
+  edit: {
+    synopsis: 'edit fichier',
+    description: 'Ouvre un fichier pour le modifier. Ctrl+S enregistre, Ctrl+Q quitte.',
+    examples: { windows: ['edit Documents\\notes.txt'] },
+  },
   systemctl: {
     synopsis: 'systemctl action [service]',
     description: 'Lit, démarre, arrête ou active un service (systemd).',
@@ -4696,6 +4827,8 @@ function getHelpText(env: TerminalEnv = 'linux'): string {
       `  ${'Get-Service'.padEnd(COL)}Lister les services (Start-Service, Stop-Service, Restart-Service)`,
       `  ${'Get-ComputerInfo'.padEnd(COL)}Afficher la fiche du poste : système, mémoire, durée`,
       `  ${'Test-NetConnection'.padEnd(COL)}Tester une machine, ou un port avec -Port`,
+      `  ${'Get-LocalUser'.padEnd(COL)}Lister les comptes (New-LocalUser, Disable-LocalUser, Remove-LocalUser)`,
+      `  ${'Add-LocalGroupMember'.padEnd(COL)}Mettre un compte dans un groupe (New-LocalGroup, Get-LocalGroupMember)`,
       `  ${'Compress-Archive'.padEnd(COL)}Créer une archive zip (Expand-Archive pour l'ouvrir)`,
       `  ${'icacls'.padEnd(COL)}Afficher ou modifier les droits d'un fichier`,
       `  ${'$env:VAR = "val"'.padEnd(COL)}Définir une variable d'environnement`,
@@ -4773,13 +4906,26 @@ function getCmdHelp(cmdName: string, env: TerminalEnv = 'linux', typed = cmdName
 // ─── Main Command Processor ───────────────────────────────────────────────────
 
 export function processCommand(state: TerminalState, input: string, env: TerminalEnv = 'linux'): CommandOutput {
+  if (lineDepth > 0) return processLine(state, input, env);
+  const { command, sessions } = splitKeys(input);
+  editorKeys = sessions;
+  openedEditor = null;
+  const result = processTyped(state, command, env);
+  return openedEditor ? { ...result, editor: openedEditor } : result;
+}
+
+/** What was pressed in the editors that the line opens, one list for each (editor/keys.ts). */
+let editorKeys: string[][] = [];
+/** The editor the line leaves open: no keys came with it. */
+let openedEditor: Session | null = null;
+
+function processTyped(state: TerminalState, input: string, env: TerminalEnv): CommandOutput {
   // A line run by another one (a script) is already in the session's view.
   // After the line: the repository around the directory it ends in is the current one.
   const settle = (result: CommandOutput): CommandOutput => {
     const newState = activateRepo(result.newState);
     return newState === result.newState ? result : { ...result, newState };
   };
-  if (lineDepth > 0) return processLine(state, input, env);
   if (env !== 'macos' && !state.account) return settle(processLine(state, input, env));
   const view = toSession(state, env);
   // `/home/user`, copied from a lesson or a hint, is the learner's own folder.
@@ -4916,6 +5062,20 @@ function programInPath(name: string, state: TerminalState, env: TerminalEnv): st
 }
 
 /** The command name as typed (not lower-cased): that is what a real shell repeats. */
+/** A program Ubuntu knows but this machine does not have: the shell names the package. */
+function packageMissing(typed: string, name: string, state: TerminalState, env: TerminalEnv): CommandOutput {
+  const texts = env === 'macos' ? [`zsh: command not found: ${typed}`] : [`Command '${typed}' not found, but can be installed with:`, `sudo apt install ${name}`];
+  return { lines: texts.map((text) => ({ text, type: 'error' as const })), newState: state, status: 127 };
+}
+
+/** What `which` can find. */
+const KNOWN_PROGRAMS = new Set([
+  ...COMPLETION_COMMANDS, ...ACCOUNT_TOOLS, 'apt', 'apt-get', 'apt-cache', 'getent', 'sort', 'uniq', 'cut', 'diff', 'find', 'xargs', 'curl', 'wget', 'ssh', 'ssh-keygen', 'scp', 'ping', 'dig', 'nslookup',
+  'tree', 'cowsay', 'sl', 'nginx', 'nano', 'vim', 'vi', 'sh', 'bash', 'pgrep', 'pkill', 'killall', 'umask', 'less', 'which', 'test', '[', 'true', 'false', 'cron', 'sshd', 'rsync',
+]);
+
+const withState = ({ state, ...result }: TextToolResult & { state: TerminalState }): CommandOutput => ({ ...result, newState: state });
+
 function commandNotFound(typed: string, state: TerminalState): CommandOutput {
   return { lines: [{ text: `${typed}: commande introuvable. Tapez 'help' pour la liste des commandes.`, type: 'error' }], newState: state, status: 127 };
 }
@@ -5336,12 +5496,13 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
     return { ...result, newState: after };
   }
 
+  if (env !== 'windows' && args[0] === '-c' && ['bash', 'sh', 'zsh'].includes(parts[0])) return runInline(newState, args, parts[0], env);
   const script = scriptCall(parts, env);
   if (script) return runScript(newState, script, env);
 
   // Dependencies for Windows/macOS alias handler
   const winDeps: WindowsCmdDeps = {
-    cmdPwd, cmdCd, cmdLs, childItems: cmdChildItem, cmdCat, cmdMkdir, cmdTouch,
+    cmdPwd, cmdCd, cmdLs: (s, a) => cmdLs(s, a, env), childItems: cmdChildItem, cmdCat, cmdMkdir, cmdTouch,
     cmdCp, cmdMv, cmdRm, cmdEcho, cmdGrep: (s, a) => cmdGrep(s, a, env, undefined, 'js').lines, cmdEnv,
     childCount: (s, p) => {
       const node = getNode(s.root, resolvePath(s, p));
@@ -5416,13 +5577,25 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
     return { lines: 'switches' in parsed ? [] : [parsed], newState };
   }
 
+  const editor = editorKind(cmd, newState, env);
+  const wanted = missingPackage(cmd, newState, env);
+  if (wanted) return packageMissing(parts[0], wanted, newState, env);
+  if (editor) return cmdEditor(editor, args, newState, env);
+  if (env === 'macos' && ((ACCOUNT_TOOLS.has(cmd) && cmd !== 'passwd') || cmd === 'getent' || cmd === 'apt' || cmd === 'apt-get')) {
+    const instead = cmd.startsWith('apt') ? 'brew install tree' : cmd === 'getent' ? 'dscl . -read /Users/lea' : /group|gpasswd|usermod/.test(cmd) ? 'dseditgroup' : 'sysadminctl';
+    const missing = commandNotFound(parts[0], newState);
+    return { ...missing, lines: [...missing.lines, { text: `${cmd} n'existe que sous Linux. L'équivalent sur macOS : ${instead}`, type: 'info' }] };
+  }
+  if (env === 'macos' && cmd === 'passwd') return withState({ ...macPasswd(newState, args, runningAsRoot), state: newState });
+  if (ACCOUNT_TOOLS.has(cmd) && env === 'linux') return withState(runAccounts(newState, cmd, args, runningAsRoot));
+
   switch (cmd) {
     case 'pwd':
       return { lines: cmdPwd(newState, env), newState };
 
     case 'ls': {
       // GNU ls exits with 2 when an operand cannot be read.
-      const lines = cmdLs(newState, args);
+      const lines = bsdWords(cmdLs(newState, args, env), env);
       return { lines, newState, status: lines.some((l) => l.type === 'error') ? 2 : 0 };
     }
 
@@ -5433,7 +5606,8 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
     }
 
     case 'mkdir': {
-      const { lines, newRoot } = cmdMkdir(newState, args, env);
+      const { lines: said, newRoot } = cmdMkdir(newState, args, env);
+      const lines = bsdWords(said, env);
       if (newRoot) newState = { ...newState, root: newRoot };
       return { lines, newState };
     }
@@ -5510,6 +5684,24 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
         return { ...missing, lines: [...missing.lines, { text: `${cmd} n'existe que sous Linux. L'équivalent sur macOS : ${instead}`, type: 'info' }] };
       }
       return { ...(cmd === 'ss' ? runSs : runJournalctl)(newState, args, runningAsRoot), newState };
+
+    case 'tree':
+    case 'cowsay':
+    case 'sl':
+      if (env === 'windows') return commandNotFound(parts[0], newState);
+      if (cmd === 'tree') {
+        return { ...runTree(args, {
+          at: (path) => resolvePath(newState, path), look: (path) => getNode(newState.root, path), refused: (node) => readRefused(newState, node, env),
+          list: (node) => (node.type === 'directory' ? Object.keys(node.children).sort((a, b) => a.replace(/^\./, '').localeCompare(b.replace(/^\./, ''))) : []),
+        }), newState };
+      }
+      return { ...(cmd === 'sl' ? runSl() : runCowsay(args)), newState };
+
+    case 'which':
+    case 'command': {
+      if (env === 'windows' || (cmd === 'command' && args[0] !== '-v')) return commandNotFound(parts[0], newState);
+      return { ...runWhich(cmd, cmd === 'command' ? args.slice(1) : args, newState, env, (name) => KNOWN_PROGRAMS.has(name)), newState };
+    }
 
     case 'ip':
     case 'ufw': {
@@ -5626,17 +5818,29 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
       // Under sudo the command runs as root: that is what `sudo whoami` demonstrates.
       return { lines: [{ text: runningAsRoot ? 'root' : newState.user, type: 'output' }], newState };
 
-    case 'id': {
+    case 'id':
+    case 'groups':
       if (env === 'windows') return commandNotFound(parts[0], newState);
-      const passwd = getNode(newState.root, ['etc', 'passwd']);
-      return { ...runId(args, newState.user, env, runningAsRoot, passwd?.type === 'file' ? passwd.content : undefined), newState };
-    }
+      return { ...(cmd === 'id' ? runId : runGroups)(args, newState, env, runningAsRoot), newState };
 
-    case 'groups': {
-      if (env === 'windows') return commandNotFound(parts[0], newState);
-      const passwd = getNode(newState.root, ['etc', 'passwd']);
-      return { ...runId(['-Gn', ...args], newState.user, env, runningAsRoot, passwd?.type === 'file' ? passwd.content : undefined), newState };
-    }
+    case 'brew':
+      if (env !== 'macos') return commandNotFound(parts[0], newState);
+      return withState(runBrew(newState, args, runningAsRoot));
+
+    case 'sysadminctl':
+    case 'dseditgroup':
+    case 'dscl':
+      if (env !== 'macos') return commandNotFound(parts[0], newState);
+      if (cmd === 'dscl') return { ...runDscl(newState, args), newState };
+      return withState((cmd === 'dseditgroup' ? runDseditgroup : runSysadminctl)(newState, args, runningAsRoot));
+
+    case 'nginx':
+      if (env !== 'linux') return commandNotFound(parts[0], newState);
+      return { ...runNginx(newState, args, runningAsRoot), newState };
+
+    case 'getent':
+      if (env !== 'linux') return commandNotFound(parts[0], newState);
+      return { ...runGetent(args, newState), newState };
 
     case 'hostname':
       if (args[0] === '-I' && env === 'linux') return { lines: [{ text: `${ownAddresses(newState).join(' ')} `, type: 'output' }], newState };
@@ -5694,9 +5898,10 @@ function runSimple(state: TerminalState, typedLine: string, env: TerminalEnv): C
 
     case 'apt':
     case 'apt-get':
+    case 'apt-cache':
       // Debian / Ubuntu package manager: Linux only.
       if (env !== 'linux') return commandNotFound(parts[0], newState);
-      return { lines: cmdApt(cmd, args), newState };
+      return withState(runApt(newState, cmd, args, runningAsRoot));
 
     case 'killall':
       if (env === 'windows') return commandNotFound(parts[0], newState);

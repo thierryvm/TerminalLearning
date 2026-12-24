@@ -888,6 +888,12 @@ The “Help & feedback” button had been there for months. People could report 
 
 An administrator can now write a reply under the report, and the person finds it when they come back to the site, with no email. Along the way, a detail showed up: on the “My reports” page, the administrator saw everybody's. That is fixed, and “my” means “mine” again.
 
+### How to get out of vim (24 December 2026)
+
+It is the oldest joke of the trade: millions of people have searched the Internet for how to quit `vim`. Many ended up closing the window, a little ashamed.
+
+We could have explained it in three lines. We chose to lock the learner in for real, in an editor that reacts like the real one, then to let them find the door. Whoever got out once is never afraid to go in again.
+
 ---
 
 ## Open epilogue

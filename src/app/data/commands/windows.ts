@@ -1,7 +1,9 @@
 import { bootDate, computerInfo, runSystemInfo, uptimeRecord } from './machine';
 import { showColumns } from './psTable';
 import { runTestConnection, runTestNetConnection } from './reach';
+import { ACCOUNT_CMDLETS, runLocalAccounts } from './localAccounts';
 import { runService, SERVICE_CMDLETS } from './services';
+import { runWinget } from './softwareStores';
 import { currentAccount } from './account';
 import { nodeAt } from './gitTree';
 import { UNIX_DEFAULT_PATH, varsForEnv } from './shellVars';
@@ -261,6 +263,10 @@ export function handleWindows(
   env: TerminalEnv,
   deps: WindowsCmdDeps,
 ): CommandOutput | null {
+  if (env === 'windows' && ACCOUNT_CMDLETS.has(cmd)) {
+    const { lines, state: after } = runLocalAccounts(newState, cmd, args);
+    return psResult(lines, after);
+  }
   switch (cmd) {
     // ── pwd equivalents ───────────────────────────────────────────────────────
     case 'get-location':
@@ -762,12 +768,18 @@ export function handleWindows(
       return psResult(lines, after);
     }
 
+    // ── Accounts and groups → localAccounts.ts ────────────────────────────────
+    case 'net':
+    case 'net.exe':
+      if (env === 'windows' && /^(?:user|users|localgroup)$/i.test(args[0] ?? '')) {
+        return psResult([{ text: 'net user et net localgroup ne sont pas simulés ici. En PowerShell : Get-LocalUser, New-LocalUser, Get-LocalGroup et Add-LocalGroupMember.', type: 'info' }], newState);
+      }
+      return env === 'windows' ? psResult([{ text: `${cmd} n'est pas simulé ici. Pour les services : Get-Service, Start-Service, Stop-Service et Set-Service.`, type: 'info' }], newState) : null;
+
     // ── The computer and its connection → machine.ts, reach.ts ────────────────
     case 'systeminfo':
       return env === 'windows' ? { ...runSystemInfo(newState, args), newState } : null;
-    case 'net':
     case 'sc.exe':
-    case 'net.exe':
       if (env !== 'windows') return null;
       return psResult([{ text: `${cmd} n'est pas simulé ici. Pour les services : Get-Service, Start-Service, Stop-Service et Set-Service.`, type: 'info' }], newState);
     case 'gin':
@@ -863,46 +875,10 @@ export function handleWindows(
     case 'pbpaste':
       return { lines: [{ text: '[contenu du presse-papiers]', type: 'output' }], newState };
 
-    case 'brew': {
-      const sub = args[0]?.toLowerCase();
-      if (sub === 'install' && args[1]) {
-        return {
-          lines: [
-            { text: `==> Fetching ${args[1]}...`, type: 'info' },
-            { text: `==> Installing ${args[1]}...`, type: 'info' },
-            { text: `✓  ${args[1]} installed successfully`, type: 'success' },
-          ],
-          newState,
-        };
-      }
-      if (sub === 'update') return { lines: [{ text: '==> Updated Homebrew. Nothing to upgrade.', type: 'success' }], newState };
-      if (sub === 'list') return { lines: [{ text: 'git  node  python  wget  curl', type: 'output' }], newState };
-      return { lines: [{ text: 'Homebrew — Usage: brew install|update|list', type: 'output' }], newState };
-    }
-
     case 'winget': {
-      const sub = args[0]?.toLowerCase();
-      if (sub === 'install' && args[1]) {
-        return {
-          lines: [
-            { text: `Found ${args[1]}`, type: 'info' },
-            { text: `Downloading ${args[1]}...`, type: 'info' },
-            { text: `Successfully installed ${args[1]}`, type: 'success' },
-          ],
-          newState,
-        };
-      }
-      if (sub === 'list') {
-        return {
-          lines: [
-            { text: 'Name          Id                  Version', type: 'output' },
-            { text: 'Git           Git.Git             2.44.0', type: 'output' },
-            { text: 'Node.js       OpenJS.NodeJS       20.11.0', type: 'output' },
-          ],
-          newState,
-        };
-      }
-      return { lines: [{ text: 'winget — Usage: winget install|list', type: 'output' }], newState };
+      if (env !== 'windows') return null;
+      const { state: after, ...result } = runWinget(newState, args);
+      return { ...result, newState: after };
     }
 
     default:
@@ -929,10 +905,10 @@ export const WINDOWS_COMMANDS = new Set([
   'md',
   'get-acl', 'icacls', 'takeown', 'get-filehash', 'get-netfirewallprofile', 'set-netfirewallprofile',
   'get-netipaddress', 'get-netipconfiguration', 'get-netfirewallrule', 'new-netfirewallrule', 'set-netfirewallrule', 'enable-netfirewallrule', 'disable-netfirewallrule', 'remove-netfirewallrule',
-  ...SERVICE_CMDLETS,
+  ...SERVICE_CMDLETS, ...ACCOUNT_CMDLETS,
   'get-computerinfo', 'systeminfo', 'net', 'net.exe', 'sc.exe', 'gin', 'get-uptime', 'test-connection', 'test-netconnection', 'tnc',
   'get-psdrive', 'gdr', 'compress-archive', 'expand-archive',
   'get-nettcpconnection', 'get-winevent', 'format-hex', 'fhx', 'netstat', 'quser', 'query',
   'get-job', 'receive-job', 'stop-job', 'start-job',
-  'open', 'pbcopy', 'pbpaste', 'brew', 'winget',
+  'open', 'pbcopy', 'pbpaste', 'winget',
 ]);

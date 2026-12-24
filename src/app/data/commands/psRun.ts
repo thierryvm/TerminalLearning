@@ -6,6 +6,7 @@ import { bindPsArguments, psWord, type PsArg } from './psArguments';
 import { compareLines, compareTable } from './psFilters';
 import { comparedRows, psObjectsOf } from './psObjects';
 import { computerInfo, uptimeRecord } from './machine';
+import { accountRecords } from './localAccounts';
 import { serviceRecords } from './services';
 import { startsValue, usesPsValues } from './psDetect';
 import { COUNTS_LINES, MEASURE, runPsPipeline, type PsPipelineHost } from './psPipeline';
@@ -477,6 +478,10 @@ export class PsRun {
       return;
     }
     if (cmdlet === 'get-uptime' && !words.length) { this.gathered.push(uptimeRecord(this.state)); return; }
+    if (/^get-local(?:user|group|groupmember)$/.test(cmdlet)) {
+      this.gathered.push(...accountRecords(this.state, cmdlet, out.lines.map((l) => l.text)));
+      return;
+    }
     if (cmdlet === 'get-service') {
       this.gathered.push(...serviceRecords(this.state, out.lines.map((l) => l.text)));
       return;

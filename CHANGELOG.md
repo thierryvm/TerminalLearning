@@ -5,6 +5,20 @@
 
 ---
 
+## 🗝️ 24 décembre 2026 — Les clés du serveur
+
+*Module Administrer un système · 6 leçons · nano et vim · épreuve de niveau 3 de l'Admin système · français et anglais · trois systèmes*
+
+**Le défi :** il manquait au parcours Admin système ses gestes de tous les jours : installer un logiciel, ouvrir et fermer un compte, partager un dossier avec une équipe, corriger un réglage sur un serveur sans souris. Et tout débutant finit un jour enfermé dans `vim`.
+
+**La décision :** six leçons, d'un gestionnaire de paquets à une matinée complète à la comptabilité. `nano`, `vim` et `Edit` s'ouvrent en plein écran dans la page, avec leurs vraies touches, au clavier comme au téléphone. Le terminal connaît maintenant `apt`, `brew`, `winget`, les comptes et les groupes des trois systèmes, et `nginx -t` nomme la ligne fautive. Les réponses de Linux viennent d'une vraie machine Ubuntu ; celles de macOS et de Windows suivent la documentation. Un relecteur a tapé environ 650 autres réponses : quatorze défauts sérieux, dont une étape sans issue sur macOS, sont devenus des tests.
+
+**L'épreuve :** « Le serveur sature ». Un site tombé dans la nuit, un disque plein de sauvegardes qu'on ne peut pas toutes supprimer, une arrivée, un départ, une porte SSH à refermer, un script à écrire et une trace à laisser.
+
+**L'impact :** 19 modules, 125 leçons, 108 commandes, et les huit parcours métier se valident jusqu'au niveau 3.
+
+---
+
 ## 💬 24 décembre 2026 — Un signalement reçoit sa réponse
 
 *Aide & feedback · Mes signalements · panneau administrateur · français et anglais*

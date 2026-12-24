@@ -14,7 +14,8 @@ export const ENVS: EnvId[] = ['linux', 'macos', 'windows'];
 export const PROMPT = /^(?:[\w.-]+@[\w.-]+:[^$]*\$|\$|%|PS(?:\s[^>]*)?>)\s(\s*\S.*)$/;
 /** The lesson shows an error on purpose (and so should the terminal). */
 const SHOWS_ERROR = /error|erreur|introuvable|not found|No such|cannot|denied|not permitted|not empty|refus|fatal|are ignored by/i;
-const norm = (s: string) => s.replace(/\s+/g, ' ').trim();
+/** `passwd -S` prints the day of the change: a written lesson can only show one day, any day matches. */
+const norm = (s: string) => s.replace(/\b\d{4}-\d{2}-\d{2}\b/g, '<day>').replace(/\s+/g, ' ').trim();
 
 export interface TheoryRow {
   /** `<module>/<lesson> b<block index> [<env>] <command>` */

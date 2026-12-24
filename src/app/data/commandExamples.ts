@@ -270,6 +270,16 @@ export const COMMAND_EXAMPLES: Record<string, CommandExample[]> = {
     { command: 'du -sh * | sort -h', explanation: 'La taille de chaque élément du dossier courant, le plus lourd en dernier.', environments: UNIX },
     { command: '(Get-ChildItem Documents -Recurse | Measure-Object Length -Sum).Sum', explanation: 'Additionne la taille de tous les fichiers du dossier, en octets. Ajoutez / 1MB pour des mégaoctets.', environments: WIN },
   ],
+  nano: [
+    { command: 'nano Documents/notes.txt', explanation: 'Ouvre le fichier, ou le crée. Ctrl+O enregistre, Ctrl+X quitte.', environments: UNIX },
+    { command: 'nano +12 /etc/ssh/sshd_config', explanation: 'Ouvre le fichier à la ligne 12, celle que donne souvent un message d\'erreur.', environments: LINUX },
+    { command: 'edit Documents\\notes.txt', explanation: 'L\'éditeur du terminal de Windows 11. Ctrl+S enregistre, Ctrl+Q quitte.', environments: WIN },
+  ],
+  vim: [
+    { command: 'vim Documents/notes.txt', explanation: 'Ouvre le fichier. i pour écrire, Échap pour revenir aux commandes, :wq pour enregistrer et quitter.', environments: UNIX },
+    { command: 'vim +12 Documents/notes.txt', explanation: 'Ouvre le fichier à la ligne 12.', environments: UNIX },
+    { command: 'winget install vim.vim', explanation: 'Windows n\'a pas vim : winget l\'installe. Git pour Windows en apporte un aussi, pour les messages de commit.', environments: WIN },
+  ],
   uptime: [
     { command: 'uptime', explanation: 'La durée suit le mot up. La fin de la ligne donne la charge du processeur sur 1, 5 et 15 minutes.', environments: UNIX },
     { command: 'uptime -p', explanation: 'La durée seule, en toutes lettres.', environments: LINUX },
@@ -323,6 +333,15 @@ export const COMMAND_EXAMPLES: Record<string, CommandExample[]> = {
     { command: 'cat Documents/notes.txt | pbcopy', explanation: 'Copie le contenu du fichier dans le presse-papiers, prêt à être collé ailleurs.' },
     { command: 'pbpaste > copie.txt', explanation: 'Colle le contenu du presse-papiers dans un nouveau fichier.' },
   ],
+  apt: [
+    { command: 'sudo apt update', explanation: 'Rafraîchit la liste des logiciels et de leurs versions. À lancer avant toute installation.', environments: LINUX },
+    { command: 'apt search tree', explanation: 'Cherche un logiciel par son nom ou sa description.', environments: LINUX },
+    { command: 'sudo apt install tree', explanation: 'Installe le logiciel et tout ce dont il a besoin.', environments: LINUX },
+    { command: 'sudo apt upgrade', explanation: 'Installe les nouvelles versions de tout ce qui est installé.', environments: LINUX },
+    { command: 'sudo apt remove tree', explanation: 'Retire le logiciel, mais garde ses réglages. purge les efface aussi.', environments: LINUX },
+    { command: 'brew install tree', explanation: 'Le gestionnaire de macOS est Homebrew : il ne demande pas sudo.', environments: MACOS },
+    { command: 'winget install vim.vim', explanation: 'Sous Windows, winget installe un logiciel par son identifiant exact.', environments: WIN },
+  ],
   brew: [
     { command: 'brew install tree', explanation: 'Installe un programme : Homebrew le télécharge et le rend disponible dans le terminal. Pour une application avec fenêtre, ajoute --cask : brew install --cask firefox.' },
     { command: 'brew update', explanation: 'Met à jour la liste des programmes disponibles. Ensuite, brew upgrade met à jour ceux qui sont installés, ou un seul si tu donnes son nom.' },
@@ -348,6 +367,30 @@ export const COMMAND_EXAMPLES: Record<string, CommandExample[]> = {
     { command: 'sudo chown :user Documents/notes.txt', explanation: 'Avec les deux-points devant, seul le groupe change.', environments: UNIX },
     { command: 'ls -l Documents', explanation: 'Vérifie le résultat : le propriétaire puis le groupe sont écrits après les droits.', environments: UNIX },
     { command: 'icacls Documents\\notes.txt /setowner user', explanation: 'Change le propriétaire du fichier sous Windows (dans un terminal administrateur).', environments: WIN },
+  ],
+  adduser: [
+    { command: 'sudo adduser lea', explanation: 'Crée le compte, son dossier personnel, puis demande un mot de passe.', environments: LINUX },
+    { command: 'getent passwd lea', explanation: 'Affiche la fiche du compte : numéro, dossier personnel, shell. Rien : le compte n\'existe pas.', environments: LINUX },
+    { command: 'sudo deluser lea', explanation: 'Supprime le compte. Son dossier personnel reste, sauf avec --remove-home.', environments: LINUX },
+    { command: 'sudo sysadminctl -addUser lea -fullName "Lea Petit" -password -', explanation: 'Crée un compte sur un Mac. Le tiret après -password fait demander le mot de passe.', environments: MACOS },
+    { command: 'New-LocalUser lea -FullName "Lea Petit"', explanation: 'Crée le compte et demande un mot de passe, dans un PowerShell ouvert en administrateur.', environments: WIN },
+    { command: 'Get-LocalUser', explanation: 'Liste les comptes de la machine, avec leur état.', environments: WIN },
+  ],
+  usermod: [
+    { command: 'sudo addgroup compta', explanation: 'Crée un groupe.', environments: LINUX },
+    { command: 'sudo usermod -aG compta lea', explanation: 'Ajoute le compte au groupe, sans toucher à ses autres groupes.', environments: LINUX },
+    { command: 'groups lea', explanation: 'Liste les groupes du compte.', environments: LINUX },
+    { command: 'getent group compta', explanation: 'Liste les membres du groupe, après le dernier deux-points.', environments: LINUX },
+    { command: 'sudo gpasswd -d lea compta', explanation: 'Retire le compte du groupe.', environments: LINUX },
+    { command: 'sudo dseditgroup -o edit -a lea -t user compta', explanation: 'Ajoute le compte au groupe sur un Mac. -d à la place de -a l\'en retire.', environments: MACOS },
+    { command: 'Add-LocalGroupMember compta lea', explanation: 'Ajoute le compte au groupe. Remove-LocalGroupMember l\'en retire.', environments: WIN },
+    { command: 'Get-LocalGroupMember compta', explanation: 'Liste les membres du groupe.', environments: WIN },
+  ],
+  passwd: [
+    { command: 'passwd', explanation: 'Change ton propre mot de passe : l\'ancien, puis deux fois le nouveau.', environments: UNIX },
+    { command: 'sudo passwd -l lea', explanation: 'Bloque le mot de passe du compte. -u le débloque.', environments: LINUX },
+    { command: 'sudo passwd -S lea', explanation: 'Affiche l\'état : P pour actif, L pour bloqué.', environments: LINUX },
+    { command: 'Disable-LocalUser lea', explanation: 'Bloque le compte entier. Enable-LocalUser le rouvre.', environments: WIN },
   ],
   whoami: [
     { command: 'whoami', explanation: 'Affiche le nom de l\'utilisateur connecté. Utile avant une commande sensible, ou après sudo.' },

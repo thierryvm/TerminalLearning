@@ -207,7 +207,7 @@ export const PERMISSIONS_EN: ModuleBody = {
           label: 'sudo — common examples (Linux)',
           contentByEnv: {
             macos:
-              '$ sudo brew services restart nginx\n[sudo] password for user: ****\n...\n\n$ sudo -i          # open a root shell\n$ sudo dscacheutil -flushcache  # flush the DNS cache\n$ sudo -l          # list the commands you may run',
+              '$ sudo launchctl kickstart -k system/com.openssh.sshd\n[sudo] password for user: ****\n\n$ sudo -i          # open a root shell\n$ sudo dscacheutil -flushcache  # flush the DNS cache\n$ sudo -l          # list the commands you may run',
             windows:
               'PS> Start-Process powershell -Verb RunAs\n# Opens a new administrator PowerShell window\n\nPS> Start-Process notepad -ArgumentList "C:\\Windows\\System32\\hosts" -Verb RunAs\n# Open a system file with admin rights',
           },

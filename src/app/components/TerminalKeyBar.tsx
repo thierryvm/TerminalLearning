@@ -38,7 +38,11 @@ interface TerminalKeyBarProps {
   reserveEnd?: boolean;
   /** Active system: puts the characters its shell uses most first. */
   environment?: SelectedEnvironment;
+  /** An editor is open (nano, vim, Edit): Escape and the arrows replace the history, every key goes to it. */
+  onEditorKey?: (key: string) => void;
 }
+
+const EDITOR_KEYS = [['Esc', 'Esc'], ['Left', '←'], ['Down', '↓'], ['Up', '↑'], ['Right', '→'], ['Tab', '⇥']] as const;
 
 // The accessible name of each key is in `APP_COPY.*.terminal.key`, by value.
 // Shell characters buried deep on (or absent from) mobile soft keyboards. Both
@@ -89,7 +93,7 @@ function KeyButton({
   );
 }
 
-export function TerminalKeyBar({ onInsert, onTab, onHistoryPrev, onHistoryNext, reserveEnd = false, environment = 'linux' }: TerminalKeyBarProps) {
+export function TerminalKeyBar({ onInsert, onTab, onHistoryPrev, onHistoryNext, reserveEnd = false, environment = 'linux', onEditorKey }: TerminalKeyBarProps) {
   const t = APP_COPY[useLocale()].terminal;
   const scrollRef = useRef<HTMLDivElement>(null);
   const [atStart, setAtStart] = useState(true);
@@ -127,9 +131,13 @@ export function TerminalKeyBar({ onInsert, onTab, onHistoryPrev, onHistoryNext, 
         aria-orientation="horizontal"
         className="flex items-stretch gap-1 overflow-x-auto px-2 py-1.5 [scrollbar-width:none]"
       >
-        <KeyButton onPress={onHistoryPrev} label={t.previousCommand}>↑</KeyButton>
-        <KeyButton onPress={onHistoryNext} label={t.nextCommand}>↓</KeyButton>
-        <KeyButton onPress={onTab} label={t.completion}>⇥</KeyButton>
+        {onEditorKey ? EDITOR_KEYS.map(([key, sign]) => <KeyButton key={key} onPress={() => onEditorKey(key)} label={t.arrow[key]}>{sign}</KeyButton>) : (
+          <>
+            <KeyButton onPress={onHistoryPrev} label={t.previousCommand}>↑</KeyButton>
+            <KeyButton onPress={onHistoryNext} label={t.nextCommand}>↓</KeyButton>
+            <KeyButton onPress={onTab} label={t.completion}>⇥</KeyButton>
+          </>
+        )}
         <span
           className="w-px self-center h-6 mx-0.5 shrink-0 bg-[var(--github-border-primary)]"
           aria-hidden="true"
