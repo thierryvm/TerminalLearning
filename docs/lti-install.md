@@ -2,7 +2,7 @@
 
 > **Audience** : décideurs pédagogiques, admins LMS (Smartschool / Moodle / Canvas), institutions publiques (AVIQ, Forem, Bruxelles Formation, CFA, EFP, hautes écoles, secondaires).
 
-> **Statut au 23 décembre 2026** : 🔴 **pas encore ouvert aux écoles**. L'intégration Moodle (LTI 1.3) est écrite et testée, mais **désactivée en production** jusqu'à un essai complet sur un vrai Moodle. Aucune école ne peut encore connecter son LMS à Terminal Learning. Ce guide décrit ce qui existe et ce qui manque. Il remplace une version antérieure qui annonçait une V1 pour le 10 juin 2026 : cette V1 n'a pas été livrée.
+> **Statut au 24 décembre 2026** : 🟡 **ouvert, en phase d'essai**. L'intégration Moodle (LTI 1.3) est active en production depuis le 23 décembre 2026, pour les Moodle inscrits par l'administrateur. L'essai complet sur un vrai Moodle reste à faire : une école qui veut essayer se signale d'abord (voir Contact). Ce guide décrit ce qui existe et ce qui manque. Il remplace une version antérieure qui annonçait une V1 pour le 10 juin 2026 : cette V1 n'a pas été livrée.
 
 ---
 
@@ -16,13 +16,13 @@ Terminal Learning est un **outil pédagogique spécialisé** (pas un LMS). Le bu
 
 | Brique | État | Détail |
 |---|---|---|
-| Connexion depuis Moodle (`/api/lti/login`, `/api/lti/launch`) | 🟡 Écrite et testée, désactivée | Connexion OIDC, signature RS256 vérifiée avec les clés du Moodle inscrit, anti-rejeu, ticket signé à usage unique. Répond `503` tant que `LTI_ENABLED` n'est pas activé. |
-| Liaison du compte et du cours (`/app/lti`) | 🟡 Écrite et testée, désactivée | L'élève relie une fois son compte Moodle à son compte Terminal Learning ; l'enseignant relie son cours Moodle à une de ses classes. |
-| Renvoi des notes (AGS) | 🟡 Écrit et testé, désactivé | Après chaque leçon vérifiée par le serveur, la note « leçons vérifiées / toutes les leçons du cours » part vers la colonne de l'activité dans le carnet de notes Moodle. |
-| Inscription d'un Moodle (panneau administrateur) | 🟡 Écrite et testée, désactivée | Le super administrateur inscrit le Moodle d'une école (adresse, identifiant client, identifiant de déploiement) et l'active ; le panneau donne les valeurs à coller dans Moodle. |
+| Connexion depuis Moodle (`/api/lti/login`, `/api/lti/launch`) | 🟡 Ouverte, en essai | Connexion OIDC, signature RS256 vérifiée avec les clés du Moodle inscrit, anti-rejeu, ticket signé à usage unique. Un Moodle non inscrit est refusé. |
+| Liaison du compte et du cours (`/app/lti`) | 🟡 Ouverte, en essai | L'élève relie une fois son compte Moodle à son compte Terminal Learning ; l'enseignant relie son cours Moodle à une de ses classes. |
+| Renvoi des notes (AGS) | 🟡 Ouvert, en essai | Après chaque leçon vérifiée par le serveur, la note « leçons vérifiées / toutes les leçons du cours » part vers la colonne de l'activité dans le carnet de notes Moodle. |
+| Inscription d'un Moodle (panneau administrateur) | 🟡 Ouverte, en essai | Le super administrateur inscrit le Moodle d'une école (adresse, identifiant client, identifiant de déploiement) et l'active ; le panneau donne les valeurs à coller dans Moodle. |
 | Liste des élèves (NRPS), Deep Linking | 🔴 Pas commencé | — |
 
-> **Pour l'enseignant, quand ce sera ouvert** : créez **une seule** activité Terminal Learning pour tout le cours. Chaque activité reçoit la note de tout le cours, pas celle d'un module. La note bouge au fil des leçons vérifiées : elle est provisoire tant que l'élève n'a pas tout fini, et le total suit le nombre de leçons du site.
+> **Pour l'enseignant** : créez **une seule** activité Terminal Learning pour tout le cours. Chaque activité reçoit la note de tout le cours, pas celle d'un module. La note bouge au fil des leçons vérifiées : elle est provisoire tant que l'élève n'a pas tout fini, et le total suit le nombre de leçons du site.
 
 ## Ordre de construction
 
@@ -41,19 +41,19 @@ Aucune date n'est promise : le projet est maintenu bénévolement par une seule 
 
 | LMS | Statut | Note |
 |---|---|---|
-| **MoodleCloud / Moodle 3.9+** | 🔜 Première cible | Sandbox gratuite, standard LTI 1.3 complet |
+| **MoodleCloud / Moodle 3.9+** | 🟡 Ouvert, en essai | Première cible, standard LTI 1.3 complet |
 | **Canvas Cloud** | 🔜 Ensuite | Selon la demande |
 | **Smartschool** | 🔜 À valider avec une école pilote | Le support LTI 1.3 côté Smartschool reste à confirmer |
 | **Google Classroom**, **Microsoft Teams Education** | ❌ Hors LTI 1.3 | Ces plateformes n'exposent pas LTI |
 | LTI 1.1, SCORM | ❌ Jamais | Standards remplacés par LTI 1.3 |
 
-> **Ne configurez rien dans votre LMS pour l'instant.** Les paramètres (Client ID, Deployment ID, URL de connexion OIDC, JWKS de Terminal Learning) seront publiés ici quand l'étape 4 sera ouverte aux écoles pilotes.
+> **Ne configurez rien dans votre Moodle avant de nous avoir contactés.** L'inscription se fait à deux : vous donnez l'adresse, l'identifiant client et l'identifiant de déploiement de votre Moodle, et l'administrateur de Terminal Learning vous donne les valeurs à y coller.
 
 ---
 
 ## Sécurité
 
-Ces contrôles sont écrits dans `src/lib/lti/verifyJwt.ts` et appliqués à chaque lancement dès que l'intégration est activée :
+Ces contrôles sont écrits dans `src/lib/lti/verifyJwt.ts` et appliqués à chaque lancement :
 
 1. **Signature RS256** — clé publique du LMS récupérée via son JWKS, jamais transmise par l'élève ; `alg=none` et HMAC rejetés
 2. **Émetteur (`iss`)** — seuls les Moodle inscrits au registre (`lti_platforms`), sans joker
@@ -68,7 +68,7 @@ Audit : `.claude/agents/lti-auditor.md`, obligatoire avant toute PR LTI.
 
 - **Clés JWKS** : récupérées côté serveur (fonction Vercel), jamais par le navigateur. Pas d'extension CSP `connect-src` nécessaire.
 - **Hébergement** : Supabase en `eu-west-1` (Irlande), fonctions Vercel en région européenne.
-- **Données partagées avec le LMS** : aucune aujourd'hui (intégration désactivée). Une fois ouverte : uniquement le score de l'élève (leçons vérifiées sur le total) et son identifiant Moodle, envoyés à la colonne du carnet de notes de l'activité, sur le serveur Moodle de l'école et nulle part ailleurs.
+- **Données partagées avec le LMS** : uniquement, pour un cours relié, le score de l'élève (leçons vérifiées sur le total) et son identifiant Moodle, envoyés à la colonne du carnet de notes de l'activité, sur le serveur Moodle de l'école et nulle part ailleurs.
 - **Mineurs** : pas de compte sous 13 ans (âge du consentement numérique en Belgique).
 
 ---

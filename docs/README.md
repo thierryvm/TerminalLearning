@@ -16,14 +16,18 @@
 
 ### Decision Records
 
-- **[adr/](adr/)** — Architecture Decision Records (ADR-001 through ADR-007 ; ADR-008 reserved for THI-144 system prompt v1.1.0)
+- **[adr/](adr/)** — Architecture Decision Records (ADR-001 through ADR-011)
   - ADR-001: LTI-first positioning (institutional adoption strategy)
   - ADR-002: OpenRouter BYOK tiers (AI cost model)
   - ADR-003: TTFR KPI (performance target)
   - ADR-004: Classroom Composer UI (institutional features)
   - ADR-005: AI Tutor V1 implementation (security, architecture, gates)
-  - ADR-006: LTI 1.3 implementation (Phase 7c, currently in SPIKE state — `LTI_ENABLED=false` by default)
+  - ADR-006: LTI 1.3 implementation (first design; the version open in production since 23 December 2026 is described in ADR-011, LTI Moodle)
   - ADR-007: Solo maintainer sustainability practices (rest cycle, oncall hygiene, quarterly reviews)
+  - ADR-008: AI tutor v1.1.0
+  - ADR-009: AI tutor, prompt isolation between roles
+  - ADR-010: Verified lessons, replayed by the server
+  - ADR-011 (two records share this number): the AI tutor reads the lesson · LTI Moodle registry and account linking
 
 ### Security & Compliance
 

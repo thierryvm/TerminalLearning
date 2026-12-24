@@ -47,6 +47,12 @@ describe('docs of the present state — counters', () => {
     },
   );
 
+  it('ROADMAP: the current total of Phase 5', () => {
+    const file = 'docs/ROADMAP.md';
+    expect(numbers(file, /^(\d+) modules, \d+ lessons \(/gm)).toEqual([curriculum.length]);
+    expect(numbers(file, /^\d+ modules, (\d+) lessons \(/gm)).toEqual([getTotalLessons()]);
+  });
+
   it('README: commands and career paths', () => {
     const commands = commandCatalogue.reduce((sum, c) => sum + c.commands.length, 0);
     expect(numbers('README.md', /(\d+)\+? documented commands/g)).toEqual([commands]);

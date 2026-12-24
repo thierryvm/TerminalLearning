@@ -100,8 +100,8 @@ Security is built in from day one. Scores given by the project's own AI audit ag
 - **Strict CSP** — no `unsafe-eval`, no `unsafe-inline`, SHA-256 hash for critical CSS, no third-party `vercel.live` in prod. WebAssembly is allowed in one place only: the worker that runs Python, served from this site with a policy of its own
 - **Auth** — Supabase Auth with PKCE flow, JWT rotation, built-in rate limiting
 - **Database** — Row Level Security on all tables, anon key only client-side
-- **API** — sliding-window rate limiter (non-spoofable `x-vercel-forwarded-for`) on every `/api` endpoint: 50 requests/min per IP for `/api/sentry-tunnel` and `/api/lti/launch`, 20 for `/api/verify-lesson`, 10 for `/api/support/notify`
-- **LTI endpoints** — switched off (`LTI_ENABLED` flag, returns 503) until the go-live: the launch verifies the platform's signature, then a single-use ticket bound to the browser links the account; no `service_role` key on the server
+- **API** — sliding-window rate limiter (non-spoofable `x-vercel-forwarded-for`) on every `/api` endpoint: 50 requests/min per IP for `/api/sentry-tunnel` and the `/api/lti/*` endpoints, 20 for `/api/verify-lesson`, 10 for `/api/support/notify`
+- **LTI endpoints** — open in production since 23 December 2026, for registered Moodle sites only (the `LTI_ENABLED` flag switches them all off): the launch verifies the platform's signature, then a single-use ticket bound to the browser links the account; no `service_role` key on the server
 - **Sentry tunnel** — server-side scrubber redacts API keys / JWTs / PII from envelopes before forwarding (covers `event`, `transaction`, `profile`, `check_in` types)
 - **GDPR** — cookieless analytics, privacy page at `/privacy`, no PII in logs
 - **Weekly checks** — `npm audit`, secret scanning (gitleaks) and HTTP headers, every Monday (`security-sentinel.yml`)
@@ -126,7 +126,7 @@ Full security policy and vulnerability reporting: [SECURITY.md](SECURITY.md). In
 | **Phase 7b** | ✅ Done | AI Tutor V1 — optional BYOK contextual tutor (OpenRouter / Anthropic / Gemini), client-side keys, live in production |
 | **Phase 7c** | 🔄 Trial phase | LTI 1.3 (Moodle first) — open in production since 23 December 2026: verified launch, account and course-to-class linking, grades back to the Moodle gradebook; a trial on a real Moodle comes next |
 | **B2B classroom** | ✅ Done | Teacher class management + invitation codes, student enrollment, career paths as assignments, progress and evaluations, institution-admin teacher approval, in-app support tickets with written replies |
-| **Verified progress** | ✅ Done | Lessons replayed by the server, public certificates, level 1 exam shared by the 8 career paths, a level 2 exam for each |
+| **Verified progress** | ✅ Done | Lessons replayed by the server, public certificates, with the career path levels passed |
 | **Career path exams** | ✅ Done | Three levels for each of the 8 career paths, on random data, replayed by the server |
 | **Reference** | ✅ Done | Unified command reference (`/app/reference`) — single source of truth, per-OS variants + official documentation links |
 | **THI-29** | ✅ Done | Module 11 — AI as a dev tool (12 lessons, `ai-help` command) |
@@ -135,7 +135,7 @@ Full security policy and vulnerability reporting: [SECURITY.md](SECURITY.md). In
 | **Maintenance** | 🔄 Ongoing | Security audits (OWASP/CSP/RLS), Sentry monitoring, dependency updates |
 | **Phase 6** | 🔮 Planned | Terminal multi-session (tabs) |
 | **Phase 8** | 🔄 In progress | Member space — profile, certificates and evaluations are live; stats and badges are planned |
-| **Phase 9** | 🔄 In progress | Admin panel — a first version is live for the maintainer; security center and analytics are planned |
+| **Phase 9** | 🔄 In progress | Admin panel — usage figures, a year of activity, user reports and school Moodle registration are live for the maintainer; the security center is planned |
 | **Phase 10** | 🔮 Planned | Automated content — new commands unlocked every 2 weeks |
 
 Full details in [docs/ROADMAP.md](docs/ROADMAP.md).
