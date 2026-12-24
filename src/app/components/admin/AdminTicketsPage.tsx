@@ -4,7 +4,7 @@
  * platform. Same guard as the panel; the database rules decide in the end.
  */
 import { Helmet } from 'react-helmet-async';
-import { LifeBuoy } from 'lucide-react';
+import { MessageSquareText } from 'lucide-react';
 
 import { useNoIndex } from '@/app/hooks/useNoIndex';
 import { ADMIN_COPY } from '@/app/i18n/admin';
@@ -30,7 +30,7 @@ function AdminTicketsContent() {
         <title>{t.metaTitle}</title>
         <meta name="description" content={t.metaDescription} />
       </Helmet>
-      <PageHeading icon={LifeBuoy} title={t.heading} intro={t.intro} />
+      <PageHeading icon={MessageSquareText} title={t.heading} intro={t.intro} />
       <SupportTicketsSection />
     </main>
   );

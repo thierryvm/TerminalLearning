@@ -65,7 +65,7 @@ export function SupportTicketsSection() {
   );
 
   return (
-    <section aria-label={t.heading}>
+    <div>
       {/* Status filter */}
       <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label={t.filterAria}>
         <FilterChip active={filter === 'all'} onClick={() => setFilter('all')}>
@@ -119,7 +119,7 @@ export function SupportTicketsSection() {
           </ul>
         )}
       </div>
-    </section>
+    </div>
   );
 }
 
