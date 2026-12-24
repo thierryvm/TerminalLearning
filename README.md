@@ -31,7 +31,7 @@ No account required. No setup. Just open it and start learning.
 
 - 🖥️ **Interactive terminal** — type real commands in a simulated shell that answers like bash, zsh or PowerShell (nothing runs on your computer)
 - 🌍 **Multi-environment** — learn on Linux, macOS, or Windows — the interface adapts
-- 🔒 **Progressive curriculum** — 19 modules, 126 lessons, 109 documented commands, 4,000+ unit tests
+- 🔒 **Progressive curriculum** — 19 modules, 134 lessons, 109 documented commands, 4,000+ unit tests
 - 🧭 **Career paths** — 8 job-oriented paths ([`/parcours`](https://terminallearning.dev/parcours)): developer, sysadmin/DevOps, data, cybersecurity, ethical hacking, IT support, creatives, starting computing studies — each one links the lessons it needs and the skills it validates
 - 🇫🇷 🇬🇧 **French / English** — French first; the whole site, app and lessons included, also exists in English ([`/en`](https://terminallearning.dev/en))
 - 🪪 **Feels like your own computer** — the real home folders of each system (`/home`, `/Users`, `C:\Users`), a signed-in learner sees their own name instead of `user`, and a whole module makes the terminal their own: aliases, prompt, themes, then a theme with their own colours (Starship, Oh My Zsh, Oh My Posh)
@@ -42,7 +42,7 @@ No account required. No setup. Just open it and start learning.
 - 📖 **Contextual help** — `help <command>` returns usage and examples for your environment
 - 🧑‍🏫 **Optional AI tutor (BYOK)** — contextual help on the current lesson via your own key (OpenRouter, Anthropic or Google Gemini; OpenAI models through OpenRouter, because OpenAI refuses direct browser calls); keys stay in your browser, never relayed through our servers
 - 🏫 **Multi-role classroom** — teachers create classes & share invitation codes, give career paths as assignments, follow and evaluate each student; institution admins approve their teachers — Row Level Security enforced at the database
-- 📜 **Proof of work** — lessons are replayed and verified by the server, and a signed-in learner can create a public certificate of the verified ones
+- 📜 **Proof of work** — lessons are replayed and verified by the server, and a signed-in learner can create a public certificate of them, with the career path levels passed
 - 🎓 **Designed for everyone** — schools, universities, self-taught developers
 - 💸 **100% free, forever** — no paywall, no ads, no catch
 
@@ -120,7 +120,7 @@ Full security policy and vulnerability reporting: [SECURITY.md](SECURITY.md). In
 | **Phase 2** | ✅ Done | Vercel Analytics + Sentry error monitoring + source maps |
 | **Phase 3** | ✅ Done | Supabase Auth + user progress sync |
 | **Phase 4** | ✅ Done | Curriculum v2 + multi-environment selection + terminal profiles |
-| **Phase 5** | 🔄 In progress | Curriculum expansion: 19 modules, 126 lessons, 4,000+ unit tests, plus Playwright E2E on desktop, tablet and mobile |
+| **Phase 5** | 🔄 In progress | Curriculum expansion: 19 modules, 134 lessons, 4,000+ unit tests, plus Playwright E2E on desktop, tablet and mobile |
 | **Phase 5.5** | ✅ Done | Terminal Sentinel — automated security & content audit agents |
 | **Phase 7** | ✅ Done | RBAC — student / teacher / institution_admin / super_admin roles |
 | **Phase 7b** | ✅ Done | AI Tutor V1 — optional BYOK contextual tutor (OpenRouter / Anthropic / Gemini), client-side keys, live in production |

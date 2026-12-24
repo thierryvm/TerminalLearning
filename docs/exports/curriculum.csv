@@ -5,6 +5,7 @@ navigation,Navigation,ls,ls — Lister les fichiers,Affichez le contenu d'un ré
 navigation,Navigation,ls-la,ls -la — Détails et fichiers cachés,"Affichez tous les détails d'un répertoire, y compris les fichiers cachés",yes,custom
 navigation,Navigation,command-anatomy,Anatomie d'une commande,"Le modèle universel : commande, options et arguments",yes,custom
 navigation,Navigation,cd,cd — Se déplacer,Naviguez entre les répertoires du système de fichiers,yes,custom
+navigation,Navigation,mission-navigation,Mission — Retrouver le dossier Durand,"Sans commande donnée : fouillez des archives inconnues, et revenez à bon port",yes,steps
 fichiers,Fichiers & Dossiers,mkdir,mkdir — Créer des répertoires,Créez de nouveaux dossiers dans le système de fichiers,yes,custom
 fichiers,Fichiers & Dossiers,touch,touch — Créer des fichiers,Créez de nouveaux fichiers vides,yes,custom
 fichiers,Fichiers & Dossiers,cp,cp — Copier,Copiez des fichiers et des répertoires,yes,custom
@@ -31,14 +32,17 @@ permissions,Permissions,chown,chown — Propriété des fichiers,Modifiez le pro
 permissions,Permissions,sudo,sudo — Élévation de privilèges,Exécutez des commandes avec les droits administrateur,yes,custom
 permissions,Permissions,suid-sgid-sticky,"SUID, SGID et sticky bit — Les droits spéciaux",Repérez les programmes qui tournent avec les droits de root,yes,steps
 permissions,Permissions,security-permissions,Sécurité — Bonnes pratiques,Appliquez le principe du moindre privilège à vos fichiers,yes,steps
+permissions,Permissions,mission-permissions,Mission — Remettre des serrures,Sans commande donnée : refermez un dossier partagé où tout le monde peut tout faire,yes,steps
 processus,Processus,ps,ps — Lister les processus,Affichez les processus en cours d'exécution,yes,custom
 processus,Processus,kill,kill — Arrêter un processus,Terminez des processus par leur identifiant,yes,steps
 processus,Processus,top,top — Monitoring en temps réel,Surveillez la consommation CPU et mémoire en direct,yes,custom
 processus,Processus,background,Processus en arrière-plan,"Gérez plusieurs tâches simultanément avec bg, fg et &",yes,custom
+processus,Processus,mission-processus,Mission — La machine qui rame,"Sans commande donnée : trouvez les coupables, arrêtez-les, et laissez le site debout",yes,steps
 redirection,Redirection & Pipes,redirection-sortie,> et >> — Redirection de sortie,Redirigez la sortie d'une commande vers un fichier,yes,custom
 redirection,Redirection & Pipes,pipes,| — Les pipes,Chaînez plusieurs commandes pour créer des pipelines puissants,yes,custom
 redirection,Redirection & Pipes,stderr,Redirection des erreurs,Gérez stdout et stderr séparément pour des logs propres,yes,steps
 redirection,Redirection & Pipes,tee,tee — Afficher ET sauvegarder,Divisez la sortie pour l'afficher et la sauvegarder simultanément,yes,custom
+redirection,Redirection & Pipes,mission-redirection,Mission — Les pannes de la caisse,"Sans commande donnée : filtrez, comptez, rassemblez et gardez une trace",yes,steps
 variables,Variables & Scripts,env-vars,Variables d'environnement,Stockez et accédez à des valeurs globales dans votre shell,yes,custom
 variables,Variables & Scripts,path-variable,$PATH — Le chemin des commandes,Comprenez comment le shell trouve vos commandes,yes,custom
 variables,Variables & Scripts,shell-config,Fichiers de configuration shell,Personnalisez votre shell au démarrage avec .bashrc et .zshrc,yes,custom
@@ -46,6 +50,7 @@ variables,Variables & Scripts,shell-history,L'historique du shell — Ce que vos
 variables,Variables & Scripts,dotenv,Fichiers .env — Secrets et configuration,Gérez les variables sensibles de vos projets sans les committer,yes,steps
 variables,Variables & Scripts,scripts,Scripts bash — Automatisez vos tâches,Créez vos premiers scripts exécutables,yes,steps
 variables,Variables & Scripts,cron,cron — Planifier des tâches,Automatisez l'exécution de scripts à intervalles réguliers,yes,custom
+variables,Variables & Scripts,mission-variables,Mission — Un script pour toutes les équipes,"Sans commande donnée : une variable, un script qui la lit, et un réglage qui reste",yes,steps
 scripts,Scripts & automatisation,conditions,if — Laisser le script décider,"Un fichier existe ou non, un texte est présent ou non : le script regarde, puis choisit quoi faire",yes,steps
 scripts,Scripts & automatisation,boucles,"Les boucles — Une commande, cent fichiers","Répéter la même action sur chaque fichier d'un dossier, sans la retaper",yes,steps
 scripts,Scripts & automatisation,arguments,Arguments et code de retour — Un script qui sert partout,"Donner un nom de fichier à son script, refuser les erreurs, et dire si tout s'est bien passé",yes,steps
@@ -67,6 +72,7 @@ reseau,Réseau & SSH,wget,wget — Télécharger des fichiers,Téléchargez des 
 reseau,Réseau & SSH,dns,DNS — Résoudre les noms de domaine,Comprenez le DNS et diagnostiquez les problèmes de résolution de noms,yes,custom
 reseau,Réseau & SSH,ssh,SSH — Connexion distante sécurisée,Connectez-vous à des serveurs distants et gérez vos clés SSH,yes,custom
 reseau,Réseau & SSH,scp,scp — Copier des fichiers via SSH,Transférez des fichiers entre machines de manière sécurisée,yes,custom
+reseau,Réseau & SSH,mission-mise-en-ligne,Mission — Mettre un site en ligne,"Sans commande donnée : vérifiez le serveur, complétez le site, envoyez-le",yes,steps
 depannage,Dépanner un poste,fiche-du-poste,La fiche du poste — Savoir où l'on met les mains,"Quel système, quelle version, allumé depuis quand, avec combien de mémoire : quatre réponses avant d",yes,steps
 depannage,Dépanner un poste,panne-reseau,« Internet ne marche plus » — Du plus proche au plus loin,"Quatre questions, toujours dans le même ordre, pour savoir où la connexion est coupée",yes,steps
 depannage,Dépanner un poste,services,Les services — Relancer ce qui s'est arrêté,"L'imprimante ne sort plus rien : trouver le programme de fond qui s'est arrêté, le relancer, et prou",yes,steps
@@ -87,6 +93,7 @@ git,Git Fondamentaux,git-branch,git branch — Travailler avec les branches,"Cr�
 git,Git Fondamentaux,git-merge,git merge — Fusionner des branches,Intégrez le travail d'une branche dans une autre et gérez les conflits,yes,steps
 git,Git Fondamentaux,git-stash,git stash — Mettre son travail de côté,"Rangez une modification en cours pour traiter une urgence, puis reprenez-la là où vous l'aviez laiss",yes,steps
 git,Git Fondamentaux,git-history,"git log, show & tag — Lire l'historique","Dessinez les branches, ouvrez un commit pour voir ce qu'il a changé, et marquez une version avec un ",yes,steps
+git,Git Fondamentaux,mission-git,Mission — Remettre un dépôt au propre,"Sans commande donnée : réparez, ignorez, enregistrez sur une branche, fusionnez",yes,steps
 github-collaboration,GitHub & Collaboration,git-remote,git remote — Connecter au dépôt distant,Liez votre dépôt local à GitHub et gérez vos remotes,yes,steps
 github-collaboration,GitHub & Collaboration,git-push-pull,git push & pull — Synchroniser avec GitHub,Envoyez vos commits vers GitHub et récupérez les modifications de votre équipe,yes,steps
 github-collaboration,GitHub & Collaboration,git-fetch-clone,git fetch & clone — Récupérer et cloner,Clonez un dépôt existant et récupérez les mises à jour sans intégration automatique,yes,steps
@@ -94,6 +101,7 @@ github-collaboration,GitHub & Collaboration,pull-requests,Pull Requests — Revu
 github-collaboration,GitHub & Collaboration,merge-strategies,"Stratégies de merge — Merge commit, Squash, Rebase","Choisissez la bonne stratégie de merge selon le contexte (feature, hotfix, historique propre)",yes,steps
 github-collaboration,GitHub & Collaboration,conflicts,Conflits de merge — Les résoudre comme un pro,Comprenez pourquoi les conflits apparaissent et apprenez à les résoudre avec méthode,yes,steps
 github-collaboration,GitHub & Collaboration,github-actions,GitHub Actions — CI/CD automatisé,"Automatisez vos tests, builds et déploiements avec GitHub Actions",yes,steps
+github-collaboration,GitHub & Collaboration,mission-github,"Mission — Deux personnes, un même titre","Sans commande donnée : récupérez, comparez, réglez le conflit, publiez",yes,steps
 ia-dev,L'IA comme outil dev,ia-dev-intro,"L'IA en 2026 : un outil, pas un oracle",Comprendre ce que l'IA change réellement pour un développeur,yes,steps
 ia-dev,L'IA comme outil dev,ia-dev-capacites,Ce que l'IA sait vraiment faire,Inventaire honnête des capacités réelles des IA de code en 2026,yes,steps
 ia-dev,L'IA comme outil dev,ia-dev-limites,Ce que l'IA ne sait pas faire,Les limites réelles et les pièges à éviter pour ne pas accumuler de la dette technique,yes,steps

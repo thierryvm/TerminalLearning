@@ -26,6 +26,7 @@ export const CURRICULUM_EN: Record<string, ModuleText> = {
       'ls-la': { title: 'ls -la — Details and hidden files' },
       'command-anatomy': { title: 'Anatomy of a command' },
       cd: { title: 'cd — Move around' },
+      'mission-navigation': { title: 'Mission — Find the Durand folder' },
     },
   },
   fichiers: {
@@ -67,6 +68,7 @@ export const CURRICULUM_EN: Record<string, ModuleText> = {
       sudo: { title: 'sudo — Elevated privileges' },
       'suid-sgid-sticky': { title: 'SUID, SGID and sticky bit — Special permissions' },
       'security-permissions': { title: 'Security — Best practices' },
+      'mission-permissions': { title: 'Mission — Put the locks back' },
     },
   },
   processus: {
@@ -76,6 +78,7 @@ export const CURRICULUM_EN: Record<string, ModuleText> = {
       kill: { title: 'kill — Stop a process' },
       top: { title: 'top — Real-time monitoring' },
       background: { title: 'Background processes' },
+      'mission-processus': { title: 'Mission — The machine that crawls' },
     },
   },
   redirection: {
@@ -85,6 +88,7 @@ export const CURRICULUM_EN: Record<string, ModuleText> = {
       pipes: { title: '| — Pipes' },
       stderr: { title: 'Error redirection' },
       tee: { title: 'tee — Display AND save' },
+      'mission-redirection': { title: 'Mission — The faults of the till' },
     },
   },
   variables: {
@@ -97,6 +101,7 @@ export const CURRICULUM_EN: Record<string, ModuleText> = {
       dotenv: { title: '.env files — Secrets and configuration' },
       scripts: { title: 'Bash scripts — Automate your tasks' },
       cron: { title: 'cron — Schedule tasks' },
+      'mission-variables': { title: 'Mission — One script for every team' },
     },
   },
   scripts: {
@@ -138,6 +143,7 @@ export const CURRICULUM_EN: Record<string, ModuleText> = {
       dns: { title: 'DNS — Resolve domain names' },
       ssh: { title: 'SSH — Secure remote connection' },
       scp: { title: 'scp — Copy files over SSH' },
+      'mission-mise-en-ligne': { title: 'Mission — Put a site online' },
     },
   },
   depannage: {
@@ -173,6 +179,7 @@ export const CURRICULUM_EN: Record<string, ModuleText> = {
       'git-merge': { title: 'git merge — Merge branches' },
       'git-stash': { title: 'git stash — Put your work aside' },
       'git-history': { title: 'git log, show & tag — Read the history' },
+      'mission-git': { title: 'Mission — Clean up a repository' },
     },
   },
   'github-collaboration': {
@@ -185,6 +192,7 @@ export const CURRICULUM_EN: Record<string, ModuleText> = {
       'merge-strategies': { title: 'Merge strategies — Merge commit, Squash, Rebase' },
       conflicts: { title: 'Merge conflicts — Resolve them like a pro' },
       'github-actions': { title: 'GitHub Actions — Automated CI/CD' },
+      'mission-github': { title: 'Mission — Two people, one title' },
     },
   },
   'ia-dev': {

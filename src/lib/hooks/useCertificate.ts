@@ -4,13 +4,15 @@
  */
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
-import { isCertificateId, parseCertificateLessons, type CertificateLesson } from '@/lib/certificates';
+import { isCertificateId, parseCertificateExams, parseCertificateLessons, type CertificateExam, type CertificateLesson } from '@/lib/certificates';
 
 export interface Certificate {
   holderName: string;
   issuedAt: string;
   lessonCount: number;
   lessons: CertificateLesson[];
+  /** Levels of the career paths (migration 059). */
+  exams: CertificateExam[];
 }
 
 export type CertificateState =
@@ -47,6 +49,7 @@ export function useCertificate(id: string | undefined): CertificateState {
                 issuedAt: row.issued_at,
                 lessonCount: row.lesson_count,
                 lessons: parseCertificateLessons(row.lessons),
+                exams: parseCertificateExams(row.exams),
               },
             }
           : { status: 'not-found' },

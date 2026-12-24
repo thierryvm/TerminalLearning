@@ -32,6 +32,8 @@ export interface ExamCopy {
   unavailable: string;
   tooLong: string;
   alreadyPassed: string;
+  /** Under a validated level: the way to the certificate. */
+  certificate: string;
   backToPath: string;
   backToDashboard: string;
   levelValidated: string;
@@ -91,6 +93,7 @@ export const EXAM_COPY: Record<Locale, ExamCopy> = {
     unavailable: 'Le serveur ne répond pas pour l’instant. Ta copie est bonne : rends-la à nouveau dans quelques minutes.',
     tooLong: 'Ta session dépasse ce que le serveur rejoue (200 commandes, ou des fichiers trop gros). Clique sur « Nouveau chantier » et refais l’épreuve plus directement.',
     alreadyPassed: 'Tu as déjà validé ce niveau. Tu peux repasser l’épreuve pour t’entraîner.',
+    certificate: 'Créer mon attestation dans mon profil',
     backToPath: 'Retour à mon parcours',
     backToDashboard: 'Retour au tableau de bord',
     levelValidated: 'validé',
@@ -144,6 +147,7 @@ export const EXAM_COPY: Record<Locale, ExamCopy> = {
     unavailable: 'The server is not answering right now. Your work is right: hand it in again in a few minutes.',
     tooLong: 'Your session is more than the server replays (200 commands, or files too large). Click “New site” and take the exam again more directly.',
     alreadyPassed: 'You already validated this level. You can take the exam again to practise.',
+    certificate: 'Create my certificate in my profile',
     backToPath: 'Back to my path',
     backToDashboard: 'Back to the dashboard',
     levelValidated: 'validated',

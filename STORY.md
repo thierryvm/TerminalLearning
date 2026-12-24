@@ -900,6 +900,12 @@ La première leçon de Python, partout, affiche « Bonjour ». Personne n'est pa
 
 Alors la nôtre commence par une erreur, puis par une deuxième. Le message rouge n'est pas une punition : c'est la seule personne dans la pièce qui sait ce qui ne va pas. Il suffit de l'écouter par la fin.
 
+### Alice a publié la première (23 décembre 2026)
+
+Deux personnes changent le titre de la même page. L'une publie, l'autre se fait refuser. Il existe une commande qui règle l'affaire en une seconde : elle force le passage, et le travail d'Alice disparaît.
+
+Dans notre mission, cette commande fonctionne. L'élève peut l'écrire, et GitHub obéit. Puis le terminal lui dit ce qu'il vient de faire à Alice. On aurait pu bloquer la commande. On a préféré qu'il efface le travail d'une collègue inventée, une fois, plutôt que celui d'une vraie.
+
 ---
 
 ## Épilogue ouvert

@@ -54,6 +54,27 @@ Ce qui a été retenu en la construisant :
 - **Pas de réussite « vérifiée » pour cette leçon** : le serveur n'a pas Python, et la page le dit à l'élève (`browserOnly`).
 - **Limites :** `input()` ne reçoit qu'un tube, pas de mode interactif, pas de `pip`, pas d'option `-m`.
 
+## Missions sans commande donnée
+
+Huit modules de base finissaient sur une leçon ordinaire. Chacun a maintenant sa mission : un but, des pistes, jamais la commande.
+
+- **Trois modules n'en reçoivent pas**, parce qu'ils finissent déjà par une synthèse : `personnaliser` (un thème à soi en cinq étapes), `ia-dev` (un flux de travail complet), `securite-offensive` (le rapport d'audit). Une mission de plus répéterait.
+- **Aucun nom des missions ne vient d'une leçon du module** : on ne peut pas recopier l'exemple.
+- **Le résultat est jugé, pas la commande.** Une erreur sans retour possible (commit d'une collègue écrasé, serveur arrêté) dit ce qui s'est passé et propose de réinitialiser.
+
+## Une vraie machine, plus tard
+
+Idée de Thierry (23 décembre 2026) : pratiquer sur une vraie machine virtuelle. Étudiée, pas encore construite.
+
+| Piste | Avis |
+| --- | --- |
+| [v86](https://github.com/copy/v86) : un vrai Linux 32 bits dans la page (licence BSD-2) | À essayer, sur une page à part. Mesurer d'abord le poids, le démarrage et l'iPhone |
+| [WebVM](https://github.com/leaningtech/webvm) et son moteur CheerpX | Écarté : une organisation, école comprise, doit acheter une licence |
+| Une machine louée par élève | Écarté : coût, et des machines ouvertes à tous attirent les abus |
+| Un guide pour installer sa propre machine virtuelle | Retenu, sans risque ni coût |
+
+Le terminal actuel garde les exercices corrigés : il est léger, le serveur sait les rejouer, et il couvre aussi macOS et Windows.
+
 ## Ce que le site ne remplacera pas
 
 Ni parc de machines réel, ni Active Directory, ni SIEM, ni expérience avec des utilisateurs. La promesse honnête : aborder une certification ou un stage sans être bloqué par le terminal.

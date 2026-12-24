@@ -279,6 +279,8 @@ export interface Database {
           lessons: unknown;
           lesson_count: number;
           issued_at: string;
+          /** Migration 059. */
+          exams: unknown;
         };
         Insert: never;
         Update: never;
@@ -622,7 +624,7 @@ export interface Database {
         Args: Record<PropertyKey, never>;
         Returns: { platform_id: string; platform_label: string; linked_at: string; last_launch_at: string }[];
       };
-      /** Migration 044 — freezes the caller's server-verified lessons; returns the certificate id. */
+      /** Migrations 044/059 — freezes the caller's server-verified lessons and passed levels; returns the certificate id. */
       issue_certificate: {
         Args: { p_name: string };
         Returns: string;
@@ -630,7 +632,7 @@ export interface Database {
       /** Migration 044 — one certificate by its id, for anyone with the link. */
       verify_certificate: {
         Args: { p_id: string };
-        Returns: { holder_name: string; issued_at: string; lesson_count: number; lessons: unknown }[];
+        Returns: { holder_name: string; issued_at: string; lesson_count: number; lessons: unknown; /** Migration 059. */ exams?: unknown }[];
       };
       /** Migration 038 — the caller's classes, without the invitation code. */
       get_my_classes: {

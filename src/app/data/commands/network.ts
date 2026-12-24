@@ -97,6 +97,7 @@ export interface NetworkIO {
   read: (state: TerminalState, file: string) => string | null;
   /** A file or a folder is there. */
   exists: (state: TerminalState, path: string) => boolean;
+  isFolder: (state: TerminalState, path: string) => boolean;
   /** Counts text read by the line, and stops the line past the engine's limit. */
   charge: (text: string) => string;
 }
@@ -230,17 +231,11 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
       }
       if (scheme !== 'file' && noSuchHost(newState, hostOfUrl(url))) return failed(6, `Could not resolve host: ${hostOfUrl(url)}`);
       const urlHost = url.replace(/^https?:\/\//, '').split('/')[0] ?? 'server';
-      if (args.includes('-I') || args.includes('--head')) {
-        return {
-          lines: [
-            { text: 'HTTP/2 200', type: 'success' },
-            { text: 'content-type: application/json; charset=utf-8', type: 'output' },
-            { text: `server: ${urlHost}`, type: 'output' },
-            { text: 'x-content-type-options: nosniff', type: 'output' },
-          ],
-          newState,
-        };
-      }
+      const headers = [
+        { text: 'HTTP/2 200', type: 'success' as const },
+        ...textLines(`content-type: application/json; charset=utf-8\nserver: ${urlHost}\nx-content-type-options: nosniff`),
+      ];
+      if (args.includes('-I') || args.includes('--head')) return { lines: headers, newState };
       const body = downloadedContent(url);
       // -o file / -O (the name at the end of the URL): the body goes to a file, curl shows its progress meter.
       const outFile = optionValue(args, '-o', '--output')
@@ -256,7 +251,8 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
         if ('error' in saved) return { lines: [{ text: `curl: (23) Failure writing output to destination, passed ${body.length} returned 0`, type: 'error' }], newState, status: 23 };
         return { lines: progressMeter(body.length), newState: saved.state };
       }
-      return { lines: [{ text: body, type: 'output' }], newState };
+      const withHeaders = args.includes('-i') || args.includes('--include');
+      return { lines: [...(withHeaders ? [...headers, { text: '', type: 'output' as const }] : []), { text: body, type: 'output' }], newState };
     }
 
     case 'wget': {
@@ -328,6 +324,10 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
         };
       }
       const content = site ? (io ? io.charge(site.body) : site.body) : downloadedContent(url);
+      // `--spider` only asks whether the page is there: nothing is saved.
+      if (args.includes('--spider')) {
+        return { lines: args.some((a) => a === '-q' || a === '--quiet') ? [] : textLines('HTTP request sent, awaiting response... 200 OK\nRemote file exists.'), newState, status: 0 };
+      }
       const named = optionValue(args, '-O', '--output-document');
       if (named === '-') {
         // `wget -qO- url`: the page goes to the screen (or the pipe), no file.
@@ -484,6 +484,12 @@ export function handleNetwork(cmd: string, args: string[], newState: TerminalSta
       const gone = files.map(scpHost).find((h) => h !== undefined && noSuchHost(newState, h));
       if (gone !== undefined) {
         return { lines: [{ text: unresolved(gone, env), type: 'error' }, { text: 'scp: Connection closed', type: 'error' }], newState, status: 255 };
+      }
+      const recursive = args.some((a) => /^-[a-zA-Z0-9]*r/.test(a));
+      const folder = recursive ? undefined : files.slice(0, -1).find((f) => !f.includes(':') && io?.isFolder(newState, f));
+      if (folder !== undefined) {
+        const target = files[files.length - 1].replace(/^[^:]*:/, '');
+        return { lines: [`scp: local "${folder}" is not a regular file`, `scp: failed to upload file ${folder} to ${target || '.'}`].map((text) => ({ text, type: 'error' as const })), newState, status: 1 };
       }
       // The progress line shows the file name, without its folder.
       const src = (files[0].split(':').pop() ?? files[0]).replace(/\/+$/, '').split('/').pop() || files[0];

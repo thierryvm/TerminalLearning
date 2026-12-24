@@ -5,6 +5,28 @@
 
 ---
 
+## 📜 24 décembre 2026 — Un niveau, une preuve
+
+*Attestation · niveaux des parcours métier · migration 059 · français et anglais*
+
+**Le défi :** réussir l'épreuve d'un métier débloquait un niveau, visible de l'élève seul. L'attestation à partager, elle, ne parlait que des leçons.
+
+**La décision :** la même attestation porte maintenant les deux. Elle fige les niveaux validés, avec le métier, le système et le jour, puis les leçons vérifiées. Le site ne fait que l'afficher : la base lit elle-même les épreuves que le serveur a rejouées, et personne ne peut y ajouter un niveau à la main. La page dit ce qu'elle prouve, et ce qu'elle ne prouve pas.
+
+**L'impact :** après une épreuve réussie, un lien mène au profil pour créer l'attestation. Les anciennes restent valables et ne changent pas : il suffit d'en créer une nouvelle pour y voir ses niveaux.
+
+## 🎯 24 décembre 2026 — À toi de jouer
+
+*8 missions sans commande donnée · Navigation, Permissions, Processus, Redirection, Variables, Réseau, Git, GitHub · français et anglais · trois systèmes*
+
+**Le défi :** réussir une leçon ne prouve pas qu'on saura refaire le geste seul. Huit modules de base s'arrêtaient sur une leçon comme les autres, avec l'exemple juste au-dessus de l'exercice.
+
+**La décision :** chacun finit par une situation à démêler. Un dossier perdu dans des archives, un mot de passe lisible par tous, une machine qui rame, un script pour toutes les équipes, un site à mettre en ligne, un conflit avec une collègue. Le but est donné, avec des pistes, jamais la commande. Le site regarde le résultat, et prévient quand un geste détruit le travail de quelqu'un.
+
+**L'impact :** 19 modules, 134 leçons, et chaque module a sa mission ou son projet. Un relecteur a tapé environ 2 000 autres réponses avant la mise en ligne : des réponses justes étaient refusées, des fausses passaient. Elles sont devenues des tests. Au passage, `scp` refuse un dossier sans l'option `-r`, comme le vrai.
+
+---
+
 ## 🐍 24 décembre 2026 — Un vrai Python dans la page
 
 *Module Données & calculs · 1 leçon d'essai · Python 3.14 · français et anglais · trois systèmes*

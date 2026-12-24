@@ -49,6 +49,7 @@ const SITEMAP_URLS = [
   { path: '/app/learn/navigation/ls-la',       changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/navigation/command-anatomy', changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/navigation/cd',          changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/navigation/mission-navigation',                                                      changefreq: 'monthly', priority: '0.8' },
 
   // Module: Fichiers & Dossiers
   { path: '/app/learn/fichiers/mkdir', changefreq: 'monthly', priority: '0.8' },
@@ -81,18 +82,21 @@ const SITEMAP_URLS = [
   { path: '/app/learn/permissions/sudo',                   changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/permissions/suid-sgid-sticky',       changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/permissions/security-permissions',   changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/permissions/mission-permissions',                                                      changefreq: 'monthly', priority: '0.8' },
 
   // Module: Processus
   { path: '/app/learn/processus/ps',         changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/processus/kill',       changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/processus/top',        changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/processus/background', changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/processus/mission-processus',                                                      changefreq: 'monthly', priority: '0.8' },
 
   // Module: Redirection & Pipes
   { path: '/app/learn/redirection/redirection-sortie', changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/redirection/pipes',               changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/redirection/stderr',              changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/redirection/tee',                 changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/redirection/mission-redirection',                                                      changefreq: 'monthly', priority: '0.8' },
 
   // Module: Variables & Scripts
   { path: '/app/learn/variables/env-vars',      changefreq: 'monthly', priority: '0.8' },
@@ -102,6 +106,7 @@ const SITEMAP_URLS = [
   { path: '/app/learn/variables/dotenv',        changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/variables/scripts',       changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/variables/cron',          changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/variables/mission-variables',                                                      changefreq: 'monthly', priority: '0.8' },
 
   // Module: Scripts & automatisation
   { path: '/app/learn/scripts/conditions',              changefreq: 'monthly', priority: '0.8' },
@@ -131,6 +136,7 @@ const SITEMAP_URLS = [
   { path: '/app/learn/reseau/dns',  changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/reseau/ssh',  changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/reseau/scp',  changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/reseau/mission-mise-en-ligne',                                                      changefreq: 'monthly', priority: '0.8' },
 
   // Module: Dépanner un poste
   { path: '/app/learn/depannage/fiche-du-poste',  changefreq: 'monthly', priority: '0.8' },
@@ -157,6 +163,7 @@ const SITEMAP_URLS = [
   { path: '/app/learn/git/git-merge',            changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/git/git-stash',            changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/git/git-history',          changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/git/mission-git',                                                      changefreq: 'monthly', priority: '0.8' },
 
   // Module: GitHub & Collaboration
   { path: '/app/learn/github-collaboration/git-remote',       changefreq: 'monthly', priority: '0.8' },
@@ -166,6 +173,7 @@ const SITEMAP_URLS = [
   { path: '/app/learn/github-collaboration/merge-strategies', changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/github-collaboration/conflicts',        changefreq: 'monthly', priority: '0.8' },
   { path: '/app/learn/github-collaboration/github-actions',   changefreq: 'monthly', priority: '0.8' },
+  { path: '/app/learn/github-collaboration/mission-github',                                                      changefreq: 'monthly', priority: '0.8' },
 
   // Module: L'IA comme outil dev
   { path: '/app/learn/ia-dev/ia-dev-intro',           changefreq: 'monthly', priority: '0.8' },

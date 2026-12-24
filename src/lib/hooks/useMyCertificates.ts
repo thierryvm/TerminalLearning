@@ -5,12 +5,14 @@
  */
 import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '@/app/context/AuthContext';
+import { parseCertificateExams } from '@/lib/certificates';
 import { supabase } from '@/lib/supabase';
 
 export interface MyCertificate {
   id: string;
   issuedAt: string;
   lessonCount: number;
+  levelCount: number;
 }
 
 /** Why an issue failed, from the database's message: the page words it. */
@@ -53,7 +55,8 @@ export function useMyCertificates(): UseMyCertificatesResult {
       }
       const { data, error } = await supabase
         .from('certificates')
-        .select('id, issued_at, lesson_count')
+        // Every column: `exams` is absent until migration 059, and naming it would fail the whole read.
+        .select('*')
         .order('issued_at', { ascending: false });
       if (!live) return;
       setState(
@@ -62,7 +65,7 @@ export function useMyCertificates(): UseMyCertificatesResult {
           : {
               loading: false,
               failed: false,
-              certificates: data.map((r) => ({ id: r.id, issuedAt: r.issued_at, lessonCount: r.lesson_count })),
+              certificates: data.map((r) => ({ id: r.id, issuedAt: r.issued_at, lessonCount: r.lesson_count, levelCount: parseCertificateExams(r.exams).length })),
             },
       );
     };

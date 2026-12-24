@@ -161,6 +161,8 @@ export interface TerminalState {
   keygenOverwrite?: boolean;
   /** PowerShell execution policy set by Set-ExecutionPolicy (absent = Windows default, Restricted). */
   executionPolicy?: string;
+  /** The `-Scope` it was set for (absent = LocalMachine, its default). */
+  executionPolicyScope?: string;
   /** Services of the machine, once one changed or a lesson set them (absent = the default ones of `commands/services.ts`). */
   services?: import('./services').SimService[];
   /** Software installed or removed since the start (absent = the usual machine of `commands/packages.ts`). */

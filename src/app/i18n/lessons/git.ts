@@ -1,5 +1,6 @@
 /** Module « Git Fondamentaux » in English. Guarded by src/test/i18n/lessons.test.ts. */
 import type { ModuleBody } from './types';
+import { MISSION_GIT_EN } from './missions-3';
 
 /** PowerShell variant of a Git session: same commands and output, PS> prompt. */
 const ps = (session: string): string => session.replace(/^\$ /gm, 'PS> ');
@@ -539,5 +540,6 @@ export const GIT_EN: ModuleBody = {
         ],
       },
     },
+    ...MISSION_GIT_EN,
   },
 };

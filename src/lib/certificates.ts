@@ -4,6 +4,7 @@
  * covered by src/test/certificates.test.ts.
  */
 import type { Module } from '@/app/data/curriculum';
+import { EXAM_INDEX } from '@/app/data/exams/examIndex';
 import { currentLessonKey } from '@/app/data/movedLessons';
 
 export type VerifiedEnv = 'linux' | 'macos' | 'windows';
@@ -11,6 +12,13 @@ export type VerifiedEnv = 'linux' | 'macos' | 'windows';
 export interface CertificateLesson {
   lesson: string;
   env: VerifiedEnv | null;
+}
+
+/** One level of a career path: the exam the server recorded, and the day. */
+export interface CertificateExam {
+  exam: string;
+  env: VerifiedEnv | null;
+  on: string | null;
 }
 
 export interface CertificateModule {
@@ -34,6 +42,22 @@ export function parseCertificateLessons(raw: unknown): CertificateLesson[] {
       env: typeof env === 'string' && ENVS.includes(env) ? (env as VerifiedEnv) : null,
     }];
   });
+}
+
+/** The `exams` column (migration 059); absent on a database without it. An exam the site no longer has is left out. */
+export function parseCertificateExams(raw: unknown): CertificateExam[] {
+  if (!Array.isArray(raw)) return [];
+  const known = new Map(raw.flatMap((item): [string, CertificateExam][] => {
+    if (typeof item !== 'object' || item === null) return [];
+    const { exam, env, on } = item as Record<string, unknown>;
+    if (typeof exam !== 'string') return [];
+    return [[exam, {
+      exam,
+      env: typeof env === 'string' && ENVS.includes(env) ? (env as VerifiedEnv) : null,
+      on: typeof on === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(on) && !Number.isNaN(Date.parse(on)) ? on : null,
+    }]];
+  }));
+  return EXAM_INDEX.flatMap((e) => known.get(e.id) ?? []);
 }
 
 /**
