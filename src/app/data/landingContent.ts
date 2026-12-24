@@ -12,8 +12,8 @@ import type { SelectedEnvironment } from '../context/EnvironmentContext';
 // landing page only needs the totals, not the full data. A drift test in
 // `src/test/landingTotals.test.ts` re-imports both and fails if these
 // constants get out of sync with the actual catalogue/curriculum.
-export const TOTAL_LESSONS = 125;
-export const TOTAL_COMMANDS = 108;
+export const TOTAL_LESSONS = 126;
+export const TOTAL_COMMANDS = 109;
 /** Count of environments with `status: 'active'` in `types/curriculum.ts`. */
 export const ACTIVE_ENVIRONMENTS_COUNT = 3;
 
@@ -68,6 +68,7 @@ export const ROADMAP_AVAILABLE: readonly RoadmapGroup[] = [
       'Un terminal où pratiquer : pipes, redirections, scripts, Git',
       'Des scripts qui décident et qui répètent, en bash et en PowerShell',
       'Des fichiers de données nettoyés, filtrés et additionnés, sans tableur',
+      'Une première leçon de vrai Python, exécuté dans ton navigateur',
       'Un poste en panne à réparer : réseau, services, disque, sous Windows aussi',
       'Un système à administrer : logiciels, comptes, groupes, éditeurs nano et vim',
       'Trier, compter, découper et comparer du texte, avec de vraies questions',
@@ -117,7 +118,6 @@ export const ROADMAP_IN_PROGRESS: readonly RoadmapGroup[] = [
   {
     group: 'Des bases au niveau intermédiaire',
     items: [
-      'Une première leçon de vrai Python, dans le module Données et calculs',
       'Une mission sans indice à la fin de chaque module (déjà là : Fichiers, Lecture, Scripts, Données, Dépannage, Système, Journaux, Sécurité réseau)',
     ],
   },
@@ -226,7 +226,7 @@ export const MODULE_PREVIEWS: ModulePreview[] = [
   { id: 'redirection', title: 'Redirection & Pipes', description: 'Chaîne les commandes et redirige les flux de données', iconName: 'GitMerge', color: '#06b6d4', level: 2, firstLessonId: 'redirection-sortie', lessonCount: 4 },
   { id: 'variables', title: 'Variables & Scripts', description: "Maîtrise les variables d'environnement, les fichiers de config et l'automatisation", iconName: 'Code2', color: '#f59e0b', level: 3, firstLessonId: 'env-vars', lessonCount: 7 },
   { id: 'scripts', title: 'Scripts & automatisation', description: "Conditions, boucles, arguments, renommage en série : fais travailler l'ordinateur à ta place", iconName: 'Repeat', color: '#facc15', level: 3, firstLessonId: 'conditions', lessonCount: 6 },
-  { id: 'donnees', title: 'Données & calculs', description: "Remplacer, filtrer des colonnes, additionner : tire un rapport d'un fichier de données, sans tableur", iconName: 'Table', color: '#38bdf8', level: 3, firstLessonId: 'remplacer', lessonCount: 4 },
+  { id: 'donnees', title: 'Données & calculs', description: "Remplacer, filtrer des colonnes, additionner : tire un rapport d'un fichier de données, sans tableur", iconName: 'Table', color: '#38bdf8', level: 3, firstLessonId: 'remplacer', lessonCount: 5 },
   { id: 'personnaliser', title: 'Personnaliser son terminal', description: 'Raccourcis, invite, thèmes, couleurs : un terminal à ton goût, sur Linux, macOS et Windows', iconName: 'Palette', color: '#818cf8', level: 3, firstLessonId: 'raccourcis', lessonCount: 4 },
   { id: 'reseau', title: 'Réseau & SSH', description: 'Teste la connectivité, effectue des requêtes HTTP et connecte-toi à des serveurs distants', iconName: 'Globe', color: '#06b6d4', level: 3, firstLessonId: 'ping', lessonCount: 6 },
   { id: 'depannage', title: 'Dépanner un poste', description: "Fiche du poste, panne réseau, service arrêté : les gestes d'un technicien, puis une vraie enquête sur une machine fictive", iconName: 'Wrench', color: '#fb7185', level: 3, firstLessonId: 'fiche-du-poste', lessonCount: 4 },

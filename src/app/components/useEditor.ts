@@ -14,7 +14,7 @@ interface Open {
   keys: string[][];
 }
 
-interface Closed { line: string; result: CommandOutput; /** What the exercise records: the line with its keys. */ record: string[] }
+interface Closed { line: string; result: CommandOutput; /** What the exercise records: the line with its keys. */ record: string[]; /** The line with every key, as it ran, and the state it ran in. */ played: string; state: TerminalState }
 
 /** Runs a line that may open an editor: the editor first, then the line again with what was pressed. */
 export function useEditor(env: TerminalEnv, maxLength: number, onClosed: (closed: Closed) => void) {
@@ -34,14 +34,15 @@ export function useEditor(env: TerminalEnv, maxLength: number, onClosed: (closed
       setOpen({ ...open, session });
       return;
     }
-    const result = processCommand(open.state, [open.line, ...open.keys.map(encodeKeys)].join(KEY_MARK), env);
-    if (result.editor) {
+    const played = [open.line, ...open.keys.map(encodeKeys)].join(KEY_MARK);
+    const result = processCommand(open.state, played, env);
+    if (result.editor && !result.python) {
       // `nano a && nano b`: the second one opens.
       setOpen({ ...open, opened: result.editor, session: result.editor, keys: [...open.keys, []] });
       return;
     }
     setOpen(null);
-    onClosed({ line: open.line, result, record: replayLines(open.line, open.keys, open.opened, session, maxLength) });
+    onClosed({ line: open.line, result, record: replayLines(open.line, open.keys, open.opened, session, maxLength), played, state: open.state });
   }, [open, env, maxLength, onClosed]);
 
   return { editor: open?.session ?? null, start, onKeys, press };

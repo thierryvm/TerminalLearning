@@ -1,8 +1,13 @@
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
+import { readFileSync } from 'node:fs';
 import path from 'path';
 
+// The folder of public/python/ that scripts/build-python.mjs fills.
+const pyodide = JSON.parse(readFileSync(path.resolve(import.meta.dirname, 'node_modules/pyodide/package.json'), 'utf8')) as { version: string };
+
 export default defineConfig({
+  define: { __PYODIDE_VERSION__: JSON.stringify(pyodide.version) },
   plugins: [react()],
   test: {
     environment: 'jsdom',

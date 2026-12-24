@@ -31,6 +31,11 @@ const ENVS: EnvId[] = ['linux', 'macos', 'windows'];
  */
 const KNOWN_DESYNCS = new Set<string>([]);
 
+/** The lesson is about reading these errors: the last line of each run that stops. */
+const MEANT_ERRORS: Record<string, string[]> = {
+  'donnees/python': ["KeyError: 'montant'", "TypeError: unsupported operand type(s) for +: 'int' and 'str'"],
+};
+
 /** Types the solution in a fresh lesson terminal: the errors it printed and when the exercise was done. */
 function replay(exercise: Exercise, env: EnvId, solution: string[]) {
   let state: TerminalState = createInitialState(env);
@@ -79,7 +84,9 @@ describe('lesson fidelity — the lesson command validates and prints no error',
     run(id, () => {
       const solution = LESSON_SOLUTIONS[key][env] ?? LESSON_SOLUTIONS[key].all ?? [];
       const { errors, step, doneAt } = replay(exercise, env, solution);
-      expect(errors).toEqual([]);
+      const meant = MEANT_ERRORS[key];
+      if (meant) expect(errors.map((e) => e.slice(e.indexOf(' → ') + 3)).filter((e) => /^\w*Error/.test(e))).toEqual(meant);
+      else expect(errors).toEqual([]);
       expect(step).toBe(exerciseSteps(exercise).length);
       expect(doneAt).toBe(solution.length - 1);
     });

@@ -157,7 +157,8 @@ describe('buildPlatformContext — lessons and simulator facts', () => {
   });
 
   it('stays small: it travels with every question, on the key of the learner', () => {
-    expect(buildPlatformContext('fr').length).toBeLessThan(9000);
-    expect(buildPlatformContext('en').length).toBeLessThan(9000);
+    // The lesson titles take 5,000 of them: a new lesson costs about ten tokens a question.
+    expect(buildPlatformContext('fr').length).toBeLessThan(9500);
+    expect(buildPlatformContext('en').length).toBeLessThan(9500);
   });
 });

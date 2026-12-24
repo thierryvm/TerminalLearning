@@ -894,6 +894,12 @@ It is the oldest joke of the trade: millions of people have searched the Interne
 
 We could have explained it in three lines. We chose to lock the learner in for real, in an editor that reacts like the real one, then to let them find the door. Whoever got out once is never afraid to go in again.
 
+### The broken program (23 December 2026)
+
+The first Python lesson, everywhere, prints “Hello”. Nobody is paid for that. On the first day, you are rather handed the program of a colleague who left on holiday, and it does not work.
+
+So ours starts with an error, then with a second one. The red message is not a punishment: it is the only one in the room that knows what is wrong. You just have to listen to it from the end.
+
 ---
 
 ## Open epilogue

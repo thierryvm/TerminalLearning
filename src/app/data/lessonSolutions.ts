@@ -227,6 +227,20 @@ export const LESSON_SOLUTIONS: Record<string, Solution> = {
       '$ventes | Group-Object vendeur | ForEach-Object { "$($_.Name) $(($_.Group | Measure-Object montant -Sum).Sum)" }',
     ],
   },
+  'donnees/python': {
+    all: [
+      'python3 total.py',
+      `sed -i.bak 's/delimiter=","/delimiter=";"/' total.py && python3 total.py`,
+      `sed -i.v2 's/ligne\\["montant"\\]/int(ligne["montant"])/' total.py && python3 total.py`,
+      'python3 total.py > total.txt',
+    ],
+    windows: [
+      'python total.py',
+      `(Get-Content total.py) -replace 'delimiter=","', 'delimiter=";"' | Set-Content total.py; python total.py`,
+      `(Get-Content total.py) -replace 'ligne\\["montant"\\]', 'int(ligne["montant"])' | Set-Content total.py; python total.py`,
+      'python total.py > total.txt',
+    ],
+  },
   'donnees/mission-donnees': {
     all: [
       "cut -d';' -f3 ventes-s10.csv | sort | uniq -c",

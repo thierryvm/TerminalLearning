@@ -289,6 +289,8 @@ interface ExerciseBase {
    * checks it). The last lesson of a module.
    */
   mission?: boolean;
+  /** It runs a program only the browser has (Python): the server cannot replay it, and is not asked to. */
+  browserOnly?: boolean;
 }
 
 /**

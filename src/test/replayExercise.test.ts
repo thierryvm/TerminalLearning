@@ -10,6 +10,7 @@ import { exerciseSteps } from '@/app/data/exerciseSteps';
 import { REPLAY_LIMITS, findExercise, replayLesson } from '@/lib/verify/replayExercise';
 import { createInitialState, processCommand } from '@/app/data/terminalEngine';
 import { LESSON_SOLUTIONS } from '../app/data/lessonSolutions';
+import { replayInBrowser } from './pythonRuns';
 
 const ENVS: EnvId[] = ['linux', 'macos', 'windows'];
 const solutionOf = (key: string, env: EnvId) => LESSON_SOLUTIONS[key][env] ?? LESSON_SOLUTIONS[key].all ?? [];
@@ -21,7 +22,7 @@ const cases = curriculum.flatMap((m) =>
 describe('replayLesson — every lesson solution is verified', () => {
   it.each(cases)('$key [$env]', ({ key, env }) => {
     const commands = solutionOf(key, env);
-    const result = replayLesson({ lessonKey: key, env, commands });
+    const result = replayInBrowser({ lessonKey: key, env, commands });
     expect(result).toEqual({ ok: true, completedAt: commands.length - 1, commandsRun: commands.length });
   });
 
@@ -29,7 +30,11 @@ describe('replayLesson — every lesson solution is verified', () => {
   it.each(cases.filter((c) => c.env !== 'macos'))('$key [$env] — with a comment after the last command', ({ key, env }) => {
     const commands = solutionOf(key, env);
     const withNote = [...commands.slice(0, -1), `${commands[commands.length - 1]} # fini`];
-    expect(replayLesson({ lessonKey: key, env, commands: withNote }).ok).toBe(true);
+    expect(replayInBrowser({ lessonKey: key, env, commands: withNote }).ok).toBe(true);
+  });
+
+  it('never verifies a lesson that needs Python: the server does not have it', () => {
+    expect(replayLesson({ lessonKey: 'donnees/python', env: 'linux', commands: solutionOf('donnees/python', 'linux') })).toEqual({ ok: false, reason: 'no-exercise', commandsRun: 0 });
   });
 
   it('runs as the lesson account, so chmod works as on the page', () => {

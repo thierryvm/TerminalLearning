@@ -218,7 +218,7 @@ export const REFERENTIALS: readonly CareerReferential[] = [
         id: 'transformer-des-champs',
         level: 'autonome',
         statement: 'Remplacer du texte et calculer sur des colonnes (somme, moyenne) sans ouvrir de tableur.',
-        lessons: ['donnees/remplacer', 'donnees/colonnes', 'donnees/calculer'],
+        lessons: ['donnees/remplacer', 'donnees/colonnes', 'donnees/calculer', 'donnees/python'],
         commands: ['sed', 'awk', 'import_csv'],
         objectives: [{ framework: 'lpi-101', id: '103.2' }],
       },

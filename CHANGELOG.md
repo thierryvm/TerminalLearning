@@ -5,6 +5,18 @@
 
 ---
 
+## 🐍 24 décembre 2026 — Un vrai Python dans la page
+
+*Module Données & calculs · 1 leçon d'essai · Python 3.14 · français et anglais · trois systèmes*
+
+**Le défi :** le parcours Data s'arrêtait à la porte du métier. Un tableau où un client s'appelle « Petit; Anne », avec le séparateur dans son nom, demande un vrai langage. Et une fausse commande `python3` à réponse figée mentirait dès que l'élève change une ligne.
+
+**La décision :** le vrai Python, celui de Pyodide, qui se charge dans le navigateur au premier programme lancé (environ 6 Mo). L'élève reçoit un programme en panne, lit deux messages d'erreur, le répare et enregistre son résultat. Les tubes et les redirections marchent avec lui, une boucle sans fin est arrêtée après dix secondes. Il tourne à part, avec sa propre politique de sécurité : il ne voit ni la page ni la progression, et ne peut joindre que ce site. Rien ne part sur un serveur, qui ne rejoue donc pas cette leçon.
+
+**L'impact :** 19 modules, 126 leçons, 109 commandes. C'est un essai : la suite dépendra des élèves qui s'en servent.
+
+---
+
 ## 🗝️ 24 décembre 2026 — Les clés du serveur
 
 *Module Administrer un système · 6 leçons · nano et vim · épreuve de niveau 3 de l'Admin système · français et anglais · trois systèmes*

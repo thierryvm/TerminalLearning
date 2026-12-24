@@ -102,6 +102,8 @@ export function replayExercise(
 ): ReplayResult {
   const invalid = checkInput(env, commands);
   if (invalid) return invalid;
+  // Python runs in the browser only: nothing here could tell a right program from a wrong one.
+  if (exercise.browserOnly) return fail('no-exercise');
 
   let state: TerminalState = createInitialState(env);
   if (exercise.setup) state = exercise.setup.apply(state, env);

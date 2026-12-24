@@ -30,10 +30,12 @@ function collectSrc(dir: string): string[] {
 }
 
 function getCsp(): string {
-  const hdrs = readVercel().headers as Array<{ headers: Array<{ key: string; value: string }> }>;
-  let result = '';
-  for (const b of hdrs) for (const h of b.headers) if (h.key === 'Content-Security-Policy') result = h.value;
-  return result;
+  return cspOf('/(.*)');
+}
+/** The policy of one rule: the pages, or the Python of the terminal. */
+function cspOf(source: string): string {
+  const hdrs = readVercel().headers as Array<{ source: string; headers: Array<{ key: string; value: string }> }>;
+  return hdrs.find((b) => b.source === source)?.headers.find((h) => h.key === 'Content-Security-Policy')?.value ?? '';
 }
 function getHeader(key: string): string {
   const hdrs = readVercel().headers as Array<{ headers: Array<{ key: string; value: string }> }>;
@@ -265,6 +267,13 @@ describe('Security -- Content Security Policy', () => {
   it('CSP header present', () => { expect(getCsp().length).toBeGreaterThan(0); });
   it("CSP default-src 'self'", () => { expect(getCsp()).toContain("default-src 'self'"); });
   it("CSP no unsafe-eval", () => { expect(getCsp()).not.toContain("'unsafe-eval'"); });
+  it('only the Python worker may compile WebAssembly, and it reaches this site alone', () => {
+    expect(getCsp()).not.toContain('wasm-unsafe-eval');
+    expect(cspOf('/python/(.*)')).toBe("default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
+    // Vercel applies every rule that matches, and the last one wins: this one comes after the pages'.
+    const sources = (readVercel().headers as Array<{ source: string }>).map((h) => h.source);
+    expect(sources.indexOf('/python/(.*)')).toBeGreaterThan(sources.indexOf('/(.*)'));
+  });
   it("CSP frame-ancestors 'none'", () => { expect(getCsp()).toContain("frame-ancestors 'none'"); });
   it("CSP base-uri 'self'", () => { expect(getCsp()).toContain("base-uri 'self'"); });
   it("CSP form-action 'self'", () => { expect(getCsp()).toContain("form-action 'self'"); });
@@ -302,8 +311,9 @@ describe('Security -- Content Security Policy', () => {
     expect(m, '<style> block missing in index.html').not.toBeNull();
     const css = m![1];
     const expectedHash = 'sha256-' + createHash('sha256').update(css, 'utf-8').digest('base64');
-    const csps = readVercel().headers as Array<{ headers: Array<{ key: string; value: string }> }>;
-    const allCspValues = csps.flatMap((b) => b.headers.filter((h) => h.key === 'Content-Security-Policy').map((h) => h.value));
+    const csps = readVercel().headers as Array<{ source: string; headers: Array<{ key: string; value: string }> }>;
+    // /python/ serves scripts, never a page.
+    const allCspValues = csps.filter((b) => b.source !== '/python/(.*)').flatMap((b) => b.headers.filter((h) => h.key === 'Content-Security-Policy').map((h) => h.value));
     expect(allCspValues.length).toBeGreaterThan(0);
     for (const csp of allCspValues) {
       expect(csp, `CSP block missing required hash for critical CSS — recompute via: python3 -c "import hashlib, base64, re; css = re.search(r'<style>(.*?)</style>', open('index.html').read(), re.DOTALL).group(1); print('${expectedHash}')"`).toContain(expectedHash);

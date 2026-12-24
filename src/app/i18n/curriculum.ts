@@ -117,6 +117,7 @@ export const CURRICULUM_EN: Record<string, ModuleText> = {
       colonnes: { title: 'Choosing columns — Reading a CSV file' },
       calculer: { title: 'Calculating — Total, average, detail per person' },
       'mission-donnees': { title: 'Mission — The Monday report' },
+      python: { title: 'Python — Run and repair a program' },
     },
   },
   personnaliser: {

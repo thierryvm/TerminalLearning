@@ -21,7 +21,7 @@ const BRACKET = /\s\(\s*(?:\$|"|\d)|^write-host\s[^(]*\(/i;
 /** `(Get-Process node).Id`, `(gc f).Count - 1`: what a command gives, then read or calculated. */
 const RESULT_OF = /^\((?!\s*(?:get-filehash\b|(?:get-childitem|gci|ls|dir)\s+(?:-path\s+)?env:))\s*[A-Za-z][\w-]*(?=[\s)])[\s\S]*\)\s*(?:$|\.\w|\[|[-+*/%]\s*[\d($]|-(?:join|split|[ci]?(?:not)?(?:match|like|contains|in)|eq|ne|gt|ge|lt|le|and|or)\b)/i;
 /** `Set-Content f (gc g).Count`: such a result among the words of a command. */
-const RESULT_WORD = /\s\(+\s*(?:[a-z]+-[a-z]+|gc|cat|type|gci|ls|dir|gi|gps|ps|sls|pwd|gl|rvpa|import-csv|ipcsv)(?=[\s)])/i;
+const RESULT_WORD = /\s\(+\s*(?:[a-z]+-[a-z]+|gc|cat|type|gci|ls|dir|gi|gps|ps|sls|pwd|gl|rvpa|import-csv|ipcsv|python|py)(?=[\s)])/i;
 /** Comparing files read in brackets, and the brackets of `Where-Object`, are the engine's own affair. */
 const OWN_BRACKETS = /^(?:compare-object|compare|diff|get-filehash)(?=\s)|^\(\s*get-filehash\b|^(?:where|foreach)/i;
 /** A text that starts with a dash is not an option: `"-Confirm" >> f`. A list written to a file: one line each. */

@@ -5,6 +5,18 @@
 
 ---
 
+## 🐍 24 December 2026 — A real Python in the page
+
+*Module Data & calculations · 1 trial lesson · Python 3.14 · French and English · three systems*
+
+**The challenge:** the Data path stopped at the door of the job. A table where a client is called “Petit; Anne”, with the separator inside the name, calls for a real language. And a fake `python3` command with a fixed answer would lie as soon as the learner changes a line.
+
+**The decision:** the real Python, the one of Pyodide, which loads in the browser with the first program you run (about 6 MB). The learner receives a broken program, reads two error messages, repairs it and saves its result. Pipes and redirections work with it, and an endless loop is stopped after ten seconds. It runs apart, with a security policy of its own: it sees neither the page nor the progress, and can only reach this site. Nothing goes to a server, which therefore does not replay this lesson.
+
+**The impact:** 19 modules, 126 lessons, 109 commands. It is a trial: what comes next depends on the learners who use it.
+
+---
+
 ## 🗝️ 24 December 2026 — The keys of the server
 
 *Module Managing a system · 6 lessons · nano and vim · level 3 exam of the System admin path · French and English · three systems*

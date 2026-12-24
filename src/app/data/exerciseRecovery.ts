@@ -16,7 +16,9 @@ import { createInitialState, processCommand, type TerminalState } from './termin
 export type Recovery = { cd: string } | 'reset' | null;
 
 function works(exercise: Exercise, step: number, answer: string, env: EnvId, prevState: TerminalState): boolean {
-  const { lines, newState } = processCommand(prevState, answer, env);
+  const { lines, newState, python } = processCommand(prevState, answer, env);
+  // The program is there, and only the page can run it: from here, the answer is possible.
+  if (python) return true;
   return progressExercise(exercise, step, { command: stripComment(answer, env), env, state: newState, prevState, lines }).index > step;
 }
 

@@ -11,7 +11,7 @@ Terminal Learning is a beginner-friendly educational web app built with React an
 - **License**: Open source (MIT)
 - **Stack**: Vite 8, React 19, TypeScript strict, Tailwind CSS v4, Supabase, Vercel
 
-## Curriculum (19 modules, 125 lessons)
+## Curriculum (19 modules, 126 lessons)
 
 ### Module 1 — Navigation
 `pwd`, `ls`, `ls -la`, `cd`, command anatomy (`-l`/`--long`, `--`, `man ls`) — moving through the file system and reading any command
@@ -91,11 +91,12 @@ Scripts that decide and repeat, in bash, zsh and PowerShell: `if`, `for`/`foreac
 - https://terminallearning.dev/app/learn/scripts/mission-scripts
 
 ### Module 9 — Données & calculs
-`sed`, `awk`, `Import-Csv`, `Export-Csv` — replacing text, choosing columns of a CSV file, totals and averages, with a final mission
+`sed`, `awk`, `Import-Csv`, `Export-Csv` — replacing text, choosing columns of a CSV file, totals and averages, with a final mission, then a first Python program to repair, in a real Python that runs in the browser
 - https://terminallearning.dev/app/learn/donnees/remplacer
 - https://terminallearning.dev/app/learn/donnees/colonnes
 - https://terminallearning.dev/app/learn/donnees/calculer
 - https://terminallearning.dev/app/learn/donnees/mission-donnees
+- https://terminallearning.dev/app/learn/donnees/python
 
 ### Module 10 — Personnaliser son terminal
 Make the terminal your own, open to everyone from the start: aliases, the prompt (`PS1`, `PROMPT`, `function prompt`), ready-made themes and plugins (Starship, Oh My Zsh, Oh My Posh), then a theme with one's own colours, on Linux, macOS and Windows
