@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { curriculum } from '../../data/curriculum';
 import { findCareerPath, type CareerPath } from '../../data/careerPaths';
+import { examFor } from '../../data/exams/examIndex';
 import { MODULE_ICONS } from '../../data/moduleIcons';
 import { PATH_ICONS } from '../../data/pathIcons';
 import { usePageSEO } from '../../hooks/useLessonSEO';
@@ -198,6 +199,7 @@ export function CareerPathContent({ path: source }: { path: CareerPath }) {
   const locale = useLocale();
   const t = PATHS_COPY[locale];
   const path = localizeCareerPath(source, locale);
+  const finalExam = examFor(path.slug, 'autonome');
   const Icon = PATH_ICONS[path.slug] ?? Compass;
   const mods = stepModules(path);
   const lessons = path.steps.reduce((n, s) => n + s.lessons.length, 0);
@@ -283,32 +285,37 @@ export function CareerPathContent({ path: source }: { path: CareerPath }) {
 
       <CompetencyFramework pathSlug={path.slug} locale={locale} />
 
-      <section aria-labelledby="bientot-title" className="mb-14">
-        <h2 id="bientot-title" className="tl-display text-2xl font-semibold mb-4">
-          {t.soonTitle}
-        </h2>
-        <ul className="flex flex-wrap gap-2 mb-6">
-          {path.upcoming.map((title) => (
-            <li key={title}>
-              <Badge variant="pill-muted" className="whitespace-normal text-left">
-                <Hourglass size={12} aria-hidden="true" />
-                {title}
-              </Badge>
-            </li>
-          ))}
-        </ul>
-        <div className="tl-card rounded-2xl p-5 border-l-2 border-l-amber-400/70">
-          <div className="flex items-start gap-3">
-            <Target size={18} className="text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
-            <div>
-              <h3 className="tl-display font-semibold">{t.mission(path.mission.title)}</h3>
-              <p className="text-[var(--github-text-secondary)] text-sm leading-relaxed mt-1">
-                {path.mission.pitch} {t.missionNote}
-              </p>
+      {/* The level 3 épreuve is the mission: once it exists, nothing is left to announce. */}
+      {(path.upcoming.length > 0 || !finalExam) && (
+        <section aria-labelledby="bientot-title" className="mb-14">
+          <h2 id="bientot-title" className="tl-display text-2xl font-semibold mb-4">
+            {t.soonTitle}
+          </h2>
+          <ul className="flex flex-wrap gap-2 mb-6">
+            {path.upcoming.map((title) => (
+              <li key={title}>
+                <Badge variant="pill-muted" className="whitespace-normal text-left">
+                  <Hourglass size={12} aria-hidden="true" />
+                  {title}
+                </Badge>
+              </li>
+            ))}
+          </ul>
+          {!finalExam && (
+            <div className="tl-card rounded-2xl p-5 border-l-2 border-l-amber-400/70">
+              <div className="flex items-start gap-3">
+                <Target size={18} className="text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
+                <div>
+                  <h3 className="tl-display font-semibold">{t.mission(path.mission.title)}</h3>
+                  <p className="text-[var(--github-text-secondary)] text-sm leading-relaxed mt-1">
+                    {path.mission.pitch} {t.missionNote}
+                  </p>
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
-      </section>
+          )}
+        </section>
+      )}
 
       <section aria-labelledby="ensuite-title">
         <h2 id="ensuite-title" className="tl-display text-2xl font-semibold mb-1">{t.nextTitle}</h2>

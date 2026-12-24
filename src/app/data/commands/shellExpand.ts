@@ -294,10 +294,10 @@ export function ansiQuoted(input: string, i: number): { value: string; length: n
 
 /**
  * `${VAR}`, `${#VAR}` (length), `${VAR:-default}` and `${VAR:+other}` at the
- * start of `text`. `word` expands the default. Other forms (`${VAR/a/b}`) are
+ * start of `text`. `word` expands the default, `spend` counts the text a replacement makes. Other forms (`${VAR^^}`) are
  * said to be missing: leaving them as typed would look like a result.
  */
-export function bracedVariable(text: string, lookup: (name: string) => string | undefined, word: (raw: string) => string): { value: string; length: number } | null {
+export function bracedVariable(text: string, lookup: (name: string) => string | undefined, word: (raw: string) => string, spend: (size: number) => void = () => {}): { value: string; length: number } | null {
   if (!text.startsWith('${')) return null;
   const end = text.indexOf('}');
   if (end < 0) return null;
@@ -306,11 +306,24 @@ export function bracedVariable(text: string, lookup: (name: string) => string | 
   const size = /^#([A-Za-z_]\w*)$/.exec(body);
   if (size) return { value: String([...(lookup(size[1]) ?? '')].length), length };
   // `${PWD##*/}` cuts the start, `${f%.txt}` the end; doubled, the longest piece. One `*` at most here.
-  const cut = /^([A-Za-z_]\w*)(##?|%%?)([^*?[\]\\$'"`]*)(\*?)([^*?[\]\\$'"`]*)$/s.exec(body);
+  const cut = /^([A-Za-z_]\w*|[1-9])(##?|%%?)([^*?[\]\\$'"`]*)(\*?)([^*?[\]\\$'"`]*)$/s.exec(body);
   if (cut) {
     const [, name, sign, before, star, behind] = cut;
     const value = lookup(name) ?? '';
     return { value: sign[0] === '#' ? cutStart(value, before, star ? behind : null, sign.length > 1) : cutEnd(value, before, star ? behind : null, sign.length > 1), length };
+  }
+  // `${f/.jpeg/.jpg}`: the first one; `//` all of them, `/#` at the start, `/%` at the end.
+  const change = /^([A-Za-z_]\w*|[1-9])\/([/#%]?)([^*?[\]\\$'"`/&]+)(?:\/([^'"`\\&]*))?$/s.exec(body);
+  if (change) {
+    const [, name, where, from] = change;
+    const value = lookup(name) ?? '';
+    const by = word(change[4] ?? '');
+    const pieces = where === '/' ? value.split(from) : [];
+    // Counted before it is made: `${x//a/$x}` in a loop would fill the memory.
+    spend(value.length + Math.max(1, pieces.length - 1) * by.length);
+    if (where === '/') return { value: pieces.join(by), length };
+    const at = where === '#' ? (value.startsWith(from) ? 0 : -1) : where === '%' ? (value.endsWith(from) ? value.length - from.length : -1) : value.indexOf(from);
+    return { value: at < 0 ? value : value.slice(0, at) + by + value.slice(at + from.length), length };
   }
   const m = /^([A-Za-z_]\w*|[1-9?#])(?:(:?)([-+])(.*))?$/s.exec(body);
   if (!m) throw new ExpansionError(`L'écriture \${${body}} n'est pas simulée dans ce terminal d'entraînement.`, true);

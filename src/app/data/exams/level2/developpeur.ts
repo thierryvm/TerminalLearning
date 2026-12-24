@@ -235,7 +235,7 @@ export const developpeurLevel2 = defineExam<Scenario>({
       },
       check: (st, s) => {
         const repo = shop(st, s);
-        return repo.main !== '' && repo.published === repo.main && [tipOf(s, 'server'), tipOf(s, s.clean), tipOf(s, s.clash)].every((id) => repo.contains(id));
+        return repo.tip !== '' && repo.published === repo.tip && [tipOf(s, 'server'), tipOf(s, s.clean), tipOf(s, s.clash)].every((id) => repo.contains(id));
       },
     },
     {
