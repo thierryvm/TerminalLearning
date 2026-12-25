@@ -12,8 +12,9 @@
  *  - actions: edit a key (mounts AiKeySetup inline), forget a key,
  *    revoke consent
  *
- * No data ever leaves the browser from this page — every action is a
- * local read or local write. The consent revocation button calls
+ * One action leaves the browser, and only on a click: `AiKeyBudget` asks
+ * OpenRouter what is left on the key. Every other action is a local read
+ * or a local write. The consent revocation button calls
  * `useAiTutor.revokeConsent` which removes the JSON record from
  * localStorage; the next AI tutor open re-prompts.
  *
@@ -35,9 +36,11 @@ import { Button } from './ui/button';
 import { ArrowLeft, Bot, KeyRound, ShieldCheck, Trash2 } from 'lucide-react';
 
 import {
+  AI_SESSION_CLEARED_EVENT,
   forgetKey as kmForgetKey,
   hasKey as kmHasKey,
   isEncrypted as kmIsEncrypted,
+  LS_PREFIX,
   type Provider,
 } from '@/lib/ai/keyManager';
 import { getModelChoices, resolveModel, saveModelChoice } from '@/lib/ai/providers';
@@ -57,6 +60,7 @@ import {
 import { useLocale } from '../i18n/locale';
 import { localizePath } from '../i18n/paths';
 import { PageHeading, TileHeading } from './PageHeading';
+import { AiKeyBudget } from './ai/AiKeyBudget';
 import { AiKeySetup } from './ai/AiKeySetup';
 
 const PROVIDERS: readonly Provider[] = ['openrouter', 'anthropic', 'openai', 'gemini'];
@@ -113,6 +117,8 @@ export function AiSettings() {
   const t = AI_SETTINGS_COPY[locale];
   const [statuses, setStatuses] = useState<readonly ProviderStatus[]>([]);
   const [consent, setConsent] = useState<ConsentRecord | null>(null);
+  /** Changes when a key is saved, so an amount read with the old key goes away. */
+  const [keyRevision, setKeyRevision] = useState(0);
   const keysSectionRef = useRef<HTMLElement>(null);
   const [editingProvider, setEditingProvider] = useState<Provider | null>(null);
   /** Provider whose last model choice could not be stored (storage blocked). */
@@ -148,6 +154,24 @@ export function AiSettings() {
     void refresh();
   }, [refresh]);
 
+  // A plain key saved, replaced or forgotten in another tab.
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== null && !e.key.startsWith(LS_PREFIX)) return;
+      setKeyRevision((n) => n + 1);
+      void refresh();
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [refresh]);
+
+  // Signed out (this tab or another): the plain keys are gone, show it.
+  useEffect(() => {
+    const onCleared = () => void refresh();
+    window.addEventListener(AI_SESSION_CLEARED_EVENT, onCleared);
+    return () => window.removeEventListener(AI_SESSION_CLEARED_EVENT, onCleared);
+  }, [refresh]);
+
   const onForget = useCallback(
     async (p: Provider) => {
       await kmForgetKey(p);
@@ -171,6 +195,7 @@ export function AiSettings() {
 
   const onSavedFromEditor = useCallback(async () => {
     setEditingProvider(null);
+    setKeyRevision((n) => n + 1);
     await refresh();
   }, [refresh]);
 
@@ -284,6 +309,12 @@ export function AiSettings() {
                     )}
                   </div>
                 </div>
+                {s.configured && (
+                  <AiKeyBudget
+                    key={`${s.provider}-${keyRevision}`}
+                    provider={s.provider}
+                  />
+                )}
                 {(s.provider === 'openai' || s.provider === 'gemini') && (
                   <p className="mt-3 text-sm text-[var(--github-text-secondary)]">{t.withdrawn[s.provider]}</p>
                 )}

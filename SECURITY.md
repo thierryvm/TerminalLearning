@@ -89,7 +89,7 @@ Automated security auditing specifically for LLM-based AI Tutor V1:
 - **Sentry scrubber** (THI-120) — API keys, tokens, PII purged from error payloads before logging
 - **Context grounding** — LLM receives curriculum pages only, never full terminal history
 - **Markdown sanitizer** — LLM responses validated against injection patterns (no HTML/JS)
-- **RGPD consent modal** — explicit user approval before data is sent to the chosen provider
+- **RGPD consent modal** — explicit user approval before any question is sent to the chosen provider. Reading the credit of an OpenRouter key in the settings needs its own click, and sends the key to OpenRouter only
 - **Immutable prompt system** — guardrails cannot be overridden via prompt injection
 
 **Threat Model**:

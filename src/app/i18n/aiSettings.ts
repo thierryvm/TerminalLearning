@@ -3,7 +3,7 @@ import type { Locale } from './locale';
 
 /**
  * The words of the « Paramètres IA » page, in each language. The page reads
- * and writes this browser only: nothing here is sent anywhere.
+ * and writes this browser only, except the credit of a key (aiKeyBudget.ts).
  *
  * The model names and their French hints live in lib/ai/providers/
  * modelChoices.ts, which is not touched: `MODEL_HINTS_EN` gives the English
@@ -49,7 +49,7 @@ export const AI_SETTINGS_COPY: Record<Locale, AiSettingsCopy> = {
     backAria: 'Retour au tableau de bord',
     title: 'Paramètres IA',
     introBefore:
-      'Gestion locale de tes clés API et de ton consentement pour le tuteur IA. Aucune donnée ne quitte ce navigateur depuis cette page. Détails complets dans la ',
+      'Gestion locale de tes clés API et de ton consentement pour le tuteur IA. Rien ne quitte ce navigateur depuis cette page, sauf si tu demandes le crédit d’une clé : elle part alors chez son fournisseur, sans passer par nos serveurs. Détails complets dans la ',
     privacyLink: 'section IA de la politique de confidentialité',
     introAfter: '.',
     keysTitle: 'Clés API par fournisseur',
@@ -87,7 +87,7 @@ export const AI_SETTINGS_COPY: Record<Locale, AiSettingsCopy> = {
     backAria: 'Back to the dashboard',
     title: 'AI settings',
     introBefore:
-      'Manage your API keys and your consent for the AI tutor locally. No data leaves this browser from this page. Full details in the ',
+      'Manage your API keys and your consent for the AI tutor locally. Nothing leaves this browser from this page, unless you ask for the credit of a key: it then goes to its provider, without passing through our servers. Full details in the ',
     privacyLink: 'AI section of the privacy policy',
     introAfter: '.',
     keysTitle: 'API keys by provider',
