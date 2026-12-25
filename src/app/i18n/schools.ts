@@ -56,6 +56,7 @@ export interface SchoolsCopy {
     codeHeading: string;
     codeIntro: string;
     codeLabel: string;
+    codeUnread: string;
     copyCode: string;
     copyMessage: string;
     message: (school: string, code: string) => string;
@@ -158,6 +159,7 @@ export const SCHOOLS_COPY: Record<Locale, SchoolsCopy> = {
       codeHeading: 'Inviter tes enseignants',
       codeIntro: 'Donne ce code à tes enseignants seulement. Il ne donne aucun accès à lui seul : chaque nouvelle demande passe par toi, plus bas. Un enseignant que l’équipe de Terminal Learning a déjà accepté rejoint l’école directement.',
       codeLabel: 'Code de l’école',
+      codeUnread: 'Le code actuel n’a pas pu être lu. Recharge la page avant de le donner.',
       copyCode: 'Copier le code',
       copyMessage: 'Copier un message prêt à envoyer',
       message: (school, code) =>
@@ -256,6 +258,7 @@ export const SCHOOLS_COPY: Record<Locale, SchoolsCopy> = {
       codeHeading: 'Invite your teachers',
       codeIntro: 'Give this code to your teachers only. It gives no access by itself: every new request goes through you, further down. A teacher the Terminal Learning team has already accepted joins the school directly.',
       codeLabel: 'School code',
+      codeUnread: 'The current code could not be read. Reload the page before giving it.',
       copyCode: 'Copy the code',
       copyMessage: 'Copy a message ready to send',
       message: (school, code) =>

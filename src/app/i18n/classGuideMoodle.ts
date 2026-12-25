@@ -51,7 +51,7 @@ const fr: MoodleGuideCopy = {
       title: 'Toi, l’enseignant',
       when: 'Une fois par cours Moodle',
       steps: [
-        'Aie un compte enseignant validé et une classe ouverte : ce sont les étapes 1 et 2 ci-dessus.',
+        'Aie un compte enseignant validé et une classe ouverte : ce sont les étapes 1 et 2 ci-dessus. La classe doit appartenir à l’école de ce Moodle : entre le code de l’école dans ton profil avant de créer la classe.',
         'Dans ton cours Moodle, ajoute l’activité Terminal Learning avec une note sur 100.',
         'Ouvre l’activité toi-même. Connecte-toi à Terminal Learning et clique sur « Relier mon compte Moodle ».',
         'Plus bas sur la même page, clique sur le bouton qui porte le nom de ta classe. Le cours Moodle est relié à cette classe : tu n’as plus de code d’invitation à donner.',
@@ -77,6 +77,7 @@ const fr: MoodleGuideCopy = {
       { message: 'Ce compte Terminal Learning est déjà relié à un autre compte Moodle de la même école.', fix: 'Regarde d’abord le compte affiché sur la page. Ce n’est pas le tien (session restée ouverte sur un PC de l’école) ? Déconnecte-toi, rouvre l’activité depuis Moodle et connecte-toi avec ton compte. C’est bien le tien ? Dans ton profil, section « Mes comptes Moodle », clique sur « Défaire le lien », puis rouvre l’activité.' },
       { message: 'Ce compte Moodle est relié à un autre compte Terminal Learning.', fix: 'Souvent une session restée ouverte sur un PC de l’école : déconnecte-toi, rouvre l’activité depuis Moodle et connecte-toi avec ton compte. Si le compte affiché est bien le tien, utilise le bouton de la page qui relie ton compte Moodle à ton adresse.' },
       { message: 'Pour relier ce cours à une classe, il faut un compte enseignant validé.', fix: 'Demande l’espace enseignant depuis ton profil et attends la validation, puis rouvre l’activité.' },
+      { message: 'Ce cours appartient à un établissement dont cette classe ne fait pas partie.', fix: 'Demande le code de l’école à la personne qui la gère et entre-le dans ton profil, section « Espace enseignant ». Crée ensuite une nouvelle classe : une classe créée avant ne change pas d’école. Rouvre l’activité et choisis cette classe.' },
       { message: 'Ton enseignant n’a pas encore relié ce cours à une classe.', fix: 'Le compte de l’élève est bien relié. L’enseignant ouvre l’activité et relie le cours à une classe ouverte. Ensuite l’élève rouvre l’activité et clique de nouveau sur « Relier mon compte Moodle » : il entre dans la classe.' },
     ],
   },
@@ -109,7 +110,7 @@ const en: MoodleGuideCopy = {
       title: 'You, the teacher',
       when: 'Once per Moodle course',
       steps: [
-        'Have an approved teacher account and an open class: these are steps 1 and 2 above.',
+        'Have an approved teacher account and an open class: these are steps 1 and 2 above. The class must belong to the school of this Moodle: enter the school code in your profile before creating the class.',
         'In your Moodle course, add the Terminal Learning activity with a grade out of 100.',
         'Open the activity yourself. Sign in to Terminal Learning and click “Link my Moodle account”.',
         'Further down the same page, click the button that bears your class’s name. The Moodle course is linked to that class: you no longer have an invitation code to hand out.',
@@ -135,6 +136,7 @@ const en: MoodleGuideCopy = {
       { message: 'This Terminal Learning account is already linked to another Moodle account of the same school.', fix: 'First look at the account shown on the page. Not yours (a session left open on a school computer)? Sign out, open the activity again from Moodle and sign in with your own account. It is yours? In your profile, section “My Moodle accounts”, click “Undo the link”, then open the activity again.' },
       { message: 'This Moodle account is linked to another Terminal Learning account.', fix: 'Often a session left open on a school computer: sign out, open the activity again from Moodle and sign in with your own account. If the account shown is yours, use the button on the page that links your Moodle account to your address.' },
       { message: 'Linking this course to a class takes an approved teacher account.', fix: 'Ask for the teacher space from your profile and wait for approval, then open the activity again.' },
+      { message: 'This course belongs to a school that this class is not part of.', fix: 'Ask the person who manages the school for its code and enter it in your profile, section “Teacher space”. Then create a new class: a class created before does not change school. Open the activity again and choose that class.' },
       { message: 'Your teacher has not linked this course to a class yet.', fix: 'The student’s account is linked. The teacher opens the activity and links the course to an open class. The student then opens the activity again and clicks “Link my Moodle account” once more: they join the class.' },
     ],
   },

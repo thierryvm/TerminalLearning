@@ -22,9 +22,11 @@ export function useInstitutionStaff(enabled: boolean) {
   /** Only the latest read may be shown: an older one would bring back an old code. */
   const seq = useRef(0);
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (afterWrite = false) => {
     if (!enabled) return;
     const mine = ++seq.current;
+    // After an action, a code that could not be read again may be the old, dead one.
+    const kept = (school: InstitutionStaff | null) => (afterWrite && school ? { ...school, code: null } : school);
     try {
       const { data, error } = supabase
         ? await supabase.rpc('get_my_institution_staff')
@@ -36,10 +38,11 @@ export function useInstitutionStaff(enabled: boolean) {
       setState((prev) => ({
         loading: false,
         failed: Boolean(error) || !data,
-        school: revoked ? null : (data ?? prev.school),
+        school: revoked ? null : (data ?? kept(prev.school)),
       }));
     } catch {
-      if (mine === seq.current) setState((prev) => ({ ...prev, loading: false, failed: true }));
+      if (mine !== seq.current) return;
+      setState((prev) => ({ loading: false, failed: true, school: kept(prev.school) }));
     }
   }, [enabled]);
 
@@ -55,7 +58,7 @@ export function useInstitutionStaff(enabled: boolean) {
       try {
         const { error } = await op();
         // Refused too: what is on screen may be out of date.
-        await refresh();
+        await refresh(true);
         return error ? schoolError(error) : null;
       } catch {
         return 'REFUSED';

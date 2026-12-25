@@ -55,7 +55,7 @@ describe("teachers' guide", () => {
     const devoirs = ASSIGNMENTS_COPY[locale];
     const school = SCHOOLS_COPY[locale].staff;
     const onScreen = [
-      ACCOUNT_COPY[locale].teaching.iAmTeacher, teacher.classes.heading, teacher.classes.create, guide.stepActions[0],
+      ACCOUNT_COPY[locale].teaching.iAmTeacher, ACCOUNT_COPY[locale].teaching.teacherSpace, teacher.classes.heading, teacher.classes.create, guide.stepActions[0],
       devoirs.heading, devoirs.give, devoirs.myHeading, localizeCareerPath(PATH, locale).title, teacher.classPage.stalled,
       teacher.evaluation.column, teacher.classPage.exportCsv, APP_COPY[locale].dashboard.freeAccess.offAction, APP_COPY[locale].sidebar.help,
       APP_COPY[locale].sidebar.institution, school.copyMessage, school.remove, school.assign,
@@ -72,6 +72,7 @@ describe("teachers' guide", () => {
     const oidc = readFileSync('src/lib/lti/oidc.ts', 'utf-8');
     const shown = [
       ...Object.values(LTI_COPY[locale].errors),
+      ...Object.values(LTI_COURSE_COPY[locale].errors),
       ...Object.values(LTI_COURSE_COPY[locale]).filter((v): v is string => typeof v === 'string'),
     ];
     const items = CLASS_GUIDE_MOODLE[locale].problems.items;

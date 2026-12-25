@@ -95,6 +95,19 @@ describe.each(['fr', 'en'] as const)('the staff of a school (%s)', (locale) => {
     expect(screen.getByText('ECFFFFFFFFFFFF')).toBeTruthy();
   });
 
+  it('never offers the old code when the new one could not be read', async () => {
+    db.answers.renew_staff_code = () => {
+      db.answers.get_my_institution_staff = db.refuse('timeout');
+      return 'ECFFFFFFFFFFFF';
+    };
+    await open(locale);
+    fireEvent.click(await screen.findByRole('button', { name: t.renew }));
+    fireEvent.click(screen.getByRole('button', { name: t.renewYes }));
+    expect(await screen.findByText(t.codeUnread)).toBeTruthy();
+    expect(screen.queryByText('EC0123456789AB')).toBeNull();
+    expect(screen.getByRole('button', { name: t.copyMessage })).toBeDisabled();
+  });
+
   it('removes a teacher after a confirmation, never a test account', async () => {
     db.answers.remove_institution_teacher = () => {
       school = { ...school, teachers: school.teachers.slice(1) };

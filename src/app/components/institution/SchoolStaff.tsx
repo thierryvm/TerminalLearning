@@ -44,13 +44,17 @@ export function StaffCode({ school, staff }: PartProps) {
       <Card variant="tl-surface" className="gap-3 px-5 py-4">
         <div>
           <p className="text-xs text-[var(--github-text-secondary)]">{t.codeLabel}</p>
-          <p className="font-mono text-lg text-emerald-400 break-all select-all">{code}</p>
+          {code ? (
+            <p className="font-mono text-lg text-emerald-400 break-all select-all">{code}</p>
+          ) : (
+            <p className="text-sm text-amber-400">{t.codeUnread}</p>
+          )}
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button type="button" variant="emerald-soft" className="min-h-11" onClick={() => void copyText(code)}>
+          <Button type="button" variant="emerald-soft" className="min-h-11" disabled={!code} onClick={() => void copyText(code)}>
             {t.copyCode}
           </Button>
-          <Button type="button" variant="ghost-gh" className="min-h-11" onClick={() => void copyText(t.message(school.name, code))}>
+          <Button type="button" variant="ghost-gh" className="min-h-11" disabled={!code} onClick={() => void copyText(t.message(school.name, code))}>
             {t.copyMessage}
           </Button>
           <Button
