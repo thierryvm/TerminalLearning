@@ -5,18 +5,23 @@
  *   • the classes they joined, with a way to leave one
  *     (DELETE own class_enrollments row, allowed since 008);
  *   • their teacher request: send one with a short note, see it pending,
- *     withdraw it (RPCs request_teacher_role / cancel_teacher_request).
+ *     withdraw it (RPCs request_teacher_role / cancel_teacher_request);
+ *   • their school: join it with its staff code (join_institution_as_staff,
+ *     migration 060). The code never gives a role.
  *
  * Every rule is enforced by the server; this hook reads and reports.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/app/context/AuthContext';
 import type { UserRole } from '@/app/types/database';
+import { accountName, chosenName } from '@/lib/accountName';
 import { clearUserRoleCache } from '@/lib/hooks/useUserRole';
+import { schoolError, type SchoolError } from '@/lib/institution/errors';
 import { supabase } from '@/lib/supabase';
 
 export const TEACHER_NOTE_MIN = 10;
 export const TEACHER_NOTE_MAX = 300;
+export const NAME_MAX = 50;
 
 export interface MyClass {
   classId: string;
@@ -29,6 +34,8 @@ export interface TeacherRequestState {
   role: UserRole | null;
   note: string | null;
   requestedAt: string | null;
+  /** The school of a teacher or of a waiting request, once joined with its code. */
+  school: string | null;
 }
 
 export interface UseMyClassesAndRequestResult {
@@ -39,7 +46,12 @@ export interface UseMyClassesAndRequestResult {
   request: TeacherRequestState;
   busy: boolean;
   error: string | null;
-  requestTeacher: (note: string) => Promise<boolean>;
+  /** The name of the account, empty when none was ever chosen. */
+  accountName: string;
+  /** With a staff code, the request goes to the admin of that school. */
+  requestTeacher: (name: string, note: string, schoolCode?: string) => Promise<boolean>;
+  /** For a teacher or a waiting request without a school. */
+  joinSchool: (name: string, schoolCode: string) => Promise<boolean>;
   cancelRequest: () => Promise<boolean>;
   leaveClass: (classId: string) => Promise<boolean>;
 }
@@ -47,13 +59,27 @@ export interface UseMyClassesAndRequestResult {
 const GENERIC_ERROR = 'L’action n’a pas abouti. Vérifie ta connexion, puis réessaie.';
 const LOAD_ERROR = 'Impossible de charger tes classes et ta demande. Recharge la page pour réessayer.';
 
+const SCHOOL_CODE_ERROR = 'Ce code d’école n’existe pas, ou a été remplacé. Demande le code actuel à ton école.';
+const OTHER_SCHOOL_ERROR = 'Ton compte est déjà relié à une autre école. Demande-lui de te retirer, puis réessaie.';
+const NAME_ERROR = 'Écris ton nom, en 50 caractères au plus.';
+const JOIN_ERRORS: Partial<Record<SchoolError, string>> = {
+  INVALID_CODE: SCHOOL_CODE_ERROR,
+  OTHER_INSTITUTION: OTHER_SCHOOL_ERROR,
+};
+const NO_REQUEST: TeacherRequestState = { role: null, note: null, requestedAt: null, school: null };
+
+function joinError(error: unknown): string {
+  return JOIN_ERRORS[schoolError(error as { message?: string })] ?? GENERIC_ERROR;
+}
+
 export function useMyClassesAndRequest(): UseMyClassesAndRequestResult {
   const { user, initialized } = useAuth();
   const userId = user?.id ?? null;
+  const name = accountName(user);
   const seq = useRef(0);
   const [loading, setLoading] = useState(true);
   const [classes, setClasses] = useState<MyClass[]>([]);
-  const [request, setRequest] = useState<TeacherRequestState>({ role: null, note: null, requestedAt: null });
+  const [request, setRequest] = useState<TeacherRequestState>(NO_REQUEST);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -62,7 +88,7 @@ export function useMyClassesAndRequest(): UseMyClassesAndRequestResult {
     const mine = ++seq.current;
     if (!userId || !supabase) {
       setClasses([]);
-      setRequest({ role: null, note: null, requestedAt: null });
+      setRequest(NO_REQUEST);
       setLoading(false);
       return;
     }
@@ -70,7 +96,7 @@ export function useMyClassesAndRequest(): UseMyClassesAndRequestResult {
     setLoadFailed(false);
     try {
       const [profileRes, classesRes] = await Promise.all([
-        supabase.from('profiles').select('role, teacher_request_note, role_requested_at').eq('id', userId).maybeSingle(),
+        supabase.from('profiles').select('role, teacher_request_note, role_requested_at, institution_id').eq('id', userId).maybeSingle(),
         // RPC, not a SELECT on classes: an enrolled student must not read the
         // invitation code (migration 038).
         supabase.rpc('get_my_classes'),
@@ -82,8 +108,16 @@ export function useMyClassesAndRequest(): UseMyClassesAndRequestResult {
         setLoadFailed(true);
         return;
       }
+      const schoolId = profileRes.data?.institution_id;
+      const school = schoolId
+        ? (await supabase.from('institutions').select('name').eq('id', schoolId).maybeSingle()).data?.name ?? null
+        : null;
+      if (mine !== seq.current) return;
       if (profileRes.data) {
+        // Approved, named or removed since this tab opened: the guarded pages read the role again.
+        clearUserRoleCache();
         setRequest({
+          school,
           role: profileRes.data.role,
           note: profileRes.data.teacher_request_note,
           requestedAt: profileRes.data.role_requested_at,
@@ -115,14 +149,18 @@ export function useMyClassesAndRequest(): UseMyClassesAndRequestResult {
   }, [initialized, load]);
 
   const act = useCallback(
-    async (op: () => PromiseLike<{ error: unknown; data?: unknown }>, roleChanges: boolean) => {
+    async (
+      op: () => PromiseLike<{ error: unknown; data?: unknown }>,
+      roleChanges: boolean,
+      explain: (error: unknown) => string = () => GENERIC_ERROR,
+    ) => {
       if (!supabase || !userId) return false;
       setBusy(true);
       setError(null);
       try {
         const { error: opError, data } = await op();
         if (opError || (Array.isArray(data) && data.length === 0)) {
-          setError(GENERIC_ERROR);
+          setError(explain(opError));
           return false;
         }
         if (roleChanges) clearUserRoleCache();
@@ -138,8 +176,29 @@ export function useMyClassesAndRequest(): UseMyClassesAndRequestResult {
     [load, userId],
   );
 
+  /**
+   * Whoever reviews the request reads this name (migration 062 copies it to the
+   * profile): the request must not leave without it.
+   */
+  const withName = useCallback(
+    async (wanted: string, op: () => PromiseLike<{ error: unknown; data?: unknown }>) => {
+      // Written even when unchanged: a name that came from Google or GitHub is
+      // now the one the person confirmed.
+      const { error: nameError } = await supabase!.auth.updateUser(chosenName(wanted));
+      return nameError ? { error: nameError } : op();
+    },
+    [],
+  );
+  const nameIsValid = useCallback((name: string) => {
+    const valid = name.length > 0 && name.length <= NAME_MAX;
+    if (!valid) setError(NAME_ERROR);
+    return valid;
+  }, []);
+
   const requestTeacher = useCallback(
-    async (note: string) => {
+    async (rawName: string, note: string, schoolCode = '') => {
+      const name = rawName.trim();
+      if (!nameIsValid(name)) return false;
       // Same cleaning as the server (migration 038): invisible/bidi characters
       // removed, whitespace runs collapsed.
       const clean = note
@@ -152,9 +211,25 @@ export function useMyClassesAndRequest(): UseMyClassesAndRequestResult {
         setError(`Ta note doit faire entre ${TEACHER_NOTE_MIN} et ${TEACHER_NOTE_MAX} caractères.`);
         return false;
       }
-      return act(() => supabase!.rpc('request_teacher_role', { p_note: clean }), true);
+      const code = schoolCode.trim();
+      return code
+        ? act(() => withName(name, () => supabase!.rpc('join_institution_as_staff', { p_code: code, p_note: clean })), true, joinError)
+        : act(() => withName(name, () => supabase!.rpc('request_teacher_role', { p_note: clean })), true);
     },
-    [act],
+    [act, nameIsValid, withName],
+  );
+
+  const joinSchool = useCallback(
+    async (rawName: string, schoolCode: string) => {
+      const name = rawName.trim();
+      if (!nameIsValid(name)) return false;
+      return act(
+        () => withName(name, () => supabase!.rpc('join_institution_as_staff', { p_code: schoolCode.trim() })),
+        true,
+        joinError,
+      );
+    },
+    [act, nameIsValid, withName],
   );
 
   const cancelRequest = useCallback(() => act(() => supabase!.rpc('cancel_teacher_request'), true), [act]);
@@ -169,5 +244,5 @@ export function useMyClassesAndRequest(): UseMyClassesAndRequestResult {
     [act, userId],
   );
 
-  return { loading, loadFailed, classes, request, busy, error, requestTeacher, cancelRequest, leaveClass };
+  return { loading, loadFailed, classes, request, busy, error, accountName: name, requestTeacher, joinSchool, cancelRequest, leaveClass };
 }

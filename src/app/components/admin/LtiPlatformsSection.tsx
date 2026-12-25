@@ -15,14 +15,15 @@ import { Input } from '../ui/input';
 import { TileHeading, accentStyle } from '../PageHeading';
 import { platformFromDraft, toolSettings, type DraftError, type PlatformDraft } from '@/lib/lti/platformForm';
 import { useLtiPlatforms } from '@/lib/hooks/useLtiPlatforms';
+import type { Institution } from '@/lib/hooks/useInstitutions';
 import { LTI_ADMIN_COPY } from '../../i18n/ltiAdmin';
 import { useLocale } from '../../i18n/locale';
 
 const TOOL_ORIGIN = 'https://terminallearning.dev';
-const EMPTY: PlatformDraft = { label: '', moodleUrl: '', clientId: '', deploymentId: '' };
+const EMPTY: PlatformDraft = { schoolId: '', label: '', moodleUrl: '', clientId: '', deploymentId: '' };
 const FIELDS = ['label', 'moodleUrl', 'clientId', 'deploymentId'] as const;
 
-export function LtiPlatformsSection() {
+export function LtiPlatformsSection({ schools }: { schools: Array<Pick<Institution, 'id' | 'name'>> }) {
   const t = LTI_ADMIN_COPY[useLocale()];
   const { loading, failed, platforms, busy, add, setPlatformEnabled, remove } = useLtiPlatforms(true);
   const [draft, setDraft] = useState<PlatformDraft>(EMPTY);
@@ -127,6 +128,36 @@ export function LtiPlatformsSection() {
           </Step>
           <Step n={2} title={t.formHeading} intro={t.formIntro}>
             <form onSubmit={(e) => void submit(e)} className="flex flex-col gap-4" noValidate>
+              <div className="flex min-w-0 flex-col gap-1">
+                <label htmlFor="lti-schoolId" className="text-sm text-[var(--github-text-secondary)]">{t.school}</label>
+                {/* Native <select>: Radix popovers inject inline styles our CSP blocks. */}
+                <select
+                  id="lti-schoolId"
+                  value={draft.schoolId}
+                  onChange={(e) => {
+                    const chosen = schools.find((s) => s.id === e.target.value);
+                    setDraft((d) => ({
+                      ...d,
+                      schoolId: e.target.value,
+                      // The name shown to learners starts as the name of the school.
+                      label: !d.label || schools.some((s) => s.name === d.label) ? (chosen?.name ?? '') : d.label,
+                    }));
+                  }}
+                  aria-invalid={errors.includes('schoolId') || undefined}
+                  aria-required="true"
+                  aria-describedby={errors.includes('schoolId') ? 'lti-schoolId-hint lti-schoolId-error' : 'lti-schoolId-hint'}
+                  className="min-h-11 w-full min-w-0 rounded-md border border-[var(--github-border-primary)] bg-[var(--github-bg)] px-3 text-sm text-[var(--github-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 md:max-w-md"
+                >
+                  <option value="">{t.schoolChoose}</option>
+                  {schools.map((s) => (
+                    <option key={s.id} value={s.id}>{s.name}</option>
+                  ))}
+                </select>
+                <p id="lti-schoolId-hint" className="text-xs text-[var(--github-text-secondary)]">{t.schoolHint}</p>
+                {errors.includes('schoolId') && (
+                  <p id="lti-schoolId-error" className="text-xs text-[var(--github-red)]">{t.errors.schoolId}</p>
+                )}
+              </div>
               <div className="grid gap-4 md:grid-cols-2">
                 {FIELDS.map((f) => {
                   const id = `lti-${f}`;
@@ -195,6 +226,9 @@ export function LtiPlatformsSection() {
                     <div className="min-w-0">
                       <p className="text-sm text-[var(--github-text-primary)] break-words">{p.label}</p>
                       <p className="font-mono text-xs text-[var(--github-text-secondary)] break-all">{p.issuer}</p>
+                      <p className="text-xs text-[var(--github-text-secondary)] break-words">
+                        {p.institutionId ? t.ofSchool(schools.find((s) => s.id === p.institutionId)?.name ?? '…') : t.noSchool}
+                      </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                       <Badge variant={p.enabled ? 'pill-emerald' : 'pill-muted'}>{p.enabled ? t.on : t.off}</Badge>

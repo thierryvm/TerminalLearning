@@ -10,6 +10,7 @@ import { Button } from '../ui/button';
 import { UserAvatar } from './UserAvatar';
 import { useLocale } from '../../i18n/locale';
 import { APP_COPY } from '../../i18n/app';
+import { accountName } from '@/lib/accountName';
 import { useLocalizePath } from '../../i18n/useAppLanguage';
 
 /**
@@ -149,8 +150,7 @@ export function UserMenu({ syncStatus, variant = 'card', extraActions, secondary
   // `||` (not `??`) so an empty string ('' from a metadata-less / email-less
   // account) also falls through to the next candidate instead of sticking (code-reviewer).
   const displayName =
-    (user.user_metadata?.full_name as string | undefined)?.trim() ||
-    (user.user_metadata?.user_name as string | undefined)?.trim() ||
+    accountName(user) ||
     user.email?.split('@')[0]?.trim() ||
     t.fallbackName;
 

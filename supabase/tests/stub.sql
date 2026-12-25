@@ -9,6 +9,7 @@ end $$;
 create schema auth; create schema extensions; create schema storage;
 create extension pgcrypto schema extensions;
 create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb default '{}'::jsonb, raw_app_meta_data jsonb default '{}'::jsonb, created_at timestamptz default now(), last_sign_in_at timestamptz, email_confirmed_at timestamptz, confirmation_token text, recovery_token text, email_change_token_new text, email_change text, phone_change text, phone_change_token text, email_change_token_current text, reauthentication_token text, encrypted_password text, aud text, role text, instance_id uuid, is_sso_user boolean default false, deleted_at timestamptz, banned_until timestamptz, phone text, updated_at timestamptz);
+create table auth.identities (id uuid primary key default gen_random_uuid(), user_id uuid not null references auth.users(id) on delete cascade, provider text not null);
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true),'')::uuid $$;
 create function auth.role() returns text language sql stable as $$ select current_setting('request.jwt.claim.role', true) $$;
 create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims', true),''),'{}')::jsonb $$;
