@@ -222,7 +222,7 @@ const fr = {
       <>Un contexte statique de la plateforme (modules, leçons, parcours métier, fonctionnement du terminal simulé — pas de progression personnelle).</>,
       <>Le contexte de la leçon en cours si tu poses la question depuis une leçon (environnement choisi, titre, théorie et énoncé de l'exercice, des données publiques du programme ; ni tes commandes, ni tes essais).</>,
       <>La question que tu tapes, et les derniers messages de la conversation en cours (questions et réponses), pour garder le fil.</>,
-      <>En dehors des questions : si tu demandes le crédit de ta clé OpenRouter dans les paramètres, ta clé est envoyée à OpenRouter, et rien d'autre.</>,
+      <>En dehors des questions : si tu demandes le crédit de ta clé OpenRouter dans les paramètres, ta clé est envoyée à OpenRouter, sans aucune question ni donnée de progression.</>,
     ] as ReactNode[],
     notSentTitle: (<>Données <em>non</em> envoyées</>) as ReactNode,
     notSent: [
@@ -235,7 +235,7 @@ const fr = {
     keyLead: (<>Ta clé API est stockée <B>uniquement sur ce navigateur</B> :</>) as ReactNode,
     key: [
       <><B>Mode par défaut</B> : localStorage en clair (pratique, mais déconseillé pour une clé liée à un moyen de paiement).</>,
-      <><B>Mode chiffré opt-in</B> : IndexedDB + AES-GCM 256 bits + PBKDF2 ≥ 210 000 itérations dérivées d'une passphrase que tu choisis. Recommandé pour les clés payantes. La passphrase est demandée à chaque <em>réouverture</em> du tuteur (jamais persistée — uniquement en mémoire React tant que le panel reste ouvert ; effacée à la fermeture).</>,
+      <><B>Mode chiffré opt-in</B> : IndexedDB + AES-GCM 256 bits + PBKDF2 ≥ 210 000 itérations dérivées d'une passphrase que tu choisis. Recommandé pour les clés payantes. La passphrase est demandée à chaque <em>réouverture</em> du tuteur (jamais persistée — uniquement en mémoire React tant que le panel reste ouvert ; effacée à la fermeture). Les paramètres la redemandent à chaque lecture du crédit, et l'oublient aussitôt.</>,
       <>Tu peux supprimer ta clé à tout moment via le bouton « Oublier ma clé » dans le panel ou la page <C>/app/settings</C>.</>,
     ] as ReactNode[],
     threatTitle: 'Modèle de menace du mode chiffré (transparence)',
@@ -539,7 +539,7 @@ const en: PrivacyCopy = {
       <>Static context about the platform (modules, lessons, career paths, how the simulated terminal works — no personal progress).</>,
       <>The context of the current lesson if you ask the question from a lesson (chosen environment, title, theory and exercise statement, public curriculum data; neither your commands nor your attempts).</>,
       <>The question you type, and the latest messages of the current conversation (questions and answers), to keep the thread.</>,
-      <>Apart from questions: if you ask for the credit of your OpenRouter key in the settings, your key is sent to OpenRouter, and nothing else.</>,
+      <>Apart from questions: if you ask for the credit of your OpenRouter key in the settings, your key is sent to OpenRouter, without any question or progress data.</>,
     ],
     notSentTitle: <>Data <em>not</em> sent</>,
     notSent: [
@@ -552,7 +552,7 @@ const en: PrivacyCopy = {
     keyLead: <>Your API key is stored <B>only in this browser</B>:</>,
     key: [
       <><B>Default mode</B>: localStorage in plain text (handy, but not advised for a key tied to a means of payment).</>,
-      <><B>Opt-in encrypted mode</B>: IndexedDB + AES-GCM 256 bits + PBKDF2 ≥ 210,000 iterations derived from a passphrase you choose. Recommended for paid keys. The passphrase is requested each time the tutor is <em>reopened</em> (never persisted — only in React memory while the panel stays open; erased on closing).</>,
+      <><B>Opt-in encrypted mode</B>: IndexedDB + AES-GCM 256 bits + PBKDF2 ≥ 210,000 iterations derived from a passphrase you choose. Recommended for paid keys. The passphrase is requested each time the tutor is <em>reopened</em> (never persisted — only in React memory while the panel stays open; erased on closing). The settings ask for it again each time the credit is read, and forget it right away.</>,
       <>You can delete your key at any time with the “Forget my key” button in the panel or on the <C>/app/settings</C> page.</>,
     ],
     threatTitle: 'Threat model of the encrypted mode (transparency)',

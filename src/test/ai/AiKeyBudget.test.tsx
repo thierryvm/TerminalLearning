@@ -91,9 +91,40 @@ describe('credit of an OpenRouter key', () => {
     await userEvent.type(field, `${PASSPHRASE}{Enter}`);
     await screen.findByRole('button', { name: 'Actualiser' });
     expect(text(container)).toContain('Reste sur cette clé : 4,00 $');
+    expect(screen.getByRole('button', { name: 'Actualiser' })).toHaveFocus();
     // The passphrase is not kept: a refresh asks for it again, empty.
     await userEvent.click(screen.getByRole('button', { name: 'Actualiser' }));
     expect(screen.getByLabelText(/Ta phrase de passe/)).toHaveValue('');
+  });
+
+  it('forgets the passphrase and gives the focus back when the learner cancels', async () => {
+    await saveKey('openrouter', FAKE_KEY, { encrypt: true, passphrase: PASSPHRASE });
+    page();
+    await userEvent.click(await screen.findByRole('button', { name: 'Voir ce qu’il reste' }));
+    await userEvent.type(screen.getByLabelText(/Ta phrase de passe/), PASSPHRASE);
+    await userEvent.click(screen.getByRole('button', { name: 'Annuler' }));
+    const button = screen.getByRole('button', { name: 'Voir ce qu’il reste' });
+    expect(button).toHaveFocus();
+    await userEvent.click(button);
+    expect(screen.getByLabelText(/Ta phrase de passe/)).toHaveValue('');
+  });
+
+  it('aborts the request at sign-out, and the late answer is not shown', async () => {
+    await saveKey('openrouter', FAKE_KEY);
+    let answer: (r: Response) => void = () => {};
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockImplementation(() => new Promise<Response>((resolve) => (answer = resolve)));
+    const { container } = page();
+    await userEvent.click(await screen.findByRole('button', { name: 'Voir ce qu’il reste' }));
+    await waitFor(() => expect(fetchSpy).toHaveBeenCalledOnce());
+    await act(async () => {
+      await clearAiSessionData();
+      answer(Response.json({ data: { usage: 1, limit: 5, limit_remaining: 4 } }));
+    });
+    expect(fetchSpy.mock.calls[0][1]?.signal?.aborted).toBe(true);
+    await waitFor(() => expect(text(container)).not.toContain('Configurée'));
+    expect(text(container)).not.toContain('Reste sur cette clé');
   });
 
   it('drops the amount when the AI data is cleared at sign-out', async () => {

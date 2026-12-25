@@ -83,6 +83,7 @@ export async function fetchOpenRouterBudget(
     res = await fetch(OPENROUTER_KEY_URL, {
       credentials: 'omit',
       cache: 'no-store',
+      redirect: 'error',
       signal,
       headers: { Authorization: `Bearer ${apiKey}` },
     });

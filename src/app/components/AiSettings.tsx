@@ -35,6 +35,7 @@ import { Button } from './ui/button';
 import { ArrowLeft, Bot, KeyRound, ShieldCheck, Trash2 } from 'lucide-react';
 
 import {
+  AI_SESSION_CLEARED_EVENT,
   forgetKey as kmForgetKey,
   hasKey as kmHasKey,
   isEncrypted as kmIsEncrypted,
@@ -146,6 +147,13 @@ export function AiSettings() {
     // async boundary, so we silence it here with explicit rationale.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void refresh();
+  }, [refresh]);
+
+  // Signed out (this tab or another): the plain keys are gone, show it.
+  useEffect(() => {
+    const onCleared = () => void refresh();
+    window.addEventListener(AI_SESSION_CLEARED_EVENT, onCleared);
+    return () => window.removeEventListener(AI_SESSION_CLEARED_EVENT, onCleared);
   }, [refresh]);
 
   const onForget = useCallback(

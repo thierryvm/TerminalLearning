@@ -4,10 +4,15 @@ import type { Locale } from './locale';
 /** The words of the « Crédit de la clé » block of the AI settings page. */
 export interface AiKeyBudgetCopy {
   show: string;
+  /** Who receives the key, said next to the button. */
+  recipient: string;
   refresh: string;
+  cancel: string;
   loading: string;
   passphraseLabel: string;
   passphraseWrong: string;
+  /** The key is gone (forgotten in another tab, storage blocked). */
+  noKey: string;
   /** Labels before an amount, with their colon. */
   used: string;
   left: string;
@@ -27,10 +32,13 @@ export interface AiKeyBudgetCopy {
 export const AI_KEY_BUDGET_COPY: Record<Locale, AiKeyBudgetCopy> = {
   fr: {
     show: 'Voir ce qu’il reste',
+    recipient: 'Le bouton envoie ta clé à OpenRouter, et à personne d’autre.',
     refresh: 'Actualiser',
+    cancel: 'Annuler',
     loading: 'Lecture du crédit…',
     passphraseLabel: 'Ta phrase de passe, pour lire la clé chiffrée',
     passphraseWrong: 'Cette phrase de passe n’ouvre pas la clé. Vérifie-la et réessaie.',
+    noKey: 'La clé n’est plus lisible dans ce navigateur. Enregistre-la à nouveau.',
     used: 'Utilisé avec cette clé :',
     left: 'Reste sur cette clé :',
     ofLimit: (limit) => `sur un plafond de ${limit}`,
@@ -55,10 +63,13 @@ export const AI_KEY_BUDGET_COPY: Record<Locale, AiKeyBudgetCopy> = {
   },
   en: {
     show: 'See what is left',
+    recipient: 'The button sends your key to OpenRouter, and to nobody else.',
     refresh: 'Refresh',
+    cancel: 'Cancel',
     loading: 'Reading the credit…',
     passphraseLabel: 'Your passphrase, to read the encrypted key',
     passphraseWrong: 'This passphrase does not open the key. Check it and try again.',
+    noKey: 'The key can no longer be read in this browser. Save it again.',
     used: 'Spent with this key:',
     left: 'Left on this key:',
     ofLimit: (limit) => `out of a limit of ${limit}`,

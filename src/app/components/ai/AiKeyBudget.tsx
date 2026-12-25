@@ -7,6 +7,7 @@
  * `key` that changes with the stored key, so an old amount never stays shown.
  */
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { flushSync } from 'react-dom';
 import { ExternalLink, Wallet } from 'lucide-react';
 
 import { AI_SESSION_CLEARED_EVENT, getKey, type Provider } from '@/lib/ai/keyManager';
@@ -24,7 +25,7 @@ import { Button } from '../ui/button';
 const TIMEOUT_MS = 10_000;
 
 type State =
-  | { step: 'idle' | 'passphrase' | 'loading' }
+  | { step: 'idle' | 'loading' }
   | { step: 'done'; budget: KeyBudget }
   | { step: 'error'; message: string };
 
@@ -53,8 +54,11 @@ export function AiKeyBudget({ provider, encrypted }: Props) {
   const t = AI_KEY_BUDGET_COPY[locale];
   const inputId = useId();
   const [state, setState] = useState<State>({ step: 'idle' });
+  /** The passphrase form is open (encrypted key only). */
+  const [asking, setAsking] = useState(false);
   const [passphrase, setPassphrase] = useState('');
   const [wrongPassphrase, setWrongPassphrase] = useState(false);
+  const buttonRef = useRef<HTMLButtonElement>(null);
   const request = useRef<AbortController | null>(null);
 
   useEffect(() => {
@@ -63,6 +67,7 @@ export function AiKeyBudget({ provider, encrypted }: Props) {
       request.current = null;
       setPassphrase('');
       setWrongPassphrase(false);
+      setAsking(false);
       setState({ step: 'idle' });
     };
     window.addEventListener(AI_SESSION_CLEARED_EVENT, clear);
@@ -73,6 +78,7 @@ export function AiKeyBudget({ provider, encrypted }: Props) {
     };
   }, []);
 
+  const loading = state.step === 'loading';
   const billingUrl = BILLING_URLS[provider];
   if (!billingUrl) return null;
 
@@ -94,18 +100,18 @@ export function AiKeyBudget({ provider, encrypted }: Props) {
     setState({ step: 'loading' });
     try {
       const apiKey = await getKey(provider, secret);
-      // Replaced, unmounted or signed out while the key was being read.
+      // Replaced, cancelled, unmounted or signed out while the key was being read.
       if (request.current !== controller) return;
       if (apiKey === null) {
-        if (encrypted) {
+        if (secret !== undefined) {
           setWrongPassphrase(true);
-          setState({ step: 'passphrase' });
+          setState({ step: 'idle' });
         } else {
-          setState({ step: 'error', message: t.errors.unavailable });
+          setState({ step: 'error', message: t.noKey });
         }
         return;
       }
-      setPassphrase('');
+      closeForm();
       const budget = await fetchOpenRouterBudget(apiKey, controller.signal);
       if (request.current === controller) setState({ step: 'done', budget });
     } catch (err) {
@@ -117,34 +123,59 @@ export function AiKeyBudget({ provider, encrypted }: Props) {
     }
   }
 
+  /** Drops the passphrase and gives the focus back to the button that opened the form. */
+  function closeForm() {
+    setPassphrase('');
+    setWrongPassphrase(false);
+    if (!asking) return;
+    flushSync(() => setAsking(false));
+    buttonRef.current?.focus();
+  }
+
   function onShow() {
+    if (loading) return;
     if (encrypted) {
-      setWrongPassphrase(false);
-      setState({ step: 'passphrase' });
+      setState({ step: 'idle' });
+      setAsking(true);
     } else {
       void load();
     }
   }
 
+  function onCancel() {
+    request.current?.abort();
+    request.current = null;
+    setState({ step: 'idle' });
+    closeForm();
+  }
+
   function onUnlock(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (passphrase.length > 0) void load(passphrase);
+    if (passphrase.length > 0 && !loading) void load(passphrase);
   }
 
   const budget = state.step === 'done' ? state.budget : null;
+  const waiting = 'aria-disabled:cursor-wait aria-disabled:opacity-50';
 
   return (
     <div className="mt-3 text-sm">
-      {state.step === 'passphrase' ? (
-        <form onSubmit={onUnlock} className="flex flex-col gap-2">
+      {asking ? (
+        <form
+          onSubmit={onUnlock}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') onCancel();
+          }}
+          className="flex flex-col gap-2"
+        >
           <label htmlFor={inputId} className="text-xs text-[var(--github-text-secondary)]">
             {t.passphraseLabel}
           </label>
           <div className="flex flex-wrap gap-2">
+            {/* Same field as AiPassphrasePrompt, `one-time-code` included: no
+                password manager autofill on a shared computer. */}
             <input
               id={inputId}
               type="password"
-              // Same reason as AiPassphrasePrompt: no password manager autofill.
               autoComplete="one-time-code"
               spellCheck={false}
               autoFocus
@@ -155,16 +186,26 @@ export function AiKeyBudget({ provider, encrypted }: Props) {
               }}
               aria-invalid={wrongPassphrase}
               aria-describedby={wrongPassphrase ? `${inputId}-error` : undefined}
-              className="min-h-11 min-w-0 flex-1 rounded-md border border-[var(--github-border-primary)] bg-[var(--github-bg)] px-3 text-base text-[var(--github-text-primary)] outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 sm:min-h-8 sm:max-w-xs md:text-sm"
+              className="min-h-11 w-full min-w-0 rounded-md border border-[var(--github-border-primary)] bg-[var(--github-bg)] px-3 text-base text-[var(--github-text-primary)] outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 sm:min-h-8 sm:w-72 md:text-sm"
             />
             <Button
               type="submit"
               variant="emerald-soft"
               size="sm"
               disabled={passphrase.length === 0}
-              className="min-h-11 text-xs sm:min-h-8"
+              aria-disabled={loading}
+              className={`min-h-11 text-xs sm:min-h-8 ${waiting}`}
             >
               {t.show}
+            </Button>
+            <Button
+              type="button"
+              variant="ghost-gh"
+              size="sm"
+              onClick={onCancel}
+              className="min-h-11 text-xs sm:min-h-8"
+            >
+              {t.cancel}
             </Button>
           </div>
           {wrongPassphrase && (
@@ -175,21 +216,25 @@ export function AiKeyBudget({ provider, encrypted }: Props) {
         </form>
       ) : (
         <Button
+          ref={buttonRef}
           type="button"
           variant="ghost-gh"
           size="sm"
           // Not `disabled`: it would drop the keyboard focus during the request.
-          onClick={state.step === 'loading' ? undefined : onShow}
-          aria-disabled={state.step === 'loading'}
-          className="min-h-11 text-xs sm:min-h-8"
+          onClick={onShow}
+          aria-disabled={loading}
+          className={`min-h-11 text-xs sm:min-h-8 ${waiting}`}
         >
           <Wallet size={12} aria-hidden="true" />
           {budget ? t.refresh : t.show}
         </Button>
       )}
+      {!budget && (
+        <p className="mt-2 text-xs text-[var(--github-text-secondary)]">{t.recipient}</p>
+      )}
 
       <div aria-live="polite">
-        {state.step === 'loading' && (
+        {loading && (
           <p className="mt-2 text-xs text-[var(--github-text-secondary)]">{t.loading}</p>
         )}
         {budget && (
@@ -211,10 +256,12 @@ export function AiKeyBudget({ provider, encrypted }: Props) {
             ) : (
               <p className="mt-1">{t.noLimit}</p>
             )}
-            <p className="mt-2 text-xs text-[var(--github-text-secondary)]">
-              {budget.limit !== null && `${t.accountNote} `}
+            {budget.limit !== null && (
+              <p className="mt-2 text-xs text-[var(--github-text-secondary)]">{t.accountNote}</p>
+            )}
+            <div className="mt-1 text-xs">
               <BillingLink href={billingUrl} label={t.accountLink} newTab={t.newTab} />
-            </p>
+            </div>
           </>
         )}
       </div>
