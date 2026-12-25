@@ -15,6 +15,16 @@
 
 **L'impact :** la page « Rejoindre une classe » tutoie comme le reste du site, et ne promet plus des « leçons partagées » qui n'existaient pas.
 
+## 🏫 25 décembre 2026 — Un vrai Moodle, et un guide pour s'en sortir seul
+
+*Enseignants · Moodle · français et anglais*
+
+**Le défi :** l'ouverture depuis Moodle était en ligne depuis deux jours, mais personne ne l'avait essayée sur un vrai Moodle. Et rien n'expliquait à une école quoi faire, ni que répondre à un message d'erreur.
+
+**La décision :** un essai sur un Moodle 5.3 de démonstration, puis un pas-à-pas dans le guide des enseignants pour trois personnes : l'administrateur du Moodle, l'enseignant et ses élèves. Sept messages d'erreur y sont expliqués, et un test vérifie qu'ils sont cités comme le site les affiche. L'administrateur du site peut aussi retirer un Moodle inscrit, après confirmation.
+
+**L'impact :** le lancement, la liaison du compte et la note ont fonctionné de bout en bout. Relier un cours à une classe n'a pas encore été essayé sur un vrai Moodle, et aucune école pilote ne s'en sert : le guide le dit.
+
 ## 💳 25 décembre 2026 — Combien reste-t-il sur ma clé ?
 
 *Tuteur IA · paramètres · français et anglais*

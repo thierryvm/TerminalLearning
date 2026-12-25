@@ -930,6 +930,12 @@ Thierry ne voulait pas d'une liste avec une seule famille de modèles. Il avait 
 
 Gemini avait bien répondu. On l'a retiré quand même : son fournisseur interdit les sites que des mineurs peuvent fréquenter, et le nôtre accueille des élèves dès 13 ans. Entre un bon modèle et une porte ouverte aux plus jeunes, le choix a été vite fait.
 
+### Une note dans un vrai carnet (25 décembre 2026)
+
+Le jour de Noël, on a ouvert Terminal Learning depuis un Moodle de démonstration, qui s'efface à chaque heure pile. À quatorze heures, il a mis Thierry dehors en pleine manœuvre. Quelques minutes plus tard, la note d'un élève fictif arrivait dans le carnet.
+
+Puis Thierry a posé les questions qui comptent. Comment sait-on que c'est vraiment un professeur ? Et qui a validé l'école ? Un courriel ne prouve rien. On a donc écrit comment vérifier une école, une seule fois, et un guide pour qu'ensuite personne n'ait besoin de nous écrire toutes les cinq minutes.
+
 ### Le devoir caché (25 décembre 2026)
 
 Thierry voulait que chacun sache quoi faire, quand et pourquoi. On a donc traversé le site en élève puis en enseignant. Le guide de l'enseignant était clair. Le devoir de l'élève, lui, attendait sagement dans son profil, là où personne ne va le matin. Il est maintenant en haut du tableau de bord.

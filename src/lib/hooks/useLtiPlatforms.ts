@@ -93,5 +93,27 @@ export function useLtiPlatforms(enabled: boolean) {
     }
   }, []);
 
-  return { ...state, busy, add, setPlatformEnabled };
+  /**
+   * Deletes a registration. The database cascades to the account links, the
+   * take-over log, the course-to-class links, the record of whom a course already
+   * enrolled and the grade targets (migrations 050-055). Class membership and
+   * progress stay.
+   * RLS lets only a super_admin delete: zero rows back means refused.
+   */
+  const remove = useCallback(async (id: string): Promise<boolean> => {
+    if (!supabase) return false;
+    setBusy(true);
+    try {
+      const { data, error } = await supabase.from('lti_platforms').delete().eq('id', id).select('id');
+      const ok = !error && (data?.length ?? 0) === 1;
+      if (ok) setVersion((v) => v + 1);
+      return ok;
+    } catch {
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  }, []);
+
+  return { ...state, busy, add, setPlatformEnabled, remove };
 }

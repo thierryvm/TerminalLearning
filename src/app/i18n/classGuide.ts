@@ -9,6 +9,7 @@ import { CLASS_GUIDE_PATH } from './classGuideLink';
 import type { Locale } from './locale';
 import type { PageSeo } from '../data/pageSeo';
 import { localizePath } from './paths';
+import { CLASS_GUIDE_MOODLE, type MoodleGuideCopy } from './classGuideMoodle';
 
 export interface GuideStep {
   when: string;
@@ -27,6 +28,7 @@ export interface ClassGuideCopy {
   intro: string;
   ways: { title: string; intro: string; items: { title: string; what: string; when: string; why: string }[] };
   steps: { title: string; intro: string; items: GuideStep[] };
+  moodle: MoodleGuideCopy;
   students: { title: string; intro: string; items: { title: string; body: string }[] };
   good: { title: string; items: { title: string; body: string }[] };
   cta: { title: string; body: string; request: string; path: string };
@@ -107,6 +109,7 @@ const fr: ClassGuideCopy = {
       },
     ],
   },
+  moodle: CLASS_GUIDE_MOODLE.fr,
   students: {
     title: 'Ce que tu peux dire à tes élèves',
     intro: 'Quatre phrases à projeter ou à copier dans ta consigne.',
@@ -125,7 +128,7 @@ const fr: ClassGuideCopy = {
       { title: 'Ce que le suivi ne prouve pas', body: '« Vérifiée par le serveur » veut dire que les commandes donnent bien le bon résultat, pas que l’élève a trouvé seul. Pour une note, regarde-le travailler.' },
       { title: 'Les épreuves des parcours', body: 'Tes élèves peuvent les passer pour se tester. Leur résultat ne s’affiche pas encore dans ta classe : demande-leur de te le montrer.' },
       { title: 'Ouvrir une leçon plus loin', body: 'Les modules s’ouvrent dans l’ordre. Si ton cours commence ailleurs, l’élève clique sur « Tout débloquer » dans son tableau de bord.' },
-      { title: 'Ton école utilise Moodle, ou a plusieurs enseignants', body: 'Le lien avec Moodle est en phase d’essai, et un espace établissement s’ouvre sur demande. Écris-nous avec « Aide & feedback », dans le menu de l’application.' },
+      { title: 'Ton école a plusieurs enseignants', body: 'Un espace établissement s’ouvre sur demande. Écris-nous avec « Aide & feedback », dans le menu de l’application.' },
     ],
   },
   cta: {
@@ -211,6 +214,7 @@ const en: ClassGuideCopy = {
       },
     ],
   },
+  moodle: CLASS_GUIDE_MOODLE.en,
   students: {
     title: 'What you can tell your students',
     intro: 'Four sentences to show on screen or copy into your instructions.',
@@ -229,7 +233,7 @@ const en: ClassGuideCopy = {
       { title: 'What the tracking does not prove', body: '“Verified by the server” means the commands do give the right result, not that the student found them alone. For a mark, watch them work.' },
       { title: 'The exams of the paths', body: 'Your students can take them to test themselves. Their result does not show in your class yet: ask them to show it to you.' },
       { title: 'Opening a later lesson', body: 'Modules open in order. If your course starts elsewhere, the student clicks “Unlock everything” on their dashboard.' },
-      { title: 'Your school uses Moodle, or has several teachers', body: 'The link with Moodle is being tried out, and a school space opens on request. Write to us with “Help & feedback”, in the application’s menu.' },
+      { title: 'Your school has several teachers', body: 'A school space opens on request. Write to us with “Help & feedback”, in the application’s menu.' },
     ],
   },
   cta: {

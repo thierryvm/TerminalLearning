@@ -930,6 +930,12 @@ Thierry did not want a list with a single family of models. He also had a questi
 
 Gemini had answered well. We removed it anyway: its provider forbids sites that minors may visit, and ours welcomes learners from 13. Between a good model and a door open to the youngest, the choice was quickly made.
 
+### A grade in a real gradebook (25 December 2026)
+
+On Christmas Day, we opened Terminal Learning from a demonstration Moodle, which wipes itself every hour on the hour. At two in the afternoon, it threw Thierry out mid-task. A few minutes later, the grade of a fictional student arrived in the gradebook.
+
+Then Thierry asked the questions that matter. How do we know it is really a teacher? And who approved the school? An email proves nothing. So we wrote down how to check a school, only once, and a guide so that afterwards nobody needs to write to us every five minutes.
+
 ### The hidden assignment (25 December 2026)
 
 Thierry wanted everyone to know what to do, when and why. So we walked through the site as a student, then as a teacher. The teacher's guide was clear. The student's assignment sat quietly on the profile page, where nobody goes in the morning. It is now at the top of the dashboard.

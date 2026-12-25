@@ -16,6 +16,8 @@ import { localizeCareerPath } from '../app/i18n/careerPaths';
 import { CLASS_GUIDE_COPY, classGuideSeo } from '../app/i18n/classGuide';
 import { CLASS_GUIDE_LINK, CLASS_GUIDE_PATH } from '../app/i18n/classGuideLink';
 import { LocaleProvider, type Locale } from '../app/i18n/locale';
+import { LTI_COPY, LTI_COURSE_COPY, LTI_PROFILE_COPY } from '../app/i18n/lti';
+import { CLASS_GUIDE_MOODLE } from '../app/i18n/classGuideMoodle';
 import { hasEnglish, localizePath } from '../app/i18n/paths';
 import { TEACHER_COPY } from '../app/i18n/teacher';
 import { TEACHER_GUIDE_COPY } from '../app/i18n/teacherGuide';
@@ -53,11 +55,27 @@ describe("teachers' guide", () => {
       ACCOUNT_COPY[locale].teaching.iAmTeacher, teacher.classes.heading, teacher.classes.create, guide.stepActions[0],
       devoirs.heading, devoirs.give, devoirs.myHeading, localizeCareerPath(PATH, locale).title, teacher.classPage.stalled,
       teacher.evaluation.column, teacher.classPage.exportCsv, APP_COPY[locale].dashboard.freeAccess.offAction, APP_COPY[locale].sidebar.help,
+      LTI_COPY[locale].link, LTI_PROFILE_COPY[locale].heading, LTI_PROFILE_COPY[locale].unlink,
       // Said by the class table as « dont 3 vérifiées par le serveur ».
       locale === 'fr' ? 'Vérifiée par le serveur' : 'Verified by the server',
     ];
     expect([...new Set(quoted)].sort()).toEqual([...new Set(onScreen)].sort());
     expect(teacher.classPage.verified(1)).toContain(locale === 'fr' ? 'vérifiée par le serveur' : 'verified by the server');
+  });
+
+  it.each(LOCALES)('quotes Moodle messages exactly as the site shows them (%s)', (locale) => {
+    const oidc = readFileSync('src/lib/lti/oidc.ts', 'utf-8');
+    const shown = [
+      ...Object.values(LTI_COPY[locale].errors),
+      ...Object.values(LTI_COURSE_COPY[locale]).filter((v): v is string => typeof v === 'string'),
+    ];
+    const items = CLASS_GUIDE_MOODLE[locale].problems.items;
+    expect(items.length).toBeGreaterThan(0);
+    for (const { message } of items) {
+      expect(shown.some((s) => s.startsWith(message)) || oidc.includes(message), message).toBe(true);
+    }
+    renderIn(locale);
+    for (const { message } of items) expect(screen.getByText(message, { exact: false })).toBeInTheDocument();
   });
 
   it('has its own address in each language, served prerendered and in the sitemap', () => {
