@@ -139,17 +139,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // caller navigates — a fire-and-forget revoke let autoRefreshToken restore
     // the session on the next page (incident detail in the commit message +
     // ticket). Bounded by a timeout so a hung network never leaves signOut
-    // pending: gotrue-js removes the local token before its network call, so
-    // proceeding on timeout is safe. scope:'global' is required for OAuth.
+    // pending. scope:'global' is required for OAuth, but the SDK then keeps the
+    // session on the device when the request fails: the next page would sign the
+    // learner back in, on a computer they believe they have left. `local`
+    // removes it before any request.
     try {
       const { supabase } = await supabaseLoader;
       if (!supabase) return;
-      await Promise.race([
-        supabase.auth.signOut({ scope: 'global' }).then(({ error }) => {
-          if (error) console.error('[auth] signOut revocation failed:', error.message);
-        }),
-        new Promise<void>((resolve) => setTimeout(resolve, 4000)),
-      ]);
+      const revoke = async (scope: 'global' | 'local'): Promise<boolean> => {
+        try {
+          const { error } = await supabase.auth.signOut({ scope });
+          if (error) console.error(`[auth] signOut (${scope}) failed:`, error.message);
+          return !error;
+        } catch (err) {
+          console.error(`[auth] signOut (${scope}) threw (non-fatal):`, err);
+          return false;
+        }
+      };
+      const tooLong = () => new Promise<false>((resolve) => setTimeout(() => resolve(false), 4000));
+      if (!(await Promise.race([revoke('global'), tooLong()]))) {
+        await Promise.race([revoke('local'), tooLong()]);
+      }
     } catch (err) {
       console.error('[auth] signOut revocation threw (non-fatal):', err);
     }

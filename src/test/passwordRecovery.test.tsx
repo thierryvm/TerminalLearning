@@ -271,6 +271,20 @@ describe('two people on one computer', () => {
   });
 });
 
+describe('signing out', () => {
+  it.each([
+    ['the service is down', () => json({ message: 'down' }, 500)],
+    ['the network is gone', () => { throw new TypeError('Failed to fetch'); }],
+  ])('leaves no session on the device even when %s', async (_case, answer) => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    answers['/logout'] = answer;
+    keepVerifier('/recovery');
+    await open('/auth/callback?code=abc');
+    fireEvent.click(await screen.findByRole('button', { name: T.reset.signOut }));
+    await waitFor(() => expect(localStorage.getItem('sb-localhost-auth-token')).toBeNull());
+  });
+});
+
 describe('a link that does not open the account', () => {
   it('takes the unused code off the screen', async () => {
     await open('/auth/callback?code=abc');
