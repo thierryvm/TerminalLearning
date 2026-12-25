@@ -2,13 +2,13 @@
 
 > **Audience** : décideurs pédagogiques, admins LMS (Smartschool / Moodle / Canvas), institutions publiques (AVIQ, Forem, Bruxelles Formation, CFA, EFP, hautes écoles, secondaires).
 
-> **Statut au 24 décembre 2026** : 🟡 **ouvert, en phase d'essai**. L'intégration Moodle (LTI 1.3) est active en production depuis le 23 décembre 2026, pour les Moodle inscrits par l'administrateur. L'essai complet sur un vrai Moodle reste à faire : une école qui veut essayer se signale d'abord (voir Contact). Ce guide décrit ce qui existe et ce qui manque. Il remplace une version antérieure qui annonçait une V1 pour le 10 juin 2026 : cette V1 n'a pas été livrée.
+> **Statut au 25 décembre 2026** : 🟡 **ouvert, en phase d'essai**. L'intégration Moodle (LTI 1.3) est active en production depuis le 23 décembre 2026, pour les Moodle inscrits par l'administrateur. Le 25 décembre 2026, le lancement, la liaison du compte et le retour de la note ont fonctionné sur un vrai Moodle 5.3 de démonstration. Relier un cours à une classe n'y a pas été essayé, et aucune école pilote ne s'en sert encore. Ce guide décrit ce qui existe et ce qui manque. Il remplace une version antérieure qui annonçait une V1 pour le 10 juin 2026 : cette V1 n'a pas été livrée.
 
 ---
 
 ## En 30 secondes
 
-Terminal Learning est un **outil pédagogique spécialisé** (pas un LMS). Le but de LTI 1.3 : que vos élèves ouvrent Terminal Learning depuis Smartschool, Moodle ou Canvas, sans second mot de passe, et que leurs résultats remontent dans votre carnet de notes.
+Terminal Learning est un **outil pédagogique spécialisé** (pas un LMS). Le but de LTI 1.3 : que vos élèves ouvrent Terminal Learning depuis Smartschool, Moodle ou Canvas, en reliant une seule fois leur compte, et que leurs résultats remontent dans votre carnet de notes.
 
 **Aujourd'hui, sans LTI**, un enseignant peut déjà créer une classe dans Terminal Learning, y inviter ses élèves avec un code, suivre leurs leçons (dont celles vérifiées par le serveur), leur donner des devoirs et noter leur travail.
 
@@ -18,11 +18,11 @@ Terminal Learning est un **outil pédagogique spécialisé** (pas un LMS). Le bu
 |---|---|---|
 | Connexion depuis Moodle (`/api/lti/login`, `/api/lti/launch`) | 🟡 Ouverte, en essai | Connexion OIDC, signature RS256 vérifiée avec les clés du Moodle inscrit, anti-rejeu, ticket signé à usage unique. Un Moodle non inscrit est refusé. |
 | Liaison du compte et du cours (`/app/lti`) | 🟡 Ouverte, en essai | L'élève relie une fois son compte Moodle à son compte Terminal Learning ; l'enseignant relie son cours Moodle à une de ses classes. |
-| Renvoi des notes (AGS) | 🟡 Ouvert, en essai | Après chaque leçon vérifiée par le serveur, la note « leçons vérifiées / toutes les leçons du cours » part vers la colonne de l'activité dans le carnet de notes Moodle. |
+| Renvoi des notes (AGS) | 🟡 Ouvert, en essai | Après chaque leçon vérifiée par le serveur, la note « leçons vérifiées / toutes les leçons du site » part vers la colonne de l'activité dans le carnet de notes Moodle. |
 | Inscription d'un Moodle (panneau administrateur) | 🟡 Ouverte, en essai | Le super administrateur inscrit le Moodle d'une école (adresse, identifiant client, identifiant de déploiement) et l'active ; le panneau donne les valeurs à coller dans Moodle. |
 | Liste des élèves (NRPS), Deep Linking | 🔴 Pas commencé | — |
 
-> **Pour l'enseignant** : créez **une seule** activité Terminal Learning pour tout le cours. Chaque activité reçoit la note de tout le cours, pas celle d'un module. La note bouge au fil des leçons vérifiées : elle est provisoire tant que l'élève n'a pas tout fini, et le total suit le nombre de leçons du site.
+> **Pour l'enseignant** : créez **une seule** activité Terminal Learning pour tout le cours. La note porte sur tout le site, pas sur un module, et seules les deux activités ouvertes le plus récemment par l'élève la reçoivent. Elle part à la première leçon vérifiée après la liaison, puis bouge à chaque leçon vérifiée. La leçon qui exécute Python dans le navigateur ne peut pas être vérifiée par le serveur : la note n'atteint donc pas tout à fait 100 %.
 
 ## Ordre de construction
 
@@ -47,19 +47,30 @@ Aucune date n'est promise : le projet est maintenu bénévolement par une seule 
 | **Google Classroom**, **Microsoft Teams Education** | ❌ Hors LTI 1.3 | Ces plateformes n'exposent pas LTI |
 | LTI 1.1, SCORM | ❌ Jamais | Standards remplacés par LTI 1.3 |
 
-> **Ne configurez rien dans votre Moodle avant de nous avoir contactés.** L'inscription se fait à deux : vous donnez l'adresse, l'identifiant client et l'identifiant de déploiement de votre Moodle, et l'administrateur de Terminal Learning vous donne les valeurs à y coller.
+> **Le pas-à-pas est sur le site** : [terminallearning.dev/guide-enseignant](https://terminallearning.dev/guide-enseignant), section « Ton école utilise Moodle ». Il donne les valeurs à coller dans Moodle, ce que font l'administrateur, l'enseignant et les élèves, et le sens des messages d'erreur les plus courants.
+
+### Comment une école est vérifiée
+
+Un courriel ne prouve rien à lui seul. Avant d'activer un Moodle, l'administrateur de Terminal Learning contrôle :
+
+1. **toujours**, par un appel au numéro public de l'école, trouvé sur son site et non dans la demande, que la personne qui écrit gère bien le Moodle ;
+2. que l'adresse du Moodle est sur le domaine officiel de l'école ou, pour un Moodle hébergé ailleurs, que l'école la confirme pendant cet appel.
+
+Terminal Learning ne demande jamais de mot de passe, de compte administrateur ni de clé privée.
+
+L'école est vérifiée une fois. Ensuite, un Moodle inscrit peut être désactivé ou retiré du panneau administrateur. Le retrait efface les liaisons de comptes et de cours, l'envoi des notes et l'historique des réparations de liens de cette école ; pour suspendre une école, la désactiver suffit. Les notes déjà arrivées dans Moodle, les classes et la progression des élèves restent.
 
 ---
 
 ## Sécurité
 
-Ces contrôles sont écrits dans `src/lib/lti/verifyJwt.ts` et appliqués à chaque lancement :
+Ces contrôles sont écrits dans `src/lib/lti/` et la base, et appliqués à chaque lancement :
 
 1. **Signature RS256** — clé publique du LMS récupérée via son JWKS, jamais transmise par l'élève ; `alg=none` et HMAC rejetés
 2. **Émetteur (`iss`)** — seuls les Moodle inscrits au registre (`lti_platforms`), sans joker
 3. **Audience (`aud`)** — doit correspondre au `client_id` provisionné
 4. **Expiration (`exp`) et émission (`iat`)** — tolérance d'horloge de 30 secondes
-5. **Anti-rejeu (`jti`)** — mémoire + contrainte `UNIQUE` en base
+5. **Anti-rejeu (`nonce`)** — lié au navigateur par un cookie signé et retenu en mémoire ; le ticket de liaison ne sert qu'une fois, contrôlé en base
 6. **Deployment ID** obligatoire, **Target Link URI** limitée à `terminallearning.dev` (pas de redirection ouverte)
 
 Audit : `.claude/agents/lti-auditor.md`, obligatoire avant toute PR LTI.
@@ -68,7 +79,7 @@ Audit : `.claude/agents/lti-auditor.md`, obligatoire avant toute PR LTI.
 
 - **Clés JWKS** : récupérées côté serveur (fonction Vercel), jamais par le navigateur. Pas d'extension CSP `connect-src` nécessaire.
 - **Hébergement** : Supabase en `eu-west-1` (Irlande), fonctions Vercel en région européenne.
-- **Données partagées avec le LMS** : uniquement, pour un cours relié, le score de l'élève (leçons vérifiées sur le total) et son identifiant Moodle, envoyés à la colonne du carnet de notes de l'activité, sur le serveur Moodle de l'école et nulle part ailleurs.
+- **Données partagées avec le LMS** : uniquement, pour un élève qui a relié son compte (que le cours soit relié à une classe ou non), le score de l'élève (leçons vérifiées sur le total) et son identifiant Moodle, envoyés à la colonne du carnet de notes de l'activité, sur le serveur Moodle de l'école et nulle part ailleurs.
 - **Mineurs** : pas de compte sous 13 ans (âge du consentement numérique en Belgique).
 
 ---
@@ -76,5 +87,5 @@ Audit : `.claude/agents/lti-auditor.md`, obligatoire avant toute PR LTI.
 ## Contact
 
 - **Issues techniques** : github.com/thierryvm/TerminalLearning/issues
-- **École intéressée par le pilote LTI** : ouvrir une issue GitHub ou passer par le formulaire de support de l'application
+- **École intéressée par le pilote LTI** : « Aide & feedback » dans l'application, une fois connecté (pas d'issue GitHub : elles sont publiques)
 - **Tarification** : Terminal Learning est **gratuit pour les écoles**. Open source MIT.

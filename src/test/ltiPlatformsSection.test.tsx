@@ -17,15 +17,20 @@ const { LtiPlatformsSection } = await import('@/app/components/admin/LtiPlatform
 
 const SCHOOL = { id: 'p1', label: 'École A', issuer: 'https://moodle.a.be', clientId: 'c1', deploymentIds: ['1'], enabled: false };
 
-function renderSection(locale: Locale, platforms = [SCHOOL], add = vi.fn(async (): Promise<LtiPlatformError | null> => null)) {
+function renderSection(
+  locale: Locale,
+  platforms = [SCHOOL],
+  add = vi.fn(async (): Promise<LtiPlatformError | null> => null),
+  remove = vi.fn(async (_id: string) => true),
+) {
   const setPlatformEnabled = vi.fn(async () => true);
-  hook.state = { loading: false, failed: false, platforms, busy: false, add, setPlatformEnabled };
+  hook.state = { loading: false, failed: false, platforms, busy: false, add, setPlatformEnabled, remove };
   render(
     <LocaleProvider locale={locale}>
       <LtiPlatformsSection />
     </LocaleProvider>,
   );
-  return { add, setPlatformEnabled };
+  return { add, setPlatformEnabled, remove };
 }
 
 function fill(locale: Locale, values: Record<'label' | 'moodleUrl' | 'clientId' | 'deploymentId', string>) {
@@ -75,6 +80,41 @@ describe('Moodle registration rules', () => {
 
 describe.each(['fr', 'en'] as const)('LtiPlatformsSection (%s)', (locale) => {
   const t = LTI_ADMIN_COPY[locale];
+
+  it('removes a Moodle only after an explicit confirmation', async () => {
+    const { remove } = renderSection(locale);
+    fireEvent.click(screen.getByRole('button', { name: t.removeLabel(SCHOOL.label) }));
+    expect(remove).not.toHaveBeenCalled();
+    expect(screen.getByText(t.removeConfirm(SCHOOL.label))).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: t.removeNo })).toHaveFocus();
+    fireEvent.click(screen.getByRole('button', { name: t.removeNo }));
+    expect(screen.getByRole('button', { name: t.removeLabel(SCHOOL.label) })).toHaveFocus();
+    expect(screen.queryByText(t.removeConfirm(SCHOOL.label))).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: t.removeLabel(SCHOOL.label) }));
+    fireEvent.click(screen.getByRole('button', { name: t.removeYes }));
+    await waitFor(() => expect(remove).toHaveBeenCalledWith('p1'));
+    expect(await screen.findByText(t.removed(SCHOOL.label))).toHaveFocus();
+  });
+
+  it('cannot pretend to cancel a removal already sent', () => {
+    renderSection(locale);
+    fireEvent.click(screen.getByRole('button', { name: t.removeLabel(SCHOOL.label) }));
+    hook.state = { ...(hook.state as object), busy: true };
+    // Any state change re-renders the section with the busy hook.
+    fireEvent.change(screen.getByLabelText(t.fields.label.label), { target: { value: 'x' } });
+    const cancel = screen.getByRole('button', { name: t.removeNo });
+    expect(cancel).toHaveAttribute('aria-disabled', 'true');
+    fireEvent.click(cancel);
+    expect(screen.getByText(t.removeConfirm(SCHOOL.label))).toBeInTheDocument();
+  });
+
+  it('says so when the removal is refused', async () => {
+    renderSection(locale, [SCHOOL], undefined, vi.fn(async () => false));
+    fireEvent.click(screen.getByRole('button', { name: t.removeLabel(SCHOOL.label) }));
+    fireEvent.click(screen.getByRole('button', { name: t.removeYes }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(t.removeFailed);
+    expect(screen.getByRole('button', { name: t.removeLabel(SCHOOL.label) })).toHaveFocus();
+  });
 
   it('lists the registered Moodle and turns one on', async () => {
     const { setPlatformEnabled } = renderSection(locale);

@@ -5,6 +5,16 @@
 
 ---
 
+## 🏫 25 December 2026 — A real Moodle, and a guide to manage alone
+
+*Teachers · Moodle · French and English*
+
+**The challenge:** opening from Moodle had been online for two days, but nobody had tried it on a real Moodle. And nothing told a school what to do, or how to answer an error message.
+
+**The decision:** a trial on a demonstration Moodle 5.3, then a step-by-step in the teachers' guide for three people: the Moodle administrator, the teacher and their students. Seven error messages are explained there, and a test checks that they are quoted as the site shows them. The site administrator can also remove a registered Moodle, after a confirmation.
+
+**The impact:** the launch, the account link and the grade worked from end to end. Linking a course to a class has not been tried on a real Moodle yet, and no pilot school uses it: the guide says so.
+
 ## 💳 25 December 2026 — How much is left on my key?
 
 *AI tutor · settings · French and English*
