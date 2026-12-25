@@ -43,7 +43,7 @@ const fr: MoodleGuideCopy = {
         'Choisis la version LTI 1.3 et le type de clé URL du jeu de clés, puis colle les quatre adresses de l’encadré.',
         'Affiche l’outil dans le sélecteur d’activités et ouvre-le dans une nouvelle fenêtre. Pour les services, garde seulement la synchronisation des notes. Ne partage jamais le nom ni l’adresse e-mail des participants : Terminal Learning n’en a pas besoin.',
         'Enregistre, puis ouvre les détails de configuration de l’outil. Crée un compte gratuit sur Terminal Learning et envoie-nous avec « Aide & feedback » : ton nom, ta fonction, l’école, l’adresse du Moodle, l’identifiant client et l’identifiant de déploiement.',
-        'Nous appelons l’école à son numéro public pour confirmer la demande, puis nous activons ton Moodle. Avant ça, chaque lancement est refusé. Nous ne demandons jamais de mot de passe, de compte administrateur ni de clé privée.',
+        'Nous envoyons un code à l’adresse e-mail officielle affichée sur le site de l’école. Renvoie-nous ce code avec « Aide & feedback », depuis le même compte : nous activons alors ton Moodle. Avant ça, chaque lancement est refusé. Nous ne demandons jamais de mot de passe, de compte administrateur ni de clé privée.',
       ],
     },
     {
@@ -101,7 +101,7 @@ const en: MoodleGuideCopy = {
         'Choose LTI version 1.3 and the Keyset URL key type, then paste the four addresses from the box.',
         'Show the tool in the activity chooser and open it in a new window. For services, keep only grade synchronisation. Never share participants’ names or email addresses: Terminal Learning does not need them.',
         'Save, then open the tool’s configuration details. Create a free account on Terminal Learning and send us with “Help & feedback”: your name, your role, the school, the Moodle address, the client ID and the deployment ID.',
-        'We call the school on its public number to confirm the request, then we turn your Moodle on. Until then, every launch is refused. We never ask for a password, an administrator account or a private key.',
+        'We send a code to the official email address shown on the school’s website. Send us that code back with “Help & feedback”, from the same account: we then turn your Moodle on. Until then, every launch is refused. We never ask for a password, an administrator account or a private key.',
       ],
     },
     {
