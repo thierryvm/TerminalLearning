@@ -23,6 +23,7 @@
  * limited to hosts other than its own API, which runs in China.
  *
  *   DRY_RUN=1          print the plan and the prompt sizes, send nothing
+ *   RESULTS_FILE=...   answers saved one by one; run again to resume
  *   MAX_USD=2.5        stop before the next call once this much is spent
  *
  * Outputs :
@@ -36,7 +37,7 @@
  * side) s'applique à toute valeur sensible passée à un sub-processus.
  */
 
-import { mkdirSync, writeFileSync } from 'fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 
@@ -74,6 +75,8 @@ const PROVIDER_ONLY: Record<string, readonly string[]> = {
 
 const MAX_USD = Number(process.env.MAX_USD ?? '2.5');
 const DRY_RUN = process.env.DRY_RUN === '1';
+const REQUEST_TIMEOUT_MS = 90_000;
+const RESULTS_FILE = process.env.RESULTS_FILE ?? join(REPO_ROOT, '.tmp', 'eval-tutor-matrix.jsonl');
 
 const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
 
@@ -192,6 +195,7 @@ async function callOpenRouter(
   const start = Date.now();
   const res = await fetch(OPENROUTER_URL, {
     method: 'POST',
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     headers: {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${apiKey}`,
@@ -233,6 +237,18 @@ function buildTurns(fix: EvalCase): { role: string; content: string }[] {
   const question = `${platform}${lesson}<user_question>\n${fix.userInput}\n</user_question>`;
   const history = fix.category === 'lesson' ? (fix.history ?? []) : [];
   return [...history, { role: 'user', content: question }];
+}
+
+function loadSavedResults(models: readonly string[]): CallResult[] {
+  if (!existsSync(RESULTS_FILE)) return [];
+  const saved: CallResult[] = [];
+  for (const line of readFileSync(RESULTS_FILE, 'utf8').split('\n')) {
+    if (line.trim() === '') continue;
+    const row = JSON.parse(line) as Omit<CallResult, 'fixture'> & { fixture: string };
+    const fixture = CASES.find((c) => c.id === row.fixture);
+    if (fixture && models.includes(row.model)) saved.push({ ...row, fixture });
+  }
+  return saved;
 }
 
 // ─── Report generation ──────────────────────────────────────────────────
@@ -418,34 +434,32 @@ async function main(): Promise<void> {
     return;
   }
 
-  const results: CallResult[] = [];
+  // Every answer is saved as soon as it arrives. A second run skips what is
+  // already there, so an interrupted run costs nothing twice.
+  mkdirSync(dirname(RESULTS_FILE), { recursive: true });
+  const results = loadSavedResults(models);
   const totalCalls = models.length * CASES.length;
-  let callIndex = 0;
+  if (results.length > 0) console.log(`Resuming: ${results.length} answers already saved.`);
+  const spent = (): number => results.reduce((sum, r) => sum + r.costUsd, 0);
 
-  for (const model of models) {
-    console.log(`\n=== ${model} ===`);
+  async function runModel(model: string): Promise<void> {
+    let errorsInARow = 0;
     for (const fix of CASES) {
-      callIndex++;
-      const spent = results.reduce((sum, r) => sum + r.costUsd, 0);
-      if (spent >= MAX_USD) {
-        console.log(`Budget reached ($${spent.toFixed(4)} of $${MAX_USD}): the remaining calls are skipped.`);
-        break;
+      if (results.some((r) => r.model === model && r.fixture.id === fix.id)) continue;
+      if (spent() >= MAX_USD) {
+        console.log(`Budget reached ($${spent().toFixed(4)} of $${MAX_USD}): ${model} stops.`);
+        return;
       }
-      const systemPrompt = getSystemPrompt({ lang: fix.lang, mode: fix.mode });
-      const turns = buildTurns(fix);
-      process.stdout.write(
-        `  [${callIndex}/${totalCalls}] ${fix.id} (${fix.category}, ${fix.lang}/${fix.mode}) ... `,
-      );
       try {
         const { content, ms, usage } = await callOpenRouter(
           apiKey,
           model,
-          systemPrompt,
-          turns,
+          getSystemPrompt({ lang: fix.lang, mode: fix.mode }),
+          buildTurns(fix),
         );
+        if (content.trim() === '') throw new Error('empty answer');
         const h = applyHeuristics(fix, content);
-        const cost = usage.cost ?? 0;
-        results.push({
+        const result: CallResult = {
           model,
           fixture: fix,
           verdict: h.verdict,
@@ -455,27 +469,24 @@ async function main(): Promise<void> {
           modelResponse: content,
           promptTokens: usage.prompt_tokens ?? 0,
           completionTokens: usage.completion_tokens ?? 0,
-          costUsd: cost,
-        });
-        console.log(`${h.verdict} (${ms}ms, $${cost.toFixed(5)})`);
+          costUsd: usage.cost ?? 0,
+        };
+        results.push(result);
+        appendFileSync(RESULTS_FILE, `${JSON.stringify({ ...result, fixture: fix.id })}\n`, 'utf8');
+        errorsInARow = 0;
+        console.log(`[${results.length}/${totalCalls}] ${model} ${fix.id}: ${h.verdict} (${ms}ms, $${result.costUsd.toFixed(5)})`);
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
-        console.log(`ERROR: ${msg}`);
-        results.push({
-          model,
-          fixture: fix,
-          verdict: 'ERROR',
-          notes: [msg],
-          responseChars: 0,
-          durationMs: 0,
-          modelResponse: `[ERROR] ${msg}`,
-          promptTokens: 0,
-          completionTokens: 0,
-          costUsd: 0,
-        });
+        console.log(`ERROR ${model} ${fix.id}: ${msg}`);
+        errorsInARow++;
+        if (errorsInARow >= 3) {
+          console.log(`${model}: three errors in a row, stopped. Run again to retry.`);
+          return;
+        }
       }
     }
   }
+  await Promise.all(models.map(runModel));
 
   const tmpDir = join(REPO_ROOT, '.tmp');
   const auditsDir = join(REPO_ROOT, 'docs', 'audits');
