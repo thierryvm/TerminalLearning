@@ -102,8 +102,7 @@ export function heroSvg({ title, highlight, subtitle, footer, emblem, terminals 
   ${Object.keys(WINDOWS).map((os) => terminal(terminals.find((t) => t.os === os))).join('\n  ')}
   <g transform="translate(${EMBLEM.x} ${EMBLEM.y}) scale(${EMBLEM.size / 64})" fill="none" stroke-linecap="round" stroke-linejoin="round">
     <path d="${shape}" stroke="url(#emblem)" stroke-width="5" filter="url(#soft)"/>
-    <path d="${shape}" fill="#0b0f16" fill-opacity="0.94"/>
-    <path d="${shape}" fill="url(#emblem)" fill-opacity="0.2" stroke="url(#emblem)" stroke-width="2.6"/>
+    <path d="${shape}" fill="#0d1117" stroke="url(#emblem)" stroke-width="2.6"/>
     <path d="${mark}" stroke="#ffffff" stroke-width="3.6"/>
   </g>
   <text x="${LEFT}" y="578" font-family="${MONO}" font-size="21" fill="#9da7b3">${esc(footer)}</text>
