@@ -91,6 +91,8 @@ const fr = {
     available: 'Disponible',
     inProgress: 'En cours',
     later: 'Plus tard',
+    showMore: (n: number) => (n === 1 ? 'Voir le dernier point' : `Voir les ${n} autres`),
+    showLess: 'Réduire la liste',
   },
   about: {
     badge: 'Projet bénévole · Belgique',
@@ -277,6 +279,8 @@ const en: LandingCopy = {
     available: 'Available',
     inProgress: 'In progress',
     later: 'Later',
+    showMore: (n: number) => (n === 1 ? 'Show the last one' : `Show the ${n} others`),
+    showLess: 'Show fewer',
   },
   about: {
     badge: 'Volunteer project · Belgium',
