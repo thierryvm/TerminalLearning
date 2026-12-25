@@ -56,6 +56,9 @@ describe('conditions', () => {
     expect(play(ID, env, ['[ -f sauvegarde.zip ] && echo OK || echo ABSENT']).index).toBe(1);
     expect(play(ID, env, ['echo ABSENT']).index).toBe(0);
     expect(play(ID, env, ['echo "sauvegarde.zip [ OK ABSENT"']).index).toBe(0);
+    const swapped = play(ID, env, ['[ -f sauvegarde.zip ] && echo ABSENT || echo OK']);
+    expect(swapped.index).toBe(0);
+    expect(swapped.warn).toContain('inversées');
   });
   it('shows the way out when the file was made too early', () => {
     const early = play(ID, 'linux', ['touch sauvegarde.zip', GOOD, 'bash verifier.sh']);

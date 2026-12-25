@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { withAccount } from '@/app/data/commands/account';
 import { createInitialState, processCommand, type TerminalEnv } from '@/app/data/terminalEngine';
 
 /** Expected values captured in GNU bash 5.2 on Ubuntu 24.04, as an ordinary account. */
@@ -10,7 +11,7 @@ function run(env: TerminalEnv, ...commands: string[]): string {
     state = out.newState;
     text = out.lines.map((l) => l.text).join('\n');
   }
-  return text;
+  return text.replace(/^\[sudo\] password for .*\n?/, '');
 }
 
 describe('system files of the simulated machine', () => {
@@ -33,5 +34,23 @@ describe('system files of the simulated machine', () => {
     expect(run('macos', 'cat /etc/hosts')).toContain('broadcasthost');
     expect(run('macos', 'ls /root')).toBe('ls: /root: No such file or directory');
     expect(createInitialState('windows').root.children.etc).toBeUndefined();
+  });
+});
+
+describe('system files stay true to the machine', () => {
+  it('follows a lesson that renames the machine', () => {
+    const state = withAccount({ ...createInitialState('linux'), hostname: 'accueil-02' }, undefined);
+    expect(processCommand(state, 'cat /etc/hostname', 'linux').lines[0].text).toBe('accueil-02');
+    expect(processCommand(state, 'grep accueil /etc/hosts', 'linux').lines[0].text).toBe('127.0.1.1 accueil-02');
+  });
+
+  it('lists the same accounts in /etc/shadow as in /etc/passwd', () => {
+    expect(run('linux', 'sudo useradd -m lea', 'sudo grep lea /etc/shadow')).toBe('lea:!:19800:0:99999:7:::');
+    expect(run('linux', 'sudo useradd -m lea', 'sudo userdel lea', 'sudo grep lea /etc/shadow')).toBe('');
+  });
+
+  it('shows the learner their own name in /etc/shadow', () => {
+    const state = withAccount(createInitialState('linux'), 'thierry');
+    expect(processCommand(state, 'sudo grep thierry /etc/shadow', 'linux').lines.map((l) => l.text).pop()).toBe('thierry:*:19800:0:99999:7:::');
   });
 });

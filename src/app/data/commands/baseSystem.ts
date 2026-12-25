@@ -1,6 +1,6 @@
 import { passwdText } from './accountFiles';
-import { systemFile } from './fsEdit';
-import type { DirectoryNode, FSNode } from './types';
+import { lookUp, systemFile, withSystemFile } from './fsEdit';
+import type { DirectoryNode, FSNode, TerminalState } from './types';
 
 /** /etc/os-release of Ubuntu 24.04, which says which Linux this is. */
 export const OS_RELEASE = [
@@ -34,6 +34,16 @@ const UBUNTU_HOSTS = [
 const SHELLS = ['# /etc/shells: valid login shells', '/bin/sh', '/usr/bin/sh', '/bin/bash', '/usr/bin/bash', '/bin/rbash', '/usr/bin/rbash', '/usr/bin/dash'];
 
 const MAC_HOSTS = ['##', '# Host Database', '#', '# localhost is used to configure the loopback interface', '# when the system is booting.  Do not change this entry.', '##', '127.0.0.1\tlocalhost', '255.255.255.255\tbroadcasthost', '::1             localhost'];
+
+/** A lesson that renames the machine: /etc/hostname and /etc/hosts follow. */
+export function namedHost(state: TerminalState): TerminalState {
+  const file = lookUp(state.root, ['etc', 'hostname']);
+  if (file?.type !== 'file' || file.content === state.hostname) return state;
+  const hosts = lookUp(state.root, ['etc', 'hosts']);
+  let root = withSystemFile(state.root, ['etc', 'hostname'], state.hostname);
+  if (hosts?.type === 'file') root = withSystemFile(root, ['etc', 'hosts'], hosts.content.replace(`127.0.1.1 ${file.content}`, `127.0.1.1 ${state.hostname}`));
+  return { ...state, root };
+}
 
 const folder = (children: Record<string, FSNode>, permissions = 'drwxr-xr-x'): DirectoryNode =>
   ({ type: 'directory', children, permissions, owner: 'root', group: 'root' });

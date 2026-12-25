@@ -1953,7 +1953,7 @@ export const curriculum: Module[] = [
               check: (ctx) => {
                 if (ctx.env === 'windows') return (/^(get-service|gsv)\b/i.test(ctx.command.trim()) && !printedError(ctx.lines)) || readsRights('Documents/notes.txt')(ctx);
                 if (printedError(ctx.lines)) return false;
-                return /^-rws.*\/usr\/bin\/sudo$|^\/usr\/local\/bin\/sauvegarde$/m.test(printed(ctx.lines)) || backupToolFixed(ctx.state);
+                return /^-rws.* (\/usr\/bin\/)?sudo$|^\/usr\/local\/bin\/sauvegarde$/m.test(printed(ctx.lines)) || backupToolFixed(ctx.state);
               },
               warn: ({ env, state }) => (env !== 'windows' && !systemFile(state, ...BACKUP_TOOL) ? BACKUP_TOOL_GONE : undefined),
             },

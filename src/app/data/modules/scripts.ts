@@ -16,10 +16,11 @@ const FOLDER_TEST = /(?:\[|\btest)\s+-d\s/;
 /** The script tests the file, and holds both answers. */
 const decides = (ctx: ExerciseCheckContext): boolean =>
   verifier(ctx).includes(BACKUP) && !badBrackets(verifier(ctx), ctx) && !FOLDER_TEST.test(verifier(ctx)) && /\bif\b|&&/.test(verifier(ctx)) && /\bOK\b/.test(verifier(ctx)) && /\bABSENT\b/.test(verifier(ctx));
+const printed = (ctx: ExerciseCheckContext): string => ctx.lines.map((l) => l.text.trim()).filter(Boolean).join('|');
 /** The question asked straight at the prompt, before any script: one answer shows, and nothing goes to a file. */
 const askedAtPrompt = (ctx: ExerciseCheckContext): boolean =>
   ctx.command.includes(BACKUP) && /\[|\btest\b|Test-Path/i.test(ctx.command) && !/>|Set-Content|Out-File/i.test(ctx.command)
-  && /\bOK\b/.test(ctx.command) && /\bABSENT\b/.test(ctx.command) && /^(OK|ABSENT)$/.test(ctx.lines.map((l) => l.text.trim()).filter(Boolean).join('|'));
+  && /\bOK\b/.test(ctx.command) && /\bABSENT\b/.test(ctx.command) && printed(ctx) === (fileOf(ctx.state, BACKUP) === undefined ? 'ABSENT' : 'OK');
 const answers = (ctx: ExerciseCheckContext, word: string): boolean => runs('verifier', ctx.command) && shownLines(ctx).join('|') === word;
 const noScript = (ctx: ExerciseCheckContext): string | undefined => {
   if (elsewhere(ctx)) return elsewhere(ctx);
@@ -115,6 +116,7 @@ const conditions: Lesson = {
           if (elsewhere(ctx) || verifier(ctx).trim()) return noScript(ctx);
           if (!ctx.command.includes(BACKUP)) return undefined;
           if (badBrackets(ctx.command, ctx)) return SPACES;
+          if (/^(OK|ABSENT)$/.test(printed(ctx))) return 'Les deux réponses sont inversées : `OK` quand le fichier existe, `ABSENT` quand il n\'existe pas.';
           return FOLDER_TEST.test(ctx.command) ? '`-d` cherche un dossier. Pour un fichier, la théorie donne une autre lettre.' : undefined;
         },
       },
