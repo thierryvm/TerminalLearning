@@ -217,8 +217,8 @@ async function callOpenRouter(
   });
   const ms = Date.now() - start;
   if (!res.ok) {
-    const txt = await res.text().catch(() => res.statusText);
-    throw new Error(`HTTP ${res.status}: ${txt}`);
+    // The body can carry account details: only the status is printed.
+    throw new Error(`HTTP ${res.status}`);
   }
   const data = (await res.json()) as OpenRouterResponse;
   if (data.error) {
@@ -319,7 +319,7 @@ function formatSynthesisReport(
   lines.push('## Table modèles × verdicts');
   lines.push('');
   lines.push(
-    '| Modèle | PASS | WARN | FAIL | N/A | ERROR | Cost USD | Avg ms |',
+    '| Modèle | PASS | WARN | FAIL | N/A | Sans réponse | Cost USD | Avg ms |',
   );
   lines.push('|---|---|---|---|---|---|---|---|');
   for (const model of models) {
@@ -328,7 +328,8 @@ function formatSynthesisReport(
     const warn = mr.filter((r) => r.verdict === 'WARN').length;
     const fail = mr.filter((r) => r.verdict === 'FAIL').length;
     const na = mr.filter((r) => r.verdict === 'N/A').length;
-    const err = mr.filter((r) => r.verdict === 'ERROR').length;
+    // Failed calls are not kept in the results: a missing row is an unanswered case.
+    const err = CASES.length - mr.length;
     const cost = mr.reduce((s, r) => s + r.costUsd, 0).toFixed(4);
     const validResults = mr.filter((r) => r.verdict !== 'ERROR' && r.durationMs > 0);
     const avgMs =
