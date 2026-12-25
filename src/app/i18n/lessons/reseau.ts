@@ -14,12 +14,14 @@ export const RESEAU_EN: ModuleBody = {
         },
         {
           content:
-            '$ ping google.com\nPING google.com (142.250.74.46): 56 data bytes\n64 bytes from google.com: icmp_seq=0 ttl=54 time=12.3 ms\n64 bytes from google.com: icmp_seq=1 ttl=54 time=11.8 ms\n\n--- google.com ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss',
-          label: 'Example (Linux/macOS)',
+            '$ ping -c 2 google.com\nPING google.com (142.250.74.46) 56(84) bytes of data.\n64 bytes from google.com (142.250.74.46): icmp_seq=1 ttl=54 time=12.3 ms\n64 bytes from google.com (142.250.74.46): icmp_seq=2 ttl=54 time=11.8 ms\n\n--- google.com ping statistics ---\n2 packets transmitted, 2 received, 0% packet loss, time 1001ms\nrtt min/avg/max/mdev = 11.800/12.050/12.300/0.250 ms',
+          label: 'Example (Linux)',
           labelByEnv: {
+            macos: 'Example (macOS)',
             windows: 'Example (Windows)',
           },
           contentByEnv: {
+            macos: '$ ping google.com\nPING google.com (142.250.74.46): 56 data bytes\n64 bytes from google.com: icmp_seq=0 ttl=54 time=12.3 ms\n64 bytes from google.com: icmp_seq=1 ttl=54 time=11.8 ms\n\n--- google.com ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss',
             windows:
               'PS> ping google.com\nPinging google.com [142.250.74.46] with 32 bytes of data:\nReply from 142.250.74.46: bytes=32 time=12ms TTL=117\nReply from 142.250.74.46: bytes=32 time=11ms TTL=117\n\nPing statistics for 142.250.74.46:\n    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)',
           },

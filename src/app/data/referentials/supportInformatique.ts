@@ -90,7 +90,7 @@ export const SUPPORT_INFORMATIQUE: CareerReferential = {
       id: 'scripter-un-controle',
       level: 'autonome',
       statement: 'Écrire un script qui refait le même contrôle sur plusieurs fichiers et dit ce qui manque.',
-      lessons: ['variables/scripts', 'scripts/conditions', 'scripts/boucles', 'scripts/arguments'],
+      lessons: ['permissions/chmod', 'variables/scripts', 'scripts/conditions', 'scripts/boucles', 'scripts/arguments'],
       commands: ['run_script'],
       objectives: [{ framework: 'lpi-010', id: '013.3' }],
     },

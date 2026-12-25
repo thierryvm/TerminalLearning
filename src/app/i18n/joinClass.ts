@@ -35,19 +35,19 @@ export const JOIN_COPY: Record<Locale, JoinClassCopy> = {
   fr: {
     metaTitle: 'Rejoindre une classe — Terminal Learning',
     metaDescription:
-      'Rejoignez la classe de votre enseignant en entrant le code d’invitation qu’il vous a partagé.',
+      'Rejoins la classe de ton enseignant avec le code d’invitation que tu as reçu.',
     title: 'Rejoindre une classe',
-    intro: "Entrez le code d'invitation que votre enseignant vous a partagé.",
+    intro: "Entre le code d'invitation que ton enseignant t'a partagé.",
     codeLabel: "Code d'invitation",
     codeHelp: 'Le code fait 12 caractères (lettres et chiffres).',
-    codeHelpConfirm: ' Cliquez sur « Rejoindre » pour confirmer.',
+    codeHelpConfirm: ' Clique sur « Rejoindre » pour confirmer.',
     privacy:
       "En rejoignant la classe, ton enseignant verra ton nom d'affichage (celui de ton compte GitHub ou Google si tu t'es connecté ainsi), les leçons que tu as réussies et leurs dates. Si la classe dépend d'un établissement, son responsable peut le voir aussi. Personne ne voit ton adresse e-mail.",
     joining: 'Rejoindre…',
     join: 'Rejoindre la classe',
     cancel: 'Annuler',
     welcomeTitle: 'Bienvenue dans la classe !',
-    welcomeText: 'Tu peux maintenant accéder aux leçons partagées avec tes camarades.',
+    welcomeText: 'Ton enseignant voit maintenant les leçons que tu réussis. S’il te donne un devoir, il apparaît sur ton tableau de bord.',
     alreadyTitle: 'Tu fais déjà partie de cette classe',
     alreadyText: 'Pas de problème — tu peux continuer ton apprentissage là où tu t’étais arrêté.',
     joinedClass: 'Classe rejointe',
@@ -68,7 +68,7 @@ export const JOIN_COPY: Record<Locale, JoinClassCopy> = {
     join: 'Join the class',
     cancel: 'Cancel',
     welcomeTitle: 'Welcome to the class!',
-    welcomeText: 'You can now access the lessons shared with your classmates.',
+    welcomeText: 'Your teacher now sees the lessons you pass. If you get an assignment, it appears on your dashboard.',
     alreadyTitle: 'You are already in this class',
     alreadyText: 'No problem: you can carry on learning where you left off.',
     joinedClass: 'Class joined',
@@ -82,21 +82,21 @@ const GENERAL_ERROR_EN = 'The class cannot be joined right now. Try again in a m
 
 /** English of each French message of useJoinClass.ts. */
 export const JOIN_ERRORS_EN: readonly (readonly [RegExp, string])[] = [
-  [/^Connectez-vous pour rejoindre une classe\.$/, 'Sign in to join a class.'],
+  [/^Connecte-toi pour rejoindre une classe\.$/, 'Sign in to join a class.'],
   [
-    /^Entrez le code d’invitation que votre prof vous a partagé\.$/,
+    /^Entre le code d’invitation que ton prof t’a partagé\.$/,
     'Enter the invitation code your teacher shared with you.',
   ],
   [
-    /^Ce code est invalide ou expiré\. Vérifiez avec votre enseignant\.$/,
+    /^Ce code est invalide ou expiré\. Vérifie avec ton enseignant\.$/,
     'This code is invalid or has expired. Check with your teacher.',
   ],
   [
-    /^Impossible de rejoindre la classe pour le moment\. Réessayez dans un instant\.$/,
+    /^Impossible de rejoindre la classe pour le moment\. Réessaie dans un instant\.$/,
     GENERAL_ERROR_EN,
   ],
   [
-    /^Service indisponible pour le moment\. Réessayez dans un instant\.$/,
+    /^Service indisponible pour le moment\. Réessaie dans un instant\.$/,
     'The service is unavailable right now. Try again in a moment.',
   ],
 ];

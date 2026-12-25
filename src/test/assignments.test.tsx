@@ -199,6 +199,12 @@ describe('MyAssignmentsSection (student)', () => {
     );
   }
 
+  it('stays silent on a failed read when the dashboard asks for it', () => {
+    student.value = { loading: false, failed: true, assignments: [] };
+    const { container } = render(<MyAssignmentsSection hideOnError />);
+    expect(container).toBeEmptyDOMElement();
+  });
+
   it('shows nothing without an assignment', () => {
     const { container } = renderStudent();
     expect(container).toBeEmptyDOMElement();

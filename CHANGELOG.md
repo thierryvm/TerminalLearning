@@ -15,6 +15,26 @@
 
 **L'impact :** plusieurs relectures de sécurité ont cherché comment un petit malin passerait. Elles ont trouvé qu'un enseignant retiré par une école, puis accepté par une autre, revoyait les élèves de la première. C'est corrigé et testé, comme les autres failles, avant qu'une école s'en serve. Le lien reçu par e-mail pour confirmer une adresse n'ouvre plus de session que dans le navigateur où le compte a été créé : ailleurs, il faut se connecter. Un autre défaut est apparu en route : deux personnes portant le même nom Google ne pouvaient pas toutes les deux créer un compte. La base accepte maintenant les homonymes, et le nom choisi dans le profil arrive enfin jusqu'à l'enseignant. Moodle passe de « en cours » à « disponible » ; il reste à faire un essai complet avec une première école.
 
+## 🔐 25 décembre 2026 — Un terminal qui dit non comme un vrai
+
+*Terminal · Linux, macOS et Windows*
+
+**Le défi :** après `chmod 000`, on écrivait encore dans son propre fichier. Une leçon sur les permissions ne servait donc à rien une fois mise à l'épreuve. `ping` sous Linux répondait comme sur un Mac.
+
+**La décision :** vos propres permissions comptent désormais, pour écrire, lire, copier, entrer dans un dossier et lancer un script. Les attendus viennent d'un vrai shell Linux et d'un vrai PowerShell. macOS suit ses messages habituels, sans avoir été rejoué sur un Mac.
+
+**L'impact :** `ping` Linux, les options inconnues de `uname`, `date` et `whoami`, `git -v`, `$HOME` et `Select-String -CaseSensitive` se comportent enfin comme prévu.
+
+## 🗺️ 25 décembre 2026 — Savoir quoi faire, et dans quel ordre
+
+*Audit complet · élèves et enseignants · français et anglais*
+
+**Le défi :** un élève ne voyait son devoir que dans son profil. Quelques leçons demandaient une commande avant de l'avoir apprise, et des parcours métier faisaient lancer un script sans la leçon qui le permet.
+
+**La décision :** le devoir s'affiche en tête du tableau de bord. `sudo` passe avant `chown`, le module Processus attend la lecture de fichiers, et les parcours reçoivent les leçons qui leur manquaient. La page d'un parcours dit quand un terminal reste fermé, et comment l'ouvrir.
+
+**L'impact :** la page « Rejoindre une classe » tutoie comme le reste du site, et ne promet plus des « leçons partagées » qui n'existaient pas.
+
 ## 🏫 25 décembre 2026 — Un vrai Moodle, et un guide pour s'en sortir seul
 
 *Enseignants · Moodle · français et anglais*

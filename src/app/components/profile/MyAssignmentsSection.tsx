@@ -1,5 +1,5 @@
 /**
- * MyAssignmentsSection — on the profile page: the career paths a student's
+ * MyAssignmentsSection — on the dashboard and the profile page: the career paths a student's
  * teachers gave as homework, with their own progress on each path's key
  * lessons and a link to the next one (Espace enseignement, phase 2).
  *
@@ -24,10 +24,11 @@ import { useProgress } from '@/app/context/ProgressContext';
 import { useMyAssignments, type MyAssignment } from '@/lib/hooks/useMyAssignments';
 import { daysUntil, dueLabel, formatDueDay, myAssignmentProgress } from '@/lib/teacher/assignments';
 
-export function MyAssignmentsSection() {
+export function MyAssignmentsSection({ hideOnError = false }: { hideOnError?: boolean }) {
   const { loading, failed, assignments } = useMyAssignments();
   const known = assignments.filter((a) => findCareerPath(a.pathSlug));
-  if (loading || (!failed && known.length === 0)) return null;
+  // On the dashboard a failed read stays silent: most learners have no class.
+  if (loading || (hideOnError && failed) || (!failed && known.length === 0)) return null;
   // The list reads the progress context only when there is something to show.
   return <AssignmentList failed={failed} assignments={known} />;
 }
