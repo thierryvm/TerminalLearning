@@ -1,11 +1,14 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Helmet } from 'react-helmet-async';
+import { useLocale } from '../../i18n/locale';
 
 /**
  * A full page of the sign-in journey, in the look of the sign-in window. The
  * title takes the focus when it changes, so a screen reader announces the step.
+ * The address has no language of its own, so the page says which one it speaks.
  */
 export function AuthPage({ title, children }: { title: string; children: ReactNode }) {
+  const locale = useLocale();
   const heading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -13,7 +16,7 @@ export function AuthPage({ title, children }: { title: string; children: ReactNo
   }, [title]);
 
   return (
-    <main className="min-h-dvh bg-[var(--github-bg)] flex items-start justify-center overflow-y-auto pt-[var(--inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
+    <main lang={locale} className="min-h-dvh bg-[var(--github-bg)] flex items-start justify-center overflow-y-auto pt-[var(--inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
       <Helmet>
         <title>{`${title} — Terminal Learning`}</title>
       </Helmet>

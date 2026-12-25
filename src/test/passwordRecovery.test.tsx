@@ -227,6 +227,8 @@ describe('the link received by email', () => {
     keepVerifier('/recovery');
     const where = await open('/auth/callback?code=abc');
     expect(await screen.findByRole('heading', { name: AUTH_COPY.en.reset.chooseTitle })).toBeInTheDocument();
+    // Read aloud with an English voice: the address itself says no language.
+    expect(screen.getByRole('main')).toHaveAttribute('lang', 'en');
     fireEvent.change(screen.getByLabelText(AUTH_COPY.en.reset.newPassword), { target: { value: GOOD } });
     fireEvent.click(screen.getByRole('button', { name: AUTH_COPY.en.reset.save }));
     fireEvent.click(await screen.findByRole('button', { name: AUTH_COPY.en.reset.continue }));
