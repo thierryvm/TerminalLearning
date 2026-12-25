@@ -918,6 +918,12 @@ For the donation page, we had drawn three terminals, one per system, with a cup 
 
 Then he looked at the cup more closely. Its background was slightly see-through, and you could make out the windows behind it. Nobody else had noticed. It is fixed.
 
+### The logo changes color (25 December 2026)
+
+The first logo was green, like the terminals of old films. Then the application learned three systems, and each took its color: amber, purple, blue. The logo had not followed.
+
+A banner showed the way, almost by chance: the same sign, in a frame of the three colors. We kept the arrow and the line that waits for a command. Only the frame changed, to say that the door is the same, whatever the computer.
+
 ---
 
 ## Open epilogue

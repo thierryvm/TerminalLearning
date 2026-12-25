@@ -9,7 +9,8 @@
 import { useNoIndex } from '@/app/hooks/useNoIndex';
 import { Helmet } from 'react-helmet-async';
 import { Link, useParams } from 'react-router';
-import { Printer, ShieldCheck, Terminal } from 'lucide-react';
+import { Printer, ShieldCheck } from 'lucide-react';
+import { BrandLogo } from '../BrandLogo';
 
 import { curriculum } from '@/app/data/curriculum';
 import { EXAM_INDEX } from '@/app/data/exams/examIndex';
@@ -48,7 +49,7 @@ export function CertificatePage() {
         className="print:hidden border-b border-[var(--github-border-primary)]/50 px-6 pb-4 pt-[max(1rem,var(--inset-top))] flex items-center justify-between gap-4 max-w-3xl mx-auto"
       >
         <Link to={localizePath('/', locale)} className={`flex items-center gap-2.5 min-h-11 ${linkFocus}`}>
-          <Terminal size={18} className="text-emerald-400" aria-hidden="true" />
+          <BrandLogo />
           <span className="font-mono text-sm">{p.home}</span>
         </Link>
         <LanguageSwitch />

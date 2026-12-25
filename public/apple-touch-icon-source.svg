@@ -1,19 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" width="180" height="180">
-  <!-- Background — fully opaque per Apple HIG: iOS applies its own rounded
-       corner mask on home-screen icons, so a transparent background would
-       show the underlying wallpaper through the corners. -->
-  <rect width="180" height="180" fill="#0d1117" />
-
-  <!-- Chevron + caret line — same emerald as favicon, scaled from
-       the 32×32 viewBox to 180×180 (×5.625). Stroke width 2.5 → 14
-       to keep the proportional line weight. -->
-  <path
-    d="M 33.75 61.875 L 73.125 90 L 33.75 118.125"
-    stroke="#10b981"
-    stroke-width="14"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-    fill="none"
-  />
-  <rect x="84.375" y="104.0625" width="56.25" height="11.25" rx="5.625" fill="#10b981" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" width="180" height="180" fill="none">
+  <!-- Opaque up to the corners: iOS applies its own rounded mask, and a transparent
+       corner would show the wallpaper. The frame is the gradient left visible around
+       the dark tile, so it follows that mask. -->
+  <defs>
+    <linearGradient id="os" gradientUnits="userSpaceOnUse" x1="17" y1="0" x2="163" y2="0">
+      <stop stop-color="#fbbf24"/>
+      <stop offset=".5" stop-color="#c084fc"/>
+      <stop offset="1" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+  <rect width="180" height="180" fill="url(#os)"/>
+  <rect x="12" y="12" width="156" height="156" rx="29" fill="#0d1117"/>
+  <path d="M48 59 L84.5 90 L48 121 M98.5 124 H132" stroke="#fff" stroke-width="14.5" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

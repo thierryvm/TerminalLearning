@@ -71,7 +71,7 @@ describe('home page (index.html, served as is)', () => {
     renderHook(() => usePageSEO(PAGE_SEO.home));
     const content = (key: string) => document.head.querySelector(`meta[property="${key}"]`)?.getAttribute('content');
     expect([content('og:title'), content('og:url'), content('og:image')]).toEqual([
-      PAGE_SEO.home.title, 'https://terminallearning.dev/', 'https://terminallearning.dev/og-image-v2.png',
+      PAGE_SEO.home.title, 'https://terminallearning.dev/', 'https://terminallearning.dev/og-image-v3.png',
     ]);
     expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://terminallearning.dev/');
     // Landing asks for it in both languages.
@@ -90,7 +90,7 @@ describe('home page (index.html, served as is)', () => {
 
   it('keeps the former address of its image, and announces the new one everywhere', () => {
     const drawn = looseImages().map(({ path }) => path);
-    expect(drawn).toEqual(expect.arrayContaining(['/og-image.png', '/og/en.png']));
+    expect(drawn).toEqual(expect.arrayContaining(['/og-image.png', '/og/en.png', '/og-image-v2.png', '/og-image-en-v2.png']));
     expect(metas(shell, 'og:image')).toEqual([`https://terminallearning.dev${shareImagePath('/')}`]);
     expect(metas(shell, 'twitter:image')).toEqual([`https://terminallearning.dev${shareImagePath('/')}`]);
     expect(readFileSync(join(ROOT, 'public/manifest.webmanifest'), 'utf-8')).toContain(`"${shareImagePath('/')}"`);

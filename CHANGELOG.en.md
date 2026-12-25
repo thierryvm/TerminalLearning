@@ -5,6 +5,26 @@
 
 ---
 
+## ⬆️ 25 December 2026 — Back to top, without hunting for the button
+
+*Home page and long pages · French and English*
+
+**The challenge:** on long pages, a round button takes you back to the top. Gray on a dark background, it was almost invisible.
+
+**The decision:** ring it with the three colors of the logo, with a thicker white arrow. It was written three times in the code: it is now a single component.
+
+**The impact:** you see it at a glance, on a computer as on a phone. At the bottom of this page and of “Our story”, it no longer hides the link to the home page.
+
+## 🎨 25 December 2026 — A logo in the colors of the three systems
+
+*Identity · logo, browser tab, phone icon*
+
+**The challenge:** the logo was green, while the application teaches the terminal on three systems, each with its own color. The new banners already showed another drawing.
+
+**The decision:** a single identity. The same `>_` sign, in white, in a frame that goes from amber (Linux) to purple (macOS) then blue (Windows). Four drafts were compared with the old one, down to the size of a browser tab. Green stays the color of the buttons.
+
+**The impact:** the same logo in the pages, the browser tab, the icon added to a phone screen and the share images. Its lines are thicker at small sizes, to stay readable.
+
 ## 🇪🇺 25 December 2026 — “You are talking to an AI”
 
 *AI tutor · European regulation on AI · French and English*
