@@ -94,9 +94,15 @@ let teacherBClient:     SupabaseClient;
  */
 async function resetPendingB(): Promise<void> {
   if (!superAdminClient) return;
+  // A declined request leaves its school (migration 060): put it back in École B.
+  const { data: teacherB } = await superAdminClient
+    .from('profiles')
+    .select('institution_id')
+    .eq('id', TEACHER_B_UUID)
+    .single();
   const { error } = await superAdminClient
     .from('profiles')
-    .update({ role: 'pending_teacher' })
+    .update({ role: 'pending_teacher', institution_id: teacherB?.institution_id })
     .eq('id', PENDING_B_UUID);
   if (error) {
     console.warn(`[approveTeacher.integration.test] resetPendingB failed: ${error.message}`);

@@ -12,7 +12,7 @@ end $$;
 
 select pg_temp.expect('progress', 'authenticated', 'DELETE,INSERT,SELECT,UPDATE');
 select pg_temp.expect('profiles', 'authenticated', 'SELECT,UPDATE');
-select pg_temp.expect('institutions', 'authenticated', 'DELETE,INSERT,SELECT,UPDATE');
+select pg_temp.expect('institutions', 'authenticated', ''); -- 060: three columns to read, writes by functions only
 select pg_temp.expect('classes', 'authenticated', 'DELETE,INSERT,SELECT,UPDATE');
 select pg_temp.expect('class_enrollments', 'authenticated', 'DELETE,SELECT');
 select pg_temp.expect('support_tickets', 'authenticated', 'DELETE,INSERT,SELECT,UPDATE');

@@ -17,14 +17,14 @@ export interface LtiCourse {
 }
 
 /** Why linking the course failed, from the database's fixed codes. */
-export type LinkCourseError = 'no_course_launch' | 'not_a_teacher' | 'not_your_class' | 'course_linked_elsewhere' | 'other';
+const LINK_COURSE_ERRORS = [
+  'no_course_launch', 'not_a_teacher', 'not_your_class', 'course_linked_elsewhere', 'course_of_another_school',
+] as const;
+export type LinkCourseError = (typeof LINK_COURSE_ERRORS)[number] | 'other';
 
 export function linkCourseErrorOf(message: string): LinkCourseError {
   const m = /lti: ([a-z_]+)/.exec(message);
-  const code = m?.[1];
-  return code === 'no_course_launch' || code === 'not_a_teacher' || code === 'not_your_class' || code === 'course_linked_elsewhere'
-    ? code
-    : 'other';
+  return LINK_COURSE_ERRORS.find((code) => code === m?.[1]) ?? 'other';
 }
 
 export function useLtiCourse() {
