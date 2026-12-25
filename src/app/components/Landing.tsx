@@ -4,7 +4,7 @@ import { lazyWithRetry } from '../lib/lazyWithRetry';
 import { FadeIn } from './landing/FadeIn';
 import {
   Terminal, ChevronRight, BookOpen,
-  CheckCircle2, Zap, Clock, Star, Heart,
+  CheckCircle2, Clock, Star, Heart,
   Compass, Monitor, LogIn, Share2, Check, Download, GraduationCap,
   ArrowRight,
 } from 'lucide-react';
@@ -14,6 +14,7 @@ import { Github } from '@/app/components/icons/GithubIcon';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import { useLandingAlternates } from '../hooks/useLandingAlternates';
 import { TerminalPreview } from './landing/TerminalPreview';
+import { RoadmapBoard } from './landing/RoadmapBoard';
 import { SupportSection } from './landing/SupportSection';
 import { ENV_GLOW } from './landing/envGlow';
 import { usePointerSpotlight } from './landing/usePointerSpotlight';
@@ -700,86 +701,12 @@ export function Landing({ locale = 'fr' }: { locale?: Locale }) {
             <Link to={localizePath('/changelog', locale)} className={TEXT_LINK}>{t.roadmap.changelog}</Link>.
           </SectionHeading>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {/* Available */}
-            <div className="tl-card rounded-xl p-5 sm:p-6">
-              <div className="flex items-center gap-2 mb-5 pb-4 border-b border-[var(--github-border-secondary)]">
-                <CheckCircle2 size={16} className="text-emerald-400" aria-hidden="true" />
-                <span className="text-[var(--github-text-heading)] text-sm font-semibold">{t.roadmap.available}</span>
-                <span className="ml-auto text-xs px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-mono">live</span>
-              </div>
-              <div className="space-y-5">
-                {ROADMAP_AVAILABLE.map((group) => (
-                  <div key={group.group}>
-                    <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--github-text-primary)] mb-2">
-                      {group.group}
-                    </h3>
-                    <ul className="space-y-2">
-                      {group.items.map((item) => (
-                        <li key={item} className="flex items-start gap-2 text-sm text-[var(--github-text-secondary)] leading-snug">
-                          <Check size={13} className="text-emerald-400 mt-0.5 shrink-0" aria-hidden="true" />
-                          {item}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* In progress */}
-            <div className="tl-card rounded-xl p-5 sm:p-6">
-              <div className="flex items-center gap-2 mb-5 pb-4 border-b border-[var(--github-border-secondary)]">
-                <span className="w-4 h-4 flex items-center justify-center shrink-0" aria-hidden="true">
-                  <span className="w-2.5 h-2.5 rounded-full bg-blue-400 animate-pulse" />
-                </span>
-                <span className="text-[var(--github-text-heading)] text-sm font-semibold">{t.roadmap.inProgress}</span>
-                <span className="ml-auto text-xs px-2 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 font-mono">beta</span>
-              </div>
-              <div className="space-y-5">
-                {ROADMAP_IN_PROGRESS.map((group) => (
-                  <div key={group.group}>
-                    <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--github-text-primary)] mb-2">
-                      {group.group}
-                    </h3>
-                    <ul className="space-y-2">
-                      {group.items.map((item) => (
-                        <li key={item} className="flex items-start gap-2 text-sm text-[var(--github-text-secondary)] leading-snug">
-                          <Zap size={13} className="text-blue-400 mt-0.5 shrink-0" aria-hidden="true" />
-                          {item}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Planned */}
-            <div className="tl-card rounded-xl p-5 sm:p-6">
-              <div className="flex items-center gap-2 mb-5 pb-4 border-b border-[var(--github-border-secondary)]">
-                <Clock size={16} className="text-[var(--github-text-secondary)]" aria-hidden="true" />
-                <span className="text-[var(--github-text-heading)] text-sm font-semibold">{t.roadmap.later}</span>
-              </div>
-              <div className="space-y-5">
-                {ROADMAP_PLANNED.map((group) => (
-                  <div key={group.group}>
-                    <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--github-text-primary)] mb-2">
-                      {group.group}
-                    </h3>
-                    <ul className="space-y-2">
-                      {group.items.map((item) => (
-                        <li key={item} className="flex items-start gap-2 text-sm text-[var(--github-text-secondary)] leading-snug">
-                          <span className="w-2.5 h-2.5 rounded-full border border-[var(--github-text-tertiary)] mt-1 shrink-0" aria-hidden="true" />
-                          {item}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
+          <RoadmapBoard
+            locale={locale}
+            available={ROADMAP_AVAILABLE}
+            inProgress={ROADMAP_IN_PROGRESS}
+            planned={ROADMAP_PLANNED}
+          />
         </FadeIn>
       </section>
 
