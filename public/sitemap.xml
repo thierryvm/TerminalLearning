@@ -9,7 +9,7 @@
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
-      <image:loc>https://terminallearning.dev/og-image.png</image:loc>
+      <image:loc>https://terminallearning.dev/og-image-v2.png</image:loc>
       <image:title>Terminal Learning — Apprends le terminal pas à pas</image:title>
       <image:caption>Maîtrise le terminal pas à pas, avec un terminal qui répond à pwd et ls</image:caption>
     </image:image>
