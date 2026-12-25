@@ -5,6 +5,16 @@
 
 ---
 
+## 🔑 25 December 2026 — Forgotten password
+
+*Accounts · security · French and English*
+
+**The challenge:** the site had no “forgotten password”. A student or a teacher who was locked out had to write to us. And a sign-in error was shown in technical English.
+
+**The decision:** a link arrives by email and opens a page to choose a new password. It only works in the browser that asked for it. A link that has expired, or is opened elsewhere, says why and offers another one. The answer is the same whether the account exists or not, so that nobody can use it to find out who is registered.
+
+**The impact:** once the password is changed, the other devices are signed out. An account opened with GitHub or Google is sent back to its button. Sign-in errors are shown in the language of the page.
+
 ## 🏫 25 December 2026 — A school manages its own teachers
 
 *Schools · teachers · security · French and English*

@@ -5,6 +5,16 @@
 
 ---
 
+## 🔑 25 décembre 2026 — Mot de passe oublié
+
+*Comptes · sécurité · français et anglais*
+
+**Le défi :** le site n'avait pas de « mot de passe oublié ». Un élève ou un enseignant bloqué devait nous écrire. Et une erreur de connexion s'affichait en anglais technique.
+
+**La décision :** un lien arrive par e-mail et ouvre une page pour choisir un nouveau mot de passe. Il ne marche que dans le navigateur qui l'a demandé. Un lien périmé, ou ouvert ailleurs, dit pourquoi et en propose un autre. La réponse est la même que le compte existe ou non, pour que personne ne s'en serve pour savoir qui est inscrit.
+
+**L'impact :** une fois le mot de passe changé, les autres appareils sont déconnectés. Un compte ouvert avec GitHub ou Google est renvoyé vers son bouton. Les erreurs de connexion s'affichent dans la langue de la page.
+
 ## 🏫 25 décembre 2026 — Une école gère elle-même ses enseignants
 
 *Écoles · enseignants · sécurité · français et anglais*

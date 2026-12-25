@@ -24,7 +24,49 @@ export interface AuthCopy {
     emailPlaceholder: string;
     passwordPlaceholder: string;
     invalidEmail: string;
+    forgotPassword: string;
+    nothingReceived: string;
+  };
+  /** Asking for the link, choosing the new password, and a link that does not work. */
+  reset: {
+    title: string;
+    intro: string;
+    emailLabel: string;
+    send: string;
+    sentTitle: string;
+    sentIfAccount: string;
+    sentSameBrowser: string;
+    sentNothing: string;
+    chooseTitle: string;
+    chooseFor: string;
+    newPassword: string;
+    rule: string;
+    show: string;
+    hide: string;
+    save: string;
+    keepOld: string;
+    savedTitle: string;
+    saved: string;
+    savedElsewhere: string;
+    continue: string;
+    noPasswordTitle: string;
+    noPassword: string;
+    failedTitle: string;
+    failedIntro: string;
+    failedExpired: string;
+    failedBrowser: string;
+    askAgain: string;
+  };
+  errors: {
     passwordTooShort: string;
+    passwordTooLong: string;
+    wrongCredentials: string;
+    notConfirmed: string;
+    weakPassword: string;
+    samePassword: string;
+    tooMany: string;
+    sessionOver: string;
+    generic: string;
   };
   ageGate: {
     invalidDate: string;
@@ -73,7 +115,51 @@ export const AUTH_COPY: Record<Locale, AuthCopy> = {
       emailPlaceholder: 'email@exemple.com',
       passwordPlaceholder: 'Mot de passe (8 car. min.)',
       invalidEmail: 'Email invalide',
+      forgotPassword: 'Mot de passe oublié ?',
+      nothingReceived:
+        'Rien reçu ? Regarde dans les courriers indésirables. Si tu as déjà un compte avec cette adresse, aucun message ne part : connecte-toi.',
+    },
+    reset: {
+      title: 'Mot de passe oublié',
+      intro: 'Écris l’adresse de ton compte. Tu recevras un lien pour choisir un nouveau mot de passe.',
+      emailLabel: 'Ton adresse e-mail',
+      send: 'Recevoir le lien',
+      sentTitle: 'Regarde ta boîte mail',
+      sentIfAccount: 'Si un compte existe avec cette adresse, un lien vient de partir.',
+      sentSameBrowser: 'Ouvre-le ici, dans ce navigateur : ailleurs, il ne marchera pas.',
+      sentNothing:
+        'Rien après quelques minutes ? Regarde dans les courriers indésirables. Et si ton compte vient de GitHub ou de Google, reviens en arrière et utilise ce bouton.',
+      chooseTitle: 'Choisis un nouveau mot de passe',
+      chooseFor: 'Pour le compte',
+      newPassword: 'Nouveau mot de passe',
+      rule: 'Au moins 8 caractères. Prends-en un que tu n’utilises nulle part ailleurs.',
+      show: 'Afficher',
+      hide: 'Masquer',
+      save: 'Enregistrer',
+      keepOld: 'Garder l’ancien mot de passe',
+      savedTitle: 'Mot de passe changé',
+      saved: 'Ton compte est ouvert. La prochaine fois, utilise le nouveau.',
+      savedElsewhere: 'Tes autres appareils ont été déconnectés.',
+      continue: 'Continuer',
+      noPasswordTitle: 'Ton compte est ouvert',
+      noPassword:
+        'Ce compte s’ouvre avec GitHub ou Google : il n’a pas de mot de passe. La prochaine fois, utilise ce bouton.',
+      failedTitle: 'Ce lien ne marche pas ici',
+      failedIntro: 'Il y a deux raisons possibles :',
+      failedExpired: 'il a expiré, ou il a déjà servi ;',
+      failedBrowser: 'il a été demandé depuis un autre appareil ou un autre navigateur.',
+      askAgain: 'Recevoir un nouveau lien',
+    },
+    errors: {
       passwordTooShort: 'Minimum 8 caractères',
+      passwordTooLong: 'Ce mot de passe est trop long : reste sous 70 caractères.',
+      wrongCredentials: 'Adresse ou mot de passe incorrect.',
+      notConfirmed: 'Ton adresse n’est pas encore confirmée : clique sur le lien reçu par e-mail.',
+      weakPassword: 'Ce mot de passe est trop facile à deviner. Choisis-en un autre.',
+      samePassword: 'C’est déjà ton mot de passe actuel. Choisis-en un autre, ou garde l’ancien.',
+      tooMany: 'Trop d’essais. Attends quelques minutes, puis recommence.',
+      sessionOver: 'Le lien a expiré. Demande-en un nouveau.',
+      generic: 'Ça n’a pas marché. Vérifie ta connexion à Internet, puis réessaie.',
     },
     ageGate: {
       invalidDate: 'Cette date ne semble pas valide. Vérifie-la et réessaie.',
@@ -122,7 +208,51 @@ export const AUTH_COPY: Record<Locale, AuthCopy> = {
       emailPlaceholder: 'email@example.com',
       passwordPlaceholder: 'Password (min. 8 characters)',
       invalidEmail: 'Invalid email',
+      forgotPassword: 'Forgot your password?',
+      nothingReceived:
+        'Nothing received? Look in your spam folder. If you already have an account with this address, no message is sent: sign in.',
+    },
+    reset: {
+      title: 'Forgot your password',
+      intro: 'Type the address of your account. You will receive a link to choose a new password.',
+      emailLabel: 'Your email address',
+      send: 'Get the link',
+      sentTitle: 'Check your inbox',
+      sentIfAccount: 'If an account exists with this address, a link has just been sent.',
+      sentSameBrowser: 'Open it here, in this browser: it will not work anywhere else.',
+      sentNothing:
+        'Nothing after a few minutes? Look in your spam folder. And if your account comes from GitHub or Google, go back and use that button.',
+      chooseTitle: 'Choose a new password',
+      chooseFor: 'For the account',
+      newPassword: 'New password',
+      rule: 'At least 8 characters. Pick one you do not use anywhere else.',
+      show: 'Show',
+      hide: 'Hide',
+      save: 'Save',
+      keepOld: 'Keep the old password',
+      savedTitle: 'Password changed',
+      saved: 'Your account is open. Next time, use the new one.',
+      savedElsewhere: 'Your other devices have been signed out.',
+      continue: 'Continue',
+      noPasswordTitle: 'Your account is open',
+      noPassword:
+        'This account opens with GitHub or Google: it has no password. Next time, use that button.',
+      failedTitle: 'This link does not work here',
+      failedIntro: 'There are two possible reasons:',
+      failedExpired: 'it has expired, or it has already been used;',
+      failedBrowser: 'it was requested from another device or another browser.',
+      askAgain: 'Get a new link',
+    },
+    errors: {
       passwordTooShort: 'Minimum 8 characters',
+      passwordTooLong: 'This password is too long: stay under 70 characters.',
+      wrongCredentials: 'Wrong address or password.',
+      notConfirmed: 'Your address is not confirmed yet: click the link received by email.',
+      weakPassword: 'This password is too easy to guess. Choose another one.',
+      samePassword: 'This is already your current password. Choose another one, or keep the old one.',
+      tooMany: 'Too many attempts. Wait a few minutes, then try again.',
+      sessionOver: 'The link has expired. Ask for a new one.',
+      generic: 'That did not work. Check your Internet connection, then try again.',
     },
     ageGate: {
       invalidDate: 'This date does not look valid. Check it and try again.',

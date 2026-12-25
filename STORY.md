@@ -952,6 +952,12 @@ En construisant ces écrans, on a joué le petit malin. Un professeur quitte une
 
 Il fallait aussi vérifier les écoles. On avait prévu un appel. Thierry a dit non : il ne se sentait pas encore légitime pour téléphoner à une direction. On a trouvé mieux, un code envoyé à l'adresse officielle de l'école. C'est plus discret, et plus sûr.
 
+### La clé perdue (25 décembre 2026)
+
+Thierry répétait qu'un professeur devait s'en sortir sans lui écrire. On avait soigné l'école, les classes, le guide. Et puis on a cherché la petite phrase que tout le monde connaît, « mot de passe oublié ». Elle n'existait pas.
+
+La page était simple. Le reste l'était moins : un lien qui rouvre un compte intéresse aussi celui qui n'en est pas le propriétaire. Il ne s'ouvre donc que là où on l'a demandé, et il l'explique quand il refuse.
+
 ---
 
 ## Épilogue ouvert

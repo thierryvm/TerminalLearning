@@ -4,10 +4,10 @@
 
 | Symptôme | Cause probable | Solution |
 |----------|---------------|----------|
-| "Email ou mot de passe incorrect" | Mauvaise méthode de connexion | Vérifier si compte créé via OAuth (GitHub/Google) ou email |
+| « Adresse ou mot de passe incorrect » | Mot de passe oublié, ou mauvaise méthode de connexion | « Mot de passe oublié ? », ou le bouton GitHub/Google si le compte vient de là |
 | Boucle de redirection OAuth | Cookie tiers bloqué | Activer les cookies tiers OU utiliser email/password |
 | "Compte suspendu" | Suspension admin | Contacter le super admin |
-| Email de vérification non reçu | Spam / délai | Vérifier spam, renvoyer via "Renvoyer l'email" |
+| Email de vérification non reçu | Spam / délai | Vérifier spam ; « Mot de passe oublié ? » envoie un nouveau lien |
 | Token expiré | Session >7 jours | Se reconnecter normalement |
 
 ## Enseignant — accès classe refusé après approbation
@@ -25,6 +25,12 @@
 
 ## Reset de mot de passe ne fonctionne pas
 
-1. Vérifier que l'email Supabase est configuré (SMTP custom ou Resend)
-2. Vérifier les logs Supabase → Authentication → Logs
-3. Si SMTP en erreur : basculer sur Resend ou SendGrid
+Parcours : « Mot de passe oublié ? » dans la fenêtre de connexion → e-mail → `/auth/callback` → nouveau mot de passe.
+
+| Symptôme | Cause | Solution |
+|----------|-------|----------|
+| « Ce lien ne marche pas ici » | Lien ouvert dans un autre navigateur ou sur un autre appareil (PKCE), expiré, ou déjà ouvert par l'antivirus de la messagerie | Redemander le lien et l'ouvrir au même endroit |
+| Rien ne s'affiche comme erreur, mais aucun e-mail | Compte inexistant, ou lien déjà envoyé il y a moins d'une minute : l'écran répond toujours la même chose, exprès | Vérifier l'adresse et les courriers indésirables |
+| Le lien ouvre l'accueil au lieu de la page | `https://terminallearning.dev/auth/callback` absent des URL de redirection | Supabase → Auth → URL Configuration |
+| « Ton compte est ouvert », sans champ de mot de passe | Compte GitHub ou Google, sans mot de passe | Utiliser le bouton GitHub ou Google |
+| Aucun e-mail pour personne | Envoi en panne | Supabase → Authentication → Logs, puis réglages SMTP |

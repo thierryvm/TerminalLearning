@@ -1,0 +1,281 @@
+/**
+ * A forgotten password, from the request to the new one. The sign-in service is
+ * played by `fetch`; the client is the real SDK, because the whole journey rests
+ * on how it recognises the link (PASSWORD_RECOVERY, PKCE verifier, `code` left
+ * in the address when it cannot be used).
+ */
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { createMemoryRouter, RouterProvider } from 'react-router';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { AUTH_COPY } from '@/app/i18n/auth';
+
+const T = AUTH_COPY.fr;
+const GOOD = 'une-phrase-longue-42';
+type Call = { url: URL; method: string; body: Record<string, unknown> };
+const calls: Call[] = [];
+/** Answers that differ from the usual success, by path. */
+let answers: Record<string, () => Response> = {};
+let providers = ['email'];
+
+/** The service names its version; without it the SDK does not read `code`. */
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { 'x-supabase-api-version': '2024-01-01' } });
+const user = () => ({
+  id: 'user-1',
+  aud: 'authenticated',
+  email: 'camille@example.test',
+  app_metadata: { providers },
+  user_metadata: {},
+  identities: providers.map((provider) => ({ provider })),
+});
+const b64 = (value: unknown) => btoa(JSON.stringify(value)).replace(/=+$/, '');
+const session = () => {
+  const exp = Math.floor(Date.now() / 1000) + 3600;
+  const access_token = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: 'user-1', exp })}.c2ln`;
+  return { access_token, refresh_token: 'r', token_type: 'bearer', expires_in: 3600, expires_at: exp, user: user() };
+};
+
+const sent = (path: string) => calls.filter((call) => call.url.pathname.endsWith(path));
+/** The SDK puts the kind of request next to the verifier it keeps in this browser. */
+const keepVerifier = (kind: '' | '/recovery') =>
+  localStorage.setItem('sb-localhost-auth-token-code-verifier', JSON.stringify(`verifier${kind}`));
+
+beforeEach(() => {
+  vi.resetModules();
+  vi.stubEnv('VITE_SUPABASE_URL', 'http://localhost:54321');
+  vi.stubEnv('VITE_SUPABASE_ANON_KEY', 'local-stub');
+  localStorage.clear();
+  sessionStorage.clear();
+  localStorage.setItem('auth_recovery_lang', 'fr');
+  calls.length = 0;
+  answers = {};
+  providers = ['email'];
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = new URL(String(input));
+    calls.push({ url, method: init?.method ?? 'GET', body: init?.body ? JSON.parse(String(init.body)) : {} });
+    const special = Object.keys(answers).find((path) => url.pathname.endsWith(path));
+    if (special) return answers[special]();
+    if (url.pathname.endsWith('/token')) return json(session());
+    if (url.pathname.endsWith('/user')) return json(user());
+    if (url.pathname.endsWith('/logout')) return new Response(null, { status: 204 });
+    if (url.pathname.endsWith('/get_my_role')) return json('student');
+    return json({});
+  }));
+});
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+  window.history.replaceState(null, '', '/');
+});
+
+/** Loads the page as the browser does: the SDK reads the address on its own. */
+async function open(address: string) {
+  window.history.replaceState(null, '', address);
+  const { AuthProvider } = await import('@/app/context/AuthContext');
+  const { AuthCallback } = await import('@/app/components/auth/AuthCallback');
+  const { HelmetProvider } = await import('react-helmet-async');
+  const router = createMemoryRouter(
+    [
+      { path: '/auth/callback', element: <AuthCallback /> },
+      { path: '*', element: <p>ailleurs</p> },
+    ],
+    { initialEntries: ['/auth/callback'] },
+  );
+  render(
+    <HelmetProvider>
+      <AuthProvider>
+        <RouterProvider router={router} />
+      </AuthProvider>
+    </HelmetProvider>,
+  );
+  return () => router.state.location.pathname;
+}
+
+async function choose(password: string) {
+  fireEvent.change(await screen.findByLabelText(T.reset.newPassword), { target: { value: password } });
+  fireEvent.click(screen.getByRole('button', { name: T.reset.save }));
+}
+
+describe('the link received by email', () => {
+  it('asks for a new password, saves it and signs the other devices out', async () => {
+    keepVerifier('/recovery');
+    const where = await open('/auth/callback?code=abc');
+    expect(await screen.findByRole('heading', { name: T.reset.chooseTitle })).toHaveFocus();
+    expect(screen.getByText('camille@example.test')).toBeInTheDocument();
+    expect(where()).toBe('/auth/callback');
+
+    await choose(GOOD);
+    expect(await screen.findByRole('heading', { name: T.reset.savedTitle })).toHaveFocus();
+    expect(sent('/user').find((call) => call.method === 'PUT')?.body).toMatchObject({ password: GOOD });
+    expect(sent('/logout').map((call) => call.url.searchParams.get('scope'))).toEqual(['others']);
+    expect(screen.getByText(T.reset.savedElsewhere)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: T.reset.continue }));
+    await waitFor(() => expect(where()).toBe('/app'));
+  });
+
+  it('does not claim that the other devices are signed out when that failed', async () => {
+    answers['/logout'] = () => json({ message: 'down' }, 500);
+    keepVerifier('/recovery');
+    await open('/auth/callback?code=abc');
+    await choose(GOOD);
+    await screen.findByRole('heading', { name: T.reset.savedTitle });
+    expect(screen.queryByText(T.reset.savedElsewhere)).toBeNull();
+  });
+
+  it('still asks after the page is reloaded', async () => {
+    keepVerifier('/recovery');
+    await open('/auth/callback?code=abc');
+    await screen.findByRole('heading', { name: T.reset.chooseTitle });
+    cleanup();
+    vi.resetModules();
+    await open('/auth/callback');
+    expect(await screen.findByRole('heading', { name: T.reset.chooseTitle })).toBeInTheDocument();
+  });
+
+  it('lets the visitor keep the old password, once and for all', async () => {
+    keepVerifier('/recovery');
+    const where = await open('/auth/callback?code=abc');
+    fireEvent.click(await screen.findByRole('button', { name: T.reset.keepOld }));
+    await waitFor(() => expect(where()).toBe('/app'));
+    expect(sent('/user').some((call) => call.method === 'PUT')).toBe(false);
+    expect(sessionStorage.getItem('auth_recovery_user')).toBeNull();
+  });
+
+  it('refuses a password that is too short or too long before sending it', async () => {
+    keepVerifier('/recovery');
+    await open('/auth/callback?code=abc');
+    await choose('court');
+    expect(screen.getByRole('alert')).toHaveTextContent(T.errors.passwordTooShort);
+    // 40 letters, 80 bytes: the limit is counted in bytes.
+    await choose('é'.repeat(40));
+    expect(screen.getByRole('alert')).toHaveTextContent(T.errors.passwordTooLong);
+    expect(sent('/user').some((call) => call.method === 'PUT')).toBe(false);
+  });
+
+  it('explains a refusal in the words of the site', async () => {
+    answers['/user'] = () => json({ code: 'same_password', message: 'New password should be different' }, 422);
+    keepVerifier('/recovery');
+    await open('/auth/callback?code=abc');
+    await choose(GOOD);
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(T.errors.samePassword));
+    expect(sent('/logout')).toEqual([]);
+  });
+
+  it('does not give a password to an account opened with Google', async () => {
+    providers = ['google'];
+    keepVerifier('/recovery');
+    await open('/auth/callback?code=abc');
+    expect(await screen.findByText(T.reset.noPassword)).toBeInTheDocument();
+    expect(screen.queryByLabelText(T.reset.newPassword)).toBeNull();
+  });
+
+  it('speaks English when it was asked for from an English page', async () => {
+    localStorage.setItem('auth_recovery_lang', 'en');
+    keepVerifier('/recovery');
+    const where = await open('/auth/callback?code=abc');
+    fireEvent.click(await screen.findByRole('button', { name: AUTH_COPY.en.reset.keepOld }));
+    await waitFor(() => expect(where()).toBe('/en/app'));
+  });
+});
+
+describe('a link that does not open the account', () => {
+  it.each([
+    ['opened in another browser', '/auth/callback?code=abc'],
+    ['expired', '/auth/callback?error=access_denied&error_code=otp_expired&error_description=x'],
+    ['expired, said after the #', '/auth/callback#error=access_denied&error_code=otp_expired&error_description=x'],
+  ])('says why and offers a new one: %s', async (_case, address) => {
+    const where = await open(address);
+    expect(await screen.findByRole('heading', { name: T.reset.failedTitle })).toHaveFocus();
+    fireEvent.click(screen.getByRole('button', { name: T.reset.askAgain }));
+    expect(await screen.findByRole('dialog', { name: T.reset.title })).toBeInTheDocument();
+    expect(where()).toBe('/auth/callback');
+  });
+
+  it('goes on once the visitor signs in from that page', async () => {
+    const where = await open('/auth/callback?code=abc');
+    fireEvent.click(await screen.findByRole('button', { name: T.reset.askAgain }));
+    fireEvent.click(await screen.findByRole('button', { name: T.login.back }));
+    fireEvent.change(screen.getByPlaceholderText(T.login.emailPlaceholder), { target: { value: 'camille@example.test' } });
+    fireEvent.change(screen.getByPlaceholderText(T.login.passwordPlaceholder), { target: { value: GOOD } });
+    fireEvent.click(screen.getByRole('button', { name: T.login.signIn }));
+    await waitFor(() => expect(where()).toBe('/app'));
+  });
+});
+
+describe('the return from GitHub or Google is unchanged', () => {
+  it('goes straight to the application', async () => {
+    keepVerifier('');
+    const where = await open('/auth/callback?code=abc');
+    await waitFor(() => expect(where()).toBe('/app'));
+    expect(sent('/token')).toHaveLength(1);
+  });
+
+  it('goes back to the home page when the visitor gave up', async () => {
+    const where = await open('/auth/callback?error=access_denied&error_description=x');
+    await waitFor(() => expect(where()).toBe('/'));
+  });
+});
+
+describe('asking for the link', () => {
+  async function ask(email = 'camille@example.test') {
+    const { LoginModal } = await import('@/app/components/auth/LoginModal');
+    render(<LoginModal open onClose={() => {}} />);
+    fireEvent.change(screen.getByPlaceholderText(T.login.emailPlaceholder), { target: { value: email } });
+    fireEvent.click(screen.getByRole('button', { name: T.login.forgotPassword }));
+    // The address already typed is not asked twice.
+    expect(screen.getByLabelText(T.reset.emailLabel)).toHaveValue(email);
+    fireEvent.click(screen.getByRole('button', { name: T.reset.send }));
+  }
+
+  it('sends the visitor back to this site, with a link tied to this browser', async () => {
+    await ask();
+    expect(await screen.findByText(T.reset.sentIfAccount)).toBeInTheDocument();
+    const [call] = sent('/recover');
+    expect(call.url.searchParams.get('redirect_to')).toBe(`${window.location.origin}/auth/callback`);
+    expect(call.body).toMatchObject({ email: 'camille@example.test', code_challenge_method: 's256' });
+  });
+
+  it('gives the same answer when a link has just gone to an existing account', async () => {
+    answers['/recover'] = () => json({ code: 'over_email_send_rate_limit', message: 'wait 40 seconds' }, 429);
+    await ask();
+    expect(await screen.findByText(T.reset.sentIfAccount)).toBeInTheDocument();
+  });
+
+  it.each([
+    [429, 'over_request_rate_limit', T.errors.tooMany],
+    [500, 'unexpected_failure', T.errors.generic],
+  ])('says it when nothing could be sent (%s)', async (status, code, message) => {
+    answers['/recover'] = () => json({ code, message: 'technical words' }, status);
+    await ask();
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(message));
+    expect(screen.queryByText(T.reset.sentIfAccount)).toBeNull();
+  });
+
+  it('checks the address first', async () => {
+    await ask('pas-une-adresse');
+    expect(screen.getByRole('alert')).toHaveTextContent(T.login.invalidEmail);
+    expect(sent('/recover')).toEqual([]);
+  });
+});
+
+describe('the other tabs', () => {
+  it('do not change page when a link is opened next to them', async () => {
+    const listeners: ((event: string, session: unknown) => void)[] = [];
+    const client = { auth: { onAuthStateChange: (listener: (typeof listeners)[number]) => listeners.push(listener) } };
+    const recovery = await import('@/lib/auth/passwordRecovery');
+    recovery.watchPasswordRecovery(client as unknown as Parameters<typeof recovery.watchPasswordRecovery>[0]);
+    window.history.replaceState(null, '', '/app');
+    listeners[0]('PASSWORD_RECOVERY', { user: { id: 'user-1' } });
+    expect(recovery.isRecovering('user-1')).toBe(false);
+
+    window.history.replaceState(null, '', '/auth/callback');
+    listeners[0]('PASSWORD_RECOVERY', { user: { id: 'user-1' } });
+    expect(recovery.isRecovering('user-1')).toBe(true);
+    expect(recovery.isRecovering('user-2')).toBe(false);
+    listeners[0]('SIGNED_OUT', null);
+    expect(recovery.isRecovering('user-1')).toBe(false);
+  });
+});

@@ -286,7 +286,7 @@ const fr = {
         d'un refus à l'écran d'âge, l'épreuve de parcours en cours (tes commandes et ton nom dans le terminal, gardés 30 jours
         pour la reprendre) et, si tu utilises le tuteur IA, ton consentement et ta clé
         en mode par défaut. Dans le <C>sessionStorage</C>, effacé à la fermeture de l'onglet :
-        la validation de l'écran d'âge et, si tu arrives depuis Moodle, le ticket de connexion le temps de relier ton compte. Dans <C>IndexedDB</C> : ta clé, si tu as choisi le mode chiffré.
+        la validation de l'écran d'âge et, si tu arrives depuis Moodle, le ticket de connexion le temps de relier ton compte. Si tu as oublié ton mot de passe, le numéro de ton compte y reste le temps d'en choisir un nouveau. Dans <C>IndexedDB</C> : ta clé, si tu as choisi le mode chiffré.
         Si tu arrives depuis Moodle, de petits cookies techniques de 10 minutes au plus servent à vérifier que la connexion vient bien de ton navigateur, puis sont effacés ou expirent.
         Rien de tout cela ne sert à te suivre. Ce qui quitte ton appareil est décrit aux §2 et §3.
       </>
@@ -607,7 +607,7 @@ const en: PrivacyCopy = {
         of a refusal at the age screen, the path exam in progress (your commands and your name in the terminal, kept for 30 days
         so you can resume it) and, if you use the AI tutor, your consent and your key
         in the default mode. In <C>sessionStorage</C>, erased when the tab is closed:
-        the validation of the age screen and, if you arrive from Moodle, the sign-in ticket while you link your account. In <C>IndexedDB</C>: your key, if you chose the encrypted mode.
+        the validation of the age screen and, if you arrive from Moodle, the sign-in ticket while you link your account. If you forgot your password, your account number stays there until you choose a new one. In <C>IndexedDB</C>: your key, if you chose the encrypted mode.
         If you arrive from Moodle, small technical cookies lasting 10 minutes at most check that the sign-in really comes from your browser, then are erased or expire.
         None of this is used to track you. What leaves your device is described in §2 and §3.
       </>

@@ -952,6 +952,12 @@ While building these screens, we played the clever cheat. A teacher leaves one s
 
 Schools also had to be checked. We had planned a phone call. Thierry said no, not feeling legitimate enough yet to phone a head teacher. We found something better, a code sent to the official address of the school. It is more discreet, and safer.
 
+### The lost key (25 December 2026)
+
+Thierry kept saying that a teacher should manage without writing to us. We had taken care of the school, the classes, the guide. And then we looked for the little phrase everyone knows, “forgotten password”. It did not exist.
+
+The page was simple. The rest was less so: a link that reopens an account also interests someone who is not its owner. So it only opens where it was asked for, and it explains why when it refuses.
+
 ---
 
 ## Open epilogue
