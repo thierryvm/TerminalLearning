@@ -4595,7 +4595,8 @@ describe('id and rm in a folder of another account', () => {
   });
 
   it('id does not exist under PowerShell', () => {
-    expect(run('windows', ['id']).types).toEqual(['error']);
+    // The « info » line says where the command lives (data/elsewhere.ts).
+    expect(run('windows', ['id']).types).toEqual(['error', 'info']);
   });
 
   it('rm refuses a file in a folder the learner cannot write, and sudo removes it', () => {
