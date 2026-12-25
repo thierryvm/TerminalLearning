@@ -80,4 +80,23 @@ describe('the reels page', () => {
       expect(sitemap).toContain(`path: '${path}',`);
     }
   });
+
+  // Instagram adds these two parameters itself to the link of the profile. Without
+  // them the home page must stay the home page.
+  it('welcomes the visitors of the Instagram bio, and only them, on the page of the tips', () => {
+    const { redirects } = JSON.parse(readFileSync('vercel.json', 'utf-8')) as {
+      redirects: { source: string; destination: string; permanent: boolean; has?: unknown }[];
+    };
+    expect(redirects.filter((r) => r.source === '/')).toEqual([
+      {
+        source: '/',
+        has: [
+          { type: 'query', key: 'utm_source', value: 'ig' },
+          { type: 'query', key: 'utm_content', value: 'link_in_bio' },
+        ],
+        destination: reelsSeo('fr').path,
+        permanent: false,
+      },
+    ]);
+  });
 });
