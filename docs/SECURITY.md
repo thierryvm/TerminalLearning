@@ -27,8 +27,8 @@
 
 ### High Issues — Active
 
-1. **[H1] LTI launch endpoint accepts forged JWTs in prod** — ✅ Mitigated 2026-05-01 via `LTI_ENABLED` feature flag (THI-133, PR #169). Phase 7c will add the actual RS256 JWK validation and lift the gate.
-2. **[H2] LTI launch endpoint has no rate limiting** — 🔄 Backlog (extract sliding window from `api/sentry-tunnel.ts` to shared `api/_lib/rateLimit.ts`, apply to both endpoints).
+1. **[H1] LTI launch endpoint accepts forged JWTs in prod** — ✅ Mitigated 2026-05-01 via `LTI_ENABLED` feature flag (THI-133, PR #169). ✅ Resolved: the launch now verifies the RS256 signature with the registered platform's keys, and the endpoints have been open in production since 23 December 2026 (ADR-011).
+2. **[H2] LTI launch endpoint has no rate limiting** — ✅ Resolved: 50 requests a minute per IP on every `/api/lti/*` endpoint (`src/lib/lti/http.ts`).
 3. **[H3] Git history credential exposure** (`[mot de passe de test révoqué]`) — 🔄 Accepted residual risk; `git filter-repo` requires force-push validation. Test users rotated via Supabase Admin API. See Incident-006 in [`/SECURITY.md`](../SECURITY.md).
 
 ### High Issues — Resolved
@@ -71,7 +71,7 @@ Sensitive endpoints can be gated via Vercel environment variables. They default 
 
 | Variable | Default | Endpoint | Effect when not set / != value |
 |----------|---------|----------|---------------------------------|
-| `LTI_ENABLED` | `(unset)` | `/api/lti/launch` | Returns **503 Service Unavailable**. Required: `LTI_ENABLED=true` (Phase 7c, after RS256 JWK validation). Until then the placeholder JWT verifier (`TODO_PHASE7C_PUBLIC_KEY` + `ignoreExpiration:true`) cannot be exploited for forged-token Sentry pollution or role spoofing. — THI-133 |
+| `LTI_ENABLED` | `(unset)` | `/api/lti/*` | Returns **503 Service Unavailable**. Set to `true` in production since 23 December 2026; any other value switches the whole Moodle integration off again. — THI-133 |
 
 **To enable a flag in production**: Vercel project → Settings → Environment Variables → add the variable scoped to `Production`. Trigger a redeploy. **Never** commit these values to `.env*` files.
 
@@ -83,8 +83,8 @@ Sensitive endpoints can be gated via Vercel environment variables. They default 
 |-------|------|--------|
 | THI-133 | [H1] LTI forged-JWT gate (`LTI_ENABLED` feature flag) | ✅ 2026-05-01 (PR #169) |
 | THI-134 | LTI handler 500 cold-start fix (unblocks the 503 from the flag) | 🔄 In Progress (PR #170) |
-| Phase 7c | [H1 follow-up] RS256 JWK validation in `verifyJwt()` then enable `LTI_ENABLED` | 🔜 |
-| Backlog H2 | LTI launch endpoint rate limiting (shared module) | 🔜 |
+| Phase 7c | [H1 follow-up] RS256 JWK validation in `verifyJwt()` then enable `LTI_ENABLED` | ✅ 2026-12-23 |
+| Backlog H2 | LTI endpoints rate limiting | ✅ |
 | Backlog H3 | Git history credential `git filter-repo` (force-push, accepted residual risk for now) | 🔜 |
 | Backlog M1-M6 | 6 medium findings (see table above) | 🔜 |
 | THI-112 | Key manager default encryption (`encrypt: true`) for AiKeySetup | 🔜 |

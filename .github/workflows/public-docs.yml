@@ -1,0 +1,28 @@
+name: Public docs
+
+# Its own workflow: renaming a PR to or from `feat` must run this check again,
+# without replaying the tests and the build.
+on:
+  pull_request:
+    branches: [main, develop]
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  public-docs:
+    name: Public docs · changelog, story, roadmap
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The check reads the files and the commit messages of the whole PR.
+          fetch-depth: 0
+
+      - name: A feature updates the public texts, or says why not
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          BASE_REF: origin/${{ github.base_ref }}
+        run: node scripts/check-public-docs.mjs
