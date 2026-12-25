@@ -90,7 +90,8 @@ export async function fetchOpenRouterBudget(
   } catch {
     throw new KeyBudgetError('network');
   }
-  if (res.status === 401 || res.status === 403) throw new KeyBudgetError('invalid_key');
+  // Not 403: at OpenRouter it can also mean a spending limit, on a valid key.
+  if (res.status === 401) throw new KeyBudgetError('invalid_key');
   if (res.status === 429) throw new KeyBudgetError('rate_limited');
   if (!res.ok) throw new KeyBudgetError('unavailable');
 

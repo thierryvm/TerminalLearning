@@ -8,7 +8,7 @@ import { MemoryRouter } from 'react-router';
 import { AiSettings } from '@/app/components/AiSettings';
 import { AI_KEY_BUDGET_COPY, formatUsd } from '@/app/i18n/aiKeyBudget';
 import { LocaleProvider, type Locale } from '@/app/i18n/locale';
-import { clearAiSessionData, forgetKey, saveKey } from '@/lib/ai/keyManager';
+import { clearAiSessionData, forgetKey, LS_PREFIX, saveKey } from '@/lib/ai/keyManager';
 import { auditPairs, frenchLeftovers, pairsOf, skeleton, wordsOf } from '../i18n/toolkit';
 
 const FAKE_KEY = 'sk-or-v1-FAKE_TEST_KEY_DO_NOT_USE_0123456789';
@@ -82,7 +82,7 @@ describe('credit of an OpenRouter key', () => {
     const fetchSpy = answers({ usage: 1, limit: 5, limit_remaining: 4 });
     const { container } = page();
     await userEvent.click(await screen.findByRole('button', { name: 'Voir ce qu’il reste' }));
-    await userEvent.type(screen.getByLabelText(/Ta phrase de passe/), 'not-the-passphrase{Enter}');
+    await userEvent.type(await screen.findByLabelText(/Ta phrase de passe/), 'not-the-passphrase{Enter}');
     expect(await screen.findByRole('alert')).toHaveTextContent('n’ouvre pas la clé');
     expect(fetchSpy).not.toHaveBeenCalled();
 
@@ -94,19 +94,41 @@ describe('credit of an OpenRouter key', () => {
     expect(screen.getByRole('button', { name: 'Actualiser' })).toHaveFocus();
     // The passphrase is not kept: a refresh asks for it again, empty.
     await userEvent.click(screen.getByRole('button', { name: 'Actualiser' }));
-    expect(screen.getByLabelText(/Ta phrase de passe/)).toHaveValue('');
+    expect(await screen.findByLabelText(/Ta phrase de passe/)).toHaveValue('');
   });
 
   it('forgets the passphrase and gives the focus back when the learner cancels', async () => {
     await saveKey('openrouter', FAKE_KEY, { encrypt: true, passphrase: PASSPHRASE });
     page();
     await userEvent.click(await screen.findByRole('button', { name: 'Voir ce qu’il reste' }));
-    await userEvent.type(screen.getByLabelText(/Ta phrase de passe/), PASSPHRASE);
+    await userEvent.type(await screen.findByLabelText(/Ta phrase de passe/), PASSPHRASE);
     await userEvent.click(screen.getByRole('button', { name: 'Annuler' }));
     const button = screen.getByRole('button', { name: 'Voir ce qu’il reste' });
     expect(button).toHaveFocus();
     await userEvent.click(button);
-    expect(screen.getByLabelText(/Ta phrase de passe/)).toHaveValue('');
+    expect(await screen.findByLabelText(/Ta phrase de passe/)).toHaveValue('');
+  });
+
+  it('says the key is gone, not that the passphrase is wrong, after another tab forgot it', async () => {
+    await saveKey('openrouter', FAKE_KEY, { encrypt: true, passphrase: PASSPHRASE });
+    page();
+    await userEvent.click(await screen.findByRole('button', { name: 'Voir ce qu’il reste' }));
+    const field = await screen.findByLabelText(/Ta phrase de passe/);
+    await forgetKey('openrouter');
+    await userEvent.type(field, `${PASSPHRASE}{Enter}`);
+    expect(await screen.findByRole('alert')).toHaveTextContent('n’est plus lisible');
+  });
+
+  it('drops the amount of a key replaced in another tab', async () => {
+    await saveKey('openrouter', FAKE_KEY);
+    answers({ usage: 1, limit: 5, limit_remaining: 4 });
+    const { container } = page();
+    await userEvent.click(await screen.findByRole('button', { name: 'Voir ce qu’il reste' }));
+    await screen.findByRole('button', { name: 'Actualiser' });
+    act(() => {
+      window.dispatchEvent(new StorageEvent('storage', { key: `${LS_PREFIX}openrouter` }));
+    });
+    await waitFor(() => expect(text(container)).not.toContain('Reste sur cette clé'));
   });
 
   it('aborts the request at sign-out, and the late answer is not shown', async () => {

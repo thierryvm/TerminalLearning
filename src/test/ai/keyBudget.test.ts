@@ -59,7 +59,7 @@ describe('fetchOpenRouterBudget', () => {
 
   it.each([
     [401, 'invalid_key'],
-    [403, 'invalid_key'],
+    [403, 'unavailable'],
     [429, 'rate_limited'],
     [500, 'unavailable'],
   ])('turns HTTP %i into %s without leaking the key', async (status, code) => {

@@ -3,14 +3,15 @@
  *
  * Nothing is asked before the learner presses the button: the settings page
  * says that no data leaves the browser until then. An encrypted key needs its
- * passphrase, which is dropped as soon as the key is read. Mount it with a
- * `key` that changes with the stored key, so an old amount never stays shown.
+ * passphrase, which is dropped as soon as the key is read. How the key is
+ * stored is read at each click: another tab may have changed it. Mount it with
+ * a `key` that changes with the stored key, so an old amount goes away.
  */
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { ExternalLink, Wallet } from 'lucide-react';
 
-import { AI_SESSION_CLEARED_EVENT, getKey, type Provider } from '@/lib/ai/keyManager';
+import { AI_SESSION_CLEARED_EVENT, getKey, isEncrypted, type Provider } from '@/lib/ai/keyManager';
 import {
   BILLING_URLS,
   fetchOpenRouterBudget,
@@ -31,7 +32,6 @@ type State =
 
 interface Props {
   provider: Provider;
-  encrypted: boolean;
 }
 
 function BillingLink({ href, label, newTab }: { href: string; label: string; newTab: string }) {
@@ -49,7 +49,7 @@ function BillingLink({ href, label, newTab }: { href: string; label: string; new
   );
 }
 
-export function AiKeyBudget({ provider, encrypted }: Props) {
+export function AiKeyBudget({ provider }: Props) {
   const locale = useLocale();
   const t = AI_KEY_BUDGET_COPY[locale];
   const inputId = useId();
@@ -103,10 +103,14 @@ export function AiKeyBudget({ provider, encrypted }: Props) {
       // Replaced, cancelled, unmounted or signed out while the key was being read.
       if (request.current !== controller) return;
       if (apiKey === null) {
-        if (secret !== undefined) {
-          setWrongPassphrase(true);
+        const encrypted = await isEncrypted(provider);
+        if (request.current !== controller) return;
+        if (encrypted) {
+          setAsking(true);
+          setWrongPassphrase(secret !== undefined);
           setState({ step: 'idle' });
         } else {
+          closeForm();
           setState({ step: 'error', message: t.noKey });
         }
         return;
@@ -133,13 +137,7 @@ export function AiKeyBudget({ provider, encrypted }: Props) {
   }
 
   function onShow() {
-    if (loading) return;
-    if (encrypted) {
-      setState({ step: 'idle' });
-      setAsking(true);
-    } else {
-      void load();
-    }
+    if (!loading) void load();
   }
 
   function onCancel() {

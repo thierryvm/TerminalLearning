@@ -39,6 +39,7 @@ import {
   forgetKey as kmForgetKey,
   hasKey as kmHasKey,
   isEncrypted as kmIsEncrypted,
+  LS_PREFIX,
   type Provider,
 } from '@/lib/ai/keyManager';
 import { getModelChoices, resolveModel, saveModelChoice } from '@/lib/ai/providers';
@@ -149,6 +150,17 @@ export function AiSettings() {
     // async boundary, so we silence it here with explicit rationale.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void refresh();
+  }, [refresh]);
+
+  // A plain key saved, replaced or forgotten in another tab.
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== null && !e.key.startsWith(LS_PREFIX)) return;
+      setKeyRevision((n) => n + 1);
+      void refresh();
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
   }, [refresh]);
 
   // Signed out (this tab or another): the plain keys are gone, show it.
@@ -294,7 +306,6 @@ export function AiSettings() {
                   <AiKeyBudget
                     key={`${s.provider}-${keyRevision}`}
                     provider={s.provider}
-                    encrypted={s.encrypted}
                   />
                 )}
                 {(s.provider === 'openai' || s.provider === 'gemini') && (
