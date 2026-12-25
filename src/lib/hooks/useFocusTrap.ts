@@ -56,10 +56,14 @@ export function useFocusTrap(active: boolean, containerRef: React.RefObject<HTML
       if (current.length === 0) return;
       const first = current[0];
       const last = current[current.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
+      // A title that took the focus by script is not in the list: going back from
+      // it must stay inside too.
+      const active = document.activeElement;
+      const atStart = active === first || !!(active && active.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING);
+      if (e.shiftKey && atStart) {
         e.preventDefault();
         last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
+      } else if (!e.shiftKey && active === last) {
         e.preventDefault();
         first.focus();
       }

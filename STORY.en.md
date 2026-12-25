@@ -964,6 +964,12 @@ Thierry took a lesson, like any student. He wanted to look at what a folder cont
 
 We had thousands of tests, and none of them wandered around. They typed the right command, the first time, without ever opening another page. So we read every lesson again through the eyes of a beginner, on the three systems. There was an idea of flashcards to revise with, kept for later. First, being able to search without being scolded.
 
+### The lost key (25 December 2026)
+
+Thierry kept saying that a teacher should manage without writing to us. We had taken care of the school, the classes, the guide. And then we looked for the little phrase everyone knows, “forgotten password”. It did not exist.
+
+The page was simple. The rest was less so: a link that reopens an account also interests someone who is not its owner. So it only opens where it was asked for, and it explains why when it refuses.
+
 ---
 
 ## Open epilogue

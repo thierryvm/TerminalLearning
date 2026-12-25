@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { findCareerPath } from '../data/careerPaths';
+import { tookOver } from '@/lib/auth/deviceAccount';
 import { setCareerPath, useCareerPath } from './careerPathChoice';
 
 /**
@@ -84,7 +85,9 @@ export function useCareerPathAccountSync(): void {
       if (remote) {
         if (remote !== local) setCareerPath(remote);
       } else if (local) {
-        save();
+        // The previous person's choice is neither theirs nor their account's.
+        if (tookOver(userId)) setCareerPath(null);
+        else save();
       }
       return;
     }

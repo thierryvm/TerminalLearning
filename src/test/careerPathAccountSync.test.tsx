@@ -6,6 +6,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { act, render } from '@testing-library/react';
 import { CAREER_PATH_KEY, setCareerPath } from '../app/lib/careerPathChoice';
+import { forgetAccount, isAnotherAccount } from '../lib/auth/deviceAccount';
 import { CareerPathAccountSync, accountCareerPath } from '../app/lib/careerPathAccountSync';
 
 type FakeUser = { id: string; user_metadata: Record<string, unknown> };
@@ -48,6 +49,18 @@ describe('syncing the followed path with the account', () => {
     user = { id: 'u1', user_metadata: {} };
     mount();
     await vi.waitFor(() => expect(updateUser).toHaveBeenCalledWith({ data: { career_path: 'data' } }));
+  });
+
+  it('does not hand the path of the previous person to the account that takes their place', async () => {
+    isAnotherAccount('u1');
+    isAnotherAccount('u2');
+    act(() => setCareerPath('data'));
+    user = { id: 'u2', user_metadata: {} };
+    mount();
+    expect(localStorage.getItem(CAREER_PATH_KEY)).toBeNull();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(updateUser).not.toHaveBeenCalled();
+    forgetAccount();
   });
 
   it('lets the account win when both differ at sign-in', () => {
