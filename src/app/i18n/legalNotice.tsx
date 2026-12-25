@@ -28,6 +28,7 @@ const fr: LegalCopy = {
       body: [
         <>Par e-mail : <Mail />, en français ou en anglais. Cette adresse sert à tout le monde : élèves, parents, écoles et autorités.</>,
         <>Si tu as un compte, tu peux aussi écrire depuis « Aide & feedback » dans l'application.</>,
+        <>Le site est tenu par un particulier : son adresse postale est celle d'un domicile, elle n'est donc pas affichée. Elle est communiquée par e-mail à une autorité, ou à une personne qui en a besoin pour faire valoir un droit.</>,
       ],
     },
     {
@@ -81,6 +82,7 @@ const en: LegalCopy = {
       body: [
         <>By email: <Mail />, in French or in English. This address is for everyone: learners, parents, schools and authorities.</>,
         <>If you have an account, you can also write from “Help & feedback” in the application.</>,
+        <>The site is run by a private individual: the postal address is that of a home, so it is not shown here. It is given by email to an authority, or to a person who needs it to assert a right.</>,
       ],
     },
     {

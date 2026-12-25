@@ -32,12 +32,30 @@ Publiable ne couvre ni les mentions légales, ni les conditions, ni les projets 
 - [CNIL, capacité des mineurs en ligne](https://cnil.fr/recommandation-1-encadrer-la-capacite-dagir-des-mineurs-en-ligne) : un mineur ne peut en principe pas conclure seul un contrat. C'est la doctrine française, à confirmer en Belgique.
 - Durées : [Sentry, 30 jours](https://docs.sentry.io/security-legal-pii/security/data-retention-periods/) sur l'offre gratuite ; [Resend, 30 jours](https://resend.com/security/gdpr) ; [empreinte Vercel, 24 heures](https://vercel.com/docs/analytics/privacy-policy).
 
-## À faire trancher par un juriste
+## Questions de droit : ce que les textes disent
 
-1. **Adresse postale.** Un site gratuit, bénévole, avec des dons, est-il un « service de la société de l'information » ? Si oui, une adresse est obligatoire.
-2. **Élèves de 13 à 17 ans.** Le contrat suffit-il comme base légale, ou faut-il l'accord d'un parent ? Le site le demande, sans le vérifier.
-3. **Écoles.** Aucun modèle d'accord de sous-traitance (article 28) n'existe encore. Il en faut un avant la première école.
-4. **Mesure d'audience.** L'APD demande en principe un consentement pour les cookies de statistiques. Vercel Analytics n'en pose pas : intérêt légitime et bouton de sortie retenus.
+Recherche du 26 décembre 2026. Aucun juriste n'a relu ces réponses.
+
+### Adresse postale : non tranché
+
+- Le code de droit économique (XII.6) demande une « adresse géographique » à tout prestataire d'un service « presté normalement contre rémunération ». L'amende citée pour les influenceurs [peut atteindre 80 000 €](https://www.jubel.be/fr/les-influenceurs-peuvent-ils-garder-secret-leur-lieu-de-residence/).
+- Pour l'obligation : la rémunération peut venir d'un tiers, par exemple de la publicité ([arrêt Papasavvas](https://merlin.obs.coe.int/download/7028/pdf)). Des dons réguliers pourraient être vus de la même façon.
+- Contre : il faut une activité économique, à apprécier au cas par cas ([Commission européenne, affaire McFadden, point 21](https://ec.europa.eu/dgs/legal_service/submissions/c2014_484_obs_fr.pdf)). Le site ne vend rien, n'affiche aucune publicité et un don n'achète rien.
+- Aucun texte ni jugement trouvé sur un site gratuit tenu par un particulier et financé par des dons.
+- Choix : dire que l'adresse n'est pas affichée, et la donner à qui en a besoin pour faire valoir un droit. Le choix sans aucun risque serait de l'afficher. À revoir dès que le site vend, affiche de la publicité ou reçoit des dons réguliers.
+
+### Élèves de 13 à 17 ans : l'accord d'un parent reste demandé
+
+- Données : l'article 7 de la [loi du 30 juillet 2018](https://www.dataprotectionauthority.be/publications/kaderwet.pdf) permet à un jeune de consentir seul dès 13 ans.
+- Cette limite ne vaut que pour un service de la société de l'information ([APD, décision 70/2025, point 38](https://www.autoriteprotectiondonnees.be/index.php/publications/decision-quant-au-fond-n0-70-2025.pdf)). Ailleurs, l'APD exige l'accord des parents jusqu'à 18 ans. Si le site échappe à l'obligation d'adresse, il perd aussi cet appui : les deux questions sont liées.
+- Contrat : un mineur capable de discernement, vers 12 à 14 ans, peut accomplir seul un acte de la vie courante qui ne le lèse pas. S'inscrire à un réseau social « pourrait » en être un, sans jugement belge connu ([J. Mont, 2019, p. 13 et 17](https://pure.unamur.be/ws/files/54627321/8550.pdf)).
+- Choix : garder la phrase qui demande l'accord d'un parent. Elle convient dans les deux lectures. Le site ne la vérifie pas, et ne prétend pas le faire.
+- À suivre : la proposition européenne sur les mineurs et les réseaux sociaux, non adoptée, [exclurait les services éducatifs](https://www.xavierdegraux.be/eu-kids-act-decryptage-en-17-questions-du-texte-europeen-sur-les-mineurs-et-les-reseaux-sociaux/).
+
+### Encore ouvert
+
+- **Écoles** : aucun modèle d'accord de sous-traitance (article 28) n'existe. Il en faut un avant la première école.
+- **Mesure d'audience** : l'APD demande en principe un consentement pour les cookies de statistiques. Vercel Analytics n'en pose pas : intérêt légitime et bouton de sortie retenus.
 
 ## Points connus, à décider
 
